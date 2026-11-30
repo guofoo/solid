@@ -2,7 +2,7 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.1 "Blocks" (2026-11-30, not yet tagged)
+## v0.1 "Blocks" (2026-11-30)
 
 The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.1.sh` plays it on a
 hidden window and checks every step (it passed three runs in a row).
