@@ -139,14 +139,14 @@ script_mod! {
                                 Heading{text: "Colour"}
                                 Row{
                                     spacing: 5
-                                    color0 := Swatch{draw_bg +: {color: #xa8b2c0 color_hover: #xa8b2c0 color_down: #xa8b2c0}}
-                                    color1 := Swatch{draw_bg +: {color: #xc4aa78 color_hover: #xc4aa78 color_down: #xc4aa78}}
-                                    color2 := Swatch{draw_bg +: {color: #x8cb496 color_hover: #x8cb496 color_down: #x8cb496}}
-                                    color3 := Swatch{draw_bg +: {color: #xbe8c8c color_hover: #xbe8c8c color_down: #xbe8c8c}}
-                                    color4 := Swatch{draw_bg +: {color: #x96a0c8 color_hover: #x96a0c8 color_down: #x96a0c8}}
-                                    color5 := Swatch{draw_bg +: {color: #xd9c36a color_hover: #xd9c36a color_down: #xd9c36a}}
-                                    color6 := Swatch{draw_bg +: {color: #x6fa8c9 color_hover: #x6fa8c9 color_down: #x6fa8c9}}
-                                    color7 := Swatch{draw_bg +: {color: #xd98a5b color_hover: #xd98a5b color_down: #xd98a5b}}
+                                    color0 := Swatch{draw_bg +: {color: #xa8b2c0 color_hover: #xa8b2c0 color_down: #xa8b2c0 color_focus: #xa8b2c0}}
+                                    color1 := Swatch{draw_bg +: {color: #xc4aa78 color_hover: #xc4aa78 color_down: #xc4aa78 color_focus: #xc4aa78}}
+                                    color2 := Swatch{draw_bg +: {color: #x8cb496 color_hover: #x8cb496 color_down: #x8cb496 color_focus: #x8cb496}}
+                                    color3 := Swatch{draw_bg +: {color: #xbe8c8c color_hover: #xbe8c8c color_down: #xbe8c8c color_focus: #xbe8c8c}}
+                                    color4 := Swatch{draw_bg +: {color: #x96a0c8 color_hover: #x96a0c8 color_down: #x96a0c8 color_focus: #x96a0c8}}
+                                    color5 := Swatch{draw_bg +: {color: #xd9c36a color_hover: #xd9c36a color_down: #xd9c36a color_focus: #xd9c36a}}
+                                    color6 := Swatch{draw_bg +: {color: #x6fa8c9 color_hover: #x6fa8c9 color_down: #x6fa8c9 color_focus: #x6fa8c9}}
+                                    color7 := Swatch{draw_bg +: {color: #xd98a5b color_hover: #xd98a5b color_down: #xd98a5b color_focus: #xd98a5b}}
                                 }
                             }
                         }
