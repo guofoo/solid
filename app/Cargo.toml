@@ -1,0 +1,12 @@
+[package]
+name = "solid"
+description = "Solid: the application."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+solid-engine = { workspace = true }
+solid-model = { workspace = true }
+solid-viewport = { workspace = true }
+makepad-widgets = { workspace = true }

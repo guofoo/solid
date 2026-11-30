@@ -1,0 +1,1030 @@
+//! The 3D view widget.
+//!
+//! The scene is drawn into a pass of its own (colour and depth textures) and shown on a quad, as
+//! Makepad's `examples/hello_3d` does. The app gives the widget bodies to show ([`SceneBody`]) and
+//! the selection; the widget reports clicks and drags as [`ViewportAction`]s and never changes the
+//! document itself.
+//!
+//! Pointer: click picks a body (Shift adds). Dragging empty space orbits; Shift-drag, the right
+//! button or the middle button with Shift pans; the wheel zooms. With the Move tool the selection
+//! shows three arrows (drag one to move along it) and dragging a selected body slides it over the
+//! ground. With the Rotate tool it shows three rings.
+
+use crate::camera::{OrbitCamera, StandardView};
+use crate::math::*;
+use makepad_widgets::*;
+use std::sync::Arc;
+
+script_mod! {
+    use mod.prelude.widgets.*
+    use mod.widgets.*
+    use mod.math.*
+    use mod.shader.*
+    use mod.draw
+    use mod.geom
+
+    // Shaded faces. `tune.x` scales the vertex towards the eye: 1 leaves it, a little less than 1
+    // lets something win the depth test without moving on screen, a small value puts it in front
+    // of everything (the handles). `tint` mixes a flat colour in by its alpha.
+    mod.draw.DrawSolidBody = mod.std.set_type_default() do #(DrawSolidBody::script_shader(vm)){
+        alpha_blend: false
+        cull_mode: @Back
+        vertex_pos: vertex_position(vec4f)
+        fb0: fragment_output(0, vec4f)
+        draw_call: uniform_buffer(draw.DrawCallUniforms)
+        draw_pass: uniform_buffer(draw.DrawPassUniforms)
+        draw_list: uniform_buffer(draw.DrawListUniforms)
+        geom: vertex_buffer(geom.IcoVertex, geom.IcoGeom)
+        v_normal: varying(vec3f)
+
+        vertex: fn() {
+            let world = self.model * vec4(self.geom.pos.x, self.geom.pos.y, self.geom.pos.z, 1.0)
+            let world_normal = self.model * vec4(self.geom.normal.x, self.geom.normal.y, self.geom.normal.z, 0.0)
+            let view_normal = self.draw_pass.camera_view * vec4(world_normal.x, world_normal.y, world_normal.z, 0.0)
+            self.v_normal = view_normal.xyz
+            let view_pos = self.draw_pass.camera_view * world
+            let s = self.tune.x
+            self.vertex_pos = self.draw_pass.camera_projection * vec4(view_pos.x * s, view_pos.y * s, view_pos.z * s, 1.0)
+        }
+
+        pixel: fn() {
+            // Lit from the viewer's upper left, with a weaker fill from the right, in view space:
+            // the model looks the same from every side.
+            let n = normalize(self.v_normal)
+            let key = max(dot(n, normalize(vec3(-0.35, 0.55, 0.75))), 0.0)
+            let fill = max(dot(n, normalize(vec3(0.65, -0.15, 0.45))), 0.0)
+            let lit = 0.52 + key * 0.46 + fill * 0.12
+            let base = self.color.xyz * lit
+            let rgb = base * (1.0 - self.tint.w) + self.tint.xyz * self.tint.w
+            return vec4(rgb, 1.0)
+        }
+
+        fragment: fn() {
+            self.fb0 = self.pixel()
+        }
+    }
+
+    // Lines of a constant width on screen. Each segment is a quad of four vertices that carry both
+    // end points (in `pos.xyz` and `normal.xyz`), the side of the line they are on (`pos.w`) and
+    // which end they sit at (`normal.w`). `params` is (width in pixels, eye scale, view width in
+    // pixels, view height in pixels).
+    mod.draw.DrawSolidEdge = mod.std.set_type_default() do #(DrawSolidEdge::script_shader(vm)){
+        alpha_blend: true
+        cull_mode: @None
+        vertex_pos: vertex_position(vec4f)
+        fb0: fragment_output(0, vec4f)
+        draw_call: uniform_buffer(draw.DrawCallUniforms)
+        draw_pass: uniform_buffer(draw.DrawPassUniforms)
+        draw_list: uniform_buffer(draw.DrawListUniforms)
+        geom: vertex_buffer(geom.IcoVertex, geom.IcoGeom)
+
+        vertex: fn() {
+            let s = self.params.y
+            let wa = self.model * vec4(self.geom.pos.x, self.geom.pos.y, self.geom.pos.z, 1.0)
+            let wb = self.model * vec4(self.geom.normal.x, self.geom.normal.y, self.geom.normal.z, 1.0)
+            let va = self.draw_pass.camera_view * wa
+            let vb = self.draw_pass.camera_view * wb
+            let ca = self.draw_pass.camera_projection * vec4(va.x * s, va.y * s, va.z * s, 1.0)
+            let cb = self.draw_pass.camera_projection * vec4(vb.x * s, vb.y * s, vb.z * s, 1.0)
+            let ka = max(ca.w, 0.00001)
+            let kb = max(cb.w, 0.00001)
+            let dx = (cb.x / kb - ca.x / ka) * self.params.z
+            let dy = (cb.y / kb - ca.y / ka) * self.params.w
+            let len = max(sqrt(dx * dx + dy * dy), 0.000001)
+            let side = self.geom.pos.w
+            let end = self.geom.normal.w
+            let here = ca + (cb - ca) * end
+            let kh = max(here.w, 0.00001)
+            // The line's normal on screen, one pixel being 2 / size in clip space.
+            let ox = 0.0 - dy / len * side * self.params.x / self.params.z * kh
+            let oy = dx / len * side * self.params.x / self.params.w * kh
+            self.vertex_pos = vec4(here.x + ox, here.y + oy, here.z, here.w)
+        }
+
+        pixel: fn() {
+            return vec4(self.color.xyz * self.color.w, self.color.w)
+        }
+
+        fragment: fn() {
+            self.fb0 = self.pixel()
+        }
+    }
+
+    mod.widgets.SolidViewportBase = #(SolidViewport::register_widget(vm))
+    mod.widgets.SolidViewport = set_type_default() do mod.widgets.SolidViewportBase{
+        width: Fill
+        height: Fill
+        // The ground grid is see-through: it must not hide what is drawn behind it later.
+        draw_grid +: {depth_write: false}
+        draw_image +: {
+            scene_texture: texture_2d(float)
+            pixel: fn() {
+                // The scene over a soft vertical gradient.
+                let c = self.scene_texture.sample(self.pos)
+                let top = vec3(0.985, 0.988, 0.992)
+                let bottom = vec3(0.86, 0.885, 0.915)
+                let bg = top + (bottom - top) * self.pos.y
+                return vec4(bg * (1.0 - c.w) + c.xyz, 1.0)
+            }
+        }
+    }
+}
+
+/// The triangles and sharp edges of one body, in its own frame (millimetres).
+#[derive(Clone, Debug, Default)]
+pub struct MeshData {
+    pub positions: Vec<[f32; 3]>,
+    pub normals: Vec<[f32; 3]>,
+    pub indices: Vec<u32>,
+    pub edges: Vec<[[f32; 3]; 2]>,
+    pub min: [f32; 3],
+    pub max: [f32; 3],
+}
+
+/// One body to show.
+#[derive(Clone, Debug)]
+pub struct SceneBody {
+    pub id: u64,
+    pub mesh: Arc<MeshData>,
+    /// Where the mesh sits in the world.
+    pub matrix: M34,
+    pub color: [u8; 3],
+}
+
+/// What a drag in the view does.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Tool {
+    #[default]
+    Select,
+    Move,
+    Rotate,
+}
+
+/// What the view reports to the app.
+#[derive(Clone, Debug, Default)]
+pub enum ViewportAction {
+    #[default]
+    None,
+    /// A click: the body under the pointer, or none. `additive` with Shift held.
+    Pick { id: Option<u64>, additive: bool },
+    /// A handle or body drag started. Every `MoveBy` and `RotateBy` until `DragEnd` is measured
+    /// from the selection as it was at this moment.
+    DragBegin,
+    /// Move the selection by this much in all (millimetres).
+    MoveBy { delta: [f64; 3] },
+    /// Turn the selection by this much in all about the world axis `axis` (0 X, 1 Y, 2 Z).
+    RotateBy { axis: usize, degrees: f64 },
+    DragEnd,
+    /// A key pressed while the view has the keyboard focus.
+    Key(KeyEvent),
+}
+
+#[derive(Script, ScriptHook)]
+#[repr(C)]
+pub struct DrawSolidBody {
+    #[deref]
+    draw_vars: DrawVars,
+    #[live]
+    model: Mat4f,
+    #[live]
+    color: Vec4f,
+    #[live]
+    tint: Vec4f,
+    #[live]
+    tune: Vec4f,
+}
+
+impl DrawSolidBody {
+    fn draw(&mut self, cx: &mut CxDraw, mesh: &Geometry) {
+        self.draw_vars.geometry_id = Some(mesh.geometry_id());
+        if self.draw_vars.can_instance() {
+            let new_area = cx.add_instance(&mut self.draw_vars);
+            self.draw_vars.area = cx.update_area_refs(self.draw_vars.area, new_area);
+        }
+    }
+}
+
+#[derive(Script, ScriptHook)]
+#[repr(C)]
+pub struct DrawSolidEdge {
+    #[deref]
+    draw_vars: DrawVars,
+    #[live]
+    model: Mat4f,
+    #[live]
+    color: Vec4f,
+    #[live]
+    params: Vec4f,
+}
+
+impl DrawSolidEdge {
+    fn draw(&mut self, cx: &mut CxDraw, mesh: &Geometry) {
+        self.draw_vars.geometry_id = Some(mesh.geometry_id());
+        if self.draw_vars.can_instance() {
+            let new_area = cx.add_instance(&mut self.draw_vars);
+            self.draw_vars.area = cx.update_area_refs(self.draw_vars.area, new_area);
+        }
+    }
+}
+
+/// A body as the view holds it: the app's description and its buffers on the GPU.
+struct Shown {
+    body: SceneBody,
+    faces: Geometry,
+    edges: Geometry,
+}
+
+/// The parts of a handle. Axes are 0 X, 1 Y, 2 Z.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Handle {
+    Arrow(usize),
+    Ring(usize),
+}
+
+#[derive(Clone, Debug, Default)]
+enum Drag {
+    #[default]
+    None,
+    /// Pressed, not yet moved far enough to be a drag. `body` is what was under the pointer.
+    Pressed { body: Option<u64>, handle: Option<Handle>, shift: bool, pan: bool },
+    Orbit,
+    Pan,
+    /// Along a world axis through `pivot`: `start` is the parameter along it at the press.
+    MoveAxis { axis: usize, pivot: V3, start: f64 },
+    /// Over the horizontal plane through `anchor`, the point grabbed.
+    MovePlane { anchor: V3 },
+    /// About a world axis through `pivot`: `last` is the pointer's angle at the latest event and
+    /// `turned` the sum of the steps since the press, radians.
+    Rotate { axis: usize, pivot: V3, last: f64, turned: f64 },
+}
+
+#[derive(Default)]
+struct State {
+    camera: OrbitCamera,
+    shown: Vec<Shown>,
+    selection: Vec<u64>,
+    hover: Option<u64>,
+    hover_handle: Option<Handle>,
+    tool: Tool,
+    drag: Drag,
+    last_abs: Vec2d,
+    rect: Rect,
+    grid_minor: Option<Geometry>,
+    grid_major: Option<Geometry>,
+    axis_lines: [Option<Geometry>; 3],
+    arrow: Option<Geometry>,
+    ring: Option<Geometry>,
+    fit_pending: bool,
+}
+
+#[derive(Script, Widget)]
+pub struct SolidViewport {
+    #[uid]
+    uid: WidgetUid,
+    #[walk]
+    walk: Walk,
+    #[redraw]
+    #[rust]
+    area: Area,
+    #[live]
+    draw_body: DrawSolidBody,
+    #[live]
+    draw_edge: DrawSolidEdge,
+    #[live]
+    draw_grid: DrawSolidEdge,
+    #[live]
+    draw_image: DrawQuad,
+    #[new]
+    pass: DrawPass,
+    #[new]
+    draw_list: DrawList,
+    #[new]
+    color_texture: Texture,
+    #[new]
+    depth_texture: Texture,
+    #[rust]
+    state: State,
+}
+
+const AXIS_COLORS: [[f32; 3]; 3] = [[0.86, 0.22, 0.20], [0.22, 0.66, 0.26], [0.20, 0.42, 0.90]];
+const SELECT_COLOR: [f32; 3] = [0.16, 0.47, 0.96];
+/// A handle's length as a share of the view's height.
+const HANDLE_SIZE: f64 = 0.17;
+/// How near the pointer must be to a handle to grab it, layout points.
+const HANDLE_REACH: f64 = 9.0;
+/// A press becomes a drag after this many layout points.
+const DRAG_START: f64 = 4.0;
+const MOVE_SNAP: f64 = 1.0;
+const ROTATE_SNAP: f64 = 5.0;
+
+impl ScriptHook for SolidViewport {
+    fn on_after_new(&mut self, vm: &mut ScriptVm) {
+        vm.with_cx_mut(|cx| {
+            self.color_texture = Texture::new_with_format(
+                cx,
+                TextureFormat::RenderBGRAu8 { size: TextureSize::Auto, initial: true },
+            );
+            self.depth_texture = Texture::new_with_format(
+                cx,
+                TextureFormat::DepthD32 { size: TextureSize::Auto, initial: true },
+            );
+            // Cleared to nothing: the quad that shows the scene lays it over the background.
+            self.pass.set_color_texture(cx, &self.color_texture, DrawPassClearColor::ClearWith(vec4(0.0, 0.0, 0.0, 0.0)));
+            self.pass.set_depth_texture(cx, &self.depth_texture, DrawPassClearDepth::ClearWith(1.0));
+            self.pass.set_keep_camera_matrix(cx, true);
+
+            let s = &mut self.state;
+            s.grid_minor = Some(line_geometry(cx, &grid_lines(10.0, 300.0, false)));
+            s.grid_major = Some(line_geometry(cx, &grid_lines(50.0, 300.0, true)));
+            for i in 0..3 {
+                let mut far = [0.0f32; 3];
+                far[i] = 300.0;
+                let mut near = [0.0f32; 3];
+                near[i] = if i == 1 { 0.0 } else { -300.0 };
+                s.axis_lines[i] = Some(line_geometry(cx, &[[near, far]]));
+            }
+            s.arrow = Some(face_geometry(cx, &arrow_mesh()));
+            s.ring = Some(face_geometry(cx, &ring_mesh()));
+        });
+    }
+}
+
+// Geometry.
+
+/// The buffers of a body's faces: position (w = 1) and normal (w = 0) per vertex.
+fn face_geometry(cx: &mut Cx, mesh: &MeshData) -> Geometry {
+    let mut vertices = Vec::with_capacity(mesh.positions.len() * 8);
+    for (p, n) in mesh.positions.iter().zip(&mesh.normals) {
+        vertices.extend_from_slice(&[p[0], p[1], p[2], 1.0, n[0], n[1], n[2], 0.0]);
+    }
+    let geometry = Geometry::new(cx);
+    geometry.update(cx, mesh.indices.clone(), vertices);
+    geometry
+}
+
+/// The buffers of line segments: a quad per segment, see the edge shader.
+fn line_geometry(cx: &mut Cx, segments: &[[[f32; 3]; 2]]) -> Geometry {
+    let mut vertices = Vec::with_capacity(segments.len() * 32);
+    let mut indices = Vec::with_capacity(segments.len() * 6);
+    for [a, b] in segments {
+        let first = (vertices.len() / 8) as u32;
+        for (side, end) in [(-1.0, 0.0), (1.0, 0.0), (-1.0, 1.0), (1.0, 1.0)] {
+            vertices.extend_from_slice(&[a[0], a[1], a[2], side, b[0], b[1], b[2], end]);
+        }
+        indices.extend_from_slice(&[first, first + 1, first + 2, first + 2, first + 1, first + 3]);
+    }
+    let geometry = Geometry::new(cx);
+    geometry.update(cx, indices, vertices);
+    geometry
+}
+
+/// The ground grid's lines every `step` out to `extent`. The lines through the origin are left to
+/// the coloured axes, and a minor grid leaves out the lines the major grid draws.
+fn grid_lines(step: f32, extent: f32, major: bool) -> Vec<[[f32; 3]; 2]> {
+    let mut lines = Vec::new();
+    let n = (extent / step).round() as i32;
+    for i in -n..=n {
+        if i == 0 || (!major && i % 5 == 0) {
+            continue;
+        }
+        let t = i as f32 * step;
+        lines.push([[t, 0.0, -extent], [t, 0.0, extent]]);
+        lines.push([[-extent, 0.0, t], [extent, 0.0, t]]);
+    }
+    lines
+}
+
+/// A ring of points round the Y axis.
+fn circle(radius: f32, y: f32, n: usize) -> Vec<[f32; 3]> {
+    (0..n)
+        .map(|i| {
+            let a = i as f32 / n as f32 * std::f32::consts::TAU;
+            [radius * a.cos(), y, radius * a.sin()]
+        })
+        .collect()
+}
+
+/// An arrow of length 1 along +Y from the origin: a thin shaft and a cone tip.
+fn arrow_mesh() -> MeshData {
+    let n = 16;
+    let mut m = MeshData::default();
+    let shaft = 0.014;
+    let (tip_from, tip_radius) = (0.78, 0.05);
+    // The shaft: two rings joined by quads, normals pointing outward.
+    let (lo, hi) = (circle(shaft, 0.0, n), circle(shaft, tip_from, n));
+    for i in 0..n {
+        let normal = [lo[i][0] / shaft, 0.0, lo[i][2] / shaft];
+        m.positions.push(lo[i]);
+        m.normals.push(normal);
+        m.positions.push(hi[i]);
+        m.normals.push(normal);
+    }
+    for i in 0..n as u32 {
+        let j = (i + 1) % n as u32;
+        let (a, b, c, d) = (i * 2, i * 2 + 1, j * 2, j * 2 + 1);
+        // Both windings, as for the ring: a handle is seen from every side.
+        m.indices.extend_from_slice(&[a, b, c, c, b, d, a, c, b, c, d, b]);
+    }
+    // The tip: a fan from the apex to a ring.
+    let base = circle(tip_radius, tip_from, n);
+    let first = m.positions.len() as u32;
+    for p in &base {
+        m.positions.push(*p);
+        m.normals.push([p[0] / tip_radius, 0.25, p[2] / tip_radius]);
+    }
+    let apex = m.positions.len() as u32;
+    m.positions.push([0.0, 1.0, 0.0]);
+    m.normals.push([0.0, 1.0, 0.0]);
+    for i in 0..n as u32 {
+        let j = (i + 1) % n as u32;
+        m.indices.extend_from_slice(&[first + i, apex, first + j, first + i, first + j, apex]);
+    }
+    m
+}
+
+/// A thin ring of radius 1 round the Y axis.
+fn ring_mesh() -> MeshData {
+    let (segments, sides, tube) = (72usize, 8usize, 0.012f32);
+    let mut m = MeshData::default();
+    for i in 0..segments {
+        let a = i as f32 / segments as f32 * std::f32::consts::TAU;
+        let (ca, sa) = (a.cos(), a.sin());
+        for j in 0..sides {
+            let b = j as f32 / sides as f32 * std::f32::consts::TAU;
+            let (cb, sb) = (b.cos(), b.sin());
+            m.positions.push([(1.0 + tube * cb) * ca, tube * sb, (1.0 + tube * cb) * sa]);
+            m.normals.push([cb * ca, sb, cb * sa]);
+        }
+    }
+    let (segments, sides) = (segments as u32, sides as u32);
+    for i in 0..segments {
+        let i2 = (i + 1) % segments;
+        for j in 0..sides {
+            let j2 = (j + 1) % sides;
+            let (a, b, c, d) = (i * sides + j, i2 * sides + j, i * sides + j2, i2 * sides + j2);
+            // Both windings: the ring is seen from every side and is too thin to tell.
+            m.indices.extend_from_slice(&[a, c, b, b, c, d, a, b, c, b, d, c]);
+        }
+    }
+    m
+}
+
+fn to_mat4(m: &M34) -> Mat4f {
+    Mat4f {
+        v: [
+            m[0][0] as f32, m[1][0] as f32, m[2][0] as f32, 0.0,
+            m[0][1] as f32, m[1][1] as f32, m[2][1] as f32, 0.0,
+            m[0][2] as f32, m[1][2] as f32, m[2][2] as f32, 0.0,
+            m[0][3] as f32, m[1][3] as f32, m[2][3] as f32, 1.0,
+        ],
+    }
+}
+
+fn v3f(p: V3) -> Vec3f {
+    vec3(p[0] as f32, p[1] as f32, p[2] as f32)
+}
+
+/// The matrix that puts a unit handle (drawn along or round +Y) at `pivot`, turned to `axis` and
+/// scaled to `size`.
+fn handle_matrix(axis: usize, pivot: V3, size: f64) -> M34 {
+    let y = crate::math::axis(axis);
+    let (z, x) = plane_basis(y);
+    [
+        [x[0] * size, y[0] * size, z[0] * size, pivot[0]],
+        [x[1] * size, y[1] * size, z[1] * size, pivot[1]],
+        [x[2] * size, y[2] * size, z[2] * size, pivot[2]],
+    ]
+}
+
+fn snap(value: f64, step: f64) -> f64 {
+    (value / step).round() * step
+}
+
+impl State {
+    fn aspect(&self) -> f64 {
+        (self.rect.size.x / self.rect.size.y.max(1.0)).max(0.01)
+    }
+
+    /// The ray under a pointer position given in window coordinates.
+    fn ray_at(&self, abs: Vec2d) -> (V3, V3) {
+        let nx = (abs.x - self.rect.pos.x) / self.rect.size.x.max(1.0) * 2.0 - 1.0;
+        let ny = 1.0 - (abs.y - self.rect.pos.y) / self.rect.size.y.max(1.0) * 2.0;
+        self.camera.ray(nx, ny, self.aspect())
+    }
+
+    /// A world point in window coordinates.
+    fn to_window(&self, p: V3) -> Option<[f64; 2]> {
+        let (ndc, _) = self.camera.project(p, self.aspect())?;
+        Some([
+            self.rect.pos.x + (ndc[0] * 0.5 + 0.5) * self.rect.size.x,
+            self.rect.pos.y + (0.5 - ndc[1] * 0.5) * self.rect.size.y,
+        ])
+    }
+
+    /// The nearest body a ray hits, and where.
+    fn pick(&self, o: V3, d: V3) -> Option<(u64, V3)> {
+        let mut best: Option<(u64, f64)> = None;
+        for shown in &self.shown {
+            let m = &shown.body.matrix;
+            let mesh = &shown.body.mesh;
+            let (lo, ld) = (to_local_point(m, o), to_local_dir(m, d));
+            let (min, max) = (mesh.min.map(f64::from), mesh.max.map(f64::from));
+            let Some(enter) = ray_box(lo, ld, min, max) else {
+                continue;
+            };
+            if best.is_some_and(|(_, t)| enter > t) {
+                continue;
+            }
+            for tri in mesh.indices.chunks_exact(3) {
+                let p = |i: u32| mesh.positions[i as usize].map(f64::from);
+                if let Some(t) = ray_triangle(lo, ld, p(tri[0]), p(tri[1]), p(tri[2])) {
+                    if best.is_none_or(|(_, b)| t < b) {
+                        best = Some((shown.body.id, t));
+                    }
+                }
+            }
+        }
+        best.map(|(id, t)| (id, add(o, scale(d, t))))
+    }
+
+    /// The middle of the selected bodies, where the handles sit.
+    fn pivot(&self) -> Option<V3> {
+        let mut sum = [0.0; 3];
+        let mut n = 0.0;
+        for shown in &self.shown {
+            if self.selection.contains(&shown.body.id) {
+                sum = add(sum, origin(&shown.body.matrix));
+                n += 1.0;
+            }
+        }
+        (n > 0.0).then(|| scale(sum, 1.0 / n))
+    }
+
+    /// A handle's length in the world, so that it keeps its size on screen.
+    fn handle_size(&self, pivot: V3) -> f64 {
+        let depth = dot(sub(pivot, self.camera.eye()), self.camera.basis().2).max(self.camera.clip_planes().0);
+        self.camera.units_per_point(depth, self.rect.size.y) * self.rect.size.y * HANDLE_SIZE
+    }
+
+    /// The handle under the pointer, if the tool shows handles.
+    fn handle_at(&self, abs: Vec2d) -> Option<Handle> {
+        let pivot = self.pivot()?;
+        let size = self.handle_size(pivot);
+        let pointer = [abs.x, abs.y];
+        let mut best: Option<(Handle, f64)> = None;
+        let mut consider = |handle: Handle, a: V3, b: V3| {
+            let (Some(a), Some(b)) = (self.to_window(a), self.to_window(b)) else {
+                return;
+            };
+            let d = dist_point_segment_2d(pointer, a, b);
+            if d < HANDLE_REACH && best.is_none_or(|(_, e)| d < e) {
+                best = Some((handle, d));
+            }
+        };
+        match self.tool {
+            Tool::Select => {}
+            Tool::Move => {
+                for i in 0..3 {
+                    consider(Handle::Arrow(i), add(pivot, scale(axis(i), size * 0.12)), add(pivot, scale(axis(i), size)));
+                }
+            }
+            Tool::Rotate => {
+                for i in 0..3 {
+                    let (u, v) = plane_basis(axis(i));
+                    let n = 48;
+                    let point = |k: usize| {
+                        let a = k as f64 / n as f64 * std::f64::consts::TAU;
+                        add(pivot, add(scale(u, size * a.cos()), scale(v, size * a.sin())))
+                    };
+                    for k in 0..n {
+                        consider(Handle::Ring(i), point(k), point(k + 1));
+                    }
+                }
+            }
+        }
+        best.map(|(handle, _)| handle)
+    }
+
+    /// The angle of the pointer round `axis` through `pivot`, radians.
+    fn angle_at(&self, abs: Vec2d, axis_index: usize, pivot: V3) -> Option<f64> {
+        let (o, d) = self.ray_at(abs);
+        let n = axis(axis_index);
+        let t = ray_plane(o, d, pivot, n).or_else(|| ray_plane(o, d, pivot, scale(n, -1.0)))?;
+        let p = sub(add(o, scale(d, t)), pivot);
+        let (u, v) = plane_basis(n);
+        Some(dot(p, v).atan2(dot(p, u)))
+    }
+
+    /// The corners of everything shown, or of the grid's middle when there is nothing.
+    fn bounds(&self) -> (V3, V3) {
+        let mut min = [f64::INFINITY; 3];
+        let mut max = [f64::NEG_INFINITY; 3];
+        for shown in &self.shown {
+            let (a, b) = (shown.body.mesh.min.map(f64::from), shown.body.mesh.max.map(f64::from));
+            for i in 0..8 {
+                let corner = [
+                    if i & 1 == 0 { a[0] } else { b[0] },
+                    if i & 2 == 0 { a[1] } else { b[1] },
+                    if i & 4 == 0 { a[2] } else { b[2] },
+                ];
+                let p = apply(&shown.body.matrix, corner);
+                for k in 0..3 {
+                    min[k] = min[k].min(p[k]);
+                    max[k] = max[k].max(p[k]);
+                }
+            }
+        }
+        if min[0] > max[0] {
+            return ([-60.0, 0.0, -60.0], [60.0, 40.0, 60.0]);
+        }
+        (min, max)
+    }
+}
+
+impl SolidViewport {
+    /// Shows these bodies. A body whose mesh is the one already shown keeps its GPU buffers.
+    pub fn set_scene(&mut self, cx: &mut Cx, bodies: Vec<SceneBody>) {
+        let mut old = std::mem::take(&mut self.state.shown);
+        let was_empty = old.is_empty();
+        for body in bodies {
+            let reuse = old.iter().position(|s| Arc::ptr_eq(&s.body.mesh, &body.mesh));
+            let (faces, edges) = match reuse {
+                Some(i) => {
+                    let s = old.swap_remove(i);
+                    (s.faces, s.edges)
+                }
+                None => (face_geometry(cx, &body.mesh), line_geometry(cx, &body.mesh.edges)),
+            };
+            self.state.shown.push(Shown { body, faces, edges });
+        }
+        if was_empty && !self.state.shown.is_empty() && self.state.fit_pending {
+            self.state.fit_pending = false;
+            self.fit(cx);
+        }
+        if self.state.hover.is_some_and(|id| !self.state.shown.iter().any(|s| s.body.id == id)) {
+            self.state.hover = None;
+        }
+        self.area.redraw(cx);
+    }
+
+    pub fn set_selection(&mut self, cx: &mut Cx, ids: &[u64]) {
+        if self.state.selection != ids {
+            self.state.selection = ids.to_vec();
+            self.area.redraw(cx);
+        }
+    }
+
+    pub fn set_tool(&mut self, cx: &mut Cx, tool: Tool) {
+        if self.state.tool != tool {
+            self.state.tool = tool;
+            self.state.hover_handle = None;
+            self.area.redraw(cx);
+        }
+    }
+
+    pub fn tool(&self) -> Tool {
+        self.state.tool
+    }
+
+    /// Frames everything shown.
+    pub fn fit(&mut self, cx: &mut Cx) {
+        let (min, max) = self.state.bounds();
+        let aspect = self.state.aspect();
+        self.state.camera.fit(min, max, aspect);
+        self.area.redraw(cx);
+    }
+
+    /// Frames the scene the next time bodies arrive in an empty view (a file was opened).
+    pub fn fit_when_filled(&mut self) {
+        self.state.fit_pending = true;
+    }
+
+    pub fn standard_view(&mut self, cx: &mut Cx, view: StandardView) {
+        self.state.camera.set_standard(view);
+        self.fit(cx);
+    }
+
+    fn draw_scene(&mut self, cx: &mut Cx2d, dpi: f64) {
+        let s = &self.state;
+        let (w, h) = ((s.rect.size.x * dpi) as f32, (s.rect.size.y * dpi) as f32);
+        let px = dpi as f32;
+        let identity = to_mat4(&IDENTITY);
+
+        // Bodies, each followed by its outline.
+        for shown in &s.shown {
+            let selected = s.selection.contains(&shown.body.id);
+            let hovered = s.hover == Some(shown.body.id);
+            let c = shown.body.color.map(|v| v as f32 / 255.0);
+            let model = to_mat4(&shown.body.matrix);
+            self.draw_body.model = model;
+            self.draw_body.color = vec4(c[0], c[1], c[2], 1.0);
+            self.draw_body.tint = if selected {
+                vec4(SELECT_COLOR[0], SELECT_COLOR[1], SELECT_COLOR[2], if hovered { 0.34 } else { 0.26 })
+            } else if hovered {
+                vec4(1.0, 1.0, 1.0, 0.16)
+            } else {
+                vec4(0.0, 0.0, 0.0, 0.0)
+            };
+            self.draw_body.tune = vec4(1.0, 0.0, 0.0, 0.0);
+            self.draw_body.draw(cx, &shown.faces);
+
+            self.draw_edge.model = model;
+            self.draw_edge.color = if selected {
+                vec4(SELECT_COLOR[0] * 0.55, SELECT_COLOR[1] * 0.55, SELECT_COLOR[2] * 0.75, 1.0)
+            } else {
+                vec4(0.13, 0.15, 0.18, 1.0)
+            };
+            self.draw_edge.params = vec4(if selected { 2.0 * px } else { 1.25 * px }, 0.998, w, h);
+            self.draw_edge.draw(cx, &shown.edges);
+        }
+
+        // The ground: grid and axes, see-through, after the bodies so that they blend over them.
+        self.draw_grid.model = identity;
+        self.draw_grid.params = vec4(px, 1.0, w, h);
+        if let Some(g) = &s.grid_minor {
+            self.draw_grid.color = vec4(0.25, 0.30, 0.38, 0.10);
+            self.draw_grid.draw(cx, g);
+        }
+        if let Some(g) = &s.grid_major {
+            self.draw_grid.color = vec4(0.25, 0.30, 0.38, 0.22);
+            self.draw_grid.draw(cx, g);
+        }
+        for i in 0..3 {
+            if let Some(g) = &s.axis_lines[i] {
+                let c = AXIS_COLORS[i];
+                self.draw_grid.color = vec4(c[0], c[1], c[2], 0.75);
+                self.draw_grid.params = vec4(1.4 * px, 1.0, w, h);
+                self.draw_grid.draw(cx, g);
+            }
+        }
+
+        // The handles of the active tool, in front of everything.
+        let Some(pivot) = s.pivot() else {
+            return;
+        };
+        let size = s.handle_size(pivot);
+        let active = match &s.drag {
+            Drag::MoveAxis { axis, .. } => Some(Handle::Arrow(*axis)),
+            Drag::Rotate { axis, .. } => Some(Handle::Ring(*axis)),
+            _ => s.hover_handle,
+        };
+        let (mesh, make): (&Option<Geometry>, fn(usize) -> Handle) = match s.tool {
+            Tool::Select => return,
+            Tool::Move => (&s.arrow, Handle::Arrow),
+            Tool::Rotate => (&s.ring, Handle::Ring),
+        };
+        let Some(mesh) = mesh else {
+            return;
+        };
+        for i in 0..3 {
+            let c = AXIS_COLORS[i];
+            let lit = active == Some(make(i));
+            self.draw_body.model = to_mat4(&handle_matrix(i, pivot, size));
+            self.draw_body.color = vec4(c[0], c[1], c[2], 1.0);
+            self.draw_body.tint = if lit { vec4(1.0, 0.82, 0.18, 1.0) } else { vec4(c[0], c[1], c[2], 0.82) };
+            self.draw_body.tune = vec4(0.06, 0.0, 0.0, 0.0);
+            self.draw_body.draw(cx, mesh);
+        }
+    }
+
+    /// Turns a press that moved far enough into the drag it is.
+    fn begin_drag(&mut self, cx: &mut Cx, abs_start: Vec2d, body: Option<u64>, handle: Option<Handle>, pan: bool) {
+        let uid = self.uid;
+        let s = &mut self.state;
+        if pan {
+            s.drag = Drag::Pan;
+            return;
+        }
+        let pivot = s.pivot();
+        match (handle, pivot) {
+            (Some(Handle::Arrow(i)), Some(pivot)) => {
+                let (o, d) = s.ray_at(abs_start);
+                if let Some(start) = line_param_nearest_ray(pivot, axis(i), o, d) {
+                    s.drag = Drag::MoveAxis { axis: i, pivot, start };
+                    cx.widget_action(uid, ViewportAction::DragBegin);
+                    return;
+                }
+            }
+            (Some(Handle::Ring(i)), Some(pivot)) => {
+                if let Some(start) = s.angle_at(abs_start, i, pivot) {
+                    s.drag = Drag::Rotate { axis: i, pivot, last: start, turned: 0.0 };
+                    cx.widget_action(uid, ViewportAction::DragBegin);
+                    return;
+                }
+            }
+            _ => {}
+        }
+        // With the Move tool a selected body slides over the ground.
+        if s.tool == Tool::Move && body.is_some_and(|id| s.selection.contains(&id)) {
+            let (o, d) = s.ray_at(abs_start);
+            if let Some((_, anchor)) = s.pick(o, d) {
+                s.drag = Drag::MovePlane { anchor };
+                cx.widget_action(uid, ViewportAction::DragBegin);
+                return;
+            }
+        }
+        s.drag = Drag::Orbit;
+    }
+
+    fn drag_to(&mut self, cx: &mut Cx, abs: Vec2d, free: bool) {
+        let uid = self.uid;
+        let s = &mut self.state;
+        let delta = abs - s.last_abs;
+        s.last_abs = abs;
+        let (o, d) = s.ray_at(abs);
+        let height = s.rect.size.y;
+        match &mut s.drag {
+            Drag::Orbit => s.camera.orbit(delta.x, delta.y),
+            Drag::Pan => s.camera.pan(delta.x, delta.y, height),
+            Drag::MoveAxis { axis: i, pivot, start } => {
+                if let Some(now) = line_param_nearest_ray(*pivot, axis(*i), o, d) {
+                    let by = if free { now - *start } else { snap(now - *start, MOVE_SNAP) };
+                    cx.widget_action(uid, ViewportAction::MoveBy { delta: scale(axis(*i), by) });
+                }
+            }
+            Drag::MovePlane { anchor } => {
+                if let Some(t) = ray_plane(o, d, *anchor, [0.0, 1.0, 0.0]).or_else(|| ray_plane(o, d, *anchor, [0.0, -1.0, 0.0])) {
+                    let p = add(o, scale(d, t));
+                    let mut by = [p[0] - anchor[0], 0.0, p[2] - anchor[2]];
+                    if !free {
+                        by = [snap(by[0], MOVE_SNAP), 0.0, snap(by[2], MOVE_SNAP)];
+                    }
+                    cx.widget_action(uid, ViewportAction::MoveBy { delta: by });
+                }
+            }
+            Drag::Rotate { axis: i, pivot, last, turned, .. } => {
+                let (i, pivot) = (*i, *pivot);
+                // Sum the small steps, so that a drag can go round more than once.
+                let (o2, d2) = (o, d);
+                let n = axis(i);
+                let hit = ray_plane(o2, d2, pivot, n).or_else(|| ray_plane(o2, d2, pivot, scale(n, -1.0)));
+                if let Some(t) = hit {
+                    let p = sub(add(o2, scale(d2, t)), pivot);
+                    let (u, v) = plane_basis(n);
+                    let now = dot(p, v).atan2(dot(p, u));
+                    let mut step = now - *last;
+                    if step > std::f64::consts::PI {
+                        step -= std::f64::consts::TAU;
+                    } else if step < -std::f64::consts::PI {
+                        step += std::f64::consts::TAU;
+                    }
+                    *last = now;
+                    *turned += step;
+                    let degrees = turned.to_degrees();
+                    let degrees = if free { degrees } else { snap(degrees, ROTATE_SNAP) };
+                    cx.widget_action(uid, ViewportAction::RotateBy { axis: i, degrees });
+                }
+            }
+            Drag::None | Drag::Pressed { .. } => {}
+        }
+        self.area.redraw(cx);
+    }
+}
+
+impl Widget for SolidViewport {
+    fn draw_walk(&mut self, cx: &mut Cx2d, _scope: &mut Scope, walk: Walk) -> DrawStep {
+        let rect = cx.walk_turtle(walk);
+        if rect.size.x < 1.0 || rect.size.y < 1.0 {
+            return DrawStep::done();
+        }
+        self.state.rect = rect;
+        let dpi = cx.current_dpi_factor();
+        let camera = &self.state.camera;
+        let (near, far) = camera.clip_planes();
+        let view = Mat4f::look_at(v3f(camera.eye()), v3f(camera.target), vec3(0.0, 1.0, 0.0));
+        let projection = Mat4f::perspective(camera.fov_y as f32, self.state.aspect() as f32, near as f32, far as f32);
+        self.pass.set_camera(cx, view, projection);
+
+        cx.make_child_pass(&self.pass);
+        cx.begin_pass(&self.pass, None);
+        self.draw_list.begin_always(cx);
+        self.draw_scene(cx, dpi);
+        self.draw_list.end(cx);
+        cx.end_pass(&self.pass);
+
+        self.draw_image.draw_vars.set_texture(0, &self.color_texture);
+        self.draw_image.draw_abs(cx, rect);
+        self.area = self.draw_image.area();
+        cx.set_pass_area(&self.pass, self.area);
+        DrawStep::done()
+    }
+
+    fn handle_event(&mut self, cx: &mut Cx, event: &Event, _scope: &mut Scope) {
+        let uid = self.uid;
+        match event.hits(cx, self.area) {
+            Hit::FingerHoverIn(fe) | Hit::FingerHoverOver(fe) => {
+                let handle = self.state.handle_at(fe.abs);
+                let (o, d) = self.state.ray_at(fe.abs);
+                let hover = if handle.is_some() { None } else { self.state.pick(o, d).map(|(id, _)| id) };
+                if handle != self.state.hover_handle || hover != self.state.hover {
+                    self.state.hover_handle = handle;
+                    self.state.hover = hover;
+                    self.area.redraw(cx);
+                }
+                cx.set_cursor(if handle.is_some() { MouseCursor::Hand } else { MouseCursor::Default });
+            }
+            Hit::FingerHoverOut(_) => {
+                if self.state.hover.is_some() || self.state.hover_handle.is_some() {
+                    self.state.hover = None;
+                    self.state.hover_handle = None;
+                    self.area.redraw(cx);
+                }
+            }
+            Hit::FingerDown(fe) => {
+                cx.set_key_focus(self.area);
+                let button = fe.device.mouse_button();
+                let primary = button.is_none_or(|b| b.is_primary());
+                // The middle button orbits like the primary one; any other button pans.
+                let pan = !primary && !button.is_some_and(|b| b.is_middle());
+                let (o, d) = self.state.ray_at(fe.abs);
+                let handle = if primary { self.state.handle_at(fe.abs) } else { None };
+                let body = if handle.is_some() { None } else { self.state.pick(o, d).map(|(id, _)| id) };
+                self.state.last_abs = fe.abs;
+                self.state.drag = Drag::Pressed { body, handle, shift: fe.modifiers.shift, pan };
+            }
+            Hit::FingerMove(fe) => {
+                if let Drag::Pressed { body, handle, shift, pan } = self.state.drag.clone() {
+                    let moved = fe.abs - fe.abs_start;
+                    if moved.x.abs().max(moved.y.abs()) < DRAG_START {
+                        return;
+                    }
+                    // Shift-drag on empty space pans; on a body or handle Shift only means "add".
+                    let pan = pan || (shift && body.is_none() && handle.is_none());
+                    self.state.last_abs = fe.abs_start;
+                    self.begin_drag(cx, fe.abs_start, body, handle, pan);
+                }
+                self.drag_to(cx, fe.abs, fe.modifiers.alt);
+            }
+            Hit::FingerUp(fe) => {
+                match std::mem::take(&mut self.state.drag) {
+                    Drag::Pressed { body, handle, shift, pan } => {
+                        // A click. On a handle it does nothing; elsewhere it picks.
+                        if !pan && handle.is_none() && fe.is_over {
+                            cx.widget_action(uid, ViewportAction::Pick { id: body, additive: shift });
+                        }
+                    }
+                    Drag::MoveAxis { .. } | Drag::MovePlane { .. } | Drag::Rotate { .. } => {
+                        cx.widget_action(uid, ViewportAction::DragEnd);
+                    }
+                    Drag::Orbit | Drag::Pan | Drag::None => {}
+                }
+                self.area.redraw(cx);
+            }
+            Hit::FingerScroll(fe) => {
+                let amount = if fe.scroll.y.abs() >= fe.scroll.x.abs() { fe.scroll.y } else { fe.scroll.x };
+                if amount != 0.0 {
+                    // A wheel notch is about 120 units, a touchpad sends many small ones.
+                    self.state.camera.zoom((amount * 0.0015).exp());
+                    self.area.redraw(cx);
+                }
+            }
+            Hit::KeyDown(ke) => {
+                cx.widget_action(uid, ViewportAction::Key(ke));
+            }
+            _ => {}
+        }
+    }
+}
+
+impl SolidViewportRef {
+    pub fn set_scene(&self, cx: &mut Cx, bodies: Vec<SceneBody>) {
+        if let Some(mut inner) = self.borrow_mut() {
+            inner.set_scene(cx, bodies);
+        }
+    }
+
+    pub fn set_selection(&self, cx: &mut Cx, ids: &[u64]) {
+        if let Some(mut inner) = self.borrow_mut() {
+            inner.set_selection(cx, ids);
+        }
+    }
+
+    pub fn set_tool(&self, cx: &mut Cx, tool: Tool) {
+        if let Some(mut inner) = self.borrow_mut() {
+            inner.set_tool(cx, tool);
+        }
+    }
+
+    pub fn fit(&self, cx: &mut Cx) {
+        if let Some(mut inner) = self.borrow_mut() {
+            inner.fit(cx);
+        }
+    }
+
+    pub fn fit_when_filled(&self) {
+        if let Some(mut inner) = self.borrow_mut() {
+            inner.fit_when_filled();
+        }
+    }
+
+    pub fn standard_view(&self, cx: &mut Cx, view: StandardView) {
+        if let Some(mut inner) = self.borrow_mut() {
+            inner.standard_view(cx, view);
+        }
+    }
+
+    /// What the view reported in this batch of actions, in order.
+    pub fn actions(&self, actions: &Actions) -> Vec<ViewportAction> {
+        actions.filter_widget_actions_cast::<ViewportAction>(self.widget_uid()).collect()
+    }
+}

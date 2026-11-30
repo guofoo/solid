@@ -1,0 +1,136 @@
+# Roadmap
+
+Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
+(`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
+
+**Status: plan under review by the owner. No product code yet.**
+
+## How this roadmap works
+
+- Work ships in **versions**. Each version is a thin slice a person can use from start to finish.
+- Each version has a **demo script**: a short list of clicks a stakeholder can follow. The version
+  is done when the demo script works on a release build.
+- Each version has a **timebox**. When the timebox runs out, scope is cut and the version ships.
+  The timebox is never extended to finish everything.
+- Every version keeps all earlier demo scripts working. The app on `main` always starts.
+- The order after v0.2 is a proposal. Stakeholder feedback after each demo can reorder it.
+- The old requirements are a catalogue to pull ideas from. They are not a checklist to satisfy.
+
+Timeboxes are estimates in working days of the agent team, not promises.
+
+## Now
+
+### v0.1 "Blocks": create and manipulate solids
+
+Timebox: 2 days.
+
+**You can**
+- Start the app and see a 3D viewport with a ground grid and axes.
+- Orbit, pan, zoom, fit to view, and jump to front / top / right / isometric.
+- Add a box, cylinder, sphere, cone or torus from the toolbar.
+- Click a body to select it, in the viewport or in the object list. Shift-click adds to the selection.
+- Move and rotate a body with an on-screen handle, or by typing numbers.
+- Change a body's size in the properties panel (width, radius, height) and see it update.
+- Rename, recolour, hide, duplicate and delete a body.
+- Undo and redo every one of these.
+- Save to a file, open it again, and start a new document.
+
+**Demo script**
+1. Start the app. Add a box. Add a cylinder.
+2. Drag the cylinder so that it overlaps the box. Rotate it 90 degrees.
+3. Change the cylinder's radius in the properties panel.
+4. Undo three times, redo three times.
+5. Save, start a new document, open the saved file. The model comes back as it was.
+
+**Not yet**: combining bodies, sketches, picking faces or edges, export.
+
+## Next
+
+### v0.2 "Combine": union, cut, intersect, and export
+
+Timebox: 1 day.
+
+- Select two or more bodies and choose Union, Cut or Intersect.
+- The result is one item in the tree with its inputs under it. Editing an input's size or
+  position rebuilds the result.
+- Volume and bounding size of the selection are shown.
+- Export the model as STL.
+
+Demo script: make a plate (box), cut four holes (cylinders), change the hole diameter, export STL.
+
+### v0.3 "Sketch and extrude": the SolidWorks workflow
+
+Timebox: 2 to 3 days.
+
+- Start a sketch on one of the three base planes. The view turns to face it.
+- Draw lines, rectangles, circles and arcs with snapping to the grid and to existing points.
+- Closed outlines are filled to show they can become solids.
+- Extrude a sketch to add material, or to cut material from a body. Revolve a sketch about an axis.
+- Sketches and features appear in the tree in order. Double-click to edit either, and later
+  features rebuild.
+- Sizes are typed while drawing or edited in the properties panel. No constraint solver yet.
+
+Demo script: sketch an L-shaped outline, extrude it, sketch a circle, extrude-cut a hole through it,
+edit the first sketch and watch the part rebuild.
+
+### v0.4 "Finish": fillets, chamfers, shells, holes
+
+Timebox: 2 days.
+
+- Pick edges and faces in the viewport, with hover highlight.
+- Fillet and chamfer picked edges. Shell a body, leaving a picked face open. Place a hole on a face.
+- Start a sketch on a flat face of a body.
+- Suppress a feature, and drag a rollback bar in the tree.
+
+Demo script: turn the v0.3 bracket into a finished part with rounded edges and a hollowed pocket.
+
+### v0.5 "Dimensions": constraints in sketches
+
+Timebox: 3 days.
+
+- Geometric constraints: horizontal, vertical, coincident, parallel, perpendicular, tangent, equal.
+- Driving dimensions: length, distance, radius, angle. Edit a dimension and the sketch follows.
+- The sketch shows whether it is under-constrained or fully constrained.
+- The solver is borrowed, not written: the old project's `solid-solver` crates or the platform's
+  `csg_cad::constrain`, whichever passes a two-hour trial first.
+
+### v0.6 "Exact": exact geometry and STEP
+
+Timebox: about 1 week. Needs the kernel decision (`DECISIONS.md`, N-004).
+
+- An exact B-rep engine goes in behind the modeling interface. Curved faces become true curves.
+- STEP export and import. Exact volume, area and centre of mass.
+- Nothing in the user interface changes, because versions 0.1 to 0.5 never talk to the engine directly.
+
+## Later (pulled in by demand, order not fixed)
+
+- **App basics**: autosave and crash recovery, recent files, preferences, units, shortcuts,
+  command search, several documents in tabs.
+- **Viewing**: wireframe and hidden-line display, section view, measure tool, appearances.
+- **More features**: linear and circular patterns, mirror, draft, sweep, loft, reference planes
+  and axes, threads, text.
+- **Assemblies**: parts placed in an assembly, mates, interference check.
+- **Drawings**: 2D views of a part with dimensions, PDF and DXF output.
+- **Platforms**: Windows and Linux. macOS comes first.
+
+## Where the old milestones went
+
+Nothing in the old plan is thrown away. It is cut thinner and reordered so that something
+usable ships every few days.
+
+| Old milestone | What it was | Where it goes now |
+| --- | --- | --- |
+| M1 First light | Workspace, kernel foundations, viewport | v0.1 (thin slice) |
+| M2 Sketches in a part | Sketcher, constraints, document | v0.3 (drawing), v0.5 (constraints) |
+| M3 First solids | Extrude, revolve, booleans, holes, patterns | v0.2, v0.3, v0.4; patterns later |
+| M4 Part core complete | Fillets, shells, sweeps, STEP | v0.4, v0.6; sweeps later |
+| M5, M6 R1 second tier | Interface and modeling depth | Later, by demand |
+| M7 Assemblies | Assemblies and mates | Later |
+| M8 Drawings | 2D drawings | Later |
+| M9 to M12 | Professional and advanced depth | Later, by demand |
+
+## What is deliberately left out of early versions
+
+These exist in the old design and come back only when a version needs them:
+persistent face naming, crash-recovery journal, translations, accessibility checks, performance
+budgets, fuzzing, coverage targets, nightly suites, layer-rule tooling, and the requirements trace.

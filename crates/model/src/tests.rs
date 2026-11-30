@@ -1,0 +1,778 @@
+use crate::*;
+use solid_engine::{Engine, MeshEngine, Solid};
+use std::path::PathBuf;
+
+const KINDS: [ShapeKind; 5] = [ShapeKind::Box, ShapeKind::Cylinder, ShapeKind::Cone, ShapeKind::Sphere, ShapeKind::Torus];
+
+/// A fresh folder for one test's files, removed when the test ends.
+struct Folder(PathBuf);
+
+impl Folder {
+    fn new(test: &str) -> Folder {
+        let path = std::env::temp_dir().join(format!("solid-model-{}-{test}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&path);
+        std::fs::create_dir_all(&path).unwrap();
+        Folder(path)
+    }
+
+    fn file(&self, name: &str) -> PathBuf {
+        self.0.join(name)
+    }
+
+    fn files(&self) -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(&self.0).unwrap().map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned()).collect();
+        names.sort();
+        names
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn names(doc: &Document) -> Vec<&str> {
+    doc.items().iter().map(|item| item.name.as_str()).collect()
+}
+
+/// A document with one of each kind, edited so that no field is at its default.
+fn busy_document() -> Document {
+    let mut doc = Document::new();
+    let ids: Vec<ItemId> = KINDS.iter().map(|kind| doc.add(*kind)).collect();
+    doc.rename(ids[0], "Base \"plate\" \\ 1\n\ttab, é and 日本");
+    doc.set_shape(ids[0], Shape::Box { width: 0.1, height: 1e-7, depth: 123456.789 });
+    doc.set_position(ids[1], [-0.0, 1e300, -1e-300]);
+    doc.set_rotation(ids[1], [0.1 + 0.2, -359.99999999999994, 1.0 / 3.0]);
+    doc.set_shape(ids[2], Shape::Cone { radius: 2.5, top_radius: 7.25, height: f64::MAX });
+    doc.set_position(ids[2], [f64::MIN_POSITIVE, 5e-324, -f64::MAX]);
+    doc.set_color(ids[3], [0, 255, 7]);
+    doc.set_visible(ids[4], false);
+    doc.set_shape(ids[4], Shape::Torus { radius: 1e16, tube: 1e15 + 1.0 });
+    doc.rename(ids[3], "");
+    doc
+}
+
+#[test]
+fn shapes_describe_themselves() {
+    assert_eq!(KINDS.map(|kind| Shape::default_of(kind).kind_name()), ["Box", "Cylinder", "Cone", "Sphere", "Torus"]);
+    for kind in KINDS {
+        let shape = Shape::default_of(kind);
+        assert_eq!(shape.kind(), kind);
+        let across = 2.0 * shape.half_extents().into_iter().fold(0.0, f64::max);
+        assert!((20.0..=60.0).contains(&across), "a default {kind:?} is {across} mm across");
+    }
+    assert_eq!(Shape::Box { width: 40.0, height: 20.0, depth: 30.0 }.params(), [("Width", 40.0), ("Height", 20.0), ("Depth", 30.0)]);
+    assert_eq!(Shape::Cylinder { radius: 15.0, height: 40.0 }.params(), [("Radius", 15.0), ("Height", 40.0)]);
+    assert_eq!(Shape::Cone { radius: 15.0, top_radius: 3.0, height: 40.0 }.params(), [("Radius", 15.0), ("Top radius", 3.0), ("Height", 40.0)]);
+    assert_eq!(Shape::Sphere { radius: 20.0 }.params(), [("Radius", 20.0)]);
+    assert_eq!(Shape::Torus { radius: 20.0, tube: 6.0 }.params(), [("Radius", 20.0), ("Tube radius", 6.0)]);
+}
+
+#[test]
+fn with_param_sets_one_parameter() {
+    let cuboid = Shape::Box { width: 40.0, height: 20.0, depth: 30.0 };
+    assert_eq!(cuboid.with_param(0, 1.5), Some(Shape::Box { width: 1.5, height: 20.0, depth: 30.0 }));
+    assert_eq!(cuboid.with_param(1, 1.5), Some(Shape::Box { width: 40.0, height: 1.5, depth: 30.0 }));
+    assert_eq!(cuboid.with_param(2, 1.5), Some(Shape::Box { width: 40.0, height: 20.0, depth: 1.5 }));
+    assert_eq!(cuboid.with_param(3, 1.5), None, "a box has three parameters");
+    let cone = Shape::Cone { radius: 15.0, top_radius: 0.0, height: 40.0 };
+    assert_eq!(cone.with_param(1, 4.0), Some(Shape::Cone { radius: 15.0, top_radius: 4.0, height: 40.0 }));
+    assert_eq!(cone.with_param(1, 0.0), Some(cone.clone()), "a top radius of zero is a point");
+    assert_eq!(cone.with_param(1, 30.0), Some(Shape::Cone { radius: 15.0, top_radius: 30.0, height: 40.0 }), "wider at the top is a solid too");
+    // Setting each parameter to its own value changes nothing, and every index is covered.
+    for kind in KINDS {
+        let shape = Shape::default_of(kind);
+        for (index, (_, value)) in shape.params().into_iter().enumerate() {
+            assert_eq!(shape.with_param(index, value), Some(shape.clone()));
+            let doubled = shape.with_param(index, value * 1.25 + 1.0).unwrap();
+            assert_eq!(doubled.params()[index].1, value * 1.25 + 1.0);
+            assert_eq!(doubled.params().len(), shape.params().len());
+        }
+        assert_eq!(shape.with_param(shape.params().len(), 1.0), None);
+    }
+}
+
+#[test]
+fn with_param_rejects_what_is_not_a_solid() {
+    for kind in KINDS {
+        let shape = Shape::default_of(kind);
+        for (index, (label, _)) in shape.params().into_iter().enumerate() {
+            for bad in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                assert_eq!(shape.with_param(index, bad), None, "{kind:?} {label} = {bad}");
+            }
+            if label != "Top radius" {
+                assert_eq!(shape.with_param(index, 0.0), None, "{kind:?} {label} = 0");
+            }
+        }
+    }
+    let torus = Shape::Torus { radius: 20.0, tube: 6.0 };
+    assert_eq!(torus.with_param(1, 20.0), None, "a tube as wide as the radius closes the hole");
+    assert_eq!(torus.with_param(1, 25.0), None);
+    assert_eq!(torus.with_param(0, 6.0), None, "a radius as small as the tube closes the hole");
+    assert_eq!(torus.with_param(0, 3.0), None);
+    assert!(torus.with_param(1, 19.9).is_some() && torus.with_param(0, 6.1).is_some());
+    let cone = Shape::Cone { radius: 15.0, top_radius: 0.0, height: 40.0 };
+    assert_eq!(cone.with_param(1, -0.5), None, "a cone's top radius cannot be negative");
+}
+
+#[test]
+fn every_shape_builds_and_fills_its_half_extents() {
+    let mut engine = MeshEngine::new();
+    let mut shapes: Vec<Shape> = KINDS.iter().map(|kind| Shape::default_of(*kind)).collect();
+    shapes.push(Shape::Cone { radius: 10.0, top_radius: 25.0, height: 5.0 });
+    shapes.push(Shape::Cone { radius: 10.0, top_radius: 10.0, height: 5.0 });
+    shapes.push(Shape::Torus { radius: 5.0, tube: 4.99 });
+    shapes.push(Shape::Box { width: 0.001, height: 1000.0, depth: 3.0 });
+    for shape in shapes {
+        let mesh = engine.build(&shape.to_solid()).unwrap_or_else(|error| panic!("{shape:?} did not build: {error}"));
+        assert!(mesh.volume > 0.0);
+        let half = shape.half_extents();
+        for axis in 0..3 {
+            assert!((f64::from(mesh.max[axis]) - half[axis]).abs() < 1e-4 * half[axis].max(1.0) && (f64::from(mesh.min[axis]) + half[axis]).abs() < 1e-4 * half[axis].max(1.0), "{shape:?}: the mesh spans {:?}..{:?}, half extents are {half:?}", mesh.min, mesh.max);
+        }
+    }
+    // What the document refuses as a shape, the engine refuses as a solid: the two agree.
+    for shape in [Shape::Torus { radius: 5.0, tube: 5.0 }, Shape::Sphere { radius: 0.0 }, Shape::Cone { radius: 10.0, top_radius: -1.0, height: 5.0 }, Shape::Cylinder { radius: 1.0, height: f64::NAN }] {
+        assert!(engine.build(&shape.to_solid()).is_err(), "{shape:?}");
+        let mut doc = Document::new();
+        let id = doc.add(shape.kind());
+        doc.set_shape(id, shape.clone());
+        assert_eq!(doc.item(id).unwrap().shape, Shape::default_of(shape.kind()), "{shape:?} was not refused");
+    }
+    assert_eq!(Shape::Cylinder { radius: 2.0, height: 3.0 }.to_solid(), Solid::Cylinder { radius: 2.0, top_radius: 2.0, height: 3.0 });
+}
+
+#[test]
+fn added_items_are_named_coloured_and_placed() {
+    let mut doc = Document::new();
+    assert!(doc.items().is_empty() && !doc.is_modified() && !doc.can_undo() && !doc.can_redo());
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Box);
+    let c = doc.add(ShapeKind::Cylinder);
+    let d = doc.add(ShapeKind::Sphere);
+    let e = doc.add(ShapeKind::Box);
+    assert_eq!(names(&doc), ["Box 1", "Box 2", "Cylinder 1", "Sphere 1", "Box 3"]);
+    assert_eq!(doc.items().iter().map(|item| item.id).collect::<Vec<_>>(), [a, b, c, d, e]);
+    assert!(doc.is_modified());
+
+    // The first at x = 0; each next one 20 mm to the right of everything; all resting on the ground.
+    let item = |id| doc.item(id).unwrap();
+    assert_eq!(item(a).position, [0.0, 10.0, 0.0]);
+    assert_eq!(item(b).position, [20.0 + 20.0 + 20.0, 10.0, 0.0]);
+    assert_eq!(item(c).position, [80.0 + 20.0 + 15.0, 20.0, 0.0]);
+    assert_eq!(item(d).position, [130.0 + 20.0 + 20.0, 20.0, 0.0]);
+    assert_eq!(item(e).position, [190.0 + 20.0 + 20.0, 10.0, 0.0]);
+    for item in doc.items() {
+        assert_eq!(item.shape, Shape::default_of(item.shape.kind()));
+        assert_eq!(item.position[1], item.shape.half_extents()[1], "{} rests on the ground", item.name);
+        assert_eq!((item.rotation, item.visible), ([0.0; 3], true));
+    }
+
+    // Colours come from a palette of 8, in turn.
+    let mut doc = Document::new();
+    let colors: Vec<[u8; 3]> = (0..17)
+        .map(|_| {
+            let id = doc.add(ShapeKind::Sphere);
+            doc.item(id).unwrap().color
+        })
+        .collect();
+    let distinct: std::collections::HashSet<[u8; 3]> = colors.iter().copied().collect();
+    assert_eq!(distinct.len(), 8);
+    assert!((0..9).all(|i| colors[i] == colors[i + 8]), "the palette repeats after 8");
+    for color in distinct {
+        let (low, high) = (color.into_iter().min().unwrap(), color.into_iter().max().unwrap());
+        assert!(low >= 100 && high <= 220 && high - low <= 100, "{color:?} is not a muted colour");
+    }
+}
+
+#[test]
+fn a_new_item_goes_right_of_whatever_is_there() {
+    // Moved, turned, resized and hidden items all count.
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    doc.set_position(a, [100.0, 10.0, 50.0]);
+    let b = doc.add(ShapeKind::Sphere);
+    assert_eq!(doc.item(b).unwrap().position, [100.0 + 20.0 + 20.0 + 20.0, 20.0, 0.0]);
+    doc.remove(&[b]);
+
+    // Turned a quarter about Y, the 40 x 20 x 30 box reaches 15 mm along X, not 20.
+    doc.set_rotation(a, [0.0, 90.0, 0.0]);
+    let b = doc.add(ShapeKind::Sphere);
+    assert!((doc.item(b).unwrap().position[0] - (100.0 + 15.0 + 20.0 + 20.0)).abs() < 1e-9);
+    doc.remove(&[b]);
+
+    doc.set_rotation(a, [0.0; 3]);
+    doc.set_shape(a, Shape::Box { width: 400.0, height: 20.0, depth: 30.0 });
+    doc.set_visible(a, false);
+    let b = doc.add(ShapeKind::Sphere);
+    assert_eq!(doc.item(b).unwrap().position[0], 100.0 + 200.0 + 20.0 + 20.0);
+
+    // With everything removed, the next one starts at x = 0 again.
+    doc.remove(&[a, b]);
+    let c = doc.add(ShapeKind::Torus);
+    assert_eq!(doc.item(c).unwrap().position, [0.0, 6.0, 0.0]);
+}
+
+#[test]
+fn names_count_up_per_kind_without_repeating() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Box);
+    doc.remove(&[a]);
+    doc.add(ShapeKind::Box);
+    assert_eq!(names(&doc), ["Box 2", "Box 3"], "the number runs on: no second \"Box 2\"");
+    doc.rename(b, "Lid");
+    doc.duplicate(&[b]);
+    doc.add(ShapeKind::Box);
+    doc.add(ShapeKind::Cone);
+    assert_eq!(names(&doc), ["Lid", "Box 3", "Lid copy", "Box 4", "Cone 1"]);
+}
+
+#[test]
+fn edits_change_the_item() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Cylinder);
+    doc.rename(a, "Plate");
+    doc.set_shape(a, Shape::Box { width: 100.0, height: 5.0, depth: 60.0 });
+    doc.set_position(a, [1.0, 2.5, -3.0]);
+    doc.set_rotation(a, [10.0, 20.0, 30.0]);
+    doc.set_color(a, [1, 2, 3]);
+    doc.set_visible(a, false);
+    assert_eq!(*doc.item(a).unwrap(), Item { id: a, name: "Plate".into(), shape: Shape::Box { width: 100.0, height: 5.0, depth: 60.0 }, position: [1.0, 2.5, -3.0], rotation: [10.0, 20.0, 30.0], color: [1, 2, 3], visible: false });
+    // A shape may change kind; the other item is untouched.
+    doc.set_shape(a, Shape::Sphere { radius: 9.0 });
+    assert_eq!(doc.item(a).unwrap().shape, Shape::Sphere { radius: 9.0 });
+    assert_eq!(doc.item(b).unwrap().name, "Cylinder 1");
+    assert_eq!(doc.item(b).unwrap().shape, Shape::default_of(ShapeKind::Cylinder));
+
+    doc.remove(&[a]);
+    assert!(doc.item(a).is_none());
+    assert_eq!(names(&doc), ["Cylinder 1"]);
+}
+
+#[test]
+fn duplicate_copies_beside_the_original() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Torus);
+    doc.set_rotation(b, [0.0, 0.0, 45.0]);
+    doc.set_color(b, [9, 8, 7]);
+    doc.set_visible(b, false);
+    let before = doc.items().to_vec();
+    let copies = doc.duplicate(&[b, 999, a]);
+    assert_eq!(copies.len(), 2, "an id the document does not have is skipped");
+    assert_eq!(doc.items()[..2], before[..], "the originals are untouched");
+    for (copy, original) in copies.iter().zip([&before[1], &before[0]]) {
+        let copy = doc.item(*copy).unwrap();
+        assert!(copy.id != a && copy.id != b);
+        assert_eq!(copy.name, format!("{} copy", original.name));
+        assert_eq!(copy.position, [original.position[0] + 20.0, original.position[1], original.position[2] + 20.0]);
+        assert_eq!((&copy.shape, copy.rotation, copy.color, copy.visible), (&original.shape, original.rotation, original.color, original.visible));
+    }
+    assert_eq!(names(&doc), ["Box 1", "Torus 1", "Torus 1 copy", "Box 1 copy"]);
+    // Both copies are one step.
+    assert!(doc.undo());
+    assert_eq!(doc.items(), &before[..]);
+}
+
+#[test]
+fn undo_and_redo_walk_through_every_earlier_state() {
+    let mut doc = Document::new();
+    let mut states = vec![doc.items().to_vec()];
+    let mut revisions = vec![doc.revision()];
+    let mut ids = Vec::new();
+    // A mixed sequence: each closure is one edit, so one undo step.
+    let edits: Vec<Box<dyn Fn(&mut Document, &mut Vec<ItemId>)>> = vec![
+        Box::new(|doc, ids| ids.push(doc.add(ShapeKind::Box))),
+        Box::new(|doc, ids| ids.push(doc.add(ShapeKind::Cylinder))),
+        Box::new(|doc, ids| doc.set_position(ids[1], [10.0, 20.0, 5.0])),
+        Box::new(|doc, ids| doc.set_rotation(ids[1], [90.0, 0.0, 0.0])),
+        Box::new(|doc, ids| doc.set_shape(ids[1], Shape::Cylinder { radius: 4.0, height: 40.0 })),
+        Box::new(|doc, ids| doc.rename(ids[0], "Base")),
+        Box::new(|doc, ids| doc.set_color(ids[0], [10, 20, 30])),
+        Box::new(|doc, ids| ids.extend(doc.duplicate(&[ids[0], ids[1]]))),
+        Box::new(|doc, ids| doc.set_visible(ids[2], false)),
+        Box::new(|doc, ids| doc.remove(&[ids[0], ids[3]])),
+        Box::new(|doc, ids| ids.push(doc.add(ShapeKind::Torus))),
+        Box::new(|doc, ids| {
+            doc.begin_group();
+            doc.set_position(ids[2], [1.0, 1.0, 1.0]);
+            doc.set_rotation(ids[2], [0.0, 45.0, 0.0]);
+            doc.end_group();
+        }),
+        Box::new(|doc, ids| doc.remove(&[ids[1], ids[2], ids[4]])),
+    ];
+    for edit in &edits {
+        edit(&mut doc, &mut ids);
+        assert_ne!(doc.items(), &states[states.len() - 1][..], "every edit of this test changes something");
+        states.push(doc.items().to_vec());
+        revisions.push(doc.revision());
+    }
+    assert!(revisions.windows(2).all(|pair| pair[0] < pair[1]), "the revision rises with every edit");
+    assert!(doc.items().is_empty(), "the last edit removed what was left");
+
+    // All the way back, one state per undo, and all the way forward again. Twice, to be sure.
+    for _ in 0..2 {
+        for step in (0..edits.len()).rev() {
+            let revision = doc.revision();
+            assert!(doc.can_undo());
+            assert!(doc.undo());
+            assert_eq!(doc.items(), &states[step][..], "after undoing edit {step}");
+            assert!(doc.revision() > revision && doc.can_redo());
+        }
+        assert!(!doc.can_undo() && !doc.undo(), "nothing is left to undo");
+        assert!(!doc.is_modified(), "back at the start, the document is as new");
+        for step in 0..edits.len() {
+            let revision = doc.revision();
+            assert!(doc.can_redo());
+            assert!(doc.redo());
+            assert_eq!(doc.items(), &states[step + 1][..], "after redoing edit {step}");
+            assert!(doc.revision() > revision && doc.can_undo());
+        }
+        assert!(!doc.can_redo() && !doc.redo(), "nothing is left to redo");
+    }
+
+    // Part of the way back and forth.
+    for _ in 0..5 {
+        doc.undo();
+    }
+    assert_eq!(doc.items(), &states[edits.len() - 5][..]);
+    for _ in 0..3 {
+        doc.redo();
+    }
+    assert_eq!(doc.items(), &states[edits.len() - 2][..]);
+}
+
+#[test]
+fn a_group_is_one_undo_step() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let start = doc.items().to_vec();
+    // A drag: many small moves.
+    doc.begin_group();
+    for step in 1..=100 {
+        let revision = doc.revision();
+        doc.set_position(a, [f64::from(step), 10.0, 0.0]);
+        assert!(doc.revision() > revision, "each move is a change to draw");
+    }
+    doc.end_group();
+    assert_eq!(doc.item(a).unwrap().position, [100.0, 10.0, 0.0]);
+    assert!(doc.undo());
+    assert_eq!(doc.items(), &start[..], "one undo takes back the whole drag");
+    assert!(doc.undo(), "the step before the drag is the add");
+    assert!(doc.items().is_empty() && !doc.can_undo());
+    assert!(doc.redo() && doc.redo() && !doc.can_redo());
+    assert_eq!(doc.item(a).unwrap().position, [100.0, 10.0, 0.0]);
+
+    // A group of different edits, and groups inside a group: still one step.
+    let before = doc.items().to_vec();
+    doc.begin_group();
+    let b = doc.add(ShapeKind::Sphere);
+    doc.begin_group();
+    doc.rename(b, "Ball");
+    doc.end_group();
+    doc.set_color(a, [0, 0, 0]);
+    doc.begin_group();
+    doc.end_group();
+    doc.remove(&[a]);
+    doc.end_group();
+    assert_eq!(names(&doc), ["Ball"]);
+    assert!(doc.undo());
+    assert_eq!(doc.items(), &before[..]);
+    assert!(doc.redo());
+    assert_eq!(names(&doc), ["Ball"]);
+
+    // After the group, edits are steps of their own again.
+    doc.rename(b, "Globe");
+    doc.set_visible(b, false);
+    assert!(doc.undo());
+    assert_eq!((names(&doc), doc.item(b).unwrap().visible), (vec!["Globe"], true));
+    assert!(doc.undo());
+    assert_eq!(names(&doc), ["Ball"]);
+}
+
+#[test]
+fn a_group_that_changes_nothing_records_nothing() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Box);
+    assert!(doc.undo());
+    let (revision, items) = (doc.revision(), doc.items().to_vec());
+
+    // Empty.
+    doc.begin_group();
+    doc.end_group();
+    // Only edits that change nothing (a click without a drag).
+    doc.begin_group();
+    doc.set_position(a, doc.item(a).unwrap().position);
+    doc.end_group();
+    // An end without a begin.
+    doc.end_group();
+    assert_eq!(doc.revision(), revision);
+    assert!(doc.can_redo(), "nothing was recorded, so the undone add can still be redone");
+
+    // Out and back to where it started: the view was redrawn on the way, but there is no step.
+    doc.begin_group();
+    doc.set_position(a, [5.0, 10.0, 0.0]);
+    assert!(doc.can_undo() && !doc.can_redo(), "while the group is open, its change can be taken back");
+    doc.set_position(a, items[0].position);
+    doc.end_group();
+    assert!(doc.revision() > revision);
+    assert_eq!(doc.items(), &items[..]);
+    assert!(doc.can_redo());
+    assert!(doc.undo(), "the only step is still the first add");
+    assert!(doc.items().is_empty() && !doc.can_undo());
+    assert!(doc.redo() && doc.redo());
+    assert!(doc.item(b).is_some());
+}
+
+#[test]
+fn undo_inside_an_open_group_closes_it_first() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let placed = doc.item(a).unwrap().position;
+    doc.begin_group();
+    doc.set_position(a, [7.0, 10.0, 0.0]);
+    assert!(doc.undo(), "the open group is the step that is taken back");
+    assert_eq!(doc.item(a).unwrap().position, placed);
+    // The group is closed: what follows are ordinary steps, and its late end does nothing.
+    doc.set_position(a, [8.0, 10.0, 0.0]);
+    doc.set_position(a, [9.0, 10.0, 0.0]);
+    doc.end_group();
+    assert!(doc.undo());
+    assert_eq!(doc.item(a).unwrap().position, [8.0, 10.0, 0.0]);
+}
+
+#[test]
+fn an_edit_that_changes_nothing_records_nothing() {
+    let mut doc = busy_document();
+    let other = doc.add(ShapeKind::Box);
+    assert!(doc.undo());
+    let (revision, items) = (doc.revision(), doc.items().to_vec());
+    for item in items.clone() {
+        // The same values again.
+        doc.rename(item.id, &item.name);
+        doc.set_shape(item.id, item.shape.clone());
+        doc.set_position(item.id, item.position);
+        doc.set_rotation(item.id, item.rotation);
+        doc.set_color(item.id, item.color);
+        doc.set_visible(item.id, item.visible);
+        // Values that cannot be: ignored.
+        doc.set_position(item.id, [0.0, f64::NAN, 0.0]);
+        doc.set_rotation(item.id, [f64::INFINITY, 0.0, 0.0]);
+        doc.set_shape(item.id, Shape::Sphere { radius: -1.0 });
+        doc.set_shape(item.id, Shape::Torus { radius: 1.0, tube: 2.0 });
+    }
+    // Ids the document does not have (one of them from an add that was undone).
+    for id in [other, 0, 9999] {
+        doc.rename(id, "Ghost");
+        doc.set_shape(id, Shape::Sphere { radius: 1.0 });
+        doc.set_position(id, [1.0; 3]);
+        doc.set_rotation(id, [1.0; 3]);
+        doc.set_color(id, [1; 3]);
+        doc.set_visible(id, false);
+        doc.remove(&[id]);
+        assert!(doc.duplicate(&[id]).is_empty());
+    }
+    doc.remove(&[]);
+    assert!(doc.duplicate(&[]).is_empty());
+    assert_eq!(doc.revision(), revision, "the revision did not move");
+    assert_eq!(doc.items(), &items[..]);
+    assert!(doc.can_redo(), "nothing was recorded, so the undone add can still be redone");
+    assert!(doc.redo());
+    assert!(doc.item(other).is_some());
+}
+
+#[test]
+fn a_new_edit_clears_redo() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    doc.rename(a, "One");
+    doc.rename(a, "Two");
+    assert!(doc.undo() && doc.undo());
+    assert!(doc.can_redo());
+    doc.rename(a, "Three");
+    assert!(!doc.can_redo() && !doc.redo());
+    assert_eq!(names(&doc), ["Three"]);
+    // Undo still goes back through what led here.
+    assert!(doc.undo());
+    assert_eq!(names(&doc), ["Box 1"]);
+    assert!(doc.redo());
+    assert_eq!(names(&doc), ["Three"]);
+}
+
+#[test]
+fn history_is_capped() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    for step in 1..=500 {
+        doc.set_position(a, [f64::from(step), 0.0, 0.0]);
+    }
+    let mut undone = 0;
+    while doc.undo() {
+        undone += 1;
+    }
+    assert_eq!(undone, 200);
+    assert_eq!(doc.item(a).unwrap().position, [300.0, 0.0, 0.0], "the oldest steps were let go");
+}
+
+#[test]
+fn ids_are_never_reused() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Box);
+    doc.remove(&[b]);
+    let c = doc.add(ShapeKind::Box);
+    assert!(doc.undo());
+    let d = doc.add(ShapeKind::Box);
+    let e = doc.duplicate(&[a, d]);
+    assert!(doc.undo());
+    let f = doc.add(ShapeKind::Sphere);
+    let mut all = vec![a, b, c, d, e[0], e[1], f];
+    all.sort();
+    all.dedup();
+    assert_eq!(all.len(), 7, "seven items were made, each with an id of its own");
+}
+
+#[test]
+fn modified_means_different_from_what_is_saved() {
+    let folder = Folder::new("modified");
+    let mut doc = Document::new();
+    assert!(!doc.is_modified());
+    let a = doc.add(ShapeKind::Box);
+    assert!(doc.is_modified());
+    doc.save(&folder.file("a.solid")).unwrap();
+    assert!(!doc.is_modified(), "saving clears it");
+    assert!(doc.can_undo(), "saving keeps the history");
+    doc.set_color(a, [1, 2, 3]);
+    assert!(doc.is_modified());
+    assert!(doc.undo());
+    assert!(!doc.is_modified(), "undone back to what was saved");
+    assert!(doc.undo());
+    assert!(doc.is_modified(), "undone past what was saved");
+}
+
+#[test]
+fn json_round_trip_is_exact() {
+    let doc = busy_document();
+    let text = doc.to_json();
+    let back = Document::from_json(&text).unwrap();
+    assert_eq!(back.items(), doc.items());
+    // Equality calls -0.0 and 0.0 the same; the file must not.
+    for (a, b) in doc.items().iter().zip(back.items()) {
+        let bits = |item: &Item| item.position.iter().chain(&item.rotation).map(|v| v.to_bits()).chain(item.shape.params().iter().map(|(_, v)| v.to_bits())).collect::<Vec<u64>>();
+        assert_eq!(bits(a), bits(b), "{}", a.name);
+    }
+    assert!(back.items()[1].position[0].is_sign_negative(), "-0.0 keeps its sign");
+    assert_eq!(back.to_json(), text, "writing what was read gives the same file");
+    assert!(!back.is_modified() && !back.can_undo() && !back.can_redo(), "an opened document is clean and has no history");
+
+    // An empty document too.
+    let empty = Document::from_json(&Document::new().to_json()).unwrap();
+    assert!(empty.items().is_empty() && !empty.is_modified());
+}
+
+#[test]
+fn the_file_is_readable_json() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    doc.add(ShapeKind::Cone);
+    doc.rename(a, "Base \"A\"");
+    let text = doc.to_json();
+    let expected = r#"{
+  "format": "solid-document",
+  "version": 1,
+  "units": "mm",
+  "next_id": 3,
+  "items": [
+    {
+      "id": 1,
+      "name": "Base \"A\"",
+      "shape": {"type": "box", "width": 40.0, "height": 20.0, "depth": 30.0},
+      "position": [0.0, 10.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [138, 160, 186],
+      "visible": true
+    },
+    {
+      "id": 2,
+      "name": "Cone 1",
+      "shape": {"type": "cone", "radius": 15.0, "top_radius": 0.0, "height": 40.0},
+      "position": [55.0, 20.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "color": [204, 176, 136],
+      "visible": true
+    }
+  ]
+}
+"#;
+    assert_eq!(text, expected);
+    assert_eq!(Document::new().to_json(), "{\n  \"format\": \"solid-document\",\n  \"version\": 1,\n  \"units\": \"mm\",\n  \"next_id\": 1,\n  \"items\": []\n}\n");
+
+    // A file written by hand, compact, with whole numbers and keys this version does not know.
+    let by_hand = r#"{"format":"solid-document","version":1,"units":"mm","author":"me","items":[
+        {"id":7,"name":"Ball","shape":{"type":"sphere","radius":12,"note":"round"},"position":[1,2,3],"rotation":[0,0,90],"color":[255,0,128],"visible":false,"layer":2},
+        {"id":3,"name":"Ring","shape":{"type":"torus","radius":2e1,"tube":0.5},"position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}]}"#;
+    let mut doc = Document::from_json(by_hand).unwrap();
+    assert_eq!(doc.items()[0], Item { id: 7, name: "Ball".into(), shape: Shape::Sphere { radius: 12.0 }, position: [1.0, 2.0, 3.0], rotation: [0.0, 0.0, 90.0], color: [255, 0, 128], visible: false });
+    assert_eq!(doc.items()[1].shape, Shape::Torus { radius: 20.0, tube: 0.5 });
+    assert_eq!(doc.add(ShapeKind::Box), 8, "without a \"next_id\", new ids start above the largest in the file");
+    // A "next_id" that is too low (the file was edited by hand) does not lead to a second item 7.
+    let mut doc = Document::from_json(&by_hand.replace("\"author\":\"me\"", "\"next_id\":2")).unwrap();
+    assert_eq!(doc.add(ShapeKind::Box), 8);
+
+    // Saved by an editor that puts a byte order mark in front.
+    let marked = format!("\u{feff}{}", Document::new().to_json());
+    assert!(Document::from_json(&marked).unwrap().items().is_empty());
+}
+
+#[test]
+fn save_and_open() {
+    let folder = Folder::new("save-and-open");
+    let path = folder.file("part one.solid");
+    let mut doc = busy_document();
+    let ids: Vec<ItemId> = doc.items().iter().map(|item| item.id).collect();
+    // Among the removed is the newest item: its id must not come back after opening.
+    doc.remove(&[ids[1], ids[4]]);
+    doc.save(&path).unwrap();
+    assert!(!doc.is_modified());
+    assert_eq!(folder.files(), ["part one.solid"], "no temporary file is left behind");
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), doc.to_json());
+
+    let mut opened = Document::open(&path).unwrap();
+    assert_eq!(opened.items(), doc.items(), "the model comes back as it was, ids included");
+    assert!(!opened.is_modified() && !opened.can_undo() && !opened.can_redo());
+    assert_ne!(opened.revision(), doc.revision(), "an opened document is told apart from the one before");
+    let added = opened.add(ShapeKind::Box);
+    assert!(!ids.contains(&added), "a new id is none the document ever had: not even that of the item removed before the save");
+    assert!(opened.is_modified());
+
+    // Saving again replaces the file.
+    opened.save(&path).unwrap();
+    assert_eq!(folder.files(), ["part one.solid"]);
+    assert_eq!(Document::open(&path).unwrap().items(), opened.items());
+}
+
+#[test]
+fn files_that_cannot_be_opened_say_why() {
+    let must_fail = |text: &str| match Document::from_json(text) {
+        Ok(_) => panic!("this should not open: {text}"),
+        Err(message) => message,
+    };
+    let item = r#"{"id":1,"name":"Box 1","shape":{"type":"box","width":40,"height":20,"depth":30},"position":[0,10,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}"#;
+    let file = |items: &str| format!(r#"{{"format":"solid-document","version":1,"units":"mm","items":[{items}]}}"#);
+    assert!(Document::from_json(&file(item)).is_ok(), "the well-formed file these cases are made from opens");
+
+    // Another format.
+    for text in [r#"{"format":"something-else","version":1,"units":"mm","items":[]}"#, r#"{"version":1,"items":[]}"#, r#"{"format":7,"version":1,"items":[]}"#, "[]", "7", "\"solid-document\""] {
+        assert_eq!(must_fail(text), "This is not a Solid document.", "{text}");
+    }
+
+    // A newer version.
+    let message = must_fail(r#"{"format":"solid-document","version":2,"units":"mm","items":[],"extra":{"deep":[1,2]}}"#);
+    assert!(message.contains("newer version of Solid") && message.contains("version 2"), "{message}");
+    assert!(must_fail(r#"{"format":"solid-document","version":99999,"items":"whatever"}"#).contains("newer version of Solid"));
+
+    // Broken JSON.
+    let good = file(item);
+    for text in ["", "   ", "{", "not json at all", &good[..good.len() - 1], &good[..good.len() / 2], &good.replace("\"visible\":true", "\"visible\":tru"), &format!("{good}{good}"), &good.replace("[0,10,0]", "[0,NaN,0]"), &good.replace("[0,10,0]", "[0,1e999,0]")] {
+        let message = must_fail(text);
+        assert!(message.starts_with("This is not a Solid document: its text is damaged or is not JSON"), "{text:?}: {message}");
+    }
+
+    // Well-formed JSON of the right format whose content is wrong: each message says where.
+    let cases = [
+        (r#"{"format":"solid-document","version":1,"units":"mm"}"#.to_string(), "list of items is missing"),
+        (r#"{"format":"solid-document","version":1,"units":"mm","items":{}}"#.to_string(), "list of items is missing"),
+        (r#"{"format":"solid-document","units":"mm","items":[]}"#.to_string(), "which file version"),
+        (r#"{"format":"solid-document","version":"1","units":"mm","items":[]}"#.to_string(), "which file version"),
+        (r#"{"format":"solid-document","version":0,"units":"mm","items":[]}"#.to_string(), "which file version"),
+        (r#"{"format":"solid-document","version":-1,"units":"mm","items":[]}"#.to_string(), "which file version"),
+        (r#"{"format":"solid-document","version":1,"units":"inch","items":[]}"#.to_string(), "millimetres"),
+        (r#"{"format":"solid-document","version":1,"units":"mm","next_id":"3","items":[]}"#.to_string(), "\"next_id\" is not a whole number"),
+        (r#"{"format":"solid-document","version":1,"units":"mm","next_id":-3,"items":[]}"#.to_string(), "\"next_id\" is not a whole number"),
+        (file("7"), "item 1 has no \"id\""),
+        (file(&format!("{item},{}", item.replace("\"id\":1", "\"id\":2").replace("\"name\":\"Box 1\",", ""))), "item 2 has no \"name\""),
+        (file(&item.replace("\"id\":1", "\"id\":-1")), "item 1 has an \"id\""),
+        (file(&item.replace("\"id\":1", "\"id\":1.5")), "item 1 has an \"id\""),
+        (file(&format!("{item},{item}")), "two items have the id 1"),
+        (file(&item.replace("\"name\":\"Box 1\"", "\"name\":5")), "\"name\" that is not text"),
+        (file(&item.replace("\"type\":\"box\",", "")), "shape without a \"type\""),
+        (file(&item.replace("\"type\":\"box\"", "\"type\":\"prism\"")), "does not know (\"prism\")"),
+        (file(&item.replace("\"height\":20,", "")), "box without a number for \"height\""),
+        (file(&item.replace("\"height\":20", "\"height\":\"tall\"")), "box without a number for \"height\""),
+        (file(&item.replace("\"height\":20", "\"height\":0")), "sizes that do not make a solid"),
+        (file(&item.replace("\"height\":20", "\"height\":-20")), "sizes that do not make a solid"),
+        (file(&item.replace(r#"{"type":"box","width":40,"height":20,"depth":30}"#, r#"{"type":"torus","radius":5,"tube":5}"#)), "torus with sizes that do not make a solid"),
+        (file(&item.replace(r#"{"type":"box","width":40,"height":20,"depth":30}"#, "\"box\"")), "shape without a \"type\""),
+        (file(&item.replace("[0,10,0]", "[0,10]")), "\"position\" that is not three numbers"),
+        (file(&item.replace("[0,10,0]", "[0,10,\"0\"]")), "\"position\" that is not three numbers"),
+        (file(&item.replace("\"rotation\":[0,0,0]", "\"rotation\":0")), "\"rotation\" that is not three numbers"),
+        (file(&item.replace("[1,2,3]", "[1,2,256]")), "\"color\""),
+        (file(&item.replace("[1,2,3]", "[1,2.5,3]")), "\"color\""),
+        (file(&item.replace("[1,2,3]", "[1,2,-3]")), "\"color\""),
+        (file(&item.replace("\"visible\":true", "\"visible\":1")), "\"visible\" that is not true or false"),
+    ];
+    for (text, expected) in cases {
+        let message = must_fail(&text);
+        assert!(message.contains(expected), "{text}\n  said: {message}\n  expected it to mention: {expected}");
+        assert!(message.starts_with("This ") && message.ends_with('.'), "a whole sentence: {message}");
+    }
+}
+
+#[test]
+fn open_and_save_report_file_problems() {
+    let folder = Folder::new("file-problems");
+    let fails = |result: Result<Document, String>| result.err().expect("this file should not open");
+
+    let missing = folder.file("missing.solid");
+    let message = fails(Document::open(&missing));
+    assert!(message.starts_with(&format!("Could not open \"{}\". ", missing.display())) && message.ends_with('.'), "{message}");
+
+    let other = folder.file("other.json");
+    std::fs::write(&other, r#"{"format":"something-else","version":1}"#).unwrap();
+    assert_eq!(fails(Document::open(&other)), format!("Could not open \"{}\". This is not a Solid document.", other.display()));
+
+    let newer = folder.file("newer.solid");
+    std::fs::write(&newer, r#"{"format":"solid-document","version":3,"units":"mm","items":[]}"#).unwrap();
+    assert!(fails(Document::open(&newer)).contains("saved by a newer version of Solid"));
+
+    let broken = folder.file("broken.solid");
+    std::fs::write(&broken, &Document::new().to_json()[..20]).unwrap();
+    assert!(fails(Document::open(&broken)).contains("damaged or is not JSON"));
+
+    let binary = folder.file("binary.solid");
+    std::fs::write(&binary, [0xff, 0xfe, 0x00, 0x80, 0xc3]).unwrap();
+    assert!(fails(Document::open(&binary)).contains("damaged or is not JSON"), "bytes that are not text");
+
+    // Saving where a file cannot go fails, says so, and leaves the document modified.
+    let mut doc = Document::new();
+    doc.add(ShapeKind::Box);
+    let nowhere = folder.file("no-such-folder").join("a.solid");
+    let message = doc.save(&nowhere).unwrap_err();
+    assert!(message.starts_with(&format!("Could not save \"{}\". ", nowhere.display())) && message.ends_with('.'), "{message}");
+    assert!(doc.is_modified());
+    // A folder is in the way: the rename fails, and the temporary file is cleaned up.
+    let taken = folder.file("taken");
+    std::fs::create_dir(&taken).unwrap();
+    std::fs::write(taken.join("keep.txt"), "x").unwrap();
+    assert!(doc.save(&taken).is_err() && doc.is_modified());
+    assert_eq!(folder.files(), ["binary.solid", "broken.solid", "newer.solid", "other.json", "taken"]);
+}
+
+#[test]
+fn revisions_are_not_shared_between_documents() {
+    let mut a = Document::new();
+    let mut b = Document::new();
+    assert_ne!(a.revision(), b.revision());
+    let mut seen = std::collections::HashSet::from([a.revision(), b.revision()]);
+    for _ in 0..10 {
+        a.add(ShapeKind::Box);
+        b.add(ShapeKind::Box);
+        assert!(seen.insert(a.revision()) && seen.insert(b.revision()));
+    }
+    let opened = Document::from_json(&a.to_json()).unwrap();
+    assert!(seen.insert(opened.revision()));
+}

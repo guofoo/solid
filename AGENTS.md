@@ -1,0 +1,98 @@
+# Rules for engineers and agents working here
+
+Solid is a SolidWorks-class 3D CAD application in Rust on Makepad. It is built MVP-style: small
+versions that a person can use, shipped every few days.
+
+Read before working:
+- [docs/ROADMAP.md](docs/ROADMAP.md): the versions, what each lets a user do, and its demo script.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the four crates and the modeling interface.
+- [docs/DECISIONS.md](docs/DECISIONS.md): what was decided and why.
+
+## Who does what
+
+Set by the owner on 2026-11-30.
+
+- **The architect** is the main session (Fable, high effort or above). It decides the
+  architecture, writes the interfaces and the briefs, reviews what comes back and integrates. It
+  does not do routine development or routine testing.
+- **Codex agents come first** for delegated work: use them more and Claude agents less. They are
+  started with the `codex` CLI, each in its own git worktree, at high reasoning effort or above.
+- **Claude subagents** run Opus 5.5 at high effort or above. They take what a Codex agent cannot
+  do, above all work that must launch the app's window: Codex's sandbox cannot run it.
+- **Every agent works in its own git worktree** and never edits the shared checkout in place.
+  The architect merges.
+
+## How we work
+
+1. Take the current version from the roadmap. Its demo script is the target.
+2. The architect splits it into at most four work packages along crate lines and writes each
+   crate's interface first, so packages can run in parallel.
+3. Build the slice. Keep the app starting and the earlier demo scripts working the whole time.
+4. Run the demo script on a release build. Fix what breaks on that path.
+5. Tag the version, add a changelog entry, update the status line in the README, show it.
+6. Take the next version. Reorder the roadmap first if the demo feedback says so.
+
+## Done means
+
+- The demo script of this version works on a release build, start to finish.
+- The demo scripts of earlier versions still work.
+- `cargo test` passes for `model` and `engine`.
+- No crash on the demo path. Known problems off that path are listed in the changelog, not fixed first.
+
+There is no score, no grading round and no night run.
+
+## Rules
+
+1. **Timebox, then cut.** When a version's timebox runs out, drop what is unfinished into "Later"
+   and ship. Never extend the box to finish everything.
+2. **Thin first.** Build the simplest thing that makes the demo script work. Depth comes in a
+   later version, when someone asks for it.
+3. **Through the interface.** UI code reaches geometry only through `engine`. No kernel type
+   appears in `app` or `viewport`.
+4. **The UI thread never blocks.** Modeling runs on a worker.
+5. **Tests where logic lives.** Unit tests for document edits, undo, file round-trips and feature
+   evaluation. No coverage target.
+6. **The platform is read-only.** Never edit `../mp/makepad` or `../mp/relax`. The owner updates
+   them. After an update, rebuild, rerun the demo scripts, and record the revisions in
+   `docs/ARCHITECTURE.md`.
+7. **The old project is read-only.** `../solid` is reference material. Copy code in only when a
+   version needs it, and note the source commit in `docs/DECISIONS.md`.
+8. **No installs, no external crates** without the owner's approval. Platform crates are fine.
+9. **Local only.** Commits stay local. Nothing is pushed or published.
+10. **Privacy.** No web request carries the owner's name, email, company, machine paths or the
+    project name.
+11. **Honest reporting.** A failure is reported as a failure, a skipped check as skipped.
+12. **Few documents.** The living documents are the README, the three files above and the
+    changelog. Do not add plans, reports, briefs or trackers.
+
+## Checking the running app
+
+- Verify behaviour on a release build of the real app, not from a successful compile alone.
+- Drive the app through Makepad's remote control (`--remote`) to script a demo and grab a frame.
+- Use log output for debugging. Do not attach a debugger.
+- Judge anything visual on the real GPU backend, not the headless one.
+
+## Commands
+
+All from the repository root. Builds are offline: every dependency is a path into the Makepad
+checkout.
+
+```sh
+cargo build --release --offline -p solid          # the app: target/release/solid
+./target/release/solid [file.solid]               # run it; a file is opened, or created on Save
+cargo test --release --offline                    # every test (release shares the app's build)
+cargo test --offline -p solid-engine -p solid-model   # the fast non-UI tests alone
+cargo build --release --offline -p solid-remote-client   # the remote client: target/release/solid-remote
+```
+
+Scripted check of the running app, with no window on screen:
+
+```sh
+MAKEPAD_HIDE_WINDOWS=1 ./target/release/solid --remote demo.solid &   # prints "[makepad-remote] pid=N ..."
+./target/release/solid-remote N help                   # the commands the app answers
+./target/release/solid-remote N click x=300 y=20       # layout points, window-local
+./target/release/solid-remote N grab out=frame.png     # the window as a picture
+./target/release/solid-remote N quit
+```
+
+`demos/` holds each version's demo as such a script.

@@ -1,0 +1,108 @@
+//! The object list: one row per item of the document, with its visibility box, colour and name.
+//!
+//! The app gives it rows ([`ObjectRow`]) and reads clicks from the rows' own widgets; the list
+//! holds no document state of its own.
+
+use makepad_widgets::*;
+
+script_mod! {
+    use mod.prelude.widgets.*
+    use mod.widgets.*
+
+    let RowBase = SolidView{
+        width: Fill height: 30
+        flow: Right spacing: 4
+        align: Align{y: 0.5}
+        padding: Inset{left: 6 right: 6 top: 0 bottom: 0}
+        draw_bg.color: #xf8f9fb
+        shown := CheckBox{text: ""}
+        chip := RoundedView{
+            width: 12 height: 12
+            draw_bg.color: #x888888
+            draw_bg.border_radius: 3.0
+        }
+        name := ButtonFlatter{
+            width: Fill height: 26
+            text: ""
+            align: Align{x: 0.0 y: 0.5}
+            draw_text +: {color: #x1f2937 color_hover: #x111827 color_down: #x111827}
+        }
+    }
+
+    mod.widgets.ObjectListBase = #(ObjectList::register_widget(vm))
+    mod.widgets.ObjectList = set_type_default() do mod.widgets.ObjectListBase{
+        width: Fill
+        height: Fill
+        list := PortalList{
+            width: Fill
+            height: Fill
+            scroll_bar: ScrollBar{}
+            Item := RowBase{}
+            ItemSelected := RowBase{draw_bg.color: #xd6e4fb}
+        }
+    }
+}
+
+/// One row as the app describes it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ObjectRow {
+    pub id: u64,
+    pub name: String,
+    pub color: [u8; 3],
+    pub visible: bool,
+    pub selected: bool,
+}
+
+#[derive(Script, ScriptHook, Widget)]
+pub struct ObjectList {
+    #[deref]
+    view: View,
+    #[rust]
+    rows: Vec<ObjectRow>,
+}
+
+impl Widget for ObjectList {
+    fn draw_walk(&mut self, cx: &mut Cx2d, scope: &mut Scope, walk: Walk) -> DrawStep {
+        while let Some(step) = self.view.draw_walk(cx, scope, walk).step() {
+            if let Some(mut list) = step.as_portal_list().borrow_mut() {
+                list.set_item_range(cx, 0, self.rows.len());
+                while let Some(item_id) = list.next_visible_item(cx) {
+                    let Some(row) = self.rows.get(item_id) else {
+                        continue;
+                    };
+                    let template = if row.selected { id!(ItemSelected) } else { id!(Item) };
+                    let item = list.item(cx, item_id, template);
+                    item.check_box(cx, ids!(shown)).set_active(cx, row.visible, Animate::No);
+                    item.button(cx, ids!(name)).set_text(cx, &row.name);
+                    let color = vec4(row.color[0] as f32 / 255.0, row.color[1] as f32 / 255.0, row.color[2] as f32 / 255.0, 1.0);
+                    let mut chip = item.view(cx, ids!(chip));
+                    script_apply_eval!(cx, chip, {
+                        draw_bg +: {color: #(color)}
+                    });
+                    item.draw_all_unscoped(cx);
+                }
+            }
+        }
+        DrawStep::done()
+    }
+
+    fn handle_event(&mut self, cx: &mut Cx, event: &Event, scope: &mut Scope) {
+        self.view.handle_event(cx, event, scope);
+    }
+}
+
+impl ObjectListRef {
+    pub fn set_rows(&self, cx: &mut Cx, rows: Vec<ObjectRow>) {
+        if let Some(mut inner) = self.borrow_mut() {
+            if inner.rows != rows {
+                inner.rows = rows;
+                inner.view.redraw(cx);
+            }
+        }
+    }
+
+    /// The item shown in row `index`.
+    pub fn row_id(&self, index: usize) -> Option<u64> {
+        self.borrow().and_then(|inner| inner.rows.get(index).map(|row| row.id))
+    }
+}

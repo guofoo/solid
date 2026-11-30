@@ -1,0 +1,396 @@
+use crate::display::display_mesh;
+use crate::mesh_engine::{guarded, Failed};
+use crate::*;
+use std::f64::consts::PI;
+use std::sync::Arc;
+
+fn build(solid: &Solid) -> Arc<Mesh> {
+    MeshEngine::new().build(solid).unwrap_or_else(|e| panic!("{solid:?} did not build: {e}"))
+}
+
+fn error(solid: &Solid) -> String {
+    match MeshEngine::new().build(solid) {
+        Ok(_) => panic!("{solid:?} built, but it is not a valid solid"),
+        Err(e) => e.message,
+    }
+}
+
+fn cuboid(x: f64, y: f64, z: f64) -> Solid {
+    Solid::Box { size: [x, y, z] }
+}
+
+fn cylinder(radius: f64, height: f64) -> Solid {
+    Solid::Cylinder { radius, top_radius: radius, height }
+}
+
+fn placed(solid: Solid, position: P3, rotation: P3) -> Solid {
+    Solid::Placed { solid: Box::new(solid), position, rotation }
+}
+
+fn plate_with_hole() -> Solid {
+    Solid::Boolean { mode: BoolMode::Difference, a: Box::new(cuboid(40.0, 20.0, 30.0)), tools: vec![cylinder(6.0, 60.0)] }
+}
+
+/// One of everything the engine builds, with a name for failure messages.
+fn samples() -> Vec<(&'static str, Solid)> {
+    vec![
+        ("box", cuboid(40.0, 20.0, 30.0)),
+        ("cylinder", cylinder(15.0, 40.0)),
+        ("cone", Solid::Cylinder { radius: 15.0, top_radius: 0.0, height: 40.0 }),
+        ("frustum", Solid::Cylinder { radius: 15.0, top_radius: 5.0, height: 40.0 }),
+        ("sphere", Solid::Sphere { radius: 20.0 }),
+        ("torus", Solid::Torus { radius: 20.0, tube: 6.0 }),
+        ("placed box", placed(cuboid(40.0, 20.0, 30.0), [100.0, -5.0, 30.0], [20.0, 40.0, 60.0])),
+        ("plate with hole", plate_with_hole()),
+        ("union", Solid::Boolean { mode: BoolMode::Union, a: Box::new(cuboid(20.0, 20.0, 20.0)), tools: vec![placed(Solid::Sphere { radius: 12.0 }, [10.0, 10.0, 10.0], [0.0; 3])] }),
+        ("intersection", Solid::Boolean { mode: BoolMode::Intersection, a: Box::new(cuboid(20.0, 20.0, 20.0)), tools: vec![Solid::Sphere { radius: 13.0 }] }),
+    ]
+}
+
+fn close(actual: f64, expected: f64, relative: f64) -> bool {
+    (actual - expected).abs() <= relative * expected.abs()
+}
+
+fn length(v: [f32; 3]) -> f32 {
+    (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt()
+}
+
+#[test]
+fn box_volume_is_exact() {
+    let volume = build(&cuboid(40.0, 20.0, 30.0)).volume;
+    assert!(close(volume, 24000.0, 1e-6), "box volume {volume}");
+    // Also far from the origin and turned, where summing about the origin would lose digits.
+    let volume = build(&placed(cuboid(40.0, 20.0, 30.0), [1.0e6, 2.0e6, -3.0e6], [10.0, 20.0, 30.0])).volume;
+    assert!(close(volume, 24000.0, 1e-6), "placed box volume {volume}");
+}
+
+#[test]
+fn curved_volumes_are_within_one_percent() {
+    let (r, t, h) = (15.0, 5.0, 40.0);
+    let cases = [
+        ("cylinder", cylinder(r, h), PI * r * r * h),
+        ("cone", Solid::Cylinder { radius: r, top_radius: 0.0, height: h }, PI * r * r * h / 3.0),
+        ("frustum", Solid::Cylinder { radius: r, top_radius: t, height: h }, PI * h * (r * r + r * t + t * t) / 3.0),
+        ("sphere", Solid::Sphere { radius: 20.0 }, 4.0 / 3.0 * PI * 20.0f64.powi(3)),
+        ("torus", Solid::Torus { radius: 20.0, tube: 6.0 }, 2.0 * PI * PI * 20.0 * 6.0 * 6.0),
+    ];
+    for (name, solid, exact) in cases {
+        let volume = build(&solid).volume;
+        assert!(close(volume, exact, 0.01), "{name}: volume {volume}, exact {exact}");
+        assert!(volume <= exact, "{name}: a faceted solid lies inside the true one ({volume} > {exact})");
+    }
+}
+
+#[test]
+fn box_minus_cylinder_volume() {
+    let volume = build(&plate_with_hole()).volume;
+    let exact = 24000.0 - PI * 36.0 * 20.0;
+    assert!(close(volume, exact, 0.002), "volume {volume}, exact {exact}");
+}
+
+#[test]
+fn meshes_are_well_formed() {
+    for (name, solid) in samples() {
+        let mesh = build(&solid);
+        assert!(!mesh.indices.is_empty() && mesh.indices.len() % 3 == 0, "{name}: whole triangles");
+        assert_eq!(mesh.positions.len(), mesh.normals.len(), "{name}: one normal per vertex");
+        assert!(mesh.indices.iter().all(|&i| (i as usize) < mesh.positions.len()), "{name}: indices in range");
+        let mut used = vec![false; mesh.positions.len()];
+        mesh.indices.iter().for_each(|&i| used[i as usize] = true);
+        assert!(used.iter().all(|u| *u), "{name}: no vertex is left unused");
+        for n in &mesh.normals {
+            assert!((length(*n) - 1.0).abs() < 1e-5, "{name}: normal {n:?} is not unit length");
+        }
+        let (mut min, mut max) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
+        for p in &mesh.positions {
+            assert!(p.iter().all(|c| c.is_finite()), "{name}: position {p:?}");
+            for axis in 0..3 {
+                min[axis] = min[axis].min(p[axis]);
+                max[axis] = max[axis].max(p[axis]);
+            }
+        }
+        assert_eq!((mesh.min, mesh.max), (min, max), "{name}: bounds are the box around the positions");
+        for edge in &mesh.edges {
+            for end in edge {
+                assert!((0..3).all(|a| end[a] >= min[a] - 1e-3 && end[a] <= max[a] + 1e-3), "{name}: edge end {end:?} outside the body");
+            }
+        }
+        assert!(mesh.volume > 0.0 && mesh.volume.is_finite(), "{name}: volume {}", mesh.volume);
+    }
+}
+
+#[test]
+fn triangles_wind_counter_clockwise_and_normals_point_out() {
+    // For these convex bodies about the origin, "out" is away from the origin.
+    for solid in [cuboid(40.0, 20.0, 30.0), cylinder(15.0, 40.0), Solid::Cylinder { radius: 15.0, top_radius: 0.0, height: 40.0 }, Solid::Sphere { radius: 20.0 }] {
+        let mesh = build(&solid);
+        for t in mesh.indices.chunks(3) {
+            let [a, b, c] = [t[0], t[1], t[2]].map(|i| mesh.positions[i as usize].map(f64::from));
+            let (u, v) = ([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]);
+            let face = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+            let middle = [a[0] + b[0] + c[0], a[1] + b[1] + c[1], a[2] + b[2] + c[2]];
+            assert!(face[0] * middle[0] + face[1] * middle[1] + face[2] * middle[2] > 0.0, "{solid:?}: a triangle faces inward");
+            for &i in t {
+                let n = mesh.normals[i as usize].map(f64::from);
+                let along = (n[0] * face[0] + n[1] * face[1] + n[2] * face[2]) / (face[0] * face[0] + face[1] * face[1] + face[2] * face[2]).sqrt();
+                assert!(along > 0.85, "{solid:?}: a normal leans {along} from its face");
+            }
+        }
+    }
+}
+
+#[test]
+fn box_shades_flat_with_its_bounds() {
+    let mesh = build(&cuboid(40.0, 20.0, 30.0));
+    assert_eq!((mesh.min, mesh.max), ([-20.0, -10.0, -15.0], [20.0, 10.0, 15.0]));
+    assert_eq!(mesh.indices.len(), 36);
+    assert_eq!(mesh.positions.len(), 24, "8 corners, each split for its 3 faces");
+    for (p, n) in mesh.positions.iter().zip(&mesh.normals) {
+        let axis = (0..3).find(|&a| n[a].abs() == 1.0).unwrap_or_else(|| panic!("normal {n:?} is not along an axis"));
+        assert!((0..3).all(|a| a == axis || n[a] == 0.0), "normal {n:?}");
+        assert!(p[axis] * n[axis] > 0.0, "the normal at {p:?} points out of its face");
+    }
+}
+
+#[test]
+fn round_faces_shade_smooth() {
+    // A sphere has no crease: one vertex per point, its normal along the radius.
+    let sphere = build(&Solid::Sphere { radius: 20.0 });
+    assert_eq!(sphere.positions.len(), 72 * 35 + 2);
+    for (p, n) in sphere.positions.iter().zip(&sphere.normals) {
+        let along = (p[0] * n[0] + p[1] * n[1] + p[2] * n[2]) / length(*p);
+        assert!(along > 0.9999, "sphere normal {n:?} at {p:?}");
+    }
+    let torus = build(&Solid::Torus { radius: 20.0, tube: 6.0 });
+    assert_eq!(torus.positions.len(), 72 * 36);
+
+    // A cylinder creases at its two rims only: the side's normals are radial, the caps' along Y.
+    let cylinder = build(&cylinder(15.0, 40.0));
+    assert_eq!(cylinder.positions.len(), 2 + 4 * 72, "2 cap centres, and each rim point once for the cap and once for the side");
+    for (p, n) in cylinder.positions.iter().zip(&cylinder.normals) {
+        if n[1].abs() > 0.5 {
+            assert!(n[1] * p[1] > 0.0 && (n[1].abs() - 1.0).abs() < 1e-6, "cap normal {n:?} at {p:?}");
+        } else {
+            let radial = (p[0] * n[0] + p[2] * n[2]) / 15.0;
+            assert!(n[1].abs() < 1e-6 && radial > 0.99999, "side normal {n:?} at {p:?}");
+        }
+    }
+
+    // A cone's tip is one point with a normal for every side triangle, so the side shades evenly.
+    let cone = build(&Solid::Cylinder { radius: 15.0, top_radius: 0.0, height: 40.0 });
+    let tip = cone.positions.iter().filter(|p| p[1] == 20.0).count();
+    assert_eq!(tip, 72);
+}
+
+#[test]
+fn edges_are_the_sharp_ones() {
+    let mesh = build(&cuboid(40.0, 20.0, 30.0));
+    assert_eq!(mesh.edges.len(), 12, "a box has 12 edges");
+    let mut lengths = [0usize; 3];
+    for [a, b] in &mesh.edges {
+        for end in [a, b] {
+            assert!(end[0].abs() == 20.0 && end[1].abs() == 10.0 && end[2].abs() == 15.0, "edge end {end:?} is not a corner");
+        }
+        let along: Vec<usize> = (0..3).filter(|&axis| a[axis] != b[axis]).collect();
+        assert_eq!(along.len(), 1, "edge {a:?} to {b:?} runs along one axis");
+        lengths[along[0]] += 1;
+    }
+    assert_eq!(lengths, [4, 4, 4], "4 edges along each axis");
+
+    assert!(build(&Solid::Sphere { radius: 20.0 }).edges.is_empty(), "a sphere has no sharp edge");
+    assert!(build(&Solid::Torus { radius: 20.0, tube: 6.0 }).edges.is_empty(), "a torus has no sharp edge");
+
+    let on_rim = |p: &[f32; 3], y: f32| p[1] == y && ((p[0] * p[0] + p[2] * p[2]).sqrt() - 15.0).abs() < 1e-4;
+    let mesh = build(&cylinder(15.0, 40.0));
+    assert_eq!(mesh.edges.len(), 2 * 72, "a cylinder's edges are its two rims");
+    for y in [-20.0, 20.0] {
+        assert_eq!(mesh.edges.iter().filter(|[a, b]| on_rim(a, y) && on_rim(b, y)).count(), 72);
+    }
+    let mesh = build(&Solid::Cylinder { radius: 15.0, top_radius: 0.0, height: 40.0 });
+    assert_eq!(mesh.edges.len(), 72, "a cone's only edge is its base rim");
+    assert!(mesh.edges.iter().all(|[a, b]| on_rim(a, -20.0) && on_rim(b, -20.0)));
+
+    // A hole adds its two rims to the box's 12 edges. Each rim is drawn once all the way round
+    // (in more than 72 pieces: the cut leaves extra points along the rim's straight runs).
+    let mesh = build(&plate_with_hole());
+    let (straight, round): (Vec<[[f32; 3]; 2]>, Vec<[[f32; 3]; 2]>) = mesh.edges.iter().partition(|[a, b]| (0..3).filter(|&axis| a[axis] != b[axis]).count() == 1);
+    assert_eq!(straight.len(), 12);
+    let around = 2.0 * 72.0 * 6.0 * (PI / 72.0).sin();
+    for y in [-10.0, 10.0] {
+        let rim: f64 = round.iter().filter(|[a, b]| a[1] == y && b[1] == y).map(|[a, b]| f64::from(length([b[0] - a[0], 0.0, b[2] - a[2]]))).sum();
+        assert!(close(rim, around, 1e-4), "the rim at y = {y} is {rim} long, a 72-sided hole is {around}");
+    }
+    for [a, b] in &round {
+        for end in [a, b] {
+            let radius = f64::from(length([end[0], 0.0, end[2]]));
+            assert!(end[1].abs() == 10.0 && radius < 6.0 + 1e-4 && radius > 6.0 * (PI / 72.0).cos() - 1e-4, "edge end {end:?} is not on a rim");
+        }
+    }
+}
+
+#[test]
+fn placement_matrix_agrees_with_placed() {
+    let apply = |m: &[[f64; 4]; 3], p: P3| -> P3 { std::array::from_fn(|row| m[row][0] * p[0] + m[row][1] * p[1] + m[row][2] * p[2] + m[row][3]) };
+
+    // The convention: turn about X, then Y, then Z, then move.
+    let m = placement_matrix([1.0, 2.0, 3.0], [90.0, 90.0, 0.0]);
+    let p = apply(&m, [0.0, 1.0, 0.0]);
+    // About X by 90: +Y goes to +Z. About Y by 90: +Z goes to +X. Then the move.
+    assert!((p[0] - 2.0).abs() < 1e-12 && (p[1] - 2.0).abs() < 1e-12 && (p[2] - 3.0).abs() < 1e-12, "{p:?}");
+    let p = apply(&placement_matrix([0.0; 3], [0.0, 0.0, 90.0]), [1.0, 0.0, 0.0]);
+    assert!(p[0].abs() < 1e-12 && (p[1] - 1.0).abs() < 1e-12 && p[2].abs() < 1e-12, "about Z by 90, +X goes to +Y: {p:?}");
+    assert_eq!(placement_matrix([0.0; 3], [0.0; 3]), [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0]]);
+
+    let size = [40.0, 20.0, 30.0];
+    for (position, rotation) in [([0.0; 3], [0.0; 3]), ([10.0, 20.0, -30.0], [0.0; 3]), ([0.0; 3], [30.0, 0.0, 0.0]), ([5.0, -7.0, 11.0], [25.0, -40.0, 110.0]), ([-100.0, 0.5, 3.0], [0.0, 90.0, 45.0])] {
+        let m = placement_matrix(position, rotation);
+        let (mut min, mut max) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
+        for corner in 0..8 {
+            let local: P3 = std::array::from_fn(|axis| if corner >> axis & 1 == 0 { -0.5 * size[axis] } else { 0.5 * size[axis] });
+            let world = apply(&m, local);
+            for axis in 0..3 {
+                min[axis] = min[axis].min(world[axis]);
+                max[axis] = max[axis].max(world[axis]);
+            }
+        }
+        let mesh = build(&placed(Solid::Box { size }, position, rotation));
+        for axis in 0..3 {
+            assert!((f64::from(mesh.min[axis]) - min[axis]).abs() < 1e-3 && (f64::from(mesh.max[axis]) - max[axis]).abs() < 1e-3, "placed at {position:?} turned {rotation:?}: mesh {:?}..{:?}, matrix {min:?}..{max:?}", mesh.min, mesh.max);
+        }
+    }
+}
+
+#[test]
+fn an_identical_solid_is_the_same_mesh() {
+    let mut engine = MeshEngine::new();
+    let solid = placed(cylinder(15.0, 40.0), [10.0, 0.0, 0.0], [0.0, 0.0, 90.0]);
+    let first = engine.build(&solid).unwrap();
+    assert!(Arc::ptr_eq(&first, &engine.build(&solid.clone()).unwrap()));
+    // -0.0 equals 0.0, so it is the same solid.
+    assert!(Arc::ptr_eq(&first, &engine.build(&placed(cylinder(15.0, 40.0), [10.0, -0.0, 0.0], [0.0, 0.0, 90.0])).unwrap()));
+    let moved = engine.build(&placed(cylinder(15.0, 40.0), [11.0, 0.0, 0.0], [0.0, 0.0, 90.0])).unwrap();
+    assert!(!Arc::ptr_eq(&first, &moved));
+    // Still the same after the other one was built, and through batches that keep asking for it.
+    for _ in 0..20 {
+        engine.begin_batch();
+        assert!(Arc::ptr_eq(&first, &engine.build(&solid).unwrap()));
+    }
+}
+
+#[test]
+fn meshes_nobody_asks_for_are_dropped() {
+    let mut engine = MeshEngine::new();
+    let kept = engine.build(&cuboid(1.0, 2.0, 3.0)).unwrap();
+    // A drag: every batch asks for the same box and for a sphere somewhere new.
+    let mut dragged = Vec::new();
+    for step in 0..12 {
+        engine.begin_batch();
+        assert!(Arc::ptr_eq(&kept, &engine.build(&cuboid(1.0, 2.0, 3.0)).unwrap()));
+        dragged.push(engine.build(&placed(Solid::Sphere { radius: 5.0 }, [f64::from(step), 0.0, 0.0], [0.0; 3])).unwrap());
+    }
+    // Only the engine and this test hold a mesh: a count of 1 means the engine let go of it.
+    assert_eq!(Arc::strong_count(&kept), 2);
+    assert_eq!(Arc::strong_count(&dragged[11]), 2, "the newest is kept");
+    assert_eq!(Arc::strong_count(&dragged[9]), 2, "a recent one is kept, for undo");
+    assert_eq!(Arc::strong_count(&dragged[0]), 1, "an old one is dropped");
+    // What was dropped builds again, equal to what it was.
+    let again = engine.build(&placed(Solid::Sphere { radius: 5.0 }, [0.0; 3], [0.0; 3])).unwrap();
+    assert!(!Arc::ptr_eq(&again, &dragged[0]));
+    assert_eq!((&again.positions, &again.indices), (&dragged[0].positions, &dragged[0].indices));
+}
+
+#[test]
+fn invalid_input_is_an_error() {
+    let nan = f64::NAN;
+    let cases = [
+        (cuboid(0.0, 20.0, 30.0), "box width"),
+        (cuboid(40.0, -1.0, 30.0), "box height"),
+        (cuboid(40.0, 20.0, nan), "box depth"),
+        (cuboid(f64::INFINITY, 20.0, 30.0), "box width"),
+        (cylinder(0.0, 40.0), "cylinder radius"),
+        (cylinder(15.0, -40.0), "cylinder height"),
+        (Solid::Cylinder { radius: 15.0, top_radius: -1.0, height: 40.0 }, "top radius"),
+        (Solid::Cylinder { radius: 15.0, top_radius: nan, height: 40.0 }, "top radius"),
+        (Solid::Sphere { radius: 0.0 }, "sphere radius"),
+        (Solid::Sphere { radius: nan }, "sphere radius"),
+        (Solid::Torus { radius: 20.0, tube: 0.0 }, "tube radius"),
+        (Solid::Torus { radius: 20.0, tube: 20.0 }, "smaller than"),
+        (Solid::Torus { radius: 5.0, tube: 6.0 }, "smaller than"),
+        (Solid::Torus { radius: -20.0, tube: 6.0 }, "torus radius"),
+        (placed(cuboid(1.0, 1.0, 1.0), [0.0, nan, 0.0], [0.0; 3]), "position Y"),
+        (placed(cuboid(1.0, 1.0, 1.0), [0.0; 3], [0.0, 0.0, f64::INFINITY]), "rotation about Z"),
+        (placed(Solid::Sphere { radius: -1.0 }, [0.0; 3], [0.0; 3]), "sphere radius"),
+        (Solid::Boolean { mode: BoolMode::Union, a: Box::new(cuboid(1.0, 1.0, 1.0)), tools: vec![cuboid(1.0, 1.0, 1.0), cuboid(1.0, 0.0, 1.0)] }, "box height"),
+        (Solid::Boolean { mode: BoolMode::Difference, a: Box::new(Solid::Sphere { radius: nan }), tools: vec![] }, "sphere radius"),
+        // Too large for the f32 positions of a display mesh.
+        (cuboid(1e200, 1.0, 1.0), "too large"),
+    ];
+    for (solid, expected) in cases {
+        let message = error(&solid);
+        assert!(message.contains(expected), "{solid:?}: the message {message:?} should mention {expected:?}");
+    }
+    // Nothing in common, and everything cut away: errors from the kernel, passed on.
+    let apart = placed(cuboid(1.0, 1.0, 1.0), [10.0, 0.0, 0.0], [0.0; 3]);
+    assert!(!error(&Solid::Boolean { mode: BoolMode::Intersection, a: Box::new(cuboid(1.0, 1.0, 1.0)), tools: vec![apart] }).is_empty());
+    assert!(!error(&Solid::Boolean { mode: BoolMode::Difference, a: Box::new(cuboid(1.0, 1.0, 1.0)), tools: vec![cuboid(2.0, 2.0, 2.0)] }).is_empty());
+}
+
+#[test]
+fn an_error_leaves_the_engine_working() {
+    let mut engine = MeshEngine::new();
+    assert!(engine.build(&cuboid(0.0, 1.0, 1.0)).is_err());
+    assert!(engine.build(&cuboid(1.0, 1.0, 1.0)).is_ok());
+}
+
+#[test]
+fn extreme_sizes_build_or_fail_cleanly() {
+    // Very small and very large bodies: a mesh with unit normals, or an error. Never a panic.
+    for scale in [1e-300, 1e-30, 1e-9, 1e-3, 1e6, 1e30, 1e300] {
+        for solid in [cuboid(scale, 2.0 * scale, 3.0 * scale), cylinder(scale, scale), Solid::Sphere { radius: scale }, Solid::Torus { radius: scale, tube: 0.25 * scale }] {
+            if let Ok(mesh) = MeshEngine::new().build(&solid) {
+                assert!(mesh.normals.iter().all(|n| (length(*n) - 1.0).abs() < 1e-5), "{solid:?}: normals");
+                assert!(mesh.positions.iter().flatten().all(|c| c.is_finite()), "{solid:?}: positions");
+                assert!(mesh.volume.is_finite(), "{solid:?}: volume");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_panic_in_the_kernel_becomes_an_error() {
+    let caught = guarded::<()>(|| panic!("index out of bounds"));
+    let caught_string = guarded::<()>(|| panic!("{} went wrong", "something"));
+    match caught {
+        Err(Failed::Panic(error)) => assert!(error.message.contains("index out of bounds"), "{}", error.message),
+        other => panic!("expected a caught panic, got {other:?}"),
+    }
+    assert!(matches!(caught_string, Err(Failed::Panic(error)) if error.message.contains("something went wrong")));
+    assert!(matches!(guarded(|| Ok(7)), Ok(7)));
+    assert!(matches!(guarded::<()>(|| Err(BuildError::new("no"))), Err(Failed::Error(error)) if error.message == "no"));
+}
+
+#[test]
+fn the_kernels_own_normals_are_used_when_it_has_them() {
+    use makepad_csg_graph::{Evaluator, Graph, Op};
+    let mut graph = Graph::new();
+    // A sphere of 45 degree facets: far too coarse to be smoothed over by a 30 degree crease angle.
+    let id = graph.push(Op::Sphere { radius: 10.0, segments: 8, rings: 4 }).unwrap();
+    let mut triangles = (*Evaluator::new().mesh(&graph, id, None).unwrap()).clone();
+    assert!(triangles.exact_normals().is_none(), "this test expects the sphere to come without normals");
+    let own = display_mesh(&triangles).unwrap();
+
+    // Give every corner the true normal of the sphere there: its position over the radius.
+    triangles.corner_normals = triangles.triangles.iter().flatten().map(|&v| triangles.vertices[v as usize] / 10.0).collect();
+    let exact = display_mesh(&triangles).unwrap();
+    assert_eq!(exact.positions.len(), 8 * 3 + 2, "one vertex per point: the normals agree where triangles meet");
+    for (p, n) in exact.positions.iter().zip(&exact.normals) {
+        assert!((0..3).all(|a| (p[a] / 10.0 - n[a]).abs() < 1e-6), "normal {n:?} at {p:?}");
+    }
+    // Worked out here instead, the same sphere is creased: every facet of its bands shades flat.
+    assert!(own.positions.len() > 2 * exact.positions.len(), "{} vertices", own.positions.len());
+
+    // Normals that are not unit length are not trusted.
+    triangles.corner_normals.iter_mut().for_each(|n| *n = *n * 0.0);
+    let ignored = display_mesh(&triangles).unwrap();
+    assert_eq!(ignored.normals, own.normals);
+}

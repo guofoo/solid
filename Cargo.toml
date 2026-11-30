@@ -1,0 +1,44 @@
+# Solid: the product workspace. See docs/ARCHITECTURE.md.
+#
+# This is the only file that names the Makepad checkout. Every platform crate is declared once in
+# [workspace.dependencies] by a path relative to this file; members write `name = { workspace = true }`.
+
+[workspace]
+resolver = "2"
+members = ["crates/engine", "crates/model", "crates/viewport", "app", "tools/remote"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace.dependencies]
+solid-engine = { path = "crates/engine" }
+solid-model = { path = "crates/model" }
+solid-viewport = { path = "crates/viewport" }
+
+# Makepad, by path into the checkout beside this repository (branch `work`).
+makepad-widgets = { path = "../mp/makepad/widgets", default-features = false, features = ["data"] }
+makepad-csg-graph = { path = "../mp/makepad/libs/csg/csg_graph" }
+makepad-csg-cad = { path = "../mp/makepad/libs/csg/csg_cad" }
+makepad-csg-mesh = { path = "../mp/makepad/libs/csg/csg_mesh" }
+makepad-micro-serde = { path = "../mp/makepad/libs/micro_serde" }
+makepad-strict-json = { path = "../mp/makepad/libs/strict_json" }
+makepad-remote = { path = "../mp/makepad/libs/remote" }
+
+# Makepad carries these third-party crates in-tree; nothing here resolves from crates.io.
+[patch.crates-io]
+bitflags = { path = "../mp/makepad/libs/bitflags" }
+smallvec = { path = "../mp/makepad/libs/smallvec" }
+cfg-if = { path = "../mp/makepad/libs/cfg-if" }
+libloading = { path = "../mp/makepad/libs/vulkan/libloading" }
+memchr = { path = "../mp/makepad/libs/memchr" }
+unicode-segmentation = { path = "../mp/makepad/libs/unicode/unicode-segmentation" }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+incremental = true
+lto = "off"
+debug = "line-tables-only"

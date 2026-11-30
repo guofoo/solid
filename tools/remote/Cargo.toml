@@ -1,0 +1,13 @@
+[package]
+name = "solid-remote-client"
+description = "Drives a running Solid instance over Makepad's remote facility (for scripted demos and checks)."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "solid-remote"
+path = "src/main.rs"
+
+[dependencies]
+makepad-remote = { workspace = true }

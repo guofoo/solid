@@ -1,0 +1,216 @@
+//! The triangle-mesh backend: a [`Solid`] becomes nodes of a `makepad-csg-graph` graph, the
+//! graph's evaluator builds (and caches) the triangles, and `display` turns them into a [`Mesh`].
+
+use crate::display::display_mesh;
+use crate::{BoolMode, BuildError, Engine, Mesh, Solid, P3};
+use makepad_csg_graph as csg;
+use std::collections::{HashMap, HashSet};
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::Arc;
+
+/// Facets round a cylinder, a sphere's equator and a torus's ring: 5 degrees each, which shades
+/// smooth and keeps volumes within 1% of exact.
+const ROUND_SEGMENTS: u32 = 72;
+/// Facets from pole to pole of a sphere, and round a torus's tube.
+const CROSS_SEGMENTS: u32 = 36;
+/// A display mesh that this many batches in a row did not ask for is dropped.
+const KEEP_BATCHES: u64 = 4;
+
+/// Rows of the 3x4 matrix of a placement; identical to what `Solid::Placed` does.
+pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
+    csg::eval::transform_matrix(position, rotation, [1.0; 3])
+}
+
+/// Backend on makepad-csg-graph (triangle meshes).
+pub struct MeshEngine {
+    evaluator: csg::Evaluator,
+    /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
+    meshes: HashMap<csg::Key, (Arc<Mesh>, u64)>,
+    /// Every graph node this batch asked for: the evaluator keeps their triangles for the next one.
+    asked: HashSet<csg::Key>,
+    batch: u64,
+}
+
+impl MeshEngine {
+    /// An engine with nothing built yet.
+    pub fn new() -> MeshEngine {
+        MeshEngine { evaluator: csg::Evaluator::new(), meshes: HashMap::new(), asked: HashSet::new(), batch: 0 }
+    }
+}
+
+impl Default for MeshEngine {
+    fn default() -> MeshEngine {
+        MeshEngine::new()
+    }
+}
+
+impl Engine for MeshEngine {
+    fn build(&mut self, solid: &Solid) -> Result<Arc<Mesh>, BuildError> {
+        let mut graph = csg::Graph::new();
+        let root = lower(&mut graph, solid)?;
+        self.asked.extend(graph.nodes.iter().map(|node| node.key));
+        let key = graph.node(root).key;
+        if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
+            *asked = self.batch;
+            return Ok(mesh.clone());
+        }
+        let evaluator = &mut self.evaluator;
+        let built = guarded(|| {
+            let triangles = evaluator.mesh(&graph, root, None).map_err(|failure| BuildError::new(failure.to_string()))?;
+            display_mesh(&triangles)
+        });
+        match built {
+            Ok(mesh) => {
+                let mesh = Arc::new(mesh);
+                self.meshes.insert(key, (mesh.clone(), self.batch));
+                Ok(mesh)
+            }
+            Err(Failed::Error(error)) => Err(error),
+            Err(Failed::Panic(error)) => {
+                // The kernel stopped half way: do not trust what it left behind.
+                self.evaluator = csg::Evaluator::new();
+                Err(error)
+            }
+        }
+    }
+
+    fn begin_batch(&mut self) {
+        self.batch += 1;
+        let oldest = self.batch.saturating_sub(KEEP_BATCHES);
+        self.meshes.retain(|_, (_, asked)| *asked >= oldest);
+        // The evaluator keeps what the last batch asked for, and anything else for a few rounds.
+        self.evaluator.keep(std::mem::take(&mut self.asked));
+        self.evaluator.begin();
+    }
+}
+
+/// How a guarded build failed.
+#[derive(Debug)]
+pub(crate) enum Failed {
+    /// It reported an error.
+    Error(BuildError),
+    /// It panicked.
+    Panic(BuildError),
+}
+
+/// Runs `build`, turning a panic inside it into an error.
+pub(crate) fn guarded<T>(build: impl FnOnce() -> Result<T, BuildError>) -> Result<T, Failed> {
+    match catch_unwind(AssertUnwindSafe(build)) {
+        Ok(result) => result.map_err(Failed::Error),
+        Err(panic) => {
+            let detail = panic.downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| panic.downcast_ref::<String>().cloned());
+            Err(Failed::Panic(BuildError::new(match detail {
+                Some(detail) => format!("the geometry engine failed unexpectedly: {detail}"),
+                None => "the geometry engine failed unexpectedly".to_string(),
+            })))
+        }
+    }
+}
+
+/// Adds `solid` to `graph`, inputs first, and returns its node. Refuses input that cannot be a solid.
+fn lower(graph: &mut csg::Graph, solid: &Solid) -> Result<csg::NodeId, BuildError> {
+    let op = match solid {
+        Solid::Box { size } => {
+            positive("box width (X)", size[0])?;
+            positive("box height (Y)", size[1])?;
+            positive("box depth (Z)", size[2])?;
+            csg::Op::Box { size: *size, radius: 0.0 }
+        }
+        Solid::Cylinder { radius, top_radius, height } => {
+            positive("cylinder radius", *radius)?;
+            positive("cylinder height", *height)?;
+            finite("cylinder top radius", *top_radius)?;
+            if *top_radius < 0.0 {
+                return Err(BuildError::new(format!("the cylinder top radius must not be negative (it is {top_radius})")));
+            }
+            csg::Op::Cylinder { radius: *radius, top_radius: *top_radius, height: *height, segments: ROUND_SEGMENTS }
+        }
+        Solid::Sphere { radius } => {
+            positive("sphere radius", *radius)?;
+            csg::Op::Sphere { radius: *radius, segments: ROUND_SEGMENTS, rings: CROSS_SEGMENTS }
+        }
+        Solid::Torus { radius, tube } => {
+            positive("torus radius", *radius)?;
+            positive("torus tube radius", *tube)?;
+            if tube >= radius {
+                return Err(BuildError::new(format!("the torus tube radius ({tube}) must be smaller than the torus radius ({radius})")));
+            }
+            csg::Op::Torus { radius: *radius, tube: *tube, segments: ROUND_SEGMENTS, sides: CROSS_SEGMENTS }
+        }
+        Solid::Placed { solid, position, rotation } => {
+            for (axis, (at, turn)) in ["X", "Y", "Z"].iter().zip(position.iter().zip(rotation)) {
+                finite(&format!("position {axis}"), *at)?;
+                finite(&format!("rotation about {axis}"), *turn)?;
+            }
+            let source = lower(graph, solid)?;
+            csg::Op::Transform { source, at: *position, rotate: *rotation, scale: [1.0; 3] }
+        }
+        Solid::Boolean { mode, a, tools } => {
+            let mode = match mode {
+                BoolMode::Union => csg::BoolMode::Union,
+                BoolMode::Difference => csg::BoolMode::Difference,
+                BoolMode::Intersection => csg::BoolMode::Intersection,
+            };
+            let a = lower(graph, a)?;
+            let b = tools.iter().map(|tool| lower(graph, tool)).collect::<Result<Vec<_>, _>>()?;
+            csg::Op::Boolean { mode, a, b }
+        }
+    };
+    graph.push(op).map_err(BuildError::new)
+}
+
+fn finite(what: &str, value: f64) -> Result<(), BuildError> {
+    if value.is_finite() {
+        Ok(())
+    } else {
+        Err(BuildError::new(format!("the {what} is not a number")))
+    }
+}
+
+fn positive(what: &str, value: f64) -> Result<(), BuildError> {
+    finite(what, value)?;
+    if value > 0.0 {
+        Ok(())
+    } else {
+        Err(BuildError::new(format!("the {what} must be greater than zero (it is {value})")))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_drag_rebuilds_only_what_moved_and_old_steps_are_forgotten() {
+        let cut = Solid::Boolean { mode: BoolMode::Difference, a: Box::new(Solid::Box { size: [40.0, 20.0, 30.0] }), tools: vec![Solid::Cylinder { radius: 6.0, top_radius: 6.0, height: 60.0 }] };
+        let at = |x: f64| Solid::Placed { solid: Box::new(cut.clone()), position: [x, 0.0, 0.0], rotation: [0.0; 3] };
+        let mut engine = MeshEngine::new();
+        engine.begin_batch();
+        engine.build(&at(0.0)).unwrap();
+        assert_eq!(engine.evaluator.built, 4, "the box, the cylinder, the cut and its placement");
+        for step in 1..40 {
+            engine.begin_batch();
+            engine.build(&at(f64::from(step))).unwrap();
+            assert_eq!(engine.evaluator.built, 1, "step {step}: only the placement is new, the cut is kept");
+            assert!(engine.meshes.len() <= KEEP_BATCHES as usize + 1, "step {step}: {} display meshes held", engine.meshes.len());
+        }
+        // A recent step is still held by the evaluator (nothing to build); the first is not.
+        engine.begin_batch();
+        engine.meshes.clear();
+        engine.build(&at(39.0)).unwrap();
+        assert_eq!(engine.evaluator.built, 0);
+        engine.build(&at(0.0)).unwrap();
+        assert_eq!(engine.evaluator.built, 1);
+
+        // A body left alone for many batches is answered from the display meshes, without the
+        // evaluator. Its parts are kept all the same, so the first move after that is cheap too.
+        for _ in 0..20 {
+            engine.begin_batch();
+            engine.build(&at(39.0)).unwrap();
+            assert_eq!(engine.evaluator.built, 0);
+        }
+        engine.begin_batch();
+        engine.build(&at(40.0)).unwrap();
+        assert_eq!(engine.evaluator.built, 1, "only the placement: the cut was kept");
+    }
+}

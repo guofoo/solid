@@ -1,0 +1,9 @@
+[package]
+name = "solid-viewport"
+description = "The 3D view: camera, drawing bodies and edges, picking, move/rotate handles."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+makepad-widgets = { workspace = true }

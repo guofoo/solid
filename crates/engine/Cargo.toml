@@ -1,0 +1,11 @@
+[package]
+name = "solid-engine"
+description = "The modeling interface and its backends: solids in, display meshes out. No UI dependency."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+makepad-csg-graph = { workspace = true }
+makepad-csg-cad = { workspace = true }
+makepad-csg-mesh = { workspace = true }
