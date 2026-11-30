@@ -56,7 +56,7 @@ impl Engine for MeshEngine {
         }
         let evaluator = &mut self.evaluator;
         let built = guarded(|| {
-            let triangles = evaluator.mesh(&graph, root, None).map_err(|failure| BuildError::new(failure.to_string()))?;
+            let triangles = evaluator.mesh(&graph, root, None).map_err(|failure| build_error(&graph, failure))?;
             display_mesh(&triangles)
         });
         match built {
@@ -82,6 +82,21 @@ impl Engine for MeshEngine {
         self.evaluator.keep(std::mem::take(&mut self.asked));
         self.evaluator.begin();
     }
+}
+
+/// Describe empty booleans in the app's terms, including failures inside another operation.
+fn build_error(graph: &csg::Graph, failure: csg::Failure) -> BuildError {
+    if let csg::Op::Boolean { mode, .. } = &graph.node(failure.node).op {
+        if failure.message == format!("the {} is empty", failure.op) {
+            let message = match mode {
+                csg::BoolMode::Union => "The union is empty.",
+                csg::BoolMode::Difference => "The cut is empty. It removed the entire base body.",
+                csg::BoolMode::Intersection => "The intersection is empty. The bodies do not share any volume.",
+            };
+            return BuildError::new(message);
+        }
+    }
+    BuildError::new(failure.to_string())
 }
 
 /// How a guarded build failed.

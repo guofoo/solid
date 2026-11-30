@@ -1,30 +1,74 @@
 //! The document: its items, the edits on them, and undo/redo.
 
 use crate::shape::{Shape, ShapeKind};
-use solid_engine::placement_matrix;
-use std::collections::VecDeque;
+use solid_engine::{placement_matrix, BoolMode, Solid};
+use std::collections::{HashSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Names an item for as long as its document lives. Never reused within a document.
 pub type ItemId = u64;
 
-/// One body of the document.
+/// How a combination applies its other inputs to its base.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CombineMode {
+    Union,
+    Cut,
+    Intersect,
+}
+
+impl CombineMode {
+    /// The name shown to the user and its tag in a file.
+    pub(crate) fn describe(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Union => ("Union", "union"),
+            Self::Cut => ("Cut", "cut"),
+            Self::Intersect => ("Intersect", "intersect"),
+        }
+    }
+}
+
+/// The geometry an item represents.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Kind {
+    Shape(Shape),
+    /// The first input is the base. The others are applied to it in order.
+    Combine { mode: CombineMode, inputs: Vec<ItemId> },
+}
+
+/// One root body or an input to a combination.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Item {
     /// Names the item in its document; never changes.
     pub id: ItemId,
     /// What the person calls it.
     pub name: String,
-    /// What it is, and its sizes.
-    pub shape: Shape,
-    /// Where the shape's centre is (mm).
+    /// A primitive's shape or a combination's operation and inputs.
+    pub kind: Kind,
+    /// The item's origin (mm), in its parent's frame for an input.
     pub position: [f64; 3],
-    /// Degrees about X, then Y, then Z.
+    /// Degrees about X, then Y, then Z, in the same frame as `position`.
     pub rotation: [f64; 3],
     /// Red, green, blue.
     pub color: [u8; 3],
-    /// Whether it is shown.
+    /// Whether a root is shown. Inputs always participate in their combination.
     pub visible: bool,
+}
+
+impl Item {
+    /// The primitive shape, if this item is a primitive.
+    pub fn shape(&self) -> Option<&Shape> {
+        match &self.kind {
+            Kind::Shape(shape) => Some(shape),
+            Kind::Combine { .. } => None,
+        }
+    }
+
+    pub(crate) fn input_ids(&self) -> &[ItemId] {
+        match &self.kind {
+            Kind::Shape(_) => &[],
+            Kind::Combine { inputs, .. } => inputs,
+        }
+    }
 }
 
 /// The colours new items take in turn: muted, and easy to tell apart.
@@ -91,9 +135,85 @@ impl Document {
         self.next_id
     }
 
-    /// The items, in the order they were added.
+    /// All items, including combination inputs, in document order.
     pub fn items(&self) -> &[Item] {
         &self.items
+    }
+
+    /// Items that no combination uses, in document order.
+    pub fn roots(&self) -> Vec<&Item> {
+        let inputs: HashSet<_> = self.items.iter().flat_map(Item::input_ids).copied().collect();
+        self.items.iter().filter(|item| !inputs.contains(&item.id)).collect()
+    }
+
+    /// The combination that directly uses this input, if any.
+    pub fn parent_of(&self, id: ItemId) -> Option<ItemId> {
+        self.items.iter().find(|item| item.input_ids().contains(&id)).map(|item| item.id)
+    }
+
+    /// The direct inputs of a combination, base first. Empty for a shape or a missing id.
+    pub fn inputs_of(&self, id: ItemId) -> Vec<&Item> {
+        self.item(id).into_iter().flat_map(Item::input_ids).filter_map(|id| self.item(*id)).collect()
+    }
+
+    /// Combines at least two distinct roots, with the first as the base. One undo step.
+    pub fn combine(&mut self, mode: CombineMode, ids: &[ItemId]) -> Option<ItemId> {
+        let [base, _, ..] = ids else { return None };
+        let mut roots: HashSet<_> = self.roots().into_iter().map(|item| item.id).collect();
+        if !ids.iter().all(|id| roots.remove(id)) {
+            return None;
+        }
+        let (label, _) = mode.describe();
+        let id = self.next_id;
+        let item = Item {
+            id,
+            name: format!("{label} {}", self.next_number(label)),
+            kind: Kind::Combine { mode, inputs: ids.to_vec() },
+            position: [0.0; 3],
+            rotation: [0.0; 3],
+            color: self.item(*base)?.color,
+            visible: true,
+        };
+        self.record();
+        self.next_id = id.saturating_add(1);
+        self.items.push(item);
+        self.changed();
+        Some(id)
+    }
+
+    /// The solid in the item's own frame, with any input placements included.
+    pub fn solid_of(&self, id: ItemId) -> Option<Solid> {
+        self.solid(self.item(id)?)
+    }
+
+    fn solid(&self, item: &Item) -> Option<Solid> {
+        match &item.kind {
+            Kind::Shape(shape) => Some(shape.to_solid()),
+            Kind::Combine { mode, inputs } => {
+                let mode = match mode {
+                    CombineMode::Union => BoolMode::Union,
+                    CombineMode::Cut => BoolMode::Difference,
+                    CombineMode::Intersect => BoolMode::Intersection,
+                };
+                let (base, tools) = inputs.split_first()?;
+                let place = |id: &ItemId| {
+                    let item = self.item(*id)?;
+                    Some(Solid::Placed {
+                        solid: Box::new(self.solid(item)?),
+                        position: item.position,
+                        rotation: item.rotation,
+                    })
+                };
+                let a = Box::new(place(base)?);
+                let tools = tools.iter().map(place).collect::<Option<Vec<_>>>()?;
+                Some(Solid::Boolean { mode, a, tools })
+            }
+        }
+    }
+
+    /// The exact volume of a primitive, in mm³. Use the built mesh for a combination.
+    pub fn volume_of(&self, id: ItemId) -> Option<f64> {
+        Some(self.item(id)?.shape()?.volume())
     }
 
     /// The item with this id, if the document has it.
@@ -117,13 +237,13 @@ impl Document {
     pub fn add(&mut self, kind: ShapeKind) -> ItemId {
         let shape = Shape::default_of(kind);
         let half = shape.half_extents();
-        let right = self.items.iter().map(|item| item.position[0] + world_half_extents(item)[0]).reduce(f64::max);
+        let right = self.roots().into_iter().map(|item| self.placed_bounds(item)[1][0]).reduce(f64::max);
         let x = right.map_or(0.0, |right| right + GAP + half[0]);
         let id = self.next_id;
         let item = Item {
             id,
             name: format!("{} {}", shape.kind_name(), self.next_number(shape.kind_name())),
-            shape,
+            kind: Kind::Shape(shape),
             position: [if x.is_finite() { x } else { 0.0 }, half[1], 0.0],
             rotation: [0.0; 3],
             color: PALETTE[(id.wrapping_sub(1) % PALETTE.len() as u64) as usize],
@@ -136,34 +256,81 @@ impl Document {
         id
     }
 
-    /// Removes the items with these ids. One undo step.
-    pub fn remove(&mut self, ids: &[ItemId]) {
-        if self.items.iter().any(|item| ids.contains(&item.id)) {
-            self.record();
-            self.items.retain(|item| !ids.contains(&item.id));
-            self.changed();
+    /// Removes roots or eligible tools, including their subtrees. A tool can be removed when
+    /// its parent will still have at least two inputs. Requests are handled in the given order.
+    /// Returns the requested ids that were removed, once each in that order. One undo step.
+    pub fn remove(&mut self, ids: &[ItemId]) -> Vec<ItemId> {
+        let mut removed = HashSet::new();
+        for &id in ids {
+            let Some(item) = self.item(id) else { continue };
+            if removed.contains(&id) {
+                continue;
+            }
+            if let Some(parent) = self.parent_of(id).and_then(|parent| self.item(parent)) {
+                let inputs = parent.input_ids();
+                if inputs[0] == id || inputs.iter().filter(|id| !removed.contains(*id)).count() <= 2 {
+                    continue;
+                }
+            }
+            let mut pending = vec![item];
+            while let Some(item) = pending.pop() {
+                if removed.insert(item.id) {
+                    pending.extend(self.inputs_of(item.id));
+                }
+            }
         }
-    }
-
-    /// Copies the items with these ids, each 20 mm along X and Z from its original and named
-    /// "<name> copy". Returns the copies' ids, in the order of `ids`. One undo step.
-    pub fn duplicate(&mut self, ids: &[ItemId]) -> Vec<ItemId> {
-        let mut copies: Vec<Item> = ids.iter().filter_map(|id| self.item(*id).cloned()).collect();
-        if copies.is_empty() {
+        if removed.is_empty() {
             return Vec::new();
         }
         self.record();
-        for copy in &mut copies {
-            copy.id = self.next_id;
-            self.next_id = self.next_id.saturating_add(1);
+        self.items.retain_mut(|item| {
+            if removed.contains(&item.id) {
+                return false;
+            }
+            if let Kind::Combine { inputs, .. } = &mut item.kind {
+                inputs.retain(|id| !removed.contains(id));
+            }
+            true
+        });
+        self.changed();
+        ids.iter().copied().filter(|id| removed.remove(id)).collect()
+    }
+
+    /// Copies the roots with these ids and their subtrees. Each copied root is 20 mm along X and
+    /// Z from its original and named "<name> copy". Returns the new roots' ids in request order.
+    /// One undo step.
+    pub fn duplicate(&mut self, ids: &[ItemId]) -> Vec<ItemId> {
+        let mut copies = Vec::new();
+        let mut new_roots = Vec::new();
+        let mut next_id = self.next_id;
+        for id in ids.iter().copied().filter(|id| self.parent_of(*id).is_none()) {
+            let Some(mut copy) = self.item(id).cloned() else { continue };
             copy.name.push_str(" copy");
             copy.position[0] += GAP;
             copy.position[2] += GAP;
+            new_roots.push(self.copy_subtree(copy, &mut next_id, &mut copies));
         }
-        let new_ids = copies.iter().map(|copy| copy.id).collect();
-        self.items.extend(copies);
-        self.changed();
-        new_ids
+        if !copies.is_empty() {
+            self.record();
+            self.next_id = next_id;
+            self.items.extend(copies);
+            self.changed();
+        }
+        new_roots
+    }
+
+    fn copy_subtree(&self, mut copy: Item, next_id: &mut ItemId, copies: &mut Vec<Item>) -> ItemId {
+        if let Kind::Combine { inputs, .. } = &mut copy.kind {
+            for id in inputs {
+                let input = self.item(*id).expect("a combination's input exists").clone();
+                *id = self.copy_subtree(input, next_id, copies);
+            }
+        }
+        let id = *next_id;
+        copy.id = id;
+        *next_id = id.saturating_add(1);
+        copies.push(copy);
+        id
     }
 
     /// Renames an item. One undo step.
@@ -171,15 +338,20 @@ impl Document {
         self.change(id, |item| item.name = name.to_string());
     }
 
-    /// Gives an item another shape or other sizes. A shape that is not a solid (a size that is
-    /// zero, negative or not a number; a torus tube as wide as its radius) is ignored. One undo step.
+    /// Gives a primitive another shape or other sizes. Invalid shapes and combinations are
+    /// ignored. One undo step.
     pub fn set_shape(&mut self, id: ItemId, shape: Shape) {
         if shape.is_valid() {
-            self.change(id, |item| item.shape = shape);
+            self.change(id, |item| {
+                if let Kind::Shape(old) = &mut item.kind {
+                    *old = shape;
+                }
+            });
         }
     }
 
-    /// Moves an item's centre. A position that is not a number is ignored. One undo step.
+    /// Moves an item's origin in its parent's frame, or the document frame for a root.
+    /// A position that is not a number is ignored. One undo step.
     pub fn set_position(&mut self, id: ItemId, position: [f64; 3]) {
         if position.iter().all(|c| c.is_finite()) {
             self.change(id, |item| item.position = position);
@@ -199,7 +371,7 @@ impl Document {
         self.change(id, |item| item.color = color);
     }
 
-    /// Shows or hides an item. One undo step.
+    /// Sets the visibility flag. It is used while the item is a root. One undo step.
     pub fn set_visible(&mut self, id: ItemId, visible: bool) {
         self.change(id, |item| item.visible = visible);
     }
@@ -307,11 +479,48 @@ impl Document {
         let number = |item: &Item| item.name.strip_prefix(kind_name)?.strip_prefix(' ')?.parse::<u64>().ok();
         self.items.iter().filter_map(number).max().map_or(1, |n| n.saturating_add(1))
     }
-}
 
-/// Half the extent along X, Y, Z of the box around an item as it is turned.
-fn world_half_extents(item: &Item) -> [f64; 3] {
-    let turn = placement_matrix([0.0; 3], item.rotation);
-    let half = item.shape.half_extents();
-    std::array::from_fn(|row| (0..3).map(|axis| turn[row][axis].abs() * half[axis]).sum())
+    /// A rough bounding box in the parent's frame, for placing new shapes beside existing roots.
+    fn placed_bounds(&self, item: &Item) -> [[f64; 3]; 2] {
+        let [min, max] = match &item.kind {
+            Kind::Shape(shape) => {
+                let half = shape.half_extents();
+                [half.map(|extent| -extent), half]
+            }
+            Kind::Combine { mode, .. } => {
+                let mut inputs = self.inputs_of(item.id).into_iter();
+                // A cut or intersection cannot extend beyond its base.
+                let mut bounds = self.placed_bounds(inputs.next().expect("a combination has a base"));
+                if *mode == CombineMode::Union {
+                    for input in inputs {
+                        let [min, max] = self.placed_bounds(input);
+                        for axis in 0..3 {
+                            bounds[0][axis] = bounds[0][axis].min(min[axis]);
+                            bounds[1][axis] = bounds[1][axis].max(max[axis]);
+                        }
+                    }
+                }
+                bounds
+            }
+        };
+        let placement = placement_matrix(item.position, item.rotation);
+        let side = |positive: [f64; 3], negative: [f64; 3]| {
+            placement.map(|row| {
+                let extent = (0..3)
+                    .map(|axis| {
+                        let scale = row[axis];
+                        if scale > 0.0 {
+                            scale * positive[axis]
+                        } else if scale < 0.0 {
+                            scale * negative[axis]
+                        } else {
+                            0.0
+                        }
+                    })
+                    .sum::<f64>();
+                extent + row[3]
+            })
+        };
+        [side(min, max), side(max, min)]
+    }
 }
