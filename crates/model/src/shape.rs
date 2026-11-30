@@ -1,6 +1,7 @@
 //! The shapes an item can be, and their parameters.
 
 use solid_engine::Solid;
+use std::f64::consts::PI;
 
 /// Which primitive a [`Shape`] is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -95,6 +96,38 @@ impl Shape {
             Shape::Cone { radius, top_radius, height } => [radius.max(top_radius), 0.5 * height, radius.max(top_radius)],
             Shape::Sphere { radius } => [radius; 3],
             Shape::Torus { radius, tube } => [radius + tube, tube, radius + tube],
+        }
+    }
+
+    /// The shape's extent in mm along X, Y, Z in its local frame.
+    pub fn size(&self) -> [f64; 3] {
+        self.half_extents().map(|half| 2.0 * half)
+    }
+
+    /// The shape's exact volume in mm³.
+    pub fn volume(&self) -> f64 {
+        match *self {
+            Shape::Box { width, height, depth } => width * height * depth,
+            Shape::Cylinder { radius, height } => PI * radius * radius * height,
+            Shape::Cone { radius, top_radius, height } => {
+                (PI / 3.0) * (radius * radius + radius * top_radius + top_radius * top_radius) * height
+            }
+            Shape::Sphere { radius } => (4.0 / 3.0) * PI * radius.powi(3),
+            Shape::Torus { radius, tube } => 2.0 * PI * PI * radius * tube * tube,
+        }
+    }
+
+    /// The shape's exact surface area in mm².
+    pub fn surface_area(&self) -> f64 {
+        match *self {
+            Shape::Box { width, height, depth } => 2.0 * (width * height + width * depth + height * depth),
+            Shape::Cylinder { radius, height } => 2.0 * PI * radius * (radius + height),
+            Shape::Cone { radius, top_radius, height } => {
+                let slant = height.hypot(radius - top_radius);
+                PI * (radius * radius + top_radius * top_radius + (radius + top_radius) * slant)
+            }
+            Shape::Sphere { radius } => 4.0 * PI * radius * radius,
+            Shape::Torus { radius, tube } => 4.0 * PI * PI * radius * tube,
         }
     }
 

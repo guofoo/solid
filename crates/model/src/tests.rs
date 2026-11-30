@@ -1,5 +1,6 @@
 use crate::*;
 use solid_engine::{Engine, MeshEngine, Solid};
+use std::f64::consts::PI;
 use std::path::PathBuf;
 
 const KINDS: [ShapeKind; 5] = [ShapeKind::Box, ShapeKind::Cylinder, ShapeKind::Cone, ShapeKind::Sphere, ShapeKind::Torus];
@@ -67,6 +68,51 @@ fn shapes_describe_themselves() {
     assert_eq!(Shape::Cone { radius: 15.0, top_radius: 3.0, height: 40.0 }.params(), [("Radius", 15.0), ("Top radius", 3.0), ("Height", 40.0)]);
     assert_eq!(Shape::Sphere { radius: 20.0 }.params(), [("Radius", 20.0)]);
     assert_eq!(Shape::Torus { radius: 20.0, tube: 6.0 }.params(), [("Radius", 20.0), ("Tube radius", 6.0)]);
+}
+
+#[test]
+fn shapes_report_their_exact_measures() {
+    let cases = [
+        (Shape::Box { width: 40.0, height: 20.0, depth: 30.0 }, 24000.0, 5200.0, [40.0, 20.0, 30.0]),
+        (Shape::Cylinder { radius: 15.0, height: 40.0 }, 9000.0 * PI, 1650.0 * PI, [30.0, 40.0, 30.0]),
+        (Shape::Cone { radius: 4.0, top_radius: 8.0, height: 3.0 }, 112.0 * PI, 140.0 * PI, [16.0, 3.0, 16.0]),
+        (Shape::Sphere { radius: 6.0 }, 288.0 * PI, 144.0 * PI, [12.0; 3]),
+        (Shape::Torus { radius: 20.0, tube: 6.0 }, 1440.0 * PI * PI, 480.0 * PI * PI, [52.0, 12.0, 52.0]),
+    ];
+    for (shape, volume, area, size) in cases {
+        let actual_volume = shape.volume();
+        let actual_area = shape.surface_area();
+        assert!((actual_volume - volume).abs() < 1e-12 * volume, "{shape:?} volume: {actual_volume}, expected {volume}");
+        assert!((actual_area - area).abs() < 1e-12 * area, "{shape:?} area: {actual_area}, expected {area}");
+        assert_eq!(shape.size(), size, "{shape:?}");
+    }
+}
+
+#[test]
+fn a_frustum_can_be_a_cylinder_or_a_pointed_cone() {
+    let cylinder = Shape::Cylinder { radius: 3.0, height: 4.0 };
+    let equal_radii = Shape::Cone { radius: 3.0, top_radius: 3.0, height: 4.0 };
+    assert!((equal_radii.volume() - cylinder.volume()).abs() < 1e-12);
+    assert!((equal_radii.surface_area() - cylinder.surface_area()).abs() < 1e-12);
+
+    // A radius of 3 and a height of 4 give a slant of 5.
+    let pointed = Shape::Cone { radius: 3.0, top_radius: 0.0, height: 4.0 };
+    assert!((pointed.volume() - 12.0 * PI).abs() < 1e-12);
+    assert!((pointed.surface_area() - 24.0 * PI).abs() < 1e-12);
+}
+
+#[test]
+fn mesh_volumes_are_within_one_percent_of_exact_volumes() {
+    let mut engine = MeshEngine::new();
+    let frustum = Shape::Cone { radius: 4.0, top_radius: 8.0, height: 3.0 };
+    for shape in KINDS.map(Shape::default_of).into_iter().chain([frustum]) {
+        let mesh = engine.build(&shape.to_solid()).unwrap_or_else(|error| panic!("{shape:?} did not build: {error}"));
+        let exact = shape.volume();
+        assert!((mesh.volume - exact).abs() <= 0.01 * exact, "{shape:?}: mesh volume {}, exact {exact}", mesh.volume);
+        if shape.kind() != ShapeKind::Box {
+            assert!(mesh.volume < exact, "{shape:?}: mesh volume {} should be smaller than {exact}", mesh.volume);
+        }
+    }
 }
 
 #[test]
