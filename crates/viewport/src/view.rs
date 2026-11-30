@@ -174,9 +174,8 @@ pub enum ViewportAction {
     MoveBy { delta: [f64; 3] },
     /// Turn the selection by this much in all about the world axis `axis` (0 X, 1 Y, 2 Z).
     RotateBy { axis: usize, degrees: f64 },
+    Navigated(&'static str),
     DragEnd,
-    /// A key pressed while the view has the keyboard focus.
-    Key(KeyEvent),
 }
 
 #[derive(Script, ScriptHook)]
@@ -274,6 +273,7 @@ struct State {
     axis_lines: [Option<Geometry>; 3],
     arrow: Option<Geometry>,
     ring: Option<Geometry>,
+    added: Vec<u64>,
     fit_pending: bool,
 }
 
@@ -308,6 +308,7 @@ pub struct SolidViewport {
 
 const AXIS_COLORS: [[f32; 3]; 3] = [[0.86, 0.22, 0.20], [0.22, 0.66, 0.26], [0.20, 0.42, 0.90]];
 const SELECT_COLOR: [f32; 3] = [0.16, 0.47, 0.96];
+const HANDLE_DEPTH_SCALE: f32 = 0.06;
 /// A handle's length as a share of the view's height.
 const HANDLE_SIZE: f64 = 0.17;
 /// How near the pointer must be to a handle to grab it, layout points.
@@ -500,7 +501,33 @@ fn snap(value: f64, step: f64) -> f64 {
     (value / step).round() * step
 }
 
+impl SceneBody {
+    fn corners(&self) -> impl Iterator<Item = V3> + '_ {
+        (0..8).map(move |i| {
+            let corner = std::array::from_fn(|k| {
+                f64::from(if i & (1 << k) == 0 { self.mesh.min[k] } else { self.mesh.max[k] })
+            });
+            apply(&self.matrix, corner)
+        })
+    }
+
+    fn wholly_inside(&self, cam: &OrbitCamera, aspect: f64) -> bool {
+        self.corners().all(|p| cam.project(p, aspect).is_some_and(|(xy, depth)| {
+            cam.draws_depth(depth) && xy[0].abs() <= 1.0 && xy[1].abs() <= 1.0
+        }))
+    }
+}
+
 impl State {
+    fn reset_camera(&mut self, frame_bodies: bool) {
+        self.camera = OrbitCamera::default();
+        self.hover = None;
+        self.hover_handle = None;
+        self.drag = Drag::None;
+        self.added.clear();
+        self.fit_pending = frame_bodies;
+    }
+
     fn aspect(&self) -> f64 {
         (self.rect.size.x / self.rect.size.y.max(1.0)).max(0.01)
     }
@@ -521,9 +548,30 @@ impl State {
         ])
     }
 
+    fn segment_hit_distance(&self, pointer: [f64; 2], a: [f64; 2], b: [f64; 2]) -> Option<f64> {
+        // Clip the centreline before applying the screen-space grab tolerance.
+        let min = [self.rect.pos.x, self.rect.pos.y];
+        let max = [min[0] + self.rect.size.x, min[1] + self.rect.size.y];
+        let (mut lo, mut hi) = (0.0_f64, 1.0_f64);
+        for k in 0..2 {
+            let step = b[k] - a[k];
+            if step == 0.0 {
+                if !(min[k]..=max[k]).contains(&a[k]) { return None }
+            } else {
+                let enter = (min[k] - a[k]) / step;
+                let exit = (max[k] - a[k]) / step;
+                lo = lo.max(enter.min(exit));
+                hi = hi.min(enter.max(exit));
+            }
+        }
+        let point = |t: f64| [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+        (lo <= hi).then(|| dist_point_segment_2d(pointer, point(lo), point(hi)))
+    }
+
     /// The nearest body a ray hits, and where.
     fn pick(&self, o: V3, d: V3) -> Option<(u64, V3)> {
         let mut best: Option<(u64, f64)> = None;
+        let forward_component = dot(d, self.camera.basis().2);
         for shown in &self.shown {
             let m = &shown.body.matrix;
             let mesh = &shown.body.mesh;
@@ -538,7 +586,7 @@ impl State {
             for tri in mesh.indices.chunks_exact(3) {
                 let p = |i: u32| mesh.positions[i as usize].map(f64::from);
                 if let Some(t) = ray_triangle(lo, ld, p(tri[0]), p(tri[1]), p(tri[2])) {
-                    if best.is_none_or(|(_, b)| t < b) {
+                    if self.camera.draws_depth(t * forward_component) && best.is_none_or(|(_, b)| t < b) {
                         best = Some((shown.body.id, t));
                     }
                 }
@@ -566,9 +614,34 @@ impl State {
         self.camera.units_per_point(depth, self.rect.size.y) * self.rect.size.y * HANDLE_SIZE
     }
 
+    fn handle_visible(&self, handle: Handle, pivot: V3, size: f64) -> bool {
+        let depth = dot(sub(pivot, self.camera.eye()), self.camera.basis().2);
+        // Keep the whole handle, including the ring tube, inside the drawable depth range.
+        let radius = size * 1.02;
+        if ![depth - radius, depth + radius].into_iter()
+            .all(|z| self.camera.draws_depth(z * f64::from(HANDLE_DEPTH_SCALE))) {
+            return false;
+        }
+        match handle {
+            Handle::Arrow(i) => {
+                let tip = add(pivot, scale(axis(i), size));
+                self.to_window(pivot).zip(self.to_window(tip)).is_some_and(|(a, b)| {
+                    (a[0] - b[0]).hypot(a[1] - b[1]) >= 12.0
+                })
+            }
+            Handle::Ring(i) => {
+                let sight = normalize(sub(self.camera.eye(), pivot));
+                sight[i].abs() >= 8.0_f64.to_radians().sin()
+            }
+        }
+    }
+
     /// The handle under the pointer, if the tool shows handles.
     fn handle_at(&self, abs: Vec2d) -> Option<Handle> {
-        let pivot = self.pivot()?;
+        self.handle_at_pivot(abs, self.pivot()?)
+    }
+
+    fn handle_at_pivot(&self, abs: Vec2d, pivot: V3) -> Option<Handle> {
         let size = self.handle_size(pivot);
         let pointer = [abs.x, abs.y];
         let mut best: Option<(Handle, f64)> = None;
@@ -576,7 +649,7 @@ impl State {
             let (Some(a), Some(b)) = (self.to_window(a), self.to_window(b)) else {
                 return;
             };
-            let d = dist_point_segment_2d(pointer, a, b);
+            let Some(d) = self.segment_hit_distance(pointer, a, b) else { return };
             if d < HANDLE_REACH && best.is_none_or(|(_, e)| d < e) {
                 best = Some((handle, d));
             }
@@ -585,11 +658,13 @@ impl State {
             Tool::Select => {}
             Tool::Move => {
                 for i in 0..3 {
+                    if !self.handle_visible(Handle::Arrow(i), pivot, size) { continue; }
                     consider(Handle::Arrow(i), add(pivot, scale(axis(i), size * 0.12)), add(pivot, scale(axis(i), size)));
                 }
             }
             Tool::Rotate => {
                 for i in 0..3 {
+                    if !self.handle_visible(Handle::Ring(i), pivot, size) { continue; }
                     let (u, v) = plane_basis(axis(i));
                     let n = 48;
                     let point = |k: usize| {
@@ -615,19 +690,137 @@ impl State {
         Some(dot(p, v).atan2(dot(p, u)))
     }
 
+    /// Turns a press that moved far enough into the corresponding drag.
+    fn drag_from_press(&self, abs_start: Vec2d, body: Option<u64>, handle: Option<Handle>, pan: bool) -> Drag {
+        if pan {
+            return Drag::Pan;
+        }
+        let pivot = self.pivot();
+        match (handle, pivot) {
+            (Some(Handle::Arrow(i)), Some(pivot)) => {
+                let (o, d) = self.ray_at(abs_start);
+                if let Some(start) = line_param_nearest_ray(pivot, axis(i), o, d) {
+                    return Drag::MoveAxis { axis: i, pivot, start };
+                }
+            }
+            (Some(Handle::Ring(i)), Some(pivot)) => {
+                if let Some(start) = self.angle_at(abs_start, i, pivot) {
+                    return Drag::Rotate { axis: i, pivot, last: start, turned: 0.0 };
+                }
+            }
+            _ => {}
+        }
+        if handle.is_some() {
+            return Drag::None;
+        }
+        // With the Move tool a selected body slides over the ground.
+        if self.tool == Tool::Move && body.is_some_and(|id| self.selection.contains(&id)) {
+            let (o, d) = self.ray_at(abs_start);
+            if let Some((_, anchor)) = self.pick(o, d) {
+                return Drag::MovePlane { anchor };
+            }
+        }
+        Drag::Orbit
+    }
+
+    fn pointer_move(&mut self, start: Vec2d, abs: Vec2d, free: bool, emit: &mut impl FnMut(ViewportAction)) {
+        if let Drag::Pressed { body, handle, shift, pan } = self.drag.clone() {
+            let moved = abs - start;
+            if moved.x.abs().max(moved.y.abs()) < DRAG_START {
+                return;
+            }
+            // Shift-drag on empty space pans; on a body or handle Shift only means "add".
+            let pan = pan || (shift && body.is_none() && handle.is_none());
+            self.last_abs = start;
+            self.drag = self.drag_from_press(start, body, handle, pan);
+            if matches!(self.drag, Drag::MoveAxis { .. } | Drag::MovePlane { .. } | Drag::Rotate { .. }) {
+                emit(ViewportAction::DragBegin);
+            }
+        }
+        self.drag_to(abs, start, free, emit);
+    }
+
+    fn pointer_up(&mut self, start: Vec2d, abs: Vec2d, free: bool, is_over: bool, emit: &mut impl FnMut(ViewportAction)) {
+        self.pointer_move(start, abs, free, emit);
+        match std::mem::take(&mut self.drag) {
+            Drag::Pressed { body, handle, shift, pan } => {
+                // A click. On a handle it does nothing; elsewhere it picks.
+                if !pan && handle.is_none() && is_over {
+                    emit(ViewportAction::Pick { id: body, additive: shift });
+                }
+            }
+            Drag::MoveAxis { .. } | Drag::MovePlane { .. } | Drag::Rotate { .. } => {
+                emit(ViewportAction::DragEnd);
+            }
+            Drag::Orbit | Drag::Pan | Drag::None => {}
+        }
+    }
+
+    fn drag_to(&mut self, abs: Vec2d, start_abs: Vec2d, free: bool, emit: &mut impl FnMut(ViewportAction)) {
+        let delta = abs - self.last_abs;
+        self.last_abs = abs;
+        let (o, d) = self.ray_at(abs);
+        let height = self.rect.size.y;
+        match &mut self.drag {
+            Drag::Orbit if delta.x != 0.0 || delta.y != 0.0 => {
+                self.camera.orbit(delta.x, delta.y);
+                emit(ViewportAction::Navigated("Orbited view"));
+            }
+            Drag::Pan if delta.x != 0.0 || delta.y != 0.0 => {
+                self.camera.pan(delta.x, delta.y, height);
+                emit(ViewportAction::Navigated("Panned view"));
+            }
+            Drag::MoveAxis { axis: i, pivot, start } => {
+                if let Some(now) = line_param_nearest_ray(*pivot, axis(*i), o, d) {
+                    let by = if free { now - *start } else { snap(now - *start, MOVE_SNAP) };
+                    emit(ViewportAction::MoveBy { delta: scale(axis(*i), by) });
+                }
+            }
+            Drag::MovePlane { anchor } => {
+                if let Some(t) = ray_plane(o, d, *anchor, [0.0, 1.0, 0.0]).or_else(|| ray_plane(o, d, *anchor, [0.0, -1.0, 0.0])) {
+                    let p = add(o, scale(d, t));
+                    let mut by = [p[0] - anchor[0], 0.0, p[2] - anchor[2]];
+                    if abs == start_abs {
+                        by = [0.0; 3];
+                    } else if !free {
+                        by = [snap(by[0], MOVE_SNAP), 0.0, snap(by[2], MOVE_SNAP)];
+                    }
+                    emit(ViewportAction::MoveBy { delta: by });
+                }
+            }
+            Drag::Rotate { axis: i, pivot, last, turned, .. } => {
+                let (i, pivot) = (*i, *pivot);
+                // Sum the small steps, so that a drag can go round more than once.
+                let (o2, d2) = (o, d);
+                let n = axis(i);
+                let hit = ray_plane(o2, d2, pivot, n).or_else(|| ray_plane(o2, d2, pivot, scale(n, -1.0)));
+                if let Some(t) = hit {
+                    let p = sub(add(o2, scale(d2, t)), pivot);
+                    let (u, v) = plane_basis(n);
+                    let now = dot(p, v).atan2(dot(p, u));
+                    let mut step = now - *last;
+                    if step > std::f64::consts::PI {
+                        step -= std::f64::consts::TAU;
+                    } else if step < -std::f64::consts::PI {
+                        step += std::f64::consts::TAU;
+                    }
+                    *last = now;
+                    *turned += step;
+                    let degrees = turned.to_degrees();
+                    let degrees = if abs == start_abs { 0.0 } else if free { degrees } else { snap(degrees, ROTATE_SNAP) };
+                    emit(ViewportAction::RotateBy { axis: i, degrees });
+                }
+            }
+            Drag::None | Drag::Pressed { .. } | Drag::Orbit | Drag::Pan => {}
+        }
+    }
+
     /// The corners of everything shown, or of the grid's middle when there is nothing.
     fn bounds(&self) -> (V3, V3) {
         let mut min = [f64::INFINITY; 3];
         let mut max = [f64::NEG_INFINITY; 3];
         for shown in &self.shown {
-            let (a, b) = (shown.body.mesh.min.map(f64::from), shown.body.mesh.max.map(f64::from));
-            for i in 0..8 {
-                let corner = [
-                    if i & 1 == 0 { a[0] } else { b[0] },
-                    if i & 2 == 0 { a[1] } else { b[1] },
-                    if i & 4 == 0 { a[2] } else { b[2] },
-                ];
-                let p = apply(&shown.body.matrix, corner);
+            for p in shown.body.corners() {
                 for k in 0..3 {
                     min[k] = min[k].min(p[k]);
                     max[k] = max[k].max(p[k]);
@@ -645,7 +838,6 @@ impl SolidViewport {
     /// Shows these bodies. A body whose mesh is the one already shown keeps its GPU buffers.
     pub fn set_scene(&mut self, cx: &mut Cx, bodies: Vec<SceneBody>) {
         let mut old = std::mem::take(&mut self.state.shown);
-        let was_empty = old.is_empty();
         for body in bodies {
             let reuse = old.iter().position(|s| Arc::ptr_eq(&s.body.mesh, &body.mesh));
             let (faces, edges) = match reuse {
@@ -656,10 +848,6 @@ impl SolidViewport {
                 None => (face_geometry(cx, &body.mesh), line_geometry(cx, &body.mesh.edges)),
             };
             self.state.shown.push(Shown { body, faces, edges });
-        }
-        if was_empty && !self.state.shown.is_empty() && self.state.fit_pending {
-            self.state.fit_pending = false;
-            self.fit(cx);
         }
         if self.state.hover.is_some_and(|id| !self.state.shown.iter().any(|s| s.body.id == id)) {
             self.state.hover = None;
@@ -694,11 +882,6 @@ impl SolidViewport {
         self.area.redraw(cx);
     }
 
-    /// Frames the scene the next time bodies arrive in an empty view (a file was opened).
-    pub fn fit_when_filled(&mut self) {
-        self.state.fit_pending = true;
-    }
-
     pub fn standard_view(&mut self, cx: &mut Cx, view: StandardView) {
         self.state.camera.set_standard(view);
         self.fit(cx);
@@ -719,7 +902,7 @@ impl SolidViewport {
             self.draw_body.model = model;
             self.draw_body.color = vec4(c[0], c[1], c[2], 1.0);
             self.draw_body.tint = if selected {
-                vec4(SELECT_COLOR[0], SELECT_COLOR[1], SELECT_COLOR[2], if hovered { 0.34 } else { 0.26 })
+                vec4(SELECT_COLOR[0], SELECT_COLOR[1], SELECT_COLOR[2], if hovered { 0.54 } else { 0.45 })
             } else if hovered {
                 vec4(1.0, 1.0, 1.0, 0.16)
             } else {
@@ -778,106 +961,14 @@ impl SolidViewport {
         };
         for i in 0..3 {
             let c = AXIS_COLORS[i];
+            if !s.handle_visible(make(i), pivot, size) { continue; }
             let lit = active == Some(make(i));
             self.draw_body.model = to_mat4(&handle_matrix(i, pivot, size));
             self.draw_body.color = vec4(c[0], c[1], c[2], 1.0);
             self.draw_body.tint = if lit { vec4(1.0, 0.82, 0.18, 1.0) } else { vec4(c[0], c[1], c[2], 0.82) };
-            self.draw_body.tune = vec4(0.06, 0.0, 0.0, 0.0);
+            self.draw_body.tune = vec4(HANDLE_DEPTH_SCALE, 0.0, 0.0, 0.0);
             self.draw_body.draw(cx, mesh);
         }
-    }
-
-    /// Turns a press that moved far enough into the drag it is.
-    fn begin_drag(&mut self, cx: &mut Cx, abs_start: Vec2d, body: Option<u64>, handle: Option<Handle>, pan: bool) {
-        let uid = self.uid;
-        let s = &mut self.state;
-        if pan {
-            s.drag = Drag::Pan;
-            return;
-        }
-        let pivot = s.pivot();
-        match (handle, pivot) {
-            (Some(Handle::Arrow(i)), Some(pivot)) => {
-                let (o, d) = s.ray_at(abs_start);
-                if let Some(start) = line_param_nearest_ray(pivot, axis(i), o, d) {
-                    s.drag = Drag::MoveAxis { axis: i, pivot, start };
-                    cx.widget_action(uid, ViewportAction::DragBegin);
-                    return;
-                }
-            }
-            (Some(Handle::Ring(i)), Some(pivot)) => {
-                if let Some(start) = s.angle_at(abs_start, i, pivot) {
-                    s.drag = Drag::Rotate { axis: i, pivot, last: start, turned: 0.0 };
-                    cx.widget_action(uid, ViewportAction::DragBegin);
-                    return;
-                }
-            }
-            _ => {}
-        }
-        // With the Move tool a selected body slides over the ground.
-        if s.tool == Tool::Move && body.is_some_and(|id| s.selection.contains(&id)) {
-            let (o, d) = s.ray_at(abs_start);
-            if let Some((_, anchor)) = s.pick(o, d) {
-                s.drag = Drag::MovePlane { anchor };
-                cx.widget_action(uid, ViewportAction::DragBegin);
-                return;
-            }
-        }
-        s.drag = Drag::Orbit;
-    }
-
-    fn drag_to(&mut self, cx: &mut Cx, abs: Vec2d, free: bool) {
-        let uid = self.uid;
-        let s = &mut self.state;
-        let delta = abs - s.last_abs;
-        s.last_abs = abs;
-        let (o, d) = s.ray_at(abs);
-        let height = s.rect.size.y;
-        match &mut s.drag {
-            Drag::Orbit => s.camera.orbit(delta.x, delta.y),
-            Drag::Pan => s.camera.pan(delta.x, delta.y, height),
-            Drag::MoveAxis { axis: i, pivot, start } => {
-                if let Some(now) = line_param_nearest_ray(*pivot, axis(*i), o, d) {
-                    let by = if free { now - *start } else { snap(now - *start, MOVE_SNAP) };
-                    cx.widget_action(uid, ViewportAction::MoveBy { delta: scale(axis(*i), by) });
-                }
-            }
-            Drag::MovePlane { anchor } => {
-                if let Some(t) = ray_plane(o, d, *anchor, [0.0, 1.0, 0.0]).or_else(|| ray_plane(o, d, *anchor, [0.0, -1.0, 0.0])) {
-                    let p = add(o, scale(d, t));
-                    let mut by = [p[0] - anchor[0], 0.0, p[2] - anchor[2]];
-                    if !free {
-                        by = [snap(by[0], MOVE_SNAP), 0.0, snap(by[2], MOVE_SNAP)];
-                    }
-                    cx.widget_action(uid, ViewportAction::MoveBy { delta: by });
-                }
-            }
-            Drag::Rotate { axis: i, pivot, last, turned, .. } => {
-                let (i, pivot) = (*i, *pivot);
-                // Sum the small steps, so that a drag can go round more than once.
-                let (o2, d2) = (o, d);
-                let n = axis(i);
-                let hit = ray_plane(o2, d2, pivot, n).or_else(|| ray_plane(o2, d2, pivot, scale(n, -1.0)));
-                if let Some(t) = hit {
-                    let p = sub(add(o2, scale(d2, t)), pivot);
-                    let (u, v) = plane_basis(n);
-                    let now = dot(p, v).atan2(dot(p, u));
-                    let mut step = now - *last;
-                    if step > std::f64::consts::PI {
-                        step -= std::f64::consts::TAU;
-                    } else if step < -std::f64::consts::PI {
-                        step += std::f64::consts::TAU;
-                    }
-                    *last = now;
-                    *turned += step;
-                    let degrees = turned.to_degrees();
-                    let degrees = if free { degrees } else { snap(degrees, ROTATE_SNAP) };
-                    cx.widget_action(uid, ViewportAction::RotateBy { axis: i, degrees });
-                }
-            }
-            Drag::None | Drag::Pressed { .. } => {}
-        }
-        self.area.redraw(cx);
     }
 }
 
@@ -888,10 +979,19 @@ impl Widget for SolidViewport {
             return DrawStep::done();
         }
         self.state.rect = rect;
+        let added = std::mem::take(&mut self.state.added);
+        let clipped = self.state.shown.iter().any(|s| {
+            added.contains(&s.body.id) && !s.body.wholly_inside(&self.state.camera, self.state.aspect())
+        });
+        if clipped || (self.state.fit_pending && !self.state.shown.is_empty()) {
+            self.state.fit_pending = false;
+            let (min, max) = self.state.bounds();
+            self.state.camera.fit(min, max, self.state.aspect());
+        }
         let dpi = cx.current_dpi_factor();
         let camera = &self.state.camera;
         let (near, far) = camera.clip_planes();
-        let view = Mat4f::look_at(v3f(camera.eye()), v3f(camera.target), vec3(0.0, 1.0, 0.0));
+        let view = Mat4f::look_at(v3f(camera.eye()), v3f(camera.target), v3f(camera.basis().1));
         let projection = Mat4f::perspective(camera.fov_y as f32, self.state.aspect() as f32, near as f32, far as f32);
         self.pass.set_camera(cx, view, projection);
 
@@ -943,43 +1043,21 @@ impl Widget for SolidViewport {
                 self.state.drag = Drag::Pressed { body, handle, shift: fe.modifiers.shift, pan };
             }
             Hit::FingerMove(fe) => {
-                if let Drag::Pressed { body, handle, shift, pan } = self.state.drag.clone() {
-                    let moved = fe.abs - fe.abs_start;
-                    if moved.x.abs().max(moved.y.abs()) < DRAG_START {
-                        return;
-                    }
-                    // Shift-drag on empty space pans; on a body or handle Shift only means "add".
-                    let pan = pan || (shift && body.is_none() && handle.is_none());
-                    self.state.last_abs = fe.abs_start;
-                    self.begin_drag(cx, fe.abs_start, body, handle, pan);
-                }
-                self.drag_to(cx, fe.abs, fe.modifiers.alt);
+                self.state.pointer_move(fe.abs_start, fe.abs, fe.modifiers.alt, &mut |a| cx.widget_action(uid, a));
+                self.area.redraw(cx);
             }
             Hit::FingerUp(fe) => {
-                match std::mem::take(&mut self.state.drag) {
-                    Drag::Pressed { body, handle, shift, pan } => {
-                        // A click. On a handle it does nothing; elsewhere it picks.
-                        if !pan && handle.is_none() && fe.is_over {
-                            cx.widget_action(uid, ViewportAction::Pick { id: body, additive: shift });
-                        }
-                    }
-                    Drag::MoveAxis { .. } | Drag::MovePlane { .. } | Drag::Rotate { .. } => {
-                        cx.widget_action(uid, ViewportAction::DragEnd);
-                    }
-                    Drag::Orbit | Drag::Pan | Drag::None => {}
-                }
+                self.state.pointer_up(fe.abs_start, fe.abs, fe.modifiers.alt, fe.is_over, &mut |a| cx.widget_action(uid, a));
                 self.area.redraw(cx);
             }
             Hit::FingerScroll(fe) => {
                 let amount = if fe.scroll.y.abs() >= fe.scroll.x.abs() { fe.scroll.y } else { fe.scroll.x };
                 if amount != 0.0 {
                     // A wheel notch is about 120 units, a touchpad sends many small ones.
+                    cx.widget_action(uid, ViewportAction::Navigated("Zoomed view"));
                     self.state.camera.zoom((amount * 0.0015).exp());
                     self.area.redraw(cx);
                 }
-            }
-            Hit::KeyDown(ke) => {
-                cx.widget_action(uid, ViewportAction::Key(ke));
             }
             _ => {}
         }
@@ -1011,9 +1089,16 @@ impl SolidViewportRef {
         }
     }
 
-    pub fn fit_when_filled(&self) {
+    pub fn frame_additions(&self, ids: Vec<u64>) {
         if let Some(mut inner) = self.borrow_mut() {
-            inner.fit_when_filled();
+            inner.state.added.extend(ids);
+        }
+    }
+
+    pub fn reset_camera(&self, cx: &mut Cx, frame_bodies: bool) {
+        if let Some(mut inner) = self.borrow_mut() {
+            inner.state.reset_camera(frame_bodies);
+            inner.area.redraw(cx);
         }
     }
 
@@ -1026,5 +1111,124 @@ impl SolidViewportRef {
     /// What the view reported in this batch of actions, in order.
     pub fn actions(&self, actions: &Actions) -> Vec<ViewportAction> {
         actions.filter_widget_actions_cast::<ViewportAction>(self.widget_uid()).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_handle_clipped_by_its_draw_scale_cannot_be_grabbed() {
+        let mut s = State::default();
+        s.camera.distance = 100.0;
+        let pivot = add(s.camera.eye(), scale(s.camera.basis().2, 50.0));
+        assert!(!s.handle_visible(Handle::Arrow(0), pivot, 3.0));
+    }
+
+    #[test]
+    fn an_end_on_arrow_and_an_edge_on_ring_are_hidden() {
+        let mut s = State::default();
+        s.camera.set_standard(StandardView::Front);
+        s.rect.size = dvec2(800.0, 600.0);
+        let p = s.camera.target;
+        let size = s.handle_size(p);
+        assert!(!s.handle_visible(Handle::Arrow(2), p, size));
+        assert!(!s.handle_visible(Handle::Ring(0), p, size));
+        assert!(s.handle_visible(Handle::Arrow(0), p, size));
+        assert!(s.handle_visible(Handle::Ring(2), p, size));
+    }
+
+    #[test]
+    fn a_handle_press_with_no_solution_never_starts_an_orbit() {
+        let s = State::default();
+        assert!(matches!(s.drag_from_press(dvec2(1.0, 1.0), None, Some(Handle::Arrow(0)), false), Drag::None));
+    }
+
+    #[test]
+    fn release_applies_the_final_axis_position_before_ending_the_drag() {
+        let mut s = State::default();
+        s.rect.size = dvec2(800.0, 600.0);
+        s.camera.set_standard(StandardView::Front);
+        s.drag = Drag::MoveAxis { axis: 0, pivot: s.camera.target, start: 0.0 };
+        let mut actions = Vec::new();
+        s.pointer_up(dvec2(400.0, 300.0), dvec2(450.0, 300.0), false, true, &mut |a| actions.push(a));
+        assert!(matches!(actions.as_slice(), [ViewportAction::MoveBy { delta }, ViewportAction::DragEnd] if delta[0] > 0.0));
+    }
+
+    #[test]
+    fn a_distant_release_without_a_move_is_a_drag() {
+        let mut s = State::default();
+        let yaw = s.camera.yaw;
+        s.drag = Drag::Pressed { body: None, handle: None, shift: false, pan: false };
+        let mut actions = Vec::new();
+        s.pointer_up(dvec2(40.0, 30.0), dvec2(60.0, 30.0), false, true, &mut |a| actions.push(a));
+        assert_ne!(s.camera.yaw, yaw);
+        assert!(!actions.iter().any(|a| matches!(a, ViewportAction::Pick { .. })));
+    }
+
+    #[test]
+    fn changing_documents_resets_the_camera_and_only_open_queues_a_fit() {
+        let mut s = State::default();
+        for open in [true, false] {
+            s.camera.target = [10000.0; 3];
+            s.camera.set_standard(StandardView::Right);
+            s.camera.zoom(5.0);
+            s.reset_camera(open);
+            let default = OrbitCamera::default();
+            assert_eq!(s.camera.target, default.target);
+            assert_eq!(s.camera.eye(), default.eye());
+            assert_eq!(s.fit_pending, open);
+        }
+    }
+
+    #[test]
+    fn new_bodies_must_have_every_placed_corner_inside_the_view() {
+        let cam = OrbitCamera::default();
+        let aspect = 838.0 / 738.0;
+        let mut body = SceneBody {
+            id: 1, color: [0; 3], matrix: IDENTITY,
+            mesh: Arc::new(MeshData { min: [-15.0, -20.0, -15.0], max: [15.0, 20.0, 15.0], ..Default::default() }),
+        };
+        body.matrix[0][3] = 55.0;
+        body.matrix[1][3] = 20.0;
+        assert!(body.wholly_inside(&cam, aspect), "the demo cylinder keeps the default camera");
+        body.matrix[0][3] = 90.0;
+        assert!(!body.wholly_inside(&cam, aspect), "a corner crosses the edge");
+        body.matrix[0][3] = 10000.0;
+        assert!(!body.wholly_inside(&cam, aspect));
+    }
+
+    #[test]
+    fn a_handle_outside_the_view_cannot_reach_back_across_the_border() {
+        let mut s = State::default();
+        s.rect.size = dvec2(800.0, 600.0);
+        assert_eq!(s.segment_hit_distance([1.0, 24.0], [-2.0, 20.0], [-2.0, 28.0]), None);
+        assert_eq!(s.segment_hit_distance([1.0, 20.0], [-5.0, 20.0], [10.0, 20.0]), Some(0.0));
+    }
+
+    #[test]
+    fn the_demo_drags_still_hit_the_x_handles_and_reach_their_final_snaps() {
+        let mut s = State::default();
+        s.rect.pos = dvec2(231.0, 41.0);
+        s.rect.size = dvec2(838.0, 738.0);
+        let start = dvec2(930.0, 472.0);
+        let pivot = [55.0, 20.0, 0.0];
+        s.tool = Tool::Move;
+        assert_eq!(s.handle_at_pivot(start, pivot), Some(Handle::Arrow(0)));
+        let (o, d) = s.ray_at(start);
+        s.drag = Drag::MoveAxis { axis: 0, pivot, start: line_param_nearest_ray(pivot, axis(0), o, d).unwrap() };
+        let mut actions = Vec::new();
+        s.pointer_up(start, dvec2(800.0, 436.0), false, true, &mut |a| actions.push(a));
+        assert!(matches!(actions.as_slice(), [ViewportAction::MoveBy { delta }, ViewportAction::DragEnd] if *delta == [-32.0, 0.0, 0.0]));
+
+        let start = dvec2(770.0, 459.0);
+        let pivot = [23.0, 20.0, 0.0];
+        s.tool = Tool::Rotate;
+        assert_eq!(s.handle_at_pivot(start, pivot), Some(Handle::Ring(0)));
+        s.drag = Drag::Rotate { axis: 0, pivot, last: s.angle_at(start, 0, pivot).unwrap(), turned: 0.0 };
+        actions.clear();
+        s.pointer_up(start, dvec2(777.0, 305.0), false, true, &mut |a| actions.push(a));
+        assert!(matches!(actions.as_slice(), [ViewportAction::RotateBy { axis: 0, degrees: 90.0 }, ViewportAction::DragEnd]));
     }
 }

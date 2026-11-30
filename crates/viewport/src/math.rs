@@ -105,13 +105,13 @@ pub fn ray_box(o: V3, d: V3, min: V3, max: V3) -> Option<f64> {
     Some(t0)
 }
 
-/// The distance along a ray to a triangle, seen from either side (Moller-Trumbore).
+/// The distance along a ray to a triangle, seen from the front (Moller-Trumbore).
 pub fn ray_triangle(o: V3, d: V3, a: V3, b: V3, c: V3) -> Option<f64> {
     let e1 = sub(b, a);
     let e2 = sub(c, a);
     let p = cross(d, e2);
     let det = dot(e1, p);
-    if det.abs() < 1e-14 {
+    if det < 1e-14 {
         return None;
     }
     let inv = 1.0 / det;
@@ -210,5 +210,11 @@ mod tests {
             }
             assert!((length(u) - 1.0).abs() < 1e-12 && (length(v) - 1.0).abs() < 1e-12);
         }
+    }
+
+    #[test]
+    fn the_back_of_a_triangle_cannot_win_a_pick() {
+        let (a, b, c) = ([0.0; 3], axis(0), axis(1));
+        assert!(ray_triangle([0.2, 0.2, -1.0], axis(2), a, b, c).is_none());
     }
 }

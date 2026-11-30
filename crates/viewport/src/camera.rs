@@ -28,8 +28,7 @@ pub struct OrbitCamera {
     pub fov_y: f64,
 }
 
-/// As near to straight up or down as the camera goes: the view matrix needs an "up".
-const PITCH_LIMIT: f64 = 1.5533;
+const PITCH_LIMIT: f64 = std::f64::consts::FRAC_PI_2;
 
 impl Default for OrbitCamera {
     fn default() -> Self {
@@ -39,17 +38,15 @@ impl Default for OrbitCamera {
 
 impl OrbitCamera {
     pub fn eye(&self) -> V3 {
-        let (sy, cy) = self.yaw.sin_cos();
-        let (sp, cp) = self.pitch.sin_cos();
-        add(self.target, scale([cp * sy, sp, cp * cy], self.distance))
+        sub(self.target, scale(self.basis().2, self.distance))
     }
 
-    /// The camera's right, up and forward directions in the world.
+    /// The camera's right, up and forward directions, including at either pole.
     pub fn basis(&self) -> (V3, V3, V3) {
-        let forward = normalize(sub(self.target, self.eye()));
-        let right = normalize(cross(forward, [0.0, 1.0, 0.0]));
-        let up = cross(right, forward);
-        (right, up, forward)
+        let (sy, cy) = self.yaw.sin_cos();
+        let (sp, cp) = self.pitch.sin_cos();
+        let cp = if self.pitch.abs() == PITCH_LIMIT { 0.0 } else { cp };
+        ([cy, 0.0, -sy], [-sp * sy, cp, -sp * cy], [-cp * sy, -sp, -cp * cy])
     }
 
     /// The nearest and farthest distances the depth buffer covers.
@@ -59,6 +56,12 @@ impl OrbitCamera {
     /// 6% of their true distance (see the body shader), which this keeps visible.
     pub fn clip_planes(&self) -> (f64, f64) {
         (self.distance * 0.02, self.distance * 40.0 + 2000.0)
+    }
+
+    pub(crate) fn draws_depth(&self, depth: f64) -> bool {
+        let (near, far) = self.clip_planes();
+        // Metal clips at z_clip = 0 for this OpenGL projection.
+        (2.0 * near * far / (near + far)..=far).contains(&depth)
     }
 
     fn tan_half(&self) -> f64 {
@@ -116,7 +119,7 @@ impl OrbitCamera {
         let half_v = self.fov_y.to_radians() * 0.5;
         let half_h = (half_v.tan() * aspect).atan();
         self.target = centre;
-        self.distance = (radius / half_v.min(half_h).sin() * 1.08).clamp(1.0, 200_000.0);
+        self.distance = (radius / half_v.min(half_h).sin() * 1.08).max(1.0);
     }
 
     pub fn set_standard(&mut self, view: StandardView) {
@@ -192,5 +195,42 @@ mod tests {
         let moved = sub(cam.target, before);
         assert!(length(moved) > 0.0);
         assert!(dot(moved, forward).abs() < 1e-9);
+    }
+
+    #[test]
+    fn picks_obey_the_rendered_near_and_far_depths() {
+        let cam = OrbitCamera::default();
+        let (near, far) = cam.clip_planes();
+        assert!(!cam.draws_depth(1.5 * near));
+        assert!(cam.draws_depth(2.0 * near));
+        assert!(!cam.draws_depth(far + 1.0));
+    }
+
+    #[test]
+    fn the_pole_views_are_vertical_and_keep_an_orthonormal_frame_while_orbiting() {
+        let mut c = OrbitCamera::default();
+        for (view, side) in [(StandardView::Top, 1.0), (StandardView::Bottom, -1.0)] {
+            c.set_standard(view);
+            c.orbit(43.0, side * 1000.0);
+            assert_eq!(c.pitch, side * std::f64::consts::FRAC_PI_2);
+            let (right, up, forward) = c.basis();
+            assert_eq!(forward, [0.0, -side, 0.0]);
+            assert!((length(right) - 1.0).abs() < 1e-12);
+            assert!((length(up) - 1.0).abs() < 1e-12);
+            assert!(dot(right, up).abs() < 1e-12);
+            assert_eq!(c.project(add(c.target, [0.0, 20.0, 0.0]), 1.3).unwrap().0, [0.0; 2]);
+            c.orbit(0.0, -side * 10.0);
+            assert!(c.pitch.abs() < std::f64::consts::FRAC_PI_2);
+        }
+    }
+
+    #[test]
+    fn fit_can_frame_distant_additions_beyond_the_wheel_zoom_limit() {
+        let mut cam = OrbitCamera::default();
+        cam.fit([0.0; 3], [1e6, 10.0, 10.0], 1.0);
+        for p in [[0.0; 3], [1e6, 10.0, 10.0]] {
+            let (xy, depth) = cam.project(p, 1.0).unwrap();
+            assert!(cam.draws_depth(depth) && xy.iter().all(|v| v.abs() <= 1.0));
+        }
     }
 }

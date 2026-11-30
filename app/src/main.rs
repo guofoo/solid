@@ -195,6 +195,37 @@ enum Asked {
     Save,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Discard { New, Open, Close }
+
+fn may_discard(pending: &mut Option<Discard>, command: Option<Discard>, modified: bool) -> bool {
+    let previous = pending.take();
+    if command.is_none() || previous == command || !modified {
+        return true;
+    }
+    *pending = command;
+    false
+}
+
+#[derive(Clone, Copy, Debug)]
+enum Command {
+    Discard(Discard),
+    Save,
+    SaveAs,
+    Undo,
+    Redo,
+    Add(ShapeKind),
+    Tool(Tool),
+    Duplicate,
+    Delete,
+    SelectAll,
+    Visibility(ItemId, bool),
+    Colour(ItemId, [u8; 3]),
+    Pick(Option<ItemId>, bool),
+    Fit,
+    View(StandardView),
+}
+
 struct State {
     doc: Document,
     path: Option<PathBuf>,
@@ -202,16 +233,106 @@ struct State {
     tool: Tool,
     worker: Option<Worker>,
     /// What the worker was last asked to build, so that a move alone asks for nothing.
-    submitted: Vec<(ItemId, Shape)>,
+    submitted: Option<Vec<(ItemId, Shape)>>,
     job_revision: u64,
     bodies: HashMap<ItemId, BuiltBody>,
-    drag: Vec<DragStart>,
-    /// The item whose values the properties panel shows.
+    /// Added or duplicated items awaiting their first build and visibility check.
+    added: Vec<ItemId>,
+    drag: Option<Vec<DragStart>>,
+    /// The last text written to each field of the displayed item.
+    shown_fields: HashMap<LiveId, String>,
     props_item: Option<ItemId>,
     asked: Option<Asked>,
     /// A command that would throw away unsaved changes was clicked once; again does it.
-    confirm_discard: Option<Asked>,
-    confirm_new: bool,
+    confirm_discard: Option<Discard>,
+}
+
+impl State {
+    fn drag_begin(&mut self) {
+        self.confirm_discard = None;
+        self.drag = Some(self.doc.items().iter()
+            .filter(|item| item.visible && self.selection.contains(&item.id) && self.bodies.contains_key(&item.id))
+            .map(|item| DragStart { id: item.id, position: item.position, rotation: item.rotation })
+            .collect());
+        self.doc.begin_group();
+    }
+
+    fn rotate_drag(&mut self, axis: usize, degrees: f64) {
+        let Some(starts) = &self.drag else { return };
+        if degrees % 360.0 == 0.0 {
+            for start in starts {
+                self.doc.set_position(start.id, start.position);
+                self.doc.set_rotation(start.id, start.rotation);
+            }
+            return;
+        }
+        let turn = rotate::about_axis(axis, degrees);
+        // Several items turn together about their middle.
+        let n = starts.len().max(1) as f64;
+        let mut pivot = [0.0; 3];
+        for start in starts {
+            for k in 0..3 {
+                pivot[k] += start.position[k];
+            }
+        }
+        let pivot = pivot.map(|v| v * (1.0 / n));
+        for start in starts {
+            let rotation = rotate::angles_of(&rotate::mul(&turn, &rotate::matrix_of(start.rotation)));
+            let arm = [start.position[0] - pivot[0], start.position[1] - pivot[1], start.position[2] - pivot[2]];
+            let arm = rotate::apply(&turn, arm);
+            self.doc.set_rotation(start.id, rotation);
+            self.doc.set_position(start.id, [pivot[0] + arm[0], pivot[1] + arm[1], pivot[2] + arm[2]]);
+        }
+    }
+
+    fn retain_visible_selection(&mut self) {
+        self.selection.retain(|id| self.doc.item(*id).is_some_and(|item| item.visible));
+    }
+
+    fn set_visible(&mut self, id: ItemId, visible: bool) -> String {
+        self.doc.set_visible(id, visible);
+        self.retain_visible_selection();
+        let Some(item) = self.doc.item(id) else { return "Object no longer exists".into() };
+        format!("{} {}", if visible { "Shown" } else { "Hidden" }, item.name)
+    }
+
+    fn set_colour(&mut self, id: ItemId, colour: [u8; 3]) -> String {
+        self.doc.set_color(id, colour);
+        let Some(item) = self.doc.item(id) else { return "Object no longer exists".into() };
+        let [r, g, b] = colour;
+        format!("Recoloured {} to #{r:02X}{g:02X}{b:02X}", item.name)
+    }
+
+    fn selection_status(&self) -> String {
+        match self.selection.as_slice() {
+            [] => "Nothing selected".into(),
+            [id] => format!("Selected {}", self.doc.item(*id).unwrap().name),
+            ids => format!("Selected {} objects", ids.len()),
+        }
+    }
+
+    fn select_all(&mut self) {
+        self.selection = self.doc.items().iter().filter(|i| i.visible).map(|i| i.id).collect();
+    }
+
+    fn command_allowed(&mut self, command: Command) -> bool {
+        if !self.accepts_commands() {
+            return false;
+        }
+        let discard = match command {
+            Command::Discard(kind) => Some(kind),
+            _ => None,
+        };
+        may_discard(&mut self.confirm_discard, discard, self.doc.is_modified())
+    }
+
+    fn current_result(&self, built: solid_engine::Built) -> Option<solid_engine::Built> {
+        (built.revision == self.job_revision).then_some(built)
+    }
+
+    fn accepts_commands(&self) -> bool {
+        self.drag.is_none()
+    }
 }
 
 impl Default for State {
@@ -222,14 +343,15 @@ impl Default for State {
             selection: Vec::new(),
             tool: Tool::Move,
             worker: None,
-            submitted: Vec::new(),
+            submitted: None,
             job_revision: 0,
             bodies: HashMap::new(),
-            drag: Vec::new(),
+            added: Vec::new(),
+            drag: None,
+            shown_fields: HashMap::new(),
             props_item: None,
             asked: None,
             confirm_discard: None,
-            confirm_new: false,
         }
     }
 }
@@ -266,6 +388,86 @@ fn measure_text(shape: &Shape) -> String {
     format!("{} x {} x {} mm, volume {} mm3", size[0], size[1], size[2], show_number(shape.volume().round()))
 }
 
+fn launch_path(mut args: impl Iterator<Item = std::ffi::OsString>) -> Option<PathBuf> {
+    args.find(|arg| !arg.as_encoded_bytes().starts_with(b"--")).map(PathBuf::from)
+}
+
+fn save_path(mut path: PathBuf, from_dialog: bool) -> PathBuf {
+    if from_dialog && path.extension().is_none() {
+        path.set_extension("solid");
+    }
+    path
+}
+
+#[derive(Clone, Copy)]
+enum Field {
+    Name,
+    Size(usize),
+    Position(usize),
+    Rotation(usize),
+}
+
+fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> String {
+    let Some(item) = doc.item(id) else { return "Object no longer exists".into() };
+    let text = text.trim();
+    if matches!(field, Field::Name) {
+        if text.is_empty() {
+            return format!("Name cannot be empty. Kept {}", item.name);
+        }
+        doc.rename(id, text);
+        return format!("Renamed to {text}");
+    }
+    let Some(value) = read_number(text) else {
+        return format!("\"{text}\" is not a number");
+    };
+    match field {
+        Field::Size(i) => {
+            let (caption, old) = item.shape.params()[i];
+            let Some(shape) = item.shape.with_param(i, value) else {
+                return format!("{caption} cannot be \"{text}\"; it stays {}", show_number(old));
+            };
+            doc.set_shape(id, shape);
+            format!("{caption} {value} mm")
+        }
+        Field::Position(i) => {
+            let mut p = item.position;
+            p[i] = value;
+            doc.set_position(id, p);
+            format!("Position {} {value} mm", ["X", "Y", "Z"][i])
+        }
+        Field::Rotation(i) => {
+            let mut r = item.rotation;
+            r[i] = value;
+            doc.set_rotation(id, r);
+            format!("Rotation {} {value} degrees", ["X", "Y", "Z"][i])
+        }
+        Field::Name => unreachable!(),
+    }
+}
+
+enum FieldExit {
+    Return(String),
+    Blur(String),
+    Escape,
+}
+
+impl FieldExit {
+    fn focuses_view(&self) -> bool {
+        !matches!(self, Self::Blur(_))
+    }
+
+    fn finish(self, doc: &mut Document, id: ItemId, field: Field, shown: &str) -> Option<String> {
+        match self {
+            Self::Escape => Some("Edit cancelled".into()),
+            Self::Return(text) | Self::Blur(text) => commit_field(doc, id, field, shown, &text),
+        }
+    }
+}
+
+fn commit_field(doc: &mut Document, id: ItemId, field: Field, shown: &str, text: &str) -> Option<String> {
+    (text != shown).then(|| apply_field(doc, id, field, text))
+}
+
 fn view_mesh(mesh: &Mesh) -> MeshData {
     MeshData {
         positions: mesh.positions.clone(),
@@ -287,6 +489,30 @@ fn title_of(path: &Option<PathBuf>, modified: bool) -> String {
     format!("{name}{} - Solid", if modified { " *" } else { "" })
 }
 
+fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> Option<Command> {
+    if field_focused { return None; }
+    let modifier = modifiers.logo || modifiers.control;
+    let command = match key_code {
+        KeyCode::KeyZ if modifier && modifiers.shift => Command::Redo,
+        KeyCode::KeyZ if modifier => Command::Undo,
+        KeyCode::KeyY if modifier => Command::Redo,
+        KeyCode::KeyS if modifier && modifiers.shift => Command::SaveAs,
+        KeyCode::KeyS if modifier => Command::Save,
+        KeyCode::KeyO if modifier => Command::Discard(Discard::Open),
+        KeyCode::KeyN if modifier => Command::Discard(Discard::New),
+        KeyCode::KeyD if modifier => Command::Duplicate,
+        KeyCode::KeyA if modifier => Command::SelectAll,
+        KeyCode::Delete | KeyCode::Backspace => Command::Delete,
+        KeyCode::Escape => Command::Pick(None, false),
+        KeyCode::KeyF => Command::Fit,
+        KeyCode::KeyQ => Command::Tool(Tool::Select),
+        KeyCode::KeyW => Command::Tool(Tool::Move),
+        KeyCode::KeyE => Command::Tool(Tool::Rotate),
+        _ => return None,
+    };
+    Some(command)
+}
+
 impl App {
     fn status(&mut self, cx: &mut Cx, text: &str) {
         self.ui.label(cx, ids!(status)).set_text(cx, text);
@@ -295,21 +521,19 @@ impl App {
     /// Called after every change of the document, the selection or the tool.
     fn document_changed(&mut self, cx: &mut Cx) {
         let s = &mut self.s;
-        // Anything else done ends a pending "click again to discard".
-        s.confirm_new = false;
-        s.confirm_discard = None;
-        s.selection.retain(|id| s.doc.item(*id).is_some());
+        s.added.retain(|id| s.doc.item(*id).is_some_and(|i| i.visible));
+        s.retain_visible_selection();
         s.bodies.retain(|id, _| s.doc.item(*id).is_some());
 
         // Ask the worker only when a shape changed: placements are applied by the view.
         let shapes: Vec<(ItemId, Shape)> = s.doc.items().iter().map(|i| (i.id, i.shape.clone())).collect();
-        if shapes != s.submitted {
+        if s.submitted.as_ref() != Some(&shapes) {
             s.job_revision += 1;
             let bodies = shapes.iter().map(|(id, shape)| (*id, shape.to_solid())).collect();
             if let Some(worker) = &s.worker {
                 worker.submit(Job { revision: s.job_revision, bodies });
             }
-            s.submitted = shapes;
+            s.submitted = Some(shapes);
         }
         self.show_scene(cx);
         self.refresh_panels(cx);
@@ -347,6 +571,8 @@ impl App {
         let mut failure = None;
         let mut changed = false;
         while let Some(built) = worker.poll() {
+            let Some(built) = self.s.current_result(built) else { continue };
+            self.ui.solid_viewport(cx, ids!(viewport)).frame_additions(std::mem::take(&mut self.s.added));
             for (id, result) in built.bodies {
                 match result {
                     Ok(mesh) => {
@@ -367,8 +593,14 @@ impl App {
             self.show_scene(cx);
         }
         if let Some(message) = failure {
+            self.s.confirm_discard = None;
             self.status(cx, &format!("Could not build a body: {message}"));
         }
+    }
+
+    fn show_field(&mut self, cx: &mut Cx, field: &[LiveId], text: String) {
+        self.ui.text_input(cx, field).set_text(cx, &text);
+        self.s.shown_fields.insert(field[0], text);
     }
 
     fn refresh_panels(&mut self, cx: &mut Cx) {
@@ -398,9 +630,10 @@ impl App {
         self.ui.label(cx, ids!(selection_note)).set_text(cx, &note);
         self.ui.view(cx, ids!(note_row)).set_visible(cx, !note.is_empty());
         self.ui.view(cx, ids!(props)).set_visible(cx, single.is_some());
+        self.s.shown_fields.clear();
         self.s.props_item = single.as_ref().map(|item| item.id);
         if let Some(item) = &single {
-            self.ui.text_input(cx, ids!(name)).set_text(cx, &item.name);
+            self.show_field(cx, ids!(name), item.name.clone());
             let params = item.shape.params();
             let rows = [
                 (ids!(param0_row), ids!(param0_label), ids!(param0)),
@@ -411,14 +644,14 @@ impl App {
                 self.ui.view(cx, row).set_visible(cx, i < params.len());
                 if let Some((caption, value)) = params.get(i) {
                     self.ui.label(cx, label).set_text(cx, caption);
-                    self.ui.text_input(cx, field).set_text(cx, &show_number(*value));
+                    self.show_field(cx, field, show_number(*value));
                 }
             }
             for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
-                self.ui.text_input(cx, field).set_text(cx, &show_number(item.position[i]));
+                self.show_field(cx, field, show_number(item.position[i]));
             }
             for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
-                self.ui.text_input(cx, field).set_text(cx, &show_number(item.rotation[i]));
+                self.show_field(cx, field, show_number(item.rotation[i]));
             }
         }
         self.refresh_measure(cx);
@@ -442,6 +675,7 @@ impl App {
 
     fn add(&mut self, cx: &mut Cx, kind: ShapeKind) {
         let id = self.s.doc.add(kind);
+        self.s.added.push(id);
         self.s.selection = vec![id];
         let name = self.s.doc.item(id).map(|i| i.name.clone()).unwrap_or_default();
         self.status(cx, &format!("Added {name}"));
@@ -467,6 +701,7 @@ impl App {
         }
         let ids = self.s.selection.clone();
         self.s.selection = self.s.doc.duplicate(&ids);
+        self.s.added.extend_from_slice(&self.s.selection);
         self.status(cx, "Duplicated");
         self.document_changed(cx);
     }
@@ -497,6 +732,10 @@ impl App {
     }
 
     fn pick(&mut self, cx: &mut Cx, id: Option<ItemId>, additive: bool) {
+        if id.is_some_and(|id| !self.s.doc.item(id).is_some_and(|item| item.visible)) {
+            self.status(cx, "Hidden objects cannot be selected");
+            return;
+        }
         let selection = &mut self.s.selection;
         match (id, additive) {
             (Some(id), true) => {
@@ -510,24 +749,14 @@ impl App {
             (None, true) => {}
             (None, false) => selection.clear(),
         }
+        self.status(cx, &self.s.selection_status());
         self.document_changed(cx);
     }
 
     // Handle drags.
 
-    fn drag_begin(&mut self) {
-        let s = &mut self.s;
-        s.drag = s
-            .selection
-            .iter()
-            .filter_map(|id| s.doc.item(*id))
-            .map(|item| DragStart { id: item.id, position: item.position, rotation: item.rotation })
-            .collect();
-        s.doc.begin_group();
-    }
-
     fn drag_move(&mut self, cx: &mut Cx, delta: [f64; 3]) {
-        for start in &self.s.drag {
+        for start in self.s.drag.iter().flatten() {
             let p = start.position;
             self.s.doc.set_position(start.id, [p[0] + delta[0], p[1] + delta[1], p[2] + delta[2]]);
         }
@@ -536,55 +765,33 @@ impl App {
     }
 
     fn drag_rotate(&mut self, cx: &mut Cx, axis: usize, degrees: f64) {
-        let turn = rotate::about_axis(axis, degrees);
-        // Several items turn together about their middle.
-        let n = self.s.drag.len().max(1) as f64;
-        let mut pivot = [0.0; 3];
-        for start in &self.s.drag {
-            for k in 0..3 {
-                pivot[k] += start.position[k] / n;
-            }
-        }
-        for start in &self.s.drag {
-            let rotation = rotate::angles_of(&rotate::mul(&turn, &rotate::matrix_of(start.rotation)));
-            let arm = [start.position[0] - pivot[0], start.position[1] - pivot[1], start.position[2] - pivot[2]];
-            let arm = rotate::apply(&turn, arm);
-            self.s.doc.set_rotation(start.id, rotation);
-            self.s.doc.set_position(start.id, [pivot[0] + arm[0], pivot[1] + arm[1], pivot[2] + arm[2]]);
-        }
+        self.s.rotate_drag(axis, degrees);
         self.status(cx, &format!("Rotate  {} degrees about {}", show_number(degrees), ["X", "Y", "Z"][axis]));
         self.document_changed(cx);
     }
 
     fn drag_end(&mut self, cx: &mut Cx) {
         self.s.doc.end_group();
-        self.s.drag.clear();
+        self.s.drag = None;
         self.document_changed(cx);
     }
 
     // Files.
 
     fn new_document(&mut self, cx: &mut Cx) {
-        if self.s.doc.is_modified() && !self.s.confirm_new {
-            self.s.confirm_new = true;
-            self.status(cx, "This document has unsaved changes. Click New again to discard them");
-            return;
-        }
-        self.s.confirm_new = false;
+        self.s.added.clear();
+        self.s.submitted = None;
+        self.s.bodies.clear();
         self.s.doc = Document::new();
         self.s.path = None;
         self.s.selection.clear();
+        self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, false);
         self.status(cx, "New document");
         self.document_changed(cx);
     }
 
     fn ask_open(&mut self, cx: &mut Cx) {
-        if self.s.doc.is_modified() && self.s.confirm_discard != Some(Asked::Open) {
-            self.s.confirm_discard = Some(Asked::Open);
-            self.status(cx, "This document has unsaved changes. Click Open again to discard them");
-            return;
-        }
-        self.s.confirm_discard = None;
+        self.status(cx, "Choose a document to open");
         self.s.asked = Some(Asked::Open);
         cx.open_select_file_dialog(
             FileDialog::new().set_title("Open a Solid document".into()).add_filter("Solid document".into(), vec!["solid".into()]),
@@ -592,6 +799,7 @@ impl App {
     }
 
     fn ask_save(&mut self, cx: &mut Cx) {
+        self.status(cx, "Choose where to save the document");
         self.s.asked = Some(Asked::Save);
         let name = self
             .s
@@ -610,15 +818,12 @@ impl App {
 
     fn save(&mut self, cx: &mut Cx) {
         match self.s.path.clone() {
-            Some(path) => self.save_to(cx, path),
+            Some(path) => self.save_to(cx, save_path(path, false)),
             None => self.ask_save(cx),
         }
     }
 
-    fn save_to(&mut self, cx: &mut Cx, mut path: PathBuf) {
-        if path.extension().is_none() {
-            path.set_extension("solid");
-        }
+    fn save_to(&mut self, cx: &mut Cx, path: PathBuf) {
         match self.s.doc.save(&path) {
             Ok(()) => {
                 self.status(cx, &format!("Saved {}", path.display()));
@@ -636,11 +841,13 @@ impl App {
                 self.s.selection.clear();
                 self.status(cx, &format!("Opened {}", path.display()));
                 self.s.path = Some(path);
-                self.ui.solid_viewport(cx, ids!(viewport)).fit_when_filled();
+                let frame_bodies = self.s.doc.items().iter().any(|item| item.visible);
+                self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, frame_bodies);
                 // The bodies of the document before are gone, so the view is empty until the
                 // new ones are built, and frames them when they arrive.
                 self.s.bodies.clear();
-                self.s.submitted.clear();
+                self.s.added.clear();
+                self.s.submitted = None;
             }
             Err(e) => self.status(cx, &format!("Could not open {}: {e}", path.display())),
         }
@@ -650,105 +857,104 @@ impl App {
     // The properties panel.
 
     /// A field of the panel lost the focus or took Return: applies what it holds.
-    fn commit_fields(&mut self, cx: &mut Cx, actions: &Actions) {
+    fn commit_fields(&mut self, cx: &mut Cx, actions: Option<&Actions>) {
         let Some(id) = self.s.props_item else {
             return;
         };
-        let committed = |ui: &WidgetRef, cx: &mut Cx, field: &[LiveId]| -> Option<String> {
-            let input = ui.text_input(cx, field);
-            if input.returned(actions).is_some() || input.key_focus_lost(actions) {
-                Some(input.text())
-            } else {
-                None
-            }
-        };
-        let Some(item) = self.s.doc.item(id).cloned() else {
-            return;
-        };
-        let mut changed = false;
-        let mut refused = None;
-
-        if let Some(text) = committed(&self.ui, cx, ids!(name)) {
-            let text = text.trim();
-            if !text.is_empty() && text != item.name {
-                self.s.doc.rename(id, text);
-                changed = true;
-            }
-        }
-        for (i, field) in [ids!(param0), ids!(param1), ids!(param2)].into_iter().enumerate() {
-            if let Some(text) = committed(&self.ui, cx, field) {
-                let Some((caption, old)) = item.shape.params().get(i).copied() else {
+        let mut message = None;
+        for (path, field) in [
+            (ids!(name), Field::Name),
+            (ids!(param0), Field::Size(0)), (ids!(param1), Field::Size(1)), (ids!(param2), Field::Size(2)),
+            (ids!(pos_x), Field::Position(0)), (ids!(pos_y), Field::Position(1)), (ids!(pos_z), Field::Position(2)),
+            (ids!(rot_x), Field::Rotation(0)), (ids!(rot_y), Field::Rotation(1)), (ids!(rot_z), Field::Rotation(2)),
+        ] {
+            let Some(shown) = self.s.shown_fields.get(&path[0]) else { continue };
+            let input = self.ui.text_input(cx, path);
+            let exit = if let Some(actions) = actions {
+                if input.changed(actions).is_some() {
+                    self.s.confirm_discard = None;
+                }
+                if input.escaped(actions) {
+                    FieldExit::Escape
+                } else if let Some((text, _)) = input.returned(actions) {
+                    FieldExit::Return(text)
+                } else if input.key_focus_lost(actions) {
+                    FieldExit::Blur(input.text())
+                } else {
                     continue;
-                };
-                match read_number(&text).and_then(|v| item.shape.with_param(i, v)) {
-                    Some(shape) => {
-                        if shape != item.shape {
-                            self.s.doc.set_shape(id, shape);
-                            changed = true;
-                        }
-                    }
-                    None => refused = Some(format!("{caption} cannot be \"{}\"; it stays {}", text.trim(), show_number(old))),
                 }
+            } else if input.key_focus(cx) {
+                // A native close request can precede the field's focus-loss event.
+                self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+                FieldExit::Blur(input.text())
+            } else {
+                continue;
+            };
+            if exit.focuses_view() {
+                self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+                self.s.confirm_discard = None;
+            }
+            if let Some(status) = exit.finish(&mut self.s.doc, id, field, shown) {
+                message = Some(status);
             }
         }
-        let mut position = item.position;
-        let mut rotation = item.rotation;
-        for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
-            if let Some(text) = committed(&self.ui, cx, field) {
-                match read_number(&text) {
-                    Some(v) => position[i] = v,
-                    None => refused = Some(format!("\"{}\" is not a number", text.trim())),
-                }
-            }
-        }
-        for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
-            if let Some(text) = committed(&self.ui, cx, field) {
-                match read_number(&text) {
-                    Some(v) => rotation[i] = v,
-                    None => refused = Some(format!("\"{}\" is not a number", text.trim())),
-                }
-            }
-        }
-        if position != item.position {
-            self.s.doc.set_position(id, position);
-            changed = true;
-        }
-        if rotation != item.rotation {
-            self.s.doc.set_rotation(id, rotation);
-            changed = true;
-        }
-        if let Some(message) = &refused {
-            self.status(cx, message);
-        }
-        if changed || refused.is_some() {
-            // Also puts a refused field back to the value it had.
+        if let Some(message) = message {
+            self.s.confirm_discard = None;
+            self.status(cx, &message);
             self.document_changed(cx);
         }
     }
 
-    fn key(&mut self, cx: &mut Cx, ke: &KeyEvent) {
-        let command = ke.modifiers.logo || ke.modifiers.control;
-        match ke.key_code {
-            KeyCode::KeyZ if command && ke.modifiers.shift => self.redo(cx),
-            KeyCode::KeyZ if command => self.undo(cx),
-            KeyCode::KeyY if command => self.redo(cx),
-            KeyCode::KeyS if command && ke.modifiers.shift => self.ask_save(cx),
-            KeyCode::KeyS if command => self.save(cx),
-            KeyCode::KeyO if command => self.ask_open(cx),
-            KeyCode::KeyN if command => self.new_document(cx),
-            KeyCode::KeyD if command => self.duplicate_selected(cx),
-            KeyCode::KeyA if command => {
-                self.s.selection = self.s.doc.items().iter().map(|i| i.id).collect();
+    fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if !self.s.command_allowed(command) {
+            if let (None, Command::Discard(kind)) = (&self.s.drag, command) {
+                let what = match kind {
+                    Discard::New => "Click New",
+                    Discard::Open => "Click Open",
+                    Discard::Close => "Close",
+                };
+                self.status(cx, &format!("This document has unsaved changes. {what} again to discard them"));
+            }
+            return false;
+        }
+        match command {
+            Command::Discard(Discard::New) => self.new_document(cx),
+            Command::Discard(Discard::Open) => self.ask_open(cx),
+            Command::Discard(Discard::Close) => {}
+            Command::Save => self.save(cx),
+            Command::SaveAs => self.ask_save(cx),
+            Command::Undo => self.undo(cx),
+            Command::Redo => self.redo(cx),
+            Command::Add(kind) => self.add(cx, kind),
+            Command::Tool(tool) => self.set_tool(cx, tool),
+            Command::Duplicate => self.duplicate_selected(cx),
+            Command::Delete => self.delete_selected(cx),
+            Command::SelectAll => {
+                self.s.select_all();
+                self.status(cx, &self.s.selection_status());
                 self.document_changed(cx);
             }
-            KeyCode::Delete | KeyCode::Backspace => self.delete_selected(cx),
-            KeyCode::Escape => self.pick(cx, None, false),
-            KeyCode::KeyF => self.ui.solid_viewport(cx, ids!(viewport)).fit(cx),
-            KeyCode::KeyQ => self.set_tool(cx, Tool::Select),
-            KeyCode::KeyW => self.set_tool(cx, Tool::Move),
-            KeyCode::KeyE => self.set_tool(cx, Tool::Rotate),
-            _ => {}
+            Command::Visibility(id, visible) => {
+                let message = self.s.set_visible(id, visible);
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
+            Command::Colour(id, colour) => {
+                let message = self.s.set_colour(id, colour);
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
+            Command::Pick(id, additive) => self.pick(cx, id, additive),
+            Command::Fit => {
+                self.ui.solid_viewport(cx, ids!(viewport)).fit(cx);
+                self.status(cx, "Fit to view");
+            }
+            Command::View(view) => {
+                self.ui.solid_viewport(cx, ids!(viewport)).standard_view(cx, view);
+                self.status(cx, &format!("{view:?} view"));
+            }
         }
+        true
     }
 }
 
@@ -756,7 +962,7 @@ impl MatchEvent for App {
     fn handle_startup(&mut self, cx: &mut Cx) {
         self.s.worker = Some(Worker::new(Box::new(MeshEngine::new()), Box::new(SignalToUI::set_ui_signal)));
         // A path on the command line: open it, or start a new document that saves there.
-        let path = std::env::args().skip(1).find(|a| !a.starts_with("--")).map(PathBuf::from);
+        let path = launch_path(std::env::args_os().skip(1));
         match path {
             Some(path) if path.exists() => self.open_from(cx, path),
             Some(path) => {
@@ -774,76 +980,58 @@ impl MatchEvent for App {
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
         // Fields first: a click elsewhere takes the focus from a field in the same batch, and
         // its value belongs to the item that was selected before the click.
-        self.commit_fields(cx, actions);
+        if self.s.accepts_commands() {
+            self.commit_fields(cx, Some(actions));
+        }
 
         let clicked = |ui: &WidgetRef, cx: &mut Cx, id: &[LiveId]| ui.button(cx, id).clicked(actions);
 
-        if clicked(&self.ui, cx, ids!(new_doc)) {
-            self.new_document(cx);
-        } else if clicked(&self.ui, cx, ids!(open_doc)) {
-            self.ask_open(cx);
-        } else {
-            if clicked(&self.ui, cx, ids!(save_doc)) {
-                self.save(cx);
-            }
-            if clicked(&self.ui, cx, ids!(save_as)) {
-                self.ask_save(cx);
-            }
-            if clicked(&self.ui, cx, ids!(undo)) {
-                self.undo(cx);
-            }
-            if clicked(&self.ui, cx, ids!(redo)) {
-                self.redo(cx);
-            }
-            for (id, kind) in [
-                (ids!(add_box), ShapeKind::Box),
-                (ids!(add_cylinder), ShapeKind::Cylinder),
-                (ids!(add_sphere), ShapeKind::Sphere),
-                (ids!(add_cone), ShapeKind::Cone),
-                (ids!(add_torus), ShapeKind::Torus),
-            ] {
-                if clicked(&self.ui, cx, id) {
-                    self.add(cx, kind);
-                }
-            }
-            for (id, tool) in [(ids!(tool_select), Tool::Select), (ids!(tool_move), Tool::Move), (ids!(tool_rotate), Tool::Rotate)] {
-                if clicked(&self.ui, cx, id) {
-                    self.set_tool(cx, tool);
-                }
-            }
-            if clicked(&self.ui, cx, ids!(duplicate)) {
-                self.duplicate_selected(cx);
-            }
-            if clicked(&self.ui, cx, ids!(delete)) {
-                self.delete_selected(cx);
+        for (id, command) in [
+            (ids!(new_doc), Command::Discard(Discard::New)),
+            (ids!(open_doc), Command::Discard(Discard::Open)),
+            (ids!(save_doc), Command::Save),
+            (ids!(save_as), Command::SaveAs),
+            (ids!(undo), Command::Undo),
+            (ids!(redo), Command::Redo),
+            (ids!(duplicate), Command::Duplicate),
+            (ids!(delete), Command::Delete),
+            (ids!(view_fit), Command::Fit),
+            (ids!(add_box), Command::Add(ShapeKind::Box)),
+            (ids!(add_cylinder), Command::Add(ShapeKind::Cylinder)),
+            (ids!(add_sphere), Command::Add(ShapeKind::Sphere)),
+            (ids!(add_cone), Command::Add(ShapeKind::Cone)),
+            (ids!(add_torus), Command::Add(ShapeKind::Torus)),
+            (ids!(tool_select), Command::Tool(Tool::Select)),
+            (ids!(tool_move), Command::Tool(Tool::Move)),
+            (ids!(tool_rotate), Command::Tool(Tool::Rotate)),
+            (ids!(view_front), Command::View(StandardView::Front)),
+            (ids!(view_top), Command::View(StandardView::Top)),
+            (ids!(view_right), Command::View(StandardView::Right)),
+            (ids!(view_iso), Command::View(StandardView::Isometric)),
+        ] {
+            if clicked(&self.ui, cx, id) {
+                self.command(cx, command);
             }
         }
 
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
-        if clicked(&self.ui, cx, ids!(view_fit)) {
-            viewport.fit(cx);
-        }
-        for (id, view) in [
-            (ids!(view_front), StandardView::Front),
-            (ids!(view_top), StandardView::Top),
-            (ids!(view_right), StandardView::Right),
-            (ids!(view_iso), StandardView::Isometric),
-        ] {
-            if clicked(&self.ui, cx, id) {
-                viewport.standard_view(cx, view);
-            }
-        }
-
         for action in viewport.actions(actions) {
             match action {
-                ViewportAction::Pick { id, additive } => self.pick(cx, id, additive),
-                ViewportAction::DragBegin => self.drag_begin(),
+                ViewportAction::Pick { id, additive } => { self.command(cx, Command::Pick(id, additive)); }
+                ViewportAction::DragBegin => self.s.drag_begin(),
                 ViewportAction::MoveBy { delta } => self.drag_move(cx, delta),
                 ViewportAction::RotateBy { axis, degrees } => self.drag_rotate(cx, axis, degrees),
                 ViewportAction::DragEnd => self.drag_end(cx),
-                ViewportAction::Key(ke) => self.key(cx, &ke),
+                ViewportAction::Navigated(message) => {
+                    self.s.confirm_discard = None;
+                    self.status(cx, message);
+                }
                 ViewportAction::None => {}
             }
+        }
+
+        if !self.s.accepts_commands() {
+            return;
         }
 
         // The object list: a click on a name selects, the box shows or hides.
@@ -854,11 +1042,10 @@ impl MatchEvent for App {
                 continue;
             };
             if let Some(modifiers) = row.button(cx, ids!(name)).clicked_modifiers(actions) {
-                self.pick(cx, Some(id), modifiers.shift);
+                self.command(cx, Command::Pick(Some(id), modifiers.shift));
             }
             if let Some(visible) = row.check_box(cx, ids!(shown)).changed(actions) {
-                self.s.doc.set_visible(id, visible);
-                self.document_changed(cx);
+                self.command(cx, Command::Visibility(id, visible));
             }
         }
 
@@ -867,8 +1054,7 @@ impl MatchEvent for App {
             let swatches = [ids!(color0), ids!(color1), ids!(color2), ids!(color3), ids!(color4), ids!(color5), ids!(color6), ids!(color7)];
             for (i, swatch) in swatches.into_iter().enumerate() {
                 if clicked(&self.ui, cx, swatch) {
-                    self.s.doc.set_color(id, SWATCHES[i]);
-                    self.document_changed(cx);
+                    self.command(cx, Command::Colour(id, SWATCHES[i]));
                 }
             }
         }
@@ -878,6 +1064,7 @@ impl MatchEvent for App {
             let Some(answer) = action.downcast_ref::<FileDialogAction>() else {
                 continue;
             };
+            self.s.confirm_discard = None;
             let asked = self.s.asked.take();
             match (answer, asked) {
                 (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open)) => {
@@ -885,7 +1072,9 @@ impl MatchEvent for App {
                         self.open_from(cx, path.clone());
                     }
                 }
-                (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => self.save_to(cx, path.clone()),
+                (FileDialogAction::FileCancelled { .. }, Some(Asked::Open)) => self.status(cx, "Open cancelled"),
+                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => self.status(cx, "Save cancelled"),
+                (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => self.save_to(cx, save_path(path.clone(), true)),
                 _ => {}
             }
         }
@@ -906,6 +1095,22 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
+        if let Event::KeyDown(key) = event {
+            if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
+                self.command(cx, cmd);
+                return;
+            }
+        }
+        if let Event::WindowCloseRequested(request) = event {
+            if self.ui.window(cx, ids!(main_window)).window_id() == Some(request.window_id) {
+                if self.s.accepts_commands() && cx.key_focus_takes_text() {
+                    self.commit_fields(cx, None);
+                }
+                if !self.command(cx, Command::Discard(Discard::Close)) {
+                    request.accept_close.set(false);
+                }
+            }
+        }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());
     }
@@ -947,5 +1152,213 @@ mod tests {
     fn the_title_names_the_file_and_marks_unsaved_changes() {
         assert_eq!(title_of(&None, false), "Untitled - Solid");
         assert_eq!(title_of(&Some(PathBuf::from("/tmp/bracket.solid")), true), "bracket.solid * - Solid");
+    }
+
+    #[test]
+    fn a_dirty_close_requires_two_requests() {
+        let mut pending = None;
+        assert!(!may_discard(&mut pending, Some(Discard::Close), true));
+        assert!(may_discard(&mut pending, Some(Discard::Close), true));
+        assert!(pending.is_none());
+        assert!(may_discard(&mut pending, Some(Discard::Close), false));
+    }
+
+    #[test]
+    fn only_a_dialog_name_without_an_extension_gets_a_suffix() {
+        let path = PathBuf::from("bracket");
+        assert_eq!(save_path(path.clone(), false), path);
+        assert_eq!(save_path(path.clone(), true), PathBuf::from("bracket.solid"));
+        let path = PathBuf::from("bracket.part");
+        assert_eq!(save_path(path.clone(), true), path);
+    }
+
+    #[test]
+    fn only_the_immediately_repeated_discard_is_confirmed() {
+        let mut pending = None;
+        for cmd in [Discard::New, Discard::Open, Discard::Close] {
+            assert!(!may_discard(&mut pending, Some(cmd), true));
+        }
+        assert!(may_discard(&mut pending, None, true)); // Another command, even if it fails.
+        assert!(!may_discard(&mut pending, Some(Discard::Close), true));
+        assert!(may_discard(&mut pending, Some(Discard::Close), true));
+    }
+
+    #[test]
+    fn leaving_a_rounded_field_alone_preserves_the_typed_precision_and_history() {
+        let mut doc = Document::new();
+        let id = doc.add(ShapeKind::Cylinder);
+        commit_field(&mut doc, id, Field::Size(0), "15", "12.34567").unwrap();
+        let stored = doc.item(id).unwrap().shape.params()[0].1;
+        let revision = doc.revision();
+        assert_eq!(stored, 12.34567);
+        let shown = show_number(stored);
+        assert!(commit_field(&mut doc, id, Field::Size(0), &shown, &shown).is_none());
+        let mut reopened = Document::from_json(&doc.to_json()).unwrap();
+        assert!(commit_field(&mut reopened, id, Field::Size(0), &shown, &shown).is_none());
+        assert!(!reopened.is_modified());
+        assert!(!reopened.can_undo());
+        assert_eq!(doc.revision(), revision);
+        assert!(doc.undo());
+        assert_eq!(doc.item(id).unwrap().shape.params()[0].1, 15.0);
+    }
+
+    #[test]
+    fn document_commands_wait_until_the_drag_group_is_released() {
+        let mut s = State::default();
+        s.doc.add(ShapeKind::Box);
+        assert!(s.command_allowed(Command::Undo));
+        s.drag_begin();
+        for cmd in [
+            Command::Undo, Command::Redo, Command::Delete, Command::Duplicate, Command::SelectAll,
+            Command::Pick(None, false), Command::Tool(Tool::Rotate), Command::Discard(Discard::New),
+            Command::Discard(Discard::Open), Command::Discard(Discard::Close), Command::Save, Command::SaveAs,
+        ] {
+            assert!(!s.command_allowed(cmd), "{cmd:?} during drag");
+        }
+        assert!(s.confirm_discard.is_none());
+        s.doc.end_group();
+        s.drag = None;
+        assert!(s.command_allowed(Command::Undo));
+    }
+
+    #[test]
+    fn a_reused_body_id_cannot_accept_an_older_jobs_result() {
+        let s = State { job_revision: 7, ..State::default() };
+        let finished = |revision| solid_engine::Built { revision, bodies: vec![(1, Err(solid_engine::BuildError { message: "bad body".into() }))] };
+        assert!(s.current_result(finished(6)).is_none());
+        assert_eq!(s.current_result(finished(7)).unwrap().bodies[0].0, 1);
+    }
+
+    #[test]
+    fn hiding_a_selected_body_excludes_it_from_the_selection_and_select_all() {
+        let mut s = State::default();
+        let a = s.doc.add(ShapeKind::Box);
+        let b = s.doc.add(ShapeKind::Sphere);
+        s.select_all();
+        assert_eq!(s.selection, [a, b]);
+        s.doc.set_visible(a, false);
+        s.retain_visible_selection();
+        assert_eq!(s.selection, [b]);
+        s.select_all();
+        assert_eq!(s.selection, [b]);
+    }
+
+    #[test]
+    fn shortcuts_belong_to_the_document_only_outside_a_text_field() {
+        let mods = KeyModifiers { logo: true, ..Default::default() };
+        assert!(matches!(shortcut(KeyCode::KeyZ, mods, false), Some(Command::Undo)));
+        assert!(shortcut(KeyCode::KeyZ, mods, true).is_none());
+        assert!(shortcut(KeyCode::Escape, mods, true).is_none());
+    }
+
+    #[test]
+    fn returning_a_turn_to_its_start_preserves_the_exact_placement_and_redo() {
+        let mut s = State::default();
+        let id = s.doc.add(ShapeKind::Box);
+        s.doc.set_rotation(id, [0.0, 0.0, 360.0]);
+        s.doc.rename(id, "Next");
+        s.doc.undo();
+        let item = s.doc.item(id).unwrap().clone();
+        s.drag = Some(vec![DragStart { id, position: item.position, rotation: item.rotation }]);
+        s.doc.begin_group();
+        s.rotate_drag(0, 35.0);
+        s.rotate_drag(0, 0.0);
+        s.doc.end_group();
+        assert_eq!(s.doc.item(id), Some(&item));
+        assert!(s.doc.redo());
+        assert_eq!(s.doc.item(id).unwrap().name, "Next");
+    }
+
+    #[test]
+    fn a_non_unicode_launch_path_keeps_its_original_bytes() {
+        #[cfg(unix)]
+        {
+            use std::{ffi::OsString, os::unix::ffi::OsStringExt};
+            let path = OsString::from_vec(b"bracket-\xff".to_vec());
+            assert_eq!(launch_path([OsString::from("--remote"), path.clone()].into_iter()), Some(PathBuf::from(path)));
+        }
+    }
+
+    #[test]
+    fn property_edits_report_the_name_or_value_and_its_units() {
+        let mut doc = Document::new();
+        let id = doc.add(ShapeKind::Cylinder);
+        for (field, text, message) in [
+            (Field::Name, "Pin", "Renamed to Pin"),
+            (Field::Size(0), "22,5", "Radius 22.5 mm"),
+            (Field::Position(1), "-3", "Position Y -3 mm"),
+            (Field::Rotation(2), "90", "Rotation Z 90 degrees"),
+        ] {
+            assert_eq!(apply_field(&mut doc, id, field, text), message);
+        }
+    }
+
+    #[test]
+    fn a_failed_save_disarms_new_and_preserves_the_active_document() {
+        let mut s = State::default();
+        let id = s.doc.add(ShapeKind::Box);
+        let new = Command::Discard(Discard::New);
+        assert!(!s.command_allowed(new));
+        assert!(s.command_allowed(Command::Save));
+        // An empty path has no file name, so this failure is independent of filesystem permissions.
+        s.path = Some(PathBuf::new());
+        assert!(s.doc.save(s.path.as_ref().unwrap()).is_err());
+        assert!(s.doc.is_modified());
+        assert!(s.doc.item(id).is_some());
+        assert!(!s.command_allowed(new));
+    }
+
+    #[test]
+    fn only_drawn_selected_bodies_turn_about_the_drawn_pivot() {
+        use solid_engine::Engine;
+        let mut s = State::default();
+        let visible = s.doc.add(ShapeKind::Box);
+        let hidden = s.doc.add(ShapeKind::Box);
+        let unbuilt = s.doc.add(ShapeKind::Sphere);
+        let mut engine = MeshEngine::new();
+        let mesh = engine.build(&s.doc.item(visible).unwrap().shape.to_solid()).unwrap();
+        for id in [visible, hidden] {
+            s.bodies.insert(id, BuiltBody { view: Arc::new(view_mesh(&mesh)), mesh: mesh.clone() });
+        }
+        s.selection = vec![visible, hidden, unbuilt];
+        s.doc.set_visible(hidden, false);
+        let originals = s.doc.items().to_vec();
+        s.drag_begin();
+        s.rotate_drag(1, 180.0);
+        s.doc.end_group();
+        assert_eq!(s.doc.item(visible).unwrap().position, originals[0].position);
+        assert_ne!(s.doc.item(visible).unwrap().rotation, originals[0].rotation);
+        assert_eq!(s.doc.items()[1..], originals[1..]);
+    }
+
+    #[test]
+    fn return_commits_and_escape_restores_the_field_before_focus_goes_to_the_view() {
+        let mut doc = Document::new();
+        let id = doc.add(ShapeKind::Cylinder);
+        let submit = FieldExit::Return("22.54321".into());
+        assert!(submit.focuses_view());
+        submit.finish(&mut doc, id, Field::Size(0), "15");
+        assert_eq!(doc.item(id).unwrap().shape.params()[0].1, 22.54321);
+        let revision = doc.revision();
+        let shown = show_number(22.54321);
+        assert!(FieldExit::Escape.focuses_view());
+        assert_eq!(FieldExit::Escape.finish(&mut doc, id, Field::Size(0), &shown).as_deref(), Some("Edit cancelled"));
+        let blur = FieldExit::Blur(shown.clone());
+        assert!(!blur.focuses_view());
+        assert!(blur.finish(&mut doc, id, Field::Size(0), &shown).is_none());
+        assert_eq!(doc.revision(), revision);
+    }
+
+    #[test]
+    fn selection_colour_and_visibility_report_the_object_affected() {
+        let mut s = State::default();
+        let id = s.doc.add(ShapeKind::Sphere);
+        s.select_all();
+        assert_eq!(s.selection_status(), "Selected Sphere 1");
+        assert_eq!(s.set_colour(id, [0, 16, 255]), "Recoloured Sphere 1 to #0010FF");
+        assert_eq!(s.doc.item(id).unwrap().color, [0, 16, 255]);
+        assert_eq!(s.set_visible(id, false), "Hidden Sphere 1");
+        assert_eq!(s.selection_status(), "Nothing selected");
+        assert_eq!(s.set_visible(id, true), "Shown Sphere 1");
     }
 }
