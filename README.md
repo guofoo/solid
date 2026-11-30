@@ -3,8 +3,19 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-11-30):** plan written, under review by the owner. No product code yet.
-Next: v0.1 "Blocks", an app where you create, move, resize, save and reopen solids.
+**Status (2026-11-30): v0.1 "Blocks" is done** (tag `v0.1`). You can add boxes, cylinders, spheres,
+cones and tori, select, move, rotate and resize them, undo and redo, and save and reopen a
+file. Its demo script passes on a release build. [CHANGELOG.md](CHANGELOG.md) lists what works
+and the known problems.
+
+Next: v0.1.1, the fixes from an independent code review; then v0.2 "Combine" (union, cut,
+intersect, STL export).
+
+```sh
+cargo build --release --offline -p solid     # needs the Makepad checkout at ../mp/makepad
+./target/release/solid                        # or: ./target/release/solid part.solid
+./demos/v0.1.sh                               # plays the v0.1 demo on a hidden window and checks it
+```
 
 This is the MVP restart of the project in `../solid`. It ships small usable versions every few
 days instead of large gated milestones.

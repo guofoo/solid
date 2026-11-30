@@ -2,7 +2,7 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## v0.1 "Blocks" (2026-11-30, not yet tagged)
+## v0.1 "Blocks" (2026-11-30)
 
 Before the review fixes, `demos/v0.1.sh` passed three consecutive runs on a hidden release
 window. The revised build awaits its real-window check.

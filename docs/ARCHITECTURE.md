@@ -45,7 +45,9 @@ Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
 - A document is an ordered list of features. Each has an id, a name, typed parameters, a colour
   and a visible flag. This list is the history tree.
 - Undo and redo keep snapshots of the document. Documents are small, so this is simple and safe.
-- Files are versioned JSON, written with a platform library. No external crates.
+- Files are versioned JSON (`.solid`), laid out to be read by a person. The writer is our own;
+  the reader is the platform's `makepad-strict-json`. No external crates. A save writes a
+  temporary file beside the target and renames it.
 
 ## Threads
 
@@ -86,9 +88,9 @@ line in `DECISIONS.md` naming the source commit.
 - Makepad and Relax are sibling checkouts at `../mp/makepad` (branch `work`) and `../mp/relax`
   (branch `main`). They are read-only for this project and the owner updates them.
 - Last checked 2026-11-30: Makepad `1af3f268f`, Relax `ba05435b4`.
-- Relax's JIT (`makepad run`: run from source, edits patched into the running app) is the candidate
-  edit-run loop. It is tried at the start of v0.1 and not yet verified for this project on these
-  revisions. Cargo release builds are the fallback, and are always used for anything shown or timed.
+- Relax's JIT (`makepad run`: run from source, edits patched into the running app) is not set up
+  here (decision N-012). An incremental release build of the app takes 10 to 40 seconds, which
+  is enough for now. Cargo release builds are used for everything shown or timed.
 - Makepad changes fast: 644 commits in the four days before that check, and it removed its exact
   B-rep kernel in that window. So this project depends on few platform crates, keeps them
   behind the seam where possible, and reruns the demo scripts after every platform update.
