@@ -260,6 +260,12 @@ fn read_number(text: &str) -> Option<f64> {
     v.is_finite().then_some(v)
 }
 
+/// The measure line of the properties panel: the shape's size in its own frame and its volume.
+fn measure_text(shape: &Shape) -> String {
+    let size = shape.size().map(show_number);
+    format!("{} x {} x {} mm, volume {} mm3", size[0], size[1], size[2], show_number(shape.volume().round()))
+}
+
 fn view_mesh(mesh: &Mesh) -> MeshData {
     MeshData {
         positions: mesh.positions.clone(),
@@ -359,7 +365,6 @@ impl App {
             let s = &mut self.s;
             s.bodies.retain(|id, _| s.doc.item(*id).is_some());
             self.show_scene(cx);
-            self.refresh_measure(cx);
         }
         if let Some(message) = failure {
             self.status(cx, &format!("Could not build a body: {message}"));
@@ -423,13 +428,11 @@ impl App {
         self.ui.redraw(cx);
     }
 
+    /// The selected item's exact size and volume, from its shape: shown at once, before its body
+    /// is built, and not the faceted display mesh's.
     fn refresh_measure(&mut self, cx: &mut Cx) {
-        let text = match self.s.props_item.and_then(|id| self.s.bodies.get(&id)) {
-            Some(built) => {
-                let m = &built.mesh;
-                let size = [m.max[0] - m.min[0], m.max[1] - m.min[1], m.max[2] - m.min[2]].map(|v| show_number(v as f64));
-                format!("{} x {} x {} mm, volume {} mm3", size[0], size[1], size[2], show_number(m.volume.round()))
-            }
+        let text = match self.s.props_item.and_then(|id| self.s.doc.item(id)) {
+            Some(item) => measure_text(&item.shape),
             None => String::new(),
         };
         self.ui.label(cx, ids!(measure)).set_text(cx, &text);
@@ -930,6 +933,14 @@ mod tests {
         assert_eq!(read_number("abc"), None);
         assert_eq!(read_number(""), None);
         assert_eq!(read_number("inf"), None);
+    }
+
+    #[test]
+    fn the_measure_line_is_exact() {
+        let cylinder = Shape::Cylinder { radius: 22.5, height: 40.0 };
+        assert_eq!(measure_text(&cylinder), "45 x 40 x 45 mm, volume 63617 mm3");
+        let default_cylinder = Shape::default_of(ShapeKind::Cylinder);
+        assert_eq!(measure_text(&default_cylinder), "30 x 40 x 30 mm, volume 28274 mm3");
     }
 
     #[test]
