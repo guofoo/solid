@@ -166,6 +166,8 @@ pub struct Mesh {
     pub(crate) tessellated_volume: Option<f64>,
     /// One per vertex.
     pub positions: Vec<[f32; 3]>,
+    // Retain the evaluation coordinates for geometric queries on the display faces.
+    positions_mm: Vec<P3>,
     /// One unit normal per vertex, pointing out of the body.
     pub normals: Vec<[f32; 3]>,
     /// Three per triangle, counter-clockwise seen from outside.

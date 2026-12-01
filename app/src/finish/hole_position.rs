@@ -15,7 +15,8 @@ fn contains(triangle: [P2; 3], p: P2) -> bool {
         dx * (p[1] - a[1]) - dy * (p[0] - a[0]) >= -1e-8 * dx.hypot(dy)
     };
     let [a, b, c] = triangle;
-    side(a, b) && side(b, c) && side(c, a)
+    let twice_area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    twice_area > 0. && side(a, b) && side(b, c) && side(c, a)
 }
 
 impl HoleFace {
@@ -25,17 +26,15 @@ impl HoleFace {
         let point = face_coordinates(&frame, at.point);
         let normal = normalize(at.normal);
         let local_normal = to_local_dir(&m, normal);
-        let project = |indices: &[u32]| [0, 1, 2].map(|k| {
-            face_coordinates(&frame, apply(&m, mesh.positions[indices[k] as usize].map(f64::from)))
-        });
-        let (face, _) = mesh.indices.chunks_exact(3).zip(&mesh.face_of).filter_map(|(tri, &face)| {
+        let project = |triangle: [P3; 3]| triangle.map(|p| face_coordinates(&frame, apply(&m, p)));
+        let (face, _) = mesh.face_triangles().filter_map(|(face, tri)| {
             let info = &mesh.face_info[face as usize];
             if dot(info.normal?, local_normal) < 1. - 1e-7 || !contains(project(tri), point) { return None; }
             let distance = dot(sub(apply(&m, info.middle), at.point), normal).abs();
             Some((face, distance))
         }).min_by(|a, b| a.1.total_cmp(&b.1))?;
-        let triangles: Vec<_> = mesh.indices.chunks_exact(3).zip(&mesh.face_of)
-            .filter(|(_, &id)| id == face).map(|(tri, _)| project(tri)).collect();
+        let triangles: Vec<_> = mesh.face_triangles()
+            .filter(|(id, _)| *id == face).map(|(_, tri)| project(tri)).collect();
         let centre = [0, 1].map(|k| {
             let values = triangles.iter().flatten().map(|p| p[k]);
             (values.clone().fold(f64::INFINITY, f64::min) + values.fold(f64::NEG_INFINITY, f64::max)) / 2.

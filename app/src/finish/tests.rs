@@ -514,3 +514,26 @@ fn centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane() {
     s.doc.undo();
     assert_eq!(s.doc.items(), before);
 }
+
+#[test]
+fn typing_on_a_thin_distant_face_rejects_its_extension_before_editing() {
+    let mut s = State::default();
+    let mut boxes = Vec::new();
+    for (height, depth) in [(10., 20.), (5., 5.)] {
+        let id = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(id, Shape::Box { width: 0.25, height, depth });
+        s.doc.set_position(id, [1e7, 0., 0.]);
+        boxes.push(id);
+    }
+    let stock = s.doc.combine(CombineMode::Union, &boxes).unwrap();
+    let at = FacePick { point: [1e7, 5., 0.], normal: [0., 1., 0.] };
+    let hole = s.doc.hole(stock, 0.1, Some(1.), at).unwrap();
+    let mesh = MeshEngine::mesh_only().build(&s.doc.solid_of(stock).unwrap()).unwrap();
+    s.accept_measure(stock, Ok(mesh));
+    let face = s.hole_face(hole).unwrap();
+    let before = s.doc.revision();
+    assert_eq!(face.place(&mut s.doc, hole, Some((1, "100"))), "The hole centre must lie on its picked face");
+    assert_eq!(s.doc.revision(), before);
+    face.place(&mut s.doc, hole, Some((0, "0.08")));
+    assert!(s.doc.revision() > before);
+}

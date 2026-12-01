@@ -84,6 +84,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
         exact,
         tessellated_volume: None,
         positions: Vec::new(),
+        positions_mm: Vec::new(),
         normals: Vec::new(),
         indices: Vec::with_capacity(triangles.len() * 3),
         edges: Vec::new(),
@@ -114,6 +115,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
                 exact_min[i] = exact_min[i].min(p[i]);
                 exact_max[i] = exact_max[i].max(p[i]);
             }
+            mesh.positions_mm.push(p);
             mesh.positions.push(p.map(|c| c as f32));
             mesh.normals.push(normal);
             mesh.positions.len() as u32 - 1
@@ -296,6 +298,13 @@ pub(crate) fn unit(v: V) -> Option<V> {
 }
 
 impl Mesh {
+    /// Triangles in evaluation precision and their connected face ids, in draw order.
+    pub fn face_triangles(&self) -> impl Iterator<Item = (u32, [crate::P3; 3])> + '_ {
+        self.face_of.iter().zip(self.indices.chunks_exact(3)).map(|(&face, indices)| {
+            (face, [0, 1, 2].map(|i| self.positions_mm[indices[i] as usize]))
+        })
+    }
+
     /// Resolve a local pick when the display tessellation of the same body changes.
     pub fn face_at(&self, point: crate::P3, normal: crate::P3) -> Option<u32> {
         self.indices.chunks_exact(3).zip(&self.face_of).map(|(tri, &face)| {
