@@ -416,6 +416,8 @@ fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edi
     s.doc.sketch_add(pocket, solid_engine::Outline::Rect { center: [40., 10.], size: [20., 10.] }).unwrap();
     let hint = s.finish_sketch();
     assert!(hint.contains("Shift-click a body") && hint.contains("cut"), "{hint}");
+    s.edit_sketch();
+    assert_eq!(s.finish_sketch(), hint, "an edited face sketch has the same extrusion choices");
     s.selection = vec![pocket, fillet];
     s.build_cut_for_test();
     let cut = s.selection[0];
@@ -605,4 +607,26 @@ fn a_hole_command_retires_the_previous_panel_before_another_keystroke() {
     }
     assert_eq!(app.ui.text_input(&cx, ids!(name)).text(), "Hole 2");
     assert!(matches!(app.s.doc.item(first).unwrap().kind, Kind::Hole { diameter: 5., .. }));
+}
+
+#[test]
+fn hole_offsets_have_no_editable_field_until_the_source_face_is_available() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, body, mesh) = box_scene();
+    pick_face(&mut s, body, top(&mesh), [3., 10., 0.]);
+    let hole = create(&mut s, Finish::Hole);
+    app.s = s;
+    app.refresh_panels(&mut cx);
+    let before = app.s.doc.revision();
+    for path in [ids!(param2), ids!(param3)] {
+        assert!(!app.ui.widget(&cx, path).visible());
+        app.ui.text_input(&cx, path).set_text(&mut cx, "8");
+    }
+    app.commit_fields(&mut cx, None);
+    assert_eq!(app.s.doc.revision(), before);
+    app.s.accept_measure(body, Ok(mesh));
+    app.refresh_panels(&mut cx);
+    assert!(app.ui.widget(&cx, ids!(param2)).visible());
+    assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "3");
+    assert_eq!(app.s.props_item, Some(hole));
 }

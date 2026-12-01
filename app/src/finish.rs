@@ -272,6 +272,21 @@ impl State {
         Some(format!("Created {}", self.doc.item(id)?.name))
     }
 
+    pub(super) fn sketch_shares_face_plane(&self, id: ItemId, plane: solid_engine::Plane) -> bool {
+        use solid_viewport::math::{to_local_dir, to_local_point};
+        let frame = features::sketch_plane(features::world_matrix(&self.doc, id), plane);
+        let normal = cross(frame.u, frame.v);
+        self.doc.roots().into_iter().any(|root| {
+            let Some(body) = self.bodies.get(&root.id).filter(|b| b.current) else { return false };
+            let m = placement_matrix(root.position, root.rotation);
+            let n = to_local_dir(&m, normal);
+            let origin = to_local_point(&m, frame.origin);
+            let scale = body.mesh.min.into_iter().chain(body.mesh.max).map(f32::abs).fold(1., f32::max);
+            body.mesh.face_info.iter().any(|f| f.normal.is_some_and(|v| dot(n, v) > 1. - 1e-10) &&
+                dot(sub(f.middle, origin), n).abs() <= f64::from(4. * f32::EPSILON * scale))
+        })
+    }
+
     pub(super) fn sketch_on_face(&mut self) -> Result<String, String> {
         let (body, face) = self.picked_face(Finish::SketchOnFace)?;
         let (plane, p, r) = sketch_placement_on_face(face);
