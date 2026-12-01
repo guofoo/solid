@@ -185,6 +185,7 @@ fn the_overlay_joins_the_two_world_points_with_a_distance_label_at_the_midpoint(
     assert_eq!(label.at, [11.5, 13., 12.]);
     assert_eq!(label.look, LabelLook::Dimension);
     assert_eq!(label.text, "5 mm");
+    assert_eq!(label.clear_of, Some([[10., 11., 12.], [13., 15., 12.]]));
 }
 
 #[test]

@@ -96,6 +96,7 @@ impl Measurement {
             at: add(a.point, scale(delta, 0.5)),
             look: LabelLook::Dimension,
             text: format!("{} mm", show_number(length(delta))),
+            clear_of: Some([a.point, b.point]),
         };
         Some((guide, label))
     }
