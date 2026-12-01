@@ -27,12 +27,13 @@ impl ReboundPicks {
 
     pub fn apply(self, state: &mut State, id: ItemId) -> Option<String> {
         let lost = self.after.iter().any(Option::is_none);
+        let mut seen = std::collections::HashSet::new();
         let mut parts = self.after.into_iter();
         state.picks.retain_mut(|p| {
             if p.body != id { return true }
             if let Some(part) = parts.next().flatten() {
                 p.part = part;
-                true
+                seen.insert(part)
             } else { false }
         });
         if lost {
@@ -280,6 +281,33 @@ mod replacements {
         let notice = s.accept_body(id, Ok(exact));
         assert!(s.modifier_job(Finish::Fillet).is_err(), "lost pick widened the fillet");
         assert!(notice.unwrap().contains("pick"));
+    }
+
+    #[test]
+    fn adjoining_preview_parts_that_become_one_are_counted_and_toggled_once() {
+        let solid = solid_engine::Solid::Fillet {
+            solid: Box::new(solid_engine::Solid::Box { size: [20., 12., 16.] }),
+            radius: 2., edges: vec![[0., 6., 8.], [10., 0., 8.]],
+        };
+        let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+        let exact = MeshEngine::new().build(&solid).unwrap();
+        for faces in [false, true] {
+            let mut s = State::default();
+            let id = s.doc.add(ShapeKind::Box);
+            s.accept_body(id, Ok(preview.clone()));
+            for i in if faces { [2, 3] } else { [7, 8] } {
+                let (part, point, normal) = if faces {
+                    let f = &preview.face_info[i];
+                    (Part::Face(i as u32), f.middle, f.normal.unwrap())
+                } else { (Part::Edge(i as u32), preview.edge_info[i].middle, [0.; 3]) };
+                s.pick_part(Some(PickedPart { body: id, part, point, normal }), true);
+            }
+            s.accept_body(id, Ok(exact.clone()));
+            assert_eq!(s.picks.len(), 1);
+            assert!(s.picked_note().unwrap().starts_with("Picked: 1 "));
+            s.pick_part(Some(s.picks[0]), true);
+            assert!(s.picks.is_empty());
+        }
     }
 
     #[test]
