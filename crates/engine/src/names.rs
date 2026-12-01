@@ -61,14 +61,31 @@ impl NodeTag {
     }
 
     pub(crate) fn hit_point(&self, fallback: crate::P3) -> crate::P3 {
-        self.face_hit.map(|p| p.map(f64::from_bits)).unwrap_or(fallback)
+        self.face_hit
+            .map(|p| p.map(f64::from_bits))
+            .unwrap_or(fallback)
     }
 
-    pub fn set_copy_axes(&mut self, matrices: impl IntoIterator<Item = [[f64; 3]; 3]>) {
-        self.copy_axes = matrices
-            .into_iter()
-            .map(|m| m.map(|r| r.map(f64::to_bits)))
-            .collect();
+    /// Each new copy contains every previous entry, in the placed input's frame.
+    pub fn repeat_copy_axes(
+        &mut self,
+        input_rotation: crate::P3,
+        copies: impl IntoIterator<Item = Axes>,
+    ) {
+        let placed = rotated(IDENTITY, input_rotation);
+        let inverse = std::array::from_fn(|i| std::array::from_fn(|j| placed[j][i]));
+        let mut prior = std::mem::take(&mut self.copy_axes);
+        if prior.is_empty() {
+            prior.push(IDENTITY.map(|row| row.map(f64::to_bits)));
+        }
+        for copy in copies {
+            for old in &prior {
+                let old = old.map(|row| row.map(f64::from_bits));
+                // The resolved seed vector already includes the input rotation.
+                let axes = product(product(copy, placed), product(old, inverse));
+                self.copy_axes.push(axes.map(|row| row.map(f64::to_bits)));
+            }
+        }
     }
 
     pub(crate) fn copy_vector(&self, i: usize, v: crate::P3) -> crate::P3 {
@@ -149,6 +166,10 @@ impl Solid {
 pub(crate) type Axes = [crate::P3; 3];
 pub(crate) const IDENTITY: Axes = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
 
+fn product(a: Axes, b: Axes) -> Axes {
+    a.map(|row| std::array::from_fn(|j| (0..3).map(|k| row[k] * b[k][j]).sum()))
+}
+
 fn rotated(parent: Axes, rotation: crate::P3) -> Axes {
     let m = crate::placement_matrix([0.; 3], rotation);
     parent.map(|row| std::array::from_fn(|j| (0..3).map(|k| row[k] * m[k][j]).sum()))
@@ -203,5 +224,23 @@ impl Solid {
             }
         }
         frames
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_linear_repeat_preserves_the_rotation_of_each_entry_in_the_original_row() {
+        let mut owner = NodeTag::new(1, "Hole 1");
+        let turned = rotated(IDENTITY, [0., 180., 0.]);
+        owner.repeat_copy_axes([0.; 3], [IDENTITY, turned]);
+        owner.repeat_copy_axes([0.; 3], [IDENTITY, IDENTITY]);
+        for i in 0..4 {
+            let delta = owner.copy_vector(i, [3., 0., 0.]);
+            let x = if i % 2 == 0 { 3. } else { -3. };
+            assert!((delta[0] - x).abs() < 1e-8, "entry {i}: {delta:?}");
+        }
     }
 }

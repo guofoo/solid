@@ -176,13 +176,13 @@ impl Kind {
                 if !tag.picks.is_empty() && matches!(repeated,Solid::Holes{..}) {
                     let rotation=|r| placement_matrix([0.;3],r).map(|[x,y,z,_]|[x,y,z]);
                     match *self {
-                        Self::Pattern {pattern,..} => tag.set_copy_axes((0..pattern.count()).map(|i| rotation(pattern.step().placement(i).1))),
+                        Self::Pattern {pattern,..} => tag.repeat_copy_axes(input.rotation, (0..pattern.count()).map(|i| rotation(pattern.step().placement(i).1))),
                         Self::Mirror {plane,keep,..} => {
                             let axis=match plane { Plane3::Yz=>0,Plane3::Xz=>1,Plane3::Xy=>2 };
                             let same=rotation([0.;3]);
                             let mut image=same;
                             image[axis][axis]= -1.;
-                            tag.set_copy_axes(keep.then_some(same).into_iter().chain([image]));
+                            tag.repeat_copy_axes(input.rotation, keep.then_some(same).into_iter().chain([image]));
                         }
                         _ => return None,
                     }
