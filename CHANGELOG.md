@@ -2,6 +2,58 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.10.2: a polish round (2026-12-01)
+
+Fourteen fixes to things listed as known problems in earlier entries, and to the worst thing
+the first by-hand session found. All ten demo scripts pass on a release build (three of them
+had expected texts brought up to date: the statuses and names below).
+
+- **A sketch edit moves what it is about and leaves the rest where it is.** Changing a sketch
+  fillet's radius no longer shrinks the whole sketch (a 100 by 60 rectangle with four rounded
+  corners stays 100 by 60). Changing a length, a distance, a radius or an angle first tries to
+  keep every other point where it is.
+- A centreline or a path is drawn dashed in dark grey and can be seen and picked on the
+  sketch's own axis.
+- A `Marks` check box in the sketch tools hides and shows the relation marks.
+- A sketch whose outlines overlap says so in its properties and when you finish it, instead of
+  "area 0 mm2".
+- Statuses say what happened: "Removed Length 1", "Corner rounded at 8 mm. Change Value to
+  resize it", "That would shrink Circle 1 to nothing".
+- Patterns are named "Linear Pattern 1" and "Circular Pattern 1" (older files keep their names).
+  The notice for a circular pattern of a body sitting on the axis says what really happens.
+- Undo and Redo restore the selection: after Undo of a Delete, what came back is selected.
+- The properties panel shows its scroll bar.
+- Opening and saving read and write the file off the UI thread; the window says "Opening ..."
+  or "Saving ..." and refuses edits until it is done.
+- The measurement label shows the gap between two parallel faces ("2 mm apart").
+- Finish Sketch never silently drops a chain in progress; a click on a middle corner of the
+  chain is refused; Sweep says whether a sketch has no path or more than one.
+
+**Known problems**
+
+- **Not seen on the window yet**: these were written blind and checked by 617 unit tests and
+  the ten demo scripts. The dashed look, the scroll bar, the "Opening ..." state and the
+  selection after Undo have not been looked at on a frame.
+- From two by-hand sessions on v0.10.1, not fixed in this release (the next one takes the
+  first six):
+  - A refused command in a sketch clears the picks, so the panel changes under the cursor and
+    a typed value can move the sketch.
+  - The sketch view zooms and recentres by itself after a dimension change.
+  - A point dropped on the sketch's origin is not held there.
+  - A relation mark lying on a point takes the click meant for the point.
+  - Every Sketch Fillet starts with a different radius.
+  - The app starts with Move active, not Select.
+  - After Extrude onto a body the panel shows the Union, which has no Height.
+  - A hand-added Tangent or Equal can resize a circle instead of moving it.
+  - "Distance to line 2" reads like a reference to Line 2.
+  - The Section strip pushes the toolbar rows down.
+  - A cylinder made taller leaves the ground.
+  - The Top view draws the Y axis as a slanted line.
+  - The sketch view is in perspective, so a body under the sketch does not line up with it.
+- Missing, and a SolidWorks user will look for them: a pattern of a hole or cut (today: pattern
+  a body, then Cut); moving a Hole after it is made; a section plane that can be picked or
+  dragged; dimension lines and arrows; measuring from a point to a face.
+
 ## v0.10.1: the second review's fixes (2026-12-01)
 
 A second independent review tried to break v0.7.1's fixes and the code written after them. It
