@@ -328,3 +328,30 @@ fn the_visible_object_handle_gets_the_press_where_it_covers_the_section_arrow() 
         assert_eq!(s.handle_at(at), Some(object));
     }
 }
+
+#[test]
+fn a_row_of_thirty_two_bores_only_splits_cap_strips_where_their_own_boundaries_change() {
+    let mut mesh = MeshData { min: [-5.,-10.,-80.], max: [5.,10.,80.], ..Default::default() };
+    let mut wall = |points: &[[f32; 2]]| {
+        for (a,b) in points.iter().zip(points.iter().cycle().skip(1)) {
+            let i = mesh.positions.len() as u32;
+            mesh.positions.extend([[a[0],-10.,a[1]],[b[0],-10.,b[1]],[b[0],10.,b[1]],[a[0],10.,a[1]]]);
+            mesh.indices.extend([i,i+1,i+2,i,i+2,i+3]);
+        }
+    };
+    wall(&[[-5.,-80.],[5.,-80.],[5.,80.],[-5.,80.]]);
+    for hole in 0..32 {
+        let points: Vec<_> = (0..32).map(|i| {
+            let angle = (i as f32 + hole as f32 / 40.) * std::f32::consts::TAU / 32.;
+            [2.*angle.cos(), (5*hole) as f32 - 77.5 + 2.*angle.sin()]
+        }).collect();
+        wall(&points);
+    }
+    let plane = Section { point: [0.; 3], normal: normalize([0.04,1.,0.02]) }.local(&IDENTITY);
+    let outline = section::cut_segments(&mesh, plane);
+    let cap = section::cap_triangles(&mesh, plane);
+    assert!(cap.len() < 4 * outline.len(), "{} triangles for {} outline segments", cap.len(), outline.len());
+    let area: f64 = cap.iter().map(|&[a,b,c]| cross(sub(b,a), sub(c,a))[1].abs()*0.5).sum();
+    let bore = 64.*(std::f64::consts::TAU/32.).sin();
+    assert!((area - (1600. - 32.*bore)).abs() < 0.01, "{area}");
+}

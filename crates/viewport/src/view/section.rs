@@ -126,30 +126,39 @@ pub(super) fn cap_triangles(mesh: &MeshData, plane: Plane) -> Vec<[V3; 3]> {
     levels.sort_unstable_by(f64::total_cmp);
     levels.dedup();
     spans.sort_unstable_by(|a, b| a.lo.total_cmp(&b.lo));
-    let mut active: Vec<&Span> = Vec::new();
-    let mut pending = spans.iter().peekable();
+    let mut active: Vec<usize> = Vec::new();
+    let mut pending = (0..spans.len()).peekable();
     let mut triangles = Vec::new();
-    for levels in levels.windows(2) {
-        let (lo, hi) = (levels[0], levels[1]);
-        active.retain(|e| e.hi > lo);
-        while let Some(edge) = pending.next_if(|e| e.lo <= lo) {
-            active.push(edge);
-        }
-        // An open contour has no defined interior.
-        if active.len() % 2 != 0 {
-            continue;
-        }
-        let mid = lo + (hi - lo) * 0.5;
-        active.sort_unstable_by(|a, b| dot(u, a.at(mid)).total_cmp(&dot(u, b.at(mid))));
-        for pair in active.chunks_exact(2) {
-            let (left, right) = (pair[0], pair[1]);
-            let (a, b, c, d) = (left.at(lo), right.at(lo), right.at(hi), left.at(hi));
-            for [a, b, c] in [[a, b, c], [a, c, d]] {
-                if dot(cross(sub(b, a), sub(c, a)), plane.normal) > 0. {
-                    triangles.push([a, b, c]);
-                }
+    let mut finish = |(l, r): (usize, usize), lo, hi| {
+        let (left, right) = (&spans[l], &spans[r]);
+        let (a, b, c, d) = (left.at(lo), right.at(lo), right.at(hi), left.at(hi));
+        for [a, b, c] in [[a, b, c], [a, c, d]] {
+            if dot(cross(sub(b, a), sub(c, a)), plane.normal) > 0. {
+                triangles.push([a, b, c]);
             }
         }
+    };
+    // One trapezoid lasts until either of its two edges changes. An endpoint on
+    // another bore does not subdivide this strip of material.
+    let mut open = std::collections::HashMap::new();
+    let mut next = std::collections::HashMap::new();
+    for heights in levels.windows(2) {
+        let (lo, hi) = (heights[0], heights[1]);
+        active.retain(|&i| spans[i].hi > lo);
+        while let Some(i) = pending.next_if(|&i| spans[i].lo <= lo) { active.push(i); }
+        if active.len() % 2 == 0 {
+            let mid = lo + (hi - lo) * 0.5;
+            active.sort_unstable_by(|&a, &b| dot(u, spans[a].at(mid)).total_cmp(&dot(u, spans[b].at(mid))));
+            for pair in active.chunks_exact(2) {
+                let edges = (pair[0], pair[1]);
+                next.insert(edges, open.remove(&edges).unwrap_or(lo));
+            }
+        }
+        for (edges, start) in open.drain() { finish(edges, start, lo); }
+        std::mem::swap(&mut open, &mut next);
+    }
+    if let Some(&end) = levels.last() {
+        for (edges, start) in open { finish(edges, start, end); }
     }
     triangles
 }
