@@ -1453,11 +1453,8 @@ impl App {
         let previous = if mode == WriteMode::Replace { self.s.disk_version.clone() } else { None };
         self.start_file(cx, path, FileOperation::Save, move |chosen| {
             let name = chosen.file_name().unwrap_or(chosen.as_os_str()).to_string_lossy();
-            if ordinary_save && previous.as_ref().is_some_and(|version|
-                !chosen.canonicalize().is_ok_and(|target| version.matches(&target))) {
-                return Err(disk::changed(&name));
-            }
             let version = if ordinary_save {
+                disk::check(chosen, &name, previous.as_ref())?;
                 snapshot.write_recorded(mode, |stage, dest, new| {
                     disk::publish(stage, dest, &name, previous.as_ref(), new, disk::exchange)
                 })
@@ -2428,6 +2425,60 @@ mod tests {
         assert!(preserved, "first Save overwrote the flange");
         assert!(app.s.doc.is_modified());
         assert!(app.ui.label(&cx, ids!(status)).text().contains("appeared on disk"));
+    }
+
+    #[test]
+    fn explicit_save_as_after_a_conflict_establishes_the_new_disk_version() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let folder = std::env::temp_dir().join(format!("solid-save-as-conflict-{}", std::process::id()));
+        std::fs::create_dir(&folder).unwrap();
+        let original = folder.join("original.solid");
+        let chosen = folder.join("chosen.solid");
+        app.s.path = Some(original.clone());
+        app.command(&mut cx, Command::Add(ShapeKind::Box));
+        std::fs::write(&original, b"independent edit").unwrap();
+        app.command(&mut cx, Command::Save);
+        wait_for_file(&mut cx, &mut app);
+        assert!(app.s.doc.is_modified());
+        std::fs::write(&chosen, b"explicitly replaced").unwrap();
+        app.s.asked = Some(Asked::Save);
+        app.handle_actions(&mut cx, &[Box::new(FileDialogAction::SaveFileSelected {
+            id: id!(dialog), path: chosen.clone(),
+        })]);
+        wait_for_file(&mut cx, &mut app);
+        assert_eq!(app.s.path.as_ref(), Some(&chosen));
+        assert!(!app.s.doc.is_modified());
+        assert_eq!(Document::open(&chosen).unwrap().items(), app.s.doc.items());
+        app.command(&mut cx, Command::Add(ShapeKind::Sphere));
+        app.command(&mut cx, Command::Save);
+        wait_for_file(&mut cx, &mut app);
+        assert!(!app.s.doc.is_modified());
+        assert_eq!(Document::open(&chosen).unwrap().items(), app.s.doc.items());
+        assert_eq!(std::fs::read(original).unwrap(), b"independent edit");
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn first_save_reports_a_collision_even_when_the_folder_refuses_staging() {
+        use std::os::unix::fs::PermissionsExt;
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let folder = std::env::temp_dir().join(format!("solid-first-collision-{}", std::process::id()));
+        std::fs::create_dir(&folder).unwrap();
+        let path = folder.join("part.solid");
+        app.s.path = Some(path.clone());
+        app.command(&mut cx, Command::Add(ShapeKind::Box));
+        std::fs::write(&path, b"someone else's bytes").unwrap();
+        let mode = folder.metadata().unwrap().permissions();
+        std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o555)).unwrap();
+        app.command(&mut cx, Command::Save);
+        wait_for_file(&mut cx, &mut app);
+        std::fs::set_permissions(&folder, mode).unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"someone else's bytes");
+        std::fs::remove_dir_all(folder).unwrap();
+        assert!(app.s.doc.is_modified());
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(),
+            "part.solid appeared on disk after this document was started. Use Save As to choose a name");
     }
 
     #[test]

@@ -2,8 +2,20 @@
 use solid_model::{FileVersion, WriteMode};
 use std::{fs, io, path::Path};
 
-pub(super) fn changed(name: &str) -> String {
+fn appeared(name: &str) -> String {
+    format!("{name} appeared on disk after this document was started. Use Save As to choose a name")
+}
+
+fn changed(name: &str) -> String {
     format!("{name} changed on disk since this document was opened or saved. Use Save As to choose a name")
+}
+
+pub(super) fn check(path: &Path, name: &str, previous: Option<&FileVersion>) -> Result<(), String> {
+    match previous {
+        Some(version) if !path.canonicalize().is_ok_and(|target| version.matches(&target)) => Err(changed(name)),
+        None if path.symlink_metadata().is_ok() => Err(appeared(name)),
+        _ => Ok(()),
+    }
 }
 
 // Exchange keeps the displaced entry until we have checked exactly which file
@@ -41,7 +53,7 @@ pub(super) fn publish(stage: &Path, dest: &Path, name: &str, previous: Option<&F
         if let Err(error) = result {
             discard_stage();
             if error.kind() == io::ErrorKind::AlreadyExists {
-                return Err(format!("{name} appeared on disk after this document was started. Use Save As to choose a name"));
+                return Err(appeared(name));
             }
             return Err(format!("Could not save \"{name}\". {error}"));
         }
