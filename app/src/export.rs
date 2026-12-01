@@ -3,7 +3,7 @@
 use super::State;
 use makepad_widgets::makepad_platform::thread::SignalToUI;
 use solid_engine::{Engine, Mesh, MeshEngine};
-use solid_model::{Document, Item};
+use solid_model::{Document, Item, WriteMode};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError};
@@ -75,7 +75,7 @@ impl Stl {
         format!("{} {}", self.bodies, if self.bodies == 1 { "body" } else { "bodies" })
     }
 
-    pub(super) fn write(&self, path: &Path, document: Option<&Path>) -> Result<(), String> {
+    pub(super) fn write(&self, path: &Path, document: Option<&Path>, mode: WriteMode) -> Result<(), String> {
         use std::io::{ErrorKind, Write};
         use std::sync::atomic::{AtomicU64, Ordering};
         static NEXT_FILE: AtomicU64 = AtomicU64::new(0);
@@ -95,11 +95,17 @@ impl Stl {
         };
         let written = file.write_all(&self.bytes);
         drop(file);
-        let result = written.and_then(|()| std::fs::rename(&temporary, path));
+        let result = written.and_then(|()| mode.publish(&temporary, path));
         if result.is_err() {
             let _ = std::fs::remove_file(temporary);
         }
-        result.map_err(failed)
+        result.map_err(|error| {
+            if mode == WriteMode::CreateNew && error.kind() == ErrorKind::AlreadyExists {
+                error.to_string()
+            } else {
+                failed(error)
+            }
+        })
     }
 }
 
@@ -195,7 +201,7 @@ fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String>
             .map_err(|e| format!("{} could not be built: {e}", root.name))
     })?;
     let stl = snapshot.encode()?;
-    stl.write(&output, Some(&document))?;
+    stl.write(&output, Some(&document), WriteMode::Replace)?;
     Ok(format!(
         "Exported {}, {} triangles to {}",
         stl.body_count(),
@@ -263,7 +269,7 @@ mod tests {
         std::fs::write(&path, b"old bytes").unwrap();
         std::fs::hard_link(&path, &old).unwrap();
         let stl = State::default().export_snapshot().unwrap().encode().unwrap();
-        stl.write(&path, None).unwrap();
+        stl.write(&path, None, WriteMode::Replace).unwrap();
         assert_eq!(std::fs::read(path).unwrap(), stl.bytes);
         assert_eq!(std::fs::read(old).unwrap(), b"old bytes");
         std::fs::remove_dir_all(dir).unwrap();

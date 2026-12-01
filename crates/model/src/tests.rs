@@ -33,6 +33,19 @@ impl Drop for Folder {
     }
 }
 
+#[test]
+fn inferred_save_destination_cannot_replace_a_file_created_after_preparation() {
+    let folder = Folder::new("inferred-name");
+    let path = folder.file("part.solid");
+    let mut doc = Document::new();
+    doc.add(ShapeKind::Box);
+    let save = doc.prepare_save(&path).unwrap();
+    std::fs::write(&path, b"other document").unwrap();
+    assert!(save.write_with_mode(WriteMode::CreateNew).unwrap_err().contains("already exists"));
+    assert_eq!(std::fs::read(&path).unwrap(), b"other document");
+    assert_eq!(folder.files(), ["part.solid"]);
+}
+
 fn names(doc: &Document) -> Vec<&str> {
     doc.items().iter().map(|item| item.name.as_str()).collect()
 }
