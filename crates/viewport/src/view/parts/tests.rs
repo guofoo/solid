@@ -321,6 +321,17 @@ fn resizing_the_viewport_past_a_stationary_pointer_clears_the_part_hover() {
 }
 
 #[test]
+fn a_face_outline_is_the_sides_its_triangles_do_not_share() {
+    let s = scene();
+    let mesh = &s.shown[0].body.mesh;
+    let outline = face_outline(mesh, &[[0, 1, 2], [0, 2, 3]]);
+    assert_eq!(outline.len(), 4);
+    let diagonal = [mesh.positions[0], mesh.positions[2]];
+    assert!(outline.iter().all(|&[a, b]| [a, b] != diagonal && [b, a] != diagonal));
+    assert_eq!(face_outline(mesh, &[[0, 1, 2]]).len(), 3);
+}
+
+#[test]
 fn picked_faces_are_more_opaque_and_picked_edges_are_wider_and_nearer_than_hover() {
     let (hover, hover_width, hover_scale) = overlay_style(false);
     let (picked, picked_width, picked_scale) = overlay_style(true);

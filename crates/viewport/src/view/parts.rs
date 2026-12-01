@@ -106,15 +106,39 @@ fn part_geometry(mesh: &MeshData, part: Part) -> Option<PartGeometry> {
     }
 }
 
+/// The outline of a face: the triangle sides that no other triangle of the face shares. Corners
+/// are matched by position, as a flat-shaded mesh repeats them per face.
+fn face_outline(mesh: &MeshData, tris: &[[u32; 3]]) -> Vec<[[f32; 3]; 2]> {
+    let key = |i: u32| mesh.positions[i as usize].map(|v| (f64::from(v) * 4096.).round() as i64);
+    let mut sides: HashMap<_, (u32, [[f32; 3]; 2])> = HashMap::new();
+    for tri in tris {
+        for (a, b) in [(tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])] {
+            let (ka, kb) = (key(a), key(b));
+            if ka == kb {
+                continue;
+            }
+            let side = if ka < kb { (ka, kb) } else { (kb, ka) };
+            let segment = [mesh.positions[a as usize], mesh.positions[b as usize]];
+            sides.entry(side).or_insert((0, segment)).0 += 1;
+        }
+    }
+    let mut outline: Vec<_> = sides.into_iter().filter(|(_, (n, _))| *n == 1).collect();
+    outline.sort_by(|a, b| a.0.cmp(&b.0));
+    outline.into_iter().map(|(_, (_, segment))| segment).collect()
+}
+
 impl PartGeometry {
-    fn upload(self, cx: &mut Cx, mesh: &MeshData) -> Geometry {
+    /// The fill or line geometry, and for a face its outline.
+    fn upload(self, cx: &mut Cx, mesh: &MeshData) -> (Geometry, Option<Geometry>) {
         match self {
             Self::Face(tris) => {
+                let outline = face_outline(mesh, &tris);
                 let indices = (0..(tris.len() * 3) as u32).collect();
                 let positions = tris.iter().flatten().map(|&i| mesh.positions[i as usize]);
-                sketch::fill_geometry(cx, positions, indices)
+                let fill = sketch::fill_geometry(cx, positions, indices);
+                (fill, (!outline.is_empty()).then(|| line_geometry(cx, &outline)))
             }
-            Self::Edge(lines) => line_geometry(cx, &lines),
+            Self::Edge(lines) => (line_geometry(cx, &lines), None),
         }
     }
 }
@@ -126,6 +150,8 @@ pub(super) struct PartOverlay {
     part: Part,
     picked: bool,
     geometry: Option<Geometry>,
+    /// A face's outline.
+    outline: Option<Geometry>,
 }
 
 impl State {
@@ -174,9 +200,12 @@ impl State {
             .collect();
         for (body_id, part, picked) in requests {
             let (body_index, mesh) = shown[&body_id];
-            let geometry = match old.remove(&(body_id, part)) {
-                Some(old) if Arc::ptr_eq(mesh, &old.mesh) => old.geometry,
-                _ => part_geometry(mesh, part).map(|data| data.upload(cx, mesh)),
+            let (geometry, outline) = match old.remove(&(body_id, part)) {
+                Some(old) if Arc::ptr_eq(mesh, &old.mesh) => (old.geometry, old.outline),
+                _ => match part_geometry(mesh, part).map(|data| data.upload(cx, mesh)) {
+                    Some((g, outline)) => (Some(g), outline),
+                    None => (None, None),
+                },
             };
             self.overlays.push(PartOverlay {
                 body_index,
@@ -185,6 +214,7 @@ impl State {
                 part,
                 picked,
                 geometry,
+                outline,
             });
         }
     }
@@ -225,6 +255,14 @@ impl SolidViewport {
                     self.draw_fill.model = model;
                     self.draw_fill.color = color;
                     self.draw_fill.draw(cx, g);
+                    // The outline shows the face's extent, also where its tint is faint.
+                    if let Some(outline) = &overlay.outline {
+                        self.draw_edge.depth_factor = 1.;
+                        self.draw_edge.model = model;
+                        self.draw_edge.color = vec4(color.x, color.y, color.z, 1.);
+                        self.draw_edge.params = vec4(FACE_OUTLINE * width * px, bias, w, h);
+                        self.draw_edge.draw(cx, outline);
+                    }
                 }
                 Part::Edge(_) => {
                     self.draw_edge.depth_factor = 1.;
@@ -238,11 +276,14 @@ impl SolidViewport {
     }
 }
 
+/// A face's outline is this fraction of an edge's width.
+const FACE_OUTLINE: f32 = 0.6;
+
 fn overlay_style(picked: bool) -> (Vec4f, f32, f32) {
     if picked {
         (vec4(1., 0.30, 0.025, 0.60), 4.5, 0.996)
     } else {
-        (vec4(1., 0.74, 0.26, 0.25), 3.25, 0.997)
+        (vec4(1., 0.70, 0.15, 0.35), 3.25, 0.997)
     }
 }
 
