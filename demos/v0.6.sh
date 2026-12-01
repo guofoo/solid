@@ -1,6 +1,6 @@
 #!/bin/sh
-# Open the Exact fixtures on the hidden GPU window. The properties panel rounds
-# derived volumes to integers, so also check the engine reading used to draw it.
+# Open the Exact fixtures on the hidden GPU window. Check the engine reading and
+# the visible reading independently, and finish the other cases if a label is wrong.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.6.XXXXXX")}
@@ -19,6 +19,7 @@ import time
 root, out = map(lambda p: Path(p).resolve(), sys.argv[1:])
 app = root / 'target/release/solid'
 remote = app.with_name('solid-remote')
+display_failures = []
 
 def item(i, name, **geometry):
     return dict(id=i, name=name, position=[0.,0.,0.], rotation=[0.,0.,0.],
@@ -71,11 +72,14 @@ def window(file, label, expected, selection=None, text=None, mesh=False):
                 assert 'handled:' in result.stdout, (name,result)
                 for _ in range(300):
                     ui=rc('ui').stdout
-                    if 'mm2, centre (' in ui and (text is None or text in ui):
+                    if 'mm2, centre (' in ui:
                         break
                     time.sleep(.1)
                 else:
                     raise RuntimeError(f'{label}: {name} has no finished mass properties')
+                if text is not None and text not in ui:
+                    actual=next((line.strip() for line in ui.splitlines() if 'mm3' in line), 'no volume label')
+                    display_failures.append(f'{label} should show {text!r}. Window reported {actual}')
             rc('key','c=KeyF','wait=1')
             time.sleep(.15)
             assert '(failed)' not in ui,label
@@ -98,9 +102,9 @@ def rect(center,size):
 plate=document('edge-hole',[sketch([rect([0.,0.],[10.,10.]),dict(id=2,type='circle',center=[5.,0.],radius=2.)]),
                             item(2,'Extrude 1',extrude=dict(sketch=1,height=3.,both=False))],3)
 ring=document('ring',[sketch([rect([3.5,3.],[3.,6.])]),item(2,'Revolve 1',revolve=dict(sketch=1,angle=360.))],3)
-window(cylinder,'cylinder',r'exact volume=565\.487 ','Cylinder 1','volume 565 mm3')
-window(rounded,'fillet',r'exact volume=3800\.136 ','Fillet 1','about 3800 mm3')
-window(shell,'shell',r'exact volume=1068\.000 ','Shell 1','about 1068 mm3')
+window(cylinder,'cylinder',r'exact volume=565\.487 ','Cylinder 1','565.487 mm3')
+window(rounded,'fillet',r'exact volume=3800\.136 ','Fillet 1','3800.136 mm3')
+window(shell,'shell',r'exact volume=1068\.000 ','Shell 1','1068 mm3')
 window(plate,'edge-hole',r'exact volume=281\.150 ','Extrude 1')
 window(ring,'ring',r'exact volume=395\.841 ','Revolve 1')
 for sample in sorted((root/'samples').glob('*.solid')):
@@ -118,6 +122,8 @@ for i in range(count):
         assert a!=b
         uses[a,b]+=1
 assert all(n==1 and uses[b,a]==1 for (a,b),n in uses.items())
-window(cylinder,'mesh-cylinder',r'mesh volume=564\.769 ','Cylinder 1','volume 565 mm3',mesh=True)
+window(cylinder,'mesh-cylinder',r'mesh volume=564\.769 ','Cylinder 1','564.769 mm3',mesh=True)
+if display_failures:
+    raise SystemExit('FAIL on the window\n'+'\n'.join(display_failures))
 print('PASS')
 PY
