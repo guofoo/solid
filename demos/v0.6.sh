@@ -72,7 +72,7 @@ def window(file, label, expected, selection=None, text=None, mesh=False):
                 assert 'handled:' in result.stdout, (name,result)
                 for _ in range(300):
                     ui=rc('ui').stdout
-                    if 'mm2, centre (' in ui:
+                    if 'mm2, centre (' in ui and 'checking exact geometry' not in ui:
                         break
                     time.sleep(.1)
                 else:

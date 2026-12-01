@@ -224,9 +224,10 @@ checkbox_flip() {
 
 # The measure line of the properties panel (the one that ends in mm3) and the mass line under it.
 measure() {
-    rc ui find q='role=static_text text~=mm3' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
+    rc ui find q='role=static_text text~=mm3' | grep -v 'checking exact geometry' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
 }
 mass() {
+    [ -n "$(measure)" ] || return
     rc ui find q='role=static_text text~=centre (' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
 }
 
@@ -389,8 +390,8 @@ step() {
 # --- The document ---------------------------------------------------------------------------------
 
 TREE="Hole 1, Cut 1, Chamfer 1, Fillet 1, Extrude 1, Sketch 1, Extrude 2, Sketch 2, Shell 1, Box 1"
-MEASURE_BRACKET="80 x 10 x 40 mm, about 18858 mm3"
-MEASURE_SHELL="40 x 20 x 30 mm, about 7152 mm3"
+MEASURE_BRACKET="80 x 10 x 40 mm, volume 18857.942 mm3"
+MEASURE_SHELL="40 x 20 x 30 mm, volume 7152 mm3"
 MASS_L="area 6400 mm2, centre (34, 5, -14)"
 MASS_BOX="area 5200 mm2, centre (-50, 10, 0)"
 MASS_SHELL="area 7432 mm2, centre (-50, 7.644, 0)"
@@ -537,7 +538,7 @@ press Save
 expect "the title" "inside.solid - Solid" title
 cp "$FILE" "$OUT/original.solid"
 expect "the object list" "$TREE" list_names
-expect_item "Hole 1" "$MEASURE_BRACKET" "area 6728 mm2, centre (33.751, 4.864, -13.95)"
+expect_item "Hole 1" "$MEASURE_BRACKET" "area 6727.776 mm2, centre (33.751, 4.864, -13.95)"
 expect_item "Shell 1" "$MEASURE_SHELL" "$MASS_SHELL"
 press Select
 deselect
@@ -690,7 +691,7 @@ CHECK="11 area and centre"
 expect_item "Extrude 1" "80 x 10 x 40 mm, volume 20000 mm3" "$MASS_L"
 expect_item "Box 1" "40 x 20 x 30 mm, volume 24000 mm3" "$MASS_BOX"
 expect_item "Shell 1" "$MEASURE_SHELL" "$MASS_SHELL"
-expect_item "Hole 1" "$MEASURE_BRACKET" "area 6728 mm2, centre (33.751, 4.864, -13.95)"
+expect_item "Hole 1" "$MEASURE_BRACKET" "area 6727.776 mm2, centre (33.751, 4.864, -13.95)"
 step "11 area and centre: Extrude 1 $MASS_L, Box 1 $MASS_BOX, Shell 1 $MASS_SHELL (by hand); volumes as before"
 
 CHECK="12 the document unchanged"

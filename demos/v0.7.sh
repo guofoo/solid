@@ -306,12 +306,12 @@ tree() {
 
 # The measure line of the properties panel (the one that ends in mm3).
 measure() {
-    rc ui find q='role=static_text text~=mm3' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
+    rc ui find q='role=static_text text~=mm3' | grep -v 'checking exact geometry' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
 }
 
 # The volume a combination's measure line gives ("40 x 5 x 30 mm, about 5435 mm3").
 measured_volume() {
-    measure | sed -n 's/^.*about \([0-9.]*\) mm3$/\1/p'
+    measure | sed -n 's/^.* \([0-9.]*\) mm3$/\1/p'
 }
 
 within() { # within VALUE WANT PERCENT
@@ -331,7 +331,7 @@ expect_volume() {
 }
 
 expect_size() {
-    expect "the size in the measure line" "$1" sh -c "\"$REMOTE\" $PID ui find q='role=static_text text~=mm3' | sed -n 's/^#[0-9a-f]* static_text \"\\([^,]*\\),.*/\\1/p' | head -n 1"
+    expect "the size in the measure line" "$1" sh -c "\"$REMOTE\" $PID ui find q='role=static_text text~=mm3' | grep -v 'checking exact geometry' | sed -n 's/^#[0-9a-f]* static_text \"\\([^,]*\\),.*/\\1/p' | head -n 1"
 }
 
 # Clicks a list row by its name with Shift held (adds it to the selection, after the others).
@@ -471,21 +471,21 @@ expect_status "Mirror 1: Extrude 1 across the world Right plane (YZ), offset 0 m
 expect "the object list" "$BRACKET" tree
 expect "the mirror's fields (name, plane, offset)" "Mirror 1|Right|0" fields 0 2
 expect "Keep Original" on checked "Keep Original"
-expect "the measure line" "60 x 30 x 20 mm, about $V_BRACKET mm3" measure
+expect "the measure line" "60 x 30 x 20 mm, volume $V_BRACKET mm3" measure
 frame bracket
 toggle "Keep Original"
 expect_status "Only the mirrored body"
-expect "the measure line" "30 x 30 x 20 mm, about $V_HALF mm3" measure
+expect "the measure line" "30 x 30 x 20 mm, volume $V_HALF mm3" measure
 toggle "Keep Original"
 expect_status "Keep the original body"
-expect "the measure line" "60 x 30 x 20 mm, about $V_BRACKET mm3" measure
+expect "the measure line" "60 x 30 x 20 mm, volume $V_BRACKET mm3" measure
 enter_field 1 Q
 expect_status "Plane must be Front, Top or Right"
 expect_field 1 plane Right
 # Out of the way of the plate and the flange: the mirror plane moves with the feature.
 enter_field 5 100
 expect_field 5 "position Z" 100
-expect "the measure line" "60 x 30 x 20 mm, about $V_BRACKET mm3" measure
+expect "the measure line" "60 x 30 x 20 mm, volume $V_BRACKET mm3" measure
 step "2 Mirror: Right plane, offset 0, Keep Original: 60 x 30 x 20 mm, $V_BRACKET mm3; Keep Original off: $V_HALF, on again; plane Q refused; moved to Z 100"
 
 CHECK="3 a plate with a row of four holes"
@@ -567,7 +567,7 @@ expect_volume_near "$V_FLANGE" 150
 press "Cut 1"
 expect_volume_near "$V_PLATE5" 20
 press "Mirror 1"
-expect "the measure line" "60 x 30 x 20 mm, about $V_BRACKET mm3" measure
+expect "the measure line" "60 x 30 x 20 mm, volume $V_BRACKET mm3" measure
 step "6 Undo twice (Cut 2, then Pattern 2 gone), Redo twice: the flange, plate and bracket as before"
 
 CHECK="7 save"
@@ -619,7 +619,7 @@ expect "the object list" "$BRACKET, $PLATE, $FLANGE" tree
 press "Mirror 1"
 expect "the mirror's fields (name, plane, offset)" "Mirror 1|Right|0" fields 0 2
 expect "Keep Original" on checked "Keep Original"
-expect "the measure line" "60 x 30 x 20 mm, about $V_BRACKET mm3" measure
+expect "the measure line" "60 x 30 x 20 mm, volume $V_BRACKET mm3" measure
 press "Cut 1"
 expect_volume_near "$V_PLATE5" 20
 press "Linear Pattern 1"
