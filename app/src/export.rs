@@ -12,6 +12,7 @@ use std::sync::Arc;
 struct Export {
     bodies: Vec<(Arc<Mesh>, [[f64; 4]; 3])>,
     preview: bool,
+    fallback: Vec<String>,
 }
 
 pub(super) struct Stl {
@@ -19,6 +20,7 @@ pub(super) struct Stl {
     pub(super) bodies: usize,
     triangles: u32,
     preview: bool,
+    fallback: Vec<String>,
 }
 
 pub(super) struct PendingExport {
@@ -33,13 +35,16 @@ impl Export {
         mut mesh: impl FnMut(&Item) -> Result<Arc<Mesh>, String>,
     ) -> Result<Self, String> {
         let mut bodies = Vec::new();
+        let mut fallback = Vec::new();
         for root in doc.roots().into_iter().filter(|root| root.visible && root.is_body()) {
+            let body = mesh(root)?;
+            if !body.exact { fallback.push(root.name.clone()); }
             bodies.push((
-                mesh(root)?,
+                body,
                 solid_engine::placement_matrix(root.position, root.rotation),
             ));
         }
-        Ok(Self { bodies, preview: false })
+        Ok(Self { bodies, preview: false, fallback })
     }
 
     fn encode(self) -> Result<Stl, String> {
@@ -55,6 +60,7 @@ impl Export {
         Ok(Stl {
             bytes,
             preview: self.preview,
+            fallback: self.fallback,
             bodies: meshes.len(),
             triangles,
         })
@@ -78,37 +84,14 @@ impl Stl {
         format!("{} {}{}", self.bodies, if self.bodies == 1 { "body" } else { "bodies" }, if self.preview { " (using preview geometry)" } else { "" })
     }
 
+    pub(super) fn source_description(&self) -> String {
+        let count = self.body_count();
+        if self.preview || self.fallback.is_empty() { return count; }
+        format!("{count}, mesh fallback for {} (these surfaces may be coarser than 0.05 mm)", self.fallback.join(", "))
+    }
+
     pub(super) fn write(&self, path: &Path, document: Option<&Path>, mode: WriteMode) -> Result<(), String> {
-        use std::io::{ErrorKind, Write};
-        use std::sync::atomic::{AtomicU64, Ordering};
-        static NEXT_FILE: AtomicU64 = AtomicU64::new(0);
-
-        check_destination(path, document)?;
-
-        // As with a document save, a short write must leave the previous file intact.
-        let failed = |error| format!("Could not write {}: {error}", path.display());
-        let (temporary, mut file) = loop {
-            let seq = NEXT_FILE.fetch_add(1, Ordering::Relaxed);
-            let temporary = path.with_file_name(format!(".solid-stl-{}-{seq}.tmp", std::process::id()));
-            match std::fs::File::create_new(&temporary) {
-                Ok(file) => break (temporary, file),
-                Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
-                Err(e) => return Err(failed(e)),
-            }
-        };
-        let written = file.write_all(&self.bytes);
-        drop(file);
-        let result = written.and_then(|()| mode.publish(&temporary, path));
-        if result.is_err() {
-            let _ = std::fs::remove_file(temporary);
-        }
-        result.map_err(|error| {
-            if mode == WriteMode::CreateNew && error.kind() == ErrorKind::AlreadyExists {
-                error.to_string()
-            } else {
-                failed(error)
-            }
-        })
+        mode.write_output(path, &self.bytes, |target| check_destination(target, document))
     }
 }
 
@@ -201,15 +184,13 @@ fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String>
         let solid = doc
             .solid_of(root.id)
             .ok_or_else(|| format!("{} has no solid", root.name))?;
-        engine
-            .build(&solid)
-            .map_err(|e| format!("{} could not be built: {e}", root.name))
+        engine.build(&solid).map_err(|e| format!("{} could not be built: {e}", root.name))
     })?;
     let stl = snapshot.encode()?;
     stl.write(&output, Some(&document), WriteMode::Replace)?;
     Ok(format!(
         "Exported {}, {} triangles to {}",
-        stl.body_count(),
+        stl.source_description(),
         stl.triangles,
         output.display()
     ))
@@ -256,6 +237,68 @@ mod tests {
             assert_eq!(std::fs::read(output).unwrap(), original);
         }
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn export_replacement_respects_permissions_and_relative_symlinks() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+        let dir = std::env::temp_dir().join(format!("solid-export-mode-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let target = dir.join("private.stl");
+        let alias = dir.join("alias.stl");
+        std::fs::write(&target, b"old mesh").unwrap();
+        symlink("private.stl", &alias).unwrap();
+        let stl = State::default().export_snapshot().unwrap().encode().unwrap();
+
+        std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o444)).unwrap();
+        let refused = stl.write(&target, None, WriteMode::Replace);
+        let old = std::fs::read(&target).unwrap();
+        std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o600)).unwrap();
+        stl.write(&target, None, WriteMode::Replace).unwrap();
+        let mode = target.metadata().unwrap().permissions().mode() & 0o7777;
+        std::fs::write(&target, b"previous").unwrap();
+        stl.write(&alias, None, WriteMode::Replace).unwrap();
+        let link = std::fs::read_link(&alias).ok();
+        let bytes = std::fs::read(&target).unwrap();
+        std::fs::remove_dir_all(dir).unwrap();
+        assert_eq!(refused, Err("private.stl is read-only".into()));
+        assert_eq!(old, b"old mesh");
+        assert_eq!(mode, 0o600);
+        assert_eq!(link.as_deref(), Some(Path::new("private.stl")));
+        assert_eq!(bytes, stl.bytes);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn export_refuses_a_dangling_link_to_a_document_name() {
+        let dir = std::env::temp_dir().join(format!("solid-export-dangling-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let alias = dir.join("alias.stl");
+        std::os::unix::fs::symlink("missing.solid", &alias).unwrap();
+        let stl = State::default().export_snapshot().unwrap().encode().unwrap();
+        let result = stl.write(&alias, None, WriteMode::Replace);
+        let intact = alias.is_symlink() && !dir.join("missing.solid").exists();
+        std::fs::remove_dir_all(dir).unwrap();
+        assert!(result.unwrap_err().contains("Choose an STL output file"));
+        assert!(intact);
+    }
+
+    #[test]
+    fn exporting_a_settled_fallback_reports_its_name_and_possible_chord_loss() {
+        use makepad_widgets::*;
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let id = app.s.doc.add(ShapeKind::Cylinder);
+        let job = app.s.next_job().unwrap();
+        app.s.accept_body(id, MeshEngine::mesh_only().build(&job.bodies[0].1));
+        app.s.root_builds.finish(id);
+        let stl = app.s.export_snapshot().unwrap().encode().unwrap();
+        let path = std::env::temp_dir().join(format!("solid-stl-fallback-{}.stl", std::process::id()));
+        app.export_to(&mut cx, path.clone(), stl);
+        crate::tests::wait_for_file(&mut cx, &mut app);
+        std::fs::remove_file(path).unwrap();
+        let status = app.ui.label(&cx, ids!(status)).text();
+        assert!(status.contains("mesh fallback for Cylinder 1") && status.contains("0.05 mm"), "{status}");
     }
 
     #[test]

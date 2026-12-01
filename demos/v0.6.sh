@@ -42,7 +42,7 @@ def sample_roots(file):
             children.update(fields[k] for k in ['sketch','source','profile','path'] if k in fields)
     return [i['name'] for i in items if i['id'] not in children and i['visible'] and 'sketch' not in i]
 
-def window(file, label, expected, selection=None, text=None, mesh=False):
+def window(file, label, expected, selection=None, text=None, mesh=False, exact_roots=None):
     env = dict(os.environ, MAKEPAD_HIDE_WINDOWS='1', SOLID_ENGINE_TRACE='1')
     if mesh:
         env['SOLID_ENGINE']='mesh'
@@ -77,6 +77,9 @@ def window(file, label, expected, selection=None, text=None, mesh=False):
                     time.sleep(.1)
                 else:
                     raise RuntimeError(f'{label}: {name} has no finished mass properties')
+                if exact_roots is not None:
+                    expected_kind = 'mm, volume ' if name in exact_roots else 'mm, about '
+                    assert expected_kind in ui, f'{label}: {name} should show {expected_kind!r}: {ui}'
                 if text is not None and text not in ui:
                     actual=next((line.strip() for line in ui.splitlines() if 'mm3' in line), 'no volume label')
                     display_failures.append(f'{label} should show {text!r}. Window reported {actual}')
@@ -107,8 +110,12 @@ window(rounded,'fillet',r'exact volume=3800\.136 ','Fillet 1','3800.136 mm3')
 window(shell,'shell',r'exact volume=1068\.000 ','Shell 1','1068 mm3')
 window(plate,'edge-hole',r'exact volume=281\.150 ','Extrude 1')
 window(ring,'ring',r'exact volume=395\.841 ','Revolve 1')
+exact_samples = {
+    'bracket': {'Chamfer 1'}, 'flange': {'Union 1'}, 'plate': {'Union 1'},
+    'handle-and-funnel': {'Extrude 1'},
+}
 for sample in sorted((root/'samples').glob('*.solid')):
-    window(sample,sample.stem,r'\[solid-engine\] (mesh|exact) volume=')
+    window(sample,sample.stem,r'\[solid-engine\] (mesh|exact) volume=',exact_roots=exact_samples[sample.stem])
 
 stl=out/'cylinder.stl'
 subprocess.run([app,'--export-stl',stl,cylinder],check=True)
@@ -122,7 +129,7 @@ for i in range(count):
         assert a!=b
         uses[a,b]+=1
 assert all(n==1 and uses[b,a]==1 for (a,b),n in uses.items())
-window(cylinder,'mesh-cylinder',r'mesh volume=564\.769 ','Cylinder 1','564.769 mm3',mesh=True)
+window(cylinder,'mesh-cylinder',r'mesh volume=564\.769 ','Cylinder 1','565 mm3',mesh=True)
 if display_failures:
     raise SystemExit('FAIL on the window\n'+'\n'.join(display_failures))
 print('PASS')

@@ -19,9 +19,13 @@ fn contains(triangle: [P2; 3], p: P2) -> bool {
     side(a, b) && side(b, c) && side(c, a)
 }
 
+#[cfg(test)]
+thread_local! { pub(super) static FACE_BUILDS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+
 impl HoleFace {
-    fn from_input(mesh: &Mesh, source: &solid_model::Item, at: FacePick, name: Option<&solid_engine::PickName>) -> Option<Self> {
-        let m = placement_matrix(source.position, source.rotation);
+    pub(crate) fn from_input(mesh: &Mesh, m: solid_viewport::math::M34, at: FacePick, name: Option<&solid_engine::PickName>) -> Option<Self> {
+        #[cfg(test)]
+        FACE_BUILDS.with(|n| n.set(n.get() + 1));
         let named = name.and_then(|n| mesh.named_face_index(n).ok());
         let at = if let Some(i) = named {
             let normal=mesh.face_info[i].normal?;
@@ -89,6 +93,7 @@ impl HoleFace {
 impl State {
     pub(crate) fn hole_face(&self, id: ItemId) -> Option<HoleFace> {
         let solid_model::Kind::Hole { at, source, .. } = self.doc.item(id)?.kind else { return None };
-        HoleFace::from_input(self.hole_inputs.get(&source)?, self.doc.item(source)?, at, self.doc.item(id)?.pick_names.first().and_then(Option::as_ref))
+        let item = self.doc.item(source)?;
+        HoleFace::from_input(self.hole_inputs.get(&source)?, placement_matrix(item.position, item.rotation), at, self.doc.item(id)?.pick_names.first().and_then(Option::as_ref))
     }
 }

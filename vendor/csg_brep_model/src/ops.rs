@@ -390,13 +390,25 @@ pub fn loft(k: &mut Kernel, sections: &[(Sketch, Frame)], degree: usize) -> Resu
 }
 
 /// A boolean. Both inputs are taken.
-pub fn boolean(k: &mut Kernel, mode: BoolMode, a: Body, b: Body) -> Result<Body, BrepError> {
-    let out = match mode {
+pub fn boolean(k: &mut Kernel, mode: BoolMode, mut a: Body, mut b: Body) -> Result<Body, BrepError> {
+    let va = crate::query::volume(k, &mut a, 1e-9)?;
+    let vb = crate::query::volume(k, &mut b, 1e-9)?;
+    let mut out = match mode {
         BoolMode::Union => boolean_union(k, a, b)?,
         BoolMode::Difference => boolean_difference(k, a, b)?,
         BoolMode::Intersection => boolean_intersection(k, a, b)?,
     };
     check_solid(&out, "boolean")?;
+    let v = crate::query::volume(k, &mut out, 1e-9)?;
+    let (lo, hi) = match mode {
+        BoolMode::Union => (va.max(vb), va + vb),
+        BoolMode::Difference => (0., va),
+        BoolMode::Intersection => (0., va.min(vb)),
+    };
+    // Allow ten integration tolerances, relative to the bound being tested.
+    if !(va > 0. && vb > 0. && v > 0. && v >= lo * (1.-1e-8) && v <= hi * (1.+1e-8)) {
+        return Err(input("the boolean volume is inconsistent with its inputs"));
+    }
     Ok(out)
 }
 
@@ -507,6 +519,12 @@ pub fn shell(k: &mut Kernel, b: &Body, thickness: f64, open: &[FaceId]) -> Resul
         }
     };
     check_solid(&out, "shell")?;
+    let mut source = copy_body(k, b, 1)?;
+    let source_volume = crate::query::volume_centre(k, &mut source)?.0;
+    let retained = crate::query::volume_centre(k, &mut out)?.0;
+    if !(retained > 0. && retained < source_volume) {
+        return Err(input("the shell must leave a cavity and some material; reduce its thickness"));
+    }
     let wrong = match shell_wrong(k, b, open, &mut out, thickness) {
         Ok(None) => return Ok(out),
         Ok(Some(wrong)) => wrong,

@@ -131,11 +131,8 @@ impl OrbitCamera {
     }
 
     pub fn zoom(&mut self, factor: f64) {
-        let distance = (self.distance * factor).clamp(1.0, 200_000.0);
-        if let Some(depth) = &mut self.parallel_depth {
-            *depth = (*depth + distance - self.distance).max(distance * 0.02);
-        }
-        self.distance = distance;
+        let scale = self.parallel_depth.as_mut().unwrap_or(&mut self.distance);
+        *scale = (*scale * factor).clamp(1.0, 200_000.0);
     }
 
     /// Frames the box with these corners.

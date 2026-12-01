@@ -172,8 +172,12 @@ pub struct Mesh {
     pub edge_names: Vec<Option<PickName>>,
     pub captured: Vec<Option<PickName>>,
     pub(crate) resolved: Vec<bindings::Hint>,
+    /// Validated kernel bounds in model coordinates, before display rounding.
+    pub exact_bounds: Option<[P3; 2]>,
     // STL checks rounding against the unrounded tessellation of an exact body.
     pub(crate) tessellated_volume: Option<f64>,
+    // Apply STL placement before narrowing tessellation coordinates to f32.
+    pub(crate) source_positions: Vec<P3>,
     /// One per vertex.
     pub positions: Vec<[f32; 3]>,
     /// One unit normal per vertex, pointing out of the body.

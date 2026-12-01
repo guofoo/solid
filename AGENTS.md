@@ -72,7 +72,9 @@ There is no score, no grading round and no night run.
     project name.
 11. **Honest reporting.** A failure is reported as a failure, a skipped check as skipped.
 12. **Few documents.** The living documents are the README, the three files above and the
-    changelog. Do not add plans, reports, briefs or trackers.
+    changelog. Do not add plans, reports, briefs or trackers. The one exception is
+    `docs/notes/`: session notes that the owner asked to have saved. Only the architect adds
+    to it, and only when the owner asks.
 
 ## Checking the running app
 

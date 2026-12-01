@@ -1337,6 +1337,12 @@ fn a_nested_cylinder_uses_world_ground_when_its_height_changes() {
 fn exact_primitive_volumes_match_each_shapes_formula() {
     for shape in KINDS.map(Shape::default_of).into_iter().chain([Shape::Cone {radius:4.,top_radius:8.,height:3.}]) {
         let mesh=MeshEngine::new().build(&shape.to_solid()).unwrap();
-        assert!(mesh.exact && (mesh.volume-shape.volume()).abs()<shape.volume()*1e-6);
+        if std::env::var_os("SOLID_ENGINE").is_some_and(|v| v=="mesh") {
+            let preview = MeshEngine::mesh_only().build(&shape.to_solid()).unwrap();
+            assert!(!mesh.exact);
+            assert_eq!(mesh.volume, preview.volume);
+        } else {
+            assert!(mesh.exact && (mesh.volume-shape.volume()).abs()<shape.volume()*1e-6);
+        }
     }
 }

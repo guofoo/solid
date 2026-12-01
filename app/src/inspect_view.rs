@@ -18,6 +18,7 @@ pub(super) struct SectionSettings {
     plane: Plane3,
     face_normal: Option<V3>,
     offset: f64,
+    drag_start: f64,
     flipped: bool,
     initialized: bool,
     pub(super) picking_face: bool,
@@ -30,6 +31,7 @@ impl Default for SectionSettings {
             plane: Plane3::Xy,
             face_normal: None,
             offset: 0.,
+            drag_start: 0.,
             flipped: false,
             initialized: false,
             picking_face: false,
@@ -50,6 +52,10 @@ impl State {
         }
         self.section.enabled = !self.section.enabled;
         self.section.picking_face = false;
+    }
+
+    pub(super) fn end_section_face(&mut self) -> bool {
+        std::mem::take(&mut self.section.picking_face)
     }
 
     pub(super) fn section_face_pending(&self) -> bool {
@@ -85,6 +91,10 @@ impl State {
 }
 
 impl SectionSettings {
+    pub(super) fn begin_drag(&mut self) {
+        self.drag_start = self.offset;
+    }
+
     fn field_text(&self, field: SectionField) -> String {
         match field {
             SectionField::Plane => {
@@ -190,7 +200,7 @@ impl App {
         }
     }
 
-    fn sync_section(&self, cx: &mut Cx) {
+    pub(super) fn sync_section(&self, cx: &mut Cx) {
         let picking = self.s.section_face_pending();
         let view = self.ui.solid_viewport(cx, ids!(viewport));
         view.set_section(cx, self.s.view_section());
@@ -232,7 +242,7 @@ impl App {
     }
 
     pub(super) fn cancel_section_face(&mut self, cx: &mut Cx) {
-        self.s.section.picking_face = false;
+        self.s.end_section_face();
         self.sync_section(cx);
         self.status(cx, "Section face pick cancelled");
     }
@@ -244,7 +254,7 @@ impl App {
             self.status(cx, reason);
             return;
         }
-        self.s.section.picking_face = false;
+        self.s.end_section_face();
         self.sync_section(cx);
         self.sync_section_fields(cx);
         self.status(cx, "Section on face");
@@ -252,12 +262,20 @@ impl App {
 
     pub(super) fn move_section(&mut self, cx: &mut Cx, by: f64) {
         if self.s.drag_section(by) {
-            self.s.confirm_discard = None;
-            let offset = self.s.section.field_text(SectionField::Offset);
-            self.ui.text_input(cx, ids!(section_offset)).set_text(cx, &offset);
-            self.sync_section(cx);
-            self.view_status(cx, &format!("Section Offset {offset} mm"));
+            self.show_section_offset(cx);
         }
+    }
+
+    pub(super) fn restore_section_drag(&mut self, cx: &mut Cx) {
+        self.s.section.offset = self.s.section.drag_start;
+        self.show_section_offset(cx);
+    }
+
+    fn show_section_offset(&mut self, cx: &mut Cx) {
+        let offset = self.s.section.field_text(SectionField::Offset);
+        self.ui.text_input(cx, ids!(section_offset)).set_text(cx, &offset);
+        self.sync_section(cx);
+        self.view_status(cx, &format!("Section Offset {offset} mm"));
     }
 
     pub(super) fn section_actions(&mut self, cx: &mut Cx, actions: &Actions) {
@@ -266,9 +284,6 @@ impl App {
         }
         for (path, field) in SECTION_FIELDS {
             let input = self.ui.text_input(cx, path);
-            if input.changed(actions).is_some() {
-                self.s.confirm_discard = None;
-            }
             let exit = if input.escaped(actions) {
                 FieldExit::Escape
             } else if let Some((text, _)) = input.returned(actions) {
@@ -295,7 +310,6 @@ impl App {
             input.set_text(cx, &self.s.section.field_text(field));
         }
         if self.ui.button(cx, ids!(section_on_face)).clicked(actions) && self.s.accepts_commands() {
-            self.s.confirm_discard = None;
             if self.s.editor.is_some() {
                 self.status(cx, "Finish the sketch first");
             } else if self.s.section.picking_face {
@@ -308,7 +322,6 @@ impl App {
             }
         }
         if let Some(flipped) = self.ui.check_box(cx, ids!(section_flip)).changed(actions) {
-            self.s.confirm_discard = None;
             self.s.section.flipped = flipped;
             self.sync_section(cx);
             self.view_status(
@@ -615,5 +628,18 @@ mod tests {
         assert_eq!(app.ui.widget(&cx, ids!(status)).text(), "Wireframe");
         app.command(&mut cx, Command::Sketch(SketchCommand::Finish));
         assert!(wire.open());
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn choosing_another_command_ends_the_section_face_pick_before_the_next_canvas_click() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.toggle_section();
+    for command in [Command::Tool(Tool::Measure), Command::View(StandardView::Top),
+        Command::Discard(Discard::New), Command::Sketch(SketchCommand::Tool(SketchTool::Rectangle)), Command::Section] {
+        app.s.section.picking_face = true;
+        app.command(&mut cx, command);
+        assert!(!app.s.section.picking_face, "{command:?}");
     }
 }

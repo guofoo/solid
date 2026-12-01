@@ -310,3 +310,42 @@ pub(super) fn shell_error(e: makepad_csg_graph::Failure, t: f64) -> BuildError {
     }
     BuildError::new(format!("The body could not be hollowed with {t} mm walls. Try a thinner wall."))
 }
+
+// For convex primitives the inward half-spaces bound the cavity. Test them
+// before offsetting: a kernel can trim crossed offset planes into a solid again.
+pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: Option<FacePick>) -> Result<(), BuildError> {
+    let mut normal = open.map(crate::finish::normal).transpose()?;
+    while let Solid::Placed { solid, rotation, .. } = source {
+        let m = crate::placement_matrix([0.; 3], *rotation);
+        normal = normal.map(|n| std::array::from_fn(|i| (0..3).map(|j| m[j][i]*n[j]).sum()));
+        source = solid;
+    }
+    let cap = |axis: usize, sign: f64| normal.is_some_and(|n| sign*n[axis] > 1.-1e-8);
+    let closed = match *source {
+        Solid::Box { size } => (0..3).any(|i| {
+            let walls = if cap(i, 1.) || cap(i, -1.) { 1. } else { 2. };
+            size[i] <= thickness * walls
+        }),
+        Solid::Cylinder { radius, top_radius, height } => {
+            let bottom = if cap(1, -1.) { 0. } else { thickness };
+            let top = height - if cap(1, 1.) { 0. } else { thickness };
+            let slope = (top_radius-radius)/height;
+            let widest = radius + (slope*bottom).max(slope*top);
+            top <= bottom || widest <= thickness * slope.hypot(1.)
+        }
+        _ => false,
+    };
+    if closed { Err(BuildError::new("The wall is too thick to leave a cavity. Reduce its thickness.")) } else { Ok(()) }
+}
+
+/// Compare in a local frame so translating a thin shell does not change the result.
+pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), BuildError> {
+    let origin = source.bounding_box().min;
+    let volume = |mesh: &TriMesh| mesh.triangles.iter().map(|t| {
+        let [a, b, c] = t.map(|i| mesh.vertices[i as usize] - origin);
+        a.dot((b-a).cross(c-a))
+    }).sum::<f64>() / 6.;
+    let material = volume(shell);
+    if material > 0. && material < volume(source) { return Ok(()); }
+    Err(BuildError::new("The shell must leave a cavity and some material. Reduce its thickness."))
+}

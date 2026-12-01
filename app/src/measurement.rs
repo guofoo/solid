@@ -48,6 +48,7 @@ impl PlaneAt {
 
 #[derive(Debug)]
 pub(super) struct Endpoint {
+    body: ItemId,
     revision: u64,
     point: P3,
     face: Option<PlaneAt>,
@@ -109,27 +110,35 @@ impl Measurement {
         Some(guide_sketch(a.point, Vec::new(), vec![[0.; 3]]))
     }
 
-    pub(super) fn overlay(&self) -> Option<(SceneSketch, SceneLabel)> {
+    pub(super) fn overlay(&self) -> Option<(SceneSketch, SceneLabel, Option<SceneSketch>)> {
         let Self::Two(a, b) = self else { return None };
-        let delta = sub(b.point, a.point);
+        let picked = sub(b.point, a.point);
+        let gap = a.face.as_ref().zip(b.face.as_ref()).and_then(|(a, b)| a.parallel_gap(b));
+        // On a single plane the useful quantity is the distance between picks.
+        let (delta, quantity) = match &b.face {
+            Some(face) if !gap.is_some_and(|d| d <= 1e-8) => (
+                scale(face.normal, dot(sub(face.point, a.point), face.normal)),
+                if gap.is_some() { " gap" } else { " to face" },
+            ),
+            _ => (picked, ""),
+        };
         let end = delta.map(|v| v as f32);
         let guide = guide_sketch(a.point, vec![[[0.; 3], end]], vec![[0.; 3], end]);
-        let text = match a.face.as_ref().zip(b.face.as_ref()) {
-            Some((first, second)) => match first.parallel_gap(second) {
-                Some(gap) if gap > 1e-8 => format!("{} mm apart", show_number(gap)),
-                Some(_) => format!("{} mm", show_number(length(delta))),
-                None => format!("{} mm", show_number(second.distance_from(a.point))),
-            },
-            None => format!("{} mm", show_number(length(delta))),
-        };
+        let reference = (length(sub(delta, picked)) > 1e-8).then(|| {
+            let end = picked.map(|v| v as f32);
+            SceneSketch {
+                look: SketchLook::OverlayReference,
+                ..guide_sketch(a.point, vec![[[0.; 3], end]], vec![end])
+            }
+        });
         let label = SceneLabel {
             id: 0,
             at: add(a.point, scale(delta, 0.5)),
             look: LabelLook::Dimension,
-            text,
-            clear_of: Some([a.point, b.point]),
+            text: format!("{} mm{quantity}", show_number(length(delta))),
+            clear_of: Some([a.point, add(a.point, delta)]),
         };
-        Some((guide, label))
+        Some((guide, label, reference))
     }
 }
 
@@ -166,6 +175,7 @@ impl State {
         }
         self.tool = tool;
         if tool != Tool::Select {
+            if !self.picks.is_empty() { self.pick_intent += 1; }
             self.picks.clear();
         }
     }
@@ -178,6 +188,7 @@ impl State {
         let (item, mesh) = self.pickable_body(hit.body)?;
         let matrix = solid_engine::placement_matrix(item.position, item.rotation);
         let mut point = Endpoint {
+            body: hit.body,
             revision: self.doc.revision(),
             point: apply(&matrix, hit.point),
             face: None,
@@ -211,6 +222,18 @@ impl State {
         self.measurement = Measurement::Empty;
     }
 
+    pub(super) fn clear_body_measurement(&mut self, id: ItemId) -> Option<String> {
+        let affected = match &self.measurement {
+            Measurement::Empty => false,
+            Measurement::One(a) => a.body == id,
+            Measurement::Two(a, b) => a.body == id || b.body == id,
+        };
+        affected.then(|| {
+            self.clear_measurement();
+            "Measurement cleared because the measured body changed. Pick the first point to measure".into()
+        })
+    }
+
     pub(super) fn take_stale_measurement(&mut self) -> Option<Measurement> {
         let first = match &self.measurement {
             Measurement::Empty => return None,
@@ -231,7 +254,6 @@ impl App {
     }
 
     pub(super) fn measure_click(&mut self, cx: &mut Cx, hit: Hit) {
-        self.s.confirm_discard = None;
         let message = match self.s.measurement_point(hit) {
             Ok(point) => self.s.measurement.pick(point),
             Err(reason) => reason.into(),
@@ -242,7 +264,6 @@ impl App {
 
     pub(super) fn clear_measurement(&mut self, cx: &mut Cx) {
         self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
-        self.s.confirm_discard = None;
         self.s.clear_measurement();
         self.status(cx, &self.s.measurement.status());
         self.refresh_measure_overlay(cx);
@@ -252,7 +273,8 @@ impl App {
         let mut sketches = self.committed_sketches.clone();
         let mut labels = Vec::new();
         if self.s.measuring() {
-            if let Some((guide, label)) = self.s.measurement.overlay() {
+            if let Some((guide, label, reference)) = self.s.measurement.overlay() {
+                sketches.extend(reference);
                 sketches.push(guide);
                 labels.push(label);
             }

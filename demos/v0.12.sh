@@ -220,6 +220,23 @@ if mode == "hole":
     assert aperture >= 44, f"only {aperture}/48 rays had open air up to the hole rim"
     assert aligned >= 44, f"only {aligned}/48 rays hit the circle at the hole rim"
     print(f"{aperture}/48 open to the rim and {aligned}/48 at the circle outline")
+elif mode == "axis":
+    name, dpi = args[0], int(args[1])
+    pic = png(name)
+    weights = []
+    for y in range((vy + 22)*dpi, (vy + 170)*dpi):
+        # Above the plate, sum the green axis ink across each row, relative to the grid.
+        row = [g-r for r, g, b in (pic(x, y) for x in range((vx+vw//3)*dpi, (vx+2*vw//3)*dpi))]
+        x = row.index(max(row))
+        if row[x] < 22 or not 6 <= x < len(row)-6:
+            continue
+        background = (row[x-5] + row[x+5])/2
+        weights.append(sum(max(0, ink-background) for ink in row[x-3:x+4]))
+    weights.sort()
+    assert len(weights) >= 100*dpi, "green axis missing above the plate"
+    low, high = weights[len(weights)//10], weights[9*len(weights)//10]
+    # 1.4 points of green ink at 75% opacity; allow for the underlying grid.
+    assert 100*dpi <= low <= high <= 135*dpi, f"uneven axis ink at {dpi}x: {low}..{high}"
 elif mode == "guides":
     before, after = png("rectangle-undimensioned"), png("dimensioned-rectangle")
     for i in range(0, len(args), 2):
@@ -366,6 +383,7 @@ expect_status "Opened plate.solid"
 find_view
 park
 frame toolbar
+pixels axis toolbar 1 || fail "green axis weight"
 rc ui find role=button | awk -v row_y="$FIRST_ROW_Y" '
     BEGIN { row = "^[0-9]+," row_y "$" }
     {
@@ -417,6 +435,22 @@ frame section-dragged
 set -- $(pixels cap section-before) $(pixels cap section-dragged)
 [ "$1" -gt 2000 ] && [ "$3" -gt 2000 ] && [ "$2" -gt $(( $4 + 15 )) ] || fail "cut did not follow the offset: $*"
 echo "ok   Section arrow moved Front from 0 to $live_offset mm while held, with cap following"
+
+CHECK="Escape restores the section at the start of the drag"
+set -- $(pixels arrow section-dragged)
+rc mouse k=down x="$1" y="$2" wait=1 >/dev/null
+rc mouse k=move x=$(($1 + 40)) y=$(($2 - 20)) wait=1 >/dev/null
+[ "$(field 1)" != "$live_offset" ] || fail "second drag did not move the offset"
+frame section-before-escape
+rc key c=Escape wait=1 >/dev/null
+[ "$(field 1)" = "$live_offset" ] || fail "Escape left the offset at $(field 1), expected $live_offset"
+rc mouse k=move x=$(($1 + 64)) y=$(($2 - 32)) wait=1 >/dev/null
+rc mouse k=up x=$(($1 + 64)) y=$(($2 - 32)) wait=1 >/dev/null
+[ "$(field 1)" = "$live_offset" ] || fail "release resumed the cancelled drag"
+park
+frame section-restored
+[ "$(pixels cap section-restored)" = "$(pixels cap section-dragged)" ] || fail "Escape did not restore the cut"
+echo "ok   Escape restored the cut and its offset through pointer release"
 
 CHECK="section on an oblique face"
 press "On Face"
@@ -482,4 +516,17 @@ expect_status "Saved $FILE"
 cmp "$FILE" "$OUT/before-looking.solid" || fail "view changes altered the saved document"
 stop_app
 echo "ok   no undo step or modified title, saved document byte for byte the same"
+
+CHECK="the slightly tilted plate axis has even weight at both pixel scales"
+FILE="$ROOT/samples/plate.solid"
+for dpi in 1 2; do
+    MAKEPAD_WINDOW="1320x820@${dpi}" start_app
+    expect_status "Opened plate.solid"
+    find_view
+    park
+    frame "plate-axis-${dpi}x"
+    pixels axis "plate-axis-${dpi}x" "$dpi" || fail "$CHECK at ${dpi}x"
+    stop_app
+done
+echo "ok   the plate axis has even weight at 1x and 2x"
 echo PASS

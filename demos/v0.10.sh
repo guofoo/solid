@@ -557,7 +557,7 @@ expect_status "Sweep 1: Sketch 1 along Sketch 2"
 expect "the object list" "Sweep 1, >Sketch 1, >Sketch 2" tree
 expect "the sweep's name" "Sweep 1" field 0
 expect_volume_near "$V_HANDLE" 1
-expect_size "32 x 32 x 4 mm"
+expect_size "about 32 x 32 x 4 mm"
 HANDLE=$(any_volume)
 press Iso
 press Fit
@@ -610,7 +610,7 @@ press Loft
 expect_status "Loft 1: 2 sections: Sketch 3, Sketch 4"
 expect "the object list" "Sweep 1, >Sketch 1, >Sketch 2, Loft 1, >Sketch 3, >Sketch 4" tree
 expect_volume_near "$V_FUNNEL" 1
-expect_size "20 x 40 x 20 mm"
+expect_size "about 20 x 40 x 20 mm"
 FUNNEL=$(any_volume)
 press Fit
 press Select
@@ -678,7 +678,7 @@ press "Finish Sketch"
 expect_status "Sketch 2: 1 path, no closed outline"
 press "Sweep 1"
 expect_volume_near "$V_HANDLE30" 1
-expect_size "32 x 42 x 4 mm"
+expect_size "about 32 x 42 x 4 mm"
 press Fit
 press Select
 view_click 0 -480
@@ -691,11 +691,11 @@ CHECK="9 undo and redo"
 press Undo
 press "Sweep 1"
 expect_volume_near "$V_HANDLE" 1
-expect_size "32 x 32 x 4 mm"
+expect_size "about 32 x 32 x 4 mm"
 press Redo
 press "Sweep 1"
 expect_volume_near "$V_HANDLE30" 1
-expect_size "32 x 42 x 4 mm"
+expect_size "about 32 x 42 x 4 mm"
 expect "the object list" "$TREE_ALL" tree
 press "Loft 1"
 expect_volume_near "$V_FUNNEL" 1
@@ -750,10 +750,10 @@ expect "the title" "parts.solid - Solid" title
 expect "the object list" "$TREE_ALL" tree
 press "Sweep 1"
 expect_volume_near "$V_HANDLE30" 1
-expect_size "32 x 42 x 4 mm"
+expect_size "about 32 x 42 x 4 mm"
 press "Loft 1"
 expect_volume_near "$V_FUNNEL" 1
-expect_size "20 x 40 x 20 mm"
+expect_size "about 20 x 40 x 20 mm"
 press "Extrude 1"
 expect "the extrusion's fields" "Extrude 1|20|5" fields 0 2
 expect_volume_near "$V_BOSS" 2
