@@ -3,9 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-01): v0.1 to v0.5 and v0.7 to v0.10 are done and tagged. v0.6 "Exact" waits for
-the owner's kernel decision. The owner asked the architect to pick the order from here
-(decision N-018).**
+**Status (2026-12-01): v0.1 to v0.5 and v0.7 to v0.10 are done and tagged, with fix releases up to
+v0.10.3. v0.6 "Exact" waits for the owner's kernel decision. What comes next should follow what
+the owner and stakeholders say after using it (the proposal below is from two by-hand sessions).**
 
 ## How this roadmap works
 
@@ -173,6 +173,20 @@ Demo script: a bent handle swept from a circle; a funnel lofted from a square to
 tapered boss; a dimension of the path changed and the handle following.
 
 ## Next
+
+### v0.11 "First feedback" (proposed)
+
+Timebox: 1 to 2 days. What two engineers looked for and did not find when they used v0.10 by
+hand as a SolidWorks user would. To be reordered by what the owner and stakeholders ask for.
+
+- Pattern or mirror a hole or a cut, not only a body.
+- A Hole at a typed position, or concentric with a round face; move it afterwards.
+- The sketch view without perspective, so a body under the sketch lines up with it.
+- Outlines that touch (a circle tangent to its plate's side) extrude.
+- One Sketch Fillet for several corners with one radius.
+- Dimension lines and arrows. Measure from a point to a face.
+- Pick or drag the section plane. Back, Bottom and Left views.
+- Icons on the toolbar (the old project has 103 of its own to borrow).
 
 ### v0.6 "Exact": exact geometry and STEP
 
