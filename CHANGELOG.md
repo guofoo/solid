@@ -2,6 +2,54 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.7.1: the review's fixes (2026-12-01)
+
+An independent review of everything written since v0.1.1 found 26 faults, 22 of them shown with
+a failing test, none on a demo path. Sixteen are fixed here, each with a test; the ones inside
+the sketch are fixed in v0.8. All seven demo scripts pass on a release build.
+
+**Fixed: losing work**
+- Export can no longer write over the document it reads, or over any `.solid` document ("The STL
+  output is the open document. Choose another file.").
+- Save no longer destroys another file that happens to have the name of its temporary file.
+- A file whose id counters are too large to be written back is refused on open.
+- A part with a long history (2,000 features, each one level of nesting) opens, builds and
+  saves; before, a deep enough tree could overflow the stack. Beyond 2,048 levels a file is
+  refused with a clear message.
+
+**Fixed: wrong geometry without a word**
+- A hole always starts on the body's surface. After the body below is resized, a blind hole
+  no longer turns into a sealed void; if its axis no longer meets the body, the build says so.
+- Shell opens only the flat region you picked (two cubes in one body: one top open, not both),
+  and two different picks no longer share one cached result.
+- A sketch whose outlines overlap or cross is refused for Extrude and Revolve ("two outlines
+  overlap") instead of building double material.
+- Extrude Cut goes into the side that has material under the sketch's own outline, not the
+  side where the body's middle is (a pocket on a low ledge beside a tall post).
+- An STL that would lose triangles to rounding far from the origin is refused.
+- A shallow tray shells (a 3 mm deep box with 2 mm walls and the top open).
+
+**Fixed: behaviour**
+- While a body rebuilds, its measure line reads "updating..." instead of the old volume.
+- A click over a dimension label while drawing is a drawing click (it used to throw away the
+  outline in progress).
+- Fit finds a finished sketch in a document with no bodies.
+- Switching tool while a button is held no longer moves a body afterwards.
+- The Size field reads "2,5 x 4,5".
+- A rebuild that has been overtaken stops at once instead of finishing its remaining bodies.
+
+**Known problems**
+- Not seen on the window: these fixes were checked by unit tests and by the seven demo
+  scripts, not walked by hand. The next version's window check covers them.
+- By design, not changed: a size typed into a feature is recorded even when the engine then
+  refuses it (the row reads "(failed)", the last good body stays, Undo takes it back); a Hole
+  is placed on the nearest whole millimetre; a line can be tangent to an arc's circle beyond
+  the arc's ends.
+- Suspected, not confirmed: opening a sketch with thousands of free points may be slow or use
+  much memory; a build finishing while you type in a field may reset the field.
+- Very large id counters: fixed on every path the window uses; a program calling the document
+  directly at the last possible id can still make an edit that Save then refuses.
+
 ## v0.7 "Patterns and mirror" (2026-12-01)
 
 The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.7.sh` sketches half a
