@@ -9,9 +9,10 @@ const PLANES: [(Plane3, &str); 3] = [(Plane3::Yz, "yz"), (Plane3::Xz, "xz"), (Pl
 
 pub(super) fn write(out: &mut String, kind: &Kind) {
     let axis_tag = |axis| AXES.iter().find(|&&(value, _)| axis == value).unwrap().1;
+    // Whole-body copies retain their original payload. Only feature mode needs a flag.
+    let mode = if kind.whole_body() == Some(false) { r#""whole_body": false, "# } else { "" };
     let _ = match kind {
         Kind::Pattern {
-            whole_body,
             source,
             pattern:
                 PatternKind::Linear {
@@ -19,15 +20,15 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                     spacing,
                     count,
                 },
+            ..
         } => {
             writeln!(
                 out,
-                r#"      "pattern": {{"source": {source}, "whole_body": {whole_body}, "type": "linear", "axis": "{}", "spacing": {spacing:?}, "count": {count}}},"#,
+                r#"      "pattern": {{"source": {source}, {mode}"type": "linear", "axis": "{}", "spacing": {spacing:?}, "count": {count}}},"#,
                 axis_tag(*axis)
             )
         }
         Kind::Pattern {
-            whole_body,
             source,
             pattern:
                 PatternKind::Circular {
@@ -36,19 +37,20 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                     angle,
                     count,
                 },
+            ..
         } => {
             writeln!(
                 out,
-                r#"      "pattern": {{"source": {source}, "whole_body": {whole_body}, "type": "circular", "axis": "{}", "center": {center:?}, "angle": {angle:?}, "count": {count}}},"#,
+                r#"      "pattern": {{"source": {source}, {mode}"type": "circular", "axis": "{}", "center": {center:?}, "angle": {angle:?}, "count": {count}}},"#,
                 axis_tag(*axis)
             )
         }
         Kind::Mirror {
-            whole_body,
             source,
             plane,
             offset,
             keep,
+            ..
         } => {
             let tag = PLANES
                 .iter()
@@ -57,7 +59,7 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                 .1;
             writeln!(
                 out,
-                r#"      "mirror": {{"source": {source}, "whole_body": {whole_body}, "plane": "{tag}", "offset": {offset:?}, "keep": {keep}}},"#
+                r#"      "mirror": {{"source": {source}, {mode}"plane": "{tag}", "offset": {offset:?}, "keep": {keep}}},"#
             )
         }
         _ => unreachable!("only pattern and mirror payloads"),

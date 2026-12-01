@@ -275,14 +275,20 @@ impl State {
         let hole_sources: std::collections::HashSet<_> = self.doc.items().iter().filter_map(|i| match i.kind {
             Kind::Hole { source, .. } => Some(source), _ => None,
         }).collect();
+        let selected_source = match self.selection.as_slice() {
+            [id] => self.doc.item(*id).and_then(|i| match i.kind {
+                Kind::Hole { source, .. } => Some(source), _ => None,
+            }),
+            _ => None,
+        };
         let bodies = self
             .doc
             .items()
             .iter()
-            .filter(|i| !deep.contains(&i.id) || self.selection.contains(&i.id) || self.selection.iter().any(|&id| matches!(self.doc.item(id).map(|i| &i.kind), Some(Kind::Hole { source, .. }) if *source == i.id)))
-            // Primitive sizes and volumes are immediate. Only the selected inputs need
-            // meshes of their own for surface area and centre of mass.
-            .filter(|i| self.doc.parent_of(i.id).is_some() && (i.shape().is_none() || self.selection.contains(&i.id) || hole_sources.contains(&i.id)))
+            .filter(|i| !deep.contains(&i.id) || self.selection.contains(&i.id) || selected_source == Some(i.id))
+            // Input faces supply Hole coordinates even when the input is a primitive.
+            .filter(|i| self.doc.parent_of(i.id).is_some()
+                && (i.shape().is_none() || self.selection.contains(&i.id) || hole_sources.contains(&i.id)))
             .filter_map(|i| Some((i.id, self.doc.solid_of(i.id)?)))
             .collect();
         self.nested_builds.prepare(bodies, |id| {
