@@ -157,6 +157,17 @@ Timebox: 1 day. Started on 2026-12-01.
 Demo script: cut the shelled box and the bracket with its pocket and hole by a section plane;
 switch to wireframe and back; measure the pocket's depth and the wall's thickness.
 
+### v0.10 "Sweep, loft and draft"
+
+Timebox: 1 day. Started on 2026-12-01.
+
+- Sweep a profile along a path drawn as an open chain of lines and arcs.
+- Loft between profiles on parallel planes.
+- Draft on an extrusion.
+
+Demo script: a bent handle swept from a circle; a funnel lofted from a square to a circle; a
+tapered boss; change the path and watch the handle follow.
+
 ### v0.6 "Exact": exact geometry and STEP
 
 Waits for the owner. A trial on 2026-12-01 (`DECISIONS.md`, "The kernel") found that the kernel
@@ -173,7 +184,8 @@ reads or writes STEP**. The proposal is to split this version in two:
 - **App basics**: autosave and crash recovery, recent files, preferences, units, shortcuts,
   command search, several documents in tabs.
 - **Viewing**: hidden-line display, several section planes, appearances.
-- **More features**: draft, sweep, loft, reference planes and axes, threads, text, the rollback bar.
+- **More features**: reference planes and axes, threads, text, the rollback bar, twist and
+  guide curves for sweeps, a helix.
 - **More sketching**: trim, offset, mirror, polygons, ellipses, splines, dimension arrows.
 - **Assemblies**: parts placed in an assembly, mates, interference check.
 - **Drawings**: 2D views of a part with dimensions, PDF and DXF output.
