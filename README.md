@@ -36,12 +36,12 @@ cargo build --release --offline -p solid     # needs the Makepad checkout at ../
 Five minutes, no script:
 
 1. **Sketch Top**, **Rectangle**, two clicks, **Finish Sketch**, **Extrude**. Type a new Height.
-2. Click the top face of the body, **Sketch on Face**, **Circle**, **Finish Sketch**; select the
-   sketch and the body, **Extrude Cut**.
-3. Click an edge, **Fillet**. Click a face, **Shell**.
-4. Double-click the first sketch in the list, **Pick**, click a side, **Dimension**, type a
-   value: the body follows.
-5. **Section** to look inside. **Measure** two faces.
+2. With **Select**, click the top face of the body, then **Sketch on Face**, **Circle**, two
+   clicks, **Finish Sketch**. The sketch is selected: Shift-click the body, **Extrude Cut**.
+3. Click an edge, **Fillet**. Add a **Box**, click its top face, **Shell**.
+4. Select the first sketch in the list, **Edit Sketch**, **Pick**, click a side, **Dimension**,
+   type a value, **Finish Sketch**: the body follows.
+5. **Section** to look inside. **Measure**, then click two faces.
 
 [CHANGELOG.md](CHANGELOG.md) has a how-to for each version's features and the known problems.
 
