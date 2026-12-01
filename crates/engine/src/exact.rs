@@ -32,6 +32,10 @@ impl From<graph::BrepFailure> for BuildError {
 }
 
 impl Exact {
+    pub(crate) fn waiting_for_cpu(&self) -> Arc<std::sync::atomic::AtomicBool> {
+        self.worker.waiting_for_cpu()
+    }
+
     pub(crate) fn retain(&mut self, oldest: u64) {
         self.meshes.retain(|_, (_, batch)| *batch >= oldest);
     }

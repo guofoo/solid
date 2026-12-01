@@ -121,6 +121,7 @@ pub struct Engine {
 /// What the worker and its callers both read.
 #[derive(Default)]
 struct Shared {
+    waiting_for_cpu: Arc<std::sync::atomic::AtomicBool>,
     /// The step keys of the bodies the worker keeps, with what each step's written selections
     /// took ([`BrepEngine::taken`]).
     held: Mutex<HashMap<Key, Held>>,
@@ -173,6 +174,11 @@ impl Shared {
 }
 
 impl Engine {
+    /// Admission state outlives a retired worker. A caller can avoid adding
+    /// more waiting threads while the same CPU budget is still exhausted.
+    pub fn waiting_for_cpu(&self) -> Arc<std::sync::atomic::AtomicBool> {
+        self.shared.waiting_for_cpu.clone()
+    }
     pub fn entities_cancellable(&self, steps: Vec<BrepStep>, cancelled: Option<&dyn Fn() -> bool>) -> Result<(Vec<BrepEntity>, Vec<BrepEntity>), BrepFailure> {
         match self.ask(steps, Want::Entities, cancelled)? {
             Answer::Entities(e, f) => Ok((e, f)),
@@ -563,7 +569,9 @@ impl Worker {
         if job.cancel.is_cancelled() {
             return Served::Answer(Err(BrepFailure { step: None, lost: None, message: BrepError::Cancelled.to_string() }));
         }
+        self.shared.waiting_for_cpu.store(true, Ordering::Release);
         let _permit = Permit::admit(job.class, &self.shared);
+        self.shared.waiting_for_cpu.store(false, Ordering::Release);
         self.failing = None;
         // A call that failed or unwound leaves no half-made body: a step's body is kept once
         // it is whole, and the next step or read renews the kernel it left.

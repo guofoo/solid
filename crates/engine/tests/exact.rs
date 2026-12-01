@@ -895,3 +895,43 @@ fn a_circle_crossing_either_way_fills_and_extrudes_the_same_notch() {
         assert!(body.exact && (body.volume - 3.*area).abs()<1e-5);
     }
 }
+
+#[test]
+fn an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker() {
+    const NAME: &str = "an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker";
+    if std::env::var_os("SOLID_TEST_TIMEOUT_CHILD").is_none() {
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", NAME]).env("SOLID_TEST_TIMEOUT_CHILD","1").status().unwrap();
+        assert!(status.success()); return;
+    }
+    use makepad_cpu_budget as cpu;
+    use std::{thread,time::{Duration,Instant},sync::mpsc};
+    let (tx,rx) = mpsc::channel();
+    let mut gates = Vec::new();
+    for _ in 0..cpu::background_limit() {
+        let (release,wait) = mpsc::channel();
+        let tx = tx.clone();
+        let h = thread::spawn(move || {
+            let permit = cpu::admit(cpu::BACKGROUND,cpu::APP,"test");
+            tx.send(()).unwrap();
+            let _ = wait.recv_timeout(Duration::from_secs(20));
+            cpu::release(permit);
+        });
+        gates.push((release,h));
+    }
+    for _ in &gates { rx.recv_timeout(Duration::from_secs(5)).unwrap(); }
+    cpu::set_thread_class(cpu::BACKGROUND);
+    let mut engine = MeshEngine::new();
+    assert!(!engine.build(&block()).unwrap().exact);
+    let start = Instant::now();
+    let notch = Solid::Extrude { profile: Profile { outlines: vec![
+        Outline::Rect { center: [0.;2], size: [10.;2] },
+        Outline::Circle { center: [5.,0.], radius: 2. },
+    ] }, plane: Plane::Xy, height: 3., both: false };
+    let reason = engine.build(&notch).unwrap_err();
+    let elapsed = start.elapsed();
+    for (release,h) in gates { release.send(()).unwrap(); h.join().unwrap(); }
+    assert!(reason.message.contains("timed out") && elapsed < Duration::from_secs(1), "{reason}, {elapsed:?}");
+    thread::sleep(Duration::from_millis(50));
+    assert!(engine.build(&notch).unwrap().exact);
+}
