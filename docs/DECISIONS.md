@@ -23,6 +23,11 @@ row here keeps them.
 | N-015 | 2026-11-30 | A sketch is closed outlines only (rectangle, circle, path) until v0.5 brings constraints. | Architect | Closed by construction means no outline detection and no solver now. v0.5 will rework the sketch's insides. |
 | N-016 | 2026-11-30 | The move and rotate handles sit at the middle of the selected bodies' bounds, and a turn is about that point. | Architect | Found on the window in v0.2: a combination's own origin is the world origin, so its handles were drawn away from the body. |
 | N-017 | 2026-11-30 | After v0.3 the order of the next versions waits for the owner's and stakeholders' feedback on what has been shown. | Architect | "Features are added as needed." v0.3 completes the core workflow; what comes next should follow what people ask for. |
+| N-018 | 2026-12-01 | v0.4 "Finish" goes next, and after it the architect picks the order and keeps going without waiting. | Owner | "Go v0.4 and continue running next steps based on your architecture opinion." Replaces the wait in N-017. |
+| N-019 | 2026-12-01 | A picked edge or face is remembered as a point on it (and a face's normal) in its body's own frame. A feature rounds the edge nearest that point when it rebuilds. | Architect | The mesh engine has no lasting names for faces and edges. A point survives small edits below it; after a large one it can land on a different edge. Exact names come with the exact kernel (v0.6). |
+| N-020 | 2026-12-01 | A fillet, chamfer, shell or hole is an item over its body (N-014) and takes over the body's position, rotation, colour and visibility. Delete removes the whole part; Remove Feature takes only the feature out. | Architect | Picked points stay valid, moving a finished part rebuilds nothing, and Delete keeps meaning "what I selected goes". |
+| N-021 | 2026-12-01 | A sketch on a face is an ordinary sketch placed on the face when it is made. It does not follow the body afterwards. | Architect | Following needs lasting face names (N-019). Placing costs nothing new in the document. |
+| N-022 | 2026-12-01 | Cut from v0.4: the rollback bar. Suppress covers the four new features only. | Architect | The tree is "inputs under their result", not a timeline; a rollback bar needs its own design and nobody has asked for it yet. |
 
 ## The kernel (background to N-004)
 
