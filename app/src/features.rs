@@ -178,7 +178,7 @@ impl State {
         }
         let next = if self.doc.parent_of(e.id).is_some() {
             "Its feature uses this sketch"
-        } else if !e.face_snaps.is_empty() || self.sketch_shares_face_plane(e.id, s.plane) {
+        } else if !e.face_snaps.is_empty() || self.sketch_on_existing_face(e.id, s) {
             "Extrude makes a separate body. Shift-click a body first to add or cut"
         } else {
             "Extrude makes a body from it"

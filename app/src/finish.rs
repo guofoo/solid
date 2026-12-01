@@ -272,18 +272,31 @@ impl State {
         Some(format!("Created {}", self.doc.item(id)?.name))
     }
 
-    pub(super) fn sketch_shares_face_plane(&self, id: ItemId, plane: solid_engine::Plane) -> bool {
+    pub(super) fn sketch_on_existing_face(&self, id: ItemId, sketch: &solid_model::Sketch) -> bool {
+        use solid_engine::Curve;
         use solid_viewport::math::{to_local_dir, to_local_point};
-        let frame = features::sketch_plane(features::world_matrix(&self.doc, id), plane);
+        let Some(curve) = sketch.outlines.first().and_then(|(_, edges)| edges.first())
+            .and_then(|edge| dimensions::lookup(&sketch.curves, *edge)) else { return false };
+        let (p, offset) = match curve {
+            Curve::Line { a, .. } => (a, 0.),
+            Curve::Arc { start, .. } => (start, 0.),
+            Curve::Circle { center, radius } => (center, radius),
+        };
+        let Some([u, v]) = dimensions::lookup(&sketch.points, p) else { return false };
+        let frame = features::sketch_plane(features::world_matrix(&self.doc, id), sketch.plane);
+        let sample = add(frame.origin, add(scale(frame.u, u + offset), scale(frame.v, v)));
         let normal = cross(frame.u, frame.v);
         self.doc.roots().into_iter().any(|root| {
             let Some(body) = self.bodies.get(&root.id).filter(|b| b.current) else { return false };
             let m = placement_matrix(root.position, root.rotation);
-            let n = to_local_dir(&m, normal);
-            let origin = to_local_point(&m, frame.origin);
+            let at = FacePick { point: to_local_point(&m, sample), normal: to_local_dir(&m, normal) };
             let scale = body.mesh.min.into_iter().chain(body.mesh.max).map(f32::abs).fold(1., f32::max);
-            body.mesh.face_info.iter().any(|f| f.normal.is_some_and(|v| dot(n, v) > 1. - 1e-10) &&
-                dot(sub(f.middle, origin), n).abs() <= f64::from(4. * f32::EPSILON * scale))
+            let tolerance = f64::from(4. * f32::EPSILON * scale);
+            if (0..3).any(|i| at.point[i] < f64::from(body.mesh.min[i]) - tolerance ||
+                              at.point[i] > f64::from(body.mesh.max[i]) + tolerance) { return false; }
+            body.mesh.hole_entry(at).is_some_and(|(face, entry)|
+                dot(sub(entry.point, at.point), at.normal).abs() <= tolerance &&
+                body.mesh.face_info[face as usize].normal.is_some_and(|n| dot(n, at.normal) > 1. - 1e-10))
         })
     }
 
