@@ -353,7 +353,7 @@ for p in "650 430" "859 430" "859 360" "720 360" "720 290" "650 290"; do
     set -- $p
     view_click "$1" "$2"
     corners=$((corners + 1))
-    expect_status "Line 0 mm, $corners corners"
+    expect_status "Line 0 mm, $corners corner$([ "$corners" -eq 1 ] || printf s)"
 done
 view_click 650 430
 expect_status "Added closed outline"

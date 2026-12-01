@@ -41,9 +41,11 @@ script_mod! {
         padding: Inset{left: 8 right: 8 top: 6 bottom: 6}
         draw_bg.color: #xeef0f4
     }
+    // Both versions of the second row reserve the same space above the viewport.
+    let SecondBar = Bar{height: 40 spacing: 2}
     let Sep = SolidView{
         width: 1 height: 20
-        margin: Inset{left: 6 right: 6 top: 0 bottom: 0}
+        margin: Inset{left: 4 right: 4 top: 0 bottom: 0}
         draw_bg.color: #xc9d0da
     }
     let Line = SolidView{width: Fill height: 1 draw_bg.color: #xd0d6de}
@@ -81,15 +83,6 @@ script_mod! {
                         undo := Button{text: "Undo"}
                         redo := Button{text: "Redo"}
                         Sep{}
-                        add_box := Button{text: "Box"}
-                        add_cylinder := Button{text: "Cylinder"}
-                        add_sphere := Button{text: "Sphere"}
-                        add_cone := Button{text: "Cone"}
-                        add_torus := Button{text: "Torus"}
-                        combine_union := Button{text: "Union"}
-                        combine_cut := Button{text: "Cut"}
-                        combine_intersect := Button{text: "Intersect"}
-                        Sep{}
                         tool_select := Button{text: "Select"}
                         tool_move := Button{text: "Move"}
                         tool_rotate := Button{text: "Rotate"}
@@ -103,7 +96,27 @@ script_mod! {
                         view_right := Button{text: "Right"}
                         view_iso := Button{text: "Iso"}
                     }
-                    sketch_bar := Bar{
+                    feature_bar := SecondBar{
+                        add_box := Button{text: "Box"}
+                        add_cylinder := Button{text: "Cylinder"}
+                        add_sphere := Button{text: "Sphere"}
+                        add_cone := Button{text: "Cone"}
+                        add_torus := Button{text: "Torus"}
+                        Sep{}
+                        sketch_front := Button{text: "Sketch Front"}
+                        sketch_top := Button{text: "Sketch Top"}
+                        sketch_right := Button{text: "Sketch Right"}
+                        edit_sketch := Button{text: "Edit Sketch"}
+                        Sep{}
+                        extrude := Button{text: "Extrude"}
+                        extrude_cut := Button{text: "Extrude Cut"}
+                        revolve := Button{text: "Revolve"}
+                        Sep{}
+                        combine_union := Button{text: "Union"}
+                        combine_cut := Button{text: "Cut"}
+                        combine_intersect := Button{text: "Intersect"}
+                    }
+                    sketch_bar := SecondBar{
                         visible: false
                         sketch_line := Button{text: "Line"}
                         sketch_rectangle := Button{text: "Rectangle"}
@@ -127,19 +140,6 @@ script_mod! {
                                 Heading{text: "Objects"}
                             }
                             object_list := mod.widgets.ObjectList{}
-                            Bar{
-                                sketch_front := Button{text: "Sketch Front"}
-                                sketch_top := Button{text: "Sketch Top"}
-                            }
-                            Bar{
-                                sketch_right := Button{text: "Sketch Right"}
-                                edit_sketch := Button{text: "Edit Sketch"}
-                            }
-                            Bar{
-                                extrude := Button{text: "Extrude"}
-                                extrude_cut := Button{text: "Extrude Cut"}
-                                revolve := Button{text: "Revolve"}
-                            }
                         }
                         VLine{}
                         viewport := mod.widgets.SolidViewport{}
@@ -713,7 +713,9 @@ impl App {
 
     fn refresh_panels(&mut self, cx: &mut Cx) {
         let s = &self.s;
-        self.ui.view(cx, ids!(sketch_bar)).set_visible(cx, s.editor.is_some());
+        let sketching = s.editor.is_some();
+        self.ui.view(cx, ids!(feature_bar)).set_visible(cx, !sketching);
+        self.ui.view(cx, ids!(sketch_bar)).set_visible(cx, sketching);
         // The object list.
         self.ui.object_list(cx, ids!(object_list)).set_rows(cx, s.tree_rows());
 
@@ -1374,8 +1376,12 @@ mod tests {
             });
             app.handle_actions(cx, &actions);
         };
+        assert!(app.ui.widget(&cx, ids!(feature_bar)).visible());
+        assert!(!app.ui.widget(&cx, ids!(sketch_bar)).visible());
         press(&mut cx, &mut app, ids!(sketch_front));
         assert!(app.ui.solid_viewport(&cx, ids!(viewport)).in_sketch());
+        assert!(!app.ui.widget(&cx, ids!(feature_bar)).visible());
+        assert!(app.ui.widget(&cx, ids!(sketch_bar)).visible());
         let a = app.s.selection[0];
         assert!(!app.s.tree_rows()[0].visibility_box);
         press(&mut cx, &mut app, ids!(add_box));
@@ -1393,6 +1399,7 @@ mod tests {
         assert_eq!(app.ui.label(&cx, ids!(size_heading)).text(), "Front (XY)");
         assert_eq!(app.ui.label(&cx, ids!(measure)).text(), "1 closed outline, area 48 mm2");
         assert!(!app.ui.widget(&cx, ids!(colour_row)).visible());
+        assert!(app.ui.widget(&cx, ids!(feature_bar)).visible());
         assert!(!app.ui.widget(&cx, ids!(sketch_bar)).visible());
         press(&mut cx, &mut app, ids!(extrude));
         let f = app.s.selection[0];
@@ -1521,13 +1528,24 @@ mod tests {
         let (mut cx, mut app) = widget_tree_without_a_window();
         let save_as = app.ui.button(&cx, ids!(save_as)).widget_uid();
         let tree = cx.widget_tree();
-        let toolbar = tree.widget(tree.parent_of(save_as).unwrap());
-        let mut names = Vec::new();
-        toolbar.children(&mut |_, child| {
-            if child.borrow::<Button>().is_some() { names.push(child.text()); }
-        });
-        assert!(names.windows(2).any(|w| w == ["Save As", "Export STL"]));
-        assert!(names.windows(4).any(|w| w == ["Torus", "Union", "Cut", "Intersect"]));
+        let names = |row: WidgetRef| {
+            let mut names = Vec::new();
+            row.children(&mut |_, child| {
+                if child.borrow::<Button>().is_some() { names.push(child.text()); }
+            });
+            names
+        };
+        assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
+            "New", "Open", "Save", "Save As", "Export STL", "Undo", "Redo",
+            "Select", "Move", "Rotate", "Duplicate", "Delete", "Fit", "Front", "Top", "Right", "Iso",
+        ]);
+        assert_eq!(names(app.ui.widget(&cx, ids!(feature_bar))), [
+            "Box", "Cylinder", "Sphere", "Cone", "Torus", "Sketch Front", "Sketch Top", "Sketch Right",
+            "Edit Sketch", "Extrude", "Extrude Cut", "Revolve", "Union", "Cut", "Intersect",
+        ]);
+        assert_eq!(names(app.ui.widget(&cx, ids!(sketch_bar))), [
+            "Line", "Rectangle", "Circle", "Pick", "Finish Sketch",
+        ]);
         for (path, label) in [
             (ids!(combine_union), "Union"), (ids!(combine_cut), "Cut"),
             (ids!(combine_intersect), "Intersect"), (ids!(export_stl), "Export STL"),

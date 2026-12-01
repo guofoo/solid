@@ -164,11 +164,12 @@ impl Drawing {
                 format!("Rectangle {} x {} mm", n((p[0] - a[0]).abs()), n((p[1] - a[1]).abs()))
             }
             SketchTool::Circle => format!("Circle radius {} mm", n(distance(a, p))),
-            SketchTool::Line => format!(
-                "Line {} mm, {} corners",
-                n(distance(*self.corners.last().unwrap(), p)),
-                self.corners.len()
-            ),
+            SketchTool::Line => {
+                let count = self.corners.len();
+                let noun = if count == 1 { "corner" } else { "corners" };
+                let length = n(distance(*self.corners.last().unwrap(), p));
+                format!("Line {length} mm, {count} {noun}")
+            }
             SketchTool::Pick => unreachable!(),
         }
     }
@@ -345,6 +346,14 @@ mod tests {
             assert_eq!(d.click([4., 6.], 1.), Effect::Add(outline));
             assert!(d.corners.is_empty());
         }
+    }
+    #[test]
+    fn line_status_uses_singular_for_the_first_corner() {
+        let mut d = Drawing::default();
+        d.click([1., 2.], 1.);
+        assert_eq!(d.status(), "Line 0 mm, 1 corner");
+        d.click([4., 6.], 1.);
+        assert_eq!(d.status(), "Line 0 mm, 2 corners");
     }
     #[test]
     fn a_line_closes_on_return_or_its_first_corner_and_backspace_retracts_one_corner() {
