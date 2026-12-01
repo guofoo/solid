@@ -1,0 +1,449 @@
+//! Document decisions for combinations and their display in the window.
+
+use super::{measure_text, object_list::ObjectRow, show_number, view_mesh, BuiltBody, State};
+use solid_engine::{Job, Mesh, Solid};
+use solid_model::{CombineMode, Document, Item, ItemId, Kind};
+use std::sync::Arc;
+
+pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
+    while let Some(parent) = doc.parent_of(id) {
+        id = parent;
+    }
+    doc.item(id)
+}
+
+impl State {
+    /// Preserve pick order: the document uses the first selected root as the base.
+    pub(super) fn view_selection(&self) -> (Vec<ItemId>, Vec<ItemId>) {
+        let mut selected = Vec::new();
+        let mut marked = Vec::new();
+        for &id in &self.selection {
+            if let Some(root) = root_of(&self.doc, id).filter(|root| root.visible) {
+                if root.id == id {
+                    selected.push(id);
+                } else if !marked.contains(&root.id) {
+                    marked.push(root.id);
+                }
+            }
+        }
+        (selected, marked)
+    }
+
+    pub(super) fn combine_selected(&mut self, mode: CombineMode) -> String {
+        let (roots, _) = self.view_selection();
+        let Some(id) = self.doc.combine(mode, &roots) else {
+            return "Select two or more bodies: the first one selected is the base".into();
+        };
+        self.selection = vec![id];
+        let name = &self.doc.item(id).unwrap().name;
+        if mode == CombineMode::Cut {
+            let base = &self.doc.item(roots[0]).unwrap().name;
+            let tools = roots.len() - 1;
+            let noun = if tools == 1 { "body" } else { "bodies" };
+            format!("{name}: {base} minus {tools} {noun}")
+        } else {
+            format!("{name} of {} bodies", roots.len())
+        }
+    }
+
+    pub(super) fn tree_rows(&self) -> Vec<ObjectRow> {
+        let mut rows = Vec::with_capacity(self.doc.items().len());
+        let mut pending: Vec<_> = self.doc.roots().into_iter().rev().map(|root| (root, 0)).collect();
+        while let Some((item, depth)) = pending.pop() {
+            rows.push(ObjectRow {
+                id: item.id,
+                name: if self.failures.contains_key(&item.id) {
+                    format!("{} (failed)", item.name)
+                } else {
+                    item.name.clone()
+                },
+                depth,
+                color: item.color,
+                visible: item.visible,
+                selected: self.selection.contains(&item.id),
+            });
+            pending.extend(
+                self.doc
+                    .inputs_of(item.id)
+                    .into_iter()
+                    .rev()
+                    .map(|input| (input, depth + 1)),
+            );
+        }
+        rows
+    }
+
+    pub(super) fn delete_selection(&mut self) -> String {
+        if self.selection.is_empty() {
+            return "Select something to delete".into();
+        }
+        let removed = self.doc.remove(&self.selection);
+        self.selection.retain(|id| !removed.contains(id));
+        let mut messages = Vec::new();
+        if !removed.is_empty() {
+            let n = removed.len();
+            messages.push(format!("Deleted {n} object{}", if n == 1 { "" } else { "s" }));
+        }
+        for &id in &self.selection {
+            if let Some(parent) = self.doc.parent_of(id) {
+                let reason = if self.doc.inputs_of(parent).first().is_some_and(|base| base.id == id) {
+                    "the base of a combination cannot be deleted on its own"
+                } else {
+                    "a combination needs at least two bodies"
+                };
+                messages.push(format!("{}: {reason}", self.doc.item(id).unwrap().name));
+            }
+        }
+        messages.join(". ")
+    }
+
+    pub(super) fn duplicate_selection(&mut self) -> String {
+        if self.selection.is_empty() {
+            return "Select something to duplicate".into();
+        }
+        let (roots, _) = self.view_selection();
+        if roots.is_empty() {
+            return "Inputs cannot be duplicated on their own".into();
+        }
+        self.selection = self.doc.duplicate(&roots);
+        self.added.extend_from_slice(&self.selection);
+        "Duplicated".into()
+    }
+
+    pub(super) fn position_heading(&self, id: ItemId) -> String {
+        match self.doc.parent_of(id).and_then(|parent| self.doc.item(parent)) {
+            Some(parent) => format!("Position in {} (mm)", parent.name),
+            None => "Position (mm)".into(),
+        }
+    }
+
+    pub(super) fn size_heading(&self, item: &Item) -> String {
+        match &item.kind {
+            Kind::Shape(_) => "Size (mm)".into(),
+            Kind::Combine { mode, inputs } => format!("{mode:?} of {} bodies", inputs.len()),
+        }
+    }
+
+    pub(super) fn measure(&self, item: &Item) -> String {
+        if let Some(shape) = item.shape() {
+            return measure_text(shape);
+        }
+        if let Some(error) = self.failures.get(&item.id) {
+            return error.clone();
+        }
+        if let Some(body) = self.bodies.get(&item.id) {
+            return mesh_measure(&body.mesh);
+        }
+        self.nested_measures
+            .get(&item.id)
+            .cloned()
+            .unwrap_or_else(|| "building".into())
+    }
+
+    fn record_failure(&mut self, id: ItemId, error: solid_engine::BuildError) -> Option<String> {
+        let item = self.doc.item(id)?;
+        let message = format!("{} could not be built: {}", item.name, error.message);
+        let previous = self.failures.insert(id, error.message.clone());
+        (previous.as_ref() != Some(&error.message)).then_some(message)
+    }
+
+    pub(super) fn accept_body(
+        &mut self,
+        id: ItemId,
+        result: Result<Arc<Mesh>, solid_engine::BuildError>,
+    ) -> Option<String> {
+        match result {
+            Ok(mesh) => {
+                self.failures.remove(&id);
+                if let Some(old) = self.bodies.get_mut(&id).filter(|body| Arc::ptr_eq(&body.mesh, &mesh)) {
+                    old.current = true;
+                } else {
+                    self.bodies.insert(
+                        id,
+                        BuiltBody {
+                            current: true,
+                            view: Arc::new(view_mesh(&mesh)),
+                            mesh,
+                        },
+                    );
+                }
+                None
+            }
+            Err(error) => {
+                self.bodies.remove(&id);
+                self.record_failure(id, error)
+            }
+        }
+    }
+
+    pub(super) fn next_job(&mut self) -> Option<Job> {
+        let bodies = self
+            .doc
+            .roots()
+            .into_iter()
+            .map(|item| (item.id, self.doc.solid_of(item.id).expect("a root has a solid")))
+            .collect();
+        self.root_builds.prepare(bodies, |id| {
+            let primitive_root =
+                self.doc.item(id).and_then(Item::shape).is_some() && self.doc.parent_of(id).is_none();
+            if primitive_root {
+                if let Some(body) = self.bodies.get_mut(&id) {
+                    body.current = false;
+                }
+            } else {
+                self.bodies.remove(&id);
+            }
+            self.failures.remove(&id);
+        })
+    }
+
+    // The scene worker only builds roots. A separate batch supplies measurements and errors
+    // for combinations inside the tree, including when a nested document is first opened.
+    pub(super) fn nested_job(&mut self) -> Option<Job> {
+        let bodies = self
+            .doc
+            .items()
+            .iter()
+            .filter(|i| i.shape().is_none() && self.doc.parent_of(i.id).is_some())
+            .map(|i| (i.id, self.doc.solid_of(i.id).expect("a combination has a solid")))
+            .collect();
+        self.nested_builds.prepare(bodies, |id| {
+            self.nested_measures.remove(&id);
+            self.failures.remove(&id);
+        })
+    }
+
+    pub(super) fn accept_measure(
+        &mut self,
+        id: ItemId,
+        result: Result<Arc<Mesh>, solid_engine::BuildError>,
+    ) -> Option<String> {
+        match result {
+            Ok(mesh) => {
+                self.failures.remove(&id);
+                self.nested_measures.insert(id, mesh_measure(&mesh));
+                None
+            }
+            Err(error) => {
+                self.nested_measures.remove(&id);
+                self.record_failure(id, error)
+            }
+        }
+    }
+}
+
+fn mesh_measure(mesh: &Mesh) -> String {
+    let [x, y, z] = std::array::from_fn(|i| show_number(f64::from(mesh.max[i]) - f64::from(mesh.min[i])));
+    format!("{x} x {y} x {z} mm, about {} mm3", show_number(mesh.volume.round()))
+}
+
+#[derive(Default)]
+pub(super) struct BuildList {
+    pub(super) revision: u64,
+    pub(super) submitted: Option<Vec<(ItemId, Solid)>>,
+}
+
+impl BuildList {
+    fn prepare(&mut self, bodies: Vec<(ItemId, Solid)>, mut invalidate: impl FnMut(ItemId)) -> Option<Job> {
+        if self.submitted.as_ref() == Some(&bodies) {
+            return None;
+        }
+        for old in self.submitted.iter().flatten() {
+            if !bodies.contains(old) {
+                invalidate(old.0);
+            }
+        }
+        self.revision += 1;
+        self.submitted = Some(bodies.clone());
+        Some(Job {
+            revision: self.revision,
+            bodies,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solid_engine::MeshEngine;
+    use solid_model::ShapeKind;
+
+    #[test]
+    fn only_root_solids_are_submitted_and_only_input_placement_rebuilds_them() {
+        let mut s = State::default();
+        let base = s.doc.add(ShapeKind::Box);
+        let tool = s.doc.add(ShapeKind::Cylinder);
+        let cut = s.doc.combine(CombineMode::Cut, &[base, tool]).unwrap();
+        assert_eq!(s.next_job().unwrap().bodies, [(cut, s.doc.solid_of(cut).unwrap())]);
+        s.doc.set_position(cut, [5.0; 3]);
+        assert!(s.next_job().is_none());
+        s.doc.set_position(tool, [2.0; 3]);
+        assert_eq!(s.next_job().unwrap().bodies, [(cut, s.doc.solid_of(cut).unwrap())]);
+        s.doc.set_visible(cut, false);
+        assert!(s.next_job().is_none());
+    }
+
+    #[test]
+    fn combining_needs_two_roots_and_keeps_the_first_pick_as_base() {
+        for mode in [CombineMode::Cut, CombineMode::Union, CombineMode::Intersect] {
+            let mut s = State::default();
+            let a = s.doc.add(ShapeKind::Cylinder);
+            let b = s.doc.add(ShapeKind::Cylinder);
+            let plate = s.doc.add(ShapeKind::Box);
+            s.selection = vec![plate];
+            let revision = s.doc.revision();
+            let refuse = "Select two or more bodies: the first one selected is the base";
+            assert_eq!(s.combine_selected(mode), refuse);
+            assert_eq!(s.doc.revision(), revision);
+            s.selection = vec![plate, b, a];
+            let message = s.combine_selected(mode);
+            assert_eq!(
+                message,
+                match mode {
+                    CombineMode::Cut => "Cut 1: Box 1 minus 2 bodies",
+                    CombineMode::Union => "Union 1 of 3 bodies",
+                    CombineMode::Intersect => "Intersect 1 of 3 bodies",
+                }
+            );
+            let root = s.selection[0];
+            assert_eq!(s.selection.len(), 1);
+            assert_eq!(
+                s.doc.inputs_of(root).iter().map(|i| i.id).collect::<Vec<_>>(),
+                [plate, b, a]
+            );
+            s.selection = vec![b, root, plate];
+            assert_eq!(s.combine_selected(mode), refuse);
+            assert!(s.doc.undo());
+            assert_eq!(s.doc.roots().len(), 3);
+        }
+    }
+
+    #[test]
+    fn nested_rows_follow_their_parent_in_base_first_order_at_each_depth() {
+        let mut s = State::default();
+        let a = s.doc.add(ShapeKind::Box);
+        let b = s.doc.add(ShapeKind::Box);
+        let c = s.doc.add(ShapeKind::Box);
+        let d = s.doc.add(ShapeKind::Box);
+        let ab = s.doc.combine(CombineMode::Cut, &[b, a]).unwrap();
+        let abc = s.doc.combine(CombineMode::Union, &[ab, c]).unwrap();
+        s.selection = vec![a];
+        let rows = s.tree_rows();
+        assert_eq!(
+            rows.iter().map(|r| (r.id, r.depth)).collect::<Vec<_>>(),
+            [(d, 0), (abc, 0), (ab, 1), (b, 2), (a, 2), (c, 1)]
+        );
+        assert!(rows[4].selected);
+    }
+
+    #[test]
+    fn inputs_mark_their_outermost_visible_root_and_only_selected_roots_get_handles() {
+        let mut s = State::default();
+        let a = s.doc.add(ShapeKind::Box);
+        let b = s.doc.add(ShapeKind::Box);
+        let c = s.doc.add(ShapeKind::Box);
+        let d = s.doc.add(ShapeKind::Box);
+        let ab = s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+        let abc = s.doc.combine(CombineMode::Union, &[ab, c]).unwrap();
+        s.selection = vec![b, d, ab];
+        assert_eq!(s.view_selection(), (vec![d], vec![abc]));
+        s.doc.set_visible(b, false);
+        s.retain_visible_selection();
+        assert_eq!(s.selection, [b, d, ab]);
+        s.set_visible(abc, false);
+        assert_eq!(s.selection, [d]);
+        s.select_all();
+        assert_eq!(s.selection, [d]);
+    }
+
+    #[test]
+    fn delete_counts_removed_requests_and_explains_each_refused_input() {
+        let mut s = State::default();
+        let a = s.doc.add(ShapeKind::Box);
+        let b = s.doc.add(ShapeKind::Box);
+        let c = s.doc.add(ShapeKind::Box);
+        let root = s.doc.combine(CombineMode::Cut, &[a, b, c]).unwrap();
+        s.selection = vec![a, b, c];
+        let message = s.delete_selection();
+        assert!(message.contains("Deleted 1 object"));
+        assert!(message.contains("Box 1: the base of a combination cannot be deleted on its own"));
+        assert!(message.contains("Box 3: a combination needs at least two bodies"));
+        assert_eq!(s.selection, [a, c]);
+        s.selection = vec![root, a];
+        assert_eq!(s.delete_selection(), "Deleted 2 objects");
+        assert!(s.selection.is_empty());
+    }
+
+    #[test]
+    fn duplicate_refuses_loose_inputs_and_copies_only_the_selected_roots() {
+        let mut s = State::default();
+        let a = s.doc.add(ShapeKind::Box);
+        let b = s.doc.add(ShapeKind::Box);
+        let root = s.doc.combine(CombineMode::Cut, &[a, b]).unwrap();
+        s.selection = vec![a];
+        assert_eq!(s.duplicate_selection(), "Inputs cannot be duplicated on their own");
+        assert_eq!(s.selection, [a]);
+        s.selection.push(root);
+        assert_eq!(s.duplicate_selection(), "Duplicated");
+        assert_eq!(s.selection.len(), 1);
+        assert_eq!(s.doc.inputs_of(s.selection[0]).len(), 2);
+        assert_eq!(s.added, s.selection);
+    }
+
+    #[test]
+    fn an_empty_intersection_loses_its_mesh_and_undo_restores_its_row_and_measure() {
+        use solid_engine::Engine;
+        let mut s = State::default();
+        let a = s.doc.add(ShapeKind::Box);
+        let b = s.doc.add(ShapeKind::Box);
+        s.doc.set_position(b, [0.0, 10.0, 0.0]);
+        let root = s.doc.combine(CombineMode::Intersect, &[a, b]).unwrap();
+        let measure = |s: &State| s.measure(s.doc.item(root).unwrap());
+        let mut engine = MeshEngine::new();
+        let build = |s: &mut State, engine: &mut MeshEngine| {
+            let job = s.next_job().unwrap();
+            let result = engine.build(&job.bodies[0].1);
+            s.accept_body(root, result)
+        };
+        assert_eq!(measure(&s), "building");
+        assert_eq!(s.size_heading(s.doc.item(root).unwrap()), "Intersect of 2 bodies");
+        assert_eq!(s.position_heading(root), "Position (mm)");
+        assert_eq!(s.position_heading(b), "Position in Intersect 1 (mm)");
+        assert_eq!(build(&mut s, &mut engine), None);
+        assert_eq!(measure(&s), "40 x 20 x 30 mm, about 24000 mm3");
+        s.doc.set_position(b, [90.0, 10.0, 0.0]);
+        let job = s.next_job().unwrap();
+        assert!(!s.bodies.contains_key(&root), "old mesh survived the edit");
+        assert_eq!(measure(&s), "building");
+        let result = engine.build(&job.bodies[0].1);
+        let reason = result.as_ref().unwrap_err().to_string();
+        assert_eq!(
+            s.accept_body(root, result),
+            Some(format!("Intersect 1 could not be built: {reason}"))
+        );
+        assert!(!s.bodies.contains_key(&root));
+        assert_eq!(measure(&s), reason);
+        assert_eq!(s.tree_rows()[0].name, "Intersect 1 (failed)");
+        assert!(s.doc.undo());
+        assert_eq!(build(&mut s, &mut engine), None);
+        assert_eq!(s.tree_rows()[0].name, "Intersect 1");
+        assert_eq!(measure(&s), "40 x 20 x 30 mm, about 24000 mm3");
+    }
+
+    #[test]
+    fn nested_combinations_have_their_own_measure_without_becoming_scene_bodies() {
+        use solid_engine::Engine;
+        let mut s = State::default();
+        let a = s.doc.add(ShapeKind::Box);
+        let b = s.doc.add(ShapeKind::Box);
+        let c = s.doc.add(ShapeKind::Box);
+        let ab = s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+        let root = s.doc.combine(CombineMode::Cut, &[ab, c]).unwrap();
+        let job = s.nested_job().unwrap();
+        assert_eq!(job.bodies, [(ab, s.doc.solid_of(ab).unwrap())]);
+        assert_eq!(s.next_job().unwrap().bodies, [(root, s.doc.solid_of(root).unwrap())]);
+        s.accept_measure(ab, MeshEngine::new().build(&job.bodies[0].1));
+        assert_eq!(s.measure(s.doc.item(ab).unwrap()), "100 x 20 x 30 mm, about 48000 mm3");
+        assert!(!s.bodies.contains_key(&ab));
+    }
+}

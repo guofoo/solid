@@ -3,19 +3,21 @@
 //! One window: a toolbar, the object list on the left, the 3D view in the middle, the properties
 //! panel on the right and a status bar. The document (`solid-model`) is the single source of
 //! truth. Every command changes the document and then calls [`App::document_changed`], which
-//! sends the shapes to the modeling worker (`solid-engine`), gives the view the bodies and
+//! sends the root solids to the modeling worker (`solid-engine`), gives the view the bodies and
 //! refreshes the panels. Modeling never runs on this thread.
 
 pub use makepad_widgets;
 
+mod combine;
+mod export;
 mod object_list;
 mod rotate;
 
 use makepad_widgets::makepad_platform::thread::SignalToUI;
 use makepad_widgets::*;
-use object_list::{ObjectListWidgetRefExt, ObjectRow};
-use solid_engine::{Job, Mesh, MeshEngine, Worker};
-use solid_model::{Document, ItemId, Shape, ShapeKind};
+use object_list::ObjectListWidgetRefExt;
+use solid_engine::{Mesh, MeshEngine, Worker};
+use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
 use solid_viewport::{MeshData, SceneBody, SolidViewportWidgetRefExt, StandardView, Tool, ViewportAction};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -64,10 +66,12 @@ script_mod! {
                 body +: {
                     flow: Down
                     Bar{
+                        spacing: 2
                         new_doc := Button{text: "New"}
                         open_doc := Button{text: "Open"}
                         save_doc := Button{text: "Save"}
                         save_as := Button{text: "Save As"}
+                        export_stl := Button{text: "Export STL"}
                         Sep{}
                         undo := Button{text: "Undo"}
                         redo := Button{text: "Redo"}
@@ -77,6 +81,9 @@ script_mod! {
                         add_sphere := Button{text: "Sphere"}
                         add_cone := Button{text: "Cone"}
                         add_torus := Button{text: "Torus"}
+                        combine_union := Button{text: "Union"}
+                        combine_cut := Button{text: "Cut"}
+                        combine_intersect := Button{text: "Intersect"}
                         Sep{}
                         tool_select := Button{text: "Select"}
                         tool_move := Button{text: "Move"}
@@ -123,12 +130,12 @@ script_mod! {
                                 width: Fill height: Fit
                                 flow: Down spacing: 4
                                 Row{Caption{text: "Name"} name := Field{}}
-                                Heading{text: "Size (mm)"}
+                                size_heading := Heading{text: "Size (mm)"}
                                 param0_row := Row{param0_label := Caption{text: ""} param0 := Field{}}
                                 param1_row := Row{param1_label := Caption{text: ""} param1 := Field{}}
                                 param2_row := Row{param2_label := Caption{text: ""} param2 := Field{}}
                                 measure := Label{width: Fill text: "" draw_text.color: #x6b7280}
-                                Heading{text: "Position (mm)"}
+                                position_heading := Heading{width: Fill text: "Position (mm)"}
                                 Row{Caption{text: "X"} pos_x := Field{}}
                                 Row{Caption{text: "Y"} pos_y := Field{}}
                                 Row{Caption{text: "Z"} pos_z := Field{}}
@@ -177,6 +184,8 @@ const SWATCHES: [[u8; 3]; 8] = [
 
 /// A built body: the engine's mesh, and the same triangles in the view's form.
 struct BuiltBody {
+    /// A primitive can keep its previous preview while resizing. Export waits for its new mesh.
+    current: bool,
     mesh: Arc<Mesh>,
     view: Arc<MeshData>,
 }
@@ -189,10 +198,10 @@ struct DragStart {
 }
 
 /// A file dialog that is open, and what its answer is for.
-#[derive(Clone, Copy, PartialEq, Eq)]
 enum Asked {
     Open,
     Save,
+    Export(export::Stl),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -212,9 +221,11 @@ enum Command {
     Discard(Discard),
     Save,
     SaveAs,
+    ExportStl,
     Undo,
     Redo,
     Add(ShapeKind),
+    Combine(CombineMode),
     Tool(Tool),
     Duplicate,
     Delete,
@@ -233,8 +244,11 @@ struct State {
     tool: Tool,
     worker: Option<Worker>,
     /// What the worker was last asked to build, so that a move alone asks for nothing.
-    submitted: Option<Vec<(ItemId, Shape)>>,
-    job_revision: u64,
+    root_builds: combine::BuildList,
+    nested_builds: combine::BuildList,
+    nested_worker: Option<Worker>,
+    nested_measures: HashMap<ItemId, String>,
+    failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
     /// Added or duplicated items awaiting their first build and visibility check.
     added: Vec<ItemId>,
@@ -243,14 +257,24 @@ struct State {
     shown_fields: HashMap<LiveId, String>,
     props_item: Option<ItemId>,
     asked: Option<Asked>,
+    preparing_stl: Option<export::PendingExport>,
     /// A command that would throw away unsaved changes was clicked once; again does it.
     confirm_discard: Option<Discard>,
 }
 
 impl State {
+    fn clear_builds(&mut self) {
+        self.bodies.clear();
+        self.nested_measures.clear();
+        self.failures.clear();
+        self.preparing_stl = None;
+        self.root_builds.submitted = None;
+        self.nested_builds.submitted = None;
+    }
+
     fn drag_begin(&mut self) {
         self.confirm_discard = None;
-        self.drag = Some(self.doc.items().iter()
+        self.drag = Some(self.doc.roots().into_iter()
             .filter(|item| item.visible && self.selection.contains(&item.id) && self.bodies.contains_key(&item.id))
             .map(|item| DragStart { id: item.id, position: item.position, rotation: item.rotation })
             .collect());
@@ -286,10 +310,13 @@ impl State {
     }
 
     fn retain_visible_selection(&mut self) {
-        self.selection.retain(|id| self.doc.item(*id).is_some_and(|item| item.visible));
+        self.selection.retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible));
     }
 
     fn set_visible(&mut self, id: ItemId, visible: bool) -> String {
+        if self.doc.parent_of(id).is_some() {
+            return "Inputs share the visibility of their root".into();
+        }
         self.doc.set_visible(id, visible);
         self.retain_visible_selection();
         let Some(item) = self.doc.item(id) else { return "Object no longer exists".into() };
@@ -312,7 +339,7 @@ impl State {
     }
 
     fn select_all(&mut self) {
-        self.selection = self.doc.items().iter().filter(|i| i.visible).map(|i| i.id).collect();
+        self.selection = self.doc.roots().into_iter().filter(|i| i.visible).map(|i| i.id).collect();
     }
 
     fn command_allowed(&mut self, command: Command) -> bool {
@@ -327,7 +354,7 @@ impl State {
     }
 
     fn current_result(&self, built: solid_engine::Built) -> Option<solid_engine::Built> {
-        (built.revision == self.job_revision).then_some(built)
+        (built.revision == self.root_builds.revision).then_some(built)
     }
 
     fn accepts_commands(&self) -> bool {
@@ -343,14 +370,18 @@ impl Default for State {
             selection: Vec::new(),
             tool: Tool::Move,
             worker: None,
-            submitted: None,
-            job_revision: 0,
+            root_builds: Default::default(),
+            nested_builds: Default::default(),
+            nested_worker: None,
+            nested_measures: HashMap::new(),
+            failures: HashMap::new(),
             bodies: HashMap::new(),
             added: Vec::new(),
             drag: None,
             shown_fields: HashMap::new(),
             props_item: None,
             asked: None,
+            preparing_stl: None,
             confirm_discard: None,
         }
     }
@@ -422,8 +453,9 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
     };
     match field {
         Field::Size(i) => {
-            let (caption, old) = item.shape.params()[i];
-            let Some(shape) = item.shape.with_param(i, value) else {
+            let Some(primitive) = item.shape() else { return "A combination has no size fields".into() };
+            let (caption, old) = primitive.params()[i];
+            let Some(shape) = primitive.with_param(i, value) else {
                 return format!("{caption} cannot be \"{text}\"; it stays {}", show_number(old));
             };
             doc.set_shape(id, shape);
@@ -466,6 +498,10 @@ impl FieldExit {
 
 fn commit_field(doc: &mut Document, id: ItemId, field: Field, shown: &str, text: &str) -> Option<String> {
     (text != shown).then(|| apply_field(doc, id, field, text))
+}
+
+fn build_worker() -> Worker {
+    Worker::new(Box::new(MeshEngine::new()), Box::new(SignalToUI::set_ui_signal))
 }
 
 fn view_mesh(mesh: &Mesh) -> MeshData {
@@ -521,31 +557,30 @@ impl App {
     /// Called after every change of the document, the selection or the tool.
     fn document_changed(&mut self, cx: &mut Cx) {
         let s = &mut self.s;
-        s.added.retain(|id| s.doc.item(*id).is_some_and(|i| i.visible));
+        s.added.retain(|id| s.doc.parent_of(*id).is_none() && s.doc.item(*id).is_some_and(|i| i.visible));
         s.retain_visible_selection();
-        s.bodies.retain(|id, _| s.doc.item(*id).is_some());
 
-        // Ask the worker only when a shape changed: placements are applied by the view.
-        let shapes: Vec<(ItemId, Shape)> = s.doc.items().iter().map(|i| (i.id, i.shape.clone())).collect();
-        if s.submitted.as_ref() != Some(&shapes) {
-            s.job_revision += 1;
-            let bodies = shapes.iter().map(|(id, shape)| (*id, shape.to_solid())).collect();
+        if let Some(job) = s.next_job() {
             if let Some(worker) = &s.worker {
-                worker.submit(Job { revision: s.job_revision, bodies });
+                worker.submit(job);
             }
-            s.submitted = Some(shapes);
+        }
+        if let Some(job) = s.nested_job() {
+            if !job.bodies.is_empty() {
+                s.nested_worker.get_or_insert_with(build_worker).submit(job);
+            }
         }
         self.show_scene(cx);
         self.refresh_panels(cx);
     }
 
-    /// Gives the view every visible item that has a built body.
+    /// Only visible roots with a preview can be drawn or picked.
     fn show_scene(&mut self, cx: &mut Cx) {
         let s = &self.s;
         let bodies: Vec<SceneBody> = s
             .doc
-            .items()
-            .iter()
+            .roots()
+            .into_iter()
             .filter(|item| item.visible)
             .filter_map(|item| {
                 let built = s.bodies.get(&item.id)?;
@@ -559,42 +594,40 @@ impl App {
             .collect();
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         viewport.set_scene(cx, bodies);
-        viewport.set_selection(cx, &s.selection);
+        let (selected, marked) = s.view_selection();
+        viewport.set_selection(cx, &selected);
+        viewport.set_marked(cx, &marked);
         viewport.set_tool(cx, s.tool);
     }
 
     /// Takes what the worker has finished.
     fn take_built(&mut self, cx: &mut Cx) {
-        let Some(worker) = &self.s.worker else {
-            return;
-        };
-        let mut failure = None;
+        let mut failures = Vec::new();
         let mut changed = false;
-        while let Some(built) = worker.poll() {
-            let Some(built) = self.s.current_result(built) else { continue };
+        if let Some(built) = self.s.worker.as_ref().and_then(Worker::poll).and_then(|b| self.s.current_result(b)) {
             self.ui.solid_viewport(cx, ids!(viewport)).frame_additions(std::mem::take(&mut self.s.added));
             for (id, result) in built.bodies {
-                match result {
-                    Ok(mesh) => {
-                        if self.s.bodies.get(&id).is_some_and(|b| Arc::ptr_eq(&b.mesh, &mesh)) {
-                            continue;
-                        }
-                        let view = Arc::new(view_mesh(&mesh));
-                        self.s.bodies.insert(id, BuiltBody { mesh, view });
-                        changed = true;
-                    }
-                    Err(e) => failure = Some(e.message),
+                failures.extend(self.s.accept_body(id, result));
+            }
+            self.show_scene(cx);
+            changed = true;
+        }
+        if let Some(built) = self.s.nested_worker.as_ref().and_then(Worker::poll) {
+            if built.revision == self.s.nested_builds.revision {
+                for (id, result) in built.bodies {
+                    failures.extend(self.s.accept_measure(id, result));
                 }
+                changed = true;
             }
         }
         if changed {
-            let s = &mut self.s;
-            s.bodies.retain(|id, _| s.doc.item(*id).is_some());
-            self.show_scene(cx);
+            // A worker can finish while someone is typing. Update only its read-only outputs.
+            self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
+            self.refresh_measure(cx);
         }
-        if let Some(message) = failure {
+        if !failures.is_empty() {
             self.s.confirm_discard = None;
-            self.status(cx, &format!("Could not build a body: {message}"));
+            self.status(cx, &failures.join(" "));
         }
     }
 
@@ -606,19 +639,7 @@ impl App {
     fn refresh_panels(&mut self, cx: &mut Cx) {
         let s = &self.s;
         // The object list.
-        let rows: Vec<ObjectRow> = s
-            .doc
-            .items()
-            .iter()
-            .map(|item| ObjectRow {
-                id: item.id,
-                name: item.name.clone(),
-                color: item.color,
-                visible: item.visible,
-                selected: s.selection.contains(&item.id),
-            })
-            .collect();
-        self.ui.object_list(cx, ids!(object_list)).set_rows(cx, rows);
+        self.ui.object_list(cx, ids!(object_list)).set_rows(cx, s.tree_rows());
 
         // The properties of a single selected item.
         let single = if s.selection.len() == 1 { s.doc.item(s.selection[0]).cloned() } else { None };
@@ -634,7 +655,9 @@ impl App {
         self.s.props_item = single.as_ref().map(|item| item.id);
         if let Some(item) = &single {
             self.show_field(cx, ids!(name), item.name.clone());
-            let params = item.shape.params();
+            self.ui.label(cx, ids!(size_heading)).set_text(cx, &self.s.size_heading(item));
+            self.ui.label(cx, ids!(position_heading)).set_text(cx, &self.s.position_heading(item.id));
+            let params = item.shape().map(Shape::params).unwrap_or_default();
             let rows = [
                 (ids!(param0_row), ids!(param0_label), ids!(param0)),
                 (ids!(param1_row), ids!(param1_label), ids!(param1)),
@@ -661,11 +684,10 @@ impl App {
         self.ui.redraw(cx);
     }
 
-    /// The selected item's exact size and volume, from its shape: shown at once, before its body
-    /// is built, and not the faceted display mesh's.
+    /// Exact primitive measurements or the current result of a combination build.
     fn refresh_measure(&mut self, cx: &mut Cx) {
         let text = match self.s.props_item.and_then(|id| self.s.doc.item(id)) {
-            Some(item) => measure_text(&item.shape),
+            Some(item) => self.s.measure(item),
             None => String::new(),
         };
         self.ui.label(cx, ids!(measure)).set_text(cx, &text);
@@ -679,30 +701,6 @@ impl App {
         self.s.selection = vec![id];
         let name = self.s.doc.item(id).map(|i| i.name.clone()).unwrap_or_default();
         self.status(cx, &format!("Added {name}"));
-        self.document_changed(cx);
-    }
-
-    fn delete_selected(&mut self, cx: &mut Cx) {
-        if self.s.selection.is_empty() {
-            self.status(cx, "Select something to delete");
-            return;
-        }
-        let n = self.s.selection.len();
-        let ids = std::mem::take(&mut self.s.selection);
-        self.s.doc.remove(&ids);
-        self.status(cx, &format!("Deleted {n} object{}", if n == 1 { "" } else { "s" }));
-        self.document_changed(cx);
-    }
-
-    fn duplicate_selected(&mut self, cx: &mut Cx) {
-        if self.s.selection.is_empty() {
-            self.status(cx, "Select something to duplicate");
-            return;
-        }
-        let ids = self.s.selection.clone();
-        self.s.selection = self.s.doc.duplicate(&ids);
-        self.s.added.extend_from_slice(&self.s.selection);
-        self.status(cx, "Duplicated");
         self.document_changed(cx);
     }
 
@@ -732,7 +730,7 @@ impl App {
     }
 
     fn pick(&mut self, cx: &mut Cx, id: Option<ItemId>, additive: bool) {
-        if id.is_some_and(|id| !self.s.doc.item(id).is_some_and(|item| item.visible)) {
+        if id.is_some_and(|id| !combine::root_of(&self.s.doc, id).is_some_and(|root| root.visible)) {
             self.status(cx, "Hidden objects cannot be selected");
             return;
         }
@@ -780,8 +778,7 @@ impl App {
 
     fn new_document(&mut self, cx: &mut Cx) {
         self.s.added.clear();
-        self.s.submitted = None;
-        self.s.bodies.clear();
+        self.s.clear_builds();
         self.s.doc = Document::new();
         self.s.path = None;
         self.s.selection.clear();
@@ -792,6 +789,7 @@ impl App {
 
     fn ask_open(&mut self, cx: &mut Cx) {
         self.status(cx, "Choose a document to open");
+        self.s.preparing_stl = None;
         self.s.asked = Some(Asked::Open);
         cx.open_select_file_dialog(
             FileDialog::new().set_title("Open a Solid document".into()).add_filter("Solid document".into(), vec!["solid".into()]),
@@ -800,6 +798,7 @@ impl App {
 
     fn ask_save(&mut self, cx: &mut Cx) {
         self.status(cx, "Choose where to save the document");
+        self.s.preparing_stl = None;
         self.s.asked = Some(Asked::Save);
         let name = self
             .s
@@ -814,6 +813,39 @@ impl App {
                 .set_filename(name)
                 .add_filter("Solid document".into(), vec!["solid".into()]),
         );
+    }
+
+    fn ask_export(&mut self, cx: &mut Cx) {
+        match self.s.prepare_stl() {
+            Ok(()) => self.status(cx, "Preparing STL"),
+            Err(error) => self.status(cx, &error),
+        }
+    }
+
+    fn show_export_dialog_when_ready(&mut self, cx: &mut Cx) {
+        let Some(result) = self.s.prepared_stl() else { return };
+        self.s.confirm_discard = None;
+        match result {
+            Ok(stl) => {
+                self.s.asked = Some(Asked::Export(stl));
+                self.status(cx, "Choose where to export the STL");
+                cx.open_save_file_dialog(FileDialog::new()
+                    .set_title("Export STL".into())
+                    .set_filename(export::suggested_name(self.s.path.as_deref()))
+                    .add_filter("Binary STL".into(), vec!["stl".into()]));
+            }
+            Err(error) => self.status(cx, &error),
+        }
+    }
+
+    fn export_to(&mut self, cx: &mut Cx, mut path: PathBuf, stl: export::Stl) {
+        if path.extension().is_none() {
+            path.set_extension("stl");
+        }
+        let message = stl.write(&path)
+            .map(|()| format!("Exported {} bodies to {}", stl.bodies, path.display()))
+            .unwrap_or_else(|error| error);
+        self.status(cx, &message);
     }
 
     fn save(&mut self, cx: &mut Cx) {
@@ -842,13 +874,12 @@ impl App {
                 self.s.selection.clear();
                 self.status(cx, &format!("Opened {}", path.display()));
                 self.s.path = Some(path);
-                let frame_bodies = self.s.doc.items().iter().any(|item| item.visible);
+                let frame_bodies = self.s.doc.roots().into_iter().any(|item| item.visible);
                 self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, frame_bodies);
                 // The bodies of the document before are gone, so the view is empty until the
                 // new ones are built, and frames them when they arrive.
-                self.s.bodies.clear();
                 self.s.added.clear();
-                self.s.submitted = None;
+                self.s.clear_builds();
             }
             // The model's message already names the file: "Could not open \"...\". Why."
             Err(e) => self.status(cx, &e),
@@ -909,6 +940,9 @@ impl App {
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
         if !self.s.command_allowed(command) {
+            if self.s.drag.is_some() && matches!(command, Command::Combine(_) | Command::ExportStl) {
+                self.status(cx, "Release the handle to use this command");
+            }
             if let (None, Command::Discard(kind)) = (&self.s.drag, command) {
                 let what = match kind {
                     Discard::New => "Click New",
@@ -925,12 +959,26 @@ impl App {
             Command::Discard(Discard::Close) => {}
             Command::Save => self.save(cx),
             Command::SaveAs => self.ask_save(cx),
+            Command::ExportStl => self.ask_export(cx),
             Command::Undo => self.undo(cx),
             Command::Redo => self.redo(cx),
             Command::Add(kind) => self.add(cx, kind),
             Command::Tool(tool) => self.set_tool(cx, tool),
-            Command::Duplicate => self.duplicate_selected(cx),
-            Command::Delete => self.delete_selected(cx),
+            Command::Combine(mode) => {
+                let message = self.s.combine_selected(mode);
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
+            Command::Duplicate => {
+                let message = self.s.duplicate_selection();
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
+            Command::Delete => {
+                let message = self.s.delete_selection();
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
             Command::SelectAll => {
                 self.s.select_all();
                 self.status(cx, &self.s.selection_status());
@@ -962,7 +1010,7 @@ impl App {
 
 impl MatchEvent for App {
     fn handle_startup(&mut self, cx: &mut Cx) {
-        self.s.worker = Some(Worker::new(Box::new(MeshEngine::new()), Box::new(SignalToUI::set_ui_signal)));
+        self.s.worker = Some(build_worker());
         // A path on the command line: open it, or start a new document that saves there.
         let path = launch_path(std::env::args_os().skip(1));
         match path {
@@ -977,6 +1025,7 @@ impl MatchEvent for App {
 
     fn handle_signal(&mut self, cx: &mut Cx) {
         self.take_built(cx);
+        self.show_export_dialog_when_ready(cx);
     }
 
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
@@ -993,6 +1042,7 @@ impl MatchEvent for App {
             (ids!(open_doc), Command::Discard(Discard::Open)),
             (ids!(save_doc), Command::Save),
             (ids!(save_as), Command::SaveAs),
+            (ids!(export_stl), Command::ExportStl),
             (ids!(undo), Command::Undo),
             (ids!(redo), Command::Redo),
             (ids!(duplicate), Command::Duplicate),
@@ -1003,6 +1053,9 @@ impl MatchEvent for App {
             (ids!(add_sphere), Command::Add(ShapeKind::Sphere)),
             (ids!(add_cone), Command::Add(ShapeKind::Cone)),
             (ids!(add_torus), Command::Add(ShapeKind::Torus)),
+            (ids!(combine_union), Command::Combine(CombineMode::Union)),
+            (ids!(combine_cut), Command::Combine(CombineMode::Cut)),
+            (ids!(combine_intersect), Command::Combine(CombineMode::Intersect)),
             (ids!(tool_select), Command::Tool(Tool::Select)),
             (ids!(tool_move), Command::Tool(Tool::Move)),
             (ids!(tool_rotate), Command::Tool(Tool::Rotate)),
@@ -1036,9 +1089,16 @@ impl MatchEvent for App {
             return;
         }
 
-        // The object list: a click on a name selects, the box shows or hides.
+        // A name button or a tap on the rest of a row selects it. The checkbox only toggles visibility.
         let object_list = self.ui.object_list(cx, ids!(object_list));
         let list = object_list.portal_list(cx, ids!(list));
+        for action in list.item_actions(actions) {
+            if let PortalListAction::ItemClicked { item_id: Some(index), modifiers, .. } = action {
+                if let Some(id) = object_list.row_id(index) {
+                    self.command(cx, Command::Pick(Some(id), modifiers.shift));
+                }
+            }
+        }
         for (index, row) in list.items_with_actions(actions) {
             let Some(id) = object_list.row_id(index) else {
                 continue;
@@ -1076,6 +1136,8 @@ impl MatchEvent for App {
                 }
                 (FileDialogAction::FileCancelled { .. }, Some(Asked::Open)) => self.status(cx, "Open cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => self.status(cx, "Save cancelled"),
+                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(_))) => self.status(cx, "STL export cancelled"),
+                (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(stl))) => self.export_to(cx, path.clone(), stl),
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => self.save_to(cx, save_path(path.clone(), true)),
                 _ => {}
             }
@@ -1084,6 +1146,10 @@ impl MatchEvent for App {
 }
 
 impl AppMain for App {
+    fn command_line() -> Option<i32> {
+        export::command_line()
+    }
+
     fn script_mod(vm: &mut ScriptVm) -> ScriptValue {
         // Makepad's light desktop theme.
         crate::makepad_widgets::theme_mod(vm);
@@ -1121,6 +1187,108 @@ impl AppMain for App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn widget_tree_without_a_window() -> (Cx, App) {
+        let mut cx = Cx::new(Box::new(|_, _| {}));
+        let app = cx.with_vm(|vm| {
+            let value = App::script_mod(vm);
+            App::script_from_value(vm, value)
+        });
+        (cx, app)
+    }
+
+    #[test]
+    fn export_dialog_answers_report_cancellation_success_and_write_errors() {
+        use solid_engine::Engine;
+        use std::time::{Duration, Instant};
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let id = app.s.doc.add(ShapeKind::Box);
+        let job = app.s.next_job().unwrap();
+        app.s.accept_body(id, MeshEngine::new().build(&job.bodies[0].1));
+        let folder = std::env::temp_dir().join(format!("solid-stl-dialog-{}", std::process::id()));
+        std::fs::create_dir(&folder).unwrap();
+        let path = folder.join("export.stl");
+        let missing = folder.join("missing").join("export.stl");
+        for (answer, expected) in [
+            (FileDialogAction::SaveFileCancelled { id: id!(dialog) }, "STL export cancelled".into()),
+            (FileDialogAction::SaveFileSelected { id: id!(dialog), path: path.with_extension("") },
+                format!("Exported 1 bodies to {}", path.display())),
+            (FileDialogAction::SaveFileSelected { id: id!(dialog), path: missing.clone() },
+                format!("Could not write {}", missing.display())),
+        ] {
+            app.command(&mut cx, Command::ExportStl);
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Preparing STL");
+            let deadline = Instant::now() + Duration::from_secs(5);
+            while app.s.asked.is_none() {
+                assert!(Instant::now() < deadline, "the STL encoder did not finish");
+                app.show_export_dialog_when_ready(&mut cx);
+                std::thread::yield_now();
+            }
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Choose where to export the STL");
+            app.handle_actions(&mut cx, &[Box::new(answer)]);
+            assert!(app.ui.label(&cx, ids!(status)).text().starts_with(&expected));
+            if expected == "STL export cancelled" { assert!(!path.exists()); }
+        }
+        assert_eq!(std::fs::read(&path).unwrap().len(), 84 + 12 * 50);
+        assert!(!missing.exists());
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn toolbar_buttons_dispatch_each_operation_and_report_why_a_command_cannot_run() {
+        // Instantiate the widget tree and dispatch button actions without starting an OS event loop.
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let save_as = app.ui.button(&cx, ids!(save_as)).widget_uid();
+        let tree = cx.widget_tree();
+        let toolbar = tree.widget(tree.parent_of(save_as).unwrap());
+        let mut names = Vec::new();
+        toolbar.children(&mut |_, child| {
+            if child.borrow::<Button>().is_some() { names.push(child.text()); }
+        });
+        assert!(names.windows(2).any(|w| w == ["Save As", "Export STL"]));
+        assert!(names.windows(4).any(|w| w == ["Torus", "Union", "Cut", "Intersect"]));
+        for (path, label) in [
+            (ids!(combine_union), "Union"), (ids!(combine_cut), "Cut"),
+            (ids!(combine_intersect), "Intersect"), (ids!(export_stl), "Export STL"),
+        ] {
+            let button = app.ui.button(&cx, path);
+            assert_eq!(button.text(), label);
+            let press = |cx: &mut Cx| cx.capture_actions(|cx| {
+                cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default()));
+            });
+            if label == "Export STL" {
+                app.s.doc.add(ShapeKind::Box);
+            }
+            let actions = press(&mut cx);
+            app.handle_actions(&mut cx, &actions);
+            let expected = if label == "Export STL" { "Box 1 is still building" } else {
+                "Select two or more bodies: the first one selected is the base"
+            };
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(), expected);
+            app.s.drag_begin();
+            let actions = press(&mut cx);
+            app.handle_actions(&mut cx, &actions);
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Release the handle to use this command");
+            app.drag_end(&mut cx);
+            if label != "Export STL" {
+                let a = app.s.doc.add(ShapeKind::Box);
+                let b = app.s.doc.add(ShapeKind::Cylinder);
+                app.pick(&mut cx, Some(b), false);
+                app.pick(&mut cx, Some(a), true);
+                let actions = press(&mut cx);
+                app.handle_actions(&mut cx, &actions);
+                let id = app.s.selection[0];
+                assert!(app.s.doc.item(id).unwrap().name.starts_with(label));
+                assert_eq!(app.s.doc.inputs_of(id)[0].id, b);
+                assert_eq!(app.ui.label(&cx, ids!(size_heading)).text(), format!("{label} of 2 bodies"));
+                assert_eq!(app.ui.label(&cx, ids!(measure)).text(), "building");
+                app.pick(&mut cx, Some(b), false);
+                assert_eq!(app.ui.label(&cx, ids!(position_heading)).text(), format!("Position in {label} 1 (mm)"));
+                assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "15");
+            }
+            app.new_document(&mut cx);
+        }
+    }
 
     #[test]
     fn numbers_show_without_trailing_zeros() {
@@ -1190,7 +1358,7 @@ mod tests {
         let mut doc = Document::new();
         let id = doc.add(ShapeKind::Cylinder);
         commit_field(&mut doc, id, Field::Size(0), "15", "12.34567").unwrap();
-        let stored = doc.item(id).unwrap().shape.params()[0].1;
+        let stored = doc.item(id).unwrap().shape().unwrap().params()[0].1;
         let revision = doc.revision();
         assert_eq!(stored, 12.34567);
         let shown = show_number(stored);
@@ -1201,7 +1369,7 @@ mod tests {
         assert!(!reopened.can_undo());
         assert_eq!(doc.revision(), revision);
         assert!(doc.undo());
-        assert_eq!(doc.item(id).unwrap().shape.params()[0].1, 15.0);
+        assert_eq!(doc.item(id).unwrap().shape().unwrap().params()[0].1, 15.0);
     }
 
     #[test]
@@ -1225,7 +1393,7 @@ mod tests {
 
     #[test]
     fn a_reused_body_id_cannot_accept_an_older_jobs_result() {
-        let s = State { job_revision: 7, ..State::default() };
+        let s = State { root_builds: combine::BuildList { revision: 7, ..Default::default() }, ..State::default() };
         let finished = |revision| solid_engine::Built { revision, bodies: vec![(1, Err(solid_engine::BuildError { message: "bad body".into() }))] };
         assert!(s.current_result(finished(6)).is_none());
         assert_eq!(s.current_result(finished(7)).unwrap().bodies[0].0, 1);
@@ -1318,9 +1486,9 @@ mod tests {
         let hidden = s.doc.add(ShapeKind::Box);
         let unbuilt = s.doc.add(ShapeKind::Sphere);
         let mut engine = MeshEngine::new();
-        let mesh = engine.build(&s.doc.item(visible).unwrap().shape.to_solid()).unwrap();
+        let mesh = engine.build(&s.doc.solid_of(visible).unwrap()).unwrap();
         for id in [visible, hidden] {
-            s.bodies.insert(id, BuiltBody { view: Arc::new(view_mesh(&mesh)), mesh: mesh.clone() });
+            s.bodies.insert(id, BuiltBody { current: true, view: Arc::new(view_mesh(&mesh)), mesh: mesh.clone() });
         }
         s.selection = vec![visible, hidden, unbuilt];
         s.doc.set_visible(hidden, false);
@@ -1340,7 +1508,7 @@ mod tests {
         let submit = FieldExit::Return("22.54321".into());
         assert!(submit.focuses_view());
         submit.finish(&mut doc, id, Field::Size(0), "15");
-        assert_eq!(doc.item(id).unwrap().shape.params()[0].1, 22.54321);
+        assert_eq!(doc.item(id).unwrap().shape().unwrap().params()[0].1, 22.54321);
         let revision = doc.revision();
         let shown = show_number(22.54321);
         assert!(FieldExit::Escape.focuses_view());
