@@ -185,6 +185,22 @@ mod tests {
     }
 
     #[test]
+    fn each_pair_of_standard_views_looks_from_opposite_sides() {
+        let mut camera = OrbitCamera::default();
+        for (a, b) in [
+            (StandardView::Front, StandardView::Back),
+            (StandardView::Top, StandardView::Bottom),
+            (StandardView::Right, StandardView::Left),
+        ] {
+            camera.set_standard(a);
+            let first = sub(camera.eye(), camera.target);
+            camera.set_standard(b);
+            let second = sub(camera.eye(), camera.target);
+            assert!(length(add(first, second)) < 1e-12);
+        }
+    }
+
+    #[test]
     fn the_target_projects_to_the_centre_of_the_view() {
         let mut cam = OrbitCamera::default();
         for view in [StandardView::Front, StandardView::Top, StandardView::Isometric, StandardView::Left] {
