@@ -813,3 +813,19 @@ fn check_bore_rims(doc: &mut Document, row: ItemId, engine: &mut MeshEngine, rec
         }
     }
 }
+
+#[test]
+fn suppression_of_a_boolean_seed_requires_a_reader_that_understands_it() {
+    let mut doc = Document::new();
+    let base = doc.add(ShapeKind::Box);
+    let tool = doc.add(ShapeKind::Cylinder);
+    let cut = doc.combine(CombineMode::Cut, &[base, tool]).unwrap();
+    doc.pattern(cut, linear(Axis::X, 5., 2)).unwrap();
+    assert!(doc.to_json().contains(r#""version": 10"#));
+    assert!(doc.set_suppressed(cut, true));
+    let saved = doc.to_json();
+    assert!(saved.contains(r#""version": 11"#), "a version 10 reader silently enables this cut");
+    assert!(Document::from_json(&saved).unwrap().item(cut).unwrap().suppressed);
+    let legacy = saved.replace(r#""version": 11"#, r#""version": 10"#);
+    assert!(!Document::from_json(&legacy).unwrap().item(cut).unwrap().suppressed);
+}

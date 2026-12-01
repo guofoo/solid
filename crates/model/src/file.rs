@@ -31,6 +31,7 @@
 //! corner angle between outgoing rays. Earlier directed angle values are converted on read.
 //! Version 9 adds sweep, ordered loft sections, and a draft angle on extrusions.
 //! Version 10 stores whole_body on patterns and mirrors. Older repeats always copy the part.
+//! Version 11 can suppress a Cut or Union. Other documents remain readable by version 10.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -87,7 +88,7 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 10;
+const VERSION: u64 = 11;
 const UNITS: &str = "mm";
 pub(crate) const MAX_FEATURE_DEPTH: usize = 2048;
 
@@ -101,7 +102,8 @@ impl Document {
 
     /// The document as the text of a file.
     pub fn to_json(&self) -> String {
-        let mut out = format!("{{\n  \"format\": {},\n  \"version\": {VERSION},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
+        let version = if self.items().iter().any(|i| i.suppressed && matches!(i.kind, Kind::Combine { .. })) { VERSION } else { 10 };
+        let mut out = format!("{{\n  \"format\": {},\n  \"version\": {version},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
         if self.next_outline_id > Self::largest_outline_id(&self.items).saturating_add(1) {
             let _ = writeln!(out, "  \"next_outline_id\": {},", self.next_outline_id);
         }
@@ -501,7 +503,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     let rotation = numbers(field("rotation")?).ok_or("has a \"rotation\" that is not three numbers")?;
     let color = numbers(field("color")?).filter(|c| c.iter().all(|v| v.fract() == 0.0 && (0.0..=255.0).contains(v))).ok_or("has a \"color\" that is not three whole numbers from 0 to 255")?;
     let visible = field("visible")?.as_bool().ok_or("has a \"visible\" that is not true or false")?;
-    let suppressed = if kind.is_modifier() || kind.repeatable() {
+    let suppressed = if kind.is_modifier() || (version >= 11 && kind.repeatable()) {
         entry
             .get("suppressed")
             .map(|v| v.as_bool().ok_or("needs true or false for suppression"))
