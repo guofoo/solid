@@ -18,9 +18,13 @@ fn contains(triangle: [P2; 3], p: P2) -> bool {
     side(a, b) && side(b, c) && side(c, a)
 }
 
+#[cfg(test)]
+thread_local! { pub(super) static FACE_BUILDS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+
 impl HoleFace {
-    fn from_input(mesh: &Mesh, source: &solid_model::Item, at: FacePick) -> Option<Self> {
-        let m = placement_matrix(source.position, source.rotation);
+    pub(crate) fn from_input(mesh: &Mesh, m: solid_viewport::math::M34, at: FacePick) -> Option<Self> {
+        #[cfg(test)]
+        FACE_BUILDS.with(|n| n.set(n.get() + 1));
         let frame = face_frame(at);
         let point = face_coordinates(&frame, at.point);
         let normal = normalize(at.normal);
@@ -74,6 +78,7 @@ impl HoleFace {
 impl State {
     pub(crate) fn hole_face(&self, id: ItemId) -> Option<HoleFace> {
         let solid_model::Kind::Hole { at, source, .. } = self.doc.item(id)?.kind else { return None };
-        HoleFace::from_input(self.hole_inputs.get(&source)?, self.doc.item(source)?, at)
+        let item = self.doc.item(source)?;
+        HoleFace::from_input(self.hole_inputs.get(&source)?, placement_matrix(item.position, item.rotation), at)
     }
 }

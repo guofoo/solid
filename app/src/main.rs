@@ -713,6 +713,8 @@ pub struct App {
     #[rust]
     builds_waiting_for_release: bool,
     #[rust]
+    pending_hole_fields: Option<replacement::PendingHoleFields>,
+    #[rust]
     waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
 }
 
@@ -1161,26 +1163,25 @@ impl App {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
                     failures.extend(self.s.accept_measure(id, result));
+                    self.queue_missing_hole_fields(cx, id);
                 }
                 changed = true;
             }
         }
-        if changed {
-            if self.s.shown_hole_face.is_none() {
-                if let Some((id, face)) = self.s.props_item.and_then(|id| Some((id, self.s.hole_face(id)?))) {
-                    let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
-                    let uv = face.coordinates(at);
-                    for (key, field, shown) in &mut self.s.shown_fields {
-                        if let Field::Size(i @ 2..=3) = *field {
-                            let input = self.ui.text_input(cx, &[*key]);
-                            let value = show_number(uv[i - 2]);
-                            if input.text() == *shown { input.set_text(cx, &value); }
-                            *shown = value;
-                        }
-                    }
-                    self.s.shown_hole_face = Some(face);
+        if let Some((id, face)) = self.take_hole_fields() {
+            let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
+            let uv = face.coordinates(at);
+            for (key, field, shown) in &mut self.s.shown_fields {
+                if let Field::Size(i @ 2..=3) = *field {
+                    let input = self.ui.text_input(cx, &[*key]);
+                    let value = show_number(uv[i - 2]);
+                    if input.text() == *shown { input.set_text(cx, &value); }
+                    *shown = value;
                 }
             }
+            self.s.shown_hole_face = Some(face);
+        }
+        if changed {
             if had_measure && matches!(self.s.measurement, measurement::Measurement::Empty) {
                 self.refresh_measure_overlay(cx);
             }

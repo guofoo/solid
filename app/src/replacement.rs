@@ -9,6 +9,14 @@ pub(super) struct Mailbox {
     pub ready: mpsc::Receiver<Replacement>,
 }
 
+pub(super) struct PendingHoleFields {
+    hole: ItemId,
+    source: ItemId,
+    revision: u64,
+    mesh: Arc<Mesh>,
+    ready: mpsc::Receiver<Option<finish::HoleFace>>,
+}
+
 struct Request {
     revision: u64,
     id: ItemId,
@@ -61,6 +69,33 @@ impl State {
 }
 
 impl App {
+    pub(super) fn queue_missing_hole_fields(&mut self, cx: &Cx, source: ItemId) {
+        if self.s.shown_hole_face.is_some() { return; }
+        let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) else { return };
+        let solid_model::Kind::Hole { source: input, at, .. } = item.kind else { return };
+        if source != input { return; }
+        let Some(mesh) = self.s.hole_inputs.get(&source) else { return };
+        let Some(parent) = self.s.doc.item(source) else { return };
+        let matrix = solid_engine::placement_matrix(parent.position, parent.rotation);
+        let (send, ready) = mpsc::channel();
+        self.pending_hole_fields = Some(PendingHoleFields {
+            hole: item.id, revision: self.s.doc.revision(), source, mesh: mesh.clone(), ready,
+        });
+        let mesh = mesh.clone();
+        self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
+            if send.send(finish::HoleFace::from_input(&mesh, matrix, at)).is_ok() { SignalToUI::set_ui_signal(); }
+        });
+    }
+
+    pub(super) fn take_hole_fields(&mut self) -> Option<(ItemId, finish::HoleFace)> {
+        let pending = self.pending_hole_fields.as_ref()?;
+        let face = pending.ready.try_recv().ok()?;
+        let p = self.pending_hole_fields.take()?;
+        (self.s.props_item == Some(p.hole) && self.s.doc.revision() == p.revision && self.s.shown_hole_face.is_none()
+            && self.s.hole_inputs.get(&p.source).is_some_and(|mesh| Arc::ptr_eq(mesh, &p.mesh)))
+            .then_some((p.hole, face?))
+    }
+
     pub(super) fn queue_replacement(&mut self, cx: &Cx, id: ItemId, mesh: Arc<Mesh>) {
         let Some(item) = self.s.doc.item(id) else { return };
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));

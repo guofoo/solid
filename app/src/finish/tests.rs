@@ -534,3 +534,22 @@ fn a_pending_hole_commits_its_requested_recipe_when_refinement_renumbers_its_fac
     assert!(s.doc.undo());
     assert_eq!(s.doc.items().len(), 1);
 }
+
+#[test]
+fn a_delivered_hole_input_prepares_its_missing_face_fields_off_the_ui_thread() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    let at = FacePick { point: [-8., 10., -3.], normal: [0., 1., 0.] };
+    let hole = app.s.doc.hole(id, 3., None, at).unwrap();
+    app.s.selection = vec![hole];
+    app.document_changed(&mut cx);
+    let before = hole_position::FACE_BUILDS.with(|n| n.get());
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while app.s.shown_hole_face.is_none() {
+        assert!(std::time::Instant::now() < deadline);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "-8");
+    assert_eq!(hole_position::FACE_BUILDS.with(|n| n.get()), before, "triangulated input scanned on the UI thread");
+}
