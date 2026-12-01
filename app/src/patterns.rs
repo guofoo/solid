@@ -265,9 +265,12 @@ impl State {
                     } else if let Some(notice) = coincidence {
                         message = format!("{}: {notice}. Move the pattern centre to separate the copies", feature.name);
                     } else {
-                        let copies = match creation { Creation::Linear { .. } => LINEAR_COUNT, Creation::Circular { .. } => CIRCULAR_COUNT, Creation::Mirror { .. } => 2 };
-                        message = format!("{}: {source} repeated {} times on {base}. Tick Whole body to copy the part",
-                            feature.name, copies - 1);
+                        let repeats = match creation {
+                            Creation::Linear { .. } => format!("{} times", LINEAR_COUNT - 1),
+                            Creation::Circular { .. } => format!("{} times", CIRCULAR_COUNT - 1),
+                            Creation::Mirror { .. } => "once".into(),
+                        };
+                        message = format!("{}: {source} repeated {repeats} on {base}. Tick Whole body to copy the part", feature.name);
                     }
                 }
                 Progress::Status(message)

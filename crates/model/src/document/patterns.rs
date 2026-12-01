@@ -223,6 +223,41 @@ fn placed_pick(at: FacePick, position: P3, rotation: P3) -> FacePick {
 }
 
 impl Document {
+    // Bounds are in the outer row's local frame. Only a Union's tools can extend its base.
+    pub(super) fn feature_repeat_bounds(&self, outer: &Item) -> [P3; 2] {
+        let mut stages = Vec::new();
+        let mut seed = outer;
+        while seed.kind.whole_body() == Some(false) {
+            stages.push(seed);
+            seed = self.inputs_of(seed.id)[0];
+        }
+        let mut tools = Vec::new();
+        let mut body = if let Kind::Combine { mode: CombineMode::Union, inputs } = &seed.kind {
+            let bounds = |id| transform_bounds(seed.position, seed.rotation, self.placed_bounds(self.item(id).unwrap()));
+            if !seed.suppressed { tools.extend(inputs[1..].iter().map(|&id| bounds(id))); }
+            bounds(inputs[0])
+        } else { self.placed_bounds(seed) };
+        let mut repeat = true;
+        for stage in stages.into_iter().rev() {
+            repeat &= !stage.suppressed;
+            if repeat {
+                for tool in &mut tools {
+                    *tool = match stage.kind {
+                        Kind::Pattern { pattern, .. } => pattern.bounds(*tool),
+                        Kind::Mirror { plane, offset, keep, .. } => mirror_bounds(*tool, plane, offset, keep),
+                        _ => unreachable!(),
+                    };
+                }
+            }
+            if stage.id != outer.id {
+                for bounds in std::iter::once(&mut body).chain(&mut tools) {
+                    *bounds = transform_bounds(stage.position, stage.rotation, *bounds);
+                }
+            }
+        }
+        tools.into_iter().fold(body, union_bounds)
+    }
+
     /// Pattern or mirror that owns this item as its feature seed.
     pub fn repeated_by(&self, id: ItemId) -> Option<&Item> {
         self.item(self.parent_of(id)?).filter(|p| p.kind.whole_body() == Some(false))

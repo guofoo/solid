@@ -812,20 +812,7 @@ impl Document {
             }
             Kind::Pattern { source, whole_body: false, .. } | Kind::Mirror { source, whole_body: false, .. }
                 if self.item(*source).is_some_and(|i| i.kind.repeatable()) => {
-                let input = self.item(*source).expect("a repeat owns its source");
-                if input.suppressed { self.placed_bounds(input) }
-                else if let Kind::Combine { mode: CombineMode::Union, inputs } = &input.kind {
-                    let bounds = |id| transform_bounds(input.position, input.rotation, self.placed_bounds(self.item(id).unwrap()));
-                    inputs[1..].iter().fold(bounds(inputs[0]), |base, &tool| {
-                        let tool = bounds(tool);
-                        let copies = match item.kind {
-                            Kind::Pattern { pattern, .. } if !item.suppressed => pattern.bounds(tool),
-                            Kind::Mirror { plane, offset, keep, .. } if !item.suppressed => patterns::mirror_bounds(tool, plane, offset, keep),
-                            _ => tool,
-                        };
-                        patterns::union_bounds(base, copies)
-                    })
-                } else { self.placed_bounds(input) }
+                self.feature_repeat_bounds(item)
             }
             Kind::Pattern { source, pattern, .. } => {
                 let bounds = self.placed_bounds(self.item(*source).expect("a pattern owns its source"));

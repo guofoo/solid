@@ -829,3 +829,18 @@ fn suppression_of_a_boolean_seed_requires_a_reader_that_understands_it() {
     let legacy = saved.replace(r#""version": 11"#, r#""version": 10"#);
     assert!(!Document::from_json(&legacy).unwrap().item(cut).unwrap().suppressed);
 }
+
+#[test]
+fn a_new_body_clears_every_tool_in_a_nested_feature_union() {
+    let mut doc = Document::new();
+    let base = add_box(&mut doc, [10.; 3], [0.; 3]);
+    let boss = add_box(&mut doc, [2.; 3], [4., 5., 0.]);
+    let seed = doc.combine(CombineMode::Union, &[base, boss]).unwrap();
+    let row = doc.pattern(seed, linear(Axis::X, 12., 2)).unwrap();
+    assert!(doc.set_whole_body(row, false));
+    let grid = doc.pattern(row, linear(Axis::X, 24., 2)).unwrap();
+    let right = f64::from(mesh(&doc, grid).max[0]);
+    assert_eq!(right, 41.);
+    let next = doc.add(ShapeKind::Box);
+    assert_eq!(doc.item(next).unwrap().position[0], right + 40.);
+}
