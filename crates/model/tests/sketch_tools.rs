@@ -210,11 +210,11 @@ fn two_rounded_corners_keep_the_lines_dimensions_and_rebuild_the_extrusion() {
     step(&mut d, |d| d.sketch_fillet(s, 4, 2.).unwrap());
     let loss = (4. - PI) * 2. * 2. / 4.;
     near(area(&d, s), 200. - 2. * loss, 1e-6);
-    let h = d.sketch_constrain(s, Length(2, 8.)).unwrap();
-    let w = d.sketch_constrain(s, Length(1, 18.)).unwrap();
-    step(&mut d, |d| d.sketch_set_dimension(s, w, 22.).unwrap());
+    let h = d.sketch_constrain(s, Length(2, 10.)).unwrap();
+    let w = d.sketch_constrain(s, Length(1, 20.)).unwrap();
+    step(&mut d, |d| d.sketch_set_dimension(s, w, 24.).unwrap());
     let g = d.sketch_geometry(s).unwrap();
-    assert!(g.constraints.contains(&(h, Length(2, 8.))));
+    assert!(g.constraints.contains(&(h, Length(2, 10.))));
     let Curve::Arc { center, start, end, .. } = curve(&d, s, arc) else { panic!() };
     let c = point(&d, s, center);
     near(point(&d, s, start)[0], c[0], 1e-6);
@@ -224,7 +224,7 @@ fn two_rounded_corners_keep_the_lines_dimensions_and_rebuild_the_extrusion() {
 }
 
 #[test]
-fn a_fillet_refuses_an_unusable_radius_a_shared_or_constrained_corner_and_a_non_line_join() {
+fn a_fillet_preserves_shared_and_constrained_corners_and_refuses_an_unusable_radius_or_non_line_join() {
     let (mut d, s) = part();
     d.sketch_add(s, rect()).unwrap();
     for r in [0., -1., 10., 11., f64::NAN] {
@@ -232,19 +232,24 @@ fn a_fillet_refuses_an_unusable_radius_a_shared_or_constrained_corner_and_a_non_
         assert!(d.sketch_fillet(s, 2, r).is_err());
         assert_eq!(d.to_json(), before);
     }
-    // The refusal names the constraint as the panel lists it, never by its raw id.
     for (constraint, name) in [(Fix(2), "Fix: Point 2"), (Distance(2, 3, 10.), "Distance 1 = 10 mm")] {
         let c = d.sketch_constrain(s, constraint).unwrap();
-        let before = d.to_json();
-        assert_eq!(
-            d.sketch_fillet(s, 2, 1.).unwrap_err(),
-            format!("{name} holds the corner. Delete that constraint before rounding the corner.")
-        );
-        assert_eq!(before, d.to_json());
+        let before = d.items().to_vec();
+        let xy = point(&d, s, 2);
+        d.sketch_fillet(s, 2, 1.).unwrap();
+        assert_eq!(point(&d, s, 2), xy);
+        assert!(d.sketch_geometry(s).unwrap().constraints.contains(&(c, constraint)));
+        assert_eq!(d.sketch_constraint_name(s, c).as_deref(), Some(name));
+        assert!(d.undo());
+        assert_eq!(before, d.items());
         d.sketch_unconstrain(s, c);
     }
     let loose = d.sketch_add_curve(s, LooseCurve::Line { a: Existing(2), b: At([30., 4.]) }).unwrap();
-    assert!(d.sketch_fillet(s, 2, 1.).is_err());
+    let shared = curve(&d, s, loose);
+    d.sketch_fillet(s, 2, 1.).unwrap();
+    assert_eq!(curve(&d, s, loose), shared);
+    assert_eq!(point(&d, s, 2), [20., 0.]);
+    assert!(d.undo());
     d.sketch_remove_curve(s, loose).unwrap();
     let dim = d.sketch_constrain(s, Length(1, 20.)).unwrap();
     let arc = d.sketch_fillet(s, 2, 1.).unwrap();
@@ -498,7 +503,7 @@ fn editing_each_fillet_from_twelve_to_eight_keeps_the_plate_sides_and_extruded_v
             near((p[0] - c[0]).hypot(p[1] - c[1]), 8., 1e-6);
         }
     }
-    assert_eq!(d.sketch_geometry(s).unwrap().constraints.len(), 4 + 4 * 3);
+    assert_eq!(d.sketch_geometry(s).unwrap().constraints.len(), 4 + 4 * 5);
     let body = d.extrude(s, 10.).unwrap();
     let expected = (6000. - (4. - PI) * 64.) * 10.;
     near(d.volume_of(body).unwrap(), expected, 1e-4);
@@ -901,14 +906,14 @@ fn the_exact_rounded_plate_uses_four_quarter_circles_after_a_radius_edit() {
 }
 
 #[test]
-fn a_batch_fillet_names_the_corner_whose_trim_would_move_a_dimensioned_side() {
+fn a_batch_fillet_names_the_corner_whose_trim_would_exhaust_a_dimensioned_side() {
     let (mut d, s) = part();
     d.sketch_add(s, rect()).unwrap();
     d.sketch_constrain(s, Length(2, 10.)).unwrap();
     let original = d.to_json();
     let rev = d.revision();
-    let reason = d.sketch_fillet_corners(s, &[1, 2], 2.).unwrap_err();
-    assert!(reason.contains("Corner 2 (Point 2)"), "{reason}");
+    let reason = d.sketch_fillet_corners(s, &[1, 4], 6.).unwrap_err();
+    assert!(reason.contains("Corner 2 (Point 4)"), "{reason}");
     assert_eq!(d.to_json(), original);
     assert_eq!(d.revision(), rev);
 }

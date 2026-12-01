@@ -109,7 +109,7 @@ impl<'a> Curves<'a> {
         };
         match c {
             Length(k, v) => {
-                let [a, b] = self.line(k);
+                let [a, b] = self.geometry.dimension_ends(k).unwrap().map(at);
                 let d = sub(b, a);
                 let winding = self.winding.get(&k).copied().unwrap_or(1.);
                 let anchor = along(middle(a, b), [d[1], -d[0]], winding * (v * 0.12).clamp(1., 6.));
@@ -140,6 +140,7 @@ impl<'a> Curves<'a> {
                     Perpendicular(a, _) => (self.midpoint(a), "Perp"),
                     Tangent(a, _) => (self.midpoint(a), "Tan"),
                     Equal(a, _) => (self.midpoint(a), "Eq"),
+                    FilletCorner(p, _, _) => (at(p), "On"),
                     PointOn(_, a) => (self.midpoint(a), "On"),
                     Coincident(a, b) => (middle(at(a), at(b)), "On"),
                     Fix(p) => (at(p), "Fix"),
@@ -170,7 +171,7 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
     let mut guides = vec![];
     let mut rows: Vec<(P2, Vec<u64>)> = vec![];
     for &(key, c) in &g.constraints {
-        if !show_marks && value(c).is_none() { continue; }
+        if matches!(c, Constraint::FilletCorner(..)) || (!show_marks && value(c).is_none()) { continue; }
         let (at, text, guide) = curves.annotation(c);
         guides.extend(guide.into_iter().map(|line| line.map(vertex)));
         let dimension = value(c).is_some();
@@ -207,6 +208,9 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
             SketchLook::Defined
         }
     };
+    let corners: HashSet<_> = g.constraints.iter().filter_map(|(_, c)| match c {
+        Constraint::FilletCorner(p, _, _) => Some(*p), _ => None,
+    }).collect();
     for style in [
         SketchLook::Guide,
         SketchLook::Construction,
@@ -218,7 +222,13 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
         let points: Vec<_> = g
             .points
             .iter()
-            .filter(|(id, _)| look(picks.contains(&Pick::Point(*id)), free.contains(id)) == style)
+            .filter(|(id, _)| {
+                let picked = picks.contains(&Pick::Point(*id));
+                let point_look = if corners.contains(id) {
+                    if picked { SketchLook::PickedConstruction } else { SketchLook::Construction }
+                } else { look(picked, free.contains(id)) };
+                point_look == style
+            })
             .map(|(_, p)| vertex(*p))
             .collect();
         let mut lines = if style == SketchLook::Guide {
@@ -226,6 +236,12 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
         } else {
             vec![]
         };
+        if style == SketchLook::Construction {
+            lines.extend(g.constraints.iter().filter_map(|(_, c)| match c {
+                Constraint::FilletCorner(p, _, contact) => Some([*p, *contact].map(|id| vertex(point(g, id)))),
+                _ => None,
+            }));
+        }
         for &(k, c) in &g.curves {
             let movable = c
                 .center()

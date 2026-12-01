@@ -12,6 +12,8 @@ pub enum Constraint {
     Coincident(PointId, PointId),
     /// Point on an extended line or on a circle.
     PointOn(PointId, CurveId),
+    /// The original corner, its trimmed line, and the contact that replaced that endpoint.
+    FilletCorner(PointId, CurveId, PointId),
     Horizontal(CurveId),
     Vertical(CurveId),
     Parallel(CurveId, CurveId),
@@ -88,6 +90,7 @@ struct Adapter {
     system: cad::System,
     points: HashMap<PointId, cad::PointId>,
     curves: HashMap<CurveId, Handle>,
+    overall_lines: HashMap<CurveId, cad::LineId>,
 }
 impl Adapter {
     fn point(&self, id: PointId) -> Result<cad::PointId, String> {
@@ -205,6 +208,7 @@ impl Adapter {
                 Handle::Round(r, None) => K::PointOnCircle(self.point(p)?, r),
                 Handle::Round(_, Some(_)) => return Err("Point on needs a line or circle.".into()),
             },
+            FilletCorner(p, c, _) => K::PointOnLine(self.point(p)?, self.line(c)?),
             Horizontal(l) => K::Horizontal(self.line(l)?),
             Vertical(l) => K::Vertical(self.line(l)?),
             Parallel(a, b) => K::Parallel(self.line(a)?, self.line(b)?),
@@ -222,11 +226,11 @@ impl Adapter {
                 _ => return Err("Tangency needs at least one round curve (circle or arc).".into()),
             },
             Equal(a, b) => match (self.curve(a)?, self.curve(b)?) {
-                (Handle::Line(a), Handle::Line(b)) => K::EqualLength(a, b),
+                (Handle::Line(l), Handle::Line(m)) => K::EqualLength(*self.overall_lines.get(&a).unwrap_or(&l), *self.overall_lines.get(&b).unwrap_or(&m)),
                 (Handle::Round(a, _), Handle::Round(b, _)) => K::EqualRadius(a, b),
                 _ => return Err("Equal needs the same kind of measurement: two lengths or two radii.".into()),
             },
-            Length(l, v) => K::Length(self.line(l)?, positive(v, "Length")?),
+            Length(l, v) => K::Length(self.overall_lines.get(&l).copied().unwrap_or(self.line(l)?), positive(v, "Length")?),
             Distance(a, b, 0.) => K::Coincident(self.point(a)?, self.point(b)?),
             Distance(a, b, v) => K::Distance(self.point(a)?, self.point(b)?, distance(v)?),
             DistanceToLine(p, l, v) => K::PointLineDistance(self.point(p)?, self.line(l)?, distance(v)?),
@@ -736,6 +740,21 @@ fn build_system(sketch: &SketchGeometry, legacy_angles: bool) -> Result<(Adapter
     }
     for &(id, curve) in &sketch.curves {
         adapter.add_curve(id, curve).map_err(|e| format!("Curve {id}: {e}"))?;
+    }
+    let mut extended = HashMap::new();
+    for &(_, relation) in &sketch.constraints {
+        if let Constraint::FilletCorner(corner, line, contact) = relation {
+            let ends = adapter.system.lines[adapter.line(line)?.0];
+            let pair = extended.entry(line).or_insert([ends.a, ends.b]);
+            let contact = adapter.point(contact)?;
+            let end = if contact == ends.a { 0 } else if contact == ends.b { 1 } else {
+                return Err("A fillet contact must be an endpoint of its line.".to_owned().into());
+            };
+            pair[end] = adapter.point(corner)?;
+        }
+    }
+    for (id, [a, b]) in extended {
+        adapter.overall_lines.insert(id, adapter.system.line(a, b));
     }
     // Each arc contributes two intrinsic endpoint-on-circle rows before the user's constraints.
     let implicit = adapter.system.constraints.len();

@@ -1,13 +1,9 @@
-use super::{
-    loops::{curve_points, uses_removed},
-    *,
-};
-use std::collections::HashSet;
+use super::*;
 
 impl Document {
     /// Round the directed line-line joint at corner, retaining both line ids and their relations.
     pub fn sketch_fillet(&mut self, sketch: ItemId, corner: PointId, radius: f64) -> Result<CurveId, String> {
-        self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| s.fillet(corner, radius, None, ids))
+        self.edit_sketch(sketch, Some(SketchEdit::HoldTrimmedPose), |s, ids| s.fillet(corner, radius, None, ids))
             .map(|(arc, _)| arc)
     }
     pub fn sketch_fillet_corners(&mut self, sketch: ItemId, corners: &[PointId], radius: f64) -> Result<CurveId, String> {
@@ -68,18 +64,6 @@ impl Sketch {
         let (Some(Curve::Line { a, .. }), Some(Curve::Line { b, .. })) = (self.curve(prev), self.curve(next)) else {
             return Err("A sketch fillet needs two straight lines at the picked corner.".into());
         };
-        if self.curves.iter().any(|(id, c)| *id != prev && *id != next && curve_points(*c).any(|p| p == corner)) {
-            return Err("Another curve shares this corner. Rounding it would remove their shared point.".into());
-        }
-        let removed = HashSet::from([corner]);
-        let curves = HashSet::new();
-        if let Some(&(id, _)) = self.constraints.iter().find(|(_, c)| uses_removed(*c, &removed, &curves)) {
-            // Named as the panel lists it; the candidate sketch is discarded on refusal.
-            self.assign_names()?;
-            let name = self.constraint_name(id).unwrap_or_else(|| format!("Constraint {id}"));
-            return Err(format!("{name} holds the corner. Delete that constraint before rounding the corner."));
-        }
-
         let direction = |q: P2| {
             let (x, y) = (q[0] - p[0], q[1] - p[1]);
             let len = x.hypot(y);
@@ -126,12 +110,12 @@ impl Sketch {
                 *value = (180. - *value).copysign(turn).rem_euclid(360.);
             }
         }
-        self.points.retain(|(id, _)| *id != corner);
         self.outlines[index].1.insert(i, arc);
         self.rectangles.remove(&self.outlines[index].0);
         let size = equal_to.map_or(Constraint::Radius(arc, radius), |first| Constraint::Equal(first, arc));
         for relation in
-            [Constraint::Tangent(prev, arc), Constraint::Tangent(arc, next), size]
+            [Constraint::Tangent(prev, arc), Constraint::Tangent(arc, next), size,
+             Constraint::FilletCorner(corner, prev, start), Constraint::FilletCorner(corner, next, end)]
         {
             self.add_constraint(relation, ids)?;
         }

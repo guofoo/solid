@@ -88,7 +88,7 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 11;
+const VERSION: u64 = 12;
 // A path's through point uses nine levels. Its retained document adds an array and object.
 const JSON_DEPTH: u32 = 11;
 const UNITS: &str = "mm";
@@ -108,7 +108,12 @@ impl Document {
             if self.item(id)?.kind.whole_body() == Some(false) { self.changed_pattern_preview(id) } else { None }
         }).collect();
         let suppressed_combine = self.items().iter().any(|i| i.suppressed && matches!(i.kind, Kind::Combine { .. }));
-        let version = if suppressed_combine || !previews.is_empty() { VERSION } else { 10 };
+        let needs_twelve = |doc: &Document| doc.items().iter().any(|i| {
+            matches!(&i.kind, Kind::Sketch(sk) if sk.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::FilletCorner(..)))) ||
+            i.kind.whole_body() == Some(false) && doc.inputs_of(i.id)[0].kind.whole_body().is_some()
+        });
+        let version = if needs_twelve(self) || previews.iter().any(|d| needs_twelve(d)) { VERSION }
+            else if suppressed_combine || !previews.is_empty() { 11 } else { 10 };
         let mut out = format!("{{\n  \"format\": {},\n  \"version\": {version},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
         if self.next_outline_id > Self::largest_outline_id(&self.items).saturating_add(1) {
             let _ = writeln!(out, "  \"next_outline_id\": {},", self.next_outline_id);

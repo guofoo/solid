@@ -59,6 +59,18 @@ pub fn arc_center(start: P2, through: P2, end: P2) -> Result<(P2, bool), BuildEr
 }
 
 impl SketchGeometry {
+    /// Endpoints used for a side length, including the original sharp corners of a fillet.
+    pub fn dimension_ends(&self, line: CurveId) -> Option<[PointId; 2]> {
+        let Curve::Line { a, b } = self.curve(line).ok()? else { return None };
+        let mut ends = [a, b];
+        for &(_, c) in &self.constraints {
+            if let Constraint::FilletCorner(corner, side, contact) = c {
+                if side == line { ends[usize::from(contact == b)] = corner; }
+            }
+        }
+        Some(ends)
+    }
+
     /// Apply a solve of this same geometry for preview or commit.
     pub fn apply_solution(&mut self, solved: &Solved) {
         let positions: HashMap<_, _> = solved.points.iter().copied().collect();

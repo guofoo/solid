@@ -216,7 +216,7 @@ impl Sketch {
         match relation {
             Fix(p) => points.extend([p]),
             Coincident(a, b) | Distance(a, b, _) => points.extend([a, b]),
-            PointOn(p, l) | DistanceToLine(p, l, _) => {
+            FilletCorner(p, l, _) | PointOn(p, l) | DistanceToLine(p, l, _) => {
                 curve(l);
                 points.insert(p);
             }
@@ -317,6 +317,7 @@ impl Sketch {
         Some(match c {
             Fix(p) => format!("Fix: Point {p}"),
             Coincident(a, b) => format!("Coincident: Point {a}, Point {b}"),
+            FilletCorner(p, c, _) => format!("Corner: Point {p} on {}", curve(c)),
             PointOn(p, c) => format!("Point on: Point {p}, {}", curve(c)),
             Horizontal(c) => format!("Horizontal: {}", curve(c)),
             Vertical(c) => format!("Vertical: {}", curve(c)),

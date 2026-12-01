@@ -236,7 +236,7 @@ impl Command {
             (Self::Coincident, [P(a), P(b)]) => Constraint::Coincident(*a, *b),
             (Self::Coincident, [P(p), C(c)] | [C(c), P(p)]) => Constraint::PointOn(*p, *c),
             (Self::Dimension, [C(c)]) if line(*c) => {
-                let [a, b] = line_ends(*c);
+                let [a, b] = g.dimension_ends(*c).unwrap().map(|p| point(g, p));
                 Constraint::Length(*c, length(sub(b, a)))
             }
             (Self::Dimension, [C(c)]) if round(*c) => Constraint::Radius(*c, radius(g, curve(*c).unwrap()).unwrap()),
@@ -402,8 +402,9 @@ impl State {
                     let measure = if let Some(r) = radius(&g, c) {
                         format!("radius {} mm", show_number(r))
                     } else {
-                        let [a, b] = ends(&g, c)?;
-                        format!("{} mm", show_number(length(sub(b, a))))
+                        let [a, b] = g.dimension_ends(k)?;
+                        let overall = if Some((a, b)) == c.ends() { "" } else { " overall" };
+                        format!("{} mm{overall}", show_number(length(sub(point(&g, b), point(&g, a)))))
                     };
                     Some(format!("{}, {measure}", self.doc.sketch_curve_name(id, k)?))
                 }
