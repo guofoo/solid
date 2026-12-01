@@ -1436,3 +1436,11 @@ fn four_picked_corners_share_one_driving_radius_and_refusal_keeps_the_picks() {
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(), before);
 }
+
+#[test]
+fn sketch_fillet_with_no_picks_switches_to_picking_corners() {
+    let mut s = State::default();
+    s.new_sketch(Plane::Xy);
+    assert!(s.sketch_fillet("").contains("Pick corners"));
+    assert_eq!(s.editor.unwrap().drawing.tool, SketchTool::Pick);
+}

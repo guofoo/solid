@@ -131,6 +131,11 @@ impl App {
             SketchCommand::Feature(feature) => self.s.make_feature(feature),
         };
         if matches!(command, SketchCommand::Constrain(_) | SketchCommand::Fillet) && self.s.doc.revision() == revision {
+            if matches!(command, SketchCommand::Fillet) {
+                self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
+                self.refresh_sketches(cx);
+                self.sync_sketch_tools(cx);
+            }
             self.status(cx, &message);
             return;
         }

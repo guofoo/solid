@@ -540,7 +540,10 @@ impl Editor {
 impl State {
     pub fn sketch_fillet(&mut self, size: &str) -> String {
         let need = "Pick corners where two lines of an outline meet";
-        let Some(e) = self.editor.as_mut().filter(|e| e.drawing.tool == SketchTool::Pick) else { return need.into() };
+        let Some(e) = self.editor.as_mut() else { return need.into() };
+        if e.drawing.tool != SketchTool::Pick {
+            e.drawing.choose(SketchTool::Pick);
+        }
         let Some(corners) = e.picked.iter().map(|pick| match *pick {
             Pick::Point(p) => Some(p), _ => None,
         }).collect::<Option<Vec<_>>>() else { return need.into() };
