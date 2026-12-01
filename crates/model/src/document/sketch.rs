@@ -46,6 +46,7 @@ enum SketchEdit<'a> {
     Dimension(ConstraintId),
     Relations(&'a [Constraint]),
     NewGeometry,
+    HoldTrimmedPose,
 }
 
 impl Sketch {
@@ -115,6 +116,10 @@ impl Sketch {
         let relations: &[Constraint] = match edit {
             Some(SketchEdit::Drag(p, to)) => return self.solve_with(false, |g| g.solve_edit(Some((p, to)), first[2])),
             None => return self.solve_with(false, |g| g.solve_edit(None, first[2])),
+            Some(SketchEdit::HoldTrimmedPose) => {
+                let held: Vec<_> = self.points.iter().map(|&(id, _)| id).collect();
+                return self.solve_with(false, |g| g.solve_edit_holding(first[2], &held, None));
+            }
             Some(SketchEdit::NewGeometry) => {
                 moving.extend(self.points.iter().map(|&(p, _)| p).filter(|&p| u64::from(p) >= first[0]));
                 &[]
@@ -226,6 +231,8 @@ impl Sketch {
         stored: bool,
         solve: impl FnOnce(&mut SketchGeometry) -> Result<(), solid_engine::SolveError>,
     ) -> Result<Profile, String> {
+        #[cfg(test)]
+        fillet::SOLVES.set(fillet::SOLVES.get() + 1);
         self.assign_names()?;
         let mut g = self.geometry();
         solve(&mut g).map_err(|e| {

@@ -12,24 +12,42 @@ impl Document {
     }
     pub fn sketch_fillet_corners(&mut self, sketch: ItemId, corners: &[PointId], radius: f64) -> Result<CurveId, String> {
         if let [corner] = corners { return self.sketch_fillet(sketch, *corner, radius); }
-        self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| {
-            let first_new = ids[2];
-            let mut first = None;
-            for (i, &corner) in corners.iter().enumerate() {
-                let refusal = |reason: String| format!("Corner {} (Point {corner}): {reason}", i + 1);
-                let arc = s.fillet(corner, radius, first, ids).map_err(&refusal)?;
-                // The trimmed pose must already satisfy the sketch. A free solve could
-                // restore a dimensioned side by moving its opposite end.
-                let held = s.points.iter().map(|&(p, _)| p).collect::<Vec<_>>();
-                s.solve_with(false, |g| g.solve_edit_holding(first_new, &held, None)).map_err(refusal)?;
-                first.get_or_insert(arc);
+        let result = self.edit_sketch(sketch, Some(SketchEdit::HoldTrimmedPose), |s, ids| {
+            s.fillet_batch(corners, radius, ids)
+        });
+        match result {
+            Ok((arc, _)) => Ok(arc),
+            Err(reason) if corners.is_empty() || reason.starts_with("Corner ") => Err(reason),
+            Err(reason) => {
+                // Locate a conflicting trim only on refusal. All trials start at the original pose.
+                let original = self.sketch(sketch).ok_or(reason.clone())?;
+                let first = self.sketch_next_ids(sketch, original);
+                let (mut lo, mut hi) = (0, corners.len() - 1);
+                while lo < hi {
+                    let i = (lo + hi) / 2;
+                    let mut trial = original.clone();
+                    let mut ids = first;
+                    let valid = trial.fillet_batch(&corners[..=i], radius, &mut ids)
+                        .and_then(|_| trial.solve(Some(SketchEdit::HoldTrimmedPose), first)).is_ok();
+                    if valid { lo = i + 1; } else { hi = i; }
+                }
+                Err(format!("Corner {} (Point {}): {reason}", lo + 1, corners[lo]))
             }
-            first.ok_or_else(|| "Pick a corner to round.".to_owned())
-        }).map(|(arc, _)| arc)
+        }
     }
 }
 
 impl Sketch {
+    fn fillet_batch(&mut self, corners: &[PointId], radius: f64, ids: &mut SketchIds) -> Result<CurveId, String> {
+        let mut first = None;
+        for (i, &corner) in corners.iter().enumerate() {
+            let arc = self.fillet(corner, radius, first, ids)
+                .map_err(|reason| format!("Corner {} (Point {corner}): {reason}", i + 1))?;
+            first.get_or_insert(arc);
+        }
+        first.ok_or_else(|| "Pick a corner to round.".to_owned())
+    }
+
     fn fillet(&mut self, corner: PointId, radius: f64, equal_to: Option<CurveId>, ids: &mut SketchIds) -> Result<CurveId, String> {
         if !radius.is_finite() || radius <= 0. {
             return Err("A sketch fillet needs a finite, positive radius.".into());
@@ -119,4 +137,29 @@ impl Sketch {
         }
         Ok(arc)
     }
+}
+
+#[cfg(test)]
+thread_local! {
+    pub(super) static SOLVES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(test)]
+#[test]
+fn rounding_many_rectangles_solves_the_completed_sketch_once() {
+    let mut counts = Vec::new();
+    for n in [16, 32] {
+        let mut doc = Document::new();
+        let sketch = doc.add_sketch(Plane::Xy);
+        for i in 0..n {
+            doc.sketch_add(sketch, Outline::Rect { center: [30. * f64::from(i), 0.], size: [20., 14.] }).unwrap();
+        }
+        let corners: Vec<_> = doc.sketch_geometry(sketch).unwrap().points.into_iter().map(|(id, _)| id).collect();
+        SOLVES.set(0);
+        let start = std::time::Instant::now();
+        doc.sketch_fillet_corners(sketch, &corners, 2.).unwrap();
+        counts.push(SOLVES.get());
+        eprintln!("{n} rectangles: {} solves in {:.3}s", SOLVES.get(), start.elapsed().as_secs_f64());
+    }
+    assert_eq!(counts, [1, 1]);
 }
