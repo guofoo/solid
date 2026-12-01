@@ -1,0 +1,264 @@
+//! Screen-space edge reach, mesh-local hit payloads and part overlays.
+use super::*;
+use std::collections::{HashMap, HashSet};
+
+/// A face or edge index in one body's mesh.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Part {
+    Face(u32),
+    Edge(u32),
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) struct PartHit {
+    pub body: u64,
+    pub part: Part,
+    pub point: V3,
+    pub normal: V3,
+}
+
+mod edges;
+
+impl State {
+    pub(super) fn parts_active(&self) -> bool {
+        self.part_picking && self.tool == Tool::Select && self.sketch.is_none()
+    }
+
+    pub(super) fn pointer_target(&self, abs: Vec2d) -> (Option<u64>, Option<PartHit>) {
+        let (o, d) = self.ray_at(abs);
+        let surface = self.surface(o, d);
+        let body = surface.map(|(b, _, _)| b.id);
+        if !self.parts_active() {
+            return (body, None);
+        }
+        let part = self.edge_at(abs).or_else(|| {
+            let (body, triangle, t) = surface?;
+            let mesh = &body.mesh;
+            let face = *mesh.face_of.get(triangle)?;
+            let tri = &mesh.indices[triangle * 3..triangle * 3 + 3];
+            let [a, b, c] =
+                [tri[0], tri[1], tri[2]].map(|i| mesh.positions[i as usize].map(f64::from));
+            Some(PartHit {
+                body: body.id,
+                part: Part::Face(face),
+                point: to_local_point(&body.matrix, add(o, scale(d, t))),
+                normal: normalize(cross(sub(b, a), sub(c, a))),
+            })
+        });
+        (body, part)
+    }
+
+    pub(super) fn update_hover(&mut self, abs: Vec2d) -> bool {
+        let inside = self.rect.contains(abs);
+        self.hover_pointer = inside.then_some(abs);
+        let handle = if inside { self.handle_at(abs) } else { None };
+        let (mut body, part) = if !inside || handle.is_some() || self.sketch.is_some() {
+            (None, None)
+        } else {
+            self.pointer_target(abs)
+        };
+        if body.is_some()
+            && self.parts_active()
+            && (part.is_some()
+                || self.shown.iter().any(|s| {
+                    Some(s.body.id) == body
+                        && !(s.body.mesh.face_of.is_empty() && s.body.mesh.edge_of.is_empty())
+                }))
+        {
+            body = None;
+        }
+        let part = part.map(|h| (h.body, h.part));
+        let changed = (body, handle, part) != (self.hover, self.hover_handle, self.hover_part);
+        self.overlays_dirty |= part != self.hover_part;
+        (self.hover, self.hover_handle, self.hover_part) = (body, handle, part);
+        changed
+    }
+}
+
+#[derive(Debug, PartialEq)]
+enum PartGeometry {
+    Face(Vec<[u32; 3]>),
+    Edge(Vec<[[f32; 3]; 2]>),
+}
+
+fn part_geometry(mesh: &MeshData, part: Part) -> Option<PartGeometry> {
+    match part {
+        Part::Face(face) => {
+            let tris: Vec<_> = mesh
+                .indices
+                .chunks_exact(3)
+                .zip(&mesh.face_of)
+                .filter(|(_, id)| **id == face)
+                .map(|(tri, _)| [tri[0], tri[1], tri[2]])
+                .collect();
+            (!tris.is_empty()).then_some(PartGeometry::Face(tris))
+        }
+        Part::Edge(edge) => {
+            let lines: Vec<_> = mesh
+                .edges
+                .iter()
+                .zip(&mesh.edge_of)
+                .filter(|(_, id)| **id == edge)
+                .map(|(line, _)| *line)
+                .collect();
+            (!lines.is_empty()).then_some(PartGeometry::Edge(lines))
+        }
+    }
+}
+
+impl PartGeometry {
+    fn upload(self, cx: &mut Cx, mesh: &MeshData) -> Geometry {
+        match self {
+            Self::Face(tris) => {
+                let indices = (0..(tris.len() * 3) as u32).collect();
+                let positions = tris.iter().flatten().map(|&i| mesh.positions[i as usize]);
+                sketch::fill_geometry(cx, positions, indices)
+            }
+            Self::Edge(lines) => line_geometry(cx, &lines),
+        }
+    }
+}
+
+pub(super) struct PartOverlay {
+    body_index: usize,
+    body_id: u64,
+    mesh: Arc<MeshData>,
+    part: Part,
+    picked: bool,
+    geometry: Option<Geometry>,
+}
+
+impl State {
+    /// Hover first, then picked parts in the app's order. A picked part is
+    /// drawn once even while hovered. Hidden bodies retain their app selection.
+    fn overlay_requests(&self) -> Vec<(u64, Part, bool)> {
+        if !self.parts_active() || (self.hover_part.is_none() && self.picked_parts.is_empty()) {
+            return Vec::new();
+        }
+        let shown: HashSet<_> = self.shown.iter().map(|s| s.body.id).collect();
+        let mut seen = HashSet::new();
+        let mut requests: Vec<_> = self
+            .picked_parts
+            .iter()
+            .copied()
+            .filter(|&(id, p)| shown.contains(&id) && seen.insert((id, p)))
+            .map(|(id, p)| (id, p, true))
+            .collect();
+        if let Some((id, p)) = self.hover_part {
+            if shown.contains(&id) && !seen.contains(&(id, p)) {
+                requests.insert(0, (id, p, false));
+            }
+        }
+        requests
+    }
+
+    pub(super) fn sync_overlays(&mut self, cx: &mut Cx) {
+        if !std::mem::take(&mut self.overlays_dirty) {
+            return;
+        }
+        let requests = self.overlay_requests();
+        if requests.is_empty() {
+            self.overlays.clear();
+            return;
+        }
+        let mut old: HashMap<_, _> = self
+            .overlays
+            .drain(..)
+            .map(|o| ((o.body_id, o.part), o))
+            .collect();
+        let shown: HashMap<_, _> = self
+            .shown
+            .iter()
+            .enumerate()
+            .map(|(i, s)| (s.body.id, (i, &s.body.mesh)))
+            .collect();
+        for (body_id, part, picked) in requests {
+            let (body_index, mesh) = shown[&body_id];
+            let geometry = match old.remove(&(body_id, part)) {
+                Some(old) if Arc::ptr_eq(mesh, &old.mesh) => old.geometry,
+                _ => part_geometry(mesh, part).map(|data| data.upload(cx, mesh)),
+            };
+            self.overlays.push(PartOverlay {
+                body_index,
+                body_id,
+                mesh: Arc::clone(mesh),
+                part,
+                picked,
+                geometry,
+            });
+        }
+    }
+}
+
+impl SolidViewport {
+    /// Enables part hover and click reporting in Select, outside sketch mode.
+    pub fn set_part_picking(&mut self, cx: &mut Cx, on: bool) {
+        if self.state.part_picking != on {
+            self.state.part_picking = on;
+            self.state.pressed_part = None;
+            self.state.hover_part = None;
+            self.state.refresh_hover = true;
+            self.state.overlays_dirty = true;
+            self.area.redraw(cx);
+        }
+    }
+
+    /// Replaces the app-owned picked parts, retained across tool and scene changes.
+    pub fn set_picked_parts(&mut self, cx: &mut Cx, parts: Vec<(u64, Part)>) {
+        if self.state.picked_parts != parts {
+            self.state.picked_parts = parts;
+            self.state.overlays_dirty = true;
+            self.area.redraw(cx);
+        }
+    }
+
+    pub(super) fn draw_parts(&mut self, cx: &mut Cx2d, px: f32, w: f32, h: f32) {
+        for overlay in &self.state.overlays {
+            let Some(g) = &overlay.geometry else {
+                continue;
+            };
+            let model = to_mat4(&self.state.shown[overlay.body_index].body.matrix);
+            let (color, width, bias) = overlay_style(overlay.picked);
+            match overlay.part {
+                Part::Face(_) => {
+                    self.draw_fill.depth_factor = 1.;
+                    self.draw_fill.model = model;
+                    self.draw_fill.color = color;
+                    self.draw_fill.draw(cx, g);
+                }
+                Part::Edge(_) => {
+                    self.draw_edge.depth_factor = 1.;
+                    self.draw_edge.model = model;
+                    self.draw_edge.color = vec4(color.x, color.y, color.z, 1.);
+                    self.draw_edge.params = vec4(width * px, bias, w, h);
+                    self.draw_edge.draw(cx, g);
+                }
+            }
+        }
+    }
+}
+
+fn overlay_style(picked: bool) -> (Vec4f, f32, f32) {
+    if picked {
+        (vec4(1., 0.30, 0.025, 0.60), 4.5, 0.996)
+    } else {
+        (vec4(1., 0.74, 0.26, 0.25), 3.25, 0.997)
+    }
+}
+
+impl SolidViewportRef {
+    pub fn set_part_picking(&self, cx: &mut Cx, on: bool) {
+        if let Some(mut inner) = self.borrow_mut() {
+            inner.set_part_picking(cx, on);
+        }
+    }
+
+    pub fn set_picked_parts(&self, cx: &mut Cx, parts: Vec<(u64, Part)>) {
+        if let Some(mut inner) = self.borrow_mut() {
+            inner.set_picked_parts(cx, parts);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

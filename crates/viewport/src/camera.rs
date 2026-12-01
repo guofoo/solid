@@ -58,10 +58,15 @@ impl OrbitCamera {
         (self.distance * 0.02, self.distance * 40.0 + 2000.0)
     }
 
-    pub(crate) fn draws_depth(&self, depth: f64) -> bool {
+    pub(crate) fn drawable_depths(&self) -> (f64, f64) {
         let (near, far) = self.clip_planes();
         // Metal clips at z_clip = 0 for this OpenGL projection.
-        (2.0 * near * far / (near + far)..=far).contains(&depth)
+        (2.0 * near * far / (near + far), far)
+    }
+
+    pub(crate) fn draws_depth(&self, depth: f64) -> bool {
+        let (near, far) = self.drawable_depths();
+        (near..=far).contains(&depth)
     }
 
     fn tan_half(&self) -> f64 {

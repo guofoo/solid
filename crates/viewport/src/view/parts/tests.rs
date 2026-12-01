@@ -1,0 +1,376 @@
+use super::*;
+
+fn cube() -> MeshData {
+    let positions = vec![
+        [-10., -10., 10.],
+        [10., -10., 10.],
+        [10., 10., 10.],
+        [-10., 10., 10.],
+        [-10., -10., -10.],
+        [10., -10., -10.],
+        [10., 10., -10.],
+        [-10., 10., -10.],
+    ];
+    let sides = [
+        [0, 1, 2, 3],
+        [5, 4, 7, 6],
+        [1, 5, 6, 2],
+        [4, 0, 3, 7],
+        [3, 2, 6, 7],
+        [4, 5, 1, 0],
+    ];
+    let indices = sides
+        .into_iter()
+        .flat_map(|[a, b, c, d]| [a, b, c, a, c, d])
+        .collect();
+    let ends = [
+        [0, 1],
+        [1, 2],
+        [2, 3],
+        [3, 0],
+        [4, 5],
+        [5, 6],
+        [6, 7],
+        [7, 4],
+        [0, 4],
+        [1, 5],
+        [2, 6],
+        [3, 7],
+    ];
+    MeshData {
+        edges: ends.map(|[a, b]| [positions[a], positions[b]]).to_vec(),
+        positions,
+        indices,
+        normals: vec![[0., 0., 1.]; 8],
+        min: [-10.; 3],
+        max: [10.; 3],
+        edge_of: (0..12).collect(),
+        face_of: (0..6).flat_map(|i| [i, i]).collect(),
+    }
+}
+
+fn scene() -> State {
+    let mut s = State::default();
+    s.rect.pos = dvec2(71., 13.);
+    s.rect.size = dvec2(800., 600.);
+    s.camera.target = [0.; 3];
+    s.camera.distance = 100.;
+    s.camera.set_standard(StandardView::Front);
+    show(&mut s, 1, cube(), IDENTITY);
+    s
+}
+
+fn show(s: &mut State, id: u64, mesh: MeshData, matrix: M34) {
+    let mut cx = Cx::new(Box::new(|_, _| {}));
+    s.shown.push(Shown {
+        body: SceneBody {
+            id,
+            matrix,
+            mesh: Arc::new(mesh),
+            color: [0; 3],
+        },
+        faces: Geometry::new(&mut cx),
+        edges: Geometry::new(&mut cx),
+    });
+}
+
+fn window(s: &State, p: V3) -> Vec2d {
+    let [x, y] = s.to_window(p).unwrap();
+    dvec2(x, y)
+}
+
+fn hit(s: &State, at: Vec2d) -> Option<Part> {
+    s.pointer_target(at).1.map(|h| h.part)
+}
+
+fn click(s: &mut State, at: Vec2d) -> Vec<ViewportAction> {
+    s.pointer_down(at, true, true, false);
+    let mut actions = Vec::new();
+    s.pointer_up(at, at, false, true, &mut |a| actions.push(a));
+    actions
+}
+
+#[test]
+fn the_front_edge_beats_the_face_within_six_points_on_either_side_of_the_silhouette() {
+    let mut s = scene();
+    s.part_picking = true;
+    let edge = window(&s, [10., 2., 10.]);
+    for dx in [-6., 0., 6.] {
+        assert_eq!(hit(&s, edge + dvec2(dx, 0.)), Some(Part::Edge(1)));
+    }
+    assert_eq!(hit(&s, edge - dvec2(6.01, 0.)), Some(Part::Face(0)));
+    assert_eq!(hit(&s, edge + dvec2(6.01, 0.)), None);
+    let actions = click(&mut s, edge + dvec2(5., 0.));
+    assert!(matches!(
+        actions.as_slice(),
+        [
+            ViewportAction::Pick {
+                id: None,
+                additive: true
+            },
+            ViewportAction::PickPart {
+                body: 1,
+                part: Part::Edge(1),
+                additive: true,
+                ..
+            }
+        ]
+    ));
+}
+
+#[test]
+fn the_back_rim_cannot_be_picked_through_the_front_of_the_box() {
+    let mut s = scene();
+    s.part_picking = true;
+    assert_eq!(hit(&s, window(&s, [10., 0., -10.])), Some(Part::Face(0)));
+}
+
+#[test]
+fn a_corner_view_reaches_the_visible_faces_and_shared_edge_but_not_the_hidden_corner() {
+    let mut s = scene();
+    s.part_picking = true;
+    s.camera.set_standard(StandardView::Isometric);
+    for (p, expected) in [
+        ([10., 0., 0.], Part::Face(2)),
+        ([0., 10., 0.], Part::Face(4)),
+        ([0., 0., 10.], Part::Face(0)),
+        ([10., 10., 1.], Part::Edge(10)),
+    ] {
+        assert_eq!(hit(&s, window(&s, p)), Some(expected));
+    }
+    assert!(matches!(
+        hit(&s, window(&s, [-10., 0., -10.])),
+        Some(Part::Face(_))
+    ));
+}
+
+#[test]
+fn the_nearer_body_wins_and_a_body_without_parts_still_occludes_the_one_behind_it() {
+    let mut s = scene();
+    s.part_picking = true;
+    let mut matrix = IDENTITY;
+    matrix[2][3] = 25.;
+    show(&mut s, 2, cube(), matrix);
+    let back_edge = window(&s, [10., 0., 10.]);
+    for _ in 0..2 {
+        let h = s.pointer_target(back_edge).1.unwrap();
+        assert_eq!((h.body, h.part), (2, Part::Face(0)));
+        s.shown.reverse();
+    }
+    let mesh = Arc::make_mut(&mut s.shown[1].body.mesh);
+    mesh.face_of.clear();
+    mesh.edge_of.clear();
+    s.update_hover(back_edge);
+    assert_eq!(s.hover, Some(2));
+    assert_eq!(hit(&s, back_edge), None);
+}
+
+#[test]
+fn a_visible_piece_of_an_edge_can_be_reached_beside_a_partial_occluder() {
+    let mut s = scene();
+    s.part_picking = true;
+    let mut matrix = IDENTITY;
+    matrix[0][3] = 10.;
+    matrix[1][3] = 10.;
+    matrix[2][3] = 25.;
+    let front = MeshData {
+        face_of: vec![],
+        edge_of: vec![],
+        ..cube()
+    };
+    show(&mut s, 2, front, matrix);
+    let at = window(&s, [10., 0., 10.]) - dvec2(0., 3.);
+    let h = s.pointer_target(at).1.unwrap();
+    assert_eq!((h.body, h.part), (1, Part::Edge(1)));
+    assert!(h.point[1].abs() < 1e-6);
+}
+
+#[test]
+fn a_click_reports_the_face_or_edge_point_in_the_translated_rotated_mesh_frame() {
+    let mut s = scene();
+    let matrix = [[0., 0., 1., 15.], [0., 1., 0., 8.], [-1., 0., 0., 4.]];
+    s.shown[0].body.matrix = matrix;
+    s.camera.target = origin(&matrix);
+    s.camera.set_standard(StandardView::Isometric);
+    s.part_picking = true;
+    for (p, expected, n) in [
+        ([-10., 2., -1.], Part::Face(3), [-1., 0., 0.]),
+        ([3.25, 10., 10.], Part::Edge(2), [0.; 3]),
+    ] {
+        let at = window(&s, apply(&matrix, p));
+        let actions = click(&mut s, at);
+        let [ViewportAction::Pick {
+            id: Some(1),
+            additive: true,
+        }, ViewportAction::PickPart {
+            body: 1,
+            part,
+            point,
+            normal,
+            additive: true,
+        }] = actions.as_slice()
+        else {
+            panic!("{actions:?}")
+        };
+        assert_eq!((*part, *normal), (expected, n));
+        assert!(length(sub(*point, p)) < 1e-8, "{point:?}");
+    }
+}
+
+#[test]
+fn hover_and_picked_geometry_use_every_mapped_triangle_or_segment_and_skip_missing_indices() {
+    let mut s = scene();
+    s.part_picking = true;
+    let body = &mut s.shown[0].body;
+    let mesh = Arc::make_mut(&mut body.mesh);
+    mesh.edge_of[2] = 1;
+    assert_eq!(
+        part_geometry(mesh, Part::Face(0)),
+        Some(PartGeometry::Face(vec![[0, 1, 2], [0, 2, 3]]))
+    );
+    assert_eq!(
+        part_geometry(mesh, Part::Edge(1)),
+        Some(PartGeometry::Edge(vec![mesh.edges[1], mesh.edges[2]]))
+    );
+    assert_eq!(part_geometry(mesh, Part::Edge(70)), None);
+    assert_eq!(part_geometry(mesh, Part::Face(70)), None);
+    s.picked_parts = vec![(1, Part::Edge(1)), (1, Part::Edge(1)), (2, Part::Face(0))];
+    s.update_hover(window(&s, [1., 2., 10.]));
+    assert_eq!(s.hover, None);
+    let mut req = s.overlay_requests();
+    assert_eq!(req.len(), 2);
+    assert!(req.contains(&(1, Part::Face(0), false)));
+    assert!(req.contains(&(1, Part::Edge(1), true)));
+    s.update_hover(window(&s, [10., 2., 10.]));
+    req = s.overlay_requests();
+    assert_eq!(req, vec![(1, Part::Edge(1), true)]);
+    s.shown.clear();
+    assert!(s.overlay_requests().is_empty());
+    show(&mut s, 2, cube(), IDENTITY);
+    assert_eq!(s.overlay_requests(), vec![(2, Part::Face(0), true)]);
+}
+
+#[test]
+fn only_select_with_part_picking_enabled_outside_a_sketch_draws_or_reports_parts() {
+    let mut s = scene();
+    let at = window(&s, [1., 2., 10.]);
+    s.picked_parts = vec![(1, Part::Face(2))];
+    for (enabled, tool, sketch) in [
+        (true, Tool::Select, false),
+        (false, Tool::Select, false),
+        (true, Tool::Move, false),
+        (true, Tool::Rotate, false),
+        (true, Tool::Select, true),
+    ] {
+        if sketch {
+            s.enter_sketch(SketchPlane {
+                origin: [0.; 3],
+                u: axis(0),
+                v: axis(1),
+            });
+        }
+        s.part_picking = enabled;
+        s.tool = tool;
+        let active = enabled && tool == Tool::Select && !sketch;
+        s.update_hover(at);
+        assert_eq!(s.hover_part.is_some(), active);
+        assert_eq!(!s.overlay_requests().is_empty(), active);
+        let actions = click(&mut s, at);
+        assert_eq!(
+            actions
+                .iter()
+                .any(|a| matches!(a, ViewportAction::PickPart { .. })),
+            active
+        );
+    }
+    assert_eq!(s.picked_parts, vec![(1, Part::Face(2))]);
+}
+
+#[test]
+fn a_legacy_mesh_keeps_body_hover_and_sends_only_the_original_pick() {
+    let mut s = scene();
+    s.part_picking = true;
+    let at = window(&s, [1., 2., 10.]);
+    s.update_hover(at);
+    assert_eq!(s.hover_part, Some((1, Part::Face(0))));
+    let mesh = Arc::make_mut(&mut s.shown[0].body.mesh);
+    mesh.face_of.clear();
+    mesh.edge_of.clear();
+    s.update_hover(at);
+    assert_eq!((s.hover, s.hover_part), (Some(1), None));
+    assert!(matches!(
+        click(&mut s, at).as_slice(),
+        [ViewportAction::Pick {
+            id: Some(1),
+            additive: true
+        }]
+    ));
+}
+
+#[test]
+fn resizing_the_viewport_past_a_stationary_pointer_clears_the_part_hover() {
+    let mut s = scene();
+    s.part_picking = true;
+    s.rect.size = dvec2(40., 200.);
+    let at = s.rect.pos + dvec2(1., 100.);
+    s.update_hover(at);
+    assert!(s.hover_part.is_some());
+    s.rect.pos.x += 2.;
+    s.update_hover(at);
+    assert!(s.hover_part.is_none());
+}
+
+#[test]
+fn picked_faces_are_more_opaque_and_picked_edges_are_wider_and_nearer_than_hover() {
+    let (hover, hover_width, hover_scale) = overlay_style(false);
+    let (picked, picked_width, picked_scale) = overlay_style(true);
+    assert!(0. < hover.w && hover.w < picked.w && picked.w < 1.);
+    assert!(picked.x > picked.y && picked.y > picked.z);
+    assert!(2. < hover_width && hover_width < picked_width);
+    assert!(0. < picked_scale && picked_scale < hover_scale && hover_scale < 0.998);
+}
+
+#[test]
+fn the_edge_projection_matches_the_camera_even_in_a_narrow_viewport() {
+    let mut s = scene();
+    s.shown.clear();
+    let mesh = MeshData {
+        edges: vec![[[-1., 0., 10.], [1., 0., 10.]]],
+        edge_of: vec![42],
+        min: [-1., 0., 10.],
+        max: [1., 0., 10.],
+        ..Default::default()
+    };
+    show(&mut s, 1, mesh, IDENTITY);
+    s.rect.size = dvec2(3., 600.);
+    s.part_picking = true;
+    let point = [0.14, 0., 10.];
+    let h = s.pointer_target(window(&s, point)).1.unwrap();
+    assert_eq!(h.part, Part::Edge(42));
+    assert!(length(sub(h.point, point)) < 1e-10);
+}
+
+#[test]
+fn leaving_sketch_rechecks_the_pointer_and_restores_the_apps_picked_parts() {
+    let mut s = scene();
+    assert!(!s.parts_active());
+    s.part_picking = true;
+    s.picked_parts = vec![(1, Part::Face(0))];
+    let at = window(&s, [10., 2., 10.]);
+    s.update_hover(at);
+    s.enter_sketch(SketchPlane {
+        origin: [0.; 3],
+        u: axis(0),
+        v: axis(1),
+    });
+    assert!(s.overlay_requests().is_empty());
+    s.sketch_hover(at + dvec2(1., 0.), false);
+    s.leave_sketch();
+    assert!(s.refresh_hover);
+    s.update_hover(s.hover_pointer.unwrap());
+    assert_eq!(s.hover_part, Some((1, Part::Edge(1))));
+    assert_eq!(
+        s.overlay_requests(),
+        vec![(1, Part::Edge(1), false), (1, Part::Face(0), true)]
+    );
+}

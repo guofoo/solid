@@ -11,6 +11,9 @@
 //! ground. With the Rotate tool it shows three rings. In sketch mode the pointer maps to plane
 //! coordinates and navigation stays available.
 
+mod parts;
+pub use parts::Part;
+use parts::{PartHit, PartOverlay};
 mod sketch;
 pub use sketch::{SceneSketch, SketchLook, SketchPlane, Snap};
 use sketch::{SketchMode, ShownSketch};
@@ -153,6 +156,10 @@ pub struct MeshData {
     pub normals: Vec<[f32; 3]>,
     pub indices: Vec<u32>,
     pub edges: Vec<[[f32; 3]; 2]>,
+    /// Edge index per segment of `edges`. Empty for meshes without edge identities.
+    pub edge_of: Vec<u32>,
+    /// Face index per triangle of `indices`. Empty for meshes without face identities.
+    pub face_of: Vec<u32>,
     pub min: [f32; 3],
     pub max: [f32; 3],
 }
@@ -183,6 +190,8 @@ pub enum ViewportAction {
     None,
     /// A click: the body under the pointer, or none. `additive` with Shift held.
     Pick { id: Option<u64>, additive: bool },
+    /// The part under the press. Point and normal are in mesh coordinates.
+    PickPart { body: u64, part: Part, point: [f64; 3], normal: [f64; 3], additive: bool },
     /// A hover in plane coordinates (mm). Reach is eight layout points measured in the plane.
     SketchHover { point: [f64; 2], snap: Snap, reach: f64 },
     /// A primary click with the same mapping as hover. Shift at press sets `additive`.
@@ -290,6 +299,14 @@ struct State {
     marked: Vec<u64>,
     hover: Option<u64>,
     hover_handle: Option<Handle>,
+    part_picking: bool,
+    hover_part: Option<(u64, Part)>,
+    pressed_part: Option<PartHit>,
+    picked_parts: Vec<(u64, Part)>,
+    overlays: Vec<PartOverlay>,
+    overlays_dirty: bool,
+    hover_pointer: Option<Vec2d>,
+    refresh_hover: bool,
     tool: Tool,
     drag: Drag,
     last_abs: Vec2d,
@@ -575,6 +592,10 @@ impl SceneBody {
 impl State {
     fn reset_camera(&mut self, frame_bodies: bool) {
         self.leave_sketch();
+        self.hover_pointer = None;
+        self.hover_part = None;
+        self.pressed_part = None;
+        self.overlays_dirty = true;
         self.camera = OrbitCamera::default();
         self.hover = None;
         self.hover_handle = None;
@@ -625,7 +646,11 @@ impl State {
 
     /// The nearest body a ray hits, and where.
     fn pick(&self, o: V3, d: V3) -> Option<(u64, V3)> {
-        let mut best: Option<(u64, f64)> = None;
+        self.surface(o, d).map(|(body, _, t)| (body.id, add(o, scale(d, t))))
+    }
+
+    fn surface(&self, o: V3, d: V3) -> Option<(&SceneBody, usize, f64)> {
+        let mut best = None;
         let forward_component = dot(d, self.camera.basis().2);
         for shown in &self.shown {
             let m = &shown.body.matrix;
@@ -635,19 +660,19 @@ impl State {
             let Some(enter) = ray_box(lo, ld, min, max) else {
                 continue;
             };
-            if best.is_some_and(|(_, t)| enter > t) {
+            if best.is_some_and(|(_, _, t)| enter > t) {
                 continue;
             }
-            for tri in mesh.indices.chunks_exact(3) {
+            for (i, tri) in mesh.indices.chunks_exact(3).enumerate() {
                 let p = |i: u32| mesh.positions[i as usize].map(f64::from);
                 if let Some(t) = ray_triangle(lo, ld, p(tri[0]), p(tri[1]), p(tri[2])) {
-                    if self.camera.draws_depth(t * forward_component) && best.is_none_or(|(_, b)| t < b) {
-                        best = Some((shown.body.id, t));
+                    if self.camera.draws_depth(t * forward_component) && best.is_none_or(|(_, _, b)| t < b) {
+                        best = Some((&shown.body, i, t));
                     }
                 }
             }
         }
-        best.map(|(id, t)| (id, add(o, scale(d, t))))
+        best
     }
 
     fn highlighted(&self, id: u64) -> bool {
@@ -714,6 +739,7 @@ impl State {
 
     /// The handle under the pointer, if the tool shows handles.
     fn handle_at(&self, abs: Vec2d) -> Option<Handle> {
+        if self.tool == Tool::Select { return None; }
         self.handle_at_pivot(abs, self.pivot()?)
     }
 
@@ -801,13 +827,14 @@ impl State {
 
     fn pointer_down(&mut self, abs: Vec2d, primary: bool, shift: bool, pan: bool) {
         self.last_abs = abs;
+        self.pressed_part = None;
         self.drag = if let Some(mode) = &mut self.sketch {
             mode.pointer = None;
             Drag::SketchPressed { primary, shift, pan }
         } else {
             let handle = if primary { self.handle_at(abs) } else { None };
-            let (o, d) = self.ray_at(abs);
-            let body = if handle.is_some() { None } else { self.pick(o, d).map(|(id, _)| id) };
+            let (body, part) = if handle.is_some() { (None, None) } else { self.pointer_target(abs) };
+            self.pressed_part = part;
             Drag::Pressed { body, handle, shift, pan }
         };
     }
@@ -849,6 +876,11 @@ impl State {
                 // A click. On a handle it does nothing; elsewhere it picks.
                 if !pan && handle.is_none() && is_over {
                     emit(ViewportAction::Pick { id: body, additive: shift });
+                    if let Some(h) = self.pressed_part.take().filter(|_| self.parts_active()) {
+                        emit(ViewportAction::PickPart {
+                            body: h.body, part: h.part, point: h.point, normal: h.normal, additive: shift,
+                        });
+                    }
                 }
             }
             Drag::MoveAxis { .. } | Drag::MovePlane { .. } | Drag::Rotate { .. } => {
@@ -951,6 +983,22 @@ impl SolidViewport {
 
     /// Shows these bodies. A body whose mesh is the one already shown keeps its GPU buffers.
     pub fn set_scene(&mut self, cx: &mut Cx, bodies: Vec<SceneBody>) {
+        let same_placement = |body: &SceneBody, shown: &Shown| {
+            body.id == shown.body.id && body.matrix == shown.body.matrix && Arc::ptr_eq(&body.mesh, &shown.body.mesh)
+        };
+        let changed = bodies.len() != self.state.shown.len()
+            || !bodies.iter().zip(&self.state.shown).all(|(body, shown)| same_placement(body, shown));
+        if changed {
+            self.state.overlays_dirty = true;
+            self.state.refresh_hover |= self.state.parts_active();
+            if let Some(hit) = self.state.pressed_part {
+                let old = self.state.shown.iter().find(|s| s.body.id == hit.body);
+                let new = bodies.iter().find(|b| b.id == hit.body);
+                if !old.zip(new).is_some_and(|(shown, body)| same_placement(body, shown)) {
+                    self.state.pressed_part = None;
+                }
+            }
+        }
         let mut old = std::mem::take(&mut self.state.shown);
         for body in bodies {
             let reuse = old.iter().position(|s| Arc::ptr_eq(&s.body.mesh, &body.mesh));
@@ -987,6 +1035,12 @@ impl SolidViewport {
     pub fn set_tool(&mut self, cx: &mut Cx, tool: Tool) {
         if self.state.tool != tool {
             self.state.tool = tool;
+            if self.state.part_picking {
+                self.state.pressed_part = None;
+                self.state.hover_part = None;
+                self.state.overlays_dirty = true;
+                self.state.refresh_hover = true;
+            }
             self.state.hover_handle = None;
             self.area.redraw(cx);
         }
@@ -999,6 +1053,7 @@ impl SolidViewport {
     /// Frames the bodies, or the Active sketch if the scene has no bodies.
     pub fn fit(&mut self, cx: &mut Cx) {
         self.state.fit_scene(false);
+        self.state.refresh_hover |= self.state.parts_active();
         self.area.redraw(cx);
     }
 
@@ -1031,6 +1086,9 @@ impl SolidViewport {
             self.draw_edge.draw(cx, &shown.edges);
         }
 
+        // All opaque bodies and their outlines have populated the depth buffer.
+        self.draw_parts(cx, px, w, h);
+        let s = &self.state;
         // The ground: grid and axes, see-through, after the bodies so that they blend over them.
         let grid_matrix = s.sketch.as_ref().map_or(IDENTITY, |mode| mode.plane.grid_matrix());
         self.draw_grid.model = to_mat4(&grid_matrix);
@@ -1128,6 +1186,7 @@ impl Widget for SolidViewport {
         if rect.size.x < 1.0 || rect.size.y < 1.0 {
             return DrawStep::done();
         }
+        self.state.refresh_hover |= self.state.rect != rect && self.state.parts_active();
         self.state.rect = rect;
         let added = std::mem::take(&mut self.state.added);
         let clipped = self.state.shown.iter().any(|s| {
@@ -1137,7 +1196,14 @@ impl Widget for SolidViewport {
             self.state.fit_sketch_on_layout = false;
             if !self.state.shown.is_empty() { self.state.fit_pending = false; }
             self.state.fit_scene(self.in_sketch());
+            self.state.refresh_hover |= self.state.parts_active();
         }
+        if std::mem::take(&mut self.state.refresh_hover) {
+            if let Some(abs) = self.state.hover_pointer {
+                self.state.update_hover(abs);
+            }
+        }
+        self.state.sync_overlays(cx);
         let dpi = cx.current_dpi_factor();
         let camera = &self.state.camera;
         let (near, far) = camera.clip_planes();
@@ -1169,19 +1235,17 @@ impl Widget for SolidViewport {
                     self.area.redraw(cx);
                     return;
                 }
-                let handle = self.state.handle_at(fe.abs);
-                let (o, d) = self.state.ray_at(fe.abs);
-                let hover = if handle.is_some() { None } else { self.state.pick(o, d).map(|(id, _)| id) };
-                if handle != self.state.hover_handle || hover != self.state.hover {
-                    self.state.hover_handle = handle;
-                    self.state.hover = hover;
-                    self.area.redraw(cx);
-                }
-                cx.set_cursor(if handle.is_some() { MouseCursor::Hand } else { MouseCursor::Default });
+                if self.state.update_hover(fe.abs) { self.area.redraw(cx); }
+                cx.set_cursor(if self.state.hover_handle.is_some() { MouseCursor::Hand } else { MouseCursor::Default });
             }
             Hit::FingerHoverOut(_) => {
                 if let Some(mode) = &mut self.state.sketch {
                     mode.pointer = None;
+                    self.area.redraw(cx);
+                }
+                self.state.hover_pointer = None;
+                if self.state.hover_part.take().is_some() {
+                    self.state.overlays_dirty = true;
                     self.area.redraw(cx);
                 }
                 if self.state.hover.is_some() || self.state.hover_handle.is_some() {
@@ -1201,10 +1265,12 @@ impl Widget for SolidViewport {
             }
             Hit::FingerMove(fe) => {
                 self.state.pointer_move(fe.abs_start, fe.abs, fe.modifiers.alt, &mut |a| cx.widget_action(uid, a));
+                if self.state.parts_active() { self.state.update_hover(fe.abs); }
                 self.area.redraw(cx);
             }
             Hit::FingerUp(fe) => {
                 self.state.pointer_up(fe.abs_start, fe.abs, fe.modifiers.alt, fe.is_over, &mut |a| cx.widget_action(uid, a));
+                if self.state.parts_active() { self.state.update_hover(fe.abs); }
                 self.area.redraw(cx);
             }
             Hit::FingerScroll(fe) => {
@@ -1213,6 +1279,7 @@ impl Widget for SolidViewport {
                     // A wheel notch is about 120 units, a touchpad sends many small ones.
                     cx.widget_action(uid, ViewportAction::Navigated("Zoomed view"));
                     self.state.camera.zoom((amount * 0.0015).exp());
+                    if self.state.parts_active() { self.state.update_hover(fe.abs); }
                     self.area.redraw(cx);
                 }
             }
