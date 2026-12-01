@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-01): v0.6.2 is the newest release.** v0.6 "Exact" was tagged after `v0.13`, because it waited for the kernel decision, and its fix releases continue from there. Tags: `v0.1` to `v0.13`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1`, `v0.6.2`, `v0.7.1`, `v0.10.1` to `v0.10.6` and `v0.12.1`.
+**Status (2026-12-01): v0.6.3 is the newest release.** v0.6 "Exact" was tagged after `v0.13`, because it waited for the kernel decision, and its fix releases continue from there. Tags: `v0.1` to `v0.13`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6` and `v0.12.1`.
 
 ## What it does today
 
@@ -17,7 +17,7 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   themselves while you draw. The view has no perspective while you sketch, so a body under the
   sketch lines up with it. The sketch
   says whether it is fully constrained; free points can be dragged. Sketch Fillet rounds one
-  corner, or several with one radius.
+  corner, or several with one radius, and the overall dimensions stay on the kept corners.
 - **Features from sketches**: Extrude (with draft), Extrude Cut, Revolve about a centreline,
   Sweep along a path, Loft between sections. Edit a sketch or a dimension and everything built
   on it follows.
@@ -55,6 +55,7 @@ Five minutes, no script:
 1. **Sketch Top**, **Rectangle**, two clicks, **Finish Sketch**, **Extrude**. Type a new Height.
 2. With **Select**, click the top face of the body, then **Sketch on Face**, **Circle**, two
    clicks, **Finish Sketch**. The sketch is selected: Shift-click the body, **Extrude Cut**.
+   (With **Extrude** instead, the circle becomes a boss on the body.)
 3. Click an edge, **Fillet**. Add a **Box**, click its top face, **Shell**.
 4. Select the first sketch in the list, **Edit Sketch**, click a side, **Dimension**, type the
    length in **Value** in the panel on the right and press Return, **Finish Sketch**: the body
