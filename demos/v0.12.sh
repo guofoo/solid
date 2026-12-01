@@ -220,6 +220,23 @@ if mode == "hole":
     assert aperture >= 44, f"only {aperture}/48 rays had open air up to the hole rim"
     assert aligned >= 44, f"only {aligned}/48 rays hit the circle at the hole rim"
     print(f"{aperture}/48 open to the rim and {aligned}/48 at the circle outline")
+elif mode == "axis":
+    name, dpi = args[0], int(args[1])
+    pic = png(name)
+    weights = []
+    for y in range((vy + 22)*dpi, (vy + 170)*dpi):
+        # Above the plate, sum the green axis ink across each row, relative to the grid.
+        row = [g-r for r, g, b in (pic(x, y) for x in range((vx+vw//3)*dpi, (vx+2*vw//3)*dpi))]
+        x = row.index(max(row))
+        if row[x] < 22 or not 6 <= x < len(row)-6:
+            continue
+        background = (row[x-5] + row[x+5])/2
+        weights.append(sum(max(0, ink-background) for ink in row[x-3:x+4]))
+    weights.sort()
+    assert len(weights) >= 100*dpi, "green axis missing above the plate"
+    low, high = weights[len(weights)//10], weights[9*len(weights)//10]
+    # 1.4 points of green ink at 75% opacity; allow for the underlying grid.
+    assert 100*dpi <= low <= high <= 135*dpi, f"uneven axis ink at {dpi}x: {low}..{high}"
 elif mode == "guides":
     before, after = png("rectangle-undimensioned"), png("dimensioned-rectangle")
     for i in range(0, len(args), 2):
@@ -366,6 +383,7 @@ expect_status "Opened plate.solid"
 find_view
 park
 frame toolbar
+pixels axis toolbar 1 || fail "green axis weight"
 rc ui find role=button | awk -v row_y="$FIRST_ROW_Y" '
     BEGIN { row = "^[0-9]+," row_y "$" }
     {

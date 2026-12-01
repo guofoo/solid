@@ -117,6 +117,7 @@ script_mod! {
 
         v_section: varying(float)
         v_dash: varying(float)
+        v_across: varying(vec2f)
 
         vertex: fn() {
             let s = self.params.y
@@ -169,15 +170,22 @@ script_mod! {
                 }
             } else { self.v_dash = 0.0 }
             // The line's normal on screen, one pixel being 2 / size in clip space.
-            let ox = 0.0 - dy / len * side * self.params.x / self.params.z * kh
-            let oy = dx / len * side * self.params.x / self.params.w * kh
+            let width = self.params.x + self.fringe
+            // Divide the interpolated pair to recover a screen-linear pixel distance.
+            self.v_across = vec2(side * width * 0.5 * kh, kh)
+            let ox = 0.0 - dy / len * side * width / self.params.z * kh
+            let oy = dx / len * side * width / self.params.w * kh
             self.vertex_pos = vec4(here.x + ox, here.y + oy, here.z * self.depth_factor, here.w)
         }
 
         pixel: fn() {
             if self.v_section > 0.0 { discard() }
             if self.dash_period > 0.0 && fract(self.v_dash) > 0.68 { discard() }
-            return vec4(self.color.xyz * self.color.w, self.color.w)
+            let coverage = if self.fringe > 0.0 {
+                clamp((self.params.x + 1.0) * 0.5 - abs(self.v_across.x / self.v_across.y), 0.0, 1.0)
+            } else { 1.0 }
+            let alpha = self.color.w * coverage
+            return vec4(self.color.xyz * alpha, alpha)
         }
 
         fragment: fn() {
@@ -196,6 +204,7 @@ script_mod! {
             depth_write: false
             vertex: fn() {
                 self.v_dash = 0.0
+                self.v_across = vec2(0.0, 1.0)
                 self.v_section = dot(self.clip_plane, vec4(self.geom.pos.xyz, 1.0))
                 let world = self.model * vec4(self.geom.pos.x, self.geom.pos.y, self.geom.pos.z, 1.0)
                 let pos = self.draw_pass.camera_view * world
@@ -338,6 +347,8 @@ pub struct DrawSolidEdge {
     depth_factor: f32,
     #[live]
     dash_period: f32,
+    #[live]
+    fringe: f32,
     #[live]
     clip_plane: Vec4f,
 }
@@ -1383,6 +1394,7 @@ impl SolidViewport {
         // The ground: grid and axes, see-through, after the bodies so that they blend over them.
         let grid_matrix = s.sketch.as_ref().map_or(IDENTITY, |mode| mode.plane.grid_matrix());
         self.draw_grid.model = to_mat4(&grid_matrix);
+        self.draw_grid.fringe = 1.0;
         self.draw_grid.params = vec4(px, 1.0, w, h);
         if let Some(g) = &s.grid_minor {
             self.draw_grid.color = vec4(0.25, 0.30, 0.38, 0.10);
@@ -1446,6 +1458,7 @@ impl SolidViewport {
                 if let Some(hit) = s.sketch_hit(abs, alt) {
                     self.draw_grid.depth_factor = 0.005;
                     self.draw_grid.model = to_mat4(&s.cross_matrix(mode.plane.world(hit.point)));
+                    self.draw_grid.fringe = 0.0;
                     self.draw_grid.params = vec4(2.0 * px, 0.996, w, h);
                     self.draw_grid.color = sketch::cross_color(hit.snap);
                     self.draw_grid.draw(cx, mesh);
