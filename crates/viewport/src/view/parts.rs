@@ -9,8 +9,9 @@ pub enum Part {
     Edge(u32),
 }
 
-#[derive(Clone, Copy, Debug)]
-pub(super) struct PartHit {
+/// A part and its local surface point on one displayed mesh.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PartHit {
     pub body: u64,
     pub part: Part,
     pub point: V3,
@@ -58,6 +59,12 @@ impl State {
     pub(super) fn update_hover(&mut self, abs: Vec2d) -> bool {
         let inside = self.rect.contains(abs);
         self.hover_pointer = inside.then_some(abs);
+        if matches!(self.drag, Drag::MoveSection { .. } | Drag::Pressed { handle: Some(Handle::Section), .. }) {
+            self.overlays_dirty |= self.hover_part.take().is_some();
+            self.hover = None;
+            self.hover_handle = Some(Handle::Section);
+            return true;
+        }
         let handle = if inside { self.handle_at(abs) } else { None };
         let (surface, part) = if !inside || matches!(handle, Some(Handle::Arrow(_) | Handle::Ring(_))) || self.sketch.is_some() {
             (None, None)
@@ -69,6 +76,7 @@ impl State {
             !self.parts_active() || h.triangle.is_none()
                 || (part.is_none() && mesh.face_of.is_empty() && mesh.edge_of.is_empty())
         }).map(|h| h.body.id);
+        self.hover_hit = part;
         let part = part.map(|h| (h.body, h.part));
         let changed = (body, handle, part) != (self.hover, self.hover_handle, self.hover_part);
         self.overlays_dirty |= part != self.hover_part;
@@ -78,12 +86,12 @@ impl State {
 }
 
 #[derive(Debug, PartialEq)]
-enum PartGeometry {
+pub(super) enum PartGeometry {
     Face(Vec<[u32; 3]>),
     Edge(Vec<[[f32; 3]; 2]>),
 }
 
-fn part_geometry(mesh: &MeshData, part: Part) -> Option<PartGeometry> {
+pub(super) fn part_geometry(mesh: &MeshData, part: Part) -> Option<PartGeometry> {
     match part {
         Part::Face(face) => {
             let tris: Vec<_> = mesh
@@ -131,29 +139,28 @@ fn face_outline(mesh: &MeshData, tris: &[[u32; 3]]) -> Vec<[[f32; 3]; 2]> {
 
 impl PartGeometry {
     /// The fill or line geometry, and for a face its outline.
-    fn upload(self, cx: &mut Cx, mesh: &MeshData) -> (Geometry, Option<Geometry>) {
+    pub(super) fn buffers(self, mesh: &MeshData) -> (Buffers, Option<Buffers>) {
         match self {
             Self::Face(tris) => {
                 let outline = face_outline(mesh, &tris);
                 let indices = (0..(tris.len() * 3) as u32).collect();
                 let positions = tris.iter().flatten().map(|&i| mesh.positions[i as usize]);
-                let fill = sketch::fill_geometry(cx, positions, indices);
-                (fill, (!outline.is_empty()).then(|| line_geometry(cx, &outline)))
+                ((indices, sketch::fill_vertices(positions)), (!outline.is_empty()).then(|| line_buffers(&outline)))
             }
-            Self::Edge(lines) => (line_geometry(cx, &lines), None),
+            Self::Edge(lines) => (line_buffers(&lines), None),
         }
     }
 }
 
 pub(super) struct PartOverlay {
-    body_index: usize,
-    body_id: u64,
-    mesh: Arc<MeshData>,
-    part: Part,
-    picked: bool,
-    geometry: Option<Geometry>,
+    pub(super) body_index: usize,
+    pub(super) body_id: u64,
+    pub(super) mesh: Arc<MeshData>,
+    pub(super) part: Part,
+    pub(super) picked: bool,
+    pub(super) geometry: Option<Geometry>,
     /// A face's outline.
-    outline: Option<Geometry>,
+    pub(super) outline: Option<Geometry>,
 }
 
 impl State {
@@ -204,8 +211,8 @@ impl State {
             let (body_index, mesh) = shown[&body_id];
             let (geometry, outline) = match old.remove(&(body_id, part)) {
                 Some(old) if Arc::ptr_eq(mesh, &old.mesh) => (old.geometry, old.outline),
-                _ => match part_geometry(mesh, part).map(|data| data.upload(cx, mesh)) {
-                    Some((g, outline)) => (Some(g), outline),
+                _ => match part_geometry(mesh, part).map(|data| data.buffers(mesh)) {
+                    Some((g, outline)) => (Some(upload_buffers(cx, g)), outline.map(|b| upload_buffers(cx, b))),
                     None => (None, None),
                 },
             };

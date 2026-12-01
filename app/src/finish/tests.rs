@@ -514,3 +514,42 @@ fn centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane() {
     s.doc.undo();
     assert_eq!(s.doc.items(), before);
 }
+
+#[test]
+fn a_pending_hole_commits_its_requested_recipe_when_refinement_renumbers_its_face() {
+    let mut s = State::default();
+    let id = s.doc.add(ShapeKind::Box);
+    let solid = s.doc.solid_of(id).unwrap();
+    let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+    let exact = MeshEngine::new().build(&solid).unwrap();
+    let point = [0., 10., 0.];
+    let normal = [0., 1., 0.];
+    let old = preview.face_at(point, normal).unwrap();
+    assert_ne!(Some(old), exact.face_at(point, normal));
+    s.accept_body(id, Ok(preview));
+    s.pick_part(Some(PickedPart { body: id, part: Part::Face(old), point, normal }), false);
+    let reply = evaluate(s.modifier_job(Finish::Hole).unwrap());
+    s.accept_body(id, Ok(exact));
+    assert_eq!(s.finish_modifier(reply).as_deref(), Some("Created Hole 1"));
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items().len(), 1);
+}
+
+#[test]
+fn a_delivered_hole_input_prepares_its_missing_face_fields_off_the_ui_thread() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    let at = FacePick { point: [-8., 10., -3.], normal: [0., 1., 0.] };
+    let hole = app.s.doc.hole(id, 3., None, at).unwrap();
+    app.s.selection = vec![hole];
+    app.document_changed(&mut cx);
+    let before = hole_position::FACE_BUILDS.with(|n| n.get());
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while app.s.shown_hole_face.is_none() {
+        assert!(std::time::Instant::now() < deadline);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "-8");
+    assert_eq!(hole_position::FACE_BUILDS.with(|n| n.get()), before, "triangulated input scanned on the UI thread");
+}

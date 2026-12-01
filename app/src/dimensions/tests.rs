@@ -1436,3 +1436,15 @@ fn four_picked_corners_share_one_driving_radius_and_refusal_keeps_the_picks() {
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(), before);
 }
+
+#[test]
+fn picking_an_oblique_circle_uses_eight_layout_points_in_each_screen_direction() {
+    let mut g = SketchGeometry::default();
+    g.points.push((1, [0., 0.]));
+    g.curves.push((1, Curve::Circle { center: 1, radius: 100. }));
+    let project = |p: P2| Some([p[0], 0.1 * p[1]]);
+    for (at, want) in [([40., 30.], None), ([2., 7.], Some(P(1))),
+        ([40., 0.], None), ([40., 10.], Some(C(1))), ([108.1, 0.], None)] {
+        assert_eq!(hit_projected(&g, at, project), want, "{at:?}");
+    }
+}

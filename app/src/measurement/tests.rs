@@ -4,6 +4,7 @@ use solid_viewport::{math::apply, LabelLook, SketchLook};
 
 fn point(point: P3) -> Endpoint {
     Endpoint {
+        body: 0,
         revision: 0,
         point,
         face: None,
@@ -103,14 +104,14 @@ fn placed_face_hits_measure_signed_components_and_parallel_planes_independently_
         measured.pick(state.measurement_point(second).unwrap()),
         "Distance 3.606 mm (dX 2, dY 3, dZ 0). 2 mm from the first point to the face. Face angle 180°. Faces parallel, 2 mm apart"
     );
-    assert_eq!(measured.overlay().unwrap().1.text, "2 mm apart");
+    assert_eq!(measured.overlay().unwrap().1.text, "2 mm gap");
     let third = face(&state, b, [0., 0., 1.], [0., 0., 15.]);
     measured.pick(state.measurement_point(third).unwrap());
     assert_eq!(
         measured.pick(state.measurement_point(first).unwrap()),
         "Distance 19.209 mm (dX -12, dY 0, dZ -15). 12 mm from the first point to the face. Face angle 90°"
     );
-    assert_eq!(measured.overlay().unwrap().1.text, "12 mm");
+    assert_eq!(measured.overlay().unwrap().1.text, "12 mm to face");
 }
 
 #[test]
@@ -189,7 +190,8 @@ fn the_overlay_joins_the_two_world_points_with_a_distance_label_at_the_midpoint(
     let mut measured = Measurement::default();
     measured.pick(point([10., 11., 12.]));
     measured.pick(point([13., 15., 12.]));
-    let (guide, label) = measured.overlay().unwrap();
+    let (guide, label, reference) = measured.overlay().unwrap();
+    assert!(reference.is_none());
     assert_eq!(guide.look, SketchLook::OverlayGuide);
     assert_eq!(guide.lines.len(), 1);
     assert_eq!(
@@ -418,5 +420,67 @@ fn a_point_to_a_flat_face_reports_the_perpendicular_distance_and_preserves_point
         measure.pick(second),
         "Distance 13 mm (dX 5, dY -12, dZ 0). 12 mm from the first point to the face"
     );
-    assert_eq!(measure.overlay().unwrap().1.text, "13 mm");
+    assert_eq!(measure.overlay().unwrap().1.text, "12 mm to face");
+}
+
+#[test]
+fn a_plane_measure_labels_the_normal_segment_even_when_the_first_pick_is_an_edge() {
+    for (normal, text) in [(None, "5 mm to face"), (Some([1., 0., 0.]), "5 mm to face"), (Some([0., -0.6, -0.8]), "5 mm gap")] {
+        let start = [2., 3., 4.];
+        let first = Endpoint {
+            face: normal.map(|normal| PlaneAt { point: start, normal }),
+            edge: normal.is_none().then(|| "Rim".into()),
+            ..point(start)
+        };
+        let second = Endpoint {
+            face: Some(PlaneAt { point: [8., 0., 0.], normal: [0., 0.6, 0.8] }),
+            ..point([8., 0., 0.])
+        };
+        let m = Measurement::Two(first, second);
+        let overlay = m.overlay().unwrap();
+        assert_eq!(overlay.0.lines[0], [[0.; 3], [0., -3., -4.]]);
+        assert_eq!(overlay.1.at, [2., 1.5, 2.]);
+        assert_eq!(overlay.1.clear_of, Some([start, [2., 0., 0.]]));
+        assert_eq!(overlay.1.text, text);
+        let reference = overlay.2.unwrap();
+        assert_eq!(reference.look, SketchLook::OverlayReference);
+        assert_eq!(reference.lines[0], [[0.; 3], [6., -3., -4.]]);
+    }
+}
+
+#[test]
+fn only_replacing_a_measured_body_clears_the_preview_rim_and_explains_why() {
+    let mut s = State::default();
+    let id = s.doc.add(ShapeKind::Cylinder);
+    let other = s.doc.add(ShapeKind::Box);
+    let shape = solid_engine::Solid::Cylinder { radius: 3., top_radius: 3., height: 20. };
+    let preview = MeshEngine::mesh_only().build(&shape).unwrap();
+    let exact = MeshEngine::new().build(&shape).unwrap();
+    s.accept_body(id, Ok(preview.clone()));
+    let rim = [3., 10., 0.];
+    s.measurement.pick(s.measurement_point(Hit { body: id, point: rim, part: preview.edge_at(rim).map(Part::Edge) }).unwrap());
+    s.measurement.pick(s.measurement_point(Hit { body: id, point: [0., 10., 0.], part: None }).unwrap());
+    assert!(s.measurement.status().contains("18.844 mm"));
+    s.accept_body(other, Ok(exact.clone()));
+    s.accept_body(id, Ok(preview));
+    assert!(s.measurement.overlay().is_some());
+    let notice = s.accept_body(id, Ok(exact));
+    assert!(s.measurement.overlay().is_none(), "preview rim still on screen");
+    assert!(notice.unwrap().contains("Measurement cleared"));
+}
+
+#[test]
+fn replacing_a_curved_face_also_invalidates_its_measured_surface_point() {
+    let mut s = State::default();
+    let body = s.doc.add(ShapeKind::Cylinder);
+    let solid = s.doc.solid_of(body).unwrap();
+    let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+    let exact = MeshEngine::new().build(&solid).unwrap();
+    let (i, face) = preview.face_info.iter().enumerate().find(|(_, f)| f.normal.is_none()).unwrap();
+    let hit = Hit { body, part: Some(Part::Face(i as u32)), point: face.middle };
+    s.accept_body(body, Ok(preview));
+    s.measurement.pick(s.measurement_point(hit).unwrap());
+    let notice = s.accept_body(body, Ok(exact));
+    assert!(matches!(s.measurement, Measurement::Empty));
+    assert!(notice.unwrap().starts_with("Measurement cleared"));
 }

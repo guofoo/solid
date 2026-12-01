@@ -11,12 +11,50 @@ pub(super) struct PickedPart {
     pub normal: P3,
 }
 
+pub(super) struct ReboundPicks {
+    pub before: Vec<PickedPart>,
+    pub after: Vec<Option<Part>>,
+}
+
+pub(super) fn rebind(part: Part, point: P3, normal: P3, mesh: &Mesh) -> Option<Part> {
+    match part {
+        Part::Face(_) => mesh.face_at(point, normal).map(Part::Face),
+        Part::Edge(_) => mesh.edge_at(point).map(Part::Edge),
+    }
+}
+
+impl ReboundPicks {
+    pub fn new(before: Vec<PickedPart>, mesh: &Mesh) -> Self {
+        let after = before.iter().map(|p| rebind(p.part, p.point, p.normal, mesh)).collect();
+        Self { before, after }
+    }
+
+    pub fn apply(self, state: &mut State, id: ItemId) -> Option<String> {
+        let lost = self.after.iter().any(Option::is_none);
+        let mut seen = std::collections::HashSet::new();
+        let mut parts = self.after.into_iter();
+        state.picks.retain_mut(|p| {
+            if p.body != id { return true }
+            if let Some(part) = parts.next().flatten() {
+                p.part = part;
+                seen.insert(part)
+            } else { false }
+        });
+        if lost {
+            state.part_owners.insert(id);
+            return Some("The updated body no longer contains a picked part. Pick it again".into());
+        }
+        None
+    }
+}
+
 impl State {
     pub(super) fn part_picking(&self) -> bool {
         matches!(self.tool, Tool::Select | Tool::Measure) && self.editor.is_none()
     }
 
     pub(super) fn pick_part(&mut self, hit: Option<PickedPart>, additive: bool) -> String {
+        self.pick_intent += 1;
         let Some(hit) = hit else {
             self.picks.clear();
             if !additive {
@@ -29,12 +67,14 @@ impl State {
         }
         if !additive {
             self.selection.clear();
+            self.part_owners.clear();
             self.picks.clear();
         } else if let Some(i) = self.picks.iter().position(|p| (p.body, p.part) == (hit.body, hit.part)) {
             self.picks.remove(i);
             return self.selection_status();
         }
         if !self.selection.contains(&hit.body) {
+            self.part_owners.insert(hit.body);
             self.selection.push(hit.body);
         }
         self.picks.push(hit);
@@ -220,5 +260,161 @@ mod tests {
         s.pick_part(Some(hit), false);
         assert_eq!(s.picked_hint().unwrap(), "Flat face of Box 1, 1200 mm2. Shell, Hole or Sketch on Face");
         assert_eq!(s.picked_note().unwrap(), "Picked: 1 face, 1200 mm2 in all");
+    }
+}
+
+#[cfg(test)]
+mod replacements {
+    use super::*;
+    use solid_engine::Engine;
+
+    fn bracket() -> (State, ItemId, Arc<Mesh>, Arc<Mesh>) {
+        let mut s = State::default();
+        s.doc = Document::open(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../samples/bracket.solid")).unwrap();
+        let id = s.doc.roots()[0].id;
+        let solid = s.doc.solid_of(id).unwrap();
+        (s, id, MeshEngine::mesh_only().build(&solid).unwrap(), MeshEngine::new().build(&solid).unwrap())
+    }
+
+    #[test]
+    fn a_lost_bracket_pick_cannot_round_the_whole_body() {
+        let (mut s, id, preview, exact) = bracket();
+        let (i, edge) = preview.edge_info.iter().enumerate().find(|(_, e)| exact.edge_at(e.middle).is_none()).unwrap();
+        let hit = PickedPart { body: id, part: Part::Edge(i as u32), point: edge.middle, normal: [0.; 3] };
+        s.accept_body(id, Ok(preview));
+        s.pick_part(Some(hit), false);
+        let notice = s.accept_body(id, Ok(exact));
+        assert!(s.modifier_job(Finish::Fillet).is_err(), "lost pick widened the fillet");
+        assert!(notice.unwrap().contains("pick"));
+    }
+
+    #[test]
+    fn adjoining_preview_parts_that_become_one_are_counted_and_toggled_once() {
+        let solid = solid_engine::Solid::Fillet {
+            solid: Box::new(solid_engine::Solid::Box { size: [20., 12., 16.] }),
+            radius: 2., edges: vec![[0., 6., 8.], [10., 0., 8.]],
+        };
+        let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+        let exact = MeshEngine::new().build(&solid).unwrap();
+        for faces in [false, true] {
+            let mut s = State::default();
+            let id = s.doc.add(ShapeKind::Box);
+            s.accept_body(id, Ok(preview.clone()));
+            for i in if faces { [2, 3] } else { [7, 8] } {
+                let (part, point, normal) = if faces {
+                    let f = &preview.face_info[i];
+                    (Part::Face(i as u32), f.middle, f.normal.unwrap())
+                } else { (Part::Edge(i as u32), preview.edge_info[i].middle, [0.; 3]) };
+                s.pick_part(Some(PickedPart { body: id, part, point, normal }), true);
+            }
+            s.accept_body(id, Ok(exact.clone()));
+            assert_eq!(s.picks.len(), 1);
+            assert!(s.picked_note().unwrap().starts_with("Picked: 1 "));
+            s.pick_part(Some(s.picks[0]), true);
+            assert!(s.picks.is_empty());
+        }
+    }
+
+    #[test]
+    #[ignore = "manual release timing"]
+    fn time_bracket_replacement_with_a_picked_face_and_edge_and_section() {
+        let (s, id, preview, exact) = bracket();
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.s = s;
+        let face = preview.face_info.iter().enumerate().find(|(_, f)| f.normal.is_some_and(|n| exact.face_at(f.middle, n).is_some())).unwrap();
+        let edge = preview.edge_info.iter().enumerate().find(|(_, e)| exact.edge_at(e.middle).is_some()).unwrap();
+        let picks = [
+            PickedPart { body: id, part: Part::Face(face.0 as u32), point: face.1.middle, normal: face.1.normal.unwrap() },
+            PickedPart { body: id, part: Part::Edge(edge.0 as u32), point: edge.1.middle, normal: [0.; 3] },
+        ];
+        let mut times = Vec::new();
+        let mut elapsed = Vec::new();
+        for _ in 0..15 {
+            app.s.picks.clear();
+            app.s.accept_body(id, Ok(preview.clone()));
+            for p in picks { app.s.pick_part(Some(p), true); }
+            if app.s.view_section().is_none() { app.s.toggle_section(); }
+            app.show_scene(&mut cx);
+            let start = std::time::Instant::now();
+            app.queue_replacement(&cx, id, exact.clone());
+            let submit = start.elapsed();
+            let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(std::time::Duration::from_secs(10)).unwrap();
+            let commit = std::time::Instant::now();
+            assert!(app.publish_replacement(&mut cx, ready, &mut Vec::new()));
+            app.show_scene(&mut cx);
+            app.refresh_measure(&mut cx);
+            app.refresh_pick_labels(&mut cx);
+            times.push((submit + commit.elapsed()).as_micros());
+            elapsed.push(start.elapsed().as_micros());
+            assert_eq!(app.s.picks.len(), 2);
+        }
+        times.sort_unstable();
+        elapsed.sort_unstable();
+        eprintln!("including worker wait: {} us median", elapsed[7]);
+        eprintln!("bracket: {} triangles, median {} us, samples {:?}", exact.indices.len()/3, times[7], times);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn a_completed_refinement_waits_for_release_before_changing_the_drag_pivot_or_mesh() {
+    use std::time::{Duration, Instant};
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Cylinder);
+    let (send, wake) = std::sync::mpsc::channel();
+    app.s.worker = Some(DisplayWorker::new(move || { let _ = send.send(()); }));
+    app.document_changed(&mut cx);
+    wake.recv_timeout(Duration::from_secs(10)).unwrap();
+    app.take_built(&mut cx);
+    let preview = app.s.bodies[&id].mesh.clone();
+    assert!(!preview.exact);
+    wake.recv_timeout(Duration::from_secs(10)).unwrap();
+    app.s.selection = vec![id];
+    let ui_builds = VIEW_MESH_BUILDS.with(|n| n.get());
+    app.s.drag_begin();
+    app.take_built(&mut cx);
+    assert!(Arc::ptr_eq(&preview, &app.s.bodies[&id].mesh));
+    app.drag_end(&mut cx);
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while !app.s.bodies[&id].mesh.exact {
+        assert!(Instant::now() < deadline);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    assert_eq!(VIEW_MESH_BUILDS.with(|n| n.get()), ui_builds, "replacement mesh prepared on the UI thread");
+}
+
+#[cfg(test)]
+#[test]
+fn a_face_that_disappears_does_not_rebind_to_a_distant_surface() {
+    use solid_engine::Engine;
+    let mut s = State::default();
+    let id = s.doc.add(ShapeKind::Box);
+    let make = |z| MeshEngine::mesh_only().build(&solid_engine::Solid::Box { size: [10., 10., z] }).unwrap();
+    let before = make(20.);
+    let point = [0., 0., 10.];
+    let normal = [0., 0., 1.];
+    let part = Part::Face(before.face_at(point, normal).unwrap());
+    s.accept_body(id, Ok(before));
+    s.pick_part(Some(PickedPart { body: id, part, point, normal }), false);
+    let notice = s.accept_body(id, Ok(make(4.)));
+    assert!(s.picks.is_empty(), "picked face jumped to another surface");
+    assert!(notice.is_some());
+}
+
+#[cfg(test)]
+#[test]
+fn clearing_the_last_part_only_allows_all_edges_after_an_explicit_body_pick() {
+    use solid_engine::Engine;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    app.s.accept_body(id, MeshEngine::new().build(&app.s.doc.solid_of(id).unwrap()));
+    let hit = PickedPart { body: id, part: Part::Edge(0), point: [0.; 3], normal: [0.; 3] };
+    for toggle in [true, false] {
+        app.s.pick_part(Some(hit), false);
+        if toggle { app.s.pick_part(Some(hit), true); } else { app.s.choose_tool(Tool::Move); }
+        assert!(app.s.modifier_job(Finish::Fillet).is_err(), "cleared part widened the recipe");
+        app.pick(&mut cx, Some(id), false);
+        assert!(app.s.modifier_job(Finish::Fillet).is_ok());
     }
 }

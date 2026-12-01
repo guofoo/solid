@@ -757,3 +757,139 @@ fn stl_rejects_internal_placement_when_two_extent_errors_cancel_in_the_volume() 
     assert!(write_stl(&[(&mesh, placement_matrix([0.; 3], [0.; 3]))], &mut bytes).is_err());
     assert!(bytes.is_empty());
 }
+
+#[test]
+fn stl_rounding_can_drop_a_sliver_from_a_closed_surface() {
+    let cube = makepad_csg_mesh::mesh::make_unit_cube();
+    for (distance, offset) in [(1e-9, 0.), (1e-5, 1000.)] {
+        // Subdivide one facet very close to a corner. Rounding at display creation
+        // or at final placement brings that point back to the original corner.
+        let mut split = cube.clone();
+        let [a, b, c] = split.triangles.remove(0);
+        let [p, q, r] = [a, b, c].map(|i| split.vertices[i as usize]);
+        let v = split.add_vertex(p + (q - p) * distance + (r - p) * distance);
+        split.triangles.extend([[a, b, v], [b, c, v], [c, a, v]]);
+        let placement = placement_matrix([offset; 3], [0.; 3]);
+        let mut bytes = Vec::new();
+        write_stl(&[(&display_mesh(&split).unwrap(), placement)], &mut bytes).unwrap();
+        let mut reference = Vec::new();
+        write_stl(
+            &[(&display_mesh(&cube).unwrap(), placement)],
+            &mut reference,
+        )
+        .unwrap();
+        let facets = |stl: &[u8]| {
+            let mut triples: Vec<_> = stl[84..]
+                .chunks_exact(50)
+                .map(|record| {
+                    let p = [12, 24, 36].map(|i| stl_vector(&record[i..]).map(f32::to_bits));
+                    [p, [p[1], p[2], p[0]], [p[2], p[0], p[1]]]
+                        .into_iter()
+                        .min()
+                        .unwrap()
+                })
+                .collect();
+            triples.sort_unstable();
+            triples
+        };
+        assert_eq!(stl_count(&bytes), 12);
+        assert_eq!(facets(&bytes), facets(&reference));
+    }
+}
+
+#[test]
+fn stl_rounding_names_an_open_fine_feature_before_writing() {
+    let mut cube = makepad_csg_mesh::mesh::make_unit_cube();
+    let [a, b, c] = cube.triangles.remove(0);
+    let [p, q, r] = [a, b, c].map(|i| cube.vertices[i as usize]);
+    // The small triangle at edge AB flattens onto the middle of that edge.
+    // Its neighbours now have two short edges opposite one unbroken edge.
+    let v = cube.add_vertex(p + (q - p) * 0.5 + (r - p) * 1e-9);
+    cube.triangles.extend([[a, b, v], [b, c, v], [c, a, v]]);
+    let mut bytes = Vec::new();
+    let error = write_stl(
+        &[(
+            &display_mesh(&cube).unwrap(),
+            placement_matrix([0.; 3], [0.; 3]),
+        )],
+        &mut bytes,
+    )
+    .unwrap_err();
+    assert!(error.to_string().contains("too fine for STL"), "{error}");
+    assert!(bytes.is_empty());
+}
+
+#[test]
+fn stl_rounding_names_oversized_and_distant_bodies_separately() {
+    // CLI export builds the body before passing it to the STL writer.
+    let oversized = error(&cuboid(1e40, 20., 30.));
+    assert!(
+        oversized.contains("too large") && oversized.contains("Scale it down"),
+        "{oversized}"
+    );
+    let mesh = build(&cuboid(4., 6., 8.));
+    let mut scale = placement_matrix([0.; 3], [0.; 3]);
+    scale[0][0] = f64::from(f32::MAX);
+    for (matrix, reason) in [
+        (scale, "too large for STL"),
+        (
+            placement_matrix([1e12; 3], [0.; 3]),
+            "too far from the origin for STL",
+        ),
+    ] {
+        let mut bytes = Vec::new();
+        let error = write_stl(&[(&mesh, matrix)], &mut bytes).unwrap_err();
+        assert!(error.to_string().contains(reason), "{error}");
+        assert!(bytes.is_empty());
+    }
+}
+
+#[test]
+fn stl_rounding_measures_the_body_without_a_zero_area_facet() {
+    let mut cube = makepad_csg_mesh::mesh::make_unit_cube();
+    let corner = cube.vertices[0];
+    let a = cube.add_vertex(corner * 20.);
+    let b = cube.add_vertex(corner * 40.);
+    cube.add_triangle(0, a, b);
+    let mesh = display_mesh(&cube).unwrap();
+    let mut bytes = Vec::new();
+    write_stl(&[(&mesh, placement_matrix([0.; 3], [0.; 3]))], &mut bytes).unwrap();
+    assert_eq!(stl_count(&bytes), 12);
+}
+
+#[test]
+fn stl_rounding_refuses_a_centred_shell_that_loses_its_wall_volume() {
+    let mut shell = makepad_csg_mesh::mesh::make_unit_cube();
+    let inside = shell.clone();
+    let offset = shell.vertices.len() as u32;
+    shell
+        .vertices
+        .extend(inside.vertices.iter().map(|p| *p * (1. - 1e-9)));
+    shell.triangles.extend(
+        inside
+            .triangles
+            .iter()
+            .map(|&[a, b, c]| [a + offset, c + offset, b + offset]),
+    );
+    let mesh = display_mesh(&shell).unwrap();
+    assert!(mesh.volume > 0.);
+    let mut bytes = Vec::new();
+    let err = write_stl(&[(&mesh, placement_matrix([0.; 3], [0.; 3]))], &mut bytes).unwrap_err();
+    assert!(
+        err.to_string()
+            .contains("too fine for STL to preserve the body's size or volume"),
+        "{err}"
+    );
+    assert!(bytes.is_empty());
+}
+
+#[test]
+fn stl_does_not_export_a_placement_that_flattens_a_body_to_two_sheets() {
+    let mesh = build(&cuboid(4., 6., 8.));
+    let mut matrix = placement_matrix([0.; 3], [0.; 3]);
+    matrix[2][2] = 0.;
+    let mut bytes = Vec::new();
+    let err = write_stl(&[(&mesh, matrix)], &mut bytes).unwrap_err();
+    assert!(err.to_string().contains("no enclosed volume"), "{err}");
+    assert!(bytes.is_empty());
+}

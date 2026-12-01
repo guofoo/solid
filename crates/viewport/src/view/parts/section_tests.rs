@@ -311,3 +311,70 @@ fn dragging_the_section_arrow_moves_along_the_plane_normal_without_orbiting() {
     assert_eq!(s.camera.basis(), camera, "{actions:?}");
     assert!(matches!(actions.as_slice(), [ViewportAction::SectionMoved { by }] if (by - 4.).abs() < 1e-10));
 }
+
+#[test]
+fn the_visible_object_handle_gets_the_press_where_it_covers_the_section_arrow() {
+    let mut s = scene();
+    s.selection = vec![1];
+    s.camera.set_standard(StandardView::Isometric);
+    cut(&mut s, [0.; 3], axis(2));
+    let pivot = s.pivot().unwrap();
+    let size = s.handle_size(pivot);
+    for (tool, fraction) in [(Tool::Move, 0.95), (Tool::Rotate, 1.)] {
+        s.tool = tool;
+        let at = window(&s, add(pivot, scale(axis(2), size * fraction)));
+        assert!(s.section_handle_at(at));
+        let object = s.handle_at_pivot(at, pivot).unwrap();
+        assert_eq!(s.handle_at(at), Some(object));
+    }
+}
+
+#[test]
+fn a_row_of_thirty_two_bores_only_splits_cap_strips_where_their_own_boundaries_change() {
+    let mut mesh = MeshData { min: [-5.,-10.,-80.], max: [5.,10.,80.], ..Default::default() };
+    let mut wall = |points: &[[f32; 2]]| {
+        for (a,b) in points.iter().zip(points.iter().cycle().skip(1)) {
+            let i = mesh.positions.len() as u32;
+            mesh.positions.extend([[a[0],-10.,a[1]],[b[0],-10.,b[1]],[b[0],10.,b[1]],[a[0],10.,a[1]]]);
+            mesh.indices.extend([i,i+1,i+2,i,i+2,i+3]);
+        }
+    };
+    wall(&[[-5.,-80.],[5.,-80.],[5.,80.],[-5.,80.]]);
+    for hole in 0..32 {
+        let points: Vec<_> = (0..32).map(|i| {
+            let angle = (i as f32 + hole as f32 / 40.) * std::f32::consts::TAU / 32.;
+            [2.*angle.cos(), (5*hole) as f32 - 77.5 + 2.*angle.sin()]
+        }).collect();
+        wall(&points);
+    }
+    let plane = Section { point: [0.; 3], normal: normalize([0.04,1.,0.02]) }.local(&IDENTITY);
+    let outline = section::cut_segments(&mesh, plane);
+    let cap = section::cap_triangles(&mesh, plane);
+    assert!(cap.len() < 4 * outline.len(), "{} triangles for {} outline segments", cap.len(), outline.len());
+    let area: f64 = cap.iter().map(|&[a,b,c]| cross(sub(b,a), sub(c,a))[1].abs()*0.5).sum();
+    let bore = 64.*(std::f64::consts::TAU/32.).sin();
+    assert!((area - (1600. - 32.*bore)).abs() < 0.01, "{area}");
+}
+
+#[test]
+fn dragging_keeps_the_last_complete_section_until_the_worker_publishes_the_new_plane() {
+    let mut s = scene();
+    let mut cx = Cx::new(Box::new(|_, _| {}));
+    cut(&mut s, [0.; 3], axis(2));
+    let original = s.clip_uniform(1);
+    for offset in [2., 4., 6.] {
+        s.queue_section_offset(Section { point: [0.,0.,offset], normal: axis(2) });
+        assert_eq!(s.clip_uniform(1), original);
+        assert_eq!(s.section_center.unwrap()[2], 0.);
+    }
+    let start = std::time::Instant::now();
+    while s.section_center.unwrap()[2] != 6. {
+        assert!(start.elapsed().as_secs() < 5, "final offset was never published");
+        s.receive_section(&mut cx);
+        std::thread::yield_now();
+    }
+    assert_eq!(s.clip_uniform(1).w, -6.);
+    s.queue_section_offset(Section { point: [0.;3], normal: axis(2) });
+    s.change_section(&mut cx, None);
+    assert!(s.sections.is_empty() && s.section_scene.is_empty());
+}
