@@ -171,7 +171,7 @@ fn volume(points: &[V], triangles: &[[u32; 3]]) -> f64 {
     triangles.iter().map(|t| dot(at(t[0]), cross(at(t[1]), at(t[2])))).sum::<f64>() / 6.0
 }
 
-fn sub(a: V, b: V) -> V {
+pub(crate) fn sub(a: V, b: V) -> V {
     [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
 
@@ -179,13 +179,13 @@ fn dot(a: V, b: V) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
-fn cross(a: V, b: V) -> V {
+pub(crate) fn cross(a: V, b: V) -> V {
     [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }
 
 /// `v` at unit length; none for a zero or non-finite vector. Scaled first, so that neither a very
 /// small nor a very large vector is lost to rounding.
-fn unit(v: V) -> Option<V> {
+pub(crate) fn unit(v: V) -> Option<V> {
     let largest = v[0].abs().max(v[1].abs()).max(v[2].abs());
     if !(largest > 0.0 && v.iter().all(|c| c.is_finite())) {
         return None;
