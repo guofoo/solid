@@ -624,6 +624,12 @@ fn hole_offsets_have_no_editable_field_until_the_source_face_is_available() {
     }
     app.commit_fields(&mut cx, None);
     assert_eq!(app.s.doc.revision(), before);
+    app.s.nested_builds.pending.insert(body);
+    let preview = MeshEngine::mesh_only().build(&app.s.doc.solid_of(body).unwrap()).unwrap();
+    app.s.accept_measure(body, Ok(preview));
+    app.refresh_panels(&mut cx);
+    assert!(!app.ui.widget(&cx, ids!(param2)).visible(), "the input face is still being refined");
+    app.s.nested_builds.finish(body);
     app.s.accept_measure(body, Ok(mesh));
     app.refresh_panels(&mut cx);
     assert!(app.ui.widget(&cx, ids!(param2)).visible());

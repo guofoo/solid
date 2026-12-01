@@ -350,7 +350,8 @@ impl State {
         match result {
             Ok(mesh) => {
                 self.failures.remove(&id);
-                if self.doc.parent_of(id).and_then(|p| self.doc.item(p)).is_some_and(|p| matches!(p.kind, Kind::Hole { .. })) {
+                if (mesh.exact || !self.nested_builds.pending.contains(&id)) &&
+                    self.doc.parent_of(id).and_then(|p| self.doc.item(p)).is_some_and(|p| matches!(p.kind, Kind::Hole { .. })) {
                     self.hole_inputs.insert(id, mesh.clone());
                 }
                 self.nested_measures.insert(id, BodyMeasures::from_mesh(&mesh));
@@ -358,6 +359,7 @@ impl State {
             }
             Err(error) => {
                 self.nested_measures.remove(&id);
+                self.hole_inputs.remove(&id);
                 self.record_failure(id, error)
             }
         }
