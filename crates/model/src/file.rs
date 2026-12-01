@@ -3,7 +3,7 @@
 //! ```json
 //! {
 //!   "format": "solid-document",
-//!   "version": 9,
+//!   "version": 10,
 //!   "units": "mm",
 //!   "next_id": 2,
 //!   "items": [
@@ -30,6 +30,7 @@
 //! its exact through clicks and its explicitly drawn closing line. Version 8 measures a shared
 //! corner angle between outgoing rays. Earlier directed angle values are converted on read.
 //! Version 9 adds sweep, ordered loft sections, and a draft angle on extrusions.
+//! Version 10 stores whole_body on patterns and mirrors. Older repeats always copy the part.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -55,7 +56,7 @@ pub struct PreparedSave {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 9;
+const VERSION: u64 = 10;
 const UNITS: &str = "mm";
 pub(crate) const MAX_FEATURE_DEPTH: usize = 2048;
 
@@ -453,7 +454,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
                 if ids.len() < 2 { return Err("needs at least two loft sections".into()); }
                 Kind::Loft { sections: ids.iter().map(|id| id.as_u64().ok_or("needs a sketch id for each loft section")).collect::<Result<_, _>>()? }
             }
-            "pattern" | "mirror" => patterns::read(tag, value)?,
+            "pattern" | "mirror" => patterns::read(tag, value, version)?,
             _ => finish::read(tag, value)?,
         }
     };
@@ -546,7 +547,7 @@ mod tests {
             let mut items = doc.items().to_vec();
             for _ in 0..depth {
                 let mut next = items.last().unwrap().clone();
-                next.kind = Kind::Mirror { source: root, plane: Plane3::Yz, offset: 0., keep: false };
+                next.kind = Kind::Mirror { whole_body: true, source: root, plane: Plane3::Yz, offset: 0., keep: false };
                 next.suppressed = true;
                 root += 1;
                 next.id = root;
@@ -650,9 +651,9 @@ mod tests {
         assert!(Document::from_json(&too_deep.to_json()).err().unwrap().contains("2048 nested items"));
         // Each new modifier also counts as one link, even when suppressed.
         let (last, ancestors) = too_deep.items.split_last_mut().unwrap();
-        last.kind = Kind::Mirror { source: last.id - 1, plane: crate::Plane3::Yz, offset: 0., keep: true };
+        last.kind = Kind::Mirror { whole_body: true, source: last.id - 1, plane: crate::Plane3::Yz, offset: 0., keep: true };
         let previous = ancestors.last_mut().unwrap();
-        previous.kind = Kind::Pattern { source: previous.id - 1, pattern: crate::PatternKind::Linear {
+        previous.kind = Kind::Pattern { whole_body: true, source: previous.id - 1, pattern: crate::PatternKind::Linear {
             axis: crate::Axis::X, spacing: 2., count: 3,
         } };
         assert!(Document::from_json(&too_deep.to_json()).err().unwrap().contains("2048 nested items"));

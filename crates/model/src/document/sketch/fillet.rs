@@ -7,13 +7,30 @@ use std::collections::HashSet;
 impl Document {
     /// Round the directed line-line joint at corner, retaining both line ids and their relations.
     pub fn sketch_fillet(&mut self, sketch: ItemId, corner: PointId, radius: f64) -> Result<CurveId, String> {
-        self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| s.fillet(corner, radius, ids))
+        self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| s.fillet(corner, radius, None, ids))
             .map(|(arc, _)| arc)
+    }
+    pub fn sketch_fillet_corners(&mut self, sketch: ItemId, corners: &[PointId], radius: f64) -> Result<CurveId, String> {
+        if let [corner] = corners { return self.sketch_fillet(sketch, *corner, radius); }
+        self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| {
+            let first_new = ids[2];
+            let mut first = None;
+            for (i, &corner) in corners.iter().enumerate() {
+                let refusal = |reason: String| format!("Corner {} (Point {corner}): {reason}", i + 1);
+                let arc = s.fillet(corner, radius, first, ids).map_err(&refusal)?;
+                // The trimmed pose must already satisfy the sketch. A free solve could
+                // restore a dimensioned side by moving its opposite end.
+                let held = s.points.iter().map(|&(p, _)| p).collect::<Vec<_>>();
+                s.solve_with(false, |g| g.solve_edit_holding(first_new, &held, None)).map_err(refusal)?;
+                first.get_or_insert(arc);
+            }
+            first.ok_or_else(|| "Pick a corner to round.".to_owned())
+        }).map(|(arc, _)| arc)
     }
 }
 
 impl Sketch {
-    fn fillet(&mut self, corner: PointId, radius: f64, ids: &mut SketchIds) -> Result<CurveId, String> {
+    fn fillet(&mut self, corner: PointId, radius: f64, equal_to: Option<CurveId>, ids: &mut SketchIds) -> Result<CurveId, String> {
         if !radius.is_finite() || radius <= 0. {
             return Err("A sketch fillet needs a finite, positive radius.".into());
         }
@@ -94,8 +111,9 @@ impl Sketch {
         self.points.retain(|(id, _)| *id != corner);
         self.outlines[index].1.insert(i, arc);
         self.rectangles.remove(&self.outlines[index].0);
+        let size = equal_to.map_or(Constraint::Radius(arc, radius), |first| Constraint::Equal(first, arc));
         for relation in
-            [Constraint::Tangent(prev, arc), Constraint::Tangent(arc, next), Constraint::Radius(arc, radius)]
+            [Constraint::Tangent(prev, arc), Constraint::Tangent(arc, next), size]
         {
             self.add_constraint(relation, ids)?;
         }

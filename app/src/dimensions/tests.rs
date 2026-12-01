@@ -1375,3 +1375,36 @@ fn fixing_several_points_skips_the_fixed_origin_and_undo_restores_the_free_corne
     assert_eq!(state.doc.sketch_geometry(id).unwrap().constraints, before);
     assert_eq!(state.doc.sketch_state(id).unwrap().freedom, freedom);
 }
+
+#[test]
+fn four_picked_corners_share_one_driving_radius_and_refusal_keeps_the_picks() {
+    let (mut s, id) = rectangle();
+    s.edit_sketch();
+    let picks = vec![P(1), P(2), P(3), P(4)];
+    s.editor.as_mut().unwrap().picked = picks.clone();
+    let before = s.doc.items().to_vec();
+    let msg = s.sketch_fillet("25");
+    assert!(msg.contains("Corner 3") || msg.contains("Corner 4"), "{msg}");
+    assert_eq!(s.editor.as_ref().unwrap().picked, picks);
+    assert_eq!(s.doc.items(), before);
+    assert_eq!(s.sketch_fillet("5"), "4 corners rounded at 5 mm. Change Value to resize them");
+    let [K(k)] = s.editor.as_ref().unwrap().picked[..] else { panic!("expected the radius") };
+    let g = s.doc.sketch_geometry(id).unwrap();
+    assert_eq!(g.constraints.iter().filter(|(_, c)| matches!(c, Constraint::Equal(..))).count(), 3);
+    assert_eq!(g.constraints.iter().filter(|(_, c)| matches!(c, Constraint::Radius(..))).count(), 1);
+    s.doc.sketch_set_dimension(id, k, 8.).unwrap();
+    let g = s.doc.sketch_geometry(id).unwrap();
+    for (_, curve) in &g.curves {
+        if let Curve::Arc { center, start, .. } = *curve {
+            assert!((length(sub(point(&g, start), point(&g, center))) - 8.).abs() < 1e-6);
+        }
+    }
+    for (axis, extent) in [(0, 60.), (1, 40.)] {
+        let min = g.points.iter().map(|(_, p)| p[axis]).fold(f64::INFINITY, f64::min);
+        let max = g.points.iter().map(|(_, p)| p[axis]).fold(f64::NEG_INFINITY, f64::max);
+        assert!(min.abs() < 1e-6 && (max - extent).abs() < 1e-6, "{min}..{max}");
+    }
+    assert!(s.doc.undo());
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(), before);
+}

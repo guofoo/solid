@@ -2,6 +2,41 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.11 "Repeat and place" (2026-12-01)
+
+**What you can now do**
+
+1. Drill one **Hole** in a plate, select it and press **Linear Pattern**. The three
+   starting instances share one plate. Set **Count** to four or five and edit **Spacing**.
+   A **Circular Pattern** of a Cut makes a bolt circle by repeating its cutting tools.
+   A Cut or Union uses its first input as the base and repeats each subsequent tool.
+2. Tick **Whole body** to copy the complete part. The box starts clear for patterns of a
+   Hole or Cut and ticked for patterns of a Union and for Mirror. In feature mode,
+   **Keep Original** on a Mirror controls whether the original feature stays on the base.
+   Changing either switch is one undo step. If a hole copy misses the body, the tree marks
+   the repeat as failed, the reason names the copy and the last good body stays visible.
+3. Select the Hole, including one under a pattern. Its **X** and **Y** fields follow the
+   horizontal and vertical axes of a sketch on that face. Zero is halfway across the
+   picked face's extent in each direction. Type either offset, or press **Centre** to set
+   both to zero. A point outside the face is refused. The other holes in a pattern follow.
+4. In a sketch, use **Pick** and Shift-click the corners to round. **Sketch Fillet** uses
+   one radius and adds an Equal relation for each additional arc. Edit **Value** to resize
+   them together. A corner that cannot be trimmed refuses the whole selection in one go.
+
+The writer uses file version **10**. Versions 1 through 9 still open. Patterns and mirrors
+from those files retain their whole-body geometry. The hidden-window demo is
+`demos/v0.11.sh`. It also checks the positions of all five bores in the exported plate.
+
+**Known problems**
+
+- A face is still remembered by its point and normal. A large edit to the input can
+  move or remove the supporting face. If the face cannot be found, its offsets are unavailable.
+- The midpoint of a concave face or an annulus can lie outside its material. **Centre**
+  refuses that position. A feature row's initial pitch can also miss a narrow or irregular
+  part. Edit the axis, spacing or hole position to bring the copies onto it.
+- The mesh backend still facets round surfaces. The document's existing 4,096-instance
+  budget counts repeated source subtrees conservatively, including for feature repeats.
+
 ## v0.10.6: outlines that touch (2026-12-01)
 
 The first thing on the by-hand sessions' list of what still trips people: outlines that only

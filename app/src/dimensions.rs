@@ -539,9 +539,12 @@ impl Editor {
 
 impl State {
     pub fn sketch_fillet(&mut self, size: &str) -> String {
-        let need = "Pick one corner where two lines of an outline meet";
+        let need = "Pick corners where two lines of an outline meet";
         let Some(e) = self.editor.as_mut().filter(|e| e.drawing.tool == SketchTool::Pick) else { return need.into() };
-        let [Pick::Point(corner)] = e.picked[..] else { return need.into() };
+        let Some(corners) = e.picked.iter().map(|pick| match *pick {
+            Pick::Point(p) => Some(p), _ => None,
+        }).collect::<Option<Vec<_>>>() else { return need.into() };
+        let Some(&corner) = corners.first() else { return need.into() };
         e.remember_fillet_value(features::sketch(&self.doc, e.id).unwrap());
         let radius = if !size.trim().is_empty() {
             let Some(radius) = read_number(size) else { return "Enter a positive fillet radius in Size".into() };
@@ -556,7 +559,7 @@ impl State {
             }).reduce(f64::min).unwrap_or(0.);
             (shortest / 5.).round().max(1.)
         };
-        let arc = match self.doc.sketch_fillet(e.id, corner, radius) {
+        let arc = match self.doc.sketch_fillet_corners(e.id, &corners, radius) {
             Ok(arc) => arc,
             Err(reason) => return reason,
         };
@@ -565,6 +568,9 @@ impl State {
             .expect("sketch_fillet creates a radius dimension");
         e.last_fillet = Some((k, radius));
         e.picked = vec![Pick::Label(k)];
+        if corners.len() > 1 {
+            return format!("{} corners rounded at {} mm. Change Value to resize them", corners.len(), show_number(radius));
+        }
         format!("Corner rounded at {} mm. Change Value to resize it", show_number(radius))
     }
 }
