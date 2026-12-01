@@ -143,3 +143,20 @@ fn repeating_a_named_hole_carries_its_new_face_location_to_every_copy() {
         changed.centre
     );
 }
+
+#[test]
+fn returning_to_a_point_pick_writes_the_original_file_version_and_round_trips() {
+    let mut doc = Document::new();
+    let plate = doc.add(ShapeKind::Box);
+    let mesh = MeshEngine::new()
+        .build(&doc.tagged_solid_of(plate).unwrap())
+        .unwrap();
+    let id = doc
+        .fillet(plate, 1., vec![mesh.edge_info[0].middle])
+        .unwrap();
+    doc.set_pick_names(id, vec![mesh.edge_names[0].clone()]);
+    doc.set_pick_names(id, vec![None]);
+    let file = doc.to_json();
+    assert!(file.contains(r#""version": 10"#) && !file.contains("pick_names"));
+    assert_eq!(Document::from_json(&file).unwrap().items(), doc.items());
+}

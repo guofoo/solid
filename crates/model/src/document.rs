@@ -321,7 +321,8 @@ impl Document {
     }
 
     pub fn set_pick_names(&mut self, id: ItemId, names: Vec<Option<solid_engine::PickName>>) {
-        if names.iter().any(Option::is_some) { self.change(id, |i| i.pick_names = names); }
+        let names = if names.iter().any(Option::is_some) { names } else { Vec::new() };
+        self.change(id, |i| i.pick_names = names);
     }
 
     fn describe_pick(&self, pick: &mut solid_engine::PickName) {

@@ -2,6 +2,8 @@
 use super::{quoted, Kind, Value};
 use solid_engine::{PickName, SurfaceName};
 
+pub(super) const SINCE: u64 = 13;
+
 fn surface(f: &SurfaceName) -> String {
     let mut fields = format!(r#""item":{},"role":{}"#, f.item, quoted(&f.role));
     if let Some(id) = f.curve {
@@ -87,7 +89,7 @@ pub(super) fn read(
     kind: &Kind,
     version: u64,
 ) -> Result<Vec<Option<PickName>>, String> {
-    let Some(value) = item.get("pick_names").filter(|_| version >= super::VERSION) else {
+    let Some(value) = item.get("pick_names").filter(|_| version >= SINCE) else {
         return Ok(vec![]);
     };
     let bad = || "has invalid named picks".to_string();
@@ -102,7 +104,8 @@ pub(super) fn read(
     if list.len() != count {
         return Err(bad());
     }
-    list.iter()
+    let names = list
+        .iter()
         .map(|v| {
             if let Value::Null = v {
                 return Ok(None);
@@ -165,5 +168,10 @@ pub(super) fn read(
             }
             Ok(Some(name))
         })
-        .collect()
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(if names.iter().any(Option::is_some) {
+        names
+    } else {
+        vec![]
+    })
 }
