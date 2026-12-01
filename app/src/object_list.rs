@@ -55,6 +55,7 @@ pub struct ObjectRow {
     pub depth: usize,
     pub color: [u8; 3],
     pub visible: bool,
+    pub visibility_box: bool,
     pub selected: bool,
 }
 
@@ -64,6 +65,8 @@ pub struct ObjectList {
     view: View,
     #[rust]
     rows: Vec<ObjectRow>,
+    #[rust]
+    double_pressed: Option<u64>,
 }
 
 impl Widget for ObjectList {
@@ -80,7 +83,7 @@ impl Widget for ObjectList {
                     if let Some(mut row_view) = item.borrow_mut::<View>() {
                         row_view.layout.padding.left = 6.0 + 16.0 * row.depth as f64;
                     }
-                    item.widget(cx, ids!(shown)).set_visible(cx, row.depth == 0);
+                    item.widget(cx, ids!(shown)).set_visible(cx, row.visibility_box);
                     item.check_box(cx, ids!(shown)).set_active(cx, row.visible, Animate::No);
                     item.button(cx, ids!(name)).set_text(cx, &row.name);
                     let color = vec4(row.color[0] as f32 / 255.0, row.color[1] as f32 / 255.0, row.color[2] as f32 / 255.0, 1.0);
@@ -97,6 +100,23 @@ impl Widget for ObjectList {
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event, scope: &mut Scope) {
         self.view.handle_event(cx, event, scope);
+        // PortalList reports taps on bare rows. The name button takes its own
+        // press, so read the native tap count from its already captured area.
+        if let Event::MouseDown(mouse) = event {
+            self.double_pressed = None;
+            let list = self.view.portal_list(cx, ids!(list));
+            if let Some(index) = list.item_at(cx, mouse.abs) {
+                if let Some((_, row)) = list.get_item(index) {
+                    let area = row.button(cx, ids!(name)).area();
+                    if mouse.button == MouseButton::PRIMARY && !area.is_empty() && event.pointer_claimed_area() == area
+                    {
+                        if matches!(event.hits(cx, area), Hit::FingerDown(down) if down.tap_count == 2) {
+                            self.double_pressed = self.rows.get(index).map(|row| row.id);
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -108,6 +128,10 @@ impl ObjectListRef {
                 inner.view.redraw(cx);
             }
         }
+    }
+
+    pub fn name_double_clicked(&self, id: u64) -> bool {
+        self.borrow_mut().is_some_and(|mut list| list.double_pressed.take() == Some(id))
     }
 
     /// The item shown in row `index`.

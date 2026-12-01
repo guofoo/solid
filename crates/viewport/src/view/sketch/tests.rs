@@ -334,3 +334,15 @@ fn an_oblique_reach_includes_the_longer_of_the_eight_point_screen_offsets() {
         .fold(0., f64::max);
     close(raw.reach, span);
 }
+
+#[test]
+fn the_active_plane_and_preview_remain_visible_through_the_body_being_edited() {
+    // Normalized Metal depth of a plane behind the front face of its extrusion.
+    let face = 0.9;
+    let plane = 0.98;
+    let active = plane * SketchLook::Active.depth_factor(true);
+    let preview = plane * SketchLook::Preview.depth_factor(true);
+    assert!(preview < active && active < face);
+    assert_eq!(SketchLook::Idle.depth_factor(true), 1.);
+    assert_eq!(SketchLook::Active.depth_factor(false), 1.);
+}

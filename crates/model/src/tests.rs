@@ -1059,7 +1059,7 @@ fn duplicating_a_combination_copies_and_remaps_its_subtree() {
     let copy_a = copy_leaves[0];
     assert!(!before.iter().any(|item| item.id == copy_a.id));
     assert_eq!(doc.parent_of(copy_a.id), Some(copy_inner));
-    assert_eq!(copy_a.name, "Box 1");
+    assert_eq!(copy_a.name, "Box 4");
     assert_eq!(copy_a.color, [10, 20, 30]);
     assert!(!copy_a.visible);
     let copy_a = copy_a.id;
@@ -1218,4 +1218,36 @@ fn a_file_cannot_have_a_cycle_even_beside_a_valid_root() {
         &[(1, BOX_JSON), (2, r#""combine":{"mode":"union","inputs":[2,1]}"#)],
         "cycle",
     );
+}
+
+#[test]
+fn duplicating_features_numbers_each_copied_input_across_the_whole_batch() {
+    use solid_engine::{Plane, Outline};
+    let mut doc = Document::new();
+    let roots = [0., 20.].map(|x| {
+        let sketch = doc.add_sketch(Plane::Xy);
+        doc.sketch_add(sketch, Outline::Circle { center: [x, 0.], radius: 3. }).unwrap();
+        doc.extrude(sketch, 10.).unwrap()
+    });
+    let cut = doc.combine(CombineMode::Cut, &roots).unwrap();
+    let copy = doc.duplicate(&[cut])[0];
+    let inputs = doc.inputs_of(copy);
+    assert_eq!([&inputs[0].name, &inputs[1].name], ["Extrude 3", "Extrude 4"]);
+    assert_eq!(doc.inputs_of(inputs[0].id)[0].name, "Sketch 3");
+    assert_eq!(doc.inputs_of(inputs[1].id)[0].name, "Sketch 4");
+}
+
+#[test]
+fn a_copied_cut_and_its_own_cut_input_get_distinct_numbers() {
+    let mut doc = Document::new();
+    let [a, b, c, d] = [ShapeKind::Box; 4].map(|kind| doc.add(kind));
+    let inner = doc.combine(CombineMode::Cut, &[a, b]).unwrap();
+    let middle = doc.combine(CombineMode::Cut, &[inner, c]).unwrap();
+    let outer = doc.combine(CombineMode::Cut, &[middle, d]).unwrap();
+    let copy = doc.duplicate(&[outer])[0];
+    let middle = doc.inputs_of(copy)[0];
+    let inner = doc.inputs_of(middle.id)[0];
+    let mut names = [middle.name.as_str(), inner.name.as_str()];
+    names.sort();
+    assert_eq!(names, ["Cut 4", "Cut 5"]);
 }

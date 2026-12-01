@@ -31,7 +31,7 @@ impl Export {
         mut mesh: impl FnMut(&Item) -> Result<Arc<Mesh>, String>,
     ) -> Result<Self, String> {
         let mut bodies = Vec::new();
-        for root in doc.roots().into_iter().filter(|root| root.visible) {
+        for root in doc.roots().into_iter().filter(|root| root.visible && root.is_body()) {
             bodies.push((
                 mesh(root)?,
                 solid_engine::placement_matrix(root.position, root.rotation),
@@ -71,6 +71,10 @@ impl Export {
 }
 
 impl Stl {
+    pub(super) fn body_count(&self) -> String {
+        format!("{} {}", self.bodies, if self.bodies == 1 { "body" } else { "bodies" })
+    }
+
     pub(super) fn write(&self, path: &Path) -> Result<(), String> {
         use std::io::{ErrorKind, Write};
         use std::sync::atomic::{AtomicU64, Ordering};
@@ -168,8 +172,8 @@ fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String>
     let stl = snapshot.encode()?;
     stl.write(&output)?;
     Ok(format!(
-        "Exported {} bodies, {} triangles to {}",
-        stl.bodies,
+        "Exported {}, {} triangles to {}",
+        stl.body_count(),
         stl.triangles,
         output.display()
     ))
@@ -193,6 +197,13 @@ pub(super) fn command_line() -> Option<i32> {
 mod tests {
     use super::*;
     use solid_model::{CombineMode, Shape, ShapeKind};
+
+    #[test]
+    fn a_loose_sketch_never_counts_as_an_exported_body() {
+        let mut s = State::default();
+        s.doc.add_sketch(solid_engine::Plane::Xy);
+        assert_eq!(s.export_snapshot().unwrap().encode().unwrap().bodies, 0);
+    }
 
     #[test]
     fn replacing_an_existing_export_publishes_the_complete_file_in_one_rename() {

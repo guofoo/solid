@@ -1,0 +1,486 @@
+//! Sketch editing sessions, feature commands and the world frame shared by drawing and input.
+use super::*;
+use solid_engine::{Job, Outline, Solid};
+use solid_model::{Kind, OutlineId, Sketch};
+use solid_viewport::{
+    math::{IDENTITY, M34},
+    SketchLook, SketchPlane,
+};
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Feature {
+    Extrude,
+    Cut,
+    Revolve,
+}
+#[derive(Clone, Copy, Debug)]
+pub enum SketchCommand {
+    New(Plane),
+    Edit,
+    Finish,
+    Tool(SketchTool),
+    Feature(Feature),
+}
+
+pub struct Editor {
+    pub id: ItemId,
+    pub drawing: Drawing,
+    pub picked: Option<OutlineId>,
+}
+
+pub fn sketch(doc: &Document, id: ItemId) -> Option<&Sketch> {
+    if let Kind::Sketch(s) = &doc.item(id)?.kind {
+        Some(s)
+    } else {
+        None
+    }
+}
+pub fn world_matrix(doc: &Document, mut id: ItemId) -> M34 {
+    let mut world = IDENTITY;
+    while let Some(item) = doc.item(id) {
+        let parent = solid_engine::placement_matrix(item.position, item.rotation);
+        world = std::array::from_fn(|i| {
+            std::array::from_fn(|j| {
+                (0..3).map(|k| parent[i][k] * world[k][j]).sum::<f64>() + if j == 3 { parent[i][3] } else { 0. }
+            })
+        });
+        let Some(next) = doc.parent_of(id) else { break };
+        id = next;
+    }
+    world
+}
+pub fn sketch_plane(m: M34, plane: Plane) -> SketchPlane {
+    let (u, v, _) = solid_engine::plane_axes(plane);
+    let rotate = |p: [f64; 3]| std::array::from_fn(|i| (0..3).map(|k| m[i][k] * p[k]).sum());
+    SketchPlane {
+        origin: m.map(|row| row[3]),
+        u: rotate(u),
+        v: rotate(v),
+    }
+}
+
+impl State {
+    pub fn new_sketch(&mut self, plane: Plane) -> String {
+        let id = self.doc.add_sketch(plane);
+        self.selection = vec![id];
+        self.enter_editor(id, SketchTool::Line)
+    }
+    pub fn edit_sketch(&mut self) -> String {
+        match self.selection.as_slice() {
+            &[id] if sketch(&self.doc, id).is_some() => self.enter_editor(id, SketchTool::Pick),
+            _ => "Select a sketch in the tree to edit it".into(),
+        }
+    }
+    fn enter_editor(&mut self, id: ItemId, tool: SketchTool) -> String {
+        let mut drawing = Drawing::default();
+        drawing.choose(tool);
+        let status = drawing.status();
+        self.editor = Some(Editor {
+            id,
+            drawing,
+            picked: None,
+        });
+        status
+    }
+    pub fn finish_sketch(&mut self) -> String {
+        let Some(e) = self.editor.take() else {
+            return "Select a sketch to edit".into();
+        };
+        let Some(s) = sketch(&self.doc, e.id) else {
+            return "Sketch no longer exists".into();
+        };
+        let name = self.doc.item(e.id).unwrap().name.clone();
+        let n = s.outlines.len();
+        if n == 0 {
+            if !self.doc.remove(&[e.id]).is_empty() {
+                self.selection.clear();
+                return format!("Removed empty {name}");
+            }
+            return format!("{name} is empty. Its feature needs this sketch");
+        }
+        let noun = if n == 1 { "outline" } else { "outlines" };
+        let next = if self.doc.parent_of(e.id).is_some() {
+            "Its feature uses this sketch"
+        } else {
+            "Extrude makes a body from it"
+        };
+        format!("{name}: {n} closed {noun}. {next}")
+    }
+    pub fn blocks_in_sketch(&self, cmd: Command) -> bool {
+        self.editor.is_some()
+            && matches!(
+                cmd,
+                Command::Add(_)
+                    | Command::Combine(_)
+                    | Command::Sketch(SketchCommand::Feature(_))
+                    | Command::Sketch(SketchCommand::New(_))
+                    | Command::Sketch(SketchCommand::Edit)
+                    | Command::Tool(_)
+                    | Command::Duplicate
+                    | Command::SelectAll
+                    | Command::Discard(Discard::New | Discard::Open)
+            )
+    }
+    pub fn sketch_look(&self, id: ItemId) -> Option<SketchLook> {
+        sketch(&self.doc, id)?;
+        if self.editor.as_ref().is_some_and(|e| e.id == id) {
+            return Some(SketchLook::Active);
+        }
+        let parent = self.doc.parent_of(id);
+        (parent.is_none() || self.selection.contains(&id) || parent.is_some_and(|f| self.selection.contains(&f)))
+            .then_some(SketchLook::Idle)
+    }
+    fn root_sketch(&self, id: ItemId) -> Option<&Sketch> {
+        sketch(&self.doc, id).filter(|s| !s.outlines.is_empty() && self.doc.parent_of(id).is_none())
+    }
+    pub fn make_feature(&mut self, feature: Feature) -> String {
+        if feature == Feature::Cut {
+            let needs = "Select one nonempty root sketch and one top-level body for Extrude Cut";
+            let &[a, b] = self.selection.as_slice() else {
+                return needs.into();
+            };
+            let (profile, base) = if self.root_sketch(a).is_some() { (a, b) } else { (b, a) };
+            if self.root_sketch(profile).is_none()
+                || self.doc.parent_of(base).is_some()
+                || !self.doc.item(base).is_some_and(|i| i.is_body())
+            {
+                return needs.into();
+            }
+            self.doc.begin_group();
+            let tool = self.doc.extrude(profile, 10.).expect("validated root sketch");
+            let cut = self
+                .doc
+                .combine(CombineMode::Cut, &[base, tool])
+                .expect("two distinct root bodies");
+            self.doc.end_group();
+            self.selection = vec![cut];
+            return format!(
+                "{}: select {} in the tree and change its height to change the depth",
+                self.doc.item(cut).unwrap().name,
+                self.doc.item(tool).unwrap().name
+            );
+        }
+        let &[id] = self.selection.as_slice() else {
+            return "Select one nonempty root sketch".into();
+        };
+        let feature_id = match feature {
+            Feature::Extrude => self.doc.extrude(id, 10.),
+            Feature::Revolve => self.doc.revolve(id, 360.),
+            Feature::Cut => unreachable!(),
+        };
+        let Some(result) = feature_id else {
+            return "Select one nonempty root sketch".into();
+        };
+        self.selection = vec![result];
+        self.added.push(result);
+        format!("Created {}", self.doc.item(result).unwrap().name)
+    }
+
+    // Validate the turn on a worker before recording any undo step. A reply belongs
+    // only to that revision, selected sketch and editing mode.
+    pub fn revolve_job(&self) -> Result<Job, String> {
+        let need = "Select one nonempty root sketch to revolve".to_string();
+        let &[id] = self.selection.as_slice() else {
+            return Err(need);
+        };
+        let s = self.root_sketch(id).ok_or(need)?;
+        let item = self.doc.item(id).unwrap();
+        let turn = Solid::Revolve {
+            profile: self.doc.profile_of(id).unwrap(),
+            plane: s.plane,
+            angle: 360.,
+        };
+        let solid = Solid::Placed {
+            solid: Box::new(turn),
+            position: item.position,
+            rotation: item.rotation,
+        };
+        Ok(Job {
+            revision: self.doc.revision(),
+            bodies: vec![(id, solid)],
+        })
+    }
+    pub fn finish_revolve(&mut self, built: solid_engine::Built) -> Option<String> {
+        let (id, result) = built.bodies.into_iter().next()?;
+        if self.doc.revision() != built.revision || self.selection != [id] || self.editor.is_some() {
+            return None;
+        }
+        Some(match result {
+            Ok(_) => self.make_feature(Feature::Revolve),
+            Err(err) => err.message,
+        })
+    }
+}
+pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize, text: &str) -> String {
+    let Some((_, old)) = sketch(doc, id).and_then(|s| s.outlines.iter().find(|(k, _)| *k == key)) else {
+        return "Outline no longer exists".into();
+    };
+    let mut outline = old.clone();
+    if matches!(outline, Outline::Path { .. }) {
+        outline = match sketch_tools::parse_path(text) {
+            Ok(path) => path,
+            Err(reason) => return reason,
+        };
+    } else {
+        let Some(v) = read_number(text) else {
+            return format!("'{text}' is not a number");
+        };
+        match (&mut outline, index) {
+            (Outline::Rect { center, .. } | Outline::Circle { center, .. }, 0 | 1) => center[index] = v,
+            (Outline::Rect { size, .. }, 2 | 3) => size[index - 2] = v,
+            (Outline::Circle { radius, .. }, 2) => *radius = v,
+            _ => return "Unknown outline field".into(),
+        }
+        if let Err(error) = outline.validate() {
+            return error.message;
+        }
+    }
+    if &outline == old {
+        return "Outline unchanged".into();
+    }
+    if doc.sketch_set(id, key, outline) {
+        "Updated outline".into()
+    } else {
+        "The outline must stay on the positive u side of the revolve axis".into()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solid_engine::Engine;
+    fn circle(s: &mut State, x: f64) -> ItemId {
+        let id = s.doc.add_sketch(Plane::Xy);
+        s.doc
+            .sketch_add(
+                id,
+                Outline::Circle {
+                    center: [x, 10.],
+                    radius: 4.,
+                },
+            )
+            .unwrap();
+        s.selection = vec![id];
+        id
+    }
+    #[test]
+    fn outline_fields_edit_the_picked_id_preserve_other_outlines_and_reject_bad_values() {
+        let mut s = State::default();
+        let id = circle(&mut s, 10.);
+        let (key, circle) = sketch(&s.doc, id).unwrap().outlines[0].clone();
+        for (i, v) in [(0, "1.25"), (1, "-9"), (2, "3.5")] {
+            edit_outline(&mut s.doc, id, key, i, v);
+        }
+        assert_eq!(
+            s.doc.profile_of(id).unwrap().outlines,
+            [Outline::Circle {
+                center: [1.25, -9.],
+                radius: 3.5
+            }]
+        );
+        let rev = s.doc.revision();
+        for bad in ["0", "nan", "-3"] {
+            edit_outline(&mut s.doc, id, key, 2, bad);
+        }
+        assert_eq!(s.doc.revision(), rev);
+        let path = sketch_tools::parse_path("0,0; 10,0; 10,8").unwrap();
+        let path_id = s.doc.sketch_add(id, path.clone()).unwrap();
+        let rev = s.doc.revision();
+        edit_outline(&mut s.doc, id, path_id, 0, "invalid");
+        assert_eq!(s.doc.revision(), rev);
+        edit_outline(&mut s.doc, id, path_id, 0, "0,0; 20,0; 10,8");
+        assert_ne!(s.doc.profile_of(id).unwrap().outlines[1], path);
+        assert_ne!(s.doc.profile_of(id).unwrap().outlines[0], circle);
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.profile_of(id).unwrap().outlines[1], path);
+    }
+
+    #[test]
+    fn starting_a_base_plane_sketch_selects_it_and_finishing_an_empty_root_removes_it() {
+        for plane in [Plane::Xy, Plane::Xz, Plane::Yz] {
+            let mut s = State::default();
+            s.new_sketch(plane);
+            let id = s.editor.as_ref().unwrap().id;
+            assert_eq!(s.selection, [id]);
+            assert_eq!(sketch(&s.doc, id).unwrap().plane, plane);
+            assert!(s.finish_sketch().contains("empty"));
+            assert!(s.selection.is_empty() && s.editor.is_none() && s.doc.items().is_empty());
+            assert!(s.doc.undo() && s.doc.item(id).is_some());
+            assert!(s.doc.undo() && s.doc.item(id).is_none());
+        }
+    }
+    #[test]
+    fn editing_keeps_history_save_tree_and_views_available_and_guards_model_commands() {
+        let mut s = State::default();
+        let id = circle(&mut s, 10.);
+        s.edit_sketch();
+        for cmd in [
+            Command::Add(ShapeKind::Box),
+            Command::Combine(CombineMode::Cut),
+            Command::Sketch(SketchCommand::New(Plane::Xz)),
+            Command::Tool(Tool::Move),
+            Command::Tool(Tool::Rotate),
+            Command::Discard(Discard::New),
+            Command::Discard(Discard::Open),
+            Command::Sketch(SketchCommand::Feature(Feature::Extrude)),
+            Command::Sketch(SketchCommand::Feature(Feature::Revolve)),
+        ] {
+            assert!(s.blocks_in_sketch(cmd), "{cmd:?}");
+        }
+        for cmd in [
+            Command::Save,
+            Command::Undo,
+            Command::Redo,
+            Command::Pick(Some(id), true),
+            Command::Fit,
+            Command::View(StandardView::Front),
+        ] {
+            assert!(!s.blocks_in_sketch(cmd));
+        }
+        assert_eq!(
+            s.finish_sketch(),
+            "Sketch 1: 1 closed outline. Extrude makes a body from it"
+        );
+        assert_eq!(s.selection, [id]);
+    }
+    #[test]
+    fn only_root_selected_or_edited_sketches_are_shown_and_only_the_editor_is_active() {
+        let mut s = State::default();
+        let a = circle(&mut s, 5.);
+        let f = s.doc.extrude(a, 10.).unwrap();
+        let b = circle(&mut s, 10.);
+        assert_eq!(s.sketch_look(a), None);
+        assert_eq!(s.sketch_look(b), Some(SketchLook::Idle));
+        for id in [a, f] {
+            s.selection = vec![id];
+            assert_eq!(s.sketch_look(a), Some(SketchLook::Idle));
+        }
+        s.selection = vec![a];
+        s.edit_sketch();
+        assert_eq!(s.sketch_look(a), Some(SketchLook::Active));
+        assert_eq!(s.sketch_look(b), Some(SketchLook::Idle));
+    }
+    #[test]
+    fn a_nested_sketch_plane_carries_the_rotation_and_translation_of_each_ancestor() {
+        let mut s = State::default();
+        let a = circle(&mut s, 5.);
+        let f = s.doc.extrude(a, 10.).unwrap();
+        let b = s.doc.add(ShapeKind::Box);
+        let cut = s.doc.combine(CombineMode::Cut, &[b, f]).unwrap();
+        s.doc.set_position(a, [2., 0., 0.]);
+        s.doc.set_rotation(a, [90., 0., 0.]);
+        s.doc.set_position(f, [0., 3., 0.]);
+        s.doc.set_rotation(f, [0., 0., 90.]);
+        s.doc.set_position(cut, [7., 0., 0.]);
+        let plane = sketch_plane(world_matrix(&s.doc, a), Plane::Xy);
+        for (got, want) in [
+            (plane.origin, [7., 5., 0.]),
+            (plane.u, [0., 1., 0.]),
+            (plane.v, [0., 0., 1.]),
+        ] {
+            for i in 0..3 {
+                assert!((got[i] - want[i]).abs() < 1e-9);
+            }
+        }
+    }
+    #[test]
+    fn extrude_cut_accepts_either_selection_order_as_one_undo_step() {
+        for reversed in [true, false] {
+            let mut s = State::default();
+            let body = s.doc.add(ShapeKind::Box);
+            let a = circle(&mut s, 5.);
+            s.selection = if reversed { vec![a, body] } else { vec![body, a] };
+            let before = s.doc.items().to_vec();
+            assert!(s.make_feature(Feature::Cut).contains("Extrude 1"));
+            let cut = s.selection[0];
+            let inputs = s.doc.inputs_of(cut);
+            assert_eq!(inputs[0].id, body);
+            assert_eq!(
+                inputs[1].kind,
+                Kind::Extrude {
+                    sketch: a,
+                    height: 10.,
+                    both: false
+                }
+            );
+            assert!(s.doc.undo());
+            assert_eq!(s.doc.items(), before);
+            assert!(s.doc.redo());
+            assert!(s.doc.item(cut).is_some());
+        }
+    }
+    #[test]
+    fn feature_commands_refuse_missing_empty_body_and_nested_sketch_selections_without_edits() {
+        let mut s = State::default();
+        let empty = s.doc.add_sketch(Plane::Xz);
+        let a = circle(&mut s, 5.);
+        let f = s.doc.extrude(a, 10.).unwrap();
+        for sel in [vec![], vec![empty], vec![f], vec![a], vec![a, f], vec![empty, f]] {
+            s.selection = sel;
+            let rev = s.doc.revision();
+            for feature in [Feature::Extrude, Feature::Cut] {
+                assert!(s.make_feature(feature).contains("sketch"));
+            }
+            assert!(s.revolve_job().is_err());
+            assert_eq!(s.doc.revision(), rev);
+        }
+    }
+    #[test]
+    fn revolve_commits_only_a_successful_engine_turn_of_the_current_sketch() {
+        let mut s = State::default();
+        let mut engine = MeshEngine::new();
+        for x in [0., 10.] {
+            let a = circle(&mut s, x);
+            let rev = s.doc.revision();
+            let job = s.revolve_job().unwrap();
+            let result = engine.build(&job.bodies[0].1);
+            let reason = result.as_ref().err().map(ToString::to_string);
+            let msg = s
+                .finish_revolve(solid_engine::Built {
+                    revision: job.revision,
+                    bodies: vec![(a, result)],
+                })
+                .unwrap();
+            if let Some(reason) = reason {
+                assert!(msg.contains(&reason));
+                assert_eq!(rev, s.doc.revision());
+            } else {
+                assert_eq!(
+                    s.doc.item(s.selection[0]).unwrap().kind,
+                    Kind::Revolve { sketch: a, angle: 360. }
+                );
+            }
+        }
+    }
+    #[test]
+    fn editing_the_original_l_rebuilds_the_same_cut_with_a_larger_volume() {
+        let mut s = State::default();
+        s.new_sketch(Plane::Xy);
+        let a = s.selection[0];
+        let path = sketch_tools::parse_path("0,0; 60,0; 60,20; 20,20; 20,40; 0,40").unwrap();
+        let outline = s.doc.sketch_add(a, path).unwrap();
+        s.finish_sketch();
+        s.make_feature(Feature::Extrude);
+        let base = s.selection[0];
+        assert_eq!(s.doc.volume_of(base), Some(16000.));
+        let hole = circle(&mut s, 10.);
+        s.selection = vec![base, hole];
+        s.make_feature(Feature::Cut);
+        let cut = s.selection[0];
+        let mut engine = MeshEngine::new();
+        let mut build = |s: &mut State| {
+            let job = s.next_job().unwrap();
+            assert_eq!(job.bodies.len(), 1);
+            assert_eq!(job.bodies[0].0, cut);
+            engine.build(&job.bodies[0].1).unwrap().volume
+        };
+        let before = build(&mut s);
+        assert!((before - 15498.).abs() < 1.);
+        s.selection = vec![a];
+        s.edit_sketch();
+        assert!(s.editor.is_some());
+        let wider = sketch_tools::parse_path("0,0; 80,0; 80,20; 20,20; 20,40; 0,40").unwrap();
+        assert!(s.doc.sketch_set(a, outline, wider));
+        assert!((build(&mut s) - before - 4000.).abs() < 1.);
+    }
+}

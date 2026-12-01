@@ -341,7 +341,7 @@ impl Document {
             copy.name.push_str(" copy");
             copy.position[0] += GAP;
             copy.position[2] += GAP;
-            new_roots.push(self.copy_subtree(copy, &mut next_id, &mut copies));
+            new_roots.push(self.copy_subtree(copy, false, &mut next_id, &mut copies));
         }
         if !copies.is_empty() {
             self.record();
@@ -352,7 +352,7 @@ impl Document {
         new_roots
     }
 
-    fn copy_subtree(&self, mut copy: Item, next_id: &mut ItemId, copies: &mut Vec<Item>) -> ItemId {
+    fn copy_subtree(&self, mut copy: Item, is_input: bool, next_id: &mut ItemId, copies: &mut Vec<Item>) -> ItemId {
         let inputs: &mut [ItemId] = match &mut copy.kind {
             Kind::Combine { inputs, .. } => inputs,
             Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => std::slice::from_mut(sketch),
@@ -360,7 +360,20 @@ impl Document {
         };
         for id in inputs {
             let input = self.item(*id).expect("a feature's input exists").clone();
-            *id = self.copy_subtree(input, next_id, copies);
+            *id = self.copy_subtree(input, true, next_id, copies);
+        }
+        // Allocate the name once all descendants are in the batch. A Cut can
+        // itself contain another Cut, and both copies need different numbers.
+        if is_input {
+            let label = match &copy.kind {
+                Kind::Shape(shape) => shape.kind_name(),
+                Kind::Sketch(_) => "Sketch",
+                Kind::Extrude { .. } => "Extrude",
+                Kind::Revolve { .. } => "Revolve",
+                Kind::Combine { mode, .. } => mode.describe().0,
+            };
+            let number = Self::free_number(label, self.items.iter().chain(copies.iter()));
+            copy.name = format!("{label} {number}");
         }
         let id = *next_id;
         copy.id = id;
@@ -514,8 +527,18 @@ impl Document {
 
     /// The number for the next "<kind> <number>" name: one more than the largest in use.
     fn next_number(&self, kind_name: &str) -> u64 {
+        Self::free_number(kind_name, self.items.iter())
+    }
+
+    fn free_number<'a>(kind_name: &str, items: impl Iterator<Item = &'a Item>) -> u64 {
         let number = |item: &Item| item.name.strip_prefix(kind_name)?.strip_prefix(' ')?.parse::<u64>().ok();
-        self.items.iter().filter_map(number).max().map_or(1, |n| n.saturating_add(1))
+        let used: HashSet<_> = items.filter_map(number).collect();
+        used.iter()
+            .max()
+            .copied()
+            .unwrap_or(0)
+            .checked_add(1)
+            .unwrap_or_else(|| (1..).find(|n| !used.contains(n)).unwrap())
     }
 
     /// A rough bounding box in the parent's frame, for placing new shapes beside existing roots.

@@ -397,7 +397,7 @@ CHECK="7 export STL"
 stop_app
 answer=$("$APP" --export-stl "$STL" "$FILE" 2>&1) || fail "the export failed: $answer"
 case "$answer" in
-    "Exported 1 bodies, "*" triangles to $STL") ;;
+    "Exported 1 body, "*" triangles to $STL") ;;
     *) fail "the export said: $answer" ;;
 esac
 facts=$(python3 -I - "$STL" <<'PY'

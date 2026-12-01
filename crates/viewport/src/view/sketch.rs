@@ -75,6 +75,16 @@ impl SketchPlane {
 }
 
 impl SketchLook {
+    // Keep the edited profile readable on the back plane of an extrusion.
+    // Idle geometry retains its scene depth; the preview sits above the active lines.
+    pub(super) fn depth_factor(self, editing: bool) -> f32 {
+        match (editing, self) {
+            (true, Self::Active) => 0.02,
+            (true, Self::Preview) => 0.01,
+            _ => 1.0,
+        }
+    }
+
     /// Outline colour, width in layout points, and fill opacity.
     pub(super) fn style(self) -> (Vec4f, f32, f32) {
         match self {

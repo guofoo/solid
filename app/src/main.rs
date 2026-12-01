@@ -10,13 +10,18 @@ pub use makepad_widgets;
 
 mod combine;
 mod export;
+mod features;
 mod object_list;
 mod rotate;
+mod sketch_tools;
+mod sketch_ui;
+use features::{Editor, Feature, SketchCommand};
+use sketch_tools::{Drawing, Effect, SketchTool};
 
 use makepad_widgets::makepad_platform::thread::SignalToUI;
 use makepad_widgets::*;
 use object_list::ObjectListWidgetRefExt;
-use solid_engine::{Mesh, MeshEngine, Worker};
+use solid_engine::{Mesh, MeshEngine, Plane, Worker};
 use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
 use solid_viewport::{MeshData, SceneBody, SolidViewportWidgetRefExt, StandardView, Tool, ViewportAction};
 use std::collections::HashMap;
@@ -98,6 +103,16 @@ script_mod! {
                         view_right := Button{text: "Right"}
                         view_iso := Button{text: "Iso"}
                     }
+                    sketch_bar := Bar{
+                        visible: false
+                        sketch_line := Button{text: "Line"}
+                        sketch_rectangle := Button{text: "Rectangle"}
+                        sketch_circle := Button{text: "Circle"}
+                        sketch_pick := Button{text: "Pick"}
+                        Label{text: "Size"}
+                        sketch_size := TextInput{width: 110}
+                        finish_sketch := Button{text: "Finish Sketch"}
+                    }
                     Line{}
                     View{
                         width: Fill height: Fill
@@ -112,6 +127,19 @@ script_mod! {
                                 Heading{text: "Objects"}
                             }
                             object_list := mod.widgets.ObjectList{}
+                            Bar{
+                                sketch_front := Button{text: "Sketch Front"}
+                                sketch_top := Button{text: "Sketch Top"}
+                            }
+                            Bar{
+                                sketch_right := Button{text: "Sketch Right"}
+                                edit_sketch := Button{text: "Edit Sketch"}
+                            }
+                            Bar{
+                                extrude := Button{text: "Extrude"}
+                                extrude_cut := Button{text: "Extrude Cut"}
+                                revolve := Button{text: "Revolve"}
+                            }
                         }
                         VLine{}
                         viewport := mod.widgets.SolidViewport{}
@@ -134,6 +162,8 @@ script_mod! {
                                 param0_row := Row{param0_label := Caption{text: ""} param0 := Field{}}
                                 param1_row := Row{param1_label := Caption{text: ""} param1 := Field{}}
                                 param2_row := Row{param2_label := Caption{text: ""} param2 := Field{}}
+                                param3_row := Row{visible: false param3_label := Caption{text: ""} param3 := Field{}}
+                                both_sides := CheckBox{visible: false text: "Both sides"}
                                 measure := Label{width: Fill text: "" draw_text.color: #x6b7280}
                                 position_heading := Heading{width: Fill text: "Position (mm)"}
                                 Row{Caption{text: "X"} pos_x := Field{}}
@@ -143,8 +173,8 @@ script_mod! {
                                 Row{Caption{text: "X"} rot_x := Field{}}
                                 Row{Caption{text: "Y"} rot_y := Field{}}
                                 Row{Caption{text: "Z"} rot_z := Field{}}
-                                Heading{text: "Colour"}
-                                Row{
+                                colour_heading := Heading{text: "Colour"}
+                                colour_row := Row{
                                     spacing: 5
                                     color0 := Swatch{draw_bg +: {color: #xa8b2c0 color_hover: #xa8b2c0 color_down: #xa8b2c0 color_focus: #xa8b2c0}}
                                     color1 := Swatch{draw_bg +: {color: #xc4aa78 color_hover: #xc4aa78 color_down: #xc4aa78 color_focus: #xc4aa78}}
@@ -227,6 +257,7 @@ enum Command {
     Add(ShapeKind),
     Combine(CombineMode),
     Tool(Tool),
+    Sketch(SketchCommand),
     Duplicate,
     Delete,
     SelectAll,
@@ -241,6 +272,7 @@ struct State {
     doc: Document,
     path: Option<PathBuf>,
     selection: Vec<ItemId>,
+    editor: Option<Editor>,
     tool: Tool,
     worker: Option<Worker>,
     /// What the worker was last asked to build, so that a move alone asks for nothing.
@@ -253,6 +285,7 @@ struct State {
     /// Added or duplicated items awaiting their first build and visibility check.
     added: Vec<ItemId>,
     drag: Option<Vec<DragStart>>,
+    drag_pivot: [f64; 3],
     /// The last text written to each field of the displayed item.
     shown_fields: HashMap<LiveId, String>,
     props_item: Option<ItemId>,
@@ -263,6 +296,28 @@ struct State {
 }
 
 impl State {
+    fn scene_bodies(&self) -> Vec<SceneBody> {
+        self.doc
+            .roots()
+            .into_iter()
+            .filter(|item| item.visible)
+            .filter_map(|item| {
+                let built = self.bodies.get(&item.id)?;
+                Some(SceneBody {
+                    id: item.id,
+                    mesh: built.view.clone(),
+                    matrix: solid_engine::placement_matrix(item.position, item.rotation),
+                    color: item.color,
+                })
+            })
+            .collect()
+    }
+
+    fn selection_pivot(&self) -> Option<[f64; 3]> {
+        let bodies = self.scene_bodies();
+        solid_viewport::view::selection_pivot(bodies.iter().filter(|b| self.selection.contains(&b.id)))
+    }
+
     fn clear_builds(&mut self) {
         self.bodies.clear();
         self.nested_measures.clear();
@@ -274,6 +329,7 @@ impl State {
 
     fn drag_begin(&mut self) {
         self.confirm_discard = None;
+        self.drag_pivot = self.selection_pivot().unwrap_or_default();
         self.drag = Some(self.doc.roots().into_iter()
             .filter(|item| item.visible && self.selection.contains(&item.id) && self.bodies.contains_key(&item.id))
             .map(|item| DragStart { id: item.id, position: item.position, rotation: item.rotation })
@@ -291,15 +347,7 @@ impl State {
             return;
         }
         let turn = rotate::about_axis(axis, degrees);
-        // Several items turn together about their middle.
-        let n = starts.len().max(1) as f64;
-        let mut pivot = [0.0; 3];
-        for start in starts {
-            for k in 0..3 {
-                pivot[k] += start.position[k];
-            }
-        }
-        let pivot = pivot.map(|v| v * (1.0 / n));
+        let pivot = self.drag_pivot;
         for start in starts {
             let rotation = rotate::angles_of(&rotate::mul(&turn, &rotate::matrix_of(start.rotation)));
             let arm = [start.position[0] - pivot[0], start.position[1] - pivot[1], start.position[2] - pivot[2]];
@@ -310,7 +358,8 @@ impl State {
     }
 
     fn retain_visible_selection(&mut self) {
-        self.selection.retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible));
+        self.selection
+            .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
     }
 
     fn set_visible(&mut self, id: ItemId, visible: bool) -> String {
@@ -339,7 +388,7 @@ impl State {
     }
 
     fn select_all(&mut self) {
-        self.selection = self.doc.roots().into_iter().filter(|i| i.visible).map(|i| i.id).collect();
+        self.selection = self.doc.roots().into_iter().filter(|i| i.visible || !i.is_body()).map(|i| i.id).collect();
     }
 
     fn command_allowed(&mut self, command: Command) -> bool {
@@ -368,6 +417,7 @@ impl Default for State {
             doc: Document::new(),
             path: None,
             selection: Vec::new(),
+            editor: None,
             tool: Tool::Move,
             worker: None,
             root_builds: Default::default(),
@@ -378,6 +428,7 @@ impl Default for State {
             bodies: HashMap::new(),
             added: Vec::new(),
             drag: None,
+            drag_pivot: [0.; 3],
             shown_fields: HashMap::new(),
             props_item: None,
             asked: None,
@@ -393,6 +444,12 @@ pub struct App {
     ui: WidgetRef,
     #[rust]
     s: State,
+    #[rust]
+    committed_sketches: Vec<solid_viewport::SceneSketch>,
+    #[rust]
+    sketch_frame: Option<solid_viewport::SketchPlane>,
+    #[rust]
+    revolve_worker: Option<Worker>,
 }
 
 /// A number as the panels show it: up to three decimals, no trailing zeros.
@@ -436,6 +493,7 @@ enum Field {
     Size(usize),
     Position(usize),
     Rotation(usize),
+    Outline(solid_model::OutlineId, usize),
 }
 
 fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> String {
@@ -448,11 +506,28 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
         doc.rename(id, text);
         return format!("Renamed to {text}");
     }
+    if let Field::Outline(outline, i) = field {
+        return features::edit_outline(doc, id, outline, i, text);
+    }
     let Some(value) = read_number(text) else {
         return format!("\"{text}\" is not a number");
     };
     match field {
         Field::Size(i) => {
+            if let solid_model::Kind::Extrude { both, .. } = item.kind {
+                if value == 0. {
+                    return "Height must be nonzero".into();
+                }
+                doc.set_extrude(id, value, both);
+                return format!("Height {value} mm");
+            }
+            if matches!(item.kind, solid_model::Kind::Revolve { .. }) {
+                if value <= 0. || value > 360. {
+                    return "Angle must be greater than zero and at most 360 degrees".into();
+                }
+                doc.set_revolve(id, value);
+                return format!("Angle {value} degrees");
+            }
             let Some(primitive) = item.shape() else { return "A combination has no size fields".into() };
             let (caption, old) = primitive.params()[i];
             let Some(shape) = primitive.with_param(i, value) else {
@@ -473,7 +548,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             doc.set_rotation(id, r);
             format!("Rotation {} {value} degrees", ["X", "Y", "Z"][i])
         }
-        Field::Name => unreachable!(),
+        Field::Outline(..) | Field::Name => unreachable!(),
     }
 }
 
@@ -559,6 +634,13 @@ impl App {
         let s = &mut self.s;
         s.added.retain(|id| s.doc.parent_of(*id).is_none() && s.doc.item(*id).is_some_and(|i| i.visible));
         s.retain_visible_selection();
+        if let Some(e) = &mut s.editor {
+            if let Some(sk) = features::sketch(&s.doc, e.id).filter(|_| s.selection == [e.id]) {
+                e.picked = e.picked.filter(|id| sk.outlines.iter().any(|(key, _)| key == id));
+            } else {
+                s.editor = None;
+            }
+        }
 
         if let Some(job) = s.next_job() {
             if let Some(worker) = &s.worker {
@@ -571,27 +653,14 @@ impl App {
             }
         }
         self.show_scene(cx);
+        self.refresh_sketches(cx);
         self.refresh_panels(cx);
     }
 
     /// Only visible roots with a preview can be drawn or picked.
     fn show_scene(&mut self, cx: &mut Cx) {
         let s = &self.s;
-        let bodies: Vec<SceneBody> = s
-            .doc
-            .roots()
-            .into_iter()
-            .filter(|item| item.visible)
-            .filter_map(|item| {
-                let built = s.bodies.get(&item.id)?;
-                Some(SceneBody {
-                    id: item.id,
-                    mesh: built.view.clone(),
-                    matrix: solid_engine::placement_matrix(item.position, item.rotation),
-                    color: item.color,
-                })
-            })
-            .collect();
+        let bodies = s.scene_bodies();
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         viewport.set_scene(cx, bodies);
         let (selected, marked) = s.view_selection();
@@ -602,6 +671,12 @@ impl App {
 
     /// Takes what the worker has finished.
     fn take_built(&mut self, cx: &mut Cx) {
+        if let Some(reply) = self.revolve_worker.as_ref().and_then(Worker::poll) {
+            if let Some(message) = self.s.finish_revolve(reply) {
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
+        }
         let mut failures = Vec::new();
         let mut changed = false;
         if let Some(built) = self.s.worker.as_ref().and_then(Worker::poll).and_then(|b| self.s.current_result(b)) {
@@ -638,6 +713,7 @@ impl App {
 
     fn refresh_panels(&mut self, cx: &mut Cx) {
         let s = &self.s;
+        self.ui.view(cx, ids!(sketch_bar)).set_visible(cx, s.editor.is_some());
         // The object list.
         self.ui.object_list(cx, ids!(object_list)).set_rows(cx, s.tree_rows());
 
@@ -657,17 +733,31 @@ impl App {
             self.show_field(cx, ids!(name), item.name.clone());
             self.ui.label(cx, ids!(size_heading)).set_text(cx, &self.s.size_heading(item));
             self.ui.label(cx, ids!(position_heading)).set_text(cx, &self.s.position_heading(item.id));
-            let params = item.shape().map(Shape::params).unwrap_or_default();
+            let picked = self.s.editor.as_ref().and_then(|e| e.picked).and_then(|key| {
+                features::sketch(&self.s.doc, item.id)?.outlines.iter().find(|(id, _)| *id == key).map(|(_, o)| o)
+            });
+            let params = sketch_ui::params(item, picked);
+            for path in [ids!(colour_heading), ids!(colour_row)] {
+                self.ui.widget(cx, path).set_visible(cx, item.is_body());
+            }
+            let both = self.ui.check_box(cx, ids!(both_sides));
+            self.ui
+                .widget(cx, ids!(both_sides))
+                .set_visible(cx, matches!(item.kind, solid_model::Kind::Extrude { .. }));
+            if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
+                both.set_active(cx, value, Animate::No);
+            }
             let rows = [
                 (ids!(param0_row), ids!(param0_label), ids!(param0)),
                 (ids!(param1_row), ids!(param1_label), ids!(param1)),
                 (ids!(param2_row), ids!(param2_label), ids!(param2)),
+                (ids!(param3_row), ids!(param3_label), ids!(param3)),
             ];
             for (i, (row, label, field)) in rows.into_iter().enumerate() {
                 self.ui.view(cx, row).set_visible(cx, i < params.len());
                 if let Some((caption, value)) = params.get(i) {
                     self.ui.label(cx, label).set_text(cx, caption);
-                    self.show_field(cx, field, show_number(*value));
+                    self.show_field(cx, field, value.clone());
                 }
             }
             for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
@@ -729,11 +819,27 @@ impl App {
         self.document_changed(cx);
     }
 
+    fn pick_row(&mut self, cx: &mut Cx, id: ItemId, additive: bool, double: bool) {
+        let edit = double && features::sketch(&self.s.doc, id).is_some();
+        self.command(cx, Command::Pick(Some(id), additive && !edit));
+        if edit && self.s.editor.is_none() && self.s.selection == [id] {
+            self.command(cx, Command::Sketch(SketchCommand::Edit));
+        }
+    }
+
     fn pick(&mut self, cx: &mut Cx, id: Option<ItemId>, additive: bool) {
-        if id.is_some_and(|id| !combine::root_of(&self.s.doc, id).is_some_and(|root| root.visible)) {
+        if id.is_some_and(|id| !combine::root_of(&self.s.doc, id).is_some_and(|root| root.visible || !root.is_body())) {
             self.status(cx, "Hidden objects cannot be selected");
             return;
         }
+        let finished = if let Some(editor) = &self.s.editor {
+            if id == Some(editor.id) {
+                return;
+            }
+            Some(self.s.finish_sketch())
+        } else {
+            None
+        };
         let selection = &mut self.s.selection;
         match (id, additive) {
             (Some(id), true) => {
@@ -747,7 +853,9 @@ impl App {
             (None, true) => {}
             (None, false) => selection.clear(),
         }
-        self.status(cx, &self.s.selection_status());
+        let selected = self.s.selection_status();
+        let message = finished.map_or_else(|| selected.clone(), |message| format!("{message}. {selected}"));
+        self.status(cx, &message);
         self.document_changed(cx);
     }
 
@@ -843,7 +951,7 @@ impl App {
             path.set_extension("stl");
         }
         let message = stl.write(&path)
-            .map(|()| format!("Exported {} bodies to {}", stl.bodies, path.display()))
+            .map(|()| format!("Exported {} to {}", stl.body_count(), path.display()))
             .unwrap_or_else(|error| error);
         self.status(cx, &message);
     }
@@ -874,7 +982,7 @@ impl App {
                 self.s.selection.clear();
                 self.status(cx, &format!("Opened {}", path.display()));
                 self.s.path = Some(path);
-                let frame_bodies = self.s.doc.roots().into_iter().any(|item| item.visible);
+                let frame_bodies = self.s.doc.roots().into_iter().any(|item| item.visible && item.is_body());
                 self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, frame_bodies);
                 // The bodies of the document before are gone, so the view is empty until the
                 // new ones are built, and frames them when they arrive.
@@ -895,9 +1003,11 @@ impl App {
             return;
         };
         let mut message = None;
+        let size =
+            |i| self.s.editor.as_ref().and_then(|e| e.picked).map_or(Field::Size(i), |key| Field::Outline(key, i));
         for (path, field) in [
             (ids!(name), Field::Name),
-            (ids!(param0), Field::Size(0)), (ids!(param1), Field::Size(1)), (ids!(param2), Field::Size(2)),
+            (ids!(param0), size(0)), (ids!(param1), size(1)), (ids!(param2), size(2)), (ids!(param3), size(3)),
             (ids!(pos_x), Field::Position(0)), (ids!(pos_y), Field::Position(1)), (ids!(pos_z), Field::Position(2)),
             (ids!(rot_x), Field::Rotation(0)), (ids!(rot_y), Field::Rotation(1)), (ids!(rot_z), Field::Rotation(2)),
         ] {
@@ -939,6 +1049,11 @@ impl App {
     }
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if self.s.blocks_in_sketch(command) {
+            self.s.confirm_discard = None;
+            self.status(cx, "Finish the sketch first");
+            return false;
+        }
         if !self.s.command_allowed(command) {
             if self.s.drag.is_some() && matches!(command, Command::Combine(_) | Command::ExportStl) {
                 self.status(cx, "Release the handle to use this command");
@@ -954,6 +1069,7 @@ impl App {
             return false;
         }
         match command {
+            Command::Sketch(action) => self.sketch_command(cx, action),
             Command::Discard(Discard::New) => self.new_document(cx),
             Command::Discard(Discard::Open) => self.ask_open(cx),
             Command::Discard(Discard::Close) => {}
@@ -974,6 +1090,7 @@ impl App {
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
+            Command::Delete if self.s.editor.is_some() => self.drawing_effect(cx, Effect::Delete),
             Command::Delete => {
                 let message = self.s.delete_selection();
                 self.status(cx, &message);
@@ -1033,11 +1150,24 @@ impl MatchEvent for App {
         // its value belongs to the item that was selected before the click.
         if self.s.accepts_commands() {
             self.commit_fields(cx, Some(actions));
+            self.size_action(cx, actions);
         }
 
         let clicked = |ui: &WidgetRef, cx: &mut Cx, id: &[LiveId]| ui.button(cx, id).clicked(actions);
 
         for (id, command) in [
+            (ids!(sketch_front), Command::Sketch(SketchCommand::New(Plane::Xy))),
+            (ids!(sketch_top), Command::Sketch(SketchCommand::New(Plane::Xz))),
+            (ids!(sketch_right), Command::Sketch(SketchCommand::New(Plane::Yz))),
+            (ids!(edit_sketch), Command::Sketch(SketchCommand::Edit)),
+            (ids!(finish_sketch), Command::Sketch(SketchCommand::Finish)),
+            (ids!(sketch_line), Command::Sketch(SketchCommand::Tool(SketchTool::Line))),
+            (ids!(sketch_circle), Command::Sketch(SketchCommand::Tool(SketchTool::Circle))),
+            (ids!(sketch_rectangle), Command::Sketch(SketchCommand::Tool(SketchTool::Rectangle))),
+            (ids!(sketch_pick), Command::Sketch(SketchCommand::Tool(SketchTool::Pick))),
+            (ids!(extrude), Command::Sketch(SketchCommand::Feature(Feature::Extrude))),
+            (ids!(extrude_cut), Command::Sketch(SketchCommand::Feature(Feature::Cut))),
+            (ids!(revolve), Command::Sketch(SketchCommand::Feature(Feature::Revolve))),
             (ids!(new_doc), Command::Discard(Discard::New)),
             (ids!(open_doc), Command::Discard(Discard::Open)),
             (ids!(save_doc), Command::Save),
@@ -1081,6 +1211,13 @@ impl MatchEvent for App {
                     self.s.confirm_discard = None;
                     self.status(cx, message);
                 }
+                ViewportAction::SketchClick { point, reach, .. } => {
+                    if let Some(e) = &mut self.s.editor {
+                        let effect = e.drawing.click(point, reach);
+                        self.drawing_effect(cx, effect);
+                    }
+                }
+                ViewportAction::SketchHover { point, .. } => self.hover_sketch(cx, point),
                 ViewportAction::None => {}
             }
         }
@@ -1093,9 +1230,9 @@ impl MatchEvent for App {
         let object_list = self.ui.object_list(cx, ids!(object_list));
         let list = object_list.portal_list(cx, ids!(list));
         for action in list.item_actions(actions) {
-            if let PortalListAction::ItemClicked { item_id: Some(index), modifiers, .. } = action {
+            if let PortalListAction::ItemClicked { item_id: Some(index), modifiers, taps, .. } = action {
                 if let Some(id) = object_list.row_id(index) {
-                    self.command(cx, Command::Pick(Some(id), modifiers.shift));
+                    self.pick_row(cx, id, modifiers.shift, taps == 2);
                 }
             }
         }
@@ -1104,13 +1241,23 @@ impl MatchEvent for App {
                 continue;
             };
             if let Some(modifiers) = row.button(cx, ids!(name)).clicked_modifiers(actions) {
-                self.command(cx, Command::Pick(Some(id), modifiers.shift));
+                self.pick_row(cx, id, modifiers.shift, object_list.name_double_clicked(id));
             }
             if let Some(visible) = row.check_box(cx, ids!(shown)).changed(actions) {
                 self.command(cx, Command::Visibility(id, visible));
             }
         }
 
+        if let Some(both) = self.ui.check_box(cx, ids!(both_sides)).changed(actions) {
+            if let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) {
+                if let solid_model::Kind::Extrude { height, .. } = item.kind {
+                    self.s.doc.set_extrude(item.id, height, both);
+                    self.s.confirm_discard = None;
+                    self.status(cx, if both { "Extrude on both sides" } else { "Extrude on one side" });
+                    self.document_changed(cx);
+                }
+            }
+        }
         // Colour swatches.
         if let Some(id) = self.s.props_item {
             let swatches = [ids!(color0), ids!(color1), ids!(color2), ids!(color3), ids!(color4), ids!(color5), ids!(color6), ids!(color7)];
@@ -1164,6 +1311,9 @@ impl AppMain for App {
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
         if let Event::KeyDown(key) = event {
+            if !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code) {
+                return;
+            }
             if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
                 self.command(cx, cmd);
                 return;
@@ -1198,6 +1348,137 @@ mod tests {
     }
 
     #[test]
+    fn drawing_and_editing_through_widget_actions_updates_the_tree_fields_and_sketch_mode() {
+        use solid_viewport::Snap;
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let press = |cx: &mut Cx, app: &mut App, path: &[LiveId]| {
+            let button = app.ui.button(cx, path);
+            let actions = cx
+                .capture_actions(|cx| cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default())));
+            app.handle_actions(cx, &actions);
+        };
+        let click = |cx: &mut Cx, app: &mut App, point| {
+            let view = app.ui.solid_viewport(cx, ids!(viewport));
+            let actions = cx.capture_actions(|cx| {
+                cx.widget_action(
+                    view.widget_uid(),
+                    ViewportAction::SketchClick { point, reach: 0.5, snap: Snap::Free, additive: false },
+                )
+            });
+            app.handle_actions(cx, &actions);
+        };
+        let field = |cx: &mut Cx, app: &mut App, path: &[LiveId], text: &str| {
+            let input = app.ui.text_input(cx, path);
+            let actions = cx.capture_actions(|cx| {
+                cx.widget_action(input.widget_uid(), TextInputAction::Returned(text.into(), Default::default()))
+            });
+            app.handle_actions(cx, &actions);
+        };
+        press(&mut cx, &mut app, ids!(sketch_front));
+        assert!(app.ui.solid_viewport(&cx, ids!(viewport)).in_sketch());
+        let a = app.s.selection[0];
+        assert!(!app.s.tree_rows()[0].visibility_box);
+        press(&mut cx, &mut app, ids!(add_box));
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Finish the sketch first");
+        press(&mut cx, &mut app, ids!(sketch_rectangle));
+        click(&mut cx, &mut app, [2., 2.]);
+        field(&mut cx, &mut app, ids!(sketch_size), "8x6");
+        let rect = || solid_engine::Outline::Rect { center: [6., 5.], size: [8., 6.] };
+        assert_eq!(app.s.doc.profile_of(a).unwrap().outlines, [rect()]);
+        press(&mut cx, &mut app, ids!(undo));
+        assert!(app.s.doc.profile_of(a).unwrap().outlines.is_empty());
+        press(&mut cx, &mut app, ids!(redo));
+        press(&mut cx, &mut app, ids!(finish_sketch));
+        assert!(!app.ui.solid_viewport(&cx, ids!(viewport)).in_sketch());
+        assert_eq!(app.ui.label(&cx, ids!(size_heading)).text(), "Front (XY)");
+        assert_eq!(app.ui.label(&cx, ids!(measure)).text(), "1 closed outline, area 48 mm2");
+        assert!(!app.ui.widget(&cx, ids!(colour_row)).visible());
+        assert!(!app.ui.widget(&cx, ids!(sketch_bar)).visible());
+        press(&mut cx, &mut app, ids!(extrude));
+        let f = app.s.selection[0];
+        assert!(app.ui.widget(&cx, ids!(colour_row)).visible());
+        assert!(app.ui.widget(&cx, ids!(both_sides)).visible());
+        assert!(app.ui.label(&cx, ids!(measure)).text().contains("480 mm3"));
+        field(&mut cx, &mut app, ids!(param0), "-12");
+        let both = app.ui.check_box(&cx, ids!(both_sides));
+        let actions = cx.capture_actions(|cx| cx.widget_action(both.widget_uid(), CheckBoxAction::Change(true)));
+        app.handle_actions(&mut cx, &actions);
+        assert_eq!(app.s.doc.item(f).unwrap().kind, solid_model::Kind::Extrude { sketch: a, height: -12., both: true });
+        app.pick(&mut cx, Some(a), false);
+        press(&mut cx, &mut app, ids!(edit_sketch));
+        click(&mut cx, &mut app, [2., 4.]);
+        assert_eq!(app.ui.text_input(&cx, ids!(param3)).text(), "6");
+        field(&mut cx, &mut app, ids!(param2), "10");
+        assert_eq!(app.s.doc.volume_of(f), Some(720.));
+        assert!(app.ui.solid_viewport(&cx, ids!(viewport)).in_sketch());
+        app.command(&mut cx, Command::Pick(Some(f), false));
+        assert!(!app.ui.solid_viewport(&cx, ids!(viewport)).in_sketch());
+        assert_eq!(app.s.selection, [f]);
+    }
+
+    #[test]
+    fn selecting_another_row_reports_the_removal_of_an_unfinished_empty_sketch() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let body = app.s.doc.add(ShapeKind::Box);
+        app.command(&mut cx, Command::Sketch(SketchCommand::New(Plane::Yz)));
+        let empty = app.s.selection[0];
+        app.pick_row(&mut cx, body, false, false);
+        assert_eq!(app.s.selection, [body]);
+        assert!(app.s.doc.item(empty).is_none());
+        assert!(app.ui.label(&cx, ids!(status)).text().contains("Removed empty Sketch 1"));
+    }
+
+    #[test]
+    fn a_double_click_edits_an_owned_sketch_and_backspace_removes_only_its_picked_outline() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let a = app.s.doc.add_sketch(Plane::Xz);
+        let outline = solid_engine::Outline::Circle { center: [6., 4.], radius: 3. };
+        app.s.doc.sketch_add(a, outline.clone()).unwrap();
+        let feature = app.s.doc.extrude(a, 10.).unwrap();
+        app.pick_row(&mut cx, a, false, true);
+        assert_eq!(app.s.editor.as_ref().unwrap().drawing.tool, SketchTool::Pick);
+        app.drawing_effect(&mut cx, Effect::Pick([9., 4.], 0.5));
+        assert!(app.sketch_key(&mut cx, KeyCode::Backspace));
+        assert!(app.s.doc.profile_of(a).unwrap().outlines.is_empty());
+        assert!(app.sketch_key(&mut cx, KeyCode::Escape));
+        assert!(app.s.editor.is_none());
+        assert!(app.ui.label(&cx, ids!(status)).text().contains("feature needs"));
+        assert_eq!(app.s.doc.parent_of(a), Some(feature));
+        app.undo(&mut cx);
+        assert_eq!(app.s.doc.profile_of(a).unwrap().outlines, [outline]);
+    }
+
+    #[test]
+    fn returning_from_revolve_applies_the_angle_field_and_discards_stale_replies() {
+        use solid_engine::{Engine, Outline};
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let sketch = app.s.doc.add_sketch(Plane::Yz);
+        app.s.doc.sketch_add(sketch, Outline::Rect { center: [5., 6.], size: [2., 4.] }).unwrap();
+        app.pick(&mut cx, Some(sketch), false);
+        let job = app.s.revolve_job().unwrap();
+        let mesh = MeshEngine::new().build(&job.bodies[0].1);
+        app.s.doc.rename(sketch, "Ring profile");
+        assert!(app
+            .s
+            .finish_revolve(solid_engine::Built { bodies: vec![(sketch, mesh)], revision: job.revision })
+            .is_none());
+        app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while app.s.selection == [sketch] {
+            assert!(std::time::Instant::now() < deadline);
+            app.take_built(&mut cx);
+            std::thread::yield_now();
+        }
+        let feature = app.s.selection[0];
+        assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Angle");
+        assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "360");
+        let bad = apply_field(&mut app.s.doc, feature, Field::Size(0), "361");
+        assert!(bad.contains("360"));
+        apply_field(&mut app.s.doc, feature, Field::Size(0), "90");
+        assert_eq!(app.s.doc.item(feature).unwrap().kind, solid_model::Kind::Revolve { sketch, angle: 90. });
+    }
+
+    #[test]
     fn export_dialog_answers_report_cancellation_success_and_write_errors() {
         use solid_engine::Engine;
         use std::time::{Duration, Instant};
@@ -1212,7 +1493,7 @@ mod tests {
         for (answer, expected) in [
             (FileDialogAction::SaveFileCancelled { id: id!(dialog) }, "STL export cancelled".into()),
             (FileDialogAction::SaveFileSelected { id: id!(dialog), path: path.with_extension("") },
-                format!("Exported 1 bodies to {}", path.display())),
+                format!("Exported 1 body to {}", path.display())),
             (FileDialogAction::SaveFileSelected { id: id!(dialog), path: missing.clone() },
                 format!("Could not write {}", missing.display())),
         ] {
@@ -1476,6 +1757,35 @@ mod tests {
         assert!(s.doc.is_modified());
         assert!(s.doc.item(id).is_some());
         assert!(!s.command_allowed(new));
+    }
+
+    #[test]
+    fn a_cut_far_from_its_origin_turns_about_the_same_built_bounds_as_its_view_handles() {
+        use solid_engine::Engine;
+        let mut s = State::default();
+        let a = s.doc.add(ShapeKind::Box);
+        let b = s.doc.add(ShapeKind::Cylinder);
+        s.doc.set_position(a, [100., 0., 0.]);
+        s.doc.set_position(b, [100., 0., 0.]);
+        let cut = s.doc.combine(CombineMode::Cut, &[a, b]).unwrap();
+        s.doc.set_position(cut, [10., 0., 0.]);
+        s.accept_body(cut, MeshEngine::new().build(&s.doc.solid_of(cut).unwrap()));
+        s.selection = vec![cut];
+        let scene = SceneBody {
+            id: cut,
+            mesh: s.bodies[&cut].view.clone(),
+            matrix: solid_engine::placement_matrix([10., 0., 0.], [0.; 3]),
+            color: [0; 3],
+        };
+        let view = solid_viewport::view::selection_pivot([&scene].into_iter());
+        assert_eq!(view, Some([110., 0., 0.]));
+        assert_eq!(s.selection_pivot(), view);
+        s.drag_begin();
+        for turn in [35., 90., 180.] {
+            s.rotate_drag(1, turn);
+        }
+        let p = s.doc.item(cut).unwrap().position;
+        assert!((p[0] - 210.).abs() < 1e-8 && p[1].abs() < 1e-8 && p[2].abs() < 1e-8);
     }
 
     #[test]

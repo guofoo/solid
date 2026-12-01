@@ -103,7 +103,7 @@ script_mod! {
             // The line's normal on screen, one pixel being 2 / size in clip space.
             let ox = 0.0 - dy / len * side * self.params.x / self.params.z * kh
             let oy = dx / len * side * self.params.x / self.params.w * kh
-            self.vertex_pos = vec4(here.x + ox, here.y + oy, here.z, here.w)
+            self.vertex_pos = vec4(here.x + ox, here.y + oy, here.z * self.depth_factor, here.w)
         }
 
         pixel: fn() {
@@ -128,7 +128,8 @@ script_mod! {
                 let world = self.model * vec4(self.geom.pos.x, self.geom.pos.y, self.geom.pos.z, 1.0)
                 let pos = self.draw_pass.camera_view * world
                 // Between a coplanar body face and its outline, without changing screen position.
-                self.vertex_pos = self.draw_pass.camera_projection * vec4(pos.xyz * 0.999, 1.0)
+                let clip = self.draw_pass.camera_projection * vec4(pos.xyz * 0.999, 1.0)
+                self.vertex_pos = vec4(clip.xy, clip.z * self.depth_factor, clip.w)
             }
         }
         draw_image +: {
@@ -233,6 +234,8 @@ pub struct DrawSolidEdge {
     color: Vec4f,
     #[live]
     params: Vec4f,
+    #[live(1.0)]
+    depth_factor: f32,
 }
 
 impl DrawSolidEdge {
@@ -532,6 +535,20 @@ fn snap(value: f64, step: f64) -> f64 {
     (value / step).round() * step
 }
 
+/// World-space middle of the selected, built bodies supplied by the caller.
+pub fn selection_pivot<'a>(bodies: impl Iterator<Item = &'a SceneBody>) -> Option<V3> {
+    let mut corners = bodies.flat_map(SceneBody::corners);
+    let first = corners.next()?;
+    let (mut low, mut high) = (first, first);
+    for p in corners {
+        for i in 0..3 {
+            low[i] = low[i].min(p[i]);
+            high[i] = high[i].max(p[i]);
+        }
+    }
+    Some(std::array::from_fn(|i| (low[i] + high[i]) / 2.))
+}
+
 impl SceneBody {
     fn corners(&self) -> impl Iterator<Item = V3> + '_ {
         (0..8).map(move |i| {
@@ -633,15 +650,7 @@ impl State {
 
     /// The middle of the selected bodies, where the handles sit.
     fn pivot(&self) -> Option<V3> {
-        let mut sum = [0.0; 3];
-        let mut n = 0.0;
-        for shown in &self.shown {
-            if self.selection.contains(&shown.body.id) {
-                sum = add(sum, origin(&shown.body.matrix));
-                n += 1.0;
-            }
-        }
-        (n > 0.0).then(|| scale(sum, 1.0 / n))
+        selection_pivot(self.shown.iter().map(|s| &s.body).filter(|b| self.selection.contains(&b.id)))
     }
 
     /// A handle's length in the world, so that it keeps its size on screen.
@@ -973,6 +982,8 @@ impl SolidViewport {
         let (w, h) = ((s.rect.size.x * dpi) as f32, (s.rect.size.y * dpi) as f32);
         let px = dpi as f32;
 
+        self.draw_edge.depth_factor = 1.0;
+        self.draw_grid.depth_factor = 1.0;
         // Bodies, each followed by its outline.
         for shown in &s.shown {
             let selected = s.highlighted(shown.body.id);
@@ -1026,6 +1037,7 @@ impl SolidViewport {
         for shown in &s.sketches {
             let (color, _, alpha) = shown.sketch.look.style();
             if let Some(fill) = shown.fill.as_ref().filter(|_| alpha > 0.0) {
+                self.draw_fill.depth_factor = shown.sketch.look.depth_factor(s.sketch.is_some());
                 self.draw_fill.model = to_mat4(&shown.sketch.matrix);
                 self.draw_fill.color = vec4(color.x, color.y, color.z, alpha);
                 self.draw_fill.draw(cx, fill);
@@ -1034,6 +1046,7 @@ impl SolidViewport {
         for shown in &s.sketches {
             if let Some(lines) = &shown.lines {
                 let (color, width, _) = shown.sketch.look.style();
+                self.draw_edge.depth_factor = shown.sketch.look.depth_factor(s.sketch.is_some());
                 self.draw_edge.model = to_mat4(&shown.sketch.matrix);
                 self.draw_edge.color = color;
                 self.draw_edge.params = vec4(width * px, 0.997, w, h);
@@ -1043,6 +1056,7 @@ impl SolidViewport {
         if let Some(mode) = &s.sketch {
             if let (Some((abs, alt)), Some(mesh)) = (mode.pointer, &s.snap_cross) {
                 if let Some(hit) = s.sketch_hit(abs, alt) {
+                    self.draw_grid.depth_factor = 0.005;
                     self.draw_grid.model = to_mat4(&s.cross_matrix(mode.plane.world(hit.point)));
                     self.draw_grid.params = vec4(2.0 * px, 0.996, w, h);
                     self.draw_grid.color = sketch::cross_color(hit.snap);
