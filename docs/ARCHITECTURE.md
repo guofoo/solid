@@ -106,7 +106,9 @@ Versions overlap: the document and engine half of the next version starts as soo
 current one's is done, on a branch cut from it. Open questions (which solver, which kernel) are
 settled by a timed trial on a branch of its own that is never merged.
 
-The demo scripts of all earlier versions must keep passing: they are the regression net.
+The demo scripts of all earlier versions must keep passing: they are the regression net. They
+read button names, field order and status texts, so a change to any of those is a change to
+a script, made on purpose and listed.
 
 ## Threads
 
