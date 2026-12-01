@@ -477,7 +477,9 @@ fn stl_skips_degenerate_triangles_and_counts_only_written_facets() {
     let mut bytes = Vec::new();
     let identity = placement_matrix([0.0; 3], [0.0; 3]);
     let distant = placement_matrix([1e15; 3], [0.0; 3]);
-    write_stl(&[(&mesh, identity), (&mesh, distant)], &mut bytes).unwrap();
+    assert!(write_stl(&[(&mesh, identity), (&mesh, distant)], &mut bytes).is_err());
+    assert!(bytes.is_empty());
+    write_stl(&[(&mesh, identity)], &mut bytes).unwrap();
     assert_eq!(stl_count(&bytes), 12);
     assert_eq!(bytes.len(), 84 + 50 * 12);
 }
@@ -488,6 +490,90 @@ fn exporting_no_bodies_writes_an_empty_stl() {
     write_stl(&[], &mut bytes).unwrap();
     assert_eq!(bytes.len(), 84);
     assert_eq!(stl_count(&bytes), 0);
+}
+
+#[test]
+fn a_rebuilt_blind_hole_starts_at_the_nearest_entry_surface() {
+    let hole = |x| Solid::Hole { solid: Box::new(cuboid(40., 40., 30.)), diameter: 5., depth: Some(3.),
+        at: FacePick { point: [x, 10., 0.], normal: [0., 1., 0.] } };
+    let mesh = build(&hole(0.));
+    assert!(mesh.positions.iter().any(|p| (p[1] - 17.).abs() < 1e-5));
+    assert!(!mesh.positions.iter().any(|p| (p[1] - 11.).abs() < 1e-5));
+    assert!(error(&hole(50.)).contains("hole axis"));
+}
+
+#[test]
+fn shell_opens_only_the_picked_island_and_caches_each_opening() {
+    let cube = cuboid(10., 10., 10.);
+    let pair = Solid::Boolean { mode: BoolMode::Union, a: Box::new(cube.clone()),
+        tools: vec![placed(cube, [20., 0., 0.], [0.; 3])] };
+    let shell = |x| Solid::Shell { solid: Box::new(pair.clone()), thickness: 1.,
+        open: Some(FacePick { point: [x, 5., 0.], normal: [0., 1., 0.] }) };
+    let mut engine = MeshEngine::new();
+    let left = engine.build(&shell(0.)).unwrap();
+    let right = engine.build(&shell(20.)).unwrap();
+    assert!((left.volume - 912.).abs() < 1e-4, "{}", left.volume);
+    assert!((right.volume - 912.).abs() < 1e-4);
+    assert!(!Arc::ptr_eq(&left, &right));
+    let same_face = engine.build(&shell(1.)).unwrap();
+    assert!(!Arc::ptr_eq(&left, &same_face));
+    assert!(Arc::ptr_eq(&same_face, &engine.build(&shell(1.)).unwrap()));
+    assert!(left.positions.iter().any(|p| p[0] > 10. && p[1] == 4.));
+    assert!(right.positions.iter().any(|p| p[0] < 10. && p[1] == 4.));
+
+    let reflected = |x| Solid::Mirror { solid: Box::new(shell(x)), plane: Plane3::Yz, offset: 0., keep: false };
+    let first = engine.build(&reflected(0.)).unwrap();
+    let second = engine.build(&reflected(1.)).unwrap();
+    assert!(!Arc::ptr_eq(&first, &second));
+    assert!(Arc::ptr_eq(&second, &engine.build(&reflected(1.)).unwrap()));
+}
+
+#[test]
+fn intersecting_profiles_refuse_extrude_and_revolve() {
+    let rect = |x, y| Outline::Rect { center: [x, y], size: [10.; 2] };
+    for second in [rect(10., 0.), rect(14., 3.)] {
+        let profile = Profile { outlines: vec![rect(10., 0.), second] };
+        for solid in [Solid::Extrude { profile: profile.clone(), plane: Plane::Xy, height: 10., both: false },
+            Solid::Revolve { profile, plane: Plane::Xy, angle: 90. }] {
+            assert!(error(&solid).contains("two outlines overlap"));
+        }
+    }
+}
+
+#[test]
+fn stl_refuses_even_partial_precision_loss_before_writing_the_header() {
+    let mesh = build(&cuboid(40., 20., 30.));
+    let good = placement_matrix([0.; 3], [0.; 3]);
+    let mut empty = (*mesh).clone();
+    empty.indices.clear();
+    assert!(write_stl(&[(&empty, good)], &mut Vec::new()).unwrap_err().to_string().contains("too far from the origin for STL"));
+    let flat = build(&placed(cuboid(40., 20., 30.), [1e10; 3], [0.; 3]));
+    assert!(write_stl(&[(&flat, good)], &mut Vec::new()).unwrap_err().to_string().contains("too far from the origin for STL"));
+    for offset in [[1e10; 3], [1e10, 0., 0.]] {
+        let mut bytes = Vec::new();
+        let bad = placement_matrix(offset, [0.; 3]);
+        let err = write_stl(&[(&mesh, good), (&mesh, bad)], &mut bytes).unwrap_err();
+        assert!(err.to_string().contains("too far from the origin for STL"));
+        assert!(bytes.is_empty());
+    }
+}
+
+#[test]
+fn a_shallow_tray_needs_room_for_only_one_floor() {
+    let shell = Solid::Shell { solid: Box::new(cuboid(40., 3., 30.)), thickness: 2.,
+        open: Some(FacePick { point: [0., 1.5, 0.], normal: [0., 1., 0.] }) };
+    assert!((build(&shell).volume - (3600. - 36. * 26.)).abs() < 1e-4);
+}
+
+#[test]
+fn crossing_circles_are_refused_even_between_tessellation_vertices() {
+    let angle = std::f64::consts::PI / 72.;
+    let profile = Profile { outlines: vec![
+        Outline::Circle { center: [10., 0.], radius: 1. },
+        Outline::Circle { center: [10. + 1.9999 * angle.cos(), 1.9999 * angle.sin()], radius: 1. },
+    ] };
+    let solid = Solid::Extrude { profile, plane: Plane::Xy, both: false, height: 1. };
+    assert!(error(&solid).contains("two outlines overlap"));
 }
 
 #[test]

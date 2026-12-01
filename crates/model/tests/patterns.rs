@@ -445,6 +445,33 @@ fn invalid_arguments_and_unchanged_properties_leave_geometry_and_history_alone()
 }
 
 #[test]
+fn patterns_and_mirrors_can_use_the_last_file_id_only_once() {
+    let mut doc = Document::new();
+    let source = doc.add(ShapeKind::Box);
+    let file = doc.to_json().replace(r#""next_id": 2"#, r#""next_id": 9223372036854775805"#);
+    for mirror_first in [false, true] {
+        let mut doc = Document::from_json(&file).unwrap();
+        assert_eq!(doc.remaining_item_ids(), 1);
+        let feature = if mirror_first {
+            doc.mirror(source, Plane3::Yz, 0., false)
+        } else {
+            doc.pattern(source, linear(Axis::X, 6., 2))
+        }.unwrap();
+        let saved = doc.to_json();
+        let mut reopened = Document::from_json(&saved).unwrap();
+        assert_eq!(reopened.to_json(), saved);
+        assert_eq!(reopened.remaining_item_ids(), 0);
+        let revision = reopened.revision();
+        assert_eq!(reopened.pattern(feature, linear(Axis::Z, 7., 2)), None);
+        assert_eq!(reopened.mirror(feature, Plane3::Xy, 1., true), None);
+        assert_eq!(reopened.revision(), revision);
+        assert_eq!(reopened.to_json(), saved);
+        let too_large = saved.replace(&format!(r#""id": {feature}"#), r#""id": 9223372036854775807"#);
+        assert!(Document::from_json(&too_large).err().unwrap().contains("id is too large"));
+    }
+}
+
+#[test]
 fn both_pattern_kinds_and_mirror_round_trip_with_their_properties() {
     let mut doc = Document::new();
     let source = add_box(&mut doc, [4.; 3], [0.; 3]);

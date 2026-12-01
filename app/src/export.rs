@@ -75,10 +75,12 @@ impl Stl {
         format!("{} {}", self.bodies, if self.bodies == 1 { "body" } else { "bodies" })
     }
 
-    pub(super) fn write(&self, path: &Path) -> Result<(), String> {
+    pub(super) fn write(&self, path: &Path, document: Option<&Path>) -> Result<(), String> {
         use std::io::{ErrorKind, Write};
         use std::sync::atomic::{AtomicU64, Ordering};
         static NEXT_FILE: AtomicU64 = AtomicU64::new(0);
+
+        check_destination(path, document)?;
 
         // As with a document save, a short write must leave the previous file intact.
         let failed = |error| format!("Could not write {}: {error}", path.display());
@@ -99,6 +101,28 @@ impl Stl {
         }
         result.map_err(failed)
     }
+}
+
+pub(super) fn check_destination(output: &Path, document: Option<&Path>) -> Result<(), String> {
+    let solid_name = |p: &Path| p.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("solid"));
+    if let Some(source) = document {
+        if source == output || source.canonicalize().ok().zip(output.canonicalize().ok()).is_some_and(|(a, b)| a == b) {
+            return Err("The STL output is the open document. Choose another file.".into());
+        }
+        #[cfg(unix)]
+        if let (Ok(a), Ok(b)) = (source.metadata(), output.metadata()) {
+            use std::os::unix::fs::MetadataExt;
+            if (a.dev(), a.ino()) == (b.dev(), b.ino()) {
+                return Err("The STL output is the open document. Choose another file.".into());
+            }
+        }
+    }
+    if solid_name(output) || output.canonicalize().is_ok_and(|p| solid_name(&p))
+        || (output.is_file() && Document::has_file_signature(output)
+            .map_err(|e| format!("Could not check {}: {e}", output.display()))?) {
+        return Err("Choose an STL output file. A .solid document cannot be replaced by an export.".into());
+    }
+    Ok(())
 }
 
 impl State {
@@ -159,6 +183,7 @@ pub(super) fn suggested_name(path: Option<&Path>) -> String {
 }
 
 fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String> {
+    check_destination(&output, Some(&document))?;
     let doc = Document::open(&document)?;
     let mut engine = MeshEngine::new();
     let snapshot = Export::from_document(&doc, |root| {
@@ -170,7 +195,7 @@ fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String>
             .map_err(|e| format!("{} could not be built: {e}", root.name))
     })?;
     let stl = snapshot.encode()?;
-    stl.write(&output)?;
+    stl.write(&output, Some(&document))?;
     Ok(format!(
         "Exported {}, {} triangles to {}",
         stl.body_count(),
@@ -180,7 +205,11 @@ fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String>
 }
 
 pub(super) fn command_line() -> Option<i32> {
-    let result = arguments(std::env::args_os().skip(1))?.and_then(export_file);
+    let result = arguments(std::env::args_os().skip(1))?.and_then(|paths| {
+        std::thread::Builder::new().stack_size(32 * 1024 * 1024)
+            .spawn(move || export_file(paths)).map_err(|e| e.to_string())?
+            .join().map_err(|_| "STL export stopped before it finished".to_owned())?
+    });
     Some(match result {
         Ok(message) => {
             println!("{message}");
@@ -199,6 +228,26 @@ mod tests {
     use solid_model::{CombineMode, Shape, ShapeKind};
 
     #[test]
+    fn export_preserves_source_aliases_and_other_solid_documents() {
+        let dir = std::env::temp_dir().join(format!("solid-export-guard-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let source = dir.join("source.data");
+        Document::new().save(&source).unwrap();
+        let original = std::fs::read(&source).unwrap();
+        let alias = dir.join("alias.stl");
+        std::fs::hard_link(&source, &alias).unwrap();
+        let other = dir.join("other.SoLiD");
+        std::fs::write(&other, &original).unwrap();
+        let disguised = dir.join("other.stl");
+        std::fs::write(&disguised, &original).unwrap();
+        for output in [&source, &alias, &other, &disguised] {
+            assert!(export_file((output.clone(), source.clone())).is_err());
+            assert_eq!(std::fs::read(output).unwrap(), original);
+        }
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn a_loose_sketch_never_counts_as_an_exported_body() {
         let mut s = State::default();
         s.doc.add_sketch(solid_engine::Plane::Xy);
@@ -214,7 +263,7 @@ mod tests {
         std::fs::write(&path, b"old bytes").unwrap();
         std::fs::hard_link(&path, &old).unwrap();
         let stl = State::default().export_snapshot().unwrap().encode().unwrap();
-        stl.write(&path).unwrap();
+        stl.write(&path, None).unwrap();
         assert_eq!(std::fs::read(path).unwrap(), stl.bytes);
         assert_eq!(std::fs::read(old).unwrap(), b"old bytes");
         std::fs::remove_dir_all(dir).unwrap();

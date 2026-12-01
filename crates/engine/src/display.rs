@@ -84,6 +84,12 @@ pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMes
         min: [f32::INFINITY; 3],
         max: [f32::NEG_INFINITY; 3],
         volume: 0.0,
+        lost_display_facets: triangles.iter().any(|t| {
+            let before = t.map(|i| points[i as usize]);
+            let after = before.map(|p| p.map(|v| (v as f32) as f64));
+            let area = |[a, b, c]: [V; 3]| cross(sub(b, a), sub(c, a));
+            area(after) == [0.; 3] && area(before) != [0.; 3]
+        }),
     };
     let mut vertices: HashMap<(u32, [u32; 3]), u32> = HashMap::new();
     for (&point, normal) in triangles.iter().flatten().zip(&normals) {

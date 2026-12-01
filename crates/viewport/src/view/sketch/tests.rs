@@ -396,6 +396,7 @@ fn a_primary_click_emits_only_the_topmost_label_and_respects_the_plate_edges() {
     for sketching in [false, true] {
         let mut s = viewport();
         s.part_picking = true;
+        s.label_picking = true;
         if sketching {
             s.enter_sketch(planes()[0]);
         }
@@ -628,4 +629,23 @@ fn a_pick_can_measure_reach_from_the_pointer_before_grid_or_foreign_point_snappi
         close(p[0], target[0]);
         close(p[1], target[1]);
     }
+}
+
+#[test]
+fn a_sketch_click_over_a_label_is_a_drawing_click_by_default() {
+    let mut s = viewport();
+    s.enter_sketch(planes()[0]);
+    let at = window(&s, s.camera.target);
+    s.label_plates = vec![(11, labels::plate_rect(at, dvec2(50., 12.)))];
+    s.pointer_down(at, true, false, false);
+    let mut actions = Vec::new();
+    s.pointer_up(at, at, false, true, &mut |a| actions.push(a));
+    assert!(matches!(actions.as_slice(), [ViewportAction::SketchClick { .. }]));
+}
+
+#[test]
+fn fit_frames_finished_sketches_in_an_empty_scene() {
+    let idle = sketch(SketchLook::Idle);
+    assert_eq!(framing_bounds([].into_iter(), [&idle].into_iter(), false),
+        Some(([51., 1., 1.], [55., 5., 5.])));
 }

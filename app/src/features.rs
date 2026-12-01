@@ -156,6 +156,17 @@ impl State {
         let normal = cross(plane.u, plane.v);
         let item = self.doc.item(base)?;
         let center = if let Some(b) = self.bodies.get(&base).filter(|b| b.current) {
+            let body = solid_engine::placement_matrix(item.position, item.rotation);
+            let origin = sub(body.map(|row| row[3]), plane.origin);
+            let to_plane = [plane.u, plane.v, normal].map(|axis| {
+                std::array::from_fn(|j| if j == 3 { dot(axis, origin) }
+                    else { dot(axis, body.map(|row| row[j])) })
+            });
+            match solid_engine::material_sides(&b.mesh, to_plane, &self.doc.profile_of(profile)?) {
+                Some([true, false]) => return Some(-10.),
+                Some([false, true]) => return Some(10.),
+                _ => {}
+            }
             let middle = std::array::from_fn(|i| (f64::from(b.mesh.min[i]) + f64::from(b.mesh.max[i])) / 2.);
             apply(&solid_engine::placement_matrix(item.position, item.rotation), middle)
         } else if item.shape().is_some() {
@@ -329,6 +340,52 @@ mod tests {
         s.selection = vec![id];
         id
     }
+    #[test]
+    fn a_cut_on_a_low_ledge_goes_into_the_material_under_its_outline() {
+        let mut s = State::default();
+        let floor = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(floor, Shape::Box { width: 40., height: 4., depth: 20. });
+        s.doc.set_position(floor, [0., 2., 0.]);
+        let post = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(post, Shape::Box { width: 8., height: 20., depth: 10. });
+        s.doc.set_position(post, [14., 12., 0.]);
+        let stepped = s.doc.combine(CombineMode::Union, &[floor, post]).unwrap();
+        let mut engine = solid_engine::MeshEngine::new();
+        s.accept_body(stepped, engine.build(&s.doc.solid_of(stepped).unwrap()));
+        let profile = s.doc.add_sketch(Plane::Xz);
+        s.doc.sketch_add(profile, Outline::Circle { center: [-10., 0.], radius: 2. }).unwrap();
+        s.doc.set_position(profile, [0., 4., 0.]);
+        assert_eq!(s.cut_height(profile, stepped), Some(-10.));
+        s.selection = vec![profile, stepped];
+        let before = s.bodies[&stepped].mesh.volume;
+        s.make_feature(Feature::Cut);
+        let after = engine.build(&s.doc.solid_of(s.selection[0]).unwrap()).unwrap().volume;
+        assert!((before - after - 16. * std::f64::consts::PI).abs() < 0.2);
+    }
+
+    #[test]
+    fn extrude_cut_finds_the_material_under_a_mirrored_pattern_instance() {
+        use solid_model::{Axis, PatternKind, Plane3};
+        let mut s = State::default();
+        let slab = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(slab, Shape::Box { width: 10., height: 4., depth: 10. });
+        s.doc.set_position(slab, [20., 2., 0.]);
+        let stack = s.doc.pattern(slab, PatternKind::Linear { axis: Axis::Y, spacing: 20., count: 4 }).unwrap();
+        let reflected = s.doc.mirror(stack, Plane3::Yz, 0., false).unwrap();
+        let mut engine = solid_engine::MeshEngine::new();
+        s.accept_body(reflected, engine.build(&s.doc.solid_of(reflected).unwrap()));
+
+        // The second slab ends at y=24. The center of the whole stack is above it.
+        let profile = s.doc.add_sketch(Plane::Xz);
+        s.doc.sketch_add(profile, Outline::Circle { center: [-20., 0.], radius: 2. }).unwrap();
+        s.doc.set_position(profile, [0., 24., 0.]);
+        s.selection = vec![profile, reflected];
+        let before = s.bodies[&reflected].mesh.volume;
+        s.make_feature(Feature::Cut);
+        let after = engine.build(&s.doc.solid_of(s.selection[0]).unwrap()).unwrap().volume;
+        assert!((before - after - 16. * std::f64::consts::PI).abs() < 0.2);
+    }
+
     #[test]
     fn outline_fields_edit_the_picked_id_preserve_other_outlines_and_reject_bad_values() {
         let mut s = State::default();

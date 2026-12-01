@@ -93,30 +93,32 @@ fn prism(
         if (area * (hi - lo) - volume).abs() > 1e-7 * volume.abs().max(1.) {
             continue;
         }
-        let mut inside = Vec::new();
+        let mut cavity = TriMesh::new();
+        let picked = open.map(|p| {
+            let delta = sub(p.point, [frame.at.x, frame.at.y, frame.at.z]);
+            [dot(delta, [frame.u.x, frame.u.y, frame.u.z]), dot(delta, [frame.v.x, frame.v.y, frame.v.z])]
+        });
         for r in &regions {
             let Some(s) = r.offset(-t) else { return Ok(None) };
             if s.holes.len() != r.holes.len() || !valid_inset(r, &s, t, stop)? {
                 return Ok(None);
             }
-            inside.push(s);
+            let opening = open.filter(|_| picked.is_some_and(|uv| r.contains(uv))).map_or(0., |p| dot(p.normal, n));
+            let bottom = lo - mid + if opening < 0. { -t } else { t };
+            let top = hi - mid + if opening > 0. { t } else { -t };
+            let floors = if opening == 0. { 2. } else { 1. };
+            if hi - lo <= floors * t {
+                return Err(BuildError::new(format!("The {t} mm walls fill the {:.3} mm body.", hi - lo)));
+            }
+            let mut tool = makepad_csg_cad::extrude(&[s], top - bottom, 0., false)
+                .map_err(|_| BuildError::new(format!("The {t} mm cavity outline could not be filled.")))?;
+            tool.clear_normals();
+            for v in &mut tool.vertices {
+                *v = frame.point([v.x, v.y]) + frame.n * (bottom + v.z);
+            }
+            cavity.merge(&tool);
         }
-        if inside.is_empty() {
-            return Ok(None);
-        }
-        let opening = open.map(|p| dot(p.normal, n)).unwrap_or(0.);
-        let bottom = lo - mid + if opening < 0. { -t } else { t };
-        let top = hi - mid + if opening > 0. { t } else { -t };
-        if hi - lo <= 2. * t {
-            return Err(BuildError::new(format!("The {t} mm walls fill the {:.3} mm body.", hi - lo)));
-        }
-        let mut tool = makepad_csg_cad::extrude(&inside, top - bottom, 0., false)
-            .map_err(|_| BuildError::new(format!("The {t} mm cavity outline could not be filled.")))?;
-        tool.clear_normals();
-        for v in &mut tool.vertices {
-            *v = frame.point([v.x, v.y]) + frame.n * (bottom + v.z);
-        }
-        return Ok(Some(tool));
+        return Ok(Some(cavity));
     }
     Ok(None)
 }
@@ -174,24 +176,67 @@ pub(super) fn exact_shell(
     solid: &Solid,
     mesh: &TriMesh,
     t: f64,
-    open: Option<FacePick>,
+    open: Option<(usize, FacePick)>,
     stop: &dyn Fn() -> bool,
 ) -> Result<Option<NodeId>, BuildError> {
     let bb = mesh.bounding_box();
     let ext = bb.max - bb.min;
     let smallest = ext.x.min(ext.y).min(ext.z);
-    if 2. * t >= smallest {
+    if [ext.x, ext.y, ext.z].iter().enumerate().any(|(axis, span)| {
+        // Only a span perpendicular to the opening always needs two walls.
+        let walls = if open.is_some_and(|(_, p)| p.normal[axis].abs() > 1e-10) { 1. } else { 2. };
+        walls * t >= *span
+    }) {
         return Err(BuildError::new(format!(
             "A {t} mm wall fills the body. Its narrowest dimension is {smallest:.3} mm."
         )));
     }
     let planar = known_planar(solid);
-    let (inner, planar) = if let Some(tool) = prism(mesh, open, t, stop)? {
+    let (inner, planar) = if let Some(tool) = prism(mesh, open.map(|(_, pick)| pick), t, stop)? {
         (push(graph, Op::Mesh { mesh: Arc::new(tool) })?, planar)
-    } else if planar || display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()) {
-        (wall_layers(graph, evaluator, source, mesh, t, open, stop)?, true)
     } else {
-        return Ok(None);
+        let mut opened = std::collections::HashSet::new();
+        let mut split_cap = false;
+        if let Some((seed, pick)) = open {
+            // Coincident supporting planes can have disjoint islands. Flood only over
+            // shared triangle edges on that plane, including across vertex seams.
+            use crate::topology::{edge_key, weld_key};
+            let mut neighbors = vec![Vec::new(); mesh.triangles.len()];
+            let mut edges = std::collections::HashMap::new();
+            let mut coplanar = 0;
+            for (i, tri) in mesh.triangles.iter().enumerate() {
+                let n = mesh.triangle_normal(i);
+                let a = mesh.vertices[tri[0] as usize];
+                if dot(pick.normal, [n.x, n.y, n.z]) < 1. - 1e-10
+                    || dot(pick.normal, sub(pick.point, [a.x, a.y, a.z])).abs() > EPS { continue; }
+                coplanar += 1;
+                let corners = tri.map(|k| {
+                    let v = mesh.vertices[k as usize];
+                    weld_key([v.x, v.y, v.z])
+                });
+                for k in 0..3 {
+                    let key = edge_key([corners[k], corners[(k + 1) % 3]]);
+                    if key[0] != key[1] {
+                        if let Some(j) = edges.insert(key, i) {
+                            neighbors[i].push(j);
+                            neighbors[j].push(i);
+                        }
+                    }
+                }
+            }
+            let mut pending = vec![seed];
+            while let Some(i) = pending.pop() {
+                if opened.insert(i) { pending.extend_from_slice(&neighbors[i]); }
+            }
+            split_cap = opened.len() != coplanar;
+        }
+        if planar || display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()) {
+            (wall_layers(graph, evaluator, source, mesh, t, &opened, stop)?, true)
+        } else if split_cap {
+            return Err(BuildError::new("The picked flat region cannot be opened on its own on this body."));
+        } else {
+            return Ok(None);
+        }
     };
     let inner = if planar { push(graph, Op::Tag { source: inner, tag: crate::topology::PLANAR })? } else { inner };
     push(graph, Op::Boolean { mode: BoolMode::Difference, a: source, b: vec![inner] }).map(Some)
@@ -207,7 +252,7 @@ fn wall_layers(
     source: NodeId,
     mesh: &TriMesh,
     t: f64,
-    open: Option<FacePick>,
+    opened: &std::collections::HashSet<usize>,
     stop: &dyn Fn() -> bool,
 ) -> Result<NodeId, BuildError> {
     // Polar dual: each face of the hull of the unit normals gives one
@@ -244,10 +289,7 @@ fn wall_layers(
             return Err(BuildError::new("Build cancelled."));
         }
         let (a, b, c) = mesh.triangle_vertices(i);
-        let n = mesh.triangle_normal(i);
-        if open.is_some_and(|p| {
-            dot(p.normal, [n.x, n.y, n.z]) > 1. - 1e-10 && dot(p.normal, sub(p.point, [a.x, a.y, a.z])).abs() <= EPS
-        }) {
+        if opened.contains(&i) {
             continue;
         }
         let mut points = Vec::new();

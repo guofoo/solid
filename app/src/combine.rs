@@ -14,7 +14,12 @@ pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
 
 // An edit to any finishing feature must keep the last good preview of its root.
 fn contains_modifier(doc: &Document, item: &Item) -> bool {
-    item.kind.is_modifier() || doc.inputs_of(item.id).iter().any(|child| contains_modifier(doc,child))
+    let mut pending = vec![item];
+    while let Some(input) = pending.pop() {
+        if input.kind.is_modifier() { return true; }
+        pending.extend(doc.inputs_of(input.id));
+    }
+    false
 }
 
 impl State {
@@ -122,7 +127,9 @@ impl State {
         if roots.is_empty() {
             return "Inputs cannot be duplicated on their own".into();
         }
-        self.selection = self.doc.duplicate(&roots);
+        let copies = self.doc.duplicate(&roots);
+        if copies.is_empty() { return "There are not enough item ids to duplicate this selection".into(); }
+        self.selection = copies;
         self.added.extend_from_slice(&self.selection);
         "Duplicated".into()
     }
@@ -153,6 +160,12 @@ impl State {
     }
 
     pub(super) fn measure(&self, item: &Item) -> String {
+        if let Some(error) = self.failures.get(&item.id) {
+            return error.clone();
+        }
+        if self.bodies.get(&item.id).is_some_and(|body| !body.current) {
+            return "updating...".into();
+        }
         if let Some(shape) = item.shape() {
             return measure_text(shape);
         }
@@ -163,9 +176,6 @@ impl State {
                 .unwrap_or_else(|_| "unknown".into());
             let n = s.outlines.len();
             return format!("{n} closed outline{}, area {area} mm2", if n == 1 { "" } else { "s" });
-        }
-        if let Some(error) = self.failures.get(&item.id) {
-            return error.clone();
         }
         if let Some(body) = self.bodies.get(&item.id) {
             return mesh_measure(&body.mesh, self.doc.volume_of(item.id));
@@ -236,10 +246,25 @@ impl State {
     // The scene worker only builds roots. A separate batch supplies measurements and errors
     // for combinations inside the tree, including when a nested document is first opened.
     pub(super) fn nested_job(&mut self) -> Option<Job> {
+        // Materializing a separate Solid for every level of a long history costs
+        // quadratic memory. Measure those intermediates when their row is selected.
+        const EAGER_DEPTH: usize = 128;
+        let mut deep = std::collections::HashSet::new();
+        if self.doc.items().len() > EAGER_DEPTH {
+            let mut path = Vec::new();
+            let mut pending: Vec<_> = self.doc.roots().into_iter().map(|root| (root, 0)).collect();
+            while let Some((item, depth)) = pending.pop() {
+                path.truncate(depth);
+                if depth >= EAGER_DEPTH { deep.insert(path[depth - EAGER_DEPTH]); }
+                path.push(item.id);
+                pending.extend(self.doc.inputs_of(item.id).into_iter().map(|input| (input, depth + 1)));
+            }
+        }
         let bodies = self
             .doc
             .items()
             .iter()
+            .filter(|i| !deep.contains(&i.id) || self.selection.contains(&i.id))
             .filter(|i| i.shape().is_none() && self.doc.parent_of(i.id).is_some())
             .filter_map(|i| Some((i.id, self.doc.solid_of(i.id)?)))
             .collect();
@@ -306,6 +331,35 @@ mod tests {
     use super::*;
     use solid_engine::MeshEngine;
     use solid_model::ShapeKind;
+
+    #[test]
+    fn shallow_nested_measures_stay_eager_in_a_large_document() {
+        let mut s = State::default();
+        let a = s.doc.add(ShapeKind::Box);
+        let b = s.doc.add(ShapeKind::Box);
+        let c = s.doc.add(ShapeKind::Box);
+        let inner = s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+        s.doc.combine(CombineMode::Union, &[inner, c]).unwrap();
+        for _ in 0..128 { s.doc.add(ShapeKind::Box); }
+        assert!(s.nested_job().unwrap().bodies.iter().any(|(id, _)| *id == inner));
+    }
+
+    #[test]
+    fn measure_reports_updating_while_a_previous_mesh_is_visible() {
+        use solid_engine::Engine;
+        let mut s = State::default();
+        let base = s.doc.add(ShapeKind::Box);
+        let root = s.doc.shell(base, 1., None).unwrap();
+        let mut engine = MeshEngine::new();
+        let job = s.next_job().unwrap();
+        s.accept_body(root, engine.build(&job.bodies[0].1));
+        let old = s.measure(s.doc.item(root).unwrap());
+        s.doc.set_suppressed(root, true);
+        let job = s.next_job().unwrap();
+        assert_eq!(s.measure(s.doc.item(root).unwrap()), "updating...");
+        s.accept_body(root, engine.build(&job.bodies[0].1));
+        assert_ne!(s.measure(s.doc.item(root).unwrap()), old);
+    }
 
     #[test]
     fn only_root_solids_are_submitted_and_only_input_placement_rebuilds_them() {

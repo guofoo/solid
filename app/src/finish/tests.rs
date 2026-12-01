@@ -437,7 +437,9 @@ fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edi
     let shell = create(&mut s, Finish::Shell);
     assert!((s.bodies[&shell].mesh.volume - (24000. - 36. * 18. * 26.)).abs() < 140.);
     apply_field(&mut s.doc, fillet, Field::Size(0), "3");
-    close(rebuild(&mut s, hole).volume, finished(3.));
+    let rebuilt = rebuild(&mut s, hole);
+    close(rebuilt.volume, finished(3.));
+    solid_engine::write_stl(&[(&rebuilt, solid_engine::placement_matrix([0.; 3], [0.; 3]))], &mut Vec::new()).unwrap();
     assert_eq!(s.doc.roots().len(), 2);
 }
 
