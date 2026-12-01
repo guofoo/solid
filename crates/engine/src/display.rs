@@ -16,6 +16,10 @@ pub(crate) const CREASE_DEG: f64 = 30.0;
 
 /// The display mesh of a closed, outward-facing triangle mesh.
 pub(crate) fn display_mesh(source: &TriMesh) -> Result<Mesh, BuildError> {
+    display_mesh_with_box(source, None)
+}
+
+pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMesh>) -> Result<Mesh, BuildError> {
     // Vertices at the same place become one, so faces that touch are neighbours even when the
     // kernel gave each its own copy of a corner.
     let mut ids: HashMap<[u64; 3], u32> = HashMap::new();
@@ -52,10 +56,19 @@ pub(crate) fn display_mesh(source: &TriMesh) -> Result<Mesh, BuildError> {
     }
 
     // Three normals per triangle: the kernel's own when it has them, else worked out here.
-    let normals: Vec<V> = match exact_normals(source) {
+    let mut normals: Vec<V> = match exact_normals(source) {
         Some(exact) => origin.iter().flat_map(|&i| [exact[i * 3], exact[i * 3 + 1], exact[i * 3 + 2]]).collect(),
         None => smooth_normals(&points, &triangles),
     };
+
+    for (i, corners) in origin.iter().zip(normals.chunks_exact_mut(3)) {
+        if source.tag(*i) == crate::topology::PLANAR {
+            let n = source.triangle_normal(*i);
+            if n.is_finite() && n.length_sq() > 0.9 {
+                corners.fill([n.x, n.y, n.z]);
+            }
+        }
+    }
 
     // One display vertex per (point, normal): a point on a crease is split, one in a smooth
     // region is shared.
@@ -94,7 +107,7 @@ pub(crate) fn display_mesh(source: &TriMesh) -> Result<Mesh, BuildError> {
     }
 
     let mut sharp = HashSet::new();
-    for chain in sharp_chains(source) {
+    for chain in sharp_chains(source, native_box.is_some()) {
         let length = chain.length();
         let mut left = length * 0.5;
         let mut middle = None;
@@ -116,7 +129,7 @@ pub(crate) fn display_mesh(source: &TriMesh) -> Result<Mesh, BuildError> {
         let middle = middle.ok_or_else(|| BuildError::new("A sharp edge has no measurable length."))?;
         mesh.edge_info.push(EdgeInfo { length, middle, closed: chain.closed });
     }
-    (mesh.face_of, mesh.face_info) = faces(&points, &triangles, &sharp, &origin, source);
+    (mesh.face_of, mesh.face_info) = faces(&points, &triangles, &sharp, &origin, source, native_box);
     mesh.volume = volume(&points, &triangles);
     Ok(mesh)
 }
