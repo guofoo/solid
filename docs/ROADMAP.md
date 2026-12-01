@@ -182,7 +182,10 @@ hand as a SolidWorks user would. To be reordered by what the owner and stakehold
 - Pattern or mirror a hole or a cut, not only a body.
 - A Hole at a typed position, or concentric with a round face; move it afterwards.
 - The sketch view without perspective, so a body under the sketch lines up with it.
-- Outlines that touch (a circle tangent to its plate's side) extrude.
+- Outlines that touch (a circle tangent to its plate's side) extrude. Started on branch `touch`
+  (not merged): outlines touching from outside now build; a hole that touches its plate's edge
+  is refused with its own message, because the mesh engine cannot close that body. One app
+  test expects the old warning text, and the demo scripts have not been run on it.
 - One Sketch Fillet for several corners with one radius.
 - Dimension lines and arrows. Measure from a point to a face.
 - Pick or drag the section plane. Back, Bottom and Left views.
