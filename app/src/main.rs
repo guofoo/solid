@@ -1144,6 +1144,8 @@ impl App {
             });
             self.ui.solid_viewport(cx, ids!(viewport)).frame_additions(ready);
             for (id, result) in built.bodies {
+                // Validation may already have supplied a current mesh for this recipe.
+                if !final_answer && self.s.bodies.get(&id).is_some_and(|b| b.current) { continue; }
                 if final_answer {
                     if let Ok(mesh) = &result {
                         if self.s.bodies.get(&id).is_some_and(|b| b.current && !Arc::ptr_eq(&b.mesh, mesh)) {

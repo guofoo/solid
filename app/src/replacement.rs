@@ -61,7 +61,7 @@ impl State {
         };
         self.bodies.insert(id, BuiltBody { current: true, mesh, view });
         self.failures.remove(&id);
-        match (picks, self.clear_body_measurement(id, false)) {
+        match (picks, self.clear_body_measurement(id)) {
             (Some(a), Some(b)) => Some(format!("{a}. {b}")),
             (a, b) => a.or(b),
         }
@@ -173,4 +173,21 @@ mod tests {
         assert_eq!(app.s.picks[0].part, Part::Edge(exact.edge_at(point).unwrap()));
         assert!(notices.is_empty());
     }
+}
+
+#[cfg(test)]
+#[test]
+fn an_already_validated_body_keeps_its_mesh_when_a_duplicate_preview_arrives() {
+    use solid_engine::Engine;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    let solid = app.s.doc.solid_of(id).unwrap();
+    let validated = MeshEngine::mesh_only().build(&solid).unwrap();
+    app.s.accept_body(id, Ok(validated.clone()));
+    let (send, preview) = mpsc::channel();
+    app.s.worker = Some(DisplayWorker::new(move || { let _ = send.send(()); }));
+    app.document_changed(&mut cx);
+    preview.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+    app.take_built(&mut cx);
+    assert!(Arc::ptr_eq(&validated, &app.s.bodies[&id].mesh), "identical recipe's preview replaced the validated body");
 }

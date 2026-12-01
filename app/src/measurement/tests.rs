@@ -465,3 +465,19 @@ fn only_replacing_a_measured_body_clears_the_preview_rim_and_explains_why() {
     assert!(s.measurement.overlay().is_none(), "preview rim still on screen");
     assert!(notice.unwrap().contains("Measurement cleared"));
 }
+
+#[test]
+fn replacing_a_curved_face_also_invalidates_its_measured_surface_point() {
+    let mut s = State::default();
+    let body = s.doc.add(ShapeKind::Cylinder);
+    let solid = s.doc.solid_of(body).unwrap();
+    let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+    let exact = MeshEngine::new().build(&solid).unwrap();
+    let (i, face) = preview.face_info.iter().enumerate().find(|(_, f)| f.normal.is_none()).unwrap();
+    let hit = Hit { body, part: Some(Part::Face(i as u32)), point: face.middle };
+    s.accept_body(body, Ok(preview));
+    s.measurement.pick(s.measurement_point(hit).unwrap());
+    let notice = s.accept_body(body, Ok(exact));
+    assert!(matches!(s.measurement, Measurement::Empty));
+    assert!(notice.unwrap().starts_with("Measurement cleared"));
+}

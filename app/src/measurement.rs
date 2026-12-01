@@ -222,14 +222,11 @@ impl State {
         self.measurement = Measurement::Empty;
     }
 
-    pub(super) fn clear_body_measurement(&mut self, id: ItemId, removed: bool) -> Option<String> {
-        // Bare surface points carry only world coordinates. Their readout is calculated
-        // from those coordinates; only edge lengths and face planes belong to a tessellation.
-        let stale = |p: &Endpoint| p.body == id && (removed || p.edge.is_some() || p.face.is_some());
+    pub(super) fn clear_body_measurement(&mut self, id: ItemId) -> Option<String> {
         let affected = match &self.measurement {
             Measurement::Empty => false,
-            Measurement::One(a) => stale(a),
-            Measurement::Two(a, b) => stale(a) || stale(b),
+            Measurement::One(a) => a.body == id,
+            Measurement::Two(a, b) => a.body == id || b.body == id,
         };
         affected.then(|| {
             self.clear_measurement();

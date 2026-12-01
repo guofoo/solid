@@ -245,7 +245,7 @@ impl State {
                 }
                 self.picks.retain(|p| p.body != id);
                 let failure = self.record_failure(id, error);
-                match (failure, self.clear_body_measurement(id, true)) {
+                match (failure, self.clear_body_measurement(id)) {
                     (Some(a), Some(b)) => Some(format!("{a}. {b}")),
                     (a, b) => a.or(b),
                 }
