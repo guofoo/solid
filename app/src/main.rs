@@ -354,6 +354,16 @@ enum Asked {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Discard { New, Open, Close, Quit }
 
+/// User intent at the boundary shared by raw input, semantic actions and commands.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Interaction { Request(Discard), Canvas, FaceButton, Command, Escape, Key }
+
+impl From<Command> for Interaction {
+    fn from(command: Command) -> Self {
+        if let Command::Discard(kind) = command { Self::Request(kind) } else { Self::Command }
+    }
+}
+
 fn may_discard(pending: &mut Option<Discard>, command: Option<Discard>, modified: bool) -> bool {
     let previous = pending.take();
     if command.is_none() || previous == command || !modified {
@@ -573,11 +583,15 @@ impl State {
         self.editor.as_ref().is_some_and(|e| e.drawing.in_progress()) || self.doc.is_modified()
     }
 
-    fn interrupt_discard(&mut self, repeated: Option<Discard>) {
-        if self.confirm_discard != repeated {
+    /// Only a repeat can confirm discarding. The canvas and On Face still belong to
+    /// the face picker until a command or Escape takes control.
+    fn begin_interaction(&mut self, input: Interaction) -> bool {
+        if self.confirm_discard.is_some_and(|kind| input != Interaction::Request(kind)) {
             self.confirm_discard = None;
             if matches!(self.asked, Some(Asked::OpenSelected(_))) { self.asked = None; }
         }
+        matches!(input, Interaction::Request(_) | Interaction::Command | Interaction::Escape)
+            && self.end_section_face()
     }
 
     fn command_allowed(&mut self, command: Command) -> bool {
@@ -1598,9 +1612,35 @@ impl App {
         ended
     }
 
+    fn input_interaction(&self, cx: &Cx, event: &Event) -> Option<Interaction> {
+        use Interaction::*;
+        let target = |activates, hit: &dyn Fn(WidgetRef) -> bool| {
+            [(ids!(viewport), Canvas), (ids!(section_on_face), FaceButton),
+             (ids!(new_doc), Request(Discard::New)), (ids!(open_doc), Request(Discard::Open))]
+                .into_iter().find_map(|(id, input)| hit(self.ui.widget(cx, id)).then_some(input))
+                .filter(|input| activates || !matches!(input, Request(_))).unwrap_or(Command)
+        };
+        let at = |p, primary| target(primary, &|w| w.area().rect(cx).contains(p));
+        match event {
+            Event::MouseDown(m) => Some(at(m.abs, m.button.is_primary())),
+            Event::MouseUp(m) => Some(at(m.abs, m.button.is_primary())),
+            Event::TouchUpdate(t) => t.touches.iter().find(|p| matches!(p.state, TouchState::Start | TouchState::Stop))
+                .map(|p| at(p.abs, true)),
+            Event::A11yAction(a) => Some(target(a.action == a11y_tree::Actions::PRESS,
+                &|w| w.widget_uid().0 == cx.a11y.action_owner(a.node).uid())),
+            Event::KeyDown(k) if k.key_code == KeyCode::Escape => Some(Escape),
+            Event::KeyDown(k) if k.key_code == KeyCode::KeyQ && k.modifiers.logo => Some(Request(Discard::Quit)),
+            Event::KeyDown(k) => Some(shortcut(k.key_code, k.modifiers, cx.key_focus_takes_text()).map_or(Key, Into::into)),
+            Event::TextInput(_) => Some(Key),
+            Event::Scroll(_) => Some(Command),
+            Event::MacosMenuCommand(id) if *id == live_id!(quit) => Some(Request(Discard::Quit)),
+            Event::MacosMenuCommand(_) => Some(Command),
+            _ => None,
+        }
+    }
+
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
-        if self.s.end_section_face() { self.sync_section(cx); }
-        self.s.interrupt_discard(if let Command::Discard(kind) = command { Some(kind) } else { None });
+        if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
         let command = match command {
             Command::Tool(Tool::Select) if self.s.editor.is_some() => Command::Sketch(SketchCommand::Tool(SketchTool::Pick)),
             other => other,
@@ -2115,36 +2155,16 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
-        if self.s.section_face_pending() {
-            let keep = [self.ui.widget(cx, ids!(viewport)), self.ui.widget(cx, ids!(section_on_face))];
-            let outside = |at| !keep.iter().any(|w| w.area().rect(cx).contains(at));
-            let leaving = match event {
-                Event::MouseDown(m) => outside(m.abs),
-                Event::TouchUpdate(t) => t.touches.iter().any(|p| p.state == TouchState::Start && outside(p.abs)),
-                Event::A11yAction(a) => !keep.iter().any(|w| w.widget_uid().0 == cx.a11y.action_owner(a.node).uid()),
-                Event::KeyDown(k) => k.key_code == KeyCode::Escape && cx.key_focus_takes_text(),
-                _ => false,
-            };
-            if leaving && self.s.end_section_face() { self.sync_section(cx); }
-        }
-        if let Some(pending) = self.s.confirm_discard {
-            let button = match pending {
-                Discard::New => Some(self.ui.widget(cx, ids!(new_doc))),
-                Discard::Open => Some(self.ui.widget(cx, ids!(open_doc))),
-                _ => None,
-            };
-            let on_button = |at| button.as_ref().is_some_and(|b| b.area().rect(cx).contains(at));
-            let repeat = match event {
-                Event::KeyDown(k) => Some(matches!(shortcut(k.key_code, k.modifiers, cx.key_focus_takes_text()),
-                    Some(Command::Discard(kind)) if kind == pending)),
-                Event::MouseDown(m) => Some(m.button.is_primary() && on_button(m.abs)),
-                Event::TouchUpdate(t) => t.touches.iter().find(|p| p.state == TouchState::Start).map(|p| on_button(p.abs)),
-                Event::A11yAction(a) => Some(a.action == a11y_tree::Actions::PRESS && button.as_ref()
-                    .is_some_and(|b| b.widget_uid().0 == cx.a11y.action_owner(a.node).uid())),
-                Event::TextInput(_) => Some(false),
-                _ => None,
-            };
-            if repeat == Some(false) { self.s.interrupt_discard(None); }
+        if self.s.confirm_discard.is_some() || self.s.section_face_pending() {
+            if let Some(input) = self.input_interaction(cx, event) {
+                if self.s.begin_interaction(input) {
+                    self.sync_section(cx);
+                    if input == Interaction::Escape && !cx.key_focus_takes_text() {
+                        self.status(cx, "Section face pick cancelled");
+                        return;
+                    }
+                }
+            }
         }
         if let Event::KeyDown(key) = event {
             if self.s.file.is_some() {
@@ -2159,10 +2179,6 @@ impl AppMain for App {
             }
             let chord = key.key_code == KeyCode::KeyA && (key.modifiers.logo || key.modifiers.control || key.modifiers.alt);
             if !chord && !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code, key.modifiers.alt) {
-                return;
-            }
-            if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.section_face_pending() {
-                self.cancel_section_face(cx);
                 return;
             }
             if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.measuring() {
@@ -3551,6 +3567,49 @@ fn an_intervening_key_disarms_every_unsaved_document_warning_even_during_a_face_
                 key_code, modifiers: Default::default(), is_repeat: false, time: 0.,
             }));
             assert_eq!(app.s.confirm_discard, None, "{kind:?} after {key_code:?}");
+        }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn the_quit_accelerator_leaves_its_own_warning_armed_for_the_native_quit_request() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    app.s.doc.add(ShapeKind::Box);
+    assert!(!app.command(&mut cx, Command::Discard(Discard::Quit)));
+    app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
+        key_code: KeyCode::KeyQ, modifiers: KeyModifiers { logo: true, ..Default::default() }, is_repeat: false, time: 0.,
+    }));
+    assert_eq!(app.s.confirm_discard, Some(Discard::Quit));
+}
+
+#[cfg(test)]
+#[test]
+fn wheel_navigation_interrupts_a_discard_warning_before_the_next_new() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    app.s.doc.add(ShapeKind::Box);
+    assert!(!app.command(&mut cx, Command::Discard(Discard::New)));
+    let window_id = app.ui.window(&cx, ids!(main_window)).window_id().unwrap();
+    app.handle_event(&mut cx, &Event::Scroll(makepad_widgets::makepad_platform::event::finger::ScrollEvent {
+        window_id, scroll: dvec2(0., 120.), abs: dvec2(640., 400.), modifiers: Default::default(),
+        handled_x: Default::default(), handled_y: Default::default(), is_mouse: true, time: 0., phase: Default::default(),
+    }));
+    assert!(!app.command(&mut cx, Command::Discard(Discard::New)));
+}
+
+#[cfg(test)]
+#[test]
+fn only_the_same_discard_can_confirm_and_only_the_face_picker_keeps_its_canvas_click() {
+    use Interaction::*;
+    let mut s = State::default();
+    for kind in [Discard::New, Discard::Open, Discard::Quit, Discard::Close] {
+        for input in [Canvas, FaceButton, Key, Escape, Command, Request(Discard::New),
+            Request(Discard::Open), Request(Discard::Quit), Request(Discard::Close)] {
+            s.confirm_discard = Some(kind);
+            s.section.picking_face = true;
+            s.begin_interaction(input);
+            assert_eq!(s.confirm_discard.is_some(), input == Request(kind));
+            assert_eq!(s.section.picking_face, matches!(input, Canvas | FaceButton | Key));
         }
     }
 }
