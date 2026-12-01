@@ -1447,7 +1447,7 @@ impl App {
         }
         let (path, mode) = dialog_destination(path, "stl");
         let message = stl.write(&path, self.s.path.as_deref(), mode)
-            .map(|()| format!("Exported {} to {}", stl.body_count(), path.display()))
+            .map(|()| format!("Exported {} to {}", stl.source_description(), path.display()))
             .unwrap_or_else(|error| error);
         self.status(cx, &message);
     }
