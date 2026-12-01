@@ -10,3 +10,5 @@ makepad-csg-graph = { workspace = true }
 makepad-csg-cad = { workspace = true }
 makepad-csg-mesh = { workspace = true }
 makepad-csg-brep-model = { path = "../../vendor/csg_brep_model" }
+makepad-csg-primitives = { path = "../../../mp/makepad/libs/csg/csg_primitives" }
+makepad-csg-math = { path = "../../../mp/makepad/libs/csg/csg_math" }

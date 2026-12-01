@@ -1,6 +1,7 @@
 //! Translate an entire recipe before publishing any geometry to a caller.
 mod chains;
 mod recipe;
+mod round;
 
 use crate::mesh_engine::check_cancelled;
 use crate::{BuildError, FaceInfo, Mesh, Solid};
@@ -38,20 +39,27 @@ impl Exact {
     ) -> Result<Arc<Mesh>, BuildError> {
         let worker = &self.worker;
         let mut graph = graph::Graph::new();
-        let root = recipe::lower(&mut graph, worker, solid, stop, 0)?;
+        let round = round::Round::identify(solid);
+        let root = match &round {
+            Some(primitive) => primitive.node(&mut graph)?,
+            None => recipe::lower(&mut graph, worker, solid, stop, 0)?,
+        };
         let key = graph.node(root).key;
         if let Some((mesh, last)) = self.meshes.get_mut(&key) {
             *last = batch;
             return Ok(mesh.clone());
         }
         let steps = graph::eval::brep_steps(&graph, root);
-        let source = worker.mesh(steps.clone(), recipe::CHORD, Some(stop))?;
+        let properties = worker.display_properties(steps.clone(), stop)?;
+        check_cancelled(stop)?;
+        let source = match round {
+            Some(primitive) => Arc::new(primitive.mesh(&properties.faces)?),
+            None => worker.mesh(steps.clone(), recipe::CHORD, Some(stop))?,
+        };
         check_cancelled(stop)?;
         if steps.iter().any(|s| worker.note(s.key).is_some()) {
             return Err(BuildError::new("Exact body failed validation."));
         }
-        let properties = worker.display_properties(steps, stop)?;
-        check_cancelled(stop)?;
         let area: f64 = properties.faces.iter().map(|face| face.size).sum();
         let (lo, hi) = properties.bounds;
         let volume = properties.volume;

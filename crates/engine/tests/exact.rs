@@ -483,3 +483,117 @@ fn extruding_nested_outlines_subtracts_the_hole_and_puts_its_island_back() {
     let mesh = MeshEngine::new().build(&solid).unwrap();
     assert!(mesh.exact && (mesh.volume - (400. - 8. * PI) * 5.).abs() < 1e-4);
 }
+
+#[test]
+fn a_ball_pointed_cone_and_nearly_horn_torus_keep_their_true_faces_and_outward_normals() {
+    for (solid, volume, faces, rims) in [
+        (Solid::Sphere { radius: 3. }, 36. * PI, 1, 0),
+        (
+            Solid::Cylinder {
+                radius: 3.,
+                top_radius: 0.,
+                height: 6.,
+            },
+            18. * PI,
+            2,
+            1,
+        ),
+        (
+            Solid::Torus {
+                radius: 5.,
+                tube: 4.99,
+            },
+            10. * PI * PI * 4.99 * 4.99,
+            1,
+            0,
+        ),
+    ] {
+        let mesh = MeshEngine::new()
+            .build(&placed(solid, [2., 3., 4.]))
+            .unwrap();
+        assert!(mesh.exact && (mesh.volume - volume).abs() < 1e-5 * volume);
+        assert_eq!((mesh.face_info.len(), mesh.edge_info.len()), (faces, rims));
+        for tri in mesh.indices.chunks_exact(3) {
+            let [a, b, c] = [tri[0], tri[1], tri[2]].map(|i| mesh.positions[i as usize]);
+            let u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+            let v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+            let cross = [
+                u[1] * v[2] - u[2] * v[1],
+                u[2] * v[0] - u[0] * v[2],
+                u[0] * v[1] - u[1] * v[0],
+            ];
+            for &i in tri {
+                assert!(
+                    cross
+                        .iter()
+                        .zip(mesh.normals[i as usize])
+                        .map(|(a, b)| a * b)
+                        .sum::<f32>()
+                        > 0.
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn drafting_a_circle_gives_the_frustum_between_the_two_exact_radii() {
+    let h: f64 = 20.;
+    let r: f64 = 10.;
+    let t = r - h * 5_f64.to_radians().tan();
+    for plane in [Plane::Xy, Plane::Xz, Plane::Yz] {
+        for height in [h, -h] {
+            for both in [true, false] {
+                let m = MeshEngine::new()
+                    .build(&Solid::DraftedExtrude {
+                        profile: profile(Outline::Circle {
+                            center: [7., 13.],
+                            radius: r,
+                        }),
+                        plane,
+                        height,
+                        both,
+                        draft: 5.,
+                    })
+                    .unwrap();
+                let volume = PI * h * (r * r + r * t + t * t) / 3.;
+                assert!(m.exact && (m.volume - volume).abs() < 1e-4);
+                let z = height
+                    * ((r * r + 2. * r * t + 3. * t * t) / (4. * (r * r + r * t + t * t))
+                        - if both { 0.5 } else { 0. });
+                let (u, v, n) = plane_axes(plane);
+                for i in 0..3 {
+                    assert!((m.centre[i] - (7. * u[i] + 13. * v[i] + z * n[i])).abs() < 1e-5);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn lofting_two_similar_rectangles_encloses_a_pyramidal_frustum() {
+    let a = ProfileSection {
+        frame: SketchFrame {
+            plane: Plane::Yz,
+            position: [10., 0., 0.],
+            rotation: [0.; 3],
+        },
+        profile: profile(Outline::Rect {
+            center: [2., 4.],
+            size: [8., 4.],
+        }),
+    };
+    let mut b = a.clone();
+    b.frame.position[0] += 6.;
+    b.profile = profile(Outline::Rect {
+        center: [2., 4.],
+        size: [4., 2.],
+    });
+    let mesh = MeshEngine::new()
+        .build(&Solid::Loft {
+            sections: vec![a, b],
+        })
+        .unwrap();
+    assert!(mesh.exact && (mesh.volume - 112.).abs() < 1e-5);
+    assert_eq!(mesh.face_info.len(), 6);
+}

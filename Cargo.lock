@@ -873,7 +873,9 @@ dependencies = [
  "makepad-csg-brep-model",
  "makepad-csg-cad",
  "makepad-csg-graph",
+ "makepad-csg-math",
  "makepad-csg-mesh",
+ "makepad-csg-primitives",
 ]
 
 [[package]]

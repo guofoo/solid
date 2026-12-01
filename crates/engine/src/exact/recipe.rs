@@ -4,7 +4,7 @@ use makepad_csg_graph::{self as g, BrepEngine, BrepOp as Op, Graph, NodeId};
 
 pub(super) const CHORD: f64 = 0.05;
 
-fn node(graph: &mut Graph, op: Op, inputs: &[NodeId]) -> Result<NodeId, BuildError> {
+pub(super) fn node(graph: &mut Graph, op: Op, inputs: &[NodeId]) -> Result<NodeId, BuildError> {
     crate::mesh_engine::push(
         graph,
         g::Op::Brep {
@@ -14,7 +14,7 @@ fn node(graph: &mut Graph, op: Op, inputs: &[NodeId]) -> Result<NodeId, BuildErr
     )
 }
 
-fn placed(
+pub(super) fn placed(
     graph: &mut Graph,
     source: NodeId,
     at: P3,
@@ -156,6 +156,40 @@ pub(super) fn lower(
             }
             placed(graph, source, [0.; 3], [0.; 3], scale)
         }
+        Solid::DraftedExtrude {
+            ref profile,
+            plane,
+            height,
+            both,
+            draft,
+        } if valid(height.abs()) => {
+            let [crate::Outline::Circle { center, radius }] = profile.outlines.as_slice() else {
+                return Err(unsupported());
+            };
+            let sketch = profile.sketch_cancellable(stop)?;
+            crate::draft::validate(&sketch, height, draft, stop)?;
+            let top_radius = radius - height.abs() * draft.to_radians().tan();
+            if !valid(*radius) || !valid(top_radius) {
+                return Err(unsupported());
+            }
+            let source = node(
+                graph,
+                Op::Cylinder {
+                    radius: *radius,
+                    top_radius,
+                    height: height.abs(),
+                },
+                &[],
+            )?;
+            let (u, v, normal) = crate::plane_axes(plane);
+            let n = normal.map(|v| v * height.signum());
+            let at = std::array::from_fn(|i| {
+                u[i] * center[0]
+                    + v[i] * center[1]
+                    + if both { 0. } else { n[i] * height.abs() / 2. }
+            });
+            placed(graph, source, at, align_y(n), [1.; 3])
+        }
         Solid::Sweep {
             ref profile,
             ref path,
@@ -190,7 +224,6 @@ pub(super) fn lower(
             };
             if a.frame.plane != b.frame.plane
                 || a.frame.rotation != b.frame.rotation
-                || a.profile != b.profile
                 || a.profile.outlines.len() != 1
             {
                 return Err(unsupported());
@@ -200,6 +233,41 @@ pub(super) fn lower(
                 crate::display::sub(b.frame.position, a.frame.position),
                 a.frame.axes().2,
             )?;
+            if a.profile != b.profile {
+                use crate::Outline::{Circle, Rect};
+                if !matches!(
+                    (a.profile.outlines.as_slice(), b.profile.outlines.as_slice()),
+                    ([Rect { .. }], [Rect { .. }]) | ([Circle { .. }], [Circle { .. }])
+                ) {
+                    return Err(unsupported());
+                }
+                let plane = a.frame.plane;
+                let sections = vec![
+                    g::LoftSection {
+                        sketch: a.profile.sketch_cancellable(stop)?,
+                        at: 0.,
+                    },
+                    g::LoftSection {
+                        sketch: b.profile.sketch_cancellable(stop)?,
+                        at: height,
+                    },
+                ];
+                let loft = node(
+                    graph,
+                    Op::Loft {
+                        sections,
+                        plane: plane.kernel(),
+                    },
+                    &[],
+                )?;
+                return placed(
+                    graph,
+                    loft,
+                    a.frame.position,
+                    a.frame.rotation,
+                    plane.kernel_frame_scale(),
+                );
+            }
             let base = child(
                 graph,
                 &Solid::Extrude {
@@ -362,11 +430,7 @@ pub(super) fn lower(
                 },
                 &[],
             )?;
-            let rotate = [
-                n[2].atan2(n[0].hypot(n[1])).to_degrees(),
-                0.,
-                (-n[0]).atan2(n[1]).to_degrees(),
-            ];
+            let rotate = align_y(n);
             let center = std::array::from_fn(|i| start[i] - n[i] * length / 2.);
             let tool = placed(graph, cutter, center, rotate, [1.; 3])?;
             node(
@@ -492,4 +556,12 @@ fn normal_span(delta: P3, normal: P3) -> Result<f64, BuildError> {
         return Err(unsupported());
     }
     Ok(span)
+}
+
+fn align_y(n: P3) -> P3 {
+    [
+        n[2].atan2(n[0].hypot(n[1])).to_degrees(),
+        0.,
+        (-n[0]).atan2(n[1]).to_degrees(),
+    ]
 }

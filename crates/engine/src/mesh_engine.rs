@@ -11,9 +11,9 @@ use std::sync::Arc;
 
 /// Facets round a cylinder, a sphere's equator and a torus's ring: 5 degrees each, which shades
 /// smooth and keeps volumes within 1% of exact.
-const ROUND_SEGMENTS: u32 = 72;
+pub(crate) const ROUND_SEGMENTS: u32 = 72;
 /// Facets from pole to pole of a sphere, and round a torus's tube.
-const CROSS_SEGMENTS: u32 = 36;
+pub(crate) const CROSS_SEGMENTS: u32 = 36;
 /// A display mesh that this many batches in a row did not ask for is dropped.
 const KEEP_BATCHES: u64 = 4;
 const REVOLVE_AXIS_ERROR: &str = "The outline must lie on one side of the axis it turns about (the sketch's vertical axis)";
