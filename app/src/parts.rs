@@ -369,3 +369,21 @@ fn a_completed_refinement_waits_for_release_before_changing_the_drag_pivot_or_me
         std::thread::yield_now();
     }
 }
+
+#[cfg(test)]
+#[test]
+fn a_face_that_disappears_does_not_rebind_to_a_distant_surface() {
+    use solid_engine::Engine;
+    let mut s = State::default();
+    let id = s.doc.add(ShapeKind::Box);
+    let make = |z| MeshEngine::mesh_only().build(&solid_engine::Solid::Box { size: [10., 10., z] }).unwrap();
+    let before = make(20.);
+    let point = [0., 0., 10.];
+    let normal = [0., 0., 1.];
+    let part = Part::Face(before.face_at(point, normal).unwrap());
+    s.accept_body(id, Ok(before));
+    s.pick_part(Some(PickedPart { body: id, part, point, normal }), false);
+    let notice = s.accept_body(id, Ok(make(4.)));
+    assert!(s.picks.is_empty(), "picked face jumped to another surface");
+    assert!(notice.is_some());
+}
