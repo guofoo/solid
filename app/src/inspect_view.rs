@@ -240,10 +240,14 @@ impl App {
     pub(super) fn choose_section_face(&mut self, cx: &mut Cx, hit: Option<(ItemId, Part)>) {
         let result = hit.ok_or(PICK_SECTION_FACE)
             .and_then(|(body, part)| self.s.section_on_face(body, part));
+        if let Err(reason) = result {
+            self.status(cx, reason);
+            return;
+        }
         self.s.section.picking_face = false;
         self.sync_section(cx);
         self.sync_section_fields(cx);
-        self.status(cx, result.err().unwrap_or("Section on face"));
+        self.status(cx, "Section on face");
     }
 
     pub(super) fn move_section(&mut self, cx: &mut Cx, by: f64) {
@@ -391,6 +395,25 @@ mod tests {
         assert!(app.s.selection.is_empty());
         assert!(app.s.doc.undo());
         assert_eq!(app.s.doc.item(body).unwrap().rotation, [0.; 3]);
+    }
+
+    #[test]
+    fn on_face_waits_for_a_flat_face_after_a_miss_and_escape_restores_the_cut() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.toggle_section(&mut cx);
+        let before = app.s.view_section();
+        let button = app.ui.button(&cx, ids!(section_on_face)).widget_uid();
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(button, ButtonAction::Clicked(Default::default()));
+        });
+        app.handle_actions(&mut cx, &actions);
+        assert!(app.s.section_face_pending());
+        app.choose_section_face(&mut cx, None);
+        assert!(app.s.section_face_pending());
+        assert!(app.s.view_section().is_none());
+        app.cancel_section_face(&mut cx);
+        assert_eq!(app.s.view_section(), before);
+        assert!(!app.s.section_face_pending());
     }
 
     #[test]
