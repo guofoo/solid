@@ -32,8 +32,10 @@ use sketch_tools::{Drawing, Effect, SketchTool};
 use makepad_widgets::makepad_platform::thread::SignalToUI;
 use makepad_widgets::*;
 use object_list::ObjectListWidgetRefExt;
-use solid_engine::{Mesh, MeshEngine, Plane, Worker};
-use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind, WriteMode};
+use solid_engine::{DisplayWorker, Mesh, MeshEngine, Plane, Worker};
+#[cfg(test)]
+use solid_model::Shape;
+use solid_model::{CombineMode, Document, ItemId, ShapeKind, WriteMode};
 use solid_viewport::{MeshData, SceneBody, SolidViewportWidgetRefExt, StandardView, ViewportAction};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -421,11 +423,11 @@ struct State {
     section: inspect_view::SectionSettings,
     display: solid_viewport::Display,
     measurement: measurement::Measurement,
-    worker: Option<Worker>,
+    worker: Option<DisplayWorker>,
     /// What the worker was last asked to build, so that a move alone asks for nothing.
     root_builds: combine::BuildList,
     nested_builds: combine::BuildList,
-    nested_worker: Option<Worker>,
+    nested_worker: Option<DisplayWorker>,
     modifier_worker: Option<Worker>,
     modifier_request: u64,
     pending_modifier: Option<finish::PendingModifier>,
@@ -489,8 +491,8 @@ impl State {
         self.shown_hole_face = None;
         self.failures.clear();
         self.preparing_stl = None;
-        self.root_builds.submitted = None;
-        self.nested_builds.submitted = None;
+        self.root_builds.clear();
+        self.nested_builds.clear();
     }
 
     fn drag_begin(&mut self) {
@@ -601,6 +603,13 @@ impl State {
         (built.revision == self.root_builds.revision).then_some(built)
     }
 
+    fn sync_build_drag(&self) {
+        let dragging = !self.accepts_commands();
+        for worker in [&self.worker, &self.nested_worker].into_iter().flatten() {
+            worker.set_dragging(dragging);
+        }
+    }
+
     fn accepts_commands(&self) -> bool {
         self.drag.is_none() && !self.editor.as_ref().is_some_and(|e| e.drag.is_some())
     }
@@ -684,12 +693,6 @@ fn show_number(v: f64) -> String {
 fn read_number(text: &str) -> Option<f64> {
     let v: f64 = text.trim().replace(',', ".").parse().ok()?;
     v.is_finite().then_some(v)
-}
-
-/// The measure line of the properties panel: the shape's size in its own frame and its volume.
-fn measure_text(shape: &Shape) -> String {
-    let size = shape.size().map(show_number);
-    format!("{} x {} x {} mm, volume {} mm3", size[0], size[1], size[2], show_number(shape.volume().round()))
 }
 
 fn launch_path(mut args: impl Iterator<Item = std::ffi::OsString>) -> Option<PathBuf> {
@@ -842,8 +845,10 @@ fn commit_field(doc: &mut Document, id: ItemId, field: Field, shown: &str, text:
     (text != shown).then(|| apply_field(doc, id, field, text))
 }
 
+fn display_worker() -> DisplayWorker { DisplayWorker::new(SignalToUI::set_ui_signal) }
+
 fn build_worker() -> Worker {
-    Worker::new(Box::new(MeshEngine::new()), Box::new(SignalToUI::set_ui_signal))
+    Worker::new(Box::new(MeshEngine::for_command()), Box::new(SignalToUI::set_ui_signal))
 }
 
 fn view_mesh(mesh: &Mesh) -> MeshData {
@@ -920,16 +925,23 @@ impl App {
                 s.editor = None;
             }
         }
+        s.sync_build_drag();
         if let Some(mut job) = s.next_job() {
             // Successful modifier validation already supplied the new root's mesh.
-            job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current));
+            job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current && (b.mesh.exact || s.root_builds.finalized.contains(id))));
             if let Some(worker) = &s.worker {
+                s.root_builds.mark_pending(&job, worker.refines());
                 worker.submit(job);
             }
         }
-        if let Some(job) = s.nested_job() {
+        if let Some(mut job) = s.nested_job() {
+            job.bodies.retain(|(id, _)| !s.nested_builds.finalized.contains(id));
             if !job.bodies.is_empty() || s.nested_worker.is_some() {
-                s.nested_worker.get_or_insert_with(build_worker).submit(job);
+                let dragging = !s.accepts_commands();
+                let worker = s.nested_worker.get_or_insert_with(display_worker);
+                worker.set_dragging(dragging);
+                s.nested_builds.mark_pending(&job, worker.refines());
+                worker.submit(job);
             }
         }
         if s.pending_modifier.as_ref().is_some_and(|pending| !pending.current(s)) {
@@ -1044,17 +1056,29 @@ impl App {
         }
         let mut failures = Vec::new();
         let mut changed = false;
-        if let Some(built) = self.s.worker.as_ref().and_then(Worker::poll).and_then(|b| self.s.current_result(b)) {
-            self.ui.solid_viewport(cx, ids!(viewport)).frame_additions(std::mem::take(&mut self.s.added));
+        while let Some((built, final_answer)) = self.s.worker.as_ref().and_then(DisplayWorker::poll) {
+            let Some(built) = self.s.current_result(built) else { continue };
+            let mut ready = Vec::new();
+            self.s.added.retain(|id| {
+                if built.bodies.iter().any(|(built_id, _)| built_id == id) || self.s.bodies.get(id).is_some_and(|b| b.current) {
+                    ready.push(*id);
+                    false
+                } else {
+                    self.s.doc.item(*id).is_some()
+                }
+            });
+            self.ui.solid_viewport(cx, ids!(viewport)).frame_additions(ready);
             for (id, result) in built.bodies {
+                if final_answer { self.s.root_builds.finish(id); }
                 failures.extend(self.s.accept_body(id, result));
             }
             self.show_scene(cx);
             changed = true;
         }
-        if let Some(built) = self.s.nested_worker.as_ref().and_then(Worker::poll) {
+        while let Some((built, final_answer)) = self.s.nested_worker.as_ref().and_then(DisplayWorker::poll) {
             if built.revision == self.s.nested_builds.revision {
                 for (id, result) in built.bodies {
+                    if final_answer { self.s.nested_builds.finish(id); }
                     failures.extend(self.s.accept_measure(id, result));
                 }
                 changed = true;
@@ -1721,7 +1745,7 @@ impl App {
 
 impl MatchEvent for App {
     fn handle_startup(&mut self, cx: &mut Cx) {
-        self.s.worker = Some(build_worker());
+        self.s.worker = Some(display_worker());
         // A path on the command line: open it, or start a new document that saves there.
         let path = launch_path(std::env::args_os().skip(1));
         match path {
@@ -1894,7 +1918,7 @@ impl MatchEvent for App {
                     self.command(cx, Command::Part(None, additive));
                 }
                 ViewportAction::Pick { id, additive } => { self.command(cx, Command::Pick(id, additive)); }
-                ViewportAction::DragBegin => self.s.drag_begin(),
+                ViewportAction::DragBegin => { self.s.drag_begin(); self.s.sync_build_drag(); }
                 ViewportAction::MoveBy { delta } => self.drag_move(cx, delta),
                 ViewportAction::RotateBy { axis, degrees } => self.drag_rotate(cx, axis, degrees),
                 ViewportAction::DragEnd => self.drag_end(cx),
@@ -1925,7 +1949,7 @@ impl MatchEvent for App {
                 }
                 ViewportAction::SketchHover { point, .. } => self.hover_sketch(cx, point),
                 ViewportAction::LabelClick { id, additive, plane_hit } => self.pick_label(cx, id, additive, plane_hit),
-                ViewportAction::SketchDragBegin { index } => self.s.begin_point_drag(index),
+                ViewportAction::SketchDragBegin { index } => { self.s.begin_point_drag(index); self.s.sync_build_drag(); }
                 ViewportAction::SketchDrag { point, .. } => {
                     if let Some(message) = self.s.preview_point_drag(point) {
                         self.status(cx, &message);
@@ -1934,7 +1958,9 @@ impl MatchEvent for App {
                     }
                 }
                 ViewportAction::SketchDragEnd => {
-                    if let Some(message) = self.s.end_point_drag() {
+                    let message = self.s.end_point_drag();
+                    self.s.sync_build_drag();
+                    if let Some(message) = message {
                         self.status(cx, &message);
                         self.document_changed(cx);
                     }
@@ -2237,6 +2263,8 @@ mod tests {
         let f = app.s.selection[0];
         assert!(app.ui.widget(&cx, ids!(colour_row)).visible());
         assert!(app.ui.widget(&cx, ids!(both_sides)).visible());
+        app.s.accept_body(f, solid_engine::Engine::build(&mut MeshEngine::new(), &app.s.doc.solid_of(f).unwrap()));
+        app.refresh_measure(&mut cx);
         assert!(app.ui.label(&cx, ids!(measure)).text().contains("480 mm3"));
         field(&mut cx, &mut app, ids!(param0), "-12");
         let both = app.ui.check_box(&cx, ids!(both_sides));
@@ -2348,7 +2376,7 @@ mod tests {
         let path = std::env::temp_dir().join(format!("solid-deep-controller-{}.solid", std::process::id()));
         std::fs::write(&path, json).unwrap();
         let (mut cx, mut app) = widget_tree_without_a_window();
-        app.s.worker = Some(build_worker());
+        app.s.worker = Some(display_worker());
         app.open_from(&mut cx, path.clone());
         wait_for_file(&mut cx, &mut app);
         assert_eq!(app.s.tree_rows().len(), 2001);
@@ -2699,10 +2727,14 @@ mod tests {
 
     #[test]
     fn the_measure_line_is_exact() {
-        let cylinder = Shape::Cylinder { radius: 22.5, height: 40.0 };
-        assert_eq!(measure_text(&cylinder), "45 x 40 x 45 mm, volume 63617 mm3");
-        let default_cylinder = Shape::default_of(ShapeKind::Cylinder);
-        assert_eq!(measure_text(&default_cylinder), "30 x 40 x 30 mm, volume 28274 mm3");
+        use solid_engine::Engine;
+        let mut s = State::default();
+        let id=s.doc.add(ShapeKind::Cylinder);
+        for (r,line) in [(22.5,"45 x 40 x 45 mm, volume 63617.251 mm3"),(15.,"30 x 40 x 30 mm, volume 28274.334 mm3")] {
+            s.doc.set_shape(id, Shape::Cylinder{radius:r,height:40.});
+            s.accept_body(id,MeshEngine::new().build(&s.doc.solid_of(id).unwrap()));
+            assert_eq!(s.measure(s.doc.item(id).unwrap()), line);
+        }
     }
 
     #[test]

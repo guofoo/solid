@@ -129,7 +129,7 @@ list_names() {
 }
 
 measure() {
-    rc ui find q='role=static_text text~=volume' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
+    rc ui find q='role=static_text text~=volume' | grep -v 'checking exact geometry' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
 }
 
 status_text() {
@@ -264,7 +264,7 @@ press Cylinder
 expect "the object list" "Box 1, Cylinder 1" list_names
 expect_cylinder "Cylinder 1" 15 55 0
 expect_field 4 "position Y" 20
-expect "the measure line" "30 x 40 x 30 mm, volume 28274 mm3" measure
+expect "the measure line" "30 x 40 x 30 mm, volume 28274.334 mm3" measure
 frame added
 step "1 add a cylinder: Cylinder 1, radius 15, at X 55 beside the box"
 
@@ -292,9 +292,9 @@ STEP="3 change the radius"
 type_field 1 22.5
 rc key c=ReturnKey wait=1 >/dev/null || fail "pressing Return"
 expect_cylinder "Cylinder 1" 22.5 23 90
-expect "the measure line" "45 x 40 x 45 mm, volume 63617 mm3" measure
+expect "the measure line" "45 x 40 x 45 mm, volume 63617.251 mm3" measure
 frame radius
-step "3 type radius 22.5: the size reads 45 x 40 x 45 mm, volume 63617 mm3"
+step "3 type radius 22.5: the size reads 45 x 40 x 45 mm, volume 63617.251 mm3"
 
 STEP="4 undo three times"
 press Undo
@@ -314,7 +314,7 @@ press Redo
 expect_cylinder "Cylinder 1" 15 23 90
 press Redo
 expect_cylinder "Cylinder 1" 22.5 23 90
-expect "the measure line" "45 x 40 x 45 mm, volume 63617 mm3" measure
+expect "the measure line" "45 x 40 x 45 mm, volume 63617.251 mm3" measure
 frame redone
 step "4 redo three times: X 23, rotation 90, radius 22.5 again"
 
@@ -346,7 +346,7 @@ expect_field 4 "position Y" 20
 expect_field 5 "position Z" 0
 expect_field 7 "rotation Y" 0
 expect_field 8 "rotation Z" 0
-expect "the measure line" "45 x 40 x 45 mm, volume 63617 mm3" measure
+expect "the measure line" "45 x 40 x 45 mm, volume 63617.251 mm3" measure
 press "Box 1"
 expect_field 0 name "Box 1"
 expect_field 1 width 40

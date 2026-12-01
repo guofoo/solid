@@ -52,10 +52,10 @@
 #     Bounds X -50..-30, Y 0..40, Z -10..10: 20 x 40 x 20.
 #   Boss: a circle of radius 10 on Top at X 60, extruded 20 up with a draft of 5 degrees: the top's
 #     radius is 10 - 20 tan 5 = 8.250; a frustum of 20 pi / 3 (100 + 82.502 + 68.066) = 5247.895,
-#     about 5241 for the 72-sided polygon; the engine reports 5240.312 (checked to within 2).
+#     checked against the exact body (within 2).
 #     Draft 45 would close the outline after 10 mm: refused, the body kept as it was.
-#   STL: X -50..70, Y -2..40, Z -10..10: 120 x 42 x 20; enclosed 824.788 + 7922.145 + 5240.312 =
-#     13987.245, checked to within 1%.
+#   STL: X -50..70, Y -2..40, Z -10..10: 120 x 42 x 20; enclosed 824.788 + 7922.145 + 5247.895 =
+#     13994.828, checked to within 1%.
 
 set -u
 
@@ -322,7 +322,7 @@ tree() {
 
 # The measure line of the properties panel (the one that ends in mm3).
 measure() {
-    rc ui find q='role=static_text text~=mm3' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
+    rc ui find q='role=static_text text~=mm3' | grep -v 'checking exact geometry' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
 }
 
 # The volume the measure line gives, exact ("volume 6480 mm3") or from a mesh ("about 9413 mm3").
@@ -343,7 +343,7 @@ expect_volume_near() {
 }
 
 expect_size() {
-    expect "the size in the measure line" "$1" sh -c "\"$REMOTE\" $PID ui find q='role=static_text text~=mm3' | sed -n 's/^#[0-9a-f]* static_text \"\\([^,]*\\),.*/\\1/p' | head -n 1"
+    expect "the size in the measure line" "$1" sh -c "\"$REMOTE\" $PID ui find q='role=static_text text~=mm3' | grep -v 'checking exact geometry' | sed -n 's/^#[0-9a-f]* static_text \"\\([^,]*\\),.*/\\1/p' | head -n 1"
 }
 
 frame() {
@@ -472,7 +472,8 @@ expect_outlines() {
 V_HANDLE=699.284
 V_HANDLE30=824.788
 V_FUNNEL=7922.145
-V_BOSS=5240.312
+V_BOSS=5247.895
+if [ "${SOLID_ENGINE:-}" = mesh ]; then V_BOSS=5240.312; fi
 V_ALL=$(awk -v a="$V_HANDLE30" -v b="$V_FUNNEL" -v c="$V_BOSS" 'BEGIN { printf "%.3f", a + b + c }')
 PATH_ROWS="Horizontal: Line 1, Vertical: Line 2, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Fix: Point 1"
 PATH_DIMS="Fix: Point 3, Length 1 = 20 mm"

@@ -1,0 +1,734 @@
+use solid_engine::*;
+use std::f64::consts::PI;
+
+fn block() -> Solid {
+    Solid::Box {
+        size: [20., 12., 16.],
+    }
+}
+fn cylinder() -> Solid {
+    Solid::Cylinder {
+        radius: 3.,
+        top_radius: 3.,
+        height: 20.,
+    }
+}
+fn placed(solid: Solid, position: P3) -> Solid {
+    Solid::Placed {
+        solid: Box::new(solid),
+        position,
+        rotation: [0.; 3],
+    }
+}
+fn profile(outline: Outline) -> Profile {
+    Profile {
+        outlines: vec![outline],
+    }
+}
+
+#[test]
+fn the_ten_trial_bodies_have_the_measures_of_their_analytic_surfaces() {
+    let edge = vec![[0., 6., 8.]];
+    let corner = 1. - PI / 4.;
+    let core_area = 2. * (18. * 10. + 18. * 14. + 10. * 14.);
+    let ring = profile(Outline::Rect {
+        center: [3.5, 3.],
+        size: [3., 6.],
+    });
+    let l = profile(Outline::Path {
+        start: [0., 0.],
+        segments: [[8., 0.], [8., 3.], [3., 3.], [3., 7.], [0., 7.]]
+            .map(|to| Segment::Line { to })
+            .to_vec(),
+    });
+    let cases = [
+        (block(), 3840., 1504.),
+        (cylinder(), 180. * PI, 138. * PI),
+        (
+            Solid::Boolean {
+                mode: BoolMode::Difference,
+                a: block().into(),
+                tools: vec![cylinder()],
+            },
+            3840. - 108. * PI,
+            1504. + 54. * PI,
+        ),
+        (
+            Solid::Boolean {
+                mode: BoolMode::Union,
+                a: block().into(),
+                tools: vec![placed(block(), [10., 0., 0.])],
+            },
+            5760.,
+            2064.,
+        ),
+        (
+            Solid::Extrude {
+                profile: l,
+                plane: Plane::Xz,
+                height: 5.,
+                both: false,
+            },
+            180.,
+            222.,
+        ),
+        (
+            Solid::Revolve {
+                profile: ring,
+                plane: Plane::Xy,
+                angle: 360.,
+            },
+            126. * PI,
+            126. * PI,
+        ),
+        (
+            Solid::Fillet {
+                solid: block().into(),
+                radius: 1.,
+                edges: edge.clone(),
+            },
+            3840. - 20. * corner,
+            1504. + 20. * (PI / 2. - 2.) - 2. * corner,
+        ),
+        (
+            Solid::Fillet {
+                solid: block().into(),
+                radius: 1.,
+                edges: vec![],
+            },
+            2520. + core_area + 42. * PI + 4. * PI / 3.,
+            core_area + 84. * PI + 4. * PI,
+        ),
+        (
+            Solid::Chamfer {
+                solid: block().into(),
+                size: 1.,
+                edges: edge,
+            },
+            3830.,
+            1504. + 20. * (2_f64.sqrt() - 2.) - 1.,
+        ),
+        (
+            Solid::Shell {
+                solid: block().into(),
+                thickness: 1.,
+                open: Some(FacePick {
+                    point: [0., 6., 0.],
+                    normal: [0., 1., 0.],
+                }),
+            },
+            1068.,
+            2208.,
+        ),
+    ];
+    let mut engine = MeshEngine::new();
+    for (solid, v, a) in cases {
+        let mesh = engine.build(&solid).unwrap();
+        assert!(mesh.exact, "{solid:?} used fallback");
+        assert!(
+            (mesh.volume - v).abs() < v * 1e-6 && (mesh.area - a).abs() < a * 1e-6,
+            "{solid:?} gave volume {} and area {}, expected {v} and {a}",
+            mesh.volume,
+            mesh.area
+        );
+    }
+}
+
+#[test]
+fn a_hole_crossing_the_plate_edge_removes_only_the_material_inside_the_plate() {
+    let mut engine = MeshEngine::new();
+    for (x, remaining) in [
+        (5., 100. - 2. * PI),
+        (4., 100. - 4. * PI + (4. * PI / 3. - 3_f64.sqrt())),
+    ] {
+        let p = Profile {
+            outlines: vec![
+                Outline::Rect {
+                    center: [0.; 2],
+                    size: [10.; 2],
+                },
+                Outline::Circle {
+                    center: [x, 0.],
+                    radius: 2.,
+                },
+            ],
+        };
+        let solid = Solid::Extrude {
+            profile: p,
+            plane: Plane::Xy,
+            height: 3.,
+            both: false,
+        };
+        let mesh = engine.build(&solid).unwrap();
+        assert!(
+            mesh.exact && (mesh.volume - 3. * remaining).abs() < 1e-4,
+            "{x}: {}, exact {}",
+            mesh.volume,
+            mesh.exact
+        );
+        assert!(MeshEngine::mesh_only().build(&solid).is_err());
+    }
+}
+
+#[test]
+fn cylinder_picks_belong_to_two_rims_two_caps_and_one_wall() {
+    let mesh = MeshEngine::new().build(&cylinder()).unwrap();
+    assert!(mesh.exact);
+    assert_eq!(mesh.face_info.len(), 3);
+    assert_eq!(
+        mesh.face_info.iter().filter(|f| f.normal.is_none()).count(),
+        1
+    );
+    assert_eq!(mesh.edge_info.len(), 2);
+    assert_eq!(mesh.face_of.len(), mesh.indices.len() / 3);
+    assert_eq!(mesh.edge_of.len(), mesh.edges.len());
+    for edge in &mesh.edge_info {
+        assert!(edge.closed && (edge.length - 6. * PI).abs() < 1e-5);
+    }
+    let rounded = MeshEngine::new()
+        .build(&Solid::Fillet {
+            solid: block().into(),
+            radius: 1.,
+            edges: vec![],
+        })
+        .unwrap();
+    assert!(rounded.exact && rounded.edge_info.is_empty());
+    assert_eq!(rounded.face_info.len(), 26);
+}
+
+#[test]
+fn intersecting_drilling_reflecting_and_repeating_keep_their_measures_and_frames() {
+    let axis = [[12., 10.], [12., 18.]];
+    let cases = [
+        (
+            Solid::Boolean {
+                mode: BoolMode::Intersection,
+                a: block().into(),
+                tools: vec![placed(block(), [10., 0., 0.])],
+            },
+            1920.,
+            [5., 0., 0.],
+        ),
+        (
+            Solid::Hole {
+                solid: block().into(),
+                diameter: 6.,
+                depth: None,
+                at: FacePick {
+                    point: [0., 6., 0.],
+                    normal: [0., 1., 0.],
+                },
+            },
+            3840. - 108. * PI,
+            [0.; 3],
+        ),
+        (
+            Solid::Mirror {
+                solid: block().into(),
+                plane: Plane3::Yz,
+                offset: 20.,
+                keep: false,
+            },
+            3840.,
+            [40., 0., 0.],
+        ),
+        (
+            Solid::Pattern {
+                solid: block().into(),
+                step: PatternStep::Linear([25., 0., 0.]),
+                count: 3,
+            },
+            11520.,
+            [25., 0., 0.],
+        ),
+        (
+            Solid::RevolveAbout {
+                profile: profile(Outline::Rect {
+                    center: [15.5, 13.],
+                    size: [3., 6.],
+                }),
+                plane: Plane::Xy,
+                axis,
+                angle: 360.,
+            },
+            126. * PI,
+            [12., 13., 0.],
+        ),
+        (
+            Solid::Cylinder {
+                radius: 4.,
+                top_radius: 2.,
+                height: 6.,
+            },
+            56. * PI,
+            [0., -9. / 14., 0.],
+        ),
+    ];
+    for (solid, volume, centre) in cases {
+        let mesh = MeshEngine::new().build(&solid).unwrap();
+        assert!(
+            mesh.exact && (mesh.volume - volume).abs() < volume * 1e-6,
+            "{solid:?}: {}, exact {}",
+            mesh.volume,
+            mesh.exact
+        );
+        for i in 0..3 {
+            assert!(
+                (mesh.centre[i] - centre[i]).abs() < 1e-5,
+                "{solid:?}: {:?}",
+                mesh.centre
+            );
+        }
+    }
+}
+
+#[test]
+fn an_unsupported_input_rebuilds_the_whole_combination_on_the_mesh_backend() {
+    let solid = Solid::Boolean {
+        mode: BoolMode::Union,
+        a: block().into(),
+        tools: vec![placed(
+            Solid::Torus {
+                radius: 5.,
+                tube: 1.,
+            },
+            [25., 0., 0.],
+        )],
+    };
+    let fallback = MeshEngine::new().build(&solid).unwrap();
+    let mesh = MeshEngine::mesh_only().build(&solid).unwrap();
+    assert!(!fallback.exact && fallback.volume == mesh.volume);
+    assert_eq!(fallback.indices, mesh.indices);
+}
+
+#[test]
+fn the_environment_switch_returns_the_original_faceted_cylinder() {
+    const NAME: &str = "the_environment_switch_returns_the_original_faceted_cylinder";
+    if std::env::var_os("SOLID_ENGINE").is_some_and(|s| s == "mesh") {
+        let m = MeshEngine::new().build(&cylinder()).unwrap();
+        let expected = 36. * (2. * PI / 72.).sin() * 9. * 20.;
+        assert!(!m.exact && (m.volume - expected).abs() < 1e-8);
+        return;
+    }
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", NAME])
+        .env("SOLID_ENGINE", "mesh")
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
+
+#[test]
+fn the_stored_top_front_pick_still_finishes_the_same_edge_after_widening_the_box() {
+    for width in [20., 24.] {
+        let solid = Solid::Fillet {
+            solid: Solid::Box {
+                size: [width, 12., 16.],
+            }
+            .into(),
+            radius: 1.,
+            edges: vec![[0., 6., 8.]],
+        };
+        let mesh = MeshEngine::new().build(&solid).unwrap();
+        assert!(mesh.exact && (mesh.volume - width * (12. * 16. - 1. + PI / 4.)).abs() < 1e-5);
+        assert_eq!(
+            mesh.face_info.iter().filter(|f| f.normal.is_none()).count(),
+            1
+        );
+    }
+}
+
+#[test]
+fn widening_a_box_changes_the_origin_key_but_preserves_each_primitive_face_role() {
+    use makepad_csg_graph::{
+        self as g,
+        edges::{Face, FaceName, Role},
+        BrepEngine,
+    };
+    let kernel = makepad_csg_brep_model::engine::Engine::default();
+    let mut graph = g::Graph::new();
+    let mut previous = None;
+    for width in [20., 24.] {
+        let root = graph
+            .push(g::Op::Brep {
+                op: g::BrepOp::Box {
+                    size: [width, 12., 16.],
+                },
+                inputs: vec![],
+            })
+            .unwrap();
+        let key = graph.node(root).key;
+        let (edges, faces) = kernel.entities(g::eval::brep_steps(&graph, root)).unwrap();
+        let name = |origin, face| FaceName {
+            origin,
+            role: Role::Named(face),
+        };
+        let named = |role| {
+            faces
+                .iter()
+                .find(|f| f.names.contains(&name(key, role)))
+                .unwrap()
+        };
+        let top = named(Face::Top);
+        assert!(top.normal.unwrap()[1] > 0.999999);
+        let front = named(Face::Front);
+        let edge = edges
+            .iter()
+            .find(|e| e.faces.contains(&top.id) && e.faces.contains(&front.id))
+            .unwrap();
+        assert!((edge.size - width).abs() < 1e-7);
+        if let Some(old) = previous {
+            assert_ne!(old, key);
+            assert!(!faces
+                .iter()
+                .any(|f| f.names.contains(&name(old, Face::Top))));
+        }
+        previous = Some(key);
+    }
+}
+
+#[test]
+fn sweeping_a_normal_line_or_lofting_parallel_copies_preserves_the_exact_section() {
+    let section = ProfileSection {
+        frame: SketchFrame {
+            plane: Plane::Yz,
+            position: [11., 0., 0.],
+            rotation: [0.; 3],
+        },
+        profile: profile(Outline::Circle {
+            center: [0., 2.],
+            radius: 3.,
+        }),
+    };
+    let mut end = section.clone();
+    end.frame.position[0] = 31.;
+    let rail = SweepPath {
+        frame: SketchFrame {
+            plane: Plane::Xy,
+            position: [11., 5., 0.],
+            rotation: [0.; 3],
+        },
+        start: [0.; 2],
+        segments: vec![Segment::Line { to: [20., 0.] }],
+        closed: false,
+    };
+    for solid in [
+        Solid::Loft {
+            sections: vec![section.clone(), end],
+        },
+        Solid::Sweep {
+            profile: Box::new(section),
+            path: Box::new(rail),
+        },
+    ] {
+        let m = MeshEngine::new().build(&solid).unwrap();
+        assert!(
+            m.exact && (m.volume - 180. * PI).abs() < 1e-5,
+            "{solid:?} gave {}",
+            m.volume
+        );
+        for (c, expected) in m.centre.iter().zip([21., 2., 0.]) {
+            assert!((c - expected).abs() < 1e-5);
+        }
+    }
+}
+
+#[test]
+fn a_superseded_rounding_returns_control_and_the_next_body_builds() {
+    use std::time::{Duration, Instant};
+    let solid = Solid::Fillet {
+        solid: block().into(),
+        edges: vec![],
+        radius: 1.,
+    };
+    let mut worst = Duration::ZERO;
+    for _ in 0..8 {
+        let mut engine = MeshEngine::new();
+        let deadline = Instant::now() + Duration::from_millis(10);
+        let result = engine.build_cancellable(&solid, &|| Instant::now() >= deadline);
+        worst = worst.max(Instant::now().saturating_duration_since(deadline));
+        assert_eq!(
+            result.err().map(|e| e.message).as_deref(),
+            Some("Build cancelled.")
+        );
+        assert!(engine.build(&block()).unwrap().exact);
+    }
+    eprintln!("Longest observed delay after superseding a build: {worst:?}");
+}
+
+#[test]
+fn extruding_nested_outlines_subtracts_the_hole_and_puts_its_island_back() {
+    let section = Profile {
+        outlines: vec![
+            Outline::Circle {
+                center: [0.; 2],
+                radius: 3.,
+            },
+            Outline::Rect {
+                center: [0.; 2],
+                size: [20.; 2],
+            },
+            Outline::Circle {
+                center: [0.; 2],
+                radius: 1.,
+            },
+        ],
+    };
+    let solid = Solid::Extrude {
+        profile: section,
+        plane: Plane::Xz,
+        height: 5.,
+        both: false,
+    };
+    let mesh = MeshEngine::new().build(&solid).unwrap();
+    assert!(mesh.exact && (mesh.volume - (400. - 8. * PI) * 5.).abs() < 1e-4);
+}
+
+#[test]
+fn a_ball_pointed_cone_and_nearly_horn_torus_keep_their_true_faces_and_outward_normals() {
+    for (solid, volume, faces, rims) in [
+        (Solid::Sphere { radius: 3. }, 36. * PI, 1, 0),
+        (
+            Solid::Cylinder {
+                radius: 3.,
+                top_radius: 0.,
+                height: 6.,
+            },
+            18. * PI,
+            2,
+            1,
+        ),
+        (
+            Solid::Torus {
+                radius: 5.,
+                tube: 4.99,
+            },
+            10. * PI * PI * 4.99 * 4.99,
+            1,
+            0,
+        ),
+    ] {
+        let mesh = MeshEngine::new()
+            .build(&placed(solid, [2., 3., 4.]))
+            .unwrap();
+        assert!(mesh.exact && (mesh.volume - volume).abs() < 1e-5 * volume);
+        assert_eq!((mesh.face_info.len(), mesh.edge_info.len()), (faces, rims));
+        for tri in mesh.indices.chunks_exact(3) {
+            let [a, b, c] = [tri[0], tri[1], tri[2]].map(|i| mesh.positions[i as usize]);
+            let u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+            let v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+            let cross = [
+                u[1] * v[2] - u[2] * v[1],
+                u[2] * v[0] - u[0] * v[2],
+                u[0] * v[1] - u[1] * v[0],
+            ];
+            for &i in tri {
+                assert!(
+                    cross
+                        .iter()
+                        .zip(mesh.normals[i as usize])
+                        .map(|(a, b)| a * b)
+                        .sum::<f32>()
+                        > 0.
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn drafting_a_circle_gives_the_frustum_between_the_two_exact_radii() {
+    let h: f64 = 20.;
+    let r: f64 = 10.;
+    let t = r - h * 5_f64.to_radians().tan();
+    for plane in [Plane::Xy, Plane::Xz, Plane::Yz] {
+        for height in [h, -h] {
+            for both in [true, false] {
+                let m = MeshEngine::new()
+                    .build(&Solid::DraftedExtrude {
+                        profile: profile(Outline::Circle {
+                            center: [7., 13.],
+                            radius: r,
+                        }),
+                        plane,
+                        height,
+                        both,
+                        draft: 5.,
+                    })
+                    .unwrap();
+                let volume = PI * h * (r * r + r * t + t * t) / 3.;
+                assert!(m.exact && (m.volume - volume).abs() < 1e-4);
+                let z = height
+                    * ((r * r + 2. * r * t + 3. * t * t) / (4. * (r * r + r * t + t * t))
+                        - if both { 0.5 } else { 0. });
+                let (u, v, n) = plane_axes(plane);
+                for i in 0..3 {
+                    assert!((m.centre[i] - (7. * u[i] + 13. * v[i] + z * n[i])).abs() < 1e-5);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn lofting_two_similar_rectangles_encloses_a_pyramidal_frustum() {
+    let a = ProfileSection {
+        frame: SketchFrame {
+            plane: Plane::Yz,
+            position: [10., 0., 0.],
+            rotation: [0.; 3],
+        },
+        profile: profile(Outline::Rect {
+            center: [2., 4.],
+            size: [8., 4.],
+        }),
+    };
+    let mut b = a.clone();
+    b.frame.position[0] += 6.;
+    b.profile = profile(Outline::Rect {
+        center: [2., 4.],
+        size: [4., 2.],
+    });
+    let mesh = MeshEngine::new()
+        .build(&Solid::Loft {
+            sections: vec![a, b],
+        })
+        .unwrap();
+    assert!(mesh.exact && (mesh.volume - 112.).abs() < 1e-5);
+    assert_eq!(mesh.face_info.len(), 6);
+}
+
+#[test]
+fn a_display_job_publishes_its_preview_before_refining_after_quiet() {
+    use std::time::{Duration, Instant};
+    let start = Instant::now();
+    let (tx, rx) = std::sync::mpsc::channel();
+    let worker = DisplayWorker::new(move || {
+        let _ = tx.send(());
+    });
+    worker.submit(Job {
+        revision: 1,
+        bodies: vec![(3, cylinder())],
+    });
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    let (preview, first) = worker.poll().unwrap();
+    assert!(!first && !preview.bodies[0].1.as_ref().unwrap().exact);
+    worker.submit(Job {
+        revision: 2,
+        bodies: vec![(4, block())],
+    });
+    let mut phases = Vec::new();
+    while phases.len() < 2 {
+        rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        while let Some((reply, finalized)) = worker.poll() {
+            assert_eq!(reply.revision, 2);
+            assert_eq!(reply.bodies[0].1.as_ref().unwrap().exact, finalized);
+            phases.push(finalized);
+        }
+    }
+    assert_eq!(phases, [false, true]);
+    assert!(start.elapsed() >= Duration::from_millis(200));
+}
+
+#[test]
+fn opening_a_busy_window_cannot_finish_refinement_before_it_consumes_the_preview() {
+    use std::time::Duration;
+    let (tx, rx) = std::sync::mpsc::channel();
+    let worker = DisplayWorker::new(move || { let _ = tx.send(()); });
+    worker.submit(Job { revision: 1, bodies: vec![(1, block())] });
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
+    assert!(!worker.poll().unwrap().1);
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    assert!(worker.poll().unwrap().1);
+}
+
+#[test]
+fn a_drag_can_pause_without_starting_exact_work_and_a_crossing_hole_never_reports_a_preview_error()
+{
+    use std::time::Duration;
+    let (tx, rx) = std::sync::mpsc::channel();
+    let worker = DisplayWorker::new(move || {
+        let _ = tx.send(());
+    });
+    worker.set_dragging(true);
+    let notch = Solid::Extrude {
+        profile: Profile {
+            outlines: vec![
+                Outline::Rect {
+                    center: [0.; 2],
+                    size: [10.; 2],
+                },
+                Outline::Circle {
+                    center: [5., 0.],
+                    radius: 2.,
+                },
+            ],
+        },
+        plane: Plane::Xy,
+        height: 3.,
+        both: false,
+    };
+    worker.submit(Job {
+        revision: 1,
+        bodies: vec![(1, notch)],
+    });
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    let (preview, final_answer) = worker.poll().unwrap();
+    assert!(!final_answer && preview.bodies.is_empty());
+    assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
+    worker.set_dragging(false);
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    let (finalized, final_answer) = worker.poll().unwrap();
+    assert!(final_answer && finalized.bodies[0].1.as_ref().unwrap().exact);
+}
+
+#[test]
+fn an_unsupported_recipe_keeps_the_same_preview_allocation_when_it_becomes_final() {
+    use std::time::Duration;
+    let (tx, rx) = std::sync::mpsc::channel();
+    let worker = DisplayWorker::new(move || {
+        let _ = tx.send(());
+    });
+    let body = Solid::Boolean {
+        mode: BoolMode::Union,
+        a: block().into(),
+        tools: vec![placed(Solid::Sphere { radius: 2. }, [20., 0., 0.])],
+    };
+    worker.submit(Job {
+        revision: 1,
+        bodies: vec![(1, body)],
+    });
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    let (p, done) = worker.poll().unwrap();
+    assert!(!done);
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    let (r, done) = worker.poll().unwrap();
+    assert!(done);
+    assert!(std::sync::Arc::ptr_eq(
+        p.bodies[0].1.as_ref().unwrap(),
+        r.bodies[0].1.as_ref().unwrap()
+    ));
+}
+
+#[test]
+fn a_hole_pattern_projects_its_seed_and_drills_each_copy_into_the_original_face() {
+    let top = |x| FacePick { point: [x, 5., 0.], normal: [0., 1., 0.] };
+    let recipe = |picks| Solid::Holes {
+        solid: Box::new(block()), diameter: 2., depth: None, seed: top(-3.), picks,
+    };
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&recipe(vec![top(-3.), top(3.)])).unwrap();
+    assert!(mesh.exact);
+    assert!((mesh.volume - (3840. - 24. * PI)).abs() < 1e-5);
+    let off_body = engine.build(&recipe(vec![top(-3.), top(30.)])).unwrap_err();
+    assert!(off_body.message.contains("Hole copy 2"), "{}", off_body.message);
+}
+
+#[test]
+fn a_preview_edge_on_a_smooth_cylinder_wall_does_not_jump_to_a_distant_rim() {
+    let mesh = MeshEngine::new().build(&cylinder()).unwrap();
+    assert!(mesh.exact);
+    assert!(mesh.edge_at([3., 0., 0.]).is_none());
+    assert!(mesh.edge_at([3., 10., 0.]).is_some());
+}

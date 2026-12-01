@@ -213,7 +213,7 @@ tree() {
 
 # The measure line of the properties panel (the one that ends in mm3).
 measure() {
-    rc ui find q='role=static_text text~=mm3' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
+    rc ui find q='role=static_text text~=mm3' | grep -v 'checking exact geometry' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
 }
 
 # The volume the measure line gives, exact ("volume 6480 mm3") or from a mesh ("about 9413 mm3").
@@ -464,8 +464,12 @@ step "opening version 9 restores five whole drilled plates"
 start_app "$ROOT/samples/flange.solid"
 press "Pattern 1"
 expect "shipped bolt circle parameters" "Y|0|0|0|360|8" fields 1 6
-# Eight radius-5, height-30 cylinders with the mesh backend's 72 facets.
-expect_volume_near 18825.64 1
+# Eight radius-5, height-30 cylinders give 6000 pi.
+if [ "${SOLID_ENGINE:-}" = mesh ]; then
+    expect_volume_near 18825.64 1
+else
+    expect_volume_near 18849.556 1
+fi
 press "Mirror 1"
 expect_volume_near 8000 1
 press "Union 1"

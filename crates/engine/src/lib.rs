@@ -10,6 +10,7 @@
 #![forbid(unsafe_code)]
 
 mod display;
+mod exact;
 mod finish;
 mod mesh_engine;
 mod sections;
@@ -21,6 +22,8 @@ mod sketch;
 mod stl;
 mod topology;
 mod worker;
+mod display_worker;
+pub use display_worker::DisplayWorker;
 
 #[cfg(test)]
 mod tests;
@@ -157,6 +160,10 @@ pub struct FaceInfo {
 /// creases so flat faces shade flat and round faces shade smooth).
 #[derive(Clone, Debug)]
 pub struct Mesh {
+    /// True when this entire recipe was evaluated by the exact kernel.
+    pub exact: bool,
+    // STL checks rounding against the unrounded tessellation of an exact body.
+    pub(crate) tessellated_volume: Option<f64>,
     /// One per vertex.
     pub positions: Vec<[f32; 3]>,
     /// One unit normal per vertex, pointing out of the body.

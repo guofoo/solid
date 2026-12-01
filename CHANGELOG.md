@@ -2,6 +2,19 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.6 Exact (2026-12-01)
+
+Edit a size or a sketch and the usual mesh appears first. After 200 ms of quiet, a second worker builds the exact body. The measure line says “checking exact geometry” until it settles. The picture, selectable parts and properties update together. Keep editing and the worker drops the superseded result.
+
+- A cylinder of radius 3 mm and height 20 mm reads 565.487 mm³. Rounding all twelve edges of a 20 × 12 × 16 mm box at 1 mm gives 3800.136 mm³. A 1 mm shell with its top open leaves 1068 mm³. Exact volume, area and centre show up to three decimal places.
+- A cylinder wall is one selectable face with two rims. Shaded Edges leaves smooth joins clear. A circular hole crossing the side of a rectangular sketch extrudes as a notch. A hole that only touches from inside explains how to fix the zero-thickness wall.
+- A preview stays on screen if the exact operation fails or times out. Set `SOLID_ENGINE=mesh` to keep using the previous engine everywhere. An interactive STL export started during refinement identifies the preview it used.
+
+**Known problems**
+
+- Combinations containing a ball, a pointed cone or a torus, and patterns or combinations with more than eight copies or tools, use the mesh result. So do curved sweeps, square-to-circle lofts, noncircular drafts, shells on composite bodies and fillets or chamfers directly on a union.
+- A saved pick is still a point. A large edit can move a finish to a different edge. If a kernel operation loops forever, its thread can stay busy until Solid quits. The caller gives up after five seconds.
+
 ## v0.13: Icons (2026-12-01)
 
 - **Find a toolbar command by its icon.** All 70 buttons have a slate-blue icon above

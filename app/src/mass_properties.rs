@@ -6,6 +6,7 @@ use solid_viewport::math::{apply, M34};
 
 #[derive(Clone, Copy)]
 pub(super) struct BodyMeasures {
+    exact: bool,
     size: P3,
     volume: f64,
     area: f64,
@@ -15,6 +16,7 @@ pub(super) struct BodyMeasures {
 impl BodyMeasures {
     pub(super) fn from_mesh(mesh: &Mesh) -> Self {
         Self {
+            exact: mesh.exact,
             size: std::array::from_fn(|i| f64::from(mesh.max[i]) - f64::from(mesh.min[i])),
             volume: mesh.volume,
             area: mesh.area,
@@ -22,19 +24,17 @@ impl BodyMeasures {
         }
     }
 
-    pub(super) fn size_and_volume(self, exact: Option<f64>) -> String {
+    pub(super) fn size_and_volume(self, primitive: bool) -> String {
         let [x, y, z] = self.size.map(show_number);
-        match exact {
-            Some(volume) => format!("{x} x {y} x {z} mm, volume {} mm3", show_number(volume)),
-            None => format!(
-                "{x} x {y} x {z} mm, about {} mm3",
-                show_number(self.volume.round())
-            ),
+        if self.exact || primitive {
+            format!("{x} x {y} x {z} mm, volume {} mm3", show_number(self.volume))
+        } else {
+            format!("{x} x {y} x {z} mm, about {} mm3", show_number(self.volume.round()))
         }
     }
 
     fn area_and_centre(self, world: &M34) -> String {
-        let area = show_number(self.area.round());
+        let area = show_number(if self.exact {self.area} else {self.area.round()});
         let [x, y, z] = apply(world, self.centre).map(show_number);
         format!("area {area} mm2, centre ({x}, {y}, {z})")
     }
@@ -74,7 +74,7 @@ mod tests {
         let measure = app.ui.label(&cx, ids!(measure));
         let mass_note = app.ui.label(&cx, ids!(mass_note));
         let expected = "40 x 20 x 30 mm, volume 24000 mm3";
-        assert_eq!(measure.text(), expected);
+        assert_eq!(measure.text(), "building");
         build(&mut app.s, id);
         app.refresh_measure(&mut cx);
         assert_eq!(measure.text(), expected);
@@ -102,7 +102,7 @@ mod tests {
         app.refresh_panels(&mut cx);
         assert_eq!(
             app.ui.label(&cx, ids!(measure)).text(),
-            "40 x 20 x 30 mm, about 24000 mm3"
+            "40 x 20 x 30 mm, volume 24000 mm3"
         );
         assert_eq!(
             app.ui.label(&cx, ids!(mass_note)).text(),
