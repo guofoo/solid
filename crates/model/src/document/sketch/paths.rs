@@ -1,0 +1,198 @@
+use super::*;
+use solid_engine::{arc_center, Segment, SweepPath};
+use std::collections::{BTreeMap, BTreeSet};
+
+struct Chain {
+    edges: Vec<(CurveId, bool)>, // true when traversed in the stored direction
+    closed: bool,
+}
+
+impl Sketch {
+    // Connected components of loose, endpoint-bearing curves only. A junction
+    // has no unique continuation, so never split it into arbitrary paths.
+    fn chains(&self) -> (Vec<Chain>, bool) {
+        let owned: BTreeSet<_> = self.outlines.iter().flat_map(|(_, v)| v).copied().collect();
+        let edges: BTreeMap<_, _> = self
+            .curves
+            .iter()
+            .filter(|(id, _)| !owned.contains(id))
+            .filter_map(|(id, c)| Some((*id, c.ends()?)))
+            .collect();
+        let mut incident: BTreeMap<PointId, Vec<CurveId>> = BTreeMap::new();
+        for (&id, &(a, b)) in &edges {
+            incident.entry(a).or_default().push(id);
+            incident.entry(b).or_default().push(id);
+        }
+        let mut remaining: BTreeSet<_> = edges.keys().copied().collect();
+        let mut paths = Vec::new();
+        let mut branched = false;
+        while let Some(&seed) = remaining.first() {
+            let mut stack = vec![edges[&seed].0];
+            let mut vertices = BTreeSet::new();
+            while let Some(p) = stack.pop() {
+                if !vertices.insert(p) {
+                    continue;
+                }
+                for id in &incident[&p] {
+                    if remaining.remove(id) {
+                        let (a, b) = edges[id];
+                        stack.push(if a == p { b } else { a });
+                    }
+                }
+            }
+            if vertices.iter().any(|p| incident[p].len() > 2) {
+                branched = true;
+                continue;
+            }
+            let free = vertices.iter().copied().find(|p| incident[p].len() == 1);
+            let start = free.unwrap_or(edges[&seed].0);
+            let mut at = start;
+            let mut previous = None;
+            let mut chain = Vec::new();
+            while let Some(&edge) = incident[&at].iter().find(|&&id| Some(id) != previous) {
+                let (a, b) = edges[&edge];
+                chain.push((edge, a == at));
+                at = if a == at { b } else { a };
+                previous = Some(edge);
+                if at == start {
+                    break;
+                }
+            }
+            paths.push(Chain {
+                edges: chain,
+                closed: free.is_none(),
+            });
+        }
+        (paths, branched)
+    }
+    fn single_chain(&self) -> Result<Chain, String> {
+        let (mut paths, branched) = self.chains();
+        if branched {
+            return Err("A sweep path cannot branch at a shared point.".into());
+        }
+        if paths.len() != 1 {
+            return Err("The path sketch needs exactly one connected path of loose lines or arcs.".into());
+        }
+        Ok(paths.pop().unwrap())
+    }
+
+    pub(crate) fn check_section_input(&self, id: ItemId, feature: &Kind) -> Result<(), String> {
+        match feature {
+            Kind::Sweep { path, .. } if id == *path => self.single_chain().map(|_| ()),
+            Kind::Sweep { .. } if self.outlines.is_empty() => Err("The sweep profile needs a closed outline.".into()),
+            Kind::Loft { .. } if self.outlines.len() != 1 => {
+                Err("Each loft section needs exactly one closed outline.".into())
+            }
+            _ => Ok(()),
+        }
+    }
+
+    pub(super) fn single_path(&self, frame: solid_engine::SketchFrame) -> Result<SweepPath, String> {
+        let chain = self.single_chain()?;
+        let geometry = self.geometry();
+        let mut segments = Vec::with_capacity(chain.edges.len());
+        let mut start = None;
+        for (id, forward) in chain.edges {
+            let (from, segment) = geometry.path_segment(id, forward).map_err(|e| e.message)?;
+            start.get_or_insert(from);
+            segments.push(segment);
+        }
+        Ok(SweepPath {
+            frame,
+            start: start.expect("a chain contains at least one curve"),
+            segments,
+            closed: chain.closed,
+        })
+    }
+}
+
+impl Document {
+    /// Unbranched chains in lowest-curve-ID order. Start at the lowest-ID free
+    /// endpoint; for a cycle take its lowest-ID curve in the stored direction.
+    pub fn sketch_paths(&self, sketch: ItemId) -> Vec<Vec<CurveId>> {
+        self.sketch(sketch)
+            .map(|s| {
+                s.chains()
+                    .0
+                    .into_iter()
+                    .map(|p| p.edges.into_iter().map(|(id, _)| id).collect())
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+    /// Add a continuous chain in one solve and undo step. Corner zero is the
+    /// start; corner i+1 ends segment i. Returning to the start shares that point.
+    pub fn sketch_add_path(
+        &mut self,
+        sketch: ItemId,
+        start: P2,
+        segments: &[Segment],
+        relations: &[DrawRelation],
+    ) -> Result<Vec<CurveId>, String> {
+        if segments.is_empty() {
+            return Err("Draw at least one line or arc for the path.".into());
+        }
+        self.edit_sketch(sketch, None, |s, ids| {
+            let first = ids[0];
+            let mut coordinates = vec![start];
+            coordinates.extend(segments.iter().map(|seg| match seg {
+                Segment::Line { to } | Segment::Arc { to, .. } => *to,
+            }));
+            let last = segments.len();
+            let closes = coordinates[last] == start;
+            let mut shared = vec![None; last + 1];
+            for &rel in relations {
+                if let DrawRelation::Shared(i, id) = rel {
+                    s.point(id)?;
+                    let index = if closes && i == last { 0 } else { i };
+                    let slot = shared.get_mut(index).ok_or("No path endpoint at that index.")?;
+                    if slot.replace(id).is_some_and(|p| p != id) {
+                        return Err("A path joint cannot share two different points.".into());
+                    }
+                }
+            }
+            let mut corners = Vec::with_capacity(last + 1);
+            for (i, &p) in coordinates.iter().enumerate() {
+                let id = if closes && i == last {
+                    corners[0]
+                } else if let Some(id) = shared[i] {
+                    id
+                } else {
+                    s.add_point(p, ids)?
+                };
+                corners.push(id);
+            }
+            let mut edges = Vec::new();
+            for (i, seg) in segments.iter().enumerate() {
+                let (a, b) = (corners[i], corners[i + 1]);
+                let (from, to) = (s.point(a)?, s.point(b)?);
+                if from == to {
+                    return Err("A path segment needs two different endpoints.".into());
+                }
+                let curve = match *seg {
+                    Segment::Line { .. } => Curve::Line { a, b },
+                    Segment::Arc { through, .. } => {
+                        let (center, clockwise) = arc_center(from, through, to).map_err(|e| e.message)?;
+                        Curve::Arc {
+                            center: s.add_point(center, ids)?,
+                            start: a,
+                            end: b,
+                            clockwise,
+                        }
+                    }
+                };
+                edges.push(s.add_curve(curve, ids)?);
+            }
+            if corners.first() != corners.last()
+                && relations
+                    .iter()
+                    .any(|rel| matches!(rel,DrawRelation::Tangent(i,j) if i.abs_diff(*j)!=1))
+            {
+                return Err("Tangency needs two neighbouring path segments.".into());
+            }
+            s.draw_relations(&edges, &corners, relations, first, ids)?;
+            Ok(edges)
+        })
+        .map(|(ids, _)| ids)
+    }
+}

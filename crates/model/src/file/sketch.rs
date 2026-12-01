@@ -274,7 +274,10 @@ pub(super) fn read_feature(tag: &str, entry: &Value, version: u64) -> Result<Kin
             .get("both")
             .and_then(Value::as_bool)
             .ok_or("needs true or false for the extrusion's \"both\" field")?;
-        Ok(Kind::Extrude { sketch, height, both })
+        let draft = if version >= 9 {
+            entry.get("draft").and_then(number).filter(|d| d.abs() < 80.).ok_or("needs a draft angle strictly between -80 and 80 degrees")?
+        } else { 0. };
+        Ok(Kind::Extrude { sketch, height, both, draft })
     } else {
         let angle = entry
             .get("angle")

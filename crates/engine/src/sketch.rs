@@ -306,6 +306,48 @@ fn boundary(outline: &Outline) -> Vec<Boundary> {
     }
 }
 
+impl crate::SweepPath {
+    // Use intersections of successive tangents. The first and last chords then follow the
+    // drawn arc tangents exactly, including at a tangent line/arc join. The deviation from
+    // the circle is bounded by the same angular tessellation as the displayed sketch.
+    pub(crate) fn stations(&self) -> Result<Vec<P2>, BuildError> {
+        let mut points = vec![self.start];
+        let mut drawn = Vec::new();
+        let mut from = self.start;
+        for (i, segment) in self.segments.iter().enumerate() {
+            let to = segment.end();
+            let edge = match *segment {
+                Segment::Line { .. } => Boundary::Line(from, to),
+                Segment::Arc { through, .. } => {
+                    let arc = Arc::through(from, through, to).ok_or_else(|| BuildError::new("The path arc needs three points that are not in a straight line."))?;
+                    let count = tolerance().segments(arc.radius, arc.sweep);
+                    let step = arc.sweep / count as f64;
+                    let radius = arc.radius / (step / 2.).cos();
+                    for j in 0..count {
+                        let angle = arc.start + (j as f64 + 0.5) * step;
+                        points.push([arc.center[0] + radius * angle.cos(), arc.center[1] + radius * angle.sin()]);
+                    }
+                    Boundary::Round(arc)
+                }
+            };
+            // Test the drawn curves as well as the resulting faceted body.
+            if drawn.iter().enumerate().take(i.saturating_sub(1)).any(|(j, other)| {
+                !(self.closed && j == 0 && i + 1 == self.segments.len()) && edge.meets(other)
+            }) {
+                return Err(BuildError::new("The sweep path crosses itself."));
+            }
+            drawn.push(edge);
+            points.push(to);
+            from = to;
+        }
+        if self.closed {
+            if from != self.start { return Err(BuildError::new("The closed path must return to its start.")); }
+            points.pop();
+        }
+        Ok(points)
+    }
+}
+
 impl Boundary {
     fn meets(&self, other: &Self) -> bool {
         let on_arc = |arc: &Arc, p: P2| arc.contains_angle((p[1] - arc.center[1]).atan2(p[0] - arc.center[0]));

@@ -3,7 +3,7 @@
 //! ```json
 //! {
 //!   "format": "solid-document",
-//!   "version": 8,
+//!   "version": 9,
 //!   "units": "mm",
 //!   "next_id": 2,
 //!   "items": [
@@ -29,6 +29,7 @@
 //! Version 7 adds an optional sketch-local axis to a revolve. A drawn path can also retain
 //! its exact through clicks and its explicitly drawn closing line. Version 8 measures a shared
 //! corner angle between outgoing rays. Earlier directed angle values are converted on read.
+//! Version 9 adds sweep, ordered loft sections, and a draft angle on extrusions.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -48,9 +49,9 @@ use std::path::Path;
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 8;
+const VERSION: u64 = 9;
 const UNITS: &str = "mm";
-const MAX_FEATURE_DEPTH: usize = 2048;
+pub(crate) const MAX_FEATURE_DEPTH: usize = 2048;
 
 impl Document {
     fn check_file_ids(&self) -> Result<(), String> {
@@ -73,8 +74,14 @@ impl Document {
             let _ = writeln!(out, "      \"name\": {},", quoted(&item.name));
             match &item.kind {
                 Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s)),
-                Kind::Extrude { sketch, height, both } => {
-                    let _ = writeln!(out, r#"      "extrude": {{"sketch": {sketch}, "height": {height:?}, "both": {both}}},"#);
+                Kind::Extrude { sketch, height, both, draft } => {
+                    let _ = writeln!(out, r#"      "extrude": {{"sketch": {sketch}, "height": {height:?}, "both": {both}, "draft": {draft:?}}},"#);
+                }
+                Kind::Sweep { profile, path } => {
+                    let _ = writeln!(out, r#"      "sweep": {{"profile": {profile}, "path": {path}}},"#);
+                }
+                Kind::Loft { sections } => {
+                    let _ = writeln!(out, r#"      "loft": {{"sections": {sections:?}}},"#);
                 }
                 Kind::Revolve { sketch, angle, axis } => {
                     let axis = axis.map(|id| format!(r#", "axis": {id}"#)).unwrap_or_default();
@@ -238,6 +245,15 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
         items.push(item);
     }
     validate_inputs(&items, &indices)?;
+    for feature in &items {
+        if matches!(feature.kind, Kind::Sweep { .. } | Kind::Loft { .. }) {
+            for id in feature.input_ids() {
+                if let Kind::Sketch(s) = &items[indices[id]].kind {
+                    s.check_section_input(*id, &feature.kind).map_err(|e| damaged(&format!("feature {}: {e}", feature.id)))?;
+                }
+            }
+        }
+    }
     let mut doc = Document::with_items(items, next_id);
     doc.sketch_ids = sketch_ids;
     doc.open_notes = open_notes;
@@ -260,7 +276,7 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
             kind if kind.is_modifier() => Some("modifier"),
             _ => None,
         };
-        if combination && inputs.len() < 2 {
+        if matches!(&item.kind, Kind::Combine { inputs, .. } if inputs.len() < 2) {
             return Err(damaged(&format!("combination {id} needs at least two inputs")));
         }
         for &input in inputs {
@@ -291,7 +307,8 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
             }
             match parents.insert(input, id) {
                 Some(parent) if parent == id => {
-                    return Err(damaged(&format!("combination {id} lists input {input} more than once")));
+                    let label = if combination { "combination" } else { "feature" };
+                    return Err(damaged(&format!("{label} {id} lists input {input} more than once")));
                 }
                 Some(parent) if modifier.is_some() || items[indices[&parent]].kind.is_modifier() => {
                     return Err(damaged(&format!(
@@ -321,7 +338,7 @@ fn validate_depth<'a>(items: &'a [Item], indices: &HashMap<ItemId, usize>, roots
             return Err(damaged(&format!("feature history exceeds the limit of {MAX_FEATURE_DEPTH} nested inputs")));
         }
         visited += 1;
-        pending.extend(item.input_ids().iter().map(|id| (&items[indices[id]], depth + 1)));
+        pending.extend(item.input_ids().map(|id| (&items[indices[id]], depth + 1)));
     }
     if visited != items.len() {
         return Err(damaged("the feature inputs form a cycle"));
@@ -344,7 +361,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         const TAGS: &[(&str, u64)] = &[
             ("shape", 1), ("combine", 2), ("sketch", 3), ("extrude", 3), ("revolve", 3),
             ("fillet", 4), ("chamfer", 4), ("shell", 4), ("hole", 4),
-            ("pattern", 6), ("mirror", 6),
+            ("pattern", 6), ("mirror", 6), ("sweep", 9), ("loft", 9),
         ];
         let mut found = TAGS.iter()
             .filter(|&&(_, since)| since <= version)
@@ -364,6 +381,15 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
                 kind
             }
             "extrude" | "revolve" => sketch::read_feature(tag, value, version)?,
+            "sweep" => Kind::Sweep {
+                profile: value.get("profile").and_then(Value::as_u64).ok_or("needs a sweep profile sketch id")?,
+                path: value.get("path").and_then(Value::as_u64).ok_or("needs a sweep path sketch id")?,
+            },
+            "loft" => {
+                let ids = value.get("sections").and_then(Value::as_arr).ok_or("needs a list of loft sections")?;
+                if ids.len() < 2 { return Err("needs at least two loft sections".into()); }
+                Kind::Loft { sections: ids.iter().map(|id| id.as_u64().ok_or("needs a sketch id for each loft section")).collect::<Result<_, _>>()? }
+            }
             "pattern" | "mirror" => patterns::read(tag, value)?,
             _ => finish::read(tag, value)?,
         }

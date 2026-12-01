@@ -208,7 +208,7 @@ fn saving_and_opening_preserves_outline_ids_arcs_and_feature_inputs() {
     doc.sketch_add(r, circle()).unwrap();
     let turn = doc.revolve(r, 180.).unwrap();
     let file = doc.to_json();
-    assert!(file.contains(r#""version": 8"#));
+    assert!(file.contains(r#""version": 9"#));
     let mut back = Document::from_json(&file).unwrap();
     assert_eq!(back.to_json(), file);
     assert_eq!(back.items(), doc.items());
