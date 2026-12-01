@@ -45,8 +45,16 @@ const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
 const VERSION: u64 = 5;
 const UNITS: &str = "mm";
+const MAX_FEATURE_DEPTH: usize = 2048;
 
 impl Document {
+    fn check_file_ids(&self) -> Result<(), String> {
+        if self.next_id() >= i64::MAX as u64 || self.next_outline_id >= i64::MAX as u64 {
+            return Err(damaged("an item or outline id is too large to allocate the next id"));
+        }
+        Ok(())
+    }
+
     /// The document as the text of a file.
     pub fn to_json(&self) -> String {
         let mut out = format!("{{\n  \"format\": {},\n  \"version\": {VERSION},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
@@ -97,7 +105,7 @@ impl Document {
         out
     }
 
-    /// The document in the text of a file. It has no undo history and is not modified. The error
+    /// The document in the text of a file. Adjustments are recorded in `open_notes`. The error
     /// is a sentence for the person who tried to open the file.
     pub fn from_json(text: &str) -> Result<Document, String> {
         read(text.as_bytes())
@@ -107,17 +115,27 @@ impl Document {
     /// failure never leaves half a file) and clears [`Document::is_modified`].
     pub fn save(&mut self, path: &Path) -> Result<(), String> {
         let failed = |why: String| format!("Could not save \"{}\". {why}", path.display());
+        self.check_file_ids().map_err(failed)?;
+        if self.items.len() > MAX_FEATURE_DEPTH + 1 {
+            let indices = self.items.iter().enumerate().map(|(index, item)| (item.id, index)).collect();
+            validate_depth(&self.items, &indices, self.roots().into_iter()).map_err(failed)?;
+        }
         let name = path.file_name().ok_or_else(|| failed("That is not the name of a file.".into()))?;
-        let mut temporary_name = std::ffi::OsString::from(".");
-        temporary_name.push(name);
-        temporary_name.push(format!(".{}.saving", std::process::id()));
-        let temporary = path.with_file_name(temporary_name);
-        let written = std::fs::File::create(&temporary)
-            .and_then(|mut file| {
-                file.write_all(self.to_json().as_bytes())?;
-                file.sync_all()
-            })
-            .and_then(|()| std::fs::rename(&temporary, path));
+        let mut attempt = 0u64;
+        let (temporary, mut file) = loop {
+            let mut candidate = std::ffi::OsString::from(".");
+            candidate.push(name);
+            candidate.push(format!(".{}.{attempt}.saving", std::process::id()));
+            let path = path.with_file_name(candidate);
+            match std::fs::File::create_new(&path) {
+                Ok(file) => break (path, file),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => attempt += 1,
+                Err(e) => return Err(failed(sentence(&e.to_string()))),
+            }
+        };
+        let written = file.write_all(self.to_json().as_bytes()).and_then(|()| file.sync_all());
+        drop(file);
+        let written = written.and_then(|()| std::fs::rename(&temporary, path));
         if let Err(error) = written {
             let _ = std::fs::remove_file(&temporary);
             return Err(failed(sentence(&error.to_string())));
@@ -126,7 +144,28 @@ impl Document {
         Ok(())
     }
 
-    /// Reads the document saved at `path`. It has no undo history and is not modified.
+    /// Recognize document contents under any extension without solving or building them.
+    pub fn has_file_signature(path: &Path) -> std::io::Result<bool> {
+        use std::io::{BufRead, BufReader, Read};
+        let mut input = BufReader::new(std::fs::File::open(path)?);
+        if input.fill_buf()?.starts_with(&[0xef, 0xbb, 0xbf]) { input.consume(3); }
+        loop {
+            let chunk = input.fill_buf()?;
+            if chunk.is_empty() { return Ok(false); }
+            if let Some(first) = chunk.iter().find(|b| !b.is_ascii_whitespace()) {
+                if *first != b'{' { return Ok(false); }
+                break;
+            }
+            let used = chunk.len();
+            input.consume(used);
+        }
+        let mut bytes = Vec::new();
+        input.read_to_end(&mut bytes)?;
+        Ok(makepad_strict_json::parse_depth(&bytes, 9).is_ok_and(|root|
+            root.get("format").and_then(Value::as_str) == Some(FORMAT)))
+    }
+
+    /// Reads the document saved at `path`. It has no undo history.
     pub fn open(path: &Path) -> Result<Document, String> {
         let failed = |why: String| format!("Could not open \"{}\". {why}", path.display());
         let bytes = std::fs::read(path).map_err(|error| failed(sentence(&error.to_string())))?;
@@ -175,6 +214,7 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
     let mut items = Vec::with_capacity(entries.len());
     let mut indices = HashMap::new();
     let mut sketch_ids = HashMap::new();
+    let mut open_notes = Vec::new();
     for (index, entry) in entries.iter().enumerate() {
         let item = read_item(entry, version).map_err(|problem| damaged(&format!("item {} {problem}", index + 1)))?;
         if indices.insert(item.id, index).is_some() {
@@ -182,7 +222,19 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
         }
         if let Kind::Sketch(s) = &item.kind {
             if version >= 5 {
-                let next = sketch::next_ids(entry.get("sketch").unwrap(), s)
+                let stored = entry.get("sketch").unwrap();
+                // The v5 reader has validated these arrays. Only point positions and
+                // circle radii can change when its solver applies the dimensions.
+                let moved = s.points.iter().zip(stored.get("points").and_then(Value::as_arr).unwrap())
+                    .any(|((_, p), raw)| raw.get("at").and_then(Value::as_arr).unwrap().iter()
+                        .zip(p).any(|(v, x)| number(v) != Some(*x)));
+                let resized = s.curves.iter().zip(stored.get("curves").and_then(Value::as_arr).unwrap())
+                    .any(|((_, curve), raw)| matches!(curve, solid_engine::Curve::Circle { radius, .. }
+                        if raw.get("radius").and_then(number) != Some(*radius)));
+                if moved || resized {
+                    open_notes.push(format!("{} was adjusted to meet its dimensions", item.name));
+                }
+                let next = sketch::next_ids(stored, s)
                     .map_err(|e| damaged(&format!("item {} {e}", index + 1)))?;
                 sketch_ids.insert(item.id, next);
             }
@@ -192,9 +244,11 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
     validate_inputs(&items, &indices)?;
     let mut doc = Document::with_items(items, next_id);
     doc.sketch_ids = sketch_ids;
+    doc.open_notes = open_notes;
     if let Some(v) = root.get("next_outline_id").filter(|_| version >= 5) {
         doc.next_outline_id = doc.next_outline_id.max(v.as_u64().ok_or_else(|| damaged("invalid next outline id"))?);
     }
+    doc.check_file_ids()?;
     Ok(doc)
 }
 
@@ -253,11 +307,18 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
     }
 
     // With at most one parent per item, every acyclic item is reachable from a root.
-    let mut pending: Vec<_> = items.iter().filter(|item| !parents.contains_key(&item.id)).collect();
+    validate_depth(items, indices, items.iter().filter(|item| !parents.contains_key(&item.id)))
+}
+
+fn validate_depth<'a>(items: &'a [Item], indices: &HashMap<ItemId, usize>, roots: impl Iterator<Item = &'a Item>) -> Result<(), String> {
+    let mut pending: Vec<_> = roots.map(|item| (item, 0)).collect();
     let mut visited = 0;
-    while let Some(item) = pending.pop() {
+    while let Some((item, depth)) = pending.pop() {
+        if depth > MAX_FEATURE_DEPTH {
+            return Err(damaged(&format!("feature history exceeds the limit of {MAX_FEATURE_DEPTH} nested inputs")));
+        }
         visited += 1;
-        pending.extend(item.input_ids().iter().map(|id| &items[indices[id]]));
+        pending.extend(item.input_ids().iter().map(|id| (&items[indices[id]], depth + 1)));
     }
     if visited != items.len() {
         return Err(damaged("the combination inputs form a cycle"));
@@ -350,5 +411,128 @@ fn numbers(value: &Value) -> Option<[f64; 3]> {
     match value.as_arr()? {
         [x, y, z] => Some([number(x)?, number(y)?, number(z)?]),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn allocating_the_last_item_id_does_not_replace_a_readable_file_with_an_unreadable_one() {
+        let json = Document::new().to_json().replace(r#""next_id": 1"#, r#""next_id": 9223372036854775806"#);
+        let mut penultimate = Document::from_json(&json.replace("9223372036854775806", "9223372036854775805")).unwrap();
+        assert_eq!(penultimate.remaining_item_ids(), 1);
+        penultimate.add(ShapeKind::Box);
+        assert_eq!(Document::from_json(&penultimate.to_json()).unwrap().remaining_item_ids(), 0);
+        let mut doc = Document::from_json(&json).unwrap();
+        doc.add(ShapeKind::Box);
+        let path = std::env::temp_dir().join(format!("solid-id-limit-{}", std::process::id()));
+        std::fs::write(&path, &json).unwrap();
+        let result = doc.save(&path);
+        assert!(result.unwrap_err().contains("id is too large"));
+        assert_eq!(Document::open(&path).unwrap().to_json(), json);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), json);
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn deep_feature_chain_opens_builds_and_saves_in_a_subprocess() {
+        const CHILD: &str = "SOLID_DEEP_CHAIN_TEST";
+        if std::env::var_os(CHILD).is_none() {
+            let status = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "file::tests::deep_feature_chain_opens_builds_and_saves_in_a_subprocess"])
+                .env(CHILD, "1").status().unwrap();
+            assert!(status.success(), "deep feature chain child exited with {status}");
+            return;
+        }
+        let mut doc = Document::new();
+        let base = doc.add(ShapeKind::Box);
+        let mut root = base;
+        let mut items = doc.items().to_vec();
+        for _ in 0..2000 {
+            let mut feature = items[0].clone();
+            feature.id = root + 1;
+            feature.kind = Kind::Shell { source: root, thickness: 1., open: None };
+            feature.position = [0.001, 0., 0.];
+            feature.suppressed = true;
+            root = feature.id;
+            items.push(feature);
+        }
+        let serialized = Document::with_items(items, root + 1).to_json();
+        let opened = Document::from_json(&serialized).unwrap();
+        let solid = opened.solid_of(root).unwrap();
+        let (wake, ready) = std::sync::mpsc::channel();
+        let worker = solid_engine::Worker::new(Box::new(solid_engine::MeshEngine::new()), Box::new(move || wake.send(()).unwrap()));
+        worker.submit(solid_engine::Job { revision: 1, bodies: vec![(root, solid.clone())] });
+        ready.recv_timeout(std::time::Duration::from_secs(20)).unwrap();
+        assert!(worker.poll().unwrap().bodies[0].1.is_ok());
+        let path = std::env::temp_dir().join(format!("solid-deep-chain-{}", std::process::id()));
+        let mut opened = opened;
+        opened.save(&path).unwrap();
+        assert_eq!(Document::open(&path).unwrap().to_json(), serialized);
+        std::fs::remove_file(path).unwrap();
+
+        let mut items = opened.items().to_vec();
+        for _ in 0..49 {
+            let mut next = items.last().unwrap().clone();
+            next.kind = Kind::Shell { source: next.id, thickness: 1., open: None };
+            next.id += 1;
+            items.push(next);
+        }
+        let too_deep = Document::with_items(items, 1).to_json();
+        assert!(Document::from_json(&too_deep).err().unwrap().contains("2048 nested inputs"));
+    }
+
+    #[test]
+    fn opening_an_adjusted_circle_marks_it_modified_until_saved() {
+        use solid_engine::{Constraint, Outline, Plane};
+        let mut doc = Document::new();
+        let id = doc.add_sketch(Plane::Xy);
+        doc.try_sketch_add(id, Outline::Circle { center: [0.; 2], radius: 5. }).unwrap();
+        doc.sketch_constrain(id, Constraint::Radius(1, 5.)).unwrap();
+        let json = doc.to_json().replace(r#""value": 5.0"#, r#""value": 10.0"#);
+        let mut opened = Document::from_json(&json).unwrap();
+        assert!(opened.is_modified());
+        assert_eq!(opened.open_notes(), &["Sketch 1 was adjusted to meet its dimensions"]);
+        opened.mark_saved();
+        assert!(!opened.is_modified());
+        assert!(!Document::from_json(&opened.to_json()).unwrap().is_modified());
+    }
+
+    #[test]
+    fn save_preserves_an_occupied_staging_name() {
+        let dir = std::env::temp_dir().join(format!("solid-stage-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let sibling = dir.join(format!(".part.solid.{}.saving", std::process::id()));
+        std::fs::write(&sibling, b"unrelated").unwrap();
+        let occupied = dir.join(format!(".part.solid.{}.0.saving", std::process::id()));
+        std::fs::write(&occupied, b"also unrelated").unwrap();
+        Document::new().save(&dir.join("part.solid")).unwrap();
+        assert_eq!(std::fs::read(&occupied).unwrap(), b"also unrelated");
+        assert_eq!(std::fs::read(&sibling).unwrap(), b"unrelated");
+
+        let blocked = dir.join("blocked.solid");
+        std::fs::create_dir(&blocked).unwrap();
+        let owned_by_other = dir.join(format!(".blocked.solid.{}.0.saving", std::process::id()));
+        std::fs::write(&owned_by_other, b"keep on failure").unwrap();
+        assert!(Document::new().save(&blocked).is_err());
+        assert_eq!(std::fs::read(owned_by_other).unwrap(), b"keep on failure");
+        assert!(!dir.join(format!(".blocked.solid.{}.1.saving", std::process::id())).exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn exhausted_item_and_outline_ids_are_refused_on_open() {
+        let mut doc = Document::new();
+        doc.add(ShapeKind::Box);
+        let json = doc.to_json();
+        for bad in [
+            json.replace(r#""next_id": 2"#, r#""next_id": 9223372036854775807"#),
+            json.replace(r#""id": 1"#, r#""id": 9223372036854775807"#),
+            json.replace(r#""next_id": 2"#, r#""next_id": 2, "next_outline_id": 9223372036854775807"#),
+        ] {
+            assert!(Document::from_json(&bad).err().is_some_and(|e| e.contains("id") && e.contains("too large")));
+        }
     }
 }

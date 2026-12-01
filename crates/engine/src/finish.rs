@@ -18,7 +18,27 @@ pub(super) fn normal(pick: FacePick) -> Result<P3, BuildError> {
     })
 }
 
-pub(super) fn outer_face(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, BuildError> {
+/// Signed distance along the remembered normal to the nearest inward entry.
+pub(super) fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<P3, BuildError> {
+    let distance = mesh.triangles.iter().filter_map(|tri| {
+        let [a, b, c] = tri.map(|i| {
+            let v = mesh.vertices[i as usize];
+            [v.x, v.y, v.z]
+        });
+        let face = cross(sub(b, a), sub(c, a));
+        let denom = dot(face, n);
+        if denom <= 0. { return None; }
+        let t = dot(face, sub(a, p)) / denom;
+        let hit = std::array::from_fn(|i| p[i] + t * n[i]);
+        [(a, b), (b, c), (c, a)].iter().all(|&(x, y)| {
+            dot(cross(sub(y, x), sub(hit, x)), face) >= -1e-12 * dot(face, face)
+        }).then_some(t)
+    }).min_by(|a, b| a.abs().total_cmp(&b.abs()))
+        .ok_or_else(|| BuildError::new("The hole axis no longer meets the body."))?;
+    Ok(std::array::from_fn(|i| p[i] + distance * n[i]))
+}
+
+pub(super) fn outer_face(mesh: &TriMesh, p: P3, n: P3) -> Result<(usize, FacePick), BuildError> {
     let h = dot(p, n);
     let (lo, hi) = mesh
         .vertices
@@ -29,7 +49,7 @@ pub(super) fn outer_face(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, Build
     if (hi - h).abs() > eps {
         return Err(BuildError::new(format!("Only the outermost face can be opened. The picked plane is at {h:.3} mm and the outermost is at {hi:.3} mm along its normal.")));
     }
-    let face = mesh.triangles.iter().find_map(|t| {
+    let face = mesh.triangles.iter().enumerate().find_map(|(i, t)| {
         let corners = t.map(|i| {
             let v = mesh.vertices[i as usize];
             [v.x, v.y, v.z]
@@ -48,7 +68,7 @@ pub(super) fn outer_face(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, Build
                 let d = sub(b, a);
                 dot(cross(d, sub(p, a)), n) >= -eps * dot(d, d).sqrt()
             })
-            .then_some(FacePick { point: a, normal })
+            .then(|| (i, FacePick { point: std::array::from_fn(|k| a[k] + ((b[k] - a[k]) + (c[k] - a[k])) / 3.), normal }))
     });
     // The f32 display hit may be just off the plane. Use the actual triangle's
     // supporting plane for the cut after the outermost and containment checks.

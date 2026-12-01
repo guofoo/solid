@@ -76,6 +76,9 @@ impl App {
             SketchCommand::Finish => self.s.finish_sketch(),
             SketchCommand::Tool(tool) => {
                 let Some(e) = &mut self.s.editor else { return };
+                if e.drawing.tool != tool {
+                    self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
+                }
                 e.drawing.choose(tool);
                 e.picked.clear();
                 e.drawing.status()
@@ -151,13 +154,9 @@ impl App {
             }
             self.sketch_frame = frame;
         }
-        viewport.set_point_dragging(
-            cx,
-            self.s
-                .editor
-                .as_ref()
-                .is_some_and(|e| e.drawing.tool == SketchTool::Pick),
-        );
+        let picking = self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Pick);
+        viewport.set_label_picking(picking);
+        viewport.set_point_dragging(cx, picking);
         self.update_snap_points(cx);
     }
     fn show_preview(&self, cx: &mut Cx) {
@@ -197,6 +196,7 @@ impl App {
         let finishing = matches!(effect, Effect::Finish).then_some(e.id);
         let message = match effect {
             Effect::Finish => self.s.finish_sketch(),
+            Effect::Add(_) if !self.s.doc.can_add_outline() => "No outline ids left.".into(),
             Effect::Add(outline) => match self.s.doc.try_sketch_add(e.id, outline) {
                 Ok(_) => "Added closed outline".into(),
                 Err(reason) => features::outline_error(reason),

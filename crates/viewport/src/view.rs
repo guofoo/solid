@@ -323,6 +323,7 @@ struct State {
     label_plates: Vec<(u64, Rect)>,
     relation_predecessors: std::collections::HashMap<u64, Option<u64>>,
     point_dragging: bool,
+    label_picking: bool,
     shown: Vec<Shown>,
     selection: Vec<u64>,
     marked: Vec<u64>,
@@ -918,7 +919,7 @@ impl State {
         }
         let drag = std::mem::take(&mut self.drag);
         if let Drag::Pressed { primary: true, shift, .. } | Drag::SketchPressed { primary: true, shift, .. } = drag {
-            if let Some(id) = self.label_at(abs).filter(|_| is_over) {
+            if let Some(id) = self.label_at(abs).filter(|_| is_over && self.label_picking) {
                 self.pressed_part = None;
                 emit(ViewportAction::LabelClick { id, additive: shift });
                 return;
@@ -1109,8 +1110,19 @@ impl SolidViewport {
         }
     }
 
+    fn end_press(&mut self, cx: &mut Cx) {
+        match std::mem::take(&mut self.state.drag) {
+            Drag::MoveAxis { .. } | Drag::MovePlane { .. } | Drag::Rotate { .. } =>
+                cx.widget_action(self.uid, ViewportAction::DragEnd),
+            Drag::SketchPoint { .. } => cx.widget_action(self.uid, ViewportAction::SketchDragEnd),
+            _ => {}
+        }
+        self.state.pressed_part = None;
+    }
+
     pub fn set_tool(&mut self, cx: &mut Cx, tool: Tool) {
         if self.state.tool != tool {
+            self.end_press(cx);
             self.state.tool = tool;
             if self.state.part_picking {
                 self.state.pressed_part = None;
@@ -1383,6 +1395,14 @@ impl Widget for SolidViewport {
 }
 
 impl SolidViewportRef {
+    pub fn end_press(&self, cx: &mut Cx) {
+        if let Some(mut inner) = self.borrow_mut() { inner.end_press(cx); }
+    }
+
+    pub fn set_label_picking(&self, on: bool) {
+        if let Some(mut inner) = self.borrow_mut() { inner.state.label_picking = on; }
+    }
+
     pub fn set_point_dragging(&self, cx: &mut Cx, on: bool) {
         if let Some(mut inner) = self.borrow_mut() { inner.set_point_dragging(cx, on); }
     }
@@ -1443,9 +1463,10 @@ impl SolidViewportRef {
         }
     }
 
-    pub fn reset_camera(&self, cx: &mut Cx, frame_bodies: bool) {
+    pub fn reset_camera(&self, cx: &mut Cx, frame_bodies: bool, frame_sketches: bool) {
         if let Some(mut inner) = self.borrow_mut() {
             inner.state.reset_camera(frame_bodies);
+            inner.state.fit_sketch_on_layout = frame_sketches;
             inner.area.redraw(cx);
         }
     }

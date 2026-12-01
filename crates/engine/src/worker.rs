@@ -54,6 +54,8 @@ impl Worker {
         let shared = Arc::new(Shared { state: Mutex::new(State::default()), changed: Condvar::new() });
         let thread = std::thread::Builder::new()
             .name("solid-engine".into())
+            // Graph lowering and the platform evaluator recurse through feature history.
+            .stack_size(32 * 1024 * 1024)
             .spawn({
                 let shared = shared.clone();
                 move || run(&shared, engine, wake)
@@ -86,7 +88,7 @@ impl Drop for Worker {
 
 /// The worker thread: build the queued job, publish it, wake the caller, wait for the next.
 fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>) {
-    loop {
+    'jobs: loop {
         let job = {
             let mut state = shared.state();
             loop {
@@ -102,8 +104,10 @@ fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>)
         engine.begin_batch();
         let mut bodies = Vec::with_capacity(job.bodies.len());
         for (id, solid) in &job.bodies {
-            if shared.state().stop {
-                return;
+            {
+                let state = shared.state();
+                if state.stop { return; }
+                if state.queued.is_some() { continue 'jobs; }
             }
             bodies.push((
                 *id,
@@ -159,6 +163,24 @@ mod tests {
             assert!(Instant::now() < deadline, "timed out waiting until {what}");
             std::thread::sleep(Duration::from_millis(1));
         }
+    }
+
+    #[test]
+    fn superseded_batch_skips_its_remaining_bodies() {
+        let log = Arc::new(Mutex::new(Vec::new()));
+        let (go, gate) = mpsc::channel();
+        let (wake, ready) = mpsc::channel();
+        let worker = Worker::new(Box::new(Gated { log: log.clone(), go: gate, inner: MeshEngine::new() }),
+            Box::new(move || wake.send(()).unwrap()));
+        worker.submit(Job { revision: 1, bodies: vec![(1, cuboid(1., 1., 1.)), (2, cuboid(2., 2., 2.))] });
+        until("first build", || log.lock().unwrap().len() == 2);
+        worker.submit(Job { revision: 2, bodies: vec![(3, cuboid(3., 3., 3.))] });
+        for _ in 0..3 { go.send(()).unwrap(); }
+        loop {
+            ready.recv_timeout(WAIT).unwrap();
+            if worker.poll().is_some_and(|reply| reply.revision == 2) { break; }
+        }
+        assert!(log.lock().unwrap().iter().all(|s| !s.contains("[2.0")));
     }
 
     #[test]

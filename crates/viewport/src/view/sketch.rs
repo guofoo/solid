@@ -135,7 +135,8 @@ pub(super) fn framing_bounds<'a>(
 ) -> Option<(V3, V3)> {
     let mut bounds = bodies.next().map(|p| (p, p));
     let use_sketches = entering || bounds.is_none();
-    let active = sketches.filter(move |s| use_sketches && matches!(s.look, SketchLook::Active | SketchLook::Defined));
+    let active = sketches.filter(move |s| use_sketches && (matches!(s.look, SketchLook::Active | SketchLook::Defined)
+        || (!entering && s.look == SketchLook::Idle)));
     for p in bodies.chain(active.flat_map(SceneSketch::world_points)) {
         let (min, max) = bounds.get_or_insert((p, p));
         for k in 0..3 {

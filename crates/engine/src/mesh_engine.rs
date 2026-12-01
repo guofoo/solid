@@ -23,16 +23,18 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
     csg::eval::transform_matrix(position, rotation, [1.0; 3])
 }
 
+type PickKey = ([u64; 3], [u64; 3]);
+
 /// Backend on makepad-csg-graph (triangle meshes).
 pub struct MeshEngine {
     evaluator: csg::Evaluator,
     /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
-    meshes: HashMap<csg::Key, (Arc<Mesh>, u64)>,
+    meshes: HashMap<(csg::Key, Vec<PickKey>), (Arc<Mesh>, u64)>,
     /// Every graph node this batch asked for: the evaluator keeps their triangles for the next one.
     asked: HashSet<csg::Key>,
     batch: u64,
     /// Classified shell triangles, shared across downstream edits.
-    shells: HashMap<csg::Key, (Arc<TriMesh>, u64)>,
+    shells: HashMap<(csg::Key, Option<PickKey>), (Arc<TriMesh>, u64)>,
 }
 
 impl MeshEngine {
@@ -68,9 +70,10 @@ impl Engine for MeshEngine {
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
         let built = guarded(|| {
             let mut graph = csg::Graph::new();
-            let root = lower(&mut graph, solid, self, stop)?;
+            let mut picks = Vec::new();
+            let root = lower(&mut graph, solid, self, stop, &mut picks)?;
             self.asked.extend(graph.nodes.iter().map(|node| node.key));
-            let key = graph.node(root).key;
+            let key = (graph.node(root).key, picks);
             if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
                 *asked = self.batch;
                 return Ok(mesh.clone());
@@ -83,6 +86,7 @@ impl Engine for MeshEngine {
                 .map(|id| self.evaluator.mesh(&graph, id, Some(stop)))
                 .transpose()
                 .map_err(|e| build_error(&graph, e))?;
+            if stop() { return Err(BuildError::new("Build cancelled.")); }
             let mesh = Arc::new(display_mesh_with_box(&triangles, native_box.as_deref())?);
             self.meshes.insert(key, (mesh.clone(), self.batch));
             Ok(mesh)
@@ -181,6 +185,7 @@ fn lower(
     solid: &Solid,
     engine: &mut MeshEngine,
     stop: &dyn Fn() -> bool,
+    picks: &mut Vec<PickKey>,
 ) -> Result<csg::NodeId, BuildError> {
     let op = match solid {
         Solid::Box { size } => {
@@ -248,7 +253,7 @@ fn lower(
                 finite(&format!("position {axis}"), *at)?;
                 finite(&format!("rotation about {axis}"), *turn)?;
             }
-            let source = lower(graph, solid, engine, stop)?;
+            let source = lower(graph, solid, engine, stop, picks)?;
             csg::Op::Transform { source, at: *position, rotate: *rotation, scale: [1.0; 3] }
         }
         Solid::Fillet { solid: body, radius: size, edges } | Solid::Chamfer { solid: body, size, edges } => {
@@ -257,7 +262,7 @@ fn lower(
             if !edges.iter().flatten().all(|v| v.is_finite()) {
                 return Err(BuildError::new("Each edge pick needs three finite coordinates."));
             }
-            let source = lower(graph, body, engine, stop)?;
+            let source = lower(graph, body, engine, stop, picks)?;
             let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
             return crate::finish::blend(graph, source, &mesh, edges, *size, round, stop);
         }
@@ -267,28 +272,32 @@ fn lower(
                 positive("hole depth", *d)?;
             }
             let n = crate::finish::normal(*at)?;
-            let source = lower(graph, solid, engine, stop)?;
+            let source = lower(graph, solid, engine, stop, picks)?;
+            let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+            let start = crate::finish::hole_start(&input, at.point, n)?;
             csg::Op::Hole {
                 source,
                 kind: csg::HoleKind::Simple,
                 diameter: *diameter,
                 depth: *depth,
-                at: vec![at.point],
+                at: vec![start],
                 dir: n.map(|x| -x),
             }
         }
         Solid::Shell { solid, thickness, open } => {
             positive("wall thickness", *thickness)?;
             let n = open.map(crate::finish::normal).transpose()?;
-            let source = lower(graph, solid, engine, stop)?;
+            let source = lower(graph, solid, engine, stop, picks)?;
             let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
             let opening = open.zip(n).map(|(p, n)| crate::finish::outer_face(&input, p.point, n)).transpose()?;
-            let shell = if let Some(p) = opening {
+            let shell = if let Some((_, p)) = opening {
                 crate::finish::open_shell(graph, source, *thickness, p.normal)?
             } else {
                 push(graph, csg::Op::Shell { source, thickness: *thickness, open: csg::Open::Closed, cell: None })?
             };
-            let key = graph.node(shell).key;
+            let pick = open.map(|p| (p.point.map(f64::to_bits), p.normal.map(f64::to_bits)));
+            picks.extend(pick);
+            let key = (graph.node(shell).key, pick);
             let mesh = if let Some((mesh, last)) = engine.shells.get_mut(&key) {
                 *last = engine.batch;
                 mesh.clone()
@@ -313,8 +322,8 @@ fn lower(
                 BoolMode::Difference => csg::BoolMode::Difference,
                 BoolMode::Intersection => csg::BoolMode::Intersection,
             };
-            let a = lower(graph, a, engine, stop)?;
-            let b = tools.iter().map(|tool| lower(graph, tool, engine, stop)).collect::<Result<Vec<_>, _>>()?;
+            let a = lower(graph, a, engine, stop, picks)?;
+            let b = tools.iter().map(|tool| lower(graph, tool, engine, stop, picks)).collect::<Result<Vec<_>, _>>()?;
             csg::Op::Boolean { mode, a, b }
         }
     };

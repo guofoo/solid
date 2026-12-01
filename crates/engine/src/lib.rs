@@ -129,6 +129,8 @@ pub struct Mesh {
     pub max: [f32; 3],
     /// mm^3
     pub volume: f64,
+    /// Narrowing to the display coordinates flattened at least one source triangle.
+    pub lost_display_facets: bool,
 }
 
 /// Why a solid could not be built, in words a person can read.

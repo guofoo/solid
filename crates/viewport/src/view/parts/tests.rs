@@ -389,9 +389,33 @@ fn leaving_sketch_rechecks_the_pointer_and_restores_the_apps_picked_parts() {
 #[test]
 fn clicking_a_label_over_a_pickable_face_emits_only_the_label_click() {
     let mut s = scene();
+    s.label_picking = true;
     s.part_picking = true;
     let at = window(&s, [0., 0., 10.]);
     assert_eq!(hit(&s, at), Some(Part::Face(0)));
     s.label_plates.push((7, labels::plate_rect(at, dvec2(20., 12.))));
     assert!(matches!(click(&mut s, at).as_slice(), [ViewportAction::LabelClick { id: 7, additive: true }]));
+}
+
+#[test]
+fn changing_tools_ends_a_held_move_arrow_press() {
+    let mut cx = Cx::new(Box::new(|_, _| {}));
+    let mut view = cx.with_vm(|vm| {
+        makepad_widgets::script_mod(vm);
+        crate::script_mod(vm);
+        let value = script_eval!(vm, { use mod.widgets.* SolidViewport{} });
+        SolidViewport::script_from_value(vm, value)
+    });
+    view.state = scene();
+    view.state.selection = vec![1];
+    view.set_tool(&mut cx, Tool::Move);
+    let at = window(&view.state, [view.state.handle_size([0.; 3]) * 0.8, 0., 0.]);
+    view.state.pointer_down(at, true, false, false);
+    assert!(matches!(view.state.drag, Drag::Pressed { handle: Some(Handle::Arrow(0)), .. }));
+    view.set_tool(&mut cx, Tool::Select);
+    let end = at + dvec2(20., 0.);
+    let mut actions = Vec::new();
+    view.state.pointer_move(at, end, false, &mut |a| actions.push(a));
+    view.state.pointer_up(at, end, false, true, &mut |a| actions.push(a));
+    assert!(actions.is_empty(), "{actions:?}");
 }
