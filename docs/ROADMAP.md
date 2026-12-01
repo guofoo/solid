@@ -3,9 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-01): v0.1 to v0.5 and v0.7 are done and tagged. v0.8 "Sketch tools" is being
-built. v0.6 "Exact" waits for the owner's kernel decision. The owner asked the architect to
-pick the order from here (decision N-018).**
+**Status (2026-12-01): v0.1 to v0.5, v0.7 and v0.8 are done and tagged. v0.9 "Look inside" and
+v0.10 "Sweep, loft and draft" are being built. v0.6 "Exact" waits for the owner's kernel
+decision. The owner asked the architect to pick the order from here (decision N-018).**
 
 ## How this roadmap works
 
@@ -130,20 +130,21 @@ Timebox: 1 day. Done on 2026-12-01, ahead of v0.6, which waits for the owner's k
 Demo script: half a bracket mirrored into a whole one; a plate with a row of four holes from
 one cylinder; the count changed from 4 to 5; a flange with six bolt holes.
 
-## Next
-
 ### v0.8 "Sketch tools"
 
-Timebox: 1 day. Started on 2026-12-01.
+Timebox: 1 day. Done on 2026-12-01. `demos/v0.8.sh` plays the demo below and checks it.
 
-- Arcs in an outline, a rounded corner (sketch fillet), a slot.
-- Construction lines (centrelines): they take part in relations and dimensions and do not extrude.
-- Revolve about a line you drew.
+- Arcs in an outline, a rounded corner (Sketch Fillet), a slot.
+- Centrelines: they take part in relations and dimensions and do not extrude.
+- Revolve about a centreline you drew, with the profile on either side of it.
 - Relations that appear by themselves while drawing: a line drawn level is horizontal, a point
-  dropped on another point stays on it.
+  dropped on another point stays on it. Alt places freely with none.
 
-Demo script: draw a plate outline, round two corners, add a slot, dimension it, extrude; draw
-half a profile and a centreline and revolve it.
+Demo script: a 60 by 40 plate drawn with Line, two corners rounded, a slot, dimensioned until
+fully constrained, extruded; a dimension changed and the body following; half a profile and a
+centreline revolved into a ring.
+
+## Next
 
 ### v0.9 "Look inside"
 
