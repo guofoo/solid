@@ -387,3 +387,13 @@ fn placing_a_tagged_round_body_keeps_its_exact_surface_and_owner() {
         assert!(mesh.face_names.iter().flatten().any(|n|n.faces[0].item==8 && n.faces[0].role=="wall"));
     }
 }
+
+#[test]
+fn a_tagged_plate_still_refuses_a_shell_beyond_the_cavity_limit() {
+    let plate = Solid::Box { size: [20., 12., 16.] }.tagged(NodeTag::new(1, "Plate"));
+    let shell = Solid::Shell { solid: plate.into(), thickness: 8.1, open: None };
+    for mut engine in [MeshEngine::new(), MeshEngine::mesh_only()] {
+        let refusal = engine.build(&shell).unwrap_err();
+        assert!(refusal.message.contains("too thick to leave a cavity"), "{}", refusal.message);
+    }
+}

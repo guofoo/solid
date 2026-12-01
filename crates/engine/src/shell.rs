@@ -315,10 +315,16 @@ pub(super) fn shell_error(e: makepad_csg_graph::Failure, t: f64) -> BuildError {
 // before offsetting: a kernel can trim crossed offset planes into a solid again.
 pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: Option<FacePick>) -> Result<(), BuildError> {
     let mut normal = open.map(crate::finish::normal).transpose()?;
-    while let Solid::Placed { solid, rotation, .. } = source {
-        let m = crate::placement_matrix([0.; 3], *rotation);
-        normal = normal.map(|n| std::array::from_fn(|i| (0..3).map(|j| m[j][i]*n[j]).sum()));
-        source = solid;
+    loop {
+        match source {
+            Solid::Tagged { solid, .. } => source = solid,
+            Solid::Placed { solid, rotation, .. } => {
+                let m = crate::placement_matrix([0.; 3], *rotation);
+                normal = normal.map(|n| std::array::from_fn(|i| (0..3).map(|j| m[j][i]*n[j]).sum()));
+                source = solid;
+            }
+            _ => break,
+        }
     }
     let cap = |axis: usize, sign: f64| normal.is_some_and(|n| sign*n[axis] > 1.-1e-8);
     let closed = match *source {
