@@ -4,7 +4,7 @@ Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old pl
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
 **Status (2026-12-01): v0.1 to v0.5 and v0.7 to v0.10 are done and tagged, with fix releases up to
-v0.10.4. v0.6 "Exact" waits for the owner's kernel decision. What comes next should follow what
+v0.10.5. v0.6 "Exact" waits for the owner's kernel decision. What comes next should follow what
 the owner and stakeholders say after using it (the proposal below is from two by-hand sessions).**
 
 ## How this roadmap works
