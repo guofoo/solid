@@ -34,7 +34,7 @@ use makepad_widgets::makepad_platform::thread::SignalToUI;
 use makepad_widgets::*;
 use object_list::ObjectListWidgetRefExt;
 use solid_engine::{Mesh, MeshEngine, Plane, Worker};
-use solid_model::{CombineMode, Document, FileVersion, ItemId, Shape, ShapeKind, WriteMode};
+use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind, WriteMode};
 use solid_viewport::{MeshData, SceneBody, SolidViewportWidgetRefExt, StandardView, ViewportAction};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -391,8 +391,8 @@ enum Command {
 }
 
 enum FileResult {
-    Opened((Document, FileVersion)),
-    Saved(u64, Option<String>, FileVersion),
+    Opened((Document, solid_model::FileVersion)),
+    Saved(u64, Option<String>, solid_model::FileVersion),
     Exported(String),
     NewPath,
 }
@@ -415,7 +415,7 @@ impl FileOperation {
 struct State {
     doc: Document,
     path: Option<PathBuf>,
-    disk_version: Option<FileVersion>,
+    disk_version: Option<solid_model::FileVersion>,
     selection: Vec<ItemId>,
     picks: Vec<PickedPart>,
     editor: Option<Editor>,
