@@ -395,3 +395,6 @@ fn clicking_a_label_over_a_pickable_face_emits_only_the_label_click() {
     s.label_plates.push((7, labels::plate_rect(at, dvec2(20., 12.))));
     assert!(matches!(click(&mut s, at).as_slice(), [ViewportAction::LabelClick { id: 7, additive: true }]));
 }
+
+#[path = "section_tests.rs"]
+mod section_tests;

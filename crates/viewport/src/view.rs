@@ -13,6 +13,8 @@
 
 mod labels;
 pub use labels::{LabelLook, SceneLabel};
+mod section;
+pub use section::{Display, Section};
 mod parts;
 pub use parts::Part;
 use parts::{PartHit, PartOverlay};
@@ -35,7 +37,7 @@ script_mod! {
 
     // Shaded faces. `tune.x` scales the vertex towards the eye: 1 leaves it, a little less than 1
     // lets something win the depth test without moving on screen, a small value puts it in front
-    // of everything (the handles). `tint` mixes a flat colour in by its alpha.
+    // of everything (the handles). A positive tune.y draws an unlit cap. `tint` mixes by its alpha.
     mod.draw.DrawSolidBody = mod.std.set_type_default() do #(DrawSolidBody::script_shader(vm)){
         alpha_blend: false
         cull_mode: @Back
@@ -45,9 +47,11 @@ script_mod! {
         draw_pass: uniform_buffer(draw.DrawPassUniforms)
         draw_list: uniform_buffer(draw.DrawListUniforms)
         geom: vertex_buffer(geom.IcoVertex, geom.IcoGeom)
+        v_section: varying(float)
         v_normal: varying(vec3f)
 
         vertex: fn() {
+            self.v_section = dot(self.clip_plane, vec4(self.geom.pos.xyz, 1.0))
             let world = self.model * vec4(self.geom.pos.x, self.geom.pos.y, self.geom.pos.z, 1.0)
             let world_normal = self.model * vec4(self.geom.normal.x, self.geom.normal.y, self.geom.normal.z, 0.0)
             let view_normal = self.draw_pass.camera_view * vec4(world_normal.x, world_normal.y, world_normal.z, 0.0)
@@ -58,6 +62,8 @@ script_mod! {
         }
 
         pixel: fn() {
+            if self.v_section > 0.0 { discard() }
+            if self.tune.y > 0.0 { return self.color }
             // Lit from the viewer's upper left, with a weaker fill from the right, in view space:
             // the model looks the same from every side.
             let n = normalize(self.v_normal)
@@ -88,10 +94,14 @@ script_mod! {
         draw_list: uniform_buffer(draw.DrawListUniforms)
         geom: vertex_buffer(geom.IcoVertex, geom.IcoGeom)
 
+        v_section: varying(float)
+
         vertex: fn() {
             let s = self.params.y
             let wa = self.model * vec4(self.geom.pos.x, self.geom.pos.y, self.geom.pos.z, 1.0)
             let wb = self.model * vec4(self.geom.normal.x, self.geom.normal.y, self.geom.normal.z, 1.0)
+            let mut da = dot(self.clip_plane, vec4(self.geom.pos.xyz, 1.0))
+            let mut db = dot(self.clip_plane, vec4(self.geom.normal.xyz, 1.0))
             let va = self.draw_pass.camera_view * wa
             let vb = self.draw_pass.camera_view * wb
             let mut ca = self.draw_pass.camera_projection * vec4(va.x * s, va.y * s, va.z * s, 1.0)
@@ -102,10 +112,14 @@ script_mod! {
             // axis seen end-on, became a wide wedge.
             let w_min = 0.0005 * max(ca.w, cb.w)
             if ca.w < w_min && cb.w >= w_min {
-                ca = ca + (cb - ca) * ((w_min - ca.w) / (cb.w - ca.w))
+                let t = (w_min - ca.w) / (cb.w - ca.w)
+                da = da + (db - da) * t
+                ca = ca + (cb - ca) * t
             }
             if cb.w < w_min && ca.w >= w_min {
-                cb = cb + (ca - cb) * ((w_min - cb.w) / (ca.w - cb.w))
+                let t = (w_min - cb.w) / (ca.w - cb.w)
+                db = db + (da - db) * t
+                cb = cb + (ca - cb) * t
             }
             let ka = max(ca.w, 0.00001)
             let kb = max(cb.w, 0.00001)
@@ -114,6 +128,7 @@ script_mod! {
             let len = max(sqrt(dx * dx + dy * dy), 0.000001)
             let side = self.geom.pos.w
             let end = self.geom.normal.w
+            self.v_section = da + (db - da) * end
             let here = ca + (cb - ca) * end
             let kh = max(here.w, 0.00001)
             // The line's normal on screen, one pixel being 2 / size in clip space.
@@ -123,6 +138,7 @@ script_mod! {
         }
 
         pixel: fn() {
+            if self.v_section > 0.0 { discard() }
             return vec4(self.color.xyz * self.color.w, self.color.w)
         }
 
@@ -141,6 +157,7 @@ script_mod! {
         draw_fill +: {
             depth_write: false
             vertex: fn() {
+                self.v_section = dot(self.clip_plane, vec4(self.geom.pos.xyz, 1.0))
                 let world = self.model * vec4(self.geom.pos.x, self.geom.pos.y, self.geom.pos.z, 1.0)
                 let pos = self.draw_pass.camera_view * world
                 // Eye scale controls coplanar ordering without changing the screen position.
@@ -244,6 +261,8 @@ pub struct DrawSolidBody {
     tint: Vec4f,
     #[live]
     tune: Vec4f,
+    #[live]
+    clip_plane: Vec4f,
 }
 
 impl DrawSolidBody {
@@ -269,6 +288,8 @@ pub struct DrawSolidEdge {
     params: Vec4f,
     #[live(1.0)]
     depth_factor: f32,
+    #[live]
+    clip_plane: Vec4f,
 }
 
 impl DrawSolidEdge {
@@ -317,6 +338,9 @@ enum Drag {
 #[derive(Default)]
 struct State {
     camera: OrbitCamera,
+    section: Option<Section>,
+    sections: std::collections::HashMap<u64, section::BodySection>,
+    display: Display,
     sketch: Option<SketchMode>,
     sketches: Vec<ShownSketch>,
     labels: Vec<SceneLabel>,
@@ -350,6 +374,14 @@ struct State {
     fit_sketch_on_layout: bool,
     point_square: Option<Geometry>,
     snap_cross: Option<Geometry>,
+}
+
+#[derive(Clone, Copy)]
+struct SurfaceHit<'a> {
+    body: &'a SceneBody,
+    /// Original mesh triangle, or None for the section cap.
+    triangle: Option<usize>,
+    distance: f64,
 }
 
 struct BodyStyle {
@@ -687,11 +719,11 @@ impl State {
 
     /// The nearest body a ray hits, and where.
     fn pick(&self, o: V3, d: V3) -> Option<(u64, V3)> {
-        self.surface(o, d).map(|(body, _, t)| (body.id, add(o, scale(d, t))))
+        self.surface(o, d).map(|hit| (hit.body.id, add(o, scale(d, hit.distance))))
     }
 
-    fn surface(&self, o: V3, d: V3) -> Option<(&SceneBody, usize, f64)> {
-        let mut best = None;
+    fn surface(&self, o: V3, d: V3) -> Option<SurfaceHit<'_>> {
+        let mut best: Option<SurfaceHit> = None;
         let forward_component = dot(d, self.camera.basis().2);
         for shown in &self.shown {
             let m = &shown.body.matrix;
@@ -701,14 +733,27 @@ impl State {
             let Some(enter) = ray_box(lo, ld, min, max) else {
                 continue;
             };
-            if best.is_some_and(|(_, _, t)| enter > t) {
+            if best.is_some_and(|hit| enter > hit.distance) {
                 continue;
             }
+            let section = self.sections.get(&shown.body.id);
             for (i, tri) in mesh.indices.chunks_exact(3).enumerate() {
                 let p = |i: u32| mesh.positions[i as usize].map(f64::from);
-                if let Some(t) = ray_triangle(lo, ld, p(tri[0]), p(tri[1]), p(tri[2])) {
-                    if self.camera.draws_depth(t * forward_component) && best.is_none_or(|(_, _, b)| t < b) {
-                        best = Some((&shown.body, i, t));
+                let [a, b, c] = [tri[0], tri[1], tri[2]].map(p);
+                let Some(t) = ray_triangle(lo, ld, a, b, c) else { continue };
+                if self.camera.draws_depth(t * forward_component)
+                    && best.is_none_or(|hit| t < hit.distance)
+                    && section.is_none_or(|s| s.plane.keeps_hit([a, b, c], add(lo, scale(ld, t))))
+                {
+                    best = Some(SurfaceHit { body: &shown.body, triangle: Some(i), distance: t });
+                }
+            }
+            if let Some(section) = section {
+                for &[a, b, c] in &section.triangles {
+                    if let Some(t) = ray_triangle(lo, ld, a, b, c) {
+                        if self.camera.draws_depth(t * forward_component) && best.is_none_or(|hit| t < hit.distance) {
+                            best = Some(SurfaceHit { body: &shown.body, triangle: None, distance: t });
+                        }
                     }
                 }
             }
@@ -1088,6 +1133,10 @@ impl SolidViewport {
             };
             self.state.shown.push(Shown { body, faces, edges });
         }
+        if changed && self.state.section.is_some() {
+            self.state.sync_sections(cx);
+            self.state.refresh_hover = true;
+        }
         if self.state.hover.is_some_and(|id| !self.state.shown.iter().any(|s| s.body.id == id)) {
             self.state.hover = None;
         }
@@ -1150,22 +1199,39 @@ impl SolidViewport {
         // Bodies, each followed by its outline.
         for shown in &s.shown {
             let style = s.body_style(shown.body.id);
-            let c = shown.body.color.map(|v| v as f32 / 255.0);
+            let draw = s.body_draw(&shown.body, &style);
             let model = to_mat4(&shown.body.matrix);
-            self.draw_body.model = model;
-            self.draw_body.color = vec4(c[0], c[1], c[2], 1.0);
-            self.draw_body.tint = style.tint;
-            self.draw_body.tune = vec4(1.0, 0.0, 0.0, 0.0);
-            self.draw_body.draw(cx, &shown.faces);
-
-            self.draw_edge.model = model;
-            self.draw_edge.color = style.edge;
-            self.draw_edge.params = vec4(style.width * px, 0.998, w, h);
-            self.draw_edge.draw(cx, &shown.edges);
+            let plane = s.clip_uniform(shown.body.id);
+            if draw.fill {
+                let c = shown.body.color.map(|v| v as f32 / 255.0);
+                self.draw_body.model = model;
+                self.draw_body.color = vec4(c[0], c[1], c[2], 1.0);
+                self.draw_body.tint = style.tint;
+                self.draw_body.tune = vec4(1.0, 0.0, 0.0, 0.0);
+                self.draw_body.clip_plane = plane;
+                self.draw_body.draw(cx, &shown.faces);
+                if let Some(cap) = s.sections.get(&shown.body.id).and_then(|s| s.geometry.as_ref()) {
+                    self.draw_body.color = draw.cap;
+                    self.draw_body.tune.y = 1.0;
+                    self.draw_body.clip_plane = Vec4f::default();
+                    self.draw_body.draw(cx, cap);
+                }
+            }
+            if draw.outlines {
+                self.draw_edge.model = model;
+                self.draw_edge.color = draw.edge;
+                self.draw_edge.params = vec4(style.width * px, 0.998, w, h);
+                self.draw_edge.clip_plane = plane;
+                self.draw_edge.draw(cx, &shown.edges);
+            }
         }
 
         // All opaque bodies and their outlines have populated the depth buffer.
         self.draw_parts(cx, px, w, h);
+        // The same shaders also draw unsectioned sketches and handles.
+        self.draw_edge.clip_plane = Vec4f::default();
+        self.draw_fill.clip_plane = Vec4f::default();
+        self.draw_body.clip_plane = Vec4f::default();
         let s = &self.state;
         // The ground: grid and axes, see-through, after the bodies so that they blend over them.
         let grid_matrix = s.sketch.as_ref().map_or(IDENTITY, |mode| mode.plane.grid_matrix());
