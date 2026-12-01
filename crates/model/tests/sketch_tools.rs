@@ -682,3 +682,185 @@ fn inferring_horizontal_on_a_new_line_keeps_its_existing_joint_still() {
     let (_, b) = curve(&d, s, l).ends().unwrap();
     near(point(&d, s, b)[1], 0., 1e-6);
 }
+
+fn add_round(d: &mut Document, s: ItemId, center: P2, radius: f64) -> CurveId {
+    let o = d.sketch_add(s, Outline::Circle { center, radius }).unwrap();
+    let solid_model::Kind::Sketch(sk) = &d.item(s).unwrap().kind else { panic!() };
+    sk.outlines.iter().find(|(id, _)| *id == o).unwrap().1[0]
+}
+
+fn circle_size(d: &Document, s: ItemId, c: CurveId) -> f64 {
+    let Curve::Circle { radius, .. } = curve(d, s, c) else { panic!() };
+    radius
+}
+
+#[test]
+fn equal_circles_take_the_radius_of_the_first_pick_in_either_order() {
+    for reverse in [false, true] {
+        let (mut d, s) = part();
+        let a = add_round(&mut d, s, [0., 0.], 4.);
+        let b = add_round(&mut d, s, [15., 0.], 3.);
+        let points = d.sketch_geometry(s).unwrap().points;
+        let (first, second, expected) = if reverse { (b, a, 3.) } else { (a, b, 4.) };
+        step(&mut d, |d| d.sketch_constrain(s, Equal(first, second)).unwrap());
+        for c in [a, b] { near(circle_size(&d, s, c), expected, 1e-6); }
+        let g = d.sketch_geometry(s).unwrap();
+        assert_eq!(g.constraints.len(), 1);
+        assert_eq!(g.points, points);
+        let state = d.sketch_state(s).unwrap();
+        assert_eq!(state.freedom, 5);
+        assert_eq!(state.free_radii, vec![a, b]);
+        assert!(state.redundant.is_empty());
+    }
+}
+
+#[test]
+fn equal_circles_follow_the_dimensioned_radius_whichever_circle_is_picked_first() {
+    for reverse in [false, true] {
+        let (mut d, s) = part();
+        let a = add_round(&mut d, s, [0., 0.], 4.);
+        let b = add_round(&mut d, s, [15., 0.], 3.);
+        d.sketch_constrain(s, Radius(b, 3.)).unwrap();
+        d.sketch_constrain(s, if reverse { Equal(b, a) } else { Equal(a, b) }).unwrap();
+        for c in [a, b] { near(circle_size(&d, s, c), 3., 1e-6); }
+        assert!(d.sketch_state(s).unwrap().free_radii.is_empty());
+    }
+}
+
+#[test]
+fn equal_lines_take_the_length_of_the_first_pick() {
+    let (mut d, s) = part();
+    let a = d.sketch_add_curve(s, line([0., 0.], [3., 4.])).unwrap();
+    let b = d.sketch_add_curve(s, line([10., 0.], [12., 0.])).unwrap();
+    d.sketch_constrain(s, Equal(a, b)).unwrap();
+    for id in [a, b] {
+        let (p, q) = curve(&d, s, id).ends().unwrap();
+        let (p, q) = (point(&d, s, p), point(&d, s, q));
+        near((q[0]-p[0]).hypot(q[1]-p[1]), 5., 1e-6);
+    }
+}
+
+#[test]
+fn a_free_circle_moves_to_the_picked_plate_side_without_resizing_either() {
+    for reverse in [false, true] {
+        let (mut d, s) = plate();
+        let c = add_round(&mut d, s, [88., 20.], 4.);
+        d.sketch_constrain(s, if reverse { Tangent(2, c) } else { Tangent(c, 2) }).unwrap();
+        check_plate_sides(&d, s);
+        near(circle_size(&d, s, c), 4., 1e-6);
+        let center = point(&d, s, curve(&d, s, c).center().unwrap());
+        near(center[0], 96., 1e-6);
+        near(center[1], 20., 1e-6);
+    }
+}
+
+#[test]
+fn tangency_moves_a_free_line_to_a_fixed_centre_and_changes_radius_only_when_both_are_held() {
+    for fixed_line in [false, true] {
+        let (mut d, s) = part();
+        let l = d.sketch_add_curve(s, line([0., -10.], [0., 10.])).unwrap();
+        let c = add_round(&mut d, s, [9., 0.], 4.);
+        let ctr = curve(&d, s, c).center().unwrap();
+        d.sketch_constrain(s, Fix(ctr)).unwrap();
+        if fixed_line { d.sketch_constrain_many(s, &[Fix(1), Fix(2)]).unwrap(); }
+        d.sketch_constrain(s, Tangent(l, c)).unwrap();
+        assert_eq!(point(&d, s, ctr), [9., 0.]);
+        near(circle_size(&d, s, c), if fixed_line { 9. } else { 4. }, 1e-6);
+        let (a, b) = (point(&d, s, 1), point(&d, s, 2));
+        near((a[0]-b[0]).hypot(a[1]-b[1]), 20., 1e-6);
+        near(a[0], if fixed_line { 0. } else { 5. }, 1e-6);
+    }
+}
+
+#[test]
+fn making_one_equal_circle_tangent_keeps_both_radii_and_reports_whether_the_outlines_touch() {
+    for (y, touches) in [(70., false), (45., true)] {
+        let (mut d, s) = plate();
+        // The other hole has just 1 mm of clearance after Equal. Test contact with both
+        // the extension of the right side and the finite outline itself.
+        let a = add_round(&mut d, s, [88., y], 4.);
+        let b = add_round(&mut d, s, [95., 30.], 3.);
+        d.sketch_constrain(s, Equal(a, b)).unwrap();
+        d.sketch_constrain(s, Tangent(a, 2)).unwrap();
+        for c in [a, b] { near(circle_size(&d, s, c), 4., 1e-6); }
+        near(point(&d, s, curve(&d, s, a).center().unwrap())[0], 96., 1e-6);
+        assert_eq!(point(&d, s, curve(&d, s, b).center().unwrap()), [95., 30.]);
+        check_plate_sides(&d, s);
+        let f = d.extrude(s, 10.).unwrap();
+        if touches {
+            let reason = d.sketch_buildable(s).unwrap_err();
+            assert!(reason.contains("two outlines overlap"));
+            assert_eq!(area(&d, s), 0.);
+            assert_eq!(MeshEngine::new().build(&d.solid_of(f).unwrap()).unwrap_err().message, reason);
+        } else {
+            d.sketch_buildable(s).unwrap();
+            near(area(&d, s), 6000., 1e-6);
+            near(volume(&d, f), 60000., 0.01);
+        }
+    }
+}
+
+#[test]
+fn making_two_lines_perpendicular_preserves_both_lengths() {
+    let (mut d, s) = part();
+    let a = d.sketch_add_curve(s, line([0., 0.], [12., 0.])).unwrap();
+    let b = d.sketch_add_curve(s, line([0., 5.], [3., 9.])).unwrap();
+    d.sketch_constrain(s, Perpendicular(a, b)).unwrap();
+    for (id, size) in [(a, 12.), (b, 5.)] {
+        let (p, q) = curve(&d, s, id).ends().unwrap();
+        let (p, q) = (point(&d, s, p), point(&d, s, q));
+        near((q[0]-p[0]).hypot(q[1]-p[1]), size, 1e-6);
+    }
+}
+
+#[test]
+fn sketch_buildability_reports_coincident_and_crossing_outlines_without_changing_the_document() {
+    let rect = |x, y| Outline::Rect { center: [x, y], size: [10.; 2] };
+    let circle = |x, y| Outline::Circle { center: [x, y], radius: 1. };
+    let angle = PI / 72.;
+    for (one, two) in [
+        (rect(10., 0.), rect(10., 0.)),
+        (rect(10., 0.), rect(14., 3.)),
+        (rect(10., 0.), rect(20., 0.)),
+        (circle(10., 0.), circle(10. + 1.9999 * angle.cos(), 1.9999 * angle.sin())),
+        (circle(10., 0.), circle(12., 0.)),
+    ] {
+        let (mut d, s) = part();
+        d.sketch_add(s, one).unwrap();
+        d.sketch_buildable(s).unwrap();
+        d.sketch_add(s, two).unwrap();
+        let rev = d.revision();
+        assert!(d.sketch_buildable(s).unwrap_err().contains("two outlines overlap"));
+        assert_eq!(d.revision(), rev);
+        assert!(d.undo());
+        d.sketch_buildable(s).unwrap();
+    }
+}
+
+#[test]
+fn a_relation_that_makes_outlines_overlap_commits_and_undo_restores_buildability() {
+    let (mut d, s) = plate();
+    let a = add_round(&mut d, s, [30., 30.], 8.);
+    let b = add_round(&mut d, s, [95., 30.], 3.);
+    d.sketch_buildable(s).unwrap();
+    let before = d.to_json();
+    d.sketch_constrain(s, Equal(a, b)).unwrap();
+    assert!(d.sketch_buildable(s).unwrap_err().contains("two outlines overlap"));
+    assert_eq!(area(&d, s), 0.);
+    assert!(d.undo());
+    assert_eq!(d.sketch_geometry(s), Document::from_json(&before).unwrap().sketch_geometry(s));
+    d.sketch_buildable(s).unwrap();
+}
+
+#[test]
+fn tangency_keeps_the_radius_when_moving_the_line_requires_other_lengths_to_change() {
+    let (mut d, s) = plate();
+    let c = add_round(&mut d, s, [88., 20.], 4.);
+    let ctr = curve(&d, s, c).center().unwrap();
+    d.sketch_constrain_many(s, &[Fix(1), Fix(4), Fix(ctr)]).unwrap();
+    d.sketch_constrain(s, Tangent(c, 2)).unwrap();
+    near(circle_size(&d, s, c), 4., 1e-6);
+    for p in [2, 3] { near(point(&d, s, p)[0], 92., 1e-6); }
+    assert_eq!(point(&d, s, 1), [0.; 2]);
+    assert_eq!(point(&d, s, 4), [0., 60.]);
+}
