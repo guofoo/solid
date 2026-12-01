@@ -145,6 +145,18 @@ Timebox: 1 day. Started on 2026-12-01.
 Demo script: draw a plate outline, round two corners, add a slot, dimension it, extrude; draw
 half a profile and a centreline and revolve it.
 
+### v0.9 "Look inside"
+
+Timebox: 1 day. Started on 2026-12-01.
+
+- Section view: cut everything by a plane and look at the cut.
+- Display modes: shaded with edges, shaded, wireframe.
+- Measure: the distance between two picked points, edges or faces; the angle between two faces.
+- Surface area and centre of mass beside the volume.
+
+Demo script: cut the shelled box and the bracket with its pocket and hole by a section plane;
+switch to wireframe and back; measure the pocket's depth and the wall's thickness.
+
 ### v0.6 "Exact": exact geometry and STEP
 
 Waits for the owner. A trial on 2026-12-01 (`DECISIONS.md`, "The kernel") found that the kernel
@@ -160,7 +172,7 @@ reads or writes STEP**. The proposal is to split this version in two:
 
 - **App basics**: autosave and crash recovery, recent files, preferences, units, shortcuts,
   command search, several documents in tabs.
-- **Viewing**: wireframe and hidden-line display, section view, measure tool, appearances.
+- **Viewing**: hidden-line display, several section planes, appearances.
 - **More features**: draft, sweep, loft, reference planes and axes, threads, text, the rollback bar.
 - **More sketching**: trim, offset, mirror, polygons, ellipses, splines, dimension arrows.
 - **Assemblies**: parts placed in an assembly, mates, interference check.
