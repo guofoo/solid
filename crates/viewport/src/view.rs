@@ -299,6 +299,8 @@ pub enum ViewportAction {
     MoveBy { delta: [f64; 3] },
     /// Turn the selection by this much in all about the world axis `axis` (0 X, 1 Y, 2 Z).
     RotateBy { axis: usize, degrees: f64 },
+    /// The section arrow was pressed. The app can remember its exact starting offset.
+    SectionDragBegin,
     /// Incremental section offset along the visible section arrow, in millimetres.
     SectionMoved { by: f64 },
     Navigated(&'static str),
@@ -1610,6 +1612,9 @@ impl Widget for SolidViewport {
                 // The middle button orbits like the primary one; any other button pans.
                 let pan = !primary && !button.is_some_and(|b| b.is_middle());
                 self.state.pointer_down(fe.abs, primary, fe.modifiers.shift, pan);
+                if matches!(self.state.drag, Drag::Pressed { handle: Some(Handle::Section), .. }) {
+                    cx.widget_action(uid, ViewportAction::SectionDragBegin);
+                }
                 if self.in_sketch() { self.area.redraw(cx); }
             }
             Hit::FingerMove(fe) => {
@@ -1649,6 +1654,16 @@ impl SolidViewportRef {
                 inner.state.surface_picking = on;
             }
         }
+    }
+
+    /// Consume a held section arrow, including a press still below the drag threshold.
+    pub fn cancel_section_drag(&self, cx: &mut Cx) -> bool {
+        let Some(mut inner) = self.borrow_mut() else { return false };
+        if !matches!(inner.state.drag, Drag::Pressed { handle: Some(Handle::Section), .. } | Drag::MoveSection { .. }) {
+            return false;
+        }
+        inner.end_press(cx);
+        true
     }
 
     pub fn end_press(&self, cx: &mut Cx) {

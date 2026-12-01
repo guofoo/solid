@@ -436,6 +436,22 @@ set -- $(pixels cap section-before) $(pixels cap section-dragged)
 [ "$1" -gt 2000 ] && [ "$3" -gt 2000 ] && [ "$2" -gt $(( $4 + 15 )) ] || fail "cut did not follow the offset: $*"
 echo "ok   Section arrow moved Front from 0 to $live_offset mm while held, with cap following"
 
+CHECK="Escape restores the section at the start of the drag"
+set -- $(pixels arrow section-dragged)
+rc mouse k=down x="$1" y="$2" wait=1 >/dev/null
+rc mouse k=move x=$(($1 + 40)) y=$(($2 - 20)) wait=1 >/dev/null
+[ "$(field 1)" != "$live_offset" ] || fail "second drag did not move the offset"
+frame section-before-escape
+rc key c=Escape wait=1 >/dev/null
+[ "$(field 1)" = "$live_offset" ] || fail "Escape left the offset at $(field 1), expected $live_offset"
+rc mouse k=move x=$(($1 + 64)) y=$(($2 - 32)) wait=1 >/dev/null
+rc mouse k=up x=$(($1 + 64)) y=$(($2 - 32)) wait=1 >/dev/null
+[ "$(field 1)" = "$live_offset" ] || fail "release resumed the cancelled drag"
+park
+frame section-restored
+[ "$(pixels cap section-restored)" = "$(pixels cap section-dragged)" ] || fail "Escape did not restore the cut"
+echo "ok   Escape restored the cut and its offset through pointer release"
+
 CHECK="section on an oblique face"
 press "On Face"
 expect_status "Pick a flat face for Section"

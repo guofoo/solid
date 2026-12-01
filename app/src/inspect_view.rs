@@ -18,6 +18,7 @@ pub(super) struct SectionSettings {
     plane: Plane3,
     face_normal: Option<V3>,
     offset: f64,
+    drag_start: f64,
     flipped: bool,
     initialized: bool,
     pub(super) picking_face: bool,
@@ -30,6 +31,7 @@ impl Default for SectionSettings {
             plane: Plane3::Xy,
             face_normal: None,
             offset: 0.,
+            drag_start: 0.,
             flipped: false,
             initialized: false,
             picking_face: false,
@@ -89,6 +91,10 @@ impl State {
 }
 
 impl SectionSettings {
+    pub(super) fn begin_drag(&mut self) {
+        self.drag_start = self.offset;
+    }
+
     fn field_text(&self, field: SectionField) -> String {
         match field {
             SectionField::Plane => {
@@ -256,11 +262,20 @@ impl App {
 
     pub(super) fn move_section(&mut self, cx: &mut Cx, by: f64) {
         if self.s.drag_section(by) {
-            let offset = self.s.section.field_text(SectionField::Offset);
-            self.ui.text_input(cx, ids!(section_offset)).set_text(cx, &offset);
-            self.sync_section(cx);
-            self.view_status(cx, &format!("Section Offset {offset} mm"));
+            self.show_section_offset(cx);
         }
+    }
+
+    pub(super) fn restore_section_drag(&mut self, cx: &mut Cx) {
+        self.s.section.offset = self.s.section.drag_start;
+        self.show_section_offset(cx);
+    }
+
+    fn show_section_offset(&mut self, cx: &mut Cx) {
+        let offset = self.s.section.field_text(SectionField::Offset);
+        self.ui.text_input(cx, ids!(section_offset)).set_text(cx, &offset);
+        self.sync_section(cx);
+        self.view_status(cx, &format!("Section Offset {offset} mm"));
     }
 
     pub(super) fn section_actions(&mut self, cx: &mut Cx, actions: &Actions) {
