@@ -25,9 +25,9 @@ The rest of the app never calls a geometry kernel directly. It hands the engine 
 and gets back display bodies:
 
 ```
-features (box, cylinder, extrude, cut, fillet, ...)
-    -> engine.evaluate(...)
-    -> per body: triangles, sharp edges, face ids, volume, bounds
+solids (box, cylinder, extrude, cut, fillet, shell, ...)
+    -> engine.build(...)
+    -> per body: triangles, sharp edges, which edge and face each piece belongs to, volume, bounds
 ```
 
 This is the one decision that keeps the kernel replaceable.
@@ -44,30 +44,52 @@ Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
 
 - A document is a flat list of items. An item has an id, a name, a kind, a position and rotation,
   a colour and a visible flag. The kinds: a primitive shape; a combination (Union, Cut,
-  Intersect) of other items; from v0.3 a sketch, and a feature made from a sketch (Extrude,
-  Revolve).
+  Intersect) of other items; a sketch; a feature made from a sketch (Extrude, Revolve); from
+  v0.4 a modifier of one body (Fillet, Chamfer, Shell, Hole); from v0.7 a pattern or mirror of
+  one body, which follows the combination's placement rule, not the modifier's.
 - **Inputs sit under their result.** An item used by another is not a root. The view draws roots;
   the tree shows each root with its inputs under it. An input's position and rotation are read
   within its result's frame. `Document::solid_of(root)` gives the engine the whole tree as one
   solid, so editing any input rebuilds everything above it. That is the history mechanism.
 - A root's own position and rotation are applied by the view as a matrix and never rebuild.
+- A combination or a feature starts with zero position and rotation and its inputs keep theirs.
+  A modifier is the other way round: it takes over its body's position, rotation, colour and
+  visibility, and the body sits under it at zero (N-020). A modifier can be suppressed (it then
+  passes its body through) or released (removed, keeping the body).
 - Undo and redo keep snapshots of the item list. Documents are small, so this is simple and safe.
 - Files are versioned JSON (`.solid`), laid out to be read by a person. The writer is our own;
   the reader is the platform's `makepad-strict-json`. No external crates. A save writes a
-  temporary file beside the target and renames it. Every older version still opens.
+  temporary file beside the target and renames it. Every older version still opens; each
+  version's demo script and a text of each version in the tests keep that true.
 
-## Sketches (v0.3)
+## Faces and edges (v0.4)
 
-- A sketch is a set of closed outlines (rectangle, circle, path of lines and arcs) on a base
-  plane, placed like any item. An outline inside another is a hole. There are no loose line
-  segments and no constraints yet: v0.5 brings those and will rework the sketch's insides.
-- The engine turns a sketch into lines and fill triangles for the view (`sketch_mesh`) and into
-  `Solid::Extrude` or `Solid::Revolve` for a feature.
-- The view maps and draws only: in sketch mode it faces the plane and reports the pointer as
-  snapped plane coordinates. What a click means is decided by a state machine in the app with
-  no widget code, so it is unit tested.
-- A sketch's lines and fill are meshed on the UI thread, because the rubber band must follow the
-  pointer and they are tiny. Bodies never are.
+- A built body says which edge every sharp segment belongs to and which face every triangle
+  belongs to. An edge is a chain of sharp segments; a flat face stays a face of its own beside
+  a round. The view highlights and reports them; the app owns what is picked.
+- The mesh engine has no lasting names for faces and edges. A feature remembers a picked edge
+  as a point on it, and a picked face as a point and its normal, in its body's own frame
+  (N-019). Indices are good for one build only. Lasting names come with the exact kernel.
+- A sketch on a face is an ordinary sketch placed on the face when it is made (N-021).
+
+## Sketches (v0.3, reworked in v0.5)
+
+- A sketch is points, curves (line, circle, arc), constraints, and the closed loops that fill
+  and extrude. Curves that meet share a point. Loops are made by the drawing tools, not
+  detected (N-024).
+- Constraints are relations (horizontal, parallel, tangent, ...) and driving dimensions. The
+  solver is the platform's `csg_cad::constrain` behind the engine's own types; the trial's cases
+  are engine tests (N-023).
+- **A sketch in a document is always solved.** Every edit is solved on a copy and kept only if
+  it converges; otherwise nothing changes and the reason is given.
+- The engine turns a sketch's loops into a profile, and a profile into lines and fill triangles
+  for the view (`sketch_mesh`) and into `Solid::Extrude` or `Solid::Revolve` for a feature.
+- The view maps and draws only: in sketch mode it faces the plane, reports the pointer as
+  snapped plane coordinates, reports a drag of a point, and draws the labels it is given as
+  text over the view. What a click means is decided by a state machine in the app with no
+  widget code, so it is unit tested.
+- Solving, and meshing a sketch's lines and fill, run on the UI thread: they take microseconds
+  and must follow the pointer (N-025). Bodies never do.
 
 ## How a version is built
 
@@ -78,6 +100,10 @@ Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
 4. An Opus agent runs it on the real window, scripts the roadmap demo as `demos/vX.sh`, walks
    the rest, fixes what fails and writes the changelog entry.
 5. The architect reruns every demo script on main once, merges and tags.
+
+Versions overlap: the document and engine half of the next version starts as soon as the
+current one's is done, on a branch cut from it. Open questions (which solver, which kernel) are
+settled by a timed trial on a branch of its own that is never merged.
 
 The demo scripts of all earlier versions must keep passing: they are the regression net.
 
@@ -111,15 +137,17 @@ line in `DECISIONS.md` naming the source commit.
 | Candidate | When | Note |
 | --- | --- | --- |
 | Icons and theme colours (`resources/icons`, `crates/theme`) | v0.1 | Own artwork, no third-party licence |
-| Sketch constraint solver (`solver`, `solver-core`, `solver-sketch`) | v0.5 | Depends only on `base`, `math`, `par`, `geom` |
-| Own B-rep kernel (`kernel*`, `geom`) | v0.6, if chosen | Primitives, extrude, revolve; no booleans |
+| Sketch constraint solver (`solver`, `solver-core`, `solver-sketch`) | Not taken (N-023) | The fallback if the platform's solver is not enough: faster on very large sketches |
+| Own B-rep kernel (`kernel*`, `geom`) | v0.6, if chosen | Primitives, extrude, revolve; no booleans. Best at keeping names through edits |
 | Research and UI design documents | Any time | For how a feature should behave |
 
 ## Platform
 
 - Makepad and Relax are sibling checkouts at `../mp/makepad` (branch `work`) and `../mp/relax`
   (branch `main`). They are read-only for this project and the owner updates them.
-- Last checked 2026-11-30: Makepad `1af3f268f`, Relax `ba05435b4`.
+- Last checked 2026-11-30: Makepad `1af3f268f`, Relax `ba05435b4`. Platform crates used:
+  `makepad-widgets`, `makepad-csg-graph`, `makepad-csg-cad` (solids, edges, the sketch solver),
+  `makepad-csg-mesh`, `makepad-strict-json`, `makepad-remote`.
 - Relax's JIT (`makepad run`: run from source, edits patched into the running app) is not set up
   here (decision N-012). An incremental release build of the app takes 10 to 40 seconds, which
   is enough for now. Cargo release builds are used for everything shown or timed.

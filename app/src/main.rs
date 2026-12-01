@@ -16,6 +16,7 @@ mod finish;
 use finish::Finish;
 mod object_list;
 mod parts;
+mod patterns;
 use parts::PickedPart;
 mod rotate;
 mod sketch_tools;
@@ -124,6 +125,9 @@ script_mod! {
                         chamfer := Button{text: "Chamfer"}
                         shell := Button{text: "Shell"}
                         hole := Button{text: "Hole"}
+                        linear_pattern := Button{text: "Linear Pattern"}
+                        circular_pattern := Button{text: "Circular Pattern"}
+                        mirror := Button{text: "Mirror"}
                         Sep{}
                         combine_union := Button{text: "Union"}
                         combine_cut := Button{text: "Cut"}
@@ -191,8 +195,11 @@ script_mod! {
                                 param1_row := Row{param1_label := Caption{text: ""} param1 := Field{}}
                                 param2_row := Row{param2_label := Caption{text: ""} param2 := Field{}}
                                 param3_row := Row{visible: false param3_label := Caption{text: ""} param3 := Field{}}
+                                param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{}}
+                                param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
+                                keep_original := CheckBox{visible: false text: "Keep Original"}
                                 suppressed := CheckBox{visible: false text: "Suppressed"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
                                 measure := Label{width: Fill text: "" draw_text.color: #x6b7280}
@@ -289,6 +296,7 @@ enum Command {
     Add(ShapeKind),
     Combine(CombineMode),
     Finish(Finish),
+    Pattern(patterns::PatternTool),
     Suppress(bool),
     RemoveFeature,
     Tool(Tool),
@@ -319,6 +327,7 @@ struct State {
     modifier_worker: Option<Worker>,
     modifier_request: u64,
     pending_modifier: Option<finish::PendingModifier>,
+    pending_pattern: Option<patterns::Pending>,
     nested_measures: HashMap<ItemId, String>,
     failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
@@ -475,6 +484,7 @@ impl Default for State {
             modifier_worker: None,
             modifier_request: 0,
             pending_modifier: None,
+            pending_pattern: None,
             nested_measures: HashMap::new(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
@@ -566,6 +576,9 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
         return features::edit_outline(doc, id, outline, i, text);
     }
     if let Field::Size(index) = field {
+        if matches!(item.kind, solid_model::Kind::Pattern { .. } | solid_model::Kind::Mirror { .. }) {
+            return patterns::edit_size(doc, id, index, text);
+        }
         if item.kind.is_modifier() {
             return finish::edit_size(doc, id, index, text);
         }
@@ -741,6 +754,9 @@ impl App {
         if s.pending_modifier.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_modifier = None;
         }
+        if s.pending_pattern.as_ref().is_some_and(|pending| !pending.current(s)) {
+            s.pending_pattern = None;
+        }
         self.show_scene(cx);
         self.refresh_sketches(cx);
         self.refresh_panels(cx);
@@ -762,11 +778,9 @@ impl App {
 
     /// Takes what the worker has finished.
     fn take_built(&mut self, cx: &mut Cx) {
-        if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
-            if let Some(message) = self.s.finish_modifier(reply) {
-                self.status(cx, &message);
-                self.document_changed(cx);
-            }
+        if let Some(message) = self.s.poll_modifier() {
+            self.status(cx, &message);
+            self.document_changed(cx);
         }
         if let Some(reply) = self.revolve_worker.as_ref().and_then(Worker::poll) {
             if let Some(message) = self.s.finish_revolve(reply) {
@@ -881,11 +895,18 @@ impl App {
             if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
+            self.ui.widget(cx, ids!(keep_original))
+                .set_visible(cx, matches!(item.kind, solid_model::Kind::Mirror { .. }));
+            if let solid_model::Kind::Mirror { keep, .. } = item.kind {
+                self.ui.check_box(cx, ids!(keep_original)).set_active(cx, keep, Animate::No);
+            }
             let rows = [
                 (ids!(param0_row), ids!(param0_label), ids!(param0)),
                 (ids!(param1_row), ids!(param1_label), ids!(param1)),
                 (ids!(param2_row), ids!(param2_label), ids!(param2)),
                 (ids!(param3_row), ids!(param3_label), ids!(param3)),
+                (ids!(param4_row), ids!(param4_label), ids!(param4)),
+                (ids!(param5_row), ids!(param5_label), ids!(param5)),
             ];
             for (i, (row, label, field)) in rows.into_iter().enumerate() {
                 self.ui.view(cx, row).set_visible(cx, i < params.len());
@@ -1167,6 +1188,7 @@ impl App {
         for (path, field) in [
             (ids!(name), Field::Name),
             (ids!(param0), size(0)), (ids!(param1), size(1)), (ids!(param2), size(2)), (ids!(param3), size(3)),
+            (ids!(param4), size(4)), (ids!(param5), size(5)),
             (ids!(pos_x), Field::Position(0)), (ids!(pos_y), Field::Position(1)), (ids!(pos_z), Field::Position(2)),
             (ids!(rot_x), Field::Rotation(0)), (ids!(rot_y), Field::Rotation(1)), (ids!(rot_z), Field::Rotation(2)),
         ] {
@@ -1230,7 +1252,7 @@ impl App {
         let allocations = match command {
             Command::Sketch(SketchCommand::Feature(Feature::Cut)) => 2,
             Command::Sketch(SketchCommand::Feature(Feature::Extrude)) if self.s.selection.len() == 2 => 2,
-            Command::Add(_) | Command::Combine(_) | Command::Finish(_)
+            Command::Add(_) | Command::Combine(_) | Command::Finish(_) | Command::Pattern(_)
             | Command::Sketch(SketchCommand::New(_) | SketchCommand::Feature(_)) => 1,
             _ => 0,
         };
@@ -1248,6 +1270,7 @@ impl App {
                     }
                     message.unwrap_or_else(|reason| reason)
                 } else {
+                    self.s.pending_pattern = None;
                     match self.s.modifier_job(tool) {
                         Ok(job) => {
                             self.s.modifier_worker.get_or_insert_with(build_worker).submit(job);
@@ -1256,6 +1279,11 @@ impl App {
                         Err(reason) => reason,
                     }
                 };
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
+            Command::Pattern(tool) => {
+                let message = self.s.start_pattern(tool);
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
@@ -1390,6 +1418,9 @@ impl MatchEvent for App {
             (ids!(chamfer), Command::Finish(Finish::Chamfer)),
             (ids!(shell), Command::Finish(Finish::Shell)),
             (ids!(hole), Command::Finish(Finish::Hole)),
+            (ids!(linear_pattern), Command::Pattern(patterns::PatternTool::Linear)),
+            (ids!(circular_pattern), Command::Pattern(patterns::PatternTool::Circular)),
+            (ids!(mirror), Command::Pattern(patterns::PatternTool::Mirror)),
             (ids!(remove_feature), Command::RemoveFeature),
             (ids!(edit_sketch), Command::Sketch(SketchCommand::Edit)),
             (ids!(finish_sketch), Command::Sketch(SketchCommand::Finish)),
@@ -1536,6 +1567,13 @@ impl MatchEvent for App {
                     self.status(cx, if both { "Extrude on both sides" } else { "Extrude on one side" });
                     self.document_changed(cx);
                 }
+            }
+        }
+        if let (Some(id), Some(keep)) = (self.s.props_item, self.ui.check_box(cx, ids!(keep_original)).changed(actions)) {
+            if let Some(message) = patterns::set_keep_original(&mut self.s.doc, id, keep) {
+                self.s.confirm_discard = None;
+                self.status(cx, &message);
+                self.document_changed(cx);
             }
         }
         // Colour swatches.
@@ -1771,13 +1809,15 @@ mod tests {
     #[test]
     fn deep_history_opens_through_the_window_controller_and_worker() {
         const CHILD: &str = "SOLID_DEEP_WINDOW_CONTROLLER_TEST";
-        if std::env::var_os(CHILD).is_none() {
-            let status = std::process::Command::new(std::env::current_exe().unwrap())
-                .args(["--exact", "tests::deep_history_opens_through_the_window_controller_and_worker"])
-                .env(CHILD, "1").status().unwrap();
-            assert!(status.success(), "window controller child exited with {status}");
+        let Ok(chain) = std::env::var(CHILD) else {
+            for chain in ["shell", "mixed"] {
+                let status = std::process::Command::new(std::env::current_exe().unwrap())
+                    .args(["--exact", "tests::deep_history_opens_through_the_window_controller_and_worker"])
+                    .env(CHILD, chain).status().unwrap();
+                assert!(status.success(), "{chain} window controller child exited with {status}");
+            }
             return;
-        }
+        };
         let mut doc = Document::new();
         doc.add(ShapeKind::Box);
         let mut json = doc.to_json();
@@ -1785,7 +1825,13 @@ mod tests {
         json.truncate(end);
         for id in 2..=2001 {
             use std::fmt::Write;
-            write!(json, r#",{{"id":{id},"name":"Shell {id}","shell":{{"source":{},"thickness":1,"open":null}},"suppressed":true,"position":[0.001,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}}"#, id - 1).unwrap();
+            let (tag, fields) = match (chain.as_str(), id % 4) {
+                ("mixed", 0) => ("pattern", r#""type":"linear","axis":"x","count":2,"spacing":4"#),
+                ("mixed", 1) => ("pattern", r#""type":"circular","axis":"z","count":3,"angle":360,"center":[0,0,0]"#),
+                ("mixed", 2) => ("mirror", r#""plane":"yz","offset":4,"keep":true"#),
+                _ => ("shell", r#""thickness":1,"open":null"#),
+            };
+            write!(json, r#",{{"id":{id},"name":"{tag} {id}","{tag}":{{"source":{},{fields}}},"suppressed":true,"position":[0.001,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}}"#, id - 1).unwrap();
         }
         json.push_str("]}");
         let path = std::env::temp_dir().join(format!("solid-deep-controller-{}.solid", std::process::id()));
@@ -1800,8 +1846,11 @@ mod tests {
             app.take_built(&mut cx);
             std::thread::sleep(std::time::Duration::from_millis(1));
         }
+        let mesh = &app.s.bodies[&2001].mesh;
+        let center_x = (mesh.min[0] + mesh.max[0]) * 0.5;
+        assert!((center_x - 1.999).abs() < 0.001, "placed source center is {center_x}");
         app.save_to(&mut cx, path.clone());
-        assert_eq!(Document::open(&path).unwrap().items().len(), 2001);
+        assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
         std::fs::remove_file(path).unwrap();
     }
 
@@ -1818,6 +1867,13 @@ mod tests {
         assert_eq!(app.s.doc.items().len(), 2);
         assert!(app.command(&mut cx, Command::Add(ShapeKind::Box)));
         assert!(!app.command(&mut cx, Command::Add(ShapeKind::Box)));
+        use patterns::PatternTool::{Circular, Linear, Mirror};
+        app.s.selection = vec![a];
+        for tool in [Linear, Circular, Mirror] {
+            assert!(!app.command(&mut cx, Command::Pattern(tool)));
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(), "There are not enough item ids for this edit");
+            assert!(app.s.pending_pattern.is_none());
+        }
         assert_eq!(Document::from_json(&app.s.doc.to_json()).unwrap().items().len(), 3);
     }
 
@@ -1997,7 +2053,8 @@ mod tests {
             "Sketch on Face", "Edit Sketch",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(operation_bar))), [
-            "Extrude", "Extrude Cut", "Revolve", "Fillet", "Chamfer", "Shell", "Hole", "Union", "Cut", "Intersect",
+            "Extrude", "Extrude Cut", "Revolve", "Fillet", "Chamfer", "Shell", "Hole",
+            "Linear Pattern", "Circular Pattern", "Mirror", "Union", "Cut", "Intersect",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(sketch_bar))), [
             "Line", "Rectangle", "Circle", "Pick", "Finish Sketch",

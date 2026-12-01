@@ -3,7 +3,7 @@
 //! ```json
 //! {
 //!   "format": "solid-document",
-//!   "version": 5,
+//!   "version": 6,
 //!   "units": "mm",
 //!   "next_id": 2,
 //!   "items": [
@@ -25,6 +25,7 @@
 //! `sketch`, `extrude` and `revolve` geometry payloads. Version 4 adds the four finishing
 //! features. Each stores its source body and body-local picks, with suppression on the item.
 //! Version 5 stores solved points, curves, constraints and ordered loops in each sketch.
+//! Version 6 adds patterns and mirrors, with parameters in the feature's frame.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -32,6 +33,7 @@
 
 mod sketch;
 mod finish;
+mod patterns;
 
 use crate::document::{CombineMode, Document, Item, ItemId, Kind};
 use crate::shape::{Shape, ShapeKind};
@@ -43,7 +45,7 @@ use std::path::Path;
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 5;
+const VERSION: u64 = 6;
 const UNITS: &str = "mm";
 const MAX_FEATURE_DEPTH: usize = 2048;
 
@@ -77,6 +79,7 @@ impl Document {
                 Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Shell { .. } | Kind::Hole { .. } => {
                     finish::write(&mut out, &item.kind)
                 }
+                Kind::Pattern { .. } | Kind::Mirror { .. } => patterns::write(&mut out, &item.kind),
                 Kind::Shape(shape) => {
                     let (_, tag, params) = shape.kind().describe();
                     let _ = write!(out, "      \"shape\": {{\"type\": {}", quoted(tag));
@@ -258,14 +261,19 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
         let id = item.id;
         let inputs = item.input_ids();
         let combination = matches!(item.kind, Kind::Combine { .. });
-        let modifier = item.kind.is_modifier();
+        let modifier = match &item.kind {
+            Kind::Pattern { .. } => Some("pattern"),
+            Kind::Mirror { .. } => Some("mirror"),
+            kind if kind.is_modifier() => Some("modifier"),
+            _ => None,
+        };
         if combination && inputs.len() < 2 {
             return Err(damaged(&format!("combination {id} needs at least two inputs")));
         }
         for &input in inputs {
             let Some(&index) = indices.get(&input) else {
                 let (label, field) = if combination { ("combination", "input") }
-                    else if modifier { ("modifier", "source") }
+                    else if let Some(label) = modifier { (label, "source") }
                     else { ("feature", "sketch") };
                 return Err(damaged(&format!("{label} {id}'s {field} {input} does not exist")));
             };
@@ -273,12 +281,14 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
             if combination && !child.is_body() {
                 return Err(damaged(&format!("combination {id}'s input {input} must be a body")));
             }
-            if modifier && !child.is_body() {
-                return Err(damaged(&format!(
-                    "modifier {id} needs a body as its source, but {input} is a sketch"
-                )));
+            if let Some(label) = modifier {
+                if !child.is_body() {
+                    return Err(damaged(&format!(
+                        "{label} {id} needs a body as its source, but {input} is a sketch"
+                    )));
+                }
             }
-            if !combination && !modifier {
+            if !combination && modifier.is_none() {
                 let Kind::Sketch(s) = &child.kind else {
                     return Err(damaged(&format!("feature {id}'s input {input} is not a sketch")));
                 };
@@ -290,7 +300,7 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
                 Some(parent) if parent == id => {
                     return Err(damaged(&format!("combination {id} lists input {input} more than once")));
                 }
-                Some(parent) if modifier || items[indices[&parent]].kind.is_modifier() => {
+                Some(parent) if modifier.is_some() || items[indices[&parent]].kind.is_modifier() => {
                     return Err(damaged(&format!(
                         "body {input} is used by more than one feature ({parent} and {id})"
                     )));
@@ -321,7 +331,7 @@ fn validate_depth<'a>(items: &'a [Item], indices: &HashMap<ItemId, usize>, roots
         pending.extend(item.input_ids().iter().map(|id| (&items[indices[id]], depth + 1)));
     }
     if visited != items.len() {
-        return Err(damaged("the combination inputs form a cycle"));
+        return Err(damaged("the feature inputs form a cycle"));
     }
     Ok(())
 }
@@ -338,14 +348,14 @@ fn read_item(entry: &Value, version: u64) -> Result<Item, String> {
     let kind = if version == 1 {
         Kind::Shape(read_shape(field("shape")?)?)
     } else {
-        let tags: &[&str] = if version == 2 {
-            &["shape", "combine"]
-        } else if version == 3 {
-            &["shape", "combine", "sketch", "extrude", "revolve"]
-        } else {
-            &["shape", "combine", "sketch", "extrude", "revolve", "fillet", "chamfer", "shell", "hole"]
-        };
-        let mut found = tags.iter().filter_map(|&tag| entry.get(tag).map(|value| (tag, value)));
+        const TAGS: &[(&str, u64)] = &[
+            ("shape", 1), ("combine", 2), ("sketch", 3), ("extrude", 3), ("revolve", 3),
+            ("fillet", 4), ("chamfer", 4), ("shell", 4), ("hole", 4),
+            ("pattern", 6), ("mirror", 6),
+        ];
+        let mut found = TAGS.iter()
+            .filter(|&&(_, since)| since <= version)
+            .filter_map(|&(tag, _)| entry.get(tag).map(|value| (tag, value)));
         let (tag, value) = found.next().ok_or("has no geometry")?;
         if let Some((other, _)) = found.next() {
             return Err(format!("has both a \"{tag}\" and a \"{other}\""));
@@ -355,6 +365,7 @@ fn read_item(entry: &Value, version: u64) -> Result<Item, String> {
             "combine" => read_combine(value)?,
             "sketch" => sketch::read_sketch(value, version)?,
             "extrude" | "revolve" => sketch::read_feature(tag, value)?,
+            "pattern" | "mirror" => patterns::read(tag, value)?,
             _ => finish::read(tag, value)?,
         }
     };
@@ -480,8 +491,18 @@ mod tests {
             next.id += 1;
             items.push(next);
         }
-        let too_deep = Document::with_items(items, 1).to_json();
-        assert!(Document::from_json(&too_deep).err().unwrap().contains("2048 nested inputs"));
+        let mut too_deep = Document::with_items(items, 1);
+        assert!(Document::from_json(&too_deep.to_json()).err().unwrap().contains("2048 nested inputs"));
+        // Each new modifier also counts as one link, even when suppressed.
+        let (last, ancestors) = too_deep.items.split_last_mut().unwrap();
+        last.kind = Kind::Mirror { source: last.id - 1, plane: crate::Plane3::Yz, offset: 0., keep: true };
+        let previous = ancestors.last_mut().unwrap();
+        previous.kind = Kind::Pattern { source: previous.id - 1, pattern: crate::PatternKind::Linear {
+            axis: crate::Axis::X, spacing: 2., count: 3,
+        } };
+        assert!(Document::from_json(&too_deep.to_json()).err().unwrap().contains("2048 nested inputs"));
+        too_deep.items.pop();
+        assert!(Document::from_json(&too_deep.to_json()).is_ok());
     }
 
     #[test]

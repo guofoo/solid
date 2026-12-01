@@ -520,6 +520,12 @@ fn shell_opens_only_the_picked_island_and_caches_each_opening() {
     assert!(Arc::ptr_eq(&same_face, &engine.build(&shell(1.)).unwrap()));
     assert!(left.positions.iter().any(|p| p[0] > 10. && p[1] == 4.));
     assert!(right.positions.iter().any(|p| p[0] < 10. && p[1] == 4.));
+
+    let reflected = |x| Solid::Mirror { solid: Box::new(shell(x)), plane: Plane3::Yz, offset: 0., keep: false };
+    let first = engine.build(&reflected(0.)).unwrap();
+    let second = engine.build(&reflected(1.)).unwrap();
+    assert!(!Arc::ptr_eq(&first, &second));
+    assert!(Arc::ptr_eq(&second, &engine.build(&reflected(1.)).unwrap()));
 }
 
 #[test]
@@ -568,4 +574,136 @@ fn crossing_circles_are_refused_even_between_tessellation_vertices() {
     ] };
     let solid = Solid::Extrude { profile, plane: Plane::Xy, both: false, height: 1. };
     assert!(error(&solid).contains("two outlines overlap"));
+}
+
+#[test]
+fn unions_keep_apart_copies_and_fuse_touching_and_overlapping_copies() {
+    for (spacing, expected_volume, edges, faces) in [
+        (10., 72., 36, 18),
+        (4., 72., 12, 6),
+        (2., 48., 12, 6),
+    ] {
+        let mesh = build(&Solid::Boolean {
+            mode: BoolMode::Union,
+            a: Box::new(cuboid(4., 3., 2.)),
+            tools: (1..3)
+                .map(|i| placed(cuboid(4., 3., 2.), [i as f64 * spacing, 0., 0.], [0.; 3]))
+                .collect(),
+        });
+        assert!(close(mesh.volume, expected_volume, 1e-6), "{spacing}: {}", mesh.volume);
+        assert_eq!(mesh.edge_info.len(), edges, "sharp edges at spacing {spacing}");
+        assert_eq!(mesh.face_info.len(), faces, "faces at spacing {spacing}");
+    }
+}
+
+#[test]
+fn a_cold_union_build_reports_the_cost_of_fifty_copies_and_larger_patterns() {
+    let round = cylinder(2., 3.);
+    let round_volume = build(&round).volume;
+    let pair = build(&Solid::Boolean {
+        mode: BoolMode::Union,
+        a: Box::new(round.clone()),
+        tools: vec![placed(round.clone(), [3., 0., 0.], [0.; 3])],
+    });
+    let overlap = 2. * round_volume - pair.volume;
+    assert!(overlap > 0.);
+    for (label, solid, spacing, adjacent_overlap) in [
+        ("apart boxes", cuboid(4., 3., 2.), 10., 0.),
+        ("apart cylinders", round.clone(), 10., 0.),
+        ("touching boxes", cuboid(4., 3., 2.), 4., 0.),
+        ("overlapping cylinders", round, 3., overlap),
+    ] {
+        let single = build(&solid).volume;
+        let counts: &[u32] = if cfg!(debug_assertions) {
+            &[50]
+        } else if adjacent_overlap > 0. {
+            &[25, 32, 40, 50, 100, 200]
+        } else {
+            &[50, 100, 200]
+        };
+        for &count in counts {
+            let pattern = Solid::Boolean {
+                mode: BoolMode::Union,
+                a: Box::new(solid.clone()),
+                tools: (1..count)
+                    .map(|i| placed(solid.clone(), [f64::from(i) * spacing, 0., 0.], [0.; 3]))
+                    .collect(),
+            };
+            let mut engine = MeshEngine::new();
+            let start = std::time::Instant::now();
+            let mesh = engine.build(&pattern).unwrap();
+            eprintln!("{count} {label}: {:.2?}", start.elapsed());
+            let expected = f64::from(count) * single - f64::from(count - 1) * adjacent_overlap;
+            assert!(close(mesh.volume, expected, 1e-6), "{label}: {}", mesh.volume);
+        }
+    }
+}
+
+#[test]
+fn each_mirror_plane_builds_outward_solids_that_can_be_cut() {
+    use crate::display::{cross, dot, sub};
+
+    let center = [12., 15., 18.];
+    let size = [4., 6., 8.];
+    let original = placed(Solid::Box { size }, center, [0.; 3]);
+    for (axis, plane) in [Plane3::Yz, Plane3::Xz, Plane3::Xy].into_iter().enumerate() {
+        let offset = 3.;
+        let mut reflected = center;
+        reflected[axis] = 2. * offset - center[axis];
+        for keep in [false, true] {
+            let mirrored = Solid::Mirror { solid: Box::new(original.clone()), plane, offset, keep };
+            let mesh = build(&mirrored);
+            let min = std::array::from_fn(|i| (reflected[i] - size[i] / 2.) as f32);
+            let max = std::array::from_fn(|i| {
+                ((if keep { center[i] } else { reflected[i] }) + size[i] / 2.) as f32
+            });
+            assert_eq!((mesh.min, mesh.max), (min, max));
+            let expected = if keep { 384. } else { 192. };
+            assert!(close(mesh.volume, expected, 1e-6));
+            let mut signed = 0.;
+            for t in mesh.indices.chunks_exact(3) {
+                let [a, b, c] = [t[0], t[1], t[2]].map(|i| mesh.positions[i as usize].map(f64::from));
+                let normal = cross(sub(b, a), sub(c, a));
+                let body_center = if a[axis] > offset { center } else { reflected };
+                signed += dot(a, cross(b, c)) / 6.;
+                assert!(dot(normal, sub(a, body_center)) > 0., "{plane:?}: triangle faces in");
+                for &i in t {
+                    assert!(dot(normal, mesh.normals[i as usize].map(f64::from)) > 0.);
+                }
+            }
+            assert!(close(signed, expected, 1e-6), "signed volume {signed}");
+            let cut = build(&Solid::Boolean {
+                mode: BoolMode::Difference,
+                a: Box::new(mirrored),
+                tools: vec![placed(cuboid(2., 10., 2.), reflected, [0.; 3])],
+            });
+            assert!(close(cut.volume, expected - 24., 1e-6), "{plane:?}: cut volume {}", cut.volume);
+        }
+    }
+}
+
+#[test]
+fn keeping_a_mirror_fuses_touching_or_overlapping_halves() {
+    for (offset, expected) in [(2., 48.), (1., 36.)] {
+        let mesh = build(&Solid::Mirror {
+            solid: Box::new(cuboid(4., 3., 2.)),
+            plane: Plane3::Yz,
+            offset,
+            keep: true,
+        });
+        assert!(close(mesh.volume, expected, 1e-6));
+        assert_eq!(mesh.face_info.len(), 6);
+        assert_eq!(mesh.edge_info.len(), 12);
+    }
+}
+
+#[test]
+fn a_mirror_refuses_a_nonfinite_offset() {
+    let message = error(&Solid::Mirror {
+        solid: Box::new(cuboid(4., 3., 2.)),
+        plane: Plane3::Yz,
+        offset: f64::NAN,
+        keep: false,
+    });
+    assert!(message.contains("mirror offset"), "{message}");
 }

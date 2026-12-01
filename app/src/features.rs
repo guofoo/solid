@@ -128,6 +128,7 @@ impl State {
                 Command::Add(_)
                     | Command::Combine(_)
                     | Command::Finish(_)
+                    | Command::Pattern(_)
                     | Command::Sketch(SketchCommand::Feature(_))
                     | Command::Sketch(SketchCommand::New(_))
                     | Command::Sketch(SketchCommand::Edit)
@@ -357,6 +358,29 @@ mod tests {
         assert_eq!(s.cut_height(profile, stepped), Some(-10.));
         s.selection = vec![profile, stepped];
         let before = s.bodies[&stepped].mesh.volume;
+        s.make_feature(Feature::Cut);
+        let after = engine.build(&s.doc.solid_of(s.selection[0]).unwrap()).unwrap().volume;
+        assert!((before - after - 16. * std::f64::consts::PI).abs() < 0.2);
+    }
+
+    #[test]
+    fn extrude_cut_finds_the_material_under_a_mirrored_pattern_instance() {
+        use solid_model::{Axis, PatternKind, Plane3};
+        let mut s = State::default();
+        let slab = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(slab, Shape::Box { width: 10., height: 4., depth: 10. });
+        s.doc.set_position(slab, [20., 2., 0.]);
+        let stack = s.doc.pattern(slab, PatternKind::Linear { axis: Axis::Y, spacing: 20., count: 4 }).unwrap();
+        let reflected = s.doc.mirror(stack, Plane3::Yz, 0., false).unwrap();
+        let mut engine = solid_engine::MeshEngine::new();
+        s.accept_body(reflected, engine.build(&s.doc.solid_of(reflected).unwrap()));
+
+        // The second slab ends at y=24. The center of the whole stack is above it.
+        let profile = s.doc.add_sketch(Plane::Xz);
+        s.doc.sketch_add(profile, Outline::Circle { center: [-20., 0.], radius: 2. }).unwrap();
+        s.doc.set_position(profile, [0., 24., 0.]);
+        s.selection = vec![profile, reflected];
+        let before = s.bodies[&reflected].mesh.volume;
         s.make_feature(Feature::Cut);
         let after = engine.build(&s.doc.solid_of(s.selection[0]).unwrap()).unwrap().volume;
         assert!((before - after - 16. * std::f64::consts::PI).abs() < 0.2);

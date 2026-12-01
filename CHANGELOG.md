@@ -2,6 +2,150 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.7 "Patterns and mirror" (2026-12-01)
+
+The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.7.sh` sketches half a
+bracket on Front, extrudes it and mirrors it into a whole one (Keep Original off and on again),
+cuts a row of four holes from a plate with a Linear Pattern of one cylinder, changes the count to 5
+(the plate rebuilds), cuts six bolt holes from a flange with a Circular Pattern of one cylinder,
+undoes and redoes, saves, exports STL and reopens the file on a hidden window (three runs in a
+row). `demos/v0.1.sh`, `demos/v0.1.1-checks.sh`, `demos/v0.2.sh`, `demos/v0.3.sh`, `demos/v0.4.sh`
+and `demos/v0.5.sh` still pass; the last now accepts a saved file of version 5 or later, as the app
+writes version 6.
+
+**What you can now do**
+
+Three commands follow Hole on the third toolbar row: **Linear Pattern**, **Circular Pattern** and
+**Mirror**. Each makes a new item with its body underneath it in the object list, so a change to
+the pattern or to the body is followed by everything built on it.
+
+1. Select one top-level body and press **Linear Pattern**: three copies along X, as far apart as
+   the body is wide plus 10 mm ("Pattern 1: 3 of Cylinder 1 along X, 18 mm apart"). The
+   properties hold **Axis** (X, Y or Z), **Spacing** (mm; negative goes the other way) and
+   **Count** (the body included, 2 to 200).
+2. **Circular Pattern** makes six copies about the world Y axis through the origin over 360
+   degrees. The properties hold **Axis**, **Centre X**, **Centre Y**, **Centre Z**, **Angle** (up
+   to 360; below 360 both ends get a copy) and **Count**. When the body sits on the axis the status
+   says that every copy lands on it, and how to fix that.
+3. **Mirror** reflects the body across the world Right plane (YZ) and keeps the original, so half
+   a part becomes a whole one. The properties hold **Plane** (Front, Top or Right), **Offset**
+   (mm, along the plane's normal) and **Keep Original**.
+4. A value that does not fit is refused with what is allowed ("Count must be a whole number from 2
+   to 200") and the field goes back. Each change, and each command, is one step for Undo and Redo.
+5. To cut a row of holes, select the plate, Shift-select the pattern and press **Cut**. Select the
+   pattern inside the cut later and change its count: the plate follows.
+6. Like the other features, a pattern or mirror can be **Suppressed** (its body alone remains) or
+   removed with **Remove Feature** (its body comes back, in place), and moved, rotated, coloured,
+   duplicated, saved and exported. The axis, centre and plane belong to the feature, so moving it
+   moves them too. Files of v0.1 to v0.5 open as before; the app now writes version 6.
+
+**Known problems**
+
+- Many overlapping copies rebuild slowly. 40 copies of a radius 4 cylinder 2 mm apart, cut from a
+  plate, take about 4 seconds; 200 copies 0.5 mm apart had not finished after 5 minutes. The window
+  stays responsive meanwhile and shows the last good body, and Undo or a smaller count rebuilds at
+  once. Copies that do not touch are fast.
+- A new pattern or mirror starts at the world origin, so its Move and Rotate handle appears there
+  and not on the copies.
+- Linear and circular patterns are both named "Pattern 1", "Pattern 2" in the object list; the
+  properties heading says which kind it is.
+- A circular pattern of a body that is not round about the axis (a box centred on it) still turns
+  the copies and so can add material, although the status says every copy lands on the body.
+- Volumes of curved parts are read from facets: the six-hole flange measures 48507 mm3 against an
+  exact 48569 mm3.
+- Not checked on the window: the Export STL, Open and Save As buttons (they raise native dialogs;
+  export was checked through `solid --export-stl`); patterns of patterns nested deeply at high
+  counts.
+
+## v0.5 "Dimensions" (2026-12-01)
+
+The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.5.sh` sketches a
+rectangle on Top, dimensions it 60 by 40 and fixes a corner (fully constrained), adds a circle with
+a radius of 5 and distances of 15 from two sides, extrudes it 10 high, changes the width to 80 (the
+body follows), has a second width of 70 refused, removes the height dimension, drags the free
+corner up 10, undoes and redoes, saves, exports STL and reopens the file on a hidden window (three
+runs in a row). `demos/v0.1.sh`, `demos/v0.1.1-checks.sh`, `demos/v0.2.sh`, `demos/v0.3.sh` and
+`demos/v0.4.sh` still pass; the last now accepts a saved file of version 4 or later, as the app
+writes version 5.
+
+**What you can now do**
+
+A sketch is parametric: relations and driving dimensions hold its shape, and editing a dimension
+moves the sketch and rebuilds every body made from it. While you sketch, the two lower toolbar
+rows hold the drawing tools (Line, Rectangle, Circle, Pick, Size, Finish Sketch) and the
+relations: **Horizontal**, **Vertical**, **Coincident**, **Parallel**, **Perpendicular**,
+**Tangent**, **Equal**, **Fix** and **Dimension**.
+
+1. Draw as before. A Rectangle comes with its two horizontal and two vertical relations. The
+   properties panel starts with the sketch's state ("Under-constrained: 4 degrees of freedom",
+   "Fully constrained"), and lists its dimensions and relations by name ("Length 5 = 60 mm",
+   "Horizontal: Line 1").
+2. With **Pick**, click a point, a line or a circle (a point wins over the curve it is on);
+   Shift-click adds or removes. A click on a dimension's number or a relation's mark in the view,
+   or on its row in the list, picks it. Picks are orange; the panel says what is picked ("Line 1,
+   60 mm", "Point 3 at (80, 50)").
+3. Press a relation with the right picks: Horizontal or Vertical with lines, Parallel or
+   Perpendicular with two lines, Tangent with a line and a circle (or two circles), Equal with two
+   lines or two circles, Coincident with two points or a point and a curve, Fix with points. With
+   the wrong picks the status says what is needed ("Parallel needs two lines").
+4. **Dimension** dimensions what is picked at its present size, so nothing moves: a line's
+   length, the distance between two points or from a point to a line, a circle's radius, or the
+   angle between two lines. The new dimension is picked: type its value in the panel's Value
+   field and press Return (or click elsewhere). The sketch follows, and so do the bodies when you
+   finish. A value the sketch cannot meet is refused ("Refused: the constraints cannot all hold.
+   Conflicts with ...") and nothing changes.
+5. What is fully determined is drawn dark; what can still move is blue. Dimensions show their
+   values beside their curves (a radius as "R5", a distance with a thin guide line, an angle with
+   a degree sign) and relations their marks ("H", "V", "Par", "Perp", "Tan", "Eq", "On", "Fix").
+   They follow the view as it turns, pans, zooms and resizes, and make way for each other instead
+   of piling up.
+6. Drag a blue point with Pick: the sketch follows live, snapping to whole millimetres and to
+   other points (Alt: no snapping); the bodies rebuild once when you let go. Escape during a drag
+   puts the point back. A point that cannot move says so ("Point 1 is fully constrained"). A
+   picked point's U and V fields move it as far as the relations allow.
+7. Delete or Backspace removes the picked dimensions and relations, or the outline of a picked
+   curve with its relations. After every relation, dimension, deletion or drag the status ends
+   with the state ("Sketch 1 has 1 degree of freedom left"); Finish Sketch says it too, and that
+   an under-constrained sketch can still be extruded. Undo and Redo take each step back and
+   forward; save and reopen keep everything. Files of v0.1 to v0.4 open as before; the app now
+   writes version 5.
+
+Also: the properties panel scrolls when its content is taller than the window, and Move and
+Rotate clear picked faces and edges. A long line that passes the eye (the Z axis in the Front
+view) is no longer drawn as a wide wedge.
+
+**Known problems**
+
+- The angle between two lines is measured from the first line's drawn direction to the second's,
+  counter-clockwise. At the 29 degree corner of a triangle it can read 151 degrees, and typing 29
+  then turns the second line over.
+- A point on an arc (Coincident with a point and an arc) is refused by the solver. Arcs come only
+  from files; there is no arc tool yet.
+- A dimension that repeats another (a second width equal to the first) is accepted and the sketch
+  still reads "Fully constrained"; it is not reported as over-defined. An empty sketch also reads
+  "Fully constrained".
+- A relation moves whatever is free by the least amount, which can surprise: Tangent between a
+  line and a circle without a radius moves the line and changes the radius. Some solver messages
+  are technical: a drag that would shrink a circle to nothing says "Solved radius must be finite
+  and positive."
+- Dimension and relation names are numbered by the sketch's constraint count, so the first
+  dimension of a rectangle is "Length 5" (its four relations are 1 to 4). "Removed selection"
+  does not say what was removed.
+- Labels sit a few millimetres from their curves, so on a small sketch seen from far they crowd;
+  they no longer overlap each other, but a plate can cover a line, a corner point or part of a
+  circle (the angle label of a narrow corner covers its corner). Plates take the background's
+  colour and show only where they cover lines or fill.
+- Seen only on the hidden window at 1x scale: label sharpness on a Retina screen, and the dotted
+  look of the thin axis lines reported in v0.4 (not reproduced at 1x; a sketch on the Top plane
+  seen edge-on in the Front view is drawn dashed). Labels at resizes were checked; the panel shows
+  no scroll bar.
+- Solving runs on the UI thread (N-025). A sketch of a few hundred curves takes tens of
+  milliseconds per solve, so dragging in a very large sketch may stutter.
+- The known problems of v0.4 and v0.4.1 not fixed above still apply: the shell of curved bodies,
+  fillet creases on non-box bodies, Open, Save As and Export STL untried on the window (native
+  dialogs), files read and written on the UI thread, a non-Unicode path argument, selection
+  outside undo.
+
 ## v0.4.1: a clean shell (2026-12-01)
 
 Fixes to two problems that v0.4 shipped with. All five demo scripts pass on a release build.

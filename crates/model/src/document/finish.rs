@@ -1,4 +1,4 @@
-//! Finishing features own one body and take over its placement.
+//! Single-body features share suppression and release.
 use super::{Document, Item, ItemId, Kind};
 use solid_engine::{compose_placements, FacePick, Solid, P3};
 
@@ -7,8 +7,10 @@ fn positive(n: f64) -> bool {
 }
 
 impl Kind {
+    /// Whether this feature supports suppression and release of its source.
     pub fn is_modifier(&self) -> bool {
-        matches!(self, Self::Fillet { .. } | Self::Chamfer { .. } | Self::Shell { .. } | Self::Hole { .. })
+        matches!(self, Self::Fillet { .. } | Self::Chamfer { .. } | Self::Shell { .. }
+            | Self::Hole { .. } | Self::Pattern { .. } | Self::Mirror { .. })
     }
 
     pub(crate) fn valid_modifier(&self) -> bool {
@@ -20,6 +22,8 @@ impl Kind {
             Self::Hole { diameter, depth, at, .. } => {
                 positive(*diameter) && depth.is_none_or(positive) && at.is_valid()
             }
+            Self::Pattern { pattern, .. } => pattern.invalid_property().is_none(),
+            Self::Mirror { offset, .. } => offset.is_finite(),
             _ => false,
         }
     }
@@ -32,31 +36,38 @@ impl Kind {
             Self::Hole { diameter, depth, at, .. } => {
                 Solid::Hole { solid, diameter: *diameter, depth: *depth, at: *at }
             }
+            Self::Pattern { pattern, .. } => pattern.solid(solid),
+            Self::Mirror { plane, offset, keep, .. } => {
+                Solid::Mirror { solid, plane: *plane, offset: *offset, keep: *keep }
+            }
             _ => return None,
         })
     }
 }
 
 impl Document {
-    fn modify(&mut self, body: ItemId, label: &str, kind: Kind) -> Option<ItemId> {
+    pub(super) fn modify(&mut self, body: ItemId, label: &str, kind: Kind) -> Option<ItemId> {
         let idx = self.items.iter().position(|i| i.id == body && i.is_body())?;
-        if !kind.valid_modifier() || self.parent_of(body).is_some() {
+        if self.remaining_item_ids() == 0 || !kind.valid_modifier() || self.parent_of(body).is_some() {
             return None;
         }
         let input = &self.items[idx];
+        let take_placement = !matches!(kind, Kind::Pattern { .. } | Kind::Mirror { .. });
         let modifier = Item {
             id: self.next_id,
             name: format!("{label} {}", self.next_number(label)),
             kind,
-            position: input.position,
-            rotation: input.rotation,
+            position: if take_placement { input.position } else { [0.; 3] },
+            rotation: if take_placement { input.rotation } else { [0.; 3] },
             color: input.color,
             visible: input.visible,
             suppressed: false,
         };
         let id = self.insert(modifier);
-        self.items[idx].position = [0.; 3];
-        self.items[idx].rotation = [0.; 3];
+        if take_placement {
+            self.items[idx].position = [0.; 3];
+            self.items[idx].rotation = [0.; 3];
+        }
         Some(id)
     }
 

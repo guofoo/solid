@@ -2,7 +2,7 @@
 //! graph's evaluator builds (and caches) the triangles, and `display` turns them into a [`Mesh`].
 
 use crate::display::display_mesh_with_box;
-use crate::{BoolMode, BuildError, Engine, Mesh, Solid, P3};
+use crate::{BoolMode, BuildError, Engine, Mesh, Plane3, Solid, P3};
 use makepad_csg_graph as csg;
 use makepad_csg_mesh::TriMesh;
 use std::collections::{HashMap, HashSet};
@@ -315,6 +315,16 @@ fn lower(
                 mesh
             };
             csg::Op::Mesh { mesh }
+        }
+        Solid::Mirror { solid, plane, offset, keep } => {
+            finite("mirror offset", *offset)?;
+            let (plane, center) = match plane {
+                Plane3::Yz => (csg::MirrorPlane::Yz, [*offset, 0., 0.]),
+                Plane3::Xz => (csg::MirrorPlane::Xz, [0., *offset, 0.]),
+                Plane3::Xy => (csg::MirrorPlane::Xy, [0., 0., *offset]),
+            };
+            let source = lower(graph, solid, engine, stop, picks)?;
+            csg::Op::Mirror { source, plane, center, keep: *keep }
         }
         Solid::Boolean { mode, a, tools } => {
             let mode = match mode {
