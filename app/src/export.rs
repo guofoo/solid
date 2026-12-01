@@ -209,10 +209,10 @@ fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String>
     let stl = snapshot.encode()?;
     stl.write(&output, Some(&document), WriteMode::Replace)?;
     let provenance = if fallback.is_empty() { String::new() } else {
-        format!(" (mesh fallback for {}; these surfaces may be coarser than 0.05 mm)", fallback.join(", "))
+        format!(" mesh fallback for {} (these surfaces may be coarser than 0.05 mm),", fallback.join(", "))
     };
     Ok(format!(
-        "Exported {}, {} triangles to {}{provenance}",
+        "Exported {},{provenance} {} triangles to {}",
         stl.body_count(),
         stl.triangles,
         output.display()
