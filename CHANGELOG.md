@@ -2,6 +2,25 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.13: Icons (2026-12-01)
+
+- **Find a toolbar command by its icon.** All 66 buttons have a slate-blue icon above
+  the command name in modeling and sketch mode. Select, Move, Rotate, Measure, the
+  current sketch tool, Section and the display mode light up when active.
+- **Keep the space for the model.** The command rows still take 120 points in either
+  mode. The buttons keep the same names for keyboard and accessibility tools.
+- **Move stays put at the horizon.** A drag that starts on the horizon in Front view
+  could send the selected body toward the eye. That drag now stays still.
+
+Checked on a hidden release window at 1× and 2×. 683 tests and all ten demo scripts pass.
+The demo scripts needed no coordinate changes.
+
+**Known problems**
+
+- At 1×, closely related icons such as Shell and Hole are easier to tell apart by
+  their labels.
+- The known problems listed under v0.10.6 still apply.
+
 ## v0.10.6: outlines that touch (2026-12-01)
 
 The first thing on the by-hand sessions' list of what still trips people: outlines that only
