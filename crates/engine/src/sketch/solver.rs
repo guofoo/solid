@@ -140,7 +140,7 @@ impl Adapter {
     fn solve_pose(
         &mut self, holds: Holds<'_>, options: &cad::Options,
     ) -> Result<cad::Report, SolveError> {
-        if holds.points.is_empty() && holds.sizes.is_empty() {
+        if holds.points.is_empty() && holds.sizes.is_empty() && holds.fillet.is_none() {
             return Ok(self.system.solve(options));
         }
         // Relations added at their measured value and freshly constructed fillets usually
@@ -260,8 +260,20 @@ impl Adapter {
 // Without horizontal/vertical relations a side can pivot around its held far end.
 // Keep the contact on the original supporting line when the rest of the sketch permits it.
 fn slide_tangent_contacts(trial: &mut cad::System, arc: cad::CircleId, options: &cad::Options) -> Result<bool, SolveError> {
+    let mut linked = vec![arc];
+    let mut index = 0;
+    while index < linked.len() {
+        let current = linked[index];
+        for &c in &trial.constraints {
+            if let cad::Constraint::EqualRadius(a, b) = c {
+                let next = if current == a { b } else if current == b { a } else { continue };
+                if !linked.contains(&next) { linked.push(next); }
+            }
+        }
+        index += 1;
+    }
     let contacts: Vec<_> = trial.constraints.iter().filter_map(|&c| match c {
-        cad::Constraint::TangentAt(l, r, p) if r == arc => {
+        cad::Constraint::TangentAt(l, r, p) if linked.contains(&r) => {
             let line = trial.lines[l.0];
             Some((if line.a == p { line.b } else { line.a }, p))
         }
@@ -275,7 +287,14 @@ fn slide_tangent_contacts(trial: &mut cad::System, arc: cad::CircleId, options: 
         let at = trial.at(p);
         let reference = guided.point(at);
         guided.constrain(cad::Constraint::Fix(reference, at));
-        let guide = guided.line(far, reference);
+        let guide_start = if linked.len() > 1 {
+            // Both contacts on a side may move. Keep its original infinite line.
+            let old = trial.at(far);
+            let anchor = guided.point(old);
+            guided.constrain(cad::Constraint::Fix(anchor, old));
+            anchor
+        } else { far };
+        let guide = guided.line(guide_start, reference);
         guided.constrain(cad::Constraint::PointOnLine(p, guide));
     }
     if !guided.solve(options).converged {

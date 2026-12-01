@@ -132,6 +132,21 @@ impl Sketch {
             [Constraint::Radius(curve, _)] => Some(*curve),
             _ => None,
         };
+        // Contacts of every linked round must be free to slide on a shared radius edit.
+        let mut linked = BTreeSet::new();
+        if let Some(seed) = radius {
+            linked.insert(seed);
+            loop {
+                let count = linked.len();
+                for (_, relation) in &self.constraints {
+                    if let Constraint::Equal(a, b) = relation {
+                        if linked.contains(a) || linked.contains(b) { linked.extend([*a, *b]); }
+                    }
+                }
+                if count == linked.len() { break; }
+            }
+            for &curve in &linked { self.moving_points(Constraint::Radius(curve, 0.), &mut moving); }
+        }
         // Both opposite corners cannot stay fixed on a width edit. Keep the
         // dimensioned edge's start when releasing the rest of an H/V rectangle.
         let rectangle_start = match relations {
@@ -148,7 +163,7 @@ impl Sketch {
         // Validate the profile on the candidate too. A rejected trial must not change
         // even a stored arc through-point used by the subsequent free solve.
         for points in [&held[..], rectangle_start.as_slice()] {
-            if points.is_empty() {
+            if points.is_empty() && linked.len() <= 1 {
                 continue;
             }
             let mut trial = self.clone();
