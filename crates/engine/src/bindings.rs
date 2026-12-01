@@ -43,6 +43,18 @@ fn distance_squared(a: crate::P3, b: crate::P3) -> f64 {
 }
 
 impl Mesh {
+    /// A fresh click can bind only an unambiguous origin. The full candidate
+    /// tables also retain duplicates so a previously saved name reports a split.
+    pub fn face_name(&self, face: usize) -> Option<&PickName> {
+        let name = self.face_names.get(face)?.as_ref()?;
+        (self.named_face_index(name).ok()? == face).then_some(name)
+    }
+
+    pub fn edge_name(&self, edge: usize) -> Option<&PickName> {
+        let name = self.edge_names.get(edge)?.as_ref()?;
+        (self.named_edge_index(name).ok()? == edge).then_some(name)
+    }
+
     pub fn named_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
         index(&self.face_names, name, "Face")
     }
@@ -53,37 +65,59 @@ impl Mesh {
 
     /// Keep the hit on the selected part when its supporting geometry moves.
     pub fn point_on_face(&self, face: usize, point: crate::P3) -> Option<crate::P3> {
-        self.indices.chunks_exact(3).zip(&self.face_of)
+        self.indices
+            .chunks_exact(3)
+            .zip(&self.face_of)
             .filter(|(_, id)| **id as usize == face)
             .map(|(tri, _)| {
-                let [a,b,c] = [0,1,2].map(|k| self.positions[tri[k] as usize].map(f64::from));
-                makepad_csg_brep_model::query::on_triangle(point,a,b,c)
+                let [a, b, c] = [0, 1, 2].map(|k| self.positions[tri[k] as usize].map(f64::from));
+                makepad_csg_brep_model::query::on_triangle(point, a, b, c)
             })
-            .min_by(|a,b| distance_squared(*a,point).total_cmp(&distance_squared(*b,point)))
+            .min_by(|a, b| distance_squared(*a, point).total_cmp(&distance_squared(*b, point)))
     }
 
     pub fn point_on_edge(&self, edge: usize, point: crate::P3) -> Option<crate::P3> {
-        self.edges.iter().zip(&self.edge_of).filter(|(_, id)| **id as usize == edge)
+        self.edges
+            .iter()
+            .zip(&self.edge_of)
+            .filter(|(_, id)| **id as usize == edge)
             .map(|(segment, _)| {
-                let [a,b]=segment.map(|p| p.map(f64::from));
-                makepad_csg_brep_model::query::on_segment(point,a,b)
+                let [a, b] = segment.map(|p| p.map(f64::from));
+                makepad_csg_brep_model::query::on_segment(point, a, b)
             })
-            .min_by(|a,b| distance_squared(*a,point).total_cmp(&distance_squared(*b,point)))
+            .min_by(|a, b| distance_squared(*a, point).total_cmp(&distance_squared(*b, point)))
     }
 
-    fn face_grid(&self, i: usize) -> Option<(crate::P3, crate::P3, crate::P3)> {
-        let face = &self.face_info[i];
+    pub fn face_grid(&self, i: usize) -> Option<(crate::P3, crate::P3, crate::P3)> {
+        let face = self.face_info.get(i)?;
         let normal = face.normal?;
-        let (plane, position, rotation) = crate::sketch_placement_on_face(FacePick {
-            point: face.middle,
-            normal,
+        let axes = self
+            .face_names
+            .get(i)
+            .and_then(Option::as_ref)
+            .and_then(|name| self.item_axes.get(&name.faces.first()?.item))
+            .copied()
+            .unwrap_or(crate::names::IDENTITY);
+        let mut local_normal =
+            std::array::from_fn(|j| (0..3).map(|k| axes[k][j] * normal[k]).sum::<f64>());
+        // Drop rotation roundoff at the top-view pole before choosing grid axes.
+        for v in &mut local_normal {
+            if v.abs() < 1e-12 {
+                *v = 0.;
+            }
+        }
+        let (plane, _, rotation) = crate::sketch_placement_on_face(FacePick {
+            point: [0.; 3],
+            normal: local_normal,
         });
         let (u, v, _) = crate::SketchFrame {
             plane,
-            position,
+            position: [0.; 3],
             rotation,
         }
         .axes();
+        let [u, v] = [u, v].map(|a| axes.map(|row| dot(row, a)));
+        let position = face.middle;
         let mut low = [f64::INFINITY; 2];
         let mut high = [f64::NEG_INFINITY; 2];
         for (tri, _) in self

@@ -107,6 +107,7 @@ impl Exact {
             let (_, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
             origins.faces(&faces)
         };
+        if !named_faces.is_empty() { mesh.item_axes = solid.item_axes(); }
         mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
         let mut ids = HashMap::new();
         for face in properties.faces {

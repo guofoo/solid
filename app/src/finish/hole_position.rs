@@ -5,7 +5,8 @@ use solid_viewport::math::{apply, normalize, to_local_dir};
 pub(crate) struct HoleFace {
     frame: SketchPlane,
     centre: P2,
-    named_offset: Option<P2>,
+    named_grid: Option<(P3, P3, P3)>,
+    entry: Option<FacePick>,
     triangles: Vec<[P2; 3]>,
 }
 
@@ -27,10 +28,16 @@ impl HoleFace {
         #[cfg(test)]
         FACE_BUILDS.with(|n| n.set(n.get() + 1));
         let named = name.and_then(|n| mesh.named_face_index(n).ok());
-        let at = if let Some(i) = named {
-            let normal=mesh.face_info[i].normal?;
-            FacePick {point:apply(&m,mesh.face_info[i].middle),normal:m.map(|r|dot([r[0],r[1],r[2]],normal))}
-        } else {at};
+        let grid = named.and_then(|i| mesh.face_grid(i)).map(|(c,u,v)| {
+            let turn = |p| m.map(|row| dot([row[0], row[1], row[2]], p));
+            (apply(&m,c), turn(u), turn(v))
+        });
+        let normal = named.and_then(|i| mesh.face_info[i].normal);
+        let entry = grid.zip(name.and_then(|n| n.offset())).zip(normal).map(|(((c,u,v), [x,y]), n)| FacePick {
+            point: add(c, add(scale(u,x), scale(v,y))),
+            normal: m.map(|r| dot([r[0],r[1],r[2]],n)),
+        });
+        let at = entry.unwrap_or(at);
         let frame = face_frame(at);
         let point = face_coordinates(&frame, at.point);
         let normal = normalize(at.normal);
@@ -53,11 +60,11 @@ impl HoleFace {
         // If editing the input moved its surface, write new picks onto today's supporting plane.
         let surface = apply(&m, mesh.face_info[face as usize].middle);
         let frame = SketchPlane { origin: add(frame.origin, scale(normal, dot(sub(surface, frame.origin), normal))), ..frame };
-        Some(Self { frame, centre, triangles, named_offset:name.and_then(|n| n.offset()) })
+        Some(Self { frame, centre, triangles, named_grid: grid, entry })
     }
 
     pub(crate) fn coordinates(&self, at: FacePick) -> P2 {
-        if let Some(offset)=self.named_offset {return offset;}
+        let at = self.entry.unwrap_or(at);
         let uv = face_coordinates(&self.frame, at.point);
         [uv[0] - self.centre[0], uv[1] - self.centre[1]]
     }
@@ -82,6 +89,9 @@ impl HoleFace {
         doc.begin_group();
         doc.set_hole_pick(id,pick);
         if let Some(Some(name))=names.first_mut() {
+            let offset = self.named_grid.map_or(offset, |(c,u,v)| {
+                let d = sub(point,c); [dot(d,u), dot(d,v)]
+            });
             name.set_offset(offset);
             doc.set_pick_names(id,names);
         }

@@ -19,14 +19,14 @@ pub(super) struct ReboundPicks {
 pub(super) fn rebind(hit: PickedPart, previous: &Mesh, mesh: &Mesh) -> Option<PickedPart> {
     let point = hit.point;
     let (part, point, normal) = match hit.part {
-        Part::Face(i) => match previous.face_names.get(i as usize).and_then(Option::as_ref) {
+        Part::Face(i) => match previous.face_name(i as usize) {
             Some(name) => {
                 let id = mesh.named_face_index(name).ok()?;
                 (Part::Face(id as u32), mesh.point_on_face(id, point)?, mesh.face_info[id].normal.unwrap_or(hit.normal))
             }
             None => (Part::Face(mesh.face_at(point, hit.normal)?), point, hit.normal),
         },
-        Part::Edge(i) => match previous.edge_names.get(i as usize).and_then(Option::as_ref) {
+        Part::Edge(i) => match previous.edge_name(i as usize) {
             Some(name) => {
                 let id = mesh.named_edge_index(name).ok()?;
                 (Part::Edge(id as u32), mesh.point_on_edge(id, point)?, hit.normal)
@@ -431,4 +431,17 @@ fn clearing_the_last_part_only_allows_all_edges_after_an_explicit_body_pick() {
         app.pick(&mut cx, Some(id), false);
         assert!(app.s.modifier_job(Finish::Fillet).is_ok());
     }
+}
+
+#[cfg(test)]
+#[test]
+fn a_point_pick_on_two_indistinguishable_copies_survives_a_replacement() {
+    use solid_engine::{Engine, NodeTag, PatternStep, Solid};
+    let row = Solid::Pattern {
+        solid: Solid::Box { size: [10.;3] }.tagged(NodeTag::new(1,"Box")).into(),
+        step: PatternStep::Linear([20.,0.,0.]), count: 2,
+    }.tagged(NodeTag::new(2,"Pattern"));
+    let mesh = MeshEngine::new().build(&row).unwrap();
+    let p = PickedPart { body: 2, part: Part::Edge(0), point: mesh.edge_info[0].middle, normal: [0.;3] };
+    assert_eq!(rebind(p, &mesh, &mesh), Some(p));
 }

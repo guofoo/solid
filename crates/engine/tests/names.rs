@@ -377,23 +377,344 @@ fn the_two_lengths_of_a_notched_plate_edge_are_distinguished_by_their_end_faces(
 #[test]
 fn placing_a_tagged_round_body_keeps_its_exact_surface_and_owner() {
     for body in [
-        Solid::Sphere{radius:3.}, Solid::Torus{radius:6.,tube:2.},
-        Solid::Cylinder{radius:4.,top_radius:0.,height:7.},
-        Solid::Cylinder{radius:4.,top_radius:4.,height:7.},
+        Solid::Sphere { radius: 3. },
+        Solid::Torus {
+            radius: 6.,
+            tube: 2.,
+        },
+        Solid::Cylinder {
+            radius: 4.,
+            top_radius: 0.,
+            height: 7.,
+        },
+        Solid::Cylinder {
+            radius: 4.,
+            top_radius: 4.,
+            height: 7.,
+        },
     ] {
-        let placed=Solid::Placed{solid:Box::new(body.tagged(NodeTag::new(8,"Turned part"))),position:[12.,2.,5.],rotation:[0.,40.,0.]};
-        let mesh=MeshEngine::new().build(&placed).unwrap();
-        assert!(mesh.exact,"{placed:?}");
-        assert!(mesh.face_names.iter().flatten().any(|n|n.faces[0].item==8 && n.faces[0].role=="wall"));
+        let placed = Solid::Placed {
+            solid: Box::new(body.tagged(NodeTag::new(8, "Turned part"))),
+            position: [12., 2., 5.],
+            rotation: [0., 40., 0.],
+        };
+        let mesh = MeshEngine::new().build(&placed).unwrap();
+        assert!(mesh.exact, "{placed:?}");
+        assert!(mesh
+            .face_names
+            .iter()
+            .flatten()
+            .any(|n| n.faces[0].item == 8 && n.faces[0].role == "wall"));
     }
 }
 
 #[test]
 fn a_tagged_plate_still_refuses_a_shell_beyond_the_cavity_limit() {
-    let plate = Solid::Box { size: [20., 12., 16.] }.tagged(NodeTag::new(1, "Plate"));
-    let shell = Solid::Shell { solid: plate.into(), thickness: 8.1, open: None };
+    let plate = Solid::Box {
+        size: [20., 12., 16.],
+    }
+    .tagged(NodeTag::new(1, "Plate"));
+    let shell = Solid::Shell {
+        solid: plate.into(),
+        thickness: 8.1,
+        open: None,
+    };
     for mut engine in [MeshEngine::new(), MeshEngine::mesh_only()] {
         let refusal = engine.build(&shell).unwrap_err();
-        assert!(refusal.message.contains("too thick to leave a cavity"), "{}", refusal.message);
+        assert!(
+            refusal.message.contains("too thick to leave a cavity"),
+            "{}",
+            refusal.message
+        );
     }
+}
+
+#[test]
+fn turning_the_plate_in_its_plane_turns_an_off_centre_hole_with_it() {
+    use solid_engine::FacePick;
+    let drill = |angle, tag| {
+        Solid::Hole {
+            solid: Solid::Placed {
+                solid: Solid::Box {
+                    size: [60., 10., 40.],
+                }
+                .tagged(NodeTag::new(1, "Plate"))
+                .into(),
+                position: [0.; 3],
+                rotation: [0., angle, 0.],
+            }
+            .into(),
+            at: FacePick {
+                point: [12., 5., 0.],
+                normal: [0., 1., 0.],
+            },
+            diameter: 4.,
+            depth: Some(3.),
+        }
+        .tagged(tag)
+    };
+    let mut engine = MeshEngine::new();
+    let mut tag = NodeTag::new(2, "Hole");
+    tag.capture = true;
+    let original = engine.build(&drill(0., tag.clone())).unwrap();
+    tag.picks = original.captured.clone();
+    tag.capture = false;
+    let turned = engine.build(&drill(90., tag)).unwrap();
+    assert!(turned.exact && original.centre[0] < -0.001);
+    assert!(
+        turned.centre[0].abs() < 1e-8 && (turned.centre[2] + original.centre[0]).abs() < 1e-8,
+        "original {:?}, turned {:?}",
+        original.centre,
+        turned.centre
+    );
+}
+
+#[test]
+fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command() {
+    use solid_engine::{
+        Outline, Plane, Plane3, Profile, ProfileSection, Segment, SketchFrame, SweepPath,
+    };
+    let profile = |outline| Profile {
+        outlines: vec![outline],
+    };
+    let section = ProfileSection {
+        frame: SketchFrame {
+            plane: Plane::Xz,
+            position: [0.; 3],
+            rotation: [0.; 3],
+        },
+        profile: profile(Outline::Rect {
+            center: [0.; 2],
+            size: [20., 12.],
+        }),
+    };
+    let rail = SweepPath {
+        frame: SketchFrame {
+            plane: Plane::Xy,
+            position: [0.; 3],
+            rotation: [0.; 3],
+        },
+        start: [0.; 2],
+        segments: vec![Segment::Line { to: [0., 10.] }],
+        closed: false,
+    };
+    let mut end = section.clone();
+    end.frame.position[1] = 10.;
+    end.profile = profile(Outline::Rect {
+        center: [0.; 2],
+        size: [12., 8.],
+    });
+    let ring = profile(Outline::Rect {
+        center: [4., 0.],
+        size: [2., 6.],
+    });
+    let block = || {
+        Solid::Box {
+            size: [12., 6., 8.],
+        }
+        .tagged(NodeTag::new(1, "Block"))
+    };
+    let mut engine = MeshEngine::new();
+    for (label, solid, minimum) in [
+        ("Box", block(), 6),
+        ("Sphere", Solid::Sphere { radius: 5. }, 1),
+        (
+            "Torus",
+            Solid::Torus {
+                radius: 12.,
+                tube: 2.,
+            },
+            1,
+        ),
+        (
+            "Cone",
+            Solid::Cylinder {
+                radius: 4.,
+                top_radius: 0.,
+                height: 10.,
+            },
+            2,
+        ),
+        (
+            "Cylinder",
+            Solid::Cylinder {
+                radius: 4.,
+                top_radius: 4.,
+                height: 10.,
+            },
+            3,
+        ),
+        (
+            "Extrude",
+            Solid::Extrude {
+                profile: section.profile.clone(),
+                plane: Plane::Xz,
+                height: 10.,
+                both: false,
+            },
+            6,
+        ),
+        (
+            "Revolve",
+            Solid::Revolve {
+                profile: ring.clone(),
+                plane: Plane::Xy,
+                angle: 180.,
+            },
+            2,
+        ),
+        (
+            "Revolve about",
+            Solid::RevolveAbout {
+                profile: ring,
+                plane: Plane::Xy,
+                axis: [[1., 0.], [1., 1.]],
+                angle: 180.,
+            },
+            2,
+        ),
+        (
+            "Draft",
+            Solid::DraftedExtrude {
+                profile: profile(Outline::Circle {
+                    center: [0.; 2],
+                    radius: 5.,
+                }),
+                plane: Plane::Xz,
+                height: 10.,
+                both: false,
+                draft: 3.,
+            },
+            3,
+        ),
+        (
+            "Sweep",
+            Solid::Sweep {
+                profile: section.clone().into(),
+                path: rail.into(),
+            },
+            6,
+        ),
+        (
+            "Loft",
+            Solid::Loft {
+                sections: vec![section, end],
+            },
+            2,
+        ),
+        (
+            "Mirror",
+            Solid::Mirror {
+                solid: block().into(),
+                plane: Plane3::Yz,
+                offset: 12.,
+                keep: false,
+            },
+            6,
+        ),
+        (
+            "Pattern",
+            Solid::Pattern {
+                solid: block().into(),
+                step: solid_engine::PatternStep::Linear([20., 0., 0.]),
+                count: 2,
+            },
+            0,
+        ),
+        (
+            "Shell",
+            Solid::Shell {
+                solid: block().into(),
+                thickness: 1.,
+                open: None,
+            },
+            6,
+        ),
+    ] {
+        let mut tag = NodeTag::new(2, label);
+        tag.curves = if label == "Draft" {
+            vec![(10, "Circle 1".into())]
+        } else {
+            (1..=4).map(|i| (i, format!("Line {i}"))).collect()
+        };
+        let m = engine.build(&solid.tagged(tag)).unwrap();
+        let count = m
+            .face_names
+            .iter()
+            .flatten()
+            .filter(|name| m.named_face_index(name).is_ok())
+            .count();
+        eprintln!(
+            "{label} exact={} named faces={count}/{} named edges={}/{}",
+            m.exact,
+            m.face_info.len(),
+            m.edge_names
+                .iter()
+                .flatten()
+                .filter(|n| m.named_edge_index(n).is_ok())
+                .count(),
+            m.edge_info.len()
+        );
+        assert!(m.exact && count >= minimum, "{label}: {count}");
+    }
+}
+
+#[test]
+fn the_open_face_of_a_named_shell_turns_with_its_box() {
+    use solid_engine::FacePick;
+    let shell = |angle, tag| {
+        Solid::Shell {
+            solid: Solid::Placed {
+                solid: Solid::Box {
+                    size: [20., 12., 16.],
+                }
+                .tagged(NodeTag::new(1, "Box"))
+                .into(),
+                rotation: [0., 0., angle],
+                position: [0.; 3],
+            }
+            .into(),
+            thickness: 1.,
+            open: Some(FacePick {
+                point: [0., 6., 0.],
+                normal: [0., 1., 0.],
+            }),
+        }
+        .tagged(tag)
+    };
+    let mut engine = MeshEngine::new();
+    let mut tag = NodeTag::new(2, "Shell 1");
+    tag.capture = true;
+    let first = engine.build(&shell(0., tag.clone())).unwrap();
+    assert!(first.captured[0].is_some());
+    tag.picks = first.captured.clone();
+    tag.capture = false;
+    let after = engine.build(&shell(90., tag)).unwrap();
+    assert!(first.exact && after.exact && (after.volume - 1068.).abs() < 1e-6);
+    assert!((after.centre[0] + first.centre[1]).abs() < 1e-7 && after.centre[0] > 0.);
+}
+
+#[test]
+fn a_command_on_a_mesh_only_input_keeps_the_point_without_an_invented_name() {
+    use solid_engine::PatternStep;
+    let plate = Solid::Box {
+        size: [20., 10., 16.],
+    }
+    .tagged(NodeTag::new(1, "Box"));
+    let row = Solid::Pattern {
+        solid: plate.into(),
+        step: PatternStep::Linear([25., 0., 0.]),
+        count: 9,
+    };
+    let mut tag = NodeTag::new(3, "Fillet 1");
+    tag.capture = true;
+    let feature = Solid::Fillet {
+        solid: row.tagged(NodeTag::new(2, "Row")).into(),
+        edges: vec![[10., 5., 0.]],
+        radius: 1.,
+    }
+    .tagged(tag);
+    let body = MeshEngine::for_command().build(&feature).unwrap();
+    assert!(!body.exact && !body.captured.iter().any(Option::is_some));
+    assert!((body.volume - MeshEngine::mesh_only().build(&feature).unwrap().volume).abs() < 1e-8);
 }

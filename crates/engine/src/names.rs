@@ -132,3 +132,65 @@ impl Solid {
         false
     }
 }
+
+// Carry the axes of the generating item through rigid input placements. A blind
+// hole with an offset from its face centre turns with an in-plane rotation too.
+pub(crate) type Axes = [crate::P3; 3];
+pub(crate) const IDENTITY: Axes = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
+
+fn rotated(parent: Axes, rotation: crate::P3) -> Axes {
+    let m = crate::placement_matrix([0.; 3], rotation);
+    parent.map(|row| std::array::from_fn(|j| (0..3).map(|k| row[k] * m[k][j]).sum()))
+}
+
+impl Solid {
+    pub(crate) fn item_axes(&self) -> std::collections::HashMap<u64, Axes> {
+        let mut frames = std::collections::HashMap::new();
+        let mut todo = vec![(self, IDENTITY, None)];
+        while let Some((solid, axes, item)) = todo.pop() {
+            match solid {
+                Self::Placed {
+                    solid, rotation, ..
+                } => todo.push((solid, rotated(axes, *rotation), item)),
+                Self::Tagged { solid, tag } => todo.push((solid, axes, Some(tag.item))),
+                _ => {
+                    if let Some(id) = item {
+                        frames.insert(id, axes);
+                    }
+                    match solid {
+                        Self::Mirror {
+                            solid,
+                            plane,
+                            keep: false,
+                            ..
+                        } => {
+                            let i = match plane {
+                                crate::Plane3::Xy => 2,
+                                crate::Plane3::Yz => 0,
+                                crate::Plane3::Xz => 1,
+                            };
+                            let reflected = axes.map(|mut row| {
+                                row[i] = -row[i];
+                                row
+                            });
+                            todo.push((solid, reflected, None));
+                        }
+                        Self::Mirror { solid, .. }
+                        | Self::Pattern { solid, .. }
+                        | Self::Fillet { solid, .. }
+                        | Self::Chamfer { solid, .. }
+                        | Self::Shell { solid, .. }
+                        | Self::Holes { solid, .. }
+                        | Self::Hole { solid, .. } => todo.push((solid, axes, None)),
+                        Self::Boolean { a, tools, .. } => {
+                            todo.push((a, axes, None));
+                            todo.extend(tools.iter().map(|tool| (tool, axes, None)));
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
+        frames
+    }
+}

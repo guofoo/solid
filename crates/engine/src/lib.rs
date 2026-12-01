@@ -168,6 +168,7 @@ pub struct Mesh {
     pub exact: bool,
     /// Origin tag of a fully attributed root, for reusing a command result in the scene.
     pub named_root: Option<u64>,
+    pub(crate) item_axes: std::collections::HashMap<u64, names::Axes>,
     pub face_names: Vec<Option<PickName>>,
     pub edge_names: Vec<Option<PickName>>,
     pub captured: Vec<Option<PickName>>,

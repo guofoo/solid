@@ -24,7 +24,7 @@ impl Origins {
                 // is shared with another document item in this combination.
                 let mut tag = match &graph.nodes[i].op {
                     g::Op::Brep {
-                        op: g::BrepOp::Place { .. },
+                        op: g::BrepOp::Place { .. } | g::BrepOp::Mirror { keep: false, .. },
                         inputs,
                     } => inputs
                         .first()
