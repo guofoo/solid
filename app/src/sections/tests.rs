@@ -472,8 +472,6 @@ fn the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_ch
     apply_field(&mut s.doc, boss, Field::Size(0), "20");
     apply_field(&mut s.doc, boss, Field::Size(1), "5");
     near(MeshEngine::mesh_only().build(&s.doc.solid_of(boss).unwrap()).unwrap().volume, 5240.3);
-    let t = 10. - 20. * 5_f64.to_radians().tan();
-    near(volume(&s, boss), std::f64::consts::PI * 20. * (100. + 10. * t + t*t) / 3.);
 
     s.selection = vec![path];
     s.edit_sketch();
@@ -548,4 +546,19 @@ fn finishing_a_sketch_counts_both_its_outlines_and_its_paths() {
     s.doc.sketch_add(id, Outline::Circle { center: [0.; 2], radius: 5. }).unwrap();
     lines(&mut s, id, [9., 0.], &[[12., 0.]]);
     assert_eq!(s.finish_sketch(), "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it");
+}
+
+
+#[test]
+fn the_v010_boss_built_from_its_sketch_has_the_exact_frustum_volume() {
+    let mut s = State::default();
+    drawn_section(&mut s, Plane::Xy, SketchTool::Circle, [0., 0.], [10., 0.]);
+    s.make_feature(Feature::Extrude);
+    let boss = s.selection[0];
+    apply_field(&mut s.doc, boss, Field::Size(0), "20");
+    apply_field(&mut s.doc, boss, Field::Size(1), "5");
+    let mesh = MeshEngine::new().build(&s.doc.solid_of(boss).unwrap()).unwrap();
+    let top = 10. - 20. * 5_f64.to_radians().tan();
+    let volume = std::f64::consts::PI * 20. * (100. + 10. * top + top * top) / 3.;
+    assert!(mesh.exact && (mesh.volume - volume).abs() < 1e-4);
 }
