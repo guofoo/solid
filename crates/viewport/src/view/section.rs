@@ -317,7 +317,7 @@ impl State {
 }
 
 impl SolidViewport {
-    pub(super) fn draw_section_handle(&mut self, cx: &mut Cx2d) {
+    pub(super) fn draw_section_handle(&mut self, cx: &mut Cx2d, depth_band: f32) {
         let Some((pivot, normal, size)) = self.state.section_handle() else { return };
         let Some(arrow) = &self.state.arrow else { return };
         let lit = self.state.hover_handle == Some(Handle::Section)
@@ -325,7 +325,7 @@ impl SolidViewport {
         self.draw_body.model = to_mat4(&arrow_matrix(normal, pivot, size));
         self.draw_body.color = if lit { vec4(0.05, 0.74, 0.75, 1.) } else { vec4(0.04, 0.53, 0.57, 1.) };
         self.draw_body.tint = Vec4f::default();
-        self.draw_body.tune = vec4(HANDLE_DEPTH_SCALE, 1.0, 0.0, 0.0);
+        self.draw_body.tune = vec4(HANDLE_DEPTH_SCALE, 1.0, 0.0, depth_band);
         self.draw_body.draw(cx, arrow);
     }
 

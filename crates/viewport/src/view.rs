@@ -62,7 +62,11 @@ script_mod! {
             let s = self.tune.x
             let parallel = (self.draw_pass.camera_projection * vec4(0.0, 0.0, 0.0, 1.0)).w
             let xy_scale = s + (1.0 - s) * parallel
-            self.vertex_pos = self.draw_pass.camera_projection * vec4(view_pos.xy * xy_scale, view_pos.z * s, 1.0)
+            let clip = self.draw_pass.camera_projection * vec4(view_pos.xy * xy_scale, view_pos.z * s, 1.0)
+            self.vertex_pos = clip
+            if self.tune.w > 0.0 {
+                self.vertex_pos = vec4(clip.xy, (clip.z + self.tune.w * clip.w) * 0.001, clip.w)
+            }
         }
 
         pixel: fn() {
@@ -479,6 +483,10 @@ pub struct SolidViewport {
 const AXIS_COLORS: [[f32; 3]; 3] = [[0.86, 0.22, 0.20], [0.22, 0.66, 0.26], [0.20, 0.42, 0.90]];
 const SELECT_COLOR: [f32; 3] = [0.16, 0.47, 0.96];
 const HANDLE_DEPTH_SCALE: f32 = 0.06;
+
+#[derive(Clone, Copy)]
+enum HandleLayer { Section, Object }
+const HANDLE_LAYERS: [HandleLayer; 2] = [HandleLayer::Section, HandleLayer::Object];
 /// A handle's length as a share of the view's height.
 const HANDLE_SIZE: f64 = 0.17;
 /// How near the pointer must be to a handle to grab it, layout points.
@@ -885,9 +893,11 @@ impl State {
     /// The handle under the pointer, if the tool shows handles.
     fn handle_at(&self, abs: Vec2d) -> Option<Handle> {
         if self.face_only_picking { return None; }
-        if self.section_handle_at(abs) { return Some(Handle::Section); }
-        if self.tool == Tool::Select { return None; }
-        self.handle_at_pivot(abs, self.pivot()?)
+        HANDLE_LAYERS.iter().rev().find_map(|layer| match layer {
+            HandleLayer::Object if self.tool != Tool::Select => self.handle_at_pivot(abs, self.pivot()?),
+            HandleLayer::Section if self.section_handle_at(abs) => Some(Handle::Section),
+            _ => None,
+        })
     }
 
     fn handle_at_pivot(&self, abs: Vec2d, pivot: V3) -> Option<Handle> {
@@ -1425,7 +1435,16 @@ impl SolidViewport {
             return;
         }
 
-        self.draw_section_handle(cx);
+        for (index, layer) in HANDLE_LAYERS.into_iter().enumerate() {
+            let depth_band = (HANDLE_LAYERS.len() - index) as f32;
+            match layer {
+                HandleLayer::Section => self.draw_section_handle(cx, depth_band),
+                HandleLayer::Object => self.draw_object_handles(cx, depth_band),
+            }
+        }
+    }
+
+    fn draw_object_handles(&mut self, cx: &mut Cx2d, depth_band: f32) {
         let s = &self.state;
         // The handles of the active tool, in front of everything.
         if s.face_only_picking { return; }
@@ -1453,7 +1472,7 @@ impl SolidViewport {
             self.draw_body.model = to_mat4(&handle_matrix(i, pivot, size));
             self.draw_body.color = vec4(c[0], c[1], c[2], 1.0);
             self.draw_body.tint = if lit { vec4(1.0, 0.82, 0.18, 1.0) } else { vec4(c[0], c[1], c[2], 0.82) };
-            self.draw_body.tune = vec4(HANDLE_DEPTH_SCALE, 0.0, 0.0, 0.0);
+            self.draw_body.tune = vec4(HANDLE_DEPTH_SCALE, 0.0, 0.0, depth_band);
             self.draw_body.draw(cx, mesh);
         }
     }

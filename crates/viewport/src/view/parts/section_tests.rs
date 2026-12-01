@@ -311,3 +311,20 @@ fn dragging_the_section_arrow_moves_along_the_plane_normal_without_orbiting() {
     assert_eq!(s.camera.basis(), camera, "{actions:?}");
     assert!(matches!(actions.as_slice(), [ViewportAction::SectionMoved { by }] if (by - 4.).abs() < 1e-10));
 }
+
+#[test]
+fn the_visible_object_handle_gets_the_press_where_it_covers_the_section_arrow() {
+    let mut s = scene();
+    s.selection = vec![1];
+    s.camera.set_standard(StandardView::Isometric);
+    cut(&mut s, [0.; 3], axis(2));
+    let pivot = s.pivot().unwrap();
+    let size = s.handle_size(pivot);
+    for (tool, fraction) in [(Tool::Move, 0.95), (Tool::Rotate, 1.)] {
+        s.tool = tool;
+        let at = window(&s, add(pivot, scale(axis(2), size * fraction)));
+        assert!(s.section_handle_at(at));
+        let object = s.handle_at_pivot(at, pivot).unwrap();
+        assert_eq!(s.handle_at(at), Some(object));
+    }
+}
