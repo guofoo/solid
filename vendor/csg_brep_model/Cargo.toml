@@ -1,0 +1,18 @@
+[package]
+name = "makepad-csg-brep-model"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Builder operations over the exact B-rep kernel: bodies from sketches, booleans, fillets, shells, exact queries, adaptive tessellation, a guarded worker"
+
+[dependencies]
+makepad-csg-brep = { path = "../csg_brep" }
+makepad-csg-boolean = { path = "../../../../../mp/makepad/libs/csg/csg_boolean" }
+makepad-csg-cad = { path = "../../../../../mp/makepad/libs/csg/csg_cad" }
+makepad-csg-graph = { path = "../../../../../mp/makepad/libs/csg/csg_graph" }
+makepad-csg-math = { path = "../../../../../mp/makepad/libs/csg/csg_math" }
+makepad-csg-mesh = { path = "../../../../../mp/makepad/libs/csg/csg_mesh" }
+# The worker runs under the process's one CPU budget, at its callers' classes.
+makepad-cpu-budget = { path = "../../../../../mp/makepad/libs/cpu_budget" }
+# Steps report on the caller's job (the status bar's "fillets 3/7").
+makepad-jobs = { path = "../../../../../mp/makepad/libs/jobs" }
