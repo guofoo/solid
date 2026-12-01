@@ -319,7 +319,8 @@ struct DragStart {
 
 /// A file dialog that is open, and what its answer is for.
 enum Asked {
-    Open,
+    Open(u64),
+    OpenSelected(PathBuf),
     Save,
     Export(export::Stl),
 }
@@ -367,14 +368,23 @@ enum Command {
 
 enum FileResult {
     Opened(Document),
-    Saved(u64),
+    Saved(u64, Option<String>),
     NewPath,
 }
 
 struct PendingFile {
-    message: &'static str,
+    operation: FileOperation,
     path: PathBuf,
     receive: std::sync::mpsc::Receiver<Result<FileResult, String>>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FileOperation { Save, Open }
+
+impl FileOperation {
+    fn message(self) -> &'static str {
+        match self { Self::Save => "Saving ...", Self::Open => "Opening ..." }
+    }
 }
 
 struct State {
@@ -418,6 +428,7 @@ struct State {
     preparing_stl: Option<export::PendingExport>,
     /// A command that would throw away unsaved changes was clicked once; again does it.
     confirm_discard: Option<Discard>,
+    discard_revision: u64,
 }
 
 impl State {
@@ -524,8 +535,12 @@ impl State {
         let file = self.file.as_ref()?;
         match command {
             Command::Fit | Command::View(_) | Command::Display(_) | Command::Section => None,
-            _ => Some(file.message),
+            _ => Some(file.operation.message()),
         }
+    }
+
+    fn is_modified(&self) -> bool {
+        self.editor.as_ref().is_some_and(|e| e.drawing.in_progress()) || self.doc.is_modified()
     }
 
     fn command_allowed(&mut self, command: Command) -> bool {
@@ -543,7 +558,16 @@ impl State {
             Command::Discard(kind) => Some(kind),
             _ => None,
         };
-        may_discard(&mut self.confirm_discard, discard, self.doc.is_modified())
+        if matches!(self.asked, Some(Asked::OpenSelected(_)))
+            && !(discard == Some(Discard::Open) && self.confirm_discard == discard) {
+            self.asked = None;
+        }
+        if self.discard_revision != self.doc.revision() {
+            self.confirm_discard = None;
+        }
+        self.discard_revision = self.doc.revision();
+        let modified = self.is_modified();
+        may_discard(&mut self.confirm_discard, discard, modified)
     }
 
     fn current_result(&self, built: solid_engine::Built) -> Option<solid_engine::Built> {
@@ -594,6 +618,7 @@ impl Default for State {
             file: None,
             preparing_stl: None,
             confirm_discard: None,
+            discard_revision: 0,
         }
     }
 }
@@ -818,7 +843,7 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
         KeyCode::Delete | KeyCode::Backspace => Command::Delete,
         KeyCode::Escape => Command::Pick(None, false),
         KeyCode::KeyF => Command::Fit,
-        KeyCode::KeyQ => Command::Tool(Tool::Select),
+        KeyCode::KeyQ if !modifiers.logo => Command::Tool(Tool::Select),
         KeyCode::KeyW => Command::Tool(Tool::Move),
         KeyCode::KeyE => Command::Tool(Tool::Rotate),
         _ => return None,
@@ -828,7 +853,7 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
 
 impl App {
     fn status(&mut self, cx: &mut Cx, text: &str) {
-        let text = self.s.file.as_ref().map_or(text, |file| file.message);
+        let text = self.s.file.as_ref().map_or(text, |file| file.operation.message());
         self.ui.label(cx, ids!(status)).set_text(cx, text);
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
         self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
@@ -836,6 +861,11 @@ impl App {
 
     /// Called after every change of the document, the selection or the tool.
     fn document_changed(&mut self, cx: &mut Cx) {
+        if let Some(previous) = self.s.take_stale_measurement() {
+            if self.ui.label(cx, ids!(status)).text() == previous.status() {
+                self.status(cx, &self.s.measurement.status());
+            }
+        }
         let s = &mut self.s;
         s.added.retain(|id| s.doc.parent_of(*id).is_none() && s.doc.item(*id).is_some_and(|i| i.visible));
         s.retain_visible_selection();
@@ -848,10 +878,6 @@ impl App {
                 s.editor = None;
             }
         }
-        if s.editor.is_some() {
-            s.clear_measurement();
-        }
-
         if let Some(mut job) = s.next_job() {
             // Successful modifier validation already supplied the new root's mesh.
             job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current));
@@ -918,21 +944,11 @@ impl App {
         None
     }
 
-    fn showing_measurement(&self, cx: &Cx) -> bool {
-        self.s.measuring() && self.ui.label(cx, ids!(status)).text() == self.s.measurement.status()
-    }
-
     fn ready_for_reply(&mut self, cx: &mut Cx, command: Command) -> bool {
         match self.commit_reply_field(cx) {
             None => true,
             Some(true) => {
-                let measured = self.showing_measurement(cx);
                 self.command(cx, command);
-                // A field edit restarts the build. Preserve the newer readout across
-                // the progress message, while leaving any refusal visible.
-                if measured && self.ui.label(cx, ids!(status)).text().starts_with("Building ") {
-                    self.status(cx, &self.s.measurement.status());
-                }
                 false
             }
             Some(false) => {
@@ -948,13 +964,8 @@ impl App {
         reply: solid_engine::Built,
         finish: fn(&mut State, solid_engine::Built) -> Option<String>,
     ) {
-        let built = reply.bodies.last().is_some_and(|(_, result)| result.is_ok());
-        let revision = self.s.doc.revision();
         let Some(message) = finish(&mut self.s, reply) else { return };
-        // A newer Measure pick owns the readout. Still report build or commit failures.
-        if !built || self.s.doc.revision() == revision || !self.showing_measurement(cx) {
-            self.status(cx, &message);
-        }
+        self.status(cx, &message);
         self.document_changed(cx);
     }
 
@@ -1130,9 +1141,13 @@ impl App {
         }
         self.refresh_measure(cx);
 
-        let title = title_of(&self.s.path, self.s.doc.is_modified());
-        self.ui.window(cx, ids!(main_window)).set_title(cx, &title);
+        self.refresh_title(cx);
         self.ui.redraw(cx);
+    }
+
+    fn refresh_title(&self, cx: &mut Cx) {
+        let title = title_of(&self.s.path, self.s.is_modified());
+        self.ui.window(cx, ids!(main_window)).set_title(cx, &title);
     }
 
     /// Refresh both read-only measurements from the current selection and build.
@@ -1257,6 +1272,13 @@ impl App {
 
     // Files.
 
+    fn allow_close(&mut self, cx: &mut Cx) -> bool {
+        if self.s.file.is_none() && self.s.accepts_commands() && cx.key_focus_takes_text() {
+            self.commit_fields(cx, None);
+        }
+        self.command(cx, Command::Discard(Discard::Close))
+    }
+
     fn new_document(&mut self, cx: &mut Cx) {
         self.s.added.clear();
         self.s.clear_builds();
@@ -1271,7 +1293,7 @@ impl App {
     fn ask_open(&mut self, cx: &mut Cx) {
         self.status(cx, "Choose a document to open");
         self.s.preparing_stl = None;
-        self.s.asked = Some(Asked::Open);
+        self.s.asked = Some(Asked::Open(self.s.doc.revision()));
         cx.open_select_file_dialog(
             FileDialog::new().set_title("Open a Solid document".into()).add_filter("Solid document".into(), vec!["solid".into()]),
         );
@@ -1341,23 +1363,26 @@ impl App {
     }
 
     fn save_to(&mut self, cx: &mut Cx, path: PathBuf) {
+        let before = self.s.doc.revision();
+        let note = self.s.editor.as_mut().and_then(|e| e.drawing.save_chain(&mut self.s.doc, e.id));
+        if self.s.doc.revision() != before { self.document_changed(cx); }
         let snapshot = match self.s.doc.prepare_save(&path) {
             Ok(snapshot) => snapshot,
             Err(reason) => { self.status(cx, &reason); return; }
         };
         let revision = self.s.doc.revision();
-        self.start_file(cx, path, "Saving ...", move |_| {
-            snapshot.write().map(|()| FileResult::Saved(revision))
+        self.start_file(cx, path, FileOperation::Save, move |_| {
+            snapshot.write().map(|()| FileResult::Saved(revision, note))
         });
     }
 
     fn open_from(&mut self, cx: &mut Cx, path: PathBuf) {
-        self.start_file(cx, path, "Opening ...", |path| Document::open(path).map(FileResult::Opened));
+        self.start_file(cx, path, FileOperation::Open, |path| Document::open(path).map(FileResult::Opened));
     }
 
-    fn start_file(&mut self, cx: &mut Cx, path: PathBuf, message: &'static str,
+    fn start_file(&mut self, cx: &mut Cx, path: PathBuf, operation: FileOperation,
         work: impl FnOnce(&std::path::Path) -> Result<FileResult, String> + Send + 'static) {
-        if let Some(file) = &self.s.file { self.status(cx, file.message); return; }
+        if let Some(file) = &self.s.file { self.status(cx, file.operation.message()); return; }
         let (send, receive) = std::sync::mpsc::channel();
         let target = path.clone();
         let started = std::thread::Builder::new().name("solid-file".into()).spawn(move || {
@@ -1367,8 +1392,8 @@ impl App {
         });
         match started {
             Ok(_) => {
-                self.s.file = Some(PendingFile { message, path, receive });
-                self.status(cx, message);
+                self.s.file = Some(PendingFile { operation, path, receive });
+                self.status(cx, operation.message());
             }
             Err(e) => self.status(cx, &format!("Could not start file operation for {}: {e}", path.display())),
         }
@@ -1384,9 +1409,11 @@ impl App {
         };
         let path = self.s.file.take().unwrap().path;
         match result {
-            Ok(FileResult::Saved(revision)) => {
+            Ok(FileResult::Saved(revision, note)) => {
                 self.s.doc.acknowledge_save(revision);
-                self.status(cx, &format!("Saved {}", path.display()));
+                let mut message = format!("Saved {}", path.display());
+                if let Some(note) = note { message.push_str(". "); message.push_str(&note); }
+                self.status(cx, &message);
                 self.s.path = Some(path);
                 self.refresh_panels(cx);
                 return;
@@ -1532,7 +1559,10 @@ impl App {
             }
             Command::Sketch(action) => self.sketch_command(cx, action),
             Command::Discard(Discard::New) => self.new_document(cx),
-            Command::Discard(Discard::Open) => self.ask_open(cx),
+            Command::Discard(Discard::Open) => match self.s.asked.take() {
+                Some(Asked::OpenSelected(path)) => self.open_from(cx, path),
+                _ => self.ask_open(cx),
+            },
             Command::Discard(Discard::Close) => {}
             Command::Save => self.save(cx),
             Command::SaveAs => self.ask_save(cx),
@@ -1614,7 +1644,7 @@ impl MatchEvent for App {
         // A path on the command line: open it, or start a new document that saves there.
         let path = launch_path(std::env::args_os().skip(1));
         match path {
-            Some(path) => self.start_file(cx, path, "Opening ...", |path| {
+            Some(path) => self.start_file(cx, path, FileOperation::Open, |path| {
                 if path.exists() { Document::open(path).map(FileResult::Opened) } else { Ok(FileResult::NewPath) }
             }),
             None => self.document_changed(cx),
@@ -1626,6 +1656,18 @@ impl MatchEvent for App {
         if self.s.file.is_some() { return; }
         self.take_built(cx);
         self.show_export_dialog_when_ready(cx);
+    }
+
+    fn handle_shutdown(&mut self, _cx: &mut Cx) {
+        // Shutdown is the final notification, after the event loop has decided to exit.
+        // A writer needs no UI callbacks to finish the sync and rename.
+        if let Some(file) = self.s.file.take().filter(|f| f.operation == FileOperation::Save) {
+            match file.receive.recv() {
+                Ok(Ok(_)) => {}
+                Ok(Err(reason)) => eprintln!("{reason}"),
+                Err(_) => eprintln!("File operation stopped for {}", file.path.display()),
+            }
+        }
     }
 
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
@@ -1877,14 +1919,22 @@ impl MatchEvent for App {
             self.s.confirm_discard = None;
             let asked = self.s.asked.take();
             match (answer, asked) {
-                (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open)) => {
+                (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open(approved_revision))) => {
                     if let Some(path) = paths.first() {
-                        if self.ready_for_reply(cx, Command::Discard(Discard::Open)) {
-                            self.open_from(cx, path.clone());
+                        let open = Command::Discard(Discard::Open);
+                        if self.commit_reply_field(cx) == Some(false) {
+                            self.waiting_for_field = Some((open, self.s.doc.revision(), self.s.selection.clone()));
+                        } else {
+                            // The chooser was opened for this revision. A newer edit needs
+                            // its own confirmation, with the selected file kept for that click.
+                            self.s.confirm_discard = Some(Discard::Open);
+                            self.s.discard_revision = approved_revision;
+                            self.s.asked = Some(Asked::OpenSelected(path.clone()));
+                            self.command(cx, open);
                         }
                     }
                 }
-                (FileDialogAction::FileCancelled { .. }, Some(Asked::Open)) => self.status(cx, "Open cancelled"),
+                (FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) => self.status(cx, "Open cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => self.status(cx, "Save cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(_))) => self.status(cx, "STL export cancelled"),
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(stl))) => self.export_to(cx, path.clone(), stl),
@@ -1943,15 +1993,23 @@ impl AppMain for App {
                 return;
             }
         }
-        if let Event::WindowCloseRequested(request) = event {
-            if self.ui.window(cx, ids!(main_window)).window_id() == Some(request.window_id) {
-                if self.s.file.is_none() && self.s.accepts_commands() && cx.key_focus_takes_text() {
-                    self.commit_fields(cx, None);
-                }
-                if !self.command(cx, Command::Discard(Discard::Close)) {
-                    request.accept_close.set(false);
-                }
+        match event {
+            // Remote quit and AppKit both use App. Only the remote command is dispatched
+            // as injected input. Makepad exits on an unhandled request; Shutdown drains Save.
+            Event::QuitRequested(request) if request.reason == QuitReason::App && cx.injected_by().is_some() => return,
+            Event::QuitRequested(request) if !self.allow_close(cx) => {
+                request.handle();
+                cx.cancel_quit();
+                return;
             }
+            Event::MacosMenuCommand(item) if *item == live_id!(quit) => {
+                if self.allow_close(cx) { cx.quit(); }
+                return;
+            }
+            Event::WindowCloseRequested(request)
+                if self.ui.window(cx, ids!(main_window)).window_id() == Some(request.window_id)
+                    && !self.allow_close(cx) => request.accept_close.set(false),
+            _ => {}
         }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());
@@ -2226,7 +2284,7 @@ mod tests {
         let (mut cx, mut app) = widget_tree_without_a_window();
         let ui_thread = std::thread::current().id();
         let (release, wait) = std::sync::mpsc::channel();
-        app.start_file(&mut cx, PathBuf::from("pending.solid"), "Saving ...", move |_| {
+        app.start_file(&mut cx, PathBuf::from("pending.solid"), FileOperation::Save, move |_| {
             assert_ne!(std::thread::current().id(), ui_thread);
             wait.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
             Err("Could not save pending.solid".into())
@@ -3074,7 +3132,7 @@ fn file_dialog_replies_respect_the_rendered_name_field() {
     std::fs::remove_file(&path).unwrap();
     assert_eq!(saved.item(id).unwrap().name, "Before save");
     name.set_text(&mut cx, "After save");
-    app.s.asked = Some(Asked::Open);
+    app.s.asked = Some(Asked::Open(app.s.doc.revision()));
     app.handle_actions(&mut cx, &[Box::new(FileDialogAction::FileSelected { id: id!(dialog), paths: vec![path] })]);
     assert_eq!(app.s.doc.item(id).unwrap().name, "After save");
     assert_eq!(app.s.confirm_discard, Some(Discard::Open));
@@ -3117,4 +3175,138 @@ fn undo_and_redo_name_creation_edit_and_deletion() {
         app.command(&mut cx, cmd);
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), note);
     }
+}
+
+#[cfg(test)]
+#[test]
+fn native_quit_checks_unsaved_changes_and_waits_for_file_work() {
+    fn quit_is_held(cx: &mut Cx, app: &mut App) -> bool {
+        let event = Event::QuitRequested(QuitRequestedEvent::new(QuitReason::Menu));
+        app.handle_event(cx, &event);
+        let Event::QuitRequested(request) = event else { unreachable!() };
+        let ops = cx.take_platform_ops();
+        assert_eq!(ops.contains(&makepad_widgets::makepad_platform::CxOsOp::CancelQuit), request.handled.get());
+        request.handled.get()
+    }
+    fn close_is_held(cx: &mut Cx, app: &mut App) -> bool {
+        let accept_close = std::rc::Rc::new(std::cell::Cell::new(true));
+        let window_id = app.ui.window(cx, ids!(main_window)).window_id().unwrap();
+        app.handle_event(cx, &Event::WindowCloseRequested(WindowCloseRequestedEvent {
+            window_id, accept_close: accept_close.clone(),
+        }));
+        !accept_close.get()
+    }
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    assert!(!quit_is_held(&mut cx, &mut app));
+    assert!(!close_is_held(&mut cx, &mut app));
+    app.command(&mut cx, Command::Add(ShapeKind::Box));
+    assert!(quit_is_held(&mut cx, &mut app));
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("unsaved changes"));
+    assert!(!quit_is_held(&mut cx, &mut app));
+    assert!(close_is_held(&mut cx, &mut app));
+    assert!(!close_is_held(&mut cx, &mut app));
+
+    let path = std::env::temp_dir().join(format!("solid-quit-{}.solid", std::process::id()));
+    app.save_to(&mut cx, path.clone());
+    assert!(quit_is_held(&mut cx, &mut app));
+    assert!(close_is_held(&mut cx, &mut app));
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Saving ...");
+    tests::wait_for_file(&mut cx, &mut app);
+    assert!(!quit_is_held(&mut cx, &mut app));
+    assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
+    app.open_from(&mut cx, path.clone());
+    assert!(quit_is_held(&mut cx, &mut app));
+    assert!(close_is_held(&mut cx, &mut app));
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Opening ...");
+    tests::wait_for_file(&mut cx, &mut app);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[cfg(test)]
+#[test]
+fn open_rechecks_a_feature_committed_while_the_chooser_was_up() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let sketch = app.s.doc.add_sketch(Plane::Yz);
+    app.s.doc.sketch_add(sketch, solid_engine::Outline::Rect { center: [5., 6.], size: [2., 4.] }).unwrap();
+    let original = std::env::temp_dir().join(format!("solid-open-feature-{}.solid", std::process::id()));
+    let other = original.with_extension("other.solid");
+    app.s.doc.save(&original).unwrap();
+    Document::new().save(&other).unwrap();
+    app.pick(&mut cx, Some(sketch), false);
+    app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
+    let open = Command::Discard(Discard::Open);
+    assert!(app.command(&mut cx, open));
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while app.s.selection == [sketch] {
+        assert!(std::time::Instant::now() < deadline);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    assert!(app.s.doc.is_modified());
+    app.handle_actions(&mut cx, &[Box::new(FileDialogAction::FileSelected {
+        id: id!(dialog), paths: vec![other.clone()],
+    })]);
+    assert!(app.s.file.is_none(), "the choice discarded the newly built Revolve");
+    assert_eq!(app.s.doc.items().len(), 2);
+    assert!(app.s.doc.can_undo());
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("Click Open again to discard"));
+    assert!(app.command(&mut cx, open));
+    tests::wait_for_file(&mut cx, &mut app);
+    assert!(app.s.doc.items().is_empty());
+    assert_eq!(app.s.path.as_ref(), Some(&other));
+    std::fs::remove_file(original).unwrap();
+    std::fs::remove_file(other).unwrap();
+}
+
+#[cfg(test)]
+#[test]
+fn final_shutdown_waits_for_an_unacknowledged_save() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    app.command(&mut cx, Command::Add(ShapeKind::Box));
+    let path = std::env::temp_dir().join(format!("solid-final-save-{}.solid", std::process::id()));
+    app.save_to(&mut cx, path.clone());
+    app.handle_event(&mut cx, &Event::Shutdown);
+    assert!(app.s.file.is_none(), "shutdown left the file worker detached");
+    assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
+    std::fs::remove_file(path).unwrap();
+}
+
+#[cfg(test)]
+#[test]
+fn remote_quit_bypasses_discard_and_shutdown_finishes_the_save() {
+    let slot = std::rc::Rc::new(std::cell::RefCell::new(None::<App>));
+    let handler = slot.clone();
+    let mut cx = Cx::new(Box::new(move |cx, event| {
+        if let Some(app) = handler.borrow_mut().as_mut() { app.handle_event(cx, event); }
+    }));
+    let mut app = cx.with_vm(|vm| {
+        let value = App::script_mod(vm);
+        App::script_from_value(vm, value)
+    });
+    app.command(&mut cx, Command::Add(ShapeKind::Box));
+    *slot.borrow_mut() = Some(app);
+    let remote_quit = |cx: &mut Cx| {
+        let event = Event::QuitRequested(QuitRequestedEvent::new(QuitReason::App));
+        cx.dispatch_injected("", &event);
+        let Event::QuitRequested(request) = event else { unreachable!() };
+        assert!(!request.handled.get(), "the remote quit was held");
+        assert!(!cx.take_platform_ops().contains(&makepad_widgets::makepad_platform::CxOsOp::CancelQuit));
+    };
+    remote_quit(&mut cx);
+    assert!(cx.request_quit(QuitReason::App), "the native request must ask on the same dirty document");
+    cx.take_platform_ops();
+
+    let path = std::env::temp_dir().join(format!("solid-remote-save-{}.solid", std::process::id()));
+    slot.borrow_mut().as_mut().unwrap().save_to(&mut cx, path.clone());
+    remote_quit(&mut cx);
+    {
+        let mut state = slot.borrow_mut();
+        let app = state.as_mut().unwrap();
+        app.handle_event(&mut cx, &Event::Shutdown);
+        assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
+        app.open_from(&mut cx, path.clone());
+    }
+    remote_quit(&mut cx);
+    tests::wait_for_file(&mut cx, slot.borrow_mut().as_mut().unwrap());
+    std::fs::remove_file(path).unwrap();
 }

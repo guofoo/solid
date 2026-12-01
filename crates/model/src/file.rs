@@ -168,6 +168,29 @@ impl PreparedSave {
         }
         let path = target.as_path();
         path.file_name().ok_or_else(|| failed("That is not the name of a file.".into()))?;
+        let name = self.path.file_name().unwrap_or(self.path.as_os_str()).to_string_lossy();
+        let permissions = match std::fs::metadata(path) {
+            Ok(meta) => {
+                if !meta.is_file() { return Err(failed("That is not a regular file.".into())); }
+                if meta.permissions().readonly() { return Err(format!("{name} is read-only")); }
+                // A rename only checks the directory. Ask the OS whether this user can write
+                // the existing file, including its access rules, without truncating it.
+                std::fs::OpenOptions::new().write(true).open(path).map_err(|e| {
+                    if e.kind() == std::io::ErrorKind::PermissionDenied { format!("{name} is read-only") }
+                    else { failed(sentence(&e.to_string())) }
+                })?;
+                Some(meta.permissions())
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+            Err(e) => return Err(failed(sentence(&e.to_string()))),
+        };
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        if permissions.is_some() {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
         let mut attempt = 0u64;
         let (temporary, mut file) = loop {
             let candidate = path.with_file_name(format!(".solid.{}.{attempt}.saving", std::process::id()));
@@ -176,13 +199,16 @@ impl PreparedSave {
                 continue;
             }
             let path = candidate;
-            match std::fs::File::create_new(&path) {
+            match options.open(&path) {
                 Ok(file) => break (path, file),
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => attempt += 1,
                 Err(e) => return Err(failed(sentence(&e.to_string()))),
             }
         };
-        let written = file.write_all(self.text.as_bytes()).and_then(|()| file.sync_all());
+        let written = file.write_all(self.text.as_bytes()).and_then(|()| {
+            if let Some(mode) = permissions { file.set_permissions(mode)?; }
+            file.sync_all()
+        });
         drop(file);
         let written = written.and_then(|()| std::fs::rename(&temporary, path));
         if let Err(error) = written {
@@ -669,6 +695,33 @@ mod tests {
         assert!(Document::new().save(&blocked).is_err());
         assert_eq!(std::fs::read(owned_by_other).unwrap(), b"keep on failure");
         assert!(!dir.join(format!(".solid.{}.1.saving", std::process::id())).exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn save_refuses_read_only_files_and_preserves_the_existing_mode() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = std::env::temp_dir().join(format!("solid-save-mode-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("part.solid");
+        let mut doc = Document::new();
+        doc.save(&path).unwrap();
+        let original = std::fs::read(&path).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o400)).unwrap();
+        doc.add(ShapeKind::Cone);
+        assert_eq!(doc.save(&path).unwrap_err(), "part.solid is read-only");
+        assert_eq!(std::fs::read(&path).unwrap(), original);
+        assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o7777, 0o400);
+        assert!(doc.is_modified());
+
+        for mode in [0o600, 0o660] {
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(mode)).unwrap();
+            doc.save(&path).unwrap();
+            assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o7777, mode);
+            assert_eq!(Document::open(&path).unwrap().items(), doc.items());
+            assert!(!doc.is_modified());
+        }
         std::fs::remove_dir_all(dir).unwrap();
     }
 

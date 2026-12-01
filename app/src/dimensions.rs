@@ -201,11 +201,27 @@ impl Command {
         let line = |id| matches!(curve(id), Some(Curve::Line { .. }));
         let round = |id| curve(id).is_some_and(|c| c.center().is_some());
         let line_ends = |id| ends(g, curve(id).unwrap()).unwrap();
-        if !picks.is_empty() && matches!(self, Self::Horizontal | Self::Vertical | Self::Fix) {
+        if self == Self::Fix && !picks.is_empty() {
+            let mut fixed: std::collections::HashSet<_> = g.constraints.iter().filter_map(|(_, c)| {
+                if let Constraint::Fix(id) = c { Some(*id) } else { None }
+            }).collect();
+            let mut add = Vec::new();
+            for pick in picks {
+                let P(id) = *pick else { return Err(self.need().into()) };
+                if fixed.insert(id) { add.push(Constraint::Fix(id)); }
+            }
+            if add.is_empty() {
+                return Err(match picks {
+                    [P(id)] => format!("Point {id} is already fixed"),
+                    _ => "The selected points are already fixed".into(),
+                });
+            }
+            return Ok(add);
+        }
+        if !picks.is_empty() && matches!(self, Self::Horizontal | Self::Vertical) {
             return picks
                 .iter()
                 .map(|pick| match (self, *pick) {
-                    (Self::Fix, P(id)) => Ok(Constraint::Fix(id)),
                     (Self::Horizontal, C(id)) if line(id) => Ok(Constraint::Horizontal(id)),
                     (Self::Vertical, C(id)) if line(id) => Ok(Constraint::Vertical(id)),
                     _ => Err(self.need().into()),
@@ -275,11 +291,6 @@ impl State {
         };
         let id = e.id;
         let g = self.doc.sketch_geometry(id).unwrap();
-        if let (Command::Fix, [Pick::Point(p)]) = (cmd, e.picked.as_slice()) {
-            if g.constraints.iter().any(|(_, c)| *c == Constraint::Fix(*p)) {
-                return with_state(&self.doc, id, format!("Point {p} is already fixed"));
-            }
-        }
         let result = cmd
             .constraints(&g, &e.picked)
             .and_then(|cs| self.doc.sketch_constrain_many(id, &cs));

@@ -4,6 +4,7 @@ use solid_viewport::{math::apply, LabelLook, SketchLook};
 
 fn point(point: P3) -> Endpoint {
     Endpoint {
+        revision: 0,
         point,
         face: None,
         edge: None,
@@ -287,13 +288,13 @@ fn measure_consumes_viewport_picks_escape_and_tool_changes_and_is_refused_in_a_s
 #[test]
 fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
     use std::time::{Duration, Instant};
-    for command in [
-        Command::Pattern(patterns::PatternTool::Linear),
-        Command::Sketch(SketchCommand::Feature(Feature::Cut)),
-        Command::Sketch(SketchCommand::Feature(Feature::Revolve)),
-        Command::Finish(Finish::Fillet),
-        Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)),
-        Command::Sketch(SketchCommand::Sections(sections::Sections::Loft)),
+    for (command, completion) in [
+        (Command::Pattern(patterns::PatternTool::Linear), "Linear Pattern 1: 3 of Box 1 along X, 50 mm apart"),
+        (Command::Sketch(SketchCommand::Feature(Feature::Cut)), "Cut 1 made from Extrude 1. Select Extrude 1 in the tree to change Height"),
+        (Command::Sketch(SketchCommand::Feature(Feature::Revolve)), "Created Revolve 1"),
+        (Command::Finish(Finish::Fillet), "Created Fillet 1"),
+        (Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)), "Sweep 1: Sketch 1 along Sketch 2"),
+        (Command::Sketch(SketchCommand::Sections(sections::Sections::Loft)), "Loft 1: 2 sections: Sketch 1, Sketch 2"),
     ] {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
         let base = box_at(&mut app.s, [0.; 3], [0.; 3]);
@@ -331,6 +332,7 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
         }
         let measure = "Distance 5 mm (dX 3, dY 4, dZ 0)";
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), measure);
+        assert!(app.s.measurement.overlay().is_some());
         let offset = app.ui.text_input(&cx, ids!(section_offset));
         offset.set_key_focus(&mut cx);
         offset.set_text(&mut cx, "-");
@@ -343,10 +345,44 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
         }
         assert_eq!(offset.text(), "-");
         assert!(app.s.view_section().is_some());
-        assert!(app.s.measurement.overlay().is_some());
+        assert!(matches!(app.s.measurement, Measurement::Empty));
         if matches!(command, Command::Pattern(_)) {
             assert_eq!(app.ui.label(&cx, ids!(mass_note)).text(), "area 15600 mm2, centre (50, 0, 0)");
         }
-        assert_eq!(app.ui.label(&cx, ids!(status)).text(), measure, "{command:?}");
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), completion, "{command:?}");
+        // A measurement picked on the committed revision survives later display refreshes.
+        let body = app.s.selection[0];
+        for point in [[0.; 3], [3., 4., 0.]] {
+            app.measure_click(&mut cx, Hit { body, part: None, point });
+        }
+        app.take_built(&mut cx);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), measure);
+        assert!(app.s.measurement.overlay().is_some());
     }
+}
+
+#[test]
+fn fit_keeps_a_measurement_until_the_document_changes() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = box_at(&mut app.s, [0.; 3], [0.; 3]);
+    app.pick(&mut cx, Some(id), false);
+    app.command(&mut cx, Command::Tool(Tool::Measure));
+    for point in [[-20., 0., 0.], [20., 0., 0.]] {
+        app.measure_click(&mut cx, Hit { body: id, part: None, point });
+    }
+    app.command(&mut cx, Command::Fit);
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("Distance 40 mm"));
+    assert!(app.s.measurement.overlay().is_some());
+    app.command(&mut cx, Command::Delete);
+    assert!(app.s.doc.items().is_empty());
+    app.command(&mut cx, Command::Fit);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Fit to view");
+    assert!(matches!(app.s.measurement, Measurement::Empty));
+
+    app.command(&mut cx, Command::Undo);
+    app.s.accept_body(id, MeshEngine::new().build(&app.s.doc.solid_of(id).unwrap()));
+    app.measure_click(&mut cx, Hit { body: id, part: None, point: [0.; 3] });
+    assert!(app.s.measurement.first_mark().is_some());
+    app.command(&mut cx, Command::Redo);
+    assert!(app.s.measurement.first_mark().is_none());
 }

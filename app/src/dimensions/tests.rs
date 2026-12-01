@@ -1351,3 +1351,25 @@ fn a_label_removed_before_its_click_arrives_preserves_the_current_sketch_pick() 
     assert!(s.pick_sketch_label(999, Some(([10., 12.], 0.1)), false).is_err());
     assert_eq!(s.editor.as_ref().unwrap().picked, [P(2)]);
 }
+
+#[test]
+fn fixing_several_points_skips_the_fixed_origin_and_undo_restores_the_free_corner() {
+    let (mut state, id) = rectangle();
+    state.doc.sketch_constrain(id, Constraint::Fix(1)).unwrap();
+    let before = state.doc.sketch_geometry(id).unwrap().constraints;
+    let freedom = state.doc.sketch_state(id).unwrap().freedom;
+    press(&mut state, Command::Fix, &[P(1), P(2)]);
+    let fixed_points = |doc: &Document| {
+        doc.sketch_geometry(id).unwrap().constraints.into_iter().filter_map(|(_, c)| {
+            if let Constraint::Fix(p) = c { Some(p) } else { None }
+        }).collect::<Vec<_>>()
+    };
+    assert_eq!(fixed_points(&state.doc), [1, 2]);
+    assert_eq!(fixed_points(&Document::from_json(&state.doc.to_json()).unwrap()), [1, 2]);
+    let revision = state.doc.revision();
+    assert!(press(&mut state, Command::Fix, &[P(1), P(2)]).contains("already fixed"));
+    assert_eq!(state.doc.revision(), revision);
+    assert!(state.doc.undo());
+    assert_eq!(state.doc.sketch_geometry(id).unwrap().constraints, before);
+    assert_eq!(state.doc.sketch_state(id).unwrap().freedom, freedom);
+}
