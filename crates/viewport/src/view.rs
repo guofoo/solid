@@ -272,6 +272,8 @@ pub enum ViewportAction {
     PickSurface { body: u64, point: [f64; 3] },
     /// A hover in plane coordinates (mm). Reach is eight layout points measured in the plane.
     SketchHover { point: [f64; 2], snap: Snap, reach: f64 },
+    /// A sketch Pick in layout points, including any label plate under the release.
+    SketchPick { at: [f64; 2], label: Option<u64>, additive: bool },
     /// A primary click with the same mapping as hover. Shift at press sets `additive`.
     SketchClick { point: [f64; 2], snap: Snap, reach: f64, additive: bool },
     /// A label click, with unsnapped coordinates and pick reach when a sketch plane is under the pointer.
@@ -1045,6 +1047,12 @@ impl State {
             self.pointer_move(start, abs, free, emit);
         }
         let drag = std::mem::take(&mut self.drag);
+        if let Drag::SketchPressed { primary: true, shift, .. } = drag {
+            if is_over && self.label_picking && self.point_dragging {
+                emit(ViewportAction::SketchPick { at: [abs.x, abs.y], label: self.label_at(abs), additive: shift });
+                return;
+            }
+        }
         if let Drag::Pressed { primary: true, shift, .. } | Drag::SketchPressed { primary: true, shift, .. } = drag {
             if let Some(id) = self.label_at(abs).filter(|_| is_over && self.label_picking) {
                 self.pressed_part = None;

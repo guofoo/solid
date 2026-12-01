@@ -1929,6 +1929,17 @@ impl MatchEvent for App {
                 ViewportAction::Navigated(message) => {
                     self.view_status(cx, message);
                 }
+                ViewportAction::SketchPick { at, label, additive } => {
+                    let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, |p| viewport.project_sketch_point(p));
+                    let message = if let Some(label) = label {
+                        self.s.pick_label_with(label as u32, additive, hit).unwrap_or_else(str::to_owned)
+                    } else {
+                        let pick = self.s.editor.as_ref().and_then(|e| self.s.doc.sketch_geometry(e.id)).and_then(|g| hit(&g));
+                        self.s.select_sketch(pick, additive)
+                    };
+                    self.status(cx, &message);
+                    self.document_changed(cx);
+                }
                 ViewportAction::SketchClick {
                     point, reach, additive, snap,
                 } => {

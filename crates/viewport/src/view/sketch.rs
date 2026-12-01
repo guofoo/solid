@@ -180,6 +180,12 @@ impl SolidViewportRef {
             }
         }
     }
+    /// Project a sketch point into window layout coordinates, including after orbiting edge-on.
+    pub fn project_sketch_point(&self, point: [f64; 2]) -> Option<[f64; 2]> {
+        let view = self.borrow()?;
+        view.state.to_window(view.state.sketch.as_ref()?.plane.world(point))
+    }
+
     /// Plane-local pointer before grid or point snapping, for measuring a Pick click's reach.
     pub fn unsnapped_sketch_pointer(&self) -> Option<[f64; 2]> {
         self.borrow()?.state.unsnapped_sketch_pointer()
