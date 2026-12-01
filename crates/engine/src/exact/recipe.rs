@@ -239,21 +239,32 @@ pub(super) fn lower(
                 a.frame.axes().2,
             )?;
             if a.profile != b.profile {
-                use crate::Outline::{Circle, Rect};
-                if !matches!(
-                    (a.profile.outlines.as_slice(), b.profile.outlines.as_slice()),
-                    ([Rect { .. }], [Rect { .. }]) | ([Circle { .. }], [Circle { .. }])
-                ) {
+                let section_sketch = |profile: &crate::Profile| {
+                    match profile.outlines.as_slice() {
+                        [crate::Outline::Circle { .. }] => profile.sketch_cancellable(stop),
+                        [outline] => {
+                            let [lo, hi] = rectangle_bounds(outline).ok_or_else(unsupported)?;
+                            let rect = crate::Outline::Rect {
+                                center: std::array::from_fn(|i| (lo[i]+hi[i])/2.),
+                                size: std::array::from_fn(|i| hi[i]-lo[i]),
+                            };
+                            Ok(g::Sketch::new(vec![rect.shape()?]))
+                        }
+                        _ => Err(unsupported()),
+                    }
+                };
+                if matches!(a.profile.outlines[0], crate::Outline::Circle {..})
+                    != matches!(b.profile.outlines.first(), Some(crate::Outline::Circle {..})) {
                     return Err(unsupported());
                 }
                 let plane = a.frame.plane;
                 let sections = vec![
                     g::LoftSection {
-                        sketch: a.profile.sketch_cancellable(stop)?,
+                        sketch: section_sketch(&a.profile)?,
                         at: 0.,
                     },
                     g::LoftSection {
-                        sketch: b.profile.sketch_cancellable(stop)?,
+                        sketch: section_sketch(&b.profile)?,
                         at: height,
                     },
                 ];
@@ -507,39 +518,7 @@ impl crate::Profile {
         let Circle { center, radius } = circle else {
             return None;
         };
-        let [lo, hi] = plate.bounds();
-        match plate {
-            Rect { .. } => {}
-            Path { start, segments } => {
-                let mut points = vec![*start];
-                for segment in segments {
-                    let crate::Segment::Line { to } = segment else {
-                        return None;
-                    };
-                    points.push(*to);
-                }
-                if points.last() == points.first() {
-                    points.pop();
-                }
-                if points.len() != 4 {
-                    return None;
-                }
-                for (a, b) in points.iter().zip(points.iter().cycle().skip(1)) {
-                    if (a[0] != lo[0] && a[0] != hi[0])
-                        || (a[1] != lo[1] && a[1] != hi[1])
-                        || ((a[0] == b[0]) == (a[1] == b[1]))
-                    {
-                        return None;
-                    }
-                }
-                for i in 0..4 {
-                    if points[..i].contains(&points[i]) {
-                        return None;
-                    }
-                }
-            }
-            _ => return None,
-        }
+        let [lo, hi] = rectangle_bounds(plate)?;
         let clearance = (0..2)
             .map(|i| (center[i] - lo[i]).min(hi[i] - center[i]))
             .fold(f64::INFINITY, f64::min);
@@ -569,4 +548,41 @@ fn align_y(n: P3) -> P3 {
         0.,
         (-n[0]).atan2(n[1]).to_degrees(),
     ]
+}
+
+fn rectangle_bounds(outline: &crate::Outline) -> Option<[crate::P2; 2]> {
+    let [lo, hi] = outline.bounds();
+    match outline {
+        crate::Outline::Rect { .. } => {}
+        crate::Outline::Path { start, segments } => {
+            let mut points = vec![*start];
+            for segment in segments {
+                let crate::Segment::Line { to } = segment else {
+                    return None;
+                };
+                points.push(*to);
+            }
+            if points.last() == points.first() {
+                points.pop();
+            }
+            if points.len() != 4 {
+                return None;
+            }
+            for (a, b) in points.iter().zip(points.iter().cycle().skip(1)) {
+                if (a[0] != lo[0] && a[0] != hi[0])
+                    || (a[1] != lo[1] && a[1] != hi[1])
+                    || ((a[0] == b[0]) == (a[1] == b[1]))
+                {
+                    return None;
+                }
+            }
+            for i in 0..4 {
+                if points[..i].contains(&points[i]) {
+                    return None;
+                }
+            }
+        }
+        _ => return None,
+    }
+    Some([lo, hi])
 }

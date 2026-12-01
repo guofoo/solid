@@ -831,3 +831,17 @@ fn a_five_metre_cylinder_stays_within_the_same_chord_as_trimmed_faces() {
         }
     }
 }
+
+#[test]
+fn four_sketch_lines_loft_like_the_same_literal_rectangle() {
+    let section = |w: f64, h: f64, z| ProfileSection {
+        frame: SketchFrame { plane: Plane::Xy, position: [0.,0.,z], rotation: [0.;3] },
+        profile: profile(Outline::Path { start: [w,h], segments: vec![
+            Segment::Line { to: [w,-h] }, Segment::Line { to: [-w,-h] },
+            Segment::Line { to: [-w,h] }, Segment::Line { to: [w,h] },
+        ] }),
+    };
+    let solid = Solid::Loft { sections: vec![section(4.,2.,0.), section(2.,1.,6.)] };
+    let mesh = MeshEngine::new().build(&solid).unwrap();
+    assert!(mesh.exact && (mesh.volume-112.).abs()<1e-6, "exact {}, volume {}", mesh.exact, mesh.volume);
+}
