@@ -4,6 +4,11 @@ use makepad_csg_graph::{self as g, BrepEngine, BrepOp as Op, Graph, NodeId};
 
 pub(super) const CHORD: f64 = 0.05;
 
+// Below one display chord the boundary cannot independently verify thin features.
+pub(super) fn supported_length(x: f64) -> bool {
+    (CHORD..=1e5).contains(&x)
+}
+
 pub(super) fn node(graph: &mut Graph, op: Op, inputs: &[NodeId]) -> Result<NodeId, BuildError> {
     crate::mesh_engine::push(
         graph,
@@ -53,14 +58,14 @@ pub(super) fn lower(
         return Err(unsupported());
     }
     let child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1);
-    let valid = |x: f64| (1e-7..=1e5).contains(&x);
+    let valid = supported_length;
     match *solid {
         Solid::Box { size } if size.into_iter().all(valid) => node(graph, Op::Box { size }, &[]),
         Solid::Cylinder {
             radius,
             top_radius,
             height,
-        } if valid(radius) && valid(height) && top_radius.is_finite() && top_radius > 0. => node(
+        } if valid(radius) && valid(height) && valid(top_radius) => node(
             graph,
             Op::Cylinder {
                 radius,
@@ -289,7 +294,7 @@ pub(super) fn lower(
             plane,
             angle,
             ..
-        } if valid(angle) && angle <= 360. => {
+        } if angle > 0. && angle <= 360. => {
             if profile.simple_outlines(stop)?.outlines.len() != 1 {
                 return Err(unsupported());
             }

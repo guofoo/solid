@@ -804,3 +804,15 @@ fn a_shell_cavity_cannot_reopen_above_its_collapse_thickness() {
         assert_eq!(result.is_ok(), t < 6., "thickness {t}, volume {:?}", result.as_ref().map(|m| m.volume));
     }
 }
+
+#[test]
+fn sub_chord_cylinders_do_not_claim_an_exact_lens_at_tangency() {
+    let cylinder = Solid::Cylinder { radius: 0.01, top_radius: 0.01, height: 5. };
+    for separation in [0.0199, 0.0199999] {
+        let result = MeshEngine::new().build(&Solid::Boolean {
+            mode: BoolMode::Intersection, a: cylinder.clone().into(),
+            tools: vec![placed(cylinder.clone(), [separation,0.,0.])],
+        });
+        assert!(!result.is_ok_and(|m| m.exact), "separation {separation}");
+    }
+}

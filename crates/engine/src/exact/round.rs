@@ -11,9 +11,7 @@ pub(super) struct Round {
     placements: Vec<(P3, P3)>,
 }
 
-fn valid(v: f64) -> bool {
-    (1e-7..=1e5).contains(&v)
-}
+use super::recipe::supported_length as valid;
 
 impl Round {
     pub fn identify(mut solid: &Solid) -> Option<Self> {
