@@ -515,16 +515,16 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
         .tagged(NodeTag::new(1, "Block"))
     };
     let mut engine = MeshEngine::new();
-    for (label, solid, minimum) in [
-        ("Box", block(), 6),
-        ("Sphere", Solid::Sphere { radius: 5. }, 1),
+    for (label, solid, expected) in [
+        ("Box", block(), (6, 12)),
+        ("Sphere", Solid::Sphere { radius: 5. }, (1, 0)),
         (
             "Torus",
             Solid::Torus {
                 radius: 12.,
                 tube: 2.,
             },
-            1,
+            (1, 0),
         ),
         (
             "Cone",
@@ -533,7 +533,7 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
                 top_radius: 0.,
                 height: 10.,
             },
-            2,
+            (2, 1),
         ),
         (
             "Cylinder",
@@ -542,7 +542,7 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
                 top_radius: 4.,
                 height: 10.,
             },
-            3,
+            (3, 2),
         ),
         (
             "Extrude",
@@ -552,7 +552,7 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
                 height: 10.,
                 both: false,
             },
-            6,
+            (6, 12),
         ),
         (
             "Revolve",
@@ -561,7 +561,7 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
                 plane: Plane::Xy,
                 angle: 180.,
             },
-            2,
+            (6, 12),
         ),
         (
             "Revolve about",
@@ -571,7 +571,7 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
                 axis: [[1., 0.], [1., 1.]],
                 angle: 180.,
             },
-            2,
+            (6, 12),
         ),
         (
             "Draft",
@@ -585,7 +585,7 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
                 both: false,
                 draft: 3.,
             },
-            3,
+            (3, 2),
         ),
         (
             "Sweep",
@@ -593,14 +593,14 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
                 profile: section.clone().into(),
                 path: rail.into(),
             },
-            6,
+            (6, 12),
         ),
         (
             "Loft",
             Solid::Loft {
                 sections: vec![section, end],
             },
-            2,
+            (2, 0),
         ),
         (
             "Mirror",
@@ -610,7 +610,7 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
                 offset: 12.,
                 keep: false,
             },
-            6,
+            (6, 12),
         ),
         (
             "Pattern",
@@ -619,7 +619,7 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
                 step: solid_engine::PatternStep::Linear([20., 0., 0.]),
                 count: 2,
             },
-            0,
+            (0, 0),
         ),
         (
             "Shell",
@@ -628,7 +628,7 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
                 thickness: 1.,
                 open: None,
             },
-            6,
+            (12, 24),
         ),
     ] {
         let mut tag = NodeTag::new(2, label);
@@ -638,24 +638,14 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
             (1..=4).map(|i| (i, format!("Line {i}"))).collect()
         };
         let m = engine.build(&solid.tagged(tag)).unwrap();
-        let count = m
-            .face_names
-            .iter()
-            .flatten()
-            .filter(|name| m.named_face_index(name).is_ok())
+        let faces = (0..m.face_info.len())
+            .filter(|&i| m.face_name(i).is_some())
             .count();
-        eprintln!(
-            "{label} exact={} named faces={count}/{} named edges={}/{}",
-            m.exact,
-            m.face_info.len(),
-            m.edge_names
-                .iter()
-                .flatten()
-                .filter(|n| m.named_edge_index(n).is_ok())
-                .count(),
-            m.edge_info.len()
-        );
-        assert!(m.exact && count >= minimum, "{label}: {count}");
+        let edges = (0..m.edge_info.len())
+            .filter(|&i| m.edge_name(i).is_some())
+            .count();
+        assert!(m.exact, "{label}");
+        assert_eq!((faces, edges), expected, "{label}");
     }
 }
 

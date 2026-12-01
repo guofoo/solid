@@ -161,6 +161,8 @@ mod tests {
         let id = app.s.doc.add(ShapeKind::Box);
         app.s.accept_body(id, Ok(before));
         app.s.pick_part(Some(PickedPart { body: id, part, point, normal: [0.; 3] }), false);
+        let revision = app.s.doc.revision();
+        let saved = app.s.doc.to_json();
         let mut notices = Vec::new();
         for owner in [1, 2] {
             let mesh = build(200., owner);
@@ -176,6 +178,10 @@ mod tests {
         }
         assert!(app.s.picks.is_empty());
         assert_eq!(notices, ["The updated body no longer contains a picked part. Pick it again"]);
+        assert_eq!(app.s.doc.revision(), revision);
+        assert_eq!(app.s.doc.to_json(), saved);
+        assert!(app.s.doc.undo());
+        assert!(app.s.doc.items().is_empty());
     }
 
     #[test]
