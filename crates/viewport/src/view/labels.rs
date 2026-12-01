@@ -7,6 +7,9 @@ pub struct SceneLabel {
     pub at: [f64; 3],
     pub text: String,
     pub look: LabelLook,
+    /// A line through the anchor (two world points) that the plate must leave in sight: it then
+    /// sits beside the line instead of on it. A measurement's label clears its guide this way.
+    pub clear_of: Option<[[f64; 3]; 2]>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -56,6 +59,16 @@ pub(super) struct PlateRequest {
     pub center: Vec2d,
     pub measured: Vec2d,
     pub after: Option<Option<u64>>,
+    /// For a dimension: the screen direction of a line through the anchor that the plate must
+    /// not cover (see `SceneLabel::clear_of`).
+    pub along: Option<Vec2d>,
+}
+
+/// Plates on either side of a line through `center` in direction `along` (unit), just clear of it.
+fn beside_line(base: Rect, center: Vec2d, along: Vec2d) -> [Rect; 2] {
+    let normal = dvec2(-along.y, along.x);
+    let reach = base.size.x * 0.5 * normal.x.abs() + base.size.y * 0.5 * normal.y.abs() + 4.;
+    [1., -1.].map(|side| Rect { pos: center + normal * (reach * side) - base.size * 0.5, size: base.size })
 }
 
 /// The plate of each label, in the order given. Dimensions are placed first, on their anchors,
@@ -74,10 +87,16 @@ pub(super) fn place_plates(requests: &[PlateRequest]) -> Vec<Rect> {
     for (i, r) in requests.iter().enumerate().filter(|(_, r)| r.after.is_none()) {
         let base = plate_rect(r.center, r.measured);
         let (dx, dy) = (base.size.x + 2., base.size.y + 2.);
-        let candidates = [(0., 0.), (0., -dy), (0., dy), (dx, 0.), (-dx, 0.), (0., -2. * dy), (0., 2. * dy)]
-            .into_iter()
-            .map(|(x, y)| Rect { pos: base.pos + dvec2(x, y), size: base.size })
-            .collect();
+        let candidates = match r.along {
+            Some(along) => beside_line(base, r.center, along)
+                .into_iter()
+                .flat_map(|plate| [(0., 0.), (0., -dy), (0., dy)].map(|(x, y)| Rect { pos: plate.pos + dvec2(x, y), size: plate.size }))
+                .collect(),
+            None => [(0., 0.), (0., -dy), (0., dy), (dx, 0.), (-dx, 0.), (0., -2. * dy), (0., 2. * dy)]
+                .into_iter()
+                .map(|(x, y)| Rect { pos: base.pos + dvec2(x, y), size: base.size })
+                .collect(),
+        };
         plates[i] = Some(take(candidates, &mut placed));
     }
     for (i, r) in requests.iter().enumerate() {
@@ -168,11 +187,20 @@ impl SolidViewport {
                     .layout(cx, 0., 0., None, false, Align::default(), &label.text);
             let size = layout.size_in_lpxs * scale;
             let measured = dvec2(size.width as f64, size.height as f64);
+            // The line's direction on screen, from its two ends (or its anchor and one end when
+            // the other is off screen).
+            let along = label.clear_of.and_then(|[a, b]| {
+                let (a, b) = (s.label_center(a).unwrap_or(center), s.label_center(b).unwrap_or(center));
+                let d = b - a;
+                let length = d.length();
+                (length > 1e-6).then(|| d / length)
+            });
             requests.push(PlateRequest {
                 id: label.id,
                 center,
                 measured,
                 after: s.relation_predecessors.get(&label.id).copied(),
+                along,
             });
             shown.push((label.id, ink, scale, layout, measured));
         }
@@ -239,8 +267,8 @@ mod tests {
         // line; the length sits 16 points out. Up-right of the anchor the mark would be under it.
         let anchor = dvec2(300., 200.);
         let requests = [
-            PlateRequest { id: 1, center: anchor, measured: dvec2(8., 12.), after: Some(None) },
-            PlateRequest { id: 2, center: anchor + dvec2(16., 0.), measured: dvec2(15., 16.), after: None },
+            PlateRequest { id: 1, center: anchor, measured: dvec2(8., 12.), after: Some(None), along: None },
+            PlateRequest { id: 2, center: anchor + dvec2(16., 0.), measured: dvec2(15., 16.), after: None, along: None },
         ];
         let plates = place_plates(&requests);
         assert!(!overlaps(plates[0], plates[1]), "{plates:?}");
@@ -249,10 +277,26 @@ mod tests {
         assert!(!plates[0].contains(anchor));
     }
     #[test]
+    fn a_plate_that_clears_a_line_leaves_the_whole_line_in_sight() {
+        // A measurement's label on the middle of its guide, the guide in eight directions: the
+        // plate takes a side of it and no point of the line (however long) is under it.
+        let at = dvec2(200., 150.);
+        for i in 0..8 {
+            let angle = i as f64 * std::f64::consts::PI / 8.;
+            let along = dvec2(angle.cos(), angle.sin());
+            let request = PlateRequest { id: 1, center: at, measured: dvec2(60., 16.), after: None, along: Some(along) };
+            let plate = place_plates(&[request])[0];
+            for t in -400..=400 {
+                assert!(!plate.contains(at + along * t as f64), "{i}: {plate:?} covers {t}");
+            }
+            assert!((plate.center() - at).length() < 45., "{i}: {plate:?} strays from its anchor");
+        }
+    }
+    #[test]
     fn two_dimensions_on_one_spot_are_stacked_not_piled() {
         let at = dvec2(100., 100.);
         let requests: Vec<_> = (1..=3)
-            .map(|id| PlateRequest { id, center: at, measured: dvec2(30., 16.), after: None })
+            .map(|id| PlateRequest { id, center: at, measured: dvec2(30., 16.), after: None, along: None })
             .collect();
         let plates = place_plates(&requests);
         for i in 0..3 {
@@ -266,8 +310,8 @@ mod tests {
     fn marks_in_a_row_still_sit_side_by_side() {
         let at = dvec2(50., 50.);
         let requests = [
-            PlateRequest { id: 1, center: at, measured: dvec2(8., 12.), after: Some(None) },
-            PlateRequest { id: 2, center: at, measured: dvec2(25., 12.), after: Some(Some(1)) },
+            PlateRequest { id: 1, center: at, measured: dvec2(8., 12.), after: Some(None), along: None },
+            PlateRequest { id: 2, center: at, measured: dvec2(25., 12.), after: Some(Some(1)), along: None },
         ];
         let plates = place_plates(&requests);
         assert_eq!(plates[0], relation_plate(at, dvec2(8., 12.), None));
@@ -294,12 +338,14 @@ mod tests {
                     at,
                     text: "60 mm".into(),
                     look: LabelLook::Dimension,
+                    clear_of: None,
                 },
                 SceneLabel {
                     id: 2,
                     at,
                     text: "=".into(),
                     look: LabelLook::Relation,
+                    clear_of: None,
                 },
             ],
         );
