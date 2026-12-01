@@ -40,6 +40,10 @@ row here keeps them.
 | N-032 | 2026-12-01 | Before anything is shown to people, an engineer uses it by hand on the real window: the README's tour exactly as written, then a part of their own off any script, reporting findings only. What they trip over is fixed or listed before the tag. | Architect | Scripted demos and code reviews both missed what a newcomer hits in ten minutes: a fillet's radius shrinking the sketch, a typed value moving the part because the panel had changed, the app starting in the wrong tool. Two sessions of ten minutes each found sixteen such things. |
 | N-033 | 2026-12-01 | A sketch edit moves what it is about and leaves the rest where it is, whenever the constraints allow: a dimension change first holds every other point; a relation moves the picked things before it resizes anything; Equal follows pick order. The preference lasts for one solve and is never stored. | Architect | People sketch under-constrained. A solver that satisfies an edit by the smallest overall change moves things the person never touched, and they stop trusting it. |
 | N-034 | 2026-12-01 | The app starts in Select with face and edge picking on. A point dropped on a sketch's origin gets a removable Fix. A click prefers a dimension label, then a point, then a curve, then a relation mark. A refused command never changes what is picked. | Architect, from the by-hand sessions | Each is what a SolidWorks user assumes without thinking. |
+| N-035 | 2026-12-01 | The exact kernel is the one Makepad removed (`csg_brep` and its facade `csg_brep_model`), restored from Makepad's git history at commit `2b8b9e267` into `vendor/`, behind the engine interface. STEP is a later version of its own ("Exchange") with our own writer. | Architect proposed, owner approved | The trial below: it builds all ten test solids exactly, the old project's kernel builds four, and no candidate reads or writes STEP. The code is Apache-2.0 (a Rust port of NVIDIA's SMLib by way of solidcore 1.0.1); its LICENSE, NOTICE and ATTRIBUTION files stay beside it and bind us if the app is ever distributed. We maintain it from now on: the platform does not. |
+| N-036 | 2026-12-01 | After v0.10 comes the "first feedback" list, cut into small versions: v0.11 (repeat a hole or a cut, place a hole by numbers, one fillet radius for several corners), v0.12 (the sketch view without perspective, six views, a section plane that can be dragged, dimension lines and arrows, point-to-face measuring), then toolbar icons. v0.6 "Exact" is built beside them. | Owner approved the list, architect cut it | Small versions ship one at a time and a late one does not hold the others. |
+| N-037 | 2026-12-01 | Codex agents run with the sandbox off. They launch the app's window (hidden), run the demo scripts and commit on their own branch, so a version no longer needs a blind app half and a separate on-window pass. The rules that the sandbox used to enforce are now in every brief: edit only the own worktree, the platform and the old project are read-only, no network, no installs, no `kill`, no push, never `main`. | Owner | A trial the same day: with the sandbox off a Codex agent started the app, grabbed a frame, quit it and committed. Replaces the reason given in N-011. |
+| N-038 | 2026-12-01 | Commits carry the git identity the owner configured on the machine. Until now they were made as "Solid architect". | Owner | |
 
 ## The kernel (background to N-004)
 
@@ -70,7 +74,7 @@ Fillets on complicated edge sets are less robust than an exact kernel's. No exac
 **The alternative.** Restore the removed kernel now and be exact from v0.1. It adds about a day and
 the maintenance of the restored code.
 
-### Trial of 2026-12-01 (for the v0.6 choice; the owner has not decided yet)
+### Trial of 2026-12-01 (for the v0.6 choice; decided the same day, N-035)
 
 Ten solids were built with each candidate and measured against the formulas (branch `v06-kernel`,
 left uncommitted in its worktree because it holds the restored code).
@@ -90,4 +94,4 @@ left uncommitted in its worktree because it holds the restored code).
 - **Architect's proposal:** (a) for exact modeling, behind the engine interface, in four steps
   starting with exact box and cylinder measurements; STEP export becomes a version of its own
   with our own writer. Against it: we would own half a million lines that the platform dropped.
-- (a) is no longer platform code, so bringing it in needs the owner's approval (N-005).
+- (a) is no longer platform code, so bringing it in needed the owner's approval (N-005). Given on 2026-12-01 (N-035).

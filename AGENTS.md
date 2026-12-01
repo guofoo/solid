@@ -16,11 +16,11 @@ Set by the owner on 2026-11-30.
   architecture, writes the interfaces and the briefs, reviews what comes back and integrates. It
   does not do routine development or routine testing.
 - **Codex agents come first** for delegated work: use them more and Claude agents less. They are
-  started with the `codex` CLI, each in its own git worktree, at high reasoning effort or above.
+  started with the `codex` CLI, each in its own git worktree, at high reasoning effort or above,
+  with the sandbox off (owner's approval, 2026-12-01, decision N-037). A Codex agent builds,
+  tests, launches the app's window hidden, runs the demo scripts and commits on its own branch.
 - **Claude subagents** run Opus 5.5 at high effort or above. They take what a Codex agent cannot
-  do, above all work that must launch the app's window: Codex's sandbox denies the GPU and the
-  remote-control socket, whatever terminal hosts it. Codex builds and tests fine, but cannot
-  write the git index, so the architect commits its work.
+  do, and a second look by someone who did not write the code when one is wanted.
 - **Codex models**: `gpt-6.2-sol` at high effort by default; `gpt-6.2-astra` at high effort or
   above for hard work (tricky geometry, debugging, reviews).
 - **Every agent works in its own git worktree** and never edits the shared checkout in place.

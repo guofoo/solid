@@ -4,8 +4,8 @@ Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old pl
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
 **Status (2026-12-01): v0.1 to v0.5 and v0.7 to v0.10 are done and tagged, with fix releases up to
-v0.10.6. v0.6 "Exact" waits for the owner's kernel decision. What comes next should follow what
-the owner and stakeholders say after using it (the proposal below is from two by-hand sessions).**
+v0.10.6. The owner approved the restored kernel for v0.6 and the "first feedback" list. In work,
+side by side: v0.6 "Exact", v0.11 and v0.12.**
 
 ## How this roadmap works
 
@@ -174,31 +174,56 @@ tapered boss; a dimension of the path changed and the handle following.
 
 ## Next
 
-### v0.11 "First feedback" (proposed)
+The "first feedback" list (what two engineers looked for and did not find when they used v0.10
+by hand as a SolidWorks user would), approved by the owner and cut into small versions
+(decision N-036). v0.6 is built beside them.
 
-Timebox: 1 to 2 days. What two engineers looked for and did not find when they used v0.10 by
-hand as a SolidWorks user would. To be reordered by what the owner and stakeholders ask for.
+### v0.11 "Repeat and place"
+
+Timebox: half a day.
 
 - Pattern or mirror a hole or a cut, not only a body.
-- A Hole at a typed position, or concentric with a round face; move it afterwards.
-- The sketch view without perspective, so a body under the sketch lines up with it.
-- A hole that touches its plate's edge extrudes (outlines touching from outside do since
-  v0.10.6; this one needs the exact kernel or a body built by our own code).
+- A Hole at a typed position on its face, or centred on the face; move it afterwards.
 - One Sketch Fillet for several corners with one radius.
-- Dimension lines and arrows. Measure from a point to a face.
-- Pick or drag the section plane. Back, Bottom and Left views.
-- Icons on the toolbar (the old project has 103 of its own to borrow).
 
-### v0.6 "Exact": exact geometry and STEP
+Demo script: a plate with one drilled hole; the hole repeated as a row of four; the row's count
+changed; the hole moved by typing and the row following; a boss with a hole centred on it; a
+rectangle with all four corners rounded by one radius, changed once.
 
-Waits for the owner. A trial on 2026-12-01 (`DECISIONS.md`, "The kernel") found that the kernel
-Makepad removed can be restored and builds every test solid exactly, and that **no candidate
-reads or writes STEP**. The proposal is to split this version in two:
+### v0.12 "Views and dimensions"
 
-- **v0.6 "Exact"**: the restored B-rep engine behind the modeling interface. Curved faces become
-  true curves, volumes and areas are exact, faces and edges get lasting names. Nothing in the
-  user interface changes, because versions 0.1 to 0.5 never talk to the engine directly.
-- **Later, "Exchange"**: STEP export with our own writer, then import.
+Timebox: half a day.
+
+- The sketch view without perspective, so a body under the sketch lines up with it.
+- Back, Bottom and Left views.
+- Drag the section plane, or put it on a picked face.
+- Dimension lines and arrows in a sketch.
+- Measure from a point to a face.
+
+Demo script: a sketch on the top face of a plate with a hole, its circle exactly over the hole;
+the sketch's dimensions with their lines and arrows; the six views; the section plane dragged
+through the part; the height of a boss measured from a point on it to the plate's face.
+
+### v0.6 "Exact": exact geometry
+
+Timebox: 1 day. The kernel Makepad removed, restored behind the modeling interface (decision
+N-035).
+
+- Curved faces are true curves: volumes, areas and centres of mass are exact.
+- Fillets, chamfers and shells are the kernel's, on true edges and faces.
+- A hole that touches its plate's edge extrudes.
+- Nothing in the user interface changes, and every earlier demo keeps working. A body the
+  kernel cannot build is still built by the mesh engine.
+- Then, as v0.6.1: faces and edges get lasting names, so a fillet stays on its edge after a
+  large edit below it (today it can jump, decision N-019).
+
+Demo script: a cylinder's volume to six digits; a box with every edge rounded; a shelled box; a
+plate with a hole on its edge; the README tour's part edited with its fillet staying put.
+
+### Then
+
+- **Icons** on the toolbar (the old project has 103 of its own to borrow).
+- **"Exchange"**: STEP export with our own writer, then import. No candidate kernel has it.
 
 ## Later (pulled in by demand, order not fixed)
 

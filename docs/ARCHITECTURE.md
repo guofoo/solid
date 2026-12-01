@@ -95,12 +95,12 @@ Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
 ## How a version is built
 
 1. The architect writes the rulings: what must happen, not how.
-2. A Codex agent builds the document and engine half, with unit tests. No window needed.
-3. A Codex agent builds the app half on that API, with decisions in pure functions and unit
-   tests. It cannot run the window.
-4. An Opus agent runs it on the real window, scripts the roadmap demo as `demos/vX.sh`, walks
-   the rest, fixes what fails and writes the changelog entry.
-5. The architect reruns every demo script on main once, merges and tags.
+2. A Codex agent builds the version in its own worktree, with unit tests where the logic lives,
+   runs it on the real window (hidden), scripts the roadmap demo as `demos/vX.sh`, runs every
+   earlier demo script, writes the changelog entry and commits on its branch. A large version
+   is split along crate lines between two agents (decision N-037; until v0.10 the app half was
+   written blind and an Opus agent did the window work).
+3. The architect merges, reruns every demo script on main once, looks at a frame, and tags.
 
 Versions overlap: the document and engine half of the next version starts as soon as the
 current one's is done, on a branch cut from it. Open questions (which solver, which kernel) are
