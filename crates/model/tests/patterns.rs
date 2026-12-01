@@ -470,7 +470,7 @@ fn both_pattern_kinds_and_mirror_round_trip_with_their_properties() {
     doc.set_suppressed(row, true);
     doc.set_suppressed(mirror, true);
     let json = doc.to_json();
-    assert!(json.contains(r#""version": 7"#));
+    assert!(json.contains(r#""version": 8"#));
     let opened = Document::from_json(&json).unwrap();
     assert_eq!(opened.items(), doc.items());
     assert_eq!(opened.to_json(), json);

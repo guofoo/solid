@@ -73,6 +73,20 @@ impl Sketch {
                 *line = Curve::Line { a: end, b };
             }
         }
+        // The trimmed lines no longer share a vertex. Keep their driving angle on the
+        // same geometric branch under the separate-line (directed) convention.
+        for (_, relation) in &mut self.constraints {
+            if let Constraint::Angle(a, b, value) = relation {
+                let turn = if (*a, *b) == (prev, next) {
+                    -cross
+                } else if (*a, *b) == (next, prev) {
+                    cross
+                } else {
+                    continue;
+                };
+                *value = (180. - *value).copysign(turn).rem_euclid(360.);
+            }
+        }
         self.points.retain(|(id, _)| *id != corner);
         self.outlines[index].1.insert(i, arc);
         self.rectangles.remove(&self.outlines[index].0);

@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 mod drawing;
 mod fillet;
 mod loops;
+mod names;
 pub use drawing::{DrawRelation, LooseCurve, SketchPoint};
 
 /// Identifies an outline within its sketch. Address outlines by (ItemId, OutlineId).
@@ -29,6 +30,8 @@ pub struct Sketch {
     pub outlines: Vec<(OutlineId, Vec<CurveId>)>,
     // Preserve the rectangle tool's typed-size editor even after one of its relations is removed.
     pub(crate) rectangles: BTreeSet<OutlineId>,
+    pub(crate) curve_numbers: BTreeMap<CurveId, u32>,
+    pub(crate) dimension_numbers: BTreeMap<ConstraintId, u32>,
     // The centre and shared endpoints define an arc. Preserve the tool's choice of through
     // point only as long as it describes that exact arc after solving.
     pub(crate) arc_through: BTreeMap<CurveId, P2>,
@@ -44,6 +47,8 @@ impl Sketch {
             constraints: vec![],
             outlines: vec![],
             rectangles: Default::default(),
+            curve_numbers: Default::default(),
+            dimension_numbers: Default::default(),
             arc_through: Default::default(),
             explicit_closures: Default::default(),
         }
@@ -95,14 +100,21 @@ impl Sketch {
     pub(crate) fn profile(&self) -> Profile {
         self.try_profile(&self.geometry()).expect("committed loops are valid")
     }
-    pub(crate) fn solve(&mut self, drag: Option<(PointId, P2)>) -> Result<Profile, String> {
+    pub(crate) fn solve(&mut self, drag: Option<(PointId, P2)>, first_new: u64) -> Result<Profile, String> {
+        self.solve_with(|g| g.solve_edit(drag, first_new))
+    }
+    pub(crate) fn solve_with(
+        &mut self,
+        solve: impl FnOnce(&mut SketchGeometry) -> Result<(), solid_engine::SolveError>,
+    ) -> Result<Profile, String> {
+        self.assign_names()?;
         let mut g = self.geometry();
-        g.solve_in_place(drag).map_err(|e| {
+        solve(&mut g).map_err(|e| {
             let names: Vec<_> = e.failing.iter().filter_map(|id| self.constraint_name(*id)).collect();
             if names.is_empty() {
                 e.message
             } else {
-                format!("{} Conflicts with {}.", e.message, names.join(", "))
+                format!("{} Involved constraints: {}.", e.message, names.join(", "))
             }
         })?;
         self.arc_through.retain(|id, click| {
@@ -119,6 +131,7 @@ impl Sketch {
         }
         self.points = g.points;
         self.curves = g.curves;
+        self.constraints = g.constraints;
         Ok(profile)
     }
     pub(super) fn axis_points(&self, id: CurveId) -> Result<[P2; 2], String> {
@@ -133,13 +146,8 @@ impl Sketch {
     }
 
     pub(crate) fn check_axis(&self, profile: &Profile, axis: Option<CurveId>) -> Result<(), String> {
-        match axis {
-            Some(id) => profile.revolve_frame(self.plane, self.axis_points(id)?).map(|_| ()).map_err(|e| e.message),
-            None if profile.outlines.iter().any(|o| o.bounds()[0][0] < 0.) => {
-                Err("A revolved outline must stay on one side of its vertical axis (u >= 0).".into())
-            }
-            None => Ok(()),
-        }
+        let line = axis.map(|id| self.axis_points(id)).transpose()?.unwrap_or([[0., 0.], [0., 1.]]);
+        profile.revolve_frame(self.plane, line).map(|_| ()).map_err(|e| e.message)
     }
 
     fn typed_outline(&self, id: OutlineId) -> Option<Outline> {
@@ -162,17 +170,13 @@ impl Sketch {
     }
 
     fn curve_name(&self, id: CurveId) -> Option<String> {
-        let name = match self.curve(id)? {
-            Curve::Line { .. } => "Line",
-            Curve::Circle { .. } => "Circle",
-            Curve::Arc { .. } => "Arc",
-        };
-        Some(format!("{name} {id}"))
+        Some(format!("{} {}", names::curve_kind(self.curve(id)?), self.curve_numbers.get(&id)?))
     }
     fn constraint_name(&self, id: ConstraintId) -> Option<String> {
         use Constraint::*;
         let curve = |k| self.curve_name(k).unwrap_or_else(|| format!("Curve {k}"));
         let &(_, c) = self.constraints.iter().find(|(k, _)| *k == id)?;
+        let number = || self.dimension_numbers[&id];
         Some(match c {
             Fix(p) => format!("Fix: Point {p}"),
             Coincident(a, b) => format!("Coincident: Point {a}, Point {b}"),
@@ -183,11 +187,11 @@ impl Sketch {
             Perpendicular(a, b) => format!("Perpendicular: {}, {}", curve(a), curve(b)),
             Tangent(a, b) => format!("Tangent: {}, {}", curve(a), curve(b)),
             Equal(a, b) => format!("Equal: {}, {}", curve(a), curve(b)),
-            Length(_, v) => format!("Length {id} = {v} mm"),
-            Distance(_, _, v) => format!("Distance {id} = {v} mm"),
-            DistanceToLine(_, _, v) => format!("Distance to line {id} = {v} mm"),
-            Radius(_, v) => format!("Radius {id} = {v} mm"),
-            Angle(_, _, v) => format!("Angle {id} = {v}°"),
+            Length(_, v) => format!("Length {} = {v} mm", number()),
+            Distance(_, _, v) => format!("Distance {} = {v} mm", number()),
+            DistanceToLine(_, _, v) => format!("Distance to line {} = {v} mm", number()),
+            Radius(_, v) => format!("Radius {} = {v} mm", number()),
+            Angle(_, _, v) => format!("Angle {} = {v}°", number()),
         })
     }
 }
@@ -271,8 +275,9 @@ impl Document {
     ) -> Result<(T, bool), String> {
         let mut sketch = self.sketch(id).ok_or("The selected item is not a sketch.")?.clone();
         let mut ids = self.sketch_next_ids(id, &sketch);
+        let first_new = ids[2];
         let value = edit(&mut sketch, &mut ids)?;
-        let profile = sketch.solve(drag)?;
+        let profile = sketch.solve(drag, first_new)?;
         let parent = self.parent_of(id).and_then(|p| self.item(p));
         if let Some(Kind::Revolve { axis, .. }) = parent.map(|p| &p.kind) {
             sketch.check_axis(&profile, *axis)?;
@@ -458,7 +463,10 @@ impl Document {
             let (us, ns) = match extrusion {
                 Some((h, true)) => ([u0, u1], [-h / 2., h / 2.]),
                 Some((h, false)) => ([u0, u1], [0., h]),
-                None => ([-u1, u1], [-u1, u1]),
+                None => {
+                    let radius = u0.abs().max(u1.abs());
+                    ([-radius, radius], [-radius, radius])
+                }
             };
             // Each world axis is exactly one signed sketch axis, so opposite corners suffice.
             for (x, y, z) in [(us[0], v0, ns[0]), (us[1], v1, ns[1])] {

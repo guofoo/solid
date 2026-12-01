@@ -52,7 +52,12 @@ impl Profile {
         }
         // The kernel welds radii within 1e-9 mm of the axis.
         if low < -1e-9 && high > 1e-9 {
-            return Err(BuildError::new("The whole profile must lie on one side of the revolve axis."));
+            let message = if [a, b] == [[0., 0.], [0., 1.]] {
+                "The outline must lie on one side of the axis it turns about (the sketch's vertical axis)"
+            } else {
+                "The whole profile must lie on one side of the revolve axis."
+            };
+            return Err(BuildError::new(message));
         }
         let side = if high <= 1e-9 && low < 0. {
             outlines = outlines.iter().map(|o| mapped(o, &|[r, h]| [-r, h])).collect();

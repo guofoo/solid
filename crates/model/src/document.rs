@@ -153,6 +153,7 @@ pub struct Document {
     revision: u64,
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
+    pub(crate) open_notes: Vec<String>,
     /// The items before each undoable step, oldest first.
     undo: VecDeque<Vec<Item>>,
     /// The items before each undone step, most recently undone last.
@@ -181,7 +182,7 @@ impl Document {
         let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
-            sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
+            open_notes: Vec::new(), sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
             revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
     }
@@ -315,7 +316,7 @@ impl Document {
 
     /// Changed since new, open or save: the items differ from what was saved (or from none).
     pub fn is_modified(&self) -> bool {
-        self.items != self.saved
+        !self.open_notes.is_empty() || self.items != self.saved
     }
 
     /// Adds a `kind` at its default size, resting on the ground to the right of everything else.
@@ -532,8 +533,14 @@ impl Document {
         true
     }
 
+    /// Repairs made while opening this document. A successful save acknowledges them.
+    pub fn open_notes(&self) -> &[String] {
+        &self.open_notes
+    }
+
     /// Notes that the items are now what the file holds.
     pub(crate) fn mark_saved(&mut self) {
+        self.open_notes.clear();
         self.saved = self.items.clone();
     }
 

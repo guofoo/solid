@@ -27,6 +27,7 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
             out.push_str(", ");
         }
         let _ = write!(out, r#"{{"id": {id}, "#);
+        let _ = write!(out, r#""number": {}, "#, s.curve_numbers[id]);
         let _ = match c {
             Curve::Line { a, b } => write!(out, r#""type": "line", "a": {a}, "b": {b}"#),
             Curve::Circle { center, radius } => {
@@ -48,6 +49,9 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
             out.push_str(", ");
         }
         let _ = write!(out, r#"{{"id": {id}, "#);
+        if let Some(number) = s.dimension_numbers.get(id) {
+            let _ = write!(out, r#""number": {number}, "#);
+        }
         write_constraint(out, *c);
         out.push('}');
     }
@@ -138,7 +142,7 @@ fn read_constraint(v: &Value) -> Result<Constraint, String> {
     })
 }
 
-pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<Kind, String> {
+pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), String> {
     let plane = match entry.get("plane").and_then(Value::as_str) {
         Some("xy") => Plane::Xy,
         Some("xz") => Plane::Xz,
@@ -153,13 +157,20 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<Kind, String> {
         for v in list(entry, "curves")? {
             let curve_id = id(v, "id")?;
             let curve = read_curve(v)?;
+            if let Some(n) = v.get("number").filter(|_| version >= 8) {
+                s.curve_numbers.insert(curve_id, ids(n)?);
+            }
             if version >= 7 && matches!(curve, Curve::Arc { .. }) && v.get("through").is_some() {
                 s.arc_through.insert(curve_id, point(v, "through")?);
             }
             s.curves.push((curve_id, curve));
         }
         for v in list(entry, "constraints")? {
-            s.constraints.push((id(v, "id")?, read_constraint(v)?));
+            let constraint_id = id(v, "id")?;
+            if let Some(n) = v.get("number").filter(|_| version >= 8) {
+                s.dimension_numbers.insert(constraint_id, ids(n)?);
+            }
+            s.constraints.push((constraint_id, read_constraint(v)?));
         }
     }
     let mut outlines = HashSet::new();
@@ -190,7 +201,9 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<Kind, String> {
             s.outlines.push((id, curves));
         }
     }
-    s.solve(None)?;
+    let stored = (s.points.clone(), s.curves.clone());
+    s.solve_with(|g| if version < 8 { g.solve_legacy_angles() } else { g.solve_in_place(None) })?;
+    let adjusted = version >= 5 && (stored.0 != s.points || stored.1 != s.curves);
     for (id, curves) in &s.outlines {
         if s.rectangles.contains(id)
             && (curves.len() != 4
@@ -199,7 +212,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<Kind, String> {
             return Err(format!("rectangle outline {id} needs four lines"));
         }
     }
-    Ok(Kind::Sketch(s))
+    Ok((Kind::Sketch(s), adjusted))
 }
 
 /// Older files have no high-water marks. Also accept hand-written files that omit them.

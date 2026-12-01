@@ -23,6 +23,8 @@ pub enum DrawRelation {
     Vertical(usize),
     Tangent(usize, usize),
     Coincident(usize, PointId),
+    /// Reuse this existing point as an outline corner, by identity.
+    Shared(usize, PointId),
 }
 
 impl Sketch {
@@ -50,6 +52,12 @@ impl Sketch {
         let edge = |i: usize| edges.get(i).copied().ok_or_else(|| format!("No new segment at index {i}."));
         for &rel in relations {
             let c = match rel {
+                DrawRelation::Shared(i, point) => {
+                    if u64::from(point) >= first_new_point || corners.get(i) != Some(&point) {
+                        return Err("Shared needs an existing outline corner or loose endpoint.".into());
+                    }
+                    continue;
+                }
                 DrawRelation::Horizontal(i) => Constraint::Horizontal(edge(i)?),
                 DrawRelation::Vertical(i) => Constraint::Vertical(edge(i)?),
                 DrawRelation::Tangent(i, j) => {

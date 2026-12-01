@@ -1,6 +1,6 @@
 use super::*;
 use solid_engine::{arc_center, Segment};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 enum Edge {
     Line,
@@ -12,6 +12,53 @@ struct LoopSeed {
     edges: Vec<Edge>,
     rectangle: bool,
     explicit_close: bool,
+}
+
+// Only the loop being retyped participates in coordinate matching. New outlines share
+// vertices with other geometry exclusively through a point ID supplied by the tool.
+#[derive(Default)]
+struct PreviousLoop {
+    vertices: Vec<(PointId, P2)>,
+    sides: HashMap<(PointId, PointId), (CurveId, Curve, Option<P2>, Option<P2>)>,
+}
+impl PreviousLoop {
+    fn read(sketch: &Sketch, id: OutlineId, curves: &[CurveId]) -> Result<Self, String> {
+        let mut old = Self::default();
+        if curves.is_empty() {
+            return Ok(old);
+        }
+        if let Outline::Path { segments, .. } = sketch.outline(&sketch.geometry(), id, curves).map_err(|e| e.message)? {
+            for (i, &id) in curves.iter().enumerate() {
+                let curve = sketch.curve(id).unwrap();
+                let ends = curve.ends().unwrap();
+                old.vertices.push((ends.0, sketch.point(ends.0)?));
+                let click = match segments.get(i) {
+                    Some(Segment::Arc { through, .. }) => Some(*through),
+                    _ => None,
+                };
+                let center = curve.center().map(|p| sketch.point(p)).transpose()?;
+                old.sides.insert(ends, (id, curve, center, click));
+            }
+        }
+        Ok(old)
+    }
+    fn match_side(&self, a: PointId, b: PointId, edge: &Edge) -> Option<(CurveId, Curve, bool)> {
+        for (ends, flip) in [((a, b), false), ((b, a), true)] {
+            let Some(&(id, curve, center, click)) = self.sides.get(&ends) else { continue };
+            let same = match (curve, edge) {
+                (Curve::Line { .. }, Edge::Line) => true,
+                // Reconstructing a through point and converting it back can round the centre.
+                (Curve::Arc { clockwise, .. }, Edge::Arc { center: xy, clockwise: cw, through }) => {
+                    (clockwise ^ flip) == *cw && (center == Some(*xy) || (click.is_some() && click == *through))
+                }
+                _ => false,
+            };
+            if same {
+                return Some((id, curve, flip));
+            }
+        }
+        None
+    }
 }
 
 impl LoopSeed {
@@ -66,32 +113,75 @@ impl LoopSeed {
         sketch: &mut Sketch,
         id: OutlineId,
         relations: &[DrawRelation],
+        old_curves: &[CurveId],
         ids: &mut SketchIds,
     ) -> Result<(), String> {
         let first = ids[0];
-        let mut vertices = Vec::new();
-        for &p in &self.vertices {
-            vertices.push(sketch.add_point(p, ids)?);
+        let mut vertices = vec![None; self.vertices.len()];
+        for &rel in relations {
+            if let DrawRelation::Shared(i, p) = rel {
+                sketch.point(p)?;
+                let slot = vertices.get_mut(i).ok_or_else(|| format!("No new corner at index {i}."))?;
+                if slot.replace(p).is_some_and(|old| old != p) {
+                    return Err("A corner cannot share two different point IDs.".into());
+                }
+            }
         }
+        let old = PreviousLoop::read(sketch, id, old_curves)?;
+        let vertices = vertices
+            .into_iter()
+            .zip(&self.vertices)
+            .map(|(shared, &at)| {
+                if let Some(id) = shared {
+                    return Ok(id);
+                }
+                match old.vertices.iter().find(|(_, xy)| *xy == at) {
+                    Some(&(id, _)) => Ok(id),
+                    None => sketch.add_point(at, ids),
+                }
+            })
+            .collect::<Result<Vec<_>, String>>()?;
         let mut curves = vec![];
+        let mut reversed = HashSet::new();
         for (i, edge) in self.edges.iter().enumerate() {
             let a = vertices[i];
             let b = vertices[(i + 1) % vertices.len()];
-            let curve = match *edge {
-                Edge::Line => Curve::Line { a, b },
-                Edge::Circle(radius) => Curve::Circle { center: a, radius },
-                Edge::Arc { center, clockwise, .. } => {
-                    Curve::Arc { center: sketch.add_point(center, ids)?, start: a, end: b, clockwise }
+            let retained = old.match_side(a, b, edge);
+            let c = if let Some((id, curve, flip)) = retained {
+                if flip {
+                    if sketch.outlines.iter().any(|(_, loop_ids)| loop_ids.contains(&id)) {
+                        return Err("Another outline uses this side in its original direction.".into());
+                    }
+                    let new = match curve {
+                        Curve::Line { .. } => Curve::Line { a, b },
+                        Curve::Arc { center, clockwise, .. } => {
+                            Curve::Arc { center, start: a, end: b, clockwise: !clockwise }
+                        }
+                        Curve::Circle { .. } => unreachable!(),
+                    };
+                    sketch.curves.iter_mut().find(|(k, _)| *k == id).unwrap().1 = new;
+                    reversed.insert(id);
                 }
+                id
+            } else {
+                let curve = match *edge {
+                    Edge::Line => Curve::Line { a, b },
+                    Edge::Circle(radius) => Curve::Circle { center: a, radius },
+                    Edge::Arc { center, clockwise, .. } => {
+                        Curve::Arc { center: sketch.add_point(center, ids)?, start: a, end: b, clockwise }
+                    }
+                };
+                sketch.add_curve(curve, ids)?
             };
-            let c = sketch.add_curve(curve, ids)?;
             if let Edge::Arc { through: Some(p), .. } = *edge {
                 sketch.arc_through.insert(c, p);
             }
             curves.push(c);
             if self.rectangle {
                 let relation = if i % 2 == 0 { Constraint::Horizontal(c) } else { Constraint::Vertical(c) };
-                sketch.add_constraint(relation, ids)?;
+                if retained.is_none() || !sketch.constraints.iter().any(|(_, r)| *r == relation) {
+                    sketch.add_constraint(relation, ids)?;
+                }
             }
         }
         if self.rectangle {
@@ -100,6 +190,7 @@ impl LoopSeed {
         if self.explicit_close {
             sketch.explicit_closures.insert(id);
         }
+        sketch.reverse_directed_angles(&reversed);
         sketch.draw_relations(&curves, &vertices, relations, first, ids)?;
         sketch.outlines.push((id, curves));
         Ok(())
@@ -158,6 +249,21 @@ impl Sketch {
         self.points.push((id, p));
         Ok(id)
     }
+    fn reverse_directed_angles(&mut self, reversed: &HashSet<CurveId>) {
+        if reversed.is_empty() {
+            return;
+        }
+        let ends: HashMap<_, _> = self.curves.iter().filter_map(|(id, c)| Some((*id, c.ends()?))).collect();
+        for (_, constraint) in &mut self.constraints {
+            if let Constraint::Angle(a, b, value) = constraint {
+                let (p, q) = ends[a];
+                let (r, s) = ends[b];
+                if (reversed.contains(a) ^ reversed.contains(b)) && p != r && p != s && q != r && q != s {
+                    *value = (*value + 180.).rem_euclid(360.);
+                }
+            }
+        }
+    }
     fn seed_point(&mut self, id: PointId, p: P2) {
         if !self.constraints.iter().any(|(_, c)| *c == Constraint::Fix(id)) {
             self.points.iter_mut().find(|(k, _)| *k == id).unwrap().1 = p;
@@ -170,7 +276,7 @@ impl Sketch {
         relations: &[DrawRelation],
         ids: &mut SketchIds,
     ) -> Result<(), String> {
-        LoopSeed::from_outline(o, !relations.is_empty())?.append(self, id, relations, ids)
+        LoopSeed::from_outline(o, !relations.is_empty())?.append(self, id, relations, &[], ids)
     }
     pub(super) fn append_slot(
         &mut self,
@@ -202,7 +308,7 @@ impl Sketch {
             rectangle: false,
             explicit_close: false,
         }
-        .append(self, id, &[], ids)?;
+        .append(self, id, &[], &[], ids)?;
         let edges = &self.outlines.last().unwrap().1;
         let [bottom, right, top, left] = edges[..] else { unreachable!() };
         for rel in [
@@ -223,8 +329,11 @@ impl Sketch {
         if seed.matches(self, id, &curves) {
             seed.retype(self, id, &curves);
         } else {
-            self.remove_outline(id)?;
-            seed.append(self, id, &[], ids)?;
+            self.outlines.remove(index);
+            self.rectangles.remove(&id);
+            self.explicit_closures.remove(&id);
+            seed.append(self, id, &[], &curves, ids)?;
+            self.remove_unowned_curves(curves);
             let outline = self.outlines.pop().unwrap();
             self.outlines.insert(index, outline);
         }
@@ -235,6 +344,10 @@ impl Sketch {
         let (_, curves) = self.outlines.remove(index);
         self.rectangles.remove(&id);
         self.explicit_closures.remove(&id);
+        self.remove_unowned_curves(curves);
+        Ok(())
+    }
+    fn remove_unowned_curves(&mut self, curves: Vec<CurveId>) {
         let mut removed: HashSet<_> = curves.into_iter().collect();
         for (_, ids) in &self.outlines {
             for c in ids {
@@ -242,7 +355,6 @@ impl Sketch {
             }
         }
         self.remove_curves(&removed);
-        Ok(())
     }
 
     pub(super) fn remove_curves(&mut self, removed: &HashSet<CurveId>) {

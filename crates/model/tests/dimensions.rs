@@ -61,12 +61,12 @@ fn editing_width_rebuilds_the_extrude_and_a_conflict_preserves_history() {
     near(d.sketch_geometry(s).unwrap().points[2].1[0], 80.);
     near(engine.build(&d.solid_of(f).unwrap()).unwrap().volume, 32000.);
     assert_eq!(d.sketch_curve_name(s, 1).unwrap(), "Line 1");
-    assert_eq!(d.sketch_constraint_name(s, w).unwrap(), format!("Length {w} = 80 mm"));
+    assert_eq!(d.sketch_constraint_name(s, w).unwrap(), "Length 2 = 80 mm");
     assert_eq!(d.sketch_constraint_name(s, 1).unwrap(), "Horizontal: Line 1");
     let before = d.to_json();
     let rev = d.revision();
     let e = d.sketch_constrain(s, Length(1, 70.)).unwrap_err();
-    assert!(e.contains(&format!("Length {w}")) && e.contains("80 mm"), "{e}");
+    assert!(e.contains("Length 2") && e.contains("80 mm"), "{e}");
     assert_eq!(d.revision(), rev);
     assert_eq!(d.to_json(), before);
     assert!(d.sketch_set_dimension(s, 1, 20.).is_err());
@@ -186,24 +186,29 @@ fn every_constraint_kind_round_trips_with_its_ids_values_and_geometry() {
     d.sketch_add(s, circle).unwrap();
     // The second circle centre is a separate point at the first corner.
     d.sketch_add(s, Outline::Circle { center: [0., 0.], radius: 5. }).unwrap();
+    // A free line supplies an independent angle. Insert the two driving round measurements
+    // before the tangency that they imply so every dimension adds information.
+    let angled = d
+        .sketch_add_curve(s, LooseCurve::Line { a: SketchPoint::At([80., 10.]), b: SketchPoint::At([80., 15.]) })
+        .unwrap();
     for c in [
         Fix(1),
         Coincident(1, 6),
         PointOn(1, 1),
         Parallel(1, 3),
         Perpendicular(1, 2),
-        Tangent(1, 5),
         Equal(2, 4),
         Length(1, 60.),
         Distance(1, 4, 40.),
         DistanceToLine(5, 1, 10.),
         Radius(5, 10.),
-        Angle(1, 2, 90.),
+        Tangent(1, 5),
+        Angle(1, angled, 90.),
     ] {
         d.sketch_constrain(s, c).unwrap();
     }
     let f = d.to_json();
-    assert!(f.contains(r#""version": 7"#));
+    assert!(f.contains(r#""version": 8"#));
     let opened = Document::from_json(&f).unwrap();
     assert_eq!(opened.items(), d.items());
     assert_eq!(opened.to_json(), f);
@@ -219,11 +224,7 @@ fn open_names_missing_references_broken_loops_and_conflicting_dimensions() {
         ("[1, 2, 3, 4]", "[1, 2, 3, 99]", "curve 99"),
         ("[1, 2, 3, 4]", "[1, 2, 3]", "closed"),
         ("[1, 2, 3, 4]", "[1, 3, 2, 4]", "order"),
-        (
-            r#""value": 60.0}"#,
-            r#""value": 60.0}, {"id": 98, "type": "length", "curve": 1, "value": 70.0}"#,
-            "Length 98",
-        ),
+        (r#""value": 60.0}"#, r#""value": 60.0}, {"id": 98, "type": "length", "curve": 1, "value": 70.0}"#, "Length 2"),
     ] {
         assert!(original.contains(old), "{old} in {original}");
         let e = Document::from_json(&original.replace(old, new)).err().unwrap();
