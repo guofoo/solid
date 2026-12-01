@@ -85,7 +85,7 @@ impl<'a> Curves<'a> {
         }
         middle(middle(p, q), middle(r, s))
     }
-    fn angle_guides(&self, a: u32, b: u32, label: P2) -> Vec<[P2; 2]> {
+    fn angle_guides(&self, a: u32, b: u32, label: P2, degrees: f64) -> Vec<[P2; 2]> {
         let mut lines = [self.line(a), self.line(b)];
         let corner = self.geometry.corner_angle_offset(a, b).is_some();
         if corner {
@@ -97,7 +97,7 @@ impl<'a> Curves<'a> {
                 }
             }
         }
-        guides::angular(lines[0], lines[1], label, corner)
+        guides::angular(lines[0], lines[1], label, (!corner).then_some(degrees))
     }
 
     fn annotation(&self, c: Constraint) -> (P2, String, Vec<[P2; 2]>) {
@@ -130,7 +130,7 @@ impl<'a> Curves<'a> {
             DistanceToLine(p, c, v) => distance(at(p), foot(at(p), self.line(c)), v),
             Angle(a, b, v) => {
                 let anchor = self.angle_anchor(a, b);
-                (anchor, format!("{}°", show_number(v)), self.angle_guides(a, b, anchor))
+                (anchor, format!("{}°", show_number(v)), self.angle_guides(a, b, anchor, v))
             }
             relation => {
                 let (p, mark) = match relation {
@@ -260,4 +260,19 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
         }
     }
     display
+}
+
+#[cfg(test)]
+#[test]
+fn a_negative_right_angle_spans_one_clockwise_quadrant_and_a_reflex_angle_spans_three() {
+    let sk = Sketch::new(solid_engine::Plane::Xy);
+    let mut g = SketchGeometry::default();
+    g.points.extend([(1, [0., 0.]), (2, [10., 0.]), (3, [2., 3.]), (4, [2., -7.])]);
+    g.curves.extend([(1, Curve::Line { a: 1, b: 2 }), (2, Curve::Line { a: 3, b: 4 })]);
+    let curves = Curves::new(&sk, &g);
+    for (degrees, count, direction) in [(-90., 12, -1.), (270., 36, 1.)] {
+        let (_, _, guide) = curves.annotation(Constraint::Angle(1, 2, degrees));
+        assert_eq!(guide.len(), count + 4);
+        assert!((guide[0][1][1] - guide[0][0][1]) * direction > 0.);
+    }
 }

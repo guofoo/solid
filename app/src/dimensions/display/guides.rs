@@ -48,7 +48,7 @@ pub(super) fn radial(center: P2, label: P2, radius: f64) -> Vec<Segment> {
     strokes
 }
 
-pub(super) fn angular([a, b]: Segment, [c, d]: Segment, label: P2, shared_corner: bool) -> Vec<Segment> {
+pub(super) fn angular([a, b]: Segment, [c, d]: Segment, label: P2, directed_degrees: Option<f64>) -> Vec<Segment> {
     let u = sub(b, a);
     let v = sub(d, c);
     let (lu, lv) = (length(u), length(v));
@@ -59,7 +59,7 @@ pub(super) fn angular([a, b]: Segment, [c, d]: Segment, label: P2, shared_corner
     let v = v.map(|x| x / lv);
     let det = cross(u, v);
     let turn = det.atan2(dot(u, v));
-    let sweep = if shared_corner { turn } else { turn.rem_euclid(TAU) };
+    let sweep = directed_degrees.map_or(turn, f64::to_radians);
     if sweep.abs() <= 1e-9 || (TAU - sweep).abs() <= 1e-9 {
         return Vec::new();
     }
@@ -67,7 +67,7 @@ pub(super) fn angular([a, b]: Segment, [c, d]: Segment, label: P2, shared_corner
     let start = u[1].atan2(u[0]);
     let ray = |angle: f64| [angle.cos(), angle.sin()];
     let bisector = ray(start + sweep * 0.5);
-    let corner = if shared_corner {
+    let corner = if directed_degrees.is_none() {
         Some(a)
     } else if det.abs() > 1e-10 {
         Some(along(a, u, cross(sub(c, a), v) / det))
@@ -132,7 +132,7 @@ mod tests {
 
     #[test]
     fn an_angle_arc_meets_both_rays_and_the_arrows_follow_the_arc() {
-        let strokes = angular([[0., 0.], [10., 0.]], [[0., 0.], [0., 10.]], [3., 3.], true);
+        let strokes = angular([[0., 0.], [10., 0.]], [[0., 0.], [0., 10.]], [3., 3.], None);
         let count = strokes.len();
         let [first, last] = [strokes[0][0], strokes[count - 5][1]];
         assert!(first[0] > 0. && first[1].abs() < 1e-10);
@@ -146,7 +146,7 @@ mod tests {
 
     #[test]
     fn the_arc_for_two_separate_directed_lines_can_show_a_reflex_turn() {
-        let arc = angular([[0., 0.], [10., 0.]], [[2., 3.], [2., -7.]], [2., 1.], false);
+        let arc = angular([[0., 0.], [10., 0.]], [[2., 3.], [2., -7.]], [2., 1.], Some(270.));
         assert!(arc.len() > 24 + 4);
     }
 }
