@@ -53,6 +53,37 @@ pub struct PreparedSave {
     text: String,
 }
 
+/// Whether the final pathname was chosen explicitly. A suffix the app adds
+/// creates a different destination, for which the picker never confirmed replacement.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum WriteMode {
+    Replace,
+    CreateNew,
+}
+
+impl WriteMode {
+    /// Publish a fully written temporary sibling. Never expose a partial file.
+    pub fn publish(self, temporary: &Path, destination: &Path) -> std::io::Result<()> {
+        match self {
+            Self::Replace => std::fs::rename(temporary, destination),
+            Self::CreateNew => {
+                std::fs::hard_link(temporary, destination).map_err(|error| {
+                    if error.kind() == std::io::ErrorKind::AlreadyExists {
+                        let name = destination.file_name().unwrap_or_default().to_string_lossy();
+                        std::io::Error::new(error.kind(), format!("{name} already exists. Choose its full name to replace it."))
+                    } else {
+                        error
+                    }
+                })?;
+                // The destination already contains the complete file, even if
+                // removal of its temporary name fails.
+                let _ = std::fs::remove_file(temporary);
+                Ok(())
+            }
+        }
+    }
+}
+
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
 const VERSION: u64 = 9;
@@ -152,11 +183,15 @@ impl Document {
 
 impl PreparedSave {
     pub fn write(self) -> Result<(), String> {
+        self.write_with_mode(WriteMode::Replace)
+    }
+
+    pub fn write_with_mode(self, mode: WriteMode) -> Result<(), String> {
         let path = self.path.as_path();
         let failed = |why: String| format!("Could not save \"{}\". {why}", path.display());
         // Resolve the leaf as well as its parents before choosing the atomic rename target.
         let mut target = path.to_owned();
-        while target.is_symlink() {
+        while mode == WriteMode::Replace && target.is_symlink() {
             match target.canonicalize() {
                 Ok(resolved) => { target = resolved; break; }
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -169,7 +204,8 @@ impl PreparedSave {
         let path = target.as_path();
         path.file_name().ok_or_else(|| failed("That is not the name of a file.".into()))?;
         let name = self.path.file_name().unwrap_or(self.path.as_os_str()).to_string_lossy();
-        let permissions = match std::fs::metadata(path) {
+        let permissions = match std::fs::symlink_metadata(path) {
+            Ok(_) if mode == WriteMode::CreateNew => None,
             Ok(meta) => {
                 if !meta.is_file() { return Err(failed("That is not a regular file.".into())); }
                 if meta.permissions().readonly() { return Err(format!("{name} is read-only")); }
@@ -210,9 +246,12 @@ impl PreparedSave {
             file.sync_all()
         });
         drop(file);
-        let written = written.and_then(|()| std::fs::rename(&temporary, path));
+        let written = written.and_then(|()| mode.publish(&temporary, path));
         if let Err(error) = written {
             let _ = std::fs::remove_file(&temporary);
+            if mode == WriteMode::CreateNew && error.kind() == std::io::ErrorKind::AlreadyExists {
+                return Err(error.to_string());
+            }
             return Err(failed(sentence(&error.to_string())));
         }
         Ok(())

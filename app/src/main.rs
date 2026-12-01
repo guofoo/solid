@@ -33,7 +33,7 @@ use makepad_widgets::makepad_platform::thread::SignalToUI;
 use makepad_widgets::*;
 use object_list::ObjectListWidgetRefExt;
 use solid_engine::{Mesh, MeshEngine, Plane, Worker};
-use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
+use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind, WriteMode};
 use solid_viewport::{MeshData, SceneBody, SolidViewportWidgetRefExt, StandardView, ViewportAction};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -667,11 +667,12 @@ fn launch_path(mut args: impl Iterator<Item = std::ffi::OsString>) -> Option<Pat
     args.find(|arg| !arg.as_encoded_bytes().starts_with(b"--")).map(PathBuf::from)
 }
 
-fn save_path(mut path: PathBuf, from_dialog: bool) -> PathBuf {
-    if from_dialog && path.extension().is_none() {
-        path.set_extension("solid");
+fn dialog_destination(mut path: PathBuf, extension: &str) -> (PathBuf, WriteMode) {
+    if path.extension().is_none() && path.set_extension(extension) {
+        (path, WriteMode::CreateNew)
+    } else {
+        (path, WriteMode::Replace)
     }
-    path
 }
 
 #[derive(Clone, Copy)]
@@ -1341,15 +1342,15 @@ impl App {
         }
     }
 
-    fn export_to(&mut self, cx: &mut Cx, mut path: PathBuf, stl: export::Stl) {
+    fn export_to(&mut self, cx: &mut Cx, path: PathBuf, stl: export::Stl) {
         if path.extension().is_none() {
             if let Err(reason) = export::check_destination(&path, self.s.path.as_deref()) {
                 self.status(cx, &reason);
                 return;
             }
-            path.set_extension("stl");
         }
-        let message = stl.write(&path, self.s.path.as_deref())
+        let (path, mode) = dialog_destination(path, "stl");
+        let message = stl.write(&path, self.s.path.as_deref(), mode)
             .map(|()| format!("Exported {} to {}", stl.body_count(), path.display()))
             .unwrap_or_else(|error| error);
         self.status(cx, &message);
@@ -1357,12 +1358,16 @@ impl App {
 
     fn save(&mut self, cx: &mut Cx) {
         match self.s.path.clone() {
-            Some(path) => self.save_to(cx, save_path(path, false)),
+            Some(path) => self.save_to(cx, path),
             None => self.ask_save(cx),
         }
     }
 
     fn save_to(&mut self, cx: &mut Cx, path: PathBuf) {
+        self.write_document(cx, path, WriteMode::Replace);
+    }
+
+    fn write_document(&mut self, cx: &mut Cx, path: PathBuf, mode: WriteMode) {
         let before = self.s.doc.revision();
         let note = self.s.editor.as_mut().and_then(|e| e.drawing.save_chain(&mut self.s.doc, e.id));
         if self.s.doc.revision() != before { self.document_changed(cx); }
@@ -1372,7 +1377,7 @@ impl App {
         };
         let revision = self.s.doc.revision();
         self.start_file(cx, path, FileOperation::Save, move |_| {
-            snapshot.write().map(|()| FileResult::Saved(revision, note))
+            snapshot.write_with_mode(mode).map(|()| FileResult::Saved(revision, note))
         });
     }
 
@@ -1944,7 +1949,8 @@ impl MatchEvent for App {
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(stl))) => self.export_to(cx, path.clone(), stl),
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => {
                     if self.commit_reply_field(cx) != Some(false) {
-                        self.save_to(cx, save_path(path.clone(), true));
+                        let (destination, mode) = dialog_destination(path.clone(), "solid");
+                        self.write_document(cx, destination, mode);
                     } else {
                         self.waiting_for_field = Some((Command::SaveAs, self.s.doc.revision(), self.s.selection.clone()));
                     }
@@ -2595,10 +2601,9 @@ mod tests {
     #[test]
     fn only_a_dialog_name_without_an_extension_gets_a_suffix() {
         let path = PathBuf::from("bracket");
-        assert_eq!(save_path(path.clone(), false), path);
-        assert_eq!(save_path(path.clone(), true), PathBuf::from("bracket.solid"));
+        assert_eq!(dialog_destination(path.clone(), "solid").0, PathBuf::from("bracket.solid"));
         let path = PathBuf::from("bracket.part");
-        assert_eq!(save_path(path.clone(), true), path);
+        assert_eq!(dialog_destination(path.clone(), "solid").0, path);
     }
 
     #[test]
