@@ -70,6 +70,7 @@ fn each_command_selects_its_new_feature_in_one_undo_step_and_keeps_the_source_pl
         let (kind, expected) = match tool {
             PatternTool::Linear => (
                 Kind::Pattern {
+                    whole_body: true,
                     source: body,
                     pattern: PatternKind::Linear { axis: Axis::X, spacing: 30., count: 3 },
                 },
@@ -77,13 +78,14 @@ fn each_command_selects_its_new_feature_in_one_undo_step_and_keeps_the_source_pl
             ),
             PatternTool::Circular => (
                 Kind::Pattern {
+                    whole_body: true,
                     source: body,
                     pattern: PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: 360., count: 6 },
                 },
                 "Circular Pattern 1: 6 of Cylinder 1 about Y through the world origin, over 360 degrees",
             ),
             PatternTool::Mirror => (
-                Kind::Mirror { source: body, plane: Plane3::Yz, offset: 0., keep: true },
+                Kind::Mirror { whole_body: true, source: body, plane: Plane3::Yz, offset: 0., keep: true },
                 "Mirror 1: Cylinder 1 across the world Right plane (YZ), offset 0 mm, keeping the original",
             ),
         };
@@ -269,6 +271,7 @@ fn every_pattern_and_mirror_field_shows_the_applied_value_and_explains_refusals(
             PatternTool::Linear => assert_eq!(
                 *kind,
                 Kind::Pattern {
+                    whole_body: true,
                     source: body,
                     pattern: PatternKind::Linear { axis: Axis::Z, spacing: -12.5, count: 4 },
                 }
@@ -276,6 +279,7 @@ fn every_pattern_and_mirror_field_shows_the_applied_value_and_explains_refusals(
             PatternTool::Circular => assert_eq!(
                 *kind,
                 Kind::Pattern {
+                    whole_body: true,
                     source: body,
                     pattern: PatternKind::Circular {
                         axis: Axis::X,
@@ -286,7 +290,7 @@ fn every_pattern_and_mirror_field_shows_the_applied_value_and_explains_refusals(
                 }
             ),
             PatternTool::Mirror => {
-                assert_eq!(*kind, Kind::Mirror { source: body, plane: Plane3::Xy, offset: -8.5, keep: true });
+                assert_eq!(*kind, Kind::Mirror { whole_body: true, source: body, plane: Plane3::Xy, offset: -8.5, keep: true });
                 s.doc.undo();
                 let before = s.doc.items().to_vec();
                 assert_eq!(
@@ -647,4 +651,16 @@ fn patterns_and_mirrors_reopen_duplicate_and_export_through_the_existing_app_pat
     assert!(triangles > 0);
     assert_eq!(bytes.len(), 84 + 50 * triangles);
     fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn a_new_hole_row_names_the_plate_and_explains_the_whole_body_switch() {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    let hole = s.doc.hole(plate, 3., None, solid_engine::FacePick {
+        point: [-10., 10., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    s.selection = vec![hole];
+    let (_, message) = create(&mut s, PatternTool::Linear);
+    assert_eq!(message, "Linear Pattern 1: Hole 1 repeated 2 times on Box 1. Tick Whole body to copy the part");
 }

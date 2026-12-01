@@ -497,7 +497,7 @@ fn both_pattern_kinds_and_mirror_round_trip_with_their_properties() {
     doc.set_suppressed(row, true);
     doc.set_suppressed(mirror, true);
     let json = doc.to_json();
-    assert!(json.contains(r#""version": 9"#));
+    assert!(json.contains(r#""version": 10"#));
     let opened = Document::from_json(&json).unwrap();
     assert_eq!(opened.items(), doc.items());
     assert_eq!(opened.to_json(), json);
@@ -506,6 +506,7 @@ fn both_pattern_kinds_and_mirror_round_trip_with_their_properties() {
     assert_eq!(
         opened.item(row).unwrap().kind,
         Kind::Pattern {
+            whole_body: true,
             source,
             pattern: linear(Axis::X, -5., 3)
         }
@@ -664,4 +665,65 @@ fn each_pattern_kind_numbers_its_own_names_and_open_keeps_an_older_name() {
     assert_eq!(doc.item(ring).unwrap().name, "Circular Pattern 1");
     let old = doc.to_json().replace("Linear Pattern 1", "Pattern 7");
     assert_eq!(Document::from_json(&old).unwrap().item(row).unwrap().name, "Pattern 7");
+}
+
+#[test]
+fn patterning_a_drilled_hole_removes_four_holes_from_one_plate() {
+    let mut doc = Document::new();
+    let plate = add_box(&mut doc, [100., 8., 30.], [0.; 3]);
+    let at = solid_engine::FacePick { point: [-30., 4., 0.], normal: [0., 1., 0.] };
+    let hole = doc.hole(plate, 4., None, at).unwrap();
+    let row = doc.pattern(hole, linear(Axis::X, 20., 4)).unwrap();
+    let original = mesh(&doc, plate);
+    let removed = original.volume - mesh(&doc, hole).volume;
+    near(mesh(&doc, row).volume, original.volume - 4. * removed, 1e-4);
+}
+
+#[test]
+fn switching_a_boolean_repeat_keeps_placement_history_and_all_tools() {
+    for mode in [CombineMode::Cut, CombineMode::Union] {
+        for mirror in [false, true] {
+            let mut d = Document::new();
+            let base = add_box(&mut d, [60., 10., 20.], [0.; 3]);
+            let y = if mode == CombineMode::Cut { 5. } else { 7. };
+            let a = add_box(&mut d, [2., 6., 2.], [-10., y, -4.]);
+            let b = add_box(&mut d, [2., 6., 2.], [-10., y, 4.]);
+            let seed = d.combine(mode, &[base, a, b]).unwrap();
+            d.set_position(seed, [5., 1., 2.]);
+            let id = if mirror { d.mirror(seed, Plane3::Yz, 5., true) }
+                else { d.pattern(seed, linear(Axis::X, 20., 2)) }.unwrap();
+            let whole = mirror || mode == CombineMode::Union;
+            assert_eq!(d.item(id).unwrap().kind.whole_body(), Some(whole));
+            d.set_position(id, [8., 5., 2.]);
+            d.set_rotation(id, [20., 30., 40.]);
+            step(&mut d, |d| d.set_whole_body(id, !whole));
+            d.set_whole_body(id, false);
+            let v = mesh(&d, base).volume;
+            let delta = mesh(&d, seed).volume - v;
+            near(mesh(&d, id).volume, v + 2. * delta, 1e-5);
+            if mirror {
+                d.set_mirror(id, Plane3::Yz, 5., false);
+                near(mesh(&d, id).volume, v + delta, 1e-5);
+            }
+            let file = d.to_json();
+            assert_eq!(Document::from_json(&file).unwrap().items(), d.items());
+            let old = file.replace(r#""version": 10"#, r#""version": 9"#).replace(r#""whole_body": false, "#, "");
+            let opened = Document::from_json(&old).unwrap();
+            assert_eq!(opened.item(id).unwrap().kind.whole_body(), Some(true));
+            d.set_whole_body(id, true);
+            assert_eq!(opened.solid_of(id), d.solid_of(id));
+        }
+    }
+}
+
+#[test]
+fn a_hole_copy_outside_the_plate_names_its_instance_and_uses_the_copy_budget() {
+    let mut d = Document::new();
+    let base = add_box(&mut d, [40., 8., 20.], [3., 8., 6.]);
+    let hole = d.hole(base, 3., None, solid_engine::FacePick { point: [-12., 4., 0.], normal: [0., 1., 0.] }).unwrap();
+    let row = d.pattern(hole, linear(Axis::X, 14., 4)).unwrap();
+    let error = MeshEngine::new().build(&d.solid_of(row).unwrap()).unwrap_err();
+    assert!(error.message.contains("copy 4"), "{}", error.message);
+    d.set_pattern(row, linear(Axis::X, 1., 200));
+    assert!(d.pattern(row, linear(Axis::Z, 1., 21)).is_none());
 }

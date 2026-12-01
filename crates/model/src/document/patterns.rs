@@ -1,5 +1,5 @@
-use super::{transform_bounds, valid_angle, Document, ItemId, Kind};
-use solid_engine::{PatternStep, Plane3, Solid, P3};
+use super::{transform_bounds, valid_angle, CombineMode, Document, Item, ItemId, Kind};
+use solid_engine::{placement_matrix, FacePick, PatternStep, Plane3, Solid, P3};
 
 /// A positive axis in the feature's frame.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -120,7 +120,7 @@ impl PatternKind {
     }
 }
 
-fn union_bounds(a: [P3; 2], b: [P3; 2]) -> [P3; 2] {
+pub(super) fn union_bounds(a: [P3; 2], b: [P3; 2]) -> [P3; 2] {
     [
         std::array::from_fn(|i| a[0][i].min(b[0][i])),
         std::array::from_fn(|i| a[1][i].max(b[1][i])),
@@ -141,6 +141,69 @@ pub(super) fn mirror_bounds(source: [P3; 2], plane: Plane3, offset: f64, keep: b
     } else {
         reflected
     }
+}
+
+impl Kind {
+    pub fn repeatable(&self) -> bool {
+        matches!(self, Self::Hole { .. } | Self::Combine { mode: CombineMode::Union | CombineMode::Cut, .. })
+    }
+
+    pub fn default_whole_pattern(&self) -> bool {
+        !matches!(self, Self::Hole { .. } | Self::Combine { mode: CombineMode::Cut, .. })
+    }
+
+    pub fn whole_body(&self) -> Option<bool> {
+        match self {
+            Self::Pattern { whole_body, .. } | Self::Mirror { whole_body, .. } => Some(*whole_body),
+            _ => None,
+        }
+    }
+
+    /// Evaluate a pattern or mirror in its own frame, including its input placement.
+    pub fn repeated_solid(&self, input: &Item, source: Solid) -> Option<Solid> {
+        if self.whole_body()? || !input.kind.repeatable() {
+            self.modified_solid(Box::new(input.place(source)))
+        } else {
+            self.repeat_feature(input, source)
+        }
+    }
+
+    fn repeat_feature(&self, input: &Item, source: Solid) -> Option<Solid> {
+        if input.suppressed { return Some(input.place(source)); }
+        match source {
+            Solid::Boolean { mode, a, tools } => Some(Solid::Boolean {
+                mode, a: Box::new(input.place(*a)),
+                tools: tools.into_iter().map(|tool| self.modified_solid(Box::new(input.place(tool))))
+                    .collect::<Option<_>>()?,
+            }),
+            Solid::Hole { solid, diameter, depth, at } => {
+                let seed = placed_pick(at, input.position, input.rotation);
+                let picks = match *self {
+                    Self::Pattern { pattern, .. } => (0..pattern.count()).map(|i| {
+                        let (position, rotation) = pattern.step().placement(i);
+                        placed_pick(seed, position, rotation)
+                    }).collect(),
+                    Self::Mirror { plane, offset, keep, .. } => {
+                        let axis = match plane { Plane3::Yz => 0, Plane3::Xz => 1, Plane3::Xy => 2 };
+                        let mut reflected = seed;
+                        reflected.point[axis] = 2. * offset - seed.point[axis];
+                        reflected.normal[axis] *= -1.;
+                        if keep { vec![seed, reflected] } else { vec![reflected] }
+                    }
+                    _ => return None,
+                };
+                Some(Solid::Holes { solid: Box::new(input.place(*solid)), diameter, depth, picks })
+            }
+            _ => None,
+        }
+    }
+}
+
+fn placed_pick(at: FacePick, position: P3, rotation: P3) -> FacePick {
+    let matrix = placement_matrix(position, rotation);
+    let turn = |v: P3| matrix.map(|r| r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+    let point = turn(at.point);
+    FacePick { point: std::array::from_fn(|i| point[i] + position[i]), normal: turn(at.normal) }
 }
 
 impl Document {
@@ -201,9 +264,18 @@ impl Document {
             pattern.name(),
             Kind::Pattern {
                 source: body,
+                whole_body: self.item(body)?.kind.default_whole_pattern(),
                 pattern,
             },
         )
+    }
+
+    pub fn set_whole_body(&mut self, id: ItemId, value: bool) -> bool {
+        if !self.inputs_of(id).first().is_some_and(|i| i.kind.repeatable()) { return false; }
+        self.change(id, |item| match &mut item.kind {
+            Kind::Pattern { whole_body, .. } | Kind::Mirror { whole_body, .. } => *whole_body = value,
+            _ => (),
+        })
     }
 
     /// Edits the pattern parameters, preserving the source. One undo step.
@@ -230,6 +302,7 @@ impl Document {
             "Mirror",
             Kind::Mirror {
                 source: body,
+                whole_body: true,
                 plane,
                 offset,
                 keep,
@@ -241,9 +314,9 @@ impl Document {
     pub fn set_mirror(&mut self, id: ItemId, plane: Plane3, offset: f64, keep: bool) -> bool {
         offset.is_finite() && self.check_copy_count(id, if keep { 2 } else { 1 }, false).is_ok()
             && self.change(id, |item| {
-                if let Kind::Mirror { source, .. } = item.kind {
+                if let Kind::Mirror { source, whole_body, .. } = item.kind {
                     item.kind = Kind::Mirror {
-                        source,
+                        source, whole_body,
                         plane,
                         offset,
                         keep,

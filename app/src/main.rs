@@ -249,6 +249,7 @@ script_mod! {
                                 param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
+                                whole_body := CheckBox{visible: false text: "Whole body"}
                                 keep_original := CheckBox{visible: false text: "Keep Original"}
                                 suppressed := CheckBox{visible: false text: "Suppressed"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
@@ -1107,6 +1108,11 @@ impl App {
             if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
+            let whole = item.kind.whole_body().filter(|_| self.s.doc.inputs_of(item.id)[0].kind.repeatable());
+            self.ui.widget(cx, ids!(whole_body)).set_visible(cx, whole.is_some());
+            if let Some(value) = whole {
+                self.ui.check_box(cx, ids!(whole_body)).set_active(cx, value, Animate::No);
+            }
             self.ui.widget(cx, ids!(keep_original))
                 .set_visible(cx, matches!(item.kind, solid_model::Kind::Mirror { .. }));
             if let solid_model::Kind::Mirror { keep, .. } = item.kind {
@@ -1896,6 +1902,13 @@ impl MatchEvent for App {
                     self.status(cx, if both { "Extrude on both sides" } else { "Extrude on one side" });
                     self.document_changed(cx);
                 }
+            }
+        }
+        if let (Some(id), Some(value)) = (self.s.props_item, self.ui.check_box(cx, ids!(whole_body)).changed(actions)) {
+            if self.s.doc.set_whole_body(id, value) {
+                self.s.confirm_discard = None;
+                self.status(cx, if value { "Copying the whole body" } else { "Repeating the feature on its body" });
+                self.document_changed(cx);
             }
         }
         if let (Some(id), Some(keep)) = (self.s.props_item, self.ui.check_box(cx, ids!(keep_original)).changed(actions)) {

@@ -11,6 +11,7 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
     let axis_tag = |axis| AXES.iter().find(|&&(value, _)| axis == value).unwrap().1;
     let _ = match kind {
         Kind::Pattern {
+            whole_body,
             source,
             pattern:
                 PatternKind::Linear {
@@ -21,11 +22,12 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
         } => {
             writeln!(
                 out,
-                r#"      "pattern": {{"source": {source}, "type": "linear", "axis": "{}", "spacing": {spacing:?}, "count": {count}}},"#,
+                r#"      "pattern": {{"source": {source}, "whole_body": {whole_body}, "type": "linear", "axis": "{}", "spacing": {spacing:?}, "count": {count}}},"#,
                 axis_tag(*axis)
             )
         }
         Kind::Pattern {
+            whole_body,
             source,
             pattern:
                 PatternKind::Circular {
@@ -37,11 +39,12 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
         } => {
             writeln!(
                 out,
-                r#"      "pattern": {{"source": {source}, "type": "circular", "axis": "{}", "center": {center:?}, "angle": {angle:?}, "count": {count}}},"#,
+                r#"      "pattern": {{"source": {source}, "whole_body": {whole_body}, "type": "circular", "axis": "{}", "center": {center:?}, "angle": {angle:?}, "count": {count}}},"#,
                 axis_tag(*axis)
             )
         }
         Kind::Mirror {
+            whole_body,
             source,
             plane,
             offset,
@@ -54,14 +57,18 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                 .1;
             writeln!(
                 out,
-                r#"      "mirror": {{"source": {source}, "plane": "{tag}", "offset": {offset:?}, "keep": {keep}}},"#
+                r#"      "mirror": {{"source": {source}, "whole_body": {whole_body}, "plane": "{tag}", "offset": {offset:?}, "keep": {keep}}},"#
             )
         }
         _ => unreachable!("only pattern and mirror payloads"),
     };
 }
 
-pub(super) fn read(tag: &str, v: &Value) -> Result<Kind, String> {
+pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
+    let whole_body = match v.get("whole_body").filter(|_| version >= 10) {
+        Some(value) => value.as_bool().ok_or("needs true or false for whole_body")?,
+        None => true,
+    };
     let source = v
         .get("source")
         .and_then(Value::as_u64)
@@ -82,6 +89,7 @@ pub(super) fn read(tag: &str, v: &Value) -> Result<Kind, String> {
             .and_then(Value::as_bool)
             .ok_or("needs true or false for mirror keep")?;
         return Ok(Kind::Mirror {
+            whole_body,
             source,
             plane,
             offset,
@@ -119,5 +127,5 @@ pub(super) fn read(tag: &str, v: &Value) -> Result<Kind, String> {
     if let Some(property) = pattern.invalid_property() {
         return Err(format!("has an invalid pattern {property}"));
     }
-    Ok(Kind::Pattern { source, pattern })
+    Ok(Kind::Pattern { source, whole_body, pattern })
 }

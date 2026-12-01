@@ -1,6 +1,7 @@
 //! World-frame patterns and mirror.
 
 use super::{build_worker, read_number, show_number, Document, ItemId, State};
+use std::sync::Arc;
 use solid_engine::{Built, Job, Mesh, Solid};
 use solid_model::{Axis, Item, Kind, PatternKind, Plane3};
 
@@ -38,7 +39,12 @@ impl Creation {
         let min = mesh.min.map(f64::from);
         let max = mesh.max.map(f64::from);
         match tool {
-            PatternTool::Linear => Self::Linear { spacing: (max[0] - min[0] + 10.).ceil() },
+            PatternTool::Linear => {
+                let width = max[0] - min[0];
+                let spacing = if item.kind.default_whole_pattern() { (width + 10.).ceil() }
+                    else { (width / 6.).round().max(1.) };
+                Self::Linear { spacing }
+            }
             PatternTool::Circular => Self::Circular {
                 on_axis: [0, 2].into_iter().all(|i| {
                     let middle = (min[i] + max[i]) * 0.5 + item.position[i];
@@ -51,17 +57,15 @@ impl Creation {
     }
 
     fn preview(&self, source: Solid, item: &Item) -> Solid {
-        let source = Box::new(Solid::Placed {
-            solid: Box::new(source),
-            position: item.position,
-            rotation: item.rotation,
-        });
-        // Preview the creation defaults in the same frame as the document's feature.
-        match *self {
-            Self::Linear { spacing } => PatternKind::Linear { axis: Axis::X, spacing, count: LINEAR_COUNT }.solid(source),
-            Self::Circular { .. } => PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: SWEEP, count: CIRCULAR_COUNT }.solid(source),
-            Self::Mirror => Solid::Mirror { solid: source, plane: MIRROR_PLANE, offset: 0., keep: true },
-        }
+        let whole_body = item.kind.default_whole_pattern();
+        let kind = match *self {
+            Self::Linear { spacing } => Kind::Pattern { source: item.id, whole_body,
+                pattern: PatternKind::Linear { axis: Axis::X, spacing, count: LINEAR_COUNT } },
+            Self::Circular { .. } => Kind::Pattern { source: item.id, whole_body,
+                pattern: PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: SWEEP, count: CIRCULAR_COUNT } },
+            Self::Mirror => Kind::Mirror { source: item.id, whole_body: true, plane: MIRROR_PLANE, offset: 0., keep: true },
+        };
+        kind.repeated_solid(item, source).expect("pattern or mirror of a built body")
     }
 
     fn insert(&self, doc: &mut Document, body: ItemId) -> Option<ItemId> {
@@ -102,7 +106,7 @@ impl Creation {
 
 enum Stage {
     Source(PatternTool),
-    Feature(Creation),
+    Feature(Creation, Option<Arc<Mesh>>),
 }
 
 pub(super) struct Pending {
@@ -115,9 +119,9 @@ impl Pending {
     pub(super) fn tool(&self) -> PatternTool {
         match self.stage {
             Stage::Source(tool) => tool,
-            Stage::Feature(Creation::Linear { .. }) => PatternTool::Linear,
-            Stage::Feature(Creation::Circular { .. }) => PatternTool::Circular,
-            Stage::Feature(Creation::Mirror) => PatternTool::Mirror,
+            Stage::Feature(Creation::Linear { .. }, _) => PatternTool::Linear,
+            Stage::Feature(Creation::Circular { .. }, _) => PatternTool::Circular,
+            Stage::Feature(Creation::Mirror, _) => PatternTool::Mirror,
         }
     }
     pub(super) fn current(&self, s: &State) -> bool {
@@ -175,11 +179,11 @@ impl State {
             PatternTool::Mirror => {
                 let creation = Creation::Mirror;
                 let solid = creation.preview(source, item);
-                (Stage::Feature(creation), solid)
+                (Stage::Feature(creation, None), solid)
             }
             PatternTool::Linear | PatternTool::Circular => {
-                let solid =
-                    Solid::Placed { solid: Box::new(source), position: [0.; 3], rotation: item.rotation };
+                let position = if item.kind.default_whole_pattern() { [0.; 3] } else { item.position };
+                let solid = Solid::Placed { solid: Box::new(source), position, rotation: item.rotation };
                 (Stage::Source(tool), solid)
             }
         };
@@ -201,26 +205,43 @@ impl State {
         if body != pending.body || !pending.current(self) {
             return None;
         }
-        let mesh = match result {
-            Ok(mesh) => mesh,
-            Err(error) => return Some(Progress::Status(error.message)),
-        };
         let item = self.doc.item(body)?;
         Some(match pending.stage {
             Stage::Source(tool) => {
+                let mesh = match result {
+                    Ok(mesh) => mesh,
+                    Err(error) => return Some(Progress::Status(error.message)),
+                };
                 let creation = Creation::from_source(tool, item, &mesh);
                 let solid = creation.preview(self.doc.solid_of(body)?, item);
-                Progress::Build(self.stage_pattern(body, Stage::Feature(creation), solid))
+                let fallback = (!item.kind.default_whole_pattern()).then_some(mesh);
+                Progress::Build(self.stage_pattern(body, Stage::Feature(creation, fallback), solid))
             }
-            Stage::Feature(creation) => {
+            Stage::Feature(creation, fallback) => {
+                if fallback.is_none() {
+                    if let Err(error) = result { return Some(Progress::Status(error.message)); }
+                }
+                let base = item.kind.repeatable().then(|| self.doc.inputs_of(body)[0].name.clone());
                 let source = item.name.clone();
                 let Some(id) = creation.insert(&mut self.doc, body) else {
                     return Some(Progress::Status("The feature could not be created".into()));
                 };
                 self.selection = vec![id];
                 self.picks.clear();
-                self.accept_body(id, Ok(mesh));
-                Progress::Status(creation.status(&self.doc.item(id)?.name, &source))
+                if let Some(mesh) = fallback { self.accept_body(id, Ok(mesh)); }
+                let failure = self.accept_body(id, result);
+                let feature = self.doc.item(id)?;
+                let mut message = creation.status(&feature.name, &source);
+                if let Some(base) = base {
+                    if feature.kind.whole_body() == Some(true) {
+                        message.push_str(&format!(". Untick Whole body to repeat {source} on {base}"));
+                    } else {
+                        let copies = if matches!(creation, Creation::Linear { .. }) { LINEAR_COUNT } else { CIRCULAR_COUNT };
+                        message = format!("{}: {source} repeated {} times on {base}. Tick Whole body to copy the part",
+                            feature.name, copies - 1);
+                    }
+                }
+                Progress::Status(failure.unwrap_or(message))
             }
         })
     }

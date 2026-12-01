@@ -283,27 +283,40 @@ fn lower(
             crate::finish::check_blend_bounds(&mesh, &result, *size, round)?;
             return Ok(node);
         }
-        Solid::Hole { solid, diameter, depth, at } => {
+        Solid::Hole { solid: body, diameter, depth, .. } | Solid::Holes { solid: body, diameter, depth, .. } => {
             positive("hole diameter", *diameter)?;
             if let Some(d) = depth {
                 positive("hole depth", *d)?;
             }
-            let n = crate::finish::normal(*at)?;
-            let source = lower(graph, solid, engine, stop, picks)?;
+            let entries = match solid {
+                Solid::Hole { at, .. } => std::slice::from_ref(at),
+                Solid::Holes { picks, .. } if (1..=200).contains(&picks.len()) => picks,
+                _ => return Err(BuildError::new("A hole pattern needs 1 to 200 entries.")),
+            };
+            let source = lower(graph, body, engine, stop, picks)?;
             let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
-            let start = crate::finish::hole_start(&input, at.point, n)?;
             let bounds = input.bounding_box();
             let length = depth.unwrap_or_else(|| (bounds.max - bounds.min).length() + 2.);
             let radius = diameter / 2.;
             let cylinder = push(graph, csg::Op::Cylinder {
                 radius, top_radius: radius, height: length, segments: ROUND_SEGMENTS,
             })?;
-            // Rotate local +Y onto the outward normal. The cylinder's upper cap
-            // lies on the entry plane and its entire length lies downstream.
-            let rotate = [n[2].atan2(n[0].hypot(n[1])).to_degrees(), 0., (-n[0]).atan2(n[1]).to_degrees()];
-            let at = std::array::from_fn(|i| start[i] - n[i] * length / 2.);
-            let cutter = push(graph, csg::Op::Transform { source: cylinder, at, rotate, scale: [1.; 3] })?;
-            csg::Op::Boolean { mode: csg::BoolMode::Difference, a: source, b: vec![cutter] }
+            let mut cutters = Vec::with_capacity(entries.len());
+            for (index, &at) in entries.iter().enumerate() {
+                let n = crate::finish::normal(at)?;
+                let start = crate::finish::hole_start(&input, at.point, n).map_err(|e| {
+                    if matches!(solid, Solid::Holes { .. }) {
+                        BuildError::new(format!("Hole copy {}: {}", index + 1, e.message))
+                    } else { e }
+                })?;
+                // Rotate local +Y onto the outward normal. The cylinder's upper cap
+                // lies on the entry plane and its entire length lies downstream.
+                let rotate = [n[2].atan2(n[0].hypot(n[1])).to_degrees(), 0., (-n[0]).atan2(n[1]).to_degrees()];
+                let at = std::array::from_fn(|i| start[i] - n[i] * length / 2.);
+                let cutter = push(graph, csg::Op::Transform { source: cylinder, at, rotate, scale: [1.; 3] })?;
+                cutters.push(cutter);
+            }
+            csg::Op::Boolean { mode: csg::BoolMode::Difference, a: source, b: cutters }
         }
         Solid::Shell { solid, thickness, open } => {
             positive("wall thickness", *thickness)?;
