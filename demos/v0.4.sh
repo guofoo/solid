@@ -636,9 +636,12 @@ CHECK="11 save"
 press Save
 expect "the title" "bracket.solid - Solid" title
 [ -s "$FILE" ] || fail "$FILE was not written"
-grep -q '"version": 4' "$FILE" || fail "$FILE is not a version 4 file"
+# v0.4 introduced version 4; later versions write a later one. The check is that the app writes
+# its current format (4 or later), not the version 3 file this script opened.
+SAVED_VERSION=$(sed -n 's/^ *"version": \([0-9][0-9]*\),*$/\1/p' "$FILE" | head -n 1)
+[ -n "$SAVED_VERSION" ] && [ "$SAVED_VERSION" -ge 4 ] || fail "$FILE is not a version 4 or later file (version \"$SAVED_VERSION\")"
 cp "$FILE" "$OUT/bracket-saved.solid"
-step "11 save: $FILE (version 4)"
+step "11 save: $FILE (version $SAVED_VERSION)"
 
 CHECK="12 export STL"
 stop_app

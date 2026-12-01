@@ -1,76 +1,199 @@
-//! The geometry payloads added in file version 3.
+//! Solved geometry in v5, plus the v3/v4 outline reader.
 use super::number;
 use crate::{
-    document::{valid_angle, valid_height},
+    document::{valid_angle, valid_height, SketchIds},
     Kind, Sketch,
 };
 use makepad_strict_json::Value;
-use solid_engine::{Outline, Plane, Segment, P2};
-use std::collections::HashSet;
-use std::fmt::Write;
+use solid_engine::{Constraint, Curve, Outline, Plane, Segment, P2};
+use std::{collections::HashSet, fmt::Write};
 
-pub(super) fn write_sketch(out: &mut String, sketch: &Sketch) {
-    let plane = match sketch.plane {
+pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
+    let plane = match s.plane {
         Plane::Xy => "xy",
         Plane::Xz => "xz",
         Plane::Yz => "yz",
     };
-    let _ = write!(out, r#"      "sketch": {{"plane": "{plane}", "outlines": ["#);
-    for (index, (id, outline)) in sketch.outlines.iter().enumerate() {
-        if index != 0 {
+    let _ = write!(out, r#"      "sketch": {{"plane": "{plane}", "next_ids": {next:?}, "points": ["#);
+    for (i, (id, p)) in s.points.iter().enumerate() {
+        if i > 0 {
+            out.push_str(", ");
+        }
+        let _ = write!(out, r#"{{"id": {id}, "at": {p:?}}}"#);
+    }
+    out.push_str(r#"], "curves": ["#);
+    for (i, (id, c)) in s.curves.iter().enumerate() {
+        if i > 0 {
             out.push_str(", ");
         }
         let _ = write!(out, r#"{{"id": {id}, "#);
-        match outline {
-            Outline::Rect { center, size } => {
-                let _ = write!(out, r#""type": "rect", "center": {center:?}, "size": {size:?}"#);
+        let _ = match c {
+            Curve::Line { a, b } => write!(out, r#""type": "line", "a": {a}, "b": {b}"#),
+            Curve::Circle { center, radius } => {
+                write!(out, r#""type": "circle", "center": {center}, "radius": {radius:?}"#)
             }
-            Outline::Circle { center, radius } => {
-                let _ = write!(out, r#""type": "circle", "center": {center:?}, "radius": {radius:?}"#);
-            }
-            Outline::Path { start, segments } => {
-                let _ = write!(out, r#""type": "path", "start": {start:?}, "segments": ["#);
-                for (i, segment) in segments.iter().enumerate() {
-                    if i != 0 {
-                        out.push_str(", ");
-                    }
-                    match segment {
-                        Segment::Line { to } => {
-                            let _ = write!(out, r#"{{"type": "line", "to": {to:?}}}"#);
-                        }
-                        Segment::Arc { through, to } => {
-                            let _ = write!(out, r#"{{"type": "arc", "through": {through:?}, "to": {to:?}}}"#);
-                        }
-                    }
-                }
-                out.push(']');
-            }
+            Curve::Arc { center, start, end, clockwise } => write!(
+                out,
+                r#""type": "arc", "center": {center}, "start": {start}, "end": {end}, "clockwise": {clockwise}"#
+            ),
+        };
+        out.push('}');
+    }
+    out.push_str(r#"], "constraints": ["#);
+    for (i, (id, c)) in s.constraints.iter().enumerate() {
+        if i > 0 {
+            out.push_str(", ");
+        }
+        let _ = write!(out, r#"{{"id": {id}, "#);
+        write_constraint(out, *c);
+        out.push('}');
+    }
+    out.push_str(r#"], "outlines": ["#);
+    for (i, (id, curves)) in s.outlines.iter().enumerate() {
+        if i > 0 {
+            out.push_str(", ");
+        }
+        let _ = write!(out, r#"{{"id": {id}, "curves": {curves:?}"#);
+        if s.rectangles.contains(id) {
+            out.push_str(r#", "rectangle": true"#);
         }
         out.push('}');
     }
     out.push_str("]},\n");
 }
 
-pub(super) fn read_sketch(entry: &Value) -> Result<Kind, String> {
+fn write_constraint(out: &mut String, c: Constraint) {
+    use Constraint::*;
+    let _ = match c {
+        Fix(p) => write!(out, r#""type": "fix", "point": {p}"#),
+        Coincident(a, b) => write!(out, r#""type": "coincident", "a": {a}, "b": {b}"#),
+        PointOn(p, c) => write!(out, r#""type": "point_on", "point": {p}, "curve": {c}"#),
+        Horizontal(c) => write!(out, r#""type": "horizontal", "curve": {c}"#),
+        Vertical(c) => write!(out, r#""type": "vertical", "curve": {c}"#),
+        Parallel(a, b) => write!(out, r#""type": "parallel", "a": {a}, "b": {b}"#),
+        Perpendicular(a, b) => write!(out, r#""type": "perpendicular", "a": {a}, "b": {b}"#),
+        Tangent(a, b) => write!(out, r#""type": "tangent", "a": {a}, "b": {b}"#),
+        Equal(a, b) => write!(out, r#""type": "equal", "a": {a}, "b": {b}"#),
+        Length(c, v) => write!(out, r#""type": "length", "curve": {c}, "value": {v:?}"#),
+        Radius(c, v) => write!(out, r#""type": "radius", "curve": {c}, "value": {v:?}"#),
+        Distance(a, b, v) => write!(out, r#""type": "distance", "a": {a}, "b": {b}, "value": {v:?}"#),
+        DistanceToLine(p, c, v) => {
+            write!(out, r#""type": "distance_to_line", "point": {p}, "curve": {c}, "value": {v:?}"#)
+        }
+        Angle(a, b, v) => write!(out, r#""type": "angle", "a": {a}, "b": {b}, "value": {v:?}"#),
+    };
+}
+
+fn ids(v: &Value) -> Result<u32, String> {
+    v.as_u64().and_then(|v| v.try_into().ok()).ok_or("needs a sketch id that fits in 32 bits".into())
+}
+fn id(v: &Value, key: &str) -> Result<u32, String> {
+    ids(v.get(key).ok_or_else(|| format!("needs a {key} id"))?)
+}
+fn list<'a>(v: &'a Value, key: &str) -> Result<&'a [Value], String> {
+    v.get(key).and_then(Value::as_arr).ok_or_else(|| format!("needs a list of sketch {key}"))
+}
+fn read_curve(v: &Value) -> Result<Curve, String> {
+    Ok(match v.get("type").and_then(Value::as_str) {
+        Some("line") => Curve::Line { a: id(v, "a")?, b: id(v, "b")? },
+        Some("circle") => Curve::Circle {
+            center: id(v, "center")?,
+            radius: v.get("radius").and_then(number).ok_or("needs a circle radius")?,
+        },
+        Some("arc") => Curve::Arc {
+            center: id(v, "center")?,
+            start: id(v, "start")?,
+            end: id(v, "end")?,
+            clockwise: v.get("clockwise").and_then(Value::as_bool).ok_or("needs an arc direction")?,
+        },
+        _ => return Err("has an unknown curve type".into()),
+    })
+}
+fn read_constraint(v: &Value) -> Result<Constraint, String> {
+    use Constraint::*;
+    let field = |k| id(v, k);
+    let value = || v.get("value").and_then(number).ok_or("needs a numeric dimension value");
+    Ok(match v.get("type").and_then(Value::as_str) {
+        Some("fix") => Fix(field("point")?),
+        Some("coincident") => Coincident(field("a")?, field("b")?),
+        Some("point_on") => PointOn(field("point")?, field("curve")?),
+        Some("horizontal") => Horizontal(field("curve")?),
+        Some("vertical") => Vertical(field("curve")?),
+        Some("parallel") => Parallel(field("a")?, field("b")?),
+        Some("perpendicular") => Perpendicular(field("a")?, field("b")?),
+        Some("tangent") => Tangent(field("a")?, field("b")?),
+        Some("equal") => Equal(field("a")?, field("b")?),
+        Some("length") => Length(field("curve")?, value()?),
+        Some("radius") => Radius(field("curve")?, value()?),
+        Some("distance") => Distance(field("a")?, field("b")?, value()?),
+        Some("distance_to_line") => DistanceToLine(field("point")?, field("curve")?, value()?),
+        Some("angle") => Angle(field("a")?, field("b")?, value()?),
+        _ => return Err("has an unknown constraint type".into()),
+    })
+}
+
+pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<Kind, String> {
     let plane = match entry.get("plane").and_then(Value::as_str) {
         Some("xy") => Plane::Xy,
         Some("xz") => Plane::Xz,
         Some("yz") => Plane::Yz,
         _ => return Err("needs a sketch plane of xy, xz or yz".into()),
     };
-    let entries = entry.get("outlines").and_then(Value::as_arr).ok_or("needs a list of sketch outlines")?;
-    let mut outlines = Vec::with_capacity(entries.len());
-    let mut ids = HashSet::new();
-    for entry in entries {
-        let id = entry.get("id").and_then(Value::as_u64).ok_or("needs a whole number for the outline id")?;
-        if !ids.insert(id) {
+    let mut s = Sketch::new(plane);
+    if version >= 5 {
+        for v in list(entry, "points")? {
+            s.points.push((id(v, "id")?, point(v, "at")?));
+        }
+        for v in list(entry, "curves")? {
+            s.curves.push((id(v, "id")?, read_curve(v)?));
+        }
+        for v in list(entry, "constraints")? {
+            s.constraints.push((id(v, "id")?, read_constraint(v)?));
+        }
+    }
+    let mut outlines = HashSet::new();
+    let mut next = [1; 3];
+    for v in list(entry, "outlines")? {
+        let id = v.get("id").and_then(Value::as_u64).ok_or("needs a whole number for the outline id")?;
+        if !outlines.insert(id) {
             return Err(format!("uses outline id {id} twice"));
         }
-        let outline = read_outline(entry)?;
-        outline.validate().map_err(|e| format!("has an invalid outline {id}: {e}"))?;
-        outlines.push((id, outline));
+        if version < 5 {
+            s.append_outline(id, &read_outline(v)?, &mut next)
+                .map_err(|e| format!("has an invalid outline {id}: {e}"))?;
+        } else {
+            let curves = list(v, "curves")?.iter().map(ids).collect::<Result<Vec<_>, _>>()?;
+            if let Some(rect) = v.get("rectangle") {
+                if rect.as_bool().ok_or("needs a boolean rectangle flag")? {
+                    s.rectangles.insert(id);
+                }
+            }
+            s.outlines.push((id, curves));
+        }
     }
-    Ok(Kind::Sketch(Sketch { plane, outlines }))
+    s.solve(None)?;
+    for (id, curves) in &s.outlines {
+        if s.rectangles.contains(id)
+            && (curves.len() != 4
+                || !curves.iter().all(|k| s.curves.iter().any(|(id, c)| id == k && matches!(c, Curve::Line { .. }))))
+        {
+            return Err(format!("rectangle outline {id} needs four lines"));
+        }
+    }
+    Ok(Kind::Sketch(s))
+}
+
+/// Older files have no high-water marks. Also accept hand-written files that omit them.
+pub(super) fn next_ids(v: &Value, s: &Sketch) -> Result<SketchIds, String> {
+    let mut next = s.minimum_ids();
+    if let Some(value) = v.get("next_ids") {
+        let fields = value.as_arr().filter(|a| a.len() == 3).ok_or("needs three next sketch ids")?;
+        for (n, v) in next.iter_mut().zip(fields) {
+            let saved = v.as_u64().filter(|v| *v <= u64::from(u32::MAX) + 1).ok_or("invalid next sketch id")?;
+            *n = (*n).max(saved);
+        }
+    }
+    Ok(next)
 }
 
 fn point(entry: &Value, key: &str) -> Result<P2, String> {

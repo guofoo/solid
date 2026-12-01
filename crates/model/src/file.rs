@@ -3,7 +3,7 @@
 //! ```json
 //! {
 //!   "format": "solid-document",
-//!   "version": 4,
+//!   "version": 5,
 //!   "units": "mm",
 //!   "next_id": 2,
 //!   "items": [
@@ -24,6 +24,7 @@
 //! Version 1 contains primitives, version 2 also supports combinations, and version 3 adds
 //! `sketch`, `extrude` and `revolve` geometry payloads. Version 4 adds the four finishing
 //! features. Each stores its source body and body-local picks, with suppression on the item.
+//! Version 5 stores solved points, curves, constraints and ordered loops in each sketch.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -42,19 +43,23 @@ use std::path::Path;
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 4;
+const VERSION: u64 = 5;
 const UNITS: &str = "mm";
 
 impl Document {
     /// The document as the text of a file.
     pub fn to_json(&self) -> String {
-        let mut out = format!("{{\n  \"format\": {},\n  \"version\": {VERSION},\n  \"units\": {},\n  \"next_id\": {},\n  \"items\": [", quoted(FORMAT), quoted(UNITS), self.next_id());
+        let mut out = format!("{{\n  \"format\": {},\n  \"version\": {VERSION},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
+        if self.next_outline_id > Self::largest_outline_id(&self.items).saturating_add(1) {
+            let _ = writeln!(out, "  \"next_outline_id\": {},", self.next_outline_id);
+        }
+        out.push_str("  \"items\": [");
         for (i, item) in self.items.iter().enumerate() {
             out.push_str(if i == 0 { "\n    {\n" } else { ",\n    {\n" });
             let _ = writeln!(out, "      \"id\": {},", item.id);
             let _ = writeln!(out, "      \"name\": {},", quoted(&item.name));
             match &item.kind {
-                Kind::Sketch(s) => sketch::write_sketch(&mut out, s),
+                Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s)),
                 Kind::Extrude { sketch, height, both } => {
                     let _ = writeln!(out, r#"      "extrude": {{"sketch": {sketch}, "height": {height:?}, "both": {both}}},"#);
                 }
@@ -169,15 +174,28 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
     let entries = root.get("items").and_then(Value::as_arr).ok_or_else(|| damaged("its list of items is missing"))?;
     let mut items = Vec::with_capacity(entries.len());
     let mut indices = HashMap::new();
+    let mut sketch_ids = HashMap::new();
     for (index, entry) in entries.iter().enumerate() {
         let item = read_item(entry, version).map_err(|problem| damaged(&format!("item {} {problem}", index + 1)))?;
         if indices.insert(item.id, index).is_some() {
             return Err(damaged(&format!("two items have the id {}", item.id)));
         }
+        if let Kind::Sketch(s) = &item.kind {
+            if version >= 5 {
+                let next = sketch::next_ids(entry.get("sketch").unwrap(), s)
+                    .map_err(|e| damaged(&format!("item {} {e}", index + 1)))?;
+                sketch_ids.insert(item.id, next);
+            }
+        }
         items.push(item);
     }
     validate_inputs(&items, &indices)?;
-    Ok(Document::with_items(items, next_id))
+    let mut doc = Document::with_items(items, next_id);
+    doc.sketch_ids = sketch_ids;
+    if let Some(v) = root.get("next_outline_id").filter(|_| version >= 5) {
+        doc.next_outline_id = doc.next_outline_id.max(v.as_u64().ok_or_else(|| damaged("invalid next outline id"))?);
+    }
+    Ok(doc)
 }
 
 fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(), String> {
@@ -210,7 +228,7 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
                 let Kind::Sketch(s) = &child.kind else {
                     return Err(damaged(&format!("feature {id}'s input {input} is not a sketch")));
                 };
-                if matches!(item.kind, Kind::Revolve { .. }) && s.outlines.iter().any(|(_, o)| o.bounds()[0][0] < 0.) {
+                if matches!(item.kind, Kind::Revolve { .. }) && s.profile().outlines.iter().any(|o| o.bounds()[0][0] < 0.) {
                     return Err(damaged(&format!("revolve {id}'s sketch must lie at u >= 0")));
                 }
             }
@@ -274,7 +292,7 @@ fn read_item(entry: &Value, version: u64) -> Result<Item, String> {
         match tag {
             "shape" => Kind::Shape(read_shape(value)?),
             "combine" => read_combine(value)?,
-            "sketch" => sketch::read_sketch(value)?,
+            "sketch" => sketch::read_sketch(value, version)?,
             "extrude" | "revolve" => sketch::read_feature(tag, value)?,
             _ => finish::read(tag, value)?,
         }

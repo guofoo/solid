@@ -3,11 +3,11 @@
 mod sketch;
 mod finish;
 pub use sketch::{OutlineId, Sketch};
-pub(crate) use sketch::{valid_angle, valid_height};
+pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 
 use crate::shape::{Shape, ShapeKind};
 use solid_engine::{placement_matrix, BoolMode, FacePick, Solid};
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Names an item for as long as its document lives. Never reused within a document.
@@ -140,7 +140,8 @@ fn next_revision() -> u64 {
 pub struct Document {
     pub(crate) items: Vec<Item>,
     next_id: ItemId,
-    next_outline_id: OutlineId,
+    pub(crate) next_outline_id: OutlineId,
+    pub(crate) sketch_ids: HashMap<ItemId, SketchIds>,
     revision: u64,
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
@@ -170,8 +171,19 @@ impl Document {
     /// ids from `next_id` on, or from above the largest id in `items` if that is higher.
     pub(crate) fn with_items(items: Vec<Item>, next_id: ItemId) -> Document {
         let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
-        let next_outline_id = items.iter().filter_map(Item::sketch).flat_map(|s| &s.outlines).map(|(id, _)| *id).max().unwrap_or(0).saturating_add(1);
-        Document { next_outline_id, saved: items.clone(), items, next_id, revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None }
+        let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
+        Document {
+            sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
+            revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
+        }
+    }
+
+    pub(crate) fn largest_outline_id(items: &[Item]) -> OutlineId {
+        items.iter().filter_map(Item::sketch).flat_map(|s| &s.outlines).map(|(id, _)| *id).max().unwrap_or(0)
+    }
+
+    pub(crate) fn sketch_next_ids(&self, id: ItemId, sketch: &Sketch) -> SketchIds {
+        self.sketch_ids.get(&id).copied().unwrap_or_else(|| sketch.minimum_ids())
     }
 
     /// The id the next new item gets.

@@ -1,6 +1,6 @@
 //! Pointer and keyboard gestures in plane-local millimetres.
 use solid_engine::{Outline, Profile, Segment, P2};
-use solid_model::{OutlineId, Sketch};
+use solid_model::OutlineId;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SketchTool {
@@ -190,9 +190,9 @@ impl Drawing {
         }
         profile
     }
-    pub fn snaps(&self, sketch: &Sketch) -> Vec<P2> {
+    pub fn snaps(&self, outlines: &[(OutlineId, Outline)]) -> Vec<P2> {
         let mut points = self.corners.clone();
-        for (_, outline) in &sketch.outlines {
+        for (_, outline) in outlines {
             match outline {
                 Outline::Rect { center, .. } => {
                     let [[l, b], [r, t]] = outline.bounds();
@@ -212,62 +212,6 @@ impl Drawing {
         }
         points
     }
-}
-
-fn arc_distance(point: P2, start: P2, through: P2, end: P2) -> f64 {
-    let [bx, by] = [through[0] - start[0], through[1] - start[1]];
-    let [ex, ey] = [end[0] - start[0], end[1] - start[1]];
-    let det = 2. * (bx * ey - by * ex);
-    if det.abs() < 1e-12 {
-        return solid_viewport::math::dist_point_segment_2d(point, start, end);
-    }
-    // Circumcentre in coordinates relative to the start of the arc.
-    let b2 = bx * bx + by * by;
-    let e2 = ex * ex + ey * ey;
-    let cx = (ey * b2 - by * e2) / det;
-    let cy = (bx * e2 - ex * b2) / det;
-    let from = (-cy).atan2(-cx);
-    let sweep = |x: f64, y: f64| ((y.atan2(x) - from) * det.signum()).rem_euclid(std::f64::consts::TAU);
-    let (px, py) = (point[0] - start[0] - cx, point[1] - start[1] - cy);
-    if sweep(px, py) <= sweep(ex - cx, ey - cy) {
-        (px.hypot(py) - cx.hypot(cy)).abs()
-    } else {
-        distance(point, start).min(distance(point, end))
-    }
-}
-
-pub fn nearest(s: &Sketch, p: P2, reach: f64) -> Option<OutlineId> {
-    s.outlines
-        .iter()
-        .filter_map(|(id, o)| {
-            let d = match o {
-                Outline::Circle { center, radius } => (distance(*center, p) - radius).abs(),
-                Outline::Rect { center, size } => {
-                    let [x, y] = std::array::from_fn(|i| (p[i] - center[i]).abs() - size[i] / 2.);
-                    if x <= 0. && y <= 0. {
-                        -x.max(y)
-                    } else {
-                        x.max(0.).hypot(y.max(0.))
-                    }
-                }
-                Outline::Path { start, segments } => {
-                    let mut from = *start;
-                    let mut closest = f64::INFINITY;
-                    for segment in segments {
-                        let (to, d) = match *segment {
-                            Segment::Line { to } => (to, solid_viewport::math::dist_point_segment_2d(p, from, to)),
-                            Segment::Arc { through, to } => (to, arc_distance(p, from, through, to)),
-                        };
-                        closest = closest.min(d);
-                        from = to;
-                    }
-                    closest.min(solid_viewport::math::dist_point_segment_2d(p, from, *start))
-                }
-            };
-            (d <= reach).then_some((*id, d))
-        })
-        .min_by(|a, b| a.1.total_cmp(&b.1))
-        .map(|(id, _)| id)
 }
 
 pub fn path_text(o: &Outline) -> String {
@@ -310,7 +254,7 @@ pub fn parse_path(text: &str) -> Result<Outline, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solid_engine::Plane;
+
     fn drawing(tool: SketchTool) -> Drawing {
         Drawing {
             tool,
@@ -419,35 +363,32 @@ mod tests {
     }
     #[test]
     fn snap_targets_include_centres_corners_arc_points_and_the_unfinished_line() {
-        let s = Sketch {
-            plane: Plane::Xy,
-            outlines: vec![
-                (
-                    1,
-                    Outline::Rect {
-                        center: [0., 0.],
-                        size: [2., 4.],
-                    },
-                ),
-                (
-                    2,
-                    Outline::Circle {
-                        center: [9., 9.],
-                        radius: 4.,
-                    },
-                ),
-                (
-                    3,
-                    Outline::Path {
-                        start: [1., 0.],
-                        segments: vec![Segment::Arc {
-                            through: [2., 1.],
-                            to: [1., 2.],
-                        }],
-                    },
-                ),
-            ],
-        };
+        let s = vec![
+            (
+                1,
+                Outline::Rect {
+                    center: [0., 0.],
+                    size: [2., 4.],
+                },
+            ),
+            (
+                2,
+                Outline::Circle {
+                    center: [9., 9.],
+                    radius: 4.,
+                },
+            ),
+            (
+                3,
+                Outline::Path {
+                    start: [1., 0.],
+                    segments: vec![Segment::Arc {
+                        through: [2., 1.],
+                        to: [1., 2.],
+                    }],
+                },
+            ),
+        ];
         let mut d = Drawing::default();
         d.click([8., 8.], 1.);
         let pts = d.snaps(&s);
@@ -465,27 +406,36 @@ mod tests {
             assert!(pts.contains(&p));
         }
     }
+    // These v0.3 cases identify the loop of the picked curve.
+    fn nearest(outlines: &[(OutlineId, Outline)], p: P2, reach: f64) -> Option<OutlineId> {
+        let mut doc = solid_model::Document::new();
+        let id = doc.add_sketch(solid_engine::Plane::Xy);
+        for (_, outline) in outlines {
+            doc.sketch_add(id, outline.clone()).unwrap();
+        }
+        let pick = crate::dimensions::hit(&doc.sketch_geometry(id)?, p, reach)?;
+        let sk = crate::features::sketch(&doc, id)?;
+        let key = pick.outline(sk)?;
+        Some(outlines[sk.outlines.iter().position(|(id, _)| *id == key)?].0)
+    }
     #[test]
     fn pick_chooses_the_nearest_boundary_inside_reach_and_clears_on_a_miss() {
-        let s = Sketch {
-            plane: Plane::Xy,
-            outlines: vec![
-                (
-                    1,
-                    Outline::Circle {
-                        center: [0.; 2],
-                        radius: 10.,
-                    },
-                ),
-                (
-                    2,
-                    Outline::Rect {
-                        center: [0.; 2],
-                        size: [18., 8.],
-                    },
-                ),
-            ],
-        };
+        let s = vec![
+            (
+                1,
+                Outline::Circle {
+                    center: [0.; 2],
+                    radius: 10.,
+                },
+            ),
+            (
+                2,
+                Outline::Rect {
+                    center: [0.; 2],
+                    size: [18., 8.],
+                },
+            ),
+        ];
         assert_eq!(
             drawing(SketchTool::Pick).click([9.1, 0.], 1.),
             Effect::Pick([9.1, 0.], 1.)
@@ -496,10 +446,7 @@ mod tests {
     }
     #[test]
     fn picking_an_imported_arc_uses_its_curve_and_stops_at_its_ends() {
-        let s = Sketch {
-            plane: Plane::Xy,
-            outlines: vec![(8, parse_path("20,0; 0,20 ~ -20,0; -20,-5; 20,-5").unwrap())],
-        };
+        let s = vec![(8, parse_path("20,0; 0,20 ~ -20,0; -20,-5; 20,-5").unwrap())];
         let angle = 0.1_f64;
         assert_eq!(nearest(&s, [20. * angle.cos(), 20. * angle.sin()], 0.0001), Some(8));
         assert_eq!(nearest(&s, [0., -20.], 0.1), None);

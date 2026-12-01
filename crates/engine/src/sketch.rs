@@ -162,7 +162,8 @@ impl Outline {
                 Ok(cad::Shape::Circle { center: *center, r: *radius })
             }
             Self::Path { start, segments } => {
-                if !Self::has_three_corners(*start, segments) {
+                let curved = segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
+                if !curved && !Self::has_three_corners(*start, segments) {
                     return Err(BuildError::new("a path needs at least three different corners"));
                 }
                 let segs = segments
@@ -368,3 +369,8 @@ fn unfinished_lines(outline: &Outline) -> Vec<[P2; 2]> {
     }
     lines
 }
+
+mod geometry;
+mod solver;
+pub use geometry::*;
+pub use solver::*;

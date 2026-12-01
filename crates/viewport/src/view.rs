@@ -11,12 +11,14 @@
 //! ground. With the Rotate tool it shows three rings. In sketch mode the pointer maps to plane
 //! coordinates and navigation stays available.
 
+mod labels;
+pub use labels::{LabelLook, SceneLabel};
 mod parts;
 pub use parts::Part;
 use parts::{PartHit, PartOverlay};
 mod sketch;
 pub use sketch::{SceneSketch, SketchLook, SketchPlane, Snap};
-use sketch::{SketchMode, ShownSketch};
+use sketch::{DragPoint, SketchMode, ShownSketch};
 
 use crate::camera::{OrbitCamera, StandardView};
 use crate::math::*;
@@ -92,8 +94,19 @@ script_mod! {
             let wb = self.model * vec4(self.geom.normal.x, self.geom.normal.y, self.geom.normal.z, 1.0)
             let va = self.draw_pass.camera_view * wa
             let vb = self.draw_pass.camera_view * wb
-            let ca = self.draw_pass.camera_projection * vec4(va.x * s, va.y * s, va.z * s, 1.0)
-            let cb = self.draw_pass.camera_projection * vec4(vb.x * s, vb.y * s, vb.z * s, 1.0)
+            let mut ca = self.draw_pass.camera_projection * vec4(va.x * s, va.y * s, va.z * s, 1.0)
+            let mut cb = self.draw_pass.camera_projection * vec4(vb.x * s, vb.y * s, vb.z * s, 1.0)
+            // An end behind the eye has no place on screen: cut the segment where it comes in
+            // front of the eye first (any w > 0 projects onto the same screen line; the near
+            // plane then clips the rest). Without this a long line through the eye, such as an
+            // axis seen end-on, became a wide wedge.
+            let w_min = 0.0005 * max(ca.w, cb.w)
+            if ca.w < w_min && cb.w >= w_min {
+                ca = ca + (cb - ca) * ((w_min - ca.w) / (cb.w - ca.w))
+            }
+            if cb.w < w_min && ca.w >= w_min {
+                cb = cb + (ca - cb) * ((w_min - cb.w) / (ca.w - cb.w))
+            }
             let ka = max(ca.w, 0.00001)
             let kb = max(cb.w, 0.00001)
             let dx = (cb.x / kb - ca.x / ka) * self.params.z
@@ -130,10 +143,14 @@ script_mod! {
             vertex: fn() {
                 let world = self.model * vec4(self.geom.pos.x, self.geom.pos.y, self.geom.pos.z, 1.0)
                 let pos = self.draw_pass.camera_view * world
-                // Between a coplanar body face and its outline, without changing screen position.
-                let clip = self.draw_pass.camera_projection * vec4(pos.xyz * 0.999, 1.0)
+                // Eye scale controls coplanar ordering without changing the screen position.
+                let clip = self.draw_pass.camera_projection * vec4(pos.xyz * self.params.y, 1.0)
                 self.vertex_pos = vec4(clip.xy, clip.z * self.depth_factor, clip.w)
             }
+        }
+        draw_label +: {
+            ink_centered: true
+            text_style: theme.font_regular{line_spacing: theme.font_wdgt_line_spacing}
         }
         draw_image +: {
             scene_texture: texture_2d(float)
@@ -196,6 +213,13 @@ pub enum ViewportAction {
     SketchHover { point: [f64; 2], snap: Snap, reach: f64 },
     /// A primary click with the same mapping as hover. Shift at press sets `additive`.
     SketchClick { point: [f64; 2], snap: Snap, reach: f64, additive: bool },
+    /// A primary click on the topmost label plate. Shift at press sets `additive`.
+    LabelClick { id: u64, additive: bool },
+    /// Index in the snap-point list at press. Emitted when the drag crosses the click threshold.
+    SketchDragBegin { index: usize },
+    /// Current snapped plane coordinates, or the original point with `Snap::Free` on Escape.
+    SketchDrag { point: [f64; 2], snap: Snap, reach: f64 },
+    SketchDragEnd,
     /// A handle or body drag started. Every `MoveBy` and `RotateBy` until `DragEnd` is measured
     /// from the selection as it was at this moment.
     DragBegin,
@@ -276,8 +300,9 @@ enum Drag {
     #[default]
     None,
     /// Pressed, not yet moved far enough to be a drag. `body` is what was under the pointer.
-    Pressed { body: Option<u64>, handle: Option<Handle>, shift: bool, pan: bool },
-    SketchPressed { primary: bool, shift: bool, pan: bool },
+    Pressed { body: Option<u64>, handle: Option<Handle>, primary: bool, shift: bool, pan: bool },
+    SketchPressed { primary: bool, shift: bool, pan: bool, candidate: Option<DragPoint> },
+    SketchPoint { point: DragPoint, last_alt: bool },
     Orbit,
     Pan,
     /// Along a world axis through `pivot`: `start` is the parameter along it at the press.
@@ -294,6 +319,10 @@ struct State {
     camera: OrbitCamera,
     sketch: Option<SketchMode>,
     sketches: Vec<ShownSketch>,
+    labels: Vec<SceneLabel>,
+    label_plates: Vec<(u64, Rect)>,
+    relation_predecessors: std::collections::HashMap<u64, Option<u64>>,
+    point_dragging: bool,
     shown: Vec<Shown>,
     selection: Vec<u64>,
     marked: Vec<u64>,
@@ -319,6 +348,7 @@ struct State {
     added: Vec<u64>,
     fit_pending: bool,
     fit_sketch_on_layout: bool,
+    point_square: Option<Geometry>,
     snap_cross: Option<Geometry>,
 }
 
@@ -347,6 +377,10 @@ pub struct SolidViewport {
     draw_fill: DrawSolidEdge,
     #[live]
     draw_image: DrawQuad,
+    #[live]
+    draw_plate: DrawColor,
+    #[live]
+    draw_label: DrawText,
     #[new]
     pass: DrawPass,
     #[new]
@@ -397,6 +431,9 @@ impl ScriptHook for SolidViewport {
                 near[i] = if i == 1 { 0.0 } else { -300.0 };
                 s.axis_lines[i] = Some(line_geometry(cx, &[[near, far]]));
             }
+            s.point_square = Some(sketch::fill_geometry(cx, [
+                [-0.5, -0.5, 0.], [0.5, -0.5, 0.], [0.5, 0.5, 0.], [-0.5, 0.5, 0.],
+            ].into_iter(), vec![0, 1, 2, 0, 2, 3]));
             s.snap_cross = Some(line_geometry(cx, &[
                 [[-1.0, 0.0, 0.0], [1.0, 0.0, 0.0]],
                 [[0.0, -1.0, 0.0], [0.0, 1.0, 0.0]],
@@ -618,10 +655,14 @@ impl State {
     /// A world point in window coordinates.
     fn to_window(&self, p: V3) -> Option<[f64; 2]> {
         let (ndc, _) = self.camera.project(p, self.aspect())?;
-        Some([
+        Some(self.window_xy(ndc))
+    }
+
+    fn window_xy(&self, ndc: [f64; 2]) -> [f64; 2] {
+        [
             self.rect.pos.x + (ndc[0] * 0.5 + 0.5) * self.rect.size.x,
             self.rect.pos.y + (0.5 - ndc[1] * 0.5) * self.rect.size.y,
-        ])
+        ]
     }
 
     fn segment_hit_distance(&self, pointer: [f64; 2], a: [f64; 2], b: [f64; 2]) -> Option<f64> {
@@ -830,12 +871,17 @@ impl State {
         self.pressed_part = None;
         self.drag = if let Some(mode) = &mut self.sketch {
             mode.pointer = None;
-            Drag::SketchPressed { primary, shift, pan }
+            let candidate = if primary && self.point_dragging {
+                self.drag_point_at(abs)
+            } else {
+                None
+            };
+            Drag::SketchPressed { primary, shift, pan, candidate }
         } else {
             let handle = if primary { self.handle_at(abs) } else { None };
             let (body, part) = if handle.is_some() { (None, None) } else { self.pointer_target(abs) };
             self.pressed_part = part;
-            Drag::Pressed { body, handle, shift, pan }
+            Drag::Pressed { body, handle, primary, shift, pan }
         };
     }
 
@@ -844,11 +890,15 @@ impl State {
         let past_threshold = moved.x.abs().max(moved.y.abs()) >= DRAG_START;
         match self.drag {
             Drag::Pressed { .. } | Drag::SketchPressed { .. } if !past_threshold => return,
+            Drag::SketchPressed { candidate: Some(point), .. } if self.point_dragging => {
+                self.drag = Drag::SketchPoint { point, last_alt: free };
+                emit(ViewportAction::SketchDragBegin { index: point.index });
+            }
             Drag::SketchPressed { shift, pan, .. } => {
                 self.last_abs = start;
                 self.drag = if shift || pan { Drag::Pan } else { Drag::Orbit };
             }
-            Drag::Pressed { body, handle, shift, pan } => {
+            Drag::Pressed { body, handle, shift, pan, .. } => {
                 // Shift-drag on empty space pans; on a body or handle Shift only means "add".
                 self.last_abs = start;
                 self.drag = self.drag_from_press(start, body, handle, pan || (shift && body.is_none() && handle.is_none()));
@@ -862,8 +912,20 @@ impl State {
     }
 
     fn pointer_up(&mut self, start: Vec2d, abs: Vec2d, free: bool, is_over: bool, emit: &mut impl FnMut(ViewportAction)) {
-        self.pointer_move(start, abs, free, emit);
-        match std::mem::take(&mut self.drag) {
+        // Include a final position delivered only on release, without repeating the last point move.
+        if !matches!(self.drag, Drag::SketchPoint { last_alt, .. } if abs == self.last_abs && free == last_alt) {
+            self.pointer_move(start, abs, free, emit);
+        }
+        let drag = std::mem::take(&mut self.drag);
+        if let Drag::Pressed { primary: true, shift, .. } | Drag::SketchPressed { primary: true, shift, .. } = drag {
+            if let Some(id) = self.label_at(abs).filter(|_| is_over) {
+                self.pressed_part = None;
+                emit(ViewportAction::LabelClick { id, additive: shift });
+                return;
+            }
+        }
+        match drag {
+            Drag::SketchPoint { .. } => emit(ViewportAction::SketchDragEnd),
             Drag::SketchPressed { primary, shift, .. } => {
                 if primary && is_over {
                     if let Some(mode) = &mut self.sketch { mode.pointer = Some((abs, free)); }
@@ -872,7 +934,7 @@ impl State {
                     }
                 }
             }
-            Drag::Pressed { body, handle, shift, pan } => {
+            Drag::Pressed { body, handle, shift, pan, .. } => {
                 // A click. On a handle it does nothing; elsewhere it picks.
                 if !pan && handle.is_none() && is_over {
                     emit(ViewportAction::Pick { id: body, additive: shift });
@@ -896,6 +958,12 @@ impl State {
         let (o, d) = self.ray_at(abs);
         let height = self.rect.size.y;
         match &mut self.drag {
+            Drag::SketchPoint { last_alt, .. } => {
+                *last_alt = free;
+                if let Some(hit) = self.sketch_hit(abs, free) {
+                    emit(ViewportAction::SketchDrag { point: hit.point, snap: hit.snap, reach: hit.reach });
+                }
+            }
             Drag::Orbit if delta.x != 0.0 || delta.y != 0.0 => {
                 self.camera.orbit(delta.x, delta.y);
                 emit(ViewportAction::Navigated("Orbited view"));
@@ -957,7 +1025,16 @@ impl SolidViewport {
         self.area.redraw(cx);
     }
 
-    /// Faces the plane and frames the bodies and Active sketch. Starts with no snap points.
+    /// Enables primary drags of snap points while editing a sketch.
+    pub fn set_point_dragging(&mut self, cx: &mut Cx, on: bool) {
+        self.state.point_dragging = on;
+        if !on && matches!(self.state.drag, Drag::SketchPoint { .. }) {
+            self.state.drag = Drag::None;
+            cx.widget_action(self.uid, ViewportAction::SketchDragEnd);
+        }
+    }
+
+    /// Faces the plane and frames the bodies and edited sketch. Starts with no snap points.
     pub fn enter_sketch(&mut self, cx: &mut Cx, plane: SketchPlane) {
         self.state.enter_sketch(plane);
         self.area.redraw(cx);
@@ -1050,7 +1127,7 @@ impl SolidViewport {
         self.state.tool
     }
 
-    /// Frames the bodies, or the Active sketch if the scene has no bodies.
+    /// Frames the bodies, or the Active and Defined sketch geometry if the scene has no bodies.
     pub fn fit(&mut self, cx: &mut Cx) {
         self.state.fit_scene(false);
         self.state.refresh_hover |= self.state.parts_active();
@@ -1069,6 +1146,7 @@ impl SolidViewport {
 
         self.draw_edge.depth_factor = 1.0;
         self.draw_grid.depth_factor = 1.0;
+        self.draw_fill.params.y = 0.999;
         // Bodies, each followed by its outline.
         for shown in &s.shown {
             let style = s.body_style(shown.body.id);
@@ -1126,8 +1204,20 @@ impl SolidViewport {
                 self.draw_edge.depth_factor = shown.sketch.look.depth_factor(s.sketch.is_some());
                 self.draw_edge.model = to_mat4(&shown.sketch.matrix);
                 self.draw_edge.color = color;
-                self.draw_edge.params = vec4(width * px, 0.997, w, h);
+                self.draw_edge.params = vec4(width * px, sketch::OUTLINE_EYE_SCALE, w, h);
                 self.draw_edge.draw(cx, lines);
+            }
+        }
+        if let Some(square) = &s.point_square {
+            // Match the outline's near clipping and pull the squares just in front in clip depth.
+            self.draw_fill.params.y = sketch::OUTLINE_EYE_SCALE;
+            for shown in s.sketches.iter().filter(|s| !s.sketch.points.is_empty()) {
+                self.draw_fill.color = shown.sketch.look.style().0;
+                self.draw_fill.depth_factor = shown.sketch.look.depth_factor(s.sketch.is_some()) * 0.995;
+                for matrix in s.point_squares(&shown.sketch) {
+                    self.draw_fill.model = to_mat4(&matrix);
+                    self.draw_fill.draw(cx, square);
+                }
             }
         }
         if let Some(mode) = &s.sketch {
@@ -1222,6 +1312,7 @@ impl Widget for SolidViewport {
         self.draw_image.draw_abs(cx, rect);
         self.area = self.draw_image.area();
         cx.set_pass_area(&self.pass, self.area);
+        self.draw_labels(cx);
         DrawStep::done()
     }
 
@@ -1273,6 +1364,9 @@ impl Widget for SolidViewport {
                 if self.state.parts_active() { self.state.update_hover(fe.abs); }
                 self.area.redraw(cx);
             }
+            Hit::KeyDown(key) if key.key_code == KeyCode::Escape => {
+                self.state.cancel_point_drag(&mut |a| cx.widget_action(uid, a));
+            }
             Hit::FingerScroll(fe) => {
                 let amount = if fe.scroll.y.abs() >= fe.scroll.x.abs() { fe.scroll.y } else { fe.scroll.x };
                 if amount != 0.0 {
@@ -1289,6 +1383,10 @@ impl Widget for SolidViewport {
 }
 
 impl SolidViewportRef {
+    pub fn set_point_dragging(&self, cx: &mut Cx, on: bool) {
+        if let Some(mut inner) = self.borrow_mut() { inner.set_point_dragging(cx, on); }
+    }
+
     pub fn set_sketches(&self, cx: &mut Cx, sketches: Vec<SceneSketch>) {
         if let Some(mut inner) = self.borrow_mut() { inner.set_sketches(cx, sketches); }
     }
@@ -1466,7 +1564,7 @@ mod tests {
     fn a_distant_release_without_a_move_is_a_drag() {
         let mut s = State::default();
         let yaw = s.camera.yaw;
-        s.drag = Drag::Pressed { body: None, handle: None, shift: false, pan: false };
+        s.drag = Drag::Pressed { body: None, handle: None, primary: true, shift: false, pan: false };
         let mut actions = Vec::new();
         s.pointer_up(dvec2(40.0, 30.0), dvec2(60.0, 30.0), false, true, &mut |a| actions.push(a));
         assert_ne!(s.camera.yaw, yaw);
