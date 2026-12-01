@@ -124,6 +124,19 @@ Timebox: 1 day. Started on 2026-12-01 ahead of v0.6, which waits for the owner's
 Demo script: a plate with a row of four holes from one cylinder; a flange with six bolt holes;
 half a bracket mirrored into a whole one; change the count from 4 to 5.
 
+### v0.8 "Sketch tools"
+
+Timebox: 1 day. Started on 2026-12-01.
+
+- Arcs in an outline, a rounded corner (sketch fillet), a slot.
+- Construction lines (centrelines): they take part in relations and dimensions and do not extrude.
+- Revolve about a line you drew.
+- Relations that appear by themselves while drawing: a line drawn level is horizontal, a point
+  dropped on another point stays on it.
+
+Demo script: draw a plate outline, round two corners, add a slot, dimension it, extrude; draw
+half a profile and a centreline and revolve it.
+
 ### v0.6 "Exact": exact geometry and STEP
 
 Waits for the owner. A trial on 2026-12-01 (`DECISIONS.md`, "The kernel") found that the kernel
@@ -140,8 +153,8 @@ reads or writes STEP**. The proposal is to split this version in two:
 - **App basics**: autosave and crash recovery, recent files, preferences, units, shortcuts,
   command search, several documents in tabs.
 - **Viewing**: wireframe and hidden-line display, section view, measure tool, appearances.
-- **More features**: draft, sweep, loft, reference planes and axes, threads, text, an arc tool
-  for sketches, the rollback bar.
+- **More features**: draft, sweep, loft, reference planes and axes, threads, text, the rollback bar.
+- **More sketching**: trim, offset, mirror, polygons, ellipses, splines, dimension arrows.
 - **Assemblies**: parts placed in an assembly, mates, interference check.
 - **Drawings**: 2D views of a part with dimensions, PDF and DXF output.
 - **Platforms**: Windows and Linux. macOS comes first.
