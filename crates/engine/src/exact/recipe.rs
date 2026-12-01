@@ -133,6 +133,61 @@ pub(super) fn lower(
             }
             placed(graph, source, [0.; 3], [0.; 3], scale)
         }
+        Solid::Sweep {
+            ref profile,
+            ref path,
+        } => {
+            let [crate::Segment::Line { to }] = path.segments.as_slice() else {
+                return Err(unsupported());
+            };
+            if path.closed || !path.frame.valid() || !profile.frame.valid() {
+                return Err(unsupported());
+            }
+            let (u, v, _) = path.frame.axes();
+            let start = crate::sections::along(path.frame.position, u, v, path.start);
+            let end = crate::sections::along(path.frame.position, u, v, *to);
+            let n = profile.frame.axes().2;
+            let height = normal_span(crate::display::sub(end, start), n)?;
+            let offset = crate::display::dot(crate::display::sub(start, profile.frame.position), n);
+            let at = std::array::from_fn(|i| profile.frame.position[i] + offset * n[i]);
+            let base = child(
+                graph,
+                &Solid::Extrude {
+                    profile: profile.profile.clone(),
+                    plane: profile.frame.plane,
+                    height,
+                    both: false,
+                },
+            )?;
+            placed(graph, base, at, profile.frame.rotation, [1.; 3])
+        }
+        Solid::Loft { ref sections } => {
+            let [a, b] = sections.as_slice() else {
+                return Err(unsupported());
+            };
+            if a.frame.plane != b.frame.plane
+                || a.frame.rotation != b.frame.rotation
+                || a.profile != b.profile
+                || a.profile.outlines.len() != 1
+            {
+                return Err(unsupported());
+            }
+            crate::validate_loft_sections(sections)?;
+            let height = normal_span(
+                crate::display::sub(b.frame.position, a.frame.position),
+                a.frame.axes().2,
+            )?;
+            let base = child(
+                graph,
+                &Solid::Extrude {
+                    profile: a.profile.clone(),
+                    plane: a.frame.plane,
+                    height,
+                    both: false,
+                },
+            )?;
+            placed(graph, base, a.frame.position, a.frame.rotation, [1.; 3])
+        }
         Solid::Revolve {
             ref profile,
             plane,
@@ -174,25 +229,43 @@ pub(super) fn lower(
         } if valid(size) && edges.iter().flatten().all(|x| x.is_finite()) => {
             // On a re-entrant boss root the kernel can accept a setback through
             // the plate floor. Keep the existing material-clearance check there.
-            if matches!(unplaced(body), Solid::Boolean {mode: BoolMode::Union,..}) {
+            if matches!(
+                unplaced(body),
+                Solid::Boolean {
+                    mode: BoolMode::Union,
+                    ..
+                }
+            ) {
                 return Err(unsupported());
             }
             let source = child(graph, body)?;
-            if edges.is_empty() && !matches!(unplaced(body), Solid::Box { .. }) {
-                let (sharp, _) = worker.entities_cancellable(g::eval::brep_steps(graph, source), Some(stop))?;
-                if sharp.iter().filter(|e| !e.smooth).count() > makepad_csg_cad::edges::MAX_EDGES {
+            let mut filters = Vec::new();
+            if !edges.is_empty() || !matches!(unplaced(body), Solid::Box { .. }) {
+                let (entities, _) =
+                    worker.entities_cancellable(g::eval::brep_steps(graph, source), Some(stop))?;
+                let chains = super::chains::chains(&entities, stop)?;
+                if edges.is_empty() && chains.len() > makepad_csg_cad::edges::MAX_EDGES {
                     return Err(unsupported());
+                }
+                for &point in edges {
+                    let chain = chains
+                        .iter()
+                        .min_by(|a, b| {
+                            a.distance_squared(point)
+                                .total_cmp(&b.distance_squared(point))
+                        })
+                        .ok_or_else(unsupported)?;
+                    for &representative in &chain.members {
+                        filters.push(g::edges::EdgeFilter {
+                            near: Some(representative),
+                            ..Default::default()
+                        });
+                    }
                 }
             }
             let edges = g::edges::EdgeSel {
                 named: vec![],
-                any: edges
-                    .iter()
-                    .map(|p| g::edges::EdgeFilter {
-                        near: Some(*p),
-                        ..Default::default()
-                    })
-                    .collect(),
+                any: filters,
             };
             let op = if matches!(solid, Solid::Fillet { .. }) {
                 Op::Fillet {
@@ -388,4 +461,12 @@ fn unplaced(mut solid: &Solid) -> &Solid {
         solid = inner;
     }
     solid
+}
+
+fn normal_span(delta: P3, normal: P3) -> Result<f64, BuildError> {
+    let span = crate::display::dot(delta, normal);
+    if span.abs() < 1e-8 || (0..3).any(|i| (delta[i] - span * normal[i]).abs() > 1e-10) {
+        return Err(unsupported());
+    }
+    Ok(span)
 }

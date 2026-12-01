@@ -386,3 +386,49 @@ fn widening_a_box_changes_the_origin_key_but_preserves_each_primitive_face_role(
         previous = Some(key);
     }
 }
+
+#[test]
+fn sweeping_a_normal_line_or_lofting_parallel_copies_preserves_the_exact_section() {
+    let section = ProfileSection {
+        frame: SketchFrame {
+            plane: Plane::Yz,
+            position: [11., 0., 0.],
+            rotation: [0.; 3],
+        },
+        profile: profile(Outline::Circle {
+            center: [0., 2.],
+            radius: 3.,
+        }),
+    };
+    let mut end = section.clone();
+    end.frame.position[0] = 31.;
+    let rail = SweepPath {
+        frame: SketchFrame {
+            plane: Plane::Xy,
+            position: [11., 5., 0.],
+            rotation: [0.; 3],
+        },
+        start: [0.; 2],
+        segments: vec![Segment::Line { to: [20., 0.] }],
+        closed: false,
+    };
+    for solid in [
+        Solid::Loft {
+            sections: vec![section.clone(), end],
+        },
+        Solid::Sweep {
+            profile: Box::new(section),
+            path: Box::new(rail),
+        },
+    ] {
+        let m = MeshEngine::new().build(&solid).unwrap();
+        assert!(
+            m.exact && (m.volume - 180. * PI).abs() < 1e-5,
+            "{solid:?} gave {}",
+            m.volume
+        );
+        for (c, expected) in m.centre.iter().zip([21., 2., 0.]) {
+            assert!((c - expected).abs() < 1e-5);
+        }
+    }
+}

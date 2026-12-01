@@ -1,8 +1,9 @@
 //! Translate an entire recipe before publishing any geometry to a caller.
+mod chains;
 mod recipe;
 
 use crate::mesh_engine::check_cancelled;
-use crate::{BuildError, EdgeInfo, FaceInfo, Mesh, Solid};
+use crate::{BuildError, FaceInfo, Mesh, Solid};
 use graph::BrepEngine;
 use makepad_csg_graph as graph;
 use std::collections::HashMap;
@@ -106,25 +107,14 @@ impl Exact {
         if found.contains(&false) {
             return Err(BuildError::new("An exact face has no triangles."));
         }
-        for edge in properties.edges
-            .iter()
-            .filter(|e| !e.smooth && e.faces.len() == 2 && e.faces[0] != e.faces[1])
-        {
+        for chain in chains::chains(&properties.edges, stop)? {
             let id = mesh.edge_info.len() as u32;
-            for ends in edge.points.windows(2) {
+            for ends in chain.points.windows(2) {
                 mesh.edges
                     .push([ends[0], ends[1]].map(|p| p.map(|v| v as f32)));
                 mesh.edge_of.push(id);
             }
-            mesh.edge_info.push(EdgeInfo {
-                length: edge.size,
-                middle: edge.at,
-                closed: edge
-                    .points
-                    .first()
-                    .zip(edge.points.last())
-                    .is_some_and(|(p, q)| p.iter().zip(q).all(|(x, y)| (x - y).abs() <= 1e-8)),
-            });
+            mesh.edge_info.push(chain.info);
         }
         mesh.volume = volume;
         mesh.area = area;
