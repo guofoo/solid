@@ -204,11 +204,12 @@ impl State {
         (previous.as_ref() != Some(&error.message)).then_some(message)
     }
 
-    // A failed root keeps its previous good shape. With no such shape in this session,
-    // use the placed seed supplied by the worker (also available during creation).
-    pub(super) fn accept_seed_preview(&mut self, root: ItemId, mesh: Arc<Mesh>) {
+    // Both initial validation and ordinary worker replies supply the last good
+    // pattern in its local frame, or the placed seed when it never built.
+    pub(super) fn accept_pattern_preview(&mut self, root: ItemId, mesh: Arc<Mesh>) {
         if self.failures.contains_key(&root) {
-            self.bodies.entry(root).or_insert_with(|| BuiltBody {
+            if self.bodies.get(&root).is_some_and(|b| Arc::ptr_eq(&b.mesh, &mesh)) { return; }
+            self.bodies.insert(root, BuiltBody {
                 current: false, view: Arc::new(view_mesh(&mesh)), mesh,
             });
         }
@@ -221,11 +222,13 @@ impl State {
     ) -> Option<String> {
         if let Some(parent) = self.doc.repeated_by(id) {
             let root = parent.id;
-            if let Ok(mesh) = result { self.accept_seed_preview(root, mesh); }
+            self.root_builds.finalized.remove(&id); // auxiliary result, never a finalized scene root
+            if let Ok(mesh) = result { self.accept_pattern_preview(root, mesh); }
             return None;
         }
         match result {
             Ok(mesh) => {
+                self.doc.remember_pattern_build(id);
                 self.failures.remove(&id);
                 if let Some(old) = self.bodies.get_mut(&id).filter(|body| Arc::ptr_eq(&body.mesh, &mesh)) {
                     old.current = true;
@@ -283,9 +286,11 @@ impl State {
         // A reopened/newly restored root may never have had a drawable result here.
         // Return its fallback after its own result, tagged with the seed's distinct id.
         for root in self.doc.roots() {
-            if root.kind.whole_body() != Some(false) || self.bodies.contains_key(&root.id) { continue; }
+            if root.kind.whole_body() != Some(false) || self.bodies.get(&root.id).is_some_and(|b| b.current) { continue; }
             let seed = self.doc.inputs_of(root.id)[0];
-            if let Some(solid) = self.doc.solid_of(seed.id) {
+            if let Some(previous) = self.doc.previous_pattern_solid(root.id) {
+                job.bodies.push((seed.id, previous));
+            } else if let Some(solid) = self.doc.solid_of(seed.id) {
                 job.bodies.push((seed.id, Solid::Placed {
                     solid: Box::new(solid), position: seed.position, rotation: seed.rotation,
                 }));

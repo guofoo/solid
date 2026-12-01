@@ -251,7 +251,7 @@ impl State {
                 self.selection = vec![id];
                 self.picks.clear();
                 if let Some(error) = self.accept_body(id, result) {
-                    if let Some(mesh) = fallback { self.accept_seed_preview(id, mesh); }
+                    if let Some(mesh) = fallback { self.accept_pattern_preview(id, mesh); }
                     return Some(Progress::Status(format!("{}. Tick Whole body to copy the part", error.trim_end_matches('.'))));
                 }
                 let feature = self.doc.item(id)?;

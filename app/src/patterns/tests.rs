@@ -783,6 +783,13 @@ fn a_failed_feature_row_keeps_the_placed_seed_on_redo_and_reopen() {
         assert_eq!(preview.mesh.max, expected.max);
         assert_eq!(preview.mesh.volume, expected.volume);
     }
+    // Undoing a later repair restores the original failed state, whose last good body was its seed.
+    assert!(s.doc.set_pattern(row, PatternKind::Linear { axis: Axis::X, count: 2, spacing: -5. }));
+    rebuild(&mut s, &mut engine);
+    assert!(s.bodies[&row].current);
+    assert!(s.doc.undo());
+    rebuild(&mut s, &mut engine);
+    assert_eq!(s.bodies[&row].mesh.volume, expected.volume);
 }
 
 #[test]
@@ -814,4 +821,37 @@ fn circular_copies_of_a_centred_cut_explain_that_no_more_material_is_removed() {
     s.selection = vec![seed];
     let (_, message) = create(&mut s, PatternTool::Circular);
     assert!(message.contains("remove no additional material"), "{message}");
+}
+
+#[test]
+fn reopening_an_edited_failed_row_restores_its_last_successful_row_and_keeps_the_failure() {
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    let seed = s.doc.hole(stock, 4., Some(3.), solid_engine::FacePick {
+        point: [-10., 10., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    let pattern = |count| PatternKind::Linear { axis: Axis::X, count, spacing: 10. };
+    let row = s.doc.pattern(seed, pattern(3)).unwrap();
+    let mut engine = MeshEngine::mesh_only();
+    let rebuild = |s: &mut State, engine: &mut MeshEngine| {
+        for (id, result) in evaluate(engine, s.next_job().unwrap()).bodies { s.accept_body(id, result); }
+    };
+    rebuild(&mut s, &mut engine);
+    let good = s.bodies[&row].mesh.volume;
+    assert!(s.doc.set_pattern(row, pattern(10)));
+    rebuild(&mut s, &mut engine);
+    assert_eq!(s.bodies[&row].mesh.volume, good);
+    let json = s.doc.to_json();
+    s = State::default();
+    s.doc = Document::from_json(&json).unwrap();
+    rebuild(&mut s, &mut engine);
+    assert!(s.failures[&row].contains("Hole copy"));
+    assert!(!s.bodies[&row].current);
+    assert_eq!(s.bodies[&row].mesh.volume, good, "preserve all three good bores");
+    assert!(engine.build(&s.doc.solid_of(row).unwrap()).is_err());
+    assert!(s.doc.set_pattern(row, pattern(2)));
+    rebuild(&mut s, &mut engine);
+    assert!(s.doc.undo());
+    rebuild(&mut s, &mut engine);
+    assert_eq!(s.bodies[&row].mesh.volume, good, "undo restores the same failed state and preview");
 }

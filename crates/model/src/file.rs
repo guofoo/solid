@@ -31,7 +31,7 @@
 //! corner angle between outgoing rays. Earlier directed angle values are converted on read.
 //! Version 9 adds sweep, ordered loft sections, and a draft angle on extrusions.
 //! Version 10 stores whole_body on patterns and mirrors. Older repeats always copy the part.
-//! Version 11 can suppress a Cut or Union. Other documents remain readable by version 10.
+//! Version 11 stores suppressed Boolean features and previous good feature-pattern recipes.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -89,6 +89,8 @@ impl WriteMode {
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
 const VERSION: u64 = 11;
+// A path's through point uses nine levels. Its retained document adds an array and object.
+const JSON_DEPTH: u32 = 11;
 const UNITS: &str = "mm";
 pub(crate) const MAX_FEATURE_DEPTH: usize = 2048;
 
@@ -102,10 +104,23 @@ impl Document {
 
     /// The document as the text of a file.
     pub fn to_json(&self) -> String {
-        let version = if self.items().iter().any(|i| i.suppressed && matches!(i.kind, Kind::Combine { .. })) { VERSION } else { 10 };
+        let previews: Vec<_> = self.pattern_previews.keys().filter_map(|&id| {
+            if self.item(id)?.kind.whole_body() == Some(false) { self.changed_pattern_preview(id) } else { None }
+        }).collect();
+        let suppressed_combine = self.items().iter().any(|i| i.suppressed && matches!(i.kind, Kind::Combine { .. }));
+        let version = if suppressed_combine || !previews.is_empty() { VERSION } else { 10 };
         let mut out = format!("{{\n  \"format\": {},\n  \"version\": {version},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
         if self.next_outline_id > Self::largest_outline_id(&self.items).saturating_add(1) {
             let _ = writeln!(out, "  \"next_outline_id\": {},", self.next_outline_id);
+        }
+        if !previews.is_empty() {
+            out.push_str("  \"pattern_previews\": [");
+            for (i, preview) in previews.iter().enumerate() {
+                if i > 0 { out.push(','); }
+                out.push_str("\n    ");
+                out.push_str(&preview.to_json().trim_end().replace('\n', "\n    "));
+            }
+            out.push_str("\n  ],\n");
         }
         out.push_str("  \"items\": [");
         for (i, item) in self.items.iter().enumerate() {
@@ -279,7 +294,7 @@ impl Document {
         }
         let mut bytes = Vec::new();
         input.read_to_end(&mut bytes)?;
-        Ok(makepad_strict_json::parse_depth(&bytes, 9).is_ok_and(|root|
+        Ok(makepad_strict_json::parse_depth(&bytes, JSON_DEPTH).is_ok_and(|root|
             root.get("format").and_then(Value::as_str) == Some(FORMAT)))
     }
 
@@ -309,7 +324,11 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
     // Some editors put a byte order mark in front of the text: it is not part of the document.
     let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
     // A number in a path segment's "through" point is nine levels below the document.
-    let root = makepad_strict_json::parse_depth(bytes, 9).map_err(|problem| format!("This is not a Solid document: its text is damaged or is not JSON ({problem})."))?;
+    let root = makepad_strict_json::parse_depth(bytes, JSON_DEPTH).map_err(|problem| format!("This is not a Solid document: its text is damaged or is not JSON ({problem})."))?;
+    read_document(&root, true)
+}
+
+fn read_document(root: &Value, allow_previews: bool) -> Result<Document, String> {
     if root.get("format").and_then(Value::as_str) != Some(FORMAT) {
         return Err("This is not a Solid document.".to_string());
     }
@@ -364,6 +383,23 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
     doc.open_notes = open_notes;
     if let Some(v) = root.get("next_outline_id").filter(|_| version >= 5) {
         doc.next_outline_id = doc.next_outline_id.max(v.as_u64().ok_or_else(|| damaged("invalid next outline id"))?);
+    }
+    if let Some(previews) = root.get("pattern_previews").filter(|_| version >= 11) {
+        let invalid = || damaged("invalid retained pattern preview");
+        if !allow_previews { return Err(invalid()); }
+        for entry in previews.as_arr().ok_or_else(invalid)? {
+            let previous = read_document(entry, false)?;
+            let roots = previous.roots();
+            let [old] = roots.as_slice() else { return Err(invalid()); };
+            let id = old.id;
+            let active = doc.item(id).ok_or_else(invalid)?;
+            if active.kind.whole_body() != Some(false) || old.kind.whole_body().is_none()
+                || std::mem::discriminant(&active.kind) != std::mem::discriminant(&old.kind)
+                || active.input_ids().next() != old.input_ids().next() || doc.pattern_previews.contains_key(&id) {
+                return Err(invalid());
+            }
+            doc.pattern_previews.insert(id, std::sync::Arc::new(previous));
+        }
     }
     doc.check_file_ids()?;
     Ok(doc)
