@@ -794,3 +794,13 @@ fn planar_trimmed_faces_keep_outward_normals_in_every_frame() {
     check(Solid::Mirror { solid: block().into(), plane: Plane3::Yz, offset: 2., keep: false }, 6);
     check(Solid::Placed { solid: block().into(), position: [1.;3], rotation: [20.,35.,12.] }, 6);
 }
+
+#[test]
+fn a_shell_cavity_cannot_reopen_above_its_collapse_thickness() {
+    let mut engine = MeshEngine::new();
+    for t in [5.9, 6., 6.1, 8.1, 12., 24.] {
+        let solid = Solid::Shell { solid: block().into(), thickness: t, open: None };
+        let result = engine.build(&solid);
+        assert_eq!(result.is_ok(), t < 6., "thickness {t}, volume {:?}", result.as_ref().map(|m| m.volume));
+    }
+}

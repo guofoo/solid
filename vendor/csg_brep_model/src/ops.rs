@@ -507,6 +507,12 @@ pub fn shell(k: &mut Kernel, b: &Body, thickness: f64, open: &[FaceId]) -> Resul
         }
     };
     check_solid(&out, "shell")?;
+    let mut source = copy_body(k, b, 1)?;
+    let source_volume = crate::query::volume_centre(k, &mut source)?.0;
+    let retained = crate::query::volume_centre(k, &mut out)?.0;
+    if !(retained > 0. && retained < source_volume) {
+        return Err(input("the shell must leave a cavity and some material; reduce its thickness"));
+    }
     let wrong = match shell_wrong(k, b, open, &mut out, thickness) {
         Ok(None) => return Ok(out),
         Ok(Some(wrong)) => wrong,

@@ -382,6 +382,7 @@ pub(super) fn lower(
             thickness,
             open,
         } if valid(thickness) => {
+            crate::shell::check_cavity(solid, thickness, open)?;
             if !matches!(unplaced(solid), Solid::Box { .. } | Solid::Cylinder { .. }) {
                 return Err(unsupported());
             }

@@ -381,6 +381,7 @@ fn lower(
             csg::Op::Boolean { mode: csg::BoolMode::Difference, a: source, b: cutters }
         }
         Solid::Shell { solid, thickness, open } => {
+            crate::shell::check_cavity(solid, *thickness, *open)?;
             positive("wall thickness", *thickness)?;
             let n = open.map(crate::finish::normal).transpose()?;
             let source = lower(graph, solid, engine, stop, picks)?;
