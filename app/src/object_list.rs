@@ -108,8 +108,9 @@ impl Widget for ObjectList {
             if let Some(index) = list.item_at(cx, mouse.abs) {
                 if let Some((_, row)) = list.get_item(index) {
                     let area = row.button(cx, ids!(name)).area();
-                    if mouse.button == MouseButton::PRIMARY && !area.is_empty() && event.pointer_claimed_area() == area
-                    {
+                    // The press's claim is not the button's draw area on the running app (seen
+                    // on the window: the name never matched), so the area's own hit decides.
+                    if mouse.button == MouseButton::PRIMARY && !area.is_empty() {
                         if matches!(event.hits(cx, area), Hit::FingerDown(down) if down.tap_count == 2) {
                             self.double_pressed = self.rows.get(index).map(|row| row.id);
                         }
