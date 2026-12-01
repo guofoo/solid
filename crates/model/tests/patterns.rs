@@ -785,3 +785,31 @@ fn a_circular_hole_pattern_turns_the_pick_about_the_offset_axis_of_one_flange() 
     let original = mesh(&d, flange).volume;
     near(original - mesh(&d, ring).volume, 6. * (original - mesh(&d, hole).volume), 1e-5);
 }
+
+#[test]
+fn identical_blind_bore_bottom_rims_refuse_the_same_limiting_fillet() {
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    doc.set_position(stock, [0.; 3]);
+    let at = solid_engine::FacePick { point: [-10., 10., 0.], normal: [0., 1., 0.] };
+    let hole = doc.hole(stock, 6., Some(5.), at).unwrap();
+    let row = doc.pattern(hole, linear(Axis::X, 10., 3)).unwrap();
+    let recipe = doc.solid_of(row).unwrap();
+    for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
+        check_bore_rims(&mut doc, row, &mut engine, &recipe);
+    }
+}
+
+fn check_bore_rims(doc: &mut Document, row: ItemId, engine: &mut MeshEngine, recipe: &Solid) {
+    let body = engine.build(recipe).unwrap();
+    let rims: Vec<_> = body.edge_info.iter().filter(|e| e.closed && (e.middle[1] - 5.).abs() < 1e-7).collect();
+    assert_eq!(rims.len(), 3);
+    for rim in rims {
+        for size in [2., 3.] {
+            let fillet = doc.fillet(row, size, vec![rim.middle]).unwrap();
+            let result = engine.build(&doc.solid_of(fillet).unwrap());
+            assert_eq!(result.is_ok(), size < 3., "rim at {:?}, radius {size}", rim.middle);
+            assert!(doc.undo());
+        }
+    }
+}

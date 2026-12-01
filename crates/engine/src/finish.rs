@@ -170,7 +170,8 @@ fn fit(
         for ray in [cross([n1.x, n1.y, n1.z], e), cross(e, [n2.x, n2.y, n2.z])] {
             if let cad::EdgeShape::Circle { center, radius, .. } = &c.shape {
                 let inward = sub([center.x, center.y, center.z], mid);
-                if dot(inward, ray) > 0.99 * radius && setback >= *radius {
+                // The fitted circle and the computed setback can round in opposite directions.
+                if dot(inward, ray) > 0.99 * radius && setback >= radius * (1. - 1e-9) {
                     let what = if round { "fillet" } else { "chamfer" };
                     return Err(BuildError::new(format!(
                         "A {size} mm {what} reaches across the centre of this {radius:.3} mm radius rim."

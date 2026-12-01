@@ -338,6 +338,11 @@ pub(super) fn lower(
                 if edges.is_empty() && chains.len() > makepad_csg_cad::edges::MAX_EDGES {
                     return Err(unsupported());
                 }
+                // At the radius limit the kernel can consume a blind bore floor.
+                // Let the material-side fit check decide which adjacent face is crossed.
+                let needs_fit = |chain: &super::chains::Chain| chain.info.closed
+                    && size * std::f64::consts::TAU >= chain.info.length * (1. - 1e-9);
+                if edges.is_empty() && chains.iter().any(needs_fit) { return Err(unsupported()); }
                 for &point in edges {
                     let chain = chains
                         .iter()
@@ -346,6 +351,7 @@ pub(super) fn lower(
                                 .total_cmp(&b.distance_squared(point))
                         })
                         .ok_or_else(unsupported)?;
+                    if needs_fit(chain) { return Err(unsupported()); }
                     for &representative in &chain.members {
                         filters.push(g::edges::EdgeFilter {
                             near: Some(representative),
