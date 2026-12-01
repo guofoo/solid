@@ -516,4 +516,17 @@ expect_status "Saved $FILE"
 cmp "$FILE" "$OUT/before-looking.solid" || fail "view changes altered the saved document"
 stop_app
 echo "ok   no undo step or modified title, saved document byte for byte the same"
+
+CHECK="the slightly tilted plate axis has even weight at both pixel scales"
+FILE="$ROOT/samples/plate.solid"
+for dpi in 1 2; do
+    MAKEPAD_WINDOW="1320x820@${dpi}" start_app
+    expect_status "Opened plate.solid"
+    find_view
+    park
+    frame "plate-axis-${dpi}x"
+    pixels axis "plate-axis-${dpi}x" "$dpi" || fail "$CHECK at ${dpi}x"
+    stop_app
+done
+echo "ok   the plate axis has even weight at 1x and 2x"
 echo PASS
