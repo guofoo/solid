@@ -564,3 +564,19 @@ fn centring_and_typing_keep_the_drill_on_the_inclined_upper_plate() {
         assert_eq!(placed.normal, at.normal);
     }
 }
+
+#[test]
+fn empty_hole_coordinates_answer_as_sizes_do_and_signed_zero_reads_zero() {
+    let (mut s, b, mesh) = box_scene();
+    pick_face(&mut s, b, top(&mesh), [2., 10., 1.]);
+    let hole = create(&mut s, Finish::Hole);
+    s.accept_measure(b, Ok(mesh));
+    let face = s.hole_face(hole).unwrap();
+    let rev = s.doc.revision();
+    for axis in 0..2 {
+        assert_eq!(face.place(&mut s.doc, hole, Some((axis, "  "))),
+                   apply_field(&mut s.doc, hole, Field::Size(0), "  "));
+    }
+    assert_eq!(s.doc.revision(), rev);
+    assert_eq!(face.place(&mut s.doc, hole, Some((0, "-0"))), "X 0 mm");
+}

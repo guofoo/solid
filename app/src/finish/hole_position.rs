@@ -48,10 +48,11 @@ impl HoleFace {
             return "Select a hole".into();
         };
         let (offset, message) = if let Some((axis, text)) = edit {
+            let text = text.trim();
             let Some(value) = read_number(text) else { return format!("\"{text}\" is not a number") };
             let mut offset = self.coordinates(*at);
             offset[axis] = value;
-            (offset, format!("{} {value} mm", ["X", "Y"][axis]))
+            (offset, format!("{} {} mm", ["X", "Y"][axis], show_number(value)))
         } else { ([0.; 2], "Hole centred on its face".into()) };
         let uv = [self.centre[0] + offset[0], self.centre[1] + offset[1]];
         let point = add(self.frame.origin, add(scale(self.frame.u, uv[0]), scale(self.frame.v, uv[1])));
