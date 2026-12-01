@@ -711,3 +711,11 @@ fn a_hole_pattern_projects_its_seed_and_drills_each_copy_into_the_original_face(
     let off_body = engine.build(&recipe(vec![top(-3.), top(30.)])).unwrap_err();
     assert!(off_body.message.contains("Hole copy 2"), "{}", off_body.message);
 }
+
+#[test]
+fn a_preview_edge_on_a_smooth_cylinder_wall_does_not_jump_to_a_distant_rim() {
+    let mesh = MeshEngine::new().build(&cylinder()).unwrap();
+    assert!(mesh.exact);
+    assert!(mesh.edge_at([3., 0., 0.]).is_none());
+    assert!(mesh.edge_at([3., 10., 0.]).is_some());
+}
