@@ -49,6 +49,7 @@ script_mod! {
         geom: vertex_buffer(geom.IcoVertex, geom.IcoGeom)
         v_section: varying(float)
         v_normal: varying(vec3f)
+        v_view: varying(vec3f)
 
         vertex: fn() {
             self.v_section = dot(self.clip_plane, vec4(self.geom.pos.xyz, 1.0))
@@ -57,16 +58,28 @@ script_mod! {
             let view_normal = self.draw_pass.camera_view * vec4(world_normal.x, world_normal.y, world_normal.z, 0.0)
             self.v_normal = view_normal.xyz
             let view_pos = self.draw_pass.camera_view * world
+            self.v_view = view_pos.xyz
             let s = self.tune.x
             self.vertex_pos = self.draw_pass.camera_projection * vec4(view_pos.x * s, view_pos.y * s, view_pos.z * s, 1.0)
         }
 
         pixel: fn() {
+            let n = normalize(self.v_normal)
+            // A positive tune.z draws only the outline of curved faces (wireframe): where the
+            // surface turns away from the eye, a band a few pixels wide whatever the zoom (the
+            // facing's change per pixel sets it). A flat face, whose normal does not change, never
+            // qualifies, not even seen edge on.
+            let facing = dot(n, normalize(vec3(0.0, 0.0, 0.0) - self.v_view))
+            let slope = length(vec2(dFdx(facing), dFdy(facing)))
+            let bend = length(dFdx(n)) + length(dFdy(n))
             if self.v_section > 0.0 { discard() }
+            if self.tune.z > 0.0 {
+                if bend < 0.0001 || abs(facing) > slope * 3.0 { discard() }
+                return self.color
+            }
             if self.tune.y > 0.0 { return self.color }
             // Lit from the viewer's upper left, with a weaker fill from the right, in view space:
             // the model looks the same from every side.
-            let n = normalize(self.v_normal)
             let key = max(dot(n, normalize(vec3(-0.35, 0.55, 0.75))), 0.0)
             let fill = max(dot(n, normalize(vec3(0.65, -0.15, 0.45))), 0.0)
             let lit = 0.52 + key * 0.46 + fill * 0.12
@@ -1224,6 +1237,7 @@ impl SolidViewport {
             let draw = s.body_draw(&shown.body, &style);
             let model = to_mat4(&shown.body.matrix);
             let plane = s.clip_uniform(shown.body.id);
+            let section = s.sections.get(&shown.body.id);
             if draw.fill {
                 let c = shown.body.color.map(|v| v as f32 / 255.0);
                 self.draw_body.model = model;
@@ -1232,12 +1246,20 @@ impl SolidViewport {
                 self.draw_body.tune = vec4(1.0, 0.0, 0.0, 0.0);
                 self.draw_body.clip_plane = plane;
                 self.draw_body.draw(cx, &shown.faces);
-                if let Some(cap) = s.sections.get(&shown.body.id).and_then(|s| s.geometry.as_ref()) {
+                if let Some(cap) = section.and_then(|s| s.geometry.as_ref()) {
                     self.draw_body.color = draw.cap;
                     self.draw_body.tune.y = 1.0;
                     self.draw_body.clip_plane = Vec4f::default();
                     self.draw_body.draw(cx, cap);
                 }
+            }
+            if draw.silhouette {
+                self.draw_body.model = model;
+                self.draw_body.color = draw.edge;
+                self.draw_body.tint = vec4(0.0, 0.0, 0.0, 0.0);
+                self.draw_body.tune = vec4(1.0, 0.0, 1.0, 0.0);
+                self.draw_body.clip_plane = plane;
+                self.draw_body.draw(cx, &shown.faces);
             }
             if draw.outlines {
                 self.draw_edge.model = model;
@@ -1245,6 +1267,11 @@ impl SolidViewport {
                 self.draw_edge.params = vec4(style.width * px, 0.998, w, h);
                 self.draw_edge.clip_plane = plane;
                 self.draw_edge.draw(cx, &shown.edges);
+                // The cut's outline lies on the plane: it is not clipped by it.
+                if let Some(outline) = section.and_then(|s| s.outline.as_ref()) {
+                    self.draw_edge.clip_plane = Vec4f::default();
+                    self.draw_edge.draw(cx, outline);
+                }
             }
         }
 

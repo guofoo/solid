@@ -80,22 +80,17 @@ impl Measurement {
         }
     }
 
+    /// The mark on the first point while the second is awaited.
+    pub(super) fn first_mark(&self) -> Option<SceneSketch> {
+        let Self::One(a) = self else { return None };
+        Some(guide_sketch(a.point, Vec::new(), vec![[0.; 3]]))
+    }
+
     pub(super) fn overlay(&self) -> Option<(SceneSketch, SceneLabel)> {
         let Self::Two(a, b) = self else { return None };
         let delta = sub(b.point, a.point);
-        let mut matrix = IDENTITY;
-        for (row, p) in matrix.iter_mut().zip(a.point) {
-            row[3] = p;
-        }
-        let guide = SceneSketch {
-            id: 0,
-            matrix,
-            look: SketchLook::OverlayGuide,
-            lines: Arc::new(vec![[[0.; 3], delta.map(|v| v as f32)]]),
-            points: Arc::default(),
-            fill_positions: Arc::default(),
-            fill_indices: Arc::default(),
-        };
+        let end = delta.map(|v| v as f32);
+        let guide = guide_sketch(a.point, vec![[[0.; 3], end]], vec![[0.; 3], end]);
         let label = SceneLabel {
             id: 0,
             at: add(a.point, scale(delta, 0.5)),
@@ -103,6 +98,23 @@ impl Measurement {
             text: format!("{} mm", show_number(length(delta))),
         };
         Some((guide, label))
+    }
+}
+
+/// Lines and point marks in the measurement's look, placed at `at`.
+fn guide_sketch(at: P3, lines: Vec<[[f32; 3]; 2]>, points: Vec<[f32; 3]>) -> SceneSketch {
+    let mut matrix = IDENTITY;
+    for (row, p) in matrix.iter_mut().zip(at) {
+        row[3] = p;
+    }
+    SceneSketch {
+        id: 0,
+        matrix,
+        look: SketchLook::OverlayGuide,
+        lines: Arc::new(lines),
+        points: Arc::new(points),
+        fill_positions: Arc::default(),
+        fill_indices: Arc::default(),
     }
 }
 
@@ -207,6 +219,7 @@ impl App {
                 sketches.push(guide);
                 labels.push(label);
             }
+            sketches.extend(self.s.measurement.first_mark());
         }
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         viewport.set_sketches(cx, sketches);

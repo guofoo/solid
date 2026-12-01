@@ -136,14 +136,14 @@ fn each_display_mode_draws_its_faces_outlines_and_body_colours() {
     let mut s = scene();
     s.shown[0].body.color = [255, 128, 0];
     assert_eq!(s.display, Display::ShadedEdges);
-    for (display, fill, outlines) in [
-        (Display::ShadedEdges, true, true),
-        (Display::Shaded, true, false),
-        (Display::Wireframe, false, true),
+    for (display, fill, outlines, silhouette) in [
+        (Display::ShadedEdges, true, true, false),
+        (Display::Shaded, true, false, false),
+        (Display::Wireframe, false, true, true),
     ] {
         s.display = display;
         let draw = s.body_draw(&s.shown[0].body, &s.body_style(1));
-        assert_eq!((draw.fill, draw.outlines), (fill, outlines));
+        assert_eq!((draw.fill, draw.outlines, draw.silhouette), (fill, outlines, silhouette));
         assert_eq!(draw.cap, vec4(0.42, 128. / 255. * 0.42, 0., 1.));
         if display == Display::Wireframe {
             assert_eq!(draw.edge, vec4(0.55, 128. / 255. * 0.55, 0., 1.));
@@ -273,4 +273,25 @@ fn a_section_leaves_hover_on_an_unmapped_kept_face_as_it_was() {
     s.update_hover(at);
     assert_eq!((s.hover, s.hover_part), (None, None));
     assert_eq!(s.pointer_target(at).0, Some(1));
+}
+
+#[test]
+fn the_cut_outline_runs_round_the_cap_on_the_plane_and_is_empty_where_the_plane_misses() {
+    let mesh = cube();
+    let normal = normalize([1., 0., 1.]);
+    let plane = Section { point: [0.; 3], normal }.local(&IDENTITY);
+    let segments = section::cut_segments(&mesh, plane);
+    assert!(!segments.is_empty());
+    let mut perimeter = 0.;
+    for [a, b] in &segments {
+        assert!(dot(*a, normal).abs() < 1e-10 && dot(*b, normal).abs() < 1e-10);
+        perimeter += length(sub(*b, *a));
+    }
+    // The cut is a 20 x 20 sqrt 2 rectangle.
+    assert!((perimeter - 2. * (20. + 20. * 2f64.sqrt())).abs() < 1e-8, "{perimeter}");
+    // A plane on a face or past the body cuts nothing.
+    for z in [10., 12.] {
+        let plane = Section { point: [0., 0., z], normal: axis(2) }.local(&IDENTITY);
+        assert!(section::cut_segments(&mesh, plane).is_empty(), "at z {z}");
+    }
 }

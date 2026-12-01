@@ -103,7 +103,9 @@ impl SketchLook {
     pub(super) fn style(self) -> (Vec4f, f32, f32) {
         match self {
             Self::Defined => (vec4(0.10, 0.11, 0.13, 1.0), 2.0, 0.23),
-            Self::Guide | Self::OverlayGuide => (vec4(0.60, 0.60, 0.60, 1.0), 1.0, 0.0),
+            Self::Guide => (vec4(0.60, 0.60, 0.60, 1.0), 1.0, 0.0),
+            // A measurement: a colour of its own, read on light faces, dark caps and the sky.
+            Self::OverlayGuide => (vec4(0.80, 0.12, 0.50, 1.0), 2.0, 0.0),
             Self::Idle => (vec4(0.36, 0.45, 0.55, 1.0), 1.4, 0.10),
             Self::Active => (vec4(0.10, 0.41, 0.91, 1.0), 2.0, 0.23),
             Self::Preview => (vec4(0.97, 0.43, 0.08, 1.0), 2.4, 0.0),
@@ -113,8 +115,11 @@ impl SketchLook {
 
 #[cfg(test)]
 #[test]
-fn the_measurement_guide_matches_the_sketch_guide_and_draws_in_front_of_solids() {
-    assert_eq!(SketchLook::OverlayGuide.style(), SketchLook::Guide.style());
+fn the_measurement_guide_stands_out_unfilled_and_draws_in_front_of_solids() {
+    let (colour, width, fill) = SketchLook::OverlayGuide.style();
+    assert_ne!(colour, SketchLook::Guide.style().0);
+    assert!(width > SketchLook::Guide.style().1);
+    assert_eq!(fill, 0.0);
     assert_eq!(SketchLook::OverlayGuide.depth_factor(false), SketchLook::Guide.depth_factor(true));
     assert_eq!(SketchLook::Guide.depth_factor(false), 1.0);
 }

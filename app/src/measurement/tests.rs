@@ -44,11 +44,16 @@ fn the_first_click_prompts_for_the_second_the_second_measures_and_the_third_rest
         "Pick the second point to measure"
     );
     assert!(measured.overlay().is_none());
+    let mark = measured.first_mark().unwrap();
+    assert_eq!(mark.look, SketchLook::OverlayGuide);
+    assert!(mark.lines.is_empty());
+    assert_eq!(mark.points.iter().map(|p| apply(&mark.matrix, p.map(f64::from))).collect::<Vec<_>>(), [[0.; 3]]);
     assert_eq!(
         measured.pick(point([3., -4., 12.])),
         "Distance 13 mm (dX 3, dY -4, dZ 12)"
     );
     assert!(measured.overlay().is_some());
+    assert!(measured.first_mark().is_none());
     assert_eq!(
         measured.pick(point([4., 1., 12.])),
         "Pick the second point to measure"
@@ -172,7 +177,11 @@ fn the_overlay_joins_the_two_world_points_with_a_distance_label_at_the_midpoint(
         guide.lines[0].map(|p| apply(&guide.matrix, p.map(f64::from))),
         [[10., 11., 12.], [13., 15., 12.]]
     );
-    assert!(guide.fill_indices.is_empty() && guide.points.is_empty());
+    assert!(guide.fill_indices.is_empty());
+    assert_eq!(
+        guide.points.iter().map(|p| apply(&guide.matrix, p.map(f64::from))).collect::<Vec<_>>(),
+        [[10., 11., 12.], [13., 15., 12.]]
+    );
     assert_eq!(label.at, [11.5, 13., 12.]);
     assert_eq!(label.look, LabelLook::Dimension);
     assert_eq!(label.text, "5 mm");

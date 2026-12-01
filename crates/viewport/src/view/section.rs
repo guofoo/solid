@@ -154,16 +154,30 @@ pub(super) fn cap_triangles(mesh: &MeshData, plane: Plane) -> Vec<[V3; 3]> {
     triangles
 }
 
+/// Where the plane cuts the mesh's triangles: the outline of the cap, drawn like an edge so that
+/// the cut reads as clearly as the body's own edges. A triangle that only touches the plane, or
+/// lies in it, gives nothing.
+pub(super) fn cut_segments(mesh: &MeshData, plane: Plane) -> Vec<[V3; 2]> {
+    mesh.indices
+        .chunks_exact(3)
+        .filter_map(|tri| plane.segment([tri[0], tri[1], tri[2]].map(|i| mesh.positions[i as usize].map(f64::from))))
+        .collect()
+}
+
 pub(super) struct BodySection {
     mesh: Arc<MeshData>,
     pub plane: Plane,
     pub triangles: Vec<[V3; 3]>,
     pub geometry: Option<Geometry>,
+    /// The cap's outline (`cut_segments`), or None when the plane misses the body.
+    pub outline: Option<Geometry>,
 }
 
 pub(super) struct BodyDraw {
     pub fill: bool,
     pub outlines: bool,
+    /// Wireframe draws the outline of curved faces as well (a sphere has no sharp edge).
+    pub silhouette: bool,
     pub edge: Vec4f,
     pub cap: Vec4f,
 }
@@ -181,6 +195,7 @@ impl State {
         BodyDraw {
             fill: self.display != Display::Wireframe,
             outlines: self.display != Display::Shaded,
+            silhouette: self.display == Display::Wireframe,
             edge: if self.display == Display::Wireframe {
                 shade(0.55)
             } else {
@@ -211,11 +226,21 @@ impl State {
                         (0..(triangles.len() * 3) as u32).collect(),
                     )
                 });
+                let segments: Vec<[[f32; 3]; 2]> = if triangles.is_empty() {
+                    Vec::new()
+                } else {
+                    cut_segments(&body.mesh, plane)
+                        .into_iter()
+                        .map(|s| s.map(|p| p.map(|v| v as f32)))
+                        .collect()
+                };
+                let outline = (!segments.is_empty()).then(|| line_geometry(cx, &segments));
                 BodySection {
                     mesh: Arc::clone(&body.mesh),
                     plane,
                     triangles,
                     geometry,
+                    outline,
                 }
             });
             self.sections.insert(body.id, data);
