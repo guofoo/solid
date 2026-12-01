@@ -662,7 +662,7 @@ print(len(data), count, *("%.3f" % (hi[k] - lo[k]) for k in range(3)), "%.1f" % 
 PY
 ) || fail "reading the STL"
 set -- $facts
-[ "$2" -ge 1000 ] && [ "$2" -le 500000 ] || fail "the STL has $2 triangles, expected between 1000 and 500000"
+[ "$2" -ge 500 ] && [ "$2" -le 500000 ] || fail "the STL has $2 triangles, expected between 500 and 500000"
 [ "$1" -eq $((84 + 50 * $2)) ] || fail "the STL is $1 bytes, expected 84 + 50 x $2"
 # The bracket spans X 0..80, Y 0..10, Z -40..0; the box X -70..-30, Y 0..20, Z -15..15.
 [ "$3 $4 $5" = "150.000 20.000 55.000" ] || fail "the STL's bounds are $3 x $4 x $5, expected 150 x 20 x 55"

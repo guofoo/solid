@@ -2,6 +2,28 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.4.1: a clean shell (2026-12-01)
+
+Fixes to two problems that v0.4 shipped with. All five demo scripts pass on a release build.
+
+- **Shell is exact for bodies with flat faces.** The inside walls are flat, the inside corners
+  straight and sharp at any zoom, and each inside wall is one face that can be picked whole.
+  A shelled 60 x 40 x 20 box is 40 triangles built in half a millisecond (it was 108,142
+  triangles and a quarter of a second); a 200 x 100 x 150 box no longer takes two seconds. The
+  demo's STL export went from 29,608 triangles to 836. A shelled cylinder keeps a round inside
+  wall and a flat floor.
+- **A fully filleted box has no stray crease lines at its corners**, and a whole-body Chamfer
+  after it no longer bevels them.
+
+**Known problems**
+
+- A shell of a body with curved faces that is not a straight extrusion (a sphere, a filleted
+  free shape) still uses the sampled inside of v0.4: rough inside corners, many triangles, slow.
+- A fillet on every edge of a body that is not a plain box (the L bracket, say) can still show
+  short crease lines where three rounds meet.
+- Not seen on the window beyond the demo's frames: the fix was checked by unit tests, the demo
+  script and one frame of the shelled box.
+
 ## v0.4 "Finish" (2026-12-01)
 
 The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.4.sh` opens the v0.3
