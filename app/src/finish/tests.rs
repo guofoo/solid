@@ -688,3 +688,28 @@ fn a_delivered_hole_input_prepares_its_missing_face_fields_off_the_ui_thread() {
     assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "-8");
     assert_eq!(hole_position::FACE_BUILDS.with(|n| n.get()), before, "triangulated input scanned on the UI thread");
 }
+
+#[test]
+fn the_created_hole_notice_waits_for_editable_coordinates_and_preserves_newer_feedback() {
+    for other_status in [false, true] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let (mut s, b, mesh) = box_scene();
+        pick_face(&mut s, b, top(&mesh), [3., 10., 0.]);
+        let reply = evaluate(s.modifier_job(Finish::Hole).unwrap());
+        app.s = s;
+        app.apply_feature_reply(&mut cx, reply, State::modifier_reply);
+        assert!(!app.ui.widget(&cx, ids!(param2)).visible());
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Preparing Hole 1 coordinates");
+        if other_status { app.status(&mut cx, "Edit cancelled"); }
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while app.s.shown_hole_face.is_none() {
+            assert!(std::time::Instant::now() < deadline);
+            app.take_built(&mut cx);
+            std::thread::yield_now();
+        }
+        assert!(app.ui.widget(&cx, ids!(param3)).visible());
+        assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "3");
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(),
+                   if other_status { "Edit cancelled" } else { "Created Hole 1" });
+    }
+}

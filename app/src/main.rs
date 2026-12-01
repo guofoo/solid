@@ -729,6 +729,8 @@ pub struct App {
     #[rust]
     pending_hole_fields: Option<replacement::PendingHoleFields>,
     #[rust]
+    hole_creation_notice: Option<(ItemId, u64)>,
+    #[rust]
     waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
 }
 
@@ -960,6 +962,7 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
 
 impl App {
     fn status(&mut self, cx: &mut Cx, text: &str) {
+        self.hole_creation_notice = None;
         let text = self.s.file.as_ref().map_or(text, |file| file.operation.message());
         self.ui.label(cx, ids!(status)).set_text(cx, text);
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
@@ -1084,6 +1087,7 @@ impl App {
         reply: solid_engine::Built,
         finish: fn(&mut State, solid_engine::Built) -> Option<String>,
     ) {
+        let revision = self.s.doc.revision();
         let request = self.s.modifier_request;
         let Some(message) = finish(&mut self.s, reply) else {
             // A pattern's source reply starts its second worker stage.
@@ -1092,8 +1096,25 @@ impl App {
             }
             return;
         };
-        self.status(cx, &message);
+        let created = self.s.selection.first().and_then(|id| self.s.doc.item(*id))
+            .filter(|i| revision != self.s.doc.revision() && matches!(i.kind, solid_model::Kind::Hole { .. }));
+        if let Some(hole) = created {
+            let id = hole.id;
+            self.status(cx, &format!("Preparing {} coordinates", hole.name));
+            self.hole_creation_notice = Some((id, self.s.doc.revision()));
+        } else {
+            self.status(cx, &message);
+        }
         self.document_changed(cx);
+    }
+
+    fn finish_hole_notice(&mut self, cx: &mut Cx) {
+        let Some((id, revision)) = self.hole_creation_notice else { return };
+        if self.s.props_item != Some(id) || self.s.doc.revision() != revision {
+            self.hole_creation_notice = None;
+        } else if self.s.shown_hole_face.is_some() {
+            self.status(cx, &format!("Created {}", self.s.doc.item(id).unwrap().name));
+        }
     }
 
     fn stale_feature_reply(&mut self, cx: &mut Cx) {
@@ -1188,7 +1209,8 @@ impl App {
                 changed = true;
             }
         }
-        if let Some((id, face)) = self.take_hole_fields() {
+        let hole_fields = self.take_hole_fields();
+        if let Some((id, Some(face))) = hole_fields {
             let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
             let uv = face.coordinates(at);
             for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
@@ -1197,6 +1219,11 @@ impl App {
             }
             self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, true);
             self.s.shown_hole_face = Some(face);
+            self.finish_hole_notice(cx);
+        } else if let Some((id, None)) = hole_fields {
+            if self.hole_creation_notice == Some((id, self.s.doc.revision())) {
+                self.status(cx, &format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
+            }
         }
         if changed {
             if had_measure && matches!(self.s.measurement, measurement::Measurement::Empty) {
@@ -1341,6 +1368,7 @@ impl App {
                 self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
             }
         }
+        self.finish_hole_notice(cx);
         self.refresh_measure(cx);
 
         self.refresh_title(cx);
