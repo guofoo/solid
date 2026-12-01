@@ -646,6 +646,7 @@ fn patterns_and_mirrors_reopen_duplicate_and_export_through_the_existing_app_pat
     assert_eq!(stl.body_count(), "6 bodies");
     let path = dir.join("patterns.stl");
     app.export_to(&mut cx, path.clone(), stl);
+    crate::tests::wait_for_file(&mut cx, &mut app);
     let bytes = fs::read(path).unwrap();
     let triangles = u32::from_le_bytes(bytes[80..84].try_into().unwrap()) as usize;
     assert!(triangles > 0);

@@ -393,6 +393,7 @@ enum Command {
 enum FileResult {
     Opened((Document, FileVersion)),
     Saved(u64, Option<String>, FileVersion),
+    Exported(String),
     NewPath,
 }
 
@@ -1419,17 +1420,13 @@ impl App {
     }
 
     fn export_to(&mut self, cx: &mut Cx, path: PathBuf, stl: export::Stl) {
-        if path.extension().is_none() {
-            if let Err(reason) = export::check_destination(&path, self.s.path.as_deref()) {
-                self.status(cx, &reason);
-                return;
-            }
-        }
-        let (path, mode) = dialog_destination(path, "stl");
-        let message = stl.write(&path, self.s.path.as_deref(), mode)
-            .map(|()| format!("Exported {} to {}", stl.body_count(), path.display()))
-            .unwrap_or_else(|error| error);
-        self.status(cx, &message);
+        let document = self.s.path.clone();
+        let (output, mode) = dialog_destination(path.clone(), "stl");
+        self.start_file(cx, output, FileOperation::Save, move |output| {
+            if path.extension().is_none() { export::check_destination(&path, document.as_deref())?; }
+            stl.write(output, document.as_deref(), mode)?;
+            Ok(FileResult::Exported(stl.body_count()))
+        });
     }
 
     fn save(&mut self, cx: &mut Cx) {
@@ -1512,6 +1509,10 @@ impl App {
                 self.status(cx, &message);
                 self.s.path = Some(path);
                 self.refresh_panels(cx);
+                return;
+            }
+            Ok(FileResult::Exported(count)) => {
+                self.status(cx, &format!("Exported {count} to {}", path.display()));
                 return;
             }
             Ok(FileResult::NewPath) => {
@@ -2533,6 +2534,41 @@ mod tests {
     }
 
     #[test]
+    fn export_panel_reply_uses_the_save_worker_and_keeps_the_document_modified() {
+        use solid_engine::Engine;
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let path = std::env::temp_dir().join(format!("solid-export-worker-{}.stl", std::process::id()));
+        let document = path.with_extension("solid");
+        app.s.path = Some(document.clone());
+        let id = app.s.doc.add(ShapeKind::Box);
+        let job = app.s.next_job().unwrap();
+        app.s.accept_body(id, MeshEngine::new().build(&job.bodies[0].1));
+        app.s.prepare_stl().unwrap();
+        let limit = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let stl = loop {
+            if let Some(result) = app.s.prepared_stl() { break result.unwrap(); }
+            assert!(std::time::Instant::now() < limit);
+            std::thread::yield_now();
+        };
+        app.s.asked = Some(Asked::Export(stl));
+        app.handle_actions(&mut cx, &[Box::new(FileDialogAction::SaveFileSelected {
+            id: id!(dialog), path: path.clone(),
+        })]);
+        assert!(app.s.file.is_some(), "the panel callback completed the write inline");
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Saving ...");
+        assert!(!app.command(&mut cx, Command::Delete));
+        assert!(!app.command(&mut cx, Command::Discard(Discard::Close)));
+        assert!(app.command(&mut cx, Command::Fit));
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Saving ...");
+        wait_for_file(&mut cx, &mut app);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("Exported 1 body to {}", path.display()));
+        assert!(app.s.doc.is_modified());
+        assert_eq!(app.s.path, Some(document));
+        assert_eq!(std::fs::read(&path).unwrap().len(), 84 + 12 * 50);
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
     fn export_dialog_answers_report_cancellation_success_and_write_errors() {
         use solid_engine::Engine;
         use std::time::{Duration, Instant};
@@ -2567,6 +2603,7 @@ mod tests {
             }
             assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Choose where to export the STL");
             app.handle_actions(&mut cx, &[Box::new(answer)]);
+            wait_for_file(&mut cx, &mut app);
             assert!(app.ui.label(&cx, ids!(status)).text().starts_with(&expected));
             if expected == "STL export cancelled" { assert!(!path.exists()); }
         }
