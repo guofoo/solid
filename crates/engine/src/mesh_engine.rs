@@ -370,6 +370,7 @@ fn lower(
             } else { None };
             let mut cutters = Vec::with_capacity(entries.len());
             for (index, &at) in entries.iter().enumerate() {
+                check_cancelled(stop)?;
                 let (start, n) = crate::finish::drill_entry(&input, at, shift, index)?;
                 // Rotate local +Y onto the outward normal. The cylinder's upper cap
                 // lies on the entry plane and its entire length lies downstream.

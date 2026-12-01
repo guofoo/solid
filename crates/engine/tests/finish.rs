@@ -777,3 +777,22 @@ fn finishing_a_whole_body_with_too_many_edges_tells_the_person_what_to_pick() {
         assert_eq!(error.message, format!("This body has 108 sharp edges. Pick the ones to {verb}, at most 96 at a time"));
     }
 }
+
+#[test]
+fn the_worker_checks_for_supersession_at_each_drill_entry() {
+    let seed = solid_engine::FacePick { point: [0., 5., 0.], normal: [0., 1., 0.] };
+    let miss = solid_engine::FacePick { point: [20., 5., 0.], ..seed };
+    let polls_before_miss = |good| {
+        let mut engine = solid_engine::MeshEngine::mesh_only();
+        let stock = Solid::Box { size: [10.; 3] };
+        engine.build(&stock).unwrap();
+        let mut picks = vec![seed; good];
+        picks.push(miss);
+        let recipe = Solid::Holes { solid: Box::new(stock), seed, picks, diameter: 1., depth: None };
+        let polls = std::cell::Cell::new(0);
+        let err = engine.build_cancellable(&recipe, &|| { polls.set(polls.get() + 1); false }).unwrap_err();
+        assert!(err.message.contains(&format!("Hole copy {}", good + 1)));
+        polls.get()
+    };
+    assert!(polls_before_miss(84) >= polls_before_miss(0) + 84);
+}
