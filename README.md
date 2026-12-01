@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-01): v0.10.2 is the latest** (tags `v0.1` to `v0.5`, `v0.7` to `v0.10`, with fix releases `v0.1.1`, `v0.4.1`, `v0.7.1`, `v0.10.1`, `v0.10.2`). v0.6 "Exact" waits for the owner's kernel decision.
+**Status (2026-12-01): v0.10.3 is the latest** (tags `v0.1` to `v0.5`, `v0.7` to `v0.10`, with fix releases `v0.1.1`, `v0.4.1`, `v0.7.1`, `v0.10.1`, `v0.10.2`, `v0.10.3`). v0.6 "Exact" waits for the owner's kernel decision.
 ## What it does today
 
 - **Solids**: box, cylinder, sphere, cone, torus. Move, rotate and resize with handles or typed
@@ -30,8 +30,14 @@ for STL. An exact kernel and STEP are the open decision of v0.6 (`docs/DECISIONS
 ```sh
 cargo build --release --offline -p solid     # needs the Makepad checkout at ../mp/makepad
 ./target/release/solid                        # or: ./target/release/solid part.solid
+./target/release/solid samples/bracket.solid  # a part built by hand with ten commands
 ./target/release/solid --export-stl part.stl part.solid   # export without a window
 ```
+
+`samples/` has four parts to open first: `bracket.solid` (a bearing bracket: rounded plate, boss,
+hole, bolt holes from a pattern and a mirror, fillet, chamfer), `plate.solid` (a fully
+constrained sketch with a slot, and a revolved boss), `flange.solid` (a bolt circle) and
+`handle-and-funnel.solid` (a sweep, a loft and a drafted extrusion).
 
 Five minutes, no script:
 
