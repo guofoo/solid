@@ -16,6 +16,7 @@ struct Refinement {
 struct State {
     generation: u64,
     quiet_at: Instant,
+    dragging: bool,
     preview: Option<Job>,
     exact: Option<Refinement>,
     replies: VecDeque<(Built, bool)>,
@@ -29,6 +30,22 @@ struct Shared {
 }
 
 impl Shared {
+    fn wait_until_quiet(&self, generation: u64) -> bool {
+        let mut s = self.state.lock().unwrap();
+        while !s.stop && s.generation == generation {
+            if s.dragging {
+                s = self.changed.wait(s).unwrap();
+            } else {
+                let remaining = s.quiet_at.saturating_duration_since(Instant::now());
+                if remaining.is_zero() {
+                    return true;
+                }
+                s = self.changed.wait_timeout(s, remaining).unwrap().0;
+            }
+        }
+        false
+    }
+
     fn cancelled(&self, generation: u64) -> bool {
         let s = self.state.lock().unwrap();
         s.stop || s.generation != generation
@@ -47,6 +64,7 @@ impl DisplayWorker {
             state: Mutex::new(State {
                 generation: 0,
                 quiet_at: Instant::now(),
+                dragging: false,
                 preview: None,
                 exact: None,
                 replies: VecDeque::new(),
@@ -86,6 +104,20 @@ impl DisplayWorker {
         s.exact = None;
         s.preview = Some(job);
         self.shared.changed.notify_all();
+    }
+
+    /// A held pointer can pause in place for longer than the debounce interval.
+    pub fn set_dragging(&self, dragging: bool) {
+        let mut s = self.shared.state.lock().unwrap();
+        if s.dragging != dragging {
+            s.dragging = dragging;
+            s.quiet_at = Instant::now() + QUIET;
+            self.shared.changed.notify_all();
+        }
+    }
+
+    pub fn refines(&self) -> bool {
+        self.threads.len() == 2
     }
 
     /// The boolean is true for a final answer, including a retained mesh preview.
@@ -168,24 +200,17 @@ fn exact_loop(shared: Arc<Shared>) {
     loop {
         let (work, gen) = {
             let mut s = shared.state.lock().unwrap();
-            loop {
-                if s.stop {
-                    return;
-                }
-                if s.exact.is_none() {
-                    s = shared.changed.wait(s).unwrap();
-                } else {
-                    let remaining = s.quiet_at.saturating_duration_since(Instant::now());
-                    if remaining.is_zero() {
-                        break (s.exact.take().unwrap(), s.generation);
-                    }
-                    s = shared.changed.wait_timeout(s, remaining).unwrap().0;
-                }
+            while !s.stop && s.exact.is_none() {
+                s = shared.changed.wait(s).unwrap();
             }
+            if s.stop {
+                return;
+            }
+            (s.exact.take().unwrap(), s.generation)
         };
         engine.begin_batch();
         for ((id, solid), (_, preview)) in work.job.bodies.iter().zip(work.preview.bodies) {
-            if shared.cancelled(gen) {
+            if !shared.wait_until_quiet(gen) {
                 break;
             }
             let result = engine.refine(solid, preview, &|| shared.cancelled(gen));

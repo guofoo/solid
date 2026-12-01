@@ -111,6 +111,33 @@ mod tests {
     }
 
     #[test]
+    fn a_face_and_rim_picked_on_the_preview_survive_the_swap_to_true_topology() {
+        let mut s = State::default();
+        let id = s.doc.add(ShapeKind::Cylinder);
+        s.doc.set_shape(id, Shape::Cylinder { radius: 3., height: 20. });
+        let solid = s.doc.solid_of(id).unwrap();
+        let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+        let top = [0., 10., 0.];
+        let normal = [0., 1., 0.];
+        let rim = [3., 10., 0.];
+        let face = Part::Face(preview.face_at(top, normal).unwrap());
+        let edge = Part::Edge(preview.edge_at(rim).unwrap());
+        s.accept_body(id, Ok(preview));
+        s.pick_part(Some(PickedPart { body: id, part: face, point: top, normal }), false);
+        s.pick_part(Some(PickedPart { body: id, part: edge, point: rim, normal }), true);
+        s.accept_body(id, MeshEngine::new().build(&solid));
+        assert_eq!(s.picks.len(), 2);
+        assert_eq!(s.picks[0].point, top);
+        assert_eq!(s.picks[1].point, rim);
+        let mesh = &s.bodies[&id].mesh;
+        assert!(mesh.exact);
+        let Part::Face(f) = s.picks[0].part else { panic!("lost face") };
+        let Part::Edge(e) = s.picks[1].part else { panic!("lost rim") };
+        assert_eq!(mesh.face_info[f as usize].normal, Some(normal));
+        assert!((mesh.edge_info[e as usize].length - 6. * std::f64::consts::PI).abs() < 1e-5);
+    }
+
+    #[test]
     fn select_enables_part_picking_only_outside_the_editor_and_passes_the_engine_maps() {
         let mut s = State::default();
         let b = box_with_parts(&mut s);

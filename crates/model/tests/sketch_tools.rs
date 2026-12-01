@@ -505,7 +505,7 @@ fn editing_each_fillet_from_twelve_to_eight_keeps_the_plate_sides_and_extruded_v
     // At 72 chords per full circle, a quarter uses 18 chords (19 when its computed
     // sweep rounds just above 90 degrees). Bound the mesh using the inscribed triangles.
     let meshed = |n: f64| (6000. - 4. * 64. + 2. * n * 64. * (PI / (2. * n)).sin()) * 10.;
-    let actual = volume(&d, body);
+    let actual = MeshEngine::mesh_only().build(&d.solid_of(body).unwrap()).unwrap().volume;
     assert!((meshed(18.) - 0.01..=meshed(19.) + 0.01).contains(&actual), "{actual}");
 }
 
@@ -825,7 +825,7 @@ fn sketch_buildability_reports_coincident_and_crossing_outlines_without_changing
         (rect(10., 0.), rect(20., 0.), Some("two outlines share a side")),
         (circle(10., 0.), circle(10. + 1.9999 * angle.cos(), 1.9999 * angle.sin()), Some("two outlines overlap")),
         (circle(10., 0.), circle(12., 0.), None),
-        (rect(10., 0.), circle(14., 0.), Some("the hole touches the edge")),
+        (rect(10., 0.), circle(14., 0.), Some("the hole only touches the plate's edge, which would leave a wall of no thickness. move it in, or let it cross the edge")),
     ] {
         let (mut d, s) = part();
         d.sketch_add(s, one).unwrap();
@@ -835,7 +835,7 @@ fn sketch_buildability_reports_coincident_and_crossing_outlines_without_changing
         let profile = d.profile_of(s).unwrap();
         assert_eq!(profile.overlap_reason().map(str::to_lowercase).as_deref(), warning);
         match warning {
-            Some(reason) => assert!(d.sketch_buildable(s).unwrap_err().contains(reason)),
+            Some(reason) => assert!(d.sketch_buildable(s).unwrap_err().to_lowercase().contains(reason)),
             None => d.sketch_buildable(s).unwrap(),
         }
         assert_eq!(d.revision(), rev);
@@ -884,4 +884,18 @@ fn reopening_a_self_touching_sketch_keeps_one_drawn_path_and_extrudes_both_lobes
     let f = d.extrude(s, 3.).unwrap();
     assert_eq!(d.volume_of(f), Some(12.));
     near(volume(&d, f), 12., 1e-8);
+}
+
+#[test]
+fn the_exact_rounded_plate_uses_four_quarter_circles_after_a_radius_edit() {
+    let (mut d,s)=plate();
+    for corner in [2,3,4,1] {
+        let arc=d.sketch_fillet(s,corner,12.).unwrap();
+        let dim=radius_dimension(&d,s,arc);
+        d.sketch_set_dimension(s,dim,8.).unwrap();
+    }
+    let id=d.extrude(s,10.).unwrap();
+    let mesh=MeshEngine::new().build(&d.solid_of(id).unwrap()).unwrap();
+    assert!(mesh.exact);
+    near(mesh.volume,10.*(6000.-(4.-PI)*64.),1e-4);
 }

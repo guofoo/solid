@@ -103,7 +103,7 @@ fn a_frustum_can_be_a_cylinder_or_a_pointed_cone() {
 
 #[test]
 fn mesh_volumes_are_within_one_percent_of_exact_volumes() {
-    let mut engine = MeshEngine::new();
+    let mut engine = MeshEngine::mesh_only();
     let frustum = Shape::Cone { radius: 4.0, top_radius: 8.0, height: 3.0 };
     for shape in KINDS.map(Shape::default_of).into_iter().chain([frustum]) {
         let mesh = engine.build(&shape.to_solid()).unwrap_or_else(|error| panic!("{shape:?} did not build: {error}"));
@@ -1318,4 +1318,12 @@ fn a_nested_cylinder_uses_world_ground_when_its_height_changes() {
     assert_eq!(doc.item(id).unwrap().position[1], 25.);
     assert!(doc.undo());
     assert_eq!(doc.item(id).unwrap().position[1], 10.);
+}
+
+#[test]
+fn exact_primitive_volumes_match_each_shapes_formula() {
+    for shape in KINDS.map(Shape::default_of).into_iter().chain([Shape::Cone {radius:4.,top_radius:8.,height:3.}]) {
+        let mesh=MeshEngine::new().build(&shape.to_solid()).unwrap();
+        assert!(mesh.exact && (mesh.volume-shape.volume()).abs()<shape.volume()*1e-6);
+    }
 }

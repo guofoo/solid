@@ -294,3 +294,24 @@ pub(crate) fn unit(v: V) -> Option<V> {
     let length = dot(v, v).sqrt();
     Some([v[0] / length, v[1] / length, v[2] / length])
 }
+
+impl Mesh {
+    /// Resolve a local pick when the display tessellation of the same body changes.
+    pub fn face_at(&self, point: crate::P3, normal: crate::P3) -> Option<u32> {
+        self.indices.chunks_exact(3).zip(&self.face_of).map(|(tri, &face)| {
+            let [a,b,c] = [tri[0],tri[1],tri[2]].map(|i|self.positions[i as usize].map(f64::from));
+            let p = makepad_csg_brep_model::query::on_triangle(point,a,b,c);
+            let d = sub(p,point);
+            let alignment = self.face_info[face as usize].normal.map_or(0., |n|dot(n,normal));
+            (dot(d,d),alignment,face)
+        }).min_by(|a,b|a.0.total_cmp(&b.0).then_with(||b.1.total_cmp(&a.1))).map(|hit|hit.2)
+    }
+
+    pub fn edge_at(&self, point: crate::P3) -> Option<u32> {
+        self.edges.iter().zip(&self.edge_of).map(|(ends,&id)| {
+            let [a,b]=ends.map(|p|p.map(f64::from));
+            let d=sub(makepad_csg_brep_model::query::on_segment(point,a,b),point);
+            (dot(d,d),id)
+        }).min_by(|a,b|a.0.total_cmp(&b.0)).map(|hit|hit.1)
+    }
+}

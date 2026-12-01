@@ -9,8 +9,10 @@ use makepad_csg_brep::math::Point3;
 use makepad_csg_brep::query::api_queries::{brep_bounding_box, brep_is_manifold_solid, edge_parameter_range};
 use makepad_csg_brep::topology::{edge, EdgeId, FaceId};
 
-/// Volume, area and centroid to this relative accuracy.
+/// General topology queries use relative accuracy.
 pub(crate) const ACCURACY: f64 = 1e-6;
+// Keep displayed third-decimal readings on the correct side of rounding boundaries.
+const DISPLAY_ACCURACY: f64 = 1e-9;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Measure {
@@ -36,7 +38,7 @@ pub(crate) fn centroid(k: &Kernel, b: &mut Body) -> Result<[f64; 3], BrepError> 
 pub(crate) fn volume_centre(k: &Kernel, b: &mut Body) -> Result<(f64, [f64; 3]), BrepError> {
     let store = AttributeStore::default();
     let attrs = PropertyAttributes { store: &store, key_of: &|_| ObjectKey(0) };
-    let mass = brep_mass_properties(k, b, ACCURACY, 1.0, Point3::ZERO, &attrs)?;
+    let mass = brep_mass_properties(k, b, DISPLAY_ACCURACY, 1.0, Point3::ZERO, &attrs)?;
     Ok((mass.properties.volume, arr(mass.centroid)))
 }
 
@@ -180,7 +182,7 @@ pub fn faces(k: &Kernel, b: &mut Body) -> Result<Vec<FaceInfo>, BrepError> {
     let ids = makepad_csg_brep::topology::brep::p1::faces(b, None)?;
     let mut out = Vec::with_capacity(ids.len());
     for id in ids {
-        let (area, centroid) = makepad_csg_brep::mass::integrator::properties::face_centroid(k, b, id, ACCURACY)?;
+        let (area, centroid) = makepad_csg_brep::mass::integrator::properties::face_centroid(k, b, id, DISPLAY_ACCURACY)?;
         let (kind, normal) = crate::tess::face_kind(k, b, id)?;
         out.push(FaceInfo { id, kind, area, centroid: arr(centroid), normal });
     }
@@ -228,7 +230,7 @@ pub fn on_segment(p: [f64; 3], a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
 }
 
 /// The point of triangle `abc` nearest `p` (by its Voronoi regions).
-fn on_triangle(p: [f64; 3], a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> [f64; 3] {
+pub fn on_triangle(p: [f64; 3], a: [f64; 3], b: [f64; 3], c: [f64; 3]) -> [f64; 3] {
     let sub = |x: [f64; 3], y: [f64; 3]| [x[0] - y[0], x[1] - y[1], x[2] - y[2]];
     let dot = |x: [f64; 3], y: [f64; 3]| x[0] * y[0] + x[1] * y[1] + x[2] * y[2];
     let at = |u: f64, w: f64| [0, 1, 2].map(|i| a[i] + (b[i] - a[i]) * u + (c[i] - a[i]) * w);

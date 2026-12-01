@@ -601,23 +601,99 @@ fn lofting_two_similar_rectangles_encloses_a_pyramidal_frustum() {
 #[test]
 fn a_display_job_publishes_its_preview_before_refining_after_quiet() {
     use std::time::{Duration, Instant};
-    let start=Instant::now();
-    let (tx, rx)=std::sync::mpsc::channel();
-    let worker=DisplayWorker::new(move || { let _=tx.send(()); });
-    worker.submit(Job { revision: 1, bodies:vec![(3,cylinder())] });
+    let start = Instant::now();
+    let (tx, rx) = std::sync::mpsc::channel();
+    let worker = DisplayWorker::new(move || {
+        let _ = tx.send(());
+    });
+    worker.submit(Job {
+        revision: 1,
+        bodies: vec![(3, cylinder())],
+    });
     rx.recv_timeout(Duration::from_secs(5)).unwrap();
-    let (preview, first)=worker.poll().unwrap();
+    let (preview, first) = worker.poll().unwrap();
     assert!(!first && !preview.bodies[0].1.as_ref().unwrap().exact);
-    worker.submit(Job { revision: 2, bodies:vec![(4,block())] });
-    let mut phases=Vec::new();
-    while phases.len()<2 {
+    worker.submit(Job {
+        revision: 2,
+        bodies: vec![(4, block())],
+    });
+    let mut phases = Vec::new();
+    while phases.len() < 2 {
         rx.recv_timeout(Duration::from_secs(5)).unwrap();
-        while let Some((reply,finalized))=worker.poll() {
-            assert_eq!(reply.revision,2);
-            assert_eq!(reply.bodies[0].1.as_ref().unwrap().exact,finalized);
+        while let Some((reply, finalized)) = worker.poll() {
+            assert_eq!(reply.revision, 2);
+            assert_eq!(reply.bodies[0].1.as_ref().unwrap().exact, finalized);
             phases.push(finalized);
         }
     }
-    assert_eq!(phases,[false,true]);
-    assert!(start.elapsed()>=Duration::from_millis(200));
+    assert_eq!(phases, [false, true]);
+    assert!(start.elapsed() >= Duration::from_millis(200));
+}
+
+#[test]
+fn a_drag_can_pause_without_starting_exact_work_and_a_crossing_hole_never_reports_a_preview_error()
+{
+    use std::time::Duration;
+    let (tx, rx) = std::sync::mpsc::channel();
+    let worker = DisplayWorker::new(move || {
+        let _ = tx.send(());
+    });
+    worker.set_dragging(true);
+    let notch = Solid::Extrude {
+        profile: Profile {
+            outlines: vec![
+                Outline::Rect {
+                    center: [0.; 2],
+                    size: [10.; 2],
+                },
+                Outline::Circle {
+                    center: [5., 0.],
+                    radius: 2.,
+                },
+            ],
+        },
+        plane: Plane::Xy,
+        height: 3.,
+        both: false,
+    };
+    worker.submit(Job {
+        revision: 1,
+        bodies: vec![(1, notch)],
+    });
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    let (preview, final_answer) = worker.poll().unwrap();
+    assert!(!final_answer && preview.bodies.is_empty());
+    assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
+    worker.set_dragging(false);
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    let (finalized, final_answer) = worker.poll().unwrap();
+    assert!(final_answer && finalized.bodies[0].1.as_ref().unwrap().exact);
+}
+
+#[test]
+fn an_unsupported_recipe_keeps_the_same_preview_allocation_when_it_becomes_final() {
+    use std::time::Duration;
+    let (tx, rx) = std::sync::mpsc::channel();
+    let worker = DisplayWorker::new(move || {
+        let _ = tx.send(());
+    });
+    let body = Solid::Boolean {
+        mode: BoolMode::Union,
+        a: block().into(),
+        tools: vec![placed(Solid::Sphere { radius: 2. }, [20., 0., 0.])],
+    };
+    worker.submit(Job {
+        revision: 1,
+        bodies: vec![(1, body)],
+    });
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    let (p, done) = worker.poll().unwrap();
+    assert!(!done);
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    let (r, done) = worker.poll().unwrap();
+    assert!(done);
+    assert!(std::sync::Arc::ptr_eq(
+        p.bodies[0].1.as_ref().unwrap(),
+        r.bodies[0].1.as_ref().unwrap()
+    ));
 }

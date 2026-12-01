@@ -471,7 +471,9 @@ fn the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_ch
     let boss = s.selection[0];
     apply_field(&mut s.doc, boss, Field::Size(0), "20");
     apply_field(&mut s.doc, boss, Field::Size(1), "5");
-    near(volume(&s, boss), 5240.3);
+    near(MeshEngine::mesh_only().build(&s.doc.solid_of(boss).unwrap()).unwrap().volume, 5240.3);
+    let t = 10. - 20. * 5_f64.to_radians().tan();
+    near(volume(&s, boss), std::f64::consts::PI * 20. * (100. + 10. * t + t*t) / 3.);
 
     s.selection = vec![path];
     s.edit_sketch();

@@ -28,6 +28,7 @@ type PickKey = ([u64; 3], [u64; 3]);
 /// Backend on makepad-csg-graph (triangle meshes).
 pub struct MeshEngine {
     exact: Option<crate::exact::Exact>,
+    preview_first: bool,
     evaluator: csg::Evaluator,
     /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
     meshes: HashMap<(csg::Key, Vec<PickKey>), (Arc<Mesh>, u64)>,
@@ -41,6 +42,9 @@ pub struct MeshEngine {
 impl MeshEngine {
     /// Build only with the historical mesh evaluator.
     pub fn mesh_only() -> Self { Self { exact: None, ..Self::new() } }
+
+    /// For feature commands that need a usable body before committing the edit.
+    pub fn for_command() -> Self { Self { preview_first: true, ..Self::new() } }
 
     /// Reuse the preview on unsupported geometry or a deadline. Never rebuild it here.
     fn exact_mesh(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Option<Arc<Mesh>>,BuildError> {
@@ -64,6 +68,7 @@ impl MeshEngine {
     pub fn new() -> MeshEngine {
         MeshEngine {
             exact: crate::exact::enabled().then(crate::exact::Exact::default),
+            preview_first: false,
             evaluator: evaluator(),
             meshes: HashMap::new(),
             asked: HashSet::new(),
@@ -92,9 +97,11 @@ impl Engine for MeshEngine {
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
-        if let Some(mesh) = self.exact_mesh(solid, stop)? {
-            trace(&mesh, started);
-            return Ok(mesh);
+        if !self.preview_first {
+            if let Some(mesh) = self.exact_mesh(solid, stop)? {
+                trace(&mesh, started);
+                return Ok(mesh);
+            }
         }
         let built = guarded(|| {
             let mut graph = csg::Graph::new();
@@ -121,6 +128,7 @@ impl Engine for MeshEngine {
         });
         match built {
             Ok(mesh) => { trace(&mesh, started); Ok(mesh) },
+            Err(Failed::Error(error)) if self.preview_first => self.refine(solid, Err(error), stop),
             Err(Failed::Error(error)) => Err(error),
             Err(Failed::Panic(error)) => {
                 // The kernel stopped half way: do not trust what it left behind.
