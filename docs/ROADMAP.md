@@ -3,9 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-01): v0.1 to v0.5 and v0.7 to v0.12 are done and tagged, with fix releases up to
-v0.10.6. The owner approved the restored kernel for v0.6 and the "first feedback" list. In work,
-side by side: v0.6 "Exact" and the toolbar icons.**
+**Status (2026-12-01): v0.1 to v0.5 and v0.7 to v0.13 are done and tagged, with fix releases up to
+v0.12.1. The "first feedback" list is done. In work: v0.6 "Exact", on the kernel the owner
+approved.**
 
 ## How this roadmap works
 
@@ -198,6 +198,14 @@ Demo script: a sketch on the top face of a plate with a hole, its circle exactly
 the sketch's dimensions with their lines and arrows; the six views; the section plane dragged
 through the part; the height of a boss measured from a point on it to the plate's face.
 
+### v0.13 "Icons"
+
+Timebox: half a day. Done on 2026-12-01. Judged by eye on grabbed frames; every demo script
+still passes.
+
+- Every toolbar button has an icon over its name: 31 from the old project's set, 39 drawn to
+  match. The toolbar keeps its height.
+
 ## Next
 
 The "first feedback" list (what two engineers looked for and did not find when they used v0.10
@@ -222,7 +230,6 @@ plate with a hole on its edge; the README tour's part edited with its fillet sta
 
 ### Then
 
-- **Icons** on the toolbar (the old project has 103 of its own to borrow).
 - **"Exchange"**: STEP export with our own writer, then import. No candidate kernel has it.
 
 ## Later (pulled in by demand, order not fixed)
