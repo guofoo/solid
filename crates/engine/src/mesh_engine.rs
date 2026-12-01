@@ -34,8 +34,14 @@ pub struct MeshEngine {
 impl MeshEngine {
     /// An engine with nothing built yet.
     pub fn new() -> MeshEngine {
-        MeshEngine { evaluator: csg::Evaluator::new(), meshes: HashMap::new(), asked: HashSet::new(), batch: 0 }
+        MeshEngine { evaluator: evaluator(), meshes: HashMap::new(), asked: HashSet::new(), batch: 0 }
     }
+}
+
+fn evaluator() -> csg::Evaluator {
+    let mut evaluator = csg::Evaluator::new();
+    evaluator.tolerance = crate::sketch::tolerance();
+    evaluator
 }
 
 impl Default for MeshEngine {
@@ -54,9 +60,9 @@ impl Engine for MeshEngine {
             *asked = self.batch;
             return Ok(mesh.clone());
         }
-        let evaluator = &mut self.evaluator;
+        let kernel = &mut self.evaluator;
         let built = guarded(|| {
-            let triangles = evaluator.mesh(&graph, root, None).map_err(|failure| build_error(&graph, failure))?;
+            let triangles = kernel.mesh(&graph, root, None).map_err(|failure| build_error(&graph, failure))?;
             display_mesh(&triangles)
         });
         match built {
@@ -68,7 +74,7 @@ impl Engine for MeshEngine {
             Err(Failed::Error(error)) => Err(error),
             Err(Failed::Panic(error)) => {
                 // The kernel stopped half way: do not trust what it left behind.
-                self.evaluator = csg::Evaluator::new();
+                self.evaluator = evaluator();
                 Err(error)
             }
         }
@@ -151,6 +157,37 @@ fn lower(graph: &mut csg::Graph, solid: &Solid) -> Result<csg::NodeId, BuildErro
                 return Err(BuildError::new(format!("the torus tube radius ({tube}) must be smaller than the torus radius ({radius})")));
             }
             csg::Op::Torus { radius: *radius, tube: *tube, segments: ROUND_SEGMENTS, sides: CROSS_SEGMENTS }
+        }
+        Solid::Extrude { profile, plane, height, both } => {
+            if !height.is_finite() || *height == 0.0 {
+                return Err(BuildError::new("extrusion height must be finite and nonzero"));
+            }
+            let extrude = csg::Op::Extrude { sketch: profile.sketch()?, plane: plane.kernel(), height: height.abs(), both: *both, draft: 0.0 };
+            if *height < 0.0 && !both {
+                let source = graph.push(extrude).map_err(BuildError::new)?;
+                let at = crate::plane_axes(*plane).2.map(|n| n * height);
+                csg::Op::Transform { source, at, rotate: [0.0; 3], scale: [1.0; 3] }
+            } else {
+                extrude
+            }
+        }
+        Solid::Revolve { profile, plane, angle } => {
+            if !angle.is_finite() || *angle <= 0. || *angle > 360. {
+                return Err(BuildError::new("revolve angle must be greater than zero and at most 360 degrees"));
+            }
+            let sketch = profile.sketch()?;
+            if profile.outlines.iter().any(|o| o.bounds()[0][0] < 0.) {
+                return Err(BuildError::new("the entire revolve profile must lie at u >= 0 in its sketch plane"));
+            }
+            let revolve = csg::Op::Revolve { sketch, angle: *angle };
+            // Map kernel X,Y,Z onto the sketch's u,v,normal after revolving about kernel Y.
+            let rotate = match plane {
+                crate::Plane::Xy => return graph.push(revolve).map_err(BuildError::new),
+                crate::Plane::Xz => [-90., 0., 0.],
+                crate::Plane::Yz => [0., -90., 0.],
+            };
+            let source = graph.push(revolve).map_err(BuildError::new)?;
+            csg::Op::Transform { source, at: [0.; 3], rotate, scale: [1.; 3] }
         }
         Solid::Placed { solid, position, rotation } => {
             for (axis, (at, turn)) in ["X", "Y", "Z"].iter().zip(position.iter().zip(rotation)) {

@@ -1,6 +1,6 @@
 //! solid-model: the document.
 //!
-//! A [`Document`] is an ordered list of [`Item`]s. Each item is a primitive or a combination, with
+//! A [`Document`] is an ordered list of [`Item`]s. Each item has geometry, with
 //! a placement, a name, a colour and a visible flag. Every edit goes through a `Document` method,
 //! so undo and redo are automatic. Documents save to and open from versioned JSON.
 //!
@@ -16,5 +16,5 @@ mod shape;
 #[cfg(test)]
 mod tests;
 
-pub use document::{CombineMode, Document, Item, ItemId, Kind};
+pub use document::{CombineMode, Document, Item, ItemId, Kind, OutlineId, Sketch};
 pub use shape::{Shape, ShapeKind};

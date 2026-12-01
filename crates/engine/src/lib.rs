@@ -11,6 +11,7 @@
 
 mod display;
 mod mesh_engine;
+mod sketch;
 mod stl;
 mod worker;
 
@@ -18,6 +19,7 @@ mod worker;
 mod tests;
 
 pub use mesh_engine::{placement_matrix, MeshEngine};
+pub use sketch::{plane_axes, sketch_mesh, Outline, Plane, Profile, Segment, SketchMesh, P2};
 pub use stl::write_stl;
 pub use worker::{Built, Job, Worker};
 
@@ -37,6 +39,10 @@ pub enum Solid {
     Sphere { radius: f64 },
     /// A torus in the XZ plane: `radius` from its centre to the middle of the tube, `tube` the tube's radius.
     Torus { radius: f64, tube: f64 },
+    /// Extrudes along the plane normal, centred on the plane when `both` is set.
+    Extrude { profile: Profile, plane: Plane, height: f64, both: bool },
+    /// Revolves about the plane's v axis by an angle in (0, 360] degrees.
+    Revolve { profile: Profile, plane: Plane, angle: f64 },
     /// `solid` rotated about X, then Y, then Z (degrees), then moved by `position`.
     Placed { solid: Box<Solid>, position: P3, rotation: P3 },
     /// `a` combined with every tool in order.
