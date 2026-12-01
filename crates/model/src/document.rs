@@ -2,11 +2,13 @@
 
 mod sketch;
 mod finish;
+mod patterns;
+pub use patterns::{Axis, PatternKind};
 pub use sketch::{OutlineId, Sketch};
 pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 
 use crate::shape::{Shape, ShapeKind};
-use solid_engine::{placement_matrix, BoolMode, FacePick, Solid};
+use solid_engine::{placement_matrix, BoolMode, FacePick, Plane3, Solid};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -43,6 +45,8 @@ pub enum Kind {
     Chamfer { source: ItemId, size: f64, edges: Vec<[f64; 3]> },
     Shell { source: ItemId, thickness: f64, open: Option<FacePick> },
     Hole { source: ItemId, diameter: f64, depth: Option<f64>, at: FacePick },
+    Pattern { source: ItemId, pattern: PatternKind },
+    Mirror { source: ItemId, plane: Plane3, offset: f64, keep: bool },
     /// The first input is the base. The others are applied to it in order.
     Combine { mode: CombineMode, inputs: Vec<ItemId> },
 }
@@ -95,7 +99,9 @@ impl Item {
             Kind::Fillet { source, .. }
             | Kind::Chamfer { source, .. }
             | Kind::Shell { source, .. }
-            | Kind::Hole { source, .. } => std::slice::from_mut(source),
+            | Kind::Hole { source, .. }
+            | Kind::Pattern { source, .. }
+            | Kind::Mirror { source, .. } => std::slice::from_mut(source),
             Kind::Shape(_) | Kind::Sketch(_) => &mut [],
         }
     }
@@ -108,7 +114,9 @@ impl Item {
             Kind::Fillet { source, .. }
             | Kind::Chamfer { source, .. }
             | Kind::Shell { source, .. }
-            | Kind::Hole { source, .. } => std::slice::from_ref(source),
+            | Kind::Hole { source, .. }
+            | Kind::Pattern { source, .. }
+            | Kind::Mirror { source, .. } => std::slice::from_ref(source),
         }
     }
 }
@@ -248,7 +256,9 @@ impl Document {
             Kind::Fillet { source, .. }
             | Kind::Chamfer { source, .. }
             | Kind::Shell { source, .. }
-            | Kind::Hole { source, .. } => {
+            | Kind::Hole { source, .. }
+            | Kind::Pattern { source, .. }
+            | Kind::Mirror { source, .. } => {
                 let input = self.item(*source)?;
                 let body = input.place(self.solid(input)?);
                 if item.suppressed {
@@ -414,6 +424,8 @@ impl Document {
                 Kind::Chamfer { .. } => "Chamfer",
                 Kind::Shell { .. } => "Shell",
                 Kind::Hole { .. } => "Hole",
+                Kind::Pattern { .. } => "Pattern",
+                Kind::Mirror { .. } => "Mirror",
                 Kind::Shape(shape) => shape.kind_name(),
                 Kind::Sketch(_) => "Sketch",
                 Kind::Extrude { .. } => "Extrude",
@@ -605,6 +617,14 @@ impl Document {
             | Kind::Hole { source, .. } => {
                 self.placed_bounds(self.item(*source).expect("a modifier owns its source"))
             }
+            Kind::Pattern { source, pattern } => {
+                let bounds = self.placed_bounds(self.item(*source).expect("a pattern owns its source"));
+                if item.suppressed { bounds } else { pattern.bounds(bounds) }
+            }
+            Kind::Mirror { source, plane, offset, keep } => {
+                let bounds = self.placed_bounds(self.item(*source).expect("a mirror owns its source"));
+                if item.suppressed { bounds } else { patterns::mirror_bounds(bounds, *plane, *offset, *keep) }
+            }
             Kind::Combine { mode, .. } => {
                 let mut inputs = self.inputs_of(item.id).into_iter();
                 // A cut or intersection cannot extend beyond its base.
@@ -621,12 +641,12 @@ impl Document {
                 bounds
             }
         };
-        transform_bounds(item, bounds)
+        transform_bounds(item.position, item.rotation, bounds)
     }
 }
 
-fn transform_bounds(item: &Item, [min, max]: [[f64; 3]; 2]) -> [[f64; 3]; 2] {
-    let placement = placement_matrix(item.position, item.rotation);
+fn transform_bounds(position: [f64; 3], rotation: [f64; 3], [min, max]: [[f64; 3]; 2]) -> [[f64; 3]; 2] {
+    let placement = placement_matrix(position, rotation);
     let side = |positive: [f64; 3], negative: [f64; 3]| {
         placement.map(|row| {
             let extent = (0..3)

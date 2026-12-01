@@ -128,6 +128,7 @@ impl State {
                 Command::Add(_)
                     | Command::Combine(_)
                     | Command::Finish(_)
+                    | Command::Pattern(_)
                     | Command::Sketch(SketchCommand::Feature(_))
                     | Command::Sketch(SketchCommand::New(_))
                     | Command::Sketch(SketchCommand::Edit)

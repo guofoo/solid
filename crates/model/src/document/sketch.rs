@@ -391,6 +391,6 @@ impl Document {
         if sketch.outlines.is_empty() {
             return [item.position; 2];
         }
-        transform_bounds(item, [min, max])
+        transform_bounds(item.position, item.rotation, [min, max])
     }
 }

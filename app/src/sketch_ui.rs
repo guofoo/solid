@@ -284,6 +284,7 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
             ("Diameter", show_number(*diameter)),
             ("Depth", depth.map(show_number).unwrap_or_else(|| "through".into())),
         ],
+        Kind::Pattern { .. } | Kind::Mirror { .. } => super::patterns::params(&item.kind),
         Kind::Extrude { height, .. } => vec![("Height", show_number(*height))],
         Kind::Revolve { angle, .. } => vec![("Angle", show_number(*angle))],
         _ => Vec::new(),
