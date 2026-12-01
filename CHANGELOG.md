@@ -2,6 +2,62 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.2 "Combine" (2026-11-30)
+
+The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.2.sh` makes a plate
+with four holes, changes a hole, exports STL and reopens the file on a hidden window (three runs
+in a row). `demos/v0.1.sh` and `demos/v0.1.1-checks.sh` still pass.
+
+**What you can now do**
+- Select two or more bodies and choose Union, Cut or Intersect from the toolbar. The first body
+  you pick is the base: Cut takes the others away from it. The result is one item, selected,
+  and the status bar says what was made ("Cut 1: Box 1 minus 4 bodies").
+- See the result in the object list with its inputs indented under it, as deep as you nest
+  them (a union of combinations shows three levels). Only the top item of each tree has a
+  visibility box.
+- Click an input in the list to edit it: its own name, sizes, position and rotation (headed
+  "Position in Cut 1"), and the result rebuilds. Its result is highlighted in the view; it has no
+  handles of its own, and a drag moves only the top items you selected.
+- Read a combination's size and volume in the properties panel ("40 x 5 x 30 mm, about 5435
+  mm3"), from the built body.
+- See at once when a combination cannot be built (an intersection of bodies that do not touch):
+  it is not drawn, its row reads "Intersect 1 (failed)", and the status bar says why. An edit or
+  Undo that makes it buildable again brings it back.
+- Delete an input (the combination keeps its other bodies), or a whole combination. The app
+  refuses, and says why, to delete the base of a combination on its own or to leave a
+  combination with fewer than two bodies.
+- Duplicate a whole combination. Undo and redo all of the above, and save and reopen it; v0.1
+  files still open.
+- Export the visible bodies as a binary STL file with the Export STL button, or without a window:
+  `solid --export-stl part.stl part.solid` (prints `Exported N bodies, T triangles to <path>`;
+  exit 1 with one line of explanation when a body cannot be built or a file cannot be read or
+  written).
+
+**Known problems**
+
+This list replaces the one under v0.1.1.
+- The Export STL button has not been tried on the running app: it opens the macOS save dialog,
+  which a scripted run must not raise. The demo exports through the command line, which shares
+  the code that turns the bodies into STL.
+- A combination's handles sit at its own origin, which is where the world origin was when it was
+  made, not at the body: a union of a cylinder and a cone beside a box shows its arrows inside
+  the box. By the code, a ring then turns it about that point too (not tried on the window).
+- Duplicating a combination copies its inputs under their old names, so the list then shows two
+  "Cylinder 1" rows (the copied combination itself is called "... copy").
+- Choosing Union, Cut or Intersect with one top item and an input selected says "Select two or
+  more bodies", although two are selected: inputs do not count.
+- A path on the command line that is not valid Unicode makes the app stop at start-up (exit 101),
+  inside Makepad's own start-up code, before Solid runs.
+- Open and Save read and write files on the UI thread. A slow volume or a large file can pause
+  the window.
+- Selection is outside undo history: Undo after Delete brings the bodies back unselected.
+- Not yet tried on the running app: Open, Save As, and Save of a document that has never been
+  saved, which use the macOS file dialogs (also Cmd-O and Cmd-Shift-S), and the "click again"
+  guard of Open. The demo scripts reopen a file by starting the app with it, which opens it
+  through the same code.
+- The thin world axis lines look dotted where they cross the grid lines, and grow wider very
+  near the camera.
+
 ## v0.1.1 (2026-11-30): fixes from the code review
 
 The fixes for what the code review of v0.1 found. `demos/v0.1.sh` still passes (three runs in a
