@@ -197,7 +197,7 @@ impl State {
         let need = "Pick edges on one body, or select the body for all sharp edges. Choose a body that is not part of another";
         let body = match (self.picks.first(), self.selection.as_slice()) {
             (Some(p), _) => p.body,
-            (None, [body]) => *body,
+            (None, [body]) if !self.part_owners.contains(body) => *body,
             _ => return Err(need.into()),
         };
         if self.doc.parent_of(body).is_some() || !self.doc.item(body).is_some_and(|i| i.is_body()) {

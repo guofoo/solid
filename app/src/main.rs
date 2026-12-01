@@ -431,6 +431,8 @@ struct State {
     picks: Vec<PickedPart>,
     /// Changes on an explicit selection, independently of passive topology rebinding.
     pick_intent: u64,
+    /// Root selections made through a subpart do not request an all-edge modifier.
+    part_owners: std::collections::HashSet<ItemId>,
     editor: Option<Editor>,
     show_marks: bool,
     tool: Tool,
@@ -499,6 +501,7 @@ impl State {
     fn clear_builds(&mut self) {
         self.bodies.clear();
         self.picks.clear();
+        self.part_owners.clear();
         self.clear_measurement();
         self.section = Default::default();
         self.nested_measures.clear();
@@ -543,6 +546,7 @@ impl State {
     fn retain_visible_selection(&mut self) {
         self.selection
             .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
+        self.part_owners.retain(|id| self.selection.contains(id));
         self.picks.retain(|p| self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
     }
 
@@ -573,6 +577,7 @@ impl State {
 
     fn select_all(&mut self) {
         self.pick_intent += 1;
+        self.part_owners.clear();
         self.selection = self.doc.roots().into_iter().filter(|i| i.visible || !i.is_body()).map(|i| i.id).collect();
     }
 
@@ -650,6 +655,7 @@ impl Default for State {
             selection: Vec::new(),
             picks: Vec::new(),
             pick_intent: 0,
+            part_owners: Default::default(),
             editor: None,
             show_marks: true,
             tool: Tool::Select,
@@ -1116,7 +1122,6 @@ impl App {
             }
         }
         let had_measure = !matches!(self.s.measurement, measurement::Measurement::Empty);
-        let previous_selection = self.s.selection.clone();
         let mut failures = Vec::new();
         let mut changed = false;
         let mut scene_changed = false;
@@ -1178,7 +1183,6 @@ impl App {
             if had_measure && matches!(self.s.measurement, measurement::Measurement::Empty) {
                 self.refresh_measure_overlay(cx);
             }
-            if self.s.selection != previous_selection { self.refresh_panels(cx); }
             // A worker can finish while someone is typing. Update only its read-only outputs.
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
             self.refresh_measure(cx);
@@ -1401,6 +1405,8 @@ impl App {
             None
         };
         self.s.pick_intent += 1;
+        if !additive { self.s.part_owners.clear(); }
+        else if let Some(id) = id { self.s.part_owners.remove(&id); }
         let selection = &mut self.s.selection;
         match (id, additive) {
             (Some(id), true) => {

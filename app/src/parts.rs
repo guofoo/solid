@@ -37,9 +37,7 @@ impl ReboundPicks {
             } else { false }
         });
         if lost {
-            if !state.picks.iter().any(|p| p.body == id) {
-                state.selection.retain(|&body| body != id);
-            }
+            state.part_owners.insert(id);
             return Some("The updated body no longer contains a picked part. Pick it again".into());
         }
         None
@@ -65,12 +63,14 @@ impl State {
         }
         if !additive {
             self.selection.clear();
+            self.part_owners.clear();
             self.picks.clear();
         } else if let Some(i) = self.picks.iter().position(|p| (p.body, p.part) == (hit.body, hit.part)) {
             self.picks.remove(i);
             return self.selection_status();
         }
         if !self.selection.contains(&hit.body) {
+            self.part_owners.insert(hit.body);
             self.selection.push(hit.body);
         }
         self.picks.push(hit);
@@ -396,4 +396,21 @@ fn a_face_that_disappears_does_not_rebind_to_a_distant_surface() {
     let notice = s.accept_body(id, Ok(make(4.)));
     assert!(s.picks.is_empty(), "picked face jumped to another surface");
     assert!(notice.is_some());
+}
+
+#[cfg(test)]
+#[test]
+fn clearing_the_last_part_only_allows_all_edges_after_an_explicit_body_pick() {
+    use solid_engine::Engine;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    app.s.accept_body(id, MeshEngine::new().build(&app.s.doc.solid_of(id).unwrap()));
+    let hit = PickedPart { body: id, part: Part::Edge(0), point: [0.; 3], normal: [0.; 3] };
+    for toggle in [true, false] {
+        app.s.pick_part(Some(hit), false);
+        if toggle { app.s.pick_part(Some(hit), true); } else { app.s.choose_tool(Tool::Move); }
+        assert!(app.s.modifier_job(Finish::Fillet).is_err(), "cleared part widened the recipe");
+        app.pick(&mut cx, Some(id), false);
+        assert!(app.s.modifier_job(Finish::Fillet).is_ok());
+    }
 }
