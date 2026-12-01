@@ -49,13 +49,13 @@ impl Exact {
         if steps.iter().any(|s| worker.note(s.key).is_some()) {
             return Err(BuildError::new("Exact body failed validation."));
         }
-        let mass = worker.measure(steps.clone())?;
+        let properties = worker.display_properties(steps, stop)?;
         check_cancelled(stop)?;
-        let centre = worker.centroid(steps.clone())?;
-        check_cancelled(stop)?;
-        let (edges, faces) = worker.entities(steps)?;
-        check_cancelled(stop)?;
-        if !(mass.volume.is_finite() && mass.volume > 0. && mass.area.is_finite() && mass.area > 0.)
+        let area: f64 = properties.faces.iter().map(|face| face.size).sum();
+        let (lo, hi) = properties.bounds;
+        let volume = properties.volume;
+        let centre = properties.centre;
+        if !(volume.is_finite() && volume > 0. && area.is_finite() && area > 0.)
             || !centre.into_iter().all(f64::is_finite)
         {
             return Err(BuildError::new("Invalid exact mass properties."));
@@ -65,17 +65,17 @@ impl Exact {
             return Err(BuildError::new("Exact tessellation lost a display facet."));
         }
         if (0..3).any(|i| {
-            (f64::from(mesh.min[i]) - mass.min[i]).abs() > recipe::CHORD * 2.
-                || (f64::from(mesh.max[i]) - mass.max[i]).abs() > recipe::CHORD * 2.
+            (f64::from(mesh.min[i]) - lo[i]).abs() > recipe::CHORD * 2.
+                || (f64::from(mesh.max[i]) - hi[i]).abs() > recipe::CHORD * 2.
         }) {
             return Err(BuildError::new(
                 "Exact tessellation misses the body's bounds.",
             ));
         }
-        mesh.min = mass.min.map(|v| v as f32);
-        mesh.max = mass.max.map(|v| v as f32);
+        mesh.min = lo.map(|v| v as f32);
+        mesh.max = hi.map(|v| v as f32);
         let mut ids = HashMap::new();
-        for face in faces {
+        for face in properties.faces {
             ids.insert(face.id, mesh.face_info.len() as u32);
             mesh.face_info.push(FaceInfo {
                 area: face.size,
@@ -106,7 +106,7 @@ impl Exact {
         if found.contains(&false) {
             return Err(BuildError::new("An exact face has no triangles."));
         }
-        for edge in edges
+        for edge in properties.edges
             .iter()
             .filter(|e| !e.smooth && e.faces.len() == 2 && e.faces[0] != e.faces[1])
         {
@@ -126,8 +126,8 @@ impl Exact {
                     .is_some_and(|(p, q)| p.iter().zip(q).all(|(x, y)| (x - y).abs() <= 1e-8)),
             });
         }
-        mesh.volume = mass.volume;
-        mesh.area = mass.area;
+        mesh.volume = volume;
+        mesh.area = area;
         mesh.centre = centre;
         let mesh = Arc::new(mesh);
         self.meshes.insert(key, (mesh.clone(), batch));

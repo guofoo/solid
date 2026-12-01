@@ -104,7 +104,9 @@ fn sample_params(k: &Kernel, curve: &Curve, lo: f64, hi: f64, chord: f64) -> Res
         let q3 = c.evaluate_point(k, 0.5 * (tm + t1))?;
         let far = dev(a, b, m).max(dev(a, b, q1)).max(dev(a, b, q3));
         // A closed edge starts and ends at one point: it must split at the top.
-        if depth < MAX_DEPTH && (far > chord || (depth == 0 && dist3(a, b) < COLLAPSED)) {
+        // Preserve the five-degree angular resolution of the CAD display on small radii.
+        let angular_chord = (dist3(a, b) * (0.5 * (1.25_f64.to_radians()).tan())).max(COLLAPSED);
+        if depth < MAX_DEPTH && (far > chord.min(angular_chord) || (depth == 0 && dist3(a, b) < COLLAPSED)) {
             split(k, c, t0, a, tm, m, chord, depth + 1, out)?;
             out.push(tm);
             split(k, c, tm, m, t1, b, chord, depth + 1, out)?;

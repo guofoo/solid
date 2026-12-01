@@ -41,7 +41,7 @@ fn unsupported() -> BuildError {
 
 pub(super) fn lower(
     graph: &mut Graph,
-    worker: &dyn BrepEngine,
+    worker: &makepad_csg_brep_model::engine::Engine,
     solid: &Solid,
     stop: &dyn Fn() -> bool,
     depth: usize,
@@ -172,9 +172,14 @@ pub(super) fn lower(
             size,
             ref edges,
         } if valid(size) && edges.iter().flatten().all(|x| x.is_finite()) => {
+            // On a re-entrant boss root the kernel can accept a setback through
+            // the plate floor. Keep the existing material-clearance check there.
+            if matches!(unplaced(body), Solid::Boolean {mode: BoolMode::Union,..}) {
+                return Err(unsupported());
+            }
             let source = child(graph, body)?;
             if edges.is_empty() && !matches!(unplaced(body), Solid::Box { .. }) {
-                let (sharp, _) = worker.entities(g::eval::brep_steps(graph, source))?;
+                let (sharp, _) = worker.entities_cancellable(g::eval::brep_steps(graph, source), Some(stop))?;
                 if sharp.iter().filter(|e| !e.smooth).count() > makepad_csg_cad::edges::MAX_EDGES {
                     return Err(unsupported());
                 }
@@ -213,7 +218,7 @@ pub(super) fn lower(
             thickness,
             open,
         } if valid(thickness) => {
-            if !matches!(solid.as_ref(), Solid::Box { .. } | Solid::Cylinder { .. }) {
+            if !matches!(unplaced(solid), Solid::Box { .. } | Solid::Cylinder { .. }) {
                 return Err(unsupported());
             }
             let source = child(graph, solid)?;
@@ -223,7 +228,7 @@ pub(super) fn lower(
                 let mesh = worker.mesh(steps.clone(), CHORD, Some(stop))?;
                 let (tri, _) = crate::finish::outer_face(&mesh, p.point, n)?;
                 check_cancelled(stop)?;
-                let (_, faces) = worker.entities(steps)?;
+                let (_, faces) = worker.entities_cancellable(steps, Some(stop))?;
                 let f = faces
                     .iter()
                     .find(|f| f.id == mesh.tag(tri))

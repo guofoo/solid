@@ -30,9 +30,14 @@ pub(crate) fn bounds(k: &Kernel, b: &mut Body) -> Result<([f64; 3], [f64; 3]), B
 }
 
 pub(crate) fn centroid(k: &Kernel, b: &mut Body) -> Result<[f64; 3], BrepError> {
+    Ok(volume_centre(k, b)?.1)
+}
+
+pub(crate) fn volume_centre(k: &Kernel, b: &mut Body) -> Result<(f64, [f64; 3]), BrepError> {
     let store = AttributeStore::default();
     let attrs = PropertyAttributes { store: &store, key_of: &|_| ObjectKey(0) };
-    Ok(arr(brep_mass_properties(k, b, ACCURACY, 1.0, Point3::ZERO, &attrs)?.centroid))
+    let mass = brep_mass_properties(k, b, ACCURACY, 1.0, Point3::ZERO, &attrs)?;
+    Ok((mass.properties.volume, arr(mass.centroid)))
 }
 
 /// Exact volume, area, centroid and bounds (mm³, mm², mm).

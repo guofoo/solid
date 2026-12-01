@@ -62,7 +62,17 @@ const AT_CHORD: f64 = 0.05;
 /// The chord of the mesh a split plans its pins on (mm): their room to a tenth of a millimetre.
 const SPLIT_CHORD: f64 = 0.1;
 
+/// Worker-owned geometry queried in one read, without tracing face names through history.
+pub struct DisplayProperties {
+    pub volume: f64,
+    pub centre: [f64; 3],
+    pub bounds: ([f64; 3], [f64; 3]),
+    pub edges: Vec<BrepEntity>,
+    pub faces: Vec<BrepEntity>,
+}
+
 enum Want {
+    Display,
     Mesh(f64),
     Bounds,
     Centroid,
@@ -72,6 +82,7 @@ enum Want {
 }
 
 enum Answer {
+    Display(DisplayProperties),
     Mesh(Arc<TriMesh>),
     Bounds([f64; 3], [f64; 3]),
     Centroid([f64; 3]),
@@ -160,6 +171,20 @@ impl Shared {
 }
 
 impl Engine {
+    pub fn entities_cancellable(&self, steps: Vec<BrepStep>, cancelled: Option<&dyn Fn() -> bool>) -> Result<(Vec<BrepEntity>, Vec<BrepEntity>), BrepFailure> {
+        match self.ask(steps, Want::Entities, cancelled)? {
+            Answer::Entities(e, f) => Ok((e, f)),
+            _ => Err(gone()),
+        }
+    }
+
+    pub fn display_properties(&self, steps: Vec<BrepStep>, cancelled: &dyn Fn() -> bool) -> Result<DisplayProperties, BrepFailure> {
+        match self.ask(steps, Want::Display, Some(cancelled))? {
+            Answer::Display(properties) => Ok(properties),
+            _ => Err(gone()),
+        }
+    }
+
     fn send(&self, job: Job) -> Result<(), String> {
         let jobs = self.jobs.get_or_init(|| {
             let (tx, rx) = channel::<Job>();
@@ -261,10 +286,7 @@ impl BrepEngine for Engine {
         }
     }
     fn entities(&self, steps: Vec<BrepStep>) -> Result<(Vec<BrepEntity>, Vec<BrepEntity>), BrepFailure> {
-        match self.ask(steps, Want::Entities, None)? {
-            Answer::Entities(e, f) => Ok((e, f)),
-            _ => Err(gone()),
-        }
+        self.entities_cancellable(steps, None)
     }
     fn at(&self, steps: Vec<BrepStep>, p: [f64; 3], reach: f64) -> Result<BrepAt, BrepFailure> {
         match self.ask(steps, Want::At(p, reach), None)? {
@@ -605,7 +627,7 @@ impl Worker {
                     return Ok(Answer::Mesh(m.0.clone()));
                 }
             }
-            Want::Bounds | Want::Centroid => {}
+            Want::Display | Want::Bounds | Want::Centroid => {}
             Want::Measure => {
                 if let Some(m) = kept.measure {
                     return Ok(Answer::Measure(m));
@@ -637,6 +659,13 @@ impl Worker {
             }
         };
         let answer = match want {
+            Want::Display => {
+                let (volume, centre) = query::volume_centre(k, copy)?;
+                makepad_csg_brep::limits::probe();
+                let bounds = query::bounds(k, copy)?;
+                let (edges, faces) = entities_of(k, copy, &kept.body, None)?;
+                Answer::Display(DisplayProperties { volume, centre, bounds, edges, faces })
+            }
             Want::Mesh(chord) => {
                 if let Some(job) = &job {
                     job.stage("meshing", None, None);
