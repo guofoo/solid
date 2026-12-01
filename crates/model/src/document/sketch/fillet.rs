@@ -13,16 +13,20 @@ impl Document {
     pub fn sketch_fillet_corners(&mut self, sketch: ItemId, corners: &[PointId], radius: f64) -> Result<CurveId, String> {
         if let [corner] = corners { return self.sketch_fillet(sketch, *corner, radius); }
         self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| {
+            let first_new = ids[2];
             let mut first = None;
             for (i, &corner) in corners.iter().enumerate() {
-                let arc = s.fillet(corner, radius, first, ids)
-                    .map_err(|reason| format!("Corner {} (Point {corner}): {reason}", i + 1))?;
+                let refusal = |reason: String| format!("Corner {} (Point {corner}): {reason}", i + 1);
+                let arc = s.fillet(corner, radius, first, ids).map_err(&refusal)?;
+                // The trimmed pose must already satisfy the sketch. A free solve could
+                // restore a dimensioned side by moving its opposite end.
+                let held = s.points.iter().map(|&(p, _)| p).collect::<Vec<_>>();
+                s.solve_with(false, |g| g.solve_edit_holding(first_new, &held, None)).map_err(refusal)?;
                 first.get_or_insert(arc);
             }
             first.ok_or_else(|| "Pick a corner to round.".to_owned())
         }).map(|(arc, _)| arc)
     }
-
 }
 
 impl Sketch {

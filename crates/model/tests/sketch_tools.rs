@@ -885,3 +885,16 @@ fn reopening_a_self_touching_sketch_keeps_one_drawn_path_and_extrudes_both_lobes
     assert_eq!(d.volume_of(f), Some(12.));
     near(volume(&d, f), 12., 1e-8);
 }
+
+#[test]
+fn a_batch_fillet_names_the_corner_whose_trim_would_move_a_dimensioned_side() {
+    let (mut d, s) = part();
+    d.sketch_add(s, rect()).unwrap();
+    d.sketch_constrain(s, Length(2, 10.)).unwrap();
+    let original = d.to_json();
+    let rev = d.revision();
+    let reason = d.sketch_fillet_corners(s, &[1, 2], 2.).unwrap_err();
+    assert!(reason.contains("Corner 2 (Point 2)"), "{reason}");
+    assert_eq!(d.to_json(), original);
+    assert_eq!(d.revision(), rev);
+}
