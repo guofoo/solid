@@ -45,6 +45,69 @@ fn relation_plate(center: Vec2d, measured: Vec2d, previous: Option<Rect>) -> Rec
     plate
 }
 
+fn overlaps(a: Rect, b: Rect) -> bool {
+    a.pos.x < b.pos.x + b.size.x && b.pos.x < a.pos.x + a.size.x && a.pos.y < b.pos.y + b.size.y && b.pos.y < a.pos.y + a.size.y
+}
+
+/// One label to place: its anchor on screen, its measured text, and for a relation mark the mark
+/// it follows in its row (`Some(None)` for the first of a row; `None` for a dimension).
+pub(super) struct PlateRequest {
+    pub id: u64,
+    pub center: Vec2d,
+    pub measured: Vec2d,
+    pub after: Option<Option<u64>>,
+}
+
+/// The plate of each label, in the order given. Dimensions are placed first, on their anchors,
+/// then relation marks beside theirs (a row of marks side by side). A plate that would cover one
+/// placed before it takes the first free place nearby instead, so that labels never pile up:
+/// a dimension moves up or down a line, a mark goes to another corner of its anchor.
+pub(super) fn place_plates(requests: &[PlateRequest]) -> Vec<Rect> {
+    let mut plates: Vec<Option<Rect>> = vec![None; requests.len()];
+    let mut placed: Vec<Rect> = vec![];
+    let free = |placed: &[Rect], r: Rect| !placed.iter().any(|p| overlaps(*p, r));
+    let take = |candidates: Vec<Rect>, placed: &mut Vec<Rect>| {
+        let chosen = candidates.iter().copied().find(|r| free(placed, *r)).unwrap_or(candidates[0]);
+        placed.push(chosen);
+        chosen
+    };
+    for (i, r) in requests.iter().enumerate().filter(|(_, r)| r.after.is_none()) {
+        let base = plate_rect(r.center, r.measured);
+        let (dx, dy) = (base.size.x + 2., base.size.y + 2.);
+        let candidates = [(0., 0.), (0., -dy), (0., dy), (dx, 0.), (-dx, 0.), (0., -2. * dy), (0., 2. * dy)]
+            .into_iter()
+            .map(|(x, y)| Rect { pos: base.pos + dvec2(x, y), size: base.size })
+            .collect();
+        plates[i] = Some(take(candidates, &mut placed));
+    }
+    for (i, r) in requests.iter().enumerate() {
+        let Some(after) = r.after else { continue };
+        let previous = after.and_then(|id| {
+            requests
+                .iter()
+                .zip(&plates)
+                .rev()
+                .find(|(q, p)| q.id == id && p.is_some())
+                .and_then(|(_, p)| *p)
+        });
+        let first = relation_plate(r.center, r.measured, previous);
+        let size = first.size;
+        let candidates = if let Some(prev) = previous {
+            let up = dvec2(0., -(prev.size.y + 2.));
+            vec![first, Rect { pos: prev.pos + up, size }, Rect { pos: prev.pos - up, size }]
+        } else {
+            // Up-right of the anchor first (as before), then the other three corners.
+            let (w, h) = (size.x, size.y);
+            [(4., -h - 4.), (-w - 4., -h - 4.), (4., 4.), (-w - 4., 4.), (4., -2. * h - 6.), (-w - 4., -2. * h - 6.)]
+                .into_iter()
+                .map(|(x, y)| Rect { pos: r.center + dvec2(x, y), size })
+                .collect()
+        };
+        plates[i] = Some(take(candidates, &mut placed));
+    }
+    plates.into_iter().map(|p| p.unwrap()).collect()
+}
+
 impl State {
     pub(super) fn label_center(&self, at: V3) -> Option<Vec2d> {
         let (ndc, depth) = self.camera.project(at, self.aspect())?;
@@ -91,30 +154,32 @@ impl SolidViewport {
             Walk::abs_rect(s.rect),
             Layout::default().with_clip(true, true),
         );
+        // Lay every visible label out first, so that the plates can make way for each other.
+        let mut shown = vec![];
+        let mut requests = vec![];
         for label in &s.labels {
             let Some(center) = s.label_center(label.at) else {
                 continue;
             };
             let (ink, scale) = label.look.style();
-            self.draw_label.color = ink;
             self.draw_label.font_scale = scale;
             let layout =
                 self.draw_label
                     .layout(cx, 0., 0., None, false, Align::default(), &label.text);
             let size = layout.size_in_lpxs * scale;
             let measured = dvec2(size.width as f64, size.height as f64);
-            let plate = if let Some(after) = s.relation_predecessors.get(&label.id) {
-                let previous = after.and_then(|id| {
-                    s.label_plates
-                        .iter()
-                        .rev()
-                        .find(|(k, _)| *k == id)
-                        .map(|(_, rect)| *rect)
-                });
-                relation_plate(center, measured, previous)
-            } else {
-                plate_rect(center, measured)
-            };
+            requests.push(PlateRequest {
+                id: label.id,
+                center,
+                measured,
+                after: s.relation_predecessors.get(&label.id).copied(),
+            });
+            shown.push((label.id, ink, scale, layout, measured));
+        }
+        let plates = place_plates(&requests);
+        for ((id, ink, scale, layout, measured), plate) in shown.into_iter().zip(plates) {
+            self.draw_label.color = ink;
+            self.draw_label.font_scale = scale;
             let center = plate.center();
             self.draw_plate.color = plate_color(((center.y - s.rect.pos.y) / s.rect.size.y) as f32);
             // Keep this plate above the preceding text when Makepad batches backgrounds.
@@ -126,7 +191,7 @@ impl SolidViewport {
             };
             self.draw_label
                 .draw_walk_laidout(cx, Walk::abs_rect(text), &layout);
-            s.label_plates.push((label.id, plate));
+            s.label_plates.push((id, plate));
         }
         cx.end_turtle();
     }
@@ -167,6 +232,46 @@ mod tests {
             assert!(second.pos.x > first.pos.x + first.size.x);
             assert_eq!(second.center().y, first.center().y);
         }
+    }
+    #[test]
+    fn a_relation_mark_makes_way_for_a_dimension_beside_the_same_line() {
+        // The right side of a rectangle: its "V" mark and its length "40" share the middle of the
+        // line; the length sits 16 points out. Up-right of the anchor the mark would be under it.
+        let anchor = dvec2(300., 200.);
+        let requests = [
+            PlateRequest { id: 1, center: anchor, measured: dvec2(8., 12.), after: Some(None) },
+            PlateRequest { id: 2, center: anchor + dvec2(16., 0.), measured: dvec2(15., 16.), after: None },
+        ];
+        let plates = place_plates(&requests);
+        assert!(!overlaps(plates[0], plates[1]), "{plates:?}");
+        // The dimension keeps its place; the mark still leaves its anchor free.
+        assert_eq!(plates[1], plate_rect(requests[1].center, requests[1].measured));
+        assert!(!plates[0].contains(anchor));
+    }
+    #[test]
+    fn two_dimensions_on_one_spot_are_stacked_not_piled() {
+        let at = dvec2(100., 100.);
+        let requests: Vec<_> = (1..=3)
+            .map(|id| PlateRequest { id, center: at, measured: dvec2(30., 16.), after: None })
+            .collect();
+        let plates = place_plates(&requests);
+        for i in 0..3 {
+            for j in i + 1..3 {
+                assert!(!overlaps(plates[i], plates[j]), "{plates:?}");
+            }
+        }
+        assert_eq!(plates[0], plate_rect(at, dvec2(30., 16.)));
+    }
+    #[test]
+    fn marks_in_a_row_still_sit_side_by_side() {
+        let at = dvec2(50., 50.);
+        let requests = [
+            PlateRequest { id: 1, center: at, measured: dvec2(8., 12.), after: Some(None) },
+            PlateRequest { id: 2, center: at, measured: dvec2(25., 12.), after: Some(Some(1)) },
+        ];
+        let plates = place_plates(&requests);
+        assert_eq!(plates[0], relation_plate(at, dvec2(8., 12.), None));
+        assert_eq!(plates[1], relation_plate(at, dvec2(25., 12.), Some(plates[0])));
     }
     #[test]
     fn the_widget_publishes_plates_that_fit_each_laid_out_text_run() {
@@ -223,12 +328,16 @@ mod tests {
         let runs = &cx2d.text_runs.as_ref().unwrap().runs;
         assert_eq!(runs.len(), 2);
         for (plate, run) in [dimension, relation].into_iter().zip(runs) {
-            assert!((plate.center() - bounds.center()).length() < 1e-8);
             assert_eq!(plate.size, run.rect.size + dvec2(6., 4.));
             assert!((plate.center().x - run.rect.center().x).abs() < 1e-4);
         }
         assert!(dimension.size.x > relation.size.x && dimension.size.y > relation.size.y);
         assert!(relation.size.x > 6. && relation.size.y > 4.);
-        assert_eq!(view.state.label_at(bounds.center()), Some(2));
+        // Two labels on one anchor no longer pile up: the first keeps the anchor, the second
+        // takes the line above it, and a click on either picks that one.
+        assert!((dimension.center() - bounds.center()).length() < 1e-8);
+        assert!(!overlaps(*dimension, *relation));
+        assert_eq!(view.state.label_at(dimension.center()), Some(1));
+        assert_eq!(view.state.label_at(relation.center()), Some(2));
     }
 }

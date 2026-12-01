@@ -111,7 +111,7 @@ impl<'a> Curves<'a> {
             }
             Distance(a, b, v) => distance(at(a), at(b), v),
             DistanceToLine(p, c, v) => distance(at(p), foot(at(p), self.line(c)), v),
-            Angle(a, b, v) => (self.angle_anchor(a, b), format!("{} deg", show_number(v)), None),
+            Angle(a, b, v) => (self.angle_anchor(a, b), format!("{}°", show_number(v)), None),
             relation => {
                 let (p, mark) = match relation {
                     Horizontal(a) => (self.midpoint(a), "H"),

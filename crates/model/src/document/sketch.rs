@@ -114,7 +114,7 @@ impl Sketch {
             if names.is_empty() {
                 e.message
             } else {
-                format!("{} Involved constraints: {}.", e.message, names.join(", "))
+                format!("{} Conflicts with {}.", e.message, names.join(", "))
             }
         })?;
         self.arc_through.retain(|id, click| {
@@ -187,13 +187,25 @@ impl Sketch {
             Perpendicular(a, b) => format!("Perpendicular: {}, {}", curve(a), curve(b)),
             Tangent(a, b) => format!("Tangent: {}, {}", curve(a), curve(b)),
             Equal(a, b) => format!("Equal: {}, {}", curve(a), curve(b)),
-            Length(_, v) => format!("Length {} = {v} mm", number()),
-            Distance(_, _, v) => format!("Distance {} = {v} mm", number()),
-            DistanceToLine(_, _, v) => format!("Distance to line {} = {v} mm", number()),
-            Radius(_, v) => format!("Radius {} = {v} mm", number()),
-            Angle(_, _, v) => format!("Angle {} = {v}°", number()),
+            Length(_, v) => format!("Length {} = {} mm", number(), shown(v)),
+            Distance(_, _, v) => format!("Distance {} = {} mm", number(), shown(v)),
+            DistanceToLine(_, _, v) => format!("Distance to line {} = {} mm", number(), shown(v)),
+            Radius(_, v) => format!("Radius {} = {} mm", number(), shown(v)),
+            Angle(_, _, v) => format!("Angle {} = {}°", number(), shown(v)),
         })
     }
+}
+
+/// A value in a name: up to three decimals, no trailing zeros (as the panels show numbers).
+fn shown(v: f64) -> String {
+    let mut text = format!("{v:.3}");
+    while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) {
+        text.pop();
+    }
+    if text == "-0" {
+        text = "0".into();
+    }
+    text
 }
 
 pub(crate) fn valid_height(height: f64) -> bool {
@@ -302,10 +314,12 @@ impl Document {
         sketch: ItemId,
         add: impl FnOnce(&mut Sketch, OutlineId, &mut SketchIds) -> Result<(), String>,
     ) -> Result<OutlineId, String> {
+        if !self.can_add_outline() {
+            return Err("No outline ids left.".into());
+        }
         let id = self.next_outline_id;
-        let next = id.checked_add(1).ok_or("No outline ids left.")?;
         self.edit_sketch(sketch, None, |s, ids| add(s, id, ids))?;
-        self.next_outline_id = next;
+        self.next_outline_id = id + 1;
         Ok(id)
     }
     pub fn sketch_set(&mut self, sketch: ItemId, id: OutlineId, outline: Outline) -> bool {
@@ -386,6 +400,9 @@ impl Document {
         self.insert_revolve(sketch, Some(axis), angle)
     }
     fn insert_revolve(&mut self, sketch: ItemId, axis: Option<CurveId>, angle: f64) -> Result<ItemId, String> {
+        if self.remaining_item_ids() == 0 {
+            return Err("There are not enough item ids for this edit".into());
+        }
         let s = self.root_profile(sketch).ok_or("Revolve needs a root sketch with a closed outline.")?;
         if !valid_angle(angle) {
             return Err("The revolve angle must be greater than zero and at most 360 degrees.".into());

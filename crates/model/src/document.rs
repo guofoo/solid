@@ -182,8 +182,8 @@ impl Document {
         let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
-            open_notes: Vec::new(), sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
-            revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
+            sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
+            open_notes: Vec::new(), revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
     }
 
@@ -198,6 +198,15 @@ impl Document {
     /// The id the next new item gets.
     pub(crate) fn next_id(&self) -> ItemId {
         self.next_id
+    }
+
+    /// Remaining allocations before the file's signed integer range is exhausted.
+    pub fn remaining_item_ids(&self) -> u64 {
+        (i64::MAX as u64 - 1).saturating_sub(self.next_id)
+    }
+
+    pub fn can_add_outline(&self) -> bool {
+        self.next_outline_id < i64::MAX as u64 - 1
     }
 
     /// All items, including feature inputs, in document order.
@@ -245,49 +254,57 @@ impl Document {
 
     /// The solid in the item's own frame, with any input placements included.
     pub fn solid_of(&self, id: ItemId) -> Option<Solid> {
-        self.solid(self.item(id)?)
-    }
-
-    fn solid(&self, item: &Item) -> Option<Solid> {
-        match &item.kind {
-            Kind::Shape(shape) => Some(shape.to_solid()),
-            Kind::Sketch(_) => None,
-            Kind::Extrude { sketch, height, both } => self.sketch_solid(*sketch, |profile, plane| Solid::Extrude { profile, plane, height: *height, both: *both }),
-            Kind::Revolve { sketch, angle, axis: None } => self.sketch_solid(*sketch, |profile, plane| Solid::Revolve { profile, plane, angle: *angle }),
-            Kind::Revolve { sketch, angle, axis: Some(axis) } => {
-                let line = self.item(*sketch)?.sketch()?.axis_points(*axis).ok()?;
-                self.sketch_solid(*sketch, |profile, plane| Solid::RevolveAbout { profile, plane, angle: *angle, axis: line })
-            }
-            Kind::Fillet { source, .. }
-            | Kind::Chamfer { source, .. }
-            | Kind::Shell { source, .. }
-            | Kind::Hole { source, .. }
-            | Kind::Pattern { source, .. }
-            | Kind::Mirror { source, .. } => {
-                let input = self.item(*source)?;
-                let body = input.place(self.solid(input)?);
-                if item.suppressed {
-                    Some(body)
-                } else {
-                    item.kind.modified_solid(Box::new(body))
+        let root = self.item(id)?;
+        let mut pending = vec![root];
+        let mut order = Vec::new();
+        while let Some(item) = pending.pop() {
+            order.push(item);
+            if item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. }) {
+                for input in item.input_ids() {
+                    pending.push(self.item(*input)?);
                 }
             }
-            Kind::Combine { mode, inputs } => {
-                let mode = match mode {
-                    CombineMode::Union => BoolMode::Union,
-                    CombineMode::Cut => BoolMode::Difference,
-                    CombineMode::Intersect => BoolMode::Intersection,
-                };
-                let (base, tools) = inputs.split_first()?;
-                let place = |id: &ItemId| {
-                    let item = self.item(*id)?;
-                    Some(item.place(self.solid(item)?))
-                };
-                let a = Box::new(place(base)?);
-                let tools = tools.iter().map(place).collect::<Option<Vec<_>>>()?;
-                Some(Solid::Boolean { mode, a, tools })
-            }
         }
+        let mut built = HashMap::new();
+        for item in order.into_iter().rev() {
+            let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));
+            let solid = match &item.kind {
+                Kind::Shape(shape) => Some(shape.to_solid()),
+                Kind::Sketch(_) => None,
+                Kind::Extrude { sketch, height, both } => self.sketch_solid(*sketch, |profile, plane| Solid::Extrude { profile, plane, height: *height, both: *both }),
+                Kind::Revolve { sketch, angle, axis: None } => self.sketch_solid(*sketch, |profile, plane| Solid::Revolve { profile, plane, angle: *angle }),
+                Kind::Revolve { sketch, angle, axis: Some(axis) } => {
+                    let line = self.item(*sketch)?.sketch()?.axis_points(*axis).ok()?;
+                    self.sketch_solid(*sketch, |profile, plane| Solid::RevolveAbout { profile, plane, angle: *angle, axis: line })
+                }
+                Kind::Fillet { source, .. }
+                | Kind::Chamfer { source, .. }
+                | Kind::Shell { source, .. }
+                | Kind::Hole { source, .. }
+                | Kind::Pattern { source, .. }
+                | Kind::Mirror { source, .. } => {
+                    let body = placed(source)?;
+                    if item.suppressed {
+                        Some(body)
+                    } else {
+                        item.kind.modified_solid(Box::new(body))
+                    }
+                }
+                Kind::Combine { mode, inputs } => {
+                    let mode = match mode {
+                        CombineMode::Union => BoolMode::Union,
+                        CombineMode::Cut => BoolMode::Difference,
+                        CombineMode::Intersect => BoolMode::Intersection,
+                    };
+                    let (base, tools) = inputs.split_first()?;
+                    let a = Box::new(placed(base)?);
+                    let tools = tools.iter().map(placed).collect::<Option<Vec<_>>>()?;
+                    Some(Solid::Boolean { mode, a, tools })
+                }
+            }?;
+            built.insert(item.id, solid);
+        }
+        built.remove(&id)
     }
 
     /// Volume in mm³ from primitive dimensions or extrusion area and height.
@@ -407,6 +424,7 @@ impl Document {
             copy.position[2] += GAP;
             new_roots.push(self.copy_subtree(copy, false, &mut next_id, &mut copies));
         }
+        if copies.len() as u64 > self.remaining_item_ids() { return Vec::new(); }
         if !copies.is_empty() {
             self.record();
             self.next_id = next_id;

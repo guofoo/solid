@@ -378,3 +378,73 @@ fn the_line_tools_through_click_and_explicit_closing_segment_round_trip_exactly(
         assert_eq!(opened.items(), d.items());
     }
 }
+
+#[test]
+fn outlines_and_slots_can_use_the_last_file_id_once() {
+    let (d, s) = part();
+    let last = i64::MAX as u64 - 2;
+    let file = d.to_json().replace(r#""items": ["#, &format!(r#""next_outline_id": {last}, "items": ["#));
+    for slot_first in [true, false] {
+        let mut d = Document::from_json(&file).unwrap();
+        let add_slot = |d: &mut Document| d.sketch_slot(s, [30., 0.], [40., 0.], 4.);
+        let add_outline = |d: &mut Document| d.sketch_add_with(s, rect(), &[R::Horizontal(0)]);
+        assert!(d.can_add_outline());
+        assert_eq!(if slot_first { add_slot(&mut d) } else { add_outline(&mut d) }.unwrap(), last);
+        let saved = d.to_json();
+        let mut d = Document::from_json(&saved).unwrap();
+        let revision = d.revision();
+        assert!(!d.can_add_outline());
+        assert_eq!(add_slot(&mut d).unwrap_err(), "No outline ids left.");
+        assert_eq!(add_outline(&mut d).unwrap_err(), "No outline ids left.");
+        assert_eq!(d.to_json(), saved);
+        assert_eq!(d.revision(), revision);
+        assert!(!d.can_undo());
+    }
+}
+
+#[test]
+fn exhausting_a_sketch_id_during_a_drawing_edit_preserves_the_whole_document() {
+    let (mut d, s) = part();
+    d.sketch_add(s, rect()).unwrap();
+    let last = u64::from(u32::MAX);
+    // One point remains, or no curve IDs remain, or no constraint IDs remain.
+    for ids in [[last, 5, 5], [5, last + 1, 5], [5, 5, last + 1]] {
+        let file = d.to_json().replace("\"next_ids\": [5, 5, 5]", &format!("\"next_ids\": {ids:?}"));
+        let mut d = Document::from_json(&file).unwrap();
+        let saved = d.to_json();
+        let revision = d.revision();
+        let errors = [
+            d.sketch_add_curve_with(s, line([0., 20.], [10., 20.]), &[R::Horizontal(0)]).unwrap_err(),
+            d.sketch_add_with(s, rect(), &[R::Horizontal(0)]).unwrap_err(),
+            d.sketch_slot(s, [30., 0.], [40., 0.], 4.).unwrap_err(),
+            d.sketch_fillet(s, 1, 1.).unwrap_err(),
+        ];
+        assert!(errors.iter().all(|err| err == "No sketch ids left."), "{errors:?}");
+        assert_eq!(d.to_json(), saved);
+        assert_eq!(d.revision(), revision);
+        assert!(!d.can_undo());
+    }
+}
+
+#[test]
+fn a_drawn_axis_revolve_needs_an_available_feature_id() {
+    let (mut d, s) = part();
+    d.sketch_add(s, rect()).unwrap();
+    let axis = d.sketch_add_curve(s, line([-2., 0.], [-2., 1.])).unwrap();
+    let last = i64::MAX as u64 - 2;
+    for next in [last, last + 1] {
+        let file = d.to_json().replace("\"next_id\": 2", &format!("\"next_id\": {next}"));
+        let mut d = Document::from_json(&file).unwrap();
+        let revision = d.revision();
+        let result = d.revolve_about(s, axis, 90.);
+        if next == last {
+            assert_eq!(result.unwrap(), last);
+            assert_eq!(Document::from_json(&d.to_json()).unwrap().remaining_item_ids(), 0);
+        } else {
+            assert!(result.unwrap_err().contains("item ids"));
+            assert_eq!(d.revision(), revision);
+            assert_eq!(d.to_json(), file);
+            assert!(!d.can_undo());
+        }
+    }
+}

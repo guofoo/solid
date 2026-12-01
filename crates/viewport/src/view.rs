@@ -94,8 +94,19 @@ script_mod! {
             let wb = self.model * vec4(self.geom.normal.x, self.geom.normal.y, self.geom.normal.z, 1.0)
             let va = self.draw_pass.camera_view * wa
             let vb = self.draw_pass.camera_view * wb
-            let ca = self.draw_pass.camera_projection * vec4(va.x * s, va.y * s, va.z * s, 1.0)
-            let cb = self.draw_pass.camera_projection * vec4(vb.x * s, vb.y * s, vb.z * s, 1.0)
+            let mut ca = self.draw_pass.camera_projection * vec4(va.x * s, va.y * s, va.z * s, 1.0)
+            let mut cb = self.draw_pass.camera_projection * vec4(vb.x * s, vb.y * s, vb.z * s, 1.0)
+            // An end behind the eye has no place on screen: cut the segment where it comes in
+            // front of the eye first (any w > 0 projects onto the same screen line; the near
+            // plane then clips the rest). Without this a long line through the eye, such as an
+            // axis seen end-on, became a wide wedge.
+            let w_min = 0.0005 * max(ca.w, cb.w)
+            if ca.w < w_min && cb.w >= w_min {
+                ca = ca + (cb - ca) * ((w_min - ca.w) / (cb.w - ca.w))
+            }
+            if cb.w < w_min && ca.w >= w_min {
+                cb = cb + (ca - cb) * ((w_min - cb.w) / (ca.w - cb.w))
+            }
             let ka = max(ca.w, 0.00001)
             let kb = max(cb.w, 0.00001)
             let dx = (cb.x / kb - ca.x / ka) * self.params.z
@@ -312,6 +323,7 @@ struct State {
     label_plates: Vec<(u64, Rect)>,
     relation_predecessors: std::collections::HashMap<u64, Option<u64>>,
     point_dragging: bool,
+    label_picking: bool,
     shown: Vec<Shown>,
     selection: Vec<u64>,
     marked: Vec<u64>,
@@ -907,7 +919,7 @@ impl State {
         }
         let drag = std::mem::take(&mut self.drag);
         if let Drag::Pressed { primary: true, shift, .. } | Drag::SketchPressed { primary: true, shift, .. } = drag {
-            if let Some(id) = self.label_at(abs).filter(|_| is_over) {
+            if let Some(id) = self.label_at(abs).filter(|_| is_over && self.label_picking) {
                 self.pressed_part = None;
                 emit(ViewportAction::LabelClick { id, additive: shift });
                 return;
@@ -1098,8 +1110,19 @@ impl SolidViewport {
         }
     }
 
+    fn end_press(&mut self, cx: &mut Cx) {
+        match std::mem::take(&mut self.state.drag) {
+            Drag::MoveAxis { .. } | Drag::MovePlane { .. } | Drag::Rotate { .. } =>
+                cx.widget_action(self.uid, ViewportAction::DragEnd),
+            Drag::SketchPoint { .. } => cx.widget_action(self.uid, ViewportAction::SketchDragEnd),
+            _ => {}
+        }
+        self.state.pressed_part = None;
+    }
+
     pub fn set_tool(&mut self, cx: &mut Cx, tool: Tool) {
         if self.state.tool != tool {
+            self.end_press(cx);
             self.state.tool = tool;
             if self.state.part_picking {
                 self.state.pressed_part = None;
@@ -1372,6 +1395,14 @@ impl Widget for SolidViewport {
 }
 
 impl SolidViewportRef {
+    pub fn end_press(&self, cx: &mut Cx) {
+        if let Some(mut inner) = self.borrow_mut() { inner.end_press(cx); }
+    }
+
+    pub fn set_label_picking(&self, on: bool) {
+        if let Some(mut inner) = self.borrow_mut() { inner.state.label_picking = on; }
+    }
+
     pub fn set_point_dragging(&self, cx: &mut Cx, on: bool) {
         if let Some(mut inner) = self.borrow_mut() { inner.set_point_dragging(cx, on); }
     }
@@ -1432,9 +1463,10 @@ impl SolidViewportRef {
         }
     }
 
-    pub fn reset_camera(&self, cx: &mut Cx, frame_bodies: bool) {
+    pub fn reset_camera(&self, cx: &mut Cx, frame_bodies: bool, frame_sketches: bool) {
         if let Some(mut inner) = self.borrow_mut() {
             inner.state.reset_camera(frame_bodies);
+            inner.state.fit_sketch_on_layout = frame_sketches;
             inner.area.redraw(cx);
         }
     }

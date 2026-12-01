@@ -314,7 +314,8 @@ fn solve(sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose)
         let message = if failing.is_empty() {
             "The sketch could not satisfy the arc geometry.".into()
         } else {
-            format!("The sketch could not satisfy constraints {failing:?}.")
+            // The caller names the failing constraints; raw ids mean nothing to a user.
+            "Refused: the constraints cannot all hold.".into()
         };
         return Err(SolveError { message, failing });
     }

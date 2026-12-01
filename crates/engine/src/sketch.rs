@@ -269,7 +269,98 @@ impl Outline {
     }
 }
 
+// Intersect the sketch curves themselves. A shallow crossing can fit entirely
+// between two vertices of a circle's display polygon.
+enum Boundary {
+    Line(P2, P2),
+    Round(Arc),
+}
+
+fn boundary(outline: &Outline) -> Vec<Boundary> {
+    match outline {
+        Outline::Rect { .. } => {
+            let [[l, b], [r, t]] = outline.bounds();
+            let corners = [[l, b], [r, b], [r, t], [l, t]];
+            (0..4).map(|i| Boundary::Line(corners[i], corners[(i + 1) % 4])).collect()
+        }
+        Outline::Circle { center, radius } => vec![Boundary::Round(Arc {
+            center: *center, radius: *radius, start: 0., sweep: TAU,
+        })],
+        Outline::Path { start, segments } => {
+            let mut edges = Vec::new();
+            let mut from = *start;
+            for s in segments {
+                let to = s.end();
+                match s {
+                    Segment::Arc { through, .. } => {
+                        if let Some(arc) = Arc::through(from, *through, to) { edges.push(Boundary::Round(arc)); }
+                    }
+                    Segment::Line { .. } if from != to => edges.push(Boundary::Line(from, to)),
+                    _ => {}
+                }
+                from = to;
+            }
+            if from != *start { edges.push(Boundary::Line(from, *start)); }
+            edges
+        }
+    }
+}
+
+impl Boundary {
+    fn meets(&self, other: &Self) -> bool {
+        let on_arc = |arc: &Arc, p: P2| arc.contains_angle((p[1] - arc.center[1]).atan2(p[0] - arc.center[0]));
+        match (self, other) {
+            (&Self::Line(a, b), &Self::Line(c, d)) => {
+                let side = |a: P2, b: P2, p: P2| (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+                let straddles = |a: f64, b: f64| a == 0. || b == 0. || a.is_sign_negative() != b.is_sign_negative();
+                (0..2).all(|i| a[i].min(b[i]) <= c[i].max(d[i]) && c[i].min(d[i]) <= a[i].max(b[i]))
+                    && straddles(side(a, b, c), side(a, b, d)) && straddles(side(c, d, a), side(c, d, b))
+            }
+            (Self::Line(a, b), Self::Round(arc)) | (Self::Round(arc), Self::Line(a, b)) => {
+                let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+                let len = dx.hypot(dy);
+                let (x, y) = (arc.center[0] - a[0], arc.center[1] - a[1]);
+                let along = (x * dx + y * dy) / len;
+                let dist = ((x * dy - y * dx) / len).abs();
+                if dist > arc.radius { return false; }
+                let half = ((arc.radius - dist) * (arc.radius + dist)).sqrt();
+                [along - half, along + half].iter().any(|&t|
+                    (0. ..=len).contains(&t) && on_arc(arc, [a[0] + dx * (t / len), a[1] + dy * (t / len)]))
+            }
+            (Self::Round(a), Self::Round(b)) => {
+                let (dx, dy) = (b.center[0] - a.center[0], b.center[1] - a.center[1]);
+                let dist = dx.hypot(dy);
+                if dist == 0. {
+                    return a.radius == b.radius && (a.contains_angle(b.start) || a.contains_angle(b.start + b.sweep)
+                        || b.contains_angle(a.start) || b.contains_angle(a.start + a.sweep));
+                }
+                if dist > a.radius + b.radius || dist < (a.radius - b.radius).abs() { return false; }
+                let along = 0.5 * (dist + (a.radius - b.radius) * (a.radius + b.radius) / dist);
+                let half = ((a.radius - along) * (a.radius + along)).max(0.).sqrt();
+                [-half, half].iter().any(|h| {
+                    let p = [a.center[0] + (along * dx - h * dy) / dist, a.center[1] + (along * dy + h * dx) / dist];
+                    on_arc(a, p) && on_arc(b, p)
+                })
+            }
+        }
+    }
+}
+
 impl Profile {
+    fn overlaps(&self) -> bool {
+        if self.outlines.len() < 2 { return false; }
+        let edges: Vec<_> = self.outlines.iter().map(boundary).collect();
+        edges.iter().enumerate().any(|(i, current)| edges[..i].iter().any(|other|
+            current.iter().any(|a| other.iter().any(|b| a.meets(b)))))
+    }
+
+    pub(crate) fn check_outline_overlap(&self) -> Result<(), BuildError> {
+        if self.overlaps() {
+            return Err(BuildError::new("Cannot build this sketch because two outlines overlap."));
+        }
+        Ok(())
+    }
+
     pub(crate) fn sketch(&self) -> Result<cad::Sketch, BuildError> {
         if self.outlines.is_empty() {
             return Err(BuildError::new("the sketch is empty"));
@@ -277,8 +368,52 @@ impl Profile {
         // The region classifier silently drops zero-area loops beside a valid loop.
         // Validate each contour before handing the whole sketch to the graph.
         let shapes = self.outlines.iter().map(|o| o.contour().map(|(shape, _)| shape)).collect::<Result<_, _>>()?;
+        self.check_outline_overlap()?;
         Ok(cad::Sketch::new(shapes))
     }
+}
+
+/// Material immediately below and above this profile. The matrix maps body mesh
+/// coordinates to sketch (u, v, signed height), including both placements.
+pub fn material_sides(mesh: &crate::Mesh, to_plane: [[f64; 4]; 3], profile: &Profile) -> Option<[bool; 2]> {
+    let regions = profile.sketch().ok()?.regions(&tolerance()).ok()?;
+    let triangles = |regions: &[cad::Region]| -> Vec<[P2; 3]> {
+        regions.iter().flat_map(|r| {
+            let (points, indices) = r.triangulate();
+            indices.into_iter().map(move |tri| tri.map(|i| points[i as usize]))
+        }).collect()
+    };
+    let profile = triangles(&regions);
+    let mut local = makepad_csg_mesh::TriMesh::new();
+    let mut step: f64 = 1e-4;
+    local.vertices.resize(mesh.positions.len(), Default::default());
+    for (point, p) in local.vertices.iter_mut().zip(&mesh.positions) {
+        let coord = |row: [f64; 4]| row[3] + (0..3).map(|i| row[i] * f64::from(p[i])).sum::<f64>();
+        [point.x, point.y, point.z] = to_plane.map(coord);
+        // A picked face originates in the f32 display mesh.
+        if point.z.abs() <= 1e-6 { point.z = 0.; }
+        else { step = step.min(point.z.abs() / 2.); }
+    }
+    local.triangles.extend(mesh.indices.chunks_exact(3).map(|t| [t[0], t[1], t[2]]));
+    Some([-step, step].map(|z| {
+        let section = cad::measure::section(&local, 2, z);
+        triangles(&section).iter().any(|s| profile.iter().any(|p| triangles_overlap(s, p)))
+    }))
+}
+
+// Two convex triangles overlap in area if their projections overlap strictly
+// on all six edge normals. Touching along a line alone contains no material.
+fn triangles_overlap(a: &[P2; 3], b: &[P2; 3]) -> bool {
+    [a, b].iter().all(|t| (0..3).all(|i| {
+        let p = t[i];
+        let q = t[(i + 1) % 3];
+        let interval = |tri: &[P2; 3]| tri.iter().map(|v|
+            (q[0] - p[0]) * (v[1] - p[1]) - (q[1] - p[1]) * (v[0] - p[0])
+        ).fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), h| (lo.min(h), hi.max(h)));
+        let (al, ah) = interval(a);
+        let (bl, bh) = interval(b);
+        al < bh && bl < ah
+    }))
 }
 
 /// Line pairs and counter-clockwise fill triangles in the origin-based sketch plane.
@@ -324,6 +459,9 @@ pub fn sketch_mesh(profile: &Profile, plane: Plane) -> Result<SketchMesh, BuildE
                 }
             }
         }
+    }
+    if profile.overlaps() {
+        return Ok(mesh); // Keep the editable lines, without displaying a fictitious filled area.
     }
     let regions = cad::regions_from_loops(contours.iter().map(|(points, _)| points.clone()).collect());
     // The region classifier preserves each loop's vertices, possibly reversing their order.
