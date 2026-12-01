@@ -3,7 +3,7 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-11-30): v0.1 and v0.1.1 are done and tagged. v0.2 is in progress.**
+**Status (2026-11-30): v0.1, v0.1.1 and v0.2 are done and tagged. v0.3 is in progress.**
 
 ## How this roadmap works
 
@@ -53,11 +53,10 @@ Unicode still panics inside Makepad's own start-up, and reading and writing file
 thread waits (files are a few kilobytes). `demos/v0.1.1-checks.sh` checks 13 of the fixes on a
 hidden window.
 
-## Now
-
 ### v0.2 "Combine": union, cut, intersect, and export
 
-Timebox: 1 day.
+Timebox: 1 day. Done on 2026-11-30. `demos/v0.2.sh` plays the demo below and checks it; STL export
+is checked through the command line (`solid --export-stl out.stl part.solid`).
 
 - Select two or more bodies and choose Union, Cut or Intersect.
 - The result is one item in the tree with its inputs under it. Editing an input's size or
@@ -67,7 +66,7 @@ Timebox: 1 day.
 
 Demo script: make a plate (box), cut four holes (cylinders), change the hole diameter, export STL.
 
-## Next
+## Now
 
 ### v0.3 "Sketch and extrude": the SolidWorks workflow
 
@@ -83,6 +82,8 @@ Timebox: 2 to 3 days.
 
 Demo script: sketch an L-shaped outline, extrude it, sketch a circle, extrude-cut a hole through it,
 edit the first sketch and watch the part rebuild.
+
+## Next
 
 ### v0.4 "Finish": fillets, chamfers, shells, holes
 
