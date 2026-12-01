@@ -255,6 +255,7 @@ fn lower(
 ) -> Result<csg::NodeId, BuildError> {
     if stop() { return Err(BuildError::new("Build cancelled.")); }
     let op = match solid {
+        Solid::Invalid(reason) => return Err(BuildError::new(reason)),
         Solid::Box { size } => {
             positive("box width (X)", size[0])?;
             positive("box height (Y)", size[1])?;

@@ -685,3 +685,65 @@ fn a_failed_first_row_keeps_the_placed_seed_and_explains_the_mode_switch() {
     assert!(!s.bodies[&id].current);
     assert!(Arc::ptr_eq(&s.bodies[&id].mesh, &mesh));
 }
+
+#[test]
+fn removing_a_repeated_feature_is_refused_by_name_without_retargeting_the_row() {
+    for nested in [false, true] {
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        let at = solid_engine::FacePick { point: [-10., 10., 0.], normal: [0., 1., 0.] };
+        let input = if nested {
+            s.doc.hole(stock, 2., Some(2.), solid_engine::FacePick { point: [-10., 10., -8.], ..at }).unwrap()
+        } else { stock };
+        let seed = s.doc.hole(input, 4., Some(3.), at).unwrap();
+        let row = s.doc.pattern(seed, PatternKind::Linear { axis: Axis::X, spacing: 10., count: 3 }).unwrap();
+        let name = &s.doc.item(seed).unwrap().name;
+        let expected = format!("{name} is repeated by Linear Pattern 1. Remove the pattern first");
+        let before = s.doc.to_json();
+        let revision = s.doc.revision();
+        s.selection = vec![seed];
+        assert_eq!(s.remove_feature(), expected);
+        assert!(!s.doc.release(seed));
+        assert_eq!(s.doc.to_json(), before);
+        assert_eq!(s.doc.revision(), revision);
+        s.doc.set_suppressed(seed, true);
+        let mut engine = MeshEngine::new();
+        let volume = |engine: &mut MeshEngine, id| engine.build(&s.doc.solid_of(id).unwrap()).unwrap().volume;
+        assert!((volume(&mut engine, row) - volume(&mut engine, input)).abs() < 1e-6);
+    }
+}
+
+#[test]
+fn a_file_with_a_feature_mode_pattern_of_an_ordinary_body_builds_a_named_failure() {
+    let mut s = State::default();
+    let body = s.doc.add(ShapeKind::Box);
+    let row = s.doc.pattern(body, PatternKind::Linear { axis: Axis::X, spacing: 10., count: 3 }).unwrap();
+    let old = s.doc.to_json().replace(r#""type": "linear""#, r#""whole_body": false, "type": "linear""#);
+    s.doc = Document::from_json(&old).unwrap();
+    assert_eq!(s.doc.item(row).unwrap().kind.whole_body(), Some(false));
+    let job = s.next_job().unwrap();
+    let err = MeshEngine::new().build(&job.bodies[0].1).err().expect("invalid input must fail");
+    assert!(err.message.contains("Box 1"), "{}", err.message);
+    s.accept_body(row, Err(err));
+    assert!(s.failures.contains_key(&row));
+}
+
+#[test]
+fn repeated_cuts_and_unions_can_be_suppressed_and_their_removal_names_the_pattern() {
+    for mode in [CombineMode::Cut, CombineMode::Union] {
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        let tool = s.doc.add(ShapeKind::Cylinder);
+        let seed = s.doc.combine(mode, &[stock, tool]).unwrap();
+        let row = s.doc.pattern(seed, PatternKind::Linear { axis: Axis::X, spacing: 10., count: 3 }).unwrap();
+        s.doc.set_whole_body(row, false);
+        s.selection = vec![seed];
+        assert!(s.remove_feature().contains("is repeated by Linear Pattern 1"));
+        assert!(s.doc.set_suppressed(seed, true));
+        let opened = Document::from_json(&s.doc.to_json()).unwrap();
+        assert!(opened.item(seed).unwrap().suppressed);
+        let mut engine = MeshEngine::new();
+        let mesh = engine.build(&opened.solid_of(row).unwrap()).unwrap();
+        assert!((mesh.volume - engine.build(&opened.solid_of(stock).unwrap()).unwrap().volume).abs() < 1e-6);
+    }
+}

@@ -145,7 +145,7 @@ impl Document {
                     );
                 }
             }
-            if item.kind.is_modifier() {
+            if item.kind.is_modifier() || item.suppressed {
                 let _ = writeln!(out, "      \"suppressed\": {},", item.suppressed);
             }
             let _ = writeln!(out, "      \"position\": {:?},", item.position);
@@ -501,7 +501,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     let rotation = numbers(field("rotation")?).ok_or("has a \"rotation\" that is not three numbers")?;
     let color = numbers(field("color")?).filter(|c| c.iter().all(|v| v.fract() == 0.0 && (0.0..=255.0).contains(v))).ok_or("has a \"color\" that is not three whole numbers from 0 to 255")?;
     let visible = field("visible")?.as_bool().ok_or("has a \"visible\" that is not true or false")?;
-    let suppressed = if kind.is_modifier() {
+    let suppressed = if kind.is_modifier() || kind.repeatable() {
         entry
             .get("suppressed")
             .map(|v| v.as_bool().ok_or("needs true or false for suppression"))

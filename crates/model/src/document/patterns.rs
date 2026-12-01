@@ -161,10 +161,13 @@ impl Kind {
 
     /// Evaluate a pattern or mirror in its own frame, including its input placement.
     pub fn repeated_solid(&self, input: &Item, source: Solid) -> Option<Solid> {
-        if self.whole_body()? || !input.kind.repeatable() {
+        if self.whole_body()? {
             self.modified_solid(Box::new(input.place(source)))
         } else {
-            self.repeat_feature(input, source)
+            let repeated = input.kind.repeatable().then(|| self.repeat_feature(input, source)).flatten();
+            Some(repeated.unwrap_or_else(|| Solid::Invalid(format!(
+                "{} cannot be repeated as a feature. Select a Hole, Cut or Union.", input.name
+            ))))
         }
     }
 
@@ -207,6 +210,11 @@ fn placed_pick(at: FacePick, position: P3, rotation: P3) -> FacePick {
 }
 
 impl Document {
+    /// Pattern or mirror that owns this item as its feature seed.
+    pub fn repeated_by(&self, id: ItemId) -> Option<&Item> {
+        self.item(self.parent_of(id)?).filter(|p| p.kind.whole_body() == Some(false))
+    }
+
     // Count every leaf instance in repeated subtrees (including originals).
     // Suppression passes the source through once. Enabling rechecks its factor.
     fn copy_budget(&self, change: Option<(ItemId, u32, bool)>, duplicate: &[ItemId]) -> Result<(), String> {

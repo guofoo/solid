@@ -1185,10 +1185,10 @@ impl App {
                 self.ui.widget(cx, path).set_visible(cx, item.is_body());
             }
             let modifier = item.kind.is_modifier();
-            for path in [ids!(suppressed), ids!(remove_feature)] {
-                self.ui.widget(cx, path).set_visible(cx, modifier);
-            }
-            if modifier {
+            let repeated = item.kind.repeatable() && self.s.doc.repeated_by(item.id).is_some();
+            self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
+            self.ui.widget(cx, ids!(suppressed)).set_visible(cx, modifier || repeated || item.suppressed);
+            if modifier || repeated || item.suppressed {
                 self.ui.check_box(cx, ids!(suppressed)).set_active(cx, item.suppressed, Animate::No);
             }
             let both = self.ui.check_box(cx, ids!(both_sides));

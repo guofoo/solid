@@ -315,6 +315,7 @@ impl Document {
             if item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. }) {
                 for input in item.input_ids() {
                     pending.push(self.item(*input)?);
+                    if item.suppressed { break; }
                 }
             }
         }
@@ -354,6 +355,7 @@ impl Document {
                         item.kind.modified_solid(Box::new(body))
                     }
                 }
+                Kind::Combine { inputs, .. } if item.suppressed => Some(placed(inputs.first()?)?),
                 Kind::Combine { mode, inputs } => {
                     let mode = match mode {
                         CombineMode::Union => BoolMode::Union,
@@ -800,7 +802,8 @@ impl Document {
             Kind::Pattern { source, whole_body: false, .. } | Kind::Mirror { source, whole_body: false, .. }
                 if self.item(*source).is_some_and(|i| i.kind.repeatable()) => {
                 let input = self.item(*source).expect("a repeat owns its source");
-                if let Kind::Combine { mode: CombineMode::Union, inputs } = &input.kind {
+                if input.suppressed { self.placed_bounds(input) }
+                else if let Kind::Combine { mode: CombineMode::Union, inputs } = &input.kind {
                     let bounds = |id| transform_bounds(input.position, input.rotation, self.placed_bounds(self.item(id).unwrap()));
                     inputs[1..].iter().fold(bounds(inputs[0]), |base, &tool| {
                         let tool = bounds(tool);
@@ -825,7 +828,7 @@ impl Document {
                 let mut inputs = self.inputs_of(item.id).into_iter();
                 // A cut or intersection cannot extend beyond its base.
                 let mut bounds = self.placed_bounds(inputs.next().expect("a combination has a base"));
-                if *mode == CombineMode::Union {
+                if *mode == CombineMode::Union && !item.suppressed {
                     for input in inputs {
                         let [min, max] = self.placed_bounds(input);
                         for axis in 0..3 {
