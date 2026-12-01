@@ -3,8 +3,7 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-11-30): v0.1 is done (tag `v0.1`). v0.1.1, the fixes from its code review, is in
-progress. v0.2 is next.**
+**Status (2026-11-30): v0.1 and v0.1.1 are done and tagged. v0.2 is in progress.**
 
 ## How this roadmap works
 
@@ -46,16 +45,15 @@ below on a hidden window and checks every step.
 
 **Not yet**: combining bodies, sketches, picking faces or edges, export.
 
-## Now
-
 ### v0.1.1: the review's fixes
 
-An independent code review of v0.1 found 14 faults and a start-up panic, none on the demo path:
-unsaved work lost when the window closes, a field that changes the model when it is only clicked,
-shortcuts that stop after a toolbar click, picks that hit what is not drawn. All but one are
-fixed with tests; reading and writing files off the UI thread waits (files are a few kilobytes).
+Done on 2026-11-30. An independent code review of v0.1 found 14 faults and a start-up panic,
+none on the demo path. All are fixed with tests except two: a path argument that is not valid
+Unicode still panics inside Makepad's own start-up, and reading and writing files off the UI
+thread waits (files are a few kilobytes). `demos/v0.1.1-checks.sh` checks 13 of the fixes on a
+hidden window.
 
-## Next
+## Now
 
 ### v0.2 "Combine": union, cut, intersect, and export
 
@@ -68,6 +66,8 @@ Timebox: 1 day.
 - Export the model as STL.
 
 Demo script: make a plate (box), cut four holes (cylinders), change the hole diameter, export STL.
+
+## Next
 
 ### v0.3 "Sketch and extrude": the SolidWorks workflow
 
