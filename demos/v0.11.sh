@@ -213,7 +213,7 @@ tree() {
 
 # The measure line of the properties panel (the one that ends in mm3).
 measure() {
-    rc ui find q='role=static_text text~=mm3' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
+    rc ui find q='role=static_text text~=mm3' | grep -v 'checking exact geometry' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
 }
 
 # The volume the measure line gives, exact ("volume 6480 mm3") or from a mesh ("about 9413 mm3").
