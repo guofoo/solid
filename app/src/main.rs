@@ -829,7 +829,8 @@ impl App {
                 self.status(cx, &format!("Saved {}", path.display()));
                 self.s.path = Some(path);
             }
-            Err(e) => self.status(cx, &format!("Could not save: {e}")),
+            // The model's message already names the file: "Could not save \"...\". Why."
+            Err(e) => self.status(cx, &e),
         }
         self.refresh_panels(cx);
     }
@@ -849,7 +850,8 @@ impl App {
                 self.s.added.clear();
                 self.s.submitted = None;
             }
-            Err(e) => self.status(cx, &format!("Could not open {}: {e}", path.display())),
+            // The model's message already names the file: "Could not open \"...\". Why."
+            Err(e) => self.status(cx, &e),
         }
         self.document_changed(cx);
     }
