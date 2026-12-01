@@ -109,27 +109,35 @@ impl Measurement {
         Some(guide_sketch(a.point, Vec::new(), vec![[0.; 3]]))
     }
 
-    pub(super) fn overlay(&self) -> Option<(SceneSketch, SceneLabel)> {
+    pub(super) fn overlay(&self) -> Option<(SceneSketch, SceneLabel, Option<SceneSketch>)> {
         let Self::Two(a, b) = self else { return None };
-        let delta = sub(b.point, a.point);
+        let picked = sub(b.point, a.point);
+        let gap = a.face.as_ref().zip(b.face.as_ref()).and_then(|(a, b)| a.parallel_gap(b));
+        // On a single plane the useful quantity is the distance between picks.
+        let (delta, quantity) = match &b.face {
+            Some(face) if !gap.is_some_and(|d| d <= 1e-8) => (
+                scale(face.normal, dot(sub(face.point, a.point), face.normal)),
+                if gap.is_some() { " gap" } else { " to face" },
+            ),
+            _ => (picked, ""),
+        };
         let end = delta.map(|v| v as f32);
         let guide = guide_sketch(a.point, vec![[[0.; 3], end]], vec![[0.; 3], end]);
-        let text = match a.face.as_ref().zip(b.face.as_ref()) {
-            Some((first, second)) => match first.parallel_gap(second) {
-                Some(gap) if gap > 1e-8 => format!("{} mm apart", show_number(gap)),
-                Some(_) => format!("{} mm", show_number(length(delta))),
-                None => format!("{} mm", show_number(second.distance_from(a.point))),
-            },
-            None => format!("{} mm", show_number(length(delta))),
-        };
+        let reference = (length(sub(delta, picked)) > 1e-8).then(|| {
+            let end = picked.map(|v| v as f32);
+            SceneSketch {
+                look: SketchLook::OverlayReference,
+                ..guide_sketch(a.point, vec![[[0.; 3], end]], vec![end])
+            }
+        });
         let label = SceneLabel {
             id: 0,
             at: add(a.point, scale(delta, 0.5)),
             look: LabelLook::Dimension,
-            text,
-            clear_of: Some([a.point, b.point]),
+            text: format!("{} mm{quantity}", show_number(length(delta))),
+            clear_of: Some([a.point, add(a.point, delta)]),
         };
-        Some((guide, label))
+        Some((guide, label, reference))
     }
 }
 
@@ -250,7 +258,8 @@ impl App {
         let mut sketches = self.committed_sketches.clone();
         let mut labels = Vec::new();
         if self.s.measuring() {
-            if let Some((guide, label)) = self.s.measurement.overlay() {
+            if let Some((guide, label, reference)) = self.s.measurement.overlay() {
+                sketches.extend(reference);
                 sketches.push(guide);
                 labels.push(label);
             }
