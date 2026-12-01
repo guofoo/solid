@@ -6,7 +6,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 Open, Save As, Export STL and Quit had never been checked by anyone, because each goes through
 macOS itself. An engineer drove them through AppKit on a release build and fixed two faults.
-712 tests; all twelve demo scripts pass on a release build.
+713 tests; all twelve demo scripts pass on a release build.
 
 - **The application menu reads "Quit Solid".** It read "Quit Target".
 - **A name typed without its extension no longer overwrites a file the panel never showed.**
