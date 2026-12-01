@@ -170,6 +170,7 @@ impl Tess<'_> {
     /// One loop's points in the face's parameters.
     fn loop_points(&mut self, b: &mut Body, uses: &[EdgeuseId]) -> Result<LoopPoints, BrepError> {
         let mut out = LoopPoints { uv: Vec::new(), vertex: Vec::new() };
+        let mut ends = Vec::new();
         for use_id in uses {
             let use_id = *use_id;
             let e = eu::edge(b, use_id)?.ok_or_else(|| BrepError::Kernel("an edge use without an edge".into()))?;
@@ -210,6 +211,29 @@ impl Tess<'_> {
                 let q = trim.evaluate_point(self.k, t)?;
                 out.uv.push([q.x, q.y]);
                 out.vertex.push(vertices[j]);
+            }
+            let j = if same { n - 1 } else { 0 };
+            let q = trim.evaluate_point(self.k, range.clamp_value(params[j]))?;
+            ends.push((out.uv.len(), [q.x, q.y], vertices[j]));
+        }
+        // An offset cone can end at a pole without a degenerate trim edge.
+        // Both seam uses meet the same 3D vertex, but their ends are a whole
+        // period apart in UV. Omitting one corner cuts the UV rectangle in half.
+        let f = eu::face(b, uses[0])?.ok_or_else(|| BrepError::Kernel("missing face".into()))?;
+        let surface = b.face(f)?.surface.as_ref().ok_or_else(|| BrepError::Kernel("missing surface".into()))?;
+        for (i, q, vertex) in ends.into_iter().rev() {
+            let next = i % out.uv.len();
+            let r = out.uv[next];
+            if vertex != out.vertex[next] || (q[0]-r[0]).abs().max((q[1]-r[1]).abs()) < 1e-8 { continue; }
+            let at = self.out.vertices[vertex as usize];
+            let mut collapsed = true;
+            for t in [0., 0.25, 0.5, 0.75, 1.] {
+                let uv = [q[0] + t*(r[0]-q[0]), q[1] + t*(r[1]-q[1])];
+                collapsed &= p(eval(self.k, surface, uv)?).distance(at) < COLLAPSED;
+            }
+            if collapsed {
+                out.uv.insert(i, q);
+                out.vertex.insert(i, vertex);
             }
         }
         Ok(out)

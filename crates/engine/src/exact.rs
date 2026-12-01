@@ -1,4 +1,5 @@
 //! Translate an entire recipe before publishing any geometry to a caller.
+mod acceptance;
 mod chains;
 mod recipe;
 mod round;
@@ -70,6 +71,7 @@ impl Exact {
             return Err(BuildError::new("Invalid exact mass properties."));
         }
         let mut mesh = crate::display::exact_vertices(&source)?;
+        acceptance::surface(&mesh, volume, area, recipe::CHORD)?;
         if mesh.lost_display_facets {
             return Err(BuildError::new("Exact tessellation lost a display facet."));
         }

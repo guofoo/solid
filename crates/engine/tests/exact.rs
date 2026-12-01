@@ -732,3 +732,20 @@ fn a_preview_edge_on_a_smooth_cylinder_wall_does_not_jump_to_a_distant_rim() {
     assert!(mesh.edge_at([3., 0., 0.]).is_none());
     assert!(mesh.edge_at([3., 10., 0.]).is_some());
 }
+
+#[test]
+fn a_tapered_shells_display_encloses_its_measured_material() {
+    let solid = Solid::Shell {
+        solid: Box::new(Solid::Cylinder { radius: 7., top_radius: 0.1, height: 8. }),
+        thickness: 0.2,
+        open: None,
+    };
+    let mesh = MeshEngine::new().build(&solid).unwrap();
+    assert!(mesh.exact);
+    let enclosed: f64 = mesh.indices.chunks_exact(3).map(|t| {
+        let [a, b, c] = [t[0], t[1], t[2]].map(|i| mesh.positions[i as usize].map(f64::from));
+        (0..3).map(|i| a[i] * (b[(i+1)%3]*c[(i+2)%3] - b[(i+2)%3]*c[(i+1)%3])).sum::<f64>() / 6.
+    }).sum();
+    assert!((enclosed - mesh.volume).abs() < mesh.area * 0.05,
+        "triangles enclose {enclosed}, kernel reports {}", mesh.volume);
+}
