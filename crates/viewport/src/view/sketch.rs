@@ -21,12 +21,16 @@ pub enum SketchLook {
     Idle,
     Active,
     Preview,
+    Defined,
+    Guide,
 }
 
-/// Segments and triangles in the sketch's own world frame, placed by `matrix`.
+/// Points, segments and triangles in the sketch's own world frame, placed by `matrix`.
 #[derive(Clone, Debug)]
 pub struct SceneSketch {
     pub id: u64,
+    /// Visible point markers in the same local frame as the lines.
+    pub points: Arc<Vec<[f32; 3]>>,
     pub lines: Arc<Vec<[[f32; 3]; 2]>>,
     pub fill_positions: Arc<Vec<[f32; 3]>>,
     pub fill_indices: Arc<Vec<u32>>,
@@ -54,7 +58,15 @@ pub(super) struct SketchHit {
     pub(super) reach: f64,
 }
 
+#[derive(Clone, Copy, Debug)]
+pub(super) struct DragPoint {
+    pub(super) index: usize,
+    origin: [f64; 2],
+    reach: f64,
+}
+
 const SNAP_RADIUS: f64 = 8.0;
+pub(super) const OUTLINE_EYE_SCALE: f32 = 0.997;
 
 impl SketchPlane {
     pub(super) fn world(self, point: [f64; 2]) -> V3 {
@@ -79,7 +91,7 @@ impl SketchLook {
     // Idle geometry retains its scene depth; the preview sits above the active lines.
     pub(super) fn depth_factor(self, editing: bool) -> f32 {
         match (editing, self) {
-            (true, Self::Active) => 0.02,
+            (true, Self::Active | Self::Defined | Self::Guide) => 0.02,
             (true, Self::Preview) => 0.01,
             _ => 1.0,
         }
@@ -88,6 +100,8 @@ impl SketchLook {
     /// Outline colour, width in layout points, and fill opacity.
     pub(super) fn style(self) -> (Vec4f, f32, f32) {
         match self {
+            Self::Defined => (vec4(0.10, 0.11, 0.13, 1.0), 2.0, 0.23),
+            Self::Guide => (vec4(0.60, 0.60, 0.60, 1.0), 1.0, 0.0),
             Self::Idle => (vec4(0.36, 0.45, 0.55, 1.0), 1.4, 0.10),
             Self::Active => (vec4(0.10, 0.41, 0.91, 1.0), 2.0, 0.23),
             Self::Preview => (vec4(0.97, 0.43, 0.08, 1.0), 2.4, 0.0),
@@ -109,6 +123,7 @@ impl SceneSketch {
             .iter()
             .flatten()
             .chain(self.fill_positions.iter())
+            .chain(self.points.iter())
             .map(|p| apply(&self.matrix, p.map(f64::from)))
     }
 }
@@ -120,7 +135,7 @@ pub(super) fn framing_bounds<'a>(
 ) -> Option<(V3, V3)> {
     let mut bounds = bodies.next().map(|p| (p, p));
     let use_sketches = entering || bounds.is_none();
-    let active = sketches.filter(move |s| use_sketches && s.look == SketchLook::Active);
+    let active = sketches.filter(move |s| use_sketches && matches!(s.look, SketchLook::Active | SketchLook::Defined));
     for p in bodies.chain(active.flat_map(SceneSketch::world_points)) {
         let (min, max) = bounds.get_or_insert((p, p));
         for k in 0..3 {
@@ -205,6 +220,9 @@ impl State {
         let mut nearest = None;
         let mut best = f64::INFINITY;
         for (i, &p) in mode.points.iter().enumerate() {
+            if matches!(self.drag, Drag::SketchPoint { point, .. } if point.index == i) {
+                continue;
+            }
             if let Some([x, y]) = self.to_window(plane.world(p)) {
                 let distance = (x - abs.x).hypot(y - abs.y);
                 if distance <= SNAP_RADIUS && distance < best {
@@ -284,12 +302,37 @@ pub(super) fn grid_axes(sketching: bool) -> &'static [(usize, usize)] {
 }
 
 impl State {
+    pub(super) fn point_squares<'a>(&'a self, sketch: &'a SceneSketch) -> impl Iterator<Item = M34> + 'a {
+        sketch.points.iter().map(|p| {
+            let world = apply(&sketch.matrix, p.map(f64::from));
+            self.screen_matrix(world, 5.0)
+        })
+    }
+
+    pub(super) fn drag_point_at(&self, abs: Vec2d) -> Option<DragPoint> {
+        let hit = self.sketch_hit(abs, true)?;
+        let Snap::Point(index) = hit.snap else { return None };
+        Some(DragPoint { index, origin: hit.point, reach: hit.reach })
+    }
+
+    pub(super) fn cancel_point_drag(&mut self, emit: &mut impl FnMut(ViewportAction)) {
+        if let Drag::SketchPoint { point, .. } = self.drag {
+            self.drag = Drag::None;
+            emit(ViewportAction::SketchDrag { point: point.origin, snap: Snap::Free, reach: point.reach });
+            emit(ViewportAction::SketchDragEnd);
+        }
+    }
+
     /// A five-layout-point arm in each direction, facing the viewer even after an orbit.
     pub(super) fn cross_matrix(&self, point: V3) -> M34 {
+        self.screen_matrix(point, 5.0)
+    }
+
+    fn screen_matrix(&self, point: V3, size: f64) -> M34 {
         let (right, up, forward) = self.camera.basis();
         let depth = dot(sub(point, self.camera.eye()), forward);
-        let arm = 5.0 * self.camera.units_per_point(depth, self.rect.size.y);
-        std::array::from_fn(|i| [right[i] * arm, up[i] * arm, 0.0, point[i]])
+        let world_size = size * self.camera.units_per_point(depth, self.rect.size.y);
+        std::array::from_fn(|i| [right[i] * world_size, up[i] * world_size, 0.0, point[i]])
     }
 }
 

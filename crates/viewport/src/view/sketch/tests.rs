@@ -228,6 +228,7 @@ fn sketch(look: SketchLook) -> SceneSketch {
     matrix[0][3] = 50.;
     SceneSketch {
         id: 1,
+        points: Arc::default(),
         lines: Arc::new(vec![[[1.; 3], [2.; 3]]]),
         fill_positions: Arc::new(vec![[3.; 3], [4.; 3], [5.; 3]]),
         fill_indices: Arc::new(vec![0, 1, 2]),
@@ -347,4 +348,269 @@ fn the_active_plane_and_preview_remain_visible_through_the_body_being_edited() {
     assert!(preview < active && active < face);
     assert_eq!(SketchLook::Idle.depth_factor(true), 1.);
     assert_eq!(SketchLook::Active.depth_factor(false), 1.);
+}
+
+#[test]
+fn labels_on_three_base_planes_and_a_tilted_plane_follow_the_camera() {
+    for plane in planes() {
+        let mut s = viewport();
+        s.enter_sketch(plane);
+        let at = plane.world([11., -17.]);
+        for _ in 0..2 {
+            let center = s.label_center(at).expect("label centre inside the view");
+            // The independent inverse mapping must land on the original point in the plane.
+            let p = plane.intersect(s.ray_at(center)).unwrap();
+            close(p[0], 11.);
+            close(p[1], -17.);
+            s.camera.orbit(17., 12.);
+            s.camera.pan(-25., 6., s.rect.size.y);
+            s.camera.zoom(0.7);
+        }
+    }
+}
+
+#[test]
+fn labels_behind_the_eye_or_beyond_the_view_are_omitted() {
+    let mut s = viewport();
+    let plane = planes()[0];
+    s.enter_sketch(plane);
+    assert!(s.label_center(plane.origin).is_some());
+    for point in [
+        [0., 0., 9999.],
+        [1e4, 0., 0.],
+        [0., -1e4, 0.],
+        [0., 0., -1e6],
+    ] {
+        assert!(s.label_center(point).is_none(), "{point:?}");
+    }
+}
+
+#[test]
+fn a_plate_centres_and_pads_the_measured_text() {
+    let plate = labels::plate_rect(dvec2(100., 90.), dvec2(26., 12.));
+    assert_eq!(plate, rect(84., 82., 32., 16.));
+}
+
+#[test]
+fn a_primary_click_emits_only_the_topmost_label_and_respects_the_plate_edges() {
+    for sketching in [false, true] {
+        let mut s = viewport();
+        s.part_picking = true;
+        if sketching {
+            s.enter_sketch(planes()[0]);
+        }
+        let at = window(&s, s.camera.target);
+        s.label_plates = vec![
+            (11, labels::plate_rect(at, dvec2(50., 12.))),
+            (22, labels::plate_rect(at, dvec2(20., 12.))),
+        ];
+        for (dx, id) in [(0., 22), (23., 11)] {
+            let pos = at + dvec2(dx, 0.);
+            s.pointer_down(pos, true, true, false);
+            let mut actions = vec![];
+            s.pointer_up(pos, pos, false, true, &mut |a| actions.push(a));
+            assert!(
+                matches!(actions.as_slice(), [ViewportAction::LabelClick {id: hit, additive: true}] if *hit == id)
+            );
+        }
+        assert!(s.label_at(at + dvec2(29., 0.)).is_none());
+        s.pointer_down(at, false, false, false);
+        s.pointer_up(at, at, false, true, &mut |a| {
+            assert!(!matches!(a, ViewportAction::LabelClick { .. }))
+        });
+    }
+}
+
+#[test]
+fn placed_points_draw_one_five_point_square_each_at_both_zooms() {
+    let mut s = viewport();
+    let mut sk = sketch(SketchLook::Active);
+    assert_eq!(s.point_squares(&sk).count(), 0);
+    sk.points = Arc::new(vec![[2., 7., -6.], [-9., 3., 8.]]);
+    for zoom in [1., 0.7] {
+        s.camera.zoom(zoom);
+        let squares: Vec<_> = s.point_squares(&sk).collect();
+        assert_eq!(squares.len(), 2);
+        for (m, p) in squares.iter().zip(sk.points.iter()) {
+            let center = window(&s, apply(&sk.matrix, p.map(f64::from)));
+            for x in [-0.5, 0.5] {
+                for y in [-0.5, 0.5] {
+                    let corner = window(&s, apply(m, [x, y, 0.]));
+                    close(corner.x, center.x + 5. * x);
+                    close(corner.y, center.y - 5. * y);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn defined_geometry_is_dark_and_active_sized_and_guides_are_thin_grey_and_unfilled() {
+    let (_, active_width, active_alpha) = SketchLook::Active.style();
+    let (ink, width, alpha) = SketchLook::Defined.style();
+    assert!(ink.x.max(ink.y).max(ink.z) < 0.2 && ink.w == 1.);
+    assert_eq!((width, alpha), (active_width, active_alpha));
+    let (grey, thin, fill) = SketchLook::Guide.style();
+    assert!(grey.x > 0.45 && grey.x < 0.8 && grey.x == grey.y && grey.y == grey.z);
+    assert!(0. < thin && thin < active_width);
+    assert_eq!(fill, 0.);
+}
+
+fn point_drag_scene() -> (State, Vec2d) {
+    let mut s = viewport();
+    s.enter_sketch(planes()[0]);
+    s.sketch.as_mut().unwrap().points = vec![[1.3, 2.6], [23., 11.]];
+    let at = window(&s, planes()[0].world([1.3, 2.6]));
+    (s, at)
+}
+
+#[test]
+fn dragging_a_point_begins_once_skips_itself_snaps_to_others_and_ends_without_orbiting() {
+    let (mut s, at) = point_drag_scene();
+    s.point_dragging = true;
+    let cam = s.camera.clone();
+    let other = window(&s, planes()[0].world([23., 11.]));
+    let mut actions = vec![];
+    let mut emit = |a| actions.push(a);
+    s.pointer_down(at, true, false, false);
+    let first = at + dvec2(5., 0.);
+    let raw = planes()[0].intersect(s.ray_at(first)).unwrap();
+    s.pointer_move(at, first, true, &mut emit);
+    s.pointer_move(at, first, false, &mut emit);
+    s.pointer_move(at, other, true, &mut emit);
+    s.pointer_up(at, other, true, true, &mut emit);
+    assert!(
+        matches!(actions.as_slice(), [
+        ViewportAction::SketchDragBegin {index: 0},
+        ViewportAction::SketchDrag {point: a, snap: Snap::Free, reach},
+        ViewportAction::SketchDrag {point: b, snap: Snap::Grid, ..},
+        ViewportAction::SketchDrag {point: [23., 11.], snap: Snap::Point(1), ..},
+        ViewportAction::SketchDragEnd
+    ] if *a == raw && *b == raw.map(f64::round) && *reach > 0.),
+        "{actions:?}"
+    );
+    assert_eq!(
+        (
+            s.camera.target,
+            s.camera.yaw,
+            s.camera.pitch,
+            s.camera.distance
+        ),
+        (cam.target, cam.yaw, cam.pitch, cam.distance)
+    );
+}
+
+#[test]
+fn a_drag_orbits_if_point_dragging_is_off_the_press_misses_or_the_button_is_middle() {
+    for (enabled, primary, offset) in [(false, true, 0.), (true, true, 8.01), (true, false, 0.)] {
+        let (mut s, at) = point_drag_scene();
+        assert!(!s.point_dragging);
+        s.point_dragging = enabled;
+        let start = at + dvec2(offset, 0.);
+        let yaw = s.camera.yaw;
+        s.pointer_down(start, primary, false, false);
+        let mut actions = vec![];
+        s.pointer_up(start, start + dvec2(9., 2.), false, true, &mut |a| {
+            actions.push(a)
+        });
+        assert!(matches!(
+            actions.as_slice(),
+            [ViewportAction::Navigated("Orbited view")]
+        ));
+        assert_ne!(s.camera.yaw, yaw);
+    }
+}
+
+#[test]
+fn releasing_a_draggable_point_below_threshold_is_still_a_sketch_click() {
+    let (mut s, at) = point_drag_scene();
+    s.point_dragging = true;
+    s.pointer_down(at, true, true, false);
+    let mut actions = vec![];
+    s.pointer_up(at, at + dvec2(2., 1.), false, true, &mut |a| {
+        actions.push(a)
+    });
+    assert!(matches!(
+        actions.as_slice(),
+        [ViewportAction::SketchClick {
+            point: [1.3, 2.6],
+            snap: Snap::Point(0),
+            additive: true,
+            ..
+        }]
+    ));
+}
+
+#[test]
+fn escape_restores_the_original_point_even_after_a_refresh_and_swallows_the_release() {
+    let (mut s, at) = point_drag_scene();
+    s.point_dragging = true;
+    let start = at + dvec2(7.99, 0.);
+    let end = start + dvec2(12., 0.);
+    s.pointer_down(start, true, false, false);
+    let mut actions = vec![];
+    s.pointer_move(start, end, false, &mut |a| actions.push(a));
+    assert!(matches!(
+        actions.first(),
+        Some(ViewportAction::SketchDragBegin { index: 0 })
+    ));
+    s.sketch.as_mut().unwrap().points[0] = [2., 3.];
+    actions.clear();
+    s.cancel_point_drag(&mut |a| actions.push(a));
+    s.pointer_up(start, end, false, true, &mut |a| actions.push(a));
+    assert!(matches!(
+        actions.as_slice(),
+        [
+            ViewportAction::SketchDrag {
+                point: [1.3, 2.6],
+                snap: Snap::Free,
+                ..
+            },
+            ViewportAction::SketchDragEnd
+        ]
+    ));
+}
+
+#[test]
+fn fit_includes_defined_points_of_the_active_sketch_and_ignores_guides() {
+    let mut defined = sketch(SketchLook::Defined);
+    defined.points = Arc::new(vec![[22., 30., 40.]]);
+    let mut guide = sketch(SketchLook::Guide);
+    guide.matrix[0][3] = 30000.;
+    assert_eq!(
+        framing_bounds([].into_iter(), [&defined, &guide].into_iter(), true),
+        Some(([51., 1., 1.], [72., 30., 40.]))
+    );
+}
+
+#[test]
+fn dimensions_use_normal_dark_text_relations_are_smaller_and_picked_text_is_orange() {
+    let (ink, scale) = LabelLook::Dimension.style();
+    assert!(ink.x.max(ink.y).max(ink.z) < 0.3 && scale == 1.);
+    let (quiet, smaller) = LabelLook::Relation.style();
+    assert!(quiet.x > ink.x && quiet.x < 0.65 && smaller < scale && smaller > 0.);
+    assert_eq!(LabelLook::Picked.style(), (vec4(1., 0.30, 0.025, 1.), 1.));
+}
+
+#[test]
+fn the_release_supplies_a_final_position_or_changed_alt_before_ending_the_drag() {
+    for change_alt in [false, true] {
+        let (mut s, start) = point_drag_scene();
+        s.point_dragging = true;
+        let moved = start + dvec2(17., 0.);
+        let end = if change_alt {
+            moved
+        } else {
+            moved + dvec2(9., 3.)
+        };
+        s.pointer_down(start, true, false, false);
+        s.pointer_move(start, moved, false, &mut |_| {});
+        let expected = s.sketch_hit(end, change_alt).unwrap();
+        let mut actions = vec![];
+        s.pointer_up(start, end, change_alt, true, &mut |a| actions.push(a));
+        assert!(
+            matches!(actions.as_slice(), [ViewportAction::SketchDrag {point, snap, reach},
+            ViewportAction::SketchDragEnd] if *point == expected.point && *snap == expected.snap && *reach == expected.reach)
+        );
+    }
 }

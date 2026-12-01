@@ -385,3 +385,13 @@ fn leaving_sketch_rechecks_the_pointer_and_restores_the_apps_picked_parts() {
         vec![(1, Part::Edge(1), false), (1, Part::Face(0), true)]
     );
 }
+
+#[test]
+fn clicking_a_label_over_a_pickable_face_emits_only_the_label_click() {
+    let mut s = scene();
+    s.part_picking = true;
+    let at = window(&s, [0., 0., 10.]);
+    assert_eq!(hit(&s, at), Some(Part::Face(0)));
+    s.label_plates.push((7, labels::plate_rect(at, dvec2(20., 12.))));
+    assert!(matches!(click(&mut s, at).as_slice(), [ViewportAction::LabelClick { id: 7, additive: true }]));
+}
