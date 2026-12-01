@@ -622,3 +622,28 @@ fn the_first_radius_edit_can_preview_with_the_commands_verified_edge() {
     assert!(!final_answer);
     assert!(preview.bodies.iter().any(|(id,result)| *id == finish && result.as_ref().is_ok_and(|m| !m.exact)));
 }
+
+#[test]
+fn a_named_holes_xy_fields_and_centre_edit_its_current_rotated_face() {
+    let (mut s, plate, mesh) = box_scene();
+    pick_face(&mut s,plate,top(&mesh),[12.,10.,0.]);
+    let hole = create(&mut s, Finish::Hole);
+    s.doc.set_rotation(plate, [0.,90.,0.]);
+    let mut engine = MeshEngine::new();
+    s.hole_inputs.insert(plate, engine.build(&s.doc.tagged_solid_of(plate).unwrap()).unwrap());
+    let face = s.hole_face(hole).unwrap();
+    let Kind::Hole { at,.. } = s.doc.item(hole).unwrap().kind else { panic!("expected a hole") };
+    let xy = face.coordinates(at);
+    assert!(xy[0].abs()<1e-8 && (xy[1]-12.).abs()<1e-8, "{xy:?}");
+    let original = s.doc.items().to_vec();
+    face.place(&mut s.doc,hole,Some((0,"3")));
+    let drilled = engine.build(&s.doc.solid_of(hole).unwrap()).unwrap();
+    let removed = std::f64::consts::PI*2.5_f64.powi(2)*20.;
+    assert!((drilled.centre[0]+3.*removed/drilled.volume).abs()<1e-7);
+    assert!((drilled.centre[2]-12.*removed/drilled.volume).abs()<1e-7);
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(),original);
+    face.place(&mut s.doc,hole,None);
+    let centred = engine.build(&s.doc.solid_of(hole).unwrap()).unwrap();
+    assert!(centred.centre[0].abs()<1e-7 && centred.centre[2].abs()<1e-7);
+}
