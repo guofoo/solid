@@ -40,6 +40,29 @@ impl SketchGeometry {
         parents.keys().map(|&id| (id, root(id, &parents))).collect()
     }
 
+    /// For each dimension at a shared corner, which lines must be reversed to point away
+    /// from that corner. Retained fillet corners count as the overall endpoints.
+    pub fn angle_guide_reversals(&self) -> std::collections::HashMap<(CurveId, CurveId), [bool; 2]> {
+        use std::collections::HashMap;
+        let roots = self.coincident_ids();
+        let root = |p| roots.get(&p).copied().unwrap_or(p);
+        let retained: HashMap<_, _> = self.constraints.iter().filter_map(|(_, c)| match *c {
+            super::Constraint::FilletCorner(corner, side, contact) => Some(((side, contact), corner)),
+            _ => None,
+        }).collect();
+        let ends: HashMap<_, _> = self.curves.iter().filter_map(|(k, c)| {
+            let (p, q) = c.ends()?;
+            let end = |p| root(*retained.get(&(*k, p)).unwrap_or(&p));
+            Some((*k, (end(p), end(q))))
+        }).collect();
+        self.constraints.iter().filter_map(|(_, c)| {
+            let super::Constraint::Angle(a, b, _) = *c else { return None };
+            let (&(p, q), &(r, s)) = (ends.get(&a)?, ends.get(&b)?);
+            corner_offset((p, q), (r, s))?;
+            Some(((a, b), [q == r || q == s, s == p || s == q]))
+        }).collect()
+    }
+
     pub fn corner_angle_offset(&self, a: CurveId, b: CurveId) -> Option<f64> {
         let (l, m) = (self.dimension_ends(a)?.into(), self.dimension_ends(b)?.into());
         if let Some(offset) = corner_offset(l, m) { return Some(offset); }

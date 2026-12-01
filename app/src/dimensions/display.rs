@@ -29,9 +29,11 @@ struct Curves<'a> {
     geometry: &'a SketchGeometry,
     segments: HashMap<u32, Vec<[P2; 2]>>,
     winding: HashMap<u32, f64>,
+    extended_lines: HashMap<u32, [P2; 2]>,
+    corners: &'a HashMap<(u32, u32), [bool; 2]>,
 }
 impl<'a> Curves<'a> {
-    fn new(sk: &Sketch, g: &'a SketchGeometry) -> Self {
+    fn new(sk: &Sketch, g: &'a SketchGeometry, corners: &'a HashMap<(u32, u32), [bool; 2]>) -> Self {
         let segments: HashMap<_, _> = g
             .curves
             .iter()
@@ -49,8 +51,16 @@ impl<'a> Curves<'a> {
                 winding.insert(*id, area.signum());
             }
         }
+        let mut extended_lines = HashMap::new();
+        for (_, relation) in &g.constraints {
+            if let Constraint::FilletCorner(_, side, _) = *relation {
+                extended_lines.entry(side).or_insert_with(|| g.dimension_ends(side).unwrap().map(|p| point(g, p)));
+            }
+        }
         Self {
+            extended_lines,
             geometry: g,
+            corners,
             segments,
             winding,
         }
@@ -65,7 +75,7 @@ impl<'a> Curves<'a> {
         }
     }
     fn line(&self, c: u32) -> [P2; 2] {
-        self.segments[&c][0]
+        self.extended_lines.get(&c).copied().unwrap_or_else(|| self.segments[&c][0])
     }
     fn angle_anchor(&self, a: u32, b: u32) -> P2 {
         let [p, q] = self.line(a);
@@ -85,19 +95,15 @@ impl<'a> Curves<'a> {
         }
         middle(middle(p, q), middle(r, s))
     }
-    fn angle_guides(&self, a: u32, b: u32, label: P2) -> Vec<[P2; 2]> {
-        let mut lines = [a, b].map(|line| self.geometry.dimension_ends(line).unwrap().map(|p| point(self.geometry, p)));
-        let corner = self.geometry.corner_angle_offset(a, b).is_some();
-        if corner {
-            if let Some(far) = self.geometry.angle_far_ends(a, b) {
-                for ((line, id), end) in lines.iter_mut().zip([a, b]).zip(far) {
-                    if self.geometry.dimension_ends(id).is_some_and(|[start, _]| start == end) {
-                        line.swap(0, 1);
-                    }
-                }
+    fn angle_guides(&self, a: u32, b: u32, label: P2, degrees: f64) -> Vec<[P2; 2]> {
+        let mut lines = [self.line(a), self.line(b)];
+        let corner = self.corners.get(&(a, b));
+        if let Some(reversed) = corner {
+            for (line, reverse) in lines.iter_mut().zip(reversed) {
+                if *reverse { line.swap(0, 1); }
             }
         }
-        guides::angular(lines[0], lines[1], label, corner)
+        guides::angular(lines[0], lines[1], label, corner.is_none().then_some(degrees))
     }
 
     fn annotation(&self, c: Constraint) -> (P2, String, Vec<[P2; 2]>) {
@@ -130,7 +136,7 @@ impl<'a> Curves<'a> {
             DistanceToLine(p, c, v) => distance(at(p), foot(at(p), self.line(c)), v),
             Angle(a, b, v) => {
                 let anchor = self.angle_anchor(a, b);
-                (anchor, format!("{}°", show_number(v)), self.angle_guides(a, b, anchor))
+                (anchor, format!("{}°", show_number(v)), self.angle_guides(a, b, anchor, v))
             }
             relation => {
                 let (p, mark) = match relation {
@@ -151,8 +157,14 @@ impl<'a> Curves<'a> {
         }
     }
 }
+#[cfg(test)]
 pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, picks: &[Pick], matrix: M34, show_marks: bool) -> Display {
-    let curves = Curves::new(sk, g);
+    compose_with_corners(id, sk, g, solved, picks, matrix, show_marks, &g.angle_guide_reversals())
+}
+
+pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, picks: &[Pick],
+    matrix: M34, show_marks: bool, corners: &HashMap<(u32, u32), [bool; 2]>) -> Display {
+    let curves = Curves::new(sk, g, corners);
     let (u, v, _) = solid_engine::plane_axes(sk.plane);
     let local = |p: P2| std::array::from_fn(|i| u[i] * p[0] + v[i] * p[1]);
     let vertex = |p| local(p).map(|v| v as f32);
@@ -286,4 +298,67 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
         }
     }
     display
+}
+
+#[cfg(test)]
+#[test]
+fn a_negative_right_angle_spans_one_clockwise_quadrant_and_a_reflex_angle_spans_three() {
+    let sk = Sketch::new(solid_engine::Plane::Xy);
+    let mut g = SketchGeometry::default();
+    g.points.extend([(1, [0., 0.]), (2, [10., 0.]), (3, [2., 3.]), (4, [2., -7.])]);
+    g.curves.extend([(1, Curve::Line { a: 1, b: 2 }), (2, Curve::Line { a: 3, b: 4 })]);
+    let corners = g.angle_guide_reversals();
+    let curves = Curves::new(&sk, &g, &corners);
+    for (degrees, count, direction) in [(-90., 12, -1.), (270., 36, 1.)] {
+        let (_, _, guide) = curves.annotation(Constraint::Angle(1, 2, degrees));
+        assert_eq!(guide.len(), count + 4);
+        assert!((guide[0][1][1] - guide[0][0][1]) * direction > 0.);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn three_hundred_angle_guides_share_one_set_of_corner_directions() {
+    let mut g = SketchGeometry::default();
+    for j in 1..=300 {
+        let (p, c) = (4*j, 2*j);
+        g.points.extend([(p, [4.*j as f64, 10.]), (p+1, [4.*j as f64+1., 10.]),
+            (p+2, [4.*j as f64, 11.]), (p+3, [0., 0.])]);
+        g.curves.extend([(c, Curve::Line { a:p, b:p+1 }), (c+1, Curve::Line { a:p, b:p+2 }),
+            (601+j, Curve::Circle { center:p+3, radius:20.+f64::from(j) })]);
+        if j > 1 { g.constraints.push((c+1, Constraint::Coincident(p-1, p+3))); }
+        g.constraints.push((c, Constraint::Angle(c, c+1, 90.)));
+    }
+    let sk = Sketch::new(solid_engine::Plane::Xy);
+    let corners = g.angle_guide_reversals();
+    let curves = Curves::new(&sk, &g, &corners);
+    let start = std::time::Instant::now();
+    for j in 1..=300 {
+        let guide = curves.angle_guides(j*2, j*2+1, [4.*j as f64,10.], 90.);
+        assert_eq!(guide.len(), 16);
+    }
+    println!("300 angle guides including strokes: {:?}", start.elapsed());
+    assert!(start.elapsed().as_millis() < 40);
+}
+
+#[cfg(test)]
+#[test]
+fn angle_guides_start_at_the_retained_corner_in_both_pick_orders() {
+    let mut g = SketchGeometry::default();
+    g.points.extend([(1, [-10., 0.]), (2, [0., 0.]), (3, [0., 10.]), (4, [-2., 0.]), (5, [0., 2.])]);
+    g.curves.extend([(1, Curve::Line { a: 1, b: 4 }), (2, Curve::Line { a: 5, b: 3 })]);
+    g.constraints.extend([(1, Constraint::FilletCorner(2, 1, 4)), (2, Constraint::FilletCorner(2, 2, 5))]);
+    for (a, b) in [(1, 2), (2, 1)] {
+        g.constraints.push((3, Constraint::Angle(a, b, 90.)));
+        let corners = g.angle_guide_reversals();
+        let sk = Sketch::new(solid_engine::Plane::Xy);
+        let curves = Curves::new(&sk, &g, &corners);
+        let guide = curves.angle_guides(a, b, [-3., 3.], 90.);
+        let radius = length(guide[0][0]);
+        for point in guide[..12].iter().flatten() {
+            assert!((length(*point) - radius).abs() < 1e-8);
+            assert!(point[0] <= 1e-8 && point[1] >= -1e-8);
+        }
+        g.constraints.pop();
+    }
 }

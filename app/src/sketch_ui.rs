@@ -147,10 +147,15 @@ impl App {
 
     pub(super) fn refresh_edited_sketch(&mut self, cx: &mut Cx) {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
-        if let Some(e) = &self.s.editor {
+        if let Some(e) = &mut self.s.editor {
+            let revision = self.s.doc.revision();
+            if e.angle_corners.as_ref().is_none_or(|(old, _)| *old != revision) {
+                e.angle_corners = Some((revision, self.s.doc.sketch_geometry(e.id).unwrap().angle_guide_reversals()));
+            }
+            let corners = &e.angle_corners.as_ref().unwrap().1;
             let sk = sketch(&self.s.doc, e.id).unwrap();
             let world = world_matrix(&self.s.doc, e.id);
-            let draw = |g, solved| dimensions::display::compose(e.id, sk, g, solved, &e.picked, world, self.s.show_marks);
+            let draw = |g, solved| dimensions::display::compose_with_corners(e.id, sk, g, solved, &e.picked, world, self.s.show_marks, corners);
             let display = match &e.drag {
                 Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved),
                 _ => draw(
@@ -242,7 +247,6 @@ impl App {
     }
     pub(super) fn drawing_effect(&mut self, cx: &mut Cx, effect: Effect) {
         let Some(e) = &mut self.s.editor else { return };
-        self.s.confirm_discard = None;
         let message = match effect {
             effect @ (Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..)) => {
                 e.drawing.commit(&mut self.s.doc, e.id, effect)

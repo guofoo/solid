@@ -1520,3 +1520,15 @@ fn a_fillet_radius_label_leaves_its_construction_corner_free_to_pick() {
     let radius = scene.labels.iter().find(|l| l.text == "R8").unwrap();
     assert!(radius.clear_of.is_some_and(|ends| ends.contains(&[0.; 3])));
 }
+
+#[test]
+fn picking_an_oblique_circle_uses_eight_layout_points_in_each_screen_direction() {
+    let mut g = SketchGeometry::default();
+    g.points.push((1, [0., 0.]));
+    g.curves.push((1, Curve::Circle { center: 1, radius: 100. }));
+    let project = |p: P2| Some([p[0], 0.1 * p[1]]);
+    for (at, want) in [([40., 30.], None), ([2., 7.], Some(P(1))),
+        ([40., 0.], None), ([40., 10.], Some(C(1))), ([108.1, 0.], None)] {
+        assert_eq!(hit_projected(&g, at, project), want, "{at:?}");
+    }
+}

@@ -32,6 +32,7 @@ pub struct Editor {
     pub face_snaps: Vec<solid_engine::P2>,
     pub picked: Vec<dimensions::Pick>,
     pub drag: Option<dimensions::Drag>,
+    pub angle_corners: Option<(u64, HashMap<(u32, u32), [bool; 2]>)>,
     pub last_fillet: Option<(u32, f64)>,
 }
 
@@ -131,6 +132,7 @@ impl State {
             picked: vec![],
             drag: None,
             last_fillet: None,
+            angle_corners: None,
         });
         status
     }

@@ -2,6 +2,67 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.6.1: fixes in saving, the view and the swap to exact (2026-12-01)
+
+Two independent reviews (nineteen confirmed faults in v0.11 to v0.12.1, twenty in v0.6) and a
+by-hand session on v0.13 came back the same afternoon. This release has what they found in
+saving and export, in the view, the section and Measure, and in the moment the exact result
+replaces the preview. The rest follows in v0.6.2. 785 tests; all thirteen demo scripts pass on
+a release build.
+
+**Your work is safer**
+
+- **Save never replaces a file this document did not read or write.** If a file has appeared
+  under the name a new document was started with, or the file was changed on disk by another
+  program or a second copy of Solid, Save refuses, says so and keeps the document modified.
+  Save As is the way out.
+- **A "press again to discard" warning is cancelled by anything else.** After New, Open, Quit
+  or closing the window with unsaved changes, only an immediate repeat confirms. Before, Escape
+  during On Face left the warning armed and the next New threw the document away.
+- **Export STL goes through the same writer as Save**: a link stays a link, a file keeps its
+  permissions, a read-only file is refused. The file is written off the UI thread.
+- **An STL is refused only when 32-bit rounding really changes the body** (its size or volume
+  by more than 0.1 percent, or a surface that is no longer closed), and each refusal names its
+  own cause. A part with hair-thin features, which was refused as "too far from the origin",
+  now exports.
+
+**Looking and measuring**
+
+- **Dragging the section plane is smooth.** On a plate with 32 bores the cap went from two
+  million triangles to 66,000, and the work per drag step on the UI thread from 250 ms to
+  under 0.1 ms. Escape during the drag puts the plane back.
+- **Measure's label says what its number is**: "10 mm gap", "12.146 mm to face", or a plain
+  distance, drawn square to the face where that is what it measures, with the line between
+  the two picks as a fainter guide.
+- Zooming far into a sketch on a face no longer stops the drawing tools. Pick's reach is
+  measured on the screen at any orbit angle. A dimension of -90 degrees draws a quarter turn.
+- Where a Move or Rotate handle overlaps the section arrow, the one drawn in front is the one
+  grabbed. On Face ends when another tool or command is chosen.
+- Axis and grid lines keep an even weight at any angle (the green axis looked dashed).
+- A sketch with hundreds of angle dimensions no longer slows a drag.
+
+**When the exact result replaces the preview**
+
+- **Fillet and Chamfer act on every edge only when the body itself is selected.** A picked
+  edge that cannot be found on the new body is reported, never silently dropped.
+- Two picks that become the same edge or face are one pick.
+- A command pressed just before the replacement is no longer lost (a Hole could vanish), and
+  a result that cannot be applied says why.
+- Nothing is replaced under a held button: a click that started on the preview selects what
+  was pressed, and a result that arrives during a drag is shown after release.
+- A measurement is cleared, with a word in the status, when the body under it is replaced.
+- The replacement itself does its work off the UI thread.
+
+**Known problems**
+
+- Still in this build, fixed in v0.6.2: Sketch Fillet on a dimensioned rectangle is refused,
+  and a rounded one refuses a radius change once a side is dimensioned; a Mirror of a part
+  that lies on both sides of the plane fills the holes that are not symmetric; typing right
+  after pressing Hole can change the previous feature; a flat face of a part sketched on the
+  Right plane can be called "Curved" and refuse a Hole once the exact result is in; the
+  kernel findings of the v0.6 review (`docs/notes/2026-12-01/review-v0.6.md`).
+- Pressing Open, Save or Replace inside the system's own file panel is still unchecked.
+
 ## v0.6 Exact (2026-12-01)
 
 Edit a size or a sketch and the usual mesh appears first. After 200 ms of quiet, a second worker builds the exact body. The measure line says “checking exact geometry” until it settles. The picture, selectable parts and properties update together. Keep editing and the worker drops the superseded result.

@@ -74,6 +74,19 @@ pub fn hit(g: &SketchGeometry, p: P2, reach: f64) -> Option<Pick> {
     })
 }
 
+pub fn hit_projected(g: &SketchGeometry, at: P2, project: impl Fn(P2) -> Option<P2>) -> Option<Pick> {
+    let nearest = |it: &mut dyn Iterator<Item = (Pick, f64)>| it.filter(|(_, d)| *d <= 8.)
+        .min_by(|a, b| a.1.total_cmp(&b.1)).map(|(pick, _)| pick);
+    nearest(&mut g.points.iter().filter_map(|&(id, p)| Some((Pick::Point(id), length(sub(at, project(p)?)))))).or_else(|| {
+        nearest(&mut g.curves.iter().filter_map(|&(id, _)| {
+            let distance = g.curve_segments(id).ok()?.into_iter().filter_map(|[a, b]| {
+                Some(solid_viewport::math::dist_point_segment_2d(at, project(a)?, project(b)?))
+            }).min_by(f64::total_cmp)?;
+            Some((Pick::Curve(id), distance))
+        }))
+    })
+}
+
 pub fn select(picked: &mut Vec<Pick>, hit: Option<Pick>, additive: bool) {
     if !additive || hit.is_none() {
         picked.clear();
@@ -121,12 +134,14 @@ impl State {
         }
     }
     pub fn pick_sketch_label(&mut self, label: u32, plane_hit: Option<(P2, f64)>, shift: bool) -> Result<String, &'static str> {
+        self.pick_label_with(label, shift, |g| plane_hit.and_then(|(p, reach)| hit(g, p, reach)))
+    }
+
+    pub fn pick_label_with(&mut self, label: u32, shift: bool, hit: impl FnOnce(&SketchGeometry) -> Option<Pick>) -> Result<String, &'static str> {
         let id = self.editor.as_ref().ok_or("Edit a sketch first")?.id;
         let constraint = features::sketch(&self.doc, id).and_then(|s| lookup(&s.constraints, label))
             .ok_or("That dimension or relation is no longer in the sketch")?;
-        let geometry = plane_hit.filter(|_| value(constraint).is_none()).and_then(|(p, reach)| {
-            hit(&self.doc.sketch_geometry(id)?, p, reach)
-        });
+        let geometry = value(constraint).is_none().then(|| hit(&self.doc.sketch_geometry(id)?)).flatten();
         Ok(self.select_sketch(Some(geometry.unwrap_or(Pick::Label(label))), shift))
     }
     pub fn pick_sketch_at(&mut self, p: P2, reach: f64, shift: bool) -> String {

@@ -14,9 +14,13 @@ fn local_pick(m: &M34, at: FacePick) -> FacePick {
     FacePick { point: to_local_point(m, at.point), normal: to_local_dir(m, at.normal) }
 }
 
+#[cfg(test)]
+thread_local! { pub(super) static FACE_BUILDS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+
 impl HoleFace {
-    fn from_input(mesh: &Arc<Mesh>, source: &solid_model::Item, at: FacePick) -> Option<Self> {
-        let m = placement_matrix(source.position, source.rotation);
+    pub(crate) fn from_input(mesh: &Arc<Mesh>, m: M34, at: FacePick) -> Option<Self> {
+        #[cfg(test)]
+        FACE_BUILDS.with(|n| n.set(n.get() + 1));
         let (face, entry) = mesh.hole_entry(local_pick(&m, at))?;
         let local = mesh.face_info[face as usize].normal?;
         let normal = m.map(|row| row[0] * local[0] + row[1] * local[1] + row[2] * local[2]);
@@ -68,6 +72,7 @@ impl HoleFace {
 impl State {
     pub(crate) fn hole_face(&self, id: ItemId) -> Option<HoleFace> {
         let solid_model::Kind::Hole { at, source, .. } = self.doc.item(id)?.kind else { return None };
-        HoleFace::from_input(self.hole_inputs.get(&source)?, self.doc.item(source)?, at)
+        let item = self.doc.item(source)?;
+        HoleFace::from_input(self.hole_inputs.get(&source)?, placement_matrix(item.position, item.rotation), at)
     }
 }

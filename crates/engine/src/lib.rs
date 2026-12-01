@@ -166,10 +166,10 @@ pub struct Mesh {
     pub exact: bool,
     // STL checks rounding against the unrounded tessellation of an exact body.
     pub(crate) tessellated_volume: Option<f64>,
+    // Apply STL placement before narrowing tessellation coordinates to f32.
+    pub(crate) source_positions: Vec<P3>,
     /// One per vertex.
     pub positions: Vec<[f32; 3]>,
-    // Retain the evaluation coordinates for geometric queries on the display faces.
-    positions_mm: Vec<P3>,
     /// One unit normal per vertex, pointing out of the body.
     pub normals: Vec<[f32; 3]>,
     /// Three per triangle, counter-clockwise seen from outside.

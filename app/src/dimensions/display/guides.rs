@@ -48,7 +48,7 @@ pub(super) fn radial(center: P2, label: P2, radius: f64) -> Vec<Segment> {
     strokes
 }
 
-pub(super) fn angular([a, b]: Segment, [c, d]: Segment, label: P2, shared_corner: bool) -> Vec<Segment> {
+pub(super) fn angular([a, b]: Segment, [c, d]: Segment, label: P2, directed_degrees: Option<f64>) -> Vec<Segment> {
     let u = sub(b, a);
     let v = sub(d, c);
     let (lu, lv) = (length(u), length(v));
@@ -59,15 +59,20 @@ pub(super) fn angular([a, b]: Segment, [c, d]: Segment, label: P2, shared_corner
     let v = v.map(|x| x / lv);
     let det = cross(u, v);
     let turn = det.atan2(dot(u, v));
-    let sweep = if shared_corner { turn } else { turn.rem_euclid(TAU) };
-    if sweep.abs() <= 1e-9 || (TAU - sweep).abs() <= 1e-9 {
+    let sweep = directed_degrees.map_or(turn, |degrees| {
+        // Full revolutions retrace one circle. Keep its ink and the final partial
+        // revolution without allocating strokes proportional to the typed value.
+        let visible = if degrees.abs() >= 360. { 360.0_f64.copysign(degrees) + degrees % 360. } else { degrees };
+        visible.to_radians()
+    });
+    if sweep.abs() <= 1e-9 {
         return Vec::new();
     }
     let extent = lu.min(lv);
     let start = u[1].atan2(u[0]);
     let ray = |angle: f64| [angle.cos(), angle.sin()];
     let bisector = ray(start + sweep * 0.5);
-    let corner = if shared_corner {
+    let corner = if directed_degrees.is_none() {
         Some(a)
     } else if det.abs() > 1e-10 {
         Some(along(a, u, cross(sub(c, a), v) / det))
@@ -132,7 +137,7 @@ mod tests {
 
     #[test]
     fn an_angle_arc_meets_both_rays_and_the_arrows_follow_the_arc() {
-        let strokes = angular([[0., 0.], [10., 0.]], [[0., 0.], [0., 10.]], [3., 3.], true);
+        let strokes = angular([[0., 0.], [10., 0.]], [[0., 0.], [0., 10.]], [3., 3.], None);
         let count = strokes.len();
         let [first, last] = [strokes[0][0], strokes[count - 5][1]];
         assert!(first[0] > 0. && first[1].abs() < 1e-10);
@@ -146,7 +151,20 @@ mod tests {
 
     #[test]
     fn the_arc_for_two_separate_directed_lines_can_show_a_reflex_turn() {
-        let arc = angular([[0., 0.], [10., 0.]], [[2., 3.], [2., -7.]], [2., 1.], false);
+        let arc = angular([[0., 0.], [10., 0.]], [[2., 3.], [2., -7.]], [2., 1.], Some(270.));
         assert!(arc.len() > 24 + 4);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn multiple_directed_turns_share_the_same_circle_and_finish_at_the_stored_angle() {
+    for degrees in [360., -360., 3690., -3690.] {
+        let strokes = angular([[0.,0.],[10.,0.]], [[0.,0.],[0.,10.]], [3.,3.], Some(degrees));
+        assert!((52..=100).contains(&strokes.len()), "{degrees}: {} strokes", strokes.len());
+        let radius = length(strokes[0][0]);
+        let angle = degrees.to_radians();
+        let end = strokes[strokes.len()-5][1];
+        assert!(length(sub(end, [radius*angle.cos(), radius*angle.sin()])) < 1e-8);
     }
 }

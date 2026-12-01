@@ -8,6 +8,9 @@ use solid_engine::{Job, Mesh, Solid};
 use solid_model::{CombineMode, Document, Item, ItemId, Kind};
 use std::sync::Arc;
 
+#[cfg(test)]
+thread_local! { static SKETCH_AREA_BUILDS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+
 pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
     while let Some(parent) = doc.parent_of(id) {
         id = parent;
@@ -176,15 +179,23 @@ impl State {
             return "updating...".into();
         }
         if let Kind::Sketch(s) = &item.kind {
-            let profile = self.doc.profile_of(item.id).unwrap();
-            let mesh = solid_engine::sketch_mesh(&profile, s.plane);
-            if mesh.as_ref().is_ok_and(|m| m.area == 0.) {
-                if let Some(warning) = super::features::extrude_warning(&profile) { return warning; }
+            let revision = self.doc.revision();
+            if let Some((_, _, text)) = self.sketch_readout.borrow().as_ref()
+                .filter(|(rev, id, _)| *rev == revision && *id == item.id) {
+                return text.clone();
             }
+            let profile = self.doc.profile_of(item.id).unwrap();
+            #[cfg(test)]
+            SKETCH_AREA_BUILDS.with(|n| n.set(n.get() + 1));
+            let mesh = solid_engine::sketch_mesh(&profile, s.plane);
+            let warning = mesh.as_ref().ok().filter(|m| m.area == 0.)
+                .and_then(|_| super::features::extrude_warning(&profile));
             let area = mesh.map(|mesh| show_number(mesh.area))
                 .unwrap_or_else(|_| "unknown".into());
             let n = s.outlines.len();
-            return format!("{n} closed outline{}, area {area} mm2", if n == 1 { "" } else { "s" });
+            let text = warning.unwrap_or_else(|| format!("{n} closed outline{}, area {area} mm2", if n == 1 { "" } else { "s" }));
+            self.sketch_readout.replace(Some((revision, item.id, text.clone())));
+            return text;
         }
         let (measures, builds) = if self.doc.parent_of(item.id).is_some() {
             (self.nested_measures.get(&item.id).copied(), &self.nested_builds)
@@ -233,23 +244,12 @@ impl State {
                 if let Some(old) = self.bodies.get_mut(&id).filter(|body| Arc::ptr_eq(&body.mesh, &mesh)) {
                     old.current = true;
                 } else {
-                    if self.bodies.get(&id).is_some_and(|b| b.current) {
-                        self.picks.retain_mut(|p| {
-                            use solid_viewport::Part;
-                            if p.body != id { return true }
-                            let part = match p.part {
-                                Part::Face(_) => mesh.face_at(p.point, p.normal).map(Part::Face),
-                                Part::Edge(_) => mesh.edge_at(p.point).map(Part::Edge),
-                            };
-                            if let Some(part) = part {
-                                p.part = part;
-                                true
-                            } else {
-                                false
-                            }
-                        });
-                    } else { self.picks.retain(|p| p.body != id); }
-                    self.bodies.insert(id, BuiltBody { current: true, view: Arc::new(view_mesh(&mesh)), mesh });
+                    let rebound = self.bodies.get(&id).filter(|body| body.current).map(|_| {
+                        let picks = self.picks.iter().copied().filter(|p| p.body == id).collect();
+                        super::parts::ReboundPicks::new(picks, &mesh)
+                    });
+                    let view = Arc::new(view_mesh(&mesh));
+                    return self.install_body(id, mesh, view, rebound);
                 }
                 None
             }
@@ -262,7 +262,11 @@ impl State {
                     self.bodies.remove(&id);
                 }
                 self.picks.retain(|p| p.body != id);
-                self.record_failure(id, error)
+                let failure = self.record_failure(id, error);
+                match (failure, self.clear_body_measurement(id)) {
+                    (Some(a), Some(b)) => Some(format!("{a}. {b}")),
+                    (a, b) => a.or(b),
+                }
             }
         }
     }
@@ -624,4 +628,19 @@ mod tests {
         assert_eq!(s.mass_note(item).as_deref(), Some("area 10400 mm2, centre (30, 10, 0)"));
         assert!(!s.bodies.contains_key(&ab));
     }
+}
+
+#[cfg(test)]
+#[test]
+fn refreshing_the_selected_sketch_reuses_its_area_until_the_document_changes() {
+    let mut s = State::default();
+    let id = s.doc.add_sketch(solid_engine::Plane::Xy);
+    let circle = solid_engine::Outline::Circle { center: [0.; 2], radius: 3. };
+    s.doc.try_sketch_add(id, circle).unwrap();
+    let first = s.measure(s.doc.item(id).unwrap());
+    let count = SKETCH_AREA_BUILDS.with(|n| n.get());
+    assert_eq!(s.measure(s.doc.item(id).unwrap()), first);
+    assert_eq!(SKETCH_AREA_BUILDS.with(|n| n.get()), count);
+    assert!(s.doc.undo());
+    assert_ne!(s.measure(s.doc.item(id).unwrap()), first);
 }
