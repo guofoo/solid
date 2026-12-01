@@ -789,6 +789,7 @@ fn making_one_equal_circle_tangent_keeps_both_radii_and_reports_whether_the_outl
         let f = d.extrude(s, 10.).unwrap();
         if touches {
             let reason = d.sketch_buildable(s).unwrap_err();
+            // The solver leaves a positive crossing of about 1.3e-9 mm.
             assert!(reason.contains("two outlines overlap"));
             assert_eq!(area(&d, s), 0.);
             assert_eq!(MeshEngine::new().build(&d.solid_of(f).unwrap()).unwrap_err().message, reason);
@@ -818,19 +819,25 @@ fn sketch_buildability_reports_coincident_and_crossing_outlines_without_changing
     let rect = |x, y| Outline::Rect { center: [x, y], size: [10.; 2] };
     let circle = |x, y| Outline::Circle { center: [x, y], radius: 1. };
     let angle = PI / 72.;
-    for (one, two) in [
-        (rect(10., 0.), rect(10., 0.)),
-        (rect(10., 0.), rect(14., 3.)),
-        (rect(10., 0.), rect(20., 0.)),
-        (circle(10., 0.), circle(10. + 1.9999 * angle.cos(), 1.9999 * angle.sin())),
-        (circle(10., 0.), circle(12., 0.)),
+    for (one, two, warning) in [
+        (rect(10., 0.), rect(10., 0.), Some("two outlines overlap")),
+        (rect(10., 0.), rect(14., 3.), Some("two outlines overlap")),
+        (rect(10., 0.), rect(20., 0.), Some("two outlines share a side")),
+        (circle(10., 0.), circle(10. + 1.9999 * angle.cos(), 1.9999 * angle.sin()), Some("two outlines overlap")),
+        (circle(10., 0.), circle(12., 0.), None),
+        (rect(10., 0.), circle(14., 0.), Some("the hole touches the edge")),
     ] {
         let (mut d, s) = part();
         d.sketch_add(s, one).unwrap();
         d.sketch_buildable(s).unwrap();
         d.sketch_add(s, two).unwrap();
         let rev = d.revision();
-        assert!(d.sketch_buildable(s).unwrap_err().contains("two outlines overlap"));
+        let profile = d.profile_of(s).unwrap();
+        assert_eq!(profile.overlap_reason().map(str::to_lowercase).as_deref(), warning);
+        match warning {
+            Some(reason) => assert!(d.sketch_buildable(s).unwrap_err().contains(reason)),
+            None => d.sketch_buildable(s).unwrap(),
+        }
         assert_eq!(d.revision(), rev);
         assert!(d.undo());
         d.sketch_buildable(s).unwrap();
@@ -863,4 +870,18 @@ fn tangency_keeps_the_radius_when_moving_the_line_requires_other_lengths_to_chan
     for p in [2, 3] { near(point(&d, s, p)[0], 92., 1e-6); }
     assert_eq!(point(&d, s, 1), [0.; 2]);
     assert_eq!(point(&d, s, 4), [0., 60.]);
+}
+
+#[test]
+fn reopening_a_self_touching_sketch_keeps_one_drawn_path_and_extrudes_both_lobes() {
+    let (mut d, s) = part();
+    let outline = Outline::Path { start: [0.; 2], segments: [[2., 0.], [0., 2.], [0., 0.], [0., -2.], [-2., 0.]]
+        .map(|to| Segment::Line { to }).to_vec() };
+    d.try_sketch_add(s, outline.clone()).unwrap();
+    let mut d = Document::from_json(&d.to_json()).unwrap();
+    assert_eq!(d.profile_of(s).unwrap().outlines, [outline]);
+    d.sketch_buildable(s).unwrap();
+    let f = d.extrude(s, 3.).unwrap();
+    assert_eq!(d.volume_of(f), Some(12.));
+    near(volume(&d, f), 12., 1e-8);
 }

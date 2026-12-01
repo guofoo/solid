@@ -255,10 +255,8 @@ fn lower(
                 Solid::RevolveAbout { axis, .. } => *axis,
                 _ => [[0., 0.], [0., 1.]],
             };
-            let (radial, at, rotate) = profile.revolve_frame(*plane, axis)?;
-            // A change of frame can round touching outlines apart. Check the drawn geometry too.
-            profile.check_outline_overlap(stop)?;
-            let source = push(graph, csg::Op::Revolve { sketch: radial.sketch_cancellable(stop)?, angle: *angle })?;
+            let (sketch, at, rotate) = profile.revolve_sketch(*plane, axis, stop)?;
+            let source = push(graph, csg::Op::Revolve { sketch, angle: *angle })?;
             if at == [0.; 3] && rotate == [0.; 3] {
                 return Ok(source);
             }

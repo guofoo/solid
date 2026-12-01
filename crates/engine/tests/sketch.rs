@@ -318,3 +318,169 @@ fn an_axis_must_be_finite_distinct_and_outside_every_outline_including_arc_extre
         .unwrap();
     volume(&mesh, PI * 16. * 4.);
 }
+
+fn contact_plate() -> Outline {
+    Outline::Rect { center: [0.; 2], size: [10.; 2] }
+}
+
+fn contact_circle(x: f64) -> Outline {
+    Outline::Circle { center: [x, 0.], radius: 2. }
+}
+
+fn check_contact_extrusion(outlines: Vec<Outline>, area: f64) {
+    let p = Profile { outlines };
+    p.check_buildable_outlines().unwrap();
+    assert_eq!(p.overlap_reason(), None);
+    let fill = sketch_mesh(&p, Plane::Xy).unwrap();
+    near(fill.area, area, 1e-9);
+    assert!(!fill.fill_indices.is_empty());
+    let body = MeshEngine::new().build(&extrude(p, Plane::Xy, 3., false)).unwrap();
+    volume(&body, 3. * area);
+    // The display splits creases by normal. Weld positions and check directed
+    // incidence, allowing two separate closed shells to use the contact line.
+    let mut balance = std::collections::HashMap::new();
+    for tri in body.indices.chunks_exact(3) {
+        let point = |i: usize| body.positions[tri[i] as usize].map(|v| (v + 0.).to_bits());
+        for i in 0..3 {
+            let (a, b) = (point(i), point((i + 1) % 3));
+            assert_ne!(a, b);
+            *balance.entry((a.min(b), a.max(b))).or_insert(0_i32) += if a < b { 1 } else { -1 };
+        }
+    }
+    assert!(balance.values().all(|&n| n == 0));
+    let mut stl = Vec::new();
+    write_stl(&[(&body, placement_matrix([0.; 3], [0.; 3]))], &mut stl).unwrap();
+    assert_eq!(stl.len(), 84 + 50 * body.indices.len() / 3);
+}
+
+#[test]
+fn two_circles_touching_side_by_side_extrude_as_two_regions() {
+    check_contact_extrusion(vec![contact_circle(0.), contact_circle(4.)], 8. * PI);
+}
+
+#[test]
+fn a_circle_touching_the_outside_of_a_plate_extrudes_beside_it() {
+    check_contact_extrusion(vec![contact_plate(), contact_circle(7.)], 100. + 4. * PI);
+}
+
+#[test]
+fn a_rectangle_corner_touching_another_rectangles_side_extrudes_beside_it() {
+    let diamond = path(&[[5., 0.], [7., -2.], [9., 0.], [7., 2.]]);
+    check_contact_extrusion(vec![diamond, contact_plate()], 108.);
+}
+
+#[test]
+fn an_outline_touching_itself_at_a_point_extrudes_both_lobes() {
+    check_contact_extrusion(vec![path(&[[0., 0.], [2., 0.], [0., 2.], [0., 0.], [0., -2.], [-2., 0.]])], 4.);
+}
+
+#[test]
+fn two_rectangles_sharing_a_whole_side_explain_the_shared_side() {
+    let p = Profile { outlines: vec![contact_plate(), Outline::Rect { center: [10., 0.], size: [10.; 2] }] };
+    assert!(p.check_buildable_outlines().unwrap_err().message.contains("two outlines share a side"));
+}
+
+#[test]
+fn a_hole_touching_the_edge_explains_the_zero_thickness_wall() {
+    let p = Profile { outlines: vec![contact_plate(), contact_circle(3.)] };
+    refused_contact(p, "the hole touches the edge");
+}
+
+fn refused_contact(p: Profile, cause: &str) {
+    let error = p.check_buildable_outlines().unwrap_err();
+    assert!(error.message.contains(cause), "{error}");
+    assert_eq!(p.overlap_reason().unwrap().to_lowercase(), cause);
+    let body = extrude(p, Plane::Xy, 3., false);
+    for feature in [body.clone(), Solid::Fillet { solid: Box::new(body.clone()), radius: 0.2, edges: vec![] },
+                    Solid::Shell { solid: Box::new(body), thickness: 0.25, open: None }] {
+        assert_eq!(MeshEngine::new().build(&feature).unwrap_err(), error);
+    }
+}
+
+#[test]
+fn two_holes_touching_inside_one_plate_explain_the_zero_thickness_between_them() {
+    refused_contact(Profile { outlines: vec![contact_circle(-2.), contact_plate(), contact_circle(2.)] }, "two holes touch");
+}
+
+#[test]
+fn makepad_leaves_the_shared_wall_in_place_and_the_touching_hole_mesh_open() {
+    use makepad_csg_cad as cad;
+    let rect = |x| cad::Shape::Rect { center: [x, 0.], size: [10.; 2], corner: 0., chamfer: 0. };
+    let circle = |x| cad::Shape::Circle { center: [x, 0.], r: 2. };
+    let tolerance = cad::Tolerance { min_segments: 72, ..Default::default() };
+    let shared = cad::Sketch::new(vec![rect(0.), rect(10.)]).regions(&tolerance).unwrap();
+    assert_eq!(shared.len(), 2);
+    let mesh = cad::extrude(&shared, 3., 0., false).unwrap();
+    let internal = mesh.triangles.iter().filter(|t| t.iter().all(|&i| mesh.vertices[i as usize].x == 5.));
+    assert_eq!(internal.count(), 4);
+
+    for (shapes, hole_count) in [(vec![rect(0.), circle(3.)], 1), (vec![rect(0.), circle(-2.), circle(2.)], 2)] {
+        let regions = cad::Sketch::new(shapes).regions(&tolerance).unwrap();
+        assert_eq!(regions.len(), 1);
+        assert_eq!(regions[0].holes.len(), hole_count);
+        let mesh = cad::extrude(&regions, 3., 0., false).unwrap();
+        near(cad::signed_volume(&mesh), 3. * regions[0].area(), 1e-8);
+        let mut incidence = std::collections::HashMap::new();
+        for t in &mesh.triangles {
+            for i in 0..3 {
+                let (a, b) = (t[i], t[(i + 1) % 3]);
+                let directions = incidence.entry((a.min(b), a.max(b))).or_insert([0; 2]);
+                directions[usize::from(a > b)] += 1;
+            }
+        }
+        assert!(incidence.values().any(|e| e.iter().sum::<usize>() == 1));
+    }
+}
+
+#[test]
+fn two_obliquely_tangent_circles_keep_the_contact_between_regular_facet_vertices() {
+    let p = Profile { outlines: [[0., 0.], [3., 4.]].map(|center| Outline::Circle { center, radius: 2.5 }).to_vec() };
+    let fill = sketch_mesh(&p, Plane::Xy).unwrap();
+    assert_eq!(fill.fill_positions.iter().filter(|p| **p == [1.5, 2., 0.]).count(), 2);
+    let body = MeshEngine::new().build(&extrude(p, Plane::Xy, 3., false)).unwrap();
+    assert!(body.positions.contains(&[1.5, 2., 3.]));
+}
+
+#[test]
+fn a_corner_touching_its_own_side_divides_the_path_into_two_triangles() {
+    check_contact_extrusion(vec![path(&[[0., 0.], [4., 0.], [4., 3.], [2., 0.], [0., 3.]])], 6.);
+}
+
+#[test]
+fn the_warning_for_a_shared_stretch_depends_on_which_side_contains_material() {
+    for (right, reason) in [(8., "two outlines share a side"), (3., "two outlines overlap")] {
+        let corners = [[5., -2.], [right, -2.], [right, 2.], [5., 2.]];
+        let mut reverse = corners;
+        reverse.reverse();
+        for points in [corners, reverse] {
+            refused_contact(Profile { outlines: vec![path(&points), contact_plate()] }, reason);
+        }
+    }
+}
+
+#[test]
+fn a_boundary_that_enters_and_leaves_only_at_vertices_still_overlaps() {
+    let through_corners = path(&[[-5., -5.], [6., -6.], [5., 5.], [0., 0.]]);
+    refused_contact(Profile { outlines: vec![contact_plate(), through_corners] }, "two outlines overlap");
+}
+
+#[test]
+fn a_loft_cannot_drop_one_lobe_of_a_self_touching_section() {
+    let p = profile(path(&[[0., 0.], [2., 0.], [0., 2.], [0., 0.], [0., -2.], [-2., 0.]]));
+    let sections = [0., 5.].map(|z| ProfileSection {
+        frame: SketchFrame { plane: Plane::Xy, position: [0., 0., z], rotation: [0.; 3] }, profile: p.clone(),
+    });
+    assert!(validate_loft_sections(&sections).unwrap_err().message.contains("exactly one closed outline"));
+    assert!(MeshEngine::new().build(&Solid::Loft { sections: sections.to_vec() }).unwrap_err().message.contains("exactly one closed outline"));
+}
+
+#[test]
+fn a_path_with_two_round_lobes_keeps_their_curved_area_at_the_shared_point() {
+    let outline = Outline::Path { start: [0., 0.], segments: vec![
+        Segment::Arc { through: [1., -1.], to: [2., 0.] },
+        Segment::Arc { through: [1., 1.], to: [0., 0.] },
+        Segment::Arc { through: [-1., -1.], to: [-2., 0.] },
+        Segment::Arc { through: [-1., 1.], to: [0., 0.] },
+    ] };
+    check_contact_extrusion(vec![outline], 2. * PI);
+}
