@@ -223,7 +223,7 @@ impl State {
                         None
                     };
                     self.bodies.insert(id, BuiltBody { current: true, view: Arc::new(view_mesh(&mesh)), mesh });
-                    return notice;
+                    return self.clear_body_measurement(id, false).or(notice);
                 }
                 None
             }
@@ -236,7 +236,11 @@ impl State {
                     self.bodies.remove(&id);
                 }
                 self.picks.retain(|p| p.body != id);
-                self.record_failure(id, error)
+                let failure = self.record_failure(id, error);
+                match (failure, self.clear_body_measurement(id, true)) {
+                    (Some(a), Some(b)) => Some(format!("{a}. {b}")),
+                    (a, b) => a.or(b),
+                }
             }
         }
     }

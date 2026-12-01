@@ -1105,6 +1105,7 @@ impl App {
                 self.apply_feature_reply(cx, reply, State::finish_revolve);
             }
         }
+        let had_measure = !matches!(self.s.measurement, measurement::Measurement::Empty);
         let previous_selection = self.s.selection.clone();
         let mut failures = Vec::new();
         let mut changed = false;
@@ -1151,6 +1152,9 @@ impl App {
                     }
                     self.s.shown_hole_face = Some(face);
                 }
+            }
+            if had_measure && matches!(self.s.measurement, measurement::Measurement::Empty) {
+                self.refresh_measure_overlay(cx);
             }
             if self.s.selection != previous_selection { self.refresh_panels(cx); }
             // A worker can finish while someone is typing. Update only its read-only outputs.

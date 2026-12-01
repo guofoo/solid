@@ -4,6 +4,7 @@ use solid_viewport::{math::apply, LabelLook, SketchLook};
 
 fn point(point: P3) -> Endpoint {
     Endpoint {
+        body: 0,
         revision: 0,
         point,
         face: None,
@@ -442,4 +443,25 @@ fn a_plane_measure_labels_the_normal_segment_even_when_the_first_pick_is_an_edge
         assert_eq!(reference.look, SketchLook::OverlayReference);
         assert_eq!(reference.lines[0], [[0.; 3], [6., -3., -4.]]);
     }
+}
+
+#[test]
+fn only_replacing_a_measured_body_clears_the_preview_rim_and_explains_why() {
+    let mut s = State::default();
+    let id = s.doc.add(ShapeKind::Cylinder);
+    let other = s.doc.add(ShapeKind::Box);
+    let shape = solid_engine::Solid::Cylinder { radius: 3., top_radius: 3., height: 20. };
+    let preview = MeshEngine::mesh_only().build(&shape).unwrap();
+    let exact = MeshEngine::new().build(&shape).unwrap();
+    s.accept_body(id, Ok(preview.clone()));
+    let rim = [3., 10., 0.];
+    s.measurement.pick(s.measurement_point(Hit { body: id, point: rim, part: preview.edge_at(rim).map(Part::Edge) }).unwrap());
+    s.measurement.pick(s.measurement_point(Hit { body: id, point: [0., 10., 0.], part: None }).unwrap());
+    assert!(s.measurement.status().contains("18.844 mm"));
+    s.accept_body(other, Ok(exact.clone()));
+    s.accept_body(id, Ok(preview));
+    assert!(s.measurement.overlay().is_some());
+    let notice = s.accept_body(id, Ok(exact));
+    assert!(s.measurement.overlay().is_none(), "preview rim still on screen");
+    assert!(notice.unwrap().contains("Measurement cleared"));
 }

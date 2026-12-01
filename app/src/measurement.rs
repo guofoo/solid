@@ -48,6 +48,7 @@ impl PlaneAt {
 
 #[derive(Debug)]
 pub(super) struct Endpoint {
+    body: ItemId,
     revision: u64,
     point: P3,
     face: Option<PlaneAt>,
@@ -187,6 +188,7 @@ impl State {
         let (item, mesh) = self.pickable_body(hit.body)?;
         let matrix = solid_engine::placement_matrix(item.position, item.rotation);
         let mut point = Endpoint {
+            body: hit.body,
             revision: self.doc.revision(),
             point: apply(&matrix, hit.point),
             face: None,
@@ -218,6 +220,21 @@ impl State {
 
     pub(super) fn clear_measurement(&mut self) {
         self.measurement = Measurement::Empty;
+    }
+
+    pub(super) fn clear_body_measurement(&mut self, id: ItemId, removed: bool) -> Option<String> {
+        // Bare surface points carry only world coordinates. Their readout is calculated
+        // from those coordinates; only edge lengths and face planes belong to a tessellation.
+        let stale = |p: &Endpoint| p.body == id && (removed || p.edge.is_some() || p.face.is_some());
+        let affected = match &self.measurement {
+            Measurement::Empty => false,
+            Measurement::One(a) => stale(a),
+            Measurement::Two(a, b) => stale(a) || stale(b),
+        };
+        affected.then(|| {
+            self.clear_measurement();
+            "Measurement cleared because the measured body changed. Pick the first point to measure".into()
+        })
     }
 
     pub(super) fn take_stale_measurement(&mut self) -> Option<Measurement> {
