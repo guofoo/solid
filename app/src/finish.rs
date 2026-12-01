@@ -241,6 +241,9 @@ impl State {
         };
         let mut tag = self.doc.new_feature_tag(label);
         tag.capture = !self.picks.is_empty();
+        if matches!(tool, Finish::Hole) {
+            tag.set_face_hit(self.picks.first().map(|p| p.point));
+        }
         if let Some(mesh) = self.bodies.get(&body).map(|b| &b.mesh).filter(|m|m.exact) {
             tag.picks=self.picks.iter().map(|p|match p.part {
                 Part::Face(i)=>mesh.face_names.get(i as usize).cloned().flatten(),

@@ -49,11 +49,21 @@ pub struct NodeTag {
     pub picks: Vec<Option<PickName>>,
     /// Only an explicit finishing command asks its worker to capture new names.
     pub capture: bool,
+    // Before the Hole grid rounds its centre, this was the point on the clicked face.
+    face_hit: Option<[u64; 3]>,
     // Linear parts of the rigid transforms that made a hole pattern's entries.
     copy_axes: Vec<[[u64; 3]; 3]>,
 }
 
 impl NodeTag {
+    pub fn set_face_hit(&mut self, point: Option<crate::P3>) {
+        self.face_hit = point.map(|p| p.map(f64::to_bits));
+    }
+
+    pub(crate) fn hit_point(&self, fallback: crate::P3) -> crate::P3 {
+        self.face_hit.map(|p| p.map(f64::from_bits)).unwrap_or(fallback)
+    }
+
     pub fn set_copy_axes(&mut self, matrices: impl IntoIterator<Item = [[f64; 3]; 3]>) {
         self.copy_axes = matrices
             .into_iter()
@@ -75,6 +85,7 @@ impl NodeTag {
             loops: vec![],
             picks: vec![],
             capture: false,
+            face_hit: None,
             copy_axes: vec![],
         }
     }

@@ -208,6 +208,7 @@ impl Bindings {
                 if tag.capture || tag.picks.iter().any(Option::is_some) {
                     self.finish(solid, tag, hints, build)?;
                     tag.capture = false;
+                    tag.set_face_hit(None);
                     tag.picks.clear();
                 }
             }
@@ -298,7 +299,7 @@ impl Bindings {
                     let hit = if edge {
                         mesh.edge_at(click.point)
                     } else {
-                        mesh.face_at(click.point, click.normal)
+                        mesh.face_at(tag.hit_point(click.point), click.normal)
                     };
                     let hit = hit.filter(|&id| {
                         edge || mesh.face_info[id as usize]

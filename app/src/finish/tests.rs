@@ -461,6 +461,7 @@ fn the_worker_validates_the_exact_solid_the_document_will_rebuild() {
         let mesh = reply.bodies[0].1.as_ref().unwrap().clone();
         let Solid::Tagged {tag,..} = &mut preview else { panic!("expected a tagged command") };
         tag.capture=false;
+        tag.set_face_hit(None);
         tag.picks=mesh.captured.clone();
         s.finish_modifier(reply).unwrap();
         let saved=s.doc.tagged_solid_of(s.selection[0]).unwrap();
@@ -579,4 +580,27 @@ fn a_delivered_hole_input_prepares_its_missing_face_fields_off_the_ui_thread() {
     }
     assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "-8");
     assert_eq!(hole_position::FACE_BUILDS.with(|n| n.get()), before, "triangulated input scanned on the UI thread");
+}
+
+#[test]
+fn snapping_a_preview_hole_across_a_gap_cannot_name_the_other_plates_face() {
+    let mut s = State::default();
+    let mut plates = Vec::new();
+    for x in [-5.4, 5.8] {
+        let plate = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(plate, solid_model::Shape::Box { width:11., height:10., depth:40. });
+        s.doc.set_position(plate, [x,0.,0.]);
+        plates.push(plate);
+    }
+    let id = s.doc.combine(CombineMode::Union, &plates).unwrap();
+    let preview = MeshEngine::mesh_only().build(&s.doc.solid_of(id).unwrap()).unwrap();
+    let point = [0.4,5.,0.];
+    let face = preview.face_at(point,[0.,1.,0.]).unwrap();
+    s.accept_body(id, Ok(preview));
+    pick_face(&mut s,id,face as usize,point);
+    let before = s.doc.revision();
+    let reply = evaluate(s.modifier_job(Finish::Hole).unwrap());
+    let status = s.finish_modifier(reply).unwrap();
+    assert!(status.contains("outside its named face"), "{status}");
+    assert_eq!(s.doc.revision(), before);
 }
