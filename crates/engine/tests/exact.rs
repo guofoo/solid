@@ -169,3 +169,220 @@ fn a_hole_crossing_the_plate_edge_removes_only_the_material_inside_the_plate() {
         assert!(MeshEngine::mesh_only().build(&solid).is_err());
     }
 }
+
+#[test]
+fn cylinder_picks_belong_to_two_rims_two_caps_and_one_wall() {
+    let mesh = MeshEngine::new().build(&cylinder()).unwrap();
+    assert!(mesh.exact);
+    assert_eq!(mesh.face_info.len(), 3);
+    assert_eq!(
+        mesh.face_info.iter().filter(|f| f.normal.is_none()).count(),
+        1
+    );
+    assert_eq!(mesh.edge_info.len(), 2);
+    assert_eq!(mesh.face_of.len(), mesh.indices.len() / 3);
+    assert_eq!(mesh.edge_of.len(), mesh.edges.len());
+    for edge in &mesh.edge_info {
+        assert!(edge.closed && (edge.length - 6. * PI).abs() < 1e-5);
+    }
+    let rounded = MeshEngine::new()
+        .build(&Solid::Fillet {
+            solid: block().into(),
+            radius: 1.,
+            edges: vec![],
+        })
+        .unwrap();
+    assert!(rounded.exact && rounded.edge_info.is_empty());
+    assert_eq!(rounded.face_info.len(), 26);
+}
+
+#[test]
+fn intersecting_drilling_reflecting_and_repeating_keep_their_measures_and_frames() {
+    let axis = [[12., 10.], [12., 18.]];
+    let cases = [
+        (
+            Solid::Boolean {
+                mode: BoolMode::Intersection,
+                a: block().into(),
+                tools: vec![placed(block(), [10., 0., 0.])],
+            },
+            1920.,
+            [5., 0., 0.],
+        ),
+        (
+            Solid::Hole {
+                solid: block().into(),
+                diameter: 6.,
+                depth: None,
+                at: FacePick {
+                    point: [0., 6., 0.],
+                    normal: [0., 1., 0.],
+                },
+            },
+            3840. - 108. * PI,
+            [0.; 3],
+        ),
+        (
+            Solid::Mirror {
+                solid: block().into(),
+                plane: Plane3::Yz,
+                offset: 20.,
+                keep: false,
+            },
+            3840.,
+            [40., 0., 0.],
+        ),
+        (
+            Solid::Pattern {
+                solid: block().into(),
+                step: PatternStep::Linear([25., 0., 0.]),
+                count: 3,
+            },
+            11520.,
+            [25., 0., 0.],
+        ),
+        (
+            Solid::RevolveAbout {
+                profile: profile(Outline::Rect {
+                    center: [15.5, 13.],
+                    size: [3., 6.],
+                }),
+                plane: Plane::Xy,
+                axis,
+                angle: 360.,
+            },
+            126. * PI,
+            [12., 13., 0.],
+        ),
+        (
+            Solid::Cylinder {
+                radius: 4.,
+                top_radius: 2.,
+                height: 6.,
+            },
+            56. * PI,
+            [0., -9. / 14., 0.],
+        ),
+    ];
+    for (solid, volume, centre) in cases {
+        let mesh = MeshEngine::new().build(&solid).unwrap();
+        assert!(
+            mesh.exact && (mesh.volume - volume).abs() < volume * 1e-6,
+            "{solid:?}: {}, exact {}",
+            mesh.volume,
+            mesh.exact
+        );
+        for i in 0..3 {
+            assert!(
+                (mesh.centre[i] - centre[i]).abs() < 1e-5,
+                "{solid:?}: {:?}",
+                mesh.centre
+            );
+        }
+    }
+}
+
+#[test]
+fn an_unsupported_input_rebuilds_the_whole_combination_on_the_mesh_backend() {
+    let solid = Solid::Boolean {
+        mode: BoolMode::Union,
+        a: block().into(),
+        tools: vec![placed(
+            Solid::Torus {
+                radius: 5.,
+                tube: 1.,
+            },
+            [25., 0., 0.],
+        )],
+    };
+    let fallback = MeshEngine::new().build(&solid).unwrap();
+    let mesh = MeshEngine::mesh_only().build(&solid).unwrap();
+    assert!(!fallback.exact && fallback.volume == mesh.volume);
+    assert_eq!(fallback.indices, mesh.indices);
+}
+
+#[test]
+fn the_environment_switch_returns_the_original_faceted_cylinder() {
+    const NAME: &str = "the_environment_switch_returns_the_original_faceted_cylinder";
+    if std::env::var_os("SOLID_ENGINE").is_some_and(|s| s == "mesh") {
+        let m = MeshEngine::new().build(&cylinder()).unwrap();
+        let expected = 36. * (2. * PI / 72.).sin() * 9. * 20.;
+        assert!(!m.exact && (m.volume - expected).abs() < 1e-8);
+        return;
+    }
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", NAME])
+        .env("SOLID_ENGINE", "mesh")
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
+
+#[test]
+fn the_stored_top_front_pick_still_finishes_the_same_edge_after_widening_the_box() {
+    for width in [20., 24.] {
+        let solid = Solid::Fillet {
+            solid: Solid::Box {
+                size: [width, 12., 16.],
+            }
+            .into(),
+            radius: 1.,
+            edges: vec![[0., 6., 8.]],
+        };
+        let mesh = MeshEngine::new().build(&solid).unwrap();
+        assert!(mesh.exact && (mesh.volume - width * (12. * 16. - 1. + PI / 4.)).abs() < 1e-5);
+        assert_eq!(
+            mesh.face_info.iter().filter(|f| f.normal.is_none()).count(),
+            1
+        );
+    }
+}
+
+#[test]
+fn widening_a_box_changes_the_origin_key_but_preserves_each_primitive_face_role() {
+    use makepad_csg_graph::{
+        self as g,
+        edges::{Face, FaceName, Role},
+        BrepEngine,
+    };
+    let kernel = makepad_csg_brep_model::engine::Engine::default();
+    let mut graph = g::Graph::new();
+    let mut previous = None;
+    for width in [20., 24.] {
+        let root = graph
+            .push(g::Op::Brep {
+                op: g::BrepOp::Box {
+                    size: [width, 12., 16.],
+                },
+                inputs: vec![],
+            })
+            .unwrap();
+        let key = graph.node(root).key;
+        let (edges, faces) = kernel.entities(g::eval::brep_steps(&graph, root)).unwrap();
+        let name = |origin, face| FaceName {
+            origin,
+            role: Role::Named(face),
+        };
+        let named = |role| {
+            faces
+                .iter()
+                .find(|f| f.names.contains(&name(key, role)))
+                .unwrap()
+        };
+        let top = named(Face::Top);
+        assert!(top.normal.unwrap()[1] > 0.999999);
+        let front = named(Face::Front);
+        let edge = edges
+            .iter()
+            .find(|e| e.faces.contains(&top.id) && e.faces.contains(&front.id))
+            .unwrap();
+        assert!((edge.size - width).abs() < 1e-7);
+        if let Some(old) = previous {
+            assert_ne!(old, key);
+            assert!(!faces
+                .iter()
+                .any(|f| f.names.contains(&name(old, Face::Top))));
+        }
+        previous = Some(key);
+    }
+}
