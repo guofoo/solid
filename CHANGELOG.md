@@ -2,6 +2,45 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.12 "Views and dimensions" (2026-12-01)
+
+`demos/v0.12.sh` checks a sketch over a 12 mm through-hole, a rectangle's witness lines and
+arrowheads, eight driving dimensions, all six standard views, a section dragged through the
+plate and placed on the boss's 25° face, and a measured boss height of 12 mm. The hole and the
+sketch circle agree at all 48 sampled angles on the frame. After reopening, the view operations
+leave the title clean and the undo history empty. Saving writes the same bytes. All eleven
+demo scripts and 696 tests pass on the release build.
+
+**What you can now do**
+
+- Sketch in parallel projection. A face-on sketch keeps its old scale and pointer positions
+  while geometry above and below it lines up. Orbit still works in the sketch. Finish Sketch
+  restores the perspective view you were using.
+- Choose **Front**, **Back**, **Top**, **Bottom**, **Right** or **Left**. The first toolbar
+  row fits at the starting 1320-point width.
+- With **Section** on, drag the teal arrow through the part. The cap and **Section Offset**
+  follow as you drag. **On Face** briefly shows the whole body so you can pick a flat face.
+  **Section Plane** reads **Face** afterwards, and the offset is measured along that face's
+  normal. **Flip** still changes which side is kept.
+- Read lengths and distances with witness lines and arrows, radii with a leader, and angles
+  with an arc. Click the same dimension number to edit it.
+- With **Measure**, a flat face as the second pick adds the perpendicular distance from the
+  first point. For two nonparallel flat faces the view label gives that square distance. The
+  status still gives the distance between picks and its X, Y and Z components. The magenta
+  guide continues to join the two picked points.
+
+**Known problems**
+
+- Geometry clipped away in a section can leave finished sketch outlines visible in front of
+  the cut. The cap still follows the mesh on curved surfaces.
+- A section arrow seen end-on reads as a small grip. Drag it up or down, or orbit to expose
+  its shaft.
+- Dimension strokes get close to their labels in a crowded or zoomed-out view. A zero-degree
+  angle has no arc. For lines that meet far outside the sketch, the angle arc appears beside
+  its label with the same turn.
+- Section dragging was checked on the demo meshes. Large, dense meshes and a high-density
+  display were outside the window check.
+
 ## v0.10.6: outlines that touch (2026-12-01)
 
 The first thing on the by-hand sessions' list of what still trips people: outlines that only
