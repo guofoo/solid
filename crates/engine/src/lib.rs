@@ -11,6 +11,8 @@
 
 mod display;
 mod exact;
+mod names;
+pub use names::{NodeTag, PickName, SurfaceName};
 mod finish;
 mod mesh_engine;
 mod sections;
@@ -89,6 +91,7 @@ impl PatternStep {
 /// A solid to build, in its own local frame (mm, Y up).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
+    Tagged { tag: Box<NodeTag>, solid: Box<Solid> },
     /// A box centred on the origin; `size` is its extent along X, Y, Z.
     Box { size: P3 },
     /// A cylinder along Y, centred on the origin. `top_radius` 0 gives a pointed cone.
@@ -162,6 +165,9 @@ pub struct FaceInfo {
 pub struct Mesh {
     /// True when this entire recipe was evaluated by the exact kernel.
     pub exact: bool,
+    pub face_names: Vec<Option<PickName>>,
+    pub edge_names: Vec<Option<PickName>>,
+    pub captured: Vec<Option<PickName>>,
     // STL checks rounding against the unrounded tessellation of an exact body.
     pub(crate) tessellated_volume: Option<f64>,
     /// One per vertex.

@@ -52,6 +52,11 @@ impl MeshEngine {
         check_cancelled(stop)?;
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         let bounded_stop = || stop() || std::time::Instant::now() >= deadline;
+        if solid.has_saved_pick() {
+            return guarded(|| exact.build(solid, self.batch, &bounded_stop)).map(Some).map_err(|e| match e {
+                Failed::Error(e) | Failed::Panic(e) => e,
+            });
+        }
         let result = attempt_exact(|| exact.build(solid, self.batch, &bounded_stop), &bounded_stop);
         if std::time::Instant::now() >= deadline && !stop() { Ok(None) } else { result }
     }
@@ -97,7 +102,7 @@ impl Engine for MeshEngine {
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
-        if !self.preview_first {
+        if !self.preview_first || solid.has_saved_pick() || matches!(solid, Solid::Tagged { tag, .. } if tag.capture) {
             if let Some(mesh) = self.exact_mesh(solid, stop)? {
                 trace(&mesh, started);
                 return Ok(mesh);
@@ -255,6 +260,7 @@ fn lower(
 ) -> Result<csg::NodeId, BuildError> {
     if stop() { return Err(BuildError::new("Build cancelled.")); }
     let op = match solid {
+        Solid::Tagged { solid, .. } => return lower(graph, solid, engine, stop, picks),
         Solid::Box { size } => {
             positive("box width (X)", size[0])?;
             positive("box height (Y)", size[1])?;
@@ -470,6 +476,11 @@ mod tests {
 
     #[test]
     fn an_exact_panic_hands_the_whole_recipe_back_for_mesh_evaluation() {
+        if solid.has_saved_pick() {
+            return guarded(|| exact.build(solid, self.batch, &bounded_stop)).map(Some).map_err(|e| match e {
+                Failed::Error(e) | Failed::Panic(e) => e,
+            });
+        }
         let result = attempt_exact(|| panic!("injected kernel panic"), &|| false).unwrap();
         assert!(result.is_none());
     }
