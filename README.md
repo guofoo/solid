@@ -47,7 +47,9 @@ Five minutes, no script:
 3. Click an edge, **Fillet**. Add a **Box**, click its top face, **Shell**.
 4. Select the first sketch in the list, **Edit Sketch**, click a side, **Dimension**, type the
    length in **Value** in the panel on the right and press Return, **Finish Sketch**: the body
-   follows.
+   follows. (The fillet of step 3 may land on a different edge after this: a feature remembers
+   the edge you picked as a point on it, and a large change below can put another edge nearest
+   that point. Lasting edge names come with the exact kernel, v0.6.)
 5. **Section** to look inside. **Measure**, then click two points on the model: the status bar
    gives the distance, and for two parallel faces the gap between them.
 

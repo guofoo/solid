@@ -20,7 +20,22 @@ touch were refused as "overlapping". 682 tests; all ten demo scripts pass on a r
 - **A hole that touches its plate's edge is still refused.** The mesh engine cannot close that
   body (the wall has no thickness along one line); it leaves the model open, and a fillet or
   shell on it then fails. Move the hole a hair inside, or wait for the exact kernel.
-- Not seen on the window: checked by unit tests, the ten demo scripts and command-line builds.
+- Seen on the window after the tag, by hand: the README's tour works as written, the four
+  samples open and look right, touching outlines extrude to the exact volume, a hole touching
+  the edge is named as the cause, Select in a sketch stops drawing, and a 6 mm fillet on the
+  bracket is refused with the good body kept. From that session, not fixed:
+  - **A fillet or chamfer can move to a different edge after a large edit below it.** On the
+    README's own tour, a fillet on the block's short end edge sits on the long top edge after
+    the sketch's side is changed from 40 to 60. A feature remembers its edge as a point
+    (decision N-019); lasting names come with the exact kernel.
+  - When a fillet does not fit, the features above it also read "(failed)" with its reason.
+  - A sketch whose hole touches the edge still gets an "Extrude 1 (failed)" row when Extrude
+    is pressed, instead of being refused before anything is added.
+  - Measuring two points on one face: the label is right, but the status bar still ends
+    "Faces parallel, 0 mm apart". Measure's status can name the first pick where it means the
+    second.
+  - Clicking a face or an edge says "Selected Extrude 1" on the left of the status bar; what
+    was picked is only on the right.
 - Everything listed under v0.10.5, v0.10.4 and v0.10.3 still applies.
 
 ## v0.10.5: three fixes from the last by-hand check (2026-12-01)
