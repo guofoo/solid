@@ -2,6 +2,52 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.10.1: the second review's fixes (2026-12-01)
+
+A second independent review tried to break v0.7.1's fixes and the code written after them. It
+confirmed 20 faults, none on a demo path. Seventeen are fixed here, each with a test (601 tests
+in all). All ten demo scripts pass on a release build.
+
+**Fixed: files**
+- A sketch far from the origin in an older file opens again (v0.8 had started refusing it).
+- Save writes through a symlink instead of replacing the link with a second file.
+- No command can make a document that Save then refuses: every command that adds a level of
+  nesting checks the 2,048 level limit before it changes anything.
+- Save works for a file name of any legal length.
+
+**Fixed: wrong geometry without a word**
+- Retyping an outline's corners starting from another corner, or the other way round, keeps
+  every dimension on the side it was on.
+- Shell opens the region you picked also when it touches another at a corner.
+- A blind hole removes nothing behind the face it starts on.
+- Extrude Cut finds the material under a sketch on a slanted, moved ledge; the search runs on
+  the worker, not in the button press.
+- An outline that runs over itself is refused, like two overlapping outlines.
+- An STL squashed by rounding far from the origin is refused, not only one that loses triangles.
+
+**Fixed: hangs**
+- Nested patterns can no longer ask for millions of copies: a document holds at most 4,096
+  patterned or mirrored bodies, checked when a pattern is made, edited or opened, and nothing
+  proportional to the copies runs before the worker is asked.
+- A rebuild that has been overtaken stops inside a body too.
+
+**Fixed: behaviour**
+- The angle at a corner made by snapping two lines together is the corner's inside angle.
+- A dimension is refused as redundant only when it really constrains nothing.
+- Revolve with several centrelines uses the first one that works and says which.
+- Alt (free placement) holds through Return and while dragging a point.
+- A build finishing no longer throws away what you are typing in a field, or a newer
+  measurement.
+
+**Known problems**
+- Not walked by hand on the window: checked by unit tests and the ten demo scripts. The first
+  merge of these fixes broke dragging a sketch point; the demo of v0.5 caught it and it was
+  fixed before this tag.
+- Left as they are: an STL export and a save of another document racing for the same file
+  name; a hole of 0.002 mm placed within a hair of a circular edge can be counted as material;
+  a document moved away on disk while it is open is no longer recognised by its alias.
+- The spacing of a new Linear Pattern is rounded up to a whole millimetre (by design).
+
 ## v0.10 "Sweep, loft and draft" (2026-12-01)
 
 The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.10.sh` sweeps a circle
