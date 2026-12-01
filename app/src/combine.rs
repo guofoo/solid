@@ -12,6 +12,11 @@ pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
     doc.item(id)
 }
 
+// An edit to any finishing feature must keep the last good preview of its root.
+fn contains_modifier(doc: &Document, item: &Item) -> bool {
+    item.kind.is_modifier() || doc.inputs_of(item.id).iter().any(|child| contains_modifier(doc,child))
+}
+
 impl State {
     /// Preserve pick order: the document uses the first selected root as the base.
     pub(super) fn view_selection(&self) -> (Vec<ItemId>, Vec<ItemId>) {
@@ -63,6 +68,8 @@ impl State {
                 id: item.id,
                 name: if self.failures.contains_key(&item.id) {
                     format!("{} (failed)", item.name)
+                } else if item.suppressed {
+                    format!("{} (suppressed)", item.name)
                 } else {
                     item.name.clone()
                 },
@@ -136,7 +143,8 @@ impl State {
             }
             .into(),
             Kind::Revolve { .. } => "Revolve (degrees)".into(),
-            Kind::Extrude { .. } | Kind::Shape(_) => "Size (mm)".into(),
+            Kind::Extrude { .. } | Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
+            | Kind::Shell { .. } | Kind::Hole { .. } => "Size (mm)".into(),
             Kind::Combine { mode, inputs } => format!("{mode:?} of {} bodies", inputs.len()),
         }
     }
@@ -185,35 +193,33 @@ impl State {
                 if let Some(old) = self.bodies.get_mut(&id).filter(|body| Arc::ptr_eq(&body.mesh, &mesh)) {
                     old.current = true;
                 } else {
-                    self.bodies.insert(
-                        id,
-                        BuiltBody {
-                            current: true,
-                            view: Arc::new(view_mesh(&mesh)),
-                            mesh,
-                        },
-                    );
+                    self.picks.retain(|p| p.body != id);
+                    self.bodies.insert(id, BuiltBody { current: true, view: Arc::new(view_mesh(&mesh)), mesh });
                 }
                 None
             }
             Err(error) => {
-                self.bodies.remove(&id);
+                if self.doc.item(id).is_some_and(|i| contains_modifier(&self.doc, i)) {
+                    if let Some(body) = self.bodies.get_mut(&id) {
+                        body.current = false;
+                    }
+                } else {
+                    self.bodies.remove(&id);
+                }
+                self.picks.retain(|p| p.body != id);
                 self.record_failure(id, error)
             }
         }
     }
 
     pub(super) fn next_job(&mut self) -> Option<Job> {
-        let bodies = self
-            .doc
-            .roots()
-            .into_iter()
-            .filter_map(|item| Some((item.id, self.doc.solid_of(item.id)?)))
-            .collect();
+        let bodies =
+            self.doc.roots().into_iter().filter_map(|item| Some((item.id, self.doc.solid_of(item.id)?))).collect();
         self.root_builds.prepare(bodies, |id| {
-            let primitive_root =
-                self.doc.item(id).and_then(Item::shape).is_some() && self.doc.parent_of(id).is_none();
-            if primitive_root {
+            self.picks.retain(|p| p.body != id);
+            let keep_preview = self.doc.parent_of(id).is_none()
+                && self.doc.item(id).is_some_and(|i| i.shape().is_some() || contains_modifier(&self.doc, i));
+            if keep_preview {
                 if let Some(body) = self.bodies.get_mut(&id) {
                     body.current = false;
                 }

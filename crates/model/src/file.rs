@@ -3,7 +3,7 @@
 //! ```json
 //! {
 //!   "format": "solid-document",
-//!   "version": 3,
+//!   "version": 4,
 //!   "units": "mm",
 //!   "next_id": 2,
 //!   "items": [
@@ -22,13 +22,15 @@
 //!
 //! A combination stores `"combine": {"mode": "cut", "inputs": [1, 2]}` in place of `"shape"`.
 //! Version 1 contains primitives, version 2 also supports combinations, and version 3 adds
-//! `sketch`, `extrude` and `revolve` geometry payloads.
+//! `sketch`, `extrude` and `revolve` geometry payloads. Version 4 adds the four finishing
+//! features. Each stores its source body and body-local picks, with suppression on the item.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
 //! `makepad-strict-json`. Numbers are written in their shortest form that reads back as the same `f64`.
 
 mod sketch;
+mod finish;
 
 use crate::document::{CombineMode, Document, Item, ItemId, Kind};
 use crate::shape::{Shape, ShapeKind};
@@ -40,7 +42,7 @@ use std::path::Path;
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 3;
+const VERSION: u64 = 4;
 const UNITS: &str = "mm";
 
 impl Document {
@@ -59,6 +61,9 @@ impl Document {
                 Kind::Revolve { sketch, angle } => {
                     let _ = writeln!(out, r#"      "revolve": {{"sketch": {sketch}, "angle": {angle:?}}},"#);
                 }
+                Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Shell { .. } | Kind::Hole { .. } => {
+                    finish::write(&mut out, &item.kind)
+                }
                 Kind::Shape(shape) => {
                     let (_, tag, params) = shape.kind().describe();
                     let _ = write!(out, "      \"shape\": {{\"type\": {}", quoted(tag));
@@ -74,6 +79,9 @@ impl Document {
                         quoted(mode.describe().1)
                     );
                 }
+            }
+            if item.kind.is_modifier() {
+                let _ = writeln!(out, "      \"suppressed\": {},", item.suppressed);
             }
             let _ = writeln!(out, "      \"position\": {:?},", item.position);
             let _ = writeln!(out, "      \"rotation\": {:?},", item.rotation);
@@ -178,20 +186,27 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
         let id = item.id;
         let inputs = item.input_ids();
         let combination = matches!(item.kind, Kind::Combine { .. });
+        let modifier = item.kind.is_modifier();
         if combination && inputs.len() < 2 {
             return Err(damaged(&format!("combination {id} needs at least two inputs")));
         }
         for &input in inputs {
             let Some(&index) = indices.get(&input) else {
-                let label = if combination { "combination" } else { "feature" };
-                let field = if combination { "input" } else { "sketch" };
+                let (label, field) = if combination { ("combination", "input") }
+                    else if modifier { ("modifier", "source") }
+                    else { ("feature", "sketch") };
                 return Err(damaged(&format!("{label} {id}'s {field} {input} does not exist")));
             };
             let child = &items[index];
             if combination && !child.is_body() {
                 return Err(damaged(&format!("combination {id}'s input {input} must be a body")));
             }
-            if !combination {
+            if modifier && !child.is_body() {
+                return Err(damaged(&format!(
+                    "modifier {id} needs a body as its source, but {input} is a sketch"
+                )));
+            }
+            if !combination && !modifier {
                 let Kind::Sketch(s) = &child.kind else {
                     return Err(damaged(&format!("feature {id}'s input {input} is not a sketch")));
                 };
@@ -202,6 +217,11 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
             match parents.insert(input, id) {
                 Some(parent) if parent == id => {
                     return Err(damaged(&format!("combination {id} lists input {input} more than once")));
+                }
+                Some(parent) if modifier || items[indices[&parent]].kind.is_modifier() => {
+                    return Err(damaged(&format!(
+                        "body {input} is used by more than one feature ({parent} and {id})"
+                    )));
                 }
                 Some(parent) if !combination => {
                     return Err(damaged(&format!("sketch {input} is used by more than one feature ({parent} and {id})")));
@@ -239,7 +259,13 @@ fn read_item(entry: &Value, version: u64) -> Result<Item, String> {
     let kind = if version == 1 {
         Kind::Shape(read_shape(field("shape")?)?)
     } else {
-        let tags: &[&str] = if version == 2 { &["shape", "combine"] } else { &["shape", "combine", "sketch", "extrude", "revolve"] };
+        let tags: &[&str] = if version == 2 {
+            &["shape", "combine"]
+        } else if version == 3 {
+            &["shape", "combine", "sketch", "extrude", "revolve"]
+        } else {
+            &["shape", "combine", "sketch", "extrude", "revolve", "fillet", "chamfer", "shell", "hole"]
+        };
         let mut found = tags.iter().filter_map(|&tag| entry.get(tag).map(|value| (tag, value)));
         let (tag, value) = found.next().ok_or("has no geometry")?;
         if let Some((other, _)) = found.next() {
@@ -249,14 +275,24 @@ fn read_item(entry: &Value, version: u64) -> Result<Item, String> {
             "shape" => Kind::Shape(read_shape(value)?),
             "combine" => read_combine(value)?,
             "sketch" => sketch::read_sketch(value)?,
-            _ => sketch::read_feature(tag, value)?,
+            "extrude" | "revolve" => sketch::read_feature(tag, value)?,
+            _ => finish::read(tag, value)?,
         }
     };
     let position = numbers(field("position")?).ok_or("has a \"position\" that is not three numbers")?;
     let rotation = numbers(field("rotation")?).ok_or("has a \"rotation\" that is not three numbers")?;
     let color = numbers(field("color")?).filter(|c| c.iter().all(|v| v.fract() == 0.0 && (0.0..=255.0).contains(v))).ok_or("has a \"color\" that is not three whole numbers from 0 to 255")?;
     let visible = field("visible")?.as_bool().ok_or("has a \"visible\" that is not true or false")?;
-    Ok(Item { id, name, kind, position, rotation, color: color.map(|v| v as u8), visible })
+    let suppressed = if kind.is_modifier() {
+        entry
+            .get("suppressed")
+            .map(|v| v.as_bool().ok_or("needs true or false for suppression"))
+            .transpose()?
+            .unwrap_or(false)
+    } else {
+        false
+    };
+    Ok(Item { id, name, kind, position, rotation, color: color.map(|v| v as u8), visible, suppressed })
 }
 
 fn read_combine(entry: &Value) -> Result<Kind, String> {

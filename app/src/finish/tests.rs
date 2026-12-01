@@ -1,0 +1,458 @@
+use super::*;
+use solid_engine::{Engine, Solid};
+use solid_model::Kind;
+use solid_viewport::math::{add, apply, cross, dot, scale, sub};
+
+const MODIFIERS: [Finish; 4] = [Finish::Fillet, Finish::Chamfer, Finish::Shell, Finish::Hole];
+
+fn rebuild(s: &mut State, id: ItemId) -> Arc<Mesh> {
+    let mesh = MeshEngine::new().build(&s.doc.solid_of(id).unwrap()).unwrap();
+    s.accept_body(id, Ok(mesh.clone()));
+    mesh
+}
+
+fn box_scene() -> (State, ItemId, Arc<Mesh>) {
+    let mut s = State::default();
+    s.tool = Tool::Select;
+    let b = s.doc.add(ShapeKind::Box);
+    s.selection = vec![b];
+    let mesh = rebuild(&mut s, b);
+    (s, b, mesh)
+}
+
+fn top(mesh: &Mesh) -> usize {
+    mesh.face_info.iter().position(|f| f.normal.is_some_and(|n| n[1] > 0.99999)).unwrap()
+}
+
+fn pick_face(s: &mut State, body: ItemId, i: usize, point: P3) {
+    let normal = s.bodies[&body].mesh.face_info[i].normal.unwrap_or([0., 1., 0.]);
+    s.pick_part(Some(PickedPart { body, part: Part::Face(i as u32), point, normal }), false);
+}
+
+fn edge(body: ItemId, i: u32) -> PickedPart {
+    PickedPart { body, part: Part::Edge(i), point: [0.; 3], normal: [0.; 3] }
+}
+
+fn evaluate(job: Job) -> Built {
+    let mut engine = MeshEngine::new();
+    Built {
+        revision: job.revision,
+        bodies: job.bodies.into_iter().map(|(id, solid)| (id, engine.build(&solid))).collect(),
+    }
+}
+
+fn create(s: &mut State, tool: Finish) -> ItemId {
+    let job = s.modifier_job(tool).unwrap();
+    let reply = evaluate(job);
+    assert!(reply.bodies[0].1.is_ok(), "{:?}", reply.bodies[0].1.as_ref().err());
+    assert!(s.finish_modifier(reply).unwrap().contains("Created"));
+    s.selection[0]
+}
+
+#[test]
+fn fillet_and_chamfer_use_chain_middles_or_all_edges_and_commit_one_undo_step() {
+    for tool in [Finish::Fillet, Finish::Chamfer] {
+        for picked in [false, true] {
+            let (mut s, b, mesh) = box_scene();
+            let expected = if picked {
+                s.pick_part(Some(edge(b, 0)), false);
+                s.pick_part(Some(edge(b, 1)), true);
+                vec![mesh.edge_info[0].middle, mesh.edge_info[1].middle]
+            } else {
+                vec![]
+            };
+            let before = s.doc.items().to_vec();
+            let id = create(&mut s, tool);
+            let kind = if tool == Finish::Fillet {
+                Kind::Fillet { source: b, radius: 2., edges: expected }
+            } else {
+                Kind::Chamfer { source: b, size: 1., edges: expected }
+            };
+            assert_eq!(s.doc.item(id).unwrap().kind, kind);
+            assert!(s.doc.undo());
+            assert_eq!(s.doc.items(), before);
+        }
+    }
+}
+
+#[test]
+fn shell_and_hole_open_the_clicked_face_and_undo_restores_the_source() {
+    for tool in [Finish::Shell, Finish::Hole] {
+        let (mut s, b, mesh) = box_scene();
+        let point = [1.4, 10., -2.7];
+        pick_face(&mut s, b, top(&mesh), point);
+        let before = s.doc.items().to_vec();
+        let id = create(&mut s, tool);
+        let at = FacePick { point, normal: [0., 1., 0.] };
+        let kind = if tool == Finish::Shell {
+            Kind::Shell { source: b, thickness: 2., open: Some(at) }
+        } else {
+            Kind::Hole { source: b, diameter: 5., depth: None, at: FacePick { point: [1., 10., -3.], ..at } }
+        };
+        assert_eq!(s.doc.item(id).unwrap().kind, kind);
+        s.doc.undo();
+        assert_eq!(s.doc.items(), before);
+    }
+}
+
+#[test]
+fn the_finishing_tools_explain_wrong_picks_and_leave_the_document_alone() {
+    let (mut s, b, mesh) = box_scene();
+    let other = s.doc.add(ShapeKind::Box);
+    rebuild(&mut s, other);
+    let rev = s.doc.revision();
+    for tool in [Finish::Fillet, Finish::Chamfer] {
+        pick_face(&mut s, b, top(&mesh), [0., 10., 0.]);
+        assert!(s.modifier_job(tool).unwrap_err().contains("edges"));
+        s.pick_part(Some(edge(b, 0)), false);
+        s.pick_part(Some(edge(other, 0)), true);
+        assert!(s.modifier_job(tool).unwrap_err().contains("one"));
+    }
+    assert_eq!(s.doc.revision(), rev);
+    for tool in [Finish::Shell, Finish::Hole, Finish::SketchOnFace] {
+        for n in 0..4 {
+            s.picks.clear();
+            match n {
+                1 => {
+                    s.pick_part(Some(edge(b, 0)), false);
+                }
+                2 => {
+                    pick_face(&mut s, b, 0, mesh.face_info[0].middle);
+                    s.pick_part(
+                        Some(PickedPart {
+                            body: b,
+                            part: Part::Face(1),
+                            point: mesh.face_info[1].middle,
+                            normal: mesh.face_info[1].normal.unwrap(),
+                        }),
+                        true,
+                    );
+                }
+                3 => {
+                    let ball = s.doc.add(ShapeKind::Sphere);
+                    rebuild(&mut s, ball);
+                    pick_face(&mut s, ball, 0, [0.; 3]);
+                }
+                _ => {}
+            }
+            let rev = s.doc.revision();
+            let err = if tool == Finish::SketchOnFace {
+                s.sketch_on_face().unwrap_err()
+            } else {
+                s.modifier_job(tool).unwrap_err()
+            };
+            assert!(err.contains("flat face"), "{err}");
+            assert_eq!(s.doc.revision(), rev);
+        }
+    }
+}
+
+#[test]
+fn a_refused_modifier_returns_the_engine_reason_and_preserves_picks_history_and_selection() {
+    for tool in MODIFIERS {
+        let (mut s, b, _) = box_scene();
+        let original = s.doc.items().to_vec();
+        s.doc.set_shape(b, Shape::Box { width: 1., height: 1., depth: 1. });
+        let mesh = rebuild(&mut s, b);
+        if matches!(tool, Finish::Hole | Finish::Shell) {
+            pick_face(&mut s, b, top(&mesh), [0., 0.5, 0.]);
+        }
+        let picks = s.picks.clone();
+        let rev = s.doc.revision();
+        let job = s.modifier_job(tool).unwrap();
+        let reply = evaluate(job);
+        let reason = reply.bodies[0].1.as_ref().expect_err("feature consumes the source").message.clone();
+        assert_eq!(s.finish_modifier(reply), Some(reason));
+        assert_eq!(s.doc.revision(), rev);
+        assert_eq!(s.picks, picks);
+        assert_eq!(s.selection, [b]);
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.items(), original);
+    }
+}
+
+#[test]
+fn a_worker_reply_cannot_finish_an_older_command_or_a_different_pick() {
+    let (mut s, b, _) = box_scene();
+    let first = s.modifier_job(Finish::Fillet).unwrap();
+    let second = s.modifier_job(Finish::Chamfer).unwrap();
+    assert!(s.finish_modifier(evaluate(first)).is_none());
+    s.pick_part(Some(edge(b, 0)), false);
+    assert!(s.finish_modifier(evaluate(second)).is_none());
+    assert_eq!(s.selection, [b]);
+    assert_eq!(s.doc.items().len(), 1);
+}
+
+#[test]
+fn all_five_finishing_tools_are_blocked_while_drawing() {
+    let (mut s, _, _) = box_scene();
+    s.new_sketch(Plane::Xy);
+    for tool in MODIFIERS.into_iter().chain([Finish::SketchOnFace]) {
+        assert!(s.blocks_in_sketch(Command::Finish(tool)), "{tool:?}");
+    }
+}
+
+#[test]
+fn a_hole_rounds_to_the_face_grid_and_stays_on_a_slanted_plane() {
+    let (mut s, b, _) = box_scene();
+    // Make a genuinely slanted planar surface in the root mesh.
+    s.doc.set_rotation(b, [0., 0., 30.]);
+    let other = s.doc.add(ShapeKind::Box);
+    let root = s.doc.combine(CombineMode::Union, &[b, other]).unwrap();
+    let mesh = rebuild(&mut s, root);
+    let (i, face) =
+        mesh.face_info.iter().enumerate().find(|(_, f)| f.normal.is_some_and(|n| n[1] > 0.8 && n[0] < -0.4)).unwrap();
+    let n = face.normal.unwrap();
+    let u = [0., 0., 1.];
+    let v = cross(n, u);
+    let origin = scale(n, dot(n, face.middle));
+    let click = add(origin, add(scale(u, 2.33), scale(v, -1.61)));
+    pick_face(&mut s, root, i, click);
+    let job = s.modifier_job(Finish::Hole).unwrap();
+    let Solid::Hole { at, .. } = &job.bodies[0].1 else { panic!("expected a hole") };
+    let want = add(origin, add(scale(u, 2.), scale(v, -2.)));
+    assert!(solid_viewport::math::length(sub(at.point, want)) < 1e-8);
+    assert!(dot(sub(at.point, click), n).abs() < 1e-10);
+}
+
+#[test]
+fn sketching_on_each_side_of_a_moved_rotated_box_places_its_four_corners_in_world_space() {
+    for i in 0..6 {
+        let (mut s, b, mesh) = box_scene();
+        s.doc.set_rotation(b, [24., 67., -33.]);
+        s.doc.set_position(b, [44., -12., 89.]);
+        let body = features::world_matrix(&s.doc, b);
+        let face = &mesh.face_info[i];
+        let normal = face.normal.unwrap();
+        pick_face(&mut s, b, i, face.middle);
+        let before = s.doc.items().to_vec();
+        s.sketch_on_face().unwrap();
+        let editor = s.editor.as_ref().unwrap();
+        let id = editor.id;
+        assert_eq!(s.selection, [id]);
+        assert!(s.doc.parent_of(id).is_none());
+        let matrix = features::world_matrix(&s.doc, id);
+        let frame = features::sketch_plane(matrix, features::sketch(&s.doc, id).unwrap().plane);
+        let world_normal = sub(apply(&body, normal), apply(&body, [0.; 3]));
+        assert!(dot(cross(frame.u, frame.v), world_normal) > 1. - 1e-10);
+        assert_eq!(editor.face_snaps.len(), 4);
+        for x in [-20., 20.] {
+            for y in [-10., 10.] {
+                for z in [-15., 15.] {
+                    let p = [x, y, z];
+                    if dot(sub(p, face.middle), normal).abs() > 1e-8 {
+                        continue;
+                    }
+                    let want = apply(&body, p);
+                    assert!(editor.face_snaps.iter().any(|uv| {
+                        let corner = add(frame.origin, add(scale(frame.u, uv[0]), scale(frame.v, uv[1])));
+                        solid_viewport::math::length(sub(corner, want)) < 1e-8
+                    }));
+                }
+            }
+        }
+        s.doc.set_position(b, [0.; 3]);
+        assert_eq!(features::world_matrix(&s.doc, id), matrix);
+        s.doc.undo();
+        s.doc.undo();
+        assert_eq!(s.doc.items(), before);
+    }
+}
+
+#[test]
+fn extrude_cut_points_toward_the_body_from_its_top_or_from_the_ground() {
+    for (y, h) in [(20., -10.), (0., 10.)] {
+        let (mut s, b, _) = box_scene();
+        let id = s.doc.add_sketch_placed(Plane::Xz, [0., y, 0.], [0.; 3]).unwrap();
+        s.doc.sketch_add(id, solid_engine::Outline::Circle { center: [0.; 2], radius: 3. }).unwrap();
+        s.selection = vec![b, id];
+        s.make_feature(Feature::Cut);
+        let cut = s.selection[0];
+        assert_eq!(s.doc.inputs_of(cut)[1].kind, Kind::Extrude { sketch: id, height: h, both: false });
+        let mesh = rebuild(&mut s, cut);
+        assert!((mesh.volume - (24000. - 90. * std::f64::consts::PI)).abs() < 1.);
+    }
+}
+
+#[test]
+fn extruding_a_sketch_with_one_body_adds_material_as_one_undo_step_in_either_order() {
+    for reversed in [false, true] {
+        let (mut s, b, _) = box_scene();
+        let id = s.doc.add_sketch_placed(Plane::Xz, [0., 20., 0.], [0.; 3]).unwrap();
+        s.doc.sketch_add(id, solid_engine::Outline::Rect { center: [0.; 2], size: [4., 6.] }).unwrap();
+        s.selection = if reversed { vec![b, id] } else { vec![id, b] };
+        let before = s.doc.items().to_vec();
+        s.make_feature(Feature::Extrude);
+        assert_eq!(s.selection.len(), 1);
+        let union = s.selection[0];
+        assert!(matches!(s.doc.item(union).unwrap().kind, Kind::Combine { mode: CombineMode::Union, .. }));
+        assert_eq!(s.doc.inputs_of(union)[0].id, b);
+        assert!((rebuild(&mut s, union).volume - 24240.).abs() < 1e-6);
+        s.doc.undo();
+        assert_eq!(s.doc.items(), before);
+        s.doc.redo();
+        assert!(s.doc.item(union).is_some());
+    }
+}
+
+#[test]
+fn the_hole_depth_accepts_numbers_empty_and_through_and_keeps_invalid_edits_out_of_history() {
+    let (mut s, b, mesh) = box_scene();
+    pick_face(&mut s, b, top(&mesh), [0., 10., 0.]);
+    let id = create(&mut s, Finish::Hole);
+    for (text, expected) in [("4.5", Some(4.5)), ("", None), (" 6,25 ", Some(6.25)), (" Through ", None)] {
+        apply_field(&mut s.doc, id, Field::Size(1), text);
+        let item = s.doc.item(id).unwrap();
+        assert!(matches!(item.kind,Kind::Hole {depth,..} if depth==expected));
+        let shown = expected.map(show_number).unwrap_or("through".into());
+        assert_eq!(sketch_ui::params(item, None), [("Diameter", "5".into()), ("Depth", shown)]);
+    }
+    let rev = s.doc.revision();
+    for bad in ["-1", "0", "NaN", "Infinity", "four"] {
+        apply_field(&mut s.doc, id, Field::Size(1), bad);
+    }
+    assert_eq!(s.doc.revision(), rev);
+}
+
+#[test]
+fn modifier_parameters_suppression_and_removal_edit_the_selected_feature_in_single_steps() {
+    for (tool, label, value) in [
+        (Finish::Fillet, "Radius", "3"),
+        (Finish::Chamfer, "Size", "2"),
+        (Finish::Shell, "Thickness", "3"),
+        (Finish::Hole, "Diameter", "6"),
+    ] {
+        let (mut s, b, mesh) = box_scene();
+        if matches!(tool, Finish::Shell | Finish::Hole) {
+            pick_face(&mut s, b, top(&mesh), [0., 10., 0.]);
+        }
+        let f = create(&mut s, tool);
+        let old = s.doc.items().to_vec();
+        assert!(apply_field(&mut s.doc, f, Field::Size(0), value).contains(label));
+        assert_eq!(sketch_ui::params(s.doc.item(f).unwrap(), None)[0], (label, value.into()));
+        s.doc.undo();
+        assert_eq!(s.doc.items(), old);
+        s.suppress_selected(true);
+        assert_eq!(s.tree_rows()[0].name, format!("{tool:?} 1 (suppressed)"));
+        assert!((rebuild(&mut s, f).volume - 24000.).abs() < 1e-6);
+        s.suppress_selected(false);
+        assert!(!s.doc.item(f).unwrap().suppressed);
+        s.doc.undo();
+        assert!(s.doc.item(f).unwrap().suppressed);
+        s.doc.undo();
+        assert_eq!(s.doc.items(), old);
+        assert_eq!(s.remove_feature(), format!("{tool:?} 1 removed. Box 1 is back"));
+        assert_eq!(s.selection, [b]);
+        assert_eq!(s.doc.roots().len(), 1);
+        s.doc.undo();
+        assert_eq!(s.doc.items(), old);
+    }
+}
+
+#[test]
+fn a_failed_modifier_edit_keeps_the_previous_root_mesh_and_marks_the_failed_row_even_when_nested() {
+    for nested in [false, true] {
+        let (mut s, _, _) = box_scene();
+        let f = create(&mut s, Finish::Fillet);
+        let root = if nested {
+            let other = s.doc.add(ShapeKind::Box);
+            s.doc.combine(CombineMode::Union, &[f, other]).unwrap()
+        } else {
+            f
+        };
+        s.next_job();
+        let good = rebuild(&mut s, root);
+        s.nested_job();
+        apply_field(&mut s.doc, f, Field::Size(0), "200");
+        let job = s.next_job().expect("size edit must schedule a rebuild");
+        let reply = evaluate(job);
+        let (id, result) = reply.bodies.into_iter().find(|(id, _)| *id == root).unwrap();
+        let reason = result.as_ref().unwrap_err().message.clone();
+        assert!(s.accept_body(id, result).unwrap().contains(&reason));
+        if let Some(job) = s.nested_job() {
+            for (id, result) in evaluate(job).bodies {
+                s.accept_measure(id, result);
+            }
+        }
+        assert!(s.tree_rows().iter().any(|row| row.id == f && row.name.ends_with("(failed)")));
+        assert!(Arc::ptr_eq(&s.bodies[&root].mesh, &good));
+        assert!(!s.bodies[&root].current);
+        assert!(s.prepare_stl().unwrap_err().contains(&reason));
+    }
+}
+
+#[test]
+fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edit() {
+    use std::f64::consts::PI;
+    let mut s = State::default();
+    s.tool = Tool::Select;
+    let profile = s.doc.add_sketch(Plane::Xz);
+    s.doc.sketch_add(profile, sketch_tools::parse_path("0,0; 80,0; 80,20; 20,20; 20,40; 0,40").unwrap()).unwrap();
+    s.selection = vec![profile];
+    s.make_feature(Feature::Extrude);
+    let plate = s.selection[0];
+    let circle = s.doc.add_sketch(Plane::Xz);
+    s.doc.sketch_add(circle, solid_engine::Outline::Circle { center: [10., 10.], radius: 4. }).unwrap();
+    s.selection = vec![plate, circle];
+    s.make_feature(Feature::Cut);
+    let bracket = s.selection[0];
+    let mesh = rebuild(&mut s, bracket);
+    let bracket_volume = (80. * 20. + 20. * 20. - PI * 16.) * 10.;
+    let close = |actual: f64, want: f64| assert!((actual - want).abs() < 2., "{actual} mm3, expected {want} mm3");
+    close(mesh.volume, bracket_volume);
+    let i =
+        mesh.edge_info.iter().position(|e| solid_viewport::math::length(sub(e.middle, [80., 5., 0.])) < 1e-6).unwrap();
+    s.pick_part(Some(edge(bracket, i as u32)), false);
+    let fillet = create(&mut s, Finish::Fillet);
+    apply_field(&mut s.doc, fillet, Field::Size(0), "5");
+    let mesh = rebuild(&mut s, fillet);
+    let rounded = |r: f64| bracket_volume - (1. - PI / 4.) * r * r * 10.;
+    close(mesh.volume, rounded(5.));
+    pick_face(&mut s, fillet, top(&mesh), [40., 10., -10.]);
+    s.sketch_on_face().unwrap();
+    let pocket = s.selection[0];
+    s.doc.sketch_add(pocket, solid_engine::Outline::Rect { center: [40., 10.], size: [20., 10.] }).unwrap();
+    s.finish_sketch();
+    s.selection = vec![pocket, fillet];
+    s.make_feature(Feature::Cut);
+    let cut = s.selection[0];
+    let extrude = s.doc.inputs_of(cut)[1].id;
+    apply_field(&mut s.doc, extrude, Field::Size(0), "-4");
+    let mesh = rebuild(&mut s, cut);
+    close(mesh.volume, rounded(5.) - 20. * 10. * 4.);
+    // The pocket floor is also upward-facing. Choose the plane at y = 10.
+    let top_face = mesh
+        .face_info
+        .iter()
+        .position(|f| f.normal.is_some_and(|n| n[1] > 0.99999) && (f.middle[1] - 10.).abs() < 1e-6)
+        .unwrap();
+    pick_face(&mut s, cut, top_face, [65., 10., -10.]);
+    let hole = create(&mut s, Finish::Hole);
+    apply_field(&mut s.doc, hole, Field::Size(0), "6");
+    let finished = |r| rounded(r) - 800. - PI * 3. * 3. * 10.;
+    close(rebuild(&mut s, hole).volume, finished(5.));
+    let box_id = s.doc.add(ShapeKind::Box);
+    let box_mesh = rebuild(&mut s, box_id);
+    pick_face(&mut s, box_id, top(&box_mesh), [0., 10., 0.]);
+    let shell = create(&mut s, Finish::Shell);
+    assert!((s.bodies[&shell].mesh.volume - (24000. - 36. * 18. * 26.)).abs() < 140.);
+    apply_field(&mut s.doc, fillet, Field::Size(0), "3");
+    close(rebuild(&mut s, hole).volume, finished(3.));
+    assert_eq!(s.doc.roots().len(), 2);
+}
+
+#[test]
+fn the_worker_validates_the_exact_solid_the_document_will_rebuild() {
+    for tool in MODIFIERS {
+        let (mut s, b, mesh) = box_scene();
+        s.doc.set_position(b, [37., 9., 41.]);
+        s.doc.set_rotation(b, [80., 42., 12.]);
+        if matches!(tool, Finish::Shell | Finish::Hole) {
+            pick_face(&mut s, b, top(&mesh), [2., 10., 3.]);
+        }
+        let job = s.modifier_job(tool).unwrap();
+        let preview = job.bodies[0].1.clone();
+        s.finish_modifier(evaluate(job)).unwrap();
+        assert_eq!(s.doc.solid_of(s.selection[0]), Some(preview));
+    }
+}

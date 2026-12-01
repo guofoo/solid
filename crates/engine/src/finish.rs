@@ -1,0 +1,279 @@
+//! Operations which need the source mesh to resolve a remembered pick.
+use crate::{
+    display::{cross, dot, sub, unit},
+    mesh_engine::push,
+    placement_from_matrix, BuildError, FacePick, P3,
+};
+use makepad_csg_cad as cad;
+use makepad_csg_graph::{BoolMode, Graph, NodeId, Op, Open};
+use makepad_csg_mesh::TriMesh;
+use std::sync::Arc;
+
+pub(super) fn normal(pick: FacePick) -> Result<P3, BuildError> {
+    if !pick.point.iter().all(|x| x.is_finite()) {
+        return Err(BuildError::new("The face pick needs three finite coordinates."));
+    }
+    unit(pick.normal).ok_or_else(|| {
+        BuildError::new(format!("The face needs a finite, nonzero normal (given {:?}).", pick.normal))
+    })
+}
+
+pub(super) fn open_shell(
+    g: &mut Graph,
+    source: NodeId,
+    mesh: &TriMesh,
+    t: f64,
+    p: P3,
+    n: P3,
+) -> Result<NodeId, BuildError> {
+    let h = dot(p, n);
+    let (lo, hi) = mesh
+        .vertices
+        .iter()
+        .map(|v| dot([v.x, v.y, v.z], n))
+        .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), h| (a.min(h), b.max(h)));
+    let eps = 1e-6 * (hi - lo).max(1.);
+    if (hi - h).abs() > eps {
+        return Err(BuildError::new(format!("Only the outermost face can be opened. The picked plane is at {h:.3} mm and the outermost is at {hi:.3} mm along its normal.")));
+    }
+    let on_face = mesh.triangles.iter().any(|t| {
+        let corners = t.map(|i| {
+            let v = mesh.vertices[i as usize];
+            [v.x, v.y, v.z]
+        });
+        if corners.iter().any(|v| (dot(*v, n) - hi).abs() > eps) {
+            return false;
+        }
+        let [a, b, c] = corners;
+        if dot(cross(sub(b, a), sub(c, a)), n) <= 0. {
+            return false;
+        }
+        [(a, b), (b, c), (c, a)].iter().all(|&(a, b)| {
+            let d = sub(b, a);
+            dot(cross(d, sub(p, a)), n) >= -eps * dot(d, d).sqrt()
+        })
+    });
+    if !on_face {
+        return Err(BuildError::new(format!("There is no flat outer face at the picked point {p:?} mm.")));
+    }
+    if n[1].abs() == 1. && n[0] == 0. && n[2] == 0. {
+        return push(
+            g,
+            Op::Shell { source, thickness: t, open: if n[1] > 0. { Open::Top } else { Open::Bottom }, cell: None },
+        );
+    }
+    // The rows project onto the new basis. Row Y is the picked normal.
+    let guide = if n[2].abs() < 0.9 { [0., 0., 1.] } else { [0., 1., 0.] };
+    let x = unit(cross(n, guide)).expect("guide is not parallel to the normal");
+    let basis = [x, n, cross(x, n)];
+    let forward = basis.map(|[x, y, z]| [x, y, z, 0.]);
+    let inverse = std::array::from_fn(|i| [basis[0][i], basis[1][i], basis[2][i], 0.]);
+    let turn = |source, rotate| Op::Transform { source, rotate, at: [0.; 3], scale: [1.; 3] };
+    let aligned = push(g, turn(source, placement_from_matrix(forward).1))?;
+    let shell = push(g, Op::Shell { source: aligned, thickness: t, open: Open::Top, cell: None })?;
+    push(g, turn(shell, placement_from_matrix(inverse).1))
+}
+
+fn segments(c: &cad::EdgeChain) -> impl Iterator<Item = (P3, P3)> + '_ {
+    c.points
+        .iter()
+        .zip(c.points.iter().cycle().skip(1))
+        .take(c.segment_normals.len())
+        .map(|(a, b)| ([a.x, a.y, a.z], [b.x, b.y, b.z]))
+}
+fn distance(c: &cad::EdgeChain, p: P3) -> f64 {
+    segments(c)
+        .map(|(a, b)| {
+            let ab = sub(b, a);
+            let ap = sub(p, a);
+            let k = (dot(ap, ab) / dot(ab, ab)).clamp(0., 1.);
+            let d = sub(ap, ab.map(|x| x * k));
+            dot(d, d)
+        })
+        .fold(f64::INFINITY, f64::min)
+}
+
+// Intersect coplanar lines, then restrict the hit to the forward ray and finite segment.
+fn ray_hits_segment(origin: P3, ray: P3, a: P3, b: P3) -> Option<f64> {
+    let segment = sub(b, a);
+    let offset = sub(a, origin);
+    let normal = cross(ray, segment);
+    let denom = dot(normal, normal);
+    if denom < 1e-20 || dot(offset, normal).abs() > 1e-6 * denom.sqrt() {
+        return None;
+    }
+    let along_segment = dot(cross(offset, ray), normal) / denom;
+    let along_ray = dot(cross(offset, segment), normal) / denom;
+    ((0.0..=1.0).contains(&along_segment) && along_ray > 1e-8).then_some(along_ray)
+}
+
+// Distance across the adjoining face to the next sharp boundary. Both rays
+// start inside a segment so that incident edges at its ends do not interfere.
+fn fit(
+    chains: &[cad::EdgeChain],
+    chosen: &[bool],
+    i: usize,
+    size: f64,
+    round: bool,
+    stop: &dyn Fn() -> bool,
+) -> Result<(), BuildError> {
+    let c = &chains[i];
+    let setback = if round { size * (0.5 * c.bend_deg.to_radians()).tan() } else { size };
+    for ((a, b), &(n1, n2)) in segments(c).zip(&c.segment_normals) {
+        if stop() {
+            return Err(BuildError::new("Build cancelled."));
+        }
+        let Some(e) = unit(sub(b, a)) else { continue };
+        let mid = std::array::from_fn(|k| (a[k] + b[k]) * 0.5);
+        for ray in [cross([n1.x, n1.y, n1.z], e), cross(e, [n2.x, n2.y, n2.z])] {
+            if let cad::EdgeShape::Circle { center, radius, .. } = &c.shape {
+                let inward = sub([center.x, center.y, center.z], mid);
+                if dot(inward, ray) > 0.99 * radius && setback >= *radius {
+                    let what = if round { "fillet" } else { "chamfer" };
+                    return Err(BuildError::new(format!(
+                        "A {size} mm {what} reaches across the centre of this {radius:.3} mm radius rim."
+                    )));
+                }
+            }
+            for (j, other) in chains.iter().enumerate().filter(|(j, _)| *j != i) {
+                for (a, b) in segments(other) {
+                    let Some(h) = ray_hits_segment(mid, ray, a, b) else { continue };
+                    let limit = if chosen[j] { h / 2. } else { h };
+                    if setback >= limit - 1e-9 {
+                        let what = if round { "fillet" } else { "chamfer" };
+                        return Err(BuildError::new(format!("A {size} mm {what} does not fit. The distance to the next edge across the face is {h:.3} mm.")));
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn blend(
+    g: &mut Graph,
+    source: NodeId,
+    mesh: &TriMesh,
+    picks: &[P3],
+    size: f64,
+    round: bool,
+    stop: &dyn Fn() -> bool,
+) -> Result<NodeId, BuildError> {
+    let what = if round { "fillet" } else { "chamfer" };
+    let bb = mesh.bounding_box();
+    let diagonal = (bb.max - bb.min).length();
+    if size > diagonal {
+        return Err(BuildError::new(format!("A {size} mm {what} exceeds the body's {diagonal:.3} mm diagonal.")));
+    }
+    let chains = crate::topology::sharp_chains(mesh);
+    if chains.is_empty() {
+        return Err(BuildError::new(format!("There are no sharp edges for a {size} mm {what}.")));
+    }
+    let mut chosen = vec![picks.is_empty(); chains.len()];
+    for p in picks {
+        let i = chains
+            .iter()
+            .enumerate()
+            .map(|(i, c)| (i, distance(c, *p)))
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .unwrap()
+            .0;
+        chosen[i] = true;
+    }
+    let count = chosen.iter().filter(|x| **x).count();
+    if count > cad::edges::MAX_EDGES {
+        return Err(BuildError::new(format!(
+            "Picked {count} edges. At most {} edges can be finished together.",
+            cad::edges::MAX_EDGES
+        )));
+    }
+    let tol = crate::sketch::tolerance();
+    let mut cuts = Vec::new();
+    let mut fills = Vec::new();
+    for (i, c) in chains.iter().enumerate().filter(|(i, _)| chosen[*i]) {
+        if stop() {
+            return Err(BuildError::new("Build cancelled."));
+        }
+        fit(&chains, &chosen, i, size, round, stop)?;
+        let op = if round { cad::EdgeOp::Fillet(size) } else { cad::EdgeOp::Chamfer(size) };
+        let mut tool = if matches!(c.shape, cad::EdgeShape::Line { .. }) {
+            straight_tool(c, op, &tol)
+        } else {
+            cad::edge_tool(c, op, &tol).map(|(m, _)| m)
+        }
+        .map_err(|_| {
+            BuildError::new(format!(
+                "A {size} mm {what} could not follow the picked {:.3} mm edge. Try a smaller size.",
+                c.length()
+            ))
+        })?;
+        if round {
+            // A round can leave isolated planar facets after the tools intersect.
+            tool.tags = vec![crate::topology::ROUND; tool.triangles.len()];
+        }
+        let node = push(g, Op::Mesh { mesh: Arc::new(tool) })?;
+        if c.concave {
+            fills.push(node);
+        } else {
+            cuts.push(node);
+        }
+    }
+    let mut body = source;
+    for (mode, tools) in [(BoolMode::Difference, cuts), (BoolMode::Union, fills)] {
+        if let Some((&a, rest)) = tools.split_first() {
+            let tool = if rest.is_empty() {
+                a
+            } else {
+                push(g, Op::Boolean { mode: BoolMode::Union, a, b: rest.to_vec() })?
+            };
+            body = push(g, Op::Boolean { mode, a: body, b: vec![tool] })?;
+        }
+    }
+    Ok(body)
+}
+
+// The platform deliberately enlarges its arc to intersect the faces at an
+// angle. On a straight edge we can extrude the tangent circular section
+// directly, extending its two ends outside the solid for a clean cut.
+fn straight_tool(c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad::Tolerance) -> Result<TriMesh, String> {
+    let a = c.points[0];
+    let b = *c.points.last().unwrap();
+    let axis = (b - a).normalize();
+    let u = c.n1.cross(axis).normalize();
+    let v = axis.cross(u);
+    let f2 = axis.cross(c.n2).normalize();
+    let theta = u.dot(f2).clamp(-1., 1.).acos();
+    if !(0.01..std::f64::consts::PI - 0.01).contains(&theta) {
+        return Err("folded".into());
+    }
+    let (size, mut points) = match op {
+        cad::EdgeOp::Chamfer(d) => (d, vec![u * d, f2 * d]),
+        cad::EdgeOp::Fillet(r) => {
+            let center = (u + f2).normalize() * (r / (theta / 2.).sin());
+            let first = u * (r / (theta / 2.).tan()) - center;
+            let last = f2 * (r / (theta / 2.).tan()) - center;
+            let sweep = first.cross(last).dot(axis).atan2(first.dot(last));
+            let steps = tol.segments(r, sweep).max(4);
+            let mut arc = Vec::new();
+            for k in 0..=steps {
+                let (s, co) = (sweep * k as f64 / steps as f64).sin_cos();
+                arc.push(center + first * co + axis.cross(first) * s);
+            }
+            (r, arc)
+        }
+    };
+    let side = if c.concave { -1. } else { 1. };
+    let lift = size * side;
+    points.extend([*points.last().unwrap() + c.n2 * lift, (c.n1 + c.n2) * lift, points[0] + c.n1 * lift]);
+    let outline = points.iter().map(|p| [p.dot(u), p.dot(v)]).collect();
+    let region = cad::Region { outer: cad::region::oriented(outline, true), holes: vec![] };
+    // A fill ends flush with the part. Extending it would leave a lip beyond
+    // both end faces. Subtractive tools may pass through the ends.
+    let overrun = if c.concave { 0. } else { 0.02 };
+    let mut tool = cad::extrude(&[region], a.distance(b) + 2. * overrun, 0., false)?;
+    tool.clear_normals();
+    for p in &mut tool.vertices {
+        *p = a + u * p.x + v * p.y + axis * (p.z - overrun);
+    }
+    Ok(tool)
+}

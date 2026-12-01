@@ -25,6 +25,7 @@ pub enum SketchCommand {
 pub struct Editor {
     pub id: ItemId,
     pub drawing: Drawing,
+    pub face_snaps: Vec<solid_engine::P2>,
     pub picked: Option<OutlineId>,
 }
 
@@ -63,21 +64,22 @@ impl State {
     pub fn new_sketch(&mut self, plane: Plane) -> String {
         let id = self.doc.add_sketch(plane);
         self.selection = vec![id];
-        self.enter_editor(id, SketchTool::Line)
+        self.enter_editor(id, SketchTool::Line, Vec::new())
     }
     pub fn edit_sketch(&mut self) -> String {
         match self.selection.as_slice() {
-            &[id] if sketch(&self.doc, id).is_some() => self.enter_editor(id, SketchTool::Pick),
+            &[id] if sketch(&self.doc, id).is_some() => self.enter_editor(id, SketchTool::Pick, Vec::new()),
             _ => "Select a sketch in the tree to edit it".into(),
         }
     }
-    fn enter_editor(&mut self, id: ItemId, tool: SketchTool) -> String {
+    pub(super) fn enter_editor(&mut self, id: ItemId, tool: SketchTool, face_snaps: Vec<solid_engine::P2>) -> String {
         let mut drawing = Drawing::default();
         drawing.choose(tool);
         let status = drawing.status();
         self.editor = Some(Editor {
             id,
             drawing,
+            face_snaps,
             picked: None,
         });
         status
@@ -112,6 +114,7 @@ impl State {
                 cmd,
                 Command::Add(_)
                     | Command::Combine(_)
+                    | Command::Finish(_)
                     | Command::Sketch(SketchCommand::Feature(_))
                     | Command::Sketch(SketchCommand::New(_))
                     | Command::Sketch(SketchCommand::Edit)
@@ -133,9 +136,37 @@ impl State {
     fn root_sketch(&self, id: ItemId) -> Option<&Sketch> {
         sketch(&self.doc, id).filter(|s| !s.outlines.is_empty() && self.doc.parent_of(id).is_none())
     }
+    fn cut_height(&self, profile: ItemId, base: ItemId) -> Option<f64> {
+        use solid_viewport::math::{add, apply, cross, dot, scale, sub};
+        let plane = sketch_plane(world_matrix(&self.doc, profile), self.root_sketch(profile)?.plane);
+        let normal = cross(plane.u, plane.v);
+        let item = self.doc.item(base)?;
+        let center = if let Some(b) = self.bodies.get(&base).filter(|b| b.current) {
+            let middle = std::array::from_fn(|i| (f64::from(b.mesh.min[i]) + f64::from(b.mesh.max[i])) / 2.);
+            apply(&solid_engine::placement_matrix(item.position, item.rotation), middle)
+        } else if item.shape().is_some() {
+            item.position
+        } else if let Kind::Extrude { sketch: input, height, both } = item.kind {
+            // A parallel extrusion's mid-plane is known even before its first preview arrives.
+            let frame = sketch_plane(world_matrix(&self.doc, input), sketch(&self.doc, input)?.plane);
+            let axis = cross(frame.u, frame.v);
+            if dot(axis, normal).abs() < 1. - 1e-12 {
+                return None;
+            }
+            add(frame.origin, scale(axis, if both { 0. } else { 0.5 * height }))
+        } else {
+            return None;
+        };
+        Some(if dot(sub(center, plane.origin), normal) < -1e-9 { -10. } else { 10. })
+    }
+
     pub fn make_feature(&mut self, feature: Feature) -> String {
-        if feature == Feature::Cut {
-            let needs = "Select one nonempty root sketch and one top-level body for Extrude Cut";
+        if feature == Feature::Cut || (feature == Feature::Extrude && self.selection.len() == 2) {
+            let needs = if feature == Feature::Cut {
+                "Select one nonempty root sketch and one top-level body for Extrude Cut"
+            } else {
+                "Select one nonempty root sketch and one top-level body for Extrude"
+            };
             let &[a, b] = self.selection.as_slice() else {
                 return needs.into();
             };
@@ -146,19 +177,28 @@ impl State {
             {
                 return needs.into();
             }
+            let (mode, height) = if feature == Feature::Cut {
+                let Some(height) = self.cut_height(profile, base) else {
+                    return "Wait for the body to build before Extrude Cut".into();
+                };
+                (CombineMode::Cut, height)
+            } else {
+                (CombineMode::Union, 10.)
+            };
             self.doc.begin_group();
-            let tool = self.doc.extrude(profile, 10.).expect("validated root sketch");
-            let cut = self
-                .doc
-                .combine(CombineMode::Cut, &[base, tool])
-                .expect("two distinct root bodies");
+            let tool = self.doc.extrude(profile, height).expect("validated root sketch");
+            let result = self.doc.combine(mode, &[base, tool]).expect("two distinct root bodies");
             self.doc.end_group();
-            self.selection = vec![cut];
-            return format!(
-                "{}: select {} in the tree and change its height to change the depth",
-                self.doc.item(cut).unwrap().name,
-                self.doc.item(tool).unwrap().name
-            );
+            self.selection = vec![result];
+            let name = &self.doc.item(result).unwrap().name;
+            return if feature == Feature::Cut {
+                format!(
+                    "{name}: select {} in the tree and change its height to change the depth",
+                    self.doc.item(tool).unwrap().name
+                )
+            } else {
+                format!("Created {name}")
+            };
         }
         let &[id] = self.selection.as_slice() else {
             return "Select one nonempty root sketch".into();

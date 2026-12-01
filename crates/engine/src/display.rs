@@ -1,9 +1,12 @@
 //! Kernel triangles in, display [`Mesh`] out: creased normals, sharp edges, bounds and volume.
 
-use crate::{BuildError, Mesh};
-use makepad_csg_cad::edges::feature_edges;
+mod faces;
+
+use crate::{BuildError, EdgeInfo, Mesh};
+use faces::faces;
+use crate::topology::{edge_key, sharp_chains, weld_key};
 use makepad_csg_mesh::mesh::TriMesh;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 type V = [f64; 3];
 
@@ -56,7 +59,19 @@ pub(crate) fn display_mesh(source: &TriMesh) -> Result<Mesh, BuildError> {
 
     // One display vertex per (point, normal): a point on a crease is split, one in a smooth
     // region is shared.
-    let mut mesh = Mesh { positions: Vec::new(), normals: Vec::new(), indices: Vec::with_capacity(triangles.len() * 3), edges: Vec::new(), min: [f32::INFINITY; 3], max: [f32::NEG_INFINITY; 3], volume: 0.0 };
+    let mut mesh = Mesh {
+        positions: Vec::new(),
+        normals: Vec::new(),
+        indices: Vec::with_capacity(triangles.len() * 3),
+        edges: Vec::new(),
+        edge_info: Vec::new(),
+        edge_of: Vec::new(),
+        face_info: Vec::new(),
+        face_of: Vec::new(),
+        min: [f32::INFINITY; 3],
+        max: [f32::NEG_INFINITY; 3],
+        volume: 0.0,
+    };
     let mut vertices: HashMap<(u32, [u32; 3]), u32> = HashMap::new();
     for (&point, normal) in triangles.iter().flatten().zip(&normals) {
         let normal = normal.map(|c| c as f32 + 0.0);
@@ -78,13 +93,30 @@ pub(crate) fn display_mesh(source: &TriMesh) -> Result<Mesh, BuildError> {
         return Err(BuildError::new("the solid is too large to display"));
     }
 
-    for chain in feature_edges(source, CREASE_DEG) {
-        let at = |i: usize| [chain.points[i].x as f32, chain.points[i].y as f32, chain.points[i].z as f32];
-        let n = chain.points.len();
-        let segments = if chain.closed { n } else { n.saturating_sub(1) };
-        mesh.edges.extend((0..segments).map(|i| [at(i), at((i + 1) % n)]));
+    let mut sharp = HashSet::new();
+    for chain in sharp_chains(source) {
+        let length = chain.length();
+        let mut left = length * 0.5;
+        let mut middle = None;
+        let id = mesh.edge_info.len() as u32;
+        for (a, b) in
+            chain.points.iter().zip(chain.points.iter().cycle().skip(1)).take(chain.segment_normals.len())
+        {
+            let d = a.distance(*b);
+            if middle.is_none() && left <= d {
+                let p = a.lerp(*b, left / d);
+                middle = Some([p.x, p.y, p.z]);
+            }
+            left -= d;
+            let ends = [[a.x, a.y, a.z], [b.x, b.y, b.z]];
+            sharp.insert(edge_key(ends.map(weld_key)));
+            mesh.edges.push(ends.map(|p| p.map(|v| v as f32)));
+            mesh.edge_of.push(id);
+        }
+        let middle = middle.ok_or_else(|| BuildError::new("A sharp edge has no measurable length."))?;
+        mesh.edge_info.push(EdgeInfo { length, middle, closed: chain.closed });
     }
-
+    (mesh.face_of, mesh.face_info) = faces(&points, &triangles, &sharp, &origin, source);
     mesh.volume = volume(&points, &triangles);
     Ok(mesh)
 }
@@ -175,7 +207,7 @@ pub(crate) fn sub(a: V, b: V) -> V {
     [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
 
-fn dot(a: V, b: V) -> f64 {
+pub(crate) fn dot(a: V, b: V) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 

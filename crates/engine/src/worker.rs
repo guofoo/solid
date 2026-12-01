@@ -105,7 +105,13 @@ fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>)
             if shared.state().stop {
                 return;
             }
-            bodies.push((*id, engine.build(solid)));
+            bodies.push((
+                *id,
+                engine.build_cancellable(solid, &|| {
+                    let state = shared.state();
+                    state.stop || state.queued.is_some()
+                }),
+            ));
         }
         shared.state().finished = Some(Built { revision: job.revision, bodies });
         wake();

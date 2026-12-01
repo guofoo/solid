@@ -18,3 +18,5 @@ mod tests;
 
 pub use document::{CombineMode, Document, Item, ItemId, Kind, OutlineId, Sketch};
 pub use shape::{Shape, ShapeKind};
+
+pub use solid_engine::FacePick;

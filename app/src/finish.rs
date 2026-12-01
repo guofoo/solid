@@ -1,0 +1,276 @@
+//! The finishing commands validate against the selected root's local geometry.
+use super::*;
+use solid_engine::{
+    compose_placements, placement_matrix, sketch_placement_on_face, Built, FacePick, Job, Solid, P2, P3,
+};
+use solid_viewport::{
+    math::{add, cross, dot, scale, sub},
+    Part, SketchPlane,
+};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Finish {
+    Fillet,
+    Chamfer,
+    Shell,
+    Hole,
+    SketchOnFace,
+}
+
+const RADIUS: f64 = 2.;
+const SIZE: f64 = 1.;
+const THICKNESS: f64 = 2.;
+const DIAMETER: f64 = 5.;
+
+enum Modifier {
+    Fillet(Vec<P3>),
+    Chamfer(Vec<P3>),
+    Shell(FacePick),
+    Hole(FacePick),
+}
+
+impl Modifier {
+    fn solid(&self, source: Solid) -> Solid {
+        // The modifier takes the old root placement. Its input sits at identity in the new root.
+        let solid = Box::new(Solid::Placed { solid: Box::new(source), position: [0.; 3], rotation: [0.; 3] });
+        match self {
+            Self::Fillet(edges) => Solid::Fillet { solid, radius: RADIUS, edges: edges.clone() },
+            Self::Chamfer(edges) => Solid::Chamfer { solid, size: SIZE, edges: edges.clone() },
+            Self::Shell(face) => Solid::Shell { solid, thickness: THICKNESS, open: Some(*face) },
+            Self::Hole(at) => Solid::Hole { solid, diameter: DIAMETER, depth: None, at: *at },
+        }
+    }
+
+    fn insert(self, doc: &mut Document, body: ItemId) -> Option<ItemId> {
+        match self {
+            Self::Fillet(edges) => doc.fillet(body, RADIUS, edges),
+            Self::Chamfer(edges) => doc.chamfer(body, SIZE, edges),
+            Self::Shell(face) => doc.shell(body, THICKNESS, Some(face)),
+            Self::Hole(at) => doc.hole(body, DIAMETER, None, at),
+        }
+    }
+}
+
+pub(super) struct PendingModifier {
+    revision: u64,
+    body: ItemId,
+    selection: Vec<ItemId>,
+    picks: Vec<PickedPart>,
+    modifier: Modifier,
+}
+
+impl PendingModifier {
+    pub(super) fn current(&self, s: &State) -> bool {
+        self.revision == s.doc.revision()
+            && self.selection == s.selection
+            && self.picks == s.picks
+            && s.editor.is_none()
+    }
+}
+
+fn face_frame(face: FacePick) -> SketchPlane {
+    let (plane, p, r) = sketch_placement_on_face(face);
+    features::sketch_plane(placement_matrix(p, r), plane)
+}
+
+fn face_coordinates(frame: &SketchPlane, p: P3) -> P2 {
+    let delta = sub(p, frame.origin);
+    [dot(delta, frame.u), dot(delta, frame.v)]
+}
+
+fn rounded_on_face(face: FacePick) -> FacePick {
+    let frame = face_frame(face);
+    let [u, v] = face_coordinates(&frame, face.point).map(f64::round);
+    FacePick { point: add(frame.origin, add(scale(frame.u, u), scale(frame.v, v))), ..face }
+}
+
+fn face_corners(mesh: &Mesh, frame: SketchPlane) -> Vec<P2> {
+    let normal = cross(frame.u, frame.v);
+    // Display vertices are f32. Allow their rounding error when testing coplanarity.
+    let magnitude = mesh.min.into_iter().chain(mesh.max).map(f32::abs).fold(1., f32::max);
+    let tolerance = f64::from(4. * f32::EPSILON * magnitude);
+    let mut corners = Vec::new();
+    for segment in &mesh.edges {
+        let points = segment.map(|p| p.map(f64::from));
+        if points.iter().all(|&p| dot(sub(p, frame.origin), normal).abs() <= tolerance) {
+            corners.extend(points.map(|p| face_coordinates(&frame, p)));
+        }
+    }
+    corners.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
+    corners.dedup();
+    corners
+}
+
+pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str) -> String {
+    use solid_model::Kind;
+    let kind = &doc.item(id).expect("displayed modifier").kind;
+    if let Kind::Hole { diameter, .. } = kind {
+        if index == 1 && (text.is_empty() || text.eq_ignore_ascii_case("through")) {
+            doc.set_hole(id, *diameter, None);
+            return "Depth through".into();
+        }
+    }
+    let Some(value) = read_number(text) else { return format!("\"{text}\" is not a number") };
+    if value <= 0. {
+        return "Feature sizes must be greater than zero".into();
+    }
+    let label = match (kind, index) {
+        (Kind::Fillet { .. }, 0) => {
+            doc.set_fillet(id, value);
+            "Radius"
+        }
+        (Kind::Chamfer { .. }, 0) => {
+            doc.set_chamfer(id, value);
+            "Size"
+        }
+        (Kind::Shell { .. }, 0) => {
+            doc.set_shell(id, value);
+            "Thickness"
+        }
+        (Kind::Hole { depth, .. }, 0) => {
+            doc.set_hole(id, value, *depth);
+            "Diameter"
+        }
+        (Kind::Hole { diameter, .. }, 1) => {
+            doc.set_hole(id, *diameter, Some(value));
+            "Depth"
+        }
+        _ => return "Unknown feature field".into(),
+    };
+    format!("{label} {value} mm")
+}
+
+impl State {
+    pub(super) fn suppress_selected(&mut self, value: bool) -> String {
+        let [id] = self.selection[..] else { return "Select one finishing feature".into() };
+        let Some(item) = self.doc.item(id).filter(|i| i.kind.is_modifier()) else {
+            return "Select one finishing feature".into();
+        };
+        let message = format!("{} {}", item.name, if value { "suppressed" } else { "enabled" });
+        self.doc.set_suppressed(id, value);
+        message
+    }
+
+    pub(super) fn remove_feature(&mut self) -> String {
+        let [id] = self.selection[..] else { return "Select one finishing feature".into() };
+        let Some(item) = self.doc.item(id).filter(|i| i.kind.is_modifier()) else {
+            return "Select one finishing feature".into();
+        };
+        let source = self.doc.inputs_of(id)[0];
+        let message = format!("{} removed. {} is back", item.name, source.name);
+        let body = source.id;
+        if !self.doc.release(id) {
+            return "The feature could not be removed".into();
+        }
+        self.selection = vec![body];
+        message
+    }
+
+    fn picked_face(&self, tool: Finish) -> Result<(ItemId, FacePick), String> {
+        let need = match tool {
+            Finish::Shell => "Pick one flat face on a top-level body to leave open",
+            Finish::Hole => "Pick one flat face on a top-level body where the hole should start",
+            Finish::SketchOnFace => "Pick one flat face on a top-level body to sketch on",
+            Finish::Fillet | Finish::Chamfer => unreachable!("edge tools use edge_modifier"),
+        };
+        let [PickedPart { body, part: Part::Face(i), point, .. }] = self.picks.as_slice() else {
+            return Err(need.into());
+        };
+        let normal = self
+            .bodies
+            .get(body)
+            .filter(|b| b.current)
+            .and_then(|b| b.mesh.face_info.get(*i as usize))
+            .and_then(|f| f.normal)
+            .ok_or(need)?;
+        Ok((*body, FacePick { point: *point, normal }))
+    }
+
+    fn edge_modifier(&self, tool: Finish) -> Result<(ItemId, Modifier), String> {
+        let need = "Pick edges on one top-level body, or select one top-level body for all sharp edges";
+        let body = match (self.picks.first(), self.selection.as_slice()) {
+            (Some(p), _) => p.body,
+            (None, [body]) => *body,
+            _ => return Err(need.into()),
+        };
+        if self.doc.parent_of(body).is_some() || !self.doc.item(body).is_some_and(|i| i.is_body()) {
+            return Err(need.into());
+        }
+        let mut edges = Vec::new();
+        for pick in &self.picks {
+            let Part::Edge(i) = pick.part else { return Err(need.into()) };
+            if pick.body != body {
+                return Err(need.into());
+            }
+            let edge = self
+                .bodies
+                .get(&body)
+                .filter(|b| b.current)
+                .and_then(|b| b.mesh.edge_info.get(i as usize))
+                .ok_or(need)?;
+            edges.push(edge.middle);
+        }
+        Ok((body, if tool == Finish::Fillet { Modifier::Fillet(edges) } else { Modifier::Chamfer(edges) }))
+    }
+
+    pub(super) fn modifier_job(&mut self, tool: Finish) -> Result<Job, String> {
+        self.pending_modifier = None;
+        let (body, modifier) = match tool {
+            Finish::Fillet | Finish::Chamfer => self.edge_modifier(tool)?,
+            Finish::Shell | Finish::Hole => {
+                let (body, face) = self.picked_face(tool)?;
+                (
+                    body,
+                    if tool == Finish::Shell { Modifier::Shell(face) } else { Modifier::Hole(rounded_on_face(face)) },
+                )
+            }
+            Finish::SketchOnFace => unreachable!("placed sketches need no worker"),
+        };
+        let source = self.doc.solid_of(body).ok_or("Select a top-level body")?;
+        let solid = modifier.solid(source);
+        self.modifier_request += 1;
+        self.pending_modifier = Some(PendingModifier {
+            revision: self.doc.revision(),
+            body,
+            selection: self.selection.clone(),
+            picks: self.picks.clone(),
+            modifier,
+        });
+        Ok(Job { revision: self.modifier_request, bodies: vec![(body, solid)] })
+    }
+
+    pub(super) fn finish_modifier(&mut self, reply: Built) -> Option<String> {
+        if reply.revision != self.modifier_request {
+            return None;
+        }
+        let pending = self.pending_modifier.take()?;
+        let (body, result) = reply.bodies.into_iter().next()?;
+        if body != pending.body || !pending.current(self) {
+            return None;
+        }
+        let mesh = match result {
+            Ok(mesh) => mesh,
+            Err(err) => return Some(err.message),
+        };
+        let id = pending.modifier.insert(&mut self.doc, body)?;
+        self.selection = vec![id];
+        self.picks.clear();
+        self.accept_body(id, Ok(mesh));
+        Some(format!("Created {}", self.doc.item(id)?.name))
+    }
+
+    pub(super) fn sketch_on_face(&mut self) -> Result<String, String> {
+        let (body, face) = self.picked_face(Finish::SketchOnFace)?;
+        let (plane, p, r) = sketch_placement_on_face(face);
+        let corners = face_corners(&self.bodies[&body].mesh, features::sketch_plane(placement_matrix(p, r), plane));
+        let item = self.doc.item(body).ok_or("Select a top-level body")?;
+        let (p, r) = compose_placements((item.position, item.rotation), (p, r));
+        let id = self.doc.add_sketch_placed(plane, p, r).ok_or("The sketch placement is invalid")?;
+        self.selection = vec![id];
+        self.picks.clear();
+        Ok(self.enter_editor(id, SketchTool::Line, corners))
+    }
+}
+
+#[cfg(test)]
+mod tests;

@@ -11,7 +11,7 @@ pub mod view;
 
 pub use camera::StandardView;
 pub use view::{
-    MeshData, SceneBody, SceneSketch, SketchLook, SketchPlane, Snap, SolidViewport, SolidViewportRef,
+    MeshData, Part, SceneBody, SceneSketch, SketchLook, SketchPlane, Snap, SolidViewport, SolidViewportRef,
     SolidViewportWidgetRefExt, Tool, ViewportAction,
 };
 

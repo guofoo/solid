@@ -2,6 +2,89 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.4 "Finish" (2026-12-01)
+
+The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.4.sh` opens the v0.3
+bracket from a version 3 file, fillets an outer edge, chamfers another, sketches on the top face
+and cuts a pocket 4 deep, drills a 6 mm hole through, shells a separate box with its top open,
+changes the fillet's radius, suppresses and enables the chamfer, undoes and redoes, saves,
+exports STL and reopens the file on a hidden window (three runs in a row). `demos/v0.1.sh`,
+`demos/v0.1.1-checks.sh`, `demos/v0.2.sh` and `demos/v0.3.sh` still pass.
+
+**What you can now do**
+
+The toolbar has three rows. The second now holds the shapes and the sketch buttons, with
+**Sketch on Face** before Edit Sketch; the third holds Extrude, Extrude Cut and Revolve, the new
+**Fillet**, **Chamfer**, **Shell** and **Hole**, and Union, Cut and Intersect. While you sketch, the
+sketch tools take the place of both lower rows.
+
+1. With **Select**, point at a body: the face or edge under the pointer lights up in yellow-orange
+   (a face is tinted and outlined), and an edge wins when the pointer is within a few points of
+   it. Click to pick it: it turns red-orange and the body is selected. Shift-click adds or
+   removes a part; a click on empty space clears the picks. The status bar's right side says what
+   you picked and what you can do with it ("Edge of Extrude 1, 10 mm. Fillet rounds it, Chamfer
+   bevels it", "Flat face of Box 1, 1200 mm2. Shell, Hole or Sketch on Face"); the properties
+   panel sums the picks ("Picked: 2 edges, 60 mm in all"). A click on an object's row in the list
+   selects the object as a whole and drops its picks.
+2. **Fillet** rounds the picked edges (2 mm; change Radius in its properties). With a body
+   selected and no edge picked, it rounds every sharp edge. **Chamfer** does the same with a
+   bevel (Size 1 mm). A radius that does not fit is refused in plain words ("A 25 mm fillet does
+   not fit. The distance to the next edge across the face is 20.000 mm"); after a later edit
+   that does not fit, the row reads "Fillet 1 (failed)" and the last good part stays on screen.
+3. **Shell** hollows the body with 2 mm walls and leaves the picked flat face open (the top and
+   a side were tried). Change Thickness in its properties. A face that is not the outermost one along
+   its normal, or a wall that fills the body, is refused and says why.
+4. **Hole** drills a 5 mm hole through, starting where you clicked on the picked flat face. In
+   its properties change Diameter, and Depth: a number for a blind hole, or "through".
+5. **Sketch on Face** starts a sketch on the picked flat face: the view turns to face it, and the
+   face's corners are snap points. Draw as on a base plane and Finish. Select the body and the
+   sketch and choose **Extrude Cut**: the cut goes into the body (a pocket; select the extrusion
+   and set its Height, -4 for 4 mm deep). Choose **Extrude** with the body and the sketch
+   selected and the extrusion is added to the body as a boss (a Union, one undo step).
+6. Every finishing feature is an item with the body under it, in the order you made them, and
+   any of them can be edited later: change a fillet's radius deep in the tree and the part
+   rebuilds. Tick **Suppressed** to leave a feature out (its row reads "(suppressed)"), and
+   untick it to bring it back. **Remove Feature** takes it out of the tree and gives its body
+   back. Undo and redo all of these; save and reopen them. Files of v0.1 to v0.3 still open; the
+   app now writes version 4.
+
+**Known problems**
+
+This list replaces the one under v0.3.
+- Shell makes the inside from a sampled distance field. The walls and floor are flat, but where
+  they meet the creases are serrated: a fine saw-tooth along the inside corners, plain from a
+  steep view and when zoomed in, less so from the default view. The opening's corners are
+  slightly rounded while the inner wall corners are sharp, with a short dark stub at each.
+  Picking the inside floor picks only its flat middle. A large shell takes seconds (a 200 x 100
+  x 150 mm box: about 2 s); the window stays responsive meanwhile.
+- A fillet on every edge of a box leaves short dark crease lines where three rounds meet at a
+  corner, and a Chamfer of the whole filleted body then bevels those tiny creases.
+- An edge is a whole chain of edges that meet smoothly: the bottom edge of the filleted bracket
+  is one 118.7 mm edge that runs round the fillet.
+- The properties panel does not scroll. With a part picked on a Hole (two sizes, Suppressed and
+  Remove Feature, and a two-line "Picked" note), the Colour row falls below the bottom of the
+  window at its first size.
+- In Move and Rotate the picks are not drawn, but the panel still shows the "Picked" note and
+  Fillet, Chamfer, Shell and Hole still use them (by the code; not tried).
+- Not in this version: a rollback bar in the tree, picking vertices, moving a hole after it is
+  made, counterbored holes.
+- The Export STL button has not been tried on the running app: it opens the macOS save dialog,
+  which a scripted run must not raise. The demos export through the command line, which shares
+  the code that turns the bodies into STL.
+- A path on the command line that is not valid Unicode makes the app stop at start-up (exit 101),
+  inside Makepad's own start-up code, before Solid runs.
+- Open and Save read and write files on the UI thread. A slow volume or a large file can pause
+  the window.
+- Selection is outside undo history: Undo after Delete brings the bodies back unselected.
+- Not yet tried on the running app: Open, Save As, and Save of a document that has never been
+  saved, which use the macOS file dialogs (also Cmd-O and Cmd-Shift-S), and the "click again"
+  guard of Open; Alt to turn sketch snapping off. The hover and pick colours were looked at on
+  the grey, tan and orange body colours and on the blue of a selected body, not on the other
+  four colours, and only at the window's first size.
+- The thin world axis lines look dotted where they cross the grid lines, and grow wider very
+  near the camera: in the Front view the Z axis is a wedge drawn over the bodies in front of the
+  origin.
+
 ## v0.3 "Sketch and extrude" (2026-11-30)
 
 The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.3.sh` sketches an L,

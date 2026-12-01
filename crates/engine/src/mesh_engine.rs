@@ -4,6 +4,7 @@
 use crate::display::display_mesh;
 use crate::{BoolMode, BuildError, Engine, Mesh, Solid, P3};
 use makepad_csg_graph as csg;
+use makepad_csg_mesh::TriMesh;
 use std::collections::{HashMap, HashSet};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
@@ -30,12 +31,20 @@ pub struct MeshEngine {
     /// Every graph node this batch asked for: the evaluator keeps their triangles for the next one.
     asked: HashSet<csg::Key>,
     batch: u64,
+    /// Classified shell triangles, shared across downstream edits.
+    shells: HashMap<csg::Key, (Arc<TriMesh>, u64)>,
 }
 
 impl MeshEngine {
     /// An engine with nothing built yet.
     pub fn new() -> MeshEngine {
-        MeshEngine { evaluator: evaluator(), meshes: HashMap::new(), asked: HashSet::new(), batch: 0 }
+        MeshEngine {
+            evaluator: evaluator(),
+            meshes: HashMap::new(),
+            asked: HashSet::new(),
+            batch: 0,
+            shells: HashMap::new(),
+        }
     }
 }
 
@@ -53,25 +62,29 @@ impl Default for MeshEngine {
 
 impl Engine for MeshEngine {
     fn build(&mut self, solid: &Solid) -> Result<Arc<Mesh>, BuildError> {
-        let mut graph = csg::Graph::new();
-        let root = lower(&mut graph, solid)?;
-        self.asked.extend(graph.nodes.iter().map(|node| node.key));
-        let key = graph.node(root).key;
-        if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
-            *asked = self.batch;
-            return Ok(mesh.clone());
-        }
-        let kernel = &mut self.evaluator;
+        self.build_cancellable(solid, &|| false)
+    }
+
+    fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
         let built = guarded(|| {
-            let triangles = kernel.mesh(&graph, root, None).map_err(|failure| build_error(&graph, failure))?;
-            display_mesh(&triangles)
+            let mut graph = csg::Graph::new();
+            let root = lower(&mut graph, solid, self, stop)?;
+            self.asked.extend(graph.nodes.iter().map(|node| node.key));
+            let key = graph.node(root).key;
+            if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
+                *asked = self.batch;
+                return Ok(mesh.clone());
+            }
+            let triangles = self.evaluator.mesh(&graph, root, Some(stop)).map_err(|e| build_error(&graph, e))?;
+            if stop() {
+                return Err(BuildError::new("Build cancelled."));
+            }
+            let mesh = Arc::new(display_mesh(&triangles)?);
+            self.meshes.insert(key, (mesh.clone(), self.batch));
+            Ok(mesh)
         });
         match built {
-            Ok(mesh) => {
-                let mesh = Arc::new(mesh);
-                self.meshes.insert(key, (mesh.clone(), self.batch));
-                Ok(mesh)
-            }
+            Ok(mesh) => Ok(mesh),
             Err(Failed::Error(error)) => Err(error),
             Err(Failed::Panic(error)) => {
                 // The kernel stopped half way: do not trust what it left behind.
@@ -84,6 +97,7 @@ impl Engine for MeshEngine {
     fn begin_batch(&mut self) {
         self.batch += 1;
         let oldest = self.batch.saturating_sub(KEEP_BATCHES);
+        self.shells.retain(|_, (_, asked)| *asked >= oldest);
         self.meshes.retain(|_, (_, asked)| *asked >= oldest);
         // The evaluator keeps what the last batch asked for, and anything else for a few rounds.
         self.evaluator.keep(std::mem::take(&mut self.asked));
@@ -102,6 +116,30 @@ fn build_error(graph: &csg::Graph, failure: csg::Failure) -> BuildError {
             };
             return BuildError::new(message);
         }
+    }
+    if failure.message == "cancelled" {
+        return BuildError::new("Build cancelled.");
+    }
+    match &graph.node(failure.node).op {
+        csg::Op::Shell { thickness, .. } => {
+            if let Some(extent) = failure.message.split("thinnest extent is ").nth(1) {
+                return BuildError::new(format!(
+                    "A {thickness} mm wall fills the body. Its narrowest dimension is {} mm.",
+                    extent.trim_end_matches(')')
+                ));
+            }
+            return BuildError::new(format!(
+                "The body could not be hollowed with {thickness} mm walls. Try a thinner wall."
+            ));
+        }
+        csg::Op::Hole { diameter, depth, .. } => {
+            return BuildError::new(format!(
+                "The {} mm diameter hole {} could not be drilled in this body.",
+                diameter,
+                depth.map_or_else(|| "through the body".into(), |d| format!("{d} mm deep"))
+            ))
+        }
+        _ => {}
     }
     let message = match failure.message.as_str() {
         "a revolve sketch must stay on the +X side of its axis" => REVOLVE_AXIS_ERROR,
@@ -129,12 +167,17 @@ pub(crate) fn guarded<T>(build: impl FnOnce() -> Result<T, BuildError>) -> Resul
     }
 }
 
-fn push(graph: &mut csg::Graph, op: csg::Op) -> Result<csg::NodeId, BuildError> {
+pub(super) fn push(graph: &mut csg::Graph, op: csg::Op) -> Result<csg::NodeId, BuildError> {
     graph.push(op).map_err(|_| BuildError::new("A feature needs an earlier step that has not been built."))
 }
 
 /// Adds `solid` to `graph`, inputs first, and returns its node. Refuses input that cannot be a solid.
-fn lower(graph: &mut csg::Graph, solid: &Solid) -> Result<csg::NodeId, BuildError> {
+fn lower(
+    graph: &mut csg::Graph,
+    solid: &Solid,
+    engine: &mut MeshEngine,
+    stop: &dyn Fn() -> bool,
+) -> Result<csg::NodeId, BuildError> {
     let op = match solid {
         Solid::Box { size } => {
             positive("box width (X)", size[0])?;
@@ -201,8 +244,56 @@ fn lower(graph: &mut csg::Graph, solid: &Solid) -> Result<csg::NodeId, BuildErro
                 finite(&format!("position {axis}"), *at)?;
                 finite(&format!("rotation about {axis}"), *turn)?;
             }
-            let source = lower(graph, solid)?;
+            let source = lower(graph, solid, engine, stop)?;
             csg::Op::Transform { source, at: *position, rotate: *rotation, scale: [1.0; 3] }
+        }
+        Solid::Fillet { solid: body, radius: size, edges } | Solid::Chamfer { solid: body, size, edges } => {
+            let round = matches!(solid, Solid::Fillet { .. });
+            positive(if round { "fillet radius" } else { "chamfer size" }, *size)?;
+            if !edges.iter().flatten().all(|v| v.is_finite()) {
+                return Err(BuildError::new("Each edge pick needs three finite coordinates."));
+            }
+            let source = lower(graph, body, engine, stop)?;
+            let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+            return crate::finish::blend(graph, source, &mesh, edges, *size, round, stop);
+        }
+        Solid::Hole { solid, diameter, depth, at } => {
+            positive("hole diameter", *diameter)?;
+            if let Some(d) = depth {
+                positive("hole depth", *d)?;
+            }
+            let n = crate::finish::normal(*at)?;
+            let source = lower(graph, solid, engine, stop)?;
+            csg::Op::Hole {
+                source,
+                kind: csg::HoleKind::Simple,
+                diameter: *diameter,
+                depth: *depth,
+                at: vec![at.point],
+                dir: n.map(|x| -x),
+            }
+        }
+        Solid::Shell { solid, thickness, open } => {
+            positive("wall thickness", *thickness)?;
+            let n = open.map(crate::finish::normal).transpose()?;
+            let source = lower(graph, solid, engine, stop)?;
+            let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+            let shell = if let (Some(pick), Some(n)) = (open, n) {
+                crate::finish::open_shell(graph, source, &input, *thickness, pick.point, n)?
+            } else {
+                push(graph, csg::Op::Shell { source, thickness: *thickness, open: csg::Open::Closed, cell: None })?
+            };
+            let key = graph.node(shell).key;
+            let mesh = if let Some((mesh, last)) = engine.shells.get_mut(&key) {
+                *last = engine.batch;
+                mesh.clone()
+            } else {
+                let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
+                let mesh = Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?);
+                engine.shells.insert(key, (mesh.clone(), engine.batch));
+                mesh
+            };
+            csg::Op::Mesh { mesh }
         }
         Solid::Boolean { mode, a, tools } => {
             let mode = match mode {
@@ -210,8 +301,8 @@ fn lower(graph: &mut csg::Graph, solid: &Solid) -> Result<csg::NodeId, BuildErro
                 BoolMode::Difference => csg::BoolMode::Difference,
                 BoolMode::Intersection => csg::BoolMode::Intersection,
             };
-            let a = lower(graph, a)?;
-            let b = tools.iter().map(|tool| lower(graph, tool)).collect::<Result<Vec<_>, _>>()?;
+            let a = lower(graph, a, engine, stop)?;
+            let b = tools.iter().map(|tool| lower(graph, tool, engine, stop)).collect::<Result<Vec<_>, _>>()?;
             csg::Op::Boolean { mode, a, b }
         }
     };
@@ -222,7 +313,7 @@ fn finite(what: &str, value: f64) -> Result<(), BuildError> {
     if value.is_finite() {
         Ok(())
     } else {
-        Err(BuildError::new(format!("the {what} is not a number")))
+        Err(BuildError::new(format!("the {what} must be finite (it is {value})")))
     }
 }
 

@@ -90,7 +90,7 @@ impl SketchLook {
         match self {
             Self::Idle => (vec4(0.36, 0.45, 0.55, 1.0), 1.4, 0.10),
             Self::Active => (vec4(0.10, 0.41, 0.91, 1.0), 2.0, 0.23),
-            Self::Preview => (vec4(0.97, 0.43, 0.08, 1.0), 1.8, 0.0),
+            Self::Preview => (vec4(0.97, 0.43, 0.08, 1.0), 2.4, 0.0),
         }
     }
 }
@@ -144,6 +144,9 @@ impl State {
             pointer: None,
         });
         self.hover = None;
+        self.hover_part = None;
+        self.pressed_part = None;
+        self.overlays_dirty = true;
         self.hover_handle = None;
         self.drag = Drag::None;
         let n = cross(plane.u, plane.v);
@@ -161,6 +164,8 @@ impl State {
     pub(super) fn leave_sketch(&mut self) {
         if let Some(mode) = self.sketch.take() {
             self.camera = mode.saved_camera;
+            self.overlays_dirty = true;
+            self.refresh_hover |= self.parts_active();
             self.fit_sketch_on_layout = false;
             self.drag = Drag::None;
         }
@@ -220,6 +225,7 @@ impl State {
 
     pub(super) fn sketch_hover(&mut self, abs: Vec2d, alt: bool) -> Option<ViewportAction> {
         self.sketch.as_mut()?.pointer = Some((abs, alt));
+        self.hover_pointer = Some(abs);
         let SketchHit { point, snap, reach } = self.sketch_hit(abs, alt)?;
         Some(ViewportAction::SketchHover { point, snap, reach })
     }
@@ -242,21 +248,23 @@ impl State {
                 old.iter_mut()
                     .filter(|s| s.sketch.same_fill(&sketch))
                     .find_map(|s| s.fill.take())
-                    .or_else(|| Some(fill_geometry(cx, &sketch)))
+                    .or_else(|| Some(fill_geometry(
+                        cx, sketch.fill_positions.iter().copied(), (*sketch.fill_indices).clone(),
+                    )))
             };
             self.sketches.push(ShownSketch { sketch, lines, fill });
         }
     }
 }
 
-fn fill_geometry(cx: &mut Cx, sketch: &SceneSketch) -> Geometry {
+pub(super) fn fill_geometry(cx: &mut Cx, positions: impl Iterator<Item = [f32; 3]>, indices: Vec<u32>) -> Geometry {
     // The fill uses IcoVertex like the edge shader. Only pos.xyz is read.
-    let mut vertices = Vec::with_capacity(sketch.fill_positions.len() * 8);
-    for p in sketch.fill_positions.iter() {
+    let mut vertices = Vec::with_capacity(positions.size_hint().0 * 8);
+    for p in positions {
         vertices.extend_from_slice(&[p[0], p[1], p[2], 1.0, 0.0, 0.0, 0.0, 0.0]);
     }
     let g = Geometry::new(cx);
-    g.update(cx, (*sketch.fill_indices).clone(), vertices);
+    g.update(cx, indices, vertices);
     g
 }
 
