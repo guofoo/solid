@@ -282,8 +282,10 @@ fn only_a_changed_geometry_arc_invalidates_its_buffer() {
 fn the_active_outline_is_wider_and_more_opaque_and_preview_has_no_fill() {
     let (_, idle_width, idle_alpha) = SketchLook::Idle.style();
     let (_, active_width, active_alpha) = SketchLook::Active.style();
-    let (_, _, preview_alpha) = SketchLook::Preview.style();
+    let (_, preview_width, preview_alpha) = SketchLook::Preview.style();
     assert!(active_width > idle_width);
+    // The picked outline is drawn over the active one: narrower, the active line showed at its sides.
+    assert!(preview_width > active_width);
     assert!(0. < idle_alpha && idle_alpha < active_alpha && active_alpha < 1.);
     assert_eq!(preview_alpha, 0.);
 }

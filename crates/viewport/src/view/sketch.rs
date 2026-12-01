@@ -90,7 +90,7 @@ impl SketchLook {
         match self {
             Self::Idle => (vec4(0.36, 0.45, 0.55, 1.0), 1.4, 0.10),
             Self::Active => (vec4(0.10, 0.41, 0.91, 1.0), 2.0, 0.23),
-            Self::Preview => (vec4(0.97, 0.43, 0.08, 1.0), 1.8, 0.0),
+            Self::Preview => (vec4(0.97, 0.43, 0.08, 1.0), 2.4, 0.0),
         }
     }
 }
