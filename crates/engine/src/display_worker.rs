@@ -253,7 +253,11 @@ fn exact_loop(shared: Arc<Shared>) {
                 break;
             }
             if let Ok(mesh) = &result {
-                s.hints.insert(*id,mesh.resolved.clone());
+                if !mesh.resolved.is_empty() {
+                    s.hints.insert(*id,mesh.resolved.clone());
+                } else if !solid.needs_pick_resolution() {
+                    s.hints.remove(id);
+                }
             }
             s.replies.push_back((
                 Built {
