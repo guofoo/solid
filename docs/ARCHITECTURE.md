@@ -42,12 +42,44 @@ Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
 
 ## Document
 
-- A document is an ordered list of features. Each has an id, a name, typed parameters, a colour
-  and a visible flag. This list is the history tree.
-- Undo and redo keep snapshots of the document. Documents are small, so this is simple and safe.
+- A document is a flat list of items. An item has an id, a name, a kind, a position and rotation,
+  a colour and a visible flag. The kinds: a primitive shape; a combination (Union, Cut,
+  Intersect) of other items; from v0.3 a sketch, and a feature made from a sketch (Extrude,
+  Revolve).
+- **Inputs sit under their result.** An item used by another is not a root. The view draws roots;
+  the tree shows each root with its inputs under it. An input's position and rotation are read
+  within its result's frame. `Document::solid_of(root)` gives the engine the whole tree as one
+  solid, so editing any input rebuilds everything above it. That is the history mechanism.
+- A root's own position and rotation are applied by the view as a matrix and never rebuild.
+- Undo and redo keep snapshots of the item list. Documents are small, so this is simple and safe.
 - Files are versioned JSON (`.solid`), laid out to be read by a person. The writer is our own;
   the reader is the platform's `makepad-strict-json`. No external crates. A save writes a
-  temporary file beside the target and renames it.
+  temporary file beside the target and renames it. Every older version still opens.
+
+## Sketches (v0.3)
+
+- A sketch is a set of closed outlines (rectangle, circle, path of lines and arcs) on a base
+  plane, placed like any item. An outline inside another is a hole. There are no loose line
+  segments and no constraints yet: v0.5 brings those and will rework the sketch's insides.
+- The engine turns a sketch into lines and fill triangles for the view (`sketch_mesh`) and into
+  `Solid::Extrude` or `Solid::Revolve` for a feature.
+- The view maps and draws only: in sketch mode it faces the plane and reports the pointer as
+  snapped plane coordinates. What a click means is decided by a state machine in the app with
+  no widget code, so it is unit tested.
+- A sketch's lines and fill are meshed on the UI thread, because the rubber band must follow the
+  pointer and they are tiny. Bodies never are.
+
+## How a version is built
+
+1. The architect writes the rulings: what must happen, not how.
+2. A Codex agent builds the document and engine half, with unit tests. No window needed.
+3. A Codex agent builds the app half on that API, with decisions in pure functions and unit
+   tests. It cannot run the window.
+4. An Opus agent runs it on the real window, scripts the roadmap demo as `demos/vX.sh`, walks
+   the rest, fixes what fails and writes the changelog entry.
+5. The architect reruns every demo script on main once, merges and tags.
+
+The demo scripts of all earlier versions must keep passing: they are the regression net.
 
 ## Threads
 
