@@ -3,7 +3,7 @@
 //! ```json
 //! {
 //!   "format": "solid-document",
-//!   "version": 1,
+//!   "version": 2,
 //!   "units": "mm",
 //!   "next_id": 2,
 //!   "items": [
@@ -20,21 +20,24 @@
 //! }
 //! ```
 //!
+//! A combination stores `"combine": {"mode": "cut", "inputs": [1, 2]}` in place of `"shape"`.
+//! Version 1 files contain primitive items only.
+//!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
 //! `makepad-strict-json`. Numbers are written in their shortest form that reads back as the same `f64`.
 
-use crate::document::{Document, Item};
+use crate::document::{CombineMode, Document, Item, ItemId, Kind};
 use crate::shape::{Shape, ShapeKind};
 use makepad_strict_json::Value;
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::Path;
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 1;
+const VERSION: u64 = 2;
 const UNITS: &str = "mm";
 
 impl Document {
@@ -42,15 +45,26 @@ impl Document {
     pub fn to_json(&self) -> String {
         let mut out = format!("{{\n  \"format\": {},\n  \"version\": {VERSION},\n  \"units\": {},\n  \"next_id\": {},\n  \"items\": [", quoted(FORMAT), quoted(UNITS), self.next_id());
         for (i, item) in self.items.iter().enumerate() {
-            let (_, tag, params) = item.shape.kind().describe();
             out.push_str(if i == 0 { "\n    {\n" } else { ",\n    {\n" });
             let _ = writeln!(out, "      \"id\": {},", item.id);
             let _ = writeln!(out, "      \"name\": {},", quoted(&item.name));
-            let _ = write!(out, "      \"shape\": {{\"type\": {}", quoted(tag));
-            for ((_, key), value) in params.iter().zip(item.shape.values()) {
-                let _ = write!(out, ", {}: {value:?}", quoted(key));
+            match &item.kind {
+                Kind::Shape(shape) => {
+                    let (_, tag, params) = shape.kind().describe();
+                    let _ = write!(out, "      \"shape\": {{\"type\": {}", quoted(tag));
+                    for ((_, key), value) in params.iter().zip(shape.values()) {
+                        let _ = write!(out, ", {}: {value:?}", quoted(key));
+                    }
+                    out.push_str("},\n");
+                }
+                Kind::Combine { mode, inputs } => {
+                    let _ = writeln!(
+                        out,
+                        "      \"combine\": {{\"mode\": {}, \"inputs\": {inputs:?}}},",
+                        quoted(mode.describe().1)
+                    );
+                }
             }
-            out.push_str("},\n");
             let _ = writeln!(out, "      \"position\": {:?},", item.position);
             let _ = writeln!(out, "      \"rotation\": {:?},", item.rotation);
             let _ = writeln!(out, "      \"color\": {:?},", item.color);
@@ -118,11 +132,11 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
     if root.get("format").and_then(Value::as_str) != Some(FORMAT) {
         return Err("This is not a Solid document.".to_string());
     }
-    match root.get("version").and_then(Value::as_u64) {
+    let version = match root.get("version").and_then(Value::as_u64) {
         Some(version) if version > VERSION => return Err(format!("This document was saved by a newer version of Solid (file version {version}; this version of Solid reads up to version {VERSION}). Update Solid to open it.")),
-        Some(version) if version >= 1 => {}
+        Some(version) if version >= 1 => version,
         _ => return Err(damaged("it does not say which file version it is")),
-    }
+    };
     match root.get("units") {
         None => {}
         Some(units) if units.as_str() == Some(UNITS) => {}
@@ -135,15 +149,53 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
     };
     let entries = root.get("items").and_then(Value::as_arr).ok_or_else(|| damaged("its list of items is missing"))?;
     let mut items = Vec::with_capacity(entries.len());
-    let mut ids = HashSet::new();
+    let mut indices = HashMap::new();
     for (index, entry) in entries.iter().enumerate() {
-        let item = read_item(entry).map_err(|problem| damaged(&format!("item {} {problem}", index + 1)))?;
-        if !ids.insert(item.id) {
+        let item = read_item(entry, version).map_err(|problem| damaged(&format!("item {} {problem}", index + 1)))?;
+        if indices.insert(item.id, index).is_some() {
             return Err(damaged(&format!("two items have the id {}", item.id)));
         }
         items.push(item);
     }
+    validate_combinations(&items, &indices)?;
     Ok(Document::with_items(items, next_id))
+}
+
+fn validate_combinations(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(), String> {
+    let mut parents = HashMap::new();
+    for item in items {
+        let Kind::Combine { inputs, .. } = &item.kind else { continue };
+        let id = item.id;
+        if inputs.len() < 2 {
+            return Err(damaged(&format!("combination {id} needs at least two inputs")));
+        }
+        for &input in inputs {
+            if !indices.contains_key(&input) {
+                return Err(damaged(&format!("combination {id}'s input {input} does not exist")));
+            }
+            match parents.insert(input, id) {
+                Some(parent) if parent == id => {
+                    return Err(damaged(&format!("combination {id} lists input {input} more than once")));
+                }
+                Some(parent) => {
+                    return Err(damaged(&format!("item {input} is used by more than one combination ({parent} and {id})")));
+                }
+                None => {}
+            }
+        }
+    }
+
+    // With at most one parent per item, every acyclic item is reachable from a root.
+    let mut pending: Vec<_> = items.iter().filter(|item| !parents.contains_key(&item.id)).collect();
+    let mut visited = 0;
+    while let Some(item) = pending.pop() {
+        visited += 1;
+        pending.extend(item.input_ids().iter().map(|id| &items[indices[id]]));
+    }
+    if visited != items.len() {
+        return Err(damaged("the combination inputs form a cycle"));
+    }
+    Ok(())
 }
 
 fn damaged(problem: &str) -> String {
@@ -151,16 +203,42 @@ fn damaged(problem: &str) -> String {
 }
 
 /// One item of the file; the error finishes the sentence "item 3 ...".
-fn read_item(entry: &Value) -> Result<Item, String> {
+fn read_item(entry: &Value, version: u64) -> Result<Item, String> {
     let field = |key: &str| entry.get(key).ok_or_else(|| format!("has no \"{key}\""));
     let id = field("id")?.as_u64().ok_or("has an \"id\" that is not a whole number, zero or more")?;
     let name = field("name")?.as_str().ok_or("has a \"name\" that is not text")?.to_string();
-    let shape = read_shape(field("shape")?)?;
+    let kind = if version == 1 {
+        Kind::Shape(read_shape(field("shape")?)?)
+    } else {
+        match (entry.get("shape"), entry.get("combine")) {
+            (Some(shape), None) => Kind::Shape(read_shape(shape)?),
+            (None, Some(combine)) => read_combine(combine)?,
+            (Some(_), Some(_)) => return Err("has both a \"shape\" and a \"combine\"".into()),
+            (None, None) => return Err("has no \"shape\" or \"combine\"".into()),
+        }
+    };
     let position = numbers(field("position")?).ok_or("has a \"position\" that is not three numbers")?;
     let rotation = numbers(field("rotation")?).ok_or("has a \"rotation\" that is not three numbers")?;
     let color = numbers(field("color")?).filter(|c| c.iter().all(|v| v.fract() == 0.0 && (0.0..=255.0).contains(v))).ok_or("has a \"color\" that is not three whole numbers from 0 to 255")?;
     let visible = field("visible")?.as_bool().ok_or("has a \"visible\" that is not true or false")?;
-    Ok(Item { id, name, shape, position, rotation, color: color.map(|v| v as u8), visible })
+    Ok(Item { id, name, kind, position, rotation, color: color.map(|v| v as u8), visible })
+}
+
+fn read_combine(entry: &Value) -> Result<Kind, String> {
+    let tag = entry.get("mode")
+        .and_then(Value::as_str)
+        .ok_or("has a combination without a \"mode\"")?;
+    let mode = [CombineMode::Union, CombineMode::Cut, CombineMode::Intersect]
+        .into_iter()
+        .find(|mode| mode.describe().1 == tag)
+        .ok_or_else(|| format!("has an unknown combination mode (\"{tag}\")"))?;
+    let inputs = entry.get("inputs")
+        .and_then(Value::as_arr)
+        .ok_or("has a combination without a list of inputs")?
+        .iter()
+        .map(|input| input.as_u64().ok_or("has a combination input that is not a whole number, zero or more"))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(Kind::Combine { mode, inputs })
 }
 
 fn read_shape(entry: &Value) -> Result<Shape, String> {

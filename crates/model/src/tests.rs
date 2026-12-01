@@ -184,7 +184,7 @@ fn every_shape_builds_and_fills_its_half_extents() {
         let mut doc = Document::new();
         let id = doc.add(shape.kind());
         doc.set_shape(id, shape.clone());
-        assert_eq!(doc.item(id).unwrap().shape, Shape::default_of(shape.kind()), "{shape:?} was not refused");
+        assert_eq!(doc.item(id).unwrap().shape().unwrap(), &Shape::default_of(shape.kind()), "{shape:?} was not refused");
     }
     assert_eq!(Shape::Cylinder { radius: 2.0, height: 3.0 }.to_solid(), Solid::Cylinder { radius: 2.0, top_radius: 2.0, height: 3.0 });
 }
@@ -210,8 +210,9 @@ fn added_items_are_named_coloured_and_placed() {
     assert_eq!(item(d).position, [130.0 + 20.0 + 20.0, 20.0, 0.0]);
     assert_eq!(item(e).position, [190.0 + 20.0 + 20.0, 10.0, 0.0]);
     for item in doc.items() {
-        assert_eq!(item.shape, Shape::default_of(item.shape.kind()));
-        assert_eq!(item.position[1], item.shape.half_extents()[1], "{} rests on the ground", item.name);
+        let shape = item.shape().unwrap();
+        assert_eq!(shape, &Shape::default_of(shape.kind()));
+        assert_eq!(item.position[1], shape.half_extents()[1], "{} rests on the ground", item.name);
         assert_eq!((item.rotation, item.visible), ([0.0; 3], true));
     }
 
@@ -286,12 +287,12 @@ fn edits_change_the_item() {
     doc.set_rotation(a, [10.0, 20.0, 30.0]);
     doc.set_color(a, [1, 2, 3]);
     doc.set_visible(a, false);
-    assert_eq!(*doc.item(a).unwrap(), Item { id: a, name: "Plate".into(), shape: Shape::Box { width: 100.0, height: 5.0, depth: 60.0 }, position: [1.0, 2.5, -3.0], rotation: [10.0, 20.0, 30.0], color: [1, 2, 3], visible: false });
+    assert_eq!(*doc.item(a).unwrap(), Item { id: a, name: "Plate".into(), kind: Kind::Shape(Shape::Box { width: 100.0, height: 5.0, depth: 60.0 }), position: [1.0, 2.5, -3.0], rotation: [10.0, 20.0, 30.0], color: [1, 2, 3], visible: false });
     // A shape may change kind; the other item is untouched.
     doc.set_shape(a, Shape::Sphere { radius: 9.0 });
-    assert_eq!(doc.item(a).unwrap().shape, Shape::Sphere { radius: 9.0 });
+    assert_eq!(doc.item(a).unwrap().shape(), Some(&Shape::Sphere { radius: 9.0 }));
     assert_eq!(doc.item(b).unwrap().name, "Cylinder 1");
-    assert_eq!(doc.item(b).unwrap().shape, Shape::default_of(ShapeKind::Cylinder));
+    assert_eq!(doc.item(b).unwrap().shape().unwrap(), &Shape::default_of(ShapeKind::Cylinder));
 
     doc.remove(&[a]);
     assert!(doc.item(a).is_none());
@@ -315,7 +316,7 @@ fn duplicate_copies_beside_the_original() {
         assert!(copy.id != a && copy.id != b);
         assert_eq!(copy.name, format!("{} copy", original.name));
         assert_eq!(copy.position, [original.position[0] + 20.0, original.position[1], original.position[2] + 20.0]);
-        assert_eq!((&copy.shape, copy.rotation, copy.color, copy.visible), (&original.shape, original.rotation, original.color, original.visible));
+        assert_eq!((&copy.kind, copy.rotation, copy.color, copy.visible), (&original.kind, original.rotation, original.color, original.visible));
     }
     assert_eq!(names(&doc), ["Box 1", "Torus 1", "Torus 1 copy", "Box 1 copy"]);
     // Both copies are one step.
@@ -340,7 +341,9 @@ fn undo_and_redo_walk_through_every_earlier_state() {
         Box::new(|doc, ids| doc.set_color(ids[0], [10, 20, 30])),
         Box::new(|doc, ids| ids.extend(doc.duplicate(&[ids[0], ids[1]]))),
         Box::new(|doc, ids| doc.set_visible(ids[2], false)),
-        Box::new(|doc, ids| doc.remove(&[ids[0], ids[3]])),
+        Box::new(|doc, ids| {
+            doc.remove(&[ids[0], ids[3]]);
+        }),
         Box::new(|doc, ids| ids.push(doc.add(ShapeKind::Torus))),
         Box::new(|doc, ids| {
             doc.begin_group();
@@ -348,7 +351,9 @@ fn undo_and_redo_walk_through_every_earlier_state() {
             doc.set_rotation(ids[2], [0.0, 45.0, 0.0]);
             doc.end_group();
         }),
-        Box::new(|doc, ids| doc.remove(&[ids[1], ids[2], ids[4]])),
+        Box::new(|doc, ids| {
+            doc.remove(&[ids[1], ids[2], ids[4]]);
+        }),
     ];
     for edit in &edits {
         edit(&mut doc, &mut ids);
@@ -500,7 +505,7 @@ fn an_edit_that_changes_nothing_records_nothing() {
     for item in items.clone() {
         // The same values again.
         doc.rename(item.id, &item.name);
-        doc.set_shape(item.id, item.shape.clone());
+        doc.set_shape(item.id, item.shape().unwrap().clone());
         doc.set_position(item.id, item.position);
         doc.set_rotation(item.id, item.rotation);
         doc.set_color(item.id, item.color);
@@ -608,7 +613,7 @@ fn json_round_trip_is_exact() {
     assert_eq!(back.items(), doc.items());
     // Equality calls -0.0 and 0.0 the same; the file must not.
     for (a, b) in doc.items().iter().zip(back.items()) {
-        let bits = |item: &Item| item.position.iter().chain(&item.rotation).map(|v| v.to_bits()).chain(item.shape.params().iter().map(|(_, v)| v.to_bits())).collect::<Vec<u64>>();
+        let bits = |item: &Item| item.position.iter().chain(&item.rotation).map(|v| v.to_bits()).chain(item.shape().unwrap().params().iter().map(|(_, v)| v.to_bits())).collect::<Vec<u64>>();
         assert_eq!(bits(a), bits(b), "{}", a.name);
     }
     assert!(back.items()[1].position[0].is_sign_negative(), "-0.0 keeps its sign");
@@ -629,7 +634,7 @@ fn the_file_is_readable_json() {
     let text = doc.to_json();
     let expected = r#"{
   "format": "solid-document",
-  "version": 1,
+  "version": 2,
   "units": "mm",
   "next_id": 3,
   "items": [
@@ -655,15 +660,15 @@ fn the_file_is_readable_json() {
 }
 "#;
     assert_eq!(text, expected);
-    assert_eq!(Document::new().to_json(), "{\n  \"format\": \"solid-document\",\n  \"version\": 1,\n  \"units\": \"mm\",\n  \"next_id\": 1,\n  \"items\": []\n}\n");
+    assert_eq!(Document::new().to_json(), "{\n  \"format\": \"solid-document\",\n  \"version\": 2,\n  \"units\": \"mm\",\n  \"next_id\": 1,\n  \"items\": []\n}\n");
 
     // A file written by hand, compact, with whole numbers and keys this version does not know.
     let by_hand = r#"{"format":"solid-document","version":1,"units":"mm","author":"me","items":[
         {"id":7,"name":"Ball","shape":{"type":"sphere","radius":12,"note":"round"},"position":[1,2,3],"rotation":[0,0,90],"color":[255,0,128],"visible":false,"layer":2},
         {"id":3,"name":"Ring","shape":{"type":"torus","radius":2e1,"tube":0.5},"position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}]}"#;
     let mut doc = Document::from_json(by_hand).unwrap();
-    assert_eq!(doc.items()[0], Item { id: 7, name: "Ball".into(), shape: Shape::Sphere { radius: 12.0 }, position: [1.0, 2.0, 3.0], rotation: [0.0, 0.0, 90.0], color: [255, 0, 128], visible: false });
-    assert_eq!(doc.items()[1].shape, Shape::Torus { radius: 20.0, tube: 0.5 });
+    assert_eq!(doc.items()[0], Item { id: 7, name: "Ball".into(), kind: Kind::Shape(Shape::Sphere { radius: 12.0 }), position: [1.0, 2.0, 3.0], rotation: [0.0, 0.0, 90.0], color: [255, 0, 128], visible: false });
+    assert_eq!(doc.items()[1].shape(), Some(&Shape::Torus { radius: 20.0, tube: 0.5 }));
     assert_eq!(doc.add(ShapeKind::Box), 8, "without a \"next_id\", new ids start above the largest in the file");
     // A "next_id" that is too low (the file was edited by hand) does not lead to a second item 7.
     let mut doc = Document::from_json(&by_hand.replace("\"author\":\"me\"", "\"next_id\":2")).unwrap();
@@ -717,8 +722,8 @@ fn files_that_cannot_be_opened_say_why() {
     }
 
     // A newer version.
-    let message = must_fail(r#"{"format":"solid-document","version":2,"units":"mm","items":[],"extra":{"deep":[1,2]}}"#);
-    assert!(message.contains("newer version of Solid") && message.contains("version 2"), "{message}");
+    let message = must_fail(r#"{"format":"solid-document","version":3,"units":"mm","items":[],"extra":{"deep":[1,2]}}"#);
+    assert!(message.contains("newer version of Solid") && message.contains("version 3"), "{message}");
     assert!(must_fail(r#"{"format":"solid-document","version":99999,"items":"whatever"}"#).contains("newer version of Solid"));
 
     // Broken JSON.
@@ -821,4 +826,396 @@ fn revisions_are_not_shared_between_documents() {
     }
     let opened = Document::from_json(&a.to_json()).unwrap();
     assert!(seen.insert(opened.revision()));
+}
+
+fn item_ids(items: Vec<&Item>) -> Vec<ItemId> {
+    items.into_iter().map(|item| item.id).collect()
+}
+
+#[test]
+fn combining_two_roots_makes_a_new_root_and_keeps_its_inputs_in_order() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Cylinder);
+    let c = doc.add(ShapeKind::Sphere);
+    doc.set_color(b, [12, 34, 56]);
+    doc.set_visible(b, false);
+    doc.set_rotation(b, [15.0, 35.0, 55.0]);
+    let before = doc.items().to_vec();
+    assert_eq!(item_ids(doc.roots()), [a, b, c]);
+    assert_eq!(doc.parent_of(a), None);
+    assert!(doc.inputs_of(a).is_empty());
+
+    let union = doc.combine(CombineMode::Union, &[b, a]).unwrap();
+    assert_eq!(item_ids(doc.roots()), [c, union]);
+    assert_eq!(doc.parent_of(a), Some(union));
+    assert_eq!(doc.parent_of(b), Some(union));
+    assert_eq!(doc.parent_of(union), None);
+    assert_eq!(item_ids(doc.inputs_of(union)), [b, a]);
+    assert_eq!(&doc.items()[..3], before);
+    let item = doc.item(union).unwrap();
+    assert_eq!(item.name, "Union 1");
+    assert_eq!(item.kind, Kind::Combine { mode: CombineMode::Union, inputs: vec![b, a] });
+    assert_eq!(item.shape(), None);
+    assert_eq!(item.color, [12, 34, 56]);
+    assert!(item.visible);
+    assert_eq!((item.position, item.rotation), ([0.0; 3], [0.0; 3]));
+    assert_eq!(doc.volume_of(union), None);
+    assert_eq!(doc.volume_of(a), Some(24000.0));
+    assert_eq!(doc.solid_of(a), Some(Shape::default_of(ShapeKind::Box).to_solid()));
+    assert_eq!(doc.solid_of(999), None);
+    assert_eq!(doc.volume_of(999), None);
+}
+
+#[test]
+fn four_roots_can_be_combined_and_combinations_can_be_inputs() {
+    let mut doc = Document::new();
+    let [a, b, c, d, e, f] = [ShapeKind::Box; 6].map(|kind| doc.add(kind));
+    let inner = doc.combine(CombineMode::Union, &[b, d, a, c]).unwrap();
+    assert_eq!(item_ids(doc.inputs_of(inner)), [b, d, a, c]);
+    let second = doc.combine(CombineMode::Union, &[e, f]).unwrap();
+    assert_eq!(doc.item(second).unwrap().name, "Union 2");
+    doc.set_position(inner, [50.0, -3.0, 10.0]);
+    doc.set_rotation(inner, [10.0, 0.0, 30.0]);
+    let nested_solid = doc.solid_of(inner).unwrap();
+    let outer = doc.combine(CombineMode::Intersect, &[inner, second]).unwrap();
+    assert_eq!(doc.item(outer).unwrap().name, "Intersect 1");
+    assert_eq!(item_ids(doc.roots()), [outer]);
+    assert_eq!(doc.parent_of(d), Some(inner));
+    assert_eq!(doc.parent_of(inner), Some(outer));
+    assert_eq!(item_ids(doc.inputs_of(outer)), [inner, second]);
+    doc.set_position(outer, [-60.0, 0.0, 0.0]);
+    let Some(Solid::Boolean { mode, a, tools }) = doc.solid_of(outer) else {
+        panic!("the outer item should build a boolean in its own frame");
+    };
+    assert_eq!(mode, solid_engine::BoolMode::Intersection);
+    assert_eq!(*a, Solid::Placed {
+        solid: Box::new(nested_solid),
+        position: [50.0, -3.0, 10.0],
+        rotation: [10.0, 0.0, 30.0],
+    });
+    assert_eq!(tools, [Solid::Placed {
+        solid: Box::new(doc.solid_of(second).unwrap()),
+        position: [0.0; 3],
+        rotation: [0.0; 3],
+    }]);
+}
+
+#[test]
+fn combining_refuses_too_few_duplicate_missing_and_non_root_ids() {
+    let mut doc = Document::new();
+    let [a, b, c] = [ShapeKind::Box; 3].map(|kind| doc.add(kind));
+    let revision = doc.revision();
+    for ids in [&[][..], &[a], &[a, a], &[a, b, a], &[a, 999]] {
+        assert_eq!(doc.combine(CombineMode::Union, ids), None, "{ids:?}");
+        assert_eq!(doc.revision(), revision);
+    }
+    let union = doc.combine(CombineMode::Union, &[a, b]).unwrap();
+    let revision = doc.revision();
+    assert_eq!(doc.combine(CombineMode::Cut, &[c, a]), None);
+    assert_eq!(doc.revision(), revision);
+    assert_eq!(item_ids(doc.roots()), [c, union]);
+}
+
+fn plate_with_four_holes() -> (Document, ItemId, [ItemId; 4]) {
+    let mut doc = Document::new();
+    let plate = doc.add(ShapeKind::Box);
+    doc.set_shape(plate, Shape::Box { width: 40.0, height: 5.0, depth: 30.0 });
+    doc.set_position(plate, [0.0, 2.5, 0.0]);
+    let holes = [[-12.0, 2.5, -8.0], [12.0, 2.5, -8.0], [-12.0, 2.5, 8.0], [12.0, 2.5, 8.0]]
+        .map(|position| {
+            let hole = doc.add(ShapeKind::Cylinder);
+            doc.set_shape(hole, Shape::Cylinder { radius: 3.0, height: 10.0 });
+            doc.set_position(hole, position);
+            hole
+        });
+    (doc, plate, holes)
+}
+
+#[test]
+fn four_through_holes_cut_the_expected_volume_even_when_hidden() {
+    let (mut doc, plate, holes) = plate_with_four_holes();
+    doc.set_visible(holes[0], false);
+    let cut = doc.combine(CombineMode::Cut, &[plate, holes[0], holes[1], holes[2], holes[3]]).unwrap();
+    assert_eq!(doc.item(cut).unwrap().name, "Cut 1");
+    assert_eq!(item_ids(doc.roots()), [cut]);
+    let volume = MeshEngine::new().build(&doc.solid_of(cut).unwrap()).unwrap().volume;
+    let exact = 40.0 * 30.0 * 5.0 - 4.0 * PI * 3.0 * 3.0 * 5.0;
+    assert!((volume - exact).abs() <= 0.01 * exact, "mesh volume {volume}, exact {exact}");
+}
+
+#[test]
+fn editing_a_hole_rebuilds_the_plate() {
+    let (mut doc, plate, holes) = plate_with_four_holes();
+    let cut = doc.combine(CombineMode::Cut, &[plate, holes[0], holes[1], holes[2], holes[3]]).unwrap();
+    let before = doc.solid_of(cut).unwrap();
+    let mut engine = MeshEngine::new();
+    let volume_before = engine.build(&before).unwrap().volume;
+
+    doc.set_shape(holes[0], Shape::Cylinder { radius: 4.0, height: 10.0 });
+    let wider = doc.solid_of(cut).unwrap();
+    assert_ne!(wider, before);
+    let volume_wider = engine.build(&wider).unwrap().volume;
+    assert!(volume_wider < volume_before);
+
+    doc.set_position(holes[0], [70.0, 2.5, 0.0]);
+    let moved = doc.solid_of(cut).unwrap();
+    assert_ne!(moved, wider);
+    assert!(engine.build(&moved).unwrap().volume > volume_before);
+
+    doc.rename(holes[1], "Drill");
+    doc.set_color(holes[1], [7, 11, 13]);
+    doc.set_rotation(holes[1], [30.0, 0.0, 0.0]);
+    let drill = doc.item(holes[1]).unwrap();
+    assert_eq!(drill.name, "Drill");
+    assert_eq!(drill.color, [7, 11, 13]);
+    assert_eq!(drill.rotation, [30.0, 0.0, 0.0]);
+    let turned = doc.solid_of(cut).unwrap();
+    assert_ne!(turned, moved);
+
+    let revision = doc.revision();
+    doc.set_shape(cut, Shape::Sphere { radius: 10.0 });
+    assert_eq!(doc.revision(), revision);
+    assert_eq!(doc.solid_of(cut), Some(turned));
+}
+
+#[test]
+fn a_new_shape_goes_to_the_right_of_a_translated_combination() {
+    let mut doc = Document::new();
+    let [a, b] = [ShapeKind::Box; 2].map(|kind| doc.add(kind));
+    let union = doc.combine(CombineMode::Union, &[a, b]).unwrap();
+    doc.set_position(union, [-200.0, 0.0, 0.0]);
+    let sphere = doc.add(ShapeKind::Sphere);
+    assert_eq!(doc.item(sphere).unwrap().position, [-80.0, 20.0, 0.0]);
+}
+
+#[test]
+fn removing_inputs_keeps_the_base_and_at_least_one_tool() {
+    let mut doc = Document::new();
+    let [a, b, c, d] = [ShapeKind::Box; 4].map(|kind| doc.add(kind));
+    let cut = doc.combine(CombineMode::Cut, &[a, b, c, d]).unwrap();
+    let revision = doc.revision();
+    assert!(doc.remove(&[a, 999]).is_empty());
+    assert_eq!(doc.revision(), revision);
+
+    assert_eq!(doc.remove(&[a, d, d, c, b, 999]), [d, c]);
+    assert_eq!(item_ids(doc.inputs_of(cut)), [a, b]);
+    assert!(doc.item(c).is_none());
+    assert!(doc.item(d).is_none());
+    let revision = doc.revision();
+    assert!(doc.remove(&[b]).is_empty());
+    assert_eq!(doc.revision(), revision);
+}
+
+#[test]
+fn removing_a_combination_removes_its_whole_subtree() {
+    let mut doc = Document::new();
+    let [a, b, c, d, separate] = [ShapeKind::Box; 5].map(|kind| doc.add(kind));
+    let inner = doc.combine(CombineMode::Union, &[a, b]).unwrap();
+    let other = doc.combine(CombineMode::Union, &[c, d]).unwrap();
+    let cut = doc.combine(CombineMode::Cut, &[separate, inner, other]).unwrap();
+    assert_eq!(doc.remove(&[a, inner]), [a, inner]);
+    assert!(doc.item(b).is_none());
+    assert_eq!(item_ids(doc.inputs_of(cut)), [separate, other]);
+
+    let untouched = doc.add(ShapeKind::Cylinder);
+    assert_eq!(doc.remove(&[cut]), [cut]);
+    assert_eq!(item_ids(doc.roots()), [untouched]);
+    assert_eq!(doc.items().len(), 1);
+}
+
+#[test]
+fn duplicating_a_combination_copies_and_remaps_its_subtree() {
+    let mut doc = Document::new();
+    let [a, b, c] = [ShapeKind::Box; 3].map(|kind| doc.add(kind));
+    doc.set_rotation(a, [10.0, 20.0, 30.0]);
+    doc.set_color(a, [10, 20, 30]);
+    doc.set_visible(a, false);
+    let inner = doc.combine(CombineMode::Union, &[a, b]).unwrap();
+    doc.set_position(inner, [2.0, 4.0, 8.0]);
+    let cut = doc.combine(CombineMode::Cut, &[inner, c]).unwrap();
+    let before = doc.items().to_vec();
+
+    let revision = doc.revision();
+    assert!(doc.duplicate(&[inner, a]).is_empty());
+    assert_eq!(doc.revision(), revision);
+
+    let copies = doc.duplicate(&[cut, c]);
+    assert_eq!(copies.len(), 1);
+    let copy = copies[0];
+    assert_eq!(item_ids(doc.roots()), [cut, copy]);
+    assert_eq!(&doc.items()[..before.len()], before);
+    assert_eq!(doc.items().len(), 2 * before.len());
+    let copy_root = doc.item(copy).unwrap();
+    assert_eq!(copy_root.name, "Cut 1 copy");
+    assert_eq!(copy_root.position, [20.0, 0.0, 20.0]);
+    assert_eq!(doc.solid_of(copy), doc.solid_of(cut));
+
+    let inputs = doc.inputs_of(copy);
+    assert_eq!(inputs.len(), 2);
+    let copy_inner = inputs[0].id;
+    let copy_leaves = doc.inputs_of(copy_inner);
+    assert_eq!(copy_leaves.len(), 2);
+    let copy_a = copy_leaves[0];
+    assert!(!before.iter().any(|item| item.id == copy_a.id));
+    assert_eq!(doc.parent_of(copy_a.id), Some(copy_inner));
+    assert_eq!(copy_a.name, "Box 1");
+    assert_eq!(copy_a.color, [10, 20, 30]);
+    assert!(!copy_a.visible);
+    let copy_a = copy_a.id;
+
+    let copied = doc.items().to_vec();
+    assert!(doc.undo());
+    assert_eq!(doc.items(), before);
+    assert!(doc.redo());
+    assert_eq!(doc.items(), copied);
+    doc.set_position(copy_a, [5.0, 0.0, -5.0]);
+    assert_ne!(doc.solid_of(copy), doc.solid_of(cut));
+    assert_eq!(&doc.items()[..before.len()], before);
+}
+
+#[test]
+fn combine_input_edits_and_removal_undo_and_redo_as_single_steps() {
+    let mut doc = Document::new();
+    let [a, b, c] = [ShapeKind::Box; 3].map(|kind| doc.add(kind));
+    let before = doc.items().to_vec();
+    let cut = doc.combine(CombineMode::Cut, &[a, b, c]).unwrap();
+    let combined = doc.items().to_vec();
+    doc.set_shape(b, Shape::Sphere { radius: 4.0 });
+    let edited = doc.items().to_vec();
+    doc.remove(&[c]);
+    let removed = doc.items().to_vec();
+    assert_eq!(doc.item(cut).unwrap().kind, Kind::Combine { mode: CombineMode::Cut, inputs: vec![a, b] });
+    assert_eq!(item_ids(doc.inputs_of(cut)), [a, b]);
+
+    for snapshot in [&edited, &combined, &before] {
+        assert!(doc.undo());
+        assert_eq!(doc.items(), snapshot);
+    }
+    assert_eq!(item_ids(doc.roots()), [a, b, c]);
+    for snapshot in [&combined, &edited, &removed] {
+        assert!(doc.redo());
+        assert_eq!(doc.items(), snapshot);
+    }
+    assert_eq!(item_ids(doc.inputs_of(cut)), [a, b]);
+}
+
+#[test]
+fn a_nested_document_saves_and_reopens_with_its_input_order_and_placements() {
+    let folder = Folder::new("nested");
+    let path = folder.file("nest.solid");
+    let mut doc = Document::new();
+    let [a, b, c, d] = [ShapeKind::Box; 4].map(|kind| doc.add(kind));
+    let union = doc.combine(CombineMode::Union, &[b, d]).unwrap();
+    let cut = doc.combine(CombineMode::Cut, &[a, union]).unwrap();
+    let intersect = doc.combine(CombineMode::Intersect, &[cut, c]).unwrap();
+    doc.set_position(cut, [10.0, 20.0, 30.0]);
+    doc.set_rotation(union, [-90.0, 20.0, 50.0]);
+    doc.set_visible(b, false);
+    doc.save(&path).unwrap();
+    let text = std::fs::read_to_string(&path).unwrap();
+    assert!(text.contains(r#""version": 2"#));
+    assert!(text.contains(r#""combine": {"mode": "union", "inputs": [2, 4]}"#));
+    assert!(text.contains(r#""combine": {"mode": "cut", "inputs": [1, 5]}"#));
+    assert!(text.contains(r#""combine": {"mode": "intersect", "inputs": [6, 3]}"#));
+    let back = Document::open(&path).unwrap();
+    assert_eq!(back.items(), doc.items());
+    assert_eq!(back.to_json(), text);
+    assert_eq!(back.solid_of(intersect), doc.solid_of(intersect));
+    assert_eq!(item_ids(back.roots()), [intersect]);
+    assert_eq!(item_ids(back.inputs_of(union)), [b, d]);
+    assert_eq!(back.parent_of(union), Some(cut));
+    assert!(!back.is_modified() && !back.can_undo());
+}
+
+#[test]
+fn a_version_one_file_opens_with_its_items_unchanged() {
+    let folder = Folder::new("v1");
+    let path = folder.file("v1.solid");
+    let text = r#"{
+        "format": "solid-document", "version": 1, "units": "mm", "next_id": 42,
+        "items": [
+            {"id": 7, "name": "Plate", "shape": {"type": "box", "width": 40, "height": 5, "depth": 30},
+             "position": [3, 2.5, -7], "rotation": [0, 90, 0], "color": [22, 33, 44], "visible": false}
+        ]
+    }"#;
+    std::fs::write(&path, text).unwrap();
+    let mut doc = Document::open(&path).unwrap();
+    assert_eq!(doc.items(), &[Item {
+        id: 7,
+        name: "Plate".into(),
+        kind: Kind::Shape(Shape::Box { width: 40.0, height: 5.0, depth: 30.0 }),
+        position: [3.0, 2.5, -7.0],
+        rotation: [0.0, 90.0, 0.0],
+        color: [22, 33, 44],
+        visible: false,
+    }]);
+    assert_eq!(item_ids(doc.roots()), [7]);
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
+    assert!(!doc.is_modified() && !doc.can_undo());
+    assert!(doc.to_json().contains(r#""version": 2"#));
+    assert_eq!(doc.add(ShapeKind::Sphere), 42);
+}
+
+const BOX_JSON: &str = r#""shape":{"type":"box","width":4,"height":5,"depth":6}"#;
+
+fn version_two_file(entries: &[(ItemId, &str)]) -> String {
+    let items = entries.iter().map(|(id, kind)| {
+        format!(r#"{{"id":{id},"name":"Item {id}",{kind},"position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}}"#)
+    }).collect::<Vec<_>>().join(",");
+    format!(r#"{{"format":"solid-document","version":2,"items":[{items}]}}"#)
+}
+
+fn assert_file_error(entries: &[(ItemId, &str)], expected: &str) {
+    let text = version_two_file(entries);
+    let message = Document::from_json(&text).err().expect("the invalid document should not open");
+    assert!(message.contains(expected), "{message:?} should mention {expected:?}");
+}
+
+#[test]
+fn a_file_refers_only_to_inputs_that_exist() {
+    assert_file_error(
+        &[(1, BOX_JSON), (2, r#""combine":{"mode":"union","inputs":[1,99]}"#)],
+        "input 99 does not exist",
+    );
+}
+
+#[test]
+fn a_file_cannot_use_an_input_twice() {
+    assert_file_error(
+        &[
+            (1, BOX_JSON), (2, BOX_JSON), (3, BOX_JSON),
+            (4, r#""combine":{"mode":"union","inputs":[1,2]}"#),
+            (5, r#""combine":{"mode":"cut","inputs":[3,2]}"#),
+        ],
+        "item 2 is used by more than one combination",
+    );
+    assert_file_error(
+        &[(1, BOX_JSON), (2, r#""combine":{"mode":"union","inputs":[1,1]}"#)],
+        "lists input 1 more than once",
+    );
+}
+
+#[test]
+fn a_file_cannot_have_a_combination_with_fewer_than_two_inputs() {
+    assert_file_error(
+        &[(1, BOX_JSON), (2, r#""combine":{"mode":"intersect","inputs":[1]}"#)],
+        "needs at least two inputs",
+    );
+}
+
+#[test]
+fn a_file_cannot_have_a_cycle_even_beside_a_valid_root() {
+    assert_file_error(
+        &[
+            (1, BOX_JSON), (2, BOX_JSON), (3, BOX_JSON),
+            (4, r#""combine":{"mode":"union","inputs":[1,5]}"#),
+            (5, r#""combine":{"mode":"cut","inputs":[4,2]}"#),
+        ],
+        "cycle",
+    );
+    assert_file_error(
+        &[(1, BOX_JSON), (2, r#""combine":{"mode":"union","inputs":[2,1]}"#)],
+        "cycle",
+    );
 }

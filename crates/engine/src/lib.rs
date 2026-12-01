@@ -11,12 +11,14 @@
 
 mod display;
 mod mesh_engine;
+mod stl;
 mod worker;
 
 #[cfg(test)]
 mod tests;
 
 pub use mesh_engine::{placement_matrix, MeshEngine};
+pub use stl::write_stl;
 pub use worker::{Built, Job, Worker};
 
 use std::sync::Arc;

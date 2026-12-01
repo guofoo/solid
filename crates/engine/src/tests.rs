@@ -394,3 +394,98 @@ fn the_kernels_own_normals_are_used_when_it_has_them() {
     let ignored = display_mesh(&triangles).unwrap();
     assert_eq!(ignored.normals, own.normals);
 }
+
+#[test]
+fn disjoint_bodies_have_nothing_to_intersect() {
+    let apart = placed(cuboid(2.0, 2.0, 2.0), [10.0, 0.0, 0.0], [0.0; 3]);
+    let intersect = Solid::Boolean {
+        mode: BoolMode::Intersection,
+        a: Box::new(cuboid(2.0, 2.0, 2.0)),
+        tools: vec![apart],
+    };
+    assert_eq!(error(&intersect), "The intersection is empty. The bodies do not share any volume.");
+}
+
+#[test]
+fn a_cut_that_removes_the_whole_base_is_empty() {
+    let cut = Solid::Boolean {
+        mode: BoolMode::Difference,
+        a: Box::new(cuboid(1.0, 1.0, 1.0)),
+        tools: vec![cuboid(2.0, 2.0, 2.0)],
+    };
+    let placed_cut = placed(cut, [1.0, 2.0, 3.0], [0.0; 3]);
+    assert_eq!(error(&placed_cut), "The cut is empty. It removed the entire base body.");
+}
+
+fn stl_count(bytes: &[u8]) -> u32 {
+    u32::from_le_bytes(bytes[80..84].try_into().unwrap())
+}
+
+fn stl_vector(bytes: &[u8]) -> [f32; 3] {
+    std::array::from_fn(|axis| f32::from_le_bytes(bytes[4 * axis..4 * axis + 4].try_into().unwrap()))
+}
+
+#[test]
+fn a_box_stl_has_twelve_outward_facets() {
+    let mesh = build(&cuboid(4.0, 6.0, 8.0));
+    let mut bytes = Vec::new();
+    write_stl(&[(&mesh, placement_matrix([0.0; 3], [0.0; 3]))], &mut bytes).unwrap();
+    assert_eq!(bytes.len(), 84 + 50 * 12);
+    assert!(bytes[..80].windows(5).any(|word| word == b"Solid"));
+    assert!(!bytes[..6].eq_ignore_ascii_case(b"solid "));
+    assert_eq!(stl_count(&bytes), 12);
+    for facet in bytes[84..].chunks_exact(50) {
+        let normal = stl_vector(facet);
+        assert!((length(normal) - 1.0).abs() < 1e-6);
+        let points = [stl_vector(&facet[12..]), stl_vector(&facet[24..]), stl_vector(&facet[36..])];
+        for point in points {
+            assert!((0..3).map(|axis| point[axis] * normal[axis]).sum::<f32>() > 0.0);
+        }
+        assert_eq!(&facet[48..], &[0, 0]);
+    }
+}
+
+#[test]
+fn stl_places_vertices_and_computes_normals_after_placement() {
+    let mesh = build(&cuboid(4.0, 6.0, 8.0));
+    let mut bytes = Vec::new();
+    let matrix = [[0.0, -1.0, 0.0, 10.0], [2.0, 0.0, 0.0, -5.0], [0.0, 0.0, 0.5, 7.0]];
+    write_stl(&[(&mesh, matrix), (&mesh, placement_matrix([0.0; 3], [0.0; 3]))], &mut bytes).unwrap();
+    assert_eq!(stl_count(&bytes), 24);
+    assert_eq!(bytes.len(), 84 + 50 * 24);
+    for (facet, indices) in bytes[84..].chunks_exact(50).take(12).zip(mesh.indices.chunks_exact(3)) {
+        let normal = stl_vector(facet);
+        assert!((length(normal) - 1.0).abs() < 1e-6);
+        for (point, &index) in facet[12..48].chunks_exact(12).zip(indices) {
+            let [x, y, z] = mesh.positions[index as usize];
+            let placed = stl_vector(point);
+            assert_eq!(placed, [10.0 - y, -5.0 + 2.0 * x, 7.0 + 0.5 * z]);
+            let [x, y, z] = placed;
+            assert!((x - 10.0) * normal[0] + (y + 5.0) * normal[1] + (z - 7.0) * normal[2] > 0.0);
+        }
+    }
+}
+
+#[test]
+fn stl_skips_degenerate_triangles_and_counts_only_written_facets() {
+    let mut mesh = (*build(&cuboid(4.0, 6.0, 8.0))).clone();
+    mesh.indices.extend([0, 0, 0]);
+    let n = mesh.positions.len() as u32;
+    mesh.positions.extend([[0.0; 3], [1.0; 3], [2.0; 3]]);
+    mesh.indices.extend([n, n + 1, n + 2]);
+    // The second placement also collapses after narrowing its coordinates to STL's f32.
+    let mut bytes = Vec::new();
+    let identity = placement_matrix([0.0; 3], [0.0; 3]);
+    let distant = placement_matrix([1e15; 3], [0.0; 3]);
+    write_stl(&[(&mesh, identity), (&mesh, distant)], &mut bytes).unwrap();
+    assert_eq!(stl_count(&bytes), 12);
+    assert_eq!(bytes.len(), 84 + 50 * 12);
+}
+
+#[test]
+fn exporting_no_bodies_writes_an_empty_stl() {
+    let mut bytes = Vec::new();
+    write_stl(&[], &mut bytes).unwrap();
+    assert_eq!(bytes.len(), 84);
+    assert_eq!(stl_count(&bytes), 0);
+}

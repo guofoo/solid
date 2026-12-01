@@ -1,4 +1,4 @@
-//! The object list: one row per item of the document, with its visibility box, colour and name.
+//! The document tree, with an indented colour and name for every item and visibility boxes on roots.
 //!
 //! The app gives it rows ([`ObjectRow`]) and reads clicks from the rows' own widgets; the list
 //! holds no document state of its own.
@@ -15,7 +15,10 @@ script_mod! {
         align: Align{y: 0.5}
         padding: Inset{left: 6 right: 6 top: 0 bottom: 0}
         draw_bg.color: #xf8f9fb
-        shown := CheckBox{text: ""}
+        View{
+            width: 28 height: Fill align: Align{y: 0.5}
+            shown := CheckBox{text: ""}
+        }
         chip := RoundedView{
             width: 12 height: 12
             draw_bg.color: #x888888
@@ -34,6 +37,7 @@ script_mod! {
         width: Fill
         height: Fill
         list := PortalList{
+            emit_item_actions: true
             width: Fill
             height: Fill
             scroll_bar: ScrollBar{}
@@ -48,6 +52,7 @@ script_mod! {
 pub struct ObjectRow {
     pub id: u64,
     pub name: String,
+    pub depth: usize,
     pub color: [u8; 3],
     pub visible: bool,
     pub selected: bool,
@@ -72,6 +77,10 @@ impl Widget for ObjectList {
                     };
                     let template = if row.selected { id!(ItemSelected) } else { id!(Item) };
                     let item = list.item(cx, item_id, template);
+                    if let Some(mut row_view) = item.borrow_mut::<View>() {
+                        row_view.layout.padding.left = 6.0 + 16.0 * row.depth as f64;
+                    }
+                    item.widget(cx, ids!(shown)).set_visible(cx, row.depth == 0);
                     item.check_box(cx, ids!(shown)).set_active(cx, row.visible, Animate::No);
                     item.button(cx, ids!(name)).set_text(cx, &row.name);
                     let color = vec4(row.color[0] as f32 / 255.0, row.color[1] as f32 / 255.0, row.color[2] as f32 / 255.0, 1.0);

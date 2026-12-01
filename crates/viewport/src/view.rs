@@ -262,6 +262,7 @@ struct State {
     camera: OrbitCamera,
     shown: Vec<Shown>,
     selection: Vec<u64>,
+    marked: Vec<u64>,
     hover: Option<u64>,
     hover_handle: Option<Handle>,
     tool: Tool,
@@ -595,6 +596,10 @@ impl State {
         best.map(|(id, t)| (id, add(o, scale(d, t))))
     }
 
+    fn highlighted(&self, id: u64) -> bool {
+        self.selection.contains(&id) || self.marked.contains(&id)
+    }
+
     /// The middle of the selected bodies, where the handles sit.
     fn pivot(&self) -> Option<V3> {
         let mut sum = [0.0; 3];
@@ -862,6 +867,14 @@ impl SolidViewport {
         }
     }
 
+    /// Highlight the roots of selected inputs without giving them handles.
+    pub fn set_marked(&mut self, cx: &mut Cx, ids: &[u64]) {
+        if self.state.marked != ids {
+            self.state.marked = ids.to_vec();
+            self.area.redraw(cx);
+        }
+    }
+
     pub fn set_tool(&mut self, cx: &mut Cx, tool: Tool) {
         if self.state.tool != tool {
             self.state.tool = tool;
@@ -895,7 +908,7 @@ impl SolidViewport {
 
         // Bodies, each followed by its outline.
         for shown in &s.shown {
-            let selected = s.selection.contains(&shown.body.id);
+            let selected = s.highlighted(shown.body.id);
             let hovered = s.hover == Some(shown.body.id);
             let c = shown.body.color.map(|v| v as f32 / 255.0);
             let model = to_mat4(&shown.body.matrix);
@@ -1077,6 +1090,12 @@ impl SolidViewportRef {
         }
     }
 
+    pub fn set_marked(&self, cx: &mut Cx, ids: &[u64]) {
+        if let Some(mut inner) = self.borrow_mut() {
+            inner.set_marked(cx, ids);
+        }
+    }
+
     pub fn set_tool(&self, cx: &mut Cx, tool: Tool) {
         if let Some(mut inner) = self.borrow_mut() {
             inner.set_tool(cx, tool);
@@ -1117,6 +1136,24 @@ impl SolidViewportRef {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_marked_body_is_highlighted_but_does_not_supply_a_pivot_or_start_a_move() {
+        let mut cx = Cx::new(Box::new(|_, _| {}));
+        let mut s = State { marked: vec![1], tool: Tool::Move, ..Default::default() };
+        s.shown.push(Shown {
+            body: SceneBody { id: 1, color: [0; 3], matrix: IDENTITY, mesh: Arc::new(MeshData::default()) },
+            faces: Geometry::new(&mut cx),
+            edges: Geometry::new(&mut cx),
+        });
+        assert!(s.highlighted(1));
+        assert!(s.pivot().is_none());
+        assert!(matches!(s.drag_from_press(dvec2(10.0, 10.0), Some(1), None, false), Drag::Orbit));
+        s.selection = vec![1];
+        s.marked.clear();
+        assert!(s.highlighted(1));
+        assert_eq!(s.pivot(), Some([0.0; 3]));
+    }
 
     #[test]
     fn a_handle_clipped_by_its_draw_scale_cannot_be_grabbed() {

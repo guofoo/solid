@@ -1,0 +1,340 @@
+//! STL export takes a snapshot of visible root meshes and their document placements.
+
+use super::State;
+use makepad_widgets::makepad_platform::thread::SignalToUI;
+use solid_engine::{Engine, Mesh, MeshEngine};
+use solid_model::{Document, Item};
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
+use std::sync::mpsc::{Receiver, TryRecvError};
+use std::sync::Arc;
+
+struct Export {
+    bodies: Vec<(Arc<Mesh>, [[f64; 4]; 3])>,
+}
+
+pub(super) struct Stl {
+    bytes: Vec<u8>,
+    pub(super) bodies: usize,
+    triangles: u32,
+}
+
+pub(super) struct PendingExport {
+    revision: u64,
+    receive: Receiver<Result<Stl, String>>,
+}
+
+impl Export {
+    /// Keep mesh references and placements together so an edit while encoding cannot mix revisions.
+    fn from_document(
+        doc: &Document,
+        mut mesh: impl FnMut(&Item) -> Result<Arc<Mesh>, String>,
+    ) -> Result<Self, String> {
+        let mut bodies = Vec::new();
+        for root in doc.roots().into_iter().filter(|root| root.visible) {
+            bodies.push((
+                mesh(root)?,
+                solid_engine::placement_matrix(root.position, root.rotation),
+            ));
+        }
+        Ok(Self { bodies })
+    }
+
+    fn encode(self) -> Result<Stl, String> {
+        let meshes: Vec<_> = self
+            .bodies
+            .iter()
+            .map(|(mesh, matrix)| (mesh.as_ref(), *matrix))
+            .collect();
+        let mut bytes = Vec::new();
+        solid_engine::write_stl(&meshes, &mut bytes).map_err(|e| e.to_string())?;
+        // The writer drops degenerate facets. Read the count it actually emitted.
+        let triangles = u32::from_le_bytes(bytes[80..84].try_into().unwrap());
+        Ok(Stl {
+            bytes,
+            bodies: meshes.len(),
+            triangles,
+        })
+    }
+
+    fn encode_in_background(self) -> Result<Receiver<Result<Stl, String>>, String> {
+        let (send, receive) = std::sync::mpsc::channel();
+        std::thread::Builder::new()
+            .name("solid-stl".into())
+            .spawn(move || {
+                let _ = send.send(self.encode());
+                SignalToUI::set_ui_signal();
+            })
+            .map_err(|e| format!("Could not start STL export: {e}"))?;
+        Ok(receive)
+    }
+}
+
+impl Stl {
+    pub(super) fn write(&self, path: &Path) -> Result<(), String> {
+        use std::io::{ErrorKind, Write};
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static NEXT_FILE: AtomicU64 = AtomicU64::new(0);
+
+        // As with a document save, a short write must leave the previous file intact.
+        let failed = |error| format!("Could not write {}: {error}", path.display());
+        let (temporary, mut file) = loop {
+            let seq = NEXT_FILE.fetch_add(1, Ordering::Relaxed);
+            let temporary = path.with_file_name(format!(".solid-stl-{}-{seq}.tmp", std::process::id()));
+            match std::fs::File::create_new(&temporary) {
+                Ok(file) => break (temporary, file),
+                Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
+                Err(e) => return Err(failed(e)),
+            }
+        };
+        let written = file.write_all(&self.bytes);
+        drop(file);
+        let result = written.and_then(|()| std::fs::rename(&temporary, path));
+        if result.is_err() {
+            let _ = std::fs::remove_file(temporary);
+        }
+        result.map_err(failed)
+    }
+}
+
+impl State {
+    pub(super) fn prepare_stl(&mut self) -> Result<(), String> {
+        if self.preparing_stl.is_none() {
+            let receive = self.export_snapshot()?.encode_in_background()?;
+            self.preparing_stl = Some(PendingExport {
+                revision: self.doc.revision(),
+                receive,
+            });
+        }
+        Ok(())
+    }
+
+    pub(super) fn prepared_stl(&mut self) -> Option<Result<Stl, String>> {
+        let pending = self.preparing_stl.as_ref()?;
+        let result = match pending.receive.try_recv() {
+            Ok(result) => result,
+            Err(TryRecvError::Empty) => return None,
+            Err(TryRecvError::Disconnected) => Err("STL export stopped before it finished".into()),
+        };
+        let revision = pending.revision;
+        self.preparing_stl = None;
+        if revision != self.doc.revision() {
+            // The window stayed interactive while encoding. Present the current model to the picker.
+            return self.prepare_stl().err().map(Err);
+        }
+        Some(result)
+    }
+
+    fn export_snapshot(&self) -> Result<Export, String> {
+        Export::from_document(&self.doc, |root| {
+            if let Some(error) = self.failures.get(&root.id) {
+                return Err(format!("{} could not be built: {error}", root.name));
+            }
+            self.bodies
+                .get(&root.id)
+                .filter(|body| body.current)
+                .map(|body| body.mesh.clone())
+                .ok_or_else(|| format!("{} is still building", root.name))
+        })
+    }
+}
+
+fn arguments(mut args: impl Iterator<Item = OsString>) -> Option<Result<(PathBuf, PathBuf), String>> {
+    if args.next()?.as_os_str() != "--export-stl" {
+        return None;
+    }
+    Some(match (args.next(), args.next(), args.next()) {
+        (Some(output), Some(document), None) => Ok((output.into(), document.into())),
+        _ => Err("Usage: solid --export-stl <out.stl> <document.solid>".into()),
+    })
+}
+
+pub(super) fn suggested_name(path: Option<&Path>) -> String {
+    let name = path.and_then(Path::file_name).unwrap_or_else(|| "Untitled".as_ref());
+    Path::new(name).with_extension("stl").to_string_lossy().into_owned()
+}
+
+fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String> {
+    let doc = Document::open(&document)?;
+    let mut engine = MeshEngine::new();
+    let snapshot = Export::from_document(&doc, |root| {
+        let solid = doc
+            .solid_of(root.id)
+            .ok_or_else(|| format!("{} has no solid", root.name))?;
+        engine
+            .build(&solid)
+            .map_err(|e| format!("{} could not be built: {e}", root.name))
+    })?;
+    let stl = snapshot.encode()?;
+    stl.write(&output)?;
+    Ok(format!(
+        "Exported {} bodies, {} triangles to {}",
+        stl.bodies,
+        stl.triangles,
+        output.display()
+    ))
+}
+
+pub(super) fn command_line() -> Option<i32> {
+    let result = arguments(std::env::args_os().skip(1))?.and_then(export_file);
+    Some(match result {
+        Ok(message) => {
+            println!("{message}");
+            0
+        }
+        Err(error) => {
+            eprintln!("{}", error.replace(['\r', '\n'], " "));
+            1
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solid_model::{CombineMode, Shape, ShapeKind};
+
+    #[test]
+    fn replacing_an_existing_export_publishes_the_complete_file_in_one_rename() {
+        let dir = std::env::temp_dir().join(format!("solid-stl-replace-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("part.stl");
+        let old = dir.join("previous");
+        std::fs::write(&path, b"old bytes").unwrap();
+        std::fs::hard_link(&path, &old).unwrap();
+        let stl = State::default().export_snapshot().unwrap().encode().unwrap();
+        stl.write(&path).unwrap();
+        assert_eq!(std::fs::read(path).unwrap(), stl.bytes);
+        assert_eq!(std::fs::read(old).unwrap(), b"old bytes");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_resized_primitive_keeps_its_preview_but_export_waits_for_the_new_mesh() {
+        let mut s = State::default();
+        let id = s.doc.add(ShapeKind::Box);
+        let mut engine = MeshEngine::new();
+        let job = s.next_job().unwrap();
+        s.accept_body(id, engine.build(&job.bodies[0].1));
+        s.doc.set_shape(
+            id,
+            Shape::Box {
+                width: 7.0,
+                height: 5.0,
+                depth: 3.0,
+            },
+        );
+        let job = s.next_job().unwrap();
+        assert!(s.bodies.contains_key(&id));
+        assert_eq!(s.export_snapshot().err().unwrap(), "Box 1 is still building");
+        s.accept_body(id, engine.build(&job.bodies[0].1));
+        assert_eq!(s.export_snapshot().unwrap().encode().unwrap().triangles, 12);
+    }
+
+    #[test]
+    fn the_export_command_requires_exactly_an_output_and_a_document_and_leaves_normal_launches_alone() {
+        let parse = |args: &str| arguments(args.split_whitespace().map(OsString::from));
+        for args in ["", "--remote part.solid", "part.solid"] {
+            assert_eq!(parse(args), None);
+        }
+        assert_eq!(
+            parse("--export-stl hole.stl plate.solid"),
+            Some(Ok(("hole.stl".into(), "plate.solid".into())))
+        );
+        for args in [
+            "--export-stl",
+            "--export-stl out.stl",
+            "--export-stl out.stl in.solid extra",
+        ] {
+            assert!(parse(args).unwrap().is_err(), "{args}");
+        }
+        assert_eq!(suggested_name(None), "Untitled.stl");
+        assert_eq!(
+            suggested_name(Some(Path::new("parts/plate.rev2.solid"))),
+            "plate.rev2.stl"
+        );
+    }
+
+    #[test]
+    fn only_a_visible_root_that_is_building_or_failed_prevents_export() {
+        let mut s = State::default();
+        let a = s.doc.add(ShapeKind::Box);
+        let b = s.doc.add(ShapeKind::Box);
+        let root = s.doc.combine(CombineMode::Intersect, &[a, b]).unwrap();
+        assert_eq!(s.export_snapshot().err().unwrap(), "Intersect 1 is still building");
+        let mut engine = MeshEngine::new();
+        let failure = engine.build(&s.doc.solid_of(root).unwrap());
+        let reason = failure.as_ref().unwrap_err().to_string();
+        s.accept_body(root, failure);
+        assert_eq!(
+            s.export_snapshot().err().unwrap(),
+            format!("Intersect 1 could not be built: {reason}")
+        );
+        s.set_visible(root, false);
+        assert_eq!(s.export_snapshot().unwrap().encode().unwrap().bodies, 0);
+        let ready = s.doc.add(ShapeKind::Box);
+        s.accept_body(ready, engine.build(&s.doc.solid_of(ready).unwrap()));
+        let stl = s.export_snapshot().unwrap().encode().unwrap();
+        assert_eq!((stl.bodies, stl.triangles), (1, 12));
+    }
+
+    #[test]
+    fn the_exported_four_hole_plate_has_placed_bounds_of_forty_by_five_by_thirty() {
+        let mut s = State::default();
+        let plate = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(
+            plate,
+            Shape::Box {
+                width: 40.0,
+                height: 5.0,
+                depth: 30.0,
+            },
+        );
+        s.doc.set_position(plate, [0.0, 2.5, 0.0]);
+        let mut ids = vec![plate];
+        for (x, z) in [(-12.0, -8.0), (-12.0, 8.0), (12.0, -8.0), (12.0, 8.0)] {
+            let tool = s.doc.add(ShapeKind::Cylinder);
+            s.doc.set_shape(
+                tool,
+                Shape::Cylinder {
+                    radius: 3.0,
+                    height: 10.0,
+                },
+            );
+            s.doc.set_position(tool, [x, 2.5, z]);
+            ids.push(tool);
+        }
+        let cut = s.doc.combine(CombineMode::Cut, &ids).unwrap();
+        s.doc.set_position(cut, [10.0, 7.0, 4.0]);
+        s.doc.set_rotation(cut, [0.0, 180.0, 0.0]);
+        let hidden = s.doc.add(ShapeKind::Box);
+        s.doc.set_visible(hidden, false);
+        let mut engine = MeshEngine::new();
+        let mut previous = None;
+        for radius in [3.0, 4.0] {
+            s.doc.set_shape(ids[1], Shape::Cylinder { radius, height: 10.0 });
+            s.accept_body(cut, engine.build(&s.doc.solid_of(cut).unwrap()));
+            let stl = s.export_snapshot().unwrap().encode().unwrap();
+            let count = u32::from_le_bytes(stl.bytes[80..84].try_into().unwrap());
+            assert_eq!(stl.bodies, 1);
+            assert_eq!(stl.triangles, count);
+            assert!(count > 12);
+            assert_eq!(stl.bytes.len(), 84 + 50 * count as usize);
+            let mut min = [f32::INFINITY; 3];
+            let mut max = [f32::NEG_INFINITY; 3];
+            for facet in stl.bytes[84..].chunks_exact(50) {
+                for vertex in facet[12..48].chunks_exact(12) {
+                    for (i, coordinate) in vertex.chunks_exact(4).enumerate() {
+                        let v = f32::from_le_bytes(coordinate.try_into().unwrap());
+                        min[i] = min[i].min(v);
+                        max[i] = max[i].max(v);
+                    }
+                }
+            }
+            assert_eq!(min, [-10.0, 7.0, -11.0]);
+            assert_eq!(max, [30.0, 12.0, 19.0]);
+            assert_ne!(previous.as_ref(), Some(&stl.bytes));
+            previous = Some(stl.bytes);
+        }
+    }
+}
