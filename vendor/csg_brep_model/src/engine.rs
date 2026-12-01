@@ -112,6 +112,8 @@ pub fn engine() -> Arc<dyn BrepEngine> {
 #[derive(Default)]
 pub struct Engine {
     timed_out: std::sync::atomic::AtomicBool,
+    // A cancelled caller can leave before the worker reaches its next checkpoint.
+    abandoned: Mutex<Option<Receiver<Result<Answer, BrepFailure>>>>,
     jobs: OnceLock<Mutex<Sender<Job>>>,
     shared: Arc<Shared>,
 }
@@ -208,6 +210,17 @@ impl Engine {
             return Err(gone());
         }
         let started = Instant::now();
+        {
+            let mut abandoned = self.abandoned.lock().unwrap();
+            if let Some(previous) = abandoned.as_ref() {
+                while matches!(previous.recv_timeout(Duration::from_millis(5)), Err(RecvTimeoutError::Timeout)) {
+                    if cancelled.is_some_and(|c| c()) || started.elapsed() >= Duration::from_secs(5) {
+                        return Err(BrepFailure { step: None, lost: None, message: "The previous exact operation is still stopping.".into() });
+                    }
+                }
+                *abandoned = None;
+            }
+        }
         let (reply, answer) = channel();
         let cancel = CancelToken::new();
         let class = makepad_cpu_budget::thread_class().unwrap_or(makepad_cpu_budget::VISIBLE);
@@ -221,6 +234,7 @@ impl Engine {
                 Err(RecvTimeoutError::Timeout) => {
                     if cancelled.is_some_and(|c| c()) {
                         cancel.cancel();
+                        *self.abandoned.lock().unwrap() = Some(answer);
                         return Err(BrepFailure { step: None, lost: None, message: "cancelled".into() });
                     }
                     // A loop without kernel checkpoints cannot be unwound by another thread.
@@ -1314,6 +1328,22 @@ pub fn select_edges(k: &Kernel, b: &mut Body, sel: &EdgeSel, names: Option<&[Nam
 #[cfg(test)]
 mod deadline_tests {
     use super::*;
+
+    #[test]
+    fn a_cancelled_kernel_call_cannot_accumulate_jobs_behind_an_endless_loop() {
+        let engine = Engine::default();
+        let (sender, receiver) = channel();
+        assert!(engine.jobs.set(Mutex::new(sender)).is_ok());
+        assert!(engine.ask(Vec::new(), Want::Display, Some(&|| true)).is_err());
+        let stuck = receiver.recv().unwrap();
+        for _ in 0..2 {
+            assert!(engine.ask(Vec::new(), Want::Display, Some(&|| true)).is_err());
+            assert!(receiver.try_recv().is_err());
+        }
+        drop(stuck);
+        assert!(engine.ask(Vec::new(), Want::Display, Some(&|| true)).is_err());
+        assert!(receiver.try_recv().is_ok());
+    }
 
     #[test]
     fn a_worker_that_never_replies_times_out_and_receives_no_more_jobs() {
