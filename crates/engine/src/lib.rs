@@ -23,7 +23,7 @@ mod tests;
 
 pub use placement::{compose_placements, placement_from_matrix, sketch_placement_on_face};
 pub use mesh_engine::{placement_matrix, MeshEngine};
-pub use sketch::{plane_axes, sketch_mesh, Outline, Plane, Profile, Segment, SketchMesh, P2};
+pub use sketch::*;
 pub use stl::write_stl;
 pub use worker::{Built, Job, Worker};
 

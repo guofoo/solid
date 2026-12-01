@@ -1,0 +1,194 @@
+use super::*;
+use solid_engine::{arc_center, Segment};
+use std::collections::HashSet;
+
+enum Edge {
+    Line,
+    Circle(f64),
+    Arc { center: P2, clockwise: bool },
+}
+struct LoopSeed {
+    vertices: Vec<P2>,
+    edges: Vec<Edge>,
+    rectangle: bool,
+}
+
+impl LoopSeed {
+    fn from_outline(outline: &Outline) -> Result<Self, String> {
+        outline.validate().map_err(|e| e.message)?;
+        let mut vertices = vec![];
+        let mut edges = vec![];
+        match outline {
+            Outline::Rect { .. } => {
+                let [[l, b], [r, t]] = outline.bounds();
+                vertices.extend([[l, b], [r, b], [r, t], [l, t]]);
+                edges.extend((0..4).map(|_| Edge::Line));
+            }
+            Outline::Circle { center, radius } => {
+                vertices.push(*center);
+                edges.push(Edge::Circle(*radius));
+            }
+            Outline::Path { start, segments } => {
+                let mut from = *start;
+                for segment in segments {
+                    let (edge, to) = match *segment {
+                        Segment::Line { to } if to == from => continue,
+                        Segment::Line { to } => (Edge::Line, to),
+                        Segment::Arc { through, to } => {
+                            let (center, clockwise) = arc_center(from, through, to).map_err(|e| e.message)?;
+                            (Edge::Arc { center, clockwise }, to)
+                        }
+                    };
+                    vertices.push(from);
+                    edges.push(edge);
+                    from = to;
+                }
+                if from != *start {
+                    vertices.push(from);
+                    edges.push(Edge::Line);
+                }
+            }
+        }
+        Ok(Self { vertices, edges, rectangle: matches!(outline, Outline::Rect { .. }) })
+    }
+
+    fn append(&self, sketch: &mut Sketch, id: OutlineId, ids: &mut SketchIds) -> Result<(), String> {
+        let mut vertices = Vec::new();
+        for &p in &self.vertices {
+            vertices.push(sketch.add_point(p, ids)?);
+        }
+        let mut curves = vec![];
+        for (i, edge) in self.edges.iter().enumerate() {
+            let a = vertices[i];
+            let b = vertices[(i + 1) % vertices.len()];
+            let curve = match *edge {
+                Edge::Line => Curve::Line { a, b },
+                Edge::Circle(radius) => Curve::Circle { center: a, radius },
+                Edge::Arc { center, clockwise } => {
+                    Curve::Arc { center: sketch.add_point(center, ids)?, start: a, end: b, clockwise }
+                }
+            };
+            let c = take_id(&mut ids[1])?;
+            sketch.curves.push((c, curve));
+            curves.push(c);
+            if self.rectangle {
+                let relation = if i % 2 == 0 { Constraint::Horizontal(c) } else { Constraint::Vertical(c) };
+                sketch.constraints.push((take_id(&mut ids[2])?, relation));
+            }
+        }
+        if self.rectangle {
+            sketch.rectangles.insert(id);
+        }
+        sketch.outlines.push((id, curves));
+        Ok(())
+    }
+
+    fn matches(&self, sketch: &Sketch, id: OutlineId, curves: &[CurveId]) -> bool {
+        // A rectangle whose user removed relations can become a four-line path.
+        // Use the shape the typed editor actually shows when keeping its vertex ids.
+        let same_tool = self.rectangle == sketch.rectangles.contains(&id)
+            || (!self.rectangle && matches!(sketch.typed_outline(id), Some(Outline::Path { .. })));
+        same_tool
+            && curves.len() == self.edges.len()
+            && curves.iter().zip(&self.edges).all(|(&id, edge)| {
+                matches!(
+                    (sketch.curve(id), edge),
+                    (Some(Curve::Line { .. }), Edge::Line)
+                        | (Some(Curve::Circle { .. }), Edge::Circle(_))
+                        | (Some(Curve::Arc { .. }), Edge::Arc { .. })
+                )
+            })
+    }
+
+    fn retype(&self, sketch: &mut Sketch, curves: &[CurveId]) {
+        for (i, &id) in curves.iter().enumerate() {
+            let curve = sketch.curve(id).unwrap();
+            let vertex = curve.ends().map(|(a, _)| a).or(curve.center()).unwrap();
+            sketch.seed_point(vertex, self.vertices[i]);
+            let replacement = match (&self.edges[i], curve) {
+                (Edge::Circle(radius), Curve::Circle { center, .. }) => Curve::Circle { center, radius: *radius },
+                (Edge::Arc { center: xy, clockwise }, Curve::Arc { center, start, end, .. }) => {
+                    sketch.seed_point(center, *xy);
+                    Curve::Arc { center, start, end, clockwise: *clockwise }
+                }
+                _ => continue,
+            };
+            sketch.curves.iter_mut().find(|(k, _)| *k == id).unwrap().1 = replacement;
+        }
+    }
+}
+
+fn curve_points(curve: Curve) -> impl Iterator<Item = PointId> {
+    curve.center().into_iter().chain(curve.ends().into_iter().flat_map(|(a, b)| [a, b]))
+}
+
+impl Sketch {
+    fn add_point(&mut self, p: P2, ids: &mut SketchIds) -> Result<PointId, String> {
+        let id = take_id(&mut ids[0])?;
+        self.points.push((id, p));
+        Ok(id)
+    }
+    fn seed_point(&mut self, id: PointId, p: P2) {
+        if !self.constraints.iter().any(|(_, c)| *c == Constraint::Fix(id)) {
+            self.points.iter_mut().find(|(k, _)| *k == id).unwrap().1 = p;
+        }
+    }
+    pub(crate) fn append_outline(&mut self, id: OutlineId, o: &Outline, ids: &mut SketchIds) -> Result<(), String> {
+        LoopSeed::from_outline(o)?.append(self, id, ids)
+    }
+    pub(super) fn set_outline(&mut self, id: OutlineId, o: &Outline, ids: &mut SketchIds) -> Result<(), String> {
+        let seed = LoopSeed::from_outline(o)?;
+        let index = self.outlines.iter().position(|(k, _)| *k == id).ok_or("Missing outline.")?;
+        let curves = self.outlines[index].1.clone();
+        if seed.matches(self, id, &curves) {
+            seed.retype(self, &curves);
+        } else {
+            self.remove_outline(id)?;
+            seed.append(self, id, ids)?;
+            let outline = self.outlines.pop().unwrap();
+            self.outlines.insert(index, outline);
+        }
+        Ok(())
+    }
+    pub(super) fn remove_outline(&mut self, id: OutlineId) -> Result<(), String> {
+        let index = self.outlines.iter().position(|(k, _)| *k == id).ok_or("Missing outline.")?;
+        let (_, curves) = self.outlines.remove(index);
+        self.rectangles.remove(&id);
+        let mut removed: HashSet<_> = curves.into_iter().collect();
+        for (_, ids) in &self.outlines {
+            for c in ids {
+                removed.remove(c);
+            }
+        }
+        let mut points = HashSet::new();
+        self.curves.retain(|(c, curve)| {
+            if removed.contains(c) {
+                points.extend(curve_points(*curve));
+                false
+            } else {
+                true
+            }
+        });
+        for (_, curve) in &self.curves {
+            for p in curve_points(*curve) {
+                points.remove(&p);
+            }
+        }
+        self.points.retain(|(p, _)| !points.contains(p));
+        self.constraints.retain(|(_, c)| !uses_removed(*c, &points, &removed));
+        Ok(())
+    }
+}
+
+fn uses_removed(c: Constraint, points: &HashSet<PointId>, curves: &HashSet<CurveId>) -> bool {
+    use Constraint::*;
+    match c {
+        Fix(p) => points.contains(&p),
+        Coincident(a, b) | Distance(a, b, _) => points.contains(&a) || points.contains(&b),
+        PointOn(p, c) | DistanceToLine(p, c, _) => points.contains(&p) || curves.contains(&c),
+        Horizontal(c) | Vertical(c) | Length(c, _) | Radius(c, _) => curves.contains(&c),
+        Parallel(a, b) | Perpendicular(a, b) | Tangent(a, b) | Equal(a, b) | Angle(a, b, _) => {
+            curves.contains(&a) || curves.contains(&b)
+        }
+    }
+}
