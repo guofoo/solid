@@ -816,3 +816,18 @@ fn sub_chord_cylinders_do_not_claim_an_exact_lens_at_tangency() {
         assert!(!result.is_ok_and(|m| m.exact), "separation {separation}");
     }
 }
+
+#[test]
+fn a_five_metre_cylinder_stays_within_the_same_chord_as_trimmed_faces() {
+    let radius = 5000.;
+    let mesh = MeshEngine::new().build(&Solid::Cylinder { radius, top_radius: radius, height: 80. }).unwrap();
+    assert!(mesh.exact);
+    for (t,face) in mesh.indices.chunks_exact(3).zip(&mesh.face_of) {
+        if mesh.face_info[*face as usize].normal.is_some() { continue; }
+        for (a,b) in [(t[0],t[1]),(t[1],t[2]),(t[2],t[0])] {
+            let [a,b] = [a,b].map(|i| mesh.positions[i as usize].map(f64::from));
+            let chord_radius = 0.5 * (a[0]+b[0]).hypot(a[2]+b[2]);
+            assert!(radius-chord_radius <= 0.05, "chord error {}", radius-chord_radius);
+        }
+    }
+}

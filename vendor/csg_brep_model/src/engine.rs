@@ -458,6 +458,7 @@ fn as_listed<T: Copy + Eq + std::hash::Hash>(copy: Vec<T>, body: Vec<T>) -> Resu
 /// triangle as the body lists its faces.
 fn mesh_of(k: &Kernel, copy: &mut Body, body: &Body, chord: f64) -> Result<(Arc<TriMesh>, Arc<Vec<u32>>), BrepError> {
     let mut t = tessellate(k, copy, &TessOptions { chord, ..TessOptions::default() })?;
+    if t.chord > chord { return Err(BrepError::Kernel("the requested chord exceeds the triangle budget".into())); }
     let listed = brep::p1::faces(copy, None)?;
     let face = as_listed(listed.clone(), brep::p1::faces(body, None)?)?;
     let of: HashMap<u32, u32> = listed.into_iter().map(|f| Ok((f.index() as u32, face(f)?.index() as u32))).collect::<Result<_, BrepError>>()?;

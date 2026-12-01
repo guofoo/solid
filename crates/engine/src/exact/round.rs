@@ -60,8 +60,27 @@ impl Round {
 
     pub fn mesh(&self, faces: &[BrepEntity]) -> Result<TriMesh, BuildError> {
         use makepad_csg_primitives as shape;
-        let segments = crate::mesh_engine::ROUND_SEGMENTS;
-        let rings = crate::mesh_engine::CROSS_SEGMENTS;
+        let segments_for = |r: f64, chord: f64, minimum: u32| {
+            // Sagitta r*(1-cos(pi/n)); a multiple of four also samples extrema.
+            let half_angle = (1.-(chord/r).min(1.)).acos();
+            ((std::f64::consts::PI / half_angle).ceil() as u32).max(minimum).next_multiple_of(4)
+        };
+        let chord = super::recipe::CHORD;
+        let (segments, rings) = match self.op {
+            BrepOp::Sphere { radius } => {
+                let n = segments_for(radius, chord/2., crate::mesh_engine::ROUND_SEGMENTS);
+                (n, n/2)
+            }
+            BrepOp::Torus { radius, tube } => (
+                segments_for(radius+tube, chord/2., crate::mesh_engine::ROUND_SEGMENTS),
+                segments_for(tube, chord/2., crate::mesh_engine::CROSS_SEGMENTS),
+            ),
+            BrepOp::Cylinder { radius, .. } => (segments_for(radius, chord, crate::mesh_engine::ROUND_SEGMENTS), 2),
+            _ => unreachable!(),
+        };
+        if 2 * u64::from(segments) * u64::from(rings) > 250_000 {
+            return Err(BuildError::new("The exact surface exceeds the display triangle budget."));
+        }
         let mut mesh = match self.op {
             BrepOp::Sphere { radius } => shape::sphere(radius, segments, rings),
             BrepOp::Torus { radius, tube } => shape::torus(radius, tube, segments, rings),
