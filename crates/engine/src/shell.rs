@@ -314,7 +314,7 @@ pub(super) fn shell_error(e: makepad_csg_graph::Failure, t: f64) -> BuildError {
 // For convex primitives the inward half-spaces bound the cavity. Test them
 // before offsetting: a kernel can trim crossed offset planes into a solid again.
 pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: Option<FacePick>) -> Result<(), BuildError> {
-    let mut normal = open.map(|p| p.normal);
+    let mut normal = open.map(crate::finish::normal).transpose()?;
     while let Solid::Placed { solid, rotation, .. } = source {
         let m = crate::placement_matrix([0.; 3], *rotation);
         normal = normal.map(|n| std::array::from_fn(|i| (0..3).map(|j| m[j][i]*n[j]).sum()));

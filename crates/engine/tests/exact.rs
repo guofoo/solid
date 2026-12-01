@@ -1182,3 +1182,17 @@ fn an_intersection_whose_exact_triangles_lose_a_cylinder_uses_the_whole_preview(
         "binary STL encloses {enclosed}"
     );
 }
+
+#[test]
+fn a_short_open_tray_accepts_the_same_face_pick_at_any_normal_magnitude() {
+    let mut engine = MeshEngine::new();
+    for normal in [[0., 1., 0.], [0., 0.5, 0.]] {
+        let shell = Solid::Shell {
+            solid: Box::new(Solid::Box { size: [20., 4., 20.] }),
+            thickness: 3.,
+            open: Some(FacePick { point: [0., 2., 0.], normal }),
+        };
+        let mesh = engine.build(&shell).unwrap();
+        assert!((mesh.volume - (1600. - 196.)).abs() < 1e-6);
+    }
+}
