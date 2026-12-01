@@ -1460,16 +1460,14 @@ impl App {
                 !chosen.canonicalize().is_ok_and(|target| version.matches(&target))) {
                 return Err(disk::changed(&name));
             }
-            snapshot.write_recorded(mode, |stage, dest, new| {
-                if ordinary_save {
+            let version = if ordinary_save {
+                snapshot.write_recorded(mode, |stage, dest, new| {
                     disk::publish(stage, dest, &name, previous.as_ref(), new, disk::exchange)
-                } else {
-                    mode.publish(stage, dest).map_err(|error| {
-                        let _ = std::fs::remove_file(stage);
-                        error.to_string()
-                    })
-                }
-            }).map(|version| FileResult::Saved(revision, note, version))
+                })
+            } else {
+                snapshot.write_version(mode)
+            }?;
+            Ok(FileResult::Saved(revision, note, version))
         });
     }
 

@@ -223,25 +223,52 @@ impl PreparedSave {
     }
 
     pub fn write_with_mode(self, mode: WriteMode) -> Result<(), String> {
+        self.write_version(mode).map(|_| ())
+    }
+
+    /// Save to a destination explicitly chosen by the caller and record the bytes published.
+    pub fn write_version(self, mode: WriteMode) -> Result<FileVersion, String> {
         let display = self.path.clone();
         self.write_recorded(mode, |stage, dest, _| {
-            let result = mode.publish(stage, dest);
-            if let Err(error) = result {
-                let _ = std::fs::remove_file(stage);
-                if mode == WriteMode::CreateNew && error.kind() == std::io::ErrorKind::AlreadyExists {
-                    return Err(error.to_string());
-                }
-                return Err(format!("Could not save \"{}\". {}", display.display(), sentence(&error.to_string())));
-            }
-            Ok(())
-        }).map(|_| ())
+            mode.publish_output(stage, dest, |why| format!("Could not save \"{}\". {why}", display.display()))
+        })
     }
 
     /// The callback owns the fully synced temporary file, including cleanup.
     pub fn write_recorded(self, mode: WriteMode,
         publish: impl FnOnce(&Path, &Path, &FileVersion) -> Result<(), String>) -> Result<FileVersion, String> {
-        let path = self.path.as_path();
-        let failed = |why: String| format!("Could not save \"{}\". {why}", path.display());
+        let path = &self.path;
+        mode.write_file(path, self.text.into_bytes(), |_| Ok(()),
+            |why| format!("Could not save \"{}\". {why}", path.display()),
+            |stage, dest, bytes, meta| {
+                let version = FileVersion::new(bytes, meta);
+                publish(stage, dest, &version)?;
+                Ok(version)
+            })
+    }
+}
+
+impl WriteMode {
+    fn publish_output(self, stage: &Path, dest: &Path, failed: impl Fn(String) -> String) -> Result<(), String> {
+        self.publish(stage, dest).map_err(|error| {
+            let _ = std::fs::remove_file(stage);
+            if self == Self::CreateNew && error.kind() == std::io::ErrorKind::AlreadyExists { error.to_string() }
+            else { failed(sentence(&error.to_string())) }
+        })
+    }
+
+    /// Atomically publish output bytes, after validating the chosen and resolved destinations.
+    pub fn write_output(self, path: &Path, bytes: &[u8], check: impl Fn(&Path) -> Result<(), String>) -> Result<(), String> {
+        let failed = |why| format!("Could not write {}: {why}", path.display());
+        self.write_file(path, bytes, check, failed, |stage, dest, _, _| self.publish_output(stage, dest, failed))
+    }
+
+    fn write_file<B: AsRef<[u8]>, T>(self, path: &Path, bytes: B,
+        check: impl Fn(&Path) -> Result<(), String>, failed: impl Fn(String) -> String,
+        publish: impl FnOnce(&Path, &Path, B, &std::fs::Metadata) -> Result<T, String>) -> Result<T, String> {
+        let mode = self;
+        check(path)?;
+        let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
         // Resolve the leaf as well as its parents before choosing the atomic rename target.
         let mut target = path.to_owned();
         while mode == WriteMode::Replace && target.is_symlink() {
@@ -254,9 +281,9 @@ impl PreparedSave {
                 Err(e) => return Err(failed(sentence(&e.to_string()))),
             }
         }
+        if target != path { check(&target)?; }
         let path = target.as_path();
         path.file_name().ok_or_else(|| failed("That is not the name of a file.".into()))?;
-        let name = self.path.file_name().unwrap_or(self.path.as_os_str()).to_string_lossy();
         let permissions = match std::fs::symlink_metadata(path) {
             Ok(_) if mode == WriteMode::CreateNew => None,
             Ok(meta) => {
@@ -294,7 +321,7 @@ impl PreparedSave {
                 Err(e) => return Err(failed(sentence(&e.to_string()))),
             }
         };
-        let written = file.write_all(self.text.as_bytes()).and_then(|()| {
+        let written = file.write_all(bytes.as_ref()).and_then(|()| {
             if let Some(mode) = permissions { file.set_permissions(mode)?; }
             file.sync_all()?;
             file.metadata()
@@ -304,9 +331,7 @@ impl PreparedSave {
             let _ = std::fs::remove_file(&temporary);
             failed(sentence(&error.to_string()))
         })?;
-        let version = FileVersion::new(self.text.into_bytes(), &meta);
-        publish(&temporary, path, &version)?;
-        Ok(version)
+        publish(&temporary, path, bytes, &meta)
     }
 }
 
