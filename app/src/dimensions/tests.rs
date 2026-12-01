@@ -1444,3 +1444,22 @@ fn sketch_fillet_with_no_picks_switches_to_picking_corners() {
     assert!(s.sketch_fillet("").contains("Pick corners"));
     assert_eq!(s.editor.unwrap().drawing.tool, SketchTool::Pick);
 }
+
+#[test]
+fn escape_cancels_the_gesture_then_clears_picks_then_returns_to_pick_and_keeps_editing() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (s, sketch) = rectangle();
+    app.s = s;
+    let e = app.s.editor.as_mut().unwrap();
+    e.drawing.click([10., 10.], 1.);
+    e.picked.push(P(1));
+    for (selected, tool) in [(true, SketchTool::Line), (false, SketchTool::Line),
+                              (false, SketchTool::Pick), (false, SketchTool::Pick)] {
+        assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
+        let e = app.s.editor.as_ref().expect("Escape must keep editing");
+        assert_eq!(e.id, sketch);
+        assert!(!e.drawing.in_progress());
+        assert_eq!(!e.picked.is_empty(), selected);
+        assert_eq!(e.drawing.tool, tool);
+    }
+}

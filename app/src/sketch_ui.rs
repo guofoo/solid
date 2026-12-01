@@ -243,9 +243,7 @@ impl App {
     pub(super) fn drawing_effect(&mut self, cx: &mut Cx, effect: Effect) {
         let Some(e) = &mut self.s.editor else { return };
         self.s.confirm_discard = None;
-        let finishing = matches!(effect, Effect::Finish).then_some(e.id);
         let message = match effect {
-            Effect::Finish => self.s.finish_sketch(),
             effect @ (Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..)) => {
                 e.drawing.commit(&mut self.s.doc, e.id, effect)
             }
@@ -269,7 +267,7 @@ impl App {
                 return;
             }
         };
-        self.sketch_status(cx, &message, finishing);
+        self.sketch_status(cx, &message, None);
         self.document_changed(cx);
     }
     pub(super) fn sketch_key(&mut self, cx: &mut Cx, key: KeyCode, alt: bool) -> bool {
@@ -281,7 +279,17 @@ impl App {
             return false;
         }
         let effect = match key {
-            KeyCode::Escape => e.drawing.escape(),
+            KeyCode::Escape if !e.drawing.in_progress() && !e.drawing.arc_armed() && !e.picked.is_empty() => {
+                e.picked.clear();
+                self.refresh_panels(cx);
+                self.refresh_edited_sketch(cx);
+                Effect::Say("Picks cleared".into())
+            }
+            KeyCode::Escape => {
+                let effect = e.drawing.escape();
+                self.refresh_sketches(cx);
+                effect
+            },
             KeyCode::Backspace => e.drawing.backspace(),
             KeyCode::Delete => Effect::Delete,
             KeyCode::ReturnKey | KeyCode::NumpadEnter => e.drawing.close_with(alt),

@@ -2308,6 +2308,8 @@ mod tests {
         assert!(app.sketch_key(&mut cx, KeyCode::Backspace, false));
         assert!(app.s.doc.profile_of(a).unwrap().outlines.is_empty());
         assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
+        assert!(app.s.editor.is_some());
+        app.sketch_command(&mut cx, SketchCommand::Finish);
         assert!(app.s.editor.is_none());
         assert!(app.ui.label(&cx, ids!(status)).text().contains("feature needs"));
         assert_eq!(app.s.doc.parent_of(a), Some(feature));
