@@ -10,6 +10,7 @@ pub enum SketchTool {
     Circle,
     Centreline,
     Slot,
+    Path,
     Pick,
 }
 
@@ -17,6 +18,7 @@ pub enum SketchTool {
 pub enum Effect {
     Preview,
     Add(Outline),
+    Path { start: P2, segments: Vec<Segment> },
     Centreline(P2, P2),
     Slot(P2, P2, f64),
     Pick(P2, f64),
@@ -55,7 +57,7 @@ impl Drawing {
         !matches!(self.arc_stage, ArcStage::Straight)
     }
     pub fn arc(&mut self) {
-        if self.tool != SketchTool::Line {
+        if !matches!(self.tool, SketchTool::Line | SketchTool::Path) {
             self.choose(SketchTool::Line);
         }
         if !self.arc_armed() {
@@ -119,7 +121,7 @@ impl Drawing {
                 self.corners.push(p);
                 return Effect::Preview;
             }
-            if self.tool != SketchTool::Line {
+            if !matches!(self.tool, SketchTool::Line | SketchTool::Path) {
                 return self.complete(self.two_point(a, p));
             }
             let from = *self.corners.last().unwrap();
@@ -134,6 +136,7 @@ impl Drawing {
                     }
                     let arc = Segment::Arc { through: p, to };
                     if to == a {
+                        if self.tool == SketchTool::Path { return self.finish_path(Some(arc)); }
                         let mut segments = self.segments.clone();
                         segments.push(arc);
                         return self.complete(Outline::Path { start: a, segments });
@@ -145,6 +148,10 @@ impl Drawing {
                 }
                 ArcStage::End => return Effect::Say("Choose a different arc end".into()),
                 ArcStage::Straight => {}
+            }
+            if self.tool == SketchTool::Path {
+                if p == from { return self.finish_path(None); }
+                if p == a { return self.finish_path(Some(Segment::Line { to: a })); }
             }
             if p == a {
                 return self.close();
@@ -168,7 +175,7 @@ impl Drawing {
             return Effect::Finish;
         }
         self.choose(self.tool);
-        Effect::Say("Outline cancelled".into())
+        Effect::Say(if self.tool == SketchTool::Path { "Path cancelled" } else { "Outline cancelled" }.into())
     }
     pub fn backspace(&mut self) -> Effect {
         if self.tool == SketchTool::Pick {
@@ -191,6 +198,7 @@ impl Drawing {
         if matches!(self.arc_stage, ArcStage::Through(_)) {
             return Effect::Say("Arc: click a point on the arc".into());
         }
+        if self.tool == SketchTool::Path { return self.finish_path(None); }
         if matches!(self.arc_stage, ArcStage::End) {
             if self.corners.len() < 2 { return Effect::Say(self.status()); }
             self.placements.push((self.corners[0], Placement::default()));
@@ -276,6 +284,7 @@ impl Drawing {
         }
         let Some((&a, p)) = self.corners.first().zip(self.pointer) else {
             return match self.tool {
+                SketchTool::Path => "Path: click the corners. Return finishes the path",
                 SketchTool::Line => "Line: click the corners. Return closes the outline",
                 SketchTool::Rectangle => "Rectangle: click the first corner",
                 SketchTool::Circle => "Circle: click the centre",
@@ -290,11 +299,11 @@ impl Drawing {
                 format!("Rectangle {} x {} mm", n((p[0] - a[0]).abs()), n((p[1] - a[1]).abs()))
             }
             SketchTool::Circle => format!("Circle radius {} mm", n(distance(a, p))),
-            SketchTool::Line => {
+            SketchTool::Line | SketchTool::Path => {
                 let count = self.corners.len();
                 let noun = if count == 1 { "corner" } else { "corners" };
                 let length = n(distance(*self.corners.last().unwrap(), p));
-                format!("Line {length} mm, {count} {noun}")
+                format!("{:?} {length} mm, {count} {noun}", self.tool)
             }
             SketchTool::Centreline => format!("Centreline {} mm", n(distance(a, p))),
             SketchTool::Slot => match self.corners.get(1) {
@@ -307,7 +316,7 @@ impl Drawing {
     pub fn preview(&self) -> Profile {
         let mut profile = Profile::default();
         if let Some((&a, p)) = self.corners.first().zip(self.pointer) {
-            if self.tool == SketchTool::Line {
+            if matches!(self.tool, SketchTool::Line | SketchTool::Path) {
                 let next = match self.arc_stage {
                     ArcStage::Through(to) => Segment::Arc { through: p, to },
                     _ => Segment::Line { to: p },
@@ -751,6 +760,7 @@ mod loose_and_slot_tests {
     }
 }
 
+mod path;
 mod relations;
 pub use relations::Placement;
 #[cfg(test)]
@@ -794,3 +804,6 @@ mod key_order_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod path_tests;

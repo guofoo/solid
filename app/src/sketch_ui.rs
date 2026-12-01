@@ -111,6 +111,7 @@ impl App {
                 e.picked.clear();
                 e.drawing.status()
             }
+            SketchCommand::Sections(command) => self.s.start_sections(command),
             SketchCommand::Feature(Feature::Revolve) => match self.s.revolve_job() {
                 Ok(job) => {
                     self.revolve_worker.get_or_insert_with(build_worker).submit(job);
@@ -222,7 +223,7 @@ impl App {
         let finishing = matches!(effect, Effect::Finish).then_some(e.id);
         let message = match effect {
             Effect::Finish => self.s.finish_sketch(),
-            effect @ (Effect::Add(_) | Effect::Slot(..) | Effect::Centreline(..)) => {
+            effect @ (Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..)) => {
                 e.drawing.commit(&mut self.s.doc, e.id, effect)
             }
             Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
@@ -312,7 +313,7 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
             ("Depth", depth.map(show_number).unwrap_or_else(|| "through".into())),
         ],
         Kind::Pattern { .. } | Kind::Mirror { .. } => super::patterns::params(&item.kind),
-        Kind::Extrude { height, .. } => vec![("Height", show_number(*height))],
+        Kind::Extrude { height, draft, .. } => vec![("Height", show_number(*height)), ("Draft", show_number(*draft))],
         Kind::Revolve { angle, .. } => vec![("Angle", show_number(*angle))],
         _ => Vec::new(),
     }

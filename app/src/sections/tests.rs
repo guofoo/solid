@@ -1,0 +1,484 @@
+use super::*;
+use solid_engine::{Engine, Outline, Segment};
+use solid_model::Kind;
+
+fn circle(s: &mut State, plane: Plane, radius: f64) -> ItemId {
+    let id = s.doc.add_sketch(plane);
+    s.doc
+        .sketch_add(
+            id,
+            Outline::Circle {
+                center: [0.; 2],
+                radius,
+            },
+        )
+        .unwrap();
+    id
+}
+
+fn lines(s: &mut State, path: ItemId, start: [f64; 2], corners: &[[f64; 2]]) {
+    let segments = corners.iter().map(|&to| Segment::Line { to }).collect::<Vec<_>>();
+    s.doc.sketch_add_path(path, start, &segments, &[]).unwrap();
+}
+
+fn build(job: Job) -> Built {
+    let mut engine = MeshEngine::new();
+    Built {
+        revision: job.revision,
+        bodies: job
+            .bodies
+            .into_iter()
+            .map(|(id, solid)| (id, engine.build(&solid)))
+            .collect(),
+    }
+}
+
+fn run(s: &mut State, command: Sections) -> String {
+    match s.section_job(command) {
+        Ok(job) => s.finish_section(build(job)).unwrap(),
+        Err(reason) => reason,
+    }
+}
+
+#[test]
+fn sweeping_in_either_selection_order_names_the_profile_selects_the_result_and_takes_one_undo() {
+    for reverse in [false, true] {
+        let mut s = State::default();
+        let profile = circle(&mut s, Plane::Yz, 2.);
+        let path = s.doc.add_sketch(Plane::Xy);
+        lines(&mut s, path, [0.; 2], &[[20., 0.]]);
+        s.selection = if reverse {
+            vec![path, profile]
+        } else {
+            vec![profile, path]
+        };
+        let before = s.doc.items().to_vec();
+        let msg = run(&mut s, Sections::Sweep);
+        assert_eq!(msg, "Sweep 1: Sketch 1 along Sketch 2");
+        let body = s.selection[0];
+        assert_eq!(s.doc.item(body).unwrap().kind, Kind::Sweep { profile, path });
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.items(), before);
+        assert!(s.doc.redo());
+        assert!(s.doc.item(body).is_some());
+    }
+}
+
+#[test]
+fn sweep_prefers_the_first_selected_profile_when_both_orders_build() {
+    let mut s = State::default();
+    let a = circle(&mut s, Plane::Xy, 2.);
+    let b = circle(&mut s, Plane::Yz, 2.);
+    for id in [a, b] {
+        lines(&mut s, id, [0.; 2], &[[0., 20.]]);
+    }
+    s.selection = vec![b, a];
+    assert_eq!(run(&mut s, Sections::Sweep), "Sweep 1: Sketch 2 along Sketch 1");
+    assert!(s.doc.undo());
+
+    // Both sketches still have a profile and a path, but only A's path will build.
+    let end = s
+        .doc
+        .sketch_geometry(b)
+        .unwrap()
+        .curves
+        .last()
+        .unwrap()
+        .1
+        .ends()
+        .unwrap()
+        .1;
+    s.doc
+        .sketch_add_path(
+            b,
+            [0., 20.],
+            &[
+                Segment::Line { to: [10., 20.] },
+                Segment::Line { to: [-10., 10.] },
+            ],
+            &[solid_model::DrawRelation::Shared(0, end)],
+        )
+        .unwrap();
+    s.selection = vec![a, b];
+    assert_eq!(run(&mut s, Sections::Sweep), "Sweep 1: Sketch 2 along Sketch 1");
+}
+
+fn refused(s: &mut State, command: Sections, reason: &str) {
+    let revision = s.doc.revision();
+    let before = s.doc.to_json();
+    let selection = s.selection.clone();
+    let message = run(s, command);
+    assert!(message.contains(reason), "expected {reason} in {message}");
+    assert_eq!(s.doc.to_json(), before);
+    assert_eq!(s.doc.revision(), revision);
+    assert_eq!(s.selection, selection);
+}
+
+#[test]
+fn missing_multiple_branched_crossing_and_sharp_paths_leave_the_sweep_inputs_untouched() {
+    for (paths, reason) in [
+        (vec![], "exactly one connected path"),
+        (
+            vec![vec![[0., 0.], [10., 0.]], vec![[20., 0.], [30., 0.]]],
+            "exactly one connected path",
+        ),
+        (vec![vec![[0., 0.], [20., 20.], [0., 20.], [20., 0.]]], "cross"),
+        (vec![vec![[0., 0.], [10., 0.], [0., 0.1]]], "corner"),
+        (vec![vec![[0., 0.], [10., 0.], [20., 0.]]], "branch"),
+    ] {
+        let mut s = State::default();
+        let profile = circle(&mut s, Plane::Yz, 2.);
+        let path = s.doc.add_sketch(Plane::Xy);
+        for points in paths {
+            lines(&mut s, path, points[0], &points[1..]);
+        }
+        if reason == "branch" {
+            s.doc
+                .sketch_add_path(
+                    path,
+                    [10., 0.],
+                    &[Segment::Line { to: [10., 20.] }],
+                    &[solid_model::DrawRelation::Shared(0, 2)],
+                )
+                .unwrap();
+        }
+        s.selection = vec![profile, path];
+        refused(&mut s, Sections::Sweep, reason);
+    }
+}
+
+#[test]
+fn sweep_rejects_missing_extra_duplicate_body_and_owned_inputs() {
+    let mut s = State::default();
+    let a = circle(&mut s, Plane::Yz, 2.);
+    let b = s.doc.add_sketch(Plane::Xy);
+    lines(&mut s, b, [0.; 2], &[[10., 0.]]);
+    let empty = s.doc.add_sketch(Plane::Xy);
+    s.selection = vec![b, empty];
+    refused(&mut s, Sections::Sweep, "closed outline");
+    let body = s.doc.extrude(a, 4.).unwrap();
+    let extra = circle(&mut s, Plane::Yz, 1.);
+    for ids in [
+        vec![],
+        vec![b],
+        vec![b, empty, extra],
+        vec![b, b],
+        vec![b, body],
+        vec![a, b],
+    ] {
+        s.selection = ids;
+        let reason = if s.selection.len() == 2 {
+            "Choose distinct root sketches"
+        } else {
+            "Select two root sketches"
+        };
+        refused(&mut s, Sections::Sweep, reason);
+    }
+}
+
+#[test]
+fn a_new_command_an_edit_or_a_selection_change_discards_a_pending_sweep() {
+    for change in 0..3 {
+        let mut s = State::default();
+        let a = circle(&mut s, Plane::Yz, 2.);
+        let b = s.doc.add_sketch(Plane::Xy);
+        lines(&mut s, b, [0.; 2], &[[20., 0.]]);
+        s.selection = vec![a, b];
+        let reply = build(s.section_job(Sections::Sweep).unwrap());
+        match change {
+            0 => {
+                let _ = s.section_job(Sections::Loft);
+            }
+            1 => s.doc.rename(a, "New profile"),
+            _ => s.selection.reverse(),
+        }
+        assert!(s.finish_section(reply).is_none());
+        assert_eq!(s.doc.roots().len(), 2);
+    }
+}
+
+#[test]
+fn loft_orders_three_sections_by_signed_distance_along_the_first_selected_normal_in_one_undo() {
+    for reversed_normal in [false, true] {
+        let mut s = State::default();
+        let mut ids = Vec::new();
+        for (x, z) in [(20., -40.), (0., 100.), (40., 3.)] {
+            let id = circle(&mut s, Plane::Xy, 4.);
+            s.doc.set_position(id, [x, 0., z]);
+            s.doc.set_rotation(
+                id,
+                [
+                    0.,
+                    if reversed_normal && ids.is_empty() {
+                        -90.
+                    } else {
+                        90.
+                    },
+                    0.,
+                ],
+            );
+            ids.push(id);
+        }
+        let [middle, low, high] = ids[..] else {
+            unreachable!()
+        };
+        s.selection = vec![middle, high, low];
+        let order = if reversed_normal {
+            [high, middle, low]
+        } else {
+            [low, middle, high]
+        };
+        let before = s.doc.items().to_vec();
+        let expected = if reversed_normal {
+            "Sketch 3, Sketch 1, Sketch 2"
+        } else {
+            "Sketch 2, Sketch 1, Sketch 3"
+        };
+        assert_eq!(
+            run(&mut s, Sections::Loft),
+            format!("Loft 1: 3 sections: {expected}")
+        );
+        assert_eq!(
+            s.doc
+                .inputs_of(s.selection[0])
+                .iter()
+                .map(|i| i.id)
+                .collect::<Vec<_>>(),
+            order
+        );
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.items(), before);
+    }
+}
+
+#[test]
+fn a_loft_refuses_coincident_tilted_empty_multiple_nested_and_repeated_sections_without_an_edit() {
+    let mut s = State::default();
+    let a = circle(&mut s, Plane::Xy, 2.);
+    let b = circle(&mut s, Plane::Xy, 4.);
+    s.selection = vec![a];
+    refused(&mut s, Sections::Loft, "at least two");
+    s.selection = vec![a, b];
+    refused(&mut s, Sections::Loft, "same plane");
+    s.doc.set_position(b, [0., 0., 40.]);
+    s.doc.set_rotation(b, [5., 0., 0.]);
+    refused(&mut s, Sections::Loft, "parallel");
+    s.doc.set_rotation(b, [0.; 3]);
+    s.doc
+        .sketch_add(
+            b,
+            Outline::Circle {
+                center: [12., 0.],
+                radius: 1.,
+            },
+        )
+        .unwrap();
+    refused(&mut s, Sections::Loft, "one closed outline");
+    let empty = s.doc.add_sketch(Plane::Xy);
+    s.selection = vec![a, empty];
+    refused(&mut s, Sections::Loft, "one closed outline");
+    s.doc.extrude(a, 5.).unwrap();
+    s.selection = vec![b, a];
+    refused(&mut s, Sections::Loft, "root sketches");
+    s.selection = vec![b, b];
+    refused(&mut s, Sections::Loft, "root sketches");
+}
+
+#[test]
+fn section_properties_name_the_live_inputs_show_the_mesh_measure_and_draw_the_owned_sketches() {
+    for command in [Sections::Sweep, Sections::Loft] {
+        let mut s = State::default();
+        let a = circle(&mut s, Plane::Xy, 2.);
+        let b = if command == Sections::Loft {
+            let b = circle(&mut s, Plane::Xy, 4.);
+            s.doc.set_position(b, [0., 0., 15.]);
+            b
+        } else {
+            let b = s.doc.add_sketch(Plane::Yz);
+            lines(&mut s, b, [0.; 2], &[[10., 0.]]);
+            b
+        };
+        s.selection = vec![a, b];
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.s = s;
+        app.document_changed(&mut cx);
+        press(
+            &mut cx,
+            &mut app,
+            if command == Sections::Loft {
+                ids!(loft)
+            } else {
+                ids!(sweep)
+            },
+        );
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while app.s.pending_sections.is_some() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "timed out waiting for {command:?}"
+            );
+            app.take_built(&mut cx);
+            std::thread::yield_now();
+        }
+        let body = app.s.selection[0];
+        assert!(app.s.sketch_look(a).is_some() && app.s.sketch_look(b).is_some());
+        app.s.doc.rename(a, "Rim");
+        app.document_changed(&mut cx);
+        let text = if command == Sections::Loft {
+            "2 sections: Rim, Sketch 2"
+        } else {
+            "Rim along Sketch 2"
+        };
+        assert_eq!(app.ui.label(&cx, ids!(size_heading)).text(), text);
+        assert_eq!(
+            app.ui.text_input(&cx, ids!(name)).text(),
+            format!("{command:?} 1")
+        );
+        assert!(app.ui.label(&cx, ids!(measure)).text().contains("mm3"));
+        for path in [ids!(pos_x), ids!(rot_x), ids!(colour_row)] {
+            assert!(app.ui.widget(&cx, path).visible());
+        }
+        assert_eq!(
+            app.s
+                .tree_rows()
+                .iter()
+                .map(|r| (r.id, r.depth))
+                .collect::<Vec<_>>(),
+            [(body, 0), (a, 1), (b, 1)]
+        );
+        assert!(app
+            .committed_sketches
+            .iter()
+            .any(|piece| piece.id == a && !piece.fill_indices.is_empty()));
+        if command == Sections::Sweep {
+            assert!(app.committed_sketches.iter().any(|piece| piece.id == b
+                && piece.look == solid_viewport::SketchLook::Guide
+                && !piece.lines.is_empty()
+                && piece.fill_indices.is_empty()));
+        }
+        app.pick_row(&mut cx, b, false, true);
+        assert_eq!(app.s.editor.as_ref().unwrap().id, b);
+        assert!(app.s.sketch_look(a).is_none() && app.s.sketch_look(b).is_some());
+    }
+}
+
+fn press(cx: &mut Cx, app: &mut App, path: &[LiveId]) {
+    let uid = app.ui.button(cx, path).widget_uid();
+    let actions = cx.capture_actions(|cx| cx.widget_action(uid, ButtonAction::Clicked(Default::default())));
+    app.handle_actions(cx, &actions);
+}
+
+#[test]
+fn sweep_and_loft_buttons_refuse_sketch_mode_and_exhausted_item_ids_before_starting() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    press(&mut cx, &mut app, ids!(sketch_front));
+    for path in [ids!(sweep), ids!(loft)] {
+        press(&mut cx, &mut app, path);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Finish the sketch first");
+    }
+    press(&mut cx, &mut app, ids!(finish_sketch));
+    let json = app
+        .s
+        .doc
+        .to_json()
+        .replace(r#""next_id": 2"#, r#""next_id": 9223372036854775806"#);
+    app.s.doc = Document::from_json(&json).unwrap();
+    assert_eq!(app.s.doc.remaining_item_ids(), 0);
+    for path in [ids!(sweep), ids!(loft)] {
+        press(&mut cx, &mut app, path);
+        assert_eq!(
+            app.ui.label(&cx, ids!(status)).text(),
+            "There are not enough item ids for this edit"
+        );
+    }
+}
+
+fn drawn_section(s: &mut State, plane: Plane, tool: SketchTool, start: [f64; 2], end: [f64; 2]) -> ItemId {
+    s.new_sketch(plane);
+    let e = s.editor.as_mut().unwrap();
+    e.drawing.choose(tool);
+    e.drawing.click(start, 0.1);
+    let done = e.drawing.click(end, 0.1);
+    assert!(e
+        .drawing
+        .commit(&mut s.doc, e.id, done)
+        .to_lowercase()
+        .contains("outline"));
+    s.finish_sketch();
+    s.selection[0]
+}
+
+fn volume(s: &State, id: ItemId) -> f64 {
+    MeshEngine::new()
+        .build(&s.doc.solid_of(id).unwrap())
+        .unwrap()
+        .volume
+}
+
+fn near(actual: f64, expected: f64) {
+    println!("Demo volume: {actual:.3} mm3 (expected {expected})");
+    assert!((actual - expected).abs() < 0.1, "{actual} vs {expected}");
+}
+
+#[test]
+fn the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_changes_the_handle() {
+    let mut s = State::default();
+    let rim = drawn_section(&mut s, Plane::Yz, SketchTool::Circle, [0., 0.], [2., 0.]);
+    s.new_sketch(Plane::Xy);
+    let path = s.selection[0];
+    let d = &mut s.editor.as_mut().unwrap().drawing;
+    d.choose(SketchTool::Path);
+    d.click([0., 0.], 0.1);
+    d.click([20., 0.], 0.1);
+    d.arc();
+    d.click([30., 10.], 0.1);
+    d.click([26., 2.], 0.1);
+    d.click([30., 30.], 0.1);
+    let done = d.close();
+    assert_eq!(
+        d.commit(&mut s.doc, path, done),
+        "Path added: 1 horizontal, 1 vertical, 2 tangent"
+    );
+    d.choose(SketchTool::Pick);
+    s.pick_sketch_at([30., 10.], 0.1, false);
+    s.constrain_picked(dimensions::Command::Fix);
+    s.pick_sketch_at([30., 20.], 0.1, false);
+    s.constrain_picked(dimensions::Command::Dimension);
+    let [dimensions::Pick::Label(length)] = s.editor.as_ref().unwrap().picked[..] else {
+        panic!("expected length")
+    };
+    assert_eq!(s.finish_sketch(), "Sketch 2: 1 path, no closed outline");
+    s.selection = vec![rim, path];
+    assert_eq!(run(&mut s, Sections::Sweep), "Sweep 1: Sketch 1 along Sketch 2");
+    let handle = s.selection[0];
+    near(volume(&s, handle), 699.3);
+
+    let square = drawn_section(&mut s, Plane::Xy, SketchTool::Rectangle, [-10., -10.], [10., 10.]);
+    let top = drawn_section(&mut s, Plane::Xy, SketchTool::Circle, [0., 0.], [4., 0.]);
+    apply_field(&mut s.doc, top, Field::Position(2), "40");
+    s.selection = vec![top, square];
+    assert_eq!(
+        run(&mut s, Sections::Loft),
+        "Loft 1: 2 sections: Sketch 3, Sketch 4"
+    );
+    near(volume(&s, s.selection[0]), 7332.9);
+
+    drawn_section(&mut s, Plane::Xy, SketchTool::Circle, [0., 0.], [10., 0.]);
+    s.make_feature(Feature::Extrude);
+    let boss = s.selection[0];
+    apply_field(&mut s.doc, boss, Field::Size(0), "20");
+    apply_field(&mut s.doc, boss, Field::Size(1), "5");
+    near(volume(&s, boss), 5240.3);
+
+    s.selection = vec![path];
+    s.edit_sketch();
+    apply_field(&mut s.doc, path, Field::Dimension(length), "30");
+    s.finish_sketch();
+    let rebuilt = volume(&s, handle);
+    println!("Handle after the path length edit: {rebuilt:.3} mm3");
+    assert!(
+        (rebuilt - 699.3 - 40. * std::f64::consts::PI).abs() < 0.5,
+        "{rebuilt}"
+    );
+    assert_eq!(s.doc.roots().len(), 3);
+}

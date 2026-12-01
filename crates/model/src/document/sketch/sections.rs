@@ -11,13 +11,15 @@ impl Document {
             rotation: item.rotation,
         })
     }
-    pub(in crate::document) fn section(&self, id: ItemId) -> Option<ProfileSection> {
+    /// Placed profile used by a feature or its worker preview.
+    pub fn section(&self, id: ItemId) -> Option<ProfileSection> {
         Some(ProfileSection {
             frame: self.sketch_frame(id)?,
             profile: self.profile_of(id)?,
         })
     }
-    pub(in crate::document) fn rail(&self, id: ItemId) -> Result<SweepPath, String> {
+    /// Single oriented path used by a sweep or its worker preview.
+    pub fn rail(&self, id: ItemId) -> Result<SweepPath, String> {
         let frame = self.sketch_frame(id).ok_or("Choose a path sketch.")?;
         self.sketch(id).unwrap().single_path(frame)
     }
