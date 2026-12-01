@@ -461,7 +461,9 @@ fn the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_ch
         run(&mut s, Sections::Loft),
         "Loft 1: 2 sections: Sketch 3, Sketch 4"
     );
-    near(volume(&s, s.selection[0]), 7332.9);
+    // The untwisted ruled surface: 7924.215 mm3 between a true circle and the square, a little
+    // less for the circle's 72-sided polygon.
+    near(volume(&s, s.selection[0]), 7922.1);
 
     drawn_section(&mut s, Plane::Xy, SketchTool::Circle, [0., 0.], [10., 0.]);
     s.make_feature(Feature::Extrude);

@@ -110,3 +110,35 @@ fn an_outward_draft_flares_while_a_sweep_preserves_a_profiles_hole() {
     };
     assert!((engine.build(&tube).unwrap().volume / (PI * 12. * 30.) - 1.).abs() < 0.003);
 }
+
+#[test]
+fn a_square_to_circle_loft_is_the_untwisted_ruled_surface_and_shades_smoothly() {
+    // A 20 mm square on Front and a radius 4 circle 40 mm in front of it. Matched at equal
+    // fractions of their perimeters from the point straight right of each middle, a corner of the
+    // square meets the circle at 45 degrees. The side is the ruled surface between them, whose
+    // volume is h / 3 (A + M + B) with M the mixed area of the matched outlines: 144.051 here,
+    // so 40 / 3 (400 + 144.051 + 16 pi) = 7924.215 for a true circle (a little less for the
+    // circle's polygon).
+    let mut top = section(Plane::Xy, vec![circle(4.)]);
+    top.frame.position = [0., 0., 40.];
+    let bottom = section(Plane::Xy, vec![Outline::Rect { center: [0.; 2], size: [20., 20.] }]);
+    let m = MeshEngine::new().build(&Solid::Loft { sections: vec![bottom, top] }).unwrap();
+    assert!((m.volume - 7924.215).abs() < 5., "{}", m.volume);
+    // The only sharp edges are the two rims and the square's corners fading up the side: no
+    // sawtooth of edges along the rulings.
+    let on_corner_ruling = |p: [f32; 3]| {
+        let t = f64::from(p[2]) / 40.;
+        let half = 10. * (1. - t) + 4. / 2_f64.sqrt() * t;
+        (f64::from(p[0]).abs() - half).abs() < 1e-3 && (f64::from(p[1]).abs() - half).abs() < 1e-3
+    };
+    for [a, b] in &m.edges {
+        let on_cap = |p: [f32; 3]| p[2].abs() < 1e-4 || (p[2] - 40.).abs() < 1e-4;
+        let cap_rim = on_cap(*a) && on_cap(*b) && (a[2] - b[2]).abs() < 1e-4;
+        assert!(cap_rim || (on_corner_ruling(*a) && on_corner_ruling(*b)), "sharp edge {a:?} to {b:?}");
+    }
+    // Bounds: the square at the bottom, the circle at the top.
+    for i in 0..2 {
+        assert!((m.min[i] + 10.).abs() < 1e-4 && (m.max[i] - 10.).abs() < 1e-4);
+    }
+    assert!(m.min[2].abs() < 1e-4 && (m.max[2] - 40.).abs() < 1e-4);
+}
