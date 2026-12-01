@@ -505,6 +505,29 @@ fn solved_points_and_curves_get_defined_active_and_picked_ink_without_losing_the
 }
 
 #[test]
+fn each_driving_dimension_adds_witnesses_or_arrowheads_without_adding_pickable_labels() {
+    let (mut s, id) = rectangle();
+    s.doc.sketch_add(id, Outline::Circle { center: [15., 15.], radius: 5. }).unwrap();
+    let sk = features::sketch(&s.doc, id).unwrap();
+    let mut g = s.doc.sketch_geometry(id).unwrap();
+    for (constraint, min_segments) in [
+        (Constraint::Length(1, 60.), 7),
+        (Constraint::Distance(1, 3, 72.111), 7),
+        (Constraint::DistanceToLine(5, 4, 15.), 7),
+        (Constraint::Radius(5, 5.), 4),
+        (Constraint::Angle(1, 2, 90.), 8),
+    ] {
+        g.constraints = vec![(1, constraint)];
+        let scene = display::compose(id, sk, &g, &s.doc.sketch_state(id).unwrap(), &[],
+            solid_viewport::math::IDENTITY, false);
+        assert_eq!(scene.labels.len(), 1);
+        let count: usize = scene.pieces.iter().filter(|s| s.look == solid_viewport::SketchLook::Guide)
+            .map(|s| s.lines.len()).sum();
+        assert!(count >= min_segments, "{constraint:?} only drew {count} segments");
+    }
+}
+
+#[test]
 fn dimension_labels_follow_the_length_radius_angle_and_distances_in_the_placed_plane() {
     use Constraint::*;
     let (mut s, id) = rectangle();
@@ -545,10 +568,15 @@ fn dimension_labels_follow_the_length_radius_angle_and_distances_in_the_placed_p
         .filter(|s| s.look == solid_viewport::SketchLook::Guide)
         .flat_map(|s| s.lines.iter().copied())
         .collect();
-    assert_eq!(
-        guides,
-        [[[0., 0., 0.], [60., 40., 0.]], [[15., 15., 0.], [0., 15., 0.]]]
-    );
+    // Each linear dimension keeps its two measured points as the witness starts.
+    // Length and radius each contribute their own strokes before the distances.
+    assert_eq!([guides[11][0], guides[12][0]], [[0., 0., 0.], [60., 40., 0.]]);
+    assert_eq!([guides[18][0], guides[19][0]], [[15., 15., 0.], [0., 15., 0.]]);
+    for at in [0, 11, 18] {
+        assert_eq!(guides[at + 2], [guides[at][1], guides[at + 1][1]]);
+        assert_eq!(guides[at + 3][0], guides[at][1]);
+        assert_eq!(guides[at + 5][0], guides[at + 1][1]);
+    }
 }
 
 #[test]

@@ -101,16 +101,16 @@ fn placed_face_hits_measure_signed_components_and_parallel_planes_independently_
     measured.pick(state.measurement_point(first).unwrap());
     assert_eq!(
         measured.pick(state.measurement_point(second).unwrap()),
-        "Distance 3.606 mm (dX 2, dY 3, dZ 0). Face angle 180°. Faces parallel, 2 mm apart"
+        "Distance 3.606 mm (dX 2, dY 3, dZ 0). 2 mm from the first point to the face. Face angle 180°. Faces parallel, 2 mm apart"
     );
     assert_eq!(measured.overlay().unwrap().1.text, "2 mm apart");
     let third = face(&state, b, [0., 0., 1.], [0., 0., 15.]);
     measured.pick(state.measurement_point(third).unwrap());
     assert_eq!(
         measured.pick(state.measurement_point(first).unwrap()),
-        "Distance 19.209 mm (dX -12, dY 0, dZ -15). Face angle 90°"
+        "Distance 19.209 mm (dX -12, dY 0, dZ -15). 12 mm from the first point to the face. Face angle 90°"
     );
-    assert_eq!(measured.overlay().unwrap().1.text, "19.209 mm");
+    assert_eq!(measured.overlay().unwrap().1.text, "12 mm");
 }
 
 #[test]
@@ -124,7 +124,7 @@ fn picks_on_the_same_plane_label_the_point_distance() {
         let mut measured = Measurement::default();
         measured.pick(state.measurement_point(first).unwrap());
         let status = measured.pick(state.measurement_point(second).unwrap());
-        assert_eq!(status, "Distance 5 mm (dX 3, dY 0, dZ 4). Face angle 0°. Faces parallel, 0 mm apart");
+        assert_eq!(status, "Distance 5 mm (dX 3, dY 0, dZ 4). 0 mm from the first point to the face. Face angle 0°. Faces parallel, 0 mm apart");
         assert_eq!(measured.overlay().unwrap().1.text, "5 mm");
     }
 }
@@ -149,7 +149,7 @@ fn oblique_faces_report_the_angle_between_their_normals_and_no_parallel_gap() {
     measured.pick(a);
     assert_eq!(
         measured.pick(b),
-        "Distance 1 mm (dX 1, dY 0, dZ 0). Face angle 60°"
+        "Distance 1 mm (dX 1, dY 0, dZ 0). 0.5 mm from the first point to the face. Face angle 60°"
     );
 }
 
@@ -401,4 +401,19 @@ fn fit_keeps_a_measurement_until_the_document_changes() {
     assert!(app.s.measurement.first_mark().is_some());
     app.command(&mut cx, Command::Redo);
     assert!(app.s.measurement.first_mark().is_none());
+}
+
+#[test]
+fn a_point_to_a_flat_face_reports_the_perpendicular_distance_and_preserves_point_distance() {
+    let mut measure = Measurement::default();
+    measure.pick(point([0., 12., 0.]));
+    let second = Endpoint {
+        face: Some(PlaneAt { point: [1., 0., 0.], normal: [0., 1., 0.] }),
+        ..point([5., 0., 0.])
+    };
+    assert_eq!(
+        measure.pick(second),
+        "Distance 13 mm (dX 5, dY -12, dZ 0). 12 mm from the first point to the face"
+    );
+    assert_eq!(measure.overlay().unwrap().1.text, "13 mm");
 }

@@ -97,6 +97,9 @@ script_mod! {
         }
     }
 
+    let ViewButton = Button{padding: theme.mspace_1{left: 3 right: 3}}
+    let ViewModeButton = ModeButton{padding: theme.mspace_1{left: 3 right: 3}}
+
     startup() do #(App::script_component(vm)){
         constraint_row: ButtonFlatter{width: Fill height: Fit align: Align{x: 0.0 y: 0.5}}
         ui: Root{
@@ -125,15 +128,18 @@ script_mod! {
                         duplicate := Button{text: "Duplicate"}
                         delete := Button{text: "Delete"}
                         Filler{}
-                        view_fit := Button{text: "Fit"}
-                        view_front := Button{text: "Front"}
-                        view_top := Button{text: "Top"}
-                        view_right := Button{text: "Right"}
-                        view_iso := Button{text: "Iso"}
-                        section_toggle := ModeButton{text: "Section"}
-                        display_shaded_edges := ModeButton{text: "Shaded Edges"}
-                        display_shaded := ModeButton{text: "Shaded"}
-                        display_wireframe := ModeButton{text: "Wireframe"}
+                        view_fit := ViewButton{text: "Fit"}
+                        view_front := ViewButton{text: "Front"}
+                        view_back := ViewButton{text: "Back"}
+                        view_top := ViewButton{text: "Top"}
+                        view_bottom := ViewButton{text: "Bottom"}
+                        view_right := ViewButton{text: "Right"}
+                        view_left := ViewButton{text: "Left"}
+                        view_iso := ViewButton{text: "Iso"}
+                        section_toggle := ViewModeButton{text: "Section"}
+                        display_shaded_edges := ViewModeButton{text: "Shaded Edges"}
+                        display_shaded := ViewModeButton{text: "Shaded"}
+                        display_wireframe := ViewModeButton{text: "Wireframe"}
                     }
                     feature_bar := SecondBar{
                         add_box := Button{text: "Box"}
@@ -204,6 +210,7 @@ script_mod! {
                         section_offset := TextInput{width: 90}
                         Label{text: "mm"}
                         section_flip := CheckBox{text: "Flip"}
+                        section_on_face := ModeButton{text: "On Face"}
                     }
                     Line{}
                     View{
@@ -930,6 +937,9 @@ impl App {
 
     /// Only visible roots with a preview can be drawn or picked.
     fn show_scene(&mut self, cx: &mut Cx) {
+        if self.s.editor.is_some() {
+            self.s.section.picking_face = false;
+        }
         let s = &self.s;
         let bodies = s.scene_bodies();
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
@@ -1807,8 +1817,11 @@ impl MatchEvent for App {
             (ids!(tool_rotate), Command::Tool(Tool::Rotate)),
             (ids!(tool_measure), Command::Tool(Tool::Measure)),
             (ids!(view_front), Command::View(StandardView::Front)),
+            (ids!(view_back), Command::View(StandardView::Back)),
             (ids!(view_top), Command::View(StandardView::Top)),
+            (ids!(view_bottom), Command::View(StandardView::Bottom)),
             (ids!(view_right), Command::View(StandardView::Right)),
+            (ids!(view_left), Command::View(StandardView::Left)),
             (ids!(view_iso), Command::View(StandardView::Isometric)),
             (ids!(section_toggle), Command::Section),
         ] {
@@ -1837,6 +1850,15 @@ impl MatchEvent for App {
         let mut events = viewport.actions(actions).into_iter().peekable();
         while let Some(action) = events.next() {
             match action {
+                ViewportAction::Pick { .. } if self.s.section_face_pending() => {
+                    if !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
+                        self.choose_section_face(cx, None);
+                    }
+                }
+                ViewportAction::PickPart { body, part, .. } if self.s.section_face_pending() => {
+                    self.choose_section_face(cx, Some((body, part)));
+                }
+                ViewportAction::SectionMoved { by } => self.move_section(cx, by),
                 ViewportAction::PickPart { body, part, point, .. } if self.s.measuring() => {
                     self.measure_click(cx, measurement::Hit { body, point, part: Some(part) });
                 }
@@ -2052,6 +2074,10 @@ impl AppMain for App {
             if !chord && !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code, key.modifiers.alt) {
                 return;
             }
+            if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.section_face_pending() {
+                self.cancel_section_face(cx);
+                return;
+            }
             if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.measuring() {
                 self.clear_measurement(cx);
                 return;
@@ -2104,6 +2130,24 @@ mod tests {
             App::script_from_value(vm, value)
         });
         (cx, app)
+    }
+
+    #[test]
+    fn back_bottom_and_left_are_available_on_the_standard_view_toolbar() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        for (id, name) in [
+            (ids!(view_back), "Back"),
+            (ids!(view_bottom), "Bottom"),
+            (ids!(view_left), "Left"),
+        ] {
+            let button = app.ui.button(&cx, id);
+            assert_eq!(button.text(), name);
+            let actions = cx.capture_actions(|cx| {
+                cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default()));
+            });
+            app.handle_actions(&mut cx, &actions);
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("{name} view"));
+        }
     }
 
     #[test]
@@ -2552,7 +2596,7 @@ mod tests {
         };
         assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
             "New", "Open", "Save", "Save As", "Export STL", "Undo", "Redo",
-            "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Top", "Right", "Iso", "Section",
+            "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Section",
             "Shaded Edges", "Shaded", "Wireframe",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(feature_bar))), [

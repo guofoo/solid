@@ -22,15 +22,27 @@ pub(super) struct Hit {
 }
 
 #[derive(Debug)]
-struct PlaneAt {
-    point: P3,
-    normal: P3,
+pub(super) struct PlaneAt {
+    pub(super) point: P3,
+    pub(super) normal: P3,
 }
 
 impl PlaneAt {
+    pub(super) fn from_face(matrix: &solid_viewport::math::M34, face: &solid_engine::FaceInfo) -> Option<Self> {
+        let normal = face.normal?;
+        Some(Self {
+            point: apply(matrix, face.middle),
+            normal: normalize(matrix.map(|row| dot([row[0], row[1], row[2]], normal))),
+        })
+    }
+
+    fn distance_from(&self, point: P3) -> f64 {
+        dot(sub(point, self.point), self.normal).abs()
+    }
+
     fn parallel_gap(&self, other: &Self) -> Option<f64> {
         (length(cross(self.normal, other.normal)) <= 1e-8)
-            .then(|| dot(sub(other.point, self.point), self.normal).abs())
+            .then(|| self.distance_from(other.point))
     }
 }
 
@@ -72,6 +84,10 @@ impl Measurement {
                 let [dx, dy, dz] = delta.map(show_number);
                 let distance = show_number(length(delta));
                 let mut text = format!("Distance {distance} mm (dX {dx}, dY {dy}, dZ {dz})");
+                if let Some(face) = &b.face {
+                    let square = show_number(face.distance_from(a.point));
+                    text.push_str(&format!(". {square} mm from the first point to the face"));
+                }
                 if let (Some(a), Some(b)) = (&a.face, &b.face) {
                     let sine = length(cross(a.normal, b.normal));
                     let degrees = sine.atan2(dot(a.normal, b.normal)).to_degrees();
@@ -98,14 +114,19 @@ impl Measurement {
         let delta = sub(b.point, a.point);
         let end = delta.map(|v| v as f32);
         let guide = guide_sketch(a.point, vec![[[0.; 3], end]], vec![[0.; 3], end]);
+        let text = match a.face.as_ref().zip(b.face.as_ref()) {
+            Some((first, second)) => match first.parallel_gap(second) {
+                Some(gap) if gap > 1e-8 => format!("{} mm apart", show_number(gap)),
+                Some(_) => format!("{} mm", show_number(length(delta))),
+                None => format!("{} mm", show_number(second.distance_from(a.point))),
+            },
+            None => format!("{} mm", show_number(length(delta))),
+        };
         let label = SceneLabel {
             id: 0,
             at: add(a.point, scale(delta, 0.5)),
             look: LabelLook::Dimension,
-            text: a.face.as_ref().zip(b.face.as_ref()).and_then(|(a, b)| a.parallel_gap(b))
-                .filter(|gap| *gap > 1e-8)
-                .map_or_else(|| format!("{} mm", show_number(length(delta))),
-                    |gap| format!("{} mm apart", show_number(gap))),
+            text,
             clear_of: Some([a.point, b.point]),
         };
         Some((guide, label))
@@ -168,12 +189,7 @@ impl State {
                     .face_info
                     .get(i as usize)
                     .ok_or("Pick the face again")?;
-                if let Some(normal) = face.normal {
-                    point.face = Some(PlaneAt {
-                        point: apply(&matrix, face.middle),
-                        normal: normalize(matrix.map(|row| dot([row[0], row[1], row[2]], normal))),
-                    });
-                }
+                point.face = PlaneAt::from_face(&matrix, face);
             }
             Some(Part::Edge(i)) => {
                 let edge = mesh
