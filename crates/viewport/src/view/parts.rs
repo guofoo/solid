@@ -84,12 +84,12 @@ impl State {
 }
 
 #[derive(Debug, PartialEq)]
-enum PartGeometry {
+pub(super) enum PartGeometry {
     Face(Vec<[u32; 3]>),
     Edge(Vec<[[f32; 3]; 2]>),
 }
 
-fn part_geometry(mesh: &MeshData, part: Part) -> Option<PartGeometry> {
+pub(super) fn part_geometry(mesh: &MeshData, part: Part) -> Option<PartGeometry> {
     match part {
         Part::Face(face) => {
             let tris: Vec<_> = mesh
@@ -137,29 +137,28 @@ fn face_outline(mesh: &MeshData, tris: &[[u32; 3]]) -> Vec<[[f32; 3]; 2]> {
 
 impl PartGeometry {
     /// The fill or line geometry, and for a face its outline.
-    fn upload(self, cx: &mut Cx, mesh: &MeshData) -> (Geometry, Option<Geometry>) {
+    pub(super) fn buffers(self, mesh: &MeshData) -> (Buffers, Option<Buffers>) {
         match self {
             Self::Face(tris) => {
                 let outline = face_outline(mesh, &tris);
                 let indices = (0..(tris.len() * 3) as u32).collect();
                 let positions = tris.iter().flatten().map(|&i| mesh.positions[i as usize]);
-                let fill = sketch::fill_geometry(cx, positions, indices);
-                (fill, (!outline.is_empty()).then(|| line_geometry(cx, &outline)))
+                ((indices, sketch::fill_vertices(positions)), (!outline.is_empty()).then(|| line_buffers(&outline)))
             }
-            Self::Edge(lines) => (line_geometry(cx, &lines), None),
+            Self::Edge(lines) => (line_buffers(&lines), None),
         }
     }
 }
 
 pub(super) struct PartOverlay {
-    body_index: usize,
-    body_id: u64,
-    mesh: Arc<MeshData>,
-    part: Part,
-    picked: bool,
-    geometry: Option<Geometry>,
+    pub(super) body_index: usize,
+    pub(super) body_id: u64,
+    pub(super) mesh: Arc<MeshData>,
+    pub(super) part: Part,
+    pub(super) picked: bool,
+    pub(super) geometry: Option<Geometry>,
     /// A face's outline.
-    outline: Option<Geometry>,
+    pub(super) outline: Option<Geometry>,
 }
 
 impl State {
@@ -210,8 +209,8 @@ impl State {
             let (body_index, mesh) = shown[&body_id];
             let (geometry, outline) = match old.remove(&(body_id, part)) {
                 Some(old) if Arc::ptr_eq(mesh, &old.mesh) => (old.geometry, old.outline),
-                _ => match part_geometry(mesh, part).map(|data| data.upload(cx, mesh)) {
-                    Some((g, outline)) => (Some(g), outline),
+                _ => match part_geometry(mesh, part).map(|data| data.buffers(mesh)) {
+                    Some((g, outline)) => (Some(upload_buffers(cx, g)), outline.map(|b| upload_buffers(cx, b))),
                     None => (None, None),
                 },
             };

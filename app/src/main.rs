@@ -22,6 +22,7 @@ mod object_list;
 mod parts;
 mod patterns;
 use parts::PickedPart;
+mod replacement;
 mod rotate;
 mod sections;
 mod sketch_tools;
@@ -454,6 +455,7 @@ struct State {
     hole_inputs: HashMap<ItemId, Arc<Mesh>>,
     shown_hole_face: Option<finish::HoleFace>,
     nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
+    sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
     /// Added or duplicated items awaiting their first build and visibility check.
@@ -671,6 +673,7 @@ impl Default for State {
             hole_inputs: HashMap::new(),
             shown_hole_face: None,
             nested_measures: HashMap::new(),
+            sketch_readout: Default::default(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
             added: Vec::new(),
@@ -699,6 +702,8 @@ pub struct App {
     committed_sketches: Vec<solid_viewport::SceneSketch>,
     #[rust]
     sketch_frame: Option<(ItemId, solid_viewport::SketchPlane)>,
+    #[rust]
+    replacements: Option<replacement::Mailbox>,
     #[rust]
     builds_waiting_for_release: bool,
     #[rust]
@@ -879,7 +884,12 @@ fn build_worker() -> Worker {
     Worker::new(Box::new(MeshEngine::for_command()), Box::new(SignalToUI::set_ui_signal))
 }
 
+#[cfg(test)]
+thread_local! { static VIEW_MESH_BUILDS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+
 fn view_mesh(mesh: &Mesh) -> MeshData {
+    #[cfg(test)]
+    VIEW_MESH_BUILDS.with(|n| n.set(n.get() + 1));
     MeshData {
         positions: mesh.positions.clone(),
         normals: mesh.normals.clone(),
@@ -1109,6 +1119,10 @@ impl App {
         let previous_selection = self.s.selection.clone();
         let mut failures = Vec::new();
         let mut changed = false;
+        let mut scene_changed = false;
+        while let Some(ready) = self.replacements.as_ref().and_then(|m| m.ready.try_recv().ok()) {
+            scene_changed |= self.publish_replacement(cx, ready, &mut failures);
+        }
         while let Some((built, final_answer)) = self.s.worker.as_ref().and_then(DisplayWorker::poll) {
             let Some(built) = self.s.current_result(built) else { continue };
             let mut ready = Vec::new();
@@ -1122,12 +1136,20 @@ impl App {
             });
             self.ui.solid_viewport(cx, ids!(viewport)).frame_additions(ready);
             for (id, result) in built.bodies {
-                if final_answer { self.s.root_builds.finish(id); }
+                if final_answer {
+                    if let Ok(mesh) = &result {
+                        if self.s.bodies.get(&id).is_some_and(|b| b.current && !Arc::ptr_eq(&b.mesh, mesh)) {
+                            self.queue_replacement(cx, id, mesh.clone());
+                            continue;
+                        }
+                    }
+                    self.s.root_builds.finish(id);
+                }
                 failures.extend(self.s.accept_body(id, result));
+                scene_changed = true;
             }
-            self.show_scene(cx);
-            changed = true;
         }
+        if scene_changed { self.show_scene(cx); changed = true; }
         while let Some((built, final_answer)) = self.s.nested_worker.as_ref().and_then(DisplayWorker::poll) {
             if built.revision == self.s.nested_builds.revision {
                 for (id, result) in built.bodies {

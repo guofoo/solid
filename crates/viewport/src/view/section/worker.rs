@@ -3,7 +3,7 @@ use super::*;
 
 type Buffers = (Vec<u32>, Vec<f32>);
 
-pub(super) struct PreparedCut {
+pub(in crate::view) struct PreparedCut {
     plane: Plane,
     triangles: Vec<[V3; 3]>,
     bounds: [V3; 2],
@@ -12,7 +12,7 @@ pub(super) struct PreparedCut {
 }
 
 impl PreparedCut {
-    pub(super) fn new(body: &SceneBody, plane: Plane) -> Self {
+    pub(in crate::view) fn new(body: &SceneBody, plane: Plane) -> Self {
         let triangles = cap_triangles(&body.mesh, plane);
         let mut bounds = [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]];
         let vertices = sketch::fill_vertices(triangles.iter().flatten().map(|p| {
@@ -32,7 +32,7 @@ impl PreparedCut {
         Self { plane, triangles, bounds, fill, outline }
     }
 
-    pub(super) fn install(self, cx: &mut Cx, body: &SceneBody) -> BodySection {
+    pub(in crate::view) fn install(self, cx: &mut Cx, body: &SceneBody) -> BodySection {
         let mut upload = |(indices, vertices): Buffers| (!indices.is_empty()).then(|| {
             let geometry = Geometry::new(cx);
             geometry.update(cx, indices, vertices);
@@ -51,17 +51,29 @@ pub(super) struct Frame {
     pub cuts: Vec<PreparedCut>,
 }
 
+enum Work {
+    Offset(Arc<[SceneBody]>, Section),
+    Replacement(Box<dyn FnOnce() + Send>),
+}
+
 pub(in super::super) struct SectionWorker {
-    requests: mpsc::Sender<(Arc<[SceneBody]>, Section)>,
+    requests: mpsc::Sender<Work>,
     ready: mpsc::Receiver<Frame>,
 }
 
 impl SectionWorker {
-    pub(super) fn new() -> Self {
-        let (requests, jobs) = mpsc::channel::<(Arc<[SceneBody]>, Section)>();
+    pub(in crate::view) fn new() -> Self {
+        let (requests, jobs) = mpsc::channel::<Work>();
         let (done, ready) = mpsc::channel();
         std::thread::spawn(move || while let Ok(first) = jobs.recv() {
-            let (scene, section) = jobs.try_iter().last().unwrap_or(first);
+            let mut offset = None;
+            for job in std::iter::once(first).chain(jobs.try_iter()) {
+                match job {
+                    Work::Offset(scene, plane) => offset = Some((scene, plane)),
+                    Work::Replacement(build) => build(),
+                }
+            }
+            let Some((scene, section)) = offset else { continue };
             let cuts = scene.iter().map(|b| PreparedCut::new(b, section.local(&b.matrix))).collect();
             if done.send(Frame { scene, section, cuts }).is_err() { break; }
             SignalToUI::set_ui_signal();
@@ -69,8 +81,12 @@ impl SectionWorker {
         Self { requests, ready }
     }
 
-    pub(super) fn request(&self, scene: Arc<[SceneBody]>, section: Section) {
-        let _ = self.requests.send((scene, section));
+    pub(in crate::view) fn prepare(&self, job: impl FnOnce() + Send + 'static) {
+        self.requests.send(Work::Replacement(Box::new(job))).expect("section worker stopped");
+    }
+
+    pub(in crate::view) fn request(&self, scene: Arc<[SceneBody]>, section: Section) {
+        let _ = self.requests.send(Work::Offset(scene, section));
     }
 
     pub(super) fn latest(&self, scene: &Arc<[SceneBody]>) -> Option<Frame> {

@@ -5,7 +5,7 @@ use makepad_widgets::makepad_platform::thread::SignalToUI;
 
 mod worker;
 pub(super) use worker::SectionWorker;
-use worker::PreparedCut;
+pub(super) use worker::PreparedCut;
 
 /// Everything on the side the normal points to is cut away.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -258,7 +258,7 @@ impl State {
         self.center_section(section);
     }
 
-    fn center_section(&mut self, section: Section) {
+    pub(super) fn center_section(&mut self, section: Section) {
         let mut low = [f64::INFINITY; 3];
         let mut high = [f64::NEG_INFINITY; 3];
         for cut in self.sections.values() {

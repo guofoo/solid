@@ -13,7 +13,7 @@ pub(super) struct PickedPart {
 
 pub(super) struct ReboundPicks {
     pub before: Vec<PickedPart>,
-    after: Vec<Option<Part>>,
+    pub after: Vec<Option<Part>>,
 }
 
 impl ReboundPicks {
@@ -324,6 +324,7 @@ mod replacements {
             PickedPart { body: id, part: Part::Edge(edge.0 as u32), point: edge.1.middle, normal: [0.; 3] },
         ];
         let mut times = Vec::new();
+        let mut elapsed = Vec::new();
         for _ in 0..15 {
             app.s.picks.clear();
             app.s.accept_body(id, Ok(preview.clone()));
@@ -331,14 +332,21 @@ mod replacements {
             if app.s.view_section().is_none() { app.s.toggle_section(); }
             app.show_scene(&mut cx);
             let start = std::time::Instant::now();
-            app.s.accept_body(id, Ok(exact.clone()));
+            app.queue_replacement(&cx, id, exact.clone());
+            let submit = start.elapsed();
+            let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(std::time::Duration::from_secs(10)).unwrap();
+            let commit = std::time::Instant::now();
+            assert!(app.publish_replacement(&mut cx, ready, &mut Vec::new()));
             app.show_scene(&mut cx);
             app.refresh_measure(&mut cx);
             app.refresh_pick_labels(&mut cx);
-            times.push(start.elapsed().as_micros());
+            times.push((submit + commit.elapsed()).as_micros());
+            elapsed.push(start.elapsed().as_micros());
             assert_eq!(app.s.picks.len(), 2);
         }
         times.sort_unstable();
+        elapsed.sort_unstable();
+        eprintln!("including worker wait: {} us median", elapsed[7]);
         eprintln!("bracket: {} triangles, median {} us, samples {:?}", exact.indices.len()/3, times[7], times);
     }
 }
@@ -358,6 +366,7 @@ fn a_completed_refinement_waits_for_release_before_changing_the_drag_pivot_or_me
     assert!(!preview.exact);
     wake.recv_timeout(Duration::from_secs(10)).unwrap();
     app.s.selection = vec![id];
+    let ui_builds = VIEW_MESH_BUILDS.with(|n| n.get());
     app.s.drag_begin();
     app.take_built(&mut cx);
     assert!(Arc::ptr_eq(&preview, &app.s.bodies[&id].mesh));
@@ -368,6 +377,7 @@ fn a_completed_refinement_waits_for_release_before_changing_the_drag_pivot_or_me
         app.take_built(&mut cx);
         std::thread::yield_now();
     }
+    assert_eq!(VIEW_MESH_BUILDS.with(|n| n.get()), ui_builds, "replacement mesh prepared on the UI thread");
 }
 
 #[cfg(test)]

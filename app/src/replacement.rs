@@ -1,0 +1,99 @@
+//! Publish a replacement body, its part identities and its cut in the same UI update.
+use super::*;
+use parts::ReboundPicks;
+use solid_viewport::{math::M34, view::PreparedBody, Section};
+use std::sync::mpsc;
+
+pub(super) struct Mailbox {
+    send: mpsc::Sender<Replacement>,
+    pub ready: mpsc::Receiver<Replacement>,
+}
+
+struct Request {
+    revision: u64,
+    id: ItemId,
+    previous: Arc<Mesh>,
+    mesh: Arc<Mesh>,
+    matrix: M34,
+    color: [u8; 3],
+    section: Option<Section>,
+    picks: Vec<PickedPart>,
+}
+
+pub(super) struct Replacement {
+    revision: u64,
+    previous: Arc<Mesh>,
+    mesh: Arc<Mesh>,
+    body: SceneBody,
+    section: Option<Section>,
+    rebound: ReboundPicks,
+    buffers: PreparedBody,
+}
+
+impl Request {
+    fn prepare(self) -> Replacement {
+        let rebound = ReboundPicks::new(self.picks, &self.mesh);
+        let body = SceneBody {
+            id: self.id, matrix: self.matrix, color: self.color, mesh: Arc::new(view_mesh(&self.mesh)),
+        };
+        let buffers = PreparedBody::new(&body, rebound.after.iter().flatten().copied(), self.section);
+        Replacement { revision: self.revision, previous: self.previous, mesh: self.mesh, body, section: self.section, rebound, buffers }
+    }
+}
+
+impl State {
+    pub(super) fn install_body(&mut self, id: ItemId, mesh: Arc<Mesh>, view: Arc<MeshData>, rebound: Option<ReboundPicks>) -> Option<String> {
+        let picks = if let Some(rebound) = rebound { rebound.apply(self, id) } else {
+            self.picks.retain(|p| p.body != id);
+            None
+        };
+        self.bodies.insert(id, BuiltBody { current: true, mesh, view });
+        self.failures.remove(&id);
+        match (picks, self.clear_body_measurement(id, false)) {
+            (Some(a), Some(b)) => Some(format!("{a}. {b}")),
+            (a, b) => a.or(b),
+        }
+    }
+}
+
+impl App {
+    pub(super) fn queue_replacement(&mut self, cx: &Cx, id: ItemId, mesh: Arc<Mesh>) {
+        let Some(item) = self.s.doc.item(id) else { return };
+        let request = Request {
+            revision: self.s.root_builds.revision, id,
+            previous: self.s.bodies[&id].mesh.clone(), mesh,
+            matrix: solid_engine::placement_matrix(item.position, item.rotation), color: item.color,
+            section: self.s.view_section(), picks: self.s.picks.iter().copied().filter(|p| p.body == id).collect(),
+        };
+        let mailbox = self.replacements.get_or_insert_with(|| {
+            let (send, ready) = mpsc::channel();
+            Mailbox { send, ready }
+        });
+        let send = mailbox.send.clone();
+        self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
+            if send.send(request.prepare()).is_ok() { SignalToUI::set_ui_signal(); }
+        });
+    }
+
+    pub(super) fn publish_replacement(&mut self, cx: &mut Cx, ready: Replacement, notices: &mut Vec<String>) -> bool {
+        let id = ready.body.id;
+        if ready.revision != self.s.root_builds.revision
+            || !self.s.bodies.get(&id).is_some_and(|b| b.current && Arc::ptr_eq(&ready.previous, &b.mesh)) {
+            return false;
+        }
+        let Some(item) = self.s.doc.item(id) else { return false };
+        if solid_engine::placement_matrix(item.position, item.rotation) != ready.body.matrix
+            || self.s.view_section() != ready.section
+            || !self.s.picks.iter().filter(|p| p.body == id).eq(&ready.rebound.before) {
+            self.queue_replacement(cx, id, ready.mesh);
+            return false;
+        }
+        let mut body = ready.body;
+        body.color = item.color;
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        notices.extend(self.s.install_body(id, ready.mesh, body.mesh.clone(), Some(ready.rebound)));
+        viewport.install_replacement(cx, body, ready.buffers);
+        self.s.root_builds.finish(id);
+        true
+    }
+}

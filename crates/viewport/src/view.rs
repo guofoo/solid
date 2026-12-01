@@ -15,6 +15,8 @@ mod labels;
 pub use labels::{LabelLook, SceneLabel};
 mod section;
 pub use section::{Display, Section};
+mod replacement;
+pub use replacement::PreparedBody;
 mod parts;
 pub use parts::Part;
 use parts::{PartHit, PartOverlay};
@@ -556,12 +558,22 @@ impl ScriptHook for SolidViewport {
 
 /// The buffers of a body's faces: position (w = 1) and normal (w = 0) per vertex.
 fn face_geometry(cx: &mut Cx, mesh: &MeshData) -> Geometry {
+    upload_buffers(cx, face_buffers(mesh))
+}
+
+type Buffers = (Vec<u32>, Vec<f32>);
+
+fn face_buffers(mesh: &MeshData) -> Buffers {
     let mut vertices = Vec::with_capacity(mesh.positions.len() * 8);
     for (p, n) in mesh.positions.iter().zip(&mesh.normals) {
         vertices.extend_from_slice(&[p[0], p[1], p[2], 1.0, n[0], n[1], n[2], 0.0]);
     }
+    (mesh.indices.clone(), vertices)
+}
+
+fn upload_buffers(cx: &mut Cx, (indices, vertices): Buffers) -> Geometry {
     let geometry = Geometry::new(cx);
-    geometry.update(cx, mesh.indices.clone(), vertices);
+    geometry.update(cx, indices, vertices);
     geometry
 }
 
