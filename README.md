@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-01): v0.10.1 is the latest** (tags `v0.1` to `v0.5`, `v0.7` to `v0.10`, with fix releases `v0.1.1`, `v0.4.1`, `v0.7.1`, `v0.10.1`). v0.6 "Exact" waits for the owner's kernel decision.
+**Status (2026-12-01): v0.10.2 is the latest** (tags `v0.1` to `v0.5`, `v0.7` to `v0.10`, with fix releases `v0.1.1`, `v0.4.1`, `v0.7.1`, `v0.10.1`, `v0.10.2`). v0.6 "Exact" waits for the owner's kernel decision.
 ## What it does today
 
 - **Solids**: box, cylinder, sphere, cone, torus. Move, rotate and resize with handles or typed

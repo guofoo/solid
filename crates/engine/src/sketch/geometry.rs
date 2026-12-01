@@ -173,3 +173,18 @@ impl SketchGeometry {
         Ok(lines)
     }
 }
+
+impl super::Profile {
+    /// Test committed outline boundaries without tessellating or building a body.
+    pub fn check_buildable_outlines(&self) -> Result<(), BuildError> {
+        if self.outlines.is_empty() {
+            return Err(BuildError::new("The sketch has no closed outline."));
+        }
+        for outline in &self.outlines {
+            if outline.retraces(&|| false)? {
+                return Err(BuildError::new("Two sides of the outline overlap."));
+            }
+        }
+        self.check_outline_overlap(&|| false)
+    }
+}
