@@ -855,3 +855,30 @@ fn reopening_an_edited_failed_row_restores_its_last_successful_row_and_keeps_the
     rebuild(&mut s, &mut engine);
     assert_eq!(s.bodies[&row].mesh.volume, good, "undo restores the same failed state and preview");
 }
+
+#[test]
+fn mirror_repeats_every_hole_of_a_row_on_a_straddling_plate_and_copies_a_half_part() {
+    use solid_engine::FacePick;
+    for x in [0., 50.] {
+        let mut s = State::default();
+        let plate = s.doc.add(ShapeKind::Box);
+        let hole = s.doc.hole(plate, 2., None, FacePick { point: [-9.,10.,3.], normal: [0.,1.,0.] }).unwrap();
+        let row = s.doc.pattern(hole, PatternKind::Linear { axis: Axis::Z, spacing: 4., count: 2 }).unwrap();
+        s.doc.set_position(row, [x, 0., 0.]);
+        s.selection = vec![row];
+        let (mirror, message) = create(&mut s, PatternTool::Mirror);
+        assert_eq!(s.doc.item(mirror).unwrap().kind.whole_body(), Some(x != 0.), "{message}");
+        assert!(message.contains("Whole body"), "{message}");
+        if x == 0. {
+            let Some(Solid::Holes { picks, .. }) = s.doc.solid_of(mirror) else { panic!("lost the row's bores") };
+            assert_eq!(picks.len(), 4);
+            for x in [-9., 9.] { for z in [3., 7.] {
+                assert!(picks.iter().any(|p| p.point == [x, 20., z]), "{picks:?}");
+            }}
+            assert!(s.doc.set_whole_body(mirror, true));
+            assert!(s.doc.undo());
+            assert!(s.doc.set_suppressed(hole, true));
+            assert!(MeshEngine::new().build(&s.doc.solid_of(mirror).unwrap()).is_ok());
+        }
+    }
+}

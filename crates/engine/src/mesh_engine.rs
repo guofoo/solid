@@ -353,8 +353,8 @@ fn lower(
             }
             let entries = match solid {
                 Solid::Hole { at, .. } => std::slice::from_ref(at),
-                Solid::Holes { picks, .. } if (1..=200).contains(&picks.len()) => picks,
-                _ => return Err(BuildError::new("A hole pattern needs 1 to 200 entries.")),
+                Solid::Holes { picks, .. } if (1..=4096).contains(&picks.len()) => picks,
+                _ => return Err(BuildError::new("A hole pattern needs 1 to 4096 entries.")),
             };
             let source = lower(graph, body, engine, stop, picks)?;
             let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;

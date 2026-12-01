@@ -145,11 +145,11 @@ pub(super) fn mirror_bounds(source: [P3; 2], plane: Plane3, offset: f64, keep: b
 
 impl Kind {
     pub fn repeatable(&self) -> bool {
-        matches!(self, Self::Hole { .. } | Self::Combine { mode: CombineMode::Union | CombineMode::Cut, .. })
+        self.whole_body() == Some(false) || matches!(self, Self::Hole { .. } | Self::Combine { mode: CombineMode::Union | CombineMode::Cut, .. })
     }
 
     pub fn default_whole_pattern(&self) -> bool {
-        !matches!(self, Self::Hole { .. } | Self::Combine { mode: CombineMode::Cut, .. })
+        self.whole_body() != Some(false) && !matches!(self, Self::Hole { .. } | Self::Combine { mode: CombineMode::Cut, .. })
     }
 
     pub fn whole_body(&self) -> Option<bool> {
@@ -179,27 +179,40 @@ impl Kind {
                 tools: tools.into_iter().map(|tool| self.modified_solid(Box::new(input.place(tool))))
                     .collect::<Option<_>>()?,
             }),
-            Solid::Hole { solid, diameter, depth, at } => {
-                let seed = placed_pick(at, input.position, input.rotation);
-                let picks = match *self {
-                    Self::Pattern { pattern, .. } => (0..pattern.count()).map(|i| {
-                        let (position, rotation) = pattern.step().placement(i);
-                        placed_pick(seed, position, rotation)
-                    }).collect(),
-                    Self::Mirror { plane, offset, keep, .. } => {
-                        let axis = match plane { Plane3::Yz => 0, Plane3::Xz => 1, Plane3::Xy => 2 };
-                        let mut reflected = seed;
-                        reflected.point[axis] = 2. * offset - seed.point[axis];
-                        reflected.normal[axis] *= -1.;
-                        if keep { vec![seed, reflected] } else { vec![reflected] }
-                    }
-                    _ => return None,
-                };
-                Some(Solid::Holes { solid: Box::new(input.place(*solid)), diameter, depth, seed, picks })
-            }
+            Solid::Hole { solid, diameter, depth, at } => self.repeat_holes(input, *solid, diameter, depth, at, &[at]),
+            Solid::Holes { solid, diameter, depth, seed, picks } =>
+                self.repeat_holes(input, *solid, diameter, depth, seed, &picks),
+            // A suppressed seed or intermediate row passes the placed input through.
+            passthrough @ Solid::Placed { .. } if input.kind.whole_body() == Some(false) => Some(input.place(passthrough)),
+            error @ Solid::Invalid(_) => Some(error),
             _ => None,
         }
     }
+    fn repeat_holes(&self, input: &Item, body: Solid, diameter: f64, depth: Option<f64>, seed: FacePick, entries: &[FacePick]) -> Option<Solid> {
+        let place = |p| placed_pick(p, input.position, input.rotation);
+        let mut picks = Vec::new();
+        match *self {
+            Self::Pattern { pattern, .. } => {
+                for i in 0..pattern.count() {
+                    let (p, r) = pattern.step().placement(i);
+                    picks.extend(entries.iter().map(|&at| placed_pick(place(at), p, r)));
+                }
+            }
+            Self::Mirror { plane, offset, keep, .. } => {
+                let axis = match plane { Plane3::Yz => 0, Plane3::Xz => 1, Plane3::Xy => 2 };
+                if keep { picks.extend(entries.iter().copied().map(place)); }
+                picks.extend(entries.iter().map(|&at| {
+                    let mut at = place(at);
+                    at.point[axis] = 2. * offset - at.point[axis];
+                    at.normal[axis] *= -1.;
+                    at
+                }));
+            }
+            _ => return None,
+        }
+        Some(Solid::Holes { solid: Box::new(input.place(body)), diameter, depth, seed: place(seed), picks })
+    }
+
 }
 
 fn placed_pick(at: FacePick, position: P3, rotation: P3) -> FacePick {
@@ -334,13 +347,18 @@ impl Document {
         offset: f64,
         keep: bool,
     ) -> Option<ItemId> {
+        self.mirror_with_mode(body, plane, offset, keep, true)
+    }
+
+    pub fn mirror_with_mode(&mut self, body: ItemId, plane: Plane3, offset: f64, keep: bool, whole_body: bool) -> Option<ItemId> {
+        if !whole_body && !self.item(body)?.kind.repeatable() { return None; }
         self.check_copy_count(body, if keep { 2 } else { 1 }, true).ok()?;
         self.modify(
             body,
             "Mirror",
             Kind::Mirror {
                 source: body,
-                whole_body: true,
+                whole_body,
                 plane,
                 offset,
                 keep,
