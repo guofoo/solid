@@ -35,7 +35,7 @@ enum Creation {
 
 impl Creation {
     fn from_source(tool: PatternTool, item: &Item, mesh: &Mesh) -> Self {
-        // The worker built the source with its rotation and without its translation.
+        // For whole-body copies the measured mesh includes rotation only. Feature rows use its width.
         let min = mesh.min.map(f64::from);
         let max = mesh.max.map(f64::from);
         match tool {
@@ -228,20 +228,25 @@ impl State {
                 };
                 self.selection = vec![id];
                 self.picks.clear();
-                if let Some(mesh) = fallback { self.accept_body(id, Ok(mesh)); }
+                if result.is_err() {
+                    if let Some(mesh) = fallback { self.accept_body(id, Ok(mesh)); }
+                }
                 let failure = self.accept_body(id, result);
+                if let Some(error) = failure {
+                    return Some(Progress::Status(format!("{}. Tick Whole body to copy the part", error.trim_end_matches('.'))));
+                }
                 let feature = self.doc.item(id)?;
                 let mut message = creation.status(&feature.name, &source);
                 if let Some(base) = base {
                     if feature.kind.whole_body() == Some(true) {
-                        message.push_str(&format!(". Untick Whole body to repeat {source} on {base}"));
+                        message.push_str(&format!(". Copied the whole body. Untick Whole body to repeat {source} on {base}"));
                     } else {
                         let copies = if matches!(creation, Creation::Linear { .. }) { LINEAR_COUNT } else { CIRCULAR_COUNT };
                         message = format!("{}: {source} repeated {} times on {base}. Tick Whole body to copy the part",
                             feature.name, copies - 1);
                     }
                 }
-                Progress::Status(failure.unwrap_or(message))
+                Progress::Status(message)
             }
         })
     }
@@ -372,10 +377,15 @@ fn edit_pattern(pattern: &mut PatternKind, index: usize, text: &str) -> Result<S
 }
 
 pub(super) fn set_keep_original(doc: &mut Document, id: ItemId, keep: bool) -> Option<String> {
-    let Kind::Mirror { plane, offset, .. } = doc.item(id)?.kind else { return None };
+    let Kind::Mirror { plane, offset, whole_body, .. } = doc.item(id)?.kind else { return None };
     if let Err(reason) = doc.check_copy_count(id, if keep { 2 } else { 1 }, false) { return Some(reason); }
     doc.set_mirror(id, plane, offset, keep);
-    Some(if keep { "Keep the original body" } else { "Only the mirrored body" }.into())
+    Some(match (whole_body, keep) {
+        (true, true) => "Keep the original body",
+        (true, false) => "Only the mirrored body",
+        (false, true) => "Keep the original feature",
+        (false, false) => "Only the mirrored feature",
+    }.into())
 }
 
 #[cfg(test)]

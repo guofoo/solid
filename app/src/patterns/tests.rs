@@ -664,3 +664,24 @@ fn a_new_hole_row_names_the_plate_and_explains_the_whole_body_switch() {
     let (_, message) = create(&mut s, PatternTool::Linear);
     assert_eq!(message, "Linear Pattern 1: Hole 1 repeated 2 times on Box 1. Tick Whole body to copy the part");
 }
+
+#[test]
+fn a_failed_first_row_keeps_the_placed_seed_and_explains_the_mode_switch() {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    let hole = s.doc.hole(plate, 3., None, solid_engine::FacePick {
+        point: [19., 10., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    s.selection = vec![hole];
+    let mut engine = MeshEngine::new();
+    let source = s.pattern_job(PatternTool::Linear).unwrap();
+    let seed = evaluate(&mut engine, source);
+    let mesh = seed.bodies[0].1.as_ref().unwrap().clone();
+    let Some(Progress::Build(job)) = s.advance_pattern(seed) else { panic!() };
+    let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, job)) else { panic!() };
+    let id = s.selection[0];
+    assert!(message.contains("Hole copy 2") && message.contains("Tick Whole body"), "{message}");
+    assert_eq!(s.doc.parent_of(hole), Some(id));
+    assert!(!s.bodies[&id].current);
+    assert!(Arc::ptr_eq(&s.bodies[&id].mesh, &mesh));
+}

@@ -727,3 +727,45 @@ fn a_hole_copy_outside_the_plate_names_its_instance_and_uses_the_copy_budget() {
     d.set_pattern(row, linear(Axis::X, 1., 200));
     assert!(d.pattern(row, linear(Axis::Z, 1., 21)).is_none());
 }
+
+#[test]
+fn a_hole_copy_in_free_space_cannot_snap_back_along_its_axis() {
+    let mut doc = Document::new();
+    let base = add_box(&mut doc, [30., 8., 30.], [0.; 3]);
+    let hole = doc.hole(base, 3., Some(2.), solid_engine::FacePick {
+        point: [-5., 4., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    let row = doc.pattern(hole, linear(Axis::Y, 20., 2)).unwrap();
+    let error = MeshEngine::new().build(&doc.solid_of(row).unwrap()).unwrap_err();
+    assert!(error.message.contains("copy 2"), "{}", error.message);
+    // A change to the input can move the seed face. Both lateral entries follow it.
+    doc.set_pattern(row, linear(Axis::X, 10., 2));
+    doc.set_shape(base, Shape::Box { width: 30., height: 12., depth: 30. });
+    let volume = mesh(&doc, base).volume;
+    near(volume - mesh(&doc, row).volume, 2. * (volume - mesh(&doc, hole).volume), 1e-5);
+}
+
+#[test]
+fn mirroring_a_placed_blind_hole_reflects_its_entry_and_its_normal() {
+    let mut d = Document::new();
+    let base = add_box(&mut d, [30., 8., 20.], [5., 10., 12.]);
+    d.set_rotation(base, [0., 90., 0.]);
+    let hole = d.hole(base, 4., Some(3.), solid_engine::FacePick {
+        point: [15., 0., 0.], normal: [1., 0., 0.],
+    }).unwrap();
+    let mirror = d.mirror(hole, Plane3::Xy, 12., true).unwrap();
+    assert_eq!(d.item(mirror).unwrap().kind.whole_body(), Some(true));
+    d.set_whole_body(mirror, false);
+    let original = mesh(&d, base).volume;
+    let removed = original - mesh(&d, hole).volume;
+    near(original - mesh(&d, mirror).volume, 2. * removed, 1e-5);
+    d.set_mirror(mirror, Plane3::Xy, 12., false);
+    near(original - mesh(&d, mirror).volume, removed, 1e-5);
+    // The reflected cut is at positive Z, 3 mm in from the 27 mm end.
+    let probe = |z| build(&Solid::Boolean {
+        mode: BoolMode::Intersection, a: Box::new(d.solid_of(mirror).unwrap()),
+        tools: vec![placed(Solid::Box { size: [6., 6., 2.] }, [5., 10., z], [0.; 3])],
+    }).volume;
+    near(probe(-2.), 72., 1e-5);
+    near(probe(26.), 72. - 2. / 3. * removed, 1e-5);
+}

@@ -301,14 +301,29 @@ fn lower(
             let cylinder = push(graph, csg::Op::Cylinder {
                 radius, top_radius: radius, height: length, segments: ROUND_SEGMENTS,
             })?;
+            // A resize can move the seed's supporting face. Carry that change through
+            // each rigid copy, then require its new entry to actually touch the body.
+            let shift = if let Solid::Holes { seed, .. } = solid {
+                let n = crate::finish::normal(*seed)?;
+                let start = crate::finish::hole_start(&input, seed.point, n)?;
+                Some(crate::display::dot(crate::display::sub(start, seed.point), n))
+            } else { None };
             let mut cutters = Vec::with_capacity(entries.len());
             for (index, &at) in entries.iter().enumerate() {
                 let n = crate::finish::normal(at)?;
-                let start = crate::finish::hole_start(&input, at.point, n).map_err(|e| {
+                let entry = std::array::from_fn(|i| at.point[i] + shift.unwrap_or(0.) * n[i]);
+                let start = crate::finish::hole_start(&input, entry, n).map_err(|e| {
                     if matches!(solid, Solid::Holes { .. }) {
                         BuildError::new(format!("Hole copy {}: {}", index + 1, e.message))
                     } else { e }
                 })?;
+                if shift.is_some() {
+                    let gap = crate::display::dot(crate::display::sub(start, entry), n).abs();
+                    let magnitude = entry.iter().map(|v| v.abs()).fold(1., f64::max);
+                    if gap > 1e-8 + 32. * f64::EPSILON * magnitude {
+                        return Err(BuildError::new(format!("Hole copy {}: its entry is off the body.", index + 1)));
+                    }
+                }
                 // Rotate local +Y onto the outward normal. The cylinder's upper cap
                 // lies on the entry plane and its entire length lies downstream.
                 let rotate = [n[2].atan2(n[0].hypot(n[1])).to_degrees(), 0., (-n[0]).atan2(n[1]).to_degrees()];

@@ -192,7 +192,7 @@ impl Kind {
                     }
                     _ => return None,
                 };
-                Some(Solid::Holes { solid: Box::new(input.place(*solid)), diameter, depth, picks })
+                Some(Solid::Holes { solid: Box::new(input.place(*solid)), diameter, depth, seed, picks })
             }
             _ => None,
         }

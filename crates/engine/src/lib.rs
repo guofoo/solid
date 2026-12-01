@@ -116,7 +116,7 @@ pub enum Solid {
     /// Drill inward from the picked point. No depth means through the whole body.
     Hole { solid: Box<Solid>, diameter: f64, depth: Option<f64>, at: FacePick },
     /// Drill these entries against the same uncut body, reporting the failing instance.
-    Holes { solid: Box<Solid>, diameter: f64, depth: Option<f64>, picks: Vec<FacePick> },
+    Holes { solid: Box<Solid>, diameter: f64, depth: Option<f64>, seed: FacePick, picks: Vec<FacePick> },
     /// Reflect across the plane at `offset` along its normal. With `keep`, union the two halves.
     Mirror { solid: Box<Solid>, plane: Plane3, offset: f64, keep: bool },
     /// `a` combined with every tool in order.

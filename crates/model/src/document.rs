@@ -797,7 +797,8 @@ impl Document {
             | Kind::Hole { source, .. } => {
                 self.placed_bounds(self.item(*source).expect("a modifier owns its source"))
             }
-            Kind::Pattern { source, whole_body: false, .. } | Kind::Mirror { source, whole_body: false, .. } => {
+            Kind::Pattern { source, whole_body: false, .. } | Kind::Mirror { source, whole_body: false, .. }
+                if self.item(*source).is_some_and(|i| i.kind.repeatable()) => {
                 let input = self.item(*source).expect("a repeat owns its source");
                 if let Kind::Combine { mode: CombineMode::Union, inputs } = &input.kind {
                     let bounds = |id| transform_bounds(input.position, input.rotation, self.placed_bounds(self.item(id).unwrap()));
