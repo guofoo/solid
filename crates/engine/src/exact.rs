@@ -76,13 +76,17 @@ impl Exact {
             return Err(BuildError::new("Exact tessellation lost a display facet."));
         }
         if (0..3).any(|i| {
-            (f64::from(mesh.min[i]) - lo[i]).abs() > recipe::CHORD * 2.
+            let extent = hi[i] - lo[i];
+            !extent.is_finite() || extent <= 0.
+                || extent < 0.5 * (f64::from(mesh.max[i]) - f64::from(mesh.min[i]))
+                || (f64::from(mesh.min[i]) - lo[i]).abs() > recipe::CHORD * 2.
                 || (f64::from(mesh.max[i]) - hi[i]).abs() > recipe::CHORD * 2.
         }) {
             return Err(BuildError::new(
                 "Exact tessellation misses the body's bounds.",
             ));
         }
+        mesh.exact_bounds = Some([lo, hi]);
         mesh.min = lo.map(|v| v as f32);
         mesh.max = hi.map(|v| v as f32);
         let mut ids = HashMap::new();
