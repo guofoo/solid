@@ -125,13 +125,25 @@ impl Sketch {
             Perpendicular(a, b) => format!("Perpendicular: {}, {}", curve(a), curve(b)),
             Tangent(a, b) => format!("Tangent: {}, {}", curve(a), curve(b)),
             Equal(a, b) => format!("Equal: {}, {}", curve(a), curve(b)),
-            Length(_, v) => format!("Length {id} = {v} mm"),
-            Distance(_, _, v) => format!("Distance {id} = {v} mm"),
-            DistanceToLine(_, _, v) => format!("Distance to line {id} = {v} mm"),
-            Radius(_, v) => format!("Radius {id} = {v} mm"),
-            Angle(_, _, v) => format!("Angle {id} = {v}°"),
+            Length(_, v) => format!("Length {id} = {} mm", shown(v)),
+            Distance(_, _, v) => format!("Distance {id} = {} mm", shown(v)),
+            DistanceToLine(_, _, v) => format!("Distance to line {id} = {} mm", shown(v)),
+            Radius(_, v) => format!("Radius {id} = {} mm", shown(v)),
+            Angle(_, _, v) => format!("Angle {id} = {}°", shown(v)),
         })
     }
+}
+
+/// A value in a name: up to three decimals, no trailing zeros (as the panels show numbers).
+fn shown(v: f64) -> String {
+    let mut text = format!("{v:.3}");
+    while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) {
+        text.pop();
+    }
+    if text == "-0" {
+        text = "0".into();
+    }
+    text
 }
 
 pub(crate) fn valid_height(height: f64) -> bool {

@@ -3,8 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-01): v0.1 to v0.4 are done and tagged. v0.5 "Dimensions" is being built. The
-owner asked the architect to pick the order from here (decision N-018).**
+**Status (2026-12-01): v0.1 to v0.5 are done and tagged. v0.7 "Patterns and mirror" and v0.8
+"Sketch tools" are being built. v0.6 "Exact" waits for the owner's kernel decision. The owner
+asked the architect to pick the order from here (decision N-018).**
 
 ## How this roadmap works
 
@@ -100,17 +101,23 @@ changelog's known problems).
 Demo script: turn the v0.3 bracket into a finished part with a rounded edge, a bevel, a pocket
 sketched on its top face and a drilled hole, and shell a box beside it.
 
-## Next
-
 ### v0.5 "Dimensions": constraints in sketches
 
-Timebox: 3 days.
+Timebox: 3 days. Done on 2026-12-01, in one night. `demos/v0.5.sh` plays the demo below and
+checks it. The solver is the platform's (decision N-023).
 
-- Geometric constraints: horizontal, vertical, coincident, parallel, perpendicular, tangent, equal.
-- Driving dimensions: length, distance, radius, angle. Edit a dimension and the sketch follows.
-- The sketch shows whether it is under-constrained or fully constrained.
-- The solver is borrowed, not written: the old project's `solid-solver` crates or the platform's
-  `csg_cad::constrain`, whichever passes a two-hour trial first.
+- Relations: horizontal, vertical, coincident, parallel, perpendicular, tangent, equal, fix.
+- Driving dimensions: length, distance, radius, angle. Edit a dimension and the sketch follows,
+  and every body built on it.
+- The sketch says whether it is under-constrained or fully constrained; fully constrained
+  lines turn dark. What is still free can be dragged.
+- Dimensions and relation marks are drawn as text over the view and listed in the panel.
+
+Demo script: a rectangle dimensioned 60 by 40 with a fixed corner; a circle with a radius and
+two distances; extrude; change the width to 80 and watch the body follow; a conflicting
+dimension is refused; remove a dimension and drag the freed corner.
+
+## Next
 
 ### v0.7 "Patterns and mirror"
 
@@ -123,6 +130,19 @@ Timebox: 1 day. Started on 2026-12-01 ahead of v0.6, which waits for the owner's
 
 Demo script: a plate with a row of four holes from one cylinder; a flange with six bolt holes;
 half a bracket mirrored into a whole one; change the count from 4 to 5.
+
+### v0.8 "Sketch tools"
+
+Timebox: 1 day. Started on 2026-12-01.
+
+- Arcs in an outline, a rounded corner (sketch fillet), a slot.
+- Construction lines (centrelines): they take part in relations and dimensions and do not extrude.
+- Revolve about a line you drew.
+- Relations that appear by themselves while drawing: a line drawn level is horizontal, a point
+  dropped on another point stays on it.
+
+Demo script: draw a plate outline, round two corners, add a slot, dimension it, extrude; draw
+half a profile and a centreline and revolve it.
 
 ### v0.6 "Exact": exact geometry and STEP
 
@@ -140,8 +160,8 @@ reads or writes STEP**. The proposal is to split this version in two:
 - **App basics**: autosave and crash recovery, recent files, preferences, units, shortcuts,
   command search, several documents in tabs.
 - **Viewing**: wireframe and hidden-line display, section view, measure tool, appearances.
-- **More features**: draft, sweep, loft, reference planes and axes, threads, text, an arc tool
-  for sketches, the rollback bar.
+- **More features**: draft, sweep, loft, reference planes and axes, threads, text, the rollback bar.
+- **More sketching**: trim, offset, mirror, polygons, ellipses, splines, dimension arrows.
 - **Assemblies**: parts placed in an assembly, mates, interference check.
 - **Drawings**: 2D views of a part with dimensions, PDF and DXF output.
 - **Platforms**: Windows and Linux. macOS comes first.

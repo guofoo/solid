@@ -298,3 +298,17 @@ fn retyping_a_rectangle_that_has_become_a_path_keeps_its_surviving_constraints()
     assert_eq!(new.curves, old.curves);
     assert_eq!(new.constraints, old.constraints);
 }
+#[test]
+fn a_dimension_is_named_with_its_value_as_the_panels_show_numbers_and_a_conflict_names_no_ids() {
+    let (mut d, s, _) = setup();
+    // The diagonal of the 60 x 40 rectangle: 72.11102550927978 mm.
+    let k = d.sketch_constrain(s, Distance(1, 3, 60f64.hypot(40.))).unwrap();
+    assert_eq!(d.sketch_constraint_name(s, k).unwrap(), format!("Distance {k} = 72.111 mm"));
+    let a = d.sketch_constrain(s, Angle(1, 2, 90.)).unwrap();
+    assert_eq!(d.sketch_constraint_name(s, a).unwrap(), format!("Angle {a} = 90°"));
+    d.sketch_constrain(s, Fix(1)).unwrap();
+    d.sketch_constrain(s, Length(2, 40.)).unwrap();
+    let e = d.sketch_constrain(s, Length(1, 70.)).unwrap_err();
+    assert!(e.starts_with("Refused: the constraints cannot all hold. Conflicts with "), "{e}");
+    assert!(!e.contains('['), "{e}");
+}

@@ -94,8 +94,19 @@ script_mod! {
             let wb = self.model * vec4(self.geom.normal.x, self.geom.normal.y, self.geom.normal.z, 1.0)
             let va = self.draw_pass.camera_view * wa
             let vb = self.draw_pass.camera_view * wb
-            let ca = self.draw_pass.camera_projection * vec4(va.x * s, va.y * s, va.z * s, 1.0)
-            let cb = self.draw_pass.camera_projection * vec4(vb.x * s, vb.y * s, vb.z * s, 1.0)
+            let mut ca = self.draw_pass.camera_projection * vec4(va.x * s, va.y * s, va.z * s, 1.0)
+            let mut cb = self.draw_pass.camera_projection * vec4(vb.x * s, vb.y * s, vb.z * s, 1.0)
+            // An end behind the eye has no place on screen: cut the segment where it comes in
+            // front of the eye first (any w > 0 projects onto the same screen line; the near
+            // plane then clips the rest). Without this a long line through the eye, such as an
+            // axis seen end-on, became a wide wedge.
+            let w_min = 0.0005 * max(ca.w, cb.w)
+            if ca.w < w_min && cb.w >= w_min {
+                ca = ca + (cb - ca) * ((w_min - ca.w) / (cb.w - ca.w))
+            }
+            if cb.w < w_min && ca.w >= w_min {
+                cb = cb + (ca - cb) * ((w_min - cb.w) / (ca.w - cb.w))
+            }
             let ka = max(ca.w, 0.00001)
             let kb = max(cb.w, 0.00001)
             let dx = (cb.x / kb - ca.x / ka) * self.params.z
