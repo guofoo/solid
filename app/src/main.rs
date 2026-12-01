@@ -1539,7 +1539,7 @@ impl App {
         self.start_file(cx, output, FileOperation::Save, move |output| {
             if path.extension().is_none() { export::check_destination(&path, document.as_deref())?; }
             stl.write(output, document.as_deref(), mode)?;
-            Ok(FileResult::Exported(stl.body_count()))
+            Ok(FileResult::Exported(stl.source_description()))
         });
     }
 

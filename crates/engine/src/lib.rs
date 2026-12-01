@@ -162,6 +162,8 @@ pub struct FaceInfo {
 pub struct Mesh {
     /// True when this entire recipe was evaluated by the exact kernel.
     pub exact: bool,
+    /// Validated kernel bounds in model coordinates, before display rounding.
+    pub exact_bounds: Option<[P3; 2]>,
     // STL checks rounding against the unrounded tessellation of an exact body.
     pub(crate) tessellated_volume: Option<f64>,
     // Apply STL placement before narrowing tessellation coordinates to f32.

@@ -4,6 +4,11 @@ use makepad_csg_graph::{self as g, BrepEngine, BrepOp as Op, Graph, NodeId};
 
 pub(super) const CHORD: f64 = 0.05;
 
+// Below one display chord the boundary cannot independently verify thin features.
+pub(super) fn supported_length(x: f64) -> bool {
+    (CHORD..=1e5).contains(&x)
+}
+
 pub(super) fn node(graph: &mut Graph, op: Op, inputs: &[NodeId]) -> Result<NodeId, BuildError> {
     crate::mesh_engine::push(
         graph,
@@ -49,18 +54,25 @@ pub(super) fn lower(
     check_cancelled(stop)?;
     // Bound our own traversal on callers' stacks. The original history limit
     // and its deep-graph path still apply to a recipe beyond this fast path.
-    if depth > 64 {
+    if depth > super::MAX_DEPTH {
         return Err(unsupported());
     }
+    let resolved = match solid {
+        Solid::Extrude { profile, .. } | Solid::DraftedExtrude { profile, .. }
+        | Solid::Revolve { profile, .. } | Solid::RevolveAbout { profile, .. } => profile.resolved_at(CHORD),
+        Solid::Loft { sections } => sections.iter().all(|s| s.profile.resolved_at(CHORD)),
+        _ => true,
+    };
+    if !resolved { return Err(unsupported()); }
     let child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1);
-    let valid = |x: f64| (1e-7..=1e5).contains(&x);
+    let valid = supported_length;
     match *solid {
         Solid::Box { size } if size.into_iter().all(valid) => node(graph, Op::Box { size }, &[]),
         Solid::Cylinder {
             radius,
             top_radius,
             height,
-        } if valid(radius) && valid(height) && top_radius.is_finite() && top_radius > 0. => node(
+        } if valid(radius) && valid(height) && valid(top_radius) => node(
             graph,
             Op::Cylinder {
                 radius,
@@ -82,7 +94,7 @@ pub(super) fn lower(
             ref a,
             ref tools,
         } => {
-            if tools.len() > 8 {
+            if tools.len() > super::MAX_TOOLS {
                 return Err(unsupported());
             }
             let mode = match mode {
@@ -124,7 +136,7 @@ pub(super) fn lower(
                 if simple.outlines.len() == 1 {
                     node(graph, op(profile.sketch_cancellable(stop)?), &[])?
                 } else {
-                    if simple.outlines.len() != profile.outlines.len() || simple.outlines.len() > 8
+                    if simple.outlines.len() != profile.outlines.len() || simple.outlines.len() > 1 + super::MAX_TOOLS
                     {
                         return Err(unsupported());
                     }
@@ -234,21 +246,33 @@ pub(super) fn lower(
                 a.frame.axes().2,
             )?;
             if a.profile != b.profile {
-                use crate::Outline::{Circle, Rect};
-                if !matches!(
-                    (a.profile.outlines.as_slice(), b.profile.outlines.as_slice()),
-                    ([Rect { .. }], [Rect { .. }]) | ([Circle { .. }], [Circle { .. }])
-                ) {
+                let section_sketch = |profile: &crate::Profile| {
+                    match profile.outlines.as_slice() {
+                        [crate::Outline::Circle { .. }] => profile.sketch_cancellable(stop),
+                        [outline] => {
+                            let [lo, hi] = rectangle_bounds(outline).ok_or_else(unsupported)?;
+                            let rect = crate::Outline::Rect {
+                                center: std::array::from_fn(|i| (lo[i]+hi[i])/2.),
+                                size: std::array::from_fn(|i| hi[i]-lo[i]),
+                            };
+                            Ok(g::Sketch::new(vec![rect.shape()?]))
+                        }
+                        _ => Err(unsupported()),
+                    }
+                };
+                if matches!(a.profile.outlines[0], crate::Outline::Circle {..})
+                    != matches!(b.profile.outlines.first(), Some(crate::Outline::Circle {..})) {
                     return Err(unsupported());
                 }
+                if !valid(height.abs()) { return Err(unsupported()); }
                 let plane = a.frame.plane;
                 let sections = vec![
                     g::LoftSection {
-                        sketch: a.profile.sketch_cancellable(stop)?,
+                        sketch: section_sketch(&a.profile)?,
                         at: 0.,
                     },
                     g::LoftSection {
-                        sketch: b.profile.sketch_cancellable(stop)?,
+                        sketch: section_sketch(&b.profile)?,
                         at: height,
                     },
                 ];
@@ -289,7 +313,7 @@ pub(super) fn lower(
             plane,
             angle,
             ..
-        } if valid(angle) && angle <= 360. => {
+        } if angle > 0. && angle <= 360. => {
             if profile.simple_outlines(stop)?.outlines.len() != 1 {
                 return Err(unsupported());
             }
@@ -382,6 +406,7 @@ pub(super) fn lower(
             thickness,
             open,
         } if valid(thickness) => {
+            crate::shell::check_cavity(solid, thickness, open)?;
             if !matches!(unplaced(solid), Solid::Box { .. } | Solid::Cylinder { .. }) {
                 return Err(unsupported());
             }
@@ -409,10 +434,10 @@ pub(super) fn lower(
             node(graph, Op::Shell { thickness, open }, &[source])
         }
         Solid::Hole { solid: ref body, diameter, depth, .. }
-        | Solid::Holes { solid: ref body, diameter, depth, .. } if valid(diameter) && depth.is_none_or(valid) => {
+        | Solid::Holes { solid: ref body, diameter, depth, .. } if valid(diameter) && diameter / 2. >= CHORD && depth.is_none_or(valid) => {
             let (entries, seed) = match solid {
                 Solid::Hole { at, .. } => (std::slice::from_ref(at), None),
-                Solid::Holes { picks, seed, .. } if (1..=8).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
+                Solid::Holes { picks, seed, .. } if (1..=super::MAX_TOOLS).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
                 _ => return Err(unsupported()),
             };
             let source = child(graph, body)?;
@@ -466,7 +491,7 @@ pub(super) fn lower(
             ref solid,
             step,
             count,
-        } if (2..=8).contains(&count) => {
+        } if (2..=super::MAX_COPIES).contains(&count) => {
             let source = child(graph, solid)?;
             let mut base = source;
             for i in 1..count {
@@ -501,43 +526,15 @@ impl crate::Profile {
         let Circle { center, radius } = circle else {
             return None;
         };
-        let [lo, hi] = plate.bounds();
-        match plate {
-            Rect { .. } => {}
-            Path { start, segments } => {
-                let mut points = vec![*start];
-                for segment in segments {
-                    let crate::Segment::Line { to } = segment else {
-                        return None;
-                    };
-                    points.push(*to);
-                }
-                if points.last() == points.first() {
-                    points.pop();
-                }
-                if points.len() != 4 {
-                    return None;
-                }
-                for (a, b) in points.iter().zip(points.iter().cycle().skip(1)) {
-                    if (a[0] != lo[0] && a[0] != hi[0])
-                        || (a[1] != lo[1] && a[1] != hi[1])
-                        || ((a[0] == b[0]) == (a[1] == b[1]))
-                    {
-                        return None;
-                    }
-                }
-                for i in 0..4 {
-                    if points[..i].contains(&points[i]) {
-                        return None;
-                    }
-                }
-            }
-            _ => return None,
-        }
+        let [lo, hi] = rectangle_bounds(plate)?;
+        if (0..2).any(|i| !(lo[i] < hi[i] && center[i].is_finite())) { return None; }
         let clearance = (0..2)
             .map(|i| (center[i] - lo[i]).min(hi[i] - center[i]))
             .fold(f64::INFINITY, f64::min);
-        (clearance >= 0. && clearance < *radius && radius.is_finite() && *radius > 0.)
+        let nearest = std::array::from_fn::<_, 2, _>(|i| center[i] - center[i].clamp(lo[i], hi[i]));
+        let far = std::array::from_fn::<_, 2, _>(|i| (center[i]-lo[i]).abs().max((hi[i]-center[i]).abs()));
+        (clearance < *radius && nearest[0].hypot(nearest[1]) < *radius
+            && far[0].hypot(far[1]) > *radius && radius.is_finite())
             .then_some((plate, circle))
     }
 }
@@ -563,4 +560,41 @@ fn align_y(n: P3) -> P3 {
         0.,
         (-n[0]).atan2(n[1]).to_degrees(),
     ]
+}
+
+fn rectangle_bounds(outline: &crate::Outline) -> Option<[crate::P2; 2]> {
+    let [lo, hi] = outline.bounds();
+    match outline {
+        crate::Outline::Rect { .. } => {}
+        crate::Outline::Path { start, segments } => {
+            let mut points = vec![*start];
+            for segment in segments {
+                let crate::Segment::Line { to } = segment else {
+                    return None;
+                };
+                points.push(*to);
+            }
+            if points.last() == points.first() {
+                points.pop();
+            }
+            if points.len() != 4 {
+                return None;
+            }
+            for (a, b) in points.iter().zip(points.iter().cycle().skip(1)) {
+                if (a[0] != lo[0] && a[0] != hi[0])
+                    || (a[1] != lo[1] && a[1] != hi[1])
+                    || ((a[0] == b[0]) == (a[1] == b[1]))
+                {
+                    return None;
+                }
+            }
+            for i in 0..4 {
+                if points[..i].contains(&points[i]) {
+                    return None;
+                }
+            }
+        }
+        _ => return None,
+    }
+    Some([lo, hi])
 }

@@ -61,9 +61,13 @@ pub fn measure(k: &Kernel, b: &mut Body) -> Result<Measure, BrepError> {
 /// Volume and area alone (mm³, mm²), integrated to `accuracy` ([`measure`]'s are to 1e-6),
 /// without [`measure`]'s mass properties, bounds and counts.
 pub fn volume_area(k: &Kernel, b: &mut Body, accuracy: f64) -> Result<(f64, f64), BrepError> {
+    Ok((volume(k, b, accuracy)?, brep_area(k, b, accuracy)?))
+}
+
+pub(crate) fn volume(k: &Kernel, b: &mut Body, accuracy: f64) -> Result<f64, BrepError> {
     let store = AttributeStore::default();
     let attrs = PropertyAttributes { store: &store, key_of: &|_| ObjectKey(0) };
-    Ok((brep_volume(k, b, accuracy, &attrs)?, brep_area(k, b, accuracy)?))
+    Ok(brep_volume(k, b, accuracy, &attrs)?)
 }
 
 /// What an edge's curve is.

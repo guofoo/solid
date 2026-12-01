@@ -1,7 +1,12 @@
 //! Translate an entire recipe before publishing any geometry to a caller.
+mod acceptance;
 mod chains;
 mod recipe;
 mod round;
+
+const MAX_TOOLS: usize = 8;
+const MAX_COPIES: u32 = 8;
+const MAX_DEPTH: usize = 64;
 
 use crate::mesh_engine::check_cancelled;
 use crate::{BuildError, FaceInfo, Mesh, Solid};
@@ -27,6 +32,10 @@ impl From<graph::BrepFailure> for BuildError {
 }
 
 impl Exact {
+    pub(crate) fn waiting_for_cpu(&self) -> Arc<std::sync::atomic::AtomicBool> {
+        self.worker.waiting_for_cpu()
+    }
+
     pub(crate) fn retain(&mut self, oldest: u64) {
         self.meshes.retain(|_, (_, batch)| *batch >= oldest);
     }
@@ -70,17 +79,22 @@ impl Exact {
             return Err(BuildError::new("Invalid exact mass properties."));
         }
         let mut mesh = crate::display::exact_vertices(&source)?;
+        acceptance::surface(&mesh, volume, area, recipe::CHORD)?;
         if mesh.lost_display_facets {
             return Err(BuildError::new("Exact tessellation lost a display facet."));
         }
         if (0..3).any(|i| {
-            (f64::from(mesh.min[i]) - lo[i]).abs() > recipe::CHORD * 2.
+            let extent = hi[i] - lo[i];
+            !extent.is_finite() || extent <= 0.
+                || extent < 0.5 * (f64::from(mesh.max[i]) - f64::from(mesh.min[i]))
+                || (f64::from(mesh.min[i]) - lo[i]).abs() > recipe::CHORD * 2.
                 || (f64::from(mesh.max[i]) - hi[i]).abs() > recipe::CHORD * 2.
         }) {
             return Err(BuildError::new(
                 "Exact tessellation misses the body's bounds.",
             ));
         }
+        mesh.exact_bounds = Some([lo, hi]);
         mesh.min = lo.map(|v| v as f32);
         mesh.max = hi.map(|v| v as f32);
         let mut ids = HashMap::new();
