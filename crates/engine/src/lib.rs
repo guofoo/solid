@@ -45,6 +45,14 @@ impl FacePick {
     }
 }
 
+/// A mirror plane perpendicular to X, Y or Z, respectively.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Plane3 {
+    Yz,
+    Xz,
+    Xy,
+}
+
 /// A solid to build, in its own local frame (mm, Y up).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
@@ -70,6 +78,8 @@ pub enum Solid {
     Shell { solid: Box<Solid>, thickness: f64, open: Option<FacePick> },
     /// Drill inward from the picked point. No depth means through the whole body.
     Hole { solid: Box<Solid>, diameter: f64, depth: Option<f64>, at: FacePick },
+    /// Reflect across the plane at `offset` along its normal. With `keep`, union the two halves.
+    Mirror { solid: Box<Solid>, plane: Plane3, offset: f64, keep: bool },
     /// `a` combined with every tool in order.
     Boolean { mode: BoolMode, a: Box<Solid>, tools: Vec<Solid> },
 }

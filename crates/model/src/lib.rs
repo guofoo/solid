@@ -16,7 +16,7 @@ mod shape;
 #[cfg(test)]
 mod tests;
 
-pub use document::{CombineMode, Document, Item, ItemId, Kind, OutlineId, Sketch};
+pub use document::{Axis, CombineMode, Document, Item, ItemId, Kind, OutlineId, PatternKind, Sketch};
 pub use shape::{Shape, ShapeKind};
 
-pub use solid_engine::FacePick;
+pub use solid_engine::{FacePick, Plane3};
