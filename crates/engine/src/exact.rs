@@ -4,6 +4,10 @@ mod chains;
 mod recipe;
 mod round;
 
+const MAX_TOOLS: usize = 8;
+const MAX_COPIES: u32 = 8;
+const MAX_DEPTH: usize = 64;
+
 use crate::mesh_engine::check_cancelled;
 use crate::{BuildError, FaceInfo, Mesh, Solid};
 use graph::BrepEngine;

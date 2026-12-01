@@ -54,7 +54,7 @@ pub(super) fn lower(
     check_cancelled(stop)?;
     // Bound our own traversal on callers' stacks. The original history limit
     // and its deep-graph path still apply to a recipe beyond this fast path.
-    if depth > 64 {
+    if depth > super::MAX_DEPTH {
         return Err(unsupported());
     }
     let child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1);
@@ -87,7 +87,7 @@ pub(super) fn lower(
             ref a,
             ref tools,
         } => {
-            if tools.len() > 8 {
+            if tools.len() > super::MAX_TOOLS {
                 return Err(unsupported());
             }
             let mode = match mode {
@@ -129,7 +129,7 @@ pub(super) fn lower(
                 if simple.outlines.len() == 1 {
                     node(graph, op(profile.sketch_cancellable(stop)?), &[])?
                 } else {
-                    if simple.outlines.len() != profile.outlines.len() || simple.outlines.len() > 8
+                    if simple.outlines.len() != profile.outlines.len() || simple.outlines.len() > 1 + super::MAX_TOOLS
                     {
                         return Err(unsupported());
                     }
@@ -429,7 +429,7 @@ pub(super) fn lower(
         | Solid::Holes { solid: ref body, diameter, depth, .. } if valid(diameter) && depth.is_none_or(valid) => {
             let (entries, seed) = match solid {
                 Solid::Hole { at, .. } => (std::slice::from_ref(at), None),
-                Solid::Holes { picks, seed, .. } if (1..=8).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
+                Solid::Holes { picks, seed, .. } if (1..=super::MAX_TOOLS).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
                 _ => return Err(unsupported()),
             };
             let source = child(graph, body)?;
@@ -483,7 +483,7 @@ pub(super) fn lower(
             ref solid,
             step,
             count,
-        } if (2..=8).contains(&count) => {
+        } if (2..=super::MAX_COPIES).contains(&count) => {
             let source = child(graph, solid)?;
             let mut base = source;
             for i in 1..count {

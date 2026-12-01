@@ -22,7 +22,7 @@ impl Round {
             rotation,
         } = solid
         {
-            if placements.len() >= 64 || !position.iter().chain(rotation).all(|v| v.is_finite()) {
+            if placements.len() >= super::MAX_DEPTH || !position.iter().chain(rotation).all(|v| v.is_finite()) {
                 return None;
             }
             placements.push((*position, *rotation));
