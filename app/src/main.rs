@@ -110,7 +110,7 @@ script_mod! {
                         sketch_circle := Button{text: "Circle"}
                         sketch_pick := Button{text: "Pick"}
                         Label{text: "Size"}
-                        sketch_size := TextInput{width: 110}
+                        sketch_size := TextInput{width: 110 empty_text: "40 20 or 12.5"}
                         finish_sketch := Button{text: "Finish Sketch"}
                     }
                     Line{}
