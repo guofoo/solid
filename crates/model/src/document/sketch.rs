@@ -254,12 +254,25 @@ impl Document {
     }
     /// Insert a relation or driving dimension, solve, and return its stable sketch-local id.
     pub fn sketch_constrain(&mut self, sketch: ItemId, c: Constraint) -> Result<ConstraintId, String> {
+        Ok(self.sketch_constrain_many(sketch, &[c])?[0])
+    }
+    /// Apply one toolbar operation to several entities in a single solve and undo step.
+    pub fn sketch_constrain_many(
+        &mut self,
+        sketch: ItemId,
+        constraints: &[Constraint],
+    ) -> Result<Vec<ConstraintId>, String> {
         self.edit_sketch(sketch, None, |s, ids| {
-            let id = take_id(&mut ids[2])?;
-            s.constraints.push((id, c));
-            Ok(id)
+            constraints
+                .iter()
+                .map(|&c| {
+                    let id = take_id(&mut ids[2])?;
+                    s.constraints.push((id, c));
+                    Ok(id)
+                })
+                .collect()
         })
-        .map(|(id, _)| id)
+        .map(|(ids, _)| ids)
     }
     pub fn sketch_unconstrain(&mut self, sketch: ItemId, id: ConstraintId) -> bool {
         self.edit_sketch(sketch, None, |s, _| {

@@ -4,13 +4,7 @@ use features::{sketch, sketch_plane, world_matrix};
 use solid_engine::{Outline, Profile};
 use solid_viewport::{math::M34, SceneSketch, SketchLook};
 
-fn scene_sketch(
-    id: ItemId,
-    plane: Plane,
-    matrix: M34,
-    profile: &Profile,
-    look: SketchLook,
-) -> Option<SceneSketch> {
+fn scene_sketch(id: ItemId, plane: Plane, matrix: M34, profile: &Profile, look: SketchLook) -> Option<SceneSketch> {
     let mesh = solid_engine::sketch_mesh(profile, plane).ok()?;
     Some(SceneSketch {
         id,
@@ -24,15 +18,66 @@ fn scene_sketch(
 }
 
 impl App {
+    pub(super) fn refresh_constraint_rows(&self, cx: &mut Cx, rows: &[(u32, String)]) {
+        let container = self.ui.view(cx, ids!(constraint_rows));
+        container.set_visible(cx, !rows.is_empty());
+        let Some(mut view) = container.borrow_mut() else { return };
+        let mut old = std::mem::take(&mut view.children);
+        for (k, text) in rows {
+            let id = LiveId(u64::from(*k));
+            let row = if let Some(i) = old.iter().position(|(key, _)| *key == id) {
+                old.remove(i).1
+            } else {
+                cx.with_vm(|vm| WidgetRef::script_from_value(vm, self.constraint_row.as_object().into()))
+            };
+            row.set_text(cx, text);
+            view.children.push((id, row));
+        }
+        cx.widget_tree_mark_dirty(view.widget_uid());
+    }
+    pub(super) fn pick_label(&mut self, cx: &mut Cx, id: u64, additive: bool) {
+        let (Some(e), Ok(k)) = (self.s.editor.as_mut(), u32::try_from(id)) else {
+            return;
+        };
+        e.drawing.choose(SketchTool::Pick);
+        let message = self.s.select_sketch(Some(dimensions::Pick::Label(k)), additive);
+        self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+        self.status(cx, &message);
+        self.document_changed(cx);
+    }
+    fn sketch_status(&mut self, cx: &mut Cx, message: &str, finished: Option<ItemId>) {
+        self.status(cx, message);
+        if let Some(id) = finished {
+            if let Some(s) = self.s.doc.sketch_state(id) {
+                let state = dimensions::state_note(&self.s.doc, id);
+                let can_extrude = sketch(&self.s.doc, id).is_some_and(|sk| !sk.outlines.is_empty());
+                let note = if s.freedom > 0 && can_extrude {
+                    format!("An under-constrained sketch can still be extruded. {state}")
+                } else {
+                    state
+                };
+                self.ui.label(cx, ids!(sketch_status)).set_text(cx, &note);
+                self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, true);
+                self.ui.widget(cx, ids!(hint)).set_visible(cx, false);
+            }
+        }
+    }
     pub(super) fn sketch_command(&mut self, cx: &mut Cx, command: SketchCommand) {
+        let finishing = self
+            .s
+            .editor
+            .as_ref()
+            .filter(|_| matches!(command, SketchCommand::Finish))
+            .map(|e| e.id);
         let message = match command {
             SketchCommand::New(plane) => self.s.new_sketch(plane),
+            SketchCommand::Constrain(cmd) => self.s.constrain_picked(cmd),
             SketchCommand::Edit => self.s.edit_sketch(),
             SketchCommand::Finish => self.s.finish_sketch(),
             SketchCommand::Tool(tool) => {
                 let Some(e) = &mut self.s.editor else { return };
                 e.drawing.choose(tool);
-                e.picked = None;
+                e.picked.clear();
                 e.drawing.status()
             }
             SketchCommand::Feature(Feature::Revolve) => match self.s.revolve_job() {
@@ -46,16 +91,38 @@ impl App {
         };
         self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-        self.status(cx, &message);
+        self.sketch_status(cx, &message, finishing);
         self.document_changed(cx);
     }
 
+    pub(super) fn refresh_edited_sketch(&mut self, cx: &mut Cx) {
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        if let Some(e) = &self.s.editor {
+            let sk = sketch(&self.s.doc, e.id).unwrap();
+            let world = world_matrix(&self.s.doc, e.id);
+            let draw = |g, solved| dimensions::display::compose(e.id, sk, g, solved, &e.picked, world);
+            let display = match &e.drag {
+                Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved),
+                _ => draw(
+                    &self.s.doc.sketch_geometry(e.id).unwrap(),
+                    &self.s.doc.sketch_state(e.id).unwrap(),
+                ),
+            };
+            self.committed_sketches.retain(|piece| piece.id != e.id);
+            self.committed_sketches.extend(display.pieces);
+            viewport.set_sketch_labels(cx, display.labels, display.relation_rows);
+        } else {
+            viewport.set_labels(cx, vec![]);
+        }
+        self.show_preview(cx);
+    }
     pub(super) fn refresh_sketches(&mut self, cx: &mut Cx) {
         let s = &self.s;
         self.committed_sketches = s
             .doc
             .items()
             .iter()
+            .filter(|item| !s.editor.as_ref().is_some_and(|e| e.id == item.id))
             .filter_map(|item| {
                 let look = s.sketch_look(item.id)?;
                 let sketch = sketch(&s.doc, item.id)?;
@@ -68,24 +135,7 @@ impl App {
                 )
             })
             .collect();
-        if let Some(e) = &s.editor {
-            if let Some((plane, outline)) = e.picked.and_then(|id| {
-                let sk = sketch(&s.doc, e.id)?;
-                let (_, o) = sk.outlines.iter().find(|(key, _)| *key == id)?;
-                Some((sk.plane, o))
-            }) {
-                self.committed_sketches.extend(scene_sketch(
-                    e.id,
-                    plane,
-                    world_matrix(&s.doc, e.id),
-                    &Profile {
-                        outlines: vec![outline.clone()],
-                    },
-                    SketchLook::Preview,
-                ));
-            }
-        }
-        self.show_preview(cx);
+        self.refresh_edited_sketch(cx);
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let frame = self.s.editor.as_ref().and_then(|e| {
             Some(sketch_plane(
@@ -101,6 +151,13 @@ impl App {
             }
             self.sketch_frame = frame;
         }
+        viewport.set_point_dragging(
+            cx,
+            self.s
+                .editor
+                .as_ref()
+                .is_some_and(|e| e.drawing.tool == SketchTool::Pick),
+        );
         self.update_snap_points(cx);
     }
     fn show_preview(&self, cx: &mut Cx) {
@@ -118,13 +175,11 @@ impl App {
         }
         self.ui.solid_viewport(cx, ids!(viewport)).set_sketches(cx, sketches);
     }
-    fn update_snap_points(&self, cx: &mut Cx) {
+    pub(super) fn update_snap_points(&self, cx: &mut Cx) {
         if let Some(e) = &self.s.editor {
-            if let Some(s) = sketch(&self.s.doc, e.id) {
-                let mut points = e.drawing.snaps(s);
-                points.extend_from_slice(&e.face_snaps);
-                self.ui.solid_viewport(cx, ids!(viewport)).set_snap_points(cx, points);
-            }
+            self.ui
+                .solid_viewport(cx, ids!(viewport))
+                .set_snap_points(cx, e.snap_points(&self.s.doc));
         }
     }
     pub(super) fn hover_sketch(&mut self, cx: &mut Cx, point: solid_engine::P2) {
@@ -139,30 +194,15 @@ impl App {
     pub(super) fn drawing_effect(&mut self, cx: &mut Cx, effect: Effect) {
         let Some(e) = &mut self.s.editor else { return };
         self.s.confirm_discard = None;
+        let finishing = matches!(effect, Effect::Finish).then_some(e.id);
         let message = match effect {
             Effect::Finish => self.s.finish_sketch(),
-            Effect::Add(outline) => {
-                if self.s.doc.sketch_add(e.id, outline).is_some() {
-                    "Added closed outline".into()
-                } else {
-                    features::REVOLVE_SIDE.into()
-                }
-            }
-            Effect::Pick(p, reach) => {
-                e.picked = sketch(&self.s.doc, e.id).and_then(|s| sketch_tools::nearest(s, p, reach));
-                if e.picked.is_some() {
-                    "Selected outline. Edit its values or press Delete".into()
-                } else {
-                    "No outline selected".into()
-                }
-            }
-            Effect::Delete => {
-                if e.picked.take().is_some_and(|id| self.s.doc.sketch_remove(e.id, id)) {
-                    "Removed outline".into()
-                } else {
-                    "Pick an outline to delete".into()
-                }
-            }
+            Effect::Add(outline) => match self.s.doc.try_sketch_add(e.id, outline) {
+                Ok(_) => "Added closed outline".into(),
+                Err(reason) => features::outline_error(reason),
+            },
+            Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
+            Effect::Delete => self.s.delete_sketch_picks(),
             Effect::Preview => {
                 let status = e.drawing.status();
                 self.status(cx, &status);
@@ -177,11 +217,14 @@ impl App {
                 return;
             }
         };
-        self.status(cx, &message);
+        self.sketch_status(cx, &message, finishing);
         self.document_changed(cx);
     }
     pub(super) fn sketch_key(&mut self, cx: &mut Cx, key: KeyCode) -> bool {
         let Some(e) = &mut self.s.editor else { return false };
+        if e.drag.is_some() {
+            return false;
+        }
         let effect = match key {
             KeyCode::Escape => e.drawing.escape(),
             KeyCode::Backspace => e.drawing.backspace(),
@@ -244,5 +287,46 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
         Kind::Extrude { height, .. } => vec![("Height", show_number(*height))],
         Kind::Revolve { angle, .. } => vec![("Angle", show_number(*angle))],
         _ => Vec::new(),
+    }
+}
+
+fn typed_outlines(doc: &Document, id: ItemId, sk: &solid_model::Sketch) -> Vec<(solid_model::OutlineId, Outline)> {
+    sk.outlines
+        .iter()
+        .filter_map(|(key, _)| Some((*key, doc.sketch_outline(id, *key)?)))
+        .collect()
+}
+
+impl Editor {
+    pub fn snap_points(&self, doc: &Document) -> Vec<solid_engine::P2> {
+        let sk = sketch(doc, self.id).unwrap();
+        // Keep the point IDs in the document's order, including the moving point.
+        // The viewport excludes that one index while snapping a drag.
+        let (positions, outlines) = match &self.drag {
+            Some(dimensions::Drag::Point(d)) => {
+                let outlines = sk
+                    .outlines
+                    .iter()
+                    .filter_map(|(key, curves)| {
+                        let pose = d.preview.outline(curves).ok()?;
+                        Some((*key, pose))
+                    })
+                    .collect();
+                (&d.preview.points, outlines)
+            }
+            _ => (&sk.points, typed_outlines(doc, self.id, sk)),
+        };
+        let mut points: Vec<_> = positions.iter().map(|(_, p)| *p).collect();
+        for p in self
+            .drawing
+            .snaps(&outlines)
+            .into_iter()
+            .chain(self.face_snaps.iter().copied())
+        {
+            if !points.contains(&p) {
+                points.push(p);
+            }
+        }
+        points
     }
 }

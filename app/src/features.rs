@@ -19,6 +19,7 @@ pub enum SketchCommand {
     Edit,
     Finish,
     Tool(SketchTool),
+    Constrain(dimensions::Command),
     Feature(Feature),
 }
 
@@ -26,7 +27,15 @@ pub struct Editor {
     pub id: ItemId,
     pub drawing: Drawing,
     pub face_snaps: Vec<solid_engine::P2>,
-    pub picked: Option<OutlineId>,
+    pub picked: Vec<dimensions::Pick>,
+    pub drag: Option<dimensions::Drag>,
+}
+
+impl Editor {
+    pub fn picked_outline(&self, doc: &Document) -> Option<OutlineId> {
+        let [pick] = self.picked.as_slice() else { return None };
+        pick.outline(sketch(doc, self.id)?)
+    }
 }
 
 pub fn sketch(doc: &Document, id: ItemId) -> Option<&Sketch> {
@@ -80,7 +89,8 @@ impl State {
             id,
             drawing,
             face_snaps,
-            picked: None,
+            picked: vec![],
+            drag: None,
         });
         status
     }
@@ -94,6 +104,9 @@ impl State {
         let name = self.doc.item(e.id).unwrap().name.clone();
         let n = s.outlines.len();
         if n == 0 {
+            if !s.points.is_empty() {
+                return format!("{name} has no closed outline to extrude");
+            }
             if !self.doc.remove(&[e.id]).is_empty() {
                 self.selection.clear();
                 return format!("Removed empty {name}");
@@ -255,8 +268,16 @@ impl State {
 /// refusal of a new revolve, without the "u" of the sketch's coordinates.
 pub const REVOLVE_SIDE: &str = "The outline must lie on one side of the axis it turns about (the sketch's vertical axis)";
 
+pub fn outline_error(reason: String) -> String {
+    if reason == "A revolved outline must stay on one side of its axis." {
+        REVOLVE_SIDE.into()
+    } else {
+        reason
+    }
+}
+
 pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize, text: &str) -> String {
-    let Some((_, old)) = sketch(doc, id).and_then(|s| s.outlines.iter().find(|(k, _)| *k == key)) else {
+    let Some(old) = doc.sketch_outline(id, key) else {
         return "Outline no longer exists".into();
     };
     let mut outline = old.clone();
@@ -279,13 +300,13 @@ pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize
             return error.message;
         }
     }
-    if &outline == old {
+    if outline == old {
         return "Outline unchanged".into();
     }
-    if doc.sketch_set(id, key, outline) {
-        "Updated outline".into()
-    } else {
-        REVOLVE_SIDE.into()
+    match doc.try_sketch_set(id, key, outline) {
+        Ok(true) => "Updated outline".into(),
+        Ok(false) => "The constraints kept the outline at its current values".into(),
+        Err(reason) => outline_error(reason),
     }
 }
 
@@ -311,7 +332,8 @@ mod tests {
     fn outline_fields_edit_the_picked_id_preserve_other_outlines_and_reject_bad_values() {
         let mut s = State::default();
         let id = circle(&mut s, 10.);
-        let (key, circle) = sketch(&s.doc, id).unwrap().outlines[0].clone();
+        let key = sketch(&s.doc, id).unwrap().outlines[0].0;
+        let circle = s.doc.sketch_outline(id, key).unwrap();
         for (i, v) in [(0, "1.25"), (1, "-9"), (2, "3.5")] {
             edit_outline(&mut s.doc, id, key, i, v);
         }

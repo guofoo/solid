@@ -1,0 +1,470 @@
+//! Picking and editing the active sketch, in plane-local millimetres.
+use super::*;
+use solid_engine::{Constraint, Curve, SketchGeometry, P2};
+
+pub mod display;
+#[cfg(test)]
+mod tests;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Pick {
+    Point(u32),
+    Curve(u32),
+    Label(u32),
+}
+
+pub fn lookup<T: Copy>(entries: &[(u32, T)], id: u32) -> Option<T> {
+    entries.iter().find(|(key, _)| *key == id).map(|(_, value)| *value)
+}
+
+fn sub(a: P2, b: P2) -> P2 {
+    [a[0] - b[0], a[1] - b[1]]
+}
+fn length([x, y]: P2) -> f64 {
+    x.hypot(y)
+}
+fn cross(a: P2, b: P2) -> f64 {
+    a[0] * b[1] - a[1] * b[0]
+}
+fn dot(a: P2, b: P2) -> f64 {
+    a[0] * b[0] + a[1] * b[1]
+}
+
+fn curve_distance(g: &SketchGeometry, curve: Curve, p: P2) -> Option<f64> {
+    let at = |id| lookup(&g.points, id);
+    Some(match curve {
+        Curve::Line { a, b } => solid_viewport::math::dist_point_segment_2d(p, at(a)?, at(b)?),
+        Curve::Circle { center, radius } => (length(sub(p, at(center)?)) - radius).abs(),
+        Curve::Arc {
+            center,
+            start,
+            end,
+            clockwise,
+        } => {
+            let (c, a, b) = (at(center)?, at(start)?, at(end)?);
+            let first = sub(a, c);
+            let sweep = |q| {
+                let v = sub(q, c);
+                let angle = cross(first, v).atan2(dot(first, v));
+                (if clockwise { -angle } else { angle }).rem_euclid(std::f64::consts::TAU)
+            };
+            if sweep(p) <= sweep(b) {
+                (length(sub(p, c)) - length(first)).abs()
+            } else {
+                length(sub(p, a)).min(length(sub(p, b)))
+            }
+        }
+    })
+}
+
+pub fn hit(g: &SketchGeometry, p: P2, reach: f64) -> Option<Pick> {
+    let nearest = |entries: &mut dyn Iterator<Item = (Pick, f64)>| {
+        entries
+            .filter(|(_, d)| *d <= reach)
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(pick, _)| pick)
+    };
+    nearest(&mut g.points.iter().map(|&(id, q)| (Pick::Point(id), length(sub(p, q))))).or_else(|| {
+        nearest(
+            &mut g
+                .curves
+                .iter()
+                .filter_map(|&(id, c)| Some((Pick::Curve(id), curve_distance(g, c, p)?))),
+        )
+    })
+}
+
+pub fn select(picked: &mut Vec<Pick>, hit: Option<Pick>, additive: bool) {
+    if !additive || hit.is_none() {
+        picked.clear();
+    }
+    if let Some(hit) = hit {
+        if let Some(i) = picked.iter().position(|p| *p == hit) {
+            picked.remove(i);
+        } else {
+            picked.push(hit);
+        }
+    }
+}
+
+impl Pick {
+    pub fn exists(self, s: &solid_model::Sketch) -> bool {
+        match self {
+            Self::Point(id) => lookup(&s.points, id).is_some(),
+            Self::Curve(id) => lookup(&s.curves, id).is_some(),
+            Self::Label(id) => lookup(&s.constraints, id).is_some(),
+        }
+    }
+    pub fn outline(self, s: &solid_model::Sketch) -> Option<solid_model::OutlineId> {
+        let Self::Curve(c) = self else { return None };
+        s.outlines.iter().find(|(_, ids)| ids.contains(&c)).map(|(id, _)| *id)
+    }
+}
+
+impl State {
+    pub fn select_sketch(&mut self, pick: Option<Pick>, additive: bool) -> String {
+        let Some(e) = &mut self.editor else {
+            return String::new();
+        };
+        let sk = features::sketch(&self.doc, e.id).unwrap();
+        select(&mut e.picked, pick.filter(|p| p.exists(sk)), additive);
+        match &e.picked[..] {
+            [] => "No outline selected".into(),
+            [Pick::Curve(_)] => "Selected outline. Edit its values or press Delete".into(),
+            [Pick::Point(p)] => format!("Selected Point {p}"),
+            [Pick::Label(k)] => self.doc.sketch_constraint_name(e.id, *k).unwrap(),
+            picks => format!("{} sketch items selected", picks.len()),
+        }
+    }
+    pub fn pick_sketch_at(&mut self, p: P2, reach: f64, shift: bool) -> String {
+        let pick = self
+            .editor
+            .as_ref()
+            .and_then(|e| self.doc.sketch_geometry(e.id))
+            .and_then(|g| hit(&g, p, reach));
+        self.select_sketch(pick, shift)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Command {
+    Horizontal,
+    Vertical,
+    Parallel,
+    Perpendicular,
+    Tangent,
+    Equal,
+    Coincident,
+    Fix,
+    Dimension,
+}
+fn point(g: &SketchGeometry, id: u32) -> P2 {
+    lookup(&g.points, id).expect("curve references a sketch point")
+}
+fn ends(g: &SketchGeometry, c: Curve) -> Option<[P2; 2]> {
+    let (a, b) = c.ends()?;
+    Some([point(g, a), point(g, b)])
+}
+fn radius(g: &SketchGeometry, c: Curve) -> Option<f64> {
+    match c {
+        Curve::Circle { radius, .. } => Some(radius),
+        Curve::Arc { center, start, .. } => Some(length(sub(point(g, center), point(g, start)))),
+        _ => None,
+    }
+}
+fn foot(p: P2, [a, b]: [P2; 2]) -> P2 {
+    let v = sub(b, a);
+    let t = dot(sub(p, a), v) / dot(v, v);
+    [a[0] + t * v[0], a[1] + t * v[1]]
+}
+pub fn value(c: Constraint) -> Option<f64> {
+    use Constraint::*;
+    match c {
+        Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | Radius(_, v) | Angle(_, _, v) => Some(v),
+        _ => None,
+    }
+}
+
+impl Command {
+    fn need(self) -> &'static str {
+        match self {
+            Self::Horizontal => "Horizontal needs one or more lines",
+            Self::Vertical => "Vertical needs one or more lines",
+            Self::Fix => "Fix needs one or more points",
+            Self::Parallel => "Parallel needs two lines",
+            Self::Perpendicular => "Perpendicular needs two lines",
+            Self::Equal => "Equal needs two lines or two round curves",
+            Self::Tangent => "Tangent needs a line and a round curve, or two round curves",
+            Self::Coincident => "Coincident needs two points or a point and a curve",
+            Self::Dimension => {
+                "Dimension needs one line, two points, a point and a line, a circle or arc, or two lines"
+            }
+        }
+    }
+
+    fn constraints(self, g: &SketchGeometry, picks: &[Pick]) -> Result<Vec<Constraint>, String> {
+        use Pick::{Curve as C, Point as P};
+        let curve = |id| lookup(&g.curves, id);
+        let line = |id| matches!(curve(id), Some(Curve::Line { .. }));
+        let round = |id| curve(id).is_some_and(|c| c.center().is_some());
+        let line_ends = |id| ends(g, curve(id).unwrap()).unwrap();
+        if !picks.is_empty() && matches!(self, Self::Horizontal | Self::Vertical | Self::Fix) {
+            return picks
+                .iter()
+                .map(|pick| match (self, *pick) {
+                    (Self::Fix, P(id)) => Ok(Constraint::Fix(id)),
+                    (Self::Horizontal, C(id)) if line(id) => Ok(Constraint::Horizontal(id)),
+                    (Self::Vertical, C(id)) if line(id) => Ok(Constraint::Vertical(id)),
+                    _ => Err(self.need().into()),
+                })
+                .collect();
+        }
+        let c = match (self, picks) {
+            (Self::Parallel, [C(a), C(b)]) if line(*a) && line(*b) => Constraint::Parallel(*a, *b),
+            (Self::Perpendicular, [C(a), C(b)]) if line(*a) && line(*b) => Constraint::Perpendicular(*a, *b),
+            (Self::Tangent, [C(a), C(b)]) if round(*a) || round(*b) => Constraint::Tangent(*a, *b),
+            (Self::Equal, [C(a), C(b)]) if line(*a) && line(*b) || round(*a) && round(*b) => Constraint::Equal(*a, *b),
+            (Self::Coincident, [P(a), P(b)]) => Constraint::Coincident(*a, *b),
+            (Self::Coincident, [P(p), C(c)] | [C(c), P(p)]) => Constraint::PointOn(*p, *c),
+            (Self::Dimension, [C(c)]) if line(*c) => {
+                let [a, b] = line_ends(*c);
+                Constraint::Length(*c, length(sub(b, a)))
+            }
+            (Self::Dimension, [C(c)]) if round(*c) => Constraint::Radius(*c, radius(g, curve(*c).unwrap()).unwrap()),
+            (Self::Dimension, [P(a), P(b)]) => Constraint::Distance(*a, *b, length(sub(point(g, *a), point(g, *b)))),
+            (Self::Dimension, [P(p), C(c)] | [C(c), P(p)]) if line(*c) => {
+                let q = point(g, *p);
+                Constraint::DistanceToLine(*p, *c, length(sub(q, foot(q, line_ends(*c)))))
+            }
+            (Self::Dimension, [C(a), C(b)]) if line(*a) && line(*b) => {
+                let vector = |c| {
+                    let [a, b] = line_ends(c);
+                    sub(b, a)
+                };
+                let (u, v) = (vector(*a), vector(*b));
+                Constraint::Angle(*a, *b, cross(u, v).atan2(dot(u, v)).to_degrees().rem_euclid(360.))
+            }
+            _ => return Err(self.need().into()),
+        };
+        Ok(vec![c])
+    }
+}
+
+fn freedom(n: usize) -> String {
+    format!("{n} degree{} of freedom", if n == 1 { "" } else { "s" })
+}
+pub fn state_note(doc: &Document, id: ItemId) -> String {
+    let Some(s) = doc.sketch_state(id) else {
+        return String::new();
+    };
+    state_text(&doc.item(id).unwrap().name, s.freedom)
+}
+fn state_text(name: &str, n: usize) -> String {
+    if n == 0 {
+        format!("{name} is fully constrained")
+    } else {
+        format!("{name} has {} left", freedom(n))
+    }
+}
+pub fn with_state(doc: &Document, id: ItemId, message: String) -> String {
+    format!("{}. {}", message.trim_end_matches('.'), state_note(doc, id))
+}
+
+impl State {
+    pub fn constrain_picked(&mut self, cmd: Command) -> String {
+        let Some(e) = &mut self.editor else {
+            return "Edit a sketch first".into();
+        };
+        let id = e.id;
+        let g = self.doc.sketch_geometry(id).unwrap();
+        let result = cmd
+            .constraints(&g, &e.picked)
+            .and_then(|cs| self.doc.sketch_constrain_many(id, &cs));
+        let message = match result {
+            Ok(ids) => {
+                if cmd == Command::Dimension {
+                    e.picked = vec![Pick::Label(ids[0])];
+                }
+                format!("{cmd:?} added")
+            }
+            Err(reason) => reason,
+        };
+        with_state(&self.doc, id, message)
+    }
+    pub fn delete_sketch_picks(&mut self) -> String {
+        let Some(e) = &mut self.editor else {
+            return "Edit a sketch first".into();
+        };
+        let id = e.id;
+        let sk = features::sketch(&self.doc, id).unwrap();
+        let outlines: std::collections::BTreeSet<_> = e.picked.iter().filter_map(|p| p.outline(sk)).collect();
+        let labels: Vec<_> = e
+            .picked
+            .iter()
+            .filter_map(|p| if let Pick::Label(k) = p { Some(*k) } else { None })
+            .collect();
+        if outlines.is_empty() && labels.is_empty() {
+            return "Pick an outline, dimension or relation to delete".into();
+        }
+        self.doc.begin_group();
+        for &k in &labels {
+            self.doc.sketch_unconstrain(id, k);
+        }
+        for &key in &outlines {
+            self.doc.sketch_remove(id, key);
+        }
+        self.doc.end_group();
+        e.picked.clear();
+        if outlines.len() == 1 && labels.is_empty() {
+            "Removed outline".into()
+        } else {
+            with_state(&self.doc, id, "Removed selection".into())
+        }
+    }
+    pub fn sketch_panel(&self, id: ItemId) -> Panel {
+        let Some(g) = self.doc.sketch_geometry(id) else {
+            return Panel::default();
+        };
+        let n = self.doc.sketch_state(id).unwrap().freedom;
+        let mut panel = Panel {
+            state: if n == 0 {
+                "Fully constrained".into()
+            } else {
+                format!("Under-constrained: {}", freedom(n))
+            },
+            ..Default::default()
+        };
+        let Some(e) = self.editor.as_ref().filter(|e| e.id == id) else {
+            return panel;
+        };
+        let mut names = std::collections::HashSet::new();
+        panel.rows = g
+            .constraints
+            .iter()
+            .filter_map(|(k, _)| {
+                let mut name = self.doc.sketch_constraint_name(id, *k)?;
+                if !names.insert(name.clone()) {
+                    name = format!("{name} (#{k})");
+                }
+                Some((*k, name))
+            })
+            .collect();
+        panel.picked = e
+            .picked
+            .iter()
+            .filter_map(|&p| match p {
+                Pick::Point(p) => {
+                    let [u, v] = point(&g, p);
+                    Some(format!("Point {p} at ({}, {})", show_number(u), show_number(v)))
+                }
+                Pick::Curve(k) => {
+                    let c = lookup(&g.curves, k)?;
+                    let measure = if let Some(r) = radius(&g, c) {
+                        format!("radius {} mm", show_number(r))
+                    } else {
+                        let [a, b] = ends(&g, c)?;
+                        format!("{} mm", show_number(length(sub(b, a))))
+                    };
+                    Some(format!("{}, {measure}", self.doc.sketch_curve_name(id, k)?))
+                }
+                Pick::Label(k) => self.doc.sketch_constraint_name(id, k),
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        panel.fields = match e.picked.as_slice() {
+            [Pick::Point(p)] => {
+                let [u, v] = point(&g, *p);
+                vec![("U", show_number(u)), ("V", show_number(v))]
+            }
+            [Pick::Label(k)] => lookup(&g.constraints, *k)
+                .and_then(value)
+                .map(|v| vec![("Value", show_number(v))])
+                .unwrap_or_default(),
+            _ => {
+                let o = e
+                    .picked_outline(&self.doc)
+                    .and_then(|key| self.doc.sketch_outline(id, key));
+                sketch_ui::params(self.doc.item(id).unwrap(), o.as_ref())
+            }
+        };
+        panel
+    }
+}
+#[derive(Default)]
+pub struct Panel {
+    pub state: String,
+    pub picked: String,
+    pub rows: Vec<(u32, String)>,
+    pub fields: Vec<(&'static str, String)>,
+}
+
+pub fn move_point(doc: &mut Document, id: ItemId, p: u32, target: P2) -> String {
+    let Some(state) = doc.sketch_state(id) else {
+        return "Sketch no longer exists".into();
+    };
+    let msg = if !state.free_points.contains(&p) {
+        format!("Point {p} is fully constrained")
+    } else {
+        match doc.sketch_move_point(id, p, target) {
+            Err(reason) => reason,
+            Ok(()) => {
+                let at = lookup(&features::sketch(doc, id).unwrap().points, p).unwrap();
+                point_position_note(p, at, target)
+            }
+        }
+    };
+    with_state(doc, id, msg)
+}
+
+fn point_position_note(p: u32, at: P2, target: P2) -> String {
+    let position = format!("Point {p} at ({}, {})", show_number(at[0]), show_number(at[1]));
+    if length(sub(at, target)) < 1e-6 {
+        position
+    } else {
+        format!("{position}, as far as the constraints allow")
+    }
+}
+
+pub struct PointDrag {
+    pub point: u32,
+    pub target: P2,
+    pub preview: SketchGeometry,
+    pub solved: solid_engine::Solved,
+}
+pub enum Drag {
+    Foreign,
+    Point(PointDrag),
+}
+
+impl State {
+    pub fn begin_point_drag(&mut self, index: usize) {
+        let Some(e) = self.editor.as_mut().filter(|e| e.drawing.tool == SketchTool::Pick) else {
+            return;
+        };
+        let g = self.doc.sketch_geometry(e.id).unwrap();
+        // Real sketch points always form the prefix. Construction and face snaps follow.
+        e.drag = Some(match g.points.get(index).copied() {
+            Some((point, target)) => Drag::Point(PointDrag {
+                point,
+                target,
+                preview: g,
+                solved: self.doc.sketch_state(e.id).unwrap(),
+            }),
+            None => Drag::Foreign,
+        });
+    }
+    pub fn preview_point_drag(&mut self, target: P2) -> Option<String> {
+        let e = self.editor.as_mut()?;
+        let Some(Drag::Point(d)) = &mut e.drag else { return None };
+        let mut geometry = self.doc.sketch_geometry(e.id)?;
+        d.target = target;
+        let message = match solid_engine::solve_sketch(&geometry, Some((d.point, target))) {
+            Ok(solved) => {
+                geometry.apply_solution(&solved);
+                let msg = if solved.free_points.contains(&d.point) {
+                    point_position_note(d.point, point(&geometry, d.point), target)
+                } else {
+                    format!("Point {} is fully constrained", d.point)
+                };
+                d.preview = geometry;
+                d.solved = solved;
+                msg
+            }
+            Err(reason) => reason.message,
+        };
+        Some(format!(
+            "{}. {}",
+            message.trim_end_matches('.'),
+            state_text(&self.doc.item(e.id)?.name, d.solved.freedom)
+        ))
+    }
+    pub fn end_point_drag(&mut self) -> Option<String> {
+        let e = self.editor.as_mut()?;
+        let Drag::Point(d) = e.drag.take()? else { return None };
+        let original = lookup(&features::sketch(&self.doc, e.id)?.points, d.point)?;
+        if original == d.target {
+            return Some(with_state(&self.doc, e.id, "Point unchanged".into()));
+        }
+        Some(move_point(&mut self.doc, e.id, d.point, d.target))
+    }
+}

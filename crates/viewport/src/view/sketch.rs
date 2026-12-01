@@ -146,6 +146,13 @@ pub(super) fn framing_bounds<'a>(
     bounds
 }
 
+impl SolidViewportRef {
+    /// Plane-local pointer before grid or point snapping, for measuring a Pick click's reach.
+    pub fn unsnapped_sketch_pointer(&self) -> Option<[f64; 2]> {
+        self.borrow()?.state.unsnapped_sketch_pointer()
+    }
+}
+
 impl State {
     pub(super) fn enter_sketch(&mut self, plane: SketchPlane) {
         let saved_camera = self
@@ -201,6 +208,12 @@ impl State {
             }
             (None, None) => self.camera.fit([-60.0, 0.0, -60.0], [60.0, 40.0, 60.0], aspect),
         }
+    }
+
+    fn unsnapped_sketch_pointer(&self) -> Option<[f64; 2]> {
+        let mode = self.sketch.as_ref()?;
+        let (abs, _) = mode.pointer?;
+        mode.plane.intersect(self.ray_at(abs))
     }
 
     pub(super) fn sketch_hit(&self, abs: Vec2d, alt: bool) -> Option<SketchHit> {

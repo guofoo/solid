@@ -614,3 +614,18 @@ fn the_release_supplies_a_final_position_or_changed_alt_before_ending_the_drag()
         );
     }
 }
+
+#[test]
+fn a_pick_can_measure_reach_from_the_pointer_before_grid_or_foreign_point_snapping() {
+    let (mut s, _) = point_drag_scene();
+    for target in [[1.4, 2.7], [13.4, 16.7]] {
+        let at = window(&s, planes()[0].world(target));
+        s.pointer_down(at, true, false, false);
+        let mut clicks = vec![];
+        s.pointer_up(at, at, false, true, &mut |action| clicks.push(action));
+        assert!(matches!(&clicks[..],[ViewportAction::SketchClick{point,..}] if *point!=target));
+        let p = s.unsnapped_sketch_pointer().unwrap();
+        close(p[0], target[0]);
+        close(p[1], target[1]);
+    }
+}

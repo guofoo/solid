@@ -35,6 +35,16 @@ pub(super) fn plate_rect(center: Vec2d, measured: Vec2d) -> Rect {
     }
 }
 
+fn relation_plate(center: Vec2d, measured: Vec2d, previous: Option<Rect>) -> Rect {
+    let mut plate = plate_rect(center, measured);
+    if let Some(prev) = previous {
+        plate.pos = dvec2(prev.pos.x + prev.size.x + 2., prev.center().y - plate.size.y * 0.5);
+    } else {
+        plate.pos = center + dvec2(4., -plate.size.y - 4.);
+    }
+    plate
+}
+
 impl State {
     pub(super) fn label_center(&self, at: V3) -> Option<Vec2d> {
         let (ndc, depth) = self.camera.project(at, self.aspect())?;
@@ -65,6 +75,7 @@ fn plate_color(y: f32) -> Vec4f {
 impl SolidViewport {
     /// Replaces world-anchored labels. Later entries appear on top.
     pub fn set_labels(&mut self, cx: &mut Cx, labels: Vec<SceneLabel>) {
+        self.state.relation_predecessors.clear();
         self.state.labels = labels;
         self.state.label_plates.clear();
         self.area.redraw(cx);
@@ -92,7 +103,19 @@ impl SolidViewport {
                     .layout(cx, 0., 0., None, false, Align::default(), &label.text);
             let size = layout.size_in_lpxs * scale;
             let measured = dvec2(size.width as f64, size.height as f64);
-            let plate = plate_rect(center, measured);
+            let plate = if let Some(after) = s.relation_predecessors.get(&label.id) {
+                let previous = after.and_then(|id| {
+                    s.label_plates
+                        .iter()
+                        .rev()
+                        .find(|(k, _)| *k == id)
+                        .map(|(_, rect)| *rect)
+                });
+                relation_plate(center, measured, previous)
+            } else {
+                plate_rect(center, measured)
+            };
+            let center = plate.center();
             self.draw_plate.color = plate_color(((center.y - s.rect.pos.y) / s.rect.size.y) as f32);
             // Keep this plate above the preceding text when Makepad batches backgrounds.
             self.draw_plate.new_draw_call(cx);
@@ -110,6 +133,20 @@ impl SolidViewport {
 }
 
 impl SolidViewportRef {
+    /// Place relation marks sharing an anchor side by side using their measured screen widths.
+    /// Each row lists label IDs in drawing order. Other labels remain centred on their anchors.
+    pub fn set_sketch_labels(&self, cx: &mut Cx, labels: Vec<SceneLabel>, rows: Vec<Vec<u64>>) {
+        if let Some(mut inner) = self.borrow_mut() {
+            inner.set_labels(cx, labels);
+            for row in rows {
+                let mut previous = None;
+                for id in row {
+                    inner.state.relation_predecessors.insert(id, previous);
+                    previous = Some(id);
+                }
+            }
+        }
+    }
     pub fn set_labels(&self, cx: &mut Cx, labels: Vec<SceneLabel>) {
         if let Some(mut inner) = self.borrow_mut() {
             inner.set_labels(cx, labels);
@@ -121,6 +158,16 @@ impl SolidViewportRef {
 mod tests {
     use super::*;
 
+    #[test]
+    fn relation_plates_follow_the_measured_width_and_leave_the_anchor_pickable() {
+        for anchor in [dvec2(150., 100.), dvec2(345., 40.)] {
+            let first = relation_plate(anchor, dvec2(22., 12.), None);
+            let second = relation_plate(anchor, dvec2(33., 16.), Some(first));
+            assert!(!first.contains(anchor));
+            assert!(second.pos.x > first.pos.x + first.size.x);
+            assert_eq!(second.center().y, first.center().y);
+        }
+    }
     #[test]
     fn the_widget_publishes_plates_that_fit_each_laid_out_text_run() {
         let mut cx = Cx::new(Box::new(|_, _| {}));

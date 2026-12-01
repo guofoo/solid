@@ -1,0 +1,846 @@
+use super::*;
+use solid_engine::{Outline, Plane};
+use Pick::{Curve as C, Label as K, Point as P};
+
+fn rectangle() -> (State, ItemId) {
+    let mut s = State::default();
+    s.new_sketch(Plane::Xy);
+    let id = s.selection[0];
+    s.doc
+        .sketch_add(
+            id,
+            Outline::Rect {
+                center: [30., 20.],
+                size: [60., 40.],
+            },
+        )
+        .unwrap();
+    (s, id)
+}
+
+#[test]
+fn points_win_over_curves_inside_reach_and_shift_toggles_geometry_and_labels() {
+    let (s, id) = rectangle();
+    let g = s.doc.sketch_geometry(id).unwrap();
+    assert_eq!(hit(&g, [0.9, 0.], 1.), Some(P(1)));
+    assert_eq!(hit(&g, [20., 0.99], 1.), Some(C(1)));
+    assert_eq!(hit(&g, [20., 1.01], 1.), None);
+    let mut picked = vec![];
+    for (thing, shift, expected) in [
+        (P(1), false, vec![P(1)]),
+        (C(1), true, vec![P(1), C(1)]),
+        (K(1), true, vec![P(1), C(1), K(1)]),
+        (C(1), true, vec![P(1), K(1)]),
+        (K(2), false, vec![K(2)]),
+    ] {
+        select(&mut picked, Some(thing), shift);
+        assert_eq!(picked, expected);
+    }
+    select(&mut picked, None, true);
+    assert!(picked.is_empty());
+}
+
+fn press(s: &mut State, cmd: Command, picks: &[Pick]) -> String {
+    s.editor.as_mut().unwrap().picked = picks.to_vec();
+    s.constrain_picked(cmd)
+}
+
+#[test]
+fn each_relation_checks_its_operands_and_reports_what_the_button_needs() {
+    use Command::*;
+    let (s, id) = rectangle();
+    let mut g = s.doc.sketch_geometry(id).unwrap();
+    g.curves.extend([
+        (5, Curve::Circle { center: 1, radius: 5. }),
+        (
+            6,
+            Curve::Arc {
+                center: 1,
+                start: 2,
+                end: 3,
+                clockwise: false,
+            },
+        ),
+    ]);
+    for (cmd, picks, expected, bad, message) in [
+        (
+            Horizontal,
+            vec![C(1), C(3)],
+            vec![Constraint::Horizontal(1), Constraint::Horizontal(3)],
+            vec![C(5)],
+            "Horizontal needs one or more lines",
+        ),
+        (
+            Vertical,
+            vec![C(2), C(4)],
+            vec![Constraint::Vertical(2), Constraint::Vertical(4)],
+            vec![C(1), P(1)],
+            "Vertical needs one or more lines",
+        ),
+        (
+            Parallel,
+            vec![C(1), C(3)],
+            vec![Constraint::Parallel(1, 3)],
+            vec![C(1)],
+            "Parallel needs two lines",
+        ),
+        (
+            Perpendicular,
+            vec![C(1), C(2)],
+            vec![Constraint::Perpendicular(1, 2)],
+            vec![C(1), C(5)],
+            "Perpendicular needs two lines",
+        ),
+        (
+            Tangent,
+            vec![C(5), C(2)],
+            vec![Constraint::Tangent(5, 2)],
+            vec![C(1), C(2)],
+            "Tangent needs a line and a round curve, or two round curves",
+        ),
+        (
+            Tangent,
+            vec![C(6), C(5)],
+            vec![Constraint::Tangent(6, 5)],
+            vec![C(1)],
+            "Tangent needs a line and a round curve, or two round curves",
+        ),
+        (
+            Equal,
+            vec![C(1), C(2)],
+            vec![Constraint::Equal(1, 2)],
+            vec![C(1), C(5)],
+            "Equal needs two lines or two round curves",
+        ),
+        (
+            Equal,
+            vec![C(5), C(6)],
+            vec![Constraint::Equal(5, 6)],
+            vec![P(1), P(2)],
+            "Equal needs two lines or two round curves",
+        ),
+        (
+            Coincident,
+            vec![P(1), P(2)],
+            vec![Constraint::Coincident(1, 2)],
+            vec![C(1), C(2)],
+            "Coincident needs two points or a point and a curve",
+        ),
+        (
+            Coincident,
+            vec![C(5), P(2)],
+            vec![Constraint::PointOn(2, 5)],
+            vec![P(1)],
+            "Coincident needs two points or a point and a curve",
+        ),
+        (
+            Fix,
+            vec![P(1), P(2)],
+            vec![Constraint::Fix(1), Constraint::Fix(2)],
+            vec![C(1)],
+            "Fix needs one or more points",
+        ),
+    ] {
+        assert_eq!(cmd.constraints(&g, &picks), Ok(expected));
+        assert_eq!(cmd.constraints(&g, &bad), Err(message.into()));
+    }
+}
+
+#[test]
+fn each_dimension_starts_at_the_existing_measurement_and_selects_its_value() {
+    for (picks, expected) in [
+        (vec![C(1)], Constraint::Length(1, 60.)),
+        (vec![P(2), P(3)], Constraint::Distance(2, 3, 40.)),
+        (vec![C(1), P(5)], Constraint::DistanceToLine(5, 1, 15.)),
+        (vec![C(5)], Constraint::Radius(5, 5.)),
+        (vec![C(2), C(1)], Constraint::Angle(2, 1, 270.)),
+    ] {
+        let (mut s, id) = rectangle();
+        s.doc
+            .sketch_add(
+                id,
+                Outline::Circle {
+                    center: [15., 15.],
+                    radius: 5.,
+                },
+            )
+            .unwrap();
+        let before = s.doc.sketch_geometry(id).unwrap();
+        let msg = press(&mut s, Command::Dimension, &picks);
+        let after = s.doc.sketch_geometry(id).unwrap();
+        assert_eq!(after.constraints.last().unwrap().1, expected, "{msg}");
+        assert_eq!(before.points, after.points);
+        assert_eq!(before.curves, after.curves);
+        assert_eq!(s.editor.as_ref().unwrap().picked, [K(5)]);
+        assert!(s.sketch_panel(id).fields.len() == 1);
+        assert!(msg.ends_with("degrees of freedom left"), "{msg}");
+    }
+    let (mut s, _) = rectangle();
+    let before = s.doc.revision();
+    assert!(press(&mut s, Command::Dimension, &[K(1)]).contains("two lines"));
+    assert_eq!(s.doc.revision(), before);
+}
+
+#[test]
+fn a_multi_line_relation_is_one_undo_step_and_a_conflicting_batch_leaves_no_trace() {
+    let (mut s, id) = rectangle();
+    let before = s.doc.to_json();
+    assert!(press(&mut s, Command::Horizontal, &[C(1), C(3)]).starts_with("Horizontal added."));
+    assert_eq!(s.doc.sketch_geometry(id).unwrap().constraints.len(), 6);
+    assert!(s.doc.undo());
+    let before_rev = s.doc.revision();
+    let before_bad = s.doc.to_json();
+    let reason = press(&mut s, Command::Horizontal, &[C(1), C(2)]);
+    assert!(!reason.starts_with("Horizontal added."), "{reason}");
+    assert_eq!(s.doc.revision(), before_rev);
+    assert_eq!(s.doc.to_json(), before_bad);
+    assert!(s.doc.redo());
+    assert_ne!(s.doc.to_json(), before);
+}
+
+#[test]
+fn the_panel_names_picks_lists_relations_and_shows_only_their_editable_fields() {
+    let (mut s, id) = rectangle();
+    let panel = s.sketch_panel(id);
+    assert_eq!(panel.state, "Under-constrained: 4 degrees of freedom");
+    assert_eq!(panel.rows[0], (1, "Horizontal: Line 1".into()));
+    for (pick, description, fields) in [
+        (P(2), "Point 2 at (60, 0)", vec!["U", "V"]),
+        (C(1), "Line 1, 60 mm", vec!["Centre u", "Centre v", "Width", "Height"]),
+        (K(2), "Vertical: Line 2", vec![]),
+    ] {
+        s.select_sketch(Some(pick), false);
+        let panel = s.sketch_panel(id);
+        assert_eq!(panel.picked, description);
+        assert_eq!(panel.fields.iter().map(|(name, _)| *name).collect::<Vec<_>>(), fields);
+    }
+    s.doc
+        .sketch_add(
+            id,
+            Outline::Circle {
+                center: [15., 15.],
+                radius: 5.,
+            },
+        )
+        .unwrap();
+    s.select_sketch(Some(C(5)), false);
+    assert_eq!(s.sketch_panel(id).picked, "Circle 5, radius 5 mm");
+    press(&mut s, Command::Dimension, &[C(5)]);
+    let panel = s.sketch_panel(id);
+    assert_eq!(panel.rows.last().unwrap().1, "Radius 5 = 5 mm");
+    assert_eq!(panel.fields, [("Value", "5".into())]);
+}
+
+#[test]
+fn deleting_a_selected_relation_dimension_or_curves_preserves_other_outlines_and_undo() {
+    let (mut s, id) = rectangle();
+    s.doc
+        .sketch_add(
+            id,
+            Outline::Circle {
+                center: [15., 15.],
+                radius: 5.,
+            },
+        )
+        .unwrap();
+    press(&mut s, Command::Dimension, &[C(5)]);
+    for picks in [vec![K(5)], vec![K(1)], vec![C(1), C(2)]] {
+        let before = s.doc.sketch_geometry(id).unwrap();
+        s.editor.as_mut().unwrap().picked = picks.clone();
+        s.delete_sketch_picks();
+        let after = s.doc.sketch_geometry(id).unwrap();
+        assert!(after.curves.iter().any(|(k, _)| *k == 5));
+        match picks[0] {
+            K(id) => assert!(!after.constraints.iter().any(|(k, _)| *k == id)),
+            C(_) => assert_eq!(after.curves.len(), 1),
+            _ => unreachable!(),
+        }
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.sketch_geometry(id).unwrap(), before);
+    }
+    s.select_sketch(Some(P(1)), false);
+    let rev = s.doc.revision();
+    assert!(s.delete_sketch_picks().contains("outline"));
+    assert_eq!(rev, s.doc.revision());
+}
+
+#[test]
+fn the_coordinate_fields_move_free_points_and_report_constrained_coordinates() {
+    let (mut s, id) = rectangle();
+    press(&mut s, Command::Fix, &[P(1)]);
+    apply_field(&mut s.doc, id, Field::Point(2, 0), "80");
+    assert!((point(&s.doc.sketch_geometry(id).unwrap(), 2)[0] - 80.).abs() < 1e-6);
+    let message = apply_field(&mut s.doc, id, Field::Point(2, 1), "8");
+    assert!(message.contains("constraints"), "{message}");
+    assert!(point(&s.doc.sketch_geometry(id).unwrap(), 2)[1].abs() < 1e-6);
+    let rev = s.doc.revision();
+    let message = apply_field(&mut s.doc, id, Field::Point(1, 1), "20");
+    assert!(message.contains("Point 1 is fully constrained"), "{message}");
+    assert_eq!(rev, s.doc.revision());
+}
+
+#[test]
+fn the_dimensioned_plate_rebuilds_around_its_positioned_hole_and_refuses_a_second_width() {
+    use solid_engine::Engine;
+    let (mut s, id) = rectangle();
+    for picks in [[C(1)], [C(2)]] {
+        press(&mut s, Command::Dimension, &picks);
+    }
+    assert!(press(&mut s, Command::Fix, &[P(1)]).ends_with("Sketch 1 is fully constrained"));
+    assert_eq!(s.sketch_panel(id).state, "Fully constrained");
+    s.doc
+        .sketch_add(
+            id,
+            Outline::Circle {
+                center: [15., 15.],
+                radius: 5.,
+            },
+        )
+        .unwrap();
+    for picks in [vec![C(5)], vec![P(5), C(4)], vec![P(5), C(1)]] {
+        press(&mut s, Command::Dimension, &picks);
+    }
+    assert_eq!(s.sketch_panel(id).state, "Fully constrained");
+    s.finish_sketch();
+    assert_eq!(s.sketch_panel(id).state, "Fully constrained");
+    let body = s.doc.extrude(id, 10.).unwrap();
+    let check = |s: &State, gross: f64| {
+        let expected = gross - 250. * std::f64::consts::PI;
+        assert!((s.doc.volume_of(body).unwrap() - expected).abs() < 1e-5);
+        let mesh = MeshEngine::new().build(&s.doc.solid_of(body).unwrap()).unwrap();
+        assert!((mesh.volume - expected).abs() < 3., "{}", mesh.volume);
+    };
+    check(&s, 24000.);
+    s.edit_sketch();
+    assert!(apply_field(&mut s.doc, id, Field::Dimension(5), "80").ends_with("Sketch 1 is fully constrained"));
+    check(&s, 32000.);
+    let g = s.doc.sketch_geometry(id).unwrap();
+    assert!(length(sub(point(&g, 5), [15., 15.])) < 1e-6);
+    assert_eq!(radius(&g, lookup(&g.curves, 5).unwrap()), Some(5.));
+    // Both distances locate the centre. Release the left distance to drag it horizontally.
+    let left_distance = g
+        .constraints
+        .iter()
+        .find(|(_, c)| matches!(c, Constraint::DistanceToLine(5, 4, _)))
+        .unwrap()
+        .0;
+    s.select_sketch(Some(K(left_distance)), false);
+    s.delete_sketch_picks();
+    s.begin_point_drag(4);
+    s.preview_point_drag([20., 22.]);
+    assert!(s.end_point_drag().unwrap().ends_with("1 degree of freedom left"));
+    assert!(length(sub(point(&s.doc.sketch_geometry(id).unwrap(), 5), [20., 15.])) < 1e-5);
+    check(&s, 32000.);
+    press(&mut s, Command::Dimension, &[C(3)]);
+    let duplicate = s.doc.sketch_geometry(id).unwrap().constraints.last().unwrap().0;
+    let before = s.doc.to_json();
+    let rev = s.doc.revision();
+    let message = apply_field(&mut s.doc, id, Field::Dimension(duplicate), "70");
+    assert!(message.contains("Conflicts"), "{message}");
+    assert_eq!(s.doc.to_json(), before);
+    assert_eq!(s.doc.revision(), rev);
+    check(&s, 32000.);
+}
+
+#[test]
+fn the_sketch_toolbar_rows_panel_buttons_and_finish_status_drive_the_real_commands() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let press = |cx: &mut Cx, app: &mut App, button: WidgetRef| {
+        let actions =
+            cx.capture_actions(|cx| cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default())));
+        app.handle_actions(cx, &actions);
+    };
+    let (s, id) = rectangle();
+    app.s = s;
+    app.document_changed(&mut cx);
+    for name in [
+        "Horizontal",
+        "Vertical",
+        "Parallel",
+        "Perpendicular",
+        "Tangent",
+        "Equal",
+        "Coincident",
+        "Fix",
+        "Dimension",
+    ] {
+        let path = [LiveId::from_str(&format!("sketch_{}", name.to_lowercase()))];
+        assert_eq!(app.ui.button(&cx, &path).text(), name);
+    }
+    let row = app.ui.widget(&cx, ids!(constraint_rows)).child(LiveId(1));
+    assert_eq!(row.text(), "Horizontal: Line 1");
+    press(&mut cx, &mut app, row);
+    assert_eq!(app.s.editor.as_ref().unwrap().picked, [K(1)]);
+    app.s.select_sketch(Some(C(1)), false);
+    let dimension = app.ui.widget(&cx, ids!(sketch_dimension));
+    press(&mut cx, &mut app, dimension);
+    assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "60");
+    assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Value");
+    let finish = app.ui.widget(&cx, ids!(finish_sketch));
+    press(&mut cx, &mut app, finish);
+    assert_eq!(
+        app.ui.label(&cx, ids!(status)).text(),
+        "Sketch 1: 1 closed outline. Extrude makes a body from it"
+    );
+    let note = app.ui.label(&cx, ids!(sketch_status)).text();
+    assert!(
+        note.contains("extruded") && note.ends_with("Sketch 1 has 3 degrees of freedom left"),
+        "{note}"
+    );
+    assert_eq!(
+        app.ui.label(&cx, ids!(sketch_state)).text(),
+        app.s.sketch_panel(id).state
+    );
+}
+
+#[test]
+fn switching_to_move_or_rotate_drops_picked_faces_and_edges() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(ShapeKind::Box);
+    app.s.selection = vec![body];
+    app.document_changed(&mut cx);
+    for tool in [Tool::Move, Tool::Rotate] {
+        app.s.picks = [solid_viewport::Part::Face(0), solid_viewport::Part::Edge(0)]
+            .map(|part| PickedPart {
+                body,
+                part,
+                point: [0.; 3],
+                normal: [0., 1., 0.],
+            })
+            .to_vec();
+        app.set_tool(&mut cx, tool);
+        assert!(app.s.picks.is_empty());
+    }
+}
+
+#[test]
+fn live_point_dragging_changes_only_the_preview_and_release_is_one_undo_step() {
+    let (mut s, id) = rectangle();
+    s.edit_sketch();
+    let body = s.doc.extrude(id, 10.).unwrap();
+    let before = s.doc.sketch_geometry(id).unwrap();
+    let rev = s.doc.revision();
+    s.begin_point_drag(2);
+    for target in [[68., 42.], [75., 55.]] {
+        assert!(s.preview_point_drag(target).is_some());
+        let Some(Drag::Point(d)) = &s.editor.as_ref().unwrap().drag else {
+            panic!()
+        };
+        assert!(length(sub(point(&d.preview, 3), target)) < 1e-6);
+        assert_eq!(s.doc.revision(), rev);
+        assert_eq!(s.doc.volume_of(body), Some(24000.));
+    }
+    let msg = s.end_point_drag().unwrap();
+    assert!(msg.ends_with("4 degrees of freedom left"), "{msg}");
+    assert!(s.doc.revision() > rev);
+    assert!(length(sub(point(&s.doc.sketch_geometry(id).unwrap(), 3), [75., 55.])) < 1e-6);
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.sketch_geometry(id).unwrap(), before);
+}
+
+#[test]
+fn foreign_snaps_fixed_points_and_escape_restorations_leave_history_untouched() {
+    let (mut s, _) = rectangle();
+    s.edit_sketch();
+    s.editor.as_mut().unwrap().face_snaps.push([90., 100.]);
+    press(&mut s, Command::Fix, &[P(1)]);
+    let before = s.doc.to_json();
+    let rev = s.doc.revision();
+    s.begin_point_drag(4);
+    assert!(matches!(s.editor.as_ref().unwrap().drag, Some(Drag::Foreign)));
+    assert!(s.preview_point_drag([90., 100.]).is_none());
+    assert!(s.end_point_drag().is_none());
+    s.begin_point_drag(0);
+    s.preview_point_drag([70., 50.]);
+    assert!(s.end_point_drag().unwrap().contains("Point 1 is fully constrained"));
+    s.begin_point_drag(2);
+    s.preview_point_drag([80., 60.]);
+    s.preview_point_drag([60., 40.]); // viewport Escape returns the original position
+    s.end_point_drag();
+    assert_eq!(s.doc.to_json(), before);
+    assert_eq!(s.doc.revision(), rev);
+    assert!(s.editor.is_some());
+}
+
+#[test]
+fn escape_during_a_point_drag_is_delivered_to_the_view() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (s, _) = rectangle();
+    app.s = s;
+    app.s.edit_sketch();
+    app.s.begin_point_drag(1);
+    assert!(!app.sketch_key(&mut cx, KeyCode::Escape));
+    assert!(app.s.editor.is_some());
+}
+
+#[test]
+fn solved_points_and_curves_get_defined_active_and_picked_ink_without_losing_the_fill() {
+    use solid_viewport::{math::IDENTITY, SketchLook::*};
+    let (mut s, id) = rectangle();
+    press(&mut s, Command::Fix, &[P(1), P(2)]);
+    let sk = features::sketch(&s.doc, id).unwrap();
+    let scene = display::compose(
+        id,
+        sk,
+        &s.doc.sketch_geometry(id).unwrap(),
+        &s.doc.sketch_state(id).unwrap(),
+        &[P(3), C(4), K(1)],
+        IDENTITY,
+    );
+    let count = |look| {
+        scene
+            .pieces
+            .iter()
+            .filter(|s| s.look == look)
+            .fold((0, 0), |(p, l), s| (p + s.points.len(), l + s.lines.len()))
+    };
+    assert_eq!(count(Defined), (2, 1));
+    assert_eq!(count(Active), (1, 2));
+    assert_eq!(count(Preview), (1, 1));
+    assert!(scene.pieces.iter().any(|s| !s.fill_indices.is_empty()));
+    assert_eq!(scene.labels[0].look, solid_viewport::LabelLook::Picked);
+}
+
+#[test]
+fn dimension_labels_follow_the_length_radius_angle_and_distances_in_the_placed_plane() {
+    use Constraint::*;
+    let (mut s, id) = rectangle();
+    s.doc
+        .sketch_add(
+            id,
+            Outline::Circle {
+                center: [15., 15.],
+                radius: 5.,
+            },
+        )
+        .unwrap();
+    let sk = features::sketch(&s.doc, id).unwrap();
+    let mut g = s.doc.sketch_geometry(id).unwrap();
+    g.constraints = vec![
+        (1, Length(1, 60.)),
+        (2, Radius(5, 5.)),
+        (3, Distance(1, 3, 72.111)),
+        (4, DistanceToLine(5, 4, 15.)),
+        (5, Angle(1, 2, 90.)),
+    ];
+    let mut m = solid_viewport::math::IDENTITY;
+    m[0][3] = 100.;
+    let scene = display::compose(id, sk, &g, &s.doc.sketch_state(id).unwrap(), &[], m);
+    let at = |i: usize| scene.labels[i].at;
+    assert_eq!(
+        scene.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+        ["60", "R5", "72.111", "15", "90 deg"]
+    );
+    assert!((at(0)[0] - 130.).abs() < 1e-6 && at(0)[1] < 0.); // outside the CCW loop
+    assert!(at(1)[0] > 115. && at(1)[1] > 15.);
+    assert_eq!(at(2), [130., 20., 0.]);
+    assert_eq!(at(3), [107.5, 15., 0.]);
+    assert!(length(sub([at(4)[0], at(4)[1]], [160., 0.])) < 10.);
+    let guides: Vec<_> = scene
+        .pieces
+        .iter()
+        .filter(|s| s.look == solid_viewport::SketchLook::Guide)
+        .flat_map(|s| s.lines.iter().copied())
+        .collect();
+    assert_eq!(
+        guides,
+        [[[0., 0., 0.], [60., 40., 0.]], [[15., 15., 0.], [0., 15., 0.]]]
+    );
+}
+
+#[test]
+fn every_relation_has_an_ascii_mark_and_marks_on_one_curve_share_an_ordered_row() {
+    use Constraint::*;
+    let (mut s, id) = rectangle();
+    s.doc
+        .sketch_add(
+            id,
+            Outline::Circle {
+                center: [15., 15.],
+                radius: 5.,
+            },
+        )
+        .unwrap();
+    let sk = features::sketch(&s.doc, id).unwrap();
+    let mut g = s.doc.sketch_geometry(id).unwrap();
+    g.constraints = [
+        Horizontal(1),
+        Vertical(2),
+        Parallel(1, 3),
+        Perpendicular(1, 2),
+        Tangent(5, 2),
+        Equal(1, 2),
+        Fix(3),
+        Coincident(1, 4),
+        PointOn(4, 1),
+    ]
+    .into_iter()
+    .enumerate()
+    .map(|(i, c)| (i as u32 + 1, c))
+    .collect();
+    let scene = display::compose(
+        id,
+        sk,
+        &g,
+        &s.doc.sketch_state(id).unwrap(),
+        &[],
+        solid_viewport::math::IDENTITY,
+    );
+    assert_eq!(
+        scene.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
+        ["H", "V", "Par", "Perp", "Tan", "Eq", "Fix", "On", "On"]
+    );
+    assert!(scene.relation_rows.contains(&vec![1, 3, 4, 6, 9]));
+    assert_eq!(scene.labels[0].at, [30., 0., 0.]);
+    assert_eq!(scene.labels[1].at, [60., 20., 0.]);
+    assert_eq!(scene.labels[6].at, [60., 40., 0.]);
+    assert_eq!(scene.labels[7].at, [0., 20., 0.]);
+}
+
+#[test]
+fn retyping_the_outline_of_a_fixed_circle_explains_why_its_center_stayed() {
+    let (mut s, id) = rectangle();
+    let outline = s
+        .doc
+        .sketch_add(
+            id,
+            Outline::Circle {
+                center: [15., 15.],
+                radius: 5.,
+            },
+        )
+        .unwrap();
+    press(&mut s, Command::Fix, &[P(5)]);
+    let before = s.doc.revision();
+    let msg = features::edit_outline(&mut s.doc, id, outline, 0, "30");
+    assert!(msg.contains("constraints"), "{msg}");
+    assert_eq!(s.doc.revision(), before);
+}
+
+#[test]
+fn repeated_relations_keep_distinct_button_names_in_the_panel() {
+    let (mut s, id) = rectangle();
+    press(&mut s, Command::Horizontal, &[C(1)]);
+    let panel = s.sketch_panel(id);
+    let unique: std::collections::HashSet<_> = panel.rows.iter().map(|(_, name)| name).collect();
+    assert_eq!(unique.len(), panel.rows.len());
+}
+
+#[test]
+fn the_properties_panel_scrolls_to_the_end_of_a_long_constraint_list() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, id) = rectangle();
+    for _ in 0..8 {
+        press(&mut s, Command::Horizontal, &[C(1)]);
+    }
+    app.s = s;
+    app.document_changed(&mut cx);
+    let panel = app.ui.widget(&cx, ids!(property_scroll));
+    let size = dvec2(250., 400.);
+    let pass = DrawPass::new(&mut cx);
+    pass.set_size(&mut cx, size);
+    let mut list = DrawList2d::new(&mut cx);
+    for _ in 0..2 {
+        let event = DrawEvent::default();
+        let mut draw = CxDraw::new(&mut cx, &event);
+        let mut cx2d = Cx2d::new(&mut draw);
+        cx2d.begin_pass(&pass, None);
+        list.begin_always(&mut cx2d);
+        cx2d.begin_root_turtle(size, Layout::flow_down());
+        panel.draw_walk_all(&mut cx2d, &mut Scope::empty(), Walk::fixed(size.x, size.y));
+        cx2d.end_pass_sized_turtle();
+        list.end(&mut cx2d);
+        cx2d.end_pass(&pass);
+    }
+    let view = panel.as_view();
+    let extent = view.scroll_extent().unwrap();
+    assert!(extent.max().y > 100. && extent.max().x == 0., "{extent:?}");
+    view.set_scroll_pos(&mut cx, extent.max());
+    assert_eq!(view.scroll_extent().unwrap().pos, extent.max());
+    assert_eq!(app.s.sketch_panel(id).rows.len(), 12);
+}
+
+#[test]
+fn an_arc_radius_uses_its_center_and_point_on_arc_reports_the_document_refusal() {
+    let (mut s, id) = rectangle();
+    let arc = sketch_tools::parse_path("15,15; 20,10 ~ 25,15; 25,20; 15,20").unwrap();
+    s.doc.sketch_add(id, arc).unwrap();
+    let before = s.doc.sketch_geometry(id).unwrap();
+    press(&mut s, Command::Dimension, &[C(5)]);
+    let g = s.doc.sketch_geometry(id).unwrap();
+    assert_eq!(before.points, g.points);
+    assert_eq!(g.constraints.last().unwrap().1, Constraint::Radius(5, 5.));
+    let rev = s.doc.revision();
+    let msg = press(&mut s, Command::Coincident, &[P(1), C(5)]);
+    assert!(msg.contains("Point on needs a line or circle"), "{msg}");
+    assert_eq!(rev, s.doc.revision());
+}
+
+#[test]
+fn finishing_a_sketch_with_only_loose_geometry_preserves_its_points_and_dimensions() {
+    let mut s = State::default();
+    s.doc=Document::from_json(r#"{"format":"solid-document","version":5,"items":[{"id":1,"name":"Sketch 1",
+      "sketch":{"plane":"xy","points":[{"id":1,"at":[0,0]},{"id":2,"at":[10,0]}],
+      "curves":[{"id":1,"type":"line","a":1,"b":2}],"constraints":[{"id":1,"type":"length","curve":1,"value":10}],"outlines":[]},
+      "position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}]}"#).unwrap();
+    s.selection = vec![1];
+    s.edit_sketch();
+    let before = s.doc.to_json();
+    assert!(s.finish_sketch().contains("no closed outline"));
+    assert_eq!(s.doc.to_json(), before);
+}
+
+#[test]
+fn widget_drag_actions_show_the_solved_pose_and_fixed_point_feedback_before_release() {
+    use solid_viewport::{SketchLook, Snap};
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, id) = rectangle();
+    s.edit_sketch();
+    press(&mut s, Command::Fix, &[P(1)]);
+    s.doc.extrude(id, 10.).unwrap();
+    app.s = s;
+    app.document_changed(&mut cx);
+    let send = |cx: &mut Cx, app: &mut App, action| {
+        let view = app.ui.solid_viewport(cx, ids!(viewport));
+        let actions = cx.capture_actions(|cx| cx.widget_action(view.widget_uid(), action));
+        app.handle_actions(cx, &actions);
+    };
+    let rev = app.s.doc.revision();
+    for (index, target) in [(0, [10., 5.]), (2, [72., 48.])] {
+        send(&mut cx, &mut app, ViewportAction::SketchDragBegin { index });
+        send(
+            &mut cx,
+            &mut app,
+            ViewportAction::SketchDrag {
+                point: target,
+                snap: Snap::Free,
+                reach: 1.,
+            },
+        );
+        assert_eq!(app.s.doc.revision(), rev);
+        if index == 0 {
+            assert!(app
+                .ui
+                .label(&cx, ids!(status))
+                .text()
+                .starts_with("Point 1 is fully constrained"));
+        } else {
+            let points = app
+                .committed_sketches
+                .iter()
+                .filter(|p| p.look == SketchLook::Active)
+                .flat_map(|p| p.points.iter());
+            assert!(points.into_iter().any(|p| *p == [72., 48., 0.]));
+        }
+        send(&mut cx, &mut app, ViewportAction::SketchDragEnd);
+    }
+    assert!(app.s.doc.undo());
+    assert_eq!(point(&app.s.doc.sketch_geometry(id).unwrap(), 3), [60., 40.]);
+}
+
+#[test]
+fn returning_the_value_field_commits_or_restores_the_document_value_and_reports_freedom() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, id) = rectangle();
+    press(&mut s, Command::Dimension, &[C(1)]);
+    app.s = s;
+    app.document_changed(&mut cx);
+    let enter = |cx: &mut Cx, app: &mut App, text: &str| {
+        let field = app.ui.text_input(cx, ids!(param0));
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(
+                field.widget_uid(),
+                TextInputAction::Returned(text.into(), Default::default()),
+            )
+        });
+        app.handle_actions(cx, &actions);
+    };
+    enter(&mut cx, &mut app, "80");
+    assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "80");
+    assert!(app.s.sketch_panel(id).rows.last().unwrap().1.contains("80 mm"));
+    let saved = app.s.doc.to_json();
+    for (bad, reason) in [("-4", "positive"), ("many", "not a number")] {
+        enter(&mut cx, &mut app, bad);
+        assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "80");
+        let msg = app.ui.label(&cx, ids!(status)).text();
+        assert!(
+            msg.contains(reason) && msg.ends_with("3 degrees of freedom left"),
+            "{msg}"
+        );
+        assert_eq!(app.s.doc.to_json(), saved);
+    }
+    let view = app.ui.solid_viewport(&cx, ids!(viewport));
+    let actions = cx.capture_actions(|cx| {
+        cx.widget_action(view.widget_uid(), ViewportAction::LabelClick { id: 2, additive: true })
+    });
+    app.handle_actions(&mut cx, &actions);
+    assert_eq!(app.s.editor.as_ref().unwrap().picked, [K(5), K(2)]);
+    assert!(!app.ui.widget(&cx, ids!(param0_row)).visible());
+}
+
+#[test]
+fn pressing_each_relation_button_checks_the_selection_then_commits_the_named_relation() {
+    use Constraint::*;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    for (button, picks, expected) in [
+        ("Horizontal", vec![C(1)], Horizontal(1)),
+        ("Vertical", vec![C(2)], Vertical(2)),
+        ("Parallel", vec![C(1), C(3)], Parallel(1, 3)),
+        ("Perpendicular", vec![C(1), C(2)], Perpendicular(1, 2)),
+        ("Tangent", vec![C(5), C(1)], Tangent(5, 1)),
+        ("Equal", vec![C(1), C(2)], Equal(1, 2)),
+        ("Coincident", vec![P(1), P(5)], Coincident(1, 5)),
+        ("Fix", vec![P(2)], Fix(2)),
+    ] {
+        let (mut s, id) = rectangle();
+        s.doc
+            .sketch_add(
+                id,
+                Outline::Circle {
+                    center: [15., 5.],
+                    radius: 5.,
+                },
+            )
+            .unwrap();
+        s.edit_sketch();
+        app.s = s;
+        app.document_changed(&mut cx);
+        let view = app
+            .ui
+            .button(&cx, &[LiveId::from_str(&format!("sketch_{}", button.to_lowercase()))]);
+        let click = |cx: &mut Cx, app: &mut App| {
+            let actions =
+                cx.capture_actions(|cx| cx.widget_action(view.widget_uid(), ButtonAction::Clicked(Default::default())));
+            app.handle_actions(cx, &actions);
+            app.ui.label(cx, ids!(status)).text()
+        };
+        let before = app.s.doc.sketch_geometry(id).unwrap();
+        let rev = app.s.doc.revision();
+        assert!(click(&mut cx, &mut app).starts_with(&format!("{button} needs")));
+        assert_eq!(app.s.doc.revision(), rev);
+        app.s.editor.as_mut().unwrap().picked = picks;
+        let status = click(&mut cx, &mut app);
+        assert!(status.starts_with(&format!("{button} added.")), "{status}");
+        assert_eq!(
+            app.s.doc.sketch_geometry(id).unwrap().constraints.last().unwrap().1,
+            expected
+        );
+        assert!(app.s.doc.undo());
+        assert_eq!(app.s.doc.sketch_geometry(id).unwrap(), before);
+    }
+}
+
+#[test]
+fn snap_targets_follow_the_preview_and_keep_sketch_point_indices_ahead_of_face_targets() {
+    let (mut s, _) = rectangle();
+    s.edit_sketch();
+    press(&mut s, Command::Fix, &[P(1)]);
+    s.editor.as_mut().unwrap().face_snaps.push([97., 100.]);
+    s.begin_point_drag(2);
+    s.preview_point_drag([72., 48.]);
+    let targets = s.editor.as_ref().unwrap().snap_points(&s.doc);
+    for (p, q) in targets.iter().zip([[0., 0.], [72., 0.], [72., 48.], [0., 48.]]) {
+        assert!(length(sub(*p, q)) < 1e-6, "{targets:?}");
+    }
+    assert_eq!(targets.last(), Some(&[97., 100.]));
+}

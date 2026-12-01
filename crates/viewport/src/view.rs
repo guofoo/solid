@@ -310,6 +310,7 @@ struct State {
     sketches: Vec<ShownSketch>,
     labels: Vec<SceneLabel>,
     label_plates: Vec<(u64, Rect)>,
+    relation_predecessors: std::collections::HashMap<u64, Option<u64>>,
     point_dragging: bool,
     shown: Vec<Shown>,
     selection: Vec<u64>,
