@@ -22,12 +22,20 @@ pub(super) struct Hit {
 }
 
 #[derive(Debug)]
-struct PlaneAt {
-    point: P3,
-    normal: P3,
+pub(super) struct PlaneAt {
+    pub(super) point: P3,
+    pub(super) normal: P3,
 }
 
 impl PlaneAt {
+    pub(super) fn from_face(matrix: &solid_viewport::math::M34, face: &solid_engine::FaceInfo) -> Option<Self> {
+        let normal = face.normal?;
+        Some(Self {
+            point: apply(matrix, face.middle),
+            normal: normalize(matrix.map(|row| dot([row[0], row[1], row[2]], normal))),
+        })
+    }
+
     fn parallel_gap(&self, other: &Self) -> Option<f64> {
         (length(cross(self.normal, other.normal)) <= 1e-8)
             .then(|| dot(sub(other.point, self.point), self.normal).abs())
@@ -168,12 +176,7 @@ impl State {
                     .face_info
                     .get(i as usize)
                     .ok_or("Pick the face again")?;
-                if let Some(normal) = face.normal {
-                    point.face = Some(PlaneAt {
-                        point: apply(&matrix, face.middle),
-                        normal: normalize(matrix.map(|row| dot([row[0], row[1], row[2]], normal))),
-                    });
-                }
+                point.face = PlaneAt::from_face(&matrix, face);
             }
             Some(Part::Edge(i)) => {
                 let edge = mesh

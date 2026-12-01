@@ -2,9 +2,9 @@
 use super::*;
 use solid_engine::Plane3;
 use solid_viewport::{
-    math::{axis, scale},
+    math::{axis, dot, scale, V3},
     view::selection_pivot,
-    Display, Section,
+    Display, Part, Section,
 };
 
 #[derive(Clone, Copy)]
@@ -16,9 +16,11 @@ enum SectionField {
 pub(super) struct SectionSettings {
     enabled: bool,
     plane: Plane3,
+    face_normal: Option<V3>,
     offset: f64,
     flipped: bool,
     initialized: bool,
+    pub(super) picking_face: bool,
 }
 
 impl Default for SectionSettings {
@@ -26,9 +28,11 @@ impl Default for SectionSettings {
         Self {
             enabled: false,
             plane: Plane3::Xy,
+            face_normal: None,
             offset: 0.,
             flipped: false,
             initialized: false,
+            picking_face: false,
         }
     }
 }
@@ -45,17 +49,47 @@ impl State {
             self.section.initialized = true;
         }
         self.section.enabled = !self.section.enabled;
+        self.section.picking_face = false;
+    }
+
+    pub(super) fn section_face_pending(&self) -> bool {
+        self.section.picking_face && self.editor.is_none()
     }
 
     pub(super) fn view_section(&self) -> Option<Section> {
-        (self.section.enabled && self.editor.is_none()).then(|| self.section.to_world())
+        (self.section.enabled && self.editor.is_none() && !self.section.picking_face)
+            .then(|| self.section.to_world())
+    }
+
+    fn section_on_face(&mut self, body: ItemId, part: Part) -> Result<(), &'static str> {
+        let Part::Face(index) = part else { return Err(PICK_SECTION_FACE) };
+        let (item, mesh) = self.pickable_body(body)?;
+        let matrix = solid_engine::placement_matrix(item.position, item.rotation);
+        let face = mesh.face_info.get(index as usize)
+            .and_then(|face| measurement::PlaneAt::from_face(&matrix, face))
+            .ok_or("Section needs a flat face")?;
+        self.section.face_normal = Some(face.normal);
+        self.section.offset = dot(face.normal, face.point);
+        self.section.flipped = false;
+        Ok(())
+    }
+
+    fn drag_section(&mut self, by: f64) -> bool {
+        let offset = self.section.offset + if self.section.flipped { -by } else { by };
+        if self.view_section().is_none() || !offset.is_finite() || offset == self.section.offset {
+            return false;
+        }
+        self.section.offset = offset;
+        true
     }
 }
 
 impl SectionSettings {
     fn field_text(&self, field: SectionField) -> String {
         match field {
-            SectionField::Plane => patterns::plane_name(self.plane).into(),
+            SectionField::Plane => {
+                if self.face_normal.is_some() { "Face".into() } else { patterns::plane_name(self.plane).into() }
+            }
             SectionField::Offset => show_number(self.offset),
         }
     }
@@ -65,6 +99,7 @@ impl SectionSettings {
             SectionField::Plane => {
                 self.plane = patterns::read_plane(text.trim())
                     .ok_or("Section Plane must be Front, Top or Right")?;
+                self.face_normal = None;
                 format!("Section Plane {}", self.field_text(field))
             }
             SectionField::Offset => {
@@ -75,11 +110,11 @@ impl SectionSettings {
     }
 
     fn to_world(&self) -> Section {
-        let normal = axis(match self.plane {
+        let normal = self.face_normal.unwrap_or_else(|| axis(match self.plane {
             Plane3::Xy => 2,
             Plane3::Xz => 1,
             Plane3::Yz => 0,
-        });
+        }));
         Section {
             point: scale(normal, self.offset),
             normal: if self.flipped {
@@ -90,6 +125,8 @@ impl SectionSettings {
         }
     }
 }
+
+const PICK_SECTION_FACE: &str = "Pick a flat face for Section";
 
 const SECTION_FIELDS: [(&[LiveId], SectionField); 2] = [
     (ids!(section_plane), SectionField::Plane),
@@ -154,9 +191,11 @@ impl App {
     }
 
     fn sync_section(&self, cx: &mut Cx) {
-        self.ui
-            .solid_viewport(cx, ids!(viewport))
-            .set_section(cx, self.s.view_section());
+        let picking = self.s.section_face_pending();
+        let view = self.ui.solid_viewport(cx, ids!(viewport));
+        view.set_section(cx, self.s.view_section());
+        view.set_face_only_picking(cx, picking);
+        self.ui.button(cx, ids!(section_on_face)).set_open_with(cx, picking, Animate::No);
         self.ui
             .view(cx, ids!(section_bar))
             .set_visible(cx, self.s.section.enabled);
@@ -167,18 +206,19 @@ impl App {
         );
     }
 
+    fn sync_section_fields(&self, cx: &mut Cx) {
+        for (path, field) in SECTION_FIELDS {
+            self.ui
+                .text_input(cx, path)
+                .set_text(cx, &self.s.section.field_text(field));
+        }
+        self.ui.check_box(cx, ids!(section_flip)).set_active(cx, self.s.section.flipped, Animate::No);
+    }
+
     pub(super) fn toggle_section(&mut self, cx: &mut Cx) {
         self.s.toggle_section();
-        let section = &self.s.section;
-        if section.enabled {
-            for (path, field) in SECTION_FIELDS {
-                self.ui
-                    .text_input(cx, path)
-                    .set_text(cx, &section.field_text(field));
-            }
-            self.ui
-                .check_box(cx, ids!(section_flip))
-                .set_active(cx, section.flipped, Animate::No);
+        if self.s.section.enabled {
+            self.sync_section_fields(cx);
         }
         self.sync_section(cx);
         self.view_status(
@@ -189,6 +229,31 @@ impl App {
                 "Section off"
             },
         );
+    }
+
+    pub(super) fn cancel_section_face(&mut self, cx: &mut Cx) {
+        self.s.section.picking_face = false;
+        self.sync_section(cx);
+        self.status(cx, "Section face pick cancelled");
+    }
+
+    pub(super) fn choose_section_face(&mut self, cx: &mut Cx, hit: Option<(ItemId, Part)>) {
+        let result = hit.ok_or(PICK_SECTION_FACE)
+            .and_then(|(body, part)| self.s.section_on_face(body, part));
+        self.s.section.picking_face = false;
+        self.sync_section(cx);
+        self.sync_section_fields(cx);
+        self.status(cx, result.err().unwrap_or("Section on face"));
+    }
+
+    pub(super) fn move_section(&mut self, cx: &mut Cx, by: f64) {
+        if self.s.drag_section(by) {
+            self.s.confirm_discard = None;
+            let offset = self.s.section.field_text(SectionField::Offset);
+            self.ui.text_input(cx, ids!(section_offset)).set_text(cx, &offset);
+            self.sync_section(cx);
+            self.view_status(cx, &format!("Section Offset {offset} mm"));
+        }
     }
 
     pub(super) fn section_actions(&mut self, cx: &mut Cx, actions: &Actions) {
@@ -224,6 +289,19 @@ impl App {
                 }
             }
             input.set_text(cx, &self.s.section.field_text(field));
+        }
+        if self.ui.button(cx, ids!(section_on_face)).clicked(actions) && self.s.accepts_commands() {
+            self.s.confirm_discard = None;
+            if self.s.editor.is_some() {
+                self.status(cx, "Finish the sketch first");
+            } else if self.s.section.picking_face {
+                self.cancel_section_face(cx);
+            } else {
+                self.s.section.picking_face = true;
+                self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+                self.sync_section(cx);
+                self.status(cx, PICK_SECTION_FACE);
+            }
         }
         if let Some(flipped) = self.ui.check_box(cx, ids!(section_flip)).changed(actions) {
             self.s.confirm_discard = None;
@@ -272,6 +350,47 @@ mod tests {
         let cut = state.view_section().unwrap();
         assert_eq!(cut.point, [0., 0., 37.5]);
         assert_eq!(cut.normal, [0., 0., 1.]);
+    }
+
+    #[test]
+    fn on_face_sets_an_oblique_section_without_changing_the_document_or_its_history() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let body = built_box(&mut app.s, [2., 10., 7.], [0., 35., 0.]);
+        app.document_changed(&mut cx);
+        let revision = app.s.doc.revision();
+        let viewport = app.ui.solid_viewport(&cx, ids!(viewport)).widget_uid();
+        app.command(&mut cx, Command::Section);
+        let button = app.ui.button(&cx, ids!(section_on_face));
+        assert_eq!(button.text(), "On Face");
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default()));
+        });
+        app.handle_actions(&mut cx, &actions);
+        assert!(app.s.view_section().is_none());
+        let face = app.s.bodies[&body].mesh.face_info.iter()
+            .position(|face| face.normal == Some([0., 0., 1.])).unwrap();
+        let point = [0., 0., 15.];
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(viewport, ViewportAction::Pick { id: Some(body), additive: false });
+            cx.widget_action(viewport, ViewportAction::PickPart {
+                body, part: solid_viewport::Part::Face(face as u32), point,
+                normal: [0., 0., 1.], additive: false,
+            });
+        });
+        app.handle_actions(&mut cx, &actions);
+        let matrix = solid_engine::placement_matrix([2., 10., 7.], [0., 35., 0.]);
+        let expected_normal = matrix.map(|row| row[2]);
+        let cut = app.s.view_section().unwrap();
+        for (actual, expected) in cut.normal.into_iter().zip(expected_normal) {
+            assert!((actual - expected).abs() < 1e-12);
+        }
+        let point = solid_viewport::math::apply(&matrix, point);
+        assert!(solid_viewport::math::dot(cut.normal, solid_viewport::math::sub(point, cut.point)).abs() < 1e-10);
+        assert_eq!(app.ui.text_input(&cx, ids!(section_plane)).text(), "Face");
+        assert_eq!(app.s.doc.revision(), revision);
+        assert!(app.s.selection.is_empty());
+        assert!(app.s.doc.undo());
+        assert_eq!(app.s.doc.item(body).unwrap().rotation, [0.; 3]);
     }
 
     #[test]

@@ -284,6 +284,8 @@ pub enum ViewportAction {
     MoveBy { delta: [f64; 3] },
     /// Turn the selection by this much in all about the world axis `axis` (0 X, 1 Y, 2 Z).
     RotateBy { axis: usize, degrees: f64 },
+    /// Incremental section offset along the visible section arrow, in millimetres.
+    SectionMoved { by: f64 },
     Navigated(&'static str),
     DragEnd,
 }
@@ -356,6 +358,7 @@ struct Shown {
 enum Handle {
     Arrow(usize),
     Ring(usize),
+    Section,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -370,6 +373,7 @@ enum Drag {
     Pan,
     /// Along a world axis through `pivot`: `start` is the parameter along it at the press.
     MoveAxis { axis: usize, pivot: V3, start: f64 },
+    MoveSection { pivot: V3, normal: V3, last: Option<f64> },
     /// Over the horizontal plane through `anchor`, the point grabbed.
     MovePlane { anchor: V3 },
     /// About a world axis through `pivot`: `last` is the pointer's angle at the latest event and
@@ -381,6 +385,7 @@ enum Drag {
 struct State {
     camera: OrbitCamera,
     section: Option<Section>,
+    section_center: Option<V3>,
     sections: std::collections::HashMap<u64, section::BodySection>,
     display: Display,
     sketch: Option<SketchMode>,
@@ -397,6 +402,7 @@ struct State {
     hover: Option<u64>,
     hover_handle: Option<Handle>,
     part_picking: bool,
+    face_only_picking: bool,
     hover_part: Option<(u64, Part)>,
     pressed_part: Option<PartHit>,
     surface_picking: bool,
@@ -659,7 +665,10 @@ fn v3f(p: V3) -> Vec3f {
 /// The matrix that puts a unit handle (drawn along or round +Y) at `pivot`, turned to `axis` and
 /// scaled to `size`.
 fn handle_matrix(axis: usize, pivot: V3, size: f64) -> M34 {
-    let y = crate::math::axis(axis);
+    arrow_matrix(crate::math::axis(axis), pivot, size)
+}
+
+fn arrow_matrix(y: V3, pivot: V3, size: f64) -> M34 {
     let (z, x) = plane_basis(y);
     [
         [x[0] * size, y[0] * size, z[0] * size, pivot[0]],
@@ -865,6 +874,7 @@ impl State {
                     (a[0] - b[0]).hypot(a[1] - b[1]) >= 12.0
                 })
             }
+            Handle::Section => true,
             Handle::Ring(i) => {
                 let sight = normalize(sub(self.camera.eye(), pivot));
                 sight[i].abs() >= 8.0_f64.to_radians().sin()
@@ -874,6 +884,8 @@ impl State {
 
     /// The handle under the pointer, if the tool shows handles.
     fn handle_at(&self, abs: Vec2d) -> Option<Handle> {
+        if self.face_only_picking { return None; }
+        if self.section_handle_at(abs) { return Some(Handle::Section); }
         if self.tool == Tool::Select { return None; }
         self.handle_at_pivot(abs, self.pivot()?)
     }
@@ -932,6 +944,9 @@ impl State {
         if pan {
             return Drag::Pan;
         }
+        if handle == Some(Handle::Section) {
+            return self.start_section_drag(abs_start);
+        }
         let pivot = self.pivot();
         match (handle, pivot) {
             (Some(Handle::Arrow(i)), Some(pivot)) => {
@@ -951,7 +966,7 @@ impl State {
             return Drag::None;
         }
         // With the Move tool a selected body slides over the ground.
-        if self.tool == Tool::Move && body.is_some_and(|id| self.selection.contains(&id)) {
+        if !self.face_only_picking && self.tool == Tool::Move && body.is_some_and(|id| self.selection.contains(&id)) {
             let (o, d) = self.ray_at(abs_start);
             if let Some((_, anchor)) = self.pick(o, d) {
                 return Drag::MovePlane { anchor };
@@ -973,7 +988,11 @@ impl State {
             Drag::SketchPressed { primary, shift, pan, candidate }
         } else {
             let handle = if primary { self.handle_at(abs) } else { None };
-            let (body, part) = if handle.is_some() { (None, None) } else { self.pointer_target(abs) };
+            let (body, part) = if matches!(handle, Some(Handle::Arrow(_) | Handle::Ring(_))) {
+                (None, None)
+            } else {
+                self.pointer_target(abs)
+            };
             self.pressed_part = part;
             Drag::Pressed { body, handle, primary, shift, pan }
         };
@@ -1031,13 +1050,13 @@ impl State {
             }
             Drag::Pressed { body, handle, shift, pan, .. } => {
                 // A click. On a handle it does nothing; elsewhere it picks.
-                if !pan && handle.is_none() && is_over {
+                if !pan && matches!(handle, None | Some(Handle::Section)) && is_over {
                     emit(ViewportAction::Pick { id: body, additive: shift });
                     if let Some(h) = self.pressed_part.take().filter(|_| self.parts_active()) {
                         emit(ViewportAction::PickPart {
                             body: h.body, part: h.part, point: h.point, normal: h.normal, additive: shift,
                         });
-                    } else if self.surface_picking && self.parts_active() && body.is_some() {
+                    } else if self.surface_picking && !self.face_only_picking && self.parts_active() && body.is_some() {
                         let (o, d) = self.ray_at(start);
                         if let Some(hit) = self.surface(o, d).filter(|hit| Some(hit.body.id) == body) {
                             let point = to_local_point(&hit.body.matrix, add(o, scale(d, hit.distance)));
@@ -1049,7 +1068,7 @@ impl State {
             Drag::MoveAxis { .. } | Drag::MovePlane { .. } | Drag::Rotate { .. } => {
                 emit(ViewportAction::DragEnd);
             }
-            Drag::Orbit | Drag::Pan | Drag::None => {}
+            Drag::MoveSection { .. } | Drag::Orbit | Drag::Pan | Drag::None => {}
         }
     }
 
@@ -1058,7 +1077,20 @@ impl State {
         self.last_abs = abs;
         let (o, d) = self.ray_at(abs);
         let height = self.rect.size.y;
+        let camera = &self.camera;
         match &mut self.drag {
+            Drag::MoveSection { pivot, normal, last } => {
+                let by = if let Some(previous) = last {
+                    let Some(next) = line_param_nearest_ray(*pivot, *normal, o, d) else { return };
+                    next - std::mem::replace(previous, next)
+                } else {
+                    let depth = dot(sub(*pivot, camera.eye()), camera.basis().2);
+                    -delta.y * camera.units_per_point(depth, height)
+                };
+                if by.is_finite() && by != 0.0 {
+                    emit(ViewportAction::SectionMoved { by });
+                }
+            }
             Drag::SketchPoint { last_alt, .. } => {
                 *last_alt = free;
                 if let Some(hit) = self.sketch_hit(abs, free) {
@@ -1388,7 +1420,10 @@ impl SolidViewport {
             return;
         }
 
+        self.draw_section_handle(cx);
+        let s = &self.state;
         // The handles of the active tool, in front of everything.
+        if s.face_only_picking { return; }
         let Some(pivot) = s.pivot() else {
             return;
         };

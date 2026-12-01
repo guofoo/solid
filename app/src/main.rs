@@ -210,6 +210,7 @@ script_mod! {
                         section_offset := TextInput{width: 90}
                         Label{text: "mm"}
                         section_flip := CheckBox{text: "Flip"}
+                        section_on_face := ModeButton{text: "On Face"}
                     }
                     Line{}
                     View{
@@ -916,6 +917,9 @@ impl App {
 
     /// Only visible roots with a preview can be drawn or picked.
     fn show_scene(&mut self, cx: &mut Cx) {
+        if self.s.editor.is_some() {
+            self.s.section.picking_face = false;
+        }
         let s = &self.s;
         let bodies = s.scene_bodies();
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
@@ -1798,6 +1802,15 @@ impl MatchEvent for App {
         let mut events = viewport.actions(actions).into_iter().peekable();
         while let Some(action) = events.next() {
             match action {
+                ViewportAction::Pick { .. } if self.s.section_face_pending() => {
+                    if !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
+                        self.choose_section_face(cx, None);
+                    }
+                }
+                ViewportAction::PickPart { body, part, .. } if self.s.section_face_pending() => {
+                    self.choose_section_face(cx, Some((body, part)));
+                }
+                ViewportAction::SectionMoved { by } => self.move_section(cx, by),
                 ViewportAction::PickPart { body, part, point, .. } if self.s.measuring() => {
                     self.measure_click(cx, measurement::Hit { body, point, part: Some(part) });
                 }
@@ -1995,6 +2008,10 @@ impl AppMain for App {
             }
             let chord = key.key_code == KeyCode::KeyA && (key.modifiers.logo || key.modifiers.control || key.modifiers.alt);
             if !chord && !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code, key.modifiers.alt) {
+                return;
+            }
+            if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.section_face_pending() {
+                self.cancel_section_face(cx);
                 return;
             }
             if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.measuring() {
