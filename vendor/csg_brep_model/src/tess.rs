@@ -219,7 +219,8 @@ impl Tess<'_> {
         // An offset cone can end at a pole without a degenerate trim edge.
         // Both seam uses meet the same 3D vertex, but their ends are a whole
         // period apart in UV. Omitting one corner cuts the UV rectangle in half.
-        let f = eu::face(b, uses[0])?.ok_or_else(|| BrepError::Kernel("missing face".into()))?;
+        let Some(&first) = uses.first() else { return Ok(out) };
+        let f = eu::face(b, first)?.ok_or_else(|| BrepError::Kernel("missing face".into()))?;
         let surface = b.face(f)?.surface.as_ref().ok_or_else(|| BrepError::Kernel("missing surface".into()))?;
         for (i, q, vertex) in ends.into_iter().rev() {
             let next = i % out.uv.len();

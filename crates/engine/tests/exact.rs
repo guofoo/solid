@@ -736,18 +736,32 @@ fn a_preview_edge_on_a_smooth_cylinder_wall_does_not_jump_to_a_distant_rim() {
 #[test]
 fn a_tapered_shells_display_encloses_its_measured_material() {
     let solid = Solid::Shell {
-        solid: Box::new(Solid::Cylinder { radius: 7., top_radius: 0.1, height: 8. }),
+        solid: Box::new(Solid::Cylinder {
+            radius: 7.,
+            top_radius: 0.1,
+            height: 8.,
+        }),
         thickness: 0.2,
         open: None,
     };
     let mesh = MeshEngine::new().build(&solid).unwrap();
     assert!(mesh.exact);
-    let enclosed: f64 = mesh.indices.chunks_exact(3).map(|t| {
-        let [a, b, c] = [t[0], t[1], t[2]].map(|i| mesh.positions[i as usize].map(f64::from));
-        (0..3).map(|i| a[i] * (b[(i+1)%3]*c[(i+2)%3] - b[(i+2)%3]*c[(i+1)%3])).sum::<f64>() / 6.
-    }).sum();
-    assert!((enclosed - mesh.volume).abs() < mesh.area * 0.05,
-        "triangles enclose {enclosed}, kernel reports {}", mesh.volume);
+    let enclosed: f64 = mesh
+        .indices
+        .chunks_exact(3)
+        .map(|t| {
+            let [a, b, c] = [t[0], t[1], t[2]].map(|i| mesh.positions[i as usize].map(f64::from));
+            (0..3)
+                .map(|i| a[i] * (b[(i + 1) % 3] * c[(i + 2) % 3] - b[(i + 2) % 3] * c[(i + 1) % 3]))
+                .sum::<f64>()
+                / 6.
+        })
+        .sum();
+    assert!(
+        (enclosed - mesh.volume).abs() < mesh.area * 0.05,
+        "triangles enclose {enclosed}, kernel reports {}",
+        mesh.volume
+    );
 }
 
 #[test]
@@ -758,11 +772,30 @@ fn failed_intersections_still_evict_their_cached_inputs() {
     for i in 0..40 {
         let mut graph = g::Graph::new();
         let mut push = |op, inputs| graph.push(Op::Brep { op, inputs }).unwrap();
-        let a = push(BrepOp::Box { size: [10., 2., 1. + i as f64 / 100.] }, vec![]);
-        let b = push(BrepOp::Place { at: [100., 0., 0.], rotate: [0.;3], scale: [1.;3] }, vec![a]);
-        let root = push(BrepOp::Boolean { mode: g::BoolMode::Intersection }, vec![a,b]);
+        let a = push(
+            BrepOp::Box {
+                size: [10., 2., 1. + i as f64 / 100.],
+            },
+            vec![],
+        );
+        let b = push(
+            BrepOp::Place {
+                at: [100., 0., 0.],
+                rotate: [0.; 3],
+                scale: [1.; 3],
+            },
+            vec![a],
+        );
+        let root = push(
+            BrepOp::Boolean {
+                mode: g::BoolMode::Intersection,
+            },
+            vec![a, b],
+        );
         keys.extend([graph.node(a).key, graph.node(b).key]);
-        assert!(engine.display_properties(g::eval::brep_steps(&graph, root), &|| false).is_err());
+        assert!(engine
+            .display_properties(g::eval::brep_steps(&graph, root), &|| false)
+            .is_err());
     }
     let count = keys.iter().filter(|k| engine.built(&[**k])).count();
     assert!(count <= 64, "{count} cached bodies");
@@ -770,12 +803,19 @@ fn failed_intersections_still_evict_their_cached_inputs() {
 
 #[test]
 fn planar_trimmed_faces_keep_outward_normals_in_every_frame() {
-    let rectangle = profile(Outline::Rect { center: [4., 3.], size: [4., 6.] });
+    let rectangle = profile(Outline::Rect {
+        center: [4., 3.],
+        size: [4., 6.],
+    });
     let mut engine = MeshEngine::new();
     let mut check = |solid, planar| {
         let mesh = engine.build(&solid).unwrap();
         assert!(mesh.exact, "{solid:?}");
-        assert_eq!(mesh.face_info.iter().filter(|f| f.normal.is_some()).count(), planar, "{solid:?}");
+        assert_eq!(
+            mesh.face_info.iter().filter(|f| f.normal.is_some()).count(),
+            planar,
+            "{solid:?}"
+        );
         for (tri, face) in mesh.indices.chunks_exact(3).zip(&mesh.face_of) {
             if let Some(n) = mesh.face_info[*face as usize].normal {
                 let shade = mesh.normals[tri[0] as usize];
@@ -784,34 +824,78 @@ fn planar_trimmed_faces_keep_outward_normals_in_every_frame() {
         }
     };
     for plane in [Plane::Xy, Plane::Xz, Plane::Yz] {
-        for height in [-4.,4.] {
+        for height in [-4., 4.] {
             for both in [false, true] {
-                check(Solid::Extrude { profile: rectangle.clone(), plane, height, both }, 6);
+                check(
+                    Solid::Extrude {
+                        profile: rectangle.clone(),
+                        plane,
+                        height,
+                        both,
+                    },
+                    6,
+                );
             }
         }
-        check(Solid::Revolve { profile: rectangle.clone(), plane, angle: 90. }, 4);
+        check(
+            Solid::Revolve {
+                profile: rectangle.clone(),
+                plane,
+                angle: 90.,
+            },
+            4,
+        );
     }
-    check(Solid::Mirror { solid: block().into(), plane: Plane3::Yz, offset: 2., keep: false }, 6);
-    check(Solid::Placed { solid: block().into(), position: [1.;3], rotation: [20.,35.,12.] }, 6);
+    check(
+        Solid::Mirror {
+            solid: block().into(),
+            plane: Plane3::Yz,
+            offset: 2.,
+            keep: false,
+        },
+        6,
+    );
+    check(
+        Solid::Placed {
+            solid: block().into(),
+            position: [1.; 3],
+            rotation: [20., 35., 12.],
+        },
+        6,
+    );
 }
 
 #[test]
 fn a_shell_cavity_cannot_reopen_above_its_collapse_thickness() {
     let mut engine = MeshEngine::new();
     for t in [5.9, 6., 6.1, 8.1, 12., 24.] {
-        let solid = Solid::Shell { solid: block().into(), thickness: t, open: None };
+        let solid = Solid::Shell {
+            solid: block().into(),
+            thickness: t,
+            open: None,
+        };
         let result = engine.build(&solid);
-        assert_eq!(result.is_ok(), t < 6., "thickness {t}, volume {:?}", result.as_ref().map(|m| m.volume));
+        assert_eq!(
+            result.is_ok(),
+            t < 6.,
+            "thickness {t}, volume {:?}",
+            result.as_ref().map(|m| m.volume)
+        );
     }
 }
 
 #[test]
 fn sub_chord_cylinders_do_not_claim_an_exact_lens_at_tangency() {
-    let cylinder = Solid::Cylinder { radius: 0.01, top_radius: 0.01, height: 5. };
+    let cylinder = Solid::Cylinder {
+        radius: 0.01,
+        top_radius: 0.01,
+        height: 5.,
+    };
     for separation in [0.0199, 0.0199999] {
         let result = MeshEngine::new().build(&Solid::Boolean {
-            mode: BoolMode::Intersection, a: cylinder.clone().into(),
-            tools: vec![placed(cylinder.clone(), [separation,0.,0.])],
+            mode: BoolMode::Intersection,
+            a: cylinder.clone().into(),
+            tools: vec![placed(cylinder.clone(), [separation, 0., 0.])],
         });
         assert!(!result.is_ok_and(|m| m.exact), "separation {separation}");
     }
@@ -820,14 +904,26 @@ fn sub_chord_cylinders_do_not_claim_an_exact_lens_at_tangency() {
 #[test]
 fn a_five_metre_cylinder_stays_within_the_same_chord_as_trimmed_faces() {
     let radius = 5000.;
-    let mesh = MeshEngine::new().build(&Solid::Cylinder { radius, top_radius: radius, height: 80. }).unwrap();
+    let mesh = MeshEngine::new()
+        .build(&Solid::Cylinder {
+            radius,
+            top_radius: radius,
+            height: 80.,
+        })
+        .unwrap();
     assert!(mesh.exact);
-    for (t,face) in mesh.indices.chunks_exact(3).zip(&mesh.face_of) {
-        if mesh.face_info[*face as usize].normal.is_some() { continue; }
-        for (a,b) in [(t[0],t[1]),(t[1],t[2]),(t[2],t[0])] {
-            let [a,b] = [a,b].map(|i| mesh.positions[i as usize].map(f64::from));
-            let chord_radius = 0.5 * (a[0]+b[0]).hypot(a[2]+b[2]);
-            assert!(radius-chord_radius <= 0.05, "chord error {}", radius-chord_radius);
+    for (t, face) in mesh.indices.chunks_exact(3).zip(&mesh.face_of) {
+        if mesh.face_info[*face as usize].normal.is_some() {
+            continue;
+        }
+        for (a, b) in [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])] {
+            let [a, b] = [a, b].map(|i| mesh.positions[i as usize].map(f64::from));
+            let chord_radius = 0.5 * (a[0] + b[0]).hypot(a[2] + b[2]);
+            assert!(
+                radius - chord_radius <= 0.05,
+                "chord error {}",
+                radius - chord_radius
+            );
         }
     }
 }
@@ -835,29 +931,56 @@ fn a_five_metre_cylinder_stays_within_the_same_chord_as_trimmed_faces() {
 #[test]
 fn four_sketch_lines_loft_like_the_same_literal_rectangle() {
     let section = |w: f64, h: f64, z| ProfileSection {
-        frame: SketchFrame { plane: Plane::Xy, position: [0.,0.,z], rotation: [0.;3] },
-        profile: profile(Outline::Path { start: [w,h], segments: vec![
-            Segment::Line { to: [w,-h] }, Segment::Line { to: [-w,-h] },
-            Segment::Line { to: [-w,h] }, Segment::Line { to: [w,h] },
-        ] }),
+        frame: SketchFrame {
+            plane: Plane::Xy,
+            position: [0., 0., z],
+            rotation: [0.; 3],
+        },
+        profile: profile(Outline::Path {
+            start: [w, h],
+            segments: vec![
+                Segment::Line { to: [w, -h] },
+                Segment::Line { to: [-w, -h] },
+                Segment::Line { to: [-w, h] },
+                Segment::Line { to: [w, h] },
+            ],
+        }),
     };
-    let solid = Solid::Loft { sections: vec![section(4.,2.,0.), section(2.,1.,6.)] };
+    let solid = Solid::Loft {
+        sections: vec![section(4., 2., 0.), section(2., 1., 6.)],
+    };
     let mesh = MeshEngine::new().build(&solid).unwrap();
-    assert!(mesh.exact && (mesh.volume-112.).abs()<1e-6, "exact {}, volume {}", mesh.exact, mesh.volume);
+    assert!(
+        mesh.exact && (mesh.volume - 112.).abs() < 1e-6,
+        "exact {}, volume {}",
+        mesh.exact,
+        mesh.volume
+    );
 }
 
 #[test]
 fn eight_hole_tools_fit_beside_the_base_contour_and_a_ninth_uses_the_preview() {
-    for n in [8,9] {
-        let mut outlines = vec![Outline::Rect { center: [0.;2], size: [40.,20.] }];
+    for n in [8, 9] {
+        let mut outlines = vec![Outline::Rect {
+            center: [0.; 2],
+            size: [40., 20.],
+        }];
         outlines.extend((0..n).map(|i| Outline::Circle {
-            center: [-12.+(i%5) as f64*5., -4.+(i/5) as f64*6.], radius: 1.,
+            center: [-12. + (i % 5) as f64 * 5., -4. + (i / 5) as f64 * 6.],
+            radius: 1.,
         }));
-        let mesh = MeshEngine::new().build(&Solid::Extrude {
-            profile: Profile { outlines }, plane: Plane::Xy, height: 3., both: false,
-        }).unwrap();
-        assert_eq!(mesh.exact, n==8, "{n} hole tools");
-        if mesh.exact { assert!((mesh.volume-3.*(800.-8.*PI)).abs()<1e-5); }
+        let mesh = MeshEngine::new()
+            .build(&Solid::Extrude {
+                profile: Profile { outlines },
+                plane: Plane::Xy,
+                height: 3.,
+                both: false,
+            })
+            .unwrap();
+        assert_eq!(mesh.exact, n == 8, "{n} hole tools");
+        if mesh.exact {
+            assert!((mesh.volume - 3. * (800. - 8. * PI)).abs() < 1e-5);
+        }
     }
 }
 
@@ -865,73 +988,127 @@ fn eight_hole_tools_fit_beside_the_base_contour_and_a_ninth_uses_the_preview() {
 fn exact_history_depth_and_pattern_count_include_their_last_supported_value() {
     let mut engine = MeshEngine::new();
     let mut solid = block();
-    for _ in 0..64 { solid = placed(solid, [0.01,0.,0.]); }
+    for _ in 0..64 {
+        solid = placed(solid, [0.01, 0., 0.]);
+    }
     assert!(engine.build(&solid).unwrap().exact);
-    assert!(!engine.build(&placed(solid, [0.01,0.,0.])).unwrap().exact);
-    for count in [8,9] {
-        let solid = Solid::Pattern { solid: block().into(), step: PatternStep::Linear([25.,0.,0.]), count };
-        assert_eq!(engine.build(&solid).unwrap().exact, count==8);
+    assert!(!engine.build(&placed(solid, [0.01, 0., 0.])).unwrap().exact);
+    for count in [8, 9] {
+        let solid = Solid::Pattern {
+            solid: block().into(),
+            step: PatternStep::Linear([25., 0., 0.]),
+            count,
+        };
+        assert_eq!(engine.build(&solid).unwrap().exact, count == 8);
     }
 }
 
 #[test]
 fn a_circle_crossing_either_way_fills_and_extrudes_the_same_notch() {
-    for x in [4.,5.,6.] {
-        let profile = Profile { outlines: vec![
-            Outline::Rect { center: [0.;2], size: [10.;2] },
-            Outline::Circle { center: [x,0.], radius: 2. },
-        ] };
-        let offset: f64 = x-5.;
-        let area = 100. - 4.*(offset/2.).acos() + offset*(4.-offset*offset).sqrt();
+    for x in [4., 5., 6.] {
+        let profile = Profile {
+            outlines: vec![
+                Outline::Rect {
+                    center: [0.; 2],
+                    size: [10.; 2],
+                },
+                Outline::Circle {
+                    center: [x, 0.],
+                    radius: 2.,
+                },
+            ],
+        };
+        let offset: f64 = x - 5.;
+        let area = 100. - 4. * (offset / 2.).acos() + offset * (4. - offset * offset).sqrt();
         let sketch = sketch_mesh(&profile, Plane::Xy).unwrap();
-        assert!((sketch.area-area).abs()<1e-7, "x {x}: {}", sketch.area);
-        let fill: f64 = sketch.fill_indices.chunks_exact(3).map(|t| {
-            let [a,b,c] = [t[0],t[1],t[2]].map(|i| sketch.fill_positions[i as usize].map(f64::from));
-            ((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2.
-        }).sum();
-        assert!((fill-area).abs()<0.05, "drawn area {fill}");
-        let solid = Solid::Extrude { profile, plane: Plane::Xy, height: 3., both: false };
+        assert!((sketch.area - area).abs() < 1e-7, "x {x}: {}", sketch.area);
+        let fill: f64 = sketch
+            .fill_indices
+            .chunks_exact(3)
+            .map(|t| {
+                let [a, b, c] =
+                    [t[0], t[1], t[2]].map(|i| sketch.fill_positions[i as usize].map(f64::from));
+                ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2.
+            })
+            .sum();
+        assert!((fill - area).abs() < 0.05, "drawn area {fill}");
+        let solid = Solid::Extrude {
+            profile,
+            plane: Plane::Xy,
+            height: 3.,
+            both: false,
+        };
         let body = MeshEngine::new().build(&solid).unwrap();
-        assert!(body.exact && (body.volume - 3.*area).abs()<1e-5);
+        assert!(body.exact && (body.volume - 3. * area).abs() < 1e-5);
     }
 }
 
 #[test]
 fn an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker() {
-    const NAME: &str = "an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker";
+    const NAME: &str =
+        "an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker";
     if std::env::var_os("SOLID_TEST_TIMEOUT_CHILD").is_none() {
         let status = std::process::Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", NAME]).env("SOLID_TEST_TIMEOUT_CHILD","1").status().unwrap();
-        assert!(status.success()); return;
+            .args(["--exact", NAME])
+            .env("SOLID_TEST_TIMEOUT_CHILD", "1")
+            .status()
+            .unwrap();
+        assert!(status.success());
+        return;
     }
     use makepad_cpu_budget as cpu;
-    use std::{thread,time::{Duration,Instant},sync::mpsc};
-    let (tx,rx) = mpsc::channel();
+    use std::{
+        sync::mpsc,
+        thread,
+        time::{Duration, Instant},
+    };
+    let (tx, rx) = mpsc::channel();
     let mut gates = Vec::new();
     for _ in 0..cpu::background_limit() {
-        let (release,wait) = mpsc::channel();
+        let (release, wait) = mpsc::channel();
         let tx = tx.clone();
         let h = thread::spawn(move || {
-            let permit = cpu::admit(cpu::BACKGROUND,cpu::APP,"test");
+            let permit = cpu::admit(cpu::BACKGROUND, cpu::APP, "test");
             tx.send(()).unwrap();
             let _ = wait.recv_timeout(Duration::from_secs(20));
             cpu::release(permit);
         });
-        gates.push((release,h));
+        gates.push((release, h));
     }
-    for _ in &gates { rx.recv_timeout(Duration::from_secs(5)).unwrap(); }
+    for _ in &gates {
+        rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    }
     cpu::set_thread_class(cpu::BACKGROUND);
     let mut engine = MeshEngine::new();
     assert!(!engine.build(&block()).unwrap().exact);
     let start = Instant::now();
-    let notch = Solid::Extrude { profile: Profile { outlines: vec![
-        Outline::Rect { center: [0.;2], size: [10.;2] },
-        Outline::Circle { center: [5.,0.], radius: 2. },
-    ] }, plane: Plane::Xy, height: 3., both: false };
+    let notch = Solid::Extrude {
+        profile: Profile {
+            outlines: vec![
+                Outline::Rect {
+                    center: [0.; 2],
+                    size: [10.; 2],
+                },
+                Outline::Circle {
+                    center: [5., 0.],
+                    radius: 2.,
+                },
+            ],
+        },
+        plane: Plane::Xy,
+        height: 3.,
+        both: false,
+    };
     let reason = engine.build(&notch).unwrap_err();
     let elapsed = start.elapsed();
-    for (release,h) in gates { release.send(()).unwrap(); h.join().unwrap(); }
-    assert!(reason.message.contains("timed out") && elapsed < Duration::from_secs(1), "{reason}, {elapsed:?}");
+    for (release, h) in gates {
+        release.send(()).unwrap();
+        h.join().unwrap();
+    }
+    assert!(
+        reason.message.contains("timed out") && elapsed < Duration::from_secs(1),
+        "{reason}, {elapsed:?}"
+    );
     thread::sleep(Duration::from_millis(50));
     assert!(engine.build(&notch).unwrap().exact);
 }
@@ -939,8 +1116,69 @@ fn an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker
 #[test]
 fn a_tiny_cylinder_drawn_as_a_sketch_has_the_same_resolution_limit_as_a_primitive() {
     let body = Solid::Extrude {
-        profile: profile(Outline::Circle { center: [0.;2], radius: 0.01 }),
-        plane: Plane::Xy, height: 5., both: false,
+        profile: profile(Outline::Circle {
+            center: [0.; 2],
+            radius: 0.01,
+        }),
+        plane: Plane::Xy,
+        height: 5.,
+        both: false,
     };
     assert!(!MeshEngine::new().build(&body).unwrap().exact);
+}
+
+#[test]
+fn rounding_two_separate_cubes_into_contact_cannot_certify_an_exact_surface() {
+    let cube = Solid::Box { size: [10.; 3] };
+    let solid = Solid::Boolean {
+        mode: BoolMode::Union,
+        a: placed(cube.clone(), [75000.; 3]).into(),
+        tools: vec![placed(cube, [75010.0001, 75000., 75000.])],
+    };
+    assert!(!MeshEngine::new().build(&solid).unwrap().exact);
+}
+
+#[test]
+fn an_intersection_whose_exact_triangles_lose_a_cylinder_uses_the_whole_preview() {
+    let cylinder = |radius, height| Solid::Cylinder {
+        radius,
+        top_radius: radius,
+        height,
+    };
+    let solid = Solid::Boolean {
+        mode: BoolMode::Intersection,
+        a: cylinder(1., 3.).into(),
+        tools: vec![placed(cylinder(0.1, 5.), [0.5394, 0., 0.7192])],
+    };
+    let mesh = MeshEngine::new().build(&solid).unwrap();
+    // A repaired tessellator may return the analytic answer in the future.
+    let expected = 0.03 * PI;
+    if mesh.exact {
+        assert!((mesh.volume - expected).abs() < 1e-7);
+    } else {
+        assert_eq!(
+            mesh.indices,
+            MeshEngine::mesh_only().build(&solid).unwrap().indices
+        );
+    }
+    let mut stl = Vec::new();
+    write_stl(&[(&mesh, placement_matrix([0.; 3], [0.; 3]))], &mut stl).unwrap();
+    let mut enclosed = 0.;
+    for facet in stl[84..].chunks_exact(50) {
+        let points: [[f64; 3]; 3] = std::array::from_fn(|i| {
+            std::array::from_fn(|j| {
+                let off = 12 + 12 * i + 4 * j;
+                f64::from(f32::from_le_bytes(facet[off..off + 4].try_into().unwrap()))
+            })
+        });
+        let [a, b, c] = points;
+        enclosed += (0..3)
+            .map(|i| a[i] * (b[(i + 1) % 3] * c[(i + 2) % 3] - b[(i + 2) % 3] * c[(i + 1) % 3]))
+            .sum::<f64>()
+            / 6.;
+    }
+    assert!(
+        (enclosed - expected).abs() < 0.005 * expected,
+        "binary STL encloses {enclosed}"
+    );
 }
