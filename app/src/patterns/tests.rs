@@ -747,3 +747,40 @@ fn repeated_cuts_and_unions_can_be_suppressed_and_their_removal_names_the_patter
         assert!((mesh.volume - engine.build(&opened.solid_of(stock).unwrap()).unwrap().volume).abs() < 1e-6);
     }
 }
+
+#[test]
+fn a_failed_feature_row_keeps_the_placed_seed_on_redo_and_reopen() {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    let seed = s.doc.hole(plate, 3., Some(2.), solid_engine::FacePick {
+        point: [16., 10., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    s.doc.set_position(seed, [3., 1., 2.]);
+    let row = s.doc.pattern(seed, PatternKind::Linear { axis: Axis::X, count: 3, spacing: 10. }).unwrap();
+    let json = s.doc.to_json();
+    let mut engine = MeshEngine::new();
+    let rebuild = |s: &mut State, engine: &mut MeshEngine| {
+        let job = s.next_job().unwrap();
+        for (id, result) in evaluate(engine, job).bodies { s.accept_body(id, result); }
+    };
+    let expected = engine.build(&Solid::Placed { solid: Box::new(s.doc.solid_of(seed).unwrap()),
+        position: [3., 1., 2.], rotation: [0.; 3] }).unwrap();
+    for transition in 0..3 {
+        if transition == 1 {
+            assert!(s.doc.undo());
+            rebuild(&mut s, &mut engine);
+            assert!(s.bodies[&seed].current);
+            assert!(s.doc.redo());
+        } else if transition == 2 {
+            s = State::default();
+            s.doc = Document::from_json(&json).unwrap();
+        }
+        rebuild(&mut s, &mut engine);
+        assert!(s.failures[&row].contains("Hole copy 2"));
+        let preview = s.bodies.get(&row).expect("failed root needs its seed preview");
+        assert!(!preview.current);
+        assert_eq!(preview.mesh.min, expected.min);
+        assert_eq!(preview.mesh.max, expected.max);
+        assert_eq!(preview.mesh.volume, expected.volume);
+    }
+}
