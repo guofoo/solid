@@ -158,6 +158,7 @@ impl Document {
                 } else if let Some(id) = shared[i] {
                     id
                 } else {
+                    solid_engine::check_coordinate(p)?;
                     s.add_point(p, ids)?
                 };
                 corners.push(id);
@@ -172,6 +173,7 @@ impl Document {
                 let curve = match *seg {
                     Segment::Line { .. } => Curve::Line { a, b },
                     Segment::Arc { through, .. } => {
+                        solid_engine::check_coordinate(through)?;
                         let (center, clockwise) = arc_center(from, through, to).map_err(|e| e.message)?;
                         Curve::Arc {
                             center: s.add_point(center, ids)?,

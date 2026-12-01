@@ -677,3 +677,18 @@ fn fit_in_a_bodyless_scene_includes_a_finished_centreline_drawn_as_a_guide() {
     assert_eq!(framing_bounds([].into_iter(), [&guide].into_iter(), false),
         Some(([51., 1., 1.], [52., 2., 2.])));
 }
+
+#[test]
+fn alt_drag_in_pick_passes_a_nearby_point_without_snapping() {
+    let (mut s, start) = point_drag_scene();
+    s.point_dragging = true;
+    s.free_placement = true;
+    s.pointer_down(start, true, false, false);
+    let near = window(&s, planes()[0].world([23., 11.])) + dvec2(2., 0.);
+    assert_eq!(s.sketch_hit(near, false).unwrap().snap, Snap::Point(1));
+    let mut actions = vec![];
+    s.pointer_move(start, near, true, &mut |action| actions.push(action));
+    assert!(matches!(actions.as_slice(), [ViewportAction::SketchDragBegin { index: 0 },
+        ViewportAction::SketchDrag { snap: Snap::Free, point, .. }] if *point != [23., 11.]), "{actions:?}");
+    assert!(matches!(s.sketch_hit(near, true).unwrap().snap, Snap::Free));
+}

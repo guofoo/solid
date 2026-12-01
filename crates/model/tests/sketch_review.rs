@@ -228,3 +228,129 @@ fn retyping_corners_in_reverse_order_preserves_the_same_sides_and_their_dimensio
     assert!(g.constraints.contains(&(angle, Angle(1, l, 270.))));
     assert_eq!(g.line_angle(1, l).unwrap(), 270.);
 }
+
+#[test]
+fn far_legacy_circle_opens_edits_and_round_trips() {
+    let json = r#"{"format":"solid-document","version":5,"items":[{"id":1,"name":"Offset","position":[0,0,0],"rotation":[0,0,0],"visible":true,"color":[0,0,0],"sketch":{"plane":"xy","points":[{"id":1,"at":[100000100,0]}],"curves":[{"id":1,"type":"circle","center":1,"radius":10}],"constraints":[],"outlines":[{"id":1,"curves":[1]}]}}]}"#;
+    let mut doc = Document::from_json(json).unwrap();
+    doc.sketch_constrain(1, Radius(1, 12.)).unwrap();
+    doc.try_sketch_set(1, 1, Outline::Circle { center: [100000100., 4.], radius: 12. }).unwrap();
+    doc.sketch_move_point(1, 1, [100000100., 7.]).unwrap();
+    assert!(doc.sketch_move_point(1, 1, [100000101., 7.]).is_err());
+    assert_eq!(Document::from_json(&doc.to_json()).unwrap().items(), doc.items());
+}
+
+#[test]
+fn cyclic_and_reversed_corners_keep_the_driven_physical_edge() {
+    let corners = [[0., 0.], [10., 0.], [10., 10.], [0., 10.]];
+    for order in [[1, 2, 3, 0], [2, 1, 0, 3]] {
+        let (mut d, s) = sketch();
+        let outline = d.try_sketch_add(s, polygon(&corners)).unwrap();
+        let dim = d.sketch_constrain(s, Length(1, 10.)).unwrap();
+        d.try_sketch_set(s, outline, polygon(&order.map(|i| corners[i]))).unwrap();
+        let mut d = Document::from_json(&d.to_json()).unwrap();
+        let before = d.items().to_vec();
+        d.sketch_set_dimension(s, dim, 12.).unwrap();
+        let edge = d.sketch_geometry(s).unwrap().curve_segments(1).unwrap()[0];
+        assert!(edge.iter().all(|p| p[1].abs() < 1e-7), "{edge:?}");
+        assert!(((edge[1][0] - edge[0][0]).abs() - 12.).abs() < 1e-7);
+        d.undo();
+        assert_eq!(d.items(), before);
+    }
+}
+
+#[test]
+fn a_retyped_path_cannot_traverse_the_same_side_twice() {
+    let (mut d, s) = sketch();
+    let o = d.try_sketch_add(s, polygon(&[[30., 0.], [40., 0.], [30., 10.]])).unwrap();
+    for corners in [
+        vec![[0.,0.], [10.,0.], [10.,10.], [0.,10.], [0.,0.], [10.,0.], [10.,10.], [0.,10.]],
+        vec![[0.,0.], [10.,0.], [5.,0.], [5.,10.], [0.,10.]],
+    ] {
+        let revision = d.revision();
+        assert!(d.try_sketch_set(s, o, polygon(&corners)).unwrap_err().contains("overlap"));
+        assert_eq!(d.revision(), revision);
+    }
+}
+
+#[test]
+fn snapped_centrelines_dimension_the_inside_angle() {
+    use solid_model::{DrawRelation, LooseCurve, SketchPoint::At};
+    let (mut d, s) = sketch();
+    let a = d.sketch_add_curve(s, LooseCurve::Line { a: At([10., 0.]), b: At([0., 0.]) }).unwrap();
+    let b = d.sketch_add_curve_with(s, LooseCurve::Line { a: At([0., 0.]), b: At([10., 10.]) },
+        &[DrawRelation::Coincident(0, 2)]).unwrap();
+    let measured = |d: &Document| d.sketch_geometry(s).unwrap().line_angle(a, b).unwrap();
+    assert!((measured(&d) - 45.).abs() < 1e-8);
+    let dim = d.sketch_constrain(s, Angle(a, b, 45.)).unwrap();
+    d.sketch_set_dimension(s, dim, 60.).unwrap();
+    assert!((measured(&d) - 60.).abs() < 1e-6);
+    let saved = d.to_json();
+    assert_eq!(Document::from_json(&saved).unwrap().items(), d.items());
+    let directed = saved.replace(r#", "coincident_corner_angles": true"#, "")
+        .replace(r#""value": 60.0"#, r#""value": 240.0"#);
+    for text in [saved, directed] {
+        for version in [8, 9] {
+            let file = text.replace(r#""version": 9"#, &format!(r#""version": {version}"#));
+            assert_eq!(Document::from_json(&file).unwrap().items(), d.items());
+        }
+    }
+}
+
+#[test]
+fn reindexing_a_mixed_arc_loop_keeps_its_radius_length_and_pinned_corner() {
+    use Segment::{Arc, Line};
+    let a = [0., 0.];
+    let b = [10., 0.];
+    let c = [10., 10.];
+    let e = [0., 10.];
+    let through = [15., 5.];
+    let original = Outline::Path { start: a, segments: vec![Line { to: b }, Arc { through, to: c }, Line { to: e }] };
+    for segments in [
+        vec![Line { to: e }, Line { to: a }, Line { to: b }, Arc { through, to: c }],
+        vec![Arc { through, to: b }, Line { to: a }, Line { to: e }],
+    ] {
+        let (mut d, s) = sketch();
+        let id = d.try_sketch_add(s, original.clone()).unwrap();
+        let dim = d.sketch_constrain(s, Length(1, 10.)).unwrap();
+        d.sketch_constrain(s, Radius(2, 5.)).unwrap();
+        d.sketch_constrain(s, Fix(1)).unwrap();
+        let before = d.sketch_geometry(s).unwrap();
+        d.try_sketch_set(s, id, Outline::Path { start: c, segments }).unwrap();
+        let mut d = Document::from_json(&d.to_json()).unwrap();
+        assert_eq!(d.sketch_geometry(s).unwrap().constraints, before.constraints);
+        let saved = d.items().to_vec();
+        d.sketch_set_dimension(s, dim, 12.).unwrap();
+        let g = d.sketch_geometry(s).unwrap();
+        let edge = g.curves.iter().find(|(k, _)| *k == 1).unwrap().1.ends().unwrap();
+        assert!(edge == (1, 2) || edge == (2, 1));
+        assert_eq!(g.points.iter().find(|(k, _)| *k == 1).unwrap().1, a);
+        d.undo();
+        assert_eq!(d.items(), saved);
+    }
+}
+
+#[test]
+fn an_old_doubled_outline_can_be_opened_for_repair_but_cannot_build() {
+    let corners = [[10,0], [10,10], [0,10], [0,0], [10,0], [10,10], [0,10]];
+    let lines = corners.map(|to| format!(r#"{{"type":"line","to":{to:?}}}"#)).join(",");
+    let json = format!(r#"{{"format":"solid-document","version":4,"items":[{{"id":1,"name":"Sketch","position":[0,0,0],"rotation":[0,0,0],"color":[0,0,0],"visible":true,"sketch":{{"plane":"xy","outlines":[{{"id":1,"type":"path","start":[0,0],"segments":[{lines}]}}]}}}}]}}"#);
+    let mut d = Document::from_json(&json).unwrap();
+    let mixed = json.replace(r#""outlines":["#, r#""outlines":[{"id":2,"type":"circle","center":[40,0],"radius":1},"#);
+    let mut mixed = Document::from_json(&mixed).unwrap();
+    let f = mixed.extrude(1, 1.).unwrap();
+    assert_eq!(mixed.volume_of(f), None, "a valid companion loop must not give an unbuildable part a volume");
+    let rail = d.add_sketch(Plane::Xy);
+    d.sketch_add_path(rail, [0.; 2], &[Segment::Line { to: [20., 0.] }], &[]).unwrap();
+    let other = d.add_sketch_placed(Plane::Xy, [0., 0., 10.], [0.; 3]).unwrap();
+    d.try_sketch_add(other, Outline::Circle { center: [0.; 2], radius: 1. }).unwrap();
+    let rev = d.revision();
+    assert!(d.sweep(1, rail).unwrap_err().contains("overlap"));
+    assert!(d.loft(&[1, other]).unwrap_err().contains("overlap"));
+    assert_eq!(d.revision(), rev);
+    let f = d.extrude(1, 1.).unwrap();
+    assert!(MeshEngine::new().build(&d.solid_of(f).unwrap()).unwrap_err().message.contains("overlap"));
+    assert_eq!(d.volume_of(f), None);
+    d.try_sketch_set(1, 1, polygon(&[[0.,0.], [10.,0.], [10.,10.], [0.,10.]])).unwrap();
+    assert_eq!(d.volume_of(f), Some(100.));
+}

@@ -40,12 +40,10 @@ pub(super) fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<P3, BuildError>
 
 pub(super) fn outer_face(mesh: &TriMesh, p: P3, n: P3) -> Result<(usize, FacePick), BuildError> {
     let h = dot(p, n);
-    let (lo, hi) = mesh
-        .vertices
-        .iter()
-        .map(|v| dot([v.x, v.y, v.z], n))
-        .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), h| (a.min(h), b.max(h)));
-    let eps = 1e-6 * (hi - lo).max(1.);
+    let hi = mesh.vertices.iter().map(|v| dot([v.x, v.y, v.z], n)).fold(f64::NEG_INFINITY, f64::max);
+    // The hit came from display coordinates. Its uncertainty is local to this
+    // supporting plane, independent of how far the body extends behind it.
+    let eps = (2. * f64::from(f32::EPSILON) * (0..3).map(|i| (p[i] * n[i]).abs()).sum::<f64>()).max(1e-9);
     if (hi - h).abs() > eps {
         return Err(BuildError::new(format!("Only the outermost face can be opened. The picked plane is at {h:.3} mm and the outermost is at {hi:.3} mm along its normal.")));
     }
@@ -66,7 +64,9 @@ pub(super) fn outer_face(mesh: &TriMesh, p: P3, n: P3) -> Result<(usize, FacePic
             .iter()
             .all(|&(a, b)| {
                 let d = sub(b, a);
-                dot(cross(d, sub(p, a)), n) >= -eps * dot(d, d).sqrt()
+                let offset = sub(p, a);
+                let side = dot(cross(d, offset), n);
+                side >= -8. * f64::EPSILON * dot(d, d)
             })
             .then(|| (i, FacePick { point: std::array::from_fn(|k| a[k] + ((b[k] - a[k]) + (c[k] - a[k])) / 3.), normal }))
     });

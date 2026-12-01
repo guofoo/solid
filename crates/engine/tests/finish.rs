@@ -679,3 +679,58 @@ fn very_small_and_near_limit_box_rounds_keep_their_six_flats_and_no_corner_seams
         assert!(engine.build(&follow).unwrap_err().message.contains("no sharp edges"));
     }
 }
+
+#[test]
+fn shell_opens_the_picked_corner_touching_post() {
+    let height = 10000.;
+    let post = Solid::Box { size: [10., height, 10.] };
+    let posts = Solid::Boolean {
+        mode: BoolMode::Union, a: Box::new(post.clone()),
+        tools: vec![Solid::Placed { solid: Box::new(post), position: [10., 0., 10.], rotation: [0.; 3] }],
+    };
+    for (v, open, covered) in [(5.001, 10., 0.), (4.999, 0., 10.)] {
+        let shell = build(&Solid::Shell { solid: Box::new(posts.clone()), thickness: 1.,
+            open: Some(pick([v, height / 2., v], [0., 1., 0.])) });
+        near(surface_distance(&shell, [covered, height / 2., covered]), 0., 1e-8);
+        assert!(surface_distance(&shell, [open, height / 2., open]) > 1.);
+    }
+}
+
+#[test]
+fn blind_hole_leaves_the_upstream_plate_intact() {
+    let plate = Solid::Box { size: [10., 4., 10.] };
+    let pair = Solid::Boolean {
+        mode: BoolMode::Union, a: Box::new(plate.clone()),
+        tools: vec![Solid::Placed { solid: Box::new(plate.clone()), position: [0., 4.5, 0.], rotation: [0.; 3] }],
+    };
+    let drill = |s| build(&Solid::Hole { solid: Box::new(s), diameter: 2., depth: Some(1.),
+        at: pick([0., 2., 0.], [0., 1., 0.]) });
+    let result = drill(pair);
+    near(result.volume - drill(plate).volume, 400., 1e-7);
+    near(surface_distance(&result, [0., 2.5, 0.]), 0., 1e-7);
+}
+
+#[test]
+fn superseded_graph_construction_stops_inside_a_cached_boolean() {
+    let solid = Solid::Boolean { mode: BoolMode::Union, a: Box::new(block()), tools: vec![block(); 8] };
+    let mut engine = MeshEngine::new();
+    engine.build(&solid).unwrap();
+    for limit in [1, 5] {
+        let polls = std::cell::Cell::new(0);
+        let result = engine.build_cancellable(&solid, &|| {
+            polls.set(polls.get() + 1);
+            polls.get() == limit
+        });
+        assert!(result.unwrap_err().message.contains("cancelled"));
+        assert_eq!(polls.get(), limit);
+    }
+}
+
+#[test]
+fn a_tall_post_does_not_make_a_lower_ledge_an_outermost_shell_face() {
+    let post = |x, top| Solid::Placed { solid: Box::new(Solid::Box { size: [10., 10000., 10.] }),
+        position: [x, top - 5000., 0.], rotation: [0.; 3] };
+    let body = Solid::Boolean { mode: BoolMode::Union, a: Box::new(post(0., 0.)), tools: vec![post(10., -0.005)] };
+    let shell = open_at(body, [10., -0.005, 0.], [0., 1., 0.]);
+    assert!(MeshEngine::new().build(&shell).err().is_some_and(|e| e.message.contains("outermost")));
+}

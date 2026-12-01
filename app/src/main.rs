@@ -382,6 +382,9 @@ struct State {
     modifier_worker: Option<Worker>,
     modifier_request: u64,
     pending_modifier: Option<finish::PendingModifier>,
+    cut_worker: Option<Worker>,
+    revolve_worker: Option<Worker>,
+    pending_cut: Option<(u64, ItemId, ItemId)>,
     pending_pattern: Option<patterns::Pending>,
     section_worker: Option<Worker>,
     section_request: u64,
@@ -394,7 +397,7 @@ struct State {
     drag: Option<Vec<DragStart>>,
     drag_pivot: [f64; 3],
     /// The last text written to each field of the displayed item.
-    shown_fields: HashMap<LiveId, String>,
+    shown_fields: Vec<(LiveId, Field, String)>,
     props_item: Option<ItemId>,
     asked: Option<Asked>,
     preparing_stl: Option<export::PendingExport>,
@@ -548,6 +551,9 @@ impl Default for State {
             modifier_worker: None,
             modifier_request: 0,
             pending_modifier: None,
+            cut_worker: None,
+            revolve_worker: None,
+            pending_cut: None,
             pending_pattern: None,
             section_worker: None,
             section_request: 0,
@@ -558,7 +564,7 @@ impl Default for State {
             added: Vec::new(),
             drag: None,
             drag_pivot: [0.; 3],
-            shown_fields: HashMap::new(),
+            shown_fields: Vec::new(),
             props_item: None,
             asked: None,
             preparing_stl: None,
@@ -580,7 +586,7 @@ pub struct App {
     #[rust]
     sketch_frame: Option<solid_viewport::SketchPlane>,
     #[rust]
-    revolve_worker: Option<Worker>,
+    waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
 }
 
 /// A number as the panels show it: up to three decimals, no trailing zeros.
@@ -839,6 +845,10 @@ impl App {
         if s.pending_pattern.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_pattern = None;
         }
+        if s.pending_cut.is_some_and(|(rev, sk, body)| rev != s.doc.revision() || s.editor.is_some()
+            || !(s.selection == [sk, body] || s.selection == [body, sk])) {
+            s.pending_cut = None;
+        }
         self.show_scene(cx);
         self.refresh_sketches(cx);
         self.refresh_panels(cx);
@@ -864,23 +874,89 @@ impl App {
         viewport.set_picked_parts(cx, s.picks.iter().map(|p| (p.body, p.part)).collect());
     }
 
+    // Commit a dirty field to its rendered owner. Some(false) means the field
+    // still holds a draft or an equivalent spelling and must remain visible.
+    fn commit_reply_field(&mut self, cx: &mut Cx) -> Option<bool> {
+        let id = self.s.props_item?;
+        let revision = self.s.doc.revision();
+        for &(key, field, ref shown) in &self.s.shown_fields {
+            let text = self.ui.text_input(cx, &[key]).text();
+            if let Some(message) = commit_field(&mut self.s.doc, id, field, shown, &text) {
+                let changed = revision != self.s.doc.revision();
+                if changed { self.document_changed(cx); } else { self.status(cx, &message); }
+                return Some(changed);
+            }
+        }
+        None
+    }
+
+    fn showing_measurement(&self, cx: &Cx) -> bool {
+        self.s.measuring() && self.ui.label(cx, ids!(status)).text() == self.s.measurement.status()
+    }
+
+    fn ready_for_reply(&mut self, cx: &mut Cx, command: Command) -> bool {
+        match self.commit_reply_field(cx) {
+            None => true,
+            Some(true) => {
+                let measured = self.showing_measurement(cx);
+                self.command(cx, command);
+                // A field edit restarts the build. Preserve the newer readout across
+                // the progress message, while leaving any refusal visible.
+                if measured && self.ui.label(cx, ids!(status)).text().starts_with("Building ") {
+                    self.status(cx, &self.s.measurement.status());
+                }
+                false
+            }
+            Some(false) => {
+                self.waiting_for_field = Some((command, self.s.doc.revision(), self.s.selection.clone()));
+                false
+            }
+        }
+    }
+
+    fn apply_feature_reply(
+        &mut self,
+        cx: &mut Cx,
+        reply: solid_engine::Built,
+        finish: fn(&mut State, solid_engine::Built) -> Option<String>,
+    ) {
+        let built = reply.bodies.last().is_some_and(|(_, result)| result.is_ok());
+        let revision = self.s.doc.revision();
+        let Some(message) = finish(&mut self.s, reply) else { return };
+        // A newer Measure pick owns the readout. Still report build or commit failures.
+        if !built || self.s.doc.revision() == revision || !self.showing_measurement(cx) {
+            self.status(cx, &message);
+        }
+        self.document_changed(cx);
+    }
+
     /// Takes what the worker has finished.
     fn take_built(&mut self, cx: &mut Cx) {
+        if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
+            let command = self.s.pending_pattern.as_ref().filter(|p| p.current(&self.s))
+                .map(|p| Command::Pattern(p.tool())).or_else(|| self.s.pending_modifier.as_ref()
+                    .filter(|p| p.current(&self.s)).map(|p| Command::Finish(p.tool())));
+            let apply = reply.revision == self.s.modifier_request
+                && command.is_some_and(|cmd| self.ready_for_reply(cx, cmd));
+            if apply { self.apply_feature_reply(cx, reply, State::modifier_reply); }
+        }
         if let Some(reply) = self.s.section_worker.as_ref().and_then(Worker::poll) {
-            if let Some(message) = self.s.finish_section(reply) {
-                self.status(cx, &message);
-                self.document_changed(cx);
-            }
+            let command = self.s.pending_sections.as_ref().filter(|p| p.current(&self.s)).map(|p| p.command);
+            let apply = reply.revision == self.s.section_request
+                && command.is_some_and(|cmd| self.ready_for_reply(cx, Command::Sketch(SketchCommand::Sections(cmd))));
+            if apply { self.apply_feature_reply(cx, reply, State::finish_section); }
         }
-        if let Some(message) = self.s.poll_modifier() {
-            self.status(cx, &message);
-            self.document_changed(cx);
+        if let Some(reply) = self.s.cut_worker.as_ref().and_then(Worker::poll) {
+            let apply = self.s.pending_cut.is_some_and(|(rev, sk, body)| rev == reply.revision &&
+                rev == self.s.doc.revision() && (self.s.selection == [sk, body] || self.s.selection == [body, sk]))
+                && self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Cut)));
+            if apply { self.apply_feature_reply(cx, reply, State::finish_cut); }
         }
-        if let Some(reply) = self.revolve_worker.as_ref().and_then(Worker::poll) {
-            if let Some(message) = self.s.finish_revolve(reply) {
-                self.status(cx, &message);
-                self.document_changed(cx);
-            }
+        if let Some(reply) = self.s.revolve_worker.as_ref().and_then(Worker::poll) {
+            let apply = self.s.doc.revision() == reply.revision && self.s.editor.is_none()
+                && reply.bodies.first().is_some_and(|(sk, _)| self.s.selection == [*sk])
+                && self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
+            if apply { self.apply_feature_reply(cx, reply, State::finish_revolve); }
         }
         let mut failures = Vec::new();
         let mut changed = false;
@@ -912,9 +988,9 @@ impl App {
         }
     }
 
-    fn show_field(&mut self, cx: &mut Cx, field: &[LiveId], text: String) {
-        self.ui.text_input(cx, field).set_text(cx, &text);
-        self.s.shown_fields.insert(field[0], text);
+    fn show_field(&mut self, cx: &mut Cx, path: &[LiveId], field: Field, text: String) {
+        self.ui.text_input(cx, path).set_text(cx, &text);
+        self.s.shown_fields.push((path[0], field, text));
     }
 
     fn refresh_pick_labels(&self, cx: &mut Cx) {
@@ -960,7 +1036,7 @@ impl App {
         self.s.shown_fields.clear();
         self.s.props_item = single.as_ref().map(|item| item.id);
         if let Some(item) = &single {
-            self.show_field(cx, ids!(name), item.name.clone());
+            self.show_field(cx, ids!(name), Field::Name, item.name.clone());
             self.ui
                 .label(cx, ids!(size_heading))
                 .set_text(cx, &self.s.size_heading(item));
@@ -1008,14 +1084,19 @@ impl App {
                 self.ui.view(cx, row).set_visible(cx, i < params.len());
                 if let Some((caption, value)) = params.get(i) {
                     self.ui.label(cx, label).set_text(cx, caption);
-                    self.show_field(cx, field, value.clone());
+                    let target = self.s.editor.as_ref().map_or(Field::Size(i), |e| match e.picked.as_slice() {
+                        [dimensions::Pick::Point(p)] => Field::Point(*p, i),
+                        [dimensions::Pick::Label(k)] => Field::Dimension(*k),
+                        _ => e.picked_outline(&self.s.doc).map_or(Field::Size(i), |key| Field::Outline(key, i)),
+                    });
+                    self.show_field(cx, field, target, value.clone());
                 }
             }
             for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
-                self.show_field(cx, field, show_number(item.position[i]));
+                self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
             }
             for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
-                self.show_field(cx, field, show_number(item.rotation[i]));
+                self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
             }
         }
         self.refresh_measure(cx);
@@ -1265,30 +1346,14 @@ impl App {
     // The properties panel.
 
     /// A field of the panel lost the focus or took Return: applies what it holds.
-    fn commit_fields(&mut self, cx: &mut Cx, actions: Option<&Actions>) {
+    fn commit_fields(&mut self, cx: &mut Cx, actions: Option<&Actions>) -> bool {
         let Some(id) = self.s.props_item else {
-            return;
+            return false;
         };
         let mut message = None;
-        let size = |i| {
-            let Some(e) = &self.s.editor else { return Field::Size(i) };
-            match e.picked.as_slice() {
-                [dimensions::Pick::Point(p)] => Field::Point(*p, i),
-                [dimensions::Pick::Label(k)] => Field::Dimension(*k),
-                _ => e
-                    .picked_outline(&self.s.doc)
-                    .map_or(Field::Size(i), |key| Field::Outline(key, i)),
-            }
-        };
-        for (path, field) in [
-            (ids!(name), Field::Name),
-            (ids!(param0), size(0)), (ids!(param1), size(1)), (ids!(param2), size(2)), (ids!(param3), size(3)),
-            (ids!(param4), size(4)), (ids!(param5), size(5)),
-            (ids!(pos_x), Field::Position(0)), (ids!(pos_y), Field::Position(1)), (ids!(pos_z), Field::Position(2)),
-            (ids!(rot_x), Field::Rotation(0)), (ids!(rot_y), Field::Rotation(1)), (ids!(rot_z), Field::Rotation(2)),
-        ] {
-            let Some(shown) = self.s.shown_fields.get(&path[0]) else { continue };
-            let input = self.ui.text_input(cx, path);
+        let mut ended = false;
+        for &(key, field, ref shown) in &self.s.shown_fields {
+            let input = self.ui.text_input(cx, &[key]);
             let exit = if let Some(actions) = actions {
                 if input.changed(actions).is_some() {
                     self.s.confirm_discard = None;
@@ -1302,13 +1367,14 @@ impl App {
                 } else {
                     continue;
                 }
-            } else if input.key_focus(cx) {
-                // A native close request can precede the field's focus-loss event.
-                self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+            } else if input.text() != *shown {
+                // A worker reply or native close can precede focus loss. The panel
+                // still names the original item and only rendered fields are here.
                 FieldExit::Blur(input.text())
             } else {
                 continue;
             };
+            ended = true;
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
                 self.s.confirm_discard = None;
@@ -1322,9 +1388,11 @@ impl App {
             self.status(cx, &message);
             self.document_changed(cx);
         }
+        ended
     }
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        self.waiting_for_field = None;
         if self.s.blocks_in_sketch(command) {
             self.s.confirm_discard = None;
             self.status(cx, "Finish the sketch first");
@@ -1484,7 +1552,12 @@ impl MatchEvent for App {
         // Fields first: a click elsewhere takes the focus from a field in the same batch, and
         // its value belongs to the item that was selected before the click.
         if self.s.accepts_commands() {
-            self.commit_fields(cx, Some(actions));
+            let revision = self.s.doc.revision();
+            if self.commit_fields(cx, Some(actions)) {
+                if let Some((command, original, selection)) = self.waiting_for_field.take() {
+                    if original == revision && selection == self.s.selection { self.command(cx, command); }
+                }
+            }
             self.size_action(cx, actions);
         }
         self.section_actions(cx, actions);
@@ -1717,14 +1790,22 @@ impl MatchEvent for App {
             match (answer, asked) {
                 (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open)) => {
                     if let Some(path) = paths.first() {
-                        self.open_from(cx, path.clone());
+                        if self.ready_for_reply(cx, Command::Discard(Discard::Open)) {
+                            self.open_from(cx, path.clone());
+                        }
                     }
                 }
                 (FileDialogAction::FileCancelled { .. }, Some(Asked::Open)) => self.status(cx, "Open cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => self.status(cx, "Save cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(_))) => self.status(cx, "STL export cancelled"),
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(stl))) => self.export_to(cx, path.clone(), stl),
-                (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => self.save_to(cx, save_path(path.clone(), true)),
+                (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => {
+                    if self.commit_reply_field(cx) != Some(false) {
+                        self.save_to(cx, save_path(path.clone(), true));
+                    } else {
+                        self.waiting_for_field = Some((Command::SaveAs, self.s.doc.revision(), self.s.selection.clone()));
+                    }
+                }
                 _ => {}
             }
         }
@@ -1755,7 +1836,7 @@ impl AppMain for App {
                 return;
             }
             let chord = key.key_code == KeyCode::KeyA && (key.modifiers.logo || key.modifiers.control || key.modifiers.alt);
-            if !chord && !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code) {
+            if !chord && !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code, key.modifiers.alt) {
                 return;
             }
             if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.measuring() {
@@ -1892,9 +1973,9 @@ mod tests {
         app.pick_row(&mut cx, a, false, true);
         assert_eq!(app.s.editor.as_ref().unwrap().drawing.tool, SketchTool::Pick);
         app.drawing_effect(&mut cx, Effect::Pick([9., 4.], 0.5));
-        assert!(app.sketch_key(&mut cx, KeyCode::Backspace));
+        assert!(app.sketch_key(&mut cx, KeyCode::Backspace, false));
         assert!(app.s.doc.profile_of(a).unwrap().outlines.is_empty());
-        assert!(app.sketch_key(&mut cx, KeyCode::Escape));
+        assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
         assert!(app.s.editor.is_none());
         assert!(app.ui.label(&cx, ids!(status)).text().contains("feature needs"));
         assert_eq!(app.s.doc.parent_of(a), Some(feature));
@@ -2505,4 +2586,213 @@ mod tests {
         assert_eq!(s.selection_status(), "Nothing selected");
         assert_eq!(s.set_visible(id, true), "Shown Sphere 1");
     }
+}
+
+#[cfg(test)]
+#[test]
+fn alt_return_closes_the_outline_at_the_free_coordinates() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    app.s.new_sketch(Plane::Xy);
+    let s = app.s.selection[0];
+    let points = [[0.,0.], [10.,4.], [0.2,10.]];
+    for p in points {
+        app.s.editor.as_mut().unwrap().drawing.place(p, 0.1, sketch_tools::Placement { point: None, free: true });
+    }
+    app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
+        key_code: KeyCode::ReturnKey, modifiers: KeyModifiers { alt: true, ..Default::default() },
+        is_repeat: false, time: 0.,
+    }));
+    let geometry = app.s.doc.sketch_geometry(s).unwrap();
+    assert!(geometry.constraints.is_empty());
+    assert_eq!(geometry.points.into_iter().map(|(_, p)| p).collect::<Vec<_>>(), points);
+}
+
+#[cfg(test)]
+#[test]
+fn mirror_reply_preserves_the_source_name_being_typed() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    app.s.selection = vec![id];
+    app.document_changed(&mut cx);
+    app.command(&mut cx, Command::Pattern(patterns::PatternTool::Mirror));
+    let name = app.ui.text_input(&mut cx, ids!(name));
+    name.set_key_focus(&mut cx);
+    name.set_text(&mut cx, "Base plate");
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while app.s.pending_pattern.is_some() {
+        assert!(std::time::Instant::now() < deadline);
+        app.take_built(&mut cx);
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    assert_eq!(app.s.doc.item(id).unwrap().name, "Base plate");
+    assert_eq!(app.s.doc.parent_of(id), Some(app.s.selection[0]), "Mirror must still complete");
+}
+
+#[cfg(test)]
+#[test]
+fn revolve_command_tries_the_next_centreline_after_a_crossing_axis() {
+    use solid_model::{LooseCurve, SketchPoint::At};
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let id = app.s.doc.add_sketch(Plane::Xy);
+    app.s.doc.try_sketch_add(id, solid_engine::Outline::Circle { center: [10., 0.], radius: 2. }).unwrap();
+    let mut valid = 0;
+    for x in [10., 0.] {
+        valid = app.s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([x,0.]), b: At([x,10.]) }).unwrap();
+    }
+    app.s.selection = vec![id];
+    app.document_changed(&mut cx);
+    app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while app.ui.label(&cx, ids!(status)).text().contains("Building") {
+        assert!(std::time::Instant::now() < until);
+        app.take_built(&mut cx);
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    let name = app.s.doc.sketch_curve_name(id, valid).unwrap();
+    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+        solid_model::Kind::Revolve { axis: Some(axis), .. } if axis == valid));
+    assert!(app.ui.label(&cx, ids!(status)).text().contains(&name));
+}
+#[cfg(test)]
+#[test]
+fn cut_command_removes_material_from_a_translated_slanted_ledge() {
+    use solid_engine::{placement_matrix, Engine, Outline, Plane3};
+    use solid_viewport::math::{dot, sub};
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let a = &mut app.s;
+    let floor = a.doc.add(ShapeKind::Box);
+    a.doc.set_shape(
+        floor,
+        Shape::Box {
+            width: 40.,
+            height: 4.,
+            depth: 20.,
+        },
+    );
+    a.doc.set_position(floor, [0., 2., 0.]);
+    let post = a.doc.add(ShapeKind::Box);
+    a.doc.set_shape(
+        post,
+        Shape::Box {
+            width: 8.,
+            height: 20.,
+            depth: 10.,
+        },
+    );
+    a.doc.set_position(post, [14., 12., 0.]);
+    let stepped = a.doc.combine(CombineMode::Union, &[floor, post]).unwrap();
+    a.doc.set_rotation(stepped, [0., 0., 23.]);
+    a.doc.set_position(stepped, [55., 0., 0.]);
+    let base = a.doc.mirror(stepped, Plane3::Yz, 0., false).unwrap();
+    a.doc.set_suppressed(base, true);
+    let mut e = MeshEngine::new();
+    let m = e.build(&a.doc.solid_of(base).unwrap()).unwrap();
+    a.accept_body(base, Ok(m.clone()));
+    let (s, c) = 23_f64.to_radians().sin_cos();
+    let n = [-s, c, 0.];
+    let (t, &f) = m
+        .face_of
+        .iter()
+        .enumerate()
+        .find(|(_, f)| {
+            let face = &m.face_info[**f as usize];
+            face.normal.is_some_and(|k| dot(k, n) > 0.99999)
+                && (dot(face.middle, n) + 55. * s - 4.).abs() < 0.001
+        })
+        .unwrap();
+    let p = std::array::from_fn(|k| {
+        m.indices[3 * t..3 * t + 3]
+            .iter()
+            .map(|&i| f64::from(m.positions[i as usize][k]) / 3.)
+            .sum()
+    });
+    a.selection = vec![base];
+    a.picks = vec![PickedPart {
+        body: base,
+        part: solid_viewport::Part::Face(f),
+        point: p,
+        normal: n,
+    }];
+    a.sketch_on_face().unwrap();
+    let id = a.selection[0];
+    let it = a.doc.item(id).unwrap();
+    let plane = features::sketch_plane(
+        placement_matrix(it.position, it.rotation),
+        features::sketch(&a.doc, id).unwrap().plane,
+    );
+    let d = sub(
+        [55. - 10. * c - 4. * s, -10. * s + 4. * c, 0.],
+        plane.origin,
+    );
+    a.doc
+        .try_sketch_add(
+            id,
+            Outline::Circle {
+                center: [dot(d, plane.u), dot(d, plane.v)],
+                radius: 1.,
+            },
+        )
+        .unwrap();
+    a.finish_sketch();
+    a.selection = vec![base, id];
+    app.document_changed(&mut cx);
+    app.command(
+        &mut cx,
+        Command::Sketch(SketchCommand::Feature(Feature::Cut)),
+    );
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while app.s.selection.len() == 2 {
+        assert!(std::time::Instant::now() < until);
+        app.take_built(&mut cx);
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    let a = &app.s;
+    let cut = a.selection[0];
+    let after = e.build(&a.doc.solid_of(cut).unwrap()).unwrap();
+    assert!(
+        (m.volume - after.volume - 4. * std::f64::consts::PI).abs() < 0.05,
+        "removed {}",
+        m.volume - after.volume
+    );
+}
+
+#[cfg(test)]
+#[test]
+fn alt_return_in_the_size_field_completes_a_free_rectangle() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    app.s.new_sketch(Plane::Xy);
+    let id = app.s.selection[0];
+    let drawing = &mut app.s.editor.as_mut().unwrap().drawing;
+    drawing.choose(SketchTool::Rectangle);
+    drawing.place([0., 0.], 0.1, Default::default());
+    let input = app.ui.text_input(&mut cx, ids!(sketch_size));
+    let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(),
+        TextInputAction::Returned("10x5".into(), KeyModifiers { alt: true, ..Default::default() })));
+    app.size_action(&mut cx, &actions);
+    let geometry = app.s.doc.sketch_geometry(id).unwrap();
+    assert_eq!(geometry.curves.len(), 4);
+    assert!(geometry.constraints.is_empty());
+}
+
+#[cfg(test)]
+#[test]
+fn file_dialog_replies_respect_the_rendered_name_field() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    app.s.selection = vec![id];
+    app.document_changed(&mut cx);
+    let path = std::env::temp_dir().join(format!("solid-reply-field-{}.solid", std::process::id()));
+    let name = app.ui.text_input(&mut cx, ids!(name));
+    name.set_key_focus(&mut cx);
+    name.set_text(&mut cx, "Before save");
+    app.s.asked = Some(Asked::Save);
+    app.handle_actions(&mut cx, &[Box::new(FileDialogAction::SaveFileSelected { id: id!(dialog), path: path.clone() })]);
+    let saved = Document::open(&path).unwrap();
+    std::fs::remove_file(&path).unwrap();
+    assert_eq!(saved.item(id).unwrap().name, "Before save");
+    name.set_text(&mut cx, "After save");
+    app.s.asked = Some(Asked::Open);
+    app.handle_actions(&mut cx, &[Box::new(FileDialogAction::FileSelected { id: id!(dialog), paths: vec![path] })]);
+    assert_eq!(app.s.doc.item(id).unwrap().name, "After save");
+    assert_eq!(app.s.confirm_discard, Some(Discard::Open));
 }

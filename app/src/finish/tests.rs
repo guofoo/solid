@@ -266,7 +266,7 @@ fn extrude_cut_points_toward_the_body_from_its_top_or_from_the_ground() {
         let id = s.doc.add_sketch_placed(Plane::Xz, [0., y, 0.], [0.; 3]).unwrap();
         s.doc.sketch_add(id, solid_engine::Outline::Circle { center: [0.; 2], radius: 3. }).unwrap();
         s.selection = vec![b, id];
-        s.make_feature(Feature::Cut);
+        s.build_cut_for_test();
         let cut = s.selection[0];
         assert_eq!(s.doc.inputs_of(cut)[1].kind, Kind::Extrude { sketch: id, height: h, both: false, draft: 0. });
         let mesh = rebuild(&mut s, cut);
@@ -394,7 +394,7 @@ fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edi
     let circle = s.doc.add_sketch(Plane::Xz);
     s.doc.sketch_add(circle, solid_engine::Outline::Circle { center: [10., 10.], radius: 4. }).unwrap();
     s.selection = vec![plate, circle];
-    s.make_feature(Feature::Cut);
+    s.build_cut_for_test();
     let bracket = s.selection[0];
     let mesh = rebuild(&mut s, bracket);
     let bracket_volume = (80. * 20. + 20. * 20. - PI * 16.) * 10.;
@@ -414,7 +414,7 @@ fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edi
     s.doc.sketch_add(pocket, solid_engine::Outline::Rect { center: [40., 10.], size: [20., 10.] }).unwrap();
     s.finish_sketch();
     s.selection = vec![pocket, fillet];
-    s.make_feature(Feature::Cut);
+    s.build_cut_for_test();
     let cut = s.selection[0];
     let extrude = s.doc.inputs_of(cut)[1].id;
     apply_field(&mut s.doc, extrude, Field::Size(0), "-4");

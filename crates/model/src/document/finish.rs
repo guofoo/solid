@@ -48,7 +48,8 @@ impl Kind {
 impl Document {
     pub(super) fn modify(&mut self, body: ItemId, label: &str, kind: Kind) -> Option<ItemId> {
         let idx = self.items.iter().position(|i| i.id == body && i.is_body())?;
-        if !self.can_wrap(&[body]) || !kind.valid_modifier() || self.parent_of(body).is_some() {
+        self.check_feature_inputs(&[body]).ok()?;
+        if !kind.valid_modifier() || self.parent_of(body).is_some() {
             return None;
         }
         let input = &self.items[idx];
@@ -118,6 +119,7 @@ impl Document {
             })
     }
     pub fn set_suppressed(&mut self, id: ItemId, suppressed: bool) -> bool {
+        if !suppressed && self.check_enable_copies(id).is_err() { return false; }
         self.change(id, |i| {
             if i.kind.is_modifier() {
                 i.suppressed = suppressed;

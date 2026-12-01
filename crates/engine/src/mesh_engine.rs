@@ -179,6 +179,10 @@ pub(super) fn push(graph: &mut csg::Graph, op: csg::Op) -> Result<csg::NodeId, B
     graph.push(op).map_err(|_| BuildError::new("A feature needs an earlier step that has not been built."))
 }
 
+pub(crate) fn check_cancelled(stop: &dyn Fn() -> bool) -> Result<(), BuildError> {
+    if stop() { Err(BuildError::new("Build cancelled.")) } else { Ok(()) }
+}
+
 /// Adds `solid` to `graph`, inputs first, and returns its node. Refuses input that cannot be a solid.
 fn lower(
     graph: &mut csg::Graph,
@@ -187,6 +191,7 @@ fn lower(
     stop: &dyn Fn() -> bool,
     picks: &mut Vec<PickKey>,
 ) -> Result<csg::NodeId, BuildError> {
+    if stop() { return Err(BuildError::new("Build cancelled.")); }
     let op = match solid {
         Solid::Box { size } => {
             positive("box width (X)", size[0])?;
@@ -216,12 +221,12 @@ fn lower(
             csg::Op::Torus { radius: *radius, tube: *tube, segments: ROUND_SEGMENTS, sides: CROSS_SEGMENTS }
         }
         Solid::Sweep { profile, path } => crate::sweep::sweep(profile, path, stop)?,
-        Solid::Loft { sections } => return crate::sections::loft(graph, sections),
+        Solid::Loft { sections } => return crate::sections::loft(graph, sections, stop),
         Solid::Extrude { profile, plane, height, both } | Solid::DraftedExtrude { profile, plane, height, both, .. } => {
             if !height.is_finite() || *height == 0.0 {
                 return Err(BuildError::new("The extrusion height must be a valid number other than zero."));
             }
-            let sketch = profile.sketch()?;
+            let sketch = profile.sketch_cancellable(stop)?;
             let draft = match solid {
                 Solid::DraftedExtrude { draft, .. } => {
                     crate::draft::validate(&sketch, *height, *draft, stop)?;
@@ -252,8 +257,8 @@ fn lower(
             };
             let (radial, at, rotate) = profile.revolve_frame(*plane, axis)?;
             // A change of frame can round touching outlines apart. Check the drawn geometry too.
-            profile.check_outline_overlap()?;
-            let source = push(graph, csg::Op::Revolve { sketch: radial.sketch()?, angle: *angle })?;
+            profile.check_outline_overlap(stop)?;
+            let source = push(graph, csg::Op::Revolve { sketch: radial.sketch_cancellable(stop)?, angle: *angle })?;
             if at == [0.; 3] && rotate == [0.; 3] {
                 return Ok(source);
             }
@@ -286,14 +291,18 @@ fn lower(
             let source = lower(graph, solid, engine, stop, picks)?;
             let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
             let start = crate::finish::hole_start(&input, at.point, n)?;
-            csg::Op::Hole {
-                source,
-                kind: csg::HoleKind::Simple,
-                diameter: *diameter,
-                depth: *depth,
-                at: vec![start],
-                dir: n.map(|x| -x),
-            }
+            let bounds = input.bounding_box();
+            let length = depth.unwrap_or_else(|| (bounds.max - bounds.min).length() + 2.);
+            let radius = diameter / 2.;
+            let cylinder = push(graph, csg::Op::Cylinder {
+                radius, top_radius: radius, height: length, segments: ROUND_SEGMENTS,
+            })?;
+            // Rotate local +Y onto the outward normal. The cylinder's upper cap
+            // lies on the entry plane and its entire length lies downstream.
+            let rotate = [n[2].atan2(n[0].hypot(n[1])).to_degrees(), 0., (-n[0]).atan2(n[1]).to_degrees()];
+            let at = std::array::from_fn(|i| start[i] - n[i] * length / 2.);
+            let cutter = push(graph, csg::Op::Transform { source: cylinder, at, rotate, scale: [1.; 3] })?;
+            csg::Op::Boolean { mode: csg::BoolMode::Difference, a: source, b: vec![cutter] }
         }
         Solid::Shell { solid, thickness, open } => {
             positive("wall thickness", *thickness)?;
@@ -336,6 +345,17 @@ fn lower(
             };
             let source = lower(graph, solid, engine, stop, picks)?;
             csg::Op::Mirror { source, plane, center, keep: *keep }
+        }
+        Solid::Pattern { solid, step, count } => {
+            if !(2..=200).contains(count) { return Err(BuildError::new("Pattern count must be from 2 to 200.")); }
+            let source = lower(graph, solid, engine, stop, picks)?;
+            let mut copies = Vec::new();
+            for i in 1..*count {
+                if stop() { return Err(BuildError::new("Build cancelled.")); }
+                let (at, rotate) = step.placement(i);
+                copies.push(push(graph, csg::Op::Transform { source, at, rotate, scale: [1.; 3] })?);
+            }
+            csg::Op::Boolean { mode: csg::BoolMode::Union, a: source, b: copies }
         }
         Solid::Boolean { mode, a, tools } => {
             let mode = match mode {

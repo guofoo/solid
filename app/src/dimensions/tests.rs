@@ -471,7 +471,7 @@ fn escape_during_a_point_drag_is_delivered_to_the_view() {
     app.s = s;
     app.s.edit_sketch();
     app.s.begin_point_drag(1);
-    assert!(!app.sketch_key(&mut cx, KeyCode::Escape));
+    assert!(!app.sketch_key(&mut cx, KeyCode::Escape, false));
     assert!(app.s.editor.is_some());
 }
 
@@ -900,7 +900,7 @@ fn the_sketch_tool_buttons_dispatch_by_their_exact_names_and_a_keeps_the_line_ch
     let e = app.s.editor.as_mut().unwrap();
     e.drawing.choose(SketchTool::Line);
     e.drawing.click([0., 0.], 1.);
-    assert!(app.sketch_key(&mut cx, KeyCode::KeyA));
+    assert!(app.sketch_key(&mut cx, KeyCode::KeyA, false));
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Arc: click the end");
 }
 
@@ -998,11 +998,82 @@ fn the_arc_button_and_shortcut_can_switch_tools_during_a_sketch_point_press() {
         app.s.begin_point_drag(0);
         assert!(!app.s.accepts_commands());
         let changed = if shortcut {
-            app.sketch_key(&mut cx, KeyCode::KeyA)
+            app.sketch_key(&mut cx, KeyCode::KeyA, false)
         } else {
             app.command(&mut cx, crate::Command::Sketch(SketchCommand::Arc))
         };
         assert!(changed);
         assert_eq!(app.s.editor.as_ref().unwrap().drawing.status(), "Arc: click the start");
     }
+}
+
+#[test]
+fn deleting_the_height_row_then_dragging_point_three_updates_the_plate() {
+    use solid_engine::Engine;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add_sketch(Plane::Xz);
+    app.s.doc.try_sketch_add(id, Outline::Rect { center: [40., 20.], size: [80., 40.] }).unwrap();
+    app.s.doc.try_sketch_add(id, Outline::Circle { center: [15., 15.], radius: 5. }).unwrap();
+    app.s.doc.sketch_constrain(id, Constraint::Length(1, 80.)).unwrap();
+    let height = app.s.doc.sketch_constrain(id, Constraint::Length(2, 40.)).unwrap();
+    for c in [Constraint::Fix(1), Constraint::Radius(5, 5.),
+        Constraint::DistanceToLine(5, 4, 15.), Constraint::DistanceToLine(5, 1, 15.)] {
+        app.s.doc.sketch_constrain(id, c).unwrap();
+    }
+    let body = app.s.doc.extrude(id, 10.).unwrap();
+    app.s.accept_body(body, MeshEngine::new().build(&app.s.doc.solid_of(body).unwrap()));
+    app.s.selection = vec![id];
+    app.s.edit_sketch();
+    app.document_changed(&mut cx);
+
+    let row = app.ui.widget(&cx, ids!(constraint_rows)).child(LiveId(height.into()));
+    assert_eq!(row.text(), "Length 2 = 40 mm");
+    let actions = cx.capture_actions(|cx| cx.widget_action(row.widget_uid(), ButtonAction::Clicked(Default::default())));
+    app.handle_actions(&mut cx, &actions);
+    app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
+        key_code: KeyCode::Delete, modifiers: Default::default(), is_repeat: false, time: 0.,
+    }));
+    let status = app.ui.label(&cx, ids!(status));
+    assert_eq!(status.text(), "Removed selection. Sketch 1 has 1 degree of freedom left");
+
+    // Lay out the viewport to hit-test real mouse events without a native window.
+    let view = app.ui.widget(&cx, ids!(viewport));
+    let size = dvec2(838., 738.);
+    let pass = DrawPass::new(&mut cx);
+    pass.set_size(&mut cx, size);
+    let mut list = DrawList2d::new(&mut cx);
+    {
+        let event = DrawEvent::default();
+        let mut draw = CxDraw::new(&mut cx, &event);
+        let mut canvas = Cx2d::new(&mut draw);
+        canvas.begin_pass(&pass, None);
+        list.begin_always(&mut canvas);
+        canvas.begin_root_turtle(size, Layout::flow_down());
+        view.draw_walk_all(&mut canvas, &mut Scope::empty(), Walk::fixed(size.x, size.y));
+        canvas.end_pass_sized_turtle();
+        list.end(&mut canvas);
+        canvas.end_pass(&pass);
+    }
+    // Same projection and pointer positions as demos/v0.5.sh step 8.
+    let at = |y| size * 0.5 + dvec2(40., 20. - y) * (size.y * 0.00962);
+    let window_id = WindowId(0, 0);
+    let button = MouseButton::PRIMARY;
+    let modifiers = KeyModifiers::default();
+    let moved = |y| Event::MouseMove(MouseMoveEvent { abs: at(y), window_id, modifiers, time: y,
+        lock_delta: Default::default(), handled: Default::default() });
+    let send = |cx: &mut Cx, app: &mut App, e| {
+        let actions = cx.capture_actions(|cx| view.handle_event(cx, &e, &mut Scope::empty()));
+        app.handle_actions(cx, &actions);
+    };
+    send(&mut cx, &mut app, moved(40.));
+    cx.fingers.first_mouse_button = Some((button, window_id));
+    send(&mut cx, &mut app, Event::MouseDown(MouseDownEvent { abs: at(40.), button, window_id, modifiers,
+        time: 40., handled: Default::default() }));
+    for y in [41., 43., 46., 49., 50.] { send(&mut cx, &mut app, moved(y)); }
+    let expected = "Point 3 at (80, 50). Sketch 1 has 1 degree of freedom left";
+    assert_eq!(status.text(), expected);
+    assert_eq!(point(&app.s.doc.sketch_geometry(id).unwrap(), 3), [80., 40.]);
+    send(&mut cx, &mut app, Event::MouseUp(MouseUpEvent { abs: at(50.), button, window_id, modifiers, time: 51. }));
+    assert_eq!(status.text(), expected);
+    assert_eq!(point(&app.s.doc.sketch_geometry(id).unwrap(), 3), [80., 50.]);
 }

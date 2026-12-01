@@ -25,6 +25,29 @@ pub(super) fn directed(a: [f64; 2], b: [f64; 2]) -> f64 {
     (u[0] * v[1] - u[1] * v[0]).atan2(u[0] * v[0] + u[1] * v[1]).to_degrees()
 }
 impl SketchGeometry {
+    fn coincident_ids(&self) -> std::collections::HashMap<u32, u32> {
+        let mut parents = std::collections::HashMap::new();
+        let root = |mut id, parents: &std::collections::HashMap<u32, u32>| {
+            while let Some(&p) = parents.get(&id) { id = p; }
+            id
+        };
+        for (_, c) in &self.constraints {
+            if let super::Constraint::Coincident(a, b) = *c {
+                let (x, y) = (root(a, &parents), root(b, &parents));
+                if x != y { parents.insert(x, y); }
+            }
+        }
+        parents.keys().map(|&id| (id, root(id, &parents))).collect()
+    }
+
+    pub fn corner_angle_offset(&self, a: CurveId, b: CurveId) -> Option<f64> {
+        let (l, m) = (self.curve(a).ok()?.ends()?, self.curve(b).ok()?.ends()?);
+        if let Some(offset) = corner_offset(l, m) { return Some(offset); }
+        let ids = self.coincident_ids();
+        let id = |p| *ids.get(&p).unwrap_or(&p);
+        corner_offset((id(l.0), id(l.1)), (id(m.0), id(m.1)))
+    }
+
     /// Measure an unsigned corner at a shared vertex, or the CCW turn (0 to 360 degrees) between
     /// the stored directions of two separate lines, in degrees.
     pub fn line_angle(&self, a: CurveId, b: CurveId) -> Result<f64, BuildError> {
@@ -33,14 +56,14 @@ impl SketchGeometry {
                 return Err(BuildError::new("Angle needs two lines."));
             };
             let (p, q) = (self.point(a)?, self.point(b)?);
-            Ok(((a, b), [q[0] - p[0], q[1] - p[1]]))
+            Ok([q[0] - p[0], q[1] - p[1]])
         };
-        let (l, u) = line(a)?;
-        let (m, v) = line(b)?;
+        let u = line(a)?;
+        let v = line(b)?;
         let phi = directed(u, v);
         if !phi.is_finite() {
             return Err(BuildError::new("Angle needs two nonzero finite lines."));
         }
-        Ok(corner_offset(l, m).map_or(phi.rem_euclid(360.), |offset| wrapped(phi + offset).abs()))
+        Ok(self.corner_angle_offset(a, b).map_or(phi.rem_euclid(360.), |offset| wrapped(phi + offset).abs()))
     }
 }

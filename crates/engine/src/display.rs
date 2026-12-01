@@ -94,10 +94,17 @@ pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMes
         }),
     };
     let mut vertices: HashMap<(u32, [u32; 3]), u32> = HashMap::new();
+    let mut exact_min = [f64::INFINITY; 3];
+    let mut exact_max = [f64::NEG_INFINITY; 3];
     for (&point, normal) in triangles.iter().flatten().zip(&normals) {
         let normal = normal.map(|c| c as f32 + 0.0);
         let index = *vertices.entry((point, normal.map(f32::to_bits))).or_insert_with(|| {
-            mesh.positions.push(points[point as usize].map(|c| c as f32));
+            let p = points[point as usize];
+            for i in 0..3 {
+                exact_min[i] = exact_min[i].min(p[i]);
+                exact_max[i] = exact_max[i].max(p[i]);
+            }
+            mesh.positions.push(p.map(|c| c as f32));
             mesh.normals.push(normal);
             mesh.positions.len() as u32 - 1
         });
@@ -113,6 +120,9 @@ pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMes
     if !mesh.min.iter().chain(&mesh.max).all(|c| c.is_finite()) {
         return Err(BuildError::new("the solid is too large to display"));
     }
+
+    mesh.lost_display_facets |= (0..3).any(|i| crate::stl::distorted(
+        exact_max[i] - exact_min[i], f64::from(mesh.max[i]) - f64::from(mesh.min[i])));
 
     let mut sharp = HashSet::new();
     for chain in sharp_chains(source, native_box.is_some()) {

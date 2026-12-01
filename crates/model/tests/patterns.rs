@@ -626,3 +626,29 @@ fn opening_rejects_invalid_pattern_and_mirror_properties() {
         assert!(message.contains(reason), "{message}");
     }
 }
+
+#[test]
+fn document_copy_budget_checks_creation_inner_edits_duplicates_and_open() {
+    let mut d = Document::new();
+    let base = d.add(ShapeKind::Box);
+    let inner = d.pattern(base, linear(Axis::X, 10., 32)).unwrap();
+    let outer = d.pattern(inner, linear(Axis::Y, 10., 128)).unwrap();
+    let valid = d.to_json();
+    let rev = d.revision();
+    assert!(d.pattern(outer, linear(Axis::Z, 10., 2)).is_none());
+    assert!(!d.set_pattern(inner, linear(Axis::X, 10., 33)));
+    assert!(d.duplicate(&[outer]).is_empty());
+    assert_eq!(d.revision(), rev);
+    assert!(Document::from_json(&valid.replace(r#""count": 32"#, r#""count": 33"#)).err().unwrap().contains("4096"));
+    let opened = Document::from_json(&valid).unwrap();
+    // Building a UI job and comparing it on selection must traverse only feature history.
+    let tree = opened.solid_of(outer).unwrap();
+    assert!(format!("{tree:?}").len() < 1000);
+    let other = d.add(ShapeKind::Box);
+    assert!(d.pattern(other, linear(Axis::Z, 10., 2)).is_none());
+    assert!(d.set_suppressed(outer, true));
+    assert!(d.set_pattern(outer, linear(Axis::Y, 10., 200)));
+    let mut opened = Document::from_json(&d.to_json()).unwrap();
+    assert!(!opened.set_suppressed(outer, false));
+    assert!(opened.check_enable_copies(outer).unwrap_err().contains("4096"));
+}

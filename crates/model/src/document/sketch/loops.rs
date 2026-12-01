@@ -62,8 +62,8 @@ impl PreviousLoop {
 }
 
 impl LoopSeed {
-    fn from_outline(outline: &Outline, indexed: bool) -> Result<Self, String> {
-        outline.validate().map_err(|e| e.message)?;
+    fn from_outline(outline: &Outline, indexed: bool, stored: bool) -> Result<Self, String> {
+        if stored { outline.validate_stored() } else { outline.validate() }.map_err(|e| e.message)?;
         let mut vertices = vec![];
         let mut edges = vec![];
         match outline {
@@ -201,7 +201,13 @@ impl LoopSeed {
         // Use the shape the typed editor actually shows when keeping its vertex ids.
         let same_tool = self.rectangle == sketch.rectangles.contains(&id)
             || (!self.rectangle && matches!(sketch.typed_outline(id), Some(Outline::Path { .. })));
+        // A surviving corner in a different slot identifies a reordering. Match
+        // physical endpoints and edges just as we do for an inserted corner.
+        let old: Vec<_> = curves.iter().filter_map(|&id| {
+            sketch.curve(id)?.ends().and_then(|(a, _)| sketch.point(a).ok())
+        }).collect();
         same_tool
+            && !self.vertices.iter().enumerate().any(|(i, xy)| old.get(i) != Some(xy) && old.contains(xy))
             && curves.len() == self.edges.len()
             && curves.iter().zip(&self.edges).all(|(&id, edge)| {
                 matches!(
@@ -253,12 +259,10 @@ impl Sketch {
         if reversed.is_empty() {
             return;
         }
-        let ends: HashMap<_, _> = self.curves.iter().filter_map(|(id, c)| Some((*id, c.ends()?))).collect();
+        let geometry = self.geometry();
         for (_, constraint) in &mut self.constraints {
             if let Constraint::Angle(a, b, value) = constraint {
-                let (p, q) = ends[a];
-                let (r, s) = ends[b];
-                if (reversed.contains(a) ^ reversed.contains(b)) && p != r && p != s && q != r && q != s {
+                if (reversed.contains(a) ^ reversed.contains(b)) && geometry.corner_angle_offset(*a, *b).is_none() {
                     *value = (*value + 180.).rem_euclid(360.);
                 }
             }
@@ -275,8 +279,9 @@ impl Sketch {
         o: &Outline,
         relations: &[DrawRelation],
         ids: &mut SketchIds,
+        stored: bool,
     ) -> Result<(), String> {
-        LoopSeed::from_outline(o, !relations.is_empty())?.append(self, id, relations, &[], ids)
+        LoopSeed::from_outline(o, !relations.is_empty(), stored)?.append(self, id, relations, &[], ids)
     }
     pub(super) fn append_slot(
         &mut self,
@@ -329,7 +334,7 @@ impl Sketch {
         Ok(())
     }
     pub(super) fn set_outline(&mut self, id: OutlineId, o: &Outline, ids: &mut SketchIds) -> Result<(), String> {
-        let seed = LoopSeed::from_outline(o, false)?;
+        let seed = LoopSeed::from_outline(o, false, false)?;
         let index = self.outlines.iter().position(|(k, _)| *k == id).ok_or("Missing outline.")?;
         let curves = self.outlines[index].1.clone();
         if seed.matches(self, id, &curves) {

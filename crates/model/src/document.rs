@@ -236,26 +236,30 @@ impl Document {
         self.item(id).into_iter().flat_map(Item::input_ids).filter_map(|id| self.item(*id)).collect()
     }
 
-    /// Wrapping these subtrees adds one link to each of their leaves.
-    fn can_wrap(&self, inputs: &[ItemId]) -> bool {
+    /// Preflight a new parent before allocating its ID or recording an undo step.
+    pub fn check_feature_inputs(&self, ids: &[ItemId]) -> Result<(), String> {
         use crate::file::MAX_FEATURE_DEPTH;
-        if self.remaining_item_ids() == 0 { return false; }
-        if self.items.len() <= MAX_FEATURE_DEPTH { return true; }
-        let items: HashMap<_, _> = self.items.iter().map(|i| (i.id, i)).collect();
-        let mut pending: Vec<_> = inputs.iter().map(|id| (*id, 1)).collect();
+        if self.remaining_item_ids() == 0 { return Err("There are not enough item ids for this edit".into()); }
+        if self.items.len() <= MAX_FEATURE_DEPTH { return Ok(()); }
+        let by_id: HashMap<_, _> = self.items.iter().map(|i| (i.id, i)).collect();
+        let mut pending: Vec<_> = ids.iter().map(|id| (*id, 1)).collect();
         while let Some((id, depth)) = pending.pop() {
-            if depth > MAX_FEATURE_DEPTH { return false; }
-            let Some(item) = items.get(&id) else { return false };
-            pending.extend(item.input_ids().map(|&child| (child, depth + 1)));
+            if depth > MAX_FEATURE_DEPTH {
+                return Err(format!("A feature can have at most {MAX_FEATURE_DEPTH} nested inputs."));
+            }
+            if let Some(item) = by_id.get(&id) {
+                pending.extend(item.input_ids().map(|&input| (input, depth + 1)));
+            }
         }
-        true
+        Ok(())
     }
 
     /// Combines at least two distinct roots, with the first as the base. One undo step.
     pub fn combine(&mut self, mode: CombineMode, ids: &[ItemId]) -> Option<ItemId> {
+        self.check_feature_inputs(ids).ok()?;
         let [base, _, ..] = ids else { return None };
         let mut roots: HashSet<_> = self.roots().into_iter().filter(|item| item.is_body()).map(|item| item.id).collect();
-        if !ids.iter().all(|id| roots.remove(id)) || !self.can_wrap(ids) {
+        if !ids.iter().all(|id| roots.remove(id)) {
             return None;
         }
         let (label, _) = mode.describe();
@@ -440,6 +444,7 @@ impl Document {
     /// Z from its original and named "<name> copy". Returns the new roots' ids in request order.
     /// One undo step.
     pub fn duplicate(&mut self, ids: &[ItemId]) -> Vec<ItemId> {
+        if self.check_duplicate_copies(ids).is_err() { return Vec::new(); }
         let mut copies = Vec::new();
         let mut new_roots = Vec::new();
         let mut next_id = self.next_id;

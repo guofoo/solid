@@ -566,3 +566,30 @@ fn a_small_length_edit_next_to_a_distant_point_reaches_the_requested_size() {
     let s = solve_sketch(&g, None).unwrap();
     assert!((s.points[1].1[0] - 10.001).abs() <= 1e-6);
 }
+
+#[test]
+fn antipodal_distance_constrains_real_circular_motion() {
+    let mut g = SketchGeometry {
+        points: vec![(1, [0., 0.]), (2, [-5., 0.]), (3, [5., 0.])],
+        curves: vec![(1, Curve::Circle { center: 1, radius: 5. })],
+        constraints: vec![(1, Fix(1)), (2, Radius(1, 5.)), (3, Fix(2)), (4, PointOn(3, 1))],
+    };
+    let mut movable = g.clone();
+    movable.points[2].1 = [3., 4.];
+    movable.solve_in_place(None).unwrap();
+    g.constraints.push((5, Distance(2, 3, 10.)));
+    g.solve_edit(None, 5).unwrap();
+    g.constraints.push((6, Distance(2, 3, 10.)));
+    assert!(g.solve_edit(None, 6).unwrap_err().message.contains("redundant"));
+}
+
+#[test]
+fn tangent_extremum_of_a_distance_to_a_line_still_constrains_motion() {
+    let mut g = SketchGeometry {
+        points: vec![(1, [0., 0.]), (2, [-5., -5.]), (3, [5., -5.]), (4, [0., 5.])],
+        curves: vec![(1, Curve::Circle { center: 1, radius: 5. }), (2, line(2, 3))],
+        constraints: vec![(1, Fix(1)), (2, Fix(2)), (3, Fix(3)), (4, Radius(1, 5.)),
+            (5, PointOn(4, 1)), (6, DistanceToLine(4, 2, 10.))],
+    };
+    g.solve_edit(None, 6).unwrap();
+}

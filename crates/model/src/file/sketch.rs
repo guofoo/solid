@@ -43,7 +43,11 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
         }
         out.push('}');
     }
-    out.push_str(r#"], "constraints": ["#);
+    out.push(']');
+    if s.constraints.iter().any(|(_, c)| matches!(c, Constraint::Angle(..))) {
+        out.push_str(r#", "coincident_corner_angles": true"#);
+    }
+    out.push_str(r#", "constraints": ["#);
     for (i, (id, c)) in s.constraints.iter().enumerate() {
         if i > 0 {
             out.push_str(", ");
@@ -181,7 +185,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
             return Err(format!("uses outline id {id} twice"));
         }
         if version < 5 {
-            s.append_outline(id, &read_outline(v)?, &[], &mut next)
+            s.append_outline(id, &read_outline(v)?, &[], &mut next, true)
                 .map_err(|e| format!("has an invalid outline {id}: {e}"))?;
         } else {
             let curves = list(v, "curves")?.iter().map(ids).collect::<Result<Vec<_>, _>>()?;
@@ -202,7 +206,22 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         }
     }
     let stored = (s.points.clone(), s.curves.clone());
-    s.solve_with(|g| if version < 8 { g.solve_legacy_angles() } else { g.solve_in_place(None) })?;
+    if version >= 8 && entry.get("coincident_corner_angles").and_then(Value::as_bool) != Some(true) {
+        let geometry = s.geometry();
+        for (_, constraint) in &mut s.constraints {
+            if let Constraint::Angle(a, b, value) = constraint {
+                let ends = |id| geometry.curves.iter().find(|(k, _)| *k == id)?.1.ends();
+                if let (Some((p, q)), Some((r, t))) = (ends(*a), ends(*b)) {
+                    if p != r && p != t && q != r && q != t {
+                        if let Some(offset) = geometry.corner_angle_offset(*a, *b) {
+                            *value = ((*value + offset + 180.).rem_euclid(360.) - 180.).abs();
+                        }
+                    }
+                }
+            }
+        }
+    }
+    s.solve_with(true, |g| if version < 8 { g.solve_legacy_angles() } else { g.solve_in_place(None) })?;
     let adjusted = version >= 5 && (stored.0 != s.points || stored.1 != s.curves);
     for (id, curves) in &s.outlines {
         if s.rectangles.contains(id)

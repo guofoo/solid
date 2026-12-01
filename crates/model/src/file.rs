@@ -134,13 +134,28 @@ impl Document {
             let indices = self.items.iter().enumerate().map(|(index, item)| (item.id, index)).collect();
             validate_depth(&self.items, &indices, self.roots().into_iter()).map_err(failed)?;
         }
-        let name = path.file_name().ok_or_else(|| failed("That is not the name of a file.".into()))?;
+        // Resolve the leaf as well as its parents before choosing the atomic rename target.
+        let mut target = path.to_owned();
+        while target.is_symlink() {
+            match target.canonicalize() {
+                Ok(resolved) => { target = resolved; break; }
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                    let link = target.read_link().map_err(|e| failed(sentence(&e.to_string())))?;
+                    target = target.with_file_name(link);
+                }
+                Err(e) => return Err(failed(sentence(&e.to_string()))),
+            }
+        }
+        let path = target.as_path();
+        path.file_name().ok_or_else(|| failed("That is not the name of a file.".into()))?;
         let mut attempt = 0u64;
         let (temporary, mut file) = loop {
-            let mut candidate = std::ffi::OsString::from(".");
-            candidate.push(name);
-            candidate.push(format!(".{}.{attempt}.saving", std::process::id()));
-            let path = path.with_file_name(candidate);
+            let candidate = path.with_file_name(format!(".solid.{}.{attempt}.saving", std::process::id()));
+            if candidate == path {
+                attempt += 1;
+                continue;
+            }
+            let path = candidate;
             match std::fs::File::create_new(&path) {
                 Ok(file) => break (path, file),
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => attempt += 1,
@@ -255,6 +270,7 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
         }
     }
     let mut doc = Document::with_items(items, next_id);
+    doc.check_duplicate_copies(&[])?;
     doc.sketch_ids = sketch_ids;
     doc.open_notes = open_notes;
     if let Some(v) = root.get("next_outline_id").filter(|_| version >= 5) {
@@ -473,6 +489,73 @@ mod tests {
     }
 
     #[test]
+    fn nesting_commands_stop_before_making_a_revision_unsavable() {
+        use crate::{Axis, CombineMode, FacePick, PatternKind, Plane3};
+        let dir = std::env::temp_dir().join(format!("solid-depth-boundary-{}", std::process::id()));
+        for depth in [2047, 2048] {
+            let mut doc = Document::new();
+            let other = doc.add(ShapeKind::Box);
+            let mut root = doc.add(ShapeKind::Box);
+            let mut items = doc.items().to_vec();
+            for _ in 0..depth {
+                let mut next = items.last().unwrap().clone();
+                next.kind = Kind::Mirror { source: root, plane: Plane3::Yz, offset: 0., keep: false };
+                next.suppressed = true;
+                root += 1;
+                next.id = root;
+                items.push(next);
+            }
+            for cmd in 0..9 {
+                let mut d = Document::with_items(items.clone(), root + 1);
+                let rev = d.revision();
+                let result = match cmd {
+                    0 => d.fillet(root, 1., vec![]),
+                    1 => d.chamfer(root, 1., vec![]),
+                    2 => d.shell(root, 1., None),
+                    3 => d.hole(root, 2., Some(1.), FacePick { point: [0.;3], normal: [0.,1.,0.] }),
+                    4 => d.mirror(root, Plane3::Yz, 0., false),
+                    5 => d.pattern(root, PatternKind::Linear { axis: Axis::X, count: 2, spacing: 2. }),
+                    6 => d.combine(CombineMode::Union, &[other, root]),
+                    7 => d.combine(CombineMode::Cut, &[root, other]),
+                    _ => d.combine(CombineMode::Intersect, &[other, root]),
+                };
+                assert_eq!(result.is_some(), depth < 2048, "command {cmd}, depth {depth}");
+                if result.is_none() {
+                    assert_eq!(d.revision(), rev);
+                    assert_eq!(d.next_id(), root + 1);
+                    assert!(!d.can_undo());
+                }
+                d.save(&dir).unwrap();
+                assert_eq!(Document::open(&dir).unwrap().items(), d.items());
+            }
+            // These features own root sketches. Deep unrelated roots do not
+            // consume any of their input depth.
+            for command in ["Extrude", "Revolve", "Sweep", "Loft"] {
+                let mut d = Document::with_items(items.clone(), root + 1);
+                let s = d.add_sketch(solid_engine::Plane::Xy);
+                d.try_sketch_add(s, solid_engine::Outline::Circle { center: [10.,0.], radius: 1. }).unwrap();
+                match command {
+                    "Extrude" => d.extrude(s, 1.).unwrap(),
+                    "Revolve" => d.revolve(s, 360.).unwrap(),
+                    "Sweep" => {
+                        let path = d.add_sketch(solid_engine::Plane::Xy);
+                        d.sketch_add_path(path, [0.; 2], &[solid_engine::Segment::Line { to: [10., 0.] }], &[]).unwrap();
+                        d.sweep(s, path).unwrap()
+                    }
+                    _ => {
+                        let top = d.add_sketch_placed(solid_engine::Plane::Xy, [0., 0., 5.], [0.; 3]).unwrap();
+                        d.try_sketch_add(top, solid_engine::Outline::Circle { center: [10., 0.], radius: 2. }).unwrap();
+                        d.loft(&[s, top]).unwrap()
+                    }
+                };
+                d.save(&dir).unwrap();
+                assert_eq!(Document::open(&dir).unwrap().items(), d.items());
+            }
+        }
+        std::fs::remove_file(dir).unwrap();
+    }
+
+    #[test]
     fn deep_feature_chain_opens_builds_and_saves_in_a_subprocess() {
         const CHILD: &str = "SOLID_DEEP_CHAIN_TEST";
         if std::env::var_os(CHILD).is_none() {
@@ -552,7 +635,7 @@ mod tests {
         std::fs::create_dir(&dir).unwrap();
         let sibling = dir.join(format!(".part.solid.{}.saving", std::process::id()));
         std::fs::write(&sibling, b"unrelated").unwrap();
-        let occupied = dir.join(format!(".part.solid.{}.0.saving", std::process::id()));
+        let occupied = dir.join(format!(".solid.{}.0.saving", std::process::id()));
         std::fs::write(&occupied, b"also unrelated").unwrap();
         Document::new().save(&dir.join("part.solid")).unwrap();
         assert_eq!(std::fs::read(&occupied).unwrap(), b"also unrelated");
@@ -560,11 +643,11 @@ mod tests {
 
         let blocked = dir.join("blocked.solid");
         std::fs::create_dir(&blocked).unwrap();
-        let owned_by_other = dir.join(format!(".blocked.solid.{}.0.saving", std::process::id()));
+        let owned_by_other = dir.join(format!(".solid.{}.0.saving", std::process::id()));
         std::fs::write(&owned_by_other, b"keep on failure").unwrap();
         assert!(Document::new().save(&blocked).is_err());
         assert_eq!(std::fs::read(owned_by_other).unwrap(), b"keep on failure");
-        assert!(!dir.join(format!(".blocked.solid.{}.1.saving", std::process::id())).exists());
+        assert!(!dir.join(format!(".solid.{}.1.saving", std::process::id())).exists());
         std::fs::remove_dir_all(dir).unwrap();
     }
 

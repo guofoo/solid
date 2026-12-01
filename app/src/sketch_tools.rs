@@ -43,6 +43,7 @@ pub struct Drawing {
     // Retain the draft until the document accepts the edit.
     completed: Option<Box<Drawing>>,
     completed_by_click: bool,
+    free_return: bool,
     segments: Vec<Segment>,
     arc_stage: ArcStage,
     pointer: Option<P2>,
@@ -195,13 +196,20 @@ impl Drawing {
         Effect::Preview
     }
     pub fn close(&mut self) -> Effect {
+        self.close_with(false)
+    }
+    pub fn close_with(&mut self, free: bool) -> Effect {
         if matches!(self.arc_stage, ArcStage::Through(_)) {
             return Effect::Say("Arc: click a point on the arc".into());
         }
-        if self.tool == SketchTool::Path { return self.finish_path(None); }
+        if self.tool == SketchTool::Path {
+            let effect = self.finish_path(None);
+            self.record_return(free);
+            return effect;
+        }
         if matches!(self.arc_stage, ArcStage::End) {
             if self.corners.len() < 2 { return Effect::Say(self.status()); }
-            self.placements.push((self.corners[0], Placement::default()));
+            self.placements.push((self.corners[0], Placement { point: None, free }));
             self.arc_stage = ArcStage::Through(self.corners[0]);
             return Effect::Preview;
         }
@@ -213,10 +221,16 @@ impl Drawing {
             return Effect::Say("A line outline needs at least three corners".into());
         }
         let segments = self.segments.clone();
-        self.complete(Outline::Path {
+        let effect = self.complete(Outline::Path {
             start: self.corners[0],
             segments,
-        })
+        });
+        self.record_return(free);
+        effect
+    }
+
+    pub fn record_return(&mut self, free: bool) {
+        if let Some(draft) = &mut self.completed { draft.free_return = free; }
     }
     fn slot(&mut self, a: P2, b: P2, width: f64) -> Effect {
         if !width.is_finite() || width <= 0. {

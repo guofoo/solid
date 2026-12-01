@@ -12,6 +12,7 @@ pub(super) enum Sections {
 }
 
 pub(super) struct Pending {
+    pub(super) command: Sections,
     revision: u64,
     selected: Vec<ItemId>,
     // Worker body keys index these candidates, in preferred order.
@@ -84,9 +85,7 @@ impl State {
         if self.editor.is_some() {
             return Err("Finish the sketch first".into());
         }
-        if self.doc.remaining_item_ids() == 0 {
-            return Err("There are not enough item ids for this edit".into());
-        }
+        self.doc.check_feature_inputs(&self.selection)?;
         let mut roots: HashSet<_> = self
             .doc
             .roots()
@@ -131,6 +130,7 @@ impl State {
             .map(|(i, (kind, solid))| (kind, (i as u64, solid)))
             .unzip();
         self.pending_sections = Some(Pending {
+            command,
             revision: self.doc.revision(),
             selected: self.selection.clone(),
             candidates: kinds,
@@ -145,7 +145,7 @@ impl State {
     pub(super) fn start_sections(&mut self, command: Sections) -> String {
         match self.section_job(command) {
             Ok(job) => {
-                self.section_worker.get_or_insert_with(build_worker).submit(job);
+                self.section_worker.get_or_insert_with(build_worker).submit_first(job);
                 format!("Building {command:?}")
             }
             Err(reason) => reason,
@@ -170,12 +170,7 @@ impl State {
                 }
             };
             let kind = pending.candidates.get(i as usize)?;
-            let result = match kind {
-                Kind::Sweep { profile, path } => self.doc.sweep(*profile, *path),
-                Kind::Loft { sections } => self.doc.loft(sections),
-                _ => unreachable!(),
-            };
-            let id = match result {
+            let id = match self.doc.commit_built_section(pending.revision, kind) {
                 Ok(id) => id,
                 Err(reason) => return Some(reason),
             };

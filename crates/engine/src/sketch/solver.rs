@@ -1,6 +1,6 @@
 //! Adapter for Makepad's solver. Platform indices never leave this module.
 mod accuracy;
-use super::angle::{corner_offset, directed, wrapped};
+use super::angle::{directed, wrapped};
 use super::{ConstraintId, Curve, CurveId, PointId, SketchGeometry, P2};
 use makepad_csg_cad::constrain as cad;
 use std::collections::{HashMap, HashSet};
@@ -128,7 +128,7 @@ impl Adapter {
         }
         Ok(())
     }
-    fn constraint(&self, c: Constraint, legacy_angles: bool) -> Result<cad::Constraint, String> {
+    fn constraint(&self, c: Constraint, sketch: &SketchGeometry, legacy_angles: bool) -> Result<cad::Constraint, String> {
         use cad::Constraint as K;
         use Constraint::*;
         Ok(match c {
@@ -174,7 +174,7 @@ impl Adapter {
                 }
                 let (l, m) = (self.line(a)?, self.line(b)?);
                 let (line, other) = (self.system.lines[l.0], self.system.lines[m.0]);
-                let corner = corner_offset((line.a, line.b), (other.a, other.b)).filter(|_| !legacy_angles);
+                let corner = sketch.corner_angle_offset(a, b).filter(|_| !legacy_angles);
                 let target = if let Some(offset) = corner {
                     if !(0. ..=180.).contains(&v) {
                         return Err("A corner angle must be between 0 and 180 degrees.".into());
@@ -239,10 +239,18 @@ fn distance(v: f64) -> Result<f64, String> {
 
 /// Solve a fresh system from the supplied positions. Linear units are mm; directed angles are degrees.
 pub fn solve_sketch(sketch: &SketchGeometry, drag: Option<(PointId, P2)>) -> Result<Solved, SolveError> {
-    solve(sketch, drag, Purpose::Inspect)
+    for &(_, p) in &sketch.points {
+        super::check_coordinate(p)?;
+    }
+    sketch.inspect(drag)
 }
 
 impl SketchGeometry {
+    /// Inspect committed geometry, including coordinates stored by older versions.
+    pub fn inspect(&self, drag: Option<(PointId, P2)>) -> Result<Solved, SolveError> {
+        solve(self, drag, Purpose::Inspect)
+    }
+
     /// Commit a solved pose atomically. Skip the extra diagnostic solves used to identify
     /// fully redundant two-coordinate relations in a sketch-state report.
     pub fn solve_in_place(&mut self, drag: Option<(PointId, P2)>) -> Result<(), SolveError> {
@@ -277,7 +285,7 @@ impl SketchGeometry {
         for i in earlier {
             let mut without = self.clone();
             let (id, c) = without.constraints.remove(i);
-            if let Ok(s) = solve(&without, drag, Purpose::Edit(first_new)) {
+            if let Ok(s) = solve(&without, drag, Purpose::ExplainRepeat(first_new)) {
                 if !redundant.iter().all(|r| s.redundant.contains(r)) {
                     found.push((id, c));
                 }
@@ -297,10 +305,13 @@ impl SketchGeometry {
     pub fn solve_legacy_angles(&mut self) -> Result<(), SolveError> {
         let solved = solve(self, None, Purpose::ReadDirectedAngles)?;
         self.apply_solution(&solved);
-        let ends: HashMap<_, _> = self.curves.iter().filter_map(|(id, c)| c.ends().map(|ends| (*id, ends))).collect();
-        for (_, c) in &mut self.constraints {
-            if let Constraint::Angle(a, b, value) = c {
-                if let Some(offset) = corner_offset(ends[a], ends[b]) {
+        let offsets: HashMap<_, _> = self.constraints.iter().filter_map(|&(id, c)| match c {
+            Constraint::Angle(a, b, _) => Some((id, self.corner_angle_offset(a, b)?)),
+            _ => None,
+        }).collect();
+        for (id, c) in &mut self.constraints {
+            if let Constraint::Angle(_, _, value) = c {
+                if let Some(offset) = offsets.get(id) {
                     *value = wrapped(wrapped(*value) + offset).abs();
                 }
             }
@@ -313,6 +324,7 @@ impl SketchGeometry {
 enum Purpose {
     Inspect,
     Edit(u64),
+    ExplainRepeat(u64),
     ReadDirectedAngles,
 }
 
@@ -320,8 +332,9 @@ fn solve(sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose)
     let (mut adapter, implicit) = build_system(sketch, matches!(purpose, Purpose::ReadDirectedAngles))?;
     let drag = drag
         .map(|(id, to)| -> Result<_, String> {
-            super::check_coordinate(to)?;
-            Ok((adapter.point(id)?, to))
+            let point = adapter.point(id)?;
+            super::check_changed_coordinate(to, Some(adapter.system.at(point)))?;
+            Ok((point, to))
         })
         .transpose()?;
     let options = accuracy::options(&adapter.system);
@@ -352,12 +365,7 @@ fn solve(sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose)
     if !report.residual.is_finite() || !adapter.system.x.iter().all(|v| v.is_finite()) {
         return Err("The solve produced invalid coordinates.".to_owned().into());
     }
-    let dimensions_from = match purpose {
-        Purpose::Inspect => None,
-        Purpose::Edit(first) => Some(first),
-        Purpose::ReadDirectedAngles => Some(u64::MAX),
-    };
-    let redundant = redundant_ids(&adapter.system, &report, sketch, implicit, &options, dimensions_from);
+    let redundant = redundant_ids(&adapter.system, &report, sketch, implicit, &options, purpose);
     let fixed: HashSet<_> = sketch
         .constraints
         .iter()
@@ -372,7 +380,6 @@ fn solve(sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose)
         let p = adapter.points[&id];
         // Keep the anchor exactly, so roundoff cannot accumulate over subsequent edits.
         let at = if fixed.contains(&id) { seed } else { adapter.system.at(p) };
-        super::check_coordinate(at)?;
         let index = adapter.system.points[p.0];
         adapter.system.x[index..index + 2].copy_from_slice(&at);
         points.push((id, at));
@@ -422,8 +429,13 @@ fn redundant_ids(
     sketch: &SketchGeometry,
     implicit: usize,
     options: &cad::Options,
-    dimensions_from: Option<u64>,
+    purpose: Purpose,
 ) -> Vec<ConstraintId> {
+    let dimensions_from = match purpose {
+        Purpose::Inspect => None,
+        Purpose::Edit(first) | Purpose::ExplainRepeat(first) => Some(first),
+        Purpose::ReadDirectedAngles => Some(u64::MAX),
+    };
     // Fix and coincidence each have two scalar rows. The platform flags the whole
     // relation if either row is redundant. Only list it when both are implied.
     let mut redundant = Vec::new();
@@ -447,15 +459,93 @@ fn redundant_ids(
                 continue;
             }
         }
+        // Rejecting an edit needs proof that it adds nothing. To name an earlier
+        // constraint, demand evidence that removing it makes the new row independent:
+        // losing our proof of redundancy alone doesn't implicate that constraint.
+        if !matches!(purpose, Purpose::ExplainRepeat(_))
+            && matches!(c, Constraint::Distance(..) | Constraint::Length(..) | Constraint::Angle(..) | Constraint::Radius(..) | Constraint::DistanceToLine(..))
+            && !dimension_implied(system, index, options) {
+            continue;
+        }
         redundant.push(sketch.constraints[user_index].0);
     }
     redundant
 }
 
+// A zero Jacobian row at this pose is only a candidate. Certify invariance
+// from the preceding constraints, accepting an edit when the proof is inconclusive.
+fn dimension_implied(system: &cad::System, index: usize, options: &cad::Options) -> bool {
+    use cad::Constraint::*;
+    let target = system.constraints[index];
+    let prior = &system.constraints[..index];
+    if prior.contains(&target) { return true; }
+    let mut prefix = system.clone();
+    prefix.constraints.truncate(index);
+    let report = prefix.solve(options);
+    if report.converged && report.dof == 0 { return true; }
+
+    // Coincidence and horizontal/vertical lines identify individual coordinates.
+    // Equal coordinate differences (up to sign in either axis) imply equal lengths
+    // everywhere, including opposite sides of a rectangle that is free to move.
+    let mut classes: Vec<_> = (0..system.x.len()).collect();
+    fn root(classes: &[usize], mut i: usize) -> usize {
+        while classes[i] != i { i = classes[i]; }
+        i
+    }
+    let coord = |p: cad::PointId, axis| system.points[p.0] + axis;
+    for &c in prior {
+        let mut join = |a, b, axis| {
+            let a = root(&classes, coord(a, axis));
+            let b = root(&classes, coord(b, axis));
+            classes[a] = b;
+        };
+        match c {
+            Coincident(a, b) => { join(a, b, 0); join(a, b, 1); }
+            Horizontal(l) | Vertical(l) => {
+                let line = system.lines[l.0];
+                join(line.a, line.b, usize::from(matches!(c, Horizontal(_))));
+            }
+            _ => {}
+        }
+    }
+    let key = |p, axis| root(&classes, coord(p, axis));
+    let fixed: HashSet<_> = prior.iter().filter_map(|c| match *c { Fix(p, _) => Some(p), _ => None })
+        .flat_map(|p| [key(p, 0), key(p, 1)]).collect();
+    let anchored = |p| fixed.contains(&key(p, 0)) && fixed.contains(&key(p, 1));
+    let line_fixed = |l: cad::LineId| { let l = system.lines[l.0]; anchored(l.a) && anchored(l.b) };
+    let direction_fixed = |l: cad::LineId| {
+        let line = system.lines[l.0];
+        line_fixed(l) || (0..2).any(|axis| key(line.a, axis) == key(line.b, axis))
+    };
+    let ends = |c| match c {
+        Length(l, _) => Some((system.lines[l.0].a, system.lines[l.0].b)),
+        Distance(a, b, _) | Coincident(a, b) => Some((a, b)),
+        _ => None,
+    };
+    if let Some((a, b)) = ends(target) {
+        if anchored(a) && anchored(b) { return true; }
+        return prior.iter().filter_map(|&c| ends(c)).any(|(c, d)| (0..2).all(|axis| {
+            let (a, b, c, d) = (key(a, axis), key(b, axis), key(c, axis), key(d, axis));
+            (a == b && c == d) || (a == c && b == d) || (a == d && b == c)
+        }));
+    }
+    match target {
+        Angle(a, b, _) => direction_fixed(a) && direction_fixed(b) || prior.iter().any(|&c| match c {
+            Parallel(x, y) | Perpendicular(x, y) | Angle(x, y, _) => (x == a && y == b) || (x == b && y == a),
+            _ => false,
+        }),
+        PointLineDistance(p, l, _) => anchored(p) && line_fixed(l)
+            || prior.iter().any(|c| matches!(*c, PointOnLine(q, m) if q == p && l == m)),
+        _ => false,
+    }
+}
+
 fn build_system(sketch: &SketchGeometry, legacy_angles: bool) -> Result<(Adapter, usize), SolveError> {
     let mut adapter = Adapter::default();
     for &(id, p) in &sketch.points {
-        super::check_coordinate(p).map_err(|e| format!("Point {id}: {e}"))?;
+        if !p.iter().all(|v| v.is_finite()) {
+            return Err(format!("Point {id} needs finite coordinates.").into());
+        }
         if adapter.points.insert(id, adapter.system.point(p)).is_some() {
             return Err(format!("Duplicate point {id}.").into());
         }
@@ -471,7 +561,7 @@ fn build_system(sketch: &SketchGeometry, legacy_angles: bool) -> Result<(Adapter
             return Err(format!("Duplicate constraint {id}.").into());
         }
         let relation =
-            adapter.constraint(c, legacy_angles).map_err(|message| SolveError { message, failing: vec![id] })?;
+            adapter.constraint(c, sketch, legacy_angles).map_err(|message| SolveError { message, failing: vec![id] })?;
         adapter.system.constrain(relation);
     }
     Ok((adapter, implicit))

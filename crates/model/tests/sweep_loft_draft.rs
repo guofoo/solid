@@ -616,3 +616,108 @@ fn a_saved_sweep_needs_a_profile_and_a_single_path_and_a_saved_loft_needs_one_ou
     );
     assert!(Document::from_json(&bad).err().unwrap().contains("one closed outline"));
 }
+
+#[test]
+fn every_section_input_counts_inside_nested_patterns_and_mirrors() {
+    for loft in [false, true] {
+        let mut doc = Document::new();
+        let root = if loft {
+            let a = section(&mut doc, Plane::Xy, [0.; 3], [0.; 3], circle(2.));
+            let b = section(&mut doc, Plane::Xy, [0., 0., 8.], [0.; 3], circle(1.));
+            doc.loft(&[a, b]).unwrap()
+        } else {
+            pipe(&mut doc, &[line([10., 0.])]).2
+        };
+        let linear = |count| PatternKind::Linear { axis: Axis::X, count, spacing: 10. };
+        let inner = doc.pattern(root, linear(128)).unwrap();
+        let outer = doc.pattern(inner, linear(8)).unwrap();
+        let mirror = doc.mirror(outer, Plane3::Yz, 0., true).unwrap();
+        // 2 sketch leaves × 128 × 8 × 2 = 4,096.
+        let file = doc.to_json();
+        let revision = doc.revision();
+        assert!(doc.check_copy_count(mirror, 2, true).unwrap_err().contains("4096"));
+        assert!(doc.mirror(mirror, Plane3::Xy, 0., true).is_none());
+        assert!(!doc.set_pattern(inner, linear(129)));
+        assert_eq!(doc.revision(), revision);
+        assert_eq!(Document::from_json(&file).unwrap().items(), doc.items());
+        let excessive = file.replace(r#""count":128"#, r#""count":129"#)
+            .replace(r#""count": 128"#, r#""count": 129"#);
+        assert!(Document::from_json(&excessive).err().unwrap().contains("4096"));
+    }
+}
+
+#[test]
+fn path_entry_checks_new_coordinates_and_keeps_crossing_rails_editable() {
+    let mut d = Document::new();
+    let path = d.add_sketch(Plane::Xy);
+    let rev = d.revision();
+    for (start, segment) in [
+        ([1e9, 0.], line([1., 0.])),
+        ([0.; 2], line([1e9, 0.])),
+        ([0.; 2], Segment::Arc { through: [0., 1e9], to: [2., 0.] }),
+    ] {
+        assert!(d.sketch_add_path(path, start, &[segment], &[]).unwrap_err().contains("coordinates"));
+        assert_eq!(d.revision(), rev);
+    }
+    let edges = d.sketch_add_path(path, [0.; 2], &[[8., 8.], [0., 8.], [8., 0.]].map(line), &[]).unwrap();
+    assert_eq!(d.sketch_paths(path), [edges]);
+    roundtrip(&d);
+    let profile = section(&mut d, Plane::Yz, [0.; 3], [0.; 3], circle(1.));
+    assert!(d.sweep(profile, path).unwrap_err().contains("cross"));
+}
+
+#[test]
+fn a_2000_link_mixed_history_opens_builds_on_the_worker_and_saves() {
+    use solid_engine::{Job, Worker};
+    let mut doc = Document::new();
+    let (_, _, sweep) = pipe(&mut doc, &[line([10., 0.])]);
+    let a = section(&mut doc, Plane::Xy, [30., 0., 0.], [0.; 3], rect(4., 4.));
+    let b = section(&mut doc, Plane::Xy, [30., 0., 8.], [0.; 3], rect(2., 2.));
+    let loft = doc.loft(&[a, b]).unwrap();
+    let c = section(&mut doc, Plane::Xy, [60., 0., 0.], [0.; 3], rect(6., 6.));
+    let tapered = doc.extrude(c, 4.).unwrap();
+    doc.set_extrude_draft(tapered, 5.).unwrap();
+    let union = doc.combine(CombineMode::Union, &[sweep, loft, tapered]).unwrap();
+    let expected = mesh(&doc, union);
+    let mut file = doc.to_json();
+    let end = file.split_off(file.rfind("\n  ]").unwrap());
+    let mut root = union;
+    // Union -> feature -> sketch accounts for the other two links.
+    for _ in 0..1998 {
+        file.push_str(&format!(r#",{{"id":{},"name":"Shell","shell":{{"source":{root},"thickness":1,"open":null}},"suppressed":true,"position":[0.001,0,0],"rotation":[0,0,0],"color":[0,0,0],"visible":true}}"#,root+1));
+        root += 1;
+    }
+    let path = std::env::temp_dir().join(format!("solid-mixed-history-{}.solid", std::process::id()));
+    std::fs::write(&path, file + &end).unwrap();
+    let mut opened = Document::open(&path).unwrap();
+    let (done, wait) = std::sync::mpsc::channel();
+    let worker = Worker::new(Box::new(MeshEngine::new()), Box::new(move || done.send(()).unwrap()));
+    worker.submit(Job { revision: opened.revision(), bodies: vec![(root, opened.solid_of(root).unwrap())] });
+    wait.recv_timeout(std::time::Duration::from_secs(20)).unwrap();
+    let built = worker.poll().unwrap().bodies.pop().unwrap().1.unwrap();
+    near(built.volume, expected.volume, 1e-5);
+    near(built.max[0] as f64, expected.max[0] as f64 + 1.997, 0.0001);
+    opened.save(&path).unwrap();
+    assert_eq!(Document::open(&path).unwrap().items(), opened.items());
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn committing_a_worker_section_checks_its_revision_and_file_invariants() {
+    let mut d = Document::new();
+    let a = section(&mut d, Plane::Xy, [0.; 3], [0.; 3], circle(2.));
+    let before = d.revision();
+    let b = section(&mut d, Plane::Xy, [0., 0., 5.], [0.; 3], circle(1.));
+    let revision = d.revision();
+    let loft = Kind::Loft { sections: vec![a, b] };
+    assert!(d.commit_built_section(before, &loft).is_err());
+    for kind in [Kind::Loft { sections: vec![a] }, Kind::Loft { sections: vec![a, a] },
+        Kind::Sweep { profile: a, path: b }, Kind::Sweep { profile: a, path: b + 1 }] {
+        assert!(d.commit_built_section(revision, &kind).is_err());
+    }
+    assert_eq!(d.revision(), revision);
+    let body = d.commit_built_section(revision, &loft).unwrap();
+    assert_eq!(d.item(body).unwrap().kind, loft);
+    assert!(d.commit_built_section(d.revision(), &loft).is_err());
+    roundtrip(&d);
+}

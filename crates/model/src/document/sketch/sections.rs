@@ -24,9 +24,7 @@ impl Document {
         self.sketch(id).unwrap().single_path(frame)
     }
     fn check_sketch_inputs(&self, ids: &[ItemId]) -> Result<(), String> {
-        if self.remaining_item_ids() == 0 {
-            return Err("There are not enough item ids for this edit.".into());
-        }
+        self.check_feature_inputs(ids)?;
         let mut roots: HashSet<_> = self
             .roots()
             .into_iter()
@@ -60,6 +58,29 @@ impl Document {
             },
         ))
     }
+    /// Insert the exact Sweep or Loft that the worker successfully built at this revision.
+    /// The worker checks geometry. Recheck document ownership, capacity and file invariants here.
+    pub fn commit_built_section(&mut self, revision: u64, kind: &Kind) -> Result<ItemId, String> {
+        if revision != self.revision() {
+            return Err("The section sketches changed during the build.".into());
+        }
+        let sweep;
+        let (name, ids): (_, &[ItemId]) = match kind {
+            Kind::Sweep { profile, path } => {
+                sweep = [*profile, *path];
+                ("Sweep", &sweep)
+            }
+            Kind::Loft { sections } if sections.len() >= 2 => ("Loft", sections),
+            Kind::Loft { .. } => return Err("Loft needs at least two sections.".into()),
+            _ => return Err("Expected a Sweep or Loft.".into()),
+        };
+        self.check_sketch_inputs(ids)?;
+        for &id in ids {
+            self.sketch(id).unwrap().check_section_input(id, kind)?;
+        }
+        Ok(self.insert_feature(name, kind.clone()))
+    }
+
     /// Positive degrees narrow the far end. The worker checks wall collapse.
     pub fn set_extrude_draft(&mut self, id: ItemId, degrees: f64) -> Result<(), String> {
         if !matches!(self.item(id).map(|i| &i.kind), Some(Kind::Extrude { .. })) {

@@ -34,9 +34,16 @@ struct Shared {
     changed: Condvar,
 }
 
+type Task = Box<dyn FnOnce(&mut dyn Engine, &dyn Fn() -> bool) -> Built + Send>;
+
+enum Queued {
+    Bodies(Job, bool),
+    Task(Task),
+}
+
 #[derive(Default)]
 struct State {
-    queued: Option<Job>,
+    queued: Option<Queued>,
     finished: Option<Built>,
     stop: bool,
 }
@@ -66,7 +73,24 @@ impl Worker {
 
     /// Queues a job; a queued job that has not started is replaced by a newer one.
     pub fn submit(&self, job: Job) {
-        self.shared.state().queued = Some(job);
+        self.submit_job(job, false);
+    }
+
+    /// Try alternatives in order and return the attempted prefix, ending at the first success.
+    pub fn submit_first(&self, job: Job) {
+        self.submit_job(job, true);
+    }
+
+    fn submit_job(&self, job: Job, first_success: bool) {
+        self.shared.state().queued = Some(Queued::Bodies(job, first_success));
+        self.shared.changed.notify_one();
+    }
+
+    /// Queue a build whose input depends on inspecting another body's mesh.
+    pub fn submit_task(&self, task: impl FnOnce(&mut dyn Engine, &dyn Fn() -> bool) -> Built + Send + 'static) {
+        let mut state = self.shared.state();
+        state.finished = None;
+        state.queued = Some(Queued::Task(Box::new(task)));
         self.shared.changed.notify_one();
     }
 
@@ -89,7 +113,7 @@ impl Drop for Worker {
 /// The worker thread: build the queued job, publish it, wake the caller, wait for the next.
 fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>) {
     'jobs: loop {
-        let job = {
+        let task = {
             let mut state = shared.state();
             loop {
                 if state.stop {
@@ -102,22 +126,30 @@ fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>)
             }
         };
         engine.begin_batch();
-        let mut bodies = Vec::with_capacity(job.bodies.len());
-        for (id, solid) in &job.bodies {
-            {
-                let state = shared.state();
+        let stop = || {
+            let state = shared.state();
+            state.stop || state.queued.is_some()
+        };
+        match task {
+            Queued::Task(task) => {
+                let built = task(engine.as_mut(), &stop);
+                let mut state = shared.state();
                 if state.stop { return; }
-                if state.queued.is_some() { continue 'jobs; }
+                if state.queued.is_some() { continue; }
+                state.finished = Some(built);
             }
-            bodies.push((
-                *id,
-                engine.build_cancellable(solid, &|| {
-                    let state = shared.state();
-                    state.stop || state.queued.is_some()
-                }),
-            ));
+            Queued::Bodies(job, first_success) => {
+                let mut bodies = Vec::with_capacity(job.bodies.len());
+                for (id, solid) in &job.bodies {
+                    if stop() { continue 'jobs; }
+                    let result = engine.build_cancellable(solid, &stop);
+                    let done = first_success && result.is_ok();
+                    bodies.push((*id, result));
+                    if done { break; }
+                }
+                shared.state().finished = Some(Built { revision: job.revision, bodies });
+            }
         }
-        shared.state().finished = Some(Built { revision: job.revision, bodies });
         wake();
     }
 }

@@ -165,3 +165,25 @@ fn a_conflicting_level_inference_keeps_the_snapped_path_connected_to_both_existi
     assert!(doc.undo());
     assert_eq!(doc.sketch_geometry(id), before);
 }
+
+#[test]
+fn alt_return_finishes_an_open_path_and_preserves_each_clicks_placement() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.new_sketch(Plane::Xy);
+    let editor = app.s.editor.as_mut().unwrap();
+    let id = editor.id;
+    editor.drawing.choose(SketchTool::Path);
+    editor.drawing.click([0., 0.], 0.1);
+    editor.drawing.click([10., 0.], 0.1);
+    let free_end = [10.2, 10.];
+    editor.drawing.place(free_end, 0.1, Placement { point: None, free: true });
+    use makepad_widgets::{AppMain, Event, KeyCode, KeyEvent, KeyModifiers};
+    app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
+        key_code: KeyCode::ReturnKey, modifiers: KeyModifiers { alt: true, ..Default::default() },
+        is_repeat: false, time: 0.,
+    }));
+    let g = app.s.doc.sketch_geometry(id).unwrap();
+    assert_eq!(g.points[2].1, free_end);
+    assert_eq!(g.constraints, [(1, Constraint::Horizontal(1))]);
+    assert_eq!(app.s.doc.sketch_paths(id), [vec![1, 2]]);
+}

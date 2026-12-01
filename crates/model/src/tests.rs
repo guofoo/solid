@@ -1252,3 +1252,34 @@ fn a_copied_cut_and_its_own_cut_input_get_distinct_numbers() {
     names.sort();
     assert_eq!(names, ["Cut 4", "Cut 5"]);
 }
+
+#[cfg(unix)]
+#[test]
+fn save_follows_relative_symlinks() {
+    let folder = Folder::new("save-through-link");
+    let target = folder.file("part.solid");
+    let alias = folder.file("alias.solid");
+    Document::new().save(&target).unwrap();
+    std::os::unix::fs::symlink("part.solid", &alias).unwrap();
+    let mut doc = Document::open(&alias).unwrap();
+    doc.add(ShapeKind::Box);
+    doc.save(&alias).unwrap();
+    assert!(alias.is_symlink());
+    assert_eq!(Document::open(&target).unwrap().items(), doc.items());
+    std::fs::remove_file(&target).unwrap();
+    doc.add(ShapeKind::Sphere);
+    doc.save(&alias).unwrap();
+    assert!(alias.is_symlink());
+    assert_eq!(Document::open(&target).unwrap().items(), doc.items());
+}
+
+#[test]
+fn save_accepts_a_255_byte_document_name() {
+    let folder = Folder::new("long-save-name");
+    let path = folder.file(&format!("{}.solid", "x".repeat(249)));
+    std::fs::write(&path, Document::new().to_json()).unwrap();
+    let mut doc = Document::open(&path).unwrap();
+    doc.add(ShapeKind::Box);
+    doc.save(&path).unwrap();
+    assert_eq!(Document::open(&path).unwrap().items(), doc.items());
+}

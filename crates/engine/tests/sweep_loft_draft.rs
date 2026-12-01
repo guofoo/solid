@@ -142,3 +142,26 @@ fn a_square_to_circle_loft_is_the_untwisted_ruled_surface_and_shades_smoothly() 
     }
     assert!(m.min[2].abs() < 1e-4 && (m.max[2] - 40.).abs() < 1e-4);
 }
+
+#[test]
+fn cancellation_interrupts_section_preparation_before_a_later_invalid_input() {
+    use std::cell::Cell;
+    let profile = section(Plane::Xy, vec![circle(1.)]);
+    let sections = (0..100).map(|i| {
+        let mut s = profile.clone();
+        s.frame.position[2] = i as f64;
+        if i == 99 { s.profile.outlines = vec![circle(-1.)]; }
+        s
+    }).collect();
+    let mut segments: Vec<_> = (1..=100).map(|x| Segment::Line { to: [x as f64, 0.] }).collect();
+    segments.push(Segment::Line { to: [0., 0.] });
+    for body in [Solid::Loft { sections }, Solid::Sweep { profile: Box::new(profile),
+        path: Box::new(SweepPath { frame: frame(Plane::Xy), start: [0.; 2], segments, closed: false }) }] {
+        let polls = Cell::new(0);
+        let error = MeshEngine::new().build_cancellable(&body, &|| {
+            polls.set(polls.get() + 1);
+            polls.get() >= 8
+        }).unwrap_err();
+        assert_eq!(error.message, "Build cancelled.");
+    }
+}

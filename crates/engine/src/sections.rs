@@ -1,4 +1,5 @@
 //! Placed sketch frames and loft sections. The graph loft works in one XY frame.
+use crate::mesh_engine::check_cancelled;
 use crate::display::{cross, dot, sub};
 use crate::{placement_matrix, plane_axes, BuildError, Plane, Profile, Segment, P2, P3};
 use makepad_csg_graph as csg;
@@ -44,6 +45,14 @@ pub(crate) fn along(at: P3, u: P3, v: P3, p: P2) -> P3 {
 /// Check section count, outlines, and the signed distances along the first normal.
 /// Used by the command before insertion and by the worker after an input moves.
 pub fn validate_loft_sections(sections: &[ProfileSection]) -> Result<(), BuildError> {
+    check_sections(sections, &|| false)?;
+    for section in sections {
+        section.profile.outlines[0].validate()?;
+    }
+    Ok(())
+}
+
+fn check_sections(sections: &[ProfileSection], stop: &dyn Fn() -> bool) -> Result<(), BuildError> {
     let [first, _, ..] = sections else {
         return Err(BuildError::new("Loft needs at least two sections."));
     };
@@ -51,6 +60,7 @@ pub fn validate_loft_sections(sections: &[ProfileSection]) -> Result<(), BuildEr
     let mut previous = 0.;
     let mut direction = 0.;
     for (i, section) in sections.iter().enumerate() {
+        check_cancelled(stop)?;
         if section.profile.outlines.len() != 1 {
             return Err(BuildError::new("Each loft section needs exactly one closed outline."));
         }
@@ -85,18 +95,34 @@ pub fn validate_loft_sections(sections: &[ProfileSection]) -> Result<(), BuildEr
 /// area centroid along +u leaves it (the point "straight right" of its middle), and sampled at the
 /// same fractions of its perimeter: every corner of every section is one of the fractions, so no
 /// section loses a corner and a square's corners meet a circle half way between its quarter points.
-pub(crate) fn matched_rings(loops: &[Vec<P2>]) -> Vec<Vec<P2>> {
-    let started: Vec<Vec<P2>> = loops.iter().map(|l| start_right_of_centroid(l)).collect();
-    let fractions: Vec<Vec<f64>> = started.iter().map(|l| perimeter_fractions(l)).collect();
+fn matched_rings(loops: &[Vec<P2>], stop: &dyn Fn() -> bool) -> Result<Vec<Vec<P2>>, BuildError> {
+    let mut started = Vec::with_capacity(loops.len());
+    let mut fractions = Vec::with_capacity(loops.len());
+    for points in loops {
+        check_cancelled(stop)?;
+        let ring = start_right_of_centroid(points);
+        fractions.push(perimeter_fractions(&ring));
+        started.push(ring);
+    }
     let mut all: Vec<f64> = fractions.iter().flatten().copied().filter(|f| (0. ..1.).contains(f)).collect();
     all.sort_by(f64::total_cmp);
     let mut union: Vec<f64> = Vec::with_capacity(all.len());
-    for f in all {
+    for (i, f) in all.into_iter().enumerate() {
+        if i % 256 == 0 { check_cancelled(stop)?; }
         if union.last().is_none_or(|&last| f - last > 1e-7) {
             union.push(f);
         }
     }
-    started.iter().zip(&fractions).map(|(l, own)| union.iter().map(|&f| at_fraction(l, own, f)).collect()).collect()
+    let mut matched = Vec::with_capacity(loops.len());
+    for (points, own) in started.iter().zip(&fractions) {
+        let mut ring = Vec::with_capacity(union.len());
+        for (i, &f) in union.iter().enumerate() {
+            if i % 256 == 0 { check_cancelled(stop)?; }
+            ring.push(at_fraction(points, own, f));
+        }
+        matched.push(ring);
+    }
+    Ok(matched)
 }
 
 fn signed_area_and_centroid(l: &[P2]) -> (f64, P2) {
@@ -187,8 +213,8 @@ pub(crate) fn bands_between(a: &[P2], b: &[P2]) -> usize {
     ((widest.to_degrees() / 10.).ceil() as usize).clamp(1, 16)
 }
 
-pub(crate) fn loft(graph: &mut csg::Graph, sections: &[ProfileSection]) -> Result<csg::NodeId, BuildError> {
-    validate_loft_sections(sections)?;
+pub(crate) fn loft(graph: &mut csg::Graph, sections: &[ProfileSection], stop: &dyn Fn() -> bool) -> Result<csg::NodeId, BuildError> {
+    check_sections(sections, stop)?;
     let base = sections[0].frame;
     let (u, mut v, mut n) = base.axes();
     if dot(sub(sections[1].frame.position, base.position), n) < 0. {
@@ -198,11 +224,12 @@ pub(crate) fn loft(graph: &mut csg::Graph, sections: &[ProfileSection]) -> Resul
     let mut loops = Vec::with_capacity(sections.len());
     let mut heights = Vec::with_capacity(sections.len());
     for section in sections {
+        check_cancelled(stop)?;
         let (a, b, _) = section.frame.axes();
         let delta = sub(section.frame.position, base.position);
         let contours = section
             .profile
-            .sketch()?
+            .sketch_cancellable(stop)?
             .loops(&crate::sketch::tolerance())
             .map_err(BuildError::new)?;
         let mut points: Vec<_> = contours[0]
@@ -222,13 +249,14 @@ pub(crate) fn loft(graph: &mut csg::Graph, sections: &[ProfileSection]) -> Resul
         loops.push(points);
         heights.push(dot(delta, n));
     }
-    let matched = matched_rings(&loops);
+    let matched = matched_rings(&loops, stop)?;
     // The rings with the in-between ones: straight blends of matched points, so the side is the
     // ruled surface between the sections.
     let mut rings: Vec<(f64, Vec<P2>)> = vec![(heights[0], matched[0].clone())];
     for k in 0..matched.len() - 1 {
         let bands = bands_between(&matched[k], &matched[k + 1]);
         for step in 1..=bands {
+            check_cancelled(stop)?;
             let t = step as f64 / bands as f64;
             let ring = matched[k].iter().zip(&matched[k + 1]).map(|(p, q)| [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]).collect();
             rings.push((heights[k] + (heights[k + 1] - heights[k]) * t, ring));
@@ -241,7 +269,8 @@ pub(crate) fn loft(graph: &mut csg::Graph, sections: &[ProfileSection]) -> Resul
     let mut mesh = csg::TriMesh::new();
     let (x, y, z) = csg::eval::plane_frame(csg::Plane::Xy);
     for (height, ring) in &rings {
-        for p in ring {
+        for (i, p) in ring.iter().enumerate() {
+            if i % 256 == 0 { check_cancelled(stop)?; }
             let w: P3 = std::array::from_fn(|i| base.position[i] + u[i] * p[0] + v[i] * p[1] + n[i] * height);
             mesh.add_vertex(x * w[0] + y * w[1] + z * w[2]);
         }
@@ -249,6 +278,7 @@ pub(crate) fn loft(graph: &mut csg::Graph, sections: &[ProfileSection]) -> Resul
     let vertex = |r: usize, i: usize| (r * count + i) as u32;
     for r in 0..rings.len() - 1 {
         for i in 0..count {
+            if i % 256 == 0 { check_cancelled(stop)?; }
             let j = (i + 1) % count;
             mesh.add_triangle(vertex(r, i), vertex(r, j), vertex(r + 1, j));
             mesh.add_triangle(vertex(r, i), vertex(r + 1, j), vertex(r + 1, i));
@@ -257,11 +287,13 @@ pub(crate) fn loft(graph: &mut csg::Graph, sections: &[ProfileSection]) -> Resul
     let last = rings.len() - 1;
     for (r, outer) in [(0, &matched[0]), (last, &matched[matched.len() - 1])] {
         let region = makepad_csg_cad::Region { outer: outer.clone(), holes: Vec::new() };
+        check_cancelled(stop)?;
         let (points, cap) = region.triangulate();
         if cap.is_empty() || points.len() != count {
             return Err(BuildError::new("A loft section could not be filled."));
         }
-        for [a, b, c] in cap {
+        for (i, [a, b, c]) in cap.into_iter().enumerate() {
+            if i % 256 == 0 { check_cancelled(stop)?; }
             let (a, b, c) = (vertex(r, a as usize), vertex(r, b as usize), vertex(r, c as usize));
             if r == 0 {
                 mesh.add_triangle(a, c, b);
@@ -275,7 +307,10 @@ pub(crate) fn loft(graph: &mut csg::Graph, sections: &[ProfileSection]) -> Resul
 
 #[cfg(test)]
 mod tests {
-    use super::{bands_between, matched_rings};
+    use super::bands_between;
+    fn matched_rings(loops: &[Vec<P2>]) -> Vec<Vec<P2>> {
+        super::matched_rings(loops, &|| false).unwrap()
+    }
     use crate::P2;
 
     fn square(half: f64) -> Vec<P2> {

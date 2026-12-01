@@ -484,3 +484,50 @@ fn the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_ch
     );
     assert_eq!(s.doc.roots().len(), 3);
 }
+
+#[test]
+fn a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_selecting_the_body() {
+    for command in [Sections::Sweep, Sections::Loft] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let a = circle(&mut app.s, Plane::Yz, 2.);
+        let b = match command {
+            Sections::Sweep => {
+                let path = app.s.doc.add_sketch(Plane::Xy);
+                lines(&mut app.s, path, [0.; 2], &[[20., 0.]]);
+                path
+            }
+            Sections::Loft => {
+                let top = circle(&mut app.s, Plane::Yz, 1.);
+                app.s.doc.set_position(top, [10., 0., 0.]);
+                top
+            }
+        };
+        let base = app.s.doc.add(ShapeKind::Box);
+        app.s.accept_body(base, MeshEngine::new().build(&app.s.doc.solid_of(base).unwrap()));
+        app.s.selection = vec![a];
+        app.command(&mut cx, Command::Tool(Tool::Measure));
+        app.document_changed(&mut cx);
+        let field = app.ui.text_input(&cx, ids!(name));
+        field.set_key_focus(&mut cx);
+        field.set_text(&mut cx, "Base section");
+        // Deliver the worker reply with the two inputs selected and the old field still bound.
+        app.s.selection.push(b);
+        assert_eq!(app.s.start_sections(command), format!("Building {command:?}"));
+        for point in [[0.; 3], [3., 4., 0.]] {
+            app.measure_click(&mut cx, crate::measurement::Hit { body: base, part: None, point });
+        }
+        let readout = app.ui.label(&cx, ids!(status)).text();
+        assert!(readout.starts_with("Distance 5 mm"));
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while app.s.pending_sections.is_some() {
+            assert!(std::time::Instant::now() < deadline);
+            app.take_built(&mut cx);
+            std::thread::yield_now();
+        }
+        assert_eq!(app.s.doc.item(a).unwrap().name, "Base section");
+        let root = app.s.doc.parent_of(a).unwrap();
+        assert_eq!(app.s.selection, [root]);
+        assert_eq!(app.s.doc.item(root).unwrap().name, format!("{command:?} 1"));
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), readout);
+    }
+}

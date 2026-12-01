@@ -189,42 +189,94 @@ impl State {
     fn root_sketch(&self, id: ItemId) -> Option<&Sketch> {
         sketch(&self.doc, id).filter(|s| !s.outlines.is_empty() && self.doc.parent_of(id).is_none())
     }
-    fn cut_height(&self, profile: ItemId, base: ItemId) -> Option<f64> {
-        use solid_viewport::math::{add, apply, cross, dot, scale, sub};
-        let plane = sketch_plane(world_matrix(&self.doc, profile), self.root_sketch(profile)?.plane);
-        let normal = cross(plane.u, plane.v);
-        let item = self.doc.item(base)?;
-        let center = if let Some(b) = self.bodies.get(&base).filter(|b| b.current) {
-            let body = solid_engine::placement_matrix(item.position, item.rotation);
-            let origin = sub(body.map(|row| row[3]), plane.origin);
-            let to_plane = [plane.u, plane.v, normal].map(|axis| {
-                std::array::from_fn(|j| if j == 3 { dot(axis, origin) }
-                    else { dot(axis, body.map(|row| row[j])) })
-            });
-            match solid_engine::material_sides(&b.mesh, to_plane, &self.doc.profile_of(profile)?) {
-                Some([true, false]) => return Some(-10.),
-                Some([false, true]) => return Some(10.),
-                _ => {}
-            }
-            let middle = std::array::from_fn(|i| (f64::from(b.mesh.min[i]) + f64::from(b.mesh.max[i])) / 2.);
-            apply(&solid_engine::placement_matrix(item.position, item.rotation), middle)
-        } else if item.shape().is_some() {
-            item.position
-        } else if let Kind::Extrude { sketch: input, height, both, .. } = item.kind {
-            // A parallel extrusion's mid-plane is known even before its first preview arrives.
-            let frame = sketch_plane(world_matrix(&self.doc, input), sketch(&self.doc, input)?.plane);
-            let axis = cross(frame.u, frame.v);
-            if dot(axis, normal).abs() < 1. - 1e-12 {
-                return None;
-            }
-            add(frame.origin, scale(axis, if both { 0. } else { 0.5 * height }))
-        } else {
-            return None;
-        };
-        Some(if dot(sub(center, plane.origin), normal) < -1e-9 { -10. } else { 10. })
+    fn start_cut(&mut self, profile: ItemId, base: ItemId) -> String {
+        use solid_viewport::math::{cross, dot, sub};
+        let body = self.doc.item(base).unwrap();
+        let sk = self.doc.item(profile).unwrap();
+        let base_placement = (body.position, body.rotation);
+        let sketch_placement = (sk.position, sk.rotation);
+        let plane = self.root_sketch(profile).unwrap().plane;
+        let frame = sketch_plane(world_matrix(&self.doc, profile), plane);
+        let matrix = solid_engine::placement_matrix(body.position, body.rotation);
+        let origin = sub(matrix.map(|row| row[3]), frame.origin);
+        let to_plane = [frame.u, frame.v, cross(frame.u, frame.v)].map(|axis| {
+            std::array::from_fn(|j| if j == 3 { dot(axis, origin) } else { dot(axis, matrix.map(|row| row[j])) })
+        });
+        let source = self.doc.solid_of(base).unwrap();
+        let cached = self.bodies.get(&base).filter(|b| b.current).map(|b| b.mesh.clone());
+        let outline = self.doc.profile_of(profile).unwrap();
+        let revision = self.doc.revision();
+        self.pending_cut = Some((revision, profile, base));
+        self.cut_worker.get_or_insert_with(build_worker).submit_task(move |engine, stop| {
+            let material = cached.map(Ok).unwrap_or_else(|| engine.build_cancellable(&source, stop));
+            let mesh = match material {
+                Ok(mesh) => mesh,
+                Err(error) => return solid_engine::Built { revision, bodies: vec![(u64::MAX, Err(error))] },
+            };
+            let below = match solid_engine::material_sides(&mesh, to_plane, &outline) {
+                Some([true, false]) => true,
+                Some([false, true]) => false,
+                _ => {
+                    let middle = std::array::from_fn(|i| (f64::from(mesh.min[i]) + f64::from(mesh.max[i])) / 2.);
+                    let [x, y, z, h] = to_plane[2];
+                    dot([x, y, z], middle) + h < -1e-9
+                }
+            };
+            let placed = |solid, (position, rotation)| Solid::Placed { solid: Box::new(solid), position, rotation };
+            let tool = Solid::Extrude { profile: outline, plane, height: if below { -10. } else { 10. }, both: false };
+            let cut = Solid::Boolean { mode: solid_engine::BoolMode::Difference,
+                a: Box::new(placed(source, base_placement)), tools: vec![placed(placed(tool, sketch_placement), ([0.;3], [0.;3]))] };
+            let result = engine.build_cancellable(&cut, stop);
+            solid_engine::Built { revision, bodies: vec![(u64::from(below), result)] }
+        });
+        "Building Extrude Cut".into()
+    }
+
+    pub(super) fn finish_cut(&mut self, reply: solid_engine::Built) -> Option<String> {
+        let (revision, profile, base) = self.pending_cut?;
+        if revision != reply.revision { return None; }
+        self.pending_cut = None;
+        if self.doc.revision() != revision || self.editor.is_some() ||
+            !(self.selection == [base, profile] || self.selection == [profile, base]) { return None; }
+        let (below, built) = reply.bodies.into_iter().next()?;
+        if below == u64::MAX { return Some(built.err()?.message); }
+        let (result, tool) = self.combine_extrusion(profile, base, CombineMode::Cut, if below == 1 { -10. } else { 10. });
+        if let Some(reason) = self.accept_body(result, built) { return Some(reason); }
+        Some(format!("{}: select {} in the tree and change its height to change the depth",
+            self.doc.item(result)?.name, self.doc.item(tool)?.name))
+    }
+
+    fn combine_extrusion(&mut self, profile: ItemId, base: ItemId, mode: CombineMode, height: f64) -> (ItemId, ItemId) {
+        self.doc.begin_group();
+        let tool = self.doc.extrude(profile, height).expect("validated root sketch");
+        let result = self.doc.combine(mode, &[base, tool]).expect("validated root bodies");
+        self.doc.end_group();
+        self.selection = vec![result];
+        (result, tool)
+    }
+
+    #[cfg(test)]
+    pub(super) fn build_cut_for_test(&mut self) -> String {
+        let status = self.make_feature(Feature::Cut);
+        if self.pending_cut.is_none() { return status; }
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        loop {
+            if let Some(reply) = self.cut_worker.as_ref().unwrap().poll() { return self.finish_cut(reply).unwrap(); }
+            assert!(std::time::Instant::now() < until);
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
     }
 
     pub fn make_feature(&mut self, feature: Feature) -> String {
+        if feature == Feature::Revolve {
+            return match self.revolve_job() {
+                Ok(job) => {
+                    self.revolve_worker.get_or_insert_with(build_worker).submit_first(job);
+                    "Building revolve".into()
+                }
+                Err(reason) => reason,
+            };
+        }
         if feature == Feature::Cut || (feature == Feature::Extrude && self.selection.len() == 2) {
             let needs = if feature == Feature::Cut {
                 "Select one nonempty root sketch and one top-level body for Extrude Cut"
@@ -241,47 +293,16 @@ impl State {
             {
                 return needs.into();
             }
-            let (mode, height) = if feature == Feature::Cut {
-                let Some(height) = self.cut_height(profile, base) else {
-                    return "Wait for the body to build before Extrude Cut".into();
-                };
-                (CombineMode::Cut, height)
-            } else {
-                (CombineMode::Union, 10.)
-            };
-            self.doc.begin_group();
-            let tool = self.doc.extrude(profile, height).expect("validated root sketch");
-            let result = self.doc.combine(mode, &[base, tool]).expect("two distinct root bodies");
-            self.doc.end_group();
-            self.selection = vec![result];
-            let name = &self.doc.item(result).unwrap().name;
-            return if feature == Feature::Cut {
-                format!(
-                    "{name}: select {} in the tree and change its height to change the depth",
-                    self.doc.item(tool).unwrap().name
-                )
-            } else {
-                format!("Created {name}")
-            };
+            if let Err(reason) = self.doc.check_feature_inputs(&[base]) { return reason; }
+            if self.doc.remaining_item_ids() < 2 { return "There are not enough item ids for this edit".into(); }
+            if feature == Feature::Cut { return self.start_cut(profile, base); }
+            let (result, _) = self.combine_extrusion(profile, base, CombineMode::Union, 10.);
+            return format!("Created {}", self.doc.item(result).unwrap().name);
         }
         let &[id] = self.selection.as_slice() else {
             return "Select one nonempty root sketch".into();
         };
-        let feature_id = match feature {
-            Feature::Extrude => self.doc.extrude(id, 10.),
-            Feature::Revolve => {
-                if let Some((axis, _)) = self.root_sketch(id).and_then(|sk| loose_lines(sk).next()) {
-                    match self.doc.revolve_about(id, axis, 360.) {
-                        Ok(feature) => Some(feature),
-                        Err(reason) => return reason,
-                    }
-                } else {
-                    self.doc.revolve(id, 360.)
-                }
-            }
-            Feature::Cut => unreachable!(),
-        };
-        let Some(result) = feature_id else {
+        let Some(result) = self.doc.extrude(id, 10.) else {
             return "Select one nonempty root sketch".into();
         };
         self.selection = vec![result];
@@ -297,42 +318,49 @@ impl State {
             return Err(need);
         };
         let s = self.root_sketch(id).ok_or(need)?;
+        self.doc.check_feature_inputs(&[id])?;
         let item = self.doc.item(id).unwrap();
         let profile = self.doc.profile_of(id).unwrap();
-        let turn = match loose_lines(s).next() {
-            Some((_, ends)) => Solid::RevolveAbout {
-                profile, plane: s.plane, angle: 360.,
+        let mut bodies = Vec::new();
+        let mut candidate = |turn| bodies.push((id, Solid::Placed {
+            solid: Box::new(turn), position: item.position, rotation: item.rotation,
+        }));
+        for (_, ends) in loose_lines(s) {
+            candidate(Solid::RevolveAbout {
+                profile: profile.clone(), plane: s.plane, angle: 360.,
                 axis: ends.map(|p| dimensions::lookup(&s.points, p).unwrap()),
-            },
-            None => Solid::Revolve { profile, plane: s.plane, angle: 360. },
-        };
-        let solid = Solid::Placed {
-            solid: Box::new(turn),
-            position: item.position,
-            rotation: item.rotation,
-        };
-        Ok(Job {
-            revision: self.doc.revision(),
-            bodies: vec![(id, solid)],
-        })
+            });
+        }
+        if bodies.is_empty() {
+            bodies.push((id, Solid::Placed {
+                solid: Box::new(Solid::Revolve { profile, plane: s.plane, angle: 360. }),
+                position: item.position, rotation: item.rotation,
+            }));
+        }
+        Ok(Job { revision: self.doc.revision(), bodies })
     }
     pub fn finish_revolve(&mut self, built: solid_engine::Built) -> Option<String> {
-        let (id, result) = built.bodies.into_iter().next()?;
+        let id = built.bodies.first()?.0;
         if self.doc.revision() != built.revision || self.selection != [id] || self.editor.is_some() {
             return None;
         }
-        let first_of_several = self.root_sketch(id).and_then(|sk| {
-            let mut lines = loose_lines(sk);
-            let (axis, _) = lines.next()?;
-            lines.next()?;
-            self.doc.sketch_curve_name(id, axis)
-        });
-        let mut message = match result {
-            Ok(_) => self.make_feature(Feature::Revolve),
-            Err(err) => err.message,
+        let sketch = self.root_sketch(id)?;
+        let axes: Vec<_> = loose_lines(sketch).map(|(axis, _)| axis).collect();
+        let successful = built.bodies.iter().position(|(_, result)| result.is_ok());
+        let axis = axes.get(successful.unwrap_or(0)).copied();
+        let mut message = if successful.is_some() {
+            let result = if let Some(axis) = axis { self.doc.revolve_about(id, axis, 360.).ok()? }
+                else { self.doc.revolve(id, 360.)? };
+            self.selection = vec![result];
+            self.added.push(result);
+            format!("Created {}", self.doc.item(result)?.name)
+        } else {
+            built.bodies.into_iter().next()?.1.err()?.message
         };
-        if let Some(name) = first_of_several {
-            message.push_str(&format!(" (first centreline: {name})"));
+        if axes.len() > 1 {
+            let name = self.doc.sketch_curve_name(id, axis?)?;
+            if successful.unwrap_or(0) == 0 { message.push_str(&format!(" (first centreline: {name})")); }
+            else { message.push_str(&format!(" (centreline: {name})")); }
         }
         Some(message)
     }
@@ -416,10 +444,11 @@ mod tests {
         let profile = s.doc.add_sketch(Plane::Xz);
         s.doc.sketch_add(profile, Outline::Circle { center: [-10., 0.], radius: 2. }).unwrap();
         s.doc.set_position(profile, [0., 4., 0.]);
-        assert_eq!(s.cut_height(profile, stepped), Some(-10.));
         s.selection = vec![profile, stepped];
         let before = s.bodies[&stepped].mesh.volume;
-        s.make_feature(Feature::Cut);
+        s.build_cut_for_test();
+        let tool = s.doc.inputs_of(s.selection[0])[1];
+        assert!(matches!(tool.kind, Kind::Extrude { height: -10., .. }));
         let after = engine.build(&s.doc.solid_of(s.selection[0]).unwrap()).unwrap().volume;
         assert!((before - after - 16. * std::f64::consts::PI).abs() < 0.2);
     }
@@ -442,7 +471,9 @@ mod tests {
         s.doc.set_position(profile, [0., 24., 0.]);
         s.selection = vec![profile, reflected];
         let before = s.bodies[&reflected].mesh.volume;
-        s.make_feature(Feature::Cut);
+        s.build_cut_for_test();
+        let tool = s.doc.inputs_of(s.selection[0])[1];
+        assert!(matches!(tool.kind, Kind::Extrude { height: -10., .. }));
         let after = engine.build(&s.doc.solid_of(s.selection[0]).unwrap()).unwrap().volume;
         assert!((before - after - 16. * std::f64::consts::PI).abs() < 0.2);
     }
@@ -576,7 +607,7 @@ mod tests {
             let a = circle(&mut s, 5.);
             s.selection = if reversed { vec![a, body] } else { vec![body, a] };
             let before = s.doc.items().to_vec();
-            assert!(s.make_feature(Feature::Cut).contains("Extrude 1"));
+            assert!(s.build_cut_for_test().contains("Extrude 1"));
             let cut = s.selection[0];
             let inputs = s.doc.inputs_of(cut);
             assert_eq!(inputs[0].id, body);
@@ -664,7 +695,7 @@ mod tests {
         assert_eq!(s.doc.volume_of(base), Some(16000.));
         let hole = circle(&mut s, 10.);
         s.selection = vec![base, hole];
-        s.make_feature(Feature::Cut);
+        s.build_cut_for_test();
         let cut = s.selection[0];
         let mut engine = MeshEngine::new();
         let mut build = |s: &mut State| {
@@ -753,4 +784,16 @@ mod drawn_axis_tests {
         assert!(msg.contains("one side"), "{msg}");
         assert_eq!(s.doc.to_json(), before);
     }
+}
+
+#[cfg(test)]
+#[test]
+fn revolve_feature_entry_validates_before_changing_the_sketch() {
+    let mut s = State::default();
+    let id = s.doc.add_sketch(Plane::Xy);
+    s.doc.try_sketch_add(id, Outline::Circle { center: [10., 0.], radius: 2. }).unwrap();
+    s.selection = vec![id];
+    let revision = s.doc.revision();
+    assert_eq!(s.make_feature(Feature::Revolve), "Building revolve");
+    assert_eq!(s.doc.revision(), revision);
 }

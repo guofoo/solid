@@ -2,6 +2,7 @@
 //! miter, so a section cut square to either leg has the drawn dimensions.
 use crate::display::{cross, dot, sub};
 use crate::sections::along;
+use crate::mesh_engine::check_cancelled;
 use crate::{BuildError, ProfileSection, SweepPath, P2, P3};
 use makepad_csg_graph::{Op, TriMesh};
 
@@ -31,8 +32,8 @@ struct Rail {
     v: P2,
 }
 impl Rail {
-    fn new(profile: &ProfileSection, path: &SweepPath) -> Result<Self, BuildError> {
-        let pts = path.stations()?;
+    fn new(profile: &ProfileSection, path: &SweepPath, stop: &dyn Fn() -> bool) -> Result<Self, BuildError> {
+        let pts = path.stations(stop)?;
         let minimum = if path.closed { 3 } else { 2 };
         if pts.len() < minimum || !path.frame.valid() || !profile.frame.valid() {
             return Err(BuildError::new("Sweep needs a placed path with distinct points."));
@@ -40,6 +41,7 @@ impl Rail {
         let count = pts.len() - usize::from(!path.closed);
         let mut directions = Vec::with_capacity(count);
         for i in 0..count {
+            if i % 256 == 0 { check_cancelled(stop)?; }
             let [x, y] = between(pts[i], pts[(i + 1) % pts.len()]);
             let len = x.hypot(y);
             if !(len.is_finite() && len > 1e-9) {
@@ -49,6 +51,7 @@ impl Rail {
         }
         let mut miters = Vec::with_capacity(pts.len());
         for i in 0..pts.len() {
+            if i % 256 == 0 { check_cancelled(stop)?; }
             let before = directions[if i == 0 && !path.closed {
                 0
             } else {
@@ -105,9 +108,7 @@ impl Rail {
         let pts = &self.points;
         let mut bands: Vec<[P2; 4]> = Vec::new();
         for (i, &dir) in self.directions.iter().enumerate() {
-            if stop() {
-                return Err(BuildError::new("Build cancelled."));
-            }
+            check_cancelled(stop)?;
             let j = (i + 1) % pts.len();
             let band = [
                 self.offset(i, lo),
@@ -116,6 +117,7 @@ impl Rail {
                 self.offset(i, hi),
             ];
             for (k, other) in bands.iter().enumerate() {
+                if k % 256 == 0 { check_cancelled(stop)?; }
                 if k + 1 == i || (self.closed && k == 0 && j == 0) {
                     continue;
                 }
@@ -140,7 +142,7 @@ impl Rail {
 
 /// Conservative placement bounds without building the mesh or its caps.
 pub fn sweep_bounds(profile: &ProfileSection, path: &SweepPath) -> Option<[P3; 2]> {
-    let rail = Rail::new(profile, path).ok()?;
+    let rail = Rail::new(profile, path, &|| false).ok()?;
     let (a, b, n) = path.frame.axes();
     let mut lo = [f64::INFINITY; 3];
     let mut hi = [f64::NEG_INFINITY; 3];
@@ -168,10 +170,10 @@ fn prepare(
     path: &SweepPath,
     stop: &dyn Fn() -> bool,
 ) -> Result<(Rail, Vec<makepad_csg_cad::Region>), BuildError> {
-    let rail = Rail::new(profile, path)?;
+    let rail = Rail::new(profile, path, stop)?;
     let regions = profile
         .profile
-        .sketch()?
+        .sketch_cancellable(stop)?
         .regions(&crate::sketch::tolerance())
         .map_err(BuildError::new)?;
     let regions: Vec<_> = regions.iter().map(|r| r.transformed(|p| rail.section(p))).collect();
@@ -207,10 +209,9 @@ pub(crate) fn sweep(profile: &ProfileSection, path: &SweepPath, stop: &dyn Fn() 
         let base = mesh.vertices.len() as u32;
         let vertex = |i: usize, j: usize| base + (i * size + j) as u32;
         for i in 0..rail.points.len() {
-            if stop() {
-                return Err(BuildError::new("Build cancelled."));
-            }
-            for &[side, height] in region.loops().flatten() {
+            check_cancelled(stop)?;
+            for (j, &[side, height]) in region.loops().flatten().enumerate() {
+                if j % 256 == 0 { check_cancelled(stop)?; }
                 let q = along(path.frame.position, u, v, rail.offset(i, side));
                 let p: P3 = std::array::from_fn(|k| q[k] + n[k] * height);
                 mesh.add_vertex(x * p[0] + y * p[1] + z * p[2]);
@@ -221,6 +222,7 @@ pub(crate) fn sweep(profile: &ProfileSection, path: &SweepPath, stop: &dyn Fn() 
             for i in 0..rail.directions.len() {
                 let j = (i + 1) % rail.points.len();
                 for k in 0..ring.len() {
+                    if k % 256 == 0 { check_cancelled(stop)?; }
                     let next = first + (k + 1) % ring.len();
                     let k = first + k;
                     mesh.add_triangle(vertex(i, k), vertex(i, next), vertex(j, next));
@@ -230,12 +232,14 @@ pub(crate) fn sweep(profile: &ProfileSection, path: &SweepPath, stop: &dyn Fn() 
             first += ring.len();
         }
         if !path.closed {
+            check_cancelled(stop)?;
             let (_, cap) = region.triangulate();
             if cap.is_empty() {
                 return Err(BuildError::new("The sweep profile could not be filled."));
             }
             let end = vertex(rail.points.len() - 1, 0);
-            for [a, b, c] in cap {
+            for (i, [a, b, c]) in cap.into_iter().enumerate() {
+                if i % 256 == 0 { check_cancelled(stop)?; }
                 mesh.add_triangle(base + a, base + c, base + b);
                 mesh.add_triangle(end + a, end + b, end + c);
             }

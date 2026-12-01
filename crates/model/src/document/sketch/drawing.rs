@@ -93,7 +93,8 @@ impl Document {
         outline: Outline,
         relations: &[DrawRelation],
     ) -> Result<OutlineId, String> {
-        self.new_outline(sketch, |s, id, ids| s.append_outline(id, &outline, relations, ids))
+        outline.check_input_coordinates(None)?;
+        self.new_outline(sketch, |s, id, ids| s.append_outline(id, &outline, relations, ids, false))
     }
     pub fn sketch_add_curve(&mut self, sketch: ItemId, curve: LooseCurve) -> Result<CurveId, String> {
         self.sketch_add_curve_with(sketch, curve, &[])
@@ -108,7 +109,10 @@ impl Document {
         self.edit_sketch(sketch, None, |s, ids| {
             let first = ids[0];
             let mut point = |p| match p {
-                SketchPoint::At(pos) => s.add_point(pos, ids),
+                SketchPoint::At(pos) => {
+                    solid_engine::check_coordinate(pos)?;
+                    s.add_point(pos, ids)
+                }
                 SketchPoint::Existing(id) if u64::from(id) < first => s.point(id).map(|_| id),
                 SketchPoint::Existing(id) => Err(format!("Missing existing point {id}.")),
             };
@@ -161,6 +165,8 @@ impl Document {
     /// Coincident indices 0 and 1 refer to the clicked centres at a and b.
     /// keep_shape adds the four tangent joins and the parallel sides.
     pub fn sketch_slot_with(&mut self, sketch: ItemId, a: P2, b: P2, width: f64, keep_shape: bool, relations: &[DrawRelation]) -> Result<OutlineId, String> {
+        solid_engine::check_coordinate(a)?;
+        solid_engine::check_coordinate(b)?;
         self.new_outline(sketch, |s, id, ids| s.append_slot(id, a, b, width, keep_shape, relations, ids))
     }
 }
