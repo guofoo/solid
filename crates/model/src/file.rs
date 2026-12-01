@@ -3,7 +3,7 @@
 //! ```json
 //! {
 //!   "format": "solid-document",
-//!   "version": 2,
+//!   "version": 3,
 //!   "units": "mm",
 //!   "next_id": 2,
 //!   "items": [
@@ -21,11 +21,14 @@
 //! ```
 //!
 //! A combination stores `"combine": {"mode": "cut", "inputs": [1, 2]}` in place of `"shape"`.
-//! Version 1 files contain primitive items only.
+//! Version 1 contains primitives, version 2 also supports combinations, and version 3 adds
+//! `sketch`, `extrude` and `revolve` geometry payloads.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
 //! `makepad-strict-json`. Numbers are written in their shortest form that reads back as the same `f64`.
+
+mod sketch;
 
 use crate::document::{CombineMode, Document, Item, ItemId, Kind};
 use crate::shape::{Shape, ShapeKind};
@@ -37,7 +40,7 @@ use std::path::Path;
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 2;
+const VERSION: u64 = 3;
 const UNITS: &str = "mm";
 
 impl Document {
@@ -49,6 +52,13 @@ impl Document {
             let _ = writeln!(out, "      \"id\": {},", item.id);
             let _ = writeln!(out, "      \"name\": {},", quoted(&item.name));
             match &item.kind {
+                Kind::Sketch(s) => sketch::write_sketch(&mut out, s),
+                Kind::Extrude { sketch, height, both } => {
+                    let _ = writeln!(out, r#"      "extrude": {{"sketch": {sketch}, "height": {height:?}, "both": {both}}},"#);
+                }
+                Kind::Revolve { sketch, angle } => {
+                    let _ = writeln!(out, r#"      "revolve": {{"sketch": {sketch}, "angle": {angle:?}}},"#);
+                }
                 Kind::Shape(shape) => {
                     let (_, tag, params) = shape.kind().describe();
                     let _ = write!(out, "      \"shape\": {{\"type\": {}", quoted(tag));
@@ -128,7 +138,8 @@ fn sentence(message: &str) -> String {
 fn read(bytes: &[u8]) -> Result<Document, String> {
     // Some editors put a byte order mark in front of the text: it is not part of the document.
     let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
-    let root = makepad_strict_json::parse(bytes).map_err(|problem| format!("This is not a Solid document: its text is damaged or is not JSON ({problem})."))?;
+    // A number in a path segment's "through" point is nine levels below the document.
+    let root = makepad_strict_json::parse_depth(bytes, 9).map_err(|problem| format!("This is not a Solid document: its text is damaged or is not JSON ({problem})."))?;
     if root.get("format").and_then(Value::as_str) != Some(FORMAT) {
         return Err("This is not a Solid document.".to_string());
     }
@@ -157,25 +168,43 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
         }
         items.push(item);
     }
-    validate_combinations(&items, &indices)?;
+    validate_inputs(&items, &indices)?;
     Ok(Document::with_items(items, next_id))
 }
 
-fn validate_combinations(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(), String> {
+fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(), String> {
     let mut parents = HashMap::new();
     for item in items {
-        let Kind::Combine { inputs, .. } = &item.kind else { continue };
         let id = item.id;
-        if inputs.len() < 2 {
+        let inputs = item.input_ids();
+        let combination = matches!(item.kind, Kind::Combine { .. });
+        if combination && inputs.len() < 2 {
             return Err(damaged(&format!("combination {id} needs at least two inputs")));
         }
         for &input in inputs {
-            if !indices.contains_key(&input) {
-                return Err(damaged(&format!("combination {id}'s input {input} does not exist")));
+            let Some(&index) = indices.get(&input) else {
+                let label = if combination { "combination" } else { "feature" };
+                let field = if combination { "input" } else { "sketch" };
+                return Err(damaged(&format!("{label} {id}'s {field} {input} does not exist")));
+            };
+            let child = &items[index];
+            if combination && !child.is_body() {
+                return Err(damaged(&format!("combination {id}'s input {input} must be a body")));
+            }
+            if !combination {
+                let Kind::Sketch(s) = &child.kind else {
+                    return Err(damaged(&format!("feature {id}'s input {input} is not a sketch")));
+                };
+                if matches!(item.kind, Kind::Revolve { .. }) && s.outlines.iter().any(|(_, o)| o.bounds()[0][0] < 0.) {
+                    return Err(damaged(&format!("revolve {id}'s sketch must lie at u >= 0")));
+                }
             }
             match parents.insert(input, id) {
                 Some(parent) if parent == id => {
                     return Err(damaged(&format!("combination {id} lists input {input} more than once")));
+                }
+                Some(parent) if !combination => {
+                    return Err(damaged(&format!("sketch {input} is used by more than one feature ({parent} and {id})")));
                 }
                 Some(parent) => {
                     return Err(damaged(&format!("item {input} is used by more than one combination ({parent} and {id})")));
@@ -210,11 +239,17 @@ fn read_item(entry: &Value, version: u64) -> Result<Item, String> {
     let kind = if version == 1 {
         Kind::Shape(read_shape(field("shape")?)?)
     } else {
-        match (entry.get("shape"), entry.get("combine")) {
-            (Some(shape), None) => Kind::Shape(read_shape(shape)?),
-            (None, Some(combine)) => read_combine(combine)?,
-            (Some(_), Some(_)) => return Err("has both a \"shape\" and a \"combine\"".into()),
-            (None, None) => return Err("has no \"shape\" or \"combine\"".into()),
+        let tags: &[&str] = if version == 2 { &["shape", "combine"] } else { &["shape", "combine", "sketch", "extrude", "revolve"] };
+        let mut found = tags.iter().filter_map(|&tag| entry.get(tag).map(|value| (tag, value)));
+        let (tag, value) = found.next().ok_or("has no geometry")?;
+        if let Some((other, _)) = found.next() {
+            return Err(format!("has both a \"{tag}\" and a \"{other}\""));
+        }
+        match tag {
+            "shape" => Kind::Shape(read_shape(value)?),
+            "combine" => read_combine(value)?,
+            "sketch" => sketch::read_sketch(value)?,
+            _ => sketch::read_feature(tag, value)?,
         }
     };
     let position = numbers(field("position")?).ok_or("has a \"position\" that is not three numbers")?;
