@@ -100,6 +100,7 @@ pub fn engine() -> Arc<dyn BrepEngine> {
 /// See [`engine`]. Its worker ends with it.
 #[derive(Default)]
 pub struct Engine {
+    timed_out: std::sync::atomic::AtomicBool,
     jobs: OnceLock<Mutex<Sender<Job>>>,
     shared: Arc<Shared>,
 }
@@ -178,6 +179,10 @@ impl Engine {
     }
 
     fn ask(&self, steps: Vec<BrepStep>, want: Want, cancelled: Option<&dyn Fn() -> bool>) -> Result<Answer, BrepFailure> {
+        if self.timed_out.load(Ordering::Acquire) {
+            return Err(gone());
+        }
+        let started = Instant::now();
         let (reply, answer) = channel();
         let cancel = CancelToken::new();
         let class = makepad_cpu_budget::thread_class().unwrap_or(makepad_cpu_budget::VISIBLE);
@@ -191,6 +196,14 @@ impl Engine {
                 Err(RecvTimeoutError::Timeout) => {
                     if cancelled.is_some_and(|c| c()) {
                         cancel.cancel();
+                        return Err(BrepFailure { step: None, lost: None, message: "cancelled".into() });
+                    }
+                    // A loop without kernel checkpoints cannot be unwound by another thread.
+                    // Stop queuing work on this worker and let the host use its fallback.
+                    if started.elapsed() >= Duration::from_secs(5) {
+                        cancel.cancel();
+                        self.timed_out.store(true, Ordering::Release);
+                        return Err(BrepFailure { step: None, lost: None, message: "exact worker timed out".into() });
                     }
                 }
             }
@@ -408,11 +421,12 @@ fn as_listed<T: Copy + Eq + std::hash::Hash>(copy: Vec<T>, body: Vec<T>) -> Resu
 /// Body `body`'s mesh within `chord`, from `copy` (a copy of it), with the face of each
 /// triangle as the body lists its faces.
 fn mesh_of(k: &Kernel, copy: &mut Body, body: &Body, chord: f64) -> Result<(Arc<TriMesh>, Arc<Vec<u32>>), BrepError> {
-    let t = tessellate(k, copy, &TessOptions { chord, ..TessOptions::default() })?;
+    let mut t = tessellate(k, copy, &TessOptions { chord, ..TessOptions::default() })?;
     let listed = brep::p1::faces(copy, None)?;
     let face = as_listed(listed.clone(), brep::p1::faces(body, None)?)?;
     let of: HashMap<u32, u32> = listed.into_iter().map(|f| Ok((f.index() as u32, face(f)?.index() as u32))).collect::<Result<_, BrepError>>()?;
-    let tri_face = t.tri_face.iter().map(|f| of.get(f).copied().unwrap_or(u32::MAX)).collect();
+    let tri_face: Vec<u32> = t.tri_face.iter().map(|f| of.get(f).copied().unwrap_or(u32::MAX)).collect();
+    t.mesh.tags.clone_from(&tri_face);
     Ok((Arc::new(t.mesh), Arc::new(tri_face)))
 }
 
@@ -1227,7 +1241,7 @@ pub fn select_edges(k: &Kernel, b: &mut Body, sel: &EdgeSel, names: Option<&[Nam
         let hits: Vec<&EdgeInfo> = edges.iter().filter(|e| matches_filter(e, f, lo, hi)).collect();
         let picked: Vec<&EdgeInfo> = match f.near {
             Some(q) => {
-                let d = |e: &EdgeInfo| e.points.iter().map(|p| (0..3).map(|i| (p[i] - q[i]).powi(2)).sum::<f64>()).fold(f64::MAX, f64::min);
+                let d = |e: &EdgeInfo| names::polyline_distance(&e.points, q);
                 hits.iter().copied().min_by(|a, b| d(a).total_cmp(&d(b))).into_iter().collect()
             }
             None => hits,

@@ -5,6 +5,7 @@
 
 [workspace]
 resolver = "2"
+exclude = ["vendor/csg_brep", "vendor/csg_brep_model"]
 members = ["crates/engine", "crates/model", "crates/viewport", "app", "tools/remote"]
 
 [workspace.package]

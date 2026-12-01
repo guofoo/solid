@@ -126,7 +126,7 @@ pub fn sampled(k: &Kernel, b: &Body, id: EdgeId, n: usize) -> Result<Option<Vec<
 }
 
 /// Segments an edge's outline takes ([`sampled`]) when it is not a line.
-pub const OUTLINE: usize = 32;
+pub const OUTLINE: usize = 96;
 
 /// Every edge of the body, sampled.
 pub fn edges(k: &Kernel, b: &mut Body) -> Result<Vec<EdgeInfo>, BrepError> {
@@ -135,7 +135,7 @@ pub fn edges(k: &Kernel, b: &mut Body) -> Result<Vec<EdgeInfo>, BrepError> {
     let mut out = Vec::with_capacity(ids.len());
     for id in ids {
         let Some(points) = sampled(k, b, id, SAMPLES)? else { continue };
-        let length: f64 = points.windows(2).map(|w| dist(w[0], w[1])).sum();
+        let length = makepad_csg_brep::mass::integrator::properties::edge_length(k, b, id, ACCURACY)?;
         if length < 1e-9 {
             continue;
         }
