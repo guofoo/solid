@@ -1065,9 +1065,10 @@ impl App {
         reply: solid_engine::Built,
         finish: fn(&mut State, solid_engine::Built) -> Option<String>,
     ) {
+        let request = self.s.modifier_request;
         let Some(message) = finish(&mut self.s, reply) else {
             // A pattern's source reply starts its second worker stage.
-            if self.s.pending_pattern.is_none() {
+            if self.s.modifier_request == request {
                 self.status(cx, "Command result could not be applied to the requested inputs");
             }
             return;
@@ -2279,8 +2280,9 @@ impl AppMain for App {
         }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());
-        if self.builds_waiting_for_release && matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |
-            Event::FingerCancel(_) | Event::WindowLostFocus(_) | Event::Actions(_)) {
+        if self.builds_waiting_for_release && (matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |
+            Event::FingerCancel(_) | Event::WindowLostFocus(_))
+            || matches!(event, Event::Actions(_)) && !cx.fingers.any_areas_captured() && self.s.accepts_commands()) {
             SignalToUI::set_ui_signal();
         }
     }
@@ -3685,4 +3687,17 @@ fn only_the_same_discard_can_confirm_and_only_the_face_picker_keeps_its_canvas_c
             assert_eq!(s.section.picking_face, matches!(input, Canvas | FaceButton | Key));
         }
     }
+}
+
+#[cfg(test)]
+#[test]
+fn an_unapplied_cut_reports_its_reason_while_a_pattern_is_pending() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    app.s.selection = vec![id];
+    app.s.start_pattern(patterns::PatternTool::Mirror);
+    assert!(app.s.pending_pattern.is_some());
+    let reply = solid_engine::Built { revision: app.s.doc.revision(), bodies: Vec::new() };
+    app.apply_feature_reply(&mut cx, reply, State::finish_cut);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Command result could not be applied to the requested inputs");
 }
