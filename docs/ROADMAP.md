@@ -3,8 +3,8 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-11-30): v0.1, v0.1.1, v0.2 and v0.3 are done and tagged. What comes next is
-decided after v0.3 has been shown (decision N-017); the order below is the proposal.**
+**Status (2026-12-01): v0.1 to v0.4 are done and tagged. v0.5 "Dimensions" is being built. The
+owner asked the architect to pick the order from here (decision N-018).**
 
 ## How this roadmap works
 
@@ -14,7 +14,7 @@ decided after v0.3 has been shown (decision N-017); the order below is the propo
 - Each version has a **timebox**. When the timebox runs out, scope is cut and the version ships.
   The timebox is never extended to finish everything.
 - Every version keeps all earlier demo scripts working. The app on `main` always starts.
-- The order after v0.2 is a proposal. Stakeholder feedback after each demo can reorder it.
+- The order of what is not built yet is a proposal. Stakeholder feedback after each demo can reorder it.
 - The old requirements are a catalogue to pull ideas from. They are not a checklist to satisfy.
 
 Timeboxes are estimates in working days of the agent team, not promises.
@@ -84,18 +84,23 @@ vertical axis.
 Demo script: sketch an L-shaped outline, extrude it, sketch a circle, extrude-cut a hole through it,
 edit the first sketch and watch the part rebuild.
 
-## Next (proposed order, open to feedback)
-
 ### v0.4 "Finish": fillets, chamfers, shells, holes
 
-Timebox: 2 days.
+Timebox: 2 days. Done on 2026-12-01, in one night. `demos/v0.4.sh` plays the demo below and
+checks it. Cut: the rollback bar (decision N-022). A shell's inside corners are rough (see the
+changelog's known problems).
 
-- Pick edges and faces in the viewport, with hover highlight.
-- Fillet and chamfer picked edges. Shell a body, leaving a picked face open. Place a hole on a face.
-- Start a sketch on a flat face of a body.
-- Suppress a feature, and drag a rollback bar in the tree.
+- Point at a body with Select: the face or edge under the pointer lights up. Click to pick it.
+- Fillet and chamfer picked edges, or every edge of a body. Shell a body, leaving a picked face
+  open. Drill a hole on a picked face.
+- Start a sketch on a flat face of a body. Extrude Cut goes into the body; Extrude with the body
+  selected adds to it.
+- Suppress a feature, or remove it and keep the body.
 
-Demo script: turn the v0.3 bracket into a finished part with rounded edges and a hollowed pocket.
+Demo script: turn the v0.3 bracket into a finished part with a rounded edge, a bevel, a pocket
+sketched on its top face and a drilled hole, and shell a box beside it.
+
+## Next
 
 ### v0.5 "Dimensions": constraints in sketches
 
