@@ -383,12 +383,12 @@ fn two_rectangles_sharing_a_whole_side_explain_the_shared_side() {
 #[test]
 fn a_hole_touching_the_edge_explains_the_zero_thickness_wall() {
     let p = Profile { outlines: vec![contact_plate(), contact_circle(3.)] };
-    refused_contact(p, "the hole touches the edge");
+    refused_contact(p, "the hole only touches the plate's edge, which would leave a wall of no thickness. move it in, or let it cross the edge");
 }
 
 fn refused_contact(p: Profile, cause: &str) {
     let error = p.check_buildable_outlines().unwrap_err();
-    assert!(error.message.contains(cause), "{error}");
+    assert!(error.message.to_lowercase().contains(cause), "{error}");
     assert_eq!(p.overlap_reason().unwrap().to_lowercase(), cause);
     let body = extrude(p, Plane::Xy, 3., false);
     for feature in [body.clone(), Solid::Fillet { solid: Box::new(body.clone()), radius: 0.2, edges: vec![] },

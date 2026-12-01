@@ -14,12 +14,13 @@ impl Issue {
         match self {
             Self::Overlap => "Two outlines overlap",
             Self::SharedSide => "Two outlines share a side",
-            Self::TouchingHole => "The hole touches the edge",
+            Self::TouchingHole => "The hole only touches the plate's edge, which would leave a wall of no thickness. Move it in, or let it cross the edge",
             Self::TouchingHoles => "Two holes touch",
         }
     }
 
     pub(super) fn error(self) -> BuildError {
+        if self == Self::TouchingHole { return BuildError::new(self.label()); }
         BuildError::new(format!("Cannot build this sketch because {}.", self.label().to_ascii_lowercase()))
     }
 }

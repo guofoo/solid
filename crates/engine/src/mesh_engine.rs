@@ -42,6 +42,24 @@ impl MeshEngine {
     /// Build only with the historical mesh evaluator.
     pub fn mesh_only() -> Self { Self { exact: None, ..Self::new() } }
 
+    /// Reuse the preview on unsupported geometry or a deadline. Never rebuild it here.
+    fn exact_mesh(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Option<Arc<Mesh>>,BuildError> {
+        let Some(exact) = &mut self.exact else { return Ok(None); };
+        check_cancelled(stop)?;
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let bounded_stop = || stop() || std::time::Instant::now() >= deadline;
+        let result = attempt_exact(|| exact.build(solid, self.batch, &bounded_stop), &bounded_stop);
+        if std::time::Instant::now() >= deadline && !stop() { Ok(None) } else { result }
+    }
+
+    pub(crate) fn refine(&mut self, solid: &Solid, preview: Result<Arc<Mesh>,BuildError>, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+        let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_|std::time::Instant::now());
+        match self.exact_mesh(solid, stop)? {
+            Some(mesh) => { trace(&mesh, started); Ok(mesh) }
+            None => preview,
+        }
+    }
+
     /// An engine with nothing built yet.
     pub fn new() -> MeshEngine {
         MeshEngine {
@@ -74,12 +92,9 @@ impl Engine for MeshEngine {
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
-        if let Some(exact) = &mut self.exact {
-            check_cancelled(stop)?;
-            if let Some(mesh) = attempt_exact(|| exact.build(solid, self.batch, stop), stop)? {
-                trace(&mesh, started);
-                return Ok(mesh);
-            }
+        if let Some(mesh) = self.exact_mesh(solid, stop)? {
+            trace(&mesh, started);
+            return Ok(mesh);
         }
         let built = guarded(|| {
             let mut graph = csg::Graph::new();

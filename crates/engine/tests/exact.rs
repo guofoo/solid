@@ -597,3 +597,27 @@ fn lofting_two_similar_rectangles_encloses_a_pyramidal_frustum() {
     assert!(mesh.exact && (mesh.volume - 112.).abs() < 1e-5);
     assert_eq!(mesh.face_info.len(), 6);
 }
+
+#[test]
+fn a_display_job_publishes_its_preview_before_refining_after_quiet() {
+    use std::time::{Duration, Instant};
+    let start=Instant::now();
+    let (tx, rx)=std::sync::mpsc::channel();
+    let worker=DisplayWorker::new(move || { let _=tx.send(()); });
+    worker.submit(Job { revision: 1, bodies:vec![(3,cylinder())] });
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    let (preview, first)=worker.poll().unwrap();
+    assert!(!first && !preview.bodies[0].1.as_ref().unwrap().exact);
+    worker.submit(Job { revision: 2, bodies:vec![(4,block())] });
+    let mut phases=Vec::new();
+    while phases.len()<2 {
+        rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        while let Some((reply,finalized))=worker.poll() {
+            assert_eq!(reply.revision,2);
+            assert_eq!(reply.bodies[0].1.as_ref().unwrap().exact,finalized);
+            phases.push(finalized);
+        }
+    }
+    assert_eq!(phases,[false,true]);
+    assert!(start.elapsed()>=Duration::from_millis(200));
+}

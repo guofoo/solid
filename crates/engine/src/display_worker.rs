@@ -1,0 +1,207 @@
+//! The mesh preview and the exact pass have independent workers and caches.
+//! A long kernel operation must never sit ahead of the next pointer edit.
+use crate::{Built, Engine, Job, MeshEngine};
+use std::collections::VecDeque;
+use std::sync::{Arc, Condvar, Mutex};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
+
+const QUIET: Duration = Duration::from_millis(200);
+
+struct Refinement {
+    job: Job,
+    preview: Built,
+}
+
+struct State {
+    generation: u64,
+    quiet_at: Instant,
+    preview: Option<Job>,
+    exact: Option<Refinement>,
+    replies: VecDeque<(Built, bool)>,
+    stop: bool,
+}
+
+struct Shared {
+    state: Mutex<State>,
+    changed: Condvar,
+    wake: Box<dyn Fn() + Send + Sync>,
+}
+
+impl Shared {
+    fn cancelled(&self, generation: u64) -> bool {
+        let s = self.state.lock().unwrap();
+        s.stop || s.generation != generation
+    }
+}
+
+/// Latest submitted geometry wins. A nonfinal reply contains successful previews only.
+pub struct DisplayWorker {
+    shared: Arc<Shared>,
+    threads: Vec<JoinHandle<()>>,
+}
+
+impl DisplayWorker {
+    pub fn new(wake: impl Fn() + Send + Sync + 'static) -> Self {
+        let shared = Arc::new(Shared {
+            state: Mutex::new(State {
+                generation: 0,
+                quiet_at: Instant::now(),
+                preview: None,
+                exact: None,
+                replies: VecDeque::new(),
+                stop: false,
+            }),
+            changed: Condvar::new(),
+            wake: Box::new(wake),
+        });
+        let exact = crate::exact::enabled();
+        let spawn = |name: &str, f: Box<dyn FnOnce() + Send>| {
+            thread::Builder::new()
+                .name(name.into())
+                .stack_size(32 << 20)
+                .spawn(f)
+                .expect("could not start display worker")
+        };
+        let preview = shared.clone();
+        let mut threads = vec![spawn(
+            "solid-preview",
+            Box::new(move || preview_loop(preview, exact)),
+        )];
+        if exact {
+            let refinement = shared.clone();
+            threads.push(spawn(
+                "solid-refine",
+                Box::new(move || exact_loop(refinement)),
+            ));
+        }
+        Self { shared, threads }
+    }
+
+    pub fn submit(&self, job: Job) {
+        let mut s = self.shared.state.lock().unwrap();
+        s.generation += 1;
+        s.quiet_at = Instant::now() + QUIET;
+        s.replies.clear();
+        s.exact = None;
+        s.preview = Some(job);
+        self.shared.changed.notify_all();
+    }
+
+    /// The boolean is true for a final answer, including a retained mesh preview.
+    pub fn poll(&self) -> Option<(Built, bool)> {
+        self.shared.state.lock().unwrap().replies.pop_front()
+    }
+}
+
+impl Drop for DisplayWorker {
+    fn drop(&mut self) {
+        self.shared.state.lock().unwrap().stop = true;
+        self.shared.changed.notify_all();
+        for thread in self.threads.drain(..) {
+            let _ = thread.join();
+        }
+    }
+}
+
+fn preview_loop(shared: Arc<Shared>, exact: bool) {
+    let mut engine = MeshEngine::mesh_only();
+    loop {
+        let (job, gen) = {
+            let s = shared.state.lock().unwrap();
+            let mut s = shared
+                .changed
+                .wait_while(s, |s| !s.stop && s.preview.is_none())
+                .unwrap();
+            if s.stop {
+                return;
+            }
+            (s.preview.take().unwrap(), s.generation)
+        };
+        engine.begin_batch();
+        let stop = || shared.cancelled(gen);
+        let mut result = Built {
+            revision: job.revision,
+            bodies: Vec::with_capacity(job.bodies.len()),
+        };
+        for (id, solid) in &job.bodies {
+            if stop() {
+                break;
+            }
+            result
+                .bodies
+                .push((*id, engine.build_cancellable(solid, &stop)));
+        }
+        let mut s = shared.state.lock().unwrap();
+        if s.stop || s.generation != gen {
+            continue;
+        }
+        if exact && !job.bodies.is_empty() {
+            let successes = result
+                .bodies
+                .iter()
+                .filter(|(_, r)| r.is_ok())
+                .cloned()
+                .collect();
+            s.replies.push_back((
+                Built {
+                    revision: job.revision,
+                    bodies: successes,
+                },
+                false,
+            ));
+            s.exact = Some(Refinement {
+                job,
+                preview: result,
+            });
+            shared.changed.notify_all();
+        } else {
+            s.replies.push_back((result, true));
+        }
+        drop(s);
+        (shared.wake)();
+    }
+}
+
+fn exact_loop(shared: Arc<Shared>) {
+    let mut engine = MeshEngine::new();
+    loop {
+        let (work, gen) = {
+            let mut s = shared.state.lock().unwrap();
+            loop {
+                if s.stop {
+                    return;
+                }
+                if s.exact.is_none() {
+                    s = shared.changed.wait(s).unwrap();
+                } else {
+                    let remaining = s.quiet_at.saturating_duration_since(Instant::now());
+                    if remaining.is_zero() {
+                        break (s.exact.take().unwrap(), s.generation);
+                    }
+                    s = shared.changed.wait_timeout(s, remaining).unwrap().0;
+                }
+            }
+        };
+        engine.begin_batch();
+        for ((id, solid), (_, preview)) in work.job.bodies.iter().zip(work.preview.bodies) {
+            if shared.cancelled(gen) {
+                break;
+            }
+            let result = engine.refine(solid, preview, &|| shared.cancelled(gen));
+            let mut s = shared.state.lock().unwrap();
+            if s.stop || s.generation != gen {
+                break;
+            }
+            s.replies.push_back((
+                Built {
+                    revision: work.job.revision,
+                    bodies: vec![(*id, result)],
+                },
+                true,
+            ));
+            drop(s);
+            (shared.wake)();
+        }
+    }
+}

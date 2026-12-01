@@ -22,6 +22,8 @@ mod sketch;
 mod stl;
 mod topology;
 mod worker;
+mod display_worker;
+pub use display_worker::DisplayWorker;
 
 #[cfg(test)]
 mod tests;
