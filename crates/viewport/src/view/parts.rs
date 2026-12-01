@@ -58,6 +58,12 @@ impl State {
     pub(super) fn update_hover(&mut self, abs: Vec2d) -> bool {
         let inside = self.rect.contains(abs);
         self.hover_pointer = inside.then_some(abs);
+        if matches!(self.drag, Drag::MoveSection { .. } | Drag::Pressed { handle: Some(Handle::Section), .. }) {
+            self.overlays_dirty |= self.hover_part.take().is_some();
+            self.hover = None;
+            self.hover_handle = Some(Handle::Section);
+            return true;
+        }
         let handle = if inside { self.handle_at(abs) } else { None };
         let (surface, part) = if !inside || matches!(handle, Some(Handle::Arrow(_) | Handle::Ring(_))) || self.sketch.is_some() {
             (None, None)

@@ -1,5 +1,11 @@
 //! World-space section and display settings.
 use super::*;
+use std::sync::mpsc;
+use makepad_widgets::makepad_platform::thread::SignalToUI;
+
+mod worker;
+pub(super) use worker::SectionWorker;
+use worker::PreparedCut;
 
 /// Everything on the side the normal points to is cut away.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -175,6 +181,8 @@ pub(super) fn cut_segments(mesh: &MeshData, plane: Plane) -> Vec<[V3; 2]> {
 
 pub(super) struct BodySection {
     mesh: Arc<MeshData>,
+    matrix: M34,
+    bounds: [V3; 2],
     pub plane: Plane,
     pub triangles: Vec<[V3; 3]>,
     pub geometry: Option<Geometry>,
@@ -214,55 +222,50 @@ impl State {
         }
     }
 
+    pub(super) fn queue_section_offset(&mut self, section: Section) {
+        self.section = Some(section);
+        let worker = self.section_worker.get_or_insert_with(SectionWorker::new);
+        worker.request(self.section_scene.clone(), section);
+    }
+
+    pub(super) fn receive_section(&mut self, cx: &mut Cx) -> bool {
+        let Some(worker) = &self.section_worker else { return false };
+        let Some(frame) = worker.latest(&self.section_scene) else { return false };
+        self.sections = frame.cuts.into_iter().zip(frame.scene.iter()).map(|(cut, body)| {
+            (body.id, cut.install(cx, body))
+        }).collect();
+        self.center_section(frame.section);
+        self.refresh_section_hits();
+        true
+    }
+
     pub(super) fn sync_sections(&mut self, cx: &mut Cx) {
         let Some(section) = self.section else {
+            self.section_scene = Arc::default();
             self.section_center = None;
             self.sections.clear();
             return;
         };
+        // Changing scene or section directly also invalidates outstanding drag results.
+        self.section_scene = self.shown.iter().map(|s| s.body.clone()).collect();
         let mut old = std::mem::take(&mut self.sections);
+        for body in self.section_scene.iter() {
+            let plane = section.local(&body.matrix);
+            let cached = old.remove(&body.id).filter(|s| s.plane == plane && s.matrix == body.matrix
+                && Arc::ptr_eq(&s.mesh, &body.mesh));
+            self.sections.insert(body.id, cached.unwrap_or_else(|| PreparedCut::new(body, plane).install(cx, body)));
+        }
+        self.center_section(section);
+    }
+
+    fn center_section(&mut self, section: Section) {
         let mut low = [f64::INFINITY; 3];
         let mut high = [f64::NEG_INFINITY; 3];
-        for shown in &self.shown {
-            let body = &shown.body;
-            let plane = section.local(&body.matrix);
-            let cached = old
-                .remove(&body.id)
-                .filter(|s| s.plane == plane && Arc::ptr_eq(&s.mesh, &body.mesh));
-            let data = cached.unwrap_or_else(|| {
-                let triangles = cap_triangles(&body.mesh, plane);
-                let geometry = (!triangles.is_empty()).then(|| {
-                    sketch::fill_geometry(
-                        cx,
-                        triangles.iter().flatten().map(|p| p.map(|v| v as f32)),
-                        (0..(triangles.len() * 3) as u32).collect(),
-                    )
-                });
-                let segments: Vec<[[f32; 3]; 2]> = if triangles.is_empty() {
-                    Vec::new()
-                } else {
-                    cut_segments(&body.mesh, plane)
-                        .into_iter()
-                        .map(|s| s.map(|p| p.map(|v| v as f32)))
-                        .collect()
-                };
-                let outline = (!segments.is_empty()).then(|| line_geometry(cx, &segments));
-                BodySection {
-                    mesh: Arc::clone(&body.mesh),
-                    plane,
-                    triangles,
-                    geometry,
-                    outline,
-                }
-            });
-            for point in data.triangles.iter().flatten() {
-                let world = apply(&body.matrix, *point);
-                for i in 0..3 {
-                    low[i] = low[i].min(world[i]);
-                    high[i] = high[i].max(world[i]);
-                }
+        for cut in self.sections.values() {
+            for i in 0..3 {
+                low[i] = low[i].min(cut.bounds[0][i]);
+                high[i] = high[i].max(cut.bounds[1][i]);
             }
-            self.sections.insert(body.id, data);
         }
         let middle = if low[0].is_finite() {
             Some(scale(add(low, high), 0.5))
@@ -307,6 +310,10 @@ impl State {
         }
         self.section = section;
         self.sync_sections(cx);
+        self.refresh_section_hits();
+    }
+
+    fn refresh_section_hits(&mut self) {
         self.refresh_hover = true;
         // The press stored hits for the old half-space.
         if matches!(self.drag, Drag::Pressed { handle: None, .. }) {
@@ -341,7 +348,10 @@ impl SolidViewport {
     /// Set a world-space section. Passing None shows the entire scene again.
     pub fn set_section(&mut self, cx: &mut Cx, section: Option<Section>) {
         if self.state.section != section {
-            self.state.change_section(cx, section);
+            match (self.state.section, section) {
+                (Some(old), Some(new)) if old.normal == new.normal => self.state.queue_section_offset(new),
+                _ => self.state.change_section(cx, section),
+            }
             self.area.redraw(cx);
         }
     }

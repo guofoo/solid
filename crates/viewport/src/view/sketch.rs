@@ -345,14 +345,18 @@ impl State {
 }
 
 pub(super) fn fill_geometry(cx: &mut Cx, positions: impl Iterator<Item = [f32; 3]>, indices: Vec<u32>) -> Geometry {
+    let g = Geometry::new(cx);
+    g.update(cx, indices, fill_vertices(positions));
+    g
+}
+
+pub(super) fn fill_vertices(positions: impl Iterator<Item = [f32; 3]>) -> Vec<f32> {
     // The fill uses IcoVertex like the edge shader. Only pos.xyz is read.
     let mut vertices = Vec::with_capacity(positions.size_hint().0 * 8);
     for p in positions {
         vertices.extend_from_slice(&[p[0], p[1], p[2], 1.0, 0.0, 0.0, 0.0, 0.0]);
     }
-    let g = Geometry::new(cx);
-    g.update(cx, indices, vertices);
-    g
+    vertices
 }
 
 pub(super) fn cross_color(snap: Snap) -> Vec4f {

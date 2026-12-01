@@ -355,3 +355,26 @@ fn a_row_of_thirty_two_bores_only_splits_cap_strips_where_their_own_boundaries_c
     let bore = 64.*(std::f64::consts::TAU/32.).sin();
     assert!((area - (1600. - 32.*bore)).abs() < 0.01, "{area}");
 }
+
+#[test]
+fn dragging_keeps_the_last_complete_section_until_the_worker_publishes_the_new_plane() {
+    let mut s = scene();
+    let mut cx = Cx::new(Box::new(|_, _| {}));
+    cut(&mut s, [0.; 3], axis(2));
+    let original = s.clip_uniform(1);
+    for offset in [2., 4., 6.] {
+        s.queue_section_offset(Section { point: [0.,0.,offset], normal: axis(2) });
+        assert_eq!(s.clip_uniform(1), original);
+        assert_eq!(s.section_center.unwrap()[2], 0.);
+    }
+    let start = std::time::Instant::now();
+    while s.section_center.unwrap()[2] != 6. {
+        assert!(start.elapsed().as_secs() < 5, "final offset was never published");
+        s.receive_section(&mut cx);
+        std::thread::yield_now();
+    }
+    assert_eq!(s.clip_uniform(1).w, -6.);
+    s.queue_section_offset(Section { point: [0.;3], normal: axis(2) });
+    s.change_section(&mut cx, None);
+    assert!(s.sections.is_empty() && s.section_scene.is_empty());
+}

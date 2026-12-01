@@ -392,6 +392,8 @@ struct State {
     camera: OrbitCamera,
     section: Option<Section>,
     section_center: Option<V3>,
+    section_scene: Arc<[SceneBody]>,
+    section_worker: Option<section::SectionWorker>,
     sections: std::collections::HashMap<u64, section::BodySection>,
     display: Display,
     sketch: Option<SketchMode>,
@@ -552,6 +554,13 @@ fn face_geometry(cx: &mut Cx, mesh: &MeshData) -> Geometry {
 
 /// The buffers of line segments: a quad per segment, see the edge shader.
 fn line_geometry(cx: &mut Cx, segments: &[[[f32; 3]; 2]]) -> Geometry {
+    let (indices, vertices) = line_buffers(segments);
+    let geometry = Geometry::new(cx);
+    geometry.update(cx, indices, vertices);
+    geometry
+}
+
+fn line_buffers(segments: &[[[f32; 3]; 2]]) -> (Vec<u32>, Vec<f32>) {
     let mut vertices = Vec::with_capacity(segments.len() * 32);
     let mut indices = Vec::with_capacity(segments.len() * 6);
     for [a, b] in segments {
@@ -561,9 +570,7 @@ fn line_geometry(cx: &mut Cx, segments: &[[[f32; 3]; 2]]) -> Geometry {
         }
         indices.extend_from_slice(&[first, first + 1, first + 2, first + 2, first + 1, first + 3]);
     }
-    let geometry = Geometry::new(cx);
-    geometry.update(cx, indices, vertices);
-    geometry
+    (indices, vertices)
 }
 
 /// The ground grid's lines every `step` out to `extent`. The lines through the origin are left to
@@ -1550,6 +1557,7 @@ impl Widget for SolidViewport {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event, _scope: &mut Scope) {
+        if matches!(event, Event::Signal) && self.state.receive_section(cx) { self.area.redraw(cx); }
         let uid = self.uid;
         match event.hits(cx, self.area) {
             Hit::FingerHoverIn(fe) | Hit::FingerHoverOver(fe) => {
