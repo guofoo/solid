@@ -11,13 +11,18 @@ and reopens the file on a hidden window (three runs in a row). `demos/v0.1.sh`,
 
 **What you can now do**
 
-The sketch buttons are at the bottom of the object list: Sketch Front, Sketch Top, Sketch Right,
-Edit Sketch, Extrude, Extrude Cut and Revolve.
+The toolbar has two rows. The first holds the document (New, Open, Save, Save As, Export STL),
+Undo and Redo, the Select, Move and Rotate tools, Duplicate and Delete, and the views at the
+right. The second holds the shapes (Box to Torus), the sketch buttons (Sketch Front, Sketch Top,
+Sketch Right, Edit Sketch), the features (Extrude, Extrude Cut, Revolve) and the combinations
+(Union, Cut, Intersect). While you sketch, the second row shows the drawing tools instead.
 
 1. Click **Sketch Top** (or Front, or Right). A sketch is added and the view turns to face its
-   plane, with a grid in it: u (red) to the right, v (green) up. A second toolbar row appears:
-   Line, Rectangle, Circle, Pick, a Size field and Finish Sketch. Clicks snap to whole
-   millimetres and to the corners already drawn; a small cross shows where.
+   plane, with a grid in it: u (red) to the right, v (green) up. The planes are SolidWorks':
+   Front is seen from the front, Top from above and Right from the right. The second toolbar row
+   now shows Line, Rectangle, Circle, Pick, a Size field and Finish Sketch. Clicks snap to whole
+   millimetres and to the corners already drawn; a small cross shows where. The bodies step back
+   (light grey, thin outlines, no highlight) so that the sketch stands out.
 2. Draw outlines:
    - **Line**: click each corner; click the first corner again (or press Return with three or
      more) to close the outline. Backspace takes the last corner back, Escape abandons it.
@@ -33,8 +38,10 @@ Edit Sketch, Extrude, Extrude Cut and Revolve.
    empty sketch is removed again. Commands that make no sense while sketching (adding shapes,
    combining, extruding, Move and Rotate, New) say "Finish the sketch first".
 5. With the sketch selected, **Extrude** makes a body 10 mm high; change Height (negative goes
-   the other way) or tick Both sides in its properties. **Revolve** turns it a full circle about
-   the sketch's v axis; change Angle. An outline that crosses the axis is refused with a reason.
+   the other way) or tick Both sides in its properties. A positive height goes towards the side
+   the plane was seen from. **Revolve** turns it a full circle about the sketch's vertical axis;
+   change Angle. An outline that crosses the axis is refused: "The outline must lie on one side
+   of the axis it turns about".
 6. Select a body and a sketch (either order) and click **Extrude Cut**: the sketch is extruded
    and cut from the body as one Cut, with both under it in the tree.
 7. Select a sketch in the tree (or double-click it) and click **Edit Sketch**: change its
@@ -48,16 +55,6 @@ Edit Sketch, Extrude, Extrude Cut and Revolve.
 **Known problems**
 
 This list replaces the one under v0.2.
-- Sketch Right faces its plane from the left (from -X) and Extrude on it goes towards -X:
-  the mirror of the Right plane in SolidWorks, where it is seen from the right and extrudes
-  towards +X. Front and Top are as in SolidWorks.
-- The sketch buttons sit at the bottom of the object list, not in the toolbar, and are easy to
-  miss.
-- While a sketch under a feature is edited, the body it belongs to is tinted blue like the active
-  sketch, so the sketch's own outline is hard to tell apart on it.
-- Some refusals use the modelling engine's own wording: a revolve across the axis says "the
-  entire revolve profile must lie at u >= 0 in its sketch plane", a flat rectangle "rectangle
-  size must be positive in both directions". The live line status reads "1 corners".
 - The Export STL button has not been tried on the running app: it opens the macOS save dialog,
   which a scripted run must not raise. The demos export through the command line, which shares
   the code that turns the bodies into STL.
