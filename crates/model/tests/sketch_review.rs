@@ -290,8 +290,8 @@ fn snapped_centrelines_dimension_the_inside_angle() {
     let directed = saved.replace(r#", "coincident_corner_angles": true"#, "")
         .replace(r#""value": 60.0"#, r#""value": 240.0"#);
     for text in [saved, directed] {
-        for version in [8, 9] {
-            let file = text.replace(r#""version": 9"#, &format!(r#""version": {version}"#));
+        for version in [8, 9, 10] {
+            let file = text.replace(r#""version": 10"#, &format!(r#""version": {version}"#));
             assert_eq!(Document::from_json(&file).unwrap().items(), d.items());
         }
     }

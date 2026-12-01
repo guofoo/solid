@@ -709,7 +709,7 @@ press Save
 expect "the title" "parts.solid - Solid" title
 [ -s "$FILE" ] || fail "$FILE was not written"
 SAVED_VERSION=$(sed -n 's/^ *"version": \([0-9][0-9]*\),*$/\1/p' "$FILE" | head -n 1)
-[ "$SAVED_VERSION" = 9 ] || fail "$FILE is not a version 9 file (version \"$SAVED_VERSION\")"
+[ "$SAVED_VERSION" = 10 ] || fail "$FILE is not a version 10 file (version \"$SAVED_VERSION\")"
 grep -q '"sweep": {"profile": [0-9]*, "path": [0-9]*}' "$FILE" || fail "$FILE has no sweep"
 grep -q '"loft": {"sections": \[[0-9]*, [0-9]*\]}' "$FILE" || fail "$FILE has no loft of two sections"
 grep -q '"extrude": {"sketch": [0-9]*, "height": 20.0, "both": false, "draft": 5.0}' "$FILE" || fail "$FILE has no extrusion with a draft of 5"

@@ -3,7 +3,7 @@
 //! ```json
 //! {
 //!   "format": "solid-document",
-//!   "version": 9,
+//!   "version": 10,
 //!   "units": "mm",
 //!   "next_id": 2,
 //!   "items": [
@@ -30,6 +30,7 @@
 //! its exact through clicks and its explicitly drawn closing line. Version 8 measures a shared
 //! corner angle between outgoing rays. Earlier directed angle values are converted on read.
 //! Version 9 adds sweep, ordered loft sections, and a draft angle on extrusions.
+//! Version 10 stores whole_body on patterns and mirrors. Older repeats always copy the part.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -53,9 +54,40 @@ pub struct PreparedSave {
     text: String,
 }
 
+/// Whether the final pathname was chosen explicitly. A suffix the app adds
+/// creates a different destination, for which the picker never confirmed replacement.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum WriteMode {
+    Replace,
+    CreateNew,
+}
+
+impl WriteMode {
+    /// Publish a fully written temporary sibling. Never expose a partial file.
+    pub fn publish(self, temporary: &Path, destination: &Path) -> std::io::Result<()> {
+        match self {
+            Self::Replace => std::fs::rename(temporary, destination),
+            Self::CreateNew => {
+                std::fs::hard_link(temporary, destination).map_err(|error| {
+                    if error.kind() == std::io::ErrorKind::AlreadyExists {
+                        let name = destination.file_name().unwrap_or_default().to_string_lossy();
+                        std::io::Error::new(error.kind(), format!("{name} already exists. Choose its full name to replace it."))
+                    } else {
+                        error
+                    }
+                })?;
+                // The destination already contains the complete file, even if
+                // removal of its temporary name fails.
+                let _ = std::fs::remove_file(temporary);
+                Ok(())
+            }
+        }
+    }
+}
+
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 9;
+const VERSION: u64 = 10;
 const UNITS: &str = "mm";
 pub(crate) const MAX_FEATURE_DEPTH: usize = 2048;
 
@@ -152,11 +184,15 @@ impl Document {
 
 impl PreparedSave {
     pub fn write(self) -> Result<(), String> {
+        self.write_with_mode(WriteMode::Replace)
+    }
+
+    pub fn write_with_mode(self, mode: WriteMode) -> Result<(), String> {
         let path = self.path.as_path();
         let failed = |why: String| format!("Could not save \"{}\". {why}", path.display());
         // Resolve the leaf as well as its parents before choosing the atomic rename target.
         let mut target = path.to_owned();
-        while target.is_symlink() {
+        while mode == WriteMode::Replace && target.is_symlink() {
             match target.canonicalize() {
                 Ok(resolved) => { target = resolved; break; }
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -169,7 +205,8 @@ impl PreparedSave {
         let path = target.as_path();
         path.file_name().ok_or_else(|| failed("That is not the name of a file.".into()))?;
         let name = self.path.file_name().unwrap_or(self.path.as_os_str()).to_string_lossy();
-        let permissions = match std::fs::metadata(path) {
+        let permissions = match std::fs::symlink_metadata(path) {
+            Ok(_) if mode == WriteMode::CreateNew => None,
             Ok(meta) => {
                 if !meta.is_file() { return Err(failed("That is not a regular file.".into())); }
                 if meta.permissions().readonly() { return Err(format!("{name} is read-only")); }
@@ -210,9 +247,12 @@ impl PreparedSave {
             file.sync_all()
         });
         drop(file);
-        let written = written.and_then(|()| std::fs::rename(&temporary, path));
+        let written = written.and_then(|()| mode.publish(&temporary, path));
         if let Err(error) = written {
             let _ = std::fs::remove_file(&temporary);
+            if mode == WriteMode::CreateNew && error.kind() == std::io::ErrorKind::AlreadyExists {
+                return Err(error.to_string());
+            }
             return Err(failed(sentence(&error.to_string())));
         }
         Ok(())
@@ -453,7 +493,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
                 if ids.len() < 2 { return Err("needs at least two loft sections".into()); }
                 Kind::Loft { sections: ids.iter().map(|id| id.as_u64().ok_or("needs a sketch id for each loft section")).collect::<Result<_, _>>()? }
             }
-            "pattern" | "mirror" => patterns::read(tag, value)?,
+            "pattern" | "mirror" => patterns::read(tag, value, version)?,
             _ => finish::read(tag, value)?,
         }
     };
@@ -546,7 +586,7 @@ mod tests {
             let mut items = doc.items().to_vec();
             for _ in 0..depth {
                 let mut next = items.last().unwrap().clone();
-                next.kind = Kind::Mirror { source: root, plane: Plane3::Yz, offset: 0., keep: false };
+                next.kind = Kind::Mirror { whole_body: true, source: root, plane: Plane3::Yz, offset: 0., keep: false };
                 next.suppressed = true;
                 root += 1;
                 next.id = root;
@@ -650,9 +690,9 @@ mod tests {
         assert!(Document::from_json(&too_deep.to_json()).err().unwrap().contains("2048 nested items"));
         // Each new modifier also counts as one link, even when suppressed.
         let (last, ancestors) = too_deep.items.split_last_mut().unwrap();
-        last.kind = Kind::Mirror { source: last.id - 1, plane: crate::Plane3::Yz, offset: 0., keep: true };
+        last.kind = Kind::Mirror { whole_body: true, source: last.id - 1, plane: crate::Plane3::Yz, offset: 0., keep: true };
         let previous = ancestors.last_mut().unwrap();
-        previous.kind = Kind::Pattern { source: previous.id - 1, pattern: crate::PatternKind::Linear {
+        previous.kind = Kind::Pattern { whole_body: true, source: previous.id - 1, pattern: crate::PatternKind::Linear {
             axis: crate::Axis::X, spacing: 2., count: 3,
         } };
         assert!(Document::from_json(&too_deep.to_json()).err().unwrap().contains("2048 nested items"));

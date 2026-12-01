@@ -460,3 +460,57 @@ fn the_worker_validates_the_exact_solid_the_document_will_rebuild() {
         assert_eq!(s.doc.solid_of(s.selection[0]), Some(preview));
     }
 }
+
+#[test]
+fn hole_fields_move_the_stored_pick_on_its_face_and_refuse_a_point_outside() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, body, mesh) = box_scene();
+    pick_face(&mut s, body, top(&mesh), [-8., 10., -3.]);
+    let id = create(&mut s, Finish::Hole);
+    s.accept_measure(body, Ok(mesh));
+    app.s = s;
+    app.refresh_panels(&mut cx);
+    assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "-8");
+    assert_eq!(app.ui.text_input(&cx, ids!(param3)).text(), "3");
+    let before = app.s.doc.items().to_vec();
+    let set_x = |app: &mut App, cx: &mut Cx, text: &str| {
+        app.ui.text_input(cx, ids!(param2)).set_text(cx, text);
+        app.commit_fields(cx, None);
+    };
+    set_x(&mut app, &mut cx, "21");
+    assert_eq!(app.s.doc.items(), before);
+    set_x(&mut app, &mut cx, "7");
+    let Kind::Hole { at, .. } = app.s.doc.item(id).unwrap().kind else { panic!() };
+    assert_eq!(at.point, [7., 10., -3.]);
+    app.s.doc.undo();
+    assert_eq!(app.s.doc.items(), before);
+}
+
+#[test]
+fn centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane() {
+    let mut s = State::default();
+    let base = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(base, Shape::Box { width: 80., height: 8., depth: 30. });
+    s.doc.set_position(base, [0., 4., 0.]);
+    let mut inputs = vec![base];
+    for x in [-20., 20.] {
+        let boss = s.doc.add(ShapeKind::Cylinder);
+        s.doc.set_shape(boss, Shape::Cylinder { radius: 8., height: 12. });
+        s.doc.set_position(boss, [x, 10., 0.]);
+        inputs.push(boss);
+    }
+    let pair = s.doc.combine(CombineMode::Union, &inputs).unwrap();
+    let mesh = rebuild(&mut s, pair);
+    let hole = s.doc.hole(pair, 3., None, FacePick { point: [22., 16., 3.], normal: [0., 1., 0.] }).unwrap();
+    s.accept_measure(pair, Ok(mesh));
+    let face = s.hole_face(hole).unwrap();
+    let before = s.doc.items().to_vec();
+    // Also outside the circle but inside its rectangular extent.
+    face.place(&mut s.doc, hole, Some((0, "7.9")));
+    assert_eq!(s.doc.items(), before);
+    face.place(&mut s.doc, hole, None);
+    let Kind::Hole { at, .. } = s.doc.item(hole).unwrap().kind else { panic!() };
+    assert_eq!(at.point, [20., 16., 0.]);
+    s.doc.undo();
+    assert_eq!(s.doc.items(), before);
+}

@@ -713,3 +713,45 @@ fn an_active_sketch_ignores_late_body_framing_after_its_first_layout() {
     s.leave_sketch();
     assert!(s.should_frame_layout(true, true));
 }
+
+#[test]
+fn entering_a_sketch_keeps_its_plane_in_place_and_aligns_points_above_and_below_it() {
+    let mut s = viewport();
+    let plane = planes()[1];
+    let mut cx = Cx::new(Box::new(|_, _| {}));
+    s.shown.push(Shown {
+        body: SceneBody {
+            id: 1, color: [0; 3], matrix: IDENTITY,
+            mesh: Arc::new(MeshData { min: [-40., -10., -30.], max: [50., 4., 30.], ..Default::default() }),
+        },
+        faces: Geometry::new(&mut cx),
+        edges: Geometry::new(&mut cx),
+    });
+    s.enter_sketch(plane);
+    let p = plane.world([20., -9.]);
+    let at = window(&s, p);
+    let (right, up, forward) = s.camera.basis();
+    let from_eye = sub(p, s.camera.eye());
+    let height = dot(from_eye, forward) * (s.camera.fov_y.to_radians() * 0.5).tan();
+    let ndc = [dot(from_eye, right) / (height * s.aspect()), dot(from_eye, up) / height];
+    assert_eq!([at.x, at.y], s.window_xy(ndc));
+    close((window(&s, add(p, [0., -4., 0.])) - at).length(), 0.);
+    close((window(&s, add(p, [0., 4., 0.])) - at).length(), 0.);
+}
+
+#[test]
+fn orbit_keeps_parallel_rays_and_finishing_restores_perspective() {
+    let mut s = viewport();
+    let at = s.rect.pos + s.rect.size * 0.5;
+    s.enter_sketch(planes()[1]);
+    s.camera.orbit(25., -37.);
+    let (first_origin, first_direction) = s.ray_at(at);
+    let (second_origin, second_direction) = s.ray_at(at + dvec2(48., 18.));
+    assert_ne!(first_origin, second_origin);
+    assert_eq!(first_direction, second_direction);
+    s.leave_sketch();
+    let (first_origin, first_direction) = s.ray_at(at);
+    let (second_origin, second_direction) = s.ray_at(at + dvec2(48., 18.));
+    assert_eq!(first_origin, second_origin);
+    assert_ne!(first_direction, second_direction);
+}

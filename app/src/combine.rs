@@ -284,17 +284,28 @@ impl State {
                 pending.extend(self.doc.inputs_of(item.id).into_iter().map(|input| (input, depth + 1)));
             }
         }
+        let hole_sources: std::collections::HashSet<_> = self.doc.items().iter().filter_map(|i| match i.kind {
+            Kind::Hole { source, .. } => Some(source), _ => None,
+        }).collect();
+        let selected_source = match self.selection.as_slice() {
+            [id] => self.doc.item(*id).and_then(|i| match i.kind {
+                Kind::Hole { source, .. } => Some(source), _ => None,
+            }),
+            _ => None,
+        };
         let bodies = self
             .doc
             .items()
             .iter()
-            .filter(|i| !deep.contains(&i.id) || self.selection.contains(&i.id))
-            // Nested primitives only need a build of their own while selected.
-            .filter(|i| self.doc.parent_of(i.id).is_some() && (i.shape().is_none() || self.selection.contains(&i.id)))
+            .filter(|i| !deep.contains(&i.id) || self.selection.contains(&i.id) || selected_source == Some(i.id))
+            // Input faces supply Hole coordinates even when the input is a primitive.
+            .filter(|i| self.doc.parent_of(i.id).is_some()
+                && (i.shape().is_none() || self.selection.contains(&i.id) || hole_sources.contains(&i.id)))
             .filter_map(|i| Some((i.id, self.doc.solid_of(i.id)?)))
             .collect();
         self.nested_builds.prepare(bodies, |id| {
             self.nested_measures.remove(&id);
+            self.hole_inputs.remove(&id);
             self.failures.remove(&id);
         })
     }
@@ -307,6 +318,9 @@ impl State {
         match result {
             Ok(mesh) => {
                 self.failures.remove(&id);
+                if self.doc.parent_of(id).and_then(|p| self.doc.item(p)).is_some_and(|p| matches!(p.kind, Kind::Hole { .. })) {
+                    self.hole_inputs.insert(id, mesh.clone());
+                }
                 self.nested_measures.insert(id, BodyMeasures::from_mesh(&mesh));
                 None
             }

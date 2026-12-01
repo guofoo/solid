@@ -8,6 +8,8 @@ use solid_viewport::{
 };
 use std::collections::HashSet;
 
+mod guides;
+
 #[derive(Default)]
 pub struct Display {
     pub pieces: Vec<SceneSketch>,
@@ -83,17 +85,35 @@ impl<'a> Curves<'a> {
         }
         middle(middle(p, q), middle(r, s))
     }
-    fn annotation(&self, c: Constraint) -> (P2, String, Option<[P2; 2]>) {
+    fn angle_guides(&self, a: u32, b: u32, label: P2) -> Vec<[P2; 2]> {
+        let mut lines = [self.line(a), self.line(b)];
+        let corner = self.geometry.corner_angle_offset(a, b).is_some();
+        if corner {
+            if let Some(far) = self.geometry.angle_far_ends(a, b) {
+                for ((line, id), end) in lines.iter_mut().zip([a, b]).zip(far) {
+                    if lookup(&self.geometry.curves, id).and_then(Curve::ends).is_some_and(|(start, _)| start == end) {
+                        line.swap(0, 1);
+                    }
+                }
+            }
+        }
+        guides::angular(lines[0], lines[1], label, corner)
+    }
+
+    fn annotation(&self, c: Constraint) -> (P2, String, Vec<[P2; 2]>) {
         use Constraint::*;
         let at = |id| point(self.geometry, id);
-        let distance = |a, b, v| (middle(a, b), show_number(v), Some([a, b]));
+        let distance = |a, b, v| {
+            let anchor = middle(a, b);
+            (anchor, show_number(v), guides::linear([a, b], anchor))
+        };
         match c {
             Length(k, v) => {
                 let [a, b] = self.line(k);
                 let d = sub(b, a);
                 let winding = self.winding.get(&k).copied().unwrap_or(1.);
                 let anchor = along(middle(a, b), [d[1], -d[0]], winding * (v * 0.12).clamp(1., 6.));
-                (anchor, show_number(v), None)
+                (anchor, show_number(v), guides::linear([a, b], anchor))
             }
             Radius(k, v) => {
                 let c = lookup(&self.geometry.curves, k).unwrap();
@@ -103,15 +123,15 @@ impl<'a> Curves<'a> {
                 } else {
                     [1., 1.]
                 };
-                (
-                    along(ctr, direction, v + (v * 0.4).clamp(1., 5.)),
-                    format!("R{}", show_number(v)),
-                    None,
-                )
+                let anchor = along(ctr, direction, v + (v * 0.4).clamp(1., 5.));
+                (anchor, format!("R{}", show_number(v)), guides::radial(ctr, anchor, radius(self.geometry, c).unwrap()))
             }
             Distance(a, b, v) => distance(at(a), at(b), v),
             DistanceToLine(p, c, v) => distance(at(p), foot(at(p), self.line(c)), v),
-            Angle(a, b, v) => (self.angle_anchor(a, b), format!("{}°", show_number(v)), None),
+            Angle(a, b, v) => {
+                let anchor = self.angle_anchor(a, b);
+                (anchor, format!("{}°", show_number(v)), self.angle_guides(a, b, anchor))
+            }
             relation => {
                 let (p, mark) = match relation {
                     Horizontal(a) => (self.midpoint(a), "H"),
@@ -125,7 +145,7 @@ impl<'a> Curves<'a> {
                     Fix(p) => (at(p), "Fix"),
                     _ => unreachable!(),
                 };
-                (p, mark.into(), None)
+                (p, mark.into(), Vec::new())
             }
         }
     }
@@ -152,7 +172,7 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
     for &(key, c) in &g.constraints {
         if !show_marks && value(c).is_none() { continue; }
         let (at, text, guide) = curves.annotation(c);
-        guides.extend(guide.map(|line| line.map(vertex)));
+        guides.extend(guide.into_iter().map(|line| line.map(vertex)));
         let dimension = value(c).is_some();
         let id = u64::from(key);
         if !dimension {

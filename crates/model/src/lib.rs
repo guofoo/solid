@@ -17,7 +17,7 @@ mod shape;
 mod tests;
 
 pub use document::{Axis, CombineMode, Document, DrawRelation, LooseCurve, SketchPoint, Item, ItemId, Kind, OutlineId, PatternKind, Sketch};
-pub use file::PreparedSave;
+pub use file::{PreparedSave, WriteMode};
 pub use shape::{Shape, ShapeKind};
 
 pub use solid_engine::{FacePick, Plane3};

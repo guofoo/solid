@@ -15,6 +15,108 @@ Edit a size or a sketch and the usual mesh appears first. After 200 ms of quiet,
 - Combinations containing a ball, a pointed cone or a torus, and patterns or combinations with more than eight copies or tools, use the mesh result. So do curved sweeps, square-to-circle lofts, noncircular drafts, shells on composite bodies and fillets or chamfers directly on a union.
 - A saved pick is still a point. A large edit can move a finish to a different edge. If a kernel operation loops forever, its thread can stay busy until Solid quits. The caller gives up after five seconds.
 
+## v0.12.1: the file panels and Quit, checked (2026-12-01)
+
+Open, Save As, Export STL and Quit had never been checked by anyone, because each goes through
+macOS itself. An engineer drove them through AppKit on a release build and fixed two faults.
+712 tests; all twelve demo scripts pass on a release build.
+
+- **The application menu reads "Quit Solid".** It read "Quit Target".
+- **A name typed without its extension no longer overwrites a file the panel never showed.**
+  Typing `bracket` in Save As or Export STL where `bracket.solid` or `bracket.stl` already
+  exists now keeps that file and asks for the full name.
+- **Checked and working**: Cmd-Q, the menu's Quit and the window's close button, each with and
+  without unsaved changes, and while an Open or a slow Save is still under way (nothing is
+  lost; the first request with unsaved changes warns, the second quits). Each file panel
+  comes up, and Cancel leaves the document, the title and the disk as they were. A chosen
+  file opens, saves and exports correctly, and the exported STL is byte for byte what
+  `solid --export-stl` writes.
+- `demos/manual/dialogs.sh` repeats the check. It is not part of the regression net, because
+  the system's panels can flash on screen while it runs.
+
+**Known problems**
+
+- **Not checked: pressing Open, Save or Replace inside the system's own panel.** The check
+  answered the panel through the reply path Makepad uses for a hosted app, and pressed Cancel
+  for real. A person should click through each once.
+- Not checked: a real keyboard and mouse, the menu being tracked by hand.
+- On a disk that has no hard links, a name typed without its extension is refused: type the
+  full name.
+
+## v0.12 "Views and dimensions" (2026-12-01)
+
+`demos/v0.12.sh` checks a sketch over a 12 mm through-hole, a rectangle's witness lines and
+arrowheads, eight driving dimensions, all six standard views, a section dragged through the
+plate and placed on the boss's 25° face, and a measured boss height of 12 mm. The hole and the
+sketch circle agree at all 48 sampled angles on the frame. After reopening, the view operations
+leave the title clean and the undo history empty. Saving writes the same bytes. All eleven
+demo scripts and 696 tests pass on the release build.
+
+**What you can now do**
+
+- Sketch in parallel projection. A face-on sketch keeps its old scale and pointer positions
+  while geometry above and below it lines up. Orbit still works in the sketch. Finish Sketch
+  restores the perspective view you were using.
+- Choose **Front**, **Back**, **Top**, **Bottom**, **Right** or **Left**. The first toolbar
+  row fits at the starting 1320-point width.
+- With **Section** on, drag the teal arrow through the part. The cap and **Section Offset**
+  follow as you drag. **On Face** briefly shows the whole body so you can pick a flat face.
+  **Section Plane** reads **Face** afterwards, and the offset is measured along that face's
+  normal. **Flip** still changes which side is kept.
+- Read lengths and distances with witness lines and arrows, radii with a leader, and angles
+  with an arc. Click the same dimension number to edit it.
+- With **Measure**, a flat face as the second pick adds the perpendicular distance from the
+  first point. For two nonparallel flat faces the view label gives that square distance. The
+  status still gives the distance between picks and its X, Y and Z components. The magenta
+  guide continues to join the two picked points.
+
+**Known problems**
+
+- Geometry clipped away in a section can leave finished sketch outlines visible in front of
+  the cut. The cap still follows the mesh on curved surfaces.
+- A section arrow seen end-on reads as a small grip. Drag it up or down, or orbit to expose
+  its shaft.
+- Dimension strokes get close to their labels in a crowded or zoomed-out view. A zero-degree
+  angle has no arc. For lines that meet far outside the sketch, the angle arc appears beside
+  its label with the same turn.
+- Section dragging was checked on the demo meshes. Large, dense meshes and a high-density
+  display were outside the window check.
+
+## v0.11 "Repeat and place" (2026-12-01)
+
+**What you can now do**
+
+1. Drill one **Hole** in a plate, select it and press **Linear Pattern**. The three
+   starting instances share one plate. Set **Count** to four or five and edit **Spacing**.
+   A **Circular Pattern** of a Cut makes a bolt circle by repeating its cutting tools.
+   A Cut or Union uses its first input as the base and repeats each subsequent tool.
+2. Tick **Whole body** to copy the complete part. The box starts clear for patterns of a
+   Hole or Cut and ticked for patterns of a Union and for Mirror. In feature mode,
+   **Keep Original** on a Mirror controls whether the original feature stays on the base.
+   Changing either switch is one undo step. If a hole copy misses the body, the tree marks
+   the repeat as failed, the reason names the copy and the last good body stays visible.
+3. Select the Hole, including one under a pattern. Its **X** and **Y** fields follow the
+   horizontal and vertical axes of a sketch on that face. Zero is halfway across the
+   picked face's extent in each direction. Type either offset, or press **Centre** to set
+   both to zero. A point outside the face is refused. The other holes in a pattern follow.
+4. In a sketch, use **Pick** and Shift-click the corners to round. **Sketch Fillet** uses
+   one radius and adds an Equal relation for each additional arc. Edit **Value** to resize
+   them together. A corner that cannot be trimmed refuses the whole selection in one go.
+
+The writer uses file version **10**. Versions 1 through 9 still open. Patterns and mirrors
+from those files retain their whole-body geometry. The hidden-window demo is
+`demos/v0.11.sh`. It also checks the positions of all five bores in the exported plate.
+
+**Known problems**
+
+- A face is still remembered by its point and normal. A large edit to the input can
+  move or remove the supporting face. If the face cannot be found, its offsets are unavailable.
+- The midpoint of a concave face or an annulus can lie outside its material. **Centre**
+  refuses that position. A feature row's initial pitch can also miss a narrow or irregular
+  part. Edit the axis, spacing or hole position to bring the copies onto it.
+- The mesh backend still facets round surfaces. The document's existing 4,096-instance
+  budget counts repeated source subtrees conservatively, including for feature repeats.
+
 ## v0.10.6: outlines that touch (2026-12-01)
 
 The first thing on the by-hand sessions' list of what still trips people: outlines that only

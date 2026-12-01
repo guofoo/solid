@@ -35,7 +35,7 @@ use object_list::ObjectListWidgetRefExt;
 use solid_engine::{DisplayWorker, Mesh, MeshEngine, Plane, Worker};
 #[cfg(test)]
 use solid_model::Shape;
-use solid_model::{CombineMode, Document, ItemId, ShapeKind};
+use solid_model::{CombineMode, Document, ItemId, ShapeKind, WriteMode};
 use solid_viewport::{MeshData, SceneBody, SolidViewportWidgetRefExt, StandardView, ViewportAction};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -99,6 +99,9 @@ script_mod! {
         }
     }
 
+    let ViewButton = Button{padding: theme.mspace_1{left: 3 right: 3}}
+    let ViewModeButton = ModeButton{padding: theme.mspace_1{left: 3 right: 3}}
+
     startup() do #(App::script_component(vm)){
         constraint_row: ButtonFlatter{width: Fill height: Fit align: Align{x: 0.0 y: 0.5}}
         ui: Root{
@@ -127,15 +130,18 @@ script_mod! {
                         duplicate := Button{text: "Duplicate"}
                         delete := Button{text: "Delete"}
                         Filler{}
-                        view_fit := Button{text: "Fit"}
-                        view_front := Button{text: "Front"}
-                        view_top := Button{text: "Top"}
-                        view_right := Button{text: "Right"}
-                        view_iso := Button{text: "Iso"}
-                        section_toggle := ModeButton{text: "Section"}
-                        display_shaded_edges := ModeButton{text: "Shaded Edges"}
-                        display_shaded := ModeButton{text: "Shaded"}
-                        display_wireframe := ModeButton{text: "Wireframe"}
+                        view_fit := ViewButton{text: "Fit"}
+                        view_front := ViewButton{text: "Front"}
+                        view_back := ViewButton{text: "Back"}
+                        view_top := ViewButton{text: "Top"}
+                        view_bottom := ViewButton{text: "Bottom"}
+                        view_right := ViewButton{text: "Right"}
+                        view_left := ViewButton{text: "Left"}
+                        view_iso := ViewButton{text: "Iso"}
+                        section_toggle := ViewModeButton{text: "Section"}
+                        display_shaded_edges := ViewModeButton{text: "Shaded Edges"}
+                        display_shaded := ViewModeButton{text: "Shaded"}
+                        display_wireframe := ViewModeButton{text: "Wireframe"}
                     }
                     feature_bar := SecondBar{
                         add_box := Button{text: "Box"}
@@ -206,6 +212,7 @@ script_mod! {
                         section_offset := TextInput{width: 90}
                         Label{text: "mm"}
                         section_flip := CheckBox{text: "Flip"}
+                        section_on_face := ModeButton{text: "On Face"}
                     }
                     Line{}
                     View{
@@ -251,6 +258,8 @@ script_mod! {
                                 param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
+                                centre_hole := Button{visible: false text: "Centre"}
+                                whole_body := CheckBox{visible: false text: "Whole body"}
                                 keep_original := CheckBox{visible: false text: "Keep Original"}
                                 suppressed := CheckBox{visible: false text: "Suppressed"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
@@ -415,6 +424,8 @@ struct State {
     section_worker: Option<Worker>,
     section_request: u64,
     pending_sections: Option<sections::Pending>,
+    hole_inputs: HashMap<ItemId, Arc<Mesh>>,
+    shown_hole_face: Option<finish::HoleFace>,
     nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
     failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
@@ -462,6 +473,8 @@ impl State {
         self.clear_measurement();
         self.section = Default::default();
         self.nested_measures.clear();
+        self.hole_inputs.clear();
+        self.shown_hole_face = None;
         self.failures.clear();
         self.preparing_stl = None;
         self.root_builds.clear();
@@ -615,6 +628,8 @@ impl Default for State {
             section_worker: None,
             section_request: 0,
             pending_sections: None,
+            hole_inputs: HashMap::new(),
+            shown_hole_face: None,
             nested_measures: HashMap::new(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
@@ -670,11 +685,12 @@ fn launch_path(mut args: impl Iterator<Item = std::ffi::OsString>) -> Option<Pat
     args.find(|arg| !arg.as_encoded_bytes().starts_with(b"--")).map(PathBuf::from)
 }
 
-fn save_path(mut path: PathBuf, from_dialog: bool) -> PathBuf {
-    if from_dialog && path.extension().is_none() {
-        path.set_extension("solid");
+fn dialog_destination(mut path: PathBuf, extension: &str) -> (PathBuf, WriteMode) {
+    if path.extension().is_none() && path.set_extension(extension) {
+        (path, WriteMode::CreateNew)
+    } else {
+        (path, WriteMode::Replace)
     }
-    path
 }
 
 #[derive(Clone, Copy)]
@@ -789,6 +805,18 @@ enum FieldExit {
 impl FieldExit {
     fn focuses_view(&self) -> bool {
         !matches!(self, Self::Blur(_))
+    }
+
+    fn finish_on_face(self, doc: &mut Document, id: ItemId, field: Field, shown: &str, face: Option<&finish::HoleFace>) -> Option<String> {
+        if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
+            if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
+                return (shown != text).then(|| match face {
+                    Some(face) => face.place(doc, id, Some((i - 2, text))),
+                    None => "The picked face is unavailable".into(),
+                });
+            }
+        }
+        self.finish(doc, id, field, shown)
     }
 
     fn finish(self, doc: &mut Document, id: ItemId, field: Field, shown: &str) -> Option<String> {
@@ -922,6 +950,9 @@ impl App {
 
     /// Only visible roots with a preview can be drawn or picked.
     fn show_scene(&mut self, cx: &mut Cx) {
+        if self.s.editor.is_some() {
+            self.s.section.picking_face = false;
+        }
         let s = &self.s;
         let bodies = s.scene_bodies();
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
@@ -947,7 +978,7 @@ impl App {
         let revision = self.s.doc.revision();
         for &(key, field, ref shown) in &self.s.shown_fields {
             let text = self.ui.text_input(cx, &[key]).text();
-            if let Some(message) = commit_field(&mut self.s.doc, id, field, shown, &text) {
+            if let Some(message) = FieldExit::Blur(text).finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
                 let changed = revision != self.s.doc.revision();
                 if changed { self.document_changed(cx); } else { self.status(cx, &message); }
                 return Some(changed);
@@ -1040,6 +1071,21 @@ impl App {
             }
         }
         if changed {
+            if self.s.shown_hole_face.is_none() {
+                if let Some((id, face)) = self.s.props_item.and_then(|id| Some((id, self.s.hole_face(id)?))) {
+                    let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
+                    let uv = face.coordinates(at);
+                    for (key, field, shown) in &mut self.s.shown_fields {
+                        if let Field::Size(i @ 2..=3) = *field {
+                            let input = self.ui.text_input(cx, &[*key]);
+                            let value = show_number(uv[i - 2]);
+                            if input.text() == *shown { input.set_text(cx, &value); }
+                            *shown = value;
+                        }
+                    }
+                    self.s.shown_hole_face = Some(face);
+                }
+            }
             // A worker can finish while someone is typing. Update only its read-only outputs.
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
             self.refresh_measure(cx);
@@ -1099,6 +1145,7 @@ impl App {
         self.ui.view(cx, ids!(props)).set_visible(cx, single.is_some());
         self.s.shown_fields.clear();
         self.s.props_item = single.as_ref().map(|item| item.id);
+        self.s.shown_hole_face = single.as_ref().and_then(|item| self.s.hole_face(item.id));
         if let Some(item) = &single {
             self.show_field(cx, ids!(name), Field::Name, item.name.clone());
             self.ui
@@ -1111,6 +1158,12 @@ impl App {
                 panel.fields
             } else {
                 let mut params = sketch_ui::params(item, None);
+                if let solid_model::Kind::Hole { at, .. } = item.kind {
+                    let uv = self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at));
+                    for (i, label) in ["X", "Y"].into_iter().enumerate() {
+                        params.push((label, uv.map(|v| show_number(v[i])).unwrap_or_default()));
+                    }
+                }
                 if let Some(axis) = features::axis_field(&self.s.doc, &item.kind) { params.push(("Axis", axis)); }
                 params
             };
@@ -1130,6 +1183,12 @@ impl App {
                 .set_visible(cx, matches!(item.kind, solid_model::Kind::Extrude { .. }));
             if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
+            }
+            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, matches!(item.kind, solid_model::Kind::Hole { .. }));
+            let whole = item.kind.whole_body().filter(|_| self.s.doc.inputs_of(item.id)[0].kind.repeatable());
+            self.ui.widget(cx, ids!(whole_body)).set_visible(cx, whole.is_some());
+            if let Some(value) = whole {
+                self.ui.check_box(cx, ids!(whole_body)).set_active(cx, value, Animate::No);
             }
             self.ui.widget(cx, ids!(keep_original))
                 .set_visible(cx, matches!(item.kind, solid_model::Kind::Mirror { .. }));
@@ -1365,15 +1424,15 @@ impl App {
         }
     }
 
-    fn export_to(&mut self, cx: &mut Cx, mut path: PathBuf, stl: export::Stl) {
+    fn export_to(&mut self, cx: &mut Cx, path: PathBuf, stl: export::Stl) {
         if path.extension().is_none() {
             if let Err(reason) = export::check_destination(&path, self.s.path.as_deref()) {
                 self.status(cx, &reason);
                 return;
             }
-            path.set_extension("stl");
         }
-        let message = stl.write(&path, self.s.path.as_deref())
+        let (path, mode) = dialog_destination(path, "stl");
+        let message = stl.write(&path, self.s.path.as_deref(), mode)
             .map(|()| format!("Exported {} to {}", stl.body_count(), path.display()))
             .unwrap_or_else(|error| error);
         self.status(cx, &message);
@@ -1381,12 +1440,16 @@ impl App {
 
     fn save(&mut self, cx: &mut Cx) {
         match self.s.path.clone() {
-            Some(path) => self.save_to(cx, save_path(path, false)),
+            Some(path) => self.save_to(cx, path),
             None => self.ask_save(cx),
         }
     }
 
     fn save_to(&mut self, cx: &mut Cx, path: PathBuf) {
+        self.write_document(cx, path, WriteMode::Replace);
+    }
+
+    fn write_document(&mut self, cx: &mut Cx, path: PathBuf, mode: WriteMode) {
         let before = self.s.doc.revision();
         let note = self.s.editor.as_mut().and_then(|e| e.drawing.save_chain(&mut self.s.doc, e.id));
         if self.s.doc.revision() != before { self.document_changed(cx); }
@@ -1396,7 +1459,7 @@ impl App {
         };
         let revision = self.s.doc.revision();
         self.start_file(cx, path, FileOperation::Save, move |_| {
-            snapshot.write().map(|()| FileResult::Saved(revision, note))
+            snapshot.write_with_mode(mode).map(|()| FileResult::Saved(revision, note))
         });
     }
 
@@ -1506,7 +1569,7 @@ impl App {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
                 self.s.confirm_discard = None;
             }
-            if let Some(status) = exit.finish(&mut self.s.doc, id, field, shown) {
+            if let Some(status) = exit.finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
                 message = Some(status);
             }
         }
@@ -1783,8 +1846,11 @@ impl MatchEvent for App {
             (ids!(tool_rotate), Command::Tool(Tool::Rotate)),
             (ids!(tool_measure), Command::Tool(Tool::Measure)),
             (ids!(view_front), Command::View(StandardView::Front)),
+            (ids!(view_back), Command::View(StandardView::Back)),
             (ids!(view_top), Command::View(StandardView::Top)),
+            (ids!(view_bottom), Command::View(StandardView::Bottom)),
             (ids!(view_right), Command::View(StandardView::Right)),
+            (ids!(view_left), Command::View(StandardView::Left)),
             (ids!(view_iso), Command::View(StandardView::Isometric)),
             (ids!(section_toggle), Command::Section),
         ] {
@@ -1813,6 +1879,15 @@ impl MatchEvent for App {
         let mut events = viewport.actions(actions).into_iter().peekable();
         while let Some(action) = events.next() {
             match action {
+                ViewportAction::Pick { .. } if self.s.section_face_pending() => {
+                    if !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
+                        self.choose_section_face(cx, None);
+                    }
+                }
+                ViewportAction::PickPart { body, part, .. } if self.s.section_face_pending() => {
+                    self.choose_section_face(cx, Some((body, part)));
+                }
+                ViewportAction::SectionMoved { by } => self.move_section(cx, by),
                 ViewportAction::PickPart { body, part, point, .. } if self.s.measuring() => {
                     self.measure_click(cx, measurement::Hit { body, point, part: Some(part) });
                 }
@@ -1924,6 +1999,22 @@ impl MatchEvent for App {
                 }
             }
         }
+        if clicked(&self.ui, cx, ids!(centre_hole)) {
+            if let Some(id) = self.s.props_item {
+                let message = self.s.shown_hole_face.as_ref().map_or_else(
+                    || "The picked face is unavailable".into(), |f| f.place(&mut self.s.doc, id, None));
+                self.s.confirm_discard = None;
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
+        }
+        if let (Some(id), Some(value)) = (self.s.props_item, self.ui.check_box(cx, ids!(whole_body)).changed(actions)) {
+            if self.s.doc.set_whole_body(id, value) {
+                self.s.confirm_discard = None;
+                self.status(cx, if value { "Copying the whole body" } else { "Repeating the feature on its body" });
+                self.document_changed(cx);
+            }
+        }
         if let (Some(id), Some(keep)) = (self.s.props_item, self.ui.check_box(cx, ids!(keep_original)).changed(actions)) {
             if let Some(message) = patterns::set_keep_original(&mut self.s.doc, id, keep) {
                 self.s.confirm_discard = None;
@@ -1970,7 +2061,8 @@ impl MatchEvent for App {
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(stl))) => self.export_to(cx, path.clone(), stl),
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => {
                     if self.commit_reply_field(cx) != Some(false) {
-                        self.save_to(cx, save_path(path.clone(), true));
+                        let (destination, mode) = dialog_destination(path.clone(), "solid");
+                        self.write_document(cx, destination, mode);
                     } else {
                         self.waiting_for_field = Some((Command::SaveAs, self.s.doc.revision(), self.s.selection.clone()));
                     }
@@ -2012,6 +2104,10 @@ impl AppMain for App {
             }
             let chord = key.key_code == KeyCode::KeyA && (key.modifiers.logo || key.modifiers.control || key.modifiers.alt);
             if !chord && !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code, key.modifiers.alt) {
+                return;
+            }
+            if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.section_face_pending() {
+                self.cancel_section_face(cx);
                 return;
             }
             if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.measuring() {
@@ -2066,6 +2162,24 @@ mod tests {
             App::script_from_value(vm, value)
         });
         (cx, app)
+    }
+
+    #[test]
+    fn back_bottom_and_left_are_available_on_the_standard_view_toolbar() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        for (id, name) in [
+            (ids!(view_back), "Back"),
+            (ids!(view_bottom), "Bottom"),
+            (ids!(view_left), "Left"),
+        ] {
+            let button = app.ui.button(&cx, id);
+            assert_eq!(button.text(), name);
+            let actions = cx.capture_actions(|cx| {
+                cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default()));
+            });
+            app.handle_actions(&mut cx, &actions);
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("{name} view"));
+        }
     }
 
     #[test]
@@ -2516,7 +2630,7 @@ mod tests {
         };
         assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
             "New", "Open", "Save", "Save As", "Export STL", "Undo", "Redo",
-            "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Top", "Right", "Iso", "Section",
+            "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Section",
             "Shaded Edges", "Shaded", "Wireframe",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(feature_bar))), [
@@ -2627,10 +2741,9 @@ mod tests {
     #[test]
     fn only_a_dialog_name_without_an_extension_gets_a_suffix() {
         let path = PathBuf::from("bracket");
-        assert_eq!(save_path(path.clone(), false), path);
-        assert_eq!(save_path(path.clone(), true), PathBuf::from("bracket.solid"));
+        assert_eq!(dialog_destination(path.clone(), "solid").0, PathBuf::from("bracket.solid"));
         let path = PathBuf::from("bracket.part");
-        assert_eq!(save_path(path.clone(), true), path);
+        assert_eq!(dialog_destination(path.clone(), "solid").0, path);
     }
 
     #[test]

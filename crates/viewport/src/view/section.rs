@@ -207,10 +207,13 @@ impl State {
 
     pub(super) fn sync_sections(&mut self, cx: &mut Cx) {
         let Some(section) = self.section else {
+            self.section_center = None;
             self.sections.clear();
             return;
         };
         let mut old = std::mem::take(&mut self.sections);
+        let mut low = [f64::INFINITY; 3];
+        let mut high = [f64::NEG_INFINITY; 3];
         for shown in &self.shown {
             let body = &shown.body;
             let plane = section.local(&body.matrix);
@@ -243,11 +246,56 @@ impl State {
                     outline,
                 }
             });
+            for point in data.triangles.iter().flatten() {
+                let world = apply(&body.matrix, *point);
+                for i in 0..3 {
+                    low[i] = low[i].min(world[i]);
+                    high[i] = high[i].max(world[i]);
+                }
+            }
             self.sections.insert(body.id, data);
         }
+        let middle = if low[0].is_finite() {
+            Some(scale(add(low, high), 0.5))
+        } else {
+            selection_pivot(self.shown.iter().map(|s| &s.body))
+        };
+        let normal = normalize(section.normal);
+        self.section_center = middle.map(|p| sub(p, scale(normal, dot(sub(p, section.point), normal))));
+    }
+
+    fn section_handle(&self) -> Option<(V3, V3, f64)> {
+        let pivot = self.section_center?;
+        let size = self.handle_size(pivot);
+        let normal = normalize(self.section?.normal);
+        self.handle_visible(Handle::Section, pivot, size).then_some((pivot, normal, size))
+    }
+
+    pub(super) fn section_handle_at(&self, abs: Vec2d) -> bool {
+        let Some((pivot, normal, size)) = self.section_handle() else { return false };
+        let point = |fraction| self.to_window(add(pivot, scale(normal, size * fraction)));
+        point(0.12).zip(point(1.0))
+            .and_then(|(a, b)| self.segment_hit_distance([abs.x, abs.y], a, b))
+            .is_some_and(|distance| distance < HANDLE_REACH)
+    }
+
+    pub(super) fn start_section_drag(&self, at: Vec2d) -> Drag {
+        let Some((pivot, normal, size)) = self.section_handle() else { return Drag::None };
+        let (o, d) = self.ray_at(at);
+        let tip = add(pivot, scale(normal, size));
+        let projected = self.to_window(pivot).zip(self.to_window(tip));
+        // The cone tip is still a grip when projected end-on. In that view drag up or down.
+        let last = projected.filter(|(a, b)| (a[0] - b[0]).hypot(a[1] - b[1]) >= 12.0)
+            .and_then(|_| line_param_nearest_ray(pivot, normal, o, d));
+        Drag::MoveSection { pivot, normal, last }
     }
 
     pub(super) fn change_section(&mut self, cx: &mut Cx, section: Option<Section>) {
+        if section.map(|s| s.normal) != self.section.map(|s| s.normal)
+            && matches!(self.drag, Drag::MoveSection { .. } | Drag::Pressed { handle: Some(Handle::Section), .. })
+        {
+            self.drag = Drag::None;
+        }
         self.section = section;
         self.sync_sections(cx);
         self.refresh_hover = true;
@@ -269,6 +317,18 @@ impl State {
 }
 
 impl SolidViewport {
+    pub(super) fn draw_section_handle(&mut self, cx: &mut Cx2d) {
+        let Some((pivot, normal, size)) = self.state.section_handle() else { return };
+        let Some(arrow) = &self.state.arrow else { return };
+        let lit = self.state.hover_handle == Some(Handle::Section)
+            || matches!(self.state.drag, Drag::MoveSection { .. });
+        self.draw_body.model = to_mat4(&arrow_matrix(normal, pivot, size));
+        self.draw_body.color = if lit { vec4(0.05, 0.74, 0.75, 1.) } else { vec4(0.04, 0.53, 0.57, 1.) };
+        self.draw_body.tint = Vec4f::default();
+        self.draw_body.tune = vec4(HANDLE_DEPTH_SCALE, 1.0, 0.0, 0.0);
+        self.draw_body.draw(cx, arrow);
+    }
+
     /// Set a world-space section. Passing None shows the entire scene again.
     pub fn set_section(&mut self, cx: &mut Cx, section: Option<Section>) {
         if self.state.section != section {

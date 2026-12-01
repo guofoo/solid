@@ -10,3 +10,9 @@ solid-engine = { workspace = true }
 solid-model = { workspace = true }
 solid-viewport = { workspace = true }
 makepad-widgets = { workspace = true }
+
+# Linked into the manual macOS dialog check only (demos/manual/dialogs.sh).
+[[example]]
+name = "dialog_reply"
+path = "../demos/manual/dialog_reply.rs"
+crate-type = ["rlib"]

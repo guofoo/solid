@@ -3,9 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-01): v0.1 to v0.5 and v0.7 to v0.10 are done and tagged, with fix releases up to
+**Status (2026-12-01): v0.1 to v0.5 and v0.7 to v0.12 are done and tagged, with fix releases up to
 v0.10.6. The owner approved the restored kernel for v0.6 and the "first feedback" list. In work,
-side by side: v0.6 "Exact", v0.11 and v0.12.**
+side by side: v0.6 "Exact" and the toolbar icons.**
 
 ## How this roadmap works
 
@@ -172,15 +172,9 @@ Timebox: 1 day. Done on 2026-12-01. `demos/v0.10.sh` plays the demo below and ch
 Demo script: a bent handle swept from a circle; a funnel lofted from a square to a circle; a
 tapered boss; a dimension of the path changed and the handle following.
 
-## Next
-
-The "first feedback" list (what two engineers looked for and did not find when they used v0.10
-by hand as a SolidWorks user would), approved by the owner and cut into small versions
-(decision N-036). v0.6 is built beside them.
-
 ### v0.11 "Repeat and place"
 
-Timebox: half a day.
+Timebox: half a day. Done on 2026-12-01. `demos/v0.11.sh` plays the demo below and checks it.
 
 - Pattern or mirror a hole or a cut, not only a body.
 - A Hole at a typed position on its face, or centred on the face; move it afterwards.
@@ -192,7 +186,7 @@ rectangle with all four corners rounded by one radius, changed once.
 
 ### v0.12 "Views and dimensions"
 
-Timebox: half a day.
+Timebox: half a day. Done on 2026-12-01. `demos/v0.12.sh` plays the demo below and checks it.
 
 - The sketch view without perspective, so a body under the sketch lines up with it.
 - Back, Bottom and Left views.
@@ -203,6 +197,12 @@ Timebox: half a day.
 Demo script: a sketch on the top face of a plate with a hole, its circle exactly over the hole;
 the sketch's dimensions with their lines and arrows; the six views; the section plane dragged
 through the part; the height of a boss measured from a point on it to the plate's face.
+
+## Next
+
+The "first feedback" list (what two engineers looked for and did not find when they used v0.10
+by hand as a SolidWorks user would), approved by the owner and cut into small versions
+(decision N-036). v0.6 is built beside them.
 
 ### v0.6 "Exact": exact geometry
 

@@ -21,7 +21,7 @@ mod edges;
 
 impl State {
     pub(super) fn parts_active(&self) -> bool {
-        self.part_picking && self.tool == Tool::Select && self.sketch.is_none()
+        self.sketch.is_none() && (self.face_only_picking || self.part_picking && self.tool == Tool::Select)
     }
 
     pub(super) fn pointer_target(&self, abs: Vec2d) -> (Option<u64>, Option<PartHit>) {
@@ -35,7 +35,8 @@ impl State {
         if !self.parts_active() || surface.is_some_and(|h| h.triangle.is_none()) {
             return (surface, None);
         }
-        let part = self.edge_at(abs).or_else(|| {
+        let edge = if self.face_only_picking { None } else { self.edge_at(abs) };
+        let part = edge.or_else(|| {
             let hit = surface?;
             let triangle = hit.triangle?;
             let body = hit.body;
@@ -58,7 +59,7 @@ impl State {
         let inside = self.rect.contains(abs);
         self.hover_pointer = inside.then_some(abs);
         let handle = if inside { self.handle_at(abs) } else { None };
-        let (surface, part) = if !inside || handle.is_some() || self.sketch.is_some() {
+        let (surface, part) = if !inside || matches!(handle, Some(Handle::Arrow(_) | Handle::Ring(_))) || self.sketch.is_some() {
             (None, None)
         } else {
             self.pointer_hits(abs)
@@ -234,6 +235,17 @@ impl SolidViewport {
         }
     }
 
+    /// Prefer the surface face and suspend tool handles while a face is requested.
+    fn set_face_only_picking(&mut self, cx: &mut Cx, on: bool) {
+        if self.state.face_only_picking != on {
+            self.end_press(cx);
+            self.state.face_only_picking = on;
+            self.state.refresh_hover = true;
+            self.state.overlays_dirty = true;
+            self.area.redraw(cx);
+        }
+    }
+
     /// Replaces the app-owned picked parts, retained across tool and scene changes.
     pub fn set_picked_parts(&mut self, cx: &mut Cx, parts: Vec<(u64, Part)>) {
         if self.state.picked_parts != parts {
@@ -307,3 +319,11 @@ impl SolidViewportRef {
 
 #[cfg(test)]
 mod tests;
+
+impl SolidViewportRef {
+    pub fn set_face_only_picking(&self, cx: &mut Cx, on: bool) {
+        if let Some(mut view) = self.borrow_mut() {
+            view.set_face_only_picking(cx, on);
+        }
+    }
+}
