@@ -59,8 +59,13 @@ pub(super) fn angular([a, b]: Segment, [c, d]: Segment, label: P2, directed_degr
     let v = v.map(|x| x / lv);
     let det = cross(u, v);
     let turn = det.atan2(dot(u, v));
-    let sweep = directed_degrees.map_or(turn, f64::to_radians);
-    if sweep.abs() <= 1e-9 || (TAU - sweep).abs() <= 1e-9 {
+    let sweep = directed_degrees.map_or(turn, |degrees| {
+        // Full revolutions retrace one circle. Keep its ink and the final partial
+        // revolution without allocating strokes proportional to the typed value.
+        let visible = if degrees.abs() >= 360. { 360.0_f64.copysign(degrees) + degrees % 360. } else { degrees };
+        visible.to_radians()
+    });
+    if sweep.abs() <= 1e-9 {
         return Vec::new();
     }
     let extent = lu.min(lv);
@@ -148,5 +153,18 @@ mod tests {
     fn the_arc_for_two_separate_directed_lines_can_show_a_reflex_turn() {
         let arc = angular([[0., 0.], [10., 0.]], [[2., 3.], [2., -7.]], [2., 1.], Some(270.));
         assert!(arc.len() > 24 + 4);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn multiple_directed_turns_share_the_same_circle_and_finish_at_the_stored_angle() {
+    for degrees in [360., -360., 3690., -3690.] {
+        let strokes = angular([[0.,0.],[10.,0.]], [[0.,0.],[0.,10.]], [3.,3.], Some(degrees));
+        assert!((52..=100).contains(&strokes.len()), "{degrees}: {} strokes", strokes.len());
+        let radius = length(strokes[0][0]);
+        let angle = degrees.to_radians();
+        let end = strokes[strokes.len()-5][1];
+        assert!(length(sub(end, [radius*angle.cos(), radius*angle.sin()])) < 1e-8);
     }
 }
