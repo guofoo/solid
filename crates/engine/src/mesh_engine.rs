@@ -94,8 +94,13 @@ impl MeshEngine {
     fn build_named(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         let mut prepared = solid.clone();
         let mut bindings = crate::bindings::Bindings::default();
-        bindings.prepare(&mut prepared, &[], &mut |source| self.exact_mesh(source, stop))?;
-        let result = match self.exact_mesh(&prepared, stop)? {
+        let deadline=std::time::Instant::now()+std::time::Duration::from_secs(5);
+        let mut exact = |s: &Solid| {
+            let result=self.exact_mesh(s,&||stop() || std::time::Instant::now()>=deadline);
+            if std::time::Instant::now()>=deadline && !stop() {Ok(None)} else {result}
+        };
+        bindings.prepare(&mut prepared, &[], &mut exact)?;
+        let result = match exact(&prepared)? {
             Some(mesh) => mesh,
             None => self.build_preview(&prepared,stop)?,
         };
@@ -107,7 +112,7 @@ impl MeshEngine {
 
     pub(crate) fn refine(&mut self, solid: &Solid, preview: Result<Arc<Mesh>,BuildError>, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_|std::time::Instant::now());
-        if self.exact.is_some() && solid.has_saved_pick() {
+        if self.exact.is_some() && solid.needs_pick_resolution() {
             let mesh=self.build_named(solid,stop)?;
             trace(&mesh,started);
             return Ok(mesh);
@@ -151,7 +156,7 @@ impl Engine for MeshEngine {
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
-        if self.exact.is_some() && solid.has_saved_pick() {
+        if self.exact.is_some() && solid.needs_pick_resolution() {
             let mesh=self.build_named(solid,stop)?;
             trace(&mesh,started);
             return Ok(mesh);

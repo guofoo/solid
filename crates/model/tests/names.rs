@@ -5,7 +5,9 @@ use solid_model::{Document, ShapeKind};
 fn a_saved_named_edge_reopens_and_its_duplicate_belongs_to_the_copy() {
     let mut d = Document::new();
     let plate = d.add(ShapeKind::Box);
-    let mesh = MeshEngine::new().build(&d.tagged_solid_of(plate).unwrap()).unwrap();
+    let mesh = MeshEngine::new()
+        .build(&d.tagged_solid_of(plate).unwrap())
+        .unwrap();
     let name = mesh.edge_names[0].clone().unwrap();
     let edge = mesh.edge_info[0].middle;
     let finish = d.fillet(plate, 1., vec![edge]).unwrap();
@@ -18,27 +20,126 @@ fn a_saved_named_edge_reopens_and_its_duplicate_belongs_to_the_copy() {
     let source = opened.inputs_of(copy)[0].id;
     let copy_name = opened.item(copy).unwrap().pick_names[0].as_ref().unwrap();
     assert!(copy_name.faces.iter().all(|f| f.item == source));
-    assert!(MeshEngine::new().build(&opened.solid_of(copy).unwrap()).unwrap().exact);
+    assert!(
+        MeshEngine::new()
+            .build(&opened.solid_of(copy).unwrap())
+            .unwrap()
+            .exact
+    );
 }
 
 #[test]
 fn removing_the_outline_that_owned_a_named_line_never_moves_the_fillet_to_the_remaining_plate() {
-    use solid_engine::{Outline,Plane};
-    let mut doc=Document::new();
-    let sk=doc.add_sketch(Plane::Xz);
-    let rect=|x| Outline::Rect{center:[x,0.],size:[60.,40.]};
-    let first=doc.sketch_add(sk,rect(0.)).unwrap();
-    doc.sketch_add(sk,rect(100.)).unwrap();
-    let base=doc.extrude(sk,10.).unwrap();
-    let mut engine=MeshEngine::new();
-    let mesh=engine.build(&doc.tagged_solid_of(base).unwrap()).unwrap();
-    let edge=mesh.edge_at([30.,10.,0.]).unwrap() as usize;
-    let name=mesh.edge_names[edge].clone().expect("the sketch line has its own identity");
+    use solid_engine::{Outline, Plane};
+    let mut doc = Document::new();
+    let sk = doc.add_sketch(Plane::Xz);
+    let rect = |x| Outline::Rect {
+        center: [x, 0.],
+        size: [60., 40.],
+    };
+    let first = doc.sketch_add(sk, rect(0.)).unwrap();
+    doc.sketch_add(sk, rect(100.)).unwrap();
+    let base = doc.extrude(sk, 10.).unwrap();
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&doc.tagged_solid_of(base).unwrap()).unwrap();
+    let edge = mesh.edge_at([30., 10., 0.]).unwrap() as usize;
+    let name = mesh.edge_names[edge]
+        .clone()
+        .expect("the sketch line has its own identity");
     assert!(name.description.contains("Line "));
-    let f=doc.fillet(base,1.,vec![mesh.edge_info[edge].middle]).unwrap();
-    doc.set_pick_names(f,vec![Some(name.clone())]);
+    let f = doc
+        .fillet(base, 1., vec![mesh.edge_info[edge].middle])
+        .unwrap();
+    doc.set_pick_names(f, vec![Some(name.clone())]);
     assert!(engine.build(&doc.solid_of(f).unwrap()).unwrap().exact);
-    assert!(doc.sketch_remove(sk,first));
-    let err=engine.build(&doc.solid_of(f).unwrap()).unwrap_err();
-    assert!(err.message.contains(&name.description) && err.message.contains("is gone"),"{err}");
+    assert!(doc.sketch_remove(sk, first));
+    let err = engine.build(&doc.solid_of(f).unwrap()).unwrap_err();
+    assert!(
+        err.message.contains(&name.description) && err.message.contains("is gone"),
+        "{err}"
+    );
+}
+
+#[test]
+fn a_missing_face_uses_the_current_name_of_its_owner_after_a_rename() {
+    use solid_engine::{Outline, Plane};
+    let mut d = Document::new();
+    let sk = d.add_sketch(Plane::Xz);
+    let rect = |x| Outline::Rect {
+        center: [x, 0.],
+        size: [60., 40.],
+    };
+    let first = d.sketch_add(sk, rect(0.)).unwrap();
+    d.sketch_add(sk, rect(100.)).unwrap();
+    let base = d.extrude(sk, 10.).unwrap();
+    let mut e = MeshEngine::new();
+    let m = e.build(&d.tagged_solid_of(base).unwrap()).unwrap();
+    let i = m.edge_at([30., 10., 0.]).unwrap() as usize;
+    let f = d.fillet(base, 1., vec![m.edge_info[i].middle]).unwrap();
+    d.set_pick_names(f, vec![m.edge_names[i].clone()]);
+    d.rename(base, "Bearing seat");
+    d.sketch_remove(sk, first);
+    let message = e.build(&d.solid_of(f).unwrap()).unwrap_err().message;
+    assert!(
+        message.contains("Bearing seat")
+            && message.contains("Line ")
+            && !message.contains("Extrude 1"),
+        "{message}"
+    );
+}
+
+#[test]
+fn repeating_a_named_hole_carries_its_new_face_location_to_every_copy() {
+    use solid_engine::{FacePick, Solid};
+    use solid_model::{Axis, PatternKind, Shape};
+    let mut d = Document::new();
+    let b = d.add(ShapeKind::Box);
+    d.set_shape(
+        b,
+        Shape::Box {
+            width: 80.,
+            height: 10.,
+            depth: 40.,
+        },
+    );
+    d.set_position(b, [0.; 3]);
+    let at = FacePick {
+        point: [-10., 5., 0.],
+        normal: [0., 1., 0.],
+    };
+    let mut tag = d.new_feature_tag("Hole");
+    tag.capture = true;
+    let mut engine = MeshEngine::new();
+    let m = engine
+        .build(
+            &Solid::Hole {
+                solid: Box::new(d.tagged_solid_of(b).unwrap()),
+                at,
+                diameter: 4.,
+                depth: None,
+            }
+            .tagged(tag),
+        )
+        .unwrap();
+    let h = d.hole(b, 4., None, at).unwrap();
+    d.set_pick_names(h, m.captured.clone());
+    let row = d
+        .pattern(
+            h,
+            PatternKind::Linear {
+                axis: Axis::X,
+                spacing: 12.,
+                count: 2,
+            },
+        )
+        .unwrap();
+    d.set_position(b, [25., 0., 0.]);
+    let changed = engine.build(&d.solid_of(row).unwrap()).unwrap();
+    let hole = std::f64::consts::PI * 4. * 10.;
+    let expected = (32000. * 25. - hole * (15. + 27.)) / (32000. - 2. * hole);
+    assert!(
+        (changed.centre[0] - expected).abs() < 1e-6,
+        "{:?} vs {expected}",
+        changed.centre
+    );
 }

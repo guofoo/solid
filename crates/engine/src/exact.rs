@@ -41,15 +41,11 @@ impl Exact {
         let worker = &self.worker;
         let mut graph = graph::Graph::new();
         let mut origins = names::Origins::default();
-        let (plain, tag) = match solid {
-            Solid::Tagged { solid, tag } => (solid.as_ref(), Some(tag)),
-            _ => (solid, None),
-        };
-        let round = round::Round::identify(plain);
+        let round = round::Round::identify(solid);
         let root = match &round {
             Some(primitive) => {
                 let id = primitive.node(&mut graph)?;
-                if let Some(tag) = tag { origins.claim(&graph, 0, tag); }
+                if let Some(tag) = &primitive.tag { origins.claim(&graph, 0, tag); }
                 id
             }
             None => recipe::lower(&mut graph, worker, solid, stop, 0, &mut origins)?,
@@ -62,7 +58,7 @@ impl Exact {
         let steps = graph::eval::brep_steps(&graph, root);
         let properties = worker.display_properties(steps.clone(), stop)?;
         check_cancelled(stop)?;
-        let source = match round {
+        let source = match &round {
             Some(primitive) => Arc::new(primitive.mesh(&properties.faces)?),
             None => worker.mesh(steps.clone(), recipe::CHORD, Some(stop))?,
         };
@@ -93,10 +89,11 @@ impl Exact {
         }
         mesh.min = lo.map(|v| v as f32);
         mesh.max = hi.map(|v| v as f32);
-        let named_faces = if origins.tags.is_empty() { HashMap::new() } else {
+        let named_faces = if let Some(round)=&round { round.names(&properties.faces) } else if origins.tags.is_empty() { HashMap::new() } else {
             let (_, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
             origins.faces(&faces)
         };
+        mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
         let mut ids = HashMap::new();
         for face in properties.faces {
             mesh.face_names.push(named_faces.get(&face.id).cloned());
@@ -130,6 +127,7 @@ impl Exact {
         if found.contains(&false) {
             return Err(BuildError::new("An exact face has no triangles."));
         }
+        let ends=names::EndFaces::new(&properties.edges,&named_faces);
         for chain in chains::chains(&properties.edges, stop)? {
             let id = mesh.edge_info.len() as u32;
             for ends in chain.points.windows(2) {
@@ -137,7 +135,7 @@ impl Exact {
                     .push([ends[0], ends[1]].map(|p| p.map(|v| v as f32)));
                 mesh.edge_of.push(id);
             }
-            mesh.edge_names.push(names::Origins::edge(&chain, &named_faces));
+            mesh.edge_names.push(ends.name(&chain, &named_faces));
             mesh.edge_info.push(chain.info);
         }
         mesh.volume = volume;

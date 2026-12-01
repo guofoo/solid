@@ -166,7 +166,7 @@ fn preview_loop(shared: Arc<Shared>, mut exact: bool) {
             if stop() {
                 break;
             }
-            let preview = if exact && solid.has_saved_pick() {
+            let preview = if exact && solid.needs_pick_resolution() {
                 let hints = shared.state.lock().unwrap().hints.get(id).cloned().unwrap_or_default();
                 let mut recipe = solid.clone();
                 let mut bindings = crate::bindings::Bindings::default();

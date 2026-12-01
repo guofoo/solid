@@ -9,6 +9,7 @@ use makepad_csg_mesh::TriMesh;
 pub(super) struct Round {
     op: BrepOp,
     placements: Vec<(P3, P3)>,
+    pub tag: Option<crate::NodeTag>,
 }
 
 fn valid(v: f64) -> bool {
@@ -18,17 +19,22 @@ fn valid(v: f64) -> bool {
 impl Round {
     pub fn identify(mut solid: &Solid) -> Option<Self> {
         let mut placements = Vec::new();
-        while let Solid::Placed {
-            solid: inner,
-            position,
-            rotation,
-        } = solid
-        {
-            if placements.len() >= 64 || !position.iter().chain(rotation).all(|v| v.is_finite()) {
-                return None;
+        let mut tag = None;
+        loop {
+            match solid {
+                Solid::Tagged {tag: owner, solid: inner} => {
+                    tag=Some((**owner).clone());
+                    solid=inner;
+                }
+                Solid::Placed {solid: inner,position,rotation} => {
+                    if placements.len() >= 64 || !position.iter().chain(rotation).all(|v|v.is_finite()) {
+                        return None;
+                    }
+                    placements.push((*position,*rotation));
+                    solid=inner;
+                }
+                _ => break,
             }
-            placements.push((*position, *rotation));
-            solid = inner;
         }
         placements.reverse();
         let op = match *solid {
@@ -49,7 +55,7 @@ impl Round {
             }
             _ => return None,
         };
-        Some(Self { op, placements })
+        Some(Self { op, placements, tag })
     }
 
     pub fn node(&self, g: &mut Graph) -> Result<NodeId, BuildError> {
@@ -58,6 +64,26 @@ impl Round {
             node = super::recipe::placed(g, node, at, rotate, [1.; 3])?;
         }
         Ok(node)
+    }
+
+    /// The regular primitive mesh uses these same exact cap normals to tag its triangles.
+    pub fn names(&self, faces: &[BrepEntity]) -> std::collections::HashMap<u32,crate::PickName> {
+        let Some(tag)=&self.tag else {return Default::default()};
+        let mut up=[0.,1.,0.];
+        for &(at,r) in &self.placements {
+            up=placement_matrix(at,r).map(|m|crate::display::dot([m[0],m[1],m[2]],up));
+        }
+        faces.iter().map(|f| {
+            let role=match f.normal {
+                Some(n) if crate::display::dot(up,n)>0.99999 => "top",
+                Some(n) if crate::display::dot(up,n)< -0.99999 => "bottom",
+                _ => "wall",
+            };
+            let face=crate::SurfaceName {item:tag.item,role:role.into(),curve:None,parents:vec![]};
+            let mut name=crate::PickName::new(vec![face],format!("the {role} of {}",tag.label));
+            name.curve_labels.push(None);
+            (f.id,name)
+        }).collect()
     }
 
     pub fn mesh(&self, faces: &[BrepEntity]) -> Result<TriMesh, BuildError> {

@@ -199,7 +199,9 @@ impl State {
 
     fn record_failure(&mut self, id: ItemId, error: solid_engine::BuildError) -> Option<String> {
         let item = self.doc.item(id)?;
-        let message = format!("{} could not be built: {}", item.name, error.message);
+        let message = if error.message.strip_prefix(&item.name).is_some_and(|s|s.starts_with(": ")) {
+            error.message.clone()
+        } else { format!("{} could not be built: {}", item.name, error.message) };
         let previous = self.failures.insert(id, error.message.clone());
         (previous.as_ref() != Some(&error.message)).then_some(message)
     }

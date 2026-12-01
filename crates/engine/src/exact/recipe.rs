@@ -57,6 +57,11 @@ pub(super) fn lower(
     let valid = |x: f64| (1e-7..=1e5).contains(&x);
     match *solid {
         Solid::Tagged { solid: ref inner, ref tag } => {
+            match unplaced(inner) {
+                Solid::Hole {..} | Solid::Holes {..} => {origins.holes.insert(tag.item);}
+                Solid::DraftedExtrude {..} => {origins.drafts.insert(tag.item);}
+                _ => {}
+            }
             let first = graph.len();
             let result = lower(graph, worker, inner, stop, depth, origins)?;
             origins.claim(graph, first, tag);

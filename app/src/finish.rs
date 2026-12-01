@@ -245,6 +245,12 @@ impl State {
         };
         let mut tag = self.doc.new_feature_tag(label);
         tag.capture = !self.picks.is_empty();
+        if let Some(mesh) = self.bodies.get(&body).map(|b| &b.mesh).filter(|m|m.exact) {
+            tag.picks=self.picks.iter().map(|p|match p.part {
+                Part::Face(i)=>mesh.face_names.get(i as usize).cloned().flatten(),
+                Part::Edge(i)=>mesh.edge_names.get(i as usize).cloned().flatten(),
+            }).collect();
+        }
         let solid = modifier.solid(source).tagged(tag);
         self.modifier_request += 1;
         self.pending_modifier = Some(PendingModifier {

@@ -171,7 +171,24 @@ impl Kind {
     fn repeat_feature(&self, input: &Item, source: Solid) -> Option<Solid> {
         if input.suppressed { return Some(input.place(source)); }
         match source {
-            Solid::Tagged { solid, tag } => Some(self.repeat_feature(input, *solid)?.tagged(*tag)),
+            Solid::Tagged { solid, mut tag } => {
+                let repeated=self.repeat_feature(input,*solid)?;
+                if !tag.picks.is_empty() && matches!(repeated,Solid::Holes{..}) {
+                    let rotation=|r| placement_matrix([0.;3],r).map(|[x,y,z,_]|[x,y,z]);
+                    match *self {
+                        Self::Pattern {pattern,..} => tag.set_copy_axes((0..pattern.count()).map(|i| rotation(pattern.step().placement(i).1))),
+                        Self::Mirror {plane,keep,..} => {
+                            let axis=match plane { Plane3::Yz=>0,Plane3::Xz=>1,Plane3::Xy=>2 };
+                            let same=rotation([0.;3]);
+                            let mut image=same;
+                            image[axis][axis]= -1.;
+                            tag.set_copy_axes(keep.then_some(same).into_iter().chain([image]));
+                        }
+                        _ => return None,
+                    }
+                }
+                Some(repeated.tagged(*tag))
+            }
             Solid::Boolean { mode, a, tools } => Some(Solid::Boolean {
                 mode, a: Box::new(input.place(*a)),
                 tools: tools.into_iter().map(|tool| self.modified_solid(Box::new(input.place(tool))))

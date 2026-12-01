@@ -166,6 +166,8 @@ pub struct FaceInfo {
 pub struct Mesh {
     /// True when this entire recipe was evaluated by the exact kernel.
     pub exact: bool,
+    /// Origin tag of a fully attributed root, for reusing a command result in the scene.
+    pub named_root: Option<u64>,
     pub face_names: Vec<Option<PickName>>,
     pub edge_names: Vec<Option<PickName>>,
     pub captured: Vec<Option<PickName>>,

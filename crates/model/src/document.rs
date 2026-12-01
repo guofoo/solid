@@ -324,6 +324,27 @@ impl Document {
         if names.iter().any(Option::is_some) { self.change(id, |i| i.pick_names = names); }
     }
 
+    fn describe_pick(&self, pick: &mut solid_engine::PickName) {
+        let words = pick.faces.iter().enumerate().map(|(i,f)| {
+            let owner=self.item(f.item)?;
+            let mut text=format!("the {} of {}", f.role, owner.name);
+            if let Some(curve)=f.curve {
+                let label=match owner.kind {
+                    Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Sweep {profile:sketch,..} =>
+                        self.item(sketch).and_then(Item::sketch).and_then(|s| s.curve_name(curve)),
+                    _ => None,
+                }.or_else(||pick.curve_labels.get(i)?.clone()).unwrap_or_else(||format!("Curve {curve}"));
+                text.push_str(&format!(" along {label}"));
+            }
+            Some(text)
+        }).collect::<Option<Vec<_>>>();
+        match words.as_deref() {
+            Some([a]) => pick.description.clone_from(a),
+            Some([a,b]) => pick.description=format!("the edge between {a} and {b}"),
+            _ => {}
+        }
+    }
+
     fn recipe_of(&self, id: ItemId, request_tags: bool) -> Option<Solid> {
         let root = self.item(id)?;
         let mut pending = vec![root];
@@ -363,6 +384,7 @@ impl Document {
                     let input = self.item(*source)?;
                     if !item.suppressed && item.kind.whole_body().is_some() {
                         let solid = item.kind.repeated_solid(input, built.remove(source)?)?;
+                        let solid = if tagged {solid.tagged(solid_engine::NodeTag::new(item.id,&item.name))} else {solid};
                         built.insert(item.id, solid);
                         continue;
                     }
@@ -388,8 +410,13 @@ impl Document {
             let solid = if tagged && !item.suppressed {
                 let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
                 tag.picks.clone_from(&item.pick_names);
-                if let Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } = item.kind {
-                    let s = self.item(sketch)?.sketch()?;
+                for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }
+                let section = match &item.kind {
+                    Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Sweep {profile:sketch,..} => Some(*sketch),
+                    Kind::Loft {sections} => sections.first().copied(),
+                    _ => None,
+                };
+                if let Some(s) = section.and_then(|id| self.item(id)?.sketch()) {
                     tag.loops = s.outlines.iter().map(|(_,curves)| curves.iter().map(|&id|
                         (id, s.curve_name(id).unwrap_or_else(|| format!("Curve {id}")))).collect()).collect();
                     if let [single] = tag.loops.as_slice() { tag.curves.clone_from(single); }
@@ -567,9 +594,19 @@ impl Document {
             fn remap(f: &mut solid_engine::SurfaceName, ids: &HashMap<ItemId,ItemId>) {
                 if let Some(&new) = ids.get(&f.item) { f.item = new; }
                 for p in &mut f.parents { remap(p, ids); }
+                f.parents.sort();
             }
             for n in copy.pick_names.iter_mut().flatten() {
                 for f in &mut n.faces { remap(f, &assigned); }
+                for end in &mut n.ends {
+                    for f in end.iter_mut() { remap(f,&assigned); }
+                    end.sort();
+                }
+                n.ends.sort();
+                if n.faces.len()==2 && n.faces[1]<n.faces[0] {
+                    n.faces.swap(0,1);
+                    if n.curve_labels.len()==2 { n.curve_labels.swap(0,1); }
+                }
             }
             copy.id = *next_id;
             *next_id = copy.id.saturating_add(1);

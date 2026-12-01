@@ -6,8 +6,10 @@ use std::collections::{HashMap, HashSet};
 
 #[derive(Default)]
 pub(super) struct Origins {
-    claimed: HashSet<usize>,
-    pub contours: HashMap<usize,usize>,
+    nodes: HashMap<usize, NodeTag>,
+    pub holes: HashSet<u64>,
+    pub drafts: HashSet<u64>,
+    pub contours: HashMap<usize, usize>,
     owners: HashMap<g::Key, Option<NodeTag>>,
     pub tags: Vec<NodeTag>,
 }
@@ -16,24 +18,58 @@ impl Origins {
     pub fn claim(&mut self, graph: &Graph, first: usize, tag: &NodeTag) {
         self.tags.push(tag.clone());
         for i in first..graph.len() {
-            if self.claimed.insert(i) {
-                let mut tag = tag.clone();
+            if !self.nodes.contains_key(&i) {
+                // The facade also names moved generator faces at their placement step.
+                // Its alias belongs to the moved input, including when its geometry key
+                // is shared with another document item in this combination.
+                let mut tag = match &graph.nodes[i].op {
+                    g::Op::Brep {
+                        op: g::BrepOp::Place { .. },
+                        inputs,
+                    } => inputs
+                        .first()
+                        .and_then(|id| self.nodes.get(&(id.0 as usize)))
+                        .unwrap_or(tag),
+                    _ => tag,
+                }
+                .clone();
                 if let Some(curves) = self.contours.get(&i).and_then(|&j| tag.loops.get(j)) {
                     tag.curves.clone_from(curves);
                 }
-                let owner = self.owners.entry(graph.nodes[i].key).or_insert_with(|| Some(tag.clone()));
-                if owner.as_ref().is_some_and(|old| old.item != tag.item || old.curves != tag.curves) { *owner = None; }
+                self.nodes.insert(i, tag.clone());
+                let owner = self
+                    .owners
+                    .entry(graph.nodes[i].key)
+                    .or_insert_with(|| Some(tag.clone()));
+                if owner
+                    .as_ref()
+                    .is_some_and(|old| old.item != tag.item || old.curves != tag.curves)
+                {
+                    *owner = None;
+                }
             }
         }
     }
 
-    fn translate(&self, name: &g::edges::FaceName) -> Option<(SurfaceName, String)> {
+    fn translate(
+        &self,
+        name: &g::edges::FaceName,
+    ) -> Option<(SurfaceName, String, Option<String>)> {
         use g::edges::Role;
         let tag = self.owners.get(&name.origin)?.as_ref()?;
         let mut curve = None;
         let mut parents = Vec::new();
         let mut side = None;
         let role = match &name.role {
+            Role::Named(g::edges::Face::Bottom) if self.holes.contains(&tag.item) => "floor",
+            Role::Named(g::edges::Face::Wall) if self.drafts.contains(&tag.item) => {
+                let [(id, label)] = tag.curves.as_slice() else {
+                    return None;
+                };
+                curve = Some(*id);
+                side = Some(label);
+                "side"
+            }
             Role::Named(face) => face.name(),
             Role::Side(i) => {
                 let (id, label) = tag.curves.get(*i as usize)?;
@@ -41,31 +77,56 @@ impl Origins {
                 side = Some(label);
                 "side"
             }
-            Role::Inner(Some(f)) => { parents.push(self.translate(f)?.0); "inner face" }
+            Role::Inner(Some(f)) => {
+                parents.push(self.translate(f)?.0);
+                "inner face"
+            }
             Role::Inner(None) => return None,
-            Role::Blend(a,b) => {
-                parents.extend([self.translate(a)?.0,self.translate(b)?.0]); "blend"
+            Role::Blend(a, b) => {
+                parents.extend([self.translate(a)?.0, self.translate(b)?.0]);
+                "blend"
             }
             Role::Corner(faces) => {
-                for f in faces { parents.push(self.translate(f)?.0); }
+                for f in faces {
+                    parents.push(self.translate(f)?.0);
+                }
                 "corner"
             }
         };
         parents.sort();
         let mut words = format!("the {role} of {}", tag.label);
-        if let Some(label) = side { words.push_str(&format!(" along {label}")); }
-        Some((SurfaceName { item: tag.item, role: role.into(), curve, parents }, words))
+        if let Some(label) = side {
+            words.push_str(&format!(" along {label}"));
+        }
+        Some((
+            SurfaceName {
+                item: tag.item,
+                role: role.into(),
+                curve,
+                parents,
+            },
+            words,
+            side.cloned(),
+        ))
     }
 
     pub fn faces(&self, entities: &[BrepEntity]) -> HashMap<u32, PickName> {
-        entities.iter().filter_map(|f| {
-            // A merged face can carry several origins. Only an unambiguous lineage is offered.
-            let mut candidates: Vec<_> = f.names.iter().filter_map(|n| self.translate(n)).collect();
-            candidates.sort_by(|a,b| a.0.cmp(&b.0));
-            candidates.dedup_by(|a,b| a.0 == b.0);
-            let [(face, words)] = candidates.as_slice() else { return None };
-            Some((f.id, PickName::new(vec![face.clone()], words.clone())))
-        }).collect()
+        entities
+            .iter()
+            .filter_map(|f| {
+                // A merged face can carry several origins. Only an unambiguous lineage is offered.
+                let mut candidates: Vec<_> =
+                    f.names.iter().filter_map(|n| self.translate(n)).collect();
+                candidates.sort_by(|a, b| a.0.cmp(&b.0));
+                candidates.dedup_by(|a, b| a.0 == b.0);
+                let [(face, words, curve)] = candidates.as_slice() else {
+                    return None;
+                };
+                let mut name = PickName::new(vec![face.clone()], words.clone());
+                name.curve_labels.push(curve.clone());
+                Some((f.id, name))
+            })
+            .collect()
     }
 
     pub fn edge(chain: &Chain, faces: &HashMap<u32, PickName>) -> Option<PickName> {
@@ -73,11 +134,69 @@ impl Origins {
         for ids in &chain.incident {
             let mut incident = [faces.get(&ids[0])?, faces.get(&ids[1])?];
             incident.sort_by(|a, b| a.faces.cmp(&b.faces));
-            if pair.is_some_and(|p| p != incident) { return None; }
+            if pair.is_some_and(|p| p != incident) {
+                return None;
+            }
             pair = Some(incident);
         }
-        let [a,b] = pair?;
-        Some(PickName::new(vec![a.faces[0].clone(), b.faces[0].clone()],
-            format!("the edge between {} and {}", a.description, b.description)))
+        let [a, b] = pair?;
+        let mut name = PickName::new(
+            vec![a.faces[0].clone(), b.faces[0].clone()],
+            format!("the edge between {} and {}", a.description, b.description),
+        );
+        name.curve_labels
+            .extend(a.curve_labels.iter().chain(&b.curve_labels).cloned());
+        Some(name)
+    }
+}
+
+/// Match sampled endpoints only within this build. The persisted discriminator contains the
+/// other faces at the two ends; neither their coordinates nor their enumeration order escape.
+pub(super) struct EndFaces(HashMap<[i64; 3], Vec<SurfaceName>>);
+
+impl EndFaces {
+    fn vertex(p: crate::P3) -> [i64; 3] {
+        p.map(|x| (x * 1e7).round() as i64)
+    }
+    pub fn new(edges: &[BrepEntity], names: &HashMap<u32, PickName>) -> Self {
+        let mut vertices = HashMap::<_, Vec<_>>::new();
+        if !names.is_empty() {
+            for edge in edges {
+                if let (Some(a), Some(b)) = (edge.points.first(), edge.points.last()) {
+                    for &p in [a, b] {
+                        let faces = vertices.entry(Self::vertex(p)).or_default();
+                        for id in &edge.faces {
+                            if let Some(face) = names.get(id) {
+                                faces.extend_from_slice(&face.faces);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for v in vertices.values_mut() {
+            v.sort();
+            v.dedup();
+        }
+        Self(vertices)
+    }
+
+    pub fn name(&self, chain: &Chain, faces: &HashMap<u32, PickName>) -> Option<PickName> {
+        let mut name = Origins::edge(chain, faces)?;
+        if !chain.info.closed {
+            for p in [chain.points.first()?, chain.points.last()?] {
+                let other = self
+                    .0
+                    .get(&Self::vertex(*p))
+                    .into_iter()
+                    .flatten()
+                    .filter(|f| !name.faces.contains(f))
+                    .cloned()
+                    .collect();
+                name.ends.push(other);
+            }
+            name.ends.sort();
+        }
+        Some(name)
     }
 }
