@@ -44,6 +44,11 @@ class Window:
         return subprocess.run([remote, str(self.process.pid), *args], capture_output=True,
                               text=True, timeout=4, check=check).stdout
 
+    def trace_since(self, offset):
+        with self.log.open("rb") as log:
+            log.seek(offset)
+            return log.read().decode(errors="replace")
+
     def tree(self):
         return self.rc("ui")
 
@@ -90,9 +95,9 @@ class Window:
         self.control(answer)
         self.press(button)
         # The driver cancels even unexpected panels. Cleanup quits the app on a timeout.
-        until(lambda: "check: panel " in self.log.read_text()[offset:], button + " panel did not appear", 15)
-        until(lambda: "check: panel gone" in self.log.read_text()[offset:], button + " panel still open", 3)
-        trace = self.log.read_text()[offset:]
+        until(lambda: "check: panel " in self.trace_since(offset), button + " panel did not appear", 15)
+        until(lambda: "check: panel gone" in self.trace_since(offset), button + " panel still open", 3)
+        trace = self.trace_since(offset)
         assert "check: panel " + expected[button] in trace, trace
         if answer != "cancel":
             assert "check: substitute picker result " + answer in trace, trace
@@ -227,13 +232,25 @@ with app(new) as w:
     w.panel("Save As", "cancel", "Save cancelled")
     w.title(new.name, dirty=True)
     assert json.loads(new.read_bytes()) == box
-    w.panel("Save As", new.name, f"Saved {new}")
-    w.title(new.name)
-    updated = json.loads(new.read_bytes())
+    replacement = out / "replacement.solid"
+    replacement.write_bytes(original)
+    w.panel("Save As", replacement.name, f"Saved {replacement}")
+    w.title(replacement.name)
+    assert json.loads(new.read_bytes()) == box
+    updated = json.loads(replacement.read_bytes())
     assert updated["items"][:1] == box["items"] and len(updated["items"]) == 2
 
-with app(new, stock) as w:
+with app(replacement) as w:
     assert w.items() == ["Box 1", "Sphere 1"]
+    w.press("New")
+    w.press("Cylinder")
+    w.title("Untitled", dirty=True)
+    w.panel("Save", replacement.name, f"Saved {replacement}")
+    w.title(replacement.name)
+    assert [i["name"] for i in json.loads(replacement.read_bytes())["items"]] == ["Cylinder 1"]
+
+with app(replacement, stock) as w:
+    assert w.items() == ["Cylinder 1"]
 print("PASS Save As, Save on new, suffix, replacement and restart")
 
 # Keep the Open worker reading a local pipe until all three quit paths have
@@ -248,7 +265,7 @@ with app(bracket) as w:
             offset = w.log.stat().st_size
             w.control(command)
             evidence = "asked to close (windowShouldClose:)" if command == "close" else "Cx::cancel_quit"
-            until(lambda: evidence in w.log.read_text()[offset:], f"{command} during Open")
+            until(lambda: evidence in w.trace_since(offset), f"{command} during Open")
             w.status("Opening ...")
         assert os.write(pipe, original) == len(original)
     finally:
