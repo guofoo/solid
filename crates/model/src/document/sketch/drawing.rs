@@ -154,6 +154,13 @@ impl Document {
     }
     /// Width is the full diameter. The loop order is line, cap at b, line, cap at a.
     pub fn sketch_slot(&mut self, sketch: ItemId, a: P2, b: P2, width: f64) -> Result<OutlineId, String> {
-        self.new_outline(sketch, |s, id, ids| s.append_slot(id, a, b, width, ids))
+        self.sketch_slot_with(sketch, a, b, width, true, &[])
+    }
+
+    /// Add a slot and its drawing relations in one solve. Segment indices follow the loop.
+    /// Coincident indices 0 and 1 refer to the clicked centres at a and b.
+    /// keep_shape adds the four tangent joins and the parallel sides.
+    pub fn sketch_slot_with(&mut self, sketch: ItemId, a: P2, b: P2, width: f64, keep_shape: bool, relations: &[DrawRelation]) -> Result<OutlineId, String> {
+        self.new_outline(sketch, |s, id, ids| s.append_slot(id, a, b, width, keep_shape, relations, ids))
     }
 }

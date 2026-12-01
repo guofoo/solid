@@ -8,6 +8,8 @@ pub enum SketchTool {
     Line,
     Rectangle,
     Circle,
+    Centreline,
+    Slot,
     Pick,
 }
 
@@ -15,16 +17,32 @@ pub enum SketchTool {
 pub enum Effect {
     Preview,
     Add(Outline),
+    Centreline(P2, P2),
+    Slot(P2, P2, f64),
     Pick(P2, f64),
     Finish,
     Delete,
     Say(String),
 }
 
+#[derive(Default, Clone, Copy)]
+enum ArcStage {
+    #[default]
+    Straight,
+    End,
+    Through(P2),
+}
+
 #[derive(Default)]
 pub struct Drawing {
     pub tool: SketchTool,
     corners: Vec<P2>,
+    placements: Vec<(P2, Placement)>,
+    // Retain the draft until the document accepts the edit.
+    completed: Option<Box<Drawing>>,
+    completed_by_click: bool,
+    segments: Vec<Segment>,
+    arc_stage: ArcStage,
     pointer: Option<P2>,
 }
 
@@ -33,6 +51,14 @@ fn distance(a: P2, b: P2) -> f64 {
 }
 
 impl Drawing {
+    pub fn arc(&mut self) {
+        if self.tool != SketchTool::Line {
+            self.choose(SketchTool::Line);
+        }
+        if matches!(self.arc_stage, ArcStage::Straight) {
+            self.arc_stage = ArcStage::End;
+        }
+    }
     pub fn choose(&mut self, tool: SketchTool) {
         *self = Self {
             tool,
@@ -58,17 +84,64 @@ impl Drawing {
         if let Err(error) = outline.validate() {
             return Effect::Say(error.message);
         }
-        self.corners.clear();
+        self.finish_gesture();
         Effect::Add(outline)
     }
+    fn finish_gesture(&mut self) {
+        let next = Self { tool: self.tool, ..Default::default() };
+        let draft = std::mem::replace(self, next);
+        self.completed = Some(Box::new(draft));
+    }
+    #[cfg(test)]
     pub fn click(&mut self, p: P2, reach: f64) -> Effect {
+        self.place(p, reach, Placement::default())
+    }
+    fn click_at(&mut self, p: P2, reach: f64) -> Effect {
         self.hover(p);
         if self.tool == SketchTool::Pick {
             return Effect::Pick(p, reach);
         }
         if let Some(&a) = self.corners.first() {
+            if matches!(self.tool, SketchTool::Centreline | SketchTool::Slot) {
+                if let Some(&b) = self.corners.get(1) {
+                    return self.slot(a, b, slot_width(a, b, p));
+                }
+                if p == a {
+                    return Effect::Say("Choose two different ends".into());
+                }
+                if self.tool == SketchTool::Centreline {
+                    self.finish_gesture();
+                    return Effect::Centreline(a, p);
+                }
+                self.corners.push(p);
+                return Effect::Preview;
+            }
             if self.tool != SketchTool::Line {
                 return self.complete(self.two_point(a, p));
+            }
+            let from = *self.corners.last().unwrap();
+            match self.arc_stage {
+                ArcStage::End if p != from => {
+                    self.arc_stage = ArcStage::Through(p);
+                    return Effect::Preview;
+                }
+                ArcStage::Through(to) => {
+                    if let Err(err) = solid_engine::arc_center(from, p, to) {
+                        return Effect::Say(err.message);
+                    }
+                    let arc = Segment::Arc { through: p, to };
+                    if to == a {
+                        let mut segments = self.segments.clone();
+                        segments.push(arc);
+                        return self.complete(Outline::Path { start: a, segments });
+                    }
+                    self.segments.push(arc);
+                    self.corners.push(to);
+                    self.arc_stage = ArcStage::Straight;
+                    return Effect::Preview;
+                }
+                ArcStage::End => return Effect::Say("Choose a different arc end".into()),
+                ArcStage::Straight => {}
             }
             if p == a {
                 return self.close();
@@ -76,6 +149,7 @@ impl Drawing {
             if Some(&p) == self.corners.last() {
                 return Effect::Say("Choose a different corner".into());
             }
+            self.segments.push(Segment::Line { to: p });
         }
         self.corners.push(p);
         Effect::Preview
@@ -87,34 +161,68 @@ impl Drawing {
         !self.corners.is_empty()
     }
     pub fn escape(&mut self) -> Effect {
-        if !self.in_progress() {
+        if !self.in_progress() && matches!(self.arc_stage, ArcStage::Straight) {
             return Effect::Finish;
         }
-        self.corners.clear();
+        self.choose(self.tool);
         Effect::Say("Outline cancelled".into())
     }
     pub fn backspace(&mut self) -> Effect {
         if self.tool == SketchTool::Pick {
             return Effect::Delete;
         }
-        self.corners.pop();
+        self.placements.pop();
+        if matches!(self.arc_stage, ArcStage::Through(_)) {
+            self.arc_stage = ArcStage::End;
+        } else {
+            self.corners.pop();
+            self.arc_stage = match self.segments.pop() {
+                Some(Segment::Arc { to, .. }) => ArcStage::Through(to),
+                None if matches!(self.arc_stage, ArcStage::End) && self.placements.is_empty() => ArcStage::End,
+                _ => ArcStage::Straight,
+            };
+        }
         Effect::Preview
     }
     pub fn close(&mut self) -> Effect {
-        if self.tool != SketchTool::Line || self.corners.len() < 3 {
+        if matches!(self.arc_stage, ArcStage::Through(_)) {
+            return Effect::Say("Arc: click a point on the arc".into());
+        }
+        if matches!(self.arc_stage, ArcStage::End) {
+            if self.corners.len() < 2 { return Effect::Say(self.status()); }
+            self.placements.push((self.corners[0], Placement::default()));
+            self.arc_stage = ArcStage::Through(self.corners[0]);
+            return Effect::Preview;
+        }
+        if matches!(self.tool, SketchTool::Centreline | SketchTool::Slot) {
+            return Effect::Say(self.status());
+        }
+        let curved = self.segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
+        if self.tool != SketchTool::Line || (!curved && self.corners.len() < 3) {
             return Effect::Say("A line outline needs at least three corners".into());
         }
-        let segments = self.corners[1..].iter().map(|&to| Segment::Line { to }).collect();
+        let segments = self.segments.clone();
         self.complete(Outline::Path {
             start: self.corners[0],
             segments,
         })
+    }
+    fn slot(&mut self, a: P2, b: P2, width: f64) -> Effect {
+        if !width.is_finite() || width <= 0. {
+            return Effect::Say("Enter a positive slot width".into());
+        }
+        self.finish_gesture();
+        Effect::Slot(a, b, width)
     }
     pub fn typed(&mut self, text: &str) -> Effect {
         let Some(&a) = self.corners.first() else {
             return Effect::Say("Click the first point before entering a size".into());
         };
         let positive = |s: &str| super::read_number(s).filter(|&x| x > 0.);
+        if self.tool == SketchTool::Slot {
+            let Some(&b) = self.corners.get(1) else { return Effect::Say("Click both slot centres first".into()) };
+            return self.slot(a, b, positive(text).unwrap_or(0.));
+        }
         let outline = match self.tool {
             SketchTool::Rectangle => {
                 let text = text.trim();
@@ -143,18 +251,31 @@ impl Drawing {
                 };
                 Outline::Circle { center: a, radius }
             }
-            _ => return Effect::Say("Size applies to Rectangle and Circle".into()),
+            _ => return Effect::Say("Size applies to Rectangle, Circle and Slot".into()),
         };
         self.complete(outline)
     }
 
     pub fn status(&self) -> String {
         let n = super::show_number;
+        match self.arc_stage {
+            ArcStage::End => return if self.in_progress() { "Arc: click the end" } else { "Arc: click the start" }.into(),
+            ArcStage::Through(to) => {
+                let from = *self.corners.last().unwrap();
+                if let Some((center, _)) = self.pointer.and_then(|p| solid_engine::arc_center(from, p, to).ok()) {
+                    return format!("Arc radius {} mm", n(distance(from, center)));
+                }
+                return "Arc: click a point on the arc".into();
+            }
+            ArcStage::Straight => {}
+        }
         let Some((&a, p)) = self.corners.first().zip(self.pointer) else {
             return match self.tool {
                 SketchTool::Line => "Line: click the corners. Return closes the outline",
                 SketchTool::Rectangle => "Rectangle: click the first corner",
                 SketchTool::Circle => "Circle: click the centre",
+                SketchTool::Centreline => "Centreline: click the first end",
+                SketchTool::Slot => "Slot: click the first centre",
                 SketchTool::Pick => "Pick: click an outline to edit it",
             }
             .into();
@@ -170,6 +291,11 @@ impl Drawing {
                 let length = n(distance(*self.corners.last().unwrap(), p));
                 format!("Line {length} mm, {count} {noun}")
             }
+            SketchTool::Centreline => format!("Centreline {} mm", n(distance(a, p))),
+            SketchTool::Slot => match self.corners.get(1) {
+                Some(&b) => format!("Slot width {} mm", n(slot_width(a, b, p))),
+                None => "Slot: click the other centre".into(),
+            },
             SketchTool::Pick => unreachable!(),
         }
     }
@@ -177,12 +303,18 @@ impl Drawing {
         let mut profile = Profile::default();
         if let Some((&a, p)) = self.corners.first().zip(self.pointer) {
             if self.tool == SketchTool::Line {
-                // An unfinished polyline has no implied closing edge.
-                for (&from, &to) in self.corners.iter().zip(self.corners.iter().skip(1).chain([&p])) {
-                    profile.outlines.push(Outline::Path {
-                        start: from,
-                        segments: vec![Segment::Line { to }],
-                    });
+                let next = match self.arc_stage {
+                    ArcStage::Through(to) => Segment::Arc { through: p, to },
+                    _ => Segment::Line { to: p },
+                };
+                for (&from, segment) in self.corners.iter().zip(self.segments.iter().chain([&next])) {
+                    preview_segment(&mut profile, from, segment);
+                }
+            } else if matches!(self.tool, SketchTool::Centreline | SketchTool::Slot) {
+                if let Some(&b) = self.corners.get(1) {
+                    profile.outlines.push(slot_outline(a, b, slot_width(a, b, p)));
+                } else {
+                    preview_segment(&mut profile, a, &Segment::Line { to: p });
                 }
             } else {
                 profile.outlines.push(self.two_point(a, p));
@@ -211,6 +343,43 @@ impl Drawing {
             }
         }
         points
+    }
+}
+
+fn slot_width(a: P2, b: P2, p: P2) -> f64 {
+    2. * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])).abs() / distance(a, b)
+}
+
+fn slot_outline(a: P2, b: P2, width: f64) -> Outline {
+    let scale = width / (2. * distance(a, b));
+    let (u, v) = ((b[0] - a[0]) * scale, (b[1] - a[1]) * scale);
+    let start = [a[0] + v, a[1] - u];
+    Outline::Path { start, segments: vec![
+        Segment::Line { to: [b[0] + v, b[1] - u] },
+        Segment::Arc { through: [b[0] + u, b[1] + v], to: [b[0] - v, b[1] + u] },
+        Segment::Line { to: [a[0] - v, a[1] + u] },
+        Segment::Arc { through: [a[0] - u, a[1] - v], to: start },
+    ] }
+}
+
+// Each piece is open, so the rubber band has no implicit closing chord or fill.
+fn preview_segment(profile: &mut Profile, from: P2, segment: &Segment) {
+    let mut line = |a, b| profile.outlines.push(Outline::Path { start: a, segments: vec![Segment::Line { to: b }] });
+    match *segment {
+        Segment::Line { to } => line(from, to),
+        Segment::Arc { through, to } => {
+            let Ok((center, clockwise)) = solid_engine::arc_center(from, through, to) else {
+                return line(from, to);
+            };
+            let geometry = solid_engine::SketchGeometry {
+                points: vec![(1, from), (2, center), (3, to)],
+                curves: vec![(1, solid_engine::Curve::Arc { center: 2, start: 1, end: 3, clockwise })],
+                constraints: vec![],
+            };
+            if let Ok(edges) = geometry.curve_segments(1) {
+                for [a, b] in edges { line(a, b); }
+            }
+        }
     }
 }
 
@@ -474,6 +643,140 @@ mod tests {
             "0,0; 2,2; 0,2; 2,0",
         ] {
             assert!(parse_path(bad).is_err(), "{bad}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod arc_tests {
+    use super::*;
+
+    #[test]
+    fn an_arc_can_start_a_chain_preview_its_radius_and_then_resume_lines() {
+        let mut d = Drawing::default();
+        d.arc();
+        assert!(d.status().contains("Arc"));
+        d.click([0., 0.], 1.);
+        assert!(d.status().contains("end"));
+        d.click([25., 0.], 1.);
+        d.hover([12.5, 12.5]);
+        assert_eq!(d.status(), "Arc radius 12.5 mm");
+        assert!(d.preview().outlines.len() > 2);
+        assert_eq!(d.click([12.5, 12.5], 1.), Effect::Preview);
+        assert!(d.status().starts_with("Line"));
+        assert_eq!(d.close(), Effect::Add(Outline::Path { start: [0., 0.],
+            segments: vec![Segment::Arc { through: [12.5, 12.5], to: [25., 0.] }] }));
+    }
+
+    #[test]
+    fn backspace_reopens_each_arc_click_and_escape_cancels_the_chain() {
+        let mut d = Drawing::default();
+        d.click([0., 0.], 1.);
+        d.arc();
+        d.click([10., 0.], 1.);
+        assert!(matches!(d.click([5., 0.], 1.), Effect::Say(_)));
+        assert!(matches!(d.close(), Effect::Say(_)));
+        d.click([5., 5.], 1.);
+        d.backspace();
+        assert!(d.status().contains("Arc"));
+        d.backspace();
+        assert!(d.status().contains("end"));
+        d.backspace();
+        assert!(!d.in_progress());
+        d.click([1., 1.], 1.);
+        d.arc();
+        assert!(matches!(d.escape(), Effect::Say(_)));
+        assert_eq!(d.escape(), Effect::Finish);
+    }
+
+    #[test]
+    fn clicking_the_first_corner_as_an_arc_end_waits_for_its_through_point() {
+        let mut d = Drawing::default();
+        d.click([0., 0.], 1.);
+        d.click([10., 0.], 1.);
+        d.arc();
+        assert_eq!(d.click([0., 0.], 1.), Effect::Preview);
+        assert_eq!(d.click([5., 5.], 1.), Effect::Add(Outline::Path { start: [0., 0.],
+            segments: vec![Segment::Line { to: [10., 0.] }, Segment::Arc { through: [5., 5.], to: [0., 0.] }] }));
+    }
+}
+
+#[cfg(test)]
+mod loose_and_slot_tests {
+    use super::*;
+    #[test]
+    fn a_centreline_needs_two_distinct_ends_and_stays_active_for_another() {
+        let mut d = Drawing::default();
+        d.choose(SketchTool::Centreline);
+        assert_eq!(d.click([0., 0.], 1.), Effect::Preview);
+        assert!(matches!(d.click([0., 0.], 1.), Effect::Say(_)));
+        d.hover([3., 4.]);
+        assert_eq!(d.status(), "Centreline 5 mm");
+        assert_eq!(d.click([3., 4.], 1.), Effect::Centreline([0., 0.], [3., 4.]));
+        assert!(!d.in_progress());
+        assert_eq!(d.tool, SketchTool::Centreline);
+    }
+
+    #[test]
+    fn slot_width_is_twice_the_perpendicular_distance_or_the_full_typed_number() {
+        let mut d = Drawing::default();
+        d.choose(SketchTool::Slot);
+        for typed in [false, true] {
+            d.click([0., 0.], 1.);
+            assert!(matches!(d.typed("6"), Effect::Say(_)));
+            assert!(matches!(d.click([0., 0.], 1.), Effect::Say(_)));
+            d.click([3., 4.], 1.);
+            assert!(matches!(d.click([6., 8.], 1.), Effect::Say(_)));
+            assert!(matches!(d.typed("0"), Effect::Say(_)));
+            d.hover([7., 1.]);
+            assert_eq!(d.status(), "Slot width 10 mm");
+            let e = if typed { d.typed("10") } else { d.click([7., 1.], 1.) };
+            assert_eq!(e, Effect::Slot([0., 0.], [3., 4.], 10.));
+            assert!(!d.in_progress());
+        }
+    }
+}
+
+mod relations;
+pub use relations::Placement;
+#[cfg(test)]
+mod demo_tests;
+
+#[cfg(test)]
+mod key_order_tests {
+    use super::*;
+
+    #[test]
+    fn pressing_arc_again_or_return_before_the_first_end_keeps_the_requested_arc() {
+        let mut d = Drawing::default();
+        d.arc();
+        assert_eq!(d.close(), Effect::Say("Arc: click the start".into()));
+        d.click([0., 0.], 1.);
+        d.arc();
+        assert_eq!(d.close(), Effect::Say("Arc: click the end".into()));
+        d.click([10., 0.], 1.);
+        d.arc();
+        d.click([5., -5.], 1.);
+        d.click([10., 10.], 1.);
+        d.backspace();
+        d.backspace();
+        d.hover([5., 5.]);
+        assert_eq!(d.status(), "Arc radius 5 mm");
+        d.click([5., 5.], 1.);
+        assert!(matches!(d.close(), Effect::Add(Outline::Path { ref segments, .. })
+            if segments == &[Segment::Arc { through: [5., 5.], to: [10., 0.] }]));
+    }
+
+    #[test]
+    fn escape_cancels_an_arc_at_every_click_boundary_without_committing_a_partial_path() {
+        for clicks in 0..=3 {
+            let mut d = Drawing::default();
+            d.arc();
+            for &p in &[[0., 0.], [10., 0.], [5., 5.]][..clicks] { d.click(p, 1.); }
+            assert!(matches!(d.escape(), Effect::Say(_)));
+            assert!(!d.in_progress());
+            assert!(d.preview().outlines.is_empty());
+            assert_eq!(d.escape(), Effect::Finish);
         }
     }
 }

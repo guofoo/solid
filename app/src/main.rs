@@ -138,6 +138,9 @@ script_mod! {
                         sketch_line := Button{text: "Line"}
                         sketch_rectangle := Button{text: "Rectangle"}
                         sketch_circle := Button{text: "Circle"}
+                        sketch_arc := Button{text: "Arc"}
+                        sketch_centreline := Button{text: "Centreline"}
+                        sketch_slot := Button{text: "Slot"}
                         sketch_pick := Button{text: "Pick"}
                         Label{text: "Size"}
                         sketch_size := TextInput{width: 110 empty_text: "40 20 or 12.5"}
@@ -154,6 +157,7 @@ script_mod! {
                         sketch_equal := Button{text: "Equal"}
                         sketch_fix := Button{text: "Fix"}
                         sketch_dimension := Button{text: "Dimension"}
+                        sketch_fillet := Button{text: "Sketch Fillet"}
                     }
                     Line{}
                     View{
@@ -569,6 +573,9 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
     if let Field::Outline(outline, i) = field {
         return features::edit_outline(doc, id, outline, i, text);
     }
+    if let (Field::Size(1), solid_model::Kind::Revolve { sketch, .. }) = (field, &item.kind) {
+        return features::edit_axis(doc, id, *sketch, text);
+    }
     if let Field::Size(index) = field {
         if matches!(item.kind, solid_model::Kind::Pattern { .. } | solid_model::Kind::Mirror { .. }) {
             return patterns::edit_size(doc, id, index, text);
@@ -870,7 +877,9 @@ impl App {
             let params = if sketching {
                 panel.fields
             } else {
-                sketch_ui::params(item, None)
+                let mut params = sketch_ui::params(item, None);
+                if let Some(axis) = features::axis_field(&self.s.doc, &item.kind) { params.push(("Axis", axis)); }
+                params
             };
             for path in [ids!(colour_heading), ids!(colour_row)] {
                 self.ui.widget(cx, path).set_visible(cx, item.is_body());
@@ -1399,6 +1408,10 @@ impl MatchEvent for App {
             (ids!(finish_sketch), Command::Sketch(SketchCommand::Finish)),
             (ids!(sketch_line), Command::Sketch(SketchCommand::Tool(SketchTool::Line))),
             (ids!(sketch_circle), Command::Sketch(SketchCommand::Tool(SketchTool::Circle))),
+            (ids!(sketch_arc), Command::Sketch(SketchCommand::Arc)),
+            (ids!(sketch_centreline), Command::Sketch(SketchCommand::Tool(SketchTool::Centreline))),
+            (ids!(sketch_slot), Command::Sketch(SketchCommand::Tool(SketchTool::Slot))),
+            (ids!(sketch_fillet), Command::Sketch(SketchCommand::Fillet)),
             (ids!(sketch_rectangle), Command::Sketch(SketchCommand::Tool(SketchTool::Rectangle))),
             (ids!(sketch_pick), Command::Sketch(SketchCommand::Tool(SketchTool::Pick))),
             (ids!(extrude), Command::Sketch(SketchCommand::Feature(Feature::Extrude))),
@@ -1469,7 +1482,7 @@ impl MatchEvent for App {
                     self.status(cx, message);
                 }
                 ViewportAction::SketchClick {
-                    point, reach, additive, ..
+                    point, reach, additive, snap,
                 } => {
                     if let Some(e) = &mut self.s.editor {
                         if e.drawing.tool == SketchTool::Pick {
@@ -1479,7 +1492,13 @@ impl MatchEvent for App {
                             self.document_changed(cx);
                             continue;
                         }
-                        let effect = e.drawing.click(point, reach);
+                        let free = snap == solid_viewport::Snap::Free;
+                        let existing = match snap {
+                            solid_viewport::Snap::Point(i) => features::sketch(&self.s.doc, e.id)
+                                .and_then(|sk| sk.points.get(i)).map(|(id, _)| *id),
+                            _ => None,
+                        };
+                        let effect = e.drawing.place(point, reach, sketch_tools::Placement { point: existing, free });
                         self.drawing_effect(cx, effect);
                     }
                 }
@@ -1606,7 +1625,8 @@ impl AppMain for App {
                 self.ui.handle_event(cx, event, &mut Scope::empty());
                 return;
             }
-            if !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code) {
+            let chord = key.key_code == KeyCode::KeyA && (key.modifiers.logo || key.modifiers.control || key.modifiers.alt);
+            if !chord && !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code) {
                 return;
             }
             if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
@@ -1776,7 +1796,7 @@ mod tests {
         let bad = apply_field(&mut app.s.doc, feature, Field::Size(0), "361");
         assert!(bad.contains("360"));
         apply_field(&mut app.s.doc, feature, Field::Size(0), "90");
-        assert_eq!(app.s.doc.item(feature).unwrap().kind, solid_model::Kind::Revolve { sketch, angle: 90. });
+        assert_eq!(app.s.doc.item(feature).unwrap().kind, solid_model::Kind::Revolve { sketch, angle: 90., axis: None });
     }
 
     #[test]
@@ -1934,7 +1954,11 @@ mod tests {
             "Linear Pattern", "Circular Pattern", "Mirror", "Union", "Cut", "Intersect",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(sketch_bar))), [
-            "Line", "Rectangle", "Circle", "Pick", "Finish Sketch",
+            "Line", "Rectangle", "Circle", "Arc", "Centreline", "Slot", "Pick", "Finish Sketch",
+        ]);
+        assert_eq!(names(app.ui.widget(&cx, ids!(relation_bar))), [
+            "Horizontal", "Vertical", "Coincident", "Parallel", "Perpendicular", "Tangent", "Equal", "Fix",
+            "Dimension", "Sketch Fillet",
         ]);
         for (path, label) in [
             (ids!(combine_union), "Union"), (ids!(combine_cut), "Cut"),

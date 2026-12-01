@@ -629,3 +629,22 @@ fn a_pick_can_measure_reach_from_the_pointer_before_grid_or_foreign_point_snappi
         close(p[1], target[1]);
     }
 }
+
+#[test]
+fn free_placement_with_alt_reports_the_raw_click_even_inside_a_point_snap() {
+    let mut s = viewport();
+    let plane = planes()[0];
+    s.enter_sketch(plane);
+    let p = [1.3, 2.6];
+    let mouse = window(&s, plane.world(p)) + dvec2(3., 0.);
+    let raw = s.sketch_hit(mouse, true).unwrap().point;
+    s.sketch.as_mut().unwrap().points = vec![p];
+    s.free_placement = true;
+    assert_eq!(s.sketch_hit(mouse, false).unwrap().snap, Snap::Point(0));
+    let free = s.sketch_hit(mouse, true).unwrap();
+    assert_eq!((free.snap, free.point), (Snap::Free, raw));
+    s.pointer_down(mouse, true, false, false);
+    let mut actions = vec![];
+    s.pointer_up(mouse, mouse, true, true, &mut |a| actions.push(a));
+    assert!(actions.iter().any(|a| matches!(a, ViewportAction::SketchClick { point, snap: Snap::Free, .. } if *point == raw)));
+}

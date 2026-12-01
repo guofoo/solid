@@ -17,6 +17,21 @@ fn scene_sketch(id: ItemId, plane: Plane, matrix: M34, profile: &Profile, look: 
     })
 }
 
+fn idle_guides(doc: &Document, id: ItemId, sk: &solid_model::Sketch, matrix: M34) -> Option<SceneSketch> {
+    let mut loose = features::loose_curves(sk).peekable();
+    loose.peek()?;
+    let g = doc.sketch_geometry(id)?;
+    let (u, v, _) = solid_engine::plane_axes(sk.plane);
+    let mut lines = Vec::new();
+    for (curve, _) in loose {
+        for edge in g.curve_segments(curve).ok()? {
+            lines.push(edge.map(|p| std::array::from_fn(|i| (p[0] * u[i] + p[1] * v[i]) as f32)));
+        }
+    }
+    Some(SceneSketch { id, matrix, look: SketchLook::Guide, lines: Arc::new(lines),
+        points: Arc::default(), fill_positions: Arc::default(), fill_indices: Arc::default() })
+}
+
 impl App {
     pub(super) fn refresh_constraint_rows(&self, cx: &mut Cx, rows: &[(u32, String)]) {
         let container = self.ui.view(cx, ids!(constraint_rows));
@@ -74,6 +89,13 @@ impl App {
             SketchCommand::Constrain(cmd) => self.s.constrain_picked(cmd),
             SketchCommand::Edit => self.s.edit_sketch(),
             SketchCommand::Finish => self.s.finish_sketch(),
+            SketchCommand::Fillet => self.s.sketch_fillet(&self.ui.text_input(cx, ids!(sketch_size)).text()),
+            SketchCommand::Arc => {
+                let Some(e) = &mut self.s.editor else { return };
+                e.picked.clear();
+                e.drawing.arc();
+                e.drawing.status()
+            }
             SketchCommand::Tool(tool) => {
                 let Some(e) = &mut self.s.editor else { return };
                 e.drawing.choose(tool);
@@ -126,14 +148,11 @@ impl App {
             .filter_map(|item| {
                 let look = s.sketch_look(item.id)?;
                 let sketch = sketch(&s.doc, item.id)?;
-                scene_sketch(
-                    item.id,
-                    sketch.plane,
-                    world_matrix(&s.doc, item.id),
-                    &s.doc.profile_of(item.id)?,
-                    look,
-                )
+                let matrix = world_matrix(&s.doc, item.id);
+                let profile = scene_sketch(item.id, sketch.plane, matrix, &s.doc.profile_of(item.id)?, look);
+                Some([profile, idle_guides(&s.doc, item.id, sketch, matrix)].into_iter().flatten())
             })
+            .flatten()
             .collect();
         self.refresh_edited_sketch(cx);
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
@@ -151,6 +170,7 @@ impl App {
             }
             self.sketch_frame = frame;
         }
+        viewport.set_free_placement(cx, self.s.editor.as_ref().is_some_and(|e| e.drawing.tool != SketchTool::Pick));
         viewport.set_point_dragging(
             cx,
             self.s
@@ -197,10 +217,9 @@ impl App {
         let finishing = matches!(effect, Effect::Finish).then_some(e.id);
         let message = match effect {
             Effect::Finish => self.s.finish_sketch(),
-            Effect::Add(outline) => match self.s.doc.try_sketch_add(e.id, outline) {
-                Ok(_) => "Added closed outline".into(),
-                Err(reason) => features::outline_error(reason),
-            },
+            effect @ (Effect::Add(_) | Effect::Slot(..) | Effect::Centreline(..)) => {
+                e.drawing.commit(&mut self.s.doc, e.id, effect)
+            }
             Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
             Effect::Delete => self.s.delete_sketch_picks(),
             Effect::Preview => {
@@ -225,6 +244,10 @@ impl App {
         if e.drag.is_some() {
             return false;
         }
+        if key == KeyCode::KeyA {
+            self.sketch_command(cx, SketchCommand::Arc);
+            return true;
+        }
         let effect = match key {
             KeyCode::Escape => e.drawing.escape(),
             KeyCode::Backspace => e.drawing.backspace(),
@@ -241,7 +264,7 @@ impl App {
         let input = self.ui.text_input(cx, ids!(sketch_size));
         if let Some((text, _)) = input.returned(actions) {
             let effect = e.drawing.typed(&text);
-            if matches!(effect, Effect::Add(_)) {
+            if matches!(effect, Effect::Add(_) | Effect::Slot(..)) {
                 input.set_text(cx, "");
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }

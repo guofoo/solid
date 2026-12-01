@@ -323,6 +323,7 @@ struct State {
     label_plates: Vec<(u64, Rect)>,
     relation_predecessors: std::collections::HashMap<u64, Option<u64>>,
     point_dragging: bool,
+    free_placement: bool,
     shown: Vec<Shown>,
     selection: Vec<u64>,
     marked: Vec<u64>,

@@ -284,8 +284,11 @@ impl Sketch {
         a: P2,
         b: P2,
         width: f64,
+        keep_shape: bool,
+        relations: &[DrawRelation],
         ids: &mut SketchIds,
     ) -> Result<(), String> {
+        let first = ids[0];
         let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
         let length = dx.hypot(dy);
         if !length.is_finite() || length == 0. {
@@ -311,6 +314,9 @@ impl Sketch {
         .append(self, id, &[], &[], ids)?;
         let edges = &self.outlines.last().unwrap().1;
         let [bottom, right, top, left] = edges[..] else { unreachable!() };
+        let centers = [self.curve(left).unwrap().center().unwrap(), self.curve(right).unwrap().center().unwrap()];
+        self.draw_relations(&[bottom, right, top, left], &centers, relations, first, ids)?;
+        if !keep_shape { return Ok(()); }
         for rel in [
             Constraint::Tangent(bottom, right),
             Constraint::Tangent(right, top),

@@ -147,6 +147,15 @@ pub(super) fn framing_bounds<'a>(
 }
 
 impl SolidViewportRef {
+    /// While placing new geometry, Alt bypasses both point and grid snaps.
+    pub fn set_free_placement(&self, cx: &mut Cx, on: bool) {
+        if let Some(mut view) = self.borrow_mut() {
+            if view.state.free_placement != on {
+                view.state.free_placement = on;
+                view.redraw(cx);
+            }
+        }
+    }
     /// Plane-local pointer before grid or point snapping, for measuring a Pick click's reach.
     pub fn unsnapped_sketch_pointer(&self) -> Option<[f64; 2]> {
         self.borrow()?.state.unsnapped_sketch_pointer()
@@ -230,6 +239,9 @@ impl State {
             .map(|p| (p[0] - raw[0]).hypot(p[1] - raw[1]))
             .fold(0.0, f64::max);
 
+        if self.free_placement && alt {
+            return Some(SketchHit { point: raw, snap: Snap::Free, reach });
+        }
         let mut nearest = None;
         let mut best = f64::INFINITY;
         for (i, &p) in mode.points.iter().enumerate() {
