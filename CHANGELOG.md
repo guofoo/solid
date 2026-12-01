@@ -2,6 +2,27 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.10.6: outlines that touch (2026-12-01)
+
+The first thing on the by-hand sessions' list of what still trips people: outlines that only
+touch were refused as "overlapping". 682 tests; all ten demo scripts pass on a release build.
+
+- **Outlines that touch at a point from outside fill and extrude**: two tangent circles, a
+  circle tangent to a rectangle from outside, a corner of one outline on a side of another, an
+  outline that touches itself at a point.
+- **What still cannot be built says why, in its own words**: "The hole touches the edge" (a
+  hole tangent to its plate's side from inside), "Two holes touch", "Two outlines share a
+  side". Outlines that really cross or lie on top of each other are refused as before ("Two
+  outlines overlap").
+
+**Known problems**
+
+- **A hole that touches its plate's edge is still refused.** The mesh engine cannot close that
+  body (the wall has no thickness along one line); it leaves the model open, and a fillet or
+  shell on it then fails. Move the hole a hair inside, or wait for the exact kernel.
+- Not seen on the window: checked by unit tests, the ten demo scripts and command-line builds.
+- Everything listed under v0.10.5, v0.10.4 and v0.10.3 still applies.
+
 ## v0.10.5: three fixes from the last by-hand check (2026-12-01)
 
 An engineer checked v0.10.4 by hand on a hidden window: its six fixes behave, the README's tour
