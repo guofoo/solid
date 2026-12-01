@@ -16,8 +16,9 @@
 # check; always quits the app it started. STL files are written by the command line
 # (`solid --export-stl`): the Export STL button raises a native dialog, which a script must not.
 #
-# Buttons and fields are found through the ui tree. With the section on, its strip is a row of the
-# toolbar: its two fields come first among the text fields and the 3D view is one row lower.
+# Buttons and fields are found through the ui tree. With the section on, its strip is a row under the
+# toolbar's rows (since v0.10.3; it was the second row): its two fields come first among the text fields
+# and the 3D view is one row lower.
 #
 # What the frames are checked for. The cap of a cut is unlit, 42% of the body's colour: the
 # bracket's (204, 176, 136) gives (86, 74, 57) and the box's (138, 160, 186) gives (58, 67, 78).
@@ -214,7 +215,7 @@ enter_field() {
 
 # The section strip's fields, as "plane|offset"; checks they are the strip's (at its height).
 section_fields() {
-    rc ui find role=text_field | awk 'NR <= 2 && / [0-9.]+,49 / { sub(/^[^"]*"/, ""); sub(/".*$/, ""); out = out sep $0; sep = "|" } END { print out }'
+    rc ui find role=text_field | awk 'NR <= 2 && / [0-9.]+,129 / { sub(/^[^"]*"/, ""); sub(/".*$/, ""); out = out sep $0; sep = "|" } END { print out }'
 }
 
 checkbox_flip() {
