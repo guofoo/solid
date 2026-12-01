@@ -145,11 +145,11 @@ pub(super) fn mirror_bounds(source: [P3; 2], plane: Plane3, offset: f64, keep: b
 
 impl Kind {
     pub fn repeatable(&self) -> bool {
-        matches!(self, Self::Hole { .. } | Self::Combine { mode: CombineMode::Union | CombineMode::Cut, .. })
+        self.whole_body() == Some(false) || matches!(self, Self::Hole { .. } | Self::Combine { mode: CombineMode::Union | CombineMode::Cut, .. })
     }
 
     pub fn default_whole_pattern(&self) -> bool {
-        !matches!(self, Self::Hole { .. } | Self::Combine { mode: CombineMode::Cut, .. })
+        self.whole_body() != Some(false) && !matches!(self, Self::Hole { .. } | Self::Combine { mode: CombineMode::Cut, .. })
     }
 
     pub fn whole_body(&self) -> Option<bool> {
@@ -161,10 +161,13 @@ impl Kind {
 
     /// Evaluate a pattern or mirror in its own frame, including its input placement.
     pub fn repeated_solid(&self, input: &Item, source: Solid) -> Option<Solid> {
-        if self.whole_body()? || !input.kind.repeatable() {
+        if self.whole_body()? {
             self.modified_solid(Box::new(input.place(source)))
         } else {
-            self.repeat_feature(input, source)
+            let repeated = input.kind.repeatable().then(|| self.repeat_feature(input, source)).flatten();
+            Some(repeated.unwrap_or_else(|| Solid::Invalid(format!(
+                "{} cannot be repeated as a feature. Select a Hole, Cut or Union.", input.name
+            ))))
         }
     }
 
@@ -194,27 +197,40 @@ impl Kind {
                 tools: tools.into_iter().map(|tool| self.modified_solid(Box::new(input.place(tool))))
                     .collect::<Option<_>>()?,
             }),
-            Solid::Hole { solid, diameter, depth, at } => {
-                let seed = placed_pick(at, input.position, input.rotation);
-                let picks = match *self {
-                    Self::Pattern { pattern, .. } => (0..pattern.count()).map(|i| {
-                        let (position, rotation) = pattern.step().placement(i);
-                        placed_pick(seed, position, rotation)
-                    }).collect(),
-                    Self::Mirror { plane, offset, keep, .. } => {
-                        let axis = match plane { Plane3::Yz => 0, Plane3::Xz => 1, Plane3::Xy => 2 };
-                        let mut reflected = seed;
-                        reflected.point[axis] = 2. * offset - seed.point[axis];
-                        reflected.normal[axis] *= -1.;
-                        if keep { vec![seed, reflected] } else { vec![reflected] }
-                    }
-                    _ => return None,
-                };
-                Some(Solid::Holes { solid: Box::new(input.place(*solid)), diameter, depth, seed, picks })
-            }
+            Solid::Hole { solid, diameter, depth, at } => self.repeat_holes(input, *solid, diameter, depth, at, &[at]),
+            Solid::Holes { solid, diameter, depth, seed, picks } =>
+                self.repeat_holes(input, *solid, diameter, depth, seed, &picks),
+            // A suppressed seed or intermediate row passes the placed input through.
+            passthrough @ Solid::Placed { .. } if input.kind.whole_body() == Some(false) => Some(input.place(passthrough)),
+            error @ Solid::Invalid(_) => Some(error),
             _ => None,
         }
     }
+    fn repeat_holes(&self, input: &Item, body: Solid, diameter: f64, depth: Option<f64>, seed: FacePick, entries: &[FacePick]) -> Option<Solid> {
+        let place = |p| placed_pick(p, input.position, input.rotation);
+        let mut picks = Vec::new();
+        match *self {
+            Self::Pattern { pattern, .. } => {
+                for i in 0..pattern.count() {
+                    let (p, r) = pattern.step().placement(i);
+                    picks.extend(entries.iter().map(|&at| placed_pick(place(at), p, r)));
+                }
+            }
+            Self::Mirror { plane, offset, keep, .. } => {
+                let axis = match plane { Plane3::Yz => 0, Plane3::Xz => 1, Plane3::Xy => 2 };
+                if keep { picks.extend(entries.iter().copied().map(place)); }
+                picks.extend(entries.iter().map(|&at| {
+                    let mut at = place(at);
+                    at.point[axis] = 2. * offset - at.point[axis];
+                    at.normal[axis] *= -1.;
+                    at
+                }));
+            }
+            _ => return None,
+        }
+        Some(Solid::Holes { solid: Box::new(input.place(body)), diameter, depth, seed: place(seed), picks })
+    }
+
 }
 
 fn placed_pick(at: FacePick, position: P3, rotation: P3) -> FacePick {
@@ -225,6 +241,76 @@ fn placed_pick(at: FacePick, position: P3, rotation: P3) -> FacePick {
 }
 
 impl Document {
+    // Bounds are in the outer row's local frame. Only a Union's tools can extend its base.
+    pub(super) fn feature_repeat_bounds(&self, outer: &Item) -> [P3; 2] {
+        let mut stages = Vec::new();
+        let mut seed = outer;
+        while seed.kind.whole_body() == Some(false) {
+            stages.push(seed);
+            seed = self.inputs_of(seed.id)[0];
+        }
+        let mut tools = Vec::new();
+        let mut body = if let Kind::Combine { mode: CombineMode::Union, inputs } = &seed.kind {
+            let bounds = |id| transform_bounds(seed.position, seed.rotation, self.placed_bounds(self.item(id).unwrap()));
+            if !seed.suppressed { tools.extend(inputs[1..].iter().map(|&id| bounds(id))); }
+            bounds(inputs[0])
+        } else { self.placed_bounds(seed) };
+        let mut repeat = true;
+        for stage in stages.into_iter().rev() {
+            repeat &= !stage.suppressed;
+            if repeat {
+                for tool in &mut tools {
+                    *tool = match stage.kind {
+                        Kind::Pattern { pattern, .. } => pattern.bounds(*tool),
+                        Kind::Mirror { plane, offset, keep, .. } => mirror_bounds(*tool, plane, offset, keep),
+                        _ => unreachable!(),
+                    };
+                }
+            }
+            if stage.id != outer.id {
+                for bounds in std::iter::once(&mut body).chain(&mut tools) {
+                    *bounds = transform_bounds(stage.position, stage.rotation, *bounds);
+                }
+            }
+        }
+        tools.into_iter().fold(body, union_bounds)
+    }
+
+    /// Pattern or mirror that owns this item as its feature seed.
+    pub fn repeated_by(&self, id: ItemId) -> Option<&Item> {
+        self.item(self.parent_of(id)?).filter(|p| p.kind.whole_body() == Some(false))
+    }
+
+    /// Remember the input tree of a successful build without editing the document.
+    /// History shares these immutable recipes. They never participate in solid_of or export.
+    pub fn remember_pattern_build(&mut self, id: ItemId) {
+        let Some(root) = self.item(id).filter(|i| i.kind.whole_body().is_some()) else { return };
+        if !self.inputs_of(id)[0].kind.repeatable() { return; }
+        if self.pattern_previews.contains_key(&id) && self.changed_pattern_preview(id).is_none() { return; }
+        let by_id: std::collections::HashMap<_, _> = self.items.iter().map(|i| (i.id, i)).collect();
+        let mut items = Vec::new();
+        let mut pending = vec![root];
+        while let Some(i) = pending.pop() {
+            items.push(i.clone());
+            pending.extend(i.input_ids().map(|input| by_id[input]));
+        }
+        self.pattern_previews.insert(id, std::sync::Arc::new(Document::with_items(items, 1)));
+    }
+
+    pub(crate) fn changed_pattern_preview(&self, id: ItemId) -> Option<&Document> {
+        let previous = self.pattern_previews.get(&id)?;
+        let by_id: std::collections::HashMap<_, _> = self.items.iter().map(|i| (i.id, i)).collect();
+        previous.items.iter().any(|old| !by_id.get(&old.id).is_some_and(|i|
+            old.kind == i.kind && old.pick_names == i.pick_names && old.suppressed == i.suppressed &&
+            (i.id == id || (old.position == i.position && old.rotation == i.rotation))
+        )).then_some(previous)
+    }
+
+    /// A prior successful row in the current root's local frame, for a failed display only.
+    pub fn previous_pattern_solid(&self, id: ItemId) -> Option<Solid> {
+        self.changed_pattern_preview(id)?.solid_of(id)
+    }
+
     // Count every leaf instance in repeated subtrees (including originals).
     // Suppression passes the source through once. Enabling rechecks its factor.
     fn copy_budget(&self, change: Option<(ItemId, u32, bool)>, duplicate: &[ItemId]) -> Result<(), String> {
@@ -314,13 +400,18 @@ impl Document {
         offset: f64,
         keep: bool,
     ) -> Option<ItemId> {
+        self.mirror_with_mode(body, plane, offset, keep, true)
+    }
+
+    pub fn mirror_with_mode(&mut self, body: ItemId, plane: Plane3, offset: f64, keep: bool, whole_body: bool) -> Option<ItemId> {
+        if !whole_body && !self.item(body)?.kind.repeatable() { return None; }
         self.check_copy_count(body, if keep { 2 } else { 1 }, true).ok()?;
         self.modify(
             body,
             "Mirror",
             Kind::Mirror {
                 source: body,
-                whole_body: true,
+                whole_body,
                 plane,
                 offset,
                 keep,

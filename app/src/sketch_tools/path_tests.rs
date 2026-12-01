@@ -64,7 +64,8 @@ fn backspace_retakes_the_arc_and_escape_discards_a_path_at_every_click_boundary(
         }
         assert!(matches!(d.escape(), Effect::Say(_)));
         assert_eq!(d.tool, SketchTool::Path);
-        assert_eq!(d.escape(), Effect::Finish);
+        assert_eq!(d.escape(), Effect::Preview);
+        assert_eq!(d.tool, SketchTool::Pick);
         assert!(doc.sketch_paths(id).is_empty());
     }
     let (mut doc, id, mut d) = setup();

@@ -785,3 +785,88 @@ fn a_circular_hole_pattern_turns_the_pick_about_the_offset_axis_of_one_flange() 
     let original = mesh(&d, flange).volume;
     near(original - mesh(&d, ring).volume, 6. * (original - mesh(&d, hole).volume), 1e-5);
 }
+
+#[test]
+fn identical_blind_bore_bottom_rims_refuse_the_same_limiting_fillet() {
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    doc.set_position(stock, [0.; 3]);
+    let at = solid_engine::FacePick { point: [-10., 10., 0.], normal: [0., 1., 0.] };
+    let hole = doc.hole(stock, 6., Some(5.), at).unwrap();
+    let row = doc.pattern(hole, linear(Axis::X, 10., 3)).unwrap();
+    let recipe = doc.solid_of(row).unwrap();
+    for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
+        check_bore_rims(&mut doc, row, &mut engine, &recipe);
+    }
+}
+
+fn check_bore_rims(doc: &mut Document, row: ItemId, engine: &mut MeshEngine, recipe: &Solid) {
+    let body = engine.build(recipe).unwrap();
+    let rims: Vec<_> = body.edge_info.iter().filter(|e| e.closed && (e.middle[1] - 5.).abs() < 1e-7).collect();
+    assert_eq!(rims.len(), 3);
+    for rim in rims {
+        for size in [2., 3.] {
+            let fillet = doc.fillet(row, size, vec![rim.middle]).unwrap();
+            let result = engine.build(&doc.solid_of(fillet).unwrap());
+            assert_eq!(result.is_ok(), size < 3., "rim at {:?}, radius {size}", rim.middle);
+            assert!(doc.undo());
+        }
+    }
+}
+
+#[test]
+fn suppression_of_a_boolean_seed_requires_a_reader_that_understands_it() {
+    let mut doc = Document::new();
+    let base = doc.add(ShapeKind::Box);
+    let tool = doc.add(ShapeKind::Cylinder);
+    let cut = doc.combine(CombineMode::Cut, &[base, tool]).unwrap();
+    doc.pattern(cut, linear(Axis::X, 5., 2)).unwrap();
+    assert!(doc.to_json().contains(r#""version": 10"#));
+    assert!(doc.set_suppressed(cut, true));
+    let saved = doc.to_json();
+    assert!(saved.contains(r#""version": 11"#), "a version 10 reader silently enables this cut");
+    assert!(Document::from_json(&saved).unwrap().item(cut).unwrap().suppressed);
+    let legacy = saved.replace(r#""version": 11"#, r#""version": 10"#);
+    assert!(!Document::from_json(&legacy).unwrap().item(cut).unwrap().suppressed);
+}
+
+#[test]
+fn a_new_body_clears_every_tool_in_a_nested_feature_union() {
+    let mut doc = Document::new();
+    let base = add_box(&mut doc, [10.; 3], [0.; 3]);
+    let boss = add_box(&mut doc, [2.; 3], [4., 5., 0.]);
+    let seed = doc.combine(CombineMode::Union, &[base, boss]).unwrap();
+    let row = doc.pattern(seed, linear(Axis::X, 12., 2)).unwrap();
+    assert!(doc.set_whole_body(row, false));
+    let grid = doc.pattern(row, linear(Axis::X, 24., 2)).unwrap();
+    let right = f64::from(mesh(&doc, grid).max[0]);
+    assert_eq!(right, 41.);
+    let next = doc.add(ShapeKind::Box);
+    assert_eq!(doc.item(next).unwrap().position[0], right + 40.);
+}
+
+#[test]
+fn linear_and_circular_patterns_repeat_both_bores_of_a_feature_mirror_after_reopen() {
+    for pattern in [linear(Axis::Z, 6., 2), PatternKind::Circular {
+        axis: Axis::Y, center: [0.; 3], angle: 90., count: 2,
+    }] {
+        let mut d = Document::new();
+        let stock = add_box(&mut d, [40., 8., 40.], [0.; 3]);
+        let hole = d.hole(stock, 2., Some(3.), solid_engine::FacePick {
+            point: [-8., 4., 2.], normal: [0., 1., 0.],
+        }).unwrap();
+        let mirror = d.mirror_with_mode(hole, Plane3::Yz, 0., true, false).unwrap();
+        let row = d.pattern(mirror, pattern).unwrap();
+        assert_eq!(d.item(row).unwrap().kind.whole_body(), Some(false));
+        let file = d.to_json();
+        assert!(file.contains(r#""version": 12"#));
+        let mut opened = Document::from_json(&file).unwrap();
+        let volume = mesh(&opened, stock).volume;
+        let bore = volume - mesh(&opened, hole).volume;
+        near(volume - mesh(&opened, row).volume, 4. * bore, 1e-6);
+        assert!(opened.set_whole_body(mirror, true));
+        assert!(MeshEngine::new().build(&opened.solid_of(row).unwrap()).is_err());
+        assert!(opened.undo());
+        assert_eq!(opened.solid_of(row), d.solid_of(row));
+    }
+}

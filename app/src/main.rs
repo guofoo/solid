@@ -452,6 +452,7 @@ struct State {
     pending_modifier: Option<finish::PendingModifier>,
     cut_worker: Option<Worker>,
     revolve_worker: Option<Worker>,
+    pending_revolve: Option<(u64, ItemId)>,
     pending_cut: Option<(u64, ItemId, ItemId)>,
     pending_pattern: Option<patterns::Pending>,
     section_worker: Option<Worker>,
@@ -570,6 +571,14 @@ impl State {
         format!("Recoloured {} to #{r:02X}{g:02X}{b:02X}", item.name)
     }
 
+    fn building_feature(&self) -> Option<String> {
+        if let Some(p) = &self.pending_modifier { return Some(format!("Building {:?}", p.tool())); }
+        if let Some(p) = &self.pending_pattern { return Some(format!("Building {}", p.tool().label())); }
+        if let Some(p) = &self.pending_sections { return Some(format!("Building {:?}", p.command)); }
+        if self.pending_cut.is_some() { return Some("Building Extrude Cut".into()); }
+        self.pending_revolve.map(|_| "Building Revolve".into())
+    }
+
     fn selection_status(&self) -> String {
         match self.selection.as_slice() {
             [] => "Nothing selected".into(),
@@ -675,6 +684,7 @@ impl Default for State {
             pending_modifier: None,
             cut_worker: None,
             revolve_worker: None,
+            pending_revolve: None,
             pending_cut: None,
             pending_pattern: None,
             section_worker: None,
@@ -718,6 +728,8 @@ pub struct App {
     builds_waiting_for_release: bool,
     #[rust]
     pending_hole_fields: Option<replacement::PendingHoleFields>,
+    #[rust]
+    hole_creation_notice: Option<(ItemId, u64)>,
     #[rust]
     waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
 }
@@ -950,6 +962,7 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
 
 impl App {
     fn status(&mut self, cx: &mut Cx, text: &str) {
+        self.hole_creation_notice = None;
         let text = self.s.file.as_ref().map_or(text, |file| file.operation.message());
         self.ui.label(cx, ids!(status)).set_text(cx, text);
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
@@ -1002,6 +1015,9 @@ impl App {
         }
         if s.pending_pattern.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_pattern = None;
+        }
+        if s.pending_revolve.is_some_and(|(rev, sk)| rev != s.doc.revision() || s.selection != [sk] || s.editor.is_some()) {
+            s.pending_revolve = None;
         }
         if s.pending_cut.is_some_and(|(rev, sk, body)| rev != s.doc.revision() || s.editor.is_some()
             || !(s.selection == [sk, body] || s.selection == [body, sk])) {
@@ -1071,6 +1087,7 @@ impl App {
         reply: solid_engine::Built,
         finish: fn(&mut State, solid_engine::Built) -> Option<String>,
     ) {
+        let revision = self.s.doc.revision();
         let request = self.s.modifier_request;
         let Some(message) = finish(&mut self.s, reply) else {
             // A pattern's source reply starts its second worker stage.
@@ -1079,8 +1096,25 @@ impl App {
             }
             return;
         };
-        self.status(cx, &message);
+        let created = self.s.selection.first().and_then(|id| self.s.doc.item(*id))
+            .filter(|i| revision != self.s.doc.revision() && matches!(i.kind, solid_model::Kind::Hole { .. }));
+        if let Some(hole) = created {
+            let id = hole.id;
+            self.status(cx, &format!("Preparing {} coordinates", hole.name));
+            self.hole_creation_notice = Some((id, self.s.doc.revision()));
+        } else {
+            self.status(cx, &message);
+        }
         self.document_changed(cx);
+    }
+
+    fn finish_hole_notice(&mut self, cx: &mut Cx) {
+        let Some((id, revision)) = self.hole_creation_notice else { return };
+        if self.s.props_item != Some(id) || self.s.doc.revision() != revision {
+            self.hole_creation_notice = None;
+        } else if self.s.shown_hole_face.is_some() {
+            self.status(cx, &format!("Created {}", self.s.doc.item(id).unwrap().name));
+        }
     }
 
     fn stale_feature_reply(&mut self, cx: &mut Cx) {
@@ -1121,7 +1155,8 @@ impl App {
             }
         }
         if let Some(reply) = self.s.revolve_worker.as_ref().and_then(Worker::poll) {
-            let apply = self.s.doc.revision() == reply.revision && self.s.editor.is_none()
+            let apply = reply.bodies.first().is_some_and(|(sk, _)| self.s.pending_revolve == Some((reply.revision, *sk)))
+                && self.s.doc.revision() == reply.revision && self.s.editor.is_none()
                 && reply.bodies.first().is_some_and(|(sk, _)| self.s.selection == [*sk]);
             if !apply { self.stale_feature_reply(cx); }
             else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve))) {
@@ -1174,18 +1209,21 @@ impl App {
                 changed = true;
             }
         }
-        if let Some((id, face)) = self.take_hole_fields() {
+        let hole_fields = self.take_hole_fields();
+        if let Some((id, Some(face))) = hole_fields {
             let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
             let uv = face.coordinates(at);
-            for (key, field, shown) in &mut self.s.shown_fields {
-                if let Field::Size(i @ 2..=3) = *field {
-                    let input = self.ui.text_input(cx, &[*key]);
-                    let value = show_number(uv[i - 2]);
-                    if input.text() == *shown { input.set_text(cx, &value); }
-                    *shown = value;
-                }
+            for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
+                self.ui.widget(cx, path).set_visible(cx, true);
+                self.show_field(cx, path, Field::Size(i + 2), show_number(uv[i]));
             }
+            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, true);
             self.s.shown_hole_face = Some(face);
+            self.finish_hole_notice(cx);
+        } else if let Some((id, None)) = hole_fields {
+            if self.hole_creation_notice == Some((id, self.s.doc.revision())) {
+                self.status(cx, &format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
+            }
         }
         if changed {
             if had_measure && matches!(self.s.measurement, measurement::Measurement::Empty) {
@@ -1209,7 +1247,7 @@ impl App {
 
     fn refresh_pick_labels(&self, cx: &mut Cx) {
         let s = &self.s;
-        let note = s.picked_note().unwrap_or_else(|| match s.selection.len() {
+        let note = s.building_feature().or_else(|| s.picked_note()).unwrap_or_else(|| match s.selection.len() {
             0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
             1 => String::new(),
             n => format!("{n} objects selected"),
@@ -1235,7 +1273,7 @@ impl App {
         self.ui.object_list(cx, ids!(object_list)).set_rows(cx, s.tree_rows());
 
         // The properties of a single selected item.
-        let single = if s.selection.len() == 1 {
+        let single = if s.selection.len() == 1 && s.building_feature().is_none() {
             s.doc.item(s.selection[0]).cloned()
         } else {
             None
@@ -1276,10 +1314,10 @@ impl App {
                 self.ui.widget(cx, path).set_visible(cx, item.is_body());
             }
             let modifier = item.kind.is_modifier();
-            for path in [ids!(suppressed), ids!(remove_feature)] {
-                self.ui.widget(cx, path).set_visible(cx, modifier);
-            }
-            if modifier {
+            let repeated = item.kind.repeatable() && self.s.doc.repeated_by(item.id).is_some();
+            self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
+            self.ui.widget(cx, ids!(suppressed)).set_visible(cx, modifier || repeated || item.suppressed);
+            if modifier || repeated || item.suppressed {
                 self.ui.check_box(cx, ids!(suppressed)).set_active(cx, item.suppressed, Animate::No);
             }
             let both = self.ui.check_box(cx, ids!(both_sides));
@@ -1289,7 +1327,7 @@ impl App {
             if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
-            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, matches!(item.kind, solid_model::Kind::Hole { .. }));
+            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.shown_hole_face.is_some());
             let whole = item.kind.whole_body().filter(|_| self.s.doc.inputs_of(item.id)[0].kind.repeatable());
             self.ui.widget(cx, ids!(whole_body)).set_visible(cx, whole.is_some());
             if let Some(value) = whole {
@@ -1311,7 +1349,10 @@ impl App {
             for (i, (row, label, field)) in rows.into_iter().enumerate() {
                 self.ui.view(cx, row).set_visible(cx, i < params.len());
                 if let Some((caption, value)) = params.get(i) {
+                    let ready = !matches!(item.kind, solid_model::Kind::Hole { .. }) || i < 2 || self.s.shown_hole_face.is_some();
+                    self.ui.widget(cx, field).set_visible(cx, ready);
                     self.ui.label(cx, label).set_text(cx, caption);
+                    if !ready { continue; }
                     let target = self.s.editor.as_ref().map_or(Field::Size(i), |e| match e.picked.as_slice() {
                         [dimensions::Pick::Point(p)] => Field::Point(*p, i),
                         [dimensions::Pick::Label(k)] => Field::Dimension(*k),
@@ -1327,6 +1368,7 @@ impl App {
                 self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
             }
         }
+        self.finish_hole_notice(cx);
         self.refresh_measure(cx);
 
         self.refresh_title(cx);
@@ -1765,6 +1807,11 @@ impl App {
         if allocations > self.s.doc.remaining_item_ids() {
             self.status(cx, "There are not enough item ids for this edit");
             return false;
+        }
+        if matches!(command, Command::Finish(_) | Command::Pattern(_) |
+            Command::Sketch(SketchCommand::Sections(_) | SketchCommand::Feature(_))) {
+            self.commit_fields(cx, None);
+            self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }
         match command {
             Command::Finish(tool) => {
@@ -2462,6 +2509,8 @@ mod tests {
         assert!(app.sketch_key(&mut cx, KeyCode::Backspace, false));
         assert!(app.s.doc.profile_of(a).unwrap().outlines.is_empty());
         assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
+        assert!(app.s.editor.is_some());
+        app.sketch_command(&mut cx, SketchCommand::Finish);
         assert!(app.s.editor.is_none());
         assert!(app.ui.label(&cx, ids!(status)).text().contains("feature needs"));
         assert_eq!(app.s.doc.parent_of(a), Some(feature));
@@ -3417,10 +3466,12 @@ fn mirror_reply_preserves_the_source_name_being_typed() {
     let id = app.s.doc.add(ShapeKind::Box);
     app.s.selection = vec![id];
     app.document_changed(&mut cx);
-    app.command(&mut cx, Command::Pattern(patterns::PatternTool::Mirror));
     let name = app.ui.text_input(&mut cx, ids!(name));
     name.set_key_focus(&mut cx);
     name.set_text(&mut cx, "Base plate");
+    app.command(&mut cx, Command::Pattern(patterns::PatternTool::Mirror));
+    assert!(app.s.props_item.is_none());
+    name.set_text(&mut cx, "Typed after Mirror");
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
     while app.s.pending_pattern.is_some() {
         assert!(std::time::Instant::now() < deadline);

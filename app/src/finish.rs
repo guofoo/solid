@@ -147,7 +147,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
 impl State {
     pub(super) fn suppress_selected(&mut self, value: bool) -> String {
         let [id] = self.selection[..] else { return "Select one finishing feature".into() };
-        let Some(item) = self.doc.item(id).filter(|i| i.kind.is_modifier()) else {
+        let Some(item) = self.doc.item(id).filter(|i| i.kind.is_modifier() || i.kind.repeatable()) else {
             return "Select one finishing feature".into();
         };
         let message = format!("{} {}", item.name, if value { "suppressed" } else { "enabled" });
@@ -160,6 +160,9 @@ impl State {
 
     pub(super) fn remove_feature(&mut self) -> String {
         let [id] = self.selection[..] else { return "Select one finishing feature".into() };
+        if let Some(pattern) = self.doc.repeated_by(id) {
+            return format!("{} is repeated by {}. Remove the pattern first", self.doc.item(id).unwrap().name, pattern.name);
+        }
         let Some(item) = self.doc.item(id).filter(|i| i.kind.is_modifier()) else {
             return "Select one finishing feature".into();
         };
@@ -274,15 +277,51 @@ impl State {
             Ok(mesh) => mesh,
             Err(err) => return Some(err.message),
         };
+        let hole = matches!(pending.modifier, Modifier::Hole(_));
         self.doc.begin_group();
         let id = pending.modifier.insert(&mut self.doc, body);
         if let Some(id) = id { self.doc.set_pick_names(id, mesh.captured.clone()); }
         self.doc.end_group();
         let id = id?;
+        // Wrapping the picked body changes its parent, but its local face geometry is identical.
+        if hole && self.root_builds.finalized.contains(&body) {
+            if let Some(source) = self.bodies.get(&body).filter(|b| b.current) {
+                let input = self.named_hole_input(body, &source.mesh, &mesh);
+                self.hole_inputs.insert(body, input);
+            }
+        }
         self.selection = vec![id];
         self.picks.clear();
         self.accept_body(id, Ok(mesh));
         Some(format!("Created {}", self.doc.item(id)?.name))
+    }
+
+    pub(super) fn sketch_on_existing_face(&self, id: ItemId, sketch: &solid_model::Sketch) -> bool {
+        use solid_engine::Curve;
+        use solid_viewport::math::{to_local_dir, to_local_point};
+        let Some(curve) = sketch.outlines.first().and_then(|(_, edges)| edges.first())
+            .and_then(|edge| dimensions::lookup(&sketch.curves, *edge)) else { return false };
+        let (p, offset) = match curve {
+            Curve::Line { a, .. } => (a, 0.),
+            Curve::Arc { start, .. } => (start, 0.),
+            Curve::Circle { center, radius } => (center, radius),
+        };
+        let Some([u, v]) = dimensions::lookup(&sketch.points, p) else { return false };
+        let frame = features::sketch_plane(features::world_matrix(&self.doc, id), sketch.plane);
+        let sample = add(frame.origin, add(scale(frame.u, u + offset), scale(frame.v, v)));
+        let normal = cross(frame.u, frame.v);
+        self.doc.roots().into_iter().any(|root| {
+            let Some(body) = self.bodies.get(&root.id).filter(|b| b.current) else { return false };
+            let m = placement_matrix(root.position, root.rotation);
+            let at = FacePick { point: to_local_point(&m, sample), normal: to_local_dir(&m, normal) };
+            let scale = body.mesh.min.into_iter().chain(body.mesh.max).map(f32::abs).fold(1., f32::max);
+            let tolerance = f64::from(4. * f32::EPSILON * scale);
+            if (0..3).any(|i| at.point[i] < f64::from(body.mesh.min[i]) - tolerance ||
+                              at.point[i] > f64::from(body.mesh.max[i]) + tolerance) { return false; }
+            body.mesh.hole_entry(at).is_some_and(|(face, entry)|
+                dot(sub(entry.point, at.point), at.normal).abs() <= tolerance &&
+                body.mesh.face_info[face as usize].normal.is_some_and(|n| dot(n, at.normal) > 1. - 1e-10))
+        })
     }
 
     pub(super) fn sketch_on_face(&mut self) -> Result<String, String> {

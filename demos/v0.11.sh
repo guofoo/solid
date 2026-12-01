@@ -249,6 +249,25 @@ fields() {
         NR - 1 >= from && NR - 1 <= to { out = out sep $0; sep = "|" } END { print out }'
 }
 
+# Read the two editable face offsets from one panel snapshot. Position also has X/Y fields.
+hole_xy() {
+    rc ui find | awk '
+        / static_text "[XY]" / { axis = substr($3, 2, 1); next }
+        axis && / text_field ="-?[0-9]+([.][0-9]+)?" .*editable/ {
+            value = $3; gsub(/[="]/, "", value); offset[axis] = value
+        }
+        { axis = "" }
+        / button "Centre" / {
+            if (("X" in offset) && ("Y" in offset)) print offset["X"] "|" offset["Y"]
+            exit
+        }'
+}
+
+read_initial_hole_xy() {
+    before_centre=$(hole_xy)
+    [ -n "$before_centre" ]
+}
+
 view_click() {
     click $(vxy "$1" "$2")
 }
@@ -313,13 +332,14 @@ frame five
 step "one plate with four holes, then five"
 
 press "Hole 1"
-expect_field 3 X -28
+expect "initial hole coordinates" "-28|0" hole_xy
 enter_field 3 -30
+expect "moved hole X" "-30|0" hole_xy
 enter_field 4 7
-expect "hole offsets" "-30|7" fields 3 4
+expect "hole offsets" "-30|7" hole_xy
 enter_field 4 80
 expect_status "The hole centre must lie on its picked face"
-expect_field 4 Y 7
+expect "unchanged hole coordinates" "-30|7" hole_xy
 press "Linear Pattern 1"
 expect_volume_near 23215 2
 press Save
@@ -374,14 +394,14 @@ view_click 70 -35
 press Hole
 expect_status "Created Hole 1"
 expect_field 0 name "Hole 1"
-before_centre=$(fields 3 4)
-case "$before_centre" in "0|0"|"|") false ;; *) true ;; esac || fail "the drilled hole must begin off centre"
+retry 50 read_initial_hole_xy || fail "Hole 1 face X and Y did not become editable within 5 seconds"
+[ "$before_centre" != "0|0" ] || fail "the drilled hole must begin off centre"
 enter_field 3 15
 expect_status "The hole centre must lie on its picked face"
-expect "off-boss edit refused above the plate" "$before_centre" fields 3 4
+expect "off-boss edit refused above the plate" "$before_centre" hole_xy
 press Centre
 expect_status "Hole centred on its face"
-expect "centred offsets" "0|0" fields 3 4
+expect "centred offsets" "0|0" hole_xy
 # Box 40 x 8 x 30, boss 12 radius x 8 proud, bore 2.5 radius x 16.
 expect_volume_near 12905 9
 frame concentric

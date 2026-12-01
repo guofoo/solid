@@ -234,7 +234,103 @@ fn a_second_row_transports_the_named_entry_through_each_first_row_rotation() {
 #[test]
 fn requesting_names_keeps_the_flange_samples_validated_exact_body() {
     let doc = Document::from_json(include_str!("../../../samples/flange.solid")).unwrap();
-    let root = doc.roots().into_iter().find(|item| item.name == "Union 1").unwrap();
-    let mesh = MeshEngine::new().build(&doc.tagged_solid_of(root.id).unwrap()).unwrap();
-    assert!(mesh.exact, "the flange fell back while its faces were being named");
+    let root = doc
+        .roots()
+        .into_iter()
+        .find(|item| item.name == "Union 1")
+        .unwrap();
+    let mesh = MeshEngine::new()
+        .build(&doc.tagged_solid_of(root.id).unwrap())
+        .unwrap();
+    assert!(
+        mesh.exact,
+        "the flange fell back while its faces were being named"
+    );
+}
+
+#[test]
+fn a_named_last_good_row_keeps_its_format_until_the_point_only_row_builds() {
+    use solid_engine::FacePick;
+    use solid_model::{Axis, PatternKind};
+    let mut doc = Document::new();
+    let b = doc.add(ShapeKind::Box);
+    let m = MeshEngine::new()
+        .build(&doc.tagged_solid_of(b).unwrap())
+        .unwrap();
+    let at = FacePick {
+        point: [0., 10., 0.],
+        normal: [0., 1., 0.],
+    };
+    let face = m.face_at(at.point, at.normal).unwrap();
+    let h = doc.hole(b, 2., None, at).unwrap();
+    doc.set_pick_names(h, vec![m.face_name(face as usize).cloned()]);
+    let row = doc
+        .pattern(
+            h,
+            PatternKind::Linear {
+                axis: Axis::X,
+                spacing: 5.,
+                count: 2,
+            },
+        )
+        .unwrap();
+    doc.remember_pattern_build(row);
+    doc.set_pick_names(h, Vec::new());
+    assert!(
+        doc.previous_pattern_solid(row).is_some(),
+        "the old row used a named pick"
+    );
+    let saved = doc.to_json();
+    assert!(saved.contains(r#""version": 13"#) && saved.contains("pattern_previews"));
+    let mut reopened = Document::from_json(&saved).unwrap();
+    assert_eq!(
+        doc.previous_pattern_solid(row),
+        reopened.previous_pattern_solid(row)
+    );
+    reopened.remember_pattern_build(row);
+    assert!(reopened.to_json().contains(r#""version": 10"#));
+}
+
+#[test]
+fn the_ancestors_at_a_named_edge_end_round_trip_inside_a_retained_row() {
+    use solid_engine::{PickName, SurfaceName};
+    let mut d = Document::new();
+    let b = d.add(ShapeKind::Box);
+    let m = MeshEngine::new()
+        .build(&d.tagged_solid_of(b).unwrap())
+        .unwrap();
+    let mut name: PickName = m.edge_names[0].clone().unwrap();
+    let mut ancestor = name.faces[0].clone();
+    for _ in 0..10 {
+        ancestor = SurfaceName {
+            item: b,
+            role: "inner face".into(),
+            curve: None,
+            parents: vec![ancestor],
+        };
+    }
+    name.ends = vec![vec![ancestor], vec![]];
+    let f = d.fillet(b, 1., vec![m.edge_info[0].middle]).unwrap();
+    d.set_pick_names(f, vec![Some(name)]);
+    let plate = d.add(ShapeKind::Box);
+    let cut = d
+        .combine(solid_model::CombineMode::Cut, &[plate, f])
+        .unwrap();
+    let row = d
+        .pattern(
+            cut,
+            solid_model::PatternKind::Linear {
+                axis: solid_model::Axis::X,
+                spacing: 5.,
+                count: 2,
+            },
+        )
+        .unwrap();
+    d.remember_pattern_build(row);
+    d.set_pick_names(f, Vec::new());
+    let reopened = Document::from_json(&d.to_json()).unwrap();
+    assert_eq!(
+        d.previous_pattern_solid(row),
+        reopened.previous_pattern_solid(row)
+    );
 }

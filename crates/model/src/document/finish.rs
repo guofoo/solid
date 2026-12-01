@@ -127,7 +127,7 @@ impl Document {
     pub fn set_suppressed(&mut self, id: ItemId, suppressed: bool) -> bool {
         if !suppressed && self.check_enable_copies(id).is_err() { return false; }
         self.change(id, |i| {
-            if i.kind.is_modifier() {
+            if i.kind.is_modifier() || i.kind.repeatable() {
                 i.suppressed = suppressed;
             }
         })
@@ -135,6 +135,7 @@ impl Document {
 
     /// Splice a modifier out of its parent (or the roots), retaining the placed source.
     pub fn release(&mut self, id: ItemId) -> bool {
+        if self.repeated_by(id).is_some() { return false; }
         let Some(m) = self.item(id).filter(|i| i.kind.is_modifier()) else { return false };
         let source = *m.input_ids().next().expect("a modifier has a source");
         let Some(mut child) = self.item(source).cloned() else { return false };

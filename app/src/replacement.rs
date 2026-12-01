@@ -90,13 +90,13 @@ impl App {
         });
     }
 
-    pub(super) fn take_hole_fields(&mut self) -> Option<(ItemId, finish::HoleFace)> {
+    pub(super) fn take_hole_fields(&mut self) -> Option<(ItemId, Option<finish::HoleFace>)> {
         let pending = self.pending_hole_fields.as_ref()?;
         let face = pending.ready.try_recv().ok()?;
         let p = self.pending_hole_fields.take()?;
         (self.s.props_item == Some(p.hole) && self.s.doc.revision() == p.revision && self.s.shown_hole_face.is_none()
             && self.s.hole_inputs.get(&p.source).is_some_and(|mesh| Arc::ptr_eq(mesh, &p.mesh)))
-            .then_some((p.hole, face?))
+            .then_some((p.hole, face))
     }
 
     pub(super) fn queue_replacement(&mut self, cx: &Cx, id: ItemId, mesh: Arc<Mesh>) {

@@ -30,8 +30,10 @@
 //! its exact through clicks and its explicitly drawn closing line. Version 8 measures a shared
 //! corner angle between outgoing rays. Earlier directed angle values are converted on read.
 //! Version 9 adds sweep, ordered loft sections, and a draft angle on extrusions.
-//! Version 13 stores optional names alongside the body-local finishing picks.
 //! Version 10 stores whole_body on patterns and mirrors. Older repeats always copy the part.
+//! Version 11 stores suppressed Boolean features and previous good feature-pattern recipes.
+//! Version 12 stores retained sketch corners and nested feature patterns.
+//! Version 13 stores optional names alongside the body-local finishing picks.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -125,6 +127,8 @@ impl WriteMode {
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
 const VERSION: u64 = names::SINCE;
+// An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
+const JSON_DEPTH: u32 = 12;
 const UNITS: &str = "mm";
 pub(crate) const MAX_FEATURE_DEPTH: usize = 2048;
 
@@ -138,10 +142,30 @@ impl Document {
 
     /// The document as the text of a file.
     pub fn to_json(&self) -> String {
-        let version = if self.items().iter().any(|i| i.pick_names.iter().any(Option::is_some)) { VERSION } else { 10 };
+        let previews: Vec<_> = self.pattern_previews.keys().filter_map(|&id| {
+            if self.item(id)?.kind.whole_body() == Some(false) { self.changed_pattern_preview(id) } else { None }
+        }).collect();
+        let suppressed_combine = self.items().iter().any(|i| i.suppressed && matches!(i.kind, Kind::Combine { .. }));
+        let needs_twelve = |doc: &Document| doc.items().iter().any(|i| {
+            matches!(&i.kind, Kind::Sketch(sk) if sk.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::FilletCorner(..)))) ||
+            i.kind.whole_body() == Some(false) && doc.inputs_of(i.id)[0].kind.whole_body().is_some()
+        });
+        let has_names = |doc: &Document| doc.items().iter().any(|i| !i.pick_names.is_empty());
+        let version = if has_names(self) || previews.iter().any(|d| has_names(d)) { names::SINCE }
+            else if needs_twelve(self) || previews.iter().any(|d| needs_twelve(d)) { 12 }
+            else if suppressed_combine || !previews.is_empty() { 11 } else { 10 };
         let mut out = format!("{{\n  \"format\": {},\n  \"version\": {version},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
         if self.next_outline_id > Self::largest_outline_id(&self.items).saturating_add(1) {
             let _ = writeln!(out, "  \"next_outline_id\": {},", self.next_outline_id);
+        }
+        if !previews.is_empty() {
+            out.push_str("  \"pattern_previews\": [");
+            for (i, preview) in previews.iter().enumerate() {
+                if i > 0 { out.push(','); }
+                out.push_str("\n    ");
+                out.push_str(&preview.to_json().trim_end().replace('\n', "\n    "));
+            }
+            out.push_str("\n  ],\n");
         }
         out.push_str("  \"items\": [");
         for (i, item) in self.items.iter().enumerate() {
@@ -186,7 +210,7 @@ impl Document {
                     );
                 }
             }
-            if item.kind.is_modifier() {
+            if item.kind.is_modifier() || item.suppressed {
                 let _ = writeln!(out, "      \"suppressed\": {},", item.suppressed);
             }
             let _ = writeln!(out, "      \"position\": {:?},", item.position);
@@ -359,7 +383,7 @@ impl Document {
         }
         let mut bytes = Vec::new();
         input.read_to_end(&mut bytes)?;
-        Ok(makepad_strict_json::parse_depth(&bytes, 9).is_ok_and(|root|
+        Ok(makepad_strict_json::parse_depth(&bytes, JSON_DEPTH).is_ok_and(|root|
             root.get("format").and_then(Value::as_str) == Some(FORMAT)))
     }
 
@@ -398,7 +422,11 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
     // Some editors put a byte order mark in front of the text: it is not part of the document.
     let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
     // A number in a path segment's "through" point is nine levels below the document.
-    let root = makepad_strict_json::parse_depth(bytes, 9).map_err(|problem| format!("This is not a Solid document: its text is damaged or is not JSON ({problem})."))?;
+    let root = makepad_strict_json::parse_depth(bytes, JSON_DEPTH).map_err(|problem| format!("This is not a Solid document: its text is damaged or is not JSON ({problem})."))?;
+    read_document(&root, true)
+}
+
+fn read_document(root: &Value, allow_previews: bool) -> Result<Document, String> {
     if root.get("format").and_then(Value::as_str) != Some(FORMAT) {
         return Err("This is not a Solid document.".to_string());
     }
@@ -453,6 +481,23 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
     doc.open_notes = open_notes;
     if let Some(v) = root.get("next_outline_id").filter(|_| version >= 5) {
         doc.next_outline_id = doc.next_outline_id.max(v.as_u64().ok_or_else(|| damaged("invalid next outline id"))?);
+    }
+    if let Some(previews) = root.get("pattern_previews").filter(|_| version >= 11) {
+        let invalid = || damaged("invalid retained pattern preview");
+        if !allow_previews { return Err(invalid()); }
+        for entry in previews.as_arr().ok_or_else(invalid)? {
+            let previous = read_document(entry, false)?;
+            let roots = previous.roots();
+            let [old] = roots.as_slice() else { return Err(invalid()); };
+            let id = old.id;
+            let active = doc.item(id).ok_or_else(invalid)?;
+            if active.kind.whole_body() != Some(false) || old.kind.whole_body().is_none()
+                || std::mem::discriminant(&active.kind) != std::mem::discriminant(&old.kind)
+                || active.input_ids().next() != old.input_ids().next() || doc.pattern_previews.contains_key(&id) {
+                return Err(invalid());
+            }
+            doc.pattern_previews.insert(id, std::sync::Arc::new(previous));
+        }
     }
     doc.check_file_ids()?;
     Ok(doc)
@@ -592,7 +637,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     let rotation = numbers(field("rotation")?).ok_or("has a \"rotation\" that is not three numbers")?;
     let color = numbers(field("color")?).filter(|c| c.iter().all(|v| v.fract() == 0.0 && (0.0..=255.0).contains(v))).ok_or("has a \"color\" that is not three whole numbers from 0 to 255")?;
     let visible = field("visible")?.as_bool().ok_or("has a \"visible\" that is not true or false")?;
-    let suppressed = if kind.is_modifier() {
+    let suppressed = if kind.is_modifier() || (version >= 11 && kind.repeatable()) {
         entry
             .get("suppressed")
             .map(|v| v.as_bool().ok_or("needs true or false for suppression"))

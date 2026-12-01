@@ -93,6 +93,8 @@ impl PatternStep {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
     Tagged { tag: Box<NodeTag>, solid: Box<Solid> },
+    /// A document feature whose input cannot produce the requested operation.
+    Invalid(String),
     /// A box centred on the origin; `size` is its extent along X, Y, Z.
     Box { size: P3 },
     /// A cylinder along Y, centred on the origin. `top_radius` 0 gives a pointed cone.
@@ -173,6 +175,7 @@ pub struct Mesh {
     pub edge_names: Vec<Option<PickName>>,
     pub captured: Vec<Option<PickName>>,
     pub(crate) resolved: Vec<bindings::Hint>,
+    pub(crate) hole_command_input: Option<std::sync::Arc<Mesh>>,
     /// Validated kernel bounds in model coordinates, before display rounding.
     pub exact_bounds: Option<[P3; 2]>,
     // STL checks rounding against the unrounded tessellation of an exact body.

@@ -180,6 +180,8 @@ impl State {
         }
         let next = if self.doc.parent_of(e.id).is_some() {
             "Its feature uses this sketch"
+        } else if !e.face_snaps.is_empty() || self.sketch_on_existing_face(e.id, s) {
+            "Extrude makes a separate body. Shift-click a body first to add or cut"
         } else {
             "Extrude makes a body from it"
         };
@@ -324,6 +326,7 @@ impl State {
         if feature == Feature::Revolve {
             return match self.revolve_job() {
                 Ok(job) => {
+                    self.pending_revolve = Some((job.revision, job.bodies[0].0));
                     self.revolve_worker.get_or_insert_with(build_worker).submit_first(job);
                     "Building revolve".into()
                 }
@@ -397,6 +400,7 @@ impl State {
         if self.doc.revision() != built.revision || self.selection != [id] || self.editor.is_some() {
             return None;
         }
+        self.pending_revolve = None;
         let sketch = self.root_sketch(id)?;
         let axes: Vec<_> = loose_lines(sketch).map(|(axis, _)| axis).collect();
         let successful = built.bodies.iter().position(|(_, result)| result.is_ok());

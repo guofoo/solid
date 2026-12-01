@@ -459,7 +459,7 @@ V_PLATE70=26242.566
 V_RING=$(awk 'BEGIN { printf "%.3f", 3.141592653589793 * 300 * 10 }')
 V_ALL=$(awk -v a="$V_PLATE70" -v b="$V_RING" 'BEGIN { printf "%.3f", a + b }')
 SIDES="Horizontal: Line 1, Vertical: Line 2, Horizontal: Line 3, Vertical: Line 4"
-FILLETS="Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Radius 1 = 8 mm, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 3, Radius 2 = 8 mm"
+FILLETS="Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Radius 1 = 8 mm, Corner: Point 2 on Line 1, Corner: Point 2 on Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 3, Radius 2 = 8 mm, Corner: Point 3 on Line 2, Corner: Point 3 on Line 3"
 SLOT="Horizontal: Line 5, Horizontal: Line 6, Tangent: Line 5, Arc 3, Tangent: Arc 3, Line 6, Tangent: Line 6, Arc 4, Tangent: Arc 4, Line 5, Parallel: Line 5, Line 6"
 DIMENSIONS="Length 1 = 40 mm, Distance Point 1 to Line 2 = 60 mm, Radius 3 = 3 mm, Distance 1 = 20 mm, Distance Point 16 to Line 4 = 20 mm, Distance Point 16 to Line 1 = 20 mm"
 ROWS_FULL="$SIDES, Fix: Point 1, $FILLETS, $SLOT, $DIMENSIONS"

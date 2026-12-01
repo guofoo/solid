@@ -41,14 +41,19 @@ impl SketchGeometry {
     }
 
     /// For each dimension at a shared corner, which lines must be reversed to point away
-    /// from that corner. Only curve endpoints and Coincident relations affect this map.
+    /// from that corner. Retained fillet corners count as the overall endpoints.
     pub fn angle_guide_reversals(&self) -> std::collections::HashMap<(CurveId, CurveId), [bool; 2]> {
         use std::collections::HashMap;
         let roots = self.coincident_ids();
         let root = |p| roots.get(&p).copied().unwrap_or(p);
+        let retained: HashMap<_, _> = self.constraints.iter().filter_map(|(_, c)| match *c {
+            super::Constraint::FilletCorner(corner, side, contact) => Some(((side, contact), corner)),
+            _ => None,
+        }).collect();
         let ends: HashMap<_, _> = self.curves.iter().filter_map(|(k, c)| {
             let (p, q) = c.ends()?;
-            Some((*k, (root(p), root(q))))
+            let end = |p| root(*retained.get(&(*k, p)).unwrap_or(&p));
+            Some((*k, (end(p), end(q))))
         }).collect();
         self.constraints.iter().filter_map(|(_, c)| {
             let super::Constraint::Angle(a, b, _) = *c else { return None };
@@ -59,7 +64,7 @@ impl SketchGeometry {
     }
 
     pub fn corner_angle_offset(&self, a: CurveId, b: CurveId) -> Option<f64> {
-        let (l, m) = (self.curve(a).ok()?.ends()?, self.curve(b).ok()?.ends()?);
+        let (l, m) = (self.dimension_ends(a)?.into(), self.dimension_ends(b)?.into());
         if let Some(offset) = corner_offset(l, m) { return Some(offset); }
         let ids = self.coincident_ids();
         let id = |p| *ids.get(&p).unwrap_or(&p);
@@ -69,8 +74,8 @@ impl SketchGeometry {
     /// Ends that can turn about the corner, including a corner joined by Coincident.
     /// Separate directed lines turn about their respective starts.
     pub fn angle_far_ends(&self, a: CurveId, b: CurveId) -> Option<[super::PointId; 2]> {
-        let (p, q) = self.curve(a).ok()?.ends()?;
-        let (r, s) = self.curve(b).ok()?.ends()?;
+        let [p, q] = self.dimension_ends(a)?;
+        let [r, s] = self.dimension_ends(b)?;
         let roots = self.coincident_ids();
         let root = |p| roots.get(&p).copied().unwrap_or(p);
         Some([

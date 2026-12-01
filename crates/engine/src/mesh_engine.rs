@@ -136,6 +136,7 @@ impl MeshEngine {
         };
         let mut mesh = (*result).clone();
         mesh.captured = bindings.captured;
+        mesh.hole_command_input = bindings.hole_command_input;
         mesh.resolved = bindings.hints;
         Ok(Arc::new(mesh))
     }
@@ -324,6 +325,7 @@ fn lower(
     if stop() { return Err(BuildError::new("Build cancelled.")); }
     let op = match solid {
         Solid::Tagged { solid, .. } => return lower(graph, solid, engine, stop, picks),
+        Solid::Invalid(reason) => return Err(BuildError::new(reason)),
         Solid::Box { size } => {
             positive("box width (X)", size[0])?;
             positive("box height (Y)", size[1])?;
@@ -421,17 +423,14 @@ fn lower(
             }
             let entries = match solid {
                 Solid::Hole { at, .. } => std::slice::from_ref(at),
-                Solid::Holes { picks, .. } if (1..=200).contains(&picks.len()) => picks,
-                _ => return Err(BuildError::new("A hole pattern needs 1 to 200 entries.")),
+                Solid::Holes { picks, .. } if (1..=4096).contains(&picks.len()) => picks,
+                _ => return Err(BuildError::new("A hole pattern needs 1 to 4096 entries.")),
             };
             let source = lower(graph, body, engine, stop, picks)?;
             let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
             let bounds = input.bounding_box();
             let length = depth.unwrap_or_else(|| (bounds.max - bounds.min).length() + 2.);
             let radius = diameter / 2.;
-            let cylinder = push(graph, csg::Op::Cylinder {
-                radius, top_radius: radius, height: length, segments: ROUND_SEGMENTS,
-            })?;
             // A resize can move the seed's supporting face. Carry that change through
             // each rigid copy, then require its new entry to actually touch the body.
             let shift = if let Solid::Holes { seed, .. } = solid {
@@ -439,11 +438,13 @@ fn lower(
             } else { None };
             let mut cutters = Vec::with_capacity(entries.len());
             for (index, &at) in entries.iter().enumerate() {
-                let (start, n) = crate::finish::drill_entry(&input, at, shift, index)?;
-                // Rotate local +Y onto the outward normal. The cylinder's upper cap
-                // lies on the entry plane and its entire length lies downstream.
+                check_cancelled(stop)?;
+                let (start, n, clearance) = crate::finish::drill_entry(&input, at, shift, index, radius)?;
+                let cylinder = push(graph, csg::Op::Cylinder {
+                    radius, top_radius: radius, height: length + clearance, segments: ROUND_SEGMENTS,
+                })?;
                 let rotate = [n[2].atan2(n[0].hypot(n[1])).to_degrees(), 0., (-n[0]).atan2(n[1]).to_degrees()];
-                let at = std::array::from_fn(|i| start[i] - n[i] * length / 2.);
+                let at = std::array::from_fn(|i| start[i] + n[i] * (clearance - length) / 2.);
                 let cutter = push(graph, csg::Op::Transform { source: cylinder, at, rotate, scale: [1.; 3] })?;
                 cutters.push(cutter);
             }

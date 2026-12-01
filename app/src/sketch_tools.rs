@@ -22,7 +22,6 @@ pub enum Effect {
     Centreline(P2, P2),
     Slot(P2, P2, f64),
     Pick(P2, f64),
-    Finish,
     Delete,
     Say(String),
 }
@@ -176,7 +175,8 @@ impl Drawing {
     }
     pub fn escape(&mut self) -> Effect {
         if !self.in_progress() && matches!(self.arc_stage, ArcStage::Straight) {
-            return Effect::Finish;
+            self.choose(SketchTool::Pick);
+            return Effect::Preview;
         }
         self.choose(self.tool);
         Effect::Say(if self.tool == SketchTool::Path { "Path cancelled" } else { "Outline cancelled" }.into())
@@ -532,14 +532,15 @@ mod tests {
         }
     }
     #[test]
-    fn escape_abandons_only_the_current_gesture_then_finishes_the_sketch() {
+    fn escape_abandons_only_the_current_gesture_then_returns_to_pick() {
         for tool in [SketchTool::Circle, SketchTool::Line, SketchTool::Rectangle] {
             let mut d = drawing(tool);
             d.click([0.; 2], 1.);
-            assert_ne!(d.escape(), Effect::Finish);
+            assert!(matches!(d.escape(), Effect::Say(_)));
             assert!(d.preview().outlines.is_empty());
             assert_eq!(d.tool, tool);
-            assert_eq!(d.escape(), Effect::Finish);
+            assert_eq!(d.escape(), Effect::Preview);
+            assert_eq!(d.tool, SketchTool::Pick);
         }
     }
     #[test]
@@ -726,7 +727,8 @@ mod arc_tests {
         d.click([1., 1.], 1.);
         d.arc();
         assert!(matches!(d.escape(), Effect::Say(_)));
-        assert_eq!(d.escape(), Effect::Finish);
+        assert_eq!(d.escape(), Effect::Preview);
+        assert_eq!(d.tool, SketchTool::Pick);
     }
 
     #[test]
@@ -817,7 +819,8 @@ mod key_order_tests {
             assert!(matches!(d.escape(), Effect::Say(_)));
             assert!(!d.in_progress());
             assert!(d.preview().outlines.is_empty());
-            assert_eq!(d.escape(), Effect::Finish);
+            assert_eq!(d.escape(), Effect::Preview);
+            assert_eq!(d.tool, SketchTool::Pick);
         }
     }
 }

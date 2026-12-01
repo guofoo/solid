@@ -29,6 +29,7 @@ struct Curves<'a> {
     geometry: &'a SketchGeometry,
     segments: HashMap<u32, Vec<[P2; 2]>>,
     winding: HashMap<u32, f64>,
+    extended_lines: HashMap<u32, [P2; 2]>,
     corners: &'a HashMap<(u32, u32), [bool; 2]>,
 }
 impl<'a> Curves<'a> {
@@ -50,7 +51,14 @@ impl<'a> Curves<'a> {
                 winding.insert(*id, area.signum());
             }
         }
+        let mut extended_lines = HashMap::new();
+        for (_, relation) in &g.constraints {
+            if let Constraint::FilletCorner(_, side, _) = *relation {
+                extended_lines.entry(side).or_insert_with(|| g.dimension_ends(side).unwrap().map(|p| point(g, p)));
+            }
+        }
         Self {
+            extended_lines,
             geometry: g,
             corners,
             segments,
@@ -67,7 +75,7 @@ impl<'a> Curves<'a> {
         }
     }
     fn line(&self, c: u32) -> [P2; 2] {
-        self.segments[&c][0]
+        self.extended_lines.get(&c).copied().unwrap_or_else(|| self.segments[&c][0])
     }
     fn angle_anchor(&self, a: u32, b: u32) -> P2 {
         let [p, q] = self.line(a);
@@ -107,7 +115,7 @@ impl<'a> Curves<'a> {
         };
         match c {
             Length(k, v) => {
-                let [a, b] = self.line(k);
+                let [a, b] = self.geometry.dimension_ends(k).unwrap().map(at);
                 let d = sub(b, a);
                 let winding = self.winding.get(&k).copied().unwrap_or(1.);
                 let anchor = along(middle(a, b), [d[1], -d[0]], winding * (v * 0.12).clamp(1., 6.));
@@ -138,6 +146,7 @@ impl<'a> Curves<'a> {
                     Perpendicular(a, _) => (self.midpoint(a), "Perp"),
                     Tangent(a, _) => (self.midpoint(a), "Tan"),
                     Equal(a, _) => (self.midpoint(a), "Eq"),
+                    FilletCorner(p, _, _) => (at(p), "On"),
                     PointOn(_, a) => (self.midpoint(a), "On"),
                     Coincident(a, b) => (middle(at(a), at(b)), "On"),
                     Fix(p) => (at(p), "Fix"),
@@ -174,7 +183,7 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
     let mut guides = vec![];
     let mut rows: Vec<(P2, Vec<u64>)> = vec![];
     for &(key, c) in &g.constraints {
-        if !show_marks && value(c).is_none() { continue; }
+        if matches!(c, Constraint::FilletCorner(..)) || (!show_marks && value(c).is_none()) { continue; }
         let (at, text, guide) = curves.annotation(c);
         guides.extend(guide.into_iter().map(|line| line.map(vertex)));
         let dimension = value(c).is_some();
@@ -193,12 +202,22 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
         } else {
             LabelLook::Relation
         };
+        let clear_of = if let Constraint::Radius(arc, _) = c {
+            lookup(&g.curves, arc).and_then(|curve| {
+                let Curve::Arc { center, start, end, .. } = curve else { return None };
+                g.constraints.iter().find_map(|(_, relation)| match *relation {
+                    Constraint::FilletCorner(corner, _, contact) if contact == start || contact == end =>
+                        Some([center, corner].map(|p| apply(&matrix, local(point(g, p))))),
+                    _ => None,
+                })
+            })
+        } else { None };
         display.labels.push(SceneLabel {
             id,
             text,
             look,
             at: apply(&matrix, local(at)),
-            clear_of: None,
+            clear_of,
         });
     }
     display.relation_rows = rows.into_iter().map(|(_, row)| row).collect();
@@ -211,6 +230,9 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
             SketchLook::Defined
         }
     };
+    let corners: HashSet<_> = g.constraints.iter().filter_map(|(_, c)| match c {
+        Constraint::FilletCorner(p, _, _) => Some(*p), _ => None,
+    }).collect();
     for style in [
         SketchLook::Guide,
         SketchLook::Construction,
@@ -222,7 +244,13 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
         let points: Vec<_> = g
             .points
             .iter()
-            .filter(|(id, _)| look(picks.contains(&Pick::Point(*id)), free.contains(id)) == style)
+            .filter(|(id, _)| {
+                let picked = picks.contains(&Pick::Point(*id));
+                let point_look = if corners.contains(id) {
+                    if picked { SketchLook::PickedConstruction } else { SketchLook::Construction }
+                } else { look(picked, free.contains(id)) };
+                point_look == style
+            })
             .map(|(_, p)| vertex(*p))
             .collect();
         let mut lines = if style == SketchLook::Guide {
@@ -230,6 +258,12 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
         } else {
             vec![]
         };
+        if style == SketchLook::Construction {
+            lines.extend(g.constraints.iter().filter_map(|(_, c)| match c {
+                Constraint::FilletCorner(p, _, contact) => Some([*p, *contact].map(|id| vertex(point(g, id)))),
+                _ => None,
+            }));
+        }
         for &(k, c) in &g.curves {
             let movable = c
                 .center()
@@ -305,4 +339,26 @@ fn three_hundred_angle_guides_share_one_set_of_corner_directions() {
     }
     println!("300 angle guides including strokes: {:?}", start.elapsed());
     assert!(start.elapsed().as_millis() < 40);
+}
+
+#[cfg(test)]
+#[test]
+fn angle_guides_start_at_the_retained_corner_in_both_pick_orders() {
+    let mut g = SketchGeometry::default();
+    g.points.extend([(1, [-10., 0.]), (2, [0., 0.]), (3, [0., 10.]), (4, [-2., 0.]), (5, [0., 2.])]);
+    g.curves.extend([(1, Curve::Line { a: 1, b: 4 }), (2, Curve::Line { a: 5, b: 3 })]);
+    g.constraints.extend([(1, Constraint::FilletCorner(2, 1, 4)), (2, Constraint::FilletCorner(2, 2, 5))]);
+    for (a, b) in [(1, 2), (2, 1)] {
+        g.constraints.push((3, Constraint::Angle(a, b, 90.)));
+        let corners = g.angle_guide_reversals();
+        let sk = Sketch::new(solid_engine::Plane::Xy);
+        let curves = Curves::new(&sk, &g, &corners);
+        let guide = curves.angle_guides(a, b, [-3., 3.], 90.);
+        let radius = length(guide[0][0]);
+        for point in guide[..12].iter().flatten() {
+            assert!((length(*point) - radius).abs() < 1e-8);
+            assert!(point[0] <= 1e-8 && point[1] >= -1e-8);
+        }
+        g.constraints.pop();
+    }
 }

@@ -17,6 +17,7 @@ pub(crate) struct Hint {
 pub(crate) struct Bindings {
     pub hints: Vec<Hint>,
     pub captured: Vec<Option<PickName>>,
+    pub hole_command_input: Option<Arc<Mesh>>,
 }
 
 fn index(names: &[Option<PickName>], name: &PickName, label: &str) -> Result<usize, BuildError> {
@@ -43,6 +44,14 @@ fn distance_squared(a: crate::P3, b: crate::P3) -> f64 {
 }
 
 impl Mesh {
+    /// A Hole command validates its input at identity before wrapping the old root.
+    /// Reuse that named surface for the fields only while its source recipe matches.
+    pub fn captured_hole_input(&self, input: impl FnOnce() -> Option<Solid>) -> Option<&Arc<Mesh>> {
+        let mesh = self.hole_command_input.as_ref()?;
+        let Solid::Placed { solid, position, rotation } = self.resolved.last()?.source.as_ref() else { return None };
+        (*position == [0.; 3] && *rotation == [0.; 3] && input().as_ref() == Some(solid.as_ref())).then_some(mesh)
+    }
+
     /// A fresh click can bind only an unambiguous origin. The full candidate
     /// tables also retain duplicates so a previously saved name reports a split.
     pub fn face_name(&self, face: usize) -> Option<&PickName> {
@@ -336,6 +345,9 @@ impl Bindings {
             }
             if tag.capture {
                 self.captured.clone_from(&names);
+                if !edge && !opening && names.iter().any(Option::is_some) {
+                    self.hole_command_input = Some(mesh);
+                }
             }
             Hint {
                 item: tag.item,

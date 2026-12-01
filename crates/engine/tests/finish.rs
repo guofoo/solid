@@ -777,3 +777,44 @@ fn finishing_a_whole_body_with_too_many_edges_tells_the_person_what_to_pick() {
         assert_eq!(error.message, format!("This body has 108 sharp edges. Pick the ones to {verb}, at most 96 at a time"));
     }
 }
+
+#[test]
+fn the_worker_checks_for_supersession_at_each_drill_entry() {
+    let seed = solid_engine::FacePick { point: [0., 5., 0.], normal: [0., 1., 0.] };
+    let miss = solid_engine::FacePick { point: [20., 5., 0.], ..seed };
+    let polls_before_miss = |good| {
+        let mut engine = solid_engine::MeshEngine::mesh_only();
+        let stock = Solid::Box { size: [10.; 3] };
+        engine.build(&stock).unwrap();
+        let mut picks = vec![seed; good];
+        picks.push(miss);
+        let recipe = Solid::Holes { solid: Box::new(stock), seed, picks, diameter: 1., depth: None };
+        let polls = std::cell::Cell::new(0);
+        let err = engine.build_cancellable(&recipe, &|| { polls.set(polls.get() + 1); false }).unwrap_err();
+        assert!(err.message.contains(&format!("Hole copy {}", good + 1)));
+        polls.get()
+    };
+    assert!(polls_before_miss(84) >= polls_before_miss(0) + 84);
+}
+
+#[test]
+fn oblique_seed_and_copied_bores_open_uphill_and_keep_their_blind_floor() {
+    let plate = Solid::Box { size: [16., 20., 20.] };
+    let level = Solid::Placed { solid: Box::new(plate.clone()), position: [-10., 0., 0.], rotation: [0.; 3] };
+    let slope = 20f64.to_radians();
+    let tilted = Solid::Placed { solid: Box::new(plate), position: [10., 10. - 10. / slope.cos(), 0.], rotation: [0., 0., 20.] };
+    let web = Solid::Placed { solid: Box::new(Solid::Box { size: [27., 4., 4.] }), position: [0., -5., 0.], rotation: [0.; 3] };
+    let stock = Solid::Boolean { mode: BoolMode::Union, a: Box::new(level), tools: vec![tilted, web] };
+    let seed = pick([-10., 10., 0.], [0., 1., 0.]);
+    let copy = pick([10., 10., 0.], seed.normal);
+    for recipe in [
+        Solid::Hole { solid: Box::new(stock.clone()), at: copy, diameter: 4., depth: Some(3.) },
+        Solid::Holes { solid: Box::new(stock), seed, picks: vec![seed, copy], diameter: 4., depth: Some(3.) },
+    ] {
+        for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
+            let body = engine.build(&recipe).unwrap();
+            assert!(surface_distance(&body, [10.8, 10. + 0.8 * slope.tan(), 0.13]) > 1., "uphill bore is roofed");
+            near(surface_distance(&body, [10.8, 7., 0.13]), 0., 1e-6);
+        }
+    }
+}
