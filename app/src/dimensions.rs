@@ -455,7 +455,7 @@ impl State {
         let Some(Drag::Point(d)) = &mut e.drag else { return None };
         let mut geometry = self.doc.sketch_geometry(e.id)?;
         d.target = target;
-        let message = match solid_engine::solve_sketch(&geometry, Some((d.point, target))) {
+        let message = match geometry.inspect(Some((d.point, target))) {
             Ok(solved) => {
                 geometry.apply_solution(&solved);
                 let msg = if solved.free_points.contains(&d.point) {

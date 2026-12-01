@@ -54,6 +54,30 @@ pub enum Plane3 {
     Xy,
 }
 
+/// Placement increment of a repeated body. A circular pattern turns about its centre.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum PatternStep {
+    Linear(P3),
+    Circular { degrees: P3, center: P3 },
+}
+
+impl PatternStep {
+    pub fn placement(self, i: u32) -> (P3, P3) {
+        let i = f64::from(i);
+        match self {
+            Self::Linear(delta) => (delta.map(|x| i * x), [0.; 3]),
+            Self::Circular { degrees, center } => {
+                let rotation = degrees.map(|x| i * x);
+                let matrix = placement_matrix([0.; 3], rotation);
+                let position = std::array::from_fn(|j| {
+                    center[j] - (0..3).map(|k| matrix[j][k] * center[k]).sum::<f64>()
+                });
+                (position, rotation)
+            }
+        }
+    }
+}
+
 /// A solid to build, in its own local frame (mm, Y up).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
@@ -73,6 +97,7 @@ pub enum Solid {
     RevolveAbout { profile: Profile, plane: Plane, axis: [P2; 2], angle: f64 },
     /// `solid` rotated about X, then Y, then Z (degrees), then moved by `position`.
     Placed { solid: Box<Solid>, position: P3, rotation: P3 },
+    Pattern { solid: Box<Solid>, step: PatternStep, count: u32 },
     /// Round the sharp chain nearest each point. An empty list selects every chain.
     Fillet { solid: Box<Solid>, radius: f64, edges: Vec<P3> },
     /// Bevel the selected chains by this distance along their faces.
@@ -146,7 +171,7 @@ pub struct Mesh {
     /// Centre of mass at uniform density, in the built body's frame (mm).
     /// For a body with zero volume this is the middle of its bounds.
     pub centre: P3,
-    /// Narrowing to the display coordinates flattened at least one source triangle.
+    /// Narrowing to display coordinates flattened a source facet or distorted an extent beyond STL tolerance.
     pub lost_display_facets: bool,
 }
 

@@ -63,7 +63,7 @@ fn the_v03_line_chain_and_typed_hole_keep_the_bracket_areas_and_cut_volumes_afte
     assert_eq!(s.measure(s.doc.item(hole).unwrap()), "1 closed outline, area 50.265 mm2");
     s.finish_sketch();
     s.selection = vec![base, hole];
-    s.make_feature(Feature::Cut);
+    s.build_cut_for_test();
     let cut = s.selection[0];
     near(mesh_volume(&s, cut), 16000. - 160. * PI, 1.);
     let o = features::sketch(&s.doc, id).unwrap().outlines[0].0;

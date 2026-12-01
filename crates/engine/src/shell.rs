@@ -21,7 +21,7 @@ fn known_planar(solid: &Solid) -> bool {
             Outline::Path { segments, .. } => segments.iter().all(|s| matches!(s, Segment::Line { .. })),
             Outline::Circle { .. } => false,
         }),
-        Solid::Placed { solid, .. } | Solid::Chamfer { solid, .. } | Solid::Shell { solid, .. } => known_planar(solid),
+        Solid::Pattern { solid, .. } | Solid::Placed { solid, .. } | Solid::Chamfer { solid, .. } | Solid::Shell { solid, .. } => known_planar(solid),
         Solid::Boolean { a, tools, .. } => known_planar(a) && tools.iter().all(known_planar),
         _ => false,
     }

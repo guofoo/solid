@@ -111,13 +111,6 @@ impl App {
                 e.picked.clear();
                 e.drawing.status()
             }
-            SketchCommand::Feature(Feature::Revolve) => match self.s.revolve_job() {
-                Ok(job) => {
-                    self.revolve_worker.get_or_insert_with(build_worker).submit(job);
-                    "Building revolve".into()
-                }
-                Err(reason) => reason,
-            },
             SketchCommand::Feature(feature) => self.s.make_feature(feature),
         };
         self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
@@ -180,7 +173,7 @@ impl App {
             self.sketch_frame = frame;
         }
         let picking = self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Pick);
-        viewport.set_free_placement(cx, self.s.editor.is_some() && !picking);
+        viewport.set_free_placement(cx, self.s.editor.is_some());
         viewport.set_label_picking(picking);
         viewport.set_point_dragging(cx, picking);
         self.update_snap_points(cx);
@@ -244,7 +237,7 @@ impl App {
         self.sketch_status(cx, &message, finishing);
         self.document_changed(cx);
     }
-    pub(super) fn sketch_key(&mut self, cx: &mut Cx, key: KeyCode) -> bool {
+    pub(super) fn sketch_key(&mut self, cx: &mut Cx, key: KeyCode, alt: bool) -> bool {
         let Some(e) = &mut self.s.editor else { return false };
         if key == KeyCode::KeyA {
             return self.command(cx, Command::Sketch(SketchCommand::Arc));
@@ -256,7 +249,7 @@ impl App {
             KeyCode::Escape => e.drawing.escape(),
             KeyCode::Backspace => e.drawing.backspace(),
             KeyCode::Delete => Effect::Delete,
-            KeyCode::ReturnKey | KeyCode::NumpadEnter => e.drawing.close(),
+            KeyCode::ReturnKey | KeyCode::NumpadEnter => e.drawing.close_with(alt),
             _ => return false,
         };
         self.drawing_effect(cx, effect);
@@ -266,8 +259,9 @@ impl App {
     pub(super) fn size_action(&mut self, cx: &mut Cx, actions: &Actions) {
         let Some(e) = &mut self.s.editor else { return };
         let input = self.ui.text_input(cx, ids!(sketch_size));
-        if let Some((text, _)) = input.returned(actions) {
+        if let Some((text, modifiers)) = input.returned(actions) {
             let effect = e.drawing.typed(&text);
+            e.drawing.record_return(modifiers.alt);
             if matches!(effect, Effect::Add(_) | Effect::Slot(..)) {
                 input.set_text(cx, "");
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);

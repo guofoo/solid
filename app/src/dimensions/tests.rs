@@ -471,7 +471,7 @@ fn escape_during_a_point_drag_is_delivered_to_the_view() {
     app.s = s;
     app.s.edit_sketch();
     app.s.begin_point_drag(1);
-    assert!(!app.sketch_key(&mut cx, KeyCode::Escape));
+    assert!(!app.sketch_key(&mut cx, KeyCode::Escape, false));
     assert!(app.s.editor.is_some());
 }
 
@@ -900,7 +900,7 @@ fn the_sketch_tool_buttons_dispatch_by_their_exact_names_and_a_keeps_the_line_ch
     let e = app.s.editor.as_mut().unwrap();
     e.drawing.choose(SketchTool::Line);
     e.drawing.click([0., 0.], 1.);
-    assert!(app.sketch_key(&mut cx, KeyCode::KeyA));
+    assert!(app.sketch_key(&mut cx, KeyCode::KeyA, false));
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Arc: click the end");
 }
 
@@ -998,7 +998,7 @@ fn the_arc_button_and_shortcut_can_switch_tools_during_a_sketch_point_press() {
         app.s.begin_point_drag(0);
         assert!(!app.s.accepts_commands());
         let changed = if shortcut {
-            app.sketch_key(&mut cx, KeyCode::KeyA)
+            app.sketch_key(&mut cx, KeyCode::KeyA, false)
         } else {
             app.command(&mut cx, crate::Command::Sketch(SketchCommand::Arc))
         };

@@ -1,7 +1,7 @@
 //! World-frame patterns and mirror.
 
 use super::{build_worker, read_number, show_number, Document, ItemId, State};
-use solid_engine::{BoolMode, Built, Job, Mesh, Solid};
+use solid_engine::{Built, Job, Mesh, Solid};
 use solid_model::{Axis, Item, Kind, PatternKind, Plane3};
 
 #[derive(Clone, Copy, Debug)]
@@ -57,21 +57,11 @@ impl Creation {
             rotation: item.rotation,
         });
         // Preview the creation defaults in the same frame as the document's feature.
-        let (count, step, turn) = match *self {
-            Self::Linear { spacing } => (LINEAR_COUNT, spacing, 0.),
-            Self::Circular { .. } => (CIRCULAR_COUNT, 0., SWEEP / f64::from(CIRCULAR_COUNT)),
-            Self::Mirror => {
-                return Solid::Mirror { solid: source, plane: MIRROR_PLANE, offset: 0., keep: true }
-            }
-        };
-        let tools = (1..count)
-            .map(|i| Solid::Placed {
-                solid: source.clone(),
-                position: [step * f64::from(i), 0., 0.],
-                rotation: [0., turn * f64::from(i), 0.],
-            })
-            .collect();
-        Solid::Boolean { mode: BoolMode::Union, a: source, tools }
+        match *self {
+            Self::Linear { spacing } => PatternKind::Linear { axis: Axis::X, spacing, count: LINEAR_COUNT }.solid(source),
+            Self::Circular { .. } => PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: SWEEP, count: CIRCULAR_COUNT }.solid(source),
+            Self::Mirror => Solid::Mirror { solid: source, plane: MIRROR_PLANE, offset: 0., keep: true },
+        }
     }
 
     fn insert(&self, doc: &mut Document, body: ItemId) -> Option<ItemId> {
@@ -122,6 +112,14 @@ pub(super) struct Pending {
 }
 
 impl Pending {
+    pub(super) fn tool(&self) -> PatternTool {
+        match self.stage {
+            Stage::Source(tool) => tool,
+            Stage::Feature(Creation::Linear { .. }) => PatternTool::Linear,
+            Stage::Feature(Creation::Circular { .. }) => PatternTool::Circular,
+            Stage::Feature(Creation::Mirror) => PatternTool::Mirror,
+        }
+    }
     pub(super) fn current(&self, s: &State) -> bool {
         self.revision == s.doc.revision()
             && s.selection == [self.body]
@@ -146,8 +144,7 @@ impl State {
         }
     }
 
-    pub(super) fn poll_modifier(&mut self) -> Option<String> {
-        let reply = self.modifier_worker.as_ref()?.poll()?;
+    pub(super) fn modifier_reply(&mut self, reply: Built) -> Option<String> {
         if self.pending_pattern.is_none() {
             return self.finish_modifier(reply);
         }
@@ -170,6 +167,9 @@ impl State {
             .item(body)
             .filter(|item| item.is_body() && self.doc.parent_of(body).is_none())
             .ok_or_else(need)?;
+        self.doc.check_feature_inputs(&[body])?;
+        let count = match tool { PatternTool::Linear => LINEAR_COUNT, PatternTool::Circular => CIRCULAR_COUNT, PatternTool::Mirror => 2 };
+        self.doc.check_copy_count(body, count, true)?;
         let source = self.doc.solid_of(body).ok_or_else(need)?;
         let (stage, solid) = match tool {
             PatternTool::Mirror => {
@@ -282,6 +282,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
             let mut pattern = *pattern;
             match edit_pattern(&mut pattern, index, text) {
                 Ok(message) => {
+                    if let Err(reason) = doc.check_copy_count(id, pattern.count(), false) { return reason; }
                     doc.set_pattern(id, pattern);
                     message
                 }
@@ -351,6 +352,7 @@ fn edit_pattern(pattern: &mut PatternKind, index: usize, text: &str) -> Result<S
 
 pub(super) fn set_keep_original(doc: &mut Document, id: ItemId, keep: bool) -> Option<String> {
     let Kind::Mirror { plane, offset, .. } = doc.item(id)?.kind else { return None };
+    if let Err(reason) = doc.check_copy_count(id, if keep { 2 } else { 1 }, false) { return Some(reason); }
     doc.set_mirror(id, plane, offset, keep);
     Some(if keep { "Keep the original body" } else { "Only the mirrored body" }.into())
 }

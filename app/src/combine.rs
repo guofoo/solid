@@ -50,6 +50,7 @@ impl State {
             }
         }
         let (roots, _) = self.view_selection();
+        if let Err(reason) = self.doc.check_feature_inputs(&roots) { return reason; }
         let Some(id) = self.doc.combine(mode, &roots) else {
             return "Select two or more bodies: the first one selected is the base".into();
         };
@@ -127,6 +128,7 @@ impl State {
         if roots.is_empty() {
             return "Inputs cannot be duplicated on their own".into();
         }
+        if let Err(reason) = self.doc.check_duplicate_copies(&roots) { return reason; }
         let copies = self.doc.duplicate(&roots);
         if copies.is_empty() { return "There are not enough item ids to duplicate this selection".into(); }
         self.selection = copies;

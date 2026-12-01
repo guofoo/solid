@@ -60,6 +60,12 @@ pub(super) struct PendingModifier {
 }
 
 impl PendingModifier {
+    pub(super) fn tool(&self) -> Finish {
+        match self.modifier {
+            Modifier::Fillet(_) => Finish::Fillet, Modifier::Chamfer(_) => Finish::Chamfer,
+            Modifier::Shell(_) => Finish::Shell, Modifier::Hole(_) => Finish::Hole,
+        }
+    }
     pub(super) fn current(&self, s: &State) -> bool {
         self.revision == s.doc.revision()
             && self.selection == s.selection
@@ -147,6 +153,9 @@ impl State {
             return "Select one finishing feature".into();
         };
         let message = format!("{} {}", item.name, if value { "suppressed" } else { "enabled" });
+        if !value {
+            if let Err(reason) = self.doc.check_enable_copies(id) { return reason; }
+        }
         self.doc.set_suppressed(id, value);
         message
     }
@@ -226,6 +235,7 @@ impl State {
             }
             Finish::SketchOnFace => unreachable!("placed sketches need no worker"),
         };
+        self.doc.check_feature_inputs(&[body])?;
         let source = self.doc.solid_of(body).ok_or("Select a top-level body")?;
         let solid = modifier.solid(source);
         self.modifier_request += 1;

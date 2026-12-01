@@ -1,6 +1,6 @@
 use super::{transform_bounds, Document, Item, ItemId, Kind, Solid};
 use solid_engine::{
-    plane_axes, solve_sketch, Constraint, ConstraintId, Curve, CurveId, Outline, Plane, PointId, Profile,
+    plane_axes, Constraint, ConstraintId, Curve, CurveId, Outline, Plane, PointId, Profile,
     SketchGeometry, Solved, P2,
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -59,7 +59,7 @@ impl Sketch {
         }
         [next(&self.points), next(&self.curves), next(&self.constraints)]
     }
-    fn geometry(&self) -> SketchGeometry {
+    pub(crate) fn geometry(&self) -> SketchGeometry {
         SketchGeometry {
             points: self.points.clone(),
             curves: self.curves.clone(),
@@ -101,10 +101,11 @@ impl Sketch {
         self.try_profile(&self.geometry()).expect("committed loops are valid")
     }
     pub(crate) fn solve(&mut self, drag: Option<(PointId, P2)>, first_new: u64) -> Result<Profile, String> {
-        self.solve_with(|g| g.solve_edit(drag, first_new))
+        self.solve_with(false, |g| g.solve_edit(drag, first_new))
     }
     pub(crate) fn solve_with(
         &mut self,
+        stored: bool,
         solve: impl FnOnce(&mut SketchGeometry) -> Result<(), solid_engine::SolveError>,
     ) -> Result<Profile, String> {
         self.assign_names()?;
@@ -127,7 +128,7 @@ impl Sketch {
         });
         let profile = self.try_profile(&g)?;
         for ((id, _), o) in self.outlines.iter().zip(&profile.outlines) {
-            o.validate().map_err(|e| format!("Outline {id}: {e}"))?;
+            if stored { o.validate_stored() } else { o.validate() }.map_err(|e| format!("Outline {id}: {e}"))?;
         }
         self.points = g.points;
         self.curves = g.curves;
@@ -262,7 +263,7 @@ impl Document {
     }
     /// Current degrees of freedom, movable points and redundant constraints.
     pub fn sketch_state(&self, sketch: ItemId) -> Option<Solved> {
-        solve_sketch(&self.sketch_geometry(sketch)?, None).ok()
+        self.sketch_geometry(sketch)?.inspect(None).ok()
     }
     pub fn sketch_curve_name(&self, sketch: ItemId, id: CurveId) -> Option<String> {
         self.sketch(sketch)?.curve_name(id)
@@ -327,6 +328,7 @@ impl Document {
     }
     /// Retype a loop. Ok(false) means the constraints kept the current geometry.
     pub fn try_sketch_set(&mut self, sketch: ItemId, id: OutlineId, outline: Outline) -> Result<bool, String> {
+        outline.check_input_coordinates(self.sketch_outline(sketch, id).as_ref())?;
         self.edit_sketch(sketch, None, |s, ids| s.set_outline(id, &outline, ids)).map(|(_, changed)| changed)
     }
     pub fn sketch_remove(&mut self, sketch: ItemId, id: OutlineId) -> bool {
@@ -383,6 +385,7 @@ impl Document {
 
     /// Make a one-sided extrusion from a nonempty root sketch.
     pub fn extrude(&mut self, sketch: ItemId, height: f64) -> Option<ItemId> {
+        self.check_feature_inputs(&[sketch]).ok()?;
         self.root_profile(sketch)?;
         if !valid_height(height) {
             return None;
@@ -400,9 +403,7 @@ impl Document {
         self.insert_revolve(sketch, Some(axis), angle)
     }
     fn insert_revolve(&mut self, sketch: ItemId, axis: Option<CurveId>, angle: f64) -> Result<ItemId, String> {
-        if self.remaining_item_ids() == 0 {
-            return Err("There are not enough item ids for this edit".into());
-        }
+        self.check_feature_inputs(&[sketch])?;
         let s = self.root_profile(sketch).ok_or("Revolve needs a root sketch with a closed outline.")?;
         if !valid_angle(angle) {
             return Err("The revolve angle must be greater than zero and at most 360 degrees.".into());

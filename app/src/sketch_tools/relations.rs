@@ -108,7 +108,8 @@ impl Drawing {
 
     fn relations(&self, effect: &Effect) -> Relations {
         let mut plan = Relations::default();
-        let mark = |i: usize| self.placements.get(i).map(|&(_, placement)| placement).unwrap_or_default();
+        let mark = |i: usize| self.placements.get(i).map(|&(_, placement)| placement)
+            .unwrap_or(Placement { point: None, free: self.free_return });
         match effect {
             Effect::Centreline(a, b) | Effect::Slot(a, b, _) => {
                 plan.snap(0, mark(0));
@@ -186,6 +187,7 @@ impl Drawing {
     fn restore_draft(&mut self, draft: Drawing) {
         let by_click = self.completed_by_click;
         *self = draft;
+        self.free_return = false;
         if by_click {
             self.placements.pop();
         }

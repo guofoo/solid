@@ -1,5 +1,5 @@
 use super::{transform_bounds, valid_angle, Document, ItemId, Kind};
-use solid_engine::{placement_matrix, BoolMode, Plane3, Solid, P3};
+use solid_engine::{PatternStep, Plane3, Solid, P3};
 
 /// A positive axis in the feature's frame.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -40,7 +40,7 @@ pub enum PatternKind {
 }
 
 impl PatternKind {
-    fn count(self) -> u32 {
+    pub fn count(self) -> u32 {
         match self {
             Self::Linear { count, .. } | Self::Circular { count, .. } => count,
         }
@@ -64,52 +64,52 @@ impl PatternKind {
         }
     }
 
-    fn copies(self) -> impl Iterator<Item = (P3, P3)> {
-        (1..self.count()).map(move |i| match self {
+    fn step(self) -> PatternStep {
+        match self {
             Self::Linear { axis, spacing, .. } => {
-                let mut position = [0.; 3];
-                position[axis.index()] = spacing * f64::from(i);
-                (position, [0.; 3])
+                let mut delta = [0.; 3];
+                delta[axis.index()] = spacing;
+                PatternStep::Linear(delta)
             }
-            Self::Circular {
-                axis,
-                center,
-                angle,
-                count,
-            } => {
-                let intervals = if angle == 360. { count } else { count - 1 };
-                let mut rotation = [0.; 3];
-                rotation[axis.index()] = angle * f64::from(i) / f64::from(intervals);
-                // Turning about C maps P to R(P - C) + C.
-                let matrix = placement_matrix([0.; 3], rotation);
-                let position = std::array::from_fn(|j| {
-                    center[j] - (0..3).map(|k| matrix[j][k] * center[k]).sum::<f64>()
-                });
-                (position, rotation)
+            Self::Circular { axis, center, angle, count } => {
+                let mut degrees = [0.; 3];
+                degrees[axis.index()] = angle / f64::from(if angle == 360. { count } else { count - 1 });
+                PatternStep::Circular { degrees, center }
             }
-        })
-    }
-
-    pub(super) fn solid(self, source: Box<Solid>) -> Solid {
-        let tools = self
-            .copies()
-            .map(|(position, rotation)| Solid::Placed {
-                solid: source.clone(),
-                position,
-                rotation,
-            })
-            .collect();
-        Solid::Boolean {
-            mode: BoolMode::Union,
-            a: source,
-            tools,
         }
     }
 
+    pub fn solid(self, source: Box<Solid>) -> Solid {
+        Solid::Pattern { solid: source, step: self.step(), count: self.count() }
+    }
+
     pub(super) fn bounds(self, source: [P3; 2]) -> [P3; 2] {
-        self.copies().fold(source, |bounds, (position, rotation)| {
-            union_bounds(bounds, transform_bounds(position, rotation, source))
-        })
+        let step = self.step();
+        let last = self.count() - 1;
+        let mut bounds = source;
+        let mut include = |i| {
+            let (position, rotation) = step.placement(i);
+            bounds = union_bounds(bounds, transform_bounds(position, rotation, source));
+        };
+        include(last);
+        if let Self::Circular { axis, center, angle, count } = self {
+            // Each corner's projected extrema are the discrete copies nearest
+            // the four quadrant crossings, plus the two ends of a partial turn.
+            let u = (axis.index() + 1) % 3;
+            let v = (u + 1) % 3;
+            let spacing = angle / f64::from(if angle == 360. { count } else { last });
+            for x in source.map(|p| p[u] - center[u]) {
+                for y in source.map(|p| p[v] - center[v]) {
+                    let start = y.atan2(x).to_degrees();
+                    for quadrant in [0., 90., 180., 270.] {
+                        let i = (quadrant - start).rem_euclid(360.) / spacing;
+                        include((i.floor() as u32).min(last));
+                        include((i.ceil() as u32).min(last));
+                    }
+                }
+            }
+        }
+        bounds
     }
 }
 
@@ -137,8 +137,58 @@ pub(super) fn mirror_bounds(source: [P3; 2], plane: Plane3, offset: f64, keep: b
 }
 
 impl Document {
+    // Count every leaf instance in repeated subtrees (including originals).
+    // Suppression passes the source through once. Enabling rechecks its factor.
+    fn copy_budget(&self, change: Option<(ItemId, u32, bool)>, duplicate: &[ItemId]) -> Result<(), String> {
+        const LIMIT: u32 = 4096;
+        let by_id: std::collections::HashMap<_, _> = self.items.iter().map(|i| (i.id, i)).collect();
+        let mut pending = Vec::new();
+        for root in self.roots() {
+            pending.push((root, 1u32));
+            for _ in duplicate.iter().filter(|&&id| id == root.id) { pending.push((root, 1)); }
+        }
+        let mut total = 0u32;
+        while let Some((item, multiplier)) = pending.pop() {
+            let mut factor = match item.kind {
+                Kind::Pattern { pattern, .. } => pattern.count(),
+                Kind::Mirror { keep: true, .. } => 2,
+                _ => 1,
+            };
+            if item.suppressed { factor = 1; }
+            if let Some((_, count, wrapping)) = change.filter(|(id, _, _)| *id == item.id) {
+                factor = if wrapping { factor.saturating_mul(count) } else { count };
+            }
+            let copies = multiplier.saturating_mul(factor);
+            if item.input_ids().is_empty() && copies > 1 { total = total.saturating_add(copies); }
+            if copies > LIMIT || total > LIMIT {
+                return Err(format!("A document can contain at most {LIMIT} patterned or mirrored body instances."));
+            }
+            pending.extend(item.input_ids().iter().map(|id| (by_id[id], copies)));
+        }
+        Ok(())
+    }
+
+    pub fn check_copy_count(&self, body: ItemId, count: u32, wrapping: bool) -> Result<(), String> {
+        if !wrapping && self.item(body).is_some_and(|i| i.suppressed) { return Ok(()); }
+        self.copy_budget(Some((body, count, wrapping)), &[])
+    }
+
+    pub fn check_enable_copies(&self, id: ItemId) -> Result<(), String> {
+        let count = match self.item(id).map(|i| &i.kind) {
+            Some(Kind::Pattern { pattern, .. }) => pattern.count(),
+            Some(Kind::Mirror { keep: true, .. }) => 2,
+            _ => return Ok(()),
+        };
+        self.copy_budget(Some((id, count, false)), &[])
+    }
+
+    pub fn check_duplicate_copies(&self, roots: &[ItemId]) -> Result<(), String> {
+        self.copy_budget(None, roots)
+    }
+
     /// Patterns a root body along an axis in the document frame. One undo step.
     pub fn pattern(&mut self, body: ItemId, pattern: PatternKind) -> Option<ItemId> {
+        self.check_copy_count(body, pattern.count(), true).ok()?;
         self.modify(
             body,
             "Pattern",
@@ -151,7 +201,7 @@ impl Document {
 
     /// Edits the pattern parameters, preserving the source. One undo step.
     pub fn set_pattern(&mut self, id: ItemId, pattern: PatternKind) -> bool {
-        pattern.invalid_property().is_none()
+        pattern.invalid_property().is_none() && self.check_copy_count(id, pattern.count(), false).is_ok()
             && self.change(id, |item| {
                 if let Kind::Pattern { pattern: old, .. } = &mut item.kind {
                     *old = pattern;
@@ -167,6 +217,7 @@ impl Document {
         offset: f64,
         keep: bool,
     ) -> Option<ItemId> {
+        self.check_copy_count(body, if keep { 2 } else { 1 }, true).ok()?;
         self.modify(
             body,
             "Mirror",
@@ -181,7 +232,7 @@ impl Document {
 
     /// Edits the mirror plane, offset and keep flag, preserving the source. One undo step.
     pub fn set_mirror(&mut self, id: ItemId, plane: Plane3, offset: f64, keep: bool) -> bool {
-        offset.is_finite()
+        offset.is_finite() && self.check_copy_count(id, if keep { 2 } else { 1 }, false).is_ok()
             && self.change(id, |item| {
                 if let Kind::Mirror { source, .. } = item.kind {
                     item.kind = Kind::Mirror {

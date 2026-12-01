@@ -4,8 +4,12 @@ use makepad_csg_cad::{self as cad, sketch::shape_loop};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 pub type P2 = [f64; 2];
-fn check_coordinate(p: P2) -> Result<(), String> {
-    if p.iter().all(|v| v.is_finite() && v.abs() <= 100_000_000.) {
+pub fn check_coordinate(p: P2) -> Result<(), String> {
+    check_changed_coordinate(p, None)
+}
+
+fn check_changed_coordinate(p: P2, previous: Option<P2>) -> Result<(), String> {
+    if (0..2).all(|i| p[i].is_finite() && (p[i].abs() <= 100_000_000. || previous.is_some_and(|old| old[i] == p[i]))) {
         Ok(())
     } else {
         Err("Sketch coordinates must be finite and within ±100000000 mm.".into())
@@ -185,7 +189,7 @@ impl Outline {
         }
     }
 
-    fn contour(&self) -> Result<(cad::Shape, cad::Loop), BuildError> {
+    fn contour(&self, allow_retrace: bool) -> Result<(cad::Shape, cad::Loop), BuildError> {
         let shape = self.shape()?;
         let points = shape_loop(&shape, &tolerance()).map_err(|reason| {
             if reason.ends_with("the arc's points are in a line") {
@@ -198,15 +202,51 @@ impl Outline {
         if !area.is_finite() || area <= 1e-12 {
             return Err(BuildError::new("the outline encloses no usable area"));
         }
+        if !allow_retrace && self.retraces() {
+            return Err(BuildError::new("Two sides of the outline overlap."));
+        }
         Ok((shape, points))
+    }
+
+    fn retraces(&self) -> bool {
+        if !matches!(self, Self::Path { .. }) { return false; }
+        let edges = boundary(self);
+        edges.iter().enumerate().any(|(i, a)| edges[..i].iter().any(|b| a.retraces(b)))
     }
 
     /// Whether this outline can be committed as one closed sketch contour.
     pub fn validate(&self) -> Result<(), BuildError> {
-        for p in self.bounds() {
-            check_coordinate(p).map_err(BuildError::new)?;
+        self.contour(false).map(|_| ())
+    }
+
+    /// A previously saved retraced path can be opened for repair.
+    pub fn validate_stored(&self) -> Result<(), BuildError> {
+        self.contour(true).map(|_| ())
+    }
+
+    /// Only newly entered coordinates are range-limited. A legacy outline may
+    /// be reindexed or edited in one coordinate while retaining a distant one.
+    pub fn check_input_coordinates(&self, previous: Option<&Outline>) -> Result<(), String> {
+        fn coordinates(outline: &Outline) -> Vec<P2> {
+            match outline {
+                Outline::Rect { center, .. } | Outline::Circle { center, .. } => vec![*center],
+                Outline::Path { start, segments } => {
+                    let mut points = vec![*start];
+                    for segment in segments {
+                        if let Segment::Arc { through, .. } = segment { points.push(*through); }
+                        points.push(segment.end());
+                    }
+                    points
+                }
+            }
         }
-        self.contour().map(|_| ())
+        let old = previous.map(coordinates).unwrap_or_default();
+        for (i, p) in coordinates(self).into_iter().enumerate() {
+            if check_changed_coordinate(p, old.get(i).copied()).is_err() && !old.contains(&p) {
+                return check_coordinate(p);
+            }
+        }
+        Ok(())
     }
 
     /// Plane-local minimum and maximum, including extrema between an arc's defining points.
@@ -307,6 +347,25 @@ fn boundary(outline: &Outline) -> Vec<Boundary> {
 }
 
 impl Boundary {
+    // Adjacent edges may share endpoints. Reject a positive length in common.
+    fn retraces(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Line(a, b), Self::Line(c, d)) => {
+                let (x, y) = (b[0] - a[0], b[1] - a[1]);
+                let side = |p: &P2| x * (p[1] - a[1]) - y * (p[0] - a[0]);
+                let i = usize::from(y.abs() > x.abs());
+                side(c) == 0. && side(d) == 0. &&
+                    a[i].min(b[i]).max(c[i].min(d[i])) < a[i].max(b[i]).min(c[i].max(d[i]))
+            }
+            (Self::Round(a), Self::Round(b)) if a.center == b.center && a.radius == b.radius => {
+                let start = |arc: &Arc| (arc.start + arc.sweep.min(0.)).rem_euclid(TAU);
+                let delta = (start(b) - start(a)).rem_euclid(TAU);
+                delta < a.sweep.abs() || TAU - delta < b.sweep.abs()
+            }
+            _ => false,
+        }
+    }
+
     fn meets(&self, other: &Self) -> bool {
         let on_arc = |arc: &Arc, p: P2| arc.contains_angle((p[1] - arc.center[1]).atan2(p[0] - arc.center[0]));
         match (self, other) {
@@ -367,7 +426,7 @@ impl Profile {
         }
         // The region classifier silently drops zero-area loops beside a valid loop.
         // Validate each contour before handing the whole sketch to the graph.
-        let shapes = self.outlines.iter().map(|o| o.contour().map(|(shape, _)| shape)).collect::<Result<_, _>>()?;
+        let shapes = self.outlines.iter().map(|o| o.contour(false).map(|(shape, _)| shape)).collect::<Result<_, _>>()?;
         self.check_outline_overlap()?;
         Ok(cad::Sketch::new(shapes))
     }
@@ -386,12 +445,17 @@ pub fn material_sides(mesh: &crate::Mesh, to_plane: [[f64; 4]; 3], profile: &Pro
     let profile = triangles(&regions);
     let mut local = makepad_csg_mesh::TriMesh::new();
     let mut step: f64 = 1e-4;
+    // Project the f32 uncertainty of each body coordinate onto the plane normal.
+    // A picked plane can be displaced by the same rounding as the tested vertex.
+    let error = 2. * f64::from(f32::EPSILON) * (0..3).map(|i| {
+        to_plane[2][i].abs() * f64::from(mesh.min[i].abs().max(mesh.max[i].abs()))
+    }).sum::<f64>();
     local.vertices.resize(mesh.positions.len(), Default::default());
     for (point, p) in local.vertices.iter_mut().zip(&mesh.positions) {
         let coord = |row: [f64; 4]| row[3] + (0..3).map(|i| row[i] * f64::from(p[i])).sum::<f64>();
         [point.x, point.y, point.z] = to_plane.map(coord);
         // A picked face originates in the f32 display mesh.
-        if point.z.abs() <= 1e-6 { point.z = 0.; }
+        if point.z.abs() <= error.max(1e-10) { point.z = 0.; }
         else { step = step.min(point.z.abs() / 2.); }
     }
     local.triangles.extend(mesh.indices.chunks_exact(3).map(|t| [t[0], t[1], t[2]]));
@@ -440,12 +504,14 @@ pub fn sketch_mesh(profile: &Profile, plane: Plane) -> Result<SketchMesh, BuildE
         }
     };
     let mut contours = Vec::new();
+    let mut retraced = false;
     for outline in &profile.outlines {
         if !outline.finite() {
             return Err(BuildError::new(INVALID_SKETCH_NUMBER));
         }
-        match outline.contour() {
+        match outline.contour(true) {
             Ok((_, points)) => {
+                retraced |= outline.retraces();
                 for (&a, &b) in points.iter().zip(points.iter().cycle().skip(1)) {
                     line(a, b);
                 }
@@ -460,7 +526,7 @@ pub fn sketch_mesh(profile: &Profile, plane: Plane) -> Result<SketchMesh, BuildE
             }
         }
     }
-    if profile.overlaps() {
+    if retraced || profile.overlaps() {
         return Ok(mesh); // Keep the editable lines, without displaying a fictitious filled area.
     }
     let regions = cad::regions_from_loops(contours.iter().map(|(points, _)| points.clone()).collect());

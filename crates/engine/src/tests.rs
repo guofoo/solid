@@ -732,3 +732,23 @@ fn a_mirror_refuses_a_nonfinite_offset() {
     });
     assert!(message.contains("mirror offset"), "{message}");
 }
+
+#[test]
+fn stl_rejects_a_squashed_rotated_body_even_when_all_facets_survive() {
+    let mesh = build(&cuboid(40., 20., 30.));
+    for (z, accepted) in [(1000., true), (1e8, false), (1e10, false)] {
+        let mut bytes = vec![];
+        let matrix = placement_matrix([0., 0., z], [20., 30., 40.]);
+        assert_eq!(write_stl(&[(&mesh, matrix)], &mut bytes).is_ok(), accepted);
+        if accepted { assert_eq!(stl_count(&bytes), 12); } else { assert!(bytes.is_empty()); }
+    }
+}
+
+#[test]
+fn stl_rejects_internal_placement_when_two_extent_errors_cancel_in_the_volume() {
+    let body = cuboid(40.08, 19.96, 30.);
+    let mesh = build(&placed(body, [2e7, 2e7, 0.], [0.; 3]));
+    let mut bytes = Vec::new();
+    assert!(write_stl(&[(&mesh, placement_matrix([0.; 3], [0.; 3]))], &mut bytes).is_err());
+    assert!(bytes.is_empty());
+}

@@ -1,6 +1,6 @@
 //! Binary STL export of placed display meshes.
 
-use crate::display::{cross, sub, unit};
+use crate::display::{cross, dot, sub, unit};
 use crate::Mesh;
 use std::io::{self, Write};
 
@@ -40,6 +40,12 @@ fn for_each_facet(
     let precision = || invalid("The model is too far from the origin for STL.");
     for (mesh, matrix) in bodies {
         if mesh.lost_display_facets { return Err(precision()); }
+        let mut exact_min = [f64::INFINITY; 3];
+        let mut exact_max = [f64::NEG_INFINITY; 3];
+        let mut rounded_min = exact_min;
+        let mut rounded_max = exact_max;
+        let mut six_volume = 0.;
+        let mut origin = None;
         let mut emitted = false;
         let triangles = mesh.indices.chunks_exact(3);
         if !triangles.remainder().is_empty() {
@@ -51,9 +57,14 @@ fn for_each_facet(
                 let &[x, y, z] = mesh.positions.get(index as usize).ok_or_else(|| {
                     invalid("A mesh triangle names a vertex that does not exist.")
                 })?;
-                *point = matrix.map(|[a, b, c, t]| {
-                    (a * f64::from(x) + b * f64::from(y) + c * f64::from(z) + t) as f32
-                });
+                let local = matrix.map(|[a, b, c, _]| a * f64::from(x) + b * f64::from(y) + c * f64::from(z));
+                *point = std::array::from_fn(|i| (local[i] + matrix[i][3]) as f32);
+                for i in 0..3 {
+                    exact_min[i] = exact_min[i].min(local[i]);
+                    exact_max[i] = exact_max[i].max(local[i]);
+                    rounded_min[i] = rounded_min[i].min(f64::from(point[i]));
+                    rounded_max[i] = rounded_max[i].max(f64::from(point[i]));
+                }
                 if !point.iter().all(|c| c.is_finite()) {
                     return Err(precision());
                 }
@@ -62,15 +73,26 @@ fn for_each_facet(
             let [a, b, c] = points.map(|point| point.map(f64::from));
             if let Some(normal) = unit(cross(sub(b, a), sub(c, a))) {
                 visit([normal.map(|n| n as f32), points[0], points[1], points[2]])?;
+                let origin = *origin.get_or_insert(a);
+                six_volume += dot(sub(a, origin), cross(sub(b, a), sub(c, a)));
                 emitted = true;
             } else {
                 let [a, b, c] = [triangle[0], triangle[1], triangle[2]].map(|i| mesh.positions[i as usize].map(f64::from));
                 if cross(sub(b, a), sub(c, a)) != [0.; 3] { return Err(precision()); }
             }
         }
-        if !emitted { return Err(precision()); }
+        let [u, v, w] = matrix.map(|[x, y, z, _]| [x, y, z]);
+        if !emitted || distorted(mesh.volume * dot(u, cross(v, w)), six_volume / 6.)
+            || (0..3).any(|i| distorted(exact_max[i] - exact_min[i], rounded_max[i] - rounded_min[i])) {
+            return Err(precision());
+        }
     }
     Ok(())
+}
+
+// One part in a thousand, including precision lost when generating display vertices.
+pub(crate) fn distorted(before: f64, after: f64) -> bool {
+    (after - before).abs() > 0.001 * before.abs()
 }
 
 fn invalid(message: &str) -> io::Error {
