@@ -2,6 +2,66 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.6.2: the exact path, checked against itself (2026-12-01)
+
+The independent review of v0.6 found places where the exact kernel's answer was accepted
+without being checked: an export enclosing twice the body's volume, an intersection larger
+than its inputs, a shell that came back after its cavity had closed. Fourteen of its findings
+are fixed here. 808 tests; all thirteen demo scripts pass on a release build.
+
+**An exact body is never wrong in silence**
+
+- **The triangles of an exact body are checked against it.** A result is shown, measured and
+  exported as exact only if its triangles are closed and enclose the exact volume, within the
+  body's surface area times the 0.05 mm chord. A result that fails keeps its preview. The
+  fault that showed this, a shell on a tapered body exporting 157.5 mm3 for a body of 78.7,
+  is fixed.
+- **A boolean's result is checked against its inputs.** An intersection is no larger than
+  either part, a cut no larger than its base, a union between its largest part and their sum.
+- **A shell cannot reopen.** Once a thickness closes the cavity, every larger one is refused
+  too ("The wall is too thick to leave a cavity. Reduce its thickness").
+- **Extrude Cut looks for the material under the sketch's own outline**, not at the middle of
+  the whole body, and refuses a cut that would remove nothing ("Extrude Cut would not remove
+  any material. Move the sketch onto the body").
+- **One chord rule for every exact face.** A cylinder of 5 m radius exports with 704 sides
+  instead of 72: the facets were up to 4.76 mm inside the surface and are now within 0.05 mm.
+
+**Faces and numbers say what they are**
+
+- **A flat face is a flat face on every plane.** A part sketched on the Right plane, or
+  extruded the other way, takes a Hole, a Shell pick and a Sketch on Face again, and Centre
+  works on it. Before, such a face was called "Curved" once the exact result arrived.
+- **Only the kernel's numbers look exact.** Three decimals without "about" appear only for a
+  body the kernel built and that passed the checks. Everything measured from triangles reads
+  "about", and an export says which bodies came from the triangle engine.
+- A size reads as precisely as a volume (a 99999.999 mm box is no longer shown as 100000).
+- A sketch whose circle crosses its rectangle's side shows its real area and fill, and
+  extrudes with the circle's centre inside or outside the rectangle.
+
+**Time, memory and limits**
+
+- One kernel operation that times out no longer makes every later body wait five seconds,
+  and a body with no preview that fails for that reason says "Exact geometry timed out. Try
+  the build again". Visible bodies are refined before hidden ones.
+- A failed build frees what it cached.
+- A plate with eight holes is exact (the limit of eight tools counted the plate itself). A
+  rectangle drawn in a sketch lofts exactly, as a literal one does.
+
+**Known problems**
+
+- Still in this build, fixed in v0.6.3: Sketch Fillet on a dimensioned rectangle is refused,
+  and a rounded one refuses a radius change once a side is dimensioned; a Mirror of a part
+  that lies on both sides of the plane fills the holes that are not symmetric; typing right
+  after pressing Hole can change the previous feature; Remove Feature on the hole a pattern
+  repeats turns the pattern into copies of the whole part; an STL of two bodies that 32-bit
+  rounding brings together is still written.
+- The exact path does not claim exactness for features below 0.05 mm, patterns of more than
+  eight, more than eight tools in one boolean, combinations containing a ball, a pointed cone
+  or a torus, curved sweeps and the square-to-circle loft: those bodies come from the
+  triangle engine and say "about".
+- A kernel operation that never returns keeps one thread busy until Solid quits.
+- A feature still remembers its edge or face as a point (v0.14 gives them names).
+
 ## v0.6.1: fixes in saving, the view and the swap to exact (2026-12-01)
 
 Two independent reviews (nineteen confirmed faults in v0.11 to v0.12.1, twenty in v0.6) and a
