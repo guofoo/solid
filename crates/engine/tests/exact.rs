@@ -631,6 +631,19 @@ fn a_display_job_publishes_its_preview_before_refining_after_quiet() {
 }
 
 #[test]
+fn opening_a_busy_window_cannot_finish_refinement_before_it_consumes_the_preview() {
+    use std::time::Duration;
+    let (tx, rx) = std::sync::mpsc::channel();
+    let worker = DisplayWorker::new(move || { let _ = tx.send(()); });
+    worker.submit(Job { revision: 1, bodies: vec![(1, block())] });
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
+    assert!(!worker.poll().unwrap().1);
+    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    assert!(worker.poll().unwrap().1);
+}
+
+#[test]
 fn a_drag_can_pause_without_starting_exact_work_and_a_crossing_hole_never_reports_a_preview_error()
 {
     use std::time::Duration;

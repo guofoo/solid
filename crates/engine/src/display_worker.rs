@@ -17,6 +17,7 @@ struct State {
     generation: u64,
     quiet_at: Instant,
     dragging: bool,
+    awaiting_preview: bool,
     preview: Option<Job>,
     exact: Option<Refinement>,
     replies: VecDeque<(Built, bool)>,
@@ -33,7 +34,7 @@ impl Shared {
     fn wait_until_quiet(&self, generation: u64) -> bool {
         let mut s = self.state.lock().unwrap();
         while !s.stop && s.generation == generation {
-            if s.dragging {
+            if s.dragging || s.awaiting_preview {
                 s = self.changed.wait(s).unwrap();
             } else {
                 let remaining = s.quiet_at.saturating_duration_since(Instant::now());
@@ -65,6 +66,7 @@ impl DisplayWorker {
                 generation: 0,
                 quiet_at: Instant::now(),
                 dragging: false,
+                awaiting_preview: false,
                 preview: None,
                 exact: None,
                 replies: VecDeque::new(),
@@ -100,6 +102,7 @@ impl DisplayWorker {
         let mut s = self.shared.state.lock().unwrap();
         s.generation += 1;
         s.quiet_at = Instant::now() + QUIET;
+        s.awaiting_preview = true;
         s.replies.clear();
         s.exact = None;
         s.preview = Some(job);
@@ -122,7 +125,16 @@ impl DisplayWorker {
 
     /// The boolean is true for a final answer, including a retained mesh preview.
     pub fn poll(&self) -> Option<(Built, bool)> {
-        self.shared.state.lock().unwrap().replies.pop_front()
+        let mut s = self.shared.state.lock().unwrap();
+        let reply = s.replies.pop_front()?;
+        if !reply.1 {
+            // A window opening a file may still be drawing its first frame.
+            // Give it the quiet interval to present the preview before asking for exact work.
+            s.awaiting_preview = false;
+            s.quiet_at = Instant::now() + QUIET;
+            self.shared.changed.notify_all();
+        }
+        Some(reply)
     }
 }
 
@@ -196,6 +208,7 @@ fn preview_loop(shared: Arc<Shared>, exact: bool) {
 }
 
 fn exact_loop(shared: Arc<Shared>) {
+    makepad_cpu_budget::set_thread_class(makepad_cpu_budget::BACKGROUND);
     let mut engine = MeshEngine::new();
     loop {
         let (work, gen) = {

@@ -6,6 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+makepad-cpu-budget = { workspace = true }
 makepad-csg-graph = { workspace = true }
 makepad-csg-cad = { workspace = true }
 makepad-csg-mesh = { workspace = true }

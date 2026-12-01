@@ -870,6 +870,7 @@ dependencies = [
 name = "solid-engine"
 version = "0.1.0"
 dependencies = [
+ "makepad-cpu-budget",
  "makepad-csg-brep-model",
  "makepad-csg-cad",
  "makepad-csg-graph",
