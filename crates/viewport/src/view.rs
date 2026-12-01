@@ -60,7 +60,9 @@ script_mod! {
             let view_pos = self.draw_pass.camera_view * world
             self.v_view = view_pos.xyz
             let s = self.tune.x
-            self.vertex_pos = self.draw_pass.camera_projection * vec4(view_pos.x * s, view_pos.y * s, view_pos.z * s, 1.0)
+            let parallel = (self.draw_pass.camera_projection * vec4(0.0, 0.0, 0.0, 1.0)).w
+            let xy_scale = s + (1.0 - s) * parallel
+            self.vertex_pos = self.draw_pass.camera_projection * vec4(view_pos.xy * xy_scale, view_pos.z * s, 1.0)
         }
 
         pixel: fn() {
@@ -69,7 +71,9 @@ script_mod! {
             // surface turns away from the eye, a band a few pixels wide whatever the zoom (the
             // facing's change per pixel sets it). A flat face, whose normal does not change, never
             // qualifies, not even seen edge on.
-            let facing = dot(n, normalize(vec3(0.0, 0.0, 0.0) - self.v_view))
+            let parallel = (self.draw_pass.camera_projection * vec4(0.0, 0.0, 0.0, 1.0)).w
+            let sight = if parallel > 0.0 { vec3(0.0, 0.0, 1.0) } else { normalize(vec3(0.0, 0.0, 0.0) - self.v_view) }
+            let facing = dot(n, sight)
             let slope = length(vec2(dFdx(facing), dFdy(facing)))
             let bend = length(dFdx(n)) + length(dFdy(n))
             if self.v_section > 0.0 { discard() }
@@ -118,8 +122,10 @@ script_mod! {
             let mut db = dot(self.clip_plane, vec4(self.geom.normal.xyz, 1.0))
             let va = self.draw_pass.camera_view * wa
             let vb = self.draw_pass.camera_view * wb
-            let mut ca = self.draw_pass.camera_projection * vec4(va.x * s, va.y * s, va.z * s, 1.0)
-            let mut cb = self.draw_pass.camera_projection * vec4(vb.x * s, vb.y * s, vb.z * s, 1.0)
+            let parallel = (self.draw_pass.camera_projection * vec4(0.0, 0.0, 0.0, 1.0)).w
+            let xy_scale = s + (1.0 - s) * parallel
+            let mut ca = self.draw_pass.camera_projection * vec4(va.xy * xy_scale, va.z * s, 1.0)
+            let mut cb = self.draw_pass.camera_projection * vec4(vb.xy * xy_scale, vb.z * s, 1.0)
             // An end behind the eye has no place on screen: cut the segment where it comes in
             // front of the eye first (any w > 0 projects onto the same screen line; the near
             // plane then clips the rest). Without this a long line through the eye, such as an
@@ -190,7 +196,10 @@ script_mod! {
                 let world = self.model * vec4(self.geom.pos.x, self.geom.pos.y, self.geom.pos.z, 1.0)
                 let pos = self.draw_pass.camera_view * world
                 // Eye scale controls coplanar ordering without changing the screen position.
-                let clip = self.draw_pass.camera_projection * vec4(pos.xyz * self.params.y, 1.0)
+                let parallel = (self.draw_pass.camera_projection * vec4(0.0, 0.0, 0.0, 1.0)).w
+                let s = self.params.y
+                let xy_scale = s + (1.0 - s) * parallel
+                let clip = self.draw_pass.camera_projection * vec4(pos.xy * xy_scale, pos.z * s, 1.0)
                 self.vertex_pos = vec4(clip.xy, clip.z * self.depth_factor, clip.w)
             }
         }
@@ -1444,7 +1453,18 @@ impl Widget for SolidViewport {
         let camera = &self.state.camera;
         let (near, far) = camera.clip_planes();
         let view = Mat4f::look_at(v3f(camera.eye()), v3f(camera.target), v3f(camera.basis().1));
-        let projection = Mat4f::perspective(camera.fov_y as f32, self.state.aspect() as f32, near as f32, far as f32);
+        let aspect = self.state.aspect();
+        let projection = if let Some(h) = camera.parallel_half_height() {
+            // Symmetric orthographic projection, with drawable depths mapped to 0..1 on Metal.
+            Mat4f { v: [
+                (1.0 / (h * aspect)) as f32, 0., 0., 0.,
+                0., (1.0 / h) as f32, 0., 0.,
+                0., 0., (1.0 / (near - far)) as f32, 0.,
+                0., 0., (near / (near - far)) as f32, 1.,
+            ] }
+        } else {
+            Mat4f::perspective(camera.fov_y as f32, aspect as f32, near as f32, far as f32)
+        };
         self.pass.set_camera(cx, view, projection);
 
         cx.make_child_pass(&self.pass);

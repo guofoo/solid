@@ -243,6 +243,13 @@ impl State {
             }
             (None, None) => self.camera.fit([-60.0, 0.0, -60.0], [60.0, 40.0, 60.0], aspect),
         }
+        if let Some(mode) = &self.sketch {
+            // Enter with the exact old magnification of the sketch plane. A fit after orbiting
+            // frames the target at the new angle without tying scale to an oblique plane.
+            let facing = dot(cross(mode.plane.u, mode.plane.v), self.camera.basis().2).abs() > 1.0 - 1e-12;
+            let reference = if facing { mode.plane.origin } else { self.camera.target };
+            self.camera.align_parallel_scale(reference);
+        }
     }
 
     fn unsnapped_sketch_pointer(&self) -> Option<[f64; 2]> {

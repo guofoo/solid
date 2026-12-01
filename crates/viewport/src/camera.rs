@@ -26,13 +26,14 @@ pub struct OrbitCamera {
     pub distance: f64,
     /// Vertical field of view, degrees.
     pub fov_y: f64,
+    parallel_depth: Option<f64>,
 }
 
 const PITCH_LIMIT: f64 = std::f64::consts::FRAC_PI_2;
 
 impl Default for OrbitCamera {
     fn default() -> Self {
-        OrbitCamera { target: [0.0, 15.0, 0.0], yaw: 0.6, pitch: 0.45, distance: 320.0, fov_y: 32.0 }
+        OrbitCamera { target: [0.0, 15.0, 0.0], yaw: 0.6, pitch: 0.45, distance: 320.0, fov_y: 32.0, parallel_depth: None }
     }
 }
 
@@ -60,6 +61,9 @@ impl OrbitCamera {
 
     pub(crate) fn drawable_depths(&self) -> (f64, f64) {
         let (near, far) = self.clip_planes();
+        if self.parallel_depth.is_some() {
+            return (near, far);
+        }
         // Metal clips at z_clip = 0 for this OpenGL projection.
         (2.0 * near * far / (near + far), far)
     }
@@ -73,9 +77,23 @@ impl OrbitCamera {
         (self.fov_y.to_radians() * 0.5).tan()
     }
 
-    /// The ray from the eye through a point of the view. `nx` and `ny` run from -1 to 1, with +y up.
+    /// Match the perspective magnification at the plane through `point` facing the camera.
+    pub(crate) fn align_parallel_scale(&mut self, point: V3) {
+        let depth = dot(sub(point, self.eye()), self.basis().2);
+        self.parallel_depth = Some(if depth > self.clip_planes().0 { depth } else { self.distance });
+    }
+
+    pub(crate) fn parallel_half_height(&self) -> Option<f64> {
+        self.parallel_depth.map(|depth| depth * self.tan_half())
+    }
+
+    /// The ray through a point of the view. `nx` and `ny` run from -1 to 1, with +y up.
     pub fn ray(&self, nx: f64, ny: f64, aspect: f64) -> (V3, V3) {
         let (right, up, forward) = self.basis();
+        if let Some(h) = self.parallel_half_height() {
+            let offset = add(scale(right, nx * h * aspect), scale(up, ny * h));
+            return (add(self.eye(), offset), forward);
+        }
         let t = self.tan_half();
         let d = add(forward, add(scale(right, nx * t * aspect), scale(up, ny * t)));
         (self.eye(), normalize(d))
@@ -90,14 +108,14 @@ impl OrbitCamera {
         if depth <= self.clip_planes().0 {
             return None;
         }
-        let t = self.tan_half();
-        Some(([dot(v, right) / (depth * t * aspect), dot(v, up) / (depth * t)], depth))
+        let h = self.parallel_depth.unwrap_or(depth) * self.tan_half();
+        Some(([dot(v, right) / (h * aspect), dot(v, up) / h], depth))
     }
 
     /// World length that one layout point covers at `depth` in front of the eye, in a view
     /// `height` points tall.
     pub fn units_per_point(&self, depth: f64, height: f64) -> f64 {
-        2.0 * depth * self.tan_half() / height.max(1.0)
+        2.0 * self.parallel_depth.unwrap_or(depth) * self.tan_half() / height.max(1.0)
     }
 
     pub fn orbit(&mut self, dx: f64, dy: f64) {
@@ -113,7 +131,11 @@ impl OrbitCamera {
     }
 
     pub fn zoom(&mut self, factor: f64) {
-        self.distance = (self.distance * factor).clamp(1.0, 200_000.0);
+        let distance = (self.distance * factor).clamp(1.0, 200_000.0);
+        if let Some(depth) = &mut self.parallel_depth {
+            *depth = (*depth + distance - self.distance).max(distance * 0.02);
+        }
+        self.distance = distance;
     }
 
     /// Frames the box with these corners.
