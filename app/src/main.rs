@@ -918,7 +918,11 @@ impl App {
                     selection.push(id);
                 }
             }
-            (Some(id), false) => *selection = vec![id],
+            // A plain click means this object as a whole: picked faces and edges go, also on it.
+            (Some(id), false) => {
+                *selection = vec![id];
+                self.s.picks.clear();
+            }
             (None, true) => {}
             (None, false) => selection.clear(),
         }
@@ -1645,6 +1649,29 @@ mod tests {
         assert_eq!(std::fs::read(&path).unwrap().len(), 84 + 12 * 50);
         assert!(!missing.exists());
         std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn a_plain_click_on_an_objects_row_drops_its_picked_parts_and_a_shift_click_keeps_them() {
+        use solid_engine::Engine;
+        use solid_viewport::Part;
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.set_tool(&mut cx, Tool::Select);
+        let body = app.s.doc.add(ShapeKind::Box);
+        let other = app.s.doc.add(ShapeKind::Box);
+        app.document_changed(&mut cx);
+        for id in [body, other] {
+            app.s.accept_body(id, MeshEngine::new().build(&app.s.doc.solid_of(id).unwrap()));
+        }
+        app.document_changed(&mut cx);
+        let face = PickedPart { body, part: Part::Face(0), point: [0.; 3], normal: [0., 1., 0.] };
+        app.command(&mut cx, Command::Part(Some(face), false));
+        assert_eq!(app.s.picks, [face]);
+        app.command(&mut cx, Command::Pick(Some(other), true));
+        assert_eq!((app.s.picks.as_slice(), app.s.selection.as_slice()), ([face].as_slice(), [body, other].as_slice()));
+        app.command(&mut cx, Command::Pick(Some(body), false));
+        assert!(app.s.picks.is_empty());
+        assert_eq!(app.s.selection, [body]);
     }
 
     #[test]
