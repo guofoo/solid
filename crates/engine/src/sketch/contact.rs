@@ -485,6 +485,34 @@ impl Outline {
 }
 
 impl Profile {
+    /// Contours of a prism, in material/hole/island order. A shared boundary
+    /// needs the contact-aware mesh builder, including two lines meeting at a corner.
+    pub(crate) fn separate_contours(&self, stop: &dyn Fn() -> bool) -> Result<Option<Vec<(usize, usize)>>, BuildError> {
+        let loops: Vec<_> = self.outlines.iter().map(boundary).collect();
+        let mut order = Vec::new();
+        for (i, a) in loops.iter().enumerate() {
+            let Some(edge) = a.first() else { return Ok(None) };
+            let mut depth = 0;
+            for (j, b) in loops.iter().enumerate() {
+                if i == j { continue; }
+                crate::mesh_engine::check_cancelled(stop)?;
+                if i < j {
+                    for edge in a {
+                        crate::mesh_engine::check_cancelled(stop)?;
+                        if b.iter().any(|other| edge.meets(other)) { return Ok(None); }
+                    }
+                }
+                depth += usize::from(contains(b, edge.at(0.)));
+            }
+            order.push((depth, i));
+        }
+        order.sort_unstable();
+        Ok(Some(order))
+    }
+}
+
+
+impl Profile {
     pub(crate) fn simple_outlines(&self, stop: &dyn Fn() -> bool) -> Result<std::borrow::Cow<'_, Profile>, BuildError> {
         let mut expanded = std::borrow::Cow::Borrowed(self);
         for (i, o) in self.outlines.iter().enumerate().rev() {

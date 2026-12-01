@@ -120,10 +120,33 @@ pub(super) fn lower(
                     &[a, b],
                 )?
             } else {
-                if profile.simple_outlines(stop)?.outlines.len() != 1 {
-                    return Err(unsupported());
+                let simple = profile.simple_outlines(stop)?;
+                if simple.outlines.len() == 1 {
+                    node(graph, op(profile.sketch_cancellable(stop)?), &[])?
+                } else {
+                    if simple.outlines.len() != profile.outlines.len() || simple.outlines.len() > 8
+                    {
+                        return Err(unsupported());
+                    }
+                    let order = simple.separate_contours(stop)?.ok_or_else(unsupported)?;
+                    let mut body = None;
+                    for (depth, i) in order {
+                        let outline = crate::Profile {
+                            outlines: vec![simple.outlines[i].clone()],
+                        };
+                        let prism = node(graph, op(outline.sketch_cancellable(stop)?), &[])?;
+                        let mode = if depth % 2 == 0 {
+                            g::BoolMode::Union
+                        } else {
+                            g::BoolMode::Difference
+                        };
+                        body = Some(match body {
+                            Some(base) => node(graph, Op::Boolean { mode }, &[base, prism])?,
+                            None => prism,
+                        });
+                    }
+                    body.ok_or_else(unsupported)?
                 }
-                node(graph, op(profile.sketch_cancellable(stop)?), &[])?
             };
             let mut scale = plane.kernel_frame_scale();
             for (s, n) in scale.iter_mut().zip(crate::plane_axes(plane).2) {

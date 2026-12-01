@@ -551,6 +551,7 @@ impl Worker {
         }
         let mut built = 0usize;
         for step in steps {
+            makepad_csg_brep::limits::probe();
             self.clock += 1;
             if let Some(b) = self.bodies.get_mut(&step.key) {
                 b.used = self.clock;

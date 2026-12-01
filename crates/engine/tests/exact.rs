@@ -432,3 +432,54 @@ fn sweeping_a_normal_line_or_lofting_parallel_copies_preserves_the_exact_section
         }
     }
 }
+
+#[test]
+fn a_superseded_rounding_returns_control_and_the_next_body_builds() {
+    use std::time::{Duration, Instant};
+    let solid = Solid::Fillet {
+        solid: block().into(),
+        edges: vec![],
+        radius: 1.,
+    };
+    let mut worst = Duration::ZERO;
+    for _ in 0..8 {
+        let mut engine = MeshEngine::new();
+        let deadline = Instant::now() + Duration::from_millis(10);
+        let result = engine.build_cancellable(&solid, &|| Instant::now() >= deadline);
+        worst = worst.max(Instant::now().saturating_duration_since(deadline));
+        assert_eq!(
+            result.err().map(|e| e.message).as_deref(),
+            Some("Build cancelled.")
+        );
+        assert!(engine.build(&block()).unwrap().exact);
+    }
+    eprintln!("Longest observed delay after superseding a build: {worst:?}");
+}
+
+#[test]
+fn extruding_nested_outlines_subtracts_the_hole_and_puts_its_island_back() {
+    let section = Profile {
+        outlines: vec![
+            Outline::Circle {
+                center: [0.; 2],
+                radius: 3.,
+            },
+            Outline::Rect {
+                center: [0.; 2],
+                size: [20.; 2],
+            },
+            Outline::Circle {
+                center: [0.; 2],
+                radius: 1.,
+            },
+        ],
+    };
+    let solid = Solid::Extrude {
+        profile: section,
+        plane: Plane::Xz,
+        height: 5.,
+        both: false,
+    };
+    let mesh = MeshEngine::new().build(&solid).unwrap();
+    assert!(mesh.exact && (mesh.volume - (400. - 8. * PI) * 5.).abs() < 1e-4);
+}
