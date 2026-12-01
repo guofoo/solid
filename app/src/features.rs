@@ -236,21 +236,43 @@ impl State {
                 Ok(mesh) => mesh,
                 Err(error) => return solid_engine::Built { revision, bodies: vec![(u64::MAX, Err(error))] },
             };
-            let below = match solid_engine::material_sides(&mesh, to_plane, &outline) {
-                Some([true, false]) => true,
-                Some([false, true]) => false,
-                _ => {
-                    let middle = std::array::from_fn(|i| (f64::from(mesh.min[i]) + f64::from(mesh.max[i])) / 2.);
-                    let [x, y, z, h] = to_plane[2];
-                    dot([x, y, z], middle) + h < -1e-9
-                }
+            let material = solid_engine::material_sides(&mesh, to_plane, &outline);
+            let directions: &[bool] = match material {
+                Some([true, false]) => &[true],
+                Some([false, true]) => &[false],
+                // On an ambiguous section, test actual subtraction beneath
+                // this outline. Prefer the sketch normal when both sides cut.
+                _ => &[false, true],
             };
             let placed = |solid, (position, rotation)| Solid::Placed { solid: Box::new(solid), position, rotation };
-            let tool = Solid::Extrude { profile: outline, plane, height: if below { -10. } else { 10. }, both: false };
-            let cut = Solid::Boolean { mode: solid_engine::BoolMode::Difference,
-                a: Box::new(placed(source, base_placement)), tools: vec![placed(placed(tool, sketch_placement), ([0.;3], [0.;3]))] };
-            let result = engine.build_cancellable(&cut, stop);
-            solid_engine::Built { revision, bodies: vec![(u64::from(below), result)] }
+            let base = placed(source, base_placement);
+            let mut validator = MeshEngine::new();
+            let mut failure = solid_engine::BuildError {
+                message: "Extrude Cut would not remove any material. Move the sketch onto the body.".into()
+            };
+            for &below in directions {
+                if stop() { break; }
+                let tool = Solid::Extrude { profile: outline.clone(), plane, height: if below { -10. } else { 10. }, both: false };
+                let cut = Solid::Boolean { mode: solid_engine::BoolMode::Difference,
+                    a: Box::new(base.clone()), tools: vec![placed(placed(tool, sketch_placement), ([0.;3], [0.;3]))] };
+                let result = match solid_engine::Engine::build_cancellable(&mut validator, &cut, stop) {
+                    Ok(result) => result,
+                    Err(e) => { failure = e; continue; }
+                };
+                // A difference between exact and faceted mass is not material
+                // removed. Compare like with like even during refinement.
+                let reference = if mesh.exact == result.exact { Ok(mesh.clone()) }
+                    else if result.exact { solid_engine::Engine::build_cancellable(&mut validator, &base, stop) }
+                    else { solid_engine::Engine::build_cancellable(&mut MeshEngine::mesh_only(), &base, stop) };
+                match reference {
+                    Ok(before) if before.exact == result.exact && before.volume-result.volume > before.volume*1e-9 => {
+                        return solid_engine::Built { revision, bodies: vec![(u64::from(below), Ok(result))] };
+                    }
+                    Err(e) => failure = e,
+                    _ => {}
+                }
+            }
+            solid_engine::Built { revision, bodies: vec![(u64::MAX, Err(failure))] }
         });
         "Building Extrude Cut".into()
     }
@@ -825,4 +847,19 @@ fn revolve_feature_entry_validates_before_changing_the_sketch() {
     let revision = s.doc.revision();
     assert_eq!(s.make_feature(Feature::Revolve), "Building revolve");
     assert_eq!(s.doc.revision(), revision);
+}
+
+#[cfg(test)]
+#[test]
+fn a_cut_out_in_air_leaves_selection_history_and_geometry_untouched() {
+    let mut s = State::default();
+    let body = s.doc.add(ShapeKind::Box);
+    let sketch = s.doc.add_sketch(Plane::Xy);
+    s.doc.sketch_add(sketch, Outline::Circle { center: [120.,0.], radius: 2. }).unwrap();
+    s.selection = vec![sketch,body];
+    let revision = s.doc.revision();
+    let message = s.build_cut_for_test();
+    assert_eq!(s.doc.revision(), revision, "{message}");
+    assert_eq!(s.selection, [sketch,body]);
+    assert!(message.contains("remove any material"), "{message}");
 }
