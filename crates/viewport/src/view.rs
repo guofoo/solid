@@ -1117,6 +1117,12 @@ impl SolidViewport {
 }
 
 impl Widget for SolidViewport {
+    /// One node for the whole view, so that scripts and assistive tools find its rectangle.
+    fn semantics(&self, _cx: &Cx, node: &mut a11y_tree::Node) {
+        node.role = a11y_tree::Role::Canvas;
+        makepad_widgets::makepad_platform::a11y::set_string(&mut node.name, "3D view");
+    }
+
     fn draw_walk(&mut self, cx: &mut Cx2d, _scope: &mut Scope, walk: Walk) -> DrawStep {
         let rect = cx.walk_turtle(walk);
         if rect.size.x < 1.0 || rect.size.y < 1.0 {
