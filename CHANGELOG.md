@@ -2,10 +2,61 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.1.1 (2026-11-30): fixes from the code review
+
+The fixes for what the code review of v0.1 found. `demos/v0.1.sh` still passes (three runs in a
+row), and `demos/v0.1.1-checks.sh` checks the fixes below on a hidden window.
+
+**What changed for you**
+- Closing the window with unsaved changes asks first: the first close is refused with a message
+  in the status bar, a second close straight after it discards them.
+- New, Open and Close share one "click again to discard": only the same command straight after
+  it discards. Anything else in between, or a save that fails, asks again.
+- Save keeps the file's own name. A document started from a file named `bracket` is saved to
+  `bracket`, never to `bracket.solid` beside it.
+- Clicking into a field and away changes nothing: no new value, no `*`, no undo step. A value is
+  stored with every digit you typed (12.34567 stays 12.34567, though the panel shows 12.346).
+- Return in a field applies it and Escape puts the old value back; both hand the keys back to
+  the view.
+- Shortcuts work whenever you are not typing in a field, also right after clicking a toolbar
+  button or a name in the object list.
+- While you hold a handle, Undo, Redo, Delete and the other commands wait until you let go. The
+  whole drag is still one undo step, a drag that comes back to where it started records nothing,
+  and the position where you let go counts, even after a very quick drag.
+- Hiding a body takes it out of the selection, Cmd-A selects only what is shown, and a hidden
+  body cannot be selected until it is shown again (the status bar says so).
+- A click picks what you see: from inside a body you can click the body behind it, and a handle
+  that is not drawn cannot be grabbed.
+- An arrow seen end-on and a ring seen edge-on are no longer drawn, and a press there never
+  turns the camera.
+- New and Open put the camera back to the starting view; Open then frames the bodies.
+- Top and Bottom look exactly straight down and up, and orbiting stops at the poles.
+- A new or duplicated body that would land outside the view makes the view frame everything.
+- Every command says in the status bar what it did: "Renamed to Ball", "Radius 22.5 mm",
+  "Hidden Box 1", "Selected Cylinder 1", "Front view", and so on.
+- A selected body is tinted clearly blue, so a selected sphere or torus is easy to see.
+- A save or open that fails names the file once in its message.
+
+**Known problems**
+
+This list replaces the one under v0.1; everything there not repeated here is fixed and was
+checked on the running app.
+- A path on the command line that is not valid Unicode makes the app stop at start-up (exit 101),
+  inside Makepad's own start-up code, before Solid runs.
+- Open and Save read and write files on the UI thread. A slow volume or a large file can pause
+  the window.
+- Selection is outside undo history: Undo after Delete brings the bodies back unselected.
+- Not yet tried on the running app: Open, Save As, and Save of a document that has never been
+  saved, which use the macOS file dialogs (also Cmd-O and Cmd-Shift-S), and the "click again"
+  guard of Open. The demo scripts reopen a file by starting the app with it, which opens it
+  through the same code.
+- The thin world axis lines look dotted where they cross the grid lines, and grow wider very
+  near the camera.
+
 ## v0.1 "Blocks" (2026-11-30)
 
-Before the review fixes, `demos/v0.1.sh` passed three consecutive runs on a hidden release
-window. The revised build awaits its real-window check.
+The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.1.sh` plays it on a
+hidden window and checks every step (it passed three runs in a row).
 
 **What you can do**
 - Start the app and see a 3D view with a ground grid and coloured X, Y and Z axes.
@@ -26,16 +77,30 @@ window. The revised build awaits its real-window check.
 - Undo and redo all of these, as many steps as you like (toolbar, Cmd-Z, Cmd-Shift-Z, Cmd-Y). A
   whole handle drag is one step.
 - Save to a `.solid` file, start a new document and open a saved file; the model comes back
-  exactly as saved. New, Open and Close ask for a second consecutive request to discard unsaved changes.
-  The window title shows `*` while there are any.
-- Shortcuts, whenever a text field does not have keyboard focus: Q / W / E for Select / Move / Rotate, F to
+  exactly as saved. New asks you to click again before throwing away unsaved changes, and the
+  window title shows `*` while there are any.
+- Shortcuts, while the view has the keyboard focus: Q / W / E for Select / Move / Rotate, F to
   fit, Delete or Backspace, Escape to clear the selection, Cmd-A (select all), Cmd-D, Cmd-N,
   Cmd-S. Cmd-O and Cmd-Shift-S are meant for Open and Save As (see the last known problem).
 
 **Known problems**
-- Open and Save read and write files on the UI thread. A slow volume or large file can pause the window.
-- Selection is outside undo history. Undo after Delete restores the bodies unselected.
-- A non-Unicode command-line path can panic in Makepad startup, before the app receives it.
+- Keyboard shortcuts work only after the view has been clicked. A click on a toolbar button, a
+  list row or a field takes the keyboard focus, and Cmd-Z, Escape and the rest then do nothing
+  until you click in the view again. The toolbar buttons always work.
+- Closing the window does not ask about unsaved changes: they are lost. (Found by code review;
+  not tried on the running app.)
+- A new body can land partly or wholly outside the view (each is placed to the right of the
+  others) and the view does not follow; press Fit. After New, the view keeps the previous
+  document's camera: with a body moved to X 600 and fitted, New then Box shows an empty view.
+- Selecting a numeric field and leaving it without typing writes the rounded value it shows
+  (three decimals) back into the model: a radius typed as 12.34567 and saved becomes 12.346,
+  marks the document changed and adds an undo step.
+- Undo pressed while still holding a handle drag leaves the drag running. (Found by code review;
+  not tried on the running app.)
+- The status bar does not report renaming, recolouring, hiding or typed values; it keeps the
+  previous message.
+- A selected sphere or torus is shown only by a light blue tint (they have no edges to outline),
+  which is easy to miss.
 - Not yet tried on the running app: Open, Save As, and Save of a document that has never been
   saved, which use the macOS file dialogs (also Cmd-O and Cmd-Shift-S). The demo script reopens
   its file by starting the app with it, and starting with a file opens it through the same code.
