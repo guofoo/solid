@@ -454,7 +454,7 @@ for p in "0 0" "150 0" "150 -150" "120 -150" "120 -30" "0 -30"; do
     expect_status "Line 0 mm, $corners corner$([ "$corners" -eq 1 ] || printf s)"
 done
 view_click 0 0
-expect_status "Added closed outline"
+expect_status "Outline added: 3 horizontal, 3 vertical"
 expect "the sketch" "1 closed outline, area 324 mm2" outlines
 press "Finish Sketch"
 press Extrude

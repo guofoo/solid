@@ -256,11 +256,41 @@ impl SketchGeometry {
         if !solved.redundant.is_empty() {
             return Err(SolveError {
                 message: "The driving dimension is redundant.".into(),
-                failing: solved.redundant,
+                failing: self.repeated_by(drag, first_new, &solved.redundant),
             });
         }
         self.apply_solution(&solved);
         Ok(())
+    }
+
+    /// The earlier constraints that make the new `redundant` ones add nothing: without any one
+    /// of them, a new dimension would count. Driving dimensions are named when any are among
+    /// them, relations only otherwise. One solve per earlier constraint, so a large sketch
+    /// names none.
+    fn repeated_by(&self, drag: Option<(PointId, P2)>, first_new: u64, redundant: &[ConstraintId]) -> Vec<ConstraintId> {
+        const MOST: usize = 64;
+        let earlier: Vec<_> = (0..self.constraints.len()).filter(|&i| u64::from(self.constraints[i].0) < first_new).collect();
+        if earlier.len() > MOST {
+            return vec![];
+        }
+        let mut found = Vec::new();
+        for i in earlier {
+            let mut without = self.clone();
+            let (id, c) = without.constraints.remove(i);
+            if let Ok(s) = solve(&without, drag, Purpose::Edit(first_new)) {
+                if !redundant.iter().all(|r| s.redundant.contains(r)) {
+                    found.push((id, c));
+                }
+            }
+        }
+        use Constraint::*;
+        let dimension = |c: &Constraint| matches!(c, Length(..) | Distance(..) | DistanceToLine(..) | Radius(..) | Angle(..));
+        let dimensions: Vec<_> = found.iter().filter(|(_, c)| dimension(c)).map(|(id, _)| *id).collect();
+        if dimensions.is_empty() {
+            found.into_iter().map(|(id, _)| id).collect()
+        } else {
+            dimensions
+        }
     }
     /// Read a pre-v8 sketch with its original directed angle targets, then express
     /// shared corners as interior angles. Inconsistent seeds are repaired on the old branch.

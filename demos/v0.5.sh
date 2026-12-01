@@ -4,7 +4,7 @@
 # of dimensions and relations, fields, object list, measure line): a rectangle sketched on the Top
 # plane is dimensioned 60 by 40 and fixed at a corner (fully constrained); a circle gets a radius
 # of 5 and distances of 15 from the left and bottom sides; it is extruded 10 high; in the sketch
-# the width becomes 80 and the body follows; a second width of 70 is refused and nothing changes;
+# the width becomes 80 and the body follows; a second width is refused and nothing changes;
 # the height dimension is removed (one degree of freedom) and the top-right corner dragged up 10;
 # undo and redo; save; STL export; reopen.
 #
@@ -33,7 +33,7 @@
 #   The circle's area: pi * 5^2 = 78.540.
 #   60 x 40 plate: 2400 - 78.540 = 2321.460 mm2; extruded 10: 24000 - 785.398 = 23214.602.
 #   Width 80: 3200 - 78.540 = 3121.460 mm2; 32000 - 785.398 = 31214.602.
-#   A second width of 70 contradicts the first (80) through the two vertical sides: refused.
+#   A second width repeats the first (80) through the two vertical sides: refused.
 #   Without the height dimension the only freedom left is the height: 1 degree of freedom.
 #   Top-right corner (80, 40) dragged to (80, 50): 80 x 50, 4000 - 78.540 = 3921.460 mm2;
 #   extruded: 40000 - 785.398 = 39214.602.
@@ -441,9 +441,9 @@ V60=$(awk -v c="$V_CIRCLE" 'BEGIN { printf "%.3f", 24000 - c }')
 V80=$(awk -v c="$V_CIRCLE" 'BEGIN { printf "%.3f", 32000 - c }')
 V80x50=$(awk -v c="$V_CIRCLE" 'BEGIN { printf "%.3f", 40000 - c }')
 RELATIONS="Horizontal: Line 1, Vertical: Line 2, Horizontal: Line 3, Vertical: Line 4"
-ROWS_FULL="$RELATIONS, Length 5 = 60 mm, Length 6 = 40 mm, Fix: Point 1, Radius 8 = 5 mm, Distance to line 9 = 15 mm, Distance to line 10 = 15 mm"
-ROWS_80=$(printf '%s' "$ROWS_FULL" | sed 's/Length 5 = 60 mm/Length 5 = 80 mm/')
-ROWS_NO_HEIGHT=$(printf '%s' "$ROWS_80" | sed 's/Length 6 = 40 mm, //')
+ROWS_FULL="$RELATIONS, Length 1 = 60 mm, Length 2 = 40 mm, Fix: Point 1, Radius 1 = 5 mm, Distance to line 1 = 15 mm, Distance to line 2 = 15 mm"
+ROWS_80=$(printf '%s' "$ROWS_FULL" | sed 's/Length 1 = 60 mm/Length 1 = 80 mm/')
+ROWS_NO_HEIGHT=$(printf '%s' "$ROWS_80" | sed 's/Length 2 = 40 mm, //')
 
 # --- The demo --------------------------------------------------------------------------------------
 
@@ -459,7 +459,7 @@ press Rectangle
 expect_status "Rectangle: click the first corner"
 view_click 0 0
 view_click 300 -200
-expect_status "Added closed outline"
+expect_status "Outline added: 2 horizontal, 2 vertical"
 expect "the sketch" "1 closed outline, area 2400 mm2" outlines
 expect_state "Under-constrained: 4 degrees of freedom"
 expect_rows "$RELATIONS"
@@ -473,7 +473,7 @@ view_click 100 0
 expect_picked "Line 1, 60 mm"
 press Dimension
 expect_status "Dimension added. Sketch 1 has 3 degrees of freedom left"
-expect_picked "Length 5 = 60 mm"
+expect_picked "Length 1 = 60 mm"
 expect_field "$VALUE_FIELD" value 60
 view_click 300 -60
 expect_picked "Line 2, 40 mm"
@@ -498,7 +498,7 @@ expect_status "Added closed outline"
 expect_state "Under-constrained: 3 degrees of freedom"
 press Pick
 view_click 100 -75
-expect_picked "Circle 5, radius 5 mm"
+expect_picked "Circle 1, radius 5 mm"
 press Dimension
 expect_status "Dimension added. Sketch 1 has 2 degrees of freedom left"
 view_click 75 -75
@@ -536,11 +536,11 @@ press "Sketch 1"
 expect_state "Fully constrained"
 press "Edit Sketch"
 expect_status "Pick: click an outline to edit it"
-press "Length 5 = 60 mm"
-expect_status "Length 5 = 60 mm"
+press "Length 1 = 60 mm"
+expect_status "Length 1 = 60 mm"
 expect_field "$VALUE_FIELD" value 60
 enter_field "$VALUE_FIELD" 80
-expect_status "Length 5 = 80 mm. Sketch 1 is fully constrained"
+expect_status "Length 1 = 80 mm. Sketch 1 is fully constrained"
 expect_rows "$ROWS_80"
 expect "the sketch" "2 closed outlines, area 3121.46 mm2" outlines
 frame width-80
@@ -548,38 +548,32 @@ press "Finish Sketch"
 press "Extrude 1"
 expect "the measure line" "80 x 10 x 40 mm, volume $V80 mm3" measure
 frame body-80
-step "5 Edit Sketch, the row Length 5, Value 80: the sketch follows and Extrude 1 is 80 x 10 x 40 mm, $V80 mm3"
+step "5 Edit Sketch, the row Length 1, Value 80: the sketch follows and Extrude 1 is 80 x 10 x 40 mm, $V80 mm3"
 
-CHECK="6 a second width of 70 is refused"
+CHECK="6 a second width is refused"
 press "Sketch 1"
 press "Edit Sketch"
 sketch_click 20 40
 expect_picked "Line 3, 80 mm"
+# Since v0.8 a dimension that repeats another is refused when it is added, so there is no second
+# width to set to 70. Line 3 stays picked: no Delete here (it would remove the outline).
 press Dimension
-expect_status "Dimension added. Sketch 1 is fully constrained"
-expect_picked "Length 11 = 80 mm"
-enter_field "$VALUE_FIELD" 70
-case "$(status_text)" in
-    "Refused: the constraints cannot all hold. Conflicts with "*"Length 5 = 80 mm"*) ;;
-    *) fail "the status is \"$(status_text)\", expected the refusal naming Length 5" ;;
-esac
-expect_field "$VALUE_FIELD" value 80
+expect_status "The driving dimension is redundant. Conflicts with Length 1 = 80 mm. Sketch 1 is fully constrained"
+expect_picked "Line 3, 80 mm"
 expect "the sketch" "2 closed outlines, area 3121.46 mm2" outlines
 frame refused
-key Delete
-expect_status "Removed selection. Sketch 1 is fully constrained"
 expect_rows "$ROWS_80"
-step "6 a second width (Line 3, 80) set to 70: refused, nothing moves; the extra dimension deleted"
+step "6 a second width (Line 3, 80): refused as a repeat of Length 1, nothing added, nothing moves"
 
 CHECK="7 remove the height"
-press "Length 6 = 40 mm"
-expect_status "Length 6 = 40 mm"
+press "Length 2 = 40 mm"
+expect_status "Length 2 = 40 mm"
 key Delete
 expect_status "Removed selection. Sketch 1 has 1 degree of freedom left"
 expect_state "Under-constrained: 1 degree of freedom"
 expect_rows "$ROWS_NO_HEIGHT"
 frame under-constrained
-step "7 the row Length 6 (the height) and Delete: 1 degree of freedom"
+step "7 the row Length 2 (the height) and Delete: 1 degree of freedom"
 
 CHECK="8 drag the top-right corner"
 set -- $(vxy $(sxy 80 40))
