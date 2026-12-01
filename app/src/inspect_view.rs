@@ -52,6 +52,10 @@ impl State {
         self.section.picking_face = false;
     }
 
+    pub(super) fn end_section_face(&mut self) -> bool {
+        std::mem::take(&mut self.section.picking_face)
+    }
+
     pub(super) fn section_face_pending(&self) -> bool {
         self.section.picking_face && self.editor.is_none()
     }
@@ -190,7 +194,7 @@ impl App {
         }
     }
 
-    fn sync_section(&self, cx: &mut Cx) {
+    pub(super) fn sync_section(&self, cx: &mut Cx) {
         let picking = self.s.section_face_pending();
         let view = self.ui.solid_viewport(cx, ids!(viewport));
         view.set_section(cx, self.s.view_section());
@@ -232,7 +236,7 @@ impl App {
     }
 
     pub(super) fn cancel_section_face(&mut self, cx: &mut Cx) {
-        self.s.section.picking_face = false;
+        self.s.end_section_face();
         self.sync_section(cx);
         self.status(cx, "Section face pick cancelled");
     }
@@ -244,7 +248,7 @@ impl App {
             self.status(cx, reason);
             return;
         }
-        self.s.section.picking_face = false;
+        self.s.end_section_face();
         self.sync_section(cx);
         self.sync_section_fields(cx);
         self.status(cx, "Section on face");
@@ -609,5 +613,18 @@ mod tests {
         assert_eq!(app.ui.widget(&cx, ids!(status)).text(), "Wireframe");
         app.command(&mut cx, Command::Sketch(SketchCommand::Finish));
         assert!(wire.open());
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn choosing_another_command_ends_the_section_face_pick_before_the_next_canvas_click() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.toggle_section();
+    for command in [Command::Tool(Tool::Measure), Command::View(StandardView::Top),
+        Command::Discard(Discard::New), Command::Sketch(SketchCommand::Tool(SketchTool::Rectangle)), Command::Section] {
+        app.s.section.picking_face = true;
+        app.command(&mut cx, command);
+        assert!(!app.s.section.picking_face, "{command:?}");
     }
 }

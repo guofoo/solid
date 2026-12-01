@@ -1599,6 +1599,7 @@ impl App {
     }
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if self.s.end_section_face() { self.sync_section(cx); }
         self.s.interrupt_discard(if let Command::Discard(kind) = command { Some(kind) } else { None });
         let command = match command {
             Command::Tool(Tool::Select) if self.s.editor.is_some() => Command::Sketch(SketchCommand::Tool(SketchTool::Pick)),
@@ -2103,6 +2104,18 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
+        if self.s.section_face_pending() {
+            let keep = [self.ui.widget(cx, ids!(viewport)), self.ui.widget(cx, ids!(section_on_face))];
+            let outside = |at| !keep.iter().any(|w| w.area().rect(cx).contains(at));
+            let leaving = match event {
+                Event::MouseDown(m) => outside(m.abs),
+                Event::TouchUpdate(t) => t.touches.iter().any(|p| p.state == TouchState::Start && outside(p.abs)),
+                Event::A11yAction(a) => !keep.iter().any(|w| w.widget_uid().0 == cx.a11y.action_owner(a.node).uid()),
+                Event::KeyDown(k) => k.key_code == KeyCode::Escape && cx.key_focus_takes_text(),
+                _ => false,
+            };
+            if leaving && self.s.end_section_face() { self.sync_section(cx); }
+        }
         if let Some(pending) = self.s.confirm_discard {
             let button = match pending {
                 Discard::New => Some(self.ui.widget(cx, ids!(new_doc))),
