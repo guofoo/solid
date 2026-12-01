@@ -3,7 +3,7 @@
 //! ```json
 //! {
 //!   "format": "solid-document",
-//!   "version": 6,
+//!   "version": 7,
 //!   "units": "mm",
 //!   "next_id": 2,
 //!   "items": [
@@ -26,6 +26,8 @@
 //! features. Each stores its source body and body-local picks, with suppression on the item.
 //! Version 5 stores solved points, curves, constraints and ordered loops in each sketch.
 //! Version 6 adds patterns and mirrors, with parameters in the feature's frame.
+//! Version 7 adds an optional sketch-local axis to a revolve. A drawn path can also retain
+//! its exact through clicks and its explicitly drawn closing line.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -45,7 +47,7 @@ use std::path::Path;
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 6;
+const VERSION: u64 = 7;
 const UNITS: &str = "mm";
 
 impl Document {
@@ -65,8 +67,9 @@ impl Document {
                 Kind::Extrude { sketch, height, both } => {
                     let _ = writeln!(out, r#"      "extrude": {{"sketch": {sketch}, "height": {height:?}, "both": {both}}},"#);
                 }
-                Kind::Revolve { sketch, angle } => {
-                    let _ = writeln!(out, r#"      "revolve": {{"sketch": {sketch}, "angle": {angle:?}}},"#);
+                Kind::Revolve { sketch, angle, axis } => {
+                    let axis = axis.map(|id| format!(r#", "axis": {id}"#)).unwrap_or_default();
+                    let _ = writeln!(out, r#"      "revolve": {{"sketch": {sketch}, "angle": {angle:?}{axis}}},"#);
                 }
                 Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Shell { .. } | Kind::Hole { .. } => {
                     finish::write(&mut out, &item.kind)
@@ -238,8 +241,8 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
                 let Kind::Sketch(s) = &child.kind else {
                     return Err(damaged(&format!("feature {id}'s input {input} is not a sketch")));
                 };
-                if matches!(item.kind, Kind::Revolve { .. }) && s.profile().outlines.iter().any(|o| o.bounds()[0][0] < 0.) {
-                    return Err(damaged(&format!("revolve {id}'s sketch must lie at u >= 0")));
+                if let Kind::Revolve { axis, .. } = item.kind {
+                    s.check_axis(&s.profile(), axis).map_err(|e| damaged(&format!("revolve {id}: {e}")))?;
                 }
             }
             match parents.insert(input, id) {
@@ -303,7 +306,7 @@ fn read_item(entry: &Value, version: u64) -> Result<Item, String> {
             "shape" => Kind::Shape(read_shape(value)?),
             "combine" => read_combine(value)?,
             "sketch" => sketch::read_sketch(value, version)?,
-            "extrude" | "revolve" => sketch::read_feature(tag, value)?,
+            "extrude" | "revolve" => sketch::read_feature(tag, value, version)?,
             "pattern" | "mirror" => patterns::read(tag, value)?,
             _ => finish::read(tag, value)?,
         }

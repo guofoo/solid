@@ -3,8 +3,12 @@ use solid_engine::{
     plane_axes, solve_sketch, Constraint, ConstraintId, Curve, CurveId, Outline, Plane, PointId, Profile,
     SketchGeometry, Solved, P2,
 };
+use std::collections::{BTreeMap, BTreeSet};
 
+mod drawing;
+mod fillet;
 mod loops;
+pub use drawing::{DrawRelation, LooseCurve, SketchPoint};
 
 /// Identifies an outline within its sketch. Address outlines by (ItemId, OutlineId).
 pub type OutlineId = u64;
@@ -24,7 +28,11 @@ pub struct Sketch {
     pub constraints: Vec<(ConstraintId, Constraint)>,
     pub outlines: Vec<(OutlineId, Vec<CurveId>)>,
     // Preserve the rectangle tool's typed-size editor even after one of its relations is removed.
-    pub(crate) rectangles: std::collections::BTreeSet<OutlineId>,
+    pub(crate) rectangles: BTreeSet<OutlineId>,
+    // The centre and shared endpoints define an arc. Preserve the tool's choice of through
+    // point only as long as it describes that exact arc after solving.
+    pub(crate) arc_through: BTreeMap<CurveId, P2>,
+    pub(crate) explicit_closures: BTreeSet<OutlineId>,
 }
 
 impl Sketch {
@@ -36,6 +44,8 @@ impl Sketch {
             constraints: vec![],
             outlines: vec![],
             rectangles: Default::default(),
+            arc_through: Default::default(),
+            explicit_closures: Default::default(),
         }
     }
     pub(crate) fn minimum_ids(&self) -> SketchIds {
@@ -54,11 +64,31 @@ impl Sketch {
     fn curve(&self, id: CurveId) -> Option<Curve> {
         self.curves.iter().find(|(k, _)| *k == id).map(|(_, c)| *c)
     }
+    fn outline(
+        &self,
+        g: &SketchGeometry,
+        id: OutlineId,
+        curves: &[CurveId],
+    ) -> Result<Outline, solid_engine::BuildError> {
+        use solid_engine::Segment;
+        let mut outline = g.outline(curves)?;
+        if let Outline::Path { start, segments } = &mut outline {
+            for (segment, curve) in segments.iter_mut().zip(curves) {
+                if let (Segment::Arc { through, .. }, Some(click)) = (segment, self.arc_through.get(curve)) {
+                    *through = *click;
+                }
+            }
+            if segments.len() < curves.len() && self.explicit_closures.contains(&id) {
+                segments.push(Segment::Line { to: *start });
+            }
+        }
+        Ok(outline)
+    }
     fn try_profile(&self, g: &SketchGeometry) -> Result<Profile, String> {
         let outlines = self
             .outlines
             .iter()
-            .map(|(id, curves)| g.outline(curves).map_err(|e| format!("Outline {id}: {e}")))
+            .map(|(id, curves)| self.outline(g, *id, curves).map_err(|e| format!("Outline {id}: {e}")))
             .collect::<Result<_, _>>()?;
         Ok(Profile { outlines })
     }
@@ -67,7 +97,7 @@ impl Sketch {
     }
     pub(crate) fn solve(&mut self, drag: Option<(PointId, P2)>) -> Result<Profile, String> {
         let mut g = self.geometry();
-        let solved = solve_sketch(&g, drag).map_err(|e| {
+        g.solve_in_place(drag).map_err(|e| {
             let names: Vec<_> = e.failing.iter().filter_map(|id| self.constraint_name(*id)).collect();
             if names.is_empty() {
                 e.message
@@ -75,7 +105,14 @@ impl Sketch {
                 format!("{} Conflicts with {}.", e.message, names.join(", "))
             }
         })?;
-        g.apply_solution(&solved);
+        self.arc_through.retain(|id, click| {
+            let at = |p| g.points.iter().find(|(k, _)| *k == p).map(|(_, xy)| *xy);
+            let Some((_, Curve::Arc { center, start, end, clockwise })) = g.curves.iter().find(|(k, _)| k == id) else {
+                return false;
+            };
+            let (a, b, c) = (at(*start).unwrap(), at(*end).unwrap(), at(*center).unwrap());
+            solid_engine::arc_center(a, *click, b).is_ok_and(|arc| arc == (c, *clockwise))
+        });
         let profile = self.try_profile(&g)?;
         for ((id, _), o) in self.outlines.iter().zip(&profile.outlines) {
             o.validate().map_err(|e| format!("Outline {id}: {e}"))?;
@@ -84,9 +121,30 @@ impl Sketch {
         self.curves = g.curves;
         Ok(profile)
     }
+    pub(super) fn axis_points(&self, id: CurveId) -> Result<[P2; 2], String> {
+        let curve = self.curve(id).ok_or_else(|| format!("Missing revolve axis curve {id}."))?;
+        let Curve::Line { a, b } = curve else {
+            return Err("The revolve axis must be a line.".into());
+        };
+        if self.outlines.iter().any(|(_, edges)| edges.contains(&id)) {
+            return Err("The revolve axis belongs to an outline. Pick a loose line.".into());
+        }
+        Ok([self.point(a)?, self.point(b)?])
+    }
+
+    pub(crate) fn check_axis(&self, profile: &Profile, axis: Option<CurveId>) -> Result<(), String> {
+        match axis {
+            Some(id) => profile.revolve_frame(self.plane, self.axis_points(id)?).map(|_| ()).map_err(|e| e.message),
+            None if profile.outlines.iter().any(|o| o.bounds()[0][0] < 0.) => {
+                Err("A revolved outline must stay on one side of its vertical axis (u >= 0).".into())
+            }
+            None => Ok(()),
+        }
+    }
+
     fn typed_outline(&self, id: OutlineId) -> Option<Outline> {
         let (_, curves) = self.outlines.iter().find(|(k, _)| *k == id)?;
-        let o = self.geometry().outline(curves).ok()?;
+        let o = self.outline(&self.geometry(), id, curves).ok()?;
         if self.rectangles.contains(&id) {
             let [[l, b], [r, t]] = o.bounds();
             let scale = (r - l).max(t - b).max(1.);
@@ -216,10 +274,8 @@ impl Document {
         let value = edit(&mut sketch, &mut ids)?;
         let profile = sketch.solve(drag)?;
         let parent = self.parent_of(id).and_then(|p| self.item(p));
-        if parent.is_some_and(|p| matches!(p.kind, Kind::Revolve { .. }))
-            && profile.outlines.iter().any(|o| o.bounds()[0][0] < 0.)
-        {
-            return Err("A revolved outline must stay on one side of its axis.".into());
+        if let Some(Kind::Revolve { axis, .. }) = parent.map(|p| &p.kind) {
+            sketch.check_axis(&profile, *axis)?;
         }
         let changed = self.change(id, |item| item.kind = Kind::Sketch(sketch));
         if changed {
@@ -233,9 +289,17 @@ impl Document {
     }
     /// Append an outline, returning a displayable reason if it cannot be committed.
     pub fn try_sketch_add(&mut self, sketch: ItemId, outline: Outline) -> Result<OutlineId, String> {
+        self.sketch_add_with(sketch, outline, &[])
+    }
+
+    fn new_outline(
+        &mut self,
+        sketch: ItemId,
+        add: impl FnOnce(&mut Sketch, OutlineId, &mut SketchIds) -> Result<(), String>,
+    ) -> Result<OutlineId, String> {
         let id = self.next_outline_id;
         let next = id.checked_add(1).ok_or("No outline ids left.")?;
-        self.edit_sketch(sketch, None, |s, ids| s.append_outline(id, &outline, ids))?;
+        self.edit_sketch(sketch, None, |s, ids| add(s, id, ids))?;
         self.next_outline_id = next;
         Ok(id)
     }
@@ -262,17 +326,8 @@ impl Document {
         sketch: ItemId,
         constraints: &[Constraint],
     ) -> Result<Vec<ConstraintId>, String> {
-        self.edit_sketch(sketch, None, |s, ids| {
-            constraints
-                .iter()
-                .map(|&c| {
-                    let id = take_id(&mut ids[2])?;
-                    s.constraints.push((id, c));
-                    Ok(id)
-                })
-                .collect()
-        })
-        .map(|(ids, _)| ids)
+        self.edit_sketch(sketch, None, |s, ids| constraints.iter().map(|&c| s.add_constraint(c, ids)).collect())
+            .map(|(ids, _)| ids)
     }
     pub fn sketch_unconstrain(&mut self, sketch: ItemId, id: ConstraintId) -> bool {
         self.edit_sketch(sketch, None, |s, _| {
@@ -318,11 +373,35 @@ impl Document {
 
     /// Turn a nonempty root sketch about its v axis.
     pub fn revolve(&mut self, sketch: ItemId, angle: f64) -> Option<ItemId> {
-        let s = self.root_profile(sketch)?;
-        if !valid_angle(angle) || s.profile().outlines.iter().any(|o| o.bounds()[0][0] < 0.) {
-            return None;
+        self.insert_revolve(sketch, None, angle).ok()
+    }
+
+    /// The directed axis is a loose line of this sketch. Either side can contain the profile.
+    pub fn revolve_about(&mut self, sketch: ItemId, axis: CurveId, angle: f64) -> Result<ItemId, String> {
+        self.insert_revolve(sketch, Some(axis), angle)
+    }
+    fn insert_revolve(&mut self, sketch: ItemId, axis: Option<CurveId>, angle: f64) -> Result<ItemId, String> {
+        let s = self.root_profile(sketch).ok_or("Revolve needs a root sketch with a closed outline.")?;
+        if !valid_angle(angle) {
+            return Err("The revolve angle must be greater than zero and at most 360 degrees.".into());
         }
-        Some(self.insert_feature("Revolve", Kind::Revolve { sketch, angle }))
+        s.check_axis(&s.profile(), axis)?;
+        Ok(self.insert_feature("Revolve", Kind::Revolve { sketch, angle, axis }))
+    }
+
+    /// Select a different line, or None to restore the plane's vertical axis.
+    pub fn set_revolve_axis(&mut self, id: ItemId, axis: Option<CurveId>) -> Result<(), String> {
+        let Some(Kind::Revolve { sketch, .. }) = self.item(id).map(|i| &i.kind) else {
+            return Err("Pick a revolve feature to change its axis.".into());
+        };
+        let s = self.sketch(*sketch).expect("a revolve owns its sketch");
+        s.check_axis(&s.profile(), axis)?;
+        self.change(id, |i| {
+            if let Kind::Revolve { axis: current, .. } = &mut i.kind {
+                *current = axis
+            }
+        });
+        Ok(())
     }
 
     /// Set the total signed height and whether the extrusion straddles the plane.
@@ -353,14 +432,28 @@ impl Document {
     }
 
     /// Conservative bounds for adding a primitive, without building a solid on the UI thread.
-    /// A partial revolve fits inside the full turn about v.
-    pub(super) fn feature_bounds(&self, id: ItemId, extrusion: Option<(f64, bool)>) -> [[f64; 3]; 2] {
+    /// A partial revolve fits inside the full turn about its axis.
+    pub(super) fn feature_bounds(
+        &self,
+        id: ItemId,
+        extrusion: Option<(f64, bool)>,
+        axis: Option<CurveId>,
+    ) -> [[f64; 3]; 2] {
         let item = self.item(id).expect("a feature owns its sketch");
         let sketch = item.sketch().expect("a feature input is a sketch");
-        let (u, v, n) = plane_axes(sketch.plane);
+        let profile = sketch.profile();
+        let (profile, plane, position, rotation) = if let Some(axis) = axis {
+            let line = sketch.axis_points(axis).expect("committed revolve axis");
+            let (radial, at, rotate) = profile.revolve_frame(sketch.plane, line).expect("committed revolve profile");
+            let (at, rotate) = solid_engine::compose_placements((item.position, item.rotation), (at, rotate));
+            (radial, Plane::Xy, at, rotate)
+        } else {
+            (profile, sketch.plane, item.position, item.rotation)
+        };
+        let (u, v, n) = plane_axes(plane);
         let mut min = [f64::INFINITY; 3];
         let mut max = [f64::NEG_INFINITY; 3];
-        for outline in &sketch.profile().outlines {
+        for outline in &profile.outlines {
             let [[u0, v0], [u1, v1]] = outline.bounds();
             let (us, ns) = match extrusion {
                 Some((h, true)) => ([u0, u1], [-h / 2., h / 2.]),
@@ -379,6 +472,6 @@ impl Document {
         if sketch.outlines.is_empty() {
             return [item.position; 2];
         }
-        transform_bounds(item.position, item.rotation, [min, max])
+        transform_bounds(position, rotation, [min, max])
     }
 }

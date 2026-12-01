@@ -1,0 +1,151 @@
+use super::*;
+use std::collections::HashSet;
+
+/// At allocates a vertex; Existing shares a point in this sketch by identity.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum SketchPoint {
+    At(P2),
+    Existing(PointId),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum LooseCurve {
+    Line { a: SketchPoint, b: SketchPoint },
+    Circle { center: SketchPoint, radius: f64 },
+    Arc { center: SketchPoint, start: SketchPoint, end: SketchPoint, clockwise: bool },
+}
+
+/// Zero-based segment indices in drawing order, including an implicit closing line.
+/// Corner i starts segment i. A loose line/arc has corners 0 and 1 (start and end).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DrawRelation {
+    Horizontal(usize),
+    Vertical(usize),
+    Tangent(usize, usize),
+    Coincident(usize, PointId),
+}
+
+impl Sketch {
+    pub(super) fn point(&self, id: PointId) -> Result<P2, String> {
+        self.points.iter().find(|(k, _)| *k == id).map(|(_, p)| *p).ok_or_else(|| format!("Missing point {id}."))
+    }
+    pub(super) fn add_constraint(&mut self, c: Constraint, ids: &mut SketchIds) -> Result<ConstraintId, String> {
+        let id = take_id(&mut ids[2])?;
+        self.constraints.push((id, c));
+        Ok(id)
+    }
+    pub(super) fn add_curve(&mut self, c: Curve, ids: &mut SketchIds) -> Result<CurveId, String> {
+        let id = take_id(&mut ids[1])?;
+        self.curves.push((id, c));
+        Ok(id)
+    }
+    pub(super) fn draw_relations(
+        &mut self,
+        edges: &[CurveId],
+        corners: &[PointId],
+        relations: &[DrawRelation],
+        first_new_point: u64,
+        ids: &mut SketchIds,
+    ) -> Result<(), String> {
+        let edge = |i: usize| edges.get(i).copied().ok_or_else(|| format!("No new segment at index {i}."));
+        for &rel in relations {
+            let c = match rel {
+                DrawRelation::Horizontal(i) => Constraint::Horizontal(edge(i)?),
+                DrawRelation::Vertical(i) => Constraint::Vertical(edge(i)?),
+                DrawRelation::Tangent(i, j) => {
+                    let (a, b) = (edge(i)?, edge(j)?);
+                    if i == j || (i.abs_diff(j) != 1 && i.abs_diff(j) != edges.len() - 1) {
+                        return Err("Tangency needs two neighbouring outline segments.".into());
+                    }
+                    Constraint::Tangent(a, b)
+                }
+                DrawRelation::Coincident(i, existing) => {
+                    if u64::from(existing) >= first_new_point {
+                        return Err(format!("Missing existing point {existing}."));
+                    }
+                    self.point(existing)?;
+                    let &p = corners.get(i).ok_or_else(|| format!("No new corner at index {i}."))?;
+                    if p == existing {
+                        continue;
+                    }
+                    Constraint::Coincident(p, existing)
+                }
+            };
+            self.add_constraint(c, ids)?;
+        }
+        Ok(())
+    }
+}
+
+impl Document {
+    /// Add a closed tool outline and its inferred relations in one transaction.
+    pub fn sketch_add_with(
+        &mut self,
+        sketch: ItemId,
+        outline: Outline,
+        relations: &[DrawRelation],
+    ) -> Result<OutlineId, String> {
+        self.new_outline(sketch, |s, id, ids| s.append_outline(id, &outline, relations, ids))
+    }
+    pub fn sketch_add_curve(&mut self, sketch: ItemId, curve: LooseCurve) -> Result<CurveId, String> {
+        self.sketch_add_curve_with(sketch, curve, &[])
+    }
+    /// Add construction geometry with any inferred relations in the same solve and undo step.
+    pub fn sketch_add_curve_with(
+        &mut self,
+        sketch: ItemId,
+        curve: LooseCurve,
+        relations: &[DrawRelation],
+    ) -> Result<CurveId, String> {
+        self.edit_sketch(sketch, None, |s, ids| {
+            let first = ids[0];
+            let mut point = |p| match p {
+                SketchPoint::At(pos) => s.add_point(pos, ids),
+                SketchPoint::Existing(id) if u64::from(id) < first => s.point(id).map(|_| id),
+                SketchPoint::Existing(id) => Err(format!("Missing existing point {id}.")),
+            };
+            let c = match curve {
+                LooseCurve::Line { a, b } => Curve::Line { a: point(a)?, b: point(b)? },
+                LooseCurve::Circle { center, radius } => Curve::Circle { center: point(center)?, radius },
+                LooseCurve::Arc { center, start, end, clockwise } => {
+                    Curve::Arc { center: point(center)?, start: point(start)?, end: point(end)?, clockwise }
+                }
+            };
+            let id = s.add_curve(c, ids)?;
+            let corners = match c.ends() {
+                Some((a, b)) => vec![a, b],
+                None => vec![c.center().unwrap()],
+            };
+            s.draw_relations(&[id], &corners, relations, first, ids)?;
+            Ok(id)
+        })
+        .map(|(id, _)| id)
+    }
+    /// Remove a loose curve, its orphaned points and the relations that reference them.
+    pub fn sketch_remove_curve(&mut self, sketch: ItemId, curve: CurveId) -> Result<(), String> {
+        let parent = self.parent_of(sketch).and_then(|id| self.item(id));
+        if let Some(item) = parent {
+            if matches!(item.kind, Kind::Revolve { axis: Some(id), .. } if id == curve) {
+                return Err(format!(
+                    "This line is used as the axis of {}. Choose another axis before removing it.",
+                    item.name
+                ));
+            }
+        }
+        self.edit_sketch(sketch, None, |s, _| {
+            if s.curve(curve).is_none() {
+                return Err(format!("Missing curve {curve}."));
+            }
+            if s.outlines.iter().any(|(_, edges)| edges.contains(&curve)) {
+                return Err("This curve belongs to an outline. Remove the whole outline.".into());
+            }
+            s.remove_curves(&HashSet::from([curve]));
+            Ok(())
+        })
+        .map(|_| ())
+    }
+    /// Width is the full diameter. The loop order is line, cap at b, line, cap at a.
+    pub fn sketch_slot(&mut self, sketch: ItemId, a: P2, b: P2, width: f64) -> Result<OutlineId, String> {
+        self.new_outline(sketch, |s, id, ids| s.append_slot(id, a, b, width, ids))
+    }
+}

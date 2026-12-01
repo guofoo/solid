@@ -371,6 +371,7 @@ fn unfinished_lines(outline: &Outline) -> Vec<[P2; 2]> {
 }
 
 mod geometry;
+mod revolve;
 mod solver;
 pub use geometry::*;
 pub use solver::*;

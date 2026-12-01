@@ -69,6 +69,8 @@ pub enum Solid {
     Extrude { profile: Profile, plane: Plane, height: f64, both: bool },
     /// Revolves about the plane's v axis by an angle in (0, 360] degrees.
     Revolve { profile: Profile, plane: Plane, angle: f64 },
+    /// Revolves about a directed line in sketch coordinates, on either side of the profile.
+    RevolveAbout { profile: Profile, plane: Plane, axis: [P2; 2], angle: f64 },
     /// `solid` rotated about X, then Y, then Z (degrees), then moved by `position`.
     Placed { solid: Box<Solid>, position: P3, rotation: P3 },
     /// Round the sharp chain nearest each point. An empty list selects every chain.

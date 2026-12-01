@@ -78,7 +78,7 @@ fn each_modifier_edits_suppresses_saves_and_releases_in_one_step() {
         roundtrip_step(&mut d, |d| assert!(d.set_suppressed(f, true)));
         assert_eq!(bounds(&d, f), before);
         let json = d.to_json();
-        assert!(json.contains(r#""version": 6"#));
+        assert!(json.contains(r#""version": 7"#));
         assert_eq!(Document::from_json(&json).unwrap().items(), d.items());
         roundtrip_step(&mut d, |d| assert!(d.release(f)));
         for (a, b) in bounds(&d, b).into_iter().flatten().zip(before.into_iter().flatten()) {

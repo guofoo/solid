@@ -5,16 +5,17 @@ use std::collections::HashSet;
 enum Edge {
     Line,
     Circle(f64),
-    Arc { center: P2, clockwise: bool },
+    Arc { center: P2, clockwise: bool, through: Option<P2> },
 }
 struct LoopSeed {
     vertices: Vec<P2>,
     edges: Vec<Edge>,
     rectangle: bool,
+    explicit_close: bool,
 }
 
 impl LoopSeed {
-    fn from_outline(outline: &Outline) -> Result<Self, String> {
+    fn from_outline(outline: &Outline, indexed: bool) -> Result<Self, String> {
         outline.validate().map_err(|e| e.message)?;
         let mut vertices = vec![];
         let mut edges = vec![];
@@ -32,11 +33,17 @@ impl LoopSeed {
                 let mut from = *start;
                 for segment in segments {
                     let (edge, to) = match *segment {
-                        Segment::Line { to } if to == from => continue,
+                        Segment::Line { to } if to == from => {
+                            // Legacy paths skip these. Never renumber a tool's indexed relations.
+                            if indexed {
+                                return Err("A related outline cannot contain a zero-length segment.".into());
+                            }
+                            continue;
+                        }
                         Segment::Line { to } => (Edge::Line, to),
                         Segment::Arc { through, to } => {
                             let (center, clockwise) = arc_center(from, through, to).map_err(|e| e.message)?;
-                            (Edge::Arc { center, clockwise }, to)
+                            (Edge::Arc { center, clockwise, through: Some(through) }, to)
                         }
                     };
                     vertices.push(from);
@@ -49,10 +56,19 @@ impl LoopSeed {
                 }
             }
         }
-        Ok(Self { vertices, edges, rectangle: matches!(outline, Outline::Rect { .. }) })
+        let explicit_close = matches!(outline, Outline::Path { start, segments }
+            if matches!(segments.last(), Some(Segment::Line { to }) if to == start));
+        Ok(Self { vertices, edges, rectangle: matches!(outline, Outline::Rect { .. }), explicit_close })
     }
 
-    fn append(&self, sketch: &mut Sketch, id: OutlineId, ids: &mut SketchIds) -> Result<(), String> {
+    fn append(
+        &self,
+        sketch: &mut Sketch,
+        id: OutlineId,
+        relations: &[DrawRelation],
+        ids: &mut SketchIds,
+    ) -> Result<(), String> {
+        let first = ids[0];
         let mut vertices = Vec::new();
         for &p in &self.vertices {
             vertices.push(sketch.add_point(p, ids)?);
@@ -64,21 +80,27 @@ impl LoopSeed {
             let curve = match *edge {
                 Edge::Line => Curve::Line { a, b },
                 Edge::Circle(radius) => Curve::Circle { center: a, radius },
-                Edge::Arc { center, clockwise } => {
+                Edge::Arc { center, clockwise, .. } => {
                     Curve::Arc { center: sketch.add_point(center, ids)?, start: a, end: b, clockwise }
                 }
             };
-            let c = take_id(&mut ids[1])?;
-            sketch.curves.push((c, curve));
+            let c = sketch.add_curve(curve, ids)?;
+            if let Edge::Arc { through: Some(p), .. } = *edge {
+                sketch.arc_through.insert(c, p);
+            }
             curves.push(c);
             if self.rectangle {
                 let relation = if i % 2 == 0 { Constraint::Horizontal(c) } else { Constraint::Vertical(c) };
-                sketch.constraints.push((take_id(&mut ids[2])?, relation));
+                sketch.add_constraint(relation, ids)?;
             }
         }
         if self.rectangle {
             sketch.rectangles.insert(id);
         }
+        if self.explicit_close {
+            sketch.explicit_closures.insert(id);
+        }
+        sketch.draw_relations(&curves, &vertices, relations, first, ids)?;
         sketch.outlines.push((id, curves));
         Ok(())
     }
@@ -100,14 +122,22 @@ impl LoopSeed {
             })
     }
 
-    fn retype(&self, sketch: &mut Sketch, curves: &[CurveId]) {
+    fn retype(&self, sketch: &mut Sketch, outline: OutlineId, curves: &[CurveId]) {
+        if self.explicit_close {
+            sketch.explicit_closures.insert(outline);
+        } else {
+            sketch.explicit_closures.remove(&outline);
+        }
         for (i, &id) in curves.iter().enumerate() {
             let curve = sketch.curve(id).unwrap();
             let vertex = curve.ends().map(|(a, _)| a).or(curve.center()).unwrap();
             sketch.seed_point(vertex, self.vertices[i]);
             let replacement = match (&self.edges[i], curve) {
                 (Edge::Circle(radius), Curve::Circle { center, .. }) => Curve::Circle { center, radius: *radius },
-                (Edge::Arc { center: xy, clockwise }, Curve::Arc { center, start, end, .. }) => {
+                (Edge::Arc { center: xy, clockwise, through }, Curve::Arc { center, start, end, .. }) => {
+                    if let Some(p) = through {
+                        sketch.arc_through.insert(id, *p);
+                    }
                     sketch.seed_point(center, *xy);
                     Curve::Arc { center, start, end, clockwise: *clockwise }
                 }
@@ -118,12 +148,12 @@ impl LoopSeed {
     }
 }
 
-fn curve_points(curve: Curve) -> impl Iterator<Item = PointId> {
+pub(super) fn curve_points(curve: Curve) -> impl Iterator<Item = PointId> {
     curve.center().into_iter().chain(curve.ends().into_iter().flat_map(|(a, b)| [a, b]))
 }
 
 impl Sketch {
-    fn add_point(&mut self, p: P2, ids: &mut SketchIds) -> Result<PointId, String> {
+    pub(super) fn add_point(&mut self, p: P2, ids: &mut SketchIds) -> Result<PointId, String> {
         let id = take_id(&mut ids[0])?;
         self.points.push((id, p));
         Ok(id)
@@ -133,18 +163,68 @@ impl Sketch {
             self.points.iter_mut().find(|(k, _)| *k == id).unwrap().1 = p;
         }
     }
-    pub(crate) fn append_outline(&mut self, id: OutlineId, o: &Outline, ids: &mut SketchIds) -> Result<(), String> {
-        LoopSeed::from_outline(o)?.append(self, id, ids)
+    pub(crate) fn append_outline(
+        &mut self,
+        id: OutlineId,
+        o: &Outline,
+        relations: &[DrawRelation],
+        ids: &mut SketchIds,
+    ) -> Result<(), String> {
+        LoopSeed::from_outline(o, !relations.is_empty())?.append(self, id, relations, ids)
+    }
+    pub(super) fn append_slot(
+        &mut self,
+        id: OutlineId,
+        a: P2,
+        b: P2,
+        width: f64,
+        ids: &mut SketchIds,
+    ) -> Result<(), String> {
+        let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
+        let length = dx.hypot(dy);
+        if !length.is_finite() || length == 0. {
+            return Err("A slot needs two different finite centres.".into());
+        }
+        if !width.is_finite() || width <= 0. {
+            return Err("A slot needs a finite width greater than zero.".into());
+        }
+        let nx = -dy / length * (width / 2.);
+        let ny = dx / length * (width / 2.);
+        let cap = |center| Edge::Arc { center, clockwise: false, through: None };
+        LoopSeed {
+            vertices: vec![
+                [a[0] - nx, a[1] - ny],
+                [b[0] - nx, b[1] - ny],
+                [b[0] + nx, b[1] + ny],
+                [a[0] + nx, a[1] + ny],
+            ],
+            edges: vec![Edge::Line, cap(b), Edge::Line, cap(a)],
+            rectangle: false,
+            explicit_close: false,
+        }
+        .append(self, id, &[], ids)?;
+        let edges = &self.outlines.last().unwrap().1;
+        let [bottom, right, top, left] = edges[..] else { unreachable!() };
+        for rel in [
+            Constraint::Tangent(bottom, right),
+            Constraint::Tangent(right, top),
+            Constraint::Tangent(top, left),
+            Constraint::Tangent(left, bottom),
+            Constraint::Parallel(bottom, top),
+        ] {
+            self.add_constraint(rel, ids)?;
+        }
+        Ok(())
     }
     pub(super) fn set_outline(&mut self, id: OutlineId, o: &Outline, ids: &mut SketchIds) -> Result<(), String> {
-        let seed = LoopSeed::from_outline(o)?;
+        let seed = LoopSeed::from_outline(o, false)?;
         let index = self.outlines.iter().position(|(k, _)| *k == id).ok_or("Missing outline.")?;
         let curves = self.outlines[index].1.clone();
         if seed.matches(self, id, &curves) {
-            seed.retype(self, &curves);
+            seed.retype(self, id, &curves);
         } else {
             self.remove_outline(id)?;
-            seed.append(self, id, ids)?;
+            seed.append(self, id, &[], ids)?;
             let outline = self.outlines.pop().unwrap();
             self.outlines.insert(index, outline);
         }
@@ -154,12 +234,18 @@ impl Sketch {
         let index = self.outlines.iter().position(|(k, _)| *k == id).ok_or("Missing outline.")?;
         let (_, curves) = self.outlines.remove(index);
         self.rectangles.remove(&id);
+        self.explicit_closures.remove(&id);
         let mut removed: HashSet<_> = curves.into_iter().collect();
         for (_, ids) in &self.outlines {
             for c in ids {
                 removed.remove(c);
             }
         }
+        self.remove_curves(&removed);
+        Ok(())
+    }
+
+    pub(super) fn remove_curves(&mut self, removed: &HashSet<CurveId>) {
         let mut points = HashSet::new();
         self.curves.retain(|(c, curve)| {
             if removed.contains(c) {
@@ -174,13 +260,13 @@ impl Sketch {
                 points.remove(&p);
             }
         }
+        self.arc_through.retain(|id, _| !removed.contains(id));
         self.points.retain(|(p, _)| !points.contains(p));
-        self.constraints.retain(|(_, c)| !uses_removed(*c, &points, &removed));
-        Ok(())
+        self.constraints.retain(|(_, c)| !uses_removed(*c, &points, removed));
     }
 }
 
-fn uses_removed(c: Constraint, points: &HashSet<PointId>, curves: &HashSet<CurveId>) -> bool {
+pub(super) fn uses_removed(c: Constraint, points: &HashSet<PointId>, curves: &HashSet<CurveId>) -> bool {
     use Constraint::*;
     match c {
         Fix(p) => points.contains(&p),

@@ -96,7 +96,10 @@ impl Adapter {
         }
     }
     fn add_curve(&mut self, id: CurveId, curve: Curve) -> Result<(), String> {
-        check_endpoints(id, curve, |id| self.point(id).map(|p| self.system.at(p)))?;
+        check_endpoints(id, curve, |id| {
+            let at = self.system.at(self.point(id)?);
+            Ok((at, at))
+        })?;
         let handle = match curve {
             Curve::Line { a, b } => {
                 let (a, b) = (self.point(a)?, self.point(b)?);
@@ -173,12 +176,23 @@ impl Adapter {
 
 // A drag or dimension can collapse a previously valid curve. Apply the same
 // endpoint rule to the candidate and the pose that would be saved.
-fn check_endpoints(id: CurveId, curve: Curve, point: impl Fn(PointId) -> Result<P2, String>) -> Result<(), String> {
+fn check_endpoints(
+    id: CurveId,
+    curve: Curve,
+    point: impl Fn(PointId) -> Result<(P2, P2), String>,
+) -> Result<(), String> {
+    // When a solve collapses two ends, independent floating-point updates can leave a
+    // last-bit gap. Scale the roundoff allowance by the motion, so a tiny existing edge
+    // keeps its identity when it has not moved.
+    let same = |(a0, a): (P2, P2), (b0, b): (P2, P2)| {
+        let distance = |p: P2, q: P2| (p[0] - q[0]).hypot(p[1] - q[1]);
+        distance(a, b) <= 8. * f64::EPSILON * distance(a0, a).max(distance(b0, b))
+    };
     match curve {
-        Curve::Line { a, b } if point(a)? == point(b)? => Err(format!("Line {id} needs two different endpoints.")),
+        Curve::Line { a, b } if same(point(a)?, point(b)?) => Err(format!("Line {id} needs two different endpoints.")),
         Curve::Arc { center, start, end, .. } => {
             let (c, a, b) = (point(center)?, point(start)?, point(end)?);
-            if c == a || c == b || a == b {
+            if same(c, a) || same(c, b) || same(a, b) {
                 Err(format!("Arc {id} needs distinct centre and endpoints."))
             } else {
                 Ok(())
@@ -205,6 +219,24 @@ fn distance(v: f64) -> Result<f64, String> {
 
 /// Solve a fresh system from the supplied positions. Linear units are mm; directed angles are degrees.
 pub fn solve_sketch(sketch: &SketchGeometry, drag: Option<(PointId, P2)>) -> Result<Solved, SolveError> {
+    solve(sketch, drag, true)
+}
+
+impl SketchGeometry {
+    /// Commit a solved pose atomically. Skip the extra diagnostic solves used to identify
+    /// fully redundant two-coordinate relations in a sketch-state report.
+    pub fn solve_in_place(&mut self, drag: Option<(PointId, P2)>) -> Result<(), SolveError> {
+        let solved = solve(self, drag, false)?;
+        self.apply_solution(&solved);
+        Ok(())
+    }
+}
+
+fn solve(
+    sketch: &SketchGeometry,
+    drag: Option<(PointId, P2)>,
+    diagnose_redundancy: bool,
+) -> Result<Solved, SolveError> {
     let (mut adapter, implicit) = build_system(sketch)?;
     let drag = drag
         .map(|(id, to)| {
@@ -241,7 +273,11 @@ pub fn solve_sketch(sketch: &SketchGeometry, drag: Option<(PointId, P2)>) -> Res
     if !report.residual.is_finite() || !adapter.system.x.iter().all(|v| v.is_finite()) {
         return Err("The solve produced invalid coordinates.".to_owned().into());
     }
-    let redundant = redundant_ids(&adapter.system, &report, sketch, implicit, &options);
+    let redundant = if diagnose_redundancy {
+        redundant_ids(&adapter.system, &report, sketch, implicit, &options)
+    } else {
+        Vec::new()
+    };
     let fixed: HashSet<_> = sketch
         .constraints
         .iter()
@@ -262,7 +298,10 @@ pub fn solve_sketch(sketch: &SketchGeometry, drag: Option<(PointId, P2)>) -> Res
     }
     let mut radii = Vec::new();
     for &(id, curve) in &sketch.curves {
-        check_endpoints(id, curve, |p| Ok(points[adapter.points[&p].0].1))?;
+        check_endpoints(id, curve, |p| {
+            let i = adapter.points[&p].0;
+            Ok((sketch.points[i].1, points[i].1))
+        })?;
         if let Handle::Round(r, _) = adapter.curves[&id] {
             let radius = match curve {
                 Curve::Arc { center, start, .. } => {

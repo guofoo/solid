@@ -433,3 +433,20 @@ fn dragging_the_end_of_a_loose_curve_cannot_commit_geometry_that_fails_to_reopen
         assert_eq!(g, before);
     }
 }
+
+#[test]
+fn committing_geometry_solves_the_whole_edit_or_keeps_every_seed_on_conflict() {
+    let mut g = wide();
+    // Includes redundant point rows: a geometry-only commit doesn't need redundancy diagnostics.
+    g.constraints.push((400, Fix(0)));
+    let mut expected = g.clone();
+    let solved = solve_sketch(&g, None).unwrap();
+    expected.apply_solution(&solved);
+    g.solve_in_place(None).unwrap();
+    assert_eq!(g, expected);
+    g.constraints.push((401, Length(10, 50.)));
+    let before = g.clone();
+    let e = g.solve_in_place(None).unwrap_err();
+    assert!(e.failing.contains(&401));
+    assert_eq!(g, before);
+}

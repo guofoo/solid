@@ -225,6 +225,14 @@ fn lower(
                 extrude
             }
         }
+        Solid::RevolveAbout { profile, plane, axis, angle } => {
+            if !(*angle > 0. && *angle <= 360.) {
+                return Err(BuildError::new("revolve angle must be greater than zero and at most 360 degrees"));
+            }
+            let (radial, at, rotate) = profile.revolve_frame(*plane, *axis)?;
+            let source = push(graph, csg::Op::Revolve { sketch: radial.sketch()?, angle: *angle })?;
+            csg::Op::Transform { source, at, rotate, scale: [1.; 3] }
+        }
         Solid::Revolve { profile, plane, angle } => {
             if !angle.is_finite() || *angle <= 0. || *angle > 360. {
                 return Err(BuildError::new("revolve angle must be greater than zero and at most 360 degrees"));
