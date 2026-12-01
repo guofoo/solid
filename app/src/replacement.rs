@@ -1,7 +1,7 @@
 //! Publish a replacement body, its part identities and its cut in the same UI update.
 use super::*;
 use parts::ReboundPicks;
-use solid_viewport::{math::M34, view::PreparedBody, Section};
+use solid_viewport::{math::M34, view::{PartHit, PreparedBody}, Section};
 use std::sync::mpsc;
 
 pub(super) struct Mailbox {
@@ -18,6 +18,7 @@ struct Request {
     color: [u8; 3],
     section: Option<Section>,
     picks: Vec<PickedPart>,
+    hover: Option<PartHit>,
 }
 
 pub(super) struct Replacement {
@@ -28,6 +29,7 @@ pub(super) struct Replacement {
     section: Option<Section>,
     rebound: ReboundPicks,
     buffers: PreparedBody,
+    hover: Option<PartHit>,
 }
 
 impl Request {
@@ -36,8 +38,10 @@ impl Request {
         let body = SceneBody {
             id: self.id, matrix: self.matrix, color: self.color, mesh: Arc::new(view_mesh(&self.mesh)),
         };
-        let buffers = PreparedBody::new(&body, rebound.after.iter().flatten().copied(), self.section);
-        Replacement { revision: self.revision, previous: self.previous, mesh: self.mesh, body, section: self.section, rebound, buffers }
+        let hover = self.hover.and_then(|h| parts::rebind(h.part, h.point, h.normal, &self.mesh)
+            .map(|part| PartHit { part, ..h }));
+        let buffers = PreparedBody::new(&body, rebound.after.iter().flatten().copied(), hover, self.section);
+        Replacement { revision: self.revision, previous: self.previous, mesh: self.mesh, body, section: self.section, rebound, buffers, hover: self.hover }
     }
 }
 
@@ -59,10 +63,12 @@ impl State {
 impl App {
     pub(super) fn queue_replacement(&mut self, cx: &Cx, id: ItemId, mesh: Arc<Mesh>) {
         let Some(item) = self.s.doc.item(id) else { return };
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let request = Request {
             revision: self.s.root_builds.revision, id,
             previous: self.s.bodies[&id].mesh.clone(), mesh,
             matrix: solid_engine::placement_matrix(item.position, item.rotation), color: item.color,
+            hover: viewport.hovered_part(id),
             section: self.s.view_section(), picks: self.s.picks.iter().copied().filter(|p| p.body == id).collect(),
         };
         let mailbox = self.replacements.get_or_insert_with(|| {
@@ -70,7 +76,7 @@ impl App {
             Mailbox { send, ready }
         });
         let send = mailbox.send.clone();
-        self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
+        viewport.prepare_replacement(move || {
             if send.send(request.prepare()).is_ok() { SignalToUI::set_ui_signal(); }
         });
     }
@@ -82,7 +88,9 @@ impl App {
             return false;
         }
         let Some(item) = self.s.doc.item(id) else { return false };
-        if solid_engine::placement_matrix(item.position, item.rotation) != ready.body.matrix
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        if viewport.hovered_part(id) != ready.hover
+            || solid_engine::placement_matrix(item.position, item.rotation) != ready.body.matrix
             || self.s.view_section() != ready.section
             || !self.s.picks.iter().filter(|p| p.body == id).eq(&ready.rebound.before) {
             self.queue_replacement(cx, id, ready.mesh);
@@ -90,10 +98,44 @@ impl App {
         }
         let mut body = ready.body;
         body.color = item.color;
-        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         notices.extend(self.s.install_body(id, ready.mesh, body.mesh.clone(), Some(ready.rebound)));
         viewport.install_replacement(cx, body, ready.buffers);
         self.s.root_builds.finish(id);
         true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solid_engine::Engine;
+    use solid_viewport::Part;
+
+    #[test]
+    fn a_replacement_uses_the_picks_and_section_that_are_current_at_publication() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let id = app.s.doc.add(ShapeKind::Box);
+        let solid = app.s.doc.solid_of(id).unwrap();
+        let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+        let exact = MeshEngine::new().build(&solid).unwrap();
+        app.s.accept_body(id, Ok(preview.clone()));
+        app.show_scene(&mut cx);
+        app.toggle_section(&mut cx);
+        app.queue_replacement(&cx, id, exact.clone());
+        let receive = |app: &App| app.replacements.as_ref().unwrap().ready
+            .recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+        let original = receive(&app);
+        let point = preview.edge_info[0].middle;
+        app.s.pick_part(Some(PickedPart { body: id, part: Part::Edge(0), point, normal: [0.; 3] }), false);
+        app.move_section(&mut cx, 1.);
+        let mut notices = Vec::new();
+        assert!(!app.publish_replacement(&mut cx, original, &mut notices));
+        assert!(Arc::ptr_eq(&preview, &app.s.bodies[&id].mesh));
+        let retry = receive(&app);
+        assert_eq!(retry.section, app.s.view_section());
+        assert!(app.publish_replacement(&mut cx, retry, &mut notices));
+        assert!(Arc::ptr_eq(&exact, &app.s.bodies[&id].mesh));
+        assert_eq!(app.s.picks[0].part, Part::Edge(exact.edge_at(point).unwrap()));
+        assert!(notices.is_empty());
     }
 }

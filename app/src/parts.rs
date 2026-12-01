@@ -16,12 +16,16 @@ pub(super) struct ReboundPicks {
     pub after: Vec<Option<Part>>,
 }
 
+pub(super) fn rebind(part: Part, point: P3, normal: P3, mesh: &Mesh) -> Option<Part> {
+    match part {
+        Part::Face(_) => mesh.face_at(point, normal).map(Part::Face),
+        Part::Edge(_) => mesh.edge_at(point).map(Part::Edge),
+    }
+}
+
 impl ReboundPicks {
     pub fn new(before: Vec<PickedPart>, mesh: &Mesh) -> Self {
-        let after = before.iter().map(|p| match p.part {
-            Part::Face(_) => mesh.face_at(p.point, p.normal).map(Part::Face),
-            Part::Edge(_) => mesh.edge_at(p.point).map(Part::Edge),
-        }).collect();
+        let after = before.iter().map(|p| rebind(p.part, p.point, p.normal, mesh)).collect();
         Self { before, after }
     }
 

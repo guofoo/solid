@@ -9,8 +9,9 @@ pub enum Part {
     Edge(u32),
 }
 
-#[derive(Clone, Copy, Debug)]
-pub(super) struct PartHit {
+/// A part and its local surface point on one displayed mesh.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PartHit {
     pub body: u64,
     pub part: Part,
     pub point: V3,
@@ -75,6 +76,7 @@ impl State {
             !self.parts_active() || h.triangle.is_none()
                 || (part.is_none() && mesh.face_of.is_empty() && mesh.edge_of.is_empty())
         }).map(|h| h.body.id);
+        self.hover_hit = part;
         let part = part.map(|h| (h.body, h.part));
         let changed = (body, handle, part) != (self.hover, self.hover_handle, self.hover_part);
         self.overlays_dirty |= part != self.hover_part;

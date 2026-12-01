@@ -18,8 +18,8 @@ pub use section::{Display, Section};
 mod replacement;
 pub use replacement::PreparedBody;
 mod parts;
-pub use parts::Part;
-use parts::{PartHit, PartOverlay};
+pub use parts::{Part, PartHit};
+use parts::PartOverlay;
 mod sketch;
 pub use sketch::{SceneSketch, SketchLook, SketchPlane, Snap};
 use sketch::{DragPoint, SketchMode, ShownSketch};
@@ -427,6 +427,7 @@ struct State {
     part_picking: bool,
     face_only_picking: bool,
     hover_part: Option<(u64, Part)>,
+    hover_hit: Option<PartHit>,
     pressed_part: Option<PartHit>,
     surface_picking: bool,
     picked_parts: Vec<(u64, Part)>,

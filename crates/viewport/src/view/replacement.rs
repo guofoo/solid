@@ -7,27 +7,35 @@ pub struct PreparedBody {
     edges: Buffers,
     overlays: Vec<(Part, Buffers, Option<Buffers>)>,
     cut: Option<PreparedCut>,
+    hover: Option<PartHit>,
 }
 
 impl PreparedBody {
     /// Pack the body, its picked highlights and the current cut on the geometry worker.
-    pub fn new(body: &SceneBody, picked: impl Iterator<Item = Part>, section: Option<Section>) -> Self {
+    pub fn new(body: &SceneBody, picked: impl Iterator<Item = Part>, hover: Option<PartHit>, section: Option<Section>) -> Self {
         let mesh = &body.mesh;
         let mut seen = std::collections::HashSet::new();
-        let overlays = picked.filter(|p| seen.insert(*p)).filter_map(|part| {
+        let overlays = picked.chain(hover.map(|h| h.part)).filter(|p| seen.insert(*p)).filter_map(|part| {
             let (fill, outline) = parts::part_geometry(mesh, part)?.buffers(mesh);
             Some((part, fill, outline))
         }).collect();
         Self {
             faces: face_buffers(mesh),
             edges: line_buffers(&mesh.edges),
-            overlays,
+            overlays, hover,
             cut: section.map(|s| PreparedCut::new(body, s.local(&body.matrix))),
         }
     }
 }
 
 impl SolidViewportRef {
+    /// The local point used to keep the highlight under a stationary pointer.
+    pub fn hovered_part(&self, id: u64) -> Option<PartHit> {
+        let inner = self.borrow()?;
+        let s = &inner.state;
+        s.hover_hit.filter(|h| s.parts_active() && h.body == id && s.hover_part == Some((id, h.part)))
+    }
+
     /// Schedule CPU preparation on this viewport's section worker.
     pub fn prepare_replacement(&self, prepare: impl FnOnce() + Send + 'static) {
         self.borrow_mut().expect("viewport").state.section_worker
@@ -47,7 +55,10 @@ impl SolidViewportRef {
                 geometry: Some(upload_buffers(cx, fill)), outline: outline.map(|b| upload_buffers(cx, b)),
             });
         }
-        if s.hover_part.is_some_and(|(old, _)| old == id) { s.hover_part = None; }
+        if s.hover_part.is_some_and(|(old, _)| old == id) {
+            s.hover_hit = ready.hover;
+            s.hover_part = ready.hover.map(|h| (id, h.part));
+        }
         s.overlays_dirty = true;
         let cut = ready.cut.map(|cut| cut.install(cx, &body));
         s.shown[index] = Shown { body, faces: upload_buffers(cx, ready.faces), edges: upload_buffers(cx, ready.edges) };
