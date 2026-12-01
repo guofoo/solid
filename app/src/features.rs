@@ -863,3 +863,33 @@ fn a_cut_out_in_air_leaves_selection_history_and_geometry_untouched() {
     assert_eq!(s.selection, [sketch,body]);
     assert!(message.contains("remove any material"), "{message}");
 }
+
+#[cfg(test)]
+#[test]
+fn the_notched_cut_over_a_stepped_plate_removes_the_same_material_after_reopening() {
+    use solid_engine::Engine;
+    let mut state = State::default();
+    let slab = state.doc.add(ShapeKind::Box);
+    state.doc.set_shape(slab, Shape::Box { width: 20., height: 20., depth: 4. });
+    state.doc.set_position(slab, [0., 0., 2.]);
+    let post = state.doc.add(ShapeKind::Box);
+    state.doc.set_shape(post, Shape::Box { width: 10., height: 20., depth: 30. });
+    state.doc.set_position(post, [12., 0., -11.]);
+    let base = state.doc.combine(CombineMode::Union, &[slab, post]).unwrap();
+    let sketch = state.doc.add_sketch(Plane::Xy);
+    state.doc.sketch_add(sketch, Outline::Rect { center: [0.; 2], size: [10.; 2] }).unwrap();
+    state.doc.sketch_add(sketch, Outline::Circle { center: [5., 0.], radius: 2. }).unwrap();
+    state.selection = vec![sketch, base];
+    let original = state.doc.to_json();
+    let status = state.build_cut_for_test();
+    assert!(status.contains("Cut 1 made"), "{status}");
+    let cut = state.selection[0];
+    assert!(matches!(state.doc.inputs_of(cut)[1].kind, Kind::Extrude { height: 10., .. }));
+    let reopened = Document::from_json(&state.doc.to_json()).unwrap();
+    let mesh = MeshEngine::new().build(&reopened.solid_of(cut).unwrap()).unwrap();
+    let expected = 7360. - 4. * (100. - 2. * std::f64::consts::PI);
+    assert!(mesh.exact && (mesh.volume - expected).abs() < 1e-5);
+    assert!(state.doc.undo());
+    // IDs are never recycled by undo, but the entire previous feature tree is restored.
+    assert_eq!(state.doc.items(), Document::from_json(&original).unwrap().items());
+}
