@@ -72,6 +72,7 @@ pub struct Item {
     pub visible: bool,
     /// A suppressed modifier passes through its placed input.
     pub suppressed: bool,
+    pub pick_names: Vec<Option<solid_engine::PickName>>,
 }
 
 impl Item {
@@ -300,13 +301,30 @@ impl Document {
             rotation: [0.0; 3],
             color: self.item(*base)?.color,
             visible: true,
-            suppressed: false,
+            pick_names: vec![], suppressed: false,
         };
         Some(self.insert(item))
     }
 
     /// The solid in the item's own frame, with any input placements included.
     pub fn solid_of(&self, id: ItemId) -> Option<Solid> {
+        self.recipe_of(id, false)
+    }
+
+    /// Also publish identities for a new picking command or display.
+    pub fn tagged_solid_of(&self, id: ItemId) -> Option<Solid> {
+        self.recipe_of(id, true)
+    }
+
+    pub fn new_feature_tag(&self, label: &str) -> solid_engine::NodeTag {
+        solid_engine::NodeTag::new(self.next_id, format!("{label} {}", self.next_number(label)))
+    }
+
+    pub fn set_pick_names(&mut self, id: ItemId, names: Vec<Option<solid_engine::PickName>>) {
+        if names.iter().any(Option::is_some) { self.change(id, |i| i.pick_names = names); }
+    }
+
+    fn recipe_of(&self, id: ItemId, request_tags: bool) -> Option<Solid> {
         let root = self.item(id)?;
         let mut pending = vec![root];
         let mut order = Vec::new();
@@ -318,6 +336,7 @@ impl Document {
                 }
             }
         }
+        let tagged = order.iter().any(|i| !i.pick_names.is_empty()) || (request_tags && order.len() <= 64);
         let mut built = HashMap::new();
         for item in order.into_iter().rev() {
             let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));
@@ -366,6 +385,17 @@ impl Document {
                     Some(Solid::Boolean { mode, a, tools })
                 }
             }?;
+            let solid = if tagged && !item.suppressed {
+                let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
+                tag.picks.clone_from(&item.pick_names);
+                if let Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } = item.kind {
+                    let s = self.item(sketch)?.sketch()?;
+                    if let [(_,curves)] = s.outlines.as_slice() {
+                        tag.curves = curves.iter().map(|&id| (id, s.curve_name(id).unwrap_or_else(|| format!("Curve {id}")))).collect();
+                    }
+                }
+                solid.tagged(tag)
+            } else { solid };
             built.insert(item.id, solid);
         }
         built.remove(&id)
@@ -416,7 +446,7 @@ impl Document {
             rotation: [0.0; 3],
             color: self.next_color(),
             visible: true,
-            suppressed: false,
+            pick_names: vec![], suppressed: false,
         };
         self.insert(item)
     }
@@ -533,6 +563,13 @@ impl Document {
                 };
                 let number = Self::free_number(label, self.items.iter().chain(copies.iter()));
                 copy.name = format!("{label} {number}");
+            }
+            fn remap(f: &mut solid_engine::SurfaceName, ids: &HashMap<ItemId,ItemId>) {
+                if let Some(&new) = ids.get(&f.item) { f.item = new; }
+                for p in &mut f.parents { remap(p, ids); }
+            }
+            for n in copy.pick_names.iter_mut().flatten() {
+                for f in &mut n.faces { remap(f, &assigned); }
             }
             copy.id = *next_id;
             *next_id = copy.id.saturating_add(1);

@@ -171,6 +171,7 @@ impl Kind {
     fn repeat_feature(&self, input: &Item, source: Solid) -> Option<Solid> {
         if input.suppressed { return Some(input.place(source)); }
         match source {
+            Solid::Tagged { solid, tag } => Some(self.repeat_feature(input, *solid)?.tagged(*tag)),
             Solid::Boolean { mode, a, tools } => Some(Solid::Boolean {
                 mode, a: Box::new(input.place(*a)),
                 tools: tools.into_iter().map(|tool| self.modified_solid(Box::new(input.place(tool))))

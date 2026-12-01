@@ -300,7 +300,7 @@ fn edits_change_the_item() {
     doc.set_rotation(a, [10.0, 20.0, 30.0]);
     doc.set_color(a, [1, 2, 3]);
     doc.set_visible(a, false);
-    assert_eq!(*doc.item(a).unwrap(), Item { id: a, name: "Plate".into(), kind: Kind::Shape(Shape::Box { width: 100.0, height: 5.0, depth: 60.0 }), position: [1.0, 2.5, -3.0], rotation: [10.0, 20.0, 30.0], color: [1, 2, 3], visible: false, suppressed: false });
+    assert_eq!(*doc.item(a).unwrap(), Item { id: a, name: "Plate".into(), kind: Kind::Shape(Shape::Box { width: 100.0, height: 5.0, depth: 60.0 }), position: [1.0, 2.5, -3.0], rotation: [10.0, 20.0, 30.0], color: [1, 2, 3], visible: false, pick_names: vec![], suppressed: false });
     // A shape may change kind; the other item is untouched.
     doc.set_shape(a, Shape::Sphere { radius: 9.0 });
     assert_eq!(doc.item(a).unwrap().shape(), Some(&Shape::Sphere { radius: 9.0 }));
@@ -647,7 +647,7 @@ fn the_file_is_readable_json() {
     let text = doc.to_json();
     let expected = r#"{
   "format": "solid-document",
-  "version": 10,
+  "version": 11,
   "units": "mm",
   "next_id": 3,
   "items": [
@@ -673,14 +673,14 @@ fn the_file_is_readable_json() {
 }
 "#;
     assert_eq!(text, expected);
-    assert_eq!(Document::new().to_json(), "{\n  \"format\": \"solid-document\",\n  \"version\": 10,\n  \"units\": \"mm\",\n  \"next_id\": 1,\n  \"items\": []\n}\n");
+    assert_eq!(Document::new().to_json(), "{\n  \"format\": \"solid-document\",\n  \"version\": 11,\n  \"units\": \"mm\",\n  \"next_id\": 1,\n  \"items\": []\n}\n");
 
     // A file written by hand, compact, with whole numbers and keys this version does not know.
     let by_hand = r#"{"format":"solid-document","version":1,"units":"mm","author":"me","items":[
         {"id":7,"name":"Ball","shape":{"type":"sphere","radius":12,"note":"round"},"position":[1,2,3],"rotation":[0,0,90],"color":[255,0,128],"visible":false,"layer":2},
         {"id":3,"name":"Ring","shape":{"type":"torus","radius":2e1,"tube":0.5},"position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}]}"#;
     let mut doc = Document::from_json(by_hand).unwrap();
-    assert_eq!(doc.items()[0], Item { id: 7, name: "Ball".into(), kind: Kind::Shape(Shape::Sphere { radius: 12.0 }), position: [1.0, 2.0, 3.0], rotation: [0.0, 0.0, 90.0], color: [255, 0, 128], visible: false, suppressed: false });
+    assert_eq!(doc.items()[0], Item { id: 7, name: "Ball".into(), kind: Kind::Shape(Shape::Sphere { radius: 12.0 }), position: [1.0, 2.0, 3.0], rotation: [0.0, 0.0, 90.0], color: [255, 0, 128], visible: false, pick_names: vec![], suppressed: false });
     assert_eq!(doc.items()[1].shape(), Some(&Shape::Torus { radius: 20.0, tube: 0.5 }));
     assert_eq!(doc.add(ShapeKind::Box), 8, "without a \"next_id\", new ids start above the largest in the file");
     // A "next_id" that is too low (the file was edited by hand) does not lead to a second item 7.
@@ -735,8 +735,8 @@ fn files_that_cannot_be_opened_say_why() {
     }
 
     // A newer version.
-    let message = must_fail(r#"{"format":"solid-document","version":11,"units":"mm","items":[],"extra":{"deep":[1,2]}}"#);
-    assert!(message.contains("newer version of Solid") && message.contains("version 11"), "{message}");
+    let message = must_fail(r#"{"format":"solid-document","version":12,"units":"mm","items":[],"extra":{"deep":[1,2]}}"#);
+    assert!(message.contains("newer version of Solid") && message.contains("version 12"), "{message}");
     assert!(must_fail(r#"{"format":"solid-document","version":99999,"items":"whatever"}"#).contains("newer version of Solid"));
 
     // Broken JSON.
@@ -800,7 +800,7 @@ fn open_and_save_report_file_problems() {
     assert_eq!(fails(Document::open(&other)), format!("Could not open \"{}\". This is not a Solid document.", other.display()));
 
     let newer = folder.file("newer.solid");
-    std::fs::write(&newer, r#"{"format":"solid-document","version":11,"units":"mm","items":[]}"#).unwrap();
+    std::fs::write(&newer, r#"{"format":"solid-document","version":12,"units":"mm","items":[]}"#).unwrap();
     assert!(fails(Document::open(&newer)).contains("saved by a newer version of Solid"));
 
     let broken = folder.file("broken.solid");
@@ -1127,7 +1127,7 @@ fn a_nested_document_saves_and_reopens_with_its_input_order_and_placements() {
     doc.set_visible(b, false);
     doc.save(&path).unwrap();
     let text = std::fs::read_to_string(&path).unwrap();
-    assert!(text.contains(r#""version": 10"#));
+    assert!(text.contains(r#""version": 11"#));
     assert!(text.contains(r#""combine": {"mode": "union", "inputs": [2, 4]}"#));
     assert!(text.contains(r#""combine": {"mode": "cut", "inputs": [1, 5]}"#));
     assert!(text.contains(r#""combine": {"mode": "intersect", "inputs": [6, 3]}"#));
@@ -1162,12 +1162,12 @@ fn a_version_one_file_opens_with_its_items_unchanged() {
         rotation: [0.0, 90.0, 0.0],
         color: [22, 33, 44],
         visible: false,
-        suppressed: false,
+        pick_names: vec![], suppressed: false,
     }]);
     assert_eq!(item_ids(doc.roots()), [7]);
     assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
     assert!(!doc.is_modified() && !doc.can_undo());
-    assert!(doc.to_json().contains(r#""version": 10"#));
+    assert!(doc.to_json().contains(r#""version": 11"#));
     assert_eq!(doc.add(ShapeKind::Sphere), 42);
 }
 

@@ -290,7 +290,7 @@ impl Sketch {
     pub fn radius_refusal(&self, error: &solid_engine::SolveError) -> Option<String> {
         Some(format!("That would shrink {} to nothing", self.curve_name(error.collapsed_curve?)?))
     }
-    fn curve_name(&self, id: CurveId) -> Option<String> {
+    pub(super) fn curve_name(&self, id: CurveId) -> Option<String> {
         Some(format!("{} {}", names::curve_kind(self.curve(id)?), self.curve_numbers.get(&id)?))
     }
     fn constraint_name(&self, id: ConstraintId) -> Option<String> {
@@ -364,7 +364,7 @@ impl Document {
             rotation,
             color: self.next_color(),
             visible: true,
-            suppressed: false,
+            pick_names: vec![], suppressed: false,
         })
     }
 

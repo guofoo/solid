@@ -3,7 +3,7 @@
 //! ```json
 //! {
 //!   "format": "solid-document",
-//!   "version": 10,
+//!   "version": 11,
 //!   "units": "mm",
 //!   "next_id": 2,
 //!   "items": [
@@ -30,6 +30,7 @@
 //! its exact through clicks and its explicitly drawn closing line. Version 8 measures a shared
 //! corner angle between outgoing rays. Earlier directed angle values are converted on read.
 //! Version 9 adds sweep, ordered loft sections, and a draft angle on extrusions.
+//! Version 11 stores optional names alongside the body-local finishing picks.
 //! Version 10 stores whole_body on patterns and mirrors. Older repeats always copy the part.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
@@ -39,6 +40,7 @@
 mod sketch;
 mod finish;
 mod patterns;
+mod names;
 
 use crate::document::{CombineMode, Document, Item, ItemId, Kind};
 use crate::shape::{Shape, ShapeKind};
@@ -87,7 +89,7 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 10;
+const VERSION: u64 = 11;
 const UNITS: &str = "mm";
 pub(crate) const MAX_FEATURE_DEPTH: usize = 2048;
 
@@ -110,6 +112,9 @@ impl Document {
             out.push_str(if i == 0 { "\n    {\n" } else { ",\n    {\n" });
             let _ = writeln!(out, "      \"id\": {},", item.id);
             let _ = writeln!(out, "      \"name\": {},", quoted(&item.name));
+            if !item.pick_names.is_empty() {
+                let _ = writeln!(out, "      \"pick_names\": [{}],", names::write(&item.pick_names));
+            }
             match &item.kind {
                 Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s)),
                 Kind::Extrude { sketch, height, both, draft } => {
@@ -510,7 +515,8 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     } else {
         false
     };
-    Ok(Item { id, name, kind, position, rotation, color: color.map(|v| v as u8), visible, suppressed })
+    let pick_names = names::read(entry, &kind, version)?;
+    Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), visible, suppressed })
 }
 
 fn read_combine(entry: &Value) -> Result<Kind, String> {
