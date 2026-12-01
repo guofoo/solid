@@ -3,9 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-01): v0.1 to v0.13 are done and tagged, with fix releases up to v0.12.1. v0.6
-"Exact" was the last to land, on the kernel the owner approved. Next: a fix release from the
-latest review and by-hand session, then lasting names for faces and edges.**
+**Status (2026-12-01): v0.1 to v0.13 are done and tagged. v0.6 "Exact" was the last version to
+land, on the kernel the owner approved, and its fix releases v0.6.1 to v0.6.3 close every
+confirmed finding of the two latest reviews and the by-hand session. In work: v0.14 "Names".**
 
 ## How this roadmap works
 
@@ -224,12 +224,6 @@ plate with a hole on its edge; the four samples; a closed STL from an exact body
 engine forced by a switch.
 
 ## Next
-
-### A fix release
-
-What the fifth independent review (nineteen confirmed faults in v0.11 to v0.12.1) and the
-by-hand session on v0.13 found. First among them: a dimensioned rectangle cannot have its
-corners rounded, and a rounded one cannot have its radius changed once a side is dimensioned.
 
 ### v0.14 "Names": faces and edges keep their identity
 

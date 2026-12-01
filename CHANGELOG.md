@@ -2,6 +2,68 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.6.3: Sketch Fillet with dimensions, and features that repeat (2026-12-01)
+
+The last of what the two reviews and the by-hand session found, in sketches, patterns and
+holes. With it every confirmed finding of both reviews is closed. 844 tests; all thirteen
+demo scripts pass on a release build.
+
+**Sketching**
+
+- **Sketch Fillet and dimensions work together, in either order.** A rounded corner keeps its
+  corner: it stays as a construction point where the two sides would meet, and every
+  dimension and relation that was on it stays on it. A rectangle dimensioned 90 by 60 is
+  still 90 by 60 overall after its corners are rounded, and the radius can be changed
+  afterwards. To dimension the overall width of a rounded rectangle, pick two kept corners
+  (or the rounded side) and press Dimension.
+- Rounding many corners at once costs one solve of the sketch, not one per corner (the
+  corners of 32 rectangles: 15.7 s before, 0.29 s now).
+- A second radius dimension on an arc that Equal already ties to a driving radius is refused
+  as redundant. An arc tied by Equal that is not part of a corner resizes with the rest.
+- Sketch Fillet pressed with nothing picked switches to Pick. Escape in a sketch cancels
+  what is in progress, then clears the picks, then returns to Pick; it never finishes the
+  sketch.
+
+**Features that repeat**
+
+- **A pattern or a mirror of a patterned feature repeats those features** on the same body,
+  with the `Whole body` box to copy the part instead. Mirror starts with the box off when the
+  part lies on both sides of the plane (it used to fill every hole that was not symmetric)
+  and on when the part lies on one side.
+- **Remove Feature on the feature a pattern repeats is refused**, naming the pattern. Before,
+  the pattern silently went on to copy the whole part. Suppressing the repeated feature
+  suppresses its copies. A Cut or a Union can be suppressed.
+- **A hole stays on the face it was drilled on**: `X`, `Y`, `Centre` and the drill decide the
+  face in one way. A hole copied onto a slanted face is open at its entry. Three equal bores
+  give the same answer to the same fillet.
+- A pattern that fails keeps showing its last good body after undo, redo and reopening the
+  file. A circular pattern whose copies all land on the seed says so.
+- **The properties panel shows "Building Hole" (or the command in flight) and takes no typing
+  for the item that was selected before.** A new hole's status reads "Preparing Hole 2
+  coordinates" until its `X`, `Y` and `Centre` can be used.
+- After Finish Sketch on a face of a body the status says how to get a boss or a cut
+  ("Extrude makes a separate body. Shift-click a body first to add or cut").
+- An STL of two surfaces that 32-bit rounding would bring together is refused, with the
+  advice to move the model closer to the origin.
+- `samples/bracket.solid`: its bore is centred on its boss.
+
+**Files**
+
+- A document writes file version 11 when it suppresses a Cut or a Union or keeps a failed
+  pattern's last good row, and version 12 when it has kept corners or a pattern of patterned
+  features. Other documents still write version 10. Every older version opens.
+
+**Known problems**
+
+- On a large part a new hole's `X` and `Y` take a few seconds to become usable (3 to 4 s on
+  the bracket sample): they wait for the exact body.
+- A boss sketched on a face is a separate body unless the body is Shift-clicked before
+  Extrude; a hole drilled in the boss before the Union stops at the plate.
+- The standard views are in perspective outside a sketch. Fields take no units or arithmetic
+  ("12mm", "3+4").
+- A feature still remembers its edge or face as a point (v0.14 gives them names).
+- Pressing Open, Save or Replace inside the system's own file panel is still unchecked.
+
 ## v0.6.2: the exact path, checked against itself (2026-12-01)
 
 The independent review of v0.6 found places where the exact kernel's answer was accepted
