@@ -1,0 +1,143 @@
+//! Finishing features own one body and take over its placement.
+use super::{Document, Item, ItemId, Kind};
+use solid_engine::{compose_placements, FacePick, Solid, P3};
+
+fn positive(n: f64) -> bool {
+    n.is_finite() && n > 0.
+}
+
+impl Kind {
+    pub fn is_modifier(&self) -> bool {
+        matches!(self, Self::Fillet { .. } | Self::Chamfer { .. } | Self::Shell { .. } | Self::Hole { .. })
+    }
+
+    pub(crate) fn valid_modifier(&self) -> bool {
+        match self {
+            Self::Fillet { radius: size, edges, .. } | Self::Chamfer { size, edges, .. } => {
+                positive(*size) && edges.iter().flatten().all(|x| x.is_finite())
+            }
+            Self::Shell { thickness, open, .. } => positive(*thickness) && open.is_none_or(|p| p.is_valid()),
+            Self::Hole { diameter, depth, at, .. } => {
+                positive(*diameter) && depth.is_none_or(positive) && at.is_valid()
+            }
+            _ => false,
+        }
+    }
+
+    pub(super) fn modified_solid(&self, solid: Box<Solid>) -> Option<Solid> {
+        Some(match self {
+            Self::Fillet { radius, edges, .. } => Solid::Fillet { solid, radius: *radius, edges: edges.clone() },
+            Self::Chamfer { size, edges, .. } => Solid::Chamfer { solid, size: *size, edges: edges.clone() },
+            Self::Shell { thickness, open, .. } => Solid::Shell { solid, thickness: *thickness, open: *open },
+            Self::Hole { diameter, depth, at, .. } => {
+                Solid::Hole { solid, diameter: *diameter, depth: *depth, at: *at }
+            }
+            _ => return None,
+        })
+    }
+}
+
+impl Document {
+    fn modify(&mut self, body: ItemId, label: &str, kind: Kind) -> Option<ItemId> {
+        let idx = self.items.iter().position(|i| i.id == body && i.is_body())?;
+        if !kind.valid_modifier() || self.parent_of(body).is_some() {
+            return None;
+        }
+        let input = &self.items[idx];
+        let modifier = Item {
+            id: self.next_id,
+            name: format!("{label} {}", self.next_number(label)),
+            kind,
+            position: input.position,
+            rotation: input.rotation,
+            color: input.color,
+            visible: input.visible,
+            suppressed: false,
+        };
+        let id = self.insert(modifier);
+        self.items[idx].position = [0.; 3];
+        self.items[idx].rotation = [0.; 3];
+        Some(id)
+    }
+
+    pub fn fillet(&mut self, body: ItemId, radius: f64, edges: Vec<P3>) -> Option<ItemId> {
+        self.modify(body, "Fillet", Kind::Fillet { source: body, radius, edges })
+    }
+    pub fn chamfer(&mut self, body: ItemId, size: f64, edges: Vec<P3>) -> Option<ItemId> {
+        self.modify(body, "Chamfer", Kind::Chamfer { source: body, size, edges })
+    }
+    pub fn shell(&mut self, body: ItemId, thickness: f64, open: Option<FacePick>) -> Option<ItemId> {
+        self.modify(body, "Shell", Kind::Shell { source: body, thickness, open })
+    }
+    pub fn hole(&mut self, body: ItemId, diameter: f64, depth: Option<f64>, at: FacePick) -> Option<ItemId> {
+        self.modify(body, "Hole", Kind::Hole { source: body, diameter, depth, at })
+    }
+    pub fn set_fillet(&mut self, id: ItemId, radius: f64) -> bool {
+        positive(radius)
+            && self.change(id, |i| {
+                if let Kind::Fillet { radius: r, .. } = &mut i.kind {
+                    *r = radius;
+                }
+            })
+    }
+    pub fn set_chamfer(&mut self, id: ItemId, size: f64) -> bool {
+        positive(size)
+            && self.change(id, |i| {
+                if let Kind::Chamfer { size: s, .. } = &mut i.kind {
+                    *s = size;
+                }
+            })
+    }
+    pub fn set_shell(&mut self, id: ItemId, thickness: f64) -> bool {
+        positive(thickness)
+            && self.change(id, |i| {
+                if let Kind::Shell { thickness: t, .. } = &mut i.kind {
+                    *t = thickness;
+                }
+            })
+    }
+    pub fn set_hole(&mut self, id: ItemId, diameter: f64, depth: Option<f64>) -> bool {
+        positive(diameter)
+            && depth.is_none_or(positive)
+            && self.change(id, |i| {
+                if let Kind::Hole { diameter: d, depth: h, .. } = &mut i.kind {
+                    *d = diameter;
+                    *h = depth;
+                }
+            })
+    }
+    pub fn set_suppressed(&mut self, id: ItemId, suppressed: bool) -> bool {
+        self.change(id, |i| {
+            if i.kind.is_modifier() {
+                i.suppressed = suppressed;
+            }
+        })
+    }
+
+    /// Splice a modifier out of its parent (or the roots), retaining the placed source.
+    pub fn release(&mut self, id: ItemId) -> bool {
+        let Some(m) = self.item(id).filter(|i| i.kind.is_modifier()) else { return false };
+        let source = m.input_ids()[0];
+        let Some(mut child) = self.item(source).cloned() else { return false };
+        let (p, r) = compose_placements((m.position, m.rotation), (child.position, child.rotation));
+        if !p.iter().chain(&r).all(|x| x.is_finite()) {
+            return false;
+        }
+        child.position = p;
+        child.rotation = r;
+        child.visible = m.visible;
+        child.color = m.color;
+        self.record();
+        self.items.retain(|item| item.id != source);
+        for item in &mut self.items {
+            for input in item.input_ids_mut() {
+                if *input == id {
+                    *input = source;
+                }
+            }
+        }
+        *self.items.iter_mut().find(|i| i.id == id).expect("the modifier remains in its original slot") = child;
+        self.changed();
+        true
+    }
+}

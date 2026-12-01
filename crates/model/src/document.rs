@@ -1,11 +1,12 @@
 //! The document: its items, the edits on them, and undo/redo.
 
 mod sketch;
+mod finish;
 pub use sketch::{OutlineId, Sketch};
 pub(crate) use sketch::{valid_angle, valid_height};
 
 use crate::shape::{Shape, ShapeKind};
-use solid_engine::{placement_matrix, BoolMode, Solid};
+use solid_engine::{placement_matrix, BoolMode, FacePick, Solid};
 use std::collections::{HashSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -38,6 +39,10 @@ pub enum Kind {
     Sketch(Sketch),
     Extrude { sketch: ItemId, height: f64, both: bool },
     Revolve { sketch: ItemId, angle: f64 },
+    Fillet { source: ItemId, radius: f64, edges: Vec<[f64; 3]> },
+    Chamfer { source: ItemId, size: f64, edges: Vec<[f64; 3]> },
+    Shell { source: ItemId, thickness: f64, open: Option<FacePick> },
+    Hole { source: ItemId, diameter: f64, depth: Option<f64>, at: FacePick },
     /// The first input is the base. The others are applied to it in order.
     Combine { mode: CombineMode, inputs: Vec<ItemId> },
 }
@@ -59,6 +64,8 @@ pub struct Item {
     pub color: [u8; 3],
     /// Whether a root is shown. Inputs always participate in their parent feature.
     pub visible: bool,
+    /// A suppressed modifier passes through its placed input.
+    pub suppressed: bool,
 }
 
 impl Item {
@@ -81,11 +88,27 @@ impl Item {
         }
     }
 
+    fn input_ids_mut(&mut self) -> &mut [ItemId] {
+        match &mut self.kind {
+            Kind::Combine { inputs, .. } => inputs,
+            Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => std::slice::from_mut(sketch),
+            Kind::Fillet { source, .. }
+            | Kind::Chamfer { source, .. }
+            | Kind::Shell { source, .. }
+            | Kind::Hole { source, .. } => std::slice::from_mut(source),
+            Kind::Shape(_) | Kind::Sketch(_) => &mut [],
+        }
+    }
+
     pub(crate) fn input_ids(&self) -> &[ItemId] {
         match &self.kind {
             Kind::Shape(_) | Kind::Sketch(_) => &[],
             Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => std::slice::from_ref(sketch),
             Kind::Combine { inputs, .. } => inputs,
+            Kind::Fillet { source, .. }
+            | Kind::Chamfer { source, .. }
+            | Kind::Shell { source, .. }
+            | Kind::Hole { source, .. } => std::slice::from_ref(source),
         }
     }
 }
@@ -194,6 +217,7 @@ impl Document {
             rotation: [0.0; 3],
             color: self.item(*base)?.color,
             visible: true,
+            suppressed: false,
         };
         Some(self.insert(item))
     }
@@ -209,6 +233,18 @@ impl Document {
             Kind::Sketch(_) => None,
             Kind::Extrude { sketch, height, both } => self.sketch_solid(*sketch, |profile, plane| Solid::Extrude { profile, plane, height: *height, both: *both }),
             Kind::Revolve { sketch, angle } => self.sketch_solid(*sketch, |profile, plane| Solid::Revolve { profile, plane, angle: *angle }),
+            Kind::Fillet { source, .. }
+            | Kind::Chamfer { source, .. }
+            | Kind::Shell { source, .. }
+            | Kind::Hole { source, .. } => {
+                let input = self.item(*source)?;
+                let body = input.place(self.solid(input)?);
+                if item.suppressed {
+                    Some(body)
+                } else {
+                    item.kind.modified_solid(Box::new(body))
+                }
+            }
             Kind::Combine { mode, inputs } => {
                 let mode = match mode {
                     CombineMode::Union => BoolMode::Union,
@@ -272,6 +308,7 @@ impl Document {
             rotation: [0.0; 3],
             color: self.next_color(),
             visible: true,
+            suppressed: false,
         };
         self.insert(item)
     }
@@ -353,12 +390,7 @@ impl Document {
     }
 
     fn copy_subtree(&self, mut copy: Item, is_input: bool, next_id: &mut ItemId, copies: &mut Vec<Item>) -> ItemId {
-        let inputs: &mut [ItemId] = match &mut copy.kind {
-            Kind::Combine { inputs, .. } => inputs,
-            Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => std::slice::from_mut(sketch),
-            _ => &mut [],
-        };
-        for id in inputs {
+        for id in copy.input_ids_mut() {
             let input = self.item(*id).expect("a feature's input exists").clone();
             *id = self.copy_subtree(input, true, next_id, copies);
         }
@@ -366,6 +398,10 @@ impl Document {
         // itself contain another Cut, and both copies need different numbers.
         if is_input {
             let label = match &copy.kind {
+                Kind::Fillet { .. } => "Fillet",
+                Kind::Chamfer { .. } => "Chamfer",
+                Kind::Shell { .. } => "Shell",
+                Kind::Hole { .. } => "Hole",
                 Kind::Shape(shape) => shape.kind_name(),
                 Kind::Sketch(_) => "Sketch",
                 Kind::Extrude { .. } => "Extrude",
@@ -550,6 +586,12 @@ impl Document {
             Kind::Shape(shape) => {
                 let half = shape.half_extents();
                 [half.map(|extent| -extent), half]
+            }
+            Kind::Fillet { source, .. }
+            | Kind::Chamfer { source, .. }
+            | Kind::Shell { source, .. }
+            | Kind::Hole { source, .. } => {
+                self.placed_bounds(self.item(*source).expect("a modifier owns its source"))
             }
             Kind::Combine { mode, .. } => {
                 let mut inputs = self.inputs_of(item.id).into_iter();

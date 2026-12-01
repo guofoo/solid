@@ -10,7 +10,9 @@
 #![forbid(unsafe_code)]
 
 mod display;
+mod finish;
 mod mesh_engine;
+mod placement;
 mod sketch;
 mod stl;
 mod worker;
@@ -18,6 +20,7 @@ mod worker;
 #[cfg(test)]
 mod tests;
 
+pub use placement::{compose_placements, placement_from_matrix, sketch_placement_on_face};
 pub use mesh_engine::{placement_matrix, MeshEngine};
 pub use sketch::{plane_axes, sketch_mesh, Outline, Plane, Profile, Segment, SketchMesh, P2};
 pub use stl::write_stl;
@@ -27,6 +30,19 @@ use std::sync::Arc;
 
 /// A point, vector or triple of angles: x, y, z.
 pub type P3 = [f64; 3];
+
+/// A surface point and its outward normal, in the built body's own coordinates.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FacePick {
+    pub point: P3,
+    pub normal: P3,
+}
+
+impl FacePick {
+    pub fn is_valid(&self) -> bool {
+        self.point.iter().all(|x| x.is_finite()) && display::unit(self.normal).is_some()
+    }
+}
 
 /// A solid to build, in its own local frame (mm, Y up).
 #[derive(Clone, Debug, PartialEq)]
@@ -45,6 +61,14 @@ pub enum Solid {
     Revolve { profile: Profile, plane: Plane, angle: f64 },
     /// `solid` rotated about X, then Y, then Z (degrees), then moved by `position`.
     Placed { solid: Box<Solid>, position: P3, rotation: P3 },
+    /// Round the sharp chain nearest each point. An empty list selects every chain.
+    Fillet { solid: Box<Solid>, radius: f64, edges: Vec<P3> },
+    /// Bevel the selected chains by this distance along their faces.
+    Chamfer { solid: Box<Solid>, size: f64, edges: Vec<P3> },
+    /// Hollow the body, optionally opening its outermost face in the picked direction.
+    Shell { solid: Box<Solid>, thickness: f64, open: Option<FacePick> },
+    /// Drill inward from the picked point. No depth means through the whole body.
+    Hole { solid: Box<Solid>, diameter: f64, depth: Option<f64>, at: FacePick },
     /// `a` combined with every tool in order.
     Boolean { mode: BoolMode, a: Box<Solid>, tools: Vec<Solid> },
 }
@@ -60,6 +84,25 @@ pub enum BoolMode {
     Intersection,
 }
 
+/// One chain of sharp segments.
+#[derive(Clone, Debug, PartialEq)]
+pub struct EdgeInfo {
+    pub length: f64,
+    /// Point halfway along the chain, including its closing segment.
+    pub middle: P3,
+    pub closed: bool,
+}
+
+/// Connected triangles joined across smooth edges.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FaceInfo {
+    pub area: f64,
+    /// A point inside a triangle of the face.
+    pub middle: P3,
+    /// Outward unit normal of a planar face.
+    pub normal: Option<P3>,
+}
+
 /// A body ready to draw: f32, indexed triangles, per-vertex unit normals (vertices are split along
 /// creases so flat faces shade flat and round faces shade smooth).
 #[derive(Clone, Debug)]
@@ -72,6 +115,12 @@ pub struct Mesh {
     pub indices: Vec<u32>,
     /// Sharp edges as line segments, for drawing outlines.
     pub edges: Vec<[[f32; 3]; 2]>,
+    /// One index into edge_info per line segment.
+    pub edge_of: Vec<u32>,
+    pub edge_info: Vec<EdgeInfo>,
+    /// One index into face_info per triangle.
+    pub face_of: Vec<u32>,
+    pub face_info: Vec<FaceInfo>,
     /// The smallest corner of the box around `positions`.
     pub min: [f32; 3],
     /// The largest corner of the box around `positions`.
@@ -106,6 +155,11 @@ pub trait Engine: Send {
     /// Builds `solid`. Bad input and kernel failures are errors, never panics. Building a solid
     /// equal to one still cached returns the same `Arc`, so a caller can skip work with `Arc::ptr_eq`.
     fn build(&mut self, solid: &Solid) -> Result<Arc<Mesh>, BuildError>;
+
+    /// A worker build with a cooperative stop check.
+    fn build_cancellable(&mut self, solid: &Solid, _stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
+        self.build(solid)
+    }
 
     /// Marks the start of one batch of builds (the bodies of one document revision), letting the
     /// backend drop cached results that the last few batches did not ask for. [`Worker`] calls it

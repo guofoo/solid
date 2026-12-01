@@ -1,9 +1,9 @@
 //! Kernel triangles in, display [`Mesh`] out: creased normals, sharp edges, bounds and volume.
 
-use crate::{BuildError, Mesh};
+use crate::{BuildError, EdgeInfo, FaceInfo, Mesh};
 use makepad_csg_cad::edges::feature_edges;
 use makepad_csg_mesh::mesh::TriMesh;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 type V = [f64; 3];
 
@@ -56,7 +56,19 @@ pub(crate) fn display_mesh(source: &TriMesh) -> Result<Mesh, BuildError> {
 
     // One display vertex per (point, normal): a point on a crease is split, one in a smooth
     // region is shared.
-    let mut mesh = Mesh { positions: Vec::new(), normals: Vec::new(), indices: Vec::with_capacity(triangles.len() * 3), edges: Vec::new(), min: [f32::INFINITY; 3], max: [f32::NEG_INFINITY; 3], volume: 0.0 };
+    let mut mesh = Mesh {
+        positions: Vec::new(),
+        normals: Vec::new(),
+        indices: Vec::with_capacity(triangles.len() * 3),
+        edges: Vec::new(),
+        edge_info: Vec::new(),
+        edge_of: Vec::new(),
+        face_info: Vec::new(),
+        face_of: Vec::new(),
+        min: [f32::INFINITY; 3],
+        max: [f32::NEG_INFINITY; 3],
+        volume: 0.0,
+    };
     let mut vertices: HashMap<(u32, [u32; 3]), u32> = HashMap::new();
     for (&point, normal) in triangles.iter().flatten().zip(&normals) {
         let normal = normal.map(|c| c as f32 + 0.0);
@@ -78,15 +90,104 @@ pub(crate) fn display_mesh(source: &TriMesh) -> Result<Mesh, BuildError> {
         return Err(BuildError::new("the solid is too large to display"));
     }
 
+    let mut sharp = HashSet::new();
     for chain in feature_edges(source, CREASE_DEG) {
-        let at = |i: usize| [chain.points[i].x as f32, chain.points[i].y as f32, chain.points[i].z as f32];
-        let n = chain.points.len();
-        let segments = if chain.closed { n } else { n.saturating_sub(1) };
-        mesh.edges.extend((0..segments).map(|i| [at(i), at((i + 1) % n)]));
+        let length = chain.length();
+        let mut left = length * 0.5;
+        let mut middle = None;
+        let id = mesh.edge_info.len() as u32;
+        for (a, b) in
+            chain.points.iter().zip(chain.points.iter().cycle().skip(1)).take(chain.segment_normals.len())
+        {
+            let d = a.distance(*b);
+            if middle.is_none() && left <= d {
+                let p = a.lerp(*b, left / d);
+                middle = Some([p.x, p.y, p.z]);
+            }
+            left -= d;
+            let ends = [[a.x, a.y, a.z], [b.x, b.y, b.z]];
+            sharp.insert(edge_key(ends.map(weld_key)));
+            mesh.edges.push(ends.map(|p| p.map(|v| v as f32)));
+            mesh.edge_of.push(id);
+        }
+        let middle = middle.ok_or_else(|| BuildError::new("A sharp edge has no measurable length."))?;
+        mesh.edge_info.push(EdgeInfo { length, middle, closed: chain.closed });
     }
-
+    (mesh.face_of, mesh.face_info) = faces(&points, &triangles, &sharp);
     mesh.volume = volume(&points, &triangles);
     Ok(mesh)
+}
+
+// Match feature_edges' 0.00001 mm weld for adjacency. Keep the original
+// doubles for measurements and the existing display vertices for shading.
+fn weld_key(p: V) -> [i64; 3] {
+    p.map(|x| (x / 1e-5).round() as i64)
+}
+fn edge_key(mut ends: [[i64; 3]; 2]) -> [[i64; 3]; 2] {
+    ends.sort_unstable();
+    ends
+}
+
+fn faces(points: &[V], triangles: &[[u32; 3]], sharp: &HashSet<[[i64; 3]; 2]>) -> (Vec<u32>, Vec<FaceInfo>) {
+    let keys: Vec<_> = points.iter().copied().map(weld_key).collect();
+    let mut sides: HashMap<_, usize> = HashMap::new();
+    let mut neighbors = vec![Vec::new(); triangles.len()];
+    for (i, t) in triangles.iter().enumerate() {
+        for j in 0..3 {
+            let key = edge_key([keys[t[j] as usize], keys[t[(j + 1) % 3] as usize]]);
+            if key[0] == key[1] || sharp.contains(&key) {
+                continue;
+            }
+            if let Some(&other) = sides.get(&key) {
+                neighbors[i].push(other);
+                neighbors[other].push(i);
+            } else {
+                sides.insert(key, i);
+            }
+        }
+    }
+    let mut ids = vec![u32::MAX; triangles.len()];
+    let mut info = Vec::new();
+    let mut pending = Vec::new();
+    for seed in 0..triangles.len() {
+        if ids[seed] != u32::MAX {
+            continue;
+        }
+        let id = info.len() as u32;
+        let mut face = FaceInfo { area: 0., middle: [0.; 3], normal: None };
+        let mut largest = 0.;
+        let mut planar = true;
+        ids[seed] = id;
+        pending.push(seed);
+        while let Some(i) = pending.pop() {
+            let [a, b, c] = triangles[i].map(|p| points[p as usize]);
+            let n = cross(sub(b, a), sub(c, a));
+            let area = 0.5 * dot(n, n).sqrt();
+            face.area += area;
+            if area > largest {
+                largest = area;
+                face.middle = std::array::from_fn(|j| a[j] + ((b[j] - a[j]) + (c[j] - a[j])) / 3.);
+            }
+            if let Some(n) = unit(n) {
+                if let Some(first) = face.normal {
+                    planar &= dot(n, first) > 1. - 1e-10;
+                } else {
+                    face.normal = Some(n);
+                }
+            }
+            for &other in &neighbors[i] {
+                if ids[other] == u32::MAX {
+                    ids[other] = id;
+                    pending.push(other);
+                }
+            }
+        }
+        if !planar {
+            face.normal = None;
+        }
+        info.push(face);
+    }
+    (ids, info)
 }
 
 /// The normal of a corner that has no direction at all.
@@ -175,7 +276,7 @@ pub(crate) fn sub(a: V, b: V) -> V {
     [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
 
-fn dot(a: V, b: V) -> f64 {
+pub(crate) fn dot(a: V, b: V) -> f64 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 

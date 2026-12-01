@@ -287,7 +287,7 @@ fn edits_change_the_item() {
     doc.set_rotation(a, [10.0, 20.0, 30.0]);
     doc.set_color(a, [1, 2, 3]);
     doc.set_visible(a, false);
-    assert_eq!(*doc.item(a).unwrap(), Item { id: a, name: "Plate".into(), kind: Kind::Shape(Shape::Box { width: 100.0, height: 5.0, depth: 60.0 }), position: [1.0, 2.5, -3.0], rotation: [10.0, 20.0, 30.0], color: [1, 2, 3], visible: false });
+    assert_eq!(*doc.item(a).unwrap(), Item { id: a, name: "Plate".into(), kind: Kind::Shape(Shape::Box { width: 100.0, height: 5.0, depth: 60.0 }), position: [1.0, 2.5, -3.0], rotation: [10.0, 20.0, 30.0], color: [1, 2, 3], visible: false, suppressed: false });
     // A shape may change kind; the other item is untouched.
     doc.set_shape(a, Shape::Sphere { radius: 9.0 });
     assert_eq!(doc.item(a).unwrap().shape(), Some(&Shape::Sphere { radius: 9.0 }));
@@ -667,7 +667,7 @@ fn the_file_is_readable_json() {
         {"id":7,"name":"Ball","shape":{"type":"sphere","radius":12,"note":"round"},"position":[1,2,3],"rotation":[0,0,90],"color":[255,0,128],"visible":false,"layer":2},
         {"id":3,"name":"Ring","shape":{"type":"torus","radius":2e1,"tube":0.5},"position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}]}"#;
     let mut doc = Document::from_json(by_hand).unwrap();
-    assert_eq!(doc.items()[0], Item { id: 7, name: "Ball".into(), kind: Kind::Shape(Shape::Sphere { radius: 12.0 }), position: [1.0, 2.0, 3.0], rotation: [0.0, 0.0, 90.0], color: [255, 0, 128], visible: false });
+    assert_eq!(doc.items()[0], Item { id: 7, name: "Ball".into(), kind: Kind::Shape(Shape::Sphere { radius: 12.0 }), position: [1.0, 2.0, 3.0], rotation: [0.0, 0.0, 90.0], color: [255, 0, 128], visible: false, suppressed: false });
     assert_eq!(doc.items()[1].shape(), Some(&Shape::Torus { radius: 20.0, tube: 0.5 }));
     assert_eq!(doc.add(ShapeKind::Box), 8, "without a \"next_id\", new ids start above the largest in the file");
     // A "next_id" that is too low (the file was edited by hand) does not lead to a second item 7.
@@ -1149,6 +1149,7 @@ fn a_version_one_file_opens_with_its_items_unchanged() {
         rotation: [0.0, 90.0, 0.0],
         color: [22, 33, 44],
         visible: false,
+        suppressed: false,
     }]);
     assert_eq!(item_ids(doc.roots()), [7]);
     assert_eq!(std::fs::read_to_string(&path).unwrap(), text);

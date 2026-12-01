@@ -29,15 +29,38 @@ impl Document {
         self.insert_feature("Sketch", Kind::Sketch(Sketch { plane, outlines: Vec::new() }))
     }
 
+    /// Insert and place a sketch in one undo step. Invalid coordinates leave the document alone.
+    pub fn add_sketch_placed(&mut self, plane: Plane, position: [f64; 3], rotation: [f64; 3]) -> Option<ItemId> {
+        position.iter().chain(&rotation).all(|x| x.is_finite()).then(|| {
+            self.insert_feature_placed(
+                "Sketch",
+                Kind::Sketch(Sketch { plane, outlines: Vec::new() }),
+                position,
+                rotation,
+            )
+        })
+    }
+
     fn insert_feature(&mut self, label: &str, kind: Kind) -> ItemId {
+        self.insert_feature_placed(label, kind, [0.; 3], [0.; 3])
+    }
+
+    fn insert_feature_placed(
+        &mut self,
+        label: &str,
+        kind: Kind,
+        position: [f64; 3],
+        rotation: [f64; 3],
+    ) -> ItemId {
         self.insert(Item {
             id: self.next_id,
             name: format!("{label} {}", self.next_number(label)),
             kind,
-            position: [0.; 3],
-            rotation: [0.; 3],
+            position,
+            rotation,
             color: self.next_color(),
             visible: true,
+            suppressed: false,
         })
     }
 
