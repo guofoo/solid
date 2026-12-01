@@ -302,6 +302,7 @@ impl State {
         if feature == Feature::Revolve {
             return match self.revolve_job() {
                 Ok(job) => {
+                    self.pending_revolve = Some((job.revision, job.bodies[0].0));
                     self.revolve_worker.get_or_insert_with(build_worker).submit_first(job);
                     "Building revolve".into()
                 }
@@ -375,6 +376,7 @@ impl State {
         if self.doc.revision() != built.revision || self.selection != [id] || self.editor.is_some() {
             return None;
         }
+        self.pending_revolve = None;
         let sketch = self.root_sketch(id)?;
         let axes: Vec<_> = loose_lines(sketch).map(|(axis, _)| axis).collect();
         let successful = built.bodies.iter().position(|(_, result)| result.is_ok());

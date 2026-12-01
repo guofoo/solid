@@ -581,3 +581,28 @@ fn empty_hole_coordinates_answer_as_sizes_do_and_signed_zero_reads_zero() {
     assert_eq!(s.doc.revision(), rev);
     assert_eq!(face.place(&mut s.doc, hole, Some((0, "-0"))), "X 0 mm");
 }
+
+#[test]
+fn a_hole_command_retires_the_previous_panel_before_another_keystroke() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, b, mesh) = box_scene();
+    pick_face(&mut s, b, top(&mesh), [0., 10., 0.]);
+    let first = create(&mut s, Finish::Hole);
+    let mesh = rebuild(&mut s, first);
+    pick_face(&mut s, first, top(&mesh), [8., 10., 0.]);
+    app.s = s;
+    app.refresh_panels(&mut cx);
+    assert!(app.command(&mut cx, Command::Finish(Finish::Hole)));
+    let revision = app.s.doc.revision();
+    app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "8");
+    app.commit_fields(&mut cx, None);
+    assert_eq!(app.s.doc.revision(), revision, "the previous Diameter accepted typing");
+    assert!(app.ui.label(&cx, ids!(selection_note)).text().contains("Building Hole"));
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while app.s.selection == [first] {
+        assert!(std::time::Instant::now() < until);
+        app.take_built(&mut cx);
+    }
+    assert_eq!(app.ui.text_input(&cx, ids!(name)).text(), "Hole 2");
+    assert!(matches!(app.s.doc.item(first).unwrap().kind, Kind::Hole { diameter: 5., .. }));
+}
