@@ -2,6 +2,48 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.10.4: six fixes from the third review (2026-12-01)
+
+A third independent review read the last three hours of code and confirmed sixteen faults. The
+six that a person can reach in an ordinary session are fixed here, each with a test (665 tests
+in all). All ten demo scripts pass on a release build, and none was changed.
+
+- **Quit asks before it discards.** Cmd-Q and the menu's Quit go through the same guard as
+  closing the window ("This document has unsaved changes. Close again to discard them"), and
+  both are refused while a file is being saved or opened. (The remote control's `quit`, which
+  the demo scripts use, still ends the app at once, after any write in flight.)
+- **Save never leaves out what you have drawn and then calls the document saved.** A path in
+  progress is committed first, as Finish Sketch does. An outline that is not closed yet is not
+  in the file: the status says so and the title keeps its `*`.
+- **A measurement is cleared when the document changes** (it could show the size of a body that
+  had been deleted).
+- **Save keeps a file's permissions and refuses a read-only file** ("part.solid is read-only").
+- **Open asks again** if a feature finished building while the file chooser was up.
+- Fix on several points does not add a second Fix to one that has it.
+
+**Known problems**
+
+- **Not seen on the window**: written blind in the last hour and checked by unit tests and the
+  ten demo scripts. Cmd-Q with unsaved changes, quitting during a save and the cleared
+  measurement guide need a person at the real window.
+- The review's other ten findings are open:
+  - The same file open in two windows: the last one to save wins, without a word.
+  - Opening something that never delivers (a named pipe) leaves the window on "Opening ..."
+    with no way to cancel.
+  - A Loft between very different outlines (a square to a C shape) can pass through itself and
+    still builds and exports. Reversing the order of two Loft picks can change the volume
+    slightly (715 against 723 mm3 in the review's case).
+  - Two points joined by a zero distance, instead of Coincident, read 225 degrees at a 45
+    degree corner.
+  - A primitive under a Mirror grows below the ground when made taller.
+  - Sweep refuses two separate profiles along one path that could not collide.
+  - A pattern counts a Loft's section sketches against the 4,096 body limit.
+  - Adding a primitive beside a Sweep with a very long path waits for the path to be checked.
+  - Save prepares its text and Export STL writes its file before the window can show progress.
+  - A Loft through very many sections with many corners can use a great deal of memory
+    (suspected, not measured).
+- Everything listed under v0.10.3 as "what a stakeholder will still trip over" still applies.
+
 ## v0.10.3: what the first by-hand sessions found (2026-12-01)
 
 The fixes for what two people tripped over when they used v0.10.1 by hand, and the sketch
