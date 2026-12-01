@@ -45,6 +45,17 @@ impl Creation {
                     else { (width / 6.).round().max(1.) };
                 Self::Linear { spacing }
             }
+            PatternTool::Circular if matches!(item.kind, Kind::Hole { .. }) => {
+                let Kind::Hole { at, .. } = item.kind else { unreachable!() };
+                let m = solid_engine::placement_matrix(item.position, item.rotation);
+                let magnitude = at.point.iter().chain(&item.position).map(|p| p.abs()).fold(1., f64::max);
+                let axis_length = at.normal.iter().map(|v| v * v).sum::<f64>().sqrt();
+                Self::Circular { on_axis: [0, 2].into_iter().all(|i| {
+                    let turn = |v: [f64; 3]| (0..3).map(|k| m[i][k] * v[k]).sum::<f64>();
+                    (turn(at.point) + item.position[i]).abs() <= 32. * f64::EPSILON * magnitude
+                        && turn(at.normal).abs() <= 32. * f64::EPSILON * axis_length
+                }) }
+            }
             PatternTool::Circular => Self::Circular {
                 on_axis: [0, 2].into_iter().all(|i| {
                     let middle = (min[i] + max[i]) * 0.5 + item.position[i];
@@ -223,6 +234,17 @@ impl State {
                 }
                 let base = item.kind.repeatable().then(|| self.doc.inputs_of(body)[0].name.clone());
                 let source = item.name.clone();
+                let coincidence = match (&creation, &item.kind) {
+                    (Creation::Circular { on_axis: true }, Kind::Hole { .. }) =>
+                        Some(format!("All copies coincide with {source} on the pattern axis")),
+                    (Creation::Circular { .. }, Kind::Combine { mode: solid_model::CombineMode::Cut, .. }) =>
+                        fallback.as_ref().zip(result.as_ref().ok()).and_then(|(seed, row)| {
+                            // A repeated Cut retains the seed cut and can only remove more material.
+                            ((seed.volume - row.volume).abs() <= 64. * f64::EPSILON * seed.volume)
+                                .then(|| "The copies remove no additional material".to_owned())
+                        }),
+                    _ => None,
+                };
                 let Some(id) = creation.insert(&mut self.doc, body) else {
                     return Some(Progress::Status("The feature could not be created".into()));
                 };
@@ -237,6 +259,8 @@ impl State {
                 if let Some(base) = base {
                     if feature.kind.whole_body() == Some(true) {
                         message.push_str(&format!(". Copied the whole body. Untick Whole body to repeat {source} on {base}"));
+                    } else if let Some(notice) = coincidence {
+                        message = format!("{}: {notice}. Move the pattern centre to separate the copies", feature.name);
                     } else {
                         let copies = if matches!(creation, Creation::Linear { .. }) { LINEAR_COUNT } else { CIRCULAR_COUNT };
                         message = format!("{}: {source} repeated {} times on {base}. Tick Whole body to copy the part",

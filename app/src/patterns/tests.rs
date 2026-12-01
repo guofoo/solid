@@ -784,3 +784,34 @@ fn a_failed_feature_row_keeps_the_placed_seed_on_redo_and_reopen() {
         assert_eq!(preview.mesh.volume, expected.volume);
     }
 }
+
+#[test]
+fn coincident_circular_feature_copies_explain_why_they_add_no_bores() {
+    for on_axis in [true, false] {
+        let mut s = State::default();
+        let plate = s.doc.add(ShapeKind::Box);
+        let seed = s.doc.hole(plate, 3., Some(2.), solid_engine::FacePick {
+            point: [if on_axis { 0. } else { 6. }, 10., 0.], normal: [0., 1., 0.],
+        }).unwrap();
+        s.selection = vec![seed];
+        let (_, message) = create(&mut s, PatternTool::Circular);
+        if on_axis {
+            assert!(message.contains("copies coincide with Hole 1") && !message.contains("repeated 5"), "{message}");
+        } else {
+            assert!(message.contains("repeated 5 times"), "{message}");
+        }
+    }
+}
+
+#[test]
+fn circular_copies_of_a_centred_cut_explain_that_no_more_material_is_removed() {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    let tool = s.doc.add(ShapeKind::Cylinder);
+    s.doc.set_shape(tool, Shape::Cylinder { radius: 2., height: 40. });
+    s.doc.set_position(tool, [0.; 3]);
+    let seed = s.doc.combine(CombineMode::Cut, &[plate, tool]).unwrap();
+    s.selection = vec![seed];
+    let (_, message) = create(&mut s, PatternTool::Circular);
+    assert!(message.contains("remove no additional material"), "{message}");
+}
