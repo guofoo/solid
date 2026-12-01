@@ -265,7 +265,14 @@ impl State {
             Ok(mesh) => mesh,
             Err(err) => return Some(err.message),
         };
+        let hole = matches!(pending.modifier, Modifier::Hole(_));
         let id = pending.modifier.insert(&mut self.doc, body)?;
+        // Wrapping the picked body changes its parent, but its local face geometry is identical.
+        if hole && self.root_builds.finalized.contains(&body) {
+            if let Some(source) = self.bodies.get(&body).filter(|b| b.current) {
+                self.hole_inputs.insert(body, source.mesh.clone());
+            }
+        }
         self.selection = vec![id];
         self.picks.clear();
         self.accept_body(id, Ok(mesh));

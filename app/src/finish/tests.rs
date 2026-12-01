@@ -636,3 +636,16 @@ fn hole_offsets_have_no_editable_field_until_the_source_face_is_available() {
     assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "3");
     assert_eq!(app.s.props_item, Some(hole));
 }
+
+#[test]
+fn drilling_a_finished_body_keeps_its_face_ready_for_the_new_hole() {
+    let (mut s, body, mesh) = box_scene();
+    s.root_builds.finish(body);
+    pick_face(&mut s, body, top(&mesh), [3., 10., 0.]);
+    let hole = create(&mut s, Finish::Hole);
+    s.next_job();
+    s.nested_job();
+    let face = s.hole_face(hole).expect("the picked source face was already final");
+    let Kind::Hole { at, .. } = s.doc.item(hole).unwrap().kind else { unreachable!() };
+    assert_eq!(face.coordinates(at), [3., 0.]);
+}
