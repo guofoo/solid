@@ -12,6 +12,7 @@ use std::sync::Arc;
 struct Export {
     bodies: Vec<(Arc<Mesh>, [[f64; 4]; 3])>,
     preview: bool,
+    fallback: Vec<String>,
 }
 
 pub(super) struct Stl {
@@ -19,6 +20,7 @@ pub(super) struct Stl {
     pub(super) bodies: usize,
     triangles: u32,
     preview: bool,
+    fallback: Vec<String>,
 }
 
 pub(super) struct PendingExport {
@@ -33,13 +35,16 @@ impl Export {
         mut mesh: impl FnMut(&Item) -> Result<Arc<Mesh>, String>,
     ) -> Result<Self, String> {
         let mut bodies = Vec::new();
+        let mut fallback = Vec::new();
         for root in doc.roots().into_iter().filter(|root| root.visible && root.is_body()) {
+            let body = mesh(root)?;
+            if !body.exact { fallback.push(root.name.clone()); }
             bodies.push((
-                mesh(root)?,
+                body,
                 solid_engine::placement_matrix(root.position, root.rotation),
             ));
         }
-        Ok(Self { bodies, preview: false })
+        Ok(Self { bodies, preview: false, fallback })
     }
 
     fn encode(self) -> Result<Stl, String> {
@@ -55,6 +60,7 @@ impl Export {
         Ok(Stl {
             bytes,
             preview: self.preview,
+            fallback: self.fallback,
             bodies: meshes.len(),
             triangles,
         })
@@ -76,6 +82,12 @@ impl Export {
 impl Stl {
     pub(super) fn body_count(&self) -> String {
         format!("{} {}{}", self.bodies, if self.bodies == 1 { "body" } else { "bodies" }, if self.preview { " (using preview geometry)" } else { "" })
+    }
+
+    pub(super) fn source_description(&self) -> String {
+        let count = self.body_count();
+        if self.preview || self.fallback.is_empty() { return count; }
+        format!("{count}, mesh fallback for {} (these surfaces may be coarser than 0.05 mm)", self.fallback.join(", "))
     }
 
     pub(super) fn write(&self, path: &Path, document: Option<&Path>, mode: WriteMode) -> Result<(), String> {
@@ -172,15 +184,13 @@ fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String>
         let solid = doc
             .solid_of(root.id)
             .ok_or_else(|| format!("{} has no solid", root.name))?;
-        engine
-            .build(&solid)
-            .map_err(|e| format!("{} could not be built: {e}", root.name))
+        engine.build(&solid).map_err(|e| format!("{} could not be built: {e}", root.name))
     })?;
     let stl = snapshot.encode()?;
     stl.write(&output, Some(&document), WriteMode::Replace)?;
     Ok(format!(
         "Exported {}, {} triangles to {}",
-        stl.body_count(),
+        stl.source_description(),
         stl.triangles,
         output.display()
     ))
@@ -272,6 +282,23 @@ mod tests {
         std::fs::remove_dir_all(dir).unwrap();
         assert!(result.unwrap_err().contains("Choose an STL output file"));
         assert!(intact);
+    }
+
+    #[test]
+    fn exporting_a_settled_fallback_reports_its_name_and_possible_chord_loss() {
+        use makepad_widgets::*;
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let id = app.s.doc.add(ShapeKind::Cylinder);
+        let job = app.s.next_job().unwrap();
+        app.s.accept_body(id, MeshEngine::mesh_only().build(&job.bodies[0].1));
+        app.s.root_builds.finish(id);
+        let stl = app.s.export_snapshot().unwrap().encode().unwrap();
+        let path = std::env::temp_dir().join(format!("solid-stl-fallback-{}.stl", std::process::id()));
+        app.export_to(&mut cx, path.clone(), stl);
+        crate::tests::wait_for_file(&mut cx, &mut app);
+        std::fs::remove_file(path).unwrap();
+        let status = app.ui.label(&cx, ids!(status)).text();
+        assert!(status.contains("mesh fallback for Cylinder 1") && status.contains("0.05 mm"), "{status}");
     }
 
     #[test]

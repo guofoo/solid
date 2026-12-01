@@ -29,6 +29,7 @@ type PickKey = ([u64; 3], [u64; 3]);
 pub struct MeshEngine {
     exact: Option<crate::exact::Exact>,
     preview_first: bool,
+    retired_wait: Option<Arc<std::sync::atomic::AtomicBool>>,
     evaluator: csg::Evaluator,
     /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
     meshes: HashMap<(csg::Key, Vec<PickKey>), (Arc<Mesh>, u64)>,
@@ -39,6 +40,16 @@ pub struct MeshEngine {
     shells: HashMap<(csg::Key, Option<PickKey>), (Arc<TriMesh>, u64)>,
 }
 
+enum Refinement {
+    Ready(Arc<Mesh>),
+    Unsupported,
+    TimedOut,
+}
+
+fn timeout_error() -> BuildError {
+    BuildError::new("Exact geometry timed out. Try the build again.")
+}
+
 impl MeshEngine {
     /// Build only with the historical mesh evaluator.
     pub fn mesh_only() -> Self { Self { exact: None, ..Self::new() } }
@@ -47,20 +58,31 @@ impl MeshEngine {
     pub fn for_command() -> Self { Self { preview_first: true, ..Self::new() } }
 
     /// Reuse the preview on unsupported geometry or a deadline. Never rebuild it here.
-    fn exact_mesh(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Option<Arc<Mesh>>,BuildError> {
-        let Some(exact) = &mut self.exact else { return Ok(None); };
+    fn exact_mesh(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Refinement,BuildError> {
+        let Some(exact) = &mut self.exact else { return Ok(Refinement::Unsupported); };
         check_cancelled(stop)?;
+        if self.retired_wait.as_ref().is_some_and(|waiting| waiting.load(std::sync::atomic::Ordering::Acquire)) {
+            return Ok(Refinement::TimedOut);
+        }
+        self.retired_wait = None;
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         let bounded_stop = || stop() || std::time::Instant::now() >= deadline;
         let result = attempt_exact(|| exact.build(solid, self.batch, &bounded_stop), &bounded_stop);
-        if std::time::Instant::now() >= deadline && !stop() { Ok(None) } else { result }
+        if std::time::Instant::now() >= deadline {
+            self.retired_wait = Some(exact.waiting_for_cpu());
+            *exact = crate::exact::Exact::default();
+            check_cancelled(stop)?;
+            return Ok(Refinement::TimedOut);
+        }
+        result.map(|mesh| mesh.map_or(Refinement::Unsupported, Refinement::Ready))
     }
 
     pub(crate) fn refine(&mut self, solid: &Solid, preview: Result<Arc<Mesh>,BuildError>, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_|std::time::Instant::now());
         match self.exact_mesh(solid, stop)? {
-            Some(mesh) => { trace(&mesh, started); Ok(mesh) }
-            None => preview,
+            Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
+            Refinement::Unsupported => preview,
+            Refinement::TimedOut => preview.map_err(|_| timeout_error()),
         }
     }
 
@@ -69,6 +91,7 @@ impl MeshEngine {
         MeshEngine {
             exact: crate::exact::enabled().then(crate::exact::Exact::default),
             preview_first: false,
+            retired_wait: None,
             evaluator: evaluator(),
             meshes: HashMap::new(),
             asked: HashSet::new(),
@@ -97,11 +120,10 @@ impl Engine for MeshEngine {
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
-        if !self.preview_first {
-            if let Some(mesh) = self.exact_mesh(solid, stop)? {
-                trace(&mesh, started);
-                return Ok(mesh);
-            }
+        let refinement = if self.preview_first { Refinement::Unsupported } else { self.exact_mesh(solid, stop)? };
+        if let Refinement::Ready(mesh) = refinement {
+            trace(&mesh, started);
+            return Ok(mesh);
         }
         let built = guarded(|| {
             let mut graph = csg::Graph::new();
@@ -128,6 +150,7 @@ impl Engine for MeshEngine {
         });
         match built {
             Ok(mesh) => { trace(&mesh, started); Ok(mesh) },
+            Err(_) if matches!(refinement, Refinement::TimedOut) && !stop() => Err(timeout_error()),
             Err(Failed::Error(error)) if self.preview_first => self.refine(solid, Err(error), stop),
             Err(Failed::Error(error)) => Err(error),
             Err(Failed::Panic(error)) => {
@@ -381,6 +404,7 @@ fn lower(
             csg::Op::Boolean { mode: csg::BoolMode::Difference, a: source, b: cutters }
         }
         Solid::Shell { solid, thickness, open } => {
+            crate::shell::check_cavity(solid, *thickness, *open)?;
             positive("wall thickness", *thickness)?;
             let n = open.map(crate::finish::normal).transpose()?;
             let source = lower(graph, solid, engine, stop, picks)?;
@@ -407,6 +431,7 @@ fn lower(
                     let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
                     Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
                 };
+                crate::shell::check_volume(&input, &mesh)?;
                 engine.shells.insert(key, (mesh.clone(), engine.batch));
                 mesh
             };

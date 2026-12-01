@@ -203,7 +203,13 @@ impl State {
             (self.bodies.get(&item.id).map(|b| BodyMeasures::from_mesh(&b.mesh)), &self.root_builds)
         };
         let Some(m) = measures else { return "building".into() };
-        let mut line = m.size_and_volume(item.shape().is_some());
+        if std::env::var_os("SOLID_ENGINE").is_some_and(|s| s == "mesh") {
+            if let Some(shape) = item.shape() {
+                let [x,y,z] = shape.size().map(show_number);
+                return format!("{x} x {y} x {z} mm, volume {} mm3", show_number(shape.volume().round()));
+            }
+        }
+        let mut line = m.size_and_volume();
         if builds.pending.contains(&item.id) { line.push_str(" (checking exact geometry)"); }
         line
     }
@@ -272,8 +278,10 @@ impl State {
     }
 
     pub(super) fn next_job(&mut self) -> Option<Job> {
+        let mut roots = self.doc.roots();
+        roots.sort_by_key(|item| !item.visible);
         let bodies =
-            self.doc.roots().into_iter().filter_map(|item| Some((item.id, self.doc.solid_of(item.id)?))).collect();
+            roots.into_iter().filter_map(|item| Some((item.id, self.doc.solid_of(item.id)?))).collect();
         let mut job = self.root_builds.prepare(bodies, |id| {
             self.picks.retain(|p| p.body != id);
             let keep_preview = self.doc.parent_of(id).is_none()
@@ -628,6 +636,17 @@ mod tests {
         assert_eq!(s.mass_note(item).as_deref(), Some("area 10400 mm2, centre (30, 10, 0)"));
         assert!(!s.bodies.contains_key(&ab));
     }
+}
+
+#[cfg(test)]
+#[test]
+fn a_hidden_root_created_first_is_refined_after_the_visible_root() {
+    let mut s = State::default();
+    let hidden = s.doc.add(solid_model::ShapeKind::Box);
+    let visible = s.doc.add(solid_model::ShapeKind::Cylinder);
+    s.doc.set_visible(hidden, false);
+    let ids: Vec<_> = s.next_job().unwrap().bodies.into_iter().map(|(id,_)| id).collect();
+    assert_eq!(ids,[visible,hidden]);
 }
 
 #[cfg(test)]

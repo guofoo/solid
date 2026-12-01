@@ -240,21 +240,43 @@ impl State {
                 Ok(mesh) => mesh,
                 Err(error) => return solid_engine::Built { revision, bodies: vec![(u64::MAX, Err(error))] },
             };
-            let below = match solid_engine::material_sides(&mesh, to_plane, &outline) {
-                Some([true, false]) => true,
-                Some([false, true]) => false,
-                _ => {
-                    let middle = std::array::from_fn(|i| (f64::from(mesh.min[i]) + f64::from(mesh.max[i])) / 2.);
-                    let [x, y, z, h] = to_plane[2];
-                    dot([x, y, z], middle) + h < -1e-9
-                }
+            let material = solid_engine::material_sides(&mesh, to_plane, &outline);
+            let directions: &[bool] = match material {
+                Some([true, false]) => &[true],
+                Some([false, true]) => &[false],
+                // On an ambiguous section, test actual subtraction beneath
+                // this outline. Prefer the sketch normal when both sides cut.
+                _ => &[false, true],
             };
             let placed = |solid, (position, rotation)| Solid::Placed { solid: Box::new(solid), position, rotation };
-            let tool = Solid::Extrude { profile: outline, plane, height: if below { -10. } else { 10. }, both: false };
-            let cut = Solid::Boolean { mode: solid_engine::BoolMode::Difference,
-                a: Box::new(placed(source, base_placement)), tools: vec![placed(placed(tool, sketch_placement), ([0.;3], [0.;3]))] };
-            let result = engine.build_cancellable(&cut, stop);
-            solid_engine::Built { revision, bodies: vec![(u64::from(below), result)] }
+            let base = placed(source, base_placement);
+            let mut validator = MeshEngine::new();
+            let mut failure = solid_engine::BuildError {
+                message: "Extrude Cut would not remove any material. Move the sketch onto the body.".into()
+            };
+            for &below in directions {
+                if stop() { break; }
+                let tool = Solid::Extrude { profile: outline.clone(), plane, height: if below { -10. } else { 10. }, both: false };
+                let cut = Solid::Boolean { mode: solid_engine::BoolMode::Difference,
+                    a: Box::new(base.clone()), tools: vec![placed(placed(tool, sketch_placement), ([0.;3], [0.;3]))] };
+                let result = match solid_engine::Engine::build_cancellable(&mut validator, &cut, stop) {
+                    Ok(result) => result,
+                    Err(e) => { failure = e; continue; }
+                };
+                // A difference between exact and faceted mass is not material
+                // removed. Compare like with like even during refinement.
+                let reference = if mesh.exact == result.exact { Ok(mesh.clone()) }
+                    else if result.exact { solid_engine::Engine::build_cancellable(&mut validator, &base, stop) }
+                    else { solid_engine::Engine::build_cancellable(&mut MeshEngine::mesh_only(), &base, stop) };
+                match reference {
+                    Ok(before) if before.exact == result.exact && before.volume-result.volume > before.volume*1e-9 => {
+                        return solid_engine::Built { revision, bodies: vec![(u64::from(below), Ok(result))] };
+                    }
+                    Err(e) => failure = e,
+                    _ => {}
+                }
+            }
+            solid_engine::Built { revision, bodies: vec![(u64::MAX, Err(failure))] }
         });
         "Building Extrude Cut".into()
     }
@@ -831,4 +853,49 @@ fn revolve_feature_entry_validates_before_changing_the_sketch() {
     let revision = s.doc.revision();
     assert_eq!(s.make_feature(Feature::Revolve), "Building revolve");
     assert_eq!(s.doc.revision(), revision);
+}
+
+#[cfg(test)]
+#[test]
+fn a_cut_out_in_air_leaves_selection_history_and_geometry_untouched() {
+    let mut s = State::default();
+    let body = s.doc.add(ShapeKind::Box);
+    let sketch = s.doc.add_sketch(Plane::Xy);
+    s.doc.sketch_add(sketch, Outline::Circle { center: [120.,0.], radius: 2. }).unwrap();
+    s.selection = vec![sketch,body];
+    let revision = s.doc.revision();
+    let message = s.build_cut_for_test();
+    assert_eq!(s.doc.revision(), revision, "{message}");
+    assert_eq!(s.selection, [sketch,body]);
+    assert!(message.contains("remove any material"), "{message}");
+}
+
+#[cfg(test)]
+#[test]
+fn the_notched_cut_over_a_stepped_plate_removes_the_same_material_after_reopening() {
+    use solid_engine::Engine;
+    let mut state = State::default();
+    let slab = state.doc.add(ShapeKind::Box);
+    state.doc.set_shape(slab, Shape::Box { width: 20., height: 20., depth: 4. });
+    state.doc.set_position(slab, [0., 0., 2.]);
+    let post = state.doc.add(ShapeKind::Box);
+    state.doc.set_shape(post, Shape::Box { width: 10., height: 20., depth: 30. });
+    state.doc.set_position(post, [12., 0., -11.]);
+    let base = state.doc.combine(CombineMode::Union, &[slab, post]).unwrap();
+    let sketch = state.doc.add_sketch(Plane::Xy);
+    state.doc.sketch_add(sketch, Outline::Rect { center: [0.; 2], size: [10.; 2] }).unwrap();
+    state.doc.sketch_add(sketch, Outline::Circle { center: [5., 0.], radius: 2. }).unwrap();
+    state.selection = vec![sketch, base];
+    let original = state.doc.to_json();
+    let status = state.build_cut_for_test();
+    assert!(status.contains("Cut 1 made"), "{status}");
+    let cut = state.selection[0];
+    assert!(matches!(state.doc.inputs_of(cut)[1].kind, Kind::Extrude { height: 10., .. }));
+    let reopened = Document::from_json(&state.doc.to_json()).unwrap();
+    let mesh = MeshEngine::new().build(&reopened.solid_of(cut).unwrap()).unwrap();
+    let expected = 7360. - 4. * (100. - 2. * std::f64::consts::PI);
+    assert!(mesh.exact && (mesh.volume - expected).abs() < 1e-5);
+    assert!(state.doc.undo());
+    // IDs are never recycled by undo, but the entire previous feature tree is restored.
+    assert_eq!(state.doc.items(), Document::from_json(&original).unwrap().items());
 }

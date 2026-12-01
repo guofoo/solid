@@ -121,6 +121,7 @@ pub struct Engine {
 /// What the worker and its callers both read.
 #[derive(Default)]
 struct Shared {
+    waiting_for_cpu: Arc<std::sync::atomic::AtomicBool>,
     /// The step keys of the bodies the worker keeps, with what each step's written selections
     /// took ([`BrepEngine::taken`]).
     held: Mutex<HashMap<Key, Held>>,
@@ -173,6 +174,11 @@ impl Shared {
 }
 
 impl Engine {
+    /// Admission state outlives a retired worker. A caller can avoid adding
+    /// more waiting threads while the same CPU budget is still exhausted.
+    pub fn waiting_for_cpu(&self) -> Arc<std::sync::atomic::AtomicBool> {
+        self.shared.waiting_for_cpu.clone()
+    }
     pub fn entities_cancellable(&self, steps: Vec<BrepStep>, cancelled: Option<&dyn Fn() -> bool>) -> Result<(Vec<BrepEntity>, Vec<BrepEntity>), BrepFailure> {
         match self.ask(steps, Want::Entities, cancelled)? {
             Answer::Entities(e, f) => Ok((e, f)),
@@ -458,6 +464,7 @@ fn as_listed<T: Copy + Eq + std::hash::Hash>(copy: Vec<T>, body: Vec<T>) -> Resu
 /// triangle as the body lists its faces.
 fn mesh_of(k: &Kernel, copy: &mut Body, body: &Body, chord: f64) -> Result<(Arc<TriMesh>, Arc<Vec<u32>>), BrepError> {
     let mut t = tessellate(k, copy, &TessOptions { chord, ..TessOptions::default() })?;
+    if t.chord > chord { return Err(BrepError::Kernel("the requested chord exceeds the triangle budget".into())); }
     let listed = brep::p1::faces(copy, None)?;
     let face = as_listed(listed.clone(), brep::p1::faces(body, None)?)?;
     let of: HashMap<u32, u32> = listed.into_iter().map(|f| Ok((f.index() as u32, face(f)?.index() as u32))).collect::<Result<_, BrepError>>()?;
@@ -562,15 +569,40 @@ impl Worker {
         if job.cancel.is_cancelled() {
             return Served::Answer(Err(BrepFailure { step: None, lost: None, message: BrepError::Cancelled.to_string() }));
         }
+        self.shared.waiting_for_cpu.store(true, Ordering::Release);
         let _permit = Permit::admit(job.class, &self.shared);
+        self.shared.waiting_for_cpu.store(false, Ordering::Release);
         self.failing = None;
         // A call that failed or unwound leaves no half-made body: a step's body is kept once
         // it is whole, and the next step or read renews the kernel it left.
         let answer = makepad_jobs::with_current(job.job.clone(), || guarded(stack_size(), &job.cancel, Some(checkpoint), || self.run(&job.steps, &job.want)));
+        self.evict(job.steps.last().map(|s| s.key));
         if GAVE_WAY.with(Cell::take) {
             return Served::GaveWay;
         }
         Served::Answer(answer.map_err(|e| BrepFailure { step: self.failing, lost: match &e { BrepError::Lost { index, .. } => Some(*index), _ => None }, message: e.to_string() }))
+    }
+
+    fn evict(&mut self, answer: Option<Key>) {
+        if self.body_count > KEEP_BODIES {
+            let committed = self.shared.committed().clone();
+            let mut warned = false;
+            while self.body_count > KEEP_BODIES {
+                let oldest = self.bodies.iter()
+                    .filter(|(key, _)| Some(**key) != answer)
+                    .min_by_key(|(key, kept)| (committed.contains(*key), kept.used));
+                let Some((&key, kept)) = oldest else { break };
+                if !warned && committed.contains(&key) {
+                    eprintln!("[brep] the committed build and current answer exceed the {KEEP_BODIES}-body budget; evicting committed steps");
+                    warned = true;
+                }
+                if Rc::strong_count(&kept.body) == 1 {
+                    self.body_count -= 1;
+                }
+                self.bodies.remove(&key);
+                self.shared.held().remove(&key);
+            }
+        }
     }
 
     fn run(&mut self, steps: &[BrepStep], want: &Want) -> Result<Answer, BrepError> {
@@ -635,25 +667,6 @@ impl Worker {
             },
             _ => None,
         };
-        if self.body_count > KEEP_BODIES {
-            let committed = self.shared.committed().clone();
-            let mut warned = false;
-            while self.body_count > KEEP_BODIES {
-                let oldest = self.bodies.iter()
-                    .filter(|(key, _)| *key != &last.key)
-                    .min_by_key(|(key, kept)| (committed.contains(*key), kept.used));
-                let Some((&key, kept)) = oldest else { break };
-                if !warned && committed.contains(&key) {
-                    eprintln!("[brep] the committed build and current answer exceed the {KEEP_BODIES}-body budget; evicting committed steps");
-                    warned = true;
-                }
-                if Rc::strong_count(&kept.body) == 1 {
-                    self.body_count -= 1;
-                }
-                self.bodies.remove(&key);
-                self.shared.held().remove(&key);
-            }
-        }
         let Worker { kernel, bodies, meshes, clock, .. } = self;
         let kept = bodies.get_mut(&last.key).ok_or_else(|| BrepError::Input("a recipe's body is gone".into()))?;
         let meshed = |meshes: &Meshes| meshes.keys().any(|(k, _)| *k == last.key);
