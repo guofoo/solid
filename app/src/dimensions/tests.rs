@@ -1509,3 +1509,14 @@ fn two_retained_corners_dimension_the_width_after_rounding() {
     let g = s.doc.sketch_geometry(id).unwrap();
     assert!((length(sub(point(&g, 1), point(&g, 2))) - 90.).abs() < 1e-6);
 }
+
+#[test]
+fn a_fillet_radius_label_leaves_its_construction_corner_free_to_pick() {
+    let (mut s, id) = rectangle();
+    s.doc.sketch_fillet(id, 1, 8.).unwrap();
+    let sk = features::sketch(&s.doc, id).unwrap();
+    let g = s.doc.sketch_geometry(id).unwrap();
+    let scene = display::compose(id, sk, &g, &s.doc.sketch_state(id).unwrap(), &[], solid_viewport::math::IDENTITY, true);
+    let radius = scene.labels.iter().find(|l| l.text == "R8").unwrap();
+    assert!(radius.clear_of.is_some_and(|ends| ends.contains(&[0.; 3])));
+}

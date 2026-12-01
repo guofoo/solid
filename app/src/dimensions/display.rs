@@ -190,12 +190,22 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
         } else {
             LabelLook::Relation
         };
+        let clear_of = if let Constraint::Radius(arc, _) = c {
+            lookup(&g.curves, arc).and_then(|curve| {
+                let Curve::Arc { center, start, end, .. } = curve else { return None };
+                g.constraints.iter().find_map(|(_, relation)| match *relation {
+                    Constraint::FilletCorner(corner, _, contact) if contact == start || contact == end =>
+                        Some([center, corner].map(|p| apply(&matrix, local(point(g, p))))),
+                    _ => None,
+                })
+            })
+        } else { None };
         display.labels.push(SceneLabel {
             id,
             text,
             look,
             at: apply(&matrix, local(at)),
-            clear_of: None,
+            clear_of,
         });
     }
     display.relation_rows = rows.into_iter().map(|(_, row)| row).collect();
