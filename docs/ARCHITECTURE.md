@@ -45,7 +45,8 @@ Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
 - A document is a flat list of items. An item has an id, a name, a kind, a position and rotation,
   a colour and a visible flag. The kinds: a primitive shape; a combination (Union, Cut,
   Intersect) of other items; a sketch; a feature made from a sketch (Extrude, Revolve); from
-  v0.4 a modifier of one body (Fillet, Chamfer, Shell, Hole).
+  v0.4 a modifier of one body (Fillet, Chamfer, Shell, Hole); from v0.7 a pattern or mirror of
+  one body, which follows the combination's placement rule, not the modifier's.
 - **Inputs sit under their result.** An item used by another is not a root. The view draws roots;
   the tree shows each root with its inputs under it. An input's position and rotation are read
   within its result's frame. `Document::solid_of(root)` gives the engine the whole tree as one

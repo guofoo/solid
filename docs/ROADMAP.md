@@ -3,9 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-01): v0.1 to v0.5 are done and tagged. v0.7 "Patterns and mirror" and v0.8
-"Sketch tools" are being built. v0.6 "Exact" waits for the owner's kernel decision. The owner
-asked the architect to pick the order from here (decision N-018).**
+**Status (2026-12-01): v0.1 to v0.5 and v0.7 are done and tagged. v0.8 "Sketch tools" is being
+built. v0.6 "Exact" waits for the owner's kernel decision. The owner asked the architect to
+pick the order from here (decision N-018).**
 
 ## How this roadmap works
 
@@ -117,19 +117,20 @@ Demo script: a rectangle dimensioned 60 by 40 with a fixed corner; a circle with
 two distances; extrude; change the width to 80 and watch the body follow; a conflicting
 dimension is refused; remove a dimension and drag the freed corner.
 
-## Next
-
 ### v0.7 "Patterns and mirror"
 
-Timebox: 1 day. Started on 2026-12-01 ahead of v0.6, which waits for the owner's kernel decision.
+Timebox: 1 day. Done on 2026-12-01, ahead of v0.6, which waits for the owner's kernel decision.
+`demos/v0.7.sh` plays the demo below and checks it.
 
-- Linear pattern: a row of copies of a body along an axis. Circular pattern: copies about an axis.
+- Linear Pattern: a row of copies of a body along an axis. Circular Pattern: copies about an axis.
 - Mirror a body across a plane, keeping the original or not.
 - A pattern or mirror is an item with its input under it: change the count and what is built
   on it follows.
 
-Demo script: a plate with a row of four holes from one cylinder; a flange with six bolt holes;
-half a bracket mirrored into a whole one; change the count from 4 to 5.
+Demo script: half a bracket mirrored into a whole one; a plate with a row of four holes from
+one cylinder; the count changed from 4 to 5; a flange with six bolt holes.
+
+## Next
 
 ### v0.8 "Sketch tools"
 
