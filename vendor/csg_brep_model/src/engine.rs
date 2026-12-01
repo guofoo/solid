@@ -452,6 +452,28 @@ fn mesh_of(k: &Kernel, copy: &mut Body, body: &Body, chord: f64) -> Result<(Arc<
     Ok((Arc::new(t.mesh), Arc::new(tri_face)))
 }
 
+/// Closed-form integrals of the single untrimmed sphere or torus. Its only
+/// topological edges are periodic seams. A trimmed face takes the general path.
+fn whole_round(k: &Kernel, body: &mut Body, original: &Body, op: &BrepOp) -> Result<Option<DisplayProperties>, BrepError> {
+    use makepad_csg_brep::surface::surface::SurfaceKind;
+    use std::f64::consts::PI;
+    if !matches!(op, BrepOp::Sphere { .. } | BrepOp::Torus { .. }) { return Ok(None); }
+    let ids = brep::p1::faces(body, None)?;
+    let original_ids = brep::p1::faces(original, None)?;
+    let ([id], [original_id]) = (ids.as_slice(), original_ids.as_slice()) else { return Ok(None) };
+    let Some(surface) = &body.face(*id)?.surface else { return Ok(None) };
+    let (kind, volume, area) = match surface.kind() {
+        SurfaceKind::Sphere(s) => ("sphere", 4. * PI * s.radius().powi(3) / 3., 4. * PI * s.radius().powi(2)),
+        SurfaceKind::Torus(t) => ("torus", 2. * PI.powi(2) * t.major_radius() * t.minor_radius().powi(2), 4. * PI.powi(2) * t.major_radius() * t.minor_radius()),
+        _ => return Ok(None),
+    };
+    let bounds = query::bounds(k, body)?;
+    let centre = std::array::from_fn(|i| 0.5 * (bounds.0[i] + bounds.1[i]));
+    let face = BrepEntity { id: original_id.index(), kind, size: area, at: centre, normal: None, convex: false, smooth: false,
+        radius: None, names: Vec::new(), faces: Vec::new(), points: Vec::new() };
+    Ok(Some(DisplayProperties { volume, centre, bounds, edges: Vec::new(), faces: vec![face] }))
+}
+
 /// Body `body`'s (edges, faces) from `copy` (a copy of it), named as the body names them (`names`:
 /// its faces' names in its face order, when they could be worked out).
 fn entities_of(k: &Kernel, copy: &mut Body, body: &Body, names: Option<&Vec<Names>>) -> Result<(Vec<BrepEntity>, Vec<BrepEntity>), BrepError> {
@@ -661,6 +683,7 @@ impl Worker {
         };
         let answer = match want {
             Want::Display => {
+                if let Some(p) = whole_round(k, copy, &kept.body, &last.op)? { return Ok(Answer::Display(p)); }
                 let (volume, centre) = query::volume_centre(k, copy)?;
                 makepad_csg_brep::limits::probe();
                 let bounds = query::bounds(k, copy)?;
