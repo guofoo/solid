@@ -252,7 +252,6 @@ impl App {
 
     pub(super) fn move_section(&mut self, cx: &mut Cx, by: f64) {
         if self.s.drag_section(by) {
-            self.s.confirm_discard = None;
             let offset = self.s.section.field_text(SectionField::Offset);
             self.ui.text_input(cx, ids!(section_offset)).set_text(cx, &offset);
             self.sync_section(cx);
@@ -266,9 +265,6 @@ impl App {
         }
         for (path, field) in SECTION_FIELDS {
             let input = self.ui.text_input(cx, path);
-            if input.changed(actions).is_some() {
-                self.s.confirm_discard = None;
-            }
             let exit = if input.escaped(actions) {
                 FieldExit::Escape
             } else if let Some((text, _)) = input.returned(actions) {
@@ -295,7 +291,6 @@ impl App {
             input.set_text(cx, &self.s.section.field_text(field));
         }
         if self.ui.button(cx, ids!(section_on_face)).clicked(actions) && self.s.accepts_commands() {
-            self.s.confirm_discard = None;
             if self.s.editor.is_some() {
                 self.status(cx, "Finish the sketch first");
             } else if self.s.section.picking_face {
@@ -308,7 +303,6 @@ impl App {
             }
         }
         if let Some(flipped) = self.ui.check_box(cx, ids!(section_flip)).changed(actions) {
-            self.s.confirm_discard = None;
             self.s.section.flipped = flipped;
             self.sync_section(cx);
             self.view_status(

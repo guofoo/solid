@@ -231,7 +231,6 @@ impl App {
     }
 
     pub(super) fn measure_click(&mut self, cx: &mut Cx, hit: Hit) {
-        self.s.confirm_discard = None;
         let message = match self.s.measurement_point(hit) {
             Ok(point) => self.s.measurement.pick(point),
             Err(reason) => reason.into(),
@@ -242,7 +241,6 @@ impl App {
 
     pub(super) fn clear_measurement(&mut self, cx: &mut Cx) {
         self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
-        self.s.confirm_discard = None;
         self.s.clear_measurement();
         self.status(cx, &self.s.measurement.status());
         self.refresh_measure_overlay(cx);

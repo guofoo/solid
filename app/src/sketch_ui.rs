@@ -237,7 +237,6 @@ impl App {
     }
     pub(super) fn drawing_effect(&mut self, cx: &mut Cx, effect: Effect) {
         let Some(e) = &mut self.s.editor else { return };
-        self.s.confirm_discard = None;
         let finishing = matches!(effect, Effect::Finish).then_some(e.id);
         let message = match effect {
             Effect::Finish => self.s.finish_sketch(),

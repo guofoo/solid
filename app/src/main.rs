@@ -29,6 +29,7 @@ mod sketch_ui;
 use features::{Editor, Feature, SketchCommand};
 use sketch_tools::{Drawing, Effect, SketchTool};
 
+use makepad_widgets::makepad_platform::event::finger::TouchState;
 use makepad_widgets::makepad_platform::thread::SignalToUI;
 use makepad_widgets::*;
 use object_list::ObjectListWidgetRefExt;
@@ -351,7 +352,7 @@ enum Asked {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Discard { New, Open, Close }
+enum Discard { New, Open, Close, Quit }
 
 fn may_discard(pending: &mut Option<Discard>, command: Option<Discard>, modified: bool) -> bool {
     let previous = pending.take();
@@ -570,6 +571,13 @@ impl State {
 
     fn is_modified(&self) -> bool {
         self.editor.as_ref().is_some_and(|e| e.drawing.in_progress()) || self.doc.is_modified()
+    }
+
+    fn interrupt_discard(&mut self, repeated: Option<Discard>) {
+        if self.confirm_discard != repeated {
+            self.confirm_discard = None;
+            if matches!(self.asked, Some(Asked::OpenSelected(_))) { self.asked = None; }
+        }
     }
 
     fn command_allowed(&mut self, command: Command) -> bool {
@@ -1369,11 +1377,11 @@ impl App {
 
     // Files.
 
-    fn allow_close(&mut self, cx: &mut Cx) -> bool {
+    fn allow_close(&mut self, cx: &mut Cx, kind: Discard) -> bool {
         if self.s.file.is_none() && self.s.accepts_commands() && cx.key_focus_takes_text() {
             self.commit_fields(cx, None);
         }
-        self.command(cx, Command::Discard(Discard::Close))
+        self.command(cx, Command::Discard(kind))
     }
 
     fn new_document(&mut self, cx: &mut Cx) {
@@ -1559,9 +1567,6 @@ impl App {
         for &(key, field, ref shown) in &self.s.shown_fields {
             let input = self.ui.text_input(cx, &[key]);
             let exit = if let Some(actions) = actions {
-                if input.changed(actions).is_some() {
-                    self.s.confirm_discard = None;
-                }
                 if input.escaped(actions) {
                     FieldExit::Escape
                 } else if let Some((text, _)) = input.returned(actions) {
@@ -1581,14 +1586,12 @@ impl App {
             ended = true;
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-                self.s.confirm_discard = None;
             }
             if let Some(status) = exit.finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
                 message = Some(status);
             }
         }
         if let Some(message) = message {
-            self.s.confirm_discard = None;
             self.status(cx, &message);
             self.document_changed(cx);
         }
@@ -1596,6 +1599,7 @@ impl App {
     }
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        self.s.interrupt_discard(if let Command::Discard(kind) = command { Some(kind) } else { None });
         let command = match command {
             Command::Tool(Tool::Select) if self.s.editor.is_some() => Command::Sketch(SketchCommand::Tool(SketchTool::Pick)),
             other => other,
@@ -1606,7 +1610,6 @@ impl App {
         }
         self.waiting_for_field = None;
         if self.s.blocks_in_sketch(command) {
-            self.s.confirm_discard = None;
             self.status(cx, "Finish the sketch first");
             return false;
         }
@@ -1618,7 +1621,7 @@ impl App {
                 let what = match kind {
                     Discard::New => "Click New",
                     Discard::Open => "Click Open",
-                    Discard::Close => "Close",
+                    Discard::Close | Discard::Quit => "Close",
                 };
                 self.status(cx, &format!("This document has unsaved changes. {what} again to discard them"));
             }
@@ -1668,7 +1671,7 @@ impl App {
                 Some(Asked::OpenSelected(path)) => self.open_from(cx, path),
                 _ => self.ask_open(cx),
             },
-            Command::Discard(Discard::Close) => {}
+            Command::Discard(Discard::Close | Discard::Quit) => {}
             Command::Save => self.save(cx),
             Command::SaveAs => self.ask_save(cx),
             Command::ExportStl => self.ask_export(cx),
@@ -1923,7 +1926,6 @@ impl MatchEvent for App {
                 ViewportAction::RotateBy { axis, degrees } => self.drag_rotate(cx, axis, degrees),
                 ViewportAction::DragEnd => self.drag_end(cx),
                 ViewportAction::Navigated(message) => {
-                    self.s.confirm_discard = None;
                     self.view_status(cx, message);
                 }
                 ViewportAction::SketchClick {
@@ -2007,7 +2009,6 @@ impl MatchEvent for App {
             if let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) {
                 if let solid_model::Kind::Extrude { height, .. } = item.kind {
                     self.s.doc.set_extrude(item.id, height, both);
-                    self.s.confirm_discard = None;
                     self.status(cx, if both { "Extrude on both sides" } else { "Extrude on one side" });
                     self.document_changed(cx);
                 }
@@ -2017,21 +2018,18 @@ impl MatchEvent for App {
             if let Some(id) = self.s.props_item {
                 let message = self.s.shown_hole_face.as_ref().map_or_else(
                     || "The picked face is unavailable".into(), |f| f.place(&mut self.s.doc, id, None));
-                self.s.confirm_discard = None;
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
         }
         if let (Some(id), Some(value)) = (self.s.props_item, self.ui.check_box(cx, ids!(whole_body)).changed(actions)) {
             if self.s.doc.set_whole_body(id, value) {
-                self.s.confirm_discard = None;
                 self.status(cx, if value { "Copying the whole body" } else { "Repeating the feature on its body" });
                 self.document_changed(cx);
             }
         }
         if let (Some(id), Some(keep)) = (self.s.props_item, self.ui.check_box(cx, ids!(keep_original)).changed(actions)) {
             if let Some(message) = patterns::set_keep_original(&mut self.s.doc, id, keep) {
-                self.s.confirm_discard = None;
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
@@ -2105,6 +2103,25 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
+        if let Some(pending) = self.s.confirm_discard {
+            let button = match pending {
+                Discard::New => Some(self.ui.widget(cx, ids!(new_doc))),
+                Discard::Open => Some(self.ui.widget(cx, ids!(open_doc))),
+                _ => None,
+            };
+            let on_button = |at| button.as_ref().is_some_and(|b| b.area().rect(cx).contains(at));
+            let repeat = match event {
+                Event::KeyDown(k) => Some(matches!(shortcut(k.key_code, k.modifiers, cx.key_focus_takes_text()),
+                    Some(Command::Discard(kind)) if kind == pending)),
+                Event::MouseDown(m) => Some(m.button.is_primary() && on_button(m.abs)),
+                Event::TouchUpdate(t) => t.touches.iter().find(|p| p.state == TouchState::Start).map(|p| on_button(p.abs)),
+                Event::A11yAction(a) => Some(a.action == a11y_tree::Actions::PRESS && button.as_ref()
+                    .is_some_and(|b| b.widget_uid().0 == cx.a11y.action_owner(a.node).uid())),
+                Event::TextInput(_) => Some(false),
+                _ => None,
+            };
+            if repeat == Some(false) { self.s.interrupt_discard(None); }
+        }
         if let Event::KeyDown(key) = event {
             if self.s.file.is_some() {
                 if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
@@ -2137,18 +2154,18 @@ impl AppMain for App {
             // Remote quit and AppKit both use App. Only the remote command is dispatched
             // as injected input. Makepad exits on an unhandled request; Shutdown drains Save.
             Event::QuitRequested(request) if request.reason == QuitReason::App && cx.injected_by().is_some() => return,
-            Event::QuitRequested(request) if !self.allow_close(cx) => {
+            Event::QuitRequested(request) if !self.allow_close(cx, Discard::Quit) => {
                 request.handle();
                 cx.cancel_quit();
                 return;
             }
             Event::MacosMenuCommand(item) if *item == live_id!(quit) => {
-                if self.allow_close(cx) { cx.quit(); }
+                if self.allow_close(cx, Discard::Quit) { cx.quit(); }
                 return;
             }
             Event::WindowCloseRequested(request)
                 if self.ui.window(cx, ids!(main_window)).window_id() == Some(request.window_id)
-                    && !self.allow_close(cx) => request.accept_close.set(false),
+                    && !self.allow_close(cx, Discard::Close) => request.accept_close.set(false),
             _ => {}
         }
         self.match_event(cx, event);
@@ -3482,4 +3499,34 @@ fn remote_quit_bypasses_discard_and_shutdown_finishes_the_save() {
     remote_quit(&mut cx);
     tests::wait_for_file(&mut cx, slot.borrow_mut().as_mut().unwrap());
     std::fs::remove_file(path).unwrap();
+}
+
+#[cfg(test)]
+#[test]
+fn an_intervening_key_disarms_every_unsaved_document_warning_even_during_a_face_pick() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    app.s.doc.add(ShapeKind::Box);
+    app.s.toggle_section();
+    for kind in [Discard::New, Discard::Open, Discard::Quit, Discard::Close] {
+        for command in [Command::Tool(Tool::Measure), Command::Section, Command::Sketch(SketchCommand::Tool(SketchTool::Pick))] {
+            assert!(!app.command(&mut cx, Command::Discard(kind)));
+            app.command(&mut cx, command);
+            assert_eq!(app.s.confirm_discard, None);
+        }
+        assert!(!app.command(&mut cx, Command::Discard(kind)));
+        let window_id = app.ui.window(&cx, ids!(main_window)).window_id().unwrap();
+        app.handle_event(&mut cx, &Event::MouseDown(MouseDownEvent {
+            abs: dvec2(1100., 200.), button: MouseButton::PRIMARY, window_id, modifiers: Default::default(),
+            handled: Default::default(), time: 0.,
+        }));
+        assert_eq!(app.s.confirm_discard, None);
+        for key_code in [KeyCode::Escape, KeyCode::KeyB] {
+            assert!(!app.command(&mut cx, Command::Discard(kind)));
+            app.s.section.picking_face = true;
+            app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
+                key_code, modifiers: Default::default(), is_repeat: false, time: 0.,
+            }));
+            assert_eq!(app.s.confirm_discard, None, "{kind:?} after {key_code:?}");
+        }
+    }
 }
