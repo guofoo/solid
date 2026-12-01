@@ -7,7 +7,8 @@ use std::collections::HashSet;
 impl Document {
     /// Round the directed line-line joint at corner, retaining both line ids and their relations.
     pub fn sketch_fillet(&mut self, sketch: ItemId, corner: PointId, radius: f64) -> Result<CurveId, String> {
-        self.edit_sketch(sketch, None, |s, ids| s.fillet(corner, radius, ids)).map(|(arc, _)| arc)
+        self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| s.fillet(corner, radius, ids))
+            .map(|(arc, _)| arc)
     }
 }
 

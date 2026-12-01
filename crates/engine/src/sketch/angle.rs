@@ -48,6 +48,19 @@ impl SketchGeometry {
         corner_offset((id(l.0), id(l.1)), (id(m.0), id(m.1)))
     }
 
+    /// Ends that can turn about the corner, including a corner joined by Coincident.
+    /// Separate directed lines turn about their respective starts.
+    pub fn angle_far_ends(&self, a: CurveId, b: CurveId) -> Option<[super::PointId; 2]> {
+        let (p, q) = self.curve(a).ok()?.ends()?;
+        let (r, s) = self.curve(b).ok()?.ends()?;
+        let roots = self.coincident_ids();
+        let root = |p| roots.get(&p).copied().unwrap_or(p);
+        Some([
+            if root(q) == root(r) || root(q) == root(s) { p } else { q },
+            if root(s) == root(p) || root(s) == root(q) { r } else { s },
+        ])
+    }
+
     /// Measure an unsigned corner at a shared vertex, or the CCW turn (0 to 360 degrees) between
     /// the stored directions of two separate lines, in degrees.
     pub fn line_angle(&self, a: CurveId, b: CurveId) -> Result<f64, BuildError> {

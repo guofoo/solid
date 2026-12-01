@@ -128,6 +128,41 @@ impl Adapter {
         }
         Ok(())
     }
+    fn solve_pose(
+        &mut self, held: &[PointId], radius: Option<CurveId>, options: &cad::Options,
+    ) -> Result<cad::Report, SolveError> {
+        if held.is_empty() {
+            return Ok(self.system.solve(options));
+        }
+        // Relations added at their measured value and freshly constructed fillets usually
+        // already fit. Report that pose directly, without factoring a matrix of extra fixes.
+        let anchors = held.iter().map(|&id| self.point(id)).collect::<Result<Vec<_>, _>>()?;
+        let inspect = cad::Options { max_iterations: 0, ..*options };
+        let initial = self.system.solve(&inspect);
+        if initial.converged {
+            return Ok(initial);
+        }
+
+        let mut trial = self.system.clone();
+        for &p in &anchors {
+            trial.constrain(cad::Constraint::Fix(p, self.system.at(p)));
+        }
+        let arc = radius.and_then(|id| self.curves.get(&id));
+        let slid = match arc {
+            Some(Handle::Round(r, Some(_))) => slide_tangent_contacts(&mut trial, *r, options)?,
+            _ => false,
+        };
+        if !slid && !trial.solve(options).converged {
+            return Err("The edit requires other points to move.".to_owned().into());
+        }
+        for p in anchors {
+            let x = trial.points[p.0];
+            trial.x[x..x + 2].copy_from_slice(&self.system.at(p));
+        }
+        self.system.x = trial.x;
+        Ok(self.system.solve(&inspect))
+    }
+
     fn constraint(&self, c: Constraint, sketch: &SketchGeometry, legacy_angles: bool) -> Result<cad::Constraint, String> {
         use cad::Constraint as K;
         use Constraint::*;
@@ -194,6 +229,44 @@ impl Adapter {
     }
 }
 
+// Without horizontal/vertical relations a side can pivot around its held far end.
+// Keep the contact on the original supporting line when the rest of the sketch permits it.
+fn slide_tangent_contacts(trial: &mut cad::System, arc: cad::CircleId, options: &cad::Options) -> Result<bool, SolveError> {
+    let contacts: Vec<_> = trial.constraints.iter().filter_map(|&c| match c {
+        cad::Constraint::TangentAt(l, r, p) if r == arc => {
+            let line = trial.lines[l.0];
+            Some((if line.a == p { line.b } else { line.a }, p))
+        }
+        _ => None,
+    }).collect();
+    if contacts.is_empty() {
+        return Ok(false);
+    }
+    let mut guided = trial.clone();
+    for &(far, p) in &contacts {
+        let at = trial.at(p);
+        let reference = guided.point(at);
+        guided.constrain(cad::Constraint::Fix(reference, at));
+        let guide = guided.line(far, reference);
+        guided.constrain(cad::Constraint::PointOnLine(p, guide));
+    }
+    if !guided.solve(options).converged {
+        return Ok(false);
+    }
+    for (far, p) in contacts {
+        // TangentAt also holds on the infinite extension past the other end of a side.
+        let f = trial.at(far);
+        let before = trial.at(p);
+        let after = guided.at(p);
+        if (before[0] - f[0]) * (after[0] - f[0]) + (before[1] - f[1]) * (after[1] - f[1]) <= 0. {
+            return Err("The fillet outgrew its adjoining line.".to_owned().into());
+        }
+    }
+    let count = trial.x.len();
+    trial.x.copy_from_slice(&guided.x[..count]);
+    Ok(true)
+}
+
 // A drag or dimension can collapse a previously valid curve. Apply the same
 // endpoint rule to the candidate and the pose that would be saved.
 fn check_endpoints(
@@ -248,7 +321,7 @@ pub fn solve_sketch(sketch: &SketchGeometry, drag: Option<(PointId, P2)>) -> Res
 impl SketchGeometry {
     /// Inspect committed geometry, including coordinates stored by older versions.
     pub fn inspect(&self, drag: Option<(PointId, P2)>) -> Result<Solved, SolveError> {
-        solve(self, drag, Purpose::Inspect)
+        solve(self, drag, Purpose::Inspect, &[], None)
     }
 
     /// Commit a solved pose atomically. Skip the extra diagnostic solves used to identify
@@ -260,7 +333,22 @@ impl SketchGeometry {
     /// Solve a candidate edit, refusing newly inserted driving dimensions that add no information.
     /// Pass the constraint high-water mark from before staging the edit.
     pub fn solve_edit(&mut self, drag: Option<(PointId, P2)>, first_new: u64) -> Result<(), SolveError> {
-        let solved = solve(self, drag, Purpose::Edit(first_new))?;
+        self.finish_edit(drag, first_new, &[], None)
+    }
+
+    /// Try one candidate with the listed points held at their input positions. The caller
+    /// can retry the original geometry if this pose or its resulting profile is unusable.
+    /// For a radius edit, tangent contacts preferentially slide along their original lines.
+    pub fn solve_edit_holding(
+        &mut self, first_new: u64, held: &[PointId], radius: Option<CurveId>,
+    ) -> Result<(), SolveError> {
+        self.finish_edit(None, first_new, held, radius)
+    }
+
+    fn finish_edit(
+        &mut self, drag: Option<(PointId, P2)>, first_new: u64, held: &[PointId], radius: Option<CurveId>,
+    ) -> Result<(), SolveError> {
+        let solved = solve(self, drag, Purpose::Edit(first_new), held, radius)?;
         if !solved.redundant.is_empty() {
             return Err(SolveError {
                 message: "The driving dimension is redundant.".into(),
@@ -285,7 +373,7 @@ impl SketchGeometry {
         for i in earlier {
             let mut without = self.clone();
             let (id, c) = without.constraints.remove(i);
-            if let Ok(s) = solve(&without, drag, Purpose::ExplainRepeat(first_new)) {
+            if let Ok(s) = solve(&without, drag, Purpose::ExplainRepeat(first_new), &[], None) {
                 if !redundant.iter().all(|r| s.redundant.contains(r)) {
                     found.push((id, c));
                 }
@@ -303,7 +391,7 @@ impl SketchGeometry {
     /// Read a pre-v8 sketch with its original directed angle targets, then express
     /// shared corners as interior angles. Inconsistent seeds are repaired on the old branch.
     pub fn solve_legacy_angles(&mut self) -> Result<(), SolveError> {
-        let solved = solve(self, None, Purpose::ReadDirectedAngles)?;
+        let solved = solve(self, None, Purpose::ReadDirectedAngles, &[], None)?;
         self.apply_solution(&solved);
         let offsets: HashMap<_, _> = self.constraints.iter().filter_map(|&(id, c)| match c {
             Constraint::Angle(a, b, _) => Some((id, self.corner_angle_offset(a, b)?)),
@@ -328,7 +416,9 @@ enum Purpose {
     ReadDirectedAngles,
 }
 
-fn solve(sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose) -> Result<Solved, SolveError> {
+fn solve(
+    sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose, held: &[PointId], radius: Option<CurveId>,
+) -> Result<Solved, SolveError> {
     let (mut adapter, implicit) = build_system(sketch, matches!(purpose, Purpose::ReadDirectedAngles))?;
     let drag = drag
         .map(|(id, to)| -> Result<_, String> {
@@ -338,7 +428,7 @@ fn solve(sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose)
         })
         .transpose()?;
     let options = accuracy::options(&adapter.system);
-    let mut report = adapter.system.solve(&options);
+    let mut report = adapter.solve_pose(held, radius, &options)?;
     if report.converged {
         if let Some((p, to)) = drag.filter(|(p, _)| !adapter.system.point_determined(&report, *p)) {
             let mut session = adapter.system.start_drag(p, &options);
