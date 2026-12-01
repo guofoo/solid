@@ -114,6 +114,22 @@ fn placed_face_hits_measure_signed_components_and_parallel_planes_independently_
 }
 
 #[test]
+fn picks_on_the_same_plane_label_the_point_distance() {
+    let mut state = State::default();
+    let body = box_at(&mut state, [0.; 3], [0.; 3]);
+    let nearly_coplanar = box_at(&mut state, [0., 1e-10, 0.], [0.; 3]);
+    let first = face(&state, body, [0., 1., 0.], [0., 10., 0.]);
+    for second_body in [body, nearly_coplanar] {
+        let second = face(&state, second_body, [0., 1., 0.], [3., 10., 4.]);
+        let mut measured = Measurement::default();
+        measured.pick(state.measurement_point(first).unwrap());
+        let status = measured.pick(state.measurement_point(second).unwrap());
+        assert_eq!(status, "Distance 5 mm (dX 3, dY 0, dZ 4). Face angle 0°. Faces parallel, 0 mm apart");
+        assert_eq!(measured.overlay().unwrap().1.text, "5 mm");
+    }
+}
+
+#[test]
 fn oblique_faces_report_the_angle_between_their_normals_and_no_parallel_gap() {
     let a = Endpoint {
         face: Some(PlaneAt {

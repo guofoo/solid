@@ -280,7 +280,10 @@ fn lower(
             }
             let source = lower(graph, body, engine, stop, picks)?;
             let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
-            return crate::finish::blend(graph, source, &mesh, edges, *size, round, stop);
+            let node = crate::finish::blend(graph, source, &mesh, edges, *size, round, stop)?;
+            let result = engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| build_error(graph, e))?;
+            crate::finish::check_blend_bounds(&mesh, &result, *size, round)?;
+            return Ok(node);
         }
         Solid::Hole { solid, diameter, depth, at } => {
             positive("hole diameter", *diameter)?;

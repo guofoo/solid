@@ -1495,6 +1495,10 @@ impl App {
     }
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        let command = match command {
+            Command::Tool(Tool::Select) if self.s.editor.is_some() => Command::Sketch(SketchCommand::Tool(SketchTool::Pick)),
+            other => other,
+        };
         if let Some(message) = self.s.file_refusal(command) {
             self.status(cx, message);
             return false;
@@ -2081,6 +2085,16 @@ mod tests {
         let rect = || solid_engine::Outline::Rect { center: [6., 5.], size: [8., 6.] };
         assert_eq!(app.s.doc.profile_of(a).unwrap().outlines.len(), 1);
         assert_eq!(app.s.doc.sketch_outline(a, 1), Some(rect()));
+        for path in [ids!(tool_move), ids!(tool_rotate), ids!(tool_measure)] {
+            press(&mut cx, &mut app, path);
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Finish the sketch first");
+        }
+        press(&mut cx, &mut app, ids!(tool_select));
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Pick: click an outline to edit it");
+        assert!(app.ui.button(&cx, ids!(sketch_pick)).open());
+        click(&mut cx, &mut app, [2., 2.]);
+        click(&mut cx, &mut app, [10., 8.]);
+        assert_eq!(app.s.doc.profile_of(a).unwrap().outlines.len(), 1);
         press(&mut cx, &mut app, ids!(undo));
         assert!(app.s.doc.profile_of(a).unwrap().outlines.is_empty());
         press(&mut cx, &mut app, ids!(redo));
