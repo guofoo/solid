@@ -270,7 +270,8 @@ pub fn nearest(s: &Sketch, p: P2, reach: f64) -> Option<OutlineId> {
 }
 
 pub fn path_text(o: &Outline) -> String {
-    let pair = |[u, v]: P2| format!("{u},{v}");
+    // `+ 0.0` turns -0 into 0, which a snapped corner can otherwise show as "-0".
+    let pair = |[u, v]: P2| format!("{},{}", u + 0.0, v + 0.0);
     let Outline::Path { start, segments } = o else {
         return String::new();
     };
@@ -493,6 +494,13 @@ mod tests {
         let angle = 0.1_f64;
         assert_eq!(nearest(&s, [20. * angle.cos(), 20. * angle.sin()], 0.0001), Some(8));
         assert_eq!(nearest(&s, [0., -20.], 0.1), None);
+    }
+
+    #[test]
+    fn a_corner_snapped_to_minus_zero_reads_as_zero() {
+        // Snapping rounds -0.2 to -0.0; the corners field showed "0,-0; 60,-0" on the window.
+        let l = Outline::Path { start: [0.0, -0.0], segments: vec![Segment::Line { to: [60.0, -0.0] }, Segment::Line { to: [-0.0, 40.0] }] };
+        assert_eq!(path_text(&l), "0,0; 60,0; 0,40");
     }
 
     #[test]
