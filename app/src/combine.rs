@@ -1,8 +1,8 @@
 //! Document decisions for combinations and their display in the window.
 
 use super::{
-    features::world_matrix, mass_properties::BodyMeasures, measure_text, object_list::ObjectRow,
-    show_number, view_mesh, BuiltBody, State,
+    mass_properties::BodyMeasures, measure_text, object_list::ObjectRow, show_number, view_mesh,
+    BuiltBody, State,
 };
 use solid_engine::{Job, Mesh, Solid};
 use solid_model::{CombineMode, Document, Item, ItemId, Kind};
@@ -169,18 +169,8 @@ impl State {
         if self.bodies.get(&item.id).is_some_and(|body| !body.current) {
             return "updating...".into();
         }
-        let measures = self.bodies.get(&item.id)
-            .map(|body| BodyMeasures::from_mesh(&body.mesh))
-            .or_else(|| self.nested_measures.get(&item.id).copied());
-        let report = |prefix, measures: BodyMeasures| {
-            measures.with_area_and_centre(prefix, &world_matrix(&self.doc, item.id))
-        };
         if let Some(shape) = item.shape() {
-            let prefix = measure_text(shape);
-            return match measures {
-                Some(measures) => report(prefix, measures),
-                None => prefix,
-            };
+            return measure_text(shape);
         }
         if let Kind::Sketch(s) = &item.kind {
             let profile = self.doc.profile_of(item.id).unwrap();
@@ -190,8 +180,11 @@ impl State {
             let n = s.outlines.len();
             return format!("{n} closed outline{}, area {area} mm2", if n == 1 { "" } else { "s" });
         }
-        if let Some(measures) = measures {
-            return report(measures.size_and_volume(self.doc.volume_of(item.id)), measures);
+        if let Some(body) = self.bodies.get(&item.id) {
+            return BodyMeasures::from_mesh(&body.mesh).size_and_volume(self.doc.volume_of(item.id));
+        }
+        if let Some(measures) = self.nested_measures.get(&item.id) {
+            return measures.size_and_volume(self.doc.volume_of(item.id));
         }
         self.doc.volume_of(item.id)
             .map(|volume| format!("Volume {} mm3", show_number(volume)))
@@ -507,7 +500,7 @@ mod tests {
         assert_eq!(s.position_heading(root), "Position (mm)");
         assert_eq!(s.position_heading(b), "Position in Intersect 1 (mm)");
         assert_eq!(build(&mut s, &mut engine), None);
-        assert_eq!(measure(&s), "40 x 20 x 30 mm, about 24000 mm3, area 5200 mm2, centre (0, 10, 0)");
+        assert_eq!(measure(&s), "40 x 20 x 30 mm, about 24000 mm3");
         s.doc.set_position(b, [90.0, 10.0, 0.0]);
         let job = s.next_job().unwrap();
         assert!(!s.bodies.contains_key(&root), "old mesh survived the edit");
@@ -524,7 +517,7 @@ mod tests {
         assert!(s.doc.undo());
         assert_eq!(build(&mut s, &mut engine), None);
         assert_eq!(s.tree_rows()[0].name, "Intersect 1");
-        assert_eq!(measure(&s), "40 x 20 x 30 mm, about 24000 mm3, area 5200 mm2, centre (0, 10, 0)");
+        assert_eq!(measure(&s), "40 x 20 x 30 mm, about 24000 mm3");
     }
 
     #[test]
@@ -540,7 +533,9 @@ mod tests {
         assert_eq!(job.bodies, [(ab, s.doc.solid_of(ab).unwrap())]);
         assert_eq!(s.next_job().unwrap().bodies, [(root, s.doc.solid_of(root).unwrap())]);
         s.accept_measure(ab, MeshEngine::new().build(&job.bodies[0].1));
-        assert_eq!(s.measure(s.doc.item(ab).unwrap()), "100 x 20 x 30 mm, about 48000 mm3, area 10400 mm2, centre (30, 10, 0)");
+        let item = s.doc.item(ab).unwrap();
+        assert_eq!(s.measure(item), "100 x 20 x 30 mm, about 48000 mm3");
+        assert_eq!(s.mass_note(item).as_deref(), Some("area 10400 mm2, centre (30, 10, 0)"));
         assert!(!s.bodies.contains_key(&ab));
     }
 }

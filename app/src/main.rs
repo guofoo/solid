@@ -66,6 +66,7 @@ script_mod! {
         draw_text.text_style: theme.font_bold{}
     }
     let Caption = Label{width: 62 draw_text.color: #x4b5563}
+    let PropertyNote = Label{width: Fill text: "" draw_text.color: #x6b7280}
     let Field = TextInput{width: Fill height: Fit}
     let Row = View{
         width: Fill height: Fit
@@ -246,7 +247,8 @@ script_mod! {
                                 keep_original := CheckBox{visible: false text: "Keep Original"}
                                 suppressed := CheckBox{visible: false text: "Suppressed"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
-                                measure := Label{width: Fill flow: Right{wrap: true} text: "" draw_text.color: #x6b7280}
+                                measure := PropertyNote{}
+                                mass_note := PropertyNote{visible: false flow: Right{wrap: true}}
                                 position_heading := Heading{width: Fill text: "Position (mm)"}
                                 Row{Caption{text: "X"} pos_x := Field{}}
                                 Row{Caption{text: "Y"} pos_y := Field{}}
@@ -998,13 +1000,16 @@ impl App {
         self.ui.redraw(cx);
     }
 
-    /// Exact primitive measurements or the current result of a combination build.
+    /// Refresh both read-only measurements from the current selection and build.
     fn refresh_measure(&mut self, cx: &mut Cx) {
-        let text = match self.s.props_item.and_then(|id| self.s.doc.item(id)) {
-            Some(item) => self.s.measure(item),
-            None => String::new(),
+        let (text, mass) = match self.s.props_item.and_then(|id| self.s.doc.item(id)) {
+            Some(item) => (self.s.measure(item), self.s.mass_note(item)),
+            None => (String::new(), None),
         };
         self.ui.label(cx, ids!(measure)).set_text(cx, &text);
+        let note = self.ui.widget(cx, ids!(mass_note));
+        note.set_text(cx, mass.as_deref().unwrap_or_default());
+        note.set_visible(cx, mass.is_some());
     }
 
     // Commands.
