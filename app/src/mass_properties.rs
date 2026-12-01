@@ -30,7 +30,7 @@ impl BodyMeasures {
         if self.exact {
             format!("{x} x {y} x {z} mm, volume {} mm3", show_number(self.volume))
         } else {
-            format!("{x} x {y} x {z} mm, about {} mm3", show_number(self.volume.round()))
+            format!("about {x} x {y} x {z} mm, about {} mm3", show_number(self.volume.round()))
         }
     }
 
@@ -252,7 +252,7 @@ fn the_size_readout_preserves_fractional_millimetres_on_large_parts_and_every_ax
     assert!(line.starts_with("99999.999 x 8 x 12 mm"), "{line}");
     let tiny = engine.build(&Solid::Sphere { radius: 0.0008 }).unwrap();
     let line = BodyMeasures::from_mesh(&tiny).size_and_volume();
-    assert!(line.starts_with("0.002 x 0.002 x 0.002 mm"), "{line}");
+    assert!(line.starts_with("about 0.002 x 0.002 x 0.002 mm"), "{line}");
 }
 
 #[cfg(test)]
