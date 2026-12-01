@@ -106,7 +106,7 @@ impl Document {
         curve: LooseCurve,
         relations: &[DrawRelation],
     ) -> Result<CurveId, String> {
-        self.edit_sketch(sketch, None, |s, ids| {
+        self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| {
             let first = ids[0];
             let mut point = |p| match p {
                 SketchPoint::At(pos) => {

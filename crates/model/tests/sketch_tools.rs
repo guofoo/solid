@@ -454,3 +454,231 @@ fn a_drawn_axis_revolve_needs_an_available_feature_id() {
         }
     }
 }
+
+fn plate() -> (Document, ItemId) {
+    let (mut d, s) = part();
+    d.sketch_add(s, Outline::Rect { center: [50., 30.], size: [100., 60.] }).unwrap();
+    (d, s)
+}
+
+fn check_plate_sides(d: &Document, s: ItemId) {
+    for (line, axis, expected) in [(1, 1, 0.), (2, 0, 100.), (3, 1, 60.), (4, 0, 0.)] {
+        let (a, b) = curve(d, s, line).ends().unwrap();
+        for p in [a, b] {
+            near(point(d, s, p)[axis], expected, 1e-6);
+        }
+    }
+}
+
+fn radius_dimension(d: &Document, s: ItemId, arc: CurveId) -> u32 {
+    d.sketch_geometry(s).unwrap().constraints.into_iter()
+        .find(|(_, c)| matches!(c, Radius(id, _) if *id == arc)).unwrap().0
+}
+
+#[test]
+fn editing_each_fillet_from_twelve_to_eight_keeps_the_plate_sides_and_extruded_volume() {
+    let (mut d, s) = plate();
+    for corner in [2, 3, 4, 1] {
+        let arc = d.sketch_fillet(s, corner, 12.).unwrap();
+        check_plate_sides(&d, s);
+        let dim = radius_dimension(&d, s, arc);
+        let state = d.sketch_state(s).unwrap();
+        d.sketch_set_dimension(s, dim, 8.).unwrap();
+        check_plate_sides(&d, s);
+        let after = d.sketch_state(s).unwrap();
+        assert_eq!(after.freedom, 4);
+        assert_eq!(after.free_points, state.free_points);
+        assert_eq!(after.redundant, state.redundant);
+        let Curve::Arc { center, start, end, .. } = curve(&d, s, arc) else { panic!() };
+        let c = point(&d, s, center);
+        // Each radius is perpendicular to its adjacent straight side.
+        for (p, axis) in [(start, (corner % 2) as usize), (end, (1 - corner % 2) as usize)] {
+            let p = point(&d, s, p);
+            near(p[axis], c[axis], 1e-6);
+            near((p[0] - c[0]).hypot(p[1] - c[1]), 8., 1e-6);
+        }
+    }
+    assert_eq!(d.sketch_geometry(s).unwrap().constraints.len(), 4 + 4 * 3);
+    let body = d.extrude(s, 10.).unwrap();
+    let expected = (6000. - (4. - PI) * 64.) * 10.;
+    near(d.volume_of(body).unwrap(), expected, 1e-4);
+    // At 72 chords per full circle, a quarter uses 18 chords (19 when its computed
+    // sweep rounds just above 90 degrees). Bound the mesh using the inscribed triangles.
+    let meshed = |n: f64| (6000. - 4. * 64. + 2. * n * 64. * (PI / (2. * n)).sin()) * 10.;
+    let actual = volume(&d, body);
+    assert!((meshed(18.) - 0.01..=meshed(19.) + 0.01).contains(&actual), "{actual}");
+}
+
+#[test]
+fn a_fillet_that_outgrows_its_sides_uses_the_free_solution_or_refuses_the_edit_atomically() {
+    for radius in [60., 60.1, 65., 80., 101.] {
+        let (mut d, s) = plate();
+        let arc = d.sketch_fillet(s, 2, 12.).unwrap();
+        let dim = radius_dimension(&d, s, arc);
+        let before = d.to_json();
+        let mut free = d.sketch_geometry(s).unwrap();
+        free.constraints.iter_mut().find(|(id, _)| *id == dim).unwrap().1 = Radius(arc, radius);
+        let fallback = free.solve_in_place(None);
+        if d.sketch_set_dimension(s, dim, radius).is_ok() {
+            fallback.unwrap();
+            assert_eq!(d.sketch_geometry(s).unwrap(), free);
+            assert!(area(&d, s) > 0.);
+        } else {
+            assert_eq!(d.to_json(), before);
+        }
+    }
+}
+
+#[test]
+fn widening_a_free_rectangle_moves_its_right_side_and_keeps_its_left_side() {
+    // A rectangle built from inferred lines has the same four H/V relations.
+    let (mut drawn, sketch) = part();
+    drawn.sketch_add_with(sketch, Outline::Path {
+        start: [0.; 2],
+        segments: [[100., 0.], [100., 60.], [0., 60.]].map(|to| Segment::Line { to }).to_vec(),
+    }, &[R::Horizontal(0), R::Vertical(1), R::Horizontal(2), R::Vertical(3)]).unwrap();
+    for (mut d, s) in [plate(), (drawn, sketch)] {
+        let dim = d.sketch_constrain(s, Length(1, 100.)).unwrap();
+        d.sketch_set_dimension(s, dim, 120.).unwrap();
+        for (p, x) in [(1, 0.), (2, 120.), (3, 120.), (4, 0.)] {
+            near(point(&d, s, p)[0], x, 1e-6);
+            near(point(&d, s, p)[1], if p <= 2 { 0. } else { 60. }, 1e-6);
+        }
+    }
+}
+
+#[test]
+fn changing_a_circle_radius_keeps_its_free_centre() {
+    let (mut d, s) = part();
+    let c = d.sketch_add_curve(s, LooseCurve::Circle { center: At([13., 7.]), radius: 4. }).unwrap();
+    let dim = d.sketch_constrain(s, Radius(c, 4.)).unwrap();
+    d.sketch_set_dimension(s, dim, 9.).unwrap();
+    assert_eq!(point(&d, s, 1), [13., 7.]);
+    near(d.sketch_state(s).unwrap().radii[0].1, 9., 1e-6);
+    assert_eq!(d.sketch_state(s).unwrap().freedom, 2);
+}
+
+#[test]
+fn changing_a_length_or_a_distance_between_free_endpoints_moves_both_ends_equally() {
+    for length in [false, true] {
+        let (mut d, s) = part();
+        let l = d.sketch_add_curve(s, line([2., 7.], [12., 7.])).unwrap();
+        let (a, b) = curve(&d, s, l).ends().unwrap();
+        let dim = d.sketch_constrain(s, if length { Length(l, 10.) } else { Distance(a, b, 10.) }).unwrap();
+        d.sketch_set_dimension(s, dim, 18.).unwrap();
+        near(point(&d, s, a)[0], -2., 1e-6);
+        near(point(&d, s, b)[0], 16., 1e-6);
+        assert_eq!(point(&d, s, a)[1], 7.);
+        assert_eq!(point(&d, s, b)[1], 7.);
+    }
+}
+
+#[test]
+fn editing_a_corner_angle_keeps_its_free_vertex_in_place() {
+    let (mut d, s) = part();
+    let l = d.sketch_add_curve(s, line([3., 5.], [23., 5.])).unwrap();
+    let m = d.sketch_add_curve(s, LooseCurve::Line { a: Existing(1), b: At([3., 15.]) }).unwrap();
+    let dim = d.sketch_constrain(s, Angle(l, m, 90.)).unwrap();
+    d.sketch_set_dimension(s, dim, 60.).unwrap();
+    assert_eq!(point(&d, s, 1), [3., 5.]);
+    near(d.sketch_geometry(s).unwrap().line_angle(l, m).unwrap(), 60., 1e-6);
+}
+
+#[test]
+fn adding_a_relation_leaves_the_neighbouring_line_in_place_when_one_end_can_move() {
+    let (mut d, s) = part();
+    let l = d.sketch_add_curve(s, line([0., 0.], [10., 4.])).unwrap();
+    let m = d.sketch_add_curve(s, LooseCurve::Line { a: Existing(2), b: At([15., 4.]) }).unwrap();
+    d.sketch_constrain(s, Horizontal(m)).unwrap();
+    d.sketch_constrain(s, Horizontal(l)).unwrap();
+    for (id, x) in [(1, 0.), (2, 10.), (3, 15.)] {
+        near(point(&d, s, id)[0], x, 1e-6);
+        near(point(&d, s, id)[1], 4., 1e-6);
+    }
+}
+
+#[test]
+fn widening_the_fully_constrained_demo_plates_keeps_the_hole_and_slot_in_place() {
+    let (mut d, s) = part();
+    d.sketch_add(s, Outline::Rect { center: [30., 20.], size: [60., 40.] }).unwrap();
+    let base = d.to_json();
+    d.sketch_add(s, Outline::Circle { center: [15., 15.], radius: 5. }).unwrap();
+    let dims = d.sketch_constrain_many(s, &[
+        Length(1, 60.), Length(2, 40.), Fix(1), Radius(5, 5.),
+        DistanceToLine(5, 4, 15.), DistanceToLine(5, 1, 15.),
+    ]).unwrap();
+    let f = d.extrude(s, 10.).unwrap();
+    near(d.volume_of(f).unwrap(), 23214.602, 0.0005);
+    d.sketch_set_dimension(s, dims[0], 80.).unwrap();
+    assert_eq!(d.sketch_state(s).unwrap().freedom, 0);
+    near(d.volume_of(f).unwrap(), 31214.602, 0.0005);
+    for coord in point(&d, s, 5) { near(coord, 15., 1e-6); }
+    d.sketch_unconstrain(s, dims[1]);
+    d.sketch_move_point(s, 3, [80., 50.]).unwrap();
+    near(d.volume_of(f).unwrap(), 39214.602, 0.0005);
+
+    let mut d = Document::from_json(&base).unwrap();
+    for corner in [2, 3] { d.sketch_fillet(s, corner, 8.).unwrap(); }
+    d.sketch_slot_with(s, [20., 20.], [40., 20.], 6., true, &[R::Horizontal(0), R::Horizontal(2)]).unwrap();
+    let dims = d.sketch_constrain_many(s, &[
+        Fix(1), Length(4, 40.), DistanceToLine(1, 2, 60.), Radius(8, 3.),
+        Distance(16, 15, 20.), DistanceToLine(16, 4, 20.), DistanceToLine(16, 1, 20.),
+    ]).unwrap();
+    let f = d.extrude(s, 10.).unwrap();
+    near(d.volume_of(f).unwrap(), 22242.566, 0.0005);
+    d.sketch_set_dimension(s, dims[2], 70.).unwrap();
+    assert_eq!(d.sketch_state(s).unwrap().freedom, 0);
+    near(d.volume_of(f).unwrap(), 26242.566, 0.0005);
+    for coord in point(&d, s, 16) { near(coord, 20., 1e-6); }
+}
+
+#[test]
+fn extending_the_demo_sweep_keeps_its_start_and_bend_in_place() {
+    let mut d = Document::new();
+    let p = d.add_sketch(Plane::Yz);
+    d.sketch_add(p, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+    let s = d.add_sketch(Plane::Xy);
+    let edges = d.sketch_add_path(s, [0.; 2], &[
+        Segment::Line { to: [20., 0.] }, Segment::Arc { through: [26., 2.], to: [30., 10.] },
+        Segment::Line { to: [30., 30.] },
+    ], &[R::Horizontal(0), R::Vertical(2), R::Tangent(0, 1), R::Tangent(1, 2)]).unwrap();
+    d.sketch_constrain(s, Fix(3)).unwrap();
+    let dim = d.sketch_constrain(s, Length(edges[2], 20.)).unwrap();
+    let f = d.sweep(p, s).unwrap();
+    near(volume(&d, f), 699.284, 1.);
+    d.sketch_set_dimension(s, dim, 30.).unwrap();
+    near(volume(&d, f), 824.788, 1.);
+    assert_eq!(d.sketch_state(s).unwrap().freedom, 2);
+    let mesh = MeshEngine::new().build(&d.solid_of(f).unwrap()).unwrap();
+    for (axis, size) in [32., 42., 4.].into_iter().enumerate() {
+        near(f64::from(mesh.max[axis] - mesh.min[axis]), size, 0.001);
+    }
+}
+
+#[test]
+fn resizing_a_fillet_between_sloping_sides_slides_both_contacts_along_the_original_lines() {
+    let (mut d, s) = part();
+    let corners = [[0., 0.], [100., 20.], [70., 80.]];
+    d.sketch_add(s, Outline::Path {
+        start: corners[0], segments: corners[1..].iter().map(|&to| Segment::Line { to }).collect(),
+    }).unwrap();
+    let arc = d.sketch_fillet(s, 2, 12.).unwrap();
+    let dim = radius_dimension(&d, s, arc);
+    d.sketch_set_dimension(s, dim, 8.).unwrap();
+    let (a, b) = curve(&d, s, arc).ends().unwrap();
+    for (p, fixed) in [(a, corners[0]), (b, corners[2])] {
+        let [x, y] = point(&d, s, p);
+        let v = [corners[1][0] - fixed[0], corners[1][1] - fixed[1]];
+        near(((x - fixed[0]) * v[1] - (y - fixed[1]) * v[0]) / v[0].hypot(v[1]), 0., 1e-6);
+    }
+}
+
+#[test]
+fn inferring_horizontal_on_a_new_line_keeps_its_existing_joint_still() {
+    let (mut d, s) = plate();
+    let l = d.sketch_add_curve_with(s, LooseCurve::Line { a: Existing(2), b: At([120., 1.]) },
+        &[R::Horizontal(0)]).unwrap();
+    check_plate_sides(&d, s);
+    let (_, b) = curve(&d, s, l).ends().unwrap();
+    near(point(&d, s, b)[1], 0., 1e-6);
+}

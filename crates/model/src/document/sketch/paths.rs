@@ -132,7 +132,7 @@ impl Document {
         if segments.is_empty() {
             return Err("Draw at least one line or arc for the path.".into());
         }
-        self.edit_sketch(sketch, None, |s, ids| {
+        self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| {
             let first = ids[0];
             let mut coordinates = vec![start];
             coordinates.extend(segments.iter().map(|seg| match seg {
