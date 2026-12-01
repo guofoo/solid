@@ -731,11 +731,11 @@ pub fn face_kind(k: &Kernel, b: &mut Body, f: FaceId) -> Result<(&'static str, O
         SurfaceKind::OffsetSurface(_) => "offset",
         _ => "nurbs",
     };
-    if kind != "plane" {
+    if kind != "plane" && !surface.is_planar(k, 1e-9).is_ok_and(|plane| plane.is_planar) {
         return Ok((kind, None));
     }
     let domain = b.face(f)?.uv_domain;
     let n = oriented_normal(k, b, f, domain.mid())?;
     let l = n.length().max(1e-30);
-    Ok((kind, Some([n.x / l, n.y / l, n.z / l])))
+    Ok(("plane", Some([n.x / l, n.y / l, n.z / l])))
 }

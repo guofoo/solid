@@ -767,3 +767,30 @@ fn failed_intersections_still_evict_their_cached_inputs() {
     let count = keys.iter().filter(|k| engine.built(&[**k])).count();
     assert!(count <= 64, "{count} cached bodies");
 }
+
+#[test]
+fn planar_trimmed_faces_keep_outward_normals_in_every_frame() {
+    let rectangle = profile(Outline::Rect { center: [4., 3.], size: [4., 6.] });
+    let mut engine = MeshEngine::new();
+    let mut check = |solid, planar| {
+        let mesh = engine.build(&solid).unwrap();
+        assert!(mesh.exact, "{solid:?}");
+        assert_eq!(mesh.face_info.iter().filter(|f| f.normal.is_some()).count(), planar, "{solid:?}");
+        for (tri, face) in mesh.indices.chunks_exact(3).zip(&mesh.face_of) {
+            if let Some(n) = mesh.face_info[*face as usize].normal {
+                let shade = mesh.normals[tri[0] as usize];
+                assert!((0..3).map(|i| n[i] * f64::from(shade[i])).sum::<f64>() > 0.999);
+            }
+        }
+    };
+    for plane in [Plane::Xy, Plane::Xz, Plane::Yz] {
+        for height in [-4.,4.] {
+            for both in [false, true] {
+                check(Solid::Extrude { profile: rectangle.clone(), plane, height, both }, 6);
+            }
+        }
+        check(Solid::Revolve { profile: rectangle.clone(), plane, angle: 90. }, 4);
+    }
+    check(Solid::Mirror { solid: block().into(), plane: Plane3::Yz, offset: 2., keep: false }, 6);
+    check(Solid::Placed { solid: block().into(), position: [1.;3], rotation: [20.,35.,12.] }, 6);
+}
