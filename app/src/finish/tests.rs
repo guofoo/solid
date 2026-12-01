@@ -514,3 +514,23 @@ fn centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane() {
     s.doc.undo();
     assert_eq!(s.doc.items(), before);
 }
+
+#[test]
+fn a_pending_hole_commits_its_requested_recipe_when_refinement_renumbers_its_face() {
+    let mut s = State::default();
+    let id = s.doc.add(ShapeKind::Box);
+    let solid = s.doc.solid_of(id).unwrap();
+    let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+    let exact = MeshEngine::new().build(&solid).unwrap();
+    let point = [0., 10., 0.];
+    let normal = [0., 1., 0.];
+    let old = preview.face_at(point, normal).unwrap();
+    assert_ne!(Some(old), exact.face_at(point, normal));
+    s.accept_body(id, Ok(preview));
+    s.pick_part(Some(PickedPart { body: id, part: Part::Face(old), point, normal }), false);
+    let reply = evaluate(s.modifier_job(Finish::Hole).unwrap());
+    s.accept_body(id, Ok(exact));
+    assert_eq!(s.finish_modifier(reply).as_deref(), Some("Created Hole 1"));
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items().len(), 1);
+}

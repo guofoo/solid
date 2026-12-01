@@ -174,6 +174,7 @@ impl State {
         }
         self.tool = tool;
         if tool != Tool::Select {
+            if !self.picks.is_empty() { self.pick_intent += 1; }
             self.picks.clear();
         }
     }

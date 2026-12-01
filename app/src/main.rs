@@ -428,6 +428,8 @@ struct State {
     path: Option<PathBuf>,
     selection: Vec<ItemId>,
     picks: Vec<PickedPart>,
+    /// Changes on an explicit selection, independently of passive topology rebinding.
+    pick_intent: u64,
     editor: Option<Editor>,
     show_marks: bool,
     tool: Tool,
@@ -568,6 +570,7 @@ impl State {
     }
 
     fn select_all(&mut self) {
+        self.pick_intent += 1;
         self.selection = self.doc.roots().into_iter().filter(|i| i.visible || !i.is_body()).map(|i| i.id).collect();
     }
 
@@ -644,6 +647,7 @@ impl Default for State {
             path: None,
             selection: Vec::new(),
             picks: Vec::new(),
+            pick_intent: 0,
             editor: None,
             show_marks: true,
             tool: Tool::Select,
@@ -1043,9 +1047,19 @@ impl App {
         reply: solid_engine::Built,
         finish: fn(&mut State, solid_engine::Built) -> Option<String>,
     ) {
-        let Some(message) = finish(&mut self.s, reply) else { return };
+        let Some(message) = finish(&mut self.s, reply) else {
+            // A pattern's source reply starts its second worker stage.
+            if self.s.pending_pattern.is_none() {
+                self.status(cx, "Command result could not be applied to the requested inputs");
+            }
+            return;
+        };
         self.status(cx, &message);
         self.document_changed(cx);
+    }
+
+    fn stale_feature_reply(&mut self, cx: &mut Cx) {
+        self.status(cx, "Feature cancelled because its document or selection changed");
     }
 
     /// Takes what the worker has finished.
@@ -1054,27 +1068,37 @@ impl App {
             let command = self.s.pending_pattern.as_ref().filter(|p| p.current(&self.s))
                 .map(|p| Command::Pattern(p.tool())).or_else(|| self.s.pending_modifier.as_ref()
                     .filter(|p| p.current(&self.s)).map(|p| Command::Finish(p.tool())));
-            let apply = reply.revision == self.s.modifier_request
-                && command.is_some_and(|cmd| self.ready_for_reply(cx, cmd));
-            if apply { self.apply_feature_reply(cx, reply, State::modifier_reply); }
+            if reply.revision != self.s.modifier_request {
+                self.status(cx, "Feature result superseded by a newer command");
+            } else if let Some(cmd) = command {
+                if self.ready_for_reply(cx, cmd) { self.apply_feature_reply(cx, reply, State::modifier_reply); }
+            } else { self.stale_feature_reply(cx); }
         }
         if let Some(reply) = self.s.section_worker.as_ref().and_then(Worker::poll) {
             let command = self.s.pending_sections.as_ref().filter(|p| p.current(&self.s)).map(|p| p.command);
-            let apply = reply.revision == self.s.section_request
-                && command.is_some_and(|cmd| self.ready_for_reply(cx, Command::Sketch(SketchCommand::Sections(cmd))));
-            if apply { self.apply_feature_reply(cx, reply, State::finish_section); }
+            if reply.revision != self.s.section_request {
+                self.status(cx, "Feature result superseded by a newer command");
+            } else if let Some(cmd) = command {
+                if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Sections(cmd))) {
+                    self.apply_feature_reply(cx, reply, State::finish_section);
+                }
+            } else { self.stale_feature_reply(cx); }
         }
         if let Some(reply) = self.s.cut_worker.as_ref().and_then(Worker::poll) {
             let apply = self.s.pending_cut.is_some_and(|(rev, sk, body)| rev == reply.revision &&
-                rev == self.s.doc.revision() && (self.s.selection == [sk, body] || self.s.selection == [body, sk]))
-                && self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Cut)));
-            if apply { self.apply_feature_reply(cx, reply, State::finish_cut); }
+                rev == self.s.doc.revision() && (self.s.selection == [sk, body] || self.s.selection == [body, sk]));
+            if !apply { self.stale_feature_reply(cx); }
+            else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Cut))) {
+                self.apply_feature_reply(cx, reply, State::finish_cut);
+            }
         }
         if let Some(reply) = self.s.revolve_worker.as_ref().and_then(Worker::poll) {
             let apply = self.s.doc.revision() == reply.revision && self.s.editor.is_none()
-                && reply.bodies.first().is_some_and(|(sk, _)| self.s.selection == [*sk])
-                && self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
-            if apply { self.apply_feature_reply(cx, reply, State::finish_revolve); }
+                && reply.bodies.first().is_some_and(|(sk, _)| self.s.selection == [*sk]);
+            if !apply { self.stale_feature_reply(cx); }
+            else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve))) {
+                self.apply_feature_reply(cx, reply, State::finish_revolve);
+            }
         }
         let previous_selection = self.s.selection.clone();
         let mut failures = Vec::new();
@@ -1345,6 +1369,7 @@ impl App {
         } else {
             None
         };
+        self.s.pick_intent += 1;
         let selection = &mut self.s.selection;
         match (id, additive) {
             (Some(id), true) => {
