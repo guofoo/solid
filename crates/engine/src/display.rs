@@ -22,7 +22,7 @@ pub(crate) fn display_mesh(source: &TriMesh) -> Result<Mesh, BuildError> {
         // Adding 0.0 turns -0.0 into 0.0, so the two compare as the same place.
         let p = [p.x + 0.0, p.y + 0.0, p.z + 0.0];
         if !p.iter().all(|c| c.is_finite()) {
-            return Err(BuildError::new("the solid has a corner that is not a number"));
+            return Err(BuildError::new("A corner of the body has an invalid position."));
         }
         welded.push(*ids.entry(p.map(f64::to_bits)).or_insert_with(|| {
             points.push(p);
@@ -36,7 +36,7 @@ pub(crate) fn display_mesh(source: &TriMesh) -> Result<Mesh, BuildError> {
     let mut origin: Vec<usize> = Vec::with_capacity(source.triangles.len());
     for (i, t) in source.triangles.iter().enumerate() {
         if t.iter().any(|&v| v as usize >= welded.len()) {
-            return Err(BuildError::new("the solid's triangles name a corner that does not exist"));
+            return Err(BuildError::new("A face of the body is missing a corner."));
         }
         let t = t.map(|v| welded[v as usize]);
         if t[0] != t[1] && t[1] != t[2] && t[0] != t[2] {

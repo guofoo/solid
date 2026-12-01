@@ -361,10 +361,10 @@ fn a_panic_in_the_kernel_becomes_an_error() {
     let caught = guarded::<()>(|| panic!("index out of bounds"));
     let caught_string = guarded::<()>(|| panic!("{} went wrong", "something"));
     match caught {
-        Err(Failed::Panic(error)) => assert!(error.message.contains("index out of bounds"), "{}", error.message),
+        Err(Failed::Panic(error)) => assert_eq!(error.message, "An unexpected error stopped the body from being built."),
         other => panic!("expected a caught panic, got {other:?}"),
     }
-    assert!(matches!(caught_string, Err(Failed::Panic(error)) if error.message.contains("something went wrong")));
+    assert!(matches!(caught_string, Err(Failed::Panic(error)) if error.message == "An unexpected error stopped the body from being built."));
     assert!(matches!(guarded(|| Ok(7)), Ok(7)));
     assert!(matches!(guarded::<()>(|| Err(BuildError::new("no"))), Err(Failed::Error(error)) if error.message == "no"));
 }
@@ -403,7 +403,7 @@ fn disjoint_bodies_have_nothing_to_intersect() {
         a: Box::new(cuboid(2.0, 2.0, 2.0)),
         tools: vec![apart],
     };
-    assert_eq!(error(&intersect), "The intersection is empty. The bodies do not share any volume.");
+    assert_eq!(error(&intersect), "The intersection is empty because the bodies share no volume.");
 }
 
 #[test]
@@ -414,7 +414,7 @@ fn a_cut_that_removes_the_whole_base_is_empty() {
         tools: vec![cuboid(2.0, 2.0, 2.0)],
     };
     let placed_cut = placed(cut, [1.0, 2.0, 3.0], [0.0; 3]);
-    assert_eq!(error(&placed_cut), "The cut is empty. It removed the entire base body.");
+    assert_eq!(error(&placed_cut), "The cut removes the entire base body.");
 }
 
 fn stl_count(bytes: &[u8]) -> u32 {

@@ -15,6 +15,7 @@ const ROUND_SEGMENTS: u32 = 72;
 const CROSS_SEGMENTS: u32 = 36;
 /// A display mesh that this many batches in a row did not ask for is dropped.
 const KEEP_BATCHES: u64 = 4;
+const REVOLVE_AXIS_ERROR: &str = "The outline must lie on one side of the axis it turns about (the sketch's vertical axis)";
 
 /// Rows of the 3x4 matrix of a placement; identical to what `Solid::Placed` does.
 pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
@@ -90,19 +91,25 @@ impl Engine for MeshEngine {
     }
 }
 
-/// Describe empty booleans in the app's terms, including failures inside another operation.
+/// Describe a failed operation in the app's terms, including failures inside another operation.
 fn build_error(graph: &csg::Graph, failure: csg::Failure) -> BuildError {
     if let csg::Op::Boolean { mode, .. } = &graph.node(failure.node).op {
         if failure.message == format!("the {} is empty", failure.op) {
             let message = match mode {
                 csg::BoolMode::Union => "The union is empty.",
-                csg::BoolMode::Difference => "The cut is empty. It removed the entire base body.",
-                csg::BoolMode::Intersection => "The intersection is empty. The bodies do not share any volume.",
+                csg::BoolMode::Difference => "The cut removes the entire base body.",
+                csg::BoolMode::Intersection => "The intersection is empty because the bodies share no volume.",
             };
             return BuildError::new(message);
         }
     }
-    BuildError::new(failure.to_string())
+    let message = match failure.message.as_str() {
+        "a revolve sketch must stay on the +X side of its axis" => REVOLVE_AXIS_ERROR,
+        "a cap of the sketch could not be triangulated" => "The sketch outline could not be filled to form a solid face.",
+        reason if reason.ends_with("use a coarser cell or fewer segments") => "The body is too complex to build.",
+        reason => reason,
+    };
+    BuildError::new(message)
 }
 
 /// How a guarded build failed.
@@ -118,14 +125,12 @@ pub(crate) enum Failed {
 pub(crate) fn guarded<T>(build: impl FnOnce() -> Result<T, BuildError>) -> Result<T, Failed> {
     match catch_unwind(AssertUnwindSafe(build)) {
         Ok(result) => result.map_err(Failed::Error),
-        Err(panic) => {
-            let detail = panic.downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| panic.downcast_ref::<String>().cloned());
-            Err(Failed::Panic(BuildError::new(match detail {
-                Some(detail) => format!("the geometry engine failed unexpectedly: {detail}"),
-                None => "the geometry engine failed unexpectedly".to_string(),
-            })))
-        }
+        Err(_) => Err(Failed::Panic(BuildError::new("An unexpected error stopped the body from being built."))),
     }
+}
+
+fn push(graph: &mut csg::Graph, op: csg::Op) -> Result<csg::NodeId, BuildError> {
+    graph.push(op).map_err(|_| BuildError::new("A feature needs an earlier step that has not been built."))
 }
 
 /// Adds `solid` to `graph`, inputs first, and returns its node. Refuses input that cannot be a solid.
@@ -160,13 +165,15 @@ fn lower(graph: &mut csg::Graph, solid: &Solid) -> Result<csg::NodeId, BuildErro
         }
         Solid::Extrude { profile, plane, height, both } => {
             if !height.is_finite() || *height == 0.0 {
-                return Err(BuildError::new("extrusion height must be finite and nonzero"));
+                return Err(BuildError::new("The extrusion height must be a valid number other than zero."));
             }
             let extrude = csg::Op::Extrude { sketch: profile.sketch()?, plane: plane.kernel(), height: height.abs(), both: *both, draft: 0.0 };
-            if *height < 0.0 && !both {
-                let source = graph.push(extrude).map_err(BuildError::new)?;
-                let at = crate::plane_axes(*plane).2.map(|n| n * height);
-                csg::Op::Transform { source, at, rotate: [0.0; 3], scale: [1.0; 3] }
+            let scale = plane.kernel_frame_scale();
+            let offset = if *both { 0. } else { height.min(0.) };
+            if offset != 0. || scale != [1.; 3] {
+                let source = push(graph, extrude)?;
+                let at = crate::plane_axes(*plane).2.map(|n| n * offset);
+                csg::Op::Transform { source, at, rotate: [0.0; 3], scale }
             } else {
                 extrude
             }
@@ -177,16 +184,16 @@ fn lower(graph: &mut csg::Graph, solid: &Solid) -> Result<csg::NodeId, BuildErro
             }
             let sketch = profile.sketch()?;
             if profile.outlines.iter().any(|o| o.bounds()[0][0] < 0.) {
-                return Err(BuildError::new("the entire revolve profile must lie at u >= 0 in its sketch plane"));
+                return Err(BuildError::new(REVOLVE_AXIS_ERROR));
             }
             let revolve = csg::Op::Revolve { sketch, angle: *angle };
             // Map kernel X,Y,Z onto the sketch's u,v,normal after revolving about kernel Y.
             let rotate = match plane {
-                crate::Plane::Xy => return graph.push(revolve).map_err(BuildError::new),
+                crate::Plane::Xy => return push(graph, revolve),
                 crate::Plane::Xz => [-90., 0., 0.],
-                crate::Plane::Yz => [0., -90., 0.],
+                crate::Plane::Yz => [0., 90., 0.],
             };
-            let source = graph.push(revolve).map_err(BuildError::new)?;
+            let source = push(graph, revolve)?;
             csg::Op::Transform { source, at: [0.; 3], rotate, scale: [1.; 3] }
         }
         Solid::Placed { solid, position, rotation } => {
@@ -208,7 +215,7 @@ fn lower(graph: &mut csg::Graph, solid: &Solid) -> Result<csg::NodeId, BuildErro
             csg::Op::Boolean { mode, a, b }
         }
     };
-    graph.push(op).map_err(BuildError::new)
+    push(graph, op)
 }
 
 fn finite(what: &str, value: f64) -> Result<(), BuildError> {
