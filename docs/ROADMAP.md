@@ -3,7 +3,8 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-11-30): v0.1, v0.1.1 and v0.2 are done and tagged. v0.3 is in progress.**
+**Status (2026-11-30): v0.1, v0.1.1, v0.2 and v0.3 are done and tagged. What comes next is
+decided after v0.3 has been shown (decision N-017); the order below is the proposal.**
 
 ## How this roadmap works
 
@@ -66,11 +67,11 @@ is checked through the command line (`solid --export-stl out.stl part.solid`).
 
 Demo script: make a plate (box), cut four holes (cylinders), change the hole diameter, export STL.
 
-## Now
-
 ### v0.3 "Sketch and extrude": the SolidWorks workflow
 
-Timebox: 2 to 3 days.
+Timebox: 2 to 3 days. Done on 2026-11-30. `demos/v0.3.sh` plays the demo below and checks it.
+Arcs can be stored and extruded but there is no arc tool yet; Revolve turns about the sketch's
+vertical axis.
 
 - Start a sketch on one of the three base planes. The view turns to face it.
 - Draw lines, rectangles, circles and arcs with snapping to the grid and to existing points.
@@ -83,7 +84,7 @@ Timebox: 2 to 3 days.
 Demo script: sketch an L-shaped outline, extrude it, sketch a circle, extrude-cut a hole through it,
 edit the first sketch and watch the part rebuild.
 
-## Next
+## Next (proposed order, open to feedback)
 
 ### v0.4 "Finish": fillets, chamfers, shells, holes
 

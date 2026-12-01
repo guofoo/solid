@@ -3,19 +3,21 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-11-30): v0.2 "Combine" is done** (tags `v0.1`, `v0.1.1`, `v0.2`). You can add boxes,
-cylinders, spheres, cones and tori; select, move, rotate and resize them; combine them with
-Union, Cut and Intersect and edit the inputs afterwards; undo and redo; save and reopen; and
-export STL. The three demo scripts pass on a release build. [CHANGELOG.md](CHANGELOG.md) lists
-what works and the known problems.
+**Status (2026-11-30): v0.3 "Sketch and extrude" is done** (tags `v0.1`, `v0.1.1`, `v0.2`, `v0.3`).
+You can draw a sketch on the Front, Top or Right plane (lines, rectangles, circles, with snapping
+and typed sizes), extrude or revolve it into a body, cut a hole with another sketch, and edit a
+sketch afterwards: the part rebuilds. You can also add primitive solids, move, rotate and resize
+them, combine bodies with Union, Cut and Intersect, undo and redo, save and reopen, and export
+STL. The four demo scripts pass on a release build. [CHANGELOG.md](CHANGELOG.md) has a step-by-step
+how-to and the known problems.
 
-Next: v0.3 "Sketch and extrude", in progress.
+Next: decided after this version is shown (see `docs/ROADMAP.md`).
 
 ```sh
 cargo build --release --offline -p solid     # needs the Makepad checkout at ../mp/makepad
 ./target/release/solid                        # or: ./target/release/solid part.solid
 ./target/release/solid --export-stl part.stl part.solid   # export without a window
-./demos/v0.1.sh && ./demos/v0.1.1-checks.sh && ./demos/v0.2.sh   # play the demos, hidden, and check them
+for d in demos/*.sh; do "$d" || break; done              # play every demo, hidden, and check it
 ```
 
 This is the MVP restart of the project in `../solid`. It ships small usable versions every few
