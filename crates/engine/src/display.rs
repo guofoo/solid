@@ -83,6 +83,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
     let mut mesh = Mesh {
         exact,
         tessellated_volume: None,
+        source_positions: Vec::new(),
         positions: Vec::new(),
         normals: Vec::new(),
         indices: Vec::with_capacity(triangles.len() * 3),
@@ -114,6 +115,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
                 exact_min[i] = exact_min[i].min(p[i]);
                 exact_max[i] = exact_max[i].max(p[i]);
             }
+            mesh.source_positions.push(p);
             mesh.positions.push(p.map(|c| c as f32));
             mesh.normals.push(normal);
             mesh.positions.len() as u32 - 1
@@ -128,7 +130,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
         }
     }
     if !mesh.min.iter().chain(&mesh.max).all(|c| c.is_finite()) {
-        return Err(BuildError::new("the solid is too large to display"));
+        return Err(BuildError::new("the solid is too large to display. Scale it down and try again."));
     }
 
     mesh.lost_display_facets |= (0..3).any(|i| crate::stl::distorted(
