@@ -37,8 +37,11 @@ impl Sketch {
         }
         let removed = HashSet::from([corner]);
         let curves = HashSet::new();
-        if let Some((id, _)) = self.constraints.iter().find(|(_, c)| uses_removed(*c, &removed, &curves)) {
-            return Err(format!("Constraint {id} names the corner point. Remove it before rounding the corner."));
+        if let Some(&(id, _)) = self.constraints.iter().find(|(_, c)| uses_removed(*c, &removed, &curves)) {
+            // Named as the panel lists it; the candidate sketch is discarded on refusal.
+            self.assign_names()?;
+            let name = self.constraint_name(id).unwrap_or_else(|| format!("Constraint {id}"));
+            return Err(format!("{name} holds the corner. Delete that constraint before rounding the corner."));
         }
 
         let direction = |q: P2| {

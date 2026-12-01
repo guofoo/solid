@@ -232,10 +232,14 @@ fn a_fillet_refuses_an_unusable_radius_a_shared_or_constrained_corner_and_a_non_
         assert!(d.sketch_fillet(s, 2, r).is_err());
         assert_eq!(d.to_json(), before);
     }
-    for constraint in [Fix(2), Distance(2, 3, 10.)] {
+    // The refusal names the constraint as the panel lists it, never by its raw id.
+    for (constraint, name) in [(Fix(2), "Fix: Point 2"), (Distance(2, 3, 10.), "Distance 1 = 10 mm")] {
         let c = d.sketch_constrain(s, constraint).unwrap();
         let before = d.to_json();
-        assert!(d.sketch_fillet(s, 2, 1.).unwrap_err().to_lowercase().contains("constraint"));
+        assert_eq!(
+            d.sketch_fillet(s, 2, 1.).unwrap_err(),
+            format!("{name} holds the corner. Delete that constraint before rounding the corner.")
+        );
         assert_eq!(before, d.to_json());
         d.sketch_unconstrain(s, c);
     }

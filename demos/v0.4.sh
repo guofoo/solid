@@ -523,7 +523,7 @@ press Rectangle
 view_click 0 152
 type_field "$SIZE_FIELD" "20 10"
 key ReturnKey
-expect_status "Added closed outline"
+expect_status "Outline added: 2 horizontal, 2 vertical"
 expect "the sketch" "1 closed outline, area 200 mm2" outlines
 press Pick
 view_click 0 121.6
