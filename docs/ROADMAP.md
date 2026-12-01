@@ -3,9 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-01): v0.1 to v0.5 and v0.7 to v0.9 are done and tagged. v0.10 "Sweep, loft and
-draft" is being built. v0.6 "Exact" waits for the owner's kernel decision. The owner asked the
-architect to pick the order from here (decision N-018).**
+**Status (2026-12-01): v0.1 to v0.5 and v0.7 to v0.10 are done and tagged. v0.6 "Exact" waits for
+the owner's kernel decision. The owner asked the architect to pick the order from here
+(decision N-018).**
 
 ## How this roadmap works
 
@@ -160,18 +160,19 @@ including the cut's cap colour on the frame.
 Demo script: the shelled box and the bracket with its pocket and hole cut by a section plane;
 wireframe and back; the pocket's depth and the shell's wall thickness measured.
 
-## Next
-
 ### v0.10 "Sweep, loft and draft"
 
-Timebox: 1 day. Started on 2026-12-01.
+Timebox: 1 day. Done on 2026-12-01. `demos/v0.10.sh` plays the demo below and checks it.
 
-- Sweep a profile along a path drawn as an open chain of lines and arcs.
-- Loft between profiles on parallel planes.
-- Draft on an extrusion.
+- Path: an open chain of lines and arcs in a sketch. Sweep carries a profile along it, with
+  mitred corners.
+- Loft between profiles on parallel planes, as a smooth ruled surface (square to circle).
+- Draft on an Extrude.
 
 Demo script: a bent handle swept from a circle; a funnel lofted from a square to a circle; a
-tapered boss; change the path and watch the handle follow.
+tapered boss; a dimension of the path changed and the handle following.
+
+## Next
 
 ### v0.6 "Exact": exact geometry and STEP
 
