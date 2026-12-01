@@ -567,10 +567,33 @@ impl Worker {
         // A call that failed or unwound leaves no half-made body: a step's body is kept once
         // it is whole, and the next step or read renews the kernel it left.
         let answer = makepad_jobs::with_current(job.job.clone(), || guarded(stack_size(), &job.cancel, Some(checkpoint), || self.run(&job.steps, &job.want)));
+        self.evict(job.steps.last().map(|s| s.key));
         if GAVE_WAY.with(Cell::take) {
             return Served::GaveWay;
         }
         Served::Answer(answer.map_err(|e| BrepFailure { step: self.failing, lost: match &e { BrepError::Lost { index, .. } => Some(*index), _ => None }, message: e.to_string() }))
+    }
+
+    fn evict(&mut self, answer: Option<Key>) {
+        if self.body_count > KEEP_BODIES {
+            let committed = self.shared.committed().clone();
+            let mut warned = false;
+            while self.body_count > KEEP_BODIES {
+                let oldest = self.bodies.iter()
+                    .filter(|(key, _)| Some(**key) != answer)
+                    .min_by_key(|(key, kept)| (committed.contains(*key), kept.used));
+                let Some((&key, kept)) = oldest else { break };
+                if !warned && committed.contains(&key) {
+                    eprintln!("[brep] the committed build and current answer exceed the {KEEP_BODIES}-body budget; evicting committed steps");
+                    warned = true;
+                }
+                if Rc::strong_count(&kept.body) == 1 {
+                    self.body_count -= 1;
+                }
+                self.bodies.remove(&key);
+                self.shared.held().remove(&key);
+            }
+        }
     }
 
     fn run(&mut self, steps: &[BrepStep], want: &Want) -> Result<Answer, BrepError> {
@@ -635,25 +658,6 @@ impl Worker {
             },
             _ => None,
         };
-        if self.body_count > KEEP_BODIES {
-            let committed = self.shared.committed().clone();
-            let mut warned = false;
-            while self.body_count > KEEP_BODIES {
-                let oldest = self.bodies.iter()
-                    .filter(|(key, _)| *key != &last.key)
-                    .min_by_key(|(key, kept)| (committed.contains(*key), kept.used));
-                let Some((&key, kept)) = oldest else { break };
-                if !warned && committed.contains(&key) {
-                    eprintln!("[brep] the committed build and current answer exceed the {KEEP_BODIES}-body budget; evicting committed steps");
-                    warned = true;
-                }
-                if Rc::strong_count(&kept.body) == 1 {
-                    self.body_count -= 1;
-                }
-                self.bodies.remove(&key);
-                self.shared.held().remove(&key);
-            }
-        }
         let Worker { kernel, bodies, meshes, clock, .. } = self;
         let kept = bodies.get_mut(&last.key).ok_or_else(|| BrepError::Input("a recipe's body is gone".into()))?;
         let meshed = |meshes: &Meshes| meshes.keys().any(|(k, _)| *k == last.key);

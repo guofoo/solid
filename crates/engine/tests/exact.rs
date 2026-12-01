@@ -749,3 +749,21 @@ fn a_tapered_shells_display_encloses_its_measured_material() {
     assert!((enclosed - mesh.volume).abs() < mesh.area * 0.05,
         "triangles enclose {enclosed}, kernel reports {}", mesh.volume);
 }
+
+#[test]
+fn failed_intersections_still_evict_their_cached_inputs() {
+    use makepad_csg_graph::{self as g, BrepEngine, BrepOp, Op};
+    let engine = makepad_csg_brep_model::engine::Engine::default();
+    let mut keys = Vec::new();
+    for i in 0..40 {
+        let mut graph = g::Graph::new();
+        let mut push = |op, inputs| graph.push(Op::Brep { op, inputs }).unwrap();
+        let a = push(BrepOp::Box { size: [10., 2., 1. + i as f64 / 100.] }, vec![]);
+        let b = push(BrepOp::Place { at: [100., 0., 0.], rotate: [0.;3], scale: [1.;3] }, vec![a]);
+        let root = push(BrepOp::Boolean { mode: g::BoolMode::Intersection }, vec![a,b]);
+        keys.extend([graph.node(a).key, graph.node(b).key]);
+        assert!(engine.display_properties(g::eval::brep_steps(&graph, root), &|| false).is_err());
+    }
+    let count = keys.iter().filter(|k| engine.built(&[**k])).count();
+    assert!(count <= 64, "{count} cached bodies");
+}
