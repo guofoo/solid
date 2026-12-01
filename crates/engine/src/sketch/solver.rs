@@ -298,6 +298,9 @@ fn slide_tangent_contacts(trial: &mut cad::System, arc: cad::CircleId, options: 
         guided.constrain(cad::Constraint::PointOnLine(p, guide));
     }
     if !guided.solve(options).converged {
+        if linked.len() > 1 {
+            return Err("The shared radius does not fit the adjoining lines.".to_owned().into());
+        }
         return Ok(false);
     }
     for (far, p) in contacts {
@@ -305,7 +308,8 @@ fn slide_tangent_contacts(trial: &mut cad::System, arc: cad::CircleId, options: 
         let f = trial.at(far);
         let before = trial.at(p);
         let after = guided.at(p);
-        if (before[0] - f[0]) * (after[0] - f[0]) + (before[1] - f[1]) * (after[1] - f[1]) <= 0. {
+        let other = guided.at(far);
+        if (before[0] - f[0]) * (after[0] - other[0]) + (before[1] - f[1]) * (after[1] - other[1]) <= 0. {
             return Err("The fillet outgrew its adjoining line.".to_owned().into());
         }
     }
