@@ -337,3 +337,15 @@ pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: Option<Face
     };
     if closed { Err(BuildError::new("The wall is too thick to leave a cavity. Reduce its thickness.")) } else { Ok(()) }
 }
+
+/// Compare in a local frame so translating a thin shell does not change the result.
+pub(super) fn check_volume(source: &TriMesh, shell: &TriMesh) -> Result<(), BuildError> {
+    let origin = source.bounding_box().min;
+    let volume = |mesh: &TriMesh| mesh.triangles.iter().map(|t| {
+        let [a, b, c] = t.map(|i| mesh.vertices[i as usize] - origin);
+        a.dot((b-a).cross(c-a))
+    }).sum::<f64>() / 6.;
+    let material = volume(shell);
+    if material > 0. && material < volume(source) { return Ok(()); }
+    Err(BuildError::new("The shell must leave a cavity and some material. Reduce its thickness."))
+}

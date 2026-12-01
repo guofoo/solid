@@ -431,6 +431,7 @@ fn lower(
                     let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
                     Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
                 };
+                crate::shell::check_volume(&input, &mesh)?;
                 engine.shells.insert(key, (mesh.clone(), engine.batch));
                 mesh
             };
