@@ -23,6 +23,7 @@ mod object_list;
 mod parts;
 mod patterns;
 use parts::PickedPart;
+mod replacement;
 mod rotate;
 mod sections;
 mod sketch_tools;
@@ -30,6 +31,7 @@ mod sketch_ui;
 use features::{Editor, Feature, SketchCommand};
 use sketch_tools::{Drawing, Effect, SketchTool};
 
+use makepad_widgets::makepad_platform::event::finger::TouchState;
 use makepad_widgets::makepad_platform::thread::SignalToUI;
 use makepad_widgets::*;
 use object_list::ObjectListWidgetRefExt;
@@ -352,7 +354,17 @@ enum Asked {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Discard { New, Open, Close }
+enum Discard { New, Open, Close, Quit }
+
+/// User intent at the boundary shared by raw input, semantic actions and commands.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Interaction { Request(Discard), Canvas, FaceButton, Command, Escape, Key }
+
+impl From<Command> for Interaction {
+    fn from(command: Command) -> Self {
+        if let Command::Discard(kind) = command { Self::Request(kind) } else { Self::Command }
+    }
+}
 
 fn may_discard(pending: &mut Option<Discard>, command: Option<Discard>, modified: bool) -> bool {
     let previous = pending.take();
@@ -420,6 +432,10 @@ struct State {
     disk_version: Option<solid_model::FileVersion>,
     selection: Vec<ItemId>,
     picks: Vec<PickedPart>,
+    /// Changes on an explicit selection, independently of passive topology rebinding.
+    pick_intent: u64,
+    /// Root selections made through a subpart do not request an all-edge modifier.
+    part_owners: std::collections::HashSet<ItemId>,
     editor: Option<Editor>,
     show_marks: bool,
     tool: Tool,
@@ -444,6 +460,7 @@ struct State {
     hole_inputs: HashMap<ItemId, Arc<Mesh>>,
     shown_hole_face: Option<finish::HoleFace>,
     nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
+    sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
     /// Added or duplicated items awaiting their first build and visibility check.
@@ -487,6 +504,7 @@ impl State {
     fn clear_builds(&mut self) {
         self.bodies.clear();
         self.picks.clear();
+        self.part_owners.clear();
         self.clear_measurement();
         self.section = Default::default();
         self.nested_measures.clear();
@@ -531,6 +549,7 @@ impl State {
     fn retain_visible_selection(&mut self) {
         self.selection
             .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
+        self.part_owners.retain(|id| self.selection.contains(id));
         self.picks.retain(|p| self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
     }
 
@@ -560,6 +579,8 @@ impl State {
     }
 
     fn select_all(&mut self) {
+        self.pick_intent += 1;
+        self.part_owners.clear();
         self.selection = self.doc.roots().into_iter().filter(|i| i.visible || !i.is_body()).map(|i| i.id).collect();
     }
 
@@ -573,6 +594,17 @@ impl State {
 
     fn is_modified(&self) -> bool {
         self.editor.as_ref().is_some_and(|e| e.drawing.in_progress()) || self.doc.is_modified()
+    }
+
+    /// Only a repeat can confirm discarding. The canvas and On Face still belong to
+    /// the face picker until a command or Escape takes control.
+    fn begin_interaction(&mut self, input: Interaction) -> bool {
+        if self.confirm_discard.is_some_and(|kind| input != Interaction::Request(kind)) {
+            self.confirm_discard = None;
+            if matches!(self.asked, Some(Asked::OpenSelected(_))) { self.asked = None; }
+        }
+        matches!(input, Interaction::Request(_) | Interaction::Command | Interaction::Escape)
+            && self.end_section_face()
     }
 
     fn command_allowed(&mut self, command: Command) -> bool {
@@ -626,6 +658,8 @@ impl Default for State {
             disk_version: None,
             selection: Vec::new(),
             picks: Vec::new(),
+            pick_intent: 0,
+            part_owners: Default::default(),
             editor: None,
             show_marks: true,
             tool: Tool::Select,
@@ -649,6 +683,7 @@ impl Default for State {
             hole_inputs: HashMap::new(),
             shown_hole_face: None,
             nested_measures: HashMap::new(),
+            sketch_readout: Default::default(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
             added: Vec::new(),
@@ -677,6 +712,12 @@ pub struct App {
     committed_sketches: Vec<solid_viewport::SceneSketch>,
     #[rust]
     sketch_frame: Option<(ItemId, solid_viewport::SketchPlane)>,
+    #[rust]
+    replacements: Option<replacement::Mailbox>,
+    #[rust]
+    builds_waiting_for_release: bool,
+    #[rust]
+    pending_hole_fields: Option<replacement::PendingHoleFields>,
     #[rust]
     waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
 }
@@ -855,7 +896,12 @@ fn build_worker() -> Worker {
     Worker::new(Box::new(MeshEngine::for_command()), Box::new(SignalToUI::set_ui_signal))
 }
 
+#[cfg(test)]
+thread_local! { static VIEW_MESH_BUILDS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+
 fn view_mesh(mesh: &Mesh) -> MeshData {
+    #[cfg(test)]
+    VIEW_MESH_BUILDS.with(|n| n.set(n.get() + 1));
     MeshData {
         positions: mesh.positions.clone(),
         normals: mesh.normals.clone(),
@@ -1025,41 +1071,70 @@ impl App {
         reply: solid_engine::Built,
         finish: fn(&mut State, solid_engine::Built) -> Option<String>,
     ) {
-        let Some(message) = finish(&mut self.s, reply) else { return };
+        let request = self.s.modifier_request;
+        let Some(message) = finish(&mut self.s, reply) else {
+            // A pattern's source reply starts its second worker stage.
+            if self.s.modifier_request == request {
+                self.status(cx, "Command result could not be applied to the requested inputs");
+            }
+            return;
+        };
         self.status(cx, &message);
         self.document_changed(cx);
     }
 
+    fn stale_feature_reply(&mut self, cx: &mut Cx) {
+        self.status(cx, "Feature cancelled because its document or selection changed");
+    }
+
     /// Takes what the worker has finished.
     fn take_built(&mut self, cx: &mut Cx) {
+        // Leave replies in their generation-checked queues until the release actions have run.
+        self.builds_waiting_for_release = cx.fingers.any_areas_captured() || !self.s.accepts_commands();
+        if self.builds_waiting_for_release { return; }
         if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
             let command = self.s.pending_pattern.as_ref().filter(|p| p.current(&self.s))
                 .map(|p| Command::Pattern(p.tool())).or_else(|| self.s.pending_modifier.as_ref()
                     .filter(|p| p.current(&self.s)).map(|p| Command::Finish(p.tool())));
-            let apply = reply.revision == self.s.modifier_request
-                && command.is_some_and(|cmd| self.ready_for_reply(cx, cmd));
-            if apply { self.apply_feature_reply(cx, reply, State::modifier_reply); }
+            if reply.revision != self.s.modifier_request {
+                self.status(cx, "Feature result superseded by a newer command");
+            } else if let Some(cmd) = command {
+                if self.ready_for_reply(cx, cmd) { self.apply_feature_reply(cx, reply, State::modifier_reply); }
+            } else { self.stale_feature_reply(cx); }
         }
         if let Some(reply) = self.s.section_worker.as_ref().and_then(Worker::poll) {
             let command = self.s.pending_sections.as_ref().filter(|p| p.current(&self.s)).map(|p| p.command);
-            let apply = reply.revision == self.s.section_request
-                && command.is_some_and(|cmd| self.ready_for_reply(cx, Command::Sketch(SketchCommand::Sections(cmd))));
-            if apply { self.apply_feature_reply(cx, reply, State::finish_section); }
+            if reply.revision != self.s.section_request {
+                self.status(cx, "Feature result superseded by a newer command");
+            } else if let Some(cmd) = command {
+                if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Sections(cmd))) {
+                    self.apply_feature_reply(cx, reply, State::finish_section);
+                }
+            } else { self.stale_feature_reply(cx); }
         }
         if let Some(reply) = self.s.cut_worker.as_ref().and_then(Worker::poll) {
             let apply = self.s.pending_cut.is_some_and(|(rev, sk, body)| rev == reply.revision &&
-                rev == self.s.doc.revision() && (self.s.selection == [sk, body] || self.s.selection == [body, sk]))
-                && self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Cut)));
-            if apply { self.apply_feature_reply(cx, reply, State::finish_cut); }
+                rev == self.s.doc.revision() && (self.s.selection == [sk, body] || self.s.selection == [body, sk]));
+            if !apply { self.stale_feature_reply(cx); }
+            else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Cut))) {
+                self.apply_feature_reply(cx, reply, State::finish_cut);
+            }
         }
         if let Some(reply) = self.s.revolve_worker.as_ref().and_then(Worker::poll) {
             let apply = self.s.doc.revision() == reply.revision && self.s.editor.is_none()
-                && reply.bodies.first().is_some_and(|(sk, _)| self.s.selection == [*sk])
-                && self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
-            if apply { self.apply_feature_reply(cx, reply, State::finish_revolve); }
+                && reply.bodies.first().is_some_and(|(sk, _)| self.s.selection == [*sk]);
+            if !apply { self.stale_feature_reply(cx); }
+            else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve))) {
+                self.apply_feature_reply(cx, reply, State::finish_revolve);
+            }
         }
+        let had_measure = !matches!(self.s.measurement, measurement::Measurement::Empty);
         let mut failures = Vec::new();
         let mut changed = false;
+        let mut scene_changed = false;
+        while let Some(ready) = self.replacements.as_ref().and_then(|m| m.ready.try_recv().ok()) {
+            scene_changed |= self.publish_replacement(cx, ready, &mut failures);
+        }
         while let Some((built, final_answer)) = self.s.worker.as_ref().and_then(DisplayWorker::poll) {
             let Some(built) = self.s.current_result(built) else { continue };
             let mut ready = Vec::new();
@@ -1073,36 +1148,48 @@ impl App {
             });
             self.ui.solid_viewport(cx, ids!(viewport)).frame_additions(ready);
             for (id, result) in built.bodies {
-                if final_answer { self.s.root_builds.finish(id); }
+                // Validation may already have supplied a current mesh for this recipe.
+                if !final_answer && self.s.bodies.get(&id).is_some_and(|b| b.current) { continue; }
+                if final_answer {
+                    if let Ok(mesh) = &result {
+                        if self.s.bodies.get(&id).is_some_and(|b| b.current && !Arc::ptr_eq(&b.mesh, mesh)) {
+                            self.queue_replacement(cx, id, mesh.clone());
+                            continue;
+                        }
+                    }
+                    self.s.root_builds.finish(id);
+                }
                 failures.extend(self.s.accept_body(id, result));
+                scene_changed = true;
             }
-            self.show_scene(cx);
-            changed = true;
         }
+        if scene_changed { self.show_scene(cx); changed = true; }
         while let Some((built, final_answer)) = self.s.nested_worker.as_ref().and_then(DisplayWorker::poll) {
             if built.revision == self.s.nested_builds.revision {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
                     failures.extend(self.s.accept_measure(id, result));
+                    self.queue_missing_hole_fields(cx, id);
                 }
                 changed = true;
             }
         }
-        if changed {
-            if self.s.shown_hole_face.is_none() {
-                if let Some((id, face)) = self.s.props_item.and_then(|id| Some((id, self.s.hole_face(id)?))) {
-                    let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
-                    let uv = face.coordinates(at);
-                    for (key, field, shown) in &mut self.s.shown_fields {
-                        if let Field::Size(i @ 2..=3) = *field {
-                            let input = self.ui.text_input(cx, &[*key]);
-                            let value = show_number(uv[i - 2]);
-                            if input.text() == *shown { input.set_text(cx, &value); }
-                            *shown = value;
-                        }
-                    }
-                    self.s.shown_hole_face = Some(face);
+        if let Some((id, face)) = self.take_hole_fields() {
+            let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
+            let uv = face.coordinates(at);
+            for (key, field, shown) in &mut self.s.shown_fields {
+                if let Field::Size(i @ 2..=3) = *field {
+                    let input = self.ui.text_input(cx, &[*key]);
+                    let value = show_number(uv[i - 2]);
+                    if input.text() == *shown { input.set_text(cx, &value); }
+                    *shown = value;
                 }
+            }
+            self.s.shown_hole_face = Some(face);
+        }
+        if changed {
+            if had_measure && matches!(self.s.measurement, measurement::Measurement::Empty) {
+                self.refresh_measure_overlay(cx);
             }
             // A worker can finish while someone is typing. Update only its read-only outputs.
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
@@ -1325,6 +1412,9 @@ impl App {
         } else {
             None
         };
+        self.s.pick_intent += 1;
+        if !additive { self.s.part_owners.clear(); }
+        else if let Some(id) = id { self.s.part_owners.remove(&id); }
         let selection = &mut self.s.selection;
         match (id, additive) {
             (Some(id), true) => {
@@ -1373,11 +1463,11 @@ impl App {
 
     // Files.
 
-    fn allow_close(&mut self, cx: &mut Cx) -> bool {
+    fn allow_close(&mut self, cx: &mut Cx, kind: Discard) -> bool {
         if self.s.file.is_none() && self.s.accepts_commands() && cx.key_focus_takes_text() {
             self.commit_fields(cx, None);
         }
-        self.command(cx, Command::Discard(Discard::Close))
+        self.command(cx, Command::Discard(kind))
     }
 
     fn new_document(&mut self, cx: &mut Cx) {
@@ -1578,9 +1668,6 @@ impl App {
         for &(key, field, ref shown) in &self.s.shown_fields {
             let input = self.ui.text_input(cx, &[key]);
             let exit = if let Some(actions) = actions {
-                if input.changed(actions).is_some() {
-                    self.s.confirm_discard = None;
-                }
                 if input.escaped(actions) {
                     FieldExit::Escape
                 } else if let Some((text, _)) = input.returned(actions) {
@@ -1600,21 +1687,47 @@ impl App {
             ended = true;
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-                self.s.confirm_discard = None;
             }
             if let Some(status) = exit.finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
                 message = Some(status);
             }
         }
         if let Some(message) = message {
-            self.s.confirm_discard = None;
             self.status(cx, &message);
             self.document_changed(cx);
         }
         ended
     }
 
+    fn input_interaction(&self, cx: &Cx, event: &Event) -> Option<Interaction> {
+        use Interaction::*;
+        let target = |activates, hit: &dyn Fn(WidgetRef) -> bool| {
+            [(ids!(viewport), Canvas), (ids!(section_on_face), FaceButton),
+             (ids!(new_doc), Request(Discard::New)), (ids!(open_doc), Request(Discard::Open))]
+                .into_iter().find_map(|(id, input)| hit(self.ui.widget(cx, id)).then_some(input))
+                .filter(|input| activates || !matches!(input, Request(_))).unwrap_or(Command)
+        };
+        let at = |p, primary| target(primary, &|w| w.area().rect(cx).contains(p));
+        match event {
+            Event::MouseDown(m) => Some(at(m.abs, m.button.is_primary())),
+            Event::MouseUp(m) => Some(at(m.abs, m.button.is_primary())),
+            Event::TouchUpdate(t) => t.touches.iter().find(|p| matches!(p.state, TouchState::Start | TouchState::Stop))
+                .map(|p| at(p.abs, true)),
+            Event::A11yAction(a) => Some(target(a.action == a11y_tree::Actions::PRESS,
+                &|w| w.widget_uid().0 == cx.a11y.action_owner(a.node).uid())),
+            Event::KeyDown(k) if k.key_code == KeyCode::Escape => Some(Escape),
+            Event::KeyDown(k) if k.key_code == KeyCode::KeyQ && k.modifiers.logo => Some(Request(Discard::Quit)),
+            Event::KeyDown(k) => Some(shortcut(k.key_code, k.modifiers, cx.key_focus_takes_text()).map_or(Key, Into::into)),
+            Event::TextInput(_) => Some(Key),
+            Event::Scroll(_) => Some(Command),
+            Event::MacosMenuCommand(id) if *id == live_id!(quit) => Some(Request(Discard::Quit)),
+            Event::MacosMenuCommand(_) => Some(Command),
+            _ => None,
+        }
+    }
+
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
         let command = match command {
             Command::Tool(Tool::Select) if self.s.editor.is_some() => Command::Sketch(SketchCommand::Tool(SketchTool::Pick)),
             other => other,
@@ -1625,7 +1738,6 @@ impl App {
         }
         self.waiting_for_field = None;
         if self.s.blocks_in_sketch(command) {
-            self.s.confirm_discard = None;
             self.status(cx, "Finish the sketch first");
             return false;
         }
@@ -1637,7 +1749,7 @@ impl App {
                 let what = match kind {
                     Discard::New => "Click New",
                     Discard::Open => "Click Open",
-                    Discard::Close => "Close",
+                    Discard::Close | Discard::Quit => "Close",
                 };
                 self.status(cx, &format!("This document has unsaved changes. {what} again to discard them"));
             }
@@ -1687,7 +1799,7 @@ impl App {
                 Some(Asked::OpenSelected(path)) => self.open_from(cx, path),
                 _ => self.ask_open(cx),
             },
-            Command::Discard(Discard::Close) => {}
+            Command::Discard(Discard::Close | Discard::Quit) => {}
             Command::Save => self.save(cx),
             Command::SaveAs => self.ask_save(cx),
             Command::ExportStl => self.ask_export(cx),
@@ -1920,6 +2032,7 @@ impl MatchEvent for App {
                 ViewportAction::PickPart { body, part, .. } if self.s.section_face_pending() => {
                     self.choose_section_face(cx, Some((body, part)));
                 }
+                ViewportAction::SectionDragBegin => self.s.section.begin_drag(),
                 ViewportAction::SectionMoved { by } => self.move_section(cx, by),
                 ViewportAction::PickPart { body, part, point, .. } if self.s.measuring() => {
                     self.measure_click(cx, measurement::Hit { body, point, part: Some(part) });
@@ -1942,8 +2055,18 @@ impl MatchEvent for App {
                 ViewportAction::RotateBy { axis, degrees } => self.drag_rotate(cx, axis, degrees),
                 ViewportAction::DragEnd => self.drag_end(cx),
                 ViewportAction::Navigated(message) => {
-                    self.s.confirm_discard = None;
                     self.view_status(cx, message);
+                }
+                ViewportAction::SketchPick { at, label, additive } => {
+                    let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, |p| viewport.project_sketch_point(p));
+                    let message = if let Some(label) = label {
+                        self.s.pick_label_with(label as u32, additive, hit).unwrap_or_else(str::to_owned)
+                    } else {
+                        let pick = self.s.editor.as_ref().and_then(|e| self.s.doc.sketch_geometry(e.id)).and_then(|g| hit(&g));
+                        self.s.select_sketch(pick, additive)
+                    };
+                    self.status(cx, &message);
+                    self.document_changed(cx);
                 }
                 ViewportAction::SketchClick {
                     point, reach, additive, snap,
@@ -2026,7 +2149,6 @@ impl MatchEvent for App {
             if let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) {
                 if let solid_model::Kind::Extrude { height, .. } = item.kind {
                     self.s.doc.set_extrude(item.id, height, both);
-                    self.s.confirm_discard = None;
                     self.status(cx, if both { "Extrude on both sides" } else { "Extrude on one side" });
                     self.document_changed(cx);
                 }
@@ -2036,21 +2158,18 @@ impl MatchEvent for App {
             if let Some(id) = self.s.props_item {
                 let message = self.s.shown_hole_face.as_ref().map_or_else(
                     || "The picked face is unavailable".into(), |f| f.place(&mut self.s.doc, id, None));
-                self.s.confirm_discard = None;
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
         }
         if let (Some(id), Some(value)) = (self.s.props_item, self.ui.check_box(cx, ids!(whole_body)).changed(actions)) {
             if self.s.doc.set_whole_body(id, value) {
-                self.s.confirm_discard = None;
                 self.status(cx, if value { "Copying the whole body" } else { "Repeating the feature on its body" });
                 self.document_changed(cx);
             }
         }
         if let (Some(id), Some(keep)) = (self.s.props_item, self.ui.check_box(cx, ids!(keep_original)).changed(actions)) {
             if let Some(message) = patterns::set_keep_original(&mut self.s.doc, id, keep) {
-                self.s.confirm_discard = None;
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
@@ -2124,11 +2243,26 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
+        if self.s.confirm_discard.is_some() || self.s.section_face_pending() {
+            if let Some(input) = self.input_interaction(cx, event) {
+                if self.s.begin_interaction(input) {
+                    self.sync_section(cx);
+                    if input == Interaction::Escape && !cx.key_focus_takes_text() {
+                        self.status(cx, "Section face pick cancelled");
+                        return;
+                    }
+                }
+            }
+        }
         if let Event::KeyDown(key) = event {
             if self.s.file.is_some() {
                 if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
                     self.command(cx, cmd);
                 }
+                return;
+            }
+            if key.key_code == KeyCode::Escape && self.ui.solid_viewport(cx, ids!(viewport)).cancel_section_drag(cx) {
+                self.restore_section_drag(cx);
                 return;
             }
             if key.key_code == KeyCode::Escape && self.s.editor.as_ref().is_some_and(|e| e.drag.is_some()) {
@@ -2137,10 +2271,6 @@ impl AppMain for App {
             }
             let chord = key.key_code == KeyCode::KeyA && (key.modifiers.logo || key.modifiers.control || key.modifiers.alt);
             if !chord && !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code, key.modifiers.alt) {
-                return;
-            }
-            if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.section_face_pending() {
-                self.cancel_section_face(cx);
                 return;
             }
             if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.measuring() {
@@ -2156,22 +2286,27 @@ impl AppMain for App {
             // Remote quit and AppKit both use App. Only the remote command is dispatched
             // as injected input. Makepad exits on an unhandled request; Shutdown drains Save.
             Event::QuitRequested(request) if request.reason == QuitReason::App && cx.injected_by().is_some() => return,
-            Event::QuitRequested(request) if !self.allow_close(cx) => {
+            Event::QuitRequested(request) if !self.allow_close(cx, Discard::Quit) => {
                 request.handle();
                 cx.cancel_quit();
                 return;
             }
             Event::MacosMenuCommand(item) if *item == live_id!(quit) => {
-                if self.allow_close(cx) { cx.quit(); }
+                if self.allow_close(cx, Discard::Quit) { cx.quit(); }
                 return;
             }
             Event::WindowCloseRequested(request)
                 if self.ui.window(cx, ids!(main_window)).window_id() == Some(request.window_id)
-                    && !self.allow_close(cx) => request.accept_close.set(false),
+                    && !self.allow_close(cx, Discard::Close) => request.accept_close.set(false),
             _ => {}
         }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());
+        if self.builds_waiting_for_release && (matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |
+            Event::FingerCancel(_) | Event::WindowLostFocus(_))
+            || matches!(event, Event::Actions(_)) && !cx.fingers.any_areas_captured() && self.s.accepts_commands()) {
+            SignalToUI::set_ui_signal();
+        }
     }
 }
 
@@ -3637,4 +3772,90 @@ fn remote_quit_bypasses_discard_and_shutdown_finishes_the_save() {
     remote_quit(&mut cx);
     tests::wait_for_file(&mut cx, slot.borrow_mut().as_mut().unwrap());
     std::fs::remove_file(path).unwrap();
+}
+
+#[cfg(test)]
+#[test]
+fn an_intervening_key_disarms_every_unsaved_document_warning_even_during_a_face_pick() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    app.s.doc.add(ShapeKind::Box);
+    app.s.toggle_section();
+    for kind in [Discard::New, Discard::Open, Discard::Quit, Discard::Close] {
+        for command in [Command::Tool(Tool::Measure), Command::Section, Command::Sketch(SketchCommand::Tool(SketchTool::Pick))] {
+            assert!(!app.command(&mut cx, Command::Discard(kind)));
+            app.command(&mut cx, command);
+            assert_eq!(app.s.confirm_discard, None);
+        }
+        assert!(!app.command(&mut cx, Command::Discard(kind)));
+        let window_id = app.ui.window(&cx, ids!(main_window)).window_id().unwrap();
+        app.handle_event(&mut cx, &Event::MouseDown(MouseDownEvent {
+            abs: dvec2(1100., 200.), button: MouseButton::PRIMARY, window_id, modifiers: Default::default(),
+            handled: Default::default(), time: 0.,
+        }));
+        assert_eq!(app.s.confirm_discard, None);
+        for key_code in [KeyCode::Escape, KeyCode::KeyB] {
+            assert!(!app.command(&mut cx, Command::Discard(kind)));
+            app.s.section.picking_face = true;
+            app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
+                key_code, modifiers: Default::default(), is_repeat: false, time: 0.,
+            }));
+            assert_eq!(app.s.confirm_discard, None, "{kind:?} after {key_code:?}");
+        }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn the_quit_accelerator_leaves_its_own_warning_armed_for_the_native_quit_request() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    app.s.doc.add(ShapeKind::Box);
+    assert!(!app.command(&mut cx, Command::Discard(Discard::Quit)));
+    app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
+        key_code: KeyCode::KeyQ, modifiers: KeyModifiers { logo: true, ..Default::default() }, is_repeat: false, time: 0.,
+    }));
+    assert_eq!(app.s.confirm_discard, Some(Discard::Quit));
+}
+
+#[cfg(test)]
+#[test]
+fn wheel_navigation_interrupts_a_discard_warning_before_the_next_new() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    app.s.doc.add(ShapeKind::Box);
+    assert!(!app.command(&mut cx, Command::Discard(Discard::New)));
+    let window_id = app.ui.window(&cx, ids!(main_window)).window_id().unwrap();
+    app.handle_event(&mut cx, &Event::Scroll(makepad_widgets::makepad_platform::event::finger::ScrollEvent {
+        window_id, scroll: dvec2(0., 120.), abs: dvec2(640., 400.), modifiers: Default::default(),
+        handled_x: Default::default(), handled_y: Default::default(), is_mouse: true, time: 0., phase: Default::default(),
+    }));
+    assert!(!app.command(&mut cx, Command::Discard(Discard::New)));
+}
+
+#[cfg(test)]
+#[test]
+fn only_the_same_discard_can_confirm_and_only_the_face_picker_keeps_its_canvas_click() {
+    use Interaction::*;
+    let mut s = State::default();
+    for kind in [Discard::New, Discard::Open, Discard::Quit, Discard::Close] {
+        for input in [Canvas, FaceButton, Key, Escape, Command, Request(Discard::New),
+            Request(Discard::Open), Request(Discard::Quit), Request(Discard::Close)] {
+            s.confirm_discard = Some(kind);
+            s.section.picking_face = true;
+            s.begin_interaction(input);
+            assert_eq!(s.confirm_discard.is_some(), input == Request(kind));
+            assert_eq!(s.section.picking_face, matches!(input, Canvas | FaceButton | Key));
+        }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn an_unapplied_cut_reports_its_reason_while_a_pattern_is_pending() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    app.s.selection = vec![id];
+    app.s.start_pattern(patterns::PatternTool::Mirror);
+    assert!(app.s.pending_pattern.is_some());
+    let reply = solid_engine::Built { revision: app.s.doc.revision(), bodies: Vec::new() };
+    app.apply_feature_reply(&mut cx, reply, State::finish_cut);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Command result could not be applied to the requested inputs");
 }

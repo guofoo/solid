@@ -1,0 +1,193 @@
+//! Publish a replacement body, its part identities and its cut in the same UI update.
+use super::*;
+use parts::ReboundPicks;
+use solid_viewport::{math::M34, view::{PartHit, PreparedBody}, Section};
+use std::sync::mpsc;
+
+pub(super) struct Mailbox {
+    send: mpsc::Sender<Replacement>,
+    pub ready: mpsc::Receiver<Replacement>,
+}
+
+pub(super) struct PendingHoleFields {
+    hole: ItemId,
+    source: ItemId,
+    revision: u64,
+    mesh: Arc<Mesh>,
+    ready: mpsc::Receiver<Option<finish::HoleFace>>,
+}
+
+struct Request {
+    revision: u64,
+    id: ItemId,
+    previous: Arc<Mesh>,
+    mesh: Arc<Mesh>,
+    matrix: M34,
+    color: [u8; 3],
+    section: Option<Section>,
+    picks: Vec<PickedPart>,
+    hover: Option<PartHit>,
+}
+
+pub(super) struct Replacement {
+    revision: u64,
+    previous: Arc<Mesh>,
+    mesh: Arc<Mesh>,
+    body: SceneBody,
+    section: Option<Section>,
+    rebound: ReboundPicks,
+    buffers: PreparedBody,
+    hover: Option<PartHit>,
+}
+
+impl Request {
+    fn prepare(self) -> Replacement {
+        let rebound = ReboundPicks::new(self.picks, &self.mesh);
+        let body = SceneBody {
+            id: self.id, matrix: self.matrix, color: self.color, mesh: Arc::new(view_mesh(&self.mesh)),
+        };
+        let hover = self.hover.and_then(|h| parts::rebind(h.part, h.point, h.normal, &self.mesh)
+            .map(|part| PartHit { part, ..h }));
+        let buffers = PreparedBody::new(&body, rebound.after.iter().flatten().copied(), hover, self.section);
+        Replacement { revision: self.revision, previous: self.previous, mesh: self.mesh, body, section: self.section, rebound, buffers, hover: self.hover }
+    }
+}
+
+impl State {
+    pub(super) fn install_body(&mut self, id: ItemId, mesh: Arc<Mesh>, view: Arc<MeshData>, rebound: Option<ReboundPicks>) -> Option<String> {
+        let picks = if let Some(rebound) = rebound { rebound.apply(self, id) } else {
+            self.picks.retain(|p| p.body != id);
+            None
+        };
+        self.bodies.insert(id, BuiltBody { current: true, mesh, view });
+        self.failures.remove(&id);
+        match (picks, self.clear_body_measurement(id)) {
+            (Some(a), Some(b)) => Some(format!("{a}. {b}")),
+            (a, b) => a.or(b),
+        }
+    }
+}
+
+impl App {
+    pub(super) fn queue_missing_hole_fields(&mut self, cx: &Cx, source: ItemId) {
+        if self.s.shown_hole_face.is_some() { return; }
+        let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) else { return };
+        let solid_model::Kind::Hole { source: input, at, .. } = item.kind else { return };
+        if source != input { return; }
+        let Some(mesh) = self.s.hole_inputs.get(&source) else { return };
+        let Some(parent) = self.s.doc.item(source) else { return };
+        let matrix = solid_engine::placement_matrix(parent.position, parent.rotation);
+        let (send, ready) = mpsc::channel();
+        self.pending_hole_fields = Some(PendingHoleFields {
+            hole: item.id, revision: self.s.doc.revision(), source, mesh: mesh.clone(), ready,
+        });
+        let mesh = mesh.clone();
+        self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
+            if send.send(finish::HoleFace::from_input(&mesh, matrix, at)).is_ok() { SignalToUI::set_ui_signal(); }
+        });
+    }
+
+    pub(super) fn take_hole_fields(&mut self) -> Option<(ItemId, finish::HoleFace)> {
+        let pending = self.pending_hole_fields.as_ref()?;
+        let face = pending.ready.try_recv().ok()?;
+        let p = self.pending_hole_fields.take()?;
+        (self.s.props_item == Some(p.hole) && self.s.doc.revision() == p.revision && self.s.shown_hole_face.is_none()
+            && self.s.hole_inputs.get(&p.source).is_some_and(|mesh| Arc::ptr_eq(mesh, &p.mesh)))
+            .then_some((p.hole, face?))
+    }
+
+    pub(super) fn queue_replacement(&mut self, cx: &Cx, id: ItemId, mesh: Arc<Mesh>) {
+        let Some(item) = self.s.doc.item(id) else { return };
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        let request = Request {
+            revision: self.s.root_builds.revision, id,
+            previous: self.s.bodies[&id].mesh.clone(), mesh,
+            matrix: solid_engine::placement_matrix(item.position, item.rotation), color: item.color,
+            hover: viewport.hovered_part(id),
+            section: self.s.view_section(), picks: self.s.picks.iter().copied().filter(|p| p.body == id).collect(),
+        };
+        let mailbox = self.replacements.get_or_insert_with(|| {
+            let (send, ready) = mpsc::channel();
+            Mailbox { send, ready }
+        });
+        let send = mailbox.send.clone();
+        viewport.prepare_replacement(move || {
+            if send.send(request.prepare()).is_ok() { SignalToUI::set_ui_signal(); }
+        });
+    }
+
+    pub(super) fn publish_replacement(&mut self, cx: &mut Cx, ready: Replacement, notices: &mut Vec<String>) -> bool {
+        let id = ready.body.id;
+        if ready.revision != self.s.root_builds.revision
+            || !self.s.bodies.get(&id).is_some_and(|b| b.current && Arc::ptr_eq(&ready.previous, &b.mesh)) {
+            return false;
+        }
+        let Some(item) = self.s.doc.item(id) else { return false };
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        if viewport.hovered_part(id) != ready.hover
+            || solid_engine::placement_matrix(item.position, item.rotation) != ready.body.matrix
+            || self.s.view_section() != ready.section
+            || !self.s.picks.iter().filter(|p| p.body == id).eq(&ready.rebound.before) {
+            self.queue_replacement(cx, id, ready.mesh);
+            return false;
+        }
+        let mut body = ready.body;
+        body.color = item.color;
+        notices.extend(self.s.install_body(id, ready.mesh, body.mesh.clone(), Some(ready.rebound)));
+        viewport.install_replacement(cx, body, ready.buffers);
+        self.s.root_builds.finish(id);
+        true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solid_engine::Engine;
+    use solid_viewport::Part;
+
+    #[test]
+    fn a_replacement_uses_the_picks_and_section_that_are_current_at_publication() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let id = app.s.doc.add(ShapeKind::Box);
+        let solid = app.s.doc.solid_of(id).unwrap();
+        let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+        let exact = MeshEngine::new().build(&solid).unwrap();
+        app.s.accept_body(id, Ok(preview.clone()));
+        app.show_scene(&mut cx);
+        app.toggle_section(&mut cx);
+        app.queue_replacement(&cx, id, exact.clone());
+        let receive = |app: &App| app.replacements.as_ref().unwrap().ready
+            .recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+        let original = receive(&app);
+        let point = preview.edge_info[0].middle;
+        app.s.pick_part(Some(PickedPart { body: id, part: Part::Edge(0), point, normal: [0.; 3] }), false);
+        app.move_section(&mut cx, 1.);
+        let mut notices = Vec::new();
+        assert!(!app.publish_replacement(&mut cx, original, &mut notices));
+        assert!(Arc::ptr_eq(&preview, &app.s.bodies[&id].mesh));
+        let retry = receive(&app);
+        assert_eq!(retry.section, app.s.view_section());
+        assert!(app.publish_replacement(&mut cx, retry, &mut notices));
+        assert!(Arc::ptr_eq(&exact, &app.s.bodies[&id].mesh));
+        assert_eq!(app.s.picks[0].part, Part::Edge(exact.edge_at(point).unwrap()));
+        assert!(notices.is_empty());
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn an_already_validated_body_keeps_its_mesh_when_a_duplicate_preview_arrives() {
+    use solid_engine::Engine;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    let solid = app.s.doc.solid_of(id).unwrap();
+    let validated = MeshEngine::mesh_only().build(&solid).unwrap();
+    app.s.accept_body(id, Ok(validated.clone()));
+    let (send, preview) = mpsc::channel();
+    app.s.worker = Some(DisplayWorker::new(move || { let _ = send.send(()); }));
+    app.document_changed(&mut cx);
+    preview.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+    app.take_built(&mut cx);
+    assert!(Arc::ptr_eq(&validated, &app.s.bodies[&id].mesh), "identical recipe's preview replaced the validated body");
+}

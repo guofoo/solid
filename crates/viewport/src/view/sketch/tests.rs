@@ -755,3 +755,34 @@ fn orbit_keeps_parallel_rays_and_finishing_restores_perspective() {
     assert_eq!(first_origin, second_origin);
     assert_ne!(first_direction, second_direction);
 }
+
+#[test]
+fn zooming_into_an_offset_face_sketch_keeps_its_plane_in_front_of_the_pointer_ray() {
+    let mut s = viewport();
+    let mut plane = planes()[0];
+    plane.origin[2] = 50.;
+    s.enter_sketch(plane);
+    s.camera.target[2] = 0.;
+    s.camera.align_parallel_scale(plane.origin);
+    let center = window(&s, plane.origin);
+    s.camera.zoom(0.01);
+    assert!(s.sketch_plane_hit(center).is_some());
+    assert_eq!(window(&s, plane.origin), center);
+}
+
+#[test]
+fn sketch_pick_preserves_the_release_cursor_and_works_even_when_the_plane_is_edge_on() {
+    let mut s = viewport();
+    s.enter_sketch(planes()[0]);
+    s.point_dragging = true;
+    s.label_picking = true;
+    let at = window(&s, s.sketch.as_ref().unwrap().plane.origin);
+    for view in [StandardView::Front, StandardView::Top] {
+        s.camera.set_standard(view);
+        s.pointer_down(at, true, false, false);
+        let mut actions = vec![];
+        s.pointer_up(at, at, true, true, &mut |a| actions.push(a));
+        assert!(matches!(actions.as_slice(), [ViewportAction::SketchPick { at: p, label: None, additive: false }] if *p == [at.x, at.y]));
+        assert_eq!(s.sketch.as_ref().unwrap().pointer, Some((at, true)));
+    }
+}

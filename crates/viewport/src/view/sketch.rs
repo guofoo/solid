@@ -27,6 +27,8 @@ pub enum SketchLook {
     PickedConstruction,
     /// A guide with overlay depth, so a measurement can pass through a solid.
     OverlayGuide,
+    /// The pick-to-pick guide behind a square measurement.
+    OverlayReference,
 }
 
 /// Points, segments and triangles in the sketch's own world frame, placed by `matrix`.
@@ -96,6 +98,7 @@ impl SketchLook {
     pub(super) fn depth_factor(self, editing: bool) -> f32 {
         match (editing, self) {
             (_, Self::OverlayGuide) | (true, Self::Active | Self::Defined | Self::Guide) => 0.02,
+            (_, Self::OverlayReference) => 0.021,
             (true, Self::Construction) => 0.015,
             (true, Self::Preview | Self::PickedConstruction) => 0.01,
             _ => 1.0,
@@ -114,6 +117,7 @@ impl SketchLook {
             Self::Guide => (vec4(0.60, 0.60, 0.60, 1.0), 1.0, 0.0),
             // A measurement: a colour of its own, read on light faces, dark caps and the sky.
             Self::OverlayGuide => (vec4(0.80, 0.12, 0.50, 1.0), 2.0, 0.0),
+            Self::OverlayReference => (vec4(0.80, 0.12, 0.50, 0.45), 1.0, 0.0),
             Self::Idle => (vec4(0.36, 0.45, 0.55, 1.0), 1.4, 0.10),
             Self::Active => (vec4(0.10, 0.41, 0.91, 1.0), 2.0, 0.23),
             Self::Preview | Self::PickedConstruction => (vec4(0.97, 0.43, 0.08, 1.0), 2.4, 0.0),
@@ -180,6 +184,12 @@ impl SolidViewportRef {
             }
         }
     }
+    /// Project a sketch point into window layout coordinates, including after orbiting edge-on.
+    pub fn project_sketch_point(&self, point: [f64; 2]) -> Option<[f64; 2]> {
+        let view = self.borrow()?;
+        view.state.to_window(view.state.sketch.as_ref()?.plane.world(point))
+    }
+
     /// Plane-local pointer before grid or point snapping, for measuring a Pick click's reach.
     pub fn unsnapped_sketch_pointer(&self) -> Option<[f64; 2]> {
         self.borrow()?.state.unsnapped_sketch_pointer()
@@ -339,14 +349,18 @@ impl State {
 }
 
 pub(super) fn fill_geometry(cx: &mut Cx, positions: impl Iterator<Item = [f32; 3]>, indices: Vec<u32>) -> Geometry {
+    let g = Geometry::new(cx);
+    g.update(cx, indices, fill_vertices(positions));
+    g
+}
+
+pub(super) fn fill_vertices(positions: impl Iterator<Item = [f32; 3]>) -> Vec<f32> {
     // The fill uses IcoVertex like the edge shader. Only pos.xyz is read.
     let mut vertices = Vec::with_capacity(positions.size_hint().0 * 8);
     for p in positions {
         vertices.extend_from_slice(&[p[0], p[1], p[2], 1.0, 0.0, 0.0, 0.0, 0.0]);
     }
-    let g = Geometry::new(cx);
-    g.update(cx, indices, vertices);
-    g
+    vertices
 }
 
 pub(super) fn cross_color(snap: Snap) -> Vec4f {

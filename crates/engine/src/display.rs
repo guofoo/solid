@@ -307,6 +307,7 @@ impl Mesh {
             let alignment = self.face_info[face as usize].normal.map_or(0., |n| dot(n, normal));
             (dot(d, d), alignment, face)
         }).min_by(|a, b| a.0.total_cmp(&b.0).then_with(|| b.1.total_cmp(&a.1)))
+            .filter(|(distance2, _, _)| self.within_rebind_tolerance(*distance2))
             .map(|(_, _, face)| face)
     }
 
@@ -317,10 +318,14 @@ impl Mesh {
             let d = sub(nearest, point);
             (dot(d, d), id)
         }).min_by(|a, b| a.0.total_cmp(&b.0))?;
+        self.within_rebind_tolerance(distance2).then_some(edge)
+    }
+
+    fn within_rebind_tolerance(&self, distance2: f64) -> bool {
         // The preview samples circles at five degrees. Allow its chord error and the
         // trim tessellation's 0.05 mm chord when matching a point across that swap.
         let span = (0..3).map(|i| f64::from(self.max[i]) - f64::from(self.min[i])).fold(0., f64::max);
         let tolerance = 0.05 + span * (1. - 2.5_f64.to_radians().cos());
-        (distance2 <= tolerance * tolerance).then_some(edge)
+        distance2 <= tolerance * tolerance
     }
 }

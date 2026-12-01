@@ -40,6 +40,24 @@ impl SketchGeometry {
         parents.keys().map(|&id| (id, root(id, &parents))).collect()
     }
 
+    /// For each dimension at a shared corner, which lines must be reversed to point away
+    /// from that corner. Only curve endpoints and Coincident relations affect this map.
+    pub fn angle_guide_reversals(&self) -> std::collections::HashMap<(CurveId, CurveId), [bool; 2]> {
+        use std::collections::HashMap;
+        let roots = self.coincident_ids();
+        let root = |p| roots.get(&p).copied().unwrap_or(p);
+        let ends: HashMap<_, _> = self.curves.iter().filter_map(|(k, c)| {
+            let (p, q) = c.ends()?;
+            Some((*k, (root(p), root(q))))
+        }).collect();
+        self.constraints.iter().filter_map(|(_, c)| {
+            let super::Constraint::Angle(a, b, _) = *c else { return None };
+            let (&(p, q), &(r, s)) = (ends.get(&a)?, ends.get(&b)?);
+            corner_offset((p, q), (r, s))?;
+            Some(((a, b), [q == r || q == s, s == p || s == q]))
+        }).collect()
+    }
+
     pub fn corner_angle_offset(&self, a: CurveId, b: CurveId) -> Option<f64> {
         let (l, m) = (self.curve(a).ok()?.ends()?, self.curve(b).ok()?.ends()?);
         if let Some(offset) = corner_offset(l, m) { return Some(offset); }

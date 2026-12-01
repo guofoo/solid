@@ -54,8 +54,7 @@ impl Modifier {
 pub(super) struct PendingModifier {
     revision: u64,
     body: ItemId,
-    selection: Vec<ItemId>,
-    picks: Vec<PickedPart>,
+    pick_intent: u64,
     modifier: Modifier,
 }
 
@@ -68,8 +67,7 @@ impl PendingModifier {
     }
     pub(super) fn current(&self, s: &State) -> bool {
         self.revision == s.doc.revision()
-            && self.selection == s.selection
-            && self.picks == s.picks
+            && self.pick_intent == s.pick_intent
             && s.editor.is_none()
     }
 }
@@ -199,7 +197,7 @@ impl State {
         let need = "Pick edges on one body, or select the body for all sharp edges. Choose a body that is not part of another";
         let body = match (self.picks.first(), self.selection.as_slice()) {
             (Some(p), _) => p.body,
-            (None, [body]) => *body,
+            (None, [body]) if !self.part_owners.contains(body) => *body,
             _ => return Err(need.into()),
         };
         if self.doc.parent_of(body).is_some() || !self.doc.item(body).is_some_and(|i| i.is_body()) {
@@ -242,8 +240,7 @@ impl State {
         self.pending_modifier = Some(PendingModifier {
             revision: self.doc.revision(),
             body,
-            selection: self.selection.clone(),
-            picks: self.picks.clone(),
+            pick_intent: self.pick_intent,
             modifier,
         });
         Ok(Job { revision: self.modifier_request, bodies: vec![(body, solid)] })

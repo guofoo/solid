@@ -15,9 +15,11 @@ mod labels;
 pub use labels::{LabelLook, SceneLabel};
 mod section;
 pub use section::{Display, Section};
+mod replacement;
+pub use replacement::PreparedBody;
 mod parts;
-pub use parts::Part;
-use parts::{PartHit, PartOverlay};
+pub use parts::{Part, PartHit};
+use parts::PartOverlay;
 mod sketch;
 pub use sketch::{SceneSketch, SketchLook, SketchPlane, Snap};
 use sketch::{DragPoint, SketchMode, ShownSketch};
@@ -62,7 +64,11 @@ script_mod! {
             let s = self.tune.x
             let parallel = (self.draw_pass.camera_projection * vec4(0.0, 0.0, 0.0, 1.0)).w
             let xy_scale = s + (1.0 - s) * parallel
-            self.vertex_pos = self.draw_pass.camera_projection * vec4(view_pos.xy * xy_scale, view_pos.z * s, 1.0)
+            let clip = self.draw_pass.camera_projection * vec4(view_pos.xy * xy_scale, view_pos.z * s, 1.0)
+            self.vertex_pos = clip
+            if self.tune.w > 0.0 {
+                self.vertex_pos = vec4(clip.xy, (clip.z + self.tune.w * clip.w) * 0.001, clip.w)
+            }
         }
 
         pixel: fn() {
@@ -113,6 +119,7 @@ script_mod! {
 
         v_section: varying(float)
         v_dash: varying(float)
+        v_across: varying(vec2f)
 
         vertex: fn() {
             let s = self.params.y
@@ -165,15 +172,22 @@ script_mod! {
                 }
             } else { self.v_dash = 0.0 }
             // The line's normal on screen, one pixel being 2 / size in clip space.
-            let ox = 0.0 - dy / len * side * self.params.x / self.params.z * kh
-            let oy = dx / len * side * self.params.x / self.params.w * kh
+            let width = self.params.x + self.fringe
+            // Divide the interpolated pair to recover a screen-linear pixel distance.
+            self.v_across = vec2(side * width * 0.5 * kh, kh)
+            let ox = 0.0 - dy / len * side * width / self.params.z * kh
+            let oy = dx / len * side * width / self.params.w * kh
             self.vertex_pos = vec4(here.x + ox, here.y + oy, here.z * self.depth_factor, here.w)
         }
 
         pixel: fn() {
             if self.v_section > 0.0 { discard() }
             if self.dash_period > 0.0 && fract(self.v_dash) > 0.68 { discard() }
-            return vec4(self.color.xyz * self.color.w, self.color.w)
+            let coverage = if self.fringe > 0.0 {
+                clamp((self.params.x + 1.0) * 0.5 - abs(self.v_across.x / self.v_across.y), 0.0, 1.0)
+            } else { 1.0 }
+            let alpha = self.color.w * coverage
+            return vec4(self.color.xyz * alpha, alpha)
         }
 
         fragment: fn() {
@@ -192,6 +206,7 @@ script_mod! {
             depth_write: false
             vertex: fn() {
                 self.v_dash = 0.0
+                self.v_across = vec2(0.0, 1.0)
                 self.v_section = dot(self.clip_plane, vec4(self.geom.pos.xyz, 1.0))
                 let world = self.model * vec4(self.geom.pos.x, self.geom.pos.y, self.geom.pos.z, 1.0)
                 let pos = self.draw_pass.camera_view * world
@@ -268,6 +283,8 @@ pub enum ViewportAction {
     PickSurface { body: u64, point: [f64; 3] },
     /// A hover in plane coordinates (mm). Reach is eight layout points measured in the plane.
     SketchHover { point: [f64; 2], snap: Snap, reach: f64 },
+    /// A sketch Pick in layout points, including any label plate under the release.
+    SketchPick { at: [f64; 2], label: Option<u64>, additive: bool },
     /// A primary click with the same mapping as hover. Shift at press sets `additive`.
     SketchClick { point: [f64; 2], snap: Snap, reach: f64, additive: bool },
     /// A label click, with unsnapped coordinates and pick reach when a sketch plane is under the pointer.
@@ -284,6 +301,8 @@ pub enum ViewportAction {
     MoveBy { delta: [f64; 3] },
     /// Turn the selection by this much in all about the world axis `axis` (0 X, 1 Y, 2 Z).
     RotateBy { axis: usize, degrees: f64 },
+    /// The section arrow was pressed. The app can remember its exact starting offset.
+    SectionDragBegin,
     /// Incremental section offset along the visible section arrow, in millimetres.
     SectionMoved { by: f64 },
     Navigated(&'static str),
@@ -332,6 +351,8 @@ pub struct DrawSolidEdge {
     depth_factor: f32,
     #[live]
     dash_period: f32,
+    #[live]
+    fringe: f32,
     #[live]
     clip_plane: Vec4f,
 }
@@ -386,6 +407,8 @@ struct State {
     camera: OrbitCamera,
     section: Option<Section>,
     section_center: Option<V3>,
+    section_scene: Arc<[SceneBody]>,
+    section_worker: Option<section::SectionWorker>,
     sections: std::collections::HashMap<u64, section::BodySection>,
     display: Display,
     sketch: Option<SketchMode>,
@@ -404,6 +427,7 @@ struct State {
     part_picking: bool,
     face_only_picking: bool,
     hover_part: Option<(u64, Part)>,
+    hover_hit: Option<PartHit>,
     pressed_part: Option<PartHit>,
     surface_picking: bool,
     picked_parts: Vec<(u64, Part)>,
@@ -479,6 +503,10 @@ pub struct SolidViewport {
 const AXIS_COLORS: [[f32; 3]; 3] = [[0.86, 0.22, 0.20], [0.22, 0.66, 0.26], [0.20, 0.42, 0.90]];
 const SELECT_COLOR: [f32; 3] = [0.16, 0.47, 0.96];
 const HANDLE_DEPTH_SCALE: f32 = 0.06;
+
+#[derive(Clone, Copy)]
+enum HandleLayer { Section, Object }
+const HANDLE_LAYERS: [HandleLayer; 2] = [HandleLayer::Section, HandleLayer::Object];
 /// A handle's length as a share of the view's height.
 const HANDLE_SIZE: f64 = 0.17;
 /// How near the pointer must be to a handle to grab it, layout points.
@@ -531,17 +559,34 @@ impl ScriptHook for SolidViewport {
 
 /// The buffers of a body's faces: position (w = 1) and normal (w = 0) per vertex.
 fn face_geometry(cx: &mut Cx, mesh: &MeshData) -> Geometry {
+    upload_buffers(cx, face_buffers(mesh))
+}
+
+type Buffers = (Vec<u32>, Vec<f32>);
+
+fn face_buffers(mesh: &MeshData) -> Buffers {
     let mut vertices = Vec::with_capacity(mesh.positions.len() * 8);
     for (p, n) in mesh.positions.iter().zip(&mesh.normals) {
         vertices.extend_from_slice(&[p[0], p[1], p[2], 1.0, n[0], n[1], n[2], 0.0]);
     }
+    (mesh.indices.clone(), vertices)
+}
+
+fn upload_buffers(cx: &mut Cx, (indices, vertices): Buffers) -> Geometry {
     let geometry = Geometry::new(cx);
-    geometry.update(cx, mesh.indices.clone(), vertices);
+    geometry.update(cx, indices, vertices);
     geometry
 }
 
 /// The buffers of line segments: a quad per segment, see the edge shader.
 fn line_geometry(cx: &mut Cx, segments: &[[[f32; 3]; 2]]) -> Geometry {
+    let (indices, vertices) = line_buffers(segments);
+    let geometry = Geometry::new(cx);
+    geometry.update(cx, indices, vertices);
+    geometry
+}
+
+fn line_buffers(segments: &[[[f32; 3]; 2]]) -> (Vec<u32>, Vec<f32>) {
     let mut vertices = Vec::with_capacity(segments.len() * 32);
     let mut indices = Vec::with_capacity(segments.len() * 6);
     for [a, b] in segments {
@@ -551,9 +596,7 @@ fn line_geometry(cx: &mut Cx, segments: &[[[f32; 3]; 2]]) -> Geometry {
         }
         indices.extend_from_slice(&[first, first + 1, first + 2, first + 2, first + 1, first + 3]);
     }
-    let geometry = Geometry::new(cx);
-    geometry.update(cx, indices, vertices);
-    geometry
+    (indices, vertices)
 }
 
 /// The ground grid's lines every `step` out to `extent`. The lines through the origin are left to
@@ -885,9 +928,11 @@ impl State {
     /// The handle under the pointer, if the tool shows handles.
     fn handle_at(&self, abs: Vec2d) -> Option<Handle> {
         if self.face_only_picking { return None; }
-        if self.section_handle_at(abs) { return Some(Handle::Section); }
-        if self.tool == Tool::Select { return None; }
-        self.handle_at_pivot(abs, self.pivot()?)
+        HANDLE_LAYERS.iter().rev().find_map(|layer| match layer {
+            HandleLayer::Object if self.tool != Tool::Select => self.handle_at_pivot(abs, self.pivot()?),
+            HandleLayer::Section if self.section_handle_at(abs) => Some(Handle::Section),
+            _ => None,
+        })
     }
 
     fn handle_at_pivot(&self, abs: Vec2d, pivot: V3) -> Option<Handle> {
@@ -1035,6 +1080,16 @@ impl State {
             self.pointer_move(start, abs, free, emit);
         }
         let drag = std::mem::take(&mut self.drag);
+        if let Drag::SketchPressed { primary: true, shift, .. } = drag {
+            if is_over && self.label_picking && self.point_dragging {
+                let label = self.label_at(abs);
+                if label.is_none() {
+                    if let Some(mode) = &mut self.sketch { mode.pointer = Some((abs, free)); }
+                }
+                emit(ViewportAction::SketchPick { at: [abs.x, abs.y], label, additive: shift });
+                return;
+            }
+        }
         if let Drag::Pressed { primary: true, shift, .. } | Drag::SketchPressed { primary: true, shift, .. } = drag {
             if let Some(id) = self.label_at(abs).filter(|_| is_over && self.label_picking) {
                 self.pressed_part = None;
@@ -1354,6 +1409,7 @@ impl SolidViewport {
         // The ground: grid and axes, see-through, after the bodies so that they blend over them.
         let grid_matrix = s.sketch.as_ref().map_or(IDENTITY, |mode| mode.plane.grid_matrix());
         self.draw_grid.model = to_mat4(&grid_matrix);
+        self.draw_grid.fringe = 1.0;
         self.draw_grid.params = vec4(px, 1.0, w, h);
         if let Some(g) = &s.grid_minor {
             self.draw_grid.color = vec4(0.25, 0.30, 0.38, 0.10);
@@ -1417,6 +1473,7 @@ impl SolidViewport {
                 if let Some(hit) = s.sketch_hit(abs, alt) {
                     self.draw_grid.depth_factor = 0.005;
                     self.draw_grid.model = to_mat4(&s.cross_matrix(mode.plane.world(hit.point)));
+                    self.draw_grid.fringe = 0.0;
                     self.draw_grid.params = vec4(2.0 * px, 0.996, w, h);
                     self.draw_grid.color = sketch::cross_color(hit.snap);
                     self.draw_grid.draw(cx, mesh);
@@ -1425,7 +1482,16 @@ impl SolidViewport {
             return;
         }
 
-        self.draw_section_handle(cx);
+        for (index, layer) in HANDLE_LAYERS.into_iter().enumerate() {
+            let depth_band = (HANDLE_LAYERS.len() - index) as f32;
+            match layer {
+                HandleLayer::Section => self.draw_section_handle(cx, depth_band),
+                HandleLayer::Object => self.draw_object_handles(cx, depth_band),
+            }
+        }
+    }
+
+    fn draw_object_handles(&mut self, cx: &mut Cx2d, depth_band: f32) {
         let s = &self.state;
         // The handles of the active tool, in front of everything.
         if s.face_only_picking { return; }
@@ -1453,7 +1519,7 @@ impl SolidViewport {
             self.draw_body.model = to_mat4(&handle_matrix(i, pivot, size));
             self.draw_body.color = vec4(c[0], c[1], c[2], 1.0);
             self.draw_body.tint = if lit { vec4(1.0, 0.82, 0.18, 1.0) } else { vec4(c[0], c[1], c[2], 0.82) };
-            self.draw_body.tune = vec4(HANDLE_DEPTH_SCALE, 0.0, 0.0, 0.0);
+            self.draw_body.tune = vec4(HANDLE_DEPTH_SCALE, 0.0, 0.0, depth_band);
             self.draw_body.draw(cx, mesh);
         }
     }
@@ -1523,6 +1589,7 @@ impl Widget for SolidViewport {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event, _scope: &mut Scope) {
+        if matches!(event, Event::Signal) && self.state.receive_section(cx) { self.area.redraw(cx); }
         let uid = self.uid;
         match event.hits(cx, self.area) {
             Hit::FingerHoverIn(fe) | Hit::FingerHoverOver(fe) => {
@@ -1558,6 +1625,9 @@ impl Widget for SolidViewport {
                 // The middle button orbits like the primary one; any other button pans.
                 let pan = !primary && !button.is_some_and(|b| b.is_middle());
                 self.state.pointer_down(fe.abs, primary, fe.modifiers.shift, pan);
+                if matches!(self.state.drag, Drag::Pressed { handle: Some(Handle::Section), .. }) {
+                    cx.widget_action(uid, ViewportAction::SectionDragBegin);
+                }
                 if self.in_sketch() { self.area.redraw(cx); }
             }
             Hit::FingerMove(fe) => {
@@ -1597,6 +1667,16 @@ impl SolidViewportRef {
                 inner.state.surface_picking = on;
             }
         }
+    }
+
+    /// Consume a held section arrow, including a press still below the drag threshold.
+    pub fn cancel_section_drag(&self, cx: &mut Cx) -> bool {
+        let Some(mut inner) = self.borrow_mut() else { return false };
+        if !matches!(inner.state.drag, Drag::Pressed { handle: Some(Handle::Section), .. } | Drag::MoveSection { .. }) {
+            return false;
+        }
+        inner.end_press(cx);
+        true
     }
 
     pub fn end_press(&self, cx: &mut Cx) {
