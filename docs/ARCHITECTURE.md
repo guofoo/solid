@@ -32,11 +32,9 @@ solids (box, cylinder, extrude, cut, fillet, shell, ...)
 
 This is the one decision that keeps the kernel replaceable.
 
-- **First backend: mesh.** Makepad's `makepad-csg-graph` evaluates a graph of solid operations to
-  triangle meshes and caches each node by its hash, so an edit rebuilds only what changed.
-  Tested on Makepad `1af3f268f`: box minus cylinder 3 ms, fillet 25 ms, shell 260 ms, extrude under 1 ms.
-- **Later backend: exact B-rep.** `makepad-csg-graph` has a plug-in point for an exact engine
-  (`BrepEngine`). What goes there is decision N-004.
+**Exact evaluation.** The engine first translates the whole feature tree to Makepad’s B-rep graph. A dedicated worker reserves a 1 GiB stack. Each display triangle carries its exact face ID. The body supplies sharp boundary curves, bounds and mass properties. Whole spheres and tori use closed-form integrals of their exact surfaces. Untrimmed balls, round bars, pointed cones and tori use a regular display grid. The existing point and normal picks use those faces and sharp edges. Unsupported, invalid or panicking evaluations retry the whole tree with the original mesh evaluator. Each returned mesh records its backend in `Mesh::exact`. Set `SOLID_ENGINE=mesh` to force the original evaluator, or `SOLID_ENGINE_TRACE=1` to log the backend, triangle count, volume and build time.
+
+**Vendored source.** `vendor/csg_brep` and `vendor/csg_brep_model` contain the kernel and modeling facade restored from Makepad revision `2b8b9e267` by the N-035 trial. The kernel carries its LICENSE, NOTICE and ATTRIBUTION.md. The first vendor commit preserves the trial’s facade compatibility repair. Only the engine depends on the facade. Both crates are excluded from workspace membership. Run their suites explicitly from the repository root with `CARGO_BUILD_JOBS=5 cargo test --release --offline -p makepad-csg-brep -p makepad-csg-brep-model -- --test-threads=1`.
 
 Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
 

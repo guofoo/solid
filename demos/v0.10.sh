@@ -473,6 +473,7 @@ V_HANDLE=699.284
 V_HANDLE30=824.788
 V_FUNNEL=7922.145
 V_BOSS=5247.895
+if [ "${SOLID_ENGINE:-}" = mesh ]; then V_BOSS=5240.312; fi
 V_ALL=$(awk -v a="$V_HANDLE30" -v b="$V_FUNNEL" -v c="$V_BOSS" 'BEGIN { printf "%.3f", a + b + c }')
 PATH_ROWS="Horizontal: Line 1, Vertical: Line 2, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Fix: Point 1"
 PATH_DIMS="Fix: Point 3, Length 1 = 20 mm"

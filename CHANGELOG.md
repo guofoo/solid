@@ -2,6 +2,20 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.6 Exact (release candidate, 2026-12-01)
+
+A cylinder of radius 3 mm and height 20 mm now builds to 565.487 mm³. Rounding all twelve edges of a 20 × 12 × 16 mm box at 1 mm gives 3800.136 mm³. A 1 mm shell with its top open leaves 1068 mm³. The cylinder wall is a single selectable face with two rims. Shaded Edges leaves smooth joins clear.
+
+- A circular cutout crossing the side of a rectangular sketch now extrudes. A drafted circular boss uses a true frustum. Nested sketch contours preserve holes and islands.
+- Supported features use the exact kernel. An unsupported feature or a kernel error sends its whole body through the previous engine. Set `SOLID_ENGINE=mesh` to use the previous engine for every body. Both paths read the same files.
+
+**Known problems**
+
+- The properties panel rounds volumes to whole mm³. It displays 565 for the cylinder on both engines. Four existing tests in the app and model still expect facet-based readings.
+- A hole that just touches its plate from the inside still produces a zero-thickness line. The exact boolean refuses the open result. A hole that crosses the side produces a closed notch.
+- Editing the bracket, flange and plate can take noticeably longer on the exact worker. General mitred sweeps, mixed-section lofts, noncircular drafts and shells of complex bodies still use the previous engine.
+- Picks are still saved as points. A large edit can move a finish to a different edge. A kernel operation without a cancellation checkpoint can keep using a thread after its caller times out.
+
 ## v0.10.6: outlines that touch (2026-12-01)
 
 The first thing on the by-hand sessions' list of what still trips people: outlines that only
