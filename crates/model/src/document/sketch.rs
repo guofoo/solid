@@ -11,6 +11,7 @@ mod sections;
 mod fillet;
 mod loops;
 mod names;
+mod relations;
 pub use drawing::{DrawRelation, LooseCurve, SketchPoint};
 
 /// Identifies an outline within its sketch. Address outlines by (ItemId, OutlineId).
@@ -138,6 +139,12 @@ impl Sketch {
             _ => None,
         };
         let held: Vec<_> = self.points.iter().map(|&(p, _)| p).filter(|p| !moving.contains(p)).collect();
+        if let Some(SketchEdit::Relations(added)) = edit {
+            if let Some((trial, profile)) = self.try_relation_sizes(added, first[2], &held) {
+                *self = trial;
+                return Ok(profile);
+            }
+        }
         // Validate the profile on the candidate too. A rejected trial must not change
         // even a stored arc through-point used by the subsequent free solve.
         for points in [&held[..], rectangle_start.as_slice()] {
@@ -344,6 +351,12 @@ impl Document {
     /// The current outlines, in drawing order and in sketch coordinates.
     pub fn profile_of(&self, sketch: ItemId) -> Option<Profile> {
         Some(self.sketch(sketch)?.profile())
+    }
+
+    /// Advisory profile check for the status after an edit. An overlapping outline stays editable.
+    pub fn sketch_buildable(&self, sketch: ItemId) -> Result<(), String> {
+        self.profile_of(sketch).ok_or("The selected item is not a sketch.")?
+            .check_buildable_outlines().map_err(|e| e.message)
     }
 
     /// Detached geometry for solving a preview on a worker.
