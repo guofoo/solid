@@ -3,9 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-01): v0.1 to v0.5 and v0.7 to v0.13 are done and tagged, with fix releases up to
-v0.12.1. The "first feedback" list is done. In work: v0.6 "Exact", on the kernel the owner
-approved.**
+**Status (2026-12-01): v0.1 to v0.13 are done and tagged, with fix releases up to v0.12.1. v0.6
+"Exact" was the last to land, on the kernel the owner approved. Next: a fix release from the
+latest review and by-hand session, then lasting names for faces and edges.**
 
 ## How this roadmap works
 
@@ -206,31 +206,50 @@ still passes.
 - Every toolbar button has an icon over its name: 31 from the old project's set, 39 drawn to
   match. The toolbar keeps its height.
 
-## Next
-
-The "first feedback" list (what two engineers looked for and did not find when they used v0.10
-by hand as a SolidWorks user would), approved by the owner and cut into small versions
-(decision N-036). v0.6 is built beside them.
-
 ### v0.6 "Exact": exact geometry
 
-Timebox: 1 day. The kernel Makepad removed, restored behind the modeling interface (decision
-N-035).
+Timebox: 1 day. Done on 2026-12-01, after v0.13: it waited for the owner's kernel decision
+(N-035). `demos/v0.6.sh` plays the demo below and checks it.
 
-- Curved faces are true curves: volumes, areas and centres of mass are exact.
-- Fillets, chamfers and shells are the kernel's, on true edges and faces.
-- A hole that touches its plate's edge extrudes.
-- Nothing in the user interface changes, and every earlier demo keeps working. A body the
-  kernel cannot build is still built by the mesh engine.
-- Then, as v0.6.1: faces and edges get lasting names, so a fillet stays on its edge after a
-  large edit below it (today it can jump, decision N-019).
+- The kernel Makepad removed, restored in `vendor/` behind the modeling interface.
+- Curved faces are true faces: volumes, areas and centres of mass are exact and shown to
+  three decimals.
+- After an edit the triangle preview shows first, as fast as before, and the exact body
+  replaces it when the document has been quiet for a moment (decision N-040).
+- A hole that crosses its plate's edge extrudes.
+- A body the kernel cannot build stays as the triangle engine built it.
 
 Demo script: a cylinder's volume to six digits; a box with every edge rounded; a shelled box; a
-plate with a hole on its edge; the README tour's part edited with its fillet staying put.
+plate with a hole on its edge; the four samples; a closed STL from an exact body; the old
+engine forced by a switch.
+
+## Next
+
+### A fix release
+
+What the fifth independent review (nineteen confirmed faults in v0.11 to v0.12.1) and the
+by-hand session on v0.13 found. First among them: a dimensioned rectangle cannot have its
+corners rounded, and a rounded one cannot have its radius changed once a side is dimensioned.
+
+### v0.14 "Names": faces and edges keep their identity
+
+Timebox: 1 day. Planned as v0.6.1; it gets a number of its own.
+
+- A fillet, chamfer, shell or hole remembers the face or edge it was put on by what made it
+  (which feature, which side), not by a point (decision N-019). After a large edit below, it
+  stays on its edge, or says plainly that the edge is gone.
+- A sketch on a face follows the face.
+
+Demo script: the README tour's part edited with its fillet staying put; a hole that follows
+its face when the plate is resized; an edge that disappears, named in a message.
 
 ### Then
 
 - **"Exchange"**: STEP export with our own writer, then import. No candidate kernel has it.
+- From the by-hand session on v0.13, in the order people will ask: a boss that merges into
+  the body it is sketched on without a Shift-click; the standard views without perspective;
+  a pattern's direction picked from an edge; projecting a body's edges into a sketch; units
+  and arithmetic in fields ("12mm", "3+4").
 
 ## Later (pulled in by demand, order not fixed)
 
