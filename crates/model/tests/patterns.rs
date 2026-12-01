@@ -236,7 +236,7 @@ fn a_rotated_source_stays_put_and_its_copies_move_along_world_x() {
     assert_eq!(doc.inputs_of(row), vec![&original]);
     assert_eq!(doc.roots()[0].id, row);
     let item = doc.item(row).unwrap();
-    assert_eq!(item.name, "Pattern 1");
+    assert_eq!(item.name, "Linear Pattern 1");
     assert_eq!((item.position, item.rotation), ([0.; 3], [0.; 3]));
     assert_eq!((item.color, item.visible), ([1, 2, 3], false));
     assert_eq!(doc.volume_of(row), None);
@@ -372,7 +372,7 @@ fn removing_and_duplicating_patterns_and_mirrors_operates_on_the_whole_tree() {
     let copied_source = doc.inputs_of(copied_row.id)[0];
     assert_eq!(doc.item(copy).unwrap().name, "Mirror 1 copy");
     assert_eq!(doc.item(copy).unwrap().position, [20., 0., 20.]);
-    assert_eq!(copied_row.name, "Pattern 2");
+    assert_eq!(copied_row.name, "Linear Pattern 2");
     assert_ne!(copied_source.id, source);
     assert_eq!(copied_source.kind, doc.item(source).unwrap().kind);
     near(mesh(&doc, copy).volume, mesh(&doc, mirror).volume, 1e-6);
@@ -651,4 +651,17 @@ fn document_copy_budget_checks_creation_inner_edits_duplicates_and_open() {
     let mut opened = Document::from_json(&d.to_json()).unwrap();
     assert!(!opened.set_suppressed(outer, false));
     assert!(opened.check_enable_copies(outer).unwrap_err().contains("4096"));
+}
+
+#[test]
+fn each_pattern_kind_numbers_its_own_names_and_open_keeps_an_older_name() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Cylinder);
+    let row = doc.pattern(a, linear(Axis::X, 12., 2)).unwrap();
+    let ring = doc.pattern(b, PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: 360., count: 3 }).unwrap();
+    assert_eq!(doc.item(row).unwrap().name, "Linear Pattern 1");
+    assert_eq!(doc.item(ring).unwrap().name, "Circular Pattern 1");
+    let old = doc.to_json().replace("Linear Pattern 1", "Pattern 7");
+    assert_eq!(Document::from_json(&old).unwrap().item(row).unwrap().name, "Pattern 7");
 }

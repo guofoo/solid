@@ -108,6 +108,7 @@ pub(super) fn verify(
         Ok(())
     } else {
         Err(SolveError {
+            collapsed_curve: None,
             message: "The sketch exceeds the absolute tolerance of 0.000001 mm or 0.000001 degrees.".into(),
             failing,
         })

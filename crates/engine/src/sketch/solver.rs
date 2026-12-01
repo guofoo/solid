@@ -53,12 +53,14 @@ pub struct Solved {
 #[derive(Clone, Debug, PartialEq)]
 pub struct SolveError {
     pub message: String,
+    /// The round curve whose solved radius would collapse.
+    pub collapsed_curve: Option<CurveId>,
     /// User constraint ids with unsatisfied rows, or the id of an invalid constraint.
     pub failing: Vec<ConstraintId>,
 }
 impl From<String> for SolveError {
     fn from(message: String) -> Self {
-        Self { message, failing: vec![] }
+        Self { message, failing: vec![], collapsed_curve: None }
     }
 }
 impl std::fmt::Display for SolveError {
@@ -351,6 +353,7 @@ impl SketchGeometry {
         let solved = solve(self, drag, Purpose::Edit(first_new), held, radius)?;
         if !solved.redundant.is_empty() {
             return Err(SolveError {
+                collapsed_curve: None,
                 message: "The driving dimension is redundant.".into(),
                 failing: self.repeated_by(drag, first_new, &solved.redundant),
             });
@@ -450,7 +453,7 @@ fn solve(
             // The caller names the failing constraints; raw ids mean nothing to a user.
             "Refused: the constraints cannot all hold.".into()
         };
-        return Err(SolveError { message, failing });
+        return Err(SolveError { message, failing, collapsed_curve: None });
     }
     if !report.residual.is_finite() || !adapter.system.x.iter().all(|v| v.is_finite()) {
         return Err("The solve produced invalid coordinates.".to_owned().into());
@@ -498,7 +501,11 @@ fn solve(
                 _ => adapter.system.radius(r),
             };
             adapter.system.x[adapter.system.circles[r.0].r] = radius;
-            radii.push((id, positive(radius, "Solved radius")?));
+            if radius <= 0. || !radius.is_finite() {
+                return Err(SolveError { message: "That would shrink the radius to nothing".into(),
+                    failing: vec![], collapsed_curve: Some(id) });
+            }
+            radii.push((id, radius));
         }
     }
     accuracy::verify(&adapter.system, &sketch.constraints, implicit)?;
@@ -651,7 +658,7 @@ fn build_system(sketch: &SketchGeometry, legacy_angles: bool) -> Result<(Adapter
             return Err(format!("Duplicate constraint {id}.").into());
         }
         let relation =
-            adapter.constraint(c, sketch, legacy_angles).map_err(|message| SolveError { message, failing: vec![id] })?;
+            adapter.constraint(c, sketch, legacy_angles).map_err(|message| SolveError { message, failing: vec![id], collapsed_curve: None })?;
         adapter.system.constrain(relation);
     }
     Ok((adapter, implicit))

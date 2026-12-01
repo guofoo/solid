@@ -88,7 +88,7 @@ impl Creation {
                 );
                 if on_axis {
                     message.push_str(&format!(
-                        ". Every copy lies on {source}: move the body off the axis, or move the centre in the properties",
+                        ". Copies turn in place about the middle of {source}. Move the body off the axis, or move the centre in the properties",
                     ));
                 }
                 message

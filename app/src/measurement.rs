@@ -27,6 +27,13 @@ struct PlaneAt {
     normal: P3,
 }
 
+impl PlaneAt {
+    fn parallel_gap(&self, other: &Self) -> Option<f64> {
+        (length(cross(self.normal, other.normal)) <= 1e-8)
+            .then(|| dot(sub(other.point, self.point), self.normal).abs())
+    }
+}
+
 #[derive(Debug)]
 pub(super) struct Endpoint {
     point: P3,
@@ -68,8 +75,7 @@ impl Measurement {
                     let sine = length(cross(a.normal, b.normal));
                     let degrees = sine.atan2(dot(a.normal, b.normal)).to_degrees();
                     text.push_str(&format!(". Face angle {}°", show_number(degrees)));
-                    if sine <= 1e-8 {
-                        let gap = dot(sub(b.point, a.point), a.normal).abs();
+                    if let Some(gap) = a.parallel_gap(b) {
                         text.push_str(&format!(". Faces parallel, {} mm apart", show_number(gap)));
                     }
                 }
@@ -95,7 +101,9 @@ impl Measurement {
             id: 0,
             at: add(a.point, scale(delta, 0.5)),
             look: LabelLook::Dimension,
-            text: format!("{} mm", show_number(length(delta))),
+            text: a.face.as_ref().zip(b.face.as_ref()).and_then(|(a, b)| a.parallel_gap(b))
+                .map_or_else(|| format!("{} mm", show_number(length(delta))),
+                    |gap| format!("{} mm apart", show_number(gap))),
             clear_of: Some([a.point, b.point]),
         };
         Some((guide, label))

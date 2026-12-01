@@ -73,14 +73,14 @@ fn each_command_selects_its_new_feature_in_one_undo_step_and_keeps_the_source_pl
                     source: body,
                     pattern: PatternKind::Linear { axis: Axis::X, spacing: 30., count: 3 },
                 },
-                "Pattern 1: 3 of Cylinder 1 along X, 30 mm apart",
+                "Linear Pattern 1: 3 of Cylinder 1 along X, 30 mm apart",
             ),
             PatternTool::Circular => (
                 Kind::Pattern {
                     source: body,
                     pattern: PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: 360., count: 6 },
                 },
-                "Pattern 1: 6 of Cylinder 1 about Y through the world origin, over 360 degrees",
+                "Circular Pattern 1: 6 of Cylinder 1 about Y through the world origin, over 360 degrees",
             ),
             PatternTool::Mirror => (
                 Kind::Mirror { source: body, plane: Plane3::Yz, offset: 0., keep: true },
@@ -115,7 +115,7 @@ fn the_linear_gap_uses_the_rounded_up_world_width_of_a_rotated_body() {
     s.doc.set_rotation(body, [0., 90., 0.]);
     s.selection = vec![body];
     let (id, message) = create(&mut s, PatternTool::Linear);
-    assert_eq!(message, "Pattern 1: 3 of Box 1 along X, 18 mm apart");
+    assert_eq!(message, "Linear Pattern 1: 3 of Box 1 along X, 18 mm apart");
     assert_eq!(s.doc.item(body).unwrap().rotation, [0., 90., 0.]);
     assert_eq!(s.bodies[&id].mesh.min[0], 116.375);
     assert_eq!(s.bodies[&id].mesh.max[0], 159.625);
@@ -129,7 +129,7 @@ fn a_cylinder_centered_on_the_axis_gets_a_pattern_and_a_notice_about_the_copies(
     s.selection = vec![body];
     let (id, message) = create(&mut s, PatternTool::Circular);
     assert_eq!(s.doc.inputs_of(id)[0].id, body);
-    assert_eq!(message, "Pattern 1: 6 of Cylinder 1 about Y through the world origin, over 360 degrees. Every copy lies on Cylinder 1: move the body off the axis, or move the centre in the properties");
+    assert_eq!(message, "Circular Pattern 1: 6 of Cylinder 1 about Y through the world origin, over 360 degrees. Copies turn in place about the middle of Cylinder 1. Move the body off the axis, or move the centre in the properties");
 }
 
 #[test]
@@ -138,7 +138,7 @@ fn a_centered_rectangular_box_still_rotates_about_y_and_gets_the_on_axis_notice(
     let body = s.doc.add(ShapeKind::Box);
     s.selection = vec![body];
     let (id, message) = create(&mut s, PatternTool::Circular);
-    assert!(message.contains("Every copy lies on Box 1"));
+    assert!(message.contains("Copies turn in place about the middle of Box 1. Move"));
     assert!(s.bodies[&id].mesh.volume > 40. * 20. * 30.);
 }
 
@@ -418,9 +418,9 @@ fn a_valid_spacing_that_the_engine_cannot_build_marks_the_pattern_failed_and_kee
             let built = evaluate(&mut engine, s.nested_job().unwrap());
             let (built_id, result) = built.bodies.into_iter().next().unwrap();
             assert_eq!(built_id, id);
-            assert_eq!(s.accept_measure(id, result), Some(format!("Pattern 1 could not be built: {reason}")));
+            assert_eq!(s.accept_measure(id, result), Some(format!("Linear Pattern 1 could not be built: {reason}")));
         }
-        assert!(s.tree_rows().iter().any(|row| row.id == id && row.name == "Pattern 1 (failed)"));
+        assert!(s.tree_rows().iter().any(|row| row.id == id && row.name == "Linear Pattern 1 (failed)"));
         assert!(!s.bodies[&root].current);
         assert!(std::sync::Arc::ptr_eq(&s.bodies[&root].mesh, &good));
         assert!(s.doc.undo());
@@ -431,7 +431,7 @@ fn a_valid_spacing_that_the_engine_cannot_build_marks_the_pattern_failed_and_kee
             let built = evaluate(&mut engine, s.nested_job().unwrap());
             s.accept_measure(id, built.bodies.into_iter().next().unwrap().1);
         }
-        assert!(s.tree_rows().iter().any(|row| row.id == id && row.name == "Pattern 1"));
+        assert!(s.tree_rows().iter().any(|row| row.id == id && row.name == "Linear Pattern 1"));
     }
 }
 
@@ -610,9 +610,11 @@ fn patterns_and_mirrors_reopen_duplicate_and_export_through_the_existing_app_pat
     fs::create_dir(&dir).unwrap();
     let file = dir.join("patterns.solid");
     app.save_to(&mut cx, file.clone());
+    crate::tests::wait_for_file(&mut cx, &mut app);
     assert!(!app.s.doc.is_modified());
     app.new_document(&mut cx);
     app.open_from(&mut cx, file);
+    crate::tests::wait_for_file(&mut cx, &mut app);
     assert_eq!(app.s.doc.items(), saved);
     app.s.select_all();
     assert_eq!(app.s.duplicate_selection(), "Duplicated");

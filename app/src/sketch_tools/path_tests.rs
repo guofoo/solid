@@ -97,8 +97,10 @@ fn a_path_needs_one_segment_and_a_rejected_finish_keeps_its_first_corner() {
     assert_eq!(d.close(), empty);
     d.click([2., 3.], 0.1);
     assert_eq!(d.click([2., 3.], 0.1), empty);
+    assert!(!d.in_progress());
     assert_eq!(d.close(), empty);
     d.click([8., 3.], 0.1);
+    d.click([18., 3.], 0.1);
     let done = d.close();
     assert_eq!(d.commit(&mut doc, id, done), "Path added: 1 horizontal");
 }
@@ -186,4 +188,39 @@ fn alt_return_finishes_an_open_path_and_preserves_each_clicks_placement() {
     assert_eq!(g.points[2].1, free_end);
     assert_eq!(g.constraints, [(1, Constraint::Horizontal(1))]);
     assert_eq!(app.s.doc.sketch_paths(id), [vec![1, 2]]);
+}
+
+#[test]
+fn finish_sketch_keeps_complete_path_segments_and_explains_an_open_outline() {
+    for tool in [SketchTool::Path, SketchTool::Line] {
+        let mut s = crate::State::default();
+        s.new_sketch(Plane::Xy);
+        let id = s.selection[0];
+        let d = &mut s.editor.as_mut().unwrap().drawing;
+        d.choose(tool);
+        for p in [[0., 0.], [10., 0.], [10., 5.]] { d.click(p, 0.1); }
+        let status = s.finish_sketch();
+        if tool == SketchTool::Path {
+            assert_eq!(s.doc.sketch_paths(id), [vec![1, 2]], "{status}");
+            assert!(status.contains("1 path"));
+        } else {
+            assert!(status.contains("Dropped") && status.contains("not closed"), "{status}");
+            assert!(s.doc.item(id).is_none());
+        }
+    }
+}
+
+#[test]
+fn a_middle_corner_is_refused_for_a_line_or_arc_without_changing_the_chain() {
+    for tool in [SketchTool::Line, SketchTool::Path] {
+        let (_, _, mut d) = setup();
+        d.choose(tool);
+        for p in [[0., 0.], [10., 0.], [10., 5.]] { d.click(p, 0.1); }
+        for arc in [false, true] {
+            if arc { d.arc(); }
+            let points = d.corners.clone();
+            assert_eq!(d.click([10., 0.], 0.1), Effect::Say("That corner is already in this chain".into()));
+            assert_eq!(d.corners, points);
+        }
+    }
 }

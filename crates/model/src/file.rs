@@ -45,7 +45,13 @@ use makepad_strict_json::Value;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::io::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+/// Validated document bytes and their atomic save destination.
+pub struct PreparedSave {
+    path: PathBuf,
+    text: String,
+}
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
@@ -128,12 +134,26 @@ impl Document {
     /// Writes the document to `path` (to a temporary file beside it, then renamed over it, so a
     /// failure never leaves half a file) and clears [`Document::is_modified`].
     pub fn save(&mut self, path: &Path) -> Result<(), String> {
+        self.prepare_save(path)?.write()?;
+        self.mark_saved();
+        Ok(())
+    }
+
+    pub fn prepare_save(&self, path: &Path) -> Result<PreparedSave, String> {
         let failed = |why: String| format!("Could not save \"{}\". {why}", path.display());
         self.check_file_ids().map_err(failed)?;
         if self.items.len() > MAX_FEATURE_DEPTH + 1 {
             let indices = self.items.iter().enumerate().map(|(index, item)| (item.id, index)).collect();
             validate_depth(&self.items, &indices, self.roots().into_iter()).map_err(failed)?;
         }
+        Ok(PreparedSave { path: path.to_owned(), text: self.to_json() })
+    }
+}
+
+impl PreparedSave {
+    pub fn write(self) -> Result<(), String> {
+        let path = self.path.as_path();
+        let failed = |why: String| format!("Could not save \"{}\". {why}", path.display());
         // Resolve the leaf as well as its parents before choosing the atomic rename target.
         let mut target = path.to_owned();
         while target.is_symlink() {
@@ -162,17 +182,18 @@ impl Document {
                 Err(e) => return Err(failed(sentence(&e.to_string()))),
             }
         };
-        let written = file.write_all(self.to_json().as_bytes()).and_then(|()| file.sync_all());
+        let written = file.write_all(self.text.as_bytes()).and_then(|()| file.sync_all());
         drop(file);
         let written = written.and_then(|()| std::fs::rename(&temporary, path));
         if let Err(error) = written {
             let _ = std::fs::remove_file(&temporary);
             return Err(failed(sentence(&error.to_string())));
         }
-        self.mark_saved();
         Ok(())
     }
+}
 
+impl Document {
     /// Recognize document contents under any extension without solving or building them.
     pub fn has_file_signature(path: &Path) -> std::io::Result<bool> {
         use std::io::{BufRead, BufReader, Read};

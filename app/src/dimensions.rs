@@ -283,37 +283,37 @@ impl State {
             .iter()
             .filter_map(|p| if let Pick::Label(k) = p { Some(*k) } else { None })
             .collect();
-        let mut loose: Vec<_> = features::loose_curves(sk).filter(|(c, _)| e.picked.contains(&Pick::Curve(*c))).collect();
+        let loose: Vec<_> = features::loose_curves(sk).map(|(c, _)| c).filter(|c| e.picked.contains(&Pick::Curve(*c))).collect();
         if outlines.is_empty() && labels.is_empty() && loose.is_empty() {
             return "Pick an outline, centreline, dimension or relation to delete".into();
         }
-        // Let the document refuse a protected revolve axis before removing any other pick.
-        if let Some(solid_model::Kind::Revolve { axis: Some(axis), .. }) =
-            self.doc.parent_of(id).and_then(|p| self.doc.item(p)).map(|i| &i.kind)
-        {
-            loose.sort_by_key(|(c, _)| c != axis);
+        let mut removed = Vec::new();
+        for key in &outlines {
+            let curve = e.picked.iter().find_map(|p| match *p {
+                Pick::Curve(c) if p.outline(sk) == Some(*key) => self.doc.sketch_curve_name(id, c),
+                _ => None,
+            }).unwrap();
+            removed.push(format!("the outline of {curve}"));
         }
-        self.doc.begin_group();
-        for &(c, _) in &loose {
-            if let Err(reason) = self.doc.sketch_remove_curve(id, c) {
-                self.doc.end_group();
-                return reason;
+        for &c in &loose {
+            removed.push(self.doc.sketch_curve_name(id, c).unwrap());
+        }
+        if labels.len() > 1 && labels.iter().all(|k| lookup(&sk.constraints, *k).is_some_and(|c| value(c).is_none())) {
+            removed.push(format!("{} relations", labels.len()));
+        } else {
+            for k in &labels {
+                if let Some(name) = self.doc.sketch_constraint_name(id, *k) {
+                    removed.push(name.split(" = ").next().unwrap().to_owned());
+                }
             }
         }
-        for &k in &labels {
-            self.doc.sketch_unconstrain(id, k);
-        }
-        for &key in &outlines {
-            self.doc.sketch_remove(id, key);
-        }
-        self.doc.end_group();
+        let outlines: Vec<_> = outlines.into_iter().collect();
+        if let Err(reason) = self.doc.sketch_remove_entities(id, &outlines, &loose, &labels) { return reason; }
         e.picked.clear();
-        if matches!(loose.as_slice(), [(_, Curve::Line { .. })]) && outlines.is_empty() && labels.is_empty() {
-            "Removed centreline".into()
-        } else if outlines.len() == 1 && labels.is_empty() && loose.is_empty() {
-            "Removed outline".into()
+        if labels.is_empty() {
+            format!("Removed {}", removed.join(", "))
         } else {
-            with_state(&self.doc, id, "Removed selection".into())
+            with_state(&self.doc, id, format!("Removed {}", removed.join(", ")))
         }
     }
     pub fn sketch_panel(&self, id: ItemId) -> Panel {
@@ -467,7 +467,7 @@ impl State {
                 d.solved = solved;
                 msg
             }
-            Err(reason) => reason.message,
+            Err(reason) => features::sketch(&self.doc, e.id)?.radius_refusal(&reason).unwrap_or(reason.message),
         };
         Some(format!(
             "{}. {}",
@@ -510,6 +510,6 @@ impl State {
         let &(k, _) = sk.constraints.iter().find(|(_, c)| matches!(c, Constraint::Radius(id, _) if *id == arc))
             .expect("sketch_fillet creates a radius dimension");
         e.picked = vec![Pick::Label(k)];
-        self.doc.sketch_constraint_name(e.id, k).unwrap()
+        format!("Corner rounded at {} mm. Change Value to resize it", show_number(radius))
     }
 }

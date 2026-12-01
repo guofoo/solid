@@ -23,6 +23,8 @@ pub enum SketchLook {
     Preview,
     Defined,
     Guide,
+    Construction,
+    PickedConstruction,
     /// A guide with overlay depth, so a measurement can pass through a solid.
     OverlayGuide,
 }
@@ -94,21 +96,27 @@ impl SketchLook {
     pub(super) fn depth_factor(self, editing: bool) -> f32 {
         match (editing, self) {
             (_, Self::OverlayGuide) | (true, Self::Active | Self::Defined | Self::Guide) => 0.02,
-            (true, Self::Preview) => 0.01,
+            (true, Self::Construction) => 0.015,
+            (true, Self::Preview | Self::PickedConstruction) => 0.01,
             _ => 1.0,
         }
+    }
+
+    pub(super) fn dash_period(self) -> f32 {
+        match self { Self::Construction | Self::PickedConstruction => 12., _ => 0. }
     }
 
     /// Outline colour, width in layout points, and fill opacity.
     pub(super) fn style(self) -> (Vec4f, f32, f32) {
         match self {
             Self::Defined => (vec4(0.10, 0.11, 0.13, 1.0), 2.0, 0.23),
+            Self::Construction => (vec4(0.35, 0.35, 0.35, 1.0), 2.0, 0.0),
             Self::Guide => (vec4(0.60, 0.60, 0.60, 1.0), 1.0, 0.0),
             // A measurement: a colour of its own, read on light faces, dark caps and the sky.
             Self::OverlayGuide => (vec4(0.80, 0.12, 0.50, 1.0), 2.0, 0.0),
             Self::Idle => (vec4(0.36, 0.45, 0.55, 1.0), 1.4, 0.10),
             Self::Active => (vec4(0.10, 0.41, 0.91, 1.0), 2.0, 0.23),
-            Self::Preview => (vec4(0.97, 0.43, 0.08, 1.0), 2.4, 0.0),
+            Self::Preview | Self::PickedConstruction => (vec4(0.97, 0.43, 0.08, 1.0), 2.4, 0.0),
         }
     }
 }
@@ -151,7 +159,7 @@ pub(super) fn framing_bounds<'a>(
     let mut bounds = bodies.next().map(|p| (p, p));
     let use_sketches = entering || bounds.is_none();
     let active = sketches.filter(move |s| use_sketches && (matches!(s.look, SketchLook::Active | SketchLook::Defined)
-        || (!entering && matches!(s.look, SketchLook::Idle | SketchLook::Guide))));
+        || (!entering && matches!(s.look, SketchLook::Idle | SketchLook::Guide | SketchLook::Construction))));
     for p in bodies.chain(active.flat_map(SceneSketch::world_points)) {
         let (min, max) = bounds.get_or_insert((p, p));
         for k in 0..3 {

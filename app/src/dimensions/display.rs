@@ -130,7 +130,7 @@ impl<'a> Curves<'a> {
         }
     }
 }
-pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, picks: &[Pick], matrix: M34) -> Display {
+pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, picks: &[Pick], matrix: M34, show_marks: bool) -> Display {
     let curves = Curves::new(sk, g);
     let (u, v, _) = solid_engine::plane_axes(sk.plane);
     let local = |p: P2| std::array::from_fn(|i| u[i] * p[0] + v[i] * p[1]);
@@ -150,6 +150,7 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
     let mut guides = vec![];
     let mut rows: Vec<(P2, Vec<u64>)> = vec![];
     for &(key, c) in &g.constraints {
+        if !show_marks && value(c).is_none() { continue; }
         let (at, text, guide) = curves.annotation(c);
         guides.extend(guide.map(|line| line.map(vertex)));
         let dimension = value(c).is_some();
@@ -188,6 +189,8 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
     };
     for style in [
         SketchLook::Guide,
+        SketchLook::Construction,
+        SketchLook::PickedConstruction,
         SketchLook::Defined,
         SketchLook::Active,
         SketchLook::Preview,
@@ -210,8 +213,8 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
                 .chain(c.ends().into_iter().flat_map(|(a, b)| [a, b]))
                 .any(|p| free.contains(&p));
             let picked = picks.contains(&Pick::Curve(k));
-            let curve_look = if !picked && !curves.winding.contains_key(&k) {
-                SketchLook::Guide
+            let curve_look = if !curves.winding.contains_key(&k) {
+                if picked { SketchLook::PickedConstruction } else { SketchLook::Construction }
             } else {
                 look(picked, movable || solved.free_radii.contains(&k))
             };

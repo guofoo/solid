@@ -488,6 +488,7 @@ fn solved_points_and_curves_get_defined_active_and_picked_ink_without_losing_the
         &s.doc.sketch_state(id).unwrap(),
         &[P(3), C(4), K(1)],
         IDENTITY,
+        true,
     );
     let count = |look| {
         scene
@@ -527,7 +528,7 @@ fn dimension_labels_follow_the_length_radius_angle_and_distances_in_the_placed_p
     ];
     let mut m = solid_viewport::math::IDENTITY;
     m[0][3] = 100.;
-    let scene = display::compose(id, sk, &g, &s.doc.sketch_state(id).unwrap(), &[], m);
+    let scene = display::compose(id, sk, &g, &s.doc.sketch_state(id).unwrap(), &[], m, true);
     let at = |i: usize| scene.labels[i].at;
     assert_eq!(
         scene.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
@@ -587,6 +588,7 @@ fn every_relation_has_an_ascii_mark_and_marks_on_one_curve_share_an_ordered_row(
         &s.doc.sketch_state(id).unwrap(),
         &[],
         solid_viewport::math::IDENTITY,
+        true,
     );
     assert_eq!(
         scene.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
@@ -657,6 +659,15 @@ fn the_properties_panel_scrolls_to_the_end_of_a_long_constraint_list() {
     let view = panel.as_view();
     let extent = view.scroll_extent().unwrap();
     assert!(extent.max().y > 100. && extent.max().x == 0., "{extent:?}");
+    let bar = view.borrow().unwrap().pointer_areas()[2];
+    let mut vars = cx.with_vm(DrawVars::script_new);
+    let instance = bar.valid_instance(&cx).unwrap();
+    let item = &cx.draw_lists[instance.draw_list_id].draw_items[instance.draw_item_id];
+    vars.area = bar;
+    vars.draw_shader_id = Some(item.draw_call().unwrap().draw_shader_id);
+    let mut opacity = [0.];
+    assert!(vars.get_instance_on_area(&cx, live_id!(opacity), &mut opacity));
+    assert_eq!(opacity, [1.], "the overflowing panel should show its scrollbar before a scroll");
     view.set_scroll_pos(&mut cx, extent.max());
     assert_eq!(view.scroll_extent().unwrap().pos, extent.max());
     assert_eq!(app.s.sketch_panel(id).rows.len(), 12);
@@ -858,7 +869,7 @@ fn sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radi
         s.select_sketch(Some(P(1)), false);
         let before = s.doc.sketch_geometry(id);
         let msg = s.sketch_fillet(size);
-        assert!(msg.contains("Radius 1"), "{msg}");
+        assert_eq!(msg, format!("Corner rounded at {} mm. Change Value to resize it", show_number(want)));
         assert_eq!(s.sketch_panel(id).fields, [("Value", show_number(want))]);
         assert!(s.doc.undo());
         assert_eq!(s.doc.sketch_geometry(id), before);
@@ -913,7 +924,7 @@ fn loose_lines_are_guides_idle_and_editing_and_take_the_pick_colour_when_selecte
     app.s.doc.sketch_add_curve(id, solid_model::LooseCurve::Line {
         a: solid_model::SketchPoint::At([0., 0.]), b: solid_model::SketchPoint::At([10., 0.]),
     }).unwrap();
-    for (editing, picked, expected) in [(true, false, Guide), (true, true, Preview), (false, false, Guide)] {
+    for (editing, picked, expected) in [(true, false, Construction), (true, true, PickedConstruction), (false, false, Construction)] {
         if picked { app.s.select_sketch(Some(C(1)), false); }
         if !editing { app.s.finish_sketch(); }
         app.document_changed(&mut cx);
@@ -923,7 +934,7 @@ fn loose_lines_are_guides_idle_and_editing_and_take_the_pick_colour_when_selecte
     }
     app.s.edit_sketch();
     app.s.pick_sketch_at([5., 0.], 0.1, false);
-    assert_eq!(app.s.delete_sketch_picks(), "Removed centreline");
+    assert_eq!(app.s.delete_sketch_picks(), "Removed Line 1");
     assert!(app.s.doc.sketch_geometry(id).unwrap().points.is_empty());
     assert!(app.s.doc.undo());
     assert_eq!(app.s.doc.sketch_geometry(id).unwrap().curves.len(), 1);
@@ -940,7 +951,7 @@ fn a_circle_with_a_fixed_centre_stays_blue_until_its_radius_is_dimensioned() {
         if fixed { s.doc.sketch_constrain(id, Constraint::Radius(1, 5.)).unwrap(); }
         let sk = features::sketch(&s.doc, id).unwrap();
         let display = display::compose(id, sk, &s.doc.sketch_geometry(id).unwrap(), &s.doc.sketch_state(id).unwrap(),
-            &[], solid_viewport::math::IDENTITY);
+            &[], solid_viewport::math::IDENTITY, true);
         let look = if fixed { solid_viewport::SketchLook::Defined } else { solid_viewport::SketchLook::Active };
         assert!(display.pieces.iter().any(|p| p.look == look && !p.lines.is_empty()));
     }
@@ -958,7 +969,7 @@ fn an_empty_sketch_has_its_own_state_and_a_shared_corner_displays_its_inside_ang
     assert_eq!(s.sketch_panel(id).picked, "Angle 1 = 45°");
     let sk = features::sketch(&s.doc, id).unwrap();
     let display = display::compose(id, sk, &s.doc.sketch_geometry(id).unwrap(), &s.doc.sketch_state(id).unwrap(),
-        &[], solid_viewport::math::IDENTITY);
+        &[], solid_viewport::math::IDENTITY, true);
     assert_eq!(display.labels[0].text, "45°");
 }
 
@@ -1034,7 +1045,7 @@ fn deleting_the_height_row_then_dragging_point_three_updates_the_plate() {
         key_code: KeyCode::Delete, modifiers: Default::default(), is_repeat: false, time: 0.,
     }));
     let status = app.ui.label(&cx, ids!(status));
-    assert_eq!(status.text(), "Removed selection. Sketch 1 has 1 degree of freedom left");
+    assert_eq!(status.text(), "Removed Length 2. Sketch 1 has 1 degree of freedom left");
 
     // Lay out the viewport to hit-test real mouse events without a native window.
     let view = app.ui.widget(&cx, ids!(viewport));
@@ -1076,4 +1087,119 @@ fn deleting_the_height_row_then_dragging_point_three_updates_the_plate() {
     send(&mut cx, &mut app, Event::MouseUp(MouseUpEvent { abs: at(50.), button, window_id, modifiers, time: 51. }));
     assert_eq!(status.text(), expected);
     assert_eq!(point(&app.s.doc.sketch_geometry(id).unwrap(), 3), [80., 50.]);
+}
+
+#[test]
+fn an_axis_centreline_has_its_own_construction_style_and_is_pickable() {
+    let s = &mut State::default();
+    s.new_sketch(Plane::Xy);
+    let id = s.selection[0];
+    s.doc.sketch_add_curve(id, solid_model::LooseCurve::Line {
+        a: solid_model::SketchPoint::At([0., 0.]), b: solid_model::SketchPoint::At([10., 0.]),
+    }).unwrap();
+    let sk = features::sketch(&s.doc, id).unwrap();
+    let display = display::compose(id, sk, &s.doc.sketch_geometry(id).unwrap(),
+        &s.doc.sketch_state(id).unwrap(), &[], solid_viewport::math::IDENTITY, true);
+    let piece = display.pieces.iter().find(|p| !p.lines.is_empty()).unwrap();
+    assert_ne!(piece.look, solid_viewport::SketchLook::Guide);
+    s.pick_sketch_at([5., 0.], 0.1, false);
+    let picked = &s.editor.as_ref().unwrap().picked;
+    assert_eq!(picked, &[C(1)]);
+    let display = display::compose(id, features::sketch(&s.doc, id).unwrap(), &s.doc.sketch_geometry(id).unwrap(),
+        &s.doc.sketch_state(id).unwrap(), picked, solid_viewport::math::IDENTITY, true);
+    assert_ne!(display.pieces.iter().find(|p| !p.lines.is_empty()).unwrap().look, solid_viewport::SketchLook::Preview);
+}
+
+#[test]
+fn marks_start_checked_and_can_be_hidden_without_removing_panel_relations() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.new_sketch(Plane::Xy);
+    let id = app.s.selection[0];
+    app.s.doc.try_sketch_add(id, Outline::Rect { center: [0.; 2], size: [8., 4.] }).unwrap();
+    app.document_changed(&mut cx);
+    let marks = app.ui.check_box(&cx, ids!(sketch_marks));
+    assert_eq!(marks.text(), "Marks");
+    assert!(marks.active(&cx));
+    let actions = cx.capture_actions(|cx| cx.widget_action(marks.widget_uid(), CheckBoxAction::Change(false)));
+    app.handle_actions(&mut cx, &actions);
+    assert!(!marks.active(&cx));
+    assert_eq!(app.s.sketch_panel(id).rows.len(), 4);
+    let dim = app.s.doc.sketch_constrain(id, Constraint::Length(1, 8.)).unwrap();
+    let sk = features::sketch(&app.s.doc, id).unwrap();
+    for (show, count) in [(app.s.show_marks, 1), (true, 5)] {
+        let display = display::compose(id, sk, &app.s.doc.sketch_geometry(id).unwrap(),
+            &app.s.doc.sketch_state(id).unwrap(), &[K(1)], solid_viewport::math::IDENTITY, show);
+        assert_eq!(display.labels.len(), count);
+        assert!(display.labels.iter().any(|l| l.id == u64::from(dim)));
+        assert_eq!(display.relation_rows.is_empty(), !show);
+    }
+}
+
+#[test]
+fn crossing_or_touching_outlines_explain_the_extrude_refusal_in_properties_and_on_finish() {
+    for x in [4., 8.] {
+        let mut s = State::default();
+        s.new_sketch(Plane::Xy);
+        let id = s.selection[0];
+        for center in [[0.; 2], [x, 1.]] {
+            s.doc.sketch_add(id, Outline::Rect { center, size: [8., 4.] }).unwrap();
+        }
+        let warning = "Two outlines overlap: Extrude will refuse this sketch";
+        assert_eq!(s.measure(s.doc.item(id).unwrap()), warning);
+        assert!(s.finish_sketch().contains(warning));
+    }
+}
+
+#[test]
+fn removing_sketch_picks_names_the_dimension_outline_or_relations() {
+    let (mut s, id) = rectangle();
+    let dim = s.doc.sketch_constrain(id, Constraint::Length(1, 60.)).unwrap();
+    s.editor.as_mut().unwrap().picked = vec![K(dim)];
+    assert!(s.delete_sketch_picks().starts_with("Removed Length 1."));
+    s.editor.as_mut().unwrap().picked = vec![K(1), K(2)];
+    assert!(s.delete_sketch_picks().starts_with("Removed 2 relations."));
+    s.editor.as_mut().unwrap().picked = vec![C(3)];
+    assert_eq!(s.delete_sketch_picks(), "Removed the outline of Line 3");
+}
+
+#[test]
+fn dragging_a_tangent_circle_through_a_fixed_line_names_the_circle_that_would_collapse() {
+    let (mut s, id) = rectangle();
+    for p in [1, 2] { s.doc.sketch_constrain(id, Constraint::Fix(p)).unwrap(); }
+    s.doc.sketch_add(id, Outline::Circle { center: [30., 5.], radius: 5. }).unwrap();
+    s.doc.sketch_constrain(id, Constraint::Tangent(1, 5)).unwrap();
+    s.editor.as_mut().unwrap().drawing.choose(SketchTool::Pick);
+    s.begin_point_drag(4);
+    let message = s.preview_point_drag([30., -8.]).unwrap();
+    assert!(message.starts_with("That would shrink Circle 1 to nothing"), "{message}");
+    assert!(s.end_point_drag().unwrap().starts_with("That would shrink Circle 1 to nothing"));
+}
+
+#[test]
+fn a_refused_outline_deletion_keeps_the_other_picks_and_reports_the_reason() {
+    let (mut s, id) = rectangle();
+    let other = s.doc.add_sketch(Plane::Xy);
+    s.doc.sketch_add(other, Outline::Circle { center: [0.; 2], radius: 3. }).unwrap();
+    s.doc.set_position(other, [0., 0., 10.]);
+    s.doc.loft(&[id, other]).unwrap();
+    let before = s.doc.to_json();
+    s.editor.as_mut().unwrap().picked = vec![C(3), K(1)];
+    let message = s.delete_sketch_picks();
+    assert_eq!(message, "Each loft section needs exactly one closed outline.");
+    assert_eq!(s.doc.to_json(), before);
+}
+
+#[test]
+fn a_retraced_outline_in_an_older_file_also_explains_why_extrude_will_refuse_it() {
+    let mut s = State::default();
+    s.doc = Document::from_json(r#"{"format":"solid-document","version":3,"items":[
+        {"id":1,"name":"Sketch 1","position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true,
+        "sketch":{"plane":"xy","outlines":[{"id":1,"type":"path","start":[0,0],"segments":[
+        {"type":"line","to":[10,0]},{"type":"line","to":[6,0]},
+        {"type":"line","to":[6,8]},{"type":"line","to":[0,8]}]}]}}]}"#).unwrap();
+    s.selection = vec![1];
+    s.edit_sketch();
+    let warning = "Two sides of the outline overlap: Extrude will refuse this sketch";
+    assert_eq!(s.measure(s.doc.item(1).unwrap()), warning);
+    assert!(s.finish_sketch().contains(warning));
 }

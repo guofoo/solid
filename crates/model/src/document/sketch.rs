@@ -200,11 +200,12 @@ impl Sketch {
         self.assign_names()?;
         let mut g = self.geometry();
         solve(&mut g).map_err(|e| {
+            let message = self.radius_refusal(&e).unwrap_or(e.message);
             let names: Vec<_> = e.failing.iter().filter_map(|id| self.constraint_name(*id)).collect();
             if names.is_empty() {
-                e.message
+                message
             } else {
-                format!("{} Conflicts with {}.", e.message, names.join(", "))
+                format!("{} Conflicts with {}.", message, names.join(", "))
             }
         })?;
         self.arc_through.retain(|id, click| {
@@ -259,6 +260,9 @@ impl Sketch {
         Some(o)
     }
 
+    pub fn radius_refusal(&self, error: &solid_engine::SolveError) -> Option<String> {
+        Some(format!("That would shrink {} to nothing", self.curve_name(error.collapsed_curve?)?))
+    }
     fn curve_name(&self, id: CurveId) -> Option<String> {
         Some(format!("{} {}", names::curve_kind(self.curve(id)?), self.curve_numbers.get(&id)?))
     }

@@ -40,6 +40,13 @@ pub enum PatternKind {
 }
 
 impl PatternKind {
+    pub(super) fn name(self) -> &'static str {
+        match self {
+            Self::Linear { .. } => "Linear Pattern",
+            Self::Circular { .. } => "Circular Pattern",
+        }
+    }
+
     pub fn count(self) -> u32 {
         match self {
             Self::Linear { count, .. } | Self::Circular { count, .. } => count,
@@ -191,7 +198,7 @@ impl Document {
         self.check_copy_count(body, pattern.count(), true).ok()?;
         self.modify(
             body,
-            "Pattern",
+            pattern.name(),
             Kind::Pattern {
                 source: body,
                 pattern,

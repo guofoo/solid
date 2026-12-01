@@ -190,6 +190,7 @@ script_mod! {
                         Label{text: "Size"}
                         sketch_size := TextInput{width: 110 empty_text: "40 20 or 12.5"}
                         finish_sketch := Button{text: "Finish Sketch"}
+                        sketch_marks := CheckBox{text: "Marks"}
                     }
                     relation_bar := SecondBar{
                         visible: false
@@ -223,7 +224,7 @@ script_mod! {
                         viewport := mod.widgets.SolidViewport{}
                         VLine{}
                         property_scroll := SolidView{
-                            scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true scroll_bar_y.drag_scrolling: true}
+                            scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true scroll_bar_y.drag_scrolling: true scroll_bar_y.auto_hide: false}
                             width: 250 height: Fill
                             flow: Down spacing: 6
                             padding: Inset{left: 10 right: 10 top: 0 bottom: 10}
@@ -364,12 +365,25 @@ enum Command {
     View(StandardView),
 }
 
+enum FileResult {
+    Opened(Document),
+    Saved(u64),
+    NewPath,
+}
+
+struct PendingFile {
+    message: &'static str,
+    path: PathBuf,
+    receive: std::sync::mpsc::Receiver<Result<FileResult, String>>,
+}
+
 struct State {
     doc: Document,
     path: Option<PathBuf>,
     selection: Vec<ItemId>,
     picks: Vec<PickedPart>,
     editor: Option<Editor>,
+    show_marks: bool,
     tool: Tool,
     section: inspect_view::SectionSettings,
     display: solid_viewport::Display,
@@ -400,6 +414,7 @@ struct State {
     shown_fields: Vec<(LiveId, Field, String)>,
     props_item: Option<ItemId>,
     asked: Option<Asked>,
+    file: Option<PendingFile>,
     preparing_stl: Option<export::PendingExport>,
     /// A command that would throw away unsaved changes was clicked once; again does it.
     confirm_discard: Option<Discard>,
@@ -505,6 +520,14 @@ impl State {
         self.selection = self.doc.roots().into_iter().filter(|i| i.visible || !i.is_body()).map(|i| i.id).collect();
     }
 
+    fn file_refusal(&self, command: Command) -> Option<&'static str> {
+        let file = self.file.as_ref()?;
+        match command {
+            Command::Fit | Command::View(_) | Command::Display(_) | Command::Section => None,
+            _ => Some(file.message),
+        }
+    }
+
     fn command_allowed(&mut self, command: Command) -> bool {
         let ends_press = match command {
             Command::Tool(t) => self.drag.is_some() && t != self.tool,
@@ -540,6 +563,7 @@ impl Default for State {
             selection: Vec::new(),
             picks: Vec::new(),
             editor: None,
+            show_marks: true,
             tool: Tool::Move,
             section: Default::default(),
             display: Default::default(),
@@ -567,6 +591,7 @@ impl Default for State {
             shown_fields: Vec::new(),
             props_item: None,
             asked: None,
+            file: None,
             preparing_stl: None,
             confirm_discard: None,
         }
@@ -803,6 +828,7 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
 
 impl App {
     fn status(&mut self, cx: &mut Cx, text: &str) {
+        let text = self.s.file.as_ref().map_or(text, |file| file.message);
         self.ui.label(cx, ids!(status)).set_text(cx, text);
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
         self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
@@ -813,6 +839,7 @@ impl App {
         let s = &mut self.s;
         s.added.retain(|id| s.doc.parent_of(*id).is_none() && s.doc.item(*id).is_some_and(|i| i.visible));
         s.retain_visible_selection();
+        s.doc.remember_selection(&s.selection);
         if let Some(e) = &mut s.editor {
             if let Some(sk) = features::sketch(&s.doc, e.id).filter(|_| s.selection == [e.id]) {
                 e.picked.retain(|pick| pick.exists(sk));
@@ -1014,6 +1041,7 @@ impl App {
         let sketching = s.editor.is_some();
         self.ui.view(cx, ids!(feature_bar)).set_visible(cx, !sketching);
         self.ui.view(cx, ids!(operation_bar)).set_visible(cx, !sketching);
+        self.ui.check_box(cx, ids!(sketch_marks)).set_active(cx, self.s.show_marks, Animate::No);
         self.ui.view(cx, ids!(sketch_bar)).set_visible(cx, sketching);
         self.ui.view(cx, ids!(relation_bar)).set_visible(cx, sketching);
         // The object list.
@@ -1131,12 +1159,14 @@ impl App {
 
     fn undo(&mut self, cx: &mut Cx) {
         let done = self.s.doc.undo();
+        if done { self.s.selection = self.s.doc.history_selection().to_vec(); }
         self.status(cx, if done { "Undo" } else { "Nothing to undo" });
         self.document_changed(cx);
     }
 
     fn redo(&mut self, cx: &mut Cx) {
         let done = self.s.doc.redo();
+        if done { self.s.selection = self.s.doc.history_selection().to_vec(); }
         self.status(cx, if done { "Redo" } else { "Nothing to redo" });
         self.document_changed(cx);
     }
@@ -1306,20 +1336,61 @@ impl App {
     }
 
     fn save_to(&mut self, cx: &mut Cx, path: PathBuf) {
-        match self.s.doc.save(&path) {
-            Ok(()) => {
-                self.status(cx, &format!("Saved {}", path.display()));
-                self.s.path = Some(path);
-            }
-            // The model's message already names the file: "Could not save \"...\". Why."
-            Err(e) => self.status(cx, &e),
-        }
-        self.refresh_panels(cx);
+        let snapshot = match self.s.doc.prepare_save(&path) {
+            Ok(snapshot) => snapshot,
+            Err(reason) => { self.status(cx, &reason); return; }
+        };
+        let revision = self.s.doc.revision();
+        self.start_file(cx, path, "Saving ...", move |_| {
+            snapshot.write().map(|()| FileResult::Saved(revision))
+        });
     }
 
     fn open_from(&mut self, cx: &mut Cx, path: PathBuf) {
-        match Document::open(&path) {
-            Ok(doc) => {
+        self.start_file(cx, path, "Opening ...", |path| Document::open(path).map(FileResult::Opened));
+    }
+
+    fn start_file(&mut self, cx: &mut Cx, path: PathBuf, message: &'static str,
+        work: impl FnOnce(&std::path::Path) -> Result<FileResult, String> + Send + 'static) {
+        if let Some(file) = &self.s.file { self.status(cx, file.message); return; }
+        let (send, receive) = std::sync::mpsc::channel();
+        let target = path.clone();
+        let started = std::thread::Builder::new().name("solid-file".into()).spawn(move || {
+            let result = work(&target);
+            let _ = send.send(result);
+            SignalToUI::set_ui_signal();
+        });
+        match started {
+            Ok(_) => {
+                self.s.file = Some(PendingFile { message, path, receive });
+                self.status(cx, message);
+            }
+            Err(e) => self.status(cx, &format!("Could not start file operation for {}: {e}", path.display())),
+        }
+    }
+
+    fn finish_file(&mut self, cx: &mut Cx) {
+        use std::sync::mpsc::TryRecvError;
+        let Some(file) = &self.s.file else { return };
+        let result = match file.receive.try_recv() {
+            Ok(result) => result,
+            Err(TryRecvError::Empty) => return,
+            Err(TryRecvError::Disconnected) => Err(format!("File operation stopped for {}", file.path.display())),
+        };
+        let path = self.s.file.take().unwrap().path;
+        match result {
+            Ok(FileResult::Saved(revision)) => {
+                self.s.doc.acknowledge_save(revision);
+                self.status(cx, &format!("Saved {}", path.display()));
+                self.s.path = Some(path);
+                self.refresh_panels(cx);
+                return;
+            }
+            Ok(FileResult::NewPath) => {
+                self.s.path = Some(path);
+                self.status(cx, "Ready");
+            }
+            Ok(FileResult::Opened(doc)) => {
                 self.s.doc = doc;
                 self.s.selection.clear();
                 let mut message = format!("Opened {}", path.display());
@@ -1392,6 +1463,10 @@ impl App {
     }
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if let Some(message) = self.s.file_refusal(command) {
+            self.status(cx, message);
+            return false;
+        }
         self.waiting_for_field = None;
         if self.s.blocks_in_sketch(command) {
             self.s.confirm_discard = None;
@@ -1534,16 +1609,16 @@ impl MatchEvent for App {
         // A path on the command line: open it, or start a new document that saves there.
         let path = launch_path(std::env::args_os().skip(1));
         match path {
-            Some(path) if path.exists() => self.open_from(cx, path),
-            Some(path) => {
-                self.s.path = Some(path);
-                self.document_changed(cx);
-            }
+            Some(path) => self.start_file(cx, path, "Opening ...", |path| {
+                if path.exists() { Document::open(path).map(FileResult::Opened) } else { Ok(FileResult::NewPath) }
+            }),
             None => self.document_changed(cx),
         }
     }
 
     fn handle_signal(&mut self, cx: &mut Cx) {
+        self.finish_file(cx);
+        if self.s.file.is_some() { return; }
         self.take_built(cx);
         self.show_export_dialog_when_ready(cx);
     }
@@ -1551,7 +1626,7 @@ impl MatchEvent for App {
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
         // Fields first: a click elsewhere takes the focus from a field in the same batch, and
         // its value belongs to the item that was selected before the click.
-        if self.s.accepts_commands() {
+        if self.s.file.is_none() && self.s.accepts_commands() {
             let revision = self.s.doc.revision();
             if self.commit_fields(cx, Some(actions)) {
                 if let Some((command, original, selection)) = self.waiting_for_field.take() {
@@ -1643,6 +1718,10 @@ impl MatchEvent for App {
             }
         }
 
+        if self.s.file.is_some() {
+            if actions.iter().any(|a| a.downcast_ref::<FileDialogAction>().is_some()) { self.s.asked = None; }
+            return;
+        }
         if self.s.accepts_commands() {
             let mut clicked = None;
             self.ui.widget(cx, ids!(constraint_rows)).children(&mut |id, row| {
@@ -1750,6 +1829,11 @@ impl MatchEvent for App {
             }
         }
 
+        if let Some(show) = self.ui.check_box(cx, ids!(sketch_marks)).changed(actions) {
+            self.s.show_marks = show;
+            self.ui.check_box(cx, ids!(sketch_marks)).set_active(cx, show, Animate::No);
+            self.refresh_edited_sketch(cx);
+        }
         if let Some(value) = self.ui.check_box(cx, ids!(suppressed)).changed(actions) {
             self.command(cx, Command::Suppress(value));
         }
@@ -1831,6 +1915,12 @@ impl AppMain for App {
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
         if let Event::KeyDown(key) = event {
+            if self.s.file.is_some() {
+                if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
+                    self.command(cx, cmd);
+                }
+                return;
+            }
             if key.key_code == KeyCode::Escape && self.s.editor.as_ref().is_some_and(|e| e.drag.is_some()) {
                 self.ui.handle_event(cx, event, &mut Scope::empty());
                 return;
@@ -1850,7 +1940,7 @@ impl AppMain for App {
         }
         if let Event::WindowCloseRequested(request) = event {
             if self.ui.window(cx, ids!(main_window)).window_id() == Some(request.window_id) {
-                if self.s.accepts_commands() && cx.key_focus_takes_text() {
+                if self.s.file.is_none() && self.s.accepts_commands() && cx.key_focus_takes_text() {
                     self.commit_fields(cx, None);
                 }
                 if !self.command(cx, Command::Discard(Discard::Close)) {
@@ -1866,6 +1956,15 @@ impl AppMain for App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    pub(super) fn wait_for_file(cx: &mut Cx, app: &mut App) {
+        let limit = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        while app.s.file.is_some() {
+            assert!(std::time::Instant::now() < limit);
+            app.finish_file(cx);
+            std::thread::yield_now();
+        }
+    }
 
     pub(crate) fn widget_tree_without_a_window() -> (Cx, App) {
         let mut cx = Cx::new(Box::new(|_, _| {}));
@@ -2046,6 +2145,7 @@ mod tests {
         let (mut cx, mut app) = widget_tree_without_a_window();
         app.s.worker = Some(build_worker());
         app.open_from(&mut cx, path.clone());
+        wait_for_file(&mut cx, &mut app);
         assert_eq!(app.s.tree_rows().len(), 2001);
         let limit = std::time::Instant::now() + std::time::Duration::from_secs(20);
         while !app.s.bodies.contains_key(&2001) {
@@ -2057,6 +2157,7 @@ mod tests {
         let center_x = (mesh.min[0] + mesh.max[0]) * 0.5;
         assert!((center_x - 1.999).abs() < 0.001, "placed source center is {center_x}");
         app.save_to(&mut cx, path.clone());
+        wait_for_file(&mut cx, &mut app);
         assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
         std::fs::remove_file(path).unwrap();
     }
@@ -2085,6 +2186,58 @@ mod tests {
     }
 
     #[test]
+    fn file_operations_keep_the_live_document_until_the_ui_accepts_the_result() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.command(&mut cx, Command::Add(ShapeKind::Box));
+        let path = std::env::temp_dir().join(format!("solid-busy-{}.solid", std::process::id()));
+        app.save_to(&mut cx, path.clone());
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Saving ...");
+        assert!(app.s.doc.is_modified());
+        assert!(!app.command(&mut cx, Command::Delete));
+        assert!(!app.command(&mut cx, Command::Discard(Discard::Close)));
+        assert_eq!(app.s.doc.items().len(), 1);
+        wait_for_file(&mut cx, &mut app);
+        assert!(!app.s.doc.is_modified());
+        app.command(&mut cx, Command::Add(ShapeKind::Sphere));
+        app.open_from(&mut cx, path.clone());
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Opening ...");
+        assert!(!app.command(&mut cx, Command::Undo));
+        assert_eq!(app.s.doc.items().len(), 2);
+        wait_for_file(&mut cx, &mut app);
+        assert_eq!(app.s.doc.items().len(), 1);
+        std::fs::remove_file(&path).unwrap();
+        app.open_from(&mut cx, path.clone());
+        wait_for_file(&mut cx, &mut app);
+        assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Could not open"));
+        assert_eq!(app.s.doc.items().len(), 1);
+        app.save_to(&mut cx, path.join("missing/part.solid"));
+        wait_for_file(&mut cx, &mut app);
+        assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Could not save"));
+        assert_eq!(app.s.path, Some(path));
+    }
+
+    #[test]
+    fn a_waiting_file_worker_leaves_view_commands_live_and_preserves_the_busy_status() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let ui_thread = std::thread::current().id();
+        let (release, wait) = std::sync::mpsc::channel();
+        app.start_file(&mut cx, PathBuf::from("pending.solid"), "Saving ...", move |_| {
+            assert_ne!(std::thread::current().id(), ui_thread);
+            wait.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+            Err("Could not save pending.solid".into())
+        });
+        app.handle_signal(&mut cx);
+        let button = app.ui.button(&cx, ids!(display_wireframe));
+        let actions = cx.capture_actions(|cx| cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default())));
+        app.handle_actions(&mut cx, &actions);
+        assert_eq!(app.s.display, solid_viewport::Display::Wireframe);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Saving ...");
+        release.send(()).unwrap();
+        wait_for_file(&mut cx, &mut app);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Could not save pending.solid");
+    }
+
+    #[test]
     fn open_reports_adjustments_in_the_window_and_save_clears_the_modified_state() {
         use solid_engine::{Constraint, Outline};
         let (mut cx, mut app) = widget_tree_without_a_window();
@@ -2095,9 +2248,11 @@ mod tests {
         let path = std::env::temp_dir().join(format!("solid-adjust-window-{}.solid", std::process::id()));
         std::fs::write(&path, doc.to_json().replace(r#""value": 5.0"#, r#""value": 10.0"#)).unwrap();
         app.open_from(&mut cx, path.clone());
+        wait_for_file(&mut cx, &mut app);
         assert!(app.ui.label(&cx, ids!(status)).text().contains("Sketch 1 was adjusted to meet its dimensions"));
         assert!(app.s.doc.is_modified());
         app.save_to(&mut cx, path.clone());
+        wait_for_file(&mut cx, &mut app);
         assert!(!app.s.doc.is_modified());
         assert!(Document::open(&path).unwrap().open_notes().is_empty());
         std::fs::remove_file(path).unwrap();
@@ -2117,6 +2272,7 @@ mod tests {
         let missing = folder.join("missing").join("export.stl");
         let document = folder.join("source");
         app.save_to(&mut cx, document.clone());
+        wait_for_file(&mut cx, &mut app);
         let original = std::fs::read(&document).unwrap();
         for (answer, expected) in [
             (FileDialogAction::SaveFileCancelled { id: id!(dialog) }, "STL export cancelled".into()),
@@ -2534,6 +2690,125 @@ mod tests {
     }
 
     #[test]
+    fn undo_and_redo_restore_the_ordered_selection_on_each_side_of_an_edit() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.command(&mut cx, Command::Add(ShapeKind::Box));
+        let a = app.s.selection[0];
+        app.command(&mut cx, Command::Add(ShapeKind::Cylinder));
+        let b = app.s.selection[0];
+        app.command(&mut cx, Command::Pick(Some(a), true));
+        app.command(&mut cx, Command::Delete);
+        app.undo(&mut cx);
+        assert_eq!(app.s.selection, [b, a]);
+        app.redo(&mut cx);
+        assert!(app.s.selection.is_empty());
+        app.undo(&mut cx);
+        app.command(&mut cx, Command::Combine(CombineMode::Union));
+        let result = app.s.selection.clone();
+        app.command(&mut cx, Command::Pick(None, false));
+        app.undo(&mut cx);
+        assert_eq!(app.s.selection, [b, a]);
+        app.redo(&mut cx);
+        assert_eq!(app.s.selection, result);
+    }
+
+    #[test]
+    fn undoing_a_parameter_edit_keeps_the_parent_selected_for_inspection() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.add(&mut cx, ShapeKind::Box);
+        let base = app.s.selection[0];
+        app.add(&mut cx, ShapeKind::Cylinder);
+        let cutter = app.s.selection[0];
+        app.command(&mut cx, Command::Pick(Some(base), false));
+        app.command(&mut cx, Command::Pick(Some(cutter), true));
+        app.command(&mut cx, Command::Combine(CombineMode::Cut));
+        let cut = app.s.selection.clone();
+        app.command(&mut cx, Command::Pick(Some(cutter), false));
+        app.s.doc.set_position(cutter, [4.; 3]);
+        app.document_changed(&mut cx);
+        app.command(&mut cx, Command::Pick(Some(cut[0]), false));
+        app.undo(&mut cx);
+        assert_eq!(app.s.selection, cut);
+        app.redo(&mut cx);
+        assert_eq!(app.s.selection, cut);
+    }
+
+    #[test]
+    fn every_body_kind_turns_about_its_built_middle_and_sketches_have_no_handle() {
+        use solid_engine::{Engine, FacePick, Outline, Segment};
+        use solid_model::{Axis, PatternKind, Plane3};
+        let mut s = State::default();
+        let doc = &mut s.doc;
+        let mut roots = Vec::new();
+        let box_at = |doc: &mut Document| {
+            let b = doc.add(ShapeKind::Box);
+            doc.set_position(b, [70., 0., 0.]);
+            b
+        };
+        roots.push(box_at(doc));
+        for kind in [ShapeKind::Cylinder, ShapeKind::Sphere, ShapeKind::Cone, ShapeKind::Torus] {
+            roots.push(doc.add(kind));
+        }
+        let a = box_at(doc);
+        let b = doc.add(ShapeKind::Sphere);
+        roots.push(doc.combine(CombineMode::Union, &[a, b]).unwrap());
+        let top = FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] };
+        let a = box_at(doc);
+        roots.push(doc.fillet(a, 1., vec![]).unwrap());
+        let a = box_at(doc);
+        roots.push(doc.chamfer(a, 1., vec![]).unwrap());
+        let a = box_at(doc);
+        roots.push(doc.shell(a, 2., Some(top)).unwrap());
+        let a = box_at(doc);
+        roots.push(doc.hole(a, 4., None, top).unwrap());
+        for pattern in [
+            PatternKind::Linear { axis: Axis::X, spacing: 50., count: 3 },
+            PatternKind::Circular { axis: Axis::Y, center: [5.; 3], angle: 120., count: 3 },
+        ] {
+            let a = box_at(doc);
+            roots.push(doc.pattern(a, pattern).unwrap());
+        }
+        let a = box_at(doc);
+        roots.push(doc.mirror(a, Plane3::Yz, 5., true).unwrap());
+        let profile = |doc: &mut Document, plane, center| {
+            let sk = doc.add_sketch(plane);
+            doc.sketch_add(sk, Outline::Circle { center, radius: 2. }).unwrap();
+            sk
+        };
+        let sk = profile(doc, Plane::Xy, [9., 3.]);
+        roots.push(doc.extrude(sk, 6.).unwrap());
+        let sk = profile(doc, Plane::Xy, [9., 3.]);
+        roots.push(doc.revolve(sk, 180.).unwrap());
+        let sk = profile(doc, Plane::Yz, [0.; 2]);
+        let rail = doc.add_sketch(Plane::Xy);
+        doc.sketch_add_path(rail, [0.; 2], &[Segment::Line { to: [12., 0.] }], &[]).unwrap();
+        roots.push(doc.sweep(sk, rail).unwrap());
+        let a = profile(doc, Plane::Xy, [9., 3.]);
+        let b = profile(doc, Plane::Xy, [9., 3.]);
+        doc.set_position(b, [0., 0., 12.]);
+        roots.push(doc.loft(&[a, b]).unwrap());
+        let sketch = doc.add_sketch(Plane::Xy);
+        s.selection = vec![sketch];
+        assert_eq!(s.selection_pivot(), None);
+        let mut engine = MeshEngine::new();
+        for id in roots {
+            let mesh = engine.build(&s.doc.solid_of(id).unwrap()).unwrap();
+            let middle = std::array::from_fn(|i| (f64::from(mesh.min[i]) + f64::from(mesh.max[i])) / 2.);
+            s.accept_body(id, Ok(mesh));
+            s.selection = vec![id];
+            let matrix = features::world_matrix(&s.doc, id);
+            let expected = solid_viewport::math::apply(&matrix, middle);
+            assert_eq!(s.selection_pivot(), Some(expected));
+            s.drag_begin();
+            s.rotate_drag(1, 90.);
+            let after = solid_viewport::math::apply(&features::world_matrix(&s.doc, id), middle);
+            assert!((0..3).all(|i| (after[i] - expected[i]).abs() < 1e-8));
+            s.doc.end_group();
+            s.drag = None;
+        }
+    }
+
+    #[test]
     fn only_drawn_selected_bodies_turn_about_the_drawn_pivot() {
         use solid_engine::Engine;
         let mut s = State::default();
@@ -2787,6 +3062,7 @@ fn file_dialog_replies_respect_the_rendered_name_field() {
     name.set_text(&mut cx, "Before save");
     app.s.asked = Some(Asked::Save);
     app.handle_actions(&mut cx, &[Box::new(FileDialogAction::SaveFileSelected { id: id!(dialog), path: path.clone() })]);
+    tests::wait_for_file(&mut cx, &mut app);
     let saved = Document::open(&path).unwrap();
     std::fs::remove_file(&path).unwrap();
     assert_eq!(saved.item(id).unwrap().name, "Before save");

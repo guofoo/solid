@@ -28,7 +28,7 @@ fn idle_guides(doc: &Document, id: ItemId, sk: &solid_model::Sketch, matrix: M34
             lines.push(edge.map(|p| std::array::from_fn(|i| (p[0] * u[i] + p[1] * v[i]) as f32)));
         }
     }
-    Some(SceneSketch { id, matrix, look: SketchLook::Guide, lines: Arc::new(lines),
+    Some(SceneSketch { id, matrix, look: SketchLook::Construction, lines: Arc::new(lines),
         points: Arc::default(), fill_positions: Arc::default(), fill_indices: Arc::default() })
 }
 
@@ -68,7 +68,7 @@ impl App {
         if let Some(id) = finished {
             if let Some(s) = self.s.doc.sketch_state(id) {
                 let state = dimensions::state_note(&self.s.doc, id);
-                let can_extrude = sketch(&self.s.doc, id).is_some_and(|sk| !sk.outlines.is_empty());
+                let can_extrude = self.s.doc.profile_of(id).is_some_and(|p| !p.outlines.is_empty() && p.overlap_reason().is_none());
                 let note = if s.freedom > 0 && can_extrude {
                     format!("An under-constrained sketch can still be extruded. {state}")
                 } else {
@@ -125,7 +125,7 @@ impl App {
         if let Some(e) = &self.s.editor {
             let sk = sketch(&self.s.doc, e.id).unwrap();
             let world = world_matrix(&self.s.doc, e.id);
-            let draw = |g, solved| dimensions::display::compose(e.id, sk, g, solved, &e.picked, world);
+            let draw = |g, solved| dimensions::display::compose(e.id, sk, g, solved, &e.picked, world, self.s.show_marks);
             let display = match &e.drag {
                 Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved),
                 _ => draw(
