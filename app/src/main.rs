@@ -10,6 +10,7 @@ pub use makepad_widgets;
 
 mod combine;
 mod dimensions;
+mod disk;
 mod export;
 mod features;
 mod finish;
@@ -33,7 +34,7 @@ use makepad_widgets::makepad_platform::thread::SignalToUI;
 use makepad_widgets::*;
 use object_list::ObjectListWidgetRefExt;
 use solid_engine::{Mesh, MeshEngine, Plane, Worker};
-use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind, WriteMode};
+use solid_model::{CombineMode, Document, FileVersion, ItemId, Shape, ShapeKind, WriteMode};
 use solid_viewport::{MeshData, SceneBody, SolidViewportWidgetRefExt, StandardView, ViewportAction};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -390,8 +391,8 @@ enum Command {
 }
 
 enum FileResult {
-    Opened(Document),
-    Saved(u64, Option<String>),
+    Opened((Document, FileVersion)),
+    Saved(u64, Option<String>, FileVersion),
     NewPath,
 }
 
@@ -413,6 +414,7 @@ impl FileOperation {
 struct State {
     doc: Document,
     path: Option<PathBuf>,
+    disk_version: Option<FileVersion>,
     selection: Vec<ItemId>,
     picks: Vec<PickedPart>,
     editor: Option<Editor>,
@@ -611,6 +613,7 @@ impl Default for State {
         State {
             doc: Document::new(),
             path: None,
+            disk_version: None,
             selection: Vec::new(),
             picks: Vec::new(),
             editor: None,
@@ -1357,6 +1360,7 @@ impl App {
         self.s.clear_builds();
         self.s.doc = Document::new();
         self.s.path = None;
+        self.s.disk_version = None;
         self.s.selection.clear();
         self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, false, false);
         self.status(cx, "New document");
@@ -1436,10 +1440,11 @@ impl App {
     }
 
     fn save_to(&mut self, cx: &mut Cx, path: PathBuf) {
-        self.write_document(cx, path, WriteMode::Replace);
+        let mode = if self.s.path.as_ref() == Some(&path) && self.s.disk_version.is_some() { WriteMode::Replace } else { WriteMode::CreateNew };
+        self.write_document(cx, path, mode, true);
     }
 
-    fn write_document(&mut self, cx: &mut Cx, path: PathBuf, mode: WriteMode) {
+    fn write_document(&mut self, cx: &mut Cx, path: PathBuf, mode: WriteMode, ordinary_save: bool) {
         let before = self.s.doc.revision();
         let note = self.s.editor.as_mut().and_then(|e| e.drawing.save_chain(&mut self.s.doc, e.id));
         if self.s.doc.revision() != before { self.document_changed(cx); }
@@ -1448,13 +1453,28 @@ impl App {
             Err(reason) => { self.status(cx, &reason); return; }
         };
         let revision = self.s.doc.revision();
-        self.start_file(cx, path, FileOperation::Save, move |_| {
-            snapshot.write_with_mode(mode).map(|()| FileResult::Saved(revision, note))
+        let previous = if mode == WriteMode::Replace { self.s.disk_version.clone() } else { None };
+        self.start_file(cx, path, FileOperation::Save, move |chosen| {
+            let name = chosen.file_name().unwrap_or(chosen.as_os_str()).to_string_lossy();
+            if ordinary_save && previous.as_ref().is_some_and(|version|
+                !chosen.canonicalize().is_ok_and(|target| version.matches(&target))) {
+                return Err(disk::changed(&name));
+            }
+            snapshot.write_recorded(mode, |stage, dest, new| {
+                if ordinary_save {
+                    disk::publish(stage, dest, &name, previous.as_ref(), new, disk::exchange)
+                } else {
+                    mode.publish(stage, dest).map_err(|error| {
+                        let _ = std::fs::remove_file(stage);
+                        error.to_string()
+                    })
+                }
+            }).map(|version| FileResult::Saved(revision, note, version))
         });
     }
 
     fn open_from(&mut self, cx: &mut Cx, path: PathBuf) {
-        self.start_file(cx, path, FileOperation::Open, |path| Document::open(path).map(FileResult::Opened));
+        self.start_file(cx, path, FileOperation::Open, |path| Document::open_recorded(path).map(FileResult::Opened));
     }
 
     fn start_file(&mut self, cx: &mut Cx, path: PathBuf, operation: FileOperation,
@@ -1486,7 +1506,8 @@ impl App {
         };
         let path = self.s.file.take().unwrap().path;
         match result {
-            Ok(FileResult::Saved(revision, note)) => {
+            Ok(FileResult::Saved(revision, note, version)) => {
+                self.s.disk_version = Some(version);
                 self.s.doc.acknowledge_save(revision);
                 let mut message = format!("Saved {}", path.display());
                 if let Some(note) = note { message.push_str(". "); message.push_str(&note); }
@@ -1496,10 +1517,12 @@ impl App {
                 return;
             }
             Ok(FileResult::NewPath) => {
+                self.s.disk_version = None;
                 self.s.path = Some(path);
                 self.status(cx, "Ready");
             }
-            Ok(FileResult::Opened(doc)) => {
+            Ok(FileResult::Opened((doc, version))) => {
+                self.s.disk_version = Some(version);
                 self.s.doc = doc;
                 self.s.selection.clear();
                 let mut message = format!("Opened {}", path.file_name().unwrap_or(path.as_os_str()).to_string_lossy());
@@ -1726,7 +1749,7 @@ impl MatchEvent for App {
         let path = launch_path(std::env::args_os().skip(1));
         match path {
             Some(path) => self.start_file(cx, path, FileOperation::Open, |path| {
-                if path.exists() { Document::open(path).map(FileResult::Opened) } else { Ok(FileResult::NewPath) }
+                if path.exists() { Document::open_recorded(path).map(FileResult::Opened) } else { Ok(FileResult::NewPath) }
             }),
             None => self.document_changed(cx),
         }
@@ -2050,7 +2073,7 @@ impl MatchEvent for App {
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => {
                     if self.commit_reply_field(cx) != Some(false) {
                         let (destination, mode) = dialog_destination(path.clone(), "solid");
-                        self.write_document(cx, destination, mode);
+                        self.write_document(cx, destination, mode, false);
                     } else {
                         self.waiting_for_field = Some((Command::SaveAs, self.s.doc.revision(), self.s.selection.clone()));
                     }
@@ -2388,6 +2411,52 @@ mod tests {
             assert!(app.s.pending_pattern.is_none());
         }
         assert_eq!(Document::from_json(&app.s.doc.to_json()).unwrap().items().len(), 3);
+    }
+
+    #[test]
+    fn save_refuses_a_document_that_appeared_after_startup() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let path = std::env::temp_dir().join(format!("first-save-{}.solid", std::process::id()));
+        app.start_file(&mut cx, path.clone(), FileOperation::Open, |_| Ok(FileResult::NewPath));
+        wait_for_file(&mut cx, &mut app);
+        app.command(&mut cx, Command::Add(ShapeKind::Box));
+        let flange = include_bytes!("../../samples/flange.solid");
+        std::fs::write(&path, flange).unwrap();
+        app.command(&mut cx, Command::Save);
+        wait_for_file(&mut cx, &mut app);
+        let preserved = std::fs::read(&path).unwrap() == flange;
+        std::fs::remove_file(&path).unwrap();
+        assert!(preserved, "first Save overwrote the flange");
+        assert!(app.s.doc.is_modified());
+        assert!(app.ui.label(&cx, ids!(status)).text().contains("appeared on disk"));
+    }
+
+    #[test]
+    fn save_refuses_changed_bytes_after_open_and_after_its_own_save() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let path = std::env::temp_dir().join(format!("external-edit-{}.solid", std::process::id()));
+        for saved in [false, true] {
+            std::fs::write(&path, include_bytes!("../../samples/flange.solid")).unwrap();
+            app.open_from(&mut cx, path.clone());
+            wait_for_file(&mut cx, &mut app);
+            if saved {
+                app.command(&mut cx, Command::Add(ShapeKind::Box));
+                app.command(&mut cx, Command::Save);
+                wait_for_file(&mut cx, &mut app);
+                assert!(!app.s.doc.is_modified());
+            }
+            app.command(&mut cx, Command::Add(ShapeKind::Sphere));
+            let mut other = std::fs::read(&path).unwrap();
+            other[1] = b' '; // Same size and same inode, still valid JSON.
+            std::fs::write(&path, &other).unwrap();
+            app.command(&mut cx, Command::Save);
+            wait_for_file(&mut cx, &mut app);
+            let preserved = std::fs::read(&path).unwrap() == other;
+            std::fs::remove_file(&path).unwrap();
+            assert!(preserved, "ordinary Save overwrote another writer");
+            assert!(app.s.doc.is_modified());
+            assert!(app.ui.label(&cx, ids!(status)).text().contains("changed on disk"));
+        }
     }
 
     #[test]

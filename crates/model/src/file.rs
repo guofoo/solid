@@ -54,6 +54,41 @@ pub struct PreparedSave {
     text: String,
 }
 
+/// The exact bytes and identity of a document read or published on disk.
+#[derive(Clone)]
+pub struct FileVersion {
+    bytes: std::sync::Arc<Vec<u8>>,
+    #[cfg(unix)]
+    identity: (u64, u64),
+}
+
+impl FileVersion {
+    fn new(bytes: Vec<u8>, _metadata: &std::fs::Metadata) -> Self {
+        #[cfg(unix)]
+        use std::os::unix::fs::MetadataExt;
+        Self { bytes: std::sync::Arc::new(bytes), #[cfg(unix)] identity: (_metadata.dev(), _metadata.ino()) }
+    }
+
+    pub fn matches(&self, path: &Path) -> bool {
+        use std::io::Read;
+        // Replacements can be directories, pipes or symlinks; only compare regular files.
+        if !path.symlink_metadata().is_ok_and(|meta| meta.is_file()) { return false; }
+        let Ok(mut file) = std::fs::File::open(path) else { return false };
+        let Ok(meta) = file.metadata() else { return false };
+        #[cfg(unix)] {
+            use std::os::unix::fs::MetadataExt;
+            if self.identity != (meta.dev(), meta.ino()) { return false; }
+        }
+        if meta.len() != self.bytes.len() as u64 { return false; }
+        let mut buffer = [0; 16384];
+        for expected in self.bytes.chunks(buffer.len()) {
+            let block = &mut buffer[..expected.len()];
+            if file.read_exact(block).is_err() || block != expected { return false; }
+        }
+        matches!(file.read(&mut buffer[..1]), Ok(0))
+    }
+}
+
 /// Whether the final pathname was chosen explicitly. A suffix the app adds
 /// creates a different destination, for which the picker never confirmed replacement.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -188,6 +223,23 @@ impl PreparedSave {
     }
 
     pub fn write_with_mode(self, mode: WriteMode) -> Result<(), String> {
+        let display = self.path.clone();
+        self.write_recorded(mode, |stage, dest, _| {
+            let result = mode.publish(stage, dest);
+            if let Err(error) = result {
+                let _ = std::fs::remove_file(stage);
+                if mode == WriteMode::CreateNew && error.kind() == std::io::ErrorKind::AlreadyExists {
+                    return Err(error.to_string());
+                }
+                return Err(format!("Could not save \"{}\". {}", display.display(), sentence(&error.to_string())));
+            }
+            Ok(())
+        }).map(|_| ())
+    }
+
+    /// The callback owns the fully synced temporary file, including cleanup.
+    pub fn write_recorded(self, mode: WriteMode,
+        publish: impl FnOnce(&Path, &Path, &FileVersion) -> Result<(), String>) -> Result<FileVersion, String> {
         let path = self.path.as_path();
         let failed = |why: String| format!("Could not save \"{}\". {why}", path.display());
         // Resolve the leaf as well as its parents before choosing the atomic rename target.
@@ -244,18 +296,17 @@ impl PreparedSave {
         };
         let written = file.write_all(self.text.as_bytes()).and_then(|()| {
             if let Some(mode) = permissions { file.set_permissions(mode)?; }
-            file.sync_all()
+            file.sync_all()?;
+            file.metadata()
         });
         drop(file);
-        let written = written.and_then(|()| mode.publish(&temporary, path));
-        if let Err(error) = written {
+        let meta = written.map_err(|error| {
             let _ = std::fs::remove_file(&temporary);
-            if mode == WriteMode::CreateNew && error.kind() == std::io::ErrorKind::AlreadyExists {
-                return Err(error.to_string());
-            }
-            return Err(failed(sentence(&error.to_string())));
-        }
-        Ok(())
+            failed(sentence(&error.to_string()))
+        })?;
+        let version = FileVersion::new(self.text.into_bytes(), &meta);
+        publish(&temporary, path, &version)?;
+        Ok(version)
     }
 }
 
@@ -283,9 +334,18 @@ impl Document {
 
     /// Reads the document saved at `path`. It has no undo history.
     pub fn open(path: &Path) -> Result<Document, String> {
+        Self::open_recorded(path).map(|(doc, _)| doc)
+    }
+
+    pub fn open_recorded(path: &Path) -> Result<(Document, FileVersion), String> {
+        use std::io::Read;
         let failed = |why: String| format!("Could not open \"{}\". {why}", path.display());
-        let bytes = std::fs::read(path).map_err(|error| failed(sentence(&error.to_string())))?;
-        read(&bytes).map_err(failed)
+        let mut file = std::fs::File::open(path).map_err(|e| failed(sentence(&e.to_string())))?;
+        let meta = file.metadata().map_err(|e| failed(sentence(&e.to_string())))?;
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes).map_err(|e| failed(sentence(&e.to_string())))?;
+        let doc = read(&bytes).map_err(failed)?;
+        Ok((doc, FileVersion::new(bytes, &meta)))
     }
 }
 
