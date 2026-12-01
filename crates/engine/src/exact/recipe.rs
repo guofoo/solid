@@ -427,20 +427,12 @@ pub(super) fn lower(
             let bounds = mesh.bounding_box();
             let length = depth.unwrap_or_else(|| (bounds.max - bounds.min).length() + 2.);
             let radius = diameter / 2.;
-            let cutter = node(
-                graph,
-                Op::Cylinder {
-                    radius,
-                    top_radius: radius,
-                    height: length,
-                },
-                &[],
-            )?;
             let mut result = source;
             for (index, &at) in entries.iter().enumerate() {
                 check_cancelled(stop)?;
-                let (start, n) = crate::finish::drill_entry(&mesh, at, shift, index)?;
-                let center = std::array::from_fn(|i| start[i] - n[i] * length / 2.);
+                let (start, n, clearance) = crate::finish::drill_entry(&mesh, at, shift, index, radius)?;
+                let cutter = node(graph, Op::Cylinder { radius, top_radius: radius, height: length + clearance }, &[])?;
+                let center = std::array::from_fn(|i| start[i] + n[i] * (clearance - length) / 2.);
                 let tool = placed(graph, cutter, center, align_y(n), [1.; 3])?;
                 result = node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[result, tool])?;
             }

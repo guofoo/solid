@@ -360,9 +360,6 @@ fn lower(
             let bounds = input.bounding_box();
             let length = depth.unwrap_or_else(|| (bounds.max - bounds.min).length() + 2.);
             let radius = diameter / 2.;
-            let cylinder = push(graph, csg::Op::Cylinder {
-                radius, top_radius: radius, height: length, segments: ROUND_SEGMENTS,
-            })?;
             // A resize can move the seed's supporting face. Carry that change through
             // each rigid copy, then require its new entry to actually touch the body.
             let shift = if let Solid::Holes { seed, .. } = solid {
@@ -371,11 +368,12 @@ fn lower(
             let mut cutters = Vec::with_capacity(entries.len());
             for (index, &at) in entries.iter().enumerate() {
                 check_cancelled(stop)?;
-                let (start, n) = crate::finish::drill_entry(&input, at, shift, index)?;
-                // Rotate local +Y onto the outward normal. The cylinder's upper cap
-                // lies on the entry plane and its entire length lies downstream.
+                let (start, n, clearance) = crate::finish::drill_entry(&input, at, shift, index, radius)?;
+                let cylinder = push(graph, csg::Op::Cylinder {
+                    radius, top_radius: radius, height: length + clearance, segments: ROUND_SEGMENTS,
+                })?;
                 let rotate = [n[2].atan2(n[0].hypot(n[1])).to_degrees(), 0., (-n[0]).atan2(n[1]).to_degrees()];
-                let at = std::array::from_fn(|i| start[i] - n[i] * length / 2.);
+                let at = std::array::from_fn(|i| start[i] + n[i] * (clearance - length) / 2.);
                 let cutter = push(graph, csg::Op::Transform { source: cylinder, at, rotate, scale: [1.; 3] })?;
                 cutters.push(cutter);
             }

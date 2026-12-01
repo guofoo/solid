@@ -55,12 +55,13 @@ pub(super) fn seed_shift(input: &TriMesh, seed: FacePick) -> Result<f64, BuildEr
     Ok(dot(sub(hole_start(input, seed.point, n)?.point, seed.point), n))
 }
 
-pub(super) fn drill_entry(input: &TriMesh, at: FacePick, shift: Option<f64>, index: usize) -> Result<(P3, P3), BuildError> {
+pub(super) fn drill_entry(input: &TriMesh, at: FacePick, shift: Option<f64>, index: usize, radius: f64) -> Result<(P3, P3, f64), BuildError> {
     let n = normal(at)?;
     let entry = std::array::from_fn(|i| at.point[i] + shift.unwrap_or(0.) * n[i]);
-    let start = hole_start(input, entry, n).map_err(|e| {
+    let surface = hole_start(input, entry, n).map_err(|e| {
         if shift.is_some() { BuildError::new(format!("Hole copy {}: {}", index + 1, e.message)) } else { e }
-    })?.point;
+    })?;
+    let start = surface.point;
     if shift.is_some() {
         let gap = dot(sub(start, entry), n).abs();
         let magnitude = entry.iter().map(|v| v.abs()).fold(1., f64::max);
@@ -68,7 +69,10 @@ pub(super) fn drill_entry(input: &TriMesh, at: FacePick, shift: Option<f64>, ind
             return Err(BuildError::new(format!("Hole copy {}: its entry is off the body.", index + 1)));
         }
     }
-    Ok((start, n))
+    // Across a radius, the uphill lip rises r*tan(inclination) along the bore axis.
+    let tangent = cross(surface.normal, n);
+    let clearance = radius * dot(tangent, tangent).sqrt() / dot(surface.normal, n);
+    Ok((start, n, clearance))
 }
 
 pub(super) fn outer_face(mesh: &TriMesh, p: P3, n: P3) -> Result<(usize, FacePick), BuildError> {

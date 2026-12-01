@@ -796,3 +796,25 @@ fn the_worker_checks_for_supersession_at_each_drill_entry() {
     };
     assert!(polls_before_miss(84) >= polls_before_miss(0) + 84);
 }
+
+#[test]
+fn oblique_seed_and_copied_bores_open_uphill_and_keep_their_blind_floor() {
+    let plate = Solid::Box { size: [16., 20., 20.] };
+    let level = Solid::Placed { solid: Box::new(plate.clone()), position: [-10., 0., 0.], rotation: [0.; 3] };
+    let slope = 20f64.to_radians();
+    let tilted = Solid::Placed { solid: Box::new(plate), position: [10., 10. - 10. / slope.cos(), 0.], rotation: [0., 0., 20.] };
+    let web = Solid::Placed { solid: Box::new(Solid::Box { size: [27., 4., 4.] }), position: [0., -5., 0.], rotation: [0.; 3] };
+    let stock = Solid::Boolean { mode: BoolMode::Union, a: Box::new(level), tools: vec![tilted, web] };
+    let seed = pick([-10., 10., 0.], [0., 1., 0.]);
+    let copy = pick([10., 10., 0.], seed.normal);
+    for recipe in [
+        Solid::Hole { solid: Box::new(stock.clone()), at: copy, diameter: 4., depth: Some(3.) },
+        Solid::Holes { solid: Box::new(stock), seed, picks: vec![seed, copy], diameter: 4., depth: Some(3.) },
+    ] {
+        for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
+            let body = engine.build(&recipe).unwrap();
+            assert!(surface_distance(&body, [10.8, 10. + 0.8 * slope.tan(), 0.13]) > 1., "uphill bore is roofed");
+            near(surface_distance(&body, [10.8, 7., 0.13]), 0., 1e-6);
+        }
+    }
+}
