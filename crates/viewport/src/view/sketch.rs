@@ -353,7 +353,8 @@ impl State {
     }
 
     pub(super) fn drag_point_at(&self, abs: Vec2d) -> Option<DragPoint> {
-        let hit = self.sketch_hit(abs, true)?;
+        // Acquire the existing point first. Alt controls where the drag goes.
+        let hit = self.sketch_hit(abs, false)?;
         let Snap::Point(index) = hit.snap else { return None };
         Some(DragPoint { index, origin: hit.point, reach: hit.reach })
     }

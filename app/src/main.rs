@@ -882,6 +882,23 @@ impl App {
         }
     }
 
+    fn apply_feature_reply(
+        &mut self,
+        cx: &mut Cx,
+        reply: solid_engine::Built,
+        finish: fn(&mut State, solid_engine::Built) -> Option<String>,
+    ) {
+        let built = reply.bodies.last().is_some_and(|(_, result)| result.is_ok());
+        let revision = self.s.doc.revision();
+        let Some(message) = finish(&mut self.s, reply) else { return };
+        // A newer Measure pick owns the readout. Still report build or commit failures.
+        let showing_measurement = self.s.measuring() && self.ui.label(cx, ids!(status)).text() == self.s.measurement.status();
+        if !built || self.s.doc.revision() == revision || !showing_measurement {
+            self.status(cx, &message);
+        }
+        self.document_changed(cx);
+    }
+
     /// Takes what the worker has finished.
     fn take_built(&mut self, cx: &mut Cx) {
         if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
@@ -890,28 +907,19 @@ impl App {
                     .filter(|p| p.current(&self.s)).map(|p| Command::Finish(p.tool())));
             let apply = reply.revision == self.s.modifier_request
                 && command.is_some_and(|cmd| self.ready_for_reply(cx, cmd));
-            if let Some(message) = apply.then(|| self.s.modifier_reply(reply)).flatten() {
-                self.status(cx, &message);
-                self.document_changed(cx);
-            }
+            if apply { self.apply_feature_reply(cx, reply, State::modifier_reply); }
         }
         if let Some(reply) = self.s.cut_worker.as_ref().and_then(Worker::poll) {
             let apply = self.s.pending_cut.is_some_and(|(rev, sk, body)| rev == reply.revision &&
                 rev == self.s.doc.revision() && (self.s.selection == [sk, body] || self.s.selection == [body, sk]))
                 && self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Cut)));
-            if let Some(message) = apply.then(|| self.s.finish_cut(reply)).flatten() {
-                self.status(cx, &message);
-                self.document_changed(cx);
-            }
+            if apply { self.apply_feature_reply(cx, reply, State::finish_cut); }
         }
         if let Some(reply) = self.s.revolve_worker.as_ref().and_then(Worker::poll) {
             let apply = self.s.doc.revision() == reply.revision && self.s.editor.is_none()
                 && reply.bodies.first().is_some_and(|(sk, _)| self.s.selection == [*sk])
                 && self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
-            if let Some(message) = apply.then(|| self.s.finish_revolve(reply)).flatten() {
-                self.status(cx, &message);
-                self.document_changed(cx);
-            }
+            if apply { self.apply_feature_reply(cx, reply, State::finish_revolve); }
         }
         let mut failures = Vec::new();
         let mut changed = false;

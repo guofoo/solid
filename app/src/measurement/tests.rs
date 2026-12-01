@@ -281,3 +281,53 @@ fn measure_consumes_viewport_picks_escape_and_tool_changes_and_is_refused_in_a_s
     );
     assert_eq!(app.s.tool, Tool::Select);
 }
+
+#[test]
+fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
+    use std::time::{Duration, Instant};
+    for command in [
+        Command::Pattern(patterns::PatternTool::Linear),
+        Command::Sketch(SketchCommand::Feature(Feature::Cut)),
+        Command::Sketch(SketchCommand::Feature(Feature::Revolve)),
+        Command::Finish(Finish::Fillet),
+    ] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let base = box_at(&mut app.s, [0.; 3], [0.; 3]);
+        app.s.selection = match command {
+            Command::Sketch(SketchCommand::Feature(feature)) => {
+                let sketch = app.s.doc.add_sketch(Plane::Xy);
+                app.s.doc.try_sketch_add(sketch, solid_engine::Outline::Circle { center: [6., 0.], radius: 2. }).unwrap();
+                if feature == Feature::Cut { vec![base, sketch] } else { vec![sketch] }
+            }
+            _ => vec![base],
+        };
+        app.s.worker = Some(build_worker());
+        app.document_changed(&mut cx);
+        app.command(&mut cx, Command::Section);
+        app.command(&mut cx, command);
+        assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Building"));
+        app.command(&mut cx, Command::Tool(Tool::Measure));
+        for point in [[0., 0., 0.], [3., 4., 0.]] {
+            app.measure_click(&mut cx, Hit { body: base, part: None, point });
+        }
+        let measure = "Distance 5 mm (dX 3, dY 4, dZ 0)";
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), measure);
+        let offset = app.ui.text_input(&cx, ids!(section_offset));
+        offset.set_key_focus(&mut cx);
+        offset.set_text(&mut cx, "-");
+        let revision = app.s.doc.revision();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while app.s.doc.revision() == revision || !app.ui.widget(&cx, ids!(mass_note)).visible() {
+            assert!(Instant::now() < deadline, "{:?}: {}", command, app.ui.label(&cx, ids!(status)).text());
+            app.take_built(&mut cx);
+            std::thread::yield_now();
+        }
+        assert_eq!(offset.text(), "-");
+        assert!(app.s.view_section().is_some());
+        assert!(app.s.measurement.overlay().is_some());
+        if matches!(command, Command::Pattern(_)) {
+            assert_eq!(app.ui.label(&cx, ids!(mass_note)).text(), "area 15600 mm2, centre (50, 0, 0)");
+        }
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), measure, "{command:?}");
+    }
+}

@@ -688,5 +688,7 @@ fn alt_drag_in_pick_passes_a_nearby_point_without_snapping() {
     assert_eq!(s.sketch_hit(near, false).unwrap().snap, Snap::Point(1));
     let mut actions = vec![];
     s.pointer_move(start, near, true, &mut |action| actions.push(action));
+    assert!(matches!(actions.as_slice(), [ViewportAction::SketchDragBegin { index: 0 },
+        ViewportAction::SketchDrag { snap: Snap::Free, point, .. }] if *point != [23., 11.]), "{actions:?}");
     assert!(matches!(s.sketch_hit(near, true).unwrap().snap, Snap::Free));
 }

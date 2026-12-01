@@ -285,7 +285,7 @@ impl SketchGeometry {
         for i in earlier {
             let mut without = self.clone();
             let (id, c) = without.constraints.remove(i);
-            if let Ok(s) = solve(&without, drag, Purpose::Edit(first_new)) {
+            if let Ok(s) = solve(&without, drag, Purpose::ExplainRepeat(first_new)) {
                 if !redundant.iter().all(|r| s.redundant.contains(r)) {
                     found.push((id, c));
                 }
@@ -324,6 +324,7 @@ impl SketchGeometry {
 enum Purpose {
     Inspect,
     Edit(u64),
+    ExplainRepeat(u64),
     ReadDirectedAngles,
 }
 
@@ -364,12 +365,7 @@ fn solve(sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose)
     if !report.residual.is_finite() || !adapter.system.x.iter().all(|v| v.is_finite()) {
         return Err("The solve produced invalid coordinates.".to_owned().into());
     }
-    let dimensions_from = match purpose {
-        Purpose::Inspect => None,
-        Purpose::Edit(first) => Some(first),
-        Purpose::ReadDirectedAngles => Some(u64::MAX),
-    };
-    let redundant = redundant_ids(&adapter.system, &report, sketch, implicit, &options, dimensions_from);
+    let redundant = redundant_ids(&adapter.system, &report, sketch, implicit, &options, purpose);
     let fixed: HashSet<_> = sketch
         .constraints
         .iter()
@@ -433,8 +429,13 @@ fn redundant_ids(
     sketch: &SketchGeometry,
     implicit: usize,
     options: &cad::Options,
-    dimensions_from: Option<u64>,
+    purpose: Purpose,
 ) -> Vec<ConstraintId> {
+    let dimensions_from = match purpose {
+        Purpose::Inspect => None,
+        Purpose::Edit(first) | Purpose::ExplainRepeat(first) => Some(first),
+        Purpose::ReadDirectedAngles => Some(u64::MAX),
+    };
     // Fix and coincidence each have two scalar rows. The platform flags the whole
     // relation if either row is redundant. Only list it when both are implied.
     let mut redundant = Vec::new();
@@ -458,7 +459,12 @@ fn redundant_ids(
                 continue;
             }
         }
-        if matches!(c, Constraint::Distance(..) | Constraint::Length(..) | Constraint::Angle(..) | Constraint::Radius(..) | Constraint::DistanceToLine(..)) && !dimension_implied(system, index, options) {
+        // Rejecting an edit needs proof that it adds nothing. To name an earlier
+        // constraint, demand evidence that removing it makes the new row independent:
+        // losing our proof of redundancy alone doesn't implicate that constraint.
+        if !matches!(purpose, Purpose::ExplainRepeat(_))
+            && matches!(c, Constraint::Distance(..) | Constraint::Length(..) | Constraint::Angle(..) | Constraint::Radius(..) | Constraint::DistanceToLine(..))
+            && !dimension_implied(system, index, options) {
             continue;
         }
         redundant.push(sketch.constraints[user_index].0);
