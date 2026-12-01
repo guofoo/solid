@@ -56,7 +56,8 @@ impl Shared {
 /// Latest submitted geometry wins. A nonfinal reply contains successful previews only.
 pub struct DisplayWorker {
     shared: Arc<Shared>,
-    threads: Vec<JoinHandle<()>>,
+    preview: Option<JoinHandle<()>>,
+    refines: bool,
 }
 
 impl DisplayWorker {
@@ -76,26 +77,10 @@ impl DisplayWorker {
             wake: Box::new(wake),
         });
         let exact = crate::exact::enabled();
-        let spawn = |name: &str, f: Box<dyn FnOnce() + Send>| {
-            thread::Builder::new()
-                .name(name.into())
-                .stack_size(32 << 20)
-                .spawn(f)
-                .expect("could not start display worker")
-        };
         let preview = shared.clone();
-        let mut threads = vec![spawn(
-            "solid-preview",
-            Box::new(move || preview_loop(preview, exact)),
-        )];
-        if exact {
-            let refinement = shared.clone();
-            threads.push(spawn(
-                "solid-refine",
-                Box::new(move || exact_loop(refinement)),
-            ));
-        }
-        Self { shared, threads }
+        let thread = worker_thread("solid-preview").spawn(move || preview_loop(preview, exact))
+            .expect("could not start display worker");
+        Self { shared, preview: Some(thread), refines: exact }
     }
 
     pub fn submit(&self, job: Job) {
@@ -120,7 +105,7 @@ impl DisplayWorker {
     }
 
     pub fn refines(&self) -> bool {
-        self.threads.len() == 2
+        self.refines
     }
 
     /// The boolean is true for a final answer, including a retained mesh preview.
@@ -142,13 +127,19 @@ impl Drop for DisplayWorker {
     fn drop(&mut self) {
         self.shared.state.lock().unwrap().stop = true;
         self.shared.changed.notify_all();
-        for thread in self.threads.drain(..) {
+        if let Some(thread) = self.preview.take() {
             let _ = thread.join();
         }
     }
 }
 
-fn preview_loop(shared: Arc<Shared>, exact: bool) {
+fn worker_thread(name: &str) -> thread::Builder {
+    thread::Builder::new().name(name.into()).stack_size(32 << 20)
+}
+
+fn preview_loop(shared: Arc<Shared>, mut exact: bool) {
+    makepad_cpu_budget::set_thread_class(makepad_cpu_budget::VISIBLE);
+    let mut refiner = None;
     let mut engine = MeshEngine::mesh_only();
     loop {
         let (job, gen) = {
@@ -158,7 +149,7 @@ fn preview_loop(shared: Arc<Shared>, exact: bool) {
                 .wait_while(s, |s| !s.stop && s.preview.is_none())
                 .unwrap();
             if s.stop {
-                return;
+                break;
             }
             (s.preview.take().unwrap(), s.generation)
         };
@@ -180,7 +171,8 @@ fn preview_loop(shared: Arc<Shared>, exact: bool) {
         if s.stop || s.generation != gen {
             continue;
         }
-        if exact && !job.bodies.is_empty() {
+        let needs_refinement = exact && !job.bodies.is_empty();
+        if needs_refinement {
             let successes = result
                 .bodies
                 .iter()
@@ -204,6 +196,27 @@ fn preview_loop(shared: Arc<Shared>, exact: bool) {
         }
         drop(s);
         (shared.wake)();
+
+        // Opening a file pays for the original preview worker only. A submission
+        // wakes this first debounce immediately, even if the pointer is still down.
+        if needs_refinement && refiner.is_none() && shared.wait_until_quiet(gen) {
+            let coordinator = shared.clone();
+            match worker_thread("solid-refine").spawn(move || exact_loop(coordinator)) {
+                Ok(thread) => refiner = Some(thread),
+                Err(_) => {
+                    exact = false;
+                    let mut s = shared.state.lock().unwrap();
+                    if let Some(work) = s.exact.take() {
+                        s.replies.push_back((work.preview, true));
+                        drop(s);
+                        (shared.wake)();
+                    }
+                }
+            }
+        }
+    }
+    if let Some(thread) = refiner {
+        let _ = thread.join();
     }
 }
 
