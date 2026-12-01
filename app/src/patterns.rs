@@ -1,0 +1,359 @@
+//! World-frame patterns and mirror.
+
+use super::{build_worker, read_number, show_number, Document, ItemId, State};
+use solid_engine::{BoolMode, Built, Job, Mesh, Solid};
+use solid_model::{Axis, Item, Kind, PatternKind, Plane3};
+
+#[derive(Clone, Copy, Debug)]
+pub(super) enum PatternTool {
+    Linear,
+    Circular,
+    Mirror,
+}
+
+impl PatternTool {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Linear => "Linear Pattern",
+            Self::Circular => "Circular Pattern",
+            Self::Mirror => "Mirror",
+        }
+    }
+}
+
+const LINEAR_COUNT: u32 = 3;
+const CIRCULAR_COUNT: u32 = 6;
+const SWEEP: f64 = 360.;
+const MIRROR_PLANE: Plane3 = Plane3::Yz;
+
+enum Creation {
+    Linear { spacing: f64 },
+    Circular { on_axis: bool },
+    Mirror,
+}
+
+impl Creation {
+    fn from_source(tool: PatternTool, item: &Item, mesh: &Mesh) -> Self {
+        // The worker built the source with its rotation and without its translation.
+        let min = mesh.min.map(f64::from);
+        let max = mesh.max.map(f64::from);
+        match tool {
+            PatternTool::Linear => Self::Linear { spacing: (max[0] - min[0] + 10.).ceil() },
+            PatternTool::Circular => Self::Circular {
+                on_axis: [0, 2].into_iter().all(|i| {
+                    let middle = (min[i] + max[i]) * 0.5 + item.position[i];
+                    let tolerance = f64::from(f32::EPSILON) * min[i].abs().max(max[i].abs());
+                    middle.abs() <= tolerance
+                }),
+            },
+            PatternTool::Mirror => Self::Mirror,
+        }
+    }
+
+    fn preview(&self, source: Solid, item: &Item) -> Solid {
+        let source = Box::new(Solid::Placed {
+            solid: Box::new(source),
+            position: item.position,
+            rotation: item.rotation,
+        });
+        // Preview the creation defaults in the same frame as the document's feature.
+        let (count, step, turn) = match *self {
+            Self::Linear { spacing } => (LINEAR_COUNT, spacing, 0.),
+            Self::Circular { .. } => (CIRCULAR_COUNT, 0., SWEEP / f64::from(CIRCULAR_COUNT)),
+            Self::Mirror => {
+                return Solid::Mirror { solid: source, plane: MIRROR_PLANE, offset: 0., keep: true }
+            }
+        };
+        let tools = (1..count)
+            .map(|i| Solid::Placed {
+                solid: source.clone(),
+                position: [step * f64::from(i), 0., 0.],
+                rotation: [0., turn * f64::from(i), 0.],
+            })
+            .collect();
+        Solid::Boolean { mode: BoolMode::Union, a: source, tools }
+    }
+
+    fn insert(&self, doc: &mut Document, body: ItemId) -> Option<ItemId> {
+        match *self {
+            Self::Linear { spacing } => {
+                doc.pattern(body, PatternKind::Linear { axis: Axis::X, spacing, count: LINEAR_COUNT })
+            }
+            Self::Circular { .. } => doc.pattern(
+                body,
+                PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: SWEEP, count: CIRCULAR_COUNT },
+            ),
+            Self::Mirror => doc.mirror(body, MIRROR_PLANE, 0., true),
+        }
+    }
+
+    fn status(&self, name: &str, source: &str) -> String {
+        match *self {
+            Self::Linear { spacing } => {
+                format!("{name}: {LINEAR_COUNT} of {source} along X, {} mm apart", show_number(spacing),)
+            }
+            Self::Circular { on_axis } => {
+                let mut message = format!(
+                    "{name}: {CIRCULAR_COUNT} of {source} about Y through the world origin, over {SWEEP} degrees",
+                );
+                if on_axis {
+                    message.push_str(&format!(
+                        ". Every copy lies on {source}: move the body off the axis, or move the centre in the properties",
+                    ));
+                }
+                message
+            }
+            Self::Mirror => format!(
+                "{name}: {source} across the world Right plane (YZ), offset 0 mm, keeping the original",
+            ),
+        }
+    }
+}
+
+enum Stage {
+    Source(PatternTool),
+    Feature(Creation),
+}
+
+pub(super) struct Pending {
+    revision: u64,
+    body: ItemId,
+    stage: Stage,
+}
+
+impl Pending {
+    pub(super) fn current(&self, s: &State) -> bool {
+        self.revision == s.doc.revision()
+            && s.selection == [self.body]
+            && s.editor.is_none()
+            && s.drag.is_none()
+    }
+}
+
+enum Progress {
+    Build(Job),
+    Status(String),
+}
+
+impl State {
+    pub(super) fn start_pattern(&mut self, tool: PatternTool) -> String {
+        match self.pattern_job(tool) {
+            Ok(job) => {
+                self.modifier_worker.get_or_insert_with(build_worker).submit(job);
+                format!("Building {}", tool.label())
+            }
+            Err(reason) => reason,
+        }
+    }
+
+    pub(super) fn poll_modifier(&mut self) -> Option<String> {
+        let reply = self.modifier_worker.as_ref()?.poll()?;
+        if self.pending_pattern.is_none() {
+            return self.finish_modifier(reply);
+        }
+        match self.advance_pattern(reply)? {
+            Progress::Build(job) => {
+                self.modifier_worker.as_ref()?.submit(job);
+                None
+            }
+            Progress::Status(message) => Some(message),
+        }
+    }
+
+    fn pattern_job(&mut self, tool: PatternTool) -> Result<Job, String> {
+        self.pending_pattern = None;
+        self.pending_modifier = None;
+        let need = || format!("Select one top-level body for {}", tool.label());
+        let [body] = self.selection[..] else { return Err(need()) };
+        let item = self
+            .doc
+            .item(body)
+            .filter(|item| item.is_body() && self.doc.parent_of(body).is_none())
+            .ok_or_else(need)?;
+        let source = self.doc.solid_of(body).ok_or_else(need)?;
+        let (stage, solid) = match tool {
+            PatternTool::Mirror => {
+                let creation = Creation::Mirror;
+                let solid = creation.preview(source, item);
+                (Stage::Feature(creation), solid)
+            }
+            PatternTool::Linear | PatternTool::Circular => {
+                let solid =
+                    Solid::Placed { solid: Box::new(source), position: [0.; 3], rotation: item.rotation };
+                (Stage::Source(tool), solid)
+            }
+        };
+        Ok(self.stage_pattern(body, stage, solid))
+    }
+
+    fn stage_pattern(&mut self, body: ItemId, stage: Stage, solid: Solid) -> Job {
+        self.modifier_request += 1;
+        self.pending_pattern = Some(Pending { revision: self.doc.revision(), body, stage });
+        Job { revision: self.modifier_request, bodies: vec![(body, solid)] }
+    }
+
+    fn advance_pattern(&mut self, reply: Built) -> Option<Progress> {
+        if reply.revision != self.modifier_request {
+            return None;
+        }
+        let pending = self.pending_pattern.take()?;
+        let (body, result) = reply.bodies.into_iter().next()?;
+        if body != pending.body || !pending.current(self) {
+            return None;
+        }
+        let mesh = match result {
+            Ok(mesh) => mesh,
+            Err(error) => return Some(Progress::Status(error.message)),
+        };
+        let item = self.doc.item(body)?;
+        Some(match pending.stage {
+            Stage::Source(tool) => {
+                let creation = Creation::from_source(tool, item, &mesh);
+                let solid = creation.preview(self.doc.solid_of(body)?, item);
+                Progress::Build(self.stage_pattern(body, Stage::Feature(creation), solid))
+            }
+            Stage::Feature(creation) => {
+                let source = item.name.clone();
+                let Some(id) = creation.insert(&mut self.doc, body) else {
+                    return Some(Progress::Status("The feature could not be created".into()));
+                };
+                self.selection = vec![id];
+                self.picks.clear();
+                self.accept_body(id, Ok(mesh));
+                Progress::Status(creation.status(&self.doc.item(id)?.name, &source))
+            }
+        })
+    }
+}
+
+fn axis_name(axis: Axis) -> &'static str {
+    match axis {
+        Axis::X => "X",
+        Axis::Y => "Y",
+        Axis::Z => "Z",
+    }
+}
+
+fn read_axis(text: &str) -> Option<Axis> {
+    [Axis::X, Axis::Y, Axis::Z].into_iter().find(|axis| axis_name(*axis).eq_ignore_ascii_case(text))
+}
+
+fn plane_name(plane: Plane3) -> &'static str {
+    match plane {
+        Plane3::Xy => "Front",
+        Plane3::Xz => "Top",
+        Plane3::Yz => "Right",
+    }
+}
+
+fn read_plane(text: &str) -> Option<Plane3> {
+    [Plane3::Xy, Plane3::Xz, Plane3::Yz]
+        .into_iter()
+        .find(|plane| plane_name(*plane).eq_ignore_ascii_case(text))
+}
+
+const CENTRE: [&str; 3] = ["Centre X", "Centre Y", "Centre Z"];
+
+pub(super) fn params(kind: &Kind) -> Vec<(&'static str, String)> {
+    match *kind {
+        Kind::Pattern { pattern: PatternKind::Linear { axis, spacing, count }, .. } => vec![
+            ("Axis", axis_name(axis).into()),
+            ("Spacing", show_number(spacing)),
+            ("Count", count.to_string()),
+        ],
+        Kind::Pattern { pattern: PatternKind::Circular { axis, center, angle, count }, .. } => vec![
+            ("Axis", axis_name(axis).into()),
+            (CENTRE[0], show_number(center[0])),
+            (CENTRE[1], show_number(center[1])),
+            (CENTRE[2], show_number(center[2])),
+            ("Angle", show_number(angle)),
+            ("Count", count.to_string()),
+        ],
+        Kind::Mirror { plane, offset, .. } => {
+            vec![("Plane", plane_name(plane).into()), ("Offset", show_number(offset))]
+        }
+        _ => Vec::new(),
+    }
+}
+
+pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str) -> String {
+    match doc.item(id).map(|item| &item.kind) {
+        Some(Kind::Pattern { pattern, .. }) => {
+            let mut pattern = *pattern;
+            match edit_pattern(&mut pattern, index, text) {
+                Ok(message) => {
+                    doc.set_pattern(id, pattern);
+                    message
+                }
+                Err(reason) => reason,
+            }
+        }
+        Some(&Kind::Mirror { mut plane, mut offset, keep, .. }) => {
+            let message = match index {
+                0 => {
+                    let Some(value) = read_plane(text) else {
+                        return "Plane must be Front, Top or Right".into();
+                    };
+                    plane = value;
+                    format!("Plane {}", plane_name(plane))
+                }
+                1 => {
+                    let Some(value) = read_number(text) else {
+                        return "Offset must be a finite number".into();
+                    };
+                    offset = value;
+                    format!("Offset {offset} mm")
+                }
+                _ => return "Unknown feature field".into(),
+            };
+            doc.set_mirror(id, plane, offset, keep);
+            message
+        }
+        _ => "Unknown feature field".into(),
+    }
+}
+
+fn edit_pattern(pattern: &mut PatternKind, index: usize, text: &str) -> Result<String, String> {
+    use PatternKind::{Circular, Linear};
+    Ok(match (pattern, index) {
+        (Linear { axis, .. } | Circular { axis, .. }, 0) => {
+            *axis = read_axis(text).ok_or("Axis must be X, Y or Z")?;
+            format!("Axis {}", axis_name(*axis))
+        }
+        (Linear { spacing, .. }, 1) => {
+            *spacing =
+                read_number(text).filter(|v| *v != 0.).ok_or("Spacing must be a finite, nonzero number")?;
+            format!("Spacing {spacing} mm")
+        }
+        (Circular { center, .. }, 1..=3) => {
+            let coordinate = &mut center[index - 1];
+            let label = CENTRE[index - 1];
+            *coordinate = read_number(text).ok_or_else(|| format!("{label} must be a finite number"))?;
+            format!("{label} {coordinate} mm")
+        }
+        (Circular { angle, .. }, 4) => {
+            *angle = read_number(text)
+                .filter(|v| *v > 0. && *v <= SWEEP)
+                .ok_or("Angle must be greater than zero and at most 360 degrees")?;
+            format!("Angle {angle} degrees")
+        }
+        (Linear { count, .. }, 2) | (Circular { count, .. }, 5) => {
+            *count = text
+                .parse()
+                .ok()
+                .filter(|v| (2..=200).contains(v))
+                .ok_or("Count must be a whole number from 2 to 200")?;
+            format!("Count {count}")
+        }
+        _ => return Err("Unknown feature field".into()),
+    })
+}
+
+pub(super) fn set_keep_original(doc: &mut Document, id: ItemId, keep: bool) -> Option<String> {
+    let Kind::Mirror { plane, offset, .. } = doc.item(id)?.kind else { return None };
+    doc.set_mirror(id, plane, offset, keep);
+    Some(if keep { "Keep the original body" } else { "Only the mirrored body" }.into())
+}
+
+#[cfg(test)]
+mod tests;
