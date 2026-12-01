@@ -13,11 +13,12 @@
 # (`solid --export-stl`): the Export STL button raises a native dialog, which a script must not.
 #
 # Buttons, list rows and fields are found through the ui tree. Only the clicks in the view are
-# positions, in layout points of the 1320 x 820 window. A new sketch on an empty document shows the
-# plane 200 mm high around its origin: the origin at (650, 430), 3.49 points per millimetre, u to
-# the right and v up; clicks snap to whole millimetres. With the extruded L present, Sketch Top
-# frames the L instead: the origin is at (402, 595) and 10 mm is 82.5 points. The circle's centre
-# is read back by Pick, so a change of that framing fails clearly.
+# positions, relative to the view (see "Where the 3D view is" below). A new sketch on an empty
+# document shows the plane 200 mm high around its origin in the middle of the view: 1 mm is 5
+# thousandths of the view's height, u to the right and v up; clicks snap to whole millimetres.
+# With the extruded L present, Sketch Top frames the L instead: its origin is at (-355, 236) and
+# 10 mm is 118 thousandths. The circle's centre is read back by Pick, so a change of that framing
+# fails clearly.
 
 set -u
 
@@ -91,6 +92,7 @@ start_app() {
     done
     [ -n "$PID" ] || fail "the app did not announce its remote endpoint"
     retry 100 window_is_up || fail "the window did not appear"
+    find_view
 }
 
 # Waits (bounded) for the app to exit by itself; then it is no longer ours to quit.
@@ -229,6 +231,32 @@ pointer_up() {
 }
 
 
+# --- Where the 3D view is --------------------------------------------------------------------------
+
+# Points in the 3D view are given relative to the view, not the window: x and y from its middle,
+# in thousandths of its height (right and down are positive). The default camera's picture scales
+# with the view's height whatever its width, and so do the handles, so these stay right when the
+# toolbar or the panels change. The view's rectangle is read from the ui tree, where the view is a
+# canvas node named "3D view".
+VIEW=""
+find_view() {
+    VIEW=$(rc ui find role=canvas | awk '{
+        for (i = 1; i < NF; i++)
+            if ($i ~ /^[0-9.]+,[0-9.]+$/ && $(i + 1) ~ /^[0-9.]+x[0-9.]+$/) {
+                split($i, at, ","); split($(i + 1), size, "x"); print at[1], at[2], size[1], size[2]; exit
+            }
+    }')
+    [ -n "$VIEW" ] || fail "the 3D view (a canvas node) is not in the ui tree"
+}
+
+# vxy DX DY: prints the window layout point of a point of the view.
+vxy() {
+    awk -v view="$VIEW" -v dx="$1" -v dy="$2" 'BEGIN {
+        split(view, r, " ")
+        printf "%d %d", r[1] + r[3] / 2 + dx * r[4] / 1000 + 0.5, r[2] + r[4] / 2 + dy * r[4] / 1000 + 0.5
+    }'
+}
+
 # --- For this demo ---------------------------------------------------------------------------------
 
 # The object list as "Name, >Input, >>Nested, ...": one ">" per indentation step of 16 points.
@@ -324,8 +352,9 @@ outlines() {
 }
 
 # A click in the view at a layout point.
+# A click at a point of the view (see vxy).
 view_click() {
-    click "$1" "$2"
+    click $(vxy "$1" "$2")
 }
 
 # In sketch mode the Size field comes first among the text fields: the panel's fields follow it.
@@ -349,13 +378,13 @@ expect_status "Line: click the corners. Return closes the outline"
 # The L: 60 along u, 40 along v, legs 20 thick. Corners (0,0) (60,0) (60,20) (20,20) (20,40) (0,40).
 # (The helpers use n; this counter has its own name.)
 corners=0
-for p in "650 430" "859 430" "859 360" "720 360" "720 290" "650 290"; do
+for p in "0 0" "300 0" "300 -100" "100 -100" "100 -200" "0 -200"; do
     set -- $p
     view_click "$1" "$2"
     corners=$((corners + 1))
     expect_status "Line 0 mm, $corners corner$([ "$corners" -eq 1 ] || printf s)"
 done
-view_click 650 430
+view_click 0 0
 expect_status "Added closed outline"
 expect "the sketch" "1 closed outline, area 1600 mm2" outlines
 frame l-drawn
@@ -377,13 +406,13 @@ press "Sketch Top"
 expect "the object list" "Extrude 1, >Sketch 1, Sketch 2" tree
 press Circle
 expect_status "Circle: click the centre"
-view_click 485 512
+view_click -236.4 117.5
 type_field "$SIZE_FIELD" 4
 key ReturnKey
 expect_status "Added closed outline"
 expect "the sketch" "1 closed outline, area 50.265 mm2" outlines
 press Pick
-view_click 518 512
+view_click -189.1 117.5
 expect_status "Selected outline. Edit its values or press Delete"
 expect_field 2 "centre u" 10
 expect_field 3 "centre v" 10
@@ -409,7 +438,7 @@ CHECK="5 edit the L"
 press "Sketch 1"
 press "Edit Sketch"
 expect_status "Pick: click an outline to edit it"
-view_click 650 595
+view_click 0 236.4
 expect_status "Selected outline. Edit its values or press Delete"
 expect_field 2 corners "0,0; 60,0; 60,20; 20,20; 20,40; 0,40"
 type_field 2 "0,0; 80,0; 80,20; 20,20; 20,40; 0,40"

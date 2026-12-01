@@ -8,9 +8,10 @@
 # The output folder (default: a fresh temporary one) receives the saved file, the app's log and a
 # frame per step. Exits non-zero at the first failed check; always quits the app it started.
 #
-# The pointer positions below are layout points in the 1320 x 820 window with the default camera:
-# the view covers x 231..1069, y 41..779. A cylinder added after a box sits at X 55, its Move
-# handle at (851, 450); moved to X 23, its Rotate handle sits at (730, 415).
+# Pointer positions in the view are relative to the view (see "Where the 3D view is" below), with
+# the default camera. A cylinder added after a box sits at X 55: its Move handle's middle is at
+# about (272, 54) and its X arrow passes (379, 84); moved to X 23, its Rotate handle's middle is
+# at about (108, 7).
 
 set -u
 
@@ -81,6 +82,7 @@ start_app() {
     [ -n "$PID" ] || fail "the app did not announce its remote endpoint"
     # Ready once the window is in the tree.
     retry 100 window_title_is_set || fail "the window did not appear"
+    find_view
 }
 
 # --- Talking to it -------------------------------------------------------------------------------
@@ -177,15 +179,17 @@ type_field() {
 
 # A pointer drag through the given points: press at the first, move through the rest, release.
 drag() {
+    set -- $(vxy "$1" "$2") "$@"
     x=$1
     y=$2
-    shift 2
+    shift 4
     rc mouse k=move x="$x" y="$y" wait=1 >/dev/null || fail "pointer move"
     rc mouse k=down x="$x" y="$y" wait=1 >/dev/null || fail "pointer down"
     while [ $# -ge 2 ]; do
+        set -- $(vxy "$1" "$2") "$@"
         x=$1
         y=$2
-        shift 2
+        shift 4
         rc mouse k=move x="$x" y="$y" wait=1 >/dev/null || fail "pointer move"
     done
     rc mouse k=up x="$x" y="$y" wait=1 >/dev/null || fail "pointer up"
@@ -208,6 +212,32 @@ expect_cylinder() {
     expect_field 1 radius "$2"
     expect_field 3 "position X" "$3"
     expect_field 6 "rotation X" "$4"
+}
+
+# --- Where the 3D view is --------------------------------------------------------------------------
+
+# Points in the 3D view are given relative to the view, not the window: x and y from its middle,
+# in thousandths of its height (right and down are positive). The default camera's picture scales
+# with the view's height whatever its width, and so do the handles, so these stay right when the
+# toolbar or the panels change. The view's rectangle is read from the ui tree, where the view is a
+# canvas node named "3D view".
+VIEW=""
+find_view() {
+    VIEW=$(rc ui find role=canvas | awk '{
+        for (i = 1; i < NF; i++)
+            if ($i ~ /^[0-9.]+,[0-9.]+$/ && $(i + 1) ~ /^[0-9.]+x[0-9.]+$/) {
+                split($i, at, ","); split($(i + 1), size, "x"); print at[1], at[2], size[1], size[2]; exit
+            }
+    }')
+    [ -n "$VIEW" ] || fail "the 3D view (a canvas node) is not in the ui tree"
+}
+
+# vxy DX DY: prints the window layout point of a point of the view.
+vxy() {
+    awk -v view="$VIEW" -v dx="$1" -v dy="$2" 'BEGIN {
+        split(view, r, " ")
+        printf "%d %d", r[1] + r[3] / 2 + dx * r[4] / 1000 + 0.5, r[2] + r[4] / 2 + dy * r[4] / 1000 + 0.5
+    }'
 }
 
 # --- The demo ------------------------------------------------------------------------------------
@@ -241,7 +271,7 @@ step "1 add a cylinder: Cylinder 1, radius 15, at X 55 beside the box"
 STEP="2 drag the cylinder onto the box"
 press Move
 # The red X arrow, pulled 32 mm towards the box.
-drag 930 472  920 469  905 465  880 458  850 450  820 442  800 436
+drag 379.4 84  365.9 79.9  345.5 74.5  311.7 65  271 54.2  230.4 43.4  203.3 35.2
 expect_cylinder "Cylinder 1" 15 23 0
 expect_field 4 "position Y" 20
 expect_field 5 "position Z" 0
@@ -251,7 +281,7 @@ step "2 drag the X arrow: the cylinder moves to X 23, into the box (which spans 
 STEP="2 rotate the cylinder 90 degrees"
 press Rotate
 # The red X ring round the cylinder at X 23, turned a quarter of the way round.
-drag 770 459  780 431  787 401  790 372  790 346  786 323  777 305
+drag 162.6 66.4  176.2 28.5  185.6 -12.2  189.7 -51.5  189.7 -86.7  184.3 -117.9  172.1 -142.3
 expect_cylinder "Cylinder 1" 15 23 90
 expect_field 7 "rotation Y" 0
 expect_field 8 "rotation Z" 0
