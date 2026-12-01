@@ -183,8 +183,20 @@ impl Drawing {
         plan
     }
 
+    fn restore_draft(&mut self, draft: Drawing) {
+        let by_click = self.completed_by_click;
+        *self = draft;
+        if by_click {
+            self.placements.pop();
+        }
+    }
+
     pub fn commit(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> String {
         let Some(draft) = self.completed.take() else { return "No drawing in progress".into() };
+        if matches!(effect, Effect::Add(_) | Effect::Slot(..)) && !doc.can_add_outline() {
+            self.restore_draft(*draft);
+            return "No outline ids left.".into();
+        }
         let plan = draft.relations(&effect);
         let name = match &effect {
             Effect::Slot(..) => "Slot",
@@ -215,7 +227,8 @@ impl Drawing {
             Ok(()) if name == "Outline" => "Added closed outline".into(),
             Ok(()) => format!("{name} added"),
             Err(reason) => {
-                let reason = if summary.is_empty() {
+                // Sketch-local allocation fails before the solver runs. Refuse the whole edit.
+                let reason = if summary.is_empty() || reason == "No sketch ids left." {
                     reason
                 } else {
                     match insert(&Relations::default()) {
@@ -223,11 +236,7 @@ impl Drawing {
                         Err(geometry_error) => geometry_error,
                     }
                 };
-                let by_click = self.completed_by_click;
-                *self = *draft;
-                if by_click {
-                    self.placements.pop();
-                }
+                self.restore_draft(*draft);
                 crate::features::outline_error(reason)
             }
         }
@@ -303,6 +312,52 @@ mod tests {
             assert!(doc.undo());
             assert_eq!(doc.sketch_geometry(id), before);
         }
+    }
+
+    #[test]
+    fn exhausting_constraint_ids_refuses_the_drawing_and_keeps_the_draft() {
+        for tool in [SketchTool::Rectangle, SketchTool::Centreline, SketchTool::Slot] {
+            let (doc, id, mut d) = setup();
+            let json = doc.to_json().replace(r#""next_ids": [1, 1, 1]"#, r#""next_ids": [1, 1, 4294967296]"#);
+            let mut doc = Document::from_json(&json).unwrap();
+            let revision = doc.revision();
+            d.choose(tool);
+            d.click([0., 0.], 1.);
+            let second = if tool == SketchTool::Rectangle { [10., 5.] } else { [10., 0.] };
+            let mut effect = d.click(second, 1.);
+            if tool == SketchTool::Slot { effect = d.typed("4"); }
+            assert_eq!(d.commit(&mut doc, id, effect), "No sketch ids left.", "{tool:?}");
+            assert!(d.in_progress());
+            assert_eq!(doc.revision(), revision);
+            assert_eq!(doc.to_json(), json);
+            assert!(!doc.can_undo());
+        }
+    }
+
+    #[test]
+    fn outline_id_exhaustion_refuses_an_arc_and_a_slot_but_allows_a_centreline() {
+        let (doc, id, mut d) = setup();
+        let json = doc.to_json().replace(r#""items": ["#, r#""next_outline_id": 9223372036854775806, "items": ["#);
+        let mut doc = Document::from_json(&json).unwrap();
+        let saved = doc.to_json();
+        for tool in [SketchTool::Line, SketchTool::Slot] {
+            d.choose(tool);
+            if tool == SketchTool::Line { d.arc(); }
+            d.click([0., 0.], 1.);
+            d.click([10., 0.], 1.);
+            let effect = if tool == SketchTool::Slot { d.typed("4") } else {
+                d.click([5., 5.], 1.);
+                d.close()
+            };
+            assert_eq!(d.commit(&mut doc, id, effect), "No outline ids left.");
+            assert!(d.in_progress());
+            assert_eq!(doc.to_json(), saved);
+            assert!(!doc.can_undo());
+        }
+        d.choose(SketchTool::Centreline);
+        d.click([0., 0.], 1.);
+        let effect = d.click([10., 0.], 1.);
+        assert_eq!(d.commit(&mut doc, id, effect), "Centreline added: 1 horizontal");
     }
 
     #[test]

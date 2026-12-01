@@ -987,3 +987,22 @@ fn picking_a_centreline_can_dimension_it_and_delete_it_together_with_a_second_li
     assert!(s.doc.undo());
     assert_eq!(s.doc.sketch_geometry(id), before);
 }
+
+#[test]
+fn the_arc_button_and_shortcut_can_switch_tools_during_a_sketch_point_press() {
+    for shortcut in [false, true] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let (s, _) = rectangle();
+        app.s = s;
+        app.s.edit_sketch();
+        app.s.begin_point_drag(0);
+        assert!(!app.s.accepts_commands());
+        let changed = if shortcut {
+            app.sketch_key(&mut cx, KeyCode::KeyA)
+        } else {
+            app.command(&mut cx, crate::Command::Sketch(SketchCommand::Arc))
+        };
+        assert!(changed);
+        assert_eq!(app.s.editor.as_ref().unwrap().drawing.status(), "Arc: click the start");
+    }
+}

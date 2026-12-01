@@ -126,7 +126,7 @@ fn the_v05_rectangle_and_circle_keep_their_freedom_areas_and_extruded_volumes() 
     let refusal = s.constrain_picked(Command::Dimension);
     assert_eq!(
         refusal,
-        "The driving dimension is redundant. Involved constraints: Length 3 = 80 mm. Sketch 1 is fully constrained"
+        "The driving dimension is redundant. Conflicts with Length 3 = 80 mm. Sketch 1 is fully constrained"
     );
     assert_eq!(s.doc.revision(), before);
     s.select_sketch(Some(Pick::Label(height)), false);

@@ -396,6 +396,7 @@ fn a_primary_click_emits_only_the_topmost_label_and_respects_the_plate_edges() {
     for sketching in [false, true] {
         let mut s = viewport();
         s.part_picking = true;
+        s.label_picking = true;
         if sketching {
             s.enter_sketch(planes()[0]);
         }
@@ -647,4 +648,32 @@ fn free_placement_with_alt_reports_the_raw_click_even_inside_a_point_snap() {
     let mut actions = vec![];
     s.pointer_up(mouse, mouse, true, true, &mut |a| actions.push(a));
     assert!(actions.iter().any(|a| matches!(a, ViewportAction::SketchClick { point, snap: Snap::Free, .. } if *point == raw)));
+}
+
+#[test]
+fn a_sketch_click_over_a_label_is_a_drawing_click_by_default() {
+    let mut s = viewport();
+    s.enter_sketch(planes()[0]);
+    let at = window(&s, s.camera.target);
+    s.label_plates = vec![(11, labels::plate_rect(at, dvec2(50., 12.)))];
+    s.pointer_down(at, true, false, false);
+    let mut actions = Vec::new();
+    s.pointer_up(at, at, false, true, &mut |a| actions.push(a));
+    assert!(matches!(actions.as_slice(), [ViewportAction::SketchClick { .. }]));
+}
+
+#[test]
+fn fit_frames_finished_sketches_in_an_empty_scene() {
+    let idle = sketch(SketchLook::Idle);
+    assert_eq!(framing_bounds([].into_iter(), [&idle].into_iter(), false),
+        Some(([51., 1., 1.], [55., 5., 5.])));
+}
+
+#[test]
+fn fit_in_a_bodyless_scene_includes_a_finished_centreline_drawn_as_a_guide() {
+    let mut guide = sketch(SketchLook::Guide);
+    guide.fill_indices = Arc::default();
+    guide.fill_positions = Arc::default();
+    assert_eq!(framing_bounds([].into_iter(), [&guide].into_iter(), false),
+        Some(([51., 1., 1.], [52., 2., 2.])));
 }

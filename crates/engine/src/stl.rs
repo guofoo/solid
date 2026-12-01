@@ -37,7 +37,10 @@ fn for_each_facet(
     bodies: &[(&Mesh, [[f64; 4]; 3])],
     mut visit: impl FnMut([[f32; 3]; 4]) -> io::Result<()>,
 ) -> io::Result<()> {
+    let precision = || invalid("The model is too far from the origin for STL.");
     for (mesh, matrix) in bodies {
+        if mesh.lost_display_facets { return Err(precision()); }
+        let mut emitted = false;
         let triangles = mesh.indices.chunks_exact(3);
         if !triangles.remainder().is_empty() {
             return Err(invalid("The mesh has an incomplete triangle."));
@@ -52,15 +55,20 @@ fn for_each_facet(
                     (a * f64::from(x) + b * f64::from(y) + c * f64::from(z) + t) as f32
                 });
                 if !point.iter().all(|c| c.is_finite()) {
-                    return Err(invalid("A placed vertex is out of range for binary STL."));
+                    return Err(precision());
                 }
             }
             // Calculate the normal from the coordinates the file will actually contain.
             let [a, b, c] = points.map(|point| point.map(f64::from));
             if let Some(normal) = unit(cross(sub(b, a), sub(c, a))) {
                 visit([normal.map(|n| n as f32), points[0], points[1], points[2]])?;
+                emitted = true;
+            } else {
+                let [a, b, c] = [triangle[0], triangle[1], triangle[2]].map(|i| mesh.positions[i as usize].map(f64::from));
+                if cross(sub(b, a), sub(c, a)) != [0.; 3] { return Err(precision()); }
             }
         }
+        if !emitted { return Err(precision()); }
     }
     Ok(())
 }

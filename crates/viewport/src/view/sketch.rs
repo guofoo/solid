@@ -135,7 +135,8 @@ pub(super) fn framing_bounds<'a>(
 ) -> Option<(V3, V3)> {
     let mut bounds = bodies.next().map(|p| (p, p));
     let use_sketches = entering || bounds.is_none();
-    let active = sketches.filter(move |s| use_sketches && matches!(s.look, SketchLook::Active | SketchLook::Defined));
+    let active = sketches.filter(move |s| use_sketches && (matches!(s.look, SketchLook::Active | SketchLook::Defined)
+        || (!entering && matches!(s.look, SketchLook::Idle | SketchLook::Guide))));
     for p in bodies.chain(active.flat_map(SceneSketch::world_points)) {
         let (min, max) = bounds.get_or_insert((p, p));
         for k in 0..3 {
@@ -206,7 +207,9 @@ impl State {
         let aspect = self.aspect();
         let bounds = framing_bounds(
             self.shown.iter().flat_map(|s| s.body.corners()),
-            self.sketches.iter().map(|s| &s.sketch),
+            // Guide geometry in a finished scene is a loose curve. Editing also emits
+            // dimension guides, and the edited sketch already supplies its defining points.
+            self.sketches.iter().map(|s| &s.sketch).filter(|s| self.sketch.is_none() || s.look != SketchLook::Guide),
             entering,
         );
         match (bounds, &self.sketch) {

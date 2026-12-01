@@ -54,6 +54,9 @@ impl App {
         let (Some(e), Ok(k)) = (self.s.editor.as_mut(), u32::try_from(id)) else {
             return;
         };
+        if e.drawing.tool != SketchTool::Pick {
+            self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
+        }
         e.drawing.choose(SketchTool::Pick);
         let message = self.s.select_sketch(Some(dimensions::Pick::Label(k)), additive);
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
@@ -92,12 +95,18 @@ impl App {
             SketchCommand::Fillet => self.s.sketch_fillet(&self.ui.text_input(cx, ids!(sketch_size)).text()),
             SketchCommand::Arc => {
                 let Some(e) = &mut self.s.editor else { return };
+                if !e.drawing.arc_armed() {
+                    self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
+                }
                 e.picked.clear();
                 e.drawing.arc();
                 e.drawing.status()
             }
             SketchCommand::Tool(tool) => {
                 let Some(e) = &mut self.s.editor else { return };
+                if e.drawing.tool != tool || e.drawing.arc_armed() {
+                    self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
+                }
                 e.drawing.choose(tool);
                 e.picked.clear();
                 e.drawing.status()
@@ -170,14 +179,10 @@ impl App {
             }
             self.sketch_frame = frame;
         }
-        viewport.set_free_placement(cx, self.s.editor.as_ref().is_some_and(|e| e.drawing.tool != SketchTool::Pick));
-        viewport.set_point_dragging(
-            cx,
-            self.s
-                .editor
-                .as_ref()
-                .is_some_and(|e| e.drawing.tool == SketchTool::Pick),
-        );
+        let picking = self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Pick);
+        viewport.set_free_placement(cx, self.s.editor.is_some() && !picking);
+        viewport.set_label_picking(picking);
+        viewport.set_point_dragging(cx, picking);
         self.update_snap_points(cx);
     }
     fn show_preview(&self, cx: &mut Cx) {
@@ -241,12 +246,11 @@ impl App {
     }
     pub(super) fn sketch_key(&mut self, cx: &mut Cx, key: KeyCode) -> bool {
         let Some(e) = &mut self.s.editor else { return false };
+        if key == KeyCode::KeyA {
+            return self.command(cx, Command::Sketch(SketchCommand::Arc));
+        }
         if e.drag.is_some() {
             return false;
-        }
-        if key == KeyCode::KeyA {
-            self.sketch_command(cx, SketchCommand::Arc);
-            return true;
         }
         let effect = match key {
             KeyCode::Escape => e.drawing.escape(),

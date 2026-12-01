@@ -305,12 +305,14 @@ fn a_dimension_is_named_with_its_value_as_the_panels_show_numbers_and_a_conflict
     // The diagonal of the 60 x 40 rectangle: 72.11102550927978 mm.
     let k = d.sketch_constrain(s, Distance(1, 3, 60f64.hypot(40.))).unwrap();
     assert_eq!(d.sketch_constraint_name(s, k).unwrap(), "Distance 1 = 72.111 mm");
+    // A rectangle's right side is already vertical. Free its angle before dimensioning it.
+    assert!(d.sketch_constrain(s, Angle(1, 2, 90.)).unwrap_err().contains("redundant"));
     assert!(d.sketch_unconstrain(s, 2));
     let a = d.sketch_constrain(s, Angle(1, 2, 90.)).unwrap();
     assert_eq!(d.sketch_constraint_name(s, a).unwrap(), "Angle 1 = 90°");
     d.sketch_constrain(s, Fix(1)).unwrap();
     d.sketch_constrain(s, Length(2, 40.)).unwrap();
     let e = d.sketch_constrain(s, Length(1, 70.)).unwrap_err();
-    assert_eq!(e, concat!("Refused: the constraints cannot all hold. Involved constraints: ",
+    assert_eq!(e, concat!("Refused: the constraints cannot all hold. Conflicts with ",
         "Distance 1 = 72.111 mm, Angle 1 = 90°, Length 1 = 40 mm, Length 2 = 70 mm."));
 }

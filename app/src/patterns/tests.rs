@@ -404,7 +404,9 @@ fn a_valid_spacing_that_the_engine_cannot_build_marks_the_pattern_failed_and_kee
         let before = s.doc.revision();
         edit(&mut s, id, 1, "1e308");
         assert_ne!(s.doc.revision(), before);
-        let built = evaluate(&mut engine, s.next_job().unwrap());
+        let job = s.next_job().unwrap();
+        assert_eq!(s.measure(s.doc.item(root).unwrap()), "updating...");
+        let built = evaluate(&mut engine, job);
         let (built_id, err) = built.bodies.into_iter().next().unwrap();
         assert_eq!(root, built_id);
         let reason = err.as_ref().unwrap_err().message.clone();

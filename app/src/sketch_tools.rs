@@ -51,11 +51,14 @@ fn distance(a: P2, b: P2) -> f64 {
 }
 
 impl Drawing {
+    pub fn arc_armed(&self) -> bool {
+        !matches!(self.arc_stage, ArcStage::Straight)
+    }
     pub fn arc(&mut self) {
         if self.tool != SketchTool::Line {
             self.choose(SketchTool::Line);
         }
-        if matches!(self.arc_stage, ArcStage::Straight) {
+        if !self.arc_armed() {
             self.arc_stage = ArcStage::End;
         }
     }
@@ -226,8 +229,10 @@ impl Drawing {
         let outline = match self.tool {
             SketchTool::Rectangle => {
                 let text = text.trim();
-                let parts: Vec<_> = if text.contains(['x', 'X', ',']) {
-                    text.split(['x', 'X', ',']).collect()
+                let parts: Vec<_> = if text.contains(['x', 'X']) {
+                    text.split(['x', 'X']).collect()
+                } else if text.contains(',') {
+                    text.split(',').collect()
                 } else {
                     text.split_whitespace().collect()
                 };
@@ -430,6 +435,15 @@ mod tests {
             ..Default::default()
         }
     }
+    #[test]
+    fn rectangle_size_accepts_decimal_commas_with_an_explicit_x() {
+        for text in ["2,5 x 4,5", "2.5, 4.5"] {
+            let mut tool = drawing(SketchTool::Rectangle);
+            tool.click([0., 0.], 1.);
+            assert_eq!(tool.typed(text), Effect::Add(Outline::Rect { center: [1.25, 2.25], size: [2.5, 4.5] }));
+        }
+    }
+
     #[test]
     fn rectangles_and_circles_follow_the_pointer_and_reject_zero_size() {
         for (tool, status, outline) in [

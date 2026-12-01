@@ -447,7 +447,14 @@ impl State {
     }
 
     fn command_allowed(&mut self, command: Command) -> bool {
-        if !self.accepts_commands() {
+        let ends_press = match command {
+            Command::Tool(t) => self.drag.is_some() && t != self.tool,
+            Command::Sketch(SketchCommand::Arc) => self.editor.as_ref().is_some_and(|e| e.drag.is_some()),
+            Command::Sketch(SketchCommand::Tool(t)) =>
+                self.editor.as_ref().is_some_and(|e| e.drag.is_some() && t != e.drawing.tool),
+            _ => false,
+        };
+        if !self.accepts_commands() && !ends_press {
             return false;
         }
         let discard = match command {
@@ -748,7 +755,7 @@ impl App {
             }
         }
         if let Some(job) = s.nested_job() {
-            if !job.bodies.is_empty() {
+            if !job.bodies.is_empty() || s.nested_worker.is_some() {
                 s.nested_worker.get_or_insert_with(build_worker).submit(job);
             }
         }
@@ -1055,7 +1062,7 @@ impl App {
         self.s.doc = Document::new();
         self.s.path = None;
         self.s.selection.clear();
-        self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, false);
+        self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, false, false);
         self.status(cx, "New document");
         self.document_changed(cx);
     }
@@ -1113,9 +1120,13 @@ impl App {
 
     fn export_to(&mut self, cx: &mut Cx, mut path: PathBuf, stl: export::Stl) {
         if path.extension().is_none() {
+            if let Err(reason) = export::check_destination(&path, self.s.path.as_deref()) {
+                self.status(cx, &reason);
+                return;
+            }
             path.set_extension("stl");
         }
-        let message = stl.write(&path)
+        let message = stl.write(&path, self.s.path.as_deref())
             .map(|()| format!("Exported {} to {}", stl.body_count(), path.display()))
             .unwrap_or_else(|error| error);
         self.status(cx, &message);
@@ -1145,10 +1156,16 @@ impl App {
             Ok(doc) => {
                 self.s.doc = doc;
                 self.s.selection.clear();
-                self.status(cx, &format!("Opened {}", path.display()));
+                let mut message = format!("Opened {}", path.display());
+                for note in self.s.doc.open_notes() {
+                    message.push_str(". ");
+                    message.push_str(note);
+                }
+                self.status(cx, &message);
                 self.s.path = Some(path);
                 let frame_bodies = self.s.doc.roots().into_iter().any(|item| item.visible && item.is_body());
-                self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, frame_bodies);
+                let frame_sketches = !frame_bodies && self.s.doc.roots().iter().any(|item| !item.is_body());
+                self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, frame_bodies, frame_sketches);
                 // The bodies of the document before are gone, so the view is empty until the
                 // new ones are built, and frames them when they arrive.
                 self.s.added.clear();
@@ -1240,6 +1257,17 @@ impl App {
                 };
                 self.status(cx, &format!("This document has unsaved changes. {what} again to discard them"));
             }
+            return false;
+        }
+        let allocations = match command {
+            Command::Sketch(SketchCommand::Feature(Feature::Cut)) => 2,
+            Command::Sketch(SketchCommand::Feature(Feature::Extrude)) if self.s.selection.len() == 2 => 2,
+            Command::Add(_) | Command::Combine(_) | Command::Finish(_) | Command::Pattern(_)
+            | Command::Sketch(SketchCommand::New(_) | SketchCommand::Feature(_)) => 1,
+            _ => 0,
+        };
+        if allocations > self.s.doc.remaining_item_ids() {
+            self.status(cx, "There are not enough item ids for this edit");
             return false;
         }
         match command {
@@ -1800,6 +1828,96 @@ mod tests {
     }
 
     #[test]
+    fn deep_history_opens_through_the_window_controller_and_worker() {
+        const CHILD: &str = "SOLID_DEEP_WINDOW_CONTROLLER_TEST";
+        let Ok(chain) = std::env::var(CHILD) else {
+            for chain in ["shell", "mixed"] {
+                let status = std::process::Command::new(std::env::current_exe().unwrap())
+                    .args(["--exact", "tests::deep_history_opens_through_the_window_controller_and_worker"])
+                    .env(CHILD, chain).status().unwrap();
+                assert!(status.success(), "{chain} window controller child exited with {status}");
+            }
+            return;
+        };
+        let mut doc = Document::new();
+        doc.add(ShapeKind::Box);
+        let mut json = doc.to_json();
+        let end = json.rfind(']').unwrap();
+        json.truncate(end);
+        for id in 2..=2001 {
+            use std::fmt::Write;
+            let (tag, fields) = match (chain.as_str(), id % 4) {
+                ("mixed", 0) => ("pattern", r#""type":"linear","axis":"x","count":2,"spacing":4"#),
+                ("mixed", 1) => ("pattern", r#""type":"circular","axis":"z","count":3,"angle":360,"center":[0,0,0]"#),
+                ("mixed", 2) => ("mirror", r#""plane":"yz","offset":4,"keep":true"#),
+                _ => ("shell", r#""thickness":1,"open":null"#),
+            };
+            write!(json, r#",{{"id":{id},"name":"{tag} {id}","{tag}":{{"source":{},{fields}}},"suppressed":true,"position":[0.001,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}}"#, id - 1).unwrap();
+        }
+        json.push_str("]}");
+        let path = std::env::temp_dir().join(format!("solid-deep-controller-{}.solid", std::process::id()));
+        std::fs::write(&path, json).unwrap();
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.s.worker = Some(build_worker());
+        app.open_from(&mut cx, path.clone());
+        assert_eq!(app.s.tree_rows().len(), 2001);
+        let limit = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        while !app.s.bodies.contains_key(&2001) {
+            assert!(std::time::Instant::now() < limit, "worker did not return the root");
+            app.take_built(&mut cx);
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        let mesh = &app.s.bodies[&2001].mesh;
+        let center_x = (mesh.min[0] + mesh.max[0]) * 0.5;
+        assert!((center_x - 1.999).abs() < 0.001, "placed source center is {center_x}");
+        app.save_to(&mut cx, path.clone());
+        assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn the_window_checks_id_capacity_before_one_or_two_item_edits() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let a = app.s.doc.add(ShapeKind::Box);
+        let b = app.s.doc.add_sketch(Plane::Xz);
+        app.s.doc.try_sketch_add(b, solid_engine::Outline::Circle { center: [0.; 2], radius: 1. }).unwrap();
+        let json = app.s.doc.to_json().replace(r#""next_id": 3"#, r#""next_id": 9223372036854775805"#);
+        app.s.doc = Document::from_json(&json).unwrap();
+        app.s.selection = vec![a, b];
+        assert!(!app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Cut))));
+        assert_eq!(app.s.doc.items().len(), 2);
+        assert!(app.command(&mut cx, Command::Add(ShapeKind::Box)));
+        assert!(!app.command(&mut cx, Command::Add(ShapeKind::Box)));
+        use patterns::PatternTool::{Circular, Linear, Mirror};
+        app.s.selection = vec![a];
+        for tool in [Linear, Circular, Mirror] {
+            assert!(!app.command(&mut cx, Command::Pattern(tool)));
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(), "There are not enough item ids for this edit");
+            assert!(app.s.pending_pattern.is_none());
+        }
+        assert_eq!(Document::from_json(&app.s.doc.to_json()).unwrap().items().len(), 3);
+    }
+
+    #[test]
+    fn open_reports_adjustments_in_the_window_and_save_clears_the_modified_state() {
+        use solid_engine::{Constraint, Outline};
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let mut doc = Document::new();
+        let sketch = doc.add_sketch(Plane::Xy);
+        doc.try_sketch_add(sketch, Outline::Circle { center: [0.; 2], radius: 5. }).unwrap();
+        doc.sketch_constrain(sketch, Constraint::Radius(1, 5.)).unwrap();
+        let path = std::env::temp_dir().join(format!("solid-adjust-window-{}.solid", std::process::id()));
+        std::fs::write(&path, doc.to_json().replace(r#""value": 5.0"#, r#""value": 10.0"#)).unwrap();
+        app.open_from(&mut cx, path.clone());
+        assert!(app.ui.label(&cx, ids!(status)).text().contains("Sketch 1 was adjusted to meet its dimensions"));
+        assert!(app.s.doc.is_modified());
+        app.save_to(&mut cx, path.clone());
+        assert!(!app.s.doc.is_modified());
+        assert!(Document::open(&path).unwrap().open_notes().is_empty());
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
     fn export_dialog_answers_report_cancellation_success_and_write_errors() {
         use solid_engine::Engine;
         use std::time::{Duration, Instant};
@@ -1811,8 +1929,13 @@ mod tests {
         std::fs::create_dir(&folder).unwrap();
         let path = folder.join("export.stl");
         let missing = folder.join("missing").join("export.stl");
+        let document = folder.join("source");
+        app.save_to(&mut cx, document.clone());
+        let original = std::fs::read(&document).unwrap();
         for (answer, expected) in [
             (FileDialogAction::SaveFileCancelled { id: id!(dialog) }, "STL export cancelled".into()),
+            (FileDialogAction::SaveFileSelected { id: id!(dialog), path: document.clone() },
+                "The STL output is the open document".into()),
             (FileDialogAction::SaveFileSelected { id: id!(dialog), path: path.with_extension("") },
                 format!("Exported 1 body to {}", path.display())),
             (FileDialogAction::SaveFileSelected { id: id!(dialog), path: missing.clone() },
@@ -1833,6 +1956,7 @@ mod tests {
         }
         assert_eq!(std::fs::read(&path).unwrap().len(), 84 + 12 * 50);
         assert!(!missing.exists());
+        assert_eq!(std::fs::read(document).unwrap(), original);
         std::fs::remove_dir_all(folder).unwrap();
     }
 
@@ -2093,11 +2217,13 @@ mod tests {
         s.drag_begin();
         for cmd in [
             Command::Undo, Command::Redo, Command::Delete, Command::Duplicate, Command::SelectAll,
-            Command::Pick(None, false), Command::Tool(Tool::Rotate), Command::Discard(Discard::New),
+            Command::Pick(None, false), Command::Tool(s.tool), Command::Discard(Discard::New),
             Command::Discard(Discard::Open), Command::Discard(Discard::Close), Command::Save, Command::SaveAs,
         ] {
             assert!(!s.command_allowed(cmd), "{cmd:?} during drag");
         }
+        let other = if s.tool == Tool::Move { Tool::Rotate } else { Tool::Move };
+        assert!(s.command_allowed(Command::Tool(other)), "switching tool ends the current press");
         assert!(s.confirm_discard.is_none());
         s.doc.end_group();
         s.drag = None;

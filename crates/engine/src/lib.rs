@@ -146,6 +146,8 @@ pub struct Mesh {
     /// Centre of mass at uniform density, in the built body's frame (mm).
     /// For a body with zero volume this is the middle of its bounds.
     pub centre: P3,
+    /// Narrowing to the display coordinates flattened at least one source triangle.
+    pub lost_display_facets: bool,
 }
 
 /// Why a solid could not be built, in words a person can read.
