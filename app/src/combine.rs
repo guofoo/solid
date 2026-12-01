@@ -215,23 +215,15 @@ impl State {
                 if let Some(old) = self.bodies.get_mut(&id).filter(|body| Arc::ptr_eq(&body.mesh, &mesh)) {
                     old.current = true;
                 } else {
-                    if self.bodies.get(&id).is_some_and(|b| b.current) {
-                        self.picks.retain_mut(|p| {
-                            use solid_viewport::Part;
-                            if p.body != id { return true }
-                            let part = match p.part {
-                                Part::Face(_) => mesh.face_at(p.point, p.normal).map(Part::Face),
-                                Part::Edge(_) => mesh.edge_at(p.point).map(Part::Edge),
-                            };
-                            if let Some(part) = part {
-                                p.part = part;
-                                true
-                            } else {
-                                false
-                            }
-                        });
-                    } else { self.picks.retain(|p| p.body != id); }
+                    let notice = if self.bodies.get(&id).is_some_and(|b| b.current) {
+                        let picks = self.picks.iter().copied().filter(|p| p.body == id).collect();
+                        super::parts::ReboundPicks::new(picks, &mesh).apply(self, id)
+                    } else {
+                        self.picks.retain(|p| p.body != id);
+                        None
+                    };
                     self.bodies.insert(id, BuiltBody { current: true, view: Arc::new(view_mesh(&mesh)), mesh });
+                    return notice;
                 }
                 None
             }

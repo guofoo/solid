@@ -1076,6 +1076,7 @@ impl App {
                 && self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
             if apply { self.apply_feature_reply(cx, reply, State::finish_revolve); }
         }
+        let previous_selection = self.s.selection.clone();
         let mut failures = Vec::new();
         let mut changed = false;
         while let Some((built, final_answer)) = self.s.worker.as_ref().and_then(DisplayWorker::poll) {
@@ -1122,6 +1123,7 @@ impl App {
                     self.s.shown_hole_face = Some(face);
                 }
             }
+            if self.s.selection != previous_selection { self.refresh_panels(cx); }
             // A worker can finish while someone is typing. Update only its read-only outputs.
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
             self.refresh_measure(cx);

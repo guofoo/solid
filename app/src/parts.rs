@@ -11,6 +11,40 @@ pub(super) struct PickedPart {
     pub normal: P3,
 }
 
+pub(super) struct ReboundPicks {
+    pub before: Vec<PickedPart>,
+    after: Vec<Option<Part>>,
+}
+
+impl ReboundPicks {
+    pub fn new(before: Vec<PickedPart>, mesh: &Mesh) -> Self {
+        let after = before.iter().map(|p| match p.part {
+            Part::Face(_) => mesh.face_at(p.point, p.normal).map(Part::Face),
+            Part::Edge(_) => mesh.edge_at(p.point).map(Part::Edge),
+        }).collect();
+        Self { before, after }
+    }
+
+    pub fn apply(self, state: &mut State, id: ItemId) -> Option<String> {
+        let lost = self.after.iter().any(Option::is_none);
+        let mut parts = self.after.into_iter();
+        state.picks.retain_mut(|p| {
+            if p.body != id { return true }
+            if let Some(part) = parts.next().flatten() {
+                p.part = part;
+                true
+            } else { false }
+        });
+        if lost {
+            if !state.picks.iter().any(|p| p.body == id) {
+                state.selection.retain(|&body| body != id);
+            }
+            return Some("The updated body no longer contains a picked part. Pick it again".into());
+        }
+        None
+    }
+}
+
 impl State {
     pub(super) fn part_picking(&self) -> bool {
         matches!(self.tool, Tool::Select | Tool::Measure) && self.editor.is_none()
@@ -220,5 +254,62 @@ mod tests {
         s.pick_part(Some(hit), false);
         assert_eq!(s.picked_hint().unwrap(), "Flat face of Box 1, 1200 mm2. Shell, Hole or Sketch on Face");
         assert_eq!(s.picked_note().unwrap(), "Picked: 1 face, 1200 mm2 in all");
+    }
+}
+
+#[cfg(test)]
+mod replacements {
+    use super::*;
+    use solid_engine::Engine;
+
+    fn bracket() -> (State, ItemId, Arc<Mesh>, Arc<Mesh>) {
+        let mut s = State::default();
+        s.doc = Document::open(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../samples/bracket.solid")).unwrap();
+        let id = s.doc.roots()[0].id;
+        let solid = s.doc.solid_of(id).unwrap();
+        (s, id, MeshEngine::mesh_only().build(&solid).unwrap(), MeshEngine::new().build(&solid).unwrap())
+    }
+
+    #[test]
+    fn a_lost_bracket_pick_cannot_round_the_whole_body() {
+        let (mut s, id, preview, exact) = bracket();
+        let (i, edge) = preview.edge_info.iter().enumerate().find(|(_, e)| exact.edge_at(e.middle).is_none()).unwrap();
+        let hit = PickedPart { body: id, part: Part::Edge(i as u32), point: edge.middle, normal: [0.; 3] };
+        s.accept_body(id, Ok(preview));
+        s.pick_part(Some(hit), false);
+        let notice = s.accept_body(id, Ok(exact));
+        assert!(s.modifier_job(Finish::Fillet).is_err(), "lost pick widened the fillet");
+        assert!(notice.unwrap().contains("pick"));
+    }
+
+    #[test]
+    #[ignore = "manual release timing"]
+    fn time_bracket_replacement_with_a_picked_face_and_edge_and_section() {
+        let (s, id, preview, exact) = bracket();
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.s = s;
+        let face = preview.face_info.iter().enumerate().find(|(_, f)| f.normal.is_some_and(|n| exact.face_at(f.middle, n).is_some())).unwrap();
+        let edge = preview.edge_info.iter().enumerate().find(|(_, e)| exact.edge_at(e.middle).is_some()).unwrap();
+        let picks = [
+            PickedPart { body: id, part: Part::Face(face.0 as u32), point: face.1.middle, normal: face.1.normal.unwrap() },
+            PickedPart { body: id, part: Part::Edge(edge.0 as u32), point: edge.1.middle, normal: [0.; 3] },
+        ];
+        let mut times = Vec::new();
+        for _ in 0..15 {
+            app.s.picks.clear();
+            app.s.accept_body(id, Ok(preview.clone()));
+            for p in picks { app.s.pick_part(Some(p), true); }
+            if app.s.view_section().is_none() { app.s.toggle_section(); }
+            app.show_scene(&mut cx);
+            let start = std::time::Instant::now();
+            app.s.accept_body(id, Ok(exact.clone()));
+            app.show_scene(&mut cx);
+            app.refresh_measure(&mut cx);
+            app.refresh_pick_labels(&mut cx);
+            times.push(start.elapsed().as_micros());
+            assert_eq!(app.s.picks.len(), 2);
+        }
+        times.sort_unstable();
+        eprintln!("bracket: {} triangles, median {} us, samples {:?}", exact.indices.len()/3, times[7], times);
     }
 }
