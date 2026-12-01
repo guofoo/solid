@@ -150,6 +150,12 @@ fn next_revision() -> u64 {
     NEXT.fetch_add(1, Ordering::Relaxed)
 }
 
+struct HistoryStep {
+    items: Vec<Item>,
+    before: Vec<ItemId>,
+    after: Vec<ItemId>,
+}
+
 /// An ordered list of items with undo and redo. Every change goes through a method.
 pub struct Document {
     pub(crate) items: Vec<Item>,
@@ -161,13 +167,15 @@ pub struct Document {
     saved: Vec<Item>,
     pub(crate) open_notes: Vec<String>,
     /// The items before each undoable step, oldest first.
-    undo: VecDeque<Vec<Item>>,
+    undo: VecDeque<HistoryStep>,
     /// The items before each undone step, most recently undone last.
-    redo: Vec<Vec<Item>>,
+    redo: Vec<HistoryStep>,
+    selection: Vec<ItemId>,
+    awaiting_selection: bool,
     /// How many groups are open.
     groups: usize,
     /// The items before the first change in the open group.
-    group_start: Option<Vec<Item>>,
+    group_start: Option<HistoryStep>,
 }
 
 impl Default for Document {
@@ -189,6 +197,7 @@ impl Document {
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
             sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
+            selection: Vec::new(), awaiting_selection: false,
             open_notes: Vec::new(), revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
     }
@@ -487,7 +496,7 @@ impl Document {
                     Kind::Chamfer { .. } => "Chamfer",
                     Kind::Shell { .. } => "Shell",
                     Kind::Hole { .. } => "Hole",
-                    Kind::Pattern { .. } => "Pattern",
+                    Kind::Pattern { pattern, .. } => pattern.name(),
                     Kind::Mirror { .. } => "Mirror",
                     Kind::Shape(shape) => shape.kind_name(),
                     Kind::Sketch(_) => "Sketch",
@@ -579,8 +588,11 @@ impl Document {
     /// Takes back the last step; false when there is none. A group still open is closed first.
     pub fn undo(&mut self) -> bool {
         self.close_groups();
-        let Some(before) = self.undo.pop_back() else { return false };
-        self.redo.push(std::mem::replace(&mut self.items, before));
+        let Some(mut step) = self.undo.pop_back() else { return false };
+        std::mem::swap(&mut self.items, &mut step.items);
+        if step.before != step.after { self.selection.clone_from(&step.before); }
+        self.awaiting_selection = false;
+        self.redo.push(step);
         self.changed();
         true
     }
@@ -588,15 +600,38 @@ impl Document {
     /// Does the last undone step again; false when there is none. A group still open is closed first.
     pub fn redo(&mut self) -> bool {
         self.close_groups();
-        let Some(after) = self.redo.pop() else { return false };
-        self.undo.push_back(std::mem::replace(&mut self.items, after));
+        let Some(mut step) = self.redo.pop() else { return false };
+        std::mem::swap(&mut self.items, &mut step.items);
+        if step.before != step.after { self.selection.clone_from(&step.after); }
+        self.awaiting_selection = false;
+        self.undo.push_back(step);
         self.changed();
         true
+    }
+
+    /// Remember the item selection accompanying an edit without creating a history step.
+    pub fn remember_selection(&mut self, ids: &[ItemId]) {
+        if self.selection != ids { self.selection = ids.to_vec(); }
+        if self.awaiting_selection {
+            if let Some(step) = self.group_start.as_mut().or_else(|| self.undo.back_mut()) {
+                step.after = ids.to_vec();
+            }
+            self.awaiting_selection = false;
+        }
+    }
+
+    pub fn history_selection(&self) -> &[ItemId] {
+        &self.selection
     }
 
     /// Repairs made while opening this document. A successful save acknowledges them.
     pub fn open_notes(&self) -> &[String] {
         &self.open_notes
+    }
+
+    /// Apply a successful background save only to the revision that supplied its bytes.
+    pub fn acknowledge_save(&mut self, revision: u64) {
+        if self.revision == revision { self.mark_saved(); }
     }
 
     /// Notes that the items are now what the file holds.
@@ -621,10 +656,10 @@ impl Document {
 
     /// Call before changing the items: keeps what they were, as an undo step or for the open group.
     fn record(&mut self) {
-        if self.groups == 0 {
-            self.step(self.items.clone());
-        } else if self.group_start.is_none() {
-            self.group_start = Some(self.items.clone());
+        self.awaiting_selection = true;
+        if self.group_start.is_none() {
+            let step = HistoryStep { items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
+            if self.groups == 0 { self.step(step); } else { self.group_start = Some(step); }
         }
     }
 
@@ -634,7 +669,7 @@ impl Document {
     }
 
     /// A new undo step back to `before`. Whatever was undone can no longer be redone.
-    fn step(&mut self, before: Vec<Item>) {
+    fn step(&mut self, before: HistoryStep) {
         self.undo.push_back(before);
         if self.undo.len() > HISTORY {
             self.undo.pop_front();
@@ -644,15 +679,17 @@ impl Document {
 
     /// Whether the open group has changed anything so far.
     fn group_changed(&self) -> bool {
-        self.group_start.as_ref().is_some_and(|before| *before != self.items)
+        self.group_start.as_ref().is_some_and(|before| before.items != self.items)
     }
 
     /// Closes every open group; what they changed, if anything, becomes one undo step.
     fn close_groups(&mut self) {
         self.groups = 0;
         if let Some(before) = self.group_start.take() {
-            if before != self.items {
+            if before.items != self.items {
                 self.step(before);
+            } else {
+                self.awaiting_selection = false;
             }
         }
     }

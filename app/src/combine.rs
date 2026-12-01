@@ -180,8 +180,11 @@ impl State {
         }
         if let Kind::Sketch(s) = &item.kind {
             let profile = self.doc.profile_of(item.id).unwrap();
-            let area = solid_engine::sketch_mesh(&profile, s.plane)
-                .map(|mesh| show_number(mesh.area))
+            let mesh = solid_engine::sketch_mesh(&profile, s.plane);
+            if mesh.as_ref().is_ok_and(|m| m.area == 0.) {
+                if let Some(warning) = super::features::extrude_warning(&profile) { return warning; }
+            }
+            let area = mesh.map(|mesh| show_number(mesh.area))
                 .unwrap_or_else(|_| "unknown".into());
             let n = s.outlines.len();
             return format!("{n} closed outline{}, area {area} mm2", if n == 1 { "" } else { "s" });

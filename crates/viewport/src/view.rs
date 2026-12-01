@@ -108,6 +108,7 @@ script_mod! {
         geom: vertex_buffer(geom.IcoVertex, geom.IcoGeom)
 
         v_section: varying(float)
+        v_dash: varying(float)
 
         vertex: fn() {
             let s = self.params.y
@@ -144,6 +145,19 @@ script_mod! {
             self.v_section = da + (db - da) * end
             let here = ca + (cb - ca) * end
             let kh = max(here.w, 0.00001)
+            // Anchor the pattern in screen space so short arc facets share the dash phase.
+            if self.dash_period > 0.0 {
+                let horizontal = abs(dx) > abs(dy)
+                let a = if horizontal { ca.x / ka * self.params.z } else { ca.y / ka * self.params.w }
+                let span = if horizontal { dx } else { dy }
+                let start = a * 0.5 / self.dash_period
+                let finish = (a + span) * 0.5 / self.dash_period
+                self.v_dash = start + (finish - start) * end
+                // A short leg can fit entirely in one gap. Keep a mark at its middle.
+                if floor(start) == floor(finish) && min(fract(start), fract(finish)) > 0.68 {
+                    self.v_dash = 0.84 + end
+                }
+            } else { self.v_dash = 0.0 }
             // The line's normal on screen, one pixel being 2 / size in clip space.
             let ox = 0.0 - dy / len * side * self.params.x / self.params.z * kh
             let oy = dx / len * side * self.params.x / self.params.w * kh
@@ -152,6 +166,7 @@ script_mod! {
 
         pixel: fn() {
             if self.v_section > 0.0 { discard() }
+            if self.dash_period > 0.0 && fract(self.v_dash) > 0.68 { discard() }
             return vec4(self.color.xyz * self.color.w, self.color.w)
         }
 
@@ -170,6 +185,7 @@ script_mod! {
         draw_fill +: {
             depth_write: false
             vertex: fn() {
+                self.v_dash = 0.0
                 self.v_section = dot(self.clip_plane, vec4(self.geom.pos.xyz, 1.0))
                 let world = self.model * vec4(self.geom.pos.x, self.geom.pos.y, self.geom.pos.z, 1.0)
                 let pos = self.draw_pass.camera_view * world
@@ -303,6 +319,8 @@ pub struct DrawSolidEdge {
     params: Vec4f,
     #[live(1.0)]
     depth_factor: f32,
+    #[live]
+    dash_period: f32,
     #[live]
     clip_plane: Vec4f,
 }
@@ -1319,10 +1337,12 @@ impl SolidViewport {
                 self.draw_edge.depth_factor = shown.sketch.look.depth_factor(s.sketch.is_some());
                 self.draw_edge.model = to_mat4(&shown.sketch.matrix);
                 self.draw_edge.color = color;
+                self.draw_edge.dash_period = shown.sketch.look.dash_period() * px;
                 self.draw_edge.params = vec4(width * px, sketch::OUTLINE_EYE_SCALE, w, h);
                 self.draw_edge.draw(cx, lines);
             }
         }
+        self.draw_edge.dash_period = 0.0;
         if let Some(square) = &s.point_square {
             // Match the outline's near clipping and pull the squares just in front in clip depth.
             self.draw_fill.params.y = sketch::OUTLINE_EYE_SCALE;

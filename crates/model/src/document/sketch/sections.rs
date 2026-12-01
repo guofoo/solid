@@ -21,7 +21,7 @@ impl Document {
     /// Single oriented path used by a sweep or its worker preview.
     pub fn rail(&self, id: ItemId) -> Result<SweepPath, String> {
         let frame = self.sketch_frame(id).ok_or("Choose a path sketch.")?;
-        self.sketch(id).unwrap().single_path(frame)
+        self.sketch(id).unwrap().single_path(&self.item(id).unwrap().name, frame)
     }
     fn check_sketch_inputs(&self, ids: &[ItemId]) -> Result<(), String> {
         self.check_feature_inputs(ids)?;

@@ -135,9 +135,14 @@ impl Document {
     }
     /// Remove a loose curve, its orphaned points and the relations that reference them.
     pub fn sketch_remove_curve(&mut self, sketch: ItemId, curve: CurveId) -> Result<(), String> {
-        let parent = self.parent_of(sketch).and_then(|id| self.item(id));
-        if let Some(item) = parent {
-            if matches!(item.kind, Kind::Revolve { axis: Some(id), .. } if id == curve) {
+        self.sketch_remove_entities(sketch, &[], &[curve], &[])
+    }
+
+    /// Remove the whole selection on one candidate, including checks by dependent features.
+    pub fn sketch_remove_entities(&mut self, sketch: ItemId, outlines: &[OutlineId],
+        curves: &[CurveId], labels: &[ConstraintId]) -> Result<(), String> {
+        if let Some(item) = self.parent_of(sketch).and_then(|id| self.item(id)) {
+            if matches!(item.kind, Kind::Revolve { axis: Some(id), .. } if curves.contains(&id)) {
                 return Err(format!(
                     "This line is used as the axis of {}. Choose another axis before removing it.",
                     item.name
@@ -145,13 +150,18 @@ impl Document {
             }
         }
         self.edit_sketch(sketch, None, |s, _| {
-            if s.curve(curve).is_none() {
-                return Err(format!("Missing curve {curve}."));
+            for &curve in curves {
+                if s.curve(curve).is_none() { return Err(format!("Missing curve {curve}.")); }
+                if s.outlines.iter().any(|(_, edges)| edges.contains(&curve)) {
+                    return Err("This curve belongs to an outline. Remove the whole outline.".into());
+                }
             }
-            if s.outlines.iter().any(|(_, edges)| edges.contains(&curve)) {
-                return Err("This curve belongs to an outline. Remove the whole outline.".into());
+            for &id in labels {
+                let index = s.constraints.iter().position(|(key, _)| *key == id).ok_or("Missing constraint.")?;
+                s.constraints.remove(index);
             }
-            s.remove_curves(&HashSet::from([curve]));
+            for &outline in outlines { s.remove_outline(outline)?; }
+            s.remove_curves(&curves.iter().copied().collect::<HashSet<_>>());
             Ok(())
         })
         .map(|_| ())

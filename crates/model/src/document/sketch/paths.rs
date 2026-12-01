@@ -65,20 +65,25 @@ impl Sketch {
         }
         (paths, branched)
     }
-    fn single_chain(&self) -> Result<Chain, String> {
+    fn single_chain(&self, name: Option<&str>) -> Result<Chain, String> {
         let (mut paths, branched) = self.chains();
         if branched {
             return Err("A sweep path cannot branch at a shared point.".into());
         }
         if paths.len() != 1 {
-            return Err("The path sketch needs exactly one connected path of loose lines or arcs.".into());
+            let message = match name {
+                Some(name) if paths.is_empty() => format!("{name} has no path"),
+                Some(name) => format!("{name} has more than one path"),
+                None => "The path sketch needs exactly one connected path of loose lines or arcs.".into(),
+            };
+            return Err(message);
         }
         Ok(paths.pop().unwrap())
     }
 
     pub(crate) fn check_section_input(&self, id: ItemId, feature: &Kind) -> Result<(), String> {
         match feature {
-            Kind::Sweep { path, .. } if id == *path => self.single_chain().map(|_| ()),
+            Kind::Sweep { path, .. } if id == *path => self.single_chain(None).map(|_| ()),
             Kind::Sweep { .. } if self.outlines.is_empty() => Err("The sweep profile needs a closed outline.".into()),
             Kind::Loft { .. } if self.outlines.len() != 1 => {
                 Err("Each loft section needs exactly one closed outline.".into())
@@ -87,8 +92,8 @@ impl Sketch {
         }
     }
 
-    pub(super) fn single_path(&self, frame: solid_engine::SketchFrame) -> Result<SweepPath, String> {
-        let chain = self.single_chain()?;
+    pub(super) fn single_path(&self, name: &str, frame: solid_engine::SketchFrame) -> Result<SweepPath, String> {
+        let chain = self.single_chain(Some(name))?;
         let geometry = self.geometry();
         let mut segments = Vec::with_capacity(chain.edges.len());
         let mut start = None;

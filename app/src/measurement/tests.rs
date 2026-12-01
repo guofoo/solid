@@ -102,12 +102,14 @@ fn placed_face_hits_measure_signed_components_and_parallel_planes_independently_
         measured.pick(state.measurement_point(second).unwrap()),
         "Distance 3.606 mm (dX 2, dY 3, dZ 0). Face angle 180°. Faces parallel, 2 mm apart"
     );
+    assert_eq!(measured.overlay().unwrap().1.text, "2 mm apart");
     let third = face(&state, b, [0., 0., 1.], [0., 0., 15.]);
     measured.pick(state.measurement_point(third).unwrap());
     assert_eq!(
         measured.pick(state.measurement_point(first).unwrap()),
         "Distance 19.209 mm (dX -12, dY 0, dZ -15). Face angle 90°"
     );
+    assert_eq!(measured.overlay().unwrap().1.text, "19.209 mm");
 }
 
 #[test]

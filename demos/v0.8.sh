@@ -498,14 +498,14 @@ plate_click 60 0
 expect_status "Selected Point 2"
 expect_picked "Point 2 at (60, 0)"
 press "Sketch Fillet"
-expect_status "Radius 1 = 8 mm"
+expect_status "Corner rounded at 8 mm. Change Value to resize it"
 expect_picked "Radius 1 = 8 mm"
 expect_field "$VALUE_FIELD" value 8
 plate_click 60 40
 expect_status "Selected Point 3"
 type_field "$SIZE_FIELD" 8
 press "Sketch Fillet"
-expect_status "Radius 2 = 8 mm"
+expect_status "Corner rounded at 8 mm. Change Value to resize it"
 expect_field "$VALUE_FIELD" value 8
 expect_outlines "1 closed outline, area 2372.531 mm2"
 expect_state "Under-constrained: 4 degrees of freedom"
@@ -639,7 +639,7 @@ step "7 Sketch Front: a 10 x 10 square from (40,20) to (50,30) with Line, a Cent
 
 CHECK="8 revolve about the centreline"
 press "Finish Sketch"
-expect_status "Sketch 2: 1 closed outline. Extrude makes a body from it"
+expect_status "Sketch 2: 1 closed outline and 1 path. Extrude makes a body from it"
 press Revolve
 expect_status "Created Revolve 1"
 expect "the object list" "Extrude 1, >Sketch 1, Revolve 1, >Sketch 2" tree

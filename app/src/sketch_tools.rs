@@ -126,6 +126,9 @@ impl Drawing {
                 return self.complete(self.two_point(a, p));
             }
             let from = *self.corners.last().unwrap();
+            if p != a && p != from && self.corners.contains(&p) {
+                return Effect::Say("That corner is already in this chain".into());
+            }
             match self.arc_stage {
                 ArcStage::End if p != from => {
                     self.arc_stage = ArcStage::Through(p);

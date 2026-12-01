@@ -103,6 +103,10 @@ pub fn sketch_plane(m: M34, plane: Plane) -> SketchPlane {
     }
 }
 
+pub(super) fn extrude_warning(profile: &solid_engine::Profile) -> Option<String> {
+    profile.overlap_reason().map(|reason| format!("{reason}: Extrude will refuse this sketch"))
+}
+
 impl State {
     pub fn new_sketch(&mut self, plane: Plane) -> String {
         let id = self.doc.add_sketch(plane);
@@ -129,9 +133,17 @@ impl State {
         status
     }
     pub fn finish_sketch(&mut self) -> String {
-        let Some(e) = self.editor.take() else {
+        let Some(mut e) = self.editor.take() else {
             return "Select a sketch to edit".into();
         };
+        let chain = e.drawing.finish_chain(&mut self.doc, e.id);
+        let summary = self.finished_sketch(&e);
+        match chain {
+            Some(message) => format!("{message}. {summary}"),
+            None => summary,
+        }
+    }
+    fn finished_sketch(&mut self, e: &Editor) -> String {
         let Some(s) = sketch(&self.doc, e.id) else {
             return "Sketch no longer exists".into();
         };
@@ -153,12 +165,21 @@ impl State {
             return format!("{name} is empty. Its feature needs this sketch");
         }
         let noun = if n == 1 { "outline" } else { "outlines" };
+        let count = self.doc.sketch_paths(e.id).len();
+        let paths = match count {
+            0 => String::new(),
+            1 => " and 1 path".into(),
+            _ => format!(" and {count} paths"),
+        };
+        if let Some(warning) = extrude_warning(&self.doc.profile_of(e.id).unwrap()) {
+            return format!("{name}: {n} closed {noun}{paths}. {warning}");
+        }
         let next = if self.doc.parent_of(e.id).is_some() {
             "Its feature uses this sketch"
         } else {
             "Extrude makes a body from it"
         };
-        format!("{name}: {n} closed {noun}. {next}")
+        format!("{name}: {n} closed {noun}{paths}. {next}")
     }
     pub fn blocks_in_sketch(&self, cmd: Command) -> bool {
         self.editor.is_some()

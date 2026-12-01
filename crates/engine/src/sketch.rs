@@ -456,6 +456,17 @@ impl Boundary {
 }
 
 impl Profile {
+    /// Describe the overlapping boundaries that prevent these closed outlines from building.
+    pub fn overlap_reason(&self) -> Option<&'static str> {
+        if self.overlaps(&|| false).expect("no cancellation") {
+            Some("Two outlines overlap")
+        } else if self.outlines.iter().any(|o| o.retraces(&|| false).expect("no cancellation")) {
+            Some("Two sides of the outline overlap")
+        } else {
+            None
+        }
+    }
+
     fn overlaps(&self, stop: &dyn Fn() -> bool) -> Result<bool, BuildError> {
         if self.outlines.len() < 2 { return Ok(false); }
         let mut previous = Vec::new();

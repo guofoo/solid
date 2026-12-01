@@ -152,7 +152,7 @@ fn the_v08_plate_loses_two_corner_scraps_and_a_slot_and_the_half_profile_turns_i
     s.editor.as_mut().unwrap().drawing.choose(SketchTool::Pick);
     for p in [[60., 0.], [0., 40.]] {
         s.pick_sketch_at(p, 0.1, false);
-        assert!(s.sketch_fillet("8").starts_with("Radius"));
+        assert_eq!(s.sketch_fillet("8"), "Corner rounded at 8 mm. Change Value to resize it");
     }
     let msg = draw(&mut s, SketchTool::Slot, &[[20., 20.], [40., 20.]], Some("6"));
     assert_eq!(msg, "Slot added: 2 horizontal, 4 tangent, 1 parallel");

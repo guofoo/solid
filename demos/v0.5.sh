@@ -569,7 +569,7 @@ CHECK="7 remove the height"
 press "Length 2 = 40 mm"
 expect_status "Length 2 = 40 mm"
 key Delete
-expect_status "Removed selection. Sketch 1 has 1 degree of freedom left"
+expect_status "Removed Length 2. Sketch 1 has 1 degree of freedom left"
 expect_state "Under-constrained: 1 degree of freedom"
 expect_rows "$ROWS_NO_HEIGHT"
 frame under-constrained

@@ -117,10 +117,10 @@ fn refused(s: &mut State, command: Sections, reason: &str) {
 #[test]
 fn missing_multiple_branched_crossing_and_sharp_paths_leave_the_sweep_inputs_untouched() {
     for (paths, reason) in [
-        (vec![], "exactly one connected path"),
+        (vec![], "Sketch 2 has no path"),
         (
             vec![vec![[0., 0.], [10., 0.]], vec![[20., 0.], [30., 0.]]],
-            "exactly one connected path",
+            "Sketch 2 has more than one path",
         ),
         (vec![vec![[0., 0.], [20., 20.], [0., 20.], [20., 0.]]], "cross"),
         (vec![vec![[0., 0.], [10., 0.], [0., 0.1]]], "corner"),
@@ -352,7 +352,7 @@ fn section_properties_name_the_live_inputs_show_the_mesh_measure_and_draw_the_ow
             .any(|piece| piece.id == a && !piece.fill_indices.is_empty()));
         if command == Sections::Sweep {
             assert!(app.committed_sketches.iter().any(|piece| piece.id == b
-                && piece.look == solid_viewport::SketchLook::Guide
+                && piece.look == solid_viewport::SketchLook::Construction
                 && !piece.lines.is_empty()
                 && piece.fill_indices.is_empty()));
         }
@@ -530,4 +530,14 @@ fn a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_select
         assert_eq!(app.s.doc.item(root).unwrap().name, format!("{command:?} 1"));
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), readout);
     }
+}
+
+#[test]
+fn finishing_a_sketch_counts_both_its_outlines_and_its_paths() {
+    let mut s = State::default();
+    s.new_sketch(Plane::Xy);
+    let id = s.selection[0];
+    s.doc.sketch_add(id, Outline::Circle { center: [0.; 2], radius: 5. }).unwrap();
+    lines(&mut s, id, [9., 0.], &[[12., 0.]]);
+    assert_eq!(s.finish_sketch(), "Sketch 1: 1 closed outline and 1 path. Extrude makes a body from it");
 }

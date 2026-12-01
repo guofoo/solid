@@ -433,8 +433,8 @@ V_PLATE5=$(awk 'BEGIN { printf "%.3f", 40000 - 5 * 3.141592653589793 * 16 * 10 }
 V_FLANGE=$(awk 'BEGIN { pi = 3.141592653589793; printf "%.3f", pi * 1600 * 10 - 6 * pi * 9 * 10 }')
 V_ALL=$(awk -v a="$V_BRACKET" -v b="$V_PLATE5" -v c="$V_FLANGE" 'BEGIN { printf "%.3f", a + b + c }')
 BRACKET="Mirror 1, >Extrude 1, >>Sketch 1"
-PLATE="Cut 1, >Box 1, >Pattern 1, >>Cylinder 1"
-FLANGE="Cut 2, >Cylinder 2, >Pattern 2, >>Cylinder 3"
+PLATE="Cut 1, >Box 1, >Linear Pattern 1, >>Cylinder 1"
+FLANGE="Cut 2, >Cylinder 2, >Circular Pattern 1, >>Cylinder 3"
 
 # --- The demo --------------------------------------------------------------------------------------
 
@@ -493,9 +493,9 @@ add Box 100 10 40 0 5 -100
 expect "the measure line" "100 x 10 x 40 mm, volume 40000 mm3" measure
 add Cylinder 4 20 -40 5 -100
 press "Linear Pattern"
-expect_status "Pattern 1: 3 of Cylinder 1 along X, 18 mm apart"
-expect "the object list" "$BRACKET, Box 1, Pattern 1, >Cylinder 1" tree
-expect "the pattern's fields (name, axis, spacing, count)" "Pattern 1|X|18|3" fields 0 3
+expect_status "Linear Pattern 1: 3 of Cylinder 1 along X, 18 mm apart"
+expect "the object list" "$BRACKET, Box 1, Linear Pattern 1, >Cylinder 1" tree
+expect "the pattern's fields (name, axis, spacing, count)" "Linear Pattern 1|X|18|3" fields 0 3
 expect_size "44 x 20 x 8 mm"
 enter_field 2 20
 expect_status "Spacing 20 mm"
@@ -509,7 +509,7 @@ enter_field 2 0
 expect_status "Spacing must be a finite, nonzero number"
 expect_field 2 spacing 20
 press "Box 1"
-shift_click_row "Pattern 1"
+shift_click_row "Linear Pattern 1"
 expect_status "Selected 2 objects"
 press Cut
 expect_status "Cut 1: Box 1 minus 1 body"
@@ -520,7 +520,7 @@ frame plate-4
 step "3 Linear Pattern of Cylinder 1 (X, 18, 3), Spacing 20, Count 4 (Count 1 and Spacing 0 refused); Box 1 then Pattern 1, Cut: about $(any_volume) mm3 (exact $V_PLATE4)"
 
 CHECK="4 the count from 4 to 5"
-press "Pattern 1"
+press "Linear Pattern 1"
 expect "the position heading" "Position in Cut 1 (mm)" heading
 enter_field 3 5
 expect_status "Count 5"
@@ -534,16 +534,16 @@ CHECK="5 a flange with six bolt holes"
 add Cylinder 40 10 0 5 0
 add Cylinder 3 20 28 5 0
 press "Circular Pattern"
-expect_status "Pattern 2: 6 of Cylinder 3 about Y through the world origin, over 360 degrees"
-expect "the object list" "$BRACKET, $PLATE, Cylinder 2, Pattern 2, >Cylinder 3" tree
-expect "the pattern's fields (name, axis, centre X Y Z, angle, count)" "Pattern 2|Y|0|0|0|360|6" fields 0 6
+expect_status "Circular Pattern 1: 6 of Cylinder 3 about Y through the world origin, over 360 degrees"
+expect "the object list" "$BRACKET, $PLATE, Cylinder 2, Circular Pattern 1, >Cylinder 3" tree
+expect "the pattern's fields (name, axis, centre X Y Z, angle, count)" "Circular Pattern 1|Y|0|0|0|360|6" fields 0 6
 expect_size "62 x 20 x 54.497 mm"
 frame circular-pattern
 enter_field 5 400
 expect_status "Angle must be greater than zero and at most 360 degrees"
 expect_field 5 angle 360
 press "Cylinder 2"
-shift_click_row "Pattern 2"
+shift_click_row "Circular Pattern 1"
 expect_status "Selected 2 objects"
 press Cut
 expect_status "Cut 2: Cylinder 2 minus 1 body"
@@ -556,7 +556,7 @@ step "5 Circular Pattern of Cylinder 3 (Y, centre 0 0 0, 360, 6; Angle 400 refus
 
 CHECK="6 undo and redo"
 press Undo
-expect "the object list after Undo" "$BRACKET, $PLATE, Cylinder 2, Pattern 2, >Cylinder 3" tree
+expect "the object list after Undo" "$BRACKET, $PLATE, Cylinder 2, Circular Pattern 1, >Cylinder 3" tree
 press Undo
 expect "the object list after two Undos" "$BRACKET, $PLATE, Cylinder 2, Cylinder 3" tree
 press Redo
@@ -622,12 +622,12 @@ expect "Keep Original" on checked "Keep Original"
 expect "the measure line" "60 x 30 x 20 mm, about $V_BRACKET mm3" measure
 press "Cut 1"
 expect_volume_near "$V_PLATE5" 20
-press "Pattern 1"
-expect "the pattern's fields" "Pattern 1|X|20|5" fields 0 3
+press "Linear Pattern 1"
+expect "the pattern's fields" "Linear Pattern 1|X|20|5" fields 0 3
 press "Cut 2"
 expect_volume_near "$V_FLANGE" 150
-press "Pattern 2"
-expect "the pattern's fields" "Pattern 2|Y|0|0|0|360|6" fields 0 6
+press "Circular Pattern 1"
+expect "the pattern's fields" "Circular Pattern 1|Y|0|0|0|360|6" fields 0 6
 press Fit
 frame reopened
 press Save

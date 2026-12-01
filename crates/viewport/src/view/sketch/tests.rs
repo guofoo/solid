@@ -455,6 +455,15 @@ fn defined_geometry_is_dark_and_active_sized_and_guides_are_thin_grey_and_unfill
     assert!(grey.x > 0.45 && grey.x < 0.8 && grey.x == grey.y && grey.y == grey.z);
     assert!(0. < thin && thin < active_width);
     assert_eq!(fill, 0.);
+    let (construction, stroke, _) = SketchLook::Construction.style();
+    assert!(construction.x < grey.x && construction.x == construction.y && construction.y == construction.z);
+    assert!(stroke > thin);
+    assert!(SketchLook::Construction.depth_factor(true) < SketchLook::Guide.depth_factor(true));
+    for look in [SketchLook::Construction, SketchLook::PickedConstruction] {
+        assert!(look.dash_period() > 0.);
+    }
+    assert_eq!(SketchLook::Guide.dash_period(), 0.);
+    assert_eq!(SketchLook::PickedConstruction.style().0, SketchLook::Preview.style().0);
 }
 
 fn point_drag_scene() -> (State, Vec2d) {
