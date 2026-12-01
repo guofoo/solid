@@ -1221,7 +1221,8 @@ impl MatchEvent for App {
                     }
                 }
                 ViewportAction::SketchHover { point, .. } => self.hover_sketch(cx, point),
-                ViewportAction::None | ViewportAction::PickPart { .. } => {}
+                ViewportAction::None | ViewportAction::PickPart { .. } | ViewportAction::LabelClick { .. }
+                | ViewportAction::SketchDragBegin { .. } | ViewportAction::SketchDrag { .. } | ViewportAction::SketchDragEnd => {}
             }
         }
 

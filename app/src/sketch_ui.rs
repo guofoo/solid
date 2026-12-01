@@ -16,6 +16,7 @@ fn scene_sketch(
         id,
         matrix,
         look,
+        points: Arc::default(),
         lines: Arc::new(mesh.lines),
         fill_positions: Arc::new(mesh.fill_positions),
         fill_indices: Arc::new(mesh.fill_indices),
