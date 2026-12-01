@@ -299,6 +299,13 @@ pub(crate) fn unit(v: V) -> Option<V> {
 }
 
 impl Mesh {
+    /// Triangles in evaluation precision and their connected face ids, in draw order.
+    pub fn face_triangles(&self) -> impl Iterator<Item = (u32, [crate::P3; 3])> + '_ {
+        self.face_of.iter().zip(self.indices.chunks_exact(3)).map(|(&face, indices)| {
+            (face, [0, 1, 2].map(|i| self.source_positions[indices[i] as usize]))
+        })
+    }
+
     /// Resolve a local pick when the display tessellation of the same body changes.
     pub fn face_at(&self, point: crate::P3, normal: crate::P3) -> Option<u32> {
         self.indices.chunks_exact(3).zip(&self.face_of).map(|(tri, &face)| {

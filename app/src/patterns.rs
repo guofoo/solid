@@ -13,7 +13,7 @@ pub(super) enum PatternTool {
 }
 
 impl PatternTool {
-    fn label(self) -> &'static str {
+    pub(super) fn label(self) -> &'static str {
         match self {
             Self::Linear => "Linear Pattern",
             Self::Circular => "Circular Pattern",
@@ -30,7 +30,7 @@ const MIRROR_PLANE: Plane3 = Plane3::Yz;
 enum Creation {
     Linear { spacing: f64 },
     Circular { on_axis: bool },
-    Mirror,
+    Mirror { whole_body: bool },
 }
 
 impl Creation {
@@ -45,6 +45,17 @@ impl Creation {
                     else { (width / 6.).round().max(1.) };
                 Self::Linear { spacing }
             }
+            PatternTool::Circular if matches!(item.kind, Kind::Hole { .. }) => {
+                let Kind::Hole { at, .. } = item.kind else { unreachable!() };
+                let m = solid_engine::placement_matrix(item.position, item.rotation);
+                let magnitude = at.point.iter().chain(&item.position).map(|p| p.abs()).fold(1., f64::max);
+                let axis_length = at.normal.iter().map(|v| v * v).sum::<f64>().sqrt();
+                Self::Circular { on_axis: [0, 2].into_iter().all(|i| {
+                    let turn = |v: [f64; 3]| (0..3).map(|k| m[i][k] * v[k]).sum::<f64>();
+                    (turn(at.point) + item.position[i]).abs() <= 32. * f64::EPSILON * magnitude
+                        && turn(at.normal).abs() <= 32. * f64::EPSILON * axis_length
+                }) }
+            }
             PatternTool::Circular => Self::Circular {
                 on_axis: [0, 2].into_iter().all(|i| {
                     let middle = (min[i] + max[i]) * 0.5 + item.position[i];
@@ -52,7 +63,7 @@ impl Creation {
                     middle.abs() <= tolerance
                 }),
             },
-            PatternTool::Mirror => Self::Mirror,
+            PatternTool::Mirror => Self::Mirror { whole_body: !(min[0] < 0. && max[0] > 0.) },
         }
     }
 
@@ -63,7 +74,7 @@ impl Creation {
                 pattern: PatternKind::Linear { axis: Axis::X, spacing, count: LINEAR_COUNT } },
             Self::Circular { .. } => Kind::Pattern { source: item.id, whole_body,
                 pattern: PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: SWEEP, count: CIRCULAR_COUNT } },
-            Self::Mirror => Kind::Mirror { source: item.id, whole_body: true, plane: MIRROR_PLANE, offset: 0., keep: true },
+            Self::Mirror { whole_body } => Kind::Mirror { source: item.id, whole_body, plane: MIRROR_PLANE, offset: 0., keep: true },
         };
         kind.repeated_solid(item, source).expect("pattern or mirror of a built body")
     }
@@ -77,7 +88,7 @@ impl Creation {
                 body,
                 PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: SWEEP, count: CIRCULAR_COUNT },
             ),
-            Self::Mirror => doc.mirror(body, MIRROR_PLANE, 0., true),
+            Self::Mirror { whole_body } => doc.mirror_with_mode(body, MIRROR_PLANE, 0., true, whole_body),
         }
     }
 
@@ -97,7 +108,7 @@ impl Creation {
                 }
                 message
             }
-            Self::Mirror => format!(
+            Self::Mirror { .. } => format!(
                 "{name}: {source} across the world Right plane (YZ), offset 0 mm, keeping the original",
             ),
         }
@@ -121,7 +132,7 @@ impl Pending {
             Stage::Source(tool) => tool,
             Stage::Feature(Creation::Linear { .. }, _) => PatternTool::Linear,
             Stage::Feature(Creation::Circular { .. }, _) => PatternTool::Circular,
-            Stage::Feature(Creation::Mirror, _) => PatternTool::Mirror,
+            Stage::Feature(Creation::Mirror { .. }, _) => PatternTool::Mirror,
         }
     }
     pub(super) fn current(&self, s: &State) -> bool {
@@ -176,13 +187,13 @@ impl State {
         self.doc.check_copy_count(body, count, true)?;
         let source = self.doc.solid_of(body).ok_or_else(need)?;
         let (stage, solid) = match tool {
-            PatternTool::Mirror => {
-                let creation = Creation::Mirror;
+            PatternTool::Mirror if !item.kind.repeatable() => {
+                let creation = Creation::Mirror { whole_body: true };
                 let solid = creation.preview(source, item);
                 (Stage::Feature(creation, None), solid)
             }
-            PatternTool::Linear | PatternTool::Circular => {
-                let position = if item.kind.default_whole_pattern() { [0.; 3] } else { item.position };
+            tool => {
+                let position = if !matches!(tool, PatternTool::Mirror) && item.kind.default_whole_pattern() { [0.; 3] } else { item.position };
                 let solid = Solid::Placed { solid: Box::new(source), position, rotation: item.rotation };
                 (Stage::Source(tool), solid)
             }
@@ -214,25 +225,36 @@ impl State {
                 };
                 let creation = Creation::from_source(tool, item, &mesh);
                 let solid = creation.preview(self.doc.solid_of(body)?, item);
-                let fallback = (!item.kind.default_whole_pattern()).then_some(mesh);
+                let feature_mode = match creation { Creation::Mirror { whole_body } => !whole_body, _ => !item.kind.default_whole_pattern() };
+                let fallback = feature_mode.then_some(mesh);
                 Progress::Build(self.stage_pattern(body, Stage::Feature(creation, fallback), solid))
             }
             Stage::Feature(creation, fallback) => {
                 if fallback.is_none() {
                     if let Err(error) = result { return Some(Progress::Status(error.message)); }
                 }
-                let base = item.kind.repeatable().then(|| self.doc.inputs_of(body)[0].name.clone());
+                let mut seed = item;
+                while seed.kind.whole_body() == Some(false) { seed = self.doc.inputs_of(seed.id)[0]; }
+                let base = seed.kind.repeatable().then(|| self.doc.inputs_of(seed.id)[0].name.clone());
                 let source = item.name.clone();
+                let coincidence = match (&creation, &item.kind) {
+                    (Creation::Circular { on_axis: true }, Kind::Hole { .. }) =>
+                        Some(format!("All copies coincide with {source} on the pattern axis")),
+                    (Creation::Circular { .. }, Kind::Combine { mode: solid_model::CombineMode::Cut, .. }) =>
+                        fallback.as_ref().zip(result.as_ref().ok()).and_then(|(seed, row)| {
+                            // A repeated Cut retains the seed cut and can only remove more material.
+                            ((seed.volume - row.volume).abs() <= 64. * f64::EPSILON * seed.volume)
+                                .then(|| "The copies remove no additional material".to_owned())
+                        }),
+                    _ => None,
+                };
                 let Some(id) = creation.insert(&mut self.doc, body) else {
                     return Some(Progress::Status("The feature could not be created".into()));
                 };
                 self.selection = vec![id];
                 self.picks.clear();
-                if result.is_err() {
-                    if let Some(mesh) = fallback { self.accept_body(id, Ok(mesh)); }
-                }
-                let failure = self.accept_body(id, result);
-                if let Some(error) = failure {
+                if let Some(error) = self.accept_body(id, result) {
+                    if let Some(mesh) = fallback { self.accept_pattern_preview(id, mesh); }
                     return Some(Progress::Status(format!("{}. Tick Whole body to copy the part", error.trim_end_matches('.'))));
                 }
                 let feature = self.doc.item(id)?;
@@ -240,10 +262,15 @@ impl State {
                 if let Some(base) = base {
                     if feature.kind.whole_body() == Some(true) {
                         message.push_str(&format!(". Copied the whole body. Untick Whole body to repeat {source} on {base}"));
+                    } else if let Some(notice) = coincidence {
+                        message = format!("{}: {notice}. Move the pattern centre to separate the copies", feature.name);
                     } else {
-                        let copies = if matches!(creation, Creation::Linear { .. }) { LINEAR_COUNT } else { CIRCULAR_COUNT };
-                        message = format!("{}: {source} repeated {} times on {base}. Tick Whole body to copy the part",
-                            feature.name, copies - 1);
+                        let repeats = match creation {
+                            Creation::Linear { .. } => format!("{} times", LINEAR_COUNT - 1),
+                            Creation::Circular { .. } => format!("{} times", CIRCULAR_COUNT - 1),
+                            Creation::Mirror { .. } => "once".into(),
+                        };
+                        message = format!("{}: {source} repeated {repeats} on {base}. Tick Whole body to copy the part", feature.name);
                     }
                 }
                 Progress::Status(message)

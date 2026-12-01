@@ -2,7 +2,7 @@
 
 use super::{
     mass_properties::BodyMeasures, object_list::ObjectRow, show_number, view_mesh,
-    State,
+    BuiltBody, State,
 };
 use solid_engine::{Job, Mesh, Solid};
 use solid_model::{CombineMode, Document, Item, ItemId, Kind};
@@ -221,13 +221,31 @@ impl State {
         (previous.as_ref() != Some(&error.message)).then_some(message)
     }
 
+    // Both initial validation and ordinary worker replies supply the last good
+    // pattern in its local frame, or the placed seed when it never built.
+    pub(super) fn accept_pattern_preview(&mut self, root: ItemId, mesh: Arc<Mesh>) {
+        if self.failures.contains_key(&root) {
+            if self.bodies.get(&root).is_some_and(|b| Arc::ptr_eq(&b.mesh, &mesh)) { return; }
+            self.bodies.insert(root, BuiltBody {
+                current: false, view: Arc::new(view_mesh(&mesh)), mesh,
+            });
+        }
+    }
+
     pub(super) fn accept_body(
         &mut self,
         id: ItemId,
         result: Result<Arc<Mesh>, solid_engine::BuildError>,
     ) -> Option<String> {
+        if let Some(parent) = self.doc.repeated_by(id) {
+            let root = parent.id;
+            self.root_builds.finalized.remove(&id); // auxiliary result, never a finalized scene root
+            if let Ok(mesh) = result { self.accept_pattern_preview(root, mesh); }
+            return None;
+        }
         match result {
             Ok(mesh) => {
+                self.doc.remember_pattern_build(id);
                 self.failures.remove(&id);
                 if let Some(old) = self.bodies.get_mut(&id).filter(|body| Arc::ptr_eq(&body.mesh, &mesh)) {
                     old.current = true;
@@ -264,7 +282,7 @@ impl State {
         roots.sort_by_key(|item| !item.visible);
         let bodies =
             roots.into_iter().filter_map(|item| Some((item.id, self.doc.solid_of(item.id)?))).collect();
-        self.root_builds.prepare(bodies, |id| {
+        let mut job = self.root_builds.prepare(bodies, |id| {
             self.picks.retain(|p| p.body != id);
             let keep_preview = self.doc.parent_of(id).is_none()
                 && self.doc.item(id).is_some_and(|i| i.shape().is_some() || contains_modifier(&self.doc, i));
@@ -276,7 +294,21 @@ impl State {
                 self.bodies.remove(&id);
             }
             self.failures.remove(&id);
-        })
+        })?;
+        // A reopened/newly restored root may never have had a drawable result here.
+        // Return its fallback after its own result, tagged with the seed's distinct id.
+        for root in self.doc.roots() {
+            if root.kind.whole_body() != Some(false) || self.bodies.get(&root.id).is_some_and(|b| b.current) { continue; }
+            let seed = self.doc.inputs_of(root.id)[0];
+            if let Some(previous) = self.doc.previous_pattern_solid(root.id) {
+                job.bodies.push((seed.id, previous));
+            } else if let Some(solid) = self.doc.solid_of(seed.id) {
+                job.bodies.push((seed.id, Solid::Placed {
+                    solid: Box::new(solid), position: seed.position, rotation: seed.rotation,
+                }));
+            }
+        }
+        Some(job)
     }
 
     // The scene worker only builds roots. A separate batch supplies measurements and errors
@@ -330,7 +362,8 @@ impl State {
         match result {
             Ok(mesh) => {
                 self.failures.remove(&id);
-                if self.doc.parent_of(id).and_then(|p| self.doc.item(p)).is_some_and(|p| matches!(p.kind, Kind::Hole { .. })) {
+                if (mesh.exact || !self.nested_builds.pending.contains(&id)) &&
+                    self.doc.parent_of(id).and_then(|p| self.doc.item(p)).is_some_and(|p| matches!(p.kind, Kind::Hole { .. })) {
                     self.hole_inputs.insert(id, mesh.clone());
                 }
                 self.nested_measures.insert(id, BodyMeasures::from_mesh(&mesh));
@@ -338,6 +371,7 @@ impl State {
             }
             Err(error) => {
                 self.nested_measures.remove(&id);
+                self.hole_inputs.remove(&id);
                 self.record_failure(id, error)
             }
         }

@@ -370,6 +370,16 @@ impl Sketch {
 
     pub(super) fn remove_curves(&mut self, removed: &HashSet<CurveId>) {
         let mut points = HashSet::new();
+        for &(_, c) in &self.constraints {
+            if let Constraint::FilletCorner(corner, line, _) = c {
+                if removed.contains(&line) { points.insert(corner); }
+            }
+        }
+        for &(_, c) in &self.constraints {
+            if let Constraint::FilletCorner(corner, line, _) = c {
+                if !removed.contains(&line) { points.remove(&corner); }
+            }
+        }
         self.curves.retain(|(c, curve)| {
             if removed.contains(c) {
                 points.extend(curve_points(*curve));
@@ -394,6 +404,7 @@ pub(super) fn uses_removed(c: Constraint, points: &HashSet<PointId>, curves: &Ha
     match c {
         Fix(p) => points.contains(&p),
         Coincident(a, b) | Distance(a, b, _) => points.contains(&a) || points.contains(&b),
+        FilletCorner(p, c, end) => points.contains(&p) || points.contains(&end) || curves.contains(&c),
         PointOn(p, c) | DistanceToLine(p, c, _) => points.contains(&p) || curves.contains(&c),
         Horizontal(c) | Vertical(c) | Length(c, _) | Radius(c, _) => curves.contains(&c),
         Parallel(a, b) | Perpendicular(a, b) | Tangent(a, b) | Equal(a, b) | Angle(a, b, _) => {

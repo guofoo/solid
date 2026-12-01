@@ -46,6 +46,7 @@ enum SketchEdit<'a> {
     Dimension(ConstraintId),
     Relations(&'a [Constraint]),
     NewGeometry,
+    HoldTrimmedPose,
 }
 
 impl Sketch {
@@ -115,6 +116,10 @@ impl Sketch {
         let relations: &[Constraint] = match edit {
             Some(SketchEdit::Drag(p, to)) => return self.solve_with(false, |g| g.solve_edit(Some((p, to)), first[2])),
             None => return self.solve_with(false, |g| g.solve_edit(None, first[2])),
+            Some(SketchEdit::HoldTrimmedPose) => {
+                let held: Vec<_> = self.points.iter().map(|&(id, _)| id).collect();
+                return self.solve_with(false, |g| g.solve_edit_holding(first[2], &held, None));
+            }
             Some(SketchEdit::NewGeometry) => {
                 moving.extend(self.points.iter().map(|&(p, _)| p).filter(|&p| u64::from(p) >= first[0]));
                 &[]
@@ -134,7 +139,7 @@ impl Sketch {
         };
         // Contacts of every linked round must be free to slide on a shared radius edit.
         let mut linked = BTreeSet::new();
-        if let Some(seed) = radius.filter(|&id| matches!(self.curve(id), Some(Curve::Arc { .. }))) {
+        if let Some(seed) = radius {
             linked.insert(seed);
             loop {
                 let count = linked.len();
@@ -145,9 +150,11 @@ impl Sketch {
                 }
                 if count == linked.len() { break; }
             }
-            linked.retain(|&id| matches!(self.curve(id), Some(Curve::Arc { .. }))
-                && self.constraints.iter().any(|(_, c)| matches!(c, Constraint::Tangent(a, b) if *a == id || *b == id)));
-            for &curve in &linked { self.moving_points(Constraint::Radius(curve, 0.), &mut moving); }
+            for &curve in &linked {
+                if matches!(self.curve(curve), Some(Curve::Arc { .. })) {
+                    self.moving_points(Constraint::Radius(curve, 0.), &mut moving);
+                }
+            }
         }
         // Both opposite corners cannot stay fixed on a width edit. Keep the
         // dimensioned edge's start when releasing the rest of an H/V rectangle.
@@ -157,7 +164,14 @@ impl Sketch {
         };
         let held: Vec<_> = self.points.iter().map(|&(p, _)| p).filter(|p| !moving.contains(p)).collect();
         if linked.len() > 1 {
-            return self.solve_with(false, |g| g.solve_edit_holding(first[2], &held, radius));
+            // Prefer leaving other points still. An attached endpoint may need to
+            // follow an Equal arc too. Keep the tangent guides for either solve.
+            let mut trial = self.clone();
+            if let Ok(profile) = trial.solve_with(false, |g| g.solve_edit_holding(first[2], &held, radius)) {
+                *self = trial;
+                return Ok(profile);
+            }
+            return self.solve_with(false, |g| g.solve_edit_holding(first[2], &[], radius));
         }
         if let Some(SketchEdit::Relations(added)) = edit {
             if let Some((trial, profile)) = self.try_relation_sizes(added, first[2], &held) {
@@ -202,7 +216,7 @@ impl Sketch {
         match relation {
             Fix(p) => points.extend([p]),
             Coincident(a, b) | Distance(a, b, _) => points.extend([a, b]),
-            PointOn(p, l) | DistanceToLine(p, l, _) => {
+            FilletCorner(p, l, _) | PointOn(p, l) | DistanceToLine(p, l, _) => {
                 curve(l);
                 points.insert(p);
             }
@@ -224,6 +238,8 @@ impl Sketch {
         stored: bool,
         solve: impl FnOnce(&mut SketchGeometry) -> Result<(), solid_engine::SolveError>,
     ) -> Result<Profile, String> {
+        #[cfg(test)]
+        fillet::SOLVES.set(fillet::SOLVES.get() + 1);
         self.assign_names()?;
         let mut g = self.geometry();
         solve(&mut g).map_err(|e| {
@@ -301,6 +317,7 @@ impl Sketch {
         Some(match c {
             Fix(p) => format!("Fix: Point {p}"),
             Coincident(a, b) => format!("Coincident: Point {a}, Point {b}"),
+            FilletCorner(p, c, _) => format!("Corner: Point {p} on {}", curve(c)),
             PointOn(p, c) => format!("Point on: Point {p}, {}", curve(c)),
             Horizontal(c) => format!("Horizontal: {}", curve(c)),
             Vertical(c) => format!("Vertical: {}", curve(c)),

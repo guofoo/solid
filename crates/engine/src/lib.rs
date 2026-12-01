@@ -89,6 +89,8 @@ impl PatternStep {
 /// A solid to build, in its own local frame (mm, Y up).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
+    /// A document feature whose input cannot produce the requested operation.
+    Invalid(String),
     /// A box centred on the origin; `size` is its extent along X, Y, Z.
     Box { size: P3 },
     /// A cylinder along Y, centred on the origin. `top_radius` 0 gives a pointed cone.

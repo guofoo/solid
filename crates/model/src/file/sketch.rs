@@ -81,6 +81,7 @@ fn write_constraint(out: &mut String, c: Constraint) {
     let _ = match c {
         Fix(p) => write!(out, r#""type": "fix", "point": {p}"#),
         Coincident(a, b) => write!(out, r#""type": "coincident", "a": {a}, "b": {b}"#),
+        FilletCorner(p, c, end) => write!(out, r#""type": "fillet_corner", "point": {p}, "curve": {c}, "contact": {end}"#),
         PointOn(p, c) => write!(out, r#""type": "point_on", "point": {p}, "curve": {c}"#),
         Horizontal(c) => write!(out, r#""type": "horizontal", "curve": {c}"#),
         Vertical(c) => write!(out, r#""type": "vertical", "curve": {c}"#),
@@ -123,13 +124,14 @@ fn read_curve(v: &Value) -> Result<Curve, String> {
         _ => return Err("has an unknown curve type".into()),
     })
 }
-fn read_constraint(v: &Value) -> Result<Constraint, String> {
+fn read_constraint(v: &Value, version: u64) -> Result<Constraint, String> {
     use Constraint::*;
     let field = |k| id(v, k);
     let value = || v.get("value").and_then(number).ok_or("needs a numeric dimension value");
     Ok(match v.get("type").and_then(Value::as_str) {
         Some("fix") => Fix(field("point")?),
         Some("coincident") => Coincident(field("a")?, field("b")?),
+        Some("fillet_corner") if version >= 12 => FilletCorner(field("point")?, field("curve")?, field("contact")?),
         Some("point_on") => PointOn(field("point")?, field("curve")?),
         Some("horizontal") => Horizontal(field("curve")?),
         Some("vertical") => Vertical(field("curve")?),
@@ -174,7 +176,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
             if let Some(n) = v.get("number").filter(|_| version >= 8) {
                 s.dimension_numbers.insert(constraint_id, ids(n)?);
             }
-            s.constraints.push((constraint_id, read_constraint(v)?));
+            s.constraints.push((constraint_id, read_constraint(v, version)?));
         }
     }
     let mut outlines = HashSet::new();

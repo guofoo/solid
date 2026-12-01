@@ -907,14 +907,14 @@ fn sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radi
 }
 
 #[test]
-fn sketch_fillet_preserves_the_pick_and_document_on_a_bad_radius_or_a_held_corner() {
+fn sketch_fillet_preserves_the_pick_and_document_on_a_bad_radius_even_at_a_held_corner() {
     let (mut s, id) = rectangle();
     assert!(s.sketch_fillet("").contains("Pick"));
     s.editor.as_mut().unwrap().drawing.choose(SketchTool::Pick);
     s.select_sketch(Some(C(1)), false);
     assert!(s.sketch_fillet("").contains("corner"));
     s.select_sketch(Some(P(1)), false);
-    for (size, fixed) in [("80", false), ("8", true)] {
+    for (size, fixed) in [("80", false), ("80", true)] {
         if fixed { s.doc.sketch_constrain(id, Constraint::Fix(1)).unwrap(); }
         let expected = s.doc.sketch_fillet(id, 1, size.parse().unwrap()).unwrap_err();
         let rev = s.doc.revision();
@@ -1435,6 +1435,90 @@ fn four_picked_corners_share_one_driving_radius_and_refusal_keeps_the_picks() {
     assert!(s.doc.undo());
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(), before);
+}
+
+#[test]
+fn sketch_fillet_with_no_picks_switches_to_picking_corners() {
+    let mut s = State::default();
+    s.new_sketch(Plane::Xy);
+    assert!(s.sketch_fillet("").contains("Pick corners"));
+    assert_eq!(s.editor.unwrap().drawing.tool, SketchTool::Pick);
+}
+
+#[test]
+fn escape_cancels_the_gesture_then_clears_picks_then_returns_to_pick_and_keeps_editing() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (s, sketch) = rectangle();
+    app.s = s;
+    let e = app.s.editor.as_mut().unwrap();
+    e.drawing.click([10., 10.], 1.);
+    e.picked.push(P(1));
+    for (selected, tool) in [(true, SketchTool::Line), (false, SketchTool::Line),
+                              (false, SketchTool::Pick), (false, SketchTool::Pick)] {
+        assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
+        let e = app.s.editor.as_ref().expect("Escape must keep editing");
+        assert_eq!(e.id, sketch);
+        assert!(!e.drawing.in_progress());
+        assert_eq!(!e.picked.is_empty(), selected);
+        assert_eq!(e.drawing.tool, tool);
+    }
+}
+
+#[test]
+fn an_overall_plate_dimension_and_a_shared_radius_work_in_either_order() {
+    for first in [true, false] {
+        for corners in [vec![1], vec![1, 2, 3, 4]] {
+            let mut s = State::default();
+            s.new_sketch(Plane::Xy);
+            let id = s.selection[0];
+            s.doc.sketch_add(id, Outline::Rect { center: [0., 0.], size: [90., 60.] }).unwrap();
+            let original = s.doc.sketch_geometry(id).unwrap().points;
+            s.doc.sketch_constrain(id, Constraint::Fix(1)).unwrap();
+            let dimension = |s: &mut State| {
+                for (side, width) in [(1, 90.), (2, 60.)] {
+                    let msg = press(s, Command::Dimension, &[C(side)]);
+                    assert!(s.doc.sketch_geometry(id).unwrap().constraints.iter().any(|(_, c)| *c == Constraint::Length(side, width)), "{msg}");
+                }
+            };
+            if first { dimension(&mut s); }
+            let arc = s.doc.sketch_fillet_corners(id, &corners, 12.).unwrap();
+            if !first { dimension(&mut s); }
+            let (driver, _) = s.doc.sketch_geometry(id).unwrap().constraints.into_iter().find(|(_, c)| *c == Constraint::Radius(arc, 12.)).unwrap();
+            s.doc = Document::from_json(&s.doc.to_json()).unwrap();
+            for r in [6., 10., 11.9, 12.5, 15.] {
+                s.doc.sketch_set_dimension(id, driver, r).unwrap();
+                let g = s.doc.sketch_geometry(id).unwrap();
+                for &(k, xy) in &original { assert!(length(sub(point(&g,k), xy)) < 1e-5); }
+                for (_, curve) in &g.curves {
+                    if matches!(curve, Curve::Arc { .. }) { assert!((radius(&g, *curve).unwrap()-r).abs() < 1e-5); }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn two_retained_corners_dimension_the_width_after_rounding() {
+    let (mut s, id) = rectangle();
+    let arc = s.doc.sketch_fillet_corners(id, &[1, 2, 3, 4], 4.).unwrap();
+    let radius_id = s.doc.sketch_geometry(id).unwrap().constraints.into_iter().find(|(_, c)| *c == Constraint::Radius(arc, 4.)).unwrap().0;
+    let msg = press(&mut s, Command::Dimension, &[P(1), P(2)]);
+    let [K(width)] = s.editor.as_ref().unwrap().picked[..] else { panic!("{msg}") };
+    s.doc.sketch_set_dimension(id, width, 90.).unwrap();
+    s.doc.sketch_set_dimension(id, radius_id, 10.).unwrap();
+    let g = s.doc.sketch_geometry(id).unwrap();
+    assert!((length(sub(point(&g, 1), point(&g, 2))) - 90.).abs() < 1e-6);
+}
+
+#[test]
+fn a_fillet_radius_label_leaves_its_construction_corner_free_to_pick() {
+    let (mut s, id) = rectangle();
+    s.doc.sketch_fillet(id, 1, 8.).unwrap();
+    let sk = features::sketch(&s.doc, id).unwrap();
+    let g = s.doc.sketch_geometry(id).unwrap();
+    let scene = display::compose(id, sk, &g, &s.doc.sketch_state(id).unwrap(), &[], solid_viewport::math::IDENTITY, true);
+    let radius = scene.labels.iter().find(|l| l.text == "R8").unwrap();
+    assert!(radius.clear_of.is_some_and(|ends| ends.contains(&[0.; 3])));
 }
 
 #[test]

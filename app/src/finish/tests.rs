@@ -414,7 +414,10 @@ fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edi
     s.sketch_on_face().unwrap();
     let pocket = s.selection[0];
     s.doc.sketch_add(pocket, solid_engine::Outline::Rect { center: [40., 10.], size: [20., 10.] }).unwrap();
-    s.finish_sketch();
+    let hint = s.finish_sketch();
+    assert!(hint.contains("Shift-click a body") && hint.contains("cut"), "{hint}");
+    s.edit_sketch();
+    assert_eq!(s.finish_sketch(), hint, "an edited face sketch has the same extrusion choices");
     s.selection = vec![pocket, fillet];
     s.build_cut_for_test();
     let cut = s.selection[0];
@@ -516,6 +519,138 @@ fn centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane() {
 }
 
 #[test]
+fn typing_on_a_thin_distant_face_rejects_its_extension_before_editing() {
+    let mut s = State::default();
+    let mut boxes = Vec::new();
+    for (height, depth) in [(10., 20.), (5., 5.)] {
+        let id = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(id, Shape::Box { width: 0.25, height, depth });
+        s.doc.set_position(id, [1e7, 0., 0.]);
+        boxes.push(id);
+    }
+    let stock = s.doc.combine(CombineMode::Union, &boxes).unwrap();
+    let at = FacePick { point: [1e7, 5., 0.], normal: [0., 1., 0.] };
+    let hole = s.doc.hole(stock, 0.1, Some(1.), at).unwrap();
+    let mesh = MeshEngine::mesh_only().build(&s.doc.solid_of(stock).unwrap()).unwrap();
+    s.accept_measure(stock, Ok(mesh));
+    let face = s.hole_face(hole).unwrap();
+    let before = s.doc.revision();
+    assert_eq!(face.place(&mut s.doc, hole, Some((1, "100"))), "The hole centre must lie on its picked face");
+    assert_eq!(s.doc.revision(), before);
+    face.place(&mut s.doc, hole, Some((0, "0.08")));
+    assert!(s.doc.revision() > before);
+}
+
+#[test]
+fn centring_and_typing_keep_the_drill_on_the_inclined_upper_plate() {
+    let mut s = State::default();
+    let mut inputs = Vec::new();
+    for (width, height, position, tilt) in [
+        (40., 4., [0.; 3], 0.), (24., 4., [0., 14., 0.], 1.), (3., 14., [-9., 7., 0.], 0.),
+    ] {
+        let id = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(id, Shape::Box { width, height, depth: 30. });
+        s.doc.set_position(id, position);
+        s.doc.set_rotation(id, [0., 0., tilt]);
+        inputs.push(id);
+    }
+    let stock = s.doc.combine(CombineMode::Union, &inputs).unwrap();
+    let mesh = rebuild(&mut s, stock);
+    let at = FacePick { point: [5., 16., 0.], normal: [0., 1., 0.] };
+    let hole = s.doc.hole(stock, 3., Some(2.), at).unwrap();
+    s.accept_measure(stock, Ok(mesh));
+    for edit in [Some((0, "3")), None] {
+        s.hole_face(hole).unwrap().place(&mut s.doc, hole, edit);
+        let Kind::Hole { at: placed, .. } = s.doc.item(hole).unwrap().kind else { panic!() };
+        let expected = 14. + 2. / 1f64.to_radians().cos() + placed.point[0] * 1f64.to_radians().tan();
+        assert!((placed.point[1] - expected).abs() < 1e-7, "{placed:?}");
+        assert_eq!(placed.normal, at.normal);
+    }
+}
+
+#[test]
+fn empty_hole_coordinates_answer_as_sizes_do_and_signed_zero_reads_zero() {
+    let (mut s, b, mesh) = box_scene();
+    pick_face(&mut s, b, top(&mesh), [2., 10., 1.]);
+    let hole = create(&mut s, Finish::Hole);
+    s.accept_measure(b, Ok(mesh));
+    let face = s.hole_face(hole).unwrap();
+    let rev = s.doc.revision();
+    for axis in 0..2 {
+        assert_eq!(face.place(&mut s.doc, hole, Some((axis, "  "))),
+                   apply_field(&mut s.doc, hole, Field::Size(0), "  "));
+    }
+    assert_eq!(s.doc.revision(), rev);
+    assert_eq!(face.place(&mut s.doc, hole, Some((0, "-0"))), "X 0 mm");
+}
+
+#[test]
+fn a_hole_command_retires_the_previous_panel_before_another_keystroke() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, b, mesh) = box_scene();
+    pick_face(&mut s, b, top(&mesh), [0., 10., 0.]);
+    let first = create(&mut s, Finish::Hole);
+    let mesh = rebuild(&mut s, first);
+    pick_face(&mut s, first, top(&mesh), [8., 10., 0.]);
+    app.s = s;
+    app.refresh_panels(&mut cx);
+    assert!(app.command(&mut cx, Command::Finish(Finish::Hole)));
+    let revision = app.s.doc.revision();
+    app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "8");
+    app.commit_fields(&mut cx, None);
+    assert_eq!(app.s.doc.revision(), revision, "the previous Diameter accepted typing");
+    assert!(app.ui.label(&cx, ids!(selection_note)).text().contains("Building Hole"));
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while app.s.selection == [first] {
+        assert!(std::time::Instant::now() < until);
+        app.take_built(&mut cx);
+    }
+    assert_eq!(app.ui.text_input(&cx, ids!(name)).text(), "Hole 2");
+    assert!(matches!(app.s.doc.item(first).unwrap().kind, Kind::Hole { diameter: 5., .. }));
+}
+
+#[test]
+fn hole_offsets_have_no_editable_field_until_the_source_face_is_available() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, body, mesh) = box_scene();
+    pick_face(&mut s, body, top(&mesh), [3., 10., 0.]);
+    let hole = create(&mut s, Finish::Hole);
+    app.s = s;
+    app.refresh_panels(&mut cx);
+    let before = app.s.doc.revision();
+    for path in [ids!(param2), ids!(param3)] {
+        assert!(!app.ui.widget(&cx, path).visible());
+        app.ui.text_input(&cx, path).set_text(&mut cx, "8");
+    }
+    app.commit_fields(&mut cx, None);
+    assert_eq!(app.s.doc.revision(), before);
+    app.s.nested_builds.pending.insert(body);
+    let preview = MeshEngine::mesh_only().build(&app.s.doc.solid_of(body).unwrap()).unwrap();
+    app.s.accept_measure(body, Ok(preview));
+    app.refresh_panels(&mut cx);
+    assert!(!app.ui.widget(&cx, ids!(param2)).visible(), "the input face is still being refined");
+    app.s.nested_builds.finish(body);
+    app.s.accept_measure(body, Ok(mesh));
+    app.refresh_panels(&mut cx);
+    assert!(app.ui.widget(&cx, ids!(param2)).visible());
+    assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "3");
+    assert_eq!(app.s.props_item, Some(hole));
+}
+
+#[test]
+fn drilling_a_finished_body_keeps_its_face_ready_for_the_new_hole() {
+    let (mut s, body, mesh) = box_scene();
+    s.root_builds.finish(body);
+    pick_face(&mut s, body, top(&mesh), [3., 10., 0.]);
+    let hole = create(&mut s, Finish::Hole);
+    s.next_job();
+    s.nested_job();
+    let face = s.hole_face(hole).expect("the picked source face was already final");
+    let Kind::Hole { at, .. } = s.doc.item(hole).unwrap().kind else { unreachable!() };
+    assert_eq!(face.coordinates(at), [3., 0.]);
+}
+
+#[test]
 fn a_pending_hole_commits_its_requested_recipe_when_refinement_renumbers_its_face() {
     let mut s = State::default();
     let id = s.doc.add(ShapeKind::Box);
@@ -552,4 +687,29 @@ fn a_delivered_hole_input_prepares_its_missing_face_fields_off_the_ui_thread() {
     }
     assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "-8");
     assert_eq!(hole_position::FACE_BUILDS.with(|n| n.get()), before, "triangulated input scanned on the UI thread");
+}
+
+#[test]
+fn the_created_hole_notice_waits_for_editable_coordinates_and_preserves_newer_feedback() {
+    for other_status in [false, true] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let (mut s, b, mesh) = box_scene();
+        pick_face(&mut s, b, top(&mesh), [3., 10., 0.]);
+        let reply = evaluate(s.modifier_job(Finish::Hole).unwrap());
+        app.s = s;
+        app.apply_feature_reply(&mut cx, reply, State::modifier_reply);
+        assert!(!app.ui.widget(&cx, ids!(param2)).visible());
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Preparing Hole 1 coordinates");
+        if other_status { app.status(&mut cx, "Edit cancelled"); }
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while app.s.shown_hole_face.is_none() {
+            assert!(std::time::Instant::now() < deadline);
+            app.take_built(&mut cx);
+            std::thread::yield_now();
+        }
+        assert!(app.ui.widget(&cx, ids!(param3)).visible());
+        assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "3");
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(),
+                   if other_status { "Edit cancelled" } else { "Created Hole 1" });
+    }
 }
