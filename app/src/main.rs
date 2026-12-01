@@ -587,6 +587,7 @@ fn view_mesh(mesh: &Mesh) -> MeshData {
         edges: mesh.edges.clone(),
         min: mesh.min,
         max: mesh.max,
+        ..MeshData::default()
     }
 }
 
@@ -1220,7 +1221,7 @@ impl MatchEvent for App {
                     }
                 }
                 ViewportAction::SketchHover { point, .. } => self.hover_sketch(cx, point),
-                ViewportAction::None => {}
+                ViewportAction::None | ViewportAction::PickPart { .. } => {}
             }
         }
 
