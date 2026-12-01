@@ -2,6 +2,34 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.12.1: the file panels and Quit, checked (2026-12-01)
+
+Open, Save As, Export STL and Quit had never been checked by anyone, because each goes through
+macOS itself. An engineer drove them through AppKit on a release build and fixed two faults.
+712 tests; all twelve demo scripts pass on a release build.
+
+- **The application menu reads "Quit Solid".** It read "Quit Target".
+- **A name typed without its extension no longer overwrites a file the panel never showed.**
+  Typing `bracket` in Save As or Export STL where `bracket.solid` or `bracket.stl` already
+  exists now keeps that file and asks for the full name.
+- **Checked and working**: Cmd-Q, the menu's Quit and the window's close button, each with and
+  without unsaved changes, and while an Open or a slow Save is still under way (nothing is
+  lost; the first request with unsaved changes warns, the second quits). Each file panel
+  comes up, and Cancel leaves the document, the title and the disk as they were. A chosen
+  file opens, saves and exports correctly, and the exported STL is byte for byte what
+  `solid --export-stl` writes.
+- `demos/manual/dialogs.sh` repeats the check. It is not part of the regression net, because
+  the system's panels can flash on screen while it runs.
+
+**Known problems**
+
+- **Not checked: pressing Open, Save or Replace inside the system's own panel.** The check
+  answered the panel through the reply path Makepad uses for a hosted app, and pressed Cancel
+  for real. A person should click through each once.
+- Not checked: a real keyboard and mouse, the menu being tracked by hand.
+- On a disk that has no hard links, a name typed without its extension is refused: type the
+  full name.
+
 ## v0.12 "Views and dimensions" (2026-12-01)
 
 `demos/v0.12.sh` checks a sketch over a 12 mm through-hole, a rectangle's witness lines and
