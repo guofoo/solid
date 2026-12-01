@@ -35,9 +35,58 @@ fn each_plane_has_the_documented_right_handed_unit_frame() {
     let x = [1., 0., 0.];
     let y = [0., 1., 0.];
     let z = [0., 0., 1.];
-    let expected = [(x, y, z), (x, z.map(|x| -x), y), (z, y, x.map(|x| -x))];
+    let expected = [(x, y, z), (x, z.map(|x| -x), y), (z.map(|x| -x), y, x)];
     for (plane, frame) in PLANES.into_iter().zip(expected) {
         assert_eq!(plane_axes(plane), frame);
+    }
+}
+
+fn right_plane_rectangle() -> Profile {
+    profile(Outline::Rect { center: [10., 5.], size: [20., 10.] })
+}
+
+#[test]
+fn right_plane_extrusion_rises_towards_positive_x() {
+    for (both, xmin, xmax) in [(false, 0., 5.), (true, -2.5, 2.5)] {
+        let solid = extrude(right_plane_rectangle(), Plane::Yz, 5., both);
+        let mesh = MeshEngine::new().build(&solid).unwrap();
+        extent(&mesh.positions, [1., 0., 0.], xmin, xmax, 1e-6);
+        extent(&mesh.positions, [0., 1., 0.], 0., 10., 1e-6);
+        extent(&mesh.positions, [0., 0., 1.], -20., 0., 1e-6);
+    }
+}
+
+#[test]
+fn right_plane_lines_and_fill_cover_the_extrusion_base() {
+    let mesh = sketch_mesh(&right_plane_rectangle(), Plane::Yz).unwrap();
+    let lines: Vec<_> = mesh.lines.iter().flatten().copied().collect();
+    let fill: Vec<_> = mesh.fill_indices.iter().map(|&i| mesh.fill_positions[i as usize]).collect();
+    for points in [lines, fill] {
+        extent(&points, [1., 0., 0.], 0., 0., 1e-6);
+        extent(&points, [0., 1., 0.], 0., 10., 1e-6);
+        extent(&points, [0., 0., 1.], -20., 0., 1e-6);
+        for y in [0., 10.] {
+            for z in [0., -20.] {
+                assert!(points.contains(&[0., y, z]));
+            }
+        }
+    }
+}
+
+#[test]
+fn right_plane_revolve_starts_at_negative_z_and_turns_towards_negative_x() {
+    for angle in [45_f64, 90.] {
+        let turn = Solid::Revolve { profile: profile(rect()), plane: Plane::Yz, angle };
+        let mesh = MeshEngine::new().build(&turn).unwrap();
+        let (sin, cos) = angle.to_radians().sin_cos();
+        for radius in [3., 7.] {
+            for y in [4., 10.] {
+                for corner in [[0., y, -radius], [-radius * sin, y, -radius * cos]] {
+                    let at_corner = |p: &[f32; 3]| (0..3).all(|i| (f64::from(p[i]) - corner[i]).abs() < 1e-5);
+                    assert!(mesh.positions.iter().any(at_corner), "missing corner {corner:?} for a {angle} degree turn");
+                }
+            }
+        }
     }
 }
 
@@ -121,11 +170,11 @@ fn invalid_profiles_and_feature_parameters_explain_the_problem() {
     let crossing = path(&[[0., 0.], [3., 3.], [0., 3.], [3., 0.]]);
     for (profile, why) in [
         (Profile::default(), "empty"),
-        (profile(Outline::Rect { center: [0.; 2], size: [0., 2.] }), "size"),
-        (profile(Outline::Rect { center: [0.; 2], size: [-1., 2.] }), "size"),
+        (profile(Outline::Rect { center: [0.; 2], size: [0., 2.] }), "width and height greater than zero"),
+        (profile(Outline::Rect { center: [0.; 2], size: [-1., 2.] }), "width and height greater than zero"),
         (profile(Outline::Circle { center: [0.; 2], radius: -1. }), "radius"),
         (profile(path(&[[0., 0.], [1., 1.], [0., 0.]])), "three"),
-        (profile(path(&[[0., 0.], [1., 1.], [f64::NAN, 2.]])), "finite"),
+        (profile(path(&[[0., 0.], [1., 1.], [f64::NAN, 2.]])), "valid numbers"),
         (profile(crossing), "crosses itself"),
     ] {
         for solid in
@@ -160,7 +209,7 @@ fn invalid_profiles_and_feature_parameters_explain_the_problem() {
             let err = MeshEngine::new()
                 .build(&Solid::Revolve { profile: profile(outline.clone()), plane, angle: 360. })
                 .unwrap_err();
-            assert!(err.message.contains("u >= 0"), "{err}");
+            assert_eq!(err.message, "The outline must lie on one side of the axis it turns about (the sketch's vertical axis)");
         }
     }
 }

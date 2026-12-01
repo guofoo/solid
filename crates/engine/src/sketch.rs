@@ -4,6 +4,7 @@ use makepad_csg_cad::{self as cad, sketch::shape_loop};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 pub type P2 = [f64; 2];
+const INVALID_SKETCH_NUMBER: &str = "Sketch points and dimensions must be valid numbers.";
 
 /// Origin-based sketch frame. Its axes are given by [`plane_axes`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -12,7 +13,7 @@ pub enum Plane {
     Xy,
     /// u = +X, v = −Z, normal = +Y.
     Xz,
-    /// u = +Z, v = +Y, normal = −X.
+    /// Right plane seen from +X: u = −Z, v = +Y, normal = +X.
     Yz,
 }
 
@@ -25,12 +26,23 @@ impl Plane {
             Self::Yz => Kernel::Yz,
         }
     }
+
+    /// Makepad sees YZ from −X. A half-turn about Y changes that to the Right view.
+    /// Use exact signs so points on the sketch plane stay on it at any distance.
+    pub(crate) fn kernel_frame_scale(self) -> P3 {
+        match self {
+            Self::Yz => [-1., 1., -1.],
+            Self::Xy | Self::Xz => [1.; 3],
+        }
+    }
 }
 
 /// Unit (u, v, normal) vectors in world coordinates.
 pub fn plane_axes(plane: Plane) -> (P3, P3, P3) {
     let (u, v, n) = makepad_csg_graph::eval::plane_frame(plane.kernel());
-    ([u.x, u.y, u.z], [v.x, v.y, v.z], [n.x, n.y, n.z])
+    let [x, y, z] = plane.kernel_frame_scale();
+    let world = |p: P3| [p[0] * x, p[1] * y, p[2] * z];
+    (world([u.x, u.y, u.z]), world([v.x, v.y, v.z]), world([n.x, n.y, n.z]))
 }
 
 /// One closed outline in the plane's (u, v) coordinates.
@@ -134,12 +146,12 @@ impl Outline {
 
     fn shape(&self) -> Result<cad::Shape, BuildError> {
         if !self.finite() {
-            return Err(BuildError::new("sketch coordinates and dimensions must be finite"));
+            return Err(BuildError::new(INVALID_SKETCH_NUMBER));
         }
         match self {
             Self::Rect { center, size } => {
                 if size.iter().any(|&s| s <= 0.) {
-                    return Err(BuildError::new("rectangle size must be positive in both directions"));
+                    return Err(BuildError::new("A rectangle needs a width and height greater than zero."));
                 }
                 Ok(cad::Shape::Rect { center: *center, size: *size, corner: 0., chamfer: 0. })
             }
@@ -167,7 +179,13 @@ impl Outline {
 
     fn contour(&self) -> Result<(cad::Shape, cad::Loop), BuildError> {
         let shape = self.shape()?;
-        let points = shape_loop(&shape, &tolerance()).map_err(BuildError::new)?;
+        let points = shape_loop(&shape, &tolerance()).map_err(|reason| {
+            if reason.ends_with("the arc's points are in a line") {
+                BuildError::new("Three points in a straight line cannot form an arc.")
+            } else {
+                BuildError::new(reason)
+            }
+        })?;
         let area = cad::region::area(&points);
         if !area.is_finite() || area <= 1e-12 {
             return Err(BuildError::new("the outline encloses no usable area"));
@@ -278,7 +296,7 @@ pub fn sketch_mesh(profile: &Profile, plane: Plane) -> Result<SketchMesh, BuildE
     let mut contours = Vec::new();
     for outline in &profile.outlines {
         if !outline.finite() {
-            return Err(BuildError::new("sketch coordinates and dimensions must be finite"));
+            return Err(BuildError::new(INVALID_SKETCH_NUMBER));
         }
         match outline.contour() {
             Ok((_, points)) => {
