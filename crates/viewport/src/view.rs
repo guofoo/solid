@@ -1317,7 +1317,13 @@ impl SolidViewport {
             self.draw_grid.color = vec4(0.25, 0.30, 0.38, 0.22);
             self.draw_grid.draw(cx, g);
         }
+        let forward = s.camera.basis().2;
         for &(line, color) in sketch::grid_axes(s.sketch.is_some()) {
+            // A world axis seen end-on (the Y axis from Top) carries nothing, and in perspective
+            // it would be drawn as a slanted line running from the origin to the edge of the view.
+            if s.sketch.is_none() && forward[line].abs() > 0.995 {
+                continue;
+            }
             if let Some(g) = &s.axis_lines[line] {
                 let c = AXIS_COLORS[color];
                 self.draw_grid.color = vec4(c[0], c[1], c[2], 0.75);

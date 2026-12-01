@@ -246,7 +246,16 @@ pub fn state_note(doc: &Document, id: ItemId) -> String {
         return String::new();
     };
     if features::sketch(doc, id).is_some_and(|sk| sk.points.is_empty()) { return "Empty sketch".into(); }
-    state_text(&doc.item(id).unwrap().name, s.freedom)
+    let state = state_text(&doc.item(id).unwrap().name, s.freedom);
+    match build_note(doc, id) {
+        Some(warning) => format!("{state}. {warning}"),
+        None => state,
+    }
+}
+/// Whether an edit has left outlines overlapping, so that Extrude would refuse the sketch.
+fn build_note(doc: &Document, id: ItemId) -> Option<String> {
+    doc.sketch_buildable(id).err()?;
+    features::extrude_warning(&doc.profile_of(id)?)
 }
 fn state_text(name: &str, n: usize) -> String {
     if n == 0 {
@@ -284,7 +293,11 @@ impl State {
                 let note = if implied == 0 { "" } else if implied == ids.len() {
                     " (already implied by the other relations)"
                 } else { " (some already implied by the other relations)" };
-                return format!("{cmd:?} added{note}. {}", state_text(&self.doc.item(id).unwrap().name, solved.freedom));
+                let state = state_text(&self.doc.item(id).unwrap().name, solved.freedom);
+                return match build_note(&self.doc, id) {
+                    Some(warning) => format!("{cmd:?} added{note}. {state}. {warning}"),
+                    None => format!("{cmd:?} added{note}. {state}"),
+                };
             }
             Err(reason) => reason,
         };

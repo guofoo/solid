@@ -1148,6 +1148,8 @@ fn crossing_or_touching_outlines_explain_the_extrude_refusal_in_properties_and_o
         }
         let warning = "Two outlines overlap: Extrude will refuse this sketch";
         assert_eq!(s.measure(s.doc.item(id).unwrap()), warning);
+        // The sketch's state line says it too, after any edit (relations can make outlines touch).
+        assert!(state_note(&s.doc, id).ends_with(warning));
         assert!(s.finish_sketch().contains(warning));
     }
 }
