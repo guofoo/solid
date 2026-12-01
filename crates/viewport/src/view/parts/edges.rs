@@ -114,15 +114,20 @@ impl Aperture {
 /// visible point can be at the occluding body's silhouette.
 struct Occluder {
     sides: [V3; 3],
+    section_side: Option<V3>,
     normal: V3,
     plane: f64,
 }
 
 impl Occluder {
-    fn new(a: V3, b: V3, c: V3) -> Option<Self> {
+    fn new(a: V3, b: V3, c: V3, section: Option<section::Plane>) -> Option<Self> {
         let normal = cross(sub(b, a), sub(c, a));
         let plane = dot(normal, a);
         (plane < 0.).then(|| Self {
+            // For a sightline through p, the intersection is p * plane / dot(normal,p).
+            // The denominator is negative in front of this triangle. Multiplying the
+            // section inequality through gives one more side of its shadow.
+            section_side: section.map(|s| add(scale(s.normal, plane), scale(normal, s.offset))),
             sides: [cross(b, a), cross(c, b), cross(a, c)],
             normal,
             plane,
@@ -146,6 +151,7 @@ impl Occluder {
         }
         self.sides
             .iter()
+            .chain(&self.section_side)
             .all(|&n| clip(&mut range, dot(n, a), dot(n, b)))
             .then_some(range)
     }
@@ -164,13 +170,18 @@ struct Candidate {
 /// and trigonometry are evaluated once per body, outside the primitive loops.
 struct BodyView<'a> {
     body: &'a SceneBody,
+    section: Option<&'a section::BodySection>,
     eye: V3,
     axes: [V3; 3],
 }
 
 impl BodyView<'_> {
     fn point(&self, p: [f32; 3]) -> V3 {
-        let v = sub(p.map(f64::from), self.eye);
+        self.local_point(p.map(f64::from))
+    }
+
+    fn local_point(&self, p: V3) -> V3 {
+        let v = sub(p, self.eye);
         self.axes.map(|axis| dot(axis, v))
     }
 
@@ -203,11 +214,36 @@ impl BodyView<'_> {
                 (v, aperture.outcode(v))
             })
             .collect();
+        let section = self.section.map(|s| section::Plane {
+            normal: self.axes.map(|a| dot(s.plane.normal, a)),
+            offset: s.plane.distance(self.eye),
+        });
         for tri in mesh.indices.chunks_exact(3) {
             let [(a, ca), (b, cb), (c, cc)] =
                 [tri[0], tri[1], tri[2]].map(|i| vertices[i as usize]);
             if ca & cb & cc == 0 {
-                out.extend(Occluder::new(a, b, c));
+                let mut clip_shadow = None;
+                if let Some(cut) = self.section {
+                    let ds = [tri[0], tri[1], tri[2]].map(|i| {
+                        cut.plane
+                            .distance(mesh.positions[i as usize].map(f64::from))
+                    });
+                    if ds.iter().all(|&d| d > 0.) {
+                        continue;
+                    }
+                    if ds.iter().any(|&d| d > 0.) {
+                        clip_shadow = section;
+                    }
+                }
+                out.extend(Occluder::new(a, b, c, clip_shadow));
+            }
+        }
+        if let Some(section) = self.section {
+            for &tri in &section.triangles {
+                let [a, b, c] = tri.map(|p| self.local_point(p));
+                if aperture.outcode(a) & aperture.outcode(b) & aperture.outcode(c) == 0 {
+                    out.extend(Occluder::new(a, b, c, None));
+                }
             }
         }
     }
@@ -224,6 +260,7 @@ impl State {
             let body = &shown.body;
             let view = BodyView {
                 body,
+                section: self.sections.get(&body.id),
                 eye: to_local_point(&body.matrix, eye),
                 axes: [right, scale(up, -1.), forward].map(|a| to_local_dir(&body.matrix, a)),
             };
@@ -232,7 +269,14 @@ impl State {
             }
             for (&segment, &edge) in body.mesh.edges.iter().zip(&body.mesh.edge_of) {
                 let ends = segment.map(|p| view.point(p));
-                if let Some(range) = aperture.clip_segment(ends) {
+                if let Some(mut range) = aperture.clip_segment(ends) {
+                    let local = segment.map(|p| p.map(f64::from));
+                    if let Some(section) = view.section {
+                        let [a, b] = local.map(|p| -section.plane.distance(p));
+                        if !clip(&mut range, a, b) {
+                            continue;
+                        }
+                    }
                     let (min_distance, _, _) = aperture.nearest(ends, range);
                     if min_distance > REACH + SCREEN_EPS {
                         continue;
@@ -241,7 +285,7 @@ impl State {
                         min_distance,
                         body: body.id,
                         edge,
-                        local: segment.map(|p| p.map(f64::from)),
+                        local,
                         view: ends,
                         range,
                     });

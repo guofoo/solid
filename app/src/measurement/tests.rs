@@ -1,0 +1,273 @@
+use super::*;
+use solid_engine::Engine;
+use solid_viewport::{math::apply, LabelLook, SketchLook};
+
+fn point(point: P3) -> Endpoint {
+    Endpoint {
+        point,
+        face: None,
+        edge: None,
+    }
+}
+
+fn box_at(state: &mut State, at: P3, rotation: P3) -> ItemId {
+    let id = state.doc.add(ShapeKind::Box);
+    state.doc.set_position(id, at);
+    state.doc.set_rotation(id, rotation);
+    state.accept_body(
+        id,
+        MeshEngine::new().build(&state.doc.solid_of(id).unwrap()),
+    );
+    id
+}
+
+fn face(state: &State, body: ItemId, normal: P3, point: P3) -> Hit {
+    let i = state.bodies[&body]
+        .mesh
+        .face_info
+        .iter()
+        .position(|face| face.normal == Some(normal))
+        .unwrap();
+    Hit {
+        body,
+        point,
+        part: Some(Part::Face(i as u32)),
+    }
+}
+
+#[test]
+fn the_first_click_prompts_for_the_second_the_second_measures_and_the_third_restarts() {
+    let mut measured = Measurement::default();
+    assert_eq!(measured.status(), "Pick the first point to measure");
+    assert_eq!(
+        measured.pick(point([0.; 3])),
+        "Pick the second point to measure"
+    );
+    assert!(measured.overlay().is_none());
+    assert_eq!(
+        measured.pick(point([3., -4., 12.])),
+        "Distance 13 mm (dX 3, dY -4, dZ 12)"
+    );
+    assert!(measured.overlay().is_some());
+    assert_eq!(
+        measured.pick(point([4., 1., 12.])),
+        "Pick the second point to measure"
+    );
+    assert!(measured.overlay().is_none());
+    assert_eq!(
+        measured.pick(point([4., 4., 16.])),
+        "Distance 5 mm (dX 0, dY 3, dZ 4)"
+    );
+}
+
+#[test]
+fn leaving_measure_or_clearing_it_drops_both_picks_and_preserves_document_and_selection() {
+    let mut state = State::default();
+    let id = state.doc.add(ShapeKind::Box);
+    state.selection = vec![id];
+    let revision = state.doc.revision();
+    state.choose_tool(Tool::Measure);
+    state.measurement.pick(point([0.; 3]));
+    state.measurement.pick(point([1.; 3]));
+    assert!(matches!(state.measurement, Measurement::Two(..)));
+    state.clear_measurement();
+    assert!(matches!(state.measurement, Measurement::Empty));
+    assert_eq!(state.tool, Tool::Measure);
+    state.measurement.pick(point([0.; 3]));
+    assert!(matches!(state.measurement, Measurement::One(_)));
+    state.choose_tool(Tool::Move);
+    assert!(matches!(state.measurement, Measurement::Empty));
+    assert_eq!(state.selection, [id]);
+    assert_eq!(state.doc.revision(), revision);
+    assert!(state.doc.undo());
+    assert!(!state.doc.can_undo());
+}
+
+#[test]
+fn placed_face_hits_measure_signed_components_and_parallel_planes_independently_of_click_locations()
+{
+    let mut state = State::default();
+    let a = box_at(&mut state, [10., 10., 0.], [0.; 3]);
+    let b = box_at(&mut state, [42., 10., 0.], [0., 0., 90.]);
+    let first = face(&state, a, [1., 0., 0.], [20., 0., 0.]);
+    let second = face(&state, b, [0., 1., 0.], [3., 10., 0.]);
+    let mut measured = Measurement::default();
+    measured.pick(state.measurement_point(first).unwrap());
+    assert_eq!(
+        measured.pick(state.measurement_point(second).unwrap()),
+        "Distance 3.606 mm (dX 2, dY 3, dZ 0). Face angle 180°. Faces parallel, 2 mm apart"
+    );
+    let third = face(&state, b, [0., 0., 1.], [0., 0., 15.]);
+    measured.pick(state.measurement_point(third).unwrap());
+    assert_eq!(
+        measured.pick(state.measurement_point(first).unwrap()),
+        "Distance 19.209 mm (dX -12, dY 0, dZ -15). Face angle 90°"
+    );
+}
+
+#[test]
+fn oblique_faces_report_the_angle_between_their_normals_and_no_parallel_gap() {
+    let a = Endpoint {
+        face: Some(PlaneAt {
+            point: [0.; 3],
+            normal: [1., 0., 0.],
+        }),
+        ..point([0.; 3])
+    };
+    let b = Endpoint {
+        face: Some(PlaneAt {
+            point: [1., 0., 0.],
+            normal: [0.5, 3_f64.sqrt() / 2., 0.],
+        }),
+        ..point([1., 0., 0.])
+    };
+    let mut measured = Measurement::default();
+    measured.pick(a);
+    assert_eq!(
+        measured.pick(b),
+        "Distance 1 mm (dX 1, dY 0, dZ 0). Face angle 60°"
+    );
+}
+
+#[test]
+fn an_edge_uses_the_nearest_picked_point_and_reports_its_full_length_beside_the_distance() {
+    let mut state = State::default();
+    let id = box_at(&mut state, [10., 10., 0.], [0.; 3]);
+    let i = state.bodies[&id]
+        .mesh
+        .edge_info
+        .iter()
+        .position(|e| e.length == 40.)
+        .unwrap();
+    let edge = Hit {
+        body: id,
+        point: [2., -10., 15.],
+        part: Some(Part::Edge(i as u32)),
+    };
+    let cap = Hit {
+        body: id,
+        point: [2., -7., 11.],
+        part: None,
+    };
+    let mut measured = Measurement::default();
+    assert_eq!(
+        measured.pick(state.measurement_point(edge).unwrap()),
+        "Pick the second point to measure. Edge of Box 1, 40 mm"
+    );
+    assert_eq!(
+        measured.pick(state.measurement_point(cap).unwrap()),
+        "Distance 5 mm (dX 0, dY 3, dZ -4). Edge of Box 1, 40 mm"
+    );
+}
+
+#[test]
+fn the_overlay_joins_the_two_world_points_with_a_distance_label_at_the_midpoint() {
+    let mut measured = Measurement::default();
+    measured.pick(point([10., 11., 12.]));
+    measured.pick(point([13., 15., 12.]));
+    let (guide, label) = measured.overlay().unwrap();
+    assert_eq!(guide.look, SketchLook::OverlayGuide);
+    assert_eq!(guide.lines.len(), 1);
+    assert_eq!(
+        guide.lines[0].map(|p| apply(&guide.matrix, p.map(f64::from))),
+        [[10., 11., 12.], [13., 15., 12.]]
+    );
+    assert!(guide.fill_indices.is_empty() && guide.points.is_empty());
+    assert_eq!(label.at, [11.5, 13., 12.]);
+    assert_eq!(label.look, LabelLook::Dimension);
+    assert_eq!(label.text, "5 mm");
+}
+
+#[test]
+fn measure_consumes_viewport_picks_escape_and_tool_changes_and_is_refused_in_a_sketch() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = box_at(&mut app.s, [10., 10., 0.], [0.; 3]);
+    let button = app.ui.button(&cx, ids!(tool_measure));
+    let press_measure = |app: &mut App, cx: &mut Cx| {
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(
+                button.widget_uid(),
+                ButtonAction::Clicked(Default::default()),
+            )
+        });
+        app.handle_actions(cx, &actions);
+    };
+    press_measure(&mut app, &mut cx);
+    assert!(button.open());
+    assert_eq!(app.s.tool, Tool::Measure);
+    let viewport = app.ui.solid_viewport(&cx, ids!(viewport)).widget_uid();
+    let hit = face(&app.s, id, [0., 0., 1.], [0., 0., 15.]);
+    let actions = cx.capture_actions(|cx| {
+        cx.widget_action(
+            viewport,
+            ViewportAction::Pick {
+                id: Some(id),
+                additive: false,
+            },
+        );
+        cx.widget_action(
+            viewport,
+            ViewportAction::PickPart {
+                body: id,
+                part: hit.part.unwrap(),
+                point: hit.point,
+                normal: [0., 0., 1.],
+                additive: false,
+            },
+        );
+        cx.widget_action(
+            viewport,
+            ViewportAction::Pick {
+                id: Some(id),
+                additive: false,
+            },
+        );
+        cx.widget_action(
+            viewport,
+            ViewportAction::PickSurface {
+                body: id,
+                point: [3., 4., 15.],
+            },
+        );
+    });
+    app.handle_actions(&mut cx, &actions);
+    assert!(app.s.selection.is_empty());
+    assert_eq!(
+        app.ui.widget(&cx, ids!(status)).text(),
+        "Distance 5 mm (dX 3, dY 4, dZ 0)"
+    );
+    app.command(&mut cx, Command::View(StandardView::Right));
+    assert_eq!(
+        app.ui.widget(&cx, ids!(status)).text(),
+        "Distance 5 mm (dX 3, dY 4, dZ 0)"
+    );
+    app.command(
+        &mut cx,
+        Command::Display(solid_viewport::Display::Wireframe),
+    );
+    assert_eq!(
+        app.ui.widget(&cx, ids!(status)).text(),
+        "Distance 5 mm (dX 3, dY 4, dZ 0)"
+    );
+    let escape = Event::KeyDown(KeyEvent {
+        key_code: KeyCode::Escape,
+        modifiers: Default::default(),
+        is_repeat: false,
+        time: 0.,
+    });
+    app.handle_event(&mut cx, &escape);
+    assert!(app.s.measurement.overlay().is_none());
+    assert_eq!(
+        app.ui.widget(&cx, ids!(status)).text(),
+        "Pick the first point to measure"
+    );
+    app.command(&mut cx, Command::Tool(Tool::Select));
+    assert!(!button.open());
+    app.command(&mut cx, Command::Sketch(SketchCommand::New(Plane::Xy)));
+    press_measure(&mut app, &mut cx);
+    assert_eq!(
+        app.ui.widget(&cx, ids!(status)).text(),
+        "Finish the sketch first"
+    );
+    assert_eq!(app.s.tool, Tool::Select);
+}

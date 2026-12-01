@@ -25,14 +25,20 @@ impl State {
     }
 
     pub(super) fn pointer_target(&self, abs: Vec2d) -> (Option<u64>, Option<PartHit>) {
+        let (surface, part) = self.pointer_hits(abs);
+        (surface.map(|h| h.body.id), part)
+    }
+
+    fn pointer_hits(&self, abs: Vec2d) -> (Option<SurfaceHit<'_>>, Option<PartHit>) {
         let (o, d) = self.ray_at(abs);
         let surface = self.surface(o, d);
-        let body = surface.map(|(b, _, _)| b.id);
-        if !self.parts_active() {
-            return (body, None);
+        if !self.parts_active() || surface.is_some_and(|h| h.triangle.is_none()) {
+            return (surface, None);
         }
         let part = self.edge_at(abs).or_else(|| {
-            let (body, triangle, t) = surface?;
+            let hit = surface?;
+            let triangle = hit.triangle?;
+            let body = hit.body;
             let mesh = &body.mesh;
             let face = *mesh.face_of.get(triangle)?;
             let tri = &mesh.indices[triangle * 3..triangle * 3 + 3];
@@ -41,32 +47,27 @@ impl State {
             Some(PartHit {
                 body: body.id,
                 part: Part::Face(face),
-                point: to_local_point(&body.matrix, add(o, scale(d, t))),
+                point: to_local_point(&body.matrix, add(o, scale(d, hit.distance))),
                 normal: normalize(cross(sub(b, a), sub(c, a))),
             })
         });
-        (body, part)
+        (surface, part)
     }
 
     pub(super) fn update_hover(&mut self, abs: Vec2d) -> bool {
         let inside = self.rect.contains(abs);
         self.hover_pointer = inside.then_some(abs);
         let handle = if inside { self.handle_at(abs) } else { None };
-        let (mut body, part) = if !inside || handle.is_some() || self.sketch.is_some() {
+        let (surface, part) = if !inside || handle.is_some() || self.sketch.is_some() {
             (None, None)
         } else {
-            self.pointer_target(abs)
+            self.pointer_hits(abs)
         };
-        if body.is_some()
-            && self.parts_active()
-            && (part.is_some()
-                || self.shown.iter().any(|s| {
-                    Some(s.body.id) == body
-                        && !(s.body.mesh.face_of.is_empty() && s.body.mesh.edge_of.is_empty())
-                }))
-        {
-            body = None;
-        }
+        let body = surface.filter(|h| {
+            let mesh = &h.body.mesh;
+            !self.parts_active() || h.triangle.is_none()
+                || (part.is_none() && mesh.face_of.is_empty() && mesh.edge_of.is_empty())
+        }).map(|h| h.body.id);
         let part = part.map(|h| (h.body, h.part));
         let changed = (body, handle, part) != (self.hover, self.hover_handle, self.hover_part);
         self.overlays_dirty |= part != self.hover_part;
@@ -248,6 +249,9 @@ impl SolidViewport {
                 continue;
             };
             let model = to_mat4(&self.state.shown[overlay.body_index].body.matrix);
+            let plane = self.state.clip_uniform(overlay.body_id);
+            self.draw_fill.clip_plane = plane;
+            self.draw_edge.clip_plane = plane;
             let (color, width, bias) = overlay_style(overlay.picked);
             match overlay.part {
                 Part::Face(_) => {

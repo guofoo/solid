@@ -14,6 +14,10 @@ mod export;
 mod features;
 mod finish;
 use finish::Finish;
+mod inspect_view;
+mod mass_properties;
+mod measurement;
+use measurement::Tool;
 mod object_list;
 mod parts;
 mod patterns;
@@ -29,7 +33,7 @@ use makepad_widgets::*;
 use object_list::ObjectListWidgetRefExt;
 use solid_engine::{Mesh, MeshEngine, Plane, Worker};
 use solid_model::{CombineMode, Document, ItemId, Shape, ShapeKind};
-use solid_viewport::{MeshData, SceneBody, SolidViewportWidgetRefExt, StandardView, Tool, ViewportAction};
+use solid_viewport::{MeshData, SceneBody, SolidViewportWidgetRefExt, StandardView, ViewportAction};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -69,6 +73,27 @@ script_mod! {
         align: Align{y: 0.5}
     }
     let Swatch = Button{width: 22 height: 22 text: ""}
+    let ModeButton = Button{
+        animator +: {
+            open: {
+                default: @off
+                off: AnimatorState{
+                    apply: {
+                        draw_bg: {
+                            color: theme.color_outset
+                            color_hover: theme.color_outset_hover
+                            color_focus: theme.color_outset_focus
+                        }
+                    }
+                }
+                on: AnimatorState{
+                    apply: {
+                        draw_bg: {color: #xc2d8f4 color_hover: #xb4cef0 color_focus: #xc2d8f4}
+                    }
+                }
+            }
+        }
+    }
 
     startup() do #(App::script_component(vm)){
         constraint_row: ButtonFlatter{width: Fill height: Fit align: Align{x: 0.0 y: 0.5}}
@@ -90,9 +115,10 @@ script_mod! {
                         undo := Button{text: "Undo"}
                         redo := Button{text: "Redo"}
                         Sep{}
-                        tool_select := Button{text: "Select"}
-                        tool_move := Button{text: "Move"}
-                        tool_rotate := Button{text: "Rotate"}
+                        tool_select := ModeButton{text: "Select"}
+                        tool_move := ModeButton{text: "Move"}
+                        tool_rotate := ModeButton{text: "Rotate"}
+                        tool_measure := ModeButton{text: "Measure"}
                         Sep{}
                         duplicate := Button{text: "Duplicate"}
                         delete := Button{text: "Delete"}
@@ -102,6 +128,20 @@ script_mod! {
                         view_top := Button{text: "Top"}
                         view_right := Button{text: "Right"}
                         view_iso := Button{text: "Iso"}
+                        section_toggle := ModeButton{text: "Section"}
+                        display_shaded_edges := ModeButton{text: "Shaded Edges"}
+                        display_shaded := ModeButton{text: "Shaded"}
+                        display_wireframe := ModeButton{text: "Wireframe"}
+                    }
+                    section_bar := SecondBar{
+                        visible: false
+                        spacing: 6
+                        Label{text: "Section Plane"}
+                        section_plane := TextInput{width: 80}
+                        Label{text: "Section Offset"}
+                        section_offset := TextInput{width: 90}
+                        Label{text: "mm"}
+                        section_flip := CheckBox{text: "Flip"}
                     }
                     feature_bar := SecondBar{
                         add_box := Button{text: "Box"}
@@ -206,7 +246,7 @@ script_mod! {
                                 keep_original := CheckBox{visible: false text: "Keep Original"}
                                 suppressed := CheckBox{visible: false text: "Suppressed"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
-                                measure := Label{width: Fill text: "" draw_text.color: #x6b7280}
+                                measure := Label{width: Fill flow: Right{wrap: true} text: "" draw_text.color: #x6b7280}
                                 position_heading := Heading{width: Fill text: "Position (mm)"}
                                 Row{Caption{text: "X"} pos_x := Field{}}
                                 Row{Caption{text: "Y"} pos_y := Field{}}
@@ -312,6 +352,8 @@ enum Command {
     Colour(ItemId, [u8; 3]),
     Pick(Option<ItemId>, bool),
     Part(Option<PickedPart>, bool),
+    Section,
+    Display(solid_viewport::Display),
     Fit,
     View(StandardView),
 }
@@ -323,6 +365,9 @@ struct State {
     picks: Vec<PickedPart>,
     editor: Option<Editor>,
     tool: Tool,
+    section: inspect_view::SectionSettings,
+    display: solid_viewport::Display,
+    measurement: measurement::Measurement,
     worker: Option<Worker>,
     /// What the worker was last asked to build, so that a move alone asks for nothing.
     root_builds: combine::BuildList,
@@ -332,7 +377,7 @@ struct State {
     modifier_request: u64,
     pending_modifier: Option<finish::PendingModifier>,
     pending_pattern: Option<patterns::Pending>,
-    nested_measures: HashMap<ItemId, String>,
+    nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
     failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
     /// Added or duplicated items awaiting their first build and visibility check.
@@ -374,6 +419,8 @@ impl State {
     fn clear_builds(&mut self) {
         self.bodies.clear();
         self.picks.clear();
+        self.clear_measurement();
+        self.section = Default::default();
         self.nested_measures.clear();
         self.failures.clear();
         self.preparing_stl = None;
@@ -482,6 +529,9 @@ impl Default for State {
             picks: Vec::new(),
             editor: None,
             tool: Tool::Move,
+            section: Default::default(),
+            display: Default::default(),
+            measurement: Default::default(),
             worker: None,
             root_builds: Default::default(),
             nested_builds: Default::default(),
@@ -731,7 +781,7 @@ impl App {
     fn status(&mut self, cx: &mut Cx, text: &str) {
         self.ui.label(cx, ids!(status)).set_text(cx, text);
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
-        self.ui.widget(cx, ids!(hint)).set_visible(cx, true);
+        self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
     }
 
     /// Called after every change of the document, the selection or the tool.
@@ -745,6 +795,9 @@ impl App {
             } else {
                 s.editor = None;
             }
+        }
+        if s.editor.is_some() {
+            s.clear_measurement();
         }
 
         if let Some(mut job) = s.next_job() {
@@ -776,11 +829,17 @@ impl App {
         let bodies = s.scene_bodies();
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         viewport.set_scene(cx, bodies);
+        self.sync_view_settings(cx);
         let (selected, marked) = s.view_selection();
         viewport.set_selection(cx, &selected);
         viewport.set_marked(cx, &marked);
-        viewport.set_tool(cx, s.tool);
+        viewport.set_tool(cx, match s.tool {
+            Tool::Select | Tool::Measure => solid_viewport::Tool::Select,
+            Tool::Move => solid_viewport::Tool::Move,
+            Tool::Rotate => solid_viewport::Tool::Rotate,
+        });
         viewport.set_part_picking(cx, s.part_picking());
+        viewport.set_surface_picking(cx, s.measuring());
         viewport.set_picked_parts(cx, s.picks.iter().map(|p| (p.body, p.part)).collect());
     }
 
@@ -972,18 +1031,14 @@ impl App {
     }
 
     fn set_tool(&mut self, cx: &mut Cx, tool: Tool) {
-        self.s.tool = tool;
-        if matches!(tool, Tool::Move | Tool::Rotate) {
-            self.s.picks.clear();
-        }
-        self.status(
-            cx,
-            match tool {
-                Tool::Select => "Select: click a body to select it",
-                Tool::Move => "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off",
-                Tool::Rotate => "Rotate: drag a ring. Alt turns snapping off",
-            },
-        );
+        self.s.choose_tool(tool);
+        let message = match tool {
+            Tool::Select => "Select: click a body to select it".into(),
+            Tool::Move => "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off".into(),
+            Tool::Rotate => "Rotate: drag a ring. Alt turns snapping off".into(),
+            Tool::Measure => self.s.measurement.status(),
+        };
+        self.status(cx, &message);
         self.document_changed(cx);
     }
 
@@ -1360,13 +1415,15 @@ impl App {
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
+            Command::Section => self.toggle_section(cx),
+            Command::Display(mode) => self.set_display(cx, mode),
             Command::Fit => {
                 self.ui.solid_viewport(cx, ids!(viewport)).fit(cx);
-                self.status(cx, "Fit to view");
+                self.view_status(cx, "Fit to view");
             }
             Command::View(view) => {
                 self.ui.solid_viewport(cx, ids!(viewport)).standard_view(cx, view);
-                self.status(cx, &format!("{view:?} view"));
+                self.view_status(cx, &format!("{view:?} view"));
             }
         }
         true
@@ -1400,8 +1457,10 @@ impl MatchEvent for App {
             self.commit_fields(cx, Some(actions));
             self.size_action(cx, actions);
         }
+        self.section_actions(cx, actions);
 
         let clicked = |ui: &WidgetRef, cx: &mut Cx, id: &[LiveId]| ui.button(cx, id).clicked(actions);
+        self.display_actions(cx, actions);
 
         use dimensions::Command as Relation;
         for (id, relation) in [
@@ -1466,10 +1525,12 @@ impl MatchEvent for App {
             (ids!(tool_select), Command::Tool(Tool::Select)),
             (ids!(tool_move), Command::Tool(Tool::Move)),
             (ids!(tool_rotate), Command::Tool(Tool::Rotate)),
+            (ids!(tool_measure), Command::Tool(Tool::Measure)),
             (ids!(view_front), Command::View(StandardView::Front)),
             (ids!(view_top), Command::View(StandardView::Top)),
             (ids!(view_right), Command::View(StandardView::Right)),
             (ids!(view_iso), Command::View(StandardView::Isometric)),
+            (ids!(section_toggle), Command::Section),
         ] {
             if clicked(&self.ui, cx, id) {
                 self.command(cx, command);
@@ -1492,6 +1553,13 @@ impl MatchEvent for App {
         let mut events = viewport.actions(actions).into_iter().peekable();
         while let Some(action) = events.next() {
             match action {
+                ViewportAction::PickPart { body, part, point, .. } if self.s.measuring() => {
+                    self.measure_click(cx, measurement::Hit { body, point, part: Some(part) });
+                }
+                ViewportAction::PickSurface { body, point } if self.s.measuring() => {
+                    self.measure_click(cx, measurement::Hit { body, point, part: None });
+                }
+                ViewportAction::Pick { .. } if self.s.measuring() => {}
                 // A part hit follows the legacy body hit from the same click, even on a silhouette.
                 ViewportAction::Pick { .. } if matches!(events.peek(), Some(ViewportAction::PickPart { .. })) => {}
                 ViewportAction::PickPart { body, part, point, normal, additive } if self.s.part_picking() => {
@@ -1507,7 +1575,7 @@ impl MatchEvent for App {
                 ViewportAction::DragEnd => self.drag_end(cx),
                 ViewportAction::Navigated(message) => {
                     self.s.confirm_discard = None;
-                    self.status(cx, message);
+                    self.view_status(cx, message);
                 }
                 ViewportAction::SketchClick {
                     point, reach, additive, snap,
@@ -1546,7 +1614,7 @@ impl MatchEvent for App {
                         self.document_changed(cx);
                     }
                 }
-                ViewportAction::None | ViewportAction::PickPart { .. } => {}
+                ViewportAction::None | ViewportAction::PickPart { .. } | ViewportAction::PickSurface { .. } => {}
             }
         }
 
@@ -1655,6 +1723,10 @@ impl AppMain for App {
             }
             let chord = key.key_code == KeyCode::KeyA && (key.modifiers.logo || key.modifiers.control || key.modifiers.alt);
             if !chord && !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code) {
+                return;
+            }
+            if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.measuring() {
+                self.clear_measurement(cx);
                 return;
             }
             if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
@@ -2067,7 +2139,8 @@ mod tests {
         };
         assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
             "New", "Open", "Save", "Save As", "Export STL", "Undo", "Redo",
-            "Select", "Move", "Rotate", "Duplicate", "Delete", "Fit", "Front", "Top", "Right", "Iso",
+            "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Top", "Right", "Iso", "Section",
+            "Shaded Edges", "Shaded", "Wireframe",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(feature_bar))), [
             "Box", "Cylinder", "Sphere", "Cone", "Torus", "Sketch Front", "Sketch Top", "Sketch Right",

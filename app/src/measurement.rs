@@ -1,0 +1,218 @@
+//! Two picked surface points and the read-only measurements between them.
+use super::*;
+use solid_engine::P3;
+use solid_viewport::{
+    math::{add, apply, cross, dot, length, normalize, scale, sub, IDENTITY},
+    LabelLook, Part, SceneLabel, SceneSketch, SketchLook,
+};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Tool {
+    Select,
+    Move,
+    Rotate,
+    Measure,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Hit {
+    pub body: ItemId,
+    pub part: Option<Part>,
+    pub point: P3,
+}
+
+#[derive(Debug)]
+struct PlaneAt {
+    point: P3,
+    normal: P3,
+}
+
+#[derive(Debug)]
+pub(super) struct Endpoint {
+    point: P3,
+    face: Option<PlaneAt>,
+    edge: Option<String>,
+}
+
+#[derive(Default)]
+pub(super) enum Measurement {
+    #[default]
+    Empty,
+    One(Endpoint),
+    Two(Endpoint, Endpoint),
+}
+
+impl Measurement {
+    fn pick(&mut self, point: Endpoint) -> String {
+        *self = match std::mem::take(self) {
+            Self::One(first) => Self::Two(first, point),
+            Self::Empty | Self::Two(..) => Self::One(point),
+        };
+        self.status()
+    }
+
+    pub(super) fn status(&self) -> String {
+        match self {
+            Self::Empty => "Pick the first point to measure".into(),
+            Self::One(point) => {
+                let mut text = String::from("Pick the second point to measure");
+                point.append_edge(&mut text);
+                text
+            }
+            Self::Two(a, b) => {
+                let delta = sub(b.point, a.point);
+                let [dx, dy, dz] = delta.map(show_number);
+                let distance = show_number(length(delta));
+                let mut text = format!("Distance {distance} mm (dX {dx}, dY {dy}, dZ {dz})");
+                if let (Some(a), Some(b)) = (&a.face, &b.face) {
+                    let sine = length(cross(a.normal, b.normal));
+                    let degrees = sine.atan2(dot(a.normal, b.normal)).to_degrees();
+                    text.push_str(&format!(". Face angle {}°", show_number(degrees)));
+                    if sine <= 1e-8 {
+                        let gap = dot(sub(b.point, a.point), a.normal).abs();
+                        text.push_str(&format!(". Faces parallel, {} mm apart", show_number(gap)));
+                    }
+                }
+                a.append_edge(&mut text);
+                b.append_edge(&mut text);
+                text
+            }
+        }
+    }
+
+    pub(super) fn overlay(&self) -> Option<(SceneSketch, SceneLabel)> {
+        let Self::Two(a, b) = self else { return None };
+        let delta = sub(b.point, a.point);
+        let mut matrix = IDENTITY;
+        for (row, p) in matrix.iter_mut().zip(a.point) {
+            row[3] = p;
+        }
+        let guide = SceneSketch {
+            id: 0,
+            matrix,
+            look: SketchLook::OverlayGuide,
+            lines: Arc::new(vec![[[0.; 3], delta.map(|v| v as f32)]]),
+            points: Arc::default(),
+            fill_positions: Arc::default(),
+            fill_indices: Arc::default(),
+        };
+        let label = SceneLabel {
+            id: 0,
+            at: add(a.point, scale(delta, 0.5)),
+            look: LabelLook::Dimension,
+            text: format!("{} mm", show_number(length(delta))),
+        };
+        Some((guide, label))
+    }
+}
+
+impl Endpoint {
+    fn append_edge(&self, status: &mut String) {
+        if let Some(edge) = &self.edge {
+            status.push_str(". ");
+            status.push_str(edge);
+        }
+    }
+}
+
+impl State {
+    pub(super) fn choose_tool(&mut self, tool: Tool) {
+        if self.tool != tool {
+            self.clear_measurement();
+        }
+        self.tool = tool;
+        if tool != Tool::Select {
+            self.picks.clear();
+        }
+    }
+
+    pub(super) fn measuring(&self) -> bool {
+        self.tool == Tool::Measure && self.editor.is_none()
+    }
+
+    fn measurement_point(&self, hit: Hit) -> Result<Endpoint, &'static str> {
+        let (item, mesh) = self.pickable_body(hit.body)?;
+        let matrix = solid_engine::placement_matrix(item.position, item.rotation);
+        let mut point = Endpoint {
+            point: apply(&matrix, hit.point),
+            face: None,
+            edge: None,
+        };
+        match hit.part {
+            Some(Part::Face(i)) => {
+                let face = mesh
+                    .face_info
+                    .get(i as usize)
+                    .ok_or("Pick the face again")?;
+                if let Some(normal) = face.normal {
+                    point.face = Some(PlaneAt {
+                        point: apply(&matrix, face.middle),
+                        normal: normalize(matrix.map(|row| dot([row[0], row[1], row[2]], normal))),
+                    });
+                }
+            }
+            Some(Part::Edge(i)) => {
+                let edge = mesh
+                    .edge_info
+                    .get(i as usize)
+                    .ok_or("Pick the edge again")?;
+                point.edge = Some(format!(
+                    "Edge of {}, {} mm",
+                    item.name,
+                    show_number(edge.length)
+                ));
+            }
+            None => {}
+        }
+        Ok(point)
+    }
+
+    pub(super) fn clear_measurement(&mut self) {
+        self.measurement = Measurement::Empty;
+    }
+}
+
+impl App {
+    pub(super) fn view_status(&mut self, cx: &mut Cx, fallback: &str) {
+        if self.s.measuring() && matches!(self.s.measurement, Measurement::Two(..)) {
+            self.status(cx, &self.s.measurement.status());
+        } else {
+            self.status(cx, fallback);
+        }
+    }
+
+    pub(super) fn measure_click(&mut self, cx: &mut Cx, hit: Hit) {
+        self.s.confirm_discard = None;
+        let message = match self.s.measurement_point(hit) {
+            Ok(point) => self.s.measurement.pick(point),
+            Err(reason) => reason.into(),
+        };
+        self.status(cx, &message);
+        self.refresh_measure_overlay(cx);
+    }
+
+    pub(super) fn clear_measurement(&mut self, cx: &mut Cx) {
+        self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
+        self.s.confirm_discard = None;
+        self.s.clear_measurement();
+        self.status(cx, &self.s.measurement.status());
+        self.refresh_measure_overlay(cx);
+    }
+
+    pub(super) fn refresh_measure_overlay(&self, cx: &mut Cx) {
+        let mut sketches = self.committed_sketches.clone();
+        let mut labels = Vec::new();
+        if self.s.measuring() {
+            if let Some((guide, label)) = self.s.measurement.overlay() {
+                sketches.push(guide);
+                labels.push(label);
+            }
+        }
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        viewport.set_sketches(cx, sketches);
+        viewport.set_labels(cx, labels);
+    }
+}
+
+#[cfg(test)]
+mod tests;

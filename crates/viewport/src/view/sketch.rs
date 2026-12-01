@@ -23,6 +23,8 @@ pub enum SketchLook {
     Preview,
     Defined,
     Guide,
+    /// A guide with overlay depth, so a measurement can pass through a solid.
+    OverlayGuide,
 }
 
 /// Points, segments and triangles in the sketch's own world frame, placed by `matrix`.
@@ -91,7 +93,7 @@ impl SketchLook {
     // Idle geometry retains its scene depth; the preview sits above the active lines.
     pub(super) fn depth_factor(self, editing: bool) -> f32 {
         match (editing, self) {
-            (true, Self::Active | Self::Defined | Self::Guide) => 0.02,
+            (_, Self::OverlayGuide) | (true, Self::Active | Self::Defined | Self::Guide) => 0.02,
             (true, Self::Preview) => 0.01,
             _ => 1.0,
         }
@@ -101,12 +103,20 @@ impl SketchLook {
     pub(super) fn style(self) -> (Vec4f, f32, f32) {
         match self {
             Self::Defined => (vec4(0.10, 0.11, 0.13, 1.0), 2.0, 0.23),
-            Self::Guide => (vec4(0.60, 0.60, 0.60, 1.0), 1.0, 0.0),
+            Self::Guide | Self::OverlayGuide => (vec4(0.60, 0.60, 0.60, 1.0), 1.0, 0.0),
             Self::Idle => (vec4(0.36, 0.45, 0.55, 1.0), 1.4, 0.10),
             Self::Active => (vec4(0.10, 0.41, 0.91, 1.0), 2.0, 0.23),
             Self::Preview => (vec4(0.97, 0.43, 0.08, 1.0), 2.4, 0.0),
         }
     }
+}
+
+#[cfg(test)]
+#[test]
+fn the_measurement_guide_matches_the_sketch_guide_and_draws_in_front_of_solids() {
+    assert_eq!(SketchLook::OverlayGuide.style(), SketchLook::Guide.style());
+    assert_eq!(SketchLook::OverlayGuide.depth_factor(false), SketchLook::Guide.depth_factor(true));
+    assert_eq!(SketchLook::Guide.depth_factor(false), 1.0);
 }
 
 impl SceneSketch {
