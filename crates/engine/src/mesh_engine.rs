@@ -52,17 +52,66 @@ impl MeshEngine {
         check_cancelled(stop)?;
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         let bounded_stop = || stop() || std::time::Instant::now() >= deadline;
-        if solid.has_saved_pick() {
-            return guarded(|| exact.build(solid, self.batch, &bounded_stop)).map(Some).map_err(|e| match e {
-                Failed::Error(e) | Failed::Panic(e) => e,
-            });
-        }
         let result = attempt_exact(|| exact.build(solid, self.batch, &bounded_stop), &bounded_stop);
         if std::time::Instant::now() >= deadline && !stop() { Ok(None) } else { result }
     }
 
+    fn build_preview(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+        let built = guarded(|| {
+            let mut graph = csg::Graph::new();
+            let mut picks = Vec::new();
+            let root = lower(&mut graph, solid, self, stop, &mut picks)?;
+            self.asked.extend(graph.nodes.iter().map(|node| node.key));
+            let key = (graph.node(root).key, picks);
+            if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
+                *asked = self.batch;
+                return Ok(mesh.clone());
+            }
+            let triangles = self.evaluator.mesh(&graph, root, Some(stop)).map_err(|e| build_error(&graph, e))?;
+            if stop() {
+                return Err(BuildError::new("Build cancelled."));
+            }
+            let native_box = crate::topology::rounded_box_node(&graph, root)
+                .map(|id| self.evaluator.mesh(&graph, id, Some(stop)))
+                .transpose()
+                .map_err(|e| build_error(&graph, e))?;
+            if stop() { return Err(BuildError::new("Build cancelled.")); }
+            let mesh = Arc::new(display_mesh_with_box(&triangles, native_box.as_deref())?);
+            self.meshes.insert(key, (mesh.clone(), self.batch));
+            Ok(mesh)
+        });
+        match built {
+            Ok(mesh) => Ok(mesh),
+            Err(Failed::Error(error)) => Err(error),
+            Err(Failed::Panic(error)) => {
+                // The kernel stopped half way: do not trust what it left behind.
+                self.evaluator = evaluator();
+                Err(error)
+            }
+        }
+    }
+
+    fn build_named(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+        let mut prepared = solid.clone();
+        let mut bindings = crate::bindings::Bindings::default();
+        bindings.prepare(&mut prepared, &[], &mut |source| self.exact_mesh(source, stop))?;
+        let result = match self.exact_mesh(&prepared, stop)? {
+            Some(mesh) => mesh,
+            None => self.build_preview(&prepared,stop)?,
+        };
+        let mut mesh = (*result).clone();
+        mesh.captured = bindings.captured;
+        mesh.resolved = bindings.hints;
+        Ok(Arc::new(mesh))
+    }
+
     pub(crate) fn refine(&mut self, solid: &Solid, preview: Result<Arc<Mesh>,BuildError>, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_|std::time::Instant::now());
+        if self.exact.is_some() && solid.has_saved_pick() {
+            let mesh=self.build_named(solid,stop)?;
+            trace(&mesh,started);
+            return Ok(mesh);
+        }
         match self.exact_mesh(solid, stop)? {
             Some(mesh) => { trace(&mesh, started); Ok(mesh) }
             None => preview,
@@ -102,44 +151,21 @@ impl Engine for MeshEngine {
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
-        if !self.preview_first || solid.has_saved_pick() || matches!(solid, Solid::Tagged { tag, .. } if tag.capture) {
+        if self.exact.is_some() && solid.has_saved_pick() {
+            let mesh=self.build_named(solid,stop)?;
+            trace(&mesh,started);
+            return Ok(mesh);
+        }
+        if !self.preview_first {
             if let Some(mesh) = self.exact_mesh(solid, stop)? {
                 trace(&mesh, started);
                 return Ok(mesh);
             }
         }
-        let built = guarded(|| {
-            let mut graph = csg::Graph::new();
-            let mut picks = Vec::new();
-            let root = lower(&mut graph, solid, self, stop, &mut picks)?;
-            self.asked.extend(graph.nodes.iter().map(|node| node.key));
-            let key = (graph.node(root).key, picks);
-            if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
-                *asked = self.batch;
-                return Ok(mesh.clone());
-            }
-            let triangles = self.evaluator.mesh(&graph, root, Some(stop)).map_err(|e| build_error(&graph, e))?;
-            if stop() {
-                return Err(BuildError::new("Build cancelled."));
-            }
-            let native_box = crate::topology::rounded_box_node(&graph, root)
-                .map(|id| self.evaluator.mesh(&graph, id, Some(stop)))
-                .transpose()
-                .map_err(|e| build_error(&graph, e))?;
-            if stop() { return Err(BuildError::new("Build cancelled.")); }
-            let mesh = Arc::new(display_mesh_with_box(&triangles, native_box.as_deref())?);
-            self.meshes.insert(key, (mesh.clone(), self.batch));
-            Ok(mesh)
-        });
-        match built {
-            Ok(mesh) => { trace(&mesh, started); Ok(mesh) },
-            Err(Failed::Error(error)) if self.preview_first => self.refine(solid, Err(error), stop),
-            Err(Failed::Error(error)) => Err(error),
-            Err(Failed::Panic(error)) => {
-                // The kernel stopped half way: do not trust what it left behind.
-                self.evaluator = evaluator();
-                Err(error)
-            }
+        match self.build_preview(solid,stop) {
+            Ok(mesh) => { trace(&mesh,started); Ok(mesh) }
+            Err(e) if self.preview_first => self.refine(solid,Err(e),stop),
+            Err(e) => Err(e),
         }
     }
 
@@ -476,11 +502,6 @@ mod tests {
 
     #[test]
     fn an_exact_panic_hands_the_whole_recipe_back_for_mesh_evaluation() {
-        if solid.has_saved_pick() {
-            return guarded(|| exact.build(solid, self.batch, &bounded_stop)).map(Some).map_err(|e| match e {
-                Failed::Error(e) | Failed::Panic(e) => e,
-            });
-        }
         let result = attempt_exact(|| panic!("injected kernel panic"), &|| false).unwrap();
         assert!(result.is_none());
     }

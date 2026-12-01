@@ -1,15 +1,15 @@
 //! Translate content-dependent kernel origins while the graph for this recipe is alive.
 use super::chains::Chain;
-use crate::{BuildError, NodeTag, PickName, SurfaceName};
+use crate::{NodeTag, PickName, SurfaceName};
 use makepad_csg_graph::{self as g, BrepEntity, Graph};
 use std::collections::{HashMap, HashSet};
 
 #[derive(Default)]
 pub(super) struct Origins {
     claimed: HashSet<usize>,
+    pub contours: HashMap<usize,usize>,
     owners: HashMap<g::Key, Option<NodeTag>>,
     pub tags: Vec<NodeTag>,
-    pub captured: Vec<Option<PickName>>,
 }
 
 impl Origins {
@@ -17,8 +17,12 @@ impl Origins {
         self.tags.push(tag.clone());
         for i in first..graph.len() {
             if self.claimed.insert(i) {
+                let mut tag = tag.clone();
+                if let Some(curves) = self.contours.get(&i).and_then(|&j| tag.loops.get(j)) {
+                    tag.curves.clone_from(curves);
+                }
                 let owner = self.owners.entry(graph.nodes[i].key).or_insert_with(|| Some(tag.clone()));
-                if owner.as_ref().is_some_and(|old| old.item != tag.item) { *owner = None; }
+                if owner.as_ref().is_some_and(|old| old.item != tag.item || old.curves != tag.curves) { *owner = None; }
             }
         }
     }
@@ -60,7 +64,7 @@ impl Origins {
             candidates.sort_by(|a,b| a.0.cmp(&b.0));
             candidates.dedup_by(|a,b| a.0 == b.0);
             let [(face, words)] = candidates.as_slice() else { return None };
-            Some((f.id, PickName { faces: vec![face.clone()], description: words.clone() }))
+            Some((f.id, PickName::new(vec![face.clone()], words.clone())))
         }).collect()
     }
 
@@ -73,59 +77,7 @@ impl Origins {
             pair = Some(incident);
         }
         let [a,b] = pair?;
-        Some(PickName {
-            faces: vec![a.faces[0].clone(), b.faces[0].clone()],
-            description: format!("the edge between {} and {}", a.description, b.description),
-        })
+        Some(PickName::new(vec![a.faces[0].clone(), b.faces[0].clone()],
+            format!("the edge between {} and {}", a.description, b.description)))
     }
-}
-
-pub(super) fn unique<'a, T: 'a>(name: &PickName, tag: &NodeTag,
-    targets: impl Iterator<Item = (&'a T, Option<&'a PickName>)>) -> Result<&'a T, BuildError> {
-    let mut matches = targets.filter(|(_, n)| n.is_some_and(|n| n.faces == name.faces));
-    match (matches.next(), matches.next()) {
-        (Some((target, _)), None) => Ok(target),
-        (None, _) => Err(BuildError::new(format!("{}: {} is gone.", tag.label, name.description))),
-        _ => Err(BuildError::new(format!("{}: {} has split. Pick the piece you want.", tag.label, name.description))),
-    }
-}
-
-/// Use the supporting plane of the named face, and verify that the entry still lies inside
-/// its trimmed boundary. In particular a parallel ledge must never receive this hole.
-pub(super) fn supporting_face(
-    origins: &mut Origins, faces: &[BrepEntity], mesh: &makepad_csg_mesh::TriMesh,
-    pick: crate::FacePick, tag: &NodeTag, whole_face: bool,
-) -> Result<crate::FacePick, BuildError> {
-    use crate::display::{dot, sub};
-    let names = origins.faces(faces);
-    let saved = tag.picks.first().and_then(Option::as_ref);
-    let target = saved.map(|name| unique(name, tag, faces.iter().map(|f| (f, names.get(&f.id))))).transpose()?;
-    if whole_face {
-        if let Some(face) = target {
-            let n = face.normal.ok_or_else(|| BuildError::new("The named opening is no longer flat."))?;
-            // The area centre can be outside a face. Use an interior point from its tessellation.
-            if let Some((_, tri)) = mesh.triangles.iter().enumerate().find(|(i,_)| mesh.tag(*i)==face.id) {
-                let p = tri.map(|i| mesh.vertices[i as usize]);
-                return Ok(crate::FacePick {point: [0,1,2].map(|k| p.iter().map(|v| [v.x,v.y,v.z][k]).sum::<f64>() / 3.), normal:n});
-            }
-        }
-    }
-    let mut best = None;
-    for (i, tri) in mesh.triangles.iter().enumerate() {
-        let id = mesh.tag(i);
-        if target.is_some_and(|f| f.id != id) { continue }
-        let Some(face) = faces.iter().find(|f| f.id == id) else { continue };
-        let Some(n) = face.normal else { continue };
-        if target.is_none() && dot(n, pick.normal) < 0.99999 { continue }
-        let h = dot(sub(face.at, pick.point), n);
-        let p = std::array::from_fn(|i| pick.point[i]+n[i]*h);
-        let [a,b,c] = tri.map(|i| {let v=mesh.vertices[i as usize]; [v.x,v.y,v.z]});
-        let dist = sub(makepad_csg_brep_model::query::on_triangle(p,a,b,c),p);
-        if dot(dist,dist) <= 1e-12 && best.as_ref().is_none_or(|(d,_,_)| h.abs() < *d) {
-            best = Some((h.abs(),id,crate::FacePick {point:p, normal:n}));
-        }
-    }
-    if tag.capture { origins.captured.push(best.as_ref().and_then(|(_,id,_)| names.get(id).cloned())); }
-    if saved.is_none() { return Ok(pick); }
-    best.map(|(_,_,p)|p).ok_or_else(|| BuildError::new(format!("{}: the hole entry is outside its named face.",tag.label)))
 }

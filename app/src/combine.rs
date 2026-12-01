@@ -251,7 +251,7 @@ impl State {
 
     pub(super) fn next_job(&mut self) -> Option<Job> {
         let bodies =
-            self.doc.roots().into_iter().filter_map(|item| Some((item.id, self.doc.solid_of(item.id)?))).collect();
+            self.doc.roots().into_iter().filter_map(|item| Some((item.id, self.doc.tagged_solid_of(item.id)?))).collect();
         self.root_builds.prepare(bodies, |id| {
             self.picks.retain(|p| p.body != id);
             let keep_preview = self.doc.parent_of(id).is_none()
@@ -301,7 +301,7 @@ impl State {
             // Input faces supply Hole coordinates even when the input is a primitive.
             .filter(|i| self.doc.parent_of(i.id).is_some()
                 && (i.shape().is_none() || self.selection.contains(&i.id) || hole_sources.contains(&i.id)))
-            .filter_map(|i| Some((i.id, self.doc.solid_of(i.id)?)))
+            .filter_map(|i| Some((i.id, self.doc.tagged_solid_of(i.id)?)))
             .collect();
         self.nested_builds.prepare(bodies, |id| {
             self.nested_measures.remove(&id);
@@ -416,11 +416,11 @@ mod tests {
         let base = s.doc.add(ShapeKind::Box);
         let tool = s.doc.add(ShapeKind::Cylinder);
         let cut = s.doc.combine(CombineMode::Cut, &[base, tool]).unwrap();
-        assert_eq!(s.next_job().unwrap().bodies, [(cut, s.doc.solid_of(cut).unwrap())]);
+        assert_eq!(s.next_job().unwrap().bodies, [(cut, s.doc.tagged_solid_of(cut).unwrap())]);
         s.doc.set_position(cut, [5.0; 3]);
         assert!(s.next_job().is_none());
         s.doc.set_position(tool, [2.0; 3]);
-        assert_eq!(s.next_job().unwrap().bodies, [(cut, s.doc.solid_of(cut).unwrap())]);
+        assert_eq!(s.next_job().unwrap().bodies, [(cut, s.doc.tagged_solid_of(cut).unwrap())]);
         s.doc.set_visible(cut, false);
         assert!(s.next_job().is_none());
     }
@@ -582,8 +582,8 @@ mod tests {
         let ab = s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
         let root = s.doc.combine(CombineMode::Cut, &[ab, c]).unwrap();
         let job = s.nested_job().unwrap();
-        assert_eq!(job.bodies, [(ab, s.doc.solid_of(ab).unwrap())]);
-        assert_eq!(s.next_job().unwrap().bodies, [(root, s.doc.solid_of(root).unwrap())]);
+        assert_eq!(job.bodies, [(ab, s.doc.tagged_solid_of(ab).unwrap())]);
+        assert_eq!(s.next_job().unwrap().bodies, [(root, s.doc.tagged_solid_of(root).unwrap())]);
         s.accept_measure(ab, MeshEngine::new().build(&job.bodies[0].1));
         let item = s.doc.item(ab).unwrap();
         assert_eq!(s.measure(item), "100 x 20 x 30 mm, volume 48000 mm3");

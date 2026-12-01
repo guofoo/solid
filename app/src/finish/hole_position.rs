@@ -5,6 +5,7 @@ use solid_viewport::math::{apply, normalize, to_local_dir};
 pub(crate) struct HoleFace {
     frame: SketchPlane,
     centre: P2,
+    named_offset: Option<P2>,
     triangles: Vec<[P2; 3]>,
 }
 
@@ -19,8 +20,13 @@ fn contains(triangle: [P2; 3], p: P2) -> bool {
 }
 
 impl HoleFace {
-    fn from_input(mesh: &Mesh, source: &solid_model::Item, at: FacePick) -> Option<Self> {
+    fn from_input(mesh: &Mesh, source: &solid_model::Item, at: FacePick, name: Option<&solid_engine::PickName>) -> Option<Self> {
         let m = placement_matrix(source.position, source.rotation);
+        let named = name.and_then(|n| mesh.named_face_index(n).ok());
+        let at = if let Some(i) = named {
+            let normal=mesh.face_info[i].normal?;
+            FacePick {point:apply(&m,mesh.face_info[i].middle),normal:m.map(|r|dot([r[0],r[1],r[2]],normal))}
+        } else {at};
         let frame = face_frame(at);
         let point = face_coordinates(&frame, at.point);
         let normal = normalize(at.normal);
@@ -28,12 +34,12 @@ impl HoleFace {
         let project = |indices: &[u32]| [0, 1, 2].map(|k| {
             face_coordinates(&frame, apply(&m, mesh.positions[indices[k] as usize].map(f64::from)))
         });
-        let (face, _) = mesh.indices.chunks_exact(3).zip(&mesh.face_of).filter_map(|(tri, &face)| {
+        let face = if let Some(i)=named { i as u32 } else {mesh.indices.chunks_exact(3).zip(&mesh.face_of).filter_map(|(tri, &face)| {
             let info = &mesh.face_info[face as usize];
             if dot(info.normal?, local_normal) < 1. - 1e-7 || !contains(project(tri), point) { return None; }
             let distance = dot(sub(apply(&m, info.middle), at.point), normal).abs();
             Some((face, distance))
-        }).min_by(|a, b| a.1.total_cmp(&b.1))?;
+        }).min_by(|a, b| a.1.total_cmp(&b.1))?.0};
         let triangles: Vec<_> = mesh.indices.chunks_exact(3).zip(&mesh.face_of)
             .filter(|(_, &id)| id == face).map(|(tri, _)| project(tri)).collect();
         let centre = [0, 1].map(|k| {
@@ -43,10 +49,11 @@ impl HoleFace {
         // If editing the input moved its surface, write new picks onto today's supporting plane.
         let surface = apply(&m, mesh.face_info[face as usize].middle);
         let frame = SketchPlane { origin: add(frame.origin, scale(normal, dot(sub(surface, frame.origin), normal))), ..frame };
-        Some(Self { frame, centre, triangles })
+        Some(Self { frame, centre, triangles, named_offset:name.and_then(|n| n.offset()) })
     }
 
     pub(crate) fn coordinates(&self, at: FacePick) -> P2 {
+        if let Some(offset)=self.named_offset {return offset;}
         let uv = face_coordinates(&self.frame, at.point);
         [uv[0] - self.centre[0], uv[1] - self.centre[1]]
     }
@@ -66,7 +73,15 @@ impl HoleFace {
             return "The hole centre must lie on its picked face".into();
         }
         let point = add(self.frame.origin, add(scale(self.frame.u, uv[0]), scale(self.frame.v, uv[1])));
-        doc.set_hole_pick(id, FacePick { point, ..*at });
+        let mut names = doc.item(id).unwrap().pick_names.clone();
+        let pick=FacePick {point,normal:cross(self.frame.u,self.frame.v)};
+        doc.begin_group();
+        doc.set_hole_pick(id,pick);
+        if let Some(Some(name))=names.first_mut() {
+            name.set_offset(offset);
+            doc.set_pick_names(id,names);
+        }
+        doc.end_group();
         message
     }
 }
@@ -74,6 +89,6 @@ impl HoleFace {
 impl State {
     pub(crate) fn hole_face(&self, id: ItemId) -> Option<HoleFace> {
         let solid_model::Kind::Hole { at, source, .. } = self.doc.item(id)?.kind else { return None };
-        HoleFace::from_input(self.hole_inputs.get(&source)?, self.doc.item(source)?, at)
+        HoleFace::from_input(self.hole_inputs.get(&source)?, self.doc.item(source)?, at, self.doc.item(id)?.pick_names.first().and_then(Option::as_ref))
     }
 }

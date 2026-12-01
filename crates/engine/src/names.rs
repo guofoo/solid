@@ -14,6 +14,16 @@ pub struct PickName {
     /// One surface for a face, the two incident surfaces for an edge (in canonical order).
     pub faces: Vec<SurfaceName>,
     pub description: String,
+    // Bitwise storage gives finite millimetre coordinates an exact cache key.
+    offset: Option<[u64; 2]>,
+}
+
+impl PickName {
+    pub fn new(faces: Vec<SurfaceName>, description: String) -> Self {
+        Self { faces, description, offset: None }
+    }
+    pub fn offset(&self) -> Option<[f64; 2]> { self.offset.map(|p| p.map(f64::from_bits)) }
+    pub fn set_offset(&mut self, p: [f64; 2]) { self.offset = Some(p.map(f64::to_bits)); }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -22,6 +32,7 @@ pub struct NodeTag {
     pub label: String,
     /// Ordered source curves of a single sketch loop, with their document labels.
     pub curves: Vec<(u32, String)>,
+    pub loops: Vec<Vec<(u32, String)>>,
     pub picks: Vec<Option<PickName>>,
     /// Only an explicit finishing command asks its worker to capture new names.
     pub capture: bool,
@@ -29,7 +40,7 @@ pub struct NodeTag {
 
 impl NodeTag {
     pub fn new(item: u64, label: impl Into<String>) -> Self {
-        Self { item, label: label.into(), curves: vec![], picks: vec![], capture: false }
+        Self { item, label: label.into(), curves: vec![], loops: vec![], picks: vec![], capture: false }
     }
 }
 
@@ -43,7 +54,7 @@ impl Solid {
         while let Some(s) = todo.pop() {
             match s {
                 Self::Tagged { tag, solid } => {
-                    if tag.picks.iter().any(Option::is_some) { return true }
+                    if tag.capture || tag.picks.iter().any(Option::is_some) { return true }
                     todo.push(solid);
                 }
                 Self::Placed { solid, .. } | Self::Fillet { solid, .. } | Self::Chamfer { solid, .. }

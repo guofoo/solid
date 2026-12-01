@@ -52,7 +52,7 @@ impl Exact {
                 if let Some(tag) = tag { origins.claim(&graph, 0, tag); }
                 id
             }
-            None => recipe::lower(&mut graph, worker, solid, stop, 0, &mut origins, None)?,
+            None => recipe::lower(&mut graph, worker, solid, stop, 0, &mut origins)?,
         };
         let key = (graph.node(root).key, origins.tags.clone());
         if let Some((mesh, last)) = self.meshes.get_mut(&key) {
@@ -97,7 +97,6 @@ impl Exact {
             let (_, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
             origins.faces(&faces)
         };
-        mesh.captured = origins.captured;
         let mut ids = HashMap::new();
         for face in properties.faces {
             mesh.face_names.push(named_faces.get(&face.id).cloned());

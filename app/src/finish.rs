@@ -69,7 +69,9 @@ impl PendingModifier {
     pub(super) fn current(&self, s: &State) -> bool {
         self.revision == s.doc.revision()
             && self.selection == s.selection
-            && self.picks == s.picks
+            && self.picks.len() == s.picks.len()
+            && self.picks.iter().zip(&s.picks).all(|(a,b)| a.body == b.body && a.point == b.point
+                && a.normal == b.normal && std::mem::discriminant(&a.part) == std::mem::discriminant(&b.part))
             && s.editor.is_none()
     }
 }
@@ -236,8 +238,14 @@ impl State {
             Finish::SketchOnFace => unreachable!("placed sketches need no worker"),
         };
         self.doc.check_feature_inputs(&[body])?;
-        let source = self.doc.solid_of(body).ok_or("Select a body that is not part of another")?;
-        let solid = modifier.solid(source);
+        let source = self.doc.tagged_solid_of(body).ok_or("Select a body that is not part of another")?;
+        let label = match tool {
+            Finish::Fillet => "Fillet", Finish::Chamfer => "Chamfer", Finish::Shell => "Shell",
+            Finish::Hole => "Hole", Finish::SketchOnFace => unreachable!(),
+        };
+        let mut tag = self.doc.new_feature_tag(label);
+        tag.capture = !self.picks.is_empty();
+        let solid = modifier.solid(source).tagged(tag);
         self.modifier_request += 1;
         self.pending_modifier = Some(PendingModifier {
             revision: self.doc.revision(),
@@ -262,7 +270,11 @@ impl State {
             Ok(mesh) => mesh,
             Err(err) => return Some(err.message),
         };
-        let id = pending.modifier.insert(&mut self.doc, body)?;
+        self.doc.begin_group();
+        let id = pending.modifier.insert(&mut self.doc, body);
+        if let Some(id) = id { self.doc.set_pick_names(id, mesh.captured.clone()); }
+        self.doc.end_group();
+        let id = id?;
         self.selection = vec![id];
         self.picks.clear();
         self.accept_body(id, Ok(mesh));

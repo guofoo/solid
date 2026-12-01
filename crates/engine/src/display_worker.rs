@@ -21,6 +21,7 @@ struct State {
     preview: Option<Job>,
     exact: Option<Refinement>,
     replies: VecDeque<(Built, bool)>,
+    hints: std::collections::HashMap<u64, Vec<crate::bindings::Hint>>,
     stop: bool,
 }
 
@@ -71,6 +72,7 @@ impl DisplayWorker {
                 preview: None,
                 exact: None,
                 replies: VecDeque::new(),
+                hints: Default::default(),
                 stop: false,
             }),
             changed: Condvar::new(),
@@ -85,6 +87,7 @@ impl DisplayWorker {
 
     pub fn submit(&self, job: Job) {
         let mut s = self.shared.state.lock().unwrap();
+        s.hints.retain(|id,_| job.bodies.iter().any(|(body,_)| body==id));
         s.generation += 1;
         s.quiet_at = Instant::now() + QUIET;
         s.awaiting_preview = true;
@@ -163,9 +166,14 @@ fn preview_loop(shared: Arc<Shared>, mut exact: bool) {
             if stop() {
                 break;
             }
-            result
-                .bodies
-                .push((*id, engine.build_cancellable(solid, &stop)));
+            let preview = if exact && solid.has_saved_pick() {
+                let hints = shared.state.lock().unwrap().hints.get(id).cloned().unwrap_or_default();
+                let mut recipe = solid.clone();
+                let mut bindings = crate::bindings::Bindings::default();
+                bindings.prepare(&mut recipe,&hints,&mut |_| Err(crate::BuildError::new("Checking the named face or edge.")))
+                    .and_then(|()| engine.build_cancellable(&recipe,&stop))
+            } else { engine.build_cancellable(solid, &stop) };
+            result.bodies.push((*id, preview));
         }
         let mut s = shared.state.lock().unwrap();
         if s.stop || s.generation != gen {
@@ -243,6 +251,9 @@ fn exact_loop(shared: Arc<Shared>) {
             let mut s = shared.state.lock().unwrap();
             if s.stop || s.generation != gen {
                 break;
+            }
+            if let Ok(mesh) = &result {
+                s.hints.insert(*id,mesh.resolved.clone());
             }
             s.replies.push_back((
                 Built {

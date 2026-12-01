@@ -12,7 +12,10 @@ fn surface(f: &SurfaceName) -> String {
 pub(super) fn write(names: &[Option<PickName>]) -> String {
     names.iter().map(|n| match n {
         None => "null".into(),
-        Some(n) => format!(r#"{{"faces":[{}],"description":{}}}"#,n.faces.iter().map(surface).collect::<Vec<_>>().join(","),quoted(&n.description)),
+        Some(n) => {
+            let offset=n.offset().map(|p| format!(r#","offset":{p:?}"#)).unwrap_or_default();
+            format!(r#"{{"faces":[{}],"description":{}{offset}}}"#,n.faces.iter().map(surface).collect::<Vec<_>>().join(","),quoted(&n.description))
+        }
     }).collect::<Vec<_>>().join(",")
 }
 
@@ -45,6 +48,11 @@ pub(super) fn read(item: &Value, kind: &Kind, version: u64) -> Result<Vec<Option
         if faces.len() != arity { return Err(bad()); }
         let faces=faces.iter().map(|f| read_surface(f,0)).collect::<Option<_>>().ok_or_else(bad)?;
         let description=v.get("description").and_then(Value::as_str).ok_or_else(bad)?.to_string();
-        Ok(Some(PickName{faces,description}))
+        let mut name=PickName::new(faces,description);
+        if let Some(v)=v.get("offset") {
+            let [x,y]=v.as_arr().ok_or_else(bad)? else {return Err(bad())};
+            name.set_offset([super::number(x).ok_or_else(bad)?,super::number(y).ok_or_else(bad)?]);
+        }
+        Ok(Some(name))
     }).collect()
 }

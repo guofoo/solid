@@ -12,6 +12,7 @@
 mod display;
 mod exact;
 mod names;
+mod bindings;
 pub use names::{NodeTag, PickName, SurfaceName};
 mod finish;
 mod mesh_engine;
@@ -168,6 +169,7 @@ pub struct Mesh {
     pub face_names: Vec<Option<PickName>>,
     pub edge_names: Vec<Option<PickName>>,
     pub captured: Vec<Option<PickName>>,
+    pub(crate) resolved: Vec<bindings::Hint>,
     // STL checks rounding against the unrounded tessellation of an exact body.
     pub(crate) tessellated_volume: Option<f64>,
     /// One per vertex.

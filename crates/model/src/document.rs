@@ -390,9 +390,9 @@ impl Document {
                 tag.picks.clone_from(&item.pick_names);
                 if let Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } = item.kind {
                     let s = self.item(sketch)?.sketch()?;
-                    if let [(_,curves)] = s.outlines.as_slice() {
-                        tag.curves = curves.iter().map(|&id| (id, s.curve_name(id).unwrap_or_else(|| format!("Curve {id}")))).collect();
-                    }
+                    tag.loops = s.outlines.iter().map(|(_,curves)| curves.iter().map(|&id|
+                        (id, s.curve_name(id).unwrap_or_else(|| format!("Curve {id}")))).collect()).collect();
+                    if let [single] = tag.loops.as_slice() { tag.curves.clone_from(single); }
                 }
                 solid.tagged(tag)
             } else { solid };

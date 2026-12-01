@@ -209,7 +209,8 @@ fn a_hole_rounds_to_the_face_grid_and_stays_on_a_slanted_plane() {
     let click = add(origin, add(scale(u, 2.33), scale(v, -1.61)));
     pick_face(&mut s, root, i, click);
     let job = s.modifier_job(Finish::Hole).unwrap();
-    let Solid::Hole { at, .. } = &job.bodies[0].1 else { panic!("expected a hole") };
+    let Solid::Tagged {solid,..} = &job.bodies[0].1 else { panic!("expected the hole command") };
+    let Solid::Hole { at, .. } = solid.as_ref() else { panic!("expected a hole") };
     let want = add(origin, add(scale(u, 2.), scale(v, -2.)));
     assert!(solid_viewport::math::length(sub(at.point, want)) < 1e-8);
     assert!(dot(sub(at.point, click), n).abs() < 1e-10);
@@ -455,9 +456,16 @@ fn the_worker_validates_the_exact_solid_the_document_will_rebuild() {
             pick_face(&mut s, b, top(&mesh), [2., 10., 3.]);
         }
         let job = s.modifier_job(tool).unwrap();
-        let preview = job.bodies[0].1.clone();
-        s.finish_modifier(evaluate(job)).unwrap();
-        assert_eq!(s.doc.solid_of(s.selection[0]), Some(preview));
+        let mut preview = job.bodies[0].1.clone();
+        let reply = evaluate(job);
+        let mesh = reply.bodies[0].1.as_ref().unwrap().clone();
+        let Solid::Tagged {tag,..} = &mut preview else { panic!("expected a tagged command") };
+        tag.capture=false;
+        tag.picks=mesh.captured.clone();
+        s.finish_modifier(reply).unwrap();
+        let saved=s.doc.tagged_solid_of(s.selection[0]).unwrap();
+        assert_eq!(saved, preview);
+        assert_eq!(MeshEngine::new().build(&saved).unwrap().volume,mesh.volume);
     }
 }
 
@@ -513,4 +521,23 @@ fn centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane() {
     assert_eq!(at.point, [20., 16., 0.]);
     s.doc.undo();
     assert_eq!(s.doc.items(), before);
+}
+
+#[test]
+fn a_command_on_a_preview_saves_the_exact_edge_in_its_single_undo_step() {
+    let (mut s, body, _) = box_scene();
+    let preview = MeshEngine::mesh_only().build(&s.doc.solid_of(body).unwrap());
+    s.accept_body(body, preview);
+    s.pick_part(Some(edge(body, 0)), false);
+    let before = s.doc.items().to_vec();
+    let job = s.modifier_job(Finish::Fillet).unwrap();
+    let mut worker = MeshEngine::for_command();
+    let mesh = worker.build(&job.bodies[0].1).unwrap();
+    s.finish_modifier(Built {revision:job.revision,bodies:vec![(body,Ok(mesh))]}).unwrap();
+    let id=s.selection[0];
+    assert!(s.doc.item(id).unwrap().pick_names.first().is_some_and(Option::is_some));
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(),before);
+    assert!(s.doc.redo());
+    assert!(s.doc.item(id).unwrap().pick_names[0].is_some());
 }

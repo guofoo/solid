@@ -46,7 +46,6 @@ pub(super) fn lower(
     stop: &dyn Fn() -> bool,
     depth: usize,
     origins: &mut super::names::Origins,
-    tag: Option<&crate::NodeTag>,
 ) -> Result<NodeId, BuildError> {
     check_cancelled(stop)?;
     // Bound our own traversal on callers' stacks. The original history limit
@@ -54,12 +53,12 @@ pub(super) fn lower(
     if depth > 64 {
         return Err(unsupported());
     }
-    let mut child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1, origins, None);
+    let mut child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1, origins);
     let valid = |x: f64| (1e-7..=1e5).contains(&x);
     match *solid {
         Solid::Tagged { solid: ref inner, ref tag } => {
             let first = graph.len();
-            let result = lower(graph, worker, inner, stop, depth, origins, Some(tag))?;
+            let result = lower(graph, worker, inner, stop, depth, origins)?;
             origins.claim(graph, first, tag);
             Ok(result)
         }
@@ -120,6 +119,9 @@ pub(super) fn lower(
             let source = if let Some((plate, hole)) = profile.edge_hole() {
                 let a = node(graph, op(g::Sketch::new(vec![plate.shape()?])), &[])?;
                 let b = node(graph, op(g::Sketch::new(vec![hole.shape()?])), &[])?;
+                let outer = usize::from(&profile.outlines[0] != plate);
+                origins.contours.insert(a.0 as usize,outer);
+                origins.contours.insert(b.0 as usize,1-outer);
                 node(
                     graph,
                     Op::Boolean {
@@ -143,6 +145,7 @@ pub(super) fn lower(
                             outlines: vec![simple.outlines[i].clone()],
                         };
                         let prism = node(graph, op(outline.sketch_cancellable(stop)?), &[])?;
+                        origins.contours.insert(prism.0 as usize,i);
                         let mode = if depth % 2 == 0 {
                             g::BoolMode::Union
                         } else {
@@ -340,28 +343,20 @@ pub(super) fn lower(
             let source = child(graph, body)?;
             let mut filters = Vec::new();
             if !edges.is_empty() || !matches!(unplaced(body), Solid::Box { .. }) {
-                let (entities, faces) =
+                let (entities, _) =
                     worker.entities_cancellable(g::eval::brep_steps(graph, source), Some(stop))?;
                 let chains = super::chains::chains(&entities, stop)?;
                 if edges.is_empty() && chains.len() > makepad_csg_cad::edges::MAX_EDGES {
                     return Err(unsupported());
                 }
-                let face_names = origins.faces(&faces);
-                let names: Vec<_> = chains.iter().map(|c| super::names::Origins::edge(c, &face_names)).collect();
-                for (i, &point) in edges.iter().enumerate() {
-                    let saved = tag.and_then(|t| Some((t, t.picks.get(i)?.as_ref()?)));
-                    let chain = if let Some((t, name)) = saved {
-                        super::names::unique(name, t, chains.iter().zip(names.iter().map(Option::as_ref)))?
-                    } else { chains
+                for &point in edges {
+                    let chain = chains
                         .iter()
                         .min_by(|a, b| {
                             a.distance_squared(point)
                                 .total_cmp(&b.distance_squared(point))
                         })
-                        .ok_or_else(unsupported)? };
-                    if tag.is_some_and(|t| t.capture) {
-                        origins.captured.push(super::names::Origins::edge(chain, &face_names));
-                    }
+                        .ok_or_else(unsupported)?;
                     for &representative in &chain.members {
                         filters.push(g::edges::EdgeFilter {
                             near: Some(representative),
@@ -404,11 +399,11 @@ pub(super) fn lower(
             let source = child(graph, solid)?;
             let open = if let Some(p) = open {
                 let steps = g::eval::brep_steps(graph, source);
+                let n = crate::finish::normal(p)?;
                 let mesh = worker.mesh(steps.clone(), CHORD, Some(stop))?;
-                let (_, faces) = worker.entities_cancellable(steps, Some(stop))?;
-                let p = if let Some(tag) = tag { super::names::supporting_face(origins, &faces, &mesh, p, tag, true)? } else { p };
-                let (tri, _) = crate::finish::outer_face(&mesh, p.point, crate::finish::normal(p)?)?;
+                let (tri, _) = crate::finish::outer_face(&mesh, p.point, n)?;
                 check_cancelled(stop)?;
+                let (_, faces) = worker.entities_cancellable(steps, Some(stop))?;
                 let f = faces
                     .iter()
                     .find(|f| f.id == mesh.tag(tri))
@@ -449,14 +444,7 @@ pub(super) fn lower(
             let mut result = source;
             for (index, &at) in entries.iter().enumerate() {
                 check_cancelled(stop)?;
-                let target = tag.filter(|t| t.capture || !t.picks.is_empty());
-                let (start, n) = if let Some(tag) = target.filter(|_| seed.is_none()) {
-                    let (_, faces) = worker.entities_cancellable(g::eval::brep_steps(graph, source), Some(stop))?;
-                    let p = super::names::supporting_face(origins, &faces, &mesh, at, tag, false)?;
-                    if tag.picks.first().is_some_and(Option::is_some) {
-                        (p.point, p.normal)
-                    } else { crate::finish::drill_entry(&mesh, at, shift, index)? }
-                } else { crate::finish::drill_entry(&mesh, at, shift, index)? };
+                let (start, n) = crate::finish::drill_entry(&mesh, at, shift, index)?;
                 let center = std::array::from_fn(|i| start[i] - n[i] * length / 2.);
                 let tool = placed(graph, cutter, center, align_y(n), [1.; 3])?;
                 result = node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[result, tool])?;

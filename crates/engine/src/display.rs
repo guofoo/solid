@@ -82,7 +82,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
     // region is shared.
     let mut mesh = Mesh {
         exact,
-        face_names: vec![], edge_names: vec![], captured: vec![],
+        face_names: vec![], edge_names: vec![], captured: vec![], resolved: vec![],
         tessellated_volume: None,
         positions: Vec::new(),
         normals: Vec::new(),
