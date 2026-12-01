@@ -924,3 +924,27 @@ fn an_oversize_shared_radius_cannot_reverse_a_side_or_enlarge_the_rectangle() {
     assert!(d.sketch_set_dimension(s, id, 6.).is_err());
     assert_eq!(d.to_json(), before);
 }
+
+fn rounded_rectangle() -> (Document, ItemId, CurveId, u32) {
+    let (mut doc, sketch) = part();
+    doc.sketch_add(sketch, rect()).unwrap();
+    let arc = doc.sketch_fillet_corners(sketch, &[1, 2, 3, 4], 2.).unwrap();
+    let (driver, _) = doc.sketch_geometry(sketch).unwrap().constraints.into_iter()
+        .find(|(_, c)| matches!(c, Radius(id, _) if *id == arc)).unwrap();
+    (doc, sketch, arc, driver)
+}
+
+#[test]
+fn a_second_radius_on_an_equal_arc_names_the_existing_driver_and_changes_nothing() {
+    let (mut doc, sketch, arc, driver) = rounded_rectangle();
+    let other = doc.sketch_geometry(sketch).unwrap().curves.into_iter()
+        .find(|(id, curve)| *id != arc && matches!(curve, Curve::Arc { .. })).unwrap().0;
+    let name = doc.sketch_constraint_name(sketch, driver).unwrap();
+    let before = doc.to_json();
+    let revision = doc.revision();
+    let reason = doc.sketch_constrain(sketch, Radius(other, 2.)).unwrap_err();
+    assert!(reason.contains("redundant") && reason.contains(&name), "{reason}");
+    assert_eq!(doc.to_json(), before);
+    assert_eq!(doc.revision(), revision);
+    doc.sketch_set_dimension(sketch, driver, 3.).unwrap();
+}

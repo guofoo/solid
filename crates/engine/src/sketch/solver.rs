@@ -406,6 +406,12 @@ impl SketchGeometry {
     fn finish_edit(
         &mut self, drag: Option<(PointId, P2)>, first_new: u64, holds: Holds<'_>,
     ) -> Result<(), SolveError> {
+        for (index, _) in self.constraints.iter().enumerate().filter(|(_, (id, _))| u64::from(*id) >= first_new) {
+            if let Some(driver) = self.equal_radius_driver(index) {
+                return Err(SolveError { collapsed_curve: None, failing: vec![driver],
+                    message: "The radius dimension is redundant. Equal already ties it to a driving radius.".into() });
+            }
+        }
         let solved = solve(self, drag, Purpose::Edit(first_new), holds)?;
         if !solved.redundant.is_empty() {
             return Err(SolveError {
@@ -416,6 +422,26 @@ impl SketchGeometry {
         }
         self.apply_solution(&solved);
         Ok(())
+    }
+
+    fn equal_radius_driver(&self, index: usize) -> Option<ConstraintId> {
+        let Constraint::Radius(seed, _) = self.constraints[index].1 else { return None };
+        let prior = &self.constraints[..index];
+        if !prior.iter().any(|(_, c)| matches!(c, Constraint::Radius(id, _) if *id != seed)) { return None; }
+        let mut group = HashSet::from([seed]);
+        loop {
+            let count = group.len();
+            for &(_, c) in &self.constraints {
+                if let Constraint::Equal(a, b) = c {
+                    if group.contains(&a) || group.contains(&b) { group.extend([a, b]); }
+                }
+            }
+            if group.len() == count { break; }
+        }
+        prior.iter().find_map(|&(id, c)| match c {
+            Constraint::Radius(curve, _) if curve != seed && group.contains(&curve) => Some(id),
+            _ => None,
+        })
     }
 
     /// The earlier constraints that make the new `redundant` ones add nothing: without any one
@@ -621,6 +647,11 @@ fn redundant_ids(
             continue;
         }
         redundant.push(sketch.constraints[user_index].0);
+    }
+    if matches!(purpose, Purpose::Inspect) {
+        for (index, &(id, _)) in sketch.constraints.iter().enumerate() {
+            if sketch.equal_radius_driver(index).is_some() && !redundant.contains(&id) { redundant.push(id); }
+        }
     }
     redundant
 }
