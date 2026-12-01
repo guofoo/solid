@@ -13,7 +13,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 - **Move stays put at the horizon.** A drag that starts on the horizon in Front view
   could send the selected body toward the eye. That drag now stays still.
 
-Checked on a hidden release window at 1× and 2×. 710 tests and all twelve demo scripts pass.
+Checked on a hidden release window at 1× and 2×. 714 tests and all twelve demo scripts pass.
 The v0.12 demo now reads the first-row buttons at y=3, the top of their taller button faces.
 
 **Known problems**
