@@ -948,3 +948,22 @@ fn a_second_radius_on_an_equal_arc_names_the_existing_driver_and_changes_nothing
     assert_eq!(doc.revision(), revision);
     doc.sketch_set_dimension(sketch, driver, 3.).unwrap();
 }
+
+#[test]
+fn a_shared_radius_resizes_an_equal_free_arc_along_with_the_rounded_corners() {
+    let (mut doc, sketch, arc, driver) = rounded_rectangle();
+    let other = doc.sketch_add_curve(sketch, LooseCurve::Arc {
+        center: At([50., 0.]), start: At([52., 0.]), end: At([50., 2.]), clockwise: false,
+    }).unwrap();
+    doc.sketch_constrain(sketch, Equal(arc, other)).unwrap();
+    doc.sketch_set_dimension(sketch, driver, 3.).unwrap();
+    for (_, curve) in doc.sketch_geometry(sketch).unwrap().curves {
+        if let Curve::Arc { center, start, end, .. } = curve {
+            let c = point(&doc, sketch, center);
+            for id in [start, end] {
+                let p = point(&doc, sketch, id);
+                near((c[0]-p[0]).hypot(c[1]-p[1]), 3., 1e-6);
+            }
+        }
+    }
+}
