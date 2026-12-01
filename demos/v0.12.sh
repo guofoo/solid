@@ -6,6 +6,7 @@ set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 APP="$ROOT/target/release/solid"
 REMOTE="$ROOT/target/release/solid-remote"
+FIRST_ROW_Y=3
 OUT=${1:-}
 [ -n "$OUT" ] || OUT=$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.12.XXXXXX")
 mkdir -p "$OUT"
@@ -365,9 +366,10 @@ expect_status "Opened plate.solid"
 find_view
 park
 frame toolbar
-rc ui find role=button | awk '
+rc ui find role=button | awk -v row_y="$FIRST_ROW_Y" '
+    BEGIN { row = "^[0-9]+," row_y "$" }
     {
-        for (i=1; i<NF; i++) if ($i ~ /^[0-9]+,9$/) {
+        for (i=1; i<NF; i++) if ($i ~ row) {
             split($i, at, ","); split($(i+1), size, "x")
             buttons++
             if (size[1]<1 || at[1]+size[1]>1320) bad=1

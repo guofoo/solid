@@ -52,8 +52,11 @@ script_mod! {
         padding: Inset{left: 8 right: 8 top: 6 bottom: 6}
         draw_bg.color: #xeef0f4
     }
-    // Modeling and sketching each occupy two rows.
-    let SecondBar = Bar{height: 40 spacing: 2}
+    // Two command rows below the first are visible in either modeling or sketch mode.
+    let Toolbar = Bar{
+        height: 40 spacing: 2
+        padding: Inset{left: 8 right: 8 top: 2 bottom: 2}
+    }
     let Sep = SolidView{
         width: 1 height: 20
         margin: Inset{left: 4 right: 4 top: 0 bottom: 0}
@@ -75,7 +78,21 @@ script_mod! {
         align: Align{y: 0.5}
     }
     let Swatch = Button{width: 22 height: 22 text: ""}
-    let ModeButton = Button{
+    let ToolbarButton = Button{
+        height: 34
+        flow: Down
+        spacing: 1
+        padding: Inset{left: 4 right: 4 top: 2 bottom: 2}
+        margin: Inset{}
+        icon_walk: Walk{width: 16 height: 16}
+        draw_icon.color: #x334763
+        draw_text.text_style.font_size: 9.5
+        draw_bg +: {
+            color_hover: #xdce6f2
+            color_down: #xa9c0dd
+        }
+    }
+    let ModeButton = ToolbarButton{
         animator +: {
             open: {
                 default: @off
@@ -83,22 +100,20 @@ script_mod! {
                     apply: {
                         draw_bg: {
                             color: theme.color_outset
-                            color_hover: theme.color_outset_hover
+                            color_hover: #xdce6f2
                             color_focus: theme.color_outset_focus
+                            border_color: theme.color_bevel
                         }
                     }
                 }
                 on: AnimatorState{
                     apply: {
-                        draw_bg: {color: #xc2d8f4 color_hover: #xb4cef0 color_focus: #xc2d8f4}
+                        draw_bg: {color: #xbcd4f3 color_hover: #xb4cef0 color_focus: #xbcd4f3 border_color: #x88a8cf}
                     }
                 }
             }
         }
     }
-
-    let ViewButton = Button{padding: theme.mspace_1{left: 3 right: 3}}
-    let ViewModeButton = ModeButton{padding: theme.mspace_1{left: 3 right: 3}}
 
     startup() do #(App::script_component(vm)){
         constraint_row: ButtonFlatter{width: Fill height: Fit align: Align{x: 0.0 y: 0.5}}
@@ -109,99 +124,98 @@ script_mod! {
                 pass.clear_color: #xeef0f4
                 body +: {
                     flow: Down
-                    Bar{
-                        spacing: 2
-                        new_doc := Button{text: "New"}
-                        open_doc := Button{text: "Open"}
-                        save_doc := Button{text: "Save"}
-                        save_as := Button{text: "Save As"}
-                        export_stl := Button{text: "Export STL"}
+                    Toolbar{
+                        new_doc := ToolbarButton{text: "New" draw_icon.svg: crate_resource("self:resources/icons/file.new.svg")}
+                        open_doc := ToolbarButton{text: "Open" draw_icon.svg: crate_resource("self:resources/icons/file.open.svg")}
+                        save_doc := ToolbarButton{text: "Save" draw_icon.svg: crate_resource("self:resources/icons/file.save.svg")}
+                        save_as := ToolbarButton{text: "Save As" draw_icon.svg: crate_resource("self:resources/icons/file.save_as.svg")}
+                        export_stl := ToolbarButton{text: "Export STL" draw_icon.svg: crate_resource("self:resources/icons/file.export_stl.svg")}
                         Sep{}
-                        undo := Button{text: "Undo"}
-                        redo := Button{text: "Redo"}
+                        undo := ToolbarButton{text: "Undo" draw_icon.svg: crate_resource("self:resources/icons/edit.undo.svg")}
+                        redo := ToolbarButton{text: "Redo" draw_icon.svg: crate_resource("self:resources/icons/edit.redo.svg")}
                         Sep{}
-                        tool_select := ModeButton{text: "Select"}
-                        tool_move := ModeButton{text: "Move"}
-                        tool_rotate := ModeButton{text: "Rotate"}
-                        tool_measure := ModeButton{text: "Measure"}
+                        tool_select := ModeButton{text: "Select" draw_icon.svg: crate_resource("self:resources/icons/tool.select.svg")}
+                        tool_move := ModeButton{text: "Move" draw_icon.svg: crate_resource("self:resources/icons/tool.move.svg")}
+                        tool_rotate := ModeButton{text: "Rotate" draw_icon.svg: crate_resource("self:resources/icons/tool.rotate.svg")}
+                        tool_measure := ModeButton{text: "Measure" draw_icon.svg: crate_resource("self:resources/icons/tool.measure.svg")}
                         Sep{}
-                        duplicate := Button{text: "Duplicate"}
-                        delete := Button{text: "Delete"}
+                        duplicate := ToolbarButton{text: "Duplicate" draw_icon.svg: crate_resource("self:resources/icons/edit.duplicate.svg")}
+                        delete := ToolbarButton{text: "Delete" draw_icon.svg: crate_resource("self:resources/icons/edit.delete.svg")}
                         Filler{}
-                        view_fit := ViewButton{text: "Fit"}
-                        view_front := ViewButton{text: "Front"}
-                        view_back := ViewButton{text: "Back"}
-                        view_top := ViewButton{text: "Top"}
-                        view_bottom := ViewButton{text: "Bottom"}
-                        view_right := ViewButton{text: "Right"}
-                        view_left := ViewButton{text: "Left"}
-                        view_iso := ViewButton{text: "Iso"}
-                        section_toggle := ViewModeButton{text: "Section"}
-                        display_shaded_edges := ViewModeButton{text: "Shaded Edges"}
-                        display_shaded := ViewModeButton{text: "Shaded"}
-                        display_wireframe := ViewModeButton{text: "Wireframe"}
+                        view_fit := ToolbarButton{text: "Fit" draw_icon.svg: crate_resource("self:resources/icons/view.fit.svg")}
+                        view_front := ToolbarButton{text: "Front" draw_icon.svg: crate_resource("self:resources/icons/view.standard.front.svg")}
+                        view_back := ToolbarButton{text: "Back" draw_icon.svg: crate_resource("self:resources/icons/view.standard.back.svg")}
+                        view_top := ToolbarButton{text: "Top" draw_icon.svg: crate_resource("self:resources/icons/view.standard.top.svg")}
+                        view_bottom := ToolbarButton{text: "Bottom" draw_icon.svg: crate_resource("self:resources/icons/view.standard.bottom.svg")}
+                        view_right := ToolbarButton{text: "Right" draw_icon.svg: crate_resource("self:resources/icons/view.standard.right.svg")}
+                        view_left := ToolbarButton{text: "Left" draw_icon.svg: crate_resource("self:resources/icons/view.standard.left.svg")}
+                        view_iso := ToolbarButton{text: "Iso" draw_icon.svg: crate_resource("self:resources/icons/view.standard.isometric.svg")}
+                        section_toggle := ModeButton{text: "Section" draw_icon.svg: crate_resource("self:resources/icons/view.section.svg")}
+                        display_shaded_edges := ModeButton{text: "Shaded Edges" draw_icon.svg: crate_resource("self:resources/icons/view.mode.shaded_edges.svg")}
+                        display_shaded := ModeButton{text: "Shaded" draw_icon.svg: crate_resource("self:resources/icons/view.mode.shaded.svg")}
+                        display_wireframe := ModeButton{text: "Wireframe" draw_icon.svg: crate_resource("self:resources/icons/view.mode.wireframe.svg")}
                     }
-                    feature_bar := SecondBar{
-                        add_box := Button{text: "Box"}
-                        add_cylinder := Button{text: "Cylinder"}
-                        add_sphere := Button{text: "Sphere"}
-                        add_cone := Button{text: "Cone"}
-                        add_torus := Button{text: "Torus"}
+                    feature_bar := Toolbar{
+                        add_box := ToolbarButton{text: "Box" draw_icon.svg: crate_resource("self:resources/icons/primitive.box.svg")}
+                        add_cylinder := ToolbarButton{text: "Cylinder" draw_icon.svg: crate_resource("self:resources/icons/primitive.cylinder.svg")}
+                        add_sphere := ToolbarButton{text: "Sphere" draw_icon.svg: crate_resource("self:resources/icons/primitive.sphere.svg")}
+                        add_cone := ToolbarButton{text: "Cone" draw_icon.svg: crate_resource("self:resources/icons/primitive.cone.svg")}
+                        add_torus := ToolbarButton{text: "Torus" draw_icon.svg: crate_resource("self:resources/icons/primitive.torus.svg")}
                         Sep{}
-                        sketch_front := Button{text: "Sketch Front"}
-                        sketch_top := Button{text: "Sketch Top"}
-                        sketch_right := Button{text: "Sketch Right"}
-                        sketch_on_face := Button{text: "Sketch on Face"}
-                        edit_sketch := Button{text: "Edit Sketch"}
+                        sketch_front := ToolbarButton{text: "Sketch Front" draw_icon.svg: crate_resource("self:resources/icons/sketch.front.svg")}
+                        sketch_top := ToolbarButton{text: "Sketch Top" draw_icon.svg: crate_resource("self:resources/icons/sketch.top.svg")}
+                        sketch_right := ToolbarButton{text: "Sketch Right" draw_icon.svg: crate_resource("self:resources/icons/sketch.right.svg")}
+                        sketch_on_face := ToolbarButton{text: "Sketch on Face" draw_icon.svg: crate_resource("self:resources/icons/sketch.on_face.svg")}
+                        edit_sketch := ToolbarButton{text: "Edit Sketch" draw_icon.svg: crate_resource("self:resources/icons/sketch.new.svg")}
                     }
-                    operation_bar := SecondBar{
-                        extrude := Button{text: "Extrude"}
-                        extrude_cut := Button{text: "Extrude Cut"}
-                        revolve := Button{text: "Revolve"}
-                        sweep := Button{text: "Sweep"}
-                        loft := Button{text: "Loft"}
+                    operation_bar := Toolbar{
+                        extrude := ToolbarButton{text: "Extrude" draw_icon.svg: crate_resource("self:resources/icons/feature.extrude.svg")}
+                        extrude_cut := ToolbarButton{text: "Extrude Cut" draw_icon.svg: crate_resource("self:resources/icons/feature.extrude_cut.svg")}
+                        revolve := ToolbarButton{text: "Revolve" draw_icon.svg: crate_resource("self:resources/icons/feature.revolve.svg")}
+                        sweep := ToolbarButton{text: "Sweep" draw_icon.svg: crate_resource("self:resources/icons/feature.sweep.svg")}
+                        loft := ToolbarButton{text: "Loft" draw_icon.svg: crate_resource("self:resources/icons/feature.loft.svg")}
                         Sep{}
-                        fillet := Button{text: "Fillet"}
-                        chamfer := Button{text: "Chamfer"}
-                        shell := Button{text: "Shell"}
-                        hole := Button{text: "Hole"}
-                        linear_pattern := Button{text: "Linear Pattern"}
-                        circular_pattern := Button{text: "Circular Pattern"}
-                        mirror := Button{text: "Mirror"}
+                        fillet := ToolbarButton{text: "Fillet" draw_icon.svg: crate_resource("self:resources/icons/feature.fillet.svg")}
+                        chamfer := ToolbarButton{text: "Chamfer" draw_icon.svg: crate_resource("self:resources/icons/feature.chamfer.svg")}
+                        shell := ToolbarButton{text: "Shell" draw_icon.svg: crate_resource("self:resources/icons/feature.shell.svg")}
+                        hole := ToolbarButton{text: "Hole" draw_icon.svg: crate_resource("self:resources/icons/feature.hole.svg")}
+                        linear_pattern := ToolbarButton{text: "Linear Pattern" draw_icon.svg: crate_resource("self:resources/icons/feature.linear_pattern.svg")}
+                        circular_pattern := ToolbarButton{text: "Circular Pattern" draw_icon.svg: crate_resource("self:resources/icons/feature.circular_pattern.svg")}
+                        mirror := ToolbarButton{text: "Mirror" draw_icon.svg: crate_resource("self:resources/icons/feature.mirror.svg")}
                         Sep{}
-                        combine_union := Button{text: "Union"}
-                        combine_cut := Button{text: "Cut"}
-                        combine_intersect := Button{text: "Intersect"}
+                        combine_union := ToolbarButton{text: "Union" draw_icon.svg: crate_resource("self:resources/icons/feature.union.svg")}
+                        combine_cut := ToolbarButton{text: "Cut" draw_icon.svg: crate_resource("self:resources/icons/feature.cut.svg")}
+                        combine_intersect := ToolbarButton{text: "Intersect" draw_icon.svg: crate_resource("self:resources/icons/feature.intersect.svg")}
                     }
-                    sketch_bar := SecondBar{
+                    sketch_bar := Toolbar{
                         visible: false
-                        sketch_line := ModeButton{text: "Line"}
-                        sketch_rectangle := ModeButton{text: "Rectangle"}
-                        sketch_circle := ModeButton{text: "Circle"}
-                        sketch_arc := ModeButton{text: "Arc"}
-                        sketch_centreline := ModeButton{text: "Centreline"}
-                        sketch_slot := ModeButton{text: "Slot"}
-                        sketch_path := ModeButton{text: "Path"}
-                        sketch_pick := ModeButton{text: "Pick"}
+                        sketch_line := ModeButton{text: "Line" draw_icon.svg: crate_resource("self:resources/icons/sketch.line.svg")}
+                        sketch_rectangle := ModeButton{text: "Rectangle" draw_icon.svg: crate_resource("self:resources/icons/sketch.rectangle.svg")}
+                        sketch_circle := ModeButton{text: "Circle" draw_icon.svg: crate_resource("self:resources/icons/sketch.circle.svg")}
+                        sketch_arc := ModeButton{text: "Arc" draw_icon.svg: crate_resource("self:resources/icons/sketch.arc.svg")}
+                        sketch_centreline := ModeButton{text: "Centreline" draw_icon.svg: crate_resource("self:resources/icons/sketch.construction.svg")}
+                        sketch_slot := ModeButton{text: "Slot" draw_icon.svg: crate_resource("self:resources/icons/sketch.slot.svg")}
+                        sketch_path := ModeButton{text: "Path" draw_icon.svg: crate_resource("self:resources/icons/sketch.chain.svg")}
+                        sketch_pick := ModeButton{text: "Pick" draw_icon.svg: crate_resource("self:resources/icons/sketch.pick.svg")}
                         Label{text: "Size"}
                         sketch_size := TextInput{width: 110 empty_text: "40 20 or 12.5"}
-                        finish_sketch := Button{text: "Finish Sketch"}
+                        finish_sketch := ToolbarButton{text: "Finish Sketch" draw_icon.svg: crate_resource("self:resources/icons/tool.accept.svg")}
                         sketch_marks := CheckBox{text: "Marks"}
                     }
-                    relation_bar := SecondBar{
+                    relation_bar := Toolbar{
                         visible: false
-                        sketch_horizontal := Button{text: "Horizontal"}
-                        sketch_vertical := Button{text: "Vertical"}
-                        sketch_coincident := Button{text: "Coincident"}
-                        sketch_parallel := Button{text: "Parallel"}
-                        sketch_perpendicular := Button{text: "Perpendicular"}
-                        sketch_tangent := Button{text: "Tangent"}
-                        sketch_equal := Button{text: "Equal"}
-                        sketch_fix := Button{text: "Fix"}
-                        sketch_dimension := Button{text: "Dimension"}
-                        sketch_fillet := Button{text: "Sketch Fillet"}
+                        sketch_horizontal := ToolbarButton{text: "Horizontal" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.horizontal.svg")}
+                        sketch_vertical := ToolbarButton{text: "Vertical" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.vertical.svg")}
+                        sketch_coincident := ToolbarButton{text: "Coincident" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.coincident.svg")}
+                        sketch_parallel := ToolbarButton{text: "Parallel" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.parallel.svg")}
+                        sketch_perpendicular := ToolbarButton{text: "Perpendicular" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.perpendicular.svg")}
+                        sketch_tangent := ToolbarButton{text: "Tangent" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.tangent.svg")}
+                        sketch_equal := ToolbarButton{text: "Equal" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.equal.svg")}
+                        sketch_fix := ToolbarButton{text: "Fix" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.fix.svg")}
+                        sketch_dimension := ToolbarButton{text: "Dimension" draw_icon.svg: crate_resource("self:resources/icons/sketch.dimension.svg")}
+                        sketch_fillet := ToolbarButton{text: "Sketch Fillet" draw_icon.svg: crate_resource("self:resources/icons/sketch.fillet.svg")}
                     }
-                    section_bar := SecondBar{
+                    section_bar := Toolbar{
                         visible: false
                         spacing: 6
                         Label{text: "Section Plane"}
@@ -210,7 +224,7 @@ script_mod! {
                         section_offset := TextInput{width: 90}
                         Label{text: "mm"}
                         section_flip := CheckBox{text: "Flip"}
-                        section_on_face := ModeButton{text: "On Face"}
+                        section_on_face := ModeButton{text: "On Face" draw_icon.svg: crate_resource("self:resources/icons/view.section_on_face.svg")}
                     }
                     Line{}
                     View{

@@ -83,6 +83,20 @@ fn hit(s: &State, at: Vec2d) -> Option<Part> {
     s.pointer_target(at).1.map(|h| h.part)
 }
 
+#[test]
+fn a_selected_body_cannot_start_a_ground_drag_at_the_horizon() {
+    let mut s = scene();
+    s.tool = Tool::Move;
+    s.selection = vec![1];
+    let at = window(&s, [0., 0., 10.]) - dvec2(0., 0.000_000_5);
+    let (o, d) = s.ray_at(at);
+    assert_eq!(s.pick(o, d).map(|(id, _)| id), Some(1));
+    assert!(matches!(s.drag_from_press(at, Some(1), None, false), Drag::None));
+
+    let above = window(&s, [0., 4., 10.]);
+    assert!(matches!(s.drag_from_press(above, Some(1), None, false), Drag::MovePlane { .. }));
+}
+
 fn click(s: &mut State, at: Vec2d) -> Vec<ViewportAction> {
     s.pointer_down(at, true, true, false);
     let mut actions = Vec::new();

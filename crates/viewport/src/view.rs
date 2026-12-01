@@ -969,6 +969,11 @@ impl State {
         if !self.face_only_picking && self.tool == Tool::Move && body.is_some_and(|id| self.selection.contains(&id)) {
             let (o, d) = self.ray_at(abs_start);
             if let Some((_, anchor)) = self.pick(o, d) {
+                // At the horizon the starting ray cannot locate a point on the drag plane.
+                // Starting anyway lets the first tilted ray move the body toward the eye.
+                if ray_plane(o, d, anchor, axis(1)).is_none() {
+                    return Drag::None;
+                }
                 return Drag::MovePlane { anchor };
             }
         }
