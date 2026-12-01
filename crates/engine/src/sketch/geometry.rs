@@ -185,6 +185,7 @@ impl super::Profile {
                 return Err(BuildError::new("Two sides of the outline overlap."));
             }
         }
+        if crate::exact::enabled() && self.edge_hole().is_some() { return Ok(()); }
         self.check_outline_overlap(&|| false)
     }
 }

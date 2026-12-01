@@ -1,7 +1,7 @@
 //! Document decisions for combinations and their display in the window.
 
 use super::{
-    mass_properties::BodyMeasures, measure_text, object_list::ObjectRow, show_number, view_mesh,
+    mass_properties::BodyMeasures, object_list::ObjectRow, show_number, view_mesh,
     BuiltBody, State,
 };
 use solid_engine::{Job, Mesh, Solid};
@@ -175,9 +175,6 @@ impl State {
         if self.bodies.get(&item.id).is_some_and(|body| !body.current) {
             return "updating...".into();
         }
-        if let Some(shape) = item.shape() {
-            return measure_text(shape);
-        }
         if let Kind::Sketch(s) = &item.kind {
             let profile = self.doc.profile_of(item.id).unwrap();
             let mesh = solid_engine::sketch_mesh(&profile, s.plane);
@@ -189,15 +186,15 @@ impl State {
             let n = s.outlines.len();
             return format!("{n} closed outline{}, area {area} mm2", if n == 1 { "" } else { "s" });
         }
-        if let Some(body) = self.bodies.get(&item.id) {
-            return BodyMeasures::from_mesh(&body.mesh).size_and_volume(self.doc.volume_of(item.id));
-        }
-        if let Some(measures) = self.nested_measures.get(&item.id) {
-            return measures.size_and_volume(self.doc.volume_of(item.id));
-        }
-        self.doc.volume_of(item.id)
-            .map(|volume| format!("Volume {} mm3", show_number(volume)))
-            .unwrap_or_else(|| "building".into())
+        let (measures, builds) = if self.doc.parent_of(item.id).is_some() {
+            (self.nested_measures.get(&item.id).copied(), &self.nested_builds)
+        } else {
+            (self.bodies.get(&item.id).map(|b| BodyMeasures::from_mesh(&b.mesh)), &self.root_builds)
+        };
+        let Some(m) = measures else { return "building".into() };
+        let mut line = m.size_and_volume(item.shape().is_some());
+        if builds.pending.contains(&item.id) { line.push_str(" (checking exact geometry)"); }
+        line
     }
 
     fn record_failure(&mut self, id: ItemId, error: solid_engine::BuildError) -> Option<String> {
@@ -218,7 +215,22 @@ impl State {
                 if let Some(old) = self.bodies.get_mut(&id).filter(|body| Arc::ptr_eq(&body.mesh, &mesh)) {
                     old.current = true;
                 } else {
-                    self.picks.retain(|p| p.body != id);
+                    if self.bodies.get(&id).is_some_and(|b| b.current) {
+                        self.picks.retain_mut(|p| {
+                            use solid_viewport::Part;
+                            if p.body != id { return true }
+                            let part = match p.part {
+                                Part::Face(_) => mesh.face_at(p.point, p.normal).map(Part::Face),
+                                Part::Edge(_) => mesh.edge_at(p.point).map(Part::Edge),
+                            };
+                            if let Some(part) = part {
+                                p.part = part;
+                                true
+                            } else {
+                                false
+                            }
+                        });
+                    } else { self.picks.retain(|p| p.body != id); }
                     self.bodies.insert(id, BuiltBody { current: true, view: Arc::new(view_mesh(&mesh)), mesh });
                 }
                 None
@@ -322,17 +334,35 @@ impl State {
 
 #[derive(Default)]
 pub(super) struct BuildList {
+    pub(super) finalized: std::collections::HashSet<ItemId>,
+    pub(super) pending: std::collections::HashSet<ItemId>,
     pub(super) revision: u64,
     pub(super) submitted: Option<Vec<(ItemId, Solid)>>,
 }
 
 impl BuildList {
+    pub(super) fn clear(&mut self) {
+        self.submitted = None;
+        self.pending.clear();
+        self.finalized.clear();
+    }
+
+    pub(super) fn mark_pending(&mut self, job: &Job, refines: bool) {
+        self.pending.clear();
+        if refines { self.pending.extend(job.bodies.iter().map(|(id,_)| *id)); }
+    }
+    pub(super) fn finish(&mut self, id: ItemId) {
+        self.pending.remove(&id);
+        self.finalized.insert(id);
+    }
+
     fn prepare(&mut self, bodies: Vec<(ItemId, Solid)>, mut invalidate: impl FnMut(ItemId)) -> Option<Job> {
         if self.submitted.as_ref() == Some(&bodies) {
             return None;
         }
         for old in self.submitted.iter().flatten() {
             if !bodies.contains(old) {
+                self.finalized.remove(&old.0);
                 invalidate(old.0);
             }
         }
@@ -522,7 +552,7 @@ mod tests {
         assert_eq!(s.position_heading(root), "Position (mm)");
         assert_eq!(s.position_heading(b), "Position in Intersect 1 (mm)");
         assert_eq!(build(&mut s, &mut engine), None);
-        assert_eq!(measure(&s), "40 x 20 x 30 mm, about 24000 mm3");
+        assert_eq!(measure(&s), "40 x 20 x 30 mm, volume 24000 mm3");
         s.doc.set_position(b, [90.0, 10.0, 0.0]);
         let job = s.next_job().unwrap();
         assert!(!s.bodies.contains_key(&root), "old mesh survived the edit");
@@ -539,7 +569,7 @@ mod tests {
         assert!(s.doc.undo());
         assert_eq!(build(&mut s, &mut engine), None);
         assert_eq!(s.tree_rows()[0].name, "Intersect 1");
-        assert_eq!(measure(&s), "40 x 20 x 30 mm, about 24000 mm3");
+        assert_eq!(measure(&s), "40 x 20 x 30 mm, volume 24000 mm3");
     }
 
     #[test]
@@ -556,7 +586,7 @@ mod tests {
         assert_eq!(s.next_job().unwrap().bodies, [(root, s.doc.solid_of(root).unwrap())]);
         s.accept_measure(ab, MeshEngine::new().build(&job.bodies[0].1));
         let item = s.doc.item(ab).unwrap();
-        assert_eq!(s.measure(item), "100 x 20 x 30 mm, about 48000 mm3");
+        assert_eq!(s.measure(item), "100 x 20 x 30 mm, volume 48000 mm3");
         assert_eq!(s.mass_note(item).as_deref(), Some("area 10400 mm2, centre (30, 10, 0)"));
         assert!(!s.bodies.contains_key(&ab));
     }

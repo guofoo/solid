@@ -11,12 +11,14 @@ use std::sync::Arc;
 
 struct Export {
     bodies: Vec<(Arc<Mesh>, [[f64; 4]; 3])>,
+    preview: bool,
 }
 
 pub(super) struct Stl {
     bytes: Vec<u8>,
     pub(super) bodies: usize,
     triangles: u32,
+    preview: bool,
 }
 
 pub(super) struct PendingExport {
@@ -37,7 +39,7 @@ impl Export {
                 solid_engine::placement_matrix(root.position, root.rotation),
             ));
         }
-        Ok(Self { bodies })
+        Ok(Self { bodies, preview: false })
     }
 
     fn encode(self) -> Result<Stl, String> {
@@ -52,6 +54,7 @@ impl Export {
         let triangles = u32::from_le_bytes(bytes[80..84].try_into().unwrap());
         Ok(Stl {
             bytes,
+            preview: self.preview,
             bodies: meshes.len(),
             triangles,
         })
@@ -72,7 +75,7 @@ impl Export {
 
 impl Stl {
     pub(super) fn body_count(&self) -> String {
-        format!("{} {}", self.bodies, if self.bodies == 1 { "body" } else { "bodies" })
+        format!("{} {}{}", self.bodies, if self.bodies == 1 { "body" } else { "bodies" }, if self.preview { " (using preview geometry)" } else { "" })
     }
 
     pub(super) fn write(&self, path: &Path, document: Option<&Path>, mode: WriteMode) -> Result<(), String> {
@@ -131,7 +134,7 @@ impl State {
     }
 
     fn export_snapshot(&self) -> Result<Export, String> {
-        Export::from_document(&self.doc, |root| {
+        let mut snapshot = Export::from_document(&self.doc, |root| {
             if let Some(error) = self.failures.get(&root.id) {
                 return Err(format!("{} could not be built: {error}", root.name));
             }
@@ -140,7 +143,9 @@ impl State {
                 .filter(|body| body.current)
                 .map(|body| body.mesh.clone())
                 .ok_or_else(|| format!("{} is still building", root.name))
-        })
+        })?;
+        snapshot.preview = self.doc.roots().iter().any(|r| r.visible && self.root_builds.pending.contains(&r.id));
+        Ok(snapshot)
     }
 }
 
@@ -267,6 +272,23 @@ mod tests {
         std::fs::remove_dir_all(dir).unwrap();
         assert!(result.unwrap_err().contains("Choose an STL output file"));
         assert!(intact);
+    }
+
+    #[test]
+    fn an_export_started_during_refinement_keeps_and_identifies_the_preview() {
+        let mut state = State::default();
+        let id = state.doc.add(ShapeKind::Cylinder);
+        let job = state.next_job().unwrap();
+        let solid = &job.bodies[0].1;
+        state.root_builds.mark_pending(&job, true);
+        state.accept_body(id, MeshEngine::mesh_only().build(solid));
+        let snapshot = state.export_snapshot().unwrap();
+        assert!(state.measure(state.doc.item(id).unwrap()).contains("checking exact geometry"));
+        state.accept_body(id, MeshEngine::new().build(solid));
+        state.root_builds.finish(id);
+        assert!(!state.measure(state.doc.item(id).unwrap()).contains("checking exact geometry"));
+        assert_eq!(snapshot.encode().unwrap().body_count(), "1 body (using preview geometry)");
+        assert_eq!(state.export_snapshot().unwrap().encode().unwrap().body_count(), "1 body");
     }
 
     #[test]

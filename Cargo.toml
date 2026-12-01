@@ -5,6 +5,7 @@
 
 [workspace]
 resolver = "2"
+exclude = ["vendor/csg_brep", "vendor/csg_brep_model"]
 members = ["crates/engine", "crates/model", "crates/viewport", "app", "tools/remote"]
 
 [workspace.package]
@@ -19,6 +20,7 @@ solid-viewport = { path = "crates/viewport" }
 
 # Makepad, by path into the checkout beside this repository (branch `work`).
 makepad-widgets = { path = "../mp/makepad/widgets", default-features = false, features = ["data"] }
+makepad-cpu-budget = { path = "../mp/makepad/libs/cpu_budget" }
 makepad-csg-graph = { path = "../mp/makepad/libs/csg/csg_graph" }
 makepad-csg-cad = { path = "../mp/makepad/libs/csg/csg_cad" }
 makepad-csg-mesh = { path = "../mp/makepad/libs/csg/csg_mesh" }

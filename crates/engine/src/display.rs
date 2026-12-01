@@ -20,6 +20,14 @@ pub(crate) fn display_mesh(source: &TriMesh) -> Result<Mesh, BuildError> {
 }
 
 pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMesh>) -> Result<Mesh, BuildError> {
+    display_vertices(source, native_box, false)
+}
+
+pub(crate) fn exact_vertices(source: &TriMesh) -> Result<Mesh, BuildError> {
+    display_vertices(source, None, true)
+}
+
+fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool) -> Result<Mesh, BuildError> {
     // Vertices at the same place become one, so faces that touch are neighbours even when the
     // kernel gave each its own copy of a corner.
     let mut ids: HashMap<[u64; 3], u32> = HashMap::new();
@@ -62,7 +70,7 @@ pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMes
     };
 
     for (i, corners) in origin.iter().zip(normals.chunks_exact_mut(3)) {
-        if source.tag(*i) == crate::topology::PLANAR {
+        if !exact && source.tag(*i) == crate::topology::PLANAR {
             let n = source.triangle_normal(*i);
             if n.is_finite() && n.length_sq() > 0.9 {
                 corners.fill([n.x, n.y, n.z]);
@@ -73,6 +81,8 @@ pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMes
     // One display vertex per (point, normal): a point on a crease is split, one in a smooth
     // region is shared.
     let mut mesh = Mesh {
+        exact,
+        tessellated_volume: None,
         positions: Vec::new(),
         normals: Vec::new(),
         indices: Vec::with_capacity(triangles.len() * 3),
@@ -123,6 +133,12 @@ pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMes
 
     mesh.lost_display_facets |= (0..3).any(|i| crate::stl::distorted(
         exact_max[i] - exact_min[i], f64::from(mesh.max[i]) - f64::from(mesh.min[i])));
+
+    if exact {
+        mesh.tessellated_volume = Some(mass_properties(&points, &triangles).0);
+        mesh.face_of = origin.iter().map(|&i| source.tags[i]).collect();
+        return Ok(mesh);
+    }
 
     let mut sharp = HashSet::new();
     for chain in sharp_chains(source, native_box.is_some()) {
@@ -277,4 +293,32 @@ pub(crate) fn unit(v: V) -> Option<V> {
     let v = [v[0] / largest, v[1] / largest, v[2] / largest];
     let length = dot(v, v).sqrt();
     Some([v[0] / length, v[1] / length, v[2] / length])
+}
+
+impl Mesh {
+    /// Resolve a local pick when the display tessellation of the same body changes.
+    pub fn face_at(&self, point: crate::P3, normal: crate::P3) -> Option<u32> {
+        self.indices.chunks_exact(3).zip(&self.face_of).map(|(tri, &face)| {
+            let [a, b, c] = [tri[0], tri[1], tri[2]].map(|i| self.positions[i as usize].map(f64::from));
+            let nearest = makepad_csg_brep_model::query::on_triangle(point, a, b, c);
+            let d = sub(nearest, point);
+            let alignment = self.face_info[face as usize].normal.map_or(0., |n| dot(n, normal));
+            (dot(d, d), alignment, face)
+        }).min_by(|a, b| a.0.total_cmp(&b.0).then_with(|| b.1.total_cmp(&a.1)))
+            .map(|(_, _, face)| face)
+    }
+
+    pub fn edge_at(&self, point: crate::P3) -> Option<u32> {
+        let (distance2, edge) = self.edges.iter().zip(&self.edge_of).map(|(ends, &id)| {
+            let [a, b] = ends.map(|p| p.map(f64::from));
+            let nearest = makepad_csg_brep_model::query::on_segment(point, a, b);
+            let d = sub(nearest, point);
+            (dot(d, d), id)
+        }).min_by(|a, b| a.0.total_cmp(&b.0))?;
+        // The preview samples circles at five degrees. Allow its chord error and the
+        // trim tessellation's 0.05 mm chord when matching a point across that swap.
+        let span = (0..3).map(|i| f64::from(self.max[i]) - f64::from(self.min[i])).fold(0., f64::max);
+        let tolerance = 0.05 + span * (1. - 2.5_f64.to_radians().cos());
+        (distance2 <= tolerance * tolerance).then_some(edge)
+    }
 }

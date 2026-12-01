@@ -160,7 +160,7 @@ impl Outline {
         others.next().is_some_and(|second| others.any(|p| p != second))
     }
 
-    fn shape(&self) -> Result<cad::Shape, BuildError> {
+    pub(crate) fn shape(&self) -> Result<cad::Shape, BuildError> {
         if !self.finite() {
             return Err(BuildError::new(INVALID_SKETCH_NUMBER));
         }
@@ -469,6 +469,7 @@ impl Boundary {
 impl Profile {
     /// Describe the boundary contact that prevents these closed outlines from building.
     pub fn overlap_reason(&self) -> Option<&'static str> {
+        if crate::exact::enabled() && self.edge_hole().is_some() { return None; }
         let Ok(simple) = self.simple_outlines(&|| false) else { return Some("The outline crosses itself"); };
         if let Some(issue) = simple.contact_issue(&|| false).expect("no cancellation") {
             Some(issue.label())

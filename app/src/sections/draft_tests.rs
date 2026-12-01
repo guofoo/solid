@@ -60,7 +60,7 @@ fn a_draft_edit_uses_degrees_preserves_height_and_both_sides_and_undo_restores_t
         }
     ));
     assert_eq!(s.doc.volume_of(id), None);
-    let mesh = MeshEngine::new().build(&s.doc.solid_of(id).unwrap()).unwrap();
+    let mesh = MeshEngine::mesh_only().build(&s.doc.solid_of(id).unwrap()).unwrap();
     s.accept_body(id, Ok(mesh));
     assert!(s.measure(s.doc.item(id).unwrap()).contains("about 5240 mm3"));
     assert!(s.doc.undo());
@@ -97,4 +97,17 @@ fn a_draft_that_collapses_keeps_the_last_good_mesh_marks_failure_and_rebuilds_on
     s.accept_body(id, MeshEngine::new().build(&job.bodies[0].1));
     assert_eq!(s.tree_rows()[0].name, "Extrude 1");
     assert!(s.bodies[&id].current);
+}
+
+#[test]
+fn the_properties_panel_shows_the_exact_volume_of_the_drafted_boss() {
+    let (mut s,id)=boss();
+    s.doc.set_extrude(id,20.,true);
+    apply_field(&mut s.doc,id,Field::Size(1),"5");
+    let mesh=MeshEngine::new().build(&s.doc.solid_of(id).unwrap()).unwrap();
+    let t=10.-20.*5_f64.to_radians().tan();
+    let v=std::f64::consts::PI*20.*(100.+10.*t+t*t)/3.;
+    assert!(mesh.exact && (mesh.volume-v).abs()<1e-4);
+    s.accept_body(id,Ok(mesh));
+    assert!(s.measure(s.doc.item(id).unwrap()).contains(&format!("volume {} mm3",show_number(v))));
 }

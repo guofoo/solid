@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-01): v0.13 is the latest** (tags `v0.1` to `v0.5`, `v0.7` to `v0.13`, with fix releases `v0.1.1`, `v0.4.1`, `v0.7.1`, `v0.10.1` to `v0.10.6` and `v0.12.1`). v0.6 "Exact" is in work: the owner approved the restored kernel.
+**Status (2026-12-01): v0.6 "Exact" is the newest release.** It was tagged after `v0.13`, because it waited for the kernel decision. Tags: `v0.1` to `v0.13`, with fix releases `v0.1.1`, `v0.4.1`, `v0.7.1`, `v0.10.1` to `v0.10.6` and `v0.12.1`.
 
 ## What it does today
 
@@ -30,8 +30,11 @@ A SolidWorks-class 3D CAD application, written in Rust on the
 - **Files**: undo and redo, save and open (every older file version still opens), STL export.
 - **Toolbar**: every command has an icon over its name.
 
-Geometry is built from triangle meshes for now: curved faces are facets, fine on screen and
-for STL. An exact kernel and STEP are the open decision of v0.6 (`docs/DECISIONS.md`).
+Geometry is exact since v0.6: bodies are built by a B-rep kernel, so a cylinder's volume reads
+π·r²·h to three decimals and a rounded edge is one true face. After an edit a quick preview
+built from triangles shows first, and the exact body replaces it a moment later (the measure
+line says so in between). Some shapes still come from the triangle engine alone; the v0.6
+entry in `CHANGELOG.md` lists them. STEP export is a later version.
 
 ## Try it
 
@@ -57,7 +60,7 @@ Five minutes, no script:
    length in **Value** in the panel on the right and press Return, **Finish Sketch**: the body
    follows. (The fillet of step 3 may land on a different edge after this: a feature remembers
    the edge you picked as a point on it, and a large change below can put another edge nearest
-   that point. Lasting edge names come with the exact kernel, v0.6.)
+   that point. Lasting edge names are the next step, now that the exact kernel is in.)
 5. **Section** to look inside, and drag the arrow to move the cut. **Measure**, then click two
    points on the model: the status bar gives the distance, the distance from the first point
    to the second face, and for two parallel faces the gap between them.
@@ -71,7 +74,7 @@ against numbers worked out by hand. Together they are the regression net:
 
 ```sh
 cargo build --release --offline -p solid -p solid-remote-client
-for d in demos/*.sh; do "$d" || break; done   # about three minutes; prints PASS or the failed step
+for d in demos/*.sh; do "$d" || break; done   # about five minutes; prints PASS or the failed step
 cargo test --release --offline                # the unit tests
 ```
 

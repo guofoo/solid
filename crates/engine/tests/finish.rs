@@ -29,6 +29,8 @@ fn pick(point: P3, normal: P3) -> FacePick {
 fn near(a: f64, b: f64, tol: f64) {
     assert!((a - b).abs() <= tol, "{a} expected {b} within {tol}");
 }
+fn mesh_only(s: &Solid) -> std::sync::Arc<Mesh> { MeshEngine::mesh_only().build(s).unwrap() }
+
 fn build(s: &Solid) -> std::sync::Arc<Mesh> {
     MeshEngine::new().build(s).unwrap()
 }
@@ -375,7 +377,7 @@ fn rounding_a_top_edge_leaves_two_flat_faces_and_the_round_between_them() {
 
 #[test]
 fn rounding_all_box_edges_keeps_all_six_flat_faces() {
-    let m = build(&fillet(block(), 2., vec![]));
+    let m = mesh_only(&fillet(block(), 2., vec![]));
     let flat: Vec<_> = m.face_info.iter().filter_map(|f| f.normal).collect();
     assert_eq!(
         flat.len(),
@@ -698,7 +700,7 @@ fn very_small_and_near_limit_box_rounds_keep_their_six_flats_and_no_corner_seams
             position: [4., -8., 12.],
             rotation: [35., 53., 10.],
         };
-        let mut engine = MeshEngine::new();
+        let mut engine = MeshEngine::mesh_only();
         let m = engine.build(&rounded).unwrap();
         assert!(m.edges.is_empty(), "corner seam at radius {radius}");
         assert_eq!(m.face_info.len(), 7);

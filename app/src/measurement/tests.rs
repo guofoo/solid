@@ -337,7 +337,7 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
             }
             _ => vec![base],
         };
-        app.s.worker = Some(build_worker());
+        app.s.worker = Some(display_worker());
         app.document_changed(&mut cx);
         app.command(&mut cx, Command::Section);
         app.command(&mut cx, command);

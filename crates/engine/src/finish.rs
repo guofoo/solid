@@ -38,6 +38,28 @@ pub(super) fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<P3, BuildError>
     Ok(std::array::from_fn(|i| p[i] + distance * n[i]))
 }
 
+/// A resize can move the seed plane. Carry its shift through the rigid copies.
+pub(super) fn seed_shift(input: &TriMesh, seed: FacePick) -> Result<f64, BuildError> {
+    let n = normal(seed)?;
+    Ok(dot(sub(hole_start(input, seed.point, n)?, seed.point), n))
+}
+
+pub(super) fn drill_entry(input: &TriMesh, at: FacePick, shift: Option<f64>, index: usize) -> Result<(P3, P3), BuildError> {
+    let n = normal(at)?;
+    let entry = std::array::from_fn(|i| at.point[i] + shift.unwrap_or(0.) * n[i]);
+    let start = hole_start(input, entry, n).map_err(|e| {
+        if shift.is_some() { BuildError::new(format!("Hole copy {}: {}", index + 1, e.message)) } else { e }
+    })?;
+    if shift.is_some() {
+        let gap = dot(sub(start, entry), n).abs();
+        let magnitude = entry.iter().map(|v| v.abs()).fold(1., f64::max);
+        if gap > 1e-8 + 32. * f64::EPSILON * magnitude {
+            return Err(BuildError::new(format!("Hole copy {}: its entry is off the body.", index + 1)));
+        }
+    }
+    Ok((start, n))
+}
+
 pub(super) fn outer_face(mesh: &TriMesh, p: P3, n: P3) -> Result<(usize, FacePick), BuildError> {
     let h = dot(p, n);
     let hi = mesh.vertices.iter().map(|v| dot([v.x, v.y, v.z], n)).fold(f64::NEG_INFINITY, f64::max);
