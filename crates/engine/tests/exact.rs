@@ -873,3 +873,25 @@ fn exact_history_depth_and_pattern_count_include_their_last_supported_value() {
         assert_eq!(engine.build(&solid).unwrap().exact, count==8);
     }
 }
+
+#[test]
+fn a_circle_crossing_either_way_fills_and_extrudes_the_same_notch() {
+    for x in [4.,5.,6.] {
+        let profile = Profile { outlines: vec![
+            Outline::Rect { center: [0.;2], size: [10.;2] },
+            Outline::Circle { center: [x,0.], radius: 2. },
+        ] };
+        let offset: f64 = x-5.;
+        let area = 100. - 4.*(offset/2.).acos() + offset*(4.-offset*offset).sqrt();
+        let sketch = sketch_mesh(&profile, Plane::Xy).unwrap();
+        assert!((sketch.area-area).abs()<1e-7, "x {x}: {}", sketch.area);
+        let fill: f64 = sketch.fill_indices.chunks_exact(3).map(|t| {
+            let [a,b,c] = [t[0],t[1],t[2]].map(|i| sketch.fill_positions[i as usize].map(f64::from));
+            ((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2.
+        }).sum();
+        assert!((fill-area).abs()<0.05, "drawn area {fill}");
+        let solid = Solid::Extrude { profile, plane: Plane::Xy, height: 3., both: false };
+        let body = MeshEngine::new().build(&solid).unwrap();
+        assert!(body.exact && (body.volume - 3.*area).abs()<1e-5);
+    }
+}

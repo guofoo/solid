@@ -519,10 +519,14 @@ impl crate::Profile {
             return None;
         };
         let [lo, hi] = rectangle_bounds(plate)?;
+        if (0..2).any(|i| !(lo[i] < hi[i] && center[i].is_finite())) { return None; }
         let clearance = (0..2)
             .map(|i| (center[i] - lo[i]).min(hi[i] - center[i]))
             .fold(f64::INFINITY, f64::min);
-        (clearance >= 0. && clearance < *radius && radius.is_finite() && *radius > 0.)
+        let nearest = std::array::from_fn::<_, 2, _>(|i| center[i] - center[i].clamp(lo[i], hi[i]));
+        let far = std::array::from_fn::<_, 2, _>(|i| (center[i]-lo[i]).abs().max((hi[i]-center[i]).abs()));
+        (clearance < *radius && nearest[0].hypot(nearest[1]) < *radius
+            && far[0].hypot(far[1]) > *radius && radius.is_finite())
             .then_some((plate, circle))
     }
 }

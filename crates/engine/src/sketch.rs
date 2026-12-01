@@ -512,14 +512,16 @@ impl Profile {
 /// Material immediately below and above this profile. The matrix maps body mesh
 /// coordinates to sketch (u, v, signed height), including both placements.
 pub fn material_sides(mesh: &crate::Mesh, to_plane: [[f64; 4]; 3], profile: &Profile) -> Option<[bool; 2]> {
-    let regions = profile.sketch().ok()?.regions(&tolerance()).ok()?;
     let triangles = |regions: &[cad::Region]| -> Vec<[P2; 3]> {
         regions.iter().flat_map(|r| {
             let (points, indices) = r.triangulate();
             indices.into_iter().map(move |tri| tri.map(|i| points[i as usize]))
         }).collect()
     };
-    let profile = triangles(&regions);
+    let profile = match notch::notch(profile) {
+        Some(notch) => notch.triangles,
+        None => triangles(&profile.sketch().ok()?.regions(&tolerance()).ok()?),
+    };
     let mut local = makepad_csg_mesh::TriMesh::new();
     let mut step: f64 = 1e-4;
     // Project the f32 uncertainty of each body coordinate onto the plane normal.
@@ -606,6 +608,14 @@ pub fn sketch_mesh(profile: &Profile, plane: Plane) -> Result<SketchMesh, BuildE
             }
         }
     }
+    if !retraced && crate::exact::enabled() {
+        if let Some(notch) = notch::notch(profile) {
+            mesh.area = notch.area;
+            mesh.fill_positions = notch.triangles.into_iter().flatten().map(world).collect();
+            mesh.fill_indices = (0..mesh.fill_positions.len() as u32).collect();
+            return Ok(mesh);
+        }
+    }
     if retraced || issue.is_some() {
         return Ok(mesh); // Keep the editable lines, without displaying a fictitious filled area.
     }
@@ -667,6 +677,7 @@ fn unfinished_lines(outline: &Outline) -> Vec<[P2; 2]> {
 mod angle;
 mod contact;
 mod geometry;
+mod notch;
 mod revolve;
 mod solver;
 pub use geometry::*;
