@@ -25,9 +25,9 @@ impl BodyMeasures {
         }
     }
 
-    pub(super) fn size_and_volume(self, primitive: bool) -> String {
+    pub(super) fn size_and_volume(self) -> String {
         let [x, y, z] = self.size.map(show_number);
-        if self.exact || primitive {
+        if self.exact {
             format!("{x} x {y} x {z} mm, volume {} mm3", show_number(self.volume))
         } else {
             format!("{x} x {y} x {z} mm, about {} mm3", show_number(self.volume.round()))
@@ -37,7 +37,11 @@ impl BodyMeasures {
     fn area_and_centre(self, world: &M34) -> String {
         let area = show_number(if self.exact {self.area} else {self.area.round()});
         let [x, y, z] = apply(world, self.centre).map(show_number);
-        format!("area {area} mm2, centre ({x}, {y}, {z})")
+        if self.exact {
+            format!("area {area} mm2, centre ({x}, {y}, {z})")
+        } else {
+            format!("about {area} mm2, centre ({x}, {y}, {z}) (approximate)")
+        }
     }
 }
 
@@ -244,9 +248,20 @@ fn the_size_readout_preserves_fractional_millimetres_on_large_parts_and_every_ax
     let mut engine = MeshEngine::new();
     let large = engine.build(&Solid::Box { size: [99999.999, 8., 12.] }).unwrap();
     assert!(large.exact);
-    let line = BodyMeasures::from_mesh(&large).size_and_volume(true);
+    let line = BodyMeasures::from_mesh(&large).size_and_volume();
     assert!(line.starts_with("99999.999 x 8 x 12 mm"), "{line}");
     let tiny = engine.build(&Solid::Sphere { radius: 0.0008 }).unwrap();
-    let line = BodyMeasures::from_mesh(&tiny).size_and_volume(true);
+    let line = BodyMeasures::from_mesh(&tiny).size_and_volume();
     assert!(line.starts_with("0.002 x 0.002 x 0.002 mm"), "{line}");
+}
+
+#[cfg(test)]
+#[test]
+fn fallback_primitive_properties_label_triangle_estimates() {
+    use solid_engine::{Engine, MeshEngine, Solid};
+    let body = MeshEngine::new().build(&Solid::Cylinder { radius: 100001., top_radius: 100001., height: 1. }).unwrap();
+    assert!(!body.exact);
+    let m = BodyMeasures::from_mesh(&body);
+    assert!(m.size_and_volume().contains("about 31376694914 mm3"));
+    assert!(m.area_and_centre(&solid_viewport::math::IDENTITY).contains("about"));
 }

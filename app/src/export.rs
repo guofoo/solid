@@ -197,18 +197,22 @@ fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String>
     check_destination(&output, Some(&document))?;
     let doc = Document::open(&document)?;
     let mut engine = MeshEngine::new();
+    let mut fallback = Vec::new();
     let snapshot = Export::from_document(&doc, |root| {
         let solid = doc
             .solid_of(root.id)
             .ok_or_else(|| format!("{} has no solid", root.name))?;
-        engine
-            .build(&solid)
-            .map_err(|e| format!("{} could not be built: {e}", root.name))
+        let mesh = engine.build(&solid).map_err(|e| format!("{} could not be built: {e}", root.name))?;
+        if !mesh.exact { fallback.push(root.name.clone()); }
+        Ok(mesh)
     })?;
     let stl = snapshot.encode()?;
     stl.write(&output, Some(&document), WriteMode::Replace)?;
+    let provenance = if fallback.is_empty() { String::new() } else {
+        format!(" (mesh fallback for {}; these surfaces may be coarser than 0.05 mm)", fallback.join(", "))
+    };
     Ok(format!(
-        "Exported {}, {} triangles to {}",
+        "Exported {}, {} triangles to {}{provenance}",
         stl.body_count(),
         stl.triangles,
         output.display()
