@@ -126,6 +126,9 @@ sketch and kernel crates. Its look is the model for this one.
 - Picking: a ray cast against the body meshes on the CPU. Handles are picked by distance on screen.
 - The view never changes the document. It reports `Pick`, `DragBegin`, `MoveBy`, `RotateBy`,
   `DragEnd` and keys; the app applies them.
+- A section plane, the display mode and a measurement are ways of looking: they live in the
+  app and the view, are not saved and not part of undo, and never change the document. The cut
+  is closed by triangulating each body's intersection with the plane.
 - Depth: the projection is the OpenGL one, and on Metal nothing nearer than about twice the near
   distance is drawn. `camera.rs` (`clip_planes`) says how the handles stay visible.
 

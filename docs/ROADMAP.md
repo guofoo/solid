@@ -3,9 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-01): v0.1 to v0.5, v0.7 and v0.8 are done and tagged. v0.9 "Look inside" and
-v0.10 "Sweep, loft and draft" are being built. v0.6 "Exact" waits for the owner's kernel
-decision. The owner asked the architect to pick the order from here (decision N-018).**
+**Status (2026-12-01): v0.1 to v0.5 and v0.7 to v0.9 are done and tagged. v0.10 "Sweep, loft and
+draft" is being built. v0.6 "Exact" waits for the owner's kernel decision. The owner asked the
+architect to pick the order from here (decision N-018).**
 
 ## How this roadmap works
 
@@ -144,19 +144,23 @@ Demo script: a 60 by 40 plate drawn with Line, two corners rounded, a slot, dime
 fully constrained, extruded; a dimension changed and the body following; half a profile and a
 centreline revolved into a ring.
 
-## Next
-
 ### v0.9 "Look inside"
 
-Timebox: 1 day. Started on 2026-12-01.
+Timebox: 1 day. Done on 2026-12-01. `demos/v0.9.sh` plays the demo below and checks it,
+including the cut's cap colour on the frame.
 
-- Section view: cut everything by a plane and look at the cut.
+- Section: cut every body by a plane (Front, Top or Right, with an offset and a flip) and look
+  at the cut, which is closed with an outlined cap. A way of looking: it changes nothing in
+  the document.
 - Display modes: shaded with edges, shaded, wireframe.
-- Measure: the distance between two picked points, edges or faces; the angle between two faces.
-- Surface area and centre of mass beside the volume.
+- Measure: the distance between two picked points with its parts along X, Y and Z; for two
+  flat faces the angle between them and, when parallel, the gap.
+- Surface area and centre of mass under the volume.
 
-Demo script: cut the shelled box and the bracket with its pocket and hole by a section plane;
-switch to wireframe and back; measure the pocket's depth and the wall's thickness.
+Demo script: the shelled box and the bracket with its pocket and hole cut by a section plane;
+wireframe and back; the pocket's depth and the shell's wall thickness measured.
+
+## Next
 
 ### v0.10 "Sweep, loft and draft"
 
