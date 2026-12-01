@@ -844,3 +844,29 @@ fn a_new_body_clears_every_tool_in_a_nested_feature_union() {
     let next = doc.add(ShapeKind::Box);
     assert_eq!(doc.item(next).unwrap().position[0], right + 40.);
 }
+
+#[test]
+fn linear_and_circular_patterns_repeat_both_bores_of_a_feature_mirror_after_reopen() {
+    for pattern in [linear(Axis::Z, 6., 2), PatternKind::Circular {
+        axis: Axis::Y, center: [0.; 3], angle: 90., count: 2,
+    }] {
+        let mut d = Document::new();
+        let stock = add_box(&mut d, [40., 8., 40.], [0.; 3]);
+        let hole = d.hole(stock, 2., Some(3.), solid_engine::FacePick {
+            point: [-8., 4., 2.], normal: [0., 1., 0.],
+        }).unwrap();
+        let mirror = d.mirror_with_mode(hole, Plane3::Yz, 0., true, false).unwrap();
+        let row = d.pattern(mirror, pattern).unwrap();
+        assert_eq!(d.item(row).unwrap().kind.whole_body(), Some(false));
+        let file = d.to_json();
+        assert!(file.contains(r#""version": 12"#));
+        let mut opened = Document::from_json(&file).unwrap();
+        let volume = mesh(&opened, stock).volume;
+        let bore = volume - mesh(&opened, hole).volume;
+        near(volume - mesh(&opened, row).volume, 4. * bore, 1e-6);
+        assert!(opened.set_whole_body(mirror, true));
+        assert!(MeshEngine::new().build(&opened.solid_of(row).unwrap()).is_err());
+        assert!(opened.undo());
+        assert_eq!(opened.solid_of(row), d.solid_of(row));
+    }
+}
