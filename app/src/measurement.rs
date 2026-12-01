@@ -36,6 +36,7 @@ impl PlaneAt {
 
 #[derive(Debug)]
 pub(super) struct Endpoint {
+    revision: u64,
     point: P3,
     face: Option<PlaneAt>,
     edge: Option<String>,
@@ -155,6 +156,7 @@ impl State {
         let (item, mesh) = self.pickable_body(hit.body)?;
         let matrix = solid_engine::placement_matrix(item.position, item.rotation);
         let mut point = Endpoint {
+            revision: self.doc.revision(),
             point: apply(&matrix, hit.point),
             face: None,
             edge: None,
@@ -190,6 +192,15 @@ impl State {
 
     pub(super) fn clear_measurement(&mut self) {
         self.measurement = Measurement::Empty;
+    }
+
+    pub(super) fn take_stale_measurement(&mut self) -> Option<Measurement> {
+        let first = match &self.measurement {
+            Measurement::Empty => return None,
+            Measurement::One(p) | Measurement::Two(p, _) => p,
+        };
+        (first.revision != self.doc.revision() || self.editor.is_some())
+            .then(|| std::mem::take(&mut self.measurement))
     }
 }
 

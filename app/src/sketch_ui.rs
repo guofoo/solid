@@ -249,6 +249,7 @@ impl App {
             Effect::Preview => {
                 let status = e.drawing.status();
                 self.status(cx, &status);
+                self.refresh_title(cx);
                 self.show_preview(cx);
                 self.sync_sketch_tools(cx);
                 self.update_snap_points(cx);
@@ -256,6 +257,7 @@ impl App {
             }
             Effect::Say(message) => {
                 self.status(cx, &message);
+                self.refresh_title(cx);
                 self.show_preview(cx);
                 self.sync_sketch_tools(cx);
                 self.update_snap_points(cx);

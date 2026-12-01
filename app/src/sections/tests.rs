@@ -529,7 +529,12 @@ fn a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_select
         let root = app.s.doc.parent_of(a).unwrap();
         assert_eq!(app.s.selection, [root]);
         assert_eq!(app.s.doc.item(root).unwrap().name, format!("{command:?} 1"));
-        assert_eq!(app.ui.label(&cx, ids!(status)).text(), readout);
+        assert!(app.s.measurement.overlay().is_none());
+        let status = match command {
+            Sections::Sweep => "Sweep 1: Base section along Sketch 2",
+            Sections::Loft => "Loft 1: 2 sections: Base section, Sketch 2",
+        };
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), status);
     }
 }
 

@@ -236,3 +236,49 @@ fn line_and_path_report_the_length_from_the_last_corner_to_the_pointer() {
         assert_eq!(d.status(), "Segment 5 mm, 2 corners");
     }
 }
+
+#[test]
+fn save_in_a_sketch_keeps_complete_paths_and_guards_an_unfinished_outline() {
+    use crate::{Command, Discard, SketchCommand};
+    use makepad_widgets::*;
+
+    for tool in [SketchTool::Path, SketchTool::Line] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.command(&mut cx, Command::Sketch(SketchCommand::New(solid_engine::Plane::Xy)));
+        app.command(&mut cx, Command::Sketch(SketchCommand::Tool(tool)));
+        let id = app.s.selection[0];
+        let click = |app: &mut crate::App, cx: &mut Cx, point| {
+            let effect = app.s.editor.as_mut().unwrap().drawing.click(point, 0.1);
+            app.drawing_effect(cx, effect);
+        };
+        for p in [[0., 0.], [20., 0.], [20., 30.]] { click(&mut app, &mut cx, p); }
+        let path = std::env::temp_dir().join(format!("solid-active-{tool:?}-{}.solid", std::process::id()));
+        app.s.path = Some(path.clone());
+        assert!(app.command(&mut cx, Command::Save));
+        crate::tests::wait_for_file(&mut cx, &mut app);
+        let saved = solid_model::Document::open(&path).unwrap();
+        let window = app.ui.window(&cx, ids!(main_window)).window_id().unwrap();
+        assert_eq!(app.s.editor.as_ref().unwrap().id, id);
+        if tool == SketchTool::Path {
+            assert_eq!(saved.sketch_paths(id), [vec![1, 2]]);
+            assert!(!cx.windows[window].create_title.contains(" *"));
+            assert!(app.command(&mut cx, Command::Discard(Discard::Close)));
+        } else {
+            assert!(saved.profile_of(id).unwrap().outlines.is_empty());
+            assert!(app.ui.label(&cx, ids!(status)).text().contains("unfinished outline was not saved"));
+            assert!(cx.windows[window].create_title.contains(" *"));
+            assert!(!app.command(&mut cx, Command::Discard(Discard::Close)));
+            click(&mut app, &mut cx, [0., 0.]);
+            assert!(!app.command(&mut cx, Command::Discard(Discard::Close)));
+            app.command(&mut cx, Command::Save);
+            crate::tests::wait_for_file(&mut cx, &mut app);
+            assert_eq!(solid_model::Document::open(&path).unwrap().profile_of(id).unwrap().outlines.len(), 1);
+            click(&mut app, &mut cx, [40., 0.]);
+            assert!(cx.windows[window].create_title.contains(" *"));
+            app.sketch_key(&mut cx, KeyCode::Escape, false);
+            assert!(!cx.windows[window].create_title.contains(" *"));
+            assert!(app.command(&mut cx, Command::Discard(Discard::Close)));
+        }
+        std::fs::remove_file(path).unwrap();
+    }
+}
