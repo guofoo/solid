@@ -505,6 +505,29 @@ fn solved_points_and_curves_get_defined_active_and_picked_ink_without_losing_the
 }
 
 #[test]
+fn each_driving_dimension_adds_witnesses_or_arrowheads_without_adding_pickable_labels() {
+    let (mut s, id) = rectangle();
+    s.doc.sketch_add(id, Outline::Circle { center: [15., 15.], radius: 5. }).unwrap();
+    let sk = features::sketch(&s.doc, id).unwrap();
+    let mut g = s.doc.sketch_geometry(id).unwrap();
+    for (constraint, min_segments) in [
+        (Constraint::Length(1, 60.), 7),
+        (Constraint::Distance(1, 3, 72.111), 7),
+        (Constraint::DistanceToLine(5, 4, 15.), 7),
+        (Constraint::Radius(5, 5.), 4),
+        (Constraint::Angle(1, 2, 90.), 8),
+    ] {
+        g.constraints = vec![(1, constraint)];
+        let scene = display::compose(id, sk, &g, &s.doc.sketch_state(id).unwrap(), &[],
+            solid_viewport::math::IDENTITY, false);
+        assert_eq!(scene.labels.len(), 1);
+        let count: usize = scene.pieces.iter().filter(|s| s.look == solid_viewport::SketchLook::Guide)
+            .map(|s| s.lines.len()).sum();
+        assert!(count >= min_segments, "{constraint:?} only drew {count} segments");
+    }
+}
+
+#[test]
 fn dimension_labels_follow_the_length_radius_angle_and_distances_in_the_placed_plane() {
     use Constraint::*;
     let (mut s, id) = rectangle();
@@ -545,10 +568,15 @@ fn dimension_labels_follow_the_length_radius_angle_and_distances_in_the_placed_p
         .filter(|s| s.look == solid_viewport::SketchLook::Guide)
         .flat_map(|s| s.lines.iter().copied())
         .collect();
-    assert_eq!(
-        guides,
-        [[[0., 0., 0.], [60., 40., 0.]], [[15., 15., 0.], [0., 15., 0.]]]
-    );
+    // Each linear dimension keeps its two measured points as the witness starts.
+    // Length and radius each contribute their own strokes before the distances.
+    assert_eq!([guides[11][0], guides[12][0]], [[0., 0., 0.], [60., 40., 0.]]);
+    assert_eq!([guides[18][0], guides[19][0]], [[15., 15., 0.], [0., 15., 0.]]);
+    for at in [0, 11, 18] {
+        assert_eq!(guides[at + 2], [guides[at][1], guides[at + 1][1]]);
+        assert_eq!(guides[at + 3][0], guides[at][1]);
+        assert_eq!(guides[at + 5][0], guides[at + 1][1]);
+    }
 }
 
 #[test]
@@ -1374,4 +1402,37 @@ fn fixing_several_points_skips_the_fixed_origin_and_undo_restores_the_free_corne
     assert!(state.doc.undo());
     assert_eq!(state.doc.sketch_geometry(id).unwrap().constraints, before);
     assert_eq!(state.doc.sketch_state(id).unwrap().freedom, freedom);
+}
+
+#[test]
+fn four_picked_corners_share_one_driving_radius_and_refusal_keeps_the_picks() {
+    let (mut s, id) = rectangle();
+    s.edit_sketch();
+    let picks = vec![P(1), P(2), P(3), P(4)];
+    s.editor.as_mut().unwrap().picked = picks.clone();
+    let before = s.doc.items().to_vec();
+    let msg = s.sketch_fillet("25");
+    assert!(msg.contains("Corner 3") || msg.contains("Corner 4"), "{msg}");
+    assert_eq!(s.editor.as_ref().unwrap().picked, picks);
+    assert_eq!(s.doc.items(), before);
+    assert_eq!(s.sketch_fillet("5"), "4 corners rounded at 5 mm. Change Value to resize them");
+    let [K(k)] = s.editor.as_ref().unwrap().picked[..] else { panic!("expected the radius") };
+    let g = s.doc.sketch_geometry(id).unwrap();
+    assert_eq!(g.constraints.iter().filter(|(_, c)| matches!(c, Constraint::Equal(..))).count(), 3);
+    assert_eq!(g.constraints.iter().filter(|(_, c)| matches!(c, Constraint::Radius(..))).count(), 1);
+    s.doc.sketch_set_dimension(id, k, 8.).unwrap();
+    let g = s.doc.sketch_geometry(id).unwrap();
+    for (_, curve) in &g.curves {
+        if let Curve::Arc { center, start, .. } = *curve {
+            assert!((length(sub(point(&g, start), point(&g, center))) - 8.).abs() < 1e-6);
+        }
+    }
+    for (axis, extent) in [(0, 60.), (1, 40.)] {
+        let min = g.points.iter().map(|(_, p)| p[axis]).fold(f64::INFINITY, f64::min);
+        let max = g.points.iter().map(|(_, p)| p[axis]).fold(f64::NEG_INFINITY, f64::max);
+        assert!(min.abs() < 1e-6 && (max - extent).abs() < 1e-6, "{min}..{max}");
+    }
+    assert!(s.doc.undo());
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(), before);
 }

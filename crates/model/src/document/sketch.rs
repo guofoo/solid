@@ -132,6 +132,23 @@ impl Sketch {
             [Constraint::Radius(curve, _)] => Some(*curve),
             _ => None,
         };
+        // Contacts of every linked round must be free to slide on a shared radius edit.
+        let mut linked = BTreeSet::new();
+        if let Some(seed) = radius.filter(|&id| matches!(self.curve(id), Some(Curve::Arc { .. }))) {
+            linked.insert(seed);
+            loop {
+                let count = linked.len();
+                for (_, relation) in &self.constraints {
+                    if let Constraint::Equal(a, b) = relation {
+                        if linked.contains(a) || linked.contains(b) { linked.extend([*a, *b]); }
+                    }
+                }
+                if count == linked.len() { break; }
+            }
+            linked.retain(|&id| matches!(self.curve(id), Some(Curve::Arc { .. }))
+                && self.constraints.iter().any(|(_, c)| matches!(c, Constraint::Tangent(a, b) if *a == id || *b == id)));
+            for &curve in &linked { self.moving_points(Constraint::Radius(curve, 0.), &mut moving); }
+        }
         // Both opposite corners cannot stay fixed on a width edit. Keep the
         // dimensioned edge's start when releasing the rest of an H/V rectangle.
         let rectangle_start = match relations {
@@ -139,6 +156,9 @@ impl Sketch {
             _ => None,
         };
         let held: Vec<_> = self.points.iter().map(|&(p, _)| p).filter(|p| !moving.contains(p)).collect();
+        if linked.len() > 1 {
+            return self.solve_with(false, |g| g.solve_edit_holding(first[2], &held, radius));
+        }
         if let Some(SketchEdit::Relations(added)) = edit {
             if let Some((trial, profile)) = self.try_relation_sizes(added, first[2], &held) {
                 *self = trial;

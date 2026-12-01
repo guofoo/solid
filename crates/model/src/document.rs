@@ -47,8 +47,8 @@ pub enum Kind {
     Chamfer { source: ItemId, size: f64, edges: Vec<[f64; 3]> },
     Shell { source: ItemId, thickness: f64, open: Option<FacePick> },
     Hole { source: ItemId, diameter: f64, depth: Option<f64>, at: FacePick },
-    Pattern { source: ItemId, pattern: PatternKind },
-    Mirror { source: ItemId, plane: Plane3, offset: f64, keep: bool },
+    Pattern { source: ItemId, whole_body: bool, pattern: PatternKind },
+    Mirror { source: ItemId, whole_body: bool, plane: Plane3, offset: f64, keep: bool },
     /// The first input is the base. The others are applied to it in order.
     Combine { mode: CombineMode, inputs: Vec<ItemId> },
 }
@@ -341,6 +341,12 @@ impl Document {
                 | Kind::Hole { source, .. }
                 | Kind::Pattern { source, .. }
                 | Kind::Mirror { source, .. } => {
+                    let input = self.item(*source)?;
+                    if !item.suppressed && item.kind.whole_body().is_some() {
+                        let solid = item.kind.repeated_solid(input, built.remove(source)?)?;
+                        built.insert(item.id, solid);
+                        continue;
+                    }
                     let body = placed(source)?;
                     if item.suppressed {
                         Some(body)
@@ -791,11 +797,27 @@ impl Document {
             | Kind::Hole { source, .. } => {
                 self.placed_bounds(self.item(*source).expect("a modifier owns its source"))
             }
-            Kind::Pattern { source, pattern } => {
+            Kind::Pattern { source, whole_body: false, .. } | Kind::Mirror { source, whole_body: false, .. }
+                if self.item(*source).is_some_and(|i| i.kind.repeatable()) => {
+                let input = self.item(*source).expect("a repeat owns its source");
+                if let Kind::Combine { mode: CombineMode::Union, inputs } = &input.kind {
+                    let bounds = |id| transform_bounds(input.position, input.rotation, self.placed_bounds(self.item(id).unwrap()));
+                    inputs[1..].iter().fold(bounds(inputs[0]), |base, &tool| {
+                        let tool = bounds(tool);
+                        let copies = match item.kind {
+                            Kind::Pattern { pattern, .. } if !item.suppressed => pattern.bounds(tool),
+                            Kind::Mirror { plane, offset, keep, .. } if !item.suppressed => patterns::mirror_bounds(tool, plane, offset, keep),
+                            _ => tool,
+                        };
+                        patterns::union_bounds(base, copies)
+                    })
+                } else { self.placed_bounds(input) }
+            }
+            Kind::Pattern { source, pattern, .. } => {
                 let bounds = self.placed_bounds(self.item(*source).expect("a pattern owns its source"));
                 if item.suppressed { bounds } else { pattern.bounds(bounds) }
             }
-            Kind::Mirror { source, plane, offset, keep } => {
+            Kind::Mirror { source, plane, offset, keep, .. } => {
                 let bounds = self.placed_bounds(self.item(*source).expect("a mirror owns its source"));
                 if item.suppressed { bounds } else { patterns::mirror_bounds(bounds, *plane, *offset, *keep) }
             }

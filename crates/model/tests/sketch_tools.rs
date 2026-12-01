@@ -885,3 +885,28 @@ fn reopening_a_self_touching_sketch_keeps_one_drawn_path_and_extrudes_both_lobes
     assert_eq!(d.volume_of(f), Some(12.));
     near(volume(&d, f), 12., 1e-8);
 }
+
+#[test]
+fn a_batch_fillet_names_the_corner_whose_trim_would_move_a_dimensioned_side() {
+    let (mut d, s) = part();
+    d.sketch_add(s, rect()).unwrap();
+    d.sketch_constrain(s, Length(2, 10.)).unwrap();
+    let original = d.to_json();
+    let rev = d.revision();
+    let reason = d.sketch_fillet_corners(s, &[1, 2], 2.).unwrap_err();
+    assert!(reason.contains("Corner 2 (Point 2)"), "{reason}");
+    assert_eq!(d.to_json(), original);
+    assert_eq!(d.revision(), rev);
+}
+
+#[test]
+fn an_oversize_shared_radius_cannot_reverse_a_side_or_enlarge_the_rectangle() {
+    let (mut d, s) = part();
+    d.sketch_add(s, rect()).unwrap(); // 20 x 10; a shared radius of 6 cannot fit.
+    let arc = d.sketch_fillet_corners(s, &[1, 2, 3, 4], 2.).unwrap();
+    let (id, _) = d.sketch_geometry(s).unwrap().constraints.into_iter()
+        .find(|(_, c)| matches!(c, Radius(a, _) if *a == arc)).unwrap();
+    let before = d.to_json();
+    assert!(d.sketch_set_dimension(s, id, 6.).is_err());
+    assert_eq!(d.to_json(), before);
+}

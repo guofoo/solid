@@ -295,3 +295,19 @@ fn the_cut_outline_runs_round_the_cap_on_the_plane_and_is_empty_where_the_plane_
         assert!(section::cut_segments(&mesh, plane).is_empty(), "at z {z}");
     }
 }
+
+#[test]
+fn dragging_the_section_arrow_moves_along_the_plane_normal_without_orbiting() {
+    let mut s = scene();
+    s.camera.set_standard(StandardView::Isometric);
+    cut(&mut s, [0.; 3], axis(2));
+    let size = s.handle_size([0.; 3]);
+    let at = window(&s, [0., 0., size * 0.8]);
+    let finish = window(&s, [0., 0., size * 0.8 + 4.]);
+    let camera = s.camera.basis();
+    s.pointer_down(at, true, false, false);
+    let mut actions = Vec::new();
+    s.pointer_up(at, finish, false, true, &mut |action| actions.push(action));
+    assert_eq!(s.camera.basis(), camera, "{actions:?}");
+    assert!(matches!(actions.as_slice(), [ViewportAction::SectionMoved { by }] if (by - 4.).abs() < 1e-10));
+}

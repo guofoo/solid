@@ -3,20 +3,24 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-01): v0.10.6 is the latest** (tags `v0.1` to `v0.5`, `v0.7` to `v0.10`, with fix releases `v0.1.1`, `v0.4.1`, `v0.7.1` and `v0.10.1` to `v0.10.6`). v0.6 "Exact" waits for the owner's kernel decision.
+**Status (2026-12-01): v0.11 is the latest** (tags `v0.1` to `v0.5`, `v0.7` to `v0.11`, with fix releases `v0.1.1`, `v0.4.1`, `v0.7.1` and `v0.10.1` to `v0.10.6`). v0.6 "Exact" is in work: the owner approved the restored kernel.
+
 ## What it does today
 
 - **Solids**: box, cylinder, sphere, cone, torus. Move, rotate and resize with handles or typed
-  numbers. Union, Cut, Intersect. Linear and circular patterns, mirror.
+  numbers. Union, Cut, Intersect. Linear and circular patterns and mirror, of a whole body or
+  of a hole or a cut on it.
 - **Sketches**: on the Front, Top or Right plane or on a flat face of a body. Lines, arcs,
   rectangles, circles, slots, centrelines and open paths, with snapping. Relations (horizontal,
   vertical, coincident, parallel, perpendicular, tangent, equal, fix) and driving dimensions
   (length, distance, radius, angle); relations appear by themselves while you draw. The sketch
-  says whether it is fully constrained; free points can be dragged.
+  says whether it is fully constrained; free points can be dragged. Sketch Fillet rounds one
+  corner, or several with one radius.
 - **Features from sketches**: Extrude (with draft), Extrude Cut, Revolve about a centreline,
   Sweep along a path, Loft between sections. Edit a sketch or a dimension and everything built
   on it follows.
-- **Finishing**: point at an edge or face to pick it, then Fillet, Chamfer, Shell or Hole.
+- **Finishing**: point at an edge or face to pick it, then Fillet, Chamfer, Shell or Hole. A
+  hole lands where you click and can then be moved by numbers or centred on its face.
   Suppress a feature or remove it and keep the body.
 - **Looking**: orbit, pan, zoom, standard views, section view with a capped cut, shaded and
   wireframe display, a measure tool, volume, surface area and centre of mass.
