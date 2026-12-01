@@ -18,13 +18,9 @@ pub(super) fn normal(pick: FacePick) -> Result<P3, BuildError> {
     })
 }
 
-/// Signed distance along the remembered normal to the nearest inward entry.
-pub(super) fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<P3, BuildError> {
-    let distance = mesh.triangles.iter().filter_map(|tri| {
-        let [a, b, c] = tri.map(|i| {
-            let v = mesh.vertices[i as usize];
-            [v.x, v.y, v.z]
-        });
+// The nearest outward-facing hit along the drill axis. A zero-area facet has zero denominator.
+fn entry_on_faces<I: Copy>(faces: impl Iterator<Item = (I, [P3; 3])>, p: P3, n: P3) -> Option<(I, FacePick)> {
+    faces.filter_map(|(id, [a, b, c])| {
         let face = cross(sub(b, a), sub(c, a));
         let denom = dot(face, n);
         if denom <= 0. { return None; }
@@ -32,16 +28,31 @@ pub(super) fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<P3, BuildError>
         let hit = std::array::from_fn(|i| p[i] + t * n[i]);
         [(a, b), (b, c), (c, a)].iter().all(|&(x, y)| {
             dot(cross(sub(y, x), sub(hit, x)), face) >= -1e-12 * dot(face, face)
-        }).then_some(t)
-    }).min_by(|a, b| a.abs().total_cmp(&b.abs()))
-        .ok_or_else(|| BuildError::new("The hole axis no longer meets the body."))?;
-    Ok(std::array::from_fn(|i| p[i] + distance * n[i]))
+        }).then_some((t.abs(), id, hit, face))
+    }).min_by(|a, b| a.0.total_cmp(&b.0))
+        .and_then(|(_, id, point, face)| Some((id, FacePick { point, normal: unit(face)? })))
+}
+
+impl crate::Mesh {
+    /// The connected face and surface entry reached by this remembered drill axis.
+    pub fn hole_entry(&self, at: FacePick) -> Option<(u32, FacePick)> {
+        entry_on_faces(self.face_triangles(), at.point, normal(at).ok()?)
+    }
+}
+
+fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, BuildError> {
+    let faces = mesh.triangles.iter().map(|tri| ((), tri.map(|i| {
+        let v = mesh.vertices[i as usize];
+        [v.x, v.y, v.z]
+    })));
+    entry_on_faces(faces, p, n).map(|(_, hit)| hit)
+        .ok_or_else(|| BuildError::new("The hole axis no longer meets the body."))
 }
 
 /// A resize can move the seed plane. Carry its shift through the rigid copies.
 pub(super) fn seed_shift(input: &TriMesh, seed: FacePick) -> Result<f64, BuildError> {
     let n = normal(seed)?;
-    Ok(dot(sub(hole_start(input, seed.point, n)?, seed.point), n))
+    Ok(dot(sub(hole_start(input, seed.point, n)?.point, seed.point), n))
 }
 
 pub(super) fn drill_entry(input: &TriMesh, at: FacePick, shift: Option<f64>, index: usize) -> Result<(P3, P3), BuildError> {
@@ -49,7 +60,7 @@ pub(super) fn drill_entry(input: &TriMesh, at: FacePick, shift: Option<f64>, ind
     let entry = std::array::from_fn(|i| at.point[i] + shift.unwrap_or(0.) * n[i]);
     let start = hole_start(input, entry, n).map_err(|e| {
         if shift.is_some() { BuildError::new(format!("Hole copy {}: {}", index + 1, e.message)) } else { e }
-    })?;
+    })?.point;
     if shift.is_some() {
         let gap = dot(sub(start, entry), n).abs();
         let magnitude = entry.iter().map(|v| v.abs()).fold(1., f64::max);

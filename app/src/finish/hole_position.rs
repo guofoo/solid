@@ -1,52 +1,45 @@
 //! Face-relative dimensions are derived from the connected input face, before drilling.
 use super::*;
-use solid_viewport::math::{apply, normalize, to_local_dir};
+use solid_viewport::math::{apply, to_local_dir, to_local_point, M34};
 
 pub(crate) struct HoleFace {
+    mesh: Arc<Mesh>,
+    placement: M34,
+    face: u32,
     frame: SketchPlane,
     centre: P2,
-    triangles: Vec<[P2; 3]>,
 }
 
-// Projected outward-facing triangles wind counterclockwise in the sketch frame.
-fn contains(triangle: [P2; 3], p: P2) -> bool {
-    let side = |a: P2, b: P2| {
-        let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
-        dx * (p[1] - a[1]) - dy * (p[0] - a[0]) >= -1e-8 * dx.hypot(dy)
-    };
-    let [a, b, c] = triangle;
-    let twice_area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-    twice_area > 0. && side(a, b) && side(b, c) && side(c, a)
+fn local_pick(m: &M34, at: FacePick) -> FacePick {
+    FacePick { point: to_local_point(m, at.point), normal: to_local_dir(m, at.normal) }
 }
 
 impl HoleFace {
-    fn from_input(mesh: &Mesh, source: &solid_model::Item, at: FacePick) -> Option<Self> {
+    fn from_input(mesh: &Arc<Mesh>, source: &solid_model::Item, at: FacePick) -> Option<Self> {
         let m = placement_matrix(source.position, source.rotation);
-        let frame = face_frame(at);
-        let point = face_coordinates(&frame, at.point);
-        let normal = normalize(at.normal);
-        let local_normal = to_local_dir(&m, normal);
-        let project = |triangle: [P3; 3]| triangle.map(|p| face_coordinates(&frame, apply(&m, p)));
-        let (face, _) = mesh.face_triangles().filter_map(|(face, tri)| {
-            let info = &mesh.face_info[face as usize];
-            if dot(info.normal?, local_normal) < 1. - 1e-7 || !contains(project(tri), point) { return None; }
-            let distance = dot(sub(apply(&m, info.middle), at.point), normal).abs();
-            Some((face, distance))
-        }).min_by(|a, b| a.1.total_cmp(&b.1))?;
-        let triangles: Vec<_> = mesh.face_triangles()
-            .filter(|(id, _)| *id == face).map(|(_, tri)| project(tri)).collect();
-        let centre = [0, 1].map(|k| {
-            let values = triangles.iter().flatten().map(|p| p[k]);
-            (values.clone().fold(f64::INFINITY, f64::min) + values.fold(f64::NEG_INFINITY, f64::max)) / 2.
-        });
-        // If editing the input moved its surface, write new picks onto today's supporting plane.
-        let surface = apply(&m, mesh.face_info[face as usize].middle);
-        let frame = SketchPlane { origin: add(frame.origin, scale(normal, dot(sub(surface, frame.origin), normal))), ..frame };
-        Some(Self { frame, centre, triangles })
+        let (face, entry) = mesh.hole_entry(local_pick(&m, at))?;
+        let local = mesh.face_info[face as usize].normal?;
+        let normal = m.map(|row| row[0] * local[0] + row[1] * local[1] + row[2] * local[2]);
+        let frame = face_frame(FacePick { point: apply(&m, entry.point), normal });
+        let mut min = [f64::INFINITY; 2];
+        let mut max = [f64::NEG_INFINITY; 2];
+        for (_, tri) in mesh.face_triangles().filter(|(id, _)| *id == face) {
+            for p in tri {
+                let uv = face_coordinates(&frame, apply(&m, p));
+                for k in 0..2 {
+                    min[k] = min[k].min(uv[k]);
+                    max[k] = max[k].max(uv[k]);
+                }
+            }
+        }
+        let centre = [0, 1].map(|k| (min[k] + max[k]) / 2.);
+        Some(Self { mesh: mesh.clone(), placement: m, face, frame, centre })
     }
 
     pub(crate) fn coordinates(&self, at: FacePick) -> P2 {
-        let uv = face_coordinates(&self.frame, at.point);
+        let n = cross(self.frame.u, self.frame.v);
+        let shift = dot(sub(self.frame.origin, at.point), n) / dot(at.normal, n);
+        let uv = face_coordinates(&self.frame, add(at.point, scale(at.normal, shift)));
         [uv[0] - self.centre[0], uv[1] - self.centre[1]]
     }
 
@@ -61,11 +54,12 @@ impl HoleFace {
             (offset, format!("{} {value} mm", ["X", "Y"][axis]))
         } else { ([0.; 2], "Hole centred on its face".into()) };
         let uv = [self.centre[0] + offset[0], self.centre[1] + offset[1]];
-        if !self.triangles.iter().any(|&t| contains(t, uv)) {
+        let point = add(self.frame.origin, add(scale(self.frame.u, uv[0]), scale(self.frame.v, uv[1])));
+        let pick = FacePick { point, ..*at };
+        if !self.mesh.hole_entry(local_pick(&self.placement, pick)).is_some_and(|(face, _)| face == self.face) {
             return "The hole centre must lie on its picked face".into();
         }
-        let point = add(self.frame.origin, add(scale(self.frame.u, uv[0]), scale(self.frame.v, uv[1])));
-        doc.set_hole_pick(id, FacePick { point, ..*at });
+        doc.set_hole_pick(id, pick);
         message
     }
 }

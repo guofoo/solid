@@ -537,3 +537,30 @@ fn typing_on_a_thin_distant_face_rejects_its_extension_before_editing() {
     face.place(&mut s.doc, hole, Some((0, "0.08")));
     assert!(s.doc.revision() > before);
 }
+
+#[test]
+fn centring_and_typing_keep_the_drill_on_the_inclined_upper_plate() {
+    let mut s = State::default();
+    let mut inputs = Vec::new();
+    for (width, height, position, tilt) in [
+        (40., 4., [0.; 3], 0.), (24., 4., [0., 14., 0.], 1.), (3., 14., [-9., 7., 0.], 0.),
+    ] {
+        let id = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(id, Shape::Box { width, height, depth: 30. });
+        s.doc.set_position(id, position);
+        s.doc.set_rotation(id, [0., 0., tilt]);
+        inputs.push(id);
+    }
+    let stock = s.doc.combine(CombineMode::Union, &inputs).unwrap();
+    let mesh = rebuild(&mut s, stock);
+    let at = FacePick { point: [5., 16., 0.], normal: [0., 1., 0.] };
+    let hole = s.doc.hole(stock, 3., Some(2.), at).unwrap();
+    s.accept_measure(stock, Ok(mesh));
+    for edit in [Some((0, "3")), None] {
+        s.hole_face(hole).unwrap().place(&mut s.doc, hole, edit);
+        let Kind::Hole { at: placed, .. } = s.doc.item(hole).unwrap().kind else { panic!() };
+        let expected = 14. + 2. / 1f64.to_radians().cos() + placed.point[0] * 1f64.to_radians().tan();
+        assert!((placed.point[1] - expected).abs() < 1e-7, "{placed:?}");
+        assert_eq!(placed.normal, at.normal);
+    }
+}
