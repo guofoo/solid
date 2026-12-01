@@ -935,3 +935,12 @@ fn an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker
     thread::sleep(Duration::from_millis(50));
     assert!(engine.build(&notch).unwrap().exact);
 }
+
+#[test]
+fn a_tiny_cylinder_drawn_as_a_sketch_has_the_same_resolution_limit_as_a_primitive() {
+    let body = Solid::Extrude {
+        profile: profile(Outline::Circle { center: [0.;2], radius: 0.01 }),
+        plane: Plane::Xy, height: 5., both: false,
+    };
+    assert!(!MeshEngine::new().build(&body).unwrap().exact);
+}

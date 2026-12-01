@@ -467,6 +467,13 @@ impl Boundary {
 }
 
 impl Profile {
+    pub(crate) fn resolved_at(&self, minimum: f64) -> bool {
+        self.outlines.iter().all(|outline| boundary(outline).iter().all(|edge| match edge {
+            Boundary::Line(a, b) => (b[0]-a[0]).hypot(b[1]-a[1]) >= minimum,
+            Boundary::Round(arc) => arc.radius >= minimum && arc.radius*arc.sweep.abs() >= minimum,
+        }))
+    }
+
     /// Describe the boundary contact that prevents these closed outlines from building.
     pub fn overlap_reason(&self) -> Option<&'static str> {
         if crate::exact::enabled() && self.edge_hole().is_some() { return None; }

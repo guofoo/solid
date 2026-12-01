@@ -57,6 +57,13 @@ pub(super) fn lower(
     if depth > super::MAX_DEPTH {
         return Err(unsupported());
     }
+    let resolved = match solid {
+        Solid::Extrude { profile, .. } | Solid::DraftedExtrude { profile, .. }
+        | Solid::Revolve { profile, .. } | Solid::RevolveAbout { profile, .. } => profile.resolved_at(CHORD),
+        Solid::Loft { sections } => sections.iter().all(|s| s.profile.resolved_at(CHORD)),
+        _ => true,
+    };
+    if !resolved { return Err(unsupported()); }
     let child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1);
     let valid = supported_length;
     match *solid {
@@ -257,6 +264,7 @@ pub(super) fn lower(
                     != matches!(b.profile.outlines.first(), Some(crate::Outline::Circle {..})) {
                     return Err(unsupported());
                 }
+                if !valid(height.abs()) { return Err(unsupported()); }
                 let plane = a.frame.plane;
                 let sections = vec![
                     g::LoftSection {
@@ -426,7 +434,7 @@ pub(super) fn lower(
             node(graph, Op::Shell { thickness, open }, &[source])
         }
         Solid::Hole { solid: ref body, diameter, depth, .. }
-        | Solid::Holes { solid: ref body, diameter, depth, .. } if valid(diameter) && depth.is_none_or(valid) => {
+        | Solid::Holes { solid: ref body, diameter, depth, .. } if valid(diameter) && diameter / 2. >= CHORD && depth.is_none_or(valid) => {
             let (entries, seed) = match solid {
                 Solid::Hole { at, .. } => (std::slice::from_ref(at), None),
                 Solid::Holes { picks, seed, .. } if (1..=super::MAX_TOOLS).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
