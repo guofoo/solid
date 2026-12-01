@@ -408,16 +408,16 @@ pub(super) fn lower(
             };
             node(graph, Op::Shell { thickness, open }, &[source])
         }
-        Solid::Hole {
-            ref solid,
-            diameter,
-            depth,
-            at,
-        } if valid(diameter) && depth.is_none_or(valid) => {
-            let source = child(graph, solid)?;
-            let n = crate::finish::normal(at)?;
+        Solid::Hole { solid: ref body, diameter, depth, .. }
+        | Solid::Holes { solid: ref body, diameter, depth, .. } if valid(diameter) && depth.is_none_or(valid) => {
+            let (entries, seed) = match solid {
+                Solid::Hole { at, .. } => (std::slice::from_ref(at), None),
+                Solid::Holes { picks, seed, .. } if (1..=8).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
+                _ => return Err(unsupported()),
+            };
+            let source = child(graph, body)?;
             let mesh = worker.mesh(g::eval::brep_steps(graph, source), CHORD, Some(stop))?;
-            let start = crate::finish::hole_start(&mesh, at.point, n)?;
+            let shift = seed.map(|s| crate::finish::seed_shift(&mesh, s)).transpose()?;
             let bounds = mesh.bounding_box();
             let length = depth.unwrap_or_else(|| (bounds.max - bounds.min).length() + 2.);
             let radius = diameter / 2.;
@@ -430,16 +430,15 @@ pub(super) fn lower(
                 },
                 &[],
             )?;
-            let rotate = align_y(n);
-            let center = std::array::from_fn(|i| start[i] - n[i] * length / 2.);
-            let tool = placed(graph, cutter, center, rotate, [1.; 3])?;
-            node(
-                graph,
-                Op::Boolean {
-                    mode: g::BoolMode::Difference,
-                },
-                &[source, tool],
-            )
+            let mut result = source;
+            for (index, &at) in entries.iter().enumerate() {
+                check_cancelled(stop)?;
+                let (start, n) = crate::finish::drill_entry(&mesh, at, shift, index)?;
+                let center = std::array::from_fn(|i| start[i] - n[i] * length / 2.);
+                let tool = placed(graph, cutter, center, align_y(n), [1.; 3])?;
+                result = node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[result, tool])?;
+            }
+            Ok(result)
         }
         Solid::Mirror {
             ref solid,

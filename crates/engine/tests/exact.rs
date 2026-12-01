@@ -697,3 +697,17 @@ fn an_unsupported_recipe_keeps_the_same_preview_allocation_when_it_becomes_final
         r.bodies[0].1.as_ref().unwrap()
     ));
 }
+
+#[test]
+fn a_hole_pattern_projects_its_seed_and_drills_each_copy_into_the_original_face() {
+    let top = |x| FacePick { point: [x, 5., 0.], normal: [0., 1., 0.] };
+    let recipe = |picks| Solid::Holes {
+        solid: Box::new(block()), diameter: 2., depth: None, seed: top(-3.), picks,
+    };
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&recipe(vec![top(-3.), top(3.)])).unwrap();
+    assert!(mesh.exact);
+    assert!((mesh.volume - (3840. - 24. * PI)).abs() < 1e-5);
+    let off_body = engine.build(&recipe(vec![top(-3.), top(30.)])).unwrap_err();
+    assert!(off_body.message.contains("Hole copy 2"), "{}", off_body.message);
+}
