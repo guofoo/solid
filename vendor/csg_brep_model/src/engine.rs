@@ -1310,3 +1310,22 @@ pub fn select_edges(k: &Kernel, b: &mut Body, sel: &EdgeSel, names: Option<&[Nam
     }
     Ok(out)
 }
+
+#[cfg(test)]
+mod deadline_tests {
+    use super::*;
+
+    #[test]
+    fn a_worker_that_never_replies_times_out_and_receives_no_more_jobs() {
+        let engine = Engine::default();
+        // Keep the receive end alive, as if its worker were inside a call with no probes.
+        let (sender, receiver) = channel();
+        assert!(engine.jobs.set(Mutex::new(sender)).is_ok());
+        let first = engine.ask(Vec::new(), Want::Display, None).err().unwrap();
+        assert_eq!(first.message, "exact worker timed out");
+        assert!(receiver.recv().unwrap().cancel.is_cancelled());
+        let second = engine.ask(Vec::new(), Want::Display, None).err().unwrap();
+        assert_eq!(second.message, gone().message);
+        assert!(receiver.try_recv().is_err());
+    }
+}
