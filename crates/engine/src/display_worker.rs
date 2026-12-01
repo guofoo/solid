@@ -86,8 +86,19 @@ impl DisplayWorker {
     }
 
     pub fn submit(&self, job: Job) {
+        self.submit_with_previous(job, |_| None);
+    }
+
+    /// A finishing command may have verified the edge before this display worker
+    /// ever saw the part. The preview checks the entire input recipe before reuse.
+    pub fn submit_with_previous<'a>(&self, job: Job, previous: impl Fn(u64) -> Option<&'a crate::Mesh>) {
         let mut s = self.shared.state.lock().unwrap();
         s.hints.retain(|id,_| job.bodies.iter().any(|(body,_)| body==id));
+        for (id, _) in &job.bodies {
+            if let Some(mesh) = previous(*id).filter(|m| !m.resolved.is_empty()) {
+                s.hints.insert(*id, mesh.resolved.clone());
+            }
+        }
         s.generation += 1;
         s.quiet_at = Instant::now() + QUIET;
         s.awaiting_preview = true;

@@ -604,3 +604,21 @@ fn snapping_a_preview_hole_across_a_gap_cannot_name_the_other_plates_face() {
     assert!(status.contains("outside its named face"), "{status}");
     assert_eq!(s.doc.revision(), before);
 }
+
+#[test]
+fn the_first_radius_edit_can_preview_with_the_commands_verified_edge() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, id, _) = box_scene();
+    s.pick_part(Some(edge(id,0)), false);
+    let finish = create(&mut s, Finish::Fillet);
+    s.next_job().unwrap();
+    s.doc.set_fillet(finish, 3.);
+    let (wake, ready) = std::sync::mpsc::channel();
+    s.worker = Some(DisplayWorker::new(move || { let _ = wake.send(()); }));
+    app.s = s;
+    app.document_changed(&mut cx);
+    ready.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+    let (preview, final_answer) = app.s.worker.as_ref().unwrap().poll().unwrap();
+    assert!(!final_answer);
+    assert!(preview.bodies.iter().any(|(id,result)| *id == finish && result.as_ref().is_ok_and(|m| !m.exact)));
+}
