@@ -1,6 +1,9 @@
 //! Document decisions for combinations and their display in the window.
 
-use super::{measure_text, object_list::ObjectRow, show_number, view_mesh, BuiltBody, State};
+use super::{
+    mass_properties::BodyMeasures, measure_text, object_list::ObjectRow, show_number, view_mesh,
+    BuiltBody, State,
+};
 use solid_engine::{Job, Mesh, Solid};
 use solid_model::{CombineMode, Document, Item, ItemId, Kind};
 use std::sync::Arc;
@@ -182,10 +185,10 @@ impl State {
             return format!("{n} closed outline{}, area {area} mm2", if n == 1 { "" } else { "s" });
         }
         if let Some(body) = self.bodies.get(&item.id) {
-            return mesh_measure(&body.mesh, self.doc.volume_of(item.id));
+            return BodyMeasures::from_mesh(&body.mesh).size_and_volume(self.doc.volume_of(item.id));
         }
-        if let Some(measure) = self.nested_measures.get(&item.id) {
-            return measure.clone();
+        if let Some(measures) = self.nested_measures.get(&item.id) {
+            return measures.size_and_volume(self.doc.volume_of(item.id));
         }
         self.doc.volume_of(item.id)
             .map(|volume| format!("Volume {} mm3", show_number(volume)))
@@ -269,7 +272,9 @@ impl State {
             .items()
             .iter()
             .filter(|i| !deep.contains(&i.id) || self.selection.contains(&i.id))
-            .filter(|i| i.shape().is_none() && self.doc.parent_of(i.id).is_some())
+            // Primitive sizes and volumes are immediate. Only the selected inputs need
+            // meshes of their own for surface area and centre of mass.
+            .filter(|i| self.doc.parent_of(i.id).is_some() && (i.shape().is_none() || self.selection.contains(&i.id)))
             .filter_map(|i| Some((i.id, self.doc.solid_of(i.id)?)))
             .collect();
         self.nested_builds.prepare(bodies, |id| {
@@ -286,7 +291,7 @@ impl State {
         match result {
             Ok(mesh) => {
                 self.failures.remove(&id);
-                self.nested_measures.insert(id, mesh_measure(&mesh, self.doc.volume_of(id)));
+                self.nested_measures.insert(id, BodyMeasures::from_mesh(&mesh));
                 None
             }
             Err(error) => {
@@ -294,14 +299,6 @@ impl State {
                 self.record_failure(id, error)
             }
         }
-    }
-}
-
-fn mesh_measure(mesh: &Mesh, exact: Option<f64>) -> String {
-    let [x, y, z] = std::array::from_fn(|i| show_number(f64::from(mesh.max[i]) - f64::from(mesh.min[i])));
-    match exact {
-        Some(volume) => format!("{x} x {y} x {z} mm, volume {} mm3", show_number(volume)),
-        None => format!("{x} x {y} x {z} mm, about {} mm3", show_number(mesh.volume.round())),
     }
 }
 
@@ -540,7 +537,9 @@ mod tests {
         assert_eq!(job.bodies, [(ab, s.doc.solid_of(ab).unwrap())]);
         assert_eq!(s.next_job().unwrap().bodies, [(root, s.doc.solid_of(root).unwrap())]);
         s.accept_measure(ab, MeshEngine::new().build(&job.bodies[0].1));
-        assert_eq!(s.measure(s.doc.item(ab).unwrap()), "100 x 20 x 30 mm, about 48000 mm3");
+        let item = s.doc.item(ab).unwrap();
+        assert_eq!(s.measure(item), "100 x 20 x 30 mm, about 48000 mm3");
+        assert_eq!(s.mass_note(item).as_deref(), Some("area 10400 mm2, centre (30, 10, 0)"));
         assert!(!s.bodies.contains_key(&ab));
     }
 }

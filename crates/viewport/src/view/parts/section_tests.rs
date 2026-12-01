@@ -1,0 +1,297 @@
+use super::*;
+
+fn cut(s: &mut State, point: V3, normal: V3) {
+    s.change_section(
+        &mut Cx::new(Box::new(|_, _| {})),
+        Some(Section { point, normal }),
+    );
+}
+
+#[test]
+fn the_shader_and_picker_keep_the_same_half_of_a_translated_rotated_body() {
+    let matrix = [[0., 0., 1., 15.], [0., 1., 0., 8.], [-1., 0., 0., 4.]];
+    let plane = Section {
+        point: [17., 0., 0.],
+        normal: [3., 0., 0.],
+    }
+    .local(&matrix);
+    assert_eq!(plane.uniform(), vec4(0., 0., 1., -2.));
+    for (z, expected) in [(1., -1.), (2., 0.), (4., 2.)] {
+        assert_eq!(plane.distance([3., -5., z]), expected);
+    }
+}
+
+#[test]
+fn a_cap_reports_only_its_body_and_hides_the_far_rim_even_within_edge_reach() {
+    let mut s = scene();
+    s.part_picking = true;
+    cut(&mut s, [0.; 3], axis(2));
+    for p in [[0.; 3], [10., 2., -10.]] {
+        let at = window(&s, p);
+        for mode in [Display::ShadedEdges, Display::Shaded, Display::Wireframe] {
+            s.display = mode;
+            s.update_hover(at);
+            assert_eq!((s.hover, s.hover_part), (Some(1), None));
+            assert!(matches!(
+                click(&mut s, at).as_slice(),
+                [ViewportAction::Pick { id: Some(1), .. }]
+            ));
+        }
+    }
+}
+
+#[test]
+fn measuring_offers_a_cap_point_in_the_body_frame_and_keeps_original_face_identity() {
+    let mut s = scene();
+    s.part_picking = true;
+    s.surface_picking = true;
+    let mut m = IDENTITY;
+    m[2][3] = 4.;
+    s.shown[0].body.matrix = m;
+    cut(&mut s, [0., 0., 1.], axis(2));
+    let at = window(&s, [2., 3., 1.]);
+    let actions = click(&mut s, at);
+    let [
+        ViewportAction::Pick { id: Some(1), .. },
+        ViewportAction::PickSurface { body: 1, point },
+    ] = actions.as_slice() else { panic!("{actions:?}") };
+    assert!(length(sub(*point, [2., 3., -3.])) < 1e-9, "{point:?}");
+    s.change_section(&mut Cx::new(Box::new(|_, _| {})), None);
+    assert!(matches!(
+        click(&mut s, at).as_slice(),
+        [ViewportAction::Pick { id: Some(1), .. }, ViewportAction::PickPart { part: Part::Face(0), .. }]
+    ));
+}
+
+#[test]
+fn a_wholly_removed_box_reveals_the_kept_box_behind_it_and_then_empty_space() {
+    let mut s = scene();
+    s.part_picking = true;
+    let mut m = IDENTITY;
+    m[2][3] = -30.;
+    show(&mut s, 2, cube(), m);
+    cut(&mut s, [0., 0., -15.], axis(2));
+    let at = window(&s, [2., 3., 0.]);
+    let (id, part) = s.pointer_target(at);
+    assert_eq!((id, part.map(|p| p.part)), (Some(2), Some(Part::Face(0))));
+    s.shown.pop();
+    assert_eq!(s.pointer_target(at).0, None);
+    assert_eq!(hit(&s, at), None);
+}
+
+#[test]
+fn a_ray_through_a_sectioned_shell_hits_the_kept_inner_wall_or_the_wall_thickness() {
+    let mut s = scene();
+    s.part_picking = true;
+    let mesh = Arc::make_mut(&mut s.shown[0].body.mesh);
+    let inner = cube();
+    mesh.positions
+        .extend(inner.positions.iter().map(|v| v.map(|c| c * 0.7)));
+    for tri in inner.indices.chunks_exact(3) {
+        mesh.indices.extend([8 + tri[2], 8 + tri[1], 8 + tri[0]]);
+    }
+    mesh.face_of.extend(inner.face_of.iter().map(|id| id + 6));
+    cut(&mut s, [0.; 3], axis(2));
+    let h = s.pointer_target(window(&s, [1., 2., -7.])).1.unwrap();
+    assert_eq!(h.part, Part::Face(7));
+    assert!((h.point[2] + 7.).abs() < 1e-10);
+    let at = window(&s, [8.5, 0., 0.]);
+    assert!(matches!(
+        click(&mut s, at).as_slice(),
+        [ViewportAction::Pick { id: Some(1), .. }]
+    ));
+}
+
+#[test]
+fn edge_reach_stops_at_the_plane_and_a_cut_away_edge_is_never_offered() {
+    let mut s = scene();
+    s.part_picking = true;
+    cut(&mut s, [0.; 3], axis(0));
+    assert_eq!(hit(&s, window(&s, [10., 2., 10.])), None);
+    let edge = window(&s, [0., 10., 10.]);
+    let h = s.pointer_target(edge + dvec2(3., 0.)).1.unwrap();
+    assert_eq!(h.part, Part::Edge(2));
+    assert!(h.point[0].abs() < 1e-8);
+    assert_eq!(hit(&s, edge + dvec2(7., 0.)), None);
+}
+
+#[test]
+fn a_removed_piece_of_an_occluding_triangle_reveals_the_edge_behind_it() {
+    let mut s = scene();
+    s.part_picking = true;
+    // Oblique plane removes the near box across the ray to the back box's edge.
+    let mut m = IDENTITY;
+    m[0][3] = 7.;
+    m[2][3] = 25.;
+    show(&mut s, 2, cube(), m);
+    let at = window(&s, [10., 0., 10.]);
+    assert_eq!(s.pointer_target(at).1.unwrap().body, 2);
+    cut(&mut s, [10., 0., 10.5], [1., 0., 1.]);
+    let h = s.pointer_target(at).1.unwrap();
+    assert_eq!((h.body, h.part), (1, Part::Edge(1)));
+}
+
+#[test]
+fn each_display_mode_draws_its_faces_outlines_and_body_colours() {
+    let mut s = scene();
+    s.shown[0].body.color = [255, 128, 0];
+    assert_eq!(s.display, Display::ShadedEdges);
+    for (display, fill, outlines, silhouette) in [
+        (Display::ShadedEdges, true, true, false),
+        (Display::Shaded, true, false, false),
+        (Display::Wireframe, false, true, true),
+    ] {
+        s.display = display;
+        let draw = s.body_draw(&s.shown[0].body, &s.body_style(1));
+        assert_eq!((draw.fill, draw.outlines, draw.silhouette), (fill, outlines, silhouette));
+        assert_eq!(draw.cap, vec4(0.42, 128. / 255. * 0.42, 0., 1.));
+        if display == Display::Wireframe {
+            assert_eq!(draw.edge, vec4(0.55, 128. / 255. * 0.55, 0., 1.));
+            s.hover = Some(1);
+            assert_ne!(
+                draw.edge,
+                s.body_draw(&s.shown[0].body, &s.body_style(1)).edge
+            );
+            s.selection.push(1);
+            assert_ne!(
+                draw.edge,
+                s.body_draw(&s.shown[0].body, &s.body_style(1)).edge
+            );
+        } else {
+            assert_eq!(draw.edge, s.body_style(1).edge);
+        }
+    }
+}
+
+#[test]
+fn changing_or_clearing_the_section_preserves_framing_and_restores_the_original_pick() {
+    let mut s = scene();
+    s.part_picking = true;
+    s.fit_scene(false);
+    let before = (s.camera.target, s.camera.distance, s.camera.basis());
+    cut(&mut s, [0., 0., -20.], axis(2));
+    s.fit_scene(false);
+    assert_eq!(
+        (s.camera.target, s.camera.distance, s.camera.basis()),
+        before
+    );
+    let at = window(&s, [0.; 3]);
+    assert_eq!(s.pointer_target(at).0, None);
+    s.change_section(&mut Cx::new(Box::new(|_, _| {})), None);
+    assert_eq!(hit(&s, at), Some(Part::Face(0)));
+}
+
+#[test]
+fn an_oblique_cap_lies_on_the_plane_faces_outward_and_has_the_box_section_area() {
+    let mesh = cube();
+    let normal = normalize([1., 0., 1.]);
+    let plane = Section {
+        point: [0.; 3],
+        normal,
+    }
+    .local(&IDENTITY);
+    let mut area = 0.;
+    for [a, b, c] in section::cap_triangles(&mesh, plane) {
+        for p in [a, b, c] {
+            assert!(dot(p, normal).abs() < 1e-10);
+        }
+        let twice_area = dot(cross(sub(b, a), sub(c, a)), normal);
+        assert!(twice_area > 0.);
+        area += twice_area / 2.;
+    }
+    assert!((area - 400. * 2f64.sqrt()).abs() < 1e-8);
+    let tangent = Section {
+        point: [0., 0., 10.],
+        normal: axis(2),
+    }
+    .local(&IDENTITY);
+    assert!(section::cap_triangles(&mesh, tangent).is_empty());
+}
+
+#[test]
+fn a_body_inside_the_section_cannot_draw_or_pick_in_front_of_the_cap() {
+    let mut s = scene();
+    s.part_picking = true;
+    let mut mesh = cube();
+    mesh.positions
+        .iter_mut()
+        .for_each(|p| *p = p.map(|v| v * 0.2));
+    mesh.edges
+        .iter_mut()
+        .flatten()
+        .for_each(|p| *p = p.map(|v| v * 0.2));
+    mesh.min = [-2.; 3];
+    mesh.max = [2.; 3];
+    let mut m = IDENTITY;
+    m[2][3] = -4.;
+    show(&mut s, 2, mesh, m);
+    cut(&mut s, [0.; 3], axis(2));
+    let at = window(&s, [2., 0., -2.]);
+    assert!(matches!(
+        click(&mut s, at).as_slice(),
+        [ViewportAction::Pick { id: Some(1), .. }]
+    ));
+    assert!(s.edge_at(at).is_none());
+}
+
+#[test]
+fn hovering_a_white_body_changes_its_wire_and_its_unlit_cap() {
+    let mut s = scene();
+    s.display = Display::Wireframe;
+    s.shown[0].body.color = [255; 3];
+    let ordinary = s.body_draw(&s.shown[0].body, &s.body_style(1));
+    s.hover = Some(1);
+    let hovered = s.body_draw(&s.shown[0].body, &s.body_style(1));
+    assert_ne!(ordinary.edge, hovered.edge);
+    assert_ne!(ordinary.cap, hovered.cap);
+}
+
+#[test]
+fn a_face_on_the_section_plane_keeps_its_identity_under_oblique_rays() {
+    let mut s = scene();
+    s.part_picking = true;
+    s.camera.set_standard(StandardView::Isometric);
+    cut(&mut s, [0., 0., 10.], axis(2));
+    for x in -7..8 {
+        for y in -7..8 {
+            let at = window(&s, [x as f64, y as f64, 10.]);
+            assert_eq!(hit(&s, at), Some(Part::Face(0)), "at {x}, {y}");
+        }
+    }
+}
+
+#[test]
+fn a_section_leaves_hover_on_an_unmapped_kept_face_as_it_was() {
+    let mut s = scene();
+    s.part_picking = true;
+    // This mesh supplies only edge IDs. Away from an edge, Select shows no part hover.
+    Arc::make_mut(&mut s.shown[0].body.mesh).face_of.clear();
+    let at = window(&s, [0., 0., 10.]);
+    s.update_hover(at);
+    assert_eq!((s.hover, s.hover_part), (None, None));
+    cut(&mut s, [5., 0., 0.], axis(0));
+    s.update_hover(at);
+    assert_eq!((s.hover, s.hover_part), (None, None));
+    assert_eq!(s.pointer_target(at).0, Some(1));
+}
+
+#[test]
+fn the_cut_outline_runs_round_the_cap_on_the_plane_and_is_empty_where_the_plane_misses() {
+    let mesh = cube();
+    let normal = normalize([1., 0., 1.]);
+    let plane = Section { point: [0.; 3], normal }.local(&IDENTITY);
+    let segments = section::cut_segments(&mesh, plane);
+    assert!(!segments.is_empty());
+    let mut perimeter = 0.;
+    for [a, b] in &segments {
+        assert!(dot(*a, normal).abs() < 1e-10 && dot(*b, normal).abs() < 1e-10);
+        perimeter += length(sub(*b, *a));
+    }
+    // The cut is a 20 x 20 sqrt 2 rectangle.
+    assert!((perimeter - 2. * (20. + 20. * 2f64.sqrt())).abs() < 1e-8, "{perimeter}");
+    // A plane on a face or past the body cuts nothing.
+    for z in [10., 12.] {
+        let plane = Section { point: [0., 0., z], normal: axis(2) }.local(&IDENTITY);
+        assert!(section::cut_segments(&mesh, plane).is_empty(), "at z {z}");
+    }
+}

@@ -13,7 +13,7 @@ pub(super) struct PickedPart {
 
 impl State {
     pub(super) fn part_picking(&self) -> bool {
-        self.tool == Tool::Select && self.editor.is_none()
+        matches!(self.tool, Tool::Select | Tool::Measure) && self.editor.is_none()
     }
 
     pub(super) fn pick_part(&mut self, hit: Option<PickedPart>, additive: bool) -> String {
@@ -45,21 +45,26 @@ impl State {
         self.describe_part(self.picks.last()?).ok()
     }
 
-    fn describe_part(&self, hit: &PickedPart) -> Result<String, &'static str> {
-        let Some(body) = self.bodies.get(&hit.body).filter(|b| b.current) else {
+    pub(super) fn pickable_body(&self, id: ItemId) -> Result<(&solid_model::Item, &Mesh), &'static str> {
+        let Some(body) = self.bodies.get(&id).filter(|b| b.current) else {
             return Err("Wait for the body to rebuild before picking a part");
         };
-        let Some(item) = self.doc.item(hit.body).filter(|i| i.visible && self.doc.parent_of(i.id).is_none()) else {
+        let Some(item) = self.doc.item(id).filter(|i| i.visible && self.doc.parent_of(i.id).is_none()) else {
             return Err("Pick a visible top-level body");
         };
+        Ok((item, &body.mesh))
+    }
+
+    fn describe_part(&self, hit: &PickedPart) -> Result<String, &'static str> {
+        let (item, mesh) = self.pickable_body(hit.body)?;
         let name = &item.name;
         let message = match hit.part {
             Part::Edge(i) => {
-                let Some(edge) = body.mesh.edge_info.get(i as usize) else { return Err("Pick the edge again") };
+                let Some(edge) = mesh.edge_info.get(i as usize) else { return Err("Pick the edge again") };
                 format!("Edge of {name}, {} mm. Fillet rounds it, Chamfer bevels it", show_number(edge.length))
             }
             Part::Face(i) => {
-                let Some(face) = body.mesh.face_info.get(i as usize) else { return Err("Pick the face again") };
+                let Some(face) = mesh.face_info.get(i as usize) else { return Err("Pick the face again") };
                 let area = show_number(face.area);
                 if face.normal.is_some() {
                     format!("Flat face of {name}, {area} mm2. Shell, Hole or Sketch on Face")

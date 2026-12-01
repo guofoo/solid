@@ -1,0 +1,301 @@
+//! World-space section and display settings.
+use super::*;
+
+/// Everything on the side the normal points to is cut away.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Section {
+    pub point: [f64; 3],
+    pub normal: [f64; 3],
+}
+
+/// Body rendering mode. Picking uses the same visible surfaces in every mode.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Display {
+    #[default]
+    ShadedEdges,
+    Shaded,
+    Wireframe,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Plane {
+    pub(super) normal: V3,
+    pub(super) offset: f64,
+}
+
+impl Section {
+    pub(super) fn local(self, matrix: &M34) -> Plane {
+        let n = normalize(self.normal);
+        Plane {
+            normal: to_local_dir(matrix, n),
+            offset: dot(n, sub(origin(matrix), self.point)),
+        }
+    }
+}
+
+impl Plane {
+    pub(super) fn distance(self, p: V3) -> f64 {
+        dot(self.normal, p) + self.offset
+    }
+
+    /// A face on the plane stays whole, even if reconstructing the ray hit would
+    /// move it a few ulps across the plane. The GPU interpolates vertex distances too.
+    pub(super) fn keeps_hit(self, triangle: [V3; 3], hit: V3) -> bool {
+        triangle.into_iter().all(|p| self.distance(p) <= 0.) || self.distance(hit) <= 0.
+    }
+
+    pub(super) fn uniform(self) -> Vec4f {
+        let [x, y, z] = self.normal.map(|v| v as f32);
+        vec4(x, y, z, self.offset as f32)
+    }
+
+    /// Intersect from the kept endpoint every time so neighbours agree on a shared edge.
+    fn segment(self, tri: [V3; 3]) -> Option<[V3; 2]> {
+        let ds = tri.map(|p| self.distance(p));
+        let mut cut = [[0.; 3]; 2];
+        let mut count = 0;
+        for (a, b) in [(0, 1), (1, 2), (2, 0)] {
+            if (ds[a] > 0.) == (ds[b] > 0.) {
+                continue;
+            }
+            let (a, b) = if ds[a] <= 0. { (a, b) } else { (b, a) };
+            cut[count] = add(tri[a], scale(sub(tri[b], tri[a]), ds[a] / (ds[a] - ds[b])));
+            count += 1;
+        }
+        (count == 2 && cut[0] != cut[1]).then_some(cut)
+    }
+}
+
+// Slice the closed mesh into line segments. Between consecutive endpoint heights their
+// left-to-right order is constant. Even/odd pairs bound strips of material, including
+// disjoint islands and the two sides of a hollow wall. No contour welding tolerance.
+pub(super) fn cap_triangles(mesh: &MeshData, plane: Plane) -> Vec<[V3; 3]> {
+    // A plane outside the bounds cannot intersect a triangle.
+    let min = mesh.min.map(f64::from);
+    let max = mesh.max.map(f64::from);
+    let corner = |high| {
+        std::array::from_fn(|i| {
+            if (plane.normal[i] >= 0.) == high {
+                max[i]
+            } else {
+                min[i]
+            }
+        })
+    };
+    if plane.distance(corner(true)) <= 0. || plane.distance(corner(false)) > 0. {
+        return Vec::new();
+    }
+    let (u, v) = plane_basis(plane.normal);
+    struct Span {
+        lo: f64,
+        hi: f64,
+        a: V3,
+        b: V3,
+    }
+    impl Span {
+        fn at(&self, h: f64) -> V3 {
+            if h == self.hi {
+                return self.b;
+            }
+            add(
+                self.a,
+                scale(sub(self.b, self.a), (h - self.lo) / (self.hi - self.lo)),
+            )
+        }
+    }
+
+    let mut spans = Vec::new();
+    let mut levels = Vec::new();
+    for tri in mesh.indices.chunks_exact(3) {
+        let pts = [tri[0], tri[1], tri[2]].map(|i| mesh.positions[i as usize].map(f64::from));
+        let Some([a, b]) = plane.segment(pts) else {
+            continue;
+        };
+        let (ha, hb) = (dot(v, a), dot(v, b));
+        if ha == hb {
+            continue;
+        }
+        let (a, b, lo, hi) = if ha < hb {
+            (a, b, ha, hb)
+        } else {
+            (b, a, hb, ha)
+        };
+        spans.push(Span { lo, hi, a, b });
+        levels.extend([lo, hi]);
+    }
+    levels.sort_unstable_by(f64::total_cmp);
+    levels.dedup();
+    spans.sort_unstable_by(|a, b| a.lo.total_cmp(&b.lo));
+    let mut active: Vec<&Span> = Vec::new();
+    let mut pending = spans.iter().peekable();
+    let mut triangles = Vec::new();
+    for levels in levels.windows(2) {
+        let (lo, hi) = (levels[0], levels[1]);
+        active.retain(|e| e.hi > lo);
+        while let Some(edge) = pending.next_if(|e| e.lo <= lo) {
+            active.push(edge);
+        }
+        // An open contour has no defined interior.
+        if active.len() % 2 != 0 {
+            continue;
+        }
+        let mid = lo + (hi - lo) * 0.5;
+        active.sort_unstable_by(|a, b| dot(u, a.at(mid)).total_cmp(&dot(u, b.at(mid))));
+        for pair in active.chunks_exact(2) {
+            let (left, right) = (pair[0], pair[1]);
+            let (a, b, c, d) = (left.at(lo), right.at(lo), right.at(hi), left.at(hi));
+            for [a, b, c] in [[a, b, c], [a, c, d]] {
+                if dot(cross(sub(b, a), sub(c, a)), plane.normal) > 0. {
+                    triangles.push([a, b, c]);
+                }
+            }
+        }
+    }
+    triangles
+}
+
+/// Where the plane cuts the mesh's triangles: the outline of the cap, drawn like an edge so that
+/// the cut reads as clearly as the body's own edges. A triangle that only touches the plane, or
+/// lies in it, gives nothing.
+pub(super) fn cut_segments(mesh: &MeshData, plane: Plane) -> Vec<[V3; 2]> {
+    mesh.indices
+        .chunks_exact(3)
+        .filter_map(|tri| plane.segment([tri[0], tri[1], tri[2]].map(|i| mesh.positions[i as usize].map(f64::from))))
+        .collect()
+}
+
+pub(super) struct BodySection {
+    mesh: Arc<MeshData>,
+    pub plane: Plane,
+    pub triangles: Vec<[V3; 3]>,
+    pub geometry: Option<Geometry>,
+    /// The cap's outline (`cut_segments`), or None when the plane misses the body.
+    pub outline: Option<Geometry>,
+}
+
+pub(super) struct BodyDraw {
+    pub fill: bool,
+    pub outlines: bool,
+    /// Wireframe draws the outline of curved faces as well (a sphere has no sharp edge).
+    pub silhouette: bool,
+    pub edge: Vec4f,
+    pub cap: Vec4f,
+}
+
+impl State {
+    pub(super) fn body_draw(&self, body: &SceneBody, style: &BodyStyle) -> BodyDraw {
+        let rgb = body.color.map(|v| f32::from(v) / 255.);
+        let tint = style.tint;
+        let shade = |factor| {
+            let [r, g, b] = std::array::from_fn(|i| {
+                rgb[i] * factor * (1. - tint.w) + [tint.x, tint.y, tint.z][i] * tint.w
+            });
+            vec4(r, g, b, 1.)
+        };
+        BodyDraw {
+            fill: self.display != Display::Wireframe,
+            outlines: self.display != Display::Shaded,
+            silhouette: self.display == Display::Wireframe,
+            edge: if self.display == Display::Wireframe {
+                shade(0.55)
+            } else {
+                style.edge
+            },
+            cap: shade(0.42),
+        }
+    }
+
+    pub(super) fn sync_sections(&mut self, cx: &mut Cx) {
+        let Some(section) = self.section else {
+            self.sections.clear();
+            return;
+        };
+        let mut old = std::mem::take(&mut self.sections);
+        for shown in &self.shown {
+            let body = &shown.body;
+            let plane = section.local(&body.matrix);
+            let cached = old
+                .remove(&body.id)
+                .filter(|s| s.plane == plane && Arc::ptr_eq(&s.mesh, &body.mesh));
+            let data = cached.unwrap_or_else(|| {
+                let triangles = cap_triangles(&body.mesh, plane);
+                let geometry = (!triangles.is_empty()).then(|| {
+                    sketch::fill_geometry(
+                        cx,
+                        triangles.iter().flatten().map(|p| p.map(|v| v as f32)),
+                        (0..(triangles.len() * 3) as u32).collect(),
+                    )
+                });
+                let segments: Vec<[[f32; 3]; 2]> = if triangles.is_empty() {
+                    Vec::new()
+                } else {
+                    cut_segments(&body.mesh, plane)
+                        .into_iter()
+                        .map(|s| s.map(|p| p.map(|v| v as f32)))
+                        .collect()
+                };
+                let outline = (!segments.is_empty()).then(|| line_geometry(cx, &segments));
+                BodySection {
+                    mesh: Arc::clone(&body.mesh),
+                    plane,
+                    triangles,
+                    geometry,
+                    outline,
+                }
+            });
+            self.sections.insert(body.id, data);
+        }
+    }
+
+    pub(super) fn change_section(&mut self, cx: &mut Cx, section: Option<Section>) {
+        self.section = section;
+        self.sync_sections(cx);
+        self.refresh_hover = true;
+        // The press stored hits for the old half-space.
+        if matches!(self.drag, Drag::Pressed { handle: None, .. }) {
+            let (body, part) = self.pointer_target(self.last_abs);
+            self.pressed_part = part;
+            if let Drag::Pressed { body: old, .. } = &mut self.drag {
+                *old = body;
+            }
+        }
+    }
+
+    pub(super) fn clip_uniform(&self, id: u64) -> Vec4f {
+        self.sections
+            .get(&id)
+            .map_or_else(Vec4f::default, |s| s.plane.uniform())
+    }
+}
+
+impl SolidViewport {
+    /// Set a world-space section. Passing None shows the entire scene again.
+    pub fn set_section(&mut self, cx: &mut Cx, section: Option<Section>) {
+        if self.state.section != section {
+            self.state.change_section(cx, section);
+            self.area.redraw(cx);
+        }
+    }
+
+    /// Set how body faces and outlines are drawn.
+    pub fn set_display(&mut self, cx: &mut Cx, display: Display) {
+        if self.state.display != display {
+            self.state.display = display;
+            self.area.redraw(cx);
+        }
+    }
+}
+
+impl SolidViewportRef {
+    pub fn set_section(&self, cx: &mut Cx, section: Option<Section>) {
+        if let Some(mut inner) = self.borrow_mut() {
+            inner.set_section(cx, section);
+        }
+    }
+
+    pub fn set_display(&self, cx: &mut Cx, display: Display) {
+        if let Some(mut inner) = self.borrow_mut() {
+            inner.set_display(cx, display);
+        }
+    }
+}

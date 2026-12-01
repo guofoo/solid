@@ -1,0 +1,237 @@
+//! The mesh-derived measurements shown in the properties panel.
+use crate::{features::world_matrix, show_number, State};
+use solid_engine::{Mesh, P3};
+use solid_model::Item;
+use solid_viewport::math::{apply, M34};
+
+#[derive(Clone, Copy)]
+pub(super) struct BodyMeasures {
+    size: P3,
+    volume: f64,
+    area: f64,
+    centre: P3,
+}
+
+impl BodyMeasures {
+    pub(super) fn from_mesh(mesh: &Mesh) -> Self {
+        Self {
+            size: std::array::from_fn(|i| f64::from(mesh.max[i]) - f64::from(mesh.min[i])),
+            volume: mesh.volume,
+            area: mesh.area,
+            centre: mesh.centre,
+        }
+    }
+
+    pub(super) fn size_and_volume(self, exact: Option<f64>) -> String {
+        let [x, y, z] = self.size.map(show_number);
+        match exact {
+            Some(volume) => format!("{x} x {y} x {z} mm, volume {} mm3", show_number(volume)),
+            None => format!(
+                "{x} x {y} x {z} mm, about {} mm3",
+                show_number(self.volume.round())
+            ),
+        }
+    }
+
+    fn area_and_centre(self, world: &M34) -> String {
+        let area = show_number(self.area.round());
+        let [x, y, z] = apply(world, self.centre).map(show_number);
+        format!("area {area} mm2, centre ({x}, {y}, {z})")
+    }
+}
+
+impl State {
+    pub(super) fn mass_note(&self, item: &Item) -> Option<String> {
+        if self.failures.contains_key(&item.id) {
+            return None;
+        }
+        let measures = match self.bodies.get(&item.id) {
+            Some(body) if body.current => BodyMeasures::from_mesh(&body.mesh),
+            Some(_) => return None,
+            None => *self.nested_measures.get(&item.id)?,
+        };
+        Some(measures.area_and_centre(&world_matrix(&self.doc, item.id)))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::*;
+    use solid_engine::Engine;
+
+    fn build(state: &mut State, id: ItemId) {
+        let mesh = MeshEngine::new().build(&state.doc.solid_of(id).unwrap());
+        assert_eq!(state.accept_body(id, mesh), None);
+    }
+
+    #[test]
+    fn a_translated_box_keeps_the_original_measure_line_and_reports_mass_on_its_own_line() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let id = app.s.doc.add(ShapeKind::Box);
+        app.s.doc.set_position(id, [12.25, 3., -5.125]);
+        app.s.selection = vec![id];
+        app.refresh_panels(&mut cx);
+        let measure = app.ui.label(&cx, ids!(measure));
+        let mass_note = app.ui.label(&cx, ids!(mass_note));
+        let expected = "40 x 20 x 30 mm, volume 24000 mm3";
+        assert_eq!(measure.text(), expected);
+        build(&mut app.s, id);
+        app.refresh_measure(&mut cx);
+        assert_eq!(measure.text(), expected);
+        assert_eq!(mass_note.text(), "area 5200 mm2, centre (12.25, 3, -5.125)");
+        app.s.toggle_section();
+        app.refresh_measure(&mut cx);
+        assert_eq!(measure.text(), expected);
+        assert_eq!(mass_note.text(), "area 5200 mm2, centre (12.25, 3, -5.125)");
+    }
+
+    #[test]
+    fn rotating_a_built_body_moves_its_reported_centre_and_keeps_its_original_measure_line() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let state = &mut app.s;
+        let a = state.doc.add(ShapeKind::Box);
+        let b = state.doc.add(ShapeKind::Box);
+        for id in [a, b] {
+            state.doc.set_position(id, [10., 10., 30.]);
+        }
+        let root = state.doc.combine(CombineMode::Intersect, &[a, b]).unwrap();
+        build(state, root);
+        state.doc.set_position(root, [12., -3., 5.]);
+        state.doc.set_rotation(root, [0., 0., 90.]);
+        state.selection = vec![root];
+        app.refresh_panels(&mut cx);
+        assert_eq!(
+            app.ui.label(&cx, ids!(measure)).text(),
+            "40 x 20 x 30 mm, about 24000 mm3"
+        );
+        assert_eq!(
+            app.ui.label(&cx, ids!(mass_note)).text(),
+            "area 5200 mm2, centre (2, 7, 35)"
+        );
+    }
+
+    #[test]
+    fn selecting_a_nested_primitive_builds_its_area_and_uses_its_ancestors_current_placement() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let state = &mut app.s;
+        let a = state.doc.add(ShapeKind::Box);
+        let b = state.doc.add(ShapeKind::Box);
+        state.doc.set_position(a, [12., 10., -5.]);
+        let root = state.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+        assert!(state.nested_job().unwrap().bodies.is_empty());
+        state.selection.push(a);
+        let job = state
+            .nested_job()
+            .expect("the selected input needs a mesh for its area");
+        assert_eq!(job.bodies.len(), 1);
+        assert_eq!(job.bodies[0].0, a);
+        assert_eq!(
+            state.accept_measure(a, MeshEngine::new().build(&job.bodies[0].1)),
+            None
+        );
+        state.doc.set_position(root, [10., 20., 30.]);
+        state.doc.set_rotation(root, [0., 0., 90.]);
+        assert!(state.nested_job().is_none());
+        app.refresh_panels(&mut cx);
+        assert_eq!(
+            app.ui.label(&cx, ids!(measure)).text(),
+            "40 x 20 x 30 mm, volume 24000 mm3"
+        );
+        assert_eq!(
+            app.ui.label(&cx, ids!(mass_note)).text(),
+            "area 5200 mm2, centre (0, 32, 25)"
+        );
+    }
+
+    #[test]
+    fn the_mass_note_is_hidden_until_the_current_body_mesh_is_ready() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let id = app.s.doc.add(ShapeKind::Box);
+        app.s.selection = vec![id];
+        app.document_changed(&mut cx);
+        let note = app.ui.widget(&cx, ids!(mass_note));
+        let measure = app.ui.label(&cx, ids!(measure));
+        assert!(!note.visible());
+
+        build(&mut app.s, id);
+        app.refresh_measure(&mut cx);
+        assert!(note.visible());
+        assert_eq!(note.text(), "area 5200 mm2, centre (0, 10, 0)");
+
+        app.s.doc.set_shape(
+            id,
+            Shape::Box {
+                width: 20.,
+                height: 20.,
+                depth: 30.,
+            },
+        );
+        app.document_changed(&mut cx);
+        assert_eq!(measure.text(), "updating...");
+        assert!(!note.visible());
+        assert!(note.text().is_empty());
+
+        build(&mut app.s, id);
+        app.refresh_measure(&mut cx);
+        assert_eq!(measure.text(), "20 x 20 x 30 mm, volume 12000 mm3");
+        assert!(note.visible());
+        assert_eq!(note.text(), "area 3200 mm2, centre (0, 10, 0)");
+
+        let sketch = app.s.doc.add_sketch(Plane::Xy);
+        app.s.selection = vec![sketch];
+        app.refresh_panels(&mut cx);
+        assert_eq!(measure.text(), "0 closed outlines, area 0 mm2");
+        assert!(!note.visible());
+
+        app.s.selection.clear();
+        app.refresh_panels(&mut cx);
+        assert!(!app.ui.widget(&cx, ids!(props)).visible());
+        assert!(!note.visible());
+    }
+
+    #[test]
+    fn the_properties_panel_scrolls_both_measurement_lines_and_the_fields_below_them() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let id = app.s.doc.add(ShapeKind::Box);
+        app.s.selection = vec![id];
+        build(&mut app.s, id);
+        app.refresh_panels(&mut cx);
+        let panel = app.ui.widget(&cx, ids!(property_scroll));
+        let measure = app.ui.widget(&cx, ids!(measure));
+        let note = app.ui.widget(&cx, ids!(mass_note));
+        let last_row = app.ui.widget(&cx, ids!(colour_row));
+        assert!(note.visible());
+        let size = dvec2(250., 280.);
+        let pass = DrawPass::new(&mut cx);
+        pass.set_size(&mut cx, size);
+        let mut list = DrawList2d::new(&mut cx);
+        let mut draw_panel = |cx: &mut Cx| {
+            let event = DrawEvent::default();
+            let mut draw = CxDraw::new(cx, &event);
+            let mut cx2d = Cx2d::new(&mut draw);
+            cx2d.begin_pass(&pass, None);
+            list.begin_always(&mut cx2d);
+            cx2d.begin_root_turtle(size, Layout::flow_down());
+            panel.draw_walk_all(&mut cx2d, &mut Scope::empty(), Walk::fixed(size.x, size.y));
+            cx2d.end_pass_sized_turtle();
+            list.end(&mut cx2d);
+            cx2d.end_pass(&pass);
+        };
+        for _ in 0..2 {
+            draw_panel(&mut cx);
+        }
+        let before = note.area().rect(&cx);
+        let volume = measure.area().rect(&cx);
+        assert!(before.size.y > 0. && before.pos.y >= volume.pos.y + volume.size.y);
+        assert!(last_row.area().rect(&cx).pos.y > size.y);
+        let view = panel.as_view();
+        let extent = view.scroll_extent().unwrap();
+        assert!(extent.max().y > 0. && extent.max().x == 0., "{extent:?}");
+        view.set_scroll_pos(&mut cx, extent.max());
+        draw_panel(&mut cx);
+        let last = last_row.area().rect(&cx);
+        assert!(last.pos.y >= 0. && last.pos.y + last.size.y <= size.y);
+        let after = note.area().rect(&cx);
+        assert_eq!(before.pos.y - after.pos.y, extent.max().y);
+    }
+}
