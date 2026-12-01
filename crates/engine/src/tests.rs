@@ -65,6 +65,19 @@ fn box_volume_is_exact() {
 }
 
 #[test]
+fn a_mesh_with_no_enclosed_volume_uses_its_bounds_middle() {
+    let mut triangles = makepad_csg_mesh::mesh::make_unit_cube();
+    for point in &mut triangles.vertices {
+        point.x += 3.;
+        point.y += 6.;
+        point.z = 9.;
+    }
+    let mesh = display_mesh(&triangles).unwrap();
+    assert_eq!(mesh.volume, 0.);
+    assert_eq!(mesh.centre, [3., 6., 9.]);
+}
+
+#[test]
 fn curved_volumes_are_within_one_percent() {
     let (r, t, h) = (15.0, 5.0, 40.0);
     let cases = [

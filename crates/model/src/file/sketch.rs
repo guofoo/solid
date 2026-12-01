@@ -27,6 +27,7 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
             out.push_str(", ");
         }
         let _ = write!(out, r#"{{"id": {id}, "#);
+        let _ = write!(out, r#""number": {}, "#, s.curve_numbers[id]);
         let _ = match c {
             Curve::Line { a, b } => write!(out, r#""type": "line", "a": {a}, "b": {b}"#),
             Curve::Circle { center, radius } => {
@@ -37,6 +38,9 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
                 r#""type": "arc", "center": {center}, "start": {start}, "end": {end}, "clockwise": {clockwise}"#
             ),
         };
+        if let Some(p) = s.arc_through.get(id) {
+            let _ = write!(out, r#", "through": {p:?}"#);
+        }
         out.push('}');
     }
     out.push_str(r#"], "constraints": ["#);
@@ -45,6 +49,9 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
             out.push_str(", ");
         }
         let _ = write!(out, r#"{{"id": {id}, "#);
+        if let Some(number) = s.dimension_numbers.get(id) {
+            let _ = write!(out, r#""number": {number}, "#);
+        }
         write_constraint(out, *c);
         out.push('}');
     }
@@ -54,6 +61,9 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
             out.push_str(", ");
         }
         let _ = write!(out, r#"{{"id": {id}, "curves": {curves:?}"#);
+        if s.explicit_closures.contains(id) {
+            out.push_str(r#", "explicit_close": true"#);
+        }
         if s.rectangles.contains(id) {
             out.push_str(r#", "rectangle": true"#);
         }
@@ -132,7 +142,7 @@ fn read_constraint(v: &Value) -> Result<Constraint, String> {
     })
 }
 
-pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<Kind, String> {
+pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), String> {
     let plane = match entry.get("plane").and_then(Value::as_str) {
         Some("xy") => Plane::Xy,
         Some("xz") => Plane::Xz,
@@ -145,10 +155,22 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<Kind, String> {
             s.points.push((id(v, "id")?, point(v, "at")?));
         }
         for v in list(entry, "curves")? {
-            s.curves.push((id(v, "id")?, read_curve(v)?));
+            let curve_id = id(v, "id")?;
+            let curve = read_curve(v)?;
+            if let Some(n) = v.get("number").filter(|_| version >= 8) {
+                s.curve_numbers.insert(curve_id, ids(n)?);
+            }
+            if version >= 7 && matches!(curve, Curve::Arc { .. }) && v.get("through").is_some() {
+                s.arc_through.insert(curve_id, point(v, "through")?);
+            }
+            s.curves.push((curve_id, curve));
         }
         for v in list(entry, "constraints")? {
-            s.constraints.push((id(v, "id")?, read_constraint(v)?));
+            let constraint_id = id(v, "id")?;
+            if let Some(n) = v.get("number").filter(|_| version >= 8) {
+                s.dimension_numbers.insert(constraint_id, ids(n)?);
+            }
+            s.constraints.push((constraint_id, read_constraint(v)?));
         }
     }
     let mut outlines = HashSet::new();
@@ -159,7 +181,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<Kind, String> {
             return Err(format!("uses outline id {id} twice"));
         }
         if version < 5 {
-            s.append_outline(id, &read_outline(v)?, &mut next)
+            s.append_outline(id, &read_outline(v)?, &[], &mut next)
                 .map_err(|e| format!("has an invalid outline {id}: {e}"))?;
         } else {
             let curves = list(v, "curves")?.iter().map(ids).collect::<Result<Vec<_>, _>>()?;
@@ -168,10 +190,20 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<Kind, String> {
                     s.rectangles.insert(id);
                 }
             }
+            if version >= 7
+                && v.get("explicit_close")
+                    .map(|v| v.as_bool().ok_or("needs a boolean explicit_close flag"))
+                    .transpose()?
+                    .unwrap_or(false)
+            {
+                s.explicit_closures.insert(id);
+            }
             s.outlines.push((id, curves));
         }
     }
-    s.solve(None)?;
+    let stored = (s.points.clone(), s.curves.clone());
+    s.solve_with(|g| if version < 8 { g.solve_legacy_angles() } else { g.solve_in_place(None) })?;
+    let adjusted = version >= 5 && (stored.0 != s.points || stored.1 != s.curves);
     for (id, curves) in &s.outlines {
         if s.rectangles.contains(id)
             && (curves.len() != 4
@@ -180,7 +212,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<Kind, String> {
             return Err(format!("rectangle outline {id} needs four lines"));
         }
     }
-    Ok(Kind::Sketch(s))
+    Ok((Kind::Sketch(s), adjusted))
 }
 
 /// Older files have no high-water marks. Also accept hand-written files that omit them.
@@ -230,7 +262,7 @@ fn read_outline(entry: &Value) -> Result<Outline, String> {
     })
 }
 
-pub(super) fn read_feature(tag: &str, entry: &Value) -> Result<Kind, String> {
+pub(super) fn read_feature(tag: &str, entry: &Value, version: u64) -> Result<Kind, String> {
     let sketch = entry.get("sketch").and_then(Value::as_u64).ok_or("needs a whole number for its sketch id")?;
     if tag == "extrude" {
         let height = entry
@@ -249,6 +281,11 @@ pub(super) fn read_feature(tag: &str, entry: &Value) -> Result<Kind, String> {
             .and_then(number)
             .filter(|a| valid_angle(*a))
             .ok_or("needs a revolve angle greater than zero and at most 360 degrees")?;
-        Ok(Kind::Revolve { sketch, angle })
+        let axis = entry
+            .get("axis")
+            .filter(|_| version >= 7)
+            .map(|v| ids(v).map_err(|_| "the revolve axis needs a sketch curve id"))
+            .transpose()?;
+        Ok(Kind::Revolve { sketch, angle, axis })
     }
 }

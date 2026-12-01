@@ -433,3 +433,119 @@ fn dragging_the_end_of_a_loose_curve_cannot_commit_geometry_that_fails_to_reopen
         assert_eq!(g, before);
     }
 }
+
+#[test]
+fn committing_geometry_solves_the_whole_edit_or_keeps_every_seed_on_conflict() {
+    let mut g = wide();
+    // Includes redundant point rows: a geometry-only commit doesn't need redundancy diagnostics.
+    g.constraints.push((400, Fix(0)));
+    let mut expected = g.clone();
+    let solved = solve_sketch(&g, None).unwrap();
+    expected.apply_solution(&solved);
+    g.solve_in_place(None).unwrap();
+    assert_eq!(g, expected);
+    g.constraints.push((401, Length(10, 50.)));
+    let before = g.clone();
+    let e = g.solve_in_place(None).unwrap_err();
+    assert!(e.failing.contains(&401));
+    assert_eq!(g, before);
+}
+
+#[test]
+fn a_distant_point_cannot_certify_an_unsatisfied_local_length() {
+    for far in [1e7, 1e12] {
+        let g = SketchGeometry {
+            points: vec![(1, [0., 0.]), (2, [10., 0.]), (3, [far, 0.])],
+            curves: vec![(1, line(1, 2))],
+            constraints: vec![(1, Length(1, 20.0))],
+        };
+        if let Ok(s) = solve_sketch(&g, None) {
+            assert!(far <= 1e8, "out-of-range seed accepted");
+            let (a, b) = (s.points[0].1, s.points[1].1);
+            assert!(((b[0] - a[0]).hypot(b[1] - a[1]) - 20.0).abs() <= 1e-6);
+        }
+    }
+    let g = SketchGeometry {
+        points: vec![(0, [0., 0.]), (1, [1., 0.]), (2, [1e8, 0.])],
+        curves: vec![(0, line(0, 1))],
+        constraints: vec![(0, Length(0, 1.0001))],
+    };
+    if let Ok(s) = solve_sketch(&g, None) {
+        let (a, b) = (s.points[0].1, s.points[1].1);
+        assert!(((a[0] - b[0]).hypot(a[1] - b[1]) - 1.0001).abs() <= 1e-6);
+    }
+    assert!(solve_sketch(&g, Some((0, [1e12, 0.]))).is_err());
+}
+#[test]
+fn a_shared_corner_angle_uses_outgoing_rays_for_every_line_direction() {
+    let r = 29f64.to_radians();
+    for left in [line(0, 1), line(1, 0)] {
+        for right in [line(0, 2), line(2, 0)] {
+            for sign in [-1., 1.] {
+                let g = SketchGeometry {
+                    points: vec![(0, [0., 0.]), (1, [2., 0.]), (2, [r.cos(), sign * r.sin()])],
+                    curves: vec![(1, left), (2, right)],
+                    constraints: vec![(1, Fix(0)), (2, Fix(1)), (3, Fix(2)), (4, Angle(1, 2, 29.))],
+                };
+                assert_eq!(solve_sketch(&g, None).unwrap().points, g.points);
+            }
+        }
+    }
+}
+#[test]
+fn free_radii_distinguish_fixed_centres_from_fixed_rounds() {
+    let mut g = SketchGeometry {
+        points: vec![(1, [0., 0.]), (2, [2., 0.]), (3, [0., 2.])],
+        curves: vec![
+            (7, Curve::Circle { center: 1, radius: 5. }),
+            (9, Curve::Arc { center: 1, start: 2, end: 3, clockwise: false }),
+        ],
+        constraints: vec![(1, Fix(1))],
+    };
+    assert_eq!(solve_sketch(&g, None).unwrap().free_radii, [7, 9]);
+    g.constraints.extend([(2, Radius(7, 5.)), (3, Fix(2))]);
+    assert!(solve_sketch(&g, None).unwrap().free_radii.is_empty());
+}
+
+#[test]
+fn the_angle_tool_measures_an_interior_corner_or_a_directed_turn_between_separate_lines() {
+    let g = SketchGeometry {
+        points: vec![(1, [1., 0.]), (2, [0., 0.]), (3, [1., 1.]), (4, [4., 5.]), (5, [4., 6.])],
+        curves: vec![(1, line(1, 2)), (2, line(2, 3)), (3, line(4, 5))],
+        constraints: vec![],
+    };
+    assert_eq!(g.line_angle(1, 2).unwrap(), 45.);
+    assert_eq!(g.line_angle(1, 3).unwrap(), 270.);
+    let mut fixed = g.clone();
+    fixed.constraints = g.points.iter().map(|(p, _)| (*p, Fix(*p))).collect();
+    fixed.constraints.push((7, Angle(1, 3, 270.)));
+    assert_eq!(solve_sketch(&fixed, None).unwrap().points, g.points);
+}
+
+#[test]
+fn a_short_level_or_upright_line_meets_the_angular_tolerance_even_in_a_large_sketch() {
+    for (end, rel) in [([0.0001, 0.0000001], Horizontal(1)), ([0.0000001, 0.0001], Vertical(1))] {
+        let g = SketchGeometry {
+            points: vec![(1, [0., 0.]), (2, end), (3, [1e8, 0.])],
+            curves: vec![(1, line(1, 2))],
+            constraints: vec![(1, rel)],
+        };
+        if let Ok(s) = solve_sketch(&g, None) {
+            let (a, b) = (s.points[0].1, s.points[1].1);
+            let (x, y) = ((a[0] - b[0]).abs(), (a[1] - b[1]).abs());
+            let angle = if matches!(rel, Horizontal(_)) { y.atan2(x) } else { x.atan2(y) };
+            assert!(angle.to_degrees() <= 1e-6);
+        }
+    }
+}
+
+#[test]
+fn a_small_length_edit_next_to_a_distant_point_reaches_the_requested_size() {
+    let g = SketchGeometry {
+        points: vec![(0, [0., 0.]), (1, [10., 0.]), (2, [1e8, 0.])],
+        curves: vec![(1, line(0, 1))],
+        constraints: vec![(1, Fix(0)), (2, Horizontal(1)), (3, Length(1, 10.001))],
+    };
+    let s = solve_sketch(&g, None).unwrap();
+    assert!((s.points[1].1[0] - 10.001).abs() <= 1e-6);
+}

@@ -225,23 +225,20 @@ fn lower(
                 extrude
             }
         }
-        Solid::Revolve { profile, plane, angle } => {
-            if !angle.is_finite() || *angle <= 0. || *angle > 360. {
+        Solid::RevolveAbout { profile, plane, angle, .. } | Solid::Revolve { profile, plane, angle } => {
+            if !(*angle > 0. && *angle <= 360.) {
                 return Err(BuildError::new("revolve angle must be greater than zero and at most 360 degrees"));
             }
-            let sketch = profile.sketch()?;
-            if profile.outlines.iter().any(|o| o.bounds()[0][0] < 0.) {
-                return Err(BuildError::new(REVOLVE_AXIS_ERROR));
-            }
-            let revolve = csg::Op::Revolve { sketch, angle: *angle };
-            // Map kernel X,Y,Z onto the sketch's u,v,normal after revolving about kernel Y.
-            let rotate = match plane {
-                crate::Plane::Xy => return push(graph, revolve),
-                crate::Plane::Xz => [-90., 0., 0.],
-                crate::Plane::Yz => [0., 90., 0.],
+            let axis = match solid {
+                Solid::RevolveAbout { axis, .. } => *axis,
+                _ => [[0., 0.], [0., 1.]],
             };
-            let source = push(graph, revolve)?;
-            csg::Op::Transform { source, at: [0.; 3], rotate, scale: [1.; 3] }
+            let (radial, at, rotate) = profile.revolve_frame(*plane, axis)?;
+            let source = push(graph, csg::Op::Revolve { sketch: radial.sketch()?, angle: *angle })?;
+            if at == [0.; 3] && rotate == [0.; 3] {
+                return Ok(source);
+            }
+            csg::Op::Transform { source, at, rotate, scale: [1.; 3] }
         }
         Solid::Placed { solid, position, rotation } => {
             for (axis, (at, turn)) in ["X", "Y", "Z"].iter().zip(position.iter().zip(rotation)) {
