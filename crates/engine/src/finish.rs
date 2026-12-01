@@ -1,6 +1,6 @@
 //! Operations which need the source mesh to resolve a remembered pick.
 use crate::{
-    display::{cross, dot, sub, unit, CREASE_DEG},
+    display::{cross, dot, sub, unit},
     mesh_engine::push,
     placement_from_matrix, BuildError, FacePick, P3,
 };
@@ -165,7 +165,7 @@ pub(super) fn blend(
     if size > diagonal {
         return Err(BuildError::new(format!("A {size} mm {what} exceeds the body's {diagonal:.3} mm diagonal.")));
     }
-    let chains = cad::feature_edges(mesh, CREASE_DEG);
+    let chains = crate::topology::sharp_chains(mesh);
     if chains.is_empty() {
         return Err(BuildError::new(format!("There are no sharp edges for a {size} mm {what}.")));
     }
@@ -196,7 +196,7 @@ pub(super) fn blend(
         }
         fit(&chains, &chosen, i, size, round, stop)?;
         let op = if round { cad::EdgeOp::Fillet(size) } else { cad::EdgeOp::Chamfer(size) };
-        let tool = if matches!(c.shape, cad::EdgeShape::Line { .. }) {
+        let mut tool = if matches!(c.shape, cad::EdgeShape::Line { .. }) {
             straight_tool(c, op, &tol)
         } else {
             cad::edge_tool(c, op, &tol).map(|(m, _)| m)
@@ -207,6 +207,10 @@ pub(super) fn blend(
                 c.length()
             ))
         })?;
+        if round {
+            // A round can leave isolated planar facets after the tools intersect.
+            tool.tags = vec![crate::topology::ROUND; tool.triangles.len()];
+        }
         let node = push(g, Op::Mesh { mesh: Arc::new(tool) })?;
         if c.concave {
             fills.push(node);
