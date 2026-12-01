@@ -112,21 +112,36 @@ Timebox: 3 days.
 - The solver is borrowed, not written: the old project's `solid-solver` crates or the platform's
   `csg_cad::constrain`, whichever passes a two-hour trial first.
 
+### v0.7 "Patterns and mirror"
+
+Timebox: 1 day. Started on 2026-12-01 ahead of v0.6, which waits for the owner's kernel decision.
+
+- Linear pattern: a row of copies of a body along an axis. Circular pattern: copies about an axis.
+- Mirror a body across a plane, keeping the original or not.
+- A pattern or mirror is an item with its input under it: change the count and what is built
+  on it follows.
+
+Demo script: a plate with a row of four holes from one cylinder; a flange with six bolt holes;
+half a bracket mirrored into a whole one; change the count from 4 to 5.
+
 ### v0.6 "Exact": exact geometry and STEP
 
-Timebox: about 1 week. Needs the kernel decision (`DECISIONS.md`, N-004).
+Waits for the owner. A trial on 2026-12-01 (`DECISIONS.md`, "The kernel") found that the kernel
+Makepad removed can be restored and builds every test solid exactly, and that **no candidate
+reads or writes STEP**. The proposal is to split this version in two:
 
-- An exact B-rep engine goes in behind the modeling interface. Curved faces become true curves.
-- STEP export and import. Exact volume, area and centre of mass.
-- Nothing in the user interface changes, because versions 0.1 to 0.5 never talk to the engine directly.
+- **v0.6 "Exact"**: the restored B-rep engine behind the modeling interface. Curved faces become
+  true curves, volumes and areas are exact, faces and edges get lasting names. Nothing in the
+  user interface changes, because versions 0.1 to 0.5 never talk to the engine directly.
+- **Later, "Exchange"**: STEP export with our own writer, then import.
 
 ## Later (pulled in by demand, order not fixed)
 
 - **App basics**: autosave and crash recovery, recent files, preferences, units, shortcuts,
   command search, several documents in tabs.
 - **Viewing**: wireframe and hidden-line display, section view, measure tool, appearances.
-- **More features**: linear and circular patterns, mirror, draft, sweep, loft, reference planes
-  and axes, threads, text.
+- **More features**: draft, sweep, loft, reference planes and axes, threads, text, an arc tool
+  for sketches, the rollback bar.
 - **Assemblies**: parts placed in an assembly, mates, interference check.
 - **Drawings**: 2D views of a part with dimensions, PDF and DXF output.
 - **Platforms**: Windows and Linux. macOS comes first.
