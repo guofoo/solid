@@ -1,0 +1,370 @@
+//! Plane-local sketch geometry in millimetres.
+use crate::{BuildError, P3};
+use makepad_csg_cad::{self as cad, sketch::shape_loop};
+use std::f64::consts::{FRAC_PI_2, PI, TAU};
+
+pub type P2 = [f64; 2];
+const INVALID_SKETCH_NUMBER: &str = "Sketch points and dimensions must be valid numbers.";
+
+/// Origin-based sketch frame. Its axes are given by [`plane_axes`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Plane {
+    /// u = +X, v = +Y, normal = +Z.
+    Xy,
+    /// u = +X, v = −Z, normal = +Y.
+    Xz,
+    /// Right plane seen from +X: u = −Z, v = +Y, normal = +X.
+    Yz,
+}
+
+impl Plane {
+    pub(crate) fn kernel(self) -> makepad_csg_graph::Plane {
+        use makepad_csg_graph::Plane as Kernel;
+        match self {
+            Self::Xy => Kernel::Xy,
+            Self::Xz => Kernel::Xz,
+            Self::Yz => Kernel::Yz,
+        }
+    }
+
+    /// Makepad sees YZ from −X. A half-turn about Y changes that to the Right view.
+    /// Use exact signs so points on the sketch plane stay on it at any distance.
+    pub(crate) fn kernel_frame_scale(self) -> P3 {
+        match self {
+            Self::Yz => [-1., 1., -1.],
+            Self::Xy | Self::Xz => [1.; 3],
+        }
+    }
+}
+
+/// Unit (u, v, normal) vectors in world coordinates.
+pub fn plane_axes(plane: Plane) -> (P3, P3, P3) {
+    let (u, v, n) = makepad_csg_graph::eval::plane_frame(plane.kernel());
+    let [x, y, z] = plane.kernel_frame_scale();
+    let world = |p: P3| [p[0] * x, p[1] * y, p[2] * z];
+    (world([u.x, u.y, u.z]), world([v.x, v.y, v.z]), world([n.x, n.y, n.z]))
+}
+
+/// One closed outline in the plane's (u, v) coordinates.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Outline {
+    Rect {
+        center: P2,
+        size: P2,
+    },
+    Circle {
+        center: P2,
+        radius: f64,
+    },
+    /// The last point connects back to the start by a straight line.
+    Path {
+        start: P2,
+        segments: Vec<Segment>,
+    },
+}
+#[derive(Clone, Debug, PartialEq)]
+pub enum Segment {
+    Line { to: P2 },
+    Arc { through: P2, to: P2 },
+}
+
+impl Segment {
+    fn end(&self) -> P2 {
+        match self {
+            Self::Line { to } | Self::Arc { to, .. } => *to,
+        }
+    }
+}
+
+/// Nested outlines alternate between material and holes.
+#[derive(Clone, Debug, PartialEq, Default)]
+pub struct Profile {
+    pub outlines: Vec<Outline>,
+}
+
+pub(crate) fn tolerance() -> cad::Tolerance {
+    cad::Tolerance { min_segments: 72, ..Default::default() }
+}
+
+// The circle through three points, with a signed sweep from start to end.
+// Work relative to the start to avoid squaring absolute sketch coordinates.
+struct Arc {
+    center: P2,
+    radius: f64,
+    start: f64,
+    sweep: f64,
+}
+
+impl Arc {
+    fn through(a: P2, b: P2, c: P2) -> Option<Self> {
+        let [bx, by] = [b[0] - a[0], b[1] - a[1]];
+        let [cx, cy] = [c[0] - a[0], c[1] - a[1]];
+        let d = 2. * (bx * cy - by * cx);
+        if d.abs() < 1e-12 {
+            return None;
+        }
+        let b2 = bx * bx + by * by;
+        let c2 = cx * cx + cy * cy;
+        let x = (cy * b2 - by * c2) / d;
+        let y = (bx * c2 - cx * b2) / d;
+        let start = (-y).atan2(-x);
+        let end = (cy - y).atan2(cx - x);
+        let sign = d.signum();
+        let sweep = sign * ((end - start) * sign).rem_euclid(TAU);
+        Some(Self { center: [a[0] + x, a[1] + y], radius: x.hypot(y), start, sweep })
+    }
+
+    fn contains_angle(&self, angle: f64) -> bool {
+        ((angle - self.start) * self.sweep.signum()).rem_euclid(TAU) <= self.sweep.abs()
+    }
+
+    fn at(&self, angle: f64) -> P2 {
+        [self.center[0] + self.radius * angle.cos(), self.center[1] + self.radius * angle.sin()]
+    }
+}
+
+impl Outline {
+    fn finite(&self) -> bool {
+        let point = |p: &P2| p.iter().all(|v| v.is_finite());
+        match self {
+            Self::Circle { center, radius } => point(center) && radius.is_finite(),
+            Self::Rect { center, size } => point(center) && point(size),
+            Self::Path { start, segments } => {
+                point(start)
+                    && segments.iter().all(|s| match s {
+                        Segment::Line { to } => point(to),
+                        Segment::Arc { through, to } => point(to) && point(through),
+                    })
+            }
+        }
+    }
+
+    fn has_three_corners(start: P2, segments: &[Segment]) -> bool {
+        let mut others = segments.iter().map(Segment::end).filter(|p| *p != start);
+        others.next().is_some_and(|second| others.any(|p| p != second))
+    }
+
+    fn shape(&self) -> Result<cad::Shape, BuildError> {
+        if !self.finite() {
+            return Err(BuildError::new(INVALID_SKETCH_NUMBER));
+        }
+        match self {
+            Self::Rect { center, size } => {
+                if size.iter().any(|&s| s <= 0.) {
+                    return Err(BuildError::new("A rectangle needs a width and height greater than zero."));
+                }
+                Ok(cad::Shape::Rect { center: *center, size: *size, corner: 0., chamfer: 0. })
+            }
+            Self::Circle { center, radius } => {
+                if *radius <= 0. {
+                    return Err(BuildError::new("circle radius must be positive"));
+                }
+                Ok(cad::Shape::Circle { center: *center, r: *radius })
+            }
+            Self::Path { start, segments } => {
+                if !Self::has_three_corners(*start, segments) {
+                    return Err(BuildError::new("a path needs at least three different corners"));
+                }
+                let segs = segments
+                    .iter()
+                    .map(|s| match s {
+                        Segment::Line { to } => cad::Seg::Line(*to),
+                        Segment::Arc { through, to } => cad::Seg::ArcThrough { through: *through, to: *to },
+                    })
+                    .collect();
+                Ok(cad::Shape::Path { start: *start, segs })
+            }
+        }
+    }
+
+    fn contour(&self) -> Result<(cad::Shape, cad::Loop), BuildError> {
+        let shape = self.shape()?;
+        let points = shape_loop(&shape, &tolerance()).map_err(|reason| {
+            if reason.ends_with("the arc's points are in a line") {
+                BuildError::new("Three points in a straight line cannot form an arc.")
+            } else {
+                BuildError::new(reason)
+            }
+        })?;
+        let area = cad::region::area(&points);
+        if !area.is_finite() || area <= 1e-12 {
+            return Err(BuildError::new("the outline encloses no usable area"));
+        }
+        Ok((shape, points))
+    }
+
+    /// Whether this outline can be committed as one closed sketch contour.
+    pub fn validate(&self) -> Result<(), BuildError> {
+        self.contour().map(|_| ())
+    }
+
+    /// Plane-local minimum and maximum, including extrema between an arc's defining points.
+    pub fn bounds(&self) -> [P2; 2] {
+        match self {
+            Self::Rect { center, size } => {
+                [std::array::from_fn(|i| center[i] - size[i] / 2.), std::array::from_fn(|i| center[i] + size[i] / 2.)]
+            }
+            Self::Circle { center, radius } => [center.map(|x| x - radius), center.map(|x| x + radius)],
+            Self::Path { start, segments } => {
+                let mut low = *start;
+                let mut high = *start;
+                let mut include = |p: P2| {
+                    for i in 0..2 {
+                        low[i] = low[i].min(p[i]);
+                        high[i] = high[i].max(p[i]);
+                    }
+                };
+                let mut from = *start;
+                for seg in segments {
+                    if let Segment::Arc { through, to } = seg {
+                        include(*through);
+                        if let Some(arc) = Arc::through(from, *through, *to) {
+                            for angle in [0., FRAC_PI_2, PI, -FRAC_PI_2] {
+                                if arc.contains_angle(angle) {
+                                    include(arc.at(angle));
+                                }
+                            }
+                        }
+                    }
+                    from = seg.end();
+                    include(from);
+                }
+                [low, high]
+            }
+        }
+    }
+
+    // Signed shoelace sum for the chords, plus the circular segment between each arc and its chord.
+    fn area(&self) -> f64 {
+        match self {
+            Self::Rect { size, .. } => size[0] * size[1],
+            Self::Circle { radius, .. } => PI * radius * radius,
+            Self::Path { start, segments } => {
+                let mut from = *start;
+                let mut twice_area = 0.;
+                for seg in segments {
+                    let to = seg.end();
+                    twice_area += (from[0] - start[0]) * (to[1] - start[1]) - (from[1] - start[1]) * (to[0] - start[0]);
+                    if let Segment::Arc { through, .. } = seg {
+                        if let Some(arc) = Arc::through(from, *through, to) {
+                            twice_area += arc.radius.powi(2) * (arc.sweep - arc.sweep.sin());
+                        }
+                    }
+                    from = to;
+                }
+                twice_area.abs() / 2.
+            }
+        }
+    }
+}
+
+impl Profile {
+    pub(crate) fn sketch(&self) -> Result<cad::Sketch, BuildError> {
+        if self.outlines.is_empty() {
+            return Err(BuildError::new("the sketch is empty"));
+        }
+        // The region classifier silently drops zero-area loops beside a valid loop.
+        // Validate each contour before handing the whole sketch to the graph.
+        let shapes = self.outlines.iter().map(|o| o.contour().map(|(shape, _)| shape)).collect::<Result<_, _>>()?;
+        Ok(cad::Sketch::new(shapes))
+    }
+}
+
+/// Line pairs and counter-clockwise fill triangles in the origin-based sketch plane.
+#[derive(Debug, Default)]
+pub struct SketchMesh {
+    pub lines: Vec<[[f32; 3]; 2]>,
+    pub fill_positions: Vec<[f32; 3]>,
+    pub fill_indices: Vec<u32>,
+    /// Area in mm², integrating circular edges before tessellation and subtracting holes.
+    pub area: f64,
+}
+
+/// Tessellate outlines for drawing. Unfinished paths retain their drawable segments.
+/// Only non-finite input is an error.
+pub fn sketch_mesh(profile: &Profile, plane: Plane) -> Result<SketchMesh, BuildError> {
+    let (u, v, _) = plane_axes(plane);
+    let world = |p: P2| std::array::from_fn(|i| (u[i] * p[0] + v[i] * p[1]) as f32);
+    let mut mesh = SketchMesh::default();
+    // The draw buffers use f32. Keep every segment whose two endpoints fit.
+    let drawable = |p: &P2| p.iter().all(|&x| (x as f32).is_finite());
+    let mut line = |a: P2, b: P2| {
+        if drawable(&a) && drawable(&b) {
+            mesh.lines.push([world(a), world(b)]);
+        }
+    };
+    let mut contours = Vec::new();
+    for outline in &profile.outlines {
+        if !outline.finite() {
+            return Err(BuildError::new(INVALID_SKETCH_NUMBER));
+        }
+        match outline.contour() {
+            Ok((_, points)) => {
+                for (&a, &b) in points.iter().zip(points.iter().cycle().skip(1)) {
+                    line(a, b);
+                }
+                if points.iter().all(drawable) {
+                    contours.push((points, outline.area()));
+                }
+            }
+            Err(_) => {
+                for [a, b] in unfinished_lines(outline) {
+                    line(a, b);
+                }
+            }
+        }
+    }
+    let regions = cad::regions_from_loops(contours.iter().map(|(points, _)| points.clone()).collect());
+    // The region classifier preserves each loop's vertices, possibly reversing their order.
+    let area_of = |boundary: &cad::Loop| {
+        contours
+            .iter()
+            .find(|(points, _)| points == boundary || points.iter().rev().eq(boundary.iter()))
+            .map_or_else(|| cad::region::area(boundary), |(_, area)| *area)
+    };
+    for region in regions {
+        let (points, triangles) = region.triangulate();
+        if triangles.is_empty() {
+            continue;
+        }
+        let offset = mesh.fill_positions.len() as u32;
+        mesh.fill_indices.extend(triangles.into_iter().flatten().map(|i| offset + i));
+        mesh.fill_positions.extend(points.into_iter().map(world));
+        mesh.area += area_of(&region.outer) - region.holes.iter().map(area_of).sum::<f64>();
+    }
+    Ok(mesh)
+}
+
+// Keep the lines that can already be drawn when a contour cannot be filled.
+fn unfinished_lines(outline: &Outline) -> Vec<[P2; 2]> {
+    let mut lines = Vec::new();
+    match outline {
+        Outline::Rect { size, .. } if size.contains(&0.) && size.iter().any(|&s| s > 0.) => {
+            lines.push(outline.bounds());
+        }
+        Outline::Path { start, segments } => {
+            let mut from = *start;
+            for seg in segments {
+                if let Segment::Arc { through, to } = seg {
+                    if let Some(arc) = Arc::through(from, *through, *to) {
+                        let steps = tolerance().segments(arc.radius, arc.sweep);
+                        for step in 1..steps {
+                            let p = arc.at(arc.start + arc.sweep * step as f64 / steps as f64);
+                            lines.push([from, p]);
+                            from = p;
+                        }
+                    }
+                }
+                if from != seg.end() {
+                    lines.push([from, seg.end()]);
+                }
+                from = seg.end();
+            }
+            if Outline::has_three_corners(*start, segments) && from != *start {
+                lines.push([from, *start]);
+            }
+        }
+        _ => {}
+    }
+    lines
+}

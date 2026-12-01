@@ -18,7 +18,7 @@ impl State {
         let mut selected = Vec::new();
         let mut marked = Vec::new();
         for &id in &self.selection {
-            if let Some(root) = root_of(&self.doc, id).filter(|root| root.visible) {
+            if let Some(root) = root_of(&self.doc, id).filter(|root| root.visible || !root.is_body()) {
                 if root.id == id {
                     selected.push(id);
                 } else if !marked.contains(&root.id) {
@@ -30,6 +30,15 @@ impl State {
     }
 
     pub(super) fn combine_selected(&mut self, mode: CombineMode) -> String {
+        for &id in &self.selection {
+            if let Some(parent) = self.doc.parent_of(id) {
+                return format!(
+                    "Only top-level bodies can be combined: {} is part of {}",
+                    self.doc.item(id).unwrap().name,
+                    self.doc.item(parent).unwrap().name
+                );
+            }
+        }
         let (roots, _) = self.view_selection();
         let Some(id) = self.doc.combine(mode, &roots) else {
             return "Select two or more bodies: the first one selected is the base".into();
@@ -60,6 +69,7 @@ impl State {
                 depth,
                 color: item.color,
                 visible: item.visible,
+                visibility_box: depth == 0 && item.is_body(),
                 selected: self.selection.contains(&item.id),
             });
             pending.extend(
@@ -119,7 +129,14 @@ impl State {
 
     pub(super) fn size_heading(&self, item: &Item) -> String {
         match &item.kind {
-            Kind::Shape(_) => "Size (mm)".into(),
+            Kind::Sketch(s) => match s.plane {
+                solid_engine::Plane::Xy => "Front (XY)",
+                solid_engine::Plane::Xz => "Top (XZ)",
+                solid_engine::Plane::Yz => "Right (YZ)",
+            }
+            .into(),
+            Kind::Revolve { .. } => "Revolve (degrees)".into(),
+            Kind::Extrude { .. } | Kind::Shape(_) => "Size (mm)".into(),
             Kind::Combine { mode, inputs } => format!("{mode:?} of {} bodies", inputs.len()),
         }
     }
@@ -128,15 +145,25 @@ impl State {
         if let Some(shape) = item.shape() {
             return measure_text(shape);
         }
+        if let Kind::Sketch(s) = &item.kind {
+            let profile = self.doc.profile_of(item.id).unwrap();
+            let area = solid_engine::sketch_mesh(&profile, s.plane)
+                .map(|mesh| show_number(mesh.area))
+                .unwrap_or_else(|_| "unknown".into());
+            let n = s.outlines.len();
+            return format!("{n} closed outline{}, area {area} mm2", if n == 1 { "" } else { "s" });
+        }
         if let Some(error) = self.failures.get(&item.id) {
             return error.clone();
         }
         if let Some(body) = self.bodies.get(&item.id) {
-            return mesh_measure(&body.mesh);
+            return mesh_measure(&body.mesh, self.doc.volume_of(item.id));
         }
-        self.nested_measures
-            .get(&item.id)
-            .cloned()
+        if let Some(measure) = self.nested_measures.get(&item.id) {
+            return measure.clone();
+        }
+        self.doc.volume_of(item.id)
+            .map(|volume| format!("Volume {} mm3", show_number(volume)))
             .unwrap_or_else(|| "building".into())
     }
 
@@ -181,7 +208,7 @@ impl State {
             .doc
             .roots()
             .into_iter()
-            .map(|item| (item.id, self.doc.solid_of(item.id).expect("a root has a solid")))
+            .filter_map(|item| Some((item.id, self.doc.solid_of(item.id)?)))
             .collect();
         self.root_builds.prepare(bodies, |id| {
             let primitive_root =
@@ -205,7 +232,7 @@ impl State {
             .items()
             .iter()
             .filter(|i| i.shape().is_none() && self.doc.parent_of(i.id).is_some())
-            .map(|i| (i.id, self.doc.solid_of(i.id).expect("a combination has a solid")))
+            .filter_map(|i| Some((i.id, self.doc.solid_of(i.id)?)))
             .collect();
         self.nested_builds.prepare(bodies, |id| {
             self.nested_measures.remove(&id);
@@ -221,7 +248,7 @@ impl State {
         match result {
             Ok(mesh) => {
                 self.failures.remove(&id);
-                self.nested_measures.insert(id, mesh_measure(&mesh));
+                self.nested_measures.insert(id, mesh_measure(&mesh, self.doc.volume_of(id)));
                 None
             }
             Err(error) => {
@@ -232,9 +259,12 @@ impl State {
     }
 }
 
-fn mesh_measure(mesh: &Mesh) -> String {
+fn mesh_measure(mesh: &Mesh, exact: Option<f64>) -> String {
     let [x, y, z] = std::array::from_fn(|i| show_number(f64::from(mesh.max[i]) - f64::from(mesh.min[i])));
-    format!("{x} x {y} x {z} mm, about {} mm3", show_number(mesh.volume.round()))
+    match exact {
+        Some(volume) => format!("{x} x {y} x {z} mm, volume {} mm3", show_number(volume)),
+        None => format!("{x} x {y} x {z} mm, about {} mm3", show_number(mesh.volume.round())),
+    }
 }
 
 #[derive(Default)]
@@ -312,7 +342,7 @@ mod tests {
                 [plate, b, a]
             );
             s.selection = vec![b, root, plate];
-            assert_eq!(s.combine_selected(mode), refuse);
+            assert_eq!(s.combine_selected(mode), format!("Only top-level bodies can be combined: Cylinder 2 is part of {mode:?} 1"));
             assert!(s.doc.undo());
             assert_eq!(s.doc.roots().len(), 3);
         }

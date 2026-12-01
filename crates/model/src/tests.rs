@@ -634,7 +634,7 @@ fn the_file_is_readable_json() {
     let text = doc.to_json();
     let expected = r#"{
   "format": "solid-document",
-  "version": 2,
+  "version": 3,
   "units": "mm",
   "next_id": 3,
   "items": [
@@ -660,7 +660,7 @@ fn the_file_is_readable_json() {
 }
 "#;
     assert_eq!(text, expected);
-    assert_eq!(Document::new().to_json(), "{\n  \"format\": \"solid-document\",\n  \"version\": 2,\n  \"units\": \"mm\",\n  \"next_id\": 1,\n  \"items\": []\n}\n");
+    assert_eq!(Document::new().to_json(), "{\n  \"format\": \"solid-document\",\n  \"version\": 3,\n  \"units\": \"mm\",\n  \"next_id\": 1,\n  \"items\": []\n}\n");
 
     // A file written by hand, compact, with whole numbers and keys this version does not know.
     let by_hand = r#"{"format":"solid-document","version":1,"units":"mm","author":"me","items":[
@@ -722,8 +722,8 @@ fn files_that_cannot_be_opened_say_why() {
     }
 
     // A newer version.
-    let message = must_fail(r#"{"format":"solid-document","version":3,"units":"mm","items":[],"extra":{"deep":[1,2]}}"#);
-    assert!(message.contains("newer version of Solid") && message.contains("version 3"), "{message}");
+    let message = must_fail(r#"{"format":"solid-document","version":4,"units":"mm","items":[],"extra":{"deep":[1,2]}}"#);
+    assert!(message.contains("newer version of Solid") && message.contains("version 4"), "{message}");
     assert!(must_fail(r#"{"format":"solid-document","version":99999,"items":"whatever"}"#).contains("newer version of Solid"));
 
     // Broken JSON.
@@ -787,7 +787,7 @@ fn open_and_save_report_file_problems() {
     assert_eq!(fails(Document::open(&other)), format!("Could not open \"{}\". This is not a Solid document.", other.display()));
 
     let newer = folder.file("newer.solid");
-    std::fs::write(&newer, r#"{"format":"solid-document","version":3,"units":"mm","items":[]}"#).unwrap();
+    std::fs::write(&newer, r#"{"format":"solid-document","version":4,"units":"mm","items":[]}"#).unwrap();
     assert!(fails(Document::open(&newer)).contains("saved by a newer version of Solid"));
 
     let broken = folder.file("broken.solid");
@@ -1059,7 +1059,7 @@ fn duplicating_a_combination_copies_and_remaps_its_subtree() {
     let copy_a = copy_leaves[0];
     assert!(!before.iter().any(|item| item.id == copy_a.id));
     assert_eq!(doc.parent_of(copy_a.id), Some(copy_inner));
-    assert_eq!(copy_a.name, "Box 1");
+    assert_eq!(copy_a.name, "Box 4");
     assert_eq!(copy_a.color, [10, 20, 30]);
     assert!(!copy_a.visible);
     let copy_a = copy_a.id;
@@ -1114,7 +1114,7 @@ fn a_nested_document_saves_and_reopens_with_its_input_order_and_placements() {
     doc.set_visible(b, false);
     doc.save(&path).unwrap();
     let text = std::fs::read_to_string(&path).unwrap();
-    assert!(text.contains(r#""version": 2"#));
+    assert!(text.contains(r#""version": 3"#));
     assert!(text.contains(r#""combine": {"mode": "union", "inputs": [2, 4]}"#));
     assert!(text.contains(r#""combine": {"mode": "cut", "inputs": [1, 5]}"#));
     assert!(text.contains(r#""combine": {"mode": "intersect", "inputs": [6, 3]}"#));
@@ -1153,7 +1153,7 @@ fn a_version_one_file_opens_with_its_items_unchanged() {
     assert_eq!(item_ids(doc.roots()), [7]);
     assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
     assert!(!doc.is_modified() && !doc.can_undo());
-    assert!(doc.to_json().contains(r#""version": 2"#));
+    assert!(doc.to_json().contains(r#""version": 3"#));
     assert_eq!(doc.add(ShapeKind::Sphere), 42);
 }
 
@@ -1218,4 +1218,36 @@ fn a_file_cannot_have_a_cycle_even_beside_a_valid_root() {
         &[(1, BOX_JSON), (2, r#""combine":{"mode":"union","inputs":[2,1]}"#)],
         "cycle",
     );
+}
+
+#[test]
+fn duplicating_features_numbers_each_copied_input_across_the_whole_batch() {
+    use solid_engine::{Plane, Outline};
+    let mut doc = Document::new();
+    let roots = [0., 20.].map(|x| {
+        let sketch = doc.add_sketch(Plane::Xy);
+        doc.sketch_add(sketch, Outline::Circle { center: [x, 0.], radius: 3. }).unwrap();
+        doc.extrude(sketch, 10.).unwrap()
+    });
+    let cut = doc.combine(CombineMode::Cut, &roots).unwrap();
+    let copy = doc.duplicate(&[cut])[0];
+    let inputs = doc.inputs_of(copy);
+    assert_eq!([&inputs[0].name, &inputs[1].name], ["Extrude 3", "Extrude 4"]);
+    assert_eq!(doc.inputs_of(inputs[0].id)[0].name, "Sketch 3");
+    assert_eq!(doc.inputs_of(inputs[1].id)[0].name, "Sketch 4");
+}
+
+#[test]
+fn a_copied_cut_and_its_own_cut_input_get_distinct_numbers() {
+    let mut doc = Document::new();
+    let [a, b, c, d] = [ShapeKind::Box; 4].map(|kind| doc.add(kind));
+    let inner = doc.combine(CombineMode::Cut, &[a, b]).unwrap();
+    let middle = doc.combine(CombineMode::Cut, &[inner, c]).unwrap();
+    let outer = doc.combine(CombineMode::Cut, &[middle, d]).unwrap();
+    let copy = doc.duplicate(&[outer])[0];
+    let middle = doc.inputs_of(copy)[0];
+    let inner = doc.inputs_of(middle.id)[0];
+    let mut names = [middle.name.as_str(), inner.name.as_str()];
+    names.sort();
+    assert_eq!(names, ["Cut 4", "Cut 5"]);
 }

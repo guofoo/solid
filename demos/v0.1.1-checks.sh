@@ -10,10 +10,9 @@
 # Never presses Open or Save As, and never Save on a document without a path (each raises a
 # native file dialog).
 #
-# Pointer positions are layout points in the 1320 x 820 window with the default camera (the view
-# covers x 231..1069, y 41..779). A box alone sits at the origin: its middle is drawn at
-# (650, 428) and its X arrow passes (725, 451). A cylinder added after it sits at X 55, its X
-# arrow passing (930, 472).
+# Pointer positions in the view are relative to the view (see "Where the 3D view is" below), with
+# the default camera. A box alone sits at the origin: its middle is drawn at about (0, 24) and its
+# X arrow passes (102, 56). A cylinder added after it sits at X 55, its X arrow passing (379, 84).
 
 set -u
 
@@ -83,6 +82,7 @@ start_app() {
     done
     [ -n "$PID" ] || fail "the app did not announce its remote endpoint"
     retry 100 window_is_up || fail "the window did not appear"
+    find_view
 }
 
 # Waits (bounded) for the app to exit by itself; then it is no longer ours to quit.
@@ -94,6 +94,32 @@ expect_exit() {
     done
     kill -0 "$PID" 2>/dev/null && fail "$1"
     PID=""
+}
+
+# --- Where the 3D view is --------------------------------------------------------------------------
+
+# Points in the 3D view are given relative to the view, not the window: x and y from its middle,
+# in thousandths of its height (right and down are positive). The default camera's picture scales
+# with the view's height whatever its width, and so do the handles, so these stay right when the
+# toolbar or the panels change. The view's rectangle is read from the ui tree, where the view is a
+# canvas node named "3D view".
+VIEW=""
+find_view() {
+    VIEW=$(rc ui find role=canvas | awk '{
+        for (i = 1; i < NF; i++)
+            if ($i ~ /^[0-9.]+,[0-9.]+$/ && $(i + 1) ~ /^[0-9.]+x[0-9.]+$/) {
+                split($i, at, ","); split($(i + 1), size, "x"); print at[1], at[2], size[1], size[2]; exit
+            }
+    }')
+    [ -n "$VIEW" ] || fail "the 3D view (a canvas node) is not in the ui tree"
+}
+
+# vxy DX DY: prints the window layout point of a point of the view.
+vxy() {
+    awk -v view="$VIEW" -v dx="$1" -v dy="$2" 'BEGIN {
+        split(view, r, " ")
+        printf "%d %d", r[1] + r[3] / 2 + dx * r[4] / 1000 + 0.5, r[2] + r[4] / 2 + dy * r[4] / 1000 + 0.5
+    }'
 }
 
 # --- Talking to it -------------------------------------------------------------------------------
@@ -159,7 +185,9 @@ key() {
     rc key c="$@" wait=1 >/dev/null || fail "key $*"
 }
 
+# A click at a point of the view (see vxy).
 click() {
+    set -- $(vxy "$1" "$2")
     rc mouse k=move x="$1" y="$2" wait=1 >/dev/null || fail "pointer move"
     rc mouse k=click x="$1" y="$2" wait=1 >/dev/null || fail "click"
 }
@@ -204,19 +232,23 @@ expect_status() {
     expect "the status bar" "$1" status_text
 }
 
+# Pointer down, moves and up at points of the view (see vxy).
 pointer_down() {
+    set -- $(vxy "$1" "$2")
     rc mouse k=move x="$1" y="$2" wait=1 >/dev/null || fail "pointer move"
     rc mouse k=down x="$1" y="$2" wait=1 >/dev/null || fail "pointer down"
 }
 
 pointer_moves() {
     while [ $# -ge 2 ]; do
+        set -- $(vxy "$1" "$2") "$@"
         rc mouse k=move x="$1" y="$2" wait=1 >/dev/null || fail "pointer move"
-        shift 2
+        shift 4
     done
 }
 
 pointer_up() {
+    set -- $(vxy "$1" "$2")
     rc mouse k=up x="$1" y="$2" wait=1 >/dev/null || fail "pointer up"
 }
 
@@ -291,7 +323,7 @@ expect "the title" "field.solid - Solid" title
 cp "$OUT/field.solid" "$OUT/field-saved.solid"
 node=$(field_node 1)
 rc ui act node="$node" focus wait=1 >/dev/null || fail "focusing the radius"
-click 650 200
+click 0 -284.6
 expect "the title" "field.solid - Solid" title
 press Save
 cmp -s "$OUT/field.solid" "$OUT/field-saved.solid" || fail "leaving the field changed the saved document"
@@ -359,16 +391,16 @@ check "5 drag"
 start_app "$OUT/drag.solid"
 press Box
 press Cylinder
-pointer_down 930 472
-pointer_moves 920 469 905 465 880 460
+pointer_down 379.4 84
+pointer_moves 365.9 79.9 345.5 74.5 311.7 67.8
 expect_field 3 "position X" 43
 press Undo
 key KeyZ logo=1
 press Delete
 expect_field 3 "position X" 43
 expect "the object list" "Box 1, Cylinder 1" list_names
-pointer_moves 850 450 820 442 800 436
-pointer_up 800 436
+pointer_moves 271 54.2 230.4 43.4 203.3 35.2
+pointer_up 203.3 35.2
 expect_field 3 "position X" 23
 press Undo
 expect_field 3 "position X" 55
@@ -381,8 +413,8 @@ ok "Undo, Cmd-Z and Delete are ignored while an arrow is held; the whole drag is
 check "13 release"
 start_app "$OUT/release.solid"
 press Box
-pointer_down 725 451
-pointer_up 690 440
+pointer_down 101.6 55.6
+pointer_up 54.2 40.7
 expect_field 4 "position X" -10
 press Undo
 expect_field 4 "position X" 0
@@ -393,9 +425,9 @@ ok "a press on the X arrow and a release 35 points away with no move between mov
 check "12 drag back"
 start_app "$OUT/back.solid"
 press Box
-pointer_down 725 451
-pointer_moves 710 446 690 440 710 446 725 451
-pointer_up 725 451
+pointer_down 101.6 55.6
+pointer_moves 81.3 48.8 54.2 40.7 81.3 48.8 101.6 55.6
+pointer_up 101.6 55.6
 expect_field 4 "position X" 0
 expect "the title" "back.solid * - Solid" title
 press Undo
@@ -409,9 +441,9 @@ start_app "$OUT/endon.solid"
 press Box
 press Front
 expect_status "Front view"
-pointer_down 650 410
-pointer_moves 660 400 680 400 700 400 720 400
-pointer_up 720 400
+pointer_down 0 0
+pointer_moves 13.6 -13.6 40.7 -13.6 67.8 -13.6 94.9 -13.6
+pointer_up 94.9 -13.6
 expect_field 4 "position X" 0
 expect_field 6 "position Z" 0
 [ "$(status_text)" = "Orbited view" ] && fail "a press where the end-on Z arrow would be orbited the camera"
@@ -428,9 +460,10 @@ press Right
 key Escape
 expect_status "Nothing selected"
 for i in 1 2 3 4 5 6; do
-    rc mouse k=scroll x=650 y=300 dy=-240 wait=1 >/dev/null || fail "zooming"
+    set -- $(vxy 0 -149.1)
+    rc mouse k=scroll x="$1" y="$2" dy=-240 wait=1 >/dev/null || fail "zooming"
 done
-click 650 400
+click 0 -13.6
 expect_status "Selected Cylinder 1"
 ok "from inside the box (Right view, zoomed in) a click selects the cylinder behind it"
 
@@ -446,7 +479,7 @@ press New
 press Box
 press Select
 key Escape
-click 650 428
+click 0 24.4
 expect_status "Selected Box 1"
 ok "after a box at X 600 was fitted, New then Box shows the new box where a new document has it"
 
@@ -459,7 +492,7 @@ press Sphere
 press Torus
 press Select
 key Escape
-click 760 540
+click 149.1 176.2
 expect_status "Selected Torus 1"
 ok "the third body (a torus at X 121, partly outside the default view) is framed and can be clicked"
 

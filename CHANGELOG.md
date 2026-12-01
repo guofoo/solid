@@ -2,6 +2,74 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.3 "Sketch and extrude" (2026-11-30)
+
+The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.3.sh` sketches an L,
+extrudes it, cuts a hole with a second sketch, widens the L by editing its sketch, exports STL
+and reopens the file on a hidden window (three runs in a row). `demos/v0.1.sh`,
+`demos/v0.1.1-checks.sh` and `demos/v0.2.sh` still pass.
+
+**What you can now do**
+
+The toolbar has two rows. The first holds the document (New, Open, Save, Save As, Export STL),
+Undo and Redo, the Select, Move and Rotate tools, Duplicate and Delete, and the views at the
+right. The second holds the shapes (Box to Torus), the sketch buttons (Sketch Front, Sketch Top,
+Sketch Right, Edit Sketch), the features (Extrude, Extrude Cut, Revolve) and the combinations
+(Union, Cut, Intersect). While you sketch, the second row shows the drawing tools instead.
+
+1. Click **Sketch Top** (or Front, or Right). A sketch is added and the view turns to face its
+   plane, with a grid in it: u (red) to the right, v (green) up. The planes are SolidWorks':
+   Front is seen from the front, Top from above and Right from the right. The second toolbar row
+   now shows Line, Rectangle, Circle, Pick, a Size field and Finish Sketch. Clicks snap to whole
+   millimetres and to the corners already drawn; a small cross shows where. The bodies step back
+   (light grey, thin outlines, no highlight) so that the sketch stands out.
+2. Draw outlines:
+   - **Line**: click each corner; click the first corner again (or press Return with three or
+     more) to close the outline. Backspace takes the last corner back, Escape abandons it.
+   - **Rectangle**: click one corner, then the opposite one, or type its size into Size ("40 20",
+     "40x20" or "40,20") and press Return.
+   - **Circle**: click the centre, then a point on the circle, or type the radius into Size.
+   The status bar shows the size while you draw. An outline with no area is refused and says why.
+3. With **Pick**, click an outline to edit its numbers in the properties panel: a rectangle's
+   centre, width and height, a circle's centre and radius, a path's corners as "u,v; u,v; ...".
+   Delete removes the picked outline. Every outline added or changed is one undo step, also in
+   sketch mode.
+4. **Finish Sketch** (or Escape when nothing is being drawn) puts the view back where it was. An
+   empty sketch is removed again. Commands that make no sense while sketching (adding shapes,
+   combining, extruding, Move and Rotate, New) say "Finish the sketch first".
+5. With the sketch selected, **Extrude** makes a body 10 mm high; change Height (negative goes
+   the other way) or tick Both sides in its properties. A positive height goes towards the side
+   the plane was seen from. **Revolve** turns it a full circle about the sketch's vertical axis;
+   change Angle. An outline that crosses the axis is refused: "The outline must lie on one side
+   of the axis it turns about".
+6. Select a body and a sketch (either order) and click **Extrude Cut**: the sketch is extruded
+   and cut from the body as one Cut, with both under it in the tree.
+7. Select a sketch in the tree (or double-click it) and click **Edit Sketch**: change its
+   outlines and the part rebuilds at once, even before Finish. A sketch under a moved or turned
+   feature is edited in place.
+8. The Move and Rotate handles now sit at the middle of the selected bodies, and a ring turns
+   them in place. Copies of a combination's inputs get names of their own, and combining a body
+   with an input of another says which.
+9. Save and reopen keep the sketches; STL export writes the bodies only. v0.1 and v0.2 files open.
+
+**Known problems**
+
+This list replaces the one under v0.2.
+- The Export STL button has not been tried on the running app: it opens the macOS save dialog,
+  which a scripted run must not raise. The demos export through the command line, which shares
+  the code that turns the bodies into STL.
+- A path on the command line that is not valid Unicode makes the app stop at start-up (exit 101),
+  inside Makepad's own start-up code, before Solid runs.
+- Open and Save read and write files on the UI thread. A slow volume or a large file can pause
+  the window.
+- Selection is outside undo history: Undo after Delete brings the bodies back unselected.
+- Not yet tried on the running app: Open, Save As, and Save of a document that has never been
+  saved, which use the macOS file dialogs (also Cmd-O and Cmd-Shift-S), and the "click again"
+  guard of Open. The demo scripts reopen a file by starting the app with it, which opens it
+  through the same code. Also not tried: Alt to turn sketch snapping off.
+- The thin world axis lines look dotted where they cross the grid lines, and grow wider very
+  near the camera.
+
 ## v0.2 "Combine" (2026-11-30)
 
 The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.2.sh` makes a plate

@@ -1,5 +1,9 @@
 //! The document: its items, the edits on them, and undo/redo.
 
+mod sketch;
+pub use sketch::{OutlineId, Sketch};
+pub(crate) use sketch::{valid_angle, valid_height};
+
 use crate::shape::{Shape, ShapeKind};
 use solid_engine::{placement_matrix, BoolMode, Solid};
 use std::collections::{HashSet, VecDeque};
@@ -31,18 +35,21 @@ impl CombineMode {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Kind {
     Shape(Shape),
+    Sketch(Sketch),
+    Extrude { sketch: ItemId, height: f64, both: bool },
+    Revolve { sketch: ItemId, angle: f64 },
     /// The first input is the base. The others are applied to it in order.
     Combine { mode: CombineMode, inputs: Vec<ItemId> },
 }
 
-/// One root body or an input to a combination.
+/// A root or an input to a modeling feature.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Item {
     /// Names the item in its document; never changes.
     pub id: ItemId,
     /// What the person calls it.
     pub name: String,
-    /// A primitive's shape or a combination's operation and inputs.
+    /// The geometry or operation and its inputs.
     pub kind: Kind,
     /// The item's origin (mm), in its parent's frame for an input.
     pub position: [f64; 3],
@@ -50,22 +57,34 @@ pub struct Item {
     pub rotation: [f64; 3],
     /// Red, green, blue.
     pub color: [u8; 3],
-    /// Whether a root is shown. Inputs always participate in their combination.
+    /// Whether a root is shown. Inputs always participate in their parent feature.
     pub visible: bool,
 }
 
 impl Item {
+    /// Sketches draw as planar outlines. All other items build as solids.
+    pub fn is_body(&self) -> bool { !matches!(self.kind, Kind::Sketch(_)) }
+
+    fn sketch(&self) -> Option<&Sketch> {
+        if let Kind::Sketch(s) = &self.kind { Some(s) } else { None }
+    }
+
+    fn place(&self, solid: Solid) -> Solid {
+        Solid::Placed { solid: Box::new(solid), position: self.position, rotation: self.rotation }
+    }
+
     /// The primitive shape, if this item is a primitive.
     pub fn shape(&self) -> Option<&Shape> {
         match &self.kind {
             Kind::Shape(shape) => Some(shape),
-            Kind::Combine { .. } => None,
+            _ => None,
         }
     }
 
     pub(crate) fn input_ids(&self) -> &[ItemId] {
         match &self.kind {
-            Kind::Shape(_) => &[],
+            Kind::Shape(_) | Kind::Sketch(_) => &[],
+            Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => std::slice::from_ref(sketch),
             Kind::Combine { inputs, .. } => inputs,
         }
     }
@@ -98,6 +117,7 @@ fn next_revision() -> u64 {
 pub struct Document {
     pub(crate) items: Vec<Item>,
     next_id: ItemId,
+    next_outline_id: OutlineId,
     revision: u64,
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
@@ -127,7 +147,8 @@ impl Document {
     /// ids from `next_id` on, or from above the largest id in `items` if that is higher.
     pub(crate) fn with_items(items: Vec<Item>, next_id: ItemId) -> Document {
         let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
-        Document { saved: items.clone(), items, next_id, revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None }
+        let next_outline_id = items.iter().filter_map(Item::sketch).flat_map(|s| &s.outlines).map(|(id, _)| *id).max().unwrap_or(0).saturating_add(1);
+        Document { next_outline_id, saved: items.clone(), items, next_id, revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None }
     }
 
     /// The id the next new item gets.
@@ -135,23 +156,23 @@ impl Document {
         self.next_id
     }
 
-    /// All items, including combination inputs, in document order.
+    /// All items, including feature inputs, in document order.
     pub fn items(&self) -> &[Item] {
         &self.items
     }
 
-    /// Items that no combination uses, in document order.
+    /// Items that no feature uses, in document order.
     pub fn roots(&self) -> Vec<&Item> {
         let inputs: HashSet<_> = self.items.iter().flat_map(Item::input_ids).copied().collect();
         self.items.iter().filter(|item| !inputs.contains(&item.id)).collect()
     }
 
-    /// The combination that directly uses this input, if any.
+    /// The feature that directly uses this input, if any.
     pub fn parent_of(&self, id: ItemId) -> Option<ItemId> {
         self.items.iter().find(|item| item.input_ids().contains(&id)).map(|item| item.id)
     }
 
-    /// The direct inputs of a combination, base first. Empty for a shape or a missing id.
+    /// The direct inputs of a feature, base first for a combination.
     pub fn inputs_of(&self, id: ItemId) -> Vec<&Item> {
         self.item(id).into_iter().flat_map(Item::input_ids).filter_map(|id| self.item(*id)).collect()
     }
@@ -159,7 +180,7 @@ impl Document {
     /// Combines at least two distinct roots, with the first as the base. One undo step.
     pub fn combine(&mut self, mode: CombineMode, ids: &[ItemId]) -> Option<ItemId> {
         let [base, _, ..] = ids else { return None };
-        let mut roots: HashSet<_> = self.roots().into_iter().map(|item| item.id).collect();
+        let mut roots: HashSet<_> = self.roots().into_iter().filter(|item| item.is_body()).map(|item| item.id).collect();
         if !ids.iter().all(|id| roots.remove(id)) {
             return None;
         }
@@ -174,11 +195,7 @@ impl Document {
             color: self.item(*base)?.color,
             visible: true,
         };
-        self.record();
-        self.next_id = id.saturating_add(1);
-        self.items.push(item);
-        self.changed();
-        Some(id)
+        Some(self.insert(item))
     }
 
     /// The solid in the item's own frame, with any input placements included.
@@ -189,6 +206,9 @@ impl Document {
     fn solid(&self, item: &Item) -> Option<Solid> {
         match &item.kind {
             Kind::Shape(shape) => Some(shape.to_solid()),
+            Kind::Sketch(_) => None,
+            Kind::Extrude { sketch, height, both } => self.sketch_solid(*sketch, |profile, plane| Solid::Extrude { profile, plane, height: *height, both: *both }),
+            Kind::Revolve { sketch, angle } => self.sketch_solid(*sketch, |profile, plane| Solid::Revolve { profile, plane, angle: *angle }),
             Kind::Combine { mode, inputs } => {
                 let mode = match mode {
                     CombineMode::Union => BoolMode::Union,
@@ -198,11 +218,7 @@ impl Document {
                 let (base, tools) = inputs.split_first()?;
                 let place = |id: &ItemId| {
                     let item = self.item(*id)?;
-                    Some(Solid::Placed {
-                        solid: Box::new(self.solid(item)?),
-                        position: item.position,
-                        rotation: item.rotation,
-                    })
+                    Some(item.place(self.solid(item)?))
                 };
                 let a = Box::new(place(base)?);
                 let tools = tools.iter().map(place).collect::<Option<Vec<_>>>()?;
@@ -211,9 +227,17 @@ impl Document {
         }
     }
 
-    /// The exact volume of a primitive, in mm³. Use the built mesh for a combination.
+    /// Volume in mm³ from primitive dimensions or extrusion area and height.
     pub fn volume_of(&self, id: ItemId) -> Option<f64> {
-        Some(self.item(id)?.shape()?.volume())
+        match &self.item(id)?.kind {
+            Kind::Shape(shape) => Some(shape.volume()),
+            Kind::Extrude { sketch, height, .. } => {
+                let input = self.item(*sketch)?.sketch()?;
+                let mesh = solid_engine::sketch_mesh(&input.profile(), input.plane).ok()?;
+                (!mesh.fill_indices.is_empty()).then_some(mesh.area * height.abs())
+            }
+            _ => None,
+        }
     }
 
     /// The item with this id, if the document has it.
@@ -237,7 +261,7 @@ impl Document {
     pub fn add(&mut self, kind: ShapeKind) -> ItemId {
         let shape = Shape::default_of(kind);
         let half = shape.half_extents();
-        let right = self.roots().into_iter().map(|item| self.placed_bounds(item)[1][0]).reduce(f64::max);
+        let right = self.roots().into_iter().filter(|item| item.is_body()).map(|item| self.placed_bounds(item)[1][0]).reduce(f64::max);
         let x = right.map_or(0.0, |right| right + GAP + half[0]);
         let id = self.next_id;
         let item = Item {
@@ -246,9 +270,18 @@ impl Document {
             kind: Kind::Shape(shape),
             position: [if x.is_finite() { x } else { 0.0 }, half[1], 0.0],
             rotation: [0.0; 3],
-            color: PALETTE[(id.wrapping_sub(1) % PALETTE.len() as u64) as usize],
+            color: self.next_color(),
             visible: true,
         };
+        self.insert(item)
+    }
+
+    fn next_color(&self) -> [u8; 3] {
+        PALETTE[(self.next_id.wrapping_sub(1) % PALETTE.len() as u64) as usize]
+    }
+
+    fn insert(&mut self, item: Item) -> ItemId {
+        let id = item.id;
         self.record();
         self.next_id = id.saturating_add(1);
         self.items.push(item);
@@ -308,7 +341,7 @@ impl Document {
             copy.name.push_str(" copy");
             copy.position[0] += GAP;
             copy.position[2] += GAP;
-            new_roots.push(self.copy_subtree(copy, &mut next_id, &mut copies));
+            new_roots.push(self.copy_subtree(copy, false, &mut next_id, &mut copies));
         }
         if !copies.is_empty() {
             self.record();
@@ -319,12 +352,28 @@ impl Document {
         new_roots
     }
 
-    fn copy_subtree(&self, mut copy: Item, next_id: &mut ItemId, copies: &mut Vec<Item>) -> ItemId {
-        if let Kind::Combine { inputs, .. } = &mut copy.kind {
-            for id in inputs {
-                let input = self.item(*id).expect("a combination's input exists").clone();
-                *id = self.copy_subtree(input, next_id, copies);
-            }
+    fn copy_subtree(&self, mut copy: Item, is_input: bool, next_id: &mut ItemId, copies: &mut Vec<Item>) -> ItemId {
+        let inputs: &mut [ItemId] = match &mut copy.kind {
+            Kind::Combine { inputs, .. } => inputs,
+            Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => std::slice::from_mut(sketch),
+            _ => &mut [],
+        };
+        for id in inputs {
+            let input = self.item(*id).expect("a feature's input exists").clone();
+            *id = self.copy_subtree(input, true, next_id, copies);
+        }
+        // Allocate the name once all descendants are in the batch. A Cut can
+        // itself contain another Cut, and both copies need different numbers.
+        if is_input {
+            let label = match &copy.kind {
+                Kind::Shape(shape) => shape.kind_name(),
+                Kind::Sketch(_) => "Sketch",
+                Kind::Extrude { .. } => "Extrude",
+                Kind::Revolve { .. } => "Revolve",
+                Kind::Combine { mode, .. } => mode.describe().0,
+            };
+            let number = Self::free_number(label, self.items.iter().chain(copies.iter()));
+            copy.name = format!("{label} {number}");
         }
         let id = *next_id;
         copy.id = id;
@@ -425,15 +474,17 @@ impl Document {
     }
 
     /// Edits the item `id` and records the step, unless the edit leaves it as it was.
-    fn change(&mut self, id: ItemId, edit: impl FnOnce(&mut Item)) {
-        let Some(index) = self.items.iter().position(|item| item.id == id) else { return };
+    fn change(&mut self, id: ItemId, edit: impl FnOnce(&mut Item)) -> bool {
+        let Some(index) = self.items.iter().position(|item| item.id == id) else { return false };
         let mut item = self.items[index].clone();
         edit(&mut item);
         if item != self.items[index] {
             self.record();
             self.items[index] = item;
             self.changed();
+            return true;
         }
+        false
     }
 
     /// Call before changing the items: keeps what they were, as an undo step or for the open group.
@@ -476,13 +527,26 @@ impl Document {
 
     /// The number for the next "<kind> <number>" name: one more than the largest in use.
     fn next_number(&self, kind_name: &str) -> u64 {
+        Self::free_number(kind_name, self.items.iter())
+    }
+
+    fn free_number<'a>(kind_name: &str, items: impl Iterator<Item = &'a Item>) -> u64 {
         let number = |item: &Item| item.name.strip_prefix(kind_name)?.strip_prefix(' ')?.parse::<u64>().ok();
-        self.items.iter().filter_map(number).max().map_or(1, |n| n.saturating_add(1))
+        let used: HashSet<_> = items.filter_map(number).collect();
+        used.iter()
+            .max()
+            .copied()
+            .unwrap_or(0)
+            .checked_add(1)
+            .unwrap_or_else(|| (1..).find(|n| !used.contains(n)).unwrap())
     }
 
     /// A rough bounding box in the parent's frame, for placing new shapes beside existing roots.
     fn placed_bounds(&self, item: &Item) -> [[f64; 3]; 2] {
-        let [min, max] = match &item.kind {
+        let bounds = match &item.kind {
+            Kind::Sketch(_) => [[0.; 3]; 2],
+            Kind::Extrude { sketch, height, both } => self.feature_bounds(*sketch, Some((*height, *both))),
+            Kind::Revolve { sketch, .. } => self.feature_bounds(*sketch, None),
             Kind::Shape(shape) => {
                 let half = shape.half_extents();
                 [half.map(|extent| -extent), half]
@@ -503,24 +567,28 @@ impl Document {
                 bounds
             }
         };
-        let placement = placement_matrix(item.position, item.rotation);
-        let side = |positive: [f64; 3], negative: [f64; 3]| {
-            placement.map(|row| {
-                let extent = (0..3)
-                    .map(|axis| {
-                        let scale = row[axis];
-                        if scale > 0.0 {
-                            scale * positive[axis]
-                        } else if scale < 0.0 {
-                            scale * negative[axis]
-                        } else {
-                            0.0
-                        }
-                    })
-                    .sum::<f64>();
-                extent + row[3]
-            })
-        };
-        [side(min, max), side(max, min)]
+        transform_bounds(item, bounds)
     }
+}
+
+fn transform_bounds(item: &Item, [min, max]: [[f64; 3]; 2]) -> [[f64; 3]; 2] {
+    let placement = placement_matrix(item.position, item.rotation);
+    let side = |positive: [f64; 3], negative: [f64; 3]| {
+        placement.map(|row| {
+            let extent = (0..3)
+                .map(|axis| {
+                    let scale = row[axis];
+                    if scale > 0.0 {
+                        scale * positive[axis]
+                    } else if scale < 0.0 {
+                        scale * negative[axis]
+                    } else {
+                        0.0
+                    }
+                })
+                .sum::<f64>();
+            extent + row[3]
+        })
+    };
+    [side(min, max), side(max, min)]
 }
