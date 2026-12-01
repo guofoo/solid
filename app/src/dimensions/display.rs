@@ -173,6 +173,7 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
             text,
             look,
             at: apply(&matrix, local(at)),
+            clear_of: None,
         });
     }
     display.relation_rows = rows.into_iter().map(|(_, row)| row).collect();

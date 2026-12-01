@@ -136,7 +136,8 @@ impl App {
             self.committed_sketches.extend(display.pieces);
             viewport.set_sketch_labels(cx, display.labels, display.relation_rows);
         } else {
-            viewport.set_labels(cx, vec![]);
+            self.refresh_measure_overlay(cx);
+            return;
         }
         self.show_preview(cx);
     }

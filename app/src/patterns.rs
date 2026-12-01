@@ -238,7 +238,7 @@ fn read_axis(text: &str) -> Option<Axis> {
     [Axis::X, Axis::Y, Axis::Z].into_iter().find(|axis| axis_name(*axis).eq_ignore_ascii_case(text))
 }
 
-fn plane_name(plane: Plane3) -> &'static str {
+pub(super) fn plane_name(plane: Plane3) -> &'static str {
     match plane {
         Plane3::Xy => "Front",
         Plane3::Xz => "Top",
@@ -246,7 +246,7 @@ fn plane_name(plane: Plane3) -> &'static str {
     }
 }
 
-fn read_plane(text: &str) -> Option<Plane3> {
+pub(super) fn read_plane(text: &str) -> Option<Plane3> {
     [Plane3::Xy, Plane3::Xz, Plane3::Yz]
         .into_iter()
         .find(|plane| plane_name(*plane).eq_ignore_ascii_case(text))

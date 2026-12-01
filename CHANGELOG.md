@@ -2,6 +2,75 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.9 "Look inside" (2026-12-01)
+
+The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.9.sh` opens the v0.4
+bracket (fillet, chamfer, a pocket 4 deep, a hole 6 through) beside a box shelled with 2 mm walls
+and cuts both by a section plane: Front through the middle of everything, Top at 8 mm (the cap of
+the bracket with the pocket and the hole in it, the box's walls), flipped, Right at -50 mm (the
+bracket gone, the box in half), each checked on the frame (the caps' colour where the cut is, no
+bracket where it was cut away). It switches to wireframe and back, measures the pocket's depth
+("Faces parallel, 4 mm apart") and the wall's thickness ("Face angle 180°. Faces parallel, 2 mm
+apart"), checks the area and centre of mass of the L, the box and the shell against the hand
+calculation, and shows that none of it touched the document: not modified, nothing to undo, saved
+byte for byte as opened, the same STL as before (three runs in a row). The eight earlier demo
+scripts pass unchanged.
+
+**What you can now do**
+
+The toolbar's first row gains **Measure** after Rotate, and **Section**, **Shaded Edges**,
+**Shaded** and **Wireframe** after Iso. None of them changes the document or its history.
+
+1. **Section view.** Press **Section**: every body is cut by a plane and the cut is closed by a
+   flat cap in a darker shade of the body's colour, outlined like an edge, so a shell's walls and
+   a pocket or hole read at a glance. A strip under the toolbar sets the plane: **Section Plane**
+   Front, Top or Right (anything else is refused with the reason), **Section Offset** in mm
+   ("2,5" works; a non-number is refused), **Flip** to keep the other side. The section starts
+   through the middle of the bodies, stays on through edits, lifts while you sketch and comes
+   back when you finish. Press Section again to turn it off; New and Open turn it off.
+2. **Display modes.** **Shaded Edges** (as before), **Shaded** (no edge lines) and **Wireframe**
+   (edges only, with the outline of curved faces, so a sphere or a torus shows as its outline).
+   Selection, hover and picked faces and edges show in every mode; the active mode's button is lit.
+3. **Measure.** Press **Measure** and click two points on any body, also through a section and
+   on a cap. The status gives the distance and its X, Y and Z parts; for two faces their angle,
+   and for parallel faces the gap between them ("Faces parallel, 4 mm apart"); an edge adds its
+   length. A magenta line with marks at both ends joins the points, drawn over the bodies, with
+   the distance beside it. A third click starts again; Escape or another tool clears it; in a
+   sketch Measure says "Finish the sketch first". To measure a wall, click its inside through a
+   section, turn the view and click its outside.
+4. **Area and centre of mass.** Under the size and volume of the selected body:
+   "area 7432 mm2, centre (-50, 7.644, 0)", in world coordinates, also for moved, rotated and
+   nested bodies. It hides while the body rebuilds.
+
+**Fixed on the window** (each with a test where the logic is not a shader)
+- Wireframe showed only sharp edges: a sphere or a torus vanished and a cylinder kept only its
+  two circles. It now draws the outline of curved faces too.
+- The cap had no outline, so the cut ran into the faces around it as an unbordered dark patch;
+  the cut is now outlined like the body's edges (also in wireframe).
+- The measurement's guide was a one-point grey line, hard to see on a face, and a short one was
+  hidden under its own label with both its ends. It is now a two-point magenta line with marks
+  at its ends, and its label sits beside it. The first point is marked while the second is
+  awaited (nothing showed before).
+
+**Known problems**
+- The label on a measurement gives the distance between the two points; the gap between
+  parallel faces (a wall's thickness, a pocket's depth) is in the status bar only.
+- The two faces of a wall face opposite ways, so measuring its thickness takes a turn of the view
+  between the clicks; there is no Back view and no point-to-face distance.
+- The cap is a flat colour without hatching, and follows the mesh's facets on a curved cut.
+- An axis line that lies in the section plane (Front or Right at offset 0) is drawn across the
+  caps it passes through.
+- Wireframe outlines of curved faces come from the shading: they are two to three pixels wide,
+  their width varies a little, and only the visible side of a curved face is outlined (hidden
+  sharp edges are drawn). Clicks in wireframe still pick the shaded surfaces, so hovering a gap
+  between lines can light a face that is not drawn.
+- The area of a curved body is measured on its mesh and comes out slightly low (a sphere of
+  radius 15: 2823 mm2 against 2827.4; a torus 20 by 6: 4728 against 4737.4).
+- Not checked on the window: how quickly the section follows on a large, dense shell; the Open,
+  Save As and Export STL buttons (native dialogs; export was checked through
+  `solid --export-stl`); a real pointer and keyboard (all input was injected through the remote
+  control); a high-density display (the hidden window ran at one pixel per point).
+
 ## v0.8 "Sketch tools" (2026-12-01)
 
 The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.8.sh` draws a 60 by 40

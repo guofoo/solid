@@ -419,3 +419,6 @@ fn changing_tools_ends_a_held_move_arrow_press() {
     view.state.pointer_up(at, end, false, true, &mut |a| actions.push(a));
     assert!(actions.is_empty(), "{actions:?}");
 }
+
+#[path = "section_tests.rs"]
+mod section_tests;
