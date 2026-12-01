@@ -13,19 +13,33 @@ pub(super) struct PickedPart {
 
 pub(super) struct ReboundPicks {
     pub before: Vec<PickedPart>,
-    pub after: Vec<Option<Part>>,
+    pub after: Vec<Option<PickedPart>>,
 }
 
-pub(super) fn rebind(part: Part, point: P3, normal: P3, mesh: &Mesh) -> Option<Part> {
-    match part {
-        Part::Face(_) => mesh.face_at(point, normal).map(Part::Face),
-        Part::Edge(_) => mesh.edge_at(point).map(Part::Edge),
-    }
+pub(super) fn rebind(hit: PickedPart, previous: &Mesh, mesh: &Mesh) -> Option<PickedPart> {
+    let point = hit.point;
+    let (part, point, normal) = match hit.part {
+        Part::Face(i) => match previous.face_names.get(i as usize).and_then(Option::as_ref) {
+            Some(name) => {
+                let id = mesh.named_face_index(name).ok()?;
+                (Part::Face(id as u32), mesh.point_on_face(id, point)?, mesh.face_info[id].normal.unwrap_or(hit.normal))
+            }
+            None => (Part::Face(mesh.face_at(point, hit.normal)?), point, hit.normal),
+        },
+        Part::Edge(i) => match previous.edge_names.get(i as usize).and_then(Option::as_ref) {
+            Some(name) => {
+                let id = mesh.named_edge_index(name).ok()?;
+                (Part::Edge(id as u32), mesh.point_on_edge(id, point)?, hit.normal)
+            }
+            None => (Part::Edge(mesh.edge_at(point)?), point, hit.normal),
+        },
+    };
+    Some(PickedPart { part, point, normal, ..hit })
 }
 
 impl ReboundPicks {
-    pub fn new(before: Vec<PickedPart>, mesh: &Mesh) -> Self {
-        let after = before.iter().map(|p| rebind(p.part, p.point, p.normal, mesh)).collect();
+    pub fn new(before: Vec<PickedPart>, previous: &Mesh, mesh: &Mesh) -> Self {
+        let after = before.iter().map(|&hit| rebind(hit, previous, mesh)).collect();
         Self { before, after }
     }
 
@@ -35,9 +49,9 @@ impl ReboundPicks {
         let mut parts = self.after.into_iter();
         state.picks.retain_mut(|p| {
             if p.body != id { return true }
-            if let Some(part) = parts.next().flatten() {
-                p.part = part;
-                seen.insert(part)
+            if let Some(hit) = parts.next().flatten() {
+                *p = hit;
+                seen.insert(hit.part)
             } else { false }
         });
         if lost {

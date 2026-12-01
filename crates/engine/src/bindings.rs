@@ -37,9 +37,38 @@ fn index(names: &[Option<PickName>], name: &PickName, label: &str) -> Result<usi
     }
 }
 
+fn distance_squared(a: crate::P3, b: crate::P3) -> f64 {
+    let d = sub(a, b);
+    dot(d, d)
+}
+
 impl Mesh {
     pub fn named_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
         index(&self.face_names, name, "Face")
+    }
+
+    pub fn named_edge_index(&self, name: &PickName) -> Result<usize, BuildError> {
+        index(&self.edge_names, name, "Edge")
+    }
+
+    /// Keep the hit on the selected part when its supporting geometry moves.
+    pub fn point_on_face(&self, face: usize, point: crate::P3) -> Option<crate::P3> {
+        self.indices.chunks_exact(3).zip(&self.face_of)
+            .filter(|(_, id)| **id as usize == face)
+            .map(|(tri, _)| {
+                let [a,b,c] = [0,1,2].map(|k| self.positions[tri[k] as usize].map(f64::from));
+                makepad_csg_brep_model::query::on_triangle(point,a,b,c)
+            })
+            .min_by(|a,b| distance_squared(*a,point).total_cmp(&distance_squared(*b,point)))
+    }
+
+    pub fn point_on_edge(&self, edge: usize, point: crate::P3) -> Option<crate::P3> {
+        self.edges.iter().zip(&self.edge_of).filter(|(_, id)| **id as usize == edge)
+            .map(|(segment, _)| {
+                let [a,b]=segment.map(|p| p.map(f64::from));
+                makepad_csg_brep_model::query::on_segment(point,a,b)
+            })
+            .min_by(|a,b| distance_squared(*a,point).total_cmp(&distance_squared(*b,point)))
     }
 
     fn face_grid(&self, i: usize) -> Option<(crate::P3, crate::P3, crate::P3)> {
