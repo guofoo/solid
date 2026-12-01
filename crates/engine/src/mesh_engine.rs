@@ -546,7 +546,7 @@ mod tests {
         let mut tag = crate::NodeTag::new(2, "Fillet");
         let at = [30.,5.,0.];
         let source = engine.build(&plate).unwrap();
-        tag.picks = vec![source.edge_name(source.edge_at(at).unwrap() as usize).cloned()];
+        tag.picks = vec![source.edge_name(source.edge_at(at).unwrap() as usize)];
         let recipe = Solid::Fillet { solid: plate.into(), radius: 1., edges: vec![at] }.tagged(tag);
         let preview = MeshEngine::mesh_only().build(&recipe).unwrap();
         engine.retired_wait = Some(Arc::new(std::sync::atomic::AtomicBool::new(true)));

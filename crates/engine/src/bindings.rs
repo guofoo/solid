@@ -50,9 +50,20 @@ impl Mesh {
         (self.named_face_index(name).ok()? == face).then_some(name)
     }
 
-    pub fn edge_name(&self, edge: usize) -> Option<&PickName> {
-        let name = self.edge_names.get(edge)?.as_ref()?;
-        (self.named_edge_index(name).ok()? == edge).then_some(name)
+    pub fn edge_name(&self, edge: usize) -> Option<PickName> {
+        let mut name = self.edge_names.get(edge)?.clone()?;
+        if self
+            .edge_names
+            .iter()
+            .flatten()
+            .filter(|p| p.faces == name.faces)
+            .take(2)
+            .count()
+            == 1
+        {
+            name.ends.clear();
+        }
+        (self.named_edge_index(&name).ok()? == edge).then_some(name)
     }
 
     pub fn named_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
@@ -302,19 +313,12 @@ impl Bindings {
                     saved.cloned()
                 };
                 if let Some(n) = &mut name {
-                    if edge
-                        && tag.capture
-                        && list
-                            .iter()
-                            .flatten()
-                            .filter(|p| p.faces == n.faces)
-                            .take(2)
-                            .count()
-                            == 1
-                    {
-                        n.ends.clear();
-                    }
                     let id = index(list, n, &tag.label)?;
+                    if tag.capture && edge {
+                        if let Some(edge_name) = mesh.edge_name(id) {
+                            *n = edge_name;
+                        }
+                    }
                     if tag.capture && !edge && !opening {
                         if let Some((c, u, v)) = mesh.face_grid(id) {
                             let d = sub(click.point, c);

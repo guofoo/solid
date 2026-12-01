@@ -28,7 +28,7 @@ pub(super) fn rebind(hit: PickedPart, previous: &Mesh, mesh: &Mesh) -> Option<Pi
         },
         Part::Edge(i) => match previous.edge_name(i as usize) {
             Some(name) => {
-                let id = mesh.named_edge_index(name).ok()?;
+                let id = mesh.named_edge_index(&name).ok()?;
                 (Part::Edge(id as u32), mesh.point_on_edge(id, point)?, hit.normal)
             }
             None => (Part::Edge(mesh.edge_at(point)?), point, hit.normal),
@@ -444,4 +444,22 @@ fn a_point_pick_on_two_indistinguishable_copies_survives_a_replacement() {
     let mesh = MeshEngine::new().build(&row).unwrap();
     let p = PickedPart { body: 2, part: Part::Edge(0), point: mesh.edge_info[0].middle, normal: [0.;3] };
     assert_eq!(rebind(p, &mesh, &mesh), Some(p));
+}
+
+#[cfg(test)]
+#[test]
+fn trimming_one_end_of_a_unique_edge_preserves_the_pick_on_what_is_left() {
+    use solid_engine::{BoolMode, Engine, NodeTag, Solid};
+    let plate = Solid::Box { size: [60.,10.,40.] }.tagged(NodeTag::new(1,"Plate"));
+    let trim = Solid::Placed { solid: Solid::Box { size:[20.,20.,20.] }.tagged(NodeTag::new(2,"Tool")).into(),
+        position:[30.,0.,20.], rotation:[0.;3] };
+    let mut engine = MeshEngine::new();
+    let before = engine.build(&plate).unwrap();
+    let after = engine.build(&Solid::Boolean { mode:BoolMode::Difference, a:plate.into(),
+        tools:vec![trim] }.tagged(NodeTag::new(3,"Cut"))).unwrap();
+    let point = [30.,5.,18.];
+    let pick = PickedPart { body:3, part:Part::Edge(before.edge_at(point).unwrap()), point, normal:[0.;3] };
+    let hit = rebind(pick, &before, &after).expect("the original faces still share exactly one edge");
+    assert_eq!(hit.part, Part::Edge(after.edge_at([30.,5.,0.]).unwrap()));
+    assert!((hit.point[2] - 10.).abs() < 1e-5);
 }
