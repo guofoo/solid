@@ -769,3 +769,20 @@ fn zooming_into_an_offset_face_sketch_keeps_its_plane_in_front_of_the_pointer_ra
     assert!(s.sketch_plane_hit(center).is_some());
     assert_eq!(window(&s, plane.origin), center);
 }
+
+#[test]
+fn sketch_pick_preserves_the_release_cursor_and_works_even_when_the_plane_is_edge_on() {
+    let mut s = viewport();
+    s.enter_sketch(planes()[0]);
+    s.point_dragging = true;
+    s.label_picking = true;
+    let at = window(&s, s.sketch.as_ref().unwrap().plane.origin);
+    for view in [StandardView::Front, StandardView::Top] {
+        s.camera.set_standard(view);
+        s.pointer_down(at, true, false, false);
+        let mut actions = vec![];
+        s.pointer_up(at, at, true, true, &mut |a| actions.push(a));
+        assert!(matches!(actions.as_slice(), [ViewportAction::SketchPick { at: p, label: None, additive: false }] if *p == [at.x, at.y]));
+        assert_eq!(s.sketch.as_ref().unwrap().pointer, Some((at, true)));
+    }
+}
