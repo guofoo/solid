@@ -1,0 +1,14 @@
+**Yes. `v011` can be merged.** The branch is clean at `5735a93`, includes current `main` (`5a039fa`), and passed the release gate. All hidden windows used for verification have exited.
+
+**Cause.** `Created Hole 2` appeared when the drill succeeded, before the replacement worker supplied its face coordinates. On three cold opens of `samples/bracket.solid`, the observed gap was **2.83, 3.41 and 4.42 seconds**. While face X and Y were hidden, the script’s positional lookup could read the body’s placement fields and return `0|0`. [Bracket timing probe](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/v011/gate/timing-before-1.log)
+
+**Product fix.** The status now says `Preparing Hole 2 coordinates` until X, Y and Centre are usable, then `Created Hole 2`. A newer status takes precedence. In the hidden window, I typed `8` into Diameter during preparation. The draft survived the worker update and committed. At `Created`, I immediately changed X from −38 to −37 mm and Y stayed at −11 mm. [Verified frame](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/v011/gate/immediate/typed.png)
+
+**Script fix.** I audited all thirteen demos. Only v0.11 reads the delayed Hole coordinates. Every such read now waits for both labelled, editable fields in the same panel snapshot. The initial off-centre check gives a specific failure after 50 attempts spaced 100 ms apart. The `combine.rs` merge also preserves visible-roots-first refinement and the failed-pattern fallback. [Demo change](/Users/edwardtan/git/solid-new/.worktrees/v011/demos/v0.11.sh:253)
+
+| Release gate | Consecutive v0.11 runs | Full demo sweep | `CARGO_BUILD_JOBS=5 cargo test --release --offline` |
+|---|---:|---:|---|
+| With the requested kernel merge `4076b60` | 20/20 | 13/13 | 834 passed, 0 failed, 1 ignored |
+| Final branch, including the subsequent STL fix | 20/20 | 13/13 | 839 passed, 0 failed, 1 ignored |
+
+Both release builds passed. The one ignored test is a manual replacement-timing probe; I ran it separately on the final branch and it passed. [Twenty-run log](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/v011/gate/current/twenty/results), [demo results](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/v011/gate/current/demos/results), [test log](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/v011/gate/current/tests.log)
