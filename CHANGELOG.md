@@ -2,6 +2,61 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.7 "Patterns and mirror" (2026-12-01)
+
+The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.7.sh` sketches half a
+bracket on Front, extrudes it and mirrors it into a whole one (Keep Original off and on again),
+cuts a row of four holes from a plate with a Linear Pattern of one cylinder, changes the count to 5
+(the plate rebuilds), cuts six bolt holes from a flange with a Circular Pattern of one cylinder,
+undoes and redoes, saves, exports STL and reopens the file on a hidden window (three runs in a
+row). `demos/v0.1.sh`, `demos/v0.1.1-checks.sh`, `demos/v0.2.sh`, `demos/v0.3.sh`, `demos/v0.4.sh`
+and `demos/v0.5.sh` still pass; the last now accepts a saved file of version 5 or later, as the app
+writes version 6.
+
+**What you can now do**
+
+Three commands follow Hole on the third toolbar row: **Linear Pattern**, **Circular Pattern** and
+**Mirror**. Each makes a new item with its body underneath it in the object list, so a change to
+the pattern or to the body is followed by everything built on it.
+
+1. Select one top-level body and press **Linear Pattern**: three copies along X, as far apart as
+   the body is wide plus 10 mm ("Pattern 1: 3 of Cylinder 1 along X, 18 mm apart"). The
+   properties hold **Axis** (X, Y or Z), **Spacing** (mm; negative goes the other way) and
+   **Count** (the body included, 2 to 200).
+2. **Circular Pattern** makes six copies about the world Y axis through the origin over 360
+   degrees. The properties hold **Axis**, **Centre X**, **Centre Y**, **Centre Z**, **Angle** (up
+   to 360; below 360 both ends get a copy) and **Count**. When the body sits on the axis the status
+   says that every copy lands on it, and how to fix that.
+3. **Mirror** reflects the body across the world Right plane (YZ) and keeps the original, so half
+   a part becomes a whole one. The properties hold **Plane** (Front, Top or Right), **Offset**
+   (mm, along the plane's normal) and **Keep Original**.
+4. A value that does not fit is refused with what is allowed ("Count must be a whole number from 2
+   to 200") and the field goes back. Each change, and each command, is one step for Undo and Redo.
+5. To cut a row of holes, select the plate, Shift-select the pattern and press **Cut**. Select the
+   pattern inside the cut later and change its count: the plate follows.
+6. Like the other features, a pattern or mirror can be **Suppressed** (its body alone remains) or
+   removed with **Remove Feature** (its body comes back, in place), and moved, rotated, coloured,
+   duplicated, saved and exported. The axis, centre and plane belong to the feature, so moving it
+   moves them too. Files of v0.1 to v0.5 open as before; the app now writes version 6.
+
+**Known problems**
+
+- Many overlapping copies rebuild slowly. 40 copies of a radius 4 cylinder 2 mm apart, cut from a
+  plate, take about 4 seconds; 200 copies 0.5 mm apart had not finished after 5 minutes. The window
+  stays responsive meanwhile and shows the last good body, and Undo or a smaller count rebuilds at
+  once. Copies that do not touch are fast.
+- A new pattern or mirror starts at the world origin, so its Move and Rotate handle appears there
+  and not on the copies.
+- Linear and circular patterns are both named "Pattern 1", "Pattern 2" in the object list; the
+  properties heading says which kind it is.
+- A circular pattern of a body that is not round about the axis (a box centred on it) still turns
+  the copies and so can add material, although the status says every copy lands on the body.
+- Volumes of curved parts are read from facets: the six-hole flange measures 48507 mm3 against an
+  exact 48569 mm3.
+- Not checked on the window: the Export STL, Open and Save As buttons (they raise native dialogs;
+  export was checked through `solid --export-stl`); patterns of patterns nested deeply at high
+  counts.
+
 ## v0.5 "Dimensions" (2026-12-01)
 
 The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.5.sh` sketches a
