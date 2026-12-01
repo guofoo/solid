@@ -114,6 +114,23 @@ fn solving_a_solution_again_preserves_its_pose_and_reports_redundant_dimensions(
     assert_eq!(g, before);
 }
 #[test]
+fn a_refused_repeat_names_the_dimension_it_repeats_and_not_itself() {
+    // The top side of the 80 x 40 rectangle is already 80: parallel to the bottom (Length 25)
+    // between two vertical sides. The refusal names 25, never the refused 44.
+    let mut g = wide();
+    g.constraints.push((44, Length(12, 80.)));
+    let before = g.clone();
+    let e = g.solve_edit(None, 44).unwrap_err();
+    assert_eq!(e.message, "The driving dimension is redundant.");
+    assert_eq!(e.failing, vec![25]);
+    assert_eq!(g, before);
+    // The left side's two ends are 40 apart through the right side's Length 26.
+    let mut g = wide();
+    g.constraints.push((46, Distance(0, 3, 40.)));
+    let e = g.solve_edit(None, 46).unwrap_err();
+    assert_eq!(e.failing, vec![26], "{e:?}");
+}
+#[test]
 fn equal_length_and_perpendicular_follow_a_directed_angle_in_degrees() {
     let mut g = SketchGeometry {
         points: vec![(0, [0., 0.]), (1, [20., 0.]), (2, [14., 6.])],
