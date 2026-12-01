@@ -1,6 +1,6 @@
 //! Planar picks and smooth face regions on the double-precision source triangles.
 use super::{cross, dot, sub, unit, V};
-use crate::topology::{edge_key, weld_key, ROUND};
+use crate::topology::{edge_key, weld_key, PLANAR, ROUND};
 use crate::FaceInfo;
 use makepad_csg_mesh::TriMesh;
 use std::collections::{HashMap, HashSet};
@@ -15,9 +15,8 @@ pub(super) fn faces(
     sharp: &HashSet<[[i64; 3]; 2]>,
     origin: &[usize],
     source: &TriMesh,
+    native_box: Option<&TriMesh>,
 ) -> (Vec<u32>, Vec<FaceInfo>) {
-    let on_round = |i: usize| source.tag(origin[i]) == ROUND;
-    let neighbors = smooth_neighbors(points, triangles, sharp, on_round);
     let geometry: Vec<_> = triangles
         .iter()
         .map(|t| {
@@ -26,32 +25,46 @@ pub(super) fn faces(
             (unit(n), 0.5 * dot(n, n).sqrt())
         })
         .collect();
-    let (patch_of, flat) = flat_patches(points, triangles, &neighbors, &geometry, on_round);
+    if let Some(base) = native_box {
+        // Classify the unplaced primitive's triangles on its six supporting
+        // planes. Its remaining patches meet tangentially even when a small
+        // radius puts several triangles inside one feature-edge weld cell.
+        let bounds = base.bounding_box();
+        let ids = origin
+            .iter()
+            .map(|&i| {
+                let (a, b, c) = base.triangle_vertices(i);
+                for axis in 0..3 {
+                    let h = a.component(axis);
+                    if b.component(axis) == h && c.component(axis) == h {
+                        if h == bounds.min.component(axis) {
+                            return 2 * axis as u32;
+                        }
+                        if h == bounds.max.component(axis) {
+                            return 2 * axis as u32 + 1;
+                        }
+                    }
+                }
+                6
+            })
+            .collect();
+        return describe(points, triangles, &geometry, ids, &[true, true, true, true, true, true, false]);
+    }
+    let neighbors = smooth_neighbors(points, triangles, sharp, |i| source.tag(origin[i]) == ROUND);
+    let (patch_of, flat) = flat_patches(points, triangles, &neighbors, &geometry, |i| source.tag(origin[i]));
     let mut pending = Vec::new();
     let mut ids = vec![u32::MAX; triangles.len()];
-    let mut info = Vec::new();
+    let mut planar = Vec::new();
     for seed in 0..triangles.len() {
         if ids[seed] != u32::MAX {
             continue;
         }
-        let id = info.len() as u32;
+        let id = planar.len() as u32;
         let patch = patch_of[seed];
-        let normal = if flat[patch] { geometry[seed].0 } else { None };
-        let mut face = FaceInfo { area: 0., middle: points[triangles[seed][0] as usize], normal };
-        let mut largest = 0.;
+        planar.push(flat[patch]);
         ids[seed] = id;
         pending.push(seed);
         while let Some(i) = pending.pop() {
-            let area = geometry[i].1;
-            face.area += area;
-            if area > largest {
-                largest = area;
-                if flat[patch] {
-                    face.normal = geometry[i].0;
-                }
-                let [a, b, c] = triangles[i].map(|p| points[p as usize]);
-                face.middle = std::array::from_fn(|j| a[j] + ((b[j] - a[j]) + (c[j] - a[j])) / 3.);
-            }
             for &j in &neighbors[i] {
                 let other = patch_of[j];
                 if ids[j] == u32::MAX && (other == patch || (!flat[patch] && !flat[other])) {
@@ -60,14 +73,40 @@ pub(super) fn faces(
                 }
             }
         }
-        // The largest member has the best-conditioned geometric normal.
+    }
+    describe(points, triangles, &geometry, ids, &planar)
+}
+
+fn describe(
+    points: &[V],
+    triangles: &[[u32; 3]],
+    geometry: &[(Option<V>, f64)],
+    ids: Vec<u32>,
+    planar: &[bool],
+) -> (Vec<u32>, Vec<FaceInfo>) {
+    let mut info = vec![FaceInfo { area: 0., middle: [0.; 3], normal: None }; planar.len()];
+    let mut largest = vec![-1.; planar.len()];
+    for (i, &id) in ids.iter().enumerate() {
+        let id = id as usize;
+        let face = &mut info[id];
+        let (normal, area) = geometry[i];
+        face.area += area;
+        if area > largest[id] {
+            largest[id] = area;
+            let [a, b, c] = triangles[i].map(|p| points[p as usize]);
+            face.middle = std::array::from_fn(|j| a[j] + ((b[j] - a[j]) + (c[j] - a[j])) / 3.);
+            if planar[id] {
+                face.normal = normal;
+            }
+        }
+    }
+    for face in &mut info {
         // Snap numerical noise at an axis so a horizontal sketch keeps its grid direction.
         if let Some(n) = face.normal {
             if let Some(axis) = (0..3).find(|&a| (0..3).all(|k| k == a || n[k].abs() < 1e-12)) {
                 face.normal = Some(std::array::from_fn(|k| if k == axis { n[k].signum() } else { 0. }));
             }
         }
-        info.push(face);
     }
     (ids, info)
 }
@@ -131,12 +170,13 @@ fn flat_patches(
     triangles: &[[u32; 3]],
     neighbors: &[Vec<usize>],
     geometry: &[(Option<V>, f64)],
-    on_round: impl Fn(usize) -> bool,
+    tag: impl Fn(usize) -> u32,
 ) -> (Vec<usize>, Vec<bool>) {
     // Compare with one fixed plane per patch. Pairwise tests could walk all
     // the way around a gently curved surface.
     let mut patch_of = vec![usize::MAX; triangles.len()];
     let mut areas = Vec::new();
+    let mut exact = Vec::new();
     let mut flat = Vec::new();
     let mut pending = Vec::new();
     for seed in 0..triangles.len() {
@@ -147,12 +187,14 @@ fn flat_patches(
         let normal = geometry[seed].0;
         let anchor = points[triangles[seed][0] as usize];
         let mut ordinary_surface = false;
+        let mut known_plane = false;
         let mut area = 0.;
         patch_of[seed] = patch;
         pending.push(seed);
         while let Some(i) = pending.pop() {
             area += geometry[i].1;
-            ordinary_surface |= !on_round(i);
+            ordinary_surface |= tag(i) != ROUND;
+            known_plane |= tag(i) == PLANAR;
             for &j in &neighbors[i] {
                 if patch_of[j] != usize::MAX {
                     continue;
@@ -167,6 +209,7 @@ fn flat_patches(
             }
         }
         areas.push(area);
+        exact.push(known_plane);
         flat.push(ordinary_surface);
     }
 
@@ -176,7 +219,7 @@ fn flat_patches(
         let a = patch_of[i];
         for &j in adjacent {
             let b = patch_of[j];
-            if a != b && areas[a] < FLAT_AREA_RATIO * areas[b] {
+            if a != b && !exact[a] && areas[a] < FLAT_AREA_RATIO * areas[b] {
                 flat[a] = false;
             }
         }

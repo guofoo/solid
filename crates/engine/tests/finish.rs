@@ -426,3 +426,256 @@ fn drilling_a_moved_shell_keeps_the_small_hole_rim_and_the_cavity_outlines() {
         );
     }
 }
+
+fn open_at(source: Solid, point: P3, normal: P3) -> Solid {
+    Solid::Shell { solid: Box::new(source), thickness: 2., open: Some(pick(point, normal)) }
+}
+
+#[test]
+fn a_box_has_a_single_flat_pick_for_each_wall_its_bottom_its_floor_and_its_rim() {
+    let m = build(&open_at(block(), [0., 20., 0.], [0., 1., 0.]));
+    assert_eq!(m.face_info.len(), 11);
+    assert!(m.face_info.iter().all(|f| f.normal.is_some()));
+    for (axis, coordinate, sign, area) in [
+        (0, -28., 1., 38. * 16.),
+        (0, 28., -1., 38. * 16.),
+        (2, -8., 1., 38. * 56.),
+        (2, 8., -1., 38. * 56.),
+        (1, -18., 1., 56. * 16.),
+        (1, 20., 1., 60. * 20. - 56. * 16.),
+    ] {
+        let n = std::array::from_fn(|i| if i == axis { sign } else { 0. });
+        let face =
+            m.face_info.iter().find(|f| f.normal == Some(n) && (f.middle[axis] - coordinate).abs() < 1e-6).unwrap();
+        near(face.area, area, 1e-6);
+    }
+    near(m.volume, 13952., 1e-5);
+    assert!(m.indices.len() / 3 < 100);
+}
+
+#[test]
+fn every_inside_box_edge_follows_the_intersection_of_its_two_planes() {
+    let m = build(&open_at(block(), [0., 20., 0.], [0., 1., 0.]));
+    let planes = [[-28., 28.], [-18., 20.], [-8., 8.]];
+    for free in 0..3 {
+        let a = (free + 1) % 3;
+        let b = (free + 2) % 3;
+        for &u in &planes[a] {
+            for &v in &planes[b] {
+                let mid = 0.5 * (planes[free][0] + planes[free][1]);
+                let id = m
+                    .edge_info
+                    .iter()
+                    .position(|e| {
+                        (e.middle[a] - u).abs() < 1e-5
+                            && (e.middle[b] - v).abs() < 1e-5
+                            && (e.middle[free] - mid).abs() < 1e-5
+                    })
+                    .expect("one continuous chain for this inner corner");
+                near(m.edge_info[id].length, planes[free][1] - planes[free][0], 1e-5);
+                for (seg, _) in m.edges.iter().zip(&m.edge_of).filter(|(_, i)| **i == id as u32) {
+                    for p in seg {
+                        near(f64::from(p[a]), u, 1e-5);
+                        near(f64::from(p[b]), v, 1e-5);
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(m.edge_info.len(), 24);
+}
+
+#[test]
+fn shelling_an_l_and_its_square_through_cut_leaves_whole_planar_faces() {
+    let tool = Solid::Placed {
+        solid: Box::new(Solid::Box { size: [4., 4., 20.] }),
+        position: [10., 10., 5.],
+        rotation: [0.; 3],
+    };
+    let cut = Solid::Boolean { mode: BoolMode::Difference, a: Box::new(l()), tools: vec![tool] };
+    for (s, n, floor_area, source_volume) in [(l(), 15, 1536., 20000.), (cut, 24, 1472., 19840.)] {
+        let m = build(&open_at(s, [30., 10., 10.], [0., 0., 1.]));
+        assert_eq!(m.face_info.len(), n);
+        assert!(m.face_info.iter().all(|f| f.normal.is_some()));
+        let floor =
+            m.face_info.iter().find(|f| f.normal == Some([0., 0., 1.]) && (f.middle[2] - 2.).abs() < 1e-6).unwrap();
+        near(floor.area, floor_area, 1e-5);
+        let mut rims: Vec<_> = m
+            .face_info
+            .iter()
+            .filter(|f| f.normal == Some([0., 0., 1.]) && (f.middle[2] - 10.).abs() < 1e-6)
+            .map(|f| f.area)
+            .collect();
+        rims.sort_by(f64::total_cmp);
+        let expected = if n == 24 { vec![48., 464.] } else { vec![464.] };
+        assert_eq!(rims.len(), expected.len());
+        for (a, b) in rims.into_iter().zip(expected) {
+            near(a, b, 1e-5);
+        }
+        near(m.volume, source_volume - floor_area * 8., 1e-4);
+    }
+}
+
+#[test]
+fn a_shelled_cylinder_has_a_round_bore_and_one_flat_floor() {
+    let m = build(&open_at(Solid::Cylinder { radius: 20., top_radius: 20., height: 40. }, [0., 20., 0.], [0., 1., 0.]));
+    assert_eq!(m.face_info.len(), 5);
+    assert_eq!(m.face_info.iter().filter(|f| f.normal.is_none()).count(), 2);
+    let floor =
+        m.face_info.iter().find(|f| f.normal == Some([0., 1., 0.]) && (f.middle[1] + 18.).abs() < 1e-6).unwrap();
+    near(floor.area, PI * 18. * 18., 2.);
+    assert_eq!(m.edge_info.iter().filter(|e| e.closed).count(), 4);
+    near(m.volume, PI * (400. * 40. - 324. * 38.), 25.);
+}
+
+#[test]
+fn the_rounds_of_a_finished_box_meet_without_edges_for_a_later_chamfer() {
+    let all = build(&block()).edge_info.iter().map(|e| e.middle).collect();
+    for points in [Vec::new(), all] {
+        let rounded = fillet(block(), 2., points);
+        let m = build(&rounded);
+        assert!(m.edge_info.iter().all(|e| e.length >= 2.), "short crease on a 2 mm corner");
+        assert!(m.edge_info.is_empty());
+        assert_eq!(m.face_info.iter().filter(|f| f.normal.is_some()).count(), 6);
+        let err = MeshEngine::new()
+            .build(&Solid::Chamfer { solid: Box::new(rounded), size: 0.5, edges: Vec::new() })
+            .unwrap_err();
+        assert!(err.message.contains("no sharp edges"), "{err}");
+    }
+}
+
+#[test]
+fn a_shell_around_a_blind_square_pocket_keeps_the_recessed_floor_and_the_walls_under_it() {
+    let tool = Solid::Placed {
+        solid: Box::new(Solid::Box { size: [12., 12., 8.] }),
+        position: [0., 20., 0.],
+        rotation: [0.; 3],
+    };
+    let source = Solid::Boolean { mode: BoolMode::Difference, a: Box::new(block()), tools: vec![tool] };
+    let m = build(&open_at(source.clone(), [20., 20., 0.], [0., 1., 0.]));
+    near(m.volume, 14912., 1e-4);
+    // A display-space hit can round off its plane.
+    let clicked = build(&open_at(source.clone(), [20., 20.000001, 0.], [0., 1., 0.]));
+    near(clicked.volume, m.volume, 1e-4);
+    assert!(m.face_info.iter().all(|f| f.normal.is_some()));
+    for (h, n, area) in [(14., [0., 1., 0.], 96.), (12., [0., -1., 0.], 192.)] {
+        let floor = m.face_info.iter().find(|f| f.normal == Some(n) && (f.middle[1] - h).abs() < 1e-6).unwrap();
+        near(floor.area, area, 1e-4);
+    }
+    let moved = Solid::Placed { solid: Box::new(source), position: [30., -5., 16.], rotation: [25., 37., 16.] };
+    let pose = placement_matrix([30., -5., 16.], [25., 37., 16.]);
+    let top = pose.map(|r| 20. * r[0] + 20. * r[1] + r[3]);
+    let slant = build(&open_at(moved, top, pose.map(|r| r[1])));
+    near(slant.volume, m.volume, 1e-4);
+    assert_eq!(slant.face_info.len(), m.face_info.len());
+}
+
+#[test]
+fn every_retained_edge_of_a_box_shell_picks_only_its_own_corner() {
+    let shell = open_at(block(), [0., 20., 0.], [0., 1., 0.]);
+    let mut engine = MeshEngine::new();
+    let base = engine.build(&shell).unwrap();
+    for edge in &base.edge_info {
+        let result = engine.build(&fillet(shell.clone(), 0.5, vec![edge.middle])).unwrap();
+        for e in &base.edge_info {
+            let d = surface_distance(&result, e.middle);
+            if e.middle == edge.middle {
+                assert!(d > 0.03);
+            } else {
+                assert!(d < 0.003);
+            }
+        }
+    }
+}
+
+fn prism(points: &[P2]) -> Solid {
+    Solid::Extrude {
+        plane: Plane::Xy,
+        height: 10.,
+        both: false,
+        profile: Profile {
+            outlines: vec![Outline::Path {
+                start: points[0],
+                segments: points[1..].iter().map(|&to| Segment::Line { to }).collect(),
+            }],
+        },
+    }
+}
+
+#[test]
+fn each_inside_wall_of_a_shallow_sided_polygon_is_a_flat_pick() {
+    let ring: Vec<_> = (0..16)
+        .map(|i| {
+            let (s, c) = (2. * PI * i as f64 / 16.).sin_cos();
+            [20. * c, 20. * s]
+        })
+        .collect();
+    let shell = build(&open_at(prism(&ring), [0., 0., 10.], [0., 0., 1.]));
+    let apothem = 20. * (PI / 16.).cos() - 2.;
+    for i in 0..16 {
+        let (s, c) = (2. * PI * (i as f64 + 0.5) / 16.).sin_cos();
+        let id = shell
+            .face_info
+            .iter()
+            .position(|f| {
+                f.normal.is_some_and(|n| (n[0] + c).abs() < 1e-7 && (n[1] + s).abs() < 1e-7)
+                    && (c * f.middle[0] + s * f.middle[1] - apothem).abs() < 1e-6
+            })
+            .expect("whole plane of an inside wall");
+        for (tri, _) in shell.indices.chunks_exact(3).zip(&shell.face_of).filter(|(_, i)| **i == id as u32) {
+            for &v in tri {
+                let n = shell.normals[v as usize];
+                near(f64::from(n[0]), -c, 1e-6);
+                near(f64::from(n[1]), -s, 1e-6);
+            }
+        }
+    }
+}
+
+#[test]
+fn a_neck_narrower_than_two_walls_splits_the_cavity_into_two_flat_bottomed_chambers() {
+    let s = prism(&[
+        [0., 0.],
+        [20., 0.],
+        [20., 9.],
+        [30., 9.],
+        [30., 0.],
+        [50., 0.],
+        [50., 20.],
+        [30., 20.],
+        [30., 11.],
+        [20., 11.],
+        [20., 20.],
+        [0., 20.],
+    ]);
+    let m = build(&open_at(s, [5., 5., 10.], [0., 0., 1.]));
+    near(m.volume, 8200. - 2. * 16. * 16. * 8., 1e-5);
+    assert_eq!(
+        m.face_info
+            .iter()
+            .filter(|f| f.normal == Some([0., 0., 1.])
+                && (f.middle[2] - 2.).abs() < 1e-6
+                && (f.area - 256.).abs() < 1e-6)
+            .count(),
+        2
+    );
+    assert!(m.face_info.iter().all(|f| f.normal.is_some()));
+}
+
+#[test]
+fn very_small_and_near_limit_box_rounds_keep_their_six_flats_and_no_corner_seams() {
+    for radius in [0.0001, 9.99] {
+        let rounded = Solid::Placed {
+            solid: Box::new(fillet(block(), radius, vec![])),
+            position: [4., -8., 12.],
+            rotation: [35., 53., 10.],
+        };
+        let mut engine = MeshEngine::new();
+        let m = engine.build(&rounded).unwrap();
+        assert!(m.edges.is_empty(), "corner seam at radius {radius}");
+        assert_eq!(m.face_info.len(), 7);
+        assert_eq!(m.face_info.iter().filter(|f| f.normal.is_some()).count(), 6);
+        let follow = Solid::Chamfer { solid: Box::new(rounded), size: 0.001, edges: vec![] };
+        assert!(engine.build(&follow).unwrap_err().message.contains("no sharp edges"));
+    }
+}

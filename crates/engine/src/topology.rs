@@ -2,13 +2,28 @@
 //! Zero is an ordinary surface. A cavity tag records its sampling scale in mm.
 use crate::{display::CREASE_DEG, BuildError, P3};
 use makepad_csg_cad::{feature_edges, EdgeChain};
+use makepad_csg_graph::{Graph, NodeId, Op};
 use makepad_csg_mesh::{bvh::Bvh, TriMesh};
 use std::collections::HashMap;
 
 pub(super) const ROUND: u32 = u32::MAX;
+/// A cavity face offset from a known plane, including shallow dihedrals.
+pub(super) const PLANAR: u32 = u32::MAX - 1;
+
+/// A rounded-box primitive has six flat patches tangent to a single smooth
+/// surface. Rigid placement preserves the triangle order and this topology.
+pub(super) fn rounded_box_node(graph: &Graph, mut id: NodeId) -> Option<NodeId> {
+    loop {
+        match &graph.node(id).op {
+            Op::Box { radius, .. } if *radius > 0. => return Some(id),
+            Op::Transform { source, .. } => id = *source,
+            _ => return None,
+        }
+    }
+}
 
 fn cavity_cell(tag: u32) -> f64 {
-    if tag == ROUND {
+    if tag == ROUND || tag == PLANAR {
         0.
     } else {
         f32::from_bits(tag) as f64
@@ -53,7 +68,10 @@ pub(super) fn tag_shell(
 }
 
 /// Display and finishing operations must resolve picks against this same list.
-pub(super) fn sharp_chains(mesh: &TriMesh) -> Vec<EdgeChain> {
+pub(super) fn sharp_chains(mesh: &TriMesh, rounded_box: bool) -> Vec<EdgeChain> {
+    if rounded_box {
+        return Vec::new();
+    }
     let chains = feature_edges(mesh, CREASE_DEG);
     let max_cell = mesh.tags.iter().map(|&t| cavity_cell(t)).fold(0., f64::max);
     if max_cell == 0. {

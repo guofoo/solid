@@ -18,14 +18,7 @@ pub(super) fn normal(pick: FacePick) -> Result<P3, BuildError> {
     })
 }
 
-pub(super) fn open_shell(
-    g: &mut Graph,
-    source: NodeId,
-    mesh: &TriMesh,
-    t: f64,
-    p: P3,
-    n: P3,
-) -> Result<NodeId, BuildError> {
+pub(super) fn outer_face(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, BuildError> {
     let h = dot(p, n);
     let (lo, hi) = mesh
         .vertices
@@ -36,26 +29,33 @@ pub(super) fn open_shell(
     if (hi - h).abs() > eps {
         return Err(BuildError::new(format!("Only the outermost face can be opened. The picked plane is at {h:.3} mm and the outermost is at {hi:.3} mm along its normal.")));
     }
-    let on_face = mesh.triangles.iter().any(|t| {
+    let face = mesh.triangles.iter().find_map(|t| {
         let corners = t.map(|i| {
             let v = mesh.vertices[i as usize];
             [v.x, v.y, v.z]
         });
         if corners.iter().any(|v| (dot(*v, n) - hi).abs() > eps) {
-            return false;
+            return None;
         }
         let [a, b, c] = corners;
-        if dot(cross(sub(b, a), sub(c, a)), n) <= 0. {
-            return false;
+        let normal = unit(cross(sub(b, a), sub(c, a)))?;
+        if dot(normal, n) < 1. - 1e-8 {
+            return None;
         }
-        [(a, b), (b, c), (c, a)].iter().all(|&(a, b)| {
-            let d = sub(b, a);
-            dot(cross(d, sub(p, a)), n) >= -eps * dot(d, d).sqrt()
-        })
+        [(a, b), (b, c), (c, a)]
+            .iter()
+            .all(|&(a, b)| {
+                let d = sub(b, a);
+                dot(cross(d, sub(p, a)), n) >= -eps * dot(d, d).sqrt()
+            })
+            .then_some(FacePick { point: a, normal })
     });
-    if !on_face {
-        return Err(BuildError::new(format!("There is no flat outer face at the picked point {p:?} mm.")));
-    }
+    // The f32 display hit may be just off the plane. Use the actual triangle's
+    // supporting plane for the cut after the outermost and containment checks.
+    face.ok_or_else(|| BuildError::new(format!("There is no flat outer face at the picked point {p:?} mm.")))
+}
+
+pub(super) fn open_shell(g: &mut Graph, source: NodeId, t: f64, n: P3) -> Result<NodeId, BuildError> {
     if n[1].abs() == 1. && n[0] == 0. && n[2] == 0. {
         return push(
             g,
@@ -150,6 +150,60 @@ fn fit(
     Ok(())
 }
 
+// Recognize the six supporting planes on the built body, so placed boxes and
+// rectangular extrusions get the same tangent spherical corner as a primitive.
+fn rounded_box(g: &mut Graph, mesh: &TriMesh, chain: &cad::EdgeChain, r: f64) -> Result<Option<NodeId>, BuildError> {
+    let x = chain.n1;
+    let y = chain.n2;
+    if x.dot(y).abs() > 1e-10 {
+        return Ok(None);
+    }
+    let axes = [x, y, x.cross(y).normalize()];
+    let mut lo = [f64::INFINITY; 3];
+    let mut hi = [f64::NEG_INFINITY; 3];
+    for &idx in mesh.triangles.iter().flatten() {
+        let p = mesh.vertices[idx as usize];
+        for k in 0..3 {
+            let h = p.dot(axes[k]);
+            lo[k] = lo[k].min(h);
+            hi[k] = hi[k].max(h);
+        }
+    }
+    for i in 0..mesh.triangles.len() {
+        let n = mesh.triangle_normal(i);
+        let p = mesh.triangle_vertices(i).0;
+        if !(0..3).any(|k| {
+            let c = n.dot(axes[k]);
+            c.abs() > 1. - 1e-12 && (p.dot(axes[k]) - if c > 0. { hi[k] } else { lo[k] }).abs() < 1e-7
+        }) {
+            return Ok(None);
+        }
+    }
+    let size = std::array::from_fn(|k| hi[k] - lo[k]);
+    let narrowest = size.into_iter().fold(f64::INFINITY, f64::min);
+    if 2. * r >= narrowest - 1e-9 {
+        return Err(BuildError::new(format!("A {r} mm fillet does not fit across the box's {narrowest:.3} mm face.")));
+    }
+    let at = (axes[0] * (hi[0] + lo[0]) + axes[1] * (hi[1] + lo[1]) + axes[2] * (hi[2] + lo[2])) * 0.5;
+    let frame = [[x.x, y.x, axes[2].x, at.x], [x.y, y.y, axes[2].y, at.y], [x.z, y.z, axes[2].z, at.z]];
+    // Prefer the identity frame for axis-aligned boxes. Rotation by 90 degrees
+    // would introduce roundoff in faces that originally lay exactly on an axis.
+    let (size, at, rotate) = if axes.iter().all(|v| [v.x, v.y, v.z].iter().any(|c| c.abs() == 1.)) {
+        let bb = mesh.bounding_box();
+        let extent = bb.max - bb.min;
+        let center = bb.min + extent * 0.5;
+        ([extent.x, extent.y, extent.z], [center.x, center.y, center.z], [0.; 3])
+    } else {
+        let (at, rotate) = placement_from_matrix(frame);
+        (size, at, rotate)
+    };
+    let body = push(g, Op::Box { size, radius: r })?;
+    if at == [0.; 3] && rotate == [0.; 3] {
+        return Ok(Some(body));
+    }
+    push(g, Op::Transform { source: body, at, rotate, scale: [1.; 3] }).map(Some)
+}
+
 pub(super) fn blend(
     g: &mut Graph,
     source: NodeId,
@@ -165,7 +219,7 @@ pub(super) fn blend(
     if size > diagonal {
         return Err(BuildError::new(format!("A {size} mm {what} exceeds the body's {diagonal:.3} mm diagonal.")));
     }
-    let chains = crate::topology::sharp_chains(mesh);
+    let chains = crate::topology::sharp_chains(mesh, crate::topology::rounded_box_node(g, source).is_some());
     if chains.is_empty() {
         return Err(BuildError::new(format!("There are no sharp edges for a {size} mm {what}.")));
     }
@@ -186,6 +240,14 @@ pub(super) fn blend(
             "Picked {count} edges. At most {} edges can be finished together.",
             cad::edges::MAX_EDGES
         )));
+    }
+    if round && count == 12 && chains.len() == 12 {
+        if stop() {
+            return Err(BuildError::new("Build cancelled."));
+        }
+        if let Some(body) = rounded_box(g, mesh, &chains[0], size)? {
+            return Ok(body);
+        }
     }
     let tol = crate::sketch::tolerance();
     let mut cuts = Vec::new();
