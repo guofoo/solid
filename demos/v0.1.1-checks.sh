@@ -391,6 +391,7 @@ check "5 drag"
 start_app "$OUT/drag.solid"
 press Box
 press Cylinder
+press Move
 pointer_down 379.4 84
 pointer_moves 365.9 79.9 345.5 74.5 311.7 67.8
 expect_field 3 "position X" 43
@@ -413,6 +414,7 @@ ok "Undo, Cmd-Z and Delete are ignored while an arrow is held; the whole drag is
 check "13 release"
 start_app "$OUT/release.solid"
 press Box
+press Move
 pointer_down 101.6 55.6
 pointer_up 54.2 40.7
 expect_field 4 "position X" -10
@@ -425,6 +427,7 @@ ok "a press on the X arrow and a release 35 points away with no move between mov
 check "12 drag back"
 start_app "$OUT/back.solid"
 press Box
+press Move
 pointer_down 101.6 55.6
 pointer_moves 81.3 48.8 54.2 40.7 81.3 48.8 101.6 55.6
 pointer_up 101.6 55.6
@@ -439,6 +442,7 @@ ok "an arrow dragged away and back records no undo step: one Undo removes the bo
 check "9 end-on"
 start_app "$OUT/endon.solid"
 press Box
+press Move
 press Front
 expect_status "Front view"
 pointer_down 0 0

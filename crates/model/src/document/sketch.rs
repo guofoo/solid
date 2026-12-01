@@ -283,7 +283,7 @@ impl Sketch {
             Equal(a, b) => format!("Equal: {}, {}", curve(a), curve(b)),
             Length(_, v) => format!("Length {} = {} mm", number(), shown(v)),
             Distance(_, _, v) => format!("Distance {} = {} mm", number(), shown(v)),
-            DistanceToLine(_, _, v) => format!("Distance to line {} = {} mm", number(), shown(v)),
+            DistanceToLine(p, c, v) => format!("Distance Point {p} to {} = {} mm", curve(c), shown(v)),
             Radius(_, v) => format!("Radius {} = {} mm", number(), shown(v)),
             Angle(_, _, v) => format!("Angle {} = {}°", number(), shown(v)),
         })
@@ -502,7 +502,7 @@ impl Document {
     }
     fn insert_revolve(&mut self, sketch: ItemId, axis: Option<CurveId>, angle: f64) -> Result<ItemId, String> {
         self.check_feature_inputs(&[sketch])?;
-        let s = self.root_profile(sketch).ok_or("Revolve needs a root sketch with a closed outline.")?;
+        let s = self.root_profile(sketch).ok_or("Revolve needs an unused sketch with a closed outline.")?;
         if !valid_angle(angle) {
             return Err("The revolve angle must be greater than zero and at most 360 degrees.".into());
         }

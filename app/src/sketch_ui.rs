@@ -33,6 +33,19 @@ fn idle_guides(doc: &Document, id: ItemId, sk: &solid_model::Sketch, matrix: M34
 }
 
 impl App {
+    pub(super) fn sync_sketch_tools(&self, cx: &mut Cx) {
+        let Some(e) = &self.s.editor else { return };
+        let arc = e.drawing.arc_armed();
+        for (path, tool) in [
+            (ids!(sketch_line), SketchTool::Line), (ids!(sketch_rectangle), SketchTool::Rectangle),
+            (ids!(sketch_circle), SketchTool::Circle), (ids!(sketch_centreline), SketchTool::Centreline),
+            (ids!(sketch_slot), SketchTool::Slot), (ids!(sketch_path), SketchTool::Path), (ids!(sketch_pick), SketchTool::Pick),
+        ] {
+            self.ui.button(cx, path).set_open_with(cx, !arc && e.drawing.tool == tool, Animate::No);
+        }
+        self.ui.button(cx, ids!(sketch_arc)).set_open_with(cx, arc, Animate::No);
+    }
+
     pub(super) fn refresh_constraint_rows(&self, cx: &mut Cx, rows: &[(u32, String)]) {
         let container = self.ui.view(cx, ids!(constraint_rows));
         container.set_visible(cx, !rows.is_empty());
@@ -50,15 +63,17 @@ impl App {
         }
         cx.widget_tree_mark_dirty(view.widget_uid());
     }
-    pub(super) fn pick_label(&mut self, cx: &mut Cx, id: u64, additive: bool) {
-        let (Some(e), Ok(k)) = (self.s.editor.as_mut(), u32::try_from(id)) else {
-            return;
+    pub(super) fn pick_label(&mut self, cx: &mut Cx, id: u64, additive: bool, plane_hit: Option<([f64; 2], f64)>) {
+        let Ok(k) = u32::try_from(id) else { return };
+        let message = match self.s.pick_sketch_label(k, plane_hit, additive) {
+            Ok(message) => message,
+            Err(reason) => { self.status(cx, reason); return; }
         };
+        let e = self.s.editor.as_mut().unwrap();
         if e.drawing.tool != SketchTool::Pick {
             self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
+            e.drawing.choose(SketchTool::Pick);
         }
-        e.drawing.choose(SketchTool::Pick);
-        let message = self.s.select_sketch(Some(dimensions::Pick::Label(k)), additive);
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.status(cx, &message);
         self.document_changed(cx);
@@ -87,6 +102,7 @@ impl App {
             .as_ref()
             .filter(|_| matches!(command, SketchCommand::Finish))
             .map(|e| e.id);
+        let revision = self.s.doc.revision();
         let message = match command {
             SketchCommand::New(plane) => self.s.new_sketch(plane),
             SketchCommand::Constrain(cmd) => self.s.constrain_picked(cmd),
@@ -114,6 +130,10 @@ impl App {
             SketchCommand::Sections(command) => self.s.start_sections(command),
             SketchCommand::Feature(feature) => self.s.make_feature(feature),
         };
+        if matches!(command, SketchCommand::Constrain(_) | SketchCommand::Fillet) && self.s.doc.revision() == revision {
+            self.status(cx, &message);
+            return;
+        }
         self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         self.sketch_status(cx, &message, finishing);
@@ -161,14 +181,18 @@ impl App {
         self.refresh_edited_sketch(cx);
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let frame = self.s.editor.as_ref().and_then(|e| {
-            Some(sketch_plane(
+            Some((e.id, sketch_plane(
                 world_matrix(&self.s.doc, e.id),
                 sketch(&self.s.doc, e.id)?.plane,
-            ))
+            )))
         });
         if frame != self.sketch_frame {
-            if let Some(plane) = frame {
-                viewport.enter_sketch(cx, plane)
+            if let Some((id, plane)) = frame {
+                if self.sketch_frame.is_some_and(|(old, _)| old == id) {
+                    viewport.update_sketch_plane(cx, plane);
+                } else {
+                    viewport.enter_sketch(cx, plane);
+                }
             } else {
                 viewport.leave_sketch(cx)
             }
@@ -226,12 +250,14 @@ impl App {
                 let status = e.drawing.status();
                 self.status(cx, &status);
                 self.show_preview(cx);
+                self.sync_sketch_tools(cx);
                 self.update_snap_points(cx);
                 return;
             }
             Effect::Say(message) => {
                 self.status(cx, &message);
                 self.show_preview(cx);
+                self.sync_sketch_tools(cx);
                 self.update_snap_points(cx);
                 return;
             }

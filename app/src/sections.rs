@@ -85,6 +85,11 @@ impl State {
         if self.editor.is_some() {
             return Err("Finish the sketch first".into());
         }
+        match command {
+            Sections::Sweep if self.selection.len() != 2 => return Err("Sweep needs a profile sketch and a path sketch: Shift-click them in the list".into()),
+            Sections::Loft if self.selection.len() < 2 => return Err("Loft needs two or more sketches: Shift-click them in the list".into()),
+            _ => {}
+        }
         self.doc.check_feature_inputs(&self.selection)?;
         let mut roots: HashSet<_> = self
             .doc
@@ -94,13 +99,11 @@ impl State {
             .map(|i| i.id)
             .collect();
         if !self.selection.iter().all(|id| roots.remove(id)) {
-            return Err("Choose distinct root sketches for this feature.".into());
+            return Err("Choose different sketches that are not yet used by a feature.".into());
         }
         let candidates = match command {
             Sections::Sweep => {
-                let &[a, b] = self.selection.as_slice() else {
-                    return Err("Select two root sketches: a closed profile and a path".into());
-                };
+                let (a, b) = (self.selection[0], self.selection[1]);
                 match (sweep(&self.doc, a, b), sweep(&self.doc, b, a)) {
                     (Ok(first), Ok(other)) => vec![first, other],
                     (Ok(only), _) | (_, Ok(only)) => vec![only],
@@ -117,12 +120,7 @@ impl State {
                     }
                 }
             }
-            Sections::Loft => {
-                if self.selection.len() < 2 {
-                    return Err("Loft needs at least two sections.".into());
-                }
-                vec![loft(&self.doc, &self.selection)]
-            }
+            Sections::Loft => vec![loft(&self.doc, &self.selection)],
         };
         let (kinds, bodies): (Vec<_>, Vec<_>) = candidates
             .into_iter()

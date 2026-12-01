@@ -156,6 +156,25 @@ struct HistoryStep {
     after: Vec<ItemId>,
 }
 
+fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
+    while let (Some((a, rest_a)), Some((b, rest_b))) = (before.split_first(), after.split_first()) {
+        if a != b { break; }
+        before = rest_a;
+        after = rest_b;
+    }
+    while let (Some((a, rest_a)), Some((b, rest_b))) = (before.split_last(), after.split_last()) {
+        if a != b { break; }
+        before = rest_a;
+        after = rest_b;
+    }
+    match (before, after) {
+        ([], [item]) => Some(format!("creation of {}", item.name)),
+        ([item], []) => Some(format!("deletion of {}", item.name)),
+        ([a], [b]) if a.id == b.id => Some(format!("edit to {}", b.name)),
+        _ => None,
+    }
+}
+
 /// An ordered list of items with undo and redo. Every change goes through a method.
 pub struct Document {
     pub(crate) items: Vec<Item>,
@@ -254,7 +273,7 @@ impl Document {
         let mut pending: Vec<_> = ids.iter().map(|id| (*id, 1)).collect();
         while let Some((id, depth)) = pending.pop() {
             if depth > MAX_FEATURE_DEPTH {
-                return Err(format!("A feature can have at most {MAX_FEATURE_DEPTH} nested inputs."));
+                return Err(format!("A feature can have at most {MAX_FEATURE_DEPTH} nested items."));
             }
             if let Some(item) = by_id.get(&id) {
                 pending.extend(item.input_ids().map(|&input| (input, depth + 1)));
@@ -526,12 +545,38 @@ impl Document {
     /// ignored. One undo step.
     pub fn set_shape(&mut self, id: ItemId, shape: Shape) {
         if shape.is_valid() {
+            let position = self.grounded_resize_position(id, &shape);
             self.change(id, |item| {
                 if let Kind::Shape(old) = &mut item.kind {
                     *old = shape;
+                    if let Some(position) = position { item.position = position; }
                 }
             });
         }
+    }
+
+    fn grounded_resize_position(&self, id: ItemId, shape: &Shape) -> Option<[f64; 3]> {
+        let item = self.item(id)?;
+        let old = item.shape()?;
+        if old.kind() != shape.kind() || !matches!(shape, Shape::Box { .. } | Shape::Cylinder { .. } | Shape::Cone { .. }) {
+            return None;
+        }
+        let (before, after) = (old.half_extents()[1], shape.half_extents()[1]);
+        if before == after { return None; }
+        let mut world = (item.position, item.rotation);
+        let mut ancestor = self.parent_of(id);
+        while let Some(parent) = ancestor {
+            let outer = self.item(parent)?;
+            world = solid_engine::compose_placements((outer.position, outer.rotation), world);
+            ancestor = self.parent_of(parent);
+        }
+        if world.1.iter().any(|r| (r % 360.).abs() > 1e-10) || (world.0[1] - before).abs() > 1e-9 {
+            return None;
+        }
+        // Local Y points straight up in world space. Keep the lower end still in the parent's frame.
+        let axes = placement_matrix([0.; 3], item.rotation);
+        let position = std::array::from_fn(|i| (item.position[i] - axes[i][1] * before) + axes[i][1] * after);
+        position.iter().all(|v| v.is_finite()).then_some(position)
     }
 
     /// Moves an item's origin in its parent's frame, or the document frame for a root.
@@ -583,6 +628,16 @@ impl Document {
     /// Whether [`Document::redo`] would change anything.
     pub fn can_redo(&self) -> bool {
         !self.redo.is_empty() && !self.group_changed()
+    }
+
+    /// What the next Undo or Redo changes, when the step describes a single item.
+    pub fn undo_description(&self) -> Option<String> {
+        let step = self.group_start.as_ref().filter(|_| self.group_changed()).or_else(|| self.undo.back())?;
+        describe_edit(&step.items, &self.items)
+    }
+
+    pub fn redo_description(&self) -> Option<String> {
+        describe_edit(&self.items, &self.redo.last()?.items)
     }
 
     /// Takes back the last step; false when there is none. A group still open is closed first.

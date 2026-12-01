@@ -251,9 +251,8 @@ impl State {
         mode.plane.intersect(self.ray_at(abs))
     }
 
-    pub(super) fn sketch_hit(&self, abs: Vec2d, alt: bool) -> Option<SketchHit> {
-        let mode = self.sketch.as_ref()?;
-        let plane = mode.plane;
+    pub(super) fn sketch_plane_hit(&self, abs: Vec2d) -> Option<([f64; 2], f64)> {
+        let plane = self.sketch.as_ref()?.plane;
         let raw = plane.intersect(self.ray_at(abs))?;
         // With an oblique view the footprint is directional. Use the largest of the
         // horizontal and vertical eight-point offsets that still intersect the plane.
@@ -265,6 +264,12 @@ impl State {
             .map(|p| (p[0] - raw[0]).hypot(p[1] - raw[1]))
             .fold(0.0, f64::max);
 
+        Some((raw, reach))
+    }
+
+    pub(super) fn sketch_hit(&self, abs: Vec2d, alt: bool) -> Option<SketchHit> {
+        let mode = self.sketch.as_ref()?;
+        let (raw, reach) = self.sketch_plane_hit(abs)?;
         if self.free_placement && alt {
             return Some(SketchHit { point: raw, snap: Snap::Free, reach });
         }
@@ -274,7 +279,7 @@ impl State {
             if matches!(self.drag, Drag::SketchPoint { point, .. } if point.index == i) {
                 continue;
             }
-            if let Some([x, y]) = self.to_window(plane.world(p)) {
+            if let Some([x, y]) = self.to_window(mode.plane.world(p)) {
                 let distance = (x - abs.x).hypot(y - abs.y);
                 if distance <= SNAP_RADIUS && distance < best {
                     nearest = Some((p, Snap::Point(i)));

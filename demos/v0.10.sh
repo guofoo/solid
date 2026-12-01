@@ -474,7 +474,7 @@ V_HANDLE30=824.788
 V_FUNNEL=7922.145
 V_BOSS=5240.312
 V_ALL=$(awk -v a="$V_HANDLE30" -v b="$V_FUNNEL" -v c="$V_BOSS" 'BEGIN { printf "%.3f", a + b + c }')
-PATH_ROWS="Horizontal: Line 1, Vertical: Line 2, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2"
+PATH_ROWS="Horizontal: Line 1, Vertical: Line 2, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Fix: Point 1"
 PATH_DIMS="Fix: Point 3, Length 1 = 20 mm"
 TREE_ALL="Sweep 1, >Sketch 1, >Sketch 2, Loft 1, >Sketch 3, >Sketch 4, Extrude 1, >Sketch 5"
 DRAFT_FAILED="This draft closes or crosses an outline before the full height. Use a smaller angle or height."
@@ -513,32 +513,32 @@ expect "the object list" "Sketch 1, Sketch 2" tree
 press Path
 expect_status "Path: click the corners. Return finishes the path"
 plain_click 0 0
-expect_status "Path 0 mm, 1 corner"
+expect_status "Segment 0 mm, 1 corner"
 plain_click 20 0
-expect_status "Path 0 mm, 2 corners"
+expect_status "Segment 0 mm, 2 corners"
 key KeyA
 expect_status "Arc: click the end"
 plain_click 30 10
 expect_status "Arc: click a point on the arc"
 plain_click 26 2
-expect_status "Path 8.944 mm, 3 corners"
+expect_status "Segment 8.944 mm, 3 corners"
 plain_click 30 30
-expect_status "Path 0 mm, 4 corners"
+expect_status "Segment 0 mm, 4 corners"
 frame path-drawn
 key ReturnKey
-expect_status "Path added: 1 horizontal, 1 vertical, 2 tangent"
+expect_status "Path added: 1 horizontal, 1 vertical, 2 tangent, 1 fixed at the origin"
 expect_rows "$PATH_ROWS"
-expect_state "Under-constrained: 5 degrees of freedom"
+expect_state "Under-constrained: 3 degrees of freedom"
 expect_outlines "0 closed outlines, area 0 mm2"
 press Pick
 plain_click 30 10
 expect_picked "Point 3 at (30, 10)"
 press Fix
-expect_status "Fix added. Sketch 2 has 3 degrees of freedom left"
+expect_status "Fix added. Sketch 2 has 1 degree of freedom left"
 plain_click 30 20
 expect_picked "Line 2, 20 mm"
 press Dimension
-expect_status "Dimension added. Sketch 2 has 2 degrees of freedom left"
+expect_status "Dimension added. Sketch 2 is fully constrained"
 expect_rows "$PATH_ROWS, $PATH_DIMS"
 press "Finish Sketch"
 expect_status "Sketch 2: 1 path, no closed outline"
@@ -547,7 +547,7 @@ step "2 Sketch Front, Path (0,0) (20,0), A, arc to (30,10) through (26,2), (30,3
 CHECK="3 sweep"
 press "Sketch 1"
 press Sweep
-expect_status "Select two root sketches: a closed profile and a path"
+expect_status "Sweep needs a profile sketch and a path sketch: Shift-click them in the list"
 expect "the object list" "Sketch 1, Sketch 2" tree
 shift_click_row "Sketch 2"
 expect_status "Selected 2 objects"
@@ -665,13 +665,13 @@ step "7 Draft 45: \"could not be built\", the row marked (failed), the last good
 
 CHECK="8 the path changed"
 press "Sketch 2"
-expect_state "Under-constrained: 2 degrees of freedom"
+expect_state "Fully constrained"
 press "Edit Sketch"
 expect_status "Pick: click an outline to edit it"
 press "Length 1 = 20 mm"
 expect_field "$VALUE_FIELD" value 20
 enter_field "$VALUE_FIELD" 30
-expect_status "Length 1 = 30 mm. Sketch 2 has 2 degrees of freedom left"
+expect_status "Length 1 = 30 mm. Sketch 2 is fully constrained"
 expect_rows "$PATH_ROWS, Fix: Point 3, Length 1 = 30 mm"
 press "Finish Sketch"
 expect_status "Sketch 2: 1 path, no closed outline"
@@ -757,7 +757,7 @@ press "Extrude 1"
 expect "the extrusion's fields" "Extrude 1|20|5" fields 0 2
 expect_volume_near "$V_BOSS" 2
 press "Sketch 2"
-expect_state "Under-constrained: 2 degrees of freedom"
+expect_state "Fully constrained"
 press "Edit Sketch"
 expect_rows "$PATH_ROWS, Fix: Point 3, Length 1 = 30 mm"
 press "Finish Sketch"

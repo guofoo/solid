@@ -48,7 +48,7 @@ impl State {
         for &id in &self.selection {
             if let Some(parent) = self.doc.parent_of(id) {
                 return format!(
-                    "Only top-level bodies can be combined: {} is part of {}",
+                    "Choose separate bodies to combine. {} is part of {}",
                     self.doc.item(id).unwrap().name,
                     self.doc.item(parent).unwrap().name
                 );
@@ -131,7 +131,7 @@ impl State {
         }
         let (roots, _) = self.view_selection();
         if roots.is_empty() {
-            return "Inputs cannot be duplicated on their own".into();
+            return "Select the whole body to duplicate it".into();
         }
         if let Err(reason) = self.doc.check_duplicate_copies(&roots) { return reason; }
         let copies = self.doc.duplicate(&roots);
@@ -411,7 +411,7 @@ mod tests {
                 [plate, b, a]
             );
             s.selection = vec![b, root, plate];
-            assert_eq!(s.combine_selected(mode), format!("Only top-level bodies can be combined: Cylinder 2 is part of {mode:?} 1"));
+            assert_eq!(s.combine_selected(mode), format!("Choose separate bodies to combine. Cylinder 2 is part of {mode:?} 1"));
             assert!(s.doc.undo());
             assert_eq!(s.doc.roots().len(), 3);
         }
@@ -480,7 +480,7 @@ mod tests {
         let b = s.doc.add(ShapeKind::Box);
         let root = s.doc.combine(CombineMode::Cut, &[a, b]).unwrap();
         s.selection = vec![a];
-        assert_eq!(s.duplicate_selection(), "Inputs cannot be duplicated on their own");
+        assert_eq!(s.duplicate_selection(), "Select the whole body to duplicate it");
         assert_eq!(s.selection, [a]);
         s.selection.push(root);
         assert_eq!(s.duplicate_selection(), "Duplicated");

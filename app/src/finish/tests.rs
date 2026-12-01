@@ -284,7 +284,9 @@ fn extruding_a_sketch_with_one_body_adds_material_as_one_undo_step_in_either_ord
         let before = s.doc.items().to_vec();
         s.make_feature(Feature::Extrude);
         assert_eq!(s.selection.len(), 1);
-        let union = s.selection[0];
+        let tool = s.selection[0];
+        assert!(matches!(s.doc.item(tool).unwrap().kind, Kind::Extrude { sketch, .. } if sketch == id));
+        let union = s.doc.parent_of(tool).unwrap();
         assert!(matches!(s.doc.item(union).unwrap().kind, Kind::Combine { mode: CombineMode::Union, .. }));
         assert_eq!(s.doc.inputs_of(union)[0].id, b);
         assert!((rebuild(&mut s, union).volume - 24240.).abs() < 1e-6);

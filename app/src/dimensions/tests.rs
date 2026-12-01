@@ -189,13 +189,13 @@ fn each_dimension_starts_at_the_existing_measurement_and_selects_its_value() {
 fn a_multi_line_relation_is_one_undo_step_and_a_conflicting_batch_leaves_no_trace() {
     let (mut s, id) = rectangle();
     let before = s.doc.to_json();
-    assert!(press(&mut s, Command::Horizontal, &[C(1), C(3)]).starts_with("Horizontal added."));
+    assert!(press(&mut s, Command::Horizontal, &[C(1), C(3)]).starts_with("Horizontal added (already implied by the other relations)."));
     assert_eq!(s.doc.sketch_geometry(id).unwrap().constraints.len(), 6);
     assert!(s.doc.undo());
     let before_rev = s.doc.revision();
     let before_bad = s.doc.to_json();
     let reason = press(&mut s, Command::Horizontal, &[C(1), C(2)]);
-    assert!(!reason.starts_with("Horizontal added."), "{reason}");
+    assert!(!reason.starts_with("Horizontal added"), "{reason}");
     assert_eq!(s.doc.revision(), before_rev);
     assert_eq!(s.doc.to_json(), before_bad);
     assert!(s.doc.redo());
@@ -784,7 +784,7 @@ fn returning_the_value_field_commits_or_restores_the_document_value_and_reports_
     }
     let view = app.ui.solid_viewport(&cx, ids!(viewport));
     let actions = cx.capture_actions(|cx| {
-        cx.widget_action(view.widget_uid(), ViewportAction::LabelClick { id: 2, additive: true })
+        cx.widget_action(view.widget_uid(), ViewportAction::LabelClick { id: 2, additive: true, plane_hit: None })
     });
     app.handle_actions(&mut cx, &actions);
     assert_eq!(app.s.editor.as_ref().unwrap().picked, [K(5), K(2)]);
@@ -833,7 +833,9 @@ fn pressing_each_relation_button_checks_the_selection_then_commits_the_named_rel
         assert_eq!(app.s.doc.revision(), rev);
         app.s.editor.as_mut().unwrap().picked = picks;
         let status = click(&mut cx, &mut app);
-        assert!(status.starts_with(&format!("{button} added.")), "{status}");
+        let implied = app.s.doc.sketch_state(id).unwrap().redundant.contains(&app.s.doc.sketch_geometry(id).unwrap().constraints.last().unwrap().0);
+        let note = if implied { " (already implied by the other relations)" } else { "" };
+        assert!(status.starts_with(&format!("{button} added{note}.")), "{status}");
         assert_eq!(
             app.s.doc.sketch_geometry(id).unwrap().constraints.last().unwrap().1,
             expected
@@ -1202,4 +1204,148 @@ fn a_retraced_outline_in_an_older_file_also_explains_why_extrude_will_refuse_it(
     let warning = "Two sides of the outline overlap: Extrude will refuse this sketch";
     assert_eq!(s.measure(s.doc.item(1).unwrap()), warning);
     assert!(s.finish_sketch().contains(warning));
+}
+
+#[test]
+fn a_refused_dimension_keeps_the_point_its_fields_and_the_size_entry() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (s, id) = rectangle();
+    app.s = s;
+    app.s.edit_sketch();
+    app.s.select_sketch(Some(P(1)), false);
+    app.document_changed(&mut cx);
+    app.ui.text_input(&cx, ids!(sketch_size)).set_text(&mut cx, "60");
+    app.command(&mut cx, crate::Command::Sketch(SketchCommand::Constrain(Command::Dimension)));
+    assert_eq!(app.s.selection, [id]);
+    assert_eq!(app.s.editor.as_ref().unwrap().picked, [P(1)]);
+    assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "U");
+    assert_eq!(app.ui.text_input(&cx, ids!(sketch_size)).text(), "60");
+}
+
+#[test]
+fn a_refused_extrude_cut_keeps_both_picks_and_the_document() {
+    let (mut s, id) = rectangle();
+    s.finish_sketch();
+    let body = s.doc.add(ShapeKind::Box);
+    s.selection = vec![body, id];
+    let revision = s.doc.revision();
+    s.pending_cut = Some((revision, id, body));
+    let result = Err(solid_engine::BuildError { message: "Invalid cut".into() });
+    let message = s.finish_cut(solid_engine::Built { revision, bodies: vec![(0, result)] }).unwrap();
+    assert!(message.contains("Invalid cut"));
+    assert_eq!(s.selection, [body, id]);
+    assert_eq!(s.doc.revision(), revision);
+}
+
+#[test]
+fn geometry_under_a_relation_plate_wins_but_a_dimension_plate_keeps_its_click() {
+    let (mut s, _) = rectangle();
+    press(&mut s, Command::Dimension, &[C(1)]);
+    for (label, point, want) in [(1, [0., 0.], P(1)), (1, [30., 0.], C(1)),
+        (1, [30., 2.], K(1)), (5, [0., 0.], K(5))] {
+        s.pick_sketch_label(label, Some((point, 1.)), false).unwrap();
+        assert_eq!(s.editor.as_ref().unwrap().picked, [want]);
+    }
+}
+
+#[test]
+fn the_next_fillet_uses_the_last_edited_radius_until_size_overrides_it_or_the_session_ends() {
+    let (mut s, id) = rectangle();
+    s.edit_sketch();
+    for (corner, size, want) in [(1, "", 8.), (2, "", 3.5), (3, "5", 5.)] {
+        s.select_sketch(Some(P(corner)), false);
+        let msg = s.sketch_fillet(size);
+        assert_eq!(s.sketch_panel(id).fields, [("Value", show_number(want))], "{msg}");
+        if corner == 1 {
+            let [K(k)] = s.editor.as_ref().unwrap().picked[..] else { panic!() };
+            s.doc.sketch_set_dimension(id, k, 3.5).unwrap();
+        }
+    }
+    s.finish_sketch();
+    s.edit_sketch();
+    s.select_sketch(Some(P(4)), false);
+    assert_eq!(s.sketch_fillet(""), "Corner rounded at 7 mm. Change Value to resize it");
+}
+
+#[test]
+fn a_boss_selects_its_height_and_a_cut_names_the_extrusion_while_keeping_its_measurement() {
+    for (feature, name) in [(Feature::Extrude, "Union 1"), (Feature::Cut, "Cut 1")] {
+        let (mut s, sketch) = rectangle();
+        s.finish_sketch();
+        let body = s.doc.add(ShapeKind::Box);
+        s.selection = vec![body, sketch];
+        let status = if feature == Feature::Cut { s.build_cut_for_test() } else { s.make_feature(feature) };
+        let selected = s.doc.item(s.selection[0]).unwrap();
+        if feature == Feature::Cut {
+            assert_eq!(status, format!("{name} made from Extrude 1. Select Extrude 1 in the tree to change Height"));
+            assert_eq!(selected.name, name);
+        } else {
+            assert_eq!(status, format!("{name} made from Extrude 1. Change Height on the right"));
+            assert_eq!(selected.name, "Extrude 1");
+            assert_eq!(s.doc.item(s.doc.parent_of(selected.id).unwrap()).unwrap().name, name);
+            assert_eq!(sketch_ui::params(selected, None)[0], ("Height", "10".into()));
+        }
+    }
+}
+
+#[test]
+fn only_the_current_sketch_tool_is_highlighted_while_editing() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.set_tool(&mut cx, Tool::Move);
+    app.command(&mut cx, crate::Command::Sketch(SketchCommand::New(Plane::Xy)));
+    let tools = [(SketchTool::Line, ids!(sketch_line)), (SketchTool::Rectangle, ids!(sketch_rectangle)),
+        (SketchTool::Circle, ids!(sketch_circle)), (SketchTool::Centreline, ids!(sketch_centreline)),
+        (SketchTool::Slot, ids!(sketch_slot)), (SketchTool::Path, ids!(sketch_path)), (SketchTool::Pick, ids!(sketch_pick))];
+    for (tool, _) in tools {
+        app.command(&mut cx, crate::Command::Sketch(SketchCommand::Tool(tool)));
+        assert!(!app.ui.button(&cx, ids!(tool_move)).open());
+        for (other, path) in tools { assert_eq!(app.ui.button(&cx, path).open(), tool == other); }
+    }
+    app.command(&mut cx, crate::Command::Sketch(SketchCommand::Arc));
+    assert!(app.ui.button(&cx, ids!(sketch_arc)).open());
+    assert!(!app.ui.button(&cx, ids!(sketch_line)).open());
+    app.command(&mut cx, crate::Command::Sketch(SketchCommand::Finish));
+    assert!(app.ui.button(&cx, ids!(tool_move)).open());
+}
+
+#[test]
+fn a_point_to_line_dimension_names_the_point_and_actual_line_in_the_panel() {
+    let (mut s, id) = rectangle();
+    s.doc.sketch_add(id, Outline::Circle { center: [15., 15.], radius: 4. }).unwrap();
+    for (line, name) in [(4, "Line 4"), (1, "Line 1")] {
+        press(&mut s, Command::Dimension, &[P(5), C(line)]);
+        assert_eq!(s.sketch_panel(id).picked, format!("Distance Point 5 to {name} = 15 mm"));
+    }
+}
+
+#[test]
+fn the_section_commands_explain_shift_click_and_an_implied_relation_says_so() {
+    let (mut s, _) = rectangle();
+    s.finish_sketch();
+    assert_eq!(s.start_sections(crate::sections::Sections::Loft), "Loft needs two or more sketches: Shift-click them in the list");
+    assert_eq!(s.start_sections(crate::sections::Sections::Sweep), "Sweep needs a profile sketch and a path sketch: Shift-click them in the list");
+    let sketch = s.selection[0];
+    s.selection = vec![s.doc.add(ShapeKind::Box)];
+    assert_eq!(s.start_sections(crate::sections::Sections::Loft), "Loft needs two or more sketches: Shift-click them in the list");
+    assert_eq!(s.start_sections(crate::sections::Sections::Sweep), "Sweep needs a profile sketch and a path sketch: Shift-click them in the list");
+    s.selection = vec![sketch];
+    s.edit_sketch();
+    assert_eq!(press(&mut s, Command::Parallel, &[C(1), C(3)]),
+        "Parallel added (already implied by the other relations). Sketch 1 has 4 degrees of freedom left");
+}
+
+#[test]
+fn extrude_and_body_tools_explain_the_required_selection_in_plain_words() {
+    let mut s = State::default();
+    assert_eq!(s.make_feature(Feature::Extrude), "Select an unused sketch with a closed outline");
+    assert_eq!(s.make_feature(Feature::Cut), "For Extrude Cut, select an unused sketch with a closed outline and a body that is not part of another");
+    assert_eq!(s.start_pattern(crate::patterns::PatternTool::Linear), "For Linear Pattern, select a body that is not part of another");
+}
+
+#[test]
+fn a_label_removed_before_its_click_arrives_preserves_the_current_sketch_pick() {
+    let (mut s, _) = rectangle();
+    s.select_sketch(Some(P(2)), false);
+    assert!(s.pick_sketch_label(999, Some(([10., 12.], 0.1)), false).is_err());
+    assert_eq!(s.editor.as_ref().unwrap().picked, [P(2)]);
 }

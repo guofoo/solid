@@ -19,6 +19,7 @@ pub enum LooseCurve {
 /// Corner i starts segment i. A loose line/arc has corners 0 and 1 (start and end).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DrawRelation {
+    Fix(usize),
     Horizontal(usize),
     Vertical(usize),
     Tangent(usize, usize),
@@ -57,6 +58,11 @@ impl Sketch {
                         return Err("Shared needs an existing outline corner or loose endpoint.".into());
                     }
                     continue;
+                }
+                DrawRelation::Fix(i) => {
+                    let &p = corners.get(i).ok_or_else(|| format!("No new corner at index {i}."))?;
+                    if self.constraints.iter().any(|(_, c)| *c == Constraint::Fix(p)) { continue; }
+                    Constraint::Fix(p)
                 }
                 DrawRelation::Horizontal(i) => Constraint::Horizontal(edge(i)?),
                 DrawRelation::Vertical(i) => Constraint::Vertical(edge(i)?),

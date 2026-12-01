@@ -440,8 +440,8 @@ V_CIRCLE=$(awk 'BEGIN { printf "%.3f", 3.141592653589793 * 25 * 10 }')
 V60=$(awk -v c="$V_CIRCLE" 'BEGIN { printf "%.3f", 24000 - c }')
 V80=$(awk -v c="$V_CIRCLE" 'BEGIN { printf "%.3f", 32000 - c }')
 V80x50=$(awk -v c="$V_CIRCLE" 'BEGIN { printf "%.3f", 40000 - c }')
-RELATIONS="Horizontal: Line 1, Vertical: Line 2, Horizontal: Line 3, Vertical: Line 4"
-ROWS_FULL="$RELATIONS, Length 1 = 60 mm, Length 2 = 40 mm, Fix: Point 1, Radius 1 = 5 mm, Distance to line 1 = 15 mm, Distance to line 2 = 15 mm"
+RELATIONS="Horizontal: Line 1, Vertical: Line 2, Horizontal: Line 3, Vertical: Line 4, Fix: Point 1"
+ROWS_FULL="$RELATIONS, Length 1 = 60 mm, Length 2 = 40 mm, Radius 1 = 5 mm, Distance Point 5 to Line 4 = 15 mm, Distance Point 5 to Line 1 = 15 mm"
 ROWS_80=$(printf '%s' "$ROWS_FULL" | sed 's/Length 1 = 60 mm/Length 1 = 80 mm/')
 ROWS_NO_HEIGHT=$(printf '%s' "$ROWS_80" | sed 's/Length 2 = 40 mm, //')
 
@@ -459,9 +459,9 @@ press Rectangle
 expect_status "Rectangle: click the first corner"
 view_click 0 0
 view_click 300 -200
-expect_status "Outline added: 2 horizontal, 2 vertical"
+expect_status "Outline added: 2 horizontal, 2 vertical, 1 fixed at the origin"
 expect "the sketch" "1 closed outline, area 2400 mm2" outlines
-expect_state "Under-constrained: 4 degrees of freedom"
+expect_state "Under-constrained: 2 degrees of freedom"
 expect_rows "$RELATIONS"
 frame rectangle
 step "1 Sketch Top, Rectangle from (0, 0) to (60, 40): four lines with H, V, H, V; 4 degrees of freedom"
@@ -472,19 +472,19 @@ expect_status "Pick: click an outline to edit it"
 view_click 100 0
 expect_picked "Line 1, 60 mm"
 press Dimension
-expect_status "Dimension added. Sketch 1 has 3 degrees of freedom left"
+expect_status "Dimension added. Sketch 1 has 1 degree of freedom left"
 expect_picked "Length 1 = 60 mm"
 expect_field "$VALUE_FIELD" value 60
 view_click 300 -60
 expect_picked "Line 2, 40 mm"
 press Dimension
-expect_status "Dimension added. Sketch 1 has 2 degrees of freedom left"
+expect_status "Dimension added. Sketch 1 is fully constrained"
 expect_field "$VALUE_FIELD" value 40
 view_click 0 0
 expect_status "Selected Point 1"
 expect_picked "Point 1 at (0, 0)"
 press Fix
-expect_status "Fix added. Sketch 1 is fully constrained"
+expect_status "Point 1 is already fixed. Sketch 1 is fully constrained"
 expect_state "Fully constrained"
 step "2 Dimension on Line 1 (60) and Line 2 (40), Fix on Point 1: fully constrained"
 
