@@ -76,6 +76,7 @@ impl App {
         let solid_model::Kind::Hole { source: input, at, .. } = item.kind else { return };
         if source != input { return; }
         let Some(mesh) = self.s.hole_inputs.get(&source) else { return };
+        if !mesh.exact && !item.pick_names.is_empty() && self.s.nested_builds.pending.contains(&source) { return; }
         let Some(parent) = self.s.doc.item(source) else { return };
         let matrix = solid_engine::placement_matrix(parent.position, parent.rotation);
         let (send, ready) = mpsc::channel();

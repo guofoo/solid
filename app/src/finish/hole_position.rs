@@ -27,7 +27,11 @@ impl HoleFace {
     pub(crate) fn from_input(mesh: &Mesh, m: solid_viewport::math::M34, at: FacePick, name: Option<&solid_engine::PickName>) -> Option<Self> {
         #[cfg(test)]
         FACE_BUILDS.with(|n| n.set(n.get() + 1));
-        let named = name.and_then(|n| mesh.named_face_index(n).ok());
+        let mesh_only = std::env::var_os("SOLID_ENGINE").is_some_and(|v| v == "mesh");
+        let named = match name.filter(|_| !mesh_only) {
+            Some(name) => Some(mesh.named_face_index(name).ok()?),
+            None => None,
+        };
         let grid = named.and_then(|i| mesh.face_grid(i)).map(|(c,u,v)| {
             let turn = |p| m.map(|row| dot([row[0], row[1], row[2]], p));
             (apply(&m,c), turn(u), turn(v))

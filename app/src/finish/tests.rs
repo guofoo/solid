@@ -630,6 +630,8 @@ fn a_named_holes_xy_fields_and_centre_edit_its_current_rotated_face() {
     let hole = create(&mut s, Finish::Hole);
     s.doc.set_rotation(plate, [0.,90.,0.]);
     let mut engine = MeshEngine::new();
+    s.hole_inputs.insert(plate, MeshEngine::mesh_only().build(&s.doc.solid_of(plate).unwrap()).unwrap());
+    assert!(s.hole_face(hole).is_none(), "a preview cannot verify the named entry");
     s.hole_inputs.insert(plate, engine.build(&s.doc.tagged_solid_of(plate).unwrap()).unwrap());
     let face = s.hole_face(hole).unwrap();
     let Kind::Hole { at,.. } = s.doc.item(hole).unwrap().kind else { panic!("expected a hole") };
