@@ -1,0 +1,279 @@
+use super::*;
+
+/// The world frame of a sketch, with orthonormal axes in increasing plane coordinates.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SketchPlane {
+    pub origin: V3,
+    pub u: V3,
+    pub v: V3,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Snap {
+    Free,
+    Grid,
+    /// Index into the most recent list supplied to `set_snap_points`.
+    Point(usize),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SketchLook {
+    Idle,
+    Active,
+    Preview,
+}
+
+/// Segments and triangles in the sketch's own world frame, placed by `matrix`.
+#[derive(Clone, Debug)]
+pub struct SceneSketch {
+    pub id: u64,
+    pub lines: Arc<Vec<[[f32; 3]; 2]>>,
+    pub fill_positions: Arc<Vec<[f32; 3]>>,
+    pub fill_indices: Arc<Vec<u32>>,
+    pub matrix: M34,
+    pub look: SketchLook,
+}
+
+pub(super) struct ShownSketch {
+    pub(super) sketch: SceneSketch,
+    pub(super) lines: Option<Geometry>,
+    pub(super) fill: Option<Geometry>,
+}
+
+pub(super) struct SketchMode {
+    pub(super) plane: SketchPlane,
+    saved_camera: OrbitCamera,
+    pub(super) points: Vec<[f64; 2]>,
+    pub(super) pointer: Option<(Vec2d, bool)>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) struct SketchHit {
+    pub(super) point: [f64; 2],
+    pub(super) snap: Snap,
+    pub(super) reach: f64,
+}
+
+const SNAP_RADIUS: f64 = 8.0;
+
+impl SketchPlane {
+    pub(super) fn world(self, point: [f64; 2]) -> V3 {
+        add(self.origin, add(scale(self.u, point[0]), scale(self.v, point[1])))
+    }
+
+    fn intersect(self, (eye, direction): (V3, V3)) -> Option<[f64; 2]> {
+        let t = ray_plane(eye, direction, self.origin, cross(self.u, self.v))?;
+        let offset = add(sub(eye, self.origin), scale(direction, t));
+        Some([dot(offset, self.u), dot(offset, self.v)])
+    }
+
+    /// The cached grid is in XZ. Its X and Z lines become u and v respectively.
+    pub(super) fn grid_matrix(self) -> M34 {
+        let y = cross(self.v, self.u);
+        std::array::from_fn(|k| [self.u[k], y[k], self.v[k], self.origin[k]])
+    }
+}
+
+impl SketchLook {
+    /// Outline colour, width in layout points, and fill opacity.
+    pub(super) fn style(self) -> (Vec4f, f32, f32) {
+        match self {
+            Self::Idle => (vec4(0.36, 0.45, 0.55, 1.0), 1.4, 0.10),
+            Self::Active => (vec4(0.10, 0.41, 0.91, 1.0), 2.0, 0.23),
+            Self::Preview => (vec4(0.97, 0.43, 0.08, 1.0), 1.8, 0.0),
+        }
+    }
+}
+
+impl SceneSketch {
+    fn same_lines(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.lines, &other.lines)
+    }
+
+    fn same_fill(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.fill_positions, &other.fill_positions) && Arc::ptr_eq(&self.fill_indices, &other.fill_indices)
+    }
+
+    fn world_points(&self) -> impl Iterator<Item = V3> + '_ {
+        self.lines
+            .iter()
+            .flatten()
+            .chain(self.fill_positions.iter())
+            .map(|p| apply(&self.matrix, p.map(f64::from)))
+    }
+}
+
+pub(super) fn framing_bounds<'a>(
+    mut bodies: impl Iterator<Item = V3>,
+    sketches: impl Iterator<Item = &'a SceneSketch>,
+    entering: bool,
+) -> Option<(V3, V3)> {
+    let mut bounds = bodies.next().map(|p| (p, p));
+    let use_sketches = entering || bounds.is_none();
+    let active = sketches.filter(move |s| use_sketches && s.look == SketchLook::Active);
+    for p in bodies.chain(active.flat_map(SceneSketch::world_points)) {
+        let (min, max) = bounds.get_or_insert((p, p));
+        for k in 0..3 {
+            min[k] = min[k].min(p[k]);
+            max[k] = max[k].max(p[k]);
+        }
+    }
+    bounds
+}
+
+impl State {
+    pub(super) fn enter_sketch(&mut self, plane: SketchPlane) {
+        let saved_camera = self
+            .sketch
+            .take()
+            .map_or_else(|| self.camera.clone(), |s| s.saved_camera);
+        self.sketch = Some(SketchMode {
+            plane,
+            saved_camera,
+            points: Vec::new(),
+            pointer: None,
+        });
+        self.hover = None;
+        self.hover_handle = None;
+        self.drag = Drag::None;
+        let n = cross(plane.u, plane.v);
+        let horizontal = n[0].hypot(n[2]);
+        self.camera.pitch = n[1].atan2(horizontal);
+        self.camera.yaw = if horizontal == 0.0 {
+            (-plane.u[2]).atan2(plane.u[0])
+        } else {
+            n[0].atan2(n[2])
+        };
+        self.fit_sketch_on_layout = self.rect.size.x < 1.0 || self.rect.size.y < 1.0;
+        self.fit_scene(true);
+    }
+
+    pub(super) fn leave_sketch(&mut self) {
+        if let Some(mode) = self.sketch.take() {
+            self.camera = mode.saved_camera;
+            self.fit_sketch_on_layout = false;
+            self.drag = Drag::None;
+        }
+    }
+
+    pub(super) fn fit_scene(&mut self, entering: bool) {
+        let aspect = self.aspect();
+        let bounds = framing_bounds(
+            self.shown.iter().flat_map(|s| s.body.corners()),
+            self.sketches.iter().map(|s| &s.sketch),
+            entering,
+        );
+        match (bounds, &self.sketch) {
+            (Some((min, max)), _) => self.camera.fit(min, max, aspect),
+            (None, Some(mode)) => {
+                self.camera.target = mode.plane.origin;
+                self.camera.distance = 100.0 / ((self.camera.fov_y.to_radians() * 0.5).tan() * aspect.min(1.0));
+            }
+            (None, None) => self.camera.fit([-60.0, 0.0, -60.0], [60.0, 40.0, 60.0], aspect),
+        }
+    }
+
+    pub(super) fn sketch_hit(&self, abs: Vec2d, alt: bool) -> Option<SketchHit> {
+        let mode = self.sketch.as_ref()?;
+        let plane = mode.plane;
+        let raw = plane.intersect(self.ray_at(abs))?;
+        // With an oblique view the footprint is directional. Use the largest of the
+        // horizontal and vertical eight-point offsets that still intersect the plane.
+        let r = SNAP_RADIUS;
+        let offsets = [dvec2(r, 0.0), dvec2(-r, 0.0), dvec2(0.0, r), dvec2(0.0, -r)];
+        let reach = offsets
+            .into_iter()
+            .filter_map(|offset| plane.intersect(self.ray_at(abs + offset)))
+            .map(|p| (p[0] - raw[0]).hypot(p[1] - raw[1]))
+            .fold(0.0, f64::max);
+
+        let mut nearest = None;
+        let mut best = f64::INFINITY;
+        for (i, &p) in mode.points.iter().enumerate() {
+            if let Some([x, y]) = self.to_window(plane.world(p)) {
+                let distance = (x - abs.x).hypot(y - abs.y);
+                if distance <= SNAP_RADIUS && distance < best {
+                    nearest = Some((p, Snap::Point(i)));
+                    best = distance;
+                }
+            }
+        }
+        let (point, snap) = nearest.unwrap_or_else(|| {
+            if alt {
+                (raw, Snap::Free)
+            } else {
+                (raw.map(f64::round), Snap::Grid)
+            }
+        });
+        Some(SketchHit { point, snap, reach })
+    }
+
+    pub(super) fn sketch_hover(&mut self, abs: Vec2d, alt: bool) -> Option<ViewportAction> {
+        self.sketch.as_mut()?.pointer = Some((abs, alt));
+        let SketchHit { point, snap, reach } = self.sketch_hit(abs, alt)?;
+        Some(ViewportAction::SketchHover { point, snap, reach })
+    }
+
+    /// Carry forward the two buffers independently: an edit to the outline need not replace its fill.
+    pub(super) fn set_sketches(&mut self, cx: &mut Cx, sketches: Vec<SceneSketch>) {
+        let mut old = std::mem::take(&mut self.sketches);
+        for sketch in sketches {
+            let lines = if sketch.lines.is_empty() {
+                None
+            } else {
+                old.iter_mut()
+                    .filter(|s| s.sketch.same_lines(&sketch))
+                    .find_map(|s| s.lines.take())
+                    .or_else(|| Some(line_geometry(cx, &sketch.lines)))
+            };
+            let fill = if sketch.fill_indices.is_empty() {
+                None
+            } else {
+                old.iter_mut()
+                    .filter(|s| s.sketch.same_fill(&sketch))
+                    .find_map(|s| s.fill.take())
+                    .or_else(|| Some(fill_geometry(cx, &sketch)))
+            };
+            self.sketches.push(ShownSketch { sketch, lines, fill });
+        }
+    }
+}
+
+fn fill_geometry(cx: &mut Cx, sketch: &SceneSketch) -> Geometry {
+    // The fill uses IcoVertex like the edge shader. Only pos.xyz is read.
+    let mut vertices = Vec::with_capacity(sketch.fill_positions.len() * 8);
+    for p in sketch.fill_positions.iter() {
+        vertices.extend_from_slice(&[p[0], p[1], p[2], 1.0, 0.0, 0.0, 0.0, 0.0]);
+    }
+    let g = Geometry::new(cx);
+    g.update(cx, (*sketch.fill_indices).clone(), vertices);
+    g
+}
+
+pub(super) fn cross_color(snap: Snap) -> Vec4f {
+    match snap {
+        Snap::Point(_) => vec4(0.08, 0.70, 0.35, 1.0),
+        Snap::Free | Snap::Grid => vec4(0.14, 0.21, 0.31, 1.0),
+    }
+}
+
+pub(super) fn grid_axes(sketching: bool) -> &'static [(usize, usize)] {
+    if sketching {
+        &[(0, 0), (2, 1)]
+    } else {
+        &[(0, 0), (1, 1), (2, 2)]
+    }
+}
+
+impl State {
+    /// A five-layout-point arm in each direction, facing the viewer even after an orbit.
+    pub(super) fn cross_matrix(&self, point: V3) -> M34 {
+        let (right, up, forward) = self.camera.basis();
+        let depth = dot(sub(point, self.camera.eye()), forward);
+        let arm = 5.0 * self.camera.units_per_point(depth, self.rect.size.y);
+        std::array::from_fn(|i| [right[i] * arm, up[i] * arm, 0.0, point[i]])
+    }
+}
+
+#[cfg(test)]
+mod tests;
