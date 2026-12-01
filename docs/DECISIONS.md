@@ -60,3 +60,25 @@ Fillets on complicated edge sets are less robust than an exact kernel's. No exac
 
 **The alternative.** Restore the removed kernel now and be exact from v0.1. It adds about a day and
 the maintenance of the restored code.
+
+### Trial of 2026-12-01 (for the v0.6 choice; the owner has not decided yet)
+
+Ten solids were built with each candidate and measured against the formulas (branch `v06-kernel`,
+left uncommitted in its worktree because it holds the restored code).
+
+| | (a) Restored Makepad kernel | (b) Old project's kernel | (c) Platform today |
+| --- | --- | --- | --- |
+| Box, cylinder, extrude, revolve | Exact | Built; cylinder and revolve volumes about 1% off | Mesh |
+| Boolean cut and union | Exact | Not supported | Mesh |
+| Fillet, chamfer, shell | Exact (shell of a box: 28 triangles) | Not supported | Mesh (shell: 38,778 triangles) |
+| Face and edge names after an edit | Roles survive; our side must rebind them | Survive exactly | None |
+| STEP export or import | None | None | None |
+| Size | 613,000 lines, no outside dependencies, 2,588 tests pass | 110,000 lines | Already in |
+| Cost | 37 MB more in the app, 50 s more on a clean build, a 58-line fix to fit today's interface | Several engineer-months to add booleans, blends and shells | Nothing |
+
+- **No candidate reads or writes STEP.** v0.6 as written (exact geometry and STEP in a week)
+  cannot be met by picking a kernel alone.
+- **Architect's proposal:** (a) for exact modeling, behind the engine interface, in four steps
+  starting with exact box and cylinder measurements; STEP export becomes a version of its own
+  with our own writer. Against it: we would own half a million lines that the platform dropped.
+- (a) is no longer platform code, so bringing it in needs the owner's approval (N-005).
