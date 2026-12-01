@@ -191,7 +191,7 @@ fn a_surviving_dimension_and_curve_keep_their_names_after_deletion_and_reopening
 }
 
 #[test]
-fn filleting_a_dimensioned_corner_keeps_the_angle_when_its_lines_become_separate() {
+fn filleting_a_dimensioned_corner_keeps_its_interior_angle_in_both_pick_orders() {
     for reverse in [false, true] {
         let (mut d, s) = sketch();
         d.try_sketch_add(s, polygon(&[[0., 0.], [4., 0.], [7., 3.], [0., 3.]])).unwrap();
@@ -199,7 +199,7 @@ fn filleting_a_dimensioned_corner_keeps_the_angle_when_its_lines_become_separate
         let dim = d.sketch_constrain(s, Angle(a, b, 135.)).unwrap();
         d.sketch_fillet(s, 2, 0.5).unwrap();
         let g = d.sketch_geometry(s).unwrap();
-        let expected = if reverse { 315. } else { 45. };
+        let expected = 135.;
         assert!((g.line_angle(a, b).unwrap() - expected).abs() < 1e-6);
         assert!(g.constraints.contains(&(dim, Angle(a, b, expected))));
         assert_eq!(g.points.iter().find(|(id, _)| *id == 3).unwrap().1, [7., 3.]);

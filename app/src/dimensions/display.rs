@@ -86,12 +86,12 @@ impl<'a> Curves<'a> {
         middle(middle(p, q), middle(r, s))
     }
     fn angle_guides(&self, a: u32, b: u32, label: P2) -> Vec<[P2; 2]> {
-        let mut lines = [self.line(a), self.line(b)];
+        let mut lines = [a, b].map(|line| self.geometry.dimension_ends(line).unwrap().map(|p| point(self.geometry, p)));
         let corner = self.geometry.corner_angle_offset(a, b).is_some();
         if corner {
             if let Some(far) = self.geometry.angle_far_ends(a, b) {
                 for ((line, id), end) in lines.iter_mut().zip([a, b]).zip(far) {
-                    if lookup(&self.geometry.curves, id).and_then(Curve::ends).is_some_and(|(start, _)| start == end) {
+                    if self.geometry.dimension_ends(id).is_some_and(|[start, _]| start == end) {
                         line.swap(0, 1);
                     }
                 }

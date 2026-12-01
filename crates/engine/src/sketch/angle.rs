@@ -41,7 +41,7 @@ impl SketchGeometry {
     }
 
     pub fn corner_angle_offset(&self, a: CurveId, b: CurveId) -> Option<f64> {
-        let (l, m) = (self.curve(a).ok()?.ends()?, self.curve(b).ok()?.ends()?);
+        let (l, m) = (self.dimension_ends(a)?.into(), self.dimension_ends(b)?.into());
         if let Some(offset) = corner_offset(l, m) { return Some(offset); }
         let ids = self.coincident_ids();
         let id = |p| *ids.get(&p).unwrap_or(&p);
@@ -51,8 +51,8 @@ impl SketchGeometry {
     /// Ends that can turn about the corner, including a corner joined by Coincident.
     /// Separate directed lines turn about their respective starts.
     pub fn angle_far_ends(&self, a: CurveId, b: CurveId) -> Option<[super::PointId; 2]> {
-        let (p, q) = self.curve(a).ok()?.ends()?;
-        let (r, s) = self.curve(b).ok()?.ends()?;
+        let [p, q] = self.dimension_ends(a)?;
+        let [r, s] = self.dimension_ends(b)?;
         let roots = self.coincident_ids();
         let root = |p| roots.get(&p).copied().unwrap_or(p);
         Some([
