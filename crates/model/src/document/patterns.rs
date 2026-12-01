@@ -159,11 +159,11 @@ impl Document {
                 factor = if wrapping { factor.saturating_mul(count) } else { count };
             }
             let copies = multiplier.saturating_mul(factor);
-            if item.input_ids().is_empty() && copies > 1 { total = total.saturating_add(copies); }
+            if item.input_ids().next().is_none() && copies > 1 { total = total.saturating_add(copies); }
             if copies > LIMIT || total > LIMIT {
                 return Err(format!("A document can contain at most {LIMIT} patterned or mirrored body instances."));
             }
-            pending.extend(item.input_ids().iter().map(|id| (by_id[id], copies)));
+            pending.extend(item.input_ids().map(|id| (by_id[id], copies)));
         }
         Ok(())
     }

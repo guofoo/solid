@@ -289,7 +289,12 @@ fn snapped_centrelines_dimension_the_inside_angle() {
     assert_eq!(Document::from_json(&saved).unwrap().items(), d.items());
     let directed = saved.replace(r#", "coincident_corner_angles": true"#, "")
         .replace(r#""value": 60.0"#, r#""value": 240.0"#);
-    assert_eq!(Document::from_json(&directed).unwrap().items(), d.items());
+    for text in [saved, directed] {
+        for version in [8, 9] {
+            let file = text.replace(r#""version": 9"#, &format!(r#""version": {version}"#));
+            assert_eq!(Document::from_json(&file).unwrap().items(), d.items());
+        }
+    }
 }
 
 #[test]
@@ -335,6 +340,14 @@ fn an_old_doubled_outline_can_be_opened_for_repair_but_cannot_build() {
     let mut mixed = Document::from_json(&mixed).unwrap();
     let f = mixed.extrude(1, 1.).unwrap();
     assert_eq!(mixed.volume_of(f), None, "a valid companion loop must not give an unbuildable part a volume");
+    let rail = d.add_sketch(Plane::Xy);
+    d.sketch_add_path(rail, [0.; 2], &[Segment::Line { to: [20., 0.] }], &[]).unwrap();
+    let other = d.add_sketch_placed(Plane::Xy, [0., 0., 10.], [0.; 3]).unwrap();
+    d.try_sketch_add(other, Outline::Circle { center: [0.; 2], radius: 1. }).unwrap();
+    let rev = d.revision();
+    assert!(d.sweep(1, rail).unwrap_err().contains("overlap"));
+    assert!(d.loft(&[1, other]).unwrap_err().contains("overlap"));
+    assert_eq!(d.revision(), rev);
     let f = d.extrude(1, 1.).unwrap();
     assert!(MeshEngine::new().build(&d.solid_of(f).unwrap()).unwrap_err().message.contains("overlap"));
     assert_eq!(d.volume_of(f), None);

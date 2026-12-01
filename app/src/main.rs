@@ -23,6 +23,7 @@ mod parts;
 mod patterns;
 use parts::PickedPart;
 mod rotate;
+mod sections;
 mod sketch_tools;
 mod sketch_ui;
 use features::{Editor, Feature, SketchCommand};
@@ -161,6 +162,8 @@ script_mod! {
                         extrude := Button{text: "Extrude"}
                         extrude_cut := Button{text: "Extrude Cut"}
                         revolve := Button{text: "Revolve"}
+                        sweep := Button{text: "Sweep"}
+                        loft := Button{text: "Loft"}
                         Sep{}
                         fillet := Button{text: "Fillet"}
                         chamfer := Button{text: "Chamfer"}
@@ -182,6 +185,7 @@ script_mod! {
                         sketch_arc := Button{text: "Arc"}
                         sketch_centreline := Button{text: "Centreline"}
                         sketch_slot := Button{text: "Slot"}
+                        sketch_path := Button{text: "Path"}
                         sketch_pick := Button{text: "Pick"}
                         Label{text: "Size"}
                         sketch_size := TextInput{width: 110 empty_text: "40 20 or 12.5"}
@@ -235,7 +239,7 @@ script_mod! {
                                 width: Fill height: Fit
                                 flow: Down spacing: 4
                                 Row{Caption{text: "Name"} name := Field{}}
-                                size_heading := Heading{text: "Size (mm)"}
+                                size_heading := Heading{width: Fill text: "Size (mm)"}
                                 param0_row := Row{param0_label := Caption{text: ""} param0 := Field{}}
                                 param1_row := Row{param1_label := Caption{text: ""} param1 := Field{}}
                                 param2_row := Row{param2_label := Caption{text: ""} param2 := Field{}}
@@ -382,6 +386,9 @@ struct State {
     revolve_worker: Option<Worker>,
     pending_cut: Option<(u64, ItemId, ItemId)>,
     pending_pattern: Option<patterns::Pending>,
+    section_worker: Option<Worker>,
+    section_request: u64,
+    pending_sections: Option<sections::Pending>,
     nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
     failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
@@ -548,6 +555,9 @@ impl Default for State {
             revolve_worker: None,
             pending_cut: None,
             pending_pattern: None,
+            section_worker: None,
+            section_request: 0,
+            pending_sections: None,
             nested_measures: HashMap::new(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
@@ -674,6 +684,12 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
         }
         Field::Size(i) => {
             if let solid_model::Kind::Extrude { both, .. } = item.kind {
+                if i == 1 {
+                    return match doc.set_extrude_draft(id, value) {
+                        Ok(()) => format!("Draft {value} degrees"),
+                        Err(reason) => reason,
+                    };
+                }
                 if value == 0. {
                     return "Height must be nonzero".into();
                 }
@@ -823,6 +839,9 @@ impl App {
         if s.pending_modifier.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_modifier = None;
         }
+        if s.pending_sections.as_ref().is_some_and(|pending| !pending.current(s)) {
+            s.pending_sections = None;
+        }
         if s.pending_pattern.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_pattern = None;
         }
@@ -871,10 +890,23 @@ impl App {
         None
     }
 
+    fn showing_measurement(&self, cx: &Cx) -> bool {
+        self.s.measuring() && self.ui.label(cx, ids!(status)).text() == self.s.measurement.status()
+    }
+
     fn ready_for_reply(&mut self, cx: &mut Cx, command: Command) -> bool {
         match self.commit_reply_field(cx) {
             None => true,
-            Some(true) => { self.command(cx, command); false }
+            Some(true) => {
+                let measured = self.showing_measurement(cx);
+                self.command(cx, command);
+                // A field edit restarts the build. Preserve the newer readout across
+                // the progress message, while leaving any refusal visible.
+                if measured && self.ui.label(cx, ids!(status)).text().starts_with("Building ") {
+                    self.status(cx, &self.s.measurement.status());
+                }
+                false
+            }
             Some(false) => {
                 self.waiting_for_field = Some((command, self.s.doc.revision(), self.s.selection.clone()));
                 false
@@ -892,8 +924,7 @@ impl App {
         let revision = self.s.doc.revision();
         let Some(message) = finish(&mut self.s, reply) else { return };
         // A newer Measure pick owns the readout. Still report build or commit failures.
-        let showing_measurement = self.s.measuring() && self.ui.label(cx, ids!(status)).text() == self.s.measurement.status();
-        if !built || self.s.doc.revision() == revision || !showing_measurement {
+        if !built || self.s.doc.revision() == revision || !self.showing_measurement(cx) {
             self.status(cx, &message);
         }
         self.document_changed(cx);
@@ -908,6 +939,12 @@ impl App {
             let apply = reply.revision == self.s.modifier_request
                 && command.is_some_and(|cmd| self.ready_for_reply(cx, cmd));
             if apply { self.apply_feature_reply(cx, reply, State::modifier_reply); }
+        }
+        if let Some(reply) = self.s.section_worker.as_ref().and_then(Worker::poll) {
+            let command = self.s.pending_sections.as_ref().filter(|p| p.current(&self.s)).map(|p| p.command);
+            let apply = reply.revision == self.s.section_request
+                && command.is_some_and(|cmd| self.ready_for_reply(cx, Command::Sketch(SketchCommand::Sections(cmd))));
+            if apply { self.apply_feature_reply(cx, reply, State::finish_section); }
         }
         if let Some(reply) = self.s.cut_worker.as_ref().and_then(Worker::poll) {
             let apply = self.s.pending_cut.is_some_and(|(rev, sk, body)| rev == reply.revision &&
@@ -1379,7 +1416,7 @@ impl App {
             Command::Sketch(SketchCommand::Feature(Feature::Cut)) => 2,
             Command::Sketch(SketchCommand::Feature(Feature::Extrude)) if self.s.selection.len() == 2 => 2,
             Command::Add(_) | Command::Combine(_) | Command::Finish(_) | Command::Pattern(_)
-            | Command::Sketch(SketchCommand::New(_) | SketchCommand::Feature(_)) => 1,
+            | Command::Sketch(SketchCommand::New(_) | SketchCommand::Feature(_) | SketchCommand::Sections(_)) => 1,
             _ => 0,
         };
         if allocations > self.s.doc.remaining_item_ids() {
@@ -1563,12 +1600,15 @@ impl MatchEvent for App {
             (ids!(sketch_circle), Command::Sketch(SketchCommand::Tool(SketchTool::Circle))),
             (ids!(sketch_arc), Command::Sketch(SketchCommand::Arc)),
             (ids!(sketch_centreline), Command::Sketch(SketchCommand::Tool(SketchTool::Centreline))),
+            (ids!(sketch_path), Command::Sketch(SketchCommand::Tool(SketchTool::Path))),
             (ids!(sketch_slot), Command::Sketch(SketchCommand::Tool(SketchTool::Slot))),
             (ids!(sketch_fillet), Command::Sketch(SketchCommand::Fillet)),
             (ids!(sketch_rectangle), Command::Sketch(SketchCommand::Tool(SketchTool::Rectangle))),
             (ids!(sketch_pick), Command::Sketch(SketchCommand::Tool(SketchTool::Pick))),
             (ids!(extrude), Command::Sketch(SketchCommand::Feature(Feature::Extrude))),
             (ids!(extrude_cut), Command::Sketch(SketchCommand::Feature(Feature::Cut))),
+            (ids!(sweep), Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep))),
+            (ids!(loft), Command::Sketch(SketchCommand::Sections(sections::Sections::Loft))),
             (ids!(revolve), Command::Sketch(SketchCommand::Feature(Feature::Revolve))),
             (ids!(new_doc), Command::Discard(Discard::New)),
             (ids!(open_doc), Command::Discard(Discard::Open)),
@@ -1898,7 +1938,7 @@ mod tests {
         let both = app.ui.check_box(&cx, ids!(both_sides));
         let actions = cx.capture_actions(|cx| cx.widget_action(both.widget_uid(), CheckBoxAction::Change(true)));
         app.handle_actions(&mut cx, &actions);
-        assert_eq!(app.s.doc.item(f).unwrap().kind, solid_model::Kind::Extrude { sketch: a, height: -12., both: true });
+        assert_eq!(app.s.doc.item(f).unwrap().kind, solid_model::Kind::Extrude { sketch: a, height: -12., both: true, draft: 0. });
         app.pick(&mut cx, Some(a), false);
         press(&mut cx, &mut app, ids!(edit_sketch));
         click(&mut cx, &mut app, [2., 4.]);
@@ -2221,11 +2261,11 @@ mod tests {
             "Sketch on Face", "Edit Sketch",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(operation_bar))), [
-            "Extrude", "Extrude Cut", "Revolve", "Fillet", "Chamfer", "Shell", "Hole",
+            "Extrude", "Extrude Cut", "Revolve", "Sweep", "Loft", "Fillet", "Chamfer", "Shell", "Hole",
             "Linear Pattern", "Circular Pattern", "Mirror", "Union", "Cut", "Intersect",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(sketch_bar))), [
-            "Line", "Rectangle", "Circle", "Arc", "Centreline", "Slot", "Pick", "Finish Sketch",
+            "Line", "Rectangle", "Circle", "Arc", "Centreline", "Slot", "Path", "Pick", "Finish Sketch",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(relation_bar))), [
             "Horizontal", "Vertical", "Coincident", "Parallel", "Perpendicular", "Tangent", "Equal", "Fix",

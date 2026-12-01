@@ -268,7 +268,7 @@ fn extrude_cut_points_toward_the_body_from_its_top_or_from_the_ground() {
         s.selection = vec![b, id];
         s.build_cut_for_test();
         let cut = s.selection[0];
-        assert_eq!(s.doc.inputs_of(cut)[1].kind, Kind::Extrude { sketch: id, height: h, both: false });
+        assert_eq!(s.doc.inputs_of(cut)[1].kind, Kind::Extrude { sketch: id, height: h, both: false, draft: 0. });
         let mesh = rebuild(&mut s, cut);
         assert!((mesh.volume - (24000. - 90. * std::f64::consts::PI)).abs() < 1.);
     }

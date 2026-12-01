@@ -290,6 +290,8 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
         Command::Sketch(SketchCommand::Feature(Feature::Cut)),
         Command::Sketch(SketchCommand::Feature(Feature::Revolve)),
         Command::Finish(Finish::Fillet),
+        Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)),
+        Command::Sketch(SketchCommand::Sections(sections::Sections::Loft)),
     ] {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
         let base = box_at(&mut app.s, [0.; 3], [0.; 3]);
@@ -298,6 +300,21 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
                 let sketch = app.s.doc.add_sketch(Plane::Xy);
                 app.s.doc.try_sketch_add(sketch, solid_engine::Outline::Circle { center: [6., 0.], radius: 2. }).unwrap();
                 if feature == Feature::Cut { vec![base, sketch] } else { vec![sketch] }
+            }
+            Command::Sketch(SketchCommand::Sections(command)) => {
+                let circle = solid_engine::Outline::Circle { center: [0.; 2], radius: 2. };
+                let a = app.s.doc.add_sketch(Plane::Yz);
+                app.s.doc.try_sketch_add(a, circle.clone()).unwrap();
+                let b = if command == sections::Sections::Sweep {
+                    let rail = app.s.doc.add_sketch(Plane::Xy);
+                    app.s.doc.sketch_add_path(rail, [0.; 2], &[solid_engine::Segment::Line { to: [10., 0.] }], &[]).unwrap();
+                    rail
+                } else {
+                    let top = app.s.doc.add_sketch_placed(Plane::Yz, [10., 0., 0.], [0.; 3]).unwrap();
+                    app.s.doc.try_sketch_add(top, circle).unwrap();
+                    top
+                };
+                vec![a, b]
             }
             _ => vec![base],
         };

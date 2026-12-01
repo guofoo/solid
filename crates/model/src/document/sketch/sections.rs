@@ -1,0 +1,99 @@
+use super::*;
+use solid_engine::{validate_loft_sections, ProfileSection, SketchFrame, SweepPath};
+use std::collections::HashSet;
+
+impl Document {
+    fn sketch_frame(&self, id: ItemId) -> Option<SketchFrame> {
+        let item = self.item(id)?;
+        Some(SketchFrame {
+            plane: item.sketch()?.plane,
+            position: item.position,
+            rotation: item.rotation,
+        })
+    }
+    /// Placed profile used by a feature or its worker preview.
+    pub fn section(&self, id: ItemId) -> Option<ProfileSection> {
+        Some(ProfileSection {
+            frame: self.sketch_frame(id)?,
+            profile: self.profile_of(id)?,
+        })
+    }
+    /// Single oriented path used by a sweep or its worker preview.
+    pub fn rail(&self, id: ItemId) -> Result<SweepPath, String> {
+        let frame = self.sketch_frame(id).ok_or("Choose a path sketch.")?;
+        self.sketch(id).unwrap().single_path(frame)
+    }
+    fn check_sketch_inputs(&self, ids: &[ItemId]) -> Result<(), String> {
+        self.check_feature_inputs(ids)?;
+        let mut roots: HashSet<_> = self
+            .roots()
+            .into_iter()
+            .filter(|i| i.sketch().is_some())
+            .map(|i| i.id)
+            .collect();
+        if ids.iter().all(|id| roots.remove(id)) {
+            Ok(())
+        } else {
+            Err("Choose distinct root sketches for this feature.".into())
+        }
+    }
+    /// Carry the profile along the single unbranched path of the other sketch.
+    pub fn sweep(&mut self, profile: ItemId, path: ItemId) -> Result<ItemId, String> {
+        self.check_sketch_inputs(&[profile, path])?;
+        self.root_profile(profile)
+            .ok_or("Sweep needs a profile with a closed outline.")?;
+        let section = self.section(profile).unwrap();
+        solid_engine::validate_sweep(&section, &self.rail(path)?).map_err(|e| e.message)?;
+        Ok(self.insert_feature("Sweep", Kind::Sweep { profile, path }))
+    }
+    /// Join parallel, separated section sketches in selection order.
+    pub fn loft(&mut self, sections: &[ItemId]) -> Result<ItemId, String> {
+        self.check_sketch_inputs(sections)?;
+        let profiles = sections.iter().map(|&id| self.section(id).unwrap()).collect::<Vec<_>>();
+        validate_loft_sections(&profiles).map_err(|e| e.message)?;
+        Ok(self.insert_feature(
+            "Loft",
+            Kind::Loft {
+                sections: sections.to_vec(),
+            },
+        ))
+    }
+    /// Insert the exact Sweep or Loft that the worker successfully built at this revision.
+    /// The worker checks geometry. Recheck document ownership, capacity and file invariants here.
+    pub fn commit_built_section(&mut self, revision: u64, kind: &Kind) -> Result<ItemId, String> {
+        if revision != self.revision() {
+            return Err("The section sketches changed during the build.".into());
+        }
+        let sweep;
+        let (name, ids): (_, &[ItemId]) = match kind {
+            Kind::Sweep { profile, path } => {
+                sweep = [*profile, *path];
+                ("Sweep", &sweep)
+            }
+            Kind::Loft { sections } if sections.len() >= 2 => ("Loft", sections),
+            Kind::Loft { .. } => return Err("Loft needs at least two sections.".into()),
+            _ => return Err("Expected a Sweep or Loft.".into()),
+        };
+        self.check_sketch_inputs(ids)?;
+        for &id in ids {
+            self.sketch(id).unwrap().check_section_input(id, kind)?;
+        }
+        Ok(self.insert_feature(name, kind.clone()))
+    }
+
+    /// Positive degrees narrow the far end. The worker checks wall collapse.
+    pub fn set_extrude_draft(&mut self, id: ItemId, degrees: f64) -> Result<(), String> {
+        if !matches!(self.item(id).map(|i| &i.kind), Some(Kind::Extrude { .. })) {
+            return Err("Select an extrusion to change its draft.".into());
+        }
+        if !degrees.is_finite() || degrees.abs() >= 80. {
+            return Err("The draft angle must be between -80 and 80 degrees, excluding both limits.".into());
+        }
+        self.change(id, |i| {
+            if let Kind::Extrude { draft, .. } = &mut i.kind {
+                *draft = degrees;
+            }
+        });
+        Ok(())
+    }
+}

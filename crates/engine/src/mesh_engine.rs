@@ -179,6 +179,10 @@ pub(super) fn push(graph: &mut csg::Graph, op: csg::Op) -> Result<csg::NodeId, B
     graph.push(op).map_err(|_| BuildError::new("A feature needs an earlier step that has not been built."))
 }
 
+pub(crate) fn check_cancelled(stop: &dyn Fn() -> bool) -> Result<(), BuildError> {
+    if stop() { Err(BuildError::new("Build cancelled.")) } else { Ok(()) }
+}
+
 /// Adds `solid` to `graph`, inputs first, and returns its node. Refuses input that cannot be a solid.
 fn lower(
     graph: &mut csg::Graph,
@@ -216,19 +220,31 @@ fn lower(
             }
             csg::Op::Torus { radius: *radius, tube: *tube, segments: ROUND_SEGMENTS, sides: CROSS_SEGMENTS }
         }
-        Solid::Extrude { profile, plane, height, both } => {
+        Solid::Sweep { profile, path } => crate::sweep::sweep(profile, path, stop)?,
+        Solid::Loft { sections } => return crate::sections::loft(graph, sections, stop),
+        Solid::Extrude { profile, plane, height, both } | Solid::DraftedExtrude { profile, plane, height, both, .. } => {
             if !height.is_finite() || *height == 0.0 {
                 return Err(BuildError::new("The extrusion height must be a valid number other than zero."));
             }
-            let extrude = csg::Op::Extrude { sketch: profile.sketch()?, plane: plane.kernel(), height: height.abs(), both: *both, draft: 0.0 };
-            let scale = plane.kernel_frame_scale();
-            let offset = if *both { 0. } else { height.min(0.) };
-            if offset != 0. || scale != [1.; 3] {
+            let sketch = profile.sketch_cancellable(stop)?;
+            let draft = match solid {
+                Solid::DraftedExtrude { draft, .. } => {
+                    crate::draft::validate(&sketch, *height, *draft, stop)?;
+                    *draft
+                }
+                _ => 0.,
+            };
+            let extrude = csg::Op::Extrude { sketch, plane: plane.kernel(), height: height.abs(), both: *both, draft };
+            let mut scale = plane.kernel_frame_scale();
+            if *height < 0. {
+                let normal = crate::plane_axes(*plane).2;
+                for i in 0..3 {
+                    if normal[i] != 0. { scale[i] = -scale[i]; }
+                }
+            }
+            if scale == [1.; 3] { extrude } else {
                 let source = push(graph, extrude)?;
-                let at = crate::plane_axes(*plane).2.map(|n| n * offset);
-                csg::Op::Transform { source, at, rotate: [0.0; 3], scale }
-            } else {
-                extrude
+                csg::Op::Transform { source, at: [0.; 3], rotate: [0.; 3], scale }
             }
         }
         Solid::RevolveAbout { profile, plane, angle, .. } | Solid::Revolve { profile, plane, angle } => {
@@ -241,8 +257,8 @@ fn lower(
             };
             let (radial, at, rotate) = profile.revolve_frame(*plane, axis)?;
             // A change of frame can round touching outlines apart. Check the drawn geometry too.
-            profile.check_outline_overlap()?;
-            let source = push(graph, csg::Op::Revolve { sketch: radial.sketch()?, angle: *angle })?;
+            profile.check_outline_overlap(stop)?;
+            let source = push(graph, csg::Op::Revolve { sketch: radial.sketch_cancellable(stop)?, angle: *angle })?;
             if at == [0.; 3] && rotate == [0.; 3] {
                 return Ok(source);
             }

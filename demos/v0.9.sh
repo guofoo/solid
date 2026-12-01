@@ -530,6 +530,11 @@ answer=$("$APP" --export-stl "$OUT/before.stl" "$FILE" 2>&1) || fail "the export
 CHECK="1 open"
 start_app "$FILE"
 expect "the title" "inside.solid - Solid" title
+# The file above is written by hand as version 8. A newer app saves its own, later version, so
+# the baseline for "the document unchanged" is the file as the app first saves it, untouched.
+press Save
+expect "the title" "inside.solid - Solid" title
+cp "$FILE" "$OUT/original.solid"
 expect "the object list" "$TREE" list_names
 expect_item "Hole 1" "$MEASURE_BRACKET" "area 6728 mm2, centre (33.751, 4.864, -13.95)"
 expect_item "Shell 1" "$MEASURE_SHELL" "$MASS_SHELL"

@@ -6,6 +6,8 @@ use solid_engine::{
 use std::collections::{BTreeMap, BTreeSet};
 
 mod drawing;
+mod paths;
+mod sections;
 mod fillet;
 mod loops;
 mod names;
@@ -295,6 +297,9 @@ impl Document {
         if let Some(Kind::Revolve { axis, .. }) = parent.map(|p| &p.kind) {
             sketch.check_axis(&profile, *axis)?;
         }
+        if let Some(parent) = parent {
+            sketch.check_section_input(id, &parent.kind)?;
+        }
         let changed = self.change(id, |item| item.kind = Kind::Sketch(sketch));
         if changed {
             self.sketch_ids.insert(id, ids);
@@ -390,7 +395,7 @@ impl Document {
         if !valid_height(height) {
             return None;
         }
-        Some(self.insert_feature("Extrude", Kind::Extrude { sketch, height, both: false }))
+        Some(self.insert_feature("Extrude", Kind::Extrude { sketch, height, both: false, draft: 0. }))
     }
 
     /// Turn a nonempty root sketch about its v axis.

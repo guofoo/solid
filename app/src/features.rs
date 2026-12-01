@@ -23,6 +23,7 @@ pub enum SketchCommand {
     Fillet,
     Constrain(dimensions::Command),
     Feature(Feature),
+    Sections(sections::Sections),
 }
 
 pub struct Editor {
@@ -138,6 +139,11 @@ impl State {
         let n = s.outlines.len();
         if n == 0 {
             if !s.points.is_empty() {
+                let paths = self.doc.sketch_paths(e.id);
+                if !paths.is_empty() && (e.drawing.tool == SketchTool::Path || paths.iter().any(|p| p.len() > 1)) {
+                    let n = paths.len();
+                    return format!("{name}: {n} path{}, no closed outline", if n == 1 { "" } else { "s" });
+                }
                 return format!("{name} has no closed outline to extrude");
             }
             if !self.doc.remove(&[e.id]).is_empty() {
@@ -162,7 +168,7 @@ impl State {
                     | Command::Combine(_)
                     | Command::Finish(_)
                     | Command::Pattern(_)
-                    | Command::Sketch(SketchCommand::Feature(_))
+                    | Command::Sketch(SketchCommand::Feature(_) | SketchCommand::Sections(_))
                     | Command::Sketch(SketchCommand::New(_))
                     | Command::Sketch(SketchCommand::Edit)
                     | Command::Tool(_)
@@ -610,7 +616,8 @@ mod tests {
                 Kind::Extrude {
                     sketch: a,
                     height: 10.,
-                    both: false
+                    both: false,
+                    draft: 0.
                 }
             );
             assert!(s.doc.undo());
