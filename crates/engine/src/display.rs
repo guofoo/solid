@@ -1,4 +1,4 @@
-//! Kernel triangles in, display [`Mesh`] out: creased normals, sharp edges, bounds and volume.
+//! Kernel triangles in, display [`Mesh`] out: creased normals, sharp edges, bounds and mass properties.
 
 mod faces;
 
@@ -84,6 +84,8 @@ pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMes
         min: [f32::INFINITY; 3],
         max: [f32::NEG_INFINITY; 3],
         volume: 0.0,
+        area: 0.0,
+        centre: [0.0; 3],
     };
     let mut vertices: HashMap<(u32, [u32; 3]), u32> = HashMap::new();
     for (&point, normal) in triangles.iter().flatten().zip(&normals) {
@@ -130,7 +132,7 @@ pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMes
         mesh.edge_info.push(EdgeInfo { length, middle, closed: chain.closed });
     }
     (mesh.face_of, mesh.face_info) = faces(&points, &triangles, &sharp, &origin, source, native_box);
-    mesh.volume = volume(&points, &triangles);
+    (mesh.volume, mesh.area, mesh.centre) = mass_properties(&points, &triangles);
     Ok(mesh)
 }
 
@@ -198,9 +200,9 @@ fn face(a: V, b: V, c: V) -> (Option<V>, [f64; 3]) {
     (unit(cross(ab, bc)), [angle(ca, ab), angle(ab, bc), angle(bc, ca)])
 }
 
-/// The volume inside closed, outward-facing triangles, summed about their middle so that a body
-/// far from the origin loses no precision.
-fn volume(points: &[V], triangles: &[[u32; 3]]) -> f64 {
+/// Volume, surface area and centre of mass of the closed, outward-facing triangles.
+/// Sum about their bounds' middle to avoid cancellation far from the origin.
+fn mass_properties(points: &[V], triangles: &[[u32; 3]]) -> (f64, f64, V) {
     let mut min = [f64::INFINITY; 3];
     let mut max = [f64::NEG_INFINITY; 3];
     for t in triangles {
@@ -212,8 +214,29 @@ fn volume(points: &[V], triangles: &[[u32; 3]]) -> f64 {
         }
     }
     let middle = [0.5 * (min[0] + max[0]), 0.5 * (min[1] + max[1]), 0.5 * (min[2] + max[2])];
-    let at = |p: u32| sub(points[p as usize], middle);
-    triangles.iter().map(|t| dot(at(t[0]), cross(at(t[1]), at(t[2])))).sum::<f64>() / 6.0
+    let mut twice_area = 0.0;
+    let mut six_volume = 0.0;
+    let mut moment = [0.0; 3];
+    for t in triangles {
+        let [a, b, c] = t.map(|p| sub(points[p as usize], middle));
+        let normal = cross(sub(b, a), sub(c, a));
+        twice_area += normal[0].hypot(normal[1]).hypot(normal[2]);
+
+        // The tetrahedron with vertices 0, a, b and c has signed volume dot(a, normal) / 6
+        // and centroid (a + b + c) / 4. Keep the common factors outside the sums.
+        let weight = dot(a, normal);
+        six_volume += weight;
+        for axis in 0..3 {
+            moment[axis] += weight * (a[axis] + b[axis] + c[axis]);
+        }
+    }
+    let volume = six_volume / 6.0;
+    let centre = if volume == 0.0 {
+        middle
+    } else {
+        std::array::from_fn(|axis| middle[axis] + moment[axis] / (4.0 * six_volume))
+    };
+    (volume, twice_area / 2.0, centre)
 }
 
 pub(crate) fn sub(a: V, b: V) -> V {

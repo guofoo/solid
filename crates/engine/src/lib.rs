@@ -141,6 +141,11 @@ pub struct Mesh {
     pub max: [f32; 3],
     /// mm^3
     pub volume: f64,
+    /// Surface area of the triangles, in mm^2.
+    pub area: f64,
+    /// Centre of mass at uniform density, in the built body's frame (mm).
+    /// For a body with zero volume this is the middle of its bounds.
+    pub centre: P3,
 }
 
 /// Why a solid could not be built, in words a person can read.
