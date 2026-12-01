@@ -1,0 +1,123 @@
+//! Geometry payloads introduced in version 6.
+use super::{number, numbers};
+use crate::{Axis, Kind, PatternKind, Plane3};
+use makepad_strict_json::Value;
+use std::fmt::Write as _;
+
+const AXES: [(Axis, &str); 3] = [(Axis::X, "x"), (Axis::Y, "y"), (Axis::Z, "z")];
+const PLANES: [(Plane3, &str); 3] = [(Plane3::Yz, "yz"), (Plane3::Xz, "xz"), (Plane3::Xy, "xy")];
+
+pub(super) fn write(out: &mut String, kind: &Kind) {
+    let axis_tag = |axis| AXES.iter().find(|&&(value, _)| axis == value).unwrap().1;
+    let _ = match kind {
+        Kind::Pattern {
+            source,
+            pattern:
+                PatternKind::Linear {
+                    axis,
+                    spacing,
+                    count,
+                },
+        } => {
+            writeln!(
+                out,
+                r#"      "pattern": {{"source": {source}, "type": "linear", "axis": "{}", "spacing": {spacing:?}, "count": {count}}},"#,
+                axis_tag(*axis)
+            )
+        }
+        Kind::Pattern {
+            source,
+            pattern:
+                PatternKind::Circular {
+                    axis,
+                    center,
+                    angle,
+                    count,
+                },
+        } => {
+            writeln!(
+                out,
+                r#"      "pattern": {{"source": {source}, "type": "circular", "axis": "{}", "center": {center:?}, "angle": {angle:?}, "count": {count}}},"#,
+                axis_tag(*axis)
+            )
+        }
+        Kind::Mirror {
+            source,
+            plane,
+            offset,
+            keep,
+        } => {
+            let tag = PLANES
+                .iter()
+                .find(|&&(value, _)| *plane == value)
+                .unwrap()
+                .1;
+            writeln!(
+                out,
+                r#"      "mirror": {{"source": {source}, "plane": "{tag}", "offset": {offset:?}, "keep": {keep}}},"#
+            )
+        }
+        _ => unreachable!("only pattern and mirror payloads"),
+    };
+}
+
+pub(super) fn read(tag: &str, v: &Value) -> Result<Kind, String> {
+    let source = v
+        .get("source")
+        .and_then(Value::as_u64)
+        .ok_or_else(|| format!("needs a source body id for its {tag}"))?;
+    let text = |field| v.get(field).and_then(Value::as_str);
+    let size = |field| v.get(field).and_then(number);
+    if tag == "mirror" {
+        let plane = PLANES
+            .into_iter()
+            .find(|&(_, name)| text("plane") == Some(name))
+            .map(|(plane, _)| plane)
+            .ok_or("needs a mirror plane of yz, xz or xy")?;
+        let offset = size("offset")
+            .filter(|x| x.is_finite())
+            .ok_or("needs a finite mirror offset")?;
+        let keep = v
+            .get("keep")
+            .and_then(Value::as_bool)
+            .ok_or("needs true or false for mirror keep")?;
+        return Ok(Kind::Mirror {
+            source,
+            plane,
+            offset,
+            keep,
+        });
+    }
+
+    let axis = AXES
+        .into_iter()
+        .find(|&(_, name)| text("axis") == Some(name))
+        .map(|(axis, _)| axis)
+        .ok_or("needs a pattern axis of x, y or z")?;
+    let count = v
+        .get("count")
+        .and_then(Value::as_u64)
+        .and_then(|n| u32::try_from(n).ok())
+        .ok_or("needs a whole number from 2 to 200 for pattern count")?;
+    let pattern = match text("type") {
+        Some("linear") => PatternKind::Linear {
+            axis,
+            spacing: size("spacing").ok_or("needs a number for pattern spacing")?,
+            count,
+        },
+        Some("circular") => PatternKind::Circular {
+            axis,
+            center: v
+                .get("center")
+                .and_then(numbers)
+                .ok_or("needs three numbers for the pattern center")?,
+            angle: size("angle").ok_or("needs a number for pattern angle")?,
+            count,
+        },
+        _ => return Err("needs a pattern type of linear or circular".into()),
+    };
+    if let Some(property) = pattern.invalid_property() {
+        return Err(format!("has an invalid pattern {property}"));
+    }
+    Ok(Kind::Pattern { source, pattern })
+}
