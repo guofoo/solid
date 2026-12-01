@@ -2,6 +2,90 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.8 "Sketch tools" (2026-12-01)
+
+The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.8.sh` draws a 60 by 40
+plate with the Line tool on Top (its sides come out horizontal and vertical by themselves), rounds
+two corners with Sketch Fillet at 8, adds a slot 20 long and 6 wide, dimensions plate and slot
+until the sketch is fully constrained, extrudes it 10 high (22242.566 mm3, exact), widens it to
+70 (the body follows), revolves a 10 by 10 half profile about a centreline into a ring (about
+9413 mm3 against an exact 9424.778), undoes and redoes, saves, exports STL and reopens the file
+on a hidden window (four runs in a row). The seven earlier demo scripts still pass. Four of them
+check v0.8's new texts: `demos/v0.3.sh`, `v0.4.sh` and `v0.7.sh` expect the status "Outline
+added: 3 horizontal, 3 vertical" (or "2 horizontal, 2 vertical") where they expected "Added
+closed outline"; `demos/v0.5.sh` expects names counted per kind ("Length 1" for "Length 5",
+"Circle 1", "Radius 1", "Distance to line 1" and "2"), and in its step 6 the second width is now
+refused as soon as it is added ("The driving dimension is redundant. Conflicts with Length 1 =
+80 mm"), so the script checks that refusal instead of editing the width to 70 and deleting it.
+
+**What you can now do**
+
+The sketch tools row gains **Arc**, **Centreline** and **Slot** after Circle; the relations row
+gains **Sketch Fillet** after Dimension.
+
+1. **Arcs in an outline.** While drawing with Line, press **Arc** (or A): the next click is the
+   arc's end, the click after it a point the arc passes through, with a live preview and its
+   radius in the status ("Arc radius 20.111 mm"); then Line carries on. Arc with no outline in
+   progress starts one with an arc. Backspace takes back the last click, also inside an arc. An
+   outline closes on its first corner or with Return, also with an arc.
+2. **Centreline.** Two clicks make a construction line, drawn thin and grey. It takes part in
+   relations and dimensions like any line and never fills or extrudes. Pick it and Delete to
+   remove it with its relations and dimensions.
+3. **Slot.** A click for each end's centre, then the width: a third click (its distance from the
+   axis is half the width) or a number in Size and Return. One step for Undo.
+4. **Sketch Fillet.** With Pick, pick a corner where two lines meet and press Sketch Fillet: the
+   radius is the number in Size, or else a fifth of the shorter line (at least 1 mm). The new
+   radius dimension is picked, so its Value field is there to type in. A corner held by a
+   relation or dimension, or a radius too large for the lines, is refused with the reason
+   ("Fix: Point 4 holds the corner. Delete that constraint before rounding the corner.").
+5. **Relations that appear by themselves.** A segment drawn within 2 degrees of level or upright
+   is made Horizontal or Vertical; a corner, end or centre dropped on a point of the sketch is
+   joined to it (Coincident, "On" in the view); an arc that leaves a line in its direction is
+   made Tangent. The status says what was added ("Outline added: 2 horizontal, 1 vertical, 2
+   tangent"). Hold Alt at a click to place it freely: nothing is snapped or added for it. Each
+   relation can be picked (its row or its mark) and deleted like any other.
+6. **Revolve about a centreline.** Revolve on a sketch with one centreline turns about it; with
+   none, about the sketch's vertical axis as before; with several, about the first, and the
+   status says which ("Created Revolve 1 (first centreline: Line 5)"). The Revolve's **Axis**
+   field takes the name of a centreline of its sketch or "vertical". The profile may lie on
+   either side; an axis through it is refused and the field goes back.
+7. **Sketch details.** An angle dimension at a corner reads the corner's inside angle. Names
+   count per kind ("Length 1", "Arc 2", "Radius 3"). A dimension that repeats another is refused
+   at once and names what it repeats. A circle or arc whose radius is still free is drawn blue.
+   An empty sketch reads "Empty sketch". A file whose sketch disagrees with its dimensions opens
+   solved, marked as modified, with a note ("Sketch 1 was adjusted to meet its dimensions").
+   Files of every earlier version open; the app now writes version 8.
+
+**Fixed on the window** (each with a test)
+- The refusal of a repeated dimension named the refused dimension itself ("Conflicts with
+  Length 3", a dimension never added); it now names the one it repeats ("Length 1 = 80 mm").
+- Sketch Fillet's refusal named a constraint by its internal number ("Constraint 28"); it now
+  uses the panel's name ("Fix: Point 4").
+
+**v0.7.1's fixes seen on the window**: a click over a dimension label while drawing is a drawing
+click; Fit frames a finished sketch with no bodies; switching tool with a Move arrow held stops
+the move; the measure line reads "updating..." during a rebuild; an adjusted file opens modified
+with its note and Save clears it; a blind hole starts on the top of a box made taller; Shell opens
+only the picked cube's top; Extrude Cut on a low ledge beside a tall post cuts into the ledge;
+"2,5 x 4,5" in Size; overlapping outlines refused by Extrude; export over the document refused.
+
+**Known problems**
+- A centreline drawn on the sketch's own vertical or horizontal axis cannot be seen: its thin
+  grey line is lost in the coloured axis line (only its end points show).
+- On a small feature at the default sketch zoom the relation marks crowd out the geometry: on the
+  20 by 6 slot the "Tan", "H" and "Par" marks cover the right cap and its centre, and a click
+  there picks a mark. Fit or zoom in first (the demo presses Fit).
+- A sketch whose outlines overlap or share an edge (easy to make by snapping a new outline onto
+  an old corner) reads "area 0 mm2", and Finish Sketch still says "Extrude makes a body from it";
+  Extrude then refuses ("two outlines overlap").
+- After Sketch Fillet the status names only the new radius ("Radius 1 = 8 mm").
+- The Revolve's axis is chosen by typing its name; it cannot be picked in the view.
+- As in v0.7, many overlapping copies rebuild slowly: 30 copies of a radius 15 cylinder 1.5 mm
+  apart, cut from a box, had not finished after 60 seconds (the window stayed responsive).
+- Not checked on the window: the Open, Save As and Export STL buttons (native dialogs; export
+  was checked through `solid --export-stl`); the 2,000-feature history; a real pointer and
+  keyboard (all input was injected through the remote control).
+
 ## v0.7.1: the review's fixes (2026-12-01)
 
 An independent review of everything written since v0.1.1 found 26 faults, 22 of them shown with

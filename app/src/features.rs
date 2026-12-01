@@ -19,6 +19,8 @@ pub enum SketchCommand {
     Edit,
     Finish,
     Tool(SketchTool),
+    Arc,
+    Fillet,
     Constrain(dimensions::Command),
     Feature(Feature),
 }
@@ -45,6 +47,37 @@ pub fn sketch(doc: &Document, id: ItemId) -> Option<&Sketch> {
         None
     }
 }
+pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Curve)> + '_ {
+    sk.curves.iter().copied().filter(|(id, _)| !sk.outlines.iter().any(|(_, edges)| edges.contains(id)))
+}
+
+fn loose_lines(sk: &Sketch) -> impl Iterator<Item = (u32, [u32; 2])> + '_ {
+    loose_curves(sk).filter_map(|(id, curve)| match curve {
+        solid_engine::Curve::Line { a, b } => Some((id, [a, b])),
+        _ => None,
+    })
+}
+
+pub fn axis_field(doc: &Document, kind: &Kind) -> Option<String> {
+    let Kind::Revolve { sketch, axis, .. } = kind else { return None };
+    Some(axis.and_then(|id| doc.sketch_curve_name(*sketch, id)).unwrap_or_else(|| "vertical".into()))
+}
+
+pub fn edit_axis(doc: &mut Document, feature: ItemId, sketch_id: ItemId, text: &str) -> String {
+    let axis = if text.eq_ignore_ascii_case("vertical") {
+        None
+    } else {
+        let found = loose_lines(sketch(doc, sketch_id).unwrap()).map(|(id, _)| id)
+            .find(|&id| doc.sketch_curve_name(sketch_id, id).is_some_and(|n| n.eq_ignore_ascii_case(text)));
+        if found.is_none() { return "Enter the name of a loose line of this sketch, or vertical".into(); }
+        found
+    };
+    match doc.set_revolve_axis(feature, axis) {
+        Ok(()) => format!("Axis {}", axis_field(doc, &doc.item(feature).unwrap().kind).unwrap()),
+        Err(reason) => reason,
+    }
+}
+
 pub fn world_matrix(doc: &Document, mut id: ItemId) -> M34 {
     let mut world = IDENTITY;
     while let Some(item) = doc.item(id) {
@@ -230,7 +263,16 @@ impl State {
         };
         let feature_id = match feature {
             Feature::Extrude => self.doc.extrude(id, 10.),
-            Feature::Revolve => self.doc.revolve(id, 360.),
+            Feature::Revolve => {
+                if let Some((axis, _)) = self.root_sketch(id).and_then(|sk| loose_lines(sk).next()) {
+                    match self.doc.revolve_about(id, axis, 360.) {
+                        Ok(feature) => Some(feature),
+                        Err(reason) => return reason,
+                    }
+                } else {
+                    self.doc.revolve(id, 360.)
+                }
+            }
             Feature::Cut => unreachable!(),
         };
         let Some(result) = feature_id else {
@@ -250,10 +292,13 @@ impl State {
         };
         let s = self.root_sketch(id).ok_or(need)?;
         let item = self.doc.item(id).unwrap();
-        let turn = Solid::Revolve {
-            profile: self.doc.profile_of(id).unwrap(),
-            plane: s.plane,
-            angle: 360.,
+        let profile = self.doc.profile_of(id).unwrap();
+        let turn = match loose_lines(s).next() {
+            Some((_, ends)) => Solid::RevolveAbout {
+                profile, plane: s.plane, angle: 360.,
+                axis: ends.map(|p| dimensions::lookup(&s.points, p).unwrap()),
+            },
+            None => Solid::Revolve { profile, plane: s.plane, angle: 360. },
         };
         let solid = Solid::Placed {
             solid: Box::new(turn),
@@ -270,10 +315,20 @@ impl State {
         if self.doc.revision() != built.revision || self.selection != [id] || self.editor.is_some() {
             return None;
         }
-        Some(match result {
+        let first_of_several = self.root_sketch(id).and_then(|sk| {
+            let mut lines = loose_lines(sk);
+            let (axis, _) = lines.next()?;
+            lines.next()?;
+            self.doc.sketch_curve_name(id, axis)
+        });
+        let mut message = match result {
             Ok(_) => self.make_feature(Feature::Revolve),
             Err(err) => err.message,
-        })
+        };
+        if let Some(name) = first_of_several {
+            message.push_str(&format!(" (first centreline: {name})"));
+        }
+        Some(message)
     }
 }
 /// Why an outline of a revolved sketch cannot go where it was put: the same words as the engine's
@@ -584,7 +639,7 @@ mod tests {
             } else {
                 assert_eq!(
                     s.doc.item(s.selection[0]).unwrap().kind,
-                    Kind::Revolve { sketch: a, angle: 360. }
+                    Kind::Revolve { sketch: a, angle: 360., axis: None }
                 );
             }
         }
@@ -619,5 +674,76 @@ mod tests {
         let wider = sketch_tools::parse_path("0,0; 80,0; 80,20; 20,20; 20,40; 0,40").unwrap();
         assert!(s.doc.sketch_set(a, outline, wider));
         assert!((build(&mut s) - before - 4000.).abs() < 1.);
+    }
+}
+
+#[cfg(test)]
+mod drawn_axis_tests {
+    use super::*;
+    use solid_engine::Engine;
+    use solid_model::{LooseCurve, SketchPoint::At};
+
+    #[test]
+    fn revolve_uses_the_first_loose_line_and_the_axis_field_reads_and_writes_display_names() {
+        for n in 0..=2 {
+            let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+            let s = &mut app.s;
+            let id = s.doc.add_sketch(Plane::Xy);
+            s.doc.sketch_add(id, Outline::Rect { center: [15., 5.], size: [10., 10.] }).unwrap();
+            // Curve IDs and per-kind names differ after this construction circle.
+            s.doc.sketch_add_curve(id, LooseCurve::Circle { center: At([30., 15.]), radius: 2. }).unwrap();
+            let mut axes = vec![];
+            for x in [2., 4.].into_iter().take(n) {
+                axes.push(s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([x, 0.]), b: At([x, 1.]) }).unwrap());
+            }
+            s.selection = vec![id];
+            let job = s.revolve_job().unwrap();
+            let built = MeshEngine::new().build(&job.bodies[0].1).unwrap();
+            let r = if n == 0 { 0. } else { 2. };
+            let volume = std::f64::consts::PI * ((20_f64-r).powi(2) - (10_f64-r).powi(2)) * 10.;
+            assert!((built.volume / volume - 1.).abs() < 0.002);
+            let msg = s.finish_revolve(solid_engine::Built { revision: job.revision, bodies: vec![(id, Ok(built))] }).unwrap();
+            if n > 1 { assert!(msg.contains("Line 5"), "{msg}"); }
+            let f = s.selection[0];
+            assert_eq!(s.doc.item(f).unwrap().kind, Kind::Revolve { sketch: id, angle: 360., axis: axes.first().copied() });
+            app.document_changed(&mut cx);
+            assert_eq!(app.ui.label(&cx, ids!(param1_label)).text(), "Axis");
+            let field = |app: &App, cx: &mut Cx| app.ui.text_input(cx, ids!(param1)).text();
+            assert_eq!(field(&app, &mut cx), if n == 0 { "vertical" } else { "Line 5" });
+            for invalid in ["Line 1", "Circle 1", "Line 42", "3"] {
+                let rev = app.s.doc.revision();
+                assert!(apply_field(&mut app.s.doc, f, Field::Size(1), invalid).contains("loose line"));
+                assert_eq!(rev, app.s.doc.revision());
+            }
+            if n == 2 {
+                for name in ["Line 6", "vertical", "Line 5"] {
+                    assert_eq!(apply_field(&mut app.s.doc, f, Field::Size(1), name), format!("Axis {name}"));
+                    app.document_changed(&mut cx);
+                    assert_eq!(field(&app, &mut cx), name);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn an_axis_crossing_refuses_creation_and_edit_without_an_undo_step() {
+        let mut s = State::default();
+        let id = s.doc.add_sketch(Plane::Xy);
+        s.doc.sketch_add(id, Outline::Rect { center: [10., 0.], size: [5., 5.] }).unwrap();
+        s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([10., 0.]), b: At([10., 1.]) }).unwrap();
+        s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([1., 0.]), b: At([1., 1.]) }).unwrap();
+        s.selection = vec![id];
+        let job = s.revolve_job().unwrap();
+        let rev = s.doc.revision();
+        let result = MeshEngine::new().build(&job.bodies[0].1);
+        let msg = s.finish_revolve(solid_engine::Built { revision: rev, bodies: vec![(id, result)] }).unwrap();
+        assert!(msg.contains("one side") && msg.contains("Line 5"), "{msg}");
+        assert_eq!(s.doc.revision(), rev);
+        assert_eq!(s.selection, [id]);
+        let f = s.doc.revolve(id, 360.).unwrap();
+        let before = s.doc.to_json();
+        let msg = apply_field(&mut s.doc, f, Field::Size(1), "Line 5");
+        assert!(msg.contains("one side"), "{msg}");
+        assert_eq!(s.doc.to_json(), before);
     }
 }

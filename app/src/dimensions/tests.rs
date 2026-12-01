@@ -153,7 +153,7 @@ fn each_dimension_starts_at_the_existing_measurement_and_selects_its_value() {
         (vec![P(2), P(3)], Constraint::Distance(2, 3, 40.)),
         (vec![C(1), P(5)], Constraint::DistanceToLine(5, 1, 15.)),
         (vec![C(5)], Constraint::Radius(5, 5.)),
-        (vec![C(2), C(1)], Constraint::Angle(2, 1, 270.)),
+        (vec![C(2), C(1)], Constraint::Angle(2, 1, 90.)),
     ] {
         let (mut s, id) = rectangle();
         s.doc
@@ -165,6 +165,10 @@ fn each_dimension_starts_at_the_existing_measurement_and_selects_its_value() {
                 },
             )
             .unwrap();
+        if matches!(expected, Constraint::Angle(..)) {
+            // Release the vertical side so the angle can drive it.
+            assert!(s.doc.sketch_unconstrain(id, 2));
+        }
         let before = s.doc.sketch_geometry(id).unwrap();
         let msg = press(&mut s, Command::Dimension, &picks);
         let after = s.doc.sketch_geometry(id).unwrap();
@@ -224,10 +228,10 @@ fn the_panel_names_picks_lists_relations_and_shows_only_their_editable_fields() 
         )
         .unwrap();
     s.select_sketch(Some(C(5)), false);
-    assert_eq!(s.sketch_panel(id).picked, "Circle 5, radius 5 mm");
+    assert_eq!(s.sketch_panel(id).picked, "Circle 1, radius 5 mm");
     press(&mut s, Command::Dimension, &[C(5)]);
     let panel = s.sketch_panel(id);
-    assert_eq!(panel.rows.last().unwrap().1, "Radius 5 = 5 mm");
+    assert_eq!(panel.rows.last().unwrap().1, "Radius 1 = 5 mm");
     assert_eq!(panel.fields, [("Value", "5".into())]);
 }
 
@@ -331,12 +335,10 @@ fn the_dimensioned_plate_rebuilds_around_its_positioned_hole_and_refuses_a_secon
     assert!(s.end_point_drag().unwrap().ends_with("1 degree of freedom left"));
     assert!(length(sub(point(&s.doc.sketch_geometry(id).unwrap(), 5), [20., 15.])) < 1e-5);
     check(&s, 32000.);
-    press(&mut s, Command::Dimension, &[C(3)]);
-    let duplicate = s.doc.sketch_geometry(id).unwrap().constraints.last().unwrap().0;
     let before = s.doc.to_json();
     let rev = s.doc.revision();
-    let message = apply_field(&mut s.doc, id, Field::Dimension(duplicate), "70");
-    assert!(message.contains("Conflicts"), "{message}");
+    let message = press(&mut s, Command::Dimension, &[C(3)]);
+    assert!(message.to_lowercase().contains("redundant"), "{message}");
     assert_eq!(s.doc.to_json(), before);
     assert_eq!(s.doc.revision(), rev);
     check(&s, 32000.);
@@ -843,4 +845,164 @@ fn snap_targets_follow_the_preview_and_keep_sketch_point_indices_ahead_of_face_t
         assert!(length(sub(*p, q)) < 1e-6, "{targets:?}");
     }
     assert_eq!(targets.last(), Some(&[97., 100.]));
+}
+
+#[test]
+fn sketch_fillet_uses_size_or_one_fifth_of_the_shorter_side_and_selects_the_radius() {
+    for (width, size, want) in [(60., "", 8.), (3., "", 1.), (39., "", 8.), (60., "2.5", 2.5)] {
+        let mut s = State::default();
+        s.new_sketch(Plane::Xy);
+        let id = s.selection[0];
+        s.doc.sketch_add(id, Outline::Rect { center: [0., 0.], size: [width, 40.] }).unwrap();
+        s.editor.as_mut().unwrap().drawing.choose(SketchTool::Pick);
+        s.select_sketch(Some(P(1)), false);
+        let before = s.doc.sketch_geometry(id);
+        let msg = s.sketch_fillet(size);
+        assert!(msg.contains("Radius 1"), "{msg}");
+        assert_eq!(s.sketch_panel(id).fields, [("Value", show_number(want))]);
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.sketch_geometry(id), before);
+    }
+}
+
+#[test]
+fn sketch_fillet_preserves_the_pick_and_document_on_a_bad_radius_or_a_held_corner() {
+    let (mut s, id) = rectangle();
+    assert!(s.sketch_fillet("").contains("Pick"));
+    s.editor.as_mut().unwrap().drawing.choose(SketchTool::Pick);
+    s.select_sketch(Some(C(1)), false);
+    assert!(s.sketch_fillet("").contains("corner"));
+    s.select_sketch(Some(P(1)), false);
+    for (size, fixed) in [("80", false), ("8", true)] {
+        if fixed { s.doc.sketch_constrain(id, Constraint::Fix(1)).unwrap(); }
+        let expected = s.doc.sketch_fillet(id, 1, size.parse().unwrap()).unwrap_err();
+        let rev = s.doc.revision();
+        assert_eq!(s.sketch_fillet(size), expected);
+        assert_eq!(s.doc.revision(), rev);
+        assert_eq!(s.editor.as_ref().unwrap().picked, [P(1)]);
+    }
+}
+
+#[test]
+fn the_sketch_tool_buttons_dispatch_by_their_exact_names_and_a_keeps_the_line_chain() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.new_sketch(Plane::Xy);
+    app.document_changed(&mut cx);
+    for (path, name) in [(ids!(sketch_slot), "Slot"), (ids!(sketch_centreline), "Centreline"),
+        (ids!(sketch_line), "Line"), (ids!(sketch_arc), "Arc"), (ids!(sketch_fillet), "Sketch Fillet")] {
+        let b = app.ui.button(&cx, path);
+        assert_eq!(b.text(), name);
+        let actions = cx.capture_actions(|cx| cx.widget_action(b.widget_uid(), ButtonAction::Clicked(Default::default())));
+        app.handle_actions(&mut cx, &actions);
+        let status = app.ui.label(&cx, ids!(status)).text();
+        assert!(status.starts_with(if name == "Sketch Fillet" { "Pick" } else { name }), "{status}");
+    }
+    let e = app.s.editor.as_mut().unwrap();
+    e.drawing.choose(SketchTool::Line);
+    e.drawing.click([0., 0.], 1.);
+    assert!(app.sketch_key(&mut cx, KeyCode::KeyA));
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Arc: click the end");
+}
+
+#[test]
+fn loose_lines_are_guides_idle_and_editing_and_take_the_pick_colour_when_selected() {
+    use solid_viewport::SketchLook::*;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.new_sketch(Plane::Xy);
+    let id = app.s.selection[0];
+    app.s.doc.sketch_add_curve(id, solid_model::LooseCurve::Line {
+        a: solid_model::SketchPoint::At([0., 0.]), b: solid_model::SketchPoint::At([10., 0.]),
+    }).unwrap();
+    for (editing, picked, expected) in [(true, false, Guide), (true, true, Preview), (false, false, Guide)] {
+        if picked { app.s.select_sketch(Some(C(1)), false); }
+        if !editing { app.s.finish_sketch(); }
+        app.document_changed(&mut cx);
+        let pieces = &app.committed_sketches;
+        assert!(pieces.iter().any(|p| p.look == expected && p.lines.len() == 1));
+        assert!(pieces.iter().all(|p| p.fill_indices.is_empty()));
+    }
+    app.s.edit_sketch();
+    app.s.pick_sketch_at([5., 0.], 0.1, false);
+    assert_eq!(app.s.delete_sketch_picks(), "Removed centreline");
+    assert!(app.s.doc.sketch_geometry(id).unwrap().points.is_empty());
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.sketch_geometry(id).unwrap().curves.len(), 1);
+}
+
+#[test]
+fn a_circle_with_a_fixed_centre_stays_blue_until_its_radius_is_dimensioned() {
+    let mut s = State::default();
+    s.new_sketch(Plane::Xy);
+    let id = s.selection[0];
+    s.doc.sketch_add(id, Outline::Circle { center: [0.; 2], radius: 5. }).unwrap();
+    s.doc.sketch_constrain(id, Constraint::Fix(1)).unwrap();
+    for fixed in [false, true] {
+        if fixed { s.doc.sketch_constrain(id, Constraint::Radius(1, 5.)).unwrap(); }
+        let sk = features::sketch(&s.doc, id).unwrap();
+        let display = display::compose(id, sk, &s.doc.sketch_geometry(id).unwrap(), &s.doc.sketch_state(id).unwrap(),
+            &[], solid_viewport::math::IDENTITY);
+        let look = if fixed { solid_viewport::SketchLook::Defined } else { solid_viewport::SketchLook::Active };
+        assert!(display.pieces.iter().any(|p| p.look == look && !p.lines.is_empty()));
+    }
+}
+
+#[test]
+fn an_empty_sketch_has_its_own_state_and_a_shared_corner_displays_its_inside_angle() {
+    let mut s = State::default();
+    s.new_sketch(Plane::Xy);
+    let id = s.selection[0];
+    assert_eq!(s.sketch_panel(id).state, "Empty sketch");
+    assert_eq!(state_note(&s.doc, id), "Empty sketch");
+    s.doc.sketch_add(id, sketch_tools::parse_path("0,0; 10,0; 5,5").unwrap()).unwrap();
+    press(&mut s, Command::Dimension, &[C(1), C(2)]);
+    assert_eq!(s.sketch_panel(id).picked, "Angle 1 = 45°");
+    let sk = features::sketch(&s.doc, id).unwrap();
+    let display = display::compose(id, sk, &s.doc.sketch_geometry(id).unwrap(), &s.doc.sketch_state(id).unwrap(),
+        &[], solid_viewport::math::IDENTITY);
+    assert_eq!(display.labels[0].text, "45°");
+}
+
+#[test]
+fn picking_a_centreline_can_dimension_it_and_delete_it_together_with_a_second_line() {
+    use solid_model::{LooseCurve, SketchPoint::At};
+    let (mut s, id) = rectangle();
+    s.edit_sketch();
+    let initial = s.doc.profile_of(id);
+    let mut lines = vec![];
+    for x in [75., 92.] {
+        lines.push(s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([x, 2.]), b: At([x, 12.]) }).unwrap());
+    }
+    assert_eq!(s.pick_sketch_at([75., 7.], 0.1, false), "Selected centreline. Press Delete to remove it");
+    assert!(s.constrain_picked(Command::Dimension).starts_with("Dimension added"));
+    let [K(k)] = s.editor.as_ref().unwrap().picked[..] else { panic!("missing dimension") };
+    apply_field(&mut s.doc, id, Field::Dimension(k), "14");
+    assert_eq!(s.doc.sketch_constraint_name(id, k).unwrap(), "Length 1 = 14 mm");
+    s.select_sketch(Some(C(lines[0])), false);
+    s.select_sketch(Some(C(lines[1])), true);
+    let before = s.doc.sketch_geometry(id);
+    s.delete_sketch_picks();
+    assert_eq!(s.doc.sketch_geometry(id).unwrap().curves.len(), 4);
+    assert!(s.doc.sketch_constraint_name(id, k).is_none());
+    assert_eq!(s.doc.profile_of(id), initial);
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.sketch_geometry(id), before);
+}
+
+#[test]
+fn the_arc_button_and_shortcut_can_switch_tools_during_a_sketch_point_press() {
+    for shortcut in [false, true] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let (s, _) = rectangle();
+        app.s = s;
+        app.s.edit_sketch();
+        app.s.begin_point_drag(0);
+        assert!(!app.s.accepts_commands());
+        let changed = if shortcut {
+            app.sketch_key(&mut cx, KeyCode::KeyA)
+        } else {
+            app.command(&mut cx, crate::Command::Sketch(SketchCommand::Arc))
+        };
+        assert!(changed);
+        assert_eq!(app.s.editor.as_ref().unwrap().drawing.status(), "Arc: click the start");
+    }
 }

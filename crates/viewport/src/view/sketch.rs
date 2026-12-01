@@ -136,7 +136,7 @@ pub(super) fn framing_bounds<'a>(
     let mut bounds = bodies.next().map(|p| (p, p));
     let use_sketches = entering || bounds.is_none();
     let active = sketches.filter(move |s| use_sketches && (matches!(s.look, SketchLook::Active | SketchLook::Defined)
-        || (!entering && s.look == SketchLook::Idle)));
+        || (!entering && matches!(s.look, SketchLook::Idle | SketchLook::Guide))));
     for p in bodies.chain(active.flat_map(SceneSketch::world_points)) {
         let (min, max) = bounds.get_or_insert((p, p));
         for k in 0..3 {
@@ -148,6 +148,15 @@ pub(super) fn framing_bounds<'a>(
 }
 
 impl SolidViewportRef {
+    /// While placing new geometry, Alt bypasses both point and grid snaps.
+    pub fn set_free_placement(&self, cx: &mut Cx, on: bool) {
+        if let Some(mut view) = self.borrow_mut() {
+            if view.state.free_placement != on {
+                view.state.free_placement = on;
+                view.redraw(cx);
+            }
+        }
+    }
     /// Plane-local pointer before grid or point snapping, for measuring a Pick click's reach.
     pub fn unsnapped_sketch_pointer(&self) -> Option<[f64; 2]> {
         self.borrow()?.state.unsnapped_sketch_pointer()
@@ -198,7 +207,9 @@ impl State {
         let aspect = self.aspect();
         let bounds = framing_bounds(
             self.shown.iter().flat_map(|s| s.body.corners()),
-            self.sketches.iter().map(|s| &s.sketch),
+            // Guide geometry in a finished scene is a loose curve. Editing also emits
+            // dimension guides, and the edited sketch already supplies its defining points.
+            self.sketches.iter().map(|s| &s.sketch).filter(|s| self.sketch.is_none() || s.look != SketchLook::Guide),
             entering,
         );
         match (bounds, &self.sketch) {
@@ -231,6 +242,9 @@ impl State {
             .map(|p| (p[0] - raw[0]).hypot(p[1] - raw[1]))
             .fold(0.0, f64::max);
 
+        if self.free_placement && alt {
+            return Some(SketchHit { point: raw, snap: Snap::Free, reach });
+        }
         let mut nearest = None;
         let mut best = f64::INFINITY;
         for (i, &p) in mode.points.iter().enumerate() {

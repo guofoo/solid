@@ -3,7 +3,7 @@
 //! ```json
 //! {
 //!   "format": "solid-document",
-//!   "version": 6,
+//!   "version": 8,
 //!   "units": "mm",
 //!   "next_id": 2,
 //!   "items": [
@@ -26,6 +26,9 @@
 //! features. Each stores its source body and body-local picks, with suppression on the item.
 //! Version 5 stores solved points, curves, constraints and ordered loops in each sketch.
 //! Version 6 adds patterns and mirrors, with parameters in the feature's frame.
+//! Version 7 adds an optional sketch-local axis to a revolve. A drawn path can also retain
+//! its exact through clicks and its explicitly drawn closing line. Version 8 measures a shared
+//! corner angle between outgoing rays. Earlier directed angle values are converted on read.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -45,7 +48,7 @@ use std::path::Path;
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 6;
+const VERSION: u64 = 8;
 const UNITS: &str = "mm";
 const MAX_FEATURE_DEPTH: usize = 2048;
 
@@ -73,8 +76,9 @@ impl Document {
                 Kind::Extrude { sketch, height, both } => {
                     let _ = writeln!(out, r#"      "extrude": {{"sketch": {sketch}, "height": {height:?}, "both": {both}}},"#);
                 }
-                Kind::Revolve { sketch, angle } => {
-                    let _ = writeln!(out, r#"      "revolve": {{"sketch": {sketch}, "angle": {angle:?}}},"#);
+                Kind::Revolve { sketch, angle, axis } => {
+                    let axis = axis.map(|id| format!(r#", "axis": {id}"#)).unwrap_or_default();
+                    let _ = writeln!(out, r#"      "revolve": {{"sketch": {sketch}, "angle": {angle:?}{axis}}},"#);
                 }
                 Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Shell { .. } | Kind::Hole { .. } => {
                     finish::write(&mut out, &item.kind)
@@ -108,7 +112,7 @@ impl Document {
         out
     }
 
-    /// The document in the text of a file. Adjustments are recorded in `open_notes`. The error
+    /// The document in the text of a file. Geometry adjusted on open is reported by `open_notes` and marked modified. The error
     /// is a sentence for the person who tried to open the file.
     pub fn from_json(text: &str) -> Result<Document, String> {
         read(text.as_bytes())
@@ -219,24 +223,13 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
     let mut sketch_ids = HashMap::new();
     let mut open_notes = Vec::new();
     for (index, entry) in entries.iter().enumerate() {
-        let item = read_item(entry, version).map_err(|problem| damaged(&format!("item {} {problem}", index + 1)))?;
+        let item = read_item(entry, version, &mut open_notes).map_err(|problem| damaged(&format!("item {} {problem}", index + 1)))?;
         if indices.insert(item.id, index).is_some() {
             return Err(damaged(&format!("two items have the id {}", item.id)));
         }
         if let Kind::Sketch(s) = &item.kind {
             if version >= 5 {
                 let stored = entry.get("sketch").unwrap();
-                // The v5 reader has validated these arrays. Only point positions and
-                // circle radii can change when its solver applies the dimensions.
-                let moved = s.points.iter().zip(stored.get("points").and_then(Value::as_arr).unwrap())
-                    .any(|((_, p), raw)| raw.get("at").and_then(Value::as_arr).unwrap().iter()
-                        .zip(p).any(|(v, x)| number(v) != Some(*x)));
-                let resized = s.curves.iter().zip(stored.get("curves").and_then(Value::as_arr).unwrap())
-                    .any(|((_, curve), raw)| matches!(curve, solid_engine::Curve::Circle { radius, .. }
-                        if raw.get("radius").and_then(number) != Some(*radius)));
-                if moved || resized {
-                    open_notes.push(format!("{} was adjusted to meet its dimensions", item.name));
-                }
                 let next = sketch::next_ids(stored, s)
                     .map_err(|e| damaged(&format!("item {} {e}", index + 1)))?;
                 sketch_ids.insert(item.id, next);
@@ -292,8 +285,8 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
                 let Kind::Sketch(s) = &child.kind else {
                     return Err(damaged(&format!("feature {id}'s input {input} is not a sketch")));
                 };
-                if matches!(item.kind, Kind::Revolve { .. }) && s.profile().outlines.iter().any(|o| o.bounds()[0][0] < 0.) {
-                    return Err(damaged(&format!("revolve {id}'s sketch must lie at u >= 0")));
+                if let Kind::Revolve { axis, .. } = item.kind {
+                    s.check_axis(&s.profile(), axis).map_err(|e| damaged(&format!("revolve {id}: {e}")))?;
                 }
             }
             match parents.insert(input, id) {
@@ -341,7 +334,7 @@ fn damaged(problem: &str) -> String {
 }
 
 /// One item of the file; the error finishes the sentence "item 3 ...".
-fn read_item(entry: &Value, version: u64) -> Result<Item, String> {
+fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Result<Item, String> {
     let field = |key: &str| entry.get(key).ok_or_else(|| format!("has no \"{key}\""));
     let id = field("id")?.as_u64().ok_or("has an \"id\" that is not a whole number, zero or more")?;
     let name = field("name")?.as_str().ok_or("has a \"name\" that is not text")?.to_string();
@@ -363,8 +356,14 @@ fn read_item(entry: &Value, version: u64) -> Result<Item, String> {
         match tag {
             "shape" => Kind::Shape(read_shape(value)?),
             "combine" => read_combine(value)?,
-            "sketch" => sketch::read_sketch(value, version)?,
-            "extrude" | "revolve" => sketch::read_feature(tag, value)?,
+            "sketch" => {
+                let (kind, adjusted) = sketch::read_sketch(value, version)?;
+                if adjusted {
+                    open_notes.push(format!("{name} was adjusted to meet its dimensions"));
+                }
+                kind
+            }
+            "extrude" | "revolve" => sketch::read_feature(tag, value, version)?,
             "pattern" | "mirror" => patterns::read(tag, value)?,
             _ => finish::read(tag, value)?,
         }

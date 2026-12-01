@@ -1,0 +1,456 @@
+use solid_engine::{
+    sketch_mesh, Constraint::*, Curve, CurveId, Engine, MeshEngine, Outline, Plane, PointId, Segment, P2,
+};
+use solid_model::{
+    CombineMode, Document, DrawRelation as R, ItemId, LooseCurve,
+    SketchPoint::{At, Existing},
+};
+use std::f64::consts::PI;
+
+fn part() -> (Document, ItemId) {
+    let mut d = Document::new();
+    let s = d.add_sketch(Plane::Xy);
+    (d, s)
+}
+fn rect() -> Outline {
+    Outline::Rect { center: [10., 5.], size: [20., 10.] }
+}
+fn line(a: P2, b: P2) -> LooseCurve {
+    LooseCurve::Line { a: At(a), b: At(b) }
+}
+fn area(d: &Document, s: ItemId) -> f64 {
+    sketch_mesh(&d.profile_of(s).unwrap(), Plane::Xy).unwrap().area
+}
+fn volume(d: &Document, f: ItemId) -> f64 {
+    MeshEngine::new().build(&d.solid_of(f).unwrap()).unwrap().volume
+}
+fn near(v: f64, w: f64, t: f64) {
+    assert!((v - w).abs() < t, "{v} vs {w}");
+}
+fn point(d: &Document, s: ItemId, p: PointId) -> P2 {
+    d.sketch_geometry(s).unwrap().points.iter().find(|(id, _)| *id == p).unwrap().1
+}
+fn curve(d: &Document, s: ItemId, c: CurveId) -> Curve {
+    d.sketch_geometry(s).unwrap().curves.iter().find(|(id, _)| *id == c).unwrap().1
+}
+fn step<T>(d: &mut Document, edit: impl FnOnce(&mut Document) -> T) -> T {
+    let before = d.items().to_vec();
+    let result = edit(d);
+    let after = d.items().to_vec();
+    assert_ne!(before, after);
+    assert!(d.undo());
+    assert_eq!(d.items(), before);
+    assert!(d.redo());
+    assert_eq!(d.items(), after);
+    result
+}
+
+#[test]
+fn loose_curves_share_only_requested_points_and_do_not_fill_or_extrude() {
+    let (mut d, s) = part();
+    d.sketch_add(s, rect()).unwrap();
+    let f = d.extrude(s, 3.).unwrap();
+    let profile = d.profile_of(s);
+    let l = step(&mut d, |d| {
+        d.sketch_add_curve_with(s, LooseCurve::Line { a: Existing(1), b: At([-4., 0.]) }, &[R::Horizontal(0)]).unwrap()
+    });
+    let (a, b) = curve(&d, s, l).ends().unwrap();
+    assert_eq!(a, 1);
+    let circle = d.sketch_add_curve(s, LooseCurve::Circle { center: Existing(b), radius: 1. }).unwrap();
+    let arc = d
+        .sketch_add_curve(
+            s,
+            LooseCurve::Arc { center: At([-5., 5.]), start: At([-5., 6.]), end: At([-4., 5.]), clockwise: true },
+        )
+        .unwrap();
+    assert!(d.sketch_geometry(s).unwrap().curve_segments(arc).unwrap().len() > 2);
+    d.sketch_constrain_many(s, &[Radius(circle, 1.), Fix(b)]).unwrap();
+    assert_eq!(d.profile_of(s), profile);
+    near(volume(&d, f), 600., 1e-6);
+    let before = d.profile_of(s);
+    step(&mut d, |d| d.sketch_remove_curve(s, l).unwrap());
+    assert!(d.sketch_geometry(s).unwrap().constraints.iter().any(|(_, c)| *c == Fix(b)));
+    step(&mut d, |d| d.sketch_remove_curve(s, circle).unwrap());
+    step(&mut d, |d| d.sketch_remove_curve(s, arc).unwrap());
+    assert_eq!(d.profile_of(s), before);
+    let g = d.sketch_geometry(s).unwrap();
+    assert_eq!((g.points.len(), g.curves.len(), g.constraints.len()), (4, 4, 4));
+    near(volume(&d, f), area(&d, s) * 3., 1e-5);
+    let snapshot = d.to_json();
+    assert!(d.sketch_remove_curve(s, 1).unwrap_err().contains("outline"));
+    assert!(d.sketch_remove_curve(s, 99).is_err());
+    for bad in [
+        line([0.; 2], [0.; 2]),
+        LooseCurve::Line { a: Existing(99), b: At([0., 0.]) },
+        LooseCurve::Circle { center: At([0.; 2]), radius: -1. },
+        LooseCurve::Arc { center: Existing(1), start: Existing(1), end: Existing(2), clockwise: false },
+    ] {
+        assert!(d.sketch_add_curve(s, bad).is_err());
+    }
+    assert_eq!(d.to_json(), snapshot);
+}
+
+#[test]
+fn a_dimension_from_a_fixed_centreline_drives_the_profile_and_its_extrusion() {
+    let (mut d, s) = part();
+    d.sketch_add(s, rect()).unwrap();
+    let f = d.extrude(s, 2.).unwrap();
+    let l = d.sketch_add_curve(s, line([-5., 0.], [-5., 10.])).unwrap();
+    near(volume(&d, f), 400., 1e-6);
+    let (a, b) = curve(&d, s, l).ends().unwrap();
+    d.sketch_constrain_many(s, &[Fix(a), Fix(b), Fix(2)]).unwrap();
+    let dim = d.sketch_constrain(s, DistanceToLine(1, l, 5.)).unwrap();
+    step(&mut d, |d| d.sketch_set_dimension(s, dim, 8.).unwrap());
+    near(point(&d, s, 1)[0], 3., 1e-6);
+    near(volume(&d, f), 17. * 10. * 2., 1e-4);
+}
+
+#[test]
+fn outline_relations_bind_the_new_segments_and_refusals_leave_no_history_or_ids() {
+    let (mut d, s) = part();
+    let l = d.sketch_add_curve(s, line([0., 0.], [7., 3.])).unwrap();
+    let (a, b) = curve(&d, s, l).ends().unwrap();
+    d.sketch_constrain_many(s, &[Fix(a), Fix(b)]).unwrap();
+    let p = Outline::Path {
+        start: [0.01, 0.],
+        segments: vec![Segment::Line { to: [8., 0.1] }, Segment::Line { to: [8.1, 5.] }],
+    };
+    let before = d.to_json();
+    let rev = d.revision();
+    for rel in [
+        vec![R::Horizontal(0), R::Coincident(0, a), R::Coincident(1, b)],
+        vec![R::Vertical(3)],
+        vec![R::Coincident(0, 99)],
+        vec![R::Tangent(0, 1)],
+    ] {
+        assert!(d.sketch_add_with(s, p.clone(), &rel).is_err());
+    }
+    assert!(d
+        .sketch_add_curve_with(s, LooseCurve::Line { a: Existing(a), b: Existing(b) }, &[R::Horizontal(0)])
+        .is_err());
+    assert_eq!(d.to_json(), before);
+    assert_eq!(d.revision(), rev);
+    step(&mut d, |d| d.sketch_add_with(s, p, &[R::Horizontal(0), R::Vertical(1), R::Coincident(0, a)]).unwrap());
+    let g = d.sketch_geometry(s).unwrap();
+    assert!(g.constraints.iter().any(|(_, c)| *c == Coincident(3, a)));
+    near(point(&d, s, 3)[0], 0., 1e-6);
+    near(point(&d, s, 4)[1], 0., 1e-6);
+    near(point(&d, s, 4)[0], point(&d, s, 5)[0], 1e-6);
+}
+
+#[test]
+fn all_arc_and_stadium_paths_keep_their_geometry_after_saving() {
+    for (path, expected, rel) in [
+        (
+            Outline::Path {
+                start: [0., 2.],
+                segments: vec![
+                    Segment::Arc { through: [2., 0.], to: [0., -2.] },
+                    Segment::Arc { through: [-2., 0.], to: [0., 2.] },
+                ],
+            },
+            4. * PI,
+            vec![],
+        ),
+        (
+            Outline::Path {
+                start: [0., 2.],
+                segments: vec![
+                    Segment::Line { to: [10., 2.] },
+                    Segment::Arc { through: [12., 0.], to: [10., -2.] },
+                    Segment::Line { to: [0., -2.] },
+                    Segment::Arc { through: [-2., 0.], to: [0., 2.] },
+                ],
+            },
+            40. + 4. * PI,
+            vec![R::Tangent(3, 0), R::Tangent(1, 2)],
+        ),
+    ] {
+        let (mut d, s) = part();
+        d.sketch_add_with(s, path, &rel).unwrap();
+        near(area(&d, s), expected, 1e-7);
+        let reopened = Document::from_json(&d.to_json()).unwrap();
+        assert_eq!(d.items(), reopened.items());
+        assert_eq!(d.profile_of(s), reopened.profile_of(s));
+    }
+}
+
+#[test]
+fn a_slanted_slot_follows_its_arc_radius_and_centre_distance() {
+    let (mut d, s) = part();
+    for (end, width) in [([0., 0.], 2.), ([4., 0.], 0.), ([4., 0.], f64::NAN), ([f64::INFINITY, 0.], 2.)] {
+        assert!(d.sketch_slot(s, [0., 0.], end, width).is_err());
+    }
+    let o = step(&mut d, |d| d.sketch_slot(s, [1., 2.], [7., 10.], 4.).unwrap());
+    let solid_model::Kind::Sketch(sk) = &d.item(s).unwrap().kind else { panic!() };
+    let edges = &sk.outlines.iter().find(|(id, _)| *id == o).unwrap().1;
+    let (a, b) = (edges[1], edges[3]);
+    assert!(sk.constraints.iter().any(|(_, c)| *c == Parallel(edges[0], edges[2])));
+    for i in 0..4 {
+        assert!(sk.constraints.iter().any(|(_, c)| *c == Tangent(edges[i], edges[(i + 1) % 4])));
+    }
+    near(area(&d, s), 40. + 4. * PI, 1e-7);
+    let dims = d
+        .sketch_constrain_many(
+            s,
+            &[Radius(a, 2.), Distance(curve(&d, s, a).center().unwrap(), curve(&d, s, b).center().unwrap(), 10.)],
+        )
+        .unwrap();
+    step(&mut d, |d| d.sketch_set_dimension(s, dims[0], 3.).unwrap());
+    step(&mut d, |d| d.sketch_set_dimension(s, dims[1], 14.).unwrap());
+    near(area(&d, s), 84. + 9. * PI, 1e-5);
+}
+
+#[test]
+fn two_rounded_corners_keep_the_lines_dimensions_and_rebuild_the_extrusion() {
+    let (mut d, s) = part();
+    d.sketch_add(s, rect()).unwrap();
+    let f = d.extrude(s, 3.).unwrap();
+    let arc = step(&mut d, |d| d.sketch_fillet(s, 2, 2.).unwrap());
+    step(&mut d, |d| d.sketch_fillet(s, 4, 2.).unwrap());
+    let loss = (4. - PI) * 2. * 2. / 4.;
+    near(area(&d, s), 200. - 2. * loss, 1e-6);
+    let h = d.sketch_constrain(s, Length(2, 8.)).unwrap();
+    let w = d.sketch_constrain(s, Length(1, 18.)).unwrap();
+    step(&mut d, |d| d.sketch_set_dimension(s, w, 22.).unwrap());
+    let g = d.sketch_geometry(s).unwrap();
+    assert!(g.constraints.contains(&(h, Length(2, 8.))));
+    let Curve::Arc { center, start, end, .. } = curve(&d, s, arc) else { panic!() };
+    let c = point(&d, s, center);
+    near(point(&d, s, start)[0], c[0], 1e-6);
+    near(point(&d, s, end)[1], c[1], 1e-6);
+    near(area(&d, s), 240. - 2. * loss, 1e-5);
+    near(volume(&d, f), (240. - 2. * loss) * 3., 0.05);
+}
+
+#[test]
+fn a_fillet_refuses_an_unusable_radius_a_shared_or_constrained_corner_and_a_non_line_join() {
+    let (mut d, s) = part();
+    d.sketch_add(s, rect()).unwrap();
+    for r in [0., -1., 10., 11., f64::NAN] {
+        let before = d.to_json();
+        assert!(d.sketch_fillet(s, 2, r).is_err());
+        assert_eq!(d.to_json(), before);
+    }
+    // The refusal names the constraint as the panel lists it, never by its raw id.
+    for (constraint, name) in [(Fix(2), "Fix: Point 2"), (Distance(2, 3, 10.), "Distance 1 = 10 mm")] {
+        let c = d.sketch_constrain(s, constraint).unwrap();
+        let before = d.to_json();
+        assert_eq!(
+            d.sketch_fillet(s, 2, 1.).unwrap_err(),
+            format!("{name} holds the corner. Delete that constraint before rounding the corner.")
+        );
+        assert_eq!(before, d.to_json());
+        d.sketch_unconstrain(s, c);
+    }
+    let loose = d.sketch_add_curve(s, LooseCurve::Line { a: Existing(2), b: At([30., 4.]) }).unwrap();
+    assert!(d.sketch_fillet(s, 2, 1.).is_err());
+    d.sketch_remove_curve(s, loose).unwrap();
+    let dim = d.sketch_constrain(s, Length(1, 20.)).unwrap();
+    let arc = d.sketch_fillet(s, 2, 1.).unwrap();
+    assert!(d.sketch_geometry(s).unwrap().constraints.contains(&(dim, Length(1, 20.))));
+    assert!(d.sketch_fillet(s, curve(&d, s, arc).ends().unwrap().0, 1.).is_err());
+    assert!(d.sketch_fillet(s, 99, 1.).is_err());
+}
+
+#[test]
+fn rounding_the_demo_bracket_rebuilds_the_cut_above_it() {
+    let (mut d, s) = part();
+    let l = Outline::Path {
+        start: [0., 0.],
+        segments: [[60., 0.], [60., 20.], [20., 20.], [20., 40.], [0., 40.]].map(|to| Segment::Line { to }).to_vec(),
+    };
+    d.sketch_add(s, l).unwrap();
+    let base = d.extrude(s, 10.).unwrap();
+    let t = d.add_sketch(Plane::Xy);
+    d.sketch_add(t, Outline::Circle { center: [10., 10.], radius: 4. }).unwrap();
+    let tool = d.extrude(t, 10.).unwrap();
+    let cut = d.combine(CombineMode::Cut, &[base, tool]).unwrap();
+    let old = volume(&d, cut);
+    step(&mut d, |d| d.sketch_fillet(s, 4, 3.).unwrap());
+    // This is the re-entrant corner of the L: rounding it adds material.
+    near(volume(&d, cut) - old, 10. * (4. - PI) * 9. / 4., 0.2);
+}
+
+#[test]
+fn a_saved_revolve_keeps_its_axis_slot_fillet_and_all_loose_geometry() {
+    let (mut d, s) = part();
+    d.sketch_add(s, rect()).unwrap();
+    d.sketch_fillet(s, 1, 1.).unwrap();
+    d.sketch_slot(s, [5., 5.], [14., 5.], 2.).unwrap();
+    let axis = d.sketch_add_curve(s, line([-2., 0.], [-2., 10.])).unwrap();
+    let circ = d.sketch_add_curve(s, LooseCurve::Circle { center: At([0., 0.]), radius: 2. }).unwrap();
+    let crossed = d.sketch_add_curve(s, line([5., 0.], [5., 3.])).unwrap();
+    let f = step(&mut d, |d| d.revolve_about(s, axis, 360.).unwrap());
+    let json = d.to_json();
+    let opened = Document::from_json(&json).unwrap();
+    assert_eq!(opened.items(), d.items());
+    near(volume(&opened, f), volume(&d, f), 1e-7);
+    for (bad, why) in [(99, "missing"), (circ, "line"), (1, "outline"), (crossed, "side")] {
+        let field = format!(r#""axis": {axis}"#);
+        assert!(json.contains(&field));
+        let e = Document::from_json(&json.replace(&field, &format!(r#""axis": {bad}"#))).err().unwrap();
+        assert!(e.to_lowercase().contains(why), "{e}");
+        assert!(d.set_revolve_axis(f, Some(bad)).is_err());
+    }
+    let error = d.sketch_remove_curve(s, axis).unwrap_err();
+    assert!(error.contains("used") && error.contains("axis"), "{error}");
+    let (a, _) = curve(&d, s, axis).ends().unwrap();
+    assert!(d.sketch_move_point(s, a, [8., 0.]).is_err());
+    assert_eq!(d.to_json(), json);
+    step(&mut d, |d| d.set_revolve_axis(f, None).unwrap());
+    assert!(volume(&d, f) < volume(&opened, f));
+    step(&mut d, |d| d.set_revolve_axis(f, Some(axis)).unwrap());
+    assert_eq!(d.items(), opened.items());
+}
+
+#[test]
+fn only_a_loose_line_and_a_nonempty_root_sketch_can_start_an_axis_revolve() {
+    let (mut d, s) = part();
+    let c = d.sketch_add_curve(s, line([-1., 0.], [-1., 1.])).unwrap();
+    assert!(d.revolve_about(s, c, 360.).is_err());
+    d.sketch_add(s, rect()).unwrap();
+    assert!(d.revolve_about(s, c, 361.).is_err());
+    assert!(d.revolve_about(s, 2, 360.).is_err());
+    let f = d.extrude(s, 3.).unwrap();
+    assert!(d.revolve_about(s, c, 360.).is_err());
+    assert!(d.set_revolve_axis(f, Some(c)).is_err());
+}
+
+#[test]
+fn a_version_six_revolve_and_its_loose_line_open_about_the_original_vertical_axis() {
+    let text = r#"{"format":"solid-document","version":6,"items":[
+    {"id":1,"name":"Sketch","position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true,"sketch":{"plane":"xy","points":[{"id":1,"at":[6,0]},{"id":2,"at":[11,4]}],"curves":[{"id":1,"type":"circle","center":1,"radius":2},{"id":2,"type":"line","a":1,"b":2}],"constraints":[],"outlines":[{"id":42,"curves":[1]}]}},
+    {"id":2,"name":"Turn","position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true,"revolve":{"sketch":1,"angle":360}}]}"#;
+    let d = Document::from_json(text).unwrap();
+    assert!(matches!(d.item(2).unwrap().kind, solid_model::Kind::Revolve { axis: None, .. }));
+    near(volume(&d, 2), 48. * PI * PI, 4.);
+}
+
+#[test]
+fn conflicting_or_misindexed_drawing_relations_never_commit_a_collapsed_or_unrelated_edge() {
+    let (mut d, s) = part();
+    let before = d.to_json();
+    let conflict = d.sketch_add_curve_with(s, line([2.3, 4.8], [7.1, 1.2]), &[R::Horizontal(0), R::Vertical(0)]);
+    assert!(conflict.is_err(), "{conflict:?} {:?}", d.sketch_geometry(s));
+    let square = Outline::Path {
+        start: [0., 0.],
+        segments: [[4., 0.], [4., 4.], [0., 4.]].map(|to| Segment::Line { to }).to_vec(),
+    };
+    assert!(d.sketch_add_with(s, square, &[R::Tangent(0, 2)]).unwrap_err().contains("neighbour"));
+    let repeated = Outline::Path {
+        start: [0., 0.],
+        segments: [[4., 0.], [4., 0.], [4., 4.]].map(|to| Segment::Line { to }).to_vec(),
+    };
+    assert!(d.sketch_add_with(s, repeated, &[R::Vertical(2)]).is_err());
+    assert_eq!(d.to_json(), before);
+}
+
+#[test]
+fn the_line_tools_through_click_and_explicit_closing_segment_round_trip_exactly() {
+    use Segment::{Arc, Line};
+    let stadium = Outline::Path {
+        start: [0., 5.],
+        segments: vec![
+            Line { to: [10., 5.] },
+            Arc { through: [14., 3.], to: [10., -5.] },
+            Line { to: [0., -5.] },
+            Arc { through: [-4., -3.], to: [0., 5.] },
+        ],
+    };
+    let all_arcs = Outline::Path {
+        start: [0., 5.],
+        segments: vec![Arc { through: [4., 3.], to: [0., -5.] }, Arc { through: [-3., -4.], to: [0., 5.] }],
+    };
+    let closed = Outline::Path {
+        start: [10., 5.],
+        segments: vec![
+            Arc { through: [14., 3.], to: [10., -5.] },
+            Line { to: [0., -5.] },
+            Arc { through: [-4., -3.], to: [0., 5.] },
+            Line { to: [10., 5.] },
+        ],
+    };
+    let (mut d, s) = part();
+    let o = d.sketch_add(s, stadium.clone()).unwrap();
+    for shape in [stadium, closed, all_arcs] {
+        d.try_sketch_set(s, o, shape.clone()).unwrap();
+        assert_eq!(d.sketch_outline(s, o).as_ref(), Some(&shape));
+        assert_eq!(d.profile_of(s).unwrap().outlines, std::slice::from_ref(&shape));
+        let opened = Document::from_json(&d.to_json()).unwrap();
+        assert_eq!(opened.sketch_outline(s, o), Some(shape));
+        assert_eq!(opened.items(), d.items());
+    }
+}
+
+#[test]
+fn outlines_and_slots_can_use_the_last_file_id_once() {
+    let (d, s) = part();
+    let last = i64::MAX as u64 - 2;
+    let file = d.to_json().replace(r#""items": ["#, &format!(r#""next_outline_id": {last}, "items": ["#));
+    for slot_first in [true, false] {
+        let mut d = Document::from_json(&file).unwrap();
+        let add_slot = |d: &mut Document| d.sketch_slot(s, [30., 0.], [40., 0.], 4.);
+        let add_outline = |d: &mut Document| d.sketch_add_with(s, rect(), &[R::Horizontal(0)]);
+        assert!(d.can_add_outline());
+        assert_eq!(if slot_first { add_slot(&mut d) } else { add_outline(&mut d) }.unwrap(), last);
+        let saved = d.to_json();
+        let mut d = Document::from_json(&saved).unwrap();
+        let revision = d.revision();
+        assert!(!d.can_add_outline());
+        assert_eq!(add_slot(&mut d).unwrap_err(), "No outline ids left.");
+        assert_eq!(d.sketch_slot_with(s, [30., 0.], [40., 0.], 4., true, &[R::Horizontal(0)]).unwrap_err(),
+            "No outline ids left.");
+        assert_eq!(add_outline(&mut d).unwrap_err(), "No outline ids left.");
+        assert_eq!(d.to_json(), saved);
+        assert_eq!(d.revision(), revision);
+        assert!(!d.can_undo());
+    }
+}
+
+#[test]
+fn exhausting_a_sketch_id_during_a_drawing_edit_preserves_the_whole_document() {
+    let (mut d, s) = part();
+    d.sketch_add(s, rect()).unwrap();
+    let last = u64::from(u32::MAX);
+    // One point remains, or no curve IDs remain, or no constraint IDs remain.
+    for ids in [[last, 5, 5], [5, last + 1, 5], [5, 5, last + 1]] {
+        let file = d.to_json().replace("\"next_ids\": [5, 5, 5]", &format!("\"next_ids\": {ids:?}"));
+        let mut d = Document::from_json(&file).unwrap();
+        let saved = d.to_json();
+        let revision = d.revision();
+        let errors = [
+            d.sketch_add_curve_with(s, line([0., 20.], [10., 20.]), &[R::Horizontal(0)]).unwrap_err(),
+            d.sketch_add_with(s, rect(), &[R::Horizontal(0)]).unwrap_err(),
+            d.sketch_slot(s, [30., 0.], [40., 0.], 4.).unwrap_err(),
+            d.sketch_fillet(s, 1, 1.).unwrap_err(),
+        ];
+        assert!(errors.iter().all(|err| err == "No sketch ids left."), "{errors:?}");
+        assert_eq!(d.to_json(), saved);
+        assert_eq!(d.revision(), revision);
+        assert!(!d.can_undo());
+    }
+}
+
+#[test]
+fn a_drawn_axis_revolve_needs_an_available_feature_id() {
+    let (mut d, s) = part();
+    d.sketch_add(s, rect()).unwrap();
+    let axis = d.sketch_add_curve(s, line([-2., 0.], [-2., 1.])).unwrap();
+    let last = i64::MAX as u64 - 2;
+    for next in [last, last + 1] {
+        let file = d.to_json().replace("\"next_id\": 2", &format!("\"next_id\": {next}"));
+        let mut d = Document::from_json(&file).unwrap();
+        let revision = d.revision();
+        let result = d.revolve_about(s, axis, 90.);
+        if next == last {
+            assert_eq!(result.unwrap(), last);
+            assert_eq!(Document::from_json(&d.to_json()).unwrap().remaining_item_ids(), 0);
+        } else {
+            assert!(result.unwrap_err().contains("item ids"));
+            assert_eq!(d.revision(), revision);
+            assert_eq!(d.to_json(), file);
+            assert!(!d.can_undo());
+        }
+    }
+}

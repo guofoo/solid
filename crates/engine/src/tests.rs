@@ -65,6 +65,19 @@ fn box_volume_is_exact() {
 }
 
 #[test]
+fn a_mesh_with_no_enclosed_volume_uses_its_bounds_middle() {
+    let mut triangles = makepad_csg_mesh::mesh::make_unit_cube();
+    for point in &mut triangles.vertices {
+        point.x += 3.;
+        point.y += 6.;
+        point.z = 9.;
+    }
+    let mesh = display_mesh(&triangles).unwrap();
+    assert_eq!(mesh.volume, 0.);
+    assert_eq!(mesh.centre, [3., 6., 9.]);
+}
+
+#[test]
 fn curved_volumes_are_within_one_percent() {
     let (r, t, h) = (15.0, 5.0, 40.0);
     let cases = [
@@ -534,7 +547,8 @@ fn intersecting_profiles_refuse_extrude_and_revolve() {
     for second in [rect(10., 0.), rect(14., 3.)] {
         let profile = Profile { outlines: vec![rect(10., 0.), second] };
         for solid in [Solid::Extrude { profile: profile.clone(), plane: Plane::Xy, height: 10., both: false },
-            Solid::Revolve { profile, plane: Plane::Xy, angle: 90. }] {
+            Solid::Revolve { profile: profile.clone(), plane: Plane::Xy, angle: 90. },
+            Solid::RevolveAbout { profile, plane: Plane::Xy, axis: [[-20., 1.], [-19., 5.]], angle: 90. }] {
             assert!(error(&solid).contains("two outlines overlap"));
         }
     }
@@ -573,6 +587,17 @@ fn crossing_circles_are_refused_even_between_tessellation_vertices() {
         Outline::Circle { center: [10. + 1.9999 * angle.cos(), 1.9999 * angle.sin()], radius: 1. },
     ] };
     let solid = Solid::Extrude { profile, plane: Plane::Xy, both: false, height: 1. };
+    assert!(error(&solid).contains("two outlines overlap"));
+}
+
+#[test]
+fn a_slanted_revolve_checks_contact_between_outlines_in_the_drawn_coordinates() {
+    // Projecting these centres into radial coordinates rounds their separation above 2 mm.
+    let profile = Profile { outlines: vec![
+        Outline::Circle { center: [10., 0.], radius: 1. },
+        Outline::Circle { center: [12., 0.], radius: 1. },
+    ] };
+    let solid = Solid::RevolveAbout { profile, plane: Plane::Xy, axis: [[-20., 1.], [-19., 5.]], angle: 90. };
     assert!(error(&solid).contains("two outlines overlap"));
 }
 

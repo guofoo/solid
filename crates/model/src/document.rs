@@ -4,7 +4,7 @@ mod sketch;
 mod finish;
 mod patterns;
 pub use patterns::{Axis, PatternKind};
-pub use sketch::{OutlineId, Sketch};
+pub use sketch::{DrawRelation, LooseCurve, OutlineId, Sketch, SketchPoint};
 pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 
 use crate::shape::{Shape, ShapeKind};
@@ -40,7 +40,7 @@ pub enum Kind {
     Shape(Shape),
     Sketch(Sketch),
     Extrude { sketch: ItemId, height: f64, both: bool },
-    Revolve { sketch: ItemId, angle: f64 },
+    Revolve { sketch: ItemId, angle: f64, axis: Option<solid_engine::CurveId> },
     Fillet { source: ItemId, radius: f64, edges: Vec<[f64; 3]> },
     Chamfer { source: ItemId, size: f64, edges: Vec<[f64; 3]> },
     Shell { source: ItemId, thickness: f64, open: Option<FacePick> },
@@ -150,10 +150,10 @@ pub struct Document {
     next_id: ItemId,
     pub(crate) next_outline_id: OutlineId,
     pub(crate) sketch_ids: HashMap<ItemId, SketchIds>,
-    pub(crate) open_notes: Vec<String>,
     revision: u64,
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
+    pub(crate) open_notes: Vec<String>,
     /// The items before each undoable step, oldest first.
     undo: VecDeque<Vec<Item>>,
     /// The items before each undone step, most recently undone last.
@@ -272,7 +272,11 @@ impl Document {
                 Kind::Shape(shape) => Some(shape.to_solid()),
                 Kind::Sketch(_) => None,
                 Kind::Extrude { sketch, height, both } => self.sketch_solid(*sketch, |profile, plane| Solid::Extrude { profile, plane, height: *height, both: *both }),
-                Kind::Revolve { sketch, angle } => self.sketch_solid(*sketch, |profile, plane| Solid::Revolve { profile, plane, angle: *angle }),
+                Kind::Revolve { sketch, angle, axis: None } => self.sketch_solid(*sketch, |profile, plane| Solid::Revolve { profile, plane, angle: *angle }),
+                Kind::Revolve { sketch, angle, axis: Some(axis) } => {
+                    let line = self.item(*sketch)?.sketch()?.axis_points(*axis).ok()?;
+                    self.sketch_solid(*sketch, |profile, plane| Solid::RevolveAbout { profile, plane, angle: *angle, axis: line })
+                }
                 Kind::Fillet { source, .. }
                 | Kind::Chamfer { source, .. }
                 | Kind::Shell { source, .. }
@@ -330,11 +334,6 @@ impl Document {
     /// Changed since new, open or save: the items differ from what was saved (or from none).
     pub fn is_modified(&self) -> bool {
         !self.open_notes.is_empty() || self.items != self.saved
-    }
-
-    /// Adjustments made when opening the file, cleared on successful save.
-    pub fn open_notes(&self) -> &[String] {
-        &self.open_notes
     }
 
     /// Adds a `kind` at its default size, resting on the ground to the right of everything else.
@@ -552,6 +551,11 @@ impl Document {
         true
     }
 
+    /// Repairs made while opening this document. A successful save acknowledges them.
+    pub fn open_notes(&self) -> &[String] {
+        &self.open_notes
+    }
+
     /// Notes that the items are now what the file holds.
     pub(crate) fn mark_saved(&mut self) {
         self.open_notes.clear();
@@ -630,8 +634,8 @@ impl Document {
     fn placed_bounds(&self, item: &Item) -> [[f64; 3]; 2] {
         let bounds = match &item.kind {
             Kind::Sketch(_) => [[0.; 3]; 2],
-            Kind::Extrude { sketch, height, both } => self.feature_bounds(*sketch, Some((*height, *both))),
-            Kind::Revolve { sketch, .. } => self.feature_bounds(*sketch, None),
+            Kind::Extrude { sketch, height, both } => self.feature_bounds(*sketch, Some((*height, *both)), None),
+            Kind::Revolve { sketch, axis, .. } => self.feature_bounds(*sketch, None, *axis),
             Kind::Shape(shape) => {
                 let half = shape.half_extents();
                 [half.map(|extent| -extent), half]

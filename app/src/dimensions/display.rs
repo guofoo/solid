@@ -208,7 +208,13 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
                 .into_iter()
                 .chain(c.ends().into_iter().flat_map(|(a, b)| [a, b]))
                 .any(|p| free.contains(&p));
-            if look(picks.contains(&Pick::Curve(k)), movable) == style {
+            let picked = picks.contains(&Pick::Curve(k));
+            let curve_look = if !picked && !curves.winding.contains_key(&k) {
+                SketchLook::Guide
+            } else {
+                look(picked, movable || solved.free_radii.contains(&k))
+            };
+            if curve_look == style {
                 lines.extend(curves.segments[&k].iter().map(|line| line.map(vertex)));
             }
         }

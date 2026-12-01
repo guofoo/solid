@@ -263,3 +263,58 @@ fn finite_outlines_beyond_display_range_do_not_put_infinities_in_the_view() {
     assert_eq!(mesh.lines.len(), 4);
     assert_eq!(mesh.area, 24.);
 }
+
+#[test]
+fn a_directed_slanted_axis_turns_a_ring_in_place_on_each_plane() {
+    let origin = [11., -7.];
+    let axis = [origin, [14., -3.]];
+    let uv = |r: f64, h: f64| [11. + 0.8 * r + 0.6 * h, -7. - 0.6 * r + 0.8 * h];
+    for plane in PLANES {
+        let (u, v, n) = plane_axes(plane);
+        for sign in [-1., 1.] {
+            let outline = path(&[uv(sign * 2., 0.), uv(sign * 5., 0.), uv(sign * 5., 4.), uv(sign * 2., 4.)]);
+            for angle in [90., 360.] {
+                let mesh = MeshEngine::new()
+                    .build(&Solid::RevolveAbout { profile: profile(outline.clone()), plane, axis, angle })
+                    .unwrap();
+                volume(&mesh, PI * (25. - 4.) * 4. * angle / 360.);
+                if angle == 90. {
+                    for h in [0., 4.] {
+                        let [x, y] = uv(0., h);
+                        for r in [2., 5.] {
+                            let end: P3 = std::array::from_fn(|i| x * u[i] + y * v[i] - sign * r * n[i]);
+                            assert!(
+                                mesh.positions.iter().any(|p| (0..3).all(|i| (f64::from(p[i]) - end[i]).abs() < 1e-5)),
+                                "{plane:?} {end:?}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn an_axis_must_be_finite_distinct_and_outside_every_outline_including_arc_extrema() {
+    let axis = [[2., 0.], [2., 1.]];
+    let arc = Outline::Path {
+        start: [3., 0.],
+        segments: vec![Segment::Arc { through: [2.2, 0.4], to: [3., 2.4] }, Segment::Line { to: [5., 1.] }],
+    };
+    for (axis, outlines) in [
+        (axis, vec![arc]),
+        (axis, vec![Outline::Circle { center: [0., 0.], radius: 1. }, rect()]),
+        ([[0.; 2]; 2], vec![rect()]),
+        ([[0., f64::NAN], [0., 1.]], vec![rect()]),
+    ] {
+        assert!(MeshEngine::new()
+            .build(&Solid::RevolveAbout { profile: Profile { outlines }, plane: Plane::Xy, axis, angle: 360. })
+            .is_err());
+    }
+    let touching = Outline::Rect { center: [4., 2.], size: [4., 4.] };
+    let mesh = MeshEngine::new()
+        .build(&Solid::RevolveAbout { profile: profile(touching), plane: Plane::Xy, axis, angle: 360. })
+        .unwrap();
+    volume(&mesh, PI * 16. * 4.);
+}

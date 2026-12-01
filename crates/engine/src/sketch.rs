@@ -4,6 +4,13 @@ use makepad_csg_cad::{self as cad, sketch::shape_loop};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 pub type P2 = [f64; 2];
+fn check_coordinate(p: P2) -> Result<(), String> {
+    if p.iter().all(|v| v.is_finite() && v.abs() <= 100_000_000.) {
+        Ok(())
+    } else {
+        Err("Sketch coordinates must be finite and within ±100000000 mm.".into())
+    }
+}
 const INVALID_SKETCH_NUMBER: &str = "Sketch points and dimensions must be valid numbers.";
 
 /// Origin-based sketch frame. Its axes are given by [`plane_axes`].
@@ -196,6 +203,9 @@ impl Outline {
 
     /// Whether this outline can be committed as one closed sketch contour.
     pub fn validate(&self) -> Result<(), BuildError> {
+        for p in self.bounds() {
+            check_coordinate(p).map_err(BuildError::new)?;
+        }
         self.contour().map(|_| ())
     }
 
@@ -344,6 +354,13 @@ impl Profile {
             current.iter().any(|a| other.iter().any(|b| a.meets(b)))))
     }
 
+    pub(crate) fn check_outline_overlap(&self) -> Result<(), BuildError> {
+        if self.overlaps() {
+            return Err(BuildError::new("Cannot build this sketch because two outlines overlap."));
+        }
+        Ok(())
+    }
+
     pub(crate) fn sketch(&self) -> Result<cad::Sketch, BuildError> {
         if self.outlines.is_empty() {
             return Err(BuildError::new("the sketch is empty"));
@@ -351,7 +368,7 @@ impl Profile {
         // The region classifier silently drops zero-area loops beside a valid loop.
         // Validate each contour before handing the whole sketch to the graph.
         let shapes = self.outlines.iter().map(|o| o.contour().map(|(shape, _)| shape)).collect::<Result<_, _>>()?;
-        if self.overlaps() { return Err(BuildError::new("Cannot build this sketch because two outlines overlap.")); }
+        self.check_outline_overlap()?;
         Ok(cad::Sketch::new(shapes))
     }
 }
@@ -501,7 +518,9 @@ fn unfinished_lines(outline: &Outline) -> Vec<[P2; 2]> {
     lines
 }
 
+mod angle;
 mod geometry;
+mod revolve;
 mod solver;
 pub use geometry::*;
 pub use solver::*;

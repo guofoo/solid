@@ -110,6 +110,10 @@ impl State {
         select(&mut e.picked, pick.filter(|p| p.exists(sk)), additive);
         match &e.picked[..] {
             [] => "No outline selected".into(),
+            [pick @ Pick::Curve(c)] if pick.outline(sk).is_none() => match lookup(&sk.curves, *c) {
+                Some(Curve::Line { .. }) => "Selected centreline. Press Delete to remove it".into(),
+                _ => "Selected construction curve. Press Delete to remove it".into(),
+            },
             [Pick::Curve(_)] => "Selected outline. Edit its values or press Delete".into(),
             [Pick::Point(p)] => format!("Selected Point {p}"),
             [Pick::Label(k)] => self.doc.sketch_constraint_name(e.id, *k).unwrap(),
@@ -217,12 +221,7 @@ impl Command {
                 Constraint::DistanceToLine(*p, *c, length(sub(q, foot(q, line_ends(*c)))))
             }
             (Self::Dimension, [C(a), C(b)]) if line(*a) && line(*b) => {
-                let vector = |c| {
-                    let [a, b] = line_ends(c);
-                    sub(b, a)
-                };
-                let (u, v) = (vector(*a), vector(*b));
-                Constraint::Angle(*a, *b, cross(u, v).atan2(dot(u, v)).to_degrees().rem_euclid(360.))
+                Constraint::Angle(*a, *b, g.line_angle(*a, *b).map_err(|e| e.message)?)
             }
             _ => return Err(self.need().into()),
         };
@@ -237,6 +236,7 @@ pub fn state_note(doc: &Document, id: ItemId) -> String {
     let Some(s) = doc.sketch_state(id) else {
         return String::new();
     };
+    if features::sketch(doc, id).is_some_and(|sk| sk.points.is_empty()) { return "Empty sketch".into(); }
     state_text(&doc.item(id).unwrap().name, s.freedom)
 }
 fn state_text(name: &str, n: usize) -> String {
@@ -283,10 +283,23 @@ impl State {
             .iter()
             .filter_map(|p| if let Pick::Label(k) = p { Some(*k) } else { None })
             .collect();
-        if outlines.is_empty() && labels.is_empty() {
-            return "Pick an outline, dimension or relation to delete".into();
+        let mut loose: Vec<_> = features::loose_curves(sk).filter(|(c, _)| e.picked.contains(&Pick::Curve(*c))).collect();
+        if outlines.is_empty() && labels.is_empty() && loose.is_empty() {
+            return "Pick an outline, centreline, dimension or relation to delete".into();
+        }
+        // Let the document refuse a protected revolve axis before removing any other pick.
+        if let Some(solid_model::Kind::Revolve { axis: Some(axis), .. }) =
+            self.doc.parent_of(id).and_then(|p| self.doc.item(p)).map(|i| &i.kind)
+        {
+            loose.sort_by_key(|(c, _)| c != axis);
         }
         self.doc.begin_group();
+        for &(c, _) in &loose {
+            if let Err(reason) = self.doc.sketch_remove_curve(id, c) {
+                self.doc.end_group();
+                return reason;
+            }
+        }
         for &k in &labels {
             self.doc.sketch_unconstrain(id, k);
         }
@@ -295,7 +308,9 @@ impl State {
         }
         self.doc.end_group();
         e.picked.clear();
-        if outlines.len() == 1 && labels.is_empty() {
+        if matches!(loose.as_slice(), [(_, Curve::Line { .. })]) && outlines.is_empty() && labels.is_empty() {
+            "Removed centreline".into()
+        } else if outlines.len() == 1 && labels.is_empty() && loose.is_empty() {
             "Removed outline".into()
         } else {
             with_state(&self.doc, id, "Removed selection".into())
@@ -307,7 +322,9 @@ impl State {
         };
         let n = self.doc.sketch_state(id).unwrap().freedom;
         let mut panel = Panel {
-            state: if n == 0 {
+            state: if g.points.is_empty() {
+                "Empty sketch".into()
+            } else if n == 0 {
                 "Fully constrained".into()
             } else {
                 format!("Under-constrained: {}", freedom(n))
@@ -466,5 +483,33 @@ impl State {
             return Some(with_state(&self.doc, e.id, "Point unchanged".into()));
         }
         Some(move_point(&mut self.doc, e.id, d.point, d.target))
+    }
+}
+
+impl State {
+    pub fn sketch_fillet(&mut self, size: &str) -> String {
+        let need = "Pick one corner where two lines of an outline meet";
+        let Some(e) = self.editor.as_mut().filter(|e| e.drawing.tool == SketchTool::Pick) else { return need.into() };
+        let [Pick::Point(corner)] = e.picked[..] else { return need.into() };
+        let radius = if size.trim().is_empty() {
+            let g = self.doc.sketch_geometry(e.id).unwrap();
+            let shortest = g.curves.iter().filter_map(|(_, c)| match *c {
+                Curve::Line { a, b } if a == corner || b == corner => Some(length(sub(point(&g, a), point(&g, b)))),
+                _ => None,
+            }).reduce(f64::min).unwrap_or(0.);
+            (shortest / 5.).round().max(1.)
+        } else {
+            let Some(radius) = read_number(size) else { return "Enter a positive fillet radius in Size".into() };
+            radius
+        };
+        let arc = match self.doc.sketch_fillet(e.id, corner, radius) {
+            Ok(arc) => arc,
+            Err(reason) => return reason,
+        };
+        let sk = features::sketch(&self.doc, e.id).unwrap();
+        let &(k, _) = sk.constraints.iter().find(|(_, c)| matches!(c, Constraint::Radius(id, _) if *id == arc))
+            .expect("sketch_fillet creates a radius dimension");
+        e.picked = vec![Pick::Label(k)];
+        self.doc.sketch_constraint_name(e.id, k).unwrap()
     }
 }
