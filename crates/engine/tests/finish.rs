@@ -34,6 +34,34 @@ fn build(s: &Solid) -> std::sync::Arc<Mesh> {
 }
 
 #[test]
+fn a_boss_root_fillet_or_chamfer_must_fit_above_the_bottom_of_the_plate() {
+    let plate = Solid::Box { size: [120., 10., 80.] };
+    let boss = Solid::Placed {
+        solid: Box::new(Solid::Cylinder { radius: 20., top_radius: 20., height: 25. }),
+        position: [0., 17.5, 0.],
+        rotation: [0.; 3],
+    };
+    let source = Solid::Boolean { mode: BoolMode::Union, a: Box::new(plate), tools: vec![boss] };
+    let mut engine = MeshEngine::new();
+    let before = engine.build(&source).unwrap();
+    for size in [4., 6.] {
+        let root = vec![[0., 5., -20.]];
+        for (name, feature) in [
+            ("fillet", fillet(source.clone(), size, root.clone())),
+            ("chamfer", Solid::Chamfer { solid: Box::new(source.clone()), size, edges: root }),
+        ] {
+            let result = engine.build(&feature);
+            if size == 4. {
+                assert!(result.unwrap().volume > before.volume);
+            } else {
+                let error = result.err().expect("the finish protrudes below the plate");
+                assert_eq!(error.message, format!("A 6 mm {name} does not fit here"));
+            }
+        }
+    }
+}
+
+#[test]
 fn one_box_edge_loses_the_volume_of_a_quarter_round_or_a_bevel() {
     let p = vec![[0., 20., 10.]];
     let expected = (1. - PI / 4.) * 4. * 60.;

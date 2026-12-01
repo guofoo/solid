@@ -2,6 +2,35 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.10.5: three fixes from the last by-hand check (2026-12-01)
+
+An engineer checked v0.10.4 by hand on a hidden window: its six fixes behave, the README's tour
+works as written, the four samples open and look right. They also found three things, fixed
+here with tests (667 in all). All ten demo scripts pass on a release build.
+
+- **A fillet or chamfer that does not fit is refused, never built wrong.** On
+  `samples/bracket.solid`, raising the boss fillet from 4 to 5, 6 or 7 mm built a disc under the
+  plate without a word. Now any fillet or chamfer whose result would stick out of the box around
+  the body it was made on is refused ("A 6 mm fillet does not fit here"): the row reads
+  "(failed)", the last good body stays, Undo takes it back.
+- **Select in a sketch stops drawing**: the top row's Select switches to the sketch's Pick tool
+  (before, the drawing tool stayed active and two more clicks drew a second rectangle).
+- A measurement between two points on the same face shows their distance, not "0 mm apart".
+
+**Known problems**
+
+- **Not seen on the window**: written blind in ten minutes and checked by unit tests, the demo
+  scripts and a command-line build of the bracket at 6 mm (refused, as it should be).
+- Confirmed on the window for v0.10.4 by the same session: the remote control's quit on unsaved
+  changes; window close asking twice; Save with a path or an unclosed outline in progress; a
+  measurement cleared by Delete and Undo; a read-only file refused with its mode kept; Fix on
+  several points. Not tried, because injected input is not an honest stand-in: Cmd-Q and the
+  menu's Quit.
+- Small things from that session, not fixed: after Save the status shows the whole path (Open
+  shows the name); a third pattern copy that lands off the part changes nothing and says
+  nothing; a path's segments are dashed like a centreline's.
+- Everything listed under v0.10.4 and v0.10.3 still applies.
+
 ## v0.10.4: six fixes from the third review (2026-12-01)
 
 A third independent review read the last three hours of code and confirmed sixteen faults. The

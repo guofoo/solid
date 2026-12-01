@@ -103,6 +103,7 @@ impl Measurement {
             at: add(a.point, scale(delta, 0.5)),
             look: LabelLook::Dimension,
             text: a.face.as_ref().zip(b.face.as_ref()).and_then(|(a, b)| a.parallel_gap(b))
+                .filter(|gap| *gap > 1e-8)
                 .map_or_else(|| format!("{} mm", show_number(length(delta))),
                     |gap| format!("{} mm apart", show_number(gap))),
             clear_of: Some([a.point, b.point]),

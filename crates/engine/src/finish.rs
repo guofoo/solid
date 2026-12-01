@@ -224,6 +224,34 @@ fn rounded_box(g: &mut Graph, mesh: &TriMesh, chain: &cad::EdgeChain, r: f64) ->
     push(g, Op::Transform { source: body, at, rotate, scale: [1.; 3] }).map(Some)
 }
 
+// Boolean meshes can retain unused cutter vertices. Only triangle corners
+// contribute to the body's bounds.
+fn surface_bounds(mesh: &TriMesh) -> (P3, P3) {
+    let mut lo = [f64::INFINITY; 3];
+    let mut hi = [f64::NEG_INFINITY; 3];
+    for &index in mesh.triangles.iter().flatten() {
+        let v = mesh.vertices[index as usize];
+        for (axis, value) in [v.x, v.y, v.z].into_iter().enumerate() {
+            lo[axis] = lo[axis].min(value);
+            hi[axis] = hi[axis].max(value);
+        }
+    }
+    (lo, hi)
+}
+
+pub(super) fn check_blend_bounds(source: &TriMesh, result: &TriMesh, size: f64, round: bool) -> Result<(), BuildError> {
+    let (lo, hi) = surface_bounds(source);
+    let (new_lo, new_hi) = surface_bounds(result);
+    for axis in 0..3 {
+        let tolerance = 1e-8 * (hi[axis] - lo[axis]).max(1.);
+        if new_lo[axis] < lo[axis] - tolerance || new_hi[axis] > hi[axis] + tolerance {
+            let what = if round { "fillet" } else { "chamfer" };
+            return Err(BuildError::new(format!("A {size} mm {what} does not fit here")));
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn blend(
     g: &mut Graph,
     source: NodeId,
