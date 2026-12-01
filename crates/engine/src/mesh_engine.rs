@@ -1,7 +1,7 @@
 //! The triangle-mesh backend: a [`Solid`] becomes nodes of a `makepad-csg-graph` graph, the
 //! graph's evaluator builds (and caches) the triangles, and `display` turns them into a [`Mesh`].
 
-use crate::display::display_mesh;
+use crate::display::display_mesh_with_box;
 use crate::{BoolMode, BuildError, Engine, Mesh, Solid, P3};
 use makepad_csg_graph as csg;
 use makepad_csg_mesh::TriMesh;
@@ -79,7 +79,11 @@ impl Engine for MeshEngine {
             if stop() {
                 return Err(BuildError::new("Build cancelled."));
             }
-            let mesh = Arc::new(display_mesh(&triangles)?);
+            let native_box = crate::topology::rounded_box_node(&graph, root)
+                .map(|id| self.evaluator.mesh(&graph, id, Some(stop)))
+                .transpose()
+                .map_err(|e| build_error(&graph, e))?;
+            let mesh = Arc::new(display_mesh_with_box(&triangles, native_box.as_deref())?);
             self.meshes.insert(key, (mesh.clone(), self.batch));
             Ok(mesh)
         });
@@ -278,8 +282,9 @@ fn lower(
             let n = open.map(crate::finish::normal).transpose()?;
             let source = lower(graph, solid, engine, stop)?;
             let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
-            let shell = if let (Some(pick), Some(n)) = (open, n) {
-                crate::finish::open_shell(graph, source, &input, *thickness, pick.point, n)?
+            let opening = open.zip(n).map(|(p, n)| crate::finish::outer_face(&input, p.point, n)).transpose()?;
+            let shell = if let Some(p) = opening {
+                crate::finish::open_shell(graph, source, *thickness, p.normal)?
             } else {
                 push(graph, csg::Op::Shell { source, thickness: *thickness, open: csg::Open::Closed, cell: None })?
             };
@@ -288,8 +293,15 @@ fn lower(
                 *last = engine.batch;
                 mesh.clone()
             } else {
-                let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
-                let mesh = Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?);
+                let exact = crate::shell::exact_shell(
+                    graph, &mut engine.evaluator, source, solid, &input, *thickness, opening, stop,
+                )?;
+                let mesh = if let Some(node) = exact {
+                    engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| crate::shell::shell_error(e, *thickness))?
+                } else {
+                    let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
+                    Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
+                };
                 engine.shells.insert(key, (mesh.clone(), engine.batch));
                 mesh
             };

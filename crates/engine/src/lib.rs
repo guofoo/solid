@@ -13,6 +13,7 @@ mod display;
 mod finish;
 mod mesh_engine;
 mod placement;
+mod shell;
 mod sketch;
 mod stl;
 mod topology;

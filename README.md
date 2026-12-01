@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-01): v0.4 "Finish" is done** (tags `v0.1`, `v0.1.1`, `v0.2`, `v0.3`, `v0.4`). v0.5 "Dimensions" is being built.
+**Status (2026-12-01): v0.4 "Finish" is done** (tags `v0.1`, `v0.1.1`, `v0.2`, `v0.3`, `v0.4`, `v0.4.1`). v0.5 "Dimensions" is being built.
 You can draw a sketch on the Front, Top or Right plane (lines, rectangles, circles, with snapping
 and typed sizes), extrude or revolve it into a body, cut a hole with another sketch, and edit a
 sketch afterwards: the part rebuilds. You can also add primitive solids, move, rotate and resize
