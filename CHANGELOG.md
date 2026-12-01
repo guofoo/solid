@@ -2,6 +2,81 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.10 "Sweep, loft and draft" (2026-12-01)
+
+The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.10.sh` sweeps a circle
+of radius 2 along a path drawn with the new Path tool (a 20 mm line, a quarter arc of radius 10, a
+20 mm line) into a bent handle (about 699 mm3), lofts a 20 by 20 square into a circle of radius 4
+40 mm above it (about 7922 mm3), extrudes a circle of radius 10 20 high with a 5 degree draft
+(about 5240 mm3; 45 degrees is refused and the last good body stays), lengthens the path's last
+leg to 30 and the handle follows (about 825 mm3), undoes and redoes, saves, exports STL and
+reopens the file on a hidden window (three runs in a row). The eight earlier demo scripts pass
+unchanged.
+
+**What you can now do**
+
+The sketch tools row gains **Path** after Slot; the feature row gains **Sweep** and **Loft** after
+Revolve; an Extrude gains a **Draft** field between Height and Both sides.
+
+1. **Path.** Click the corners of an open chain of lines; press **Arc** (or A) for an arc (its end,
+   then a point it passes through), as with Line. **Return**, or a second click on the last
+   corner, finishes the path; a click on its first corner closes it into a loop (never filled).
+   Backspace takes back the last click. Horizontal, vertical, tangent and coincident relations
+   appear by themselves as with Line ("Path added: 1 horizontal, 1 vertical, 2 tangent"), and the
+   path's dimensions drive it like any other sketch geometry. Finish Sketch says "Sketch 2: 1
+   path, no closed outline".
+2. **Sweep.** Draw a closed profile in one sketch and a path in another, select both (either
+   order) and press **Sweep**: "Sweep 1: Sketch 1 along Sketch 2". The profile is carried to the
+   path's start and turned square to it; corners are mitred, arcs followed. Refused with the
+   reason: no path or more than one ("The path sketch needs exactly one connected path of loose
+   lines or arcs."), a corner too sharp for the profile, a path that crosses itself.
+3. **Loft.** Select two or more sketches on parallel planes, each with one closed outline, in any
+   order, and press **Loft**: "Loft 1: 3 sections: Sketch 9, Sketch 7, Sketch 8" (the stored
+   order, along the planes). Different shapes work: outlines are matched from the point straight
+   right of each middle at equal fractions of their perimeters, so a square's corners meet a
+   circle at 45 degrees, and joined by straight lines. Refused: sections on one plane, planes not
+   parallel, a section without exactly one closed outline ("Each loft section needs exactly one
+   closed outline."), a sketch already used by another feature.
+4. **Draft.** Type an angle in the Extrude's Draft field: positive narrows the far end, negative
+   widens it, with Both sides one continuous taper. A draft that closes the outline before the full
+   height marks the row "(failed)" with the reason ("This draft closes or crosses an outline before
+   the full height. Use a smaller angle or height."); the last good body stays on screen and Undo
+   restores the angle.
+5. **Features on them.** The sketches sit under the Sweep or Loft in the tree; Edit Sketch on
+   one rebuilds the body. A sweep's end rims and a loft's straight edges and rims can be picked and
+   filleted; their end caps and the drafted boss's flat faces are offered for Shell, Hole and
+   Sketch on Face (the boss shells with its top open). A loft's side is one curved face. Files are
+   written as version 9; files of every earlier version open.
+
+**Fixed on the window** (with tests)
+- The loft was twisted: the platform's loft started a square at a corner and a circle at 0
+  degrees, so each side of the funnel turned 45 degrees from bottom to top, and every one of its
+  straight rulings was drawn as a sharp black edge (the side looked striped). The engine now builds
+  the loft itself: untwisted, the sections' corners kept, in-between rings so the side shades
+  smoothly. The funnel's volume changes from 7333 to 7922 mm3 (the true ruled surface: 7924.2 for
+  a perfect circle).
+
+**Known problems**
+- A path is drawn thin and grey, like a centreline (both are loose lines of the sketch). A leg on
+  the sketch's own axis is hidden by the axis line: the handle's first leg on Front cannot be seen
+  until it is swept.
+- Finish Sketch drops a path still being drawn (as for Line): press Return first. A click on an
+  earlier corner of the path being drawn (not the first) is taken as another corner.
+- When a path is refused at its start ("Draw at least one line or arc for the path."), its first
+  corner stays and the next click draws on from it.
+- Finish Sketch on a sketch with both an outline and paths mentions only the outline.
+- Loft has no way to choose where outlines are matched: two outlines turned against each other (a
+  square and a square turned 45 degrees) give a twisted loft. A square's corners show as edges
+  part way up a loft's side (drawn where the side turns by more than 30 degrees).
+- Sweep, loft and drafted bodies are meshes: their volumes are "about" (a circle is a 72-sided
+  polygon: the handle's exact 700.05 reads 699).
+- Two clicks on one row of the object list within the double-click time edit that sketch, also
+  when the second has Shift held (seen only with injected clicks).
+- Not checked on the window: double-clicking a sketch under a feature, draft angles beyond 80
+  degrees, UI latency on long paths, the Open, Save As and Export STL buttons (native dialogs;
+  export was checked through `solid --export-stl`), a real pointer and keyboard (all input was
+  injected through the remote control).
+
 ## v0.9 "Look inside" (2026-12-01)
 
 The demo script of `docs/ROADMAP.md` passes on a release build: `demos/v0.9.sh` opens the v0.4

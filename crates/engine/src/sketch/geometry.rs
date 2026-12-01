@@ -102,6 +102,20 @@ impl SketchGeometry {
         Ok(Arc { center, radius, start, sweep })
     }
 
+    /// The directed start and segment for a line or arc. Reverse traversal keeps the same
+    /// arc through-point, so a chain can use loose curves drawn in either direction.
+    pub fn path_segment(&self, id: CurveId, forward: bool) -> Result<(P2, Segment), BuildError> {
+        let curve = self.curve(id)?;
+        let (a, b) = curve.ends().ok_or_else(|| BuildError::new("A path segment must be a line or arc."))?;
+        let (from, to) = if forward { (a,b) } else { (b,a) };
+        let to = self.point(to)?;
+        let segment = if let Curve::Arc { center, start, end, clockwise } = curve {
+            let arc = self.arc(center, start, end, clockwise)?;
+            Segment::Arc { through: arc.at(arc.start + arc.sweep / 2.), to }
+        } else { Segment::Line { to } };
+        Ok((self.point(from)?, segment))
+    }
+
     /// Convert an explicitly ordered loop to an extrudable outline. Shared point ids close joints.
     pub fn outline(&self, ids: &[CurveId]) -> Result<Outline, BuildError> {
         let (&first, _) = ids.split_first().ok_or_else(|| BuildError::new("An outline has no curves."))?;
@@ -121,15 +135,7 @@ impl SketchGeometry {
             if a != next || !seen.insert(id) {
                 return Err(BuildError::new(format!("Curve {id} is out of order or repeated in the loop.")));
             }
-            let to = self.point(b)?;
-            match curve {
-                Curve::Arc { center, start, end, clockwise } => {
-                    let arc = self.arc(center, start, end, clockwise)?;
-                    segments.push(Segment::Arc { through: arc.at(arc.start + arc.sweep / 2.), to });
-                }
-                Curve::Line { .. } => segments.push(Segment::Line { to }),
-                Curve::Circle { .. } => unreachable!(),
-            }
+            segments.push(self.path_segment(id, true)?.1);
             next = b;
         }
         if next != start {

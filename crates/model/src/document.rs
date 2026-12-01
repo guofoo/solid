@@ -39,7 +39,9 @@ impl CombineMode {
 pub enum Kind {
     Shape(Shape),
     Sketch(Sketch),
-    Extrude { sketch: ItemId, height: f64, both: bool },
+    Extrude { sketch: ItemId, height: f64, both: bool, draft: f64 },
+    Sweep { profile: ItemId, path: ItemId },
+    Loft { sections: Vec<ItemId> },
     Revolve { sketch: ItemId, angle: f64, axis: Option<solid_engine::CurveId> },
     Fillet { source: ItemId, radius: f64, edges: Vec<[f64; 3]> },
     Chamfer { source: ItemId, size: f64, edges: Vec<[f64; 3]> },
@@ -92,32 +94,36 @@ impl Item {
         }
     }
 
-    fn input_ids_mut(&mut self) -> &mut [ItemId] {
-        match &mut self.kind {
-            Kind::Combine { inputs, .. } => inputs,
-            Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => std::slice::from_mut(sketch),
+    fn input_ids_mut(&mut self) -> impl Iterator<Item = &mut ItemId> {
+        let (ids, last): (&mut [ItemId], Option<&mut ItemId>) = match &mut self.kind {
+            Kind::Combine { inputs, .. } | Kind::Loft { sections: inputs } => (inputs, None),
+            Kind::Sweep { profile, path } => (std::slice::from_mut(profile), Some(path)),
+            Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => (std::slice::from_mut(sketch), None),
             Kind::Fillet { source, .. }
             | Kind::Chamfer { source, .. }
             | Kind::Shell { source, .. }
             | Kind::Hole { source, .. }
             | Kind::Pattern { source, .. }
-            | Kind::Mirror { source, .. } => std::slice::from_mut(source),
-            Kind::Shape(_) | Kind::Sketch(_) => &mut [],
-        }
+            | Kind::Mirror { source, .. } => (std::slice::from_mut(source), None),
+            Kind::Shape(_) | Kind::Sketch(_) => (&mut [], None),
+        };
+        ids.iter_mut().chain(last)
     }
 
-    pub(crate) fn input_ids(&self) -> &[ItemId] {
-        match &self.kind {
-            Kind::Shape(_) | Kind::Sketch(_) => &[],
-            Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => std::slice::from_ref(sketch),
-            Kind::Combine { inputs, .. } => inputs,
+    pub(crate) fn input_ids(&self) -> impl Iterator<Item = &ItemId> {
+        let (ids, last): (&[ItemId], Option<&ItemId>) = match &self.kind {
+            Kind::Shape(_) | Kind::Sketch(_) => (&[], None),
+            Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => (std::slice::from_ref(sketch), None),
+            Kind::Combine { inputs, .. } | Kind::Loft { sections: inputs } => (inputs, None),
+            Kind::Sweep { profile, path } => (std::slice::from_ref(profile), Some(path)),
             Kind::Fillet { source, .. }
             | Kind::Chamfer { source, .. }
             | Kind::Shell { source, .. }
             | Kind::Hole { source, .. }
             | Kind::Pattern { source, .. }
-            | Kind::Mirror { source, .. } => std::slice::from_ref(source),
-        }
+            | Kind::Mirror { source, .. } => (std::slice::from_ref(source), None),
+        };
+        ids.iter().chain(last)
     }
 }
 
@@ -222,7 +228,7 @@ impl Document {
 
     /// The feature that directly uses this input, if any.
     pub fn parent_of(&self, id: ItemId) -> Option<ItemId> {
-        self.items.iter().find(|item| item.input_ids().contains(&id)).map(|item| item.id)
+        self.items.iter().find(|item| item.input_ids().any(|&child| child == id)).map(|item| item.id)
     }
 
     /// The direct inputs of a feature, base first for a combination.
@@ -230,11 +236,26 @@ impl Document {
         self.item(id).into_iter().flat_map(Item::input_ids).filter_map(|id| self.item(*id)).collect()
     }
 
+    /// Wrapping these subtrees adds one link to each of their leaves.
+    fn can_wrap(&self, inputs: &[ItemId]) -> bool {
+        use crate::file::MAX_FEATURE_DEPTH;
+        if self.remaining_item_ids() == 0 { return false; }
+        if self.items.len() <= MAX_FEATURE_DEPTH { return true; }
+        let items: HashMap<_, _> = self.items.iter().map(|i| (i.id, i)).collect();
+        let mut pending: Vec<_> = inputs.iter().map(|id| (*id, 1)).collect();
+        while let Some((id, depth)) = pending.pop() {
+            if depth > MAX_FEATURE_DEPTH { return false; }
+            let Some(item) = items.get(&id) else { return false };
+            pending.extend(item.input_ids().map(|&child| (child, depth + 1)));
+        }
+        true
+    }
+
     /// Combines at least two distinct roots, with the first as the base. One undo step.
     pub fn combine(&mut self, mode: CombineMode, ids: &[ItemId]) -> Option<ItemId> {
         let [base, _, ..] = ids else { return None };
         let mut roots: HashSet<_> = self.roots().into_iter().filter(|item| item.is_body()).map(|item| item.id).collect();
-        if !ids.iter().all(|id| roots.remove(id)) {
+        if !ids.iter().all(|id| roots.remove(id)) || !self.can_wrap(ids) {
             return None;
         }
         let (label, _) = mode.describe();
@@ -271,7 +292,12 @@ impl Document {
             let solid = match &item.kind {
                 Kind::Shape(shape) => Some(shape.to_solid()),
                 Kind::Sketch(_) => None,
-                Kind::Extrude { sketch, height, both } => self.sketch_solid(*sketch, |profile, plane| Solid::Extrude { profile, plane, height: *height, both: *both }),
+                Kind::Extrude { sketch, height, both, draft } => self.sketch_solid(*sketch, |profile, plane| {
+                    if *draft == 0. { Solid::Extrude { profile, plane, height: *height, both: *both } }
+                    else { Solid::DraftedExtrude { profile, plane, height: *height, both: *both, draft: *draft } }
+                }),
+                Kind::Sweep { profile, path } => Some(Solid::Sweep { profile: Box::new(self.section(*profile)?), path: Box::new(self.rail(*path).ok()?) }),
+                Kind::Loft { sections } => Some(Solid::Loft { sections: sections.iter().map(|&id| self.section(id)).collect::<Option<_>>()? }),
                 Kind::Revolve { sketch, angle, axis: None } => self.sketch_solid(*sketch, |profile, plane| Solid::Revolve { profile, plane, angle: *angle }),
                 Kind::Revolve { sketch, angle, axis: Some(axis) } => {
                     let line = self.item(*sketch)?.sketch()?.axis_points(*axis).ok()?;
@@ -307,11 +333,11 @@ impl Document {
         built.remove(&id)
     }
 
-    /// Volume in mm³ from primitive dimensions or extrusion area and height.
+    /// Volume in mm³ from primitive dimensions or straight extrusion area and height.
     pub fn volume_of(&self, id: ItemId) -> Option<f64> {
         match &self.item(id)?.kind {
             Kind::Shape(shape) => Some(shape.volume()),
-            Kind::Extrude { sketch, height, .. } => {
+            Kind::Extrude { sketch, height, draft, .. } if *draft == 0. => {
                 let input = self.item(*sketch)?.sketch()?;
                 let mesh = solid_engine::sketch_mesh(&input.profile(), input.plane).ok()?;
                 (!mesh.fill_indices.is_empty()).then_some(mesh.area * height.abs())
@@ -381,7 +407,7 @@ impl Document {
                 continue;
             }
             if let Some(parent) = self.parent_of(id).and_then(|parent| self.item(parent)) {
-                let inputs = parent.input_ids();
+                let Kind::Combine { inputs, .. } = &parent.kind else { continue };
                 if inputs[0] == id || inputs.iter().filter(|id| !removed.contains(*id)).count() <= 2 {
                     continue;
                 }
@@ -418,11 +444,8 @@ impl Document {
         let mut new_roots = Vec::new();
         let mut next_id = self.next_id;
         for id in ids.iter().copied().filter(|id| self.parent_of(*id).is_none()) {
-            let Some(mut copy) = self.item(id).cloned() else { continue };
-            copy.name.push_str(" copy");
-            copy.position[0] += GAP;
-            copy.position[2] += GAP;
-            new_roots.push(self.copy_subtree(copy, false, &mut next_id, &mut copies));
+            let Some(root) = self.item(id) else { continue };
+            new_roots.push(self.copy_subtree(root, &mut next_id, &mut copies));
         }
         if copies.len() as u64 > self.remaining_item_ids() { return Vec::new(); }
         if !copies.is_empty() {
@@ -434,35 +457,50 @@ impl Document {
         new_roots
     }
 
-    fn copy_subtree(&self, mut copy: Item, is_input: bool, next_id: &mut ItemId, copies: &mut Vec<Item>) -> ItemId {
-        for id in copy.input_ids_mut() {
-            let input = self.item(*id).expect("a feature's input exists").clone();
-            *id = self.copy_subtree(input, true, next_id, copies);
+    fn copy_subtree(&self, root: &Item, next_id: &mut ItemId, copies: &mut Vec<Item>) -> ItemId {
+        // Children receive IDs and names in their original traversal order,
+        // including in a file at the full history depth.
+        let mut pending = vec![root];
+        let mut order = Vec::new();
+        while let Some(item) = pending.pop() {
+            order.push(item);
+            pending.extend(item.input_ids().map(|&id| self.item(id).expect("a feature owns its inputs")));
         }
-        // Allocate the name once all descendants are in the batch. A Cut can
-        // itself contain another Cut, and both copies need different numbers.
-        if is_input {
-            let label = match &copy.kind {
-                Kind::Fillet { .. } => "Fillet",
-                Kind::Chamfer { .. } => "Chamfer",
-                Kind::Shell { .. } => "Shell",
-                Kind::Hole { .. } => "Hole",
-                Kind::Pattern { .. } => "Pattern",
-                Kind::Mirror { .. } => "Mirror",
-                Kind::Shape(shape) => shape.kind_name(),
-                Kind::Sketch(_) => "Sketch",
-                Kind::Extrude { .. } => "Extrude",
-                Kind::Revolve { .. } => "Revolve",
-                Kind::Combine { mode, .. } => mode.describe().0,
-            };
-            let number = Self::free_number(label, self.items.iter().chain(copies.iter()));
-            copy.name = format!("{label} {number}");
+        let mut assigned = HashMap::new();
+        for item in order.into_iter().rev() {
+            let mut copy = item.clone();
+            for id in copy.input_ids_mut() {
+                *id = assigned[id];
+            }
+            if item.id == root.id {
+                copy.name.push_str(" copy");
+                copy.position[0] += GAP;
+                copy.position[2] += GAP;
+            } else {
+                let label = match &copy.kind {
+                    Kind::Fillet { .. } => "Fillet",
+                    Kind::Chamfer { .. } => "Chamfer",
+                    Kind::Shell { .. } => "Shell",
+                    Kind::Hole { .. } => "Hole",
+                    Kind::Pattern { .. } => "Pattern",
+                    Kind::Mirror { .. } => "Mirror",
+                    Kind::Shape(shape) => shape.kind_name(),
+                    Kind::Sketch(_) => "Sketch",
+                    Kind::Extrude { .. } => "Extrude",
+                    Kind::Sweep { .. } => "Sweep",
+                    Kind::Loft { .. } => "Loft",
+                    Kind::Revolve { .. } => "Revolve",
+                    Kind::Combine { mode, .. } => mode.describe().0,
+                };
+                let number = Self::free_number(label, self.items.iter().chain(copies.iter()));
+                copy.name = format!("{label} {number}");
+            }
+            copy.id = *next_id;
+            *next_id = copy.id.saturating_add(1);
+            assigned.insert(item.id, copy.id);
+            copies.push(copy);
         }
-        let id = *next_id;
-        copy.id = id;
-        *next_id = id.saturating_add(1);
-        copies.push(copy);
-        id
+        assigned[&root.id]
     }
 
     /// Renames an item. One undo step.
@@ -634,7 +672,17 @@ impl Document {
     fn placed_bounds(&self, item: &Item) -> [[f64; 3]; 2] {
         let bounds = match &item.kind {
             Kind::Sketch(_) => [[0.; 3]; 2],
-            Kind::Extrude { sketch, height, both } => self.feature_bounds(*sketch, Some((*height, *both)), None),
+            Kind::Extrude { sketch, height, both, draft } => {
+                let [lo, hi] = self.feature_bounds(*sketch, Some((*height, *both)), None);
+                // Kernel offset miters are clamped to four times the wall inset.
+                let margin = 4. * (height.abs() * (-draft.to_radians().tan()).max(0.));
+                [lo.map(|v| v - margin), hi.map(|v| v + margin)]
+            }
+            Kind::Sweep { profile, path } => self.section(*profile).zip(self.rail(*path).ok())
+                .and_then(|(section, path)| solid_engine::sweep_bounds(&section, &path)).unwrap_or([[0.; 3]; 2]),
+            Kind::Loft { sections } => sections.iter().map(|&id| self.feature_bounds(id, Some((0., false)), None))
+                .reduce(|[a,b], [c,d]| [std::array::from_fn(|i| a[i].min(c[i])), std::array::from_fn(|i| b[i].max(d[i]))])
+                .unwrap_or([[0.; 3]; 2]),
             Kind::Revolve { sketch, axis, .. } => self.feature_bounds(*sketch, None, *axis),
             Kind::Shape(shape) => {
                 let half = shape.half_extents();

@@ -15,11 +15,13 @@ pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
     doc.item(id)
 }
 
-// An edit to any finishing feature must keep the last good preview of its root.
+// Finishing features and tapered walls keep the last good preview of their root.
 fn contains_modifier(doc: &Document, item: &Item) -> bool {
     let mut pending = vec![item];
     while let Some(input) = pending.pop() {
-        if input.kind.is_modifier() { return true; }
+        if input.kind.is_modifier() || matches!(input.kind, Kind::Extrude { draft, .. } if draft != 0.) {
+            return true;
+        }
         pending.extend(doc.inputs_of(input.id));
     }
     false
@@ -152,8 +154,10 @@ impl State {
                 solid_engine::Plane::Yz => "Right (YZ)",
             }
             .into(),
+            Kind::Sweep { .. } | Kind::Loft { .. } => super::sections::description(&self.doc, &item.kind),
             Kind::Revolve { .. } => "Revolve (degrees)".into(),
-            Kind::Extrude { .. } | Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
+            Kind::Extrude { .. } => "Height (mm), Draft (degrees)".into(),
+            Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
             | Kind::Shell { .. } | Kind::Hole { .. } => "Size (mm)".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. }, .. } => "Linear Pattern".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Circular { .. }, .. } => "Circular Pattern".into(),

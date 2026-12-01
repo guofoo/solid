@@ -48,7 +48,7 @@ impl Kind {
 impl Document {
     pub(super) fn modify(&mut self, body: ItemId, label: &str, kind: Kind) -> Option<ItemId> {
         let idx = self.items.iter().position(|i| i.id == body && i.is_body())?;
-        if self.remaining_item_ids() == 0 || !kind.valid_modifier() || self.parent_of(body).is_some() {
+        if !self.can_wrap(&[body]) || !kind.valid_modifier() || self.parent_of(body).is_some() {
             return None;
         }
         let input = &self.items[idx];
@@ -128,7 +128,7 @@ impl Document {
     /// Splice a modifier out of its parent (or the roots), retaining the placed source.
     pub fn release(&mut self, id: ItemId) -> bool {
         let Some(m) = self.item(id).filter(|i| i.kind.is_modifier()) else { return false };
-        let source = m.input_ids()[0];
+        let source = *m.input_ids().next().expect("a modifier has a source");
         let Some(mut child) = self.item(source).cloned() else { return false };
         let (p, r) = compose_placements((m.position, m.rotation), (child.position, child.rotation));
         if !p.iter().chain(&r).all(|x| x.is_finite()) {

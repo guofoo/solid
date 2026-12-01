@@ -79,9 +79,8 @@ impl Relations {
             counts[match r {
                 DrawRelation::Horizontal(_) => 0,
                 DrawRelation::Vertical(_) => 1,
-                DrawRelation::Coincident(..) => 2,
+                DrawRelation::Coincident(..) | DrawRelation::Shared(..) => 2,
                 DrawRelation::Tangent(..) => 3,
-                DrawRelation::Shared(..) => unreachable!(),
             }] += 1;
         }
         counts
@@ -133,15 +132,17 @@ impl Drawing {
                     plan.snap(i, placement);
                 }
             }
-            Effect::Add(Outline::Path { start, segments }) => {
+            Effect::Add(Outline::Path { start, segments }) | Effect::Path { start, segments } => {
                 // Each completed segment owns its end click. An arc also owns a through click.
                 let mut edges = segments.clone();
                 let end = |seg: &Segment| match *seg {
                     Segment::Line { to } | Segment::Arc { to, .. } => to,
                 };
-                if edges.last().is_some_and(|s| end(s) != *start) {
+                let outline = matches!(effect, Effect::Add(_));
+                if outline && edges.last().is_some_and(|s| end(s) != *start) {
                     edges.push(Segment::Line { to: *start });
                 }
+                let closed = edges.last().is_some_and(|s| end(s) == *start);
                 let mut click = 1;
                 let mut from = *start;
                 let mut tangents = Vec::new();
@@ -149,7 +150,7 @@ impl Drawing {
                 for (i, edge) in edges.iter().enumerate() {
                     let to = end(edge);
                     let at = mark(click);
-                    plan.snap((i + 1) % edges.len(), at);
+                    plan.snap(if closed && i + 1 == edges.len() { 0 } else { i + 1 }, at);
                     click += 1;
                     let data = match *edge {
                         Segment::Line { .. } => {
@@ -171,9 +172,16 @@ impl Drawing {
                     tangents.push(data);
                     from = to;
                 }
+                if !outline {
+                    for relation in &mut plan.inferred {
+                        if let DrawRelation::Coincident(i, id) = *relation {
+                            *relation = DrawRelation::Shared(i, id);
+                        }
+                    }
+                }
                 for (i, current) in tangents.iter().enumerate() {
                     let next = (i + 1) % tangents.len();
-                    if current.tangent_to(&tangents[next]) {
+                    if (next != 0 || closed) && current.tangent_to(&tangents[next]) {
                         plan.inferred.push(DrawRelation::Tangent(i, next));
                     }
                 }
@@ -199,11 +207,13 @@ impl Drawing {
         }
         let plan = draft.relations(&effect);
         let name = match &effect {
+            Effect::Path { .. } => "Path",
             Effect::Slot(..) => "Slot",
             Effect::Centreline(..) => "Centreline",
             _ => "Outline",
         };
         let mut insert = |plan: &Relations| match &effect {
+            Effect::Path { start, segments } => doc.sketch_add_path(id, *start, segments, &plan.inferred).map(|_| ()),
             Effect::Add(o) => {
                 let outline =
                     if matches!(o, Outline::Rect { .. }) && !plan.rectangle { rectangle_path(o) } else { o.clone() };
@@ -231,7 +241,14 @@ impl Drawing {
                 let reason = if summary.is_empty() || reason == "No sketch ids left." {
                     reason
                 } else {
-                    match insert(&Relations::default()) {
+                    // A shared path endpoint is geometry. Keep the joint when a suggested
+                    // direction or tangency conflicts with a fixed point.
+                    let mut fallback = Relations::default();
+                    fallback.inferred.extend(plan.inferred.iter().copied().filter(|r| matches!(r, DrawRelation::Shared(..))));
+                    match insert(&fallback) {
+                        Ok(()) if !fallback.inferred.is_empty() => {
+                            return format!("{name} added with snapped joints, without automatic directions or tangencies: {reason}");
+                        }
                         Ok(()) => return format!("{name} added without automatic relations: {reason}"),
                         Err(geometry_error) => geometry_error,
                     }

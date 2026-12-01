@@ -12,6 +12,9 @@
 mod display;
 mod finish;
 mod mesh_engine;
+mod sections;
+mod sweep;
+mod draft;
 mod placement;
 mod shell;
 mod sketch;
@@ -25,6 +28,8 @@ mod tests;
 pub use placement::{compose_placements, placement_from_matrix, sketch_placement_on_face};
 pub use mesh_engine::{placement_matrix, MeshEngine};
 pub use sketch::*;
+pub use sweep::{sweep_bounds, validate_sweep};
+pub use sections::{ProfileSection, SketchFrame, SweepPath, validate_loft_sections};
 pub use stl::write_stl;
 pub use worker::{Built, Job, Worker};
 
@@ -67,6 +72,10 @@ pub enum Solid {
     Torus { radius: f64, tube: f64 },
     /// Extrudes along the plane normal, centred on the plane when `both` is set.
     Extrude { profile: Profile, plane: Plane, height: f64, both: bool },
+    /// A signed extrusion whose far end is inset by abs(height) * tan(draft).
+    DraftedExtrude { profile: Profile, plane: Plane, height: f64, both: bool, draft: f64 },
+    Sweep { profile: Box<ProfileSection>, path: Box<SweepPath> },
+    Loft { sections: Vec<ProfileSection> },
     /// Revolves about the plane's v axis by an angle in (0, 360] degrees.
     Revolve { profile: Profile, plane: Plane, angle: f64 },
     /// Revolves about a directed line in sketch coordinates, on either side of the profile.
