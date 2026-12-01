@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-01): v0.11 is the latest** (tags `v0.1` to `v0.5`, `v0.7` to `v0.11`, with fix releases `v0.1.1`, `v0.4.1`, `v0.7.1` and `v0.10.1` to `v0.10.6`). v0.6 "Exact" is in work: the owner approved the restored kernel.
+**Status (2026-12-01): v0.12 is the latest** (tags `v0.1` to `v0.5`, `v0.7` to `v0.12`, with fix releases `v0.1.1`, `v0.4.1`, `v0.7.1` and `v0.10.1` to `v0.10.6`). v0.6 "Exact" is in work: the owner approved the restored kernel.
 
 ## What it does today
 
@@ -13,7 +13,9 @@ A SolidWorks-class 3D CAD application, written in Rust on the
 - **Sketches**: on the Front, Top or Right plane or on a flat face of a body. Lines, arcs,
   rectangles, circles, slots, centrelines and open paths, with snapping. Relations (horizontal,
   vertical, coincident, parallel, perpendicular, tangent, equal, fix) and driving dimensions
-  (length, distance, radius, angle); relations appear by themselves while you draw. The sketch
+  (length, distance, radius, angle) drawn with their lines and arrows; relations appear by
+  themselves while you draw. The view has no perspective while you sketch, so a body under the
+  sketch lines up with it. The sketch
   says whether it is fully constrained; free points can be dragged. Sketch Fillet rounds one
   corner, or several with one radius.
 - **Features from sketches**: Extrude (with draft), Extrude Cut, Revolve about a centreline,
@@ -22,8 +24,9 @@ A SolidWorks-class 3D CAD application, written in Rust on the
 - **Finishing**: point at an edge or face to pick it, then Fillet, Chamfer, Shell or Hole. A
   hole lands where you click and can then be moved by numbers or centred on its face.
   Suppress a feature or remove it and keep the body.
-- **Looking**: orbit, pan, zoom, standard views, section view with a capped cut, shaded and
-  wireframe display, a measure tool, volume, surface area and centre of mass.
+- **Looking**: orbit, pan, zoom, the six standard views, a section view with a capped cut
+  whose plane can be dragged or put on a face, shaded and wireframe display, a measure tool
+  (point to point, point to face, face to face), volume, surface area and centre of mass.
 - **Files**: undo and redo, save and open (every older file version still opens), STL export.
 
 Geometry is built from triangle meshes for now: curved faces are facets, fine on screen and
@@ -54,8 +57,9 @@ Five minutes, no script:
    follows. (The fillet of step 3 may land on a different edge after this: a feature remembers
    the edge you picked as a point on it, and a large change below can put another edge nearest
    that point. Lasting edge names come with the exact kernel, v0.6.)
-5. **Section** to look inside. **Measure**, then click two points on the model: the status bar
-   gives the distance, and for two parallel faces the gap between them.
+5. **Section** to look inside, and drag the arrow to move the cut. **Measure**, then click two
+   points on the model: the status bar gives the distance, the distance from the first point
+   to the second face, and for two parallel faces the gap between them.
 
 [CHANGELOG.md](CHANGELOG.md) has a how-to for each version's features and the known problems.
 
