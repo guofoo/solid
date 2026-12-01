@@ -8,6 +8,8 @@ fn build(solid: &Solid) -> Arc<Mesh> {
     MeshEngine::new().build(solid).unwrap_or_else(|e| panic!("{solid:?} did not build: {e}"))
 }
 
+fn mesh_only(solid: &Solid) -> Arc<Mesh> { MeshEngine::mesh_only().build(solid).unwrap() }
+
 fn error(solid: &Solid) -> String {
     match MeshEngine::new().build(solid) {
         Ok(_) => panic!("{solid:?} built, but it is not a valid solid"),
@@ -88,7 +90,7 @@ fn curved_volumes_are_within_one_percent() {
         ("torus", Solid::Torus { radius: 20.0, tube: 6.0 }, 2.0 * PI * PI * 20.0 * 6.0 * 6.0),
     ];
     for (name, solid, exact) in cases {
-        let volume = build(&solid).volume;
+        let volume = mesh_only(&solid).volume;
         assert!(close(volume, exact, 0.01), "{name}: volume {volume}, exact {exact}");
         assert!(volume <= exact, "{name}: a faceted solid lies inside the true one ({volume} > {exact})");
     }
@@ -168,17 +170,17 @@ fn box_shades_flat_with_its_bounds() {
 #[test]
 fn round_faces_shade_smooth() {
     // A sphere has no crease: one vertex per point, its normal along the radius.
-    let sphere = build(&Solid::Sphere { radius: 20.0 });
+    let sphere = mesh_only(&Solid::Sphere { radius: 20.0 });
     assert_eq!(sphere.positions.len(), 72 * 35 + 2);
     for (p, n) in sphere.positions.iter().zip(&sphere.normals) {
         let along = (p[0] * n[0] + p[1] * n[1] + p[2] * n[2]) / length(*p);
         assert!(along > 0.9999, "sphere normal {n:?} at {p:?}");
     }
-    let torus = build(&Solid::Torus { radius: 20.0, tube: 6.0 });
+    let torus = mesh_only(&Solid::Torus { radius: 20.0, tube: 6.0 });
     assert_eq!(torus.positions.len(), 72 * 36);
 
     // A cylinder creases at its two rims only: the side's normals are radial, the caps' along Y.
-    let cylinder = build(&cylinder(15.0, 40.0));
+    let cylinder = mesh_only(&cylinder(15.0, 40.0));
     assert_eq!(cylinder.positions.len(), 2 + 4 * 72, "2 cap centres, and each rim point once for the cap and once for the side");
     for (p, n) in cylinder.positions.iter().zip(&cylinder.normals) {
         if n[1].abs() > 0.5 {
@@ -190,14 +192,14 @@ fn round_faces_shade_smooth() {
     }
 
     // A cone's tip is one point with a normal for every side triangle, so the side shades evenly.
-    let cone = build(&Solid::Cylinder { radius: 15.0, top_radius: 0.0, height: 40.0 });
+    let cone = mesh_only(&Solid::Cylinder { radius: 15.0, top_radius: 0.0, height: 40.0 });
     let tip = cone.positions.iter().filter(|p| p[1] == 20.0).count();
     assert_eq!(tip, 72);
 }
 
 #[test]
 fn edges_are_the_sharp_ones() {
-    let mesh = build(&cuboid(40.0, 20.0, 30.0));
+    let mesh = mesh_only(&cuboid(40.0, 20.0, 30.0));
     assert_eq!(mesh.edges.len(), 12, "a box has 12 edges");
     let mut lengths = [0usize; 3];
     for [a, b] in &mesh.edges {
@@ -210,22 +212,22 @@ fn edges_are_the_sharp_ones() {
     }
     assert_eq!(lengths, [4, 4, 4], "4 edges along each axis");
 
-    assert!(build(&Solid::Sphere { radius: 20.0 }).edges.is_empty(), "a sphere has no sharp edge");
-    assert!(build(&Solid::Torus { radius: 20.0, tube: 6.0 }).edges.is_empty(), "a torus has no sharp edge");
+    assert!(mesh_only(&Solid::Sphere { radius: 20.0 }).edges.is_empty(), "a sphere has no sharp edge");
+    assert!(mesh_only(&Solid::Torus { radius: 20.0, tube: 6.0 }).edges.is_empty(), "a torus has no sharp edge");
 
     let on_rim = |p: &[f32; 3], y: f32| p[1] == y && ((p[0] * p[0] + p[2] * p[2]).sqrt() - 15.0).abs() < 1e-4;
-    let mesh = build(&cylinder(15.0, 40.0));
+    let mesh = mesh_only(&cylinder(15.0, 40.0));
     assert_eq!(mesh.edges.len(), 2 * 72, "a cylinder's edges are its two rims");
     for y in [-20.0, 20.0] {
         assert_eq!(mesh.edges.iter().filter(|[a, b]| on_rim(a, y) && on_rim(b, y)).count(), 72);
     }
-    let mesh = build(&Solid::Cylinder { radius: 15.0, top_radius: 0.0, height: 40.0 });
+    let mesh = mesh_only(&Solid::Cylinder { radius: 15.0, top_radius: 0.0, height: 40.0 });
     assert_eq!(mesh.edges.len(), 72, "a cone's only edge is its base rim");
     assert!(mesh.edges.iter().all(|[a, b]| on_rim(a, -20.0) && on_rim(b, -20.0)));
 
     // A hole adds its two rims to the box's 12 edges. Each rim is drawn once all the way round
     // (in more than 72 pieces: the cut leaves extra points along the rim's straight runs).
-    let mesh = build(&plate_with_hole());
+    let mesh = mesh_only(&plate_with_hole());
     let (straight, round): (Vec<[[f32; 3]; 2]>, Vec<[[f32; 3]; 2]>) = mesh.edges.iter().partition(|[a, b]| (0..3).filter(|&axis| a[axis] != b[axis]).count() == 1);
     assert_eq!(straight.len(), 12);
     let around = 2.0 * 72.0 * 6.0 * (PI / 72.0).sin();
@@ -627,8 +629,8 @@ fn unions_keep_apart_copies_and_fuse_touching_and_overlapping_copies() {
 #[test]
 fn a_cold_union_build_reports_the_cost_of_fifty_copies_and_larger_patterns() {
     let round = cylinder(2., 3.);
-    let round_volume = build(&round).volume;
-    let pair = build(&Solid::Boolean {
+    let round_volume = mesh_only(&round).volume;
+    let pair = mesh_only(&Solid::Boolean {
         mode: BoolMode::Union,
         a: Box::new(round.clone()),
         tools: vec![placed(round.clone(), [3., 0., 0.], [0.; 3])],
@@ -641,7 +643,7 @@ fn a_cold_union_build_reports_the_cost_of_fifty_copies_and_larger_patterns() {
         ("touching boxes", cuboid(4., 3., 2.), 4., 0.),
         ("overlapping cylinders", round, 3., overlap),
     ] {
-        let single = build(&solid).volume;
+        let single = mesh_only(&solid).volume;
         let counts: &[u32] = if cfg!(debug_assertions) {
             &[50]
         } else if adjacent_overlap > 0. {
@@ -657,7 +659,7 @@ fn a_cold_union_build_reports_the_cost_of_fifty_copies_and_larger_patterns() {
                     .map(|i| placed(solid.clone(), [f64::from(i) * spacing, 0., 0.], [0.; 3]))
                     .collect(),
             };
-            let mut engine = MeshEngine::new();
+            let mut engine = MeshEngine::mesh_only();
             let start = std::time::Instant::now();
             let mesh = engine.build(&pattern).unwrap();
             eprintln!("{count} {label}: {:.2?}", start.elapsed());

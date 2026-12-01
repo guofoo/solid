@@ -82,7 +82,7 @@ fn for_each_facet(
             }
         }
         let [u, v, w] = matrix.map(|[x, y, z, _]| [x, y, z]);
-        if !emitted || distorted(mesh.volume * dot(u, cross(v, w)), six_volume / 6.)
+        if !emitted || distorted(mesh.tessellated_volume.unwrap_or(mesh.volume) * dot(u, cross(v, w)), six_volume / 6.)
             || (0..3).any(|i| distorted(exact_max[i] - exact_min[i], rounded_max[i] - rounded_min[i])) {
             return Err(precision());
         }

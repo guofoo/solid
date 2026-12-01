@@ -27,6 +27,7 @@ type PickKey = ([u64; 3], [u64; 3]);
 
 /// Backend on makepad-csg-graph (triangle meshes).
 pub struct MeshEngine {
+    exact: Option<crate::exact::Exact>,
     evaluator: csg::Evaluator,
     /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
     meshes: HashMap<(csg::Key, Vec<PickKey>), (Arc<Mesh>, u64)>,
@@ -38,9 +39,13 @@ pub struct MeshEngine {
 }
 
 impl MeshEngine {
+    /// Build only with the historical mesh evaluator.
+    pub fn mesh_only() -> Self { Self { exact: None, ..Self::new() } }
+
     /// An engine with nothing built yet.
     pub fn new() -> MeshEngine {
         MeshEngine {
+            exact: crate::exact::enabled().then(crate::exact::Exact::default),
             evaluator: evaluator(),
             meshes: HashMap::new(),
             asked: HashSet::new(),
@@ -68,6 +73,14 @@ impl Engine for MeshEngine {
     }
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
+        let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
+        if let Some(exact) = &mut self.exact {
+            check_cancelled(stop)?;
+            if let Some(mesh) = attempt_exact(|| exact.build(solid, self.batch, stop), stop)? {
+                trace(&mesh, started);
+                return Ok(mesh);
+            }
+        }
         let built = guarded(|| {
             let mut graph = csg::Graph::new();
             let mut picks = Vec::new();
@@ -92,7 +105,7 @@ impl Engine for MeshEngine {
             Ok(mesh)
         });
         match built {
-            Ok(mesh) => Ok(mesh),
+            Ok(mesh) => { trace(&mesh, started); Ok(mesh) },
             Err(Failed::Error(error)) => Err(error),
             Err(Failed::Panic(error)) => {
                 // The kernel stopped half way: do not trust what it left behind.
@@ -105,11 +118,37 @@ impl Engine for MeshEngine {
     fn begin_batch(&mut self) {
         self.batch += 1;
         let oldest = self.batch.saturating_sub(KEEP_BATCHES);
+        if let Some(exact) = &mut self.exact { exact.retain(oldest); }
         self.shells.retain(|_, (_, asked)| *asked >= oldest);
         self.meshes.retain(|_, (_, asked)| *asked >= oldest);
         // The evaluator keeps what the last batch asked for, and anything else for a few rounds.
         self.evaluator.keep(std::mem::take(&mut self.asked));
         self.evaluator.begin();
+    }
+}
+
+/// An unwinding exact call and a reported failure both restart the whole recipe.
+fn attempt_exact(build: impl FnOnce() -> Result<Arc<Mesh>, BuildError>, stop: &dyn Fn() -> bool)
+    -> Result<Option<Arc<Mesh>>, BuildError>
+{
+    match guarded(build) {
+        Ok(mesh) => Ok(Some(mesh)),
+        Err(Failed::Error(e)) if e.message == "Build cancelled." || e.message == "cancelled" => Err(BuildError::new("Build cancelled.")),
+        Err(Failed::Panic(e) | Failed::Error(e)) => {
+            check_cancelled(stop)?;
+            if std::env::var_os("SOLID_ENGINE_TRACE").is_some() {
+                eprintln!("[solid-engine] mesh fallback: {e}");
+            }
+            Ok(None)
+        }
+    }
+}
+
+fn trace(mesh: &Mesh, started: Option<std::time::Instant>) {
+    if let Some(started) = started {
+        let backend = if mesh.exact { "exact" } else { "mesh" };
+        eprintln!("[solid-engine] {backend} volume={:.3} triangles={} time_ms={:.3}",
+            mesh.volume, mesh.indices.len()/3, started.elapsed().as_secs_f64()*1000.);
     }
 }
 
@@ -394,10 +433,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn an_exact_panic_hands_the_whole_recipe_back_for_mesh_evaluation() {
+        let result = attempt_exact(|| panic!("injected kernel panic"), &|| false).unwrap();
+        assert!(result.is_none());
+    }
+
+    #[test]
     fn a_drag_rebuilds_only_what_moved_and_old_steps_are_forgotten() {
         let cut = Solid::Boolean { mode: BoolMode::Difference, a: Box::new(Solid::Box { size: [40.0, 20.0, 30.0] }), tools: vec![Solid::Cylinder { radius: 6.0, top_radius: 6.0, height: 60.0 }] };
         let at = |x: f64| Solid::Placed { solid: Box::new(cut.clone()), position: [x, 0.0, 0.0], rotation: [0.0; 3] };
-        let mut engine = MeshEngine::new();
+        let mut engine = MeshEngine::mesh_only();
         engine.begin_batch();
         engine.build(&at(0.0)).unwrap();
         assert_eq!(engine.evaluator.built, 4, "the box, the cylinder, the cut and its placement");

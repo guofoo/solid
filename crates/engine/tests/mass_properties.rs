@@ -31,11 +31,11 @@ fn a_box_far_from_the_origin_has_its_exact_area_and_centre() {
 #[test]
 fn a_cylinder_has_the_area_of_its_facets_and_its_centre_at_half_height() {
     let (radius, height) = (15., 40.);
-    let mesh = build(Solid::Placed {
+    let mesh = MeshEngine::mesh_only().build(&Solid::Placed {
         solid: Box::new(Solid::Cylinder { radius, top_radius: radius, height }),
         position: [2., height / 2., -4.],
         rotation: [0.; 3],
-    });
+    }).unwrap();
     let smooth_area = 2. * PI * radius * (radius + height);
     // The 72 inscribed facets shorten the circumference by 0.032% and reduce each cap by 0.127%.
     near(mesh.area, smooth_area, 0.0013 * smooth_area);

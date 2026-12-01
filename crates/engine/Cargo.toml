@@ -9,3 +9,4 @@ publish.workspace = true
 makepad-csg-graph = { workspace = true }
 makepad-csg-cad = { workspace = true }
 makepad-csg-mesh = { workspace = true }
+makepad-csg-brep-model = { path = "../../vendor/csg_brep_model" }

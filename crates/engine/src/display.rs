@@ -20,6 +20,14 @@ pub(crate) fn display_mesh(source: &TriMesh) -> Result<Mesh, BuildError> {
 }
 
 pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMesh>) -> Result<Mesh, BuildError> {
+    display_vertices(source, native_box, false)
+}
+
+pub(crate) fn exact_vertices(source: &TriMesh) -> Result<Mesh, BuildError> {
+    display_vertices(source, None, true)
+}
+
+fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool) -> Result<Mesh, BuildError> {
     // Vertices at the same place become one, so faces that touch are neighbours even when the
     // kernel gave each its own copy of a corner.
     let mut ids: HashMap<[u64; 3], u32> = HashMap::new();
@@ -62,7 +70,7 @@ pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMes
     };
 
     for (i, corners) in origin.iter().zip(normals.chunks_exact_mut(3)) {
-        if source.tag(*i) == crate::topology::PLANAR {
+        if !exact && source.tag(*i) == crate::topology::PLANAR {
             let n = source.triangle_normal(*i);
             if n.is_finite() && n.length_sq() > 0.9 {
                 corners.fill([n.x, n.y, n.z]);
@@ -73,6 +81,8 @@ pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMes
     // One display vertex per (point, normal): a point on a crease is split, one in a smooth
     // region is shared.
     let mut mesh = Mesh {
+        exact,
+        tessellated_volume: None,
         positions: Vec::new(),
         normals: Vec::new(),
         indices: Vec::with_capacity(triangles.len() * 3),
@@ -123,6 +133,12 @@ pub(crate) fn display_mesh_with_box(source: &TriMesh, native_box: Option<&TriMes
 
     mesh.lost_display_facets |= (0..3).any(|i| crate::stl::distorted(
         exact_max[i] - exact_min[i], f64::from(mesh.max[i]) - f64::from(mesh.min[i])));
+
+    if exact {
+        mesh.tessellated_volume = Some(mass_properties(&points, &triangles).0);
+        mesh.face_of = origin.iter().map(|&i| source.tags[i]).collect();
+        return Ok(mesh);
+    }
 
     let mut sharp = HashSet::new();
     for chain in sharp_chains(source, native_box.is_some()) {
