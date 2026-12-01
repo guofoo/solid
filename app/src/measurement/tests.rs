@@ -363,7 +363,10 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
         assert!(app.s.view_section().is_some());
         assert!(matches!(app.s.measurement, Measurement::Empty));
         if matches!(command, Command::Pattern(_)) {
-            assert_eq!(app.ui.label(&cx, ids!(mass_note)).text(), "area 15600 mm2, centre (50, 0, 0)");
+            let body = &app.s.bodies[&app.s.selection[0]].mesh;
+            let expected = if body.exact { "area 15600 mm2, centre (50, 0, 0)" }
+                else { "about 15600 mm2, centre (50, 0, 0) (approximate)" };
+            assert_eq!(app.ui.label(&cx, ids!(mass_note)).text(), expected);
         }
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), completion, "{command:?}");
         // A measurement picked on the committed revision survives later display refreshes.
