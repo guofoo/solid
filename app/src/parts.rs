@@ -342,3 +342,30 @@ mod replacements {
         eprintln!("bracket: {} triangles, median {} us, samples {:?}", exact.indices.len()/3, times[7], times);
     }
 }
+
+#[cfg(test)]
+#[test]
+fn a_completed_refinement_waits_for_release_before_changing_the_drag_pivot_or_mesh() {
+    use std::time::{Duration, Instant};
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Cylinder);
+    let (send, wake) = std::sync::mpsc::channel();
+    app.s.worker = Some(DisplayWorker::new(move || { let _ = send.send(()); }));
+    app.document_changed(&mut cx);
+    wake.recv_timeout(Duration::from_secs(10)).unwrap();
+    app.take_built(&mut cx);
+    let preview = app.s.bodies[&id].mesh.clone();
+    assert!(!preview.exact);
+    wake.recv_timeout(Duration::from_secs(10)).unwrap();
+    app.s.selection = vec![id];
+    app.s.drag_begin();
+    app.take_built(&mut cx);
+    assert!(Arc::ptr_eq(&preview, &app.s.bodies[&id].mesh));
+    app.drag_end(&mut cx);
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while !app.s.bodies[&id].mesh.exact {
+        assert!(Instant::now() < deadline);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+}

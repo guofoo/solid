@@ -700,6 +700,8 @@ pub struct App {
     #[rust]
     sketch_frame: Option<(ItemId, solid_viewport::SketchPlane)>,
     #[rust]
+    builds_waiting_for_release: bool,
+    #[rust]
     waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
 }
 
@@ -1064,6 +1066,9 @@ impl App {
 
     /// Takes what the worker has finished.
     fn take_built(&mut self, cx: &mut Cx) {
+        // Leave replies in their generation-checked queues until the release actions have run.
+        self.builds_waiting_for_release = cx.fingers.any_areas_captured() || !self.s.accepts_commands();
+        if self.builds_waiting_for_release { return; }
         if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
             let command = self.s.pending_pattern.as_ref().filter(|p| p.current(&self.s))
                 .map(|p| Command::Pattern(p.tool())).or_else(|| self.s.pending_modifier.as_ref()
@@ -2242,6 +2247,10 @@ impl AppMain for App {
         }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());
+        if self.builds_waiting_for_release && matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |
+            Event::FingerCancel(_) | Event::WindowLostFocus(_) | Event::Actions(_)) {
+            SignalToUI::set_ui_signal();
+        }
     }
 }
 
