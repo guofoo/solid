@@ -39,9 +39,11 @@ Five minutes, no script:
 2. With **Select**, click the top face of the body, then **Sketch on Face**, **Circle**, two
    clicks, **Finish Sketch**. The sketch is selected: Shift-click the body, **Extrude Cut**.
 3. Click an edge, **Fillet**. Add a **Box**, click its top face, **Shell**.
-4. Select the first sketch in the list, **Edit Sketch**, **Pick**, click a side, **Dimension**,
-   type a value, **Finish Sketch**: the body follows.
-5. **Section** to look inside. **Measure**, then click two faces.
+4. Select the first sketch in the list, **Edit Sketch**, click a side, **Dimension**, type the
+   length in **Value** in the panel on the right and press Return, **Finish Sketch**: the body
+   follows.
+5. **Section** to look inside. **Measure**, then click two points on the model: the status bar
+   gives the distance, and for two parallel faces the gap between them.
 
 [CHANGELOG.md](CHANGELOG.md) has a how-to for each version's features and the known problems.
 

@@ -40,6 +40,13 @@ pub struct Sketch {
     pub(crate) explicit_closures: BTreeSet<OutlineId>,
 }
 
+enum SketchEdit<'a> {
+    Drag(PointId, P2),
+    Dimension(ConstraintId),
+    Relations(&'a [Constraint]),
+    NewGeometry,
+}
+
 impl Sketch {
     pub fn new(plane: Plane) -> Self {
         Self {
@@ -102,9 +109,89 @@ impl Sketch {
     pub(crate) fn profile(&self) -> Profile {
         self.try_profile(&self.geometry()).expect("committed loops are valid")
     }
-    pub(crate) fn solve(&mut self, drag: Option<(PointId, P2)>, first_new: u64) -> Result<Profile, String> {
-        self.solve_with(false, |g| g.solve_edit(drag, first_new))
+    fn solve(&mut self, edit: Option<SketchEdit<'_>>, first: SketchIds) -> Result<Profile, String> {
+        let mut moving = BTreeSet::new();
+        let relations: &[Constraint] = match edit {
+            Some(SketchEdit::Drag(p, to)) => return self.solve_with(false, |g| g.solve_edit(Some((p, to)), first[2])),
+            None => return self.solve_with(false, |g| g.solve_edit(None, first[2])),
+            Some(SketchEdit::NewGeometry) => {
+                moving.extend(self.points.iter().map(|&(p, _)| p).filter(|&p| u64::from(p) >= first[0]));
+                &[]
+            }
+            Some(SketchEdit::Relations(relations)) => relations,
+            Some(SketchEdit::Dimension(id)) => {
+                let (_, c) = self.constraints.iter().find(|(k, _)| *k == id).ok_or("Missing dimension.")?;
+                std::slice::from_ref(c)
+            }
+        };
+        for &c in relations {
+            self.moving_points(c, &mut moving);
+        }
+        let radius = match relations {
+            [Constraint::Radius(curve, _)] => Some(*curve),
+            _ => None,
+        };
+        // Both opposite corners cannot stay fixed on a width edit. Keep the
+        // dimensioned edge's start when releasing the rest of an H/V rectangle.
+        let rectangle_start = match relations {
+            [Constraint::Length(line, _)] => self.rectangle_side_start(*line),
+            _ => None,
+        };
+        let held: Vec<_> = self.points.iter().map(|&(p, _)| p).filter(|p| !moving.contains(p)).collect();
+        // Validate the profile on the candidate too. A rejected trial must not change
+        // even a stored arc through-point used by the subsequent free solve.
+        for points in [&held[..], rectangle_start.as_slice()] {
+            if points.is_empty() {
+                continue;
+            }
+            let mut trial = self.clone();
+            if let Ok(profile) = trial.solve_with(false, |g| g.solve_edit_holding(first[2], points, radius)) {
+                *self = trial;
+                return Ok(profile);
+            }
+        }
+        self.solve_with(false, |g| g.solve_edit(None, first[2]))
     }
+
+    fn rectangle_side_start(&self, line: CurveId) -> Option<PointId> {
+        let (_, edges) = self.outlines.iter().find(|(_, edges)| edges.len() == 4 && edges.contains(&line))?;
+        let has = |c| self.constraints.iter().any(|(_, r)| *r == c);
+        let horizontal_first = has(Constraint::Horizontal(edges[0]));
+        for (i, &edge) in edges.iter().enumerate() {
+            let horizontal = (i % 2 == 0) == horizontal_first;
+            let relation = if horizontal { Constraint::Horizontal(edge) } else { Constraint::Vertical(edge) };
+            if !has(relation) { return None; }
+        }
+        self.curve(line)?.ends().map(|(a, _)| a)
+    }
+
+    fn moving_points(&self, relation: Constraint, points: &mut BTreeSet<PointId>) {
+        use Constraint::*;
+        let mut curve = |id| {
+            if let Some(c) = self.curve(id) {
+                points.extend(loops::curve_points(c));
+            }
+        };
+        match relation {
+            Fix(p) => points.extend([p]),
+            Coincident(a, b) | Distance(a, b, _) => points.extend([a, b]),
+            PointOn(p, l) | DistanceToLine(p, l, _) => {
+                curve(l);
+                points.insert(p);
+            }
+            Horizontal(l) | Vertical(l) | Length(l, _) | Radius(l, _) => curve(l),
+            Parallel(a, b) | Perpendicular(a, b) | Equal(a, b) | Tangent(a, b) => {
+                curve(a);
+                curve(b);
+            }
+            Angle(a, b, _) => {
+                if let Some(ends) = self.geometry().angle_far_ends(a, b) {
+                    points.extend(ends);
+                }
+            }
+        }
+    }
+
     pub(crate) fn solve_with(
         &mut self,
         stored: bool,
@@ -289,14 +376,14 @@ impl Document {
     fn edit_sketch<T>(
         &mut self,
         id: ItemId,
-        drag: Option<(PointId, P2)>,
+        preference: Option<SketchEdit<'_>>,
         edit: impl FnOnce(&mut Sketch, &mut SketchIds) -> Result<T, String>,
     ) -> Result<(T, bool), String> {
         let mut sketch = self.sketch(id).ok_or("The selected item is not a sketch.")?.clone();
         let mut ids = self.sketch_next_ids(id, &sketch);
-        let first_new = ids[2];
+        let first = ids;
         let value = edit(&mut sketch, &mut ids)?;
-        let profile = sketch.solve(drag, first_new)?;
+        let profile = sketch.solve(preference, first)?;
         let parent = self.parent_of(id).and_then(|p| self.item(p));
         if let Some(Kind::Revolve { axis, .. }) = parent.map(|p| &p.kind) {
             sketch.check_axis(&profile, *axis)?;
@@ -328,7 +415,7 @@ impl Document {
             return Err("No outline ids left.".into());
         }
         let id = self.next_outline_id;
-        self.edit_sketch(sketch, None, |s, ids| add(s, id, ids))?;
+        self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| add(s, id, ids))?;
         self.next_outline_id = id + 1;
         Ok(id)
     }
@@ -356,8 +443,10 @@ impl Document {
         sketch: ItemId,
         constraints: &[Constraint],
     ) -> Result<Vec<ConstraintId>, String> {
-        self.edit_sketch(sketch, None, |s, ids| constraints.iter().map(|&c| s.add_constraint(c, ids)).collect())
-            .map(|(ids, _)| ids)
+        self.edit_sketch(sketch, Some(SketchEdit::Relations(constraints)), |s, ids| {
+            constraints.iter().map(|&c| s.add_constraint(c, ids)).collect()
+        })
+        .map(|(ids, _)| ids)
     }
     pub fn sketch_unconstrain(&mut self, sketch: ItemId, id: ConstraintId) -> bool {
         self.edit_sketch(sketch, None, |s, _| {
@@ -370,7 +459,7 @@ impl Document {
     /// Edit the driving value in millimetres or degrees. Return a panel-ready error on failure.
     pub fn sketch_set_dimension(&mut self, sketch: ItemId, id: ConstraintId, value: f64) -> Result<(), String> {
         use Constraint::*;
-        self.edit_sketch(sketch, None, |s, _| {
+        self.edit_sketch(sketch, Some(SketchEdit::Dimension(id)), |s, _| {
             let (_, c) = s.constraints.iter_mut().find(|(k, _)| *k == id).ok_or("Missing dimension.")?;
             match c {
                 Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | Radius(_, v) | Angle(_, _, v) => {
@@ -384,7 +473,7 @@ impl Document {
     }
     /// Commit a finished drag. A fixed point stays where it is and creates no undo step.
     pub fn sketch_move_point(&mut self, sketch: ItemId, p: PointId, to: P2) -> Result<(), String> {
-        self.edit_sketch(sketch, Some((p, to)), |_, _| Ok(())).map(|_| ())
+        self.edit_sketch(sketch, Some(SketchEdit::Drag(p, to)), |_, _| Ok(())).map(|_| ())
     }
 
     fn root_profile(&self, id: ItemId) -> Option<&Sketch> {

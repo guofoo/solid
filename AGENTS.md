@@ -24,7 +24,8 @@ Set by the owner on 2026-11-30.
 - **Codex models**: `gpt-6.2-sol` at high effort by default; `gpt-6.2-astra` at high effort or
   above for hard work (tricky geometry, debugging, reviews).
 - **Every agent works in its own git worktree** and never edits the shared checkout in place.
-  The architect merges.
+  The architect merges. A merge conflict with substance goes back to the engineer who wrote
+  one side of it, with a description of the other side.
 
 ## How we work
 
@@ -35,11 +36,15 @@ Set by the owner on 2026-11-30.
 4. Run the demo script on a release build. Fix what breaks on that path.
 5. Tag the version, add a changelog entry, update the status line in the README, show it.
 6. Take the next version. Reorder the roadmap first if the demo feedback says so.
+7. After each batch of versions, an engineer who did not write the code reviews all of it,
+   read-only, and tries to break the last round's fixes. Confirmed findings are fixed as a
+   point release, and the review's probes stay as tests (decision N-029).
 
 ## Done means
 
 - The demo script of this version works on a release build, start to finish.
-- The demo scripts of earlier versions still work.
+- The demo scripts of earlier versions still work. They are the regression net: the architect
+  runs all of them on `main` before every tag, and a merge that fails one comes off `main`.
 - `cargo test` passes for `model` and `engine`.
 - No crash on the demo path. Known problems off that path are listed in the changelog, not fixed first.
 
