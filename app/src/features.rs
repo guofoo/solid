@@ -211,6 +211,10 @@ impl State {
         })
     }
 }
+/// Why an outline of a revolved sketch cannot go where it was put: the same words as the engine's
+/// refusal of a new revolve, without the "u" of the sketch's coordinates.
+pub const REVOLVE_SIDE: &str = "The outline must lie on one side of the axis it turns about (the sketch's vertical axis)";
+
 pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize, text: &str) -> String {
     let Some((_, old)) = sketch(doc, id).and_then(|s| s.outlines.iter().find(|(k, _)| *k == key)) else {
         return "Outline no longer exists".into();
@@ -241,7 +245,7 @@ pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize
     if doc.sketch_set(id, key, outline) {
         "Updated outline".into()
     } else {
-        "The outline must stay on the positive u side of the revolve axis".into()
+        REVOLVE_SIDE.into()
     }
 }
 
@@ -425,6 +429,19 @@ mod tests {
             assert_eq!(s.doc.revision(), rev);
         }
     }
+    #[test]
+    fn moving_a_revolved_outline_across_its_axis_is_refused_in_plain_words() {
+        let mut doc = Document::new();
+        let sketch_id = doc.add_sketch(Plane::Yz);
+        let rect = Outline::Rect { center: [10., 5.], size: [10., 10.] };
+        let key = doc.sketch_add(sketch_id, rect).unwrap();
+        doc.revolve(sketch_id, 360.).unwrap();
+        // Centre u 0 puts the rectangle across the axis (seen on the window).
+        let message = edit_outline(&mut doc, sketch_id, key, 0, "0");
+        assert_eq!(message, REVOLVE_SIDE);
+        assert!(!message.contains("u side"), "{message}");
+    }
+
     #[test]
     fn revolve_commits_only_a_successful_engine_turn_of_the_current_sketch() {
         let mut s = State::default();

@@ -144,7 +144,7 @@ impl App {
                 if self.s.doc.sketch_add(e.id, outline).is_some() {
                     "Added closed outline".into()
                 } else {
-                    "The outline must stay on the positive u side of the revolve axis".into()
+                    features::REVOLVE_SIDE.into()
                 }
             }
             Effect::Pick(p, reach) => {
