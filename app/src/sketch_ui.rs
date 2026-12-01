@@ -120,9 +120,9 @@ impl App {
     fn update_snap_points(&self, cx: &mut Cx) {
         if let Some(e) = &self.s.editor {
             if let Some(s) = sketch(&self.s.doc, e.id) {
-                self.ui
-                    .solid_viewport(cx, ids!(viewport))
-                    .set_snap_points(cx, e.drawing.snaps(s));
+                let mut points = e.drawing.snaps(s);
+                points.extend_from_slice(&e.face_snaps);
+                self.ui.solid_viewport(cx, ids!(viewport)).set_snap_points(cx, points);
             }
         }
     }
@@ -233,6 +233,13 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
             .into_iter()
             .map(|(caption, v)| (caption, show_number(v)))
             .collect(),
+        Kind::Fillet { radius, .. } => vec![("Radius", show_number(*radius))],
+        Kind::Chamfer { size, .. } => vec![("Size", show_number(*size))],
+        Kind::Shell { thickness, .. } => vec![("Thickness", show_number(*thickness))],
+        Kind::Hole { diameter, depth, .. } => vec![
+            ("Diameter", show_number(*diameter)),
+            ("Depth", depth.map(show_number).unwrap_or_else(|| "through".into())),
+        ],
         Kind::Extrude { height, .. } => vec![("Height", show_number(*height))],
         Kind::Revolve { angle, .. } => vec![("Angle", show_number(*angle))],
         _ => Vec::new(),

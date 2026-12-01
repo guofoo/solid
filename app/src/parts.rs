@@ -1,0 +1,192 @@
+//! Selected subparts refer to one build of a root body's local mesh.
+use super::*;
+use solid_engine::P3;
+use solid_viewport::Part;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct PickedPart {
+    pub body: ItemId,
+    pub part: Part,
+    pub point: P3,
+    pub normal: P3,
+}
+
+impl State {
+    pub(super) fn part_picking(&self) -> bool {
+        self.tool == Tool::Select && self.editor.is_none()
+    }
+
+    pub(super) fn pick_part(&mut self, hit: Option<PickedPart>, additive: bool) -> String {
+        let Some(hit) = hit else {
+            self.picks.clear();
+            if !additive {
+                self.selection.clear();
+            }
+            return self.selection_status();
+        };
+        if let Err(reason) = self.describe_part(&hit) {
+            return reason.into();
+        }
+        if !additive {
+            self.selection.clear();
+            self.picks.clear();
+        } else if let Some(i) = self.picks.iter().position(|p| (p.body, p.part) == (hit.body, hit.part)) {
+            self.picks.remove(i);
+            return self.selection_status();
+        }
+        if !self.selection.contains(&hit.body) {
+            self.selection.push(hit.body);
+        }
+        self.picks.push(hit);
+        self.selection_status()
+    }
+
+    pub(super) fn picked_hint(&self) -> Option<String> {
+        self.describe_part(self.picks.last()?).ok()
+    }
+
+    fn describe_part(&self, hit: &PickedPart) -> Result<String, &'static str> {
+        let Some(body) = self.bodies.get(&hit.body).filter(|b| b.current) else {
+            return Err("Wait for the body to rebuild before picking a part");
+        };
+        let Some(item) = self.doc.item(hit.body).filter(|i| i.visible && self.doc.parent_of(i.id).is_none()) else {
+            return Err("Pick a visible top-level body");
+        };
+        let name = &item.name;
+        let message = match hit.part {
+            Part::Edge(i) => {
+                let Some(edge) = body.mesh.edge_info.get(i as usize) else { return Err("Pick the edge again") };
+                format!("Edge of {name}, {} mm. Fillet rounds it, Chamfer bevels it", show_number(edge.length))
+            }
+            Part::Face(i) => {
+                let Some(face) = body.mesh.face_info.get(i as usize) else { return Err("Pick the face again") };
+                let area = show_number(face.area);
+                if face.normal.is_some() {
+                    format!("Flat face of {name}, {area} mm2. Shell, Hole or Sketch on Face")
+                } else {
+                    format!("Curved face of {name}, {area} mm2. Pick a flat face for Shell, Hole or Sketch on Face")
+                }
+            }
+        };
+        Ok(message)
+    }
+
+    pub(super) fn picked_note(&self) -> Option<String> {
+        let (mut count, mut area, mut length) = (0, 0., 0.);
+        for hit in &self.picks {
+            let mesh = &self.bodies.get(&hit.body)?.mesh;
+            match hit.part {
+                Part::Face(i) => area += mesh.face_info.get(i as usize)?.area,
+                Part::Edge(i) => {
+                    length += mesh.edge_info.get(i as usize)?.length;
+                    count += 1;
+                }
+            }
+        }
+        let mut parts = Vec::new();
+        for (n, noun, total, unit) in [(count, "edge", length, "mm"), (self.picks.len() - count, "face", area, "mm2")] {
+            if n > 0 {
+                let suffix = if n == 1 { "" } else { "s" };
+                parts.push(format!("{n} {noun}{suffix}, {} {unit} in all", show_number(total)));
+            }
+        }
+        (!parts.is_empty()).then(|| format!("Picked: {}", parts.join(". ")))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solid_engine::Engine;
+
+    fn box_with_parts(s: &mut State) -> ItemId {
+        let id = s.doc.add(ShapeKind::Box);
+        s.accept_body(id, MeshEngine::new().build(&s.doc.solid_of(id).unwrap()));
+        id
+    }
+
+    #[test]
+    fn select_enables_part_picking_only_outside_the_editor_and_passes_the_engine_maps() {
+        let mut s = State::default();
+        let b = box_with_parts(&mut s);
+        let built = &s.bodies[&b];
+        assert_eq!(built.view.face_of, built.mesh.face_of);
+        assert_eq!(built.view.edge_of, built.mesh.edge_of);
+        for tool in [Tool::Move, Tool::Rotate, Tool::Select] {
+            s.tool = tool;
+            assert_eq!(s.part_picking(), tool == Tool::Select);
+        }
+        s.new_sketch(Plane::Xy);
+        assert!(!s.part_picking());
+    }
+
+    fn edge(body: ItemId, i: u32) -> PickedPart {
+        PickedPart { body, part: Part::Edge(i), point: [1., 2., 3.], normal: [0.; 3] }
+    }
+
+    #[test]
+    fn clicks_replace_shift_toggles_individual_parts_and_empty_space_clears_them() {
+        let mut s = State::default();
+        s.tool = Tool::Select;
+        let a = box_with_parts(&mut s);
+        let b = box_with_parts(&mut s);
+        s.pick_part(Some(edge(a, 0)), false);
+        s.pick_part(Some(edge(a, 1)), true);
+        s.pick_part(Some(edge(b, 0)), true);
+        assert_eq!(s.picks, [edge(a, 0), edge(a, 1), edge(b, 0)]);
+        assert_eq!(s.selection, [a, b]);
+        s.pick_part(Some(PickedPart { point: [2.; 3], ..edge(a, 0) }), true);
+        assert_eq!(s.picks, [edge(a, 1), edge(b, 0)]);
+        s.pick_part(Some(edge(b, 1)), false);
+        assert_eq!(s.picks, [edge(b, 1)]);
+        assert_eq!(s.selection, [b]);
+        for additive in [true, false] {
+            s.pick_part(Some(edge(b, 0)), false);
+            s.pick_part(None, additive);
+            assert!(s.picks.is_empty());
+        }
+    }
+
+    #[test]
+    fn selection_changes_and_rebuilds_prune_only_the_affected_bodys_parts() {
+        let mut s = State::default();
+        s.tool = Tool::Select;
+        let a = box_with_parts(&mut s);
+        let b = box_with_parts(&mut s);
+        s.next_job();
+        s.pick_part(Some(edge(a, 0)), false);
+        s.pick_part(Some(edge(b, 0)), true);
+        s.select_all();
+        assert_eq!(s.picks.len(), 2);
+        s.selection = vec![a];
+        s.retain_visible_selection();
+        assert_eq!(s.picks, [edge(a, 0)]);
+        s.pick_part(Some(edge(b, 0)), true);
+        s.doc.set_shape(b, Shape::Box { width: 10., height: 8., depth: 6. });
+        s.next_job();
+        assert_eq!(s.picks, [edge(a, 0)]);
+        s.doc.undo();
+        s.next_job();
+        s.set_visible(a, false);
+        assert!(s.picks.is_empty());
+    }
+
+    #[test]
+    fn the_status_explains_a_picked_part_and_the_note_sums_its_measurements() {
+        let mut s = State::default();
+        s.tool = Tool::Select;
+        let b = box_with_parts(&mut s);
+        let mesh = s.bodies[&b].mesh.clone();
+        let mut edges = mesh.edge_info.iter().enumerate().filter(|(_, e)| e.length == 40.);
+        let a = edge(b, edges.next().unwrap().0 as u32);
+        s.pick_part(Some(a), false);
+        assert_eq!(s.picked_hint().unwrap(), "Edge of Box 1, 40 mm. Fillet rounds it, Chamfer bevels it");
+        s.pick_part(Some(edge(b, edges.next().unwrap().0 as u32)), true);
+        assert_eq!(s.picked_note().unwrap(), "Picked: 2 edges, 80 mm in all");
+        let (i, face) = mesh.face_info.iter().enumerate().find(|(_, f)| f.area == 1200.).unwrap();
+        let hit = PickedPart { body: b, part: Part::Face(i as u32), point: face.middle, normal: face.normal.unwrap() };
+        s.pick_part(Some(hit), false);
+        assert_eq!(s.picked_hint().unwrap(), "Flat face of Box 1, 1200 mm2. Shell, Hole or Sketch on Face");
+        assert_eq!(s.picked_note().unwrap(), "Picked: 1 face, 1200 mm2 in all");
+    }
+}

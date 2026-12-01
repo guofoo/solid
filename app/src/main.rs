@@ -11,7 +11,11 @@ pub use makepad_widgets;
 mod combine;
 mod export;
 mod features;
+mod finish;
+use finish::Finish;
 mod object_list;
+mod parts;
+use parts::PickedPart;
 mod rotate;
 mod sketch_tools;
 mod sketch_ui;
@@ -41,7 +45,7 @@ script_mod! {
         padding: Inset{left: 8 right: 8 top: 6 bottom: 6}
         draw_bg.color: #xeef0f4
     }
-    // Both versions of the second row reserve the same space above the viewport.
+    // Two modeling rows or one double-height sketch toolbar.
     let SecondBar = Bar{height: 40 spacing: 2}
     let Sep = SolidView{
         width: 1 height: 20
@@ -106,17 +110,25 @@ script_mod! {
                         sketch_front := Button{text: "Sketch Front"}
                         sketch_top := Button{text: "Sketch Top"}
                         sketch_right := Button{text: "Sketch Right"}
+                        sketch_on_face := Button{text: "Sketch on Face"}
                         edit_sketch := Button{text: "Edit Sketch"}
-                        Sep{}
+                    }
+                    operation_bar := SecondBar{
                         extrude := Button{text: "Extrude"}
                         extrude_cut := Button{text: "Extrude Cut"}
                         revolve := Button{text: "Revolve"}
+                        Sep{}
+                        fillet := Button{text: "Fillet"}
+                        chamfer := Button{text: "Chamfer"}
+                        shell := Button{text: "Shell"}
+                        hole := Button{text: "Hole"}
                         Sep{}
                         combine_union := Button{text: "Union"}
                         combine_cut := Button{text: "Cut"}
                         combine_intersect := Button{text: "Intersect"}
                     }
                     sketch_bar := SecondBar{
+                        height: 80
                         visible: false
                         sketch_line := Button{text: "Line"}
                         sketch_rectangle := Button{text: "Rectangle"}
@@ -164,6 +176,8 @@ script_mod! {
                                 param2_row := Row{param2_label := Caption{text: ""} param2 := Field{}}
                                 param3_row := Row{visible: false param3_label := Caption{text: ""} param3 := Field{}}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
+                                suppressed := CheckBox{visible: false text: "Suppressed"}
+                                remove_feature := Button{visible: false text: "Remove Feature"}
                                 measure := Label{width: Fill text: "" draw_text.color: #x6b7280}
                                 position_heading := Heading{width: Fill text: "Position (mm)"}
                                 Row{Caption{text: "X"} pos_x := Field{}}
@@ -214,7 +228,7 @@ const SWATCHES: [[u8; 3]; 8] = [
 
 /// A built body: the engine's mesh, and the same triangles in the view's form.
 struct BuiltBody {
-    /// A primitive can keep its previous preview while resizing. Export waits for its new mesh.
+    /// A preview can stay visible during a rebuild. Picking and export require the current mesh.
     current: bool,
     mesh: Arc<Mesh>,
     view: Arc<MeshData>,
@@ -256,6 +270,9 @@ enum Command {
     Redo,
     Add(ShapeKind),
     Combine(CombineMode),
+    Finish(Finish),
+    Suppress(bool),
+    RemoveFeature,
     Tool(Tool),
     Sketch(SketchCommand),
     Duplicate,
@@ -264,6 +281,7 @@ enum Command {
     Visibility(ItemId, bool),
     Colour(ItemId, [u8; 3]),
     Pick(Option<ItemId>, bool),
+    Part(Option<PickedPart>, bool),
     Fit,
     View(StandardView),
 }
@@ -272,6 +290,7 @@ struct State {
     doc: Document,
     path: Option<PathBuf>,
     selection: Vec<ItemId>,
+    picks: Vec<PickedPart>,
     editor: Option<Editor>,
     tool: Tool,
     worker: Option<Worker>,
@@ -279,6 +298,9 @@ struct State {
     root_builds: combine::BuildList,
     nested_builds: combine::BuildList,
     nested_worker: Option<Worker>,
+    modifier_worker: Option<Worker>,
+    modifier_request: u64,
+    pending_modifier: Option<finish::PendingModifier>,
     nested_measures: HashMap<ItemId, String>,
     failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
@@ -320,6 +342,7 @@ impl State {
 
     fn clear_builds(&mut self) {
         self.bodies.clear();
+        self.picks.clear();
         self.nested_measures.clear();
         self.failures.clear();
         self.preparing_stl = None;
@@ -360,6 +383,7 @@ impl State {
     fn retain_visible_selection(&mut self) {
         self.selection
             .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
+        self.picks.retain(|p| self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
     }
 
     fn set_visible(&mut self, id: ItemId, visible: bool) -> String {
@@ -417,12 +441,16 @@ impl Default for State {
             doc: Document::new(),
             path: None,
             selection: Vec::new(),
+            picks: Vec::new(),
             editor: None,
             tool: Tool::Move,
             worker: None,
             root_builds: Default::default(),
             nested_builds: Default::default(),
             nested_worker: None,
+            modifier_worker: None,
+            modifier_request: 0,
+            pending_modifier: None,
             nested_measures: HashMap::new(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
@@ -509,6 +537,11 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
     if let Field::Outline(outline, i) = field {
         return features::edit_outline(doc, id, outline, i, text);
     }
+    if let Field::Size(index) = field {
+        if item.kind.is_modifier() {
+            return finish::edit_size(doc, id, index, text);
+        }
+    }
     let Some(value) = read_number(text) else {
         return format!("\"{text}\" is not a number");
     };
@@ -587,7 +620,8 @@ fn view_mesh(mesh: &Mesh) -> MeshData {
         edges: mesh.edges.clone(),
         min: mesh.min,
         max: mesh.max,
-        ..MeshData::default()
+        edge_of: mesh.edge_of.clone(),
+        face_of: mesh.face_of.clone(),
     }
 }
 
@@ -643,7 +677,9 @@ impl App {
             }
         }
 
-        if let Some(job) = s.next_job() {
+        if let Some(mut job) = s.next_job() {
+            // Successful modifier validation already supplied the new root's mesh.
+            job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current));
             if let Some(worker) = &s.worker {
                 worker.submit(job);
             }
@@ -652,6 +688,9 @@ impl App {
             if !job.bodies.is_empty() {
                 s.nested_worker.get_or_insert_with(build_worker).submit(job);
             }
+        }
+        if s.pending_modifier.as_ref().is_some_and(|pending| !pending.current(s)) {
+            s.pending_modifier = None;
         }
         self.show_scene(cx);
         self.refresh_sketches(cx);
@@ -668,10 +707,18 @@ impl App {
         viewport.set_selection(cx, &selected);
         viewport.set_marked(cx, &marked);
         viewport.set_tool(cx, s.tool);
+        viewport.set_part_picking(cx, s.part_picking());
+        viewport.set_picked_parts(cx, s.picks.iter().map(|p| (p.body, p.part)).collect());
     }
 
     /// Takes what the worker has finished.
     fn take_built(&mut self, cx: &mut Cx) {
+        if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
+            if let Some(message) = self.s.finish_modifier(reply) {
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
+        }
         if let Some(reply) = self.revolve_worker.as_ref().and_then(Worker::poll) {
             if let Some(message) = self.s.finish_revolve(reply) {
                 self.status(cx, &message);
@@ -700,6 +747,7 @@ impl App {
             // A worker can finish while someone is typing. Update only its read-only outputs.
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
             self.refresh_measure(cx);
+            self.refresh_pick_labels(cx);
         }
         if !failures.is_empty() {
             self.s.confirm_discard = None;
@@ -712,23 +760,34 @@ impl App {
         self.s.shown_fields.insert(field[0], text);
     }
 
+    fn refresh_pick_labels(&self, cx: &mut Cx) {
+        let s = &self.s;
+        let note = s.picked_note().unwrap_or_else(|| match s.selection.len() {
+            0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
+            1 => String::new(),
+            n => format!("{n} objects selected"),
+        });
+        self.ui.label(cx, ids!(selection_note)).set_text(cx, &note);
+        self.ui.view(cx, ids!(note_row)).set_visible(cx, !note.is_empty());
+        let hint = s.picked_hint().filter(|_| s.part_picking());
+        self.ui.label(cx, ids!(hint)).set_text(
+            cx,
+            hint.as_deref().unwrap_or("Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm"),
+        );
+    }
+
     fn refresh_panels(&mut self, cx: &mut Cx) {
         let s = &self.s;
         let sketching = s.editor.is_some();
         self.ui.view(cx, ids!(feature_bar)).set_visible(cx, !sketching);
+        self.ui.view(cx, ids!(operation_bar)).set_visible(cx, !sketching);
         self.ui.view(cx, ids!(sketch_bar)).set_visible(cx, sketching);
         // The object list.
         self.ui.object_list(cx, ids!(object_list)).set_rows(cx, s.tree_rows());
 
         // The properties of a single selected item.
         let single = if s.selection.len() == 1 { s.doc.item(s.selection[0]).cloned() } else { None };
-        let note = match s.selection.len() {
-            0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
-            1 => String::new(),
-            n => format!("{n} objects selected"),
-        };
-        self.ui.label(cx, ids!(selection_note)).set_text(cx, &note);
-        self.ui.view(cx, ids!(note_row)).set_visible(cx, !note.is_empty());
+        self.refresh_pick_labels(cx);
         self.ui.view(cx, ids!(props)).set_visible(cx, single.is_some());
         self.s.shown_fields.clear();
         self.s.props_item = single.as_ref().map(|item| item.id);
@@ -742,6 +801,13 @@ impl App {
             let params = sketch_ui::params(item, picked);
             for path in [ids!(colour_heading), ids!(colour_row)] {
                 self.ui.widget(cx, path).set_visible(cx, item.is_body());
+            }
+            let modifier = item.kind.is_modifier();
+            for path in [ids!(suppressed), ids!(remove_feature)] {
+                self.ui.widget(cx, path).set_visible(cx, modifier);
+            }
+            if modifier {
+                self.ui.check_box(cx, ids!(suppressed)).set_active(cx, item.suppressed, Animate::No);
             }
             let both = self.ui.check_box(cx, ids!(both_sides));
             self.ui
@@ -1072,6 +1138,26 @@ impl App {
             return false;
         }
         match command {
+            Command::Finish(tool) => {
+                let message = if tool == Finish::SketchOnFace {
+                    let message = self.s.sketch_on_face();
+                    if message.is_ok() {
+                        self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+                        self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
+                    }
+                    message.unwrap_or_else(|reason| reason)
+                } else {
+                    match self.s.modifier_job(tool) {
+                        Ok(job) => {
+                            self.s.modifier_worker.get_or_insert_with(build_worker).submit(job);
+                            format!("Building {tool:?}")
+                        }
+                        Err(reason) => reason,
+                    }
+                };
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
             Command::Sketch(action) => self.sketch_command(cx, action),
             Command::Discard(Discard::New) => self.new_document(cx),
             Command::Discard(Discard::Open) => self.ask_open(cx),
@@ -1085,6 +1171,16 @@ impl App {
             Command::Tool(tool) => self.set_tool(cx, tool),
             Command::Combine(mode) => {
                 let message = self.s.combine_selected(mode);
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
+            Command::Suppress(value) => {
+                let message = self.s.suppress_selected(value);
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
+            Command::RemoveFeature => {
+                let message = self.s.remove_feature();
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
@@ -1114,7 +1210,17 @@ impl App {
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
-            Command::Pick(id, additive) => self.pick(cx, id, additive),
+            Command::Pick(id, additive) => {
+                if id.is_none() {
+                    self.s.picks.clear();
+                }
+                self.pick(cx, id, additive);
+            }
+            Command::Part(hit, additive) => {
+                let message = self.s.pick_part(hit, additive);
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
             Command::Fit => {
                 self.ui.solid_viewport(cx, ids!(viewport)).fit(cx);
                 self.status(cx, "Fit to view");
@@ -1162,6 +1268,12 @@ impl MatchEvent for App {
             (ids!(sketch_front), Command::Sketch(SketchCommand::New(Plane::Xy))),
             (ids!(sketch_top), Command::Sketch(SketchCommand::New(Plane::Xz))),
             (ids!(sketch_right), Command::Sketch(SketchCommand::New(Plane::Yz))),
+            (ids!(sketch_on_face), Command::Finish(Finish::SketchOnFace)),
+            (ids!(fillet), Command::Finish(Finish::Fillet)),
+            (ids!(chamfer), Command::Finish(Finish::Chamfer)),
+            (ids!(shell), Command::Finish(Finish::Shell)),
+            (ids!(hole), Command::Finish(Finish::Hole)),
+            (ids!(remove_feature), Command::RemoveFeature),
             (ids!(edit_sketch), Command::Sketch(SketchCommand::Edit)),
             (ids!(finish_sketch), Command::Sketch(SketchCommand::Finish)),
             (ids!(sketch_line), Command::Sketch(SketchCommand::Tool(SketchTool::Line))),
@@ -1203,8 +1315,17 @@ impl MatchEvent for App {
         }
 
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
-        for action in viewport.actions(actions) {
+        let mut events = viewport.actions(actions).into_iter().peekable();
+        while let Some(action) = events.next() {
             match action {
+                // A part hit follows the legacy body hit from the same click, even on a silhouette.
+                ViewportAction::Pick { .. } if matches!(events.peek(), Some(ViewportAction::PickPart { .. })) => {}
+                ViewportAction::PickPart { body, part, point, normal, additive } if self.s.part_picking() => {
+                    self.command(cx, Command::Part(Some(PickedPart { body, part, point, normal }), additive));
+                }
+                ViewportAction::Pick { id: None, additive } if self.s.part_picking() => {
+                    self.command(cx, Command::Part(None, additive));
+                }
                 ViewportAction::Pick { id, additive } => { self.command(cx, Command::Pick(id, additive)); }
                 ViewportAction::DragBegin => self.s.drag_begin(),
                 ViewportAction::MoveBy { delta } => self.drag_move(cx, delta),
@@ -1251,6 +1372,9 @@ impl MatchEvent for App {
             }
         }
 
+        if let Some(value) = self.ui.check_box(cx, ids!(suppressed)).changed(actions) {
+            self.command(cx, Command::Suppress(value));
+        }
         if let Some(both) = self.ui.check_box(cx, ids!(both_sides)).changed(actions) {
             if let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) {
                 if let solid_model::Kind::Extrude { height, .. } = item.kind {
@@ -1524,6 +1648,75 @@ mod tests {
     }
 
     #[test]
+    fn a_viewport_click_reports_the_body_and_part_and_the_buttons_use_that_pick() {
+        use solid_engine::Engine;
+        use solid_viewport::Part;
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.set_tool(&mut cx, Tool::Select);
+        let body = app.s.doc.add(ShapeKind::Box);
+        app.document_changed(&mut cx);
+        app.s.accept_body(body, MeshEngine::new().build(&app.s.doc.solid_of(body).unwrap()));
+        app.document_changed(&mut cx);
+        let id = app.ui.solid_viewport(&cx, ids!(viewport)).widget_uid();
+        let hit = |cx: &mut Cx, app: &mut App, index, additive| {
+            let actions = cx.capture_actions(|cx| {
+                cx.widget_action(id, ViewportAction::Pick { id: None, additive });
+                cx.widget_action(
+                    id,
+                    ViewportAction::PickPart {
+                        body,
+                        part: Part::Edge(index),
+                        point: [0.; 3],
+                        normal: [0.; 3],
+                        additive,
+                    },
+                );
+            });
+            app.handle_actions(cx, &actions);
+        };
+        hit(&mut cx, &mut app, 0, false);
+        hit(&mut cx, &mut app, 1, true);
+        assert_eq!(app.s.picks.len(), 2);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Selected Box 1");
+        assert!(app.ui.label(&cx, ids!(hint)).text().starts_with("Edge of Box 1"));
+        assert!(app.ui.label(&cx, ids!(selection_note)).text().starts_with("Picked: 2 edges"));
+        let press = |cx: &mut Cx, app: &mut App, path: &[LiveId]| {
+            let id = app.ui.button(cx, path).widget_uid();
+            let actions = cx.capture_actions(|cx| cx.widget_action(id, ButtonAction::Clicked(Default::default())));
+            app.handle_actions(cx, &actions);
+        };
+        press(&mut cx, &mut app, ids!(fillet));
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while app.s.pending_modifier.is_some() {
+            assert!(std::time::Instant::now() < deadline);
+            app.take_built(&mut cx);
+            std::thread::yield_now();
+        }
+        let f = app.s.selection[0];
+        assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Radius");
+        assert!(app.ui.widget(&cx, ids!(suppressed)).visible());
+        assert!(app.ui.label(&cx, ids!(measure)).text().contains("mm3"));
+        let checkbox = app.ui.check_box(&cx, ids!(suppressed)).widget_uid();
+        let actions = cx.capture_actions(|cx| cx.widget_action(checkbox, CheckBoxAction::Change(true)));
+        app.handle_actions(&mut cx, &actions);
+        assert!(app.s.doc.item(f).unwrap().suppressed);
+        press(&mut cx, &mut app, ids!(remove_feature));
+        assert_eq!(app.s.selection, [body]);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Fillet 1 removed. Box 1 is back");
+        assert!(!app.ui.widget(&cx, ids!(remove_feature)).visible());
+        press(&mut cx, &mut app, ids!(sketch_top));
+        assert!(!app.ui.widget(&cx, ids!(operation_bar)).visible());
+        let rev = app.s.doc.revision();
+        for id in [ids!(fillet), ids!(chamfer), ids!(shell), ids!(hole), ids!(sketch_on_face)] {
+            press(&mut cx, &mut app, id);
+            assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Finish the sketch first");
+        }
+        assert_eq!(app.s.doc.revision(), rev);
+        press(&mut cx, &mut app, ids!(finish_sketch));
+        assert!(app.ui.widget(&cx, ids!(operation_bar)).visible());
+    }
+
+    #[test]
     fn toolbar_buttons_dispatch_each_operation_and_report_why_a_command_cannot_run() {
         // Instantiate the widget tree and dispatch button actions without starting an OS event loop.
         let (mut cx, mut app) = widget_tree_without_a_window();
@@ -1542,7 +1735,10 @@ mod tests {
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(feature_bar))), [
             "Box", "Cylinder", "Sphere", "Cone", "Torus", "Sketch Front", "Sketch Top", "Sketch Right",
-            "Edit Sketch", "Extrude", "Extrude Cut", "Revolve", "Union", "Cut", "Intersect",
+            "Sketch on Face", "Edit Sketch",
+        ]);
+        assert_eq!(names(app.ui.widget(&cx, ids!(operation_bar))), [
+            "Extrude", "Extrude Cut", "Revolve", "Fillet", "Chamfer", "Shell", "Hole", "Union", "Cut", "Intersect",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(sketch_bar))), [
             "Line", "Rectangle", "Circle", "Pick", "Finish Sketch",
