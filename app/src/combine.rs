@@ -315,7 +315,14 @@ impl State {
             // Input faces supply Hole coordinates even when the input is a primitive.
             .filter(|i| self.doc.parent_of(i.id).is_some()
                 && (i.shape().is_none() || self.selection.contains(&i.id) || hole_sources.contains(&i.id)))
-            .filter_map(|i| Some((i.id, self.doc.tagged_solid_of(i.id)?)))
+            .filter_map(|i| {
+                // A hidden measurement needs no new topology names. A named
+                // Hole also uses its input mesh to edit X, Y and Centre.
+                let need_names = self.doc.parent_of(i.id).and_then(|id| self.doc.item(id))
+                    .is_some_and(|p| matches!(p.kind, Kind::Hole { .. }) && !p.pick_names.is_empty());
+                let solid = if need_names { self.doc.tagged_solid_of(i.id) } else { self.doc.solid_of(i.id) };
+                Some((i.id, solid?))
+            })
             .collect();
         self.nested_builds.prepare(bodies, |id| {
             self.nested_measures.remove(&id);
@@ -596,7 +603,7 @@ mod tests {
         let ab = s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
         let root = s.doc.combine(CombineMode::Cut, &[ab, c]).unwrap();
         let job = s.nested_job().unwrap();
-        assert_eq!(job.bodies, [(ab, s.doc.tagged_solid_of(ab).unwrap())]);
+        assert_eq!(job.bodies, [(ab, s.doc.solid_of(ab).unwrap())]);
         assert_eq!(s.next_job().unwrap().bodies, [(root, s.doc.tagged_solid_of(root).unwrap())]);
         s.accept_measure(ab, MeshEngine::new().build(&job.bodies[0].1));
         let item = s.doc.item(ab).unwrap();

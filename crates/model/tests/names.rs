@@ -230,3 +230,11 @@ fn a_second_row_transports_the_named_entry_through_each_first_row_rotation() {
     let reopened = Document::from_json(&saved).unwrap();
     assert_eq!(reopened.solid_of(grid), doc.solid_of(grid));
 }
+
+#[test]
+fn requesting_names_keeps_the_flange_samples_validated_exact_body() {
+    let doc = Document::from_json(include_str!("../../../samples/flange.solid")).unwrap();
+    let root = doc.roots().into_iter().find(|item| item.name == "Union 1").unwrap();
+    let mesh = MeshEngine::new().build(&doc.tagged_solid_of(root.id).unwrap()).unwrap();
+    assert!(mesh.exact, "the flange fell back while its faces were being named");
+}
