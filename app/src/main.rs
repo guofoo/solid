@@ -224,7 +224,7 @@ script_mod! {
                         viewport := mod.widgets.SolidViewport{}
                         VLine{}
                         property_scroll := SolidView{
-                            scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true scroll_bar_y.drag_scrolling: true scroll_bar_y.auto_hide: false}
+                            scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true scroll_bar_y.drag_scrolling: true scroll_bar_y.auto_hide: false scroll_bar_y.draw_bg.color: #xb9bec6 scroll_bar_y.draw_bg.color_hover: #x9aa1ab scroll_bar_y.draw_bg.color_drag: #x8a919b}
                             width: 250 height: Fill
                             flow: Down spacing: 6
                             padding: Inset{left: 10 right: 10 top: 0 bottom: 10}
