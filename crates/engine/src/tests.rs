@@ -893,3 +893,120 @@ fn stl_does_not_export_a_placement_that_flattens_a_body_to_two_sheets() {
     assert!(err.to_string().contains("no enclosed volume"), "{err}");
     assert!(bytes.is_empty());
 }
+
+/// A single body's tessellation with independently indexed, outward-facing 10 mm cubes.
+fn stl_contact_cubes(centres: &[P3]) -> Mesh {
+    let cube = makepad_csg_mesh::mesh::make_unit_cube();
+    let mut mesh = makepad_csg_mesh::mesh::TriMesh::new();
+    for &[x, y, z] in centres {
+        let first = mesh.vertices.len() as u32;
+        mesh.vertices.extend(cube.vertices.iter().map(|p| {
+            let mut q = *p * 10.;
+            q.x += x;
+            q.y += y;
+            q.z += z;
+            q
+        }));
+        mesh.triangles
+            .extend(cube.triangles.iter().map(|tri| tri.map(|i| first + i)));
+    }
+    display_mesh(&mesh).unwrap()
+}
+
+#[test]
+fn stl_edge_contact_refuses_the_reviewers_gap_only_at_the_distant_placement() {
+    let mesh = stl_contact_cubes(&[[75000.; 3], [75010.0001, 75000., 75000.]]);
+    let mut bytes = Vec::new();
+    let err = write_stl(&[(&mesh, placement_matrix([0.; 3], [0.; 3]))], &mut bytes).unwrap_err();
+    assert!(
+        err.to_string().contains("too far from the origin for STL"),
+        "{err}"
+    );
+    assert!(bytes.is_empty());
+
+    write_stl(
+        &[(
+            &mesh,
+            placement_matrix([-75005.00005, -75000., -75000.], [0.; 3]),
+        )],
+        &mut bytes,
+    )
+    .unwrap();
+    assert_eq!(stl_count(&bytes), 24);
+    let inner_x: Vec<_> = bytes[84..]
+        .chunks_exact(50)
+        .flat_map(|record| [12, 24, 36].map(|i| stl_vector(&record[i..])[0]))
+        .filter(|x| x.abs() < 1.)
+        .collect();
+    assert!(inner_x.iter().any(|&x| x < 0.) && inner_x.iter().any(|&x| x > 0.));
+}
+
+#[test]
+fn stl_edge_contact_preserves_two_shells_already_sharing_an_edge() {
+    let mesh = stl_contact_cubes(&[[75000.; 3], [75010., 75010., 75000.]]);
+    let mut bytes = Vec::new();
+    write_stl(&[(&mesh, placement_matrix([0.; 3], [0.; 3]))], &mut bytes).unwrap();
+    assert_eq!(stl_count(&bytes), 24);
+    let mut uses = [0; 2];
+    for record in bytes[84..].chunks_exact(50) {
+        let [a, b, c] = [12, 24, 36].map(|i| stl_vector(&record[i..]));
+        for (p, q) in [(a, b), (b, c), (c, a)] {
+            if [p, q].iter().all(|v| v[..2] == [75005., 75005.]) {
+                uses[usize::from(p[2] < q[2])] += 1;
+            }
+        }
+    }
+    assert_eq!(uses, [2, 2]);
+}
+
+#[test]
+fn stl_edge_contact_reports_a_feature_too_fine_if_centring_cannot_restore_the_gap() {
+    // A genuine shared edge elsewhere cannot authorize the new contact.
+    let mesh = stl_contact_cubes(&[
+        [-40., 10., 0.],
+        [-30., 0., 0.],
+        [0.; 3],
+        [10.00000001, 0., 0.],
+    ]);
+    let mut bytes = Vec::new();
+    let err = write_stl(&[(&mesh, placement_matrix([0.; 3], [0.; 3]))], &mut bytes).unwrap_err();
+    assert!(
+        err.to_string()
+            .contains("too fine for STL to keep separate surfaces apart"),
+        "{err}"
+    );
+    assert!(bytes.is_empty());
+}
+
+#[test]
+fn stl_edge_contact_checks_separate_bodies_in_the_same_file() {
+    let cube = build(&cuboid(10., 10., 10.));
+    let first = placement_matrix([75000.; 3], [0.; 3]);
+    let export = |second, bytes: &mut Vec<u8>| {
+        write_stl(
+            &[(&cube, first), (&cube, placement_matrix(second, [0.; 3]))],
+            bytes,
+        )
+    };
+    let mut bytes = Vec::new();
+    let error = export([75010.0001, 75000., 75000.], &mut bytes).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("too far from the origin for STL"),
+        "{error}"
+    );
+    assert!(bytes.is_empty());
+    export([75010., 75010., 75000.], &mut bytes).unwrap();
+    assert_eq!(stl_count(&bytes), 24);
+}
+
+#[test]
+fn stl_edge_contact_keeps_a_local_gap_in_the_source_comparison() {
+    // Adding this placement even in f64 would hide the gap in the reference.
+    let mesh = stl_contact_cubes(&[[0.; 3], [10.0000000000001, 0., 0.]]);
+    let mut bytes = Vec::new();
+    let error = write_stl(&[(&mesh, placement_matrix([75000.; 3], [0.; 3]))], &mut bytes).unwrap_err();
+    assert!(error.to_string().contains("too far from the origin for STL"), "{error}");
+    assert!(bytes.is_empty());
+}
