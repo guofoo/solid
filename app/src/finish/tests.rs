@@ -485,3 +485,32 @@ fn hole_fields_move_the_stored_pick_on_its_face_and_refuse_a_point_outside() {
     app.s.doc.undo();
     assert_eq!(app.s.doc.items(), before);
 }
+
+#[test]
+fn centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane() {
+    let mut s = State::default();
+    let base = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(base, Shape::Box { width: 80., height: 8., depth: 30. });
+    s.doc.set_position(base, [0., 4., 0.]);
+    let mut inputs = vec![base];
+    for x in [-20., 20.] {
+        let boss = s.doc.add(ShapeKind::Cylinder);
+        s.doc.set_shape(boss, Shape::Cylinder { radius: 8., height: 12. });
+        s.doc.set_position(boss, [x, 10., 0.]);
+        inputs.push(boss);
+    }
+    let pair = s.doc.combine(CombineMode::Union, &inputs).unwrap();
+    let mesh = rebuild(&mut s, pair);
+    let hole = s.doc.hole(pair, 3., None, FacePick { point: [22., 16., 3.], normal: [0., 1., 0.] }).unwrap();
+    s.accept_measure(pair, Ok(mesh));
+    let face = s.hole_face(hole).unwrap();
+    let before = s.doc.items().to_vec();
+    // Also outside the circle but inside its rectangular extent.
+    face.place(&mut s.doc, hole, Some((0, "7.9")));
+    assert_eq!(s.doc.items(), before);
+    face.place(&mut s.doc, hole, None);
+    let Kind::Hole { at, .. } = s.doc.item(hole).unwrap().kind else { panic!() };
+    assert_eq!(at.point, [20., 16., 0.]);
+    s.doc.undo();
+    assert_eq!(s.doc.items(), before);
+}

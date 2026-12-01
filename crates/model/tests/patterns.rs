@@ -769,3 +769,19 @@ fn mirroring_a_placed_blind_hole_reflects_its_entry_and_its_normal() {
     near(probe(-2.), 72., 1e-5);
     near(probe(26.), 72. - 2. / 3. * removed, 1e-5);
 }
+
+#[test]
+fn a_circular_hole_pattern_turns_the_pick_about_the_offset_axis_of_one_flange() {
+    let mut d = Document::new();
+    let flange = d.add(ShapeKind::Cylinder);
+    d.set_shape(flange, Shape::Cylinder { radius: 30., height: 8. });
+    d.set_position(flange, [15., 4., -21.]);
+    let hole = d.hole(flange, 4., Some(3.), solid_engine::FacePick {
+        point: [18., 4., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    let ring = d.pattern(hole, PatternKind::Circular {
+        axis: Axis::Y, center: [15., 0., -21.], angle: 360., count: 6,
+    }).unwrap();
+    let original = mesh(&d, flange).volume;
+    near(original - mesh(&d, ring).volume, 6. * (original - mesh(&d, hole).volume), 1e-5);
+}
