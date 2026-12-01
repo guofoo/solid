@@ -2,6 +2,77 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.10.3: what the first by-hand sessions found (2026-12-01)
+
+The fixes for what two people tripped over when they used v0.10.1 by hand, and the sketch
+solver's relation fixes, checked on a hidden window of a release build: the README's five-minute
+tour works as written, and all ten demo scripts pass (one had an expected position brought up to
+date: the Section strip now sits under the toolbar rows).
+
+- **The app starts in Select**, not Move.
+- **A refused command in a sketch keeps what you picked and the panel as it was** (Dimension,
+  relations, Sketch Fillet), so a value typed next goes where you meant it.
+- **The sketch view stays put** after a dimension change, a relation or a drag. It is framed once,
+  when you enter the sketch; Fit frames it again.
+- **Sketch Fillets share one radius**: the first corner gets one from the shorter side, the next
+  corners reuse it. Changing a fillet's radius keeps the rectangle's size.
+- **A point dropped on the sketch's origin is held there** (a Fix you can remove; hold Alt to place
+  it free). A later dimension change leaves it there.
+- **A click on a point under a relation mark picks the point.** Order: dimension label, point,
+  curve, mark.
+- **Extrude onto a body selects the new Extrude**, so its Height is in the panel ("Union 1 made
+  from Extrude 2. Change Height on the right"). After Extrude Cut the Cut stays selected and the
+  status names the Extrude to select.
+- The active sketch tool is shown as pressed; Undo and Redo say what they undo ("Undo deletion of
+  Sketch 2"); Open says "Opened plate.solid"; a point-to-line distance is named after its point and
+  line ("Distance Point 5 to Line 4"); the length shown while drawing is the segment's.
+- The Section strip sits under the toolbar rows instead of pushing them down.
+- A Box, Cylinder or Cone standing on the ground stays on it when its Height changes.
+- Equal follows the order of your picks (the first picked keeps its size); Tangent and Equal move
+  a circle rather than resize it.
+- When an edit leaves two outlines overlapping or touching, the status and the sketch's state say
+  "Two outlines overlap: Extrude will refuse this sketch".
+- The Top view no longer draws the Y axis as a slanted line from the origin to the edge (an axis
+  seen end-on is not drawn).
+- The properties panel's scroll bar can be seen (it was drawn in nearly the panel's colour).
+- Confirmed on the window from v0.10.2: centrelines dashed, also on the sketch's axis; the `Marks`
+  check box; a selection restored by Undo of a Delete; "28 mm apart" for two parallel faces;
+  opening a file given on the command line and Save of a document with a path.
+
+`samples/` has four parts to open first: `bracket.solid` (built by hand on this build: a plate
+with rounded corners, a boss with a hole, four bolt holes from a pattern and a mirror, a fillet
+and a chamfer), `plate.solid`, `flange.solid` and `handle-and-funnel.solid`.
+
+**Known problems**
+
+- Things a person trips over:
+  - Sketch Fillet makes one radius dimension per corner: changing the radius of four rounded
+    corners means changing four values.
+  - A circle that touches a side of the outline it sits in, or another circle (Tangent), counts as
+    overlapping, and Extrude refuses the sketch. The status says so, but a SolidWorks user expects
+    it to extrude.
+  - Fillet refuses a picked face (pick its edges instead); its refusal ends with "Choose a body that
+    is not part of another", which reads oddly when the body is not part of another.
+  - A Hole goes where you click and cannot be moved afterwards; there is no way to place it at a
+    typed position.
+  - The sketch view is in perspective, so a body under the sketch does not line up with it.
+  - The world axes are drawn over bodies (the Y axis shows through a boss).
+  - Clicking a side of a rectangle says "Selected outline" although the side alone is picked.
+  - "Opening ..." and "Saving ..." are on screen too briefly to see on small files (not checked on a
+    slow disk).
+- Missing, and a SolidWorks user will look for them: one fillet feature for several sketch corners;
+  a pattern of a hole or cut (today: pattern a body, then Cut); moving a Hole after it is made; a
+  section plane that can be picked or dragged; dimension lines and arrows (a dimension is a number
+  on the sketch); measuring from a point to a face.
+- Of the v0.10.2 by-hand list, fixed here: refusals clearing the picks, the view zooming by itself,
+  the origin not holding a point, marks taking a point's click, fillets starting with different
+  radii, starting in Move, the Union without a Height after Extrude onto a body, Tangent and Equal
+  resizing circles, "Distance to line 2", the Section strip pushing the rows down, a cylinder made
+  taller leaving the ground, the slanted Y axis in Top. Still true: the sketch view in perspective.
+- Not checked on the window: the circular pattern notice for a body on the axis, Finish Sketch
+  with a chain in progress, Sweep's refusals by hand (the v0.10 demo checks one), the move handle's
+  placement, Opening and Saving on a slow disk.
+
 ## v0.10.2: a polish round (2026-12-01)
 
 Fourteen fixes to things listed as known problems in earlier entries, and to the worst thing

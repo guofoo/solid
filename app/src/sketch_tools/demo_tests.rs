@@ -50,7 +50,7 @@ fn the_v03_line_chain_and_typed_hole_keep_the_bracket_areas_and_cut_volumes_afte
             &[[0., 0.], [60., 0.], [60., 20.], [20., 20.], [20., 40.], [0., 40.], [0., 0.]],
             None
         ),
-        "Outline added: 3 horizontal, 3 vertical"
+        "Outline added: 3 horizontal, 3 vertical, 1 fixed at the origin"
     );
     assert_eq!(s.measure(s.doc.item(id).unwrap()), "1 closed outline, area 1600 mm2");
     s.finish_sketch();
@@ -82,16 +82,16 @@ fn the_v05_rectangle_and_circle_keep_their_freedom_areas_and_extruded_volumes() 
     let id = s.selection[0];
     assert_eq!(
         draw(&mut s, SketchTool::Rectangle, &[[0., 0.], [60., 40.]], None),
-        "Outline added: 2 horizontal, 2 vertical"
+        "Outline added: 2 horizontal, 2 vertical, 1 fixed at the origin"
     );
     let dof = |s: &State| s.doc.sketch_state(id).unwrap().freedom;
-    assert_eq!(dof(&s), 4);
-    let width = dimension(&mut s, &[Pick::Curve(1)]);
-    assert_eq!(dof(&s), 3);
-    let height = dimension(&mut s, &[Pick::Curve(2)]);
     assert_eq!(dof(&s), 2);
+    let width = dimension(&mut s, &[Pick::Curve(1)]);
+    assert_eq!(dof(&s), 1);
+    let height = dimension(&mut s, &[Pick::Curve(2)]);
+    assert_eq!(dof(&s), 0);
     s.select_sketch(Some(Pick::Point(1)), false);
-    s.constrain_picked(Command::Fix);
+    assert!(s.constrain_picked(Command::Fix).contains("already fixed"));
     assert_eq!(dof(&s), 0);
     draw(&mut s, SketchTool::Circle, &[[15., 15.]], Some("5"));
     assert_eq!(dof(&s), 3);

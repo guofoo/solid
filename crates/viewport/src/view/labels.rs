@@ -142,7 +142,8 @@ impl State {
         self.label_plates
             .iter()
             .rev()
-            .find(|(_, plate)| plate.contains(abs))
+            .filter(|(_, plate)| plate.contains(abs))
+            .min_by_key(|(id, _)| self.relation_predecessors.contains_key(id))
             .map(|&(id, _)| id)
     }
 }

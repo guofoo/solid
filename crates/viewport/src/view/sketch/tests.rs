@@ -411,7 +411,7 @@ fn a_primary_click_emits_only_the_topmost_label_and_respects_the_plate_edges() {
             let mut actions = vec![];
             s.pointer_up(pos, pos, false, true, &mut |a| actions.push(a));
             assert!(
-                matches!(actions.as_slice(), [ViewportAction::LabelClick {id: hit, additive: true}] if *hit == id)
+                matches!(actions.as_slice(), [ViewportAction::LabelClick {id: hit, additive: true, plane_hit}] if *hit == id && plane_hit.is_some() == sketching)
             );
         }
         assert!(s.label_at(at + dvec2(29., 0.)).is_none());
@@ -700,4 +700,16 @@ fn alt_drag_in_pick_passes_a_nearby_point_without_snapping() {
     assert!(matches!(actions.as_slice(), [ViewportAction::SketchDragBegin { index: 0 },
         ViewportAction::SketchDrag { snap: Snap::Free, point, .. }] if *point != [23., 11.]), "{actions:?}");
     assert!(matches!(s.sketch_hit(near, true).unwrap().snap, Snap::Free));
+}
+
+#[test]
+fn an_active_sketch_ignores_late_body_framing_after_its_first_layout() {
+    let mut s = viewport();
+    s.enter_sketch(planes()[0]);
+    s.fit_pending = true;
+    assert!(!s.should_frame_layout(true, true));
+    s.fit_sketch_on_layout = true;
+    assert!(s.should_frame_layout(false, false));
+    s.leave_sketch();
+    assert!(s.should_frame_layout(true, true));
 }

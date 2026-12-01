@@ -261,8 +261,8 @@ pub enum ViewportAction {
     SketchHover { point: [f64; 2], snap: Snap, reach: f64 },
     /// A primary click with the same mapping as hover. Shift at press sets `additive`.
     SketchClick { point: [f64; 2], snap: Snap, reach: f64, additive: bool },
-    /// A primary click on the topmost label plate. Shift at press sets `additive`.
-    LabelClick { id: u64, additive: bool },
+    /// A label click, with unsnapped coordinates and pick reach when a sketch plane is under the pointer.
+    LabelClick { id: u64, additive: bool, plane_hit: Option<([f64; 2], f64)> },
     /// Index in the snap-point list at press. Emitted when the drag crosses the click threshold.
     SketchDragBegin { index: usize },
     /// Current snapped plane coordinates, or the original point with `Snap::Free` on Escape.
@@ -695,6 +695,10 @@ impl SceneBody {
 }
 
 impl State {
+    fn should_frame_layout(&self, clipped: bool, bodies: bool) -> bool {
+        self.fit_sketch_on_layout || (self.sketch.is_none() && (clipped || (self.fit_pending && bodies)))
+    }
+
     fn reset_camera(&mut self, frame_bodies: bool) {
         self.leave_sketch();
         self.hover_pointer = None;
@@ -1001,7 +1005,8 @@ impl State {
         if let Drag::Pressed { primary: true, shift, .. } | Drag::SketchPressed { primary: true, shift, .. } = drag {
             if let Some(id) = self.label_at(abs).filter(|_| is_over && self.label_picking) {
                 self.pressed_part = None;
-                emit(ViewportAction::LabelClick { id, additive: shift });
+                let plane_hit = self.sketch_plane_hit(abs);
+                emit(ViewportAction::LabelClick { id, additive: shift, plane_hit });
                 return;
             }
         }
@@ -1238,7 +1243,7 @@ impl SolidViewport {
 
     pub fn standard_view(&mut self, cx: &mut Cx, view: StandardView) {
         self.state.camera.set_standard(view);
-        self.fit(cx);
+        if self.in_sketch() { self.area.redraw(cx); } else { self.fit(cx); }
     }
 
     fn draw_scene(&mut self, cx: &mut Cx2d, dpi: f64) {
@@ -1312,7 +1317,13 @@ impl SolidViewport {
             self.draw_grid.color = vec4(0.25, 0.30, 0.38, 0.22);
             self.draw_grid.draw(cx, g);
         }
+        let forward = s.camera.basis().2;
         for &(line, color) in sketch::grid_axes(s.sketch.is_some()) {
+            // A world axis seen end-on (the Y axis from Top) carries nothing, and in perspective
+            // it would be drawn as a slanted line running from the origin to the edge of the view.
+            if s.sketch.is_none() && forward[line].abs() > 0.995 {
+                continue;
+            }
             if let Some(g) = &s.axis_lines[line] {
                 let c = AXIS_COLORS[color];
                 self.draw_grid.color = vec4(c[0], c[1], c[2], 0.75);
@@ -1417,7 +1428,7 @@ impl Widget for SolidViewport {
         let clipped = self.state.shown.iter().any(|s| {
             added.contains(&s.body.id) && !s.body.wholly_inside(&self.state.camera, self.state.aspect())
         });
-        if self.state.fit_sketch_on_layout || clipped || (self.state.fit_pending && !self.state.shown.is_empty()) {
+        if self.state.should_frame_layout(clipped, !self.state.shown.is_empty()) {
             self.state.fit_sketch_on_layout = false;
             if !self.state.shown.is_empty() { self.state.fit_pending = false; }
             self.state.fit_scene(self.in_sketch());
@@ -1587,6 +1598,13 @@ impl SolidViewportRef {
     pub fn fit(&self, cx: &mut Cx) {
         if let Some(mut inner) = self.borrow_mut() {
             inner.fit(cx);
+        }
+    }
+
+    pub fn update_sketch_plane(&self, cx: &mut Cx, plane: SketchPlane) {
+        if let Some(mut inner) = self.borrow_mut() {
+            if let Some(mode) = &mut inner.state.sketch { mode.plane = plane; }
+            inner.area.redraw(cx);
         }
     }
 

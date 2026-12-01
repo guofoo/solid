@@ -45,7 +45,7 @@ fn each_command_requires_exactly_one_root_body_and_blocks_sketch_mode() {
     for (tool, name) in TOOLS.into_iter().zip(["Linear Pattern", "Circular Pattern", "Mirror"]) {
         for selection in [vec![], vec![a, b], vec![sketch], vec![input]] {
             s.selection = selection;
-            assert_eq!(s.pattern_job(tool).unwrap_err(), format!("Select one top-level body for {name}"));
+            assert_eq!(s.pattern_job(tool).unwrap_err(), format!("For {name}, select a body that is not part of another"));
             assert_eq!(s.doc.revision(), rev);
             assert!(s.pending_pattern.is_none());
         }
@@ -535,7 +535,7 @@ fn the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_co
     for (button, label) in buttons {
         assert_eq!(app.ui.button(&cx, button).text(), label);
         press(&mut cx, &mut app, button);
-        assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("Select one top-level body for {label}"));
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("For {label}, select a body that is not part of another"));
     }
     press(&mut cx, &mut app, ids!(sketch_top));
     for (button, _) in buttons {

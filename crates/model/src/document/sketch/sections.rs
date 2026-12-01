@@ -34,7 +34,7 @@ impl Document {
         if ids.iter().all(|id| roots.remove(id)) {
             Ok(())
         } else {
-            Err("Choose distinct root sketches for this feature.".into())
+            Err("Choose different sketches that are not yet used by a feature.".into())
         }
     }
     /// Carry the profile along the single unbranched path of the other sketch.

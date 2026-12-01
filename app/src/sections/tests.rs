@@ -168,9 +168,9 @@ fn sweep_rejects_missing_extra_duplicate_body_and_owned_inputs() {
     ] {
         s.selection = ids;
         let reason = if s.selection.len() == 2 {
-            "Choose distinct root sketches"
+            "Choose different sketches"
         } else {
-            "Select two root sketches"
+            "Sweep needs a profile sketch and a path sketch"
         };
         refused(&mut s, Sections::Sweep, reason);
     }
@@ -257,7 +257,7 @@ fn a_loft_refuses_coincident_tilted_empty_multiple_nested_and_repeated_sections_
     let a = circle(&mut s, Plane::Xy, 2.);
     let b = circle(&mut s, Plane::Xy, 4.);
     s.selection = vec![a];
-    refused(&mut s, Sections::Loft, "at least two");
+    refused(&mut s, Sections::Loft, "two or more sketches");
     s.selection = vec![a, b];
     refused(&mut s, Sections::Loft, "same plane");
     s.doc.set_position(b, [0., 0., 40.]);
@@ -279,9 +279,9 @@ fn a_loft_refuses_coincident_tilted_empty_multiple_nested_and_repeated_sections_
     refused(&mut s, Sections::Loft, "one closed outline");
     s.doc.extrude(a, 5.).unwrap();
     s.selection = vec![b, a];
-    refused(&mut s, Sections::Loft, "root sketches");
+    refused(&mut s, Sections::Loft, "not yet used by a feature");
     s.selection = vec![b, b];
-    refused(&mut s, Sections::Loft, "root sketches");
+    refused(&mut s, Sections::Loft, "not yet used by a feature");
 }
 
 #[test]
@@ -437,13 +437,14 @@ fn the_v010_demo_builds_the_handle_funnel_and_boss_then_a_driving_path_length_ch
     let done = d.close();
     assert_eq!(
         d.commit(&mut s.doc, path, done),
-        "Path added: 1 horizontal, 1 vertical, 2 tangent"
+        "Path added: 1 horizontal, 1 vertical, 2 tangent, 1 fixed at the origin"
     );
     d.choose(SketchTool::Pick);
     s.pick_sketch_at([30., 10.], 0.1, false);
-    s.constrain_picked(dimensions::Command::Fix);
+    assert_eq!(s.doc.sketch_state(path).unwrap().freedom, 3);
+    assert_eq!(s.constrain_picked(dimensions::Command::Fix), "Fix added. Sketch 2 has 1 degree of freedom left");
     s.pick_sketch_at([30., 20.], 0.1, false);
-    s.constrain_picked(dimensions::Command::Dimension);
+    assert_eq!(s.constrain_picked(dimensions::Command::Dimension), "Dimension added. Sketch 2 is fully constrained");
     let [dimensions::Pick::Label(length)] = s.editor.as_ref().unwrap().picked[..] else {
         panic!("expected length")
     };

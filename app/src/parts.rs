@@ -50,7 +50,7 @@ impl State {
             return Err("Wait for the body to rebuild before picking a part");
         };
         let Some(item) = self.doc.item(id).filter(|i| i.visible && self.doc.parent_of(i.id).is_none()) else {
-            return Err("Pick a visible top-level body");
+            return Err("Pick a visible body that is not part of another");
         };
         Ok((item, &body.mesh))
     }

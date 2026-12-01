@@ -542,7 +542,7 @@ CHECK="5 pocket"
 press "Chamfer 1"
 shift_click_row "Sketch 2"
 press "Extrude Cut"
-expect_status "Cut 1: select Extrude 2 in the tree and change its height to change the depth"
+expect_status "Cut 1 made from Extrude 2. Select Extrude 2 in the tree to change Height"
 expect "the object list" "Cut 1, >Chamfer 1, >>Fillet 1, >>>Extrude 1, >>>>Sketch 1, >Extrude 2, >>Sketch 2" tree
 expect_volume_near "$V_THROUGH" 3
 press "Extrude 2"

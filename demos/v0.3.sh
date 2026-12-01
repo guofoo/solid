@@ -382,10 +382,10 @@ for p in "0 0" "300 0" "300 -100" "100 -100" "100 -200" "0 -200"; do
     set -- $p
     view_click "$1" "$2"
     corners=$((corners + 1))
-    expect_status "Line 0 mm, $corners corner$([ "$corners" -eq 1 ] || printf s)"
+    expect_status "Segment 0 mm, $corners corner$([ "$corners" -eq 1 ] || printf s)"
 done
 view_click 0 0
-expect_status "Outline added: 3 horizontal, 3 vertical"
+expect_status "Outline added: 3 horizontal, 3 vertical, 1 fixed at the origin"
 expect "the sketch" "1 closed outline, area 1600 mm2" outlines
 frame l-drawn
 press "Finish Sketch"
@@ -426,7 +426,7 @@ CHECK="4 extrude cut"
 press "Extrude 1"
 shift_click_row "Sketch 2"
 press "Extrude Cut"
-expect_status "Cut 1: select Extrude 2 in the tree and change its height to change the depth"
+expect_status "Cut 1 made from Extrude 2. Select Extrude 2 in the tree to change Height"
 expect "the object list" "Cut 1, >Extrude 1, >>Sketch 1, >Extrude 2, >>Sketch 2" tree
 expect_size "60 x 10 x 40 mm"
 expect_volume "$V_CUT60"

@@ -256,6 +256,12 @@ pub(super) fn blend(
     }
     let count = chosen.iter().filter(|x| **x).count();
     if count > cad::edges::MAX_EDGES {
+        if picks.is_empty() {
+            let verb = if round { "round" } else { "bevel" };
+            return Err(BuildError::new(format!(
+                "This body has {count} sharp edges. Pick the ones to {verb}, at most {} at a time", cad::edges::MAX_EDGES
+            )));
+        }
         return Err(BuildError::new(format!(
             "Picked {count} edges. At most {} edges can be finished together.",
             cad::edges::MAX_EDGES

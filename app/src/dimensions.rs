@@ -120,6 +120,15 @@ impl State {
             picks => format!("{} sketch items selected", picks.len()),
         }
     }
+    pub fn pick_sketch_label(&mut self, label: u32, plane_hit: Option<(P2, f64)>, shift: bool) -> Result<String, &'static str> {
+        let id = self.editor.as_ref().ok_or("Edit a sketch first")?.id;
+        let constraint = features::sketch(&self.doc, id).and_then(|s| lookup(&s.constraints, label))
+            .ok_or("That dimension or relation is no longer in the sketch")?;
+        let geometry = plane_hit.filter(|_| value(constraint).is_none()).and_then(|(p, reach)| {
+            hit(&self.doc.sketch_geometry(id)?, p, reach)
+        });
+        Ok(self.select_sketch(Some(geometry.unwrap_or(Pick::Label(label))), shift))
+    }
     pub fn pick_sketch_at(&mut self, p: P2, reach: f64, shift: bool) -> String {
         let pick = self
             .editor
@@ -237,7 +246,16 @@ pub fn state_note(doc: &Document, id: ItemId) -> String {
         return String::new();
     };
     if features::sketch(doc, id).is_some_and(|sk| sk.points.is_empty()) { return "Empty sketch".into(); }
-    state_text(&doc.item(id).unwrap().name, s.freedom)
+    let state = state_text(&doc.item(id).unwrap().name, s.freedom);
+    match build_note(doc, id) {
+        Some(warning) => format!("{state}. {warning}"),
+        None => state,
+    }
+}
+/// Whether an edit has left outlines overlapping, so that Extrude would refuse the sketch.
+fn build_note(doc: &Document, id: ItemId) -> Option<String> {
+    doc.sketch_buildable(id).err()?;
+    features::extrude_warning(&doc.profile_of(id)?)
 }
 fn state_text(name: &str, n: usize) -> String {
     if n == 0 {
@@ -257,6 +275,11 @@ impl State {
         };
         let id = e.id;
         let g = self.doc.sketch_geometry(id).unwrap();
+        if let (Command::Fix, [Pick::Point(p)]) = (cmd, e.picked.as_slice()) {
+            if g.constraints.iter().any(|(_, c)| *c == Constraint::Fix(*p)) {
+                return with_state(&self.doc, id, format!("Point {p} is already fixed"));
+            }
+        }
         let result = cmd
             .constraints(&g, &e.picked)
             .and_then(|cs| self.doc.sketch_constrain_many(id, &cs));
@@ -265,7 +288,16 @@ impl State {
                 if cmd == Command::Dimension {
                     e.picked = vec![Pick::Label(ids[0])];
                 }
-                format!("{cmd:?} added")
+                let solved = self.doc.sketch_state(id).unwrap();
+                let implied = ids.iter().filter(|k| solved.redundant.contains(k)).count();
+                let note = if implied == 0 { "" } else if implied == ids.len() {
+                    " (already implied by the other relations)"
+                } else { " (some already implied by the other relations)" };
+                let state = state_text(&self.doc.item(id).unwrap().name, solved.freedom);
+                return match build_note(&self.doc, id) {
+                    Some(warning) => format!("{cmd:?} added{note}. {state}. {warning}"),
+                    None => format!("{cmd:?} added{note}. {state}"),
+                };
             }
             Err(reason) => reason,
         };
@@ -486,21 +518,32 @@ impl State {
     }
 }
 
+impl Editor {
+    pub fn remember_fillet_value(&mut self, sketch: &solid_model::Sketch) {
+        if let Some((id, last)) = &mut self.last_fillet {
+            if let Some(Constraint::Radius(_, value)) = lookup(&sketch.constraints, *id) { *last = value; }
+        }
+    }
+}
+
 impl State {
     pub fn sketch_fillet(&mut self, size: &str) -> String {
         let need = "Pick one corner where two lines of an outline meet";
         let Some(e) = self.editor.as_mut().filter(|e| e.drawing.tool == SketchTool::Pick) else { return need.into() };
         let [Pick::Point(corner)] = e.picked[..] else { return need.into() };
-        let radius = if size.trim().is_empty() {
+        e.remember_fillet_value(features::sketch(&self.doc, e.id).unwrap());
+        let radius = if !size.trim().is_empty() {
+            let Some(radius) = read_number(size) else { return "Enter a positive fillet radius in Size".into() };
+            radius
+        } else if let Some((_, last)) = e.last_fillet {
+            last
+        } else {
             let g = self.doc.sketch_geometry(e.id).unwrap();
             let shortest = g.curves.iter().filter_map(|(_, c)| match *c {
                 Curve::Line { a, b } if a == corner || b == corner => Some(length(sub(point(&g, a), point(&g, b)))),
                 _ => None,
             }).reduce(f64::min).unwrap_or(0.);
             (shortest / 5.).round().max(1.)
-        } else {
-            let Some(radius) = read_number(size) else { return "Enter a positive fillet radius in Size".into() };
-            radius
         };
         let arc = match self.doc.sketch_fillet(e.id, corner, radius) {
             Ok(arc) => arc,
@@ -509,6 +552,7 @@ impl State {
         let sk = features::sketch(&self.doc, e.id).unwrap();
         let &(k, _) = sk.constraints.iter().find(|(_, c)| matches!(c, Constraint::Radius(id, _) if *id == arc))
             .expect("sketch_fillet creates a radius dimension");
+        e.last_fillet = Some((k, radius));
         e.picked = vec![Pick::Label(k)];
         format!("Corner rounded at {} mm. Change Value to resize it", show_number(radius))
     }

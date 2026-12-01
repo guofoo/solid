@@ -1177,7 +1177,7 @@ fn assert_file_error(entries: &[(ItemId, &str)], expected: &str) {
 fn a_file_refers_only_to_inputs_that_exist() {
     assert_file_error(
         &[(1, BOX_JSON), (2, r#""combine":{"mode":"union","inputs":[1,99]}"#)],
-        "input 99 does not exist",
+        "body 99 does not exist",
     );
 }
 
@@ -1193,7 +1193,7 @@ fn a_file_cannot_use_an_input_twice() {
     );
     assert_file_error(
         &[(1, BOX_JSON), (2, r#""combine":{"mode":"union","inputs":[1,1]}"#)],
-        "lists input 1 more than once",
+        "lists item 1 more than once",
     );
 }
 
@@ -1201,7 +1201,7 @@ fn a_file_cannot_use_an_input_twice() {
 fn a_file_cannot_have_a_combination_with_fewer_than_two_inputs() {
     assert_file_error(
         &[(1, BOX_JSON), (2, r#""combine":{"mode":"intersect","inputs":[1]}"#)],
-        "needs at least two inputs",
+        "needs at least two bodies",
     );
 }
 
@@ -1282,4 +1282,40 @@ fn save_accepts_a_255_byte_document_name() {
     doc.add(ShapeKind::Box);
     doc.save(&path).unwrap();
     assert_eq!(Document::open(&path).unwrap().items(), doc.items());
+}
+
+#[test]
+fn changing_height_keeps_an_unrotated_grounded_primitive_on_the_ground_in_one_step() {
+    for (kind, index) in [(ShapeKind::Box, 1), (ShapeKind::Cylinder, 1), (ShapeKind::Cone, 2)] {
+        let mut doc = Document::new();
+        let id = doc.add(kind);
+        let original = doc.item(id).unwrap().clone();
+        let Kind::Shape(shape) = &original.kind else { unreachable!() };
+        let taller = shape.with_param(index, 70.).unwrap();
+        doc.set_shape(id, taller.clone());
+        assert_eq!(doc.item(id).unwrap().position, [0., 35., 0.]);
+        assert!(doc.undo());
+        assert_eq!(doc.item(id).unwrap(), &original);
+        for (y, rotation) in [(45., [0.; 3]), (original.position[1], [0., 15., 0.])] {
+            doc.set_position(id, [0., y, 0.]);
+            doc.set_rotation(id, rotation);
+            doc.set_shape(id, taller.clone());
+            assert_eq!(doc.item(id).unwrap().position[1], y);
+            assert!(doc.undo());
+        }
+    }
+}
+
+#[test]
+fn a_nested_cylinder_uses_world_ground_when_its_height_changes() {
+    let mut doc = Document::new();
+    let id = doc.add(ShapeKind::Cylinder);
+    let other = doc.add(ShapeKind::Box);
+    let parent = doc.combine(CombineMode::Union, &[id, other]).unwrap();
+    doc.set_position(parent, [0., 10., 0.]);
+    doc.set_position(id, [0., 10., 0.]);
+    doc.set_shape(id, Shape::Cylinder { radius: 15., height: 70. });
+    assert_eq!(doc.item(id).unwrap().position[1], 25.);
+    assert!(doc.undo());
+    assert_eq!(doc.item(id).unwrap().position[1], 10.);
 }

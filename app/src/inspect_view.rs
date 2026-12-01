@@ -109,6 +109,7 @@ impl App {
     pub(super) fn sync_view_settings(&self, cx: &mut Cx) {
         self.sync_section(cx);
         self.sync_display(cx);
+        self.sync_sketch_tools(cx);
         for (path, tool) in [
             (ids!(tool_select), Tool::Select),
             (ids!(tool_move), Tool::Move),
@@ -116,7 +117,7 @@ impl App {
         ] {
             self.ui
                 .button(cx, path)
-                .set_open_with(cx, self.s.tool == tool, Animate::No);
+                .set_open_with(cx, self.s.editor.is_none() && self.s.tool == tool, Animate::No);
         }
         self.ui
             .button(cx, ids!(tool_measure))
@@ -457,7 +458,7 @@ mod tests {
         assert!(edges.open());
         assert!(!shaded.open() && !wire.open());
         assert_ne!(colour(&edges, &mut cx), colour(&wire, &mut cx));
-        assert!(app.ui.button(&cx, ids!(tool_move)).open());
+        assert!(app.ui.button(&cx, ids!(tool_select)).open());
         app.command(&mut cx, Command::Sketch(SketchCommand::New(Plane::Xy)));
         let actions = cx.capture_actions(|cx| {
             cx.widget_action(wire.widget_uid(), ButtonAction::Clicked(Default::default()))

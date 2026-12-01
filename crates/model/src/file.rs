@@ -314,18 +314,18 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
             _ => None,
         };
         if matches!(&item.kind, Kind::Combine { inputs, .. } if inputs.len() < 2) {
-            return Err(damaged(&format!("combination {id} needs at least two inputs")));
+            return Err(damaged(&format!("combination {id} needs at least two bodies")));
         }
         for &input in inputs {
             let Some(&index) = indices.get(&input) else {
-                let (label, field) = if combination { ("combination", "input") }
+                let (label, field) = if combination { ("combination", "body") }
                     else if let Some(label) = modifier { (label, "source") }
                     else { ("feature", "sketch") };
                 return Err(damaged(&format!("{label} {id}'s {field} {input} does not exist")));
             };
             let child = &items[index];
             if combination && !child.is_body() {
-                return Err(damaged(&format!("combination {id}'s input {input} must be a body")));
+                return Err(damaged(&format!("item {input} in combination {id} must be a body")));
             }
             if let Some(label) = modifier {
                 if !child.is_body() {
@@ -336,7 +336,7 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
             }
             if !combination && modifier.is_none() {
                 let Kind::Sketch(s) = &child.kind else {
-                    return Err(damaged(&format!("feature {id}'s input {input} is not a sketch")));
+                    return Err(damaged(&format!("item {input} in feature {id} is not a sketch")));
                 };
                 if let Kind::Revolve { axis, .. } = item.kind {
                     s.check_axis(&s.profile(), axis).map_err(|e| damaged(&format!("revolve {id}: {e}")))?;
@@ -345,7 +345,7 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
             match parents.insert(input, id) {
                 Some(parent) if parent == id => {
                     let label = if combination { "combination" } else { "feature" };
-                    return Err(damaged(&format!("{label} {id} lists input {input} more than once")));
+                    return Err(damaged(&format!("{label} {id} lists item {input} more than once")));
                 }
                 Some(parent) if modifier.is_some() || items[indices[&parent]].kind.is_modifier() => {
                     return Err(damaged(&format!(
@@ -372,13 +372,13 @@ fn validate_depth<'a>(items: &'a [Item], indices: &HashMap<ItemId, usize>, roots
     let mut visited = 0;
     while let Some((item, depth)) = pending.pop() {
         if depth > MAX_FEATURE_DEPTH {
-            return Err(damaged(&format!("feature history exceeds the limit of {MAX_FEATURE_DEPTH} nested inputs")));
+            return Err(damaged(&format!("feature history exceeds the limit of {MAX_FEATURE_DEPTH} nested items")));
         }
         visited += 1;
         pending.extend(item.input_ids().map(|id| (&items[indices[id]], depth + 1)));
     }
     if visited != items.len() {
-        return Err(damaged("the feature inputs form a cycle"));
+        return Err(damaged("the features form a cycle"));
     }
     Ok(())
 }
@@ -457,9 +457,9 @@ fn read_combine(entry: &Value) -> Result<Kind, String> {
         .ok_or_else(|| format!("has an unknown combination mode (\"{tag}\")"))?;
     let inputs = entry.get("inputs")
         .and_then(Value::as_arr)
-        .ok_or("has a combination without a list of inputs")?
+        .ok_or("has a combination without a list of bodies")?
         .iter()
-        .map(|input| input.as_u64().ok_or("has a combination input that is not a whole number, zero or more"))
+        .map(|input| input.as_u64().ok_or("has a combination whose body number is not a whole number, zero or more"))
         .collect::<Result<Vec<_>, _>>()?;
     Ok(Kind::Combine { mode, inputs })
 }
@@ -621,7 +621,7 @@ mod tests {
             items.push(next);
         }
         let mut too_deep = Document::with_items(items, 1);
-        assert!(Document::from_json(&too_deep.to_json()).err().unwrap().contains("2048 nested inputs"));
+        assert!(Document::from_json(&too_deep.to_json()).err().unwrap().contains("2048 nested items"));
         // Each new modifier also counts as one link, even when suppressed.
         let (last, ancestors) = too_deep.items.split_last_mut().unwrap();
         last.kind = Kind::Mirror { source: last.id - 1, plane: crate::Plane3::Yz, offset: 0., keep: true };
@@ -629,7 +629,7 @@ mod tests {
         previous.kind = Kind::Pattern { source: previous.id - 1, pattern: crate::PatternKind::Linear {
             axis: crate::Axis::X, spacing: 2., count: 3,
         } };
-        assert!(Document::from_json(&too_deep.to_json()).err().unwrap().contains("2048 nested inputs"));
+        assert!(Document::from_json(&too_deep.to_json()).err().unwrap().contains("2048 nested items"));
         too_deep.items.pop();
         assert!(Document::from_json(&too_deep.to_json()).is_ok());
     }

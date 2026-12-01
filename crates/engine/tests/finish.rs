@@ -734,3 +734,16 @@ fn a_tall_post_does_not_make_a_lower_ledge_an_outermost_shell_face() {
     let shell = open_at(body, [10., -0.005, 0.], [0., 1., 0.]);
     assert!(MeshEngine::new().build(&shell).err().is_some_and(|e| e.message.contains("outermost")));
 }
+
+#[test]
+fn finishing_a_whole_body_with_too_many_edges_tells_the_person_what_to_pick() {
+    let solid = Solid::Extrude { plane: Plane::Xy, height: 3., both: false,
+        profile: Profile { outlines: (0..9).map(|i| Outline::Rect {
+            center: [10. * f64::from(i), 0.], size: [5., 5.]
+        }).collect() } };
+    for (feature, verb) in [(fillet(solid.clone(), 1., vec![]), "round"),
+        (Solid::Chamfer { solid: Box::new(solid.clone()), size: 1., edges: vec![] }, "bevel")] {
+        let error = MeshEngine::new().build(&feature).unwrap_err();
+        assert_eq!(error.message, format!("This body has 108 sharp edges. Pick the ones to {verb}, at most 96 at a time"));
+    }
+}

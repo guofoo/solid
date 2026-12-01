@@ -32,6 +32,7 @@ pub struct Editor {
     pub face_snaps: Vec<solid_engine::P2>,
     pub picked: Vec<dimensions::Pick>,
     pub drag: Option<dimensions::Drag>,
+    pub last_fillet: Option<(u32, f64)>,
 }
 
 impl Editor {
@@ -129,6 +130,7 @@ impl State {
             face_snaps,
             picked: vec![],
             drag: None,
+            last_fillet: None,
         });
         status
     }
@@ -260,11 +262,17 @@ impl State {
         if self.doc.revision() != revision || self.editor.is_some() ||
             !(self.selection == [base, profile] || self.selection == [profile, base]) { return None; }
         let (below, built) = reply.bodies.into_iter().next()?;
-        if below == u64::MAX { return Some(built.err()?.message); }
+        let mesh = match built { Ok(mesh) => mesh, Err(error) => return Some(error.message) };
         let (result, tool) = self.combine_extrusion(profile, base, CombineMode::Cut, if below == 1 { -10. } else { 10. });
-        if let Some(reason) = self.accept_body(result, built) { return Some(reason); }
-        Some(format!("{}: select {} in the tree and change its height to change the depth",
-            self.doc.item(result)?.name, self.doc.item(tool)?.name))
+        self.accept_body(result, Ok(mesh));
+        Some(self.extrusion_height_note(result, tool))
+    }
+
+    fn extrusion_height_note(&self, result: ItemId, tool: ItemId) -> String {
+        let name = &self.doc.item(tool).unwrap().name;
+        let next = if self.selection == [tool] { "Change Height on the right".into() }
+            else { format!("Select {name} in the tree to change Height") };
+        format!("{} made from {name}. {next}", self.doc.item(result).unwrap().name)
     }
 
     fn combine_extrusion(&mut self, profile: ItemId, base: ItemId, mode: CombineMode, height: f64) -> (ItemId, ItemId) {
@@ -272,7 +280,7 @@ impl State {
         let tool = self.doc.extrude(profile, height).expect("validated root sketch");
         let result = self.doc.combine(mode, &[base, tool]).expect("validated root bodies");
         self.doc.end_group();
-        self.selection = vec![result];
+        self.selection = vec![if mode == CombineMode::Union { tool } else { result }];
         (result, tool)
     }
 
@@ -300,9 +308,9 @@ impl State {
         }
         if feature == Feature::Cut || (feature == Feature::Extrude && self.selection.len() == 2) {
             let needs = if feature == Feature::Cut {
-                "Select one nonempty root sketch and one top-level body for Extrude Cut"
+                "For Extrude Cut, select an unused sketch with a closed outline and a body that is not part of another"
             } else {
-                "Select one nonempty root sketch and one top-level body for Extrude"
+                "For Extrude, select an unused sketch with a closed outline and a body that is not part of another"
             };
             let &[a, b] = self.selection.as_slice() else {
                 return needs.into();
@@ -317,14 +325,14 @@ impl State {
             if let Err(reason) = self.doc.check_feature_inputs(&[base]) { return reason; }
             if self.doc.remaining_item_ids() < 2 { return "There are not enough item ids for this edit".into(); }
             if feature == Feature::Cut { return self.start_cut(profile, base); }
-            let (result, _) = self.combine_extrusion(profile, base, CombineMode::Union, 10.);
-            return format!("Created {}", self.doc.item(result).unwrap().name);
+            let (result, tool) = self.combine_extrusion(profile, base, CombineMode::Union, 10.);
+            return self.extrusion_height_note(result, tool);
         }
         let &[id] = self.selection.as_slice() else {
-            return "Select one nonempty root sketch".into();
+            return "Select an unused sketch with a closed outline".into();
         };
         let Some(result) = self.doc.extrude(id, 10.) else {
-            return "Select one nonempty root sketch".into();
+            return "Select an unused sketch with a closed outline".into();
         };
         self.selection = vec![result];
         self.added.push(result);
@@ -334,7 +342,7 @@ impl State {
     // Validate the turn on a worker before recording any undo step. A reply belongs
     // only to that revision, selected sketch and editing mode.
     pub fn revolve_job(&self) -> Result<Job, String> {
-        let need = "Select one nonempty root sketch to revolve".to_string();
+        let need = "To revolve, select an unused sketch with a closed outline".to_string();
         let &[id] = self.selection.as_slice() else {
             return Err(need);
         };

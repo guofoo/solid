@@ -320,7 +320,7 @@ impl Drawing {
                 let count = self.corners.len();
                 let noun = if count == 1 { "corner" } else { "corners" };
                 let length = n(distance(*self.corners.last().unwrap(), p));
-                format!("{:?} {length} mm, {count} {noun}", self.tool)
+                format!("Segment {length} mm, {count} {noun}")
             }
             SketchTool::Centreline => format!("Centreline {} mm", n(distance(a, p))),
             SketchTool::Slot => match self.corners.get(1) {
@@ -504,9 +504,9 @@ mod tests {
     fn line_status_uses_singular_for_the_first_corner() {
         let mut d = Drawing::default();
         d.click([1., 2.], 1.);
-        assert_eq!(d.status(), "Line 0 mm, 1 corner");
+        assert_eq!(d.status(), "Segment 0 mm, 1 corner");
         d.click([4., 6.], 1.);
-        assert_eq!(d.status(), "Line 0 mm, 2 corners");
+        assert_eq!(d.status(), "Segment 0 mm, 2 corners");
     }
     #[test]
     fn a_line_closes_on_return_or_its_first_corner_and_backspace_retracts_one_corner() {
@@ -520,7 +520,7 @@ mod tests {
             d.backspace();
             d.click([5., 5.], 1.);
             d.hover([8., 9.]);
-            assert_eq!(d.status(), "Line 5 mm, 3 corners");
+            assert_eq!(d.status(), "Segment 5 mm, 3 corners");
             let e = if by_click { d.click([0., 0.], 1.) } else { d.close() };
             assert_eq!(
                 e,
@@ -703,7 +703,7 @@ mod arc_tests {
         assert_eq!(d.status(), "Arc radius 12.5 mm");
         assert!(d.preview().outlines.len() > 2);
         assert_eq!(d.click([12.5, 12.5], 1.), Effect::Preview);
-        assert!(d.status().starts_with("Line"));
+        assert!(d.status().starts_with("Segment"));
         assert_eq!(d.close(), Effect::Add(Outline::Path { start: [0., 0.],
             segments: vec![Segment::Arc { through: [12.5, 12.5], to: [25., 0.] }] }));
     }

@@ -135,16 +135,6 @@ script_mod! {
                         display_shaded := ModeButton{text: "Shaded"}
                         display_wireframe := ModeButton{text: "Wireframe"}
                     }
-                    section_bar := SecondBar{
-                        visible: false
-                        spacing: 6
-                        Label{text: "Section Plane"}
-                        section_plane := TextInput{width: 80}
-                        Label{text: "Section Offset"}
-                        section_offset := TextInput{width: 90}
-                        Label{text: "mm"}
-                        section_flip := CheckBox{text: "Flip"}
-                    }
                     feature_bar := SecondBar{
                         add_box := Button{text: "Box"}
                         add_cylinder := Button{text: "Cylinder"}
@@ -179,14 +169,14 @@ script_mod! {
                     }
                     sketch_bar := SecondBar{
                         visible: false
-                        sketch_line := Button{text: "Line"}
-                        sketch_rectangle := Button{text: "Rectangle"}
-                        sketch_circle := Button{text: "Circle"}
-                        sketch_arc := Button{text: "Arc"}
-                        sketch_centreline := Button{text: "Centreline"}
-                        sketch_slot := Button{text: "Slot"}
-                        sketch_path := Button{text: "Path"}
-                        sketch_pick := Button{text: "Pick"}
+                        sketch_line := ModeButton{text: "Line"}
+                        sketch_rectangle := ModeButton{text: "Rectangle"}
+                        sketch_circle := ModeButton{text: "Circle"}
+                        sketch_arc := ModeButton{text: "Arc"}
+                        sketch_centreline := ModeButton{text: "Centreline"}
+                        sketch_slot := ModeButton{text: "Slot"}
+                        sketch_path := ModeButton{text: "Path"}
+                        sketch_pick := ModeButton{text: "Pick"}
                         Label{text: "Size"}
                         sketch_size := TextInput{width: 110 empty_text: "40 20 or 12.5"}
                         finish_sketch := Button{text: "Finish Sketch"}
@@ -204,6 +194,16 @@ script_mod! {
                         sketch_fix := Button{text: "Fix"}
                         sketch_dimension := Button{text: "Dimension"}
                         sketch_fillet := Button{text: "Sketch Fillet"}
+                    }
+                    section_bar := SecondBar{
+                        visible: false
+                        spacing: 6
+                        Label{text: "Section Plane"}
+                        section_plane := TextInput{width: 80}
+                        Label{text: "Section Offset"}
+                        section_offset := TextInput{width: 90}
+                        Label{text: "mm"}
+                        section_flip := CheckBox{text: "Flip"}
                     }
                     Line{}
                     View{
@@ -224,7 +224,7 @@ script_mod! {
                         viewport := mod.widgets.SolidViewport{}
                         VLine{}
                         property_scroll := SolidView{
-                            scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true scroll_bar_y.drag_scrolling: true scroll_bar_y.auto_hide: false}
+                            scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true scroll_bar_y.drag_scrolling: true scroll_bar_y.auto_hide: false scroll_bar_y.draw_bg.color: #xb9bec6 scroll_bar_y.draw_bg.color_hover: #x9aa1ab scroll_bar_y.draw_bg.color_drag: #x8a919b}
                             width: 250 height: Fill
                             flow: Down spacing: 6
                             padding: Inset{left: 10 right: 10 top: 0 bottom: 10}
@@ -493,7 +493,7 @@ impl State {
 
     fn set_visible(&mut self, id: ItemId, visible: bool) -> String {
         if self.doc.parent_of(id).is_some() {
-            return "Inputs share the visibility of their root".into();
+            return "Show or hide the whole body in the list".into();
         }
         self.doc.set_visible(id, visible);
         self.retain_visible_selection();
@@ -564,7 +564,7 @@ impl Default for State {
             picks: Vec::new(),
             editor: None,
             show_marks: true,
-            tool: Tool::Move,
+            tool: Tool::Select,
             section: Default::default(),
             display: Default::default(),
             measurement: Default::default(),
@@ -609,7 +609,7 @@ pub struct App {
     #[rust]
     committed_sketches: Vec<solid_viewport::SceneSketch>,
     #[rust]
-    sketch_frame: Option<solid_viewport::SketchPlane>,
+    sketch_frame: Option<(ItemId, solid_viewport::SketchPlane)>,
     #[rust]
     waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
 }
@@ -843,6 +843,7 @@ impl App {
         if let Some(e) = &mut s.editor {
             if let Some(sk) = features::sketch(&s.doc, e.id).filter(|_| s.selection == [e.id]) {
                 e.picked.retain(|pick| pick.exists(sk));
+                e.remember_fillet_value(sk);
             } else {
                 s.editor = None;
             }
@@ -1158,16 +1159,20 @@ impl App {
     }
 
     fn undo(&mut self, cx: &mut Cx) {
+        let note = self.s.doc.undo_description();
         let done = self.s.doc.undo();
         if done { self.s.selection = self.s.doc.history_selection().to_vec(); }
-        self.status(cx, if done { "Undo" } else { "Nothing to undo" });
+        let message = if done { note.map_or_else(|| "Undo".into(), |what| format!("Undo {what}")) } else { "Nothing to undo".into() };
+        self.status(cx, &message);
         self.document_changed(cx);
     }
 
     fn redo(&mut self, cx: &mut Cx) {
+        let note = self.s.doc.redo_description();
         let done = self.s.doc.redo();
         if done { self.s.selection = self.s.doc.history_selection().to_vec(); }
-        self.status(cx, if done { "Redo" } else { "Nothing to redo" });
+        let message = if done { note.map_or_else(|| "Redo".into(), |what| format!("Redo {what}")) } else { "Nothing to redo".into() };
+        self.status(cx, &message);
         self.document_changed(cx);
     }
 
@@ -1393,7 +1398,7 @@ impl App {
             Ok(FileResult::Opened(doc)) => {
                 self.s.doc = doc;
                 self.s.selection.clear();
-                let mut message = format!("Opened {}", path.display());
+                let mut message = format!("Opened {}", path.file_name().unwrap_or(path.as_os_str()).to_string_lossy());
                 for note in self.s.doc.open_notes() {
                     message.push_str(". ");
                     message.push_str(note);
@@ -1730,7 +1735,7 @@ impl MatchEvent for App {
                 }
             });
             if let Some((id, shift)) = clicked {
-                self.pick_label(cx, id, shift);
+                self.pick_label(cx, id, shift, None);
             }
         }
 
@@ -1784,7 +1789,7 @@ impl MatchEvent for App {
                     }
                 }
                 ViewportAction::SketchHover { point, .. } => self.hover_sketch(cx, point),
-                ViewportAction::LabelClick { id, additive } => self.pick_label(cx, id, additive),
+                ViewportAction::LabelClick { id, additive, plane_hit } => self.pick_label(cx, id, additive, plane_hit),
                 ViewportAction::SketchDragBegin { index } => self.s.begin_point_drag(index),
                 ViewportAction::SketchDrag { point, .. } => {
                     if let Some(message) = self.s.preview_point_drag(point) {
@@ -2249,7 +2254,9 @@ mod tests {
         std::fs::write(&path, doc.to_json().replace(r#""value": 5.0"#, r#""value": 10.0"#)).unwrap();
         app.open_from(&mut cx, path.clone());
         wait_for_file(&mut cx, &mut app);
-        assert!(app.ui.label(&cx, ids!(status)).text().contains("Sketch 1 was adjusted to meet its dimensions"));
+        let message = app.ui.label(&cx, ids!(status)).text();
+        assert!(message.starts_with(&format!("Opened {}. ", path.file_name().unwrap().to_string_lossy())), "{message}");
+        assert!(message.contains("Sketch 1 was adjusted to meet its dimensions"));
         assert!(app.s.doc.is_modified());
         app.save_to(&mut cx, path.clone());
         wait_for_file(&mut cx, &mut app);
@@ -3046,7 +3053,7 @@ fn alt_return_in_the_size_field_completes_a_free_rectangle() {
     app.size_action(&mut cx, &actions);
     let geometry = app.s.doc.sketch_geometry(id).unwrap();
     assert_eq!(geometry.curves.len(), 4);
-    assert!(geometry.constraints.is_empty());
+    assert_eq!(geometry.constraints, [(1, solid_engine::Constraint::Fix(1))]);
 }
 
 #[cfg(test)]
@@ -3071,4 +3078,43 @@ fn file_dialog_replies_respect_the_rendered_name_field() {
     app.handle_actions(&mut cx, &[Box::new(FileDialogAction::FileSelected { id: id!(dialog), paths: vec![path] })]);
     assert_eq!(app.s.doc.item(id).unwrap().name, "After save");
     assert_eq!(app.s.confirm_discard, Some(Discard::Open));
+}
+
+#[cfg(test)]
+#[test]
+fn a_new_session_is_ready_to_pick_a_face() {
+    let s = State::default();
+    assert_eq!(s.tool, Tool::Select);
+    assert!(s.part_picking());
+}
+
+#[cfg(test)]
+#[test]
+fn the_section_strip_follows_both_sets_of_toolbar_rows() {
+    let (cx, app) = tests::widget_tree_without_a_window();
+    let mut rows = Vec::new();
+    let body = app.ui.widget(&cx, ids!(body));
+    body.children(&mut |id, _| {
+        if [id!(feature_bar), id!(operation_bar), id!(sketch_bar), id!(relation_bar), id!(section_bar)].contains(&id) {
+            rows.push(id);
+        }
+    });
+    assert_eq!(rows, [id!(feature_bar), id!(operation_bar), id!(sketch_bar), id!(relation_bar), id!(section_bar)]);
+}
+
+#[cfg(test)]
+#[test]
+fn undo_and_redo_name_creation_edit_and_deletion() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    app.add(&mut cx, ShapeKind::Box);
+    let id = app.s.selection[0];
+    app.s.doc.set_position(id, [42., 10., 0.]);
+    app.document_changed(&mut cx);
+    app.command(&mut cx, Command::Delete);
+    for (cmd, note) in [(Command::Undo, "Undo deletion of Box 1"), (Command::Undo, "Undo edit to Box 1"),
+        (Command::Undo, "Undo creation of Box 1"), (Command::Redo, "Redo creation of Box 1"),
+        (Command::Redo, "Redo edit to Box 1"), (Command::Redo, "Redo deletion of Box 1")] {
+        app.command(&mut cx, cmd);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), note);
+    }
 }

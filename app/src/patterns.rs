@@ -160,7 +160,7 @@ impl State {
     fn pattern_job(&mut self, tool: PatternTool) -> Result<Job, String> {
         self.pending_pattern = None;
         self.pending_modifier = None;
-        let need = || format!("Select one top-level body for {}", tool.label());
+        let need = || format!("For {}, select a body that is not part of another", tool.label());
         let [body] = self.selection[..] else { return Err(need()) };
         let item = self
             .doc
