@@ -164,7 +164,14 @@ impl Sketch {
         };
         let held: Vec<_> = self.points.iter().map(|&(p, _)| p).filter(|p| !moving.contains(p)).collect();
         if linked.len() > 1 {
-            return self.solve_with(false, |g| g.solve_edit_holding(first[2], &held, radius));
+            // Prefer leaving other points still. An attached endpoint may need to
+            // follow an Equal arc too. Keep the tangent guides for either solve.
+            let mut trial = self.clone();
+            if let Ok(profile) = trial.solve_with(false, |g| g.solve_edit_holding(first[2], &held, radius)) {
+                *self = trial;
+                return Ok(profile);
+            }
+            return self.solve_with(false, |g| g.solve_edit_holding(first[2], &[], radius));
         }
         if let Some(SketchEdit::Relations(added)) = edit {
             if let Some((trial, profile)) = self.try_relation_sizes(added, first[2], &held) {

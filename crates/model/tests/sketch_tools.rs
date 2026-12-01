@@ -967,3 +967,19 @@ fn a_shared_radius_resizes_an_equal_free_arc_along_with_the_rounded_corners() {
         }
     }
 }
+
+#[test]
+fn an_equal_arc_can_take_its_coincident_endpoint_along_on_a_shared_radius_edit() {
+    let (mut doc, sketch, driver_arc, driver) = rounded_rectangle();
+    let arc = doc.sketch_add_curve(sketch, LooseCurve::Arc {
+        center: At([50., 0.]), start: At([52., 0.]), end: At([50., 2.]), clockwise: false,
+    }).unwrap();
+    let line = doc.sketch_add_curve(sketch, line([52., 0.], [57., 0.])).unwrap();
+    let Curve::Arc { center, start, .. } = curve(&doc, sketch, arc) else { unreachable!() };
+    let Curve::Line { a, .. } = curve(&doc, sketch, line) else { unreachable!() };
+    doc.sketch_constrain_many(sketch, &[Fix(center), Coincident(a, start), Equal(driver_arc, arc)]).unwrap();
+    doc.sketch_set_dimension(sketch, driver, 3.).unwrap();
+    let c = point(&doc, sketch, center);
+    let p = point(&doc, sketch, a);
+    near((c[0] - p[0]).hypot(c[1] - p[1]), 3., 1e-6);
+}
