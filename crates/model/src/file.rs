@@ -3,7 +3,7 @@
 //! ```json
 //! {
 //!   "format": "solid-document",
-//!   "version": 11,
+//!   "version": 13,
 //!   "units": "mm",
 //!   "next_id": 2,
 //!   "items": [
@@ -30,7 +30,7 @@
 //! its exact through clicks and its explicitly drawn closing line. Version 8 measures a shared
 //! corner angle between outgoing rays. Earlier directed angle values are converted on read.
 //! Version 9 adds sweep, ordered loft sections, and a draft angle on extrusions.
-//! Version 11 stores optional names alongside the body-local finishing picks.
+//! Version 13 stores optional names alongside the body-local finishing picks.
 //! Version 10 stores whole_body on patterns and mirrors. Older repeats always copy the part.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
@@ -124,7 +124,7 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 11;
+const VERSION: u64 = 13;
 const UNITS: &str = "mm";
 pub(crate) const MAX_FEATURE_DEPTH: usize = 2048;
 
@@ -138,7 +138,8 @@ impl Document {
 
     /// The document as the text of a file.
     pub fn to_json(&self) -> String {
-        let mut out = format!("{{\n  \"format\": {},\n  \"version\": {VERSION},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
+        let version = if self.items().iter().any(|i| i.pick_names.iter().any(Option::is_some)) { VERSION } else { 10 };
+        let mut out = format!("{{\n  \"format\": {},\n  \"version\": {version},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
         if self.next_outline_id > Self::largest_outline_id(&self.items).saturating_add(1) {
             let _ = writeln!(out, "  \"next_outline_id\": {},", self.next_outline_id);
         }

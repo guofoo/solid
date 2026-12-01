@@ -85,7 +85,7 @@ class Window:
         assert (out/(label+'.png')).stat().st_size>1000
     def save(self,file):
         self.press('Save')
-        return wait(lambda:json.loads(file.read_text()),lambda d:d['version']==11 and any('pick_names' in i for i in d['items']),'saved names')
+        return wait(lambda:json.loads(file.read_text()),lambda d:d['version']==13 and any('pick_names' in i for i in d['items']),'saved names')
 
 @contextlib.contextmanager
 def opened(file):

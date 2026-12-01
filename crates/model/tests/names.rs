@@ -13,7 +13,7 @@ fn a_saved_named_edge_reopens_and_its_duplicate_belongs_to_the_copy() {
     let finish = d.fillet(plate, 1., vec![edge]).unwrap();
     d.set_pick_names(finish, vec![Some(name)]);
     let file = d.to_json();
-    assert!(file.contains("\"version\": 11") && file.contains("\"pick_names\""));
+    assert!(file.contains("\"version\": 13") && file.contains("\"pick_names\""));
     let mut opened = Document::from_json(&file).unwrap();
     assert_eq!(opened.items(), d.items());
     let copy = opened.duplicate(&[finish])[0];

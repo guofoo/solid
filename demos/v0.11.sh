@@ -444,7 +444,7 @@ python3 - "$OUT/plate.solid" "$OUT/older.solid" <<'PY' || fail "writing the olde
 import json, sys
 with open(sys.argv[1]) as f:
     d = json.load(f)
-assert d['version'] == 11
+assert d['version'] == 13
 d['version'] = 9
 p = next(i['pattern'] for i in d['items'] if 'pattern' in i)
 del p['whole_body']

@@ -1,4 +1,4 @@
-//! File version 11. Persist document IDs and generating roles, never kernel indices.
+//! File version 13. Persist document IDs and generating roles, never kernel indices.
 use super::{quoted, Kind, Value};
 use solid_engine::{PickName, SurfaceName};
 
@@ -87,7 +87,7 @@ pub(super) fn read(
     kind: &Kind,
     version: u64,
 ) -> Result<Vec<Option<PickName>>, String> {
-    let Some(value) = item.get("pick_names").filter(|_| version >= 11) else {
+    let Some(value) = item.get("pick_names").filter(|_| version >= super::VERSION) else {
         return Ok(vec![]);
     };
     let bad = || "has invalid named picks".to_string();

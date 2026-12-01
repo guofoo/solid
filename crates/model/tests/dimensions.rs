@@ -208,7 +208,7 @@ fn every_constraint_kind_round_trips_with_its_ids_values_and_geometry() {
         d.sketch_constrain(s, c).unwrap();
     }
     let f = d.to_json();
-    assert!(f.contains(r#""version": 11"#));
+    assert!(f.contains(r#""version": 10"#));
     let opened = Document::from_json(&f).unwrap();
     assert_eq!(opened.items(), d.items());
     assert_eq!(opened.to_json(), f);

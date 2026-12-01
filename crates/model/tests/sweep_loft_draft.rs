@@ -418,7 +418,7 @@ fn opening_checks_every_input_and_old_versions_keep_zero_draft() {
     let e = d.extrude(p, 10.).unwrap();
     let legacy = d
         .to_json()
-        .replace(r#""version": 11"#, r#""version": 8"#)
+        .replace(r#""version": 10"#, r#""version": 8"#)
         .replace(r#", "draft": 0.0"#, "");
     assert_eq!(Document::from_json(&legacy).unwrap().items(), d.items());
     assert_eq!(d.volume_of(e), Some(640.));

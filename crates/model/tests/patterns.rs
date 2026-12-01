@@ -497,7 +497,7 @@ fn both_pattern_kinds_and_mirror_round_trip_with_their_properties() {
     doc.set_suppressed(row, true);
     doc.set_suppressed(mirror, true);
     let json = doc.to_json();
-    assert!(json.contains(r#""version": 11"#));
+    assert!(json.contains(r#""version": 10"#));
     let opened = Document::from_json(&json).unwrap();
     assert_eq!(opened.items(), doc.items());
     assert_eq!(opened.to_json(), json);
@@ -707,7 +707,7 @@ fn switching_a_boolean_repeat_keeps_placement_history_and_all_tools() {
             }
             let file = d.to_json();
             assert_eq!(Document::from_json(&file).unwrap().items(), d.items());
-            let old = file.replace(r#""version": 11"#, r#""version": 9"#).replace(r#""whole_body": false, "#, "");
+            let old = file.replace(r#""version": 10"#, r#""version": 9"#).replace(r#""whole_body": false, "#, "");
             let opened = Document::from_json(&old).unwrap();
             assert_eq!(opened.item(id).unwrap().kind.whole_body(), Some(true));
             d.set_whole_body(id, true);
