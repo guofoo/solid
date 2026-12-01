@@ -249,6 +249,7 @@ script_mod! {
                                 param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
+                                centre_hole := Button{visible: false text: "Centre"}
                                 whole_body := CheckBox{visible: false text: "Whole body"}
                                 keep_original := CheckBox{visible: false text: "Keep Original"}
                                 suppressed := CheckBox{visible: false text: "Suppressed"}
@@ -414,6 +415,8 @@ struct State {
     section_worker: Option<Worker>,
     section_request: u64,
     pending_sections: Option<sections::Pending>,
+    hole_inputs: HashMap<ItemId, Arc<Mesh>>,
+    shown_hole_face: Option<finish::HoleFace>,
     nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
     failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
@@ -461,6 +464,8 @@ impl State {
         self.clear_measurement();
         self.section = Default::default();
         self.nested_measures.clear();
+        self.hole_inputs.clear();
+        self.shown_hole_face = None;
         self.failures.clear();
         self.preparing_stl = None;
         self.root_builds.submitted = None;
@@ -607,6 +612,8 @@ impl Default for State {
             section_worker: None,
             section_request: 0,
             pending_sections: None,
+            hole_inputs: HashMap::new(),
+            shown_hole_face: None,
             nested_measures: HashMap::new(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
@@ -789,6 +796,18 @@ impl FieldExit {
         !matches!(self, Self::Blur(_))
     }
 
+    fn finish_on_face(self, doc: &mut Document, id: ItemId, field: Field, shown: &str, face: Option<&finish::HoleFace>) -> Option<String> {
+        if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
+            if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
+                return (shown != text).then(|| match face {
+                    Some(face) => face.place(doc, id, Some((i - 2, text))),
+                    None => "The picked face is unavailable".into(),
+                });
+            }
+        }
+        self.finish(doc, id, field, shown)
+    }
+
     fn finish(self, doc: &mut Document, id: ItemId, field: Field, shown: &str) -> Option<String> {
         match self {
             Self::Escape => Some("Edit cancelled".into()),
@@ -936,7 +955,7 @@ impl App {
         let revision = self.s.doc.revision();
         for &(key, field, ref shown) in &self.s.shown_fields {
             let text = self.ui.text_input(cx, &[key]).text();
-            if let Some(message) = commit_field(&mut self.s.doc, id, field, shown, &text) {
+            if let Some(message) = FieldExit::Blur(text).finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
                 let changed = revision != self.s.doc.revision();
                 if changed { self.document_changed(cx); } else { self.status(cx, &message); }
                 return Some(changed);
@@ -1017,6 +1036,21 @@ impl App {
             }
         }
         if changed {
+            if self.s.shown_hole_face.is_none() {
+                if let Some((id, face)) = self.s.props_item.and_then(|id| Some((id, self.s.hole_face(id)?))) {
+                    let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
+                    let uv = face.coordinates(at);
+                    for (key, field, shown) in &mut self.s.shown_fields {
+                        if let Field::Size(i @ 2..=3) = *field {
+                            let input = self.ui.text_input(cx, &[*key]);
+                            let value = show_number(uv[i - 2]);
+                            if input.text() == *shown { input.set_text(cx, &value); }
+                            *shown = value;
+                        }
+                    }
+                    self.s.shown_hole_face = Some(face);
+                }
+            }
             // A worker can finish while someone is typing. Update only its read-only outputs.
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
             self.refresh_measure(cx);
@@ -1076,6 +1110,7 @@ impl App {
         self.ui.view(cx, ids!(props)).set_visible(cx, single.is_some());
         self.s.shown_fields.clear();
         self.s.props_item = single.as_ref().map(|item| item.id);
+        self.s.shown_hole_face = single.as_ref().and_then(|item| self.s.hole_face(item.id));
         if let Some(item) = &single {
             self.show_field(cx, ids!(name), Field::Name, item.name.clone());
             self.ui
@@ -1088,6 +1123,12 @@ impl App {
                 panel.fields
             } else {
                 let mut params = sketch_ui::params(item, None);
+                if let solid_model::Kind::Hole { at, .. } = item.kind {
+                    let uv = self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at));
+                    for (i, label) in ["X", "Y"].into_iter().enumerate() {
+                        params.push((label, uv.map(|v| show_number(v[i])).unwrap_or_default()));
+                    }
+                }
                 if let Some(axis) = features::axis_field(&self.s.doc, &item.kind) { params.push(("Axis", axis)); }
                 params
             };
@@ -1108,6 +1149,7 @@ impl App {
             if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
+            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, matches!(item.kind, solid_model::Kind::Hole { .. }));
             let whole = item.kind.whole_body().filter(|_| self.s.doc.inputs_of(item.id)[0].kind.repeatable());
             self.ui.widget(cx, ids!(whole_body)).set_visible(cx, whole.is_some());
             if let Some(value) = whole {
@@ -1488,7 +1530,7 @@ impl App {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
                 self.s.confirm_discard = None;
             }
-            if let Some(status) = exit.finish(&mut self.s.doc, id, field, shown) {
+            if let Some(status) = exit.finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
                 message = Some(status);
             }
         }
@@ -1902,6 +1944,15 @@ impl MatchEvent for App {
                     self.status(cx, if both { "Extrude on both sides" } else { "Extrude on one side" });
                     self.document_changed(cx);
                 }
+            }
+        }
+        if clicked(&self.ui, cx, ids!(centre_hole)) {
+            if let Some(id) = self.s.props_item {
+                let message = self.s.shown_hole_face.as_ref().map_or_else(
+                    || "The picked face is unavailable".into(), |f| f.place(&mut self.s.doc, id, None));
+                self.s.confirm_discard = None;
+                self.status(cx, &message);
+                self.document_changed(cx);
             }
         }
         if let (Some(id), Some(value)) = (self.s.props_item, self.ui.check_box(cx, ids!(whole_body)).changed(actions)) {

@@ -282,5 +282,8 @@ impl State {
     }
 }
 
+mod hole_position;
+pub(super) use hole_position::HoleFace;
+
 #[cfg(test)]
 mod tests;

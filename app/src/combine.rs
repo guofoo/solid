@@ -272,18 +272,22 @@ impl State {
                 pending.extend(self.doc.inputs_of(item.id).into_iter().map(|input| (input, depth + 1)));
             }
         }
+        let hole_sources: std::collections::HashSet<_> = self.doc.items().iter().filter_map(|i| match i.kind {
+            Kind::Hole { source, .. } => Some(source), _ => None,
+        }).collect();
         let bodies = self
             .doc
             .items()
             .iter()
-            .filter(|i| !deep.contains(&i.id) || self.selection.contains(&i.id))
+            .filter(|i| !deep.contains(&i.id) || self.selection.contains(&i.id) || self.selection.iter().any(|&id| matches!(self.doc.item(id).map(|i| &i.kind), Some(Kind::Hole { source, .. }) if *source == i.id)))
             // Primitive sizes and volumes are immediate. Only the selected inputs need
             // meshes of their own for surface area and centre of mass.
-            .filter(|i| self.doc.parent_of(i.id).is_some() && (i.shape().is_none() || self.selection.contains(&i.id)))
+            .filter(|i| self.doc.parent_of(i.id).is_some() && (i.shape().is_none() || self.selection.contains(&i.id) || hole_sources.contains(&i.id)))
             .filter_map(|i| Some((i.id, self.doc.solid_of(i.id)?)))
             .collect();
         self.nested_builds.prepare(bodies, |id| {
             self.nested_measures.remove(&id);
+            self.hole_inputs.remove(&id);
             self.failures.remove(&id);
         })
     }
@@ -296,6 +300,9 @@ impl State {
         match result {
             Ok(mesh) => {
                 self.failures.remove(&id);
+                if self.doc.parent_of(id).and_then(|p| self.doc.item(p)).is_some_and(|p| matches!(p.kind, Kind::Hole { .. })) {
+                    self.hole_inputs.insert(id, mesh.clone());
+                }
                 self.nested_measures.insert(id, BodyMeasures::from_mesh(&mesh));
                 None
             }

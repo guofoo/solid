@@ -460,3 +460,28 @@ fn the_worker_validates_the_exact_solid_the_document_will_rebuild() {
         assert_eq!(s.doc.solid_of(s.selection[0]), Some(preview));
     }
 }
+
+#[test]
+fn hole_fields_move_the_stored_pick_on_its_face_and_refuse_a_point_outside() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, body, mesh) = box_scene();
+    pick_face(&mut s, body, top(&mesh), [-8., 10., -3.]);
+    let id = create(&mut s, Finish::Hole);
+    s.accept_measure(body, Ok(mesh));
+    app.s = s;
+    app.refresh_panels(&mut cx);
+    assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "-8");
+    assert_eq!(app.ui.text_input(&cx, ids!(param3)).text(), "3");
+    let before = app.s.doc.items().to_vec();
+    let set_x = |app: &mut App, cx: &mut Cx, text: &str| {
+        app.ui.text_input(cx, ids!(param2)).set_text(cx, text);
+        app.commit_fields(cx, None);
+    };
+    set_x(&mut app, &mut cx, "21");
+    assert_eq!(app.s.doc.items(), before);
+    set_x(&mut app, &mut cx, "7");
+    let Kind::Hole { at, .. } = app.s.doc.item(id).unwrap().kind else { panic!() };
+    assert_eq!(at.point, [7., 10., -3.]);
+    app.s.doc.undo();
+    assert_eq!(app.s.doc.items(), before);
+}

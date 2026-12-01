@@ -108,6 +108,12 @@ impl Document {
                 }
             })
     }
+    pub fn set_hole_pick(&mut self, id: ItemId, pick: FacePick) -> bool {
+        pick.is_valid() && self.change(id, |item| {
+            if let Kind::Hole { at, .. } = &mut item.kind { *at = pick; }
+        })
+    }
+
     pub fn set_hole(&mut self, id: ItemId, diameter: f64, depth: Option<f64>) -> bool {
         positive(diameter)
             && depth.is_none_or(positive)
