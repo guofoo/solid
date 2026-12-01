@@ -15,11 +15,31 @@ Edit a size or a sketch and the usual mesh appears first. After 200 ms of quiet,
 - Combinations containing a ball, a pointed cone or a torus, and patterns or combinations with more than eight copies or tools, use the mesh result. So do curved sweeps, square-to-circle lofts, noncircular drafts, shells on composite bodies and fillets or chamfers directly on a union.
 - A saved pick is still a point. A large edit can move a finish to a different edge. If a kernel operation loops forever, its thread can stay busy until Solid quits. The caller gives up after five seconds.
 
+## v0.13: Icons (2026-12-01)
+
+- **Find a toolbar command by its icon.** All 70 buttons have a slate-blue icon above
+  the command name in modeling and sketch mode, including the six standard views
+  and On Face in the Section strip. Select, Move, Rotate, Measure, the current
+  sketch tool, Section, On Face and the display mode light up when active.
+- **Keep the space for the model.** The command rows still take 120 points in either
+  mode. The buttons keep the same names for keyboard and accessibility tools.
+- **Move stays put at the horizon.** A drag that starts on the horizon in Front view
+  could send the selected body toward the eye. That drag now stays still.
+
+Checked on a hidden release window at 1× and 2×. 710 tests and all twelve demo scripts pass.
+The v0.12 demo now reads the first-row buttons at y=3, the top of their taller button faces.
+
+**Known problems**
+
+- At 1×, closely related icons such as Shell and Hole are easier to tell apart by
+  their labels.
+- The known problems listed under v0.10.6 still apply.
+
 ## v0.12.1: the file panels and Quit, checked (2026-12-01)
 
 Open, Save As, Export STL and Quit had never been checked by anyone, because each goes through
 macOS itself. An engineer drove them through AppKit on a release build and fixed two faults.
-712 tests; all twelve demo scripts pass on a release build.
+713 tests; all twelve demo scripts pass on a release build.
 
 - **The application menu reads "Quit Solid".** It read "Quit Target".
 - **A name typed without its extension no longer overwrites a file the panel never showed.**
