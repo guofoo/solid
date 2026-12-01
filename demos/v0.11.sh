@@ -460,5 +460,18 @@ press Top
 press Fit
 frame legacy
 step "opening version 9 restores five whole drilled plates"
+
+start_app "$ROOT/samples/flange.solid"
+press "Pattern 1"
+expect "shipped bolt circle parameters" "Y|0|0|0|360|8" fields 1 6
+# Eight radius-5, height-30 cylinders with the mesh backend's 72 facets.
+expect_volume_near 18825.64 1
+press "Mirror 1"
+expect_volume_near 8000 1
+press "Union 1"
+press Top
+press Fit
+frame shipped-flange
+step "the shipped version 9 flange retains its eight cutters and both mirrored ears"
 stop_app
 echo PASS
