@@ -8,7 +8,12 @@
 //! Pointer: click picks a body (Shift adds). Dragging empty space orbits; Shift-drag, the right
 //! button or the middle button with Shift pans; the wheel zooms. With the Move tool the selection
 //! shows three arrows (drag one to move along it) and dragging a selected body slides it over the
-//! ground. With the Rotate tool it shows three rings.
+//! ground. With the Rotate tool it shows three rings. In sketch mode the pointer maps to plane
+//! coordinates and navigation stays available.
+
+mod sketch;
+pub use sketch::{SceneSketch, SketchLook, SketchPlane, Snap};
+use sketch::{SketchMode, ShownSketch};
 
 use crate::camera::{OrbitCamera, StandardView};
 use crate::math::*;
@@ -116,6 +121,16 @@ script_mod! {
         height: Fill
         // The ground grid is see-through: it must not hide what is drawn behind it later.
         draw_grid +: {depth_write: false}
+        // Flat, two-sided, premultiplied fill. Reuse the edge shader's colour and fragment stage.
+        draw_fill +: {
+            depth_write: false
+            vertex: fn() {
+                let world = self.model * vec4(self.geom.pos.x, self.geom.pos.y, self.geom.pos.z, 1.0)
+                let pos = self.draw_pass.camera_view * world
+                // Between a coplanar body face and its outline, without changing screen position.
+                self.vertex_pos = self.draw_pass.camera_projection * vec4(pos.xyz * 0.999, 1.0)
+            }
+        }
         draw_image +: {
             scene_texture: texture_2d(float)
             pixel: fn() {
@@ -167,6 +182,10 @@ pub enum ViewportAction {
     None,
     /// A click: the body under the pointer, or none. `additive` with Shift held.
     Pick { id: Option<u64>, additive: bool },
+    /// A hover in plane coordinates (mm). Reach is eight layout points measured in the plane.
+    SketchHover { point: [f64; 2], snap: Snap, reach: f64 },
+    /// A primary click with the same mapping as hover. Shift at press sets `additive`.
+    SketchClick { point: [f64; 2], snap: Snap, reach: f64, additive: bool },
     /// A handle or body drag started. Every `MoveBy` and `RotateBy` until `DragEnd` is measured
     /// from the selection as it was at this moment.
     DragBegin,
@@ -246,6 +265,7 @@ enum Drag {
     None,
     /// Pressed, not yet moved far enough to be a drag. `body` is what was under the pointer.
     Pressed { body: Option<u64>, handle: Option<Handle>, shift: bool, pan: bool },
+    SketchPressed { primary: bool, shift: bool, pan: bool },
     Orbit,
     Pan,
     /// Along a world axis through `pivot`: `start` is the parameter along it at the press.
@@ -260,6 +280,8 @@ enum Drag {
 #[derive(Default)]
 struct State {
     camera: OrbitCamera,
+    sketch: Option<SketchMode>,
+    sketches: Vec<ShownSketch>,
     shown: Vec<Shown>,
     selection: Vec<u64>,
     marked: Vec<u64>,
@@ -276,6 +298,8 @@ struct State {
     ring: Option<Geometry>,
     added: Vec<u64>,
     fit_pending: bool,
+    fit_sketch_on_layout: bool,
+    snap_cross: Option<Geometry>,
 }
 
 #[derive(Script, Widget)]
@@ -293,6 +317,8 @@ pub struct SolidViewport {
     draw_edge: DrawSolidEdge,
     #[live]
     draw_grid: DrawSolidEdge,
+    #[live]
+    draw_fill: DrawSolidEdge,
     #[live]
     draw_image: DrawQuad,
     #[new]
@@ -345,6 +371,10 @@ impl ScriptHook for SolidViewport {
                 near[i] = if i == 1 { 0.0 } else { -300.0 };
                 s.axis_lines[i] = Some(line_geometry(cx, &[[near, far]]));
             }
+            s.snap_cross = Some(line_geometry(cx, &[
+                [[-1.0, 0.0, 0.0], [1.0, 0.0, 0.0]],
+                [[0.0, -1.0, 0.0], [0.0, 1.0, 0.0]],
+            ]));
             s.arrow = Some(face_geometry(cx, &arrow_mesh()));
             s.ring = Some(face_geometry(cx, &ring_mesh()));
         });
@@ -521,6 +551,7 @@ impl SceneBody {
 
 impl State {
     fn reset_camera(&mut self, frame_bodies: bool) {
+        self.leave_sketch();
         self.camera = OrbitCamera::default();
         self.hover = None;
         self.hover_handle = None;
@@ -620,6 +651,7 @@ impl State {
     }
 
     fn handle_visible(&self, handle: Handle, pivot: V3, size: f64) -> bool {
+        if self.sketch.is_some() { return false; }
         let depth = dot(sub(pivot, self.camera.eye()), self.camera.basis().2);
         // Keep the whole handle, including the ring tube, inside the drawable depth range.
         let radius = size * 1.02;
@@ -728,19 +760,37 @@ impl State {
         Drag::Orbit
     }
 
+    fn pointer_down(&mut self, abs: Vec2d, primary: bool, shift: bool, pan: bool) {
+        self.last_abs = abs;
+        self.drag = if let Some(mode) = &mut self.sketch {
+            mode.pointer = None;
+            Drag::SketchPressed { primary, shift, pan }
+        } else {
+            let handle = if primary { self.handle_at(abs) } else { None };
+            let (o, d) = self.ray_at(abs);
+            let body = if handle.is_some() { None } else { self.pick(o, d).map(|(id, _)| id) };
+            Drag::Pressed { body, handle, shift, pan }
+        };
+    }
+
     fn pointer_move(&mut self, start: Vec2d, abs: Vec2d, free: bool, emit: &mut impl FnMut(ViewportAction)) {
-        if let Drag::Pressed { body, handle, shift, pan } = self.drag.clone() {
-            let moved = abs - start;
-            if moved.x.abs().max(moved.y.abs()) < DRAG_START {
-                return;
+        let moved = abs - start;
+        let past_threshold = moved.x.abs().max(moved.y.abs()) >= DRAG_START;
+        match self.drag {
+            Drag::Pressed { .. } | Drag::SketchPressed { .. } if !past_threshold => return,
+            Drag::SketchPressed { shift, pan, .. } => {
+                self.last_abs = start;
+                self.drag = if shift || pan { Drag::Pan } else { Drag::Orbit };
             }
-            // Shift-drag on empty space pans; on a body or handle Shift only means "add".
-            let pan = pan || (shift && body.is_none() && handle.is_none());
-            self.last_abs = start;
-            self.drag = self.drag_from_press(start, body, handle, pan);
-            if matches!(self.drag, Drag::MoveAxis { .. } | Drag::MovePlane { .. } | Drag::Rotate { .. }) {
-                emit(ViewportAction::DragBegin);
+            Drag::Pressed { body, handle, shift, pan } => {
+                // Shift-drag on empty space pans; on a body or handle Shift only means "add".
+                self.last_abs = start;
+                self.drag = self.drag_from_press(start, body, handle, pan || (shift && body.is_none() && handle.is_none()));
+                if matches!(self.drag, Drag::MoveAxis { .. } | Drag::MovePlane { .. } | Drag::Rotate { .. }) {
+                    emit(ViewportAction::DragBegin);
+                }
             }
+            _ => {}
         }
         self.drag_to(abs, start, free, emit);
     }
@@ -748,6 +798,14 @@ impl State {
     fn pointer_up(&mut self, start: Vec2d, abs: Vec2d, free: bool, is_over: bool, emit: &mut impl FnMut(ViewportAction)) {
         self.pointer_move(start, abs, free, emit);
         match std::mem::take(&mut self.drag) {
+            Drag::SketchPressed { primary, shift, .. } => {
+                if primary && is_over {
+                    if let Some(mode) = &mut self.sketch { mode.pointer = Some((abs, free)); }
+                    if let Some(hit) = self.sketch_hit(abs, free) {
+                        emit(ViewportAction::SketchClick { point: hit.point, snap: hit.snap, reach: hit.reach, additive: shift });
+                    }
+                }
+            }
             Drag::Pressed { body, handle, shift, pan } => {
                 // A click. On a handle it does nothing; elsewhere it picks.
                 if !pan && handle.is_none() && is_over {
@@ -816,30 +874,42 @@ impl State {
                     emit(ViewportAction::RotateBy { axis: i, degrees });
                 }
             }
-            Drag::None | Drag::Pressed { .. } | Drag::Orbit | Drag::Pan => {}
+            Drag::None | Drag::Pressed { .. } | Drag::SketchPressed { .. } | Drag::Orbit | Drag::Pan => {}
         }
-    }
-
-    /// The corners of everything shown, or of the grid's middle when there is nothing.
-    fn bounds(&self) -> (V3, V3) {
-        let mut min = [f64::INFINITY; 3];
-        let mut max = [f64::NEG_INFINITY; 3];
-        for shown in &self.shown {
-            for p in shown.body.corners() {
-                for k in 0..3 {
-                    min[k] = min[k].min(p[k]);
-                    max[k] = max[k].max(p[k]);
-                }
-            }
-        }
-        if min[0] > max[0] {
-            return ([-60.0, 0.0, -60.0], [60.0, 40.0, 60.0]);
-        }
-        (min, max)
     }
 }
 
 impl SolidViewport {
+    /// Replaces the displayed sketches, retaining buffers for unchanged geometry Arcs.
+    pub fn set_sketches(&mut self, cx: &mut Cx, sketches: Vec<SceneSketch>) {
+        self.state.set_sketches(cx, sketches);
+        self.area.redraw(cx);
+    }
+
+    /// Faces the plane and frames the bodies and Active sketch. Starts with no snap points.
+    pub fn enter_sketch(&mut self, cx: &mut Cx, plane: SketchPlane) {
+        self.state.enter_sketch(plane);
+        self.area.redraw(cx);
+    }
+
+    /// Supplies point targets in the current plane's (u, v) coordinates, in millimetres.
+    pub fn set_snap_points(&mut self, cx: &mut Cx, points: Vec<[f64; 2]>) {
+        if let Some(mode) = &mut self.state.sketch {
+            mode.points = points;
+            self.area.redraw(cx);
+        }
+    }
+
+    /// Restores the camera saved when sketching began and drops the plane's snap targets.
+    pub fn leave_sketch(&mut self, cx: &mut Cx) {
+        self.state.leave_sketch();
+        self.area.redraw(cx);
+    }
+
+    pub fn in_sketch(&self) -> bool {
+        self.state.sketch.is_some()
+    }
+
     /// Shows these bodies. A body whose mesh is the one already shown keeps its GPU buffers.
     pub fn set_scene(&mut self, cx: &mut Cx, bodies: Vec<SceneBody>) {
         let mut old = std::mem::take(&mut self.state.shown);
@@ -887,11 +957,9 @@ impl SolidViewport {
         self.state.tool
     }
 
-    /// Frames everything shown.
+    /// Frames the bodies, or the Active sketch if the scene has no bodies.
     pub fn fit(&mut self, cx: &mut Cx) {
-        let (min, max) = self.state.bounds();
-        let aspect = self.state.aspect();
-        self.state.camera.fit(min, max, aspect);
+        self.state.fit_scene(false);
         self.area.redraw(cx);
     }
 
@@ -904,7 +972,6 @@ impl SolidViewport {
         let s = &self.state;
         let (w, h) = ((s.rect.size.x * dpi) as f32, (s.rect.size.y * dpi) as f32);
         let px = dpi as f32;
-        let identity = to_mat4(&IDENTITY);
 
         // Bodies, each followed by its outline.
         for shown in &s.shown {
@@ -935,7 +1002,8 @@ impl SolidViewport {
         }
 
         // The ground: grid and axes, see-through, after the bodies so that they blend over them.
-        self.draw_grid.model = identity;
+        let grid_matrix = s.sketch.as_ref().map_or(IDENTITY, |mode| mode.plane.grid_matrix());
+        self.draw_grid.model = to_mat4(&grid_matrix);
         self.draw_grid.params = vec4(px, 1.0, w, h);
         if let Some(g) = &s.grid_minor {
             self.draw_grid.color = vec4(0.25, 0.30, 0.38, 0.10);
@@ -945,13 +1013,43 @@ impl SolidViewport {
             self.draw_grid.color = vec4(0.25, 0.30, 0.38, 0.22);
             self.draw_grid.draw(cx, g);
         }
-        for i in 0..3 {
-            if let Some(g) = &s.axis_lines[i] {
-                let c = AXIS_COLORS[i];
+        for &(line, color) in sketch::grid_axes(s.sketch.is_some()) {
+            if let Some(g) = &s.axis_lines[line] {
+                let c = AXIS_COLORS[color];
                 self.draw_grid.color = vec4(c[0], c[1], c[2], 0.75);
                 self.draw_grid.params = vec4(1.4 * px, 1.0, w, h);
                 self.draw_grid.draw(cx, g);
             }
+        }
+
+        // Draw all transparent interiors before the outlines.
+        for shown in &s.sketches {
+            let (color, _, alpha) = shown.sketch.look.style();
+            if let Some(fill) = shown.fill.as_ref().filter(|_| alpha > 0.0) {
+                self.draw_fill.model = to_mat4(&shown.sketch.matrix);
+                self.draw_fill.color = vec4(color.x, color.y, color.z, alpha);
+                self.draw_fill.draw(cx, fill);
+            }
+        }
+        for shown in &s.sketches {
+            if let Some(lines) = &shown.lines {
+                let (color, width, _) = shown.sketch.look.style();
+                self.draw_edge.model = to_mat4(&shown.sketch.matrix);
+                self.draw_edge.color = color;
+                self.draw_edge.params = vec4(width * px, 0.997, w, h);
+                self.draw_edge.draw(cx, lines);
+            }
+        }
+        if let Some(mode) = &s.sketch {
+            if let (Some((abs, alt)), Some(mesh)) = (mode.pointer, &s.snap_cross) {
+                if let Some(hit) = s.sketch_hit(abs, alt) {
+                    self.draw_grid.model = to_mat4(&s.cross_matrix(mode.plane.world(hit.point)));
+                    self.draw_grid.params = vec4(2.0 * px, 0.996, w, h);
+                    self.draw_grid.color = sketch::cross_color(hit.snap);
+                    self.draw_grid.draw(cx, mesh);
+                }
+            }
+            return;
         }
 
         // The handles of the active tool, in front of everything.
@@ -996,10 +1094,10 @@ impl Widget for SolidViewport {
         let clipped = self.state.shown.iter().any(|s| {
             added.contains(&s.body.id) && !s.body.wholly_inside(&self.state.camera, self.state.aspect())
         });
-        if clipped || (self.state.fit_pending && !self.state.shown.is_empty()) {
-            self.state.fit_pending = false;
-            let (min, max) = self.state.bounds();
-            self.state.camera.fit(min, max, self.state.aspect());
+        if self.state.fit_sketch_on_layout || clipped || (self.state.fit_pending && !self.state.shown.is_empty()) {
+            self.state.fit_sketch_on_layout = false;
+            if !self.state.shown.is_empty() { self.state.fit_pending = false; }
+            self.state.fit_scene(self.in_sketch());
         }
         let dpi = cx.current_dpi_factor();
         let camera = &self.state.camera;
@@ -1026,6 +1124,12 @@ impl Widget for SolidViewport {
         let uid = self.uid;
         match event.hits(cx, self.area) {
             Hit::FingerHoverIn(fe) | Hit::FingerHoverOver(fe) => {
+                if self.in_sketch() {
+                    if let Some(a) = self.state.sketch_hover(fe.abs, fe.modifiers.alt) { cx.widget_action(uid, a); }
+                    cx.set_cursor(MouseCursor::Default);
+                    self.area.redraw(cx);
+                    return;
+                }
                 let handle = self.state.handle_at(fe.abs);
                 let (o, d) = self.state.ray_at(fe.abs);
                 let hover = if handle.is_some() { None } else { self.state.pick(o, d).map(|(id, _)| id) };
@@ -1037,6 +1141,10 @@ impl Widget for SolidViewport {
                 cx.set_cursor(if handle.is_some() { MouseCursor::Hand } else { MouseCursor::Default });
             }
             Hit::FingerHoverOut(_) => {
+                if let Some(mode) = &mut self.state.sketch {
+                    mode.pointer = None;
+                    self.area.redraw(cx);
+                }
                 if self.state.hover.is_some() || self.state.hover_handle.is_some() {
                     self.state.hover = None;
                     self.state.hover_handle = None;
@@ -1049,11 +1157,8 @@ impl Widget for SolidViewport {
                 let primary = button.is_none_or(|b| b.is_primary());
                 // The middle button orbits like the primary one; any other button pans.
                 let pan = !primary && !button.is_some_and(|b| b.is_middle());
-                let (o, d) = self.state.ray_at(fe.abs);
-                let handle = if primary { self.state.handle_at(fe.abs) } else { None };
-                let body = if handle.is_some() { None } else { self.state.pick(o, d).map(|(id, _)| id) };
-                self.state.last_abs = fe.abs;
-                self.state.drag = Drag::Pressed { body, handle, shift: fe.modifiers.shift, pan };
+                self.state.pointer_down(fe.abs, primary, fe.modifiers.shift, pan);
+                if self.in_sketch() { self.area.redraw(cx); }
             }
             Hit::FingerMove(fe) => {
                 self.state.pointer_move(fe.abs_start, fe.abs, fe.modifiers.alt, &mut |a| cx.widget_action(uid, a));
@@ -1078,6 +1183,26 @@ impl Widget for SolidViewport {
 }
 
 impl SolidViewportRef {
+    pub fn set_sketches(&self, cx: &mut Cx, sketches: Vec<SceneSketch>) {
+        if let Some(mut inner) = self.borrow_mut() { inner.set_sketches(cx, sketches); }
+    }
+
+    pub fn enter_sketch(&self, cx: &mut Cx, plane: SketchPlane) {
+        if let Some(mut inner) = self.borrow_mut() { inner.enter_sketch(cx, plane); }
+    }
+
+    pub fn set_snap_points(&self, cx: &mut Cx, points: Vec<[f64; 2]>) {
+        if let Some(mut inner) = self.borrow_mut() { inner.set_snap_points(cx, points); }
+    }
+
+    pub fn leave_sketch(&self, cx: &mut Cx) {
+        if let Some(mut inner) = self.borrow_mut() { inner.leave_sketch(cx); }
+    }
+
+    pub fn in_sketch(&self) -> bool {
+        self.borrow().is_some_and(|inner| inner.in_sketch())
+    }
+
     pub fn set_scene(&self, cx: &mut Cx, bodies: Vec<SceneBody>) {
         if let Some(mut inner) = self.borrow_mut() {
             inner.set_scene(cx, bodies);
