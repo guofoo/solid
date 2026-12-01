@@ -143,6 +143,15 @@ fn finishing_the_bracket_uses_the_current_sketch_and_cut() {
     let v = volume(&d, b);
     let edge = vec![[40., 10., 0.]];
     let f = d.fillet(b, 2., edge.clone()).unwrap();
+    let finished = MeshEngine::new().build(&d.solid_of(f).unwrap()).unwrap();
+    let top = finished
+        .face_info
+        .iter()
+        .find(|f| f.normal == Some([0., 1., 0.]) && (f.middle[1] - 10.).abs() < 1e-6)
+        .expect("the finished bracket still has a flat top");
+    let (plane, p, r) =
+        solid_engine::sketch_placement_on_face(FacePick { point: top.middle, normal: top.normal.unwrap() });
+    assert_eq!((plane, p, r), (Plane::Xz, [0., 10., 0.], [0.; 3]));
     near(v - volume(&d, f), (1. - PI / 4.) * 4. * 80., 1.4);
     assert!(d.sketch_set(sk, l, outline(90.)));
     near(volume(&d, f) - v, 2000. - (1. - PI / 4.) * 4. * 90., 1.6);

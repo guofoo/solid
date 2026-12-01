@@ -4,6 +4,7 @@
 use crate::display::display_mesh;
 use crate::{BoolMode, BuildError, Engine, Mesh, Solid, P3};
 use makepad_csg_graph as csg;
+use makepad_csg_mesh::TriMesh;
 use std::collections::{HashMap, HashSet};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
@@ -30,12 +31,20 @@ pub struct MeshEngine {
     /// Every graph node this batch asked for: the evaluator keeps their triangles for the next one.
     asked: HashSet<csg::Key>,
     batch: u64,
+    /// Classified shell triangles, shared across downstream edits.
+    shells: HashMap<csg::Key, (Arc<TriMesh>, u64)>,
 }
 
 impl MeshEngine {
     /// An engine with nothing built yet.
     pub fn new() -> MeshEngine {
-        MeshEngine { evaluator: evaluator(), meshes: HashMap::new(), asked: HashSet::new(), batch: 0 }
+        MeshEngine {
+            evaluator: evaluator(),
+            meshes: HashMap::new(),
+            asked: HashSet::new(),
+            batch: 0,
+            shells: HashMap::new(),
+        }
     }
 }
 
@@ -59,7 +68,7 @@ impl Engine for MeshEngine {
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
         let built = guarded(|| {
             let mut graph = csg::Graph::new();
-            let root = lower(&mut graph, solid, &mut self.evaluator, stop)?;
+            let root = lower(&mut graph, solid, self, stop)?;
             self.asked.extend(graph.nodes.iter().map(|node| node.key));
             let key = graph.node(root).key;
             if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
@@ -88,6 +97,7 @@ impl Engine for MeshEngine {
     fn begin_batch(&mut self) {
         self.batch += 1;
         let oldest = self.batch.saturating_sub(KEEP_BATCHES);
+        self.shells.retain(|_, (_, asked)| *asked >= oldest);
         self.meshes.retain(|_, (_, asked)| *asked >= oldest);
         // The evaluator keeps what the last batch asked for, and anything else for a few rounds.
         self.evaluator.keep(std::mem::take(&mut self.asked));
@@ -165,7 +175,7 @@ pub(super) fn push(graph: &mut csg::Graph, op: csg::Op) -> Result<csg::NodeId, B
 fn lower(
     graph: &mut csg::Graph,
     solid: &Solid,
-    evaluator: &mut csg::Evaluator,
+    engine: &mut MeshEngine,
     stop: &dyn Fn() -> bool,
 ) -> Result<csg::NodeId, BuildError> {
     let op = match solid {
@@ -234,7 +244,7 @@ fn lower(
                 finite(&format!("position {axis}"), *at)?;
                 finite(&format!("rotation about {axis}"), *turn)?;
             }
-            let source = lower(graph, solid, evaluator, stop)?;
+            let source = lower(graph, solid, engine, stop)?;
             csg::Op::Transform { source, at: *position, rotate: *rotation, scale: [1.0; 3] }
         }
         Solid::Fillet { solid: body, radius: size, edges } | Solid::Chamfer { solid: body, size, edges } => {
@@ -243,8 +253,8 @@ fn lower(
             if !edges.iter().flatten().all(|v| v.is_finite()) {
                 return Err(BuildError::new("Each edge pick needs three finite coordinates."));
             }
-            let source = lower(graph, body, evaluator, stop)?;
-            let mesh = evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+            let source = lower(graph, body, engine, stop)?;
+            let mesh = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
             return crate::finish::blend(graph, source, &mesh, edges, *size, round, stop);
         }
         Solid::Hole { solid, diameter, depth, at } => {
@@ -253,7 +263,7 @@ fn lower(
                 positive("hole depth", *d)?;
             }
             let n = crate::finish::normal(*at)?;
-            let source = lower(graph, solid, evaluator, stop)?;
+            let source = lower(graph, solid, engine, stop)?;
             csg::Op::Hole {
                 source,
                 kind: csg::HoleKind::Simple,
@@ -266,12 +276,24 @@ fn lower(
         Solid::Shell { solid, thickness, open } => {
             positive("wall thickness", *thickness)?;
             let n = open.map(crate::finish::normal).transpose()?;
-            let source = lower(graph, solid, evaluator, stop)?;
-            if let (Some(pick), Some(n)) = (open, n) {
-                let mesh = evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
-                return crate::finish::open_shell(graph, source, &mesh, *thickness, pick.point, n);
-            }
-            csg::Op::Shell { source, thickness: *thickness, open: csg::Open::Closed, cell: None }
+            let source = lower(graph, solid, engine, stop)?;
+            let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
+            let shell = if let (Some(pick), Some(n)) = (open, n) {
+                crate::finish::open_shell(graph, source, &input, *thickness, pick.point, n)?
+            } else {
+                push(graph, csg::Op::Shell { source, thickness: *thickness, open: csg::Open::Closed, cell: None })?
+            };
+            let key = graph.node(shell).key;
+            let mesh = if let Some((mesh, last)) = engine.shells.get_mut(&key) {
+                *last = engine.batch;
+                mesh.clone()
+            } else {
+                let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
+                let mesh = Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?);
+                engine.shells.insert(key, (mesh.clone(), engine.batch));
+                mesh
+            };
+            csg::Op::Mesh { mesh }
         }
         Solid::Boolean { mode, a, tools } => {
             let mode = match mode {
@@ -279,8 +301,8 @@ fn lower(
                 BoolMode::Difference => csg::BoolMode::Difference,
                 BoolMode::Intersection => csg::BoolMode::Intersection,
             };
-            let a = lower(graph, a, evaluator, stop)?;
-            let b = tools.iter().map(|tool| lower(graph, tool, evaluator, stop)).collect::<Result<Vec<_>, _>>()?;
+            let a = lower(graph, a, engine, stop)?;
+            let b = tools.iter().map(|tool| lower(graph, tool, engine, stop)).collect::<Result<Vec<_>, _>>()?;
             csg::Op::Boolean { mode, a, b }
         }
     };

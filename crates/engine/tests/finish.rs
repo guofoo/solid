@@ -314,3 +314,115 @@ fn a_bevel_in_an_inside_corner_ends_flush_with_the_end_faces() {
     near(m.volume - 20000., 20., 0.01);
     assert_eq!((m.min[2], m.max[2]), (0., 10.));
 }
+
+/// Each representative point must lie in a triangle assigned to that face.
+fn check_flat_face_middles(m: &Mesh) {
+    let mut one = m.clone();
+    for (id, face) in m.face_info.iter().enumerate().filter(|(_, f)| f.normal.is_some()) {
+        one.indices.clear();
+        for (tri, &f) in m.indices.chunks_exact(3).zip(&m.face_of) {
+            if f as usize == id {
+                one.indices.extend_from_slice(tri);
+            }
+        }
+        near(surface_distance(&one, face.middle), 0., 2e-5);
+    }
+}
+
+#[test]
+fn rounding_a_top_edge_leaves_two_flat_faces_and_the_round_between_them() {
+    let m = build(&fillet(block(), 2., vec![[0., 20., 10.]]));
+    assert_eq!(m.face_info.len(), 7);
+    assert_eq!(m.face_info.iter().filter(|f| f.normal.is_none()).count(), 1);
+    for (n, area) in [([0., 1., 0.], 60. * 18.), ([0., 0., 1.], 60. * 38.)] {
+        let flat = m.face_info.iter().find(|f| f.normal == Some(n)).unwrap();
+        near(flat.area, area, 1e-4);
+    }
+    assert!(m
+        .edges
+        .iter()
+        .all(|[a, b]| !(a[0] != b[0] && ((a[1] == 20. && a[2] == 8.) || (a[1] == 18. && a[2] == 10.)))));
+    check_flat_face_middles(&m);
+}
+
+#[test]
+fn rounding_all_box_edges_keeps_all_six_flat_faces() {
+    let m = build(&fillet(block(), 2., vec![]));
+    let flat: Vec<_> = m.face_info.iter().filter_map(|f| f.normal).collect();
+    assert_eq!(
+        flat.len(),
+        6,
+        "planes {:?}",
+        m.face_info.iter().filter(|f| f.normal.is_some()).map(|f| f.area).collect::<Vec<_>>()
+    );
+    for axis in 0..3 {
+        for sign in [-1., 1.] {
+            assert!(flat.iter().any(|n| (n[axis] - sign).abs() < 1e-8));
+        }
+    }
+    // The rounds meet across the corners. Boolean slivers must not become individual picks.
+    assert_eq!(m.face_info.iter().filter(|f| f.normal.is_none()).count(), 1);
+    check_flat_face_middles(&m);
+}
+
+#[test]
+fn tessellated_curves_stay_one_face_each() {
+    for (s, flats) in [
+        (Solid::Cylinder { radius: 5., top_radius: 5., height: 20. }, 2),
+        (Solid::Cylinder { radius: 5., top_radius: 0., height: 20. }, 1),
+        (Solid::Sphere { radius: 8. }, 0),
+        (Solid::Torus { radius: 10., tube: 2. }, 0),
+    ] {
+        let m = build(&s);
+        assert_eq!(m.face_info.len(), flats + 1, "{s:?}");
+        assert_eq!(m.face_info.iter().filter(|f| f.normal.is_none()).count(), 1);
+        check_flat_face_middles(&m);
+    }
+}
+
+#[test]
+fn a_shell_shows_its_outside_and_opening_without_subcell_cavity_creases() {
+    let shell = Solid::Shell { solid: Box::new(block()), thickness: 2., open: Some(pick([0., 20., 0.], [0., 1., 0.])) };
+    let m = build(&shell);
+    assert!(m.edge_info.len() < 100, "{} chains", m.edge_info.len());
+    // All twelve original box edges and all four edges along the top opening.
+    for e in build(&block()).edge_info.iter() {
+        assert!(m.edge_info.iter().any(|v| v.middle == e.middle), "missing outer edge {e:?}");
+    }
+    for [x, z] in [[28., 0.], [-28., 0.], [0., 8.], [0., -8.]] {
+        assert!(
+            m.edge_info.iter().any(|e| (e.middle[0] - x).abs() < 0.5
+                && (e.middle[1] - 20.).abs() < 1e-5
+                && (e.middle[2] - z).abs() < 0.5),
+            "opening at {x}, {z}"
+        );
+    }
+    for f in build(&block()).face_info.iter() {
+        let axis = f.normal.unwrap().iter().position(|n| n.abs() == 1.).unwrap();
+        assert!(m
+            .face_info
+            .iter()
+            .any(|flat| flat.normal == f.normal && (flat.middle[axis] - f.middle[axis]).abs() < 1e-5));
+    }
+    check_flat_face_middles(&m);
+}
+
+#[test]
+fn drilling_a_moved_shell_keeps_the_small_hole_rim_and_the_cavity_outlines() {
+    let shell = Solid::Shell { solid: Box::new(block()), thickness: 2., open: Some(pick([0., 20., 0.], [0., 1., 0.])) };
+    let position = [3., 1., 0.];
+    let moved = Solid::Placed { solid: Box::new(shell), position, rotation: [0.; 3] };
+    let hole =
+        Solid::Hole { solid: Box::new(moved), diameter: 0.4, depth: Some(0.8), at: pick([33., 1., 0.], [1., 0., 0.]) };
+    let m = build(&hole);
+    assert!(m.edge_info.len() < 100, "{} chains", m.edge_info.len());
+    // Both drill circles are shorter than the cavity's two-millimetre cutoff.
+    for x in [33., 32.2] {
+        assert!(
+            m.edge_info
+                .iter()
+                .any(|edge| edge.closed && (edge.length - 0.4 * PI).abs() < 0.02 && (edge.middle[0] - x).abs() < 1e-5),
+            "missing drill edge at x={x}"
+        );
+    }
+}

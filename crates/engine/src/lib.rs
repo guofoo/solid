@@ -15,6 +15,7 @@ mod mesh_engine;
 mod placement;
 mod sketch;
 mod stl;
+mod topology;
 mod worker;
 
 #[cfg(test)]
@@ -93,7 +94,7 @@ pub struct EdgeInfo {
     pub closed: bool,
 }
 
-/// Connected triangles joined across smooth edges.
+/// A distinguished flat patch or a connected remainder of the smooth surface.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FaceInfo {
     pub area: f64,
