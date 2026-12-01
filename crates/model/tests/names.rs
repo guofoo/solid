@@ -160,3 +160,73 @@ fn returning_to_a_point_pick_writes_the_original_file_version_and_round_trips() 
     assert!(file.contains(r#""version": 10"#) && !file.contains("pick_names"));
     assert_eq!(Document::from_json(&file).unwrap().items(), doc.items());
 }
+
+#[test]
+fn a_second_row_transports_the_named_entry_through_each_first_row_rotation() {
+    use solid_engine::{FacePick, Solid};
+    use solid_model::{Axis, PatternKind, Shape};
+    let mut doc = Document::new();
+    let plate = doc.add(ShapeKind::Box);
+    doc.set_shape(
+        plate,
+        Shape::Box {
+            width: 100.,
+            height: 10.,
+            depth: 100.,
+        },
+    );
+    doc.set_position(plate, [0.; 3]);
+    let at = FacePick {
+        point: [-10., 5., 0.],
+        normal: [0., 1., 0.],
+    };
+    let mut tag = doc.new_feature_tag("Hole");
+    tag.capture = true;
+    let mut engine = MeshEngine::new();
+    let drill = Solid::Hole {
+        solid: doc.tagged_solid_of(plate).unwrap().into(),
+        diameter: 4.,
+        depth: None,
+        at,
+    };
+    let names = engine.build(&drill.tagged(tag)).unwrap().captured.clone();
+    let hole = doc.hole(plate, 4., None, at).unwrap();
+    doc.set_pick_names(hole, names);
+    let pair = doc
+        .pattern(
+            hole,
+            PatternKind::Circular {
+                axis: Axis::Y,
+                center: [0.; 3],
+                angle: 360.,
+                count: 2,
+            },
+        )
+        .unwrap();
+    let grid = doc
+        .pattern(
+            pair,
+            PatternKind::Linear {
+                axis: Axis::Z,
+                spacing: 20.,
+                count: 2,
+            },
+        )
+        .unwrap();
+    assert_eq!(doc.item(grid).unwrap().kind.whole_body(), Some(false));
+    doc.set_position(plate, [3., 0., 0.]);
+    let after = engine.build(&doc.solid_of(grid).unwrap()).unwrap();
+    let volume = 100000. - 4. * 40. * std::f64::consts::PI;
+    assert!((after.volume - volume).abs() < 1e-5, "{}", after.volume);
+    // Each turned pair has entries at opposite X coordinates. Only the plate's
+    // first moment changes when its centre moves 3 mm.
+    assert!(
+        (after.centre[0] - 300000. / volume).abs() < 1e-7,
+        "{:?}",
+        after.centre
+    );
+    let saved = doc.to_json();
+    assert!(saved.contains(r#""version": 13"#));
+    let reopened = Document::from_json(&saved).unwrap();
+    assert_eq!(reopened.solid_of(grid), doc.solid_of(grid));
+}
