@@ -99,7 +99,7 @@ impl SketchGeometry {
         let end = (b[1] - center[1]).atan2(b[0] - center[0]);
         let sign = if clockwise { -1. } else { 1. };
         let sweep = sign * ((end - start) * sign).rem_euclid(TAU);
-        Ok(Arc { center, radius, start, sweep })
+        Ok(Arc { endpoints: [a, b], center, radius, start, sweep })
     }
 
     /// The directed start and segment for a line or arc. Reverse traversal keeps the same
@@ -153,7 +153,7 @@ impl SketchGeometry {
         let (arc, first, last) = match self.curve(id)? {
             Curve::Line { a, b } => return Ok(vec![[self.point(a)?, self.point(b)?]]),
             Curve::Circle { center, radius } => {
-                let arc = Arc { center: self.point(center)?, radius, start: 0., sweep: TAU };
+                let arc = Arc::circle(self.point(center)?, radius);
                 let first = arc.at(0.);
                 (arc, first, first)
             }

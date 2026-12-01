@@ -591,14 +591,17 @@ fn crossing_circles_are_refused_even_between_tessellation_vertices() {
 }
 
 #[test]
-fn a_slanted_revolve_checks_contact_between_outlines_in_the_drawn_coordinates() {
+fn a_slanted_revolve_builds_both_externally_tangent_circles() {
     // Projecting these centres into radial coordinates rounds their separation above 2 mm.
     let profile = Profile { outlines: vec![
         Outline::Circle { center: [10., 0.], radius: 1. },
         Outline::Circle { center: [12., 0.], radius: 1. },
     ] };
-    let solid = Solid::RevolveAbout { profile, plane: Plane::Xy, axis: [[-20., 1.], [-19., 5.]], angle: 90. };
-    assert!(error(&solid).contains("two outlines overlap"));
+    for end in [[-19., 5.], [-19., 4.]] {
+        let turn = |profile| Solid::RevolveAbout { profile, plane: Plane::Xy, axis: [[-20., 1.], end], angle: 90. };
+        let separate: f64 = profile.outlines.iter().map(|o| build(&turn(Profile { outlines: vec![o.clone()] })).volume).sum();
+        assert!(close(build(&turn(profile.clone())).volume, separate, 0.002));
+    }
 }
 
 #[test]

@@ -61,7 +61,7 @@ fn check_sections(sections: &[ProfileSection], stop: &dyn Fn() -> bool) -> Resul
     let mut direction = 0.;
     for (i, section) in sections.iter().enumerate() {
         check_cancelled(stop)?;
-        if section.profile.outlines.len() != 1 {
+        if section.profile.simple_outlines(stop)?.outlines.len() != 1 {
             return Err(BuildError::new("Each loft section needs exactly one closed outline."));
         }
         if !section.frame.valid() {

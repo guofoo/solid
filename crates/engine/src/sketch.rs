@@ -100,6 +100,7 @@ pub(crate) fn tolerance() -> cad::Tolerance {
 // The circle through three points, with a signed sweep from start to end.
 // Work relative to the start to avoid squaring absolute sketch coordinates.
 struct Arc {
+    endpoints: [P2; 2],
     center: P2,
     radius: f64,
     start: f64,
@@ -107,6 +108,10 @@ struct Arc {
 }
 
 impl Arc {
+    fn circle(center: P2, radius: f64) -> Self {
+        Self { endpoints: [[center[0] + radius, center[1]]; 2], center, radius, start: 0., sweep: TAU }
+    }
+
     fn through(a: P2, b: P2, c: P2) -> Option<Self> {
         let [bx, by] = [b[0] - a[0], b[1] - a[1]];
         let [cx, cy] = [c[0] - a[0], c[1] - a[1]];
@@ -122,7 +127,7 @@ impl Arc {
         let end = (cy - y).atan2(cx - x);
         let sign = d.signum();
         let sweep = sign * ((end - start) * sign).rem_euclid(TAU);
-        Some(Self { center: [a[0] + x, a[1] + y], radius: x.hypot(y), start, sweep })
+        Some(Self { endpoints: [a, c], center: [a[0] + x, a[1] + y], radius: x.hypot(y), start, sweep })
     }
 
     fn contains_angle(&self, angle: f64) -> bool {
@@ -222,12 +227,20 @@ impl Outline {
 
     /// Whether this outline can be committed as one closed sketch contour.
     pub fn validate(&self) -> Result<(), BuildError> {
-        self.contour(false, &|| false).map(|_| ())
+        self.validate_contours(false)
     }
 
     /// A previously saved retraced path can be opened for repair.
     pub fn validate_stored(&self) -> Result<(), BuildError> {
-        self.contour(true, &|| false).map(|_| ())
+        self.validate_contours(true)
+    }
+
+    fn validate_contours(&self, allow_retrace: bool) -> Result<(), BuildError> {
+        if let Some(lobes) = self.lobes(&|| false)? {
+            for lobe in lobes { lobe.contour(allow_retrace, &|| false)?; }
+            return Ok(());
+        }
+        self.contour(allow_retrace, &|| false).map(|_| ())
     }
 
     /// Only newly entered coordinates are range-limited. A legacy outline may
@@ -292,7 +305,7 @@ impl Outline {
     }
 
     // Signed shoelace sum for the chords, plus the circular segment between each arc and its chord.
-    fn area(&self) -> f64 {
+    fn signed_area(&self) -> f64 {
         match self {
             Self::Rect { size, .. } => size[0] * size[1],
             Self::Circle { radius, .. } => PI * radius * radius,
@@ -309,7 +322,7 @@ impl Outline {
                     }
                     from = to;
                 }
-                twice_area.abs() / 2.
+                twice_area / 2.
             }
         }
     }
@@ -329,9 +342,7 @@ fn boundary(outline: &Outline) -> Vec<Boundary> {
             let corners = [[l, b], [r, b], [r, t], [l, t]];
             (0..4).map(|i| Boundary::Line(corners[i], corners[(i + 1) % 4])).collect()
         }
-        Outline::Circle { center, radius } => vec![Boundary::Round(Arc {
-            center: *center, radius: *radius, start: 0., sweep: TAU,
-        })],
+        Outline::Circle { center, radius } => vec![Boundary::Round(Arc::circle(*center, *radius))],
         Outline::Path { start, segments } => {
             let mut edges = Vec::new();
             let mut from = *start;
@@ -456,10 +467,11 @@ impl Boundary {
 }
 
 impl Profile {
-    /// Describe the overlapping boundaries that prevent these closed outlines from building.
+    /// Describe the boundary contact that prevents these closed outlines from building.
     pub fn overlap_reason(&self) -> Option<&'static str> {
-        if self.overlaps(&|| false).expect("no cancellation") {
-            Some("Two outlines overlap")
+        let Ok(simple) = self.simple_outlines(&|| false) else { return Some("The outline crosses itself"); };
+        if let Some(issue) = simple.contact_issue(&|| false).expect("no cancellation") {
+            Some(issue.label())
         } else if self.outlines.iter().any(|o| o.retraces(&|| false).expect("no cancellation")) {
             Some("Two sides of the outline overlap")
         } else {
@@ -467,25 +479,9 @@ impl Profile {
         }
     }
 
-    fn overlaps(&self, stop: &dyn Fn() -> bool) -> Result<bool, BuildError> {
-        if self.outlines.len() < 2 { return Ok(false); }
-        let mut previous = Vec::new();
-        for outline in &self.outlines {
-            let edges = boundary(outline);
-            for edge in &edges {
-                for chunk in previous.chunks(256) {
-                    crate::mesh_engine::check_cancelled(stop)?;
-                    if chunk.iter().any(|b| edge.meets(b)) { return Ok(true); }
-                }
-            }
-            previous.extend(edges);
-        }
-        Ok(false)
-    }
-
     pub(crate) fn check_outline_overlap(&self, stop: &dyn Fn() -> bool) -> Result<(), BuildError> {
-        if self.overlaps(stop)? {
-            return Err(BuildError::new("Cannot build this sketch because two outlines overlap."));
+        if let Some(issue) = self.simple_outlines(stop)?.contact_issue(stop)? {
+            return Err(issue.error());
         }
         Ok(())
     }
@@ -500,12 +496,14 @@ impl Profile {
         }
         // The region classifier silently drops zero-area loops beside a valid loop.
         // Validate each contour before handing the whole sketch to the graph.
-        let mut shapes = Vec::with_capacity(self.outlines.len());
-        for outline in &self.outlines {
+        let simple = self.simple_outlines(stop)?;
+        let (issue, anchors) = simple.mesh_contacts(stop)?;
+        if let Some(issue) = issue { return Err(issue.error()); }
+        let mut shapes = Vec::with_capacity(simple.outlines.len());
+        for (outline, anchors) in simple.outlines.iter().zip(&anchors) {
             crate::mesh_engine::check_cancelled(stop)?;
-            shapes.push(outline.contour(false, stop)?.0);
+            shapes.push(outline.anchored_contour(anchors, false, stop)?.0);
         }
-        self.check_outline_overlap(stop)?;
         Ok(cad::Sketch::new(shapes))
     }
 }
@@ -582,19 +580,22 @@ pub fn sketch_mesh(profile: &Profile, plane: Plane) -> Result<SketchMesh, BuildE
         }
     };
     let mut contours = Vec::new();
-    let mut retraced = false;
-    for outline in &profile.outlines {
+    let simple = profile.simple_outlines(&|| false);
+    let mut retraced = simple.is_err();
+    let simple = simple.unwrap_or(std::borrow::Cow::Borrowed(profile));
+    let (issue, anchors) = simple.mesh_contacts(&|| false)?;
+    for (outline, anchors) in simple.outlines.iter().zip(&anchors) {
         if !outline.finite() {
             return Err(BuildError::new(INVALID_SKETCH_NUMBER));
         }
-        match outline.contour(true, &|| false) {
+        match outline.anchored_contour(anchors, true, &|| false) {
             Ok((_, points)) => {
                 retraced |= outline.retraces(&|| false)?;
                 for (&a, &b) in points.iter().zip(points.iter().cycle().skip(1)) {
                     line(a, b);
                 }
                 if points.iter().all(drawable) {
-                    contours.push((points, outline.area()));
+                    contours.push((points, outline.signed_area().abs()));
                 }
             }
             Err(_) => {
@@ -604,7 +605,7 @@ pub fn sketch_mesh(profile: &Profile, plane: Plane) -> Result<SketchMesh, BuildE
             }
         }
     }
-    if retraced || profile.overlaps(&|| false)? {
+    if retraced || issue.is_some() {
         return Ok(mesh); // Keep the editable lines, without displaying a fictitious filled area.
     }
     let regions = cad::regions_from_loops(contours.iter().map(|(points, _)| points.clone()).collect());
@@ -663,6 +664,7 @@ fn unfinished_lines(outline: &Outline) -> Vec<[P2; 2]> {
 }
 
 mod angle;
+mod contact;
 mod geometry;
 mod revolve;
 mod solver;

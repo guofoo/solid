@@ -1,5 +1,5 @@
 //! Express the sketch in the kernel's radial/axial coordinates, then place the turn back.
-use super::{plane_axes, Outline, Plane, Profile, Segment, P2};
+use super::{cad, contact::Anchor, plane_axes, Outline, Plane, Profile, Segment, P2};
 use crate::{placement_from_matrix, BuildError, P3};
 
 fn mapped(outline: &Outline, map: &impl Fn(P2) -> P2) -> Outline {
@@ -29,6 +29,27 @@ impl Profile {
     /// Profile in (positive radius, axial distance), and the rigid placement of that XY
     /// frame back into model coordinates. The directed line determines positive rotation.
     pub fn revolve_frame(&self, plane: Plane, [a, b]: [P2; 2]) -> Result<(Profile, P3, P3), BuildError> {
+        self.radial_geometry(plane, [a, b], None, &|| false)
+    }
+
+    pub(crate) fn revolve_sketch(&self, plane: Plane, axis: [P2; 2], stop: &dyn Fn() -> bool)
+        -> Result<(cad::Sketch, P3, P3), BuildError>
+    {
+        let simple = self.simple_outlines(stop)?;
+        let (issue, anchors) = simple.mesh_contacts(stop)?;
+        if let Some(issue) = issue { return Err(issue.error()); }
+        let (radial, at, rotate) = simple.radial_geometry(plane, axis, Some(&anchors), stop)?;
+        let shapes = radial.outlines.iter().map(|o| {
+            crate::mesh_engine::check_cancelled(stop)?;
+            o.contour(false, stop).map(|(shape, _)| shape)
+        }).collect::<Result<Vec<_>, BuildError>>()?;
+        if shapes.is_empty() { return Err(BuildError::new("the sketch is empty")); }
+        Ok((cad::Sketch::new(shapes), at, rotate))
+    }
+
+    fn radial_geometry(&self, plane: Plane, [a, b]: [P2; 2], anchors: Option<&[Vec<Anchor>]>, stop: &dyn Fn() -> bool)
+        -> Result<(Profile, P3, P3), BuildError>
+    {
         let dx = b[0] - a[0];
         let dy = b[1] - a[1];
         let length = dx.hypot(dy);
@@ -42,13 +63,22 @@ impl Profile {
         };
         let mut outlines = Vec::with_capacity(self.outlines.len());
         let (mut low, mut high) = (f64::INFINITY, f64::NEG_INFINITY);
-        for o in &self.outlines {
+        for (i, o) in self.outlines.iter().enumerate() {
             o.shape()?; // In particular, reject invalid rectangle sizes before converting to corners.
-            let o = mapped(o, &project);
-            let [min, max] = o.bounds();
+            let radial = mapped(o, &project);
+            let [min, max] = radial.bounds();
             low = low.min(min[0]);
             high = high.max(max[0]);
-            outlines.push(o);
+            // A rigid projection can round a tangent pair into a crossing. Carry
+            // the shared sample through the same transform as both boundaries.
+            if let Some(points) = anchors.map(|a| &a[i]).filter(|p| !p.is_empty()) {
+                let (_, ring) = o.anchored_contour(points, false, stop)?;
+                outlines.push(Outline::Path { start: project(ring[0]),
+                    segments: ring[1..].iter().map(|&p| Segment::Line { to: project(p) }).collect() });
+            } else {
+                if anchors.is_some() { o.contour(false, stop)?; }
+                outlines.push(radial);
+            }
         }
         // The kernel welds radii within 1e-9 mm of the axis.
         if low < -1e-9 && high > 1e-9 {
