@@ -414,7 +414,8 @@ fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edi
     s.sketch_on_face().unwrap();
     let pocket = s.selection[0];
     s.doc.sketch_add(pocket, solid_engine::Outline::Rect { center: [40., 10.], size: [20., 10.] }).unwrap();
-    s.finish_sketch();
+    let hint = s.finish_sketch();
+    assert!(hint.contains("Shift-click a body") && hint.contains("cut"), "{hint}");
     s.selection = vec![pocket, fillet];
     s.build_cut_for_test();
     let cut = s.selection[0];
