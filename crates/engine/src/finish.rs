@@ -328,14 +328,17 @@ pub(super) fn blend(
         return Err(BuildError::new(format!("There are no sharp edges for a {size} mm {what}.")));
     }
     let mut chosen = vec![picks.is_empty(); chains.len()];
+    let tolerance = crate::display::mesh_pick_tolerance(mesh);
     for p in picks {
-        let i = chains
+        let (i, distance2) = chains
             .iter()
             .enumerate()
             .map(|(i, c)| (i, distance(c, *p)))
             .min_by(|a, b| a.1.total_cmp(&b.1))
-            .unwrap()
-            .0;
+            .unwrap();
+        if distance2 > tolerance.powi(2) {
+            return Err(BuildError::new("The edge is no longer at the stored point. Pick it again."));
+        }
         chosen[i] = true;
     }
     let count = chosen.iter().filter(|x| **x).count();

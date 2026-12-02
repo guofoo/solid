@@ -1,0 +1,66 @@
+use solid_engine::{Engine, MeshEngine, Solid};
+use solid_model::Document;
+
+#[test]
+fn a_disappearing_bracket_preview_edge_cannot_start_a_chamfer_or_fillet() {
+    let doc = Document::from_json(include_str!("../../../samples/bracket.solid")).unwrap();
+    let source = doc.tagged_solid_of(doc.roots()[0].id).unwrap();
+    let mut engine = MeshEngine::for_command();
+    let exact = MeshEngine::new().build(&source).unwrap();
+    let preview = MeshEngine::mesh_only().build(&source).unwrap();
+    let point = preview
+        .edge_info
+        .iter()
+        .filter(|edge| edge.length < 0.015)
+        .map(|e| e.middle)
+        .find(|p| {
+            exact.edge_at(*p).is_none()
+                && (0..exact.edge_info.len()).all(|i| {
+                    let q = exact.point_on_edge(i, *p).unwrap();
+                    q.iter().zip(p).map(|(a, b)| (a - b).powi(2)).sum::<f64>() > 17. * 17.
+                })
+        })
+        .unwrap();
+    let source = Solid::Placed {
+        solid: source.into(),
+        position: [0.; 3],
+        rotation: [0.; 3],
+    };
+    for (label, feature) in [
+        (
+            "Fillet",
+            Solid::Fillet {
+                solid: source.clone().into(),
+                radius: 2.,
+                edges: vec![point],
+            },
+        ),
+        (
+            "Chamfer",
+            Solid::Chamfer {
+                solid: source.clone().into(),
+                size: 1.,
+                edges: vec![point],
+            },
+        ),
+    ] {
+        let mut tag = doc.new_feature_tag(label);
+        tag.capture = true;
+        assert!(engine
+            .build(&feature.tagged(tag))
+            .err()
+            .is_some_and(|e| e.message.contains("Pick") && e.message.contains("again")));
+    }
+}
+
+#[test]
+fn a_point_far_from_every_edge_is_refused_by_both_engines() {
+    let recipe = Solid::Chamfer {
+        solid: Solid::Box { size: [20.; 3] }.into(),
+        size: 1.,
+        edges: vec![[55., 0., 0.]],
+    };
+    for mut engine in [MeshEngine::new(), MeshEngine::mesh_only()] {
+        assert!(engine.build(&recipe).unwrap_err().message.contains("again"));
+    }
+}

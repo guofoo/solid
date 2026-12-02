@@ -335,7 +335,16 @@ impl Mesh {
         // The preview samples circles at five degrees. Allow its chord error and the
         // trim tessellation's 0.05 mm chord when matching a point across that swap.
         let span = (0..3).map(|i| f64::from(self.max[i]) - f64::from(self.min[i])).fold(0., f64::max);
-        let tolerance = 0.05 + span * (1. - 2.5_f64.to_radians().cos());
-        distance2 <= tolerance * tolerance
+        distance2 <= pick_tolerance(span).powi(2)
     }
+}
+
+pub(crate) fn pick_tolerance(span: f64) -> f64 {
+    0.05 + span * (1. - 2.5_f64.to_radians().cos())
+}
+
+pub(crate) fn mesh_pick_tolerance(mesh: &TriMesh) -> f64 {
+    let bounds = mesh.bounding_box();
+    let extent = bounds.max - bounds.min;
+    pick_tolerance(extent.x.max(extent.y).max(extent.z))
 }

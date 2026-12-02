@@ -426,10 +426,14 @@ pub(super) fn lower(
                 let (entities, faces) = worker.entities_cancellable(input_steps.clone(), Some(stop))?;
                 let chains = super::chains::chains(&entities, stop)?;
                 let mut chosen = vec![edges.is_empty(); chains.len()];
+                let tolerance = crate::display::mesh_pick_tolerance(&input);
                 for &point in edges {
-                    let (i, _) = chains.iter().enumerate().min_by(|(_,a),(_,b)| {
+                    let (i, chain) = chains.iter().enumerate().min_by(|(_,a),(_,b)| {
                         a.distance_squared(point).total_cmp(&b.distance_squared(point))
                     }).ok_or_else(unsupported)?;
+                    if chain.distance_squared(point) > tolerance.powi(2) {
+                        return Err(BuildError::new("The edge is no longer at the stored point. Pick it again."));
+                    }
                     chosen[i] = true;
                 }
                 if chosen.iter().filter(|&&x| x).count() > makepad_csg_cad::edges::MAX_EDGES {

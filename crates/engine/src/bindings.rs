@@ -315,9 +315,13 @@ impl Bindings {
                             .normal
                             .is_some_and(|n| dot(n, click.normal) > 0.99999)
                     });
+                    if saved.is_none() && hit.is_none() {
+                        let part = if edge { "edge" } else { "face" };
+                        return Err(BuildError::new(format!("The {part} is no longer at the stored point. Pick it again.")));
+                    }
                     saved
                         .or_else(|| hit.and_then(|id| list.get(id as usize)?.as_ref()))
-                        .filter(|n| index(list, n, &tag.label).is_ok())
+                        .filter(|n| saved.is_some() || index(list, n, &tag.label).is_ok())
                         .cloned()
                 } else {
                     saved.cloned()
