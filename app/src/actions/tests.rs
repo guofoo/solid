@@ -1,0 +1,186 @@
+use super::*;
+use crate::tests;
+use crate::tests::widget_tree_without_a_window;
+
+#[test]
+fn drawing_and_editing_through_widget_actions_updates_the_tree_fields_and_sketch_mode() {
+    use solid_viewport::Snap;
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let press = |cx: &mut Cx, app: &mut App, path: &[LiveId]| {
+        let button = app.ui.button(cx, path);
+        let actions = cx
+            .capture_actions(|cx| cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default())));
+        app.handle_actions(cx, &actions);
+    };
+    let click = |cx: &mut Cx, app: &mut App, point| {
+        let view = app.ui.solid_viewport(cx, ids!(viewport));
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(
+                view.widget_uid(),
+                ViewportAction::SketchClick { point, reach: 0.5, snap: Snap::Free, additive: false },
+            )
+        });
+        app.handle_actions(cx, &actions);
+    };
+    let field = |cx: &mut Cx, app: &mut App, path: &[LiveId], text: &str| {
+        let input = app.ui.text_input(cx, path);
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(input.widget_uid(), TextInputAction::Returned(text.into(), Default::default()))
+        });
+        app.handle_actions(cx, &actions);
+    };
+    assert!(app.ui.widget(&cx, ids!(feature_bar)).visible());
+    assert!(!app.ui.widget(&cx, ids!(sketch_bar)).visible());
+    press(&mut cx, &mut app, ids!(sketch_front));
+    assert!(app.ui.solid_viewport(&cx, ids!(viewport)).in_sketch());
+    assert!(!app.ui.widget(&cx, ids!(feature_bar)).visible());
+    assert!(app.ui.widget(&cx, ids!(sketch_bar)).visible());
+    let a = app.s.selection[0];
+    assert!(!app.s.tree_rows()[0].visibility_box);
+    press(&mut cx, &mut app, ids!(add_box));
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Finish the sketch first");
+    press(&mut cx, &mut app, ids!(sketch_rectangle));
+    click(&mut cx, &mut app, [2., 2.]);
+    field(&mut cx, &mut app, ids!(sketch_size), "8x6");
+    let rect = || solid_engine::Outline::Rect { center: [6., 5.], size: [8., 6.] };
+    assert_eq!(app.s.doc.profile_of(a).unwrap().outlines.len(), 1);
+    assert_eq!(app.s.doc.sketch_outline(a, 1), Some(rect()));
+    for path in [ids!(tool_move), ids!(tool_rotate), ids!(tool_measure)] {
+        press(&mut cx, &mut app, path);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Finish the sketch first");
+    }
+    press(&mut cx, &mut app, ids!(tool_select));
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Pick: click an outline to edit it");
+    assert!(app.ui.button(&cx, ids!(sketch_pick)).open());
+    click(&mut cx, &mut app, [2., 2.]);
+    click(&mut cx, &mut app, [10., 8.]);
+    assert_eq!(app.s.doc.profile_of(a).unwrap().outlines.len(), 1);
+    press(&mut cx, &mut app, ids!(undo));
+    assert!(app.s.doc.profile_of(a).unwrap().outlines.is_empty());
+    press(&mut cx, &mut app, ids!(redo));
+    press(&mut cx, &mut app, ids!(finish_sketch));
+    assert!(!app.ui.solid_viewport(&cx, ids!(viewport)).in_sketch());
+    assert_eq!(app.ui.label(&cx, ids!(size_heading)).text(), "Front (XY)");
+    assert_eq!(app.ui.label(&cx, ids!(measure)).text(), "1 closed outline, area 48 mm2");
+    assert!(!app.ui.widget(&cx, ids!(colour_row)).visible());
+    assert!(app.ui.widget(&cx, ids!(feature_bar)).visible());
+    assert!(!app.ui.widget(&cx, ids!(sketch_bar)).visible());
+    press(&mut cx, &mut app, ids!(extrude));
+    let f = app.s.selection[0];
+    assert!(app.ui.widget(&cx, ids!(colour_row)).visible());
+    assert!(app.ui.widget(&cx, ids!(both_sides)).visible());
+    app.s.accept_body(f, solid_engine::Engine::build(&mut MeshEngine::new(), &app.s.doc.solid_of(f).unwrap()));
+    app.refresh_measure(&mut cx);
+    assert!(app.ui.label(&cx, ids!(measure)).text().contains("480 mm3"));
+    field(&mut cx, &mut app, ids!(param0), "-12");
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("Use Reverse Direction"));
+    assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "10");
+    let reverse = app.ui.check_box(&cx, ids!(reverse_direction));
+    let actions = cx.capture_actions(|cx| cx.widget_action(reverse.widget_uid(), CheckBoxAction::Change(true)));
+    app.handle_actions(&mut cx, &actions);
+    field(&mut cx, &mut app, ids!(param0), "12");
+    assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "12");
+    let both = app.ui.check_box(&cx, ids!(both_sides));
+    let actions = cx.capture_actions(|cx| cx.widget_action(both.widget_uid(), CheckBoxAction::Change(true)));
+    app.handle_actions(&mut cx, &actions);
+    assert_eq!(app.s.doc.item(f).unwrap().kind, solid_model::Kind::Extrude { sketch: a, height: -12., both: true, draft: 0. });
+    app.pick(&mut cx, Some(a), false);
+    press(&mut cx, &mut app, ids!(edit_sketch));
+    click(&mut cx, &mut app, [2., 4.]);
+    assert_eq!(app.ui.text_input(&cx, ids!(param3)).text(), "6");
+    field(&mut cx, &mut app, ids!(param2), "10");
+    assert_eq!(app.s.doc.volume_of(f), Some(720.));
+    assert!(app.ui.solid_viewport(&cx, ids!(viewport)).in_sketch());
+    app.command(&mut cx, Command::Pick(Some(f), false));
+    assert!(!app.ui.solid_viewport(&cx, ids!(viewport)).in_sketch());
+    assert_eq!(app.s.selection, [f]);
+}
+
+#[test]
+fn a_viewport_click_reports_the_body_and_part_and_the_buttons_use_that_pick() {
+    use solid_engine::Engine;
+    use solid_viewport::Part;
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.set_tool(&mut cx, Tool::Select);
+    let body = app.s.doc.add(ShapeKind::Box);
+    app.document_changed(&mut cx);
+    app.s.accept_body(body, MeshEngine::new().build(&app.s.doc.solid_of(body).unwrap()));
+    app.document_changed(&mut cx);
+    let id = app.ui.solid_viewport(&cx, ids!(viewport)).widget_uid();
+    let hit = |cx: &mut Cx, app: &mut App, index, additive| {
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(id, ViewportAction::Pick { id: None, additive });
+            cx.widget_action(
+                id,
+                ViewportAction::PickPart {
+                    body,
+                    part: Part::Edge(index),
+                    point: [0.; 3],
+                    normal: [0.; 3],
+                    additive,
+                },
+            );
+        });
+        app.handle_actions(cx, &actions);
+    };
+    hit(&mut cx, &mut app, 0, false);
+    hit(&mut cx, &mut app, 1, true);
+    assert_eq!(app.s.picks.len(), 2);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Selected edge of Box 1");
+    assert!(app.ui.label(&cx, ids!(hint)).text().starts_with("Edge of Box 1"));
+    assert!(app.ui.label(&cx, ids!(selection_note)).text().starts_with("Picked: 2 edges"));
+    let press = |cx: &mut Cx, app: &mut App, path: &[LiveId]| {
+        let id = app.ui.button(cx, path).widget_uid();
+        let actions = cx.capture_actions(|cx| cx.widget_action(id, ButtonAction::Clicked(Default::default())));
+        app.handle_actions(cx, &actions);
+    };
+    press(&mut cx, &mut app, ids!(fillet));
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while app.s.pending_modifier.is_some() {
+        assert!(std::time::Instant::now() < deadline);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    let f = app.s.selection[0];
+    assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Radius");
+    assert!(app.ui.widget(&cx, ids!(suppressed)).visible());
+    assert!(app.ui.label(&cx, ids!(measure)).text().contains("mm3"));
+    let checkbox = app.ui.check_box(&cx, ids!(suppressed)).widget_uid();
+    let actions = cx.capture_actions(|cx| cx.widget_action(checkbox, CheckBoxAction::Change(true)));
+    app.handle_actions(&mut cx, &actions);
+    assert!(app.s.doc.item(f).unwrap().suppressed);
+    press(&mut cx, &mut app, ids!(remove_feature));
+    assert_eq!(app.s.selection, [body]);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Fillet 1 removed. Box 1 is back");
+    assert!(!app.ui.widget(&cx, ids!(remove_feature)).visible());
+    press(&mut cx, &mut app, ids!(sketch_top));
+    assert!(!app.ui.widget(&cx, ids!(operation_bar)).visible());
+    let rev = app.s.doc.revision();
+    for id in [ids!(fillet), ids!(chamfer), ids!(shell), ids!(hole), ids!(sketch_on_face)] {
+        press(&mut cx, &mut app, id);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Finish the sketch first");
+    }
+    assert_eq!(app.s.doc.revision(), rev);
+    press(&mut cx, &mut app, ids!(finish_sketch));
+    assert!(app.ui.widget(&cx, ids!(operation_bar)).visible());
+}
+
+#[cfg(test)]
+#[test]
+fn a_view_click_without_topology_requires_the_tree_for_a_feature_but_can_delete_a_plain_body() {
+    let (mut cx,mut app) = tests::widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let finish = app.s.doc.fillet(stock, 1., vec![]).unwrap();
+    let simple = app.s.doc.add(ShapeKind::Cylinder);
+    app.document_changed(&mut cx);
+    let viewport = app.ui.solid_viewport(&cx, ids!(viewport)).widget_uid();
+    for (body, expected) in [(finish, "select the feature in the tree"), (simple, "Deleted Cylinder 1")] {
+        let actions = cx.capture_actions(|cx| cx.widget_action(viewport, ViewportAction::Pick {id: Some(body), additive: false}));
+        app.handle_actions(&mut cx,&actions);
+        app.command(&mut cx,Command::Delete);
+        assert!(app.ui.label(&cx,ids!(status)).text().contains(expected));
+    }
+    app.pick_row(&mut cx,finish,false,false);
+    app.command(&mut cx,Command::Delete);
+    assert!(app.ui.label(&cx,ids!(status)).text().starts_with("Removed Fillet 1"));
+}
