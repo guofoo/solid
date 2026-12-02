@@ -959,11 +959,11 @@ fn four_sketch_lines_loft_like_the_same_literal_rectangle() {
 }
 
 #[test]
-fn eight_hole_tools_fit_beside_the_base_contour_and_a_ninth_uses_the_preview() {
-    for n in [8, 9] {
+fn hole_tools_fit_beside_the_base_contour_up_to_the_exact_limit() {
+    for n in [8, 9, EXACT_GROUP_LIMIT, EXACT_GROUP_LIMIT + 1] {
         let mut outlines = vec![Outline::Rect {
             center: [0.; 2],
-            size: [40., 20.],
+            size: [40., 80.],
         }];
         outlines.extend((0..n).map(|i| Outline::Circle {
             center: [-12. + (i % 5) as f64 * 5., -4. + (i / 5) as f64 * 6.],
@@ -977,9 +977,9 @@ fn eight_hole_tools_fit_beside_the_base_contour_and_a_ninth_uses_the_preview() {
                 both: false,
             })
             .unwrap();
-        assert_eq!(mesh.exact, n == 8, "{n} hole tools");
+        assert_eq!(mesh.exact, n <= EXACT_GROUP_LIMIT, "{n} hole tools");
         if mesh.exact {
-            assert!((mesh.volume - 3. * (800. - 8. * PI)).abs() < 1e-5);
+            assert!((mesh.volume - 3. * (3200. - n as f64 * PI)).abs() < 1e-5);
         }
     }
 }
@@ -993,13 +993,13 @@ fn exact_history_depth_and_pattern_count_include_their_last_supported_value() {
     }
     assert!(engine.build(&solid).unwrap().exact);
     assert!(!engine.build(&placed(solid, [0.01, 0., 0.])).unwrap().exact);
-    for count in [8, 9] {
+    for count in [8, 9, EXACT_GROUP_LIMIT as u32, EXACT_GROUP_LIMIT as u32 + 1] {
         let solid = Solid::Pattern {
             solid: block().into(),
             step: PatternStep::Linear([25., 0., 0.]),
             count,
         };
-        assert_eq!(engine.build(&solid).unwrap().exact, count == 8);
+        assert_eq!(engine.build(&solid).unwrap().exact, count as usize <= EXACT_GROUP_LIMIT);
     }
 }
 

@@ -12,7 +12,10 @@
 mod display;
 mod exact;
 mod names;
+mod approximation;
 mod bindings;
+mod hole_placement;
+pub use hole_placement::HolePlacement;
 pub use names::{NodeTag, PickName, SurfaceName};
 mod finish;
 mod mesh_engine;
@@ -88,6 +91,9 @@ impl PatternStep {
         }
     }
 }
+
+/// Maximum exact tools per boolean or sketch, hole entries per row, or whole copies per pattern.
+pub const EXACT_GROUP_LIMIT: usize = 32;
 
 /// A solid to build, in its own local frame (mm, Y up).
 #[derive(Clone, Debug, PartialEq)]
@@ -175,6 +181,7 @@ pub struct BuiltHoleRow {
 pub struct Mesh {
     /// True when this entire recipe was evaluated by the exact kernel.
     pub exact: bool,
+    pub(crate) approximation: std::sync::OnceLock<std::sync::Arc<str>>,
     /// Origin tag of a fully attributed root, for reusing a command result in the scene.
     pub named_root: Option<u64>,
     pub(crate) item_axes: std::collections::HashMap<u64, names::Axes>,

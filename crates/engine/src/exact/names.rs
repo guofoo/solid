@@ -6,10 +6,13 @@ use std::collections::{HashMap, HashSet};
 
 #[derive(Default)]
 pub(super) struct Origins {
+    pub current_item: Option<u64>,
     nodes: HashMap<usize, NodeTag>,
     pub holes: HashSet<u64>,
     pub hole_row: Option<crate::BuiltHoleRow>,
     pub drafts: HashSet<u64>,
+    pub lofts: HashSet<u64>,
+    pub whole_profiles: HashSet<usize>,
     pub contours: HashMap<usize, usize>,
     owners: HashMap<g::Key, Option<NodeTag>>,
     pub tags: Vec<NodeTag>,
@@ -37,6 +40,14 @@ impl Origins {
                 if let Some(curves) = self.contours.get(&i).and_then(|&j| tag.loops.get(j)) {
                     tag.curves.clone_from(curves);
                 }
+                if self.whole_profiles.contains(&i) {
+                    tag.curves = tag.loops.iter().flatten().cloned().collect();
+                }
+                let loop_index = self.contours.get(&i).copied()
+                    .or_else(|| self.whole_profiles.contains(&i).then_some(0));
+                if let Some(index) = loop_index {
+                    tag.outline_ids = tag.outline_ids.get(index).copied().into_iter().collect();
+                }
                 self.nodes.insert(i, tag.clone());
                 let owner = self
                     .owners
@@ -44,7 +55,7 @@ impl Origins {
                     .or_insert_with(|| Some(tag.clone()));
                 if owner
                     .as_ref()
-                    .is_some_and(|old| old.item != tag.item || old.curves != tag.curves)
+                    .is_some_and(|old| old.item != tag.item || old.curves != tag.curves || old.outline_ids != tag.outline_ids)
                 {
                     *owner = None;
                 }
@@ -62,6 +73,18 @@ impl Origins {
         let mut parents = Vec::new();
         let mut side = None;
         let role = match &name.role {
+            role if self.lofts.contains(&tag.item) => {
+                use g::edges::Face;
+                let start = match role {
+                    Role::Named(Face::Start | Face::Bottom) => true,
+                    Role::Named(Face::End | Face::Top) => false,
+                    _ => return None,
+                };
+                if let Some(&item) = if start { tag.loft_sections.first() } else { tag.loft_sections.last() } {
+                    parents.push(SurfaceName { item, role: "section".into(), curve: None, parents: vec![] });
+                    "section cap"
+                } else if start { "start cap" } else { "end cap" }
+            }
             Role::Named(g::edges::Face::Bottom) if self.holes.contains(&tag.item) => "floor",
             Role::Named(g::edges::Face::Wall) if self.drafts.contains(&tag.item) => {
                 let [(id, label)] = tag.curves.as_slice() else {
@@ -72,6 +95,7 @@ impl Origins {
                 "side"
             }
             Role::Named(face) => face.name(),
+            Role::Side(_) if self.holes.contains(&tag.item) => "wall",
             Role::Side(i) => {
                 let (id, label) = tag.curves.get(*i as usize)?;
                 curve = Some(*id);
@@ -99,16 +123,16 @@ impl Origins {
         if let Some(label) = side {
             words.push_str(&format!(" along {label}"));
         }
-        Some((
-            SurfaceName {
+        let mut face = SurfaceName {
                 item: tag.item,
                 role: role.into(),
                 curve,
                 parents,
-            },
-            words,
-            side.cloned(),
-        ))
+            };
+        if let [id] = tag.outline_ids.as_slice() {
+            if matches!(role, "top" | "bottom") { face.set_cap_outline(*id); }
+        }
+        Some((face, words, side.cloned()))
     }
 
     pub fn faces(&self, entities: &[BrepEntity]) -> HashMap<u32, PickName> {

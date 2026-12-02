@@ -5,8 +5,6 @@ mod names;
 mod recipe;
 mod round;
 
-const MAX_TOOLS: usize = 8;
-const MAX_COPIES: u32 = 8;
 const MAX_DEPTH: usize = 64;
 
 use crate::mesh_engine::check_cancelled;
@@ -66,6 +64,12 @@ impl Exact {
             return Ok(mesh.clone());
         }
         let steps = graph::eval::brep_steps(&graph, root);
+        // A named entity read caches the geometry as well. Display can reuse it for
+        // the measurements, picking and drawing of this same accepted body.
+        let named_faces = if round.is_none() && !origins.tags.is_empty() {
+            let (_, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
+            origins.faces(&faces)
+        } else { HashMap::new() };
         let properties = worker.display_properties(steps.clone(), stop)?;
         check_cancelled(stop)?;
         let source = match &round {
@@ -105,10 +109,7 @@ impl Exact {
         mesh.hole_row = row;
         mesh.min = lo.map(|v| v as f32);
         mesh.max = hi.map(|v| v as f32);
-        let named_faces = if let Some(round)=&round { round.names(&properties.faces) } else if origins.tags.is_empty() { HashMap::new() } else {
-            let (_, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
-            origins.faces(&faces)
-        };
+        let named_faces = if let Some(round) = &round { round.names(&properties.faces) } else { named_faces };
         if !named_faces.is_empty() { mesh.item_axes = solid.item_axes(); }
         mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
         let mut ids = HashMap::new();
@@ -134,7 +135,7 @@ impl Exact {
             if !found[idx] {
                 mesh.face_info[idx].middle = std::array::from_fn(|axis| {
                     tri.iter()
-                        .map(|&i| f64::from(mesh.positions[i as usize][axis]))
+                        .map(|&i| mesh.source_positions[i as usize][axis])
                         .sum::<f64>()
                         / 3.
                 });
@@ -154,6 +155,29 @@ impl Exact {
             }
             mesh.edge_names.push(ends.name(&chain, &named_faces));
             mesh.edge_info.push(chain.info);
+        }
+        // An original, unqualified face still reports a split. A new pick on a
+        // piece can distinguish it by the generating surfaces along its boundary.
+        let mut counts = HashMap::new();
+        for n in mesh.face_names.iter().flatten() {
+            *counts.entry(n.faces.clone()).or_insert(0usize) += 1;
+        }
+        let mut neighbours = HashMap::<u32, std::collections::BTreeSet<_>>::new();
+        for e in &properties.edges {
+            if let [a,b] = e.faces.as_slice() {
+                for (here,other) in [(a,b),(b,a)] {
+                    if let (Some(n),Some(adjacent)) = (named_faces.get(here),named_faces.get(other)) {
+                        if counts.get(&n.faces).copied().unwrap_or(0) > 1 {
+                            neighbours.entry(*here).or_default().extend(adjacent.faces.iter().cloned());
+                        }
+                    }
+                }
+            }
+        }
+        for (id,border) in neighbours {
+            if let Some(n) = &mut mesh.face_names[ids[&id] as usize] {
+                n.ends = vec![border.into_iter().collect()];
+            }
         }
         mesh.volume = volume;
         mesh.area = area;

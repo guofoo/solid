@@ -281,8 +281,8 @@ impl State {
                     .get(i as usize)
                     .ok_or("Pick the edge again")?;
                 point.edge = Some(format!(
-                    "Edge of {}, {} mm",
-                    item.name,
+                    "Edge of {}, {}{} mm",
+                    item.name, if mesh.exact { "" } else { "about " },
                     show_number(edge.length)
                 ));
             }

@@ -6,7 +6,23 @@ fn positive(n: f64) -> bool {
     n.is_finite() && n > 0.
 }
 
+pub enum FinishPick {
+    Edges(Vec<P3>),
+    Face(FacePick),
+}
+
 impl Kind {
+    fn repicked(&self, pick: &FinishPick) -> Option<Self> {
+        let mut kind = self.clone();
+        match (&mut kind, pick) {
+            (Self::Fillet { edges, .. } | Self::Chamfer { edges, .. }, FinishPick::Edges(new)) if !new.is_empty() => edges.clone_from(new),
+            (Self::Shell { open, .. }, FinishPick::Face(face)) => *open = Some(*face),
+            (Self::Hole { at, .. }, FinishPick::Face(face)) => *at = *face,
+            _ => return None,
+        }
+        kind.valid_modifier().then_some(kind)
+    }
+
     /// Whether this feature supports suppression and release of its source.
     pub fn is_modifier(&self) -> bool {
         matches!(self, Self::Fillet { .. } | Self::Chamfer { .. } | Self::Shell { .. }
@@ -124,6 +140,22 @@ impl Document {
                 }
             })
     }
+    /// Validate the replacement on precisely the input exposed by suppression.
+    pub fn repick_recipe(&self, id: ItemId, pick: &FinishPick) -> Option<Solid> {
+        let item = self.item(id).filter(|i| i.suppressed)?;
+        item.kind.repicked(pick)?.modified_solid(Box::new(self.tagged_solid_of(id)?))
+    }
+
+    pub fn apply_repick(&mut self, id: ItemId, pick: &FinishPick, names: Vec<Option<solid_engine::PickName>>) -> bool {
+        if self.check_enable_copies(id).is_err() { return false; }
+        let Some(kind) = self.item(id).filter(|i| i.suppressed).and_then(|i| i.kind.repicked(pick)) else { return false };
+        self.change(id, |item| {
+            item.kind = kind;
+            item.suppressed = false;
+            item.pick_names = if names.iter().any(Option::is_some) { names } else { vec![] };
+        })
+    }
+
     pub fn set_suppressed(&mut self, id: ItemId, suppressed: bool) -> bool {
         if !suppressed && self.check_enable_copies(id).is_err() { return false; }
         self.change(id, |i| {
@@ -148,6 +180,7 @@ impl Document {
         child.visible = m.visible;
         child.color = m.color;
         self.record();
+        self.remember_removed_names(&[id].into_iter().collect());
         self.items.retain(|item| item.id != source);
         for item in &mut self.items {
             for input in item.input_ids_mut() {

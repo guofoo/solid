@@ -14,6 +14,7 @@ pub struct PickName {
     /// One surface for a face, the two incident surfaces for an edge (in canonical order).
     pub faces: Vec<SurfaceName>,
     pub description: String,
+    pub removed_owners: std::collections::BTreeMap<u64, String>,
     /// Extra incident faces at each end of an open chain, used when the face pair repeats.
     pub ends: Vec<Vec<SurfaceName>>,
     pub curve_labels: Vec<Option<String>>,
@@ -21,11 +22,25 @@ pub struct PickName {
     offset: Option<[u64; 2]>,
 }
 
+impl SurfaceName {
+    /// Roles supported in persisted face lineage, including the auxiliary outline and section IDs.
+    pub fn recognizes_role(role: &str) -> bool {
+        makepad_csg_graph::edges::Face::from_name(role).is_some()
+            || matches!(role, "side" | "inner face" | "blend" | "corner" | "section" | "section cap" | "start cap" | "end cap")
+            || role.strip_prefix("outline ").is_some_and(|id| id.parse::<u64>().is_ok())
+    }
+
+    pub fn set_cap_outline(&mut self, outline: u64) {
+        self.parents.push(Self { item: self.item, role: format!("outline {outline}"), curve: None, parents: vec![] });
+    }
+}
+
 impl PickName {
     pub fn new(faces: Vec<SurfaceName>, description: String) -> Self {
         Self {
             faces,
             description,
+            removed_owners: Default::default(),
             ends: vec![],
             curve_labels: vec![],
             offset: None,
@@ -46,6 +61,8 @@ pub struct NodeTag {
     /// Ordered source curves of a single sketch loop, with their document labels.
     pub curves: Vec<(u32, String)>,
     pub loops: Vec<Vec<(u32, String)>>,
+    pub outline_ids: Vec<u64>,
+    pub loft_sections: Vec<u64>,
     pub picks: Vec<Option<PickName>>,
     /// Only an explicit finishing command asks its worker to capture new names.
     pub capture: bool,
@@ -100,6 +117,8 @@ impl NodeTag {
             label: label.into(),
             curves: vec![],
             loops: vec![],
+            outline_ids: vec![],
+            loft_sections: vec![],
             picks: vec![],
             capture: false,
             face_hit: None,
@@ -122,7 +141,7 @@ impl Solid {
 
     pub(crate) fn has_origin(&self, face: &SurfaceName) -> bool {
         self.any_tag(|tag| {
-            tag.item == face.item
+            (tag.item == face.item || (face.role == "section" && tag.loft_sections.contains(&face.item)))
                 && face.curve.is_none_or(|id| {
                     tag.curves
                         .iter()
@@ -187,7 +206,11 @@ impl Solid {
                 Self::Tagged { solid, tag } => todo.push((solid, axes, Some(tag.item))),
                 _ => {
                     if let Some(id) = item {
-                        frames.insert(id, axes);
+                        let frame = match solid {
+                            Self::Loft { sections } => sections.first().map_or(axes, |s| rotated(axes,s.frame.rotation)),
+                            _ => axes,
+                        };
+                        frames.insert(id, frame);
                     }
                     match solid {
                         Self::Mirror {

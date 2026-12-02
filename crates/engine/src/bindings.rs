@@ -32,7 +32,7 @@ fn index(names: &[Option<PickName>], name: &PickName, label: &str) -> Result<usi
             name.description
         ))),
         _ => Err(BuildError::new(format!(
-            "{label}: {} has split. Pick the piece you want.",
+            "{label}: {} has split. Suppress the feature, pick the piece you want, then press Use Pick.",
             name.description
         ))),
     }
@@ -50,6 +50,12 @@ impl Mesh {
         let mesh = self.hole_command_input.as_ref()?;
         let Solid::Placed { solid, position, rotation } = self.resolved.last()?.source.as_ref() else { return None };
         (*position == [0.; 3] && *rotation == [0.; 3] && input().as_ref() == Some(solid.as_ref())).then_some(mesh)
+    }
+
+    pub(crate) fn flat_face_at(&self, point: crate::P3, normal: crate::P3) -> Option<u32> {
+        self.face_at(point, normal).filter(|&i| {
+            self.face_info[i as usize].normal.is_some_and(|n| dot(n, normal) > 0.99999)
+        })
     }
 
     /// A fresh click can bind only an unambiguous origin. The full candidate
@@ -90,7 +96,7 @@ impl Mesh {
             .zip(&self.face_of)
             .filter(|(_, id)| **id as usize == face)
             .map(|(tri, _)| {
-                let [a, b, c] = [0, 1, 2].map(|k| self.positions[tri[k] as usize].map(f64::from));
+                let [a, b, c] = [0, 1, 2].map(|k| self.source_positions[tri[k] as usize]);
                 makepad_csg_brep_model::query::on_triangle(point, a, b, c)
             })
             .min_by(|a, b| distance_squared(*a, point).total_cmp(&distance_squared(*b, point)))
@@ -109,12 +115,14 @@ impl Mesh {
     }
 
     pub fn face_grid(&self, i: usize) -> Option<(crate::P3, crate::P3, crate::P3)> {
+        let name = self.face_names.get(i).and_then(Option::as_ref);
+        self.grid_for_name(i, name)
+    }
+
+    pub(crate) fn grid_for_name(&self, i: usize, name: Option<&PickName>) -> Option<(crate::P3, crate::P3, crate::P3)> {
         let face = self.face_info.get(i)?;
         let normal = face.normal?;
-        let axes = self
-            .face_names
-            .get(i)
-            .and_then(Option::as_ref)
+        let axes = name
             .and_then(|name| self.item_axes.get(&name.faces.first()?.item))
             .copied()
             .unwrap_or(crate::names::IDENTITY);
@@ -137,7 +145,14 @@ impl Mesh {
         }
         .axes();
         let [u, v] = [u, v].map(|a| axes.map(|row| dot(row, a)));
-        let position = face.middle;
+        Some((self.grid_centre(i,u,v)?, u, v))
+    }
+
+    pub(crate) fn grid_centre(&self,i:usize,u:crate::P3,v:crate::P3) -> Option<crate::P3> {
+        let face = self.face_info.get(i)?;
+        let n = face.normal?;
+        let height = dot(face.middle,n);
+        let position = n.map(|x| height*x);
         let mut low = [f64::INFINITY; 2];
         let mut high = [f64::NEG_INFINITY; 2];
         for (tri, _) in self
@@ -147,7 +162,7 @@ impl Mesh {
             .filter(|(_, id)| **id as usize == i)
         {
             for &id in tri {
-                let p = sub(self.positions[id as usize].map(f64::from), position);
+                let p = sub(self.source_positions[id as usize], position);
                 for (k, axis) in [u, v].iter().enumerate() {
                     let x = dot(p, *axis);
                     low[k] = low[k].min(x);
@@ -158,7 +173,25 @@ impl Mesh {
         let centre = std::array::from_fn(|k| {
             position[k] + 0.5 * (low[0] + high[0]) * u[k] + 0.5 * (low[1] + high[1]) * v[k]
         });
-        Some((centre, u, v))
+        Some(centre)
+    }
+
+    pub(crate) fn project_named_entry(&self,i:usize,name:&PickName,at:FacePick) -> Option<FacePick> {
+        let f=self.face_info.get(i)?;
+        let normal=f.normal?;
+        let height=dot(sub(f.middle,at.point),normal);
+        let point=if let Some(([x,y],(c,u,v)))=name.offset().zip(self.grid_for_name(i,Some(name))) {
+            crate::sections::along(c,u,v,[x,y])
+        } else { std::array::from_fn(|j|at.point[j]+height*normal[j]) };
+        Some(FacePick{point,normal})
+    }
+
+    pub(crate) fn name_at_entry(&self,i:usize,name:&PickName,point:crate::P3) -> Option<PickName> {
+        let (centre,u,v)=self.grid_for_name(i,Some(name))?;
+        let d=sub(point,centre);
+        let mut name=name.clone();
+        name.set_offset([dot(d,u),dot(d,v)]);
+        Some(name)
     }
 
     pub fn named_face_pick(
@@ -172,12 +205,7 @@ impl Mesh {
         let n = f
             .normal
             .ok_or_else(|| BuildError::new("The named face is no longer flat."))?;
-        let height = dot(sub(f.middle, at.point), n);
-        let p = if let Some(([x, y], (c, u, v))) = name.offset().zip(self.face_grid(i)) {
-            std::array::from_fn(|k| c[k] + x * u[k] + y * v[k])
-        } else {
-            std::array::from_fn(|i| at.point[i] + height * n[i])
-        };
+        let p = self.project_named_entry(i, name, at).ok_or_else(|| BuildError::new("The named face is no longer flat."))?.point;
         if opening {
             return Ok(FacePick {
                 point: f.middle,
@@ -190,7 +218,7 @@ impl Mesh {
             .zip(&self.face_of)
             .filter(|(_, id)| **id as usize == i)
             .any(|(tri, _)| {
-                let [a, b, c] = [0, 1, 2].map(|k| self.positions[tri[k] as usize].map(f64::from));
+                let [a, b, c] = [0, 1, 2].map(|k| self.source_positions[tri[k] as usize]);
                 let d = sub(makepad_csg_brep_model::query::on_triangle(p, a, b, c), p);
                 dot(d, d) <= 1e-10
             });
@@ -215,7 +243,10 @@ impl Bindings {
             Solid::Tagged { tag, solid } => {
                 self.prepare(solid, hints, build)?;
                 if tag.capture || tag.picks.iter().any(Option::is_some) {
+                    let before = self.hints.len();
                     self.finish(solid, tag, hints, build)?;
+                    // An unsupported input still needs its original click checked by the mesh command.
+                    if tag.capture && self.hints.len() == before { return Ok(()); }
                     tag.capture = false;
                     tag.set_face_hit(None);
                     tag.picks.clear();
@@ -308,16 +339,15 @@ impl Bindings {
                     let hit = if edge {
                         mesh.edge_at(click.point)
                     } else {
-                        mesh.face_at(tag.hit_point(click.point), click.normal)
+                        mesh.flat_face_at(tag.hit_point(click.point), click.normal)
                     };
-                    let hit = hit.filter(|&id| {
-                        edge || mesh.face_info[id as usize]
-                            .normal
-                            .is_some_and(|n| dot(n, click.normal) > 0.99999)
-                    });
+                    if saved.is_none() && hit.is_none() {
+                        let part = if edge { "edge" } else { "face" };
+                        return Err(BuildError::new(format!("The {part} is no longer at the stored point. Pick it again.")));
+                    }
                     saved
                         .or_else(|| hit.and_then(|id| list.get(id as usize)?.as_ref()))
-                        .filter(|n| index(list, n, &tag.label).is_ok())
+                        .filter(|n| saved.is_some() || index(list, n, &tag.label).is_ok())
                         .cloned()
                 } else {
                     saved.cloned()
@@ -330,10 +360,7 @@ impl Bindings {
                         }
                     }
                     if tag.capture && !edge && !opening {
-                        if let Some((c, u, v)) = mesh.face_grid(id) {
-                            let d = sub(click.point, c);
-                            n.set_offset([dot(d, u), dot(d, v)]);
-                        }
+                        if let Some(placed) = mesh.name_at_entry(id,n,click.point) { *n=placed; }
                     }
                     if edge {
                         resolved[i].point = mesh.edge_info[id].middle;

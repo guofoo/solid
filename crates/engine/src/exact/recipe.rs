@@ -1,4 +1,5 @@
 use crate::mesh_engine::check_cancelled;
+use crate::approximation::unsupported as explain;
 use crate::{BoolMode, BuildError, Plane3, Solid, P3};
 use makepad_csg_graph::{self as g, BrepEngine, BrepOp as Op, Graph, NodeId};
 
@@ -40,6 +41,45 @@ pub(super) fn placed(
     )
 }
 
+// Subtract the combined cutters in one pass over the stock. A balanced tree
+// keeps each intermediate union short for a large group of disjoint holes.
+fn cut_tools(graph: &mut Graph, stock: NodeId, tools: &[NodeId]) -> Result<NodeId, BuildError> {
+    fn unite(graph: &mut Graph, tools: &[NodeId]) -> Result<NodeId, BuildError> {
+        if let [only] = tools { return Ok(*only); }
+        let (a, b) = tools.split_at(tools.len() / 2);
+        let a = unite(graph, a)?;
+        let b = unite(graph, b)?;
+        node(graph, Op::Boolean {mode: g::BoolMode::Union}, &[a, b])
+    }
+    if tools.is_empty() { return Ok(stock); }
+    let group = unite(graph, tools)?;
+    node(graph, Op::Boolean {mode: g::BoolMode::Difference}, &[stock, group])
+}
+
+// Disjoint parallel cutters of equal length are one extrusion of circles.
+// Non-coplanar, intersecting and differently directed drills keep their own tools.
+fn parallel_drills(graph: &mut Graph, drills: &[(P3, P3, f64)], radius: f64) -> Result<Option<NodeId>, BuildError> {
+    if drills.len() < 2 { return Ok(None); }
+    let (origin, normal, height) = drills[0];
+    let rotation = align_y(normal);
+    let matrix = crate::placement_matrix([0.;3], rotation);
+    let u = matrix.map(|row| row[0]);
+    let v = matrix.map(|row| -row[2]);
+    let mut circles = Vec::new();
+    for (i, &(point, n, h)) in drills.iter().enumerate() {
+        let delta = crate::display::sub(point, origin);
+        if n != normal || h != height || crate::display::dot(delta, n).abs() > 1e-9 ||
+            drills[..i].iter().any(|&(p, _, _)| {
+                let d = crate::display::sub(p, point);
+                crate::display::dot(d, d) <= (2.*radius + CHORD).powi(2)
+            }) { return Ok(None); }
+        let center = [crate::display::dot(delta,u), crate::display::dot(delta,v)];
+        circles.push(crate::Outline::Circle {center,radius}.shape()?);
+    }
+    let cluster = node(graph, Op::Extrude {sketch:g::Sketch::new(circles), plane:g::Plane::Xz, height, both:true}, &[])?;
+    placed(graph, cluster, origin, rotation, [1.;3]).map(Some)
+}
+
 fn unsupported() -> BuildError {
     BuildError::new("This recipe requires the mesh backend.")
 }
@@ -56,7 +96,7 @@ pub(super) fn lower(
     // Bound our own traversal on callers' stacks. The original history limit
     // and its deep-graph path still apply to a recipe beyond this fast path.
     if depth > super::MAX_DEPTH {
-        return Err(unsupported());
+        return Err(explain(format!("more than {} modelling steps", super::MAX_DEPTH)));
     }
     let resolved = match solid {
         Solid::Extrude { profile, .. } | Solid::DraftedExtrude { profile, .. }
@@ -64,18 +104,34 @@ pub(super) fn lower(
         Solid::Loft { sections } => sections.iter().all(|s| s.profile.resolved_at(CHORD)),
         _ => true,
     };
-    if !resolved { return Err(unsupported()); }
+    if !resolved { return Err(explain("a sketch detail is smaller than the exact surface tolerance")); }
+    // Geometry-identical generators in different items need distinct provenance
+    // keys before any operation hashes its inputs or caches their face lineage.
+    let owner = origins.current_item;
+    let node = |graph: &mut Graph, op, inputs: &[NodeId]| {
+        let id = self::node(graph, op, inputs)?;
+        if let Some(item) = owner.filter(|_| inputs.is_empty()) {
+            let key = &mut graph.nodes[id.0 as usize].key;
+            key[8] ^= 0x80;
+            for (octet, salt) in key.iter_mut().zip(item.to_le_bytes()) { *octet ^= salt; }
+        }
+        Ok::<_, BuildError>(id)
+    };
     let mut child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1, origins);
     let valid = supported_length;
     match *solid {
         Solid::Tagged { solid: ref inner, ref tag } => {
             match unplaced(inner) {
+                Solid::Loft { .. } => { origins.lofts.insert(tag.item); }
                 Solid::Hole {..} | Solid::Holes {..} => {origins.holes.insert(tag.item);}
                 Solid::DraftedExtrude {..} => {origins.drafts.insert(tag.item);}
                 _ => {}
             }
             let first = graph.len();
-            let result = lower(graph, worker, inner, stop, depth, origins)?;
+            let outer = origins.current_item.replace(tag.item);
+            let result = lower(graph, worker, inner, stop, depth, origins);
+            origins.current_item = outer;
+            let result = result?;
             origins.claim(graph, first, tag);
             Ok(result)
         }
@@ -106,8 +162,17 @@ pub(super) fn lower(
             ref a,
             ref tools,
         } => {
-            if tools.len() > super::MAX_TOOLS {
-                return Err(unsupported());
+            if tools.len() > crate::EXACT_GROUP_LIMIT {
+                return Err(explain(format!("more than {} tools", crate::EXACT_GROUP_LIMIT)));
+            }
+            for input in std::iter::once(a.as_ref()).chain(tools) {
+                let primitive = match unplaced(input) {
+                    Solid::Sphere { .. } => "a ball",
+                    Solid::Torus { .. } => "a torus",
+                    Solid::Cylinder { top_radius: 0., .. } => "a pointed cone",
+                    _ => continue,
+                };
+                return Err(explain(format!("{primitive} inside a combination is built from triangles")));
             }
             let mode = match mode {
                 BoolMode::Union => g::BoolMode::Union,
@@ -151,29 +216,38 @@ pub(super) fn lower(
                 if simple.outlines.len() == 1 {
                     node(graph, op(profile.sketch_cancellable(stop)?), &[])?
                 } else {
-                    if simple.outlines.len() != profile.outlines.len() || simple.outlines.len() > 1 + super::MAX_TOOLS
-                    {
-                        return Err(unsupported());
+                    if simple.outlines.len() > 1 + crate::EXACT_GROUP_LIMIT {
+                        return Err(explain(format!("more than {} tools in the sketch", crate::EXACT_GROUP_LIMIT)));
                     }
-                    let order = simple.separate_contours(stop)?.ok_or_else(unsupported)?;
-                    let mut body = None;
-                    for (depth, i) in order {
-                        let outline = crate::Profile {
-                            outlines: vec![simple.outlines[i].clone()],
-                        };
-                        let prism = node(graph, op(outline.sketch_cancellable(stop)?), &[])?;
-                        origins.contours.insert(prism.0 as usize,i);
-                        let mode = if depth % 2 == 0 {
-                            g::BoolMode::Union
-                        } else {
-                            g::BoolMode::Difference
-                        };
-                        body = Some(match body {
-                            Some(base) => node(graph, Op::Boolean { mode }, &[base, prism])?,
-                            None => prism,
-                        });
+                    if simple.outlines.len() != profile.outlines.len() {
+                        return Err(explain("an outline crosses itself"));
                     }
-                    body.ok_or_else(unsupported)?
+                    let order = simple.separate_contours(stop)?.ok_or_else(|| explain("the sketch outlines touch or cross"))?;
+                    if order.first() == Some(&(0, 0)) && rectangle_bounds(&simple.outlines[0]).is_some() && order[1..].iter().all(|&(depth, i)|
+                        depth == 1 && matches!(simple.outlines[i], crate::Outline::Circle { .. })) {
+                        let id = node(graph, op(profile.sketch_cancellable(stop)?), &[])?;
+                        origins.whole_profiles.insert(id.0 as usize);
+                        id
+                    } else {
+                        let mut body = None;
+                        for (depth, i) in order {
+                            let outline = crate::Profile {
+                                outlines: vec![simple.outlines[i].clone()],
+                            };
+                            let prism = node(graph, op(outline.sketch_cancellable(stop)?), &[])?;
+                            origins.contours.insert(prism.0 as usize,i);
+                            let mode = if depth % 2 == 0 {
+                                g::BoolMode::Union
+                            } else {
+                                g::BoolMode::Difference
+                            };
+                            body = Some(match body {
+                                Some(base) => node(graph, Op::Boolean { mode }, &[base, prism])?,
+                                None => prism,
+                            });
+                        }
+                        body.ok_or_else(unsupported)?
+                    }
                 }
             };
             let mut scale = plane.kernel_frame_scale();
@@ -192,13 +266,13 @@ pub(super) fn lower(
             draft,
         } if valid(height.abs()) => {
             let [crate::Outline::Circle { center, radius }] = profile.outlines.as_slice() else {
-                return Err(unsupported());
+                return Err(explain("this draft needs a circular sketch for an exact build"));
             };
             let sketch = profile.sketch_cancellable(stop)?;
             crate::draft::validate(&sketch, height, draft, stop)?;
             let top_radius = radius - height.abs() * draft.to_radians().tan();
             if !valid(*radius) || !valid(top_radius) {
-                return Err(unsupported());
+                return Err(explain("a dimension is outside the exact size range"));
             }
             let source = node(
                 graph,
@@ -223,10 +297,10 @@ pub(super) fn lower(
             ref path,
         } => {
             let [crate::Segment::Line { to }] = path.segments.as_slice() else {
-                return Err(unsupported());
+                return Err(explain("this sweep needs a straight path for an exact build"));
             };
             if path.closed || !path.frame.valid() || !profile.frame.valid() {
-                return Err(unsupported());
+                return Err(explain("the exact sweep needs an open path and valid sketch planes"));
             }
             let (u, v, _) = path.frame.axes();
             let start = crate::sections::along(path.frame.position, u, v, path.start);
@@ -248,13 +322,13 @@ pub(super) fn lower(
         }
         Solid::Loft { ref sections } => {
             let [a, b] = sections.as_slice() else {
-                return Err(unsupported());
+                return Err(explain("an exact loft needs two sections"));
             };
             if a.frame.plane != b.frame.plane
                 || a.frame.rotation != b.frame.rotation
                 || a.profile.outlines.len() != 1
             {
-                return Err(unsupported());
+                return Err(explain("the exact loft needs aligned sections with one outline"));
             }
             crate::validate_loft_sections(sections)?;
             let height = normal_span(
@@ -266,7 +340,7 @@ pub(super) fn lower(
                     match profile.outlines.as_slice() {
                         [crate::Outline::Circle { .. }] => profile.sketch_cancellable(stop),
                         [outline] => {
-                            let [lo, hi] = rectangle_bounds(outline).ok_or_else(unsupported)?;
+                            let [lo, hi] = rectangle_bounds(outline).ok_or_else(|| explain("these loft sections need triangles"))?;
                             let rect = crate::Outline::Rect {
                                 center: std::array::from_fn(|i| (lo[i]+hi[i])/2.),
                                 size: std::array::from_fn(|i| hi[i]-lo[i]),
@@ -278,7 +352,7 @@ pub(super) fn lower(
                 };
                 if matches!(a.profile.outlines[0], crate::Outline::Circle {..})
                     != matches!(b.profile.outlines.first(), Some(crate::Outline::Circle {..})) {
-                    return Err(unsupported());
+                    return Err(explain("a loft between a round and a straight-sided section uses triangles"));
                 }
                 if !valid(height.abs()) { return Err(unsupported()); }
                 let plane = a.frame.plane;
@@ -331,14 +405,14 @@ pub(super) fn lower(
             ..
         } if angle > 0. && angle <= 360. => {
             if profile.simple_outlines(stop)?.outlines.len() != 1 {
-                return Err(unsupported());
+                return Err(explain("an exact revolve needs one outline"));
             }
             if profile
                 .outlines
                 .iter()
                 .any(|o| matches!(o, crate::Outline::Circle { .. }))
             {
-                return Err(unsupported());
+                return Err(explain("revolving a circle uses triangles"));
             }
             let axis = match solid {
                 Solid::RevolveAbout { axis, .. } => *axis,
@@ -358,47 +432,48 @@ pub(super) fn lower(
             size,
             ref edges,
         } if valid(size) && edges.iter().flatten().all(|x| x.is_finite()) => {
-            // On a re-entrant boss root the kernel can accept a setback through
-            // the plate floor. Keep the existing material-clearance check there.
-            if matches!(
-                unplaced(body),
-                Solid::Boolean {
-                    mode: BoolMode::Union,
-                    ..
-                }
-            ) {
-                return Err(unsupported());
-            }
             let source = child(graph, body)?;
+            let input_steps = g::eval::brep_steps(graph, source);
+            let composite = input_steps.iter().any(|step| matches!(step.op, Op::Boolean { .. }));
+            let input = worker.mesh(input_steps.clone(), CHORD, Some(stop))?;
             let mut filters = Vec::new();
+            let mut length = 0.;
             if !edges.is_empty() || !matches!(unplaced(body), Solid::Box { .. }) {
-                let (entities, _) =
-                    worker.entities_cancellable(g::eval::brep_steps(graph, source), Some(stop))?;
+                let (entities, faces) = worker.entities_cancellable(input_steps.clone(), Some(stop))?;
                 let chains = super::chains::chains(&entities, stop)?;
-                if edges.is_empty() && chains.len() > makepad_csg_cad::edges::MAX_EDGES {
-                    return Err(unsupported());
-                }
-                // At the radius limit the kernel can consume a blind bore floor.
-                // Let the material-side fit check decide which adjacent face is crossed.
-                let needs_fit = |chain: &super::chains::Chain| chain.info.closed
-                    && size * std::f64::consts::TAU >= chain.info.length * (1. - 1e-9);
-                if edges.is_empty() && chains.iter().any(needs_fit) { return Err(unsupported()); }
+                let mut chosen = vec![edges.is_empty(); chains.len()];
+                let tolerance = crate::display::mesh_pick_tolerance(&input);
                 for &point in edges {
-                    let chain = chains
-                        .iter()
-                        .min_by(|a, b| {
-                            a.distance_squared(point)
-                                .total_cmp(&b.distance_squared(point))
-                        })
-                        .ok_or_else(unsupported)?;
-                    if needs_fit(chain) { return Err(unsupported()); }
-                    for &representative in &chain.members {
-                        filters.push(g::edges::EdgeFilter {
-                            near: Some(representative),
-                            ..Default::default()
-                        });
+                    let (i, chain) = chains.iter().enumerate().min_by(|(_,a),(_,b)| {
+                        a.distance_squared(point).total_cmp(&b.distance_squared(point))
+                    }).ok_or_else(unsupported)?;
+                    if chain.distance_squared(point) > tolerance.powi(2) {
+                        return Err(BuildError::new("The edge is no longer at the stored point. Pick it again."));
+                    }
+                    chosen[i] = true;
+                }
+                if chosen.iter().filter(|&&x| x).count() > makepad_csg_cad::edges::MAX_EDGES {
+                    return Err(explain("too many edges to finish at once. Pick fewer edges"));
+                }
+                for (chain, _) in chains.iter().zip(chosen).filter(|(_, take)| *take) {
+                    if chain.info.closed && size * std::f64::consts::TAU >= chain.info.length * (1. - 1e-9) {
+                        return Err(explain("the finish is too large for this rim. Try a smaller size"));
+                    }
+                    if composite && chain.info.closed && chain.members.iter().any(|p| entities.iter().any(|e| e.at == *p && !e.convex)) {
+                        // Keep the existing diameter clearance at a re-entrant circular root.
+                        for id in chain.incident.iter().flatten() {
+                            if let Some(normal) = faces.iter().find(|f| f.id == *id).and_then(|f| f.normal) {
+                                crate::finish::root_clearance(&input, chain.info.middle, normal, size)?;
+                            }
+                        }
+                    }
+                    length += chain.info.length;
+                    if !edges.is_empty() {
+                        filters.extend(chain.members.iter().map(|&p| g::edges::EdgeFilter { near: Some(p), ..Default::default() }));
                     }
                 }
+            } else if let Solid::Box { size: sides } = unplaced(body) {
+                length = 4. * sides.iter().sum::<f64>();
             }
             let edges = g::edges::EdgeSel {
                 named: vec![],
@@ -413,7 +488,6 @@ pub(super) fn lower(
                 Op::Chamfer { size, edges }
             };
             let blend = node(graph, op, &[source])?;
-            let input = worker.mesh(g::eval::brep_steps(graph, source), CHORD, Some(stop))?;
             let result = worker.mesh(g::eval::brep_steps(graph, blend), CHORD, Some(stop))?;
             crate::finish::check_blend_bounds(
                 &input,
@@ -421,6 +495,11 @@ pub(super) fn lower(
                 size,
                 matches!(solid, Solid::Fillet { .. }),
             )?;
+            if composite {
+                let before = worker.volume_cancellable(input_steps, stop)?;
+                let after = worker.volume_cancellable(g::eval::brep_steps(graph, blend), stop)?;
+                super::acceptance::finish_volume(before, after, size, length)?;
+            }
             Ok(blend)
         }
         Solid::Shell {
@@ -430,7 +509,7 @@ pub(super) fn lower(
         } if valid(thickness) => {
             crate::shell::check_cavity(solid, thickness, open)?;
             if !matches!(unplaced(solid), Solid::Box { .. } | Solid::Cylinder { .. }) {
-                return Err(unsupported());
+                return Err(explain("shelling a composite body uses triangles"));
             }
             let source = child(graph, solid)?;
             let open = if let Some(p) = open {
@@ -459,7 +538,8 @@ pub(super) fn lower(
         | Solid::Holes { solid: ref body, diameter, depth, .. } if valid(diameter) && diameter / 2. >= CHORD && depth.is_none_or(valid) => {
             let (entries, seed) = match solid {
                 Solid::Hole { at, .. } => (std::slice::from_ref(at), None),
-                Solid::Holes { picks, seed, .. } if (1..=super::MAX_TOOLS).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
+                Solid::Holes { picks, seed, .. } if (1..=crate::EXACT_GROUP_LIMIT).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
+                Solid::Holes { picks, .. } if picks.len() > crate::EXACT_GROUP_LIMIT => return Err(explain(format!("more than {} hole entries", crate::EXACT_GROUP_LIMIT))),
                 _ => return Err(unsupported()),
             };
             let source = child(graph, body)?;
@@ -468,19 +548,25 @@ pub(super) fn lower(
             let bounds = mesh.bounding_box();
             let length = depth.unwrap_or_else(|| (bounds.max - bounds.min).length() + 2.);
             let radius = diameter / 2.;
-            let mut result = source;
+            let mut drills = Vec::new();
             let mut locations = crate::finish::DrillLocations::default();
             for (index, &at) in entries.iter().enumerate() {
                 check_cancelled(stop)?;
                 let (start, n, clearance) = crate::finish::drill_entry(&mesh, at, shift, index, radius)?;
                 locations.record(start, n);
-                let cutter = node(graph, Op::Cylinder { radius, top_radius: radius, height: length + clearance }, &[])?;
                 let center = std::array::from_fn(|i| start[i] + n[i] * (clearance - length) / 2.);
-                let tool = placed(graph, cutter, center, align_y(n), [1.; 3])?;
-                result = node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[result, tool])?;
+                drills.push((center, n, length + clearance));
             }
             origins.hole_row = Some(locations.row(entries.len()));
-            Ok(result)
+            if let Some(tool) = parallel_drills(graph, &drills, radius)? {
+                return node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[source, tool]);
+            }
+            let mut cutters = Vec::new();
+            for (center, n, height) in drills {
+                let cutter = node(graph, Op::Cylinder { radius, top_radius: radius, height }, &[])?;
+                cutters.push(placed(graph, cutter, center, align_y(n), [1.; 3])?);
+            }
+            cut_tools(graph, source, &cutters)
         }
         Solid::Mirror {
             ref solid,
@@ -508,7 +594,7 @@ pub(super) fn lower(
             ref solid,
             step,
             count,
-        } if (2..=super::MAX_COPIES).contains(&count) => {
+        } if (2..=crate::EXACT_GROUP_LIMIT as u32).contains(&count) => {
             let source = child(graph, solid)?;
             let mut base = source;
             for i in 1..count {
@@ -525,6 +611,14 @@ pub(super) fn lower(
             }
             Ok(base)
         }
+        Solid::Pattern { count, .. } if count as usize > crate::EXACT_GROUP_LIMIT =>
+            Err(explain(format!("more than {} copies", crate::EXACT_GROUP_LIMIT))),
+        Solid::Sphere { radius } if valid(radius) => Err(explain("this feature on a ball uses triangles")),
+        Solid::Torus { radius, tube } if valid(radius) && valid(tube) => Err(explain("this feature on a torus uses triangles")),
+        Solid::Cylinder { top_radius: 0., radius, height } if valid(radius) && valid(height) =>
+            Err(explain("this feature on a pointed cone uses triangles")),
+        Solid::Box { .. } | Solid::Cylinder { .. } | Solid::Sphere { .. } | Solid::Torus { .. } =>
+            Err(explain("a dimension is outside the exact size range")),
         _ => Err(unsupported()),
     }
 }
@@ -566,7 +660,7 @@ fn unplaced(mut solid: &Solid) -> &Solid {
 fn normal_span(delta: P3, normal: P3) -> Result<f64, BuildError> {
     let span = crate::display::dot(delta, normal);
     if span.abs() < 1e-8 || (0..3).any(|i| (delta[i] - span * normal[i]).abs() > 1e-10) {
-        return Err(unsupported());
+        return Err(explain("the path between sections is not perpendicular to the sketch"));
     }
     Ok(span)
 }

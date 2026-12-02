@@ -16,7 +16,7 @@ mod shape;
 #[cfg(test)]
 mod tests;
 
-pub use document::{Axis, CombineMode, Document, DrawRelation, LooseCurve, SketchPoint, Item, ItemId, Kind, OutlineId, PatternKind, Sketch};
+pub use document::{Axis, FinishPick, CombineMode, Document, DrawRelation, LooseCurve, SketchPoint, Item, ItemId, Kind, OutlineId, PatternKind, Sketch};
 pub use file::{FileVersion, PreparedSave, WriteMode};
 pub use shape::{Shape, ShapeKind};
 

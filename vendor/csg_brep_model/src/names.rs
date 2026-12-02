@@ -137,11 +137,16 @@ pub fn classify(k: &Kernel, b: &mut Body, key: Key, op: &BrepOp) -> Result<Vec<N
                 None if sketch.shapes.len() == 1 => Some(Role::Side(0)),
                 _ => None,
             },
-            BrepOp::Loft { .. } => match normal {
-                Some(n) if n[1] < -0.999 => Some(Role::Named(Face::Start)),
-                Some(n) if n[1] > 0.999 => Some(Role::Named(Face::End)),
-                _ => None,
-            },
+            BrepOp::Loft { sections, plane } => {
+                let (_, _, axis) = plane_frame(*plane);
+                let axis = [axis.x, axis.y, axis.z];
+                let height = dot(p3(face_internal_point(k, b, f)?), axis);
+                normal.filter(|n| dot(*n, axis).abs() > 1. - 1e-10).and_then(|_| {
+                    [(sections.first()?, Face::Start), (sections.last()?, Face::End)].into_iter()
+                        .find(|(s, _)| (s.at - height).abs() <= k.tolerances.zone_tol_3d)
+                        .map(|(_, face)| Role::Named(face))
+                })
+            }
             _ => return Err(BrepError::Input("names: not a generator".into())),
         };
         out.push(role.map(|role| Names::from([FaceName { origin: key, role }])).unwrap_or_default());

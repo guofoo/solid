@@ -2,6 +2,7 @@
 
 mod sketch;
 mod finish;
+pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternKind};
 pub use sketch::{DrawRelation, LooseCurve, OutlineId, Sketch, SketchPoint};
@@ -332,12 +333,16 @@ impl Document {
 
     fn describe_pick(&self, pick: &mut solid_engine::PickName) {
         let words = pick.faces.iter().enumerate().map(|(i,f)| {
-            let owner=self.item(f.item)?;
-            let mut text=format!("the {} of {}", f.role, owner.name);
+            let owner=self.item(f.item);
+            let label = match owner {
+                Some(i) => i.name.clone(),
+                None => format!("{} (removed)",pick.removed_owners.get(&f.item)?),
+            };
+            let mut text=format!("the {} of {}", f.role, label);
             if let Some(curve)=f.curve {
-                let label=match owner.kind {
-                    Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Sweep {profile:sketch,..} =>
-                        self.item(sketch).and_then(Item::sketch).and_then(|s| s.curve_name(curve)),
+                let label=match owner.map(|i| &i.kind) {
+                    Some(Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Sweep {profile:sketch,..}) =>
+                        self.item(*sketch).and_then(Item::sketch).and_then(|s| s.curve_name(curve)),
                     _ => None,
                 }.or_else(||pick.curve_labels.get(i)?.clone()).unwrap_or_else(||format!("Curve {curve}"));
                 text.push_str(&format!(" along {label}"));
@@ -347,7 +352,20 @@ impl Document {
         match words.as_deref() {
             Some([a]) => pick.description.clone_from(a),
             Some([a,b]) => pick.description=format!("the edge between {a} and {b}"),
+            None if !pick.description.ends_with(" (owner removed)") => pick.description.push_str(" (owner removed)"),
             _ => {}
+        }
+    }
+
+    fn remember_removed_names(&mut self, removed: &HashSet<ItemId>) {
+        let labels: HashMap<_,_> = self.items.iter().filter(|i|removed.contains(&i.id))
+            .map(|i|(i.id,i.name.clone())).collect();
+        for name in self.items.iter_mut().flat_map(|i|i.pick_names.iter_mut().flatten()) {
+            let mut faces: Vec<_> = name.faces.iter().chain(name.ends.iter().flatten()).collect();
+            while let Some(f) = faces.pop() {
+                if let Some(label) = labels.get(&f.item) { name.removed_owners.insert(f.item,label.clone()); }
+                faces.extend(&f.parents);
+            }
         }
     }
 
@@ -421,10 +439,13 @@ impl Document {
                 for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }
                 let section = match &item.kind {
                     Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Sweep {profile:sketch,..} => Some(*sketch),
-                    Kind::Loft {sections} => sections.first().copied(),
+                    Kind::Loft {sections} => { tag.loft_sections.clone_from(sections); sections.first().copied() },
                     _ => None,
                 };
                 if let Some(s) = section.and_then(|id| self.item(id)?.sketch()) {
+                    if matches!(item.kind, Kind::Extrude { .. }) {
+                        tag.outline_ids = s.outlines.iter().map(|(id, _)| *id).collect();
+                    }
                     tag.loops = s.outlines.iter().map(|(_,curves)| curves.iter().map(|&id|
                         (id, s.curve_name(id).unwrap_or_else(|| format!("Curve {id}")))).collect()).collect();
                     if let [single] = tag.loops.as_slice() { tag.curves.clone_from(single); }
@@ -526,6 +547,7 @@ impl Document {
             return Vec::new();
         }
         self.record();
+        self.remember_removed_names(&removed);
         self.items.retain_mut(|item| {
             if removed.contains(&item.id) {
                 return false;
@@ -546,22 +568,24 @@ impl Document {
         if self.check_duplicate_copies(ids).is_err() { return Vec::new(); }
         let mut copies = Vec::new();
         let mut new_roots = Vec::new();
+        let mut sketch_ids = Vec::new();
         let mut next_id = self.next_id;
         for id in ids.iter().copied().filter(|id| self.parent_of(*id).is_none()) {
             let Some(root) = self.item(id) else { continue };
-            new_roots.push(self.copy_subtree(root, &mut next_id, &mut copies));
+            new_roots.push(self.copy_subtree(root, &mut next_id, &mut copies, &mut sketch_ids));
         }
         if copies.len() as u64 > self.remaining_item_ids() { return Vec::new(); }
         if !copies.is_empty() {
             self.record();
             self.next_id = next_id;
+            self.sketch_ids.extend(sketch_ids);
             self.items.extend(copies);
             self.changed();
         }
         new_roots
     }
 
-    fn copy_subtree(&self, root: &Item, next_id: &mut ItemId, copies: &mut Vec<Item>) -> ItemId {
+    fn copy_subtree(&self, root: &Item, next_id: &mut ItemId, copies: &mut Vec<Item>, sketch_ids: &mut Vec<(ItemId, SketchIds)>) -> ItemId {
         // Children receive IDs and names in their original traversal order,
         // including in a file at the full history depth.
         let mut pending = vec![root];
@@ -618,6 +642,9 @@ impl Document {
             }
             copy.id = *next_id;
             *next_id = copy.id.saturating_add(1);
+            if let Some(sketch) = item.sketch() {
+                sketch_ids.push((copy.id, self.sketch_next_ids(item.id, sketch)));
+            }
             assigned.insert(item.id, copy.id);
             copies.push(copy);
         }

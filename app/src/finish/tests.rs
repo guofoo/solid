@@ -815,6 +815,128 @@ fn the_created_hole_notice_waits_for_editable_coordinates_and_preserves_newer_fe
 }
 
 #[test]
+fn a_named_hole_edited_and_saved_in_mesh_mode_reopens_on_the_same_drill_axis() {
+    const CHILD: &str = "SOLID_HOLE_EDIT_FILE";
+    if let Some(file) = std::env::var_os(CHILD) {
+        let mut s=State::default();
+        s.doc=Document::open(file.as_ref()).unwrap();
+        let source=MeshEngine::new().build(&s.doc.tagged_solid_of(1).unwrap()).unwrap();
+        assert!(!source.exact);
+        s.hole_inputs.insert(1,source);
+        let face=s.hole_face(2).unwrap();
+        face.place(&mut s.doc,2,None);
+        face.place(&mut s.doc,2,Some((0,"10")));
+        s.doc.save(file.as_ref()).unwrap();
+        return;
+    }
+    let (mut s,id,mesh)=box_scene();
+    pick_face(&mut s,id,top(&mesh),[0.,10.,0.]);
+    let hole=create(&mut s,Finish::Hole);
+    s.doc.set_rotation(id,[0.,90.,0.]);
+    let file=std::env::temp_dir().join(format!("solid-hole-grid-{}.solid",std::process::id()));
+    s.doc.save(&file).unwrap();
+    let result=std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact","finish::tests::a_named_hole_edited_and_saved_in_mesh_mode_reopens_on_the_same_drill_axis"])
+        .env(CHILD,&file).env("SOLID_ENGINE","mesh").status().unwrap();
+    assert!(result.success());
+    s.doc=Document::open(&file).unwrap();
+    std::fs::remove_file(file).unwrap();
+    s.hole_inputs.insert(id,MeshEngine::new().build(&s.doc.tagged_solid_of(id).unwrap()).unwrap());
+    let Kind::Hole{at,..}=s.doc.item(hole).unwrap().kind else {unreachable!()};
+    let xy=s.hole_face(hole).unwrap().coordinates(at);
+    assert!((xy[0]-10.).abs()<1e-7 && xy[1].abs()<1e-7,"{xy:?}");
+    let drilled=MeshEngine::new().build(&s.doc.solid_of(hole).unwrap()).unwrap();
+    assert!(drilled.exact && drilled.centre[0] < -0.1 && drilled.centre[2].abs()<1e-7);
+}
+
+#[test]
+fn an_entry_outside_a_resized_named_face_keeps_its_coordinates_and_can_be_centred() {
+    let (mut s,id,mesh)=box_scene();
+    pick_face(&mut s,id,top(&mesh),[15.,10.,0.]);
+    let hole=create(&mut s,Finish::Hole);
+    s.doc.set_shape(id,Shape::Box{width:10.,height:20.,depth:30.});
+    let mut engine=MeshEngine::new();
+    assert!(engine.build(&s.doc.solid_of(hole).unwrap()).unwrap_err().message.contains("outside"));
+    s.hole_inputs.insert(id,engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap());
+    let face=s.hole_face(hole).expect("the surviving named face can still be edited");
+    face.place(&mut s.doc,hole,None);
+    assert!(engine.build(&s.doc.solid_of(hole).unwrap()).unwrap().exact);
+}
+
+#[test]
+fn suppressing_a_finish_exposes_the_control_to_replace_its_pick_in_place() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, b, mesh) = box_scene();
+    pick_face(&mut s,b,top(&mesh),[0.,10.,0.]);
+    let id = create(&mut s,Finish::Hole);
+    s.doc.set_suppressed(id,true);
+    app.s = s;
+    app.refresh_panels(&mut cx);
+    assert_eq!(app.ui.button(&cx,ids!(use_pick)).text(),"Use Pick");
+    assert!(app.ui.widget(&cx,ids!(use_pick)).visible());
+}
+
+#[test]
+fn choosing_a_split_cap_repairs_the_same_blind_hole_and_reopens_on_that_half() {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(plate, Shape::Box { width:60.,height:10.,depth:40. });
+    s.doc.set_position(plate,[0.;3]);
+    let mut engine = MeshEngine::new();
+    let uncut = engine.build(&s.doc.tagged_solid_of(plate).unwrap()).unwrap();
+    let original = uncut.face_name(top(&uncut)).unwrap().clone();
+    let tool = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(tool,Shape::Box { width:5.,height:20.,depth:60. });
+    s.doc.set_position(tool,[0.;3]);
+    let cut = s.doc.combine(CombineMode::Cut,&[plate,tool]).unwrap();
+    let at = FacePick {point:[20.,5.,0.],normal:[0.,1.,0.]};
+    let h = s.doc.hole(cut,4.,Some(3.),at).unwrap();
+    s.doc.set_pick_names(h,vec![Some(original)]);
+    assert!(engine.build(&s.doc.tagged_solid_of(h).unwrap()).unwrap_err().message.contains("has split"));
+    s.doc.set_suppressed(h,true);
+    let input = engine.build(&s.doc.tagged_solid_of(h).unwrap()).unwrap();
+    let p=[-20.,5.,0.];
+    let face=input.face_at(p,at.normal).unwrap();
+    s.accept_body(h,Ok(input.clone()));
+    pick_face(&mut s,h,face as usize,p);
+    let before=s.doc.items().to_vec();
+    let work=s.repick_job().unwrap();
+    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(s.doc.items().len(),before.len());
+    let restored=Document::from_json(&s.doc.to_json()).unwrap();
+    assert!(restored.open_notes().is_empty());
+    assert!(matches!(restored.item(h).unwrap().kind,Kind::Hole {diameter:4.,depth:Some(3.),at:FacePick {point,..},..} if point==p));
+    let rebuilt=engine.build(&restored.tagged_solid_of(h).unwrap()).unwrap();
+    assert!(rebuilt.exact && rebuilt.centre[0]>0.);
+    assert!((input.volume-rebuilt.volume-12.*std::f64::consts::PI).abs()<1e-6);
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(),before);
+}
+
+#[test]
+fn a_nested_suppressed_finish_can_expose_its_own_input_even_when_the_parent_hides_it() {
+    let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
+    let (mut s,b,mesh)=box_scene();
+    pick_face(&mut s,b,top(&mesh),[2.,10.,3.]);
+    let hole=create(&mut s,Finish::Hole);
+    let mirror=s.doc.mirror(hole,solid_engine::Plane3::Yz,80.,false).unwrap();
+    s.doc.set_suppressed(hole,true);
+    s.selection=vec![hole]; s.picks.clear();
+    app.s=s;
+    app.command(&mut cx,Command::UsePick);
+    let recipe=app.s.root_builds.submitted.as_ref().and_then(|batch|batch.iter().find(|(id,_)|*id==hole)).expect("the repair view must request the nested input").1.clone();
+    let input=MeshEngine::new().build(&recipe).unwrap();
+    app.s.accept_body(hole,Ok(input.clone()));
+    assert_eq!(app.s.scene_bodies().iter().map(|b|b.id).collect::<Vec<_>>(),[hole]);
+    pick_face(&mut app.s,hole,top(&input),[-4.,10.,2.]);
+    app.s.retain_visible_selection();
+    let work=app.s.repick_job().unwrap();
+    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(app.s.doc.parent_of(hole),Some(mirror));
+    assert!(MeshEngine::new().build(&app.s.doc.tagged_solid_of(mirror).unwrap()).unwrap().exact);
+}
+
+#[test]
 fn escape_cancels_a_pending_hole_by_name_and_its_reply_cannot_replace_the_notice() {
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     let (mut s, b, mesh) = box_scene();

@@ -461,6 +461,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
             }
         }
     }
+    names::restore_cap_outlines(&mut items, &indices, &mut open_notes);
     let mut doc = Document::with_items(items, next_id);
     doc.check_duplicate_copies(&[])?;
     doc.sketch_ids = sketch_ids;
@@ -615,7 +616,14 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     } else {
         false
     };
-    let pick_names = names::read(entry, &kind, version)?;
+    let mut repaired = false;
+    let pick_names = names::read(entry, &kind, version, &mut repaired).unwrap_or_else(|_| {
+        repaired = true;
+        Vec::new()
+    });
+    if repaired {
+        open_notes.push(format!("{name} uses its stored point for a pick whose name could not be read"));
+    }
     Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), visible, suppressed })
 }
 

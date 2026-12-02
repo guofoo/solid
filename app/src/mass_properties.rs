@@ -4,9 +4,10 @@ use solid_engine::{Mesh, P3};
 use solid_model::Item;
 use solid_viewport::math::{apply, M34};
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub(super) struct BodyMeasures {
     pub(super) exact: bool,
+    pub(super) reason: Option<String>,
     size: P3,
     pub(super) volume: f64,
     area: f64,
@@ -18,6 +19,7 @@ impl BodyMeasures {
         let [lo, hi] = mesh.exact_bounds.unwrap_or_else(|| [mesh.min, mesh.max].map(|p| p.map(f64::from)));
         Self {
             exact: mesh.exact,
+            reason: mesh.approximation_reason().map(str::to_owned),
             size: std::array::from_fn(|i| hi[i] - lo[i]),
             volume: mesh.volume,
             area: mesh.area,
@@ -25,7 +27,7 @@ impl BodyMeasures {
         }
     }
 
-    pub(super) fn size_and_volume(self) -> String {
+    pub(super) fn size_and_volume(&self) -> String {
         let [x, y, z] = self.size.map(show_number);
         if self.exact {
             format!("{x} x {y} x {z} mm, volume {} mm3", show_number(self.volume))
@@ -53,7 +55,7 @@ impl State {
         let measures = match self.bodies.get(&item.id) {
             Some(body) if body.current => BodyMeasures::from_mesh(&body.mesh),
             Some(_) => return None,
-            None => *self.nested_measures.get(&item.id)?,
+            None => self.nested_measures.get(&item.id)?.clone(),
         };
         Some(measures.area_and_centre(&world_matrix(&self.doc, item.id)))
     }
@@ -264,6 +266,30 @@ fn fallback_primitive_properties_label_triangle_estimates() {
     let m = BodyMeasures::from_mesh(&body);
     assert!(m.size_and_volume().contains("about 31376694914 mm3"));
     assert!(m.area_and_centre(&solid_viewport::math::IDENTITY).contains("about"));
+}
+
+#[cfg(test)]
+#[test]
+fn a_settled_approximate_body_names_the_obstacle_on_its_measure_block() {
+    use crate::*;
+    use solid_engine::Engine;
+    let mut s=State::default();
+    let base=s.doc.add(ShapeKind::Box);
+    let ball=s.doc.add(ShapeKind::Sphere);
+    let root=s.doc.combine(solid_model::CombineMode::Union,&[base,ball]).unwrap();
+    let mesh=MeshEngine::new().build(&s.doc.solid_of(root).unwrap()).unwrap();
+    assert!(!mesh.exact);
+    s.accept_body(root,Ok(mesh.clone()));
+    s.root_builds.pending.insert(root);
+    assert!(s.measure(s.doc.item(root).unwrap()).contains("checking exact geometry"));
+    assert!(!s.measure(s.doc.item(root).unwrap()).contains("approximate:"));
+    s.root_builds.finish(root);
+    let expected="approximate: a ball inside a combination is built from triangles";
+    assert!(s.measure(s.doc.item(root).unwrap()).contains(expected));
+    let other=s.doc.add(ShapeKind::Box);
+    s.doc.combine(solid_model::CombineMode::Union,&[other,root]).unwrap();
+    s.accept_measure(root,Ok(mesh));
+    assert!(s.measure(s.doc.item(root).unwrap()).contains(expected));
 }
 
 #[cfg(test)]

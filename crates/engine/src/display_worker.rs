@@ -151,7 +151,7 @@ fn worker_thread(name: &str) -> thread::Builder {
     thread::Builder::new().name(name.into()).stack_size(32 << 20)
 }
 
-fn preview_loop(shared: Arc<Shared>, mut exact: bool) {
+fn preview_loop(shared: Arc<Shared>, exact: bool) {
     makepad_cpu_budget::set_thread_class(makepad_cpu_budget::VISIBLE);
     let mut refiner = None;
     let mut engine = MeshEngine::mesh_only();
@@ -223,10 +223,15 @@ fn preview_loop(shared: Arc<Shared>, mut exact: bool) {
             match worker_thread("solid-refine").spawn(move || exact_loop(coordinator)) {
                 Ok(thread) => refiner = Some(thread),
                 Err(_) => {
-                    exact = false;
                     let mut s = shared.state.lock().unwrap();
                     if let Some(work) = s.exact.take() {
-                        s.replies.push_back((work.preview, true));
+                        let mut preview = work.preview;
+                        for (_, result) in &mut preview.bodies {
+                            if let Ok(mesh) = result {
+                                *mesh = crate::approximation::settled(mesh.clone(), "the exact worker could not start".into());
+                            }
+                        }
+                        s.replies.push_back((preview, true));
                         drop(s);
                         (shared.wake)();
                     }

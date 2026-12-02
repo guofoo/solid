@@ -43,6 +43,10 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
         .map(|n| match n {
             None => "null".into(),
             Some(n) => {
+                let removed = if n.removed_owners.is_empty() { String::new() } else {
+                    let pairs = n.removed_owners.iter().map(|(id,label)| format!("[{id},{}]",quoted(label))).collect::<Vec<_>>();
+                    format!(r#","removed_owners":[{}]"#,pairs.join(","))
+                };
                 let offset = n
                     .offset()
                     .map(|p| format!(r#","offset":{p:?}"#))
@@ -58,7 +62,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                         })
                         .collect::<Vec<_>>()
                         .join(",");
-                    format!(r#","ends":[{a}]"#)
+                    if n.faces.len() == 1 { format!(r#","piece":{a}"#) } else { format!(r#","ends":[{a}]"#) }
                 };
                 let labels = n
                     .curve_labels
@@ -67,7 +71,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     .collect::<Vec<_>>()
                     .join(",");
                 format!(
-                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{offset}}}"#,
+                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{offset}{removed}}}"#,
                     n.faces.iter().map(surface).collect::<Vec<_>>().join(","),
                     quoted(&n.description)
                 )
@@ -78,8 +82,9 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
 }
 
 fn read_fields(v: &Value) -> Option<SurfaceName> {
-    let item = v.get("item")?.as_u64().filter(|id| *id > 0)?;
+    let item = v.get("item")?.as_u64()?;
     let role = v.get("role")?.as_str()?.to_owned();
+    if !SurfaceName::recognizes_role(&role) { return None; }
     let curve = match v.get("curve") {
         None => None,
         Some(v) => Some(u32::try_from(v.as_u64()?).ok()?),
@@ -116,6 +121,7 @@ pub(super) fn read(
     item: &Value,
     kind: &Kind,
     version: u64,
+    repaired: &mut bool,
 ) -> Result<Vec<Option<PickName>>, String> {
     let Some(value) = item.get("pick_names").filter(|_| version >= SINCE) else {
         return Ok(vec![]);
@@ -132,7 +138,7 @@ pub(super) fn read(
     if list.len() != count {
         return Err(bad());
     }
-    let names = list
+    let names: Vec<_> = list
         .iter()
         .map(|v| {
             if let Value::Null = v {
@@ -155,6 +161,12 @@ pub(super) fn read(
                 .ok_or_else(bad)?
                 .to_string();
             let mut name = PickName::new(faces, description);
+            if let Some(removed) = v.get("removed_owners") {
+                for pair in removed.as_arr().ok_or_else(bad)? {
+                    let [id,label] = pair.as_arr().ok_or_else(bad)? else { return Err(bad()) };
+                    name.removed_owners.insert(id.as_u64().ok_or_else(bad)?,label.as_str().ok_or_else(bad)?.to_owned());
+                }
+            }
             if let Some(ends) = v.get("ends") {
                 let ends = ends.as_arr().ok_or_else(bad)?;
                 if arity != 2 || ends.len() != 2 {
@@ -170,6 +182,11 @@ pub(super) fn read(
                             .ok_or_else(bad)?,
                     );
                 }
+            }
+            if let Some(piece) = v.get("piece") {
+                if arity != 1 { return Err(bad()); }
+                name.ends.push(piece.as_arr().ok_or_else(bad)?.iter().map(read_surface)
+                    .collect::<Option<_>>().ok_or_else(bad)?);
             }
             if let Some(labels) = v.get("curve_labels") {
                 let a = labels.as_arr().ok_or_else(bad)?;
@@ -196,10 +213,66 @@ pub(super) fn read(
             }
             Ok(Some(name))
         })
-        .collect::<Result<Vec<_>, _>>()?;
+        .map(|name| name.unwrap_or_else(|_| {
+            *repaired = true;
+            None
+        }))
+        .collect();
     Ok(if names.iter().any(Option::is_some) {
         names
     } else {
         vec![]
     })
+}
+
+/// Earlier version-13 extrusions named a cap without identifying its island.
+/// The single-outline case has one possible owner; ambiguous old picks retain their point.
+pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &std::collections::HashMap<u64, usize>, notes: &mut Vec<String>) {
+    use std::collections::HashMap;
+    let owners: HashMap<_, _> = items.iter().filter_map(|item| {
+        let Kind::Extrude { sketch, .. } = item.kind else { return None };
+        let Kind::Sketch(sketch) = &items[*indices.get(&sketch)?].kind else { return None };
+        let outline = match sketch.outlines.as_slice() { [(id, _)] => Some(*id), _ => None };
+        Some((item.id, outline))
+    }).collect();
+    let lofts: std::collections::HashSet<_> = items.iter().filter(|i| matches!(i.kind,Kind::Loft {..})).map(|i|i.id).collect();
+    fn old_loft(f: &SurfaceName, lofts:&std::collections::HashSet<u64>) -> bool {
+        (lofts.contains(&f.item) && !(f.role=="section cap" && matches!(f.parents.as_slice(),[p] if p.role=="section")))
+            || f.parents.iter().any(|p|old_loft(p,lofts))
+    }
+    fn upgrade(f: &mut SurfaceName, owners: &HashMap<u64, Option<u64>>) -> bool {
+        if f.parents.is_empty() && matches!(f.role.as_str(), "top" | "bottom") {
+            if let Some(id) = owners.get(&f.item) {
+                let Some(id) = id else { return false };
+                f.set_cap_outline(*id);
+            }
+        } else if !f.parents.iter_mut().all(|p| upgrade(p, owners)) { return false; }
+        true
+    }
+    for item in items {
+        let mut repaired = false;
+        let mut legacy_loft = false;
+        for pick in &mut item.pick_names {
+            if let Some(n) = pick {
+                if n.faces.iter().chain(n.ends.iter().flatten()).any(|f|old_loft(f,&lofts)) {
+                    *pick=None;
+                    legacy_loft=true;
+                    continue;
+                }
+                if !n.faces.iter_mut().chain(n.ends.iter_mut().flatten()).all(|f| upgrade(f, &owners)) {
+                    *pick = None;
+                    repaired = true;
+                }
+            }
+        }
+        if repaired {
+            notes.push(format!("{} uses its stored point because its saved name does not identify a sketch outline", item.name));
+        }
+        if legacy_loft {
+            notes.push(format!("{} uses its stored point because its old loft name does not identify a section",item.name));
+        }
+        if repaired || legacy_loft {
+            if item.pick_names.iter().all(Option::is_none) { item.pick_names.clear(); }
+        }
+    }
 }

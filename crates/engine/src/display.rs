@@ -83,7 +83,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
     let mut mesh = Mesh {
         exact,
         item_axes: Default::default(),
-        named_root:None, face_names: vec![], edge_names: vec![], captured: vec![], resolved: vec![], hole_command_input: None,
+        approximation: Default::default(), named_root:None, face_names: vec![], edge_names: vec![], captured: vec![], resolved: vec![], hole_command_input: None,
         exact_bounds: None,
         hole_row: None,
         tessellated_volume: None,
@@ -312,7 +312,7 @@ impl Mesh {
     /// Resolve a local pick when the display tessellation of the same body changes.
     pub fn face_at(&self, point: crate::P3, normal: crate::P3) -> Option<u32> {
         self.indices.chunks_exact(3).zip(&self.face_of).map(|(tri, &face)| {
-            let [a, b, c] = [tri[0], tri[1], tri[2]].map(|i| self.positions[i as usize].map(f64::from));
+            let [a, b, c] = [tri[0], tri[1], tri[2]].map(|i| self.source_positions[i as usize]);
             let nearest = makepad_csg_brep_model::query::on_triangle(point, a, b, c);
             let d = sub(nearest, point);
             let alignment = self.face_info[face as usize].normal.map_or(0., |n| dot(n, normal));
@@ -336,7 +336,16 @@ impl Mesh {
         // The preview samples circles at five degrees. Allow its chord error and the
         // trim tessellation's 0.05 mm chord when matching a point across that swap.
         let span = (0..3).map(|i| f64::from(self.max[i]) - f64::from(self.min[i])).fold(0., f64::max);
-        let tolerance = 0.05 + span * (1. - 2.5_f64.to_radians().cos());
-        distance2 <= tolerance * tolerance
+        distance2 <= pick_tolerance(span).powi(2)
     }
+}
+
+pub(crate) fn pick_tolerance(span: f64) -> f64 {
+    0.05 + span * (1. - 2.5_f64.to_radians().cos())
+}
+
+pub(crate) fn mesh_pick_tolerance(mesh: &TriMesh) -> f64 {
+    let bounds = mesh.bounding_box();
+    let extent = bounds.max - bounds.min;
+    pick_tolerance(extent.x.max(extent.y).max(extent.z))
 }

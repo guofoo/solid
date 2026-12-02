@@ -1,6 +1,7 @@
 //! The triangle-mesh backend: a [`Solid`] becomes nodes of a `makepad-csg-graph` graph, the
 //! graph's evaluator builds (and caches) the triangles, and `display` turns them into a [`Mesh`].
 
+use crate::approximation::{self, settled};
 use crate::display::display_mesh_with_box;
 use crate::{BoolMode, BuildError, Engine, Mesh, Plane3, Solid, P3};
 use makepad_csg_graph as csg;
@@ -48,7 +49,7 @@ pub struct MeshEngine {
 
 enum Refinement {
     Ready(Arc<Mesh>),
-    Unsupported,
+    Unsupported(Option<Arc<str>>),
     TimedOut,
 }
 
@@ -69,7 +70,7 @@ impl MeshEngine {
     }
 
     fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: std::time::Instant) -> Result<Refinement,BuildError> {
-        let Some(exact) = &mut self.exact else { return Ok(Refinement::Unsupported); };
+        let Some(exact) = &mut self.exact else { return Ok(Refinement::Unsupported(None)); };
         check_cancelled(stop)?;
         if self.retired_wait.as_ref().is_some_and(|waiting| waiting.load(std::sync::atomic::Ordering::Acquire)) {
             return Ok(Refinement::TimedOut);
@@ -83,7 +84,7 @@ impl MeshEngine {
             check_cancelled(stop)?;
             return Ok(Refinement::TimedOut);
         }
-        result.map(|mesh| mesh.map_or(Refinement::Unsupported, Refinement::Ready))
+        result
     }
 
     fn build_preview(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
@@ -114,6 +115,13 @@ impl MeshEngine {
             Ok(mesh)
         });
         match built {
+            Ok(mesh) if !crate::exact::enabled() && matches!(solid,Solid::Tagged { .. }) => {
+                let axes = solid.item_axes();
+                if axes == mesh.item_axes { return Ok(mesh); }
+                let mut local = (*mesh).clone();
+                local.item_axes = axes;
+                Ok(Arc::new(local))
+            }
             Ok(mesh) => Ok(mesh),
             Err(Failed::Error(error)) => Err(error),
             Err(Failed::Panic(error)) => {
@@ -129,10 +137,11 @@ impl MeshEngine {
         let mut bindings = crate::bindings::Bindings::default();
         let deadline=std::time::Instant::now()+std::time::Duration::from_secs(5);
         let mut timed_out = false;
+        let mut reason = None;
         let mut exact = |s: &Solid| {
             match self.exact_until(s, stop, deadline)? {
                 Refinement::Ready(mesh) => Ok(Some(mesh)),
-                Refinement::Unsupported => Ok(None),
+                Refinement::Unsupported(why) => { reason = why; Ok(None) },
                 Refinement::TimedOut => { timed_out = true; Ok(None) }
             }
         };
@@ -140,10 +149,14 @@ impl MeshEngine {
         let result = match resolve.and_then(|()| exact(&prepared)) {
             Ok(Some(mesh)) => mesh,
             Ok(None) => verified_preview.map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error() } else { e })?,
-            Err(_) if timed_out && !stop() => return verified_preview.ok_or_else(timeout_error),
+            Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, approximation::TIMEOUT.into())).ok_or_else(timeout_error),
             Err(e) => return Err(e),
         };
         let mut mesh = (*result).clone();
+        if !mesh.exact {
+            if timed_out { reason = Some(approximation::TIMEOUT.into()); }
+            if let Some(why) = reason { mesh.approximation = std::sync::OnceLock::from(why); }
+        }
         mesh.captured = bindings.captured;
         mesh.hole_command_input = bindings.hole_command_input;
         mesh.resolved = bindings.hints;
@@ -159,8 +172,9 @@ impl MeshEngine {
         }
         match self.exact_mesh(solid, stop)? {
             Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
-            Refinement::Unsupported => preview,
-            Refinement::TimedOut => preview.map_err(|_| timeout_error()),
+            Refinement::Unsupported(Some(reason)) => preview.map(|m| settled(m, reason)),
+            Refinement::Unsupported(None) => preview,
+            Refinement::TimedOut => preview.map(|m| settled(m, approximation::TIMEOUT.into())).map_err(|_| timeout_error()),
         }
     }
 
@@ -203,13 +217,22 @@ impl Engine for MeshEngine {
             trace(&mesh,started);
             return Ok(mesh);
         }
-        let refinement = if self.preview_first { Refinement::Unsupported } else { self.exact_mesh(solid, stop)? };
+        let refinement = if self.preview_first { Refinement::Unsupported(None) } else { self.exact_mesh(solid, stop)? };
         if let Refinement::Ready(mesh) = refinement {
             trace(&mesh, started);
             return Ok(mesh);
         }
         match self.build_preview(solid, stop) {
-            Ok(mesh) => { trace(&mesh, started); Ok(mesh) }
+            Ok(mesh) => {
+                let mesh = match refinement {
+                    Refinement::Unsupported(Some(reason)) => settled(mesh, reason),
+                    Refinement::TimedOut => settled(mesh, approximation::TIMEOUT.into()),
+                    _ if !crate::exact::enabled() => settled(mesh, approximation::FORCED.into()),
+                    _ => mesh,
+                };
+                trace(&mesh, started);
+                Ok(mesh)
+            }
             Err(_) if matches!(refinement, Refinement::TimedOut) && !stop() => Err(timeout_error()),
             Err(e) if self.preview_first => self.refine(solid, Err(e), stop),
             Err(e) => Err(e),
@@ -230,17 +253,21 @@ impl Engine for MeshEngine {
 
 /// An unwinding exact call and a reported failure both restart the whole recipe.
 fn attempt_exact(build: impl FnOnce() -> Result<Arc<Mesh>, BuildError>, stop: &dyn Fn() -> bool)
-    -> Result<Option<Arc<Mesh>>, BuildError>
+    -> Result<Refinement, BuildError>
 {
     match guarded(build) {
-        Ok(mesh) => Ok(Some(mesh)),
+        Ok(mesh) => Ok(Refinement::Ready(mesh)),
         Err(Failed::Error(e)) if e.message == "Build cancelled." || e.message == "cancelled" => Err(BuildError::new("Build cancelled.")),
-        Err(Failed::Panic(e) | Failed::Error(e)) => {
+        Err(failure) => {
             check_cancelled(stop)?;
+            let (e, reason) = match failure {
+                Failed::Error(e) => { let why = approximation::checked_error(&e); (e, why) }
+                Failed::Panic(e) => (e, Arc::from("an internal error stopped the exact build")),
+            };
             if std::env::var_os("SOLID_ENGINE_TRACE").is_some() {
                 eprintln!("[solid-engine] mesh fallback: {e}");
             }
-            Ok(None)
+            Ok(Refinement::Unsupported(Some(reason)))
         }
     }
 }
@@ -333,7 +360,21 @@ fn lower(
 ) -> Result<csg::NodeId, BuildError> {
     if stop() { return Err(BuildError::new("Build cancelled.")); }
     let op = match solid {
-        Solid::Tagged { solid, .. } => return lower(graph, solid, engine, stop, picks),
+        Solid::Tagged { tag, solid } => {
+            if tag.capture {
+                let face = match solid.as_ref() {
+                    Solid::Hole { solid, at, .. } | Solid::Shell { solid, open: Some(at), .. } => Some((solid,at)),
+                    _ => None,
+                };
+                if let Some((source, pick)) = face {
+                    let input = engine.build_preview(source,stop)?;
+                    if input.flat_face_at(tag.hit_point(pick.point),pick.normal).is_none() {
+                        return Err(BuildError::new("The face is no longer at the stored point. Pick it again."));
+                    }
+                }
+            }
+            return lower(graph, solid, engine, stop, picks);
+        }
         Solid::Invalid(reason) => return Err(BuildError::new(reason)),
         Solid::Box { size } => {
             positive("box width (X)", size[0])?;
@@ -565,6 +606,7 @@ mod tests {
         engine.retired_wait = Some(Arc::new(std::sync::atomic::AtomicBool::new(true)));
         let reply = engine.refine(&recipe, Ok(preview.clone()), &|| false).unwrap();
         assert!(Arc::ptr_eq(&preview, &reply));
+        assert_eq!(reply.approximation_reason(), Some(approximation::TIMEOUT));
         let no_preview = Err(BuildError::new("Checking the named edge."));
         assert_eq!(engine.refine(&recipe, no_preview, &|| false).unwrap_err().message, timeout_error().message);
     }
@@ -572,7 +614,7 @@ mod tests {
     #[test]
     fn an_exact_panic_hands_the_whole_recipe_back_for_mesh_evaluation() {
         let result = attempt_exact(|| panic!("injected kernel panic"), &|| false).unwrap();
-        assert!(result.is_none());
+        assert!(matches!(result, Refinement::Unsupported(Some(why)) if why.contains("internal error")));
     }
 
     #[test]

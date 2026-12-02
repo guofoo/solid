@@ -258,13 +258,15 @@ impl State {
             };
             let placed = |solid, (position, rotation)| Solid::Placed { solid: Box::new(solid), position, rotation };
             let base = placed(source, base_placement);
+            let depth = 10.;
+            let cutter_volume = solid_engine::sketch_mesh(&outline, plane).map_or(0., |s| s.area * depth);
             let mut validator = MeshEngine::new();
             let mut failure = solid_engine::BuildError {
                 message: "Extrude Cut would not remove any material. Move the sketch onto the body.".into()
             };
             for &below in directions {
                 if stop() { break; }
-                let tool = Solid::Extrude { profile: outline.clone(), plane, height: if below { -10. } else { 10. }, both: false };
+                let tool = Solid::Extrude { profile: outline.clone(), plane, height: if below { -depth } else { depth }, both: false };
                 let cut = Solid::Boolean { mode: solid_engine::BoolMode::Difference,
                     a: Box::new(base.clone()), tools: vec![placed(placed(tool, sketch_placement), ([0.;3], [0.;3]))] };
                 let result = match solid_engine::Engine::build_cancellable(&mut validator, &cut, stop) {
@@ -277,7 +279,7 @@ impl State {
                     else if result.exact { solid_engine::Engine::build_cancellable(&mut validator, &base, stop) }
                     else { solid_engine::Engine::build_cancellable(&mut MeshEngine::mesh_only(), &base, stop) };
                 match reference {
-                    Ok(before) if before.exact == result.exact && before.volume-result.volume > before.volume*1e-9 => {
+                    Ok(before) if before.exact == result.exact && before.volume-result.volume > (cutter_volume * 1e-9).max(8. * f64::EPSILON * before.volume) => {
                         return solid_engine::Built { revision, bodies: vec![(u64::from(below), Ok(result))] };
                     }
                     Err(e) => failure = e,
@@ -906,4 +908,22 @@ fn the_notched_cut_over_a_stepped_plate_removes_the_same_material_after_reopenin
     assert!(state.doc.undo());
     // IDs are never recycled by undo, but the entire previous feature tree is restored.
     assert_eq!(state.doc.items(), Document::from_json(&original).unwrap().items());
+}
+
+#[cfg(test)]
+#[test]
+fn a_one_millimetre_pocket_removes_ten_cubic_millimetres_from_four_metres_of_stock() {
+    use solid_engine::Engine;
+    let mut s=State::default();
+    let stock=s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(stock,Shape::Box{width:4000.,height:4000.,depth:4000.});
+    s.doc.set_position(stock,[0.;3]);
+    let sketch=s.doc.add_sketch(Plane::Xz);
+    s.doc.sketch_add(sketch,Outline::Rect{center:[0.;2],size:[1.;2]}).unwrap();
+    s.doc.set_position(sketch,[0.,2000.,0.]);
+    s.selection=vec![stock,sketch];
+    let status=s.build_cut_for_test();
+    assert_eq!(s.selection.len(),1,"{status}");
+    let mesh=MeshEngine::new().build(&s.doc.solid_of(s.selection[0]).unwrap()).unwrap();
+    assert!((4000_f64.powi(3)-mesh.volume-10.).abs()<0.001);
 }

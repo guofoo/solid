@@ -104,7 +104,8 @@ fn a_mesh_finish_on_a_union_still_remembers_an_exact_input_edge() {
         Solid::Fillet {
             solid: Box::new(union.clone()),
             edges: vec![[30., 5., 0.]],
-            radius: 1.,
+            // Below one exact display chord the finish still needs the mesh path.
+            radius: 0.04,
         }
         .tagged(tag)
     };
@@ -694,7 +695,7 @@ fn a_command_on_a_mesh_only_input_keeps_the_point_without_an_invented_name() {
     let row = Solid::Pattern {
         solid: plate.into(),
         step: PatternStep::Linear([25., 0., 0.]),
-        count: 9,
+        count: solid_engine::EXACT_GROUP_LIMIT as u32 + 1,
     };
     let mut tag = NodeTag::new(3, "Fillet 1");
     tag.capture = true;
@@ -707,4 +708,21 @@ fn a_command_on_a_mesh_only_input_keeps_the_point_without_an_invented_name() {
     let body = MeshEngine::for_command().build(&feature).unwrap();
     assert!(!body.exact && !body.captured.iter().any(Option::is_some));
     assert!((body.volume - MeshEngine::mesh_only().build(&feature).unwrap().volume).abs() < 1e-8);
+}
+
+#[test]
+fn either_piece_of_a_split_face_can_be_picked_again_and_saved_individually() {
+    use solid_engine::BoolMode;
+    let block = |item, size| Solid::Box { size }.tagged(NodeTag::new(item, format!("Box {item}")));
+    let stock = Solid::Boolean {
+        mode: BoolMode::Difference, a: block(1,[60.,10.,40.]).into(),
+        tools: vec![block(2,[5.,20.,60.])],
+    }.tagged(NodeTag::new(3,"Cut 1"));
+    let mesh = MeshEngine::new().build(&stock).unwrap();
+    let pieces: Vec<_> = mesh.face_info.iter().enumerate().filter(|(_,f)|f.normal == Some([0.,1.,0.])).collect();
+    assert_eq!(pieces.len(),2);
+    for (i,_) in pieces {
+        let name = mesh.face_name(i).expect("the chosen half must have a resolvable pick");
+        assert_eq!(mesh.named_face_index(name).unwrap(),i);
+    }
 }

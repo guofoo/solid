@@ -309,7 +309,7 @@ tree() {
 
 # The volume a combination's measure line gives ("40 x 5 x 30 mm, about 5435 mm3").
 measured_volume() {
-    measure | sed -n 's/^.* \([0-9.]*\) mm3$/\1/p'
+    measure | sed -n 's/ (approximate: .*)$//;s/^.* \([0-9.]*\) mm3$/\1/p'
 }
 
 within() { # within VALUE WANT PERCENT
@@ -377,7 +377,7 @@ view_click() {
 
 # The volume the measure line gives, exact ("volume 6480 mm3") or from a mesh ("about 37992 mm3").
 any_volume() {
-    measure | sed -n 's/^.* \([0-9.]*\) mm3$/\1/p'
+    measure | sed -n 's/ (approximate: .*)$//;s/^.* \([0-9.]*\) mm3$/\1/p'
 }
 
 # Waits until the measure line reads a volume within $2 mm3 of $1 (it says "building" first).

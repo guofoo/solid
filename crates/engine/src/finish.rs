@@ -9,6 +9,13 @@ use makepad_csg_graph::{BoolMode, Graph, NodeId, Op, Open};
 use makepad_csg_mesh::TriMesh;
 use std::sync::Arc;
 
+// Older point-only holes followed a small change in stock thickness along their drill axis.
+// The historical 8-to-12 mm symmetric plate edit moves either surface by two millimetres.
+const DRILL_AXIAL_TOLERANCE: f64 = 2.0;
+// A legacy blind bore can start inside thickened stock. Its former floor must be
+// in the same continuous material up to the new entry, at most 10 mm away.
+const DRILL_INSIDE_TOLERANCE: f64 = 10.0;
+
 pub(super) fn normal(pick: FacePick) -> Result<P3, BuildError> {
     if !pick.point.iter().all(|x| x.is_finite()) {
         return Err(BuildError::new("The face pick needs three finite coordinates."));
@@ -20,11 +27,16 @@ pub(super) fn normal(pick: FacePick) -> Result<P3, BuildError> {
 
 // The nearest outward-facing hit along the drill axis. A zero-area facet has zero denominator.
 fn entry_on_faces<I: Copy>(faces: impl Iterator<Item = (I, [P3; 3])>, p: P3, n: P3) -> Option<(I, FacePick)> {
+    entry_in(faces,p,n,f64::NEG_INFINITY..=f64::INFINITY)
+}
+
+fn entry_in<I:Copy>(faces:impl Iterator<Item=(I,[P3;3])>,p:P3,n:P3,interval:std::ops::RangeInclusive<f64>) -> Option<(I,FacePick)> {
     faces.filter_map(|(id, [a, b, c])| {
         let face = cross(sub(b, a), sub(c, a));
         let denom = dot(face, n);
         if denom <= 0. { return None; }
         let t = dot(face, sub(a, p)) / denom;
+        if !interval.contains(&t) { return None; }
         let hit = std::array::from_fn(|i| p[i] + t * n[i]);
         [(a, b), (b, c), (c, a)].iter().all(|&(x, y)| {
             dot(cross(sub(y, x), sub(hit, x)), face) >= -1e-12 * dot(face, face)
@@ -33,20 +45,48 @@ fn entry_on_faces<I: Copy>(faces: impl Iterator<Item = (I, [P3; 3])>, p: P3, n: 
         .and_then(|(_, id, point, face)| Some((id, FacePick { point, normal: unit(face)? })))
 }
 
+fn remembered_entry<I: Copy, T: Iterator<Item=(I,[P3;3])>>(faces:impl Fn()->T,p:P3,n:P3) -> Result<(I,FacePick),BuildError> {
+    let hit = entry_on_faces(faces(),p,n)
+        .ok_or_else(||BuildError::new("The hole axis no longer meets the body."))?;
+    let gap = dot(sub(hit.1.point,p),n);
+    if gap.abs() <= DRILL_AXIAL_TOLERANCE || (gap > 0. && gap <= DRILL_INSIDE_TOLERANCE
+        && entry_in(faces(),p,n.map(|v|-v),-gap..=0.).is_none()) {
+        return Ok(hit);
+    }
+    Err(BuildError::new("The face is no longer at the stored point. Pick it again."))
+}
+
 impl crate::Mesh {
     /// The connected face and surface entry reached by this remembered drill axis.
     pub fn hole_entry(&self, at: FacePick) -> Option<(u32, FacePick)> {
-        entry_on_faces(self.face_triangles(), at.point, normal(at).ok()?)
+        remembered_entry(||self.face_triangles(), at.point, normal(at).ok()?).ok()
     }
 }
 
 fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, BuildError> {
-    let faces = mesh.triangles.iter().map(|tri| ((), tri.map(|i| {
+    let faces = || mesh.triangles.iter().map(|tri| ((), tri.map(|i| {
         let v = mesh.vertices[i as usize];
         [v.x, v.y, v.z]
     })));
-    entry_on_faces(faces, p, n).map(|(_, hit)| hit)
-        .ok_or_else(|| BuildError::new("The hole axis no longer meets the body."))
+    remembered_entry(faces,p,n).map(|(_,hit)|hit)
+}
+
+pub(super) fn root_clearance(mesh: &TriMesh, point: P3, outward: P3, size: f64) -> Result<(), BuildError> {
+    let back = outward.map(|v| -v);
+    let faces = mesh.triangles.iter().enumerate().filter(|(i, _)| {
+        let n = mesh.triangle_normal(*i);
+        let a = mesh.triangle_vertices(*i).0;
+        let normal = [n.x, n.y, n.z];
+        dot(normal, back) > 1e-7 && dot(normal, sub([a.x, a.y, a.z], point)) > 1e-8
+    }).map(|(_, t)| ((), t.map(|i| {
+        let p = mesh.vertices[i as usize]; [p.x,p.y,p.z]
+    })));
+    let (_, exit) = entry_on_faces(faces, point, back)
+        .ok_or_else(|| BuildError::new("The support thickness could not be verified."))?;
+    if dot(sub(exit.point, point), back) < 2. * size - 1e-8 {
+        return Err(BuildError::new("The finish reaches through its support."));
+    }
+    Ok(())
 }
 
 /// A resize can move the seed plane. Carry its shift through the rigid copies.
@@ -338,14 +378,17 @@ pub(super) fn blend(
         return Err(BuildError::new(format!("There are no sharp edges for a {size} mm {what}.")));
     }
     let mut chosen = vec![picks.is_empty(); chains.len()];
+    let tolerance = crate::display::mesh_pick_tolerance(mesh);
     for p in picks {
-        let i = chains
+        let (i, distance2) = chains
             .iter()
             .enumerate()
             .map(|(i, c)| (i, distance(c, *p)))
             .min_by(|a, b| a.1.total_cmp(&b.1))
-            .unwrap()
-            .0;
+            .unwrap();
+        if distance2 > tolerance.powi(2) {
+            return Err(BuildError::new("The edge is no longer at the stored point. Pick it again."));
+        }
         chosen[i] = true;
     }
     let count = chosen.iter().filter(|x| **x).count();
@@ -379,7 +422,7 @@ pub(super) fn blend(
         fit(&chains, &chosen, i, size, round, stop)?;
         let op = if round { cad::EdgeOp::Fillet(size) } else { cad::EdgeOp::Chamfer(size) };
         let mut tool = if matches!(c.shape, cad::EdgeShape::Line { .. }) {
-            straight_tool(c, op, &tol)
+            straight_tool(mesh, c, op, &tol)
         } else {
             cad::edge_tool(c, op, &tol).map(|(m, _)| m)
         }
@@ -416,8 +459,8 @@ pub(super) fn blend(
 
 // The platform deliberately enlarges its arc to intersect the faces at an
 // angle. On a straight edge we can extrude the tangent circular section
-// directly, extending its two ends outside the solid for a clean cut.
-fn straight_tool(c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad::Tolerance) -> Result<TriMesh, String> {
+// directly, passing an end only when its plane bounds the entire stock.
+fn straight_tool(mesh: &TriMesh, c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad::Tolerance) -> Result<TriMesh, String> {
     let a = c.points[0];
     let b = *c.points.last().unwrap();
     let axis = (b - a).normalize();
@@ -449,13 +492,22 @@ fn straight_tool(c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad::Tolerance) -> R
     points.extend([*points.last().unwrap() + c.n2 * lift, (c.n1 + c.n2) * lift, points[0] + c.n1 * lift]);
     let outline = points.iter().map(|p| [p.dot(u), p.dot(v)]).collect();
     let region = cad::Region { outer: cad::region::oriented(outline, true), holes: vec![] };
-    // A fill ends flush with the part. Extending it would leave a lip beyond
-    // both end faces. Subtractive tools may pass through the ends.
-    let overrun = if c.concave { 0. } else { 0.02 };
-    let mut tool = cad::extrude(&[region], a.distance(b) + 2. * overrun, 0., false)?;
+    // A boss can end inside the stock. Overrunning even a subtractive tool
+    // cuts a shallow ledge in its support and splits the real picking topology.
+    let mut before = if c.concave { 0. } else { 0.02 };
+    let mut after = before;
+    if !c.concave {
+        for &i in mesh.triangles.iter().flatten() {
+            let p = mesh.vertices[i as usize];
+            if (p - a).dot(axis) < -1e-9 { before = 0.; }
+            if (p - b).dot(axis) > 1e-9 { after = 0.; }
+            if before == 0. && after == 0. { break; }
+        }
+    }
+    let mut tool = cad::extrude(&[region], a.distance(b) + (before + after), 0., false)?;
     tool.clear_normals();
     for p in &mut tool.vertices {
-        *p = a + u * p.x + v * p.y + axis * (p.z - overrun);
+        *p = a + u * p.x + v * p.y + axis * (p.z - before);
     }
     Ok(tool)
 }

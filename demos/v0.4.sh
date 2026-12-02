@@ -303,7 +303,7 @@ tree() {
 
 # The volume a combination's measure line gives ("40 x 5 x 30 mm, about 5435 mm3").
 measured_volume() {
-    measure | sed -n 's/^.* \([0-9.]*\) mm3$/\1/p'
+    measure | sed -n 's/ (approximate: .*)$//;s/^.* \([0-9.]*\) mm3$/\1/p'
 }
 
 within() { # within VALUE WANT PERCENT
