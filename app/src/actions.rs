@@ -42,10 +42,40 @@ impl App {
         if self.mirror_choice_actions(cx, actions) { return; }
         if self.working_actions(cx, actions) { return; }
         self.section_actions(cx, actions);
-
-        let clicked = |ui: &WidgetRef, cx: &mut Cx, id: &[LiveId]| ui.button(cx, id).clicked(actions);
         self.display_actions(cx, actions);
 
+        self.toolbar_actions(cx, actions);
+
+        if self.s.file.is_some() {
+            if actions.iter().any(|a| a.downcast_ref::<FileDialogAction>().is_some()) { self.s.asked = None; }
+            return;
+        }
+        if self.s.accepts_commands() {
+            let mut clicked = None;
+            self.ui.widget(cx, ids!(constraint_rows)).children(&mut |id, row| {
+                if let Some(keys) = row.as_button().clicked_modifiers(actions) {
+                    clicked = Some((id.0, keys.shift));
+                }
+            });
+            if let Some((id, shift)) = clicked {
+                self.pick_label(cx, id, shift, None);
+            }
+        }
+
+        self.viewport_actions(cx, actions);
+
+        if !self.s.accepts_commands() {
+            return;
+        }
+
+        self.tree_actions(cx, actions);
+        self.property_actions(cx, actions);
+        self.file_dialog_actions(cx, actions);
+    }
+
+    /// The sketch relation buttons, the command buttons beside them and Delete.
+    fn toolbar_actions(&mut self, cx: &mut Cx, actions: &Actions) {
+        let clicked = |ui: &WidgetRef, cx: &mut Cx, id: &[LiveId]| ui.button(cx, id).clicked(actions);
         use dimensions::Command as Relation;
         for (id, relation) in [
             (ids!(sketch_midpoint), Relation::Midpoint),
@@ -148,23 +178,10 @@ impl App {
         if let Some(keys) = self.ui.button(cx, ids!(delete)).clicked_modifiers(actions) {
             self.command(cx, if keys.shift { Command::DeletePart } else { Command::Delete });
         }
+    }
 
-        if self.s.file.is_some() {
-            if actions.iter().any(|a| a.downcast_ref::<FileDialogAction>().is_some()) { self.s.asked = None; }
-            return;
-        }
-        if self.s.accepts_commands() {
-            let mut clicked = None;
-            self.ui.widget(cx, ids!(constraint_rows)).children(&mut |id, row| {
-                if let Some(keys) = row.as_button().clicked_modifiers(actions) {
-                    clicked = Some((id.0, keys.shift));
-                }
-            });
-            if let Some((id, shift)) = clicked {
-                self.pick_label(cx, id, shift, None);
-            }
-        }
-
+    /// The 3D view's actions: picks, drags, sketch input and its menus.
+    fn viewport_actions(&mut self, cx: &mut Cx, actions: &Actions) {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let mut events = viewport.actions(actions).into_iter().peekable();
         while let Some(action) = events.next() {
@@ -320,11 +337,10 @@ impl App {
                 ViewportAction::None | ViewportAction::PickSurface { .. } => {}
             }
         }
+    }
 
-        if !self.s.accepts_commands() {
-            return;
-        }
-
+    /// The object list's rows: menus, picks and the visibility boxes.
+    fn tree_actions(&mut self, cx: &mut Cx, actions: &Actions) {
         // A name button or a tap on the rest of a row selects it. The checkbox only toggles visibility.
         let object_list = self.ui.object_list(cx, ids!(object_list));
         let list = object_list.portal_list(cx, ids!(list));
@@ -352,7 +368,11 @@ impl App {
                 self.command(cx, Command::Visibility(id, visible));
             }
         }
+    }
 
+    /// The properties panel's boxes and buttons, and the colour swatches.
+    fn property_actions(&mut self, cx: &mut Cx, actions: &Actions) {
+        let clicked = |ui: &WidgetRef, cx: &mut Cx, id: &[LiveId]| ui.button(cx, id).clicked(actions);
         if let Some(show) = self.ui.check_box(cx, ids!(sketch_marks)).changed(actions) {
             self.s.show_marks = show;
             self.ui.check_box(cx, ids!(sketch_marks)).set_active(cx, show, Animate::No);
@@ -425,7 +445,10 @@ impl App {
                 }
             }
         }
+    }
 
+    /// Answers of the file dialogs.
+    fn file_dialog_actions(&mut self, cx: &mut Cx, actions: &Actions) {
         // Answers of the file dialogs.
         for action in actions {
             let Some(answer) = action.downcast_ref::<FileDialogAction>() else {
