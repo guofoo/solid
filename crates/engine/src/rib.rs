@@ -97,8 +97,7 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
         chain[len - 2],
         FeatureRefusal::RibLastEndOpen,
     )?;
-    if first.ring != last.ring || first.edge == last.edge || distance(first.point, last.point) < EPS
-    {
+    if first.ring != last.ring || distance(first.point, last.point) < EPS {
         return Err(FeatureRefusal::RibEndsDoNotEnclose.into());
     }
     let ring = rings[first.ring];
@@ -124,7 +123,14 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
     for forward in [true, false] {
         let mut poly = border.clone();
         let mut e = last.edge;
-        while e != first.edge {
+        // On the same edge one walk closes directly. The other goes once
+        // around the ring; in an aperture it can also enclose a valid pocket.
+        let span = delta(ring[(e + 1) % ring.len()], ring[e]);
+        let gap = delta(first.point, last.point);
+        let direct_forward = gap[0] * span[0] + gap[1] * span[1] > 0.;
+        let mut full_lap = e == first.edge && forward != direct_forward;
+        while e != first.edge || full_lap {
+            full_lap = false;
             let vertex = if forward { (e + 1) % ring.len() } else { e };
             poly.push(ring[vertex]);
             e = if forward {
@@ -256,7 +262,8 @@ pub(crate) fn tool(
     for side in [-0.5, 0.5] {
         frame.at = origin + frame.n * inside(thickness * side);
         let other = close(&section_plane(mesh, &frame), &chain, flipped)
-            .map_err(|_| FeatureRefusal::RibWallsChange)?.outline;
+            .map_err(|_| FeatureRefusal::RibWallsChange)?
+            .outline;
         if contour.len() != other.len()
             || contour
                 .iter()

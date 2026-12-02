@@ -14,6 +14,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A rib could bridge a notch between the middle of the wall and its end.
   Rib now checks the entire strip of contact with the stock. An opening
   under the strip is reported, even if only a circular rim clips its edge.
+- Two rib lines meeting the same flat wall can now enclose a gusset. Inside
+  an opening, Flip rib side can fill the other part of the opening.
 
 ## v0.30.1: the repairs for the first two reviews (2026-12-02)
 

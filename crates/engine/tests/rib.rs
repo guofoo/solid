@@ -222,3 +222,28 @@ fn a_round_notch_grazing_the_contact_corner_cannot_hide_between_chords() {
         }
     }
 }
+
+#[test]
+fn both_ends_on_one_flat_wall_enclose_a_rib_in_either_drawing_direction() {
+    for chain in [[[11.,6.],[15.,10.],[20.,6.]],[[20.,6.],[15.,10.],[11.,6.]]] {
+        let recipe=rib(stock(6.,60.),&chain,false);
+        let mesh=MeshEngine::new().build(&recipe).unwrap();
+        assert!(mesh.exact && (mesh.volume-(54720.+108.)).abs()<0.0005);
+        let preview=MeshEngine::mesh_only().build(&recipe).unwrap();
+        assert!((preview.volume-(54720.+108.)).abs()<0.0005);
+        let opposite=rib(stock(6.,60.),&chain,true);
+        assert_eq!(MeshEngine::new().build(&opposite).unwrap_err().feature_refusal(),Some(FeatureRefusal::RibOpenSide));
+    }
+    // The same pair of contacts inside an aperture can close either walk around the ring.
+    let window=Solid::Extrude {profile:Profile {outlines:vec![
+        Outline::Rect{center:[0.;2],size:[60.;2]}, Outline::Rect{center:[0.;2],size:[40.;2]}]},
+        plane:Plane::Xy,height:80.,both:true};
+    let mut volumes=[false,true].map(|flip| {
+        let m=MeshEngine::new().build(&rib(window.clone(),&[[-7.,20.],[-3.,16.],[2.,20.]],flip)).unwrap();
+        assert!(m.exact);m.volume
+    });
+    volumes.sort_by(f64::total_cmp);
+    for (actual,pocket) in volumes.into_iter().zip([18.,1600.-18.]) {
+        assert!((actual-(160000.+6.*pocket)).abs()<0.0005,"{actual:.3}");
+    }
+}
