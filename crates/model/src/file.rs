@@ -42,6 +42,7 @@
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
 //! `makepad-strict-json`. Numbers are written in their shortest form that reads back as the same `f64`.
 
+mod fields;
 mod sketch;
 mod finish;
 mod patterns;
@@ -50,7 +51,8 @@ mod names;
 
 use crate::document::{CombineMode, Document, ExtrusionEnd, Item, ItemId, Kind};
 use crate::shape::{Shape, ShapeKind};
-use makepad_strict_json::Value;
+use fields::Value;
+use makepad_strict_json::Value as Json;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -130,7 +132,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = sketch::PART_REFERENCES_SINCE;
+pub(crate) const VERSION: u64 = IMPORT_SINCE;
+const IMPORT_SINCE: u64 = 24;
 const EXTRUSION_END_SINCE: u64 = 22;
 const SKETCH_MORE_SINCE: u64 = 21;
 const MEASURE_AND_MIRROR_SINCE: u64 = 18;
@@ -167,7 +170,8 @@ impl Document {
             Kind::Hole { .. } => item.pick_names.len() == 3,
             _ => false,
         });
-        let version = if part_references { sketch::PART_REFERENCES_SINCE }
+        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Imported(_))) { IMPORT_SINCE }
+            else if part_references { sketch::PART_REFERENCES_SINCE }
         else if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind)) { EXTRUSION_END_SINCE }
             else if more { SKETCH_MORE_SINCE }
             else if multiple_openings { MULTI_SHELL_SINCE }
@@ -200,6 +204,9 @@ impl Document {
             }
             if let Some(link) = item.plane_link { planes::write_link(&mut out, link); }
             match &item.kind {
+                Kind::Imported(source) => {
+                    let _ = writeln!(out, r#"      "imported_step": {},"#, quoted(source.step()));
+                }
                 Kind::Plane(plane) => planes::write(&mut out, plane),
                 Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s), version),
                 Kind::Extrude { sketch, height, both, draft } => {
@@ -413,7 +420,7 @@ impl Document {
         let mut bytes = Vec::new();
         input.read_to_end(&mut bytes)?;
         Ok(makepad_strict_json::parse_depth(&bytes, JSON_DEPTH).is_ok_and(|root|
-            root.get("format").and_then(Value::as_str) == Some(FORMAT)))
+            root.get("format").and_then(Json::as_str) == Some(FORMAT)))
     }
 
     /// Reads the document saved at `path`. It has no undo history.
@@ -452,7 +459,7 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
     let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
     // A number in a path segment's "through" point is nine levels below the document.
     let root = makepad_strict_json::parse_depth(bytes, JSON_DEPTH).map_err(|problem| format!("This is not a Solid document: its text is damaged or is not JSON ({problem})."))?;
-    read_document(&root)
+    read_document(&root.into())
 }
 
 fn read_document(root: &Value) -> Result<Document, String> {
@@ -467,7 +474,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
     match root.get("units") {
         None => {}
         Some(units) if units.as_str() == Some(UNITS) => {}
-        Some(units) => return Err(format!("This document is measured in {}, and this version of Solid only reads millimetres (\"{UNITS}\").", units.to_json())),
+        Some(units) => return Err(format!("This document is measured in {}, and this version of Solid only reads millimetres (\"{UNITS}\").", units.scalar().map(Json::to_json).unwrap_or_else(|| "invalid units".into()))),
     }
     // Files without it (written by hand) continue above the largest id they hold.
     let next_id = match root.get("next_id") {
@@ -564,6 +571,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
     doc.check_file_ids()?;
     migrate_hole_offsets(&mut doc);
     doc.open_notes = open_notes;
+    doc.unknown_fields = root.unknown_fields();
     Ok(doc)
 }
 
@@ -698,7 +706,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         Kind::Shape(read_shape(field("shape")?)?)
     } else {
         const TAGS: &[(&str, u64)] = &[
-            ("shape", 1), ("combine", 2), ("sketch", 3), ("extrude", 3), ("revolve", 3),
+            ("imported_step", IMPORT_SINCE), ("shape", 1), ("combine", 2), ("sketch", 3), ("extrude", 3), ("revolve", 3),
             ("fillet", 4), ("chamfer", 4), ("shell", 4), ("hole", 4),
             ("pattern", 6), ("mirror", 6), ("sweep", 9), ("loft", 9), ("plane", planes::SINCE),
         ];
@@ -710,6 +718,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
             return Err(format!("has both a \"{tag}\" and a \"{other}\""));
         }
         match tag {
+            "imported_step" => Kind::Imported(solid_engine::ImportedBody::from_step_source(value.as_str().ok_or("needs STEP source text")?)?),
             "shape" => Kind::Shape(read_shape(value)?),
             "plane" => Kind::Plane(planes::read(value)?),
             "combine" => read_combine(value, version)?,
@@ -848,9 +857,9 @@ fn read_shape(entry: &Value) -> Result<Shape, String> {
 
 /// A JSON number, written with or without a fraction.
 fn number(value: &Value) -> Option<f64> {
-    match value {
-        Value::F64(f) => Some(*f),
-        Value::Int(i) => Some(*i as f64),
+    match value.scalar()? {
+        Json::F64(f) => Some(*f),
+        Json::Int(i) => Some(*i as f64),
         _ => None,
     }
 }
@@ -978,7 +987,7 @@ mod tests {
         let opened = Document::from_json(&serialized).unwrap();
         let solid = opened.solid_of(root).unwrap();
         let (wake, ready) = std::sync::mpsc::channel();
-        let worker = solid_engine::Worker::new(Box::new(solid_engine::MeshEngine::new()), Box::new(move || wake.send(()).unwrap()));
+        let worker = solid_engine::Worker::new(Box::new(solid_engine::MeshEngine::new()), Box::new(move || wake.send(()).unwrap())).unwrap();
         worker.submit(solid_engine::Job { revision: 1, bodies: vec![(root, solid.clone())] });
         ready.recv_timeout(std::time::Duration::from_secs(20)).unwrap();
         assert!(worker.poll().unwrap().bodies[0].1.is_ok());

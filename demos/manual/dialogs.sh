@@ -1,6 +1,6 @@
 #!/bin/sh
 # macOS only. Native panels may flash on screen. The Solid window stays hidden.
-# Includes Export STL and Export STEP. Each panel is cancelled in-process. Accepted filenames use Makepad's hosted
+# Includes Import STEP, Export STL and Export STEP. Each panel is cancelled in-process. Accepted filenames use Makepad's hosted
 # reply format. This does not exercise the panel service's Open, Save or Replace.
 # Usage: demos/manual/dialogs.sh [parent directory for a fresh scratch directory]
 set -eu

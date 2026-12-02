@@ -457,8 +457,7 @@ fn an_open_base_keeps_the_last_picture_and_leaves_successors_waiting_in_either_h
         s.accept_body(id, engine.build(&job.bodies[0].1));
         let result = s.doc.build_history(id, &mut engine, &|| false).unwrap();
         assert!(result.rows[&base]
-            .reason
-            .as_ref()
+            .reason()
             .unwrap()
             .contains("no closed outline"));
         assert_eq!(result.rows[&hole].waiting_for, Some(base));
@@ -543,8 +542,8 @@ fn check_command_before_failed_hole(command: Command, click_face: bool) {
         std::thread::yield_now();
     }
     let status = app.ui.label(&cx, ids!(status)).text();
-    assert!(app.s.history.row(bore).unwrap().reason.is_some());
-    assert!(app.s.history.row(last).unwrap().reason.is_none());
+    assert!(app.s.history.row(bore).unwrap().reason().is_some());
+    assert!(app.s.history.row(last).unwrap().reason().is_none());
     assert!(
         status.starts_with(receipt)
             && status.contains("Hole 1 lost its face and failed")
@@ -668,7 +667,7 @@ fn an_offset_datum_history_request_delivers_the_selected_fillets_result() {
     s.selection = vec![fillet];
     let job = s.next_job().unwrap();
     s.accept_body(fillet, MeshEngine::new().build(&job.bodies[0].1));
-    s.request_failed_previews();
+    s.request_failed_previews().unwrap();
     let answer = s.history.receive.as_ref().unwrap().recv_timeout(std::time::Duration::from_secs(15)).unwrap();
     s.install_history(answer);
     assert!(s.history.has_body(fillet));
@@ -762,4 +761,32 @@ fn the_panel_has_no_fields_for_a_rolled_back_tool() {
     app.s.roll_forward();
     app.pick_row(&mut cx, tool, false, false);
     assert_eq!(app.s.props_item, Some(tool));
+}
+
+#[test]
+fn selecting_an_excluded_tool_requests_no_geometry() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let tool = app.s.doc.add(ShapeKind::Cylinder);
+    let cut = app.s.doc.combine(CombineMode::Cut, &[stock, tool]).unwrap();
+    app.s.selection = vec![cut];
+    app.s.roll_back();
+    app.document_changed(&mut cx);
+    assert!(!app.s.nested_builds.requested.contains(&tool));
+    // A cold submission cache makes a replan observable even for identical geometry.
+    app.s.root_builds.clear();
+    app.s.nested_builds.clear();
+    let revisions = (app.s.root_builds.revision, app.s.nested_builds.revision);
+    app.pick_row(&mut cx, tool, false, false);
+    assert_eq!(app.s.selection, [tool]);
+    assert_eq!(app.s.rollback, Some(cut));
+    assert_eq!(app.ui.label(&cx, ids!(selection_note)).text(), super::ROLLED_MEASURE);
+    assert!(!app.s.nested_builds.requested.contains(&tool));
+    assert!(app.s.root_builds.submitted.is_none() && app.s.nested_builds.submitted.is_none());
+    assert_eq!((app.s.root_builds.revision, app.s.nested_builds.revision), revisions);
+
+    app.s.roll_forward();
+    app.document_changed(&mut cx);
+    app.pick_row(&mut cx, tool, false, false);
+    assert!(app.s.nested_builds.requested.contains(&tool));
 }

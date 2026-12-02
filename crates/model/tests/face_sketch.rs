@@ -267,7 +267,7 @@ fn inserting_a_cut_in_the_stock_slot_invalidates_the_downstream_cap_and_undo_res
     let result = d.build_history(boss, &mut e, &|| false).unwrap();
     let added = d.inputs_of(boss)[1].id;
     assert_eq!(result.rows[&added].waiting_for, Some(sk));
-    assert!(result.rows[&sk].reason.as_ref().unwrap().contains("gone"));
+    assert!(result.rows[&sk].reason().unwrap().contains("gone"));
     assert!((result.rows[&boss].mesh.as_ref().unwrap().volume - 16_800.).abs() < 1e-6);
     assert!(d.undo());
     assert_eq!(d.sketch_attachment(sk).unwrap().target, base);
@@ -519,7 +519,7 @@ fn an_attached_boss_uses_the_surviving_top_when_its_support_fillet_fails() {
     assert!(doc.set_fillet(finish, 800.));
     let result = doc.build_history(boss, &mut engine, &|| false).unwrap();
     assert_eq!(result.omitted, [finish].into());
-    assert!(result.rows[&tool].reason.is_none());
+    assert!(result.rows[&tool].reason().is_none());
     let plane = doc
         .drawing_plane_in_history(sketch, &result.omitted)
         .unwrap();

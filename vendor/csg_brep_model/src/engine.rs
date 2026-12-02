@@ -23,7 +23,7 @@
 mod threads;
 pub use threads::{kernel_threads, KernelThreads};
 
-use crate::guard::{caught, guarded, stack_size, BrepError, CancelToken};
+use crate::guard::{DiagnosticKind, caught, guarded, stack_size, BrepError, CancelToken};
 use crate::names::{self, Names};
 use crate::ops::{self, Body};
 use crate::profile::Frame;
@@ -65,6 +65,33 @@ const AT_CHORD: f64 = 0.05;
 /// The chord of the mesh a split plans its pins on (mm): their room to a tenth of a millimetre.
 const SPLIT_CHORD: f64 = 0.1;
 
+/// A failed exact request before adapting to Makepad's message-only trait.
+#[derive(Debug)]
+pub struct Diagnostic {
+    pub step: Option<Key>,
+    pub lost: Option<usize>,
+    pub message: String,
+    pub kind: DiagnosticKind,
+}
+
+impl Diagnostic {
+    fn new(kind: DiagnosticKind, message: impl Into<String>) -> Self {
+        Self { step: None, lost: None, kind, message: message.into() }
+    }
+}
+
+impl std::fmt::Display for Diagnostic {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str(&self.message) }
+}
+
+impl std::error::Error for Diagnostic {}
+
+impl From<Diagnostic> for BrepFailure {
+    fn from(diagnostic: Diagnostic) -> Self {
+        Self { step: diagnostic.step, lost: diagnostic.lost, message: diagnostic.message }
+    }
+}
+
 /// Worker-owned geometry queried in one read, without tracing face names through history.
 pub struct DisplayProperties {
     pub volume: f64,
@@ -83,6 +110,8 @@ pub struct FinishEdges {
 
 type BodyRead = Box<dyn Fn(&Kernel, &mut Body) -> Result<(), BrepError> + Send>;
 
+/// A caller-owned exact generator, rebuilt by key after cache eviction on the kernel worker.
+pub type BodySource = Arc<dyn Fn(&mut Kernel) -> Result<Body, BrepError> + Send + Sync>;
 enum Want {
     Read(BodyRead),
     Display,
@@ -118,7 +147,7 @@ struct Job {
     job: Option<makepad_jobs::JobReporter>,
     /// The caller's CPU budget class: the work runs at it.
     class: u8,
-    reply: Sender<Result<Answer, BrepFailure>>,
+    reply: Sender<Result<Answer, Diagnostic>>,
 }
 
 /// The process's one engine. The thread starts here, at the first body.
@@ -132,7 +161,7 @@ pub fn engine() -> Arc<dyn BrepEngine> {
 pub struct Engine {
     timed_out: std::sync::atomic::AtomicBool,
     // A cancelled caller can leave before the worker reaches its next checkpoint.
-    abandoned: Mutex<Option<Receiver<Result<Answer, BrepFailure>>>>,
+    abandoned: Mutex<Option<Receiver<Result<Answer, Diagnostic>>>>,
     jobs: OnceLock<Mutex<Sender<Job>>>,
     thread_id: OnceLock<std::thread::ThreadId>,
     shared: Arc<Shared>,
@@ -141,6 +170,7 @@ pub struct Engine {
 /// What the worker and its callers both read.
 #[derive(Default)]
 struct Shared {
+    sources: Mutex<HashMap<Key, BodySource>>,
     waiting_for_cpu: Arc<std::sync::atomic::AtomicBool>,
     /// The step keys of the bodies the worker keeps, with what each step's written selections
     /// took ([`BrepEngine::taken`]).
@@ -205,6 +235,14 @@ impl Shared {
 }
 
 impl Engine {
+    /// Replace the source definitions when lowering a fresh graph. Registered keys include their content.
+    pub fn clear_sources(&self) {
+        self.shared.sources.lock().unwrap().clear();
+    }
+    pub fn register_source(&self, key: Key, source: BodySource) {
+        self.shared.sources.lock().unwrap().insert(key, source);
+    }
+
     /// Record that the host replaced this worker after its deadline.
     pub fn retire(&self) {
         if let Some(&id) = self.thread_id.get() {
@@ -217,7 +255,7 @@ impl Engine {
     pub fn waiting_for_cpu(&self) -> Arc<std::sync::atomic::AtomicBool> {
         self.shared.waiting_for_cpu.clone()
     }
-    pub fn entities_cancellable(&self, steps: Vec<BrepStep>, cancelled: Option<&dyn Fn() -> bool>) -> Result<(Vec<BrepEntity>, Vec<BrepEntity>), BrepFailure> {
+    pub fn entities_cancellable(&self, steps: Vec<BrepStep>, cancelled: Option<&dyn Fn() -> bool>) -> Result<(Vec<BrepEntity>, Vec<BrepEntity>), Diagnostic> {
         match self.ask(steps, Want::Entities, cancelled)? {
             Answer::Entities(e, f) => Ok((e, f)),
             _ => Err(gone()),
@@ -233,17 +271,24 @@ impl Engine {
             send.send(read(k, b)?).map_err(|_| BrepError::Cancelled)
         });
         self.ask(steps, Want::Read(job), None)?;
-        receive.recv().map_err(|_| gone())
+        receive.recv().map_err(|_| gone().into())
     }
 
-    pub fn finish_edges(&self, steps: Vec<BrepStep>, cancelled: &dyn Fn() -> bool) -> Result<FinishEdges, BrepFailure> {
+    pub fn mesh_diagnostic(&self, steps: Vec<BrepStep>, chord: f64, cancelled: Option<&dyn Fn() -> bool>) -> Result<Arc<TriMesh>, Diagnostic> {
+        match self.ask(steps, Want::Mesh(chord), cancelled)? {
+            Answer::Mesh(mesh) => Ok(mesh),
+            _ => Err(gone()),
+        }
+    }
+
+    pub fn finish_edges(&self, steps: Vec<BrepStep>, cancelled: &dyn Fn() -> bool) -> Result<FinishEdges, Diagnostic> {
         match self.ask(steps, Want::FinishEdges, Some(cancelled))? {
             Answer::FinishEdges(data) => Ok(data),
             _ => Err(gone()),
         }
     }
 
-    pub fn display_properties(&self, steps: Vec<BrepStep>, cancelled: &dyn Fn() -> bool) -> Result<DisplayProperties, BrepFailure> {
+    pub fn display_properties(&self, steps: Vec<BrepStep>, cancelled: &dyn Fn() -> bool) -> Result<DisplayProperties, Diagnostic> {
         match self.ask(steps, Want::Display, Some(cancelled))? {
             Answer::Display(properties) => Ok(properties),
             _ => Err(gone()),
@@ -251,7 +296,7 @@ impl Engine {
     }
 
     /// A finish guard compares volumes without re-enumerating the body's topology.
-    pub fn volume_cancellable(&self, steps: Vec<BrepStep>, cancelled: &dyn Fn() -> bool) -> Result<f64, BrepFailure> {
+    pub fn volume_cancellable(&self, steps: Vec<BrepStep>, cancelled: &dyn Fn() -> bool) -> Result<f64, Diagnostic> {
         match self.ask(steps, Want::Volume, Some(cancelled))? {
             Answer::Volume(v) => Ok(v),
             _ => Err(gone()),
@@ -273,7 +318,7 @@ impl Engine {
             .map_err(|_| "the B-rep worker is gone".to_string())
     }
 
-    fn ask(&self, steps: Vec<BrepStep>, want: Want, cancelled: Option<&dyn Fn() -> bool>) -> Result<Answer, BrepFailure> {
+    fn ask(&self, steps: Vec<BrepStep>, want: Want, cancelled: Option<&dyn Fn() -> bool>) -> Result<Answer, Diagnostic> {
         if self.timed_out.load(Ordering::Acquire) {
             return Err(gone());
         }
@@ -285,7 +330,7 @@ impl Engine {
             if let Some(previous) = abandoned.as_ref() {
                 while matches!(previous.recv_timeout(Duration::from_millis(5)), Err(RecvTimeoutError::Timeout)) {
                     if cancelled.is_some_and(|c| c()) || expired() {
-                        return Err(BrepFailure { step: None, lost: None, message: "The previous exact operation is still stopping.".into() });
+                        return Err(Diagnostic::new(DiagnosticKind::General, "The previous exact operation is still stopping."));
                     }
                 }
                 *abandoned = None;
@@ -294,7 +339,7 @@ impl Engine {
         let (reply, answer) = channel();
         let cancel = CancelToken::new();
         let class = makepad_cpu_budget::thread_class().unwrap_or(makepad_cpu_budget::VISIBLE);
-        self.send(Job { cpu: cpu.clone(), steps, want, cancel: cancel.clone(), job: makepad_jobs::current(), class, reply }).map_err(|message| BrepFailure { step: None, lost: None, message })?;
+        self.send(Job { cpu: cpu.clone(), steps, want, cancel: cancel.clone(), job: makepad_jobs::current(), class, reply }).map_err(|message| Diagnostic::new(DiagnosticKind::General, message))?;
         // Waiting is no work: the caller's token is the budget's until the answer is in.
         let _lent = Lent::new();
         loop {
@@ -305,14 +350,14 @@ impl Engine {
                     if cancelled.is_some_and(|c| c()) {
                         cancel.cancel();
                         *self.abandoned.lock().unwrap() = Some(answer);
-                        return Err(BrepFailure { step: None, lost: None, message: "cancelled".into() });
+                        return Err(Diagnostic::new(DiagnosticKind::Cancelled, "cancelled"));
                     }
                     // A loop without kernel checkpoints cannot be unwound by another thread.
                     // Stop queuing work on this worker and let the host use its fallback.
                     if expired() {
                         cancel.cancel();
                         self.timed_out.store(true, Ordering::Release);
-                        return Err(BrepFailure { step: None, lost: None, message: "exact worker timed out".into() });
+                        return Err(Diagnostic::new(DiagnosticKind::TimedOut, "exact worker timed out"));
                     }
                 }
             }
@@ -320,8 +365,8 @@ impl Engine {
     }
 }
 
-fn gone() -> BrepFailure {
-    BrepFailure { step: None, lost: None, message: "the B-rep worker is gone".into() }
+fn gone() -> Diagnostic {
+    Diagnostic::new(DiagnosticKind::General, "the B-rep worker is gone")
 }
 
 /// The calling thread's CPU token, lent to the budget while this lives.
@@ -343,21 +388,18 @@ impl Drop for Lent {
 
 impl BrepEngine for Engine {
     fn mesh(&self, steps: Vec<BrepStep>, chord: f64, cancelled: Option<&dyn Fn() -> bool>) -> Result<Arc<TriMesh>, BrepFailure> {
-        match self.ask(steps, Want::Mesh(chord), cancelled)? {
-            Answer::Mesh(m) => Ok(m),
-            _ => Err(gone()),
-        }
+        self.mesh_diagnostic(steps, chord, cancelled).map_err(Into::into)
     }
     fn bounds(&self, steps: Vec<BrepStep>) -> Result<([f64; 3], [f64; 3]), BrepFailure> {
         match self.ask(steps, Want::Bounds, None)? {
             Answer::Bounds(lo, hi) => Ok((lo, hi)),
-            _ => Err(gone()),
+            _ => Err(gone().into()),
         }
     }
     fn centroid(&self, steps: Vec<BrepStep>) -> Result<[f64; 3], BrepFailure> {
         match self.ask(steps, Want::Centroid, None)? {
             Answer::Centroid(p) => Ok(p),
-            _ => Err(gone()),
+            _ => Err(gone().into()),
         }
     }
     fn measured(&self, key: Key) -> Option<BrepMeasure> {
@@ -366,16 +408,16 @@ impl BrepEngine for Engine {
     fn measure(&self, steps: Vec<BrepStep>) -> Result<BrepMeasure, BrepFailure> {
         match self.ask(steps, Want::Measure, None)? {
             Answer::Measure(m) => Ok(m),
-            _ => Err(gone()),
+            _ => Err(gone().into()),
         }
     }
     fn entities(&self, steps: Vec<BrepStep>) -> Result<(Vec<BrepEntity>, Vec<BrepEntity>), BrepFailure> {
-        self.entities_cancellable(steps, None)
+        self.entities_cancellable(steps, None).map_err(Into::into)
     }
     fn at(&self, steps: Vec<BrepStep>, p: [f64; 3], reach: f64) -> Result<BrepAt, BrepFailure> {
         match self.ask(steps, Want::At(p, reach), None)? {
             Answer::At(a) => Ok(a),
-            _ => Err(gone()),
+            _ => Err(gone().into()),
         }
     }
     fn built(&self, keys: &[Key]) -> bool {
@@ -424,7 +466,7 @@ fn serve(jobs: Receiver<Job>, shared: Arc<Shared>) {
 
 /// What came of serving a job.
 enum Served {
-    Answer(Result<Answer, BrepFailure>),
+    Answer(Result<Answer, Diagnostic>),
     /// A Background job gave way to a job of a higher class: the steps it finished are kept.
     GaveWay,
 }
@@ -531,8 +573,13 @@ fn as_listed<T: Copy + Eq + std::hash::Hash>(copy: Vec<T>, body: Vec<T>) -> Resu
 /// Body `body`'s mesh within `chord`, from `copy` (a copy of it), with the face of each
 /// triangle as the body lists its faces.
 fn mesh_of(k: &Kernel, copy: &mut Body, body: &Body, chord: f64) -> Result<(Arc<TriMesh>, Arc<Vec<u32>>), BrepError> {
-    let mut t = tessellate(k, copy, &TessOptions { chord, ..TessOptions::default() })?;
-    if t.chord > chord { return Err(BrepError::Kernel("the requested chord exceeds the triangle budget".into())); }
+    let mut t = tessellate(k, copy, &TessOptions { chord, ..TessOptions::default() })
+        .map_err(|error| error.classify(DiagnosticKind::Triangles))?;
+    if t.chord > chord {
+        return Err(BrepError::Classified {
+            kind: DiagnosticKind::TriangleBudget, message: "the requested chord exceeds the triangle budget".into(),
+        });
+    }
     let listed = brep::p1::faces(copy, None)?;
     let face = as_listed(listed.clone(), brep::p1::faces(body, None)?)?;
     let of: HashMap<u32, u32> = listed.into_iter().map(|f| Ok((f.index() as u32, face(f)?.index() as u32))).collect::<Result<_, BrepError>>()?;
@@ -640,7 +687,7 @@ impl Worker {
 
     fn serve(&mut self, job: &Job) -> Served {
         if job.cancel.is_cancelled() {
-            return Served::Answer(Err(BrepFailure { step: None, lost: None, message: BrepError::Cancelled.to_string() }));
+            return Served::Answer(Err(Diagnostic::new(DiagnosticKind::Cancelled, BrepError::Cancelled.to_string())));
         }
         self.shared.waiting_for_cpu.store(true, Ordering::Release);
         let _permit = Permit::admit(job.class, &self.shared);
@@ -654,7 +701,12 @@ impl Worker {
         if GAVE_WAY.with(Cell::take) {
             return Served::GaveWay;
         }
-        Served::Answer(answer.map_err(|e| BrepFailure { step: self.failing, lost: match &e { BrepError::Lost { index, .. } => Some(*index), _ => None }, message: e.to_string() }))
+        Served::Answer(answer.map_err(|e| Diagnostic {
+            step: self.failing,
+            lost: match &e { BrepError::Lost { index, .. } => Some(*index), _ => None },
+            message: e.to_string(),
+            kind: e.diagnostic_kind(),
+        }))
     }
 
     fn evict(&mut self, answer: Option<Key>) {
@@ -801,7 +853,7 @@ impl Worker {
             }
             Want::Display => {
                 if let Some(p) = whole_round(k, copy, &kept.body, &last.op)? { return Ok(Answer::Display(p)); }
-                let (volume, centre) = match kept.volume_centre { Some(vc) => vc, None => query::volume_centre(k, copy)? };
+                let (volume, centre) = match kept.volume_centre { Some(vc) => vc, None => query::volume_centre(k, copy).map_err(|e| e.classify(DiagnosticKind::Volume))? };
                 makepad_csg_brep::limits::probe();
                 let bounds = match kept.checked { Some(c) => c.bounds, None => query::bounds(k, copy)? };
                 let (edges, faces) = match &kept.entities {
@@ -844,7 +896,7 @@ impl Worker {
                 match query::volume_centre(k, copy) {
                     Ok(vc) => { kept.volume_centre = Some(vc); Answer::Volume(vc.0) }
                     Err(BrepError::Cancelled) => return Err(BrepError::Cancelled),
-                    Err(_) => Answer::Volume(query::volume(k, copy, 1e-9)?),
+                    Err(_) => Answer::Volume(query::volume(k, copy, 1e-9).map_err(|e| e.classify(DiagnosticKind::Volume))?),
                 }
             }
             Want::Measure => {
@@ -900,6 +952,12 @@ impl Worker {
         let mut k = self.kernel.renewed(seed(key));
         let mut out = ops::copy_body(&mut k, body(self, key)?, 1)?;
         let names = match &step.op {
+            BrepOp::Place { .. } if step.inputs.is_empty() => {
+                // Immutable source faces keep the order of their authored surface records.
+                names::faces_of(&out)?.iter().enumerate().map(|(i, _)| {
+                    [FaceName { origin: *key, role: Role::Side(i as u32) }].into_iter().collect()
+                }).collect()
+            }
             BrepOp::Box { .. } | BrepOp::Sphere { .. } | BrepOp::Cylinder { .. } | BrepOp::Torus { .. } | BrepOp::Extrude { .. } | BrepOp::Revolve { .. } | BrepOp::Sweep { .. } | BrepOp::Loft { .. } => {
                 names::classify(&k, &mut out, *key, &step.op)?
             }
@@ -1011,7 +1069,12 @@ impl Worker {
                 Some(key) => self.bodies.get(key)
                     .map(|kept| { *checked = kept.checked; Rc::clone(&kept.body) })
                     .ok_or_else(|| BrepError::Input("a step's input is missing".into())),
-                None => Err(BrepError::Input("needs a body".into())),
+                None => {
+                    let build = self.shared.sources.lock().unwrap().get(&step.key).cloned()
+                        .ok_or_else(|| BrepError::Input("Missing exact source body".into()))?;
+                    self.kernel = self.kernel.renewed(seed(&step.key));
+                    build(&mut self.kernel).map(Rc::new)
+                }
             }
         } else {
             // A kernel of its own: what the step builds depends on its inputs alone.
@@ -1020,11 +1083,21 @@ impl Worker {
             self.build(step, checked).map(Rc::new)
         };
         let name = op_name(&step.op);
-        body.map_err(|e| match e {
-            BrepError::Kernel(m) => BrepError::Kernel(format!("{name}: {m}")),
-            BrepError::Input(m) => BrepError::Input(format!("{name}: {m}")),
-            BrepError::Lost { index, message } => BrepError::Lost { index, message: format!("{name}: {message}") },
-            other => other,
+        body.map_err(|e| {
+            let kind = match &step.op {
+                BrepOp::Fillet { .. } | BrepOp::Chamfer { .. } => DiagnosticKind::Finish,
+                BrepOp::Shell { .. } | BrepOp::Offset { .. } => DiagnosticKind::Shell,
+                _ => DiagnosticKind::General,
+            };
+            let e = if kind == DiagnosticKind::General { e } else { e.classify(kind) };
+            match e {
+                BrepError::Kernel(m) => BrepError::Kernel(format!("{name}: {m}")),
+                BrepError::Input(m) => BrepError::Input(format!("{name}: {m}")),
+                BrepError::Lost { index, message } => BrepError::Lost { index, message: format!("{name}: {message}") },
+                BrepError::Classified { kind, message } =>
+                    BrepError::Classified { kind, message: format!("{name}: {message}") },
+                other => other,
+            }
         })
     }
 

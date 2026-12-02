@@ -872,6 +872,7 @@ name = "solid-engine"
 version = "0.1.0"
 dependencies = [
  "makepad-civil-time",
+ "makepad-core-util",
  "makepad-cpu-budget",
  "makepad-csg-brep",
  "makepad-csg-brep-model",

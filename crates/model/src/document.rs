@@ -47,6 +47,7 @@ impl CombineMode {
 /// The geometry an item represents.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Kind {
+    Imported(solid_engine::ImportedBody),
     Shape(Shape),
     Sketch(Sketch),
     Plane(ReferencePlane),
@@ -130,14 +131,14 @@ impl Item {
             | Kind::Hole { source, .. }
             | Kind::Pattern { source, .. }
             | Kind::Mirror { source, .. } => (std::slice::from_mut(source), None),
-            Kind::Shape(_) | Kind::Sketch(_) | Kind::Plane(_) => (&mut [], None),
+            Kind::Imported(_) | Kind::Shape(_) | Kind::Sketch(_) | Kind::Plane(_) => (&mut [], None),
         };
         ids.iter_mut().chain(last)
     }
 
     pub(crate) fn input_ids(&self) -> impl Iterator<Item = &ItemId> {
         let (ids, last): (&[ItemId], Option<&ItemId>) = match &self.kind {
-            Kind::Shape(_) | Kind::Sketch(_) | Kind::Plane(_) => (&[], None),
+            Kind::Imported(_) | Kind::Shape(_) | Kind::Sketch(_) | Kind::Plane(_) => (&[], None),
             Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => (std::slice::from_ref(sketch), None),
             Kind::Combine { inputs, .. } | Kind::Loft { sections: inputs } => (inputs, None),
             Kind::Sweep { profile, path } => (std::slice::from_ref(profile), Some(path)),
@@ -245,11 +246,41 @@ fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
     }
 }
 
+#[derive(Default)]
+struct ItemIndex {
+    locations: HashMap<ItemId, usize>,
+    parents: HashMap<ItemId, ItemId>,
+    sketches: Vec<ItemId>,
+    has_planes: bool,
+}
+
+impl ItemIndex {
+    fn new(items: &[Item]) -> Self {
+        let mut index = Self::default();
+        for (slot, item) in items.iter().enumerate() { index.insert(slot, item); }
+        index
+    }
+
+    fn insert(&mut self, slot: usize, item: &Item) {
+        self.locations.insert(item.id, slot);
+        for &child in item.input_ids() {
+            // A model transaction may briefly have two owners before it replaces a stock slot.
+            self.parents.entry(child).or_insert(item.id);
+        }
+        match item.kind {
+            Kind::Sketch(_) => self.sketches.push(item.id),
+            Kind::Plane(_) => self.has_planes = true,
+            _ => {}
+        }
+    }
+}
+
 /// An ordered list of items with undo and redo. Every change goes through a method.
 pub struct Document {
     // Only set on the isolated document used by wrap_body.
     insertion_body: Option<ItemId>,
     pub(crate) items: Vec<Item>,
+    index: ItemIndex,
     next_id: ItemId,
     pub(crate) next_outline_id: OutlineId,
     pub(crate) sketch_ids: HashMap<ItemId, SketchIds>,
@@ -259,6 +290,7 @@ pub struct Document {
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
     pub(crate) open_notes: Vec<String>,
+    pub(crate) unknown_fields: Option<String>,
     /// The items before each undoable step, oldest first.
     undo: VecDeque<HistoryStep>,
     /// The items before each undone step, most recently undone last.
@@ -289,9 +321,10 @@ impl Document {
         let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
+            index: ItemIndex::new(&items),
             insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
             selection: Vec::new(), awaiting_selection: false,
-            open_notes: Vec::new(), revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
+            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
     }
 
@@ -324,14 +357,19 @@ impl Document {
 
     /// Items that no feature uses, in document order.
     pub fn roots(&self) -> Vec<&Item> {
-        let inputs: HashSet<_> = self.items.iter().flat_map(Item::input_ids).copied().collect();
-        self.items.iter().filter(|item| !inputs.contains(&item.id)).collect()
+        self.items.iter().filter(|item| self.parent_of(item.id).is_none()).collect()
     }
 
     /// The feature that directly uses this input, if any.
     pub fn parent_of(&self, id: ItemId) -> Option<ItemId> {
-        self.items.iter().find(|item| item.input_ids().any(|&child| child == id)).map(|item| item.id)
+        self.index.parents.get(&id).copied()
     }
+
+    pub fn sketches(&self) -> impl Iterator<Item = &Item> {
+        self.index.sketches.iter().map(|id| &self.items[self.index.locations[id]])
+    }
+
+    pub fn has_planes(&self) -> bool { self.index.has_planes }
 
     /// The direct inputs of a feature, base first for a combination.
     pub fn inputs_of(&self, id: ItemId) -> Vec<&Item> {
@@ -492,6 +530,7 @@ impl Document {
         for item in order.into_iter().rev() {
             let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));
             let solid = match &item.kind {
+                Kind::Imported(source) => Some(Solid::Imported(source.clone())),
                 Kind::Shape(shape) => Some(shape.to_solid()),
                 Kind::Sketch(_) | Kind::Plane(_) => None,
                 Kind::Extrude { sketch, height, both, draft } => self.sketch_solid(*sketch, |profile, plane| {
@@ -605,6 +644,7 @@ impl Document {
     /// Volume in mm³ from primitive dimensions or straight extrusion area and height.
     pub fn volume_of(&self, id: ItemId) -> Option<f64> {
         match &self.item(id)?.kind {
+            Kind::Imported(source) => Some(source.volume()),
             Kind::Shape(shape) => Some(shape.volume()),
             Kind::Extrude { sketch, height, draft, .. } if *draft == 0. => {
                 let input = self.item(*sketch)?.sketch()?;
@@ -617,7 +657,7 @@ impl Document {
 
     /// The item with this id, if the document has it.
     pub fn item(&self, id: ItemId) -> Option<&Item> {
-        self.items.iter().find(|item| item.id == id)
+        self.index.locations.get(&id).map(|&slot| &self.items[slot])
     }
 
     /// Increases on every change, including undo and redo. No two documents in one run of the
@@ -653,6 +693,24 @@ impl Document {
         self.insert(item)
     }
 
+    /// A new, unsaved native document. The STEP source is in each item, with placement already applied.
+    pub fn from_step(text: &str) -> Result<(Self, Vec<String>), String> {
+        let imported = solid_engine::import_step(text)?;
+        let mut doc = Self::new();
+        for (name, body) in imported.bodies {
+            let id = doc.next_id;
+            let color = doc.next_color();
+            doc.next_id += 1;
+            doc.items.push(Item {
+                id, name, kind: Kind::Imported(body), color,
+                position: [0.; 3], rotation: [0.; 3], density: 1.,
+                visible: true, suppressed: false, pick_names: vec![], plane_link: None,
+            });
+        }
+        doc.structure_changed();
+        Ok((doc, imported.omitted))
+    }
+
     fn next_color(&self) -> [u8; 3] {
         PALETTE[(self.next_id.wrapping_sub(1) % PALETTE.len() as u64) as usize]
     }
@@ -661,6 +719,7 @@ impl Document {
         let id = item.id;
         self.record();
         self.next_id = id.saturating_add(1);
+        self.index.insert(self.items.len(), &item);
         self.items.push(item);
         self.changed();
         id
@@ -708,7 +767,7 @@ impl Document {
             }
             true
         });
-        self.changed();
+        self.structure_changed();
         ids.iter().copied().filter(|id| removed.remove(id)).collect()
     }
 
@@ -752,7 +811,7 @@ impl Document {
                 }
             }
             self.items.extend(copies);
-            self.changed();
+            self.structure_changed();
         }
         new_roots
     }
@@ -803,6 +862,7 @@ impl Document {
                     Kind::Hole { .. } => "Hole",
                     Kind::Pattern { pattern, .. } => pattern.name(),
                     Kind::Mirror { .. } => "Mirror",
+                    Kind::Imported(_) => "Imported solid",
                     Kind::Shape(shape) => shape.kind_name(),
                     Kind::Sketch(_) => "Sketch",
                     Kind::Plane(_) => "Plane",
@@ -894,20 +954,20 @@ impl Document {
         }
     }
 
-    /// Recolours an item. One undo step.
+    /// Sets the density along the part's stock history. One undo step.
     pub fn set_density(&mut self, id: ItemId, density: f64) -> bool {
         if !density.is_finite() || density <= 0.
             || !self.item(id).is_some_and(|i| i.is_body() && i.density != density) {
             return false;
         }
         let mut head = id;
-        while let Some(parent) = self.items.iter().find(|i| i.stock_input() == Some(head)) {
+        while let Some(parent) = self.parent_of(head).and_then(|id| self.item(id)).filter(|i| i.stock_input() == Some(head)) {
             head = parent.id;
         }
         self.record();
         let mut next = Some(head);
         while let Some(id) = next {
-            let item = self.items.iter_mut().find(|i| i.id == id).expect("stock is owned");
+            let item = &mut self.items[self.index.locations[&id]];
             item.density = density;
             next = item.stock_input();
         }
@@ -974,7 +1034,7 @@ impl Document {
         if step.before != step.after { self.selection.clone_from(&step.before); }
         self.awaiting_selection = false;
         self.redo.push(step);
-        self.changed();
+        self.structure_changed();
         true
     }
 
@@ -986,7 +1046,7 @@ impl Document {
         if step.before != step.after { self.selection.clone_from(&step.after); }
         self.awaiting_selection = false;
         self.undo.push_back(step);
-        self.changed();
+        self.structure_changed();
         true
     }
 
@@ -1005,6 +1065,9 @@ impl Document {
         &self.selection
     }
 
+    /// Informational warning about fields a subsequent save will discard.
+    pub fn unknown_fields(&self) -> Option<&str> { self.unknown_fields.as_deref() }
+
     /// Repairs made while opening this document. A successful save acknowledges them.
     pub fn open_notes(&self) -> &[String] {
         &self.open_notes
@@ -1018,20 +1081,28 @@ impl Document {
     /// Notes that the items are now what the file holds.
     pub(crate) fn mark_saved(&mut self) {
         self.open_notes.clear();
+        self.unknown_fields = None;
         self.saved = self.items.clone();
     }
 
     /// Edits the item `id` and records the step, unless the edit leaves it as it was.
     fn change(&mut self, id: ItemId, edit: impl FnOnce(&mut Item)) -> bool {
-        let Some(index) = self.items.iter().position(|item| item.id == id) else { return false };
+        let Some(&index) = self.index.locations.get(&id) else { return false };
         let mut item = self.items[index].clone();
         edit(&mut item);
         if item != self.items[index] {
             self.record();
+            let old = &self.items[index];
+            let structural = std::mem::discriminant(&old.kind) != std::mem::discriminant(&item.kind)
+                || !old.input_ids().eq(item.input_ids());
             self.items[index] = item;
-            let since = self.local_edits.filter(|r| r.0 == id).map_or(self.revision, |r| r.1);
-            self.changed();
-            self.local_edits = Some((id, since));
+            if structural {
+                self.structure_changed();
+            } else {
+                let since = self.local_edits.filter(|r| r.0 == id).map_or(self.revision, |r| r.1);
+                self.changed();
+                self.local_edits = Some((id, since));
+            }
             return true;
         }
         false
@@ -1044,6 +1115,13 @@ impl Document {
             let step = HistoryStep { name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
             if self.groups == 0 { self.step(step); } else { self.group_start = Some(step); }
         }
+    }
+
+    fn reindex(&mut self) { self.index = ItemIndex::new(&self.items); }
+
+    fn structure_changed(&mut self) {
+        self.reindex();
+        self.changed();
     }
 
     /// Call after changing the items.
@@ -1104,6 +1182,7 @@ impl Document {
     /// A rough bounding box in the parent's frame, for placing new shapes beside existing roots.
     fn placed_bounds(&self, item: &Item) -> [[f64; 3]; 2] {
         let bounds = match &item.kind {
+            Kind::Imported(source) => source.bounds(),
             Kind::Sketch(_) | Kind::Plane(_) => [[0.; 3]; 2],
             Kind::Extrude { sketch, height, both, draft } => {
                 let [lo, hi] = self.feature_bounds(*sketch, Some((*height, *both)), None);

@@ -18,10 +18,10 @@ fn the_failed_mirror_passes_its_plate_to_both_rounds_the_bevel_and_the_shell() {
     let history = doc.build_history(13, &mut engine, &|| false).unwrap();
     assert_eq!(history.omitted, [9].into());
     for id in [7, 10, 11, 12, 13] {
-        assert!(history.rows[&id].reason.is_none());
+        assert!(history.rows[&id].reason().is_none());
         assert!(history.rows[&id].mesh.is_some());
     }
-    assert!(history.rows[&9].reason.as_ref().unwrap().contains("copy"));
+    assert!(history.rows[&9].reason().unwrap().contains("copy"));
     assert_eq!(
         (doc.to_json(), doc.revision(), doc.undo_description()),
         before
@@ -65,12 +65,11 @@ fn a_missing_named_rim_and_a_repeat_of_a_failed_seed_each_give_their_own_reason(
         .unwrap();
     assert_eq!(result.omitted, [bevel, pattern, hole].into());
     assert!(result.rows[&pattern]
-        .reason
-        .as_ref()
+        .reason()
         .unwrap()
         .contains("Hole 1 failed"));
     assert_eq!(
-        result.rows[&bevel].reason.as_deref(),
+        result.rows[&bevel].reason(),
         Some("Chamfer 1: the rim of Hole 1 is not there because Hole 1 failed")
     );
     assert_eq!(
@@ -94,8 +93,7 @@ fn a_failed_tool_skips_its_whole_cut_or_union_and_a_missing_base_leaves_its_succ
             .unwrap();
         assert_eq!(result.omitted, [join, failed].into());
         assert!(result.rows[&join]
-            .reason
-            .as_ref()
+            .reason()
             .unwrap()
             .contains("tool Hole 1 failed"));
         assert_eq!(
@@ -235,12 +233,11 @@ fn a_tool_with_no_solid_skips_only_its_combination_and_suppressing_it_skips_the_
         assert!(result.rows[&tool].mesh.is_none());
         assert!(result.rows[&join].waiting_for.is_none());
         assert!(result.rows[&join]
-            .reason
-            .as_ref()
+            .reason()
             .unwrap()
             .contains("its tool Intersect 1 failed"));
         assert_eq!(result.omitted, [join].into());
-        assert!(result.rows[&round].reason.is_none());
+        assert!(result.rows[&round].reason().is_none());
         let volume = result.rows[&round].mesh.as_ref().unwrap().volume;
         doc.set_suppressed(join, true);
         let suppressed = doc.build_history(round, &mut engine, &|| false).unwrap();
@@ -320,7 +317,7 @@ fn history_answers_for_extrusions_on_offset_base_planes() {
         let history = doc.build_history(fillet, &mut MeshEngine::new(), &|| false)
             .expect("a current history request needs a terminal reply");
         assert_eq!(history.omitted, [hole].into());
-        assert!(history.rows[&fillet].reason.is_none());
+        assert!(history.rows[&fillet].reason().is_none());
         assert!((history.rows[&hole].mesh.as_ref().unwrap().volume - 250. * std::f64::consts::PI).abs() < 0.001);
         assert!(history.rows[&fillet].mesh.is_some());
     }
@@ -345,11 +342,11 @@ fn a_lost_mirror_plane_leaves_only_the_body_the_mirror_kept() {
         let later = doc.fillet(mirror, 1., vec![]).unwrap();
         doc.delete_features(&[other]).unwrap();
         let history = doc.build_history(later, &mut engine, &|| false).unwrap();
-        assert!(history.rows[&mirror].reason.as_deref().unwrap().contains("gone"));
+        assert!(history.rows[&mirror].reason().unwrap().contains("gone"));
         if keep {
             assert_eq!(history.rows[&mirror].mesh.as_ref().unwrap().volume, 24000.);
             assert_eq!(history.omitted, [mirror].into());
-            assert!(history.rows[&later].reason.is_none());
+            assert!(history.rows[&later].reason().is_none());
         } else {
             assert!(history.rows[&mirror].mesh.is_none());
             assert_eq!(history.rows[&later].waiting_for, Some(mirror));
@@ -373,7 +370,7 @@ fn a_suppressed_repeat_of_a_failed_hole_is_never_an_export_omission() {
         let result = doc.build_history(repeat, &mut engine, &|| false).unwrap();
         assert_eq!(result.failed_items(&doc).map(|i| i.id).collect::<Vec<_>>(), [hole]);
         assert_eq!(result.omitted, [hole].into());
-        assert!(result.rows[&repeat].reason.is_none());
+        assert!(result.rows[&repeat].reason().is_none());
         assert_eq!(result.rows[&repeat].mesh.as_ref().unwrap().volume, 24000.);
         doc.set_suppressed(repeat, false);
         let active = doc.build_history(repeat, &mut engine, &|| false).unwrap();

@@ -13,6 +13,7 @@ mod history;
 mod dimensions;
 mod disk;
 mod export;
+mod import;
 mod features;
 mod part_sketch;
 mod extrusion_ends;
@@ -105,6 +106,8 @@ script_mod! {
             color_down: #xa9c0dd
         }
     }
+    let FileButton = ToolbarButton{padding: Inset{left: 2 right: 2 top: 2 bottom: 2}}
+    let FileSep = Sep{margin: Inset{left: 1 right: 1}}
     let ModeButton = ToolbarButton{
         animator +: {
             open: {
@@ -138,22 +141,24 @@ script_mod! {
                 body +: {
                     flow: Down
                     Toolbar{
-                        spacing: 1
-                        new_doc := ToolbarButton{text: "New" draw_icon.svg: crate_resource("self:resources/icons/file.new.svg")}
-                        open_doc := ToolbarButton{text: "Open" draw_icon.svg: crate_resource("self:resources/icons/file.open.svg")}
-                        save_doc := ToolbarButton{text: "Save" draw_icon.svg: crate_resource("self:resources/icons/file.save.svg")}
-                        save_as := ToolbarButton{text: "Save As" draw_icon.svg: crate_resource("self:resources/icons/file.save_as.svg")}
-                        export_stl := ToolbarButton{text: "Export STL" draw_icon.svg: crate_resource("self:resources/icons/file.export_stl.svg")}
-                        export_step := ToolbarButton{text: "Export STEP" draw_icon.svg: crate_resource("self:resources/icons/file.export_step.svg")}
-                        Sep{}
+                        spacing: 0
+                        padding: Inset{left: 4 right: 4 top: 2 bottom: 2}
+                        new_doc := FileButton{text: "New" draw_icon.svg: crate_resource("self:resources/icons/file.new.svg")}
+                        open_doc := FileButton{text: "Open" draw_icon.svg: crate_resource("self:resources/icons/file.open.svg")}
+                        import_step := FileButton{text: "Import STEP" draw_icon.svg: crate_resource("self:resources/icons/file.import_step.svg")}
+                        save_doc := FileButton{text: "Save" draw_icon.svg: crate_resource("self:resources/icons/file.save.svg")}
+                        save_as := FileButton{text: "Save As" draw_icon.svg: crate_resource("self:resources/icons/file.save_as.svg")}
+                        export_stl := FileButton{text: "Export STL" draw_icon.svg: crate_resource("self:resources/icons/file.export_stl.svg")}
+                        export_step := FileButton{text: "Export STEP" draw_icon.svg: crate_resource("self:resources/icons/file.export_step.svg")}
+                        FileSep{}
                         undo := ToolbarButton{text: "Undo" draw_icon.svg: crate_resource("self:resources/icons/edit.undo.svg")}
                         redo := ToolbarButton{text: "Redo" draw_icon.svg: crate_resource("self:resources/icons/edit.redo.svg")}
-                        Sep{}
+                        FileSep{}
                         tool_select := ModeButton{text: "Select" draw_icon.svg: crate_resource("self:resources/icons/tool.select.svg")}
                         tool_move := ModeButton{text: "Move" draw_icon.svg: crate_resource("self:resources/icons/tool.move.svg")}
                         tool_rotate := ModeButton{text: "Rotate" draw_icon.svg: crate_resource("self:resources/icons/tool.rotate.svg")}
                         tool_measure := ModeButton{text: "Measure" draw_icon.svg: crate_resource("self:resources/icons/tool.measure.svg")}
-                        Sep{}
+                        FileSep{}
                         duplicate := ToolbarButton{text: "Duplicate" draw_icon.svg: crate_resource("self:resources/icons/edit.duplicate.svg")}
                         delete := ToolbarButton{text: "Delete" draw_icon.svg: crate_resource("self:resources/icons/edit.delete.svg")}
                         Filler{}
@@ -409,13 +414,14 @@ struct DragStart {
 /// A file dialog that is open, and what its answer is for.
 enum Asked {
     Open(u64),
+    Import(u64),
     OpenSelected(PathBuf),
     Save,
     Export(export::EncodedExport),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Discard { New, Open, Close, Quit }
+enum Discard { New, Open, Import, Close, Quit }
 
 /// User intent at the boundary shared by raw input, semantic actions and commands.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -473,6 +479,7 @@ enum Command {
 }
 
 enum FileResult {
+    Imported(Document, Vec<String>),
     Opened(Document, solid_model::FileVersion, Arc<disk::OpenDocument>),
     OpenElsewhere,
     Saved(u64, Option<String>, solid_model::FileVersion, Arc<disk::OpenDocument>),
@@ -487,11 +494,11 @@ struct PendingFile {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum FileOperation { Save, Open }
+enum FileOperation { Save, Open, Import }
 
 impl FileOperation {
     fn message(self) -> &'static str {
-        match self { Self::Save => "Saving ...", Self::Open => "Opening ..." }
+        match self { Self::Save => "Saving ...", Self::Open => "Opening ...", Self::Import => "Importing STEP ..." }
     }
 }
 
@@ -550,7 +557,7 @@ struct State {
     sketch_pick_target: Option<ItemId>,
     edge_hole: Option<finish::EdgeHole>,
     sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
-    failures: HashMap<ItemId, String>,
+    failures: HashMap<ItemId, solid_engine::BuildError>,
     bodies: HashMap<ItemId, BuiltBody>,
     /// Added or duplicated items awaiting their first build and visibility check.
     added: Vec<ItemId>,
@@ -927,6 +934,10 @@ pub struct App {
     #[rust]
     displayed_revision: u64,
     #[rust]
+    build_view: (Option<ItemId>, Vec<ItemId>),
+    #[rust]
+    sketch_selection: Vec<ItemId>,
+    #[rust]
     edit_status: Option<EditStatus>,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
@@ -1228,8 +1239,15 @@ fn commit_field(doc: &mut Document, id: ItemId, field: Field, shown: &str, text:
 
 fn display_worker() -> DisplayWorker { DisplayWorker::new(SignalToUI::set_ui_signal) }
 
-fn build_worker() -> Worker {
+fn build_worker() -> std::io::Result<Worker> {
     Worker::new(Box::new(MeshEngine::for_command()), Box::new(SignalToUI::set_ui_signal))
+}
+
+fn ensure_build_worker(worker: &mut Option<Worker>) -> Result<(), String> {
+    if worker.is_none() {
+        *worker = Some(build_worker().map_err(|error| format!("The engine worker could not start: {error}"))?);
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -1341,17 +1359,27 @@ impl App {
         self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
     }
 
-    /// Called after every change of the document, the selection or the tool.
+    /// Refresh after an edit, a selection change or a change of tool.
     fn document_changed(&mut self, cx: &mut Cx) {
+        self.refresh_document(cx, false);
+    }
+
+    fn refresh_document(&mut self, cx: &mut Cx, recovered_inputs: bool) {
         if let Some(previous) = self.s.take_stale_measurement() {
             if self.ui.label(cx, ids!(status)).text() == previous.status() {
                 self.status(cx, &self.s.measurement.status());
             }
         }
+        let edited = self.displayed_revision != self.s.doc.revision();
         self.displayed_revision = self.s.doc.revision();
+        let previous_root_revision = self.s.root_builds.revision;
         let s = &mut self.s;
         s.added.retain(|id| s.doc.parent_of(*id).is_none() && s.doc.item(*id).is_some_and(|i| i.visible));
         s.retain_visible_selection();
+        let build_view = (s.rollback, s.repair_inputs());
+        let view_changed = self.build_view != build_view;
+        self.build_view = build_view;
+        let plan = edited || view_changed || recovered_inputs;
         let notice = s.rollback_notice();
         let banner = self.ui.label(cx, ids!(rollback_status));
         if let Some(anchor) = s.rollback.and_then(|id| s.doc.item(id)) {
@@ -1369,15 +1397,18 @@ impl App {
             }
         }
         s.sync_build_drag();
-        if let Some(mut job) = s.next_job() {
+        if let Some(mut job) = plan.then(|| s.next_job()).flatten() {
             // Successful modifier validation already supplied the new root's mesh.
-            job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current && (b.mesh.named_root == Some(*id) || s.root_builds.finalized.contains(id))));
+            job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current
+                && (s.root_builds.finalized.contains(id)
+                    || b.mesh.named_root == Some(*id) && !s.root_builds.pending.contains(id))));
             if let Some(worker) = &s.worker {
                 s.root_builds.mark_pending(&job, worker.refines());
                 worker.submit_with_previous(job, |id| s.bodies.get(&id).map(|body| body.mesh.as_ref()));
             }
         }
-        if let Some(mut job) = s.nested_job() {
+        let nested = if plan { s.nested_job() } else { s.selected_nested_job() };
+        if let Some(mut job) = nested {
             job.bodies.retain(|(id, _)| !s.nested_builds.finalized.contains(id));
             if !job.bodies.is_empty() || s.nested_worker.is_some() {
                 let dragging = !s.accepts_commands();
@@ -1387,35 +1418,62 @@ impl App {
                 worker.submit(job);
             }
         }
-        s.request_failed_previews();
+        let repair_error = if plan { s.request_failed_previews().err() } else { None };
+        let modifier_pending = s.pending_modifier.is_some() || s.pending_pattern.is_some();
         if s.pending_modifier.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_modifier = None;
-        }
-        if s.pending_sections.as_ref().is_some_and(|pending| !pending.current(s)) {
-            s.pending_sections = None;
         }
         if s.pending_pattern.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_pattern = None;
         }
+        if modifier_pending && s.pending_modifier.is_none() && s.pending_pattern.is_none() {
+            if let Some(worker) = &s.modifier_worker { worker.cancel(); }
+        }
+        if s.pending_sections.as_ref().is_some_and(|pending| !pending.current(s)) {
+            s.pending_sections = None;
+            if let Some(worker) = &s.section_worker { worker.cancel(); }
+        }
         if s.pending_revolve.is_some_and(|(rev, sk)| rev != s.doc.revision() || s.selection != [sk] || s.editor.is_some()) {
             s.pending_revolve = None;
+            if let Some(worker) = &s.revolve_worker { worker.cancel(); }
         }
         if s.pending_extrusion.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_extrusion = None;
+            if let Some(worker) = &s.extrusion_worker { worker.cancel(); }
         }
-        self.show_scene(cx);
-        self.refresh_sketches(cx);
-        self.refresh_panels(cx);
+        let sketch_selection: Vec<_> = s.selection.iter().filter_map(|&id| s.doc.item(id))
+            .filter(|item| features::sketch(&s.doc, item.id).is_some()
+                || s.doc.inputs_of(item.id).iter().any(|input| features::sketch(&s.doc, input.id).is_some()))
+            .map(|item| item.id).collect();
+        let sketch_changed = self.sketch_selection != sketch_selection;
+        self.sketch_selection = sketch_selection;
+        if self.s.root_builds.revision != previous_root_revision { self.cancel_replacements(cx); }
+        if plan { self.show_scene(cx); } else { self.refresh_scene_selection(cx); }
+        let editor_changed = self.s.editor.is_some() || self.sketch_frame.is_some();
+        if plan || sketch_changed || editor_changed { self.refresh_sketches(cx); }
+        if plan {
+            self.refresh_panels(cx);
+        } else {
+            self.refresh_selection_panels(cx);
+            if editor_changed { self.refresh_title(cx); }
+        }
+        if let Some(error) = repair_error { self.show_status(cx, &error); }
     }
 
     /// Only visible roots with a preview can be drawn or picked.
     fn show_scene(&mut self, cx: &mut Cx) {
+        if let Some(scene) = self.s.scene_to_publish() {
+            self.ui.solid_viewport(cx, ids!(viewport)).set_scene(cx, scene);
+        }
+        self.refresh_scene_selection(cx);
+    }
+
+    fn refresh_scene_selection(&mut self, cx: &mut Cx) {
         if self.s.editor.is_some() {
             self.s.section.picking_face = false;
         }
         let s = &self.s;
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
-        if let Some(scene) = s.scene_to_publish() { viewport.set_scene(cx, scene); }
         self.sync_view_settings(cx);
         let (selected, marked) = s.view_selection();
         viewport.set_selection(cx, &selected);
@@ -1428,7 +1486,7 @@ impl App {
         viewport.set_part_picking(cx, s.part_picking() && !s.waiting_for_repair_input());
         viewport.set_surface_picking(cx, s.measuring());
         viewport.set_picked_parts(cx, s.picks.iter().map(|p| (p.body, p.part)).collect());
-        if s.editor.is_none() && s.doc.items().iter().any(|i| i.reference_plane().is_some()) {
+        if s.editor.is_none() && s.doc.has_planes() {
             self.refresh_measure_overlay(cx);
         }
     }
@@ -1602,7 +1660,7 @@ impl App {
                 scene_changed = true;
             }
         }
-        if scene_changed { self.s.request_failed_previews(); }
+        if scene_changed { failures.extend(self.s.request_failed_previews().err()); }
         if let Some(built) = self.s.failed_worker.as_ref().and_then(Worker::poll) {
             if built.revision == self.s.root_builds.revision {
                 for (root, result) in built.bodies {
@@ -1648,7 +1706,8 @@ impl App {
         }
         if scene_changed { self.queue_missing_hole_fields(cx); }
         let hole_fields = self.take_hole_fields();
-        if let Some((id, Some(face))) = hole_fields {
+        let hole_worker_stopped = matches!(&hole_fields, Some((_, Err(_))));
+        if let Some((id, Ok(Some(face)))) = hole_fields {
             let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
             let uv = self.s.hole_draft.filter(|(hole,rev,_)| *hole == id && *rev == self.s.doc.revision()).map_or_else(||self.s.doc.hole_edge_distances(id).unwrap_or_else(||face.coordinates(at)), |(_,_,uv)| uv);
             for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
@@ -1658,15 +1717,29 @@ impl App {
             self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.doc.hole_edge_distances(id).is_none());
             self.s.shown_hole_face = Some(face);
             self.finish_hole_notice(cx);
-        } else if let Some((id, None)) = hole_fields {
+        } else if let Some((id, Ok(None))) = hole_fields {
             if self.hole_creation_notice == Some((id, self.s.doc.revision())) {
                 self.hole_status_ready(cx, format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
             }
+        } else if let Some((id, Err(_))) = hole_fields {
+            let name = &self.s.doc.item(id).unwrap().name;
+            let coordinates = "Face coordinates unavailable: the geometry worker stopped";
+            if self.hole_creation_notice == Some((id, self.s.doc.revision())) {
+                self.hole_creation_notice = None;
+                failures.push(format!("{name} created. {coordinates}"));
+            } else {
+                failures.push(format!("{name}: {coordinates}"));
+            }
+        }
+        if self.ui.solid_viewport(cx, ids!(viewport)).take_geometry_worker_failure() {
+            let reason = "The section and geometry worker stopped";
+            changed |= self.fail_unprepared_replacements(reason);
+            if !hole_worker_stopped { failures.push(reason.into()); }
         }
         if let Some(summary) = self.s.build_failure_status(build_errors) { failures.insert(0, summary); }
         if changed && (restored_support || self.s.repair_view != self.s.selected_repair() ||
             (!failures.is_empty() && self.s.doc.items().len() > combine::EAGER_DEPTH)) {
-            self.document_changed(cx);
+            self.refresh_document(cx, restored_support || (!failures.is_empty() && self.s.doc.items().len() > combine::EAGER_DEPTH));
         }
         if changed {
             if let Some(prior) = prior_measure.filter(|_| scene_changed) {
@@ -1745,7 +1818,14 @@ impl App {
     }
 
     fn refresh_panels(&mut self, cx: &mut Cx) {
+        self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
+        self.refresh_selection_panels(cx);
+        self.refresh_title(cx);
+    }
+
+    fn refresh_selection_panels(&mut self, cx: &mut Cx) {
         let s = &self.s;
+        self.ui.object_list(cx, ids!(object_list)).set_selection(cx, &s.selection);
         let sketching = s.editor.is_some();
         self.ui.view(cx, ids!(feature_bar)).set_visible(cx, !sketching);
         self.ui.view(cx, ids!(operation_bar)).set_visible(cx, !sketching);
@@ -1754,9 +1834,6 @@ impl App {
         self.ui.view(cx, ids!(relation_bar)).set_visible(cx, sketching);
         self.ui.view(cx,ids!(part_sketch_bar)).set_visible(cx, s.editor.as_ref().is_some_and(|e|e.on_picked_face || s.doc.sketch_attachment(e.id).is_some()));
         self.refresh_part_ready(cx);
-        // The object list.
-        self.ui.object_list(cx, ids!(object_list)).set_rows(cx, s.tree_rows());
-
         // The properties of a single selected item.
         let single = if s.selection.len() == 1 && s.pending_feature_name().is_none() {
             s.doc.item(s.selection[0]).filter(|i| !s.rolled_rows().contains(&i.id)).cloned()
@@ -1892,8 +1969,6 @@ impl App {
         }
         self.finish_hole_notice(cx);
         self.refresh_measure(cx);
-
-        self.refresh_title(cx);
         self.ui.redraw(cx);
     }
 
@@ -1917,33 +1992,21 @@ impl App {
 
     /// Refresh both read-only measurements from the current selection and build.
     fn refresh_measure(&mut self, cx: &mut Cx) {
-        let (text, mass, body_mass) = match self.s.props_item.and_then(|id| self.s.doc.item(id)) {
-            Some(item) => (self.s.measure(item), self.s.mass_note(item), self.s.body_mass(item)),
-            None => (String::new(), None, None),
-        };
+        let (readout, mass, body_mass) = self.s.props_item.and_then(|id| self.s.doc.item(id))
+            .map(|item| (self.s.measure_readout(item), self.s.mass_note(item), self.s.body_mass(item)))
+            .unwrap_or_default();
         let recovered = self.s.props_item.and_then(|id| self.s.history.row(id))
             .is_some_and(|row| row.mesh.is_some());
-        let status_only = matches!(text.as_str(), "building" | "updating..." | "checking exact geometry again" | history::ROLLED_MEASURE)
-            || !recovered && self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
-        let (numbers, state) = if status_only { (text.as_str(), text.as_str()) }
-        else if let Some((numbers,reason)) = text.strip_suffix(')').and_then(|s| s.rsplit_once(" ("))
-            .filter(|(_,s)| s.starts_with("approximate: ")) {
-            (numbers, reason)
-        } else if let Some(numbers) = text.strip_suffix(" (checking exact geometry again)") {
-            (numbers, "(checking exact geometry again)")
-        } else {
-            text.strip_suffix(" (checking exact geometry)")
-                .map_or((text.as_str(), ""), |numbers| (numbers, "(checking exact geometry)"))
-        };
         let failed = !recovered && self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
         for slot in [ids!(size_note_slot),ids!(mass_note_slot)] {
             self.ui.widget(cx,slot).set_visible(cx,!failed);
         }
         let sizes = self.ui.widget(cx, ids!(measure));
-        sizes.set_text(cx, numbers);
-        sizes.set_visible(cx, !status_only);
+        let state = readout.state_text();
+        sizes.set_text(cx, readout.numbers.as_deref().unwrap_or(&state));
+        sizes.set_visible(cx, readout.numbers.is_some() || matches!(readout.state, combine::MeasureState::Ready));
         self.ui.label(cx, ids!(build_state)).set_text(cx, self.s.props_item.and_then(|id| self.s.history.row(id))
-            .and_then(|row| row.reason.as_deref()).unwrap_or(state));
+            .and_then(solid_model::HistoryRow::reason).unwrap_or(&state));
         self.ui.label(cx, ids!(body_mass)).set_text(cx, body_mass.as_deref().unwrap_or_default());
         let note = self.ui.widget(cx, ids!(mass_note));
         note.set_text(cx, mass.as_deref().unwrap_or_default());
@@ -2192,6 +2255,10 @@ impl App {
     }
 
     fn read_document(&mut self, cx: &mut Cx, path: PathBuf, allow_new: bool, anyway: bool) {
+        if import::is_step(&path) {
+            self.import_from(cx, path);
+            return;
+        }
         let current = self.s.open_document.clone();
         self.start_file(cx, path, FileOperation::Open, move |path| {
             if allow_new && !path.exists() { return Ok(FileResult::NewPath); }
@@ -2269,6 +2336,7 @@ impl App {
                 self.s.path = Some(path);
                 self.status(cx, "Ready");
             }
+            Ok(FileResult::Imported(doc, omitted)) => self.finish_import(cx, doc, path, omitted),
             Ok(FileResult::OpenElsewhere) => {
                 if self.s.doc.items().is_empty() { self.refresh_panels(cx); }
                 let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
@@ -2290,7 +2358,7 @@ impl App {
                 self.s.doc = doc;
                 self.s.selection.clear();
                 let mut message = format!("Opened {}", path.file_name().unwrap_or(path.as_os_str()).to_string_lossy());
-                for note in self.s.doc.open_notes() {
+                for note in self.s.doc.unknown_fields().into_iter().chain(self.s.doc.open_notes().iter().map(String::as_str)) {
                     message.push_str(". ");
                     message.push_str(note);
                 }
@@ -2357,7 +2425,7 @@ impl App {
         use Interaction::*;
         let target = |activates, hit: &dyn Fn(WidgetRef) -> bool| {
             [(ids!(viewport), Canvas), (ids!(section_on_face), FaceButton),
-             (ids!(new_doc), Request(Discard::New)), (ids!(open_doc), Request(Discard::Open))]
+             (ids!(new_doc), Request(Discard::New)), (ids!(open_doc), Request(Discard::Open)), (ids!(import_step), Request(Discard::Import))]
                 .into_iter().find_map(|(id, input)| hit(self.ui.widget(cx, id)).then_some(input))
                 .filter(|input| activates || !matches!(input, Request(_))).unwrap_or(Command)
         };
@@ -2410,6 +2478,7 @@ impl App {
                 let what = match kind {
                     Discard::New => "Click New",
                     Discard::Open => "Click Open",
+                    Discard::Import => "Click Import STEP",
                     Discard::Close | Discard::Quit => "Close",
                 };
                 self.status(cx, &format!("This document has unsaved changes. {what} again to discard them"));
@@ -2443,8 +2512,13 @@ impl App {
                     self.s.pending_pattern = None;
                     match self.s.modifier_job(tool) {
                         Ok(job) => {
-                            self.s.modifier_worker.get_or_insert_with(build_worker).submit(job);
-                            format!("Building {tool:?}")
+                            match ensure_build_worker(&mut self.s.modifier_worker) {
+                                Ok(()) => {
+                                    self.s.modifier_worker.as_ref().unwrap().submit(job);
+                                    format!("Building {tool:?}")
+                                }
+                                Err(reason) => { self.s.pending_modifier = None; reason }
+                            }
                         }
                         Err(reason) => reason,
                     }
@@ -2462,6 +2536,10 @@ impl App {
             Command::Discard(Discard::Open) => match self.s.asked.take() {
                 Some(Asked::OpenSelected(path)) => self.open_from(cx, path),
                 _ => self.ask_open(cx),
+            },
+            Command::Discard(Discard::Import) => match self.s.asked.take() {
+                Some(Asked::OpenSelected(path)) => self.import_from(cx, path),
+                _=>self.ask_import(cx),
             },
             Command::Discard(Discard::Close | Discard::Quit) => {}
             Command::Save => self.save(cx),
@@ -2508,8 +2586,13 @@ impl App {
                 self.s.pending_pattern = None;
                 let result = match self.s.repick_job() {
                     Ok(job) => {
-                        self.s.modifier_worker.get_or_insert_with(build_worker).submit(job);
-                        "Checking replacement pick".into()
+                        match ensure_build_worker(&mut self.s.modifier_worker) {
+                            Ok(()) => {
+                                self.s.modifier_worker.as_ref().unwrap().submit(job);
+                                "Checking replacement pick".into()
+                            }
+                            Err(reason) => { self.s.pending_modifier = None; reason }
+                        }
                     }
                     Err(reason) => reason,
                 };
@@ -2706,6 +2789,7 @@ impl MatchEvent for App {
             (ids!(revolve), Command::Sketch(SketchCommand::Feature(Feature::Revolve))),
             (ids!(new_doc), Command::Discard(Discard::New)),
             (ids!(open_doc), Command::Discard(Discard::Open)),
+            (ids!(import_step), Command::Discard(Discard::Import)),
             (ids!(save_doc), Command::Save),
             (ids!(save_as), Command::SaveAs),
             (ids!(export_stl), Command::ExportStl),
@@ -2980,27 +3064,29 @@ impl MatchEvent for App {
                 continue;
             };
             if !matches!((answer, &self.s.asked),
-                (FileDialogAction::FileSelected { .. } | FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) |
+                (FileDialogAction::FileSelected { .. } | FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_) | Asked::Import(_))) |
                 (FileDialogAction::SaveFileSelected { .. } | FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save | Asked::Export(_)))) {
                 continue;
             }
             if self.s.begin_interaction(Interaction::Command) { self.sync_section(cx); }
             let asked = self.s.asked.take();
+            let kind = if matches!(asked, Some(Asked::Import(_))) { Discard::Import } else { Discard::Open };
             match (answer, asked) {
-                (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open(approved_revision))) => {
+                (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open(approved_revision) | Asked::Import(approved_revision))) => {
                     if let Some(path) = paths.first() {
-                        let open = Command::Discard(Discard::Open);
+                        let open = Command::Discard(kind);
                         if self.commit_reply_field(cx) == Some(false) {
                             self.waiting_for_field = Some((open, self.s.doc.revision(), self.s.selection.clone()));
                         } else {
                             // The chooser was opened for this revision. A newer edit needs
                             // its own confirmation, with the selected file kept for that click.
-                            self.s.confirm_discard = (self.s.doc.revision() == approved_revision).then_some(Discard::Open);
+                            self.s.confirm_discard = (self.s.doc.revision() == approved_revision).then_some(kind);
                             self.s.asked = Some(Asked::OpenSelected(path.clone()));
                             self.execute_command(cx, open);
                         }
                     }
                 }
+                (FileDialogAction::FileCancelled { .. }, Some(Asked::Import(_))) => self.status(cx, "STEP import cancelled"),
                 (FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) => self.status(cx, "Open cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => self.status(cx, "Save cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(file))) => self.status(cx, &format!("{} export cancelled",file.format.label())),
@@ -3779,7 +3865,7 @@ mod tests {
             names
         };
         assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
-            "New", "Open", "Save", "Save As", "Export STL", "Export STEP", "Undo", "Redo",
+            "New", "Open", "Import STEP", "Save", "Save As", "Export STL", "Export STEP", "Undo", "Redo",
             "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Perspective", "Section",
             "Shaded Edges", "Shaded", "Wireframe",
         ]);
@@ -3979,7 +4065,7 @@ mod tests {
     #[test]
     fn a_reused_body_id_cannot_accept_an_older_jobs_result() {
         let s = State { root_builds: combine::BuildList { revision: 7, ..Default::default() }, ..State::default() };
-        let finished = |revision| solid_engine::Built { revision, bodies: vec![(1, Err(solid_engine::BuildError { message: "bad body".into() }))] };
+        let finished = |revision| solid_engine::Built { revision, bodies: vec![(1, Err(solid_engine::BuildError::new("bad body")))] };
         assert!(s.current_result(finished(6)).is_none());
         assert_eq!(s.current_result(finished(7)).unwrap().bodies[0].0, 1);
     }

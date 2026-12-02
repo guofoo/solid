@@ -159,7 +159,7 @@ pub(super) fn read(
         .iter()
         .enumerate().map(|(i,v)| {
             let arity=if i>0 && matches!(kind,Kind::Sketch(_)|Kind::Hole{..}){2}else{arity};
-            if let Value::Null = v {
+            if v.is_null() {
                 return Ok(None);
             }
             let Some(Value::Arr(faces)) = v.get("faces") else {
@@ -223,8 +223,8 @@ pub(super) fn read(
                 name.curve_labels = a
                     .iter()
                     .map(|v| match v {
-                        Value::Null => Ok(None),
-                        Value::Str(s) => Ok(Some(s.clone())),
+                        v if v.is_null() => Ok(None),
+                        v if v.as_str().is_some() => Ok(v.as_str().map(str::to_owned)),
                         _ => Err(bad()),
                     })
                     .collect::<Result<_, _>>()?;

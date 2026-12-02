@@ -41,6 +41,8 @@ B-rep and writes AP214 shared edges, trimmed faces and material shells in millim
 Only complete roots enter the file. The window and CLI share Save's atomic publisher.
 The independent Part 21 reader and face integration live in `crates/engine/tests/step_readback/`.
 
+**STEP import.** The file worker calls `Document::from_step`. The engine follows Part 21 identities, units and rigid placements, checks the edge uses and integrates the oriented face bounds before comparing volume and area with the kernel. Each imported item persists one self-contained millimetre STEP solid. Its immutable source and item identity key a generator on the exact worker. Named face roles follow the stored face order, so existing pick and feature recipes work after reopening. The preview and measurements live in memory.
+
 An inward Shell offsets the evaluated body. Each opening resolves to a unique outermost flat face
 on that input. Plane intersections give flat stock mitred corners; round stock keeps curved
 offset surfaces. The facade checks closure, offset crossings and mass before publishing.
@@ -187,13 +189,17 @@ own shared lock. Save keeps the path reservation across atomic replacement.
 
 ## Threads
 
-- Bodies are built on workers, never on the UI thread; the viewport shows the last good
-  result until the new one arrives.
-- Two things still run on the UI thread and grow with the document: solving a sketch, and
-  preparing every part's recipe on any change, a change of selection included (36 ms among
-  4,000 boxes). Both are known problems from the audit of 2026-12-02.
-- A newer edit cancels a display build that is still running, at its next checkpoint. A
-  command's own build that has been superseded can run to its end; its result is not used.
+- Bodies are built on workers, and the viewport shows the last good result until the new
+  one arrives. A row or tool change refreshes selection and properties. Inspecting an
+  uncached input, repairing a feature or rolling back can request geometry.
+- Solving sketches and planning the document's recipes after an edit still run on the
+  UI thread. Ordinary selection leaves those recipes alone.
+- A newer edit or an invalidated command cancels the superseded build at its next
+  checkpoint. The section worker keeps one waiting offset and the newest waiting
+  replacement per body. Replacement can reuse packed mesh buffers when picks,
+  measurement, placement or section change. The last cut stays visible between replies.
+- Worker startup failures and disconnected geometry jobs reach the status bar. Build
+  state and qualified failures travel as data to the panel and STEP export.
 
 ## Viewport
 
