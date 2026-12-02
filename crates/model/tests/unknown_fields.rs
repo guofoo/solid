@@ -68,3 +68,34 @@ fn archive_alone_is_quiet_and_field_examples_are_bounded() {
         "{msg}"
     );
 }
+
+#[test]
+fn an_old_extrusions_zero_draft_is_known_and_survives_save() {
+    let mut doc = Document::new();
+    let sketch = doc.add_sketch(solid_engine::Plane::Xy);
+    doc.sketch_add(
+        sketch,
+        solid_engine::Outline::Circle {
+            center: [0.; 2],
+            radius: 4.,
+        },
+    )
+    .unwrap();
+    doc.extrude(sketch, 10.).unwrap();
+    let saved = doc.to_json().replace("\"version\": 10", "\"version\": 8");
+    assert!(saved.contains("\"version\": 8") && saved.contains("\"draft\": 0.0"));
+    let restored = Document::from_json(&saved).unwrap();
+    assert_eq!(restored.unknown_fields(), None);
+    assert!(restored.to_json().contains("\"draft\": 0.0"));
+
+    // The old version cannot express a nonzero draft. Warn when it would actually be lost.
+    let incompatible = saved.replace("\"draft\": 0.0", "\"draft\": 5.0, \"shop_note\": 1");
+    let restored = Document::from_json(&incompatible).unwrap();
+    let warning = restored.unknown_fields().unwrap();
+    assert!(
+        warning.contains("2 unrecognised fields")
+            && warning.contains("draft")
+            && warning.contains("shop_note"),
+        "{warning}"
+    );
+}

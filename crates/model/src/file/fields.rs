@@ -26,8 +26,15 @@ impl From<Json> for Value {
 
 impl Value {
     pub fn get(&self, name: &str) -> Option<&Self> {
+        self.get_if(name, |_| true)
+    }
+    /// An earlier format may represent the modern default but no other value.
+    pub fn get_if(&self, name: &str, recognized: impl FnOnce(&Self) -> bool) -> Option<&Self> {
         let Self::Obj(fields) = self else { return None };
         let (_, seen, v) = fields.iter().find(|(key, _, _)| key == name)?;
+        if !recognized(v) {
+            return None;
+        }
         seen.set(true);
         Some(v)
     }
