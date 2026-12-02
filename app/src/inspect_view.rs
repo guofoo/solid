@@ -17,6 +17,7 @@ pub(super) struct SectionSettings {
     enabled: bool,
     plane: Plane3,
     face_normal: Option<V3>,
+    reference_name: Option<String>,
     offset: f64,
     drag_start: f64,
     flipped: bool,
@@ -30,6 +31,7 @@ impl Default for SectionSettings {
             enabled: false,
             plane: Plane3::Xy,
             face_normal: None,
+            reference_name: None,
             offset: 0.,
             drag_start: 0.,
             flipped: false,
@@ -75,6 +77,7 @@ impl State {
             .and_then(|face| measurement::PlaneAt::from_face(&matrix, face))
             .ok_or("Section needs a flat face")?;
         self.section.face_normal = Some(face.normal);
+        self.section.reference_name = None;
         self.section.offset = dot(face.normal, face.point);
         self.section.flipped = false;
         Ok(())
@@ -98,7 +101,9 @@ impl SectionSettings {
     fn field_text(&self, field: SectionField) -> String {
         match field {
             SectionField::Plane => {
-                if self.face_normal.is_some() { "Face".into() } else { patterns::plane_name(self.plane).into() }
+                self.reference_name.clone().unwrap_or_else(|| {
+                    if self.face_normal.is_some() { "Face".into() } else { patterns::plane_name(self.plane).into() }
+                })
             }
             SectionField::Offset => show_number(self.offset),
         }
@@ -110,6 +115,7 @@ impl SectionSettings {
                 self.plane = patterns::read_plane(text.trim())
                     .ok_or("Section Plane must be Front, Top or Right")?;
                 self.face_normal = None;
+                self.reference_name = None;
                 format!("Section Plane {}", self.field_text(field))
             }
             SectionField::Offset => {
@@ -254,6 +260,22 @@ impl App {
         self.status(cx, "Section face pick cancelled");
     }
 
+    pub(super) fn choose_section_reference(&mut self, cx: &mut Cx, id: ItemId) {
+        let Some(frame) = self.s.plane_frame(id) else {
+            self.status(cx, "Wait for the plane, or repair it with Use Pick");
+            return;
+        };
+        let (_, _, normal) = frame.axes();
+        self.s.section.face_normal = Some(normal);
+        self.s.section.reference_name = Some(self.s.doc.item(id).unwrap().name.clone());
+        self.s.section.offset = dot(normal, frame.position);
+        self.s.section.flipped = false;
+        self.s.end_section_face();
+        self.sync_section(cx);
+        self.sync_section_fields(cx);
+        self.status(cx, &format!("Section on {}", self.s.doc.item(id).unwrap().name));
+    }
+
     pub(super) fn choose_section_face(&mut self, cx: &mut Cx, hit: Option<(ItemId, Part)>) {
         let result = hit.ok_or(PICK_SECTION_FACE)
             .and_then(|(body, part)| self.s.section_on_face(body, part));
@@ -321,6 +343,8 @@ impl App {
                 self.status(cx, "Finish the sketch first");
             } else if self.s.section.picking_face {
                 self.cancel_section_face(cx);
+            } else if let Some(plane) = self.s.selected_plane() {
+                self.choose_section_reference(cx, plane);
             } else {
                 self.s.section.picking_face = true;
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);

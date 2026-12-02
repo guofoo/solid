@@ -336,6 +336,63 @@ impl Mesh {
 }
 
 impl Bindings {
+    fn resolve_face(
+        &mut self, on: &crate::OnFace, hints: &[Hint],
+        build: &mut impl FnMut(&Solid, bool) -> Result<Option<Arc<Mesh>>, BuildError>,
+    ) -> Result<(crate::SketchFrame, Arc<Solid>), BuildError> {
+        let key = Arc::as_ptr(&on.source.recipe) as usize;
+        let source = if let Some((_, prepared)) = self.sources.get(&key) {
+            prepared.clone()
+        } else {
+            let mut input = (*on.source.recipe).clone();
+            self.prepare(&mut input, hints, build)?;
+            let prepared = Arc::new(input);
+            self.sources.insert(key, (on.source.recipe.clone(), prepared.clone()));
+            prepared
+        };
+        let prior = hints.iter().chain(&self.hints).find(|h| {
+            h.item == on.id
+                && h.source == source
+                && h.names.first().and_then(Option::as_ref) == Some(&on.name)
+                && h.plane
+                    .is_some_and(|(grid, frame)| grid == on.grid && frame.plane == on.plane)
+        });
+        let frame = if let Some((_, frame)) = prior.and_then(|h| h.plane) {
+            frame
+        } else {
+            let mesh = build(&source, true)?.ok_or_else(|| {
+                BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
+            })?;
+            let normal = if mesh.exact {
+                None
+            } else {
+                Some(source.preview_plane_normal(&on.name).ok_or_else(|| {
+                    BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
+                })?)
+            };
+            mesh.sketch_plane_with_normal(&on.name, &on.grid, on.plane, normal)
+                .map_err(|e| BuildError::new(format!("{}: {}", on.sketch, e.message)))?
+        };
+        if prior.is_none() || !self.hints.iter().any(|h| h.item == on.id && h.source == source) {
+            self.hints.push(Hint {
+                item: on.id,
+                source: source.clone(),
+                names: vec![Some(on.name.clone())],
+                clicks: vec![],
+                resolved: vec![],
+                plane: Some((on.grid, frame)),
+            });
+        }
+        let (position, rotation) =
+            crate::compose_placements(on.source_placement, (frame.position, frame.rotation));
+        let frame = crate::SketchFrame {
+            plane: on.plane,
+            position,
+            rotation,
+        };
+        Ok((frame, source))
+    }
+
     pub fn prepare(
         &mut self,
         s: &mut Solid,
@@ -344,80 +401,26 @@ impl Bindings {
     ) -> Result<(), BuildError> {
         match s {
             Solid::OnFace(on) => {
-                let key = Arc::as_ptr(&on.source.recipe) as usize;
-                let source = if let Some((_, prepared)) = self.sources.get(&key) {
-                    prepared.clone()
-                } else {
-                    let mut input = (*on.source.recipe).clone();
-                    self.prepare(&mut input, hints, build)?;
-                    let prepared = Arc::new(input);
-                    self.sources.insert(key, (on.source.recipe.clone(), prepared.clone()));
-                    prepared
-                };
-                let prior = hints.iter().chain(&self.hints).find(|h| {
-                    h.item == on.id
-                        && h.source == source
-                        && h.names.first().and_then(Option::as_ref) == Some(&on.name)
-                        && h.plane
-                            .is_some_and(|(grid, frame)| grid == on.grid && frame.plane == on.plane)
-                });
-                let frame = if let Some((_, frame)) = prior.and_then(|h| h.plane) {
-                    frame
-                } else {
-                    let mesh = build(&source, true)?.ok_or_else(|| {
-                        BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
-                    })?;
-                    let normal = if mesh.exact {
-                        None
-                    } else {
-                        Some(source.preview_plane_normal(&on.name).ok_or_else(|| {
-                            BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
-                        })?)
-                    };
-                    mesh.sketch_plane_with_normal(&on.name, &on.grid, on.plane, normal)
-                        .map_err(|e| BuildError::new(format!("{}: {}", on.sketch, e.message)))?
-                };
-                if prior.is_none() || !self.hints.iter().any(|h| h.item == on.id && h.source == source) {
-                    self.hints.push(Hint {
-                        item: on.id,
-                        source: source.clone(),
-                        names: vec![Some(on.name.clone())],
-                        clicks: vec![],
-                        resolved: vec![],
-                        plane: Some((on.grid, frame)),
-                    });
+                use crate::SketchPlaneUse;
+                let (mut frame, source) = self.resolve_face(on, hints, build)?;
+                let mut usage = std::mem::take(&mut on.usage);
+                if let SketchPlaneUse::Reference { offset, other, local, usage: next } = usage {
+                    let other = other.map(|face| self.resolve_face(&face, hints, build).map(|(frame, _)| frame)).transpose()?;
+                    frame = frame.reference(offset, other)?.in_frame(local);
+                    usage = *next;
                 }
-                let (position, rotation) =
-                    crate::compose_placements(on.source_placement, (frame.position, frame.rotation));
-                let frame = crate::SketchFrame {
-                    plane: on.plane,
-                    position,
-                    rotation,
-                };
                 self.placed_sketch = true;
-                *s = match std::mem::take(&mut on.usage) {
-                    crate::SketchPlaneUse::Place(feature) => Solid::Placed {
-                        solid: feature,
-                        position,
-                        rotation,
-                    },
-                    crate::SketchPlaneUse::Draw => {
+                match &mut usage {
+                    SketchPlaneUse::Draw => {
                         self.sketch_frame = Some(frame);
-                        source.as_ref().clone()
+                        *s = source.as_ref().clone();
+                        return Ok(());
                     }
-                    crate::SketchPlaneUse::Section { index, mut feature } => {
-                        self.prepare(&mut feature, hints, build)?;
-                        let slot = match feature.as_mut() {
-                            Solid::Loft { sections } => sections.get_mut(index).map(|s| &mut s.frame),
-                            Solid::Sweep { profile, .. } if index == 0 => Some(&mut profile.frame),
-                            Solid::Sweep { path, .. } if index == 1 => Some(&mut path.frame),
-                            _ => None,
-                        }
-                        .ok_or_else(|| BuildError::new("This feature has no such sketch section."))?;
-                        *slot = frame;
-                        *feature
-                    }
-                };
+                    SketchPlaneUse::Section { feature, .. } => self.prepare(feature, hints, build)?,
+                    SketchPlaneUse::Mirror { source, .. } => self.prepare(source, hints, build)?,
+                    _ => (),
+                }
+                *s = frame.place_feature(usage)?;
             }
             Solid::Tagged { tag, solid } => {
                 self.prepare(solid, hints, build)?;

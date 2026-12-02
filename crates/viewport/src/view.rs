@@ -1469,7 +1469,10 @@ impl SolidViewport {
                 self.draw_edge.model = to_mat4(&shown.sketch.matrix);
                 self.draw_edge.color = color;
                 self.draw_edge.dash_period = shown.sketch.look.dash_period() * px;
-                self.draw_edge.params = vec4(width * px, sketch::OUTLINE_EYE_SCALE, w, h);
+                let depth = if matches!(shown.sketch.look, SketchLook::ReferencePlane | SketchLook::PickedPlane) {
+                    1.0
+                } else { sketch::OUTLINE_EYE_SCALE };
+                self.draw_edge.params = vec4(width * px, depth, w, h);
                 self.draw_edge.draw(cx, lines);
             }
         }
