@@ -2,7 +2,14 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## Fix release (number given at the merge)
+## v0.30.1: the repairs for the first two reviews (2026-12-02)
+
+Two engineers who wrote none of the day's code reviewed its first eight versions (v0.15 to
+v0.21 and v0.24) and confirmed 34 faults that the engineers' own tests, the demo scripts and
+the release checks had all passed. The 30 below were repaired by four engineers who had not
+written the code either, each fault reproduced by a failing test first, and were merged on
+one branch by one of them with every side's tests kept (decision N-069). The other four
+(names on copies, a Shell with the wrong wall) follow in v0.30.2.
 
 ### Files and export
 
