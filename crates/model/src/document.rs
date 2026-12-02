@@ -83,7 +83,7 @@ impl Item {
     /// Sketches draw as planar outlines. All other items build as solids.
     pub fn is_body(&self) -> bool { !matches!(self.kind, Kind::Sketch(_)) }
 
-    fn sketch(&self) -> Option<&Sketch> {
+    pub(crate) fn sketch(&self) -> Option<&Sketch> {
         if let Kind::Sketch(s) = &self.kind { Some(s) } else { None }
     }
 
@@ -176,7 +176,16 @@ fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
     match (before, after) {
         ([], [item]) => Some(format!("creation of {}", item.name)),
         ([item], []) => Some(format!("deletion of {}", item.name)),
-        ([a], [b]) if a.id == b.id => Some(format!("edit to {}", b.name)),
+        ([a], [b]) if a.id == b.id => {
+            if let (Some(old), Some(new)) = (a.sketch(), b.sketch()) {
+                if old.curves.len() == new.curves.len() + 1 {
+                    if let Some((id, _)) = old.curves.iter().find(|(id, _)| !new.curves.iter().any(|(k, _)| k == id)) {
+                        return Some(format!("deletion of {} from {}", old.curve_name(*id)?, b.name));
+                    }
+                }
+            }
+            Some(format!("edit to {}", b.name))
+        }
         _ => {
             let old: HashMap<_,_> = before.iter().map(|i| (i.id,i)).collect();
             let new: HashMap<_,_> = after.iter().map(|i| (i.id,i)).collect();
@@ -262,7 +271,7 @@ impl Document {
     }
 
     pub(crate) fn largest_outline_id(items: &[Item]) -> OutlineId {
-        items.iter().filter_map(Item::sketch).flat_map(|s| &s.outlines).map(|(id, _)| *id).max().unwrap_or(0)
+        items.iter().filter_map(Item::sketch).flat_map(|s| s.outlines.iter().map(|(id, _)| id).chain(s.open_caps.values())).copied().max().unwrap_or(0)
     }
 
     pub(crate) fn sketch_next_ids(&self, id: ItemId, sketch: &Sketch) -> SketchIds {
@@ -444,6 +453,8 @@ impl Document {
                     if *draft == 0. { Solid::Extrude { profile, plane, height: *height, both: *both } }
                     else { Solid::DraftedExtrude { profile, plane, height: *height, both: *both, draft: *draft } }
                 }),
+                kind @ (Kind::Sweep { .. } | Kind::Loft { .. }) if self.empty_section(kind).is_some() =>
+                    Some(Solid::Invalid(format!("{} has no closed outline", self.empty_section(kind)?.name))),
                 Kind::Sweep { profile, path } => Some(Solid::Sweep { profile: Box::new(self.section(*profile)?), path: Box::new(self.rail(*path).ok()?) }),
                 Kind::Loft { sections } => Some(Solid::Loft { sections: sections.iter().map(|&id| self.section(id)).collect::<Option<_>>()? }),
                 Kind::Revolve { sketch, angle, axis: None } => self.sketch_solid(*sketch, |profile, plane| Solid::Revolve { profile, plane, angle: *angle }),
@@ -489,6 +500,7 @@ impl Document {
                 }
             }?;
             let solid = match &item.kind {
+                _ if matches!(solid, Solid::Invalid(_)) => solid,
                 Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} if self.sketch_attachment(*sketch).is_some() => {
                     let Solid::Placed {solid,..}=solid else { unreachable!("sketch feature placement") };
                     self.on_attached_face(*sketch,solid_engine::SketchPlaneUse::Place(solid),sources)?

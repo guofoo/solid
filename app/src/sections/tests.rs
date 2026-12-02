@@ -352,7 +352,7 @@ fn section_properties_name_the_live_inputs_show_the_mesh_measure_and_draw_the_ow
             .any(|piece| piece.id == a && !piece.fill_indices.is_empty()));
         if command == Sections::Sweep {
             assert!(app.committed_sketches.iter().any(|piece| piece.id == b
-                && piece.look == solid_viewport::SketchLook::Construction
+                && piece.look == solid_viewport::SketchLook::Idle
                 && !piece.lines.is_empty()
                 && piece.fill_indices.is_empty()));
         }

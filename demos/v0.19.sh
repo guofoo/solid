@@ -296,7 +296,7 @@ with opened(plate, 'slanted') as w:
     w.press('Edit Sketch')
     w.press('Pick')
     w.click(*top_pixel(w.canvas(), 0, 15))
-    tree = w.expect('Selected outline')
+    tree = w.expect('Selected Line 1.')
     fields = re.findall(r' text_field(?: ="([^"]*)")? ', tree)
     path_field = next(i for i, value in enumerate(fields) if ';' in value)
     w.enter(path_field, '-40,-25; 40,19; 40,30; -40,30; -40,-25')

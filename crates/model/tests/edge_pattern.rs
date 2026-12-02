@@ -107,3 +107,35 @@ fn a_removed_edge_is_named_in_the_failure_and_a_curved_edge_cannot_direct_a_row(
     let error = engine.build(&doc.solid_of(row).unwrap()).unwrap_err();
     assert!(error.message.contains("is not a straight edge"), "{error}");
 }
+
+#[test]
+fn an_open_profile_and_its_edge_pattern_roundtrip_together_in_version_17() {
+    use solid_model::DrawRelation::Shared;
+
+    let mut doc = Document::new();
+    let sketch = doc.add_sketch(Plane::Xz);
+    doc.sketch_add(sketch, Outline::Rect { center: [0., 0.], size: [60., 40.] }).unwrap();
+    let seed = doc.extrude(sketch, 10.).unwrap();
+    let mut engine = MeshEngine::new();
+    let original = engine.build(&doc.tagged_solid_of(seed).unwrap()).unwrap();
+    let direction = name(&original, [0., 10., 20.]);
+    let row = doc.pattern_on_edge(seed, 80., 2, direction.clone()).unwrap();
+    assert!(doc.to_json().contains(r#""version": 15"#));
+
+    let geometry = doc.sketch_geometry(sketch).unwrap();
+    let (a, b) = geometry.curves.iter().find(|(id, _)| *id == 2).unwrap().1.ends().unwrap();
+    let point = |id| geometry.points.iter().find(|(key, _)| *key == id).unwrap().1;
+    doc.sketch_remove_curve(sketch, 2).unwrap();
+    let saved = doc.to_json();
+    assert!(saved.contains(r#""version": 17"#));
+    assert!(saved.contains(r#""drawing": true"#) && saved.contains(r#""cap":"#));
+    let mut reopened = Document::from_json(&saved).unwrap();
+    assert_eq!(reopened.to_json(), saved);
+    assert_eq!(reopened.item(row).unwrap().pick_names, vec![Some(direction)]);
+    reopened.sketch_add_path(sketch, point(b), &[Segment::Line { to: point(a) }],
+        &[Shared(0, b), Shared(1, a)]).unwrap();
+    let body = engine.build(&reopened.tagged_solid_of(row).unwrap()).unwrap();
+    assert!(body.exact);
+    assert!((body.volume - 48_000.).abs() < 1e-6);
+    assert!(reopened.to_json().contains(r#""version": 15"#));
+}
