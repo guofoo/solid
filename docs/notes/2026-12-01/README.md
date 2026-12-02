@@ -5,8 +5,9 @@ here lived in a temporary session folder that a reboot clears. They are copies a
 the time: paths inside them that point into that temporary folder (frames, logs, probes) may
 no longer exist.
 
-This file is a snapshot taken at 18:10 PST. Check `git tag`, `git branch -v` and
-`git worktree list` before acting on it.
+This file was last brought up to date at 21:10 PST, when the day's work ended with `v0.14.5`
+tagged and nothing in flight. Check `git tag`, `git branch -v` and `git worktree list` before
+acting on it.
 
 ## What the owner decided today
 
@@ -37,6 +38,9 @@ Each tag followed a release build, every demo script and the whole test suite on
 | `v0.14` | "Names": a fillet, chamfer, shell or hole stays on its face or edge after an edit below (N-042) | 14 scripts, 877 tests |
 | `v0.14.1` | The properties panel holds still; a file Solid wrote always reopens; a failed feature shows the body below it; refusals that say what to do | 14 scripts, 910 tests |
 | `v0.14.2` | A fillet on a joined boss is exact, limits of 32, a reason for "about"; fourteen review findings in names and the kernel's checks | 14 scripts, 950 tests |
+| `v0.14.3` | The exact build's speed back (0.93 s on the bracket and flange, from 3 s), and a build that times out is tried again | 14 scripts, 954 tests |
+| `v0.14.4` | Delete removes the selected feature, Shift+Delete the part (N-043); a hole stays where it was put (N-044); repairs at any depth of the tree | 14 scripts, 972 tests |
+| `v0.14.5` | Delete after a click on a face acts on the feature that made it; a repair says what it did | 14 scripts, 990 tests |
 
 ## What the checks found, and where it went
 
@@ -47,6 +51,7 @@ Each tag followed a release build, every demo script and the whole test suite on
 | Independent review of v0.6 | 20 confirmed faults. Fixed in v0.6.1 to v0.6.3. | `review-v0.6.md` |
 | By-hand session on v0.6.3 | "Close, but not without a guide yet": the panel shifted when the exact body arrived; many ordinary parts stayed "about". Fixed in v0.14.1 and v0.14.2, except a warning when a second copy opens the same file. | `by-hand-v0.6.3.md` |
 | Independent review of v0.14 and the day's fixes | 21 confirmed faults, two that wrote a file Solid could not reopen. Fixed in v0.14.1 and v0.14.2. | `review-v0.14-and-fixes.md` |
+| By-hand session on v0.14.3, and its recheck on v0.14.4 | "Not without a guide": Delete on the last feature removed the whole part; holes slid when a plate grew; a failed feature in the middle of the tree could not be repaired. Fixed in v0.14.4. The recheck found all eight gone or repairable and one new thing (Delete after a click on a face), fixed in v0.14.5. | `by-hand-v0.14.3.md` |
 
 Things on the way worth remembering:
 
@@ -63,22 +68,20 @@ Things on the way worth remembering:
   each time some were found. The third review's prompt asks for exactly that
   (`rulings/review-prompt-v0.14.md`).
 
-## In flight at 18:10
+## State at the end of the day
 
-| What | Who | State |
-| --- | --- | --- |
-| The exact build's lost speed (about 3 s on the bracket and flange against 0.7 s at v0.6), and retrying a build that times out, on branch `v0143k` (worktree `.worktrees/v06`) | Kernel engineer, Codex session `01a232d7-a60e-7431-a5c3-856732af2d20` | Running. Ruling: `rulings/exact-build-time.md`. To be gated and tagged as v0.14.3. |
+Nothing is in flight. `main` is at `v0.14.5`, clean. The engineers' worktrees and merged
+branches are removed. What is left beside `main`: branch `v05-solver` (a spike) and the
+worktree `.worktrees/v06-kernel` (the uncommitted kernel trial, superseded by `vendor/`).
 
-The merged branches `v011`, `v012`, `dialogs`/`stlfix` and their worktrees are kept until the
-last by-hand session is back: Codex sessions `01a232d8-b0db-7f22-a6c1-61c3cccfe6cd`
-(patterns, holes, Sketch Fillet, messages), `01a232d8-b29d-72f0-9919-f6ab05b24a21` (view,
-section, the swap, the panel) and `01a232d6-f50f-7790-bffd-83518737d9d9` (saving, export,
-STL).
+The last look by someone who did not write the code was the recheck on `v0.14.4`. `v0.14.5`
+was checked by its engineers, the gate and a frame.
 
-## Still to do
-
-1. Gate and tag v0.14.3 when the kernel engineer hands back.
-2. A last by-hand session on that tree before it is shown (decision N-032).
+The four Codex sessions that hold the engineers' context, should any of them be needed again
+(each needs a worktree created for it first): `01a232d7-a60e-7431-a5c3-856732af2d20` (kernel,
+names), `01a232d8-b0db-7f22-a6c1-61c3cccfe6cd` (patterns, holes, Sketch Fillet, Delete,
+messages), `01a232d8-b29d-72f0-9919-f6ab05b24a21` (view, section, the swap, the panel),
+`01a232d6-f50f-7790-bffd-83518737d9d9` (saving, export, STL).
 
 ## Open with the owner
 
@@ -93,8 +96,8 @@ STL).
 ## What is in this folder
 
 - `review-*.md`: the three independent reviews, as written by the reviewers.
-- `by-hand-v0.13.md` and `by-hand-v0.6.3.md`: the two by-hand sessions' reports, and where
-  each finding went.
+- `by-hand-v0.13.md`, `by-hand-v0.6.3.md` and `by-hand-v0.14.3.md`: the three by-hand
+  sessions' reports (the third with its recheck), and where each finding went.
 - `reports/`: each engineer's own report as it stood at the end of its last round, the kernel
   trial's, and each engineer's last hand-back message (`last-handback-*.md`).
 - `rulings/`: what the architect asked for: the briefs for each version, the rulings on each
