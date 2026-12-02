@@ -1,5 +1,7 @@
 //! Distances on the geometry shown in the view. An axis is unbounded, an edge
-//! ends at its vertices, and a face includes only the triangles of its trim.
+//! ends at its vertices, and a face is bounded by its trim.
+mod planar_pair;
+pub(crate) mod trim;
 use crate::display::{cross, dot, sub, unit};
 use crate::{FacePick, P3};
 use makepad_csg_brep_model::query::on_triangle;
@@ -270,29 +272,57 @@ enum Parts {
 }
 
 #[derive(Debug)]
-pub struct MeasureShape(Parts);
+pub struct MeasureShape {
+    parts: Parts,
+    faceted: bool,
+    region: Option<trim::Region>,
+}
+
+#[derive(Debug)]
+pub struct MeasuredGap {
+    pub points: [P3; 2],
+    pub approximate: bool,
+}
 
 impl MeasureShape {
     pub fn point(p: P3) -> Self {
-        Self(Parts::One(Piece::Point(p)))
+        Self {
+            parts: Parts::One(Piece::Point(p)),
+            faceted: false,
+            region: None,
+        }
     }
     pub fn line(l: Line) -> Self {
-        Self(Parts::One(Piece::Line(l)))
+        Self {
+            parts: Parts::One(Piece::Line(l)),
+            faceted: false,
+            region: None,
+        }
     }
 
     fn bounded(pieces: Vec<Piece>) -> Option<Self> {
-        (!pieces.is_empty()).then(|| Self(Parts::Many(Tree::build(pieces))))
+        (!pieces.is_empty()).then(|| Self {
+            parts: Parts::Many(Tree::build(pieces)),
+            faceted: false,
+            region: None,
+        })
     }
     pub fn face(mesh: &crate::Mesh, face: u32, place: impl Fn(P3) -> P3) -> Option<Self> {
-        Self::bounded(
+        let mut shape = Self::bounded(
             mesh.face_triangles()
                 .filter(|(id, _)| *id == face)
                 .map(|(_, t)| Piece::Triangle(t.map(&place)))
                 .collect(),
-        )
+        )?;
+        let trim = mesh.measure_trims.get(&face);
+        shape.faceted = !mesh.exact
+            || mesh.face_info.get(face as usize)?.normal.is_none()
+            || trim.is_some_and(|t| t.as_ref().is_none_or(trim::Region::curved));
+        shape.region = trim.and_then(Option::as_ref).and_then(|r| r.placed(place));
+        Some(shape)
     }
     pub fn edge(mesh: &crate::Mesh, edge: u32, place: impl Fn(P3) -> P3) -> Option<Self> {
-        Self::bounded(
+        let mut shape = Self::bounded(
             mesh.edges
                 .iter()
                 .zip(&mesh.edge_of)
@@ -302,11 +332,34 @@ impl MeasureShape {
                     Piece::Line(Line::edge(a, b))
                 })
                 .collect(),
-        )
+        )?;
+        shape.faceted = true;
+        Some(shape)
     }
 
-    pub fn closest(&self, other: &Self) -> Pair {
-        match (&self.0, &other.0) {
+    pub fn measure(&self, other: &Self) -> MeasuredGap {
+        if let (Some(a), Some(b)) = (&self.region, &other.region) {
+            if a.curved() || b.curved() {
+                return a.measure_region(b);
+            }
+        }
+        for (face, query, reverse) in [(self, other, false), (other, self, true)] {
+            if let (Some(region), Parts::One(piece)) = (&face.region, &query.parts) {
+                if let Some([a, b]) = region.to_piece(*piece) {
+                    return MeasuredGap {
+                        points: if reverse { [b, a] } else { [a, b] },
+                        approximate: false,
+                    };
+                }
+            }
+        }
+        MeasuredGap {
+            points: self.closest_facets(other),
+            approximate: self.faceted || other.faceted,
+        }
+    }
+    fn closest_facets(&self, other: &Self) -> Pair {
+        match (&self.parts, &other.parts) {
             (Parts::One(a), Parts::One(b)) => a.closest(*b),
             (Parts::One(a), Parts::Many(b)) => {
                 let mut best = Best::new(a.closest(b.first()));
@@ -314,7 +367,7 @@ impl MeasureShape {
                 best.points
             }
             (Parts::Many(_), Parts::One(_)) => {
-                let [q, p] = other.closest(self);
+                let [q, p] = other.closest_facets(self);
                 [p, q]
             }
             (Parts::Many(a), Parts::Many(b)) => {
@@ -324,15 +377,19 @@ impl MeasureShape {
             }
         }
     }
-    pub fn distance_to_plane(&self, plane: FacePick) -> f64 {
-        match &self.0 {
+    pub fn distance_to_plane(&self, plane: FacePick) -> (f64, bool) {
+        if let Some(region) = &self.region {
+            return (region.plane_distance(plane), false);
+        }
+        let mm = match &self.parts {
             Parts::One(p) => p.plane_distance(plane),
             Parts::Many(tree) => {
                 let mut min = f64::INFINITY;
                 tree.visit(&mut |p| min = min.min(p.plane_distance(plane)));
                 min
             }
-        }
+        };
+        (mm, self.faceted)
     }
 }
 
@@ -367,11 +424,11 @@ mod tests {
         }
         let face = MeasureShape::bounded(pieces).unwrap();
         let axis = MeasureShape::line(Line::axis([0., 8., 0.], [0., -1., 0.]));
-        let [p, q] = axis.closest(&face);
+        let [p, q] = axis.measure(&face).points;
         assert_eq!(p, [0.; 3]);
         assert_eq!(q[1], 0.);
         assert_eq!(norm2(sub(p, q)), 4.);
-        let [u, v] = face.closest(&axis);
+        let [u, v] = face.measure(&axis).points;
         assert_eq!([u, v], [q, p]);
     }
 

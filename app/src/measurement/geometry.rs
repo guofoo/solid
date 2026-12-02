@@ -36,13 +36,16 @@ impl Geometry {
 pub(crate) struct Distance {
     pub points: [P3; 2],
     pub status: String,
+    pub label: String,
 }
 
 pub(super) fn distance(a: &Endpoint, b: &Endpoint) -> Distance {
-    let points = a.shape.closest(&b.shape);
+    let gap = a.shape.measure(&b.shape);
+    let points = gap.points;
     let delta = sub(points[1], points[0]);
     let mm = length(delta);
-    let value = show_number(mm);
+    let prefix = if gap.approximate { "about " } else { "" };
+    let value = format!("{prefix}{}", show_number(mm));
     let point_pair = [a, b]
         .iter()
         .all(|e| e.anchor.hit.part.is_none() && e.geometry.is_none());
@@ -59,19 +62,20 @@ pub(super) fn distance(a: &Endpoint, b: &Endpoint) -> Distance {
     };
     for (other, target, label) in [(a, b, "second"), (b, a, "first")] {
         if let Some(plane) = &target.face {
-            let gap = other.shape.distance_to_plane(solid_engine::FacePick {
+            let (gap, approximate) = other.shape.distance_to_plane(solid_engine::FacePick {
                 point: plane.point,
                 normal: plane.normal,
             });
             if (mm - gap).abs() > 1e-8 {
+                let prefix = if approximate { "about " } else { "" };
                 if other.face.is_some() {
                     status.push_str(&format!(
-                        "; {} mm to the {label} face's plane",
+                        "; {prefix}{} mm to the {label} face's plane",
                         show_number(gap)
                     ));
                 } else {
                     status.push_str(&format!(
-                        " to the face; {} mm to its plane",
+                        " to the face; {prefix}{} mm to its plane",
                         show_number(gap)
                     ));
                 }
@@ -109,7 +113,7 @@ pub(super) fn distance(a: &Endpoint, b: &Endpoint) -> Distance {
             end.append_edge(&mut status);
         }
     }
-    Distance { points, status }
+    Distance { points, status, label: format!("{value} mm") }
 }
 #[cfg(test)]
 mod tests {

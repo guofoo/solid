@@ -166,6 +166,7 @@ impl Exact {
         if found.contains(&false) {
             return Err(BuildError::new("An exact face has no triangles."));
         }
+        mesh.measure_trims = crate::measurement::trim::collect(&mesh, &ids, &properties.edges);
         let ends=names::EndFaces::new(&properties.edges,&named_faces);
         let mut named_members = HashMap::new();
         if !named_faces.is_empty() {

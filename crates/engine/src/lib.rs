@@ -236,6 +236,7 @@ pub struct Mesh {
     pub sketch_error: Option<BuildError>,
     pub sketch_edges: std::sync::Arc<Vec<ProjectedEdge>>,
     pub sketch_geometry: Option<std::sync::Arc<SketchGeometry>>,
+    pub(crate) measure_trims: std::collections::HashMap<u32, Option<measurement::trim::Region>>,
     pub(crate) part_edges: Vec<part_reference::PartEdge>,
     pub(crate) straight_edges: Vec<Option<P3>>,
     pub(crate) straight_segments: Vec<Option<[P3; 2]>>,

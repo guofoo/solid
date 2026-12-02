@@ -183,7 +183,7 @@ impl Measurement {
         let local = delta.map(|x| x as f32);
         let guide = guide_sketch(start, vec![[[0.; 3], local]], vec![[0.; 3], local]);
         let label = SceneLabel { id: 0, at: add(start, scale(delta, 0.5)), look: LabelLook::Dimension,
-            text: format!("{} mm", show_number(length(delta))), clear_of: Some([start, end]) };
+            text: distance.label.clone(), clear_of: Some([start, end]) };
         Some((guide, label, None))
     }
 }

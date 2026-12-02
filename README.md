@@ -96,7 +96,8 @@ Five minutes, no script:
 5. **Section** to look inside, and drag the arrow to move the cut. **Measure**, then click two
    entities on the model. The guide joins their nearest points. A flat face ends at its
    boundary, and a cylindrical wall or circular rim selects its axis. If the gap to a flat
-   face differs from the distance to its plane, the status bar gives both.
+   face differs from the distance to its plane, the status bar gives both. A distance
+   measured on display facets is labelled **about** in the guide and status.
 
 [CHANGELOG.md](CHANGELOG.md) has a how-to for each version's features and the known problems.
 

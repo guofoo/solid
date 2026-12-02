@@ -9,7 +9,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   parentheses. A field explains when the result has the wrong kind.
 - Measure now draws the shortest gap to the selected face or edge. An edge on its
   face reads 0 mm wherever you click. A pin axis outside a plate reports the
-  gap to its edge and, separately, the distance to the plate's plane.
+  gap to its edge and, separately, the distance to the plate's plane. Measuring
+  down a bore to its cap uses the circular rim. Distances that use display
+  facets for a curved boundary or surface say “about” in the status and guide.
 - A row along a picked edge and a partial turn around it follow the edge's
   named direction as it turns through vertical. An older row that relied on
   the former coordinate-based direction may need its spacing reversed.

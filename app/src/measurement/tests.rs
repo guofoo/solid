@@ -606,3 +606,50 @@ fn axis_outside_a_slab_and_edge_on_its_face_use_the_bounded_face_in_both_orders(
         }
     }
 }
+
+#[test]
+fn measuring_down_a_bore_to_the_surrounding_face_uses_its_true_circle() {
+    let mut s = State::default();
+    let base = s.doc.add(ShapeKind::Box);
+    s.doc.set_position(base,[0.;3]);
+    let hole = s.doc.hole(base,12.,None,solid_engine::FacePick { point:[0.,10.,0.], normal:[0.,1.,0.] }).unwrap();
+    let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(hole).unwrap()).unwrap();
+    let rim = mesh.edge_at([6.,10.,0.]).unwrap();
+    let top = mesh.face_at([12.,10.,0.],[0.,1.,0.]).unwrap();
+    s.accept_body(hole,Ok(mesh));
+    let axis_hit = Hit { body: hole, part: Some(Part::Edge(rim)), point: [6., 10., 0.] };
+    let cap_hit = Hit { body: hole, part: Some(Part::Face(top)), point: [12., 10., 0.] };
+    for reverse in [false, true] {
+        let [a,b] = if reverse { [cap_hit,axis_hit] } else { [axis_hit,cap_hit] };
+        let measured = Measurement::pair(s.measurement_point(a).unwrap(),s.measurement_point(b).unwrap());
+        let status = measured.status();
+        let label = measured.overlay().unwrap().1;
+        let [a,b] = label.clear_of.unwrap();
+        assert!((length(sub(a,b))-6.).abs() < 1e-9, "{status}");
+        assert_eq!(label.text, "6 mm");
+        assert!(status.contains("6 mm to the face; 0 mm to its plane"), "{status}");
+    }
+    for (query, expected) in [([3.,14.,0.],[6.,10.,0.]), ([-3.,6.,0.],[-6.,10.,0.]),
+                               ([9.,13.,2.],[9.,10.,2.]), ([25.,10.,4.],[20.,10.,4.])] {
+        let measured = Measurement::pair(point(query),s.measurement_point(cap_hit).unwrap());
+        let label = measured.overlay().unwrap().1;
+        let [a,b] = label.clear_of.unwrap();
+        assert_eq!(a,query);
+        assert!(length(sub(b,expected)) < 1e-9, "{query:?}: {b:?}");
+        assert!(!label.text.starts_with("about"));
+    }
+}
+
+#[test]
+fn distance_to_a_faceted_curved_surface_is_labelled_in_the_status_and_guide() {
+    let mut s = State::default();
+    let body = s.doc.add(ShapeKind::Sphere);
+    s.doc.set_position(body,[0.;3]);
+    let mesh = MeshEngine::mesh_only().build(&solid_engine::Solid::Sphere { radius: 10. }).unwrap();
+    let (i,info) = mesh.face_info.iter().enumerate().find(|(_,f)| f.normal.is_none()).unwrap();
+    let hit = Hit { body, part: Some(Part::Face(i as u32)), point:info.middle };
+    s.accept_body(body,Ok(mesh));
+    let measured = Measurement::pair(point([0.,0.,0.]), s.measurement_point(hit).unwrap());
+    assert!(measured.status().contains(": about "), "{}", measured.status());
+    assert!(measured.overlay().unwrap().1.text.starts_with("about "));
+}
