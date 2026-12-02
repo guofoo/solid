@@ -15,8 +15,11 @@ mod shape;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod extrusion_tests;
 
 pub use document::{Axis, FinishPick, CombineMode, Document, DrawRelation, LooseCurve, SketchPoint, Item, ItemId, Kind, OutlineId, PatternKind, Sketch, SketchAttachment};
+pub use document::{DEFAULT_EXTRUSION_DEPTH, DraftCut, PreparedCut};
 pub use document::{PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 pub use file::{FileVersion, PreparedSave, WriteMode};
 pub use shape::{Shape, ShapeKind};

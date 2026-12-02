@@ -1266,7 +1266,9 @@ fn a_refused_extrude_cut_keeps_both_picks_and_the_document() {
     let body = s.doc.add(ShapeKind::Box);
     s.selection = vec![body, id];
     let revision = s.doc.revision();
-    s.pending_cut = Some((revision, id, body));
+    s.pending_cut = Some(crate::features::PendingCut {
+        revision, profile: id, stock: body, prepared: std::sync::mpsc::sync_channel(1).1,
+    });
     let result = Err(solid_engine::BuildError { message: "Invalid cut".into() });
     let message = s.finish_cut(solid_engine::Built { revision, bodies: vec![(0, result)] }).unwrap();
     assert!(message.contains("Invalid cut"));

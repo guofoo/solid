@@ -504,7 +504,7 @@ struct State {
     cut_worker: Option<Worker>,
     revolve_worker: Option<Worker>,
     pending_revolve: Option<(u64, ItemId)>,
-    pending_cut: Option<(u64, ItemId, ItemId)>,
+    pending_cut: Option<features::PendingCut>,
     pending_pattern: Option<patterns::Pending>,
     section_worker: Option<Worker>,
     section_request: u64,
@@ -1173,8 +1173,7 @@ impl App {
         if s.pending_revolve.is_some_and(|(rev, sk)| rev != s.doc.revision() || s.selection != [sk] || s.editor.is_some()) {
             s.pending_revolve = None;
         }
-        if s.pending_cut.is_some_and(|(rev, sk, body)| rev != s.doc.revision() || s.editor.is_some()
-            || !s.cut_selection(sk,body)) {
+        if s.pending_cut.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_cut = None;
         }
         self.show_scene(cx);
@@ -1303,8 +1302,7 @@ impl App {
             } else { self.stale_feature_reply(cx); }
         }
         if let Some(reply) = self.s.cut_worker.as_ref().and_then(Worker::poll) {
-            let apply = self.s.pending_cut.is_some_and(|(rev, sk, body)| rev == reply.revision &&
-                rev == self.s.doc.revision() && self.s.cut_selection(sk,body));
+            let apply = self.s.pending_cut.as_ref().is_some_and(|pending| pending.revision == reply.revision && pending.current(&self.s));
             if !apply { self.stale_feature_reply(cx); }
             else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Cut))) {
                 self.apply_feature_reply(cx, reply, State::finish_cut);
