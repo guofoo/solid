@@ -4,7 +4,7 @@ One page on purpose. It grows only when a version needs it.
 
 ## Shape
 
-A single Cargo workspace: four crates and a small remote client. Rust on Makepad, macOS first.
+The Cargo workspace includes the four CAD crates below, the dependency-free `solid-worker` crate (`crates/worker`) for worker exit handling, and a small remote client. Rust on Makepad, macOS first.
 
 ```
 app              the window: toolbar, object list, properties panel, status bar, commands, files

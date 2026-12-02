@@ -4,7 +4,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.30.3: the repairs for the second reviews (2026-12-02)
 
-This release includes the repairs from `fixshell`.
+This release includes the repairs from `fixshell` and `fixworkers`.
 
 ### Shell walls and openings
 
@@ -18,6 +18,15 @@ This release includes the repairs from `fixshell`.
 
 - A cap too narrow for the offset to reach, or a surface whose offset cannot be verified,
   can still require triangles. STEP lists the approximate body as omitted.
+
+### Interrupted commands and section measurements
+
+- A worker that stops during a job reports the failure instead of leaving the
+  window waiting. The next request can start a fresh worker. If only exact
+  refinement stops, the part keeps its preview and says why.
+- If checking two edges for a Hole fails, the first edge can be picked again.
+- Measure remembers the section cap that was visible at each click, including
+  while a new offset is being prepared.
 
 ## v0.30.2: the repairs for the reviews, second part (2026-12-02)
 

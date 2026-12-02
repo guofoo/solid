@@ -48,14 +48,29 @@ fn measuring_offers_a_cap_point_in_the_body_frame_and_keeps_original_face_identi
     let mut m = IDENTITY;
     m[2][3] = 4.;
     s.shown[0].body.matrix = m;
-    cut(&mut s, [0., 0., 1.], axis(2));
+    let shown = Section { point: [0., 0., 1.], normal: axis(2) };
+    let requested = Section { point: [0., 0., 3.], ..shown };
+    cut(&mut s, shown.point, shown.normal);
+    let (release, held) = std::sync::mpsc::channel::<()>();
+    s.section_worker.get_or_insert_with(section::SectionWorker::new).prepare(move || { let _ = held.recv(); });
+    s.queue_section_offset(requested);
     let at = window(&s, [2., 3., 1.]);
     let actions = click(&mut s, at);
     let [
         ViewportAction::Pick { id: Some(1), .. },
-        ViewportAction::PickSurface { body: 1, point },
+        ViewportAction::PickSurface { body: 1, point, cap: Some(cap) },
     ] = actions.as_slice() else { panic!("{actions:?}") };
+    assert_eq!(*cap, shown);
     assert!(length(sub(*point, [2., 3., -3.])) < 1e-9, "{point:?}");
+    drop(release);
+    let mut cx = Cx::new(Box::new(|_, _| {}));
+    let start = std::time::Instant::now();
+    while !s.receive_section(&mut cx) {
+        assert!(start.elapsed().as_secs() < 5, "new offset was never published");
+        std::thread::yield_now();
+    }
+    assert!(matches!(click(&mut s, at).as_slice(),
+        [ViewportAction::Pick { .. }, ViewportAction::PickSurface { cap: Some(cap), .. }] if *cap == requested));
     s.change_section(&mut Cx::new(Box::new(|_, _| {})), None);
     assert!(matches!(
         click(&mut s, at).as_slice(),

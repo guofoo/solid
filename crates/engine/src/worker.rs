@@ -22,7 +22,7 @@ pub struct Built {
     pub bodies: Vec<(u64, Result<Arc<Mesh>, BuildError>)>,
 }
 
-/// An [`Engine`] on its own thread. Dropping the worker stops the thread and waits for it.
+/// An [`Engine`] on its own thread. Dropping a live worker stops it and waits for it.
 pub struct Worker {
     shared: Arc<Shared>,
     thread: Option<JoinHandle<()>>,
@@ -46,6 +46,7 @@ struct State {
     queued: Option<Queued>,
     finished: Option<Built>,
     stop: bool,
+    exit: Option<solid_worker::Exit>,
     cancellation: u64,
 }
 
@@ -73,7 +74,18 @@ impl Worker {
         let shared = Arc::new(Shared { state: Mutex::new(State::default()), changed: Condvar::new() });
         let thread = spawn({
             let shared = shared.clone();
-            Box::new(move || run(&shared, engine, wake))
+            Box::new(move || solid_worker::supervise(
+                || run(&shared, engine, wake.as_ref()),
+                |reason| {
+                    let mut state = shared.state();
+                    if state.stop { return; }
+                    state.exit = Some(reason);
+                    let discarded = state.queued.take();
+                    drop(state);
+                    drop(discarded);
+                    wake();
+                },
+            ))
         })?;
         Ok(Self { shared, thread: Some(thread) })
     }
@@ -99,6 +111,7 @@ impl Worker {
 
     fn queue(&self, job: Queued) {
         let mut state = self.shared.state();
+        if state.exit.is_some() { return; }
         state.finished = None;
         state.queued = Some(job);
         self.shared.changed.notify_one();
@@ -116,20 +129,29 @@ impl Worker {
     pub fn poll(&self) -> Option<Built> {
         self.shared.state().finished.take()
     }
+
+    /// An unexpected exit. The owner fails the pending command and creates a fresh worker.
+    pub fn failure(&self) -> Option<solid_worker::Exit> {
+        self.shared.state().exit
+    }
 }
 
 impl Drop for Worker {
     fn drop(&mut self) {
-        self.shared.state().stop = true;
+        let failed = {
+            let mut state = self.shared.state();
+            state.stop = true;
+            state.exit.is_some()
+        };
         self.shared.changed.notify_one();
-        if let Some(thread) = self.thread.take() {
+        if let Some(thread) = self.thread.take().filter(|_| !failed) {
             let _ = thread.join();
         }
     }
 }
 
 /// The worker thread: build the queued job, publish it, wake the caller, wait for the next.
-fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>) {
+fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: &dyn Fn()) {
     'jobs: loop {
         let (task, cancellation) = {
             let mut state = shared.state();
@@ -361,4 +383,21 @@ fn an_engine_thread_that_cannot_start_reports_a_failure_without_panicking() {
         |_| Err(std::io::Error::other("test thread limit")),
     );
     assert_eq!(result.err().unwrap().to_string(), "test thread limit");
+}
+
+#[cfg(test)]
+#[test]
+fn a_panicking_command_wakes_the_caller_with_a_failure() {
+    use std::sync::mpsc;
+    use std::time::Duration;
+
+    let (wake, ready) = mpsc::channel();
+    let worker = Worker::new(Box::new(crate::MeshEngine::mesh_only()), Box::new(move || {
+        let _ = wake.send(());
+    })).unwrap();
+    worker.submit_task(|_, _| panic!("test: command panicked"));
+    assert_eq!(ready.recv_timeout(Duration::from_secs(2)), Ok(()),
+        "a dead command worker left the window waiting for the job");
+    assert_eq!(worker.failure(), Some(solid_worker::Exit::Panicked));
+    assert!(worker.poll().is_none());
 }

@@ -40,6 +40,7 @@ mod sketch_ui;
 mod sketch_timing;
 mod sketch_copies;
 mod sketch_trim;
+mod worker_failures;
 use features::{Editor, Feature, SketchCommand};
 use sketch_tools::{Drawing, Effect, SketchTool};
 
@@ -522,7 +523,7 @@ use disk::SaveRequest;
 struct PendingFile {
     operation: FileOperation,
     path: PathBuf,
-    receive: std::sync::mpsc::Receiver<Result<FileResult, String>>,
+    receive: solid_worker::Reply<Result<FileResult, String>>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1321,7 +1322,7 @@ fn build_worker() -> std::io::Result<Worker> {
 }
 
 fn ensure_build_worker(worker: &mut Option<Worker>) -> Result<(), String> {
-    if worker.is_none() {
+    if worker.is_none() || worker.as_ref().and_then(Worker::failure).is_some() {
         *worker = Some(build_worker().map_err(|error| format!("The engine worker could not start: {error}"))?);
     }
     Ok(())
@@ -1460,6 +1461,7 @@ impl App {
         let view_changed = self.build_view != build_view;
         self.build_view = build_view;
         let plan = edited || view_changed || recovered_inputs;
+        let mut display_failure = None;
         let notice = s.rollback_notice();
         let banner = self.ui.label(cx, ids!(rollback_status));
         if let Some(anchor) = s.rollback.and_then(|id| s.doc.item(id)) {
@@ -1482,7 +1484,11 @@ impl App {
             job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current
                 && (s.root_builds.finalized.contains(id)
                     || b.mesh.named_root == Some(*id) && !s.root_builds.pending.contains(id))));
-            if let Some(worker) = &s.worker {
+            if let Some(worker) = &mut s.worker {
+                if worker.stopped() {
+                    display_failure = worker.take_failure();
+                    *worker = display_worker();
+                }
                 s.root_builds.mark_pending(&job, worker.refines());
                 worker.submit_with_previous(job, |id| s.bodies.get(&id).map(|body| body.mesh.as_ref()));
             }
@@ -1493,6 +1499,10 @@ impl App {
             if !job.bodies.is_empty() || s.nested_worker.is_some() {
                 let dragging = !s.accepts_commands();
                 let worker = s.nested_worker.get_or_insert_with(display_worker);
+                if worker.stopped() {
+                    display_failure = worker.take_failure().or(display_failure);
+                    *worker = display_worker();
+                }
                 worker.set_dragging(dragging);
                 s.nested_builds.mark_pending(&job, worker.refines());
                 worker.submit(job);
@@ -1539,6 +1549,7 @@ impl App {
             if editor_changed { self.refresh_title(cx); }
         }
         if let Some(error) = repair_error { self.show_status(cx, &error); }
+        if let Some(error) = display_failure { self.build_status(cx, error); }
     }
 
     /// Only visible roots with a preview can be drawn or picked.
@@ -1647,7 +1658,10 @@ impl App {
         // Leave replies in their generation-checked queues until the release actions have run.
         self.builds_waiting_for_release = cx.fingers.any_areas_captured() || !self.s.accepts_commands();
         if self.builds_waiting_for_release { return; }
-        self.take_edge_hole(cx);
+        let mut failures = self.s.take_command_worker_failures();
+        if !failures.is_empty() { self.refresh_selection_panels(cx); }
+        failures.extend(self.s.worker.iter().chain(&self.s.nested_worker).filter_map(DisplayWorker::take_failure));
+        let edge_worker_stopped = self.take_edge_hole(cx);
         if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
             let command = self.s.pending_pattern.as_ref().filter(|p| p.current(&self.s))
                 .map(|p| Command::Pattern(p.tool())).or_else(|| self.s.pending_modifier.as_ref()
@@ -1688,7 +1702,6 @@ impl App {
             }
         }
         let prior_measure = (!matches!(self.s.measurement, measurement::Measurement::Empty)).then(|| self.s.measurement.status());
-        let mut failures = Vec::new();
         let mut build_errors = Vec::new();
         let mut changed = false;
         let mut scene_changed = false;
@@ -1741,7 +1754,7 @@ impl App {
                 scene_changed = true;
             }
         }
-        if scene_changed { failures.extend(self.s.request_failed_previews().err()); }
+        let update_history = scene_changed;
         if let Some(built) = self.s.failed_worker.as_ref().and_then(Worker::poll) {
             if built.revision == self.s.root_builds.revision {
                 for (root, result) in built.bodies {
@@ -1760,6 +1773,13 @@ impl App {
                 scene_changed = true;
             }
         }
+        if let Some(exit) = worker_failures::retire(&mut self.s.failed_worker) {
+            if self.s.history.receive.take().is_some() {
+                failures.push(format!("The feature history and repair preview {exit}"));
+                changed = true;
+            }
+        }
+        if update_history { failures.extend(self.s.request_failed_previews().err()); }
         if scene_changed { self.show_scene(cx); changed = true; }
         while let Some((built, final_answer)) = self.s.nested_worker.as_ref().and_then(DisplayWorker::poll) {
             if built.revision == self.s.nested_builds.revision {
@@ -1812,10 +1832,10 @@ impl App {
                 failures.push(format!("{name}: {coordinates}"));
             }
         }
-        if self.ui.solid_viewport(cx, ids!(viewport)).take_geometry_worker_failure() {
-            let reason = "The section and geometry worker stopped";
-            changed |= self.fail_unprepared_replacements(reason);
-            if !hole_worker_stopped { failures.push(reason.into()); }
+        if let Some(exit) = self.ui.solid_viewport(cx, ids!(viewport)).take_geometry_worker_failure() {
+            let reason = format!("The section and geometry {exit}");
+            changed |= self.fail_unprepared_replacements(&reason);
+            if !hole_worker_stopped && !edge_worker_stopped { failures.push(reason); }
         }
         if let Some(summary) = self.s.build_failure_status(build_errors) { failures.insert(0, summary); }
         if changed && (restored_support || self.s.repair_view != self.s.selected_repair() ||
@@ -2445,15 +2465,14 @@ impl App {
     fn start_file(&mut self, cx: &mut Cx, path: PathBuf, operation: FileOperation,
         work: impl FnOnce(&std::path::Path) -> Result<FileResult, String> + Send + 'static) {
         if let Some(file) = &self.s.file { self.status(cx, file.operation.message()); return; }
-        let (send, receive) = std::sync::mpsc::channel();
         let target = path.clone();
-        let started = std::thread::Builder::new().name("solid-file".into()).spawn(move || {
-            let result = work(&target);
-            let _ = send.send(result);
-            SignalToUI::set_ui_signal();
-        });
+        let started = solid_worker::spawn_reply(
+            std::thread::Builder::new().name("solid-file".into()),
+            move || work(&target),
+            SignalToUI::set_ui_signal,
+        );
         match started {
-            Ok(_) => {
+            Ok(receive) => {
                 self.s.file = Some(PendingFile { operation, path, receive });
                 self.status(cx, operation.message());
             }
@@ -2472,7 +2491,8 @@ impl App {
         use std::sync::mpsc::TryRecvError;
         let Some(file) = &self.s.file else { return };
         let result = match file.receive.try_recv() {
-            Ok(result) => result,
+            Ok(Ok(result)) => result,
+            Ok(Err(exit)) => Err(format!("The file {exit} while working on {}", file.path.display())),
             Err(TryRecvError::Empty) => return,
             Err(TryRecvError::Disconnected) => Err(format!("File operation stopped for {}", file.path.display())),
         };
@@ -2639,6 +2659,12 @@ impl App {
     }
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        // A command may race the signal from a worker that just died.
+        let failures = if self.s.file.is_none() && self.s.open_elsewhere.is_none() {
+            self.s.take_command_worker_failures()
+        } else {
+            Vec::new()
+        };
         if self.inspector.is_some() {
             self.inspector = None;
             self.refresh_measure_overlay(cx);
@@ -2648,7 +2674,11 @@ impl App {
         self.pending_face_sketch=None;
         self.pending_plane=None;
         if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
-        self.execute_command(cx, command)
+        let handled = self.execute_command(cx, command);
+        if !failures.is_empty() {
+            self.build_status(cx, failures.join(" "));
+        }
+        handled
     }
 
     // A reply may resume the command that initiated it without starting a new interaction.
@@ -2900,8 +2930,9 @@ impl MatchEvent for App {
         // A writer needs no UI callbacks to finish the sync and rename.
         if let Some(file) = self.s.file.take().filter(|f| f.operation == FileOperation::Save) {
             match file.receive.recv() {
-                Ok(Ok(_)) => {}
-                Ok(Err(reason)) => eprintln!("{reason}"),
+                Ok(Ok(Ok(_))) => {}
+                Ok(Ok(Err(reason))) => eprintln!("{reason}"),
+                Ok(Err(exit)) => eprintln!("The file {exit} while working on {}", file.path.display()),
                 Err(_) => eprintln!("File operation stopped for {}", file.path.display()),
             }
         }
@@ -3102,8 +3133,8 @@ impl MatchEvent for App {
                 ViewportAction::PickPart { body, part, point, .. } if self.s.measuring() => {
                     self.measure_click(cx, measurement::Hit { body, point, part: Some(part) });
                 }
-                ViewportAction::PickSurface { body, point } if self.s.measuring() => {
-                    self.measure_click(cx, measurement::Hit { body, point, part: None });
+                ViewportAction::PickSurface { body, point, cap } if self.s.measuring() => {
+                    self.measure_surface_click(cx, measurement::Hit { body, point, part: None }, cap);
                 }
                 ViewportAction::Pick { .. } if self.s.measuring() => {}
                 // A part hit follows the legacy body hit from the same click, even on a silhouette.
