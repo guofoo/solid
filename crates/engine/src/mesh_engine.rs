@@ -256,12 +256,20 @@ impl MeshEngine {
         Ok(Arc::new(mesh))
     }
 
+    /// The exact body of `solid` with `allowance` of CPU time, or the reason it is not
+    /// exact: for a command-line tool or a test that must have the exact answer and measures
+    /// it in CPU time (N-078). The display worker begins with [`FIRST_ALLOWANCE`].
+    pub fn build_within(&mut self, solid: &Solid, allowance: Duration) -> Result<Arc<Mesh>,BuildError> {
+        let preview = self.build_preview(solid, &|| false);
+        self.refine_for(solid, preview, allowance, &|| false)
+    }
+
     pub(crate) fn refine(&mut self, solid: &Solid, preview: Result<Arc<Mesh>,BuildError>, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         self.refine_for(solid, preview, FIRST_ALLOWANCE, stop)
     }
 
     pub(crate) fn refine_for(&mut self, solid: &Solid, preview: Result<Arc<Mesh>,BuildError>, allowance: Duration, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
-        let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_|std::time::Instant::now());
+        let started = trace_start();
         if self.exact.is_some() && solid.needs_pick_resolution() {
             let mesh=self.build_named(solid,preview.ok(),allowance,stop)?;
             trace(&mesh,started);
@@ -339,7 +347,7 @@ impl Engine for MeshEngine {
         if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnFace(_) | Solid::ExtrudeUntil { .. })) {
             return self.named_preview(solid, &[], stop);
         }
-        let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
+        let started = trace_start();
         if self.exact.is_some() && solid.needs_pick_resolution() {
             let mesh=self.build_named(solid,None,FIRST_ALLOWANCE,stop)?;
             trace(&mesh,started);
@@ -405,11 +413,16 @@ fn attempt_exact(build: impl FnOnce() -> Result<Arc<Mesh>, BuildError>, stop: &d
     }
 }
 
-fn trace(mesh: &Mesh, started: Option<std::time::Instant>) {
-    if let Some(started) = started {
+fn trace_start() -> Option<(std::time::Instant, u64)> {
+    std::env::var_os("SOLID_ENGINE_TRACE").map(|_| (std::time::Instant::now(), makepad_csg_brep_model::cost::process_cpu()))
+}
+
+fn trace(mesh: &Mesh, started: Option<(std::time::Instant, u64)>) {
+    if let Some((started, cpu)) = started {
         let backend = if mesh.exact { "exact" } else { "mesh" };
-        eprintln!("[solid-engine] {backend} volume={:.3} triangles={} time_ms={:.3}",
-            mesh.volume, mesh.indices.len()/3, started.elapsed().as_secs_f64()*1000.);
+        let cpu = makepad_csg_brep_model::cost::process_cpu().saturating_sub(cpu);
+        eprintln!("[solid-engine] {backend} volume={:.3} triangles={} time_ms={:.3} process_cpu_ms={:.1}",
+            mesh.volume, mesh.indices.len()/3, started.elapsed().as_secs_f64()*1000., cpu as f64 / 1e6);
     }
 }
 

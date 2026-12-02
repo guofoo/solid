@@ -22,6 +22,44 @@ pub(crate) fn enabled() -> bool {
     std::env::var_os("SOLID_ENGINE").as_deref() != Some(std::ffi::OsStr::new("mesh"))
 }
 
+/// Where one exact build's CPU goes, phase by phase, under `SOLID_ENGINE_TRACE`: this
+/// thread's own time and the kernel worker's stages (`makepad_csg_brep_model::cost`).
+struct PhaseTrace {
+    name: String,
+    last: u64,
+    lines: String,
+}
+
+impl PhaseTrace {
+    fn new(solid: &Solid) -> Option<Self> {
+        use makepad_csg_brep_model::cost;
+        if std::env::var_os("SOLID_ENGINE_TRACE").is_none() { return None; }
+        cost::enable(true);
+        let _ = cost::take();
+        let name = match solid { Solid::Tagged { tag, .. } => tag.label.clone(), _ => "untagged".into() };
+        Some(Self { name, last: cost::thread_cpu(), lines: String::new() })
+    }
+
+    fn mark(trace: &mut Option<Self>, phase: &str) {
+        if let Some(t) = trace { t.phase(phase); }
+    }
+
+    fn phase(&mut self, phase: &str) {
+        use makepad_csg_brep_model::cost;
+        let now = cost::thread_cpu();
+        let totals = cost::take();
+        self.lines += &format!(" phase {phase}: engine_cpu_ms={:.1}\n{}", (now - self.last) as f64 / 1e6, cost::report(&totals));
+        self.last = cost::thread_cpu();
+    }
+}
+
+impl Drop for PhaseTrace {
+    fn drop(&mut self) {
+        self.phase("rest");
+        eprint!("[solid-exact] {}\n{}", self.name, self.lines);
+    }
+}
+
 #[derive(Default)]
 pub(crate) struct Exact {
     pub(crate) exchange_steps: Option<Vec<graph::BrepStep>>,
@@ -90,6 +128,7 @@ impl Exact {
         extrusion_next_faces: bool,
         separate_copies: bool,
     ) -> Result<Arc<Mesh>, BuildError> {
+        let mut trace = PhaseTrace::new(solid);
         let worker = &self.worker;
         worker.clear_sources();
         let mut graph = graph::Graph::new();
@@ -104,6 +143,7 @@ impl Exact {
             }
             None => recipe::lower(&mut graph, worker, solid, stop, 0, &mut origins)?,
         };
+        PhaseTrace::mark(&mut trace, "lower");
         let row = origins.hole_row.filter(|_| solid.is_hole_row());
         let key = (graph.node(root).key, origins.tags.clone(), row, solid.combination());
         if let Some((mesh, last)) = self.meshes.get_mut(&key) {
@@ -114,6 +154,7 @@ impl Exact {
             }
             if self.exchange_steps.is_some() { self.exchange_steps = Some(graph::eval::brep_steps(&graph, root)); }
             *last = batch;
+            PhaseTrace::mark(&mut trace, "cached");
             return Ok(mesh.clone());
         }
         let steps = graph::eval::brep_steps(&graph, root);
@@ -124,7 +165,9 @@ impl Exact {
             let (_, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
             origins.face_origins(&faces)
         } else { HashMap::new() };
+        PhaseTrace::mark(&mut trace, "build+entities+names");
         let properties = worker.display_properties(steps.clone(), stop)?;
+        PhaseTrace::mark(&mut trace, "display_properties");
         check_cancelled(stop)?;
         let source = if let Some(primitive) = &round {
             Arc::new(primitive.mesh(&properties.faces)?)
@@ -134,6 +177,7 @@ impl Exact {
             worker.mesh_diagnostic(steps.clone(), recipe::CHORD, Some(stop))?
         };
         check_cancelled(stop)?;
+        PhaseTrace::mark(&mut trace, "mesh");
         if steps.iter().any(|s| worker.note(s.key).is_some()) {
             return Err(BuildError::new("Exact body failed validation."));
         }
@@ -162,6 +206,7 @@ impl Exact {
                 "Exact tessellation misses the body's bounds.", Approximation::Triangles,
             ));
         }
+        PhaseTrace::mark(&mut trace, "acceptance");
         mesh.exact_bounds = Some([lo, hi]);
         mesh.hole_row = row;
         if let Some((mode, _)) = solid.combination() {
@@ -177,6 +222,7 @@ impl Exact {
                 let stock = worker.mesh_diagnostic(stock, recipe::CHORD, Some(stop))?;
                 crate::display::exact_vertices(&stock)
             })?;
+            PhaseTrace::mark(&mut trace, "combination");
             if solid.has_feature_copies() {
                 let operation = if mode == crate::BoolMode::Union {
                     graph::BoolMode::Union
@@ -194,6 +240,7 @@ impl Exact {
                 );
             }
             mesh.combination = Some(report);
+            PhaseTrace::mark(&mut trace, "ineffective_copy");
         }
         mesh.min = lo.map(|v| v as f32);
         mesh.max = hi.map(|v| v as f32);
@@ -415,6 +462,7 @@ impl Exact {
         mesh.centre = centre;
         let mesh = Arc::new(mesh);
         self.meshes.insert(key, (mesh.clone(), batch));
+        PhaseTrace::mark(&mut trace, "names");
         Ok(mesh)
     }
 }
