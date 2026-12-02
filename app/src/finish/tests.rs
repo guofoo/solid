@@ -209,7 +209,8 @@ fn a_hole_rounds_to_the_face_grid_and_stays_on_a_slanted_plane() {
     let click = add(origin, add(scale(u, 2.33), scale(v, -1.61)));
     pick_face(&mut s, root, i, click);
     let job = s.modifier_job(Finish::Hole).unwrap();
-    let Solid::Hole { at, .. } = &job.bodies[0].1 else { panic!("expected a hole") };
+    let Solid::Tagged {solid,..} = &job.bodies[0].1 else { panic!("expected the hole command") };
+    let Solid::Hole { at, .. } = solid.as_ref() else { panic!("expected a hole") };
     let want = add(origin, add(scale(u, 2.), scale(v, -2.)));
     assert!(solid_viewport::math::length(sub(at.point, want)) < 1e-8);
     assert!(dot(sub(at.point, click), n).abs() < 1e-10);
@@ -458,9 +459,17 @@ fn the_worker_validates_the_exact_solid_the_document_will_rebuild() {
             pick_face(&mut s, b, top(&mesh), [2., 10., 3.]);
         }
         let job = s.modifier_job(tool).unwrap();
-        let preview = job.bodies[0].1.clone();
-        s.finish_modifier(evaluate(job)).unwrap();
-        assert_eq!(s.doc.solid_of(s.selection[0]), Some(preview));
+        let mut preview = job.bodies[0].1.clone();
+        let reply = evaluate(job);
+        let mesh = reply.bodies[0].1.as_ref().unwrap().clone();
+        let Solid::Tagged {tag,..} = &mut preview else { panic!("expected a tagged command") };
+        tag.capture=false;
+        tag.set_face_hit(None);
+        tag.picks=mesh.captured.clone();
+        s.finish_modifier(reply).unwrap();
+        let saved=s.doc.tagged_solid_of(s.selection[0]).unwrap();
+        assert_eq!(saved, preview);
+        assert_eq!(MeshEngine::new().build(&saved).unwrap().volume,mesh.volume);
     }
 }
 
@@ -516,6 +525,25 @@ fn centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane() {
     assert_eq!(at.point, [20., 16., 0.]);
     s.doc.undo();
     assert_eq!(s.doc.items(), before);
+}
+
+#[test]
+fn a_command_on_a_preview_saves_the_exact_edge_in_its_single_undo_step() {
+    let (mut s, body, _) = box_scene();
+    let preview = MeshEngine::mesh_only().build(&s.doc.solid_of(body).unwrap());
+    s.accept_body(body, preview);
+    s.pick_part(Some(edge(body, 0)), false);
+    let before = s.doc.items().to_vec();
+    let job = s.modifier_job(Finish::Fillet).unwrap();
+    let mut worker = MeshEngine::for_command();
+    let mesh = worker.build(&job.bodies[0].1).unwrap();
+    s.finish_modifier(Built {revision:job.revision,bodies:vec![(body,Ok(mesh))]}).unwrap();
+    let id=s.selection[0];
+    assert!(s.doc.item(id).unwrap().pick_names.first().is_some_and(Option::is_some));
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(),before);
+    assert!(s.doc.redo());
+    assert!(s.doc.item(id).unwrap().pick_names[0].is_some());
 }
 
 #[test]
@@ -687,6 +715,74 @@ fn a_delivered_hole_input_prepares_its_missing_face_fields_off_the_ui_thread() {
     }
     assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "-8");
     assert_eq!(hole_position::FACE_BUILDS.with(|n| n.get()), before, "triangulated input scanned on the UI thread");
+}
+
+#[test]
+fn snapping_a_preview_hole_across_a_gap_cannot_name_the_other_plates_face() {
+    let mut s = State::default();
+    let mut plates = Vec::new();
+    for x in [-5.4, 5.8] {
+        let plate = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(plate, solid_model::Shape::Box { width:11., height:10., depth:40. });
+        s.doc.set_position(plate, [x,0.,0.]);
+        plates.push(plate);
+    }
+    let id = s.doc.combine(CombineMode::Union, &plates).unwrap();
+    let preview = MeshEngine::mesh_only().build(&s.doc.solid_of(id).unwrap()).unwrap();
+    let point = [0.4,5.,0.];
+    let face = preview.face_at(point,[0.,1.,0.]).unwrap();
+    s.accept_body(id, Ok(preview));
+    pick_face(&mut s,id,face as usize,point);
+    let before = s.doc.revision();
+    let reply = evaluate(s.modifier_job(Finish::Hole).unwrap());
+    let status = s.finish_modifier(reply).unwrap();
+    assert!(status.contains("outside its named face"), "{status}");
+    assert_eq!(s.doc.revision(), before);
+}
+
+#[test]
+fn the_first_radius_edit_can_preview_with_the_commands_verified_edge() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, id, _) = box_scene();
+    s.pick_part(Some(edge(id,0)), false);
+    let finish = create(&mut s, Finish::Fillet);
+    s.next_job().unwrap();
+    s.doc.set_fillet(finish, 3.);
+    let (wake, ready) = std::sync::mpsc::channel();
+    s.worker = Some(DisplayWorker::new(move || { let _ = wake.send(()); }));
+    app.s = s;
+    app.document_changed(&mut cx);
+    ready.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+    let (preview, final_answer) = app.s.worker.as_ref().unwrap().poll().unwrap();
+    assert!(!final_answer);
+    assert!(preview.bodies.iter().any(|(id,result)| *id == finish && result.as_ref().is_ok_and(|m| !m.exact)));
+}
+
+#[test]
+fn a_named_holes_xy_fields_and_centre_edit_its_current_rotated_face() {
+    let (mut s, plate, mesh) = box_scene();
+    pick_face(&mut s,plate,top(&mesh),[12.,10.,0.]);
+    let hole = create(&mut s, Finish::Hole);
+    s.doc.set_rotation(plate, [0.,90.,0.]);
+    let mut engine = MeshEngine::new();
+    s.hole_inputs.insert(plate, MeshEngine::mesh_only().build(&s.doc.solid_of(plate).unwrap()).unwrap());
+    assert!(s.hole_face(hole).is_none(), "a preview cannot verify the named entry");
+    s.hole_inputs.insert(plate, engine.build(&s.doc.tagged_solid_of(plate).unwrap()).unwrap());
+    let face = s.hole_face(hole).unwrap();
+    let Kind::Hole { at,.. } = s.doc.item(hole).unwrap().kind else { panic!("expected a hole") };
+    let xy = face.coordinates(at);
+    assert!(xy[0].abs()<1e-8 && (xy[1]-12.).abs()<1e-8, "{xy:?}");
+    let original = s.doc.items().to_vec();
+    face.place(&mut s.doc,hole,Some((0,"3")));
+    let drilled = engine.build(&s.doc.solid_of(hole).unwrap()).unwrap();
+    let removed = std::f64::consts::PI*2.5_f64.powi(2)*20.;
+    assert!((drilled.centre[0]+3.*removed/drilled.volume).abs()<1e-7);
+    assert!((drilled.centre[2]-12.*removed/drilled.volume).abs()<1e-7);
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(),original);
+    face.place(&mut s.doc,hole,None);
+    let centred = engine.build(&s.doc.solid_of(hole).unwrap()).unwrap();
+    assert!(centred.centre[0].abs()<1e-7 && centred.centre[2].abs()<1e-7);
 }
 
 #[test]

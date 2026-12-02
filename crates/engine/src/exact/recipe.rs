@@ -50,6 +50,7 @@ pub(super) fn lower(
     solid: &Solid,
     stop: &dyn Fn() -> bool,
     depth: usize,
+    origins: &mut super::names::Origins,
 ) -> Result<NodeId, BuildError> {
     check_cancelled(stop)?;
     // Bound our own traversal on callers' stacks. The original history limit
@@ -64,9 +65,20 @@ pub(super) fn lower(
         _ => true,
     };
     if !resolved { return Err(unsupported()); }
-    let child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1);
+    let mut child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1, origins);
     let valid = supported_length;
     match *solid {
+        Solid::Tagged { solid: ref inner, ref tag } => {
+            match unplaced(inner) {
+                Solid::Hole {..} | Solid::Holes {..} => {origins.holes.insert(tag.item);}
+                Solid::DraftedExtrude {..} => {origins.drafts.insert(tag.item);}
+                _ => {}
+            }
+            let first = graph.len();
+            let result = lower(graph, worker, inner, stop, depth, origins)?;
+            origins.claim(graph, first, tag);
+            Ok(result)
+        }
         Solid::Box { size } if size.into_iter().all(valid) => node(graph, Op::Box { size }, &[]),
         Solid::Cylinder {
             radius,
@@ -124,6 +136,9 @@ pub(super) fn lower(
             let source = if let Some((plate, hole)) = profile.edge_hole() {
                 let a = node(graph, op(g::Sketch::new(vec![plate.shape()?])), &[])?;
                 let b = node(graph, op(g::Sketch::new(vec![hole.shape()?])), &[])?;
+                let outer = usize::from(&profile.outlines[0] != plate);
+                origins.contours.insert(a.0 as usize,outer);
+                origins.contours.insert(b.0 as usize,1-outer);
                 node(
                     graph,
                     Op::Boolean {
@@ -147,6 +162,7 @@ pub(super) fn lower(
                             outlines: vec![simple.outlines[i].clone()],
                         };
                         let prism = node(graph, op(outline.sketch_cancellable(stop)?), &[])?;
+                        origins.contours.insert(prism.0 as usize,i);
                         let mode = if depth % 2 == 0 {
                             g::BoolMode::Union
                         } else {
@@ -538,7 +554,7 @@ impl crate::Profile {
 }
 
 fn unplaced(mut solid: &Solid) -> &Solid {
-    while let Solid::Placed { solid: inner, .. } = solid {
+    while let Solid::Placed { solid: inner, .. } | Solid::Tagged { solid: inner, .. } = solid {
         solid = inner;
     }
     solid

@@ -13,19 +13,33 @@ pub(super) struct PickedPart {
 
 pub(super) struct ReboundPicks {
     pub before: Vec<PickedPart>,
-    pub after: Vec<Option<Part>>,
+    pub after: Vec<Option<PickedPart>>,
 }
 
-pub(super) fn rebind(part: Part, point: P3, normal: P3, mesh: &Mesh) -> Option<Part> {
-    match part {
-        Part::Face(_) => mesh.face_at(point, normal).map(Part::Face),
-        Part::Edge(_) => mesh.edge_at(point).map(Part::Edge),
-    }
+pub(super) fn rebind(hit: PickedPart, previous: &Mesh, mesh: &Mesh) -> Option<PickedPart> {
+    let point = hit.point;
+    let (part, point, normal) = match hit.part {
+        Part::Face(i) => match previous.face_name(i as usize) {
+            Some(name) => {
+                let id = mesh.named_face_index(name).ok()?;
+                (Part::Face(id as u32), mesh.point_on_face(id, point)?, mesh.face_info[id].normal.unwrap_or(hit.normal))
+            }
+            None => (Part::Face(mesh.face_at(point, hit.normal)?), point, hit.normal),
+        },
+        Part::Edge(i) => match previous.edge_name(i as usize) {
+            Some(name) => {
+                let id = mesh.named_edge_index(&name).ok()?;
+                (Part::Edge(id as u32), mesh.point_on_edge(id, point)?, hit.normal)
+            }
+            None => (Part::Edge(mesh.edge_at(point)?), point, hit.normal),
+        },
+    };
+    Some(PickedPart { part, point, normal, ..hit })
 }
 
 impl ReboundPicks {
-    pub fn new(before: Vec<PickedPart>, mesh: &Mesh) -> Self {
-        let after = before.iter().map(|p| rebind(p.part, p.point, p.normal, mesh)).collect();
+    pub fn new(before: Vec<PickedPart>, previous: &Mesh, mesh: &Mesh) -> Self {
+        let after = before.iter().map(|&hit| rebind(hit, previous, mesh)).collect();
         Self { before, after }
     }
 
@@ -35,9 +49,9 @@ impl ReboundPicks {
         let mut parts = self.after.into_iter();
         state.picks.retain_mut(|p| {
             if p.body != id { return true }
-            if let Some(part) = parts.next().flatten() {
-                p.part = part;
-                seen.insert(part)
+            if let Some(hit) = parts.next().flatten() {
+                *p = hit;
+                seen.insert(hit.part)
             } else { false }
         });
         if lost {
@@ -417,4 +431,35 @@ fn clearing_the_last_part_only_allows_all_edges_after_an_explicit_body_pick() {
         app.pick(&mut cx, Some(id), false);
         assert!(app.s.modifier_job(Finish::Fillet).is_ok());
     }
+}
+
+#[cfg(test)]
+#[test]
+fn a_point_pick_on_two_indistinguishable_copies_survives_a_replacement() {
+    use solid_engine::{Engine, NodeTag, PatternStep, Solid};
+    let row = Solid::Pattern {
+        solid: Solid::Box { size: [10.;3] }.tagged(NodeTag::new(1,"Box")).into(),
+        step: PatternStep::Linear([20.,0.,0.]), count: 2,
+    }.tagged(NodeTag::new(2,"Pattern"));
+    let mesh = MeshEngine::new().build(&row).unwrap();
+    let p = PickedPart { body: 2, part: Part::Edge(0), point: mesh.edge_info[0].middle, normal: [0.;3] };
+    assert_eq!(rebind(p, &mesh, &mesh), Some(p));
+}
+
+#[cfg(test)]
+#[test]
+fn trimming_one_end_of_a_unique_edge_preserves_the_pick_on_what_is_left() {
+    use solid_engine::{BoolMode, Engine, NodeTag, Solid};
+    let plate = Solid::Box { size: [60.,10.,40.] }.tagged(NodeTag::new(1,"Plate"));
+    let trim = Solid::Placed { solid: Solid::Box { size:[20.,20.,20.] }.tagged(NodeTag::new(2,"Tool")).into(),
+        position:[30.,0.,20.], rotation:[0.;3] };
+    let mut engine = MeshEngine::new();
+    let before = engine.build(&plate).unwrap();
+    let after = engine.build(&Solid::Boolean { mode:BoolMode::Difference, a:plate.into(),
+        tools:vec![trim] }.tagged(NodeTag::new(3,"Cut"))).unwrap();
+    let point = [30.,5.,18.];
+    let pick = PickedPart { body:3, part:Part::Edge(before.edge_at(point).unwrap()), point, normal:[0.;3] };
+    let hit = rebind(pick, &before, &after).expect("the original faces still share exactly one edge");
+    assert_eq!(hit.part, Part::Edge(after.edge_at([30.,5.,0.]).unwrap()));
+    assert!((hit.point[2] - 10.).abs() < 1e-5);
 }

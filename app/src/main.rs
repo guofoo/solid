@@ -991,10 +991,10 @@ impl App {
         s.sync_build_drag();
         if let Some(mut job) = s.next_job() {
             // Successful modifier validation already supplied the new root's mesh.
-            job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current && (b.mesh.exact || s.root_builds.finalized.contains(id))));
+            job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current && (b.mesh.named_root == Some(*id) || s.root_builds.finalized.contains(id))));
             if let Some(worker) = &s.worker {
                 s.root_builds.mark_pending(&job, worker.refines());
-                worker.submit(job);
+                worker.submit_with_previous(job, |id| s.bodies.get(&id).map(|body| body.mesh.as_ref()));
             }
         }
         if let Some(mut job) = s.nested_job() {

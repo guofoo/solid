@@ -2,6 +2,30 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.14 "Names" (2026-12-01)
+
+- Fillet, Chamfer, Shell and Hole remember the faces and edges they were put on. Stretch a
+  60 mm plate to 200 mm and its fillet stays on the short end. Enlarge a hole and its rim
+  keeps its chamfer. A blind hole follows its face when the plate gets thicker or turns.
+- Removing a picked edge keeps the last good part on screen. The failed feature names the
+  missing edge, including the sketch line that made its side. If a cut divides a face into
+  two possible pieces, the feature asks for another pick.
+- A pick made while the preview is on screen gets its name when the finishing command
+  succeeds. Undo takes back the whole command in one step. Saving a named finish uses file
+  version 13. Older parts keep their original point picks and can still be edited.
+
+**Known problems**
+
+- A sketch placed on a face keeps the plane it had when it was made. Moving the face later
+  still leaves the sketch behind.
+- A mesh-only input, indistinguishable pattern copies, a side of a tapered rectangular loft,
+  or a face with several possible origins can still give a new feature a point pick. Such a
+  pick can move to another edge after a large edit. The properties of a saved named finish
+  report a failure if its input can no longer verify the name.
+- After an edit that moves a named part, the last good picture can stay on screen until the
+  exact worker finds it. Opening a named part for the first time can show “building” for
+  this interval.
+
 ## v0.6.3: Sketch Fillet with dimensions, and features that repeat (2026-12-01)
 
 The last of what the two reviews and the by-hand session found, in sketches, patterns and

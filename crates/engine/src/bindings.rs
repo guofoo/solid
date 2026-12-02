@@ -1,0 +1,381 @@
+//! Resolve on the unmodified input, including when the finishing operation itself needs the
+//! mesh evaluator. A preview may reuse a resolution only for exactly the same input recipe.
+use crate::display::{dot, sub};
+use crate::{BuildError, FacePick, Mesh, NodeTag, PickName, Solid};
+use std::sync::Arc;
+
+#[derive(Clone, Debug)]
+pub(crate) struct Hint {
+    item: u64,
+    source: Arc<Solid>,
+    names: Vec<Option<PickName>>,
+    clicks: Vec<FacePick>,
+    resolved: Vec<FacePick>,
+}
+
+#[derive(Default)]
+pub(crate) struct Bindings {
+    pub hints: Vec<Hint>,
+    pub captured: Vec<Option<PickName>>,
+    pub hole_command_input: Option<Arc<Mesh>>,
+}
+
+fn index(names: &[Option<PickName>], name: &PickName, label: &str) -> Result<usize, BuildError> {
+    let mut hits = names.iter().enumerate().filter(|(_, p)| {
+        p.as_ref()
+            .is_some_and(|p| p.faces == name.faces && (name.ends.is_empty() || name.ends == p.ends))
+    });
+    match (hits.next(), hits.next()) {
+        (Some((i, _)), None) => Ok(i),
+        (None, _) => Err(BuildError::new(format!(
+            "{label}: {} is gone.",
+            name.description
+        ))),
+        _ => Err(BuildError::new(format!(
+            "{label}: {} has split. Pick the piece you want.",
+            name.description
+        ))),
+    }
+}
+
+fn distance_squared(a: crate::P3, b: crate::P3) -> f64 {
+    let d = sub(a, b);
+    dot(d, d)
+}
+
+impl Mesh {
+    /// A Hole command validates its input at identity before wrapping the old root.
+    /// Reuse that named surface for the fields only while its source recipe matches.
+    pub fn captured_hole_input(&self, input: impl FnOnce() -> Option<Solid>) -> Option<&Arc<Mesh>> {
+        let mesh = self.hole_command_input.as_ref()?;
+        let Solid::Placed { solid, position, rotation } = self.resolved.last()?.source.as_ref() else { return None };
+        (*position == [0.; 3] && *rotation == [0.; 3] && input().as_ref() == Some(solid.as_ref())).then_some(mesh)
+    }
+
+    /// A fresh click can bind only an unambiguous origin. The full candidate
+    /// tables also retain duplicates so a previously saved name reports a split.
+    pub fn face_name(&self, face: usize) -> Option<&PickName> {
+        let name = self.face_names.get(face)?.as_ref()?;
+        (self.named_face_index(name).ok()? == face).then_some(name)
+    }
+
+    pub fn edge_name(&self, edge: usize) -> Option<PickName> {
+        let mut name = self.edge_names.get(edge)?.clone()?;
+        if self
+            .edge_names
+            .iter()
+            .flatten()
+            .filter(|p| p.faces == name.faces)
+            .take(2)
+            .count()
+            == 1
+        {
+            name.ends.clear();
+        }
+        (self.named_edge_index(&name).ok()? == edge).then_some(name)
+    }
+
+    pub fn named_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
+        index(&self.face_names, name, "Face")
+    }
+
+    pub fn named_edge_index(&self, name: &PickName) -> Result<usize, BuildError> {
+        index(&self.edge_names, name, "Edge")
+    }
+
+    /// Keep the hit on the selected part when its supporting geometry moves.
+    pub fn point_on_face(&self, face: usize, point: crate::P3) -> Option<crate::P3> {
+        self.indices
+            .chunks_exact(3)
+            .zip(&self.face_of)
+            .filter(|(_, id)| **id as usize == face)
+            .map(|(tri, _)| {
+                let [a, b, c] = [0, 1, 2].map(|k| self.positions[tri[k] as usize].map(f64::from));
+                makepad_csg_brep_model::query::on_triangle(point, a, b, c)
+            })
+            .min_by(|a, b| distance_squared(*a, point).total_cmp(&distance_squared(*b, point)))
+    }
+
+    pub fn point_on_edge(&self, edge: usize, point: crate::P3) -> Option<crate::P3> {
+        self.edges
+            .iter()
+            .zip(&self.edge_of)
+            .filter(|(_, id)| **id as usize == edge)
+            .map(|(segment, _)| {
+                let [a, b] = segment.map(|p| p.map(f64::from));
+                makepad_csg_brep_model::query::on_segment(point, a, b)
+            })
+            .min_by(|a, b| distance_squared(*a, point).total_cmp(&distance_squared(*b, point)))
+    }
+
+    pub fn face_grid(&self, i: usize) -> Option<(crate::P3, crate::P3, crate::P3)> {
+        let face = self.face_info.get(i)?;
+        let normal = face.normal?;
+        let axes = self
+            .face_names
+            .get(i)
+            .and_then(Option::as_ref)
+            .and_then(|name| self.item_axes.get(&name.faces.first()?.item))
+            .copied()
+            .unwrap_or(crate::names::IDENTITY);
+        let mut local_normal =
+            std::array::from_fn(|j| (0..3).map(|k| axes[k][j] * normal[k]).sum::<f64>());
+        // Drop rotation roundoff at the top-view pole before choosing grid axes.
+        for v in &mut local_normal {
+            if v.abs() < 1e-12 {
+                *v = 0.;
+            }
+        }
+        let (plane, _, rotation) = crate::sketch_placement_on_face(FacePick {
+            point: [0.; 3],
+            normal: local_normal,
+        });
+        let (u, v, _) = crate::SketchFrame {
+            plane,
+            position: [0.; 3],
+            rotation,
+        }
+        .axes();
+        let [u, v] = [u, v].map(|a| axes.map(|row| dot(row, a)));
+        let position = face.middle;
+        let mut low = [f64::INFINITY; 2];
+        let mut high = [f64::NEG_INFINITY; 2];
+        for (tri, _) in self
+            .indices
+            .chunks_exact(3)
+            .zip(&self.face_of)
+            .filter(|(_, id)| **id as usize == i)
+        {
+            for &id in tri {
+                let p = sub(self.positions[id as usize].map(f64::from), position);
+                for (k, axis) in [u, v].iter().enumerate() {
+                    let x = dot(p, *axis);
+                    low[k] = low[k].min(x);
+                    high[k] = high[k].max(x);
+                }
+            }
+        }
+        let centre = std::array::from_fn(|k| {
+            position[k] + 0.5 * (low[0] + high[0]) * u[k] + 0.5 * (low[1] + high[1]) * v[k]
+        });
+        Some((centre, u, v))
+    }
+
+    pub fn named_face_pick(
+        &self,
+        name: &PickName,
+        at: FacePick,
+        opening: bool,
+    ) -> Result<FacePick, BuildError> {
+        let i = index(&self.face_names, name, "Face")?;
+        let f = &self.face_info[i];
+        let n = f
+            .normal
+            .ok_or_else(|| BuildError::new("The named face is no longer flat."))?;
+        let height = dot(sub(f.middle, at.point), n);
+        let p = if let Some(([x, y], (c, u, v))) = name.offset().zip(self.face_grid(i)) {
+            std::array::from_fn(|k| c[k] + x * u[k] + y * v[k])
+        } else {
+            std::array::from_fn(|i| at.point[i] + height * n[i])
+        };
+        if opening {
+            return Ok(FacePick {
+                point: f.middle,
+                normal: n,
+            });
+        }
+        let inside = self
+            .indices
+            .chunks_exact(3)
+            .zip(&self.face_of)
+            .filter(|(_, id)| **id as usize == i)
+            .any(|(tri, _)| {
+                let [a, b, c] = [0, 1, 2].map(|k| self.positions[tri[k] as usize].map(f64::from));
+                let d = sub(makepad_csg_brep_model::query::on_triangle(p, a, b, c), p);
+                dot(d, d) <= 1e-10
+            });
+        if !inside {
+            return Err(BuildError::new("The hole entry is outside its named face."));
+        }
+        Ok(FacePick {
+            point: p,
+            normal: n,
+        })
+    }
+}
+
+impl Bindings {
+    pub fn prepare(
+        &mut self,
+        s: &mut Solid,
+        hints: &[Hint],
+        build: &mut impl FnMut(&Solid) -> Result<Option<Arc<Mesh>>, BuildError>,
+    ) -> Result<(), BuildError> {
+        match s {
+            Solid::Tagged { tag, solid } => {
+                self.prepare(solid, hints, build)?;
+                if tag.capture || tag.picks.iter().any(Option::is_some) {
+                    self.finish(solid, tag, hints, build)?;
+                    tag.capture = false;
+                    tag.set_face_hit(None);
+                    tag.picks.clear();
+                }
+            }
+            Solid::Boolean { a, tools, .. } => {
+                self.prepare(a, hints, build)?;
+                for b in tools {
+                    self.prepare(b, hints, build)?;
+                }
+            }
+            Solid::Placed { solid, .. }
+            | Solid::Fillet { solid, .. }
+            | Solid::Chamfer { solid, .. }
+            | Solid::Hole { solid, .. }
+            | Solid::Holes { solid, .. }
+            | Solid::Shell { solid, .. }
+            | Solid::Pattern { solid, .. }
+            | Solid::Mirror { solid, .. } => self.prepare(solid, hints, build)?,
+            _ => {}
+        }
+        Ok(())
+    }
+
+    fn finish(
+        &mut self,
+        feature: &mut Solid,
+        tag: &NodeTag,
+        hints: &[Hint],
+        build: &mut impl FnMut(&Solid) -> Result<Option<Arc<Mesh>>, BuildError>,
+    ) -> Result<(), BuildError> {
+        let (source, clicks, edge, opening) = match feature {
+            Solid::Fillet { solid, edges, .. } | Solid::Chamfer { solid, edges, .. } => (
+                solid,
+                edges
+                    .iter()
+                    .map(|&point| FacePick {
+                        point,
+                        normal: [0.; 3],
+                    })
+                    .collect(),
+                true,
+                false,
+            ),
+            Solid::Hole { solid, at, .. }
+            | Solid::Holes {
+                solid, seed: at, ..
+            } => (solid, vec![*at], false, false),
+            Solid::Shell {
+                solid,
+                open: Some(at),
+                ..
+            } => (solid, vec![*at], false, true),
+            _ => return Ok(()),
+        };
+        let cached = hints.iter().find(|h| {
+            h.item == tag.item
+                && h.names == tag.picks
+                && h.clicks == clicks
+                && h.source.as_ref() == source.as_ref()
+        });
+        let hint = if let Some(h) = cached {
+            h.clone()
+        } else {
+            let Some(mesh) = build(source)? else {
+                if let Some(name) = tag.picks.iter().flatten().next() {
+                    if name.faces.iter().any(|f| !source.has_origin(f)) {
+                        return Err(BuildError::new(format!(
+                            "{}: {} is gone.",
+                            tag.label, name.description
+                        )));
+                    }
+                    return Err(BuildError::new(format!(
+                        "{}: could not verify {} on its input.",
+                        tag.label, name.description
+                    )));
+                }
+                return Ok(());
+            };
+            let list = if edge {
+                &mesh.edge_names
+            } else {
+                &mesh.face_names
+            };
+            let mut resolved = clicks.clone();
+            let mut names = Vec::new();
+            for (i, &click) in clicks.iter().enumerate() {
+                let saved = tag.picks.get(i).and_then(Option::as_ref);
+                let mut name = if tag.capture {
+                    let hit = if edge {
+                        mesh.edge_at(click.point)
+                    } else {
+                        mesh.face_at(tag.hit_point(click.point), click.normal)
+                    };
+                    let hit = hit.filter(|&id| {
+                        edge || mesh.face_info[id as usize]
+                            .normal
+                            .is_some_and(|n| dot(n, click.normal) > 0.99999)
+                    });
+                    saved
+                        .or_else(|| hit.and_then(|id| list.get(id as usize)?.as_ref()))
+                        .filter(|n| index(list, n, &tag.label).is_ok())
+                        .cloned()
+                } else {
+                    saved.cloned()
+                };
+                if let Some(n) = &mut name {
+                    let id = index(list, n, &tag.label)?;
+                    if tag.capture && edge {
+                        if let Some(edge_name) = mesh.edge_name(id) {
+                            *n = edge_name;
+                        }
+                    }
+                    if tag.capture && !edge && !opening {
+                        if let Some((c, u, v)) = mesh.face_grid(id) {
+                            let d = sub(click.point, c);
+                            n.set_offset([dot(d, u), dot(d, v)]);
+                        }
+                    }
+                    if edge {
+                        resolved[i].point = mesh.edge_info[id].middle;
+                    } else {
+                        resolved[i] = mesh.named_face_pick(n, click, opening)?;
+                    }
+                }
+                names.push(name);
+            }
+            if tag.capture {
+                self.captured.clone_from(&names);
+                if !edge && !opening && names.iter().any(Option::is_some) {
+                    self.hole_command_input = Some(mesh);
+                }
+            }
+            Hint {
+                item: tag.item,
+                source: Arc::new((**source).clone()),
+                names,
+                clicks,
+                resolved,
+            }
+        };
+        match feature {
+            Solid::Fillet { edges, .. } | Solid::Chamfer { edges, .. } => {
+                for (p, r) in edges.iter_mut().zip(&hint.resolved) {
+                    *p = r.point;
+                }
+            }
+            Solid::Hole { at, .. } | Solid::Shell { open: Some(at), .. } => *at = hint.resolved[0],
+            Solid::Holes { seed, picks, .. } => {
+                let delta = sub(hint.resolved[0].point, seed.point);
+                for (i, at) in picks.iter_mut().enumerate() {
+                    let move_by = tag.copy_vector(i, delta);
+                    at.point = std::array::from_fn(|k| at.point[k] + move_by[k]);
+                    at.normal = tag.copy_vector(i, hint.resolved[0].normal);
+                }
+                *seed = hint.resolved[0];
+            }
+            _ => {}
+        }
+        self.hints.push(hint);
+        Ok(())
+    }
+}

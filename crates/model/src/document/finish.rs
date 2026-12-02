@@ -62,7 +62,7 @@ impl Document {
             rotation: if take_placement { input.rotation } else { [0.; 3] },
             color: input.color,
             visible: input.visible,
-            suppressed: false,
+            pick_names: vec![], suppressed: false,
         };
         let id = self.insert(modifier);
         if take_placement {

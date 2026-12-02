@@ -42,13 +42,14 @@ pub(super) struct Replacement {
 
 impl Request {
     fn prepare(self) -> Replacement {
-        let rebound = ReboundPicks::new(self.picks, &self.mesh);
+        let rebound = ReboundPicks::new(self.picks, &self.previous, &self.mesh);
         let body = SceneBody {
             id: self.id, matrix: self.matrix, color: self.color, mesh: Arc::new(view_mesh(&self.mesh)),
         };
-        let hover = self.hover.and_then(|h| parts::rebind(h.part, h.point, h.normal, &self.mesh)
-            .map(|part| PartHit { part, ..h }));
-        let buffers = PreparedBody::new(&body, rebound.after.iter().flatten().copied(), hover, self.section);
+        let hover = self.hover.and_then(|h| parts::rebind(
+            PickedPart { body: self.id, part: h.part, point: h.point, normal: h.normal }, &self.previous, &self.mesh)
+            .map(|hit| PartHit { part: hit.part, point: hit.point, normal: hit.normal, ..h }));
+        let buffers = PreparedBody::new(&body, rebound.after.iter().flatten().map(|p| p.part), hover, self.section);
         Replacement { revision: self.revision, previous: self.previous, mesh: self.mesh, body, section: self.section, rebound, buffers, hover: self.hover }
     }
 }
@@ -75,15 +76,17 @@ impl App {
         let solid_model::Kind::Hole { source: input, at, .. } = item.kind else { return };
         if source != input { return; }
         let Some(mesh) = self.s.hole_inputs.get(&source) else { return };
+        if !mesh.exact && !item.pick_names.is_empty() && self.s.nested_builds.pending.contains(&source) { return; }
         let Some(parent) = self.s.doc.item(source) else { return };
         let matrix = solid_engine::placement_matrix(parent.position, parent.rotation);
         let (send, ready) = mpsc::channel();
         self.pending_hole_fields = Some(PendingHoleFields {
             hole: item.id, revision: self.s.doc.revision(), source, mesh: mesh.clone(), ready,
         });
+        let name = item.pick_names.first().cloned().flatten();
         let mesh = mesh.clone();
         self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
-            if send.send(finish::HoleFace::from_input(&mesh, matrix, at)).is_ok() { SignalToUI::set_ui_signal(); }
+            if send.send(finish::HoleFace::from_input(&mesh, matrix, at, name.as_ref())).is_ok() { SignalToUI::set_ui_signal(); }
         });
     }
 
@@ -145,6 +148,42 @@ mod tests {
     use super::*;
     use solid_engine::Engine;
     use solid_viewport::Part;
+
+    #[test]
+    fn replacement_follows_the_named_short_edge_and_reports_a_different_owner_at_the_same_point() {
+        let mut engine = MeshEngine::new();
+        let mut build = |width, owner| engine.build(&solid_engine::Solid::Box {
+            size: [width, 10., 40.],
+        }.tagged(solid_engine::NodeTag::new(owner, "Plate"))).unwrap();
+        let before = build(60., 1);
+        let point = [30., 5., 0.];
+        let part = Part::Edge(before.edge_at(point).unwrap());
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let id = app.s.doc.add(ShapeKind::Box);
+        app.s.accept_body(id, Ok(before));
+        app.s.pick_part(Some(PickedPart { body: id, part, point, normal: [0.; 3] }), false);
+        let revision = app.s.doc.revision();
+        let saved = app.s.doc.to_json();
+        let mut notices = Vec::new();
+        for owner in [1, 2] {
+            let mesh = build(200., owner);
+            app.queue_replacement(&cx, id, mesh);
+            let ready = app.replacements.as_ref().unwrap().ready
+                .recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+            assert!(app.publish_replacement(&mut cx, ready, &mut notices));
+            if owner == 1 {
+                assert!(notices.is_empty(), "{notices:?}");
+                let mesh = &app.s.bodies[&id].mesh;
+                assert_eq!(app.s.picks[0].part, Part::Edge(mesh.edge_at([100., 5., 0.]).unwrap()));
+            }
+        }
+        assert!(app.s.picks.is_empty());
+        assert_eq!(notices, ["The updated body no longer contains a picked part. Pick it again"]);
+        assert_eq!(app.s.doc.revision(), revision);
+        assert_eq!(app.s.doc.to_json(), saved);
+        assert!(app.s.doc.undo());
+        assert!(app.s.doc.items().is_empty());
+    }
 
     #[test]
     fn a_replacement_uses_the_picks_and_section_that_are_current_at_publication() {

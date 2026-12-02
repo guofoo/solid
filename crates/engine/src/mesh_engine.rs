@@ -59,13 +59,16 @@ impl MeshEngine {
 
     /// Reuse the preview on unsupported geometry or a deadline. Never rebuild it here.
     fn exact_mesh(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Refinement,BuildError> {
+        self.exact_until(solid, stop, std::time::Instant::now() + std::time::Duration::from_secs(5))
+    }
+
+    fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: std::time::Instant) -> Result<Refinement,BuildError> {
         let Some(exact) = &mut self.exact else { return Ok(Refinement::Unsupported); };
         check_cancelled(stop)?;
         if self.retired_wait.as_ref().is_some_and(|waiting| waiting.load(std::sync::atomic::Ordering::Acquire)) {
             return Ok(Refinement::TimedOut);
         }
         self.retired_wait = None;
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         let bounded_stop = || stop() || std::time::Instant::now() >= deadline;
         let result = attempt_exact(|| exact.build(solid, self.batch, &bounded_stop), &bounded_stop);
         if std::time::Instant::now() >= deadline {
@@ -77,8 +80,74 @@ impl MeshEngine {
         result.map(|mesh| mesh.map_or(Refinement::Unsupported, Refinement::Ready))
     }
 
+    fn build_preview(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+        let built = guarded(|| {
+            let mut graph = csg::Graph::new();
+            let mut picks = Vec::new();
+            let root = lower(&mut graph, solid, self, stop, &mut picks)?;
+            self.asked.extend(graph.nodes.iter().map(|node| node.key));
+            let key = (graph.node(root).key, picks);
+            if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
+                *asked = self.batch;
+                return Ok(mesh.clone());
+            }
+            let triangles = self.evaluator.mesh(&graph, root, Some(stop)).map_err(|e| build_error(&graph, e))?;
+            if stop() {
+                return Err(BuildError::new("Build cancelled."));
+            }
+            let native_box = crate::topology::rounded_box_node(&graph, root)
+                .map(|id| self.evaluator.mesh(&graph, id, Some(stop)))
+                .transpose()
+                .map_err(|e| build_error(&graph, e))?;
+            if stop() { return Err(BuildError::new("Build cancelled.")); }
+            let mesh = Arc::new(display_mesh_with_box(&triangles, native_box.as_deref())?);
+            self.meshes.insert(key, (mesh.clone(), self.batch));
+            Ok(mesh)
+        });
+        match built {
+            Ok(mesh) => Ok(mesh),
+            Err(Failed::Error(error)) => Err(error),
+            Err(Failed::Panic(error)) => {
+                // The kernel stopped half way: do not trust what it left behind.
+                self.evaluator = evaluator();
+                Err(error)
+            }
+        }
+    }
+
+    fn build_named(&mut self, solid: &Solid, verified_preview: Option<Arc<Mesh>>, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+        let mut prepared = solid.clone();
+        let mut bindings = crate::bindings::Bindings::default();
+        let deadline=std::time::Instant::now()+std::time::Duration::from_secs(5);
+        let mut timed_out = false;
+        let mut exact = |s: &Solid| {
+            match self.exact_until(s, stop, deadline)? {
+                Refinement::Ready(mesh) => Ok(Some(mesh)),
+                Refinement::Unsupported => Ok(None),
+                Refinement::TimedOut => { timed_out = true; Ok(None) }
+            }
+        };
+        let resolve = bindings.prepare(&mut prepared, &[], &mut exact);
+        let result = match resolve.and_then(|()| exact(&prepared)) {
+            Ok(Some(mesh)) => mesh,
+            Ok(None) => verified_preview.map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error() } else { e })?,
+            Err(_) if timed_out && !stop() => return verified_preview.ok_or_else(timeout_error),
+            Err(e) => return Err(e),
+        };
+        let mut mesh = (*result).clone();
+        mesh.captured = bindings.captured;
+        mesh.hole_command_input = bindings.hole_command_input;
+        mesh.resolved = bindings.hints;
+        Ok(Arc::new(mesh))
+    }
+
     pub(crate) fn refine(&mut self, solid: &Solid, preview: Result<Arc<Mesh>,BuildError>, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_|std::time::Instant::now());
+        if self.exact.is_some() && solid.needs_pick_resolution() {
+            let mesh=self.build_named(solid,preview.ok(),stop)?;
+            trace(&mesh,started);
+            return Ok(mesh);
+        }
         match self.exact_mesh(solid, stop)? {
             Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
             Refinement::Unsupported => preview,
@@ -120,44 +189,21 @@ impl Engine for MeshEngine {
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
+        if self.exact.is_some() && solid.needs_pick_resolution() {
+            let mesh=self.build_named(solid,None,stop)?;
+            trace(&mesh,started);
+            return Ok(mesh);
+        }
         let refinement = if self.preview_first { Refinement::Unsupported } else { self.exact_mesh(solid, stop)? };
         if let Refinement::Ready(mesh) = refinement {
             trace(&mesh, started);
             return Ok(mesh);
         }
-        let built = guarded(|| {
-            let mut graph = csg::Graph::new();
-            let mut picks = Vec::new();
-            let root = lower(&mut graph, solid, self, stop, &mut picks)?;
-            self.asked.extend(graph.nodes.iter().map(|node| node.key));
-            let key = (graph.node(root).key, picks);
-            if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
-                *asked = self.batch;
-                return Ok(mesh.clone());
-            }
-            let triangles = self.evaluator.mesh(&graph, root, Some(stop)).map_err(|e| build_error(&graph, e))?;
-            if stop() {
-                return Err(BuildError::new("Build cancelled."));
-            }
-            let native_box = crate::topology::rounded_box_node(&graph, root)
-                .map(|id| self.evaluator.mesh(&graph, id, Some(stop)))
-                .transpose()
-                .map_err(|e| build_error(&graph, e))?;
-            if stop() { return Err(BuildError::new("Build cancelled.")); }
-            let mesh = Arc::new(display_mesh_with_box(&triangles, native_box.as_deref())?);
-            self.meshes.insert(key, (mesh.clone(), self.batch));
-            Ok(mesh)
-        });
-        match built {
-            Ok(mesh) => { trace(&mesh, started); Ok(mesh) },
+        match self.build_preview(solid, stop) {
+            Ok(mesh) => { trace(&mesh, started); Ok(mesh) }
             Err(_) if matches!(refinement, Refinement::TimedOut) && !stop() => Err(timeout_error()),
-            Err(Failed::Error(error)) if self.preview_first => self.refine(solid, Err(error), stop),
-            Err(Failed::Error(error)) => Err(error),
-            Err(Failed::Panic(error)) => {
-                // The kernel stopped half way: do not trust what it left behind.
-                self.evaluator = evaluator();
-                Err(error)
-            }
+            Err(e) if self.preview_first => self.refine(solid, Err(e), stop),
+            Err(e) => Err(e),
         }
     }
 
@@ -278,6 +324,7 @@ fn lower(
 ) -> Result<csg::NodeId, BuildError> {
     if stop() { return Err(BuildError::new("Build cancelled.")); }
     let op = match solid {
+        Solid::Tagged { solid, .. } => return lower(graph, solid, engine, stop, picks),
         Solid::Invalid(reason) => return Err(BuildError::new(reason)),
         Solid::Box { size } => {
             positive("box width (X)", size[0])?;
@@ -492,6 +539,23 @@ fn positive(what: &str, value: f64) -> Result<(), BuildError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_retired_exact_worker_keeps_a_verified_named_preview() {
+        let mut engine = MeshEngine::new();
+        let plate = Solid::Box { size: [60.,10.,40.] }.tagged(crate::NodeTag::new(1, "Plate"));
+        let mut tag = crate::NodeTag::new(2, "Fillet");
+        let at = [30.,5.,0.];
+        let source = engine.build(&plate).unwrap();
+        tag.picks = vec![source.edge_name(source.edge_at(at).unwrap() as usize)];
+        let recipe = Solid::Fillet { solid: plate.into(), radius: 1., edges: vec![at] }.tagged(tag);
+        let preview = MeshEngine::mesh_only().build(&recipe).unwrap();
+        engine.retired_wait = Some(Arc::new(std::sync::atomic::AtomicBool::new(true)));
+        let reply = engine.refine(&recipe, Ok(preview.clone()), &|| false).unwrap();
+        assert!(Arc::ptr_eq(&preview, &reply));
+        let no_preview = Err(BuildError::new("Checking the named edge."));
+        assert_eq!(engine.refine(&recipe, no_preview, &|| false).unwrap_err().message, timeout_error().message);
+    }
 
     #[test]
     fn an_exact_panic_hands_the_whole_recipe_back_for_mesh_evaluation() {

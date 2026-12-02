@@ -3,7 +3,7 @@
 //! ```json
 //! {
 //!   "format": "solid-document",
-//!   "version": 10,
+//!   "version": 13,
 //!   "units": "mm",
 //!   "next_id": 2,
 //!   "items": [
@@ -32,6 +32,8 @@
 //! Version 9 adds sweep, ordered loft sections, and a draft angle on extrusions.
 //! Version 10 stores whole_body on patterns and mirrors. Older repeats always copy the part.
 //! Version 11 stores suppressed Boolean features and previous good feature-pattern recipes.
+//! Version 12 stores retained sketch corners and nested feature patterns.
+//! Version 13 stores optional names alongside the body-local finishing picks.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -40,6 +42,7 @@
 mod sketch;
 mod finish;
 mod patterns;
+mod names;
 
 use crate::document::{CombineMode, Document, Item, ItemId, Kind};
 use crate::shape::{Shape, ShapeKind};
@@ -123,9 +126,9 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 12;
-// A path's through point uses nine levels. Its retained document adds an array and object.
-const JSON_DEPTH: u32 = 11;
+const VERSION: u64 = names::SINCE;
+// An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
+const JSON_DEPTH: u32 = 12;
 const UNITS: &str = "mm";
 pub(crate) const MAX_FEATURE_DEPTH: usize = 2048;
 
@@ -147,7 +150,9 @@ impl Document {
             matches!(&i.kind, Kind::Sketch(sk) if sk.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::FilletCorner(..)))) ||
             i.kind.whole_body() == Some(false) && doc.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
-        let version = if needs_twelve(self) || previews.iter().any(|d| needs_twelve(d)) { VERSION }
+        let has_names = |doc: &Document| doc.items().iter().any(|i| !i.pick_names.is_empty());
+        let version = if has_names(self) || previews.iter().any(|d| has_names(d)) { names::SINCE }
+            else if needs_twelve(self) || previews.iter().any(|d| needs_twelve(d)) { 12 }
             else if suppressed_combine || !previews.is_empty() { 11 } else { 10 };
         let mut out = format!("{{\n  \"format\": {},\n  \"version\": {version},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
         if self.next_outline_id > Self::largest_outline_id(&self.items).saturating_add(1) {
@@ -167,6 +172,9 @@ impl Document {
             out.push_str(if i == 0 { "\n    {\n" } else { ",\n    {\n" });
             let _ = writeln!(out, "      \"id\": {},", item.id);
             let _ = writeln!(out, "      \"name\": {},", quoted(&item.name));
+            if !item.pick_names.is_empty() {
+                let _ = writeln!(out, "      \"pick_names\": [{}],", names::write(&item.pick_names));
+            }
             match &item.kind {
                 Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s)),
                 Kind::Extrude { sketch, height, both, draft } => {
@@ -638,7 +646,8 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     } else {
         false
     };
-    Ok(Item { id, name, kind, position, rotation, color: color.map(|v| v as u8), visible, suppressed })
+    let pick_names = names::read(entry, &kind, version)?;
+    Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), visible, suppressed })
 }
 
 fn read_combine(entry: &Value) -> Result<Kind, String> {

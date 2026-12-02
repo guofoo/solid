@@ -11,6 +11,9 @@
 
 mod display;
 mod exact;
+mod names;
+mod bindings;
+pub use names::{NodeTag, PickName, SurfaceName};
 mod finish;
 mod mesh_engine;
 mod sections;
@@ -89,6 +92,7 @@ impl PatternStep {
 /// A solid to build, in its own local frame (mm, Y up).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
+    Tagged { tag: Box<NodeTag>, solid: Box<Solid> },
     /// A document feature whose input cannot produce the requested operation.
     Invalid(String),
     /// A box centred on the origin; `size` is its extent along X, Y, Z.
@@ -164,6 +168,14 @@ pub struct FaceInfo {
 pub struct Mesh {
     /// True when this entire recipe was evaluated by the exact kernel.
     pub exact: bool,
+    /// Origin tag of a fully attributed root, for reusing a command result in the scene.
+    pub named_root: Option<u64>,
+    pub(crate) item_axes: std::collections::HashMap<u64, names::Axes>,
+    pub face_names: Vec<Option<PickName>>,
+    pub edge_names: Vec<Option<PickName>>,
+    pub captured: Vec<Option<PickName>>,
+    pub(crate) resolved: Vec<bindings::Hint>,
+    pub(crate) hole_command_input: Option<std::sync::Arc<Mesh>>,
     /// Validated kernel bounds in model coordinates, before display rounding.
     pub exact_bounds: Option<[P3; 2]>,
     // STL checks rounding against the unrounded tessellation of an exact body.

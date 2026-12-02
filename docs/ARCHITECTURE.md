@@ -68,8 +68,19 @@ Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
   a round. The view highlights and reports them; the app owns what is picked.
 - The mesh engine has no lasting names for faces and edges. A feature remembers a picked edge
   as a point on it, and a picked face as a point and its normal, in its body's own frame
-  (N-019). Indices are good for one build only. Lasting names come with the exact kernel.
+  (N-019). Indices are good for one build only.
 - A sketch on a face is an ordinary sketch placed on the face when it is made (N-021).
+
+A finishing pick can also carry an exact name (v0.14). The document tags recipe nodes with
+item IDs and sketch curve IDs. The engine translates kernel origins into generating roles,
+including the two incident faces of an edge and the other faces at its ends when needed.
+The command worker captures the name against the input before cutting or rounding. A rebuild
+resolves it on that input and retains the last good body if it is gone or ambiguous. Hole
+positions are offsets from the centre of the named face in its generating item's frame.
+The preview reuses resolved points for an unchanged input recipe. The replacement worker
+rebinds selected and hovered parts by a unique name, or by the local hit for point picks.
+Only explicit document edits persist names. Geometry caches, kernel keys and per-build
+face and edge numbers stay out of the file.
 
 ## Sketches (v0.3, reworked in v0.5)
 

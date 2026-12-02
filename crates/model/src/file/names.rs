@@ -1,0 +1,205 @@
+//! File version 13. Persist document IDs and generating roles, never kernel indices.
+use super::{quoted, Kind, Value};
+use solid_engine::{PickName, SurfaceName};
+
+pub(super) const SINCE: u64 = 13;
+
+fn fields(f: &SurfaceName) -> String {
+    let mut out = format!(r#""item":{},"role":{}"#, f.item, quoted(&f.role));
+    if let Some(id) = f.curve {
+        out.push_str(&format!(r#","curve":{id}"#));
+    }
+    out
+}
+
+// A blend or inner wall can itself have a blend or inner wall for a parent.
+// Write children before their owner, keeping JSON nesting independent of history depth.
+fn ancestors(face: &SurfaceName, list: &mut Vec<String>) {
+    for parent in &face.parents {
+        ancestors(parent, list);
+    }
+    list.push(format!(
+        r#"{{{},"arity":{}}}"#,
+        fields(face),
+        face.parents.len()
+    ));
+}
+
+fn surface(f: &SurfaceName) -> String {
+    let mut out = fields(f);
+    if !f.parents.is_empty() {
+        let mut list = Vec::new();
+        for p in &f.parents {
+            ancestors(p, &mut list);
+        }
+        out.push_str(&format!(r#","parents":[{}]"#, list.join(",")));
+    }
+    format!("{{{out}}}")
+}
+
+pub(super) fn write(names: &[Option<PickName>]) -> String {
+    names
+        .iter()
+        .map(|n| match n {
+            None => "null".into(),
+            Some(n) => {
+                let offset = n
+                    .offset()
+                    .map(|p| format!(r#","offset":{p:?}"#))
+                    .unwrap_or_default();
+                let ends = if n.ends.is_empty() {
+                    String::new()
+                } else {
+                    let a = n
+                        .ends
+                        .iter()
+                        .map(|v| {
+                            format!("[{}]", v.iter().map(surface).collect::<Vec<_>>().join(","))
+                        })
+                        .collect::<Vec<_>>()
+                        .join(",");
+                    format!(r#","ends":[{a}]"#)
+                };
+                let labels = n
+                    .curve_labels
+                    .iter()
+                    .map(|s| s.as_deref().map(quoted).unwrap_or_else(|| "null".into()))
+                    .collect::<Vec<_>>()
+                    .join(",");
+                format!(
+                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{offset}}}"#,
+                    n.faces.iter().map(surface).collect::<Vec<_>>().join(","),
+                    quoted(&n.description)
+                )
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
+fn read_fields(v: &Value) -> Option<SurfaceName> {
+    let item = v.get("item")?.as_u64().filter(|id| *id > 0)?;
+    let role = v.get("role")?.as_str()?.to_owned();
+    let curve = match v.get("curve") {
+        None => None,
+        Some(v) => Some(u32::try_from(v.as_u64()?).ok()?),
+    };
+    Some(SurfaceName {
+        item,
+        role,
+        curve,
+        parents: Vec::new(),
+    })
+}
+
+fn read_surface(v: &Value) -> Option<SurfaceName> {
+    let mut face = read_fields(v)?;
+    if let Some(list) = v.get("parents") {
+        let mut pending = Vec::<(SurfaceName, usize)>::new();
+        for record in list.as_arr()? {
+            let mut node = read_fields(record)?;
+            let arity = usize::try_from(record.get("arity")?.as_u64()?).ok()?;
+            let start = pending.len().checked_sub(arity)?;
+            let depth = 1 + pending[start..].iter().map(|(_, d)| *d).max().unwrap_or(0);
+            if depth > 64 {
+                return None;
+            } // The exact recipe supports 64 operations.
+            node.parents.extend(pending.drain(start..).map(|(p, _)| p));
+            pending.push((node, depth));
+        }
+        face.parents.extend(pending.into_iter().map(|(p, _)| p));
+    }
+    Some(face)
+}
+
+pub(super) fn read(
+    item: &Value,
+    kind: &Kind,
+    version: u64,
+) -> Result<Vec<Option<PickName>>, String> {
+    let Some(value) = item.get("pick_names").filter(|_| version >= SINCE) else {
+        return Ok(vec![]);
+    };
+    let bad = || "has invalid named picks".to_string();
+    let Value::Arr(list) = value else {
+        return Err(bad());
+    };
+    let (count, arity) = match kind {
+        Kind::Fillet { edges, .. } | Kind::Chamfer { edges, .. } => (edges.len(), 2),
+        Kind::Hole { .. } | Kind::Shell { open: Some(_), .. } => (1, 1),
+        _ => return Err(bad()),
+    };
+    if list.len() != count {
+        return Err(bad());
+    }
+    let names = list
+        .iter()
+        .map(|v| {
+            if let Value::Null = v {
+                return Ok(None);
+            }
+            let Some(Value::Arr(faces)) = v.get("faces") else {
+                return Err(bad());
+            };
+            if faces.len() != arity {
+                return Err(bad());
+            }
+            let faces = faces
+                .iter()
+                .map(read_surface)
+                .collect::<Option<_>>()
+                .ok_or_else(bad)?;
+            let description = v
+                .get("description")
+                .and_then(Value::as_str)
+                .ok_or_else(bad)?
+                .to_string();
+            let mut name = PickName::new(faces, description);
+            if let Some(ends) = v.get("ends") {
+                let ends = ends.as_arr().ok_or_else(bad)?;
+                if arity != 2 || ends.len() != 2 {
+                    return Err(bad());
+                }
+                for end in ends {
+                    name.ends.push(
+                        end.as_arr()
+                            .ok_or_else(bad)?
+                            .iter()
+                            .map(read_surface)
+                            .collect::<Option<_>>()
+                            .ok_or_else(bad)?,
+                    );
+                }
+            }
+            if let Some(labels) = v.get("curve_labels") {
+                let a = labels.as_arr().ok_or_else(bad)?;
+                if !a.is_empty() && a.len() != arity {
+                    return Err(bad());
+                }
+                name.curve_labels = a
+                    .iter()
+                    .map(|v| match v {
+                        Value::Null => Ok(None),
+                        Value::Str(s) => Ok(Some(s.clone())),
+                        _ => Err(bad()),
+                    })
+                    .collect::<Result<_, _>>()?;
+            }
+            if let Some(v) = v.get("offset") {
+                let [x, y] = v.as_arr().ok_or_else(bad)? else {
+                    return Err(bad());
+                };
+                name.set_offset([
+                    super::number(x).ok_or_else(bad)?,
+                    super::number(y).ok_or_else(bad)?,
+                ]);
+            }
+            Ok(Some(name))
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(if names.iter().any(Option::is_some) {
+        names
+    } else {
+        vec![]
+    })
+}

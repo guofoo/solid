@@ -216,7 +216,9 @@ impl State {
 
     fn record_failure(&mut self, id: ItemId, error: solid_engine::BuildError) -> Option<String> {
         let item = self.doc.item(id)?;
-        let message = format!("{} could not be built: {}", item.name, error.message);
+        let message = if error.message.strip_prefix(&item.name).is_some_and(|s|s.starts_with(": ")) {
+            error.message.clone()
+        } else { format!("{} could not be built: {}", item.name, error.message) };
         let previous = self.failures.insert(id, error.message.clone());
         (previous.as_ref() != Some(&error.message)).then_some(message)
     }
@@ -250,9 +252,9 @@ impl State {
                 if let Some(old) = self.bodies.get_mut(&id).filter(|body| Arc::ptr_eq(&body.mesh, &mesh)) {
                     old.current = true;
                 } else {
-                    let rebound = self.bodies.get(&id).filter(|body| body.current).map(|_| {
+                    let rebound = self.bodies.get(&id).filter(|body| body.current).map(|old| {
                         let picks = self.picks.iter().copied().filter(|p| p.body == id).collect();
-                        super::parts::ReboundPicks::new(picks, &mesh)
+                        super::parts::ReboundPicks::new(picks, &old.mesh, &mesh)
                     });
                     let view = Arc::new(view_mesh(&mesh));
                     return self.install_body(id, mesh, view, rebound);
@@ -281,7 +283,7 @@ impl State {
         let mut roots = self.doc.roots();
         roots.sort_by_key(|item| !item.visible);
         let bodies =
-            roots.into_iter().filter_map(|item| Some((item.id, self.doc.solid_of(item.id)?))).collect();
+            roots.into_iter().filter_map(|item| Some((item.id, self.doc.tagged_solid_of(item.id)?))).collect();
         let mut job = self.root_builds.prepare(bodies, |id| {
             self.picks.retain(|p| p.body != id);
             let keep_preview = self.doc.parent_of(id).is_none()
@@ -345,7 +347,14 @@ impl State {
             // Input faces supply Hole coordinates even when the input is a primitive.
             .filter(|i| self.doc.parent_of(i.id).is_some()
                 && (i.shape().is_none() || self.selection.contains(&i.id) || hole_sources.contains(&i.id)))
-            .filter_map(|i| Some((i.id, self.doc.solid_of(i.id)?)))
+            .filter_map(|i| {
+                // A hidden measurement needs no new topology names. A named
+                // Hole also uses its input mesh to edit X, Y and Centre.
+                let need_names = self.doc.parent_of(i.id).and_then(|id| self.doc.item(id))
+                    .is_some_and(|p| matches!(p.kind, Kind::Hole { .. }) && !p.pick_names.is_empty());
+                let solid = if need_names { self.doc.tagged_solid_of(i.id) } else { self.doc.solid_of(i.id) };
+                Some((i.id, solid?))
+            })
             .collect();
         self.nested_builds.prepare(bodies, |id| {
             self.nested_measures.remove(&id);
@@ -364,7 +373,10 @@ impl State {
                 self.failures.remove(&id);
                 if (mesh.exact || !self.nested_builds.pending.contains(&id)) &&
                     self.doc.parent_of(id).and_then(|p| self.doc.item(p)).is_some_and(|p| matches!(p.kind, Kind::Hole { .. })) {
-                    self.hole_inputs.insert(id, mesh.clone());
+                    let source = self.doc.parent_of(id).and_then(|p| self.bodies.get(&p))
+                        .filter(|parent| parent.current)
+                        .map_or_else(|| mesh.clone(), |parent| self.named_hole_input(id, &mesh, &parent.mesh));
+                    self.hole_inputs.insert(id, source);
                 }
                 self.nested_measures.insert(id, BodyMeasures::from_mesh(&mesh));
                 None
@@ -462,11 +474,11 @@ mod tests {
         let base = s.doc.add(ShapeKind::Box);
         let tool = s.doc.add(ShapeKind::Cylinder);
         let cut = s.doc.combine(CombineMode::Cut, &[base, tool]).unwrap();
-        assert_eq!(s.next_job().unwrap().bodies, [(cut, s.doc.solid_of(cut).unwrap())]);
+        assert_eq!(s.next_job().unwrap().bodies, [(cut, s.doc.tagged_solid_of(cut).unwrap())]);
         s.doc.set_position(cut, [5.0; 3]);
         assert!(s.next_job().is_none());
         s.doc.set_position(tool, [2.0; 3]);
-        assert_eq!(s.next_job().unwrap().bodies, [(cut, s.doc.solid_of(cut).unwrap())]);
+        assert_eq!(s.next_job().unwrap().bodies, [(cut, s.doc.tagged_solid_of(cut).unwrap())]);
         s.doc.set_visible(cut, false);
         assert!(s.next_job().is_none());
     }
@@ -629,7 +641,7 @@ mod tests {
         let root = s.doc.combine(CombineMode::Cut, &[ab, c]).unwrap();
         let job = s.nested_job().unwrap();
         assert_eq!(job.bodies, [(ab, s.doc.solid_of(ab).unwrap())]);
-        assert_eq!(s.next_job().unwrap().bodies, [(root, s.doc.solid_of(root).unwrap())]);
+        assert_eq!(s.next_job().unwrap().bodies, [(root, s.doc.tagged_solid_of(root).unwrap())]);
         s.accept_measure(ab, MeshEngine::new().build(&job.bodies[0].1));
         let item = s.doc.item(ab).unwrap();
         assert_eq!(s.measure(item), "100 x 20 x 30 mm, volume 48000 mm3");
