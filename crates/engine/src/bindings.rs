@@ -60,6 +60,13 @@ impl Mesh {
         })
     }
 
+    /// The document tag that generated this face, including a piece of a split face.
+    /// An untagged or ambiguous origin has no owner.
+    pub fn face_owner(&self, face: usize) -> Option<u64> {
+        let [origin] = self.face_names.get(face)?.as_ref()?.faces.as_slice() else { return None };
+        Some(origin.item)
+    }
+
     /// A fresh click can bind only an unambiguous origin. The full candidate
     /// tables also retain duplicates so a previously saved name reports a split.
     pub fn face_name(&self, face: usize) -> Option<&PickName> {

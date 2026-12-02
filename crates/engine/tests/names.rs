@@ -760,3 +760,12 @@ fn each_shell_opening_keeps_its_hit_inside_the_named_face_as_the_box_grows() {
         }
     }
 }
+
+#[test]
+fn a_picked_face_reports_its_generating_item_and_a_preview_has_no_owner() {
+    let stock = Solid::Box {size:[20.,10.,20.]}.tagged(NodeTag::new(17,"Plate"));
+    let mesh = MeshEngine::new().build(&stock).unwrap();
+    assert_eq!(mesh.face_owner(0),Some(17));
+    assert_eq!(mesh.face_owner(mesh.face_info.len()),None);
+    assert_eq!(MeshEngine::mesh_only().build(&stock).unwrap().face_owner(0),None);
+}
