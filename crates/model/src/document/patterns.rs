@@ -221,7 +221,7 @@ impl Document {
             seed = self.inputs_of(seed.id)[0];
         }
         let mut tools = Vec::new();
-        let mut body = if let Kind::Combine { mode: CombineMode::Union, inputs } = &seed.kind {
+        let mut body = if let Kind::Combine { mode: CombineMode::Union, inputs, .. } = &seed.kind {
             let bounds = |id| transform_bounds(seed.position, seed.rotation, self.placed_bounds(self.item(id).unwrap()));
             if !seed.suppressed { tools.extend(inputs[1..].iter().map(|&id| bounds(id))); }
             bounds(inputs[0])

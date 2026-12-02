@@ -13,6 +13,7 @@ mod dimensions;
 mod disk;
 mod export;
 mod features;
+mod extrusion_ends;
 mod field_number;
 use field_number::{Quantity, read_value};
 mod finish;
@@ -902,11 +903,15 @@ enum Field {
     Point(u32, usize),
     Dimension(u32),
     Density,
+    ExtrusionEnd,
 }
 
 fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> String {
     let Some(item) = doc.item(id) else { return "Object no longer exists".into() };
     let text = text.trim();
+    if matches!(field, Field::ExtrusionEnd) {
+        return extrusion_ends::edit_end(doc, id, text, None);
+    }
     if matches!(field, Field::Name) {
         if text.is_empty() {
             return format!("Name cannot be empty. Kept {}", item.name);
@@ -931,6 +936,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
     }
     let quantity = match (field, &item.kind) {
         (Field::Density, _) => Quantity::Scalar,
+        (Field::Size(1), solid_model::Kind::Combine { .. }) => Quantity::Length,
         (Field::Rotation(_), _) | (Field::Size(0), solid_model::Kind::Revolve { .. })
         | (Field::Size(1), solid_model::Kind::Extrude { .. }) => Quantity::Angle,
         (Field::Dimension(k), _) if features::sketch(doc, id).is_some_and(|sketch| {
@@ -965,6 +971,12 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             dimensions::with_state(doc, id, message)
         }
         Field::Size(i) => {
+            if i == 1 && doc.extrusion_settings(id).is_some() {
+                return match doc.set_extrusion_depth(id, value) {
+                    Ok(()) => format!("Blind depth {} mm", show_number(value)),
+                    Err(reason) => reason,
+                };
+            }
             if let solid_model::Kind::Extrude { both, height, .. } = item.kind {
                 if i == 1 {
                     return match doc.set_extrude_draft(id, value) {
@@ -1015,7 +1027,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             doc.set_density(id, value);
             format!("Density {} g/cm³", show_number(value))
         }
-        Field::Outline(..) | Field::Name => unreachable!(),
+        Field::Outline(..) | Field::Name | Field::ExtrusionEnd => unreachable!(),
     }
 }
 
@@ -1030,7 +1042,10 @@ impl FieldExit {
         !matches!(self, Self::Blur(_))
     }
 
-    fn finish_on_face(self, doc: &mut Document, id: ItemId, field: Field, shown: &str, face: Option<&finish::HoleFace>) -> Option<String> {
+    fn finish_on_face(self, doc: &mut Document, id: ItemId, field: Field, shown: &str, face: Option<&finish::HoleFace>, end_face: Option<solid_engine::PickName>) -> Option<String> {
+        if let (Field::ExtrusionEnd, Self::Return(text) | Self::Blur(text)) = (field, &self) {
+            return (shown != text).then(|| extrusion_ends::edit_end(doc, id, text, end_face));
+        }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
             if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
                 return (shown != text).then(|| match face {
@@ -1213,7 +1228,8 @@ impl App {
         let revision = self.s.doc.revision();
         for &(key, field, ref shown) in &self.s.shown_fields {
             let text = self.ui.text_input(cx, &[key]).text();
-            if let Some(message) = FieldExit::Blur(text).finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
+            let end_face = matches!(field, Field::ExtrusionEnd).then(|| self.s.extrusion_end_face(id)).flatten();
+            if let Some(message) = FieldExit::Blur(text).finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref(), end_face) {
                 let changed = revision != self.s.doc.revision();
                 if changed { self.document_changed(cx); } else { self.status(cx, &message); }
                 return Some(changed);
@@ -1518,8 +1534,11 @@ impl App {
             self.ui
                 .label(cx, ids!(position_heading))
                 .set_text(cx, &self.s.position_heading(item.id));
+            let extrusion = self.s.doc.extrusion_settings(item.id);
             let params = if sketching {
                 panel.fields
+            } else if let Some(settings) = extrusion {
+                extrusion_ends::fields(settings)
             } else {
                 let mut params = sketch_ui::params(item, None);
                 if let solid_model::Kind::Mirror { .. } = item.kind {
@@ -1556,8 +1575,10 @@ impl App {
             let both = self.ui.check_box(cx, ids!(both_sides));
             self.ui
                 .widget(cx, ids!(both_sides))
-                .set_visible(cx, matches!(item.kind, solid_model::Kind::Extrude { .. }));
-            if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
+                .set_visible(cx, extrusion.is_some() || matches!(item.kind, solid_model::Kind::Extrude { .. }));
+            if let Some(settings) = extrusion {
+                both.set_active(cx, settings.both, Animate::No);
+            } else if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
             self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, matches!(item.kind, solid_model::Kind::Hole { .. }));
@@ -1587,7 +1608,8 @@ impl App {
                     self.ui.widget(cx, field).set_visible(cx, ready);
                     self.ui.label(cx, label).set_text(cx, caption);
                     if !ready { continue; }
-                    let target = self.s.editor.as_ref().map_or(Field::Size(i), |e| match e.picked.as_slice() {
+                    let default = if extrusion.is_some() && i == 0 { Field::ExtrusionEnd } else { Field::Size(i) };
+                    let target = self.s.editor.as_ref().map_or(default, |e| match e.picked.as_slice() {
                         [dimensions::Pick::Point(p)] => Field::Point(*p, i),
                         [dimensions::Pick::Label(k)] => Field::Dimension(*k),
                         _ => e.picked_outline(&self.s.doc).map_or(Field::Size(i), |key| Field::Outline(key, i)),
@@ -2063,7 +2085,8 @@ impl App {
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
-            if let Some(status) = exit.finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
+            let end_face = matches!(field, Field::ExtrusionEnd).then(|| self.s.extrusion_end_face(id)).flatten();
+            if let Some(status) = exit.finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref(), end_face) {
                 message = Some(status);
             }
         }
@@ -2609,9 +2632,17 @@ impl MatchEvent for App {
         }
         if let Some(both) = self.ui.check_box(cx, ids!(both_sides)).changed(actions) {
             if let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) {
-                if let solid_model::Kind::Extrude { height, .. } = item.kind {
-                    self.s.doc.set_extrude(item.id, height, both);
-                    self.status(cx, if both { "Extrude on both sides" } else { "Extrude on one side" });
+                let tool = match item.kind {
+                    solid_model::Kind::Extrude { height, .. } => Some((item.id, height)),
+                    _ => self.s.doc.extrusion_settings(item.id).map(|s| (s.tool, s.height)),
+                };
+                if let Some((tool, height)) = tool {
+                    let message = if self.s.doc.set_extrude(tool, height, both) {
+                        if both { "Extrude on both sides" } else { "Extrude on one side" }
+                    } else if both {
+                        "Choose one side for Up to Face or Up to Next."
+                    } else { "Extrude on one side" };
+                    self.status(cx, message);
                     self.document_changed(cx);
                 }
             }

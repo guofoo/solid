@@ -598,7 +598,9 @@ impl Document {
 
     /// Set the total signed height and whether the extrusion straddles the plane.
     pub fn set_extrude(&mut self, id: ItemId, height: f64, both: bool) -> bool {
-        valid_height(height)
+        let single_sided = self.parent_of(id).and_then(|parent| self.extrusion_settings(parent))
+            .is_some_and(|s| s.tool == id && matches!(s.end, crate::ExtrusionEnd::UpToFace | crate::ExtrusionEnd::UpToNext));
+        valid_height(height) && (!both || !single_sided)
             && self.change(id, |item| {
                 if let Kind::Extrude { height: h, both: b, .. } = &mut item.kind {
                     *h = height;

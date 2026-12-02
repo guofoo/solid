@@ -132,6 +132,7 @@ pub(super) fn read(
         return Err(bad());
     };
     let (count, arity) = match kind {
+        Kind::Combine { end: crate::ExtrusionEnd::UpToFace, .. } => (1, 1),
         Kind::Plane(plane) => (plane.support.faces().len(), 1),
         Kind::Sketch(sk) if version >= super::sketch::SUPPORT_SINCE && sk.attachment.is_some() => (1,1),
         Kind::Fillet { edges, .. } | Kind::Chamfer { edges, .. } => (edges.len(), 2),

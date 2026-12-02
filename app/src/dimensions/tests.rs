@@ -1316,7 +1316,7 @@ fn a_boss_selects_its_height_and_a_cut_names_the_extrusion_while_keeping_its_mea
         let status = if feature == Feature::Cut { s.build_cut_for_test() } else { s.make_feature(feature) };
         let selected = s.doc.item(s.selection[0]).unwrap();
         if feature == Feature::Cut {
-            assert_eq!(status, format!("{name} made from Extrude 1. Select Extrude 1 in the tree to change Depth"));
+            assert_eq!(status, format!("{name} is Blind at 10 mm. Change End or Depth on the right"));
             assert_eq!(selected.name, name);
         } else {
             assert_eq!(status, format!("{name} made from Extrude 1. Change Height on the right"));

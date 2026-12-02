@@ -93,3 +93,71 @@ fn a_face_sketch_cuts_inward_and_joins_outward_on_its_support() {
         assert!((result.volume - (mesh.volume + sign * 40. * PI)).abs() < 1e-4, "{}", result.volume);
     }
 }
+
+#[test]
+fn five_vents_cut_through_a_wall_at_every_thickness_and_blind_depth_stays_two() {
+    use solid_engine::Plane;
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    let put_wall = |doc: &mut Document, t: f64| {
+        doc.set_shape(stock, Shape::Box { width: 80., height: 40., depth: t });
+        doc.set_position(stock, [0., 0., -t/2.]);
+    };
+    put_wall(&mut doc, 2.);
+    let sk = doc.add_sketch(Plane::Xy);
+    for x in [-28., -14., 0., 14., 28.] {
+        doc.try_sketch_add(sk, Outline::Rect { center: [x, 0.], size: [8., 2.] }).unwrap();
+    }
+    let (id, _) = doc.extrude_on_body(CombineMode::Cut, stock, sk, -2.).unwrap();
+    let mut engine = MeshEngine::new();
+    let volume = |doc: &Document, e: &mut MeshEngine| {
+        let m = e.build(&doc.solid_of(id).unwrap()).unwrap();
+        assert!(m.exact);
+        m.volume
+    };
+    let blind = doc.to_json();
+    assert!(!blind.contains("\"end\""));
+    assert!(doc.set_extrusion_end(id, ExtrusionEnd::ThroughAll, None).is_ok());
+    for t in [2., 3., 10.] {
+        put_wall(&mut doc, t);
+        assert!((volume(&doc, &mut engine) - (3200. - 80.) * t).abs() < 1e-6);
+    }
+    let through = doc.to_json();
+    assert!(through.contains("\"version\": 20"));
+    let mut opened = Document::from_json(&through).unwrap();
+    assert_eq!(opened.to_json(), through);
+    assert!((volume(&opened, &mut engine) - 31200.).abs() < 1e-6);
+    opened.set_extrusion_depth(id, 2.).unwrap();
+    assert!((volume(&opened, &mut engine) - (32000. - 80. * 2.)).abs() < 1e-6);
+    assert!(opened.undo());
+    assert!((volume(&opened, &mut engine) - 31200.).abs() < 1e-6);
+    assert!(opened.redo());
+    assert!(!opened.to_json().contains("\"end\""));
+    assert!((volume(&Document::from_json(&blind).unwrap(), &mut engine) - 6240.).abs() < 1e-6);
+}
+
+#[test]
+fn through_all_uses_the_cut_direction_unless_both_sides_is_set_and_reports_misses() {
+    use solid_engine::Plane;
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    doc.set_shape(stock, Shape::Box { width: 20., height: 20., depth: 20. });
+    doc.set_position(stock, [0.; 3]);
+    let sk = doc.add_sketch(Plane::Xy);
+    let outline = doc.try_sketch_add(sk, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
+    let (id, tool) = doc.extrude_on_body(CombineMode::Cut, stock, sk, 2.).unwrap();
+    doc.set_extrusion_end(id, ExtrusionEnd::ThroughAll, None).unwrap();
+    let mut engine = MeshEngine::new();
+    let build = |doc: &Document, e: &mut MeshEngine| {
+        let m = e.build(&doc.solid_of(id).unwrap()).unwrap();
+        assert!(m.exact, "{:?}", m.approximation_reason());
+        m
+    };
+    assert!((build(&doc, &mut engine).volume - (8000. - 40. * PI)).abs() < 1e-4);
+    assert!(doc.set_extrude(tool, 2., true));
+    assert!((build(&doc, &mut engine).volume - (8000. - 80. * PI)).abs() < 1e-4);
+    assert!(doc.sketch_set(sk, outline, Outline::Circle { center: [50., 0.], radius: 2. }));
+    let missed = build(&doc, &mut engine);
+    assert!((missed.volume - 8000.).abs() < 1e-7);
+    assert_eq!(missed.combination.unwrap().unchanged_tool, Some(0));
+}

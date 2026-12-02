@@ -36,6 +36,7 @@
 //! Version 13 stores optional names alongside the body-local finishing picks.
 //! Version 14 anchors holes in the owner frame. Version 15 stores edge-directed patterns. Version 16 stores named sketch supports.
 //! Version 17 preserves outline identity across an opening and distinguishes loose drawing curves.
+//! Version 20 stores non-Blind stocked extrusion ends and their named target faces.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -47,7 +48,7 @@ mod patterns;
 mod planes;
 mod names;
 
-use crate::document::{CombineMode, Document, Item, ItemId, Kind};
+use crate::document::{CombineMode, Document, ExtrusionEnd, Item, ItemId, Kind};
 use crate::shape::{Shape, ShapeKind};
 use makepad_strict_json::Value;
 use std::collections::HashMap;
@@ -129,7 +130,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = planes::SINCE;
+const EXTRUSION_END_SINCE: u64 = 20;
+const VERSION: u64 = EXTRUSION_END_SINCE;
 const MEASURE_AND_MIRROR_SINCE: u64 = 18;
 const OUTLINES_SINCE: u64 = 17;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
@@ -153,7 +155,8 @@ impl Document {
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
-        let version = if self.items().iter().any(|i| i.reference_plane().is_some()) { planes::SINCE }
+        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind)) { EXTRUSION_END_SINCE }
+            else if self.items().iter().any(|i| i.reference_plane().is_some()) { planes::SINCE }
             else if self.items().iter().any(|i| i.density != 1. || match i.kind {
                 Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. }, .. } => true,
                 Kind::Mirror { .. } => !i.pick_names.is_empty(),
@@ -209,12 +212,16 @@ impl Document {
                     }
                     out.push_str("},\n");
                 }
-                Kind::Combine { mode, inputs } => {
-                    let _ = writeln!(
-                        out,
-                        "      \"combine\": {{\"mode\": {}, \"inputs\": {inputs:?}}},",
-                        quoted(mode.describe().1)
-                    );
+                Kind::Combine { mode, inputs, end } => {
+                    let _ = write!(out, "      \"combine\": {{\"mode\": {}, \"inputs\": {inputs:?}", quoted(mode.describe().1));
+                    let tag = match end {
+                        ExtrusionEnd::Blind => None,
+                        ExtrusionEnd::ThroughAll => Some("through_all"),
+                        ExtrusionEnd::UpToFace => Some("up_to_face"),
+                        ExtrusionEnd::UpToNext => Some("up_to_next"),
+                    };
+                    if let Some(tag) = tag { let _ = write!(out, ", \"end\": {}", quoted(tag)); }
+                    out.push_str("},\n");
                 }
             }
             if item.kind.is_modifier() || item.suppressed {
@@ -570,6 +577,15 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
         if matches!(&item.kind, Kind::Combine { inputs, .. } if inputs.len() < 2) {
             return Err(damaged(&format!("combination {id} needs at least two bodies")));
         }
+        if let Kind::Combine { inputs, end, .. } = &item.kind {
+            if *end != ExtrusionEnd::Blind {
+                let [_, tool] = inputs.as_slice() else { return Err(damaged("an extrusion End needs one stock and one extrusion")); };
+                let tool = indices.get(tool).and_then(|&index| items.get(index));
+                if !tool.is_some_and(|item| matches!(item.kind, Kind::Extrude { .. })) {
+                    return Err(damaged("an extrusion End needs an extrusion tool"));
+                }
+            }
+        }
         for &input in inputs {
             let Some(&index) = indices.get(&input) else {
                 let (label, field) = if combination { ("combination", "body") }
@@ -664,7 +680,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         match tag {
             "shape" => Kind::Shape(read_shape(value)?),
             "plane" => Kind::Plane(planes::read(value)?),
-            "combine" => read_combine(value)?,
+            "combine" => read_combine(value, version)?,
             "sketch" => {
                 let (kind, adjusted) = sketch::read_sketch(value, version)?;
                 if adjusted {
@@ -715,6 +731,9 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     if named_reference && pick_names.first().and_then(Option::as_ref).is_none() {
         return Err("needs a valid name for its picked plane or axis".into());
     }
+    if matches!(kind, Kind::Combine { end: ExtrusionEnd::UpToFace, .. }) && pick_names.first().and_then(Option::as_ref).is_none() {
+        return Err("needs the name of the Up to Face target".into());
+    }
     if let Kind::Sketch(sk)=&mut kind {
         if sk.attachment.is_some() && pick_names.is_empty() {
             sk.attachment=None;
@@ -747,7 +766,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), density, visible, suppressed, plane_link })
 }
 
-fn read_combine(entry: &Value) -> Result<Kind, String> {
+fn read_combine(entry: &Value, version: u64) -> Result<Kind, String> {
     let tag = entry.get("mode")
         .and_then(Value::as_str)
         .ok_or("has a combination without a \"mode\"")?;
@@ -761,7 +780,17 @@ fn read_combine(entry: &Value) -> Result<Kind, String> {
         .iter()
         .map(|input| input.as_u64().ok_or("has a combination whose body number is not a whole number, zero or more"))
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(Kind::Combine { mode, inputs })
+    let end = match entry.get("end") {
+        None => ExtrusionEnd::Blind,
+        Some(_) if version < EXTRUSION_END_SINCE => return Err("uses an extrusion End from a newer file version".into()),
+        Some(v) => match (mode, v.as_str()) {
+            (CombineMode::Cut, Some("through_all")) => ExtrusionEnd::ThroughAll,
+            (CombineMode::Cut | CombineMode::Union, Some("up_to_face")) => ExtrusionEnd::UpToFace,
+            (CombineMode::Cut | CombineMode::Union, Some("up_to_next")) => ExtrusionEnd::UpToNext,
+            _ => return Err("has an invalid extrusion End".into()),
+        },
+    };
+    Ok(Kind::Combine { mode, inputs, end })
 }
 
 fn read_shape(entry: &Value) -> Result<Shape, String> {

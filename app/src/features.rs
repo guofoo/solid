@@ -120,7 +120,7 @@ pub(super) fn extrude_warning(profile: &solid_engine::Profile) -> Option<String>
 
 pub(super) fn cut_tool(doc: &Document, id: ItemId) -> bool {
     doc.parent_of(id).and_then(|p| doc.item(p)).is_some_and(|p|
-        matches!(&p.kind, Kind::Combine { mode: CombineMode::Cut, inputs } if inputs[1..].contains(&id)))
+        matches!(&p.kind, Kind::Combine { mode: CombineMode::Cut, inputs, .. } if inputs[1..].contains(&id)))
 }
 
 pub(super) struct PendingCut {
@@ -306,11 +306,14 @@ impl State {
     }
 
     fn extrusion_height_note(&self, result: ItemId, tool: ItemId) -> String {
+        let result_name = &self.doc.item(result).unwrap().name;
+        let settings = self.doc.extrusion_settings(result).unwrap();
+        if settings.mode == CombineMode::Cut {
+            return format!("{result_name} is Blind at {} mm. Change End or Depth on the right",
+                show_number(settings.height.abs()));
+        }
         let name = &self.doc.item(tool).unwrap().name;
-        let field = if cut_tool(&self.doc, tool) { "Depth" } else { "Height" };
-        let next = if self.selection == [tool] { format!("Change {field} on the right") }
-            else { format!("Select {name} in the tree to change {field}") };
-        format!("{} made from {name}. {next}", self.doc.item(result).unwrap().name)
+        format!("{result_name} made from {name}. Change Height on the right")
     }
 
     fn combine_extrusion(&mut self, profile: ItemId, base: ItemId, mode: CombineMode, height: f64) -> Result<(ItemId,ItemId),String> {

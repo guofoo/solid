@@ -116,3 +116,96 @@ impl Document {
         Ok(cut.result)
     }
 }
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ExtrusionEnd {
+    #[default]
+    Blind,
+    ThroughAll,
+    UpToFace,
+    UpToNext,
+}
+
+impl ExtrusionEnd {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Blind => "Blind",
+            Self::ThroughAll => "Through All",
+            Self::UpToFace => "Up to Face",
+            Self::UpToNext => "Up to Next",
+        }
+    }
+}
+
+/// Parameters displayed on the Boolean that owns a straight extrusion.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ExtrusionSettings {
+    pub mode: CombineMode,
+    pub stock: ItemId,
+    pub tool: ItemId,
+    pub end: ExtrusionEnd,
+    pub height: f64,
+    pub both: bool,
+    pub draft: f64,
+}
+
+impl Document {
+    pub fn extrusion_settings(&self, id: ItemId) -> Option<ExtrusionSettings> {
+        let Kind::Combine { mode: mode @ (CombineMode::Cut | CombineMode::Union), inputs, end } = &self.item(id)?.kind else {
+            return None;
+        };
+        let &[stock, tool] = inputs.as_slice() else { return None };
+        let Kind::Extrude { height, both, draft, .. } = self.item(tool)?.kind else { return None };
+        Some(ExtrusionSettings { mode: *mode, stock, tool, end: *end, height, both, draft })
+    }
+
+    pub fn set_extrusion_end(&mut self, id: ItemId, end: ExtrusionEnd, face: Option<solid_engine::PickName>) -> Result<(), String> {
+        let settings = self.extrusion_settings(id).ok_or("Select a Cut or Union made by Extrude.")?;
+        if end == ExtrusionEnd::ThroughAll && settings.mode != CombineMode::Cut {
+            return Err("Through All is available for cuts.".into());
+        }
+        if end != ExtrusionEnd::Blind && settings.draft != 0. {
+            return Err("This End needs a straight extrusion without draft.".into());
+        }
+        if matches!(end, ExtrusionEnd::UpToFace | ExtrusionEnd::UpToNext) && settings.both {
+            return Err("Choose one side for Up to Face or Up to Next.".into());
+        }
+        let picks = if end == ExtrusionEnd::UpToFace {
+            let mut face = face.filter(|name| name.faces.len() == 1).ok_or("Pick a named flat face on the stock for Up to Face.")?;
+            let mut owner = Some(face.faces[0].item);
+            while owner.is_some() && owner != Some(settings.stock) {
+                owner = owner.and_then(|id| self.parent_of(id));
+            }
+            if owner.is_none() {
+                return Err("Pick a named flat face on the stock for Up to Face.".into());
+            }
+            self.describe_pick(&mut face);
+            vec![Some(face)]
+        } else {
+            Vec::new()
+        };
+        self.change(id, |item| {
+            if let Kind::Combine { end: current, .. } = &mut item.kind {
+                *current = end;
+                item.pick_names = picks;
+            }
+        });
+        Ok(())
+    }
+
+    /// Entering a numeric depth makes the extrusion Blind in the same undo step.
+    pub fn set_extrusion_depth(&mut self, id: ItemId, depth: f64) -> Result<(), String> {
+        let settings = self.extrusion_settings(id).ok_or("Select a Cut or Union made by Extrude.")?;
+        if !depth.is_finite() || depth == 0. || (settings.mode == CombineMode::Cut && depth < 0.) {
+            return Err(if settings.mode == CombineMode::Cut { "Depth must be positive" } else { "Depth must be nonzero" }.into());
+        }
+        let height = if settings.mode == CombineMode::Cut { depth.copysign(settings.height) } else { depth };
+        self.begin_group();
+        let result = self.set_extrusion_end(id, ExtrusionEnd::Blind, None);
+        if result.is_ok() {
+            self.set_extrude(settings.tool, height, settings.both);
+        }
+        self.end_group();
+        result
+    }
+}
