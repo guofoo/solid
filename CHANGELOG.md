@@ -19,6 +19,16 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Opening a native part leaves its bodies for the build worker, including saved STEP bodies.
   Old Hole offsets are read as saved. Saving without editing the Hole preserves its offset.
 
+### Extrusion depth and direction
+
+- **Depth** is a positive size on an Extrude, Cut or Union. Editing it keeps the
+  current side. Use **Reverse Direction** to change sides. The feature's driving
+  label shows the same positive size.
+- A new cut starts with **Reverse Direction** off. The switch compares the current
+  direction with the side chosen by the cut command, even after save and reopen.
+  Older files keep their signed geometry and switch state. File version 28 records
+  the command's default when a new cut starts on the negative side.
+
 ## v0.30.1: the repairs for the first two reviews (2026-12-02)
 
 Two engineers who wrote none of the day's code reviewed its first eight versions (v0.15 to

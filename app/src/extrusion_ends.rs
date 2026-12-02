@@ -4,9 +4,8 @@ use solid_engine::PickName;
 use solid_model::{ExtrusionEnd, ExtrusionSettings};
 
 pub(super) fn fields(settings: ExtrusionSettings) -> Vec<(&'static str, String)> {
-    let depth = match (settings.end, settings.mode) {
-        (ExtrusionEnd::Blind, CombineMode::Cut) => show_number(settings.height.abs()),
-        (ExtrusionEnd::Blind, _) => show_number(settings.height),
+    let depth = match settings.end {
+        ExtrusionEnd::Blind => show_number(settings.height.abs()),
         _ => "Automatic".into(),
     };
     vec![("End", settings.end.label().into()), ("Depth", depth)]

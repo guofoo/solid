@@ -18,13 +18,13 @@ fn boss() -> (State, ItemId) {
 }
 
 #[test]
-fn draft_follows_height_precedes_both_sides_and_defaults_to_zero_in_the_properties() {
+fn draft_follows_depth_precedes_both_sides_and_defaults_to_zero_in_the_properties() {
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     let (s, id) = boss();
     app.s = s;
     app.s.selection = vec![id];
     app.document_changed(&mut cx);
-    assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Height");
+    assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Depth");
     assert_eq!(app.ui.label(&cx, ids!(param1_label)).text(), "Draft");
     assert_eq!(app.ui.text_input(&cx, ids!(param1)).text(), "0");
     let visible = [ids!(param0_row), ids!(param1_row), ids!(both_sides)].map(|p| {

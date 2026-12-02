@@ -545,7 +545,7 @@ expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Fillet 1, >Chamfer 1,
 expect_volume_near "$V_THROUGH" 3
 press "Extrude 2"
 expect_field 1 depth 10
-enter_field 1 -4
+enter_field 1 4
 expect_status "Depth 4 mm"
 press "Cut 1"
 expect_volume_near "$V_POCKET" 3

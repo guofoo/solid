@@ -1309,7 +1309,7 @@ fn the_next_fillet_uses_the_last_edited_radius_until_size_overrides_it_or_the_se
 }
 
 #[test]
-fn a_boss_selects_its_height_and_a_cut_names_the_extrusion_while_keeping_its_measurement() {
+fn a_boss_selects_its_depth_and_a_cut_names_the_extrusion_while_keeping_its_measurement() {
     for (feature, name) in [(Feature::Extrude, "Union 1"), (Feature::Cut, "Cut 1")] {
         let (mut s, sketch) = rectangle();
         s.finish_sketch();
@@ -1321,10 +1321,10 @@ fn a_boss_selects_its_height_and_a_cut_names_the_extrusion_while_keeping_its_mea
             assert_eq!(status, format!("{name} is Blind at 10 mm. Change End or Depth on the right"));
             assert_eq!(selected.name, name);
         } else {
-            assert_eq!(status, format!("{name} made from Extrude 1. Change Height on the right"));
+            assert_eq!(status, format!("{name} made from Extrude 1. Change Depth on the right"));
             assert_eq!(selected.name, "Extrude 1");
             assert_eq!(s.doc.item(s.doc.parent_of(selected.id).unwrap()).unwrap().name, name);
-            assert_eq!(sketch_ui::params(selected, None)[0], ("Height", "10".into()));
+            assert_eq!(sketch_ui::params(selected, None)[0], ("Depth", "10".into()));
         }
     }
 }
