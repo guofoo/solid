@@ -126,7 +126,7 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 15;
+const VERSION: u64 = 18;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
 const JSON_DEPTH: u32 = 12;
 const UNITS: &str = "mm";
@@ -147,7 +147,8 @@ impl Document {
             matches!(&i.kind, Kind::Sketch(sk) if sk.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::FilletCorner(..)))) ||
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
-        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })) { 15 }
+        let version = if self.items().iter().any(|i| i.density != 1.) { 18 }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })) { 15 }
             else if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
             else if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }
             else if needs_twelve { 12 } else if suppressed_combine { 11 } else { 10 };
@@ -160,6 +161,9 @@ impl Document {
             out.push_str(if i == 0 { "\n    {\n" } else { ",\n    {\n" });
             let _ = writeln!(out, "      \"id\": {},", item.id);
             let _ = writeln!(out, "      \"name\": {},", quoted(&item.name));
+            if item.density != 1. {
+                let _ = writeln!(out, "      \"density\": {:?},", item.density);
+            }
             if !item.pick_names.is_empty() {
                 let _ = writeln!(out, "      \"pick_names\": [{}],", names::write(&item.pick_names));
             }
@@ -633,6 +637,12 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     let position = numbers(field("position")?).ok_or("has a \"position\" that is not three numbers")?;
     let rotation = numbers(field("rotation")?).ok_or("has a \"rotation\" that is not three numbers")?;
     let color = numbers(field("color")?).filter(|c| c.iter().all(|v| v.fract() == 0.0 && (0.0..=255.0).contains(v))).ok_or("has a \"color\" that is not three whole numbers from 0 to 255")?;
+    let density = match entry.get("density").filter(|_| version >= 18) {
+        Some(value) if !matches!(kind, Kind::Sketch(_)) => number(value)
+            .filter(|n| n.is_finite() && *n > 0.).ok_or("needs a positive finite density")?,
+        Some(_) => return Err("a sketch cannot have a density".into()),
+        None => 1.,
+    };
     let visible = field("visible")?.as_bool().ok_or("has a \"visible\" that is not true or false")?;
     let suppressed = if kind.is_modifier() || (version >= 11 && kind.repeatable()) {
         entry
@@ -654,7 +664,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     } else if repaired {
         open_notes.push(format!("{name} uses its stored point for a pick whose name could not be read"));
     }
-    Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), visible, suppressed })
+    Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), density, visible, suppressed })
 }
 
 fn read_combine(entry: &Value) -> Result<Kind, String> {

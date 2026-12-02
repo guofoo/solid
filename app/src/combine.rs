@@ -231,9 +231,10 @@ impl State {
     }
 
     pub(super) fn position_heading(&self, id: ItemId) -> String {
+        let Some(item) = self.doc.item(id) else { return "Position (mm)".into() };
         match self.doc.parent_of(id).and_then(|parent| self.doc.item(parent)) {
-            Some(parent) => format!("Position in {} (mm)", parent.name),
-            None => "Position (mm)".into(),
+            Some(parent) => format!("{} position in {} (mm)", item.name, parent.name),
+            None => format!("{} position (mm)", item.name),
         }
     }
 
@@ -753,8 +754,8 @@ mod tests {
         };
         assert_eq!(measure(&s), "building");
         assert_eq!(s.size_heading(s.doc.item(root).unwrap()), "Intersect of 2 bodies");
-        assert_eq!(s.position_heading(root), "Position (mm)");
-        assert_eq!(s.position_heading(b), "Position in Intersect 1 (mm)");
+        assert_eq!(s.position_heading(root), "Intersect 1 position (mm)");
+        assert_eq!(s.position_heading(b), "Box 2 position in Intersect 1 (mm)");
         assert_eq!(build(&mut s, &mut engine), None);
         assert_eq!(measure(&s), "40 x 20 x 30 mm, volume 24000 mm3");
         s.doc.set_position(b, [90.0, 10.0, 0.0]);

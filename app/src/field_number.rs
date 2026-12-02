@@ -1,6 +1,6 @@
 //! Numbers from editable fields, in the document's millimetres or degrees.
 #[derive(Clone, Copy)]
-pub(super) enum Quantity { Length, Angle, Count }
+pub(super) enum Quantity { Length, Angle, Count, Scalar }
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum NumberError<'a> {

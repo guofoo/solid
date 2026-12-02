@@ -300,7 +300,7 @@ fn edits_change_the_item() {
     doc.set_rotation(a, [10.0, 20.0, 30.0]);
     doc.set_color(a, [1, 2, 3]);
     doc.set_visible(a, false);
-    assert_eq!(*doc.item(a).unwrap(), Item { id: a, name: "Plate".into(), kind: Kind::Shape(Shape::Box { width: 100.0, height: 5.0, depth: 60.0 }), position: [1.0, 2.5, -3.0], rotation: [10.0, 20.0, 30.0], color: [1, 2, 3], visible: false, pick_names: vec![], suppressed: false });
+    assert_eq!(*doc.item(a).unwrap(), Item { id: a, name: "Plate".into(), kind: Kind::Shape(Shape::Box { width: 100.0, height: 5.0, depth: 60.0 }), position: [1.0, 2.5, -3.0], rotation: [10.0, 20.0, 30.0], color: [1, 2, 3], density: 1., visible: false, pick_names: vec![], suppressed: false });
     // A shape may change kind; the other item is untouched.
     doc.set_shape(a, Shape::Sphere { radius: 9.0 });
     assert_eq!(doc.item(a).unwrap().shape(), Some(&Shape::Sphere { radius: 9.0 }));
@@ -680,7 +680,7 @@ fn the_file_is_readable_json() {
         {"id":7,"name":"Ball","shape":{"type":"sphere","radius":12,"note":"round"},"position":[1,2,3],"rotation":[0,0,90],"color":[255,0,128],"visible":false,"layer":2},
         {"id":3,"name":"Ring","shape":{"type":"torus","radius":2e1,"tube":0.5},"position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}]}"#;
     let mut doc = Document::from_json(by_hand).unwrap();
-    assert_eq!(doc.items()[0], Item { id: 7, name: "Ball".into(), kind: Kind::Shape(Shape::Sphere { radius: 12.0 }), position: [1.0, 2.0, 3.0], rotation: [0.0, 0.0, 90.0], color: [255, 0, 128], visible: false, pick_names: vec![], suppressed: false });
+    assert_eq!(doc.items()[0], Item { id: 7, name: "Ball".into(), kind: Kind::Shape(Shape::Sphere { radius: 12.0 }), position: [1.0, 2.0, 3.0], rotation: [0.0, 0.0, 90.0], color: [255, 0, 128], density: 1., visible: false, pick_names: vec![], suppressed: false });
     assert_eq!(doc.items()[1].shape(), Some(&Shape::Torus { radius: 20.0, tube: 0.5 }));
     assert_eq!(doc.add(ShapeKind::Box), 8, "without a \"next_id\", new ids start above the largest in the file");
     // A "next_id" that is too low (the file was edited by hand) does not lead to a second item 7.
@@ -735,8 +735,8 @@ fn files_that_cannot_be_opened_say_why() {
     }
 
     // A newer version.
-    let message = must_fail(r#"{"format":"solid-document","version":16,"units":"mm","items":[],"extra":{"deep":[1,2]}}"#);
-    assert!(message.contains("newer version of Solid") && message.contains("version 16"), "{message}");
+    let message = must_fail(r#"{"format":"solid-document","version":19,"units":"mm","items":[],"extra":{"deep":[1,2]}}"#);
+    assert!(message.contains("newer version of Solid") && message.contains("version 19"), "{message}");
     assert!(must_fail(r#"{"format":"solid-document","version":99999,"items":"whatever"}"#).contains("newer version of Solid"));
 
     // Broken JSON.
@@ -800,7 +800,7 @@ fn open_and_save_report_file_problems() {
     assert_eq!(fails(Document::open(&other)), format!("Could not open \"{}\". This is not a Solid document.", other.display()));
 
     let newer = folder.file("newer.solid");
-    std::fs::write(&newer, r#"{"format":"solid-document","version":16,"units":"mm","items":[]}"#).unwrap();
+    std::fs::write(&newer, r#"{"format":"solid-document","version":19,"units":"mm","items":[]}"#).unwrap();
     assert!(fails(Document::open(&newer)).contains("saved by a newer version of Solid"));
 
     let broken = folder.file("broken.solid");
@@ -1160,6 +1160,7 @@ fn a_version_one_file_opens_with_its_items_unchanged() {
         kind: Kind::Shape(Shape::Box { width: 40.0, height: 5.0, depth: 30.0 }),
         position: [3.0, 2.5, -7.0],
         rotation: [0.0, 90.0, 0.0],
+        density: 1.,
         color: [22, 33, 44],
         visible: false,
         pick_names: vec![], suppressed: false,
@@ -1362,4 +1363,25 @@ fn multi_item_history_names_the_created_feature_deleted_part_and_grouped_move() 
     assert_eq!(doc.undo_description().as_deref(),Some("deletion of the part Cut 1 (3 items)"));
     doc.undo();
     assert_eq!(doc.redo_description().as_deref(),Some("deletion of the part Cut 1 (3 items)"));
+}
+
+#[test]
+fn density_is_optional_in_files_and_belongs_to_the_body_through_undo_and_finishing() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let before = doc.to_json();
+    assert!(!before.contains("density"));
+    for bad in [0., -1., f64::NAN, f64::INFINITY] {
+        assert!(!doc.set_density(a, bad));
+    }
+    assert!(doc.set_density(a, 7.85));
+    let saved = doc.to_json();
+    assert!(saved.contains("\"version\": 18") && saved.contains("\"density\": 7.85"));
+    assert_eq!(Document::from_json(&saved).unwrap().item(a).unwrap().density, 7.85);
+    assert!(Document::from_json(&saved.replace("7.85", "-1")).is_err());
+    let round = doc.fillet(a, 1., vec![]).unwrap();
+    assert_eq!(doc.item(round).unwrap().density, 7.85);
+    assert!(doc.undo());
+    assert!(doc.undo());
+    assert_eq!(doc.to_json(), before);
 }

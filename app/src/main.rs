@@ -291,12 +291,13 @@ script_mod! {
                                 use_pick := Button{visible: false text: "Use Pick"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
                                 readouts := View{
-                                    width: Fill height: 112 flow: Down
+                                    width: Fill height: 132 flow: Down
                                     padding: Inset{right: 10}
                                     size_note_slot := View{width: Fill height: 42
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
                                         measure := PropertyNote{}
                                     }
+                                    body_mass := Label{width: Fill height: 20 draw_text.color: #x6b7280}
                                     mass_note_slot := View{width: Fill height: 42
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
                                         mass_note := PropertyNote{visible: false}
@@ -314,6 +315,7 @@ script_mod! {
                                 Row{Caption{text: "X"} rot_x := Field{}}
                                 Row{Caption{text: "Y"} rot_y := Field{}}
                                 Row{Caption{text: "Z"} rot_z := Field{}}
+                                density_row := Row{Label{text: "Density (g/cm³)"} density := Field{}}
                                 colour_heading := Heading{text: "Colour"}
                                 colour_row := Row{
                                     spacing: 5
@@ -857,6 +859,7 @@ enum Field {
     Outline(solid_model::OutlineId, usize),
     Point(u32, usize),
     Dimension(u32),
+    Density,
 }
 
 fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> String {
@@ -884,6 +887,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
         }
     }
     let quantity = match (field, &item.kind) {
+        (Field::Density, _) => Quantity::Scalar,
         (Field::Rotation(_), _) | (Field::Size(0), solid_model::Kind::Revolve { .. })
         | (Field::Size(1), solid_model::Kind::Extrude { .. }) => Quantity::Angle,
         (Field::Dimension(k), _) if features::sketch(doc, id).is_some_and(|sketch| {
@@ -962,6 +966,11 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             r[i] = value;
             doc.set_rotation(id, r);
             format!("Rotation {} {value} degrees", ["X", "Y", "Z"][i])
+        }
+        Field::Density => {
+            if value <= 0. { return "Density must be greater than zero".into(); }
+            doc.set_density(id, value);
+            format!("Density {} g/cm³", show_number(value))
         }
         Field::Outline(..) | Field::Name => unreachable!(),
     }
@@ -1532,6 +1541,8 @@ impl App {
             for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
                 self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
             }
+            self.ui.widget(cx, ids!(density_row)).set_visible(cx, item.is_body());
+            if item.is_body() { self.show_field(cx, ids!(density), Field::Density, show_number(item.density)); }
             for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
                 self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
             }
@@ -1550,9 +1561,9 @@ impl App {
 
     /// Refresh both read-only measurements from the current selection and build.
     fn refresh_measure(&mut self, cx: &mut Cx) {
-        let (text, mass) = match self.s.props_item.and_then(|id| self.s.doc.item(id)) {
-            Some(item) => (self.s.measure(item), self.s.mass_note(item)),
-            None => (String::new(), None),
+        let (text, mass, body_mass) = match self.s.props_item.and_then(|id| self.s.doc.item(id)) {
+            Some(item) => (self.s.measure(item), self.s.mass_note(item), self.s.body_mass(item)),
+            None => (String::new(), None, None),
         };
         let status_only = matches!(text.as_str(), "building" | "updating..." | "checking exact geometry again")
             || self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
@@ -1574,6 +1585,7 @@ impl App {
         sizes.set_text(cx, numbers);
         sizes.set_visible(cx, !status_only);
         self.ui.label(cx, ids!(build_state)).set_text(cx, state);
+        self.ui.label(cx, ids!(body_mass)).set_text(cx, body_mass.as_deref().unwrap_or_default());
         let note = self.ui.widget(cx, ids!(mass_note));
         note.set_text(cx, mass.as_deref().unwrap_or_default());
         note.set_visible(cx, mass.is_some());
@@ -3382,7 +3394,7 @@ mod tests {
                 assert_eq!(app.ui.label(&cx, ids!(size_heading)).text(), format!("{label} of 2 bodies"));
                 assert_eq!(app.ui.label(&cx, ids!(measure)).text(), "building");
                 app.pick(&mut cx, Some(b), false);
-                assert_eq!(app.ui.label(&cx, ids!(position_heading)).text(), format!("Position in {label} 1 (mm)"));
+                assert_eq!(app.ui.label(&cx, ids!(position_heading)).text(), format!("{} position in {label} 1 (mm)", app.s.doc.item(b).unwrap().name));
                 assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "15");
             }
             app.new_document(&mut cx);
