@@ -12,6 +12,7 @@ pub struct DraftExtrusion {
     stock: ItemId,
     sketch: ItemId,
     mode: CombineMode,
+    omitted: HashSet<ItemId>,
 }
 
 /// A validated edit and its preview. Only the revision that supplied its inputs can commit it.
@@ -31,15 +32,21 @@ fn error(message: impl Into<String>) -> BuildError {
 }
 
 impl DraftExtrusion {
+    /// Use the same failed-feature omissions as the body displayed for this command.
+    pub fn with_history(mut self, omitted: HashSet<ItemId>) -> Self {
+        self.omitted = omitted;
+        self
+    }
+
     pub fn build(self, engine: &mut dyn Engine, stop: &dyn Fn() -> bool) -> Result<PreparedExtrusion, BuildError> {
-        let Self { revision, document, stock, sketch, mode } = self;
+        let Self { revision, document, stock, sketch, mode, omitted } = self;
         let depth = DEFAULT_EXTRUSION_DEPTH;
         let directions: &[f64] = if mode == CombineMode::Union {
             &[depth]
         } else if document.sketch_stock(sketch).is_some_and(|(id, _)| id == stock) {
             &[-depth]
         } else {
-            match document.cut_material_sides(stock, sketch, engine, stop) {
+            match document.cut_material_sides(stock, sketch, &omitted, engine, stop) {
                 Some([true, false]) => &[-depth],
                 Some([false, true]) => &[depth],
                 _ => &[depth, -depth],
@@ -52,7 +59,7 @@ impl DraftExtrusion {
             if stop() { return Err(error("Build cancelled.")); }
             let mut candidate = document.build_snapshot();
             let result = candidate.extrude_on_body(mode, stock, sketch, height).map_err(error)?;
-            let recipe = candidate.tagged_solid_of(result.0).ok_or_else(|| error("Invalid extrusion recipe"))?;
+            let recipe = candidate.history_recipe(result.0, true, &omitted).ok_or_else(|| error("Invalid extrusion recipe"))?;
             let mesh = match engine.build_cancellable(&recipe, stop) {
                 Ok(mesh) => mesh,
                 Err(err) => { failure = Some(err); continue; }
@@ -80,12 +87,12 @@ impl DraftExtrusion {
 impl Document {
     /// Prefer material meeting the sketch over material farther away along the sweep.
     /// The selected direction still has to pass the actual Boolean's material check.
-    fn cut_material_sides(&self, stock: ItemId, sketch: ItemId, engine: &mut dyn Engine, stop: &dyn Fn() -> bool) -> Option<[bool; 2]> {
+    fn cut_material_sides(&self, stock: ItemId, sketch: ItemId, omitted: &HashSet<ItemId>, engine: &mut dyn Engine, stop: &dyn Fn() -> bool) -> Option<[bool; 2]> {
         let profile = self.profile_of(sketch)?;
         let frame = if let Some(frame) = self.base_plane_sketch_frame(sketch) {
             frame
         } else if self.sketch_has_support(sketch) {
-            engine.build_cancellable(&self.sketch_plane_query(sketch)?, stop).ok()?.sketch_frame?
+            engine.build_cancellable(&self.drawing_plane_in_history(sketch, omitted)?, stop).ok()?.sketch_frame?
         } else {
             let (position, rotation) = self.world_pose(sketch);
             SketchFrame { plane: self.item(sketch)?.sketch()?.plane, position, rotation }
@@ -96,13 +103,13 @@ impl Document {
         let to_plane = [u, v, n].map(|axis| std::array::from_fn(|j| {
             (0..3).map(|i| axis[i] * if j == 3 { matrix[i][j] - frame.position[i] } else { matrix[i][j] }).sum()
         }));
-        let mesh = engine.build_cancellable(&self.solid_of(stock)?, stop).ok()?;
+        let mesh = engine.build_cancellable(&self.history_recipe(stock, false, omitted)?, stop).ok()?;
         solid_engine::material_sides(&mesh, to_plane, &profile)
     }
 
     /// Choose a stocked extrusion from an unused profile, an explicit body or its sketch support.
     /// A boss without either kind of stock is a separate extrusion.
-    pub fn extrusion_inputs(&self, mode: CombineMode, selection: &[ItemId]) -> Result<Option<(ItemId, ItemId)>, String> {
+    pub fn extrusion_inputs(&self, mode: CombineMode, selection: &[ItemId], rolled_stock: Option<ItemId>) -> Result<Option<(ItemId, ItemId)>, String> {
         let attached = match selection {
             [sketch] => self.sketch_stock(*sketch)
                 .filter(|(_, separate)| mode == CombineMode::Cut || !separate)
@@ -122,10 +129,11 @@ impl Document {
         let needs = || format!("For {}, select an unused sketch with a closed outline and a part of its own",
             if mode == CombineMode::Cut { "Extrude Cut" } else { "Extrude" });
         let (profile, stock) = pair.ok_or_else(needs)?;
-        if !root_profile(profile)
-            || (attached.is_none() && self.parent_of(stock).is_some())
-            || !self.item(stock).is_some_and(Item::is_body)
-        {
+        let available_stock = rolled_stock.map_or_else(
+            || attached.is_some() || self.parent_of(stock).is_none(),
+            |shown| stock == shown,
+        );
+        if !root_profile(profile) || !available_stock || !self.item(stock).is_some_and(Item::is_body) {
             return Err(needs());
         }
         self.check_feature_inputs(&[stock])?;
@@ -140,7 +148,10 @@ impl Document {
             return Err("A stocked extrusion must be a Cut or a Union.".into());
         }
         self.check_wrap(stock, sketch, true)?;
-        Ok(DraftExtrusion { revision: self.revision(), document: self.build_snapshot(), stock, sketch, mode })
+        if let Some(reason) = self.seed_insertion_refusal(stock) { return Err(reason); }
+        Ok(DraftExtrusion {
+            revision: self.revision(), document: self.build_snapshot(), stock, sketch, mode, omitted: HashSet::new(),
+        })
     }
 
     /// Commit the already validated edit as one undo step without reconstructing the recipe.

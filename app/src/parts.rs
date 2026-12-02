@@ -189,7 +189,7 @@ impl State {
         let Some(body) = self.bodies.get(&id) else {
             return Err("Wait for the body to rebuild before picking a part");
         };
-        let Some(item) = self.doc.item(id).filter(|i| (i.visible && self.doc.parent_of(i.id).is_none()) || self.repair_inputs().contains(&i.id)) else {
+        let Some(item) = self.displayed_items().into_iter().find(|i| i.id == id && (i.visible || self.repair_inputs().contains(&id))) else {
             return Err("Pick a visible part of its own");
         };
         Ok((item, &body.mesh))

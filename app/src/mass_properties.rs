@@ -50,7 +50,7 @@ impl BodyMeasures {
 
 impl State {
     pub(super) fn body_mass(&self, item: &Item) -> Option<String> {
-        if !item.is_body() || self.failures.contains_key(&item.id) { return None; }
+        if !item.is_body() || self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) { return None; }
         let (volume, exact) = match self.bodies.get(&item.id) {
             Some(body) if body.current => (body.mesh.volume, body.mesh.exact),
             Some(_) => return None,
@@ -66,7 +66,7 @@ impl State {
     }
 
     pub(super) fn mass_note(&self, item: &Item) -> Option<String> {
-        if self.failures.contains_key(&item.id) {
+        if self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) {
             return None;
         }
         let measures = match self.bodies.get(&item.id) {

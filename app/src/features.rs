@@ -2,6 +2,7 @@
 use super::*;
 use solid_engine::{Job, Outline, Solid};
 use solid_model::{DEFAULT_EXTRUSION_DEPTH, Kind, OutlineId, PreparedExtrusion, Sketch};
+use std::collections::HashSet;
 use std::sync::mpsc::{self, Receiver};
 use solid_viewport::{
     math::{IDENTITY, M34},
@@ -104,6 +105,14 @@ fn world_matrix_from(doc:&Document, mut id:ItemId, mut frame:Option<&solid_engin
     }
     world
 }
+// Placement for a newly inserted world-space tool under the stock’s old parent.
+pub(super) fn world_in_parent(doc: &Document, body: ItemId) -> Option<([f64;3], [f64;3])> {
+    let m = world_matrix(doc, doc.parent_of(body)?);
+    let inverse = std::array::from_fn(|i| std::array::from_fn(|j| if j < 3 { m[j][i] }
+        else { -(0..3).map(|k| m[k][i]*m[k][3]).sum::<f64>() }));
+    Some(solid_engine::placement_from_matrix(inverse))
+}
+
 pub fn sketch_plane(m: M34, plane: Plane) -> SketchPlane {
     let (u, v, _) = solid_engine::plane_axes(plane);
     let rotate = |p: [f64; 3]| std::array::from_fn(|i| (0..3).map(|k| m[i][k] * p[k]).sum());
@@ -128,6 +137,8 @@ pub(super) struct PendingExtrusion {
     pub profile: ItemId,
     pub stock: ItemId,
     pub mode: CombineMode,
+    pub rollback: Option<ItemId>,
+    pub omitted: HashSet<ItemId>,
     pub prepared: Receiver<PreparedExtrusion>,
 }
 
@@ -142,7 +153,8 @@ impl PendingExtrusion {
 
     pub fn current(&self, state: &State) -> bool {
         self.revision == state.doc.revision() && state.editor.is_none()
-            && state.doc.extrusion_inputs(self.mode, &state.selection)
+            && self.rollback == state.rollback && self.omitted == state.history.omitted_items()
+            && state.doc.extrusion_inputs(self.mode, &state.selection, state.rollback_body())
                 .is_ok_and(|inputs| inputs == Some((self.profile, self.stock)))
     }
 }
@@ -156,6 +168,7 @@ impl State {
 
     pub fn new_sketch(&mut self, plane: Plane) -> String {
         let id = self.doc.add_sketch(plane);
+        if self.rollback.is_some() { self.rollback_sketches.push(id); }
         self.selection = vec![id];
         self.enter_editor(id, SketchTool::Line, Vec::new())
     }
@@ -253,6 +266,7 @@ impl State {
             && matches!(
                 cmd,
                 Command::Add(_)
+                    | Command::RollBack | Command::RollForward
                     | Command::Plane
                     | Command::Combine(_)
                     | Command::Finish(_)
@@ -286,7 +300,9 @@ impl State {
         };
         let revision = self.doc.revision();
         let (send, prepared) = mpsc::sync_channel(1);
-        let pending = PendingExtrusion { revision, profile, stock, mode, prepared };
+        let omitted = self.history.omitted_items();
+        let draft = draft.with_history(omitted.clone());
+        let pending = PendingExtrusion { revision, profile, stock, mode, rollback: self.rollback, omitted, prepared };
         let status = format!("Building {}", pending.name());
         self.pending_extrusion = Some(pending);
         self.extrusion_worker.get_or_insert_with(build_worker).submit_task(move |_, stop| {
@@ -312,7 +328,9 @@ impl State {
             Err(reason) => return Some(reason),
         };
         self.selection = vec![if pending.mode == CombineMode::Union { tool } else { result }];
-        self.accept_body(result, Ok(mesh));
+        if self.doc.parent_of(result).is_none() || self.rollback_body() == Some(result) {
+            self.accept_body(result, Ok(mesh));
+        }
         Some(self.extrusion_height_note(result, tool))
     }
 
@@ -356,7 +374,7 @@ impl State {
             };
         }
         let mode = if feature == Feature::Cut { CombineMode::Cut } else { CombineMode::Union };
-        match self.doc.extrusion_inputs(mode, &self.selection) {
+        match self.doc.extrusion_inputs(mode, &self.selection, self.rollback_body()) {
             Err(reason) => return reason,
             Ok(Some((profile, stock))) => return self.start_extrusion(mode, profile, stock),
             Ok(None) => {}

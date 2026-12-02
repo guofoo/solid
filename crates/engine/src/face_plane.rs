@@ -24,23 +24,29 @@ impl FaceGrid {
 }
 
 /// A tagged body in one immutable document revision. The caller supplies a revision
-/// unique to that snapshot. Comparing this reference never walks the shared history.
+/// unique to that snapshot and identifies any failed operations left out. Comparing this reference never walks the shared history.
 #[derive(Clone, Debug)]
 pub struct SketchSource {
     revision: u64,
     body: u64,
+    omitted: Option<Arc<[u64]>>,
     pub(crate) recipe: Arc<Solid>,
 }
 
 impl SketchSource {
     pub fn new(revision: u64, body: u64, recipe: Arc<Solid>) -> Self {
-        Self { revision, body, recipe }
+        Self { revision, body, recipe, omitted: None }
+    }
+
+    pub fn omitting(mut self, ids: Arc<[u64]>) -> Self {
+        self.omitted = Some(ids);
+        self
     }
 }
 
 impl PartialEq for SketchSource {
     fn eq(&self, other: &Self) -> bool {
-        self.revision == other.revision && self.body == other.body
+        self.revision == other.revision && self.body == other.body && self.omitted == other.omitted
     }
 }
 

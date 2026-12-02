@@ -80,7 +80,7 @@ fn a_face_sketch_cuts_inward_and_joins_outward_on_its_support() {
         doc.attach_sketch(sketch, stock, name, grid, Plane::Xy, (grid.origin, [0.; 3])).unwrap();
         doc.try_sketch_add(sketch, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
 
-        assert_eq!(doc.extrusion_inputs(mode, &[sketch]), Ok(Some((sketch, stock))));
+        assert_eq!(doc.extrusion_inputs(mode, &[sketch], None), Ok(Some((sketch, stock))));
         let preview = doc.draft_extrusion(mode, stock, sketch).unwrap().build(&mut engine, &|| false).unwrap();
         let (root, _) = doc.commit_extrusion(preview).unwrap();
         let result = engine.build(&doc.solid_of(root).unwrap()).unwrap();
@@ -221,6 +221,11 @@ fn a_boss_reaches_the_named_rim_as_the_enclosure_grows_and_reports_a_removed_rim
     let err = engine.build(&doc.solid_of(boss).unwrap()).unwrap_err();
     assert!(err.message.contains("is gone"), "{}", err.message);
     assert!(err.message.contains(&rim.description), "{}", err.message);
+    let recovery = doc.build_history(boss, &mut engine, &|| false).unwrap();
+    assert!(recovery.omitted.contains(&boss));
+    assert!((recovery.rows[&boss].mesh.as_ref().unwrap().volume
+        - recovery.rows[&stock].mesh.as_ref().unwrap().volume).abs() < 1e-8);
+    assert!(recovery.rows[&boss].reason.as_deref().unwrap().contains(&rim.description));
 }
 
 #[test]
@@ -305,4 +310,38 @@ fn an_unattached_sketch_cuts_the_surface_beneath_it_instead_of_a_distant_wall_ab
     let (result, tool) = doc.commit_extrusion(preview).unwrap();
     assert!(matches!(doc.item(tool).unwrap().kind, Kind::Extrude { height: -10., .. }));
     check_volume(&mut engine, &doc, result, 20. * 20. * 9. + 2. * 20. * 13. - 4. * 5.);
+}
+
+#[test]
+fn a_rolled_back_cut_is_validated_against_the_body_after_a_failed_predecessor_is_omitted() {
+    use solid_engine::Plane;
+    let mut doc = Document::new();
+    let box_id = doc.add(ShapeKind::Box);
+    let failed = doc.hole(box_id, 3., None, solid_engine::FacePick {
+        point: [0., 500., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    let later = doc.hole(failed, 2., None, solid_engine::FacePick {
+        point: [0., 10., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    let sk = doc.add_sketch_placed(Plane::Xy, [0., 10., 15.], [0.; 3]).unwrap();
+    doc.try_sketch_add(sk, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
+    let mut engine = MeshEngine::new();
+    let stock = doc.history_input(later).unwrap();
+    assert_eq!(stock, failed);
+    assert!(doc.extrusion_inputs(CombineMode::Cut, &[sk, stock], None).is_err());
+    assert_eq!(doc.extrusion_inputs(CombineMode::Cut, &[sk, stock], Some(stock)), Ok(Some((sk, stock))));
+    let displayed = doc.build_history(stock, &mut engine, &|| false).unwrap();
+    assert_eq!(displayed.omitted, [failed].into());
+    assert!(doc.draft_extrusion(CombineMode::Cut, failed, sk).unwrap().build(&mut engine, &|| false).is_err());
+    let draft = doc.draft_extrusion(CombineMode::Cut, failed, sk).unwrap().with_history(displayed.omitted);
+    let valid = draft.build(&mut engine, &|| false).unwrap();
+    let volume = valid.mesh().volume;
+    assert!(valid.mesh().exact);
+    assert!((volume - (24000. - 40. * PI)).abs() < 1e-4);
+    let (id, _) = doc.commit_extrusion(valid).unwrap();
+    assert_eq!(doc.history_input(later), Ok(id));
+    let after = doc.build_history(later, &mut engine, &|| false).unwrap();
+    assert_eq!(after.omitted, [failed].into());
+    assert_eq!(after.rows[&id].mesh.as_ref().unwrap().volume, volume);
+    assert!((after.rows[&later].mesh.as_ref().unwrap().volume - (volume - 20. * PI)).abs() < 1e-4);
 }

@@ -1008,7 +1008,7 @@ fn reopening_a_fillet_with_a_deleted_edge_shows_the_surviving_extrusion() {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(4);
     loop {
         app.take_built(&mut cx);
-        if app.s.failures.contains_key(&root) && app.s.bodies.get(&root).is_some_and(|b| !b.current && (b.mesh.volume-24000.).abs()<1e-6) { break; }
+        if app.s.failures.contains_key(&root) && app.s.bodies.get(&root).is_some_and(|b| b.current && (b.mesh.volume-24000.).abs()<1e-6) { break; }
         assert!(std::time::Instant::now() < deadline, "failed Fillet has no surviving 24000 mm3 extrusion: {:?}", app.s.failures);
         std::thread::yield_now();
     }
@@ -1019,14 +1019,17 @@ fn reopening_a_fillet_with_a_deleted_edge_shows_the_surviving_extrusion() {
 }
 
 #[test]
-fn a_failed_finish_above_another_failure_uses_the_next_surviving_placed_body() {
+fn a_chamfer_above_a_failed_fillet_builds_on_the_surviving_placed_body() {
     let mut doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/review-missing-line.solid")).unwrap();
     let fillet = doc.roots()[0].id;
     let chamfer = doc.chamfer(fillet, 1., vec![]).unwrap();
     doc.set_position(fillet, [7., 2., 3.]);
     let mut engine = MeshEngine::new();
     let below = crate::combine::surviving_body(&doc, chamfer, &mut engine, &|| false).unwrap();
-    assert!((below.volume - 24000.).abs() < 1e-6);
+    doc.set_suppressed(fillet, true);
+    let chamfered = engine.build(&doc.tagged_solid_of(chamfer).unwrap()).unwrap();
+    assert_eq!(below.volume, chamfered.volume);
+    assert!(below.volume < 24000.);
     let extrusion = doc.inputs_of(fillet)[0];
     let stock = engine.build(&doc.solid_of(extrusion.id).unwrap()).unwrap();
     for axis in 0..3 {
@@ -1475,6 +1478,85 @@ fn choosing_another_named_piece_of_the_same_top_reports_the_piece_and_can_be_und
 }
 
 #[test]
+fn all_four_finishing_commands_wrap_the_shown_stock_below_the_rollback_anchor() {
+    for tool in MODIFIERS {
+        let (mut s, base, mesh) = box_scene();
+        let anchor = s.doc.chamfer(base, 0.5, vec![]).unwrap();
+        s.selection = vec![anchor];
+        s.roll_back();
+        if matches!(tool, Finish::Hole | Finish::Shell) {
+            pick_face(&mut s, base, top(&mesh), [4., 10., 0.]);
+        }
+        let before = s.doc.items().to_vec();
+        let id = create(&mut s, tool);
+        assert_eq!(s.rollback_body(), Some(id));
+        assert_eq!(s.doc.inputs_of(id)[0].id, base);
+        assert_eq!(s.doc.roots()[0].id, anchor);
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.items(), before);
+    }
+}
+
+#[test]
+fn a_lost_edge_can_be_repaired_on_a_fillet_that_built_without_an_earlier_hole() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let mut engine = MeshEngine::new();
+    let b = app.s.doc.add(ShapeKind::Box);
+    let h = app
+        .s
+        .doc
+        .hole(
+            b,
+            3.,
+            None,
+            FacePick {
+                point: [90., 10., 0.],
+                normal: [0., 1., 0.],
+            },
+        )
+        .unwrap();
+    let f = app.s.doc.fillet(h, 1., vec![[20., 0., 15.]]).unwrap();
+    let c = app.s.doc.chamfer(f, 1., vec![[90., 10., 0.]]).unwrap();
+    app.s.worker = Some(crate::display_worker());
+    app.document_changed(&mut cx);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
+    while !app.s.history.parts.contains_key(&c) {
+        app.take_built(&mut cx);
+        assert!(std::time::Instant::now() < deadline);
+        std::thread::yield_now();
+    }
+    assert!(app.s.history.has_body(f) && app.s.failure_text(f).is_none());
+    assert!(app.s.failure_text(c).is_some());
+    app.pick(&mut cx, Some(c), false);
+    while app.s.waiting_for_repair_input() {
+        app.take_built(&mut cx);
+        assert!(std::time::Instant::now() < deadline);
+        std::thread::yield_now();
+    }
+    assert_eq!(app.s.scene_bodies()[0].id, f);
+    let hit = [-20., 0., 15.];
+    let edge = app.s.bodies[&f].mesh.edge_at(hit).unwrap();
+    app.s.pick_part(
+        Some(PickedPart {
+            body: f,
+            part: Part::Edge(edge),
+            point: hit,
+            normal: [0.; 3],
+        }),
+        false,
+    );
+    let job = app.s.repick_job().unwrap();
+    assert!(app
+        .s
+        .finish_modifier(evaluate(job))
+        .unwrap()
+        .contains("Updated Chamfer 1"));
+    let history = app.s.doc.build_history(c, &mut engine, &|| false).unwrap();
+    assert_eq!(history.omitted, [h].into());
+    assert!(history.rows[&c].mesh.is_some());
+}
+
+#[test]
 fn one_selected_face_sketch_joins_or_cuts_its_support_and_can_still_extrude_separately() {
     for (mode, separate) in [(Feature::Extrude,false),(Feature::Extrude,true),(Feature::Cut,false)] {
         let (mut s,b,_)=box_scene();
@@ -1542,7 +1624,7 @@ fn opening_a_face_boss_keeps_the_complete_preview_while_a_cold_open_recovers_the
     s.doc.sketch_remove_curve(sk, 2).unwrap();
     build(&mut s, &mut engine);
     s.request_failed_previews();
-    assert!(s.failed_request.1.is_empty());
+    assert!(s.history.request.as_ref().is_some_and(|(_,_,ids)| ids.contains(&boss)));
     assert!(!s.bodies[&boss].current && Arc::ptr_eq(&good, &s.bodies[&boss].mesh));
 
     let reopened = Document::from_json(&s.doc.to_json()).unwrap();

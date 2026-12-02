@@ -5,6 +5,8 @@ pub use planes::{PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 mod sketch;
 mod finish;
 mod deletion;
+mod history;
+pub use history::{HistoryBuild, HistoryRow};
 mod attachment;
 mod extrusions;
 pub use extrusions::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, ExtrusionSettings, PreparedExtrusion};
@@ -234,6 +236,8 @@ fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
 
 /// An ordered list of items with undo and redo. Every change goes through a method.
 pub struct Document {
+    // Only set on the isolated document used by wrap_body.
+    insertion_body: Option<ItemId>,
     pub(crate) items: Vec<Item>,
     next_id: ItemId,
     pub(crate) next_outline_id: OutlineId,
@@ -272,7 +276,7 @@ impl Document {
         let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
-            sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
+            insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
             selection: Vec::new(), awaiting_selection: false,
             open_notes: Vec::new(), revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
@@ -346,8 +350,9 @@ impl Document {
     /// Combines at least two distinct roots, with the first as the base. One undo step.
     pub fn combine(&mut self, mode: CombineMode, ids: &[ItemId]) -> Option<ItemId> {
         self.check_feature_inputs(ids).ok()?;
-        let [_, _, ..] = ids else { return None };
+        let [base, _, ..] = ids else { return None };
         let mut roots: HashSet<_> = self.roots().into_iter().filter(|item| item.is_body()).map(|item| item.id).collect();
+        if self.insertion_body == Some(*base) { roots.insert(*base); }
         if !ids.iter().all(|id| roots.remove(id)) {
             return None;
         }
@@ -435,10 +440,16 @@ impl Document {
     }
 
     fn recipe_of(&self, id: ItemId, request_tags: bool) -> Option<Solid> {
-        self.recipe_using(id,request_tags,&mut attachment::Sources::default())
+        self.history_recipe(id, request_tags, &HashSet::new())
+    }
+
+    /// Compile the displayed body when failed features have passed their stock on.
+    pub fn history_recipe(&self, id: ItemId, request_tags: bool, omitted: &HashSet<ItemId>) -> Option<Solid> {
+        self.recipe_using(id, request_tags, &mut attachment::Sources::with_omissions(omitted))
     }
 
     fn recipe_using(&self,id:ItemId,request_tags:bool,sources:&mut attachment::Sources) -> Option<Solid> {
+        let omitted = sources.omitted;
         let root = self.item(id)?;
         let mut pending = vec![root];
         let mut order = Vec::new();
@@ -447,7 +458,7 @@ impl Document {
             if item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. }) {
                 for input in item.input_ids() {
                     pending.push(self.item(*input)?);
-                    if item.suppressed { break; }
+                    if item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id)) { break; }
                 }
             }
         }
@@ -478,7 +489,7 @@ impl Document {
                 | Kind::Pattern { source, .. }
                 | Kind::Mirror { source, .. } => {
                     let input = self.item(*source)?;
-                    if !item.suppressed && item.kind.whole_body().is_some() {
+                    if !(item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id))) && item.kind.whole_body().is_some() {
                         let name = item.pick_names.first().cloned().flatten().map(|mut name| {
                             self.describe_pick(&mut name);
                             name
@@ -496,13 +507,13 @@ impl Document {
                         continue;
                     }
                     let body = placed(source)?;
-                    if item.suppressed {
+                    if item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id)) {
                         Some(body)
                     } else {
                         item.kind.modified_solid(Box::new(body))
                     }
                 }
-                Kind::Combine { inputs, .. } if item.suppressed => Some(placed(inputs.first()?)?),
+                Kind::Combine { inputs, .. } if item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id)) => Some(placed(inputs.first()?)?),
                 Kind::Combine { mode, inputs, end } => {
                     let mode = match mode {
                         CombineMode::Union => BoolMode::Union,
@@ -540,7 +551,7 @@ impl Document {
                 Kind::Loft {sections} => self.attach_sections(sections,solid,sources),
                 _ => solid,
             };
-            let solid = if tagged && !item.suppressed {
+            let solid = if tagged && !(item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id))) {
                 let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
                 if !matches!(item.kind, Kind::Combine { .. }) {
                     tag.picks.clone_from(&item.pick_names);

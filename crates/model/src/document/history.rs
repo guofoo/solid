@@ -1,0 +1,292 @@
+//! Evaluation after an ordinary build failed. All outcomes belong to this build alone.
+use super::{CombineMode, Document, ExtrusionEnd, ItemId, Kind};
+use solid_engine::{Engine, Mesh};
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
+#[derive(Default)]
+pub struct HistoryBuild {
+    pub rows: HashMap<ItemId, HistoryRow>,
+    pub omitted: HashSet<ItemId>,
+}
+
+impl HistoryBuild {
+    /// Failed operations in tree document order, including a failed base of an omitted tool.
+    pub fn failed_items<'a>(&'a self, doc: &'a Document) -> impl Iterator<Item = &'a super::Item> {
+        doc.items().iter().filter(|i| {
+            self.rows
+                .get(&i.id)
+                .is_some_and(|r| r.reason.is_some() && r.waiting_for.is_none())
+        })
+    }
+}
+
+pub struct HistoryRow {
+    pub mesh: Option<Arc<Mesh>>,
+    pub reason: Option<String>,
+    pub waiting_for: Option<ItemId>,
+}
+
+impl Document {
+    /// Recover in dependency order so every later operation uses the same surviving geometry.
+    /// A base feature needs its sketch placement before it can make a body.
+    pub fn build_history(
+        &self,
+        root: ItemId,
+        engine: &mut dyn Engine,
+        stop: &dyn Fn() -> bool,
+    ) -> Option<HistoryBuild> {
+        let mut result = HistoryBuild::default();
+        let mut pending = vec![self.item(root)?];
+        let mut order = Vec::new();
+        while let Some(item) = pending.pop() {
+            if stop() {
+                return None;
+            }
+            order.push(item);
+            let mut children = self.inputs_of(item.id);
+            if item.suppressed {
+                children.truncate(1);
+            }
+            pending.extend(children.into_iter().filter(|i| i.is_body() || self.sketch_has_support(i.id)));
+        }
+        for item in order.into_iter().rev() {
+            if stop() {
+                return None;
+            }
+            if !item.is_body() {
+                let plane = self.drawing_plane_in_history(item.id, &result.omitted)?;
+                if let Err(error) = engine.build_cancellable(&plane, stop) {
+                    if stop() { return None; }
+                    result.rows.insert(item.id, HistoryRow {
+                        mesh: None, reason: Some(error.message), waiting_for: None,
+                    });
+                }
+                continue;
+            }
+            let mut inputs = self.inputs_of(item.id);
+            if item.suppressed {
+                inputs.truncate(1);
+            }
+            let stock = inputs.first().filter(|i| i.is_body());
+            let unavailable = inputs.iter().find_map(|i| {
+                let row = result.rows.get(&i.id)?;
+                row.mesh
+                    .is_none()
+                    .then_some(row.waiting_for.unwrap_or(i.id))
+            });
+            let cut_or_union = matches!(
+                item.kind,
+                Kind::Combine {
+                    mode: CombineMode::Cut | CombineMode::Union,
+                    ..
+                }
+            );
+            let bad_tool = cut_or_union
+                .then(|| {
+                    inputs.iter().skip(1).find(|i| {
+                        result
+                            .rows
+                            .get(&i.id)
+                            .is_some_and(|row| row.reason.is_some())
+                    })
+                })
+                .flatten();
+            let repeat = item.kind.whole_body() == Some(false);
+            let missing_seed = repeat && stock.is_some_and(|i| result.omitted.contains(&i.id));
+            let build = |omitted: &HashSet<_>, engine: &mut dyn Engine| {
+                let recipe = self
+                    .history_recipe(item.id, true, omitted)
+                    .ok_or_else(|| format!("{} has no solid", item.name))?;
+                engine
+                    .build_cancellable(&recipe, stop)
+                    .map_err(|e| e.message)
+            };
+            let mut waiting_for = None;
+            let attempt = if let Some(tool) =
+                bad_tool.filter(|_| stock.is_some_and(|i| result.rows[&i.id].mesh.is_some()))
+            {
+                Err(format!("{}: its tool {} failed", item.name, tool.name))
+            } else if let Some(id) = unavailable {
+                waiting_for = Some(id);
+                let cause = self.item(id)?;
+                let reason = result.rows[&id]
+                    .reason
+                    .as_deref()
+                    .unwrap_or("there is no body");
+                let detail = reason
+                    .strip_prefix(&cause.name)
+                    .and_then(|s| s.strip_prefix(": "))
+                    .unwrap_or(reason);
+                Err(format!(
+                    "{} waits for {}, which failed: {detail}",
+                    item.name, cause.name
+                ))
+            } else if missing_seed {
+                Err(format!(
+                    "{}: {} failed, so there is no feature to repeat",
+                    item.name, stock?.name
+                ))
+            } else {
+                build(&result.omitted, engine)
+            };
+            let (mesh, reason) = match attempt {
+                Ok(mesh) => (Some(mesh), None),
+                Err(mut reason) => {
+                    if stop() {
+                        return None;
+                    }
+                    let can_pass = matches!(
+                        item.kind,
+                        Kind::Fillet { .. }
+                            | Kind::Chamfer { .. }
+                            | Kind::Shell { .. }
+                            | Kind::Hole { .. }
+                    ) || repeat
+                        || bad_tool.is_some()
+                        || matches!(item.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind);
+                    let mesh = if waiting_for.is_none() && can_pass && stock.is_some() {
+                        // Recompile with the stock placement, including translated and rotated inputs.
+                        result.omitted.insert(item.id);
+                        let mesh = build(&result.omitted, engine).ok();
+                        if mesh.is_none() {
+                            result.omitted.remove(&item.id);
+                        }
+                        mesh
+                    } else {
+                        None
+                    };
+                    for pick in item.pick_names.iter().flatten() {
+                        let mut names: Vec<_> = pick
+                            .faces
+                            .iter()
+                            .chain(pick.ends.iter().flatten())
+                            .collect();
+                        while let Some(face) = names.pop() {
+                            if result.omitted.contains(&face.item) {
+                                reason = format!(
+                                    "{}: {} is not there because {} failed",
+                                    item.name,
+                                    pick.description,
+                                    self.item(face.item)?.name
+                                );
+                                break;
+                            }
+                            names.extend(&face.parents);
+                        }
+                    }
+                    (mesh, Some(reason))
+                }
+            };
+            result.rows.insert(
+                item.id,
+                HistoryRow {
+                    mesh,
+                    reason,
+                    waiting_for,
+                },
+            );
+        }
+        (!stop()).then_some(result)
+    }
+}
+
+impl Document {
+    /// Stock immediately before a main-line feature. The other inputs of a Boolean are tools.
+    pub fn history_input(&self, id: ItemId) -> Result<ItemId, String> {
+        let item = self
+            .item(id)
+            .ok_or("Select a feature in the tree to roll back")?;
+        let mut child = id;
+        while let Some(parent) = self.parent_of(child) {
+            if self.inputs_of(parent).first().map(|i| i.id) != Some(child) {
+                return Err(format!(
+                    "{} is inside a tool. Select a feature on the part’s main history",
+                    item.name
+                ));
+            }
+            child = parent;
+        }
+        self.inputs_of(id)
+            .first()
+            .filter(|i| i.is_body())
+            .map(|i| i.id)
+            .ok_or_else(|| {
+                format!(
+                    "There is no body before {}. Select a later feature",
+                    item.name
+                )
+            })
+    }
+
+    pub fn seed_insertion_refusal(&self, stock: ItemId) -> Option<String> {
+        let pattern = self.repeated_by(stock)?;
+        Some(format!("{} repeats this feature. Insert before its seed or after {}", pattern.name, pattern.name))
+    }
+
+    /// Wrap the supplied body in its original input slot, keeping its successors and recording one edit.
+    /// Creation uses the same commands as at a root. A refused nested edit leaves no partial tool.
+    pub fn wrap_body(
+        &mut self,
+        body: ItemId,
+        create: impl FnOnce(&mut Self) -> Option<ItemId>,
+    ) -> Option<ItemId> {
+        if !self.item(body)?.is_body() {
+            return None;
+        }
+        let parent = self.parent_of(body);
+        if self.repeated_by(body).is_some() {
+            return None;
+        }
+        let mut staged = self.build_snapshot();
+        staged.insertion_body = Some(body);
+        staged.next_outline_id = self.next_outline_id;
+        staged.sketch_ids.clone_from(&self.sketch_ids);
+        staged.begin_group();
+        let wrapper = create(&mut staged)?;
+        if wrapper < self.next_id || staged.inputs_of(wrapper).first()?.id != body {
+            return None;
+        }
+        if let Some(parent) = parent {
+            *staged
+                .items
+                .iter_mut()
+                .find(|i| i.id == parent)?
+                .input_ids_mut()
+                .find(|id| **id == body)? = wrapper;
+        }
+        for follower in self.sketches_on_stock_slot(body) {
+            staged.check_sketch_support(follower, wrapper).ok()?;
+            staged.change(follower, |item| {
+                if let Kind::Sketch(sk) = &mut item.kind {
+                    sk.attachment.as_mut().unwrap().target = wrapper;
+                }
+            });
+        }
+        let indices = staged
+            .items
+            .iter()
+            .enumerate()
+            .map(|(n, i)| (i.id, n))
+            .collect();
+        let mut children = HashSet::new();
+        if staged
+            .items
+            .iter()
+            .flat_map(super::Item::input_ids)
+            .any(|id| !children.insert(*id))
+        {
+            return None;
+        }
+        let roots = staged.items.iter().filter(|i| !children.contains(&i.id));
+        crate::file::validate_depth(&staged.items, &indices, roots).ok()?;
+        staged.check_duplicate_copies(&[]).ok()?;
+        self.record();
+        self.items = staged.items;
+        self.next_id = staged.next_id;
+        self.next_outline_id = staged.next_outline_id;
+        self.sketch_ids = staged.sketch_ids;
+        self.changed();
+        Some(wrapper)
+    }
+}
