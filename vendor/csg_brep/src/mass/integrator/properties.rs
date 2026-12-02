@@ -646,6 +646,13 @@ fn selected_properties(
             }
             if separating || mass.y > EFF_ZERO {
                 let orientation = b.faceuse(fu)?.orientation;
+                // For a general curved patch, every moment used to participate in
+                // adaptive step control. Dropping them can hide integration error
+                // (the inner surface of a shelled hemisphere is one such case).
+                let face_flags = if flags != PPF_ALL && (!separating || !b.face(f)?.surface
+                    .as_ref().is_some_and(|surface| translated_in_v(k, surface))) {
+                    PPF_ALL
+                } else { flags };
                 let delta = face_properties(
                     k,
                     b,
@@ -655,7 +662,7 @@ fn selected_properties(
                     origin,
                     estimated,
                     if separating { 0.0 } else { mass.y },
-                    flags,
+                    face_flags,
                 )?;
                 if separating && k.fixes.brep_area_between_solid_and_void {
                     // Not upstream (WR-535, the fork's source fork@d2d9586): the

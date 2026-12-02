@@ -27,7 +27,7 @@ impl WorkTime {
     /// watchdog also bounds a kernel that never reaches a CPU checkpoint.
     pub fn expired(&self) -> bool {
         let ns = thread_cpu_ns().saturating_sub(self.host_start) + self.worker_ns.load(Ordering::Relaxed);
-        Duration::from_nanos(ns) >= self.allowance || self.start.elapsed() >= self.allowance * 6
+        Duration::from_nanos(ns) >= self.allowance || self.start.elapsed() >= self.allowance * 3
     }
 
     pub fn allowance(&self) -> Duration { self.allowance }
@@ -71,8 +71,9 @@ mod tests {
     use super::*;
     #[test]
     fn waiting_for_a_processor_does_not_spend_the_builds_cpu_allowance() {
-        let budget = WorkTime::new(Duration::from_millis(80));
-        std::thread::sleep(Duration::from_millis(160));
+        let mut budget = WorkTime::new(Duration::from_secs(5));
+        // Move only the wall clock past the CPU allowance; no scheduling margin in the test.
+        budget.start -= Duration::from_secs(8);
         assert!(!budget.expired(), "idle time was charged to the recipe");
     }
     #[test]
