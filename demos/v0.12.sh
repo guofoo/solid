@@ -364,7 +364,7 @@ top_click -3 -3
 expect_status "Centreline added"
 press Pick
 dimension -11 -11 -4.5 -6
-dimensions=$(rc ui find role=button | awk '/button "(Length|Distance|Diameter|Angle) .* = / { n++ } END { print n+0 }')
+dimensions=$(rc ui find role=button | awk '/button "(Length|Distance|Radius|Angle|Diameter) .* = / { n++ } END { print n+0 }')
 [ "$dimensions" = 8 ] || fail "expected eight driving dimensions, found $dimensions"
 park
 frame eight-dimensions
