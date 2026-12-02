@@ -699,7 +699,7 @@ fn removing_a_repeated_feature_is_refused_by_name_without_retargeting_the_row() 
         let seed = s.doc.hole(input, 4., Some(3.), at).unwrap();
         let row = s.doc.pattern(seed, PatternKind::Linear { axis: Axis::X, spacing: 10., count: 3 }).unwrap();
         let name = &s.doc.item(seed).unwrap().name;
-        let expected = format!("{name} is repeated by Linear Pattern 1. Remove the pattern first");
+        let expected = format!("{name} is repeated by Linear Pattern 1. Remove Linear Pattern 1 first");
         let before = s.doc.to_json();
         let revision = s.doc.revision();
         s.selection = vec![seed];
@@ -1027,4 +1027,21 @@ fn a_linear_row_of_a_reopened_named_hole_can_start_before_panel_coordinates_arri
         }
         std::thread::yield_now();
     }
+}
+
+#[test]
+fn both_delete_commands_name_the_repeating_mirror_even_after_it_is_renamed() {
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    let h = s.doc.hole(stock, 2., None, solid_engine::FacePick {
+        point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
+    let row = s.doc.pattern(h, PatternKind::Linear { axis: Axis::X, spacing: 5., count: 3 }).unwrap();
+    let mirror = s.doc.mirror_with_mode(row, Plane3::Yz, 0., true, false).unwrap();
+    s.doc.rename(mirror, "Far side");
+    s.selection = vec![row];
+    let revision = s.doc.revision();
+    let expected = "Linear Pattern 1 is repeated by Far side. Remove Far side first";
+    assert_eq!(s.delete_selection(), expected);
+    assert_eq!(s.remove_feature(), expected);
+    assert_eq!(s.doc.revision(), revision);
 }

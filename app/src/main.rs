@@ -461,6 +461,8 @@ struct State {
     pick_intent: u64,
     /// Root selections made through a subpart do not request an all-edge modifier.
     part_owners: std::collections::HashSet<ItemId>,
+    // Body-only Select hits (for example a section cap) have no feature name for Delete.
+    unmapped_view_rows: std::collections::HashSet<ItemId>,
     editor: Option<Editor>,
     show_marks: bool,
     tool: Tool,
@@ -557,6 +559,7 @@ impl State {
         self.bodies.clear();
         self.picks.clear();
         self.part_owners.clear();
+        self.unmapped_view_rows.clear();
         self.clear_measurement();
         self.section = Default::default();
         self.nested_measures.clear();
@@ -607,6 +610,7 @@ impl State {
         self.selection
             .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
         self.part_owners.retain(|id| self.selection.contains(id));
+        self.unmapped_view_rows.retain(|id| self.selection.contains(id));
         self.repair_view = self.selected_repair();
         let input = self.repair_input();
         self.picks.retain(|p| input == Some(p.body) || self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
@@ -652,6 +656,7 @@ impl State {
     fn select_all(&mut self) {
         self.pick_intent += 1;
         self.part_owners.clear();
+        self.unmapped_view_rows.clear();
         self.selection = self.doc.roots().into_iter().filter(|i| i.visible || !i.is_body()).map(|i| i.id).collect();
     }
 
@@ -724,6 +729,7 @@ impl Default for State {
             picks: Vec::new(),
             pick_intent: 0,
             part_owners: Default::default(),
+            unmapped_view_rows: Default::default(),
             editor: None,
             show_marks: true,
             tool: Tool::Select,
@@ -1233,6 +1239,7 @@ impl App {
         }
         let prior_measure = (!matches!(self.s.measurement, measurement::Measurement::Empty)).then(|| self.s.measurement.status());
         let mut failures = Vec::new();
+        let mut build_errors = Vec::new();
         let mut changed = false;
         let mut scene_changed = false;
         let mut checked = Vec::new();
@@ -1277,7 +1284,10 @@ impl App {
                 }
                 if final_answer { self.s.root_builds.finish(id); }
                 checked.push(id);
-                failures.extend(self.s.accept_body(id, result));
+                if result.is_err() {
+                    failures.extend(self.s.clear_body_measurement(id));
+                    if let Some(message) = self.s.accept_body(id, result) { build_errors.push((id, message)); }
+                } else { failures.extend(self.s.accept_body(id, result)); }
                 scene_changed = true;
             }
         }
@@ -1296,7 +1306,7 @@ impl App {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
                     checked.push(id);
-                    failures.extend(self.s.accept_measure(id, result));
+                    if let Some(message) = self.s.accept_measure(id, result) { build_errors.push((id, message)); }
                 }
                 // Geometry for this recipe can arrive again while a coordinate is being typed.
                 if self.s.shown_hole_face.is_none() { self.queue_missing_hole_fields(cx); }
@@ -1326,6 +1336,7 @@ impl App {
                 self.status(cx, &format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
             }
         }
+        if let Some(summary) = self.s.build_failure_status(build_errors) { failures.insert(0, summary); }
         if changed && (self.s.repair_view != self.s.selected_repair() ||
             (!failures.is_empty() && self.s.doc.items().len() > combine::EAGER_DEPTH)) {
             self.document_changed(cx);
@@ -1601,8 +1612,8 @@ impl App {
             None
         };
         self.s.pick_intent += 1;
-        if !additive { self.s.part_owners.clear(); }
-        else if let Some(id) = id { self.s.part_owners.remove(&id); }
+        if !additive { self.s.part_owners.clear(); self.s.unmapped_view_rows.clear(); }
+        else if let Some(id) = id { self.s.part_owners.remove(&id); self.s.unmapped_view_rows.remove(&id); }
         let selection = &mut self.s.selection;
         match (id, additive) {
             (Some(id), true) => {
@@ -2275,7 +2286,13 @@ impl MatchEvent for App {
                 ViewportAction::Pick { id: None, additive } if self.s.part_picking() => {
                     self.command(cx, Command::Part(None, additive));
                 }
-                ViewportAction::Pick { id, additive } => { self.command(cx, Command::Pick(id, additive)); }
+                ViewportAction::Pick { id, additive } => {
+                    if self.command(cx, Command::Pick(id, additive)) && self.s.part_picking() {
+                        if let Some(row) = id.filter(|id| self.s.selection.contains(id)) {
+                            self.s.unmapped_view_rows.insert(row);
+                        }
+                    }
+                }
                 ViewportAction::DragBegin => { self.s.drag_begin(); self.s.sync_build_drag(); }
                 ViewportAction::MoveBy { delta } => self.drag_move(cx, delta),
                 ViewportAction::RotateBy { axis, degrees } => self.drag_rotate(cx, axis, degrees),
@@ -4130,4 +4147,24 @@ fn an_unapplied_cut_reports_its_reason_while_a_pattern_is_pending() {
     let reply = solid_engine::Built { revision: app.s.doc.revision(), bodies: Vec::new() };
     app.apply_feature_reply(&mut cx, reply, State::finish_cut);
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Command result could not be applied to the requested inputs");
+}
+
+#[cfg(test)]
+#[test]
+fn a_view_click_without_topology_requires_the_tree_for_a_feature_but_can_delete_a_plain_body() {
+    let (mut cx,mut app) = tests::widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let finish = app.s.doc.fillet(stock, 1., vec![]).unwrap();
+    let simple = app.s.doc.add(ShapeKind::Cylinder);
+    app.document_changed(&mut cx);
+    let viewport = app.ui.solid_viewport(&cx, ids!(viewport)).widget_uid();
+    for (body, expected) in [(finish, "select the feature in the tree"), (simple, "Deleted Cylinder 1")] {
+        let actions = cx.capture_actions(|cx| cx.widget_action(viewport, ViewportAction::Pick {id: Some(body), additive: false}));
+        app.handle_actions(&mut cx,&actions);
+        app.command(&mut cx,Command::Delete);
+        assert!(app.ui.label(&cx,ids!(status)).text().contains(expected));
+    }
+    app.pick_row(&mut cx,finish,false,false);
+    app.command(&mut cx,Command::Delete);
+    assert!(app.ui.label(&cx,ids!(status)).text().starts_with("Removed Fillet 1"));
 }
