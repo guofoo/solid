@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-01): v0.14.5 is the newest release.** v0.6 "Exact" was tagged after `v0.13`, because it waited for the kernel decision; its fix releases continue from there. Tags: `v0.1` to `v0.14`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.14.1` to `v0.14.5`, `v0.10.1` to `v0.10.6` and `v0.12.1`.
+**Status (2026-12-02): v0.19 is the newest release.** Versions are tagged as they land, so the numbers are not in order: `v0.19` was built at the same time as `v0.15` to `v0.18`, which are still in work. Tags: `v0.1` to `v0.14` and `v0.19`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
 
 ## What it does today
 
