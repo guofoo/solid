@@ -275,6 +275,8 @@ impl Files {
 
 impl App {
     pub(super) fn start_working_files(&mut self, cx: &mut Cx) {
+        // Controller tests that exercise recovery start Files with their own fixture.
+        if cfg!(test) { return; }
         let remote = std::env::args_os().any(|s| s == "--remote");
         if remote {
             makepad_widgets::makepad_platform::remote::register_app_command(
@@ -290,7 +292,7 @@ impl App {
             );
         }
         let scripted =
-            cfg!(test) || remote || std::env::var_os("MAKEPAD_REMOTE").is_some_and(|v| v == "1");
+            remote || std::env::var_os("MAKEPAD_REMOTE").is_some_and(|v| v == "1");
         if let Some(root) = recovery::data_dir(scripted, std::env::var_os("SOLID_DATA_DIR")) {
             match Files::start(root, cx.start_interval(3.0)) {
                 Ok(files) => self.files = Some(files),
