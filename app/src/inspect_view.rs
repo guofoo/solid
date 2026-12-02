@@ -156,6 +156,7 @@ impl App {
     pub(super) fn sync_view_settings(&self, cx: &mut Cx) {
         self.sync_section(cx);
         self.sync_display(cx);
+        self.sync_perspective(cx);
         self.sync_sketch_tools(cx);
         for (path, tool) in [
             (ids!(tool_select), Tool::Select),
@@ -169,6 +170,11 @@ impl App {
         self.ui
             .button(cx, ids!(tool_measure))
             .set_open_with(cx, self.s.measuring(), Animate::No);
+    }
+
+    pub(super) fn sync_perspective(&self, cx: &mut Cx) {
+        let on = self.ui.solid_viewport(cx, ids!(viewport)).perspective();
+        self.ui.button(cx, ids!(perspective)).set_open_with(cx, on, Animate::No);
     }
 
     fn sync_display(&self, cx: &mut Cx) {

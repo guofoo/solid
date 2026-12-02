@@ -392,16 +392,16 @@ start_app "$OUT/drag.solid"
 press Box
 press Cylinder
 press Move
-pointer_down 379.4 84
-pointer_moves 365.9 79.9 345.5 74.5 311.7 67.8
+pointer_down 332.1 74.29
+pointer_moves 323.1 71.61 305.11 66.26 278.13 58.23
 expect_field 3 "position X" 43
 press Undo
 key KeyZ logo=1
 press Delete
 expect_field 3 "position X" 43
 expect "the object list" "Box 1, Cylinder 1" list_names
-pointer_moves 271 54.2 230.4 43.4 203.3 35.2
-pointer_up 203.3 35.2
+pointer_moves 242.15 47.53 215.17 39.5 188.18 31.47
+pointer_up 188.18 31.47
 expect_field 3 "position X" 23
 press Undo
 expect_field 3 "position X" 55
@@ -415,8 +415,8 @@ check "13 release"
 start_app "$OUT/release.solid"
 press Box
 press Move
-pointer_down 101.6 55.6
-pointer_up 54.2 40.7
+pointer_down 98.78 53.93
+pointer_up 53.81 40.54
 expect_field 4 "position X" -10
 press Undo
 expect_field 4 "position X" 0
@@ -428,9 +428,9 @@ check "12 drag back"
 start_app "$OUT/back.solid"
 press Box
 press Move
-pointer_down 101.6 55.6
-pointer_moves 81.3 48.8 54.2 40.7 81.3 48.8 101.6 55.6
-pointer_up 101.6 55.6
+pointer_down 98.78 53.93
+pointer_moves 80.79 48.57 53.81 40.54 80.79 48.57 98.78 53.93
+pointer_up 98.78 53.93
 expect_field 4 "position X" 0
 expect "the title" "back.solid * - Solid" title
 press Undo
@@ -463,8 +463,14 @@ enter_field 2 60
 press Right
 key Escape
 expect_status "Nothing selected"
+click 0 -13.6
+expect_status "Selected Box 1"
+key Escape
+# Only perspective zoom can bring the near clip plane inside the box.
+press Perspective
+expect_status "Perspective view"
 for i in 1 2 3 4 5 6; do
-    set -- $(vxy 0 -149.1)
+    set -- $(vxy 0 0)
     rc mouse k=scroll x="$1" y="$2" dy=-240 wait=1 >/dev/null || fail "zooming"
 done
 click 0 -13.6
@@ -506,29 +512,29 @@ start_app "$OUT/cancel-transform.solid"
 press Box
 press Cylinder
 press Move
-pointer_down 379.4 84
-pointer_moves 365.9 79.9 345.5 74.5 311.7 67.8
+pointer_down 332.1 74.29
+pointer_moves 323.1 71.61 305.11 66.26 278.13 58.23
 expect_field 3 "position X" 43
 rc grab out="$OUT/move-held.png" >/dev/null || fail "frame during Move"
 key Escape
 expect_field 3 "position X" 55
-pointer_moves 271 54.2 230.4 43.4
-pointer_up 203.3 35.2
+pointer_moves 242.15 47.53 215.17 39.5
+pointer_up 188.18 31.47
 expect_field 3 "position X" 55
 rc grab out="$OUT/move-cancelled.png" >/dev/null || fail "frame after Escape"
 
-pointer_down 379.4 84
-pointer_moves 365.9 79.9 345.5 74.5 311.7 67.8 271 54.2 230.4 43.4
-pointer_up 203.3 35.2
+pointer_down 332.1 74.29
+pointer_moves 323.1 71.61 305.11 66.26 278.13 58.23 242.15 47.53 215.17 39.5
+pointer_up 188.18 31.47
 expect_field 3 "position X" 23
 press Rotate
-pointer_down 162.6 66.4
-pointer_moves 176.2 28.5 185.6 -12.2 189.7 -51.5 189.7 -86.7 184.3 -117.9 172.1 -142.3
+pointer_down 168.16 68.67
+pointer_moves 182.7 29.55 191.87 -12.61 194.45 -52.79 192.21 -87.85 183.77 -117.56 168.07 -138.97
 expect_field 6 "rotation X" 90
 rc grab out="$OUT/rotate-held.png" >/dev/null || fail "frame during Rotate"
 key Escape
 expect_field 6 "rotation X" 0
-pointer_up 172.1 -142.3
+pointer_up 168.07 -138.97
 expect_field 6 "rotation X" 0
 rc grab out="$OUT/rotate-cancelled.png" >/dev/null || fail "frame after Escape"
 press Undo

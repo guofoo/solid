@@ -33,7 +33,7 @@ const PITCH_LIMIT: f64 = std::f64::consts::FRAC_PI_2;
 
 impl Default for OrbitCamera {
     fn default() -> Self {
-        OrbitCamera { target: [0.0, 15.0, 0.0], yaw: 0.6, pitch: 0.45, distance: 320.0, fov_y: 32.0, parallel_depth: None }
+        OrbitCamera { target: [0.0, 15.0, 0.0], yaw: 0.6, pitch: 0.45, distance: 320.0, fov_y: 32.0, parallel_depth: Some(320.0) }
     }
 }
 
@@ -81,6 +81,19 @@ impl OrbitCamera {
     pub(crate) fn align_parallel_scale(&mut self, point: V3) {
         let depth = dot(sub(point, self.eye()), self.basis().2);
         self.parallel_depth = Some(if depth > self.clip_planes().0 { depth } else { self.distance });
+    }
+
+    pub(crate) fn perspective(&self) -> bool {
+        self.parallel_depth.is_none()
+    }
+
+    pub(crate) fn toggle_perspective(&mut self) -> bool {
+        if let Some(depth) = self.parallel_depth.take() {
+            self.distance = depth;
+        } else {
+            self.parallel_depth = Some(self.distance);
+        }
+        self.perspective()
     }
 
     pub(crate) fn parallel_half_height(&self) -> Option<f64> {
@@ -135,6 +148,20 @@ impl OrbitCamera {
         *scale = (*scale * factor).clamp(1.0, 200_000.0);
     }
 
+    /// Keep the point at the given depth under the pointer as the model scale changes.
+    pub(crate) fn zoom_at(&mut self, factor: f64, dx: f64, dy: f64, height: f64, depth: f64) {
+        let old_distance = self.distance;
+        let before = self.units_per_point(depth, height);
+        self.zoom(factor);
+        if let Some(scale) = self.parallel_depth {
+            self.distance = self.distance.max(scale);
+        }
+        let after = self.units_per_point(depth + (self.distance - old_distance), height);
+        let change = before - after;
+        let (right, up, _) = self.basis();
+        self.target = add(self.target, add(scale(right, dx * change), scale(up, -dy * change)));
+    }
+
     /// Frames the box with these corners.
     pub fn fit(&mut self, min: V3, max: V3, aspect: f64) {
         let centre = scale(add(min, max), 0.5);
@@ -144,6 +171,9 @@ impl OrbitCamera {
         let half_h = (half_v.tan() * aspect).atan();
         self.target = centre;
         self.distance = (radius / half_v.min(half_h).sin() * 1.08).max(1.0);
+        if let Some(depth) = &mut self.parallel_depth {
+            *depth = self.distance;
+        }
     }
 
     pub fn set_standard(&mut self, view: StandardView) {
@@ -165,6 +195,46 @@ impl OrbitCamera {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn standard_elevations_and_orbit_project_different_depths_to_the_same_location() {
+        let mut cam = OrbitCamera::default();
+        for view in [StandardView::Front, StandardView::Back, StandardView::Top, StandardView::Bottom,
+            StandardView::Left, StandardView::Right, StandardView::Isometric] {
+            cam.set_standard(view);
+            for (dx, dy) in [(0., 0.), (36., 22.)] {
+                cam.orbit(dx, dy);
+                let (right, up, forward) = cam.basis();
+                let front = add(cam.target, add(scale(right, 24.), scale(up, 9.)));
+                let back = add(front, scale(forward, 50.));
+                let xy = |p| cam.project(p, 1.4).unwrap().0;
+                assert!(xy(front).into_iter().zip(xy(back)).all(|(a, b)| (a - b).abs() < 1e-12));
+            }
+        }
+    }
+
+    #[test]
+    fn toggling_and_zooming_keep_the_point_on_the_target_plane_under_the_pointer() {
+        let mut cam = OrbitCamera::default();
+        let (right, up, forward) = cam.basis();
+        let p = add(cam.target, add(scale(right, 40.), scale(up, 25.)));
+        let aspect = 1.4;
+        let height = 660.;
+        let xy = cam.project(p, aspect).unwrap().0;
+        for perspective in [false, true, false] {
+            assert_eq!(cam.perspective(), perspective);
+            for factor in [0.1, 2.0, 5.0] {
+                let distance = cam.distance;
+                cam.zoom_at(factor, xy[0] * height * aspect / 2., -xy[1] * height / 2., height, distance);
+                if !perspective && factor < 1. { assert_eq!(cam.distance, distance); }
+                let (actual, _) = cam.project(p, aspect).unwrap();
+                assert!(xy.into_iter().zip(actual).all(|(a, b)| (a - b).abs() < 1e-12));
+            }
+            cam.toggle_perspective();
+        }
+        let farther = add(p, scale(forward, 50.));
+        assert_ne!(cam.project(p, aspect).unwrap().0, cam.project(farther, aspect).unwrap().0);
+    }
 
     #[test]
     fn a_projected_point_is_on_the_ray_through_where_it_lands() {
@@ -239,7 +309,11 @@ mod tests {
 
     #[test]
     fn picks_obey_the_rendered_near_and_far_depths() {
-        let cam = OrbitCamera::default();
+        let mut cam = OrbitCamera::default();
+        let (near, far) = cam.clip_planes();
+        assert!(cam.draws_depth(near));
+        assert!(!cam.draws_depth(far + 1.0));
+        cam.toggle_perspective();
         let (near, far) = cam.clip_planes();
         assert!(!cam.draws_depth(1.5 * near));
         assert!(cam.draws_depth(2.0 * near));

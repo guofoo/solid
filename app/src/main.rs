@@ -155,6 +155,7 @@ script_mod! {
                         view_right := ToolbarButton{text: "Right" draw_icon.svg: crate_resource("self:resources/icons/view.standard.right.svg")}
                         view_left := ToolbarButton{text: "Left" draw_icon.svg: crate_resource("self:resources/icons/view.standard.left.svg")}
                         view_iso := ToolbarButton{text: "Iso" draw_icon.svg: crate_resource("self:resources/icons/view.standard.isometric.svg")}
+                        perspective := ModeButton{text: "Perspective" draw_icon.svg: crate_resource("self:resources/icons/view.perspective.svg")}
                         section_toggle := ModeButton{text: "Section" draw_icon.svg: crate_resource("self:resources/icons/view.section.svg")}
                         display_shaded_edges := ModeButton{text: "Shaded Edges" draw_icon.svg: crate_resource("self:resources/icons/view.mode.shaded_edges.svg")}
                         display_shaded := ModeButton{text: "Shaded" draw_icon.svg: crate_resource("self:resources/icons/view.mode.shaded.svg")}
@@ -425,6 +426,7 @@ enum Command {
     Display(solid_viewport::Display),
     Fit,
     View(StandardView),
+    Perspective,
 }
 
 enum FileResult {
@@ -672,7 +674,7 @@ impl State {
     fn file_refusal(&self, command: Command) -> Option<&'static str> {
         let file = self.file.as_ref()?;
         match command {
-            Command::Fit | Command::View(_) | Command::Display(_) | Command::Section => None,
+            Command::Fit | Command::View(_) | Command::Perspective | Command::Display(_) | Command::Section => None,
             _ => Some(file.operation.message()),
         }
     }
@@ -2104,6 +2106,17 @@ impl App {
             }
             Command::Section => self.toggle_section(cx),
             Command::Display(mode) => self.set_display(cx, mode),
+            Command::Perspective => {
+                let on = self.ui.solid_viewport(cx, ids!(viewport)).toggle_perspective(cx);
+                self.sync_perspective(cx);
+                let message = match (self.s.editor.is_some(), on) {
+                    (false, true) => "Perspective view",
+                    (false, false) => "Parallel view",
+                    (true, true) => "Model view will be perspective",
+                    (true, false) => "Model view will be parallel",
+                };
+                self.view_status(cx, message);
+            }
             Command::Fit => {
                 self.ui.solid_viewport(cx, ids!(viewport)).fit(cx);
                 self.view_status(cx, "Fit to view");
@@ -2241,6 +2254,7 @@ impl MatchEvent for App {
             (ids!(view_right), Command::View(StandardView::Right)),
             (ids!(view_left), Command::View(StandardView::Left)),
             (ids!(view_iso), Command::View(StandardView::Isometric)),
+            (ids!(perspective), Command::Perspective),
             (ids!(section_toggle), Command::Section),
         ] {
             if clicked(&self.ui, cx, id) {
@@ -3235,7 +3249,7 @@ mod tests {
         };
         assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
             "New", "Open", "Save", "Save As", "Export STL", "Undo", "Redo",
-            "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Section",
+            "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Perspective", "Section",
             "Shaded Edges", "Shaded", "Wireframe",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(feature_bar))), [

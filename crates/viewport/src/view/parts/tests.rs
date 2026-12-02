@@ -55,6 +55,7 @@ fn scene() -> State {
     s.rect.size = dvec2(800., 600.);
     s.camera.target = [0.; 3];
     s.camera.distance = 100.;
+    s.camera.align_parallel_scale(s.camera.target);
     s.camera.set_standard(StandardView::Front);
     show(&mut s, 1, cube(), IDENTITY);
     s
@@ -93,6 +94,15 @@ fn a_selected_body_cannot_start_a_ground_drag_at_the_horizon() {
     assert_eq!(s.pick(o, d).map(|(id, _)| id), Some(1));
     assert!(matches!(s.drag_from_press(at, Some(1), None, false), Drag::None));
 
+    let above = window(&s, [0., 4., 10.]);
+    assert!(matches!(s.drag_from_press(above, Some(1), None, false), Drag::None));
+    s.camera.orbit(0., 40.);
+    let above = window(&s, [0., 4., 10.]);
+    assert!(matches!(s.drag_from_press(above, Some(1), None, false), Drag::MovePlane { .. }));
+
+    // At the horizon a perspective ray away from the centre can still reach the plane.
+    s.camera.set_standard(StandardView::Front);
+    s.camera.toggle_perspective();
     let above = window(&s, [0., 4., 10.]);
     assert!(matches!(s.drag_from_press(above, Some(1), None, false), Drag::MovePlane { .. }));
 }
@@ -136,7 +146,10 @@ fn the_front_edge_beats_the_face_within_six_points_on_either_side_of_the_silhoue
 fn the_back_rim_cannot_be_picked_through_the_front_of_the_box() {
     let mut s = scene();
     s.part_picking = true;
-    assert_eq!(hit(&s, window(&s, [10., 0., -10.])), Some(Part::Face(0)));
+    let rim = [10., 0., -10.];
+    assert_eq!(hit(&s, window(&s, rim)), Some(Part::Edge(1)));
+    s.camera.toggle_perspective();
+    assert_eq!(hit(&s, window(&s, rim)), Some(Part::Face(0)));
 }
 
 #[test]
@@ -163,6 +176,7 @@ fn the_nearer_body_wins_and_a_body_without_parts_still_occludes_the_one_behind_i
     let mut s = scene();
     s.part_picking = true;
     let mut matrix = IDENTITY;
+    matrix[0][3] = 2.;
     matrix[2][3] = 25.;
     show(&mut s, 2, cube(), matrix);
     let back_edge = window(&s, [10., 0., 10.]);

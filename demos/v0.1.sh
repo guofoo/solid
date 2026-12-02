@@ -269,7 +269,7 @@ step "1 add a cylinder: Cylinder 1, radius 15, at X 55 beside the box"
 STEP="2 drag the cylinder onto the box"
 press Move
 # The red X arrow, pulled 32 mm towards the box.
-drag 379.4 84  365.9 79.9  345.5 74.5  311.7 65  271 54.2  230.4 43.4  203.3 35.2
+drag 332.1 74.29  323.1 71.61  305.11 66.26  278.13 58.23  242.15 47.53  215.17 39.5  188.18 31.47
 expect_cylinder "Cylinder 1" 15 23 0
 expect_field 4 "position Y" 20
 expect_field 5 "position Z" 0
@@ -279,7 +279,7 @@ step "2 drag the X arrow: the cylinder moves to X 23, into the box (which spans 
 STEP="2 rotate the cylinder 90 degrees"
 press Rotate
 # The red X ring round the cylinder at X 23, turned a quarter of the way round.
-drag 162.6 66.4  176.2 28.5  185.6 -12.2  189.7 -51.5  189.7 -86.7  184.3 -117.9  172.1 -142.3
+drag 168.16 68.67  182.7 29.55  191.87 -12.61  194.45 -52.79  192.21 -87.85  183.77 -117.56  168.07 -138.97
 expect_cylinder "Cylinder 1" 15 23 90
 expect_field 7 "rotation Y" 0
 expect_field 8 "rotation Z" 0
