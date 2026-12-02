@@ -839,6 +839,26 @@ fn a_corner_snap_and_edge_dimension_follow_their_own_support_across_copy_and_rem
         doc.sketch_constrain(sk, if on_corner { Constraint::Coincident(point, endpoint) }
             else { Constraint::DistanceToLine(point, line, 20.) }).unwrap();
     }
+    // A hand-edited file has both a missing stock and a missing generator
+    // named only at the snapped endpoint. Neither id is free for the extrusion.
+    let mut broken = Document::from_json(&doc.to_json()).unwrap();
+    let mut names = broken.item(sk).unwrap().pick_names.clone();
+    names[1].as_mut().unwrap().ends[0][0].item = 4;
+    broken.set_pick_names(sk, names);
+    let text = broken.to_json()
+        .replace(r#""next_id": 5"#, r#""next_id": 3"#)
+        .replace(&format!(r#""body":{stock},"#), r#""body":3,"#);
+    let mut opened = Document::from_json(&text).unwrap();
+    assert_eq!(opened.sketch_stock(sk).unwrap().0, 3);
+    opened.set_separate_body(sk, true);
+    let extrusion = opened.extrude(sk, 4.).unwrap();
+    assert!(extrusion > 4);
+    let saved = opened.to_json();
+    let reopened = Document::from_json(&saved).unwrap();
+    assert_eq!(reopened.to_json(), saved);
+    assert_eq!(reopened.sketch_geometry(sk), doc.sketch_geometry(sk));
+    assert_eq!(reopened.item(sk).unwrap().pick_names[1].as_ref().unwrap().ends[0][0].item, 4);
+
     let hole = doc.hole(stock, 3., Some(2.), solid_engine::FacePick {
         point: [0.,5.,0.], normal: [0.,1.,0.],
     }).unwrap();
