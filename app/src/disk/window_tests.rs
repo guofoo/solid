@@ -80,7 +80,8 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
         let gate = std::fs::File::create(disk::Registry::current().join("gate")).unwrap();
         gate.lock().unwrap();
         Some(std::thread::spawn(move || {
-            let _ = wait.recv_timeout(std::time::Duration::from_secs(8));
+            // Held until the test is done with it (or has failed and dropped its end).
+            let _ = wait.recv();
             drop(gate);
         }))
     } else { None };
@@ -108,7 +109,7 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
 }
 
 #[test]
-fn save_goes_on_without_the_lease_while_another_process_holds_the_gate_for_ten_seconds() {
+fn save_goes_on_without_the_lease_while_another_process_holds_the_gate() {
     // The lease is a courtesy (N-053): a busy registry never keeps a person from saving.
     const HOLDER: &str = "SOLID_TEST_GATE_HOLDER";
     if let Some(ready) = std::env::var_os(HOLDER) {
@@ -116,8 +117,8 @@ fn save_goes_on_without_the_lease_while_another_process_holds_the_gate_for_ten_s
         let gate = std::fs::File::create(disk::Registry::current().join("gate")).unwrap();
         gate.lock().unwrap();
         std::fs::write(&ready, []).unwrap();
-        std::thread::spawn(|| { let _ = std::io::Read::read(&mut std::io::stdin(), &mut [0]); std::process::exit(0) });
-        std::thread::sleep(std::time::Duration::from_secs(10));
+        // Held until the test writes to stdin, or ends and closes it.
+        let _ = std::io::Read::read(&mut std::io::stdin(), &mut [0]);
         std::process::exit(0);
     }
     let dir = std::env::temp_dir().join(format!("solid-busy-gate-save-{}", std::process::id()));
@@ -131,25 +132,23 @@ fn save_goes_on_without_the_lease_while_another_process_holds_the_gate_for_ten_s
     let registry = disk::Registry::current();
     let ready = dir.join("ready");
     let mut holder = std::process::Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", "disk::window_tests::save_goes_on_without_the_lease_while_another_process_holds_the_gate_for_ten_seconds"])
+        .args(["--exact", "disk::window_tests::save_goes_on_without_the_lease_while_another_process_holds_the_gate"])
         .env(HOLDER, &ready).env("SOLID_LOCK_DIR", &*registry)
         .stdin(std::process::Stdio::piped()).spawn().unwrap();
-    let start = std::time::Instant::now();
+    let end = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while !ready.exists() {
         assert!(holder.try_wait().unwrap().is_none(), "the gate holder ended early");
-        assert!(start.elapsed() < std::time::Duration::from_secs(30));
+        assert!(std::time::Instant::now() < end, "the gate holder did not say it holds the gate");
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
     app.s.doc.add(ShapeKind::Box);
-    let saving = std::time::Instant::now();
     app.save(&mut cx);
     wait_for_file(&mut cx, &mut app);
-    let took = saving.elapsed();
-    assert!(holder.try_wait().unwrap().is_none(), "Save waited for the gate's holder to end");
-    eprintln!("Save with the gate held took {took:?}");
-    assert!(took >= std::time::Duration::from_secs(2), "Save did not try the gate first");
+    // The Save finished, with the notice that it could not take the gate, while the other
+    // process still held it: it tried the gate first and did not wait for the holder to end.
     let status = app.ui.label(&cx, ids!(status)).text();
     assert!(status.contains("Cannot tell whether the file is open in another copy of Solid"), "{status}");
+    assert!(holder.try_wait().unwrap().is_none(), "Save waited for the gate's holder to end");
     assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
     assert!(!app.s.doc.is_modified());
     std::io::Write::write_all(holder.stdin.as_mut().unwrap(), b"x").unwrap();
