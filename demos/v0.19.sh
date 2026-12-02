@@ -226,7 +226,7 @@ for cover_first in (True, False):
                 label = f'{path.stem}-{projection}-{stage}'
                 both = canvas_pixels(w,label+'-both')
                 w.toggle_visibility(int(cover_first))
-                w.expect('"Hidden Behind"')
+                w.expect(f'"Hidden Part {2 if cover_first else 1}"')
                 alone = canvas_pixels(w,label+'-alone')
                 assert both == alone, f'{label}: hidden body changed {sum(a!=b for a,b in zip(both,alone))} canvas channels'
                 w.toggle_visibility(int(cover_first))
