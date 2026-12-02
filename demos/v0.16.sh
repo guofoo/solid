@@ -67,6 +67,7 @@ class Window:
         return wait(read, lambda v: v is not None and abs(v-near)<=tolerance,f'volume {near}')
     def save(self,path,predicate):
         self.press('Save')
+        self.see(f'Saved {path}')
         return wait(lambda:json.loads(path.read_text()),predicate,'saved document')
     def frame(self,label):
         self.press('Iso'); self.press('Fit')
@@ -133,8 +134,8 @@ with opened(part) as w:
     hole,fillet=initial['items'][1:]
     initial_volume=24000-math.pi*(hole['hole']['diameter']/2)**2*10-(1-math.pi/4)*fillet['fillet']['radius']**2*40
     w.volume(initial_volume)
-    w.press('Hole 1'); w.press('Roll Back')
-    w.see('Roll forward before exporting'); w.see('button "Fillet 1 (rolled back)"')
+    w.press('Hole 1'); w.see('Selected Hole 1'); w.press('Roll Back')
+    w.see('Rolled back to before Hole 1'); w.see('Roll forward before exporting'); w.see('button "Fillet 1 (rolled back)"')
     w.volume(24000)
     w.frame('02-before-hole')
     w.press('Select'); w.top(); w.top_pick(0,0); w.see('Picked: 1 face')
