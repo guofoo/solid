@@ -32,6 +32,7 @@ mod rotate;
 mod sections;
 mod sketch_tools;
 mod sketch_ui;
+mod sketch_timing;
 mod sketch_copies;
 mod sketch_trim;
 use features::{Editor, Feature, SketchCommand};
@@ -999,7 +1000,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             dimensions::move_point(doc, id, p, target)
         }
         Field::Dimension(k) => {
-            solid_engine::sketch_trace::mark("dimension");
+            sketch_timing::dimension();
             let message = match doc.sketch_set_dimension(id, k, value) {
                 Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),
                 Err(reason) => reason,
@@ -2841,7 +2842,8 @@ impl AppMain for App {
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::ReturnKey) { solid_engine::sketch_trace::mark("Return"); }
-        let _frame = matches!(event, Event::Draw(_)).then(|| solid_engine::sketch_trace::span("frame"));
+        let draw = matches!(event, Event::Draw(_)) && solid_engine::sketch_trace::enabled();
+        let _frame = draw.then(|| solid_engine::sketch_trace::span("frame"));
         if self.s.confirm_discard.is_some() || self.s.section_face_pending() {
             if let Some(input) = self.input_interaction(cx, event) {
                 if self.s.begin_interaction(input) {
@@ -2934,6 +2936,7 @@ impl AppMain for App {
         }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());
+        if draw { self.trace_sketch_frame(cx); }
         if self.builds_waiting_for_release && (matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |
             Event::FingerCancel(_) | Event::WindowLostFocus(_))
             || matches!(event, Event::Actions(_)) && !cx.fingers.any_areas_captured() && self.s.accepts_commands()) {

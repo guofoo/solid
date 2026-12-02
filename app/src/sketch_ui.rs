@@ -189,14 +189,20 @@ impl App {
             }
             let corners = &e.angle_corners.as_ref().unwrap().1;
             let sk = sketch(&self.s.doc, e.id).unwrap();
-            let draw = |g, solved| dimensions::display::compose_with_corners(e.id, sk, g, solved, &e.picked, world, self.s.show_marks, corners);
+            let draw = |g, solved, profile| dimensions::display::compose_with_corners(e.id, sk, g, solved, &e.picked, world, self.s.show_marks, corners, profile);
+            let committed = e.drag.is_none().then(|| self.s.doc.profile_of(e.id)).flatten();
             let display = match &e.drag {
-                Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved),
+                Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved, None),
                 _ => draw(
                     &self.s.doc.sketch_geometry(e.id).unwrap(),
                     self.s.doc.sketch_state(e.id).unwrap(),
+                    committed.as_ref(),
                 ),
             };
+            if let Some(profile) = committed.filter(|_| !solid_engine::sketch_trace::reference()) {
+                let text = combine::sketch_area_note(&profile, display.area);
+                self.s.sketch_readout.replace(Some((revision, e.id, text)));
+            }
             self.committed_sketches.retain(|piece| piece.id != e.id);
             self.committed_sketches.extend(display.pieces);
             viewport.set_sketch_labels(cx, display.labels, display.relation_rows);

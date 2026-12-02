@@ -1,0 +1,98 @@
+//! The interactive scripts include sketches which are edited or undone before
+//! Save. Compare those poses while the unchanged scripts actually create them.
+use std::{fs, path::PathBuf, process::Command};
+
+#[test]
+fn sample_sketches_agree_with_the_reference_solver() {
+    const CHILD: &str = "SOLID_SAMPLE_SKETCH_CHILD";
+    if std::env::var_os(CHILD).is_none() {
+        let status = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "sample_sketches_agree_with_the_reference_solver"])
+            .env(CHILD, "1")
+            .env("SOLID_SKETCH_COMPARE", "1")
+            .env_remove("SOLID_SKETCH_REFERENCE")
+            .status()
+            .unwrap();
+        assert!(status.success());
+        return;
+    }
+    let mut poses = 0;
+    for entry in fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/../samples")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|e| e != "solid") {
+            continue;
+        }
+        let doc = solid_model::Document::from_json(&fs::read_to_string(path).unwrap()).unwrap();
+        for item in doc.items() {
+            if let Some(mut g) = doc.sketch_geometry(item.id) {
+                g.solve_in_place(None).unwrap();
+                g.inspect(None).unwrap();
+                poses += 1;
+            }
+        }
+    }
+    assert!(poses > 0);
+}
+
+#[test]
+#[ignore = "replays every release demo on the hidden GPU window"]
+fn demo_sketches_agree_with_the_reference_solver() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .to_owned();
+    let output = std::env::var_os("SOLID_DEMO_CHECK_DIR");
+    let dir = output.as_ref().map(PathBuf::from).unwrap_or_else(|| {
+        std::env::temp_dir().join(format!("solid-demo-parity-{}", std::process::id()))
+    });
+    let mut demos: Vec<_> = fs::read_dir(root.join("demos"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|e| e == "sh"))
+        .collect();
+    demos.sort();
+    assert!(!demos.is_empty());
+    let mut failed = Vec::new();
+    for demo in demos {
+        let name = demo.file_stem().unwrap();
+        let case = dir.join(name);
+        fs::create_dir_all(&case).unwrap();
+        let log = fs::File::create(case.join("result.log")).unwrap();
+        // Older tours use a shell process probe and a forced-exit fallback.
+        // Keep every probe read-only and route shutdown to the owned app.
+        let status = Command::new("sh")
+            .args([
+                "-c",
+                r#"
+            kill() {
+                if [ "$1" = "-0" ]; then ps -p "$2" -o pid= > /dev/null
+                else "$REMOTE" "$1" quit
+                fi
+            }
+            . "$0"
+        "#,
+            ])
+            .arg(&demo)
+            .arg(&case)
+            .current_dir(&root)
+            .env("MAKEPAD_HIDE_WINDOWS", "1")
+            .env("SOLID_SKETCH_COMPARE", "1")
+            .env_remove("SOLID_SKETCH_REFERENCE")
+            .stderr(log.try_clone().unwrap())
+            .stdout(log)
+            .status()
+            .unwrap();
+        println!("{} {}", name.to_string_lossy(), status);
+        if !status.success() {
+            failed.push(name.to_owned());
+        }
+    }
+    assert!(
+        failed.is_empty(),
+        "{failed:?} failed. Logs in {}",
+        dir.display()
+    );
+    if output.is_none() {
+        fs::remove_dir_all(dir).unwrap();
+    }
+}
