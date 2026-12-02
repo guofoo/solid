@@ -713,3 +713,53 @@ fn rolled_back_booleans_insert_at_the_shown_stock_and_keep_the_tool_in_place() {
         assert_eq!(s.doc.items(), saved.items());
     }
 }
+
+#[test]
+fn rollback_excludes_a_cuts_tool_and_the_tools_of_its_successors_from_measurement() {
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    let tool = s.doc.add(ShapeKind::Cylinder);
+    let cut = s.doc.combine(CombineMode::Cut, &[stock, tool]).unwrap();
+    let next_tool = s.doc.add(ShapeKind::Box);
+    let round = s.doc.fillet(next_tool, 1., vec![]).unwrap();
+    let later = s.doc.combine(CombineMode::Union, &[cut, round]).unwrap();
+    let separate = s.doc.add(ShapeKind::Sphere);
+    let mut engine = MeshEngine::new();
+    for id in [tool, round, next_tool] {
+        let mesh = engine.build(&s.doc.solid_of(id).unwrap()).unwrap();
+        s.cache_measure(id, &mesh);
+    }
+    s.selection = vec![cut];
+    s.roll_back();
+    for excluded in [tool, cut, later, round, next_tool] {
+        s.selection = vec![excluded];
+        s.retain_visible_selection();
+        let item = s.doc.item(excluded).unwrap();
+        assert_eq!(s.measure(item), super::ROLLED_MEASURE, "{}", item.name);
+        assert!(s.body_mass(item).is_none() && s.mass_note(item).is_none());
+        assert!(s.tree_rows().iter().find(|r| r.id == excluded).unwrap().rolled_back);
+    }
+    assert_eq!(s.rolled_rows(), [tool, cut, later, round, next_tool].into());
+    assert!(!s.rolled_rows().contains(&separate));
+    assert!(!s.rolled_rows().contains(&stock));
+    s.roll_forward();
+    assert!(s.rolled_rows().is_empty());
+    assert_ne!(s.measure(s.doc.item(tool).unwrap()), super::ROLLED_MEASURE);
+}
+
+#[test]
+fn the_panel_has_no_fields_for_a_rolled_back_tool() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let tool = app.s.doc.add(ShapeKind::Cylinder);
+    let cut = app.s.doc.combine(CombineMode::Cut, &[stock, tool]).unwrap();
+    app.s.selection = vec![cut];
+    app.s.roll_back();
+    app.pick_row(&mut cx, tool, false, false);
+    assert_eq!(app.s.props_item, None);
+    assert!(app.s.shown_fields.is_empty());
+    assert_eq!(app.ui.label(&cx, ids!(selection_note)).text(), super::ROLLED_MEASURE);
+    app.s.roll_forward();
+    app.pick_row(&mut cx, tool, false, false);
+    assert_eq!(app.s.props_item, Some(tool));
+}

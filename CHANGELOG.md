@@ -11,6 +11,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A separate boss on a holed part could wait for its sketch after the Hole failed. Face and plane references now rebuild on the surviving stock, including across parts.
 - Losing a mirror plane could hide the original box and leave later features waiting. A failed whole-body Mirror with **Keep Original**, or a failed pattern, now passes the original body on. A whole-body Mirror with Keep Original off has no surviving body.
 - While rolled back, Shift-selecting a tool used to end rollback and refuse Union. Union, Cut and Intersect now insert at the displayed stock in one undo step. The tool keeps its position in the part.
+- Selecting the cylinder from a rolled-back Cut could show its volume while the view showed the uncut stock. The tree now marks the Cut’s tools and their inputs as rolled back, and the panel asks for Roll Forward before showing their properties.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 

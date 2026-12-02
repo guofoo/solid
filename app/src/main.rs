@@ -1714,7 +1714,8 @@ impl App {
 
     fn refresh_pick_labels(&self, cx: &mut Cx) {
         let s = &self.s;
-        let note = s.pending_feature_name().map(|name| format!("Building {name}")).or_else(|| s.picked_note()).or_else(|| s.selection.first().filter(|_| s.selection.len()==1).and_then(|id| s.combination_notice(*id))).or_else(|| s.selected_repeat_notice().map(str::to_owned)).unwrap_or_else(|| match s.selection.len() {
+        let rolled = s.selection.len() == 1 && s.rolled_rows().contains(&s.selection[0]);
+        let note = rolled.then(|| history::ROLLED_MEASURE.to_owned()).or_else(|| s.pending_feature_name().map(|name| format!("Building {name}"))).or_else(|| s.picked_note()).or_else(|| s.selection.first().filter(|_| s.selection.len()==1).and_then(|id| s.combination_notice(*id))).or_else(|| s.selected_repeat_notice().map(str::to_owned)).unwrap_or_else(|| match s.selection.len() {
             0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
             1 => String::new(),
             n => format!("{n} objects selected"),
@@ -1758,7 +1759,7 @@ impl App {
 
         // The properties of a single selected item.
         let single = if s.selection.len() == 1 && s.pending_feature_name().is_none() {
-            s.doc.item(s.selection[0]).cloned()
+            s.doc.item(s.selection[0]).filter(|i| !s.rolled_rows().contains(&i.id)).cloned()
         } else {
             None
         };

@@ -151,13 +151,7 @@ impl State {
 
 impl State {
     pub(super) fn rolled_rows(&self) -> std::collections::HashSet<ItemId> {
-        let mut rolled = std::collections::HashSet::new();
-        let mut next = self.rollback;
-        while let Some(id) = next {
-            rolled.insert(id);
-            next = self.doc.parent_of(id);
-        }
-        rolled
+        self.rollback.map(|id| self.doc.rolled_back_rows(id)).unwrap_or_default()
     }
 
     pub(super) fn rollback_body(&self) -> Option<ItemId> {

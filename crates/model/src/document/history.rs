@@ -238,6 +238,24 @@ impl Document {
 }
 
 impl Document {
+    /// Rows removed from view by a rollback: the suffix of the main history
+    /// and every tool owned by that suffix. The stock keeps all its inputs.
+    pub fn rolled_back_rows(&self, anchor: ItemId) -> HashSet<ItemId> {
+        let mut excluded = HashSet::new();
+        let mut tools = Vec::new();
+        let mut next = Some(anchor);
+        while let Some(id) = next {
+            excluded.insert(id);
+            tools.extend(self.inputs_of(id).into_iter().skip(1));
+            next = self.parent_of(id);
+        }
+        while let Some(tool) = tools.pop() {
+            excluded.insert(tool.id);
+            tools.extend(self.inputs_of(tool.id));
+        }
+        excluded
+    }
+
     /// Stock immediately before a main-line feature. The other inputs of a Boolean are tools.
     pub fn history_input(&self, id: ItemId) -> Result<ItemId, String> {
         let item = self
