@@ -1,5 +1,6 @@
 //! Two picked surface points and the read-only measurements between them.
 use super::*;
+mod geometry;
 use solid_engine::P3;
 use solid_viewport::{
     math::{add, apply, cross, dot, length, normalize, scale, sub, IDENTITY},
@@ -53,6 +54,8 @@ pub(super) struct Endpoint {
     point: P3,
     face: Option<PlaneAt>,
     edge: Option<String>,
+    name: String,
+    geometry: Option<geometry::Geometry>,
 }
 
 /// A position in the source mesh. An unlabelled hit may belong to a section cap.
@@ -149,11 +152,15 @@ impl Measurement {
         match self {
             Self::Empty => "Pick the first point to measure".into(),
             Self::One(point) => {
+                if let Some(text) = point.geometry.as_ref().and_then(|g| g.describe()) {
+                    return text;
+                }
                 let mut text = String::from("Pick the second point to measure");
                 point.append_edge(&mut text);
                 text
             }
             Self::Two(a, b) => {
+                if let Some(distance) = geometry::distance(a, b) { return distance.status; }
                 let delta = sub(b.point, a.point);
                 let [dx, dy, dz] = delta.map(show_number);
                 let distance = show_number(length(delta));
@@ -185,6 +192,15 @@ impl Measurement {
 
     pub(super) fn overlay(&self) -> Option<(SceneSketch, SceneLabel, Option<SceneSketch>)> {
         let Self::Two(a, b) = self else { return None };
+        if let Some(distance) = geometry::distance(a, b) {
+            let [start, end] = distance.points;
+            let delta = sub(end, start);
+            let local = delta.map(|x| x as f32);
+            let guide = guide_sketch(start, vec![[[0.; 3], local]], vec![[0.; 3], local]);
+            let label = SceneLabel { id: 0, at: add(start, scale(delta, 0.5)), look: LabelLook::Dimension,
+                text: format!("{} mm", show_number(length(delta))), clear_of: Some([start, end]) };
+            return Some((guide, label, None));
+        }
         let picked = sub(b.point, a.point);
         let gap = a.face.as_ref().zip(b.face.as_ref()).and_then(|(a, b)| a.parallel_gap(b));
         // On a single plane the useful quantity is the distance between picks.
@@ -266,7 +282,11 @@ impl State {
             point: apply(&matrix, hit.point),
             face: None,
             edge: None,
+            name: item.name.clone(),
+            geometry: None,
         };
+        let axis = |round: solid_engine::RoundGeometry| geometry::Line::axis(
+            apply(&matrix, round.center), matrix.map(|row| dot([row[0], row[1], row[2]], round.axis)));
         match hit.part {
             Some(Part::Face(i)) => {
                 let face = mesh
@@ -274,6 +294,11 @@ impl State {
                     .get(i as usize)
                     .ok_or("Pick the face again")?;
                 point.face = PlaneAt::from_face(&matrix, face);
+                if let Some(name) = mesh.face_name(i as usize) { point.name = name.description.clone(); }
+                if let Some(round) = mesh.round_face(i as usize) {
+                    let owner = mesh.face_owner(i as usize).and_then(|id| self.doc.item(id)).unwrap_or(item);
+                    point.geometry = Some(geometry::Geometry::Round(axis(round), round.diameter, format!("Axis of {}", owner.name)));
+                }
             }
             Some(Part::Edge(i)) => {
                 let edge = mesh
@@ -285,6 +310,12 @@ impl State {
                     item.name, if mesh.exact { "" } else { "about " },
                     show_number(edge.length)
                 ));
+                if let Some(round) = mesh.round_edge(i as usize) {
+                    point.geometry = Some(geometry::Geometry::Round(axis(round), round.diameter, format!("Circular edge of {}", item.name)));
+                } else if let Some([a, b]) = mesh.straight_edge(i as usize) {
+                    let name = mesh.edge_name_at(i as usize, hit.point).map_or_else(|| format!("Edge of {}", item.name), |name| name.description);
+                    point.geometry = Some(geometry::Geometry::Line(geometry::Line::edge(apply(&matrix,a), apply(&matrix,b)), name));
+                }
             }
             None => {}
         }

@@ -9,6 +9,8 @@ fn point(point: P3) -> Endpoint {
         point,
         face: None,
         edge: None,
+        name: "test body".into(),
+        geometry: None,
     }
 }
 
@@ -155,15 +157,10 @@ fn oblique_faces_report_the_angle_between_their_normals_and_no_parallel_gap() {
 }
 
 #[test]
-fn an_edge_uses_the_nearest_picked_point_and_reports_its_full_length_beside_the_distance() {
+fn a_point_to_a_straight_edge_uses_the_perpendicular_distance_and_marks_the_edge_length_on_first_pick() {
     let mut state = State::default();
     let id = box_at(&mut state, [10., 10., 0.], [0.; 3]);
-    let i = state.bodies[&id]
-        .mesh
-        .edge_info
-        .iter()
-        .position(|e| e.length == 40.)
-        .unwrap();
+    let i = state.bodies[&id].mesh.edge_at([2., -10., 15.]).unwrap();
     let edge = Hit {
         body: id,
         point: [2., -10., 15.],
@@ -181,7 +178,7 @@ fn an_edge_uses_the_nearest_picked_point_and_reports_its_full_length_beside_the_
     );
     assert_eq!(
         measured.pick(state.measurement_point(cap).unwrap()),
-        "Distance 5 mm (dX 0, dY 3, dZ -4). Edge of Box 1, 40 mm"
+        "Edge of Box 1 to Point on Box 1: 5 mm"
     );
 }
 
@@ -465,7 +462,8 @@ fn only_replacing_a_measured_body_clears_the_preview_rim_and_explains_why() {
     s.accept_body(id, Ok(preview));
     assert!(s.measurement.overlay().is_some());
     assert!(s.accept_body(id, Ok(exact)).is_none());
-    assert!(s.measurement.status().contains("18.85 mm"));
+    assert!(s.measurement.status().starts_with("Circular edge of Cylinder 1 to "));
+    assert!(s.measurement.status().ends_with(": 0 mm"));
     let smaller = solid_engine::Solid::Cylinder { radius: 1., top_radius: 1., height: 20. };
     let notice = s.accept_body(id, MeshEngine::new().build(&smaller));
     assert!(s.measurement.overlay().is_none(), "preview rim still on screen");
@@ -506,7 +504,8 @@ fn the_same_two_rim_picks_are_remeasured_on_the_exact_cylinder() {
     assert!(s.measurement.status().contains("18.844 mm"));
     let notice = s.accept_body(id, MeshEngine::new().build(&solid));
     assert!(notice.is_none(), "{notice:?}");
-    assert!(s.measurement.status().contains("18.85 mm"));
+    assert!(s.measurement.status().starts_with("Circular edge of Cylinder 1 to "));
+    assert!(s.measurement.status().ends_with(": 0 mm"));
     assert!(s.measurement.overlay().is_some());
 }
 
@@ -524,4 +523,39 @@ fn a_section_cap_point_survives_only_while_its_section_still_contains_material()
     let hollow = solid_engine::Solid::Shell { solid: Box::new(solid), thickness: 1., open: None };
     assert!(s.accept_body(id, MeshEngine::new().build(&hollow)).unwrap().contains("Measurement cleared"));
     assert!(s.measurement.first_mark().is_none());
+}
+
+#[test]
+fn a_bracket_reports_the_bore_axis_spacing_and_the_distance_to_its_top_edge_and_end() {
+    use solid_engine::FacePick;
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(stock, Shape::Box { width: 100., height: 60., depth: 10. });
+    s.doc.set_position(stock, [0.;3]);
+    let left = s.doc.hole(stock, 7., None, FacePick { point: [-30.,15.,5.], normal: [0.,0.,1.] }).unwrap();
+    let root = s.doc.hole(left, 7., None, FacePick { point: [30.,15.,5.], normal: [0.,0.,1.] }).unwrap();
+    let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(root).unwrap()).unwrap();
+    let axis = |x: f64| {
+        let i = mesh.face_info.iter().enumerate().find_map(|(i, _)| {
+            let geom = mesh.round_face(i)?;
+            ((geom.center[0] - x).abs() < 1e-8).then_some(i)
+        }).unwrap();
+        Hit { body: root, part: Some(Part::Face(i as u32)), point: [x + 3.5,15.,0.] }
+    };
+    let rim = mesh.edge_at([-30.,18.5,5.]).unwrap();
+    let edge = mesh.edge_at([0.,30.,5.]).unwrap();
+    s.accept_body(root, Ok(mesh.clone()));
+    let mut m = Measurement::default();
+    assert!(m.pick(s.measurement_point(axis(-30.)).unwrap()).contains("diameter 7 mm"));
+    assert_eq!(m.pick(s.measurement_point(axis(30.)).unwrap()), "Axis of Hole 1 to Axis of Hole 2: 60 mm");
+    m.pick(s.measurement_point(axis(-30.)).unwrap());
+    let top = Hit { body: root, part: Some(Part::Edge(edge)), point: [0.,30.,5.] };
+    assert!(m.pick(s.measurement_point(top).unwrap()).ends_with(": 15 mm"));
+    m.pick(s.measurement_point(axis(30.)).unwrap());
+    let end = face(&s, root, [1.,0.,0.], [50.,16.,0.]);
+    assert!(m.pick(s.measurement_point(end).unwrap()).ends_with(": 20 mm"));
+    let circular = Hit { body: root, part: Some(Part::Edge(rim)), point: [-30.,18.5,5.] };
+    assert!(m.pick(s.measurement_point(circular).unwrap()).contains("diameter 7 mm"));
+    let point = Hit { body: root, part: None, point: [-30.,20.,5.] };
+    assert!(m.pick(s.measurement_point(point).unwrap()).ends_with(": 5 mm"));
 }
