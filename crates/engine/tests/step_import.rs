@@ -222,6 +222,7 @@ fn a_native_generator_and_the_same_import_take_the_same_modeling_tools() {
             solid: s.into(),
             diameter: 4.,
             depth: Some(5.),
+            shape: Default::default(),
             at: FacePick {
                 point: [2., 9., 0.],
                 normal: [0., 1., 0.],

@@ -225,6 +225,7 @@ fn complete_enclosure_keeps_its_exact_volume_after_every_feature() {
 fn a_drilled_block_a_boss_and_a_revolved_cup_are_exact() {
     let block = cuboid(50., 20., 40.);
     let bore = Solid::Hole {
+        shape: Default::default(),
         solid: block.clone().into(),
         diameter: 8.,
         depth: None,

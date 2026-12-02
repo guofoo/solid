@@ -113,6 +113,7 @@ fn repeating_a_named_hole_carries_its_new_face_location_to_every_copy() {
     let m = engine
         .build(
             &Solid::Hole {
+                shape: Default::default(),
                 solid: Box::new(d.tagged_solid_of(b).unwrap()),
                 at,
                 diameter: 4.,
@@ -184,6 +185,7 @@ fn a_second_row_transports_the_named_entry_through_each_first_row_rotation() {
     tag.capture = true;
     let mut engine = MeshEngine::new();
     let drill = Solid::Hole {
+        shape: Default::default(),
         solid: doc.tagged_solid_of(plate).unwrap().into(),
         diameter: 4.,
         depth: None,

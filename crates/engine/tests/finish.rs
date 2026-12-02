@@ -163,7 +163,7 @@ fn a_blind_or_through_hole_follows_each_face_normal() {
     ] {
         for depth in [None, Some(7.)] {
             let source = Solid::Placed { solid: Box::new(block()), position: [0.; 3], rotation };
-            let m = build(&Solid::Hole { solid: Box::new(source), diameter: 6., depth, at: pick(point, n) });
+            let m = build(&Solid::Hole { shape: Default::default(), solid: Box::new(source), diameter: 6., depth, at: pick(point, n) });
             let v = 9. * PI * depth.unwrap_or(h);
             near(48000. - m.volume, v, 0.005 * v);
         }
@@ -212,9 +212,9 @@ fn impossible_rounds_and_invalid_parameters_are_refused_promptly() {
         Solid::Shell { solid: Box::new(block()), thickness: -1., open: vec![] },
         Solid::Shell { solid: Box::new(block()), thickness: 20., open: vec![] },
         Solid::Shell { solid: Box::new(block()), thickness: 1., open: vec![bad] },
-        Solid::Hole { solid: Box::new(block()), diameter: 0., depth: None, at: bad },
-        Solid::Hole { solid: Box::new(block()), diameter: 4., depth: Some(-1.), at: pick([0.; 3], [0., 1., 0.]) },
-        Solid::Hole { solid: Box::new(block()), diameter: 4., depth: None, at: bad },
+        Solid::Hole { shape: Default::default(), solid: Box::new(block()), diameter: 0., depth: None, at: bad },
+        Solid::Hole { shape: Default::default(), solid: Box::new(block()), diameter: 4., depth: Some(-1.), at: pick([0.; 3], [0., 1., 0.]) },
+        Solid::Hole { shape: Default::default(), solid: Box::new(block()), diameter: 4., depth: None, at: bad },
         fillet(Solid::Sphere { radius: 4. }, 1., vec![]),
     ] {
         assert!(MeshEngine::new().build(&s).is_err(), "{s:?}");
@@ -443,7 +443,7 @@ fn drilling_a_moved_shell_keeps_the_small_hole_rim_and_the_cavity_outlines() {
     let position = [3., 1., 0.];
     let moved = Solid::Placed { solid: Box::new(shell), position, rotation: [0.; 3] };
     let hole =
-        Solid::Hole { solid: Box::new(moved), diameter: 0.4, depth: Some(0.8), at: pick([33., 1., 0.], [1., 0., 0.]) };
+        Solid::Hole { shape: Default::default(), solid: Box::new(moved), diameter: 0.4, depth: Some(0.8), at: pick([33., 1., 0.], [1., 0., 0.]) };
     let m = build(&hole);
     assert!(m.edge_info.len() < 100, "{} chains", m.edge_info.len());
     // Both drill circles are shorter than the cavity's two-millimetre cutoff.
@@ -735,7 +735,7 @@ fn blind_hole_leaves_the_upstream_plate_intact() {
         mode: BoolMode::Union, a: Box::new(plate.clone()),
         tools: vec![Solid::Placed { solid: Box::new(plate.clone()), position: [0., 4.5, 0.], rotation: [0.; 3] }],
     };
-    let drill = |s| build(&Solid::Hole { solid: Box::new(s), diameter: 2., depth: Some(1.),
+    let drill = |s| build(&Solid::Hole { shape: Default::default(), solid: Box::new(s), diameter: 2., depth: Some(1.),
         at: pick([0., 2., 0.], [0., 1., 0.]) });
     let result = drill(pair);
     near(result.volume - drill(plate).volume, 400., 1e-7);
@@ -790,7 +790,7 @@ fn the_worker_checks_for_supersession_at_each_drill_entry() {
         engine.build(&stock).unwrap();
         let mut picks = vec![seed; good];
         picks.push(miss);
-        let recipe = Solid::Holes { solid: Box::new(stock), seed, picks, diameter: 1., depth: None };
+        let recipe = Solid::Holes { shape: Default::default(), solid: Box::new(stock), seed, picks, diameter: 1., depth: None };
         let polls = std::cell::Cell::new(0);
         let err = engine.build_cancellable(&recipe, &|| { polls.set(polls.get() + 1); false }).unwrap_err();
         assert!(err.message.contains(&format!("Hole copy {}", good + 1)));
@@ -810,8 +810,8 @@ fn oblique_seed_and_copied_bores_open_uphill_and_keep_their_blind_floor() {
     let seed = pick([-10., 10., 0.], [0., 1., 0.]);
     let copy = pick([10., 10., 0.], seed.normal);
     for recipe in [
-        Solid::Hole { solid: Box::new(stock.clone()), at: copy, diameter: 4., depth: Some(3.) },
-        Solid::Holes { solid: Box::new(stock), seed, picks: vec![seed, copy], diameter: 4., depth: Some(3.) },
+        Solid::Hole { shape: Default::default(), solid: Box::new(stock.clone()), at: copy, diameter: 4., depth: Some(3.) },
+        Solid::Holes { shape: Default::default(), solid: Box::new(stock), seed, picks: vec![seed, copy], diameter: 4., depth: Some(3.) },
     ] {
         for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
             let body = engine.build(&recipe).unwrap();
@@ -827,7 +827,7 @@ fn both_evaluators_report_the_actual_drill_entries_and_directions_of_the_outer_r
     let seed = pick([0., 5., 0.], [0., 1., 0.]);
     for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
         for next in [seed, pick([4., 5., 0.], seed.normal), pick(seed.point, [0.6, 0.8, 0.])] {
-            let recipe = Solid::Holes { solid: Box::new(stock.clone()), seed, picks: vec![seed, next], diameter: 2., depth: Some(2.) };
+            let recipe = Solid::Holes { shape: Default::default(), solid: Box::new(stock.clone()), seed, picks: vec![seed, next], diameter: 2., depth: Some(2.) };
             let mesh = engine.build(&recipe).unwrap();
             let row = mesh.hole_row.unwrap();
             assert_eq!(row.entries, 2);

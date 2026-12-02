@@ -312,6 +312,20 @@ fn a_hole_driven_by_two_edges_follows_them_inward_and_outward_and_roundtrips() {
             assert!((mesh.volume - (w * d - std::f64::consts::PI * 3.5f64.powi(2)) * 10.).abs() < 1e-5);
         }
     }
+    // The seat and the three placement names are independent file payloads.
+    assert!(doc.to_json().contains("\"version\": 23"));
+    let (spec, diameter) = solid_model::HoleSpec::preset(solid_model::HoleKind::Counterbore,
+        solid_model::Metric::named("M6").unwrap());
+    assert!(doc.set_hole_spec(id, spec, diameter, None));
+    let bytes = doc.to_json();
+    assert!(bytes.contains("\"version\": 25"));
+    let mut doc = Document::from_json(&bytes).unwrap();
+    assert_eq!(doc.hole_edge_distances(id), Some([20., 15.]));
+    doc.set_shape(stock,Shape::Box{width:100.,height:10.,depth:70.});
+    let mesh = engine.build(&doc.tagged_solid_of(id).unwrap()).unwrap();
+    let expected = 70000. - std::f64::consts::PI*(3.3_f64.powi(2)*10.+(5.5_f64.powi(2)-3.3_f64.powi(2))*6.8);
+    assert!(mesh.exact && (mesh.volume-expected).abs()<0.0005);
+    assert!(mesh.edge_at([30.+5.5,5.,-20.]).is_some());
 }
 
 #[test]

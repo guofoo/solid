@@ -37,6 +37,9 @@
 //! Version 14 anchors holes in the owner frame. Version 15 stores edge-directed patterns. Version 16 stores named sketch supports.
 //! Version 17 preserves outline identity across an opening and distinguishes loose drawing curves.
 //! Version 22 stores non-Blind stocked extrusion ends and their named target faces.
+//! Version 23 adds part references and two-edge hole placement. Version 24 stores imported STEP solids.
+//! Version 25 adds screw hole seats, tapped designations and ribs. A simple hole can
+//! still use an older version.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -157,7 +160,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = IMPORT_SINCE;
+pub(crate) const VERSION: u64 = HOLES_AND_RIBS_SINCE;
+const HOLES_AND_RIBS_SINCE: u64 = 25;
 const IMPORT_SINCE: u64 = 24;
 const EXTRUSION_END_SINCE: u64 = 22;
 const SKETCH_MORE_SINCE: u64 = 21;
@@ -195,9 +199,12 @@ impl Document {
             Kind::Hole { .. } => item.pick_names.len() == 3,
             _ => false,
         });
-        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Imported(_))) { IMPORT_SINCE }
+        let special = self.items().iter().any(|i| matches!(i.kind, Kind::Rib { .. })
+            || matches!(i.kind, Kind::Hole { spec, .. } if spec.kind() != crate::HoleKind::Simple));
+        let version = if special { HOLES_AND_RIBS_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Imported(_))) { IMPORT_SINCE }
             else if part_references { sketch::PART_REFERENCES_SINCE }
-        else if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind)) { EXTRUSION_END_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind)) { EXTRUSION_END_SINCE }
             else if more { SKETCH_MORE_SINCE }
             else if multiple_openings { MULTI_SHELL_SINCE }
             else if self.items().iter().any(|i| i.reference_plane().is_some()) { planes::SINCE }
@@ -236,6 +243,9 @@ impl Document {
                 Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s), version),
                 Kind::Extrude { sketch, height, both, draft } => {
                     let _ = writeln!(out, r#"      "extrude": {{"sketch": {sketch}, "height": {height:?}, "both": {both}, "draft": {draft:?}}},"#);
+                }
+                Kind::Rib { source, sketch, thickness, flipped } => {
+                    let _ = writeln!(out, r#"      "rib": {{"source": {source}, "sketch": {sketch}, "thickness": {thickness:?}, "flipped": {flipped}}},"#);
                 }
                 Kind::Sweep { profile, path } => {
                     let _ = writeln!(out, r#"      "sweep": {{"profile": {profile}, "path": {path}}},"#);
@@ -619,6 +629,7 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
         let modifier = match &item.kind {
             Kind::Pattern { .. } => Some("pattern"),
             Kind::Mirror { .. } => Some("mirror"),
+            Kind::Rib { .. } => None,
             kind if kind.is_modifier() => Some("modifier"),
             _ => None,
         };
@@ -645,7 +656,8 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
                 return Err(damaged(&format!("{label} {id}'s {field} {input} does not exist")));
             };
             let child = &items[index];
-            if combination && !child.is_body() {
+            let rib_stock = matches!(item.kind, Kind::Rib { source, .. } if source == input);
+            if (combination || rib_stock) && !child.is_body() {
                 return Err(damaged(&format!("item {input} in combination {id} must be a body")));
             }
             if let Some(label) = modifier {
@@ -655,7 +667,7 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
                     )));
                 }
             }
-            if !combination && modifier.is_none() {
+            if !combination && !rib_stock && modifier.is_none() {
                 let Kind::Sketch(s) = &child.kind else {
                     return Err(damaged(&format!("item {input} in feature {id} is not a sketch")));
                 };
@@ -719,7 +731,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         const TAGS: &[(&str, u64)] = &[
             ("imported_step", IMPORT_SINCE), ("shape", 1), ("combine", 2), ("sketch", 3), ("extrude", 3), ("revolve", 3),
             ("fillet", 4), ("chamfer", 4), ("shell", 4), ("hole", 4),
-            ("pattern", 6), ("mirror", 6), ("sweep", 9), ("loft", 9), ("plane", planes::SINCE),
+            ("pattern", 6), ("mirror", 6), ("sweep", 9), ("loft", 9), ("rib", HOLES_AND_RIBS_SINCE), ("plane", planes::SINCE),
         ];
         let mut found = TAGS.iter()
             .filter(|&&(_, since)| since <= version)
@@ -741,6 +753,12 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
                 kind
             }
             "extrude" | "revolve" => sketch::read_feature(tag, value, version)?,
+            "rib" => Kind::Rib {
+                source: value.get("source").and_then(Value::as_u64).ok_or("needs a Rib stock id")?,
+                sketch: value.get("sketch").and_then(Value::as_u64).ok_or("needs a Rib sketch id")?,
+                thickness: value.get("thickness").and_then(number).filter(|n| n.is_finite() && *n>0.).ok_or("needs positive Rib thickness")?,
+                flipped: value.get("flipped").and_then(Value::as_bool).ok_or("needs a Rib side")?,
+            },
             "sweep" => Kind::Sweep {
                 profile: value.get("profile").and_then(Value::as_u64).ok_or("needs a sweep profile sketch id")?,
                 path: value.get("path").and_then(Value::as_u64).ok_or("needs a sweep path sketch id")?,

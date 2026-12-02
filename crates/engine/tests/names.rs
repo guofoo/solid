@@ -36,6 +36,7 @@ fn a_blind_hole_follows_its_named_top_and_its_resized_rim_keeps_its_chamfer() {
     let plate = |w, h| Solid::Box { size: [w, h, 40.] }.tagged(NodeTag::new(1, "Plate"));
     let drill = |w, h, d, tag| {
         Solid::Hole {
+            shape: Default::default(),
             solid: Box::new(plate(w, h)),
             diameter: d,
             depth: Some(3.),
@@ -126,6 +127,7 @@ fn a_centred_hole_moves_with_its_face_in_the_plane_and_along_the_normal() {
     use solid_engine::FacePick;
     let drill = |x, h, tag| {
         Solid::Hole {
+            shape: Default::default(),
             solid: Box::new(Solid::Placed {
                 solid: Box::new(
                     Solid::Box {
@@ -167,6 +169,7 @@ fn a_hole_on_a_face_split_by_a_cut_asks_for_a_new_pick() {
     .tagged(NodeTag::new(1, "Plate"));
     let drill = |body, tag| {
         Solid::Hole {
+            shape: Default::default(),
             solid: Box::new(body),
             at: FacePick {
                 point: [20., 5., 0.],
@@ -316,6 +319,7 @@ fn finishing_surfaces_name_the_blend_its_rails_and_the_blind_hole_floor() {
             && n.faces[0].role == "blend"
             && n.faces[0].parents.len() == 2));
     let hole = Solid::Hole {
+        shape: Default::default(),
         solid: Box::new(plate),
         at: FacePick {
             point: [0., 10., 0.],
@@ -443,6 +447,7 @@ fn turning_the_plate_in_its_plane_turns_an_off_centre_hole_with_it() {
     use solid_engine::FacePick;
     let drill = |angle, tag| {
         Solid::Hole {
+            shape: Default::default(),
             solid: Solid::Placed {
                 solid: Solid::Box {
                     size: [60., 10., 40.],
@@ -800,7 +805,7 @@ fn drill_round_and_bevel_keep_their_piece_through_changes_to_a_corner_finish() {
                 else {assert_eq!(after.named_edge_index(name).unwrap() as u32,after.edge_at(edge).unwrap());}
                 let solid=Box::new(edited.clone());
                 let recipe=match tool {
-                    0=>Solid::Hole {solid,at,diameter:2.,depth:Some(2.)},
+                    0=>Solid::Hole {shape: Default::default(),solid,at,diameter:2.,depth:Some(2.)},
                     1=>Solid::Fillet {solid,edges:vec![edge],radius:0.5},
                     _=>Solid::Chamfer {solid,edges:vec![edge],size:0.5},
                 };

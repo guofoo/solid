@@ -417,7 +417,7 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
             .collect(),
         Kind::Fillet { radius, .. } => vec![("Radius", show_number(*radius))],
         Kind::Chamfer { size, .. } => vec![("Size", show_number(*size))],
-        Kind::Shell { thickness, .. } => vec![("Thickness", show_number(*thickness))],
+        Kind::Rib {thickness,..} | Kind::Shell { thickness, .. } => vec![("Thickness", show_number(*thickness))],
         Kind::Hole { diameter, depth, .. } => vec![
             ("Diameter", show_number(*diameter)),
             ("Depth", depth.map(show_number).unwrap_or_else(|| "through".into())),

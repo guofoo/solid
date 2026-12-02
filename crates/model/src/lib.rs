@@ -12,6 +12,8 @@
 mod document;
 mod file;
 mod shape;
+mod hole;
+pub use hole::{HoleSpec, HoleShape, HoleKind, Metric};
 
 #[cfg(test)]
 mod tests;
