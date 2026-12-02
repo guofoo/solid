@@ -17,30 +17,42 @@ impl State {
         }
     }
 
-    pub(super) fn attached_repeat_seed(&self, row: ItemId) -> (ItemId, Option<PickedPart>) {
+    pub(super) fn attached_repeat_seed(
+        &self,
+        row: ItemId,
+    ) -> Result<(ItemId, Option<PickedPart>), String> {
         if let Some(owner) = self.doc.attached_extrusion_result(row) {
-            return (owner, None);
+            return Ok((owner, None));
+        }
+        let faces = self
+            .picks
+            .iter()
+            .copied()
+            .filter_map(|pick| match pick.part {
+                Part::Face(index) if pick.body == row => Some((pick, index as usize)),
+                _ => None,
+            });
+        if faces.clone().next().is_none() {
+            return Ok((row, None));
         }
         let Some(mesh) = self.bodies.get(&row).filter(|b| b.current && b.mesh.exact) else {
-            return (row, None);
-        };
-        // A row explicitly names its feature. In the view the first generated face
-        // identifies it, leaving subsequent picks available as the repeat reference.
-        self.picks
-            .iter()
-            .find_map(|&pick| {
-                let Part::Face(index) = pick.part else {
-                    return None;
-                };
-                if pick.body != row {
-                    return None;
+            let mut inputs = vec![row];
+            while let Some(id) = inputs.pop() {
+                if self.doc.is_attached_repeat(id) {
+                    return Err("Wait for exact faces, or select the feature’s row".into());
                 }
-                let [face] = mesh.mesh.face_name(index as usize)?.faces.as_slice() else {
-                    return None;
-                };
-                Some((self.doc.attached_extrusion_result(face.item)?, Some(pick)))
+                inputs.extend(self.doc.inputs_of(id).into_iter().map(|item| item.id));
+            }
+            return Ok((row, None));
+        };
+        // The first generated face identifies the feature and leaves subsequent picks as references.
+        Ok(faces
+            .filter_map(|(pick, index)| {
+                let owner = mesh.mesh.face_owner(index)?;
+                Some((self.doc.attached_extrusion_result(owner)?, Some(pick)))
             })
-            .unwrap_or((row, None))
+            .next()
+            .unwrap_or((row, None)))
     }
 
     pub(super) fn can_repeat(&self, body: ItemId) -> bool {

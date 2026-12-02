@@ -318,7 +318,7 @@ impl State {
                 let is_plane = |id| self.doc.item(id).and_then(Item::reference_plane).is_some();
                 let (body, plane) = if is_plane(a) { (b,a) } else { (a,b) };
                 if is_plane(plane) {
-                    let (body, _) = self.attached_repeat_seed(body);
+                    let (body, _) = self.attached_repeat_seed(body)?;
                     if !self.doc.item(body).is_some_and(Item::is_body) || !self.can_repeat(body) {
                         return Err("Select a body of its own and one plane for Mirror".into());
                     }
@@ -331,7 +331,7 @@ impl State {
             }
         }
         let row = self.repeat_selection().ok_or_else(need)?;
-        let (body, selector) = self.attached_repeat_seed(row);
+        let (body, selector) = self.attached_repeat_seed(row)?;
         let item = self.pattern_item(body).filter(|item| item.is_body() && self.can_repeat(body)).ok_or_else(need)?;
         self.check_repeat_insertion(body)?;
         let whole_body = self.doc.default_whole_repeat(body);

@@ -218,8 +218,7 @@ impl Document {
         let result = self.parent_of(tool)?;
         let settings = self.extrusion_settings(result)?;
         if settings.tool != tool { return None; }
-        let (mut owner, separate) = self.sketch_stock(sketch)?;
-        if separate { return None; }
+        let (mut owner, _) = self.sketch_stock(sketch)?;
         while owner != settings.stock { owner = self.parent_of(owner)?; }
         Some(result)
     }

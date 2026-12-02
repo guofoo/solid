@@ -50,6 +50,9 @@ fn repeating_an_attached_extrusion_copies_the_operation_and_keeps_one_stock() {
         let tool = doc.extrusion_settings(feature).unwrap().tool;
         assert_eq!(doc.attached_extrusion_result(tool), Some(feature));
         assert!(!doc.default_whole_repeat(feature));
+        // Separate body is the sketch's preference for a new extrusion.
+        assert!(doc.set_separate_body(sketch, true));
+        assert_eq!(doc.attached_extrusion_result(tool), Some(feature));
         let pattern = doc
             .pattern(
                 feature,
