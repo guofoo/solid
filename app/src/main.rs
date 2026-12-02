@@ -1364,6 +1364,9 @@ impl App {
 
     fn show_field(&mut self, cx: &mut Cx, path: &[LiveId], field: Field, text: String) {
         self.ui.text_input(cx, path).set_text(cx, &text);
+        // Hole coordinates can arrive after their empty fields were shown.
+        // Blur and command replies must compare against the latest published value.
+        self.s.shown_fields.retain(|(key, _, _)| *key != path[0]);
         self.s.shown_fields.push((path[0], field, text));
     }
 

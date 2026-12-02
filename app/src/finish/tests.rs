@@ -1351,3 +1351,48 @@ fn centre_and_coordinates_can_use_a_replacement_face_before_the_buried_hole_is_r
     assert_eq!(face.place(&mut app.s.doc,hole,None),"Hole centred on its face");
     assert!(engine.build(&app.s.doc.solid_of(parent).unwrap()).unwrap().exact);
 }
+
+#[test]
+fn use_pick_after_hole_coordinates_arrive_reports_the_chosen_face_in_one_undo() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, base, mesh) = box_scene();
+    pick_face(&mut s, base, top(&mesh), [8., 10., 3.]);
+    let hole = create(&mut s, Finish::Hole);
+    s.doc.set_suppressed(hole, true);
+    let input = MeshEngine::new().build(&s.doc.tagged_solid_of(hole).unwrap()).unwrap();
+    let face = input.face_at([3., 2., 15.], [0., 0., 1.]).unwrap() as usize;
+    s.accept_body(hole, Ok(input.clone()));
+    s.repair_view = Some(hole);
+    pick_face(&mut s, hole, face, [3., 2., 15.]);
+    app.s = s;
+    app.refresh_panels(&mut cx);
+    drain_hole_worker(&cx, &app);
+    app.take_built(&mut cx);
+    assert!(!app.ui.text_input(&cx, ids!(param2)).text().is_empty());
+    let before = app.s.doc.items().to_vec();
+    assert!(!app.commit_fields(&mut cx, None), "publishing coordinates is not typing into the fields");
+    assert_eq!(app.s.doc.items(), before);
+    let job = app.s.repick_job().unwrap();
+    app.apply_feature_reply(&mut cx, evaluate(job), State::modifier_reply);
+    let notice = app.ui.label(&cx, ids!(status)).text();
+    assert_eq!(notice, "Updated Hole 1. It moved from the top of Box 1 to the front of Box 1.");
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.items(), before);
+}
+
+#[test]
+fn a_repaired_shell_names_its_new_opening_with_the_current_document_label() {
+    let (mut s, base, mesh) = box_scene();
+    pick_face(&mut s, base, top(&mesh), [0., 10., 0.]);
+    let shell = create(&mut s, Finish::Shell);
+    s.doc.rename(base, "Housing");
+    s.doc.set_suppressed(shell, true);
+    let input = MeshEngine::new().build(&s.doc.tagged_solid_of(shell).unwrap()).unwrap();
+    let point = [20., 0., 0.];
+    let face = input.face_at(point, [1., 0., 0.]).unwrap();
+    s.accept_body(shell, Ok(input));
+    pick_face(&mut s, shell, face as usize, point);
+    let job = s.repick_job().unwrap();
+    assert_eq!(s.finish_modifier(evaluate(job)).unwrap(),
+        "Updated Shell 1. It moved from the top of Housing to the right of Housing.");
+}

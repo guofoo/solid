@@ -361,6 +361,7 @@ impl State {
         };
         if pending.repair {
             let pick = mesh.repaired_hole_entry.map(solid_model::FinishPick::Face).unwrap_or_else(||pending.modifier.pick());
+            let notice = self.doc.repick_notice(body, &pick, &mesh.captured)?;
             if !self.doc.apply_repick(body, &pick,mesh.captured.clone()) { return Some("The feature could not use that pick".into()); }
             self.picks.clear();
             self.repair_view = None;
@@ -368,7 +369,7 @@ impl State {
                 self.bodies.remove(&body);
                 self.accept_measure(body,Ok(mesh));
             } else { self.accept_body(body,Ok(mesh)); }
-            return Some(format!("Updated {}",self.doc.item(body)?.name));
+            return Some(notice);
         }
         let hole = matches!(pending.modifier, Modifier::Hole(_));
         self.doc.begin_group();
