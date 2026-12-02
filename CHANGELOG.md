@@ -27,8 +27,32 @@ One entry per version: what a user can now do, and what is known not to work yet
   list wait for what they need up to `tools/gate/hang-seconds`, and the file-lock test no
   longer measures time: it checks that the Save finished, with its notice, while another
   process held the lock.
+- Resizing a dimensioned profile keeps the part exact. In the pillow block, changing the
+  base from 120 to 160 (or to 150), or raising the boss from 45 to 60, made Extrude 1
+  "about 217581 mm3 ... approximate" and failed the Fillet, the slot cut, the Mirror and
+  the Chamfer after it. It now reads 217,580.197 mm3 exact, and the whole part 215,555.398
+  exact, which exports to STEP. The cause was an arc over the top of the profile that
+  started a hair past its half turn after the edit, which the exact kernel refused. A
+  freshly drawn arc of more than half a turn starting near the left of its circle was
+  refused the same way and is now exact too.
+- A Revolve whose profile has an edge on its axis is exact. The knob (a neck and a head
+  turned about the Y axis) reads 25,564.710 mm3 exact instead of "about 25,532", and takes
+  a Fillet on its top edge and a Hole down its axis. A point of the profile that the
+  sketch puts on the axis, within 0.000001 mm, is now on it; one a hair off it used to
+  turn the edge along the axis into a sliver the kernel could not close, or have the
+  profile refused as crossing the axis. Steps, tapers, a cone's tip, a half circle (a
+  ball), fillet arcs and partial angles are exact. A profile that crosses the axis is
+  still refused with the reason.
 
 **Known problems**
+
+- Half a pointed cone (a Revolve of 180 degrees of a profile that comes to a point on
+  its axis) stays "about": its exact surface leaves a triangle of no area at the tip, and
+  the build says "the exact surface failed its triangle check". A full turn or a quarter
+  turn is exact.
+- In the pillow block, a centred base of 100 puts the slots past its ends, and the slot
+  sketch says it "could not verify the side of Extrude 1" it stands on. At 110 and above,
+  and off centre from 100, the part builds exactly.
 
 - The helpers behind the Save and Open tests in `app/src/main.rs` still stop on a clock
   of 5 to 20 seconds; they are repaired with the split of that file.
