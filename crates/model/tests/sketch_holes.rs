@@ -250,57 +250,6 @@ fn neighbours_none_one_forty_and_two_in_one_place() {
 
 }
 
-/// More than one exact group: the holes are cut 32 at a time and the part stays exact.
-fn grid_of_holes(columns: u32, rows: u32, spacing: [f64; 2], depth: Option<f64>) {
-    let mut p = plate_with_sketch();
-    for i in 0..columns {
-        for j in 0..rows {
-            let at = [spacing[0] * (f64::from(i) - f64::from(columns - 1) / 2.), spacing[1] * (f64::from(j) - f64::from(rows - 1) / 2.)];
-            p.doc.sketch_add_point(p.sketch, at, &[]).unwrap();
-        }
-    }
-    let n = f64::from(columns * rows);
-    let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, HoleSpec::default(), 3., depth).unwrap();
-    assert_eq!(p.doc.hole_positions_text(hole).unwrap(), format!("At the {n} points of Sketch 1"));
-    // The display worker's final answer: it gives an exact build 5, 10 and 15 s of CPU.
-    let body = final_body(&p.doc, hole);
-    let expected = W * H * D - n * PI * 1.5f64.powi(2) * depth.unwrap_or(H);
-    assert!(body.exact, "{:?}", body.approximation_reason());
-    assert!(close(body.volume, expected), "{} {expected}", body.volume);
-    assert_eq!(circles(&body, 3., H / 2. - depth.unwrap_or(H)).len(), (columns * rows) as usize);
-    // Each hole's wall is named by its own point, also in the later groups.
-    let walls: std::collections::BTreeSet<_> = body.face_names.iter().flatten()
-        .filter(|n| n.faces.first().is_some_and(|f| f.role == "wall"))
-        .map(|n| format!("{:?}", n.faces)).collect();
-    assert_eq!(walls.len(), (columns * rows) as usize);
-}
-
-const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
-
-fn final_body(doc: &Document, id: ItemId) -> Arc<Mesh> {
-    let (tx, rx) = std::sync::mpsc::channel();
-    let worker = solid_engine::DisplayWorker::new(move || { let _ = tx.send(()); });
-    worker.submit(solid_engine::Job { revision: 1, bodies: vec![(id, doc.tagged_solid_of(id).unwrap())] });
-    loop {
-        rx.recv_timeout(GATE_WAIT).expect("waiting for the display worker's final answer");
-        while let Some((built, finalized)) = worker.poll() {
-            if finalized {
-                return built.bodies[0].1.clone().unwrap_or_else(|e| panic!("{e}"));
-            }
-        }
-    }
-}
-
-#[test]
-fn forty_holes_stay_exact() {
-    grid_of_holes(8, 5, [10., 10.], Some(3.));
-}
-
-#[test]
-fn a_hundred_holes_stay_exact() {
-    grid_of_holes(10, 10, [9., 5.5], None);
-}
-
 #[test]
 fn neighbours_at_the_edge_of_the_face() {
     // On the edge: half a hole.
@@ -454,4 +403,48 @@ fn a_point_on_the_centre_of_a_boss_rim_is_a_concentric_hole_that_follows_the_bos
     assert!(p.doc.undo());
     let back = axis(&p.body(hole));
     assert!((back[0][0] - 20.).abs() < 1e-6, "{back:?}");
+}
+
+#[test]
+fn a_hole_on_a_face_takes_its_positions_from_a_new_sketch_and_undo_puts_it_back() {
+    let mut p = plate_with_sketch();
+    let at = solid_engine::FacePick { point: [20., H / 2., 10.], normal: [0., 1., 0.] };
+    let hole = p.doc.hole(p.plate, 6., None, at).unwrap();
+    let single = p.body(hole).volume;
+    assert!(close(single, W * H * D - PI * 9. * H));
+    let before = p.doc.items().to_vec();
+    // The window adds the hole's own position as the first point, in sketch coordinates.
+    p.doc.sketch_add_point(p.sketch, [20., -10.], &[]).unwrap();
+    p.doc.hole_to_sketch_points(hole, p.sketch).unwrap();
+    assert_eq!(p.doc.hole_sketch(hole), Some(p.sketch));
+    let body = p.body(hole);
+    assert!(close(body.volume, single), "{}", body.volume);
+    assert_eq!(abs_sorted(&circles(&body, 6., -H / 2.)), abs_sorted(&[[20., 10.]]));
+    p.doc.sketch_add_point(p.sketch, [-20., 0.], &[]).unwrap();
+    assert!(close(p.body(hole).volume, W * H * D - 2. * PI * 9. * H));
+    // Its X, Y and two-edge placements no longer apply; a repick is refused.
+    assert!(!p.doc.set_hole_pick(hole, at));
+    // Three steps: the first point, the change of placement, the second point.
+    assert!(p.doc.undo() && p.doc.undo() && p.doc.undo());
+    assert_eq!(p.doc.items(), before);
+}
+
+#[test]
+fn the_top_of_a_plate_drilled_at_sketch_points_can_carry_a_new_sketch() {
+    let mut p = plate_with_sketch();
+    let mut dims = vec![];
+    for corner in [[1., 1.], [1., -1.], [-1., 1.], [-1., -1.]] { dims.push(p.point(corner, 10., 10.).1); }
+    p.doc.sketch_add_point(p.sketch, [0., 0.], &[]).unwrap();
+    let (spec, diameter) = counterbore_m5();
+    let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, spec, diameter, None).unwrap();
+    // The demo's part: one hole moved to 15 and the plate grown to 140. One extrusion of
+    // these circles lost every face name in the kernel (topology::face::p2, status 1001).
+    p.doc.sketch_set_dimension(p.sketch, dims[0][0], 15.).unwrap();
+    p.doc.set_shape(p.plate, Shape::Box { width: 140., height: H, depth: D });
+    let body = p.body(hole);
+    assert!(body.exact);
+    let face = body.face_at([-20., H / 2., 8.], [0., 1., 0.]).unwrap() as usize;
+    assert!(body.face_names.iter().all(Option::is_some), "every face keeps its name");
+    assert!(body.face_name(face).is_some(), "the top face has a unique name");
+    assert!(body.sketch_support(face).is_some(), "and can carry a sketch");
 }

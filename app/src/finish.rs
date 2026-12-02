@@ -214,7 +214,7 @@ impl State {
     fn picked_face(&self, tool: Finish) -> Result<(ItemId, FacePick), String> {
         let need = match tool {
             Finish::Shell => "Pick flat faces to leave open on one part of its own",
-            Finish::Hole => "Pick a flat face for the hole on a part of its own",
+            Finish::Hole => "Pick a flat face for the hole on a part of its own, or select a sketch with points",
             Finish::SketchOnFace => "To sketch on a face, pick a flat face of a part of its own",
             Finish::Fillet | Finish::Chamfer => unreachable!("edge tools use edge_modifier"),
         };
@@ -225,7 +225,7 @@ impl State {
         let [pick] = self.picks.as_slice() else {
             if tool == Finish::Hole && self.picks.is_empty() && self.selection.len() == 1
                 && self.bodies.contains_key(&self.selection[0]) {
-                return Err("Hole needs a selected flat face. Click the face, then press Hole".into());
+                return Err("Hole needs a selected flat face, or a sketch with points. Click the face, then press Hole".into());
             }
             return Err(need.into());
         };
@@ -476,6 +476,7 @@ pub(super) mod hole_spec;
 mod edge_hole;
 pub(crate) use edge_hole::{EdgeHole,EdgeReply};
 mod hole_position;
+mod hole_points;
 pub(super) use hole_position::HoleFace;
 
 #[cfg(test)]

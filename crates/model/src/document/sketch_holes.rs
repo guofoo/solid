@@ -79,6 +79,40 @@ impl Document {
         id.ok_or_else(|| "The Hole could not be added.".into())
     }
 
+    /// Give a Hole of one position its positions from a sketch instead: the Hole Wizard's
+    /// Positions. Its spec and depth stay. One undo step.
+    pub fn hole_to_sketch_points(&mut self, hole: ItemId, sketch: ItemId) -> Result<(), String> {
+        let item = self.item(hole).ok_or("Select a Hole.")?;
+        let Kind::Hole { source, sketch: None, .. } = item.kind else {
+            return Err("Select a Hole placed on a face.".into());
+        };
+        let name = item.name.clone();
+        let sketch_name = self.item(sketch).map(|i| i.name.clone()).unwrap_or_default();
+        if self.item(sketch).and_then(Item::sketch).is_none() || self.parent_of(sketch).is_some() {
+            return Err(format!("{sketch_name} is already used by a feature."));
+        }
+        if self.sketch_hole_points(sketch).is_empty() {
+            return Err(format!("{sketch_name} has no points."));
+        }
+        self.check_reference(sketch, source, "The sketch lies on a face of a feature that depends on it.")?;
+        self.check_reference(sketch, hole, "The sketch lies on a face of this Hole.")?;
+        let world = self.world_pose(sketch);
+        self.begin_group();
+        self.change(hole, |item| {
+            if let Kind::Hole { sketch: s, at, .. } = &mut item.kind {
+                *s = Some(sketch);
+                *at = UNUSED_ENTRY;
+            }
+            item.pick_names.clear();
+        });
+        self.reindex();
+        let local = compose_placements(inverse(self.world_pose(hole)), world);
+        self.change(sketch, |item| (item.position, item.rotation) = local);
+        self.end_group();
+        self.name_last_edit(&format!("positions of {name} from {sketch_name}"));
+        Ok(())
+    }
+
     pub(super) fn sketch_holes(&self, hole: &Item, sketch: ItemId, stock: Solid, sources: &mut Sources) -> Solid {
         let Kind::Hole { spec, diameter, depth, .. } = hole.kind else { unreachable!("a sketch hole") };
         let Some(item) = self.item(sketch) else {

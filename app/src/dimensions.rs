@@ -400,8 +400,17 @@ impl State {
         let sk = features::sketch(&self.doc, id).unwrap();
         let curves: Vec<_> = e.picked.iter().filter_map(|p| match p { Pick::Curve(id) => Some(*id), _ => None }).collect();
         let labels: Vec<_> = e.picked.iter().filter_map(|p| match p { Pick::Label(id) => Some(*id), _ => None }).collect();
+        let free: Vec<_> = sk.free_points().into_iter().map(|(p, _)| p).collect();
+        let points: Vec<_> = e.picked.iter().filter_map(|p| match p { Pick::Point(id) if free.contains(id) => Some(*id), _ => None }).collect();
+        if curves.is_empty() && labels.is_empty() && !points.is_empty() {
+            // A free-standing point is a hole position: it goes with its dimensions and relations.
+            let names: Vec<_> = points.iter().filter_map(|&p| self.doc.sketch_point_label(id, p)).collect();
+            if let Err(reason) = self.doc.sketch_remove_points(id, &points) { return reason; }
+            e.picked.clear();
+            return with_state(&self.doc, id, format!("Deleted {}", names.join(" and ")));
+        }
         if curves.is_empty() && labels.is_empty() {
-            return "Pick an outline curve, dimension or relation to delete".into();
+            return "Pick an outline curve, point, dimension or relation to delete".into();
         }
         let mut removed: Vec<_> = curves.iter().filter_map(|&c| self.doc.sketch_curve_name(id, c)).collect();
         let prior: Vec<_> = sk.constraints.iter().filter(|(k, _)| !labels.contains(k)).copied().collect();

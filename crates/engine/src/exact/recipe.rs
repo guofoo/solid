@@ -677,7 +677,9 @@ pub(super) fn lower(
             let mut shafts: Vec<_> = tools.shafts.into_iter().map(Some).collect();
             for (group, parts) in shafts.chunks_mut(crate::EXACT_GROUP_LIMIT).enumerate() {
                 let first = group * crate::EXACT_GROUP_LIMIT;
-                if depth.is_none() || paths.is_empty() {
+                // Named copies within one group keep their own cutters: the kernel can lose
+                // every face name of a part drilled by one extrusion of several circles.
+                if paths.is_empty() || (grouped && depth.is_none()) {
                     let drills: Vec<_> = parts.iter().flatten().cloned().collect();
                     if let Some((tool, cluster)) = parallel_drills(graph, &drills, diameter/2.)? {
                         if grouped {
