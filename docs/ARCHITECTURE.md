@@ -143,8 +143,10 @@ or a picked circular axis. Plane definitions and links require version 19.
   curves while open. A unique successor inherits it. Splits and joins with ambiguous ancestry
   receive fresh IDs. File version 17 can record open drawing curves and their cap IDs.
 - Constraints are relations (horizontal, parallel, tangent, ...) and driving dimensions. The
-  solver is the platform's `csg_cad::constrain` behind the engine's own types; the trial's cases
-  are engine tests (N-023).
+  engine adapts them to the platform's `csg_cad::constrain` (N-023). For independent rows
+  of fixed coordinates, coincidences and axis-aligned lengths, coordinate classes give the
+  free variables directly. A narrow-band factorization takes the same damped Newton step.
+  External fixed geometry contributes ordinary rows. Other systems use the general solver.
 - **A sketch in a document is always solved.** Every edit is solved on a copy and kept only if
   it converges; otherwise nothing changes and the reason is given. Each accepted pose owns a
   lazily shared inspection for drawing and properties. Undo can reuse that same inspection.
@@ -158,10 +160,11 @@ or a picked circular axis. Plane definitions and links require version 19.
   snapped plane coordinates, reports a drag of a point, and draws the labels it is given as
   text over the view. What a click means is decided by a state machine in the app with no
   widget code, so it is unit tested.
-- Solving, and meshing a sketch's lines and fill, run on the UI thread: at ordinary sizes they
-  take microseconds and must follow the pointer (N-025). Bodies never do. A sketch of 200
-  lines takes 46 to 480 ms a solve and stalls the window (measured by the audit of
-  2026-12-02): a known problem.
+- Interactive edit solves and sketch meshing run on the UI thread (N-025). A provably
+  impossible request to hold the other points still skips straight to the usual retry.
+  The panel takes its area from the displayed committed fill, including a resolved part pose.
+  The editor reuses triangle indices when their oriented edges match the boundaries, the
+  loops each wind once and every triangle still faces forwards. Otherwise it triangulates again.
 
 Dimension uses projected picks as a modal sketch tool and hands the Value field focus
 after its first draw. The origin and axes are virtual picks. A successful relation
@@ -213,7 +216,8 @@ own shared lock. Save keeps the path reservation across atomic replacement.
   one arrives. A row or tool change refreshes selection and properties. Inspecting an
   uncached input, repairing a feature or rolling back can request geometry.
 - Solving sketches and planning the document's recipes after an edit still run on the
-  UI thread. Ordinary selection leaves those recipes alone.
+  UI thread. Large nonlinear sketches can still occupy the window during an edit. Ordinary
+  selection leaves those recipes alone.
 - A newer edit or an invalidated command cancels the superseded build at its next
   checkpoint. The section worker keeps one waiting offset and the newest waiting
   replacement per body. Replacement can reuse packed mesh buffers when picks,

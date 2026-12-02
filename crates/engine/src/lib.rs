@@ -42,6 +42,7 @@ pub use part_reference::{ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, R
 pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
 mod sketch;
+pub mod sketch_trace;
 mod stl;
 mod topology;
 mod worker;

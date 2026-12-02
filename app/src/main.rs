@@ -35,6 +35,7 @@ mod rotate;
 mod sections;
 mod sketch_tools;
 mod sketch_ui;
+mod sketch_timing;
 mod sketch_copies;
 mod sketch_trim;
 use features::{Editor, Feature, SketchCommand};
@@ -923,6 +924,8 @@ pub struct App {
     #[rust]
     committed_sketches: Vec<solid_viewport::SceneSketch>,
     #[rust]
+    sketch_fill: solid_engine::SketchFillCache,
+    #[rust]
     sketch_frame: Option<(ItemId, solid_viewport::SketchPlane)>,
     #[rust]
     dimension_value_focus: bool,
@@ -1054,6 +1057,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             dimensions::move_point(doc, id, p, target)
         }
         Field::Dimension(k) => {
+            sketch_timing::dimension();
             let message = match doc.sketch_set_dimension(id, k, value) {
                 Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),
                 Err(reason) => reason,
@@ -1830,6 +1834,7 @@ impl App {
     }
 
     fn refresh_panels(&mut self, cx: &mut Cx) {
+        let _timer = solid_engine::sketch_trace::span("panel");
         self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
         self.refresh_selection_panels(cx);
         self.refresh_title(cx);
@@ -3175,6 +3180,9 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
+        if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::ReturnKey) { solid_engine::sketch_trace::mark("Return"); }
+        let draw = matches!(event, Event::Draw(_)) && solid_engine::sketch_trace::enabled();
+        let _frame = draw.then(|| solid_engine::sketch_trace::span("frame"));
         if self.s.confirm_discard.is_some() || self.s.section_face_pending() {
             if let Some(input) = self.input_interaction(cx, event) {
                 if self.s.begin_interaction(input) {
@@ -3278,6 +3286,7 @@ impl AppMain for App {
         if matches!(event, Event::Draw(_)) && self.dimension_value_focus {
             self.focus_dimension_value(cx);
         }
+        if draw { self.trace_sketch_frame(cx); }
         if self.builds_waiting_for_release && (matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |
             Event::FingerCancel(_) | Event::WindowLostFocus(_))
             || matches!(event, Event::Actions(_)) && !cx.fingers.any_areas_captured() && self.s.accepts_commands()) {

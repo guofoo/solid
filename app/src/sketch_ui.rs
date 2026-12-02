@@ -195,6 +195,8 @@ impl App {
         if let Some(id) = self.s.editor.as_ref().map(|e|e.id) {
             let world=self.s.sketch_matrix(id);
             let geometry=self.s.display_geometry(id).unwrap();
+            let share_fill = self.s.editor.as_ref().unwrap().drag.is_none() && !solid_engine::sketch_trace::reference();
+            let committed = share_fill.then(|| self.s.display_profile(id)).flatten();
             let e=self.s.editor.as_mut().unwrap();
             let revision = self.s.doc.revision();
             if e.angle_corners.as_ref().is_none_or(|(old, _)| *old != revision) {
@@ -202,14 +204,20 @@ impl App {
             }
             let corners = &e.angle_corners.as_ref().unwrap().1;
             let sk = sketch(&self.s.doc, e.id).unwrap();
-            let draw = |g, solved| dimensions::display::compose_with_corners(e.id, sk, g, solved, &e.picked, world, self.s.show_marks, corners);
+            let fill = (!solid_engine::sketch_trace::reference()).then_some(&mut self.sketch_fill);
+            let draw = |g, solved, profile| dimensions::display::compose_with_corners(e.id, sk, g, solved, &e.picked, world, self.s.show_marks, corners, profile, fill);
             let display = match &e.drag {
-                Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved),
+                Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved, None),
                 _ => draw(
                     &geometry,
                     self.s.doc.sketch_state(e.id).unwrap(),
+                    committed.as_ref(),
                 ),
             };
+            if let Some(profile) = committed {
+                let text = combine::sketch_area_note(&profile, display.area);
+                self.s.sketch_readout.replace(Some((revision, e.id, text)));
+            }
             self.committed_sketches.retain(|piece| piece.id != e.id);
             self.committed_sketches.extend(display.pieces);
             if !e.source_picks.is_empty(){
@@ -221,6 +229,7 @@ impl App {
             }
             viewport.set_sketch_labels(cx, display.labels, display.relation_rows);
         } else {
+            self.sketch_fill = Default::default();
             self.refresh_measure_overlay(cx);
             return;
         }

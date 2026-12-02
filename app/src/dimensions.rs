@@ -584,6 +584,7 @@ impl State {
         solid_engine::hold_external(&mut geometry, &sk.part_curves.iter().map(|r| r.0).collect::<Vec<_>>());
         let e = self.editor.as_mut()?;
         let Some(Drag::Point(d)) = &mut e.drag else { return None };
+        solid_engine::sketch_trace::mark("drag-move");
         d.target = target;
         let message = match geometry.inspect(Some((d.point, target))) {
             Ok(solved) => {
