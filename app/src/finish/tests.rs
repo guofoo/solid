@@ -809,3 +809,52 @@ fn the_created_hole_notice_waits_for_editable_coordinates_and_preserves_newer_fe
                    if other_status { "Edit cancelled" } else { "Created Hole 1" });
     }
 }
+
+#[test]
+fn a_named_hole_edited_and_saved_in_mesh_mode_reopens_on_the_same_drill_axis() {
+    const CHILD: &str = "SOLID_HOLE_EDIT_FILE";
+    if let Some(file) = std::env::var_os(CHILD) {
+        let mut s=State::default();
+        s.doc=Document::open(file.as_ref()).unwrap();
+        let source=MeshEngine::new().build(&s.doc.tagged_solid_of(1).unwrap()).unwrap();
+        assert!(!source.exact);
+        s.hole_inputs.insert(1,source);
+        let face=s.hole_face(2).unwrap();
+        face.place(&mut s.doc,2,None);
+        face.place(&mut s.doc,2,Some((0,"10")));
+        s.doc.save(file.as_ref()).unwrap();
+        return;
+    }
+    let (mut s,id,mesh)=box_scene();
+    pick_face(&mut s,id,top(&mesh),[0.,10.,0.]);
+    let hole=create(&mut s,Finish::Hole);
+    s.doc.set_rotation(id,[0.,90.,0.]);
+    let file=std::env::temp_dir().join(format!("solid-hole-grid-{}.solid",std::process::id()));
+    s.doc.save(&file).unwrap();
+    let result=std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact","finish::tests::a_named_hole_edited_and_saved_in_mesh_mode_reopens_on_the_same_drill_axis"])
+        .env(CHILD,&file).env("SOLID_ENGINE","mesh").status().unwrap();
+    assert!(result.success());
+    s.doc=Document::open(&file).unwrap();
+    std::fs::remove_file(file).unwrap();
+    s.hole_inputs.insert(id,MeshEngine::new().build(&s.doc.tagged_solid_of(id).unwrap()).unwrap());
+    let Kind::Hole{at,..}=s.doc.item(hole).unwrap().kind else {unreachable!()};
+    let xy=s.hole_face(hole).unwrap().coordinates(at);
+    assert!((xy[0]-10.).abs()<1e-7 && xy[1].abs()<1e-7,"{xy:?}");
+    let drilled=MeshEngine::new().build(&s.doc.solid_of(hole).unwrap()).unwrap();
+    assert!(drilled.exact && drilled.centre[0] < -0.1 && drilled.centre[2].abs()<1e-7);
+}
+
+#[test]
+fn an_entry_outside_a_resized_named_face_keeps_its_coordinates_and_can_be_centred() {
+    let (mut s,id,mesh)=box_scene();
+    pick_face(&mut s,id,top(&mesh),[15.,10.,0.]);
+    let hole=create(&mut s,Finish::Hole);
+    s.doc.set_shape(id,Shape::Box{width:10.,height:20.,depth:30.});
+    let mut engine=MeshEngine::new();
+    assert!(engine.build(&s.doc.solid_of(hole).unwrap()).unwrap_err().message.contains("outside"));
+    s.hole_inputs.insert(id,engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap());
+    let face=s.hole_face(hole).expect("the surviving named face can still be edited");
+    face.place(&mut s.doc,hole,None);
+    assert!(engine.build(&s.doc.solid_of(hole).unwrap()).unwrap().exact);
+}

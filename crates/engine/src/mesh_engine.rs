@@ -106,6 +106,13 @@ impl MeshEngine {
             Ok(mesh)
         });
         match built {
+            Ok(mesh) if !crate::exact::enabled() && matches!(solid,Solid::Tagged { .. }) => {
+                let axes = solid.item_axes();
+                if axes == mesh.item_axes { return Ok(mesh); }
+                let mut local = (*mesh).clone();
+                local.item_axes = axes;
+                Ok(Arc::new(local))
+            }
             Ok(mesh) => Ok(mesh),
             Err(Failed::Error(error)) => Err(error),
             Err(Failed::Panic(error)) => {

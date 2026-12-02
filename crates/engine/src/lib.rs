@@ -14,6 +14,8 @@ mod exact;
 mod names;
 mod approximation;
 mod bindings;
+mod hole_placement;
+pub use hole_placement::HolePlacement;
 pub use names::{NodeTag, PickName, SurfaceName};
 mod finish;
 mod mesh_engine;
