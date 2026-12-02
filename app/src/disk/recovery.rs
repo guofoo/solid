@@ -48,6 +48,7 @@ impl App {
         };
         let revision = self.s.doc.revision();
         let previous = if mode == WriteMode::Replace { self.s.disk_version.clone() } else { None };
+        let registry = super::Registry::current();
         let current = self.s.open_document.clone();
         let initial_link_target = self.s.initial_link_target.clone();
         self.start_file(cx, path, FileOperation::Save, move |path| {
@@ -78,7 +79,7 @@ impl App {
                 SaveRequest::SaveAs if probe => Observed::read(target.clone())?.version,
                 SaveRequest::SaveAs => None,
             };
-            let lease = match claim_version(target.clone(), &target, previous.as_ref(), current, !probe) {
+            let lease = match claim_version(&registry, target.clone(), &target, previous.as_ref(), current, !probe) {
                 Ok(OpenClaim::Held(lease)) => Some(lease),
                 Ok(OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::SaveAs(mode, Observed { target, version: previous }))),
                 Err(_) => None,
@@ -88,7 +89,7 @@ impl App {
                 // Reserve the staged inode before it becomes visible under the chosen name.
                 if let Some(held) = &lease {
                     if let Ok(OpenClaim::Held(next)) = claim_version(
-                        target.clone(), stage, Some(new), Some(held.clone()), true) {
+                        &registry, target.clone(), stage, Some(new), Some(held.clone()), true) {
                         published_lease = Some(next);
                     }
                 }

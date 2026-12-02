@@ -642,6 +642,7 @@ impl App {
             .original
             .clone()
             .unwrap_or_else(|| PathBuf::from("Untitled"));
+        let registry = disk::Registry::current();
         let current = self.s.open_document.clone();
         files.pending_recovery = Some(offer.clone());
         self.start_file(cx, path, FileOperation::Open, move |_| {
@@ -650,7 +651,7 @@ impl App {
                 .map_err(|e| format!("Could not open the recovery copy. {e}"))?;
             let lease = if let Some(target) = offer.original.as_ref().and_then(|p| WriteMode::Replace.destination(p).ok()) {
                 let anyway = approved.as_ref() == Some(&target);
-                match disk::claim_target(target.clone(), current, anyway) {
+                match disk::claim_target(&registry, target.clone(), current, anyway) {
                     Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(target))),
                     Ok(disk::OpenClaim::Held(lease)) => Some(lease),
                     Err(_) => None,

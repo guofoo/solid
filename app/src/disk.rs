@@ -1,5 +1,7 @@
 //! Conditional publication for ordinary Save. Save As has an explicit destination.
 mod recovery;
+mod registry;
+pub(super) use registry::Registry;
 pub(super) use recovery::{Observed, SaveRequest};
 use solid_model::FileVersion;
 #[cfg(test)] use solid_model::WriteMode;
@@ -136,14 +138,14 @@ pub(super) enum OpenClaim {
 pub(super) fn claim(path: &Path, current: Option<Arc<OpenDocument>>, anyway: bool)
     -> io::Result<OpenClaim>
 {
-    claim_target(WriteMode::Replace.destination(path)?, current, anyway)
+    claim_target(&Registry::current(), WriteMode::Replace.destination(path)?, current, anyway)
 }
 
-pub(super) fn claim_target(canonical: PathBuf, current: Option<Arc<OpenDocument>>, anyway: bool)
+pub(super) fn claim_target(registry: &Path, canonical: PathBuf, current: Option<Arc<OpenDocument>>, anyway: bool)
     -> io::Result<OpenClaim>
 {
     let file = PinnedFile::open(&canonical)?;
-    claim_identity(canonical, file, current, anyway)
+    claim_identity(registry, canonical, file, current, anyway)
 }
 
 // An inode number can be reused as soon as the last link and open file disappear.
@@ -180,18 +182,18 @@ impl PinnedFile {
     fn open(_: &Path) -> io::Result<Option<Self>> { Ok(None) }
 }
 
-pub(super) fn claim_version(canonical: PathBuf, source: &Path, version: Option<&FileVersion>,
+pub(super) fn claim_version(registry: &Path, canonical: PathBuf, source: &Path, version: Option<&FileVersion>,
     current: Option<Arc<OpenDocument>>, anyway: bool) -> io::Result<OpenClaim> {
     let expected = version.and_then(FileVersion::unix_identity);
     let file = if expected.is_some() { PinnedFile::open(source)? } else { None };
     if file.as_ref().map(|file| file.key) != expected {
         return Err(io::Error::other("The file changed while taking its lease"));
     }
-    claim_identity(canonical, file, current, anyway)
+    claim_identity(registry, canonical, file, current, anyway)
 }
 
 // The pathname reservation spans atomic replacement. The inode reservation catches hard links.
-fn claim_identity(canonical: PathBuf, file: Option<PinnedFile>,
+fn claim_identity(registry: &Path, canonical: PathBuf, file: Option<PinnedFile>,
     current: Option<Arc<OpenDocument>>, anyway: bool) -> io::Result<OpenClaim> {
     let inode = file.as_ref().map(|file| file.key);
     let current_path = current.as_ref().filter(|held| held.canonical == canonical);
@@ -201,8 +203,7 @@ fn claim_identity(canonical: PathBuf, file: Option<PinnedFile>,
         }
     }
 
-    let registry = std::env::temp_dir().join("solid-open-documents");
-    fs::create_dir_all(&registry)?;
+    fs::create_dir_all(registry)?;
     // Open the registry entries before taking the gate. Directory I/O can be slow under load.
     let key = canonical.as_os_str().as_encoded_bytes().iter().fold(0xcbf29ce484222325_u64, |hash, &b|
         (hash ^ u64::from(b)).wrapping_mul(0x100000001b3));
@@ -342,6 +343,23 @@ mod open_tests {
         assert!(!pinned());
     }
 
+    #[test]
+    fn independent_test_processes_can_claim_the_same_document() {
+        const CHILD: &str = "SOLID_TEST_INDEPENDENT_OPEN";
+        if let Some(path) = std::env::var_os(CHILD) {
+            held(claim(Path::new(&path), None, false).unwrap());
+            return;
+        }
+        let dir = crate::working_files::tests::Temp::new();
+        let path = dir.join("part.solid");
+        fs::write(&path, []).unwrap();
+        let _held = held(claim(&path, None, false).unwrap());
+        let result = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "disk::open_tests::independent_test_processes_can_claim_the_same_document"])
+            .env(CHILD, &path).status().unwrap();
+        assert!(result.success(), "the two test runs shared a registry");
+    }
+
     #[cfg(unix)]
     #[test]
     fn releasing_a_document_during_another_threads_fork_releases_both_leases() {
@@ -387,9 +405,10 @@ mod open_tests {
         let workers = [(); 2].map(|()| {
             let path = path.clone();
             let barrier = barrier.clone();
+            let registry = Registry::current();
             std::thread::spawn(move || {
                 barrier.wait();
-                claim(&path, None, false).unwrap()
+                claim_target(&registry, path.canonicalize().unwrap(), None, false).unwrap()
             })
         });
         let claims = workers.map(|worker| worker.join().unwrap());
@@ -404,6 +423,7 @@ mod open_tests {
         const CHILD_PATH: &str = "SOLID_TEST_OPEN_LEASE";
         if let Some(path) = std::env::var_os(CHILD_PATH) {
             let path = Path::new(&path);
+            Registry::use_parent_directory();
             let lease = held(claim(path, None, false).unwrap());
             fs::write(path.with_extension("ready"), []).unwrap();
             let _ = std::io::stdin().read_exact(&mut [0]);
@@ -416,7 +436,7 @@ mod open_tests {
         let other = path.with_extension("ready");
         let mut process = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "disk::open_tests::the_os_releases_an_open_document_when_a_process_exits_without_dropping_it"])
-            .env(CHILD_PATH, &path)
+            .env(CHILD_PATH, &path).env("SOLID_LOCK_DIR", &*Registry::current())
             .stdin(Stdio::piped()).spawn().unwrap();
         let start = Instant::now();
         while !other.exists() {

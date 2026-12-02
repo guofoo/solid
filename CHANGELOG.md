@@ -2,6 +2,16 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- Closing a document while another process was starting could leave a brief “open in
+  another copy” warning. Closing now releases the lease immediately. A deleted file's
+  number stays reserved for the lifetime of its lease. A hard link to the current file
+  still warns after Save replaces the file.
+- Test windows and release demos use private document registries. Copies opened by the
+  same demo can still warn each other. If Solid cannot check the registry within two
+  seconds, Open and Save go ahead and the window says it cannot tell who has the file open.
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces

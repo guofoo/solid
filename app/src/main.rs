@@ -2432,6 +2432,7 @@ impl App {
             self.import_from(cx, path);
             return;
         }
+        let registry = disk::Registry::current();
         let current = self.s.open_document.clone();
         self.start_file(cx, path, FileOperation::Open, move |path| {
             if allow_new && path.metadata().is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound) {
@@ -2442,7 +2443,7 @@ impl App {
             let (read_path, lease) = match WriteMode::Replace.destination(path) {
                 Ok(target) => {
                     let anyway = approved.as_ref() == Some(&target);
-                    let lease = match disk::claim_target(target.clone(), current, anyway) {
+                    let lease = match disk::claim_target(&registry, target.clone(), current, anyway) {
                         Ok(disk::OpenClaim::Held(lease)) => Some(lease),
                         Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(target))),
                         Err(_) => None,
@@ -2454,7 +2455,7 @@ impl App {
             let (doc, version) = Document::open_recorded(&read_path)?;
             let lease = match lease {
                 Some(held) if !held.holds_version(&version) => {
-                    match disk::claim_version(read_path.clone(), &read_path, Some(&version), Some(held), false) {
+                    match disk::claim_version(&registry, read_path.clone(), &read_path, Some(&version), Some(held), false) {
                         Ok(disk::OpenClaim::Held(lease)) => Some(lease),
                         Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(read_path))),
                         Err(_) => None,
