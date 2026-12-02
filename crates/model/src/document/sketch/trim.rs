@@ -44,7 +44,7 @@ impl Sketch {
         let circle = matches!(curve, Curve::Circle { .. });
         let mut crossings: Vec<Crossing> = Vec::new();
         for &(other, c) in &self.curves {
-            if id == other || self.is_construction(other) {
+            if id == other || (self.is_construction(other) && !self.is_part_curve(other)) {
                 continue;
             }
             let other_span = Span::new(self, c)?;
@@ -108,14 +108,34 @@ impl Sketch {
                     }
                 }
             }
-            let p = match ends.first() {
+            // A converted endpoint may also belong to a drawn curve. Its ID
+            // identifies a particular end of the named edge, even after a rebuild.
+            let mut pinned = ends.iter().filter(|&&p| self.is_part_point(p));
+            let first_pin = pinned.next();
+            if pinned.next().is_some() {
+                return Err("These endpoints follow different part references. Release one before joining them.".into());
+            }
+            let p = match first_pin.or(ends.first()) {
                 Some(&p) => p,
                 None => self.add_point(x.xy, ids)?,
             };
             joins.extend(ends.into_iter().filter(|&other| other != p).map(|other| (other, p)));
             boundary.push((x.t, p));
             for &other in &x.others {
-                let t = Span::new(self, self.curve(other).unwrap())?.parameter(x.xy);
+                let neighbor = self.curve(other).unwrap();
+                if self.is_part_curve(other) {
+                    if !neighbor.ends().is_some_and(|(a,b)| a == p || b == p) {
+                        let contact = match neighbor {
+                            Curve::Arc { .. } => Constraint::ArcContact(p, other),
+                            _ => Constraint::PointOn(p, other),
+                        };
+                        if !self.constraints.iter().any(|r| r.1 == contact) {
+                            self.add_constraint(contact, ids)?;
+                        }
+                    }
+                    continue;
+                }
+                let t = Span::new(self, neighbor)?.parameter(x.xy);
                 neighbor_cuts.entry(other).or_default().push((t, p));
             }
         }

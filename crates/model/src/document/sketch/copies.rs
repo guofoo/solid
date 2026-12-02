@@ -13,7 +13,7 @@ impl Document {
         count: usize,
         name: &str,
         reflected: bool,
-        place: impl Fn(&mut Sketch, PointId, usize, &mut SketchIds) -> Result<PointId, String>,
+        mut place: impl FnMut(&mut Sketch, PointId, usize, &mut SketchIds) -> Result<PointId, String>,
     ) -> Result<Vec<CurveId>, String> {
         if !(2..=200).contains(&count) {
             return Err("Enter a count from 2 to 200, including the original.".into());

@@ -653,3 +653,6 @@ fn a_trimmed_side_keeps_its_named_face_on_the_longer_survivor() {
     assert!(drawing(&d, s).outlines[0].1.contains(&replacement[0]));
     roundtrip(&d);
 }
+
+#[path = "sketch_more/pattern_direction.rs"]
+mod pattern_direction;
