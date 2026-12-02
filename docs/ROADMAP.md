@@ -3,9 +3,10 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.15, v0.17 and v0.19 are done and tagged. Versions are
-tagged as they land, not in number order. In work: v0.16 and v0.18 of the first batch, and
-v0.20 to v0.22 and v0.25 of the batch a by-hand survey ordered (decision N-055).**
+**Status (2026-12-02): v0.1 to v0.15 and v0.17 to v0.20 are done and tagged. Versions are
+tagged as they land, not in number order. In work: v0.16, the last of the first batch, and
+v0.21, v0.22, v0.24, v0.25 and v0.27 of the batch a by-hand survey ordered (decision
+N-055).**
 
 ## How this roadmap works
 
@@ -268,6 +269,21 @@ drawn to a point in its place: a plate with a pointed end, its fillet and its ho
 new pick. A rectangle drawn one line at a time. A second outline added and the first one's
 fillet still on its edge. A branch reported. An older file opening to the same volume.
 
+### v0.18 "Exchange": STEP export
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.18.sh` plays the demo below and checks it.
+Not yet opened in SolidWorks: that check is the owner's, with the files the engineer left.
+
+- Export STEP from the window and from the command line (`solid --export-step out.step
+  part.solid`), with our own AP214 writer over the exact bodies: true planes, cylinders,
+  cones, spheres, tori and B-spline blends (decision N-052).
+- A body that is only "about" is left out and named, with its reason.
+
+Demo script: the four samples exported; each file read back by a reader written for the test
+(it shares no code with the writer) and its volume and area compared with the body's, to one
+part in a million; a part that is "about" left out and named; a document with nothing exact
+refused, and no file left.
+
 ### v0.19 "Everyday"
 
 Timebox: half a day. Done on 2026-12-02, in under an hour, ahead of v0.15 to v0.18, which were
@@ -283,10 +299,26 @@ Demo script: the six views as true elevations, checked on frames; Perspective on
 box sized with "1in" and "20+5" and turned by "90deg"; the same file opened twice and both
 answers; a row of holes along a slanted edge and the slant changed.
 
+### v0.20 "Measure and mirror"
+
+Timebox: half a day. Done on 2026-12-02, the first of the batch a by-hand survey ordered
+(decision N-055). `demos/v0.20.sh` plays the demo below and checks it.
+
+- Mirror across a picked flat face; a circular pattern about a picked round face or edge.
+  Both follow what was picked (decision N-058).
+- Measure between straight edges and from the axis of a hole or a boss; a round face's
+  diameter.
+- A density on a part, and its mass under the volume.
+
+Demo script: half a bracket mirrored across its end face and made longer; six holes about an
+off-centre boss, and the boss moved; on the surveyed angle bracket, each wall hole's 7 mm
+diameter and its 15 and 20 mm from two edges read with two clicks; a density of 7.85 typed
+and the mass read.
+
 ## Next
 
 Five versions were started at the same time on 2026-12-02, each with half a day's timebox;
-v0.19, v0.15 and v0.17 have landed and are under Done. Every item comes from a
+v0.19, v0.15, v0.17 and v0.18 have landed and are under Done; v0.16 is merging. Every item comes from a
 by-hand session or from the known problems of v0.14.5. They are grouped so that each version
 has one mechanism and one place in the code.
 
@@ -299,32 +331,13 @@ Demo script: a plate with a hole and a rounded edge. The hole made to fail: the 
 is still there. Rolled back to before the hole, a groove cut, rolled forward: the hole and
 the round are on their faces.
 
-### v0.18 "Exchange": STEP export
-
-- Export STEP from the window and from the command line, with our own writer over the exact
-  bodies: true planes, cylinders, cones, spheres, tori and blends (decision N-052).
-
-Demo script: the four samples exported; each file read back by a reader written for the test
-and its volume compared with the body's; a body that is only "about" left out and named.
-
 ### The batch after, ordered by a by-hand survey (decision N-055)
 
 On 2026-12-02 a tester playing a designer with ten years of SolidWorks built three ordinary
 parts from a description, on v0.14.5 and again on v0.19: a pipe flange, an angle bracket and
 an enclosure. All three were finished, and every volume worked out by hand matched to three
 decimals. Their first sentence: "nothing can be placed relative to the part". What they
-reached for and did not find, by what it cost them, is the order below. Two are already in
-work beside the first batch.
-
-### v0.20 "Measure and mirror" (in work)
-
-- Mirror across a picked flat face; a circular pattern about a picked round face or edge.
-- Measure between edges and from an axis; a round face's diameter.
-- A density, and the mass under the volume.
-
-Demo script: half a bracket mirrored across its end face and made longer; six holes about an
-off-centre boss, and the boss moved; a hole's distances from two edges read with two clicks
-each; a density typed and the mass read.
+reached for and did not find, by what it cost them, is the order below. v0.20 has landed and is under Done.
 
 ### v0.21 "Enclosure": an exact Shell (in work)
 
