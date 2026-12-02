@@ -9,6 +9,7 @@ pub(super) struct Origins {
     nodes: HashMap<usize, NodeTag>,
     pub holes: HashSet<u64>,
     pub drafts: HashSet<u64>,
+    pub whole_profiles: HashSet<usize>,
     pub contours: HashMap<usize, usize>,
     owners: HashMap<g::Key, Option<NodeTag>>,
     pub tags: Vec<NodeTag>,
@@ -35,6 +36,9 @@ impl Origins {
                 .clone();
                 if let Some(curves) = self.contours.get(&i).and_then(|&j| tag.loops.get(j)) {
                     tag.curves.clone_from(curves);
+                }
+                if self.whole_profiles.contains(&i) {
+                    tag.curves = tag.loops.iter().flatten().cloned().collect();
                 }
                 self.nodes.insert(i, tag.clone());
                 let owner = self

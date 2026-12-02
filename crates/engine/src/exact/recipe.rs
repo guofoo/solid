@@ -40,6 +40,21 @@ pub(super) fn placed(
     )
 }
 
+// Subtract the combined cutters in one pass over the stock. A balanced tree
+// keeps each intermediate union short for a large group of disjoint holes.
+fn cut_tools(graph: &mut Graph, stock: NodeId, tools: &[NodeId]) -> Result<NodeId, BuildError> {
+    fn unite(graph: &mut Graph, tools: &[NodeId]) -> Result<NodeId, BuildError> {
+        if let [only] = tools { return Ok(*only); }
+        let (a, b) = tools.split_at(tools.len() / 2);
+        let a = unite(graph, a)?;
+        let b = unite(graph, b)?;
+        node(graph, Op::Boolean {mode: g::BoolMode::Union}, &[a, b])
+    }
+    if tools.is_empty() { return Ok(stock); }
+    let group = unite(graph, tools)?;
+    node(graph, Op::Boolean {mode: g::BoolMode::Difference}, &[stock, group])
+}
+
 fn unsupported() -> BuildError {
     BuildError::new("This recipe requires the mesh backend.")
 }
@@ -106,7 +121,7 @@ pub(super) fn lower(
             ref a,
             ref tools,
         } => {
-            if tools.len() > super::MAX_TOOLS {
+            if tools.len() > crate::EXACT_GROUP_LIMIT {
                 return Err(unsupported());
             }
             let mode = match mode {
@@ -151,29 +166,36 @@ pub(super) fn lower(
                 if simple.outlines.len() == 1 {
                     node(graph, op(profile.sketch_cancellable(stop)?), &[])?
                 } else {
-                    if simple.outlines.len() != profile.outlines.len() || simple.outlines.len() > 1 + super::MAX_TOOLS
+                    if simple.outlines.len() != profile.outlines.len() || simple.outlines.len() > 1 + crate::EXACT_GROUP_LIMIT
                     {
                         return Err(unsupported());
                     }
                     let order = simple.separate_contours(stop)?.ok_or_else(unsupported)?;
-                    let mut body = None;
-                    for (depth, i) in order {
-                        let outline = crate::Profile {
-                            outlines: vec![simple.outlines[i].clone()],
-                        };
-                        let prism = node(graph, op(outline.sketch_cancellable(stop)?), &[])?;
-                        origins.contours.insert(prism.0 as usize,i);
-                        let mode = if depth % 2 == 0 {
-                            g::BoolMode::Union
-                        } else {
-                            g::BoolMode::Difference
-                        };
-                        body = Some(match body {
-                            Some(base) => node(graph, Op::Boolean { mode }, &[base, prism])?,
-                            None => prism,
-                        });
+                    if order.first() == Some(&(0, 0)) && rectangle_bounds(&simple.outlines[0]).is_some() && order[1..].iter().all(|&(depth, i)|
+                        depth == 1 && matches!(simple.outlines[i], crate::Outline::Circle { .. })) {
+                        let id = node(graph, op(profile.sketch_cancellable(stop)?), &[])?;
+                        origins.whole_profiles.insert(id.0 as usize);
+                        id
+                    } else {
+                        let mut body = None;
+                        for (depth, i) in order {
+                            let outline = crate::Profile {
+                                outlines: vec![simple.outlines[i].clone()],
+                            };
+                            let prism = node(graph, op(outline.sketch_cancellable(stop)?), &[])?;
+                            origins.contours.insert(prism.0 as usize,i);
+                            let mode = if depth % 2 == 0 {
+                                g::BoolMode::Union
+                            } else {
+                                g::BoolMode::Difference
+                            };
+                            body = Some(match body {
+                                Some(base) => node(graph, Op::Boolean { mode }, &[base, prism])?,
+                                None => prism,
+                            });
+                        }
+                        body.ok_or_else(unsupported)?
                     }
-                    body.ok_or_else(unsupported)?
                 }
             };
             let mut scale = plane.kernel_frame_scale();
@@ -460,7 +482,7 @@ pub(super) fn lower(
         | Solid::Holes { solid: ref body, diameter, depth, .. } if valid(diameter) && diameter / 2. >= CHORD && depth.is_none_or(valid) => {
             let (entries, seed) = match solid {
                 Solid::Hole { at, .. } => (std::slice::from_ref(at), None),
-                Solid::Holes { picks, seed, .. } if (1..=super::MAX_TOOLS).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
+                Solid::Holes { picks, seed, .. } if (1..=crate::EXACT_GROUP_LIMIT).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
                 _ => return Err(unsupported()),
             };
             let source = child(graph, body)?;
@@ -469,16 +491,16 @@ pub(super) fn lower(
             let bounds = mesh.bounding_box();
             let length = depth.unwrap_or_else(|| (bounds.max - bounds.min).length() + 2.);
             let radius = diameter / 2.;
-            let mut result = source;
+            let mut cutters = Vec::new();
             for (index, &at) in entries.iter().enumerate() {
                 check_cancelled(stop)?;
                 let (start, n, clearance) = crate::finish::drill_entry(&mesh, at, shift, index, radius)?;
                 let cutter = node(graph, Op::Cylinder { radius, top_radius: radius, height: length + clearance }, &[])?;
                 let center = std::array::from_fn(|i| start[i] + n[i] * (clearance - length) / 2.);
                 let tool = placed(graph, cutter, center, align_y(n), [1.; 3])?;
-                result = node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[result, tool])?;
+                cutters.push(tool);
             }
-            Ok(result)
+            cut_tools(graph, source, &cutters)
         }
         Solid::Mirror {
             ref solid,
@@ -506,7 +528,7 @@ pub(super) fn lower(
             ref solid,
             step,
             count,
-        } if (2..=super::MAX_COPIES).contains(&count) => {
+        } if (2..=crate::EXACT_GROUP_LIMIT as u32).contains(&count) => {
             let source = child(graph, solid)?;
             let mut base = source;
             for i in 1..count {

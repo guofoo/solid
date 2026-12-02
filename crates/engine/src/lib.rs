@@ -89,6 +89,9 @@ impl PatternStep {
     }
 }
 
+/// Maximum exact tools per boolean or sketch, hole entries per row, or whole copies per pattern.
+pub const EXACT_GROUP_LIMIT: usize = 32;
+
 /// A solid to build, in its own local frame (mm, Y up).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
