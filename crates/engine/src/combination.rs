@@ -43,10 +43,14 @@ impl CombinationReport {
 }
 
 fn same_volume(a: f64, b: f64, exact: bool) -> bool {
-    // The B-rep volume integral uses relative accuracy of 1e-9. Splitting
-    // or placing the same surfaces can change the integral within that error.
-    let precision = if exact { 1e-9 } else { 128. * f64::EPSILON };
-    (a - b).abs() <= precision * a.abs().max(b.abs())
+    let scale = a.abs().max(b.abs());
+    let rounding = 128. * f64::EPSILON * scale;
+    // The B-rep volume integral may be asked for a relative accuracy of 1e-9, so
+    // splitting the same surfaces can move it by that much. Accept that noise only
+    // below half the 0.001 mm3 the window shows: a real 10 mm3 pocket in a large
+    // block is still a change, while a cut in air beside a rounded shell is not.
+    let integral = if exact { (1e-9 * scale).min(5e-4) } else { 0. };
+    (a - b).abs() <= rounding.max(integral)
 }
 
 pub(crate) fn ineffective_copy<T>(
@@ -127,5 +131,9 @@ mod tests {
         assert!(!same_volume(stock, unchanged, false));
         assert!(!same_volume(stock, stock - 0.001, true));
         assert!(!same_volume(stock, stock + 0.001, true));
+        // A 1 mm square pocket 10 deep in a 4 m cube is within 1e-9 of the
+        // stock's volume, and it still removes material.
+        let cube = 4000_f64.powi(3);
+        assert!(!same_volume(cube, cube - 10., true));
     }
 }
