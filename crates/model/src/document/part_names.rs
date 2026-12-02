@@ -16,17 +16,17 @@ impl Document {
             .roots()
             .into_iter()
             .filter(|r| r.is_body())
-            .map(|root| {
+            .filter_map(|root| {
                 let mut stock = root;
-                while let Some(input) = stock
-                    .input_ids()
-                    .next()
-                    .and_then(|id| self.item(*id))
-                    .filter(|i| i.is_body())
-                {
+                // Save still has to serialize a broken edit so the reader can reject
+                // its bytes. A cyclic stock chain cannot supply a part heading.
+                for _ in 0..self.items.len() {
+                    let Some(input) = stock.input_ids().next()
+                        .and_then(|id| self.item(*id)).filter(|i| i.is_body())
+                    else { return Some((root.id, stock)); };
                     stock = input;
                 }
-                (root.id, stock)
+                None
             })
             .collect();
         parts.sort_by_key(|(_, stock)| self.index.locations[&stock.id]);
