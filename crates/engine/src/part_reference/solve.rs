@@ -180,6 +180,7 @@ impl ReferenceSketch {
         let on_edges: Vec<_> = g
             .constraints
             .iter()
+            .filter(|&&(_, relation)| !reads_only_part(&self.geometry, &self.curves.iter().map(|r| r.0).collect::<Vec<_>>(), relation))
             .filter_map(|&(_, relation)| match relation {
                 Constraint::PointOn(point, curve) | Constraint::ArcContact(point, curve) => {
                     projections.get(&curve).map(|&(shape, name)| (point, shape, name))
