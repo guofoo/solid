@@ -3,11 +3,12 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.30 are done, with v0.23.1 (repairs from the code audit),
-v0.25.1 (sketch speed) and v0.30.1 (thirty repairs for the first two reviews); v0.30.2 and
-v0.29 are at the gate. Every version of the two batches of 2026-12-02 has landed. In work:
-the repairs for two more reviews, of the day's second eight versions, which confirmed 18
-faults (v0.30.3).**
+**Status (2026-12-02, noon): v0.1 to v0.30 are done and tagged, with fix releases through
+v0.30.5, which holds the repairs for all 52 faults that four independent reviews confirmed
+in the day's sixteen versions. The second architect's grade, on that code, is 66 of 100
+(90 passes); the third by-hand session's findings are in repair as v0.30.6. The Codex
+account reached its usage limit at 11:34: a few Claude engineers continue the most
+important repairs, and five branches wait with their work committed.**
 
 ## How this roadmap works
 
@@ -514,20 +515,30 @@ an enclosure. All three were finished, and every volume worked out by hand match
 decimals. Their first sentence: "nothing can be placed relative to the part". What they
 reached for and did not find, by what it cost them, is the order below. v0.20, v0.21 and v0.24 have landed and are under Done.
 
-### The repairs for the reviews of 2026-12-02
+### The repairs for the reviews of 2026-12-02 (done, v0.30.1 to v0.30.5)
 
-Four reviews by people who wrote none of the code, two for each eight versions.
+Four reviews by people who wrote none of the code, two for each eight versions, confirmed 52
+faults: a crash, four ways to lose or corrupt a file, and some twenty wrong parts or wrong
+numbers given without a word, most of them where two versions built at the same time met.
+Every one was reproduced by a failing test before it was repaired, and the branches were
+merged by one engineer per pass (decision N-069), who found six more faults that no single
+branch had. Decisions N-065 to N-068 and N-078 are the rulings.
 
-- **The first eight versions (v0.15 to v0.21, v0.24): 34 confirmed faults.** A crash, three
-  ways to lose or corrupt a file, and a dozen wrong parts or wrong numbers given without a
-  word, most of them where two versions built at the same time met. Repaired in v0.30.1 and
-  v0.30.2 by five engineers, each fault reproduced by a failing test first, and merged on
-  one branch by one of them (decision N-069). Decisions N-065 to N-068 are the rulings.
-- **The second eight (v0.22, v0.23, v0.25 to v0.27, v0.30, v0.23.1, v0.25.1): 18 confirmed
-  faults and 3 suspected.** Fewer and lighter: content of an imported file dropped on Save
-  without a word; a counterbore on a round face and a rib across a gap shown as exact; Trim
-  against a converted edge leaving a file that will not reopen; a worker that dies taking
-  later commands with it. In repair now, as v0.30.3.
+### In work: the third by-hand session's findings (v0.30.6)
+
+A designer's third visit, on the code of v0.30.5: "No, not without a guide"; 15 of 25 for
+"it does what it says" and 10 of 20 for "needs no guide" (decisions N-074 to N-077).
+
+| Finding | State |
+| --- | --- |
+| Measure between hole axes read wrong | Repaired, on `main` |
+| A driving dimension on a part's edge; a Hole that does not stay centred; From two edges while rolled back | In work (`bh3refs`) |
+| Up to Next on a rounded shell; Mirror's plane; a prompt on close | In work (`bh3ends`) |
+| Quit can cut off a Save; the Recent list drops an update (N-078) | In work (`fixwaits`) |
+| An exact Rib over a filleted corner | Waiting, work committed on `bh3rib` |
+| Choices as lists; Select Other; used sketches hidden | Waiting, on `bh3ui` |
+| A Sketch Row's fields; mirror about any line; a typed length for a line | Waiting, on `bh3sketch` |
+| Tests and demo scripts independent of machine load | Waiting, on `fixload` |
 
 ## Later (pulled in by demand, order not fixed)
 

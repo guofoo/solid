@@ -25,6 +25,7 @@ pub struct PickName {
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 enum PickLocation {
     None,
+    Centre,
     Offset([u64; 2]),
     Anchor([u64; 3]),
     EdgeDistance(u64),
@@ -84,6 +85,8 @@ impl PickName {
         self.location = PickLocation::Corner { first };
         self.ends = vec![surfaces];
     }
+    pub fn is_centred(&self) -> bool { self.location == PickLocation::Centre }
+    pub fn set_centred(&mut self) { self.location = PickLocation::Centre; }
     pub fn anchor(&self) -> Option<crate::P3> {
         match self.location {
             PickLocation::Anchor(a) => Some(a.map(f64::from_bits)),
@@ -135,6 +138,7 @@ pub struct NodeTag {
     // Linear parts of the rigid transforms that made a hole pattern's entries.
     copy_axes: Vec<[[u64; 3]; 3]>,
     pub(crate) hole_instances: Vec<Vec<(u64,u32)>>,
+    pub(crate) repeat_tool: bool,
 }
 
 impl NodeTag {
@@ -213,6 +217,7 @@ impl NodeTag {
             prior_hole: None,
             copy_axes: vec![],
             hole_instances: vec![],
+            repeat_tool: false,
         }
     }
 }

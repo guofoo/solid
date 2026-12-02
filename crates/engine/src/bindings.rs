@@ -18,6 +18,7 @@ pub(crate) struct Hint {
 #[derive(Clone, Copy)]
 pub(crate) enum ResolveInput {
     Exact,
+    ExtrusionNext,
     SketchPlane,
     Bounds,
 }
@@ -116,7 +117,7 @@ impl Mesh {
     pub fn resolved_hole_entries(&self) -> impl Iterator<Item = (u64, FacePick, FacePick)> + '_ {
         self.resolved.iter().filter_map(|hint| {
             let [Some(name), ..] = hint.names.as_slice() else { return None };
-            if name.anchor().is_none() && name.offset().is_none() { return None; }
+            if !name.is_centred() && name.anchor().is_none() && name.offset().is_none() { return None; }
             Some((hint.item, *hint.clicks.first()?, *hint.resolved.first()?))
         })
     }
@@ -277,6 +278,37 @@ impl Mesh {
         Some((self.grid_centre(i,u,v)?, u, v))
     }
 
+    pub(crate) fn outer_rim_centre(&self,i:usize) -> Option<crate::P3> {
+        // A circular outside boundary supplies an axis independent of the display
+        // chords. An inner bore in a rectangular plate must not define its centre.
+        let boundary = || self.part_edges.iter().filter(|e|e.faces.contains(&(i as u32)));
+        let outer = boundary().filter_map(|e| {
+            if !matches!(e.shape, crate::part_reference::SpatialCurve::Round {closed:true,..}) { return None; }
+            let mut rim = self.round_edge(e.display_edge?)?;
+            // Use the cylinder's analytic axis if the adjacent wall supplies one.
+            // Fitting just the sampled circle can shift even a cardinal-axis centre.
+            let other = e.faces.iter().find(|&&face| face as usize != i);
+            if let Some(wall) = other.and_then(|&f|self.round_face(f as usize)) {
+                let face = self.face_info.get(i)?;
+                let normal = face.normal?;
+                let cosine = dot(wall.axis,normal);
+                if cosine.abs() > 1.-1e-9 {
+                    let t = dot(sub(face.middle,wall.center),normal)/cosine;
+                    rim.center = std::array::from_fn(|k|wall.center[k]+t*wall.axis[k]);
+                }
+            }
+            Some(rim)
+        }).max_by(|a,b| a.diameter.total_cmp(&b.diameter));
+        if let Some(rim) = outer {
+            let radius = rim.diameter*0.5;
+            if boundary().flat_map(|e|e.points.iter()).all(|&p|
+                distance_squared(p,rim.center) <= (radius + radius*1e-8 + 1e-8).powi(2)) {
+                return Some(rim.center);
+            }
+        }
+        None
+    }
+
     pub(crate) fn grid_centre(&self,i:usize,u:crate::P3,v:crate::P3) -> Option<crate::P3> {
         let face = self.face_info.get(i)?;
         let n = face.normal?;
@@ -308,7 +340,9 @@ impl Mesh {
     pub(crate) fn project_named_entry(&self,i:usize,name:&PickName,at:FacePick) -> Option<FacePick> {
         let f=self.face_info.get(i)?;
         let normal=f.normal?;
-        let base = if let Some(local) = name.anchor() {
+        let base = if name.is_centred() {
+            self.outer_rim_centre(i).or_else(||self.grid_for_name(i,Some(name)).map(|grid|grid.0))?
+        } else if let Some(local) = name.anchor() {
             let (axes, origin) = self.item_frames.get(&name.faces.first()?.item)?;
             std::array::from_fn(|i| origin[i] + dot(axes[i], local))
         } else if let Some([x,y]) = name.offset() {
@@ -503,6 +537,7 @@ impl Bindings {
                 self.prepare(tool, hints, build)?;
                 let target = match end {
                     crate::ExtrusionLimit::ThroughAll => ResolveInput::Bounds,
+                    crate::ExtrusionLimit::Next => ResolveInput::ExtrusionNext,
                     _ => ResolveInput::Exact,
                 };
                 let mesh = build(stock, target)?.ok_or_else(|| {

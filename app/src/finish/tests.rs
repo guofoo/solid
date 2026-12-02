@@ -518,9 +518,12 @@ fn centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane() {
         inputs.push(boss);
     }
     let pair = s.doc.combine(CombineMode::Union, &inputs).unwrap();
-    let mesh = rebuild(&mut s, pair);
     let hole = s.doc.hole(pair, 3., None, FacePick { point: [22., 16., 3.], normal: [0., 1., 0.] }).unwrap();
-    s.accept_measure(pair, Ok(mesh));
+    // Use the ordinary nested request. A point-only legacy Hole acquires its first
+    // durable name when Centre is pressed on this input.
+    let job = s.nested_job().unwrap();
+    let recipe = &job.bodies.iter().find(|(id,_)|*id==pair).unwrap().1;
+    s.accept_measure(pair,MeshEngine::new().build(recipe));
     let face = s.hole_face(hole).unwrap();
     let before = s.doc.items().to_vec();
     // Also outside the circle but inside its rectangular extent.
@@ -528,7 +531,9 @@ fn centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane() {
     assert_eq!(s.doc.items(), before);
     face.place(&mut s.doc, hole, None);
     let Kind::Hole { at, .. } = s.doc.item(hole).unwrap().kind else { panic!() };
-    assert_eq!(at.point, [20., 16., 0.]);
+    // The centre now comes from the boss's own axis, which its turned frame rounds by 1e-16.
+    assert!((0..3).all(|i| (at.point[i] - [20., 16., 0.][i]).abs() < 1e-12), "{:?}", at.point);
+    assert!(s.doc.item(hole).unwrap().pick_names[0].as_ref().unwrap().is_centred());
     s.doc.undo();
     assert_eq!(s.doc.items(), before);
 }
@@ -1865,4 +1870,71 @@ fn the_two_edge_hole_can_start_over_after_losing_its_worker() {
     }
     assert!(app.s.edge_hole.is_none());
     assert_eq!(app.s.doc.hole_edge_distances(hole), Some([20., 15.]));
+}
+
+#[test]
+fn centre_on_a_boss_tracks_its_axis_after_reopening_and_xy_releases_it() {
+    use solid_engine::{Outline, Plane};
+    let mut s = State::default();
+    let sk = s.doc.add_sketch(Plane::Xz);
+    let boss = |x| Outline::Circle {center:[x,23.],radius:10.};
+    let outline = s.doc.try_sketch_add(sk,boss(38.)).unwrap();
+    let source = s.doc.extrude(sk,12.).unwrap();
+    let mut engine = MeshEngine::new();
+    let stock = engine.build(&s.doc.tagged_solid_of(source).unwrap()).unwrap();
+    let face = top(&stock);
+    let at = FacePick {point:stock.face_info[face].middle,normal:[0.,1.,0.]};
+    let hole = s.doc.hole(source,3.,Some(6.),at).unwrap();
+    s.doc.set_pick_names(hole,vec![stock.face_name(face).cloned()]);
+    s.hole_inputs.insert(source,stock);
+    assert_eq!(s.hole_face(hole).unwrap().place(&mut s.doc,hole,None),"Hole centred on its face");
+    let saved = s.doc.to_json();
+    assert!(saved.contains(r#""version": 29"#));
+    s.doc = Document::from_json(&saved).unwrap();
+    assert!(s.doc.unknown_fields().is_none());
+    s.doc.try_sketch_set(sk,outline,boss(58.)).unwrap();
+    let moved = engine.build(&s.doc.tagged_solid_of(hole).unwrap()).unwrap();
+    let (_,_,entry) = moved.resolved_hole_entries().find(|r|r.0==hole).unwrap();
+    assert!((entry.point[0]-58.).abs()<1e-6,"{entry:?}");
+    s.hole_inputs.insert(source,engine.build(&s.doc.tagged_solid_of(source).unwrap()).unwrap());
+    assert_eq!(s.hole_face(hole).unwrap().place(&mut s.doc,hole,Some((0,"59"))),"X 59 mm");
+    s.doc.try_sketch_set(sk,outline,boss(61.)).unwrap();
+    let anchored = engine.build(&s.doc.tagged_solid_of(hole).unwrap()).unwrap();
+    assert!((anchored.resolved_hole_entries().find(|r|r.0==hole).unwrap().2.point[0]-59.).abs()<1e-6);
+}
+
+#[test]
+fn a_centred_hole_and_its_two_kinds_of_repeat_follow_the_middle_of_a_widened_face() {
+    use solid_engine::{Outline, Plane, Plane3};
+    let mut s = State::default();
+    let sk = s.doc.add_sketch(Plane::Xz);
+    let plate = |width| Outline::Rect {center:[width/2.,0.],size:[width,40.]};
+    let outline = s.doc.try_sketch_add(sk,plate(80.)).unwrap();
+    let source = s.doc.extrude(sk,10.).unwrap();
+    let mut engine = MeshEngine::new();
+    let stock = engine.build(&s.doc.tagged_solid_of(source).unwrap()).unwrap();
+    let face = top(&stock);
+    let at = FacePick {point:stock.face_info[face].middle,normal:[0.,1.,0.]};
+    let hole = s.doc.hole(source,4.,Some(5.),at).unwrap();
+    s.doc.set_pick_names(hole,vec![stock.face_name(face).cloned()]);
+    s.hole_inputs.insert(source,stock);
+    s.hole_face(hole).unwrap().place(&mut s.doc,hole,None);
+    let mirror = s.doc.mirror_with_mode(hole,Plane3::Yz,32.,true,false).unwrap();
+    let row = s.doc.pattern(mirror,solid_model::PatternKind::Linear {axis:solid_model::Axis::Z,count:2,spacing:10.}).unwrap();
+    s.doc.set_whole_body(row,false);
+    for width in [80.,100.,88.] {
+        s.doc.try_sketch_set(sk,outline,plate(width)).unwrap();
+        let mesh = engine.build(&s.doc.tagged_solid_of(row).unwrap()).unwrap();
+        let mut locations = vec![];
+        for i in 0..mesh.face_info.len() {
+            if let Some(axis) = mesh.round_face(i) {
+                locations.push([axis.center[0],axis.center[2]]);
+            }
+        }
+        for x in [width/2.,64.-width/2.] {
+            for z in [0.,10.] {
+                assert!(locations.iter().any(|p|(p[0]-x).hypot(p[1]-z)<1e-5),"{width}: {locations:?}");
+            }
+        }
+    }
 }

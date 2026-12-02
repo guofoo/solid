@@ -211,7 +211,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = CUT_DIRECTION_SINCE;
+pub(crate) const VERSION: u64 = CENTRED_HOLE_SINCE;
+const CENTRED_HOLE_SINCE: u64 = 29;
 const CUT_DIRECTION_SINCE: u64 = 28;
 const PART_NAME_SINCE: u64 = 27;
 const HABITS_SINCE: u64 = 26;
@@ -262,7 +263,8 @@ impl Document {
             _ => false,
         });
         let datums = self.sketches().filter_map(Item::sketch).any(|s| s.datum_ids().iter().any(Option::is_some));
-        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { negative_default: true, .. })) { CUT_DIRECTION_SINCE }
+        let version = if self.items().iter().any(|i| i.pick_names.iter().flatten().any(|n| n.is_centred())) { CENTRED_HOLE_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { negative_default: true, .. })) { CUT_DIRECTION_SINCE }
             else if !part_names.is_empty() || !part_numbers.is_empty() { PART_NAME_SINCE }
             else if datums || repeats_rib { HABITS_SINCE }
             else if special { HOLES_AND_RIBS_SINCE }

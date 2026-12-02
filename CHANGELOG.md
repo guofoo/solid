@@ -2,10 +2,54 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## Fix release (number given at the merge)
+## v0.30.6: the repairs for the third by-hand session (2026-12-02)
 
-- Quit or Close during a Save waits for the file, says so, and closes once it is written; asking again closes at once and keeps the recovery copy. Shutdown waits on facts (a confirmed write, a writer that has ended), not on three seconds.
-- A Recent update and Open Recovered wait for their turn while another copy holds the lock, instead of giving up after a deadline; a Recent list that cannot be written at all is reported once. The open-elsewhere check still gives up after two seconds and says so (N-053). Recent has its own thread: a held list never delays a recovery copy or Quit, and an update still waiting at Quit is given up.
+- Measure could give the wrong spacing between holes on a pitch circle and
+  draw the guide out of sight. Picking two rims, cylindrical walls or
+  counterbore seats now measures between their axes, including on patterned
+  and mirrored holes. The guide joins the centres on a pair of parallel holes.
+  Two lines within 1e-8 rad of each other are parallel again, as in v0.20, so
+  a hair of tilt left by a fit or a placement can no longer read 0.
+- Clicking a face or an edge used to report the last feature in the tree.
+  Select now names the picked face or edge using the same names as Measure.
+- Up to Next cuts vents and open-rim notches through the flat walls of a rounded
+  shell. If a curved face could affect the limit, the refusal identifies that face.
+- Mirror asks for a plane when none is picked. Choose Front, Top or Right, or
+  pick a flat face or a reference plane. Repeating a feature reports copies
+  that change no material or leave a loose piece.
+- A reversed cut that misses the part reports that it removes no material.
+  Extrude also reports a joined tool that adds nothing or does not touch.
+- Closing a window with unsaved changes asks in the window: Save, Do Not Save or
+  Cancel. Save closes once the file is written; a conflict or a cancelled Save As
+  keeps the window open. Quit still asks by a second Quit.
+- Quit or Close during a Save waits for the file, says so, and closes once it is
+  written; asking again closes at once and keeps the recovery copy. Shutdown waits
+  on facts (a confirmed write, a writer that has ended), not on three seconds.
+- A Recent update and Open Recovered wait for their turn while another copy holds
+  the lock, instead of giving up after a deadline; a Recent list that cannot be
+  written at all is reported once. The open-elsewhere check still gives up after
+  two seconds and says so (N-053). Recent has its own thread: a held list never
+  delays a recovery copy or Quit, and an update still waiting at Quit is given up.
+
+- Dimension on a support edge shows a reference size in parentheses. It follows
+  the part when it changes. Existing dimensions on converted edges open as references.
+  Shift-click an edge to start a distance between two things. The same holds for a
+  distance or an angle between two part edges or two part corners: a sketch never
+  drives its part (N-075).
+
+- Slots and their sketch mirrors keep their distances from a resized support.
+  A conflict names the dimensions involved.
+
+- Centre keeps a Hole at the middle of its named face, or on the axis of a round
+  face. Its mirrors and patterns follow. Enter X or Y or choose From two edges
+  to change how it is placed. The Hole panel shows the current placement.
+  A document with a centred Hole uses file version 29.
+
+- From two edges works while rolled back. It shows the input of the Hole and
+  reports a failed input when the edges cannot be picked.
+
+- A Centre Rectangle snapped to the part keeps the centre or corner that was
+  snapped on its support through later edits. Alt still places a point freely.
 
 ## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
 

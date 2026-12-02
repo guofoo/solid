@@ -118,7 +118,11 @@ impl Repeat {
                 tools: tools.into_iter().map(|tool| {
                     let copies = self.copy(self.place(tool))?;
                     Some(match owner {
-                        Some(item) => copies.tagged(crate::NodeTag::new(item, "Pattern")),
+                        Some(item) => {
+                            let mut tag = crate::NodeTag::new(item, "Pattern");
+                            tag.repeat_tool = true;
+                            copies.tagged(tag)
+                        }
                         None => copies,
                     })
                 }).collect::<Option<_>>()?,
@@ -164,6 +168,51 @@ impl Repeat {
             _ => return None,
         }
         Some(Solid::Holes { solid: Box::new(self.place(solid)), shape, diameter, depth, seed: place(seed), picks })
+    }
+}
+
+impl Solid {
+    pub(crate) fn has_feature_copies(&self) -> bool {
+        self.boolean_tools().is_some_and(|tools| tools.iter().any(|tool|
+            matches!(tool, Solid::Tagged { tag, .. } if tag.repeat_tool)))
+    }
+
+    // Inspect individual tools without changing the combined recipe or its face names.
+    pub(crate) fn feature_copy_tools(&self) -> impl Iterator<Item = (Solid, bool)> + '_ {
+        self.boolean_tools().into_iter().flatten().flat_map(|tool| match tool {
+            Solid::Tagged { tag, solid } if tag.repeat_tool => separate_copies(solid),
+            _ => vec![(tool.clone(), false)],
+        })
+    }
+
+    fn boolean_tools(&self) -> Option<&[Solid]> {
+        let mut solid = self;
+        while let Solid::Tagged { solid: inner, .. } | Solid::Placed { solid: inner, .. } = solid {
+            solid = inner;
+        }
+        match solid {
+            Solid::Boolean { tools, mode: crate::BoolMode::Union | crate::BoolMode::Difference, .. } => Some(tools),
+            _ => None,
+        }
+    }
+}
+
+fn separate_copies(solid: &Solid) -> Vec<(Solid, bool)> {
+    match solid {
+        Solid::Placed { solid, position, rotation } => separate_copies(solid).into_iter()
+            .map(|(solid, copy)| (Solid::Placed { solid: Box::new(solid), position: *position, rotation: *rotation }, copy))
+            .collect(),
+        Solid::Mirror { solid, plane, offset, keep } => {
+            let original = keep.then(|| ((**solid).clone(), false));
+            let image = Solid::Mirror { solid: solid.clone(), plane: *plane, offset: *offset, keep: false };
+            original.into_iter().chain([(image, true)]).collect()
+        }
+        Solid::Pattern { solid, step, count } => (0..*count).map(|index| {
+            if index == 0 { return ((**solid).clone(), false); }
+            let (position, rotation) = step.placement(index);
+            (Solid::Placed { solid: solid.clone(), position, rotation }, true)
+        }).collect(),
+        _ => vec![(solid.clone(), false)],
     }
 }
 

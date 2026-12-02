@@ -7,7 +7,7 @@ the architect's own records of reports that were delivered as messages and never
 files: `by-hand-1-survey.md`, `review-c-sketches-second-eight.md`, and the digests
 `by-hand-2-on-v0.16.md` and `by-hand-3-on-v0.30.4.md`.
 
-Last brought up to date at about 11:10 PST, in the middle of the day's work. Check `git tag`,
+Last brought up to date at about 12:00 PST, in the middle of the day's work. Check `git tag`,
 `git branch -v`, `git worktree list` and the top of `CHANGELOG.md` before acting on it.
 
 ## What the owner said today
@@ -47,10 +47,18 @@ that was merged, in a worktree kept for that.
 | `v0.30.2` | The rest of them: names on copies, hole positions, words, Depth and Reverse Direction |
 | `v0.29` | Recovery copies after an unclean end; a Recent list |
 
-Merged and not tagged at the time of writing: `v0.30.3` and `v0.30.4` (the repairs for the
-second pair of reviews). The release check on v0.30.3's commit failed on one test of the file
-lock; the cause was found (a lock inherited through a file descriptor by a child process) and
-the repair is being merged as `v0.30.5` together with the STEP import repairs.
+`v0.30.5` was tagged at 11:54 (thirty demo scripts, 1,490 tests, the sketch solver comparison),
+on a quiet machine. It contains `v0.30.3` and `v0.30.4`, which have no tags of their own:
+the release check on v0.30.3's commit had failed on one test of the file lock, whose cause
+(a lock inherited through a file descriptor by a child process) v0.30.5 repairs.
+
+**At 11:34 the Codex account reached its usage limit** ("try again at Dec 8th, 2026 8:45 PM")
+and every Codex engineer stopped. Their unfinished work was committed on their own branches
+as commits whose message begins "WIP": `bh3refs`, `bh3ends`, `bh3rib`, `bh3ui`; `bh3measure`,
+`bh3sketch` and `fixload` were clean. Three Claude engineers (Opus) took over the most
+important repairs: Measure between hole axes (finished and merged at 11:52, see
+`reports/bh3measure-handback.md`), `bh3refs`, `fixwaits` and then `bh3ends`. Whether to buy
+Codex credits, go on with Claude engineers or wait is with the owner.
 
 ## The checks, and where their findings went
 

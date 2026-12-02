@@ -265,6 +265,9 @@ impl State {
                     point.geometry = Some(geometry::Geometry::Round(line, round.diameter, format!("Axis {origin}")));
                 } else {
                     point.shape = MeasureShape::face(mesh,i,|p| apply(&matrix,p)).ok_or("Pick the face again")?;
+                    if let Some(seat) = mesh.counterbore_axis(i) {
+                        point.geometry = Some(geometry::Geometry::Seat(axis(seat), seat.diameter, format!("Axis of counterbore seat {origin}")));
+                    }
                 }
             }
             Some(Part::Edge(i)) => {
