@@ -100,7 +100,7 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
     }
     let reason = if hits.1.is_some() || name.faces.len() == 1 && candidates().take(2).count() > 1 {
         format!("has split. {split_help}")
-    } else { name.gone(split_help) };
+    } else { format!("is gone. {split_help}") };
     Err(BuildError::new(format!("{label}: {} {reason}",name.description)))
 }
 
@@ -184,7 +184,7 @@ impl Mesh {
         else { self.face_index(name, label, help) }
     }
 
-    fn face_index(&self, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
+    pub(crate) fn face_index(&self, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
         index(self.face_names.iter().enumerate().filter_map(|(i, p)| Some((i, p.as_ref()?))), name, label, help)
     }
 
@@ -492,7 +492,7 @@ impl Bindings {
                 let mesh = build(stock, target)?.ok_or_else(|| {
                     let reason = match end {
                         crate::ExtrusionLimit::Face(name) if name.faces.iter().any(|face| !stock.has_origin(face)) =>
-                            format!("{} is gone.", name.description),
+                            format!("{} is gone. Pick a flat face and set End to Up to Face again.", name.description),
                         crate::ExtrusionLimit::Face(name) => format!("Could not verify {} on the input.", name.description),
                         crate::ExtrusionLimit::Next => "Up to Next needs an exact input.".into(),
                         _ => "Could not find the stock's bounds for Through All.".into(),
@@ -517,7 +517,7 @@ impl Bindings {
                 let mut lookup = |name: &PickName, feature: &str| -> Result<_, BuildError> {
                     build(solid, ResolveInput::Exact)?.ok_or_else(|| {
                         let reason = if name.faces.iter().any(|face| !solid.has_origin(face)) {
-                            format!("{} is gone.", name.description)
+                            format!("{} is gone. Recreate the {feature} with another pick.", name.description)
                         } else { format!("Could not verify {} on the {feature} input.", name.description) };
                         BuildError::new(reason)
                     })
@@ -626,7 +626,7 @@ impl Bindings {
                 if let Some(name) = tag.picks.iter().flatten().next() {
                     if name.faces.iter().any(|f| !source.has_origin(f)) {
                         return Err(BuildError::new(format!(
-                            "{}: {} is gone.",
+                            "{}: {} is gone. Pick a replacement on the input, then press Use Pick.",
                             tag.label, name.description
                         )));
                     }

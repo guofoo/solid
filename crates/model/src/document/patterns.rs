@@ -189,7 +189,7 @@ impl Kind {
         self.repeated_by(input, source, name, None)
     }
 
-    pub(super) fn repeated_by(&self, input: &Item, source: Solid, name: Option<PickName>, owner: Option<u64>) -> Option<Solid> {
+    pub fn repeated_by(&self, input: &Item, source: Solid, name: Option<PickName>, owner: Option<u64>) -> Option<Solid> {
         let whole_body = self.whole_body()?;
         if !whole_body && input.suppressed { return Some(input.place(source)); }
         let operation = match *self {

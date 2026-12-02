@@ -292,7 +292,7 @@ find_view
 click $(top_xy -7 10 8)
 press "Sketch on Face"
 find_view
-rc ui find q='role=static_text text="Top (XZ)"' | grep -q 'Top (XZ)' || fail "sketch plane is not the plate top"
+rc ui find q='role=static_text text="Sketch on the top of Plate stock"' | grep -q 'Sketch on the top of Plate stock' || fail "sketch plane is not the plate top"
 park
 frame hole-rim
 press Circle

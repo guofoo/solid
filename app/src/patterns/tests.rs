@@ -26,7 +26,7 @@ fn create(s: &mut State, tool: PatternTool) -> (ItemId, String) {
             Progress::Build(next) => job = next,
             Progress::Status(message) => {
                 let [id] = s.selection[..] else { panic!("expected one selected feature") };
-                assert_eq!(s.doc.solid_of(id), Some(preview));
+                assert_eq!(s.doc.tagged_solid_of(id), Some(preview));
                 return (id, message);
             }
         }
@@ -1222,4 +1222,22 @@ fn mirroring_the_rolled_stock_on_a_construction_plane_uses_its_surviving_body() 
     let rebuilt = s.doc.build_history(upper, &mut engine, &|| false).unwrap();
     assert_eq!(rebuilt.omitted, [finish].into());
     assert!((rebuilt.rows[&mirrored].mesh.as_ref().unwrap().volume - 48000.).abs() < 1e-6);
+}
+
+#[test]
+fn the_first_published_pattern_can_name_a_copy_before_another_build_arrives() {
+    let mut s=State::default();
+    let seed=s.doc.add(ShapeKind::Box);
+    s.selection=vec![seed];
+    let mut engine=MeshEngine::new();
+    let job=s.pattern_job(PatternTool::Linear).unwrap();
+    let Progress::Build(job)=s.advance_pattern(evaluate(&mut engine,job)).unwrap() else {panic!("expected the row")};
+    let Progress::Status(_)=s.advance_pattern(evaluate(&mut engine,job)).unwrap() else {panic!("expected a published mesh")};
+    let row=s.selection[0];
+    let body=&s.bodies[&row].mesh;
+    let copy=body.edge_info.iter().position(|e|e.middle[0]>60.).unwrap();
+    let name=body.edge_name(copy).expect("the command must publish the copy's own name");
+    let rebuilt=engine.build(&s.doc.tagged_solid_of(row).unwrap()).unwrap();
+    assert_eq!(rebuilt.named_edge_index(&name).unwrap(),rebuilt.edge_at(body.edge_info[copy].middle).unwrap() as usize);
+    assert!(engine.build(&s.doc.tagged_solid_of(seed).unwrap()).unwrap().named_edge_index(&name).is_err());
 }

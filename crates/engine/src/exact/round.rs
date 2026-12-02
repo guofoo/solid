@@ -78,7 +78,7 @@ impl Round {
                 _ => "wall",
             };
             let face=crate::SurfaceName {item:tag.item,role:role.into(),curve:None,parents:vec![]};
-            let mut name=crate::PickName::new(vec![face],format!("the {role} of {}",tag.label));
+            let mut name=crate::PickName::new(vec![face],String::new());
             name.curve_labels.push(None);
             (f.id,name)
         }).collect()

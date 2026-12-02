@@ -132,6 +132,21 @@ impl Exact {
         };
         if !named_faces.is_empty() { mesh.item_frames = solid.item_frames(); }
         mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
+        let up = solid.display_up();
+        let owners: HashMap<_,_> = origins.tags.iter().map(|t| (t.item,&t.label)).collect();
+        let mut vertical = HashMap::new();
+        for face in &properties.faces {
+            if let Some(normal) = face.normal {
+                for n in named_faces.get(&face.id).into_iter().chain(face_origins.get(&face.id).into_iter().flatten()) {
+                    vertical.insert(n.faces[0].clone(), crate::display::dot(up,normal));
+                }
+            }
+        }
+        let explain = |name: &mut crate::PickName| {
+            if let Some(words) = name.words(|f,curve| Some(crate::FaceWords::new(
+                f, (*owners.get(&f.item)?).clone(), curve.map(str::to_owned), vertical.get(f).copied()
+            ))) { name.description = words; }
+        };
         let mut ids = HashMap::new();
         for face in properties.faces {
             mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
@@ -310,6 +325,8 @@ impl Exact {
                 n.ends = vec![border.into_iter().collect()];
             }
         }
+        for name in mesh.face_names.iter_mut().chain(&mut mesh.edge_names).flatten() { explain(name); }
+        for edge in &mut mesh.part_edges { explain(&mut edge.name); }
         mesh.volume = volume;
         mesh.area = area;
         mesh.centre = centre;

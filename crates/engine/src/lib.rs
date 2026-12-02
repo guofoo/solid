@@ -16,6 +16,8 @@ mod exact;
 pub use exact::import::{import_step, EmbeddedStep, ImportedBody, StepImport};
 pub use exact::step::{StepError, StepFile};
 mod names;
+mod pick_words;
+pub use pick_words::FaceWords;
 mod approximation;
 mod bindings;
 mod extrusion_end;

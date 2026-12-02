@@ -332,6 +332,8 @@ impl State {
         };
         let mut tag = if repair { solid_engine::NodeTag::new(body, &self.doc.item(body).unwrap().name) }
             else { self.doc.new_feature_tag(label) };
+        let [x,y,z,_] = super::features::world_matrix(&self.doc, body)[1];
+        tag.set_display_up([x,y,z]);
         tag.capture = !self.picks.is_empty();
         if matches!(tool, Finish::Fillet | Finish::Chamfer) {
             let matrix = self.doc.item(picked).filter(|_| repair && picked != body)

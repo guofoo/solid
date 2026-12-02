@@ -619,7 +619,10 @@ pub(super) fn lower(
                 },
                 &[source],
             )?;
-            if let Some(owner) = owner { origins.instance(graph,image,owner,1,worker); }
+            if let Some(owner) = owner {
+                origins.copy_counts.insert(owner,2);
+                origins.instance(graph,image,owner,1,worker);
+            }
             Ok(image)
         }
         Solid::Pattern {
@@ -632,6 +635,7 @@ pub(super) fn lower(
             // survivor they selected; an unqualified pick must not bind to either.
             let mut base = source;
             if let Some(owner) = owner {
+                origins.copy_counts.insert(owner,count);
                 base = node(graph, Op::Place { at:[0.;3],rotate:[0.;3],scale:[1.;3] }, &[source])?;
                 origins.instance(graph,base,owner,0,worker);
             }

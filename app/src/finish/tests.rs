@@ -1772,3 +1772,40 @@ fn a_size_edit_without_a_resolved_face_never_anchors_the_stored_click() {
     assert!(state.doc.undo());
     assert_eq!(state.doc.to_json(), original);
 }
+
+#[test]
+fn a_sketch_on_the_underside_names_the_actual_face_and_a_free_sketch_keeps_its_grid() {
+    let mut state=State::default();
+    let stock=state.doc.add(ShapeKind::Cylinder);
+    let mesh=MeshEngine::new().build(&state.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let bottom=mesh.face_info.iter().position(|f|f.normal == Some([0.,-1.,0.])).unwrap();
+    state.selection=vec![stock];
+    state.accept_body(stock,Ok(mesh.clone()));
+    pick_face(&mut state,stock,bottom,mesh.face_info[bottom].middle);
+    state.sketch_on_face().unwrap();
+    assert_eq!(state.size_heading(state.doc.item(state.selection[0]).unwrap()), "Sketch on the bottom of Cylinder 1");
+    let free=state.doc.add_sketch(solid_engine::Plane::Xz);
+    assert_eq!(state.size_heading(state.doc.item(free).unwrap()),"Top (XZ)");
+}
+
+#[test]
+fn a_sketch_on_a_turned_copy_uses_the_orientation_of_the_picked_cap() {
+    use solid_model::{Axis, PatternKind};
+    let mut state = State::default();
+    let seed = state.doc.add(ShapeKind::Box);
+    state.doc.set_position(seed, [60.,0.,0.]);
+    let row = state.doc.pattern(seed, PatternKind::Circular {
+        axis: Axis::Z, center: [0.;3], angle: 90., count: 2,
+    }).unwrap();
+    let mesh = MeshEngine::new().build(&state.doc.tagged_solid_of(row).unwrap()).unwrap();
+    let end = mesh.face_names.iter().enumerate().find_map(|(i,n)| {
+        let n = n.as_ref()?;
+        (n.faces[0].role == "top" && mesh.face_info[i].normal?[1].abs() < 0.001).then_some(i)
+    }).unwrap();
+    assert_eq!(mesh.face_description(end),Some("the end of Box 1"));
+    state.selection = vec![row];
+    state.accept_body(row, Ok(mesh.clone()));
+    pick_face(&mut state,row,end,mesh.face_info[end].middle);
+    state.sketch_on_face().unwrap();
+    assert_eq!(state.size_heading(state.doc.item(state.selection[0]).unwrap()), "Sketch on the end of Box 1");
+}

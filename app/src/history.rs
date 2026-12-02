@@ -94,7 +94,7 @@ impl State {
         let failed = match failed_items.as_slice() {
             [] => String::new(),
             [one] if matches!(one.kind, solid_model::Kind::Hole { .. })
-                && history.rows[&one.id].reason.as_deref().is_some_and(|r| r.ends_with(" is gone.")) =>
+                && history.rows[&one.id].reason.as_deref().is_some_and(|r| r.contains(" is gone.")) =>
                 format!("{} lost its face and failed", one.name),
             [one] => format!("{} failed", one.name),
             [one, two] => format!("{} and {} failed", one.name, two.name),

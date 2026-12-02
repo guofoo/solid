@@ -408,42 +408,54 @@ impl Document {
         self.change(id, |i| i.pick_names = names);
     }
 
-    fn describe_pick(&self, pick: &mut solid_engine::PickName) {
-        let words = pick.faces.iter().enumerate().map(|(i,f)| {
-            let owner=self.item(f.item);
+    pub fn pick_description(&self, pick: &solid_engine::PickName) -> String {
+        self.pick_words(pick, None)
+    }
+
+    /// Describe this face in the plane the person sees. A copied or cut surface can
+    /// have a different outward normal than its generating sketch.
+    pub fn pick_description_on_face(&self, pick: &solid_engine::PickName, normal: solid_engine::P3) -> String {
+        self.pick_words(pick, Some(normal[1]))
+    }
+
+    fn pick_words(&self, pick: &solid_engine::PickName, face_up: Option<f64>) -> String {
+        pick.words(|face,saved_curve| {
+            let owner = self.item(face.item);
             let label = match owner {
-                Some(i) => i.name.clone(),
-                None => format!("{} (removed)",pick.removed_owners.get(&f.item)?),
+                Some(item) => item.name.clone(),
+                None => format!("{} (removed)",pick.removed_owners.get(&face.item)?),
             };
-            let mut text=format!("the {} of {}", f.role, label);
-            if let Some(curve)=f.curve {
-                let label=match owner.map(|i| &i.kind) {
-                    Some(Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Sweep {profile:sketch,..}) =>
-                        self.item(*sketch).and_then(Item::sketch).and_then(|s| s.curve_name(curve)),
+            let curve = face.curve.map(|id| {
+                let sketch = match owner.map(|i| &i.kind) {
+                    Some(Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Sweep {profile:sketch,..}) => self.item(*sketch).and_then(Item::sketch),
                     _ => None,
-                }.or_else(||pick.curve_labels.get(i)?.clone()).unwrap_or_else(||format!("Curve {curve}"));
-                text.push_str(&format!(" along {label}"));
-            }
-            Some(text)
-        }).collect::<Option<Vec<_>>>();
-        if pick.corner_first().is_some() {
-            if let Some(mut words)=words {
-                for face in pick.ends.iter().flatten() {
-                    let mut alone=solid_engine::PickName::new(vec![face.clone()],format!("the {}",face.role));
-                    alone.removed_owners.clone_from(&pick.removed_owners);
-                    self.describe_pick(&mut alone);
-                    words.push(alone.description);
-                }
-                pick.description=format!("the corner where {} meet",words.join(", "));
-            }
-            return;
-        }
-        match words.as_deref() {
-            Some([a]) => pick.description.clone_from(a),
-            Some([a,b]) => pick.description=format!("the edge between {a} and {b}"),
-            None if !pick.description.ends_with(" (owner removed)") => pick.description.push_str(" (owner removed)"),
-            _ => {}
-        }
+                };
+                sketch.and_then(|s|s.curve_name(id)).or_else(||saved_curve.map(str::to_owned))
+                    .unwrap_or_else(||format!("Curve {id}"))
+            });
+            let up = face_up.or_else(|| {
+                let item = owner?;
+                let sign = match face.role.as_str() { "top"=>1., "bottom"=>-1., _=>return None };
+                let (id,axis) = match &item.kind {
+                    Kind::Extrude {sketch,height,..} => {
+                        let plane = self.item(*sketch)?.sketch()?.plane;
+                        (*sketch,solid_engine::plane_axes(plane).2.map(|v|v*height.signum()))
+                    }
+                    Kind::Shape(_) => (item.id,[0.,1.,0.]),
+                    _ => return None,
+                };
+                let [x,y,z,_] = solid_engine::placement_matrix([0.;3],self.world_pose(id).1)[1];
+                Some(sign*(x*axis[0]+y*axis[1]+z*axis[2]))
+            });
+            Some(solid_engine::FaceWords::new(face,label,curve,up))
+        }).unwrap_or_else(|| {
+            if pick.description.ends_with(" (owner removed)") { pick.description.clone() }
+            else { format!("{} (owner removed)",pick.description) }
+        })
+    }
+
+    fn describe_pick(&self, pick: &mut solid_engine::PickName) {
+        pick.description = self.pick_description(pick);
     }
 
     fn remember_removed_names(&mut self, removed: &HashSet<ItemId>) {
@@ -482,8 +494,28 @@ impl Document {
             }
         }
         let tagged = order.iter().any(|i| !i.pick_names.is_empty()) || (request_tags && order.len() <= 64);
+        let mut frames = HashMap::new();
+        if tagged {
+            let matrix = solid_engine::placement_matrix([0.;3],self.world_pose(id).1);
+            frames.insert(id, [matrix[1][0],matrix[1][1],matrix[1][2]]);
+            for parent in &order {
+                let up = frames[&parent.id];
+                for child in parent.input_ids().filter_map(|id| self.item(*id)) {
+                    let local = if child.rotation == [0.;3] { up } else {
+                        let m = solid_engine::placement_matrix([0.;3],child.rotation);
+                        std::array::from_fn(|j| (0..3).map(|i| up[i]*m[i][j]).sum())
+                    };
+                    frames.insert(child.id,local);
+                }
+            }
+        }
         let mut built = HashMap::new();
         for item in order.into_iter().rev() {
+            let tag_for = || {
+                let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
+                tag.set_display_up(frames[&item.id]);
+                tag
+            };
             let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));
             let solid = match &item.kind {
                 Kind::Imported(source) => Some(Solid::Embedded(source.clone())),
@@ -522,7 +554,7 @@ impl Document {
                         } else {
                             item.kind.repeated_by(input, source, name, tagged.then_some(item.id))?
                         };
-                        let solid = if tagged {solid.tagged(solid_engine::NodeTag::new(item.id,&item.name))} else {solid};
+                        let solid = if tagged {solid.tagged(tag_for())} else {solid};
                         built.insert(item.id, solid);
                         continue;
                     }
@@ -572,7 +604,7 @@ impl Document {
                 _ => solid,
             };
             let solid = if tagged && !(item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id))) {
-                let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
+                let mut tag = tag_for();
                 if !matches!(item.kind, Kind::Combine { .. }) {
                     tag.picks.clone_from(&item.pick_names);
                     for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }

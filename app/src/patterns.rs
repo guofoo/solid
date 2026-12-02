@@ -73,31 +73,26 @@ impl Creation {
         }
     }
 
-    fn preview(&self, source: Solid, item: &Item) -> Solid {
+    fn preview(&self, source: Solid, item: &Item, mut tag: solid_engine::NodeTag) -> Solid {
         let whole_body = item.kind.default_whole_pattern();
-        let kind = match *self {
+        let (kind, pick) = match *self {
             Self::OnPlane(_) => unreachable!("the document applies the reference plane"),
-            Self::OnFace(ref name) => {
-                return Kind::Mirror { source: item.id, whole_body, plane: MIRROR_PLANE, offset: 0., keep: true }
-                    .repeated_solid_on_edge(item, source, Some(name.clone())).unwrap();
-            }
-            Self::AboutPick(ref name) => {
-                return Kind::Pattern { source: item.id, whole_body,
-                    pattern: PatternKind::CircularPick { angle: SWEEP, count: CIRCULAR_COUNT } }
-                    .repeated_solid_on_edge(item, source, Some(name.clone())).unwrap();
-            }
-            Self::LinearEdge { spacing, ref name } => {
-                return Kind::Pattern { source: item.id, whole_body,
-                    pattern: PatternKind::LinearEdge { spacing, count: LINEAR_COUNT } }
-                    .repeated_solid_on_edge(item, source, Some(name.clone())).unwrap();
-            }
-            Self::Linear { axis, spacing } => Kind::Pattern { source: item.id, whole_body,
-                pattern: PatternKind::Linear { axis, spacing, count: LINEAR_COUNT } },
-            Self::Circular { .. } => Kind::Pattern { source: item.id, whole_body,
-                pattern: PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: SWEEP, count: CIRCULAR_COUNT } },
-            Self::Mirror { whole_body } => Kind::Mirror { source: item.id, whole_body, plane: MIRROR_PLANE, offset: 0., keep: true },
+            Self::OnFace(ref name) => (Kind::Mirror {
+                source: item.id, whole_body, plane: MIRROR_PLANE, offset: 0., keep: true,
+            }, Some(name)),
+            Self::AboutPick(ref name) => (Kind::Pattern { source: item.id, whole_body,
+                pattern: PatternKind::CircularPick { angle: SWEEP, count: CIRCULAR_COUNT } }, Some(name)),
+            Self::LinearEdge { spacing, ref name } => (Kind::Pattern { source: item.id, whole_body,
+                pattern: PatternKind::LinearEdge { spacing, count: LINEAR_COUNT } }, Some(name)),
+            Self::Linear { axis, spacing } => (Kind::Pattern { source: item.id, whole_body,
+                pattern: PatternKind::Linear { axis, spacing, count: LINEAR_COUNT } }, None),
+            Self::Circular { .. } => (Kind::Pattern { source: item.id, whole_body,
+                pattern: PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: SWEEP, count: CIRCULAR_COUNT } }, None),
+            Self::Mirror { whole_body } => (Kind::Mirror { source: item.id, whole_body, plane: MIRROR_PLANE, offset: 0., keep: true }, None),
         };
-        kind.repeated_solid(item, source).expect("pattern or mirror of a built body")
+        tag.set_display_up([0.,1.,0.]);
+        kind.repeated_by(item, source, pick.cloned(), Some(tag.item))
+            .expect("pattern or mirror of a built body").tagged(tag)
     }
 
     fn insert(&self, doc: &mut Document, body: ItemId) -> Option<ItemId> {
@@ -213,6 +208,7 @@ impl State {
                     let displayed = edge.displayed.clone();
                     let saved = edge.creation.clone();
                     let item = hole.into_owned();
+                    let tag = self.doc.new_feature_tag(tool.label());
                     let (id, seed) = job.bodies.into_iter().next().unwrap();
                     self.modifier_worker.get_or_insert_with(build_worker).submit_task(move |engine, stop| {
                         let result = (|| {
@@ -253,7 +249,7 @@ impl State {
                                 (PatternTool::Circular, _) => return Err(bad("Pick a straight edge or a cylindrical face for the pattern axis.")),
                                 _ => return Err(bad("Pick a straight edge for the pattern direction.")),
                             };
-                            let recipe = creation.preview(seed, &item);
+                            let recipe = creation.preview(seed, &item, tag);
                             let _ = saved.set(creation);
                             engine.build_cancellable(&recipe, stop)
                         })();
@@ -347,11 +343,12 @@ impl State {
         if self.part_owners.contains(&body) && !self.picks.iter().any(|p| p.body == body) {
             return Err("The picked part is no longer available. Pick again or select the body.".into());
         }
-        let source = self.displayed_solid(body, false).ok_or_else(need)?;
+        let immediate_mirror = matches!(tool, PatternTool::Mirror) && !item.kind.repeatable();
+        let source = self.displayed_solid(body, immediate_mirror).ok_or_else(need)?;
         let (stage, solid) = match tool {
             PatternTool::Mirror if !item.kind.repeatable() => {
                 let creation = Creation::Mirror { whole_body: true };
-                let solid = creation.preview(source, &item);
+                let solid = creation.preview(source, &item, self.doc.new_feature_tag(tool.label()));
                 (Stage::Feature(creation, None), solid)
             }
             tool => {
@@ -428,7 +425,7 @@ impl State {
                     };
                     Creation::Linear { axis: [Axis::X,Axis::Y,Axis::Z][axis],spacing }
                 } else { Creation::from_source(tool, &item, &mesh) };
-                let solid = creation.preview(self.displayed_solid(body, false)?, &item);
+                let solid = creation.preview(self.displayed_solid(body, true)?, &item, self.doc.new_feature_tag(tool.label()));
                 let feature_mode = match creation { Creation::Mirror { whole_body } => !whole_body, _ => !item.kind.default_whole_pattern() };
                 let fallback = feature_mode.then_some(mesh);
                 Progress::Build(self.stage_pattern(body, Stage::Feature(creation, fallback), solid))

@@ -72,7 +72,11 @@ fn cutting_away_either_instance_loses_its_own_face_edge_and_mirror_plane() {
             );
             let swapped = remove(twins.clone(), start);
             let after = engine.build(&swapped).unwrap();
-            assert!(after.resolve_sketch_plane(&support, &grid, plane).unwrap_err().message.contains("Pick a flat face"));
+            assert!(after
+                .resolve_sketch_plane(&support, &grid, plane)
+                .unwrap_err()
+                .message
+                .contains("Pick a flat face"));
             assert!(
                 after.named_face_index(&face).is_err(),
                 "removed face found on the other cube: {face:?}"
@@ -138,5 +142,207 @@ fn a_feature_pattern_gives_each_hole_its_own_wall_rims_and_blind_floor() {
                 );
             }
         }
+    }
+}
+
+#[test]
+fn all_coincident_copies_share_the_original_wall_but_no_single_survivor_can_answer_for_it() {
+    let mut engine = MeshEngine::new();
+    let original = engine.build(&cube()).unwrap();
+    let f = original.face_at([0., 10., 0.], [0., 1., 0.]).unwrap() as usize;
+    let (name, grid, plane) = original.sketch_support(f).unwrap();
+    let mirror = |offset| {
+        Solid::Mirror {
+            solid: Box::new(cube()),
+            plane: Plane3::Yz,
+            offset,
+            keep: true,
+        }
+        .tagged(NodeTag::new(6, "Mirror"))
+    };
+    let coincident = engine.build(&mirror(0.)).unwrap();
+    assert!(coincident.named_face_index(&name).is_ok());
+    assert!(coincident.resolve_sketch_plane(&name, &grid, plane).is_ok());
+    let disjoint = engine.build(&mirror(25.)).unwrap();
+    assert!(disjoint.named_face_index(&name).is_err());
+    for x in [0., 50.] {
+        let single = engine.build(&remove(mirror(25.), x)).unwrap();
+        assert!(single.resolve_sketch_plane(&name, &grid, plane).is_err());
+    }
+}
+
+#[test]
+fn each_feature_refuses_a_reference_when_only_the_other_instance_survives() {
+    use solid_engine::{
+        Curve, ExtrusionLimit, FacePick, OnFace, Outline, Plane, Profile, ReferenceSketch,
+        SketchGeometry, SketchPlaneUse, SketchSource,
+    };
+    use std::sync::Arc;
+    let mut engine = MeshEngine::new();
+    let twins = Solid::Pattern {
+        solid: Box::new(cube()),
+        step: PatternStep::Linear([50., 0., 0.]),
+        count: 2,
+    }
+    .tagged(NodeTag::new(6, "Row"));
+    let first = remove(twins.clone(), 50.);
+    let second = remove(twins, 0.);
+    let mesh = engine.build(&first).unwrap();
+    let at = FacePick {
+        point: [10., 0., 0.],
+        normal: [1., 0., 0.],
+    };
+    let f = mesh.face_at(at.point, at.normal).unwrap() as usize;
+    let (face, grid, plane) = mesh.sketch_support(f).unwrap();
+    let frame = mesh.resolve_sketch_plane(&face, &grid, plane).unwrap();
+    let hit = [10., 10., 0.];
+    let edge = mesh
+        .edge_name_at(mesh.edge_at(hit).unwrap() as usize, hit)
+        .unwrap();
+
+    let check = |engine: &mut MeshEngine, recipe: Solid, help: &str| {
+        let error = engine
+            .build(&recipe)
+            .expect_err("the first cube is gone")
+            .message;
+        assert!(
+            error.contains("gone") && error.to_lowercase().contains(help),
+            "{error}"
+        );
+    };
+    let source = || Box::new(second.clone());
+    for (feature, name) in [
+        (
+            Solid::Fillet {
+                solid: source(),
+                edges: vec![hit],
+                radius: 1.,
+            },
+            &edge,
+        ),
+        (
+            Solid::Chamfer {
+                solid: source(),
+                edges: vec![hit],
+                size: 1.,
+            },
+            &edge,
+        ),
+        (
+            Solid::Hole {
+                solid: source(),
+                diameter: 2.,
+                depth: None,
+                at,
+            },
+            &face,
+        ),
+        (
+            Solid::Shell {
+                solid: source(),
+                thickness: 1.,
+                open: vec![at],
+            },
+            &face,
+        ),
+    ] {
+        let mut tag = NodeTag::new(9, "Finish");
+        tag.picks = vec![Some(name.clone())];
+        check(&mut engine, feature.tagged(tag), "pick");
+    }
+    for operation in [
+        RepeatOperation::AlongEdge {
+            name: Box::new(edge.clone()),
+            spacing: 30.,
+            count: 2,
+        },
+        RepeatOperation::AboutPick {
+            name: Box::new(edge.clone()),
+            angle: 180.,
+            count: 2,
+        },
+    ] {
+        let repeat = Repeat {
+            operation,
+            position: [0.; 3],
+            rotation: [0.; 3],
+            whole_body: true,
+        };
+        check(
+            &mut engine,
+            repeat.solid(second.clone()).unwrap(),
+            "another",
+        );
+    }
+    let tool = Solid::Extrude {
+        profile: Profile {
+            outlines: vec![Outline::Circle {
+                center: [0.; 2],
+                radius: 1.,
+            }],
+        },
+        plane: Plane::Yz,
+        height: 10.,
+        both: false,
+    };
+    check(
+        &mut engine,
+        Solid::ExtrudeUntil {
+            stock: source(),
+            tool: Box::new(tool),
+            mode: BoolMode::Difference,
+            end: ExtrusionLimit::Face(Box::new(face.clone())),
+        },
+        "pick",
+    );
+    let reference_plane = OnFace {
+        source: SketchSource::new(1, 8, Arc::new(second.clone())),
+        name: face.clone(),
+        grid,
+        plane,
+        source_placement: ([0.; 3], [0.; 3]),
+        id: 10,
+        sketch: "Plane 1".into(),
+        references: None,
+        usage: SketchPlaneUse::Reference {
+            offset: 3.,
+            other: None,
+            local: ([0.; 3], [0.; 3]),
+            usage: Box::new(SketchPlaneUse::Draw),
+        },
+    };
+    check(
+        &mut engine,
+        Solid::OnFace(Box::new(reference_plane)),
+        "pick",
+    );
+    let old_edges = mesh.project_edges(&face, frame).unwrap();
+    let after = engine.build(&second).unwrap();
+    let new_edges = after.project_edges(&face, frame).unwrap();
+    let projected = old_edges
+        .iter()
+        .find(|e| e.name.faces == edge.faces)
+        .unwrap();
+    for name in [projected.name.clone(), projected.corner(true).unwrap().name] {
+        let sketch = ReferenceSketch {
+            geometry: SketchGeometry {
+                points: vec![(1, [0., 0.]), (2, [0., 1.])],
+                curves: vec![(1, Curve::Line { a: 1, b: 2 })],
+                constraints: vec![],
+            },
+            curves: vec![(1, Some(1), name)],
+            outlines: vec![],
+            dimensions: vec![],
+            axis: None,
+            path: None,
+        };
+        sketch
+            .evaluate(&old_edges)
+            .expect("the original cube supplies this reference");
+        let message = sketch.evaluate(&new_edges).unwrap_err().message;
+        assert!(
+            message.contains("gone") && message.contains("replace or release"),
+            "{message}"
+        );
     }
 }

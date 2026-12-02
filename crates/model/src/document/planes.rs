@@ -250,7 +250,7 @@ impl Document {
                 .ok_or_else(|| format!("{} needs a named face.", item.name))?;
             self.describe_pick(&mut name);
             if !self.item(spec.target).is_some_and(Item::is_body) {
-                return Err(format!("{}: {} is gone.", item.name, name.description));
+                return Err(format!("{}: {} is gone. Pick a flat face and press Use Pick.", item.name, name.description));
             }
             let source = self
                 .attachment_source(spec.target, sources)
@@ -302,8 +302,10 @@ impl Document {
         let mut input = self.item(body)?.clone();
         (input.position, input.rotation) = self.world_pose(body);
         let solid = self.recipe_using(body, true, &mut sources)?;
-        let usage = Self::mirror_plane_use(&input, input.kind.default_whole_pattern(), solid, 0., true, None);
-        self.on_reference_plane(plane, IDENTITY, usage, &mut sources)
+        let mut tag = self.new_feature_tag("Mirror");
+        tag.set_display_up([0.,1.,0.]);
+        let usage = Self::mirror_plane_use(&input, input.kind.default_whole_pattern(), solid, 0., true, Some(tag.item));
+        Some(self.on_reference_plane(plane, IDENTITY, usage, &mut sources)?.tagged(tag))
     }
 
     pub fn check_mirror_plane(&self, body: ItemId, plane: ItemId) -> Result<(), String> {
