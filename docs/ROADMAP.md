@@ -3,9 +3,10 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.25 and v0.27 are done and tagged. In work: v0.26 and v0.28;
-v0.25.1, which makes a large sketch keep up; repairs from the code audit; and the fix round
-for two independent reviews of the day's versions, which confirmed 34 faults.**
+**Status (2026-12-02): v0.1 to v0.25 and v0.27 are done and tagged (v0.27 at the gate). In
+work: v0.26, v0.28, v0.29 and v0.30; v0.25.1, which makes a large sketch keep up; and the fix
+round for two independent reviews of the day's versions, which confirmed 34 faults. The code
+audit's first and second repairs are in (v0.23.1).**
 
 ## How this roadmap works
 
@@ -446,6 +447,32 @@ Every tester has remarked on it and none was stopped by it.
 
 - The features of a part listed in the order they were made. Double-click one to see its
   dimensions in the view. A menu on the right mouse button.
+
+### v0.29 "Nothing lost"
+
+Nobody has lost work yet, and nobody has spent an afternoon in it yet.
+
+- A recovery copy of unsaved work, offered back in the window after an unclean end.
+- A list of recent files.
+
+### v0.30 "Habits"
+
+From the second by-hand session (the designer's second visit, on a build with eight of the
+day's versions): all three parts finished, every claim tried held, and the verdict still
+"not without a guide, though it is close". What was left were habits.
+
+- Dimension as a tool: press it first, then click what is to be dimensioned.
+- The origin and the two axes are part of every sketch.
+- A boss mirrored or patterned as a feature.
+- A Reverse Direction switch on an extrusion.
+
+### The fix round for the reviews of 2026-12-02
+
+Two engineers who wrote none of the day's code confirmed 34 faults in it: a crash, three
+ways to lose or corrupt a file, and a dozen wrong parts or wrong numbers given without a
+word, most of them where two versions built at the same time met. Five engineers are
+repairing them, each fault reproduced by a failing test first. Decisions N-065 to N-068 are
+the rulings.
 
 ## Later (pulled in by demand, order not fixed)
 
