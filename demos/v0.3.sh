@@ -405,7 +405,7 @@ expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, Sketch 2" tree
 press Circle
 expect_status "Circle: click the centre"
 view_click -236.4 117.5
-type_field "$SIZE_FIELD" 4
+type_field "$SIZE_FIELD" 8
 key ReturnKey
 expect_status "Added closed outline"
 expect "the sketch" "1 closed outline, area 50.265 mm2" outlines
@@ -414,11 +414,11 @@ view_click -189.1 117.5
 expect_status "Selected Circle 1. Press Delete to remove it"
 expect_field 2 "centre u" 10
 expect_field 3 "centre v" 10
-expect_field 4 radius 4
+expect_field 4 diameter 8
 frame circle
 press "Finish Sketch"
 expect_status "Sketch 2: 1 closed outline. Extrude makes a body from it"
-step "3 Sketch Top, Circle: a click at (10, 10) and Size 4"
+step "3 Sketch Top, Circle: a click at (10, 10) and Size 8"
 
 CHECK="4 extrude cut"
 press "Extrude 1"

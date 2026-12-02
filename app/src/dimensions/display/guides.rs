@@ -48,6 +48,17 @@ pub(super) fn radial(center: P2, label: P2, radius: f64) -> Vec<Segment> {
     strokes
 }
 
+pub(super) fn diameter(center: P2, label: P2, value: f64) -> Vec<Segment> {
+    let ray = sub(label, center);
+    let near = along(center, ray, value * 0.5);
+    let far = along(center, ray, -value * 0.5);
+    let mut strokes = vec![[far, label]];
+    let size = (value * 0.175).min(3.0);
+    arrow(&mut strokes, near, sub(center, near), size);
+    arrow(&mut strokes, far, ray, size);
+    strokes
+}
+
 pub(super) fn angular([a, b]: Segment, [c, d]: Segment, label: P2, directed_degrees: Option<f64>) -> Vec<Segment> {
     let u = sub(b, a);
     let v = sub(d, c);

@@ -87,6 +87,7 @@ impl Sketch {
     pub(crate) fn find_outlines(&mut self, next: &mut OutlineId) -> Result<(), String> {
         let live: BTreeSet<_> = self.curves.iter().map(|(id, _)| *id).collect();
         self.construction.retain(|id| live.contains(id));
+        self.guides.retain(|id| live.contains(id));
         let old = std::mem::take(&mut self.outlines);
         let mut caps = std::mem::take(&mut self.open_caps);
         for (id, edges) in &old {

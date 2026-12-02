@@ -137,7 +137,7 @@ with opened(file) as w:
     for x,z in spots:
         w.press('Circle')
         w.pick(None,x,z,depth=18)
-        w.field(0,4)
+        w.field(0,8)
     w.press('Finish Sketch')
     w.press('Extrude')
     w.select('Extrude 1'); w.field(1,30)
@@ -149,7 +149,7 @@ with opened(file) as w:
     for x,z in spots:
         w.press('Circle')
         w.pick(None,x,z,depth=-12)
-        w.field(0,1.5)
+        w.field(0,3)
     w.press('Finish Sketch')
     w.press('Extrude Cut')
     w.select('Extrude 2'); w.field(1,12)

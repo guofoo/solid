@@ -129,8 +129,9 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const PART_NAME_SINCE: u64 = 21;
-const VERSION: u64 = PART_NAME_SINCE;
+pub(crate) const VERSION: u64 = PART_NAME_SINCE;
+const PART_NAME_SINCE: u64 = 22;
+const SKETCH_MORE_SINCE: u64 = 21;
 const MEASURE_AND_MIRROR_SINCE: u64 = 18;
 const OUTLINES_SINCE: u64 = 17;
 const MULTI_SHELL_SINCE: u64 = 20;
@@ -155,8 +156,13 @@ impl Document {
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
+        let more = self.items().iter().filter_map(Item::sketch).any(|s| !s.guides.is_empty() || s.constraints.iter().any(|(_, c)| {
+            use solid_engine::Constraint::*;
+            matches!(c, Diameter(..) | Midpoint(..) | Symmetric(..) | TranslationX(..) | TranslationY(..) | OffsetRadius(..) | ArcContact(..))
+        }));
         let multiple_openings = self.items().iter().any(|i| matches!(&i.kind, Kind::Shell { open, .. } if open.len() > 1));
         let version = if self.items().iter().any(|i| i.part_name.is_some()) { PART_NAME_SINCE }
+            else if more { SKETCH_MORE_SINCE }
             else if multiple_openings { MULTI_SHELL_SINCE }
             else if self.items().iter().any(|i| i.reference_plane().is_some()) { planes::SINCE }
             else if self.items().iter().any(|i| i.density != 1. || match i.kind {

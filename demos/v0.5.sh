@@ -2,7 +2,7 @@
 # v0.5 "Dimensions": plays the demo script of docs/ROADMAP.md on a hidden window and checks each
 # step from what the app reports (status bar, the sketch's state line, the picked thing, the list
 # of dimensions and relations, fields, object list, measure line): a rectangle sketched on the Top
-# plane is dimensioned 60 by 40 and fixed at a corner (fully constrained); a circle gets a radius
+# plane is dimensioned 60 by 40 and fixed at a corner (fully constrained); a circle gets a diameter
 # of 5 and distances of 15 from the left and bottom sides; it is extruded 10 high; in the sketch
 # the width becomes 80 and the body follows; a second width is refused and nothing changes;
 # the height dimension is removed (one degree of freedom) and the top-right corner dragged up 10;
@@ -29,7 +29,7 @@
 # The numbers, worked out by hand (mm, mm2, mm3):
 #   Rectangle: 4 points (8 coordinates), 4 relations (H, V, H, V): 4 degrees of freedom.
 #   Width and height dimensions: 2 left; a fixed corner: 0, fully constrained.
-#   Circle: 3 more (centre u, v and radius); radius 5 and two distances of 15: 0 again.
+#   Circle: 3 more (centre u, v and diameter); diameter 10 and two distances of 15: 0 again.
 #   The circle's area: pi * 5^2 = 78.540.
 #   60 x 40 plate: 2400 - 78.540 = 2321.460 mm2; extruded 10: 24000 - 785.398 = 23214.602.
 #   Width 80: 3200 - 78.540 = 3121.460 mm2; 32000 - 785.398 = 31214.602.
@@ -439,7 +439,7 @@ V60=$(awk -v c="$V_CIRCLE" 'BEGIN { printf "%.3f", 24000 - c }')
 V80=$(awk -v c="$V_CIRCLE" 'BEGIN { printf "%.3f", 32000 - c }')
 V80x50=$(awk -v c="$V_CIRCLE" 'BEGIN { printf "%.3f", 40000 - c }')
 RELATIONS="Horizontal: Line 1, Vertical: Line 2, Horizontal: Line 3, Vertical: Line 4, Fix: Point 1"
-ROWS_FULL="$RELATIONS, Length 1 = 60 mm, Length 2 = 40 mm, Radius 1 = 5 mm, Distance Point 5 to Line 4 = 15 mm, Distance Point 5 to Line 1 = 15 mm"
+ROWS_FULL="$RELATIONS, Length 1 = 60 mm, Length 2 = 40 mm, Diameter 1 = 10 mm, Distance Point 5 to Line 4 = 15 mm, Distance Point 5 to Line 1 = 15 mm"
 ROWS_80=$(printf '%s' "$ROWS_FULL" | sed 's/Length 1 = 60 mm/Length 1 = 80 mm/')
 ROWS_NO_HEIGHT=$(printf '%s' "$ROWS_80" | sed 's/Length 2 = 40 mm, //')
 
@@ -486,17 +486,17 @@ expect_status "Point 1 is already fixed. Sketch 1 is fully constrained"
 expect_state "Fully constrained"
 step "2 Dimension on Line 1 (60) and Line 2 (40), Fix on Point 1: fully constrained"
 
-CHECK="3 a circle with a radius and two distances"
+CHECK="3 a circle with a diameter and two distances"
 press Circle
 expect_status "Circle: click the centre"
 view_click 75 -75
-type_field "$SIZE_FIELD" 5
+type_field "$SIZE_FIELD" 10
 key ReturnKey
 expect_status "Added closed outline"
 expect_state "Under-constrained: 3 degrees of freedom"
 press Pick
 view_click 100 -75
-expect_picked "Circle 1, radius 5 mm"
+expect_picked "Circle 1, diameter 10 mm"
 press Dimension
 expect_status "Dimension added. Sketch 1 has 2 degrees of freedom left"
 view_click 75 -75
@@ -515,7 +515,7 @@ expect_state "Fully constrained"
 expect_rows "$ROWS_FULL"
 expect "the sketch" "2 closed outlines, area 2321.46 mm2" outlines
 frame fully-constrained
-step "3 Circle at (15, 15) radius 5; Dimension: R5, 15 from the left side, 15 from the bottom: fully constrained"
+step "3 Circle at (15, 15) diameter 10; Dimension: Ø10, 15 from the left side, 15 from the bottom: fully constrained"
 
 CHECK="4 finish and extrude"
 press "Finish Sketch"
