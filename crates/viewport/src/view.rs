@@ -1123,7 +1123,7 @@ impl State {
                 self.last_abs = start;
                 self.drag = if shift || pan { Drag::Pan } else { Drag::Orbit };
             }
-            Drag::Pressed { body, handle, shift, pan, primary } => {
+            Drag::Pressed { body, handle, shift, pan, .. } => {
                 // Shift-drag on empty space pans; on a body or handle Shift only means "add".
                 self.last_abs = start;
                 self.drag = self.drag_from_press(start, body, handle, pan || (shift && body.is_none() && handle.is_none()));
