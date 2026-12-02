@@ -5,11 +5,13 @@ use std::sync::{Arc, atomic::{AtomicU64, Ordering}};
 use std::time::{Duration, Instant};
 
 thread_local! {
-    static HOST: RefCell<Option<Arc<AtomicU64>>> = const { RefCell::new(None) };
+    static HOST: RefCell<Option<WorkTime>> = const { RefCell::new(None) };
     static WORKER: RefCell<Option<(Arc<AtomicU64>, u64)>> = const { RefCell::new(None) };
 }
 
+#[derive(Clone)]
 pub struct WorkTime {
+    coordinator_only: std::marker::PhantomData<std::rc::Rc<()>>,
     worker_ns: Arc<AtomicU64>,
     host_start: u64,
     start: Instant,
@@ -18,7 +20,7 @@ pub struct WorkTime {
 
 impl WorkTime {
     pub fn new(allowance: Duration) -> Self {
-        Self { worker_ns: Arc::default(), host_start: thread_cpu_ns(), start: Instant::now(), allowance }
+        Self { coordinator_only: std::marker::PhantomData, worker_ns: Arc::default(), host_start: thread_cpu_ns(), start: Instant::now(), allowance }
     }
 
     /// Read only on the coordinator thread that started this recipe. The wall
@@ -28,15 +30,21 @@ impl WorkTime {
         Duration::from_nanos(ns) >= self.allowance || self.start.elapsed() >= self.allowance * 6
     }
 
+    pub fn allowance(&self) -> Duration { self.allowance }
+
     pub fn run<T>(&self, f: impl FnOnce() -> T) -> T {
-        struct Restore(Option<Arc<AtomicU64>>);
+        struct Restore(Option<WorkTime>);
         impl Drop for Restore { fn drop(&mut self) { HOST.set(self.0.take()); } }
-        let _restore = Restore(HOST.replace(Some(self.worker_ns.clone())));
+        let _restore = Restore(HOST.replace(Some(self.clone())));
         f()
     }
 }
 
-pub(crate) fn account() -> Option<Arc<AtomicU64>> { HOST.with_borrow(Clone::clone) }
+pub(crate) fn account() -> Option<Arc<AtomicU64>> { HOST.with_borrow(|h| h.as_ref().map(|time| time.worker_ns.clone())) }
+
+pub(crate) fn host_expired() -> Option<bool> {
+    HOST.with_borrow(|h| h.as_ref().map(WorkTime::expired))
+}
 
 pub(crate) fn checkpoint() {
     WORKER.with_borrow_mut(|state| {

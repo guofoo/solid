@@ -970,6 +970,46 @@ mod tests {
         }
     }
     #[test]
+    fn translated_strips_match_adaptive_quadrature_for_every_mass_moment() {
+        use crate::primitive::api_primitives::{create_box, create_cone, create_cylinder};
+        let mut k = Kernel::default();
+        let origin = Point3::new(41.0, -32.0, 17.0);
+        let bodies = [create_box(&mut k, origin, 8., 5., 3.).unwrap(),
+                      create_cylinder(&mut k, origin, 3., 8.).unwrap(),
+                      create_cone(&mut k, origin, 4., 2., 7.).unwrap()];
+        let layout = PrecisePropertyLayout::new(PPF_ALL);
+        let scale = vec![100.0; layout.num_components];
+        let mut translated = 0;
+        let mut tapered = 0;
+        for mut body in bodies {
+            for f in faces(&body).unwrap() {
+                let trims = boundary(&k, &mut body, f).unwrap();
+                let face = body.face(f).unwrap();
+                let surface = face.surface.as_ref().unwrap();
+                if !translated_in_v(&k, surface) { tapered += 1; continue; }
+                translated += 1;
+                for trim in &trims {
+                    let range = trim.natural_interval();
+                    let eval = OdeArea { kernel: &k, surface, uv_curve: trim,
+                        min_v: face.uv_domain.min().y, iso_curve_accuracy: 1e-10,
+                        y_scale: &scale, origin, face_thickness: 0.0, layout: &layout };
+                    for fraction in [0.13, 0.59, 0.84] {
+                        let t = range.min() + fraction * (range.max() - range.min());
+                        let mut adaptive = vec![0.; layout.num_components+1];
+                        let mut gauss = adaptive.clone();
+                        eval.evaluate(&k, t, &mut adaptive).unwrap();
+                        eval.evaluate_boundary(&k, t, &mut gauss, true).unwrap();
+                        for (a,g) in adaptive.iter().zip(gauss) {
+                            assert!((a-g).abs() <= 1e-9 * a.abs().max(1.), "{a} vs {g}");
+                        }
+                    }
+                }
+            }
+        }
+        assert!(translated > 6 && tapered > 0);
+    }
+
+    #[test]
     fn face_area_makes_missing_uv_trims_on_the_callers_brep() {
         // Upstream's `SmFace::ComputePreciseProperties` builds its oriented trim boundary on
         // the face itself, so the UV trims it makes stay on the B-rep.

@@ -272,7 +272,12 @@ fn exact_loop(shared: Arc<Shared>) {
                 break;
             }
             let result = refine_while_quiet(
-                |allowance| engine.refine_for(solid, preview.clone(), allowance, &|| shared.cancelled(gen)),
+                |allowance| {
+                    if allowance > crate::mesh_engine::FIRST_ALLOWANCE && std::env::var_os("SOLID_ENGINE_TRACE").is_some() {
+                        eprintln!("[solid-engine] retry revision={} body={} cpu_seconds={}", work.job.revision, id, allowance.as_secs());
+                    }
+                    engine.refine_for(solid, preview.clone(), allowance, &|| shared.cancelled(gen))
+                },
                 || {
                     if !shared.wait_until_quiet(gen) { return false; }
                     let mut state = shared.state.lock().unwrap();
@@ -329,6 +334,25 @@ fn refine_while_quiet(
 #[cfg(test)]
 mod retry_tests {
     use super::*;
+    #[test]
+    fn a_retained_preview_can_refine_on_the_second_attempt() {
+        let solid = crate::Solid::Box { size: [4., 5., 6.] };
+        let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+        let mut engine = MeshEngine::new();
+        let mut notices = 0;
+        let answer = refine_while_quiet(|allowance| {
+            if allowance == crate::mesh_engine::FIRST_ALLOWANCE {
+                Ok(crate::approximation::settled(preview.clone(), crate::approximation::TIMEOUT.into()))
+            } else {
+                engine.build(&solid)
+            }
+        }, || { notices += 1; true }).unwrap();
+        assert!(answer.exact);
+        assert_eq!(notices, 1);
+        let fallback = MeshEngine::mesh_only().build(&solid).unwrap();
+        let _ = refine_while_quiet(|_| Ok(fallback.clone()), || panic!("permanent fallback retried"));
+    }
+
     #[test]
     fn only_timeouts_retry_with_more_cpu_and_a_superseding_edit_stops_them() {
         let timeout = || Err(crate::BuildError::new("Exact geometry timed out. Try the build again."));

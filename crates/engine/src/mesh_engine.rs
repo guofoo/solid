@@ -76,8 +76,10 @@ impl MeshEngine {
     fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: &WorkTime) -> Result<Refinement,BuildError> {
         let Some(exact) = &mut self.exact else { return Ok(Refinement::Unsupported(None)); };
         check_cancelled(stop)?;
-        if self.retired_wait.as_ref().is_some_and(|waiting| waiting.load(std::sync::atomic::Ordering::Acquire)) {
-            return Ok(Refinement::TimedOut);
+        while self.retired_wait.as_ref().is_some_and(|waiting| waiting.load(std::sync::atomic::Ordering::Acquire)) {
+            if deadline.allowance() <= FIRST_ALLOWANCE || deadline.expired() { return Ok(Refinement::TimedOut); }
+            check_cancelled(stop)?;
+            std::thread::sleep(Duration::from_millis(5));
         }
         self.retired_wait = None;
         let bounded_stop = || stop() || deadline.expired();
@@ -617,6 +619,24 @@ mod tests {
         assert_eq!(reply.approximation_reason(), Some(approximation::TIMEOUT));
         let no_preview = Err(BuildError::new("Checking the named edge."));
         assert_eq!(engine.refine(&recipe, no_preview, &|| false).unwrap_err().message, timeout_error().message);
+    }
+
+    #[test]
+    fn a_retry_waits_for_the_retired_workers_cpu_slot_then_returns_exact() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let mut engine = MeshEngine::new();
+        let solid = Solid::Box { size: [2., 3., 4.] };
+        let preview = MeshEngine::mesh_only().build(&solid);
+        let waiting = Arc::new(AtomicBool::new(true));
+        engine.retired_wait = Some(waiting.clone());
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                std::thread::sleep(Duration::from_millis(30));
+                waiting.store(false, Ordering::Release);
+            });
+            let mesh = engine.refine_for(&solid, preview, FIRST_ALLOWANCE * 2, &|| false).unwrap();
+            assert!(mesh.exact, "the retry exhausted its allowance without trying the available worker");
+        });
     }
 
     #[test]

@@ -243,12 +243,12 @@ impl Engine {
         }
         let started = Instant::now();
         let cpu = crate::work_time::account();
-        let standalone_timeout = || cpu.is_none() && started.elapsed() >= Duration::from_secs(5);
+        let expired = || crate::work_time::host_expired().unwrap_or_else(|| started.elapsed() >= Duration::from_secs(5));
         {
             let mut abandoned = self.abandoned.lock().unwrap();
             if let Some(previous) = abandoned.as_ref() {
                 while matches!(previous.recv_timeout(Duration::from_millis(5)), Err(RecvTimeoutError::Timeout)) {
-                    if cancelled.is_some_and(|c| c()) || standalone_timeout() {
+                    if cancelled.is_some_and(|c| c()) || expired() {
                         return Err(BrepFailure { step: None, lost: None, message: "The previous exact operation is still stopping.".into() });
                     }
                 }
@@ -273,7 +273,7 @@ impl Engine {
                     }
                     // A loop without kernel checkpoints cannot be unwound by another thread.
                     // Stop queuing work on this worker and let the host use its fallback.
-                    if standalone_timeout() {
+                    if expired() {
                         cancel.cancel();
                         self.timed_out.store(true, Ordering::Release);
                         return Err(BrepFailure { step: None, lost: None, message: "exact worker timed out".into() });
@@ -450,6 +450,8 @@ type Meshes = HashMap<(Key, u64), (Arc<TriMesh>, Arc<Vec<u32>>, u64)>;
 
 /// A step the worker keeps.
 struct Kept {
+    /// A finish measures its volume; publication can reuse the same first moments.
+    volume_centre: Option<(f64, [f64; 3])>,
     checked: Option<ops::BodyCheck>,
     /// Shared with identity placements. Kernel work that changes a body takes a private copy.
     body: Rc<Body>,
@@ -687,7 +689,7 @@ impl Worker {
             if Rc::strong_count(&body) == 1 {
                 self.body_count += 1;
             }
-            self.bodies.insert(step.key, Kept { body, checked, used: self.clock, measure: None, entities: None, names: None });
+            self.bodies.insert(step.key, Kept { body, checked, volume_centre: None, used: self.clock, measure: None, entities: None, names: None });
             self.shared.held().insert(step.key, Held { taken: std::mem::take(&mut self.taken), measure: None });
         }
         // A tool reading the entities reads the faces' names too: built while every step's body
@@ -714,6 +716,7 @@ impl Worker {
                     return Ok(Answer::Mesh(m.0.clone()));
                 }
             }
+            Want::Volume if kept.volume_centre.is_some() => return Ok(Answer::Volume(kept.volume_centre.unwrap().0)),
             Want::Volume if kept.checked.is_some() => return Ok(Answer::Volume(kept.checked.unwrap().volume)),
             Want::FinishEdges | Want::Display | Want::Bounds | Want::Centroid | Want::Volume => {}
             Want::Measure => {
@@ -761,7 +764,7 @@ impl Worker {
             }
             Want::Display => {
                 if let Some(p) = whole_round(k, copy, &kept.body, &last.op)? { return Ok(Answer::Display(p)); }
-                let (volume, centre) = query::volume_centre(k, copy)?;
+                let (volume, centre) = match kept.volume_centre { Some(vc) => vc, None => query::volume_centre(k, copy)? };
                 makepad_csg_brep::limits::probe();
                 let bounds = match kept.checked { Some(c) => c.bounds, None => query::bounds(k, copy)? };
                 let (edges, faces) = match &kept.entities {
@@ -785,9 +788,13 @@ impl Worker {
             }
             Want::Centroid => Answer::Centroid(query::centroid(k, copy)?),
             Want::Volume => {
-                let c = ops::BodyCheck::read(k, copy)?;
-                kept.checked = Some(c);
-                Answer::Volume(c.volume)
+                // Published finishes need the centre too. Share the integral, and
+                // defer tight bounds until an actual consumer asks for them.
+                match query::volume_centre(k, copy) {
+                    Ok(vc) => { kept.volume_centre = Some(vc); Answer::Volume(vc.0) }
+                    Err(BrepError::Cancelled) => return Err(BrepError::Cancelled),
+                    Err(_) => Answer::Volume(query::volume(k, copy, 1e-9)?),
+                }
             }
             Want::Measure => {
                 if let Some(job) = &job {
@@ -933,7 +940,10 @@ impl Worker {
     fn input_check(&mut self, key: &Key, copy: &mut Body) -> Result<ops::BodyCheck, BrepError> {
         let kept = self.bodies.get_mut(key).ok_or_else(|| BrepError::Input("a step's input is missing".into()))?;
         if let Some(checked) = kept.checked { return Ok(checked); }
-        let checked = ops::BodyCheck::read(&self.kernel, copy)?;
+        let checked = match kept.volume_centre {
+            Some((volume, _)) => ops::BodyCheck { volume, bounds: query::bounds(&self.kernel, copy)? },
+            None => ops::BodyCheck::read(&self.kernel, copy)?,
+        };
         kept.checked = Some(checked);
         Ok(checked)
     }
@@ -948,7 +958,7 @@ impl Worker {
         let body = if identity_place(&step.op) {
             match step.inputs.first() {
                 Some(key) => self.bodies.get(key)
-                    .map(|kept| Rc::clone(&kept.body))
+                    .map(|kept| { *checked = kept.checked; Rc::clone(&kept.body) })
                     .ok_or_else(|| BrepError::Input("a step's input is missing".into())),
                 None => Err(BrepError::Input("needs a body".into())),
             }
