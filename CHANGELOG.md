@@ -10,6 +10,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Right-click and choose **Select Other** to pick a face or edge behind the
   first one. The list reads front to back. In Wireframe you can click a rear
   edge directly. Where two edges overlap on screen, Select Other offers both.
+- A feature hides the sketches it uses. Select a sketch row or edit the sketch
+  to see its curves again. Unused sketches stay visible.
 
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 

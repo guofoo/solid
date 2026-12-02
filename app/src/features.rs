@@ -291,8 +291,7 @@ impl State {
         if self.editor.as_ref().is_some_and(|e| e.id == id) {
             return Some(SketchLook::Active);
         }
-        let parent = self.doc.parent_of(id);
-        (parent.is_none() || self.selection.contains(&id) || parent.is_some_and(|f| self.selection.contains(&f)))
+        (self.doc.parent_of(id).is_none() || self.selection.contains(&id))
             .then_some(SketchLook::Idle)
     }
     fn root_sketch(&self, id: ItemId) -> Option<&Sketch> {
@@ -655,14 +654,30 @@ mod tests {
         let b = circle(&mut s, 10.);
         assert_eq!(s.sketch_look(a), None);
         assert_eq!(s.sketch_look(b), Some(SketchLook::Idle));
-        for id in [a, f] {
-            s.selection = vec![id];
-            assert_eq!(s.sketch_look(a), Some(SketchLook::Idle));
-        }
+        s.selection = vec![f];
+        assert_eq!(s.sketch_look(a), None, "the selected extrusion hides its absorbed profile");
+        s.headings.insert(f);
+        assert_eq!(s.sketch_look(a), None, "the part heading also hides its absorbed profile");
+        s.headings.clear();
+        s.selection = vec![a, b];
+        assert_eq!(s.sketch_look(a), Some(SketchLook::Idle));
+        assert_eq!(s.sketch_look(b), Some(SketchLook::Idle));
         s.selection = vec![a];
         s.edit_sketch();
         assert_eq!(s.sketch_look(a), Some(SketchLook::Active));
         assert_eq!(s.sketch_look(b), Some(SketchLook::Idle));
+    }
+    #[test]
+    fn undoing_and_redoing_the_feature_restores_and_hides_the_unselected_sketch() {
+        let mut s = State::default();
+        let profile = circle(&mut s, 5.);
+        s.selection.clear();
+        s.doc.extrude(profile, 10.).unwrap();
+        assert_eq!(s.sketch_look(profile), None);
+        assert!(s.doc.undo());
+        assert_eq!(s.sketch_look(profile), Some(SketchLook::Idle));
+        assert!(s.doc.redo());
+        assert_eq!(s.sketch_look(profile), None);
     }
     #[test]
     fn a_nested_sketch_plane_carries_the_rotation_and_translation_of_each_ancestor() {

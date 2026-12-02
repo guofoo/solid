@@ -321,7 +321,7 @@ fn section_properties_name_the_live_inputs_show_the_mesh_measure_and_draw_the_ow
             std::thread::yield_now();
         }
         let body = app.s.selection[0];
-        assert!(app.s.sketch_look(a).is_some() && app.s.sketch_look(b).is_some());
+        assert!(app.s.sketch_look(a).is_none() && app.s.sketch_look(b).is_none());
         app.s.doc.rename(a, "Rim");
         app.document_changed(&mut cx);
         let text = if command == Sections::Loft {
@@ -346,11 +346,15 @@ fn section_properties_name_the_live_inputs_show_the_mesh_measure_and_draw_the_ow
                 .collect::<Vec<_>>(),
             [(body, 0), (body, 1), (a, 2), (b, 2)]
         );
+        assert!(app.committed_sketches.iter().all(|piece| piece.id != a && piece.id != b));
+        app.pick_row(&mut cx, a, false, false);
         assert!(app
             .committed_sketches
             .iter()
             .any(|piece| piece.id == a && !piece.fill_indices.is_empty()));
         if command == Sections::Sweep {
+            app.pick_row(&mut cx, b, false, false);
+            assert!(app.committed_sketches.iter().all(|piece| piece.id != a));
             assert!(app.committed_sketches.iter().any(|piece| piece.id == b
                 && piece.look == solid_viewport::SketchLook::Idle
                 && !piece.lines.is_empty()

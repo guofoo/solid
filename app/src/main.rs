@@ -1550,10 +1550,8 @@ impl App {
             s.pending_extrusion = None;
             if let Some(worker) = &s.extrusion_worker { worker.cancel(); }
         }
-        let sketch_selection: Vec<_> = s.selection.iter().filter_map(|&id| s.doc.item(id))
-            .filter(|item| features::sketch(&s.doc, item.id).is_some()
-                || s.doc.inputs_of(item.id).iter().any(|input| features::sketch(&s.doc, input.id).is_some()))
-            .map(|item| item.id).collect();
+        let sketch_selection: Vec<_> = s.selection.iter().copied()
+            .filter(|&id| features::sketch(&s.doc, id).is_some()).collect();
         let sketch_changed = self.sketch_selection != sketch_selection;
         self.sketch_selection = sketch_selection;
         if self.s.root_builds.revision != previous_root_revision { self.cancel_replacements(cx); }
