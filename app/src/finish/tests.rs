@@ -1396,3 +1396,14 @@ fn a_repaired_shell_names_its_new_opening_with_the_current_document_label() {
     assert_eq!(s.finish_modifier(evaluate(job)).unwrap(),
         "Updated Shell 1. It moved from the top of Housing to the right of Housing.");
 }
+
+#[test]
+fn empty_property_and_section_fields_show_no_sample_text() {
+    let (cx, app) = crate::tests::widget_tree_without_a_window();
+    for path in [ids!(name), ids!(param0), ids!(param1), ids!(param2), ids!(param3), ids!(param4),
+        ids!(param5), ids!(pos_x), ids!(pos_y), ids!(pos_z), ids!(rot_x), ids!(rot_y), ids!(rot_z),
+        ids!(section_plane), ids!(section_offset)] {
+        assert_eq!(app.ui.text_input(&cx, path).empty_text(), "", "{path:?}");
+    }
+    assert_eq!(app.ui.text_input(&cx, ids!(sketch_size)).empty_text(), "40 20 or 12.5");
+}

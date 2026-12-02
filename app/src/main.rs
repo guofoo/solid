@@ -76,7 +76,7 @@ script_mod! {
     }
     let Caption = Label{width: 62 draw_text.color: #x4b5563}
     let PropertyNote = Label{width: Fill text: "" draw_text.color: #x6b7280}
-    let Field = TextInput{width: Fill height: Fit}
+    let Field = TextInput{width: Fill height: Fit empty_text: ""}
     let Row = View{
         width: Fill height: Fit
         flow: Right spacing: 6
@@ -224,9 +224,9 @@ script_mod! {
                         visible: false
                         spacing: 6
                         Label{text: "Section Plane"}
-                        section_plane := TextInput{width: 80}
+                        section_plane := TextInput{width: 80 empty_text: ""}
                         Label{text: "Section Offset"}
-                        section_offset := TextInput{width: 90}
+                        section_offset := TextInput{width: 90 empty_text: ""}
                         Label{text: "mm"}
                         section_flip := CheckBox{text: "Flip"}
                         section_on_face := ModeButton{text: "On Face" draw_icon.svg: crate_resource("self:resources/icons/view.section_on_face.svg")}
