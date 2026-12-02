@@ -31,6 +31,9 @@ pub struct OrbitCamera {
 
 const PITCH_LIMIT: f64 = std::f64::consts::FRAC_PI_2;
 
+// Keep far * near representable in the GPU's f32 perspective matrix.
+fn view_scale(scale: f64) -> f64 { scale.clamp(1., 1e18) }
+
 impl Default for OrbitCamera {
     fn default() -> Self {
         OrbitCamera { target: [0.0, 15.0, 0.0], yaw: 0.6, pitch: 0.45, distance: 320.0, fov_y: 32.0, parallel_depth: Some(320.0) }
@@ -80,7 +83,7 @@ impl OrbitCamera {
     /// Match the perspective magnification at the plane through `point` facing the camera.
     pub(crate) fn align_parallel_scale(&mut self, point: V3) {
         let depth = dot(sub(point, self.eye()), self.basis().2);
-        self.parallel_depth = Some(if depth > self.clip_planes().0 { depth } else { self.distance });
+        self.parallel_depth = Some(view_scale(if depth > self.clip_planes().0 { depth } else { self.distance }));
     }
 
     pub(crate) fn perspective(&self) -> bool {
@@ -91,7 +94,7 @@ impl OrbitCamera {
         if let Some(depth) = self.parallel_depth.take() {
             self.distance = depth;
         } else {
-            self.parallel_depth = Some(self.distance);
+            self.parallel_depth = Some(view_scale(self.distance));
         }
         self.perspective()
     }
@@ -145,7 +148,7 @@ impl OrbitCamera {
 
     pub fn zoom(&mut self, factor: f64) {
         let scale = self.parallel_depth.as_mut().unwrap_or(&mut self.distance);
-        *scale = (*scale * factor).clamp(1.0, 200_000.0);
+        *scale = view_scale(*scale * factor);
     }
 
     /// Keep the point at the given depth under the pointer as the model scale changes.
@@ -169,7 +172,7 @@ impl OrbitCamera {
         let half_v = self.fov_y.to_radians() * 0.5;
         let half_h = (half_v.tan() * aspect).atan();
         self.target = centre;
-        self.distance = (radius / half_v.min(half_h).sin() * 1.08).max(1.0);
+        self.distance = view_scale(radius / half_v.min(half_h).sin() * 1.08);
         if let Some(depth) = &mut self.parallel_depth {
             *depth = self.distance;
         }
@@ -338,7 +341,7 @@ mod tests {
     }
 
     #[test]
-    fn fit_can_frame_distant_additions_beyond_the_wheel_zoom_limit() {
+    fn fit_frames_distant_additions() {
         let mut cam = OrbitCamera::default();
         cam.fit([0.0; 3], [1e6, 10.0, 10.0], 1.0);
         for p in [[0.0; 3], [1e6, 10.0, 10.0]] {
@@ -346,4 +349,26 @@ mod tests {
             assert!(cam.draws_depth(depth) && xy.iter().all(|v| v.abs() <= 1.0));
         }
     }
+
+    #[test]
+    fn first_wheel_step_after_fitting_distant_parts_has_the_requested_scale_and_sign() {
+        for perspective in [false,true] {
+            for separation in [1e6, -1e6] {
+                let mut cam = OrbitCamera::default();
+                if perspective { cam.toggle_perspective(); }
+                cam.set_standard(StandardView::Front);
+                cam.fit([0.;3], [separation,10.,10.], 1.);
+                let p = [separation,0.,0.];
+                let first = cam.project(p,1.).unwrap().0[0];
+                for factor in [1.05, 1./1.05, 0.95] {
+                    let before = cam.project(p,1.).unwrap().0[0];
+                    cam.zoom_at(factor,0.,0.,600.,cam.distance);
+                    let after = cam.project(p,1.).unwrap().0[0];
+                    assert!((before/after-factor).abs() < 1e-5, "{perspective} {separation} {factor}: {before} => {after}");
+                }
+                assert!(cam.project(p,1.).unwrap().0[0].abs() > first.abs());
+            }
+        }
+    }
+
 }

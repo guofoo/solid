@@ -19,6 +19,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A hidden box's outline could show through its cover after zooming out and
   back. Parallel zoom keeps its original eye distance, and edges use a small
   depth-buffer adjustment in both views.
+- After fitting parts a kilometre apart, the first wheel step out once zoomed
+  sharply in. Fit, sketch framing and the wheel now share the same scale range.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 
