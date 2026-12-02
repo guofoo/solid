@@ -257,3 +257,33 @@ fn multiple_shell_openings_round_trip_and_require_their_file_version() {
     assert!(single_with_plane.contains(r#""version": 19"#));
     assert_eq!(Document::from_json(&single_with_plane).unwrap().to_json(), single_with_plane);
 }
+
+#[test]
+fn density_stays_with_the_stock_at_every_history_position() {
+    for delete in [false, true] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let hole = doc.hole(stock, 2., None, hit()).unwrap();
+        assert!(doc.set_density(hole, 7.85));
+        // Older files recorded the choice on the finished Hole alone.
+        let legacy = doc.to_json().replacen(r#""density": 7.85"#, r#""density": 1.0"#, 1);
+        let mut doc = Document::from_json(&legacy).unwrap();
+        assert!(!doc.is_modified());
+        roundtrip_step(&mut doc, |doc| {
+            if delete { doc.delete_features(&[hole]).unwrap(); }
+            else { assert!(doc.release(hole)); }
+        });
+        let grams = doc.volume_of(stock).unwrap() * doc.item(stock).unwrap().density / 1000.;
+        near(grams, 188.4, 0.0001);
+        assert!(doc.undo());
+        let tool = doc.add(ShapeKind::Cylinder);
+        doc.set_density(tool, 3.);
+        let cut = doc.combine(CombineMode::Cut, &[hole, tool]).unwrap();
+        let finish = doc.fillet(cut, 1., vec![]).unwrap();
+        let rolled = doc.history_input(hole).unwrap();
+        for id in [rolled, hole, cut, finish] { assert_eq!(doc.item(id).unwrap().density, 7.85); }
+        roundtrip_step(&mut doc, |doc| assert!(doc.set_density(rolled, 2.5)));
+        for id in [stock, hole, cut, finish] { assert_eq!(doc.item(id).unwrap().density, 2.5); }
+        assert_eq!(doc.item(tool).unwrap().density, 3.);
+    }
+}

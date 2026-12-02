@@ -1602,7 +1602,7 @@ fn a_dimension_value_uses_angle_or_length_units_based_on_the_dimension() {
     assert_eq!(lookup(&g.constraints, angle), Some(Constraint::Angle(a, b, 1.5708_f64.to_degrees())));
     let revision = doc.revision();
     let error = apply_field(&mut doc, id, Field::Dimension(length), "2rad");
-    assert!(error.contains("'2rad': rad is not a unit for this field"));
+    assert!(error.contains("2rad is an angle, not a length"));
     assert_eq!(doc.revision(), revision);
 }
 

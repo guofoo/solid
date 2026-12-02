@@ -518,6 +518,10 @@ const HANDLE_SIZE: f64 = 0.17;
 const HANDLE_REACH: f64 = 9.0;
 /// A press becomes a drag after this many layout points.
 const DRAG_START: f64 = 4.0;
+// Coplanar outlines precede their face by a few depth-buffer rounding units.
+// Changing the world-space distance to the eye would expose covered edges.
+const OUTLINE_DEPTH: f32 = 1.0 - 2.0 * f32::EPSILON;
+
 const MOVE_SNAP: f64 = 1.0;
 const ROTATE_SNAP: f64 = 5.0;
 
@@ -706,8 +710,25 @@ fn to_mat4(m: &M34) -> Mat4f {
     }
 }
 
-fn v3f(p: V3) -> Vec3f {
-    vec3(p[0] as f32, p[1] as f32, p[2] as f32)
+impl OrbitCamera {
+    /// The GPU world origin is the orbit target. Subtract it in document
+    /// precision, while each vertex is still in the object's local frame.
+    fn model_matrix(&self, matrix: &M34) -> Mat4f {
+        let mut relative = *matrix;
+        for (row, target) in relative.iter_mut().zip(self.target) {
+            row[3] -= target;
+        }
+        to_mat4(&relative)
+    }
+
+    fn view_matrix(&self) -> Mat4f {
+        let (right, up, forward) = self.basis();
+        to_mat4(&[
+            [right[0], right[1], right[2], 0.],
+            [up[0], up[1], up[2], 0.],
+            [-forward[0], -forward[1], -forward[2], -self.distance],
+        ])
+    }
 }
 
 /// The matrix that puts a unit handle (drawn along or round +Y) at `pivot`, turned to `axis` and
@@ -1393,14 +1414,14 @@ impl SolidViewport {
         let (w, h) = ((s.rect.size.x * dpi) as f32, (s.rect.size.y * dpi) as f32);
         let px = dpi as f32;
 
-        self.draw_edge.depth_factor = 1.0;
+        self.draw_edge.depth_factor = OUTLINE_DEPTH;
         self.draw_grid.depth_factor = 1.0;
-        self.draw_fill.params.y = 0.999;
+        self.draw_fill.params.y = 1.;
         // Bodies, each followed by its outline.
         for shown in &s.shown {
             let style = s.body_style(shown.body.id);
             let draw = s.body_draw(&shown.body, &style);
-            let model = to_mat4(&shown.body.matrix);
+            let model = s.camera.model_matrix(&shown.body.matrix);
             let plane = s.clip_uniform(shown.body.id);
             let section = s.sections.get(&shown.body.id);
             if draw.fill {
@@ -1429,7 +1450,7 @@ impl SolidViewport {
             if draw.outlines {
                 self.draw_edge.model = model;
                 self.draw_edge.color = draw.edge;
-                self.draw_edge.params = vec4(style.width * px, 0.998, w, h);
+                self.draw_edge.params = vec4(style.width * px, 1., w, h);
                 self.draw_edge.clip_plane = plane;
                 self.draw_edge.draw(cx, &shown.edges);
                 // The cut's outline lies on the plane: it is not clipped by it.
@@ -1449,7 +1470,7 @@ impl SolidViewport {
         let s = &self.state;
         // The ground: grid and axes, see-through, after the bodies so that they blend over them.
         let grid_matrix = s.sketch.as_ref().map_or(IDENTITY, |mode| mode.plane.grid_matrix());
-        self.draw_grid.model = to_mat4(&grid_matrix);
+        self.draw_grid.model = s.camera.model_matrix(&grid_matrix);
         self.draw_grid.fringe = 1.0;
         self.draw_grid.params = vec4(px, 1.0, w, h);
         if let Some(g) = &s.grid_minor {
@@ -1476,11 +1497,12 @@ impl SolidViewport {
         }
 
         // Draw all transparent interiors before the outlines.
+        self.draw_fill.params.y = 0.999;
         for shown in &s.sketches {
             let (color, _, alpha) = shown.sketch.look.style();
             if let Some(fill) = shown.fill.as_ref().filter(|_| alpha > 0.0) {
                 self.draw_fill.depth_factor = shown.sketch.look.depth_factor(s.sketch.is_some());
-                self.draw_fill.model = to_mat4(&shown.sketch.matrix);
+                self.draw_fill.model = s.camera.model_matrix(&shown.sketch.matrix);
                 self.draw_fill.color = vec4(color.x, color.y, color.z, alpha);
                 self.draw_fill.draw(cx, fill);
             }
@@ -1489,7 +1511,7 @@ impl SolidViewport {
             if let Some(lines) = &shown.lines {
                 let (color, width, _) = shown.sketch.look.style();
                 self.draw_edge.depth_factor = shown.sketch.look.depth_factor(s.sketch.is_some());
-                self.draw_edge.model = to_mat4(&shown.sketch.matrix);
+                self.draw_edge.model = s.camera.model_matrix(&shown.sketch.matrix);
                 self.draw_edge.color = color;
                 self.draw_edge.dash_period = shown.sketch.look.dash_period() * px;
                 let depth = if matches!(shown.sketch.look, SketchLook::ReferencePlane | SketchLook::PickedPlane) {
@@ -1507,7 +1529,7 @@ impl SolidViewport {
                 self.draw_fill.color = shown.sketch.look.style().0;
                 self.draw_fill.depth_factor = shown.sketch.look.depth_factor(s.sketch.is_some()) * 0.995;
                 for matrix in s.point_squares(&shown.sketch) {
-                    self.draw_fill.model = to_mat4(&matrix);
+                    self.draw_fill.model = s.camera.model_matrix(&matrix);
                     self.draw_fill.draw(cx, square);
                 }
             }
@@ -1516,7 +1538,7 @@ impl SolidViewport {
             if let (Some((abs, alt)), Some(mesh)) = (mode.pointer, &s.snap_cross) {
                 if let Some(hit) = s.sketch_hit(abs, alt) {
                     self.draw_grid.depth_factor = 0.005;
-                    self.draw_grid.model = to_mat4(&s.cross_matrix(mode.plane.world(hit.point)));
+                    self.draw_grid.model = s.camera.model_matrix(&s.cross_matrix(mode.plane.world(hit.point)));
                     self.draw_grid.fringe = 0.0;
                     self.draw_grid.params = vec4(2.0 * px, 0.996, w, h);
                     self.draw_grid.color = sketch::cross_color(hit.snap);
@@ -1560,7 +1582,7 @@ impl SolidViewport {
             let c = AXIS_COLORS[i];
             if !s.handle_visible(make(i), pivot, size) { continue; }
             let lit = active == Some(make(i));
-            self.draw_body.model = to_mat4(&handle_matrix(i, pivot, size));
+            self.draw_body.model = s.camera.model_matrix(&handle_matrix(i, pivot, size));
             self.draw_body.color = vec4(c[0], c[1], c[2], 1.0);
             self.draw_body.tint = if lit { vec4(1.0, 0.82, 0.18, 1.0) } else { vec4(c[0], c[1], c[2], 0.82) };
             self.draw_body.tune = vec4(HANDLE_DEPTH_SCALE, 0.0, 0.0, depth_band);
@@ -1625,7 +1647,7 @@ impl Widget for SolidViewport {
         let dpi = cx.current_dpi_factor();
         let camera = &self.state.camera;
         let (near, far) = camera.clip_planes();
-        let view = Mat4f::look_at(v3f(camera.eye()), v3f(camera.target), v3f(camera.basis().1));
+        let view = camera.view_matrix();
         let aspect = self.state.aspect();
         let projection = if let Some(h) = camera.parallel_half_height() {
             // Symmetric orthographic projection, with drawable depths mapped to 0..1 on Metal.

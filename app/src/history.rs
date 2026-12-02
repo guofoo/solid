@@ -151,13 +151,7 @@ impl State {
 
 impl State {
     pub(super) fn rolled_rows(&self) -> std::collections::HashSet<ItemId> {
-        let mut rolled = std::collections::HashSet::new();
-        let mut next = self.rollback;
-        while let Some(id) = next {
-            rolled.insert(id);
-            next = self.doc.parent_of(id);
-        }
-        rolled
+        self.rollback.map(|id| self.doc.rolled_back_rows(id)).unwrap_or_default()
     }
 
     pub(super) fn rollback_body(&self) -> Option<ItemId> {
@@ -215,10 +209,13 @@ impl State {
         let part = super::combine::root_of(&self.doc, anchor)
             .filter(|i| i.visible)
             .map(|i| i.id);
+        let stock = self.rollback_body();
+        let adding_tools = stock.is_some_and(|id| self.selection.first() == Some(&id));
         if part.is_none()
-            || self.rollback_body().is_none()
+            || stock.is_none()
             || self.selection.iter().any(|&id| {
-                !self.rollback_sketches.contains(&id) && !self.doc.item(id).is_some_and(|i| i.reference_plane().is_some())
+                !(adding_tools && self.doc.parent_of(id).is_none() && self.doc.item(id).is_some_and(|i| i.is_body()))
+                    && !self.rollback_sketches.contains(&id) && !self.doc.item(id).is_some_and(|i| i.reference_plane().is_some())
                     && super::combine::root_of(&self.doc, id).map(|i| i.id) != part
             })
         {

@@ -199,22 +199,37 @@ impl State {
         Ok((item, &body.mesh))
     }
 
+    pub(super) fn part_origin(&self, item: &solid_model::Item, mesh: &Mesh, part: Part, point: P3) -> String {
+        let owners = match part {
+            Part::Face(i) => mesh.face_owner(i as usize).map(|id| [id,id]),
+            Part::Edge(i) => mesh.edge_owners_at(i as usize, point),
+        };
+        if let Some([Some(a),Some(b)]) = owners.map(|pair| pair.map(|id| self.doc.item(id))) {
+            return if a.id == b.id { format!("of {}", a.name) }
+                else { format!("between {} and {}", a.name, b.name) };
+        }
+        // Without lineage a composite's name identifies where the pick is,
+        // not which operation created that surface.
+        let preposition = if matches!(item.kind, Kind::Shape(_) | Kind::Extrude { .. } | Kind::Revolve { .. }) { "of" } else { "on" };
+        format!("{preposition} {}", item.name)
+    }
+
     fn describe_part(&self, hit: &PickedPart) -> Result<String, &'static str> {
         let (item, mesh) = self.pickable_body(hit.body)?;
-        let name = &item.name;
+        let origin = self.part_origin(item,mesh,hit.part,hit.point);
         let qualifier = if mesh.exact { "" } else { "about " };
         let message = match hit.part {
             Part::Edge(i) => {
                 let Some(edge) = mesh.edge_info.get(i as usize) else { return Err("Pick the edge again") };
-                format!("Edge of {name}, {qualifier}{} mm. Fillet rounds it, Chamfer bevels it", show_number(edge.length))
+                format!("Edge {origin}, {qualifier}{} mm. Fillet rounds it, Chamfer bevels it", show_number(edge.length))
             }
             Part::Face(i) => {
                 let Some(face) = mesh.face_info.get(i as usize) else { return Err("Pick the face again") };
                 let area = show_number(face.area);
                 if face.normal.is_some() {
-                    format!("Flat face of {name}, {qualifier}{area} mm2. Shell, Hole or Sketch on Face")
+                    format!("Flat face {origin}, {qualifier}{area} mm2. Shell, Hole or Sketch on Face")
                 } else {
-                    format!("Curved face of {name}, {qualifier}{area} mm2. Pick a flat face for Shell, Hole or Sketch on Face")
+                    format!("Curved face {origin}, {qualifier}{area} mm2. Pick a flat face for Shell, Hole or Sketch on Face")
                 }
             }
         };
@@ -735,6 +750,55 @@ mod delete_picks {
         assert_eq!(s.doc.inputs_of(hole)[0].id, stock);
     }
 
+}
+
+#[cfg(test)]
+#[test]
+fn a_flange_names_the_bore_bolt_walls_rims_and_top_by_what_made_them() {
+    use solid_engine::{Engine,FacePick};
+    use solid_model::{Axis,PatternKind};
+    let (mut cx,mut app) = crate::tests::widget_tree_without_a_window();
+    let s = &mut app.s;
+    let disc = s.doc.add(ShapeKind::Cylinder);
+    s.doc.set_shape(disc,Shape::Cylinder { radius:60., height:12. });
+    s.doc.set_position(disc,[0.;3]);
+    let hub = s.doc.add(ShapeKind::Cylinder);
+    s.doc.set_shape(hub,Shape::Cylinder { radius:30., height:30. });
+    s.doc.set_position(hub,[0.,20.,0.]);
+    let stock = s.doc.combine(CombineMode::Union,&[disc,hub]).unwrap();
+    let top = |p| FacePick { point:p,normal:[0.,1.,0.] };
+    let bore = s.doc.hole(stock,12.,None,top([0.,35.,0.])).unwrap();
+    let bolt = s.doc.hole(bore,6.,None,top([40.,6.,0.])).unwrap();
+    let mut engine = MeshEngine::new();
+    for patterned in [false,true] {
+        let s = &mut app.s;
+        let id = if patterned {
+            s.doc.pattern(bolt,PatternKind::Circular { axis:Axis::Y, center:[0.;3], angle:360., count:4 }).unwrap()
+        } else { bolt };
+        let mesh = engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();
+        assert!(mesh.exact);
+        s.accept_body(id,Ok(mesh.clone()));
+        for (p,normal,want) in [
+            ([6.,0.,0.],[-1.,0.,0.],"Curved face of Hole 1"),
+            ([43.,0.,0.],[-1.,0.,0.],"Curved face of Hole 2"),
+            ([20.,35.,0.],[0.,1.,0.],"Flat face of Cylinder 2")
+        ] {
+            let part = Part::Face(mesh.face_at(p,normal).unwrap());
+            let text = s.describe_part(&PickedPart { body:id,part,point:p,normal }).unwrap();
+            assert!(text.starts_with(want), "patterned={patterned}: {text}");
+        }
+        let p = [6.,35.,0.];
+        let part = Part::Edge(mesh.edge_at(p).unwrap());
+        let text = s.describe_part(&PickedPart { body:id,part,point:p,normal:[0.;3] }).unwrap();
+        assert!(text.contains("Cylinder 2") && text.contains("Hole 1"),"{text}");
+        s.picks.clear();
+        s.clear_measurement();
+        s.choose_tool(measurement::Tool::Measure);
+        let face = Part::Face(mesh.face_at([6.,0.,0.],[-1.,0.,0.]).unwrap());
+        // The selection hint and the axis readout use the same generating feature.
+        app.measure_click(&mut cx,measurement::Hit { body:id,part:Some(face),point:[6.,0.,0.] });
+        assert!(app.s.measurement.status().starts_with("Axis of Hole 1:"));
+    }
 }
 
 impl State {

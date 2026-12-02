@@ -299,3 +299,81 @@ fn the_slots_before_a_seed_after_a_repeat_and_inside_a_whole_body_repeat_accept_
         assert_eq!(doc.history_input(repeat), Ok(inner));
     }
 }
+
+#[test]
+fn history_answers_for_extrusions_on_offset_base_planes() {
+    use solid_engine::{Outline, Plane};
+    use solid_model::{PlaneSupport, ReferencePlane};
+    for plane in [Plane::Xz, Plane::Yz] {
+        let mut doc = Document::new();
+        let datum = doc.add_reference_plane(ReferencePlane {
+            support: PlaneSupport::Base(plane), offset: 20.,
+        }, vec![]).unwrap();
+        let sketch = doc.add_sketch_on_plane(datum).unwrap();
+        doc.sketch_add(sketch, Outline::Circle { center: [0., 0.], radius: 5. }).unwrap();
+        let stock = doc.extrude(sketch, 10.).unwrap();
+        let hole = doc.hole(stock, 2., None, missing_face()).unwrap();
+        let fillet = doc.fillet(hole, 1., vec![]).unwrap();
+        let history = doc.build_history(fillet, &mut MeshEngine::new(), &|| false)
+            .expect("a current history request needs a terminal reply");
+        assert_eq!(history.omitted, [hole].into());
+        assert!(history.rows[&fillet].reason().is_none());
+        assert!((history.rows[&hole].mesh.as_ref().unwrap().volume - 250. * std::f64::consts::PI).abs() < 0.001);
+        assert!(history.rows[&fillet].mesh.is_some());
+    }
+}
+
+#[test]
+fn a_lost_mirror_plane_leaves_only_the_body_the_mirror_kept() {
+    use solid_model::{PlaneFace, PlaneSupport, ReferencePlane};
+    for keep in [true, false] {
+        let mut doc = Document::new();
+        let seed = doc.add(ShapeKind::Box);
+        let other = doc.add(ShapeKind::Box);
+        let mut engine = MeshEngine::new();
+        let mesh = engine.build(&doc.tagged_solid_of(other).unwrap()).unwrap();
+        let face = mesh.face_at([20., 0., 0.], [1., 0., 0.]).unwrap();
+        let (name, grid, plane) = mesh.sketch_support(face as usize).unwrap();
+        let datum = doc.add_reference_plane(ReferencePlane {
+            support: PlaneSupport::Face(PlaneFace { target: other, grid, plane }), offset: 5.,
+        }, vec![name]).unwrap();
+        let mirror = doc.mirror_on_plane(seed, datum).unwrap();
+        doc.set_mirror(mirror, solid_engine::Plane3::Yz, 0., keep);
+        let later = doc.fillet(mirror, 1., vec![]).unwrap();
+        doc.delete_features(&[other]).unwrap();
+        let history = doc.build_history(later, &mut engine, &|| false).unwrap();
+        assert!(history.rows[&mirror].reason().unwrap().contains("gone"));
+        if keep {
+            assert_eq!(history.rows[&mirror].mesh.as_ref().unwrap().volume, 24000.);
+            assert_eq!(history.omitted, [mirror].into());
+            assert!(history.rows[&later].reason().is_none());
+        } else {
+            assert!(history.rows[&mirror].mesh.is_none());
+            assert_eq!(history.rows[&later].waiting_for, Some(mirror));
+        }
+    }
+}
+
+#[test]
+fn a_suppressed_repeat_of_a_failed_hole_is_never_an_export_omission() {
+    for mirror in [true, false] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let hole = doc.hole(stock, 2., None, missing_face()).unwrap();
+        let repeat = if mirror {
+            doc.mirror_with_mode(hole, solid_engine::Plane3::Yz, 10., true, false)
+        } else {
+            doc.pattern(hole, PatternKind::Linear { axis: Axis::X, count: 2, spacing: 10. })
+        }.unwrap();
+        doc.set_suppressed(repeat, true);
+        let mut engine = MeshEngine::new();
+        let result = doc.build_history(repeat, &mut engine, &|| false).unwrap();
+        assert_eq!(result.failed_items(&doc).map(|i| i.id).collect::<Vec<_>>(), [hole]);
+        assert_eq!(result.omitted, [hole].into());
+        assert!(result.rows[&repeat].reason().is_none());
+        assert_eq!(result.rows[&repeat].mesh.as_ref().unwrap().volume, 24000.);
+        doc.set_suppressed(repeat, false);
+        let active = doc.build_history(repeat, &mut engine, &|| false).unwrap();
+        assert_eq!(active.failed_items(&doc).map(|i| i.id).collect::<Vec<_>>(), [hole, repeat]);
+    }
+}

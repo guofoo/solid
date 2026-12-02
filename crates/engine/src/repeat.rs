@@ -161,22 +161,36 @@ fn placed_pick(at: FacePick, position: P3, rotation: P3) -> FacePick {
     FacePick { point: std::array::from_fn(|i| point[i] + position[i]), normal: turn(at.normal) }
 }
 
-/// The edge is undirected. Pick a consistent positive end in the seed frame;
-/// rotating the seed rotates this vector too. Negative spacing reverses it.
-pub(crate) fn straight_direction(points: &[P3]) -> Option<P3> {
+/// Check that every sample lies on the line between the two ends.
+pub(crate) fn is_straight(points: &[P3]) -> bool {
     use crate::display::{dot, sub};
-    let origin = *points.first()?;
-    let delta = sub(*points.last()?, origin);
+    let (Some(&origin), Some(&end)) = (points.first(), points.last()) else { return false };
+    let delta = sub(end, origin);
     let length = dot(delta, delta).sqrt();
-    if length <= 1e-12 { return None; }
+    if length <= 1e-12 { return false; }
     let direction = delta.map(|x| x / length);
-    let sign = direction.iter().find(|x| x.abs() > 1e-9)?.signum();
     points.iter().all(|&point| {
         let offset = sub(point, origin);
         let along = dot(offset, direction);
         let remainder = std::array::from_fn(|i| offset[i] - along * direction[i]);
         dot(remainder, remainder) < 1e-16 * length * length
-    }).then(|| direction.map(|x| x * sign))
+    })
+}
+
+impl crate::part_reference::PartEdge {
+    pub(crate) fn repeat_direction(&self) -> Option<P3> {
+        let crate::part_reference::SpatialCurve::Line(a,b) = self.shape else { return None };
+        // Opposite named stock ends define left to right, bottom to top, or
+        // back to front, even after rotating the part. Other straight members
+        // follow the ordered intersection of their generating faces.
+        if let ([start],[end]) = (&self.corner_faces[0][..], &self.corner_faces[1][..]) {
+            if start.item == end.item && matches!((start.role.as_str(),end.role.as_str()),
+                ("left","right") | ("bottom","top") | ("back","front")) {
+                return Some(crate::display::sub(b,a));
+            }
+        }
+        Some(crate::display::sub(a,b))
+    }
 }
 
 pub(crate) fn circular_edge<'a>(points: &[P3], edges: impl Iterator<Item = &'a makepad_csg_graph::BrepEntity>)

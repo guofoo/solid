@@ -485,7 +485,7 @@ fn two_islands_on_a_face_keep_distinct_cap_names_after_one_is_opened_and_repaire
     for x in [-12., 12.] {
         d.sketch_add(sk, Outline::Rect { center: [x, 0.], size: [8., 8.] }).unwrap();
     }
-    let (boss, _) = d.extrude_on_body(CombineMode::Union, stock, sk, 4.).unwrap();
+    let (boss, tool) = d.extrude_on_body(CombineMode::Union, stock, sk, 4.).unwrap();
     let top = |mesh: &solid_engine::Mesh, x| {
         let index = mesh.face_at([x, 14., 0.], [0., 1., 0.]).unwrap();
         mesh.face_name(index as usize).unwrap().clone()
@@ -495,9 +495,12 @@ fn two_islands_on_a_face_keep_distinct_cap_names_after_one_is_opened_and_repaire
     assert_ne!(names[0], names[1]);
     d.sketch_remove_curve(sk, 2).unwrap();
     let mut d = Document::from_json(&d.to_json()).unwrap();
-    let remaining = engine.build(&d.tagged_solid_of(boss).unwrap()).unwrap();
-    assert!(remaining.exact && (remaining.volume - 24_256.).abs() < 1e-6);
-    assert_eq!(top(&remaining, 12.), names[1]);
+    let failure = engine.build(&d.tagged_solid_of(boss).unwrap()).unwrap_err();
+    assert!(failure.message.contains("Sketch 2 has no closed outline"), "{failure}");
+    let recovered = d.build_history(boss, &mut engine, &|| false).unwrap();
+    assert!(recovered.rows[&tool].mesh.is_none());
+    assert_eq!(recovered.omitted, [boss].into());
+    assert_eq!(recovered.rows[&boss].mesh.as_ref().unwrap().volume, 24_000.);
     d.sketch_add_path(sk, [-8., 4.], &[Segment::Line { to: [-8., -4.] }], &[Shared(0, 3), Shared(1, 2)]).unwrap();
     let repaired = engine.build(&d.tagged_solid_of(boss).unwrap()).unwrap();
     assert!(repaired.exact && (repaired.volume - 24_512.).abs() < 1e-6);

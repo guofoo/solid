@@ -69,6 +69,8 @@ impl App {
             message.push_str(". ");
             message.push_str(&reason)
         }
+        self.close_save_choices(cx);
+        self.s.initial_link_target = None;
         self.s.path = None;
         self.s.disk_version = None;
         self.s.open_document = None;
@@ -113,7 +115,7 @@ mod tests {
             app.ui.label(&cx, ids!(status)).text(),
             "STEP import cancelled"
         );
-        app.read_document(&mut cx, source.clone(), true, false);
+        app.read_document(&mut cx, source.clone(), true, None);
         wait_for_file(&mut cx, &mut app);
         assert_eq!(app.s.path.as_ref(), Some(&original));
         assert_eq!(app.s.doc.items(), doc.items());
@@ -133,6 +135,7 @@ mod tests {
         assert!(app.s.open_document.is_some() && app.s.disk_version.is_some());
         let bytes = include_str!("../../crates/engine/tests/step_fixtures/inch-tetrahedron.stp");
         fs::write(&source, bytes).unwrap();
+        app.s.save_conflict = Some((original.clone(), Err("changed on disk".into())));
         app.command(&mut cx, import);
         // An edit between requesting the picker and receiving its reply needs fresh consent.
         app.s.doc.add(ShapeKind::Cylinder);
@@ -153,6 +156,7 @@ mod tests {
         assert!(
             app.s.path.is_none() && app.s.disk_version.is_none() && app.s.open_document.is_none()
         );
+        assert!(app.s.save_conflict.is_none());
         assert!(app.s.doc.is_modified());
         assert_eq!(
             app.ui.label(&cx, ids!(status)).text(),

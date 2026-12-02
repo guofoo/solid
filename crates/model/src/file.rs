@@ -46,6 +46,8 @@
 //! `makepad-strict-json`. Numbers are written in their shortest form that reads back as the same `f64`.
 
 mod fields;
+mod publication;
+pub use publication::{publish_checked, CheckedOutput};
 mod sketch;
 mod finish;
 mod patterns;
@@ -82,7 +84,39 @@ impl FileVersion {
         Self { bytes: std::sync::Arc::new(bytes), #[cfg(unix)] identity: (_metadata.dev(), _metadata.ino()) }
     }
 
+    /// Device and inode of the exact stream read or published, where the OS supplies them.
+    pub fn unix_identity(&self) -> Option<(u64, u64)> {
+        #[cfg(unix)] { Some(self.identity) }
+        #[cfg(not(unix))] { None }
+    }
+
+    pub fn read_existing(path: &Path) -> std::io::Result<Option<Self>> {
+        use std::io::{ErrorKind, Read};
+        match path.metadata() {
+            Ok(meta) if !meta.is_file() => return Err(std::io::Error::other("That is not a regular file.")),
+            Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
+            Err(error) => return Err(error),
+            _ => {}
+        }
+        let mut file = std::fs::File::open(path)?;
+        let meta = file.metadata()?;
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes)?;
+        Ok(Some(Self::new(bytes, &meta)))
+    }
+
+    pub fn has_document_signature(&self) -> bool {
+        let bytes = self.bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(&self.bytes);
+        bytes.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{')
+            && makepad_strict_json::parse_depth(bytes, JSON_DEPTH).is_ok_and(|root|
+                root.get("format").and_then(|value| value.as_str()) == Some(FORMAT))
+    }
+
     pub fn matches(&self, path: &Path) -> bool {
+        Self::matches_bytes(path, &self.bytes, #[cfg(unix)] self.identity)
+    }
+
+    fn matches_bytes(path: &Path, bytes: &[u8], #[cfg(unix)] identity: (u64, u64)) -> bool {
         use std::io::Read;
         // Replacements can be directories, pipes or symlinks; only compare regular files.
         if !path.symlink_metadata().is_ok_and(|meta| meta.is_file()) { return false; }
@@ -90,11 +124,11 @@ impl FileVersion {
         let Ok(meta) = file.metadata() else { return false };
         #[cfg(unix)] {
             use std::os::unix::fs::MetadataExt;
-            if self.identity != (meta.dev(), meta.ino()) { return false; }
+            if identity != (meta.dev(), meta.ino()) { return false; }
         }
-        if meta.len() != self.bytes.len() as u64 { return false; }
+        if meta.len() != bytes.len() as u64 { return false; }
         let mut buffer = [0; 16384];
-        for expected in self.bytes.chunks(buffer.len()) {
+        for expected in bytes.chunks(buffer.len()) {
             let block = &mut buffer[..expected.len()];
             if file.read_exact(block).is_err() || block != expected { return false; }
         }
@@ -331,7 +365,17 @@ impl PreparedSave {
     pub fn write_recorded(self, mode: WriteMode,
         publish: impl FnOnce(&Path, &Path, &FileVersion) -> Result<(), String>) -> Result<FileVersion, String> {
         let path = &self.path;
-        mode.write_file(path, self.text.into_bytes(), |_| Ok(()),
+        let target = mode.destination(path).map_err(|e| format!("Could not save \"{}\". {}", path.display(), sentence(&e.to_string())))?;
+        self.write_recorded_at(mode, &target, publish)
+    }
+
+    /// Use the same resolved entry that the file worker reserved before starting to write.
+    pub fn write_recorded_at<E: From<String>>(self, mode: WriteMode, target: &Path,
+        publish: impl FnOnce(&Path, &Path, &FileVersion) -> Result<(), E>) -> Result<FileVersion, E> {
+        let path = &self.path;
+        // Run Open's actual reader on the immutable bytes, on the file worker, before publication.
+        read(self.text.as_bytes()).map_err(|why| format!("Could not save \"{}\". {why}", path.display()))?;
+        mode.stage_file(target, self.text.into_bytes(),
             |why| format!("Could not save \"{}\". {why}", path.display()),
             |stage, dest, bytes, meta| {
                 let version = FileVersion::new(bytes, meta);
@@ -350,38 +394,34 @@ impl WriteMode {
         })
     }
 
-    /// Atomically publish output bytes, after validating the chosen and resolved destinations.
-    pub fn write_output(self, path: &Path, bytes: &[u8], check: impl Fn(&Path) -> Result<(), String>) -> Result<(), String> {
-        let failed = |why| format!("Could not write {}: {why}", path.display());
-        self.write_file(path, bytes, check, failed, |stage, dest, _, _| self.publish_output(stage, dest, failed))
-    }
-
-    fn write_file<B: AsRef<[u8]>, T>(self, path: &Path, bytes: B,
-        check: impl Fn(&Path) -> Result<(), String>, failed: impl Fn(String) -> String,
-        publish: impl FnOnce(&Path, &Path, B, &std::fs::Metadata) -> Result<T, String>) -> Result<T, String> {
-        let mode = self;
-        check(path)?;
-        let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+    pub fn destination(self, path: &Path) -> std::io::Result<PathBuf> {
         // Resolve the leaf as well as its parents before choosing the atomic rename target.
         let mut target = path.to_owned();
-        while mode == WriteMode::Replace && target.is_symlink() {
+        while self == WriteMode::Replace {
             match target.canonicalize() {
-                Ok(resolved) => { target = resolved; break; }
+                Ok(resolved) => return Ok(resolved),
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                    let link = target.read_link().map_err(|e| failed(sentence(&e.to_string())))?;
-                    target = target.with_file_name(link);
+                    if !target.is_symlink() { break; }
+                    target = target.with_file_name(target.read_link()?);
                 }
-                Err(e) => return Err(failed(sentence(&e.to_string()))),
+                Err(e) => return Err(e),
             }
         }
-        if target != path { check(&target)?; }
-        let path = target.as_path();
-        path.file_name().ok_or_else(|| failed("That is not the name of a file.".into()))?;
+        let parent = target.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
+        let name = target.file_name().ok_or_else(|| std::io::Error::other("That is not the name of a file."))?;
+        Ok(parent.canonicalize()?.join(name))
+    }
+
+    fn stage_file<B: AsRef<[u8]>, T, E: From<String>>(self, path: &Path, bytes: B,
+        failed: impl Fn(String) -> String,
+        publish: impl FnOnce(&Path, &Path, B, &std::fs::Metadata) -> Result<T, E>) -> Result<T, E> {
+        let mode = self;
+        let name = path.file_name().ok_or_else(|| failed("That is not the name of a file.".into()))?.to_string_lossy();
         let permissions = match std::fs::symlink_metadata(path) {
             Ok(_) if mode == WriteMode::CreateNew => None,
             Ok(meta) => {
-                if !meta.is_file() { return Err(failed("That is not a regular file.".into())); }
-                if meta.permissions().readonly() { return Err(format!("{name} is read-only")); }
+                if !meta.is_file() { return Err(failed("That is not a regular file.".into()).into()); }
+                if meta.permissions().readonly() { return Err(format!("{name} is read-only").into()); }
                 // A rename only checks the directory. Ask the OS whether this user can write
                 // the existing file, including its access rules, without truncating it.
                 std::fs::OpenOptions::new().write(true).open(path).map_err(|e| {
@@ -391,7 +431,7 @@ impl WriteMode {
                 Some(meta.permissions())
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-            Err(e) => return Err(failed(sentence(&e.to_string()))),
+            Err(e) => return Err(failed(sentence(&e.to_string())).into()),
         };
         let mut options = std::fs::OpenOptions::new();
         options.write(true).create_new(true);
@@ -411,7 +451,7 @@ impl WriteMode {
             match options.open(&path) {
                 Ok(file) => break (path, file),
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => attempt += 1,
-                Err(e) => return Err(failed(sentence(&e.to_string()))),
+                Err(e) => return Err(failed(sentence(&e.to_string())).into()),
             }
         };
         let written = file.write_all(bytes.as_ref()).and_then(|()| {
@@ -550,11 +590,25 @@ fn read_document(root: &Value) -> Result<Document, String> {
         }
     }
     validate_inputs(&items, &indices)?;
+    // Earlier files could store a different density at each history position.
+    // The last feature of each stock chain carries the chosen part material.
+    if items.iter().any(|i| i.stock_input().is_some_and(|id| items[indices[&id]].density != i.density)) {
+        let stocks: std::collections::HashSet<_> = items.iter().filter_map(Item::stock_input).collect();
+        let heads: Vec<_> = items.iter().filter(|i| !stocks.contains(&i.id))
+            .map(|i| (i.stock_input(), i.density)).collect();
+        for (mut next, density) in heads {
+            while let Some(id) = next {
+                let stock = &mut items[indices[&id]];
+                stock.density = density;
+                next = stock.stock_input();
+            }
+        }
+    }
     for feature in &items {
         if matches!(feature.kind, Kind::Sweep { .. } | Kind::Loft { .. }) {
             for id in feature.input_ids() {
                 if let Kind::Sketch(s) = &items[indices[id]].kind {
-                    if version >= OUTLINES_SINCE && s.outlines.is_empty() && !matches!(feature.kind, Kind::Sweep { path, .. } if path == *id) {
+                    if version >= OUTLINES_SINCE && !s.has_closed_profile() && !matches!(feature.kind, Kind::Sweep { path, .. } if path == *id) {
                         continue;
                     }
                     s.check_section_input(*id, &feature.kind).map_err(|e| damaged(&format!("feature {}: {e}", feature.id)))?;
@@ -906,6 +960,48 @@ fn numbers(value: &Value) -> Option<[f64; 3]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn save_refuses_an_unreadable_snapshot_before_replacing_the_destination() {
+        let mut doc = Document::new();
+        let sketch = doc.add_sketch(solid_engine::Plane::Xz);
+        doc.sketch_add(sketch, solid_engine::Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+        let body = doc.extrude(sketch, 4.).unwrap();
+        let path = std::env::temp_dir().join(format!("solid-save-validation-{}", std::process::id()));
+        doc.save(&path).unwrap();
+        let before = std::fs::read(&path).unwrap();
+        // A broken feature edit with the correct id range and a shallow tree.
+        if let Kind::Extrude { sketch, .. } = &mut doc.items.iter_mut().find(|i| i.id == body).unwrap().kind {
+            *sketch = body;
+        }
+        assert!(Document::from_json(&doc.to_json()).is_err());
+        assert!(doc.save(&path).unwrap_err().contains("Could not save"));
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn export_preserves_a_file_installed_after_validation() {
+        for (extension, existing) in [("step", true), ("stl", false)] {
+            let dir = std::env::temp_dir().join(format!("solid-export-race-{}-{extension}", std::process::id()));
+            std::fs::create_dir(&dir).unwrap();
+            let output = dir.join(format!("part.{extension}"));
+            if existing { std::fs::write(&output, b"previous export").unwrap(); }
+            let document = dir.join("arriving.solid");
+            Document::new().save(&document).unwrap();
+            let original = std::fs::read(&document).unwrap();
+            let checked = WriteMode::Replace.check_output(&output, |_, observed| {
+                assert!(!observed.is_some_and(FileVersion::has_document_signature));
+                Ok(())
+            }).unwrap();
+            std::fs::rename(document, &output).unwrap();
+            let result = checked.write(b"new export", |_, _| panic!("a known conflict must stop before exchange"));
+            let after = std::fs::read(&output).unwrap();
+            std::fs::remove_dir_all(dir).unwrap();
+            assert!(result.is_err(), "export replaced the arriving {extension} destination");
+            assert_eq!(after, original);
+        }
+    }
 
     #[test]
     fn allocating_the_last_item_id_does_not_replace_a_readable_file_with_an_unreadable_one() {

@@ -160,3 +160,40 @@ fn removing_corner_rounds_keeps_the_hole_on_its_piece_of_the_grooved_plate() {
         check(&doc);
     }
 }
+
+#[test]
+fn neither_triangle_inherits_a_split_rectangles_cap_in_either_drawing_order() {
+    use solid_engine::{Outline, Plane, Segment};
+    use solid_model::DrawRelation::Shared;
+    for first in [0, 1] {
+        let mut doc = Document::new();
+        let sketch = doc.add_sketch(Plane::Xz);
+        let old = doc.sketch_add(sketch, Outline::Rect { center: [0., 0.], size: [40., 20.] }).unwrap();
+        let stock = doc.extrude(sketch, 10.).unwrap();
+        let mut engine = MeshEngine::new();
+        let mesh = engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let at = FacePick { point: [0., 10., 9.], normal: [0., 1., 0.] };
+        let name = mesh.face_name(mesh.face_at(at.point, at.normal).unwrap() as usize).unwrap().clone();
+        let hole = doc.hole(stock, 1., None, at).unwrap();
+        doc.set_pick_names(hole, vec![Some(name)]);
+        doc.sketch_remove_curve(sketch, 2).unwrap();
+        doc.sketch_remove_curve(sketch, 4).unwrap();
+        for i in [first, 1-first] {
+            let g = doc.sketch_geometry(sketch).unwrap();
+            let (a, b) = g.curves.iter().find(|(id, _)| *id == [1, 3][i]).unwrap().1.ends().unwrap();
+            let at = |p| g.points.iter().find(|(id, _)| *id == p).unwrap().1;
+            doc.sketch_add_path(sketch, at(a), &[
+                Segment::Line { to: [0., at(a)[1] / 2.] }, Segment::Line { to: at(b) }
+            ], &[Shared(0, a), Shared(2, b)]).unwrap();
+            let drawn = doc.to_json();
+            assert!(doc.undo());
+            assert!(doc.redo());
+            assert_eq!(doc.to_json(), drawn);
+            doc = Document::from_json(&drawn).unwrap();
+        }
+        let solid_model::Kind::Sketch(s) = &doc.item(sketch).unwrap().kind else { unreachable!() };
+        assert_eq!(s.outlines.len(), 2);
+        assert!(s.outlines.iter().all(|(id, _)| *id != old));
+        assert!(engine.build(&doc.tagged_solid_of(hole).unwrap()).unwrap_err().message.contains("gone"));
+    }
+}

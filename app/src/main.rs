@@ -359,6 +359,7 @@ script_mod! {
                                 Row{Caption{text: "Y"} rot_y := Field{}}
                                 Row{Caption{text: "Z"} rot_z := Field{}}
                                 density_row := Row{Label{text: "Density (g/cm³)"} density := Field{}}
+                                density_source := PropertyNote{visible: false}
                                 colour_heading := Heading{text: "Colour"}
                                 colour_row := Row{
                                     spacing: 5
@@ -375,6 +376,17 @@ script_mod! {
                         }
                     }
                     Line{}
+                    save_conflict := Bar{visible: false
+                        overwrite_file := Button{text: "Overwrite"}
+                        conflict_save_as := Button{text: "Save Under Another Name"}
+                        reload_file := Button{text: "Reload"}
+                        cancel_conflict := Button{text: "Cancel"}
+                    }
+                    copy_destination := Bar{visible: false
+                        Label{text: "New filename"}
+                        conflict_name := Field{}
+                        save_copy := Button{text: "Save Copy"}
+                    }
                     rollback_status := Label{visible: false draw_text.color: #x754715}
                     Bar{
                         status := Label{text: "Ready" draw_text.color: #x4b5563}
@@ -427,11 +439,11 @@ enum Asked {
     Import(u64),
     OpenSelected(PathBuf),
     Save,
-    Export(export::EncodedExport),
+    Export(u64, export::EncodedExport),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Discard { New, Open, Import, Close, Quit }
+enum Discard { New, Open, Import, Reload, Close, Quit }
 
 /// User intent at the boundary shared by raw input, semantic actions and commands.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -491,12 +503,21 @@ enum Command {
 
 enum FileResult {
     Imported(Document, Vec<String>),
-    Opened(Document, solid_model::FileVersion, Arc<disk::OpenDocument>),
-    OpenElsewhere,
-    Saved(u64, Option<String>, solid_model::FileVersion, Arc<disk::OpenDocument>),
+    Opened(Document, solid_model::FileVersion, Option<Arc<disk::OpenDocument>>),
+    Elsewhere(Elsewhere),
+    SaveConflict(String, Result<disk::Observed, String>),
+    Saved(u64, Option<String>, solid_model::FileVersion, Option<Arc<disk::OpenDocument>>),
     Exported(String),
-    NewPath,
+    ExportDestination(solid_model::CheckedOutput, export::Format),
+    NewPath(Option<PathBuf>),
 }
+
+enum Elsewhere {
+    Open(PathBuf),
+    SaveAs(WriteMode, disk::Observed),
+}
+
+use disk::SaveRequest;
 
 struct PendingFile {
     operation: FileOperation,
@@ -516,9 +537,12 @@ impl FileOperation {
 struct State {
     doc: Document,
     path: Option<PathBuf>,
+    initial_link_target: Option<PathBuf>,
+    save_conflict: Option<(PathBuf, Result<disk::Observed, String>)>,
     disk_version: Option<solid_model::FileVersion>,
     open_document: Option<Arc<disk::OpenDocument>>,
-    open_elsewhere: Option<PathBuf>,
+    lease_warning_shown: bool,
+    open_elsewhere: Option<(PathBuf, Elsewhere)>,
     selection: Vec<ItemId>,
     headings: std::collections::HashSet<ItemId>,
     lit_feature: Option<ItemId>,
@@ -581,6 +605,7 @@ struct State {
     props_item: Option<ItemId>,
     asked: Option<Asked>,
     file: Option<PendingFile>,
+    export_destination: Option<(solid_model::CheckedOutput, export::Format)>,
     preparing_stl: Option<export::PendingExport>,
     /// A command that would throw away unsaved changes was clicked once; again does it.
     confirm_discard: Option<Discard>,
@@ -703,6 +728,8 @@ impl State {
         self.shown_hole_face = None;
         self.failures.clear();
         self.preparing_stl = None;
+        self.export_destination = None;
+        self.asked = None;
         self.root_builds.clear();
         self.nested_builds.clear();
     }
@@ -841,7 +868,7 @@ impl State {
             return false;
         }
         if let Command::Discard(kind) = command {
-            let modified = self.is_modified();
+            let modified = kind == Discard::Reload || self.is_modified();
             return may_discard(&mut self.confirm_discard, Some(kind), modified);
         }
         true
@@ -868,8 +895,11 @@ impl Default for State {
         State {
             doc: Document::new(),
             path: None,
+            initial_link_target: None,
+            save_conflict: None,
             disk_version: None,
             open_document: None,
+            lease_warning_shown: false,
             open_elsewhere: None,
             selection: Vec::new(),
             headings: Default::default(),
@@ -927,6 +957,7 @@ impl Default for State {
             props_item: None,
             asked: None,
             file: None,
+            export_destination: None,
             preparing_stl: None,
             confirm_discard: None,
         }
@@ -1077,6 +1108,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             };
         }
     };
+    let shown = show_number(value);
     match field {
         Field::Point(p, axis) => {
             let Some(mut target) = features::sketch(doc, id).and_then(|s| dimensions::lookup(&s.points, p)) else {
@@ -1103,27 +1135,27 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             if let solid_model::Kind::Extrude { both, height, .. } = item.kind {
                 if i == 1 {
                     return match doc.set_extrude_draft(id, value) {
-                        Ok(()) => format!("Draft {value} degrees"),
+                        Ok(()) => format!("Draft {shown} degrees"),
                         Err(reason) => reason,
                     };
                 }
                 if features::cut_tool(doc, id) {
                     if value == 0. { return "Depth must be positive".into(); }
                     doc.set_extrude(id, value.copysign(height), both);
-                    return format!("Depth {} mm", value.abs());
+                    return format!("Depth {} mm", show_number(value.abs()));
                 }
                 if value == 0. {
                     return "Height must be nonzero".into();
                 }
                 doc.set_extrude(id, value, both);
-                return format!("Height {value} mm");
+                return format!("Height {shown} mm");
             }
             if matches!(item.kind, solid_model::Kind::Revolve { .. }) {
                 if value <= 0. || value > 360. {
                     return "Angle must be greater than zero and at most 360 degrees".into();
                 }
                 doc.set_revolve(id, value);
-                return format!("Angle {value} degrees");
+                return format!("Angle {shown} degrees");
             }
             let Some(primitive) = item.shape() else { return "A combination has no size fields".into() };
             let (caption, old) = primitive.params()[i];
@@ -1131,24 +1163,24 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
                 return format!("{caption} cannot be \"{text}\"; it stays {}", show_number(old));
             };
             doc.set_shape(id, shape);
-            format!("{caption} {value} mm")
+            format!("{caption} {shown} mm")
         }
         Field::Position(i) => {
             let mut p = item.position;
             p[i] = value;
             doc.set_position(id, p);
-            format!("Position {} {value} mm", ["X", "Y", "Z"][i])
+            format!("Position {} {shown} mm", ["X", "Y", "Z"][i])
         }
         Field::Rotation(i) => {
             let mut r = item.rotation;
             r[i] = value;
             doc.set_rotation(id, r);
-            format!("Rotation {} {value} degrees", ["X", "Y", "Z"][i])
+            format!("Rotation {} {shown} degrees", ["X", "Y", "Z"][i])
         }
         Field::Density => {
             if value <= 0. { return "Density must be greater than zero".into(); }
             doc.set_density(id, value);
-            format!("Density {} g/cm³", show_number(value))
+            format!("Density {shown} g/cm³")
         }
         Field::ExtrusionEnd | Field::Driving(..) | Field::Outline(..) | Field::Name | Field::PartName => unreachable!(),
     }
@@ -1417,6 +1449,9 @@ impl App {
             }
         }
         let edited = self.displayed_revision != self.s.doc.revision();
+        if self.s.confirm_discard == Some(Discard::Reload) && edited {
+            self.s.confirm_discard = None;
+        }
         self.displayed_revision = self.s.doc.revision();
         let previous_root_revision = self.s.root_builds.revision;
         let s = &mut self.s;
@@ -1834,7 +1869,8 @@ impl App {
 
     fn refresh_pick_labels(&self, cx: &mut Cx) {
         let s = &self.s;
-        let note = s.pending_feature_name().map(|name| format!("Building {name}")).or_else(|| s.picked_note()).or_else(|| s.selection.first().filter(|_| s.selection.len()==1).and_then(|id| s.combination_notice(*id))).or_else(|| s.selected_repeat_notice().map(str::to_owned)).unwrap_or_else(|| match s.selection.len() {
+        let rolled = s.selection.len() == 1 && s.rolled_rows().contains(&s.selection[0]);
+        let note = rolled.then(|| history::ROLLED_MEASURE.to_owned()).or_else(|| s.pending_feature_name().map(|name| format!("Building {name}"))).or_else(|| s.picked_note()).or_else(|| s.selection.first().filter(|_| s.selection.len()==1).and_then(|id| s.combination_notice(*id))).or_else(|| s.selected_repeat_notice().map(str::to_owned)).unwrap_or_else(|| match s.selection.len() {
             0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
             1 => String::new(),
             n => format!("{n} objects selected"),
@@ -1883,7 +1919,7 @@ impl App {
         self.refresh_part_ready(cx);
         // The properties of a single selected item.
         let single = if s.selection.len() == 1 && s.pending_feature_name().is_none() {
-            s.doc.item(s.selection[0]).cloned()
+            s.doc.item(s.selection[0]).filter(|i| !s.rolled_rows().contains(&i.id)).cloned()
         } else {
             None
         };
@@ -2011,6 +2047,15 @@ impl App {
                 self.ui.widget(cx,field).set_disabled(cx,attached);
             }
             self.ui.widget(cx, ids!(density_row)).set_visible(cx, item.is_body());
+            let source = match &item.kind {
+                solid_model::Kind::Combine { inputs, .. } => inputs.first().and_then(|&id| self.s.doc.item(id)),
+                _ => None,
+            };
+            let density_source = self.ui.label(cx, ids!(density_source));
+            density_source.set_visible(cx, source.is_some());
+            if let Some(base) = source {
+                density_source.set_text(cx, &format!("{}'s density. First body: {}", item.name, base.name));
+            }
             if item.is_body() {
                 self.show_field(cx, ids!(density), Field::Density, show_number(item.density));
             }
@@ -2075,7 +2120,19 @@ impl App {
     // Commands.
 
     fn add(&mut self, cx: &mut Cx, kind: ShapeKind) {
-        let id = self.s.doc.add(kind);
+        let bodies = &self.s.bodies;
+        let failures = &self.s.failures;
+        let result = self.s.doc.add_with_meshes(kind, |doc, id| {
+            match bodies.get(&id) {
+                Some(body) if body.current || failures.contains_key(&id) => Ok(Some(body.mesh.clone())),
+                None if failures.contains_key(&id) => Ok(None),
+                _ => Err(format!("Waiting for {} to rebuild before placing a new shape", doc.item(id).unwrap().name)),
+            }
+        });
+        let id = match result {
+            Ok(id) => id,
+            Err(reason) => { self.status(cx, &reason); return; }
+        };
         self.s.added.push(id);
         self.s.selection = vec![id];
         let name = self.s.doc.item(id).map(|i| i.name.clone()).unwrap_or_default();
@@ -2226,10 +2283,12 @@ impl App {
     }
 
     fn new_document(&mut self, cx: &mut Cx) {
+        self.close_save_choices(cx);
         self.s.added.clear();
         self.s.clear_builds();
         self.s.doc = Document::new();
         self.s.path = None;
+        self.s.initial_link_target = None;
         self.s.disk_version = None;
         self.s.open_document = None;
         self.s.selection.clear();
@@ -2241,6 +2300,7 @@ impl App {
     fn ask_open(&mut self, cx: &mut Cx) {
         self.status(cx, "Choose a document to open");
         self.s.preparing_stl = None;
+        self.s.export_destination = None;
         self.s.asked = Some(Asked::Open(self.s.doc.revision()));
         cx.open_select_file_dialog(
             FileDialog::new().set_title("Open a Solid document".into()).add_filter("Solid document".into(), vec!["solid".into()]),
@@ -2250,6 +2310,7 @@ impl App {
     fn ask_save(&mut self, cx: &mut Cx) {
         self.status(cx, "Choose where to save the document");
         self.s.preparing_stl = None;
+        self.s.export_destination = None;
         self.s.asked = Some(Asked::Save);
         let name = self
             .s
@@ -2267,6 +2328,7 @@ impl App {
     }
 
     fn ask_export(&mut self, cx: &mut Cx, format: export::Format) {
+        if self.s.export_destination.is_some() { return; }
         match self.s.prepare_export(format) {
             Ok(()) => self.status(cx, &format!("Preparing {}",format.label())),
             Err(error) => self.status(cx, &error),
@@ -2274,12 +2336,27 @@ impl App {
     }
 
     fn show_export_dialog_when_ready(&mut self, cx: &mut Cx) {
+        if let Some((_, format)) = self.s.export_destination.as_ref() {
+            if let Err(error) = self.s.prepare_export(*format) {
+                self.s.export_destination = None;
+                self.status(cx, &error);
+                return;
+            }
+        }
         let Some(result) = self.s.prepared_stl() else { return };
+        let destination = self.s.export_destination.take();
         match result {
             Ok(stl) => {
+                if let Some((checked, _)) = destination {
+                    self.start_file(cx, checked.path().to_owned(), FileOperation::Save, move |output| {
+                        stl.publish(&checked)?;
+                        Ok(FileResult::Exported(stl.success(output)))
+                    });
+                    return;
+                }
                 let format = stl.format;
                 let label = format.label();
-                self.s.asked = Some(Asked::Export(stl));
+                self.s.asked = Some(Asked::Export(self.s.doc.revision(), stl));
                 self.status(cx, &format!("Choose where to export the {label}"));
                 cx.open_save_file_dialog(FileDialog::new()
                     .set_title(format!("Export {label}"))
@@ -2292,11 +2369,10 @@ impl App {
 
     fn export_to(&mut self, cx: &mut Cx, path: PathBuf, stl: export::EncodedExport) {
         let document = self.s.path.clone();
-        let (output, mode) = dialog_destination(path.clone(), stl.format.extension());
-        self.start_file(cx, output, FileOperation::Save, move |output| {
-            if path.extension().is_none() { export::check_output(&path, document.as_deref(), stl.format)?; }
-            stl.write(output, document.as_deref(), mode)?;
-            Ok(FileResult::Exported(stl.success(output)))
+        self.start_file(cx, path, FileOperation::Save, move |path| {
+            let checked = export::chosen_output(path.to_owned(), document.as_deref(), stl.format)?;
+            stl.publish(&checked)?;
+            Ok(FileResult::Exported(stl.success(checked.path())))
         });
     }
 
@@ -2308,72 +2384,66 @@ impl App {
     }
 
     fn save_to(&mut self, cx: &mut Cx, path: PathBuf) {
-        let mode = if self.s.path.as_ref() == Some(&path) && self.s.disk_version.is_some() { WriteMode::Replace } else { WriteMode::CreateNew };
-        self.write_document(cx, path, mode, true);
-    }
-
-    fn write_document(&mut self, cx: &mut Cx, path: PathBuf, mode: WriteMode, ordinary_save: bool) {
-        let before = self.s.doc.revision();
-        let note = self.s.editor.as_mut().and_then(|e| e.drawing.save_chain(&mut self.s.doc, e.id));
-        if self.s.doc.revision() != before { self.document_changed(cx); }
-        let snapshot = match self.s.doc.prepare_save(&path) {
-            Ok(snapshot) => snapshot,
-            Err(reason) => { self.status(cx, &reason); return; }
-        };
-        let revision = self.s.doc.revision();
-        let previous = if mode == WriteMode::Replace { self.s.disk_version.clone() } else { None };
-        let current = self.s.open_document.clone();
-        self.start_file(cx, path, FileOperation::Save, move |chosen| {
-            let name = chosen.file_name().unwrap_or(chosen.as_os_str()).to_string_lossy();
-            if ordinary_save { disk::check(chosen, &name, previous.as_ref())?; }
-            let disk::OpenClaim::Held(lease) = disk::claim(chosen, current, true)
-                .map_err(|error| format!("Could not save \"{name}\". {error}"))? else { unreachable!() };
-            let version = if ordinary_save {
-                snapshot.write_recorded(mode, |stage, dest, new| {
-                    disk::publish(stage, dest, &name, previous.as_ref(), new, disk::exchange)
-                })
-            } else {
-                snapshot.write_version(mode)
-            }?;
-            Ok(FileResult::Saved(revision, note, version, lease))
-        });
+        let mode = if self.s.path.as_ref() == Some(&path) && (self.s.disk_version.is_some() || self.s.initial_link_target.is_some()) { WriteMode::Replace } else { WriteMode::CreateNew };
+        self.write_document(cx, path, mode, SaveRequest::Ordinary);
     }
 
     fn open_from(&mut self, cx: &mut Cx, path: PathBuf) {
-        self.read_document(cx, path, false, false);
+        self.read_document(cx, path, false, None);
     }
 
-    fn read_document(&mut self, cx: &mut Cx, path: PathBuf, allow_new: bool, anyway: bool) {
+    fn read_document(&mut self, cx: &mut Cx, path: PathBuf, allow_new: bool, approved: Option<PathBuf>) {
         if import::is_step(&path) {
             self.import_from(cx, path);
             return;
         }
         let current = self.s.open_document.clone();
         self.start_file(cx, path, FileOperation::Open, move |path| {
-            if allow_new && !path.exists() { return Ok(FileResult::NewPath); }
-            let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
-            match disk::claim(path, current, anyway)
-                .map_err(|error| format!("Could not open \"{name}\". {error}"))? {
-                disk::OpenClaim::Elsewhere => Ok(FileResult::OpenElsewhere),
-                disk::OpenClaim::Held(lease) => {
-                    let (doc, version) = Document::open_recorded(path)?;
-                    Ok(FileResult::Opened(doc, version, lease))
-                }
+            if allow_new && path.metadata().is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound) {
+                let target = path.is_symlink().then(|| WriteMode::Replace.destination(path)).transpose()
+                    .map_err(|error| format!("Could not open \"{}\". {error}", path.display()))?;
+                return Ok(FileResult::NewPath(target));
             }
+            let (read_path, lease) = match WriteMode::Replace.destination(path) {
+                Ok(target) => {
+                    let anyway = approved.as_ref() == Some(&target);
+                    let lease = match disk::claim_target(target.clone(), current, anyway) {
+                        Ok(disk::OpenClaim::Held(lease)) => Some(lease),
+                        Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(target))),
+                        Err(_) => None,
+                    };
+                    (target, lease)
+                }
+                Err(_) => (path.to_owned(), None),
+            };
+            let (doc, version) = Document::open_recorded(&read_path)?;
+            let lease = match lease {
+                Some(held) if !held.holds_version(&version) => {
+                    match disk::claim_identity(read_path.clone(), version.unix_identity(), Some(held), false) {
+                        Ok(disk::OpenClaim::Held(lease)) => Some(lease),
+                        Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(read_path))),
+                        Err(_) => None,
+                    }
+                }
+                held => held,
+            };
+            Ok(FileResult::Opened(doc, version, lease))
         });
     }
 
     fn answer_open_elsewhere(&mut self, cx: &mut Cx, open: bool) {
-        let Some(path) = self.s.open_elsewhere.take() else { return };
+        let Some((path, choice)) = self.s.open_elsewhere.take() else { return };
         self.ui.view(cx, ids!(open_conflict)).set_visible(cx, false);
         self.ui.label(cx, ids!(status)).set_visible(cx, true);
         self.ui.label(cx, ids!(hint)).set_visible(cx, true);
-        if open {
-            self.read_document(cx, path, false, true);
-        } else {
-            self.status(cx, "Open cancelled");
-            SignalToUI::set_ui_signal();
+        match (open, choice) {
+            (true, Elsewhere::Open(target)) => self.read_document(cx, path, false, Some(target)),
+            (true, Elsewhere::SaveAs(mode, version)) =>
+                self.write_document(cx, path, mode, SaveRequest::Approved(version)),
+            (false, Elsewhere::Open(_)) => self.status(cx, "Open cancelled"),
+            (false, Elsewhere::SaveAs(..)) => self.status(cx, "Save cancelled"),
         }
+        SignalToUI::set_ui_signal();
     }
 
     fn start_file(&mut self, cx: &mut Cx, path: PathBuf, operation: FileOperation,
@@ -2395,6 +2465,13 @@ impl App {
         }
     }
 
+    fn note_missing_lease(&mut self, message: &mut String) {
+        if self.s.open_document.is_none() && !self.s.lease_warning_shown {
+            message.push_str(". Cannot tell whether the file is open in another copy of Solid");
+            self.s.lease_warning_shown = true;
+        }
+    }
+
     fn finish_file(&mut self, cx: &mut Cx) {
         use std::sync::mpsc::TryRecvError;
         let Some(file) = &self.s.file else { return };
@@ -2406,27 +2483,44 @@ impl App {
         let path = self.s.file.take().unwrap().path;
         match result {
             Ok(FileResult::Saved(revision, note, version, lease)) => {
-                self.s.open_document = Some(lease);
+                self.close_save_choices(cx);
+                self.s.open_document = lease;
+                self.s.initial_link_target = None;
                 self.s.disk_version = Some(version);
                 self.s.doc.acknowledge_save(revision);
                 let mut message = format!("Saved {}", path.display());
                 if let Some(note) = note { message.push_str(". "); message.push_str(&note); }
+                self.note_missing_lease(&mut message);
                 self.status(cx, &message);
                 self.s.path = Some(path);
                 self.refresh_panels(cx);
+                return;
+            }
+            Ok(FileResult::ExportDestination(checked, format)) => {
+                self.s.export_destination = Some((checked, format));
+                self.status(cx, &format!("Preparing {}", format.label()));
+                SignalToUI::set_ui_signal();
                 return;
             }
             Ok(FileResult::Exported(count)) => {
                 self.status(cx, &count);
                 return;
             }
-            Ok(FileResult::NewPath) => {
+            Ok(FileResult::SaveConflict(reason, observed)) => {
+                self.s.save_conflict = Some((path, observed));
+                self.ui.view(cx, ids!(save_conflict)).set_visible(cx, true);
+                self.ui.view(cx, ids!(copy_destination)).set_visible(cx, false);
+                self.status(cx, &reason);
+                return;
+            }
+            Ok(FileResult::NewPath(target)) => {
+                self.s.initial_link_target = target;
                 self.s.disk_version = None;
                 self.s.path = Some(path);
                 self.status(cx, "Ready");
             }
             Ok(FileResult::Imported(doc, omitted)) => self.finish_import(cx, doc, path, omitted),
-            Ok(FileResult::OpenElsewhere) => {
+            Ok(FileResult::Elsewhere(choice)) => {
                 if self.s.doc.items().is_empty() { self.refresh_panels(cx); }
                 let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
                 let shown = name.chars().take(48).collect::<String>();
@@ -2434,7 +2528,9 @@ impl App {
                 let name = format!("{shown}{abbreviation}");
                 self.ui.label(cx, ids!(open_conflict_text))
                     .set_text(cx, &format!("{name} is already open in another copy of Solid"));
-                self.s.open_elsewhere = Some(path);
+                let action = match choice { Elsewhere::Open(_) => "Open Anyway", Elsewhere::SaveAs(..) => "Save Anyway" };
+                self.ui.button(cx, ids!(open_anyway)).set_text(cx, action);
+                self.s.open_elsewhere = Some((path, choice));
                 self.ui.label(cx, ids!(status)).set_visible(cx, false);
                 self.ui.label(cx, ids!(hint)).set_visible(cx, false);
                 self.ui.view(cx, ids!(open_conflict)).set_visible(cx, true);
@@ -2442,8 +2538,11 @@ impl App {
                 return;
             }
             Ok(FileResult::Opened(doc, version, lease)) => {
-                self.s.open_document = Some(lease);
+                self.close_save_choices(cx);
+                self.s.open_document = lease;
+                self.s.initial_link_target = None;
                 self.s.disk_version = Some(version);
+                self.s.editor = None;
                 self.s.doc = doc;
                 self.s.selection.clear();
                 let mut message = format!("Opened {}", path.file_name().unwrap_or(path.as_os_str()).to_string_lossy());
@@ -2451,6 +2550,7 @@ impl App {
                     message.push_str(". ");
                     message.push_str(note);
                 }
+                self.note_missing_lease(&mut message);
                 self.status(cx, &message);
                 self.s.path = Some(path);
                 let frame_bodies = self.s.doc.roots().into_iter().any(|item| item.visible && item.is_body());
@@ -2518,7 +2618,8 @@ impl App {
         use Interaction::*;
         let target = |activates, hit: &dyn Fn(WidgetRef) -> bool| {
             [(ids!(viewport), Canvas), (ids!(section_on_face), FaceButton),
-             (ids!(new_doc), Request(Discard::New)), (ids!(open_doc), Request(Discard::Open)), (ids!(import_step), Request(Discard::Import))]
+             (ids!(new_doc), Request(Discard::New)), (ids!(open_doc), Request(Discard::Open)),
+             (ids!(import_step), Request(Discard::Import)), (ids!(reload_file), Request(Discard::Reload))]
                 .into_iter().find_map(|(id, input)| hit(self.ui.widget(cx, id)).then_some(input))
                 .filter(|input| activates || !matches!(input, Request(_))).unwrap_or(Command)
         };
@@ -2578,6 +2679,7 @@ impl App {
                     Discard::New => "Click New",
                     Discard::Open => "Click Open",
                     Discard::Import => "Click Import STEP",
+                    Discard::Reload => "Click Reload",
                     Discard::Close | Discard::Quit => "Close",
                 };
                 self.status(cx, &format!("This document has unsaved changes. {what} again to discard them"));
@@ -2640,6 +2742,12 @@ impl App {
                 Some(Asked::OpenSelected(path)) => self.import_from(cx, path),
                 _=>self.ask_import(cx),
             },
+            Command::Discard(Discard::Reload) => {
+                if let Some((path, observed)) = &self.s.save_conflict {
+                    let approved = observed.as_ref().ok().map(|file| file.target.clone());
+                    self.read_document(cx, path.clone(), false, approved);
+                }
+            }
             Command::Discard(Discard::Close | Discard::Quit) => {}
             Command::Save => self.save(cx),
             Command::SaveAs => self.ask_save(cx),
@@ -2778,7 +2886,7 @@ impl MatchEvent for App {
         // A path on the command line: open it, or start a new document that saves there.
         let path = launch_path(std::env::args_os().skip(1));
         match path {
-            Some(path) => self.read_document(cx, path, true, false),
+            Some(path) => self.read_document(cx, path, true, None),
             None => self.document_changed(cx),
         }
     }
@@ -2813,6 +2921,7 @@ impl MatchEvent for App {
             }
             return;
         }
+        if self.handle_save_choices(cx, actions) { return; }
         // Fields first: a click elsewhere takes the focus from a field in the same batch, and
         // its value belongs to the item that was selected before the click.
         if self.s.file.is_none() && self.s.accepts_commands() {
@@ -3214,7 +3323,7 @@ impl MatchEvent for App {
             };
             if !matches!((answer, &self.s.asked),
                 (FileDialogAction::FileSelected { .. } | FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_) | Asked::Import(_))) |
-                (FileDialogAction::SaveFileSelected { .. } | FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save | Asked::Export(_)))) {
+                (FileDialogAction::SaveFileSelected { .. } | FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save | Asked::Export(..)))) {
                 continue;
             }
             if self.s.begin_interaction(Interaction::Command) { self.sync_section(cx); }
@@ -3238,12 +3347,26 @@ impl MatchEvent for App {
                 (FileDialogAction::FileCancelled { .. }, Some(Asked::Import(_))) => self.status(cx, "STEP import cancelled"),
                 (FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) => self.status(cx, "Open cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => self.status(cx, "Save cancelled"),
-                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(file))) => self.status(cx, &format!("{} export cancelled",file.format.label())),
-                (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(stl))) => self.export_to(cx, path.clone(), stl),
+                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(_, file))) => self.status(cx, &format!("{} export cancelled",file.format.label())),
+                (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(revision, stl))) => {
+                    if self.commit_reply_field(cx) == Some(false) { continue; }
+                    if let Some(reason) = self.s.export_view_refusal() {
+                        self.status(cx, reason);
+                    } else if revision == self.s.doc.revision() {
+                        self.export_to(cx, path.clone(), stl);
+                    } else {
+                        let document = self.s.path.clone();
+                        let format = stl.format;
+                        self.start_file(cx, path.clone(), FileOperation::Save, move |path| {
+                            let checked = export::chosen_output(path.to_owned(), document.as_deref(), format)?;
+                            Ok(FileResult::ExportDestination(checked, format))
+                        });
+                    }
+                }
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => {
                     if self.commit_reply_field(cx) != Some(false) {
                         let (destination, mode) = dialog_destination(path.clone(), "solid");
-                        self.write_document(cx, destination, mode, false);
+                        self.write_document(cx, destination, mode, SaveRequest::SaveAs);
                     } else {
                         self.waiting_for_field = Some((Command::SaveAs, self.s.doc.revision(), self.s.selection.clone()));
                     }
@@ -3681,7 +3804,7 @@ mod tests {
     fn save_refuses_a_document_that_appeared_after_startup() {
         let (mut cx, mut app) = widget_tree_without_a_window();
         let path = std::env::temp_dir().join(format!("first-save-{}.solid", std::process::id()));
-        app.start_file(&mut cx, path.clone(), FileOperation::Open, |_| Ok(FileResult::NewPath));
+        app.start_file(&mut cx, path.clone(), FileOperation::Open, |_| Ok(FileResult::NewPath(None)));
         wait_for_file(&mut cx, &mut app);
         app.command(&mut cx, Command::Add(ShapeKind::Box));
         let flange = include_bytes!("../../samples/flange.solid");
@@ -3746,7 +3869,7 @@ mod tests {
         std::fs::remove_dir_all(folder).unwrap();
         assert!(app.s.doc.is_modified());
         assert_eq!(app.ui.label(&cx, ids!(status)).text(),
-            "part.solid appeared on disk after this document was started. Use Save As to choose a name");
+            "part.solid appeared on disk after this document was started");
     }
 
     #[test]
@@ -3869,7 +3992,7 @@ mod tests {
             assert!(std::time::Instant::now() < limit);
             std::thread::yield_now();
         };
-        app.s.asked = Some(Asked::Export(stl));
+        app.s.asked = Some(Asked::Export(app.s.doc.revision(), stl));
         app.handle_actions(&mut cx, &[Box::new(FileDialogAction::SaveFileSelected {
             id: id!(dialog), path: path.clone(),
         })]);
@@ -4112,7 +4235,7 @@ mod tests {
             app.s.doc.add(ShapeKind::Box);
             let revision = app.s.doc.revision();
             if launch {
-                app.read_document(&mut cx, path.clone(), true, false);
+                app.read_document(&mut cx, path.clone(), true, None);
             } else {
                 app.s.asked = Some(Asked::Open(revision));
                 app.handle_actions(&mut cx, &[Box::new(FileDialogAction::FileSelected {

@@ -68,7 +68,8 @@ The v0.27 “Exchange in” tour imports, drills and re-exports a STEP bracket w
 - **Files**: undo and redo, save and open (every older file version still opens), STL export and exact STEP exchange. Choose
   **Import STEP** beside **Open** to start a document from a `.step` or `.stp` part.
   Save the document as `.solid` to keep the imported solids and your edits together.
-  Open also reports unfamiliar file fields that Save will drop. When another copy of Solid has a file open, choose Open Anyway or Cancel in the window.
+  Open also reports unfamiliar file fields that Save will drop.
+  When another copy has the file open, Open and Save As both ask before continuing.
 - **Toolbar**: every command has an icon over its name.
 
 Geometry is exact since v0.6: bodies are built by a B-rep kernel, so a cylinder's volume reads
@@ -111,8 +112,10 @@ Five minutes, no script:
    Press Escape to leave the tool, then **Finish Sketch**. The body follows, and the fillet
    of step 3 stays on the edge you picked.
 5. **Section** to look inside, and drag the arrow to move the cut. **Measure**, then click two
-   points on the model: the status bar gives the distance, the distance from the first point
-   to the second face, and for two parallel faces the gap between them.
+   entities on the model. The guide joins their nearest points. A flat face ends at its
+   boundary, and a cylindrical wall or circular rim selects its axis. If the gap to a flat
+   face differs from the distance to its plane, the status bar gives both. A distance
+   measured on display facets is labelled **about** in the guide and status.
 
 [CHANGELOG.md](CHANGELOG.md) has a how-to for each version's features and the known problems.
 

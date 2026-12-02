@@ -43,7 +43,7 @@ fn any_input(doc: &Document, root: &Item, matches: impl Fn(&Item, bool) -> bool)
 }
 
 fn open_profile(item: &Item, rail: bool) -> bool {
-    !rail && matches!(&item.kind, Kind::Sketch(s) if s.outlines.is_empty())
+    !rail && matches!(&item.kind, Kind::Sketch(s) if !s.has_closed_profile())
 }
 
 pub(super) fn has_open_profile(doc: &Document, item: &Item) -> bool {
@@ -149,7 +149,9 @@ impl State {
     }
 
     pub(super) fn combine_selected(&mut self, mode: CombineMode) -> String {
+        let rolled_stock = self.rollback_body();
         for &id in &self.selection {
+            if Some(id) == rolled_stock && self.selection.first() == Some(&id) { continue; }
             if let Some(parent) = self.doc.parent_of(id) {
                 return format!(
                     "Choose separate bodies to combine. {} is part of {}",
@@ -159,11 +161,12 @@ impl State {
             }
         }
         let (roots, _) = self.view_selection();
-        if let Err(reason) = self.doc.check_feature_inputs(&roots) { return reason; }
-        let Some(id) = self.doc.combine(mode, &roots) else {
-            return "Select two or more bodies: the first one selected is the base".into();
+        let id = match self.doc.combine_at(mode, &roots) {
+            Ok(id) => id,
+            Err(reason) => return reason,
         };
         self.selection = vec![id];
+        if let Some(notice) = self.combination_density_notice(id) { return notice; }
         let name = &self.doc.item(id).unwrap().name;
         if mode == CombineMode::Cut {
             let base = &self.doc.item(roots[0]).unwrap().name;
@@ -184,7 +187,7 @@ impl State {
             Some(_) => return None,
             None => self.nested_measures.get(&id)?.combination?,
         };
-        let mut notes = Vec::new();
+        let mut notes: Vec<_> = self.combination_density_notice(id).into_iter().collect();
         if let Some(index) = report.unchanged_tool {
             if *mode == CombineMode::Cut { notes.push("The cut removes no material".into()); }
             else if inputs.len() == 2 { notes.push("The tool adds no material".into()); }
@@ -216,7 +219,15 @@ impl State {
     }
 
     fn checking_input_history(&self, id: ItemId) -> bool {
-        self.worker.is_some() && self.history.row(id).is_none() && self.failed_input(id).is_some()
+        let Some((revision, document, roots)) = &self.history.request else { return false };
+        if *revision != self.root_builds.revision || *document != self.doc.revision()
+            || self.history.row(id).is_some() || self.failed_input(id).is_none() { return false; }
+        let mut next = Some(id);
+        while let Some(item) = next {
+            if roots.contains(&item) && !self.history.parts.contains_key(&item) { return true; }
+            next = self.doc.parent_of(item);
+        }
+        false
     }
 
     pub(super) fn failure_text(&self, id: ItemId) -> Option<String> {
@@ -633,15 +644,15 @@ impl State {
         let document = self.doc.revision();
         if self.history.request.as_ref().is_some_and(|(r,d,requested)|
             *r == revision && *d == document && ids.iter().all(|id| requested.contains(id))) { return Ok(()); }
-        self.history.request = Some((revision, document, ids.clone()));
-        let doc = self.doc.build_snapshot();
-        let (send, receive) = std::sync::mpsc::channel();
-        self.history.receive = Some(receive);
         if self.failed_worker.is_none() {
             self.failed_worker = Some(solid_engine::Worker::new(
                 Box::new(solid_engine::MeshEngine::new()), Box::new(super::SignalToUI::set_ui_signal),
             ).map_err(|error| format!("The repair preview worker could not start: {error}"))?);
         }
+        self.history.request = Some((revision, document, ids.clone()));
+        let doc = self.doc.build_snapshot();
+        let (send, receive) = std::sync::mpsc::channel();
+        self.history.receive = Some(receive);
         self.failed_worker.as_ref().unwrap().submit_task(move |engine, stop| {
             let mut bodies = Vec::new();
             for id in ids {

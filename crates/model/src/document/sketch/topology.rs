@@ -123,18 +123,35 @@ impl Sketch {
                 *uses.entry(*id).or_insert(0) += 1;
             }
         }
+        // A closed ring and a still-open fragment can both descend from the
+        // same cap. Count the open claim before assigning either successor.
+        let closed_edges: HashSet<_> = rings.iter().flatten().map(|(edge, _)| *edge).collect();
+        let open_claims: BTreeSet<_> = caps.iter()
+            .filter(|(edge, _)| !closed_edges.contains(edge))
+            .map(|(_, cap)| *cap).collect();
+        let mut fresh = || -> Result<OutlineId, String> {
+            if *next >= i64::MAX as u64 - 1 { return Err("No outline ids left.".into()); }
+            let id = *next;
+            *next += 1;
+            Ok(id)
+        };
+        let mut replacements = BTreeMap::new();
+        for cap in open_claims {
+            if let Some(count) = uses.get_mut(&cap) {
+                *count += 1;
+                replacements.insert(cap, fresh()?);
+            }
+        }
+        for (edge, cap) in &mut caps {
+            if !closed_edges.contains(edge) {
+                if let Some(new) = replacements.get(cap) { *cap = *new; }
+            }
+        }
         let mut reversed = HashSet::new();
         for (ring, candidates) in rings.into_iter().zip(candidates) {
             let id = match candidates.first() {
                 Some(id) if candidates.len() == 1 && uses[id] == 1 => *id,
-                _ => {
-                    if *next >= i64::MAX as u64 - 1 {
-                        return Err("No outline ids left.".into());
-                    }
-                    let id = *next;
-                    *next += 1;
-                    id
-                }
+                _ => fresh()?,
             };
             let members: BTreeSet<_> = ring.iter().map(|(edge, _)| *edge).collect();
             for edge in &members {
