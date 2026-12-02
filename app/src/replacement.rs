@@ -123,8 +123,11 @@ impl App {
         self.pending_hole_fields = Some(PendingHoleFields {
             hole: item.id, pick, revision: self.s.doc.revision(), source, mesh: mesh.clone(), ready: Some(ready),
         });
-        let at = if pick.is_some() { self.s.last_hole_entry(item.id, at) } else { at };
-        let name = item.pick_names.first().cloned().flatten();
+        let (at, name) = if pick.is_some() {
+            self.s.hole_repair_place(item.id, at)
+        } else {
+            (at, item.pick_names.first().cloned().flatten())
+        };
         let mesh = mesh.clone();
         self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
             let face = match pick {

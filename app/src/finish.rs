@@ -345,7 +345,8 @@ impl State {
             tag.set_face_hit(raw_hit);
             if let Some(item) = self.doc.item(body).filter(|_| repair) {
                 if let solid_model::Kind::Hole {at,..} = item.kind {
-                    tag.prefer_hole_entry(self.last_hole_entry(body, at).point,item.pick_names.first().cloned().flatten());
+                    let (entry, owner) = self.hole_repair_place(body, at);
+                    tag.prefer_hole_entry(entry.point, owner);
                 }
             }
         }

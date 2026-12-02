@@ -1673,3 +1673,36 @@ fn opening_a_face_boss_keeps_the_complete_preview_while_a_cold_open_recovers_the
     assert_eq!(recovered.volume, mesh.volume);
     assert!((good.volume - recovered.volume - 576.).abs() < 1e-6);
 }
+
+#[test]
+fn use_pick_keeps_the_last_edge_driven_hole_centre_after_the_wall_grows() {
+    let mut state = State::default();
+    let stock = state.doc.add(ShapeKind::Box);
+    state.doc.set_shape(stock, Shape::Box { width: 60., height: 10., depth: 40. });
+    state.doc.set_position(stock, [0.; 3]);
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&state.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let original = FacePick { point: [10., 5., -5.], normal: [0., 1., 0.] };
+    let face = top(&mesh);
+    let grid = solid_engine::HolePlacement::new(&mesh, placement_matrix([0.; 3], [0.; 3]),
+        original, mesh.face_name(face)).unwrap();
+    let edges = [[30., 5., 0.], [0., 5., -20.]].map(|at|
+        grid.edge_at(mesh.edge_at(at).unwrap() as usize, at).unwrap());
+    let (entry, names) = grid.from_edges(&edges).unwrap();
+    let hole = state.doc.hole(stock, 4., None, entry).unwrap();
+    state.doc.set_pick_names(hole, names);
+    state.doc.set_shape(stock, Shape::Box { width: 100., height: 10., depth: 60. });
+    let mesh = engine.build(&state.doc.tagged_solid_of(hole).unwrap()).unwrap();
+    state.accept_body(hole, Ok(mesh));
+    let expected = [30., 5., -15.];
+    assert_eq!(state.last_hole_entry(hole, entry).point, expected);
+    state.doc.set_suppressed(hole, true);
+    let stock = engine.build(&state.doc.tagged_solid_of(hole).unwrap()).unwrap();
+    let top = top(&stock);
+    state.accept_body(hole, Ok(stock));
+    pick_face(&mut state, hole, top, [1., 5., 1.]);
+    let work = state.repick_job().unwrap();
+    assert!(state.finish_modifier(evaluate(work)).unwrap().contains("Kept the hole centre"));
+    let Kind::Hole { at, .. } = state.doc.item(hole).unwrap().kind else { unreachable!() };
+    assert_eq!(at.point, expected, "Use Pick must keep the last axis the two edges placed");
+}

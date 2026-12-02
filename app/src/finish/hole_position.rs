@@ -61,6 +61,14 @@ impl State {
         self.hole_entries.get(&id).filter(|(at, _)| *at == stored).map_or(stored, |(_, placed)| *placed)
     }
 
+    /// An ordinary anchor can still move with its owner. When two edges drive the
+    /// centre, its most recent built entry supersedes the anchor from the original edit.
+    pub(crate) fn hole_repair_place(&self, id: ItemId, stored: FacePick) -> (FacePick, Option<solid_engine::PickName>) {
+        let owner = self.doc.item(id).filter(|_| self.doc.hole_edge_distances(id).is_none())
+            .and_then(|item| item.pick_names.first()).cloned().flatten();
+        (self.last_hole_entry(id, stored), owner)
+    }
+
     // Older measurement jobs can return an exact body without provenance. The Hole
     // command already verified this same input; a changed recipe cannot reuse it.
     pub(crate) fn named_hole_input(&self, source: ItemId, mesh: &Arc<Mesh>, hole: &Mesh) -> Arc<Mesh> {

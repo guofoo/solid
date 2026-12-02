@@ -83,7 +83,7 @@ impl Mesh {
     pub fn resolved_hole_entries(&self) -> impl Iterator<Item = (u64, FacePick, FacePick)> + '_ {
         self.resolved.iter().filter_map(|hint| {
             let [Some(name), ..] = hint.names.as_slice() else { return None };
-            name.anchor()?;
+            if name.anchor().is_none() && name.offset().is_none() { return None; }
             Some((hint.item, *hint.clicks.first()?, *hint.resolved.first()?))
         })
     }
@@ -679,6 +679,26 @@ impl Bindings {
 mod replacement_tests {
     use super::*;
     use crate::{Engine, MeshEngine};
+
+    #[test]
+    fn a_legacy_face_offset_remembers_the_built_axis_when_its_old_face_is_removed() {
+        let mut engine = MeshEngine::new();
+        let stock = Solid::Box { size: [60., 10., 40.] }.tagged(NodeTag::new(1, "Plate"));
+        let mesh = engine.build(&stock).unwrap();
+        let at = FacePick { point: [-11., 5., 8.], normal: [0., 1., 0.] };
+        let face = mesh.face_at(at.point, at.normal).unwrap() as usize;
+        let mut centre = mesh.face_name(face).unwrap().clone();
+        centre.set_offset([0.; 2]);
+        let mut tag = NodeTag::new(2, "Bore");
+        tag.picks = vec![Some(centre)];
+        let hole = Solid::Hole { solid: Box::new(stock), at, diameter: 4., depth: None }.tagged(tag);
+        let built = engine.build(&hole).unwrap();
+        let (_, stored, axis) = built.resolved_hole_entries().next().expect("remember a version 13 hole");
+        assert_eq!(stored, at);
+        assert_eq!(axis.point, [0., 5., 0.]);
+        let picked = FacePick {point: [18., 5., 7.], ..at};
+        assert_eq!(mesh.replacement_entry(face, Some((axis.point, None)), picked), (axis, true));
+    }
 
     #[test]
     fn a_removed_hub_projects_its_axis_onto_the_disc_and_an_outside_entry_uses_the_click() {
