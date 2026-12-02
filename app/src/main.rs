@@ -284,6 +284,7 @@ script_mod! {
                                 remove_feature := Button{visible: false text: "Remove Feature"}
                                 readouts := View{
                                     width: Fill height: 112 flow: Down
+                                    padding: Inset{right: 10}
                                     View{width: Fill height: 42
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
                                         measure := PropertyNote{}
