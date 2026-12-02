@@ -16,6 +16,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   to change how it is placed. The Hole panel shows the current placement.
   A document with a centred Hole uses file version 29.
 
+- From two edges works while rolled back. It shows the input of the Hole and
+  reports a failed input when the edges cannot be picked.
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces

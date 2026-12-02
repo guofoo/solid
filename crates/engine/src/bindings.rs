@@ -283,7 +283,20 @@ impl Mesh {
         let boundary = || self.part_edges.iter().filter(|e|e.faces.contains(&(i as u32)));
         let outer = boundary().filter_map(|e| {
             if !matches!(e.shape, crate::part_reference::SpatialCurve::Round {closed:true,..}) { return None; }
-            self.round_edge(e.display_edge?)
+            let mut rim = self.round_edge(e.display_edge?)?;
+            // Use the cylinder's analytic axis if the adjacent wall supplies one.
+            // Fitting just the sampled circle can shift even a cardinal-axis centre.
+            let other = e.faces.iter().find(|&&face| face as usize != i);
+            if let Some(wall) = other.and_then(|&f|self.round_face(f as usize)) {
+                let face = self.face_info.get(i)?;
+                let normal = face.normal?;
+                let cosine = dot(wall.axis,normal);
+                if cosine.abs() > 1.-1e-9 {
+                    let t = dot(sub(face.middle,wall.center),normal)/cosine;
+                    rim.center = std::array::from_fn(|k|wall.center[k]+t*wall.axis[k]);
+                }
+            }
+            Some(rim)
         }).max_by(|a,b| a.diameter.total_cmp(&b.diameter));
         if let Some(rim) = outer {
             let radius = rim.diameter*0.5;
