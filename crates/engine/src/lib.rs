@@ -26,6 +26,8 @@ pub use extrusion_end::ExtrusionLimit;
 mod repeat;
 pub use repeat::{Repeat, RepeatOperation};
 mod hole_placement;
+mod sketch_holes;
+pub use sketch_holes::{HolePoint, SketchHoles};
 mod feature_refusal;
 pub use feature_refusal::FeatureRefusal;
 mod hole_shape;
@@ -180,6 +182,8 @@ pub enum Solid {
     Hole { solid: Box<Solid>, shape: HoleShape, diameter: f64, depth: Option<f64>, at: FacePick },
     /// Drill these entries against the same uncut body, reporting the failing instance.
     Holes { solid: Box<Solid>, shape: HoleShape, diameter: f64, depth: Option<f64>, seed: FacePick, picks: Vec<FacePick> },
+    /// Drill at the free-standing points of a sketch; the worker resolves it into `Holes`.
+    SketchHoles(Box<SketchHoles>),
     /// Reflect across the plane at `offset` along its normal. With `keep`, union the two halves.
     Mirror { solid: Box<Solid>, plane: Plane3, offset: f64, keep: bool },
     /// `a` combined with every tool in order.
