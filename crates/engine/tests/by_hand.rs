@@ -79,3 +79,27 @@ fn a_plate_edge_can_be_bevelled_after_a_cut() {
     assert!(mesh.exact);
     assert!((mesh.volume - (48000. - 192. * std::f64::consts::PI - 40.)).abs() < 1e-6);
 }
+
+#[test]
+fn the_triangle_boss_round_leaves_one_plate_face_and_the_entire_front_edge() {
+    let mut engine = MeshEngine::mesh_only();
+    let m = engine.build(&round_boss()).unwrap();
+    let edge = |p| m.edge_at(p).unwrap() as usize;
+    let front = edge([-5., 12., 25.]);
+    assert!(
+        (m.edge_info[front].length - 80.).abs() < 1e-6,
+        "{:?}",
+        m.edge_info[front]
+    );
+    assert_eq!(edge([38., 12., 25.]), front);
+    let face = |p| m.face_at(p, [0., 1., 0.]).unwrap();
+    assert_eq!(face([-10., 12., 0.]), face([37., 12., 23.]));
+    let expected = 3000. + 25. * (1. - std::f64::consts::FRAC_PI_4);
+    assert!((m.face_info[face([-10., 12., 0.]) as usize].area - expected).abs() < 0.15);
+    let bevel = engine.build(&bevel_plate()).unwrap();
+    assert!(
+        (m.volume - bevel.volume - 40.).abs() < 1e-6,
+        "removed {}",
+        m.volume - bevel.volume
+    );
+}

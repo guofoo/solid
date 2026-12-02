@@ -369,7 +369,7 @@ pub(super) fn blend(
         fit(&chains, &chosen, i, size, round, stop)?;
         let op = if round { cad::EdgeOp::Fillet(size) } else { cad::EdgeOp::Chamfer(size) };
         let mut tool = if matches!(c.shape, cad::EdgeShape::Line { .. }) {
-            straight_tool(c, op, &tol)
+            straight_tool(mesh, c, op, &tol)
         } else {
             cad::edge_tool(c, op, &tol).map(|(m, _)| m)
         }
@@ -406,8 +406,8 @@ pub(super) fn blend(
 
 // The platform deliberately enlarges its arc to intersect the faces at an
 // angle. On a straight edge we can extrude the tangent circular section
-// directly, extending its two ends outside the solid for a clean cut.
-fn straight_tool(c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad::Tolerance) -> Result<TriMesh, String> {
+// directly, passing an end only when its plane bounds the entire stock.
+fn straight_tool(mesh: &TriMesh, c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad::Tolerance) -> Result<TriMesh, String> {
     let a = c.points[0];
     let b = *c.points.last().unwrap();
     let axis = (b - a).normalize();
@@ -439,13 +439,22 @@ fn straight_tool(c: &cad::EdgeChain, op: cad::EdgeOp, tol: &cad::Tolerance) -> R
     points.extend([*points.last().unwrap() + c.n2 * lift, (c.n1 + c.n2) * lift, points[0] + c.n1 * lift]);
     let outline = points.iter().map(|p| [p.dot(u), p.dot(v)]).collect();
     let region = cad::Region { outer: cad::region::oriented(outline, true), holes: vec![] };
-    // A fill ends flush with the part. Extending it would leave a lip beyond
-    // both end faces. Subtractive tools may pass through the ends.
-    let overrun = if c.concave { 0. } else { 0.02 };
-    let mut tool = cad::extrude(&[region], a.distance(b) + 2. * overrun, 0., false)?;
+    // A boss can end inside the stock. Overrunning even a subtractive tool
+    // cuts a shallow ledge in its support and splits the real picking topology.
+    let mut before = if c.concave { 0. } else { 0.02 };
+    let mut after = before;
+    if !c.concave {
+        for &i in mesh.triangles.iter().flatten() {
+            let p = mesh.vertices[i as usize];
+            if (p - a).dot(axis) < -1e-9 { before = 0.; }
+            if (p - b).dot(axis) > 1e-9 { after = 0.; }
+            if before == 0. && after == 0. { break; }
+        }
+    }
+    let mut tool = cad::extrude(&[region], a.distance(b) + (before + after), 0., false)?;
     tool.clear_normals();
     for p in &mut tool.vertices {
-        *p = a + u * p.x + v * p.y + axis * (p.z - overrun);
+        *p = a + u * p.x + v * p.y + axis * (p.z - before);
     }
     Ok(tool)
 }
