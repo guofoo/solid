@@ -316,18 +316,18 @@ mod tests {
 
     #[test]
     fn dropping_the_worker_stops_its_thread() {
-        // The thread owns the wake closure, and with it a clone of this marker: when the count
-        // is back to 1 the thread has ended.
-        let marker = Arc::new(());
-        let held = marker.clone();
-        let worker = Worker::new(Box::new(MeshEngine::new()), Box::new(move || drop(&held)));
-        worker.submit(Job { revision: 1, bodies: vec![(1, cuboid(1.0, 1.0, 1.0))] });
-        assert_eq!(Arc::strong_count(&marker), 2);
-        drop(worker);
-        assert_eq!(Arc::strong_count(&marker), 1, "drop waits for the thread to end");
-
-        // An idle worker that never had a job.
-        drop(Worker::new(Box::new(MeshEngine::new()), Box::new(|| {})));
+        // Only the worker holds the sending end. Joining it releases the wake callback,
+        // whether it has delivered a result or has been idle its entire life.
+        for submitted in [false, true] {
+            let (woke, wakes) = mpsc::channel();
+            let worker = Worker::new(Box::new(MeshEngine::mesh_only()), Box::new(move || woke.send(()).unwrap()));
+            if submitted {
+                worker.submit(Job { revision: 1, bodies: vec![(1, cuboid(1., 1., 1.))] });
+                wakes.recv_timeout(WAIT).unwrap();
+            }
+            drop(worker);
+            assert_eq!(wakes.try_recv(), Err(mpsc::TryRecvError::Disconnected));
+        }
 
         // A worker in the middle of a job, with another queued: it finishes the body it is on and stops.
         let log = Arc::new(Mutex::new(Vec::new()));

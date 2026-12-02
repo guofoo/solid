@@ -24,7 +24,6 @@ makepad-cpu-budget = { path = "../mp/makepad/libs/cpu_budget" }
 makepad-csg-graph = { path = "../mp/makepad/libs/csg/csg_graph" }
 makepad-csg-cad = { path = "../mp/makepad/libs/csg/csg_cad" }
 makepad-csg-mesh = { path = "../mp/makepad/libs/csg/csg_mesh" }
-makepad-micro-serde = { path = "../mp/makepad/libs/micro_serde" }
 makepad-strict-json = { path = "../mp/makepad/libs/strict_json" }
 makepad-remote = { path = "../mp/makepad/libs/remote" }
 
@@ -32,9 +31,6 @@ makepad-remote = { path = "../mp/makepad/libs/remote" }
 [patch.crates-io]
 bitflags = { path = "../mp/makepad/libs/bitflags" }
 smallvec = { path = "../mp/makepad/libs/smallvec" }
-cfg-if = { path = "../mp/makepad/libs/cfg-if" }
-libloading = { path = "../mp/makepad/libs/vulkan/libloading" }
-memchr = { path = "../mp/makepad/libs/memchr" }
 unicode-segmentation = { path = "../mp/makepad/libs/unicode/unicode-segmentation" }
 
 [profile.dev]
