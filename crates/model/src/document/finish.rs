@@ -159,8 +159,19 @@ impl Document {
             current.description
         };
         match (previous, next) {
-            (Some(old), Some(new)) if item.pick_names.len() == 1 && names.len() == 1 && old.faces != new.faces => {
-                message.push_str(&format!(". It moved from {} to {}.", words(old), words(new)));
+            (Some(old), Some(new)) if item.pick_names.len() == 1 && names.len() == 1 => {
+                if old.faces != new.faces {
+                    let from = words(old);
+                    let to = words(new);
+                    if from == to {
+                        message.push_str(&format!(". It now uses the selected piece of {to}."));
+                    } else {
+                        message.push_str(&format!(". It moved from {from} to {to}."));
+                    }
+                } else if !old.ends.is_empty() && !new.ends.is_empty() && old.ends != new.ends {
+                    // A changed boundary can also mean the old piece was trimmed again.
+                    message.push_str(&format!(". It now uses the selected piece of {}.", words(new)));
+                }
             }
             _ if previous.is_none() || next.is_none() => {
                 let old = match item.kind {

@@ -1439,3 +1439,33 @@ fn selecting_a_buried_repair_keeps_the_picture_until_its_own_input_can_be_picked
     publish(&app.s, &mut shown);
     assert!(shown.is_empty(), "an intentionally empty document must clear the viewport");
 }
+
+#[test]
+fn choosing_another_named_piece_of_the_same_top_reports_the_piece_and_can_be_undone() {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(plate, Shape::Box { width: 60., height: 10., depth: 40. });
+    let slot = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(slot, Shape::Box { width: 5., height: 20., depth: 60. });
+    for id in [plate, slot] { s.doc.set_position(id, [0.; 3]); }
+    let cut = s.doc.combine(CombineMode::Cut, &[plate, slot]).unwrap();
+    let input = MeshEngine::new().build(&s.doc.tagged_solid_of(cut).unwrap()).unwrap();
+    s.accept_body(cut, Ok(input.clone()));
+    let at = |x| FacePick { point: [x, 5., 0.], normal: [0., 1., 0.] };
+    let face = |p: FacePick| input.face_at(p.point, p.normal).unwrap() as usize;
+    let left = at(-20.);
+    let right = at(20.);
+    s.selection = vec![cut];
+    pick_face(&mut s, cut, face(left), left.point);
+    let hole = create(&mut s, Finish::Hole);
+    s.doc.set_suppressed(hole, true);
+    s.accept_body(hole, Ok(input.clone()));
+    let before = s.doc.items().to_vec();
+    pick_face(&mut s, hole, face(right), right.point);
+    let job = s.repick_job().unwrap();
+    assert_eq!(s.finish_modifier(evaluate(job)).unwrap(),
+        "Updated Hole 1. It now uses the selected piece of the top of Box 1.");
+    assert!(matches!(s.doc.item(hole).unwrap().kind, Kind::Hole { at, .. } if at == right));
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(), before);
+}
