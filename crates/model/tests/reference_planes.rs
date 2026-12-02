@@ -851,3 +851,32 @@ fn repeating_a_rib_on_an_end_plane_keeps_one_stock_and_rebuilds_the_seed_prism()
         }
     }
 }
+
+#[test]
+fn add_shape_clears_the_exact_end_of_a_rotated_rib_and_its_pattern() {
+    use solid_engine::{BoolMode,Solid};
+    use solid_model::{Axis,Kind,PatternKind};
+    for (side, patterned) in [(1.,false),(-1.,false),(1.,true)] {
+        let mut doc=Document::new();
+        let stock=bracket(&mut doc);
+        let sk=doc.add_sketch(Plane::Xy);
+        doc.set_position(sk,[0.,0.,side*40.]);
+        doc.sketch_add_path(sk,[6.,36.],&[line([36.,6.])],&[]).unwrap();
+        let rib=doc.commit_built_section(doc.revision(), &Kind::Rib {source:stock, sketch:sk,thickness:60.,flipped:false}).unwrap();
+        let root=if patterned { doc.pattern(rib,PatternKind::Linear{axis:Axis::Z,spacing:80.,count:2}).unwrap() } else {rib};
+        doc.set_rotation(root,[0.,side*90.,0.]);
+        let new=doc.add(ShapeKind::Box);
+        let placed=|id| {
+            let item=doc.item(id).unwrap();
+            Solid::Placed {solid:Box::new(doc.tagged_solid_of(id).unwrap()),position:item.position,rotation:item.rotation}
+        };
+        let mut engine=MeshEngine::new();
+        let (a,b)=(placed(root),placed(new));
+        let (ma,mb)=(engine.build(&a).unwrap(),engine.build(&b).unwrap());
+        let combined=engine.build(&Solid::Boolean {mode:BoolMode::Union,a:Box::new(a),tools:vec![b]}).unwrap();
+        let overlap=ma.volume+mb.volume-combined.volume;
+        assert!(ma.exact && mb.exact && combined.exact && overlap.abs()<0.0005,"overlap {overlap:.3} mm3");
+        let gap=mb.exact_bounds.unwrap()[0][0]-ma.exact_bounds.unwrap()[1][0];
+        assert!((gap-20.).abs()<0.0005,"gap {gap}");
+    }
+}

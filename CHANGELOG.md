@@ -8,6 +8,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   turning the drill around a cylinder. Exact holes now start on a bounded
   flat face of the stock. A curved entry shows an approximate result and
   explains why, for simple holes, tap drills, counterbores and countersinks.
+- Adding a box beside a rotated rib could put it inside the gusset. New
+  shapes now use the built bounds of ribs, patterns, mirrors and unions,
+  including when another feature owns them.
 
 ## v0.30.1: the repairs for the first two reviews (2026-12-02)
 

@@ -732,14 +732,15 @@ impl Document {
         }).unwrap()
     }
 
-    /// A face-dependent sketch can move and change its outline without an edit to
-    /// the sketch record. The window supplies the body built by its geometry worker.
+    /// A support-dependent sketch can move, and additive features can reach beyond
+    /// their stock. The window supplies their root bounds from the geometry worker.
     pub fn add_with_meshes<E>(&mut self, kind: ShapeKind,
         mut mesh_for: impl FnMut(&Self, ItemId) -> Result<Option<std::sync::Arc<solid_engine::Mesh>>, E>,
     ) -> Result<ItemId, E> {
         let mut measured: HashSet<_> = self.items.iter().filter(|item|
             item.plane_link.is_some() || item.sketch().is_some_and(|s| s.attachment.is_some())
-                || matches!(item.kind, Kind::Mirror { .. }) && !item.pick_names.is_empty()
+                || matches!(item.kind, Kind::Rib { .. } | Kind::Pattern { .. } | Kind::Mirror { .. }
+                    | Kind::Combine { mode: CombineMode::Union, .. })
         ).map(|item| item.id).collect();
         if !measured.is_empty() {
             let mut pending: Vec<_> = measured.iter().copied().collect();
