@@ -478,3 +478,48 @@ fn preferred_planar_spline_and_circle_pcurves_match_their_three_dimensional_edge
         error(&disk.replace("CIRCLE('',#401,2.)", "ELLIPSE('',#401,2.,1.)")).contains("disagrees")
     );
 }
+#[test]
+fn a_void_must_be_strictly_inside_its_material_shell() {
+    fn void_file(x: f64, complex: bool) -> String {
+        let mut file = StepFile::default();
+        file.add("Block", &Solid::Box { size: [10.; 3] }, [0.; 3], [0.; 3])
+            .unwrap();
+        file.add("Void", &Solid::Box { size: [2.; 3] }, [x, 0., 0.], [0.; 3])
+            .unwrap();
+        let src = String::from_utf8(file.finish().unwrap()).unwrap();
+        let roots = src
+            .lines()
+            .filter(|s| s.contains("=MANIFOLD_SOLID_BREP("))
+            .collect::<Vec<_>>();
+        let ids = roots
+            .iter()
+            .map(|s| s.split_once('=').unwrap().0)
+            .collect::<Vec<_>>();
+        let shells = roots
+            .iter()
+            .map(|s| s.rsplit_once(',').unwrap().1.trim_end_matches(");"))
+            .collect::<Vec<_>>();
+        let body = if complex {
+            format!("(BREP_WITH_VOIDS(({})) GEOMETRIC_REPRESENTATION_ITEM() MANIFOLD_SOLID_BREP({}) REPRESENTATION_ITEM('Block') SOLID_MODEL())",ids[1],shells[0])
+        } else {
+            format!("BREP_WITH_VOIDS('Block',{},({}))", shells[0], ids[1])
+        };
+        let cavity = if complex {
+            format!("(CLOSED_SHELL() CONNECTED_FACE_SET(*) GEOMETRIC_REPRESENTATION_ITEM() ORIENTED_CLOSED_SHELL({},.F.) REPRESENTATION_ITEM('') TOPOLOGICAL_REPRESENTATION_ITEM())",shells[1])
+        } else {
+            format!("ORIENTED_CLOSED_SHELL('',*,{},.F.)", shells[1])
+        };
+        src.replace(roots[0], &format!("{}={body};", ids[0]))
+            .replace(roots[1], &format!("{}={cavity};", ids[1]))
+            .replace(&format!("{},{})", ids[0], ids[1]), &format!("{})", ids[0]))
+    }
+    for complex in [false, true] {
+        let b = sole(&void_file(2., complex));
+        close(b.volume(), 992.);
+        close(b.area(), 624.);
+    }
+    for pos in [4., 4.5, 8.] {
+        let why = error(&void_file(pos, false));
+        assert!(why.contains("void"), "{pos}: {why}");
+    }
+}

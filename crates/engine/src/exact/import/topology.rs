@@ -323,6 +323,52 @@ pub(super) fn build(
             shells.push(f.at(first)?.id()?);
         }
     }
+    if validate && shells.len() > 1 {
+        verify_voids(k, g, &shells)?;
+    }
+    build_shells(k, g, &shells, validate)
+}
+
+// A closed, outward-pointing shell still cannot act as a void outside the material.
+// Subtract each void from a separate copy of the solid and check it introduced exactly
+// one cavity. Keep the original face and edge identities in the body we import.
+fn verify_voids(k: &mut Kernel, g: &Geometry, shells: &[Id]) -> R<()> {
+    use makepad_csg_brep_model::{ops, query};
+    let (mut stock, _) = build_shells(k, g, &shells[..1], false)?;
+    let (mut volume, mut area) = query::volume_area(k, &mut stock, 1e-9).msg()?;
+    for (index, &id) in shells[1..].iter().enumerate() {
+        let (mut cavity, _) = build_shells(k, g, &[id], false)?;
+        let (v, a) = query::volume_area(k, &mut cavity, 1e-9).msg()?;
+        volume -= v;
+        area += a;
+        stock = ops::boolean(k, ops::BoolMode::Difference, stock, cavity).map_err(|e| {
+            format!("could not verify that void shell #{id} lies inside the solid: {e}")
+        })?;
+        let (left, surface) = query::volume_area(k, &mut stock, 1e-9).msg()?;
+        let regions = stock
+            .regions()
+            .iter()
+            .filter(|(_, r)| r.in_brep && r.is_void == 0)
+            .map(|(_, r)| r.shells.len())
+            .collect::<Vec<_>>();
+        if regions != [index + 2]
+            || (left - volume).abs() > volume.abs() * 1e-6
+            || (surface - area).abs() > area.abs() * 1e-6
+        {
+            return Err(format!(
+                "void shell #{id} touches or crosses another boundary or lies outside the solid"
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn build_shells(
+    k: &mut Kernel,
+    g: &Geometry,
+    shells: &[Id],
+    validate: bool,
+) -> R<(Brep, (f64, f64))> {
     let mut reader = ShellReader {
         g,
         d: BrepData::new(1, DataSourceType::Unknown),
@@ -338,7 +384,7 @@ pub(super) fn build(
         num_shells: shells.len() as u64,
         ..RegionData::zeroed()
     });
-    for (i, s) in shells.into_iter().enumerate() {
+    for (i, &s) in shells.iter().enumerate() {
         let faces = g.file.fields(s, "CLOSED_SHELL")?.at(1)?.ids()?;
         if faces.is_empty() {
             return Err(format!("shell #{s} has no faces"));
