@@ -91,7 +91,7 @@ class Window:
     def panel(self, button, answer, status):
         expected = {"Save": "NSSavePanel (Save the document)", "Save As": "NSSavePanel (Save the document)",
                     "Open": "NSOpenPanel (Open a Solid document)", "Export STL": "NSSavePanel (Export STL)",
-                    "Export STEP": "NSSavePanel (Export STEP)"}
+                    "Export STEP": "NSSavePanel (Export STEP)", "Import STEP": "NSOpenPanel (Import STEP)"}
         offset = self.log.stat().st_size
         self.control(answer)
         self.press(button)
@@ -237,6 +237,19 @@ with app(bracket) as w:
 with app(copy, stock) as w:
     w.status("Opened copy.solid")
     assert w.items() == names
+
+with app(copy) as w:
+    w.status("Opened copy.solid")
+    w.panel("Import STEP", "cancel", "STEP import cancelled")
+    assert w.items() == names
+    w.panel("Import STEP", step.name, "Imported 1 body from bracket.step")
+    w.title("Untitled", dirty=True)
+    assert w.items() == ["Chamfer 1"]
+    imported = out / "imported.solid"
+    w.panel("Save As", imported.name, f"Saved {imported}")
+    w.title(imported.name)
+    assert "MANIFOLD_SOLID_BREP" in json.loads(imported.read_text())["items"][0]["imported_step"]
+    print("PASS Import STEP, Cancel, substitute selection and native Save As")
 
 with app(new) as w:
     w.status("Opened new.solid")

@@ -318,7 +318,7 @@ fn a_hole_driven_by_two_edges_follows_them_inward_and_outward_and_roundtrips() {
         solid_model::Metric::named("M6").unwrap());
     assert!(doc.set_hole_spec(id, spec, diameter, None));
     let bytes = doc.to_json();
-    assert!(bytes.contains("\"version\": 24"));
+    assert!(bytes.contains("\"version\": 25"));
     let mut doc = Document::from_json(&bytes).unwrap();
     assert_eq!(doc.hole_edge_distances(id), Some([20., 15.]));
     doc.set_shape(stock,Shape::Box{width:100.,height:10.,depth:70.});

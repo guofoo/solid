@@ -49,6 +49,8 @@ frame and follows its boundary back to the sketch to find a closed pocket. On mi
 geometry the exact path checks the supporting section segments against flat B-rep faces.
 It extrudes the pocket symmetrically and unites it with the stock.
 
+**STEP import.** The file worker calls `Document::from_step`. The engine follows Part 21 identities, units and rigid placements, checks the edge uses and integrates the oriented face bounds before comparing volume and area with the kernel. Each imported item persists one self-contained millimetre STEP solid. Its immutable source and item identity key a generator on the exact worker. Named face roles follow the stored face order, so existing pick and feature recipes work after reopening. The preview and measurements live in memory.
+
 An inward Shell offsets the evaluated body. Each opening resolves to a unique outermost flat face
 on that input. Plane intersections give flat stock mitred corners; round stock keeps curved
 offset surfaces. The facade checks closure, offset crossings and mass before publishing.

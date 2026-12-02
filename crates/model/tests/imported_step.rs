@@ -1,0 +1,284 @@
+use solid_engine::{
+    Engine, FacePick, MeshEngine, Outline, Plane, Profile, Segment, Solid, StepFile,
+};
+use solid_model::{CombineMode, Document, HoleKind, HoleSpec, ItemId, Kind, Metric, ShapeKind};
+
+fn stock() -> String {
+    exchange(&Solid::Box {
+        size: [60., 20., 40.],
+    })
+}
+
+fn exchange(body: &Solid) -> String {
+    let mut file = StepFile::default();
+    file.add("Stock", body, [0.; 3], [0.; 3]).unwrap();
+    String::from_utf8(file.finish().unwrap()).unwrap()
+}
+
+#[test]
+fn imported_stock_survives_native_save_and_named_sketch_boss_and_pocket() {
+    for (mode, height) in [(CombineMode::Union, 8.), (CombineMode::Cut, -3.)] {
+        let (mut doc, omitted) = Document::from_step(&stock()).unwrap();
+        assert!(omitted.is_empty() && doc.is_modified());
+        let id = doc.items()[0].id;
+        let mut engine = MeshEngine::new();
+        let mesh = engine.build(&doc.tagged_solid_of(id).unwrap()).unwrap();
+        let top = mesh.face_at([12., 10., 0.], [0., 1., 0.]).unwrap();
+        let (name, grid, plane) = mesh.sketch_support(top as usize).unwrap();
+        let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        let sketch = doc.add_sketch(plane);
+        doc.attach_sketch(
+            sketch,
+            id,
+            name,
+            grid,
+            plane,
+            (frame.position, frame.rotation),
+        )
+        .unwrap();
+        doc.sketch_add(
+            sketch,
+            Outline::Circle {
+                center: [0., 0.],
+                radius: 3.,
+            },
+        )
+        .unwrap();
+        let tool = doc.extrude(sketch, height).unwrap();
+        let root = doc.combine_on_face(mode, id, tool).unwrap();
+        let text = doc.to_json();
+        let rebuilt = Document::from_json(&text).unwrap();
+        assert_eq!(doc.items(), rebuilt.items());
+        assert!(!rebuilt.is_modified() && rebuilt.unknown_fields().is_none());
+        assert_eq!(rebuilt.to_json(), text);
+        let mesh = MeshEngine::new()
+            .build(&rebuilt.tagged_solid_of(root).unwrap())
+            .unwrap();
+        let expected = 48000. + std::f64::consts::PI * 9. * height;
+        assert!(
+            mesh.exact && (mesh.volume - expected).abs() < expected * 1e-6,
+            "{:?} {}",
+            mesh.approximation_reason(),
+            mesh.volume
+        );
+    }
+}
+
+#[test]
+fn imported_sources_alone_require_their_file_version_and_reject_damaged_geometry() {
+    let (doc, _) = Document::from_step(&stock()).unwrap();
+    let saved = doc.to_json();
+    assert!(saved.contains("\"version\": 24,") && saved.contains("MANIFOLD_SOLID_BREP"));
+    for invalid in [
+        saved.replace("\"version\": 24,", "\"version\": 23,"),
+        saved.replace("CLOSED_SHELL", "OPEN_SHELL"),
+    ] {
+        assert!(Document::from_json(&invalid).is_err());
+    }
+    let mut native = Document::new();
+    native.add(ShapeKind::Box);
+    assert!(native.to_json().contains("\"version\": 10,"));
+}
+
+#[test]
+fn identically_named_coincident_solids_keep_distinct_face_owners_after_reopen() {
+    let mut file = StepFile::default();
+    for _ in 0..2 {
+        file.add("Stock", &Solid::Box { size: [20.; 3] }, [0.; 3], [0.; 3])
+            .unwrap();
+    }
+    let source = String::from_utf8(file.finish().unwrap()).unwrap();
+    let (doc, omitted) = Document::from_step(&source).unwrap();
+    assert!(omitted.is_empty());
+    let reopened = Document::from_json(&doc.to_json()).unwrap();
+    assert_eq!(doc.items(), reopened.items());
+    let named_tops = |d: &Document| {
+        let mut engine = MeshEngine::new();
+        d.items()
+            .iter()
+            .map(|item| {
+                assert_eq!(item.name, "Stock");
+                let mesh = engine.build(&d.tagged_solid_of(item.id).unwrap()).unwrap();
+                let face = mesh.face_at([3., 10., 0.], [0., 1., 0.]).unwrap();
+                let (name, _, _) = mesh.sketch_support(face as usize).unwrap();
+                assert_eq!(name.faces.len(), 1);
+                assert_eq!(name.faces[0].item, item.id);
+                name.faces
+            })
+            .collect::<Vec<_>>()
+    };
+    let tops = named_tops(&doc);
+    assert_eq!(tops.len(), 2);
+    assert_ne!(tops[0], tops[1]);
+    assert_eq!(tops, named_tops(&reopened));
+}
+
+fn imported_plate_with_hole(kind: HoleKind, size: &str, depth: Option<f64>) -> (Document, ItemId) {
+    let (mut doc, omissions) = Document::from_step(&stock()).unwrap();
+    assert!(omissions.is_empty());
+    let plate = doc.items()[0].id;
+    let at = FacePick {
+        point: [0., 10., 0.],
+        normal: [0., 1., 0.],
+    };
+    let mesh = MeshEngine::new()
+        .build(&doc.tagged_solid_of(plate).unwrap())
+        .unwrap();
+    let face = mesh.face_at(at.point, at.normal).unwrap();
+    let name = mesh.face_name(face as usize).unwrap().clone();
+    assert!(name
+        .faces
+        .iter()
+        .any(|f| f.item == plate && f.role.starts_with("imported face ")));
+    let hole = doc.hole(plate, 3., depth, at).unwrap();
+    doc.set_pick_names(hole, vec![Some(name)]);
+    let legacy = doc.to_json();
+    assert!(legacy.contains("\"version\": 24,"));
+    assert_eq!(Document::from_json(&legacy).unwrap().items(), doc.items());
+
+    let (spec, diameter) = HoleSpec::preset(kind, Metric::named(size).unwrap());
+    assert!(doc.set_hole_spec(hole, spec, diameter, depth));
+    (doc, hole)
+}
+
+#[test]
+fn m8_counterbore_floor_on_imported_stock_retains_its_name_and_sketch_plane_after_reopen() {
+    let (mut doc, hole) = imported_plate_with_hole(HoleKind::Counterbore, "M8", None);
+    let mesh = MeshEngine::new()
+        .build(&doc.tagged_solid_of(hole).unwrap())
+        .unwrap();
+    let floor = mesh.face_at([6., 1.4, 0.], [0., 1., 0.]).unwrap();
+    let (name, grid, plane) = mesh.sketch_support(floor as usize).unwrap();
+    assert!(name
+        .faces
+        .iter()
+        .any(|f| f.item == hole && f.role == "counterbore floor"));
+    let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let sketch = doc.add_sketch(plane);
+    doc.attach_sketch(
+        sketch,
+        hole,
+        name.clone(),
+        grid,
+        plane,
+        (frame.position, frame.rotation),
+    )
+    .unwrap();
+    let mut reopened = Document::from_json(&doc.to_json()).unwrap();
+    assert_eq!(reopened.items(), doc.items());
+    assert_eq!(reopened.unknown_fields(), None);
+    let saved_name = reopened.item(sketch).unwrap().pick_names[0]
+        .as_ref()
+        .unwrap()
+        .clone();
+    assert_eq!(name, saved_name);
+    for (size, pilot, seat, depth) in [("M8", 4.5_f64, 7.5_f64, 8.6), ("M10", 5.5, 9., 10.8)] {
+        let (spec, diameter) =
+            HoleSpec::preset(HoleKind::Counterbore, Metric::named(size).unwrap());
+        reopened.set_hole_spec(hole, spec, diameter, None);
+        let mesh = MeshEngine::new()
+            .build(&reopened.tagged_solid_of(hole).unwrap())
+            .unwrap();
+        let expected = 48000.
+            - std::f64::consts::PI * (20. * pilot.powi(2) + depth * (seat.powi(2) - pilot.powi(2)));
+        assert!(
+            mesh.exact && (mesh.volume - expected).abs() < 0.0005,
+            "{size}: {}",
+            mesh.volume
+        );
+        let frame = mesh
+            .resolve_sketch_plane(&saved_name, &grid, plane)
+            .unwrap();
+        assert!((frame.position[1] - (10. - depth)).abs() < 1e-6);
+    }
+}
+
+#[test]
+fn imported_stock_and_m3_tapped_hole_round_trip_together_at_version_25() {
+    let (doc, hole) = imported_plate_with_hole(HoleKind::Tapped, "M3", Some(8.));
+    let bytes = doc.to_json();
+    assert!(bytes.contains("\"version\": 25,"));
+    assert!(bytes.contains("MANIFOLD_SOLID_BREP"));
+    assert!(Document::from_json(&bytes.replace("\"version\": 25,", "\"version\": 24,")).is_err());
+    let reopened = Document::from_json(&bytes).unwrap();
+    assert_eq!(reopened.items(), doc.items());
+    assert_eq!(reopened.unknown_fields(), None);
+    assert_eq!(reopened.to_json(), bytes);
+    let with_note = bytes.replace(
+        "\"size\": \"M3\"",
+        "\"size\": \"M3\", \"thread_note\": \"gauge\"",
+    );
+    let opened = Document::from_json(&with_note).unwrap();
+    assert_eq!(
+        opened.unknown_fields(),
+        Some("1 unrecognised field (thread_note). Save will not keep it")
+    );
+    let newer = bytes.replace("\"version\": 25,", "\"version\": 26,");
+    let refusal = Document::from_json(&newer)
+        .err()
+        .expect("version 26 must be refused");
+    assert!(refusal.contains("file version 26") && refusal.contains("reads up to version 25"));
+    let Kind::Hole { spec, diameter, .. } = reopened.item(hole).unwrap().kind else {
+        panic!("missing hole")
+    };
+    assert_eq!(spec.description(diameter), "M3 tapped");
+    let mesh = MeshEngine::new()
+        .build(&reopened.tagged_solid_of(hole).unwrap())
+        .unwrap();
+    let expected = 48000. - std::f64::consts::PI * 1.25_f64.powi(2) * 8.;
+    assert!(mesh.exact && (mesh.volume - expected).abs() < 0.0005);
+}
+
+#[test]
+fn one_line_rib_closes_against_imported_bracket_faces_and_rebuilds_after_reopen() {
+    let outline = Outline::Path {
+        start: [0., 0.],
+        segments: [[60., 0.], [60., 6.], [6., 6.], [6., 60.], [0., 60.]]
+            .map(|to| Segment::Line { to })
+            .to_vec(),
+    };
+    let native = Solid::Extrude {
+        profile: Profile {
+            outlines: vec![outline],
+        },
+        plane: Plane::Xy,
+        height: 80.,
+        both: true,
+    };
+    let (mut doc, omissions) = Document::from_step(&exchange(&native)).unwrap();
+    assert!(omissions.is_empty());
+    let source = doc.items()[0].id;
+    let sketch = doc.add_sketch(Plane::Xy);
+    doc.sketch_add_path(sketch, [6., 36.], &[Segment::Line { to: [36., 6.] }], &[])
+        .unwrap();
+    let rib = doc
+        .commit_built_section(
+            doc.revision(),
+            &Kind::Rib {
+                source,
+                sketch,
+                thickness: 6.,
+                flipped: false,
+            },
+        )
+        .unwrap();
+    let bytes = doc.to_json();
+    assert!(bytes.contains("\"version\": 25,"));
+    assert!(Document::from_json(&bytes.replace("\"version\": 25,", "\"version\": 24,")).is_err());
+    let reopened = Document::from_json(&bytes).unwrap();
+    assert_eq!(reopened.items(), doc.items());
+    assert_eq!(reopened.unknown_fields(), None);
+    for d in [&doc, &reopened] {
+        let mesh = MeshEngine::new()
+            .build(&d.tagged_solid_of(rib).unwrap())
+            .unwrap();
+        let expected = 684. * 80. + 30. * 30. * 6. / 2.;
+        assert!(
+            mesh.exact && (mesh.volume - expected).abs() < 0.0005,
+            "{} {:?}",
+            mesh.volume,
+            mesh.approximation_reason()
+        );
+        assert!(mesh.face_at([15., 15., 3.], [0., 0., 1.]).is_some());
+    }
+}
