@@ -30,7 +30,7 @@ def wait(read, predicate, label):
         if predicate(value):
             return value
         time.sleep(.07)
-    raise AssertionError(f'{label}\n{str(value)[-3500:]}')
+    raise AssertionError(f'{label}\n{value}')
 
 class Window:
     def rc(self,*args):
@@ -137,7 +137,7 @@ for cut in [False,True]:
         w.centre()
         w.sees('Picked: 1 face')
         w.press('Use Pick')
-        w.sees('A sketch cannot follow a face that depends on that sketch')
+        assert ' * - Solid' not in w.sees('A sketch cannot follow a face that depends on that sketch')
         assert w.measure(root_name,v)==final
     print('ok  '+path.stem+' at 10, 4 and 20 mm, turned, saved and reopened',flush=True)
 

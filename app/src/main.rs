@@ -1150,7 +1150,6 @@ impl App {
         let id = self.s.props_item?;
         let revision = self.s.doc.revision();
         for &(key, field, ref shown) in &self.s.shown_fields {
-            if matches!(field,Field::Position(_)|Field::Rotation(_)) && self.s.doc.sketch_attachment(id).is_some() { continue; }
             let text = self.ui.text_input(cx, &[key]).text();
             if let Some(message) = FieldExit::Blur(text).finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
                 let changed = revision != self.s.doc.revision();
@@ -1528,18 +1527,21 @@ impl App {
                     self.show_field(cx, field, target, value.clone());
                 }
             }
-            let attached=self.s.doc.sketch_attachment(item.id).is_some();
+            let attached = self.s.doc.sketch_attachment(item.id).is_some();
             for field in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)] {
                 self.ui.widget(cx,field).set_disabled(cx,attached);
             }
-            for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
-                self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
-            }
-            for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
-                self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
+            if attached {
+                self.refresh_face_placement(cx,item.id);
+            } else {
+                for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
+                    self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
+                }
+                for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
+                    self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
+                }
             }
         }
-            if let Some(id)=self.s.props_item { self.refresh_face_placement(cx,id); }
         self.finish_hole_notice(cx);
         self.refresh_measure(cx);
 
@@ -1551,22 +1553,14 @@ impl App {
         if self.s.props_item != Some(id) || self.s.doc.sketch_attachment(id).is_none() {
             return;
         }
-        if let Some(frame) = self.s.sketch_frames.get(&id) {
-            for (field, value) in [
-                ids!(pos_x),
-                ids!(pos_y),
-                ids!(pos_z),
-                ids!(rot_x),
-                ids!(rot_y),
-                ids!(rot_z),
-            ]
-            .into_iter()
-            .zip(frame.position.into_iter().chain(frame.rotation))
-            {
-                self.ui.text_input(cx, field).set_text(cx, &show_number(value));
-            }
+        let Some(item) = self.s.doc.item(id) else { return };
+        let (p,r) = self.s.sketch_frames.get(&id).map_or((item.position,item.rotation), |f| (f.position,f.rotation));
+        for (field,value) in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)]
+            .into_iter().zip(p.into_iter().chain(r)) {
+            self.ui.text_input(cx,field).set_text(cx,&show_number(value));
         }
     }
+
     fn refresh_title(&self, cx: &mut Cx) {
         let title = title_of(&self.s.path, self.s.is_modified());
         self.ui.window(cx, ids!(main_window)).set_title(cx, &title);

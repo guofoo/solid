@@ -1490,3 +1490,28 @@ fn one_selected_face_sketch_joins_or_cuts_its_support_and_can_still_extrude_sepa
         if !separate { assert!(matches!(s.doc.roots()[0].kind,Kind::Combine{..})); }
     }
 }
+
+#[test]
+fn reading_a_moved_sketch_plane_and_flushing_fields_never_commits_the_workers_placement() {
+    let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
+    let (mut state,stock,_)=box_scene();
+    let mut engine=MeshEngine::new();
+    let mesh=engine.build(&state.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let face=top(&mesh);
+    state.accept_body(stock,Ok(mesh.clone()));
+    pick_face(&mut state,stock,face,mesh.face_info[face].middle);
+    state.sketch_on_face().unwrap();
+    let sk=state.selection[0];
+    state.doc.sketch_add(sk,solid_engine::Outline::Circle{center:[0.;2],radius:2.});
+    state.finish_sketch();
+    state.doc.set_rotation(stock,[0.,0.,90.]);
+    let answer=engine.build(&state.doc.sketch_plane_query(sk).unwrap());
+    state.accept_measure(sk,answer);
+    state.doc=Document::from_json(&state.doc.to_json()).unwrap();
+    let before=state.doc.to_json();
+    app.s=state;
+    app.refresh_panels(&mut cx);
+    app.commit_fields(&mut cx,None);
+    assert_eq!(app.s.doc.to_json(),before);
+    assert!(!app.s.doc.is_modified());
+}

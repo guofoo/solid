@@ -138,7 +138,7 @@ impl App {
             return;
         }
         // A command can publish exact measurements before the display worker supplies names.
-        if self.s.root_builds.pending.contains(&body) && current.mesh.face_name(i as usize).is_none() {
+        if self.s.root_builds.pending.contains(&body) && !current.mesh.face_names.get(i as usize).is_some_and(Option::is_some) {
             return;
         }
         if let Some(ready) = &p.ready {
