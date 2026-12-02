@@ -1,4 +1,4 @@
-# v0.31 "Hole positions", first phase (the model and the engine): hand-back of branch `v031` (2026-12-02, about 14:55)
+# v0.31 "Hole positions", first phase (the model and the engine): hand-back of branch `v031` (2026-12-02, about 14:15)
 
 By a Claude engineer (Opus). This is the architect's record of the engineer's two reports,
 which were delivered as messages. The brief is `rulings/v031-brief.md` (decision N-080).

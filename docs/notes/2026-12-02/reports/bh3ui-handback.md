@@ -1,4 +1,4 @@
-# Choices as lists, Select Other, used sketches hidden: hand-back of branch `bh3ui` (2026-12-02, about 12:45)
+# Choices as lists, Select Other, used sketches hidden: hand-back of branch `bh3ui` (2026-12-02, about 12:27)
 
 Begun by a Codex engineer (three commits and a commit of unfinished work), who was stopped by
 the usage limit at 11:34, and finished by a Claude engineer (Opus). This is the architect's

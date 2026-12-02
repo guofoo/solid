@@ -1,4 +1,4 @@
-# The repairs for review E, first phase: hand-back of branch `fixe` (2026-12-02, about 14:50)
+# The repairs for review E, first phase: hand-back of branch `fixe` (2026-12-02, about 14:15)
 
 By a Claude engineer (Opus). This is the architect's record of the engineer's report, which
 was delivered as a message. The brief is `rulings/fixe-brief.md`.

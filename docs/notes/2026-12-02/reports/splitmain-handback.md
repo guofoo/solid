@@ -1,4 +1,4 @@
-# The split of `app/src/main.rs` (N-079): hand-back of branch `splitmain` (2026-12-02, about 14:25)
+# The split of `app/src/main.rs` (N-079): hand-back of branch `splitmain` (2026-12-02, about 14:05)
 
 By a Claude engineer (Opus). This is the architect's record of the engineer's report, which
 was delivered as a message.
