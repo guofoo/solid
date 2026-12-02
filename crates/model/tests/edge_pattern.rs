@@ -169,3 +169,31 @@ fn the_named_edge_direction_is_resolved_on_stock_that_skips_a_failed_finish() {
     assert!((mesh.volume - (24000. - 60. * std::f64::consts::PI)).abs() < 1e-6);
     assert_eq!(mesh.edge_info, control.edge_info);
 }
+
+#[test]
+fn a_named_edge_turns_through_vertical_without_reversing_a_row_or_partial_turn() {
+    let profile = |x| Outline::Path { start: [0.,0.], segments: [[x,20.],[-10.,20.],[-10.,0.],[0.,0.]]
+        .map(|to| Segment::Line { to }).to_vec() };
+    for circular in [false,true] {
+        let mut doc = Document::new();
+        let sketch = doc.add_sketch(Plane::Xy);
+        let curve = doc.sketch_add(sketch,profile(0.01)).unwrap();
+        let seed = doc.extrude(sketch,2.).unwrap();
+        let mut engine = MeshEngine::new();
+        let original = engine.build(&doc.tagged_solid_of(seed).unwrap()).unwrap();
+        let edge = name(&original, [0.005,10.,2.]);
+        let row = if circular { doc.pattern_about_pick(seed,90.,2,edge) }
+            else { doc.pattern_on_edge(seed,30.,2,edge) }.unwrap();
+        let mut before = None;
+        for x in [0.01,0.,-0.01] {
+            if x != 0.01 { assert!(doc.sketch_set(sketch,curve,profile(x))); }
+            let body = engine.build(&doc.tagged_solid_of(row).unwrap()).unwrap();
+            assert!(body.exact);
+            if let Some(previous) = before {
+                assert!(body.centre.iter().zip(previous).all(|(a,b): (&f64, f64)| (a-b).abs() < 0.05),
+                    "circular={circular}, x={x}, before={previous:?}, after={:?}",body.centre);
+            }
+            before = Some(body.centre);
+        }
+    }
+}

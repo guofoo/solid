@@ -279,11 +279,19 @@ impl Exact {
             }
             let straight = !chain.info.closed && chain.edge_ids.iter().all(|&id|
                 properties.edges[id].kind == "line");
-            mesh.straight_edges.push(if straight {
-                crate::repeat::straight_direction(&chain.points)
-            } else { None });
-            let segment = mesh.straight_edges.last().copied().flatten()
-                .map(|_| [chain.points[0], *chain.points.last().unwrap()]);
+            let segment = if straight && crate::repeat::is_straight(&chain.points) {
+                let mut pair = [chain.points[0], *chain.points.last().unwrap()];
+                if let Some(member) = chain.edge_ids.iter().find_map(|id| named_members.get(id)) {
+                    let edge = &mesh.part_edges[*member];
+                    if let Some(tangent) = edge.repeat_direction() {
+                        if crate::display::dot(tangent, crate::display::sub(pair[1],pair[0])) < 0. {
+                            pair.swap(0,1);
+                        }
+                    }
+                }
+                Some(pair)
+            } else { None };
+            mesh.straight_edges.push(segment.and_then(|[a,b]| crate::display::unit(crate::display::sub(b,a))));
             mesh.straight_segments.push(segment);
             mesh.round_edges.push(crate::repeat::circular_edge(&chain.points,
                 chain.edge_ids.iter().map(|&i| &properties.edges[i])));

@@ -277,3 +277,50 @@ fn attachments_outlines_and_named_repeats_keep_their_records_with_density() {
         assert_eq!(opened.to_json(), file);
     }
 }
+
+#[test]
+fn a_picked_mirrors_signed_offset_follows_the_normal_across_vertical() {
+    for offset in [-3., 3.] {
+        let mut doc = Document::new();
+        let seed = doc.add(ShapeKind::Box);
+        doc.set_position(seed,[0.;3]);
+        let mut engine = MeshEngine::new();
+        let source = mesh(&doc,&mut engine,seed);
+        let right = source.face_at([20.,0.,0.],[1.,0.,0.]).unwrap();
+        let image = doc.mirror_on_face(seed,source.face_name(right as usize).unwrap().clone()).unwrap();
+        assert!(doc.set_mirror(image,Plane3::Yz,offset,false));
+        for degrees in [89.99_f64,90.,90.01] {
+            doc.set_rotation(seed,[0.,0.,degrees]);
+            let result = mesh(&doc,&mut engine,image);
+            let (sin,cos) = degrees.to_radians().sin_cos();
+            let expected = [cos,sin,0.].map(|n| 2.*(20.+offset)*n);
+            for (actual,want) in result.centre.into_iter().zip(expected) {
+                assert!((actual-want).abs() < 1e-7,"{degrees}, {offset}, {:?}",result.centre);
+            }
+        }
+    }
+}
+
+#[test]
+fn a_partial_turn_about_a_cylinder_follows_its_directed_axis_as_it_tilts() {
+    let mut doc = Document::new();
+    let pin = doc.add(ShapeKind::Cylinder);
+    doc.set_position(pin,[0.;3]);
+    let seed = doc.hole(pin,2.,None,FacePick { point:[7.,20.,0.], normal:[0.,1.,0.] }).unwrap();
+    let mut engine = MeshEngine::new();
+    let source = mesh(&doc,&mut engine,seed);
+    let wall = source.face_info.iter().enumerate().find_map(|(i,_)| {
+        (source.round_face(i)?.diameter > 25.).then_some(i)
+    }).unwrap();
+    let row = doc.pattern_about_pick(seed,90.,2,source.face_name(wall).unwrap().clone()).unwrap();
+    let mut previous: Option<f64> = None;
+    for degrees in [-0.01,0.,0.01] {
+        doc.set_rotation(seed,[0.,0.,degrees]);
+        let result = mesh(&doc,&mut engine,row);
+        let centers: Vec<_> = (0..result.face_info.len()).filter_map(|i| result.round_face(i))
+            .filter(|f| (f.diameter-2.).abs() < 1e-7).map(|f| f.center).collect();
+        let new_z = centers.iter().map(|c| c[2]).find(|z| z.abs() > 6.).expect("the second bore is a quarter turn away");
+        if let Some(z) = previous { assert!((new_z-z).abs() < 0.01); }
+        previous = Some(new_z);
+    }
+}
