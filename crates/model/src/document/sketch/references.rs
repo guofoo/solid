@@ -310,7 +310,6 @@ impl Document {
                 unreachable!()
             };
             sk.part_curves.remove(index);
-            sk.inspection = Default::default();
             if index + 1 < item.pick_names.len() {
                 item.pick_names.remove(index + 1);
             }
@@ -458,7 +457,6 @@ impl Document {
             {
                 return Err("The sketch has changed. Pick the geometry again.".into());
             }
-            s.inspection = Default::default();
             s.points.clone_from(&g.points);
             s.curves.clone_from(&g.curves);
         }

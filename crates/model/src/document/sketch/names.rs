@@ -47,9 +47,9 @@ fn assign(entities: impl Iterator<Item = (u32, &'static str)>, numbers: &mut BTr
 }
 impl Sketch {
     pub(super) fn assign_names(&mut self) -> Result<(), String> {
-        assign(self.curves.iter().map(|&(id, c)| (id, curve_kind(c))), &mut self.curve_numbers)?;
+        assign(self.inputs.curves.iter().map(|&(id, c)| (id, curve_kind(c))), &mut self.curve_numbers)?;
         assign(
-            self.constraints.iter().filter_map(|&(id, c)| Some((id, dimension_kind(c)?))),
+            self.inputs.constraints.iter().filter_map(|&(id, c)| Some((id, dimension_kind(c)?))),
             &mut self.dimension_numbers,
         )
     }

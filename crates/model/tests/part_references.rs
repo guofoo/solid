@@ -760,3 +760,6 @@ fn a_through_cut_on_a_referenced_sketch_preserves_both_file_features_and_release
 
 #[path = "part_references/tools.rs"]
 mod tools;
+
+#[path = "part_references/inspection.rs"]
+mod inspection;
