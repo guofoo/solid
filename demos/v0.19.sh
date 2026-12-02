@@ -220,7 +220,8 @@ with opened(path, 'fields') as original:
     for button in ('Cancel', 'Open Anyway'):
         with opened(path, button.lower().replace(' ', '-')) as other:
             other.expect('everyday.solid is already open in another copy of Solid')
-            assert 'button "Box 1"' not in other.ui()
+            tree = other.ui()
+            assert 'button "Box 1"' not in tree and 'text_field' not in tree, tree
             other.frame('already-open')
             other.press(button)
             other.expect('"Open cancelled"' if button == 'Cancel' else '"Opened everyday.solid"')

@@ -29,9 +29,8 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   removes the selected feature, or the feature that made the face you clicked, and keeps the
   part; Shift+Delete removes the whole part.
 - **Looking**: orbit, pan, zoom at the pointer, six true elevations, and a Perspective button.
-  A section view with a capped cut
-  whose plane can be dragged or put on a face, shaded and wireframe display, a measure tool
-  (point to point, point to face, face to face), volume, surface area and centre of mass.
+  Section shows a capped cut whose plane can be dragged or put on a face. Shaded and wireframe
+  display, point and face measurements, volume, surface area and centre of mass.
 - **Files**: undo and redo, save and open (every older file version still opens), STL export.
   When another copy of Solid has a file open, choose Open Anyway or Cancel in the window.
 - **Toolbar**: every command has an icon over its name.

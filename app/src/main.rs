@@ -1895,6 +1895,7 @@ impl App {
                 self.status(cx, "Ready");
             }
             Ok(FileResult::OpenElsewhere) => {
+                if self.s.doc.items().is_empty() { self.refresh_panels(cx); }
                 let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
                 let shown = name.chars().take(48).collect::<String>();
                 let abbreviation = if shown.len() < name.len() { "…" } else { "" };
