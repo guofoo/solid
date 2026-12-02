@@ -133,8 +133,10 @@ or a picked circular axis. Plane definitions and links require version 19.
   curves while open. A unique successor inherits it. Splits and joins with ambiguous ancestry
   receive fresh IDs. File version 17 can record open drawing curves and their cap IDs.
 - Constraints are relations (horizontal, parallel, tangent, ...) and driving dimensions. The
-  solver is the platform's `csg_cad::constrain` behind the engine's own types; the trial's cases
-  are engine tests (N-023).
+  engine adapts them to the platform's `csg_cad::constrain` (N-023). For independent rows
+  of fixed coordinates, coincidences and axis-aligned lengths, coordinate classes give the
+  free variables directly. A narrow-band factorization takes the same damped Newton step.
+  External fixed geometry contributes ordinary rows. Other systems use the general solver.
 - **A sketch in a document is always solved.** Every edit is solved on a copy and kept only if
   it converges; otherwise nothing changes and the reason is given. Each accepted pose owns a
   lazily shared inspection for drawing and properties. Undo can reuse that same inspection.
@@ -148,10 +150,11 @@ or a picked circular axis. Plane definitions and links require version 19.
   snapped plane coordinates, reports a drag of a point, and draws the labels it is given as
   text over the view. What a click means is decided by a state machine in the app with no
   widget code, so it is unit tested.
-- Solving, and meshing a sketch's lines and fill, run on the UI thread: at ordinary sizes they
-  take microseconds and must follow the pointer (N-025). Bodies never do. A sketch of 200
-  lines takes 46 to 480 ms a solve and stalls the window (measured by the audit of
-  2026-12-02): a known problem.
+- Interactive edit solves and sketch meshing run on the UI thread (N-025). A provably
+  impossible request to hold the other points still skips straight to the usual retry.
+  The panel takes its area from the displayed committed fill, including a resolved part pose.
+  The editor reuses triangle indices when their oriented edges match the boundaries, the
+  loops each wind once and every triangle still faces forwards. Otherwise it triangulates again.
 
 An attached sketch can carry named support edges alongside its face name. On the worker,
 the accepted exact support projects its analytic edges into the sketch frame. The ordinary
@@ -189,9 +192,8 @@ own shared lock. Save keeps the path reservation across atomic replacement.
 
 - Bodies are built on workers, never on the UI thread; the viewport shows the last good
   result until the new one arrives.
-- Two things still run on the UI thread and grow with the document: solving a sketch, and
-  preparing every part's recipe on any change, a change of selection included (36 ms among
-  4,000 boxes). Both are known problems from the audit of 2026-12-02.
+- Large nonlinear sketches can still occupy the UI thread during an edit. Preparing every
+  part's recipe on a change also runs there (36 ms among 4,000 boxes in the 2026-12-02 audit).
 - A newer edit cancels a display build that is still running, at its next checkpoint. A
   command's own build that has been superseded can run to its end; its result is not used.
 
