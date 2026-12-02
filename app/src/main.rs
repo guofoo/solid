@@ -643,8 +643,7 @@ impl State {
 
     fn repair_input(&self) -> Option<ItemId> {
         if let Some(mode)=&self.edge_hole {if self.selection==[mode.id] && mode.revision==self.doc.revision(){return self.doc.inputs_of(mode.id).first().map(|i|i.id)}}
-        if let Some(body) = self.rollback_body() { return Some(body); }
-        let id = self.repair_view?;
+        let Some(id) = self.repair_view else { return self.rollback_body(); };
         if self.doc.item(id)?.reference_plane().is_some() {
             return self.nested_plane_supports(id).into_iter().next();
         }
@@ -664,13 +663,14 @@ impl State {
 
     fn displayed_items(&self) -> Vec<&solid_model::Item> {
         let mut roots = self.doc.roots();
-        if let Some(stock) = self.rollback_body().and_then(|id| self.doc.item(id)) {
+        let repair = self.repair_inputs();
+        if self.rollback.is_some() && repair.len()==1 {
+            let Some(stock) = self.doc.item(repair[0]) else { return roots };
             if let Some(root) = combine::root_of(&self.doc, stock.id) {
                 if let Some(slot) = roots.iter_mut().find(|i| i.id == root.id) { *slot = stock; }
             }
             return roots;
         }
-        let repair = self.repair_inputs();
         if !repair.is_empty() {
             if self.repair_view.and_then(|id| self.doc.item(id)).is_some_and(|i| i.reference_plane().is_some()) {
                 let owners: std::collections::HashSet<_> = repair.iter().filter_map(|&id| combine::root_of(&self.doc, id).map(|r| r.id)).collect();
@@ -704,9 +704,18 @@ impl State {
         self.repair_inputs().into_iter().any(|id| !self.bodies.get(&id).is_some_and(|body| body.current))
     }
 
+    fn missing_input_notice(&self, id: ItemId) -> Option<String> {
+        if self.bodies.get(&id).is_some_and(|body|body.current) || self.root_builds.pending.contains(&id) {
+            return None;
+        }
+        self.failure_text(id).or_else(|| self.root_builds.finalized.contains(&id).then(||
+            format!("{} could not supply a body to pick.", self.doc.item(id).map_or("The input", |i|i.name.as_str()))))
+    }
+
     fn scene_to_publish(&self) -> Option<Vec<SceneBody>> {
         // Keep the installed GPU buffers until this selection has a pickable input.
-        (self.rollback.is_some() || !self.waiting_for_repair_input()).then(|| self.scene_bodies())
+        let history_view = self.rollback.is_some() && self.edge_hole.is_none() && self.repair_view.is_none();
+        (history_view || !self.waiting_for_repair_input()).then(|| self.scene_bodies())
     }
 
     fn scene_matrix(&self, item:&solid_model::Item) -> solid_viewport::math::M34 {
@@ -1725,7 +1734,15 @@ impl App {
         let mut checked = Vec::new();
         while let Some(ready) = self.replacements.as_ref().and_then(|m| m.ready.try_recv().ok()) {
             let id = ready.item_id();
-            if self.publish_replacement(cx, ready, &mut failures) { scene_changed = true; checked.push(id); }
+            let showing_pick = self.s.picks.last().is_some_and(|p| p.body == id)
+                && self.ui.label(cx, ids!(status)).text() == self.s.picked_status();
+            if self.publish_replacement(cx, ready, &mut failures) {
+                scene_changed = true;
+                checked.push(id);
+                if showing_pick && !self.s.picks.is_empty() {
+                    self.status(cx, &self.s.picked_status());
+                }
+            }
         }
         for (worker, builds) in [(&self.s.worker, &mut self.s.root_builds),
             (&self.s.nested_worker, &mut self.s.nested_builds)] {
@@ -1873,7 +1890,7 @@ impl App {
             self.refresh_part_ready(cx);
             if self.ui.label(cx, ids!(status)).text() == parts::UPDATING_PICK
                 && self.s.picks.iter().all(|p| self.s.bodies.get(&p.body).is_some_and(|b| b.current)) {
-                self.status(cx, &self.s.selection_status());
+                self.status(cx, &self.s.picked_status());
             }
         }
         let has_failure = !failures.is_empty();
@@ -2431,40 +2448,33 @@ impl App {
     }
 
     fn read_document(&mut self, cx: &mut Cx, path: PathBuf, allow_new: bool, approved: Option<PathBuf>) {
-        if import::is_step(&path) {
-            self.import_from(cx, path);
-            return;
-        }
+        let step_hint = import::step_suffix(&path);
+        let registry = disk::Registry::current();
         let current = self.s.open_document.clone();
-        self.start_file(cx, path, FileOperation::Open, move |path| {
-            if allow_new && path.metadata().is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound) {
+        let operation = if step_hint { FileOperation::Import } else { FileOperation::Open };
+        self.start_file(cx, path, operation, move |path| {
+            if allow_new && !step_hint && path.metadata().is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound) {
                 let target = path.is_symlink().then(|| WriteMode::Replace.destination(path)).transpose()
                     .map_err(|error| format!("Could not open \"{}\". {error}", path.display()))?;
                 return Ok(FileResult::NewPath(target));
             }
-            let (read_path, lease) = match WriteMode::Replace.destination(path) {
-                Ok(target) => {
-                    let anyway = approved.as_ref() == Some(&target);
-                    let lease = match disk::claim_target(target.clone(), current, anyway) {
-                        Ok(disk::OpenClaim::Held(lease)) => Some(lease),
-                        Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(target))),
-                        Err(_) => None,
-                    };
-                    (target, lease)
+            let resolved = WriteMode::Replace.destination(path).ok();
+            let read_path = resolved.as_deref().unwrap_or(path);
+            let (version, input) = import::recorded(read_path, path)?;
+            let text = version.text()?;
+            if import::step_content(path, text) {
+                let (doc, omitted) = import::read(path, text)?;
+                return Ok(FileResult::Imported(doc, omitted));
+            }
+            let lease = if let Some(target) = resolved {
+                let anyway = approved.as_ref() == Some(&target);
+                match disk::claim_opened(&registry, target.clone(), input, current, anyway) {
+                    Ok(disk::OpenClaim::Held(lease)) => Some(lease),
+                    Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(target))),
+                    Err(_) => None,
                 }
-                Err(_) => (path.to_owned(), None),
-            };
-            let (doc, version) = Document::open_recorded(&read_path)?;
-            let lease = match lease {
-                Some(held) if !held.holds_version(&version) => {
-                    match disk::claim_identity(read_path.clone(), version.unix_identity(), Some(held), false) {
-                        Ok(disk::OpenClaim::Held(lease)) => Some(lease),
-                        Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(read_path))),
-                        Err(_) => None,
-                    }
-                }
-                held => held,
-            };
+            } else { None };
+            let doc = Document::from_json(text).map_err(|e| format!("Could not open {}. {e}", path.display()))?;
             Ok(FileResult::Opened(doc, version, lease))
         });
     }
@@ -2626,8 +2636,10 @@ impl App {
             }
             // The model's message already names the file: "Could not open \"...\". Why."
             Err(e) => {
-                if operation == FileOperation::Open { self.failed_working_open(cx, &path); }
-                else { self.scan_first_files(); }
+                match operation {
+                    FileOperation::Open | FileOperation::Import => self.failed_working_open(cx, &path),
+                    FileOperation::Save => self.scan_first_files(),
+                }
                 self.status(cx, &e);
             }
         }
@@ -3165,7 +3177,8 @@ impl MatchEvent for App {
             match action {
                 ViewportAction::Pick { .. } | ViewportAction::PickSurface { .. }
                     if self.s.waiting_for_repair_input() => {
-                        self.status(cx, "The repair input is still building. Pick it when it appears.");
+                        let reason = self.s.repair_inputs().into_iter().find_map(|id|self.s.missing_input_notice(id));
+                        self.status(cx, reason.as_deref().unwrap_or("The repair input is still building. Pick it when it appears."));
                     }
                 ViewportAction::PickPart {body,part,point,normal,additive} => {
                     self.accept_pointer_part(cx,PickedPart {body,part,point,normal},additive);
@@ -4211,7 +4224,7 @@ mod tests {
         hit(&mut cx, &mut app, 0, false);
         hit(&mut cx, &mut app, 1, true);
         assert_eq!(app.s.picks.len(), 2);
-        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Selected Box 1");
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Selected edge of Box 1");
         assert!(app.ui.label(&cx, ids!(hint)).text().starts_with("Edge of Box 1"));
         assert!(app.ui.label(&cx, ids!(selection_note)).text().starts_with("Picked: 2 edges"));
         let press = |cx: &mut Cx, app: &mut App, path: &[LiveId]| {

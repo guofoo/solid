@@ -34,7 +34,7 @@ pub(super) fn data_dir(remote: bool, override_dir: Option<std::ffi::OsString>) -
 
 pub(super) struct Record {
     dir: PathBuf,
-    _owner: fs::File,
+    _owner: crate::disk::FileLock,
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -79,7 +79,7 @@ impl Record {
         };
         // A record becomes discoverable only after its first snapshot is published.
         let init = || {
-            let owner = fs::File::create_new(dir.join("owner"))?;
+            let owner = crate::disk::FileLock(fs::File::create_new(dir.join("owner"))?);
             owner.lock()?;
             let mut meta = fs::File::create_new(dir.join("original"))?;
             meta.write_all(&[if baseline.is_some() {
@@ -262,7 +262,7 @@ fn open_record(dir: &Path, adopt: bool) -> io::Result<Option<Record>> {
             Ok(()) => {
                 return Ok(Some(Record {
                     dir: dir.to_owned(),
-                    _owner: file,
+                    _owner: crate::disk::FileLock(file),
                 }))
             }
             // A short shared scan can coincide with the click. Only the worker waits.
@@ -428,6 +428,17 @@ mod tests {
     use super::*;
     use crate::working_files::tests::Temp;
     use std::time::Duration;
+
+    #[test]
+    fn an_inherited_descriptor_cannot_hide_a_released_recovery_record() {
+        let root = Temp::new();
+        let mut active = None;
+        Record::snapshot(&mut active, &root, None, None, None, Document::new()).unwrap();
+        // dup and fork retain the same open file description.
+        let _inherited = active.as_ref().unwrap()._owner.try_clone().unwrap();
+        drop(active);
+        assert_eq!(offers(&root, None).unwrap().offers.len(), 1);
+    }
 
     #[test]
     fn a_live_record_cannot_be_claimed_or_discarded_even_from_an_earlier_offer() {

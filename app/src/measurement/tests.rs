@@ -698,3 +698,5 @@ fn measuring_the_visible_cap_during_an_offset_change_survives_exact_replacement(
     assert_eq!(anchors.map(|a| a.hit.point), [[3., 4., 0.], [6., 8., 0.]]);
     assert!(app.s.measurement.overlay().is_some());
 }
+
+mod machined_part;

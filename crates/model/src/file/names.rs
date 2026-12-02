@@ -47,6 +47,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     let pairs = n.removed_owners.iter().map(|(id,label)| format!("[{id},{}]",quoted(label))).collect::<Vec<_>>();
                     format!(r#","removed_owners":[{}]"#,pairs.join(","))
                 };
+                let centre = if n.is_centred() { r#","centred":true"# } else { "" };
                 let distance=n.edge_distance().map(|v|format!(r#","edge_distance":{v:?}"#)).unwrap_or_default();
                 let anchor = n.anchor().map(|p|format!(r#","anchor":{p:?}"#)).unwrap_or_default();
                 let offset = n
@@ -76,7 +77,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     .collect::<Vec<_>>()
                     .join(",");
                 format!(
-                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{offset}{anchor}{removed}{distance}}}"#,
+                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{offset}{anchor}{removed}{distance}{centre}}}"#,
                     n.faces.iter().map(surface).collect::<Vec<_>>().join(","),
                     quoted(&n.description)
                 )
@@ -241,6 +242,12 @@ pub(super) fn read(
             if let Some(a) = v.get("anchor") {
                 if version < 14 || name.offset().is_some() { return Err(bad()); }
                 name.set_anchor(super::numbers(a).ok_or_else(bad)?);
+            }
+            if let Some(c) = v.get("centred") {
+                if c.as_bool() != Some(true) || version < super::CENTRED_HOLE_SINCE
+                    || !matches!(kind, Kind::Hole{..}) || list.len()!=1 || i!=0
+                    || name.anchor().is_some() || name.offset().is_some() { return Err(bad()); }
+                name.set_centred();
             }
             if matches!(kind,Kind::Hole{..}) && i>0 {
                 let d=v.get("edge_distance").and_then(super::number).ok_or_else(bad)?;

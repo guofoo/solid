@@ -12,6 +12,8 @@ OUT=${1:-}
 [ -n "$OUT" ] || OUT=$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.12.XXXXXX")
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
+SOLID_LOCK_DIR=$(mktemp -d "$OUT/leases.XXXXXX") || exit 1
+export SOLID_LOCK_DIR
 FILE="$OUT/plate.solid"
 PID=""
 CHECK="start"

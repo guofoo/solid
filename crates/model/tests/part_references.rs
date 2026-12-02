@@ -912,3 +912,98 @@ mod history;
 
 #[path = "part_references/edit_file.rs"]
 mod edit_file;
+
+#[test]
+fn an_old_length_on_a_support_line_measures_the_new_size_without_constraining_it() {
+    let (mut doc, stock, sk, mut engine, edges) = attached_box();
+    let edge = edges.iter().find(|e| e.boundary && matches!(e.curve,
+        Some(ProjectedCurve::Line { a,b }) if a[1]==30. && b[1]==30.)).unwrap();
+    let line = doc.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[0];
+    let label = doc.sketch_constrain(sk, solid_engine::Constraint::Length(line, 80.)).unwrap();
+    let mut reopened = Document::from_json(&doc.to_json()).unwrap();
+    reopened.set_shape(stock, Shape::Box {width:120., height:10., depth:60.});
+    let measured = engine.build(&reopened.sketch_plane_query(sk).unwrap()).unwrap();
+    assert!(measured.sketch_error.is_none(), "{:?}", measured.sketch_error);
+    let geometry = measured.sketch_geometry.as_ref().unwrap();
+    assert!(geometry.constraints.contains(&(label, solid_engine::Constraint::Length(line,120.))));
+    assert!(reopened.sketch_set_dimension(sk,label,100.).is_err());
+}
+
+#[test]
+fn a_dimensioned_slot_and_its_mirror_follow_both_ends_of_a_resized_bracket() {
+    let mut doc = Document::from_json(include_str!("fixtures/bracket-slots.solid")).unwrap();
+    let mut engine = MeshEngine::new();
+    for width in [80.,84.,90.,100.,120.,60.] {
+        doc.set_extrusion_depth(2,width).unwrap();
+        let query = engine.build(&doc.sketch_plane_query(9).unwrap()).unwrap();
+        assert!(query.sketch_error.is_none(), "{width}: {:?}",query.sketch_error);
+        let g = query.sketch_geometry.as_ref().unwrap();
+        let at = |id| g.points.iter().find(|r|r.0==id).unwrap().1;
+        let y = width/2.-20.;
+        for (id, expected) in [(6,[23.,y]),(5,[43.,y]),(18,[23.,-y]),(17,[43.,-y])] {
+            let [x,v] = at(id);
+            assert!((x-expected[0]).hypot(v-expected[1]) < 1e-5,"{id} at {x}, {v}");
+        }
+    }
+}
+
+#[test]
+fn distances_and_an_angle_between_part_edges_alone_measure_the_part_and_never_drive_it() {
+    // N-075, one step beside a Length on one edge: a distance between two part edges,
+    // between two part corners and an angle between two part edges are references too.
+    let (mut doc, stock, sk, mut engine, edges) = attached_box();
+    let line = |test: &dyn Fn([f64; 2], [f64; 2]) -> bool| edges.iter().find(|e| e.boundary
+        && matches!(e.curve, Some(ProjectedCurve::Line { a, b }) if test(a, b))).unwrap().clone();
+    let picked = [line(&|a, b| a[1] == 30. && b[1] == 30.), line(&|a, b| a[1] == -30. && b[1] == -30.),
+        line(&|a, b| a[0] == 40. && b[0] == 40.)];
+    let ids = doc.convert_edges(sk, &picked, true).unwrap();
+    let (top, bottom, right) = (ids[0], ids[1], ids[2]);
+    let Some(solid_engine::Curve::Line { a, b }) = doc.sketch_geometry(sk).unwrap().curves.iter()
+        .find(|r| r.0 == top).map(|r| r.1) else { panic!() };
+    let labels = doc.sketch_constrain_many(sk, &[
+        Constraint::DistanceToLine(a, bottom, 60.),
+        Constraint::Parallel(top, bottom),
+        Constraint::Distance(a, b, 80.),
+        Constraint::Angle(top, right, 90.),
+    ]).unwrap();
+    let solid_model::Kind::Sketch(sketch) = &doc.item(sk).unwrap().kind else { panic!() };
+    for (k, c) in &sketch.constraints {
+        if labels.contains(k) && c.dimension_value().is_some() {
+            assert!(sketch.is_reference_dimension(*c), "{c:?}");
+        }
+    }
+    let mut reopened = Document::from_json(&doc.to_json()).unwrap();
+    reopened.set_shape(stock, Shape::Box { width: 120., height: 10., depth: 90. });
+    let built = engine.build(&reopened.sketch_plane_query(sk).unwrap()).unwrap();
+    assert!(built.sketch_error.is_none(), "{:?}", built.sketch_error);
+    let g = built.sketch_geometry.as_ref().unwrap();
+    let value = |k| g.constraints.iter().find(|r| r.0 == k).and_then(|r| r.1.dimension_value()).unwrap();
+    assert!((value(labels[0]) - 90.).abs() < 1e-6, "{}", value(labels[0]));
+    assert!((value(labels[2]) - 120.).abs() < 1e-6, "{}", value(labels[2]));
+    let angle = value(labels[3]);
+    assert!((angle - 90.).abs() < 1e-6 || (angle - 270.).abs() < 1e-6, "{angle}");
+    for k in [labels[0], labels[2], labels[3]] {
+        assert!(reopened.sketch_set_dimension(sk, k, 50.).is_err());
+    }
+}
+
+#[test]
+fn a_sketch_that_cannot_follow_a_resized_part_names_its_dimension_not_a_tolerance() {
+    use solid_engine::Segment;
+    use solid_model::DrawRelation;
+    let (mut doc, stock, sk, mut engine, edges) = attached_box();
+    let sides: Vec<_> = edges.iter().filter(|e| e.boundary && matches!(e.curve,
+        Some(ProjectedCurve::Line { a, b }) if a[0].abs() == 40. && a[0] == b[0])).cloned().collect();
+    let part = doc.convert_edges(sk, &sides, true).unwrap();
+    let left = |i: usize| sides[i].curve.map(|c| matches!(c, ProjectedCurve::Line { a, .. } if a[0] < 0.)).unwrap();
+    let (l, r) = if left(0) { (part[0], part[1]) } else { (part[1], part[0]) };
+    let line = doc.sketch_add_path(sk, [-40., 0.], &[Segment::Line { to: [40., 0.] }],
+        &[DrawRelation::PointOn(0, l), DrawRelation::PointOn(1, r)]).unwrap()[0];
+    doc.sketch_constrain(sk, Constraint::Horizontal(line)).unwrap();
+    doc.sketch_constrain(sk, Constraint::Length(line, 80.)).unwrap();
+    doc.set_shape(stock, Shape::Box { width: 120., height: 10., depth: 60. });
+    let built = engine.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
+    let message = built.sketch_error.as_ref().expect("a drawn 80 mm line cannot span 120 mm").message.clone();
+    assert!(message.contains("Length 1"), "{message}");
+    assert!(!message.contains("tolerance"), "{message}");
+}

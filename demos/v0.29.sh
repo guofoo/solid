@@ -5,6 +5,8 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.29.XXXXXX")}
 mkdir -p "$out"
+SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX") || exit 1
+export SOLID_LOCK_DIR
 cd "$root"
 python3 -I - "$out" <<'PY'
 from contextlib import contextmanager
