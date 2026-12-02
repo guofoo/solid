@@ -47,6 +47,7 @@ impl CombineMode {
 /// The geometry an item represents.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Kind {
+    Imported(solid_engine::ImportedBody),
     Shape(Shape),
     Sketch(Sketch),
     Plane(ReferencePlane),
@@ -120,14 +121,14 @@ impl Item {
             | Kind::Hole { source, .. }
             | Kind::Pattern { source, .. }
             | Kind::Mirror { source, .. } => (std::slice::from_mut(source), None),
-            Kind::Shape(_) | Kind::Sketch(_) | Kind::Plane(_) => (&mut [], None),
+            Kind::Imported(_) | Kind::Shape(_) | Kind::Sketch(_) | Kind::Plane(_) => (&mut [], None),
         };
         ids.iter_mut().chain(last)
     }
 
     pub(crate) fn input_ids(&self) -> impl Iterator<Item = &ItemId> {
         let (ids, last): (&[ItemId], Option<&ItemId>) = match &self.kind {
-            Kind::Shape(_) | Kind::Sketch(_) | Kind::Plane(_) => (&[], None),
+            Kind::Imported(_) | Kind::Shape(_) | Kind::Sketch(_) | Kind::Plane(_) => (&[], None),
             Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => (std::slice::from_ref(sketch), None),
             Kind::Combine { inputs, .. } | Kind::Loft { sections: inputs } => (inputs, None),
             Kind::Sweep { profile, path } => (std::slice::from_ref(profile), Some(path)),
@@ -279,6 +280,7 @@ pub struct Document {
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
     pub(crate) open_notes: Vec<String>,
+    pub(crate) unknown_fields: Option<String>,
     /// The items before each undoable step, oldest first.
     undo: VecDeque<HistoryStep>,
     /// The items before each undone step, most recently undone last.
@@ -312,7 +314,7 @@ impl Document {
             index: ItemIndex::new(&items),
             insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
             selection: Vec::new(), awaiting_selection: false,
-            open_notes: Vec::new(), revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
+            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
     }
 
@@ -518,6 +520,7 @@ impl Document {
         for item in order.into_iter().rev() {
             let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));
             let solid = match &item.kind {
+                Kind::Imported(source) => Some(Solid::Imported(source.clone())),
                 Kind::Shape(shape) => Some(shape.to_solid()),
                 Kind::Sketch(_) | Kind::Plane(_) => None,
                 Kind::Extrude { sketch, height, both, draft } => self.sketch_solid(*sketch, |profile, plane| {
@@ -631,6 +634,7 @@ impl Document {
     /// Volume in mm³ from primitive dimensions or straight extrusion area and height.
     pub fn volume_of(&self, id: ItemId) -> Option<f64> {
         match &self.item(id)?.kind {
+            Kind::Imported(source) => Some(source.volume()),
             Kind::Shape(shape) => Some(shape.volume()),
             Kind::Extrude { sketch, height, draft, .. } if *draft == 0. => {
                 let input = self.item(*sketch)?.sketch()?;
@@ -677,6 +681,24 @@ impl Document {
             pick_names: vec![], plane_link: None, suppressed: false,
         };
         self.insert(item)
+    }
+
+    /// A new, unsaved native document. The STEP source is in each item, with placement already applied.
+    pub fn from_step(text: &str) -> Result<(Self, Vec<String>), String> {
+        let imported = solid_engine::import_step(text)?;
+        let mut doc = Self::new();
+        for (name, body) in imported.bodies {
+            let id = doc.next_id;
+            let color = doc.next_color();
+            doc.next_id += 1;
+            doc.items.push(Item {
+                id, name, kind: Kind::Imported(body), color,
+                position: [0.; 3], rotation: [0.; 3], density: 1.,
+                visible: true, suppressed: false, pick_names: vec![], plane_link: None,
+            });
+        }
+        doc.changed();
+        Ok((doc, imported.omitted))
     }
 
     fn next_color(&self) -> [u8; 3] {
@@ -830,6 +852,7 @@ impl Document {
                     Kind::Hole { .. } => "Hole",
                     Kind::Pattern { pattern, .. } => pattern.name(),
                     Kind::Mirror { .. } => "Mirror",
+                    Kind::Imported(_) => "Imported solid",
                     Kind::Shape(shape) => shape.kind_name(),
                     Kind::Sketch(_) => "Sketch",
                     Kind::Plane(_) => "Plane",
@@ -1017,6 +1040,9 @@ impl Document {
         &self.selection
     }
 
+    /// Informational warning about fields a subsequent save will discard.
+    pub fn unknown_fields(&self) -> Option<&str> { self.unknown_fields.as_deref() }
+
     /// Repairs made while opening this document. A successful save acknowledges them.
     pub fn open_notes(&self) -> &[String] {
         &self.open_notes
@@ -1030,6 +1056,7 @@ impl Document {
     /// Notes that the items are now what the file holds.
     pub(crate) fn mark_saved(&mut self) {
         self.open_notes.clear();
+        self.unknown_fields = None;
         self.saved = self.items.clone();
     }
 
@@ -1130,6 +1157,7 @@ impl Document {
     /// A rough bounding box in the parent's frame, for placing new shapes beside existing roots.
     fn placed_bounds(&self, item: &Item) -> [[f64; 3]; 2] {
         let bounds = match &item.kind {
+            Kind::Imported(source) => source.bounds(),
             Kind::Sketch(_) | Kind::Plane(_) => [[0.; 3]; 2],
             Kind::Extrude { sketch, height, both, draft } => {
                 let [lo, hi] = self.feature_bounds(*sketch, Some((*height, *both)), None);

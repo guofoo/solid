@@ -6,6 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+makepad-core-util = { path = "../../../mp/makepad/libs/core_util" }
 makepad-civil-time = { path = "../../../mp/makepad/libs/civil_time" }
 makepad-cpu-budget = { workspace = true }
 makepad-csg-graph = { workspace = true }

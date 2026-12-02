@@ -120,6 +120,15 @@ pub(super) fn lower(
     let mut child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1, origins);
     let valid = supported_length;
     match *solid {
+        Solid::Imported(ref source) => {
+            // The read-only graph supports Place. An inputless identity Place names a
+            // registered exact source in our kernel facade.
+            let identity = Op::Place { at: [0.; 3], rotate: [0.; 3], scale: [1.; 3] };
+            let id = node(graph, identity, &[])?;
+            graph.nodes[id.0 as usize].key = source.register(worker, owner);
+            if let Some(owner) = owner { origins.imported.insert(owner); }
+            Ok(id)
+        }
         Solid::Tagged { solid: ref inner, ref tag } => {
             match unplaced(inner) {
                 Solid::Loft { .. } => { origins.lofts.insert(tag.item); }
