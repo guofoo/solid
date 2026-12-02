@@ -1099,7 +1099,7 @@ impl State {
         }
         let drag = std::mem::take(&mut self.drag);
         if let Drag::SketchPressed { primary: true, shift, .. } = drag {
-            if is_over && self.label_picking && self.point_dragging {
+            if is_over && self.label_picking {
                 let label = self.label_at(abs);
                 if label.is_none() {
                     if let Some(mode) = &mut self.sketch { mode.pointer = Some((abs, free)); }

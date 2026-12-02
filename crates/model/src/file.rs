@@ -132,7 +132,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = IMPORT_SINCE;
+pub(crate) const VERSION: u64 = HABITS_SINCE;
+const HABITS_SINCE: u64 = 26;
 const IMPORT_SINCE: u64 = 24;
 const EXTRUSION_END_SINCE: u64 = 22;
 const SKETCH_MORE_SINCE: u64 = 21;
@@ -170,7 +171,8 @@ impl Document {
             Kind::Hole { .. } => item.pick_names.len() == 3,
             _ => false,
         });
-        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Imported(_))) { IMPORT_SINCE }
+        let version = if self.sketches().filter_map(Item::sketch).any(|s| s.datum_ids().iter().any(Option::is_some)) { HABITS_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Imported(_))) { IMPORT_SINCE }
             else if part_references { sketch::PART_REFERENCES_SINCE }
         else if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind)) { EXTRUSION_END_SINCE }
             else if more { SKETCH_MORE_SINCE }
@@ -468,6 +470,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
     }
     let version = match root.get("version").and_then(Value::as_u64) {
         Some(version) if version > VERSION => return Err(format!("This document was saved by a newer version of Solid (file version {version}; this version of Solid reads up to version {VERSION}). Update Solid to open it.")),
+        Some(25) => return Err("This version of Solid does not support file version 25. Update Solid to open it.".into()),
         Some(version) if version >= 1 => version,
         _ => return Err(damaged("it does not say which file version it is")),
     };

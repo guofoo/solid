@@ -163,6 +163,8 @@ impl State {
     pub(super) fn pick_geometry(&self, id: ItemId) -> Option<SketchGeometry> {
         let mut geometry = self.display_geometry(id)?;
         let sketch = features::sketch(&self.doc, id)?;
+        geometry.points.retain(|(id, _)| !sketch.is_datum_point(*id));
+        geometry.curves.retain(|(id, _)| sketch.datum_axis(*id).is_none());
         if !sketch.part_curves.is_empty() {
             geometry.curves.sort_by_key(|(curve, _)| {
                 sketch.is_part_curve(*curve) && sketch.is_construction(*curve)

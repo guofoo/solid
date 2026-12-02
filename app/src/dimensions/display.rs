@@ -192,7 +192,7 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
     let mut guides = vec![];
     let mut rows: Vec<(P2, Vec<u64>)> = vec![];
     for &(key, c) in &g.constraints {
-        if matches!(c, Constraint::FilletCorner(..)) || (!show_marks && value(c).is_none()) { continue; }
+        if sk.datum_fix(c) || matches!(c, Constraint::FilletCorner(..)) || (!show_marks && value(c).is_none()) { continue; }
         let (at, text, guide) = curves.annotation(c);
         guides.extend(guide.into_iter().map(|line| line.map(vertex)));
         let dimension = value(c).is_some();
@@ -256,10 +256,11 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
         SketchLook::OpenEnd,
         SketchLook::Junction,
     ] {
-        let points: Vec<_> = g
+        let mut points: Vec<_> = g
             .points
             .iter()
             .filter(|(id, _)| {
+                if sk.is_datum_point(*id) { return false; }
                 let picked = picks.contains(&Pick::Point(*id));
                 let point_look = if branches.contains(id) { SketchLook::Junction }
                     else if ends.contains(id) { SketchLook::OpenEnd } else if corners.contains(id) {
@@ -269,6 +270,8 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
             })
             .map(|(_, p)| vertex(*p))
             .collect();
+        let origin = if picks.contains(&Pick::Datum(SketchDatum::Origin)) { SketchLook::Preview } else { SketchLook::Guide };
+        if style == origin { points.push(vertex([0.; 2])); }
         let mut lines = if style == SketchLook::Guide {
             std::mem::take(&mut guides)
         } else {
@@ -280,7 +283,18 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
                 _ => None,
             }));
         }
+        if style == SketchLook::PickedConstruction {
+            for pick in picks {
+                if let Pick::Datum(datum) = pick {
+                    if let Some(axis) = datum.line() {
+                        let span = g.points.iter().flat_map(|(_, p)| p.map(f64::abs)).fold(10., f64::max);
+                        lines.push(axis.map(|p| vertex(p.map(|x| x * span * 1.1))));
+                    }
+                }
+            }
+        }
         for &(k, c) in &g.curves {
+            if sk.datum_axis(k).is_some() { continue; }
             let movable = c
                 .center()
                 .into_iter()

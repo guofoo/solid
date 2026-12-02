@@ -7,6 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
 
 mod drawing;
+mod datums;
+pub use datums::SketchDatum;
 mod references;
 mod paths;
 mod topology;
@@ -43,6 +45,7 @@ impl PartialEq for SketchInspection {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Sketch {
+    datums: datums::Datums,
     pub part_curves: Vec<(CurveId, Option<PointId>)>,
     inspection: SketchInspection,
     pub attachment: Option<Box<super::SketchAttachment>>,
@@ -81,6 +84,7 @@ enum SketchEdit<'a> {
 impl Sketch {
     pub fn new(plane: Plane) -> Self {
         Self {
+            datums: Default::default(),
             part_curves: vec![],
             inspection: Default::default(),
             attachment:None,
@@ -358,18 +362,21 @@ impl Sketch {
         Some(format!("That would shrink {} to nothing", self.curve_name(error.collapsed_curve?)?))
     }
     pub(super) fn curve_name(&self, id: CurveId) -> Option<String> {
+        if let Some(datum) = self.datum_axis(id) { return Some(datum.name().into()); }
         Some(format!("{} {}", names::curve_kind(self.curve(id)?), self.curve_numbers.get(&id)?))
     }
     fn constraint_name(&self, id: ConstraintId) -> Option<String> {
         use Constraint::*;
         let curve = |k| self.curve_name(k).unwrap_or_else(|| format!("Curve {k}"));
         let &(_, c) = self.constraints.iter().find(|(k, _)| *k == id)?;
+        if self.datum_fix(c) { return None; }
+        let point = |p| if self.datum_ids()[0] == Some(p) { "Origin".into() } else { format!("Point {p}") };
         let number = || self.dimension_numbers[&id];
         Some(match c {
             Fix(p) => format!("Fix: Point {p}"),
-            Coincident(a, b) => format!("Coincident: Point {a}, Point {b}"),
+            Coincident(a, b) => format!("Coincident: {}, {}", point(a), point(b)),
             FilletCorner(p, c, _) => format!("Corner: Point {p} on {}", curve(c)),
-            ArcContact(p,c) | PointOn(p, c) => format!("Point on: Point {p}, {}", curve(c)),
+            ArcContact(p,c) | PointOn(p, c) => format!("Point on: {}, {}", point(p), curve(c)),
             Horizontal(c) => format!("Horizontal: {}", curve(c)),
             Vertical(c) => format!("Vertical: {}", curve(c)),
             Parallel(a, b) => format!("Parallel: {}, {}", curve(a), curve(b)),
@@ -378,8 +385,8 @@ impl Sketch {
             Equal(a, b) => format!("Equal: {}, {}", curve(a), curve(b)),
             Length(_, v) => format!("Length {} = {} mm", number(), shown(v)),
             Distance(_, _, v) => format!("Distance {} = {} mm", number(), shown(v)),
-            DistanceToLine(p, c, v) => format!("Distance Point {p} to {} = {} mm", curve(c), shown(v)),
-            Midpoint(p,l) => format!("Midpoint: Point {p}, {}", curve(l)),
+            DistanceToLine(p, c, v) => format!("Distance {} to {} = {} mm", point(p), curve(c), shown(v)),
+            Midpoint(p,l) => format!("Midpoint: {}, {}", point(p), curve(l)),
             Symmetric(a,b,l) => format!("Symmetric: Points {a} and {b} about {}", curve(l)),
             TranslationX(a,b,v) => format!("Pattern X: Points {a} and {b}, {} mm", shown(v)),
             TranslationY(a,b,v) => format!("Pattern Y: Points {a} and {b}, {} mm", shown(v)),
@@ -595,6 +602,7 @@ impl Document {
     pub fn sketch_unconstrain(&mut self, sketch: ItemId, id: ConstraintId) -> bool {
         self.edit_sketch(sketch, None, |s, _| {
             let index = s.constraints.iter().position(|(k, _)| *k == id).ok_or("Missing constraint.")?;
+            if s.datum_fix(s.constraints[index].1) { return Err("Sketch datums are fixed.".into()); }
             s.constraints.remove(index);
             Ok(())
         })

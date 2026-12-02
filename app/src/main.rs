@@ -920,6 +920,8 @@ pub struct App {
     #[rust]
     sketch_frame: Option<(ItemId, solid_viewport::SketchPlane)>,
     #[rust]
+    dimension_value_focus: bool,
+    #[rust]
     replacements: Option<replacement::Mailbox>,
     #[rust]
     builds_waiting_for_release: bool,
@@ -2386,6 +2388,7 @@ impl App {
         };
         let mut message = None;
         let mut ended = false;
+        let mut cancel_dimension = false;
         for (key, field, ref shown) in self.s.shown_fields.clone() {
             let input = self.ui.text_input(cx, &[key]);
             let exit = if let Some(actions) = actions {
@@ -2406,6 +2409,8 @@ impl App {
                 continue;
             };
             ended = true;
+            cancel_dimension |= matches!(exit, FieldExit::Escape)
+                && matches!(field, Field::Dimension(_));
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
@@ -2417,6 +2422,7 @@ impl App {
             self.status(cx, &message);
             self.document_changed(cx);
         }
+        if cancel_dimension { self.cancel_dimension_tool(cx); }
         ended
     }
 
@@ -2899,6 +2905,10 @@ impl MatchEvent for App {
                     self.view_status(cx, message);
                 }
                 ViewportAction::SketchPick { at, label, additive } => {
+                    if self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension) {
+                        self.dimension_at(cx, at, additive);
+                        continue;
+                    }
                     let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, |p| viewport.project_sketch_point(p));
                     let replacement = self.s.editor.as_ref().is_some_and(|e| e.choosing_reference)
                         .then(|| viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
@@ -2906,7 +2916,11 @@ impl MatchEvent for App {
                         self.s.pick_label_with(label as u32, additive, hit).unwrap_or_else(str::to_owned)
                     } else {
                         let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| hit(&g));
-                        pick.is_none().then(||viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.pick_source_at(p,r,additive))).flatten().unwrap_or_else(|| self.s.select_sketch(pick, additive))
+                        pick.is_none().then(||viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.pick_source_at(p,r,additive))).flatten().unwrap_or_else(|| {
+                            let pick = pick.or_else(|| self.s.editor.as_ref().and_then(|_|
+                                dimensions::hit_datum(at, 8., |p| viewport.project_sketch_point(p))));
+                            self.s.select_sketch(pick, additive)
+                        })
                     };
                     self.status(cx, &message);
                     self.document_changed(cx);
@@ -2925,7 +2939,7 @@ impl MatchEvent for App {
                         let free = snap == solid_viewport::Snap::Free;
                         let existing = match snap {
                             solid_viewport::Snap::Point(i) => features::sketch(&self.s.doc, e.id)
-                                .and_then(|sk| sk.points.get(i)).map(|(id, _)| *id),
+                                .and_then(|sk| sk.points.iter().filter(|(id, _)| !sk.is_datum_point(*id)).nth(i)).map(|(id, _)| *id),
                             _ => None,
                         };
                         let point = if e.drawing.tool == SketchTool::Trim { viewport.unsnapped_sketch_pointer().unwrap_or(point) } else { point };
@@ -3222,6 +3236,9 @@ impl AppMain for App {
         }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());
+        if matches!(event, Event::Draw(_)) && self.dimension_value_focus {
+            self.focus_dimension_value(cx);
+        }
         if self.builds_waiting_for_release && (matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |
             Event::FingerCancel(_) | Event::WindowLostFocus(_))
             || matches!(event, Event::Actions(_)) && !cx.fingers.any_areas_captured() && self.s.accepts_commands()) {
