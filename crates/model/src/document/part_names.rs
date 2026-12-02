@@ -17,10 +17,15 @@ impl Document {
     }
 
     pub fn part_names(&self) -> HashMap<ItemId, String> {
+        self.part_headings().into_iter().collect()
+    }
+
+    /// Whole-part rows in the order their stocks were made.
+    pub fn part_headings(&self) -> Vec<(ItemId,String)> {
         self.headings_without(None)
     }
 
-    fn headings_without(&self, ignore: Option<ItemId>) -> HashMap<ItemId, String> {
+    fn headings_without(&self, ignore: Option<ItemId>) -> Vec<(ItemId, String)> {
         let parts = self.part_stocks();
         let mut taken: HashSet<String> = parts.iter().filter(|(id, _)| Some(*id) != ignore)
             .filter_map(|(_, stock)| stock.part_name.clone()).collect();
@@ -60,7 +65,7 @@ impl Document {
         let text = text.trim();
         if text.is_empty() { return false; }
         let Some((_, stock)) = self.part_stocks().into_iter().find(|(id, _)| *id == root) else { return false };
-        let name = (Some(text) != self.headings_without(Some(root)).get(&root).map(String::as_str)).then(|| text.to_owned());
+        let name = (Some(text) != self.headings_without(Some(root)).iter().find(|(id,_)| *id==root).map(|(_,name)|name.as_str())).then(|| text.to_owned());
         self.change(stock.id, |i| i.part_name = name)
     }
 }

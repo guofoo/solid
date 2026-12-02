@@ -173,21 +173,26 @@ impl State {
     pub(super) fn tree_rows(&self) -> Vec<ObjectRow> {
         let rolled = self.rolled_rows();
         let mut rows = Vec::with_capacity(self.doc.items().len());
-        let names = self.doc.part_names();
+        let mut parts = self.doc.part_headings().into_iter();
         let mut selected: std::collections::HashSet<_> = self.selection.iter().copied().collect();
+        let mut unknown = std::collections::HashSet::new();
+        for p in &self.picks { if self.picked_delete_row(p).is_none() { unknown.insert(p.body); } }
         let picked: Vec<_> = self.picks.iter().filter_map(|p| Some((p.body,self.picked_delete_row(p)?))).collect();
         for &(body,_) in &picked { selected.remove(&body); }
+        for body in &unknown { selected.remove(body); }
         selected.extend(picked.into_iter().map(|(_,owner)|owner));
         // Expand the stock first at the same depth. Sketches and tools follow their owner.
         for root in self.doc.roots() {
-            let depth = if let Some(name) = names.get(&root.id) {
+            let (root,depth) = if root.is_body() {
+                let (id,name) = parts.next().expect("one heading per body");
+                let root = self.doc.item(id).unwrap();
                 rows.push(ObjectRow {
-                    id: root.id, name: name.clone(), depth: 0, heading: true, bar: false,
+                    id: root.id, name, depth: 0, heading: true, bar: false,
                     color: root.color, visible: root.visible, visibility_box: true, rolled_back: false,
-                    selected: self.headings.contains(&root.id) && self.selection.contains(&root.id),
+                    selected: (self.headings.contains(&root.id) || unknown.contains(&root.id)) && self.selection.contains(&root.id),
                 });
-                1
-            } else { 0 };
+                (root,1)
+            } else { (root,0) };
             let mut pending = vec![(root, depth, false)];
             while let Some((item, depth, emit)) = pending.pop() {
                 if !emit {
@@ -280,8 +285,9 @@ impl State {
         let part = root.is_body().then(|| self.doc.part_name(root.id)).flatten();
         if self.headings.contains(&id) { return format!("{} position (mm)", part.as_deref().unwrap_or(&item.name)); }
         match self.doc.parent_of(id).and_then(|parent| self.doc.item(parent)) {
+            Some(parent) if parent.id != root.id => format!("{} position in {} ({}, mm)",item.name,parent.name,part.as_deref().unwrap_or(&root.name)),
             Some(parent) => format!("{} position in {} (mm)", item.name, part.as_deref().unwrap_or(&parent.name)),
-            None => format!("{} position (mm)", item.name),
+            None => format!("{} position (mm)", part.as_deref().unwrap_or(&item.name)),
         }
     }
 
@@ -788,9 +794,9 @@ mod tests {
         let rows = s.tree_rows();
         assert_eq!(
             rows.iter().map(|r| (r.id, r.depth)).collect::<Vec<_>>(),
-            [(d, 0), (d, 1), (abc, 0), (b, 1), (ab, 1), (a, 2), (abc, 1), (c, 2)]
+            [(abc, 0), (b, 1), (ab, 1), (a, 2), (abc, 1), (c, 2), (d, 0), (d, 1)]
         );
-        assert!(rows[5].selected);
+        assert!(rows[3].selected);
     }
 
     #[test]
@@ -864,7 +870,7 @@ mod tests {
         };
         assert_eq!(measure(&s), "building");
         assert_eq!(s.size_heading(s.doc.item(root).unwrap()), "Intersect of 2 bodies");
-        assert_eq!(s.position_heading(root), "Intersect 1 position (mm)");
+        assert_eq!(s.position_heading(root), "Part 1 position (mm)");
         assert_eq!(s.position_heading(b), "Box 2 position in Part 1 (mm)");
         assert_eq!(build(&mut s, &mut engine), None);
         assert_eq!(measure(&s), "40 x 20 x 30 mm, volume 24000 mm3");

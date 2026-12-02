@@ -377,10 +377,10 @@ enter_field 5 -45
 expect_status "Rotation X -45 degrees"
 node=$(rc ui find role=check_box nth=0 | sed -n 's/^#\([0-9a-f]*\) .*/\1/p')
 rc ui act node="$node" toggle wait=1 >/dev/null || fail "hiding"
-expect_status "Hidden Ball"
+expect_status "Hidden Part 1"
 node=$(rc ui find role=check_box nth=0 | sed -n 's/^#\([0-9a-f]*\) .*/\1/p')
 rc ui act node="$node" toggle wait=1 >/dev/null || fail "showing"
-expect_status "Shown Ball"
+expect_status "Shown Part 1"
 press Ball
 expect_status "Selected Ball"
 ok "add, rename, typed position and rotation, hide, show and select each say what they did"

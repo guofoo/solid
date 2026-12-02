@@ -268,7 +268,7 @@ with opened(row,'axis-row') as w:
     w.press('Cylinder 1')
     w.enter(3,'16')
     w.press('Circular Pattern 1')
-    w.expect('Circular Pattern 1 position (mm)')
+    w.expect('Part 1 position (mm)')
     equal_volume(w,volume)
     prove_bores(w,16,'row-after')
     w.press('Save')

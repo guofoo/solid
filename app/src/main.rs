@@ -730,14 +730,15 @@ impl State {
         self.doc.set_visible(id, visible);
         self.retain_visible_selection();
         let Some(item) = self.doc.item(id) else { return "Object no longer exists".into() };
-        format!("{} {}", if visible { "Shown" } else { "Hidden" }, item.name)
+        format!("{} {}", if visible { "Shown" } else { "Hidden" }, self.doc.part_name(id).as_deref().unwrap_or(&item.name))
     }
 
     fn set_colour(&mut self, id: ItemId, colour: [u8; 3]) -> String {
         self.doc.set_color(id, colour);
         let Some(item) = self.doc.item(id) else { return "Object no longer exists".into() };
         let [r, g, b] = colour;
-        format!("Recoloured {} to #{r:02X}{g:02X}{b:02X}", item.name)
+        let heading = self.headings.contains(&id).then(|| self.doc.part_name(id)).flatten();
+        format!("Recoloured {} to #{r:02X}{g:02X}{b:02X}", heading.as_deref().unwrap_or(&item.name))
     }
 
     fn pending_feature_name(&self) -> Option<String> {
@@ -4165,9 +4166,9 @@ mod tests {
         assert_eq!(s.selection_status(), "Selected Sphere 1");
         assert_eq!(s.set_colour(id, [0, 16, 255]), "Recoloured Sphere 1 to #0010FF");
         assert_eq!(s.doc.item(id).unwrap().color, [0, 16, 255]);
-        assert_eq!(s.set_visible(id, false), "Hidden Sphere 1");
+        assert_eq!(s.set_visible(id, false), "Hidden Part 1");
         assert_eq!(s.selection_status(), "Nothing selected");
-        assert_eq!(s.set_visible(id, true), "Shown Sphere 1");
+        assert_eq!(s.set_visible(id, true), "Shown Part 1");
     }
 }
 
