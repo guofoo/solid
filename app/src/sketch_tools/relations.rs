@@ -208,7 +208,7 @@ impl Drawing {
     }
 
     pub fn commit(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> String {
-        let retained = self.tool == SketchTool::Line && matches!(effect, Effect::Path { .. });
+        let retained = self.completed.as_ref().is_some_and(|d| d.tool == SketchTool::Line) && matches!(effect, Effect::Path { .. });
         let message = self.commit_completed(doc,id,effect);
         if retained && !self.in_progress() {
             let kept = "Kept as an open path. An outline must be closed to extrude";

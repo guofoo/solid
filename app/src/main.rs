@@ -454,7 +454,7 @@ struct State {
     path: Option<PathBuf>,
     disk_version: Option<solid_model::FileVersion>,
     selection: Vec<ItemId>,
-    last_combination_notices: HashMap<ItemId, String>,
+    last_combination_notices: HashMap<ItemId, (u64, String)>,
     delete_hint_shown: bool,
     picks: Vec<PickedPart>,
     /// Changes on an explicit selection, independently of passive topology rebinding.
@@ -627,7 +627,10 @@ impl State {
     fn selection_status(&self) -> String {
         match self.selection.as_slice() {
             [] => "Nothing selected".into(),
-            [id] => format!("Selected {}", self.doc.item(*id).unwrap().name),
+            [id] => {
+                let name = &self.doc.item(*id).unwrap().name;
+                self.combination_notice(*id).map_or_else(|| format!("Selected {name}"), |note| format!("Selected {name}. {note}"))
+            }
             ids => format!("Selected {} objects", ids.len()),
         }
     }
@@ -1327,10 +1330,12 @@ impl App {
         for id in checked {
             let notice = self.s.combination_notice(id);
             if let Some(note) = notice {
-                if self.s.last_combination_notices.get(&id) != Some(&note) && self.s.doc.can_undo() {
+                let revision = self.s.doc.revision();
+                if self.s.last_combination_notices.get(&id).is_none_or(|(rev,text)| *rev != revision || *text != note)
+                    && (self.s.doc.can_undo() || self.s.doc.can_redo()) {
                     failures.push(format!("{}: {note}", self.s.doc.item(id).unwrap().name));
                 }
-                self.s.last_combination_notices.insert(id, note);
+                self.s.last_combination_notices.insert(id, (revision,note));
             } else { self.s.last_combination_notices.remove(&id); }
         }
         if !failures.is_empty() {

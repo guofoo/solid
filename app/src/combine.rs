@@ -833,8 +833,9 @@ fn combination_feedback_follows_the_built_result_after_a_tool_moves() {
     let combination = app.s.doc.combine(CombineMode::Union, &[a,b]).unwrap();
     app.s.selection = vec![combination];
     app.s.worker = Some(display_worker());
-    for (x, notice) in [(60., "The bodies do not touch"), (0., "The tool adds no material"), (20., "")] {
+    for (x, notice) in [(60., "The bodies do not touch"), (65., "The bodies do not touch"), (0., "The tool adds no material"), (20., "")] {
         app.s.doc.set_position(b,[x,0.,0.]);
+        app.status(&mut cx,"Changed position");
         app.document_changed(&mut cx);
         let end = std::time::Instant::now()+std::time::Duration::from_secs(8);
         loop {
@@ -844,6 +845,35 @@ fn combination_feedback_follows_the_built_result_after_a_tool_moves() {
             assert!(std::time::Instant::now()<end,"at {x} expected {notice}, got {panel}");
             std::thread::yield_now();
         }
-        if !notice.is_empty() { assert!(app.ui.label(&cx,ids!(status)).text().contains(notice)); }
+        if !notice.is_empty() {
+            assert!(app.ui.label(&cx,ids!(status)).text().contains(notice));
+            app.pick(&mut cx,Some(combination),false);
+            assert!(app.ui.label(&cx,ids!(status)).text().contains(notice),"selecting the Union lost its notice");
+        }
     }
+}
+
+#[cfg(test)]
+#[test]
+fn delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_body_mirror() {
+    use solid_model::{Axis, PatternKind, ShapeKind};
+    let mut s=State::default();
+    let b=s.doc.add(ShapeKind::Box);
+    let h=s.doc.hole(b,3.,None,solid_engine::FacePick {point:[0.,10.,0.],normal:[0.,1.,0.]}).unwrap();
+    let row=s.doc.pattern(h,PatternKind::Linear {axis:Axis::X,spacing:6.,count:3}).unwrap();
+    let mirror=s.doc.mirror_with_mode(row,solid_engine::Plane3::Yz,0.,true,true).unwrap();
+    s.selection=vec![h];
+    let rev=s.doc.revision();
+    assert_eq!(s.delete_selection(),"Hole 1 is repeated by Linear Pattern 1. Remove the pattern first");
+    assert_eq!(s.doc.revision(),rev);
+    s.selection=vec![row];
+    assert!(s.delete_selection().contains("Shift+Delete"));
+    assert_eq!(s.doc.inputs_of(mirror)[0].id,h);
+    s.selection=vec![mirror];
+    let msg=s.delete_selection();
+    assert!(msg.contains("Removed Mirror 1"));
+    assert!(!msg.contains("Shift+Delete"));
+    assert_eq!(s.doc.roots()[0].id,h);
+    s.delete_selection();
+    assert_eq!(s.doc.roots()[0].id,b);
 }

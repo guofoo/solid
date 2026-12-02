@@ -4,21 +4,38 @@ use solid_engine::compose_placements;
 
 impl Document {
     /// Ordinary Delete returns the surviving inputs to select, and the change to report.
-    pub fn delete_features(&mut self, ids: &[ItemId]) -> Result<(Vec<ItemId>, String, bool), String> {
+    pub fn delete_features(
+        &mut self,
+        ids: &[ItemId],
+    ) -> Result<(Vec<ItemId>, String, bool), String> {
         let mut order = Vec::new();
         let mut refusals = Vec::new();
         for &id in ids {
-            let Some(item) = self.item(id) else { return Err("The selected item no longer exists".into()) };
+            let Some(item) = self.item(id) else {
+                return Err("The selected item no longer exists".into());
+            };
             let mut depth = 0;
             let mut owner = id;
-            while let Some(p) = self.parent_of(owner) { depth += 1; owner = p; }
+            while let Some(p) = self.parent_of(owner) {
+                depth += 1;
+                owner = p;
+            }
             if let Some(p) = self.repeated_by(id) {
-                refusals.push(format!("{} is repeated by {}. Remove the pattern first", item.name, p.name));
+                refusals.push(format!(
+                    "{} is repeated by {}. Remove the pattern first",
+                    item.name, p.name
+                ));
             } else if let Some(p) = self.parent_of(id).and_then(|p| self.item(p)) {
                 if !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }) {
                     let action = if p.kind.is_modifier() && self.repeated_by(p.id).is_none() {
-                        format!("Remove Feature takes {} off and keeps {}", p.name, self.inputs_of(p.id)[0].name)
-                    } else if self.parent_of(p.id).is_none() && !matches!(p.kind, Kind::Combine { .. }) {
+                        format!(
+                            "Remove Feature takes {} off and keeps {}",
+                            p.name,
+                            self.inputs_of(p.id)[0].name
+                        )
+                    } else if self.parent_of(p.id).is_none()
+                        && !matches!(p.kind, Kind::Combine { .. })
+                    {
                         format!("Delete {} to remove both", p.name)
                     } else {
                         "Shift+Delete removes the whole part".into()
@@ -26,9 +43,13 @@ impl Document {
                     refusals.push(format!("{} is used by {}. {action}", item.name, p.name));
                 }
             }
-            if !order.iter().any(|&(_, i)| i == id) { order.push((depth, id)); }
+            if !order.iter().any(|&(_, i)| i == id) {
+                order.push((depth, id));
+            }
         }
-        if !refusals.is_empty() { return Err(refusals.join(". ")); }
+        if !refusals.is_empty() {
+            return Err(refusals.join(". "));
+        }
         order.sort_by_key(|&(depth, _)| std::cmp::Reverse(depth));
         let mut work = self.build_snapshot();
         work.begin_group();
@@ -43,7 +64,13 @@ impl Document {
                 objects += 1;
                 continue;
             }
-            let erase_tools = matches!(item.kind, Kind::Combine { mode: CombineMode::Cut | CombineMode::Union, .. });
+            let erase_tools = matches!(
+                item.kind,
+                Kind::Combine {
+                    mode: CombineMode::Cut | CombineMode::Union,
+                    ..
+                }
+            );
             let inputs = work.inputs_of(id);
             let base = inputs[0].id;
             let base_name = inputs[0].name.clone();
@@ -59,28 +86,51 @@ impl Document {
                 }
                 for &(tool, _) in &tools {
                     let t = work.items.iter_mut().find(|i| i.id == tool).unwrap();
-                    (t.position, t.rotation) = compose_placements(placement, (t.position, t.rotation));
+                    (t.position, t.rotation) =
+                        compose_placements(placement, (t.position, t.rotation));
+                    if !t.position.iter().chain(&t.rotation).all(|v| v.is_finite()) {
+                        return Err(format!("{name} could not be removed"));
+                    }
                     t.visible = true;
                 }
             }
-            if !work.splice_source(id) { return Err(format!("{name} could not be removed")); }
+            if !work.splice_source(id) {
+                return Err(format!("{name} could not be removed"));
+            }
             survivors.push(base);
             if erase_tools {
                 work.remove(&tools.iter().map(|t| t.0).collect::<Vec<_>>());
-                let names = tools.iter().map(|t| t.1.as_str()).collect::<Vec<_>>().join(", ");
-                messages.push(format!("Removed {name} with its tool{} {names}. {base_name} stays", if tools.len()==1 { "" } else { "s" }));
+                let names = tools
+                    .iter()
+                    .map(|t| t.1.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                messages.push(format!(
+                    "Removed {name} with its tool{} {names}. {base_name} stays",
+                    if tools.len() == 1 { "" } else { "s" }
+                ));
             } else if !tools.is_empty() {
                 survivors.extend(tools.iter().map(|t| t.0));
-                messages.push(format!("Removed {name}. Its inputs stay as separate bodies"));
+                messages.push(format!(
+                    "Removed {name}. Its inputs stay as separate bodies"
+                ));
             } else {
                 let root = work.parent_of(base);
-                let after = if root.is_none() { format!("{base_name} is the part's last feature now") }
-                    else { format!("{base_name} stays in the part") };
+                let after = if root.is_none() {
+                    format!("{base_name} is the part's last feature now")
+                } else {
+                    format!("{base_name} stays in the part")
+                };
                 messages.push(format!("Removed {name}. {after}"));
             }
         }
         let feature = !messages.is_empty();
-        if objects > 0 { messages.push(format!("Deleted {objects} object{}", if objects==1 { "" } else { "s" })); }
+        if objects > 0 {
+            messages.push(format!(
+                "Deleted {objects} object{}",
+                if objects == 1 { "" } else { "s" }
+            ));
+        }
         if self.items != work.items {
             self.record();
             self.items = work.items;
