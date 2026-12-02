@@ -31,6 +31,22 @@ Delete. 990 tests; all fourteen demo scripts pass on a release build.
   someone who did not write the code was at v0.14.4.
 - The known problems listed under v0.14.4 still apply.
 
+**Architect's grade, given on 2026-12-02: 75 of 100** (90 passes; decision N-046). It is the
+first grade, and it rests on the three reviews, the by-hand sessions and an audit of the code
+at this tag by an engineer who wrote none of it.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 22 of 25 | Nobody has pressed Open, Save or Replace inside the system's file panel. Nobody but its authors has tried v0.14.5. The README said parts are resized with handles; they are resized with numbers. |
+| It tells the truth | 21 of 25 | A boss is left in the air when its plate is made thinner (the Union says so, and that is all). Save drops fields it does not know without a word. Opening an older file can build geometry to move a hole's anchor. |
+| A SolidWorks user needs no guide | 12 of 20 | The last tester's verdict: close, but not without a guide. The known problems above are why. |
+| The code can be kept | 13 of 20 | The audit's mark. A sketch of 200 lines takes 46 to 480 ms a solve on the UI thread; selecting a row prepares every part's recipe again; rules of modelling live in the window's code; work that is already obsolete can keep a worker busy; two files are every engineer's meeting point. |
+| The record is honest | 7 of 10 | Seven statements in `docs/ARCHITECTURE.md` and two in the README were no longer true. They are corrected with this grade. |
+
+v0.15 to v0.19 are aimed at the third row and the first fault of the second. The audit's
+repairs are aimed at the fourth: the small ones are in work now, the large ones follow when
+the five versions have landed.
+
 ## v0.14.4: Delete removes the feature, and repairs that work (2026-12-01)
 
 A third by-hand session, on v0.14.3, said: fillets and chamfers stay on their edges as

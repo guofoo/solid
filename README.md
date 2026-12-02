@@ -7,8 +7,8 @@ A SolidWorks-class 3D CAD application, written in Rust on the
 
 ## What it does today
 
-- **Solids**: box, cylinder, sphere, cone, torus. Move, rotate and resize with handles or typed
-  numbers. Union, Cut, Intersect. Linear and circular patterns and mirror, of a whole body or
+- **Solids**: box, cylinder, sphere, cone, torus. Move and rotate with handles or typed
+  numbers; resize with typed numbers. Union, Cut, Intersect. Linear and circular patterns and mirror, of a whole body or
   of a hole or a cut on it.
 - **Sketches**: on the Front, Top or Right plane or on a flat face of a body. Lines, arcs,
   rectangles, circles, slots, centrelines and open paths, with snapping. Relations (horizontal,
@@ -73,7 +73,7 @@ Five minutes, no script:
 ## Checking it
 
 Each version has a demo script that plays its demo on a hidden window and checks every step
-against numbers worked out by hand. Together they are the regression net:
+against numbers worked out by hand (v0.13, the icons, was judged by eye). Together they are the regression net:
 
 ```sh
 cargo build --release --offline -p solid -p solid-remote-client
