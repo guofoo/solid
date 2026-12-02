@@ -46,7 +46,7 @@ The v0.25 “Sketch more” hidden-window tour is `demos/v0.25.sh`.
   Section shows a capped cut whose plane can be dragged or put on a face. Shaded and wireframe
   display, distances between points, faces, straight edges and hole axes, and hole diameters.
   The panel shows volume, surface area, centre of mass and mass at the entered density.
-- **Files**: undo and redo, save and open, STL export and exact STEP exchange. Choose
+- **Files**: undo and redo, save and open (every older file version still opens), STL export and exact STEP exchange. Choose
   **Import STEP** beside **Open** to start a document from a `.step` or `.stp` part.
   Save the document as `.solid` to keep the imported solids and your edits together.
   Open also reports unfamiliar file fields that Save will drop. When another copy of Solid has a file open, choose Open Anyway or Cancel in the window.
