@@ -27,6 +27,11 @@ Set by the owner on 2026-11-30.
   where that is possible.
 - **Codex models**: `gpt-6.2-sol` at high effort by default; `gpt-6.2-astra` at high effort or
   above for hard work (tricky geometry, debugging, reviews).
+- **The kernel is reviewed by the architect.** A change under `vendor/csg_brep` or
+  `vendor/csg_brep_model` comes as commits of its own, and the architect reads it, has the
+  kernel's tests run and compares the table of volumes (`tools/gate/volumes.txt`) on `main`
+  and on the branch before it is merged (owner, 2026-12-02, decision N-085). This one review
+  is not delegated.
 - **Every agent works in its own git worktree** and never edits the shared checkout in place.
   The architect merges. A merge conflict with substance goes back to the engineer who wrote
   one side of it, with a description of the other side. When several branches are ready at once,
