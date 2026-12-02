@@ -252,7 +252,7 @@ impl State {
                 if let Some(old) = self.bodies.get_mut(&id).filter(|body| Arc::ptr_eq(&body.mesh, &mesh)) {
                     old.current = true;
                 } else {
-                    let rebound = self.bodies.get(&id).filter(|body| body.current).map(|old| {
+                    let rebound = self.bodies.get(&id).map(|old| {
                         let picks = self.picks.iter().copied().filter(|p| p.body == id).collect();
                         super::parts::ReboundPicks::new(picks, &old.mesh, &mesh)
                     });

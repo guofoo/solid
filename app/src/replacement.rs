@@ -19,6 +19,7 @@ pub(super) struct PendingHoleFields {
 
 struct Request {
     revision: u64,
+    final_answer: bool,
     id: ItemId,
     previous: Arc<Mesh>,
     mesh: Arc<Mesh>,
@@ -32,6 +33,7 @@ struct Request {
 
 pub(super) struct Replacement {
     revision: u64,
+    final_answer: bool,
     previous: Arc<Mesh>,
     mesh: Arc<Mesh>,
     body: SceneBody,
@@ -53,7 +55,7 @@ impl Request {
             PickedPart { body: self.id, part: h.part, point: h.point, normal: h.normal }, &self.previous, &self.mesh)
             .map(|hit| PartHit { part: hit.part, point: hit.point, normal: hit.normal, ..h }));
         let buffers = PreparedBody::new(&body, rebound.after.iter().flatten().map(|p| p.part), hover, self.section);
-        Replacement { revision: self.revision, previous: self.previous, mesh: self.mesh, body, section: self.section, rebound, measure, buffers, hover: self.hover }
+        Replacement { revision: self.revision, final_answer: self.final_answer, previous: self.previous, mesh: self.mesh, body, section: self.section, rebound, measure, buffers, hover: self.hover }
     }
 }
 
@@ -102,11 +104,11 @@ impl App {
             .then_some((p.hole, face))
     }
 
-    pub(super) fn queue_replacement(&mut self, cx: &Cx, id: ItemId, mesh: Arc<Mesh>) {
+    pub(super) fn queue_replacement(&mut self, cx: &Cx, id: ItemId, mesh: Arc<Mesh>, final_answer: bool) {
         let Some(item) = self.s.doc.item(id) else { return };
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let request = Request {
-            revision: self.s.root_builds.revision, id,
+            revision: self.s.root_builds.revision, id, final_answer,
             previous: self.s.bodies[&id].mesh.clone(), mesh,
             matrix: solid_engine::placement_matrix(item.position, item.rotation), color: item.color,
             hover: viewport.hovered_part(id), anchors: self.s.measurement.anchors(id),
@@ -124,10 +126,16 @@ impl App {
 
     pub(super) fn publish_replacement(&mut self, cx: &mut Cx, ready: Replacement, notices: &mut Vec<String>) -> bool {
         let id = ready.body.id;
-        if ready.revision != self.s.root_builds.revision
-            || !self.s.bodies.get(&id).is_some_and(|b| b.current && Arc::ptr_eq(&ready.previous, &b.mesh)) {
+        if ready.revision != self.s.root_builds.revision { return false; }
+        let Some(displayed) = self.s.bodies.get(&id) else { return false };
+        if !Arc::ptr_eq(&ready.previous, &displayed.mesh) {
+            // The edit preview may have published while the final answer was being prepared.
+            if ready.final_answer && !self.s.root_builds.finalized.contains(&id) {
+                self.queue_replacement(cx, id, ready.mesh, true);
+            }
             return false;
         }
+        if !ready.final_answer && self.s.root_builds.finalized.contains(&id) { return false; }
         let Some(item) = self.s.doc.item(id) else { return false };
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         if viewport.hovered_part(id) != ready.hover
@@ -135,14 +143,14 @@ impl App {
             || self.s.measurement.anchors(id) != ready.measure.before
             || self.s.view_section() != ready.section
             || !self.s.picks.iter().filter(|p| p.body == id).eq(&ready.rebound.before) {
-            self.queue_replacement(cx, id, ready.mesh);
+            self.queue_replacement(cx, id, ready.mesh, ready.final_answer);
             return false;
         }
         let mut body = ready.body;
         body.color = item.color;
         notices.extend(self.s.install_body(id, ready.mesh, body.mesh.clone(), Some(ready.rebound), Some(ready.measure)));
         viewport.install_replacement(cx, body, ready.buffers);
-        self.s.root_builds.finish(id);
+        if ready.final_answer { self.s.root_builds.finish(id); }
         true
     }
 }
@@ -171,7 +179,7 @@ mod tests {
         let mut notices = Vec::new();
         for owner in [1, 2] {
             let mesh = build(200., owner);
-            app.queue_replacement(&cx, id, mesh);
+            app.queue_replacement(&cx, id, mesh, true);
             let ready = app.replacements.as_ref().unwrap().ready
                 .recv_timeout(std::time::Duration::from_secs(5)).unwrap();
             assert!(app.publish_replacement(&mut cx, ready, &mut notices));
@@ -199,7 +207,7 @@ mod tests {
         app.s.accept_body(id, Ok(preview.clone()));
         app.show_scene(&mut cx);
         app.toggle_section(&mut cx);
-        app.queue_replacement(&cx, id, exact.clone());
+        app.queue_replacement(&cx, id, exact.clone(), true);
         let receive = |app: &App| app.replacements.as_ref().unwrap().ready
             .recv_timeout(std::time::Duration::from_secs(5)).unwrap();
         let original = receive(&app);

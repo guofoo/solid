@@ -1194,15 +1194,18 @@ impl App {
             for (id, result) in built.bodies {
                 // Validation may already have supplied a current mesh for this recipe.
                 if !final_answer && self.s.bodies.get(&id).is_some_and(|b| b.current) { continue; }
-                if final_answer {
-                    if let Ok(mesh) = &result {
-                        if self.s.bodies.get(&id).is_some_and(|b| b.current && !Arc::ptr_eq(&b.mesh, mesh)) {
-                            self.queue_replacement(cx, id, mesh.clone());
-                            continue;
-                        }
+                if let (Some(old), Ok(mesh)) = (self.s.bodies.get(&id), &result) {
+                    let has_pick = self.s.picks.iter().any(|p| p.body == id)
+                        || self.s.measurement.anchors(id).iter().any(Option::is_some);
+                    if (old.current || has_pick) && !Arc::ptr_eq(&old.mesh, mesh) {
+                        // A newly picked named face can move in the edited recipe. Keep its
+                        // picture until the named result can resolve it unambiguously.
+                        if !final_answer && old.mesh.named_root.is_some() { continue; }
+                        self.queue_replacement(cx, id, mesh.clone(), final_answer);
+                        continue;
                     }
-                    self.s.root_builds.finish(id);
                 }
+                if final_answer { self.s.root_builds.finish(id); }
                 failures.extend(self.s.accept_body(id, result));
                 scene_changed = true;
             }
@@ -1245,6 +1248,10 @@ impl App {
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
             self.refresh_measure(cx);
             self.refresh_pick_labels(cx);
+            if self.ui.label(cx, ids!(status)).text() == parts::UPDATING_PICK
+                && self.s.picks.iter().all(|p| self.s.bodies.get(&p.body).is_some_and(|b| b.current)) {
+                self.status(cx, &self.s.selection_status());
+            }
         }
         if !failures.is_empty() {
             self.s.confirm_discard = None;
