@@ -484,3 +484,16 @@ fn a_path_with_two_round_lobes_keeps_their_curved_area_at_the_shared_point() {
     ] };
     check_contact_extrusion(vec![outline], 2. * PI);
 }
+
+#[test]
+fn sketch_refusals_start_with_a_capital_letter() {
+    for (outlines, message) in [
+        (vec![Outline::Circle { center: [0., 0.], radius: 0. }], "Circle radius must be positive"),
+        (vec![path(&[[0., 0.], [1., 0.]])], "A path needs at least three different corners"),
+        (vec![], "The sketch is empty"),
+    ] {
+        let solid = extrude(Profile { outlines }, Plane::Xy, 5., false);
+        let error = MeshEngine::for_command().build(&solid).err().unwrap();
+        assert_eq!(error.to_string(), message);
+    }
+}

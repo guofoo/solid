@@ -275,7 +275,11 @@ script_mod! {
                                 param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
-                                centre_hole := Button{visible: false text: "Centre"}
+                                centre_hole := ButtonOutline{
+                                    visible: false text: "Centre"
+                                    draw_bg +: {border_color: #x687b93 border_color_hover: #x425e80 border_color_down: #x334c68}
+                                    draw_text +: {color: #x29415d color_hover: #x20344c color_down: #x17293c}
+                                }
                                 whole_body := CheckBox{visible: false text: "Whole body"}
                                 keep_original := CheckBox{visible: false text: "Keep Original"}
                                 suppressed := CheckBox{visible: false text: "Suppressed"}
@@ -1487,13 +1491,13 @@ impl App {
             let p = start.position;
             self.s.doc.set_position(start.id, [p[0] + delta[0], p[1] + delta[1], p[2] + delta[2]]);
         }
-        self.status(cx, &format!("Move  {}, {}, {} mm", show_number(delta[0]), show_number(delta[1]), show_number(delta[2])));
+        self.status(cx, &format!("Move {}, {}, {} mm", show_number(delta[0]), show_number(delta[1]), show_number(delta[2])));
         self.document_changed(cx);
     }
 
     fn drag_rotate(&mut self, cx: &mut Cx, axis: usize, degrees: f64) {
         self.s.rotate_drag(axis, degrees);
-        self.status(cx, &format!("Rotate  {} degrees about {}", show_number(degrees), ["X", "Y", "Z"][axis]));
+        self.status(cx, &format!("Rotate {} degrees about {}", show_number(degrees), ["X", "Y", "Z"][axis]));
         self.document_changed(cx);
     }
 
@@ -2414,6 +2418,15 @@ mod tests {
             app.handle_actions(&mut cx, &actions);
             assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("{name} view"));
         }
+    }
+
+    #[test]
+    fn move_and_rotate_feedback_use_a_single_space_before_the_value() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.drag_move(&mut cx, [20., 0., 0.]);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Move 20, 0, 0 mm");
+        app.drag_rotate(&mut cx, 1, 15.);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Rotate 15 degrees about Y");
     }
 
     #[test]
