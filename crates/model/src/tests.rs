@@ -735,8 +735,8 @@ fn files_that_cannot_be_opened_say_why() {
     }
 
     // A newer version.
-    let message = must_fail(r#"{"format":"solid-document","version":19,"units":"mm","items":[],"extra":{"deep":[1,2]}}"#);
-    assert!(message.contains("newer version of Solid") && message.contains("version 19"), "{message}");
+    let message = must_fail(r#"{"format":"solid-document","version":20,"units":"mm","items":[],"extra":{"deep":[1,2]}}"#);
+    assert!(message.contains("newer version of Solid") && message.contains("version 20"), "{message}");
     assert!(must_fail(r#"{"format":"solid-document","version":99999,"items":"whatever"}"#).contains("newer version of Solid"));
 
     // Broken JSON.

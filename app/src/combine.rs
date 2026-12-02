@@ -263,6 +263,7 @@ impl State {
             Kind::Revolve { .. } => "Revolve (degrees)".into(),
             Kind::Extrude { .. } if super::features::cut_tool(&self.doc, item.id) => "Depth (mm), Draft (degrees)".into(),
             Kind::Extrude { .. } => "Height (mm), Draft (degrees)".into(),
+            Kind::Imported(body) => format!("Imported STEP solid ({} faces)",body.faces),
             Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
             | Kind::Shell { .. } | Kind::Hole { .. } => "Size (mm)".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. }, .. } => "Linear Pattern".into(),

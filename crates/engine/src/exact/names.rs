@@ -9,6 +9,7 @@ pub(super) struct Origins {
     nodes: HashMap<usize, NodeTag>,
     pub combination_steps: Vec<g::NodeId>,
     pub holes: HashSet<u64>,
+    pub imported: HashSet<u64>,
     pub hole_row: Option<crate::BuiltHoleRow>,
     pub drafts: HashSet<u64>,
     pub lofts: HashSet<u64>,
@@ -72,7 +73,9 @@ impl Origins {
         let mut curve = None;
         let mut parents = Vec::new();
         let mut side = None;
+        let imported_role;
         let role = match &name.role {
+            Role::Side(i) if self.imported.contains(&tag.item) => {imported_role=format!("imported face {}",i+1);imported_role.as_str()}
             role if self.lofts.contains(&tag.item) => {
                 use g::edges::Face;
                 let start = match role {

@@ -13,6 +13,7 @@ mod display;
 mod combination;
 pub use combination::CombinationReport;
 mod exact;
+pub use exact::import::{import_step, ImportedBody, StepImport};
 pub use exact::step::{StepError, StepFile};
 mod names;
 mod approximation;
@@ -123,6 +124,7 @@ pub const EXACT_GROUP_LIMIT: usize = 32;
 /// A solid to build, in its own local frame (mm, Y up).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
+    Imported(ImportedBody),
     OnFace(Box<OnFace>),
     Tagged { tag: Box<NodeTag>, solid: Box<Solid> },
     /// A document feature whose input cannot produce the requested operation.

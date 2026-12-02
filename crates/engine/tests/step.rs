@@ -22,6 +22,7 @@ fn profile(outline: Outline) -> Profile {
 fn check(name: &str, cases: Vec<(&str, Solid)>) {
     let mut file = StepFile::default();
     let mut trace = String::new();
+    let mut expected=Vec::new();
     let dir = std::env::temp_dir().join(format!("solid-step-{name}-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
     for (i, (label, solid)) in cases.into_iter().enumerate() {
@@ -30,13 +31,30 @@ fn check(name: &str, cases: Vec<(&str, Solid)>) {
         let (v, a) = file
             .add(label, &solid, position, [13., 27., -38.])
             .unwrap_or_else(|error| panic!("{label}: {error}"));
+        expected.push((label,v,a));
         trace.push_str(&format!(
             "[solid-step] {label:?} volume={v:.15} area={a:.15}\n"
         ));
     }
     let step = dir.join("test.step");
     let oracle = dir.join("expected.log");
-    fs::write(&step, file.finish().unwrap()).unwrap();
+    let initial=String::from_utf8(file.finish().unwrap()).unwrap();
+    fs::write(&step, &initial).unwrap();
+    let imported=import_step(&initial).unwrap_or_else(|e|panic!("{name}: {e}"));
+    assert!(imported.omitted.is_empty(),"{name}: {:?}",imported.omitted);
+    assert_eq!(imported.bodies.iter().map(|(_,s)|s.faces).sum::<usize>(),initial.matches("=ADVANCED_FACE(").count());
+    for (label,v,a) in expected{
+        let parts=imported.bodies.iter().filter(|(n,_)|n==label);
+        let (w,b)=parts.fold((0.,0.),|(v,a),(_,s)|(v+s.volume,a+s.area));
+        assert!((w-v).abs()<=v*1e-6&&(a-b).abs()<=a*1e-6,"{label}: {w} vs {v}, {a} vs {b}");
+    }
+    let export=|parts:StepImport|{
+        let mut file=StepFile::default();
+        for (name,body) in parts.bodies{file.add(&name,&Solid::Imported(body),[0.;3],[0.;3]).unwrap();}
+        String::from_utf8(file.finish().unwrap()).unwrap()
+    };
+    let second=export(imported);let third=export(import_step(&second).unwrap());
+    assert_eq!(second.split_once("DATA;").unwrap().1,third.split_once("DATA;").unwrap().1);
     fs::write(&oracle, trace).unwrap();
     let result = Command::new("python3")
         .args([

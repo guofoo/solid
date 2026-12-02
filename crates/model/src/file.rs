@@ -130,7 +130,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 18;
+const IMPORT_SINCE:u64=19;
+const VERSION: u64 = IMPORT_SINCE;
 const OUTLINES_SINCE: u64 = 17;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
 const JSON_DEPTH: u32 = 12;
@@ -153,7 +154,8 @@ impl Document {
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
-        let version = if self.items().iter().any(|i| i.density != 1.) { 18 }
+        let version = if self.items().iter().any(|i| matches!(i.kind,Kind::Imported(_))) { IMPORT_SINCE }
+            else if self.items().iter().any(|i| i.density != 1.) { 18 }
             else if open_section || self.items().iter().filter_map(Item::sketch).any(|s| s.needs_drawing_flags()) { OUTLINES_SINCE }
             else if self.items().iter().any(|i| matches!(&i.kind, Kind::Sketch(s) if s.attachment.is_some())) { sketch::SUPPORT_SINCE }
             else if self.items().iter().any(|i| match i.kind {
@@ -180,6 +182,7 @@ impl Document {
                 let _ = writeln!(out, "      \"pick_names\": [{}],", names::write(&item.pick_names));
             }
             match &item.kind {
+                Kind::Imported(source) => {let _=writeln!(out,r#"      "imported_step": {},"#,quoted(source.step()));}
                 Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s), version),
                 Kind::Extrude { sketch, height, both, draft } => {
                     let _ = writeln!(out, r#"      "extrude": {{"sketch": {sketch}, "height": {height:?}, "both": {both}, "draft": {draft:?}}},"#);
@@ -634,7 +637,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         Kind::Shape(read_shape(field("shape")?)?)
     } else {
         const TAGS: &[(&str, u64)] = &[
-            ("shape", 1), ("combine", 2), ("sketch", 3), ("extrude", 3), ("revolve", 3),
+            ("imported_step", IMPORT_SINCE), ("shape", 1), ("combine", 2), ("sketch", 3), ("extrude", 3), ("revolve", 3),
             ("fillet", 4), ("chamfer", 4), ("shell", 4), ("hole", 4),
             ("pattern", 6), ("mirror", 6), ("sweep", 9), ("loft", 9),
         ];
@@ -646,6 +649,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
             return Err(format!("has both a \"{tag}\" and a \"{other}\""));
         }
         match tag {
+            "imported_step" => Kind::Imported(solid_engine::ImportedBody::from_step_source(value.as_str().ok_or("needs STEP source text")?)?),
             "shape" => Kind::Shape(read_shape(value)?),
             "combine" => read_combine(value)?,
             "sketch" => {

@@ -41,6 +41,7 @@ impl CombineMode {
 /// The geometry an item represents.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Kind {
+    Imported(solid_engine::ImportedBody),
     Shape(Shape),
     Sketch(Sketch),
     Extrude { sketch: ItemId, height: f64, both: bool, draft: f64 },
@@ -112,14 +113,14 @@ impl Item {
             | Kind::Hole { source, .. }
             | Kind::Pattern { source, .. }
             | Kind::Mirror { source, .. } => (std::slice::from_mut(source), None),
-            Kind::Shape(_) | Kind::Sketch(_) => (&mut [], None),
+            Kind::Imported(_) | Kind::Shape(_) | Kind::Sketch(_) => (&mut [], None),
         };
         ids.iter_mut().chain(last)
     }
 
     pub(crate) fn input_ids(&self) -> impl Iterator<Item = &ItemId> {
         let (ids, last): (&[ItemId], Option<&ItemId>) = match &self.kind {
-            Kind::Shape(_) | Kind::Sketch(_) => (&[], None),
+            Kind::Imported(_) | Kind::Shape(_) | Kind::Sketch(_) => (&[], None),
             Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => (std::slice::from_ref(sketch), None),
             Kind::Combine { inputs, .. } | Kind::Loft { sections: inputs } => (inputs, None),
             Kind::Sweep { profile, path } => (std::slice::from_ref(profile), Some(path)),
@@ -451,6 +452,7 @@ impl Document {
         for item in order.into_iter().rev() {
             let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));
             let solid = match &item.kind {
+                Kind::Imported(source) => Some(Solid::Imported(source.clone())),
                 Kind::Shape(shape) => Some(shape.to_solid()),
                 Kind::Sketch(_) => None,
                 Kind::Extrude { sketch, height, both, draft } => self.sketch_solid(*sketch, |profile, plane| {
@@ -540,6 +542,7 @@ impl Document {
     /// Volume in mm³ from primitive dimensions or straight extrusion area and height.
     pub fn volume_of(&self, id: ItemId) -> Option<f64> {
         match &self.item(id)?.kind {
+            Kind::Imported(source) => Some(source.volume),
             Kind::Shape(shape) => Some(shape.volume()),
             Kind::Extrude { sketch, height, draft, .. } if *draft == 0. => {
                 let input = self.item(*sketch)?.sketch()?;
@@ -586,6 +589,18 @@ impl Document {
             pick_names: vec![], suppressed: false,
         };
         self.insert(item)
+    }
+
+    /// A new, unsaved native document. The STEP source is in each item, with placement already applied.
+    pub fn from_step(text:&str)->Result<(Self,Vec<String>),String>{
+        let imported=solid_engine::import_step(text)?;
+        let mut doc=Self::new();
+        for (name,body) in imported.bodies {
+            let id=doc.next_id;doc.next_id+=1;
+            doc.items.push(Item{id,name,kind:Kind::Imported(body),position:[0.;3],rotation:[0.;3],color:PALETTE[((id-1) as usize)%PALETTE.len()],density:1.,visible:true,suppressed:false,pick_names:vec![]});
+        }
+        doc.changed();
+        Ok((doc,imported.omitted))
     }
 
     fn next_color(&self) -> [u8; 3] {
@@ -711,6 +726,7 @@ impl Document {
                     Kind::Hole { .. } => "Hole",
                     Kind::Pattern { pattern, .. } => pattern.name(),
                     Kind::Mirror { .. } => "Mirror",
+                    Kind::Imported(_) => "Imported solid",
                     Kind::Shape(shape) => shape.kind_name(),
                     Kind::Sketch(_) => "Sketch",
                     Kind::Extrude { .. } => "Extrude",
@@ -992,6 +1008,7 @@ impl Document {
     /// A rough bounding box in the parent's frame, for placing new shapes beside existing roots.
     fn placed_bounds(&self, item: &Item) -> [[f64; 3]; 2] {
         let bounds = match &item.kind {
+            Kind::Imported(source) => source.bounds,
             Kind::Sketch(_) => [[0.; 3]; 2],
             Kind::Extrude { sketch, height, both, draft } => {
                 let [lo, hi] = self.feature_bounds(*sketch, Some((*height, *both)), None);

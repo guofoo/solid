@@ -5,6 +5,7 @@ mod names;
 mod recipe;
 mod round;
 pub mod step;
+pub mod import;
 
 const MAX_DEPTH: usize = 64;
 
@@ -49,6 +50,7 @@ impl Exact {
         stop: &dyn Fn() -> bool,
     ) -> Result<Arc<Mesh>, BuildError> {
         let worker = &self.worker;
+        worker.clear_sources();
         let mut graph = graph::Graph::new();
         let mut origins = names::Origins::default();
         let round = round::Round::identify(solid);
