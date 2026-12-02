@@ -540,19 +540,19 @@ CHECK="5 pocket"
 press "Chamfer 1"
 shift_click_row "Sketch 2"
 press "Extrude Cut"
-expect_status "Cut 1 made from Extrude 2. Select Extrude 2 in the tree to change Height"
+expect_status "Cut 1 made from Extrude 2. Select Extrude 2 in the tree to change Depth"
 expect "the object list" "Cut 1, >Chamfer 1, >>Fillet 1, >>>Extrude 1, >>>>Sketch 1, >Extrude 2, >>Sketch 2" tree
 expect_volume_near "$V_THROUGH" 3
 press "Extrude 2"
-expect_field 1 height -10
+expect_field 1 depth 10
 enter_field 1 -4
-expect_status "Height -4 mm"
+expect_status "Depth 4 mm"
 press "Cut 1"
 expect_volume_near "$V_POCKET" 3
 POCKET=$(measured_volume)
 park
 frame pocket
-step "5 Extrude Cut goes into the body (10 deep: $V_THROUGH mm3); Height -4: a pocket, about $POCKET mm3 (exact $V_POCKET)"
+step "5 Extrude Cut goes into the body (10 deep: $V_THROUGH mm3); Depth 4: a pocket, about $POCKET mm3 (exact $V_POCKET)"
 
 CHECK="6 hole"
 pick -185.4 -124.6 "Flat face of Cut 1"

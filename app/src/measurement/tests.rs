@@ -308,7 +308,7 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
     use std::time::{Duration, Instant};
     for (command, completion) in [
         (Command::Pattern(patterns::PatternTool::Linear), "Linear Pattern 1: 3 of Box 1 along X, 50 mm apart"),
-        (Command::Sketch(SketchCommand::Feature(Feature::Cut)), "Cut 1 made from Extrude 1. Select Extrude 1 in the tree to change Height"),
+        (Command::Sketch(SketchCommand::Feature(Feature::Cut)), "Cut 1 made from Extrude 1. Select Extrude 1 in the tree to change Depth"),
         (Command::Sketch(SketchCommand::Feature(Feature::Revolve)), "Created Revolve 1"),
         (Command::Finish(Finish::Fillet), "Created Fillet 1"),
         (Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)), "Sweep 1: Sketch 1 along Sketch 2"),

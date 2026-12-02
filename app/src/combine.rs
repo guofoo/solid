@@ -187,6 +187,7 @@ impl State {
             .into(),
             Kind::Sweep { .. } | Kind::Loft { .. } => super::sections::description(&self.doc, &item.kind),
             Kind::Revolve { .. } => "Revolve (degrees)".into(),
+            Kind::Extrude { .. } if super::features::cut_tool(&self.doc, item.id) => "Depth (mm), Draft (degrees)".into(),
             Kind::Extrude { .. } => "Height (mm), Draft (degrees)".into(),
             Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
             | Kind::Shell { .. } | Kind::Hole { .. } => "Size (mm)".into(),

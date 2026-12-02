@@ -864,12 +864,17 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             dimensions::with_state(doc, id, message)
         }
         Field::Size(i) => {
-            if let solid_model::Kind::Extrude { both, .. } = item.kind {
+            if let solid_model::Kind::Extrude { both, height, .. } = item.kind {
                 if i == 1 {
                     return match doc.set_extrude_draft(id, value) {
                         Ok(()) => format!("Draft {value} degrees"),
                         Err(reason) => reason,
                     };
+                }
+                if features::cut_tool(doc, id) {
+                    if value == 0. { return "Depth must be positive".into(); }
+                    doc.set_extrude(id, value.copysign(height), both);
+                    return format!("Depth {} mm", value.abs());
                 }
                 if value == 0. {
                     return "Height must be nonzero".into();
@@ -1378,6 +1383,9 @@ impl App {
                 panel.fields
             } else {
                 let mut params = sketch_ui::params(item, None);
+                if let solid_model::Kind::Extrude { height, .. } = item.kind {
+                    if features::cut_tool(&self.s.doc, item.id) { params[0] = ("Depth", show_number(height.abs())); }
+                }
                 if let solid_model::Kind::Hole { at, .. } = item.kind {
                     let uv = self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at));
                     for (i, label) in ["X", "Y"].into_iter().enumerate() {
