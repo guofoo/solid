@@ -29,18 +29,44 @@ pub(super) fn body(r: &mut Records, k: &Kernel, b: &mut Brep, name: &str) -> Res
         let mut bounds = Vec::new();
         for lu in eu::faceuse_loopuses(b, fu, false, None)? {
             let mut oriented = Vec::new();
+            let mut first = None;
+            let mut last = None;
             for u in eu::loopuse_edgeuses(b, lu)? {
                 let e = eu::edge(b, u)?.ok_or_else(|| invalid("A STEP boundary lacks an edge"))?;
+                let (a, z) = edge::start_end_vertices(b, e)?;
+                let (a, z) = a
+                    .zip(z)
+                    .ok_or_else(|| invalid("A STEP edge lacks a vertex"))?;
                 let Some(c) = edge::curve(b, e)? else {
+                    // A singular parameter line on a sphere or cone maps to one vertex.
+                    if a != z {
+                        return Err(invalid(
+                            "A STEP edge between distinct vertices has no curve",
+                        ));
+                    }
                     continue;
-                }; // zero-length edge at a pole
+                };
                 let forward = eu::orientation(b, u)? != OrientType::Opposite;
+                let (start, end) = if forward { (a, z) } else { (z, a) };
+                if last.is_some_and(|v| v != start) {
+                    return Err(invalid("The exact face has a disconnected STEP boundary"));
+                }
+                first.get_or_insert(start);
+                last = Some(end);
                 let curve = if let Some(curve) = edges.get(&e) {
                     *curve
                 } else {
-                    let (a, z) = edge::start_end_vertices(b, e)?;
-                    let mut vertex = |id: Option<VertexId>| -> Result<usize> {
-                        let id = id.ok_or_else(|| invalid("A STEP edge lacks a vertex"))?;
+                    let t = b.edge(e)?.interval;
+                    for (id, parameter) in [(a, t.min()), (z, t.max())] {
+                        if b.vertex(id)?
+                            .point
+                            .distance(c.evaluate_point(k, parameter)?)
+                            > TOL
+                        {
+                            return Err(invalid("A boundary vertex is off its STEP curve"));
+                        }
+                    }
+                    let mut vertex = |id: VertexId| -> Result<usize> {
                         if let Some(&v) = vertices.get(&id) {
                             return Ok(v);
                         }
@@ -50,7 +76,6 @@ pub(super) fn body(r: &mut Records, k: &Kernel, b: &mut Brep, name: &str) -> Res
                         Ok(v)
                     };
                     let (v, w) = (vertex(a)?, vertex(z)?);
-                    let t = b.edge(e)?.interval;
                     let (g, same) = r.curve(k, c, t.min(), t.max())?;
                     let edge = r.entity(format!("EDGE_CURVE('',#{v},#{w},#{g},{})", logical(same)));
                     edges.insert(e, edge);
@@ -62,6 +87,9 @@ pub(super) fn body(r: &mut Records, k: &Kernel, b: &mut Brep, name: &str) -> Res
                     logical(forward)
                 )));
             }
+            if first != last {
+                return Err(invalid("The exact face has an open STEP boundary"));
+            }
             if !oriented.is_empty() {
                 let l = r.entity(format!("EDGE_LOOP('',{})", refs(&oriented)));
                 let bound = if b.loopuse(lu)?.orientation == OrientType::Same {
@@ -69,6 +97,8 @@ pub(super) fn body(r: &mut Records, k: &Kernel, b: &mut Brep, name: &str) -> Res
                 } else {
                     "FACE_BOUND"
                 };
+                // The kernel walks the material side; STEP walks a face with material
+                // on the left. An enclosed void is reversed once more by its shell.
                 bounds.push(r.entity(format!("{bound}('',#{l},{})", logical(inner))));
             }
         }

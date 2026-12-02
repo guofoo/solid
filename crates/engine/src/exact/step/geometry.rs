@@ -6,7 +6,12 @@ use brep::kernel::Kernel;
 use brep::math::{Point3, Vec3};
 use brep::nurbs::b_spline_curve::BSplineCurve;
 use brep::nurbs::b_spline_surface::BSplineSurface;
-use brep::surface::surface::SurfaceKind;
+use brep::surface::{
+    cone::Cone,
+    sphere::Sphere,
+    surface::{Surface, SurfaceKind},
+    torus::Torus,
+};
 use brep::topology::{Brep, FaceId};
 use makepad_csg_brep as brep;
 
@@ -24,6 +29,47 @@ fn scale(a: P3, s: f64) -> P3 {
 }
 fn minus(a: P3) -> P3 {
     scale(a, -1.)
+}
+
+fn recognise(k: &Kernel, net: &BSplineSurface) -> Option<Surface> {
+    Cone::is_nurb_surface_cone(k, net, 1.)
+        .ok()
+        .flatten()
+        .map(Surface::from)
+        .or_else(|| {
+            Sphere::is_nurb_surface_sphere(k, net, 1.)
+                .ok()
+                .flatten()
+                .map(Surface::from)
+        })
+        .or_else(|| {
+            Torus::is_nurb_surface_torus(k, net, 1.)
+                .ok()
+                .flatten()
+                .map(Surface::from)
+        })
+}
+
+fn pole_count(degree: usize, multiplicities: &[usize], knots: &[f64]) -> Result<usize> {
+    if degree == 0
+        || knots.len() < 2
+        || multiplicities.len() != knots.len()
+        || multiplicities.contains(&0)
+        || !knots.iter().all(|x| x.is_finite())
+        || knots.windows(2).any(|w| w[0] >= w[1])
+    {
+        return Err(invalid("Invalid STEP spline knots"));
+    }
+    multiplicities
+        .iter()
+        .sum::<usize>()
+        .checked_sub(degree + 1)
+        .filter(|n| *n > degree)
+        .ok_or_else(|| invalid("Invalid STEP spline degree"))
+}
+fn valid_weights(weights: &[f64], count: usize) -> bool {
+    weights.is_empty()
+        || (weights.len() == count && weights.iter().all(|w| w.is_finite() && *w > 0.))
 }
 
 impl Records {
@@ -54,7 +100,15 @@ impl Records {
             let a = self.axis(at, outward, normalized(du)?)?;
             return Ok((self.entity(format!("PLANE('',#{a})")), true));
         }
-        let (name, f, r, angle, major) = match s.kind() {
+        // The kernel can keep an analytic blend as its rational control net.
+        // Use the kernel's recognisers before writing that net verbatim.
+        let recognised = match s.kind_with_nurb(k)? {
+            SurfaceKind::BSpline(net) => recognise(k, net),
+            SurfaceKind::SurfOfRevolution(rev) => recognise(k, rev.base()),
+            SurfaceKind::SurfOfExtrusion(ext) => recognise(k, ext.base()),
+            _ => None,
+        };
+        let (name, f, r, angle, major) = match recognised.as_ref().map_or(s.kind(), Surface::kind) {
             SurfaceKind::Cone(c) => {
                 let angle = c.semi_angle_deg().to_radians();
                 (
@@ -174,7 +228,11 @@ impl Records {
             .map(|q| self.xyz(p(q), true))
             .collect::<Result<Vec<_>>>()?;
         let (knots, mults) = s.knots(None)?;
-        let args = format!("{},{},.UNSPECIFIED.,.U.,.U.", s.degree()?, refs(&cp));
+        let degree = s.degree()?;
+        if pole_count(degree, &mults, &knots)? != cp.len() || !valid_weights(&weights, cp.len()) {
+            return Err(invalid("Invalid STEP spline control polygon"));
+        }
+        let args = format!("{degree},{},.UNSPECIFIED.,.U.,.U.", refs(&cp));
         let tail = format!(
             "{},{},.UNSPECIFIED.",
             list(mults.iter().map(usize::to_string)),
@@ -190,8 +248,11 @@ impl Records {
 
     fn spline_surface(&mut self, s: &BSplineSurface) -> Result<usize> {
         let c = s.canonical()?;
-        let nv = c.v_multiplicities.iter().sum::<usize>() - c.v_degree - 1;
-        if nv == 0 || c.control_points.len() % nv != 0 {
+        let nu = pole_count(c.u_degree, &c.u_multiplicities, &c.u_knots)?;
+        let nv = pole_count(c.v_degree, &c.v_multiplicities, &c.v_knots)?;
+        if nu.checked_mul(nv) != Some(c.control_points.len())
+            || !valid_weights(&c.weights, c.control_points.len())
+        {
             return Err(invalid("Invalid STEP spline net"));
         }
         let cp = c

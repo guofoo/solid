@@ -80,6 +80,21 @@ impl Records {
     }
 }
 
+/// Only a failed or approximate build may be omitted from a multi-part export.
+#[derive(Debug)]
+pub enum StepError {
+    Omitted(String),
+    Encoding(String),
+}
+impl std::fmt::Display for StepError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Omitted(s) | Self::Encoding(s) => f.write_str(s),
+        }
+    }
+}
+impl std::error::Error for StepError {}
+
 /// A single millimetre STEP file. A rejected root leaves previously added solids intact.
 #[derive(Default)]
 pub struct StepFile {
@@ -93,21 +108,31 @@ impl StepFile {
         &mut self,
         name: &str,
         solid: &Solid,
-        matrix: [[f64; 4]; 3],
-    ) -> std::result::Result<(f64, f64), String> {
+        position: P3,
+        rotation: P3,
+    ) -> std::result::Result<(f64, f64), StepError> {
+        let matrix = crate::placement_matrix(position, rotation);
         let mut engine = MeshEngine::new();
         if let Some(exact) = &mut engine.exact {
             exact.exchange_steps = Some(Vec::new());
         }
-        let mesh = engine.build(solid).map_err(|e| e.to_string())?;
+        let mesh = engine
+            .build(solid)
+            .map_err(|e| StepError::Omitted(e.to_string()))?;
         if !mesh.exact {
-            return Err(mesh
+            let reason = mesh
                 .approximation_reason()
-                .unwrap_or("only approximate geometry is available")
-                .to_owned());
+                .unwrap_or("only approximate geometry is available");
+            return Err(StepError::Omitted(format!("approximate: {reason}")));
         }
-        let exact = engine.exact.as_mut().unwrap();
-        let steps = exact.exchange_steps.take().unwrap();
+        let exact = engine
+            .exact
+            .as_mut()
+            .ok_or_else(|| StepError::Encoding("The exact body is unavailable".into()))?;
+        let steps = exact
+            .exchange_steps
+            .take()
+            .ok_or_else(|| StepError::Encoding("The exact build recipe is unavailable".into()))?;
         let base = self.rows.len();
         let name = string(name);
         let (rows, solids) = exact
@@ -121,10 +146,15 @@ impl StepFile {
                 let solids = topology::body(&mut records, k, b, &name)?;
                 Ok((records.rows, solids))
             })
-            .map_err(|e| e.message)?;
+            .map_err(|e| StepError::Encoding(e.message))?;
         self.rows.extend(rows);
         self.solids.extend(solids);
         Ok((mesh.volume, mesh.area))
+    }
+
+    /// Each disconnected material region is a separate STEP solid, even within one tree item.
+    pub fn body_count(&self) -> usize {
+        self.solids.len()
     }
 
     /// Complete the product, its representation context and the Part 21 envelope.
