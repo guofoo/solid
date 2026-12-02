@@ -427,3 +427,51 @@ fn a_dimension_click_on_a_referenced_part_edge_alone_adds_a_reference_that_drive
         .filter_map(|r| if let Constraint::Length(_, v) = r.1 { Some(v) } else { None }).collect();
     assert!(lengths.len() == 2 && lengths.iter().all(|v| (v - 90.).abs() < 1e-6), "{lengths:?}");
 }
+
+#[test]
+fn every_tool_whose_first_click_says_snapped_to_the_part_keeps_that_point_on_the_corner() {
+    // One step beside the Centre Rectangle: the first click of each two-click tool,
+    // snapped to the part's corner, follows the corner when the part is widened.
+    for (tool, second, third) in [
+        (SketchTool::Circle, [30., 24.], None),
+        (SketchTool::Centreline, [20., 20.], None),
+        (SketchTool::Rectangle, [20., 10.], None),
+        (SketchTool::CentreRectangle, [32., 24.], None),
+        (SketchTool::Slot, [20., 20.], Some([20., 24.])),
+    ] {
+        let mut doc = Document::new();
+        let stock = doc.add(solid_model::ShapeKind::Box);
+        let plate = |width| solid_model::Shape::Box { width, height: 10., depth: 60. };
+        doc.set_shape(stock, plate(80.));
+        let mut engine = MeshEngine::new();
+        let input = engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let face = input.face_at([0., 5., 0.], [0., 1., 0.]).unwrap() as usize;
+        let (name, grid, plane) = input.sketch_support(face).unwrap();
+        let frame = input.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        let support = Support::on_face(&input, &name, frame).unwrap();
+        let sk = doc.add_sketch(plane);
+        doc.attach_sketch(sk, stock, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+        let mut drawing = Drawing::default();
+        drawing.choose(tool);
+        drawing.place_on_part(support.snap([40., 30.], 0.2).unwrap(), 0.2, Placement::default());
+        let mut result = drawing.place(second, 0.2, Placement { free: true, point: None });
+        if let Some(p) = third {
+            result = drawing.place(p, 0.2, Placement { free: true, point: None });
+        }
+        let msg = drawing.commit(&mut doc, sk, result);
+        assert!(msg.contains("Snapped to the part"), "{tool:?}: {msg}");
+        let drawn: Vec<_> = {
+            let sketch = features::sketch(&doc, sk).unwrap();
+            sketch.points.iter().filter(|(p, at)| !sketch.is_part_point(*p)
+                && (at[0] - 40.).hypot(at[1] - 30.) < 1e-6).map(|r| r.0).collect()
+        };
+        assert!(!drawn.is_empty(), "{tool:?}: nothing drawn at the corner");
+        doc.set_shape(stock, plate(120.));
+        let built = engine.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
+        let g = built.sketch_geometry.as_ref().unwrap_or_else(|| panic!("{tool:?}: {:?}", built.sketch_error));
+        for p in drawn {
+            let at = g.points.iter().find(|r| r.0 == p).unwrap().1;
+            assert!((at[0] - 60.).hypot(at[1] - 30.) < 1e-6, "{tool:?}: point {p} at {at:?}");
+        }
+    }
+}
