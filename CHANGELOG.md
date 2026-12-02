@@ -13,8 +13,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   An offset the kernel refuses shows its reason beside the triangle result.
 
 `demos/v0.21.sh` builds the enclosure, checks its volume after each feature and two edits,
-and checks that both command-line STLs are closed. It also reopens two- and three-opening
-parts and checks a narrow neck that still requires triangles.
+and checks that both command-line STLs are closed. An independent STEP reader measures each
+exported solid. The demo also reopens two- and three-opening parts and checks a narrow neck
+that still requires triangles.
 
 **Known problems**
 

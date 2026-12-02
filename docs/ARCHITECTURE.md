@@ -41,7 +41,7 @@ B-rep and writes AP214 shared edges, trimmed faces and material shells in millim
 Only complete roots enter the file. The window and CLI share Save's atomic publisher.
 The independent Part 21 reader and face integration live in `crates/engine/tests/step_readback/`.
 
-An inward Shell offsets the evaluated body. It resolves each opening against a unique face
+An inward Shell offsets the evaluated body. Each opening resolves to a unique outermost flat face
 on that input. Plane intersections give flat stock mitred corners; round stock keeps curved
 offset surfaces. The facade checks closure, offset crossings and mass before publishing.
 An inner face names its generating outer face and Shell. A rolling transition between two

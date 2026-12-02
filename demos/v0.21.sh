@@ -1,6 +1,6 @@
 #!/bin/sh
-# Start with the stock and vent layout. Sketch the bosses, bores and notch
-# on the part, then finish and edit the part in the hidden GPU window.
+# Build the enclosure from an empty document through the hidden GPU window.
+# Check every feature, the file round trip and both manufacturing exports.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.21.XXXXXX")}
@@ -21,12 +21,6 @@ def add(name, position=(0,0,0), visible=True, **kind):
 
 def stock(name, size, **args):
     return add(name, shape=dict(type='box',width=size[0],height=size[1],depth=size[2]), **args)
-
-def prism(name, plane, loops, height, position):
-    i = add(name+' sketch', sketch=dict(plane=plane, outlines=[
-        dict(id=j+1, **loop) for j,loop in enumerate(loops)]))
-    return add(name, extrude=dict(sketch=i, height=height, both=False),
-               position=position, visible=False)
 
 def fixture(name):
     path = out/(name+'.solid')
@@ -68,7 +62,7 @@ class Window:
     def select(self,name):
         wait(lambda:f'button "{name}"' in self.ui(),name)
         self.press(name)
-    def measured(self,name,accept):
+    def volume(self,name,expected):
         self.select(name)
         def settled():
             tree=self.ui()
@@ -76,11 +70,10 @@ class Window:
             match=re.search(r'\bvolume ([\d.]+) mm3',tree)
             if match and 'approximate:' not in tree and 'about ' not in tree:
                 value=float(match[1])
-                if accept(value): return value
-        return wait(settled,f'{name}: expected exact volume')
-    def volume(self,name,value):
-        measured=self.measured(name,lambda v:abs(v-value)<.00051)
-        print(f'ok   {name}: {measured:.3f} mm3',flush=True)
+                if abs(value-expected)<.00051: return value
+        value=wait(settled,f'{name}: expected exact volume {expected:.3f} mm3')
+        print(f'ok   {name}: {value:.3f} mm3',flush=True)
+        return value
     def pick(self,view,u,v,shift=False,frame=False,depth=0,zoom=False):
         if frame:
             self.press(view); self.press('Fit')
@@ -97,22 +90,6 @@ class Window:
             # Zoom about the hit so the middle of a 2 mm rim clears the edge picker.
             self.rc('mouse','k=scroll',f'x={round(px)}',f'y={round(py)}','dy=-420','dx=0','wait=1')
         self.click(px,py,shift)
-    def combine(self,base,tool,command,result,volume,hidden=True):
-        if hidden: self.show_tool(tool)
-        self.select(base)
-        x,y,w,h=self.rect(tool)
-        self.click(x+w/2,y+h/2,True)
-        self.press(command)
-        self.volume(result,volume)
-    def show_tool(self,tool):
-        x,y,w,h=self.rect(tool)
-        controls=self.rc('ui','find','role=check_box')
-        for line in controls.splitlines():
-            bounds=re.search(r'#([a-f0-9]+).*? (\d+),(\d+) (\d+)x(\d+)',line)
-            if bounds and int(bounds[2])<x and abs(int(bounds[3])+int(bounds[5])/2-y-h/2)<3:
-                self.rc('ui','act','node='+bounds[1],'toggle','wait=1')
-                break
-        else: raise AssertionError((tool,controls))
 
 @contextlib.contextmanager
 def opened(file):
@@ -133,15 +110,17 @@ def opened(file):
             assert w.p.returncode==0
 
 size=(100,40,70)
-stock('Stock',size)
 spots=[(x,z) for x in (-38,38) for z in (-23,23)]
-prism('Vent cutters','xy',[dict(type='rect',center=[8*i,0],size=[2,15]) for i in range(-2,3)],4,[0,0,32])
 file=fixture('enclosure')
 pi=math.pi
 def area(l,w,r): return l*w-(4-pi)*r*r
 def tray(l,t): return area(l,70,6)*40-area(l-2*t,70-2*t,6-t)*(40-t)
 def bevel(l): return (2*(l+70-24)+2*pi*6)/2-pi/3
 with opened(file) as w:
+    w.press('Box')
+    w.select('Box 1')
+    for i,dimension in enumerate(size,1): w.field(i,dimension)
+    w.field(0,'Stock')
     w.volume('Stock',280000)
     w.press('Select')
     for i,view in enumerate(['Front','Back']):
@@ -177,8 +156,18 @@ with opened(file) as w:
     w.volume('Extrude 2',4*pi*1.5**2*12)
     volume-=4*pi*1.5**2*12
     w.volume('Cut 1',volume)
+    w.pick('Front',0,0,frame=True)
+    w.press('Sketch on Face')
+    for i in range(-2,3):
+        w.press('Rectangle')
+        w.pick(None,8*i-1,-8,depth=-35)
+        w.field(0,'2 15')
+    w.press('Finish Sketch')
+    w.press('Extrude Cut')
+    w.select('Extrude 3'); w.field(1,4)
+    w.volume('Extrude 3',5*2*15*4)
     volume-=5*2*15*2
-    w.combine('Cut 1','Vent cutters','Cut','Cut 2',volume)
+    w.volume('Cut 2',volume)
     w.pick('Top',49,0,frame=True,zoom=True)
     w.press('Sketch on Face')
     w.press('Rectangle')
@@ -186,8 +175,8 @@ with opened(file) as w:
     w.field(0,'26 10')
     w.press('Finish Sketch')
     w.press('Extrude Cut')
-    w.select('Extrude 3'); w.field(1,6)
-    w.volume('Extrude 3',26*10*6)
+    w.select('Extrude 4'); w.field(1,6)
+    w.volume('Extrude 4',26*10*6)
     volume-=10*6*2
     w.volume('Cut 3',volume)
     w.pick('Bottom',0,35,frame=True)
@@ -201,15 +190,13 @@ with opened(file) as w:
     w.select('Stock'); w.field(1,140)
     w.volume('Chamfer 1',volume+tray(140,2)-tray(100,2)-bevel(140))
     w.select('Shell 1'); w.field(1,3)
-    # The closure and fallback cases still run if the edit buries a millimetre
-    # of boss. Check the face-attachment contract at the end with its dimensions.
     edited_base=tray(140,3)-4*pi*2.25*12-5*2*15*3-10*6*3-bevel(140)
-    edited_volume=w.measured('Chamfer 1',lambda v:v>edited_base)
+    edited_volume=w.volume('Chamfer 1',edited_base+4*pi*16*30)
     boss_height=(edited_volume-edited_base)/(4*pi*16)
     print(f'edited enclosure: {edited_volume:.3f} mm3; exposed boss height {boss_height:.3f} mm',flush=True)
     w.press('Save')
 
-def verify_stl(doc):
+def verify_exports(doc,expected):
     path=doc.with_suffix('.stl')
     r=subprocess.run([app,'--export-stl',path,doc],env=dict(os.environ,SOLID_ENGINE_TRACE='1'),
                      capture_output=True,text=True,check=True)
@@ -222,13 +209,40 @@ def verify_stl(doc):
         for edge in [(a,b),(b,c),(c,a)]: edges[edge]+=1
     assert all(a!=b and n==1 and edges[b,a]==1 for (a,b),n in edges.items())
     print(f'ok   {doc.stem}: {count} exact STL triangles, all edges paired',flush=True)
-for doc in [out/'original.solid',file]: verify_stl(doc)
+    step=doc.with_suffix('.step')
+    r=subprocess.run([app,'--export-step',step,doc],env=dict(os.environ,SOLID_ENGINE_TRACE='1'),
+                     capture_output=True,text=True,check=True)
+    assert 'Exported 1 body to ' in r.stdout and 'mesh fallback' not in r.stderr,r.stdout+r.stderr
+    trace=doc.with_suffix('.step.log')
+    trace.write_text(r.stdout+r.stderr)
+    reader=root/'crates/engine/tests/step_readback/check.py'
+    checked=subprocess.run([sys.executable,'-B',reader,step,'--trace',trace],capture_output=True,text=True,check=True)
+    bodies=json.loads(checked.stdout)
+    assert len(bodies)==1 and abs(bodies[0]['volume']-expected)<.0005,bodies
+    print(f"ok   {doc.stem}: one STEP solid, {bodies[0]['faces']} faces, {bodies[0]['volume']:.3f} mm3",flush=True)
+
+verify_exports(out/'original.solid',volume-bevel(100))
+verify_exports(file,edited_base+4*pi*16*30)
 # The sketch circles have their specified locations, independent of mass.
 saved=json.loads((out/'original.solid').read_text())
 for name,radius in [('Sketch 1',4),('Sketch 2',1.5)]:
     by_id=next(i['sketch'] for i in saved['items'] if i['name']==name)
     assert sorted(tuple(p['at']) for p in by_id['points'])==sorted(spots)
     assert len(by_id['curves'])==4 and all(c['radius']==radius for c in by_id['curves'])
+
+changed=json.loads(file.read_text())
+by_name={i['name']:i for i in saved['items']}
+after_by_name={i['name']:i for i in changed['items']}
+vent_points=[p['at'] for p in by_name['Sketch 3']['sketch']['points']]
+assert sorted(set(x for x,_ in vent_points))==[8*i+j for i in range(-2,3) for j in (-1,1)]
+ys=sorted(set(y for _,y in vent_points))
+assert len(vent_points)==20 and len(ys)==2 and ys[1]-ys[0]==15
+for name,role in [('Sketch 1','inner face'),('Sketch 4','top')]:
+    face=by_name[name]['pick_names'][0]
+    assert face['faces'][0]['role']==role and after_by_name[name]['pick_names'][0]==face
+    assert 'support' in by_name[name]['sketch']
+assert by_name['Sketch 1']['pick_names'][0]['faces'][0]['parents'][0]['role']=='bottom'
+print('ok   saved boss and notch sketches retain their floor and rim names',flush=True)
 
 # Multiple openings are selected in the viewport and saved as matching named picks.
 for count, expected in [(2,30000-48*28*16),(3,30000-48*28*18)]:
@@ -250,6 +264,24 @@ for count, expected in [(2,30000-48*28*16),(3,30000-48*28*18)]:
     assert len(feature['pick_names'])==count and all(feature['pick_names'])
     with opened(path) as w: w.volume('Shell 1',expected)
 
+# The same 6 mm corners drawn as sketch arcs and extruded in a single feature.
+items.clear()
+size=(100,40,70)
+q=6/math.sqrt(2)
+loop=dict(id=1,type='path',start=[44,-35],segments=[
+    dict(type='arc',through=[44+q,-29-q],to=[50,-29]),dict(type='line',to=[50,29]),
+    dict(type='arc',through=[44+q,29+q],to=[44,35]),dict(type='line',to=[-44,35]),
+    dict(type='arc',through=[-44-q,29+q],to=[-50,29]),dict(type='line',to=[-50,-29]),
+    dict(type='arc',through=[-44-q,-29-q],to=[-44,-35])])
+sk=add('Round sketch',sketch=dict(plane='xz',outlines=[loop]))
+add('Extrusion',extrude=dict(sketch=sk,height=40,both=False))
+with opened(fixture('sketch-arcs')) as w:
+    w.volume('Extrusion',area(100,70,6)*40)
+    w.press('Select')
+    w.pick('Top',0,0,frame=True)
+    w.press('Shell')
+    w.volume('Shell 1',tray(100,2))
+
 # The exact offset fails when a narrow neck closes and splits the cavity.
 items.clear()
 points=[[0,0],[20,0],[20,9],[30,9],[30,0],[50,0],[50,20],[30,20],[30,11],[20,11],[20,20],[0,20]]
@@ -265,8 +297,5 @@ with opened(fixture('narrow-neck')) as w:
         return 'about 4104 mm3' in tree and reason in tree
     wait(fallback,'two remaining cavities and the reason exact offset failed')
     print('ok   narrow neck: about 4104 mm3; '+reason,flush=True)
-assert abs(edited_volume-(edited_base+4*pi*16*30))<.00051, (
-    f'face attachment after 140 x 70 x 40, wall 3: expected four 30 mm bosses and '
-    f'{edited_base+4*pi*16*30:.3f} mm3, measured {boss_height:.3f} mm and {edited_volume:.3f} mm3')
 print('PASS')
 PY
