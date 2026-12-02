@@ -567,10 +567,10 @@ Demo script:
 | --- | --- |
 | The fourth by-hand session, on v0.30.6: this morning's findings again, three new parts, and the third grade | Running |
 | Review E: the repairs of v0.30.6 read and run by someone who did not write them | Done: seven confirmed faults, none that loses a file; the exact Rib held in a dozen probes |
-| `app/src/main.rs` split into modules (N-079) | Running (`splitmain`) |
-| The repairs for review E (v0.30.7): what does not touch `main.rs` first | Running (`fixe`) |
-| The repairs for the fourth by-hand session, on top of the split | Next |
-| v0.31: the model and the engine first; the window after the split | Running (`v031`) |
+| `app/src/main.rs` split into modules (N-079) | Done, on `main`: 5,523 lines to 334 |
+| The repairs for review E (v0.30.7) | First phase on `main` (a Mirror about the face a cut starts on stays exact, and four smaller ones); second phase running (`fixe`) |
+| v0.31: a Hole at the points of a sketch | The model and the engine are done and checked; the window is running (`v031`) |
+| The repairs for the fourth by-hand session | Next |
 
 ## Later (pulled in by demand, order not fixed)
 
