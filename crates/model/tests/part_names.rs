@@ -20,3 +20,20 @@ fn a_part_keeps_its_name_when_wrapped_unwrapped_saved_and_undone() {
     assert!(doc.undo());
     assert_eq!(doc.part_name(plate).as_deref(), Some("Mount"));
 }
+
+#[test]
+fn a_cut_with_an_older_tool_keeps_the_later_stocks_heading_and_the_other_parts_name() {
+    let mut doc = Document::new();
+    let tool = doc.add(ShapeKind::Cylinder);
+    let plate = doc.add(ShapeKind::Box);
+    let other = doc.add(ShapeKind::Sphere);
+    let cut = doc.combine(solid_model::CombineMode::Cut, &[plate,tool]).unwrap();
+    assert_eq!(doc.part_name(cut).as_deref(),Some("Part 2"));
+    assert_eq!(doc.part_name(other).as_deref(),Some("Part 3"));
+    let pin = doc.add(ShapeKind::Cylinder);
+    let names = doc.part_names();
+    assert_eq!(names.values().collect::<std::collections::HashSet<_>>().len(),3);
+    assert_eq!(Document::from_json(&doc.to_json()).unwrap().part_names(),names);
+    assert!(doc.undo()); assert!(doc.item(pin).is_none());
+    assert!(doc.undo()); assert_eq!(doc.part_name(tool).as_deref(),Some("Part 1"));
+}

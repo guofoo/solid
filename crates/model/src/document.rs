@@ -376,7 +376,10 @@ impl Document {
             visible: true,
             pick_names: vec![], part_name: None, plane_link: None, suppressed: false,
         };
-        Some(self.insert(item))
+        let previous = self.names_by_stock();
+        let id = self.insert(item);
+        self.keep_part_names(previous);
+        Some(id)
     }
 
     /// Read-only modeling inputs for a background build, independent of future edits.
