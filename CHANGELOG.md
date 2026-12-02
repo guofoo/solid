@@ -2,6 +2,34 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.14.3: the exact result is quick again (2026-12-01)
+
+Three rounds of added checks and names had made the exact build four to six times slower than
+in v0.6, which nobody had measured as a whole. 954 tests; all fourteen demo scripts pass on a
+release build.
+
+- **The exact result arrives in under a second again on the samples.** A cold exact build on
+  an idle machine: flange 0.93 s (3.0 s in v0.14.2, 0.63 s in v0.6), bracket 0.93 s (2.7 s,
+  0.67 s), plate 0.19 s (0.62 s, 0.12 s). No check was weakened: the boolean and finish
+  checks were measuring the same bodies again and again and now reuse what is already
+  measured. The exported STLs are byte for byte what v0.14.2 wrote. In the window the exact
+  body takes a little longer than these figures (about 1.3 to 1.5 s on the bracket and the
+  flange), because it also carries the names of its faces and edges.
+- **A build that runs out of time is tried again.** After 200 ms of quiet the exact build
+  gets 5 seconds of processor time, then 10, then 15, and the row reads "checking exact
+  geometry again" meanwhile. Only after the third attempt does a body settle as
+  "approximate: the exact build timed out". Time spent waiting for a processor behind other
+  programs no longer counts against the build.
+
+**Known problems**
+
+- A kernel operation that never returns still keeps one thread busy until Solid quits.
+- At the panel's default width a long reason is cut at the end of its row; the status bar
+  has the whole text.
+- A sketch on a face does not follow its face. A second copy of Solid opens a file the first
+  has open without a warning. Pressing Open, Save or Replace inside the system's own file
+  panel is still unchecked.
+
 ## v0.14.2: more parts end exact, and names that hold (2026-12-01)
 
 The kernel engineer's share of the second by-hand session and of the third review: why so
