@@ -77,8 +77,9 @@ fn clean(mut points: Vec<P2>) -> Vec<P2> {
 
 struct Pocket {
     outline: Vec<P2>,
-    // Interior sample of each unmerged section segment along the material.
-    contacts: Vec<P2>,
+    border: Vec<P2>,
+    // Directed section segments. Stock is on their left.
+    contacts: Vec<[P2; 2]>,
 }
 
 fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, BuildError> {
@@ -92,8 +93,12 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
     };
     let len = chain.len();
     let first = end(chain[0], chain[1], FeatureRefusal::RibFirstEndOpen)?;
-    let last = end(chain[len - 1], chain[len - 2], FeatureRefusal::RibLastEndOpen)?;
-    if first.ring != last.ring || first.edge == last.edge || distance(first.point, last.point) < EPS {
+    let last = end(
+        chain[len - 1],
+        chain[len - 2],
+        FeatureRefusal::RibLastEndOpen,
+    )?;
+    if first.ring != last.ring || distance(first.point, last.point) < EPS {
         return Err(FeatureRefusal::RibEndsDoNotEnclose.into());
     }
     let ring = rings[first.ring];
@@ -101,7 +106,10 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
     border[0] = first.point;
     border[len - 1] = last.point;
     for pair in border.windows(2) {
-        let mid = [(pair[0][0] + pair[1][0]) * 0.5, (pair[0][1] + pair[1][1]) * 0.5];
+        let mid = [
+            (pair[0][0] + pair[1][0]) * 0.5,
+            (pair[0][1] + pair[1][1]) * 0.5,
+        ];
         if regions.iter().any(|r| r.contains(mid))
             || hits(pair[0], pair[1], &rings)
                 .iter()
@@ -116,7 +124,14 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
     for forward in [true, false] {
         let mut poly = border.clone();
         let mut e = last.edge;
-        while e != first.edge {
+        // On the same edge one walk closes directly. The other goes once
+        // around the ring; in an aperture it can also enclose a valid pocket.
+        let span = delta(ring[(e + 1) % ring.len()], ring[e]);
+        let gap = delta(first.point, last.point);
+        let direct_forward = gap[0] * span[0] + gap[1] * span[1] > 0.;
+        let mut full_lap = e == first.edge && forward != direct_forward;
+        while e != first.edge || full_lap {
+            full_lap = false;
             let vertex = if forward { (e + 1) % ring.len() } else { e };
             poly.push(ring[vertex]);
             e = if forward {
@@ -133,7 +148,7 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
         let contacts = contacts
             .windows(2)
             .filter(|p| distance(p[0], p[1]) > EPS)
-            .map(|p| [(p[0][0] + p[1][0]) / 2., (p[0][1] + p[1][1]) / 2.])
+            .map(|p| if forward { [p[0], p[1]] } else { [p[1], p[0]] })
             .collect();
         let poly = clean(poly);
         let area: f64 = poly
@@ -149,6 +164,7 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
                 area < 0.,
                 Pocket {
                     outline: poly,
+                    border: border.clone(),
                     contacts,
                 },
             ));
@@ -164,13 +180,46 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
         .ok_or_else(|| FeatureRefusal::RibOpenSide.into())
 }
 
+pub(crate) struct Contact {
+    pub origin: crate::P3,
+    pub axes: [crate::P3; 2],
+    pub size: P2,
+    faces: Vec<u32>,
+}
+
+/// Inputs that generate one cleaned contour segment. Indices and B-rep face
+/// IDs are local to this build; the exact evaluator translates them to names.
+pub(crate) struct RibSide {
+    pub sketch: Vec<usize>,
+    pub stock: Vec<u32>,
+}
+
+pub(crate) struct RibTool {
+    pub solid: Solid,
+    pub contacts: Vec<Contact>,
+    pub sides: Vec<RibSide>,
+}
+
+/// The section may split a straight stock wall at tessellation vertices, or
+/// merge adjacent collinear sketch lines. Follow their shared interval.
+fn overlaps(a: P2, b: P2, p: P2, q: P2) -> bool {
+    let length = distance(a, b);
+    let direction = delta(b, a).map(|x| x / length);
+    let [p, q] = [p, q].map(|x| delta(x, a));
+    if cross(direction, p).abs() > EPS || cross(direction, q).abs() > EPS {
+        return false;
+    }
+    let [s, t] = [p, q].map(|x| direction[0] * x[0] + direction[1] * x[1]);
+    s.max(t).min(length) - s.min(t).max(0.) > EPS
+}
+
 pub(crate) fn tool(
     mesh: &TriMesh,
     path: &SweepPath,
     thickness: f64,
     flipped: bool,
     planar: Option<&std::collections::HashSet<u32>>,
-) -> Result<Solid, BuildError> {
+) -> Result<RibTool, BuildError> {
     if !thickness.is_finite() || thickness <= 0. {
         return Err(FeatureRefusal::RibThickness.into());
     }
@@ -214,27 +263,66 @@ pub(crate) fn tool(
     let pocket = close(&section_plane(mesh, &frame), &chain, flipped)?;
     if let Some(planar) = planar {
         let bvh = makepad_csg_mesh::bvh::Bvh::build(mesh);
-        for p in pocket.contacts {
-            let supported = bvh
-                .closest(frame.point(p))
-                .is_some_and(|(gap, _, tri)| gap < EPS * 4. && planar.contains(&mesh.tag(tri as usize)));
-            if !supported {
+        for &[a, b] in &pocket.contacts {
+            let mid = [(a[0] + b[0]) / 2., (a[1] + b[1]) / 2.];
+            if bvh.closest(frame.point(mid)).is_some_and(|(gap, _, tri)| {
+                gap < EPS * 4. && !planar.contains(&mesh.tag(tri as usize))
+            }) {
                 return Err(crate::approximation::Approximation::CurvedRibContact.into());
             }
         }
     }
+    let stock_frame = PlaneFrame {
+        at: origin,
+        ..frame
+    };
+    let interval = [lo.max(-thickness / 2.), hi.min(thickness / 2.)];
+    let contacts: Vec<Contact> = pocket
+        .contacts
+        .iter()
+        .map(|&segment| verify_contact(mesh, &stock_frame, segment, interval, planar))
+        .collect::<Result<_, _>>()?;
     let contour = pocket.outline;
     for side in [-0.5, 0.5] {
         frame.at = origin + frame.n * inside(thickness * side);
-        let other = close(&section_plane(mesh, &frame), &chain, flipped)?.outline;
-        if contour.len() != other.len() || contour.iter().zip(other).any(|(&a, b)| distance(a, b) > EPS * 4.)
+        let other = close(&section_plane(mesh, &frame), &chain, flipped)
+            .map_err(|_| FeatureRefusal::RibWallsChange)?
+            .outline;
+        if contour.len() != other.len()
+            || contour
+                .iter()
+                .zip(other)
+                .any(|(&a, b)| distance(a, b) > EPS * 4.)
         {
             return Err(FeatureRefusal::RibWallsChange.into());
         }
     }
+    let sides = contour
+        .iter()
+        .zip(contour.iter().cycle().skip(1))
+        .map(|(&a, &b)| {
+            let sketch = pocket
+                .border
+                .windows(2)
+                .enumerate()
+                .filter_map(|(i, p)| overlaps(a, b, p[0], p[1]).then_some(i))
+                .collect();
+            let stock = pocket
+                .contacts
+                .iter()
+                .zip(&contacts)
+                .filter(|([p, q], _)| overlaps(a, b, *p, *q))
+                .flat_map(|(_, contact)| contact.faces.iter().copied())
+                .collect();
+            RibSide { sketch, stock }
+        })
+        .collect();
     let outline = Outline::Path {
         start: contour[0],
-        segments: contour[1..].iter().map(|&to| Segment::Line { to }).collect(),
+        segments: contour[1..]
+            .iter()
+            .map(|&to| Segment::Line { to })
+            .collect(),
     };
     let tool = Solid::Extrude {
         profile: Profile {
@@ -244,9 +332,71 @@ pub(crate) fn tool(
         height: thickness,
         both: true,
     };
-    Ok(Solid::Placed {
-        solid: Box::new(tool),
-        position: path.frame.position,
-        rotation: path.frame.rotation,
+    Ok(RibTool {
+        solid: Solid::Placed {
+            solid: Box::new(tool),
+            position: path.frame.position,
+            rotation: path.frame.rotation,
+        },
+        contacts,
+        sides,
+    })
+}
+
+/// Every contact segment sweeps a rectangle within the stock's thickness.
+/// Oriented boundary triangles partition the support face, so their clipped
+/// areas must cover that rectangle. A notch can lie anywhere inside it.
+fn verify_contact(
+    mesh: &TriMesh,
+    frame: &PlaneFrame,
+    [a, b]: [P2; 2],
+    z: [f64; 2],
+    planar: Option<&std::collections::HashSet<u32>>,
+) -> Result<Contact, BuildError> {
+    let origin = frame.point(a);
+    let edge = frame.point(b) - origin;
+    let width = edge.length();
+    let along = edge / width;
+    let outward = along.cross(frame.n);
+    let mut covered = 0.;
+    let mut curved = 0.;
+    let mut faces = Vec::new();
+    for (i, tri) in mesh.triangles.iter().enumerate() {
+        let uv = tri.map(|idx| {
+            let d = mesh.vertices[idx as usize] - origin;
+            [d.dot(along), d.dot(frame.n), d.dot(outward)]
+        });
+        if uv.iter().any(|p| p[2].abs() > EPS)
+            || mesh.triangle_normal_unnormalized(i).dot(outward) <= 0.
+        {
+            continue;
+        }
+        let patch = crate::footprint::clip(uv.to_vec(), [0., z[0]], [width, z[1]]);
+        let area = crate::footprint::area(&patch);
+        covered += area;
+        if area > EPS * EPS && !faces.contains(&mesh.tag(i)) {
+            faces.push(mesh.tag(i));
+        }
+        if planar.is_some_and(|faces| !faces.contains(&mesh.tag(i))) {
+            curved += area;
+        }
+    }
+    let height = z[1] - z[0];
+    let tolerance = EPS * (width + height);
+    if curved > tolerance {
+        return Err(crate::approximation::Approximation::CurvedRibContact.into());
+    }
+    if (covered - width * height).abs() > tolerance {
+        return Err(FeatureRefusal::RibWallsChange.into());
+    }
+    let p = origin + frame.n * z[0];
+    Ok(Contact {
+        origin: [p.x, p.y, p.z],
+        axes: [
+            [along.x, along.y, along.z],
+            [frame.n.x, frame.n.y, frame.n.z],
+        ],
+        size: [width, height],
+        faces,
     })
 }

@@ -548,7 +548,7 @@ impl Document {
             };
             let curve = face.curve.map(|id| {
                 let sketch = match owner.map(|i| &i.kind) {
-                    Some(Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Sweep {profile:sketch,..}) => self.item(*sketch).and_then(Item::sketch),
+                    Some(Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Rib {sketch,..} | Kind::Sweep {profile:sketch,..}) => self.item(*sketch).and_then(Item::sketch),
                     _ => None,
                 };
                 sketch.and_then(|s|s.curve_name(id)).or_else(||saved_curve.map(str::to_owned))
@@ -750,6 +750,11 @@ impl Document {
                         (id, s.curve_name(id).unwrap_or_else(|| format!("Curve {id}")))).collect()).collect();
                     if let [single] = tag.loops.as_slice() { tag.curves.clone_from(single); }
                 }
+                if let Kind::Rib { sketch, .. } = item.kind {
+                    let s = self.item(sketch)?.sketch()?;
+                    tag.curves = s.rib_curve_order().into_iter().flatten().map(|(id, _)|
+                        (id, s.curve_name(id).unwrap_or_else(|| format!("Curve {id}")))).collect();
+                }
                 solid.tagged(tag)
             } else { solid };
             built.insert(item.id, solid);
@@ -799,14 +804,20 @@ impl Document {
         }).unwrap()
     }
 
-    /// A face-dependent sketch can move and change its outline without an edit to
-    /// the sketch record. The window supplies the body built by its geometry worker.
+    /// A support-dependent sketch can move, and additive features can reach beyond
+    /// their stock. The window supplies their root bounds from the geometry worker.
     pub fn add_with_meshes<E>(&mut self, kind: ShapeKind,
         mut mesh_for: impl FnMut(&Self, ItemId) -> Result<Option<std::sync::Arc<solid_engine::Mesh>>, E>,
     ) -> Result<ItemId, E> {
         let mut measured: HashSet<_> = self.items.iter().filter(|item|
             item.plane_link.is_some() || item.sketch().is_some_and(|s| s.attachment.is_some())
-                || matches!(item.kind, Kind::Mirror { .. }) && !item.pick_names.is_empty()
+                || match item.kind {
+                    Kind::Rib { .. } => true,
+                    Kind::Pattern { pattern, .. } => pattern.uses_pick(),
+                    Kind::Mirror { .. } => !item.pick_names.is_empty(),
+                    Kind::Combine { mode: CombineMode::Union, end, .. } => end != ExtrusionEnd::Blind,
+                    _ => false,
+                }
         ).map(|item| item.id).collect();
         if !measured.is_empty() {
             let mut pending: Vec<_> = measured.iter().copied().collect();
