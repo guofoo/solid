@@ -1723,3 +1723,60 @@ fn a_stocked_boss_with_an_overlapping_profile_is_not_committed_while_its_preview
     assert_eq!(s.doc.to_json(), before, "{message}");
     assert_eq!(s.selection, [stock, sketch]);
 }
+
+#[test]
+fn the_two_edge_hole_can_start_over_after_losing_its_worker() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let hole = app.s.doc.hole(stock, 4., None, FacePick {
+        point: [0., 10., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    app.s.selection = vec![hole];
+    app.s.props_item = Some(hole);
+    app.s.accept_body(stock, Ok(mesh.clone()));
+    app.toggle_edge_hole(&mut cx);
+    app.announce_edge_input(&mut cx);
+    let [first, second] = [[20., 10., 0.], [0., 10., -15.]].map(|point| PickedPart {
+        body: stock, part: Part::Edge(mesh.edge_at(point).unwrap()), point, normal: [0.; 3],
+    });
+
+    let viewport = app.ui.solid_viewport(&cx, ids!(viewport));
+    let (release, held) = std::sync::mpsc::channel();
+    viewport.prepare_replacement(move || {
+        held.recv().unwrap();
+        panic!("test: geometry worker loses the queued edge placement");
+    });
+    app.pick_edge_hole(&mut cx, first);
+    app.pick_edge_hole(&mut cx, second);
+    app.take_built(&mut cx);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Checking the two hole edges");
+    let (send, fence) = std::sync::mpsc::channel::<()>();
+    viewport.prepare_replacement(move || { let _ = send.send(()); });
+    release.send(()).unwrap();
+    assert_eq!(fence.recv_timeout(std::time::Duration::from_secs(5)),
+        Err(std::sync::mpsc::RecvTimeoutError::Disconnected));
+    app.take_built(&mut cx);
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("worker stopped"));
+    assert!(app.s.edge_hole.as_ref().unwrap().first.is_none());
+    assert!(app.s.picks.is_empty());
+
+    app.pick_edge_hole(&mut cx, first);
+    assert_eq!(app.s.edge_hole.as_ref().unwrap().first, Some(first));
+    // A normal solver error also returns to the first pick.
+    for (last, succeeds) in [(first, false), (second, true)] {
+        app.pick_edge_hole(&mut cx, last);
+        let limit = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while app.ui.label(&cx, ids!(status)).text() == "Checking the two hole edges" {
+            assert!(std::time::Instant::now() < limit);
+            app.take_built(&mut cx);
+            std::thread::yield_now();
+        }
+        if !succeeds {
+            assert!(app.ui.label(&cx, ids!(status)).text().ends_with("Pick the first edge again."));
+            app.pick_edge_hole(&mut cx, first);
+        }
+    }
+    assert!(app.s.edge_hole.is_none());
+    assert_eq!(app.s.doc.hole_edge_distances(hole), Some([20., 15.]));
+}

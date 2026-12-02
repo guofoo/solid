@@ -1648,7 +1648,7 @@ impl App {
         // Leave replies in their generation-checked queues until the release actions have run.
         self.builds_waiting_for_release = cx.fingers.any_areas_captured() || !self.s.accepts_commands();
         if self.builds_waiting_for_release { return; }
-        self.take_edge_hole(cx);
+        let edge_worker_stopped = self.take_edge_hole(cx);
         if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
             let command = self.s.pending_pattern.as_ref().filter(|p| p.current(&self.s))
                 .map(|p| Command::Pattern(p.tool())).or_else(|| self.s.pending_modifier.as_ref()
@@ -1816,7 +1816,7 @@ impl App {
         if self.ui.solid_viewport(cx, ids!(viewport)).take_geometry_worker_failure() {
             let reason = "The section and geometry worker stopped";
             changed |= self.fail_unprepared_replacements(reason);
-            if !hole_worker_stopped { failures.push(reason.into()); }
+            if !hole_worker_stopped && !edge_worker_stopped { failures.push(reason.into()); }
         }
         if let Some(summary) = self.s.build_failure_status(build_errors) { failures.insert(0, summary); }
         if changed && (restored_support || self.s.repair_view != self.s.selected_repair() ||

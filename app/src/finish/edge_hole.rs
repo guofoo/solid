@@ -141,8 +141,9 @@ impl App {
         self.status(cx, "Checking the two hole edges");
     }
 
-    pub(crate) fn take_edge_hole(&mut self, cx: &mut Cx) {
-        let Some(job) = &self.edge_reply else { return };
+    pub(crate) fn take_edge_hole(&mut self, cx: &mut Cx) -> bool {
+        use std::sync::mpsc::TryRecvError;
+        let Some(job) = &self.edge_reply else { return false };
         let id = job.id;
         if !self.s.edge_hole.as_ref().is_some_and(|p| {
             p.id == id
@@ -151,10 +152,14 @@ impl App {
                 && self.s.doc.revision() == job.revision
         }) {
             self.edge_reply = None;
-            return;
+            return false;
         }
-        let Ok(result) = job.ready.try_recv() else {
-            return;
+        let (result, worker_stopped) = match job.ready.try_recv() {
+            Ok(result) => (result, false),
+            Err(TryRecvError::Empty) => return false,
+            Err(TryRecvError::Disconnected) => (
+                Err("The geometry worker stopped before checking the two hole edges.".into()), true,
+            ),
         };
         self.edge_reply = None;
         let msg = match result {
@@ -172,6 +177,7 @@ impl App {
         };
         self.status(cx, &msg);
         self.document_changed(cx);
+        worker_stopped
     }
 }
 impl State {
