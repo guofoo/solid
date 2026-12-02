@@ -9,7 +9,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   Roll Back draws a bar before the first rolled-back feature.
 - Select the **Part 1** heading to name, place, colour or hide the whole part.
   Its name stays as features are added or removed. An imported STEP product keeps its
-  name as the heading and starts with no features. Shift+Delete names the part it removes.
+  name as the heading and starts with no features. The file stores a heading only when
+  reopening would otherwise give it a different name. Shift+Delete names the part it removes.
 - A face or edge pick lights the owning feature row. Select a feature row to light its
   surviving named faces. Double-click the feature or one of its faces to see its driving
   dimensions. Click a dimension, type its value and press Return. Escape puts them away.
@@ -24,7 +25,8 @@ An eleven-hole plate shows twelve feature rows at one indent.
 
 - Identifying the feature under a pick needs a surviving named surface. An unnamed
   mesh or an edge with different owners can only identify the part. A feature whose
-  surfaces have all been consumed still has its row and dimensions.
+  surfaces have all been consumed still has its row and dimensions. If geometry changes
+  while its face menu is open, reopen the menu on the new picture.
 - Labels expose numeric feature fields and driving sketch dimensions. A depth set by
   a face or another automatic end is controlled by **End** in the panel.
 
