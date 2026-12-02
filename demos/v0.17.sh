@@ -62,11 +62,13 @@ class Window:
     def edit(self):
         self.press('Sketch 1')
         self.press('Edit Sketch')
+        self.expect('button "Finish Sketch"')
     def finish(self):
         self.press('Finish Sketch')
     def save(self):
         before = self.file.read_bytes()
         self.press('Save')
+        self.expect('Saved '+str(self.file))
         def saved():
             data = self.file.read_bytes()
             return json.loads(data) if data != before else None
@@ -178,7 +180,7 @@ with opened(repair) as w:
     w.volume('Hole 1',through_side)
     old=w.save()['items'][-1]['pick_names'][0]
     assert 'Line 2' in old['description']
-    w.edit(); w.point(30,0); w.key('Delete'); w.expect('The outline is open at 2 points')
+    w.edit(); w.point(30,0); w.expect('Selected Line 2'); w.key('Delete'); w.expect('The outline is open at 2 points')
     w.press('Line'); w.point(30,20); w.point(30,-20); w.expect('Closed outline'); w.finish()
     w.press('Hole 1 (failed)'); w.expect(old['description']+' is gone')
     w.press('Right'); w.key('KeyF'); w.point(0,0); w.expect('Picked: 1 face'); w.press('Use Pick')
