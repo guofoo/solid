@@ -24,6 +24,7 @@ use measurement::Tool;
 mod object_list;
 mod parts;
 mod patterns;
+mod planes;
 use parts::PickedPart;
 mod replacement;
 mod rotate;
@@ -196,6 +197,7 @@ script_mod! {
                         combine_union := ToolbarButton{text: "Union" draw_icon.svg: crate_resource("self:resources/icons/feature.union.svg")}
                         combine_cut := ToolbarButton{text: "Cut" draw_icon.svg: crate_resource("self:resources/icons/feature.cut.svg")}
                         combine_intersect := ToolbarButton{text: "Intersect" draw_icon.svg: crate_resource("self:resources/icons/feature.intersect.svg")}
+                        add_plane := ToolbarButton{text: "Plane" draw_icon.svg: crate_resource("self:resources/icons/feature.plane.svg")}
                     }
                     sketch_bar := Toolbar{
                         visible: false
@@ -436,6 +438,7 @@ enum Command {
     Pick(Option<ItemId>, bool),
     Part(Option<PickedPart>, bool),
     Section,
+    Plane,
     Display(solid_viewport::Display),
     Fit,
     View(StandardView),
@@ -534,6 +537,11 @@ impl State {
     fn selected_repair(&self) -> Option<ItemId> {
         let [id] = self.selection[..] else { return None };
         let item = self.doc.item(id)?;
+        if item.reference_plane().is_some() && self.repair_view == Some(id) {
+            if self.doc.plane_stock(id).is_some_and(|stock| self.doc.item(stock).is_some() && self.doc.parent_of(stock).is_some()) {
+                return Some(id);
+            }
+        }
         if self.doc.sketch_attachment(id).is_some_and(|a|self.doc.item(a.target).is_some()) && self.failures.contains_key(&id) { return Some(id); }
         ((item.suppressed || self.failures.contains_key(&id) && self.failed_input(id).is_none()) && matches!(item.kind,
             solid_model::Kind::Hole {..} | solid_model::Kind::Shell {..} |
@@ -542,6 +550,7 @@ impl State {
 
     fn repair_input(&self) -> Option<ItemId> {
         let id = self.repair_view?;
+        if let Some(stock) = self.doc.plane_stock(id) { return self.doc.item(stock).map(|i| i.id); }
         if let Some(a)=self.doc.sketch_attachment(id) { return Some(a.target); }
         if self.doc.item(id)?.suppressed { Some(id) }
         else { Some(self.doc.inputs_of(id).first()?.id) }
@@ -833,6 +842,8 @@ pub struct App {
     pending_hole_fields: Option<replacement::PendingHoleFields>,
     #[rust]
     pending_face_sketch: Option<finish::PendingFaceSketch>,
+    #[rust]
+    pending_plane: Option<planes::PendingPlane>,
     #[rust] pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
@@ -893,6 +904,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
         return features::edit_axis(doc, id, *sketch, text);
     }
     if let Field::Size(index) = field {
+        if item.reference_plane().is_some() { return planes::edit(doc, id, index, text); }
         if matches!(item.kind, solid_model::Kind::Pattern { .. } | solid_model::Kind::Mirror { .. }) {
             return patterns::edit_size(doc, id, index, text);
         }
@@ -1173,6 +1185,9 @@ impl App {
         viewport.set_part_picking(cx, s.part_picking() && !s.waiting_for_repair_input());
         viewport.set_surface_picking(cx, s.measuring());
         viewport.set_picked_parts(cx, s.picks.iter().map(|p| (p.body, p.part)).collect());
+        if s.editor.is_none() && s.doc.items().iter().any(|i| i.reference_plane().is_some()) {
+            self.refresh_measure_overlay(cx);
+        }
     }
 
     // Commit a dirty field to its rendered owner. Some(false) means the field
@@ -1355,7 +1370,8 @@ impl App {
             if built.revision == self.s.nested_builds.revision {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
-                    let sketch_frame=result.as_ref().is_ok_and(|m|m.sketch_frame.is_some() && m.sketch_frame.as_ref()!=self.s.sketch_frames.get(&id));
+                    let sketch_frame=result.as_ref().is_ok_and(|m|m.sketch_frame.is_some() && m.sketch_frame.as_ref()!=self.s.sketch_frames.get(&id))
+                        || result.is_err() && self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some());
                     checked.push(id);
                     if let Some(message) = self.s.accept_measure(id, result) { build_errors.push((id, message)); }
                     if sketch_frame { self.refresh_sketches(cx); self.refresh_face_placement(cx,id); }
@@ -1366,6 +1382,7 @@ impl App {
             }
         }
         self.take_face_sketch(cx);
+        self.take_plane(cx);
         if let Some((revision, answer)) = self.pending_sketch_hint.as_ref().and_then(|(rev, rx)| Some((*rev, rx.try_recv().ok()?))) {
             self.pending_sketch_hint = None;
             if revision == self.s.doc.revision() {
@@ -1490,6 +1507,11 @@ impl App {
                 panel.fields
             } else {
                 let mut params = sketch_ui::params(item, None);
+                if let solid_model::Kind::Mirror { .. } = item.kind {
+                    if let Some(plane) = item.plane_link.and_then(|link| self.s.doc.item(link.plane)) {
+                        params[0].1 = plane.name.clone();
+                    }
+                }
                 if let solid_model::Kind::Extrude { height, .. } = item.kind {
                     if features::cut_tool(&self.s.doc, item.id) { params[0] = ("Depth", show_number(height.abs())); }
                 }
@@ -1507,15 +1529,15 @@ impl App {
             }
             let modifier = item.kind.is_modifier();
             let repeated = item.kind.repeatable() && self.s.doc.repeated_by(item.id).is_some();
-            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, self.s.selected_repair() == Some(item.id) || !sketching && features::sketch(&self.s.doc,item.id).is_some());
+            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, self.s.selected_repair() == Some(item.id) || !sketching && (features::sketch(&self.s.doc,item.id).is_some() || item.reference_plane().is_some()));
             self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
             self.ui.widget(cx, ids!(suppressed)).set_visible(cx, modifier || repeated || item.suppressed);
             if modifier || repeated || item.suppressed {
                 self.ui.check_box(cx, ids!(suppressed)).set_active(cx, item.suppressed, Animate::No);
             }
-            let attachment=self.s.doc.sketch_attachment(item.id).filter(|_|self.s.doc.parent_of(item.id).is_none());
+            let attachment=self.s.doc.sketch_stock(item.id).filter(|_|self.s.doc.parent_of(item.id).is_none());
             self.ui.widget(cx,ids!(separate_body)).set_visible(cx,attachment.is_some() && !sketching);
-            if let Some(a)=attachment { self.ui.check_box(cx,ids!(separate_body)).set_active(cx,a.separate,Animate::No); }
+            if let Some((_, separate))=attachment { self.ui.check_box(cx,ids!(separate_body)).set_active(cx,separate,Animate::No); }
             let both = self.ui.check_box(cx, ids!(both_sides));
             self.ui
                 .widget(cx, ids!(both_sides))
@@ -1558,7 +1580,7 @@ impl App {
                     self.show_field(cx, field, target, value.clone());
                 }
             }
-            let attached = self.s.doc.sketch_attachment(item.id).is_some();
+            let attached = self.s.doc.sketch_has_support(item.id) || item.reference_plane().is_some();
             for field in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)] {
                 self.ui.widget(cx,field).set_disabled(cx,attached);
             }
@@ -1585,11 +1607,12 @@ impl App {
     }
 
     fn refresh_face_placement(&mut self, cx: &mut Cx, id: ItemId) {
-        if self.s.props_item != Some(id) || self.s.doc.sketch_attachment(id).is_none() {
-            return;
-        }
+        if self.s.props_item != Some(id) { return; }
         let Some(item) = self.s.doc.item(id) else { return };
-        let (p,r) = self.s.sketch_frames.get(&id).map_or((item.position,item.rotation), |f| (f.position,f.rotation));
+        if !self.s.doc.sketch_has_support(id) && item.reference_plane().is_none() { return; }
+        let frame = self.s.plane_frame(id).or_else(|| self.s.doc.base_plane_sketch_frame(id))
+            .or_else(|| self.s.sketch_frames.get(&id).copied());
+        let (p,r) = frame.map_or((item.position,item.rotation), |f| (f.position,f.rotation));
         for (field,value) in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)]
             .into_iter().zip(p.into_iter().chain(r)) {
             self.ui.text_input(cx,field).set_text(cx,&show_number(value));
@@ -1675,7 +1698,8 @@ impl App {
     }
 
     fn pick_row(&mut self, cx: &mut Cx, id: ItemId, additive: bool, double: bool) {
-        self.s.sketch_pick_target = (!additive && !double && features::sketch(&self.s.doc,id).is_some()).then_some(id);
+        self.s.sketch_pick_target = (!additive && !double && (features::sketch(&self.s.doc,id).is_some()
+            || self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some()))).then_some(id);
         let edit = double && features::sketch(&self.s.doc, id).is_some();
         self.command(cx, Command::Pick(Some(id), additive && !edit));
         if edit && self.s.editor.is_none() && self.s.selection == [id] {
@@ -2064,6 +2088,7 @@ impl App {
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
         self.pending_face_sketch=None;
+        self.pending_plane=None;
         if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
         self.execute_command(cx, command)
     }
@@ -2100,7 +2125,7 @@ impl App {
         let allocations = match command {
             Command::Sketch(SketchCommand::Feature(Feature::Cut)) => 2,
             Command::Sketch(SketchCommand::Feature(Feature::Extrude)) if self.s.selection.len() == 2 => 2,
-            Command::Add(_) | Command::Combine(_) | Command::Finish(_) | Command::Pattern(_)
+            Command::Add(_) | Command::Combine(_) | Command::Finish(_) | Command::Pattern(_) | Command::Plane
             | Command::Sketch(SketchCommand::New(_) | SketchCommand::Feature(_) | SketchCommand::Sections(_)) => 1,
             _ => 0,
         };
@@ -2108,15 +2133,17 @@ impl App {
             self.status(cx, "There are not enough item ids for this edit");
             return false;
         }
-        if matches!(command, Command::Finish(_) | Command::UsePick | Command::Pattern(_) |
+        if matches!(command, Command::Finish(_) | Command::UsePick | Command::Pattern(_) | Command::Plane |
             Command::Sketch(SketchCommand::Sections(_) | SketchCommand::Feature(_))) {
             self.commit_fields(cx, None);
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }
         match command {
+            Command::Plane => self.start_plane(cx, None),
             Command::Finish(tool) => {
                 let message = if tool == Finish::SketchOnFace {
-                    self.start_face_sketch(cx,None);
+                    if let Some(plane) = self.s.selected_plane() { self.start_plane_sketch(cx, plane); }
+                    else { self.start_face_sketch(cx,None); }
                     return true;
                 } else {
                     self.s.pending_pattern = None;
@@ -2162,6 +2189,9 @@ impl App {
                 self.document_changed(cx);
             }
             Command::UsePick => {
+                if let Some(plane) = self.s.selected_plane() {
+                    self.start_plane(cx, Some(plane)); return true;
+                }
                 if let [id]=self.s.selection[..] {
                     if features::sketch(&self.s.doc,id).is_some() {
                         self.s.sketch_pick_target=Some(id);
@@ -2344,6 +2374,7 @@ impl MatchEvent for App {
             (ids!(linear_pattern), Command::Pattern(patterns::PatternTool::Linear)),
             (ids!(circular_pattern), Command::Pattern(patterns::PatternTool::Circular)),
             (ids!(mirror), Command::Pattern(patterns::PatternTool::Mirror)),
+            (ids!(add_plane), Command::Plane),
             (ids!(remove_feature), Command::RemoveFeature),
             (ids!(use_pick), Command::UsePick),
             (ids!(edit_sketch), Command::Sketch(SketchCommand::Edit)),
@@ -2428,8 +2459,10 @@ impl MatchEvent for App {
                     if self.s.waiting_for_repair_input() => {
                         self.status(cx, "The repair input is still building. Pick it when it appears.");
                     }
-                ViewportAction::Pick { .. } if self.s.section_face_pending() => {
-                    if !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
+                ViewportAction::Pick { id, .. } if self.s.section_face_pending() => {
+                    if id.is_some_and(|id| self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some())) {
+                        self.choose_section_reference(cx, id.unwrap());
+                    } else if !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
                         self.choose_section_face(cx, None);
                     }
                 }

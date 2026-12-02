@@ -44,6 +44,7 @@
 mod sketch;
 mod finish;
 mod patterns;
+mod planes;
 mod names;
 
 use crate::document::{CombineMode, Document, Item, ItemId, Kind};
@@ -128,7 +129,7 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = MEASURE_AND_MIRROR_SINCE;
+const VERSION: u64 = planes::SINCE;
 const MEASURE_AND_MIRROR_SINCE: u64 = 18;
 const OUTLINES_SINCE: u64 = 17;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
@@ -152,7 +153,8 @@ impl Document {
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
-        let version = if self.items().iter().any(|i| i.density != 1. || match i.kind {
+        let version = if self.items().iter().any(|i| i.reference_plane().is_some()) { planes::SINCE }
+            else if self.items().iter().any(|i| i.density != 1. || match i.kind {
                 Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. }, .. } => true,
                 Kind::Mirror { .. } => !i.pick_names.is_empty(),
                 _ => false,
@@ -178,7 +180,9 @@ impl Document {
             if !item.pick_names.is_empty() {
                 let _ = writeln!(out, "      \"pick_names\": [{}],", names::write(&item.pick_names));
             }
+            if let Some(link) = item.plane_link { planes::write_link(&mut out, link); }
             match &item.kind {
+                Kind::Plane(plane) => planes::write(&mut out, plane),
                 Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s), version),
                 Kind::Extrude { sketch, height, both, draft } => {
                     let _ = writeln!(out, r#"      "extrude": {{"sketch": {sketch}, "height": {height:?}, "both": {both}, "draft": {draft:?}}},"#);
@@ -501,6 +505,20 @@ fn read_document(root: &Value) -> Result<Document, String> {
         if let Some(a)=doc.sketch_attachment(item.id) {
             doc.check_sketch_support(item.id,a.target).map_err(|why| damaged(&why))?;
         }
+        if let Some(link) = item.plane_link {
+            if doc.item(link.plane).and_then(Item::reference_plane).is_none() {
+                return Err(damaged("a plane link does not name a Plane item"));
+            }
+            doc.check_reference(item.id, link.plane, "a plane reference would make a cycle").map_err(|why| damaged(&why))?;
+        }
+        if let Some(plane) = item.reference_plane() {
+            for face in plane.support.faces() {
+                if doc.item(face.target).is_some_and(|i| !i.is_body()) {
+                    return Err(damaged("a plane face does not name a body"));
+                }
+                doc.check_reference(item.id, face.target, "a plane reference would make a cycle").map_err(|why| damaged(&why))?;
+            }
+        }
     }
     doc.check_duplicate_copies(&[])?;
     doc.sketch_ids = sketch_ids;
@@ -634,7 +652,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         const TAGS: &[(&str, u64)] = &[
             ("shape", 1), ("combine", 2), ("sketch", 3), ("extrude", 3), ("revolve", 3),
             ("fillet", 4), ("chamfer", 4), ("shell", 4), ("hole", 4),
-            ("pattern", 6), ("mirror", 6), ("sweep", 9), ("loft", 9),
+            ("pattern", 6), ("mirror", 6), ("sweep", 9), ("loft", 9), ("plane", planes::SINCE),
         ];
         let mut found = TAGS.iter()
             .filter(|&&(_, since)| since <= version)
@@ -645,6 +663,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         }
         match tag {
             "shape" => Kind::Shape(read_shape(value)?),
+            "plane" => Kind::Plane(planes::read(value)?),
             "combine" => read_combine(value)?,
             "sketch" => {
                 let (kind, adjusted) = sketch::read_sketch(value, version)?;
@@ -709,7 +728,23 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     } else if repaired {
         open_notes.push(format!("{name} uses its stored point for a pick whose name could not be read"));
     }
-    Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), density, visible, suppressed })
+    if let Kind::Plane(plane) = &kind {
+        if plane.support.faces().len() != pick_names.len() || pick_names.iter().any(Option::is_none) {
+            return Err("needs a name for each of its plane faces".into());
+        }
+    }
+    let plane_link = entry.get("plane_link").map(planes::read_link).transpose()?;
+    if let Some(link) = plane_link {
+        let valid = match &kind {
+            Kind::Sketch(sk) => sk.plane == solid_engine::Plane::Xy && sk.attachment.is_none(),
+            Kind::Mirror { .. } => !link.separate,
+            _ => false,
+        };
+        if version < planes::SINCE || !valid || !pick_names.is_empty() {
+            return Err("has an invalid plane link".into());
+        }
+    }
+    Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), density, visible, suppressed, plane_link })
 }
 
 fn read_combine(entry: &Value) -> Result<Kind, String> {

@@ -128,7 +128,8 @@ fn removes_material(before:&solid_engine::Mesh,after:&solid_engine::Mesh,cutter_
 
 impl State {
     pub(super) fn sketch_matrix(&self,id:ItemId) -> M34 {
-        let frame=self.sketch_frames.get(&id).filter(|_| self.doc.sketch_attachment(id).is_some());
+        let base = self.doc.base_plane_sketch_frame(id);
+        let frame = base.as_ref().or_else(|| self.sketch_frames.get(&id).filter(|_| self.doc.sketch_has_support(id)));
         world_matrix_from(&self.doc,id,frame)
     }
 
@@ -139,8 +140,13 @@ impl State {
     }
     pub fn edit_sketch(&mut self) -> String {
         if let [id]=self.selection[..] {
-            if self.doc.sketch_attachment(id).is_some() {
-                if let Some(reason)=self.failure_text(id) { return format!("{reason} Pick a flat face and press Use Pick."); }
+            if self.doc.sketch_has_support(id) {
+                if let Some(reason)=self.failure_text(id) {
+                    if let Some(plane) = self.doc.item(id).and_then(|i| i.plane_link).and_then(|link| self.doc.item(link.plane)) {
+                        return format!("{reason} Select {} and press Use Pick.", plane.name);
+                    }
+                    return format!("{reason} Pick a flat face and press Use Pick.");
+                }
             }
         }
         match self.selection.as_slice() {
@@ -210,7 +216,7 @@ impl State {
         }
         let next = if self.doc.parent_of(e.id).is_some() {
             "Its feature uses this sketch"
-        } else if self.doc.sketch_attachment(e.id).is_some() {
+        } else if self.doc.sketch_stock(e.id).is_some() {
             "Extrude adds to the support body. Choose Separate body for a new part"
         } else if e.on_picked_face || self.last_face_sketch == Some((e.id, self.doc.revision())) {
             self.last_face_sketch = Some((e.id, self.doc.revision()));
@@ -226,6 +232,7 @@ impl State {
             && matches!(
                 cmd,
                 Command::Add(_)
+                    | Command::Plane
                     | Command::Combine(_)
                     | Command::Finish(_)
                     | Command::Pattern(_)
@@ -254,7 +261,7 @@ impl State {
     pub(super) fn cut_selection(&self, profile: ItemId, base: ItemId) -> bool {
         self.selection == [profile, base]
             || self.selection == [base, profile]
-            || self.selection == [profile] && self.doc.sketch_attachment(profile).is_some_and(|a| a.target == base)
+            || self.selection == [profile] && self.doc.sketch_stock(profile).is_some_and(|(id, _)| id == base)
     }
 
     // Validate the actual attached cutter after resolving its plane on the worker.
@@ -274,7 +281,7 @@ impl State {
                     let mut reason = BuildError {
                         message: "Extrude Cut would not remove any material. Move the sketch onto the body.".into(),
                     };
-                    let inward = doc.sketch_attachment(profile).is_some_and(|a| a.target == base);
+                    let inward = doc.sketch_stock(profile).is_some_and(|(id, _)| id == base);
                     let directions: &[bool] = if inward { &[true] } else { &[false, true] };
                     for &below in directions {
                         let mut candidate = doc.build_snapshot();
@@ -318,7 +325,7 @@ impl State {
         "Building Extrude Cut".into()
     }
     fn start_cut(&mut self, profile: ItemId, base: ItemId) -> String {
-        if self.doc.sketch_attachment(profile).is_some() { return self.start_face_cut(profile,base); }
+        if self.doc.sketch_has_support(profile) { return self.start_face_cut(profile,base); }
         use solid_viewport::math::{cross, dot, sub};
         let body = self.doc.item(base).unwrap();
         let sk = self.doc.item(profile).unwrap();
@@ -436,7 +443,7 @@ impl State {
             };
         }
         let attached = match self.selection.as_slice() {
-            [sk] => self.doc.sketch_attachment(*sk).filter(|a| feature==Feature::Cut || !a.separate).map(|a|(*sk,a.target)),
+            [sk] => self.doc.sketch_stock(*sk).filter(|(_, separate)| feature==Feature::Cut || !separate).map(|(body, _)|(*sk,body)),
             _ => None,
         };
         if feature == Feature::Cut || self.selection.len()==2 || attached.is_some() {

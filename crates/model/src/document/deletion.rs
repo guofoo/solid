@@ -20,7 +20,9 @@ impl Document {
                 depth += 1;
                 owner = p;
             }
-            if let Some(reason) = self.repeated_feature_refusal(id) {
+            if let Some(user) = self.plane_dependent(id).filter(|user| !ids.contains(&user.id)) {
+                refusals.push(format!("{} is used by {}. Remove its reference first", item.name, user.name));
+            } else if let Some(reason) = self.repeated_feature_refusal(id) {
                 refusals.push(reason);
             } else if let Some(p) = self.parent_of(id).and_then(|p| self.item(p)) {
                 if !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }) {
