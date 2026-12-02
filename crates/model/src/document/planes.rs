@@ -28,13 +28,11 @@ impl PlaneSupport {
         }
     }
 
-    pub(super) fn remap(&mut self, id: impl Fn(ItemId) -> ItemId) {
+    pub(super) fn faces_mut(&mut self) -> &mut [PlaneFace] {
         match self {
-            Self::Base(_) => (),
-            Self::Face(face) => face.target = id(face.target),
-            Self::Midway(faces) => faces
-                .iter_mut()
-                .for_each(|face| face.target = id(face.target)),
+            Self::Base(_) => &mut [],
+            Self::Face(face) => std::slice::from_mut(face),
+            Self::Midway(faces) => faces,
         }
     }
 }

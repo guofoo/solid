@@ -562,3 +562,63 @@ fn new_primitives_clear_a_boss_after_its_support_face_moves() {
     let item = doc.item(next).unwrap();
     assert!(item.position[0] - item.shape().unwrap().half_extents()[0] >= right + 19.999);
 }
+
+#[test]
+fn removing_a_hole_keeps_surviving_plane_faces_and_sketch_edges_on_the_stock() {
+    for delete in [false, true] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let hole = doc.hole(stock, 4., Some(5.), solid_engine::FacePick {
+            point: [8., 10., 5.], normal: [0., 1., 0.],
+        }).unwrap();
+        let mut engine = MeshEngine::new();
+        let (top, name) = face(&doc, &mut engine, hole, [0., 10., 0.], [0., 1., 0.]);
+        let (bottom, underside) = face(&doc, &mut engine, hole, [0., -10., 0.], [0., -1., 0.]);
+        let plane = doc.add_reference_plane(ReferencePlane {
+            support: PlaneSupport::Face(top), offset: 4.,
+        }, vec![name.clone()]).unwrap();
+        let middle = doc.add_reference_plane(ReferencePlane {
+            support: PlaneSupport::Midway([top, bottom]), offset: 0.,
+        }, vec![name.clone(), underside]).unwrap();
+        let sk = doc.add_sketch(top.plane);
+        doc.attach_sketch(sk, hole, name, top.grid, top.plane, ([0.,10.,0.], [0.;3])).unwrap();
+        let mesh = engine.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
+        let edge = mesh.sketch_edges.iter().find(|e| e.boundary && matches!(e.curve,
+            Some(solid_engine::ProjectedCurve::Line { a, b }) if a[0] == 20. && b[0] == 20.)).unwrap();
+        let line = doc.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[0];
+        doc.sketch_add(sk, Outline::Circle { center: [0.;2], radius: 2. }).unwrap();
+        let point = doc.sketch_geometry(sk).unwrap().curves[1].1.center().unwrap();
+        doc.sketch_constrain(sk, solid_engine::Constraint::DistanceToLine(point, line, 20.)).unwrap();
+        if delete { doc.delete_features(&[hole]).unwrap(); } else { assert!(doc.release(hole)); }
+        let reopened = Document::from_json(&doc.to_json()).unwrap();
+        for (id, y) in [(plane, 24.), (middle, 10.)] {
+            assert!(reopened.item(id).unwrap().reference_plane().unwrap().support.faces().iter().all(|f| f.target == stock));
+            let mesh = engine.build(&reopened.reference_plane_query(id).unwrap()).unwrap();
+            assert!((mesh.sketch_frame.unwrap().position[1] - y).abs() < 1e-8);
+        }
+        assert_eq!(reopened.sketch_attachment(sk).unwrap().target, stock);
+        let mesh = engine.build(&reopened.sketch_plane_query(sk).unwrap()).unwrap();
+        assert!(mesh.sketch_geometry.is_some() && mesh.sketch_error.is_none());
+        assert!(doc.undo());
+        assert_eq!(doc.plane_stock(plane), Some(hole));
+    }
+}
+
+#[test]
+fn deleting_an_intersect_keeps_a_plane_on_the_input_that_generated_its_face() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Box);
+    doc.set_position(b, [15., 10., 0.]);
+    let part = doc.combine(CombineMode::Intersect, &[a,b]).unwrap();
+    let mut engine = MeshEngine::new();
+    let (side, name) = face(&doc, &mut engine, part, [-5.,10.,0.], [-1.,0.,0.]);
+    assert_eq!(name.faces[0].item, b);
+    let plane = doc.add_reference_plane(ReferencePlane {
+        support: PlaneSupport::Face(side), offset: 0.,
+    }, vec![name]).unwrap();
+    doc.delete_features(&[part]).unwrap();
+    assert_eq!(doc.plane_stock(plane), Some(b));
+    let mesh = engine.build(&doc.reference_plane_query(plane).unwrap()).unwrap();
+    assert!((mesh.sketch_frame.unwrap().position[0] + 5.).abs() < 1e-8);
+}

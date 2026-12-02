@@ -799,7 +799,7 @@ impl Document {
                     link.plane = copied(link.plane);
                 }
                 if let Kind::Plane(plane) = &mut copy.kind {
-                    plane.support.remap(copied);
+                    for face in plane.support.faces_mut() { face.target = copied(face.target); }
                 }
                 if let Kind::Sketch(sketch) = &mut copy.kind {
                     if let Some(a) = &mut sketch.attachment { a.target = copied(a.target); }
