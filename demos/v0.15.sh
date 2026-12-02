@@ -75,7 +75,7 @@ class Window:
         self.sees('Line: click the corners')
         self.press('Circle')
         self.centre()
-        self.field(0,radius)
+        self.field(0,2*radius)
         self.sees('1 closed outline, area')
         self.press('Finish Sketch')
         self.sees('Extrude adds to the support body')

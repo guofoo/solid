@@ -33,6 +33,8 @@ mod rotate;
 mod sections;
 mod sketch_tools;
 mod sketch_ui;
+mod sketch_copies;
+mod sketch_trim;
 use features::{Editor, Feature, SketchCommand};
 use sketch_tools::{Drawing, Effect, SketchTool};
 
@@ -211,10 +213,12 @@ script_mod! {
                         sketch_slot := ModeButton{text: "Slot" draw_icon.svg: crate_resource("self:resources/icons/sketch.slot.svg")}
                         sketch_path := ModeButton{text: "Path" draw_icon.svg: crate_resource("self:resources/icons/sketch.chain.svg")}
                         sketch_pick := ModeButton{text: "Pick" draw_icon.svg: crate_resource("self:resources/icons/sketch.pick.svg")}
-                        Label{text: "Size"}
+                        sketch_size_label := Label{text: "Size"}
                         sketch_size := TextInput{width: 110 empty_text: "40 20 or 12.5"}
                         finish_sketch := ToolbarButton{text: "Finish Sketch" draw_icon.svg: crate_resource("self:resources/icons/tool.accept.svg")}
                         sketch_marks := CheckBox{text: "Marks"}
+                        sketch_trim := ModeButton{text: "Trim" draw_icon.svg: crate_resource("self:resources/icons/feature.cut.svg")}
+                        sketch_centre_rect := ModeButton{text: "Centre Rectangle" draw_icon.svg: crate_resource("self:resources/icons/sketch.rectangle.svg")}
                     }
                     relation_bar := Toolbar{
                         visible: false
@@ -228,6 +232,11 @@ script_mod! {
                         sketch_fix := ToolbarButton{text: "Fix" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.fix.svg")}
                         sketch_dimension := ToolbarButton{text: "Dimension" draw_icon.svg: crate_resource("self:resources/icons/sketch.dimension.svg")}
                         sketch_fillet := ToolbarButton{text: "Sketch Fillet" draw_icon.svg: crate_resource("self:resources/icons/sketch.fillet.svg")}
+                        sketch_midpoint := ToolbarButton{text: "Midpoint" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.coincident.svg")}
+                        sketch_ring := ToolbarButton{text: "Sketch Ring" draw_icon.svg: crate_resource("self:resources/icons/feature.circular_pattern.svg")}
+                        sketch_row := ToolbarButton{text: "Sketch Row" draw_icon.svg: crate_resource("self:resources/icons/feature.linear_pattern.svg")}
+                        sketch_offset := ToolbarButton{text: "Offset" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.parallel.svg")}
+                        sketch_mirror := ToolbarButton{text: "Sketch Mirror" draw_icon.svg: crate_resource("self:resources/icons/feature.mirror.svg")}
                     }
                     section_bar := Toolbar{
                         visible: false
@@ -2497,6 +2506,7 @@ impl MatchEvent for App {
 
         use dimensions::Command as Relation;
         for (id, relation) in [
+            (ids!(sketch_midpoint), Relation::Midpoint),
             (ids!(sketch_horizontal), Relation::Horizontal),
             (ids!(sketch_vertical), Relation::Vertical),
             (ids!(sketch_coincident), Relation::Coincident),
@@ -2536,7 +2546,13 @@ impl MatchEvent for App {
             (ids!(sketch_centreline), Command::Sketch(SketchCommand::Tool(SketchTool::Centreline))),
             (ids!(sketch_path), Command::Sketch(SketchCommand::Tool(SketchTool::Path))),
             (ids!(sketch_slot), Command::Sketch(SketchCommand::Tool(SketchTool::Slot))),
+            (ids!(sketch_mirror), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Mirror))),
+            (ids!(sketch_row), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Row))),
+            (ids!(sketch_ring), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Ring))),
+            (ids!(sketch_offset), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Offset))),
             (ids!(sketch_fillet), Command::Sketch(SketchCommand::Fillet)),
+            (ids!(sketch_trim), Command::Sketch(SketchCommand::Tool(SketchTool::Trim))),
+            (ids!(sketch_centre_rect), Command::Sketch(SketchCommand::Tool(SketchTool::CentreRectangle))),
             (ids!(sketch_rectangle), Command::Sketch(SketchCommand::Tool(SketchTool::Rectangle))),
             (ids!(sketch_pick), Command::Sketch(SketchCommand::Tool(SketchTool::Pick))),
             (ids!(extrude), Command::Sketch(SketchCommand::Feature(Feature::Extrude))),
@@ -2679,6 +2695,7 @@ impl MatchEvent for App {
                                 .and_then(|sk| sk.points.get(i)).map(|(id, _)| *id),
                             _ => None,
                         };
+                        let point = if e.drawing.tool == SketchTool::Trim { viewport.unsnapped_sketch_pointer().unwrap_or(point) } else { point };
                         let effect = e.drawing.place(point, reach, sketch_tools::Placement { point: existing, free });
                         self.drawing_effect(cx, effect);
                     }
@@ -3600,11 +3617,11 @@ mod tests {
             "Linear Pattern", "Circular Pattern", "Mirror", "Union", "Cut", "Intersect", "Plane",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(sketch_bar))), [
-            "Line", "Rectangle", "Circle", "Arc", "Centreline", "Slot", "Path", "Pick", "Finish Sketch",
+            "Line", "Rectangle", "Circle", "Arc", "Centreline", "Slot", "Path", "Pick", "Finish Sketch", "Trim", "Centre Rectangle",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(relation_bar))), [
             "Horizontal", "Vertical", "Coincident", "Parallel", "Perpendicular", "Tangent", "Equal", "Fix",
-            "Dimension", "Sketch Fillet",
+            "Dimension", "Sketch Fillet", "Midpoint", "Sketch Ring", "Sketch Row", "Offset", "Sketch Mirror",
         ]);
         for (path, label) in [
             (ids!(combine_union), "Union"), (ids!(combine_cut), "Cut"),

@@ -119,8 +119,8 @@ fn five_vents_cut_through_a_wall_at_every_thickness_and_blind_depth_stays_two() 
         assert!((volume(&doc, &mut engine) - (3200. - 80.) * t).abs() < 1e-6);
     }
     let through = doc.to_json();
-    assert!(through.contains("\"version\": 21"));
-    assert!(Document::from_json(&through.replace(r#""version": 21"#, r#""version": 20"#)).is_err());
+    assert!(through.contains("\"version\": 22"));
+    assert!(Document::from_json(&through.replace(r#""version": 22"#, r#""version": 21"#)).is_err());
     let mut opened = Document::from_json(&through).unwrap();
     assert_eq!(opened.to_json(), through);
     assert!((volume(&opened, &mut engine) - 31200.).abs() < 1e-6);
@@ -344,4 +344,31 @@ fn a_rolled_back_cut_is_validated_against_the_body_after_a_failed_predecessor_is
     assert_eq!(after.omitted, [failed].into());
     assert_eq!(after.rows[&id].mesh.as_ref().unwrap().volume, volume);
     assert!((after.rows[&later].mesh.as_ref().unwrap().volume - (volume - 20. * PI)).abs() < 1e-4);
+}
+
+#[test]
+fn a_new_end_and_a_diameter_dimension_round_trip_together_at_the_newer_version() {
+    use solid_engine::{Constraint::Diameter, Plane};
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    let sk = doc.add_sketch_placed(Plane::Xy, [0., 10., 15.], [0.; 3]).unwrap();
+    doc.try_sketch_add(sk, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
+    let curve = doc.item(sk).unwrap().sketch().unwrap().curves[0].0;
+    doc.sketch_constrain(sk, Diameter(curve, 4.)).unwrap();
+    let (cut, _) = doc.extrude_on_body(CombineMode::Cut, stock, sk, -10.).unwrap();
+
+    let blind = doc.to_json();
+    assert!(blind.contains(r#""version": 21"#));
+    assert_eq!(Document::from_json(&blind).unwrap().to_json(), blind);
+    doc.set_extrusion_end(cut, ExtrusionEnd::ThroughAll, None).unwrap();
+    let both = doc.to_json();
+    assert!(both.contains(r#""version": 22"#));
+    let opened = Document::from_json(&both).unwrap();
+    assert_eq!(opened.to_json(), both);
+    let mut engine = MeshEngine::new();
+    let before = engine.build(&doc.solid_of(cut).unwrap()).unwrap();
+    let after = engine.build(&opened.solid_of(cut).unwrap()).unwrap();
+    assert!(before.exact && after.exact);
+    assert_eq!(before.volume, after.volume);
+    assert_eq!(format!("{:.3}", after.volume), format!("{:.3}", 24000. - 120. * PI));
 }

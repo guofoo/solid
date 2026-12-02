@@ -8,13 +8,14 @@ pub(super) fn curve_kind(curve: Curve) -> &'static str {
         Curve::Arc { .. } => "Arc",
     }
 }
-fn dimension_kind(c: Constraint) -> Option<&'static str> {
+pub(super) fn dimension_kind(c: Constraint) -> Option<&'static str> {
     use Constraint::*;
     Some(match c {
         Length(..) => "Length",
         Distance(..) => "Distance",
         DistanceToLine(..) => "Distance to line",
         Radius(..) => "Radius",
+        Diameter(..) => "Diameter",
         Angle(..) => "Angle",
         _ => return None,
     })

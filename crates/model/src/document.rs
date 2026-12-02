@@ -14,7 +14,7 @@ pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternKind};
-pub use sketch::{DrawRelation, LooseCurve, OutlineId, Sketch, SketchPoint};
+pub use sketch::{DrawRelation, LooseCurve, OutlineId, Sketch, SketchPoint, SketchRowDirection};
 pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 
 use crate::shape::{Shape, ShapeKind};
@@ -166,6 +166,7 @@ fn next_revision() -> u64 {
 }
 
 struct HistoryStep {
+    name: Option<String>,
     items: Vec<Item>,
     before: Vec<ItemId>,
     after: Vec<ItemId>,
@@ -908,11 +909,18 @@ impl Document {
     /// What the next Undo or Redo changes, including grouped edits and feature trees.
     pub fn undo_description(&self) -> Option<String> {
         let step = self.group_start.as_ref().filter(|_| self.group_changed()).or_else(|| self.undo.back())?;
-        describe_edit(&step.items, &self.items)
+        step.name.clone().or_else(|| describe_edit(&step.items, &self.items))
     }
 
     pub fn redo_description(&self) -> Option<String> {
-        describe_edit(&self.items, &self.redo.last()?.items)
+        let step = self.redo.last()?;
+        step.name.clone().or_else(|| describe_edit(&self.items, &step.items))
+    }
+
+    fn name_last_edit(&mut self, name: &str) {
+        if let Some(step) = self.group_start.as_mut().or_else(|| self.undo.back_mut()) {
+            step.name = Some(name.into());
+        }
     }
 
     /// Takes back the last step; false when there is none. A group still open is closed first.
@@ -988,7 +996,7 @@ impl Document {
     fn record(&mut self) {
         self.awaiting_selection = true;
         if self.group_start.is_none() {
-            let step = HistoryStep { items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
+            let step = HistoryStep { name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
             if self.groups == 0 { self.step(step); } else { self.group_start = Some(step); }
         }
     }

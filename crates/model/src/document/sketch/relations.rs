@@ -36,7 +36,7 @@ impl Sketch {
                     // Align a joined line with its neighbour by projecting its free end.
                     may_resize.insert(id);
                 }
-                Length(id, _) | Radius(id, _) => {
+                Length(id, _) | Diameter(id,_) | Radius(id, _) => {
                     may_resize.insert(id);
                 }
                 _ => {}

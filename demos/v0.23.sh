@@ -105,8 +105,8 @@ class Window:
     def save(self, path, end):
         self.press('Save')
         def saved(doc):
-            return doc['version'] == 21 and any(i.get('combine', {}).get('end') == end for i in doc['items'])
-        return wait(lambda: json.loads(path.read_text()), saved, f'{end} saved at version 21')
+            return doc['version'] == 22 and any(i.get('combine', {}).get('end') == end for i in doc['items'])
+        return wait(lambda: json.loads(path.read_text()), saved, f'{end} saved at version 22')
 
 @contextmanager
 def opened(path, label):

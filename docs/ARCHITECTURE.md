@@ -51,7 +51,7 @@ Version 20 stores multiple openings as a list; a single pick keeps the older rep
 **Stocked extrusions.** The model drafts a document edit on the command worker and commits
 that same edit after it builds. It uses History's `wrap_body` on the displayed stock, with
 the same failed-feature omissions as the view. The Cut or Union stores the End. The engine resolves the signed sweep from the stock bounds, a named plane
-or the first verified planar material boundary. Files with non-Blind ends use version 21.
+or the first verified planar material boundary. Files with non-Blind ends use version 22.
 
 **Vendored source.** `vendor/csg_brep` and `vendor/csg_brep_model` contain the kernel and modeling facade restored from Makepad revision `2b8b9e267` by the N-035 trial. The kernel carries its LICENSE, NOTICE and ATTRIBUTION.md. The first vendor commit preserves the trial’s facade compatibility repair. Only the engine depends on the facade. Both crates are excluded from workspace membership. Run their suites explicitly from the repository root with `CARGO_BUILD_JOBS=5 cargo test --release --offline -p makepad-csg-brep -p makepad-csg-brep-model -- --test-threads=1`.
 
@@ -124,7 +124,7 @@ distances in model coordinates. Density is an item property, and mass is density
 current measured volume. File version 18 covers a non-default density, a named mirror face,
 or a picked circular axis. Plane definitions and links require version 19.
 
-## Sketches (v0.3, reworked in v0.5 and v0.17)
+## Sketches (v0.3, v0.5, v0.17 and v0.25)
 
 - The model finds outlines in the endpoint graph of drawing lines and arcs (N-049). Each
   biconnected block that forms a simple cycle gives one oriented loop. A circle supplies
@@ -136,7 +136,12 @@ or a picked circular axis. Plane definitions and links require version 19.
   solver is the platform's `csg_cad::constrain` behind the engine's own types; the trial's cases
   are engine tests (N-023).
 - **A sketch in a document is always solved.** Every edit is solved on a copy and kept only if
-  it converges; otherwise nothing changes and the reason is given.
+  it converges; otherwise nothing changes and the reason is given. Each accepted pose owns a
+  lazily shared inspection for drawing and properties. Undo can reuse that same inspection.
+- Mirror, patterns and offsets add ordinary sketch geometry with solver relations. Generated
+  construction guides stay outside outline and Sweep discovery. A round offset uses a signed
+  difference of concentric radii. Trim parameterizes the finite curves, shares each cut point
+  with its neighbours and gives the longest surviving piece the original ID.
 - The engine turns a sketch's loops into a profile, and a profile into lines and fill triangles
   for the view (`sketch_mesh`) and into `Solid::Extrude` or `Solid::Revolve` for a feature.
 - The view maps and draws only: in sketch mode it faces the plane, reports the pointer as
