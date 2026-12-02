@@ -536,13 +536,17 @@ impl State {
         self.doc.begin_group();
     }
 
+    fn restore_drag_placements(&mut self) {
+        for start in self.drag.iter().flatten() {
+            self.doc.set_position(start.id, start.position);
+            self.doc.set_rotation(start.id, start.rotation);
+        }
+    }
+
     fn rotate_drag(&mut self, axis: usize, degrees: f64) {
         let Some(starts) = &self.drag else { return };
         if degrees % 360.0 == 0.0 {
-            for start in starts {
-                self.doc.set_position(start.id, start.position);
-                self.doc.set_rotation(start.id, start.rotation);
-            }
+            self.restore_drag_placements();
             return;
         }
         let turn = rotate::about_axis(axis, degrees);
@@ -2333,6 +2337,15 @@ impl AppMain for App {
             }
             if key.key_code == KeyCode::Escape && self.ui.solid_viewport(cx, ids!(viewport)).cancel_section_drag(cx) {
                 self.restore_section_drag(cx);
+                return;
+            }
+            if key.key_code == KeyCode::Escape &&
+                (self.ui.solid_viewport(cx, ids!(viewport)).cancel_transform_drag() || self.s.drag.is_some()) {
+                if self.s.drag.is_some() {
+                    self.s.restore_drag_placements();
+                    self.drag_end(cx);
+                }
+                self.status(cx, if self.s.tool == Tool::Rotate { "Rotate cancelled" } else { "Move cancelled" });
                 return;
             }
             if key.key_code == KeyCode::Escape && self.s.editor.as_ref().is_some_and(|e| e.drag.is_some()) {

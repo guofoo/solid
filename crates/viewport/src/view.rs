@@ -1679,6 +1679,22 @@ impl SolidViewportRef {
         true
     }
 
+    /// Consume a Move or Rotate gesture so later motion and release cannot commit it.
+    pub fn cancel_transform_drag(&self) -> bool {
+        let Some(mut inner) = self.borrow_mut() else { return false };
+        let state = &mut inner.state;
+        match state.drag {
+            Drag::MoveAxis { .. } | Drag::MovePlane { .. } | Drag::Rotate { .. } |
+            Drag::Pressed { handle: Some(Handle::Arrow(_) | Handle::Ring(_)), pan: false, .. } => {}
+            Drag::Pressed { body: Some(id), handle: None, pan: false, .. }
+                if !state.face_only_picking && state.tool == Tool::Move && state.selection.contains(&id) => {}
+            _ => return false,
+        }
+        state.drag = Drag::None;
+        state.pressed_part = None;
+        true
+    }
+
     pub fn end_press(&self, cx: &mut Cx) {
         if let Some(mut inner) = self.borrow_mut() { inner.end_press(cx); }
     }
