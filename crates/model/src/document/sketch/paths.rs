@@ -146,11 +146,19 @@ impl Sketch {
     }
 
     pub(in crate::document) fn rib_lines(&self, frame: solid_engine::SketchFrame) -> Result<SweepPath, String> {
+        self.path_from_chain(self.rib_chain()?, frame)
+    }
+
+    pub(in crate::document) fn rib_curve_order(&self) -> Option<Vec<(CurveId, bool)>> {
+        Some(self.rib_chain().ok()?.edges)
+    }
+
+    fn rib_chain(&self) -> Result<Chain, String> {
         let (mut chains, branched) = self.chains_where(|id| !self.is_construction(id));
         if branched || chains.len() != 1 {
             return Err("Rib needs one open, unbranched chain of sketch lines.".into());
         }
-        self.path_from_chain(chains.pop().unwrap(), frame)
+        Ok(chains.pop().unwrap())
     }
 
     fn path_from_chain(&self, chain: Chain, frame: solid_engine::SketchFrame) -> Result<SweepPath, String> {

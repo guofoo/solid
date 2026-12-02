@@ -880,3 +880,38 @@ fn add_shape_clears_the_exact_end_of_a_rotated_rib_and_its_pattern() {
         assert!((gap-20.).abs()<0.0005,"gap {gap}");
     }
 }
+
+#[test]
+fn a_rib_with_a_converted_construction_edge_rebuilds_on_its_face() {
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = bracket(&mut doc);
+    let (end, name) = face(&doc, &mut engine, stock, [3., 30., 40.], [0., 0., 1.]);
+    let support = engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let frame = support.resolve_sketch_plane(&name, &end.grid, end.plane).unwrap();
+    let edges = support.project_edges(&name, frame).unwrap();
+    let sketch = doc.add_sketch(frame.plane);
+    doc.attach_sketch(sketch, stock, name, end.grid, frame.plane, (frame.position, frame.rotation)).unwrap();
+    doc.sketch_add_path(sketch, [6., 36.], &[line([36., 6.])], &[]).unwrap();
+    // A separate hand-drawn construction line also stays outside the rib chain.
+    use solid_model::{LooseCurve, SketchPoint::At};
+    doc.sketch_add_curve(sketch, LooseCurve::Line { a: At([1., 1.]), b: At([2., 2.]) }).unwrap();
+    for converted in [false, true] {
+        if converted {
+            let guide = edges.iter().find(|e| e.boundary && matches!(e.curve, Some(solid_engine::ProjectedCurve::Line { .. }))).unwrap();
+            doc.convert_edges(sketch, std::slice::from_ref(guide), true).unwrap();
+        }
+        let candidate = doc.rib_candidate(stock, sketch, 6., false).unwrap();
+        let mesh = engine.build(&candidate).unwrap();
+        assert!(mesh.exact && (mesh.volume - 57_420.).abs() < 0.0005);
+    }
+    let kind = solid_model::Kind::Rib { source: stock, sketch, thickness: 6., flipped: false };
+    let rib = doc.commit_built_section(doc.revision(), &kind).unwrap();
+    for length in [80., 120.] {
+        doc.set_extrude(stock, length, true);
+        let reopened = Document::from_json(&doc.to_json()).unwrap();
+        let mesh = engine.build(&reopened.tagged_solid_of(rib).unwrap()).unwrap();
+        assert!(mesh.exact && (mesh.volume - (684. * length + 2700.)).abs() < 0.0005);
+        assert!(mesh.face_at([15., 15., length * 0.5 + 3.], [0., 0., 1.]).is_some());
+    }
+}

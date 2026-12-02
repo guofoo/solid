@@ -198,7 +198,7 @@ impl Sketch {
     }
 }
 impl Document {
-    pub(crate) fn part_recipe(&self, item: &Item) -> Option<std::sync::Arc<ReferenceSketch>> {
+    pub(crate) fn part_recipe(&self, item: &Item, rib_path: bool) -> Option<std::sync::Arc<ReferenceSketch>> {
         let sk = item.sketch()?;
         if sk.part_curves.is_empty() {
             return None;
@@ -236,7 +236,7 @@ impl Document {
             curves,
             dimensions,
             axis,
-            path: sk.path_curve_order(),
+            path: if rib_path { sk.rib_curve_order() } else { sk.path_curve_order() },
             outlines: sk.outlines.iter().map(|r| r.1.clone()).collect(),
         }))
     }
@@ -416,7 +416,7 @@ impl Document {
         } else {
             names[slot + 1] = Some(edge.name.clone());
         }
-        let recipe = self.part_recipe(&candidate).ok_or("Select a referenced curve.")?;
+        let recipe = self.part_recipe(&candidate, false).ok_or("Select a referenced curve.")?;
         let solved = recipe.evaluate_repick(catalogue, chosen).map_err(|e| e.message)?;
         recipe.profile(&solved).map_err(|e| e.message)?;
         let Kind::Sketch(sketch) = &mut candidate.kind else {

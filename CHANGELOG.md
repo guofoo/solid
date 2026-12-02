@@ -16,6 +16,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   under the strip is reported, even if only a circular rim clips its edge.
 - Two rib lines meeting the same flat wall can now enclose a gusset. Inside
   an opening, Flip rib side can fill the other part of the opening.
+- Convert can add a construction edge to a rib sketch. The rib still follows
+  its sketch when the supporting face moves or the document reopens.
 
 ## v0.30.1: the repairs for the first two reviews (2026-12-02)
 
