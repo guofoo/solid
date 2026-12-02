@@ -206,6 +206,10 @@ impl EndFaces {
         Self(vertices)
     }
 
+    pub fn reverse_endpoints(&self, points: &[crate::P3]) -> bool {
+        self.0.get(&Self::vertex(points[0])) > self.0.get(&Self::vertex(points[points.len()-1]))
+    }
+
     pub fn name(&self, incident: &[[u32;2]], points: &[crate::P3], closed: bool, faces: &HashMap<u32, PickName>) -> Option<PickName> {
         let mut name = Origins::edge(incident, faces)?;
         if !closed {

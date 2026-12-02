@@ -54,6 +54,7 @@ pub struct OnFace {
     pub id: u64,
     pub sketch: String,
     pub usage: SketchPlaneUse,
+    pub references: Option<Box<crate::ReferenceSketch>>,
 }
 
 /// Which input of a recipe receives the evaluated sketch frame.

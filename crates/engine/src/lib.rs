@@ -28,6 +28,8 @@ mod sweep;
 mod draft;
 mod placement;
 mod face_plane;
+mod part_reference;
+pub use part_reference::{ProjectedCurve, ProjectedEdge, ReferenceSketch, hold_external};
 pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
 mod sketch;
@@ -197,6 +199,9 @@ pub struct Mesh {
     pub(crate) item_frames: std::collections::HashMap<u64, (names::Axes, P3)>,
     pub face_names: Vec<Option<PickName>>,
     pub edge_names: Vec<Option<PickName>>,
+    pub sketch_edges: std::sync::Arc<Vec<ProjectedEdge>>,
+    pub sketch_geometry: Option<std::sync::Arc<SketchGeometry>>,
+    pub(crate) part_edges: Vec<(PickName, part_reference::SpatialCurve)>,
     pub(crate) straight_edges: Vec<Option<P3>>,
     // Named members of a selectable tangent chain crossing several supporting faces.
     pub(crate) edge_members: Vec<(usize, PickName, Vec<P3>)>,

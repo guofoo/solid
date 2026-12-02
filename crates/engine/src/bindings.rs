@@ -22,6 +22,8 @@ pub(crate) struct Bindings {
     sources: std::collections::HashMap<usize,(Arc<Solid>, Arc<Solid>)>,
     pub sketch_frame: Option<crate::SketchFrame>,
     pub placed_sketch: bool,
+    pub sketch_edges: Arc<Vec<crate::ProjectedEdge>>,
+    pub sketch_geometry: Option<Arc<crate::SketchGeometry>>,
     pub captured: Vec<Option<PickName>>,
     pub repaired_hole_entry: Option<(FacePick, bool)>,
     pub hole_command_input: Option<Arc<Mesh>>,
@@ -355,6 +357,7 @@ impl Bindings {
                         && h.plane
                             .is_some_and(|(grid, frame)| grid == on.grid && frame.plane == on.plane)
                 });
+                let mut support_mesh = None;
                 let frame = if let Some((_, frame)) = prior.and_then(|h| h.plane) {
                     frame
                 } else {
@@ -368,6 +371,7 @@ impl Bindings {
                             BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
                         })?)
                     };
+                    support_mesh = Some(mesh.clone());
                     mesh.sketch_plane_with_normal(&on.name, &on.grid, on.plane, normal)
                         .map_err(|e| BuildError::new(format!("{}: {}", on.sketch, e.message)))?
                 };
@@ -381,6 +385,32 @@ impl Bindings {
                         plane: Some((on.grid, frame)),
                     });
                 }
+                // Resolve driving geometry against the same exact input as the sketch plane.
+                let mut profile = None;
+                let mut axis_line = None;
+                if on.references.is_some() || matches!(on.usage, crate::SketchPlaneUse::Draw) {
+                    let labels = match support_mesh {
+                        Some(mesh)=>Some(mesh),
+                        None if on.references.is_some()=>build(&source,true)?,
+                        None=>build(&source,true).ok().flatten(),
+                    };
+                    if let Some(mesh) = labels.filter(|m| m.exact) {
+                        let edges = mesh.project_edges(&on.name, frame)?;
+                        if let Some(refs) = &on.references {
+                            let g = refs.evaluate(&edges).map_err(|e| BuildError::new(format!("{}: {}",on.sketch,e.message)))?;
+                            profile = Some(refs.profile(&g).map_err(|e|BuildError::new(format!("{}: {}",on.sketch,e.message)))?);
+                            if let Some(id)=refs.axis {
+                                axis_line=g.curves.iter().find(|(c,_)|*c==id).and_then(|(_,c)|c.ends()).and_then(|(a,b)| {
+                                    let [a,b]=[a,b].map(|id|g.points.iter().find(|(i,_)|*i==id).map(|p|p.1)); Some([a?,b?])
+                                });
+                            }
+                            if matches!(on.usage,crate::SketchPlaneUse::Draw) { self.sketch_geometry=Some(Arc::new(g)); }
+                        }
+                        if matches!(on.usage,crate::SketchPlaneUse::Draw) {self.sketch_edges=Arc::new(edges);}
+                    } else if on.references.is_some() {
+                        return Err(BuildError::new(format!("{}: part references need an exact support body.",on.sketch)));
+                    }
+                }
                 let (position, rotation) =
                     crate::compose_placements(on.source_placement, (frame.position, frame.rotation));
                 let frame = crate::SketchFrame {
@@ -390,17 +420,32 @@ impl Bindings {
                 };
                 self.placed_sketch = true;
                 *s = match std::mem::take(&mut on.usage) {
-                    crate::SketchPlaneUse::Place(feature) => Solid::Placed {
+                    crate::SketchPlaneUse::Place(mut feature) => {
+                        if let Some(profile)=profile {
+                            match feature.as_mut() {
+                                Solid::Extrude{profile:p,..}|Solid::DraftedExtrude{profile:p,..}|Solid::Revolve{profile:p,..}=>*p=profile,
+                                Solid::RevolveAbout{profile:p,axis,..}=>{*p=profile; if let Some(line)=axis_line {*axis=line} }
+                                _=>return Err(BuildError::new("This feature cannot use the referenced sketch."))
+                            }
+                        }
+                        Solid::Placed {
                         solid: feature,
                         position,
                         rotation,
-                    },
+                    }},
                     crate::SketchPlaneUse::Draw => {
                         self.sketch_frame = Some(frame);
                         source.as_ref().clone()
                     }
                     crate::SketchPlaneUse::Section { index, mut feature } => {
                         self.prepare(&mut feature, hints, build)?;
+                        if let Some(profile)=profile {
+                            match feature.as_mut() {
+                                Solid::Loft{sections}=>if let Some(s)=sections.get_mut(index){s.profile=profile},
+                                Solid::Sweep{profile:p,..} if index==0=>p.profile=profile,
+                                _=>return Err(BuildError::new("A referenced sweep path is not supported."))
+                            }
+                        }
                         let slot = match feature.as_mut() {
                             Solid::Loft { sections } => sections.get_mut(index).map(|s| &mut s.frame),
                             Solid::Sweep { profile, .. } if index == 0 => Some(&mut profile.frame),

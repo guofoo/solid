@@ -197,6 +197,8 @@ impl MeshEngine {
         }
         if let Some(entry) = bindings.repaired_hole_entry { mesh.repaired_hole_entry = Some(entry); }
         mesh.sketch_frame = bindings.sketch_frame;
+        mesh.sketch_edges = bindings.sketch_edges;
+        mesh.sketch_geometry = bindings.sketch_geometry;
         mesh.captured = bindings.captured;
         mesh.hole_command_input = bindings.hole_command_input;
         mesh.resolved = bindings.hints;

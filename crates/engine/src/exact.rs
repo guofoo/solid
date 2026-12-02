@@ -156,6 +156,20 @@ impl Exact {
             return Err(BuildError::new("An exact face has no triangles."));
         }
         let ends=names::EndFaces::new(&properties.edges,&named_faces);
+        if !named_faces.is_empty() {
+            for edge in &properties.edges {
+                if edge.smooth || edge.faces.len() != 2 || edge.points.len() < 2 { continue; }
+                let pair = [[edge.faces[0],edge.faces[1]]];
+                let closed = edge.points.first() == edge.points.last() || {
+                    let d = crate::display::sub(edge.points[0],edge.points[edge.points.len()-1]);
+                    crate::display::dot(d,d) < 1e-18
+                };
+                if let Some(name) = ends.name(&pair,&edge.points,closed,&named_faces) {
+                    let curve=crate::part_reference::SpatialCurve::from_entity(edge,ends.reverse_endpoints(&edge.points));
+                    mesh.part_edges.push((name,curve));
+                }
+            }
+        }
         for chain in chains::chains(&properties.edges, stop)? {
             let id = mesh.edge_info.len() as u32;
             for ends in chain.points.windows(2) {
