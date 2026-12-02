@@ -36,7 +36,7 @@ impl State {
             match *pick {
                 Pick::Curve(id) => curves.push(id),
                 Pick::Point(id) => points.push(id),
-                Pick::Label(_) => return tool.hint().into(),
+                Pick::Label(_) | Pick::Datum(_) => return tool.hint().into(),
             }
         }
         if curves.is_empty() {

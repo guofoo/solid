@@ -169,7 +169,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = HOLES_AND_RIBS_SINCE;
+pub(crate) const VERSION: u64 = HABITS_SINCE;
+const HABITS_SINCE: u64 = 26;
 const HOLES_AND_RIBS_SINCE: u64 = 25;
 const IMPORT_SINCE: u64 = 24;
 const EXTRUSION_END_SINCE: u64 = 22;
@@ -210,7 +211,14 @@ impl Document {
         });
         let special = self.items().iter().any(|i| matches!(i.kind, Kind::Rib { .. })
             || matches!(i.kind, Kind::Hole { spec, .. } if spec.kind() != crate::HoleKind::Simple));
-        let version = if special { HOLES_AND_RIBS_SINCE }
+        let repeats_rib = self.items().iter().any(|i| match i.kind {
+            Kind::Pattern { source, whole_body: false, .. } | Kind::Mirror { source, whole_body: false, .. } =>
+                self.item(source).is_some_and(|seed| matches!(seed.kind, Kind::Rib { .. })),
+            _ => false,
+        });
+        let datums = self.sketches().filter_map(Item::sketch).any(|s| s.datum_ids().iter().any(Option::is_some));
+        let version = if datums || repeats_rib { HABITS_SINCE }
+            else if special { HOLES_AND_RIBS_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Imported(_))) { IMPORT_SINCE }
             else if part_references { sketch::PART_REFERENCES_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind)) { EXTRUSION_END_SINCE }

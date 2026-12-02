@@ -549,7 +549,7 @@ pub(super) fn lower(
             };
             node(graph, Op::Shell { thickness, open: openings }, &[source])
         }
-        Solid::Rib { solid: ref body, ref path, thickness, flipped } => {
+        Solid::Rib { solid: ref body, ref path, thickness, flipped, include_stock } => {
             let stock = child(graph, body)?;
             let steps = g::eval::brep_steps(graph, stock);
             let mesh = worker.mesh_diagnostic(steps.clone(), CHORD, Some(stop))?;
@@ -558,7 +558,7 @@ pub(super) fn lower(
                 faces.iter().filter(|f| f.normal.is_some()).map(|f| f.id).collect());
             let tool = crate::rib::tool(&mesh, path, thickness, flipped, planar.as_ref())?;
             let prism = child(graph, &tool)?;
-            node(graph, Op::Boolean {mode:g::BoolMode::Union}, &[stock, prism])
+            if include_stock { node(graph, Op::Boolean {mode:g::BoolMode::Union}, &[stock, prism]) } else { Ok(prism) }
         }
         Solid::Hole { solid: ref body, shape, diameter, depth, .. }
         | Solid::Holes { solid: ref body, shape, diameter, depth, .. } if valid(diameter) && diameter / 2. >= CHORD && depth.is_none_or(valid) => {

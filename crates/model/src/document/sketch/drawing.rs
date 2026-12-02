@@ -55,7 +55,7 @@ impl Sketch {
         for &rel in relations {
             let c = match rel {
                 DrawRelation::Shared(i, point) => {
-                    if u64::from(point) >= first_new_point || corners.get(i) != Some(&point) {
+                    if u64::from(point) >= first_new_point || corners.get(i) != Some(&point) || self.is_datum_point(point) {
                         return Err("Shared needs an existing outline corner or loose endpoint.".into());
                     }
                     continue;
@@ -123,6 +123,8 @@ impl Document {
         self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| {
             let first = ids[0];
             let mut point = |p| match p {
+                SketchPoint::Existing(id) if s.is_datum_point(id) =>
+                    Err("Sketch datums cannot be curve endpoints.".into()),
                 SketchPoint::At(pos) => {
                     solid_engine::check_coordinate(pos)?;
                     s.add_point(pos, ids)
@@ -166,10 +168,12 @@ impl Document {
         }
         self.edit_sketch(sketch, None, |s, _| {
             for &curve in curves {
+                if s.datum_axis(curve).is_some() { return Err("Sketch axes cannot be removed.".into()); }
                 if s.curve(curve).is_none() { return Err(format!("Missing curve {curve}.")); }
             }
             for &id in labels {
                 let index = s.constraints.iter().position(|(key, _)| *key == id).ok_or("Missing constraint.")?;
+                if s.datum_fix(s.constraints[index].1) { return Err("Sketch datums are fixed.".into()); }
                 s.constraints.remove(index);
             }
             for &outline in outlines { s.remove_outline(outline)?; }
