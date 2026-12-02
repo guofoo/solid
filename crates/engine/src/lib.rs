@@ -162,6 +162,13 @@ pub struct FaceInfo {
     pub normal: Option<P3>,
 }
 
+/// Cutter entries actually applied by the outermost hole pattern.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct BuiltHoleRow {
+    pub entries: usize,
+    pub all_coincide: bool,
+}
+
 /// A body ready to draw: f32, indexed triangles, per-vertex unit normals (vertices are split along
 /// creases so flat faces shade flat and round faces shade smooth).
 #[derive(Clone, Debug)]
@@ -178,6 +185,7 @@ pub struct Mesh {
     pub(crate) hole_command_input: Option<std::sync::Arc<Mesh>>,
     /// Validated kernel bounds in model coordinates, before display rounding.
     pub exact_bounds: Option<[P3; 2]>,
+    pub hole_row: Option<BuiltHoleRow>,
     // STL checks rounding against the unrounded tessellation of an exact body.
     pub(crate) tessellated_volume: Option<f64>,
     // Apply STL placement before narrowing tessellation coordinates to f32.

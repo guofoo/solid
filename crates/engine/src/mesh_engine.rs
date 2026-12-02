@@ -23,6 +23,12 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
     csg::eval::transform_matrix(position, rotation, [1.0; 3])
 }
 
+#[derive(Default)]
+struct BuildPicks {
+    shells: Vec<PickKey>,
+    hole_row: Option<crate::BuiltHoleRow>,
+}
+
 type PickKey = ([u64; 3], [u64; 3]);
 
 /// Backend on makepad-csg-graph (triangle meshes).
@@ -32,7 +38,7 @@ pub struct MeshEngine {
     retired_wait: Option<Arc<std::sync::atomic::AtomicBool>>,
     evaluator: csg::Evaluator,
     /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
-    meshes: HashMap<(csg::Key, Vec<PickKey>), (Arc<Mesh>, u64)>,
+    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>), (Arc<Mesh>, u64)>,
     /// Every graph node this batch asked for: the evaluator keeps their triangles for the next one.
     asked: HashSet<csg::Key>,
     batch: u64,
@@ -83,10 +89,11 @@ impl MeshEngine {
     fn build_preview(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         let built = guarded(|| {
             let mut graph = csg::Graph::new();
-            let mut picks = Vec::new();
+            let mut picks = BuildPicks::default();
             let root = lower(&mut graph, solid, self, stop, &mut picks)?;
             self.asked.extend(graph.nodes.iter().map(|node| node.key));
-            let key = (graph.node(root).key, picks);
+            let row = picks.hole_row.filter(|_| solid.is_hole_row());
+            let key = (graph.node(root).key, picks.shells, row);
             if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
                 *asked = self.batch;
                 return Ok(mesh.clone());
@@ -100,7 +107,9 @@ impl MeshEngine {
                 .transpose()
                 .map_err(|e| build_error(&graph, e))?;
             if stop() { return Err(BuildError::new("Build cancelled.")); }
-            let mesh = Arc::new(display_mesh_with_box(&triangles, native_box.as_deref())?);
+            let mut mesh = display_mesh_with_box(&triangles, native_box.as_deref())?;
+            mesh.hole_row = row;
+            let mesh = Arc::new(mesh);
             self.meshes.insert(key, (mesh.clone(), self.batch));
             Ok(mesh)
         });
@@ -320,7 +329,7 @@ fn lower(
     solid: &Solid,
     engine: &mut MeshEngine,
     stop: &dyn Fn() -> bool,
-    picks: &mut Vec<PickKey>,
+    picks: &mut BuildPicks,
 ) -> Result<csg::NodeId, BuildError> {
     if stop() { return Err(BuildError::new("Build cancelled.")); }
     let op = match solid {
@@ -436,10 +445,12 @@ fn lower(
             let shift = if let Solid::Holes { seed, .. } = solid {
                 Some(crate::finish::seed_shift(&input, *seed)?)
             } else { None };
+            let mut locations = crate::finish::DrillLocations::default();
             let mut cutters = Vec::with_capacity(entries.len());
             for (index, &at) in entries.iter().enumerate() {
                 check_cancelled(stop)?;
                 let (start, n, clearance) = crate::finish::drill_entry(&input, at, shift, index, radius)?;
+                locations.record(start, n);
                 let cylinder = push(graph, csg::Op::Cylinder {
                     radius, top_radius: radius, height: length + clearance, segments: ROUND_SEGMENTS,
                 })?;
@@ -448,6 +459,7 @@ fn lower(
                 let cutter = push(graph, csg::Op::Transform { source: cylinder, at, rotate, scale: [1.; 3] })?;
                 cutters.push(cutter);
             }
+            picks.hole_row = Some(locations.row(entries.len()));
             csg::Op::Boolean { mode: csg::BoolMode::Difference, a: source, b: cutters }
         }
         Solid::Shell { solid, thickness, open } => {
@@ -463,7 +475,7 @@ fn lower(
                 push(graph, csg::Op::Shell { source, thickness: *thickness, open: csg::Open::Closed, cell: None })?
             };
             let pick = open.map(|p| (p.point.map(f64::to_bits), p.normal.map(f64::to_bits)));
-            picks.extend(pick);
+            picks.shells.extend(pick);
             let key = (graph.node(shell).key, pick);
             let mesh = if let Some((mesh, last)) = engine.shells.get_mut(&key) {
                 *last = engine.batch;

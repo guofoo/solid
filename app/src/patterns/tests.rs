@@ -938,3 +938,27 @@ fn building_a_clean_row_cannot_change_the_bytes_that_save_will_write() {
     assert!(!s.doc.is_modified());
     assert_eq!(s.doc.to_json(), before);
 }
+
+#[test]
+fn a_circular_hole_notice_follows_the_resolved_bores_in_both_directions() {
+    for (plate_x, click_x, bores) in [(6., 0., 6.), (0., 6., 1.)] {
+        let mut s = State::default();
+        s.doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/coincident-label.solid")).unwrap();
+        let hole = s.doc.roots()[0].id;
+        let plate = s.doc.inputs_of(hole)[0].id;
+        s.doc.set_position(plate, [plate_x, 0., 0.]);
+        let mut at = match s.doc.item(hole).unwrap().kind { Kind::Hole { at, .. } => at, _ => unreachable!() };
+        at.point[0] = click_x;
+        s.doc.set_hole_pick(hole, at);
+        s.selection = vec![hole];
+        let mut engine = MeshEngine::new();
+        let job = s.pattern_job(PatternTool::Circular).unwrap();
+        let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job)) else { panic!() };
+        let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next)) else { panic!() };
+        let row = s.selection[0];
+        let expected = 24000. - bores * std::f64::consts::PI * 2.5_f64.powi(2) * 10.;
+        assert!((s.bodies[&row].mesh.volume - expected).abs() < 0.001);
+        assert_eq!(message.contains("All copies coincide"), bores == 1., "{message}");
+        assert_eq!(message.contains("repeated 5 times"), bores == 6., "{message}");
+    }
+}

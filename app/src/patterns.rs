@@ -56,17 +56,6 @@ impl Creation {
                     else { (width / 6.).round().max(1.) };
                 Self::Linear { spacing }
             }
-            PatternTool::Circular if matches!(item.kind, Kind::Hole { .. }) => {
-                let Kind::Hole { at, .. } = item.kind else { unreachable!() };
-                let m = solid_engine::placement_matrix(item.position, item.rotation);
-                let magnitude = at.point.iter().chain(&item.position).map(|p| p.abs()).fold(1., f64::max);
-                let axis_length = at.normal.iter().map(|v| v * v).sum::<f64>().sqrt();
-                Self::Circular { on_axis: [0, 2].into_iter().all(|i| {
-                    let turn = |v: [f64; 3]| (0..3).map(|k| m[i][k] * v[k]).sum::<f64>();
-                    (turn(at.point) + item.position[i]).abs() <= 32. * f64::EPSILON * magnitude
-                        && turn(at.normal).abs() <= 32. * f64::EPSILON * axis_length
-                }) }
-            }
             PatternTool::Circular => Self::Circular {
                 on_axis: [0, 2].into_iter().all(|i| {
                     let middle = (min[i] + max[i]) * 0.5 + item.position[i];
@@ -268,9 +257,11 @@ impl State {
                     if let Err(error) = result { return Some(Progress::Status(error.message)); }
                 }
                 let repeatable = item.kind.repeatable();
+                let single_hole = matches!(item.kind, Kind::Hole { .. });
                 let source = item.name.clone();
+                let drilled = result.as_ref().ok().and_then(|mesh| mesh.hole_row);
                 let coincidence = match (&creation, &item.kind) {
-                    (Creation::Circular { on_axis: true }, Kind::Hole { .. }) =>
+                    (Creation::Circular { .. }, Kind::Hole { .. }) if drilled.is_some_and(|row| row.all_coincide) =>
                         Some(format!("All copies coincide with {source} on the pattern axis")),
                     _ => fallback.as_ref().zip(result.as_ref().ok()).and_then(|(seed, row)|
                         material_notice(&self.doc, item, seed.volume, row.volume)).map(str::to_owned),
@@ -297,10 +288,12 @@ impl State {
                         };
                         message = format!("{}: {notice}. {hint}", feature.name);
                     } else {
-                        let repeats = match creation {
-                            Creation::Linear { .. } => format!("{} times", LINEAR_COUNT - 1),
-                            Creation::Circular { .. } => format!("{} times", CIRCULAR_COUNT - 1),
-                            Creation::Mirror { .. } => "once".into(),
+                        let repeats = match &feature.kind {
+                            Kind::Pattern { pattern, .. } => {
+                                let count = drilled.filter(|_| single_hole).map_or(pattern.count() as usize, |row| row.entries);
+                                format!("{} times", count - 1)
+                            }
+                            _ => "once".into(),
                         };
                         message = format!("{}: {source} repeated {repeats}. Tick Whole body to copy the part", feature.name);
                     }
