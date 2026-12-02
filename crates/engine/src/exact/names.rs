@@ -75,6 +75,7 @@ impl Origins {
                 "side"
             }
             Role::Named(face) => face.name(),
+            Role::Side(_) if self.holes.contains(&tag.item) => "wall",
             Role::Side(i) => {
                 let (id, label) = tag.curves.get(*i as usize)?;
                 curve = Some(*id);

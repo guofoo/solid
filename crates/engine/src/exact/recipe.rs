@@ -55,6 +55,30 @@ fn cut_tools(graph: &mut Graph, stock: NodeId, tools: &[NodeId]) -> Result<NodeI
     node(graph, Op::Boolean {mode: g::BoolMode::Difference}, &[stock, group])
 }
 
+// Disjoint parallel cutters of equal length are one extrusion of circles.
+// Non-coplanar, intersecting and differently directed drills keep their own tools.
+fn parallel_drills(graph: &mut Graph, drills: &[(P3, P3, f64)], radius: f64) -> Result<Option<NodeId>, BuildError> {
+    if drills.len() < 2 { return Ok(None); }
+    let (origin, normal, height) = drills[0];
+    let rotation = align_y(normal);
+    let matrix = crate::placement_matrix([0.;3], rotation);
+    let u = matrix.map(|row| row[0]);
+    let v = matrix.map(|row| -row[2]);
+    let mut circles = Vec::new();
+    for (i, &(point, n, h)) in drills.iter().enumerate() {
+        let delta = crate::display::sub(point, origin);
+        if n != normal || h != height || crate::display::dot(delta, n).abs() > 1e-9 ||
+            drills[..i].iter().any(|&(p, _, _)| {
+                let d = crate::display::sub(p, point);
+                crate::display::dot(d, d) <= (2.*radius + CHORD).powi(2)
+            }) { return Ok(None); }
+        let center = [crate::display::dot(delta,u), crate::display::dot(delta,v)];
+        circles.push(crate::Outline::Circle {center,radius}.shape()?);
+    }
+    let cluster = node(graph, Op::Extrude {sketch:g::Sketch::new(circles), plane:g::Plane::Xz, height, both:true}, &[])?;
+    placed(graph, cluster, origin, rotation, [1.;3]).map(Some)
+}
+
 fn unsupported() -> BuildError {
     BuildError::new("This recipe requires the mesh backend.")
 }
@@ -491,14 +515,20 @@ pub(super) fn lower(
             let bounds = mesh.bounding_box();
             let length = depth.unwrap_or_else(|| (bounds.max - bounds.min).length() + 2.);
             let radius = diameter / 2.;
-            let mut cutters = Vec::new();
+            let mut drills = Vec::new();
             for (index, &at) in entries.iter().enumerate() {
                 check_cancelled(stop)?;
                 let (start, n, clearance) = crate::finish::drill_entry(&mesh, at, shift, index, radius)?;
-                let cutter = node(graph, Op::Cylinder { radius, top_radius: radius, height: length + clearance }, &[])?;
                 let center = std::array::from_fn(|i| start[i] + n[i] * (clearance - length) / 2.);
-                let tool = placed(graph, cutter, center, align_y(n), [1.; 3])?;
-                cutters.push(tool);
+                drills.push((center, n, length + clearance));
+            }
+            if let Some(tool) = parallel_drills(graph, &drills, radius)? {
+                return node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[source, tool]);
+            }
+            let mut cutters = Vec::new();
+            for (center, n, height) in drills {
+                let cutter = node(graph, Op::Cylinder { radius, top_radius: radius, height }, &[])?;
+                cutters.push(placed(graph, cutter, center, align_y(n), [1.; 3])?);
             }
             cut_tools(graph, source, &cutters)
         }
