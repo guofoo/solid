@@ -147,7 +147,7 @@ A finished plate can have a different end without picking its fillet and hole ag
 - If the supporting face disappears, the sketch names it and its feature waits. Select the
   sketch in the tree, click a replacement flat face, then **Use Pick**. The same command
   attaches a fixed sketch from an older file. Only documents with attached sketches use
-  file version 19.
+  file version 16.
 - **Known problems.** A triangle-built body or a face without a lasting name can only start
   a fixed-plane sketch. With a changed composite support, the previous picture can remain
   until exact geometry supplies its plane. With exact evaluation disabled, a saved sketch
