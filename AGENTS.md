@@ -104,6 +104,15 @@ batch: there are still no stage gates, no requirements trace and no gate nights 
 - Drive the app through Makepad's remote control (`--remote`) to script a demo and grab a frame.
 - Use log output for debugging. Do not attach a debugger.
 - Judge anything visual on the real GPU backend, not the headless one.
+- A test or a demo script waits for something it can observe, up to the number of seconds in
+  `tools/gate/hang-seconds`, and names what it was waiting for if that runs out. It never
+  depends on the clock: no sleep used as a wait, no shorter deadline, no assertion on elapsed
+  time. Speed is measured in CPU time or in counts (decision N-078).
+- A check that a body is exact uses the display worker's final answer: a busy machine runs
+  builds on its efficiency cores, where an exact build can take longer than its first allowance.
+- Anything a test shares with the rest of the machine (a lock, a data folder, a socket, a
+  fixed name under the temporary directory) is private to that test: `SOLID_DATA_DIR` and
+  `SOLID_LOCK_DIR` for an app a test starts.
 
 ## Commands
 
