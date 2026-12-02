@@ -177,7 +177,7 @@ pub(super) fn outer_face(mesh: &TriMesh, p: P3, n: P3) -> Result<(usize, FacePic
     });
     // The f32 display hit may be just off the plane. Use the actual triangle's
     // supporting plane for the cut after the outermost and containment checks.
-    face.ok_or_else(|| BuildError::new(format!("There is no flat outer face at the picked point {p:?} mm.")))
+    face.ok_or_else(|| BuildError::new("There is no flat outer face at the picked point. Pick a flat outer face to open."))
 }
 
 pub(super) fn open_shell(g: &mut Graph, source: NodeId, t: f64, n: P3) -> Result<NodeId, BuildError> {

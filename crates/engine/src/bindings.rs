@@ -206,12 +206,6 @@ impl Mesh {
             .normal
             .ok_or_else(|| BuildError::new("The named face is no longer flat."))?;
         let p = self.project_named_entry(i, name, at).ok_or_else(|| BuildError::new("The named face is no longer flat."))?.point;
-        if opening {
-            return Ok(FacePick {
-                point: f.middle,
-                normal: n,
-            });
-        }
         let inside = self
             .indices
             .chunks_exact(3)
@@ -222,6 +216,19 @@ impl Mesh {
                 let d = sub(makepad_csg_brep_model::query::on_triangle(p, a, b, c), p);
                 dot(d, d) <= 1e-10
             });
+        if opening && !inside {
+            // A shell opens a whole face. If an edit removes the original hit,
+            // use the interior of a large facet away from the trimmed rim.
+            let tri = self.indices.chunks_exact(3).zip(&self.face_of)
+                .filter(|(_, id)| **id as usize == i)
+                .map(|(t, _)| {
+                    let [a,b,c] = [0,1,2].map(|j| self.source_positions[t[j] as usize]);
+                    let cross = crate::display::cross(sub(b,a), sub(c,a));
+                    (dot(cross,cross), std::array::from_fn(|j| (a[j]+b[j]+c[j])/3.))
+                }).max_by(|a,b| a.0.total_cmp(&b.0));
+            return tri.map(|(_,point)| FacePick { point, normal:n })
+                .ok_or_else(|| BuildError::new("Pick a flat outer face to open."));
+        }
         if !inside {
             return Err(BuildError::new("The hole entry is outside its named face."));
         }

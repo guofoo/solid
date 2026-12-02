@@ -726,3 +726,29 @@ fn either_piece_of_a_split_face_can_be_picked_again_and_saved_individually() {
         assert_eq!(mesh.named_face_index(name).unwrap(),i);
     }
 }
+
+#[test]
+fn each_shell_opening_keeps_its_hit_inside_the_named_face_as_the_box_grows() {
+    use solid_engine::FacePick;
+    let mut engine = MeshEngine::new();
+    let block = |size| Solid::Box { size }.tagged(NodeTag::new(1, "Stock"));
+    let old = engine.build(&block([20.,12.,16.])).unwrap();
+    for axis in 0..3 {
+        for sign in [-1.,1.] {
+            let mut pick = FacePick { point: [1.,2.,3.], normal: [0.;3] };
+            pick.normal[axis] = sign;
+            pick.point[axis] = sign * [10.,6.,8.][axis];
+            let face = old.face_at(pick.point,pick.normal).unwrap();
+            let name = old.face_name(face as usize).unwrap();
+            for size in [[40.,12.,16.],[20.,24.,16.],[20.,12.,32.]] {
+                let mesh = engine.build(&block(size)).unwrap();
+                let hit = mesh.named_face_pick(name,pick,true).unwrap();
+                let mut expected = pick.point;
+                expected[axis] = sign * size[axis]/2.;
+                assert!(hit.point.iter().zip(expected).all(|(a,b)|(a-b).abs()<1e-8), "{hit:?} should open at {expected:?}");
+                let shell = Solid::Shell { solid: block(size).into(), thickness: 1., open: Some(hit) };
+                assert!(engine.build(&shell).unwrap().exact);
+            }
+        }
+    }
+}
