@@ -223,3 +223,27 @@ fn repeated_recesses_keep_their_surface_role_and_their_copy() {
         }
     }
 }
+
+#[test]
+fn radial_drills_on_a_cylinder_always_identify_the_curved_entry() {
+    let mut engine = MeshEngine::new();
+    let reason = "a hole on a curved face needs a flat entry for an exact cut";
+    for (shape, drill) in [
+        (HoleShape::Counterbore { diameter: 8.,depth: 3. },4.),
+        (HoleShape::Countersink { diameter: 8.,angle: 90. },4.),
+        (HoleShape::Straight,4.), (HoleShape::Straight,3.3), // M4 tap drill
+    ] {
+        for degrees in [23_f64, 0., -37.] {
+            let (s,c)=degrees.to_radians().sin_cos();
+            let pick=FacePick { point:[20.*c,0.,20.*s],normal:[c,0.,s] };
+            let stock=Box::new(Solid::Cylinder{radius:20.,top_radius:20.,height:40.});
+            let single=Solid::Hole { solid:stock.clone(),shape,diameter:drill,depth:Some(7.),at:pick };
+            let row=Solid::Holes {solid:stock,shape,diameter:drill,depth:None,seed:pick,picks:vec![pick]};
+            for recipe in [single,row] {
+                let mesh=engine.build(&recipe).unwrap();
+                assert!(!mesh.exact, "{degrees} degrees: {} (true radial counterbore: 50069.472528)",mesh.volume);
+                assert_eq!(mesh.approximation_reason(),Some(reason));
+            }
+        }
+    }
+}

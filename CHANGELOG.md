@@ -2,6 +2,34 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
+
+### Holes on curved faces
+
+- A saved hole on a curved wall could show a different exact volume after
+  turning the drill around a cylinder. Exact holes now start on a bounded
+  flat face of the stock. A curved entry shows an approximate result and
+  explains why, for simple holes, tap drills, counterbores and countersinks.
+
+### Ribs and nearby parts
+
+- Adding a box beside a rotated rib could put it inside the gusset. New
+  shapes now clear the built extent of the rib, including after a pattern,
+  mirror or union. Parts whose dimensions already give their bounds still
+  allow Add as soon as the file opens.
+- A rib could bridge a notch between the middle of the wall and its end.
+  Rib now checks the entire strip of contact with the stock. An opening
+  under the strip is reported, even if only a circular rim clips its edge.
+- Two rib lines meeting the same flat wall can now enclose a gusset. Inside
+  an opening, Flip rib side can fill the other part of the opening.
+- Convert can add a construction edge to a rib sketch. The rib still follows
+  its sketch when the supporting face moves or the document reopens.
+- A sketch can attach to the sloping side of a rib and follow the line that
+  made it. Exposed sides along the stock wall also keep their names when the
+  bracket changes size and the file reopens.
+- A slope picked on a patterned or mirrored rib remembers its particular copy.
+  Removing that repeat and making a new one leaves the old pick available for repair.
+
 ## v0.30.3: the repairs for the second reviews (2026-12-02)
 
 This release includes the repairs from `fixshell`, `fixworkers` and `fixsketch`.

@@ -94,9 +94,21 @@ impl HoleShape {
         seed: Option<FacePick>,
         stop: &dyn Fn() -> bool,
     ) -> Result<Cutters, BuildError> {
-        let shift = seed.map(|s| crate::finish::seed_shift(mesh, s)).transpose()?;
         let bounds = mesh.bounding_box();
-        let length = depth.unwrap_or_else(|| (bounds.max - bounds.min).length() + 2.);
+        self.cutters_at(diameter, depth, entries, seed, (bounds.max - bounds.min).length(),
+            |point, normal| crate::finish::hole_start(mesh, point, normal), stop)
+    }
+
+    pub(crate) fn cutters_at(
+        self, diameter: f64, depth: Option<f64>, entries: &[FacePick], seed: Option<FacePick>,
+        span: f64, mut surface_at: impl FnMut(P3, P3) -> Result<FacePick, BuildError>, stop: &dyn Fn() -> bool,
+    ) -> Result<Cutters, BuildError> {
+        use crate::display::{dot, sub};
+        let shift = seed.map(|s| {
+            let n = crate::finish::normal(s)?;
+            Ok::<_, BuildError>(dot(sub(surface_at(s.point, n)?.point, s.point), n))
+        }).transpose()?;
+        let length = depth.unwrap_or(span + 2.);
         let radius = diameter / 2.;
         let recess = self.recess(diameter, depth)?;
         let mut locations = crate::finish::DrillLocations::default();
@@ -104,7 +116,7 @@ impl HoleShape {
         let mut heads = Vec::new();
         for (index, &at) in entries.iter().enumerate() {
             crate::mesh_engine::check_cancelled(stop)?;
-            let (start, normal, clearance) = crate::finish::drill_entry(mesh, at, shift, index, radius)?;
+            let (start, normal, clearance) = crate::finish::drill_entry(&mut surface_at, at, shift, index, radius)?;
             locations.record(start, normal);
             let cutter = |bottom, top, length, extension| RoundCutter {
                 bottom,

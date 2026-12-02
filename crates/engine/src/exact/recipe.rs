@@ -579,11 +579,18 @@ pub(super) fn lower(
             let stock = child(graph, body)?;
             let steps = g::eval::brep_steps(graph, stock);
             let mesh = worker.mesh_diagnostic(steps.clone(), CHORD, Some(stop))?;
-            let (_, faces) = worker.entities_cancellable(steps, Some(stop))?;
+            let (edges, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
             let planar = faces.iter().any(|f| f.normal.is_none()).then(||
                 faces.iter().filter(|f| f.normal.is_some()).map(|f| f.id).collect());
             let tool = crate::rib::tool(&mesh, path, thickness, flipped, planar.as_ref())?;
-            let prism = child(graph, &tool)?;
+            if edges.iter().any(|edge| edge.kind != "line") {
+                super::rib_contact::verify(worker, steps, tool.contacts, stop)?;
+            }
+            let first = graph.len();
+            let prism = child(graph, &tool.solid)?;
+            if owner.is_some() {
+                origins.name_rib_sides(graph, first, tool.sides, &faces);
+            }
             if include_stock { node(graph, Op::Boolean {mode:g::BoolMode::Union}, &[stock, prism]) } else { Ok(prism) }
         }
         Solid::Hole { solid: ref body, shape, diameter, depth, .. }
@@ -595,8 +602,7 @@ pub(super) fn lower(
                 _ => return Err(unsupported()),
             };
             let source = child(graph, body)?;
-            let mesh = worker.mesh_diagnostic(g::eval::brep_steps(graph, source), CHORD, Some(stop))?;
-            let tools = shape.cutters(&mesh, diameter, depth, entries, seed, stop)?;
+            let tools = super::drill::cutters(worker, g::eval::brep_steps(graph, source), shape, diameter, depth, entries, seed, stop)?;
             origins.hole_row = Some(tools.row);
             let paths = owner.and_then(|id| origins.hole_instances.get(&id)).cloned().unwrap_or_default();
             let make_cutter = |graph: &mut Graph,

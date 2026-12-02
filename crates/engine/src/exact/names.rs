@@ -11,6 +11,7 @@ pub(super) struct Origins {
     pub holes: HashSet<u64>,
     pub recesses: HashMap<g::Key, crate::HoleShape>,
     pub copy_counts: HashMap<u64,u32>,
+    rib_sides: HashMap<g::Key, std::sync::Arc<Vec<RibSide>>>,
     pub imported: HashSet<u64>,
     pub hole_instances: HashMap<u64, Vec<Vec<(u64,u32)>>>,
     pub hole_row: Option<crate::BuiltHoleRow>,
@@ -21,6 +22,11 @@ pub(super) struct Origins {
     owners: HashMap<g::Key, Option<NodeTag>>,
     pub tags: Vec<NodeTag>,
     instances: HashMap<g::Key,(u64,u32)>,
+}
+
+struct RibSide {
+    sketch: Vec<usize>,
+    supports: Vec<SurfaceName>,
 }
 
 impl Origins {
@@ -81,6 +87,38 @@ impl Origins {
         }
     }
 
+    pub fn name_rib_sides(
+        &mut self,
+        graph: &Graph,
+        first: usize,
+        sides: Vec<crate::rib::RibSide>,
+        faces: &[BrepEntity],
+    ) {
+        let stock = self.face_origins(faces);
+        let sides: Vec<_> = sides
+            .into_iter()
+            .map(|side| {
+                let mut supports: Vec<_> = side
+                    .stock
+                    .iter()
+                    .filter_map(|id| stock.get(id))
+                    .flatten()
+                    .flat_map(|n| n.faces.iter().cloned())
+                    .collect();
+                supports.sort();
+                supports.dedup();
+                RibSide {
+                    sketch: side.sketch,
+                    supports,
+                }
+            })
+            .collect();
+        let sides = std::sync::Arc::new(sides);
+        for node in &graph.nodes[first..] {
+            self.rib_sides.insert(node.key, sides.clone());
+        }
+    }
+
     fn translate(
         &self,
         name: &g::edges::FaceName,
@@ -134,6 +172,28 @@ impl Origins {
             }
             Role::Named(face) => face.name(),
             Role::Side(_) if self.holes.contains(&tag.item) => "wall",
+            Role::Side(i) if self.rib_sides.contains_key(&name.origin) => {
+                let source = self.rib_sides.get(&name.origin)?.get(*i as usize)?;
+                parents.clone_from(&source.supports);
+                match source.sketch.as_slice() {
+                    [] if parents.is_empty() => return None,
+                    [] => "supported side",
+                    [i] => {
+                        let (id, label) = tag.curves.get(*i)?;
+                        curve = Some(*id);
+                        side = Some(label);
+                        "side"
+                    }
+                    indices => {
+                        for &i in indices {
+                            parents.push(SurfaceName {
+                                item: tag.item, role: "side".into(), curve: Some(tag.curves.get(i)?.0), parents: vec![],
+                            });
+                        }
+                        "side"
+                    }
+                }
+            }
             Role::Side(i) => {
                 let (id, label) = tag.curves.get(*i as usize)?;
                 curve = Some(*id);

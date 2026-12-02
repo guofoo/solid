@@ -220,7 +220,7 @@ impl Document {
             source_placement: self.source_pose_for_sketch(id, a.target),
             id,
             sketch: item.name.clone(),
-            references: self.part_recipe(item),
+            references: self.part_recipe(item, matches!(&usage, SketchPlaneUse::Section { feature, .. } if matches!(feature.as_ref(), Solid::Rib { .. }))),
             usage,
         })))
     }

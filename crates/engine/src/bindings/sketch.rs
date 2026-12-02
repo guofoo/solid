@@ -1,5 +1,6 @@
 //! Resolve external geometry in the support's frame before placing the consuming feature.
 use super::{Bindings, BuildError, Mesh, Solid};
+use crate::face_plane::SketchSection;
 use crate::{OnFace, SketchFrame, SketchPlaneUse};
 use std::sync::Arc;
 
@@ -81,23 +82,16 @@ impl Bindings {
                 | Solid::Revolve { profile: current, .. } => *current = profile,
                 _ => return Err(BuildError::new("This feature cannot use the referenced sketch.")),
             },
-            SketchPlaneUse::Section { index, feature } => match feature.as_mut() {
-                Solid::Loft { sections } => {
-                    sections
-                        .get_mut(*index)
-                        .ok_or_else(|| BuildError::new("This feature has no such sketch section."))?
-                        .profile = profile
-                }
-                Solid::Sweep { profile: current, .. } if *index == 0 => current.profile = profile,
-                Solid::Sweep { path, .. } if *index == 1 => {
+            SketchPlaneUse::Section { index, feature } => match feature.sketch_section(*index)? {
+                SketchSection::Profile(section) => section.profile = profile,
+                SketchSection::Path(path) => {
                     let rail = refs.path_segments(&g)?;
                     path.start = rail
                         .first()
-                        .ok_or_else(|| BuildError::new("The sweep path is empty."))?
+                        .ok_or_else(|| BuildError::new("The sketch path is empty."))?
                         .0;
                     path.segments = rail.into_iter().map(|(_, segment)| segment).collect();
                 }
-                _ => return Err(BuildError::new("This feature has no such sketch section.")),
             },
             _ => return Err(BuildError::new("This feature cannot use the referenced sketch.")),
         }

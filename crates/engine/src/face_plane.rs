@@ -93,6 +93,23 @@ pub enum SketchPlaneUse {
     },
 }
 
+pub(crate) enum SketchSection<'a> {
+    Profile(&'a mut crate::ProfileSection),
+    Path(&'a mut crate::SweepPath),
+}
+
+impl Solid {
+    pub(crate) fn sketch_section(&mut self, index: usize) -> Result<SketchSection<'_>, BuildError> {
+        match self {
+            Solid::Loft { sections } => sections.get_mut(index).map(SketchSection::Profile),
+            Solid::Sweep { profile, .. } if index == 0 => Some(SketchSection::Profile(profile)),
+            Solid::Sweep { path, .. } if index == 1 => Some(SketchSection::Path(path)),
+            Solid::Rib { path, .. } if index == 0 => Some(SketchSection::Path(path)),
+            _ => None,
+        }.ok_or_else(|| BuildError::new("This feature has no such sketch section."))
+    }
+}
+
 impl SketchFrame {
     /// Keep the first face's grid. The other face contributes only its signed height.
     pub fn reference(self, offset: f64, other: Option<Self>) -> Result<Self, BuildError> {
@@ -120,14 +137,10 @@ impl SketchFrame {
         match usage {
             SketchPlaneUse::Place(feature) => Ok(Solid::Placed { solid: feature, position, rotation }),
             SketchPlaneUse::Section { index, mut feature } => {
-                let slot = match feature.as_mut() {
-                    Solid::Loft { sections } => sections.get_mut(index).map(|s| &mut s.frame),
-                    Solid::Sweep { profile, .. } if index == 0 => Some(&mut profile.frame),
-                    Solid::Rib { path, .. } if index == 0 => Some(&mut path.frame),
-                    Solid::Sweep { path, .. } if index == 1 => Some(&mut path.frame),
-                    _ => None,
-                }.ok_or_else(|| BuildError::new("This feature has no such sketch section."))?;
-                *slot = self;
+                match feature.sketch_section(index)? {
+                    SketchSection::Profile(profile) => profile.frame = self,
+                    SketchSection::Path(path) => path.frame = self,
+                }
                 Ok(*feature)
             }
             SketchPlaneUse::Mirror { source, mut repeat, offset, keep, owner } => {

@@ -34,6 +34,7 @@ pub use hole_shape::HoleShape;
 pub use hole_placement::HolePlacement;
 pub use names::{NodeTag, PickName, SurfaceName};
 mod finish;
+mod footprint;
 mod mesh_engine;
 mod sections;
 mod sweep;

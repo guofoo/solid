@@ -822,7 +822,7 @@ fn repeating_a_rib_on_an_end_plane_keeps_one_stock_and_rebuilds_the_seed_prism()
     let offset = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Face(end), offset: -10. }, vec![name]).unwrap();
     let middle = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xy), offset: 0. }, Vec::new()).unwrap();
     let sketch = doc.add_sketch_on_plane(offset).unwrap();
-    doc.sketch_add_path(sketch, [6., 36.], &[line([36., 6.])], &[]).unwrap();
+    let lines = doc.sketch_add_path(sketch, [6., 36.], &[line([36., 6.])], &[]).unwrap();
     let rib = doc.commit_built_section(doc.revision(), &Kind::Rib { source: stock, sketch, thickness: 6., flipped: false }).unwrap();
 
     assert!(doc.to_json().contains(r#""version": 25"#));
@@ -847,7 +847,266 @@ fn repeating_a_rib_on_an_end_plane_keeps_one_stock_and_rebuilds_the_seed_prism()
             assert!(rebuilt.exact && (rebuilt.volume - expected).abs() < 0.0005, "{} vs {expected}", rebuilt.volume);
             for z in if mirror { vec![length/2.-7., -length/2.+13.] } else { vec![length/2.-7., length/2.-27., length/2.-47.] } {
                 assert!(rebuilt.face_at([15., 15., z], [0., 0., 1.]).is_some(), "{z}");
+                let index = rebuilt.face_at([21., 21., z - 3.], [1., 1., 0.]).unwrap() as usize;
+                let (pick, _, _) = rebuilt.sketch_support(index).expect("a named slope on each rib");
+                assert_eq!(rebuilt.named_face_index(&pick).unwrap(), index);
+                assert!(pick.faces.iter().any(|face| face.item == rib && face.curve == Some(lines[0])
+                    && face.parents.iter().any(|p| p.item == repeat && p.role.starts_with("instance "))),
+                    "rib {rib}, repeat {repeat}, at {z}: {pick:?}");
             }
         }
     }
+}
+
+#[test]
+fn add_shape_clears_the_exact_end_of_a_rotated_rib_and_its_pattern() {
+    use solid_engine::{BoolMode,Solid};
+    use solid_model::{Axis,Kind,PatternKind};
+    for (side, patterned) in [(1.,false),(-1.,false),(1.,true)] {
+        let mut doc=Document::new();
+        let stock=bracket(&mut doc);
+        let sk=doc.add_sketch(Plane::Xy);
+        doc.set_position(sk,[0.,0.,side*40.]);
+        doc.sketch_add_path(sk,[6.,36.],&[line([36.,6.])],&[]).unwrap();
+        let rib=doc.commit_built_section(doc.revision(), &Kind::Rib {source:stock, sketch:sk,thickness:60.,flipped:false}).unwrap();
+        let root=if patterned { doc.pattern(rib,PatternKind::Linear{axis:Axis::Z,spacing:80.,count:2}).unwrap() } else {rib};
+        doc.set_rotation(root,[0.,side*90.,0.]);
+        let new=doc.add(ShapeKind::Box);
+        let placed=|id| {
+            let item=doc.item(id).unwrap();
+            Solid::Placed {solid:Box::new(doc.tagged_solid_of(id).unwrap()),position:item.position,rotation:item.rotation}
+        };
+        let mut engine=MeshEngine::new();
+        let (a,b)=(placed(root),placed(new));
+        let (ma,mb)=(engine.build(&a).unwrap(),engine.build(&b).unwrap());
+        let combined=engine.build(&Solid::Boolean {mode:BoolMode::Union,a:Box::new(a),tools:vec![b]}).unwrap();
+        let overlap=ma.volume+mb.volume-combined.volume;
+        assert!(ma.exact && mb.exact && combined.exact && overlap.abs()<0.0005,"overlap {overlap:.3} mm3");
+        let gap=mb.exact_bounds.unwrap()[0][0]-ma.exact_bounds.unwrap()[1][0];
+        assert!((gap-20.).abs()<0.0005,"gap {gap}");
+    }
+}
+
+#[test]
+fn a_rib_with_a_converted_construction_edge_rebuilds_on_its_face() {
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = bracket(&mut doc);
+    let (end, name) = face(&doc, &mut engine, stock, [3., 30., 40.], [0., 0., 1.]);
+    let support = engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let frame = support.resolve_sketch_plane(&name, &end.grid, end.plane).unwrap();
+    let edges = support.project_edges(&name, frame).unwrap();
+    let sketch = doc.add_sketch(frame.plane);
+    doc.attach_sketch(sketch, stock, name, end.grid, frame.plane, (frame.position, frame.rotation)).unwrap();
+    doc.sketch_add_path(sketch, [6., 36.], &[line([36., 6.])], &[]).unwrap();
+    // A separate hand-drawn construction line also stays outside the rib chain.
+    use solid_model::{LooseCurve, SketchPoint::At};
+    doc.sketch_add_curve(sketch, LooseCurve::Line { a: At([1., 1.]), b: At([2., 2.]) }).unwrap();
+    for converted in [false, true] {
+        if converted {
+            let guide = edges.iter().find(|e| e.boundary && matches!(e.curve, Some(solid_engine::ProjectedCurve::Line { .. }))).unwrap();
+            doc.convert_edges(sketch, std::slice::from_ref(guide), true).unwrap();
+        }
+        let candidate = doc.rib_candidate(stock, sketch, 6., false).unwrap();
+        let mesh = engine.build(&candidate).unwrap();
+        assert!(mesh.exact && (mesh.volume - 57_420.).abs() < 0.0005);
+    }
+    let kind = solid_model::Kind::Rib { source: stock, sketch, thickness: 6., flipped: false };
+    let rib = doc.commit_built_section(doc.revision(), &kind).unwrap();
+    for length in [80., 120.] {
+        doc.set_extrude(stock, length, true);
+        let reopened = Document::from_json(&doc.to_json()).unwrap();
+        let mesh = engine.build(&reopened.tagged_solid_of(rib).unwrap()).unwrap();
+        assert!(mesh.exact && (mesh.volume - (684. * length + 2700.)).abs() < 0.0005);
+        assert!(mesh.face_at([15., 15., length * 0.5 + 3.], [0., 0., 1.]).is_some());
+    }
+}
+
+#[test]
+fn sketches_follow_each_rib_slope_and_the_exposed_supports_after_resize() {
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = bracket(&mut doc);
+    let (end, name) = face(&doc, &mut engine, stock, [3., 30., 40.], [0., 0., 1.]);
+    let support = engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let frame = support
+        .resolve_sketch_plane(&name, &end.grid, end.plane)
+        .unwrap();
+    let edges = support.project_edges(&name, frame).unwrap();
+    let sketch = doc.add_sketch(frame.plane);
+    doc.attach_sketch(
+        sketch,
+        stock,
+        name,
+        end.grid,
+        end.plane,
+        (frame.position, frame.rotation),
+    )
+    .unwrap();
+    let lines = doc
+        .sketch_add_path(sketch, [6., 36.], &[line([20., 26.]), line([36., 6.])], &[])
+        .unwrap();
+    let guide = edges
+        .iter()
+        .find(|e| e.boundary && matches!(e.curve, Some(solid_engine::ProjectedCurve::Line { .. })))
+        .unwrap();
+    doc.convert_edges(sketch, std::slice::from_ref(guide), true)
+        .unwrap();
+    let joint = doc
+        .sketch_geometry(sketch)
+        .unwrap()
+        .points
+        .into_iter()
+        .find(|(_, p)| *p == [20., 26.])
+        .unwrap()
+        .0;
+    let kind = solid_model::Kind::Rib {
+        source: stock,
+        sketch,
+        thickness: 6.,
+        flipped: false,
+    };
+    let rib = doc.commit_built_section(doc.revision(), &kind).unwrap();
+    let mut followers = Vec::new();
+    for (length, middle_y) in [(80., 26.), (120., 30.)] {
+        doc.set_extrude(stock, length, true);
+        if middle_y != 26. {
+            doc.sketch_move_point(sketch, joint, [20., middle_y])
+                .unwrap();
+            doc = Document::from_json(&doc.to_json()).unwrap();
+        }
+        let body = engine.build(&doc.tagged_solid_of(rib).unwrap()).unwrap();
+        let z = length / 2.;
+        let area = 450. + 15. * (20. + middle_y - 42.);
+        assert!(body.exact && (body.volume - (684. * length + 6. * area)).abs() < 0.0005);
+        let faces = [
+            ([13., (36. + middle_y) / 2., z], [36. - middle_y, 14., 0.]),
+            ([28., (6. + middle_y) / 2., z], [middle_y - 6., 16., 0.]),
+            ([6., 15., z + 1.], [-1., 0., 0.]),
+            ([15., 6., z + 1.], [0., -1., 0.]),
+            ([15., 15., z + 3.], [0., 0., 1.]),
+            ([15., 15., z - 3.], [0., 0., -1.]),
+        ];
+        for (i, (point, direction)) in faces.into_iter().enumerate() {
+            let index = body.face_at(point, direction).unwrap() as usize;
+            let (name, grid, plane) = body
+                .sketch_support(index)
+                .unwrap_or_else(|| panic!("rib face {i} at {point:?} has no sketch support"));
+            assert_eq!(name.faces[0].item, rib);
+            if i < 2 {
+                assert_eq!(name.faces[0].curve, Some(lines[i]));
+            }
+            if (2..4).contains(&i) {
+                assert!(name.faces[0]
+                    .parents
+                    .iter()
+                    .any(|p| p.item == stock && p.curve.is_some()));
+            }
+            if length == 80. {
+                let local = body.resolve_sketch_plane(&name, &grid, plane).unwrap();
+                let follower = doc.add_sketch(Plane::Yz);
+                doc.attach_sketch(
+                    follower,
+                    rib,
+                    name.clone(),
+                    grid,
+                    plane,
+                    (local.position, local.rotation),
+                )
+                .unwrap();
+                followers.push((name.faces, follower));
+            } else {
+                let (identity, follower) = &followers[i];
+                assert_eq!(&name.faces, identity);
+                let query = doc.sketch_plane_query(*follower).unwrap();
+                let frame = engine.build(&query).unwrap().sketch_frame.unwrap();
+                let n = frame.axes().2;
+                let len = direction.iter().map(|d| d * d).sum::<f64>().sqrt();
+                assert!((0..3).all(|k| (n[k] - direction[k] / len).abs() < 1e-7));
+                let distance: f64 = (0..3).map(|k| (point[k] - frame.position[k]) * n[k]).sum();
+                assert!(distance.abs() < 1e-7);
+            }
+        }
+        assert_ne!(followers[2].0, followers[3].0);
+    }
+}
+
+#[test]
+fn a_single_flat_rib_slope_keeps_both_collinear_sketch_lines_as_its_generators() {
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = bracket(&mut doc);
+    let sketch = doc.add_sketch(Plane::Xy);
+    let curves = doc
+        .sketch_add_path(sketch, [36., 6.], &[line([21., 21.]), line([6., 36.])], &[])
+        .unwrap();
+    let kind = solid_model::Kind::Rib {
+        source: stock,
+        sketch,
+        thickness: 6.,
+        flipped: false,
+    };
+    let rib = doc.commit_built_section(doc.revision(), &kind).unwrap();
+    for thickness in [6., 4.] {
+        doc.set_rib(rib, thickness, false);
+        let mesh = engine.build(&doc.tagged_solid_of(rib).unwrap()).unwrap();
+        assert!(mesh.exact && (mesh.volume - (54_720. + 450. * thickness)).abs() < 0.0005);
+        let slope = mesh.face_at([21., 21., 0.], [1., 1., 0.]).unwrap();
+        let (name, _, _) = mesh.sketch_support(slope as usize).unwrap();
+        let lines: Vec<_> = name.faces[0]
+            .parents
+            .iter()
+            .map(|p| {
+                assert_eq!(p.item, rib);
+                p.curve.unwrap()
+            })
+            .collect();
+        assert_eq!(lines, curves);
+    }
+}
+
+#[test]
+fn fixed_dimension_features_place_a_new_shape_before_the_display_worker_finishes() {
+    let mut doc = Document::from_json(include_str!("../../../samples/flange.solid")).unwrap();
+    let root = doc.roots()[0].id;
+    let added = doc.add_with_meshes(ShapeKind::Box, |_, id| Err(id));
+    assert!(added.is_ok(), "Add unnecessarily waited for the display of root {root}");
+    let added = added.unwrap();
+    let mut engine = MeshEngine::new();
+    let stock = engine.build(&doc.tagged_solid_of(root).unwrap()).unwrap();
+    let item = doc.item(added).unwrap();
+    assert!(item.position[0] - 20. >= stock.exact_bounds.unwrap()[1][0] + 20. - 1e-8);
+}
+
+#[test]
+fn replacing_a_rib_pattern_cannot_move_a_slope_pick_to_the_new_copy() {
+    use solid_model::{Axis, Kind, PatternKind};
+    let mut doc = Document::new();
+    let stock = bracket(&mut doc);
+    let sketch = doc.add_sketch(Plane::Xy);
+    let lines = doc.sketch_add_path(sketch, [6., 36.], &[line([36., 6.])], &[]).unwrap();
+    let rib = doc.commit_built_section(doc.revision(), &Kind::Rib {
+        source: stock, sketch, thickness: 6., flipped: false,
+    }).unwrap();
+    let pattern = |d: &mut Document, spacing| d.pattern(rib, PatternKind::Linear {
+        axis: Axis::Z, spacing, count: 2,
+    }).unwrap();
+    let mut engine = MeshEngine::new();
+    let old_row = pattern(&mut doc, 12.);
+    let before = engine.build(&doc.tagged_solid_of(old_row).unwrap()).unwrap();
+    let index = before.face_at([21., 21., 12.], [1., 1., 0.]).unwrap() as usize;
+    let (mut pick, _, _) = before.sketch_support(index).unwrap();
+    pick.curve_labels.clear();
+    assert_eq!(doc.pick_description(&pick), format!("the side of Rib 1 along {}",
+        doc.sketch_curve_name(sketch, lines[0]).unwrap()));
+
+    doc.delete_features(&[old_row]).unwrap();
+    let new_row = pattern(&mut doc, 24.);
+    assert_ne!(old_row, new_row);
+    let reopened = Document::from_json(&doc.to_json()).unwrap();
+    let after = engine.build(&reopened.tagged_solid_of(new_row).unwrap()).unwrap();
+    let index = after.face_at([21., 21., 24.], [1., 1., 0.]).unwrap() as usize;
+    let (current, _, _) = after.sketch_support(index).unwrap();
+    assert_eq!(after.named_face_index(&current).unwrap(), index);
+    assert!(after.named_face_index(&pick).is_err(), "the old pick followed the new row");
 }
