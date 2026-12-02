@@ -66,7 +66,7 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
             thickness: size("thickness")?,
             open: match field("open")? {
                 Value::Null => vec![],
-                Value::Arr(_) if version < super::MULTI_SHELL_SINCE => return Err("needs file version 19 for multiple shell openings".into()),
+                Value::Arr(_) if version < super::MULTI_SHELL_SINCE => return Err(format!("needs file version {} for multiple shell openings", super::MULTI_SHELL_SINCE)),
                 Value::Arr(list) if list.len() >= 2 => list.iter().map(pick).collect::<Result<_, _>>()?,
                 Value::Arr(_) => return Err("needs at least two faces in its shell opening list".into()),
                 v => vec![pick(v)?],

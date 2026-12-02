@@ -244,12 +244,16 @@ fn multiple_shell_openings_round_trip_and_require_their_file_version() {
     let openings = vec![hit(), FacePick { point: [20., 0., 0.], normal: [1., 0., 0.] }];
     let shell = roundtrip_step(&mut doc, |d| d.shell_faces(b, 2., openings.clone()).unwrap());
     let json = doc.to_json();
-    assert!(json.contains(r#""version": 19"#));
+    assert!(json.contains(r#""version": 20"#));
     let read = Document::from_json(&json).unwrap();
     assert_eq!(read.item(shell).unwrap().kind, doc.item(shell).unwrap().kind);
-    let old = json.replace(r#""version": 19"#, r#""version": 4"#);
+    let old = json.replace(r#""version": 20"#, r#""version": 19"#);
     assert!(Document::from_json(&old).err().unwrap().contains("multiple shell openings"));
     doc.undo();
     doc.shell(b, 2., Some(hit())).unwrap();
     assert!(doc.to_json().contains(r#""version": 10"#));
+    doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xz), offset: 0. }, vec![]).unwrap();
+    let single_with_plane = doc.to_json();
+    assert!(single_with_plane.contains(r#""version": 19"#));
+    assert_eq!(Document::from_json(&single_with_plane).unwrap().to_json(), single_with_plane);
 }

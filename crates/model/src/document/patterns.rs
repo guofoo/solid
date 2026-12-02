@@ -426,7 +426,7 @@ impl Document {
                         offset,
                         keep,
                     };
-                    if base_plane { item.pick_names.clear(); }
+                    if base_plane { item.pick_names.clear(); item.plane_link = None; }
                 }
             })
     }

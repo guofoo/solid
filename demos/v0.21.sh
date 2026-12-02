@@ -260,7 +260,7 @@ for count, expected in [(2,30000-48*28*16),(3,30000-48*28*18)]:
         w.press('Save')
     saved=json.loads(path.read_text())
     feature=next(i for i in saved['items'] if 'shell' in i)
-    assert saved['version']==19 and len(feature['shell']['open'])==count
+    assert saved['version']==20 and len(feature['shell']['open'])==count
     assert len(feature['pick_names'])==count and all(feature['pick_names'])
     with opened(path) as w: w.volume('Shell 1',expected)
 

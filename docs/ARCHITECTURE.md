@@ -46,7 +46,7 @@ on that input. Plane intersections give flat stock mitred corners; round stock k
 offset surfaces. The facade checks closure, offset crossings and mass before publishing.
 An inner face names its generating outer face and Shell. A rolling transition between two
 offset walls names both generators. The rim inherits its original cap.
-Version 19 stores multiple openings as a list; a single pick keeps the older representation.
+Version 20 stores multiple openings as a list; a single pick keeps the older representation.
 
 **Vendored source.** `vendor/csg_brep` and `vendor/csg_brep_model` contain the kernel and modeling facade restored from Makepad revision `2b8b9e267` by the N-035 trial. The kernel carries its LICENSE, NOTICE and ATTRIBUTION.md. The first vendor commit preserves the trial’s facade compatibility repair. Only the engine depends on the facade. Both crates are excluded from workspace membership. Run their suites explicitly from the repository root with `CARGO_BUILD_JOBS=5 cargo test --release --offline -p makepad-csg-brep -p makepad-csg-brep-model -- --test-threads=1`.
 
@@ -89,6 +89,10 @@ Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
   pieces share a plane. The resolved placement lives in the build result. A Union or Cut wraps
   the referenced stock in its existing tree slot. Sketches saved through v0.14.5 keep their
   fixed placement until an explicit **Use Pick**.
+- Reference planes and their users add non-owning edges to the same cycle check. Face offsets
+  and midpoints resolve through the named face worker against the recorded input bodies.
+  Sketch and mirror recipes consume frames in their own parent coordinates. The view stores the
+  current frame for drawing. Files contain the definition and links, with no evaluated frame.
 
 A finishing pick can also carry an exact name (v0.14). The document tags recipe nodes with
 item IDs and sketch curve IDs. The engine translates kernel origins into generating roles,
@@ -104,7 +108,8 @@ face and edge numbers stay out of the file. The engine lowers a picked repeat af
 its name on the seed to a straight edge, flat plane or cylindrical axis. The exact mesh also
 exposes line segments and circular or cylindrical axes to Measure, which computes the shortest
 distances in model coordinates. Density is an item property, and mass is density times the
-current measured volume. Density uses version 18 on disk when the value differs from 1.
+current measured volume. File version 18 covers a non-default density, a named mirror face,
+or a picked circular axis. Plane definitions and links require version 19.
 
 ## Sketches (v0.3, reworked in v0.5 and v0.17)
 
