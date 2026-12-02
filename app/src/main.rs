@@ -730,9 +730,9 @@ impl State {
 
     fn retain_visible_selection(&mut self) {
         self.lit_feature=self.lit_feature.filter(|id| self.selection==[*id]);
-        self.headings.retain(|id| self.selection.contains(id) && self.doc.parent_of(*id).is_none());
         self.selection
             .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
+        self.headings.retain(|id| self.selection.contains(id) && self.doc.parent_of(*id).is_none());
         self.part_owners.retain(|id| self.selection.contains(id));
         self.unmapped_view_rows.retain(|id| self.selection.contains(id));
         self.check_rollback_selection();
@@ -1388,7 +1388,7 @@ impl App {
         }
         banner.set_visible(cx, notice.is_some());
         self.ui.widget(cx, ids!(roll_forward)).set_visible(cx, notice.is_some());
-        s.doc.remember_selection(&s.selection);
+        s.doc.remember_rows(&s.selection, &s.headings);
         if let Some(e) = &mut s.editor {
             if let Some(sk) = features::sketch(&s.doc, e.id).filter(|_| s.selection == [e.id]) {
                 e.picked.retain(|pick| pick.exists(sk));
@@ -1992,7 +1992,10 @@ impl App {
     fn undo(&mut self, cx: &mut Cx) {
         let note = self.s.doc.undo_description();
         let done = self.s.doc.undo();
-        if done { self.s.selection = self.s.doc.history_selection().to_vec(); }
+        if done {
+            self.s.selection = self.s.doc.history_selection().to_vec();
+            self.s.headings.clone_from(self.s.doc.history_headings());
+        }
         let message = if done { note.map_or_else(|| "Undo".into(), |what| format!("Undo {what}")) } else { "Nothing to undo".into() };
         self.status(cx, &message);
         self.document_changed(cx);
@@ -2001,7 +2004,10 @@ impl App {
     fn redo(&mut self, cx: &mut Cx) {
         let note = self.s.doc.redo_description();
         let done = self.s.doc.redo();
-        if done { self.s.selection = self.s.doc.history_selection().to_vec(); }
+        if done {
+            self.s.selection = self.s.doc.history_selection().to_vec();
+            self.s.headings.clone_from(self.s.doc.history_headings());
+        }
         let message = if done { note.map_or_else(|| "Redo".into(), |what| format!("Redo {what}")) } else { "Nothing to redo".into() };
         self.status(cx, &message);
         self.document_changed(cx);
@@ -4205,6 +4211,22 @@ mod tests {
         assert_eq!(app.s.selection, [b, a]);
         app.redo(&mut cx);
         assert_eq!(app.s.selection, result);
+    }
+
+    #[test]
+    fn undoing_deletion_from_a_part_heading_restores_the_heading_even_when_it_shares_a_feature_id() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.command(&mut cx, Command::Add(ShapeKind::Box));
+        let stock = app.s.selection[0];
+        let top = app.s.doc.fillet(stock, 1., vec![]).unwrap();
+        app.pick_tree_row(&mut cx, top, true, false, false);
+        app.command(&mut cx, Command::Delete);
+        assert!(app.s.doc.items().is_empty());
+        app.undo(&mut cx);
+        assert_eq!(app.s.selection, [top]);
+        assert!(app.s.headings.contains(&top), "Undo must restore the part heading");
+        app.command(&mut cx, Command::Delete);
+        assert!(app.s.doc.items().is_empty(), "Delete again should act on the same part");
     }
 
     #[test]

@@ -168,11 +168,17 @@ fn next_revision() -> u64 {
     NEXT.fetch_add(1, Ordering::Relaxed)
 }
 
+#[derive(Clone, Default, PartialEq)]
+struct RowSelection {
+    ids: Vec<ItemId>,
+    headings: HashSet<ItemId>,
+}
+
 struct HistoryStep {
     name: Option<String>,
     items: Vec<Item>,
-    before: Vec<ItemId>,
-    after: Vec<ItemId>,
+    before: RowSelection,
+    after: RowSelection,
 }
 
 fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
@@ -257,7 +263,7 @@ pub struct Document {
     undo: VecDeque<HistoryStep>,
     /// The items before each undone step, most recently undone last.
     redo: Vec<HistoryStep>,
-    selection: Vec<ItemId>,
+    selection: RowSelection,
     awaiting_selection: bool,
     /// How many groups are open.
     groups: usize,
@@ -284,7 +290,7 @@ impl Document {
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
-            selection: Vec::new(), awaiting_selection: false,
+            selection: RowSelection::default(), awaiting_selection: false,
             open_notes: Vec::new(), revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
     }
@@ -977,17 +983,27 @@ impl Document {
 
     /// Remember the item selection accompanying an edit without creating a history step.
     pub fn remember_selection(&mut self, ids: &[ItemId]) {
-        if self.selection != ids { self.selection = ids.to_vec(); }
+        self.remember_rows(ids, &HashSet::new());
+    }
+
+    /// A heading and its top feature address the same root but have different Delete targets.
+    pub fn remember_rows(&mut self, ids: &[ItemId], headings: &HashSet<ItemId>) {
+        if self.selection.ids != ids { self.selection.ids = ids.to_vec(); }
+        if &self.selection.headings != headings { self.selection.headings.clone_from(headings); }
         if self.awaiting_selection {
             if let Some(step) = self.group_start.as_mut().or_else(|| self.undo.back_mut()) {
-                step.after = ids.to_vec();
+                step.after.clone_from(&self.selection);
             }
             self.awaiting_selection = false;
         }
     }
 
     pub fn history_selection(&self) -> &[ItemId] {
-        &self.selection
+        &self.selection.ids
+    }
+
+    pub fn history_headings(&self) -> &HashSet<ItemId> {
+        &self.selection.headings
     }
 
     /// Repairs made while opening this document. A successful save acknowledges them.
