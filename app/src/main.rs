@@ -729,6 +729,7 @@ impl State {
     }
 
     fn retain_visible_selection(&mut self) {
+        self.lit_feature=self.lit_feature.filter(|id| self.selection==[*id]);
         self.headings.retain(|id| self.selection.contains(id) && self.doc.parent_of(*id).is_none());
         self.selection
             .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
@@ -784,6 +785,8 @@ impl State {
     }
 
     fn select_all(&mut self) {
+        self.lit_feature = None;
+        self.headings.clear();
         self.pick_intent += 1;
         self.part_owners.clear();
         self.unmapped_view_rows.clear();
@@ -2058,6 +2061,7 @@ impl App {
             None
         };
         self.s.pick_intent += 1;
+        self.s.lit_feature = None;
         let same_row = id.is_some_and(|id| self.s.headings.contains(&id) == heading);
         if !additive { self.s.headings.clear(); }
         if !additive { self.s.part_owners.clear(); self.s.unmapped_view_rows.clear(); }
@@ -2435,7 +2439,6 @@ impl App {
             self.ui.solid_viewport(cx, ids!(viewport)).set_label_picking(false);
             self.ui.widget(cx, ids!(driving_row)).set_visible(cx, false);
         }
-        self.s.lit_feature = None;
         self.pending_face_sketch=None;
         self.pending_plane=None;
         if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
@@ -3110,6 +3113,15 @@ impl AppMain for App {
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
         if self.dismiss_tree_menu(cx,event) { return; }
+        if let Event::MouseDown(m)=event {
+            if self.inspector.is_some() && !self.ui.widget(cx,ids!(viewport)).area().rect(cx).contains(m.abs)
+                && !self.ui.widget(cx,ids!(driving_row)).area().rect(cx).contains(m.abs) {
+                self.commit_fields(cx,None);
+                self.inspector=None;
+                self.refresh_sketches(cx);
+                self.refresh_panels(cx);
+            }
+        }
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::Escape) && self.inspector.take().is_some() {
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             self.refresh_sketches(cx);
@@ -3913,7 +3925,7 @@ mod tests {
                 assert_eq!(app.ui.label(&cx, ids!(size_heading)).text(), format!("{label} of 2 bodies"));
                 assert_eq!(app.ui.label(&cx, ids!(measure)).text(), "building");
                 app.pick(&mut cx, Some(b), false);
-                assert_eq!(app.ui.label(&cx, ids!(position_heading)).text(), format!("{} position in Part 1 (mm)", app.s.doc.item(b).unwrap().name));
+                assert_eq!(app.ui.label(&cx, ids!(position_heading)).text(), format!("{} position in Part 2 (mm)", app.s.doc.item(b).unwrap().name));
                 assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "15");
             }
             app.new_document(&mut cx);

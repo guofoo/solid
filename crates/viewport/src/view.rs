@@ -1121,8 +1121,10 @@ impl State {
         }
         match drag {
             Drag::SketchPoint { .. } => emit(ViewportAction::SketchDragEnd),
-            Drag::SketchPressed { primary, shift, .. } => {
-                if primary && is_over {
+            Drag::SketchPressed { primary, shift, pan, .. } => {
+                if pan && !primary && is_over {
+                    emit(ViewportAction::Context { at:abs,body:None,hit:None });
+                } else if primary && is_over {
                     if let Some(mode) = &mut self.sketch { mode.pointer = Some((abs, free)); }
                     if let Some(hit) = self.sketch_hit(abs, free) {
                         emit(ViewportAction::SketchClick { point: hit.point, snap: hit.snap, reach: hit.reach, additive: shift });

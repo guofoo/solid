@@ -176,11 +176,13 @@ impl State {
         let mut parts = self.doc.part_headings().into_iter();
         let mut selected: std::collections::HashSet<_> = self.selection.iter().copied().collect();
         let mut unknown = std::collections::HashSet::new();
-        for p in &self.picks { if self.picked_delete_row(p).is_none() { unknown.insert(p.body); } }
-        let picked: Vec<_> = self.picks.iter().filter_map(|p| Some((p.body,self.picked_delete_row(p)?))).collect();
-        for &(body,_) in &picked { selected.remove(&body); }
-        for body in &unknown { selected.remove(body); }
-        selected.extend(picked.into_iter().map(|(_,owner)|owner));
+        let mut owners = Vec::new();
+        for pick in &self.picks {
+            selected.remove(&pick.body);
+            if let Some(row) = self.picked_delete_row(pick) { owners.push(row); }
+            else { unknown.insert(pick.body); }
+        }
+        selected.extend(owners);
         // Expand the stock first at the same depth. Sketches and tools follow their owner.
         for root in self.doc.roots() {
             let (root,depth) = if root.is_body() {
