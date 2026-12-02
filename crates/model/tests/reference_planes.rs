@@ -270,3 +270,33 @@ fn midway_moves_with_either_body_and_refuses_a_face_that_turns_out_of_parallel()
         .unwrap_err();
     assert!(problem.message.contains("no longer parallel"));
 }
+
+#[test]
+fn deleting_a_plane_and_its_unused_sketch_deletes_both_in_either_pick_order() {
+    for plane_first in [false, true] {
+        let mut doc = Document::new();
+        let plane = doc
+            .add_reference_plane(
+                ReferencePlane {
+                    support: PlaneSupport::Base(Plane::Xz),
+                    offset: 0.,
+                },
+                vec![],
+            )
+            .unwrap();
+        let sketch = doc.add_sketch_on_plane(plane).unwrap();
+        assert!(doc
+            .delete_features(&[plane])
+            .unwrap_err()
+            .contains("used by Sketch 1"));
+        let picked = if plane_first {
+            [plane, sketch]
+        } else {
+            [sketch, plane]
+        };
+        doc.delete_features(&picked).unwrap();
+        assert!(doc.items().is_empty());
+        assert!(doc.undo());
+        assert_eq!(doc.item(sketch).unwrap().plane_link.unwrap().plane, plane);
+    }
+}
