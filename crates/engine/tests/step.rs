@@ -115,7 +115,7 @@ fn trims_poles_rounds_blind_and_through_holes_and_cavities() {
                 Solid::Shell {
                     solid: block().into(),
                     thickness: 1.,
-                    open: Some(top.clone()),
+                    open: vec![top.clone()],
                 },
             ),
             (
@@ -123,7 +123,7 @@ fn trims_poles_rounds_blind_and_through_holes_and_cavities() {
                 Solid::Shell {
                     solid: block().into(),
                     thickness: 1.,
-                    open: None,
+                    open: vec![],
                 },
             ),
             (

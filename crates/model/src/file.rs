@@ -130,9 +130,10 @@ impl WriteMode {
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
 pub(crate) const VERSION: u64 = SKETCH_MORE_SINCE;
-const SKETCH_MORE_SINCE: u64 = 20;
+const SKETCH_MORE_SINCE: u64 = 21;
 const MEASURE_AND_MIRROR_SINCE: u64 = 18;
 const OUTLINES_SINCE: u64 = 17;
+const MULTI_SHELL_SINCE: u64 = 20;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
 const JSON_DEPTH: u32 = 12;
 const UNITS: &str = "mm";
@@ -158,7 +159,9 @@ impl Document {
             use solid_engine::Constraint::*;
             matches!(c, Diameter(..) | Midpoint(..) | Symmetric(..) | TranslationX(..) | TranslationY(..) | OffsetRadius(..) | ArcContact(..))
         }));
+        let multiple_openings = self.items().iter().any(|i| matches!(&i.kind, Kind::Shell { open, .. } if open.len() > 1));
         let version = if more { SKETCH_MORE_SINCE }
+            else if multiple_openings { MULTI_SHELL_SINCE }
             else if self.items().iter().any(|i| i.reference_plane().is_some()) { planes::SINCE }
             else if self.items().iter().any(|i| i.density != 1. || match i.kind {
                 Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. }, .. } => true,
@@ -689,7 +692,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
                 Kind::Loft { sections: ids.iter().map(|id| id.as_u64().ok_or("needs a sketch id for each loft section")).collect::<Result<_, _>>()? }
             }
             "pattern" | "mirror" => patterns::read(tag, value, version)?,
-            _ => finish::read(tag, value)?,
+            _ => finish::read(tag, value, version)?,
         }
     };
     let position = numbers(field("position")?).ok_or("has a \"position\" that is not three numbers")?;
@@ -899,7 +902,7 @@ mod tests {
         for _ in 0..2000 {
             let mut feature = items[0].clone();
             feature.id = root + 1;
-            feature.kind = Kind::Shell { source: root, thickness: 1., open: None };
+            feature.kind = Kind::Shell { source: root, thickness: 1., open: vec![] };
             feature.position = [0.001, 0., 0.];
             feature.suppressed = true;
             root = feature.id;
@@ -922,7 +925,7 @@ mod tests {
         let mut items = opened.items().to_vec();
         for _ in 0..49 {
             let mut next = items.last().unwrap().clone();
-            next.kind = Kind::Shell { source: next.id, thickness: 1., open: None };
+            next.kind = Kind::Shell { source: next.id, thickness: 1., open: vec![] };
             next.id += 1;
             items.push(next);
         }

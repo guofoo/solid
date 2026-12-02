@@ -616,7 +616,7 @@ fn shell_opens_only_the_picked_island_and_caches_each_opening() {
     let pair = Solid::Boolean { mode: BoolMode::Union, a: Box::new(cube.clone()),
         tools: vec![placed(cube, [20., 0., 0.], [0.; 3])] };
     let shell = |x| Solid::Shell { solid: Box::new(pair.clone()), thickness: 1.,
-        open: Some(FacePick { point: [x, 5., 0.], normal: [0., 1., 0.] }) };
+        open: vec![FacePick { point: [x, 5., 0.], normal: [0., 1., 0.] }] };
     let mut engine = MeshEngine::new();
     let left = engine.build(&shell(0.)).unwrap();
     let right = engine.build(&shell(20.)).unwrap();
@@ -670,7 +670,7 @@ fn stl_refuses_even_partial_precision_loss_before_writing_the_header() {
 #[test]
 fn a_shallow_tray_needs_room_for_only_one_floor() {
     let shell = Solid::Shell { solid: Box::new(cuboid(40., 3., 30.)), thickness: 2.,
-        open: Some(FacePick { point: [0., 1.5, 0.], normal: [0., 1., 0.] }) };
+        open: vec![FacePick { point: [0., 1.5, 0.], normal: [0., 1., 0.] }] };
     assert!((build(&shell).volume - (3600. - 36. * 26.)).abs() < 1e-4);
 }
 

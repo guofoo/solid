@@ -392,7 +392,7 @@ fn refused_contact(p: Profile, cause: &str) {
     assert_eq!(p.overlap_reason().unwrap().to_lowercase(), cause);
     let body = extrude(p, Plane::Xy, 3., false);
     for feature in [body.clone(), Solid::Fillet { solid: Box::new(body.clone()), radius: 0.2, edges: vec![] },
-                    Solid::Shell { solid: Box::new(body), thickness: 0.25, open: None }] {
+                    Solid::Shell { solid: Box::new(body), thickness: 0.25, open: vec![] }] {
         assert_eq!(MeshEngine::new().build(&feature).unwrap_err(), error);
     }
 }
