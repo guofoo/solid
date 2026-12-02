@@ -49,10 +49,9 @@ enum Support<'a> {
 }
 impl<'a> Support<'a> {
     fn new(k: &Kernel, g: &Geometry<'_>, id: Id, s: &'a Surface) -> R<Self> {
-        if g.file.has(id, "B_SPLINE_SURFACE_WITH_KNOTS") {
-            let (_, tail) = g.spline_parts(id, "B_SPLINE_SURFACE", 7)?;
-            let u = tail.at(2)?.nums()?;
-            let v = tail.at(3)?.nums()?;
+        if let makepad_csg_brep::surface::surface::SurfaceKind::BSpline(net) = s.kind() {
+            let c = net.canonical().msg()?;
+            let (u, v) = (c.u_knots, c.v_knots);
             let dom = s.natural_uv_domain_with_nurb(k).msg()?;
             let grid = |knots: &[f64], lo: f64, hi: f64| {
                 let mut out = vec![lo];
@@ -95,7 +94,7 @@ impl<'a> Support<'a> {
         match kind {
             "PLANE" => Ok(Self::Plane(f)),
             "CYLINDRICAL_SURFACE" => Ok(Self::Cone(f, len(2)?, 0.)),
-            "CONICAL_SURFACE" => Ok(Self::Cone(f, len(2)?, a.at(3)?.num()?.tan())),
+            "CONICAL_SURFACE" => Ok(Self::Cone(f, len(2)?, (a.at(3)?.num()? * g.angle).tan())),
             "SPHERICAL_SURFACE" => Ok(Self::Sphere(f, len(2)?)),
             "TOROIDAL_SURFACE" => Ok(Self::Torus(f, len(2)?, len(3)?)),
             _ => Err(format!("unsupported surface {kind}")),

@@ -56,7 +56,7 @@ impl ShellReader<'_, '_> {
             .map_err(|e| format!("edge #{id}: {e}"))?;
         let n = self.d.edges.len() as u64;
         self.d.curves_3d.push(Keyed {
-            key: ObjectKey(id),
+            key: ObjectKey(2 * n + 1),
             object: curve,
         });
         self.d.edges.push(EdgeData {
@@ -70,6 +70,62 @@ impl ShellReader<'_, '_> {
         self.edges.insert(id, n);
         Ok(n)
     }
+    // A STEP cone may close its periodic patch with a vertex loop instead of a meridian.
+    // The kernel needs both uses of the same meridian in the ring's loop to integrate it.
+    fn apex_seam(&mut self, surface: Id, start: usize) -> R<()> {
+        if !self.g.file.has(surface, "CONICAL_SURFACE") {
+            return Ok(());
+        }
+        let loops = &self.d.loops[start..];
+        let [ring, pole] = loops else { return Ok(()) };
+        if ring.loop_type != 0 || pole.loop_type != 1 {
+            return Ok(());
+        }
+        let va = pole.vertex;
+        let end = self.d.vertices[va as usize].point;
+        let eu = &self.d.edgeuses[ring.start_eu as usize];
+        let e = &self.d.edges[eu.edge as usize];
+        let vr = if eu.orientation != 0 {
+            e.start_vertex
+        } else {
+            e.end_vertex
+        };
+        let pt = self.d.vertices[vr as usize].point;
+        if pt.distance(end) <= self.g.tol {
+            return Err("the conical rim meets its vertex loop".into());
+        }
+        self.d.loops.pop();
+        self.d.loops[start].num_eu += 2;
+        let curve = makepad_csg_brep::curve::curve::Curve::from(
+            makepad_csg_brep::curve::line::Line::from_points(pt, end, 3),
+        );
+        let interval = curve.natural_interval();
+        let ei = self.d.edges.len() as u64;
+        self.d.curves_3d.push(Keyed {
+            key: ObjectKey(2 * ei + 1),
+            object: curve,
+        });
+        self.d.edges.push(EdgeData {
+            curve: ei,
+            interval,
+            start_vertex: vr,
+            end_vertex: va,
+            prim_eu: self.d.edgeuses.len() as i64,
+            zone_tol_3d: self.g.tol,
+            ..EdgeData::zeroed()
+        });
+        for orientation in [1, 0] {
+            self.d.edgeuses.push(EuData {
+                edge: ei,
+                loop_: start as u64,
+                orientation,
+                uv_curve: 999_999,
+                ..EuData::zeroed()
+            })
+        }
+        Ok(())
+    }
+
     fn face(
         &mut self,
         k: &Kernel,
@@ -97,7 +153,16 @@ impl ShellReader<'_, '_> {
             let flag = b.at(2)?.flag()?;
             if self.g.file.has(l, "VERTEX_LOOP") {
                 let v = self.vertex(self.g.file.fields(l, "VERTEX_LOOP")?.at(1)?.id()?)?;
-                points.push(self.d.vertices[v as usize].point);
+                let pt = self.d.vertices[v as usize].point;
+                if let Ok(a) = self.g.file.fields(surface_id, "CONICAL_SURFACE") {
+                    let f = self.g.frame(a.at(1)?.id()?)?;
+                    let slope = (a.at(3)?.num()? * self.g.angle).tan();
+                    let apex = f.o - f.z * (a.at(2)?.num()? * self.g.mm / slope);
+                    if apex.distance(pt) > self.g.tol {
+                        return Err("the cone's vertex loop lies away from its apex".into());
+                    }
+                }
+                points.push(pt);
                 self.d.loops.push(LoopData {
                     vertex: v,
                     loop_type: 1,
@@ -191,10 +256,11 @@ impl ShellReader<'_, '_> {
             )?;
             self.flux += if inner { -volume } else { volume };
         }
+        self.apex_seam(surface_id, start_loop)?;
         let n = self.d.faces.len() as u64;
         let domain = s.natural_uv_domain_with_nurb(k).msg()?;
         self.d.surfaces.push(Keyed {
-            key: ObjectKey(id),
+            key: ObjectKey(2 * n + 2),
             object: s,
         });
         self.d.faces.push(FaceData {
@@ -264,11 +330,11 @@ pub(super) fn build(k: &mut Kernel, g: &Geometry<'_>, id: Id, validate: bool) ->
                 .face(k, face, i != 0, &mut uses)
                 .map_err(|e| format!("face #{face}: {e}"))?
         }
-        if validate && (reader.flux - start_flux) * (if i == 0 { 1. } else { -1. }) <= 0. {
-            return Err(format!("shell #{s} encloses no positive volume"));
-        }
         if uses.values().any(|u| *u != [1, 1]) {
             return Err(format!("shell #{s} has an open or multiply used edge"));
+        }
+        if validate && (reader.flux - start_flux) * (if i == 0 { 1. } else { -1. }) <= 0. {
+            return Err(format!("shell #{s} encloses no positive volume"));
         }
     }
     let mut body = Brep::new_with_infinite_region().msg()?;

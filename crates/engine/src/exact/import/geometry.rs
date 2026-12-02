@@ -28,6 +28,7 @@ fn unit(v: Vec3) -> R<Vec3> {
         Err("a direction has zero or invalid length".into())
     }
 }
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Frame {
     pub o: Vec3,
     pub x: Vec3,
@@ -37,6 +38,7 @@ pub struct Frame {
 pub struct Geometry<'a> {
     pub file: &'a File,
     pub mm: f64,
+    pub angle: f64,
     pub tol: f64,
 }
 fn ints(v: &Value) -> R<Vec<usize>> {
@@ -81,7 +83,7 @@ impl Geometry<'_> {
     pub fn point(&self, id: Id) -> R<Vec3> {
         Ok(self.xyz(id, "CARTESIAN_POINT")? * self.mm)
     }
-    fn dir(&self, id: Id) -> R<Vec3> {
+    pub(super) fn dir(&self, id: Id) -> R<Vec3> {
         unit(self.xyz(id, "DIRECTION")?)
     }
     pub fn vertex(&self, id: Id) -> R<Vec3> {
@@ -122,7 +124,7 @@ impl Geometry<'_> {
             Err(format!("incomplete spline #{id}"))
         }
     }
-    fn spline_curve(&self, id: Id) -> R<Curve> {
+    pub(super) fn spline_curve(&self, id: Id) -> R<Curve> {
         let (a, b) = self.spline_parts(id, "B_SPLINE_CURVE", 5)?;
         let d = degree(a.at(0)?)?;
         let pts = a
@@ -233,8 +235,8 @@ impl Geometry<'_> {
             "LINE" => {
                 let args = file.fields(id, kind)?;
                 let org = self.point(args.at(1)?.id()?)?;
-                let vector = file.fields(args.at(2)?.id()?, "VECTOR")?;
-                let axis = self.dir(vector.at(1)?.id()?)?;
+                let vector = self.vector(args.at(2)?.id()?)?;
+                let axis = unit(vector)?;
                 if (start - org).cross(axis).length() > self.tol
                     || (end - org).cross(axis).length() > self.tol
                     || (end - start).dot(axis) <= 0.
@@ -343,6 +345,12 @@ impl Geometry<'_> {
         }
         let kind = self.file.kind(id)?;
         let a = self.file.fields(id, kind)?;
+        if matches!(
+            kind,
+            "SURFACE_OF_LINEAR_EXTRUSION" | "SURFACE_OF_REVOLUTION"
+        ) {
+            return self.swept(id, points);
+        }
         if !matches!(
             kind,
             "PLANE"
@@ -392,7 +400,7 @@ impl Geometry<'_> {
             "CYLINDRICAL_SURFACE" | "CONICAL_SURFACE" => {
                 let (mut lo, mut hi) = bounds(f.z);
                 let slope = if kind == "CONICAL_SURFACE" {
-                    a.at(3)?.num()?.tan()
+                    (a.at(3)?.num()? * self.angle).tan()
                 } else {
                     0.
                 };

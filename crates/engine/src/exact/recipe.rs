@@ -518,7 +518,7 @@ pub(super) fn lower(
             open,
         } if valid(thickness) => {
             crate::shell::check_cavity(solid, thickness, open)?;
-            if !matches!(unplaced(solid), Solid::Box { .. } | Solid::Cylinder { .. }) {
+            if !matches!(unplaced(solid), Solid::Box { .. } | Solid::Cylinder { .. } | Solid::Imported(_)) {
                 return Err(explain("shelling a composite body uses triangles"));
             }
             let source = child(graph, solid)?;

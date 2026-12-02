@@ -2,19 +2,21 @@
 mod flux;
 mod geometry;
 mod part21;
+mod placements;
 mod source;
+mod swept;
 mod topology;
 mod units;
 
-use geometry::{Explain, Geometry};
+use geometry::{Explain, Frame};
 use makepad_csg_brep::kernel::Kernel;
 use makepad_csg_brep_model::{
     guarded,
     ops::{new_kernel, Body},
     query, stack_size, tess, BrepError, CancelToken,
 };
-use part21::{Fields, File, Id, R};
-use std::{collections::HashMap, sync::Arc};
+use part21::{File, Id, R};
+use std::sync::Arc;
 
 #[derive(Clone)]
 pub struct ImportedBody {
@@ -76,8 +78,11 @@ impl ImportedBody {
                     let file = part21::parse(&text)?;
                     let mut roots = solids(&file);
                     let id = roots.next().ok_or("Embedded STEP contains no solid")?;
-                    let contexts = representations(&file)?;
-                    let g = geometry(&file, id, &contexts)?;
+                    let root = placements::instances(&file)?
+                        .into_iter()
+                        .next()
+                        .ok_or("Missing embedded representation")?;
+                    let g = placements::geometry(&file, root.context)?;
                     topology::build(k, &g, id, false).map(|(b, _)| b)
                 };
                 build().map_err(BrepError::Input)
@@ -104,56 +109,27 @@ fn solids(file: &File) -> impl Iterator<Item = Id> + '_ {
         })
         .map(|(&id, _)| id)
 }
-fn representations(file: &File) -> R<HashMap<Id, Id>> {
-    let mut result = HashMap::new();
-    for (&id, row) in &file.rows {
-        if row.iter().any(|(k, _)| {
-            matches!(
-                k.as_str(),
-                "MAPPED_ITEM"
-                    | "CONTEXT_DEPENDENT_SHAPE_REPRESENTATION"
-                    | "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION"
-            )
-        }) {
-            return Err(format!("STEP entity #{id} places an assembly or mapped representation. Export its parts as individual solids."));
-        }
-        if let Some((_, a)) = row.iter().find(|(k, _)| {
-            matches!(
-                k.as_str(),
-                "ADVANCED_BREP_SHAPE_REPRESENTATION"
-                    | "MANIFOLD_SURFACE_SHAPE_REPRESENTATION"
-                    | "SHAPE_REPRESENTATION"
-                    | "FACETED_BREP_SHAPE_REPRESENTATION"
-            )
-        }) {
-            let ctx = a.at(2)?.id()?;
-            for i in a.at(1)?.ids()? {
-                if result.insert(i, ctx).is_some_and(|v| v != ctx) {
-                    return Err(format!(
-                        "STEP item #{i} appears in conflicting representation contexts"
-                    ));
-                }
-            }
-        }
-    }
-    Ok(result)
-}
-fn geometry<'a>(file: &'a File, id: Id, contexts: &HashMap<Id, Id>) -> R<Geometry<'a>> {
-    let ctx = contexts
-        .get(&id)
-        .ok_or_else(|| format!("solid #{id} has no representation and length unit"))?;
-    let (mm, tol) = units::context(file, *ctx)?;
-    Ok(Geometry { file, mm, tol })
-}
 fn prepare(
     k: &mut Kernel,
     file: &File,
     id: Id,
     name: &str,
-    contexts: &HashMap<Id, Id>,
+    instance: &placements::Instance,
 ) -> R<ImportedBody> {
-    let g = geometry(file, id, contexts)?;
+    let frame = instance.frame.clone()?;
+    let g = placements::geometry(file, instance.context)?;
     let (mut body, volume) = topology::build(k, &g, id, true)?;
+    if frame != Frame::IDENTITY {
+        let xyz = |v: makepad_csg_brep::math::Vec3| [v.x, v.y, v.z];
+        makepad_csg_brep_model::ops::place_frame(
+            k,
+            &mut body,
+            xyz(frame.o),
+            xyz(frame.x),
+            xyz(frame.y),
+        )
+        .msg()?;
+    }
     makepad_csg_brep_model::ops::check_solid(&body, "import").msg()?;
     let mut m = query::measure(k, &mut body).msg()?;
     (m.volume, m.area) = query::volume_area(k, &mut body, 1e-9).msg()?;
@@ -166,7 +142,7 @@ fn prepare(
             m.volume
         ));
     }
-    let source = if g.mm == 1. {
+    let source = if g.mm == 1. && g.angle == 1. && frame == Frame::IDENTITY {
         source::records(file, id, 0, name)?
     } else {
         None
@@ -210,12 +186,13 @@ pub fn import_step(text: &str) -> R<StepImport> {
             .stack_size(stack_size())
             .spawn_scoped(scope, || {
                 let file = part21::parse(text)?;
-                let contexts = representations(&file)?;
+                let instances = placements::instances(&file)?;
                 let mut out = StepImport {
                     bodies: vec![],
                     omitted: vec![],
                 };
-                for (i, id) in solids(&file).enumerate() {
+                for (i, instance) in instances.iter().enumerate() {
+                    let id = instance.id;
                     let row = file.row(id)?;
                     let name = row
                         .iter()
@@ -224,7 +201,7 @@ pub fn import_step(text: &str) -> R<StepImport> {
                         .map(str::to_owned)
                         .unwrap_or_else(|| format!("Solid {}", i + 1));
                     let result = guarded(stack_size(), &CancelToken::new(), None, || {
-                        prepare(&mut new_kernel(), &file, id, &name, &contexts)
+                        prepare(&mut new_kernel(), &file, id, &name, instance)
                             .map_err(BrepError::Input)
                     });
                     match result {

@@ -48,11 +48,53 @@ fn value(v: &Value) -> R<f64> {
         _ => v.num(),
     }
 }
-pub(super) fn context(file: &File, ctx: Id) -> R<(f64, f64)> {
+fn angle(file: &File, id: Id, depth: usize) -> R<f64> {
+    if depth > 16 {
+        return Err("Cyclic STEP angle units".into());
+    }
+    if let Ok(a) = file.fields(id, "SI_UNIT") {
+        return if matches!(a.last(),Some(Value::Enum(s)) if s=="RADIAN")
+            && matches!(a.get(a.len().saturating_sub(2)), Some(Value::Omitted))
+        {
+            Ok(1.)
+        } else {
+            Err("Unsupported STEP plane-angle unit".into())
+        };
+    }
+    let factor = file
+        .fields(id, "CONVERSION_BASED_UNIT")?
+        .last()
+        .ok_or("missing angle conversion")?
+        .id()?;
+    let m = file
+        .fields(factor, "MEASURE_WITH_UNIT")
+        .or_else(|_| file.fields(factor, "PLANE_ANGLE_MEASURE_WITH_UNIT"))?;
+    let n = match m.at(0)? {
+        Value::Typed(name, vals)
+            if name == "PLANE_ANGLE_MEASURE" || name == "POSITIVE_PLANE_ANGLE_MEASURE" =>
+        {
+            vals.at(0)?.num()?
+        }
+        v => v.num()?,
+    };
+    let rad = n * angle(file, m.at(1)?.id()?, depth + 1)?;
+    if rad > 0. && rad.is_finite() {
+        Ok(rad)
+    } else {
+        Err("Invalid angle conversion".into())
+    }
+}
+pub(super) fn context(file: &File, ctx: Id) -> R<(f64, f64, f64)> {
     let units = file
         .fields(ctx, "GLOBAL_UNIT_ASSIGNED_CONTEXT")?
         .at(0)?
         .ids()?;
+    let rad = units
+        .iter()
+        .find(|i| file.has(**i, "PLANE_ANGLE_UNIT"))
+        .map(|i| angle(file, *i, 0))
+        .transpose()?
+        .unwrap_or(1.);
     let mut lengths = units.into_iter().filter(|&u| {
         file.has(u, "LENGTH_UNIT")
             || file
@@ -85,5 +127,5 @@ pub(super) fn context(file: &File, ctx: Id) -> R<(f64, f64)> {
             tol = Some(tol.map_or(uncertainty, |t: f64| t.min(uncertainty)));
         }
     }
-    Ok((mm, tol.unwrap_or(1e-5).min(1e-5)))
+    Ok((mm, tol.unwrap_or(1e-5).min(1e-5), rad))
 }
