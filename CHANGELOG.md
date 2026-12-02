@@ -2,6 +2,26 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.18: Exchange (2026-12-02)
+
+- Click **Export STEP** beside **Export STL** to save the visible exact bodies to a
+  millimetre STEP file. Cylinders, cones, spheres, tori and spline faces keep their
+  geometry. Each solid takes its tree item's name, position and rotation.
+- The same export runs without a window with `solid --export-step out.step part.solid`.
+  The result counts the closed solids written. A tree item with disconnected pieces
+  produces one named solid per piece.
+- Preparation and writing run on workers. The status and CLI name each approximate
+  or failed part left out and give its build reason. If no exact part remains, the
+  export stops and preserves any existing output.
+
+**Known problems**
+
+- The test reader checks the shells and independently measures the files. Opening
+  these files in SolidWorks, Fusion and FreeCAD remains to be checked.
+- The curved sweep and square-to-round loft in the handle-and-funnel sample are
+  approximate. Only its drafted extrusion exports. STEP import, colours and assembly
+  structure are outside this version.
+
 ## v0.14.5: Delete acts on what was clicked (2026-12-01)
 
 The tester who found that Delete removed the whole part rechecked v0.14.4: all eight of their

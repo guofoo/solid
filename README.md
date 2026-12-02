@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-01): v0.14.5 is the newest release.** v0.6 "Exact" was tagged after `v0.13`, because it waited for the kernel decision; its fix releases continue from there. Tags: `v0.1` to `v0.14`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.14.1` to `v0.14.5`, `v0.10.1` to `v0.10.6` and `v0.12.1`.
+**Status (2026-12-02): v0.18 Exchange adds STEP export on this branch. The latest tag at its base is v0.14.5.** v0.6 "Exact" was tagged after `v0.13`, because it waited for the kernel decision; its fix releases continue from there. Tags: `v0.1` to `v0.14`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.14.1` to `v0.14.5`, `v0.10.1` to `v0.10.6` and `v0.12.1`.
 
 ## What it does today
 
@@ -30,14 +30,14 @@ A SolidWorks-class 3D CAD application, written in Rust on the
 - **Looking**: orbit, pan, zoom, the six standard views, a section view with a capped cut
   whose plane can be dragged or put on a face, shaded and wireframe display, a measure tool
   (point to point, point to face, face to face), volume, surface area and centre of mass.
-- **Files**: undo and redo, save and open (every older file version still opens), STL export.
+- **Files**: undo and redo, save and open (every older file version still opens), STL export and exact STEP export.
 - **Toolbar**: every command has an icon over its name.
 
 Geometry is exact since v0.6: bodies are built by a B-rep kernel, so a cylinder's volume reads
 π·r²·h to three decimals and a rounded edge is one true face. After an edit a quick preview
 built from triangles shows first, and the exact body replaces it a moment later (the build
 state row says so in between). A body the kernel cannot build stays as the triangle engine
-built it, reads "about", and says why. STEP export is a later version.
+built it, reads "about", and says why. Export STEP leaves out approximate or failed parts and lists each reason.
 
 ## Try it
 
@@ -45,7 +45,8 @@ built it, reads "about", and says why. STEP export is a later version.
 cargo build --release --offline -p solid     # needs the Makepad checkout at ../mp/makepad
 ./target/release/solid                        # or: ./target/release/solid part.solid
 ./target/release/solid samples/bracket.solid  # a part built by hand with ten commands
-./target/release/solid --export-stl part.stl part.solid   # export without a window
+./target/release/solid --export-stl part.stl part.solid   # triangles
+./target/release/solid --export-step part.step part.solid # exact solids, without a window
 ```
 
 `samples/` has four parts to open first: `bracket.solid` (a bearing bracket: rounded plate, boss,
