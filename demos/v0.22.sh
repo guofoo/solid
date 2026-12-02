@@ -179,7 +179,7 @@ for as_hole in [False,True]:
         else:
             w.press('Sketch on Face'); w.expect('button "Finish Sketch"')
             w.key('KeyF')
-            w.press('Circle'); wall(20,15); w.field(0,3.5)
+            w.press('Circle'); wall(20,15); w.field(0,7)
             w.expect('1 closed outline'); w.press('Pick')
             for x,y,v in [(40,6,20),(0,30,15)]:
                 w.expect('Pick a support edge or face'); wall(x,y); w.expect('Shift-click a sketch item')
@@ -262,7 +262,7 @@ with opened(snapped) as w:
     w.press('Top');w.key('KeyF');w.point(-10,6,height=5)
     w.expect('Picked: 1 face');w.press('Sketch on Face')
     w.expect('Pick a support edge or face');w.key('KeyF')
-    w.press('Circle');w.point(10,0,height=5);w.field(0,7)
+    w.press('Circle');w.point(10,0,height=5);w.field(0,14)
     w.expect('Snapped to the part')
     w.press('Centreline');w.point(-30,-20,height=5);w.point(30,7,height=5)
     w.expect('Snapped to the part')

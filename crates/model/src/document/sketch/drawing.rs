@@ -106,7 +106,9 @@ impl Document {
         relations: &[DrawRelation],
     ) -> Result<OutlineId, String> {
         outline.check_input_coordinates(None)?;
-        self.new_outline(sketch, |s, id, ids| s.append_outline(id, &outline, relations, ids, false))
+        let id = self.new_outline(sketch, |s, id, ids| s.append_outline(id, &outline, relations, ids, false))?;
+        if matches!(outline, Outline::Circle { .. }) { self.name_last_edit("Circle"); }
+        Ok(id)
     }
     pub fn sketch_add_curve(&mut self, sketch: ItemId, curve: LooseCurve) -> Result<CurveId, String> {
         self.sketch_add_curve_with(sketch, curve, &[])

@@ -21,6 +21,7 @@ pub enum SketchCommand {
     Tool(SketchTool),
     Arc,
     Fillet,
+    Copy(sketch_copies::CopyTool),
     Constrain(dimensions::Command),
     Part(part_sketch::Action),
     Feature(Feature),
@@ -41,6 +42,7 @@ pub struct Editor {
     pub picked: Vec<dimensions::Pick>,
     pub drag: Option<dimensions::Drag>,
     pub angle_corners: Option<(u64, HashMap<(u32, u32), [bool; 2]>)>,
+    pub pending_copy: Option<sketch_copies::CopyTool>,
     pub last_fillet: Option<(u32, f64)>,
 }
 
@@ -183,6 +185,7 @@ impl State {
             picked: vec![],
             drag: None,
             last_fillet: None,
+            pending_copy: None,
             angle_corners: None,
         });
         status
@@ -579,7 +582,7 @@ pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize
         match (&mut outline, index) {
             (Outline::Rect { center, .. } | Outline::Circle { center, .. }, 0 | 1) => center[index] = v,
             (Outline::Rect { size, .. }, 2 | 3) => size[index - 2] = v,
-            (Outline::Circle { radius, .. }, 2) => *radius = v,
+            (Outline::Circle { radius, .. }, 2) => *radius = v / 2.,
             _ => return "Unknown outline field".into(),
         }
         if let Err(error) = outline.validate() {
@@ -669,7 +672,7 @@ mod tests {
         let id = circle(&mut s, 10.);
         let key = sketch(&s.doc, id).unwrap().outlines[0].0;
         let circle = s.doc.sketch_outline(id, key).unwrap();
-        for (i, v) in [(0, "1.25"), (1, "-9"), (2, "3.5")] {
+        for (i, v) in [(0, "1.25"), (1, "-9"), (2, "7")] {
             edit_outline(&mut s.doc, id, key, i, v);
         }
         assert_eq!(

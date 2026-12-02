@@ -248,3 +248,19 @@ fn older_combinations_open_and_features_must_own_one_existing_sketch() {
         }
     }
 }
+
+#[test]
+fn inspecting_a_sketch_reuses_its_report_across_redraws_failed_edits_and_undo() {
+    let mut d = Document::new();
+    let sk = d.add_sketch(Plane::Xy);
+    d.sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 4. }).unwrap();
+    let snapshot = d.build_snapshot();
+    let report = snapshot.sketch_state(sk).unwrap();
+    assert!(std::ptr::eq(report, d.sketch_state(sk).unwrap()));
+    assert!(d.sketch_constrain(sk, solid_engine::Constraint::Radius(1, -3.)).is_err());
+    assert!(std::ptr::eq(report, d.sketch_state(sk).unwrap()));
+    d.sketch_constrain(sk, solid_engine::Constraint::Radius(1, 6.)).unwrap();
+    assert_eq!(d.sketch_state(sk).unwrap().freedom + 1, report.freedom);
+    assert!(d.undo());
+    assert!(std::ptr::eq(report, d.sketch_state(sk).unwrap()));
+}

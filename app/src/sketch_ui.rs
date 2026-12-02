@@ -51,7 +51,11 @@ impl App {
     pub(super) fn sync_sketch_tools(&self, cx: &mut Cx) {
         let Some(e) = &self.s.editor else { return };
         let arc = e.drawing.arc_armed();
+        let caption = if e.drawing.tool == SketchTool::Circle { "Diameter" } else { "Size" };
+        self.ui.label(cx, ids!(sketch_size_label)).set_text(cx, caption);
         for (path, tool) in [
+            (ids!(sketch_trim), SketchTool::Trim),
+            (ids!(sketch_centre_rect), SketchTool::CentreRectangle),
             (ids!(sketch_line), SketchTool::Line), (ids!(sketch_rectangle), SketchTool::Rectangle),
             (ids!(sketch_circle), SketchTool::Circle), (ids!(sketch_centreline), SketchTool::Centreline),
             (ids!(sketch_slot), SketchTool::Slot), (ids!(sketch_path), SketchTool::Path), (ids!(sketch_pick), SketchTool::Pick),
@@ -133,12 +137,14 @@ impl App {
         if !matches!(command, SketchCommand::Part(part_sketch::Action::Replace)) {
             if let Some(editor) = &mut self.s.editor { editor.choosing_reference = false; }
         }
+        if let Some(e) = &mut self.s.editor { e.pending_copy = None; }
         let message = match command {
             SketchCommand::New(plane) => self.s.new_sketch(plane),
             SketchCommand::Constrain(cmd) => self.s.constrain_picked(cmd),
             SketchCommand::Part(action) => self.s.part_command(action),
             SketchCommand::Edit => self.s.edit_sketch(),
             SketchCommand::Finish => self.s.finish_sketch(),
+            SketchCommand::Copy(tool) => self.s.copy_sketch_picks(tool,&self.ui.text_input(cx, ids!(sketch_size)).text()),
             SketchCommand::Fillet => self.s.sketch_fillet(&self.ui.text_input(cx, ids!(sketch_size)).text()),
             SketchCommand::Arc => {
                 let Some(e) = &mut self.s.editor else { return };
@@ -163,8 +169,8 @@ impl App {
             SketchCommand::Sections(command) => self.s.start_sections(command),
             SketchCommand::Feature(feature) => self.s.make_feature(feature),
         };
-        if matches!(command, SketchCommand::Constrain(_) | SketchCommand::Fillet) && self.s.doc.revision() == revision {
-            if matches!(command, SketchCommand::Fillet) {
+        if matches!(command, SketchCommand::Constrain(_) | SketchCommand::Fillet | SketchCommand::Copy(_)) && self.s.doc.revision() == revision {
+            if matches!(command, SketchCommand::Fillet | SketchCommand::Copy(_)) {
                 self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
                 self.refresh_sketches(cx);
                 self.sync_sketch_tools(cx);
@@ -195,7 +201,7 @@ impl App {
                 Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved),
                 _ => draw(
                     &geometry,
-                    &self.s.doc.sketch_state(e.id).unwrap(),
+                    self.s.doc.sketch_state(e.id).unwrap(),
                 ),
             };
             self.committed_sketches.retain(|piece| piece.id != e.id);
@@ -308,6 +314,7 @@ impl App {
                     self.s.doc.edit_on_part(e.id,Some(&pose),|doc| Ok(e.drawing.commit(doc,e.id,effect))).unwrap_or_else(|e|e)
                 } else {e.drawing.commit(&mut self.s.doc,e.id,effect)}
             }
+            Effect::Trim(at, reach) => self.s.trim_at(at, reach),
             Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
             Effect::Delete => self.s.delete_sketch_picks(),
             Effect::Preview => {
@@ -366,6 +373,10 @@ impl App {
         let Some(e) = &mut self.s.editor else { return };
         let input = self.ui.text_input(cx, ids!(sketch_size));
         if let Some((text, modifiers)) = input.returned(actions) {
+            if let Some(tool) = e.pending_copy {
+                self.sketch_command(cx, SketchCommand::Copy(tool));
+                return;
+            }
             let effect = e.drawing.typed(&text);
             e.drawing.record_return(modifiers.alt);
             if matches!(effect, Effect::Add(_) | Effect::Slot(..)) {
@@ -374,6 +385,7 @@ impl App {
             }
             self.drawing_effect(cx, effect);
         } else if input.escaped(actions) {
+            e.pending_copy = None;
             input.set_text(cx, "");
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }
@@ -393,7 +405,7 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
             Outline::Circle { center, radius } => vec![
                 ("Centre u", show_number(center[0])),
                 ("Centre v", show_number(center[1])),
-                ("Radius", show_number(*radius)),
+                ("Diameter", show_number(*radius * 2.)),
             ],
             Outline::Path { .. } => vec![("Corners", sketch_tools::path_text(o))],
         };

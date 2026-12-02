@@ -8,7 +8,7 @@ use makepad_strict_json::Value;
 use solid_engine::{Constraint, Curve, Outline, Plane, Segment, P2};
 use std::{collections::HashSet, fmt::Write};
 
-pub(super) const PART_REFERENCES_SINCE: u64 = 21;
+pub(super) const PART_REFERENCES_SINCE: u64 = 22;
 pub(super) const SUPPORT_SINCE: u64 = 16;
 
 pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, version: u64) {
@@ -53,6 +53,7 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, versio
         };
         if s.is_construction(*id) {
             out.push_str(r#", "construction": true"#);
+            if s.guides.contains(id) { out.push_str(r#", "guide": true"#); }
         } else if version >= OUTLINES_SINCE && drawing.contains(id) {
             out.push_str(r#", "drawing": true"#);
             if let Some(cap) = s.open_caps.get(id) {
@@ -106,6 +107,7 @@ fn write_constraint(out: &mut String, c: Constraint) {
         Fix(p) => write!(out, r#""type": "fix", "point": {p}"#),
         Coincident(a, b) => write!(out, r#""type": "coincident", "a": {a}, "b": {b}"#),
         FilletCorner(p, c, end) => write!(out, r#""type": "fillet_corner", "point": {p}, "curve": {c}, "contact": {end}"#),
+        ArcContact(p,c) => write!(out,r#""type": "arc_contact", "point": {p}, "curve": {c}"#),
         PointOn(p, c) => write!(out, r#""type": "point_on", "point": {p}, "curve": {c}"#),
         Horizontal(c) => write!(out, r#""type": "horizontal", "curve": {c}"#),
         Vertical(c) => write!(out, r#""type": "vertical", "curve": {c}"#),
@@ -114,6 +116,14 @@ fn write_constraint(out: &mut String, c: Constraint) {
         Tangent(a, b) => write!(out, r#""type": "tangent", "a": {a}, "b": {b}"#),
         Equal(a, b) => write!(out, r#""type": "equal", "a": {a}, "b": {b}"#),
         Length(c, v) => write!(out, r#""type": "length", "curve": {c}, "value": {v:?}"#),
+        OffsetRadius(a,b,v) => write!(out,r#""type": "offset_radius", "a": {a}, "b": {b}, "value": {v:?}"#),
+        Diameter(c,v) => write!(out,r#""type": "diameter", "curve": {c}, "value": {v:?}"#),
+        Midpoint(p,l) => write!(out,r#""type": "midpoint", "point": {p}, "curve": {l}"#),
+        Symmetric(a,b,l) => write!(out,r#""type": "symmetric", "a": {a}, "b": {b}, "curve": {l}"#),
+        TranslationX(a,b,v) | TranslationY(a,b,v) => {
+            let axis = if matches!(c, TranslationX(..)) { "translation_x" } else { "translation_y" };
+            write!(out,r#""type": "{axis}", "a": {a}, "b": {b}, "value": {v:?}"#)
+        }
         Radius(c, v) => write!(out, r#""type": "radius", "curve": {c}, "value": {v:?}"#),
         Distance(a, b, v) => write!(out, r#""type": "distance", "a": {a}, "b": {b}, "value": {v:?}"#),
         DistanceToLine(p, c, v) => {
@@ -156,6 +166,7 @@ fn read_constraint(v: &Value, version: u64) -> Result<Constraint, String> {
         Some("fix") => Fix(field("point")?),
         Some("coincident") => Coincident(field("a")?, field("b")?),
         Some("fillet_corner") if version >= 12 => FilletCorner(field("point")?, field("curve")?, field("contact")?),
+        Some("arc_contact") if version >= super::SKETCH_MORE_SINCE => ArcContact(field("point")?,field("curve")?),
         Some("point_on") => PointOn(field("point")?, field("curve")?),
         Some("horizontal") => Horizontal(field("curve")?),
         Some("vertical") => Vertical(field("curve")?),
@@ -164,6 +175,12 @@ fn read_constraint(v: &Value, version: u64) -> Result<Constraint, String> {
         Some("tangent") => Tangent(field("a")?, field("b")?),
         Some("equal") => Equal(field("a")?, field("b")?),
         Some("length") => Length(field("curve")?, value()?),
+        Some("offset_radius") if version >= super::SKETCH_MORE_SINCE => OffsetRadius(field("a")?,field("b")?,value()?),
+        Some("diameter") if version >= super::SKETCH_MORE_SINCE => Diameter(field("curve")?,value()?),
+        Some("midpoint") if version >= super::SKETCH_MORE_SINCE => Midpoint(field("point")?,field("curve")?),
+        Some("symmetric") if version >= super::SKETCH_MORE_SINCE => Symmetric(field("a")?,field("b")?,field("curve")?),
+        Some("translation_x") if version >= super::SKETCH_MORE_SINCE => TranslationX(field("a")?,field("b")?,value()?),
+        Some("translation_y") if version >= super::SKETCH_MORE_SINCE => TranslationY(field("a")?,field("b")?,value()?),
         Some("radius") => Radius(field("curve")?, value()?),
         Some("distance") => Distance(field("a")?, field("b")?, value()?),
         Some("distance_to_line") => DistanceToLine(field("point")?, field("curve")?, value()?),
@@ -221,6 +238,12 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
             let curve = read_curve(v)?;
             if v.get("construction").and_then(Value::as_bool) == Some(true) {
                 explicit_construction.insert(curve_id);
+            }
+            if version >= super::SKETCH_MORE_SINCE && v.get("guide").map(|v|v.as_bool().ok_or("needs a boolean guide flag")).transpose()?.unwrap_or(false) {
+                if !matches!(curve,Curve::Line {..}) || !explicit_construction.contains(&curve_id) || v.get("drawing").and_then(Value::as_bool)==Some(true) {
+                    return Err("a sketch guide must be a construction line".into());
+                }
+                s.guides.insert(curve_id);
             }
             if version < OUTLINES_SINCE || !v.get("drawing").map(|v| v.as_bool().ok_or("needs a boolean drawing flag")).transpose()?.unwrap_or(false) {
                 s.construction.insert(curve_id);
@@ -283,6 +306,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
     }
     for (_, edges) in &s.outlines {
         for edge in edges {
+            if s.guides.contains(edge) { return Err("a sketch guide cannot be an outline side".into()); }
             s.construction.remove(edge);
             if s.open_caps.contains_key(edge) { return Err("a closed side also carries an open cap".into()); }
         }

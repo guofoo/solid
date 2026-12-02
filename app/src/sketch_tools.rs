@@ -13,6 +13,8 @@ pub enum SketchTool {
     Slot,
     Path,
     Pick,
+    CentreRectangle,
+    Trim,
 }
 
 #[derive(Debug, PartialEq)]
@@ -23,6 +25,7 @@ pub enum Effect {
     Centreline(P2, P2),
     Slot(P2, P2, f64),
     Pick(P2, f64),
+    Trim(P2, f64),
     Delete,
     Say(String),
 }
@@ -75,6 +78,7 @@ impl Drawing {
 
     fn two_point(&self, a: P2, b: P2) -> Outline {
         match self.tool {
+            SketchTool::CentreRectangle => Outline::Rect { center: a, size: std::array::from_fn(|i| 2.*(b[i]-a[i]).abs()) },
             SketchTool::Rectangle => Outline::Rect {
                 center: std::array::from_fn(|i| a[i] + (b[i] - a[i]) / 2.),
                 size: std::array::from_fn(|i| (a[i] - b[i]).abs()),
@@ -105,6 +109,7 @@ impl Drawing {
     }
     fn click_at(&mut self, p: P2, reach: f64) -> Effect {
         self.hover(p);
+        if self.tool == SketchTool::Trim { return Effect::Trim(p,reach); }
         if self.tool == SketchTool::Pick {
             return Effect::Pick(p, reach);
         }
@@ -259,7 +264,7 @@ impl Drawing {
             };
         }
         let outline = match self.tool {
-            SketchTool::Rectangle => {
+            SketchTool::Rectangle | SketchTool::CentreRectangle => {
                 let text = text.trim();
                 let parts: Vec<_> = if text.contains(['x', 'X']) {
                     text.split(['x', 'X']).collect()
@@ -281,14 +286,14 @@ impl Drawing {
                 let size = [w, h];
                 Outline::Rect {
                     size,
-                    center: std::array::from_fn(|i| a[i] + if p[i] < a[i] { -size[i] / 2. } else { size[i] / 2. }),
+                    center: if self.tool == SketchTool::CentreRectangle { a } else { std::array::from_fn(|i| a[i] + if p[i] < a[i] { -size[i] / 2. } else { size[i] / 2. }) },
                 }
             }
             SketchTool::Circle => {
                 let radius = match read_value(text, Quantity::Length) {
-                    Ok(radius) if radius > 0. => radius,
-                    Ok(_) => return Effect::Say("Enter a positive circle radius".into()),
-                    Err(error) => return Effect::Say(error.explain(text, || "Enter a positive circle radius".into())),
+                    Ok(diameter) if diameter > 0. => diameter/2.,
+                    Ok(_) => return Effect::Say("Enter a positive circle diameter".into()),
+                    Err(error) => return Effect::Say(error.explain(text, || "Enter a positive circle diameter".into())),
                 };
                 Outline::Circle { center: a, radius }
             }
@@ -314,19 +319,22 @@ impl Drawing {
             return match self.tool {
                 SketchTool::Path => "Path: click the corners. Return finishes the path",
                 SketchTool::Line => "Line: click the corners. Return closes the outline",
+                SketchTool::CentreRectangle => "Centre Rectangle: click the centre",
                 SketchTool::Rectangle => "Rectangle: click the first corner",
                 SketchTool::Circle => "Circle: click the centre",
                 SketchTool::Centreline => "Centreline: click the first end",
                 SketchTool::Slot => "Slot: click the first centre",
+                SketchTool::Trim => "Trim: click a piece between crossings",
                 SketchTool::Pick => "Pick: click an outline to edit it",
             }
             .into();
         };
         match self.tool {
+            SketchTool::CentreRectangle => format!("Centre Rectangle {} x {} mm", n(2.*(p[0]-a[0]).abs()),n(2.*(p[1]-a[1]).abs())),
             SketchTool::Rectangle => {
                 format!("Rectangle {} x {} mm", n((p[0] - a[0]).abs()), n((p[1] - a[1]).abs()))
             }
-            SketchTool::Circle => format!("Circle radius {} mm", n(distance(a, p))),
+            SketchTool::Circle => format!("Circle diameter {} mm", n(2.*distance(a, p))),
             SketchTool::Line | SketchTool::Path => {
                 let count = self.corners.len();
                 let noun = if count == 1 { "corner" } else { "corners" };
@@ -338,7 +346,7 @@ impl Drawing {
                 Some(&b) => format!("Slot width {} mm", n(slot_width(a, b, p))),
                 None => "Slot: click the other centre".into(),
             },
-            SketchTool::Pick => unreachable!(),
+            SketchTool::Pick | SketchTool::Trim => unreachable!(),
         }
     }
     pub fn preview(&self) -> Profile {
@@ -496,7 +504,7 @@ mod tests {
             ),
             (
                 SketchTool::Circle,
-                "Circle radius 5 mm",
+                "Circle diameter 10 mm",
                 Outline::Circle {
                     center: [1., 2.],
                     radius: 5.,
@@ -577,7 +585,7 @@ mod tests {
         d.click([1., 2.], 1.);
         assert!(matches!(d.typed("0"), Effect::Say(_)));
         assert_eq!(
-            d.typed("12.5"),
+            d.typed("25"),
             Effect::Add(Outline::Circle {
                 center: [1., 2.],
                 radius: 12.5

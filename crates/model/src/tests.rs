@@ -801,8 +801,7 @@ fn open_and_save_report_file_problems() {
     assert_eq!(fails(Document::open(&other)), format!("Could not open \"{}\". This is not a Solid document.", other.display()));
 
     let newer = folder.file("newer.solid");
-    let next = crate::file::VERSION + 1;
-    std::fs::write(&newer, format!(r#"{{"format":"solid-document","version":{next},"units":"mm","items":[]}}"#)).unwrap();
+    std::fs::write(&newer, format!(r#"{{"format":"solid-document","version":{},"units":"mm","items":[]}}"#, crate::file::VERSION + 1)).unwrap();
     assert!(fails(Document::open(&newer)).contains("saved by a newer version of Solid"));
 
     let broken = folder.file("broken.solid");

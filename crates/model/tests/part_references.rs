@@ -444,6 +444,8 @@ fn a_converted_rectangle_can_be_deleted_but_cannot_be_resized_or_trimmed_in_the_
         )
         .is_err());
     assert!(doc.sketch_fillet_corners(sk, &[corner], 1.).is_err());
+    let why = doc.sketch_trim(sk, ids[0], [0., 0.]).unwrap_err();
+    assert!(why.contains("Release Reference"), "{why}");
     assert_eq!(doc.to_json(), before);
     doc.sketch_remove_curve(sk, ids[0]).unwrap();
     assert_eq!(
@@ -658,12 +660,22 @@ fn a_plane_keeps_its_own_file_version_and_only_a_part_reference_promotes_the_doc
     assert_eq!(version(&doc), 19);
     let edge = edges.iter().find(|e| e.boundary).unwrap();
     let line = doc.convert_edges(sk, std::slice::from_ref(edge), false).unwrap()[0];
-    assert!(version(&doc) > 20);
+    assert!(version(&doc) > 21);
     let saved = doc.to_json();
     let mut loaded = Document::from_json(&saved).unwrap();
     assert_eq!(loaded.to_json(), saved);
     loaded.release_part_edge(sk, line).unwrap();
     assert_eq!(version(&loaded), 19);
+    loaded.try_sketch_add(sk, Outline::Circle { center: [2., 3.], radius: 4. }).unwrap();
+    let circle = sketch_data(&loaded, sk).curves.last().unwrap().0;
+    loaded.sketch_constrain(sk, Constraint::Diameter(circle, 8.)).unwrap();
+    assert_eq!(version(&loaded), 21);
+    let line = loaded.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[0];
+    assert!(version(&loaded) > 21);
+    let mut both = Document::from_json(&loaded.to_json()).unwrap();
+    both.release_part_edge(sk, line).unwrap();
+    assert_eq!(version(&both), 21);
+
 }
 
 #[test]

@@ -30,7 +30,7 @@ fn dot(a: P2, b: P2) -> f64 {
     a[0] * b[0] + a[1] * b[1]
 }
 
-fn curve_distance(g: &SketchGeometry, curve: Curve, p: P2) -> Option<f64> {
+pub(super) fn curve_distance(g: &SketchGeometry, curve: Curve, p: P2) -> Option<f64> {
     let at = |id| lookup(&g.points, id);
     Some(match curve {
         Curve::Line { a, b } => solid_viewport::math::dist_point_segment_2d(p, at(a)?, at(b)?),
@@ -57,33 +57,29 @@ fn curve_distance(g: &SketchGeometry, curve: Curve, p: P2) -> Option<f64> {
     })
 }
 
+// Projection can give coincident lines slightly different distances. Keep the
+// first curve (the seed before its generated guides) for a sub-pixel tie.
+fn nearest(entries: impl Iterator<Item = (Pick, f64)>, reach: f64) -> Option<Pick> {
+    entries
+        .filter(|(_, distance)| *distance <= reach)
+        .reduce(|best, next| if next.1 + reach * 1e-5 < best.1 { next } else { best })
+        .map(|(pick, _)| pick)
+}
+
 pub fn hit(g: &SketchGeometry, p: P2, reach: f64) -> Option<Pick> {
-    let nearest = |entries: &mut dyn Iterator<Item = (Pick, f64)>| {
-        entries
-            .filter(|(_, d)| *d <= reach)
-            .min_by(|a, b| a.1.total_cmp(&b.1))
-            .map(|(pick, _)| pick)
-    };
-    nearest(&mut g.points.iter().map(|&(id, q)| (Pick::Point(id), length(sub(p, q))))).or_else(|| {
-        nearest(
-            &mut g
-                .curves
-                .iter()
-                .filter_map(|&(id, c)| Some((Pick::Curve(id), curve_distance(g, c, p)?))),
-        )
+    nearest(g.points.iter().map(|&(id, q)| (Pick::Point(id), length(sub(p, q)))), reach).or_else(|| {
+        nearest(g.curves.iter().filter_map(|&(id, c)| Some((Pick::Curve(id), curve_distance(g, c, p)?))), reach)
     })
 }
 
 pub fn hit_projected(g: &SketchGeometry, at: P2, project: impl Fn(P2) -> Option<P2>) -> Option<Pick> {
-    let nearest = |it: &mut dyn Iterator<Item = (Pick, f64)>| it.filter(|(_, d)| *d <= 8.)
-        .min_by(|a, b| a.1.total_cmp(&b.1)).map(|(pick, _)| pick);
-    nearest(&mut g.points.iter().filter_map(|&(id, p)| Some((Pick::Point(id), length(sub(at, project(p)?)))))).or_else(|| {
-        nearest(&mut g.curves.iter().filter_map(|&(id, _)| {
+    nearest(g.points.iter().filter_map(|&(id, p)| Some((Pick::Point(id), length(sub(at, project(p)?))))), 8.).or_else(|| {
+        nearest(g.curves.iter().filter_map(|&(id, _)| {
             let distance = g.curve_segments(id).ok()?.into_iter().filter_map(|[a, b]| {
                 Some(solid_viewport::math::dist_point_segment_2d(at, project(a)?, project(b)?))
             }).min_by(f64::total_cmp)?;
             Some((Pick::Curve(id), distance))
-        }))
+        }), 8.)
     })
 }
 
@@ -178,6 +174,7 @@ pub enum Command {
     Coincident,
     Fix,
     Dimension,
+    Midpoint,
 }
 fn point(g: &SketchGeometry, id: u32) -> P2 {
     lookup(&g.points, id).expect("curve references a sketch point")
@@ -201,7 +198,7 @@ fn foot(p: P2, [a, b]: [P2; 2]) -> P2 {
 pub fn value(c: Constraint) -> Option<f64> {
     use Constraint::*;
     match c {
-        Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | Radius(_, v) | Angle(_, _, v) => Some(v),
+        Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | Diameter(_,v) | Radius(_, v) | Angle(_, _, v) => Some(v),
         _ => None,
     }
 }
@@ -217,6 +214,7 @@ impl Command {
             Self::Equal => "Equal needs two lines or two round curves",
             Self::Tangent => "Tangent needs a line and a round curve, or two round curves",
             Self::Coincident => "Coincident needs two points or a point and a curve",
+            Self::Midpoint => "Midpoint needs a point and a line",
             Self::Dimension => {
                 "Dimension needs one line, two points, a point and a line, a circle or arc, or two lines"
             }
@@ -257,6 +255,7 @@ impl Command {
                 .collect();
         }
         let c = match (self, picks) {
+            (Self::Midpoint, [P(p), C(l)] | [C(l), P(p)]) if line(*l) => Constraint::Midpoint(*p,*l),
             (Self::Parallel, [C(a), C(b)]) if line(*a) && line(*b) => Constraint::Parallel(*a, *b),
             (Self::Perpendicular, [C(a), C(b)]) if line(*a) && line(*b) => Constraint::Perpendicular(*a, *b),
             (Self::Tangent, [C(a), C(b)]) if round(*a) || round(*b) => Constraint::Tangent(*a, *b),
@@ -267,6 +266,7 @@ impl Command {
                 let [a, b] = g.dimension_ends(*c).unwrap().map(|p| point(g, p));
                 Constraint::Length(*c, length(sub(b, a)))
             }
+            (Self::Dimension, [C(c)]) if matches!(curve(*c), Some(Curve::Circle{..})) => Constraint::Diameter(*c, 2.*radius(g,curve(*c).unwrap()).unwrap()),
             (Self::Dimension, [C(c)]) if round(*c) => Constraint::Radius(*c, radius(g, curve(*c).unwrap()).unwrap()),
             (Self::Dimension, [P(a), P(b)]) => Constraint::Distance(*a, *b, length(sub(point(g, *a), point(g, *b)))),
             (Self::Dimension, [P(p), C(c)] | [C(c), P(p)]) if line(*c) => {
@@ -436,7 +436,8 @@ impl State {
                 Pick::Curve(k) => {
                     let c = lookup(&g.curves, k)?;
                     let measure = if let Some(r) = radius(&g, c) {
-                        format!("radius {} mm", show_number(r))
+                        if matches!(c,Curve::Circle {..}) { format!("diameter {} mm",show_number(2.*r)) }
+                        else { format!("radius {} mm", show_number(r)) }
                     } else {
                         let [a, b] = g.dimension_ends(k)?;
                         let overall = if Some((a, b)) == c.ends() { "" } else { " overall" };
@@ -526,7 +527,7 @@ impl State {
                 point,
                 target,
                 preview: g,
-                solved: self.doc.sketch_state(e.id).unwrap(),
+                solved: self.doc.sketch_state(e.id).unwrap().clone(),
             }),
             None => Drag::Foreign,
         });
@@ -588,6 +589,7 @@ impl Editor {
 
 impl State {
     pub fn sketch_fillet(&mut self, size: &str) -> String {
+        let pose = self.editor.as_ref().and_then(|e| self.display_pose(e.id));
         let need = "Pick corners where two lines of an outline meet";
         let Some(e) = self.editor.as_mut() else { return need.into() };
         if e.drawing.tool != SketchTool::Pick {
@@ -613,7 +615,12 @@ impl State {
             }).reduce(f64::min).unwrap_or(0.);
             (shortest / 5.).round().max(1.)
         };
-        let arc = match self.doc.sketch_fillet_corners(e.id, &corners, radius) {
+        let round = |doc: &mut Document| doc.sketch_fillet_corners(e.id, &corners, radius);
+        let result = match pose {
+            Some(g) => self.doc.edit_on_part(e.id, Some(&g), round),
+            None => round(&mut self.doc),
+        };
+        let arc = match result {
             Ok(arc) => arc,
             Err(reason) => return reason,
         };
