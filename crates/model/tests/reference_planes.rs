@@ -451,3 +451,39 @@ fn an_ambiguous_cap_keeps_its_named_plane_and_face_sketch_through_save_and_reope
         std::fs::remove_file(path).unwrap();
     }
 }
+
+#[test]
+fn duplicating_a_joined_boss_copies_its_face_plane_but_keeps_external_planes_shared() {
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = doc.add(ShapeKind::Box);
+    let (top, name) = face(&doc, &mut engine, stock, [0., 10., 0.], [0., 1., 0.]);
+    let plane = doc.add_reference_plane(ReferencePlane {
+        support: PlaneSupport::Face(top), offset: 0.,
+    }, vec![name]).unwrap();
+    let sk = doc.add_sketch_on_plane(plane).unwrap();
+    doc.sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+    let (joined, _) = doc.extrude_on_body(CombineMode::Union, stock, sk, 4.).unwrap();
+    let original = engine.build(&doc.tagged_solid_of(joined).unwrap()).unwrap();
+    let before = doc.to_json();
+    let copy = doc.duplicate(&[joined])[0];
+    let inputs = doc.inputs_of(copy);
+    let copy_stock = inputs[0].id;
+    let copy_sketch = doc.inputs_of(inputs[1].id)[0];
+    let copied_plane = copy_sketch.plane_link.unwrap().plane;
+    assert_ne!(copied_plane, plane);
+    assert_eq!(doc.plane_stock(copied_plane), Some(copy_stock));
+    assert_eq!(doc.item(copied_plane).unwrap().pick_names[0].as_ref().unwrap().faces[0].item, copy_stock);
+    doc.set_position(copy, [100., 0., -50.]);
+    let built = engine.build(&doc.tagged_solid_of(copy).unwrap()).unwrap();
+    assert_eq!(built.exact_bounds, original.exact_bounds);
+    assert!(built.centre.iter().zip(original.centre).all(|(a,b)| (a-b).abs() < 1e-7));
+    assert!(doc.undo() && doc.undo());
+    assert_eq!(doc.items(), Document::from_json(&before).unwrap().items());
+    assert!(doc.redo());
+    assert_eq!(Document::from_json(&doc.to_json()).unwrap().items(), doc.items());
+
+    let outside = doc.add_sketch_on_plane(plane).unwrap();
+    let copied_sketch = doc.duplicate(&[outside])[0];
+    assert_eq!(doc.item(copied_sketch).unwrap().plane_link.unwrap().plane, plane);
+}

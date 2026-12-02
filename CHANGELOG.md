@@ -10,6 +10,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 - A plane whose old face name could mean either of two extrusion caps survives Save and Open. It keeps its reference for Use Pick.
 
+- Duplicating a part with a boss on its own face plane brings that plane along. The copied boss follows its own stock when moved. Planes on other parts stay linked to those parts.
+
 ## v0.22 “Sketch on the part” (2026-12-02)
 
 - In **Edit Sketch** on a flat face, click a support edge and press **Convert**. Shift-click

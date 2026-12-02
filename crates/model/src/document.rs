@@ -740,29 +740,40 @@ impl Document {
             let Some(root) = self.item(id) else { continue };
             new_roots.push(self.copy_subtree(root, &mut next_id, &mut copies, &mut sketch_ids, &mut copied_ids));
         }
+        // A datum is a separate tree row. Bring it along once if a copied feature
+        // uses it and at least one of its support faces belongs to the copied parts.
+        let linked: Vec<_> = copies.iter().filter_map(|item| item.plane_link).collect();
+        for link in linked {
+            if copied_ids.contains_key(&link.plane) { continue; }
+            let Some(item) = self.item(link.plane) else { continue };
+            let Some(plane) = item.reference_plane() else { continue };
+            if plane.support.faces().iter().any(|face| copied_ids.contains_key(&face.target)) {
+                let mut copy = item.clone();
+                copy.id = next_id;
+                next_id = next_id.saturating_add(1);
+                copy.name = format!("Plane {}", Self::free_number("Plane", self.items.iter().chain(copies.iter())));
+                copied_ids.insert(link.plane, copy.id);
+                copies.push(copy);
+            }
+        }
         if copies.len() as u64 > self.remaining_item_ids() { return Vec::new(); }
         if !copies.is_empty() {
             self.record();
             self.next_id = next_id;
             self.sketch_ids.extend(sketch_ids);
-            // A separate boss may have been copied before its stock in another subtree.
+            let copied = |id| copied_ids.get(&id).copied().unwrap_or(id);
             for copy in &mut copies {
                 if let Some(link) = &mut copy.plane_link {
-                    if let Some(&id) = copied_ids.get(&link.plane) { link.plane = id; }
+                    link.plane = copied(link.plane);
                 }
                 if let Kind::Plane(plane) = &mut copy.kind {
-                    plane.support.remap(|id| copied_ids.get(&id).copied().unwrap_or(id));
-                    for name in copy.pick_names.iter_mut().flatten() {
-                        for face in &mut name.faces { Self::remap_surface(face, &copied_ids); }
-                    }
+                    plane.support.remap(copied);
                 }
-                let Kind::Sketch(sketch)=&mut copy.kind else { continue };
-                let Some(a)=&mut sketch.attachment else { continue };
-                if let Some(&id)=copied_ids.get(&a.target) {
-                    a.target=id;
-                    for name in copy.pick_names.iter_mut().flatten() {
-                        Self::remap_pick(name, &copied_ids);
-                    }
+                if let Kind::Sketch(sketch) = &mut copy.kind {
+                    if let Some(a) = &mut sketch.attachment { a.target = copied(a.target); }
+                }
+                for name in copy.pick_names.iter_mut().flatten() {
+                    Self::remap_pick(name, &copied_ids);
                 }
             }
             self.items.extend(copies);
@@ -828,14 +839,6 @@ impl Document {
                 };
                 let number = Self::free_number(label, self.items.iter().chain(copies.iter()));
                 copy.name = format!("{label} {number}");
-            }
-            if let Kind::Sketch(sk)=&mut copy.kind {
-                if let Some(a)=&mut sk.attachment {
-                    if let Some(&id)=assigned.get(&a.target) { a.target=id; }
-                }
-            }
-            for n in copy.pick_names.iter_mut().flatten() {
-                Self::remap_pick(n, &assigned);
             }
             copy.id = *next_id;
             *next_id = copy.id.saturating_add(1);
