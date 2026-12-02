@@ -24,7 +24,18 @@ fn bodies(doc: &Document) -> String {
         .iter()
         .filter_map(|item| {
             let solid = doc.solid_of(item.id)?;
-            let mesh = engine.build(&solid).unwrap();
+            let mut mesh = engine.build(&solid).unwrap();
+            for _ in 0..2 {
+                if mesh.approximation_reason() != Some("the exact build timed out") {
+                    break;
+                }
+                engine = MeshEngine::new();
+                mesh = engine.build(&solid).unwrap();
+            }
+            assert_ne!(
+                mesh.approximation_reason(),
+                Some("the exact build timed out")
+            );
             Some(format!(
                 "{} {} {:.5} {:.5} {:.5?} {:?} {:?}",
                 item.id, mesh.exact, mesh.volume, mesh.area, mesh.centre, mesh.min, mesh.max
@@ -66,6 +77,11 @@ fn naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fr
         let path =
             Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../samples/{name}.solid"));
         let mut doc = Document::open(&path).unwrap();
+        if name == "plate" {
+            for kind in [ShapeKind::Sphere, ShapeKind::Cone, ShapeKind::Torus] {
+                doc.add(kind);
+            }
+        }
         let box_id = doc.add(ShapeKind::Box);
         name_edge(&mut doc, box_id);
         let stock = doc.add(ShapeKind::Box);
