@@ -96,7 +96,8 @@ fn demo_sketches_agree_with_the_reference_solver() {
             name.to_string_lossy(),
             status
         );
-        if !status.success() || records.lines().any(|r| r == "mismatch") {
+        // Two workers can append their outcome text before either writes its newline.
+        if !status.success() || records.contains("mismatch") {
             failed.push(name.to_owned());
         }
     }
