@@ -433,7 +433,7 @@ fn a_rib_on_a_named_end_plane_moves_with_that_end_and_reopens() {
     for length in [80.,120.] {
         doc.set_extrude(stock,length,true);
         let json=doc.to_json();
-        assert!(json.contains("\"version\": 21"));
+        assert!(json.contains("\"version\": 22"));
         let reopened=Document::from_json(&json).unwrap();
         assert_eq!(reopened.to_json(),json);
         let body=engine.build(&reopened.tagged_solid_of(rib).unwrap()).unwrap();

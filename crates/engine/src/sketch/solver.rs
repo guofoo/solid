@@ -1,5 +1,7 @@
 //! Adapter for Makepad's solver. Platform indices never leave this module.
 mod accuracy;
+mod offset;
+mod arc_contact;
 use super::angle::{directed, wrapped};
 use super::{ConstraintId, Curve, CurveId, PointId, SketchGeometry, P2};
 use makepad_csg_cad::constrain as cad;
@@ -27,6 +29,13 @@ pub enum Constraint {
     Radius(CurveId, f64),
     /// Interior angle at a shared vertex, otherwise directed CCW, in degrees.
     Angle(CurveId, CurveId, f64),
+    Diameter(CurveId, f64),
+    Midpoint(PointId, CurveId),
+    Symmetric(PointId, PointId, CurveId),
+    TranslationX(PointId, PointId, f64),
+    TranslationY(PointId, PointId, f64),
+    OffsetRadius(CurveId, CurveId, f64),
+    ArcContact(PointId, CurveId),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -90,6 +99,7 @@ struct Adapter {
     system: cad::System,
     points: HashMap<PointId, cad::PointId>,
     curves: HashMap<CurveId, Handle>,
+    offset_rims: HashMap<CurveId, cad::PointId>,
     overall_lines: HashMap<CurveId, cad::LineId>,
 }
 impl Adapter {
@@ -208,6 +218,10 @@ impl Adapter {
                 Handle::Round(r, None) => K::PointOnCircle(self.point(p)?, r),
                 Handle::Round(_, Some(_)) => return Err("Point on needs a line or circle.".into()),
             },
+            ArcContact(p,c) => {
+                let Handle::Round(r,Some(_))=self.curve(c)? else {return Err("Trim contact needs an arc.".into())};
+                K::PointOnCircle(self.point(p)?,r)
+            }
             FilletCorner(p, c, _) => K::PointOnLine(self.point(p)?, self.line(c)?),
             Horizontal(l) => K::Horizontal(self.line(l)?),
             Vertical(l) => K::Vertical(self.line(l)?),
@@ -234,6 +248,18 @@ impl Adapter {
             Distance(a, b, 0.) => K::Coincident(self.point(a)?, self.point(b)?),
             Distance(a, b, v) => K::Distance(self.point(a)?, self.point(b)?, distance(v)?),
             DistanceToLine(p, l, v) => K::PointLineDistance(self.point(p)?, self.line(l)?, distance(v)?),
+            Midpoint(p, l) => K::Midpoint(self.point(p)?, self.line(l)?),
+            Symmetric(p, q, l) => K::Symmetric(self.point(p)?, self.point(q)?, self.line(l)?),
+            TranslationX(a,b,v) | TranslationY(a,b,v) => {
+                if !v.is_finite() { return Err("Pattern displacement must be finite.".into()); }
+                let (a,b) = (self.point(a)?,self.point(b)?);
+                if matches!(c, TranslationX(..)) { K::DistanceX(a,b,v) } else { K::DistanceY(a,b,v) }
+            }
+            OffsetRadius(a,b,d) => self.offset_relation(a,b,d)?,
+            Diameter(id, v) => {
+                let Handle::Round(circle, None) = self.curve(id)? else { return Err("Diameter needs a circle.".into()) };
+                K::Radius(circle, positive(v * 0.5, "Diameter")?)
+            }
             Radius(c, v) => K::Radius(self.round(c)?, positive(v, "Radius")?),
             Angle(a, b, v) => {
                 if !v.is_finite() {
@@ -412,8 +438,9 @@ impl SketchGeometry {
     ) -> Result<(), SolveError> {
         for (index, _) in self.constraints.iter().enumerate().filter(|(_, (id, _))| u64::from(*id) >= first_new) {
             if let Some(driver) = self.equal_radius_driver(index) {
+                let size = if matches!(self.constraints[index].1, Constraint::Diameter(..)) { "diameter" } else { "radius" };
                 return Err(SolveError { collapsed_curve: None, failing: vec![driver],
-                    message: "The radius dimension is redundant. Equal already ties it to a driving radius.".into() });
+                    message: format!("The {size} dimension is redundant. Equal already ties it to a driving radius.") });
             }
         }
         let solved = solve(self, drag, Purpose::Edit(first_new), holds)?;
@@ -429,9 +456,9 @@ impl SketchGeometry {
     }
 
     fn equal_radius_driver(&self, index: usize) -> Option<ConstraintId> {
-        let Constraint::Radius(seed, _) = self.constraints[index].1 else { return None };
+        let (Constraint::Radius(seed, _) | Constraint::Diameter(seed, _)) = self.constraints[index].1 else { return None };
         let prior = &self.constraints[..index];
-        if !prior.iter().any(|(_, c)| matches!(c, Constraint::Radius(id, _) if *id != seed)) { return None; }
+        if !prior.iter().any(|(_, c)| matches!(c, Constraint::Radius(id, _) | Constraint::Diameter(id, _) if *id != seed)) { return None; }
         let mut group = HashSet::from([seed]);
         loop {
             let count = group.len();
@@ -443,7 +470,7 @@ impl SketchGeometry {
             if group.len() == count { break; }
         }
         prior.iter().find_map(|&(id, c)| match c {
-            Constraint::Radius(curve, _) if curve != seed && group.contains(&curve) => Some(id),
+            Constraint::Radius(curve, _) | Constraint::Diameter(curve, _) if curve != seed && group.contains(&curve) => Some(id),
             _ => None,
         })
     }
@@ -469,7 +496,7 @@ impl SketchGeometry {
             }
         }
         use Constraint::*;
-        let dimension = |c: &Constraint| matches!(c, Length(..) | Distance(..) | DistanceToLine(..) | Radius(..) | Angle(..));
+        let dimension = |c: &Constraint| matches!(c, Length(..) | Distance(..) | DistanceToLine(..) | Radius(..) | Diameter(..) | Angle(..));
         let dimensions: Vec<_> = found.iter().filter(|(_, c)| dimension(c)).map(|(id, _)| *id).collect();
         if dimensions.is_empty() {
             found.into_iter().map(|(id, _)| id).collect()
@@ -594,6 +621,8 @@ fn solve(
             radii.push((id, radius));
         }
     }
+    adapter.check_arc_contacts(sketch)?;
+    adapter.check_offsets(&sketch.constraints)?;
     accuracy::verify(&adapter.system, &sketch.constraints, implicit)?;
     Ok(Solved {
         points,
@@ -628,12 +657,12 @@ fn redundant_ids(
         if let Some(first) = dimensions_from {
             use Constraint::*;
             if u64::from(id) < first
-                || !matches!(c, Length(..) | Distance(..) | DistanceToLine(..) | Radius(..) | Angle(..))
+                || !matches!(c, Length(..) | Distance(..) | DistanceToLine(..) | Radius(..) | Diameter(..) | Angle(..))
             {
                 continue;
             }
         }
-        if matches!(system.constraints[index], cad::Constraint::Fix(..) | cad::Constraint::Coincident(..)) {
+        if matches!(system.constraints[index], cad::Constraint::Fix(..) | cad::Constraint::Coincident(..) | cad::Constraint::Midpoint(..) | cad::Constraint::Symmetric(..)) {
             let mut prefix = system.clone();
             prefix.constraints.truncate(index + 1);
             let with = prefix.solve(options).dof;
@@ -646,7 +675,7 @@ fn redundant_ids(
         // constraint, demand evidence that removing it makes the new row independent:
         // losing our proof of redundancy alone doesn't implicate that constraint.
         if !matches!(purpose, Purpose::ExplainRepeat(_))
-            && matches!(c, Constraint::Distance(..) | Constraint::Length(..) | Constraint::Angle(..) | Constraint::Radius(..) | Constraint::DistanceToLine(..))
+            && matches!(c, Constraint::Distance(..) | Constraint::Length(..) | Constraint::Angle(..) | Constraint::Radius(..) | Constraint::Diameter(..) | Constraint::DistanceToLine(..))
             && !dimension_implied(system, index, options) {
             continue;
         }
@@ -756,7 +785,10 @@ fn build_system(sketch: &SketchGeometry, legacy_angles: bool) -> Result<(Adapter
     for (id, [a, b]) in extended {
         adapter.overall_lines.insert(id, adapter.system.line(a, b));
     }
-    // Each arc contributes two intrinsic endpoint-on-circle rows before the user's constraints.
+    for &(_,c) in &sketch.constraints {
+        if let Constraint::OffsetRadius(a,b,_) = c { adapter.offset_rim(a)?; adapter.offset_rim(b)?; }
+    }
+    // All intrinsic rows precede the user constraints, one row group per stable constraint id.
     let implicit = adapter.system.constraints.len();
     let mut ids = HashSet::new();
     for &(id, c) in &sketch.constraints {

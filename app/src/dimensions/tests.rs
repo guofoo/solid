@@ -152,7 +152,7 @@ fn each_dimension_starts_at_the_existing_measurement_and_selects_its_value() {
         (vec![C(1)], Constraint::Length(1, 60.)),
         (vec![P(2), P(3)], Constraint::Distance(2, 3, 40.)),
         (vec![C(1), P(5)], Constraint::DistanceToLine(5, 1, 15.)),
-        (vec![C(5)], Constraint::Radius(5, 5.)),
+        (vec![C(5)], Constraint::Diameter(5, 10.)),
         (vec![C(2), C(1)], Constraint::Angle(2, 1, 90.)),
     ] {
         let (mut s, id) = rectangle();
@@ -228,11 +228,11 @@ fn the_panel_names_picks_lists_relations_and_shows_only_their_editable_fields() 
         )
         .unwrap();
     s.select_sketch(Some(C(5)), false);
-    assert_eq!(s.sketch_panel(id).picked, "Circle 1, radius 5 mm");
+    assert_eq!(s.sketch_panel(id).picked, "Circle 1, diameter 10 mm");
     press(&mut s, Command::Dimension, &[C(5)]);
     let panel = s.sketch_panel(id);
-    assert_eq!(panel.rows.last().unwrap().1, "Radius 1 = 5 mm");
-    assert_eq!(panel.fields, [("Value", "5".into())]);
+    assert_eq!(panel.rows.last().unwrap().1, "Diameter 1 = 10 mm");
+    assert_eq!(panel.fields, [("Value", "10".into())]);
 }
 
 #[test]
@@ -548,6 +548,7 @@ fn dimension_labels_follow_the_length_radius_angle_and_distances_in_the_placed_p
         (3, Distance(1, 3, 72.111)),
         (4, DistanceToLine(5, 4, 15.)),
         (5, Angle(1, 2, 90.)),
+        (6, Diameter(5, 10.)),
     ];
     let mut m = solid_viewport::math::IDENTITY;
     m[0][3] = 100.;
@@ -555,7 +556,7 @@ fn dimension_labels_follow_the_length_radius_angle_and_distances_in_the_placed_p
     let at = |i: usize| scene.labels[i].at;
     assert_eq!(
         scene.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
-        ["60", "R5", "72.111", "15", "90°"]
+        ["60", "R5", "72.111", "15", "90°", "Ø10"]
     );
     assert!((at(0)[0] - 130.).abs() < 1e-6 && at(0)[1] < 0.); // outside the CCW loop
     assert!(at(1)[0] > 115. && at(1)[1] > 15.);
@@ -1524,6 +1525,22 @@ fn a_fillet_radius_label_leaves_its_construction_corner_free_to_pick() {
     let scene = display::compose(id, sk, &g, &s.doc.sketch_state(id).unwrap(), &[], solid_viewport::math::IDENTITY, true);
     let radius = scene.labels.iter().find(|l| l.text == "R8").unwrap();
     assert!(radius.clear_of.is_some_and(|ends| ends.contains(&[0.; 3])));
+}
+
+#[test]
+fn a_row_direction_can_be_picked_where_a_ring_guide_doubles_back_over_it() {
+    let mut g = SketchGeometry::default();
+    g.points = vec![(1, [0., 0.]), (2, [30., 40.]), (3, [15., 20.]), (4, [-15., -20.])];
+    g.curves = vec![(1, Curve::Line { a: 1, b: 2 }), (2, Curve::Line { a: 3, b: 4 })];
+    let project = |p: P2| Some(p.map(|x| (x * 3.293_837 + 235.18) as f32 as f64));
+    for (at, expected) in [([6.02, 8.], C(1)), ([-6.02, -8.], C(2))] {
+        assert_eq!(hit(&g, at, 0.2), Some(expected));
+        assert_eq!(hit_projected(&g, project(at).unwrap(), project), Some(expected));
+    }
+    g.points[2].1[0] += 0.5;
+    g.points[3].1[0] += 0.5;
+    assert_eq!(hit(&g, [6.5, 8.], 1.), Some(C(2)));
+    assert_eq!(hit_projected(&g, project([6.5, 8.]).unwrap(), project), Some(C(2)));
 }
 
 #[test]

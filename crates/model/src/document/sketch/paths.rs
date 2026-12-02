@@ -2,13 +2,13 @@ use super::*;
 use solid_engine::{arc_center, Segment, SweepPath};
 use std::collections::{BTreeMap, BTreeSet};
 
-struct Chain {
-    edges: Vec<(CurveId, bool)>, // true when traversed in the stored direction
-    closed: bool,
+pub(super) struct Chain {
+    pub(super) edges: Vec<(CurveId, bool)>, // true when traversed in the stored direction
+    pub(super) closed: bool,
 }
 
 impl Sketch {
-    fn chains_where(&self, include: impl Fn(CurveId) -> bool) -> (Vec<Chain>, bool) {
+    pub(super) fn chains_where(&self, include: impl Fn(CurveId) -> bool) -> (Vec<Chain>, bool) {
         let edges: BTreeMap<_, _> = self.curves.iter()
             .filter(|(id, _)| include(*id))
             .filter_map(|(id, c)| Some((*id, c.ends()?)))
@@ -90,7 +90,7 @@ impl Sketch {
 
     fn loose_chains(&self) -> (Vec<Chain>, bool) {
         let owned: BTreeSet<_> = self.outlines.iter().flat_map(|(_, edges)| edges).copied().collect();
-        let (mut paths, mut branched) = self.chains_where(|id| !owned.contains(&id));
+        let (mut paths, mut branched) = self.chains_where(|id| !owned.contains(&id) && !self.guides.contains(&id));
         // A spur meeting a filled ring is still a junction for Sweep.
         let joints: BTreeSet<_> = self.outline_marks().1.into_iter().collect();
         if !joints.is_empty() {
