@@ -30,6 +30,31 @@ fn contains_modifier(doc: &Document, item: &Item) -> bool {
     false
 }
 
+// Walk down the stock side only when its successor failed. Include each intervening
+// placement in the root frame, even when several successive features have failed.
+pub(super) fn surviving_body(doc: &Document, root: ItemId, engine: &mut dyn solid_engine::Engine,
+    stop: &dyn Fn() -> bool) -> Option<Arc<Mesh>> {
+    let mut item = doc.item(root)?;
+    let mut placement = ([0.; 3], [0.; 3]);
+    while !stop() {
+        let source = *doc.inputs_of(item.id).first()?;
+        let recipe = match item.kind {
+            Kind::Extrude { height, both, draft, .. } if draft != 0. => {
+                let Kind::Sketch(ref sketch) = source.kind else { return None };
+                Some(Solid::Extrude { profile: doc.profile_of(source.id)?, plane: sketch.plane, height, both })
+            }
+            _ => doc.solid_of(source.id),
+        };
+        placement = solid_engine::compose_placements(placement, (source.position, source.rotation));
+        if let Some(solid) = recipe {
+            let placed = Solid::Placed { solid: Box::new(solid), position: placement.0, rotation: placement.1 };
+            if let Ok(mesh) = engine.build_cancellable(&placed, stop) { return Some(mesh); }
+        }
+        item = source;
+    }
+    None
+}
+
 impl State {
     /// Preserve pick order: the document uses the first selected root as the base.
     pub(super) fn view_selection(&self) -> (Vec<ItemId>, Vec<ItemId>) {
@@ -233,9 +258,8 @@ impl State {
         (previous.as_ref() != Some(&error.message)).then_some(message)
     }
 
-    // Both initial validation and ordinary worker replies supply the last good
-    // pattern in its local frame, or the placed seed when it never built.
-    pub(super) fn accept_pattern_preview(&mut self, root: ItemId, mesh: Arc<Mesh>) {
+    // This mesh is for display only. The root keeps its failure and cannot be measured or exported.
+    pub(super) fn accept_failed_preview(&mut self, root: ItemId, mesh: Arc<Mesh>) {
         if self.failures.contains_key(&root) {
             if self.bodies.get(&root).is_some_and(|b| Arc::ptr_eq(&b.mesh, &mesh)) { return; }
             self.bodies.insert(root, BuiltBody {
@@ -249,12 +273,6 @@ impl State {
         id: ItemId,
         result: Result<Arc<Mesh>, solid_engine::BuildError>,
     ) -> Option<String> {
-        if let Some(parent) = self.doc.repeated_by(id) {
-            let root = parent.id;
-            self.root_builds.finalized.remove(&id); // auxiliary result, never a finalized scene root
-            if let Ok(mesh) = result { self.accept_pattern_preview(root, mesh); }
-            return None;
-        }
         match result {
             Ok(mesh) => {
                 self.failures.remove(&id);
@@ -293,7 +311,7 @@ impl State {
         roots.sort_by_key(|item| !item.visible);
         let bodies =
             roots.into_iter().filter_map(|item| Some((item.id, self.doc.tagged_solid_of(item.id)?))).collect();
-        let mut job = self.root_builds.prepare(bodies, |id| {
+        self.root_builds.prepare(bodies, |id| {
             self.picks.retain(|p| p.body != id);
             let keep_preview = self.doc.parent_of(id).is_none()
                 && self.doc.item(id).is_some_and(|i| i.shape().is_some() || contains_modifier(&self.doc, i));
@@ -305,19 +323,28 @@ impl State {
                 self.bodies.remove(&id);
             }
             self.failures.remove(&id);
-        })?;
-        // A reopened/newly restored root may never have had a drawable result here.
-        // Return its fallback after its own result, tagged with the seed's distinct id.
-        for root in self.doc.roots() {
-            if root.kind.whole_body() != Some(false) || self.bodies.get(&root.id).is_some_and(|b| b.current) { continue; }
-            let seed = self.doc.inputs_of(root.id)[0];
-            if let Some(solid) = self.doc.solid_of(seed.id) {
-                job.bodies.push((seed.id, Solid::Placed {
-                    solid: Box::new(solid), position: seed.position, rotation: seed.rotation,
-                }));
-            }
+        })
+    }
+
+    // Start recovery only after a failure. Successful roots need no second evaluation.
+    pub(super) fn request_failed_previews(&mut self) {
+        let ids: Vec<_> = self.doc.roots().iter().filter(|i| self.failures.contains_key(&i.id)).map(|i| i.id).collect();
+        let revision = self.root_builds.revision;
+        if self.failed_request == (revision, ids.clone()) { return; }
+        self.failed_request = (revision, ids.clone());
+        if ids.is_empty() {
+            if let Some(worker) = &self.failed_worker { worker.cancel(); }
+            return;
         }
-        Some(job)
+        let doc = self.doc.build_snapshot();
+        self.failed_worker.get_or_insert_with(super::build_worker).submit_task(move |engine, stop| {
+            let mut bodies = Vec::new();
+            for id in ids {
+                if stop() { break; }
+                if let Some(mesh) = surviving_body(&doc, id, engine, stop) { bodies.push((id, Ok(mesh))); }
+            }
+            solid_engine::Built { revision, bodies }
+        });
     }
 
     // The scene worker only builds roots. A separate batch supplies measurements and errors

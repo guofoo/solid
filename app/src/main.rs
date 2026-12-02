@@ -451,6 +451,8 @@ struct State {
     root_builds: combine::BuildList,
     nested_builds: combine::BuildList,
     nested_worker: Option<DisplayWorker>,
+    failed_worker: Option<Worker>,
+    failed_request: (u64, Vec<ItemId>),
     modifier_worker: Option<Worker>,
     modifier_request: u64,
     pending_modifier: Option<finish::PendingModifier>,
@@ -683,6 +685,8 @@ impl Default for State {
             root_builds: Default::default(),
             nested_builds: Default::default(),
             nested_worker: None,
+            failed_worker: None,
+            failed_request: Default::default(),
             modifier_worker: None,
             modifier_request: 0,
             pending_modifier: None,
@@ -1199,6 +1203,15 @@ impl App {
                     self.s.root_builds.finish(id);
                 }
                 failures.extend(self.s.accept_body(id, result));
+                scene_changed = true;
+            }
+        }
+        if scene_changed { self.s.request_failed_previews(); }
+        if let Some(built) = self.s.failed_worker.as_ref().and_then(Worker::poll) {
+            if built.revision == self.s.root_builds.revision {
+                for (root, result) in built.bodies {
+                    if let Ok(mesh) = result { self.s.accept_failed_preview(root, mesh); }
+                }
                 scene_changed = true;
             }
         }

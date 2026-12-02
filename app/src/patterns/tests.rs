@@ -763,6 +763,10 @@ fn a_failed_feature_row_keeps_the_placed_seed_on_redo_and_reopen() {
     let rebuild = |s: &mut State, engine: &mut MeshEngine| {
         let job = s.next_job().unwrap();
         for (id, result) in evaluate(engine, job).bodies { s.accept_body(id, result); }
+        if s.failures.contains_key(&row) {
+            let mesh = crate::combine::surviving_body(&s.doc, row, engine, &|| false).unwrap();
+            s.accept_failed_preview(row, mesh);
+        }
     };
     let expected = engine.build(&Solid::Placed { solid: Box::new(s.doc.solid_of(seed).unwrap()),
         position: [3., 1., 2.], rotation: [0.; 3] }).unwrap();
@@ -836,6 +840,10 @@ fn reopening_an_edited_failed_row_restores_its_seed_and_keeps_the_failure() {
     let mut engine = MeshEngine::mesh_only();
     let rebuild = |s: &mut State, engine: &mut MeshEngine| {
         for (id, result) in evaluate(engine, s.next_job().unwrap()).bodies { s.accept_body(id, result); }
+        if s.failures.contains_key(&row) {
+            let mesh = crate::combine::surviving_body(&s.doc, row, engine, &|| false).unwrap();
+            s.accept_failed_preview(row, mesh);
+        }
     };
     rebuild(&mut s, &mut engine);
     let good = engine.build(&s.doc.solid_of(seed).unwrap()).unwrap().volume;

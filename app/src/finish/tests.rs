@@ -830,3 +830,36 @@ fn escape_cancels_a_pending_hole_by_name_and_its_reply_cannot_replace_the_notice
     assert!(app.s.pending_modifier.is_none());
     assert_eq!(app.s.doc.revision(), revision);
 }
+
+#[test]
+fn reopening_a_fillet_with_a_deleted_edge_shows_the_surviving_extrusion() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/review-missing-line.solid")).unwrap();
+    let root = app.s.doc.roots()[0].id;
+    app.s.worker = Some(crate::display_worker());
+    app.document_changed(&mut cx);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(4);
+    loop {
+        app.take_built(&mut cx);
+        if app.s.failures.contains_key(&root) && app.s.bodies.get(&root).is_some_and(|b| !b.current && (b.mesh.volume-24000.).abs()<1e-6) { break; }
+        assert!(std::time::Instant::now() < deadline, "failed Fillet has no surviving 24000 mm3 extrusion: {:?}", app.s.failures);
+        std::thread::yield_now();
+    }
+    assert_eq!(app.s.scene_bodies()[0].id, root);
+}
+
+#[test]
+fn a_failed_finish_above_another_failure_uses_the_next_surviving_placed_body() {
+    let mut doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/review-missing-line.solid")).unwrap();
+    let fillet = doc.roots()[0].id;
+    let chamfer = doc.chamfer(fillet, 1., vec![]).unwrap();
+    doc.set_position(fillet, [7., 2., 3.]);
+    let mut engine = MeshEngine::new();
+    let below = crate::combine::surviving_body(&doc, chamfer, &mut engine, &|| false).unwrap();
+    assert!((below.volume - 24000.).abs() < 1e-6);
+    let extrusion = doc.inputs_of(fillet)[0];
+    let stock = engine.build(&doc.solid_of(extrusion.id).unwrap()).unwrap();
+    for axis in 0..3 {
+        assert!((below.centre[axis] - stock.centre[axis] - [7., 2., 3.][axis]).abs() < 1e-6);
+    }
+}

@@ -306,6 +306,11 @@ impl Document {
         Some(self.insert(item))
     }
 
+    /// Read-only modeling inputs for a background build, independent of future edits.
+    pub fn build_snapshot(&self) -> Self {
+        Self::with_items(self.items.clone(), self.next_id)
+    }
+
     /// The solid in the item's own frame, with any input placements included.
     pub fn solid_of(&self, id: ItemId) -> Option<Solid> {
         self.recipe_of(id, false)
