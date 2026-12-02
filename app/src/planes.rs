@@ -287,8 +287,11 @@ impl App {
         let Some(pending) = self.pending_plane.as_ref() else {
             return;
         };
-        let Ok(answer) = pending.ready.try_recv() else {
-            return;
+        let answer = match pending.ready.try_recv() {
+            Ok(answer) => answer,
+            Err(std::sync::mpsc::TryRecvError::Empty) => return,
+            Err(std::sync::mpsc::TryRecvError::Disconnected) =>
+                Err("The geometry worker stopped before finding the plane faces".into()),
         };
         let pending = self.pending_plane.take().unwrap();
         if pending.revision != self.s.doc.revision()

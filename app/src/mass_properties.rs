@@ -371,7 +371,7 @@ fn a_build_status_or_long_mass_readout_cannot_move_the_position_field() {
         assert_eq!(position(&mut cx), building);
     }
     let reason = "An input to the requested feature could not be built. ".repeat(4);
-    app.s.failures.insert(id, reason.clone());
+    app.s.failures.insert(id, solid_engine::BuildError::new(reason.clone()));
     app.refresh_measure(&mut cx);
     assert_eq!(position(&mut cx), building);
     assert_eq!(app.ui.label(&cx, ids!(build_state)).text(), reason);
@@ -391,4 +391,25 @@ fn measured_volume_and_density_give_grams_and_then_kilograms() {
     assert_eq!(s.body_mass(s.doc.item(id).unwrap()).as_deref(), Some("Mass 188.4 g"));
     s.doc.set_density(id, 50.);
     assert_eq!(s.body_mass(s.doc.item(id).unwrap()).as_deref(), Some("Mass 1.2 kg"));
+}
+
+#[cfg(test)]
+#[test]
+fn an_approximation_with_parentheses_keeps_the_numbers_and_its_full_reason() {
+    use crate::*;
+    use solid_engine::Engine;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let a = app.s.doc.add(ShapeKind::Box);
+    let b = app.s.doc.add(ShapeKind::Box);
+    app.s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+    let mesh = MeshEngine::mesh_only().build(&app.s.doc.solid_of(a).unwrap()).unwrap();
+    let mut measures = BodyMeasures::from_mesh(&mesh);
+    let numbers = measures.size_and_volume();
+    let explanation = "a detail could not be checked (approximate: the source body)";
+    measures.reason = Some(explanation.into());
+    app.s.nested_measures.insert(a, measures);
+    app.s.props_item = Some(a);
+    app.refresh_measure(&mut cx);
+    assert_eq!(app.ui.widget(&cx, ids!(measure)).text(), numbers);
+    assert_eq!(app.ui.label(&cx, ids!(build_state)).text(), format!("approximate: {explanation}"));
 }

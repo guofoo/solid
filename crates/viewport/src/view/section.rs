@@ -249,6 +249,7 @@ impl State {
     }
 
     pub(super) fn sync_sections(&mut self, cx: &mut Cx) {
+        if let Some(worker) = &self.section_worker { worker.cancel_offset(); }
         let Some(section) = self.section else {
             self.section_scene = Arc::default();
             self.section_center = None;

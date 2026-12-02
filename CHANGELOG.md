@@ -2,6 +2,38 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.23.1: repairs from the audit (2026-12-02)
+
+- Selecting an ordinary row updates the selection and properties without planning a
+  build. A missing measurement for a selected input, a repair input or a rolled-back
+  view can still request geometry. In the release controller probe, row selection took
+  2.55, 10.78 and 53.07 ms among 1,000, 2,000 and 4,000 boxes before the repair. It now
+  takes 20.2, 20.0 and 19.1 µs. Editing one width among 4,000 took 67.15 ms before and
+  3.25 ms now.
+- An invalidated command asks its worker to stop. The section worker takes the latest
+  waiting offset and the latest waiting mesh per body. It retains the last cut and
+  reuses packed geometry if a replacement only needs new picks, measures or a cut.
+  The bracket storm of 200 hovers, 50 row selections and 100 drag moves started and
+  finished one replacement and 97 cuts on each build. The last cut was ready by the
+  final pointer round trip on both runs. The blocked-worker tests exercise the queued
+  cases directly.
+- A worker that fails to start or disconnects reports that failure in the window,
+  including when Hole coordinates were waiting for it.
+- The panel and STEP export receive the build's state and cause from the builder.
+  The text for a known cause comes from its category, even when a feature name or a
+  kernel diagnosis happens to contain a word such as “fillet”.
+
+The exact build medians under load moved from 2,448 to 2,807 ms for the flange,
+2,234 to 2,519 ms for the bracket, and 369 to 402 ms for the plate. The volumes
+matched on both builds. The runs include other builds on the same machine.
+
+**Known problems**
+
+- Edits still plan the document's recipes and take a document-wide undo snapshot.
+  Sketch solving still runs on the window thread.
+- Cancellation of active geometry takes effect at a checkpoint. An operation inside
+  the exact kernel can overrun a checkpoint.
+
 ## v0.27 “Exchange in” (2026-12-02)
 
 - **Import STEP** beside **Open** starts an untitled document from a `.step` or `.stp`

@@ -534,6 +534,7 @@ expect "the title" "inside.solid - Solid" title
 # The file above is written by hand as version 8. A newer app saves its own, later version, so
 # the baseline for "the document unchanged" is the file as the app first saves it, untouched.
 press Save
+expect_status "Saved $FILE"
 expect "the title" "inside.solid - Solid" title
 cp "$FILE" "$OUT/original.solid"
 expect "the object list" "$TREE" list_names
@@ -700,6 +701,7 @@ expect "the title" "inside.solid - Solid" title
 press Undo
 expect_status "Nothing to undo"
 press Save
+expect_status "Saved $FILE"
 expect "the title" "inside.solid - Solid" title
 cmp -s "$FILE" "$OUT/original.solid" || fail "saving after the demo changed the file"
 stop_app

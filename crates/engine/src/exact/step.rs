@@ -93,16 +93,32 @@ impl Records {
     }
 }
 
-/// Only a failed or approximate build may be omitted from a multi-part export.
+/// A root can be omitted for a failed build or for a verified approximate result.
+#[derive(Clone, Debug)]
+pub enum StepOmission {
+    Failed(crate::BuildError),
+    Approximate(String),
+}
+
+impl std::fmt::Display for StepOmission {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Failed(error) => error.fmt(f),
+            Self::Approximate(reason) => write!(f, "approximate: {reason}"),
+        }
+    }
+}
+
 #[derive(Debug)]
 pub enum StepError {
-    Omitted(String),
+    Omitted(StepOmission),
     Encoding(String),
 }
 impl std::fmt::Display for StepError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Omitted(s) | Self::Encoding(s) => f.write_str(s),
+            Self::Omitted(omission) => omission.fmt(f),
+            Self::Encoding(s) => f.write_str(s),
         }
     }
 }
@@ -157,12 +173,12 @@ impl StepFile {
             },
             || true,
         )
-        .map_err(|e| StepError::Omitted(e.to_string()))?;
+        .map_err(|e| StepError::Omitted(StepOmission::Failed(e)))?;
         if !mesh.exact {
             let reason = mesh
                 .approximation_reason()
                 .unwrap_or("only approximate geometry is available");
-            return Err(StepError::Omitted(format!("approximate: {reason}")));
+            return Err(StepError::Omitted(StepOmission::Approximate(reason.into())));
         }
         let exact = engine
             .exact

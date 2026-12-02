@@ -28,7 +28,7 @@ impl PreparedExtrusion {
 }
 
 fn error(message: impl Into<String>) -> BuildError {
-    BuildError { message: message.into() }
+    BuildError::new(message)
 }
 
 impl DraftExtrusion {
@@ -162,7 +162,7 @@ impl Document {
         self.record();
         self.items = edit.document.items;
         self.next_id = edit.document.next_id;
-        self.changed();
+        self.structure_changed();
         Ok(edit.result)
     }
 }
