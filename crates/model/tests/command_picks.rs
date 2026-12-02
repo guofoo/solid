@@ -75,6 +75,7 @@ fn a_new_face_command_cannot_project_a_distant_click_onto_mesh_stock() {
         };
         for feature in [
             Solid::Hole {
+                shape: Default::default(),
                 solid: stock.clone().into(),
                 diameter: 2.,
                 depth: None,
@@ -106,6 +107,7 @@ fn a_new_face_command_cannot_project_a_distant_click_onto_mesh_stock() {
 fn reopening_a_point_only_hole_does_not_drill_a_distant_parallel_face() {
     use solid_engine::FacePick;
     let h = Solid::Hole {
+        shape: Default::default(),
         solid: Solid::Box { size: [20.; 3] }.into(),
         at: FacePick {
             point: [0., 100., 0.],
@@ -141,12 +143,14 @@ fn a_point_only_hole_and_pattern_seed_share_the_same_axial_limit() {
         let stock = Solid::Box { size: [20.; 3] };
         for solid in [
             Solid::Hole {
+                shape: Default::default(),
                 solid: stock.clone().into(),
                 at,
                 diameter: 1.,
                 depth: Some(3.),
             },
             Solid::Holes {
+                shape: Default::default(),
                 solid: stock.into(),
                 seed: at,
                 picks: vec![at],
@@ -171,6 +175,7 @@ fn a_fresh_face_command_requires_the_picked_orientation_on_both_engines() {
     let mut tag = NodeTag::new(6, "Hole");
     tag.capture = true;
     let h = Solid::Hole {
+        shape: Default::default(),
         solid: Solid::Box {
             size: [20., 2., 20.],
         }

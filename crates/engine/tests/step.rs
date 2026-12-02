@@ -168,6 +168,7 @@ fn trims_poles_rounds_blind_and_through_holes_and_cavities() {
             (
                 "through",
                 Solid::Hole {
+                    shape: Default::default(),
                     solid: block().into(),
                     diameter: 4.,
                     depth: None,
@@ -177,6 +178,7 @@ fn trims_poles_rounds_blind_and_through_holes_and_cavities() {
             (
                 "blind",
                 Solid::Hole {
+                    shape: Default::default(),
                     solid: block().into(),
                     diameter: 4.,
                     depth: Some(4.),

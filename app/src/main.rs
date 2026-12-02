@@ -188,6 +188,7 @@ script_mod! {
                         sketch_right := ToolbarButton{text: "Sketch Right" draw_icon.svg: crate_resource("self:resources/icons/sketch.right.svg")}
                         sketch_on_face := ToolbarButton{text: "Sketch on Face" draw_icon.svg: crate_resource("self:resources/icons/sketch.on_face.svg")}
                         edit_sketch := ToolbarButton{text: "Edit Sketch" draw_icon.svg: crate_resource("self:resources/icons/sketch.new.svg")}
+                        rib := ToolbarButton{text: "Rib" draw_icon.svg: crate_resource("self:resources/icons/feature.extrude.svg")}
                     }
                     operation_bar := Toolbar{
                         extrude := ToolbarButton{text: "Extrude" draw_icon.svg: crate_resource("self:resources/icons/feature.extrude.svg")}
@@ -308,6 +309,8 @@ script_mod! {
                                 param3_row := Row{height: 28 visible: false param3_label := Caption{text: ""} param3 := Field{}}
                                 param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{}}
                                 param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{}}
+                                param6_row := Row{visible: false param6_label := Caption{text: ""} param6 := Field{}}
+                                param7_row := Row{visible: false param7_label := Caption{text: ""} param7 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
                                 separate_body := CheckBox{visible: false text: "Separate body"}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
@@ -319,6 +322,7 @@ script_mod! {
                                         draw_text +: {color: #x29415d color_hover: #x20344c color_down: #x17293c}
                                     }
                                 }
+                                rib_flip := CheckBox{visible: false text: "Flip rib side"}
                                 whole_body := CheckBox{visible: false text: "Whole body"}
                                 keep_original := CheckBox{visible: false text: "Keep Original"}
                                 suppressed := CheckBox{visible: false text: "Suppressed"}
@@ -1003,6 +1007,12 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
         return features::edit_axis(doc, id, *sketch, text);
     }
     if let Field::Size(index) = field {
+        if let solid_model::Kind::Rib {flipped,..} = item.kind {
+            return match read_value(text,Quantity::Length) {
+                Ok(t) if t > 0. => {doc.set_rib(id,t,flipped);format!("Thickness {t} mm")}
+                Ok(_) => "Rib thickness must be positive".into(), Err(e)=>e.message(text)
+            };
+        }
         if item.reference_plane().is_some() { return planes::edit(doc, id, index, text); }
         if matches!(item.kind, solid_model::Kind::Pattern { .. } | solid_model::Kind::Mirror { .. }) {
             return patterns::edit_size(doc, id, index, text);
@@ -1875,13 +1885,14 @@ impl App {
                 if let solid_model::Kind::Extrude { height, .. } = item.kind {
                     if features::cut_tool(&self.s.doc, item.id) { params[0] = ("Depth", show_number(height.abs())); }
                 }
-                if let solid_model::Kind::Hole { at, .. } = item.kind {
+                if let solid_model::Kind::Hole { at, spec, diameter, .. } = item.kind {
                     let uv = self.s.hole_draft.map(|(_,_,uv)| uv).or_else(||self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at)));
                     let edges=self.s.doc.hole_edge_distances(item.id);
                     let uv=self.s.hole_draft.map(|r|r.2).or(edges).or(uv);
                     for (i,label) in (if edges.is_some(){["Edge 1","Edge 2"]}else{["X","Y"]}).into_iter().enumerate() {
                         params.push((label, uv.map(|v| show_number(v[i])).unwrap_or_default()));
                     }
+                    params.extend(finish::hole_spec::fields(spec, diameter));
                 }
                 if let Some(axis) = features::axis_field(&self.s.doc, &item.kind) { params.push(("Axis", axis)); }
                 params
@@ -1913,6 +1924,8 @@ impl App {
             self.ui.button(cx,ids!(from_edges)).set_text(cx,if self.s.edge_hole.is_some(){"Cancel edge picks"}else if edge_values.is_some(){"Use X and Y"}else{"From two edges"});
             self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, matches!(item.kind, solid_model::Kind::Hole { .. }));
             self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, (self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id)) && edge_values.is_none());
+            self.ui.widget(cx,ids!(rib_flip)).set_visible(cx,matches!(item.kind,solid_model::Kind::Rib {..}));
+            if let solid_model::Kind::Rib {flipped,..} = item.kind { self.ui.check_box(cx,ids!(rib_flip)).set_active(cx,flipped,Animate::No); }
             let whole = item.kind.whole_body().filter(|_| self.s.doc.inputs_of(item.id)[0].kind.repeatable());
             self.ui.widget(cx, ids!(whole_body)).set_visible(cx, whole.is_some());
             if let Some(value) = whole {
@@ -1930,11 +1943,13 @@ impl App {
                 (ids!(param3_row), ids!(param3_label), ids!(param3)),
                 (ids!(param4_row), ids!(param4_label), ids!(param4)),
                 (ids!(param5_row), ids!(param5_label), ids!(param5)),
+                (ids!(param6_row), ids!(param6_label), ids!(param6)),
+                (ids!(param7_row), ids!(param7_label), ids!(param7)),
             ];
             for (i, (row, label, field)) in rows.into_iter().enumerate() {
                 self.ui.view(cx, row).set_visible(cx, i < params.len());
                 if let Some((caption, value)) = params.get(i) {
-                    let ready = !matches!(item.kind, solid_model::Kind::Hole { .. }) || i < 2 || self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id);
+                    let ready = !matches!(item.kind, solid_model::Kind::Hole { .. }) || !(2..=3).contains(&i) || self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id);
                     self.ui.widget(cx, field).set_visible(cx, ready);
                     self.ui.label(cx, label).set_text(cx, caption);
                     if !ready { continue; }
@@ -2784,6 +2799,7 @@ impl MatchEvent for App {
             (ids!(extrude), Command::Sketch(SketchCommand::Feature(Feature::Extrude))),
             (ids!(extrude_cut), Command::Sketch(SketchCommand::Feature(Feature::Cut))),
             (ids!(sweep), Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep))),
+            (ids!(rib), Command::Sketch(SketchCommand::Sections(sections::Sections::Rib))),
             (ids!(loft), Command::Sketch(SketchCommand::Sections(sections::Sections::Loft))),
             (ids!(revolve), Command::Sketch(SketchCommand::Feature(Feature::Revolve))),
             (ids!(new_doc), Command::Discard(Discard::New)),
@@ -3032,6 +3048,12 @@ impl MatchEvent for App {
                 let message = self.s.shown_hole_face.as_ref().map_or_else(
                     || "Pick a flat face on the input and press Use Pick to place the hole".into(), |f| f.place(&mut self.s.doc, id, None));
                 self.status(cx, &message);
+                self.document_changed(cx);
+            }
+        }
+        if let (Some(id), Some(value)) = (self.s.props_item, self.ui.check_box(cx, ids!(rib_flip)).changed(actions)) {
+            if let Some(solid_model::Kind::Rib {thickness,..}) = self.s.doc.item(id).map(|i| &i.kind) {
+                self.s.doc.set_rib(id,*thickness,value);
                 self.document_changed(cx);
             }
         }
@@ -3870,7 +3892,7 @@ mod tests {
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(feature_bar))), [
             "Box", "Cylinder", "Sphere", "Cone", "Torus", "Sketch Front", "Sketch Top", "Sketch Right",
-            "Sketch on Face", "Edit Sketch",
+            "Sketch on Face", "Edit Sketch", "Rib",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(operation_bar))), [
             "Extrude", "Extrude Cut", "Revolve", "Sweep", "Loft", "Fillet", "Chamfer", "Shell", "Hole",

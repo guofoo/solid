@@ -338,6 +338,7 @@ fn attempt_exact(build: impl FnOnce() -> Result<Arc<Mesh>, BuildError>, stop: &d
     match guarded(build) {
         Ok(mesh) => Ok(Refinement::Ready(mesh)),
         Err(Failed::Error(e)) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => Err(BuildError::cancelled()),
+        Err(Failed::Error(e)) if e.feature_refusal().is_some() => Err(e),
         Err(failure) => {
             check_cancelled(stop)?;
             let (e, reason) = match failure {
@@ -454,10 +455,10 @@ fn lower(
                     for (index, pick) in entries.iter().enumerate() {
                         let face = input.flat_face_at(tag.edge_hit(index, pick.point), pick.normal)
                             .ok_or_else(|| BuildError::new("The face is no longer at the stored point. Pick it again."))?;
-                        if let (Some(prior), Solid::Hole { diameter, depth, at, .. }) = (tag.prior_hole(), solid.as_ref()) {
+                        if let (Some(prior), Solid::Hole { shape, diameter, depth, at, .. }) = (tag.prior_hole(), solid.as_ref()) {
                             let at = input.replacement_entry(face as usize, Some(prior), *at);
                             picks.repaired_hole = Some(at);
-                            let hole = Solid::Hole { solid: source.clone(), diameter: *diameter, depth: *depth, at: at.0 };
+                            let hole = Solid::Hole { solid: source.clone(), shape: *shape, diameter: *diameter, depth: *depth, at: at.0 };
                             return lower(graph, &hole, engine, stop, picks);
                         }
                     }
@@ -467,6 +468,13 @@ fn lower(
         }
         Solid::ExtrudeUntil { .. } => return Err(BuildError::new("The extrusion end has not been resolved.")),
         Solid::OnFace(_) => return Err(BuildError::new("The sketch plane has not been resolved.")),
+        Solid::Rib { solid, path, thickness, flipped } => {
+            let stock = lower(graph, solid, engine, stop, picks)?;
+            let mesh = engine.evaluator.mesh(graph, stock, Some(stop)).map_err(|e|build_error(graph,e))?;
+            let tool = crate::rib::tool(&mesh, path, *thickness, *flipped, None)?;
+            let prism = lower(graph, &tool, engine, stop, picks)?;
+            csg::Op::Boolean {mode:csg::BoolMode::Union, a:stock, b:vec![prism]}
+        }
         Solid::Invalid(reason) => return Err(BuildError::new(reason)),
         Solid::Box { size } => {
             positive("box width (X)", size[0])?;
@@ -558,7 +566,7 @@ fn lower(
             crate::finish::check_blend_bounds(&mesh, &result, *size, round)?;
             return Ok(node);
         }
-        Solid::Hole { solid: body, diameter, depth, .. } | Solid::Holes { solid: body, diameter, depth, .. } => {
+        Solid::Hole { solid: body, shape, diameter, depth, .. } | Solid::Holes { solid: body, shape, diameter, depth, .. } => {
             positive("hole diameter", *diameter)?;
             if let Some(d) = depth {
                 positive("hole depth", *d)?;
@@ -570,29 +578,23 @@ fn lower(
             };
             let source = lower(graph, body, engine, stop, picks)?;
             let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
-            let bounds = input.bounding_box();
-            let length = depth.unwrap_or_else(|| (bounds.max - bounds.min).length() + 2.);
-            let radius = diameter / 2.;
-            // A resize can move the seed's supporting face. Carry that change through
-            // each rigid copy, then require its new entry to actually touch the body.
-            let shift = if let Solid::Holes { seed, .. } = solid {
-                Some(crate::finish::seed_shift(&input, *seed)?)
-            } else { None };
-            let mut locations = crate::finish::DrillLocations::default();
-            let mut cutters = Vec::with_capacity(entries.len());
-            for (index, &at) in entries.iter().enumerate() {
-                check_cancelled(stop)?;
-                let (start, n, clearance) = crate::finish::drill_entry(&input, at, shift, index, radius)?;
-                locations.record(start, n);
-                let cylinder = push(graph, csg::Op::Cylinder {
-                    radius, top_radius: radius, height: length + clearance, segments: ROUND_SEGMENTS,
-                })?;
-                let rotate = [n[2].atan2(n[0].hypot(n[1])).to_degrees(), 0., (-n[0]).atan2(n[1]).to_degrees()];
-                let at = std::array::from_fn(|i| start[i] + n[i] * (clearance - length) / 2.);
-                let cutter = push(graph, csg::Op::Transform { source: cylinder, at, rotate, scale: [1.; 3] })?;
-                cutters.push(cutter);
-            }
-            picks.hole_row = Some(locations.row(entries.len()));
+            let seed = if let Solid::Holes {seed,..}=solid {Some(*seed)} else {None};
+            let tools = shape.cutters(&input, *diameter, *depth, entries, seed, stop)?;
+            let mut round_tools = |parts: &[crate::hole_shape::RoundCutter]| -> Result<Vec<csg::NodeId>,BuildError> {
+                parts.iter().map(|part| {
+                    let node = push(graph, csg::Op::Cylinder {radius:part.bottom, top_radius:part.top,
+                        height:part.height, segments:ROUND_SEGMENTS})?;
+                    let n = part.normal;
+                    let rotate = [n[2].atan2(n[0].hypot(n[1])).to_degrees(), 0., (-n[0]).atan2(n[1]).to_degrees()];
+                    push(graph, csg::Op::Transform {source:node, at:part.center, rotate, scale:[1.;3]})
+                }).collect()
+            };
+            let cutters = round_tools(&tools.shafts)?;
+            let heads = round_tools(&tools.heads)?;
+            let source = if heads.is_empty() {source} else {
+                push(graph,csg::Op::Boolean {mode:csg::BoolMode::Difference, a:source,b:heads})?
+            };
+            picks.hole_row = Some(tools.row);
             csg::Op::Boolean { mode: csg::BoolMode::Difference, a: source, b: cutters }
         }
         Solid::Shell { solid, thickness, open } => {
