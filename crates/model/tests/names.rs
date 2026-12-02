@@ -339,6 +339,10 @@ fn a_saved_nested_union_opens_even_if_its_obsolete_preview_names_a_deleted_seed(
     let doc = Document::from_json(include_str!("fixtures/nested-save-window.solid")).unwrap();
     let saved = doc.to_json();
     assert!(!saved.contains("pattern_previews") && saved.contains(r#""version": 10"#));
+    for obsolete in ["null", r#"{"unrecognized":true}"#] {
+        let legacy = saved.replacen(r#""version": 10"#, &format!(r#""version": 11, "pattern_previews": {obsolete}"#), 1);
+        assert_eq!(Document::from_json(&legacy).unwrap().to_json(), saved);
+    }
     let reopened = Document::from_json(&saved).unwrap();
     let root = reopened.roots()[0];
     assert_eq!(root.name, "Union 1");
