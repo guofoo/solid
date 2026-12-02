@@ -73,7 +73,13 @@ fn opening_and_saving_an_offset_is_independent_of_the_engine_and_never_calls_it(
                 let (_, _, hit) = mesh.resolved_hole_entries().find(|r| r.0 == 2).unwrap();
                 assert_eq!(hit.point, [8., 5., 3.]);
             }
-            "mesh" => assert!(!result.unwrap().exact),
+            "mesh" => {
+                let preview = result.unwrap();
+                assert!(!preview.exact);
+                // The old forced-mesh path uses the point saved beside the name.
+                assert!(preview.edge_at([4., 5., 0.]).is_some());
+                assert!(preview.edge_at([10., 5., 3.]).is_none());
+            }
             "timeout" => assert!(result.unwrap_err().message.contains("timed out")),
             _ => assert!(result.unwrap_err().message.contains("unavailable")),
         }
@@ -174,4 +180,42 @@ fn saving_an_untouched_v13_hole_preserves_even_its_original_json_spelling() {
         .offset()
         .is_some());
     fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn editing_an_offset_on_a_moved_and_turned_input_records_the_owner_coordinates() {
+    use solid_engine::{placement_matrix, HolePlacement};
+    let mut doc = legacy_plate();
+    let shift = [20., 10., -12.];
+    let spin = [0., 0., 90.];
+    doc.set_position(1, shift);
+    doc.set_rotation(1, spin);
+    let stored = FacePick {
+        point: [15., 12., -12.],
+        normal: [-1., 0., 0.],
+    };
+    doc.set_hole_pick(2, stored);
+    let original = doc.to_json();
+    let mut doc = Document::from_json(&original).unwrap();
+    let name = doc.item(2).unwrap().pick_names[0].as_ref().unwrap();
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&doc.tagged_solid_of(1).unwrap()).unwrap();
+    let face =
+        HolePlacement::new(&mesh, placement_matrix(shift, spin), stored, Some(name)).unwrap();
+    assert!(doc.set_hole_on_face(2, 6., None, Some(&face)));
+    let hole = doc.item(2).unwrap();
+    let anchor = hole.pick_names[0].as_ref().unwrap().anchor().unwrap();
+    let solid_model::Kind::Hole { at, .. } = hole.kind else {
+        unreachable!()
+    };
+    for (actual, expected) in [(anchor, [8., 5., 3.]), (at.point, [15., 18., -9.])] {
+        for (a, b) in actual.into_iter().zip(expected) {
+            assert!(
+                (a - b).abs() < 1e-8,
+                "expected {expected:?}, got {actual:?}"
+            );
+        }
+    }
+    assert!(doc.undo());
+    assert_eq!(doc.to_json(), original);
 }
