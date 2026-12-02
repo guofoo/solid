@@ -286,7 +286,8 @@ script_mod! {
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
                                 separate_body := CheckBox{visible: false text: "Separate body"}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
-                                centre_slot := View{visible: false width: Fill height: 28
+                                centre_slot := View{visible: false width: Fill height: 28 flow: Right spacing: 3
+                                    from_edges := ButtonOutline{text:"From two edges"}
                                     centre_hole := ButtonOutline{
                                         visible: false text: "Centre"
                                         draw_bg +: {border_color: #x687b93 border_color_hover: #x425e80 border_color_down: #x334c68}
@@ -518,6 +519,7 @@ struct State {
     part_sketches: HashMap<ItemId, part_sketch::Support>,
     sketch_frames: HashMap<ItemId, solid_engine::SketchFrame>,
     sketch_pick_target: Option<ItemId>,
+    edge_hole: Option<finish::EdgeHole>,
     sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
@@ -546,6 +548,7 @@ impl State {
     }
 
     fn repair_input(&self) -> Option<ItemId> {
+        if let Some(mode)=&self.edge_hole {if self.selection==[mode.id] && mode.revision==self.doc.revision(){return self.doc.inputs_of(mode.id).first().map(|i|i.id)}}
         let id = self.repair_view?;
         if let Some(a)=self.doc.sketch_attachment(id) { return Some(a.target); }
         if self.doc.item(id)?.suppressed { Some(id) }
@@ -595,6 +598,7 @@ impl State {
         self.sketch_frames.clear();
         self.part_sketches.clear();
         self.sketch_pick_target = None;
+        self.edge_hole=None;
         self.bodies.clear();
         self.picks.clear();
         self.part_owners.clear();
@@ -652,6 +656,7 @@ impl State {
             .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
         self.part_owners.retain(|id| self.selection.contains(id));
         self.unmapped_view_rows.retain(|id| self.selection.contains(id));
+        if self.edge_hole.as_ref().is_some_and(|p|self.selection!=[p.id]||p.revision!=self.doc.revision()||self.tool!=Tool::Select){self.edge_hole=None;}
         self.repair_view = self.selected_repair();
         let input = self.repair_input();
         let sketch_pick = self.sketch_pick_target.is_some_and(|id| self.selection == [id]);
@@ -808,6 +813,7 @@ impl Default for State {
             sketch_frames: HashMap::new(),
             part_sketches: HashMap::new(),
             sketch_pick_target: None,
+            edge_hole: None,
             sketch_readout: Default::default(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
@@ -842,6 +848,7 @@ pub struct App {
     builds_waiting_for_release: bool,
     #[rust]
     pending_hole_fields: Option<replacement::PendingHoleFields>,
+    #[rust] edge_reply:Option<finish::EdgeReply>,
     #[rust]
     pending_face_sketch: Option<finish::PendingFaceSketch>,
     #[rust] pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
@@ -1017,10 +1024,18 @@ impl FieldExit {
                     Ok(value) => value,
                     Err(error) => return Some(error.message(text)),
                 };
+                let edge_distances=doc.hole_edge_distances(id);
+                if edge_distances.is_some() && value<0.{return Some("An edge distance must be zero or greater.".into())}
                 let mut uv = draft.filter(|(hole, rev, _)| *hole == id && *rev == doc.revision())
-                    .map_or_else(|| face.coordinates(at), |(_, _, uv)| uv);
+                    .map_or_else(|| edge_distances.unwrap_or_else(||face.coordinates(at)), |(_, _, uv)| uv);
                 uv[i-2] = value;
-                let message = format!("{} {} mm", ["X","Y"][i-2], show_number(value));
+                let message = format!("{} {} mm", (if edge_distances.is_some(){["Edge 1","Edge 2"]}else{["X","Y"]})[i-2],show_number(value));
+                if edge_distances.is_some(){
+                    return Some(match face.0.at_edge_distances(&doc.item(id)?.pick_names,uv){
+                        Ok((pick,names))=>{doc.begin_group();doc.set_hole_pick(id,pick);doc.set_pick_names(id,names);doc.end_group();*draft=None;message}
+                        Err(err)=>{*draft=Some((id,doc.revision(),uv));format!("{}. Edit the distances or press Escape to cancel.",err.message.trim_end_matches('.'))}
+                    })
+                }
                 return Some(match face.commit_offset(doc, id, uv, message) {
                     Ok(message) => { *draft = None; message }
                     Err(_) => {
@@ -1272,6 +1287,7 @@ impl App {
         // Leave replies in their generation-checked queues until the release actions have run.
         self.builds_waiting_for_release = cx.fingers.any_areas_captured() || !self.s.accepts_commands();
         if self.builds_waiting_for_release { return; }
+        self.take_edge_hole(cx);
         if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
             let command = self.s.pending_pattern.as_ref().filter(|p| p.current(&self.s))
                 .map(|p| Command::Pattern(p.tool())).or_else(|| self.s.pending_modifier.as_ref()
@@ -1398,12 +1414,12 @@ impl App {
         let hole_fields = self.take_hole_fields();
         if let Some((id, Some(face))) = hole_fields {
             let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
-            let uv = self.s.hole_draft.filter(|(hole,rev,_)| *hole == id && *rev == self.s.doc.revision()).map_or_else(||face.coordinates(at), |(_,_,uv)| uv);
+            let uv = self.s.hole_draft.filter(|(hole,rev,_)| *hole == id && *rev == self.s.doc.revision()).map_or_else(||self.s.doc.hole_edge_distances(id).unwrap_or_else(||face.coordinates(at)), |(_,_,uv)| uv);
             for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
                 self.ui.widget(cx, path).set_visible(cx, true);
                 self.show_field(cx, path, Field::Size(i + 2), show_number(uv[i]));
             }
-            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, true);
+            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.doc.hole_edge_distances(id).is_none());
             self.s.shown_hole_face = Some(face);
             self.finish_hole_notice(cx);
         } else if let Some((id, None)) = hole_fields {
@@ -1527,7 +1543,9 @@ impl App {
                 }
                 if let solid_model::Kind::Hole { at, .. } = item.kind {
                     let uv = self.s.hole_draft.map(|(_,_,uv)| uv).or_else(||self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at)));
-                    for (i, label) in ["X", "Y"].into_iter().enumerate() {
+                    let edges=self.s.doc.hole_edge_distances(item.id);
+                    let uv=self.s.hole_draft.map(|r|r.2).or(edges).or(uv);
+                    for (i,label) in (if edges.is_some(){["Edge 1","Edge 2"]}else{["X","Y"]}).into_iter().enumerate() {
                         params.push((label, uv.map(|v| show_number(v[i])).unwrap_or_default()));
                     }
                 }
@@ -1555,8 +1573,10 @@ impl App {
             if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
+            let edge_values=self.s.doc.hole_edge_distances(item.id);
+            self.ui.button(cx,ids!(from_edges)).set_text(cx,if self.s.edge_hole.is_some(){"Cancel edge picks"}else if edge_values.is_some(){"Use X and Y"}else{"From two edges"});
             self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, matches!(item.kind, solid_model::Kind::Hole { .. }));
-            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id));
+            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, (self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id)) && edge_values.is_none());
             let whole = item.kind.whole_body().filter(|_| self.s.doc.inputs_of(item.id)[0].kind.repeatable());
             self.ui.widget(cx, ids!(whole_body)).set_visible(cx, whole.is_some());
             if let Some(value) = whole {
@@ -2458,6 +2478,10 @@ impl MatchEvent for App {
                     if self.s.waiting_for_repair_input() => {
                         self.status(cx, "The repair input is still building. Pick it when it appears.");
                     }
+                ViewportAction::PickPart {body,part,point,normal,..} if self.s.edge_hole.is_some()=>{
+                    self.pick_edge_hole(cx,PickedPart{body,part,point,normal});
+                }
+                ViewportAction::Pick{..} if self.s.edge_hole.is_some()=>{}
                 ViewportAction::Pick { .. } if self.s.section_face_pending() => {
                     if !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
                         self.choose_section_face(cx, None);
@@ -2607,6 +2631,7 @@ impl MatchEvent for App {
                 }
             }
         }
+        if clicked(&self.ui,cx,ids!(from_edges)){self.toggle_edge_hole(cx);}
         if clicked(&self.ui, cx, ids!(centre_hole)) {
             if let Some(id) = self.s.props_item {
                 self.s.hole_draft = None;
@@ -2723,6 +2748,9 @@ impl AppMain for App {
                     self.command(cx, cmd);
                 }
                 return;
+            }
+            if key.key_code==KeyCode::Escape && self.s.edge_hole.take().is_some(){
+                self.edge_reply=None;self.s.picks.clear();self.status(cx,"Edge picks cancelled");self.document_changed(cx);return
             }
             if key.key_code == KeyCode::Escape && self.s.hole_draft.take().is_some() {
                 self.refresh_panels(cx);

@@ -447,6 +447,8 @@ impl SketchFaceQuery {
 #[cfg(test)]
 thread_local! { static HINT_FACE_SCANS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
 
+mod edge_hole;
+pub(crate) use edge_hole::{EdgeHole,EdgeReply};
 mod hole_position;
 pub(super) use hole_position::HoleFace;
 
