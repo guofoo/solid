@@ -41,10 +41,7 @@ pub(super) enum Change<'a> {
     Remove(&'a Path),
 }
 
-pub(super) fn update(root: &Path, change: Change<'_>) -> io::Result<Vec<Entry>> {
-    if matches!(change, Change::List) && !root.exists() {
-        return Ok(vec![]);
-    }
+fn writer_lock(root: &Path) -> io::Result<fs::File> {
     create_data_dir(root)?;
     let lock_path = root.join("recent.lock");
     if lock_path.symlink_metadata().is_ok_and(|m| !m.is_file()) {
@@ -66,6 +63,17 @@ pub(super) fn update(root: &Path, change: Change<'_>) -> io::Result<Vec<Entry>> 
             Err(e) => return Err(e.into()),
         }
     }
+    Ok(gate)
+}
+
+pub(super) fn update(root: &Path, change: Change<'_>) -> io::Result<Vec<Entry>> {
+    // Readers see a complete old or new list across the rename, even on a
+    // read-only volume. Only a writer needs the inter-process lock.
+    let gate = if matches!(change, Change::List) {
+        None
+    } else {
+        Some(writer_lock(root)?)
+    };
     let list = root.join("recent");
     let mut paths = Vec::new();
     if list.symlink_metadata().is_ok_and(|m| !m.is_file()) {
@@ -99,9 +107,10 @@ pub(super) fn update(root: &Path, change: Change<'_>) -> io::Result<Vec<Entry>> 
         for path in &paths {
             write_path(&mut bytes, path)?;
         }
+        let entry = root.canonicalize()?.join("recent");
         solid_model::WriteMode::Replace
-            .write_output(&list, &bytes, |target| {
-                if target.is_symlink() {
+            .write_output(&entry, &bytes, |target| {
+                if target != entry || target.is_symlink() {
                     Err("Recent list is a symbolic link".into())
                 } else {
                     Ok(())
@@ -235,6 +244,32 @@ mod tests {
         let list = update(&root, Change::List).unwrap();
         assert_eq!(list.len(), 2);
         assert!(list.iter().any(|e| e.path == a) && list.iter().any(|e| e.path == b));
+    }
+
+    #[test]
+    fn looking_at_recent_needs_no_writer_lock_and_does_not_create_files() {
+        let root = Temp::new();
+        let missing = root.join("new data");
+        assert!(update(&missing, Change::List).unwrap().is_empty());
+        assert!(!missing.exists());
+        let path = root.join("part.solid");
+        update(&root, Change::Remember(&path)).unwrap();
+        let _lock = writer_lock(&root).unwrap();
+        assert_eq!(update(&root, Change::List).unwrap()[0].path, path);
+    }
+
+    #[test]
+    fn matching_basenames_in_different_folders_remain_distinguishable() {
+        let entries = ["one", "two"].map(|folder| Entry {
+            path: Path::new(folder).join("Plate.solid"),
+            missing: false,
+        });
+        for entry in &entries {
+            assert!(entry
+                .label(&entries)
+                .contains(&*entry.path.parent().unwrap().to_string_lossy()));
+        }
+        assert_ne!(entries[0].label(&entries), entries[1].label(&entries));
     }
 
     #[test]

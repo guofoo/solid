@@ -175,11 +175,21 @@ no_copies()
 print('ok   newer copy offered on Recent Open, original lock respected on recovery', flush=True)
 
 blocked=out/'unwritable'
-blocked.write_text('A regular file cannot contain application data.')
-with window('recovery-unavailable',part,blocked) as w:
-    w.press('Box'); w.expect('Could not write the recovery copy')
-    w.press('Save'); w.expect('Saved ')
-    assert 'Box 2' in part.read_text()
+blocked.mkdir()
+blocked.chmod(0o500)
+try:
+    store = blocked
+    if os.access(blocked, os.W_OK):
+        # An elevated test runner may bypass mode bits. A regular file still
+        # exercises an unavailable storage path deterministically.
+        store = out/'not-a-directory'
+        store.write_text('Unavailable test storage')
+    with window('recovery-unavailable',part,store) as w:
+        w.press('Box'); w.expect('Could not write the recovery copy')
+        w.press('Save'); w.expect('Saved ')
+        assert 'Box 2' in part.read_text()
+finally:
+    blocked.chmod(0o700)
 with window('ordinary-remote',store=None) as w:
     w.press('Recent'); w.expect('Recent is off for this remote window')
 print('ok   failed recovery still allows Save; ordinary --remote keeps no personal history', flush=True)

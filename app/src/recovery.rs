@@ -116,7 +116,32 @@ impl Record {
             *active = Some(Self::create(root, original, baseline).map_err(|e| e.to_string())?);
         }
         let dir = &active.as_ref().unwrap().dir;
-        doc.prepare_save(&dir.join(COPY))?.write()?;
+        let path = dir.join(COPY);
+        // Native Save deliberately follows a symlink. A private snapshot must
+        // stage in its own directory and replace only its own directory entry.
+        doc.prepare_save(&path)?.write_recorded(
+            solid_model::WriteMode::CreateNew,
+            |stage, dest, _| {
+                let publish = || {
+                    match fs::symlink_metadata(dest) {
+                        Ok(m) if !m.is_file() => {
+                            return Err(io::Error::other("invalid recovery destination"))
+                        }
+                        Ok(m) if m.permissions().readonly() => {
+                            return Err(io::Error::other("the recovery copy is read-only"))
+                        }
+                        Ok(_) => {}
+                        Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+                        Err(e) => return Err(e),
+                    }
+                    fs::rename(stage, dest)
+                };
+                publish().map_err(|e| {
+                    let _ = fs::remove_file(stage);
+                    e.to_string()
+                })
+            },
+        )?;
         match fs::remove_file(dir.join("clean")) {
             Ok(()) => {}
             Err(e) if e.kind() == io::ErrorKind::NotFound => {}
@@ -128,7 +153,14 @@ impl Record {
     // Undo back to the saved contents: retain the copy until a clean end, but
     // don't offer an obsolete edit if the process stops here.
     pub fn suspend(&self) -> io::Result<()> {
-        fs::File::create(self.dir.join("clean"))?.sync_all()?;
+        let path = self.dir.join("clean");
+        match fs::File::create_new(&path) {
+            Ok(file) => file.sync_all()?,
+            Err(e)
+                if e.kind() == io::ErrorKind::AlreadyExists
+                    && path.symlink_metadata()?.is_file() => {}
+            Err(e) => return Err(e),
+        }
         sync_dir(&self.dir)
     }
 
@@ -162,6 +194,14 @@ impl Record {
         doc.mark_recovered();
         Ok((doc, version))
     }
+}
+
+fn copy_time(dir: &Path) -> io::Result<SystemTime> {
+    let metadata = fs::symlink_metadata(dir.join(COPY))?;
+    if !metadata.is_file() {
+        return Err(io::Error::other("invalid recovery document"));
+    }
+    metadata.modified()
 }
 
 fn origin(dir: &Path) -> io::Result<(Option<PathBuf>, bool)> {
@@ -205,7 +245,7 @@ fn open_record(dir: &Path, adopt: bool) -> io::Result<Option<Record>> {
 }
 
 impl Offer {
-    pub fn label(&self) -> String {
+    pub fn label(&self, offers: &[Offer]) -> String {
         let age = self.time.elapsed().unwrap_or_default().as_secs();
         let when = match age {
             0..60 => "less than a minute ago".to_owned(),
@@ -216,13 +256,34 @@ impl Offer {
             86400..172800 => "1 day ago".into(),
             _ => format!("{} days ago", age / 86400),
         };
+        let name = self
+            .original
+            .as_ref()
+            .map(|path| {
+                let ambiguous = offers
+                    .iter()
+                    .filter_map(|o| o.original.as_ref())
+                    .any(|other| other != path && other.file_name() == path.file_name());
+                if ambiguous {
+                    path.to_string_lossy()
+                } else {
+                    path.file_name()
+                        .unwrap_or(path.as_os_str())
+                        .to_string_lossy()
+                }
+            })
+            .unwrap_or("Untitled".into());
+        let seconds = self
+            .time
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs()
+            % 86400;
         format!(
-            "Recover {} from {when}?",
-            self.original
-                .as_deref()
-                .and_then(Path::file_name)
-                .map(|s| s.to_string_lossy())
-                .unwrap_or("Untitled".into())
+            "Recover {name} from {when} ({:02}:{:02}:{:02} UTC)?",
+            seconds / 3600,
+            seconds / 60 % 60,
+            seconds % 60
         )
     }
 
@@ -239,9 +300,7 @@ impl Offer {
     fn checked(&self, adopt: bool) -> io::Result<Record> {
         let record = open_record(&self.dir, adopt)?
             .ok_or_else(|| io::Error::other("another window is using this recovery copy"))?;
-        if self.dir.join("clean").try_exists()?
-            || fs::metadata(self.dir.join(COPY))?.modified()? != self.time
-        {
+        if self.dir.join("clean").try_exists()? || copy_time(&self.dir)? != self.time {
             return Err(io::Error::other(
                 "the recovery copy has changed; check the current offer",
             ));
@@ -281,7 +340,7 @@ pub(super) fn offers(root: &Path, opened: Option<&Path>) -> io::Result<Scan> {
             if dir.join("clean").try_exists()? {
                 return Ok(None);
             }
-            let time = fs::metadata(dir.join(COPY))?.modified()?;
+            let time = copy_time(&dir)?;
             let (original, _) = origin(&dir)?;
             if let Some(opened) = &opened {
                 let Some(path) = &original else {
@@ -390,6 +449,23 @@ mod tests {
         assert_eq!(scan.offers.len(), 1);
         assert!(scan.unreadable.is_some());
         assert!(bad.join(COPY).is_file());
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn a_redirected_private_copy_or_clean_marker_cannot_write_the_original_document() {
+        let root = Temp::new();
+        let path = root.join("person.solid");
+        fs::write(&path, b"original work").unwrap();
+        let mut active = None;
+        Record::snapshot(&mut active, &root, Some(&path), None, Document::new()).unwrap();
+        let dir = active.as_ref().unwrap().dir.clone();
+        fs::remove_file(dir.join(COPY)).unwrap();
+        std::os::unix::fs::symlink(&path, dir.join(COPY)).unwrap();
+        assert!(Record::snapshot(&mut active, &root, Some(&path), None, Document::new()).is_err());
+        std::os::unix::fs::symlink(&path, dir.join("clean")).unwrap();
+        assert!(active.as_ref().unwrap().suspend().is_err());
+        assert_eq!(fs::read(&path).unwrap(), b"original work");
     }
 
     #[test]

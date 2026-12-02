@@ -31,7 +31,7 @@ enum Reply {
     Offers(u64, Vec<Offer>),
     Discarded(Offer, Result<(), String>),
     Unavailable(Offer),
-    Recent(Vec<recent::Entry>),
+    Recent(Vec<recent::Entry>, bool),
     Error(String),
 }
 
@@ -142,7 +142,7 @@ fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
                 // Open/Save. An explicit Recent request reports its own failure.
                 match recent::update(&root, change) {
                     Ok(entries) => {
-                        reply(Reply::Recent(entries));
+                        reply(Reply::Recent(entries, matches!(other, Work::Forget(_))));
                         Ok(())
                     }
                     Err(_) if matches!(other, Work::Remember(_)) => Ok(()),
@@ -297,18 +297,39 @@ impl App {
         }
     }
 
-    pub(super) fn working_timer(&mut self, event: &Event) {
+    pub(super) fn working_timer(&mut self, cx: &mut Cx, event: &Event) {
         if !matches!(event, Event::Timer(_)) {
             return;
         }
         if CRASH.with(|t| t.get().is_event(event).is_some()) {
             std::process::exit(0);
         }
+        if self
+            .files
+            .as_ref()
+            .is_some_and(|f| f.timer.is_event(event).is_some() && f.worker.is_finished())
+        {
+            cx.stop_timer(self.files.take().unwrap().timer);
+            self.ui
+                .view(cx, ids!(recovery_offer))
+                .set_visible(cx, false);
+            self.ui.view(cx, ids!(recent_files)).set_visible(cx, false);
+            self.status(
+                cx,
+                "Recovery stopped. Save your document to keep your changes.",
+            );
+            return;
+        }
         if let Some(files) = &mut self.files {
             if files.timer.is_event(event).is_some() {
                 files.snapshot(&self.s);
                 if self.s.file.is_none() && !files.discarding && files.pending_recovery.is_none() {
                     if let Some(offer) = files.offers.first() {
+                        let label = self.ui.label(cx, ids!(recovery_text));
+                        let text = offer.label(&files.offers);
+                        if label.text() != text {
+                            label.set_text(cx, &text);
+                        }
                         files.queue(Work::CheckOffer(offer.clone()));
                     }
                 }
@@ -436,14 +457,19 @@ impl App {
                     files.offers = offers;
                     refresh = true;
                 }
-                Reply::Recent(entries) => {
+                Reply::Recent(entries, removed) => {
+                    if removed {
+                        status = Some("Removed the missing document from Recent".into());
+                    }
                     if files.showing_recent {
                         if matches!(self.s.confirm_discard, Some(Discard::Recent(_))) {
                             self.s.confirm_discard = None;
                         }
                         if entries.is_empty() {
                             files.showing_recent = false;
-                            status = Some("No recent documents".into());
+                            if !removed {
+                                status = Some("No recent documents".into());
+                            }
                         }
                         refresh = true;
                     }
@@ -476,7 +502,7 @@ impl App {
         if let Some(offer) = offer {
             self.ui
                 .label(cx, ids!(recovery_text))
-                .set_text(cx, &offer.label());
+                .set_text(cx, &offer.label(&files.offers));
         }
         let list = self.ui.view(cx, ids!(recent_files));
         list.set_visible(cx, files.showing_recent && !files.recent.is_empty());
@@ -513,9 +539,24 @@ impl App {
 
     pub(super) fn working_actions(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
         if self.ui.button(cx, ids!(recent_doc)).clicked(actions) {
-            self.s.begin_interaction(Interaction::Command);
+            if let Some(file) = &self.s.file {
+                self.status(cx, file.operation.message());
+                return true;
+            }
+            if self.s.begin_interaction(Interaction::Command) {
+                self.sync_section(cx);
+            }
             let Some(files) = &mut self.files else {
-                self.status(cx, "Recent is off for this remote window");
+                let disabled = std::env::args_os().any(|s| s == "--remote")
+                    && std::env::var_os("SOLID_DATA_DIR").is_none_or(|p| p.is_empty());
+                self.status(
+                    cx,
+                    if disabled {
+                        "Recent is off for this remote window"
+                    } else {
+                        "Recent is unavailable"
+                    },
+                );
                 return true;
             };
             files.showing_recent = !files.showing_recent;
@@ -547,9 +588,10 @@ impl App {
             if let Some(entry) = self.files.as_ref().and_then(|f| f.recent.get(index)) {
                 if entry.missing {
                     let path = entry.path.clone();
-                    self.s.begin_interaction(Interaction::Command);
+                    if self.s.begin_interaction(Interaction::Command) {
+                        self.sync_section(cx);
+                    }
                     self.files.as_ref().unwrap().queue(Work::Forget(path));
-                    self.status(cx, "Removed the missing document from Recent");
                 } else {
                     self.command(cx, Command::Discard(Discard::Recent(index)));
                 }

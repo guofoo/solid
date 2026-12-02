@@ -185,7 +185,7 @@ script_mod! {
                     }
                     recent_files := View{visible: false width: Fill height: Fit flow: Down}
                     recovery_offer := Bar{visible: false
-                        recovery_text := Label{draw_text.color: #x334763}
+                        recovery_text := Label{width: Fill draw_text.color: #x334763}
                         recover_open := Button{text: "Open Recovered"}
                         recover_discard := Button{text: "Discard"}
                     }
@@ -3186,7 +3186,7 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
-        self.working_timer(event);
+        self.working_timer(cx, event);
         if self.s.confirm_discard.is_some() || self.s.section_face_pending() {
             if let Some(input) = self.input_interaction(cx, event) {
                 if self.s.begin_interaction(input) {
