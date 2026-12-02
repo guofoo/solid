@@ -644,3 +644,18 @@ fn sheets_and_free_surfaces_are_named_alongside_the_solid() {
     let why = solid_engine::EmbeddedStep::read(&text).unwrap_err();
     assert!(why.contains("Gasket"), "{why}");
 }
+
+#[test]
+fn a_broken_mapped_item_does_not_remove_its_valid_siblings() {
+    for parent in ["#503=SHAPE_REPRESENTATION('Broken group',(#501),#303);", ""] {
+        let mut text = additional(&mm_tetra(), &format!(
+            "#501=MAPPED_ITEM('Bad placement',#502,#57);\n{parent}"
+        ));
+        if parent.is_empty() { text = text.replace("(#91),#303", "(#91,#501),#303"); }
+        let got = import_step(&text).expect("the independent tetrahedron must survive");
+        close(got.bodies[0].1.volume(), 1. / 6.);
+        assert_eq!((got.bodies.len(), got.omitted.len()), (1,1));
+        let reason = &got.omitted[0];
+        assert!(reason.contains("Bad placement") && reason.contains("#502"), "{reason}");
+    }
+}
