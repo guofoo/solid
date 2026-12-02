@@ -8,7 +8,7 @@ use makepad_strict_json::Value;
 use solid_engine::{Constraint, Curve, Outline, Plane, Segment, P2};
 use std::{collections::HashSet, fmt::Write};
 
-pub(super) const PART_REFERENCES_SINCE: u64 = 22;
+pub(super) const PART_REFERENCES_SINCE: u64 = 23;
 pub(super) const SUPPORT_SINCE: u64 = 16;
 
 pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, version: u64) {

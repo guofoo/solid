@@ -185,12 +185,12 @@ fn the_sketch_and_cutter_keep_their_world_placement_under_a_rotated_translated_f
         s.finish_sketch();
         s.selection = vec![sk, b];
         let before = s.doc.items().to_vec();
-        let message = if additive {
-            s.make_feature(features::Feature::Extrude)
+        let (feature, expected) = if additive {
+            (features::Feature::Extrude, "Union 1 made from Extrude 1. Change Height on the right")
         } else {
-            s.build_cut_for_test()
+            (features::Feature::Cut, "Cut 1 is Blind at 10 mm. Change End or Depth on the right")
         };
-        assert!(message.contains("made from"), "{message}");
+        assert_eq!(s.build_extrusion_for_test(feature), expected);
         let result = s.rollback_body().unwrap();
         let inputs = s.doc.inputs_of(result);
         assert_eq!(inputs[0].id, b);
@@ -405,7 +405,7 @@ fn a_boss_added_before_a_hole_follows_the_same_face_after_roll_forward_and_thinn
         .unwrap();
     s.finish_sketch();
     assert!(s
-        .make_feature(features::Feature::Extrude)
+        .build_extrusion_for_test(features::Feature::Extrude)
         .contains("made from"));
     let boss = s.rollback_body().unwrap();
     s.roll_forward();
@@ -612,4 +612,42 @@ fn refreshing_support_frames_keeps_the_lost_sketch_failed_and_its_extrusion_wait
     let rows = s.tree_rows();
     assert_eq!(rows.iter().find(|r| r.id == sketch).unwrap().name, "Sketch 1 (failed)");
     assert_eq!(rows.iter().find(|r| r.id == tool).unwrap().name, "Extrude 1 (waiting)");
+}
+
+#[test]
+fn extrude_cut_wraps_the_moved_stock_that_is_shown_while_rolled_back() {
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    let later = hole(&mut s, stock);
+    let pose = ([37., -12., 25.], [13., 22., -31.]);
+    s.doc.set_position(later, pose.0);
+    s.doc.set_rotation(later, pose.1);
+    s.selection = vec![later];
+    s.roll_back();
+    assert_eq!(s.rollback_body(), Some(stock));
+    let (origin, axes) = solid_engine::compose_placements(pose, ([0., 0., 15.], [0.; 3]));
+    let profile = s.doc.add_sketch_placed(Plane::Xy, origin, axes).unwrap();
+    s.doc.try_sketch_add(profile, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
+    s.rollback_sketches.push(profile);
+    s.selection = vec![stock, profile];
+    let before = s.doc.items().to_vec();
+    let note = s.build_cut_for_test();
+    assert!(note.starts_with("Cut 1 is Blind at 10 mm."), "{note}");
+    let cut = s.selection[0];
+    assert_eq!(s.rollback_body(), Some(cut));
+    assert_eq!(s.doc.parent_of(cut), Some(later));
+
+    let mut engine = MeshEngine::new();
+    let cut_mesh = engine.build(&s.displayed_solid(cut, true).unwrap()).unwrap();
+    assert!(cut_mesh.exact);
+    assert!((cut_mesh.volume - (24000. - 40. * std::f64::consts::PI)).abs() < 1e-4);
+    s.roll_forward();
+    assert_eq!(s.selection, [later]);
+    let final_mesh = engine.build(&s.displayed_solid(later, true).unwrap()).unwrap();
+    assert!(final_mesh.exact);
+    assert!((final_mesh.volume - (24000. - 85. * std::f64::consts::PI)).abs() < 1e-4);
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(), before);
+    assert!(s.doc.redo());
+    assert_eq!(s.doc.parent_of(cut), Some(later));
 }

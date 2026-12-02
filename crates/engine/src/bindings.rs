@@ -15,6 +15,13 @@ pub(crate) struct Hint {
     resolved: Vec<FacePick>,
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum ResolveInput {
+    Exact,
+    SketchPlane,
+    Bounds,
+}
+
 #[derive(Default)]
 pub(crate) struct Bindings {
     pub hints: Vec<Hint>,
@@ -350,7 +357,7 @@ impl Mesh {
 impl Bindings {
     fn resolve_face(
         &mut self, on: &crate::OnFace, hints: &[Hint],
-        build: &mut impl FnMut(&Solid, bool) -> Result<Option<Arc<Mesh>>, BuildError>,
+        build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
     ) -> Result<sketch::ResolvedFace, BuildError> {
         let key = Arc::as_ptr(&on.source.recipe) as usize;
         let source = if let Some((_, prepared)) = self.sources.get(&key) {
@@ -373,7 +380,7 @@ impl Bindings {
         let frame = if let Some((_, frame)) = prior.and_then(|h| h.plane) {
             frame
         } else {
-            let mesh = build(&source, true)?.ok_or_else(|| {
+            let mesh = build(&source, ResolveInput::SketchPlane)?.ok_or_else(|| {
                 BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
             })?;
             let normal = if mesh.exact {
@@ -404,7 +411,7 @@ impl Bindings {
         &mut self,
         s: &mut Solid,
         hints: &[Hint],
-        build: &mut impl FnMut(&Solid, bool) -> Result<Option<Arc<Mesh>>, BuildError>,
+        build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
     ) -> Result<(), BuildError> {
         match s {
             Solid::OnFace(on) => {
@@ -427,8 +434,8 @@ impl Bindings {
                 if !reference_plane && (on.references.is_some() || matches!(usage, SketchPlaneUse::Draw)) {
                     let mesh = match face.input_mesh {
                         Some(mesh) => Some(mesh),
-                        None if on.references.is_some() => build(&face.source, true)?,
-                        None => build(&face.source, true).ok().flatten(),
+                        None if on.references.is_some() => build(&face.source, ResolveInput::SketchPlane)?,
+                        None => build(&face.source, ResolveInput::SketchPlane).ok().flatten(),
                     };
                     self.project_sketch(on, face.local, mesh.as_deref(), &mut usage)?;
                 }
@@ -443,13 +450,39 @@ impl Bindings {
                 self.prepare(solid, hints, build)?;
                 if tag.capture || tag.picks.iter().any(Option::is_some) {
                     let before = self.hints.len();
-                    self.finish(solid, tag, hints, &mut |s| build(s,false))?;
+                    self.finish(solid, tag, hints, &mut |s| build(s, ResolveInput::Exact))?;
                     // An unsupported input still needs its original click checked by the mesh command.
                     if tag.capture && self.hints.len() == before { return Ok(()); }
                     tag.capture = false;
                     tag.set_face_hit(None);
                     tag.picks.clear();
                 }
+            }
+            Solid::ExtrudeUntil { stock, tool, mode, end } => {
+                self.prepare(stock, hints, build)?;
+                self.prepare(tool, hints, build)?;
+                let target = match end {
+                    crate::ExtrusionLimit::ThroughAll => ResolveInput::Bounds,
+                    _ => ResolveInput::Exact,
+                };
+                let mesh = build(stock, target)?.ok_or_else(|| {
+                    let reason = match end {
+                        crate::ExtrusionLimit::Face(name) if name.faces.iter().any(|face| !stock.has_origin(face)) =>
+                            format!("{} is gone.", name.description),
+                        crate::ExtrusionLimit::Face(name) => format!("Could not verify {} on the input.", name.description),
+                        crate::ExtrusionLimit::Next => "Up to Next needs an exact input.".into(),
+                        _ => "Could not find the stock's bounds for Through All.".into(),
+                    };
+                    BuildError::new(reason)
+                })?;
+                let empty = || Box::new(Solid::Invalid("Missing extrusion input.".into()));
+                *s = crate::extrusion_end::resolve(
+                    std::mem::replace(stock, empty()),
+                    *std::mem::replace(tool, empty()),
+                    *mode,
+                    end,
+                    &mesh,
+                )?;
             }
             Solid::DeferredRepeat { solid, repeat } => {
                 self.prepare(solid, hints, build)?;
@@ -458,7 +491,7 @@ impl Bindings {
                 let turn = |v| matrix.map(|[x,y,z,_]| dot([x,y,z],v));
                 let place = |v| std::array::from_fn(|i| turn(v)[i] + repeat.position[i]);
                 let mut lookup = |name: &PickName, feature: &str| -> Result<_, BuildError> {
-                    build(solid, false)?.ok_or_else(|| {
+                    build(solid, ResolveInput::Exact)?.ok_or_else(|| {
                         let reason = if name.faces.iter().any(|face| !solid.has_origin(face)) {
                             format!("{} is gone.", name.description)
                         } else { format!("Could not verify {} on the {feature} input.", name.description) };

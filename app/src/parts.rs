@@ -116,7 +116,7 @@ impl State {
         while child != body {
             let parent = self.doc.item(self.doc.parent_of(child)?)?;
             if is_stock && row == item && matches!(&parent.kind,
-                Kind::Combine {mode: CombineMode::Cut | CombineMode::Union, inputs} if inputs[1..].contains(&child)) {
+                Kind::Combine {mode: CombineMode::Cut | CombineMode::Union, inputs, ..} if inputs[1..].contains(&child)) {
                 row = parent.id;
             }
             child = parent.id;

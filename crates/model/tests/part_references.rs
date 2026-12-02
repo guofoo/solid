@@ -719,3 +719,27 @@ fn editing_only_the_sketch_keeps_its_stock_but_an_edit_to_the_stock_or_undo_inva
     doc.undo();
     assert!(!doc.only_item_edited_since(sk, rev));
 }
+
+#[test]
+fn a_through_cut_on_a_referenced_sketch_preserves_both_file_features_and_releases_back_to_the_extrusion_format() {
+    let (mut doc, plate, sketch, mut engine, edges) = attached_box();
+    doc.try_sketch_add(sketch, Outline::Circle { center: [0., 0.], radius: 3. }).unwrap();
+    let edge = edges.iter().find(|e| e.boundary).unwrap();
+    let guide = doc.convert_edges(sketch, std::slice::from_ref(edge), true).unwrap()[0];
+    let (cut, _) = doc.extrude_on_body(CombineMode::Cut, plate, sketch, -2.).unwrap();
+    doc.set_extrusion_end(cut, solid_model::ExtrusionEnd::ThroughAll, None).unwrap();
+    doc.set_shape(plate, Shape::Box { width: 80., height: 30., depth: 60. });
+    let saved = doc.to_json();
+    assert!(saved.contains(r#""version": 23"#));
+    let mut opened = Document::from_json(&saved).unwrap();
+    assert_eq!(opened.to_json(), saved);
+    for d in [&doc, &opened] {
+        let mesh = engine.build(&d.tagged_solid_of(cut).unwrap()).unwrap();
+        assert!(mesh.exact);
+        assert!((mesh.volume - 30. * (4800. - 9. * std::f64::consts::PI)).abs() < 1e-5);
+    }
+    opened.release_part_edge(sketch, guide).unwrap();
+    let released = opened.to_json();
+    assert!(released.contains(r#""version": 22"#));
+    assert_eq!(Document::from_json(&released).unwrap().to_json(), released);
+}

@@ -287,7 +287,7 @@ fn extruding_a_sketch_with_one_body_adds_material_as_one_undo_step_in_either_ord
         s.doc.sketch_add(id, solid_engine::Outline::Rect { center: [0.; 2], size: [4., 6.] }).unwrap();
         s.selection = if reversed { vec![b, id] } else { vec![id, b] };
         let before = s.doc.items().to_vec();
-        s.make_feature(Feature::Extrude);
+        s.build_extrusion_for_test(Feature::Extrude);
         assert_eq!(s.selection.len(), 1);
         let tool = s.selection[0];
         assert!(matches!(s.doc.item(tool).unwrap().kind, Kind::Extrude { sketch, .. } if sketch == id));
@@ -1572,7 +1572,7 @@ fn one_selected_face_sketch_joins_or_cuts_its_support_and_can_still_extrude_sepa
         s.doc.sketch_add(sk,solid_engine::Outline::Circle {center:[0.;2],radius:2.}).unwrap();
         s.finish_sketch();
         s.doc.set_separate_body(sk,separate);
-        if mode==Feature::Cut { s.build_cut_for_test(); } else { s.make_feature(mode); }
+        s.build_extrusion_for_test(mode);
         assert_eq!(s.doc.roots().len(),if separate {2} else {1});
         assert!(!s.doc.roots().iter().any(|i|matches!(i.kind,Kind::Sketch(_))));
         if !separate { assert!(matches!(s.doc.roots()[0].kind,Kind::Combine{..})); }
@@ -1705,4 +1705,21 @@ fn use_pick_keeps_the_last_edge_driven_hole_centre_after_the_wall_grows() {
     assert!(state.finish_modifier(evaluate(work)).unwrap().contains("Kept the hole centre"));
     let Kind::Hole { at, .. } = state.doc.item(hole).unwrap().kind else { unreachable!() };
     assert_eq!(at.point, expected, "Use Pick must keep the last axis the two edges placed");
+}
+
+#[test]
+fn a_stocked_boss_with_an_overlapping_profile_is_not_committed_while_its_preview_is_checked() {
+    let (mut s, stock, _) = box_scene();
+    let sketch = s.doc.add_sketch_placed(Plane::Xz, [0., 20., 0.], [0.; 3]).unwrap();
+    for x in [0., 2.] {
+        s.doc.try_sketch_add(sketch, solid_engine::Outline::Circle { center: [x, 0.], radius: 3. }).unwrap();
+    }
+    s.selection = vec![stock, sketch];
+    let before = s.doc.to_json();
+    let revision = s.doc.revision();
+    let message = s.build_extrusion_for_test(Feature::Extrude);
+    assert!(message.contains("overlap") || message.contains("cross"), "{message}");
+    assert_eq!(s.doc.revision(), revision, "{message}");
+    assert_eq!(s.doc.to_json(), before, "{message}");
+    assert_eq!(s.selection, [stock, sketch]);
 }
