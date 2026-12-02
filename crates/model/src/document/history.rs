@@ -44,6 +44,13 @@ impl Document {
         format!("{} waits for {cause}, which failed: {detail}", item.name)
     }
 
+    fn history_inputs(&self, item: &super::Item) -> Vec<&super::Item> {
+        let mut children = self.inputs_of(item.id);
+        if item.suppressed { children.truncate(1); }
+        children.retain(|i| i.is_body() || self.sketch_has_support(i.id));
+        children
+    }
+
     /// Recover in dependency order so every later operation uses the same surviving geometry.
     /// A base feature needs its sketch placement before it can make a body.
     pub fn build_history(
@@ -58,20 +65,30 @@ impl Document {
             result.rows.insert(root, HistoryRow::failed(format!("No body to build at item {root}")));
             return Some(result);
         };
-        let mut pending = vec![body];
-        let mut order = Vec::new();
-        while let Some(item) = pending.pop() {
-            if stop() {
-                return None;
-            }
-            order.push(item);
-            let mut children = self.inputs_of(item.id);
-            if item.suppressed {
-                children.truncate(1);
-            }
-            pending.extend(children.into_iter().filter(|i| i.is_body() || self.sketch_has_support(i.id)));
+        // Ownership determines which rows this result publishes. Face and
+        // plane references also determine which bodies must build first.
+        let mut owned = HashSet::new();
+        let mut tree = vec![body];
+        while let Some(item) = tree.pop() {
+            if stop() { return None; }
+            owned.insert(item.id);
+            tree.extend(self.history_inputs(item));
         }
-        for item in order.into_iter().rev() {
+        let mut seen = HashSet::new();
+        let mut pending = vec![(body, false)];
+        while let Some((item, ready)) = pending.pop() {
+            if !ready {
+                if stop() { return None; }
+                if !seen.insert(item.id) { continue; }
+                pending.push((item, true));
+                pending.extend(self.history_inputs(item).into_iter().rev().map(|i| (i, false)));
+                if !item.suppressed {
+                    pending.extend(item.reference_ids().filter_map(|id| self.item(id)).map(|i| (i, false)));
+                }
+                continue;
+            }
+            // A plane's consumer evaluates it in the consumer's frame.
+            if item.reference_plane().is_some() { continue; }
             if stop() {
                 return None;
             }
@@ -95,10 +112,7 @@ impl Document {
                 }
                 continue;
             }
-            let mut inputs = self.inputs_of(item.id);
-            if item.suppressed {
-                inputs.truncate(1);
-            }
+            let inputs = self.history_inputs(item);
             let stock = inputs.first().filter(|i| i.is_body());
             let unavailable = inputs.iter().find_map(|i| {
                 let row = result.rows.get(&i.id)?;
@@ -215,6 +229,8 @@ impl Document {
                 },
             );
         }
+        result.rows.retain(|id, _| owned.contains(id));
+        result.sketch_supports.retain(|id, _| owned.contains(id));
         (!stop()).then_some(result)
     }
 }

@@ -417,3 +417,43 @@ fn a_reference_plane_on_a_shell_floor_carries_its_boss_after_reopen_and_thickeni
         );
     }
 }
+
+#[test]
+fn a_separate_boss_builds_on_the_surviving_face_of_another_part() {
+    for support in 0..3 {
+        let mut doc = Document::new();
+        let mut engine = MeshEngine::new();
+        let stock = doc.add(ShapeKind::Box);
+        let good = solid_engine::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] };
+        let hole = doc.hole(stock, 2., None, good).unwrap();
+        let (top, name) = face(&doc, &mut engine, hole, [7., 10., 0.], good.normal);
+        let sk = if support == 0 {
+            let sk = doc.add_sketch(top.plane);
+            doc.attach_sketch(sk, hole, name, top.grid, top.plane, ([0.; 3], [0.; 3])).unwrap();
+            sk
+        } else {
+            let (bottom, other) = face(&doc, &mut engine, hole, [7., -10., 0.], [0., -1., 0.]);
+            let (definition, names) = if support == 1 {
+                (PlaneSupport::Face(top), vec![name])
+            } else {
+                (PlaneSupport::Midway([bottom, top]), vec![other, name])
+            };
+            let plane = doc.add_reference_plane(ReferencePlane { support: definition, offset: 0. }, names).unwrap();
+            doc.add_sketch_on_plane(plane).unwrap()
+        };
+        doc.set_separate_body(sk, true);
+        doc.sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+        let boss = doc.extrude(sk, 4.).unwrap();
+        let before = engine.build(&doc.tagged_solid_of(boss).unwrap()).unwrap();
+        doc.set_hole_pick(hole, solid_engine::FacePick { point: [1000., 10., 0.], ..good });
+        let result = doc.build_history(boss, &mut engine, &|| false).unwrap();
+        let mesh = result.rows[&boss].mesh.as_ref().expect("the independent boss still has its support");
+        assert_eq!(result.omitted, [hole].into());
+        assert!(result.failed_items(&doc).next().is_none(), "the hole is reported on its own part");
+        assert!((mesh.volume - 16. * std::f64::consts::PI).abs() < 0.001);
+        assert_eq!(mesh.centre, before.centre);
+        let plate = doc.build_history(hole, &mut engine, &|| false).unwrap();
+        assert_eq!(plate.rows[&hole].mesh.as_ref().unwrap().volume, 24000.);
+        assert_eq!(plate.failed_items(&doc).map(|i| i.id).collect::<Vec<_>>(), [hole]);
+    }
+}

@@ -43,6 +43,14 @@ pub(super) fn inverse(pose: Pose) -> Pose {
     }))
 }
 
+impl Item {
+    pub(super) fn reference_ids(&self) -> impl Iterator<Item = ItemId> + '_ {
+        self.sketch().and_then(|s| s.attachment.as_ref()).map(|a| a.target).into_iter()
+            .chain(self.plane_link.map(|link| link.plane))
+            .chain(self.reference_plane().into_iter().flat_map(|p| p.support.faces()).map(|f| f.target))
+    }
+}
+
 impl Document {
     pub fn sketch_attachment(&self, id: ItemId) -> Option<&SketchAttachment> {
         self.item(id)?.sketch()?.attachment.as_deref()
@@ -72,9 +80,7 @@ impl Document {
             }
             if let Some(item) = self.item(id) {
                 todo.extend(item.input_ids().copied());
-                if let Some(attachment) = self.sketch_attachment(id) { todo.push(attachment.target); }
-                if let Some(link) = item.plane_link { todo.push(link.plane); }
-                if let Some(plane) = item.reference_plane() { todo.extend(plane.support.faces().iter().map(|f| f.target)); }
+                todo.extend(item.reference_ids());
             }
         }
         Ok(())

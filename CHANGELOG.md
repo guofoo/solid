@@ -8,6 +8,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A Fillet above a failed Hole could stay at “Checking feature history” when its sketch was on an offset base plane. History now resolves the sketch and returns the rebuilt body or the reason it failed.
 - Closing two pieces of an old outline into separate loops used to give the first loop the old face name. Both now receive new names, in either drawing order. A feature on the old face reports that it is gone.
 - Removing a Hole used to reset the box beneath it to the default density. A density edit now applies through the part’s stock history, including rollback, feature removal and Undo. Separate Boolean tools keep their own density.
+- A separate boss on a holed part could wait for its sketch after the Hole failed. Face and plane references now rebuild on the surviving stock, including across parts.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 
