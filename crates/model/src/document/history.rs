@@ -208,6 +208,11 @@ impl Document {
             })
     }
 
+    pub fn seed_insertion_refusal(&self, stock: ItemId) -> Option<String> {
+        let pattern = self.repeated_by(stock)?;
+        Some(format!("{} repeats this feature. Insert before its seed or after {}", pattern.name, pattern.name))
+    }
+
     /// Wrap the supplied body in its original input slot, keeping its successors and recording one edit.
     /// Creation uses the same commands as at a root. A refused nested edit leaves no partial tool.
     pub fn wrap_body(
@@ -238,6 +243,14 @@ impl Document {
                 .find(|i| i.id == parent)?
                 .input_ids_mut()
                 .find(|id| **id == body)? = wrapper;
+        }
+        for follower in self.sketches_on_stock_slot(body) {
+            staged.check_sketch_support(follower, wrapper).ok()?;
+            staged.change(follower, |item| {
+                if let Kind::Sketch(sk) = &mut item.kind {
+                    sk.attachment.as_mut().unwrap().target = wrapper;
+                }
+            });
         }
         let indices = staged
             .items

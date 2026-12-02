@@ -478,7 +478,7 @@ frame opened
 step "1 open a version 3 file: the bracket, Extrude 1 of Sketch 1, 80 x 10 x 40 mm, volume $V_L mm3"
 
 CHECK="2 fillet"
-pick -424 -22.8 "Edge of Extrude 1"
+pick -438.17 -26.15 "Edge of Extrude 1"
 expect "the hint" "Edge of Extrude 1, 10 mm. Fillet rounds it, Chamfer bevels it" hint
 expect "the picked note" "Picked: 1 edge, 10 mm in all" picked_note
 frame edge-picked
@@ -495,7 +495,7 @@ frame filleted
 step "2 pick the outer vertical edge (10 mm), Fillet, Radius 5: about $FILLET5 mm3 (exact $V_R5)"
 
 CHECK="3 chamfer"
-pick -114 -165.7 "Edge of Fillet 1"
+pick -133.18 -188.4 "Edge of Fillet 1"
 expect "the hint" "Edge of Fillet 1, 20 mm. Fillet rounds it, Chamfer bevels it" hint
 press Chamfer
 expect_status "Created Chamfer 1"
@@ -510,7 +510,7 @@ frame chamfered
 step "3 pick the top edge at the end of the short leg (20 mm), Chamfer, Size 2: about $CHAMFERED mm3 (exact $V_CHAMFER)"
 
 CHECK="4 sketch on the top face"
-pick 76 30.4 "Flat face of Chamfer 1"
+pick 68.57 27.43 "Flat face of Chamfer 1"
 press "Sketch on Face"
 expect_status "Line: click the corners. Return closes the outline"
 expect "the object list" "Chamfer 1, >Fillet 1, >>Extrude 1, >>>Sketch 1, Sketch 2" tree
@@ -525,7 +525,7 @@ expect_status "Outline added: 2 horizontal, 2 vertical"
 expect "the sketch" "1 closed outline, area 200 mm2" outlines
 press Pick
 view_click 0 121.6
-expect_status "Selected outline. Edit its values or press Delete"
+expect_status "Selected Line 4. Press Delete to remove it"
 # The first corner was clicked at (40, 5) on the face: the rectangle's middle is (50, 10).
 expect_field 2 "centre u" 50
 expect_field 3 "centre v" 10
@@ -533,7 +533,7 @@ expect_field 4 width 20
 expect_field 5 height 10
 frame face-sketch
 press "Finish Sketch"
-expect_status "Sketch 2: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut"
+expect_status "Sketch 2: 1 closed outline. Extrude adds to the support body. Choose Separate body for a new part"
 step "4 pick the top face, Sketch on Face: Sketch 2 on Top at Y 10; a 20 x 10 rectangle at (50, 10)"
 
 CHECK="5 pocket"
@@ -555,7 +555,7 @@ frame pocket
 step "5 Extrude Cut goes into the body (10 deep: $V_THROUGH mm3); Depth 4: a pocket, about $POCKET mm3 (exact $V_POCKET)"
 
 CHECK="6 hole"
-pick -185.4 -124.6 "Flat face of Cut 1"
+pick -203.4 -136.7 "Flat face of Cut 1"
 press Hole
 expect_status "Created Hole 1"
 expect "the object list" "$TREE_BRACKET" tree
@@ -577,7 +577,7 @@ enter_field 4 -50
 expect_status "Position X -50 mm"
 press Select
 press Fit
-pick -276.6 -98.8 "Flat face of Box 1"
+pick -302 -108 "Flat face of Box 1"
 expect "the hint" "Flat face of Box 1, 1200 mm2. Shell, Hole or Sketch on Face" hint
 press Shell
 expect_status "Created Shell 1"

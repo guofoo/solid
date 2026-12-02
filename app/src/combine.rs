@@ -20,16 +20,30 @@ pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
     doc.item(id)
 }
 
-// Finishing features and tapered walls keep the last good preview of their root.
-fn contains_modifier(doc: &Document, item: &Item) -> bool {
-    let mut pending = vec![item];
-    while let Some(input) = pending.pop() {
-        if input.kind.is_modifier() || matches!(input.kind, Kind::Extrude { draft, .. } if draft != 0.) {
-            return true;
+// A sweep rail can be open by design. A sketch used as a section needs a profile.
+fn any_input(doc: &Document, root: &Item, matches: impl Fn(&Item, bool) -> bool) -> bool {
+    let mut pending = vec![(root, false)];
+    while let Some((input, rail)) = pending.pop() {
+        if matches(input, rail) { return true; }
+        for child in doc.inputs_of(input.id) {
+            let rail = matches!(input.kind, Kind::Sweep { path, .. } if path == child.id);
+            pending.push((child, rail));
         }
-        pending.extend(doc.inputs_of(input.id));
     }
     false
+}
+
+fn open_profile(item: &Item, rail: bool) -> bool {
+    !rail && matches!(&item.kind, Kind::Sketch(s) if s.outlines.is_empty())
+}
+
+pub(super) fn has_open_profile(doc: &Document, item: &Item) -> bool {
+    any_input(doc, item, open_profile)
+}
+
+fn retains_last_body(doc: &Document, item: &Item) -> bool {
+    any_input(doc, item, |i, rail| open_profile(i, rail) || doc.sketch_attachment(i.id).is_some()
+        || i.kind.is_modifier() || matches!(i.kind, Kind::Extrude { draft, .. } if draft != 0.))
 }
 
 // A failed drafted base still has a display-only preview of its straight extrusion.
@@ -119,6 +133,9 @@ impl State {
     // through its stock, so a broken tool cannot block that branch.
     fn evaluated_inputs(&self, id: ItemId) -> Vec<&Item> {
         let mut inputs = self.doc.inputs_of(id);
+        if let Some(support)=self.doc.sketch_attachment(id).and_then(|a|self.doc.item(a.target)) {
+            inputs.push(support);
+        }
         if self.doc.item(id).is_some_and(|i| i.suppressed) { inputs.truncate(1); }
         inputs
     }
@@ -257,7 +274,7 @@ impl State {
             Kind::Extrude { .. } => "Height (mm), Draft (degrees)".into(),
             Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
             | Kind::Shell { .. } | Kind::Hole { .. } => "Size (mm)".into(),
-            Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. }, .. } => "Linear Pattern".into(),
+            Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. }, .. } => "Linear Pattern".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Circular { .. }, .. } => "Circular Pattern".into(),
             Kind::Mirror { .. } => "Mirror".into(),
             Kind::Combine { mode, inputs } => format!("{mode:?} of {} bodies", inputs.len()),
@@ -320,7 +337,11 @@ impl State {
     /// A worker may deliver a parent and its broken input in different frames.
     /// Count the current failed rows of the affected parts after accepting the batch.
     pub(super) fn build_failure_status(&self, updates: Vec<(ItemId, String)>) -> Option<String> {
-        let updates: Vec<_> = updates.into_iter().filter(|(id, _)| self.failures.contains_key(id) && !self.checking_input_history(*id)).collect();
+        // While drawing, the edited part's tree rows still show their failures. Keep the
+        // sketch command's receipt visible when a worker reports the resulting open profile.
+        let editing = self.editor.as_ref().and_then(|e| root_of(&self.doc, e.id)).map(|i| i.id);
+        let updates: Vec<_> = updates.into_iter().filter(|(id, _)| self.failures.contains_key(id)
+            && !self.checking_input_history(*id) && !editing.is_some_and(|root| root_of(&self.doc, *id).is_some_and(|i| i.id == root))).collect();
         if updates.is_empty() { return None; }
         if self.failures.len() == 1 { return updates.into_iter().next().map(|(_, message)| message); }
         let roots: std::collections::HashSet<_> = updates.iter()
@@ -406,7 +427,7 @@ impl State {
                 None
             }
             Err(error) => {
-                if self.doc.item(id).is_some_and(|i| contains_modifier(&self.doc, i)) {
+                if self.doc.item(id).is_some_and(|i| retains_last_body(&self.doc, i)) {
                     if let Some(body) = self.bodies.get_mut(&id) {
                         body.current = false;
                     }
@@ -432,6 +453,7 @@ impl State {
         let bodies =
             roots.into_iter().filter(|item| item.is_body()).map(|item| (item.id, self.doc.tagged_solid_of(item.id)
                 .unwrap_or_else(|| Solid::Invalid(format!("{} has no solid", item.name))))).collect();
+        let rolled_stock = self.rollback_body();
         let mut job = self.root_builds.prepare(bodies, |id| {
             if let Some(history) = self.history.parts.remove(&id) {
                 for id in history.rows.keys() { self.failures.remove(id); }
@@ -442,8 +464,8 @@ impl State {
                 }
             }
             self.picks.retain(|p| p.body != id);
-            let keep_preview = self.doc.parent_of(id).is_none()
-                && self.doc.item(id).is_some_and(|i| i.shape().is_some() || contains_modifier(&self.doc, i));
+            let keep_preview = (self.doc.parent_of(id).is_none() || rolled_stock == Some(id))
+                && self.doc.item(id).is_some_and(|i| i.shape().is_some() || retains_last_body(&self.doc, i));
             if keep_preview {
                 if let Some(body) = self.bodies.get_mut(&id) {
                     body.current = false;
@@ -530,13 +552,20 @@ impl State {
             .filter(|i| !rolled.contains(&i.id))
             .filter(|i| !deep.contains(&i.id) || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || selected_source == Some(i.id))
             // Input faces supply Hole coordinates even when the input is a primitive.
-            .filter(|i| self.doc.parent_of(i.id).is_some()
+            .filter(|i| self.doc.sketch_attachment(i.id).is_some() || self.doc.parent_of(i.id).is_some()
                 && (i.shape().is_none() || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || hole_sources.contains(&i.id) || selected_source == Some(i.id)))
             .filter_map(|i| {
                 // A hidden measurement needs no new topology names. A named
                 // Hole also uses its input mesh to edit X, Y and Centre.
                 let need_names = self.doc.parent_of(i.id).and_then(|id| self.doc.item(id))
                     .is_some_and(|p| matches!(p.kind, Kind::Hole { .. }) && !p.pick_names.is_empty());
+                if let Some(a) = self.doc.sketch_attachment(i.id) {
+                    let plane = match self.history.part_containing(a.target) {
+                        Some(part) => self.doc.sketch_plane_in_history(i.id, &part.omitted),
+                        None => self.doc.sketch_plane_query(i.id),
+                    };
+                    return Some((i.id, plane?));
+                }
                 let solid = if need_names { self.doc.tagged_solid_of(i.id) } else { self.doc.solid_of(i.id) };
                 Some((i.id, solid?))
             })
@@ -557,6 +586,10 @@ impl State {
         match result {
             Ok(mesh) => {
                 self.failures.remove(&id);
+                if let Some(frame)=mesh.sketch_frame {
+                    self.sketch_frames.insert(id,frame);
+                    return None;
+                }
                 self.cache_measure(id, &mesh);
                 None
             }

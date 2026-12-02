@@ -24,7 +24,10 @@ impl HoleFace {
         };
         let (offset, message) = if let Some((axis, text)) = edit {
             let text = text.trim();
-            let Some(value) = read_number(text) else { return format!("\"{text}\" is not a number") };
+            let value = match read_value(text, Quantity::Length) {
+                Ok(value) => value,
+                Err(error) => return error.message(text),
+            };
             let mut offset = self.coordinates(*at);
             offset[axis] = value;
             (offset, format!("{} {} mm", ["X", "Y"][axis], show_number(value)))

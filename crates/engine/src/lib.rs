@@ -16,6 +16,8 @@ mod exact;
 mod names;
 mod approximation;
 mod bindings;
+mod repeat;
+pub use repeat::{Repeat, RepeatOperation};
 mod hole_placement;
 pub use hole_placement::HolePlacement;
 pub use names::{NodeTag, PickName, SurfaceName};
@@ -25,6 +27,8 @@ mod sections;
 mod sweep;
 mod draft;
 mod placement;
+mod face_plane;
+pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
 mod sketch;
 mod stl;
@@ -100,6 +104,7 @@ pub const EXACT_GROUP_LIMIT: usize = 32;
 /// A solid to build, in its own local frame (mm, Y up).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
+    OnFace(Box<OnFace>),
     Tagged { tag: Box<NodeTag>, solid: Box<Solid> },
     /// A document feature whose input cannot produce the requested operation.
     Invalid(String),
@@ -124,6 +129,7 @@ pub enum Solid {
     /// `solid` rotated about X, then Y, then Z (degrees), then moved by `position`.
     Placed { solid: Box<Solid>, position: P3, rotation: P3 },
     Pattern { solid: Box<Solid>, step: PatternStep, count: u32 },
+    DeferredRepeat { solid: Box<Solid>, repeat: Box<Repeat> },
     /// Round the sharp chain nearest each point. An empty list selects every chain.
     Fillet { solid: Box<Solid>, radius: f64, edges: Vec<P3> },
     /// Bevel the selected chains by this distance along their faces.
@@ -186,9 +192,12 @@ pub struct Mesh {
     pub(crate) approximation: std::sync::OnceLock<std::sync::Arc<str>>,
     /// Origin tag of a fully attributed root, for reusing a command result in the scene.
     pub named_root: Option<u64>,
+    /// Local placement answer to a sketch plane query on the geometry worker.
+    pub sketch_frame: Option<SketchFrame>,
     pub(crate) item_frames: std::collections::HashMap<u64, (names::Axes, P3)>,
     pub face_names: Vec<Option<PickName>>,
     pub edge_names: Vec<Option<PickName>>,
+    pub(crate) straight_edges: Vec<Option<P3>>,
     // Named members of a selectable tangent chain crossing several supporting faces.
     pub(crate) edge_members: Vec<(usize, PickName, Vec<P3>)>,
     pub captured: Vec<Option<PickName>>,

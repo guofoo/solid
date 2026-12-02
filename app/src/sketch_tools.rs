@@ -1,4 +1,5 @@
 //! Pointer and keyboard gestures in plane-local millimetres.
+use super::{Quantity, read_value};
 use solid_engine::{Outline, Profile, Segment, P2};
 use solid_model::OutlineId;
 
@@ -249,10 +250,12 @@ impl Drawing {
         let Some(&a) = self.corners.first() else {
             return Effect::Say("Click the first point before entering a size".into());
         };
-        let positive = |s: &str| super::read_number(s).filter(|&x| x > 0.);
         if self.tool == SketchTool::Slot {
             let Some(&b) = self.corners.get(1) else { return Effect::Say("Click both slot centres first".into()) };
-            return self.slot(a, b, positive(text).unwrap_or(0.));
+            return match read_value(text, Quantity::Length) {
+                Ok(width) => self.slot(a, b, width),
+                Err(error) => Effect::Say(error.explain(text, || "Enter a positive slot width".into())),
+            };
         }
         let outline = match self.tool {
             SketchTool::Rectangle => {
@@ -264,12 +267,14 @@ impl Drawing {
                 } else {
                     text.split_whitespace().collect()
                 };
-                let parsed = match parts.as_slice() {
-                    [w, h] => positive(w).zip(positive(h)),
-                    _ => None,
-                };
-                let Some((w, h)) = parsed else {
-                    return Effect::Say("Enter two positive rectangle sizes, such as 40 x 20".into());
+                let message = || "Enter two positive rectangle sizes, such as 40 x 20".to_string();
+                let [w, h] = parts.as_slice() else { return Effect::Say(message()); };
+                let values = [w, h].map(|part| read_value(part, Quantity::Length)
+                    .map_err(|error| error.explain(part, message)));
+                let [w, h] = match values {
+                    [Ok(w), Ok(h)] if w > 0. && h > 0. => [w, h],
+                    [Err(message), _] | [_, Err(message)] => return Effect::Say(message),
+                    _ => return Effect::Say(message()),
                 };
                 let p = self.pointer.unwrap_or(a);
                 let size = [w, h];
@@ -279,8 +284,10 @@ impl Drawing {
                 }
             }
             SketchTool::Circle => {
-                let Some(radius) = positive(text) else {
-                    return Effect::Say("Enter a positive circle radius".into());
+                let radius = match read_value(text, Quantity::Length) {
+                    Ok(radius) if radius > 0. => radius,
+                    Ok(_) => return Effect::Say("Enter a positive circle radius".into()),
+                    Err(error) => return Effect::Say(error.explain(text, || "Enter a positive circle radius".into())),
                 };
                 Outline::Circle { center: a, radius }
             }
@@ -432,10 +439,12 @@ pub fn path_text(o: &Outline) -> String {
 }
 pub fn parse_path(text: &str) -> Result<Outline, String> {
     let pair = |s: &str| {
-        let value = |x: &str| x.trim().parse::<f64>().ok().filter(|v| v.is_finite());
-        s.split_once(',')
-            .and_then(|(u, v)| Some([value(u)?, value(v)?]))
-            .ok_or_else(|| format!("Expected a finite u,v pair at '{s}'"))
+        let message = || format!("Expected a finite u,v pair at '{s}'");
+        let (u, v) = s.split_once(',').ok_or_else(message)?;
+        // A comma separates coordinates in this field.
+        if v.contains(',') { return Err(message()); }
+        let value = |x: &str| read_value(x, Quantity::Length).map_err(|error| error.explain(x, message));
+        Ok([value(u)?, value(v)?])
     };
     let mut parts = text.split(';');
     let start = pair(parts.next().unwrap())?;

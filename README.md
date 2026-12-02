@@ -3,13 +3,15 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-01): v0.14.5 is the newest release.** v0.6 "Exact" was tagged after `v0.13`, because it waited for the kernel decision; its fix releases continue from there. Tags: `v0.1` to `v0.14`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.14.1` to `v0.14.5`, `v0.10.1` to `v0.10.6` and `v0.12.1`.
+**Status (2026-12-02): v0.15 and v0.19 are the newest releases.** Versions are tagged as they land, so the numbers are not in order: `v0.16` to `v0.18` and `v0.20` to `v0.22` are in work. Tags: `v0.1` to `v0.15` and `v0.19`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
 
 ## What it does today
 
-- **Solids**: box, cylinder, sphere, cone, torus. Move, rotate and resize with handles or typed
-  numbers. Union, Cut, Intersect. Linear and circular patterns and mirror, of a whole body or
-  of a hole or a cut on it.
+- **Solids**: box, cylinder, sphere, cone, torus. Move and rotate with handles or typed
+  numbers and resize with typed numbers. Union, Cut, Intersect. Linear and circular patterns
+  and mirror, of a whole body or of a hole or a cut on it. Pick a straight edge before
+  Linear Pattern to use its direction. Length fields take units and expressions such as
+  `1in + 2mm`. Angles take `deg` or `rad`.
 - **Sketches**: on the Front, Top or Right plane or on a flat face of a body. Lines, arcs,
   rectangles, circles, slots, centrelines and open paths, with snapping. Relations (horizontal,
   vertical, coincident, parallel, perpendicular, tangent, equal, fix) and driving dimensions
@@ -18,6 +20,9 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   sketch lines up with it. The sketch
   says whether it is fully constrained; free points can be dragged. Sketch Fillet rounds one
   corner, or several with one radius, and the overall dimensions stay on the kept corners.
+  In Edit Sketch, pick a side and press Delete to open its outline. Line snaps to the orange
+  ends. Join them again and the extrusion, along with finishes on surviving faces and edges,
+  rebuilds. Escape keeps the completed segments of a Line gesture.
 - **Features from sketches**: Extrude (with draft), Extrude Cut, Revolve about a centreline,
   Sweep along a path, Loft between sections. Edit a sketch or a dimension and everything built
   on it follows.
@@ -30,10 +35,11 @@ A SolidWorks-class 3D CAD application, written in Rust on the
 - **History**: select a feature row and press **Roll Back** to see its input. Make a feature on
   that body, then **Roll Forward** to see it in the whole part. A failed feature passes its
   stock to the next feature. The tree names the failure and STL export lists omissions.
-- **Looking**: orbit, pan, zoom, the six standard views, a section view with a capped cut
-  whose plane can be dragged or put on a face, shaded and wireframe display, a measure tool
-  (point to point, point to face, face to face), volume, surface area and centre of mass.
+- **Looking**: orbit, pan, zoom at the pointer, six true elevations, and a Perspective button.
+  Section shows a capped cut whose plane can be dragged or put on a face. Shaded and wireframe
+  display, point and face measurements, volume, surface area and centre of mass.
 - **Files**: undo and redo, save and open (every older file version still opens), STL export.
+  When another copy of Solid has a file open, choose Open Anyway or Cancel in the window.
 - **Toolbar**: every command has an icon over its name.
 
 Geometry is exact since v0.6: bodies are built by a B-rep kernel, so a cylinder's volume reads
@@ -60,8 +66,9 @@ Five minutes, no script:
 
 1. **Sketch Top**, **Rectangle**, two clicks, **Finish Sketch**, **Extrude**. Type a new Height.
 2. With **Select**, click the top face of the body, then **Sketch on Face**, **Circle**, two
-   clicks, **Finish Sketch**. The sketch is selected: Shift-click the body, **Extrude Cut**.
-   (With **Extrude** instead, the circle becomes a boss on the body.)
+   clicks, **Finish Sketch**, **Extrude Cut**. The pocket follows the face when you resize the
+   plate. **Extrude** makes a joined boss. For a separate solid, check **Separate body** on
+   the finished sketch before pressing **Extrude**.
 3. Click an edge, **Fillet**. Add a **Box**, click its top face, **Shell**.
 4. Select the first sketch in the list, **Edit Sketch**, click a side, **Dimension**, type the
    length in **Value** in the panel on the right and press Return, **Finish Sketch**: the body
@@ -76,7 +83,7 @@ Five minutes, no script:
 ## Checking it
 
 Each version has a demo script that plays its demo on a hidden window and checks every step
-against numbers worked out by hand. Together they are the regression net:
+against numbers worked out by hand (v0.13, the icons, was judged by eye). Together they are the regression net:
 
 ```sh
 cargo build --release --offline -p solid -p solid-remote-client

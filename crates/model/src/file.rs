@@ -34,6 +34,8 @@
 //! Version 11 stores suppressed Cut and Union features. Legacy pattern previews are ignored.
 //! Version 12 stores retained sketch corners and nested feature patterns.
 //! Version 13 stores optional names alongside the body-local finishing picks.
+//! Version 14 anchors holes in the owner frame. Version 15 stores edge-directed patterns. Version 16 stores named sketch supports.
+//! Version 17 preserves outline identity across an opening and distinguishes loose drawing curves.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -126,7 +128,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 14;
+const VERSION: u64 = OUTLINES_SINCE;
+const OUTLINES_SINCE: u64 = 17;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
 const JSON_DEPTH: u32 = 12;
 const UNITS: &str = "mm";
@@ -147,7 +150,11 @@ impl Document {
             matches!(&i.kind, Kind::Sketch(sk) if sk.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::FilletCorner(..)))) ||
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
-        let version = if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
+        let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
+        let version = if open_section || self.items().iter().filter_map(Item::sketch).any(|s| s.needs_drawing_flags()) { OUTLINES_SINCE }
+            else if self.items().iter().any(|i|matches!(&i.kind, Kind::Sketch(s) if s.attachment.is_some())) { sketch::SUPPORT_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })) { 15 }
+            else if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
             else if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }
             else if needs_twelve { 12 } else if suppressed_combine { 11 } else { 10 };
         let mut out = format!("{{\n  \"format\": {},\n  \"version\": {version},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
@@ -163,7 +170,7 @@ impl Document {
                 let _ = writeln!(out, "      \"pick_names\": [{}],", names::write(&item.pick_names));
             }
             match &item.kind {
-                Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s)),
+                Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s), version),
                 Kind::Extrude { sketch, height, both, draft } => {
                     let _ = writeln!(out, r#"      "extrude": {{"sketch": {sketch}, "height": {height:?}, "both": {both}, "draft": {draft:?}}},"#);
                 }
@@ -452,11 +459,28 @@ fn read_document(root: &Value) -> Result<Document, String> {
         }
         items.push(item);
     }
+    if version >= OUTLINES_SINCE {
+        // The file carries cap names and tool metadata. The curves decide what is closed.
+        let mut next = Document::largest_outline_id(&items).saturating_add(1)
+            .max(root.get("next_outline_id").and_then(Value::as_u64).unwrap_or(1));
+        for item in &mut items {
+            if let Kind::Sketch(s) = &mut item.kind {
+                let stored_order = s.outlines.clone();
+                s.find_outlines(&mut next).map_err(|e| damaged(&format!("sketch {}: {e}", item.id)))?;
+                if s.outlines != stored_order {
+                    s.solve_with(true, |g| g.solve_in_place(None)).map_err(|e| damaged(&format!("sketch {}: {e}", item.id)))?;
+                }
+            }
+        }
+    }
     validate_inputs(&items, &indices)?;
     for feature in &items {
         if matches!(feature.kind, Kind::Sweep { .. } | Kind::Loft { .. }) {
             for id in feature.input_ids() {
                 if let Kind::Sketch(s) = &items[indices[id]].kind {
+                    if version >= OUTLINES_SINCE && s.outlines.is_empty() && !matches!(feature.kind, Kind::Sweep { path, .. } if path == *id) {
+                        continue;
+                    }
                     s.check_section_input(*id, &feature.kind).map_err(|e| damaged(&format!("feature {}: {e}", feature.id)))?;
                 }
             }
@@ -464,6 +488,11 @@ fn read_document(root: &Value) -> Result<Document, String> {
     }
     names::restore_cap_outlines(&mut items, &indices, &mut open_notes);
     let mut doc = Document::with_items(items, next_id);
+    for item in doc.items() {
+        if let Some(a)=doc.sketch_attachment(item.id) {
+            doc.check_sketch_support(item.id,a.target).map_err(|why| damaged(&why))?;
+        }
+    }
     doc.check_duplicate_copies(&[])?;
     doc.sketch_ids = sketch_ids;
     if let Some(v) = root.get("next_outline_id").filter(|_| version >= 5) {
@@ -590,7 +619,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     let field = |key: &str| entry.get(key).ok_or_else(|| format!("has no \"{key}\""));
     let id = field("id")?.as_u64().ok_or("has an \"id\" that is not a whole number, zero or more")?;
     let name = field("name")?.as_str().ok_or("has a \"name\" that is not text")?.to_string();
-    let kind = if version == 1 {
+    let mut kind = if version == 1 {
         Kind::Shape(read_shape(field("shape")?)?)
     } else {
         const TAGS: &[(&str, u64)] = &[
@@ -647,7 +676,17 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         repaired = true;
         Vec::new()
     });
-    if repaired {
+    if let Kind::Sketch(sk)=&mut kind {
+        if sk.attachment.is_some() && pick_names.is_empty() {
+            sk.attachment=None;
+            open_notes.push(format!("{name} uses its saved plane because its face name could not be read"));
+            repaired=false;
+        }
+    }
+    if matches!(kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })
+        && pick_names.first().and_then(Option::as_ref).is_none() {
+        open_notes.push(format!("{name} is missing its picked edge"));
+    } else if repaired {
         open_notes.push(format!("{name} uses its stored point for a pick whose name could not be read"));
     }
     Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), visible, suppressed })

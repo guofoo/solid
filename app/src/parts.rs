@@ -82,7 +82,8 @@ impl State {
         if let Err(reason) = self.describe_part(&hit) {
             return reason.into();
         }
-        let owner = self.repair_view.filter(|_| self.repair_input() == Some(hit.body)).unwrap_or(hit.body);
+        let sketch = self.sketch_pick_target.filter(|&id| self.selection == [id] && !additive && matches!(hit.part,Part::Face(_)));
+        let owner = sketch.or(self.repair_view.filter(|_| self.repair_input() == Some(hit.body))).unwrap_or(hit.body);
         if !additive {
             self.selection.clear();
             self.part_owners.clear();

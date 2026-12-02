@@ -1,6 +1,6 @@
 //! The window adapter for the sketch tools. A pointer move remeshes only the rubber band.
 use super::*;
-use features::{sketch, sketch_plane, world_matrix};
+use features::{sketch, sketch_plane};
 use solid_engine::{Outline, Profile};
 use solid_viewport::{math::M34, SceneSketch, SketchLook};
 
@@ -17,19 +17,34 @@ fn scene_sketch(id: ItemId, plane: Plane, matrix: M34, profile: &Profile, look: 
     })
 }
 
-fn idle_guides(doc: &Document, id: ItemId, sk: &solid_model::Sketch, matrix: M34) -> Option<SceneSketch> {
+fn loose_geometry(doc: &Document, id: ItemId, sk: &solid_model::Sketch, matrix: M34) -> Vec<SceneSketch> {
     let mut loose = features::loose_curves(sk).peekable();
-    loose.peek()?;
-    let g = doc.sketch_geometry(id)?;
+    let (ends, branches) = sk.outline_marks();
+    if loose.peek().is_none() && branches.is_empty() { return Vec::new(); }
+    let g = doc.sketch_geometry(id).unwrap();
     let (u, v, _) = solid_engine::plane_axes(sk.plane);
-    let mut lines = Vec::new();
+    let vertex = |p: solid_engine::P2| std::array::from_fn(|i| (p[0] * u[i] + p[1] * v[i]) as f32);
+    let mut lines = [Vec::new(), Vec::new()];
     for (curve, _) in loose {
-        for edge in g.curve_segments(curve).ok()? {
-            lines.push(edge.map(|p| std::array::from_fn(|i| (p[0] * u[i] + p[1] * v[i]) as f32)));
+        if let Ok(edges) = g.curve_segments(curve) {
+            lines[usize::from(sk.is_construction(curve))].extend(edges.into_iter().map(|edge| edge.map(vertex)));
         }
     }
-    Some(SceneSketch { id, matrix, look: SketchLook::Construction, lines: Arc::new(lines),
-        points: Arc::default(), fill_positions: Arc::default(), fill_indices: Arc::default() })
+    let mut pieces = Vec::new();
+    for (edges, look) in lines.into_iter().zip([SketchLook::Idle, SketchLook::Construction]) {
+        if !edges.is_empty() {
+            pieces.push(SceneSketch { id, matrix, look, lines: Arc::new(edges), points: Arc::default(),
+                fill_positions: Arc::default(), fill_indices: Arc::default() });
+        }
+    }
+    for (ids, look) in [(ends, SketchLook::OpenEnd), (branches, SketchLook::Junction)] {
+        if !ids.is_empty() {
+            let points = ids.iter().filter_map(|&p| dimensions::lookup(&g.points, p).map(vertex)).collect();
+            pieces.push(SceneSketch { id, matrix, look, lines: Arc::default(), points: Arc::new(points),
+                fill_positions: Arc::default(), fill_indices: Arc::default() });
+        }
+    }
+    pieces
 }
 
 impl App {
@@ -159,14 +174,15 @@ impl App {
 
     pub(super) fn refresh_edited_sketch(&mut self, cx: &mut Cx) {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
-        if let Some(e) = &mut self.s.editor {
+        if let Some(id) = self.s.editor.as_ref().map(|e|e.id) {
+            let world=self.s.sketch_matrix(id);
+            let e=self.s.editor.as_mut().unwrap();
             let revision = self.s.doc.revision();
             if e.angle_corners.as_ref().is_none_or(|(old, _)| *old != revision) {
                 e.angle_corners = Some((revision, self.s.doc.sketch_geometry(e.id).unwrap().angle_guide_reversals()));
             }
             let corners = &e.angle_corners.as_ref().unwrap().1;
             let sk = sketch(&self.s.doc, e.id).unwrap();
-            let world = world_matrix(&self.s.doc, e.id);
             let draw = |g, solved| dimensions::display::compose_with_corners(e.id, sk, g, solved, &e.picked, world, self.s.show_marks, corners);
             let display = match &e.drag {
                 Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved),
@@ -194,9 +210,9 @@ impl App {
             .filter_map(|item| {
                 let look = s.sketch_look(item.id)?;
                 let sketch = sketch(&s.doc, item.id)?;
-                let matrix = world_matrix(&s.doc, item.id);
+                let matrix = s.sketch_matrix(item.id);
                 let profile = scene_sketch(item.id, sketch.plane, matrix, &s.doc.profile_of(item.id)?, look);
-                Some([profile, idle_guides(&s.doc, item.id, sketch, matrix)].into_iter().flatten())
+                Some(profile.into_iter().chain(loose_geometry(&s.doc, item.id, sketch, matrix)))
             })
             .flatten()
             .collect();
@@ -204,7 +220,7 @@ impl App {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let frame = self.s.editor.as_ref().and_then(|e| {
             Some((e.id, sketch_plane(
-                world_matrix(&self.s.doc, e.id),
+                self.s.sketch_matrix(e.id),
                 sketch(&self.s.doc, e.id)?.plane,
             )))
         });
@@ -233,7 +249,7 @@ impl App {
                 sketches.extend(scene_sketch(
                     e.id,
                     sk.plane,
-                    world_matrix(&self.s.doc, e.id),
+                    self.s.sketch_matrix(e.id),
                     &e.drawing.preview(),
                     SketchLook::Preview,
                 ));

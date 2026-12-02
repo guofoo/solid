@@ -25,6 +25,8 @@ pub enum SketchLook {
     Guide,
     Construction,
     PickedConstruction,
+    OpenEnd,
+    Junction,
     /// A guide with overlay depth, so a measurement can pass through a solid.
     OverlayGuide,
     /// The pick-to-pick guide behind a square measurement.
@@ -100,7 +102,7 @@ impl SketchLook {
             (_, Self::OverlayGuide) | (true, Self::Active | Self::Defined | Self::Guide) => 0.02,
             (_, Self::OverlayReference) => 0.021,
             (true, Self::Construction) => 0.015,
-            (true, Self::Preview | Self::PickedConstruction) => 0.01,
+            (true, Self::Preview | Self::PickedConstruction | Self::OpenEnd | Self::Junction) => 0.01,
             _ => 1.0,
         }
     }
@@ -120,6 +122,8 @@ impl SketchLook {
             Self::OverlayReference => (vec4(0.80, 0.12, 0.50, 0.45), 1.0, 0.0),
             Self::Idle => (vec4(0.36, 0.45, 0.55, 1.0), 1.4, 0.10),
             Self::Active => (vec4(0.10, 0.41, 0.91, 1.0), 2.0, 0.23),
+            Self::OpenEnd => (vec4(1.0, 0.39, 0.04, 1.0), 2.4, 0.0),
+            Self::Junction => (vec4(0.76, 0.10, 0.48, 1.0), 2.4, 0.0),
             Self::Preview | Self::PickedConstruction => (vec4(0.97, 0.43, 0.08, 1.0), 2.4, 0.0),
         }
     }
@@ -197,6 +201,14 @@ impl SolidViewportRef {
 }
 
 impl State {
+    pub(super) fn model_camera(&self) -> &OrbitCamera {
+        self.sketch.as_ref().map_or(&self.camera, |mode| &mode.saved_camera)
+    }
+
+    pub(super) fn model_camera_mut(&mut self) -> &mut OrbitCamera {
+        self.sketch.as_mut().map_or(&mut self.camera, |mode| &mut mode.saved_camera)
+    }
+
     pub(super) fn enter_sketch(&mut self, plane: SketchPlane) {
         let saved_camera = self
             .sketch
@@ -382,7 +394,8 @@ impl State {
     pub(super) fn point_squares<'a>(&'a self, sketch: &'a SceneSketch) -> impl Iterator<Item = M34> + 'a {
         sketch.points.iter().map(|p| {
             let world = apply(&sketch.matrix, p.map(f64::from));
-            self.screen_matrix(world, 5.0)
+            let size = if matches!(sketch.look, SketchLook::OpenEnd | SketchLook::Junction) { 9.0 } else { 5.0 };
+            self.screen_matrix(world, size)
         })
     }
 

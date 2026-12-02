@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 #[derive(Clone, Debug)]
 pub(crate) struct Hint {
+    plane: Option<(crate::FaceGrid,crate::SketchFrame)>,
     item: u64,
     source: Arc<Solid>,
     names: Vec<Option<PickName>>,
@@ -16,6 +17,11 @@ pub(crate) struct Hint {
 #[derive(Default)]
 pub(crate) struct Bindings {
     pub hints: Vec<Hint>,
+    // A support appears both in the stock and in each sketch attached farther up the tree.
+    // Keep the input Arc alive for the duration of the batch so its address cannot be reused.
+    sources: std::collections::HashMap<usize,(Arc<Solid>, Arc<Solid>)>,
+    pub sketch_frame: Option<crate::SketchFrame>,
+    pub placed_sketch: bool,
     pub captured: Vec<Option<PickName>>,
     pub repaired_hole_entry: Option<FacePick>,
     pub hole_command_input: Option<Arc<Mesh>>,
@@ -43,7 +49,7 @@ fn supporting_boundary(name: &PickName) -> Vec<Vec<&crate::SurfaceName>> {
     ends
 }
 
-fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &PickName, label: &str) -> Result<usize, BuildError> {
+fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &PickName, label: &str, split_help: &str) -> Result<usize, BuildError> {
     let candidates = || names.clone().filter(|(_,p)| p.faces == name.faces);
     let mut literal = candidates().filter(|(_,p)| name.ends.is_empty() || name.ends == p.ends);
     let hits = (literal.next(),literal.next());
@@ -57,8 +63,8 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
         _ => {}
     }
     let reason = if hits.1.is_some() || name.faces.len() == 1 && candidates().take(2).count() > 1 {
-        "has split. Pick the piece you want on the input, then press Use Pick."
-    } else { "is gone." };
+        format!("has split. {split_help}")
+    } else { "is gone.".into() };
     Err(BuildError::new(format!("{label}: {} {reason}",name.description)))
 }
 
@@ -125,8 +131,9 @@ impl Mesh {
     }
 
     fn pick_index(&self,name:&PickName,edge:bool,label:&str) -> Result<usize,BuildError> {
-        if edge { index(self.edge_candidates(),name,label) }
-        else { index(self.face_names.iter().enumerate().filter_map(|(i,p)| Some((i,p.as_ref()?))),name,label) }
+        let help = "Pick the piece you want on the input, then press Use Pick.";
+        if edge { index(self.edge_candidates(),name,label,help) }
+        else { index(self.face_names.iter().enumerate().filter_map(|(i,p)| Some((i,p.as_ref()?))),name,label,help) }
     }
 
     pub fn named_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
@@ -320,20 +327,119 @@ impl Bindings {
         &mut self,
         s: &mut Solid,
         hints: &[Hint],
-        build: &mut impl FnMut(&Solid) -> Result<Option<Arc<Mesh>>, BuildError>,
+        build: &mut impl FnMut(&Solid, bool) -> Result<Option<Arc<Mesh>>, BuildError>,
     ) -> Result<(), BuildError> {
         match s {
+            Solid::OnFace(on) => {
+                let key = Arc::as_ptr(&on.source.recipe) as usize;
+                let source = if let Some((_, prepared)) = self.sources.get(&key) {
+                    prepared.clone()
+                } else {
+                    let mut input = (*on.source.recipe).clone();
+                    self.prepare(&mut input, hints, build)?;
+                    let prepared = Arc::new(input);
+                    self.sources.insert(key, (on.source.recipe.clone(), prepared.clone()));
+                    prepared
+                };
+                let prior = hints.iter().chain(&self.hints).find(|h| {
+                    h.item == on.id
+                        && h.source == source
+                        && h.names.first().and_then(Option::as_ref) == Some(&on.name)
+                        && h.plane
+                            .is_some_and(|(grid, frame)| grid == on.grid && frame.plane == on.plane)
+                });
+                let frame = if let Some((_, frame)) = prior.and_then(|h| h.plane) {
+                    frame
+                } else {
+                    let mesh = build(&source, true)?.ok_or_else(|| {
+                        BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
+                    })?;
+                    let normal = if mesh.exact {
+                        None
+                    } else {
+                        Some(source.preview_plane_normal(&on.name).ok_or_else(|| {
+                            BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
+                        })?)
+                    };
+                    mesh.sketch_plane_with_normal(&on.name, &on.grid, on.plane, normal)
+                        .map_err(|e| BuildError::new(format!("{}: {}", on.sketch, e.message)))?
+                };
+                if prior.is_none() || !self.hints.iter().any(|h| h.item == on.id && h.source == source) {
+                    self.hints.push(Hint {
+                        item: on.id,
+                        source: source.clone(),
+                        names: vec![Some(on.name.clone())],
+                        clicks: vec![],
+                        resolved: vec![],
+                        plane: Some((on.grid, frame)),
+                    });
+                }
+                let (position, rotation) =
+                    crate::compose_placements(on.source_placement, (frame.position, frame.rotation));
+                let frame = crate::SketchFrame {
+                    plane: on.plane,
+                    position,
+                    rotation,
+                };
+                self.placed_sketch = true;
+                *s = match std::mem::take(&mut on.usage) {
+                    crate::SketchPlaneUse::Place(feature) => Solid::Placed {
+                        solid: feature,
+                        position,
+                        rotation,
+                    },
+                    crate::SketchPlaneUse::Draw => {
+                        self.sketch_frame = Some(frame);
+                        source.as_ref().clone()
+                    }
+                    crate::SketchPlaneUse::Section { index, mut feature } => {
+                        self.prepare(&mut feature, hints, build)?;
+                        let slot = match feature.as_mut() {
+                            Solid::Loft { sections } => sections.get_mut(index).map(|s| &mut s.frame),
+                            Solid::Sweep { profile, .. } if index == 0 => Some(&mut profile.frame),
+                            Solid::Sweep { path, .. } if index == 1 => Some(&mut path.frame),
+                            _ => None,
+                        }
+                        .ok_or_else(|| BuildError::new("This feature has no such sketch section."))?;
+                        *slot = frame;
+                        *feature
+                    }
+                };
+            }
             Solid::Tagged { tag, solid } => {
                 self.prepare(solid, hints, build)?;
                 if tag.capture || tag.picks.iter().any(Option::is_some) {
                     let before = self.hints.len();
-                    self.finish(solid, tag, hints, build)?;
+                    self.finish(solid, tag, hints, &mut |s| build(s,false))?;
                     // An unsupported input still needs its original click checked by the mesh command.
                     if tag.capture && self.hints.len() == before { return Ok(()); }
                     tag.capture = false;
                     tag.set_face_hit(None);
                     tag.picks.clear();
                 }
+            }
+            Solid::DeferredRepeat { solid, repeat } => {
+                self.prepare(solid, hints, build)?;
+                if let crate::RepeatOperation::AlongEdge { name, spacing, count } = &repeat.operation {
+                    let unavailable = || {
+                        let reason = if name.faces.iter().any(|face| !solid.has_origin(face)) {
+                            format!("{} is gone.", name.description)
+                        } else {
+                            format!("Could not verify {} on the pattern input.", name.description)
+                        };
+                        BuildError::new(reason)
+                    };
+                    let mesh = build(solid, false)?.ok_or_else(unavailable)?;
+                    let index = index(mesh.edge_candidates(), name, "Pattern",
+                        "Choose X, Y or Z in Direction, or recreate the pattern with another edge.")?;
+                    let direction = mesh.straight_edges.get(index).copied().flatten()
+                        .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))?;
+                    let rotation = crate::placement_matrix([0.; 3], repeat.rotation);
+                    let delta = rotation.map(|[x, y, z, _]| dot([x, y, z], direction) * *spacing);
+                    repeat.operation = crate::RepeatOperation::Pattern { step: crate::PatternStep::Linear(delta), count: *count };
+                }
+                let seed = std::mem::replace(&mut **solid, Solid::Invalid("Missing repeat input.".into()));
+                *s = repeat.clone().solid(seed).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
             }
             Solid::Boolean { a, tools, .. } => {
                 self.prepare(a, hints, build)?;
@@ -468,6 +574,7 @@ impl Bindings {
                 }
             }
             Hint {
+                plane: None,
                 item: tag.item,
                 source: Arc::new((**source).clone()),
                 names,

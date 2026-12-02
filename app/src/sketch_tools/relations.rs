@@ -102,7 +102,14 @@ impl Drawing {
     pub fn place(&mut self, p: P2, reach: f64, at: Placement) -> Effect {
         self.completed = None;
         self.placements.push((p, at));
-        let effect = self.click_at(p, reach);
+        let arc_end = matches!(self.arc_stage, ArcStage::Through(_))
+            .then(|| self.placements.iter().rev().nth(1).copied()).flatten();
+        let mut effect = self.click_at(p, reach);
+        let end = arc_end.map_or(at, |(_, at)| at);
+        if self.tool == SketchTool::Line && end.point.is_some() && !end.free
+            && effect == Effect::Preview && !self.arc_armed() && !self.segments.is_empty() {
+            effect = self.finish_path(None);
+        }
         if matches!(effect, Effect::Say(_) | Effect::Pick(..)) {
             self.placements.pop();
         }
@@ -209,13 +216,21 @@ impl Drawing {
 
     pub fn commit(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> String {
         let retained = self.completed.as_ref().is_some_and(|d| d.tool == SketchTool::Line) && matches!(effect, Effect::Path { .. });
+        let before = crate::features::sketch(doc, id).map_or(0, |sk| sk.outlines.len());
         let message = self.commit_completed(doc,id,effect);
         if retained && !self.in_progress() {
-            let kept = "Kept as an open path. An outline must be closed to extrude";
+            let sk = crate::features::sketch(doc, id).unwrap();
+            let kept = if sk.outlines.len() > before {
+                "Closed outline".to_owned()
+            } else if !sk.outline_marks().1.is_empty() {
+                sk.outline_warning().unwrap()
+            } else {
+                "Kept as an open path. An outline must be closed to extrude".to_owned()
+            };
             if message.contains("without automatic") || message.contains("were dropped") {
                 return format!("{kept}. {message}");
             }
-            return kept.into();
+            return kept;
         }
         message
     }
@@ -228,6 +243,16 @@ impl Drawing {
         }
         let mut plan = draft.relations(&effect);
         if let Some(sk) = crate::features::sketch(doc, id) {
+            if matches!(effect, Effect::Add(Outline::Path { .. } | Outline::Rect { .. })) {
+                for relation in &mut plan.inferred {
+                    if let DrawRelation::Coincident(i, point) = *relation {
+                        if sk.curves.iter().any(|(id, c)| !sk.is_construction(*id) &&
+                            c.ends().is_some_and(|(a,b)| a == point || b == point)) {
+                            *relation = DrawRelation::Shared(i, point);
+                        }
+                    }
+                }
+            }
             let already_fixed: Vec<_> = plan.inferred.iter().filter_map(|r| match *r {
                 DrawRelation::Shared(i, p) if sk.constraints.iter().any(|(_, c)| *c == solid_engine::Constraint::Fix(p)) => Some(i),
                 _ => None,

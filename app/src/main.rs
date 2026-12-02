@@ -14,6 +14,8 @@ mod dimensions;
 mod disk;
 mod export;
 mod features;
+mod field_number;
+use field_number::{Quantity, read_value};
 mod finish;
 use finish::Finish;
 mod inspect_view;
@@ -156,6 +158,7 @@ script_mod! {
                         view_right := ToolbarButton{text: "Right" draw_icon.svg: crate_resource("self:resources/icons/view.standard.right.svg")}
                         view_left := ToolbarButton{text: "Left" draw_icon.svg: crate_resource("self:resources/icons/view.standard.left.svg")}
                         view_iso := ToolbarButton{text: "Iso" draw_icon.svg: crate_resource("self:resources/icons/view.standard.isometric.svg")}
+                        perspective := ModeButton{text: "Perspective" draw_icon.svg: crate_resource("self:resources/icons/view.perspective.svg")}
                         section_toggle := ModeButton{text: "Section" draw_icon.svg: crate_resource("self:resources/icons/view.section.svg")}
                         display_shaded_edges := ModeButton{text: "Shaded Edges" draw_icon.svg: crate_resource("self:resources/icons/view.mode.shaded_edges.svg")}
                         display_shaded := ModeButton{text: "Shaded" draw_icon.svg: crate_resource("self:resources/icons/view.mode.shaded.svg")}
@@ -279,6 +282,7 @@ script_mod! {
                                 param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{}}
                                 param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
+                                separate_body := CheckBox{visible: false text: "Separate body"}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
                                 centre_slot := View{visible: false width: Fill height: 28
                                     centre_hole := ButtonOutline{
@@ -335,6 +339,11 @@ script_mod! {
                     rollback_status := Label{visible: false draw_text.color: #x754715}
                     Bar{
                         status := Label{text: "Ready" draw_text.color: #x4b5563}
+                        open_conflict := Row{visible: false width: Fit
+                            open_conflict_text := Label{text: "" draw_text.color: #x4b5563}
+                            open_anyway := Button{text: "Open Anyway"}
+                            cancel_open := Button{text: "Cancel"}
+                        }
                         sketch_status := Label{visible: false draw_text.color: #x4b5563}
                         Filler{}
                         hint := Label{text: "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" draw_text.color: #x6b7280}
@@ -433,11 +442,13 @@ enum Command {
     Display(solid_viewport::Display),
     Fit,
     View(StandardView),
+    Perspective,
 }
 
 enum FileResult {
-    Opened((Document, solid_model::FileVersion)),
-    Saved(u64, Option<String>, solid_model::FileVersion),
+    Opened(Document, solid_model::FileVersion, Arc<disk::OpenDocument>),
+    OpenElsewhere,
+    Saved(u64, Option<String>, solid_model::FileVersion, Arc<disk::OpenDocument>),
     Exported(String),
     NewPath,
 }
@@ -461,6 +472,8 @@ struct State {
     doc: Document,
     path: Option<PathBuf>,
     disk_version: Option<solid_model::FileVersion>,
+    open_document: Option<Arc<disk::OpenDocument>>,
+    open_elsewhere: Option<PathBuf>,
     selection: Vec<ItemId>,
     last_combination_notices: HashMap<ItemId, (u64, String)>,
     delete_hint_shown: bool,
@@ -503,6 +516,8 @@ struct State {
     sketch_face_query: Option<finish::SketchFaceQuery>,
     last_face_sketch: Option<(ItemId, u64)>,
     nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
+    sketch_frames: HashMap<ItemId, solid_engine::SketchFrame>,
+    sketch_pick_target: Option<ItemId>,
     sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
@@ -525,6 +540,7 @@ impl State {
         if self.rollback.is_some() { return None; }
         let [id] = self.selection[..] else { return None };
         let item = self.doc.item(id)?;
+        if self.doc.sketch_attachment(id).is_some_and(|a|self.doc.item(a.target).is_some()) && self.failures.contains_key(&id) { return Some(id); }
         ((item.suppressed || self.failures.contains_key(&id) && self.failed_input(id).is_none()) && matches!(item.kind,
             solid_model::Kind::Hole {..} | solid_model::Kind::Shell {..} |
             solid_model::Kind::Fillet {..} | solid_model::Kind::Chamfer {..})).then_some(id)
@@ -533,6 +549,7 @@ impl State {
     fn repair_input(&self) -> Option<ItemId> {
         if let Some(body) = self.rollback_body() { return Some(body); }
         let id = self.repair_view?;
+        if let Some(a)=self.doc.sketch_attachment(id) { return Some(a.target); }
         if self.doc.item(id)?.suppressed { Some(id) }
         else { Some(self.doc.inputs_of(id).first()?.id) }
     }
@@ -555,7 +572,7 @@ impl State {
             .filter(|item| item.visible || inner == Some(item.id))
             .filter_map(|item| {
                 let built = self.bodies.get(&item.id)?;
-                if self.rollback.is_some() && inner == Some(item.id) && !built.current { return None; }
+
                 Some(SceneBody {
                     id: item.id,
                     mesh: built.view.clone(),
@@ -591,6 +608,8 @@ impl State {
         self.rollback_sketches.clear();
         if let Some(worker) = &self.failed_worker { worker.cancel(); }
         self.history = Default::default();
+        self.sketch_frames.clear();
+        self.sketch_pick_target = None;
         self.bodies.clear();
         self.picks.clear();
         self.part_owners.clear();
@@ -649,7 +668,8 @@ impl State {
         self.check_rollback_selection();
         self.repair_view = self.selected_repair();
         let input = self.repair_input();
-        self.picks.retain(|p| input == Some(p.body) || self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
+        let sketch_pick = self.sketch_pick_target.is_some_and(|id| self.selection == [id]);
+        self.picks.retain(|p| sketch_pick || input == Some(p.body) || self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
     }
 
     fn set_visible(&mut self, id: ItemId, visible: bool) -> String {
@@ -699,7 +719,7 @@ impl State {
     fn file_refusal(&self, command: Command) -> Option<&'static str> {
         let file = self.file.as_ref()?;
         match command {
-            Command::Fit | Command::View(_) | Command::Display(_) | Command::Section => None,
+            Command::Fit | Command::View(_) | Command::Perspective | Command::Display(_) | Command::Section => None,
             _ => Some(file.operation.message()),
         }
     }
@@ -759,6 +779,8 @@ impl Default for State {
             doc: Document::new(),
             path: None,
             disk_version: None,
+            open_document: None,
+            open_elsewhere: None,
             selection: Vec::new(),
             last_combination_notices: HashMap::new(),
             delete_hint_shown: false,
@@ -797,6 +819,8 @@ impl Default for State {
             sketch_face_query: None,
             last_face_sketch: None,
             nested_measures: HashMap::new(),
+            sketch_frames: HashMap::new(),
+            sketch_pick_target: None,
             sketch_readout: Default::default(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
@@ -832,7 +856,8 @@ pub struct App {
     #[rust]
     pending_hole_fields: Option<replacement::PendingHoleFields>,
     #[rust]
-    pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
+    pending_face_sketch: Option<finish::PendingFaceSketch>,
+    #[rust] pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
     #[rust]
@@ -849,12 +874,6 @@ fn show_number(v: f64) -> String {
         text = "0".into();
     }
     text
-}
-
-/// A number as typed into a field. A comma is taken as the decimal point.
-fn read_number(text: &str) -> Option<f64> {
-    let v: f64 = text.trim().replace(',', ".").parse().ok()?;
-    v.is_finite().then_some(v)
 }
 
 fn launch_path(mut args: impl Iterator<Item = std::ffi::OsString>) -> Option<PathBuf> {
@@ -904,13 +923,24 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             return finish::edit_size(doc, id, index, text);
         }
     }
-    let Some(value) = read_number(text) else {
-        let message = format!("\"{text}\" is not a number");
-        return if matches!(field, Field::Dimension(_) | Field::Point(..)) {
-            dimensions::with_state(doc, id, message)
-        } else {
-            message
-        };
+    let quantity = match (field, &item.kind) {
+        (Field::Rotation(_), _) | (Field::Size(0), solid_model::Kind::Revolve { .. })
+        | (Field::Size(1), solid_model::Kind::Extrude { .. }) => Quantity::Angle,
+        (Field::Dimension(k), _) if features::sketch(doc, id).is_some_and(|sketch| {
+            matches!(dimensions::lookup(&sketch.constraints, k), Some(solid_engine::Constraint::Angle(..)))
+        }) => Quantity::Angle,
+        _ => Quantity::Length,
+    };
+    let value = match read_value(text, quantity) {
+        Ok(value) => value,
+        Err(error) => {
+            let message = error.message(text);
+            return if matches!(field, Field::Dimension(_) | Field::Point(..)) {
+                dimensions::with_state(doc, id, message)
+            } else {
+                message
+            };
+        }
     };
     match field {
         Field::Point(p, axis) => {
@@ -1140,7 +1170,7 @@ impl App {
             s.pending_revolve = None;
         }
         if s.pending_cut.is_some_and(|(rev, sk, body)| rev != s.doc.revision() || s.editor.is_some()
-            || !(s.selection == [sk, body] || s.selection == [body, sk])) {
+            || !s.cut_selection(sk,body)) {
             s.pending_cut = None;
         }
         self.show_scene(cx);
@@ -1267,7 +1297,7 @@ impl App {
         }
         if let Some(reply) = self.s.cut_worker.as_ref().and_then(Worker::poll) {
             let apply = self.s.pending_cut.is_some_and(|(rev, sk, body)| rev == reply.revision &&
-                rev == self.s.doc.revision() && (self.s.selection == [sk, body] || self.s.selection == [body, sk]));
+                rev == self.s.doc.revision() && self.s.cut_selection(sk,body));
             if !apply { self.stale_feature_reply(cx); }
             else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Cut))) {
                 self.apply_feature_reply(cx, reply, State::finish_cut);
@@ -1346,8 +1376,12 @@ impl App {
             }
         }
         let answers: Vec<_> = self.s.history.receive.iter().flat_map(|rx| rx.try_iter()).collect();
+        let mut restored_support = false;
         for answer in answers {
             if answer.revision == self.s.root_builds.revision && answer.document == self.s.doc.revision() {
+                restored_support |= !answer.history.omitted.is_empty() && self.s.doc.items().iter()
+                    .filter_map(|i| self.s.doc.sketch_attachment(i.id))
+                    .any(|a| answer.history.rows.contains_key(&a.target));
                 failures.extend(self.s.install_history(answer));
                 scene_changed = true;
             }
@@ -1357,14 +1391,17 @@ impl App {
             if built.revision == self.s.nested_builds.revision {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
+                    let sketch_frame=result.as_ref().is_ok_and(|m|m.sketch_frame.is_some() && m.sketch_frame.as_ref()!=self.s.sketch_frames.get(&id));
                     checked.push(id);
                     if let Some(message) = self.s.accept_measure(id, result) { build_errors.push((id, message)); }
+                    if sketch_frame { self.refresh_sketches(cx); self.refresh_face_placement(cx,id); }
                 }
                 // Geometry for this recipe can arrive again while a coordinate is being typed.
                 if self.s.shown_hole_face.is_none() { self.queue_missing_hole_fields(cx); }
                 changed = true;
             }
         }
+        self.take_face_sketch(cx);
         if let Some((revision, answer)) = self.pending_sketch_hint.as_ref().and_then(|(rev, rx)| Some((*rev, rx.try_recv().ok()?))) {
             self.pending_sketch_hint = None;
             if revision == self.s.doc.revision() {
@@ -1389,7 +1426,7 @@ impl App {
             }
         }
         if let Some(summary) = self.s.build_failure_status(build_errors) { failures.insert(0, summary); }
-        if changed && (self.s.repair_view != self.s.selected_repair() ||
+        if changed && (restored_support || self.s.repair_view != self.s.selected_repair() ||
             (!failures.is_empty() && self.s.doc.items().len() > combine::EAGER_DEPTH)) {
             self.document_changed(cx);
         }
@@ -1506,12 +1543,15 @@ impl App {
             }
             let modifier = item.kind.is_modifier();
             let repeated = item.kind.repeatable() && self.s.doc.repeated_by(item.id).is_some();
-            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, self.s.selected_repair() == Some(item.id));
+            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, self.s.selected_repair() == Some(item.id) || !sketching && features::sketch(&self.s.doc,item.id).is_some());
             self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
             self.ui.widget(cx, ids!(suppressed)).set_visible(cx, modifier || repeated || item.suppressed);
             if modifier || repeated || item.suppressed {
                 self.ui.check_box(cx, ids!(suppressed)).set_active(cx, item.suppressed, Animate::No);
             }
+            let attachment=self.s.doc.sketch_attachment(item.id).filter(|_|self.s.doc.parent_of(item.id).is_none());
+            self.ui.widget(cx,ids!(separate_body)).set_visible(cx,attachment.is_some() && !sketching);
+            if let Some(a)=attachment { self.ui.check_box(cx,ids!(separate_body)).set_active(cx,a.separate,Animate::No); }
             let both = self.ui.check_box(cx, ids!(both_sides));
             self.ui
                 .widget(cx, ids!(both_sides))
@@ -1554,11 +1594,19 @@ impl App {
                     self.show_field(cx, field, target, value.clone());
                 }
             }
-            for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
-                self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
+            let attached = self.s.doc.sketch_attachment(item.id).is_some();
+            for field in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)] {
+                self.ui.widget(cx,field).set_disabled(cx,attached);
             }
-            for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
-                self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
+            if attached {
+                self.refresh_face_placement(cx,item.id);
+            } else {
+                for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
+                    self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
+                }
+                for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
+                    self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
+                }
             }
         }
         self.finish_hole_notice(cx);
@@ -1566,6 +1614,18 @@ impl App {
 
         self.refresh_title(cx);
         self.ui.redraw(cx);
+    }
+
+    fn refresh_face_placement(&mut self, cx: &mut Cx, id: ItemId) {
+        if self.s.props_item != Some(id) || self.s.doc.sketch_attachment(id).is_none() {
+            return;
+        }
+        let Some(item) = self.s.doc.item(id) else { return };
+        let (p,r) = self.s.sketch_frames.get(&id).map_or((item.position,item.rotation), |f| (f.position,f.rotation));
+        for (field,value) in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)]
+            .into_iter().zip(p.into_iter().chain(r)) {
+            self.ui.text_input(cx,field).set_text(cx,&show_number(value));
+        }
     }
 
     fn refresh_title(&self, cx: &mut Cx) {
@@ -1649,6 +1709,7 @@ impl App {
     }
 
     fn pick_row(&mut self, cx: &mut Cx, id: ItemId, additive: bool, double: bool) {
+        self.s.sketch_pick_target = (!additive && !double && features::sketch(&self.s.doc,id).is_some()).then_some(id);
         let edit = double && features::sketch(&self.s.doc, id).is_some();
         self.command(cx, Command::Pick(Some(id), additive && !edit));
         if edit && self.s.editor.is_none() && self.s.selection == [id] {
@@ -1734,6 +1795,7 @@ impl App {
         self.s.doc = Document::new();
         self.s.path = None;
         self.s.disk_version = None;
+        self.s.open_document = None;
         self.s.selection.clear();
         self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, false, false);
         self.status(cx, "New document");
@@ -1822,22 +1884,54 @@ impl App {
         };
         let revision = self.s.doc.revision();
         let previous = if mode == WriteMode::Replace { self.s.disk_version.clone() } else { None };
+        let current = self.s.open_document.clone();
         self.start_file(cx, path, FileOperation::Save, move |chosen| {
             let name = chosen.file_name().unwrap_or(chosen.as_os_str()).to_string_lossy();
+            if ordinary_save { disk::check(chosen, &name, previous.as_ref())?; }
+            let disk::OpenClaim::Held(lease) = disk::claim(chosen, current, true)
+                .map_err(|error| format!("Could not save \"{name}\". {error}"))? else { unreachable!() };
             let version = if ordinary_save {
-                disk::check(chosen, &name, previous.as_ref())?;
                 snapshot.write_recorded(mode, |stage, dest, new| {
                     disk::publish(stage, dest, &name, previous.as_ref(), new, disk::exchange)
                 })
             } else {
                 snapshot.write_version(mode)
             }?;
-            Ok(FileResult::Saved(revision, note, version))
+            Ok(FileResult::Saved(revision, note, version, lease))
         });
     }
 
     fn open_from(&mut self, cx: &mut Cx, path: PathBuf) {
-        self.start_file(cx, path, FileOperation::Open, |path| Document::open_recorded(path).map(FileResult::Opened));
+        self.read_document(cx, path, false, false);
+    }
+
+    fn read_document(&mut self, cx: &mut Cx, path: PathBuf, allow_new: bool, anyway: bool) {
+        let current = self.s.open_document.clone();
+        self.start_file(cx, path, FileOperation::Open, move |path| {
+            if allow_new && !path.exists() { return Ok(FileResult::NewPath); }
+            let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+            match disk::claim(path, current, anyway)
+                .map_err(|error| format!("Could not open \"{name}\". {error}"))? {
+                disk::OpenClaim::Elsewhere => Ok(FileResult::OpenElsewhere),
+                disk::OpenClaim::Held(lease) => {
+                    let (doc, version) = Document::open_recorded(path)?;
+                    Ok(FileResult::Opened(doc, version, lease))
+                }
+            }
+        });
+    }
+
+    fn answer_open_elsewhere(&mut self, cx: &mut Cx, open: bool) {
+        let Some(path) = self.s.open_elsewhere.take() else { return };
+        self.ui.view(cx, ids!(open_conflict)).set_visible(cx, false);
+        self.ui.label(cx, ids!(status)).set_visible(cx, true);
+        self.ui.label(cx, ids!(hint)).set_visible(cx, true);
+        if open {
+            self.read_document(cx, path, false, true);
+        } else {
+            self.status(cx, "Open cancelled");
+            SignalToUI::set_ui_signal();
+        }
     }
 
     fn start_file(&mut self, cx: &mut Cx, path: PathBuf, operation: FileOperation,
@@ -1869,7 +1963,8 @@ impl App {
         };
         let path = self.s.file.take().unwrap().path;
         match result {
-            Ok(FileResult::Saved(revision, note, version)) => {
+            Ok(FileResult::Saved(revision, note, version, lease)) => {
+                self.s.open_document = Some(lease);
                 self.s.disk_version = Some(version);
                 self.s.doc.acknowledge_save(revision);
                 let mut message = format!("Saved {}", path.display());
@@ -1888,7 +1983,23 @@ impl App {
                 self.s.path = Some(path);
                 self.status(cx, "Ready");
             }
-            Ok(FileResult::Opened((doc, version))) => {
+            Ok(FileResult::OpenElsewhere) => {
+                if self.s.doc.items().is_empty() { self.refresh_panels(cx); }
+                let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+                let shown = name.chars().take(48).collect::<String>();
+                let abbreviation = if shown.len() < name.len() { "…" } else { "" };
+                let name = format!("{shown}{abbreviation}");
+                self.ui.label(cx, ids!(open_conflict_text))
+                    .set_text(cx, &format!("{name} is already open in another copy of Solid"));
+                self.s.open_elsewhere = Some(path);
+                self.ui.label(cx, ids!(status)).set_visible(cx, false);
+                self.ui.label(cx, ids!(hint)).set_visible(cx, false);
+                self.ui.view(cx, ids!(open_conflict)).set_visible(cx, true);
+                self.ui.button(cx, ids!(cancel_open)).set_key_focus(cx);
+                return;
+            }
+            Ok(FileResult::Opened(doc, version, lease)) => {
+                self.s.open_document = Some(lease);
                 self.s.disk_version = Some(version);
                 self.s.doc = doc;
                 self.s.selection.clear();
@@ -1984,6 +2095,7 @@ impl App {
     }
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        self.pending_face_sketch=None;
         if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
         self.execute_command(cx, command)
     }
@@ -2036,12 +2148,8 @@ impl App {
         match command {
             Command::Finish(tool) => {
                 let message = if tool == Finish::SketchOnFace {
-                    let message = self.s.sketch_on_face();
-                    if message.is_ok() {
-                        self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
-                        self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-                    }
-                    message.unwrap_or_else(|reason| reason)
+                    self.start_face_sketch(cx,None);
+                    return true;
                 } else {
                     self.s.pending_pattern = None;
                     match self.s.modifier_job(tool) {
@@ -2085,6 +2193,14 @@ impl App {
                 self.document_changed(cx);
             }
             Command::UsePick => {
+                if let [id]=self.s.selection[..] {
+                    if features::sketch(&self.s.doc,id).is_some() {
+                        self.s.sketch_pick_target=Some(id);
+                        if self.s.picks.is_empty() { self.status(cx,"Pick a flat face, then press Use Pick"); }
+                        else { self.start_face_sketch(cx,Some(id)); }
+                        return true;
+                    }
+                }
                 if let [id] = self.s.selection[..] {
                     if self.s.doc.parent_of(id).is_some() && self.s.repair_view != Some(id)
                         && self.s.doc.item(id).is_some_and(|i|i.suppressed) {
@@ -2156,6 +2272,17 @@ impl App {
             }
             Command::Section => self.toggle_section(cx),
             Command::Display(mode) => self.set_display(cx, mode),
+            Command::Perspective => {
+                let on = self.ui.solid_viewport(cx, ids!(viewport)).toggle_perspective(cx);
+                self.sync_perspective(cx);
+                let message = match (self.s.editor.is_some(), on) {
+                    (false, true) => "Perspective view",
+                    (false, false) => "Parallel view",
+                    (true, true) => "Model view will be perspective",
+                    (true, false) => "Model view will be parallel",
+                };
+                self.view_status(cx, message);
+            }
             Command::Fit => {
                 self.ui.solid_viewport(cx, ids!(viewport)).fit(cx);
                 self.view_status(cx, "Fit to view");
@@ -2175,16 +2302,15 @@ impl MatchEvent for App {
         // A path on the command line: open it, or start a new document that saves there.
         let path = launch_path(std::env::args_os().skip(1));
         match path {
-            Some(path) => self.start_file(cx, path, FileOperation::Open, |path| {
-                if path.exists() { Document::open_recorded(path).map(FileResult::Opened) } else { Ok(FileResult::NewPath) }
-            }),
+            Some(path) => self.read_document(cx, path, true, false),
             None => self.document_changed(cx),
         }
     }
 
     fn handle_signal(&mut self, cx: &mut Cx) {
         self.finish_file(cx);
-        if self.s.file.is_some() { return; }
+        // Keep the original document stable until the pending open is answered.
+        if self.s.file.is_some() || self.s.open_elsewhere.is_some() { return; }
         self.take_built(cx);
         self.show_export_dialog_when_ready(cx);
     }
@@ -2202,6 +2328,14 @@ impl MatchEvent for App {
     }
 
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
+        if self.s.open_elsewhere.is_some() {
+            if self.ui.button(cx, ids!(open_anyway)).clicked(actions) {
+                self.answer_open_elsewhere(cx, true);
+            } else if self.ui.button(cx, ids!(cancel_open)).clicked(actions) {
+                self.answer_open_elsewhere(cx, false);
+            }
+            return;
+        }
         // Fields first: a click elsewhere takes the focus from a field in the same batch, and
         // its value belongs to the item that was selected before the click.
         if self.s.file.is_none() && self.s.accepts_commands() {
@@ -2295,6 +2429,7 @@ impl MatchEvent for App {
             (ids!(view_right), Command::View(StandardView::Right)),
             (ids!(view_left), Command::View(StandardView::Left)),
             (ids!(view_iso), Command::View(StandardView::Isometric)),
+            (ids!(perspective), Command::Perspective),
             (ids!(section_toggle), Command::Section),
         ] {
             if clicked(&self.ui, cx, id) {
@@ -2457,6 +2592,10 @@ impl MatchEvent for App {
         if let Some(value) = self.ui.check_box(cx, ids!(suppressed)).changed(actions) {
             self.command(cx, Command::Suppress(value));
         }
+        if let (Some(id),Some(separate))=(self.s.props_item,self.ui.check_box(cx,ids!(separate_body)).changed(actions)) {
+            self.s.doc.set_separate_body(id,separate);
+            self.document_changed(cx);
+        }
         if let Some(both) = self.ui.check_box(cx, ids!(both_sides)).changed(actions) {
             if let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) {
                 if let solid_model::Kind::Extrude { height, .. } = item.kind {
@@ -2571,6 +2710,11 @@ impl AppMain for App {
             }
         }
         if let Event::KeyDown(key) = event {
+            if self.s.open_elsewhere.is_some() {
+                if key.key_code == KeyCode::Escape { self.answer_open_elsewhere(cx, false); }
+                else { self.ui.handle_event(cx, event, &mut Scope::empty()); }
+                return;
+            }
             if self.s.file.is_some() {
                 if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
                     self.command(cx, cmd);
@@ -3289,7 +3433,7 @@ mod tests {
         };
         assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
             "New", "Open", "Save", "Save As", "Export STL", "Undo", "Redo",
-            "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Section",
+            "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Perspective", "Section",
             "Shaded Edges", "Shaded", "Wireframe",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(feature_bar))), [
@@ -3351,6 +3495,45 @@ mod tests {
     }
 
     #[test]
+    fn the_chooser_and_launch_path_offer_the_same_open_conflict_choice() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let path = std::env::temp_dir().join(format!("solid-open-choice-{}.solid", std::process::id()));
+        let mut on_disk = Document::new();
+        on_disk.add(ShapeKind::Cylinder);
+        on_disk.save(&path).unwrap();
+        let disk::OpenClaim::Held(_other) = disk::claim(&path, None, false).unwrap() else { panic!() };
+        for launch in [true, false] {
+            app.s.doc.add(ShapeKind::Box);
+            let revision = app.s.doc.revision();
+            if launch {
+                app.read_document(&mut cx, path.clone(), true, false);
+            } else {
+                app.s.asked = Some(Asked::Open(revision));
+                app.handle_actions(&mut cx, &[Box::new(FileDialogAction::FileSelected {
+                    id: id!(dialog), paths: vec![path.clone()],
+                })]);
+            }
+            wait_for_file(&mut cx, &mut app);
+            assert!(app.ui.view(&cx, ids!(open_conflict)).visible());
+            assert!(app.ui.label(&cx, ids!(open_conflict_text)).text().contains("is already open in another copy of Solid"));
+            assert_eq!(app.s.doc.revision(), revision);
+            let button = if launch { ids!(cancel_open) } else { ids!(open_anyway) };
+            let uid = app.ui.button(&cx, button).widget_uid();
+            let actions = cx.capture_actions(|cx| cx.widget_action(uid, ButtonAction::Clicked(Default::default())));
+            app.handle_actions(&mut cx, &actions);
+            assert!(!app.ui.view(&cx, ids!(open_conflict)).visible());
+            if launch {
+                assert!(app.s.file.is_none());
+                assert_eq!(app.s.doc.revision(), revision);
+            } else {
+                wait_for_file(&mut cx, &mut app);
+                assert_eq!(app.s.doc.items(), on_disk.items());
+            }
+        }
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
     fn numbers_show_without_trailing_zeros() {
         assert_eq!(show_number(40.0), "40");
         assert_eq!(show_number(12.5), "12.5");
@@ -3358,16 +3541,6 @@ mod tests {
         assert_eq!(show_number(-0.0001), "0");
         assert_eq!(show_number(1.0004), "1");
         assert_eq!(show_number(-3.25), "-3.25");
-    }
-
-    #[test]
-    fn typed_numbers_take_a_comma_or_a_point_and_refuse_the_rest() {
-        assert_eq!(read_number(" 12.5 "), Some(12.5));
-        assert_eq!(read_number("12,5"), Some(12.5));
-        assert_eq!(read_number("-3"), Some(-3.0));
-        assert_eq!(read_number("abc"), None);
-        assert_eq!(read_number(""), None);
-        assert_eq!(read_number("inf"), None);
     }
 
     #[test]

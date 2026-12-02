@@ -31,6 +31,7 @@ struct Aperture {
     focal: Vec2d,
     near: f64,
     far: f64,
+    perspective: bool,
 }
 
 impl Aperture {
@@ -56,16 +57,18 @@ impl Aperture {
             focal,
             near,
             far,
+            perspective: s.camera.perspective(),
         }
     }
 
     fn planes(&self, [x, y, z]: V3) -> [f64; 6] {
         let [l, r, t, b] = self.slopes;
+        let w = if self.perspective { z } else { 1. };
         [
-            x - l * z,
-            r * z - x,
-            y - t * z,
-            b * z - y,
+            x - l * w,
+            r * w - x,
+            y - t * w,
+            b * w - y,
             z - self.near,
             self.far - z,
         ]
@@ -88,7 +91,8 @@ impl Aperture {
     }
 
     fn screen(&self, [x, y, z]: V3) -> Vec2d {
-        dvec2(x * self.focal.x / z, y * self.focal.y / z)
+        let w = if self.perspective { z } else { 1. };
+        dvec2(x * self.focal.x / w, y * self.focal.y / w)
     }
 
     /// Nearest point in projection, then undo the perspective division to
@@ -104,55 +108,63 @@ impl Aperture {
             (((self.pointer.x - u.x) * uv.x + (self.pointer.y - u.y) * uv.y) / len2).clamp(0., 1.)
         };
         let dist = (u + uv * s - self.pointer).length();
-        let t = s * p[2] / ((1. - s) * q[2] + s * p[2]);
+        let t = if self.perspective { s * p[2] / ((1. - s) * q[2] + s * p[2]) } else { s };
         (dist, p[2] + (q[2] - p[2]) * t, lo + (hi - lo) * t)
     }
 }
 
-/// A front-facing triangle's shadow as seen from the eye. Clipping a candidate
-/// segment against these planes also handles a partly hidden edge: its nearest
-/// visible point can be at the occluding body's silhouette.
+/// A front-facing triangle's shadow. Its half-spaces retain only the part of
+/// a candidate behind the triangle, including when the section trims the shadow.
 struct Occluder {
-    sides: [V3; 3],
-    section_side: Option<V3>,
-    normal: V3,
-    plane: f64,
+    sides: [(V3, f64); 5],
+    section_side: Option<(V3, f64)>,
 }
 
 impl Occluder {
-    fn new(a: V3, b: V3, c: V3, section: Option<section::Plane>) -> Option<Self> {
+    fn new(a: V3, b: V3, c: V3, section: Option<section::Plane>, aperture: &Aperture) -> Option<Self> {
         let normal = cross(sub(b, a), sub(c, a));
         let plane = dot(normal, a);
-        (plane < 0.).then(|| Self {
-            // For a sightline through p, the intersection is p * plane / dot(normal,p).
-            // The denominator is negative in front of this triangle. Multiplying the
-            // section inequality through gives one more side of its shadow.
-            section_side: section.map(|s| add(scale(s.normal, plane), scale(normal, s.offset))),
-            sides: [cross(b, a), cross(c, b), cross(a, c)],
-            normal,
-            plane,
-        })
+        if aperture.perspective {
+            if plane >= 0. { return None; }
+            // On a ray through p the triangle is at p * plane / dot(normal, p).
+            let near = add(scale(normal, aperture.near), [0., 0., -plane]);
+            Some(Self {
+                sides: [
+                    (cross(b, a), 0.), (cross(c, b), 0.), (cross(a, c), 0.),
+                    (scale(normal, -1.), plane * (1. + 1e-10)), (near, 0.),
+                ],
+                section_side: section.map(|cut| (add(scale(cut.normal, plane), scale(normal, cut.offset)), 0.)),
+            })
+        } else {
+            let [nx, ny, nz] = normal;
+            if nz >= 0. { return None; }
+            // The parallel ray uses p.x and p.y at every depth. Its depth at
+            // the triangle is (plane - nx * p.x - ny * p.y) / nz.
+            let side = |p: V3, q: V3| {
+                let n = [q[1] - p[1], p[0] - q[0], 0.];
+                // An exact ray along a shared triangle side must not see
+                // the edge behind it through a numerical gap in the shadow.
+                (n, -dot(n, p) + n[0].hypot(n[1]) * 1e-9)
+            };
+            Some(Self {
+                sides: [
+                    side(a, b), side(b, c), side(c, a),
+                    (scale(normal, -1.), plane + nz * 1e-9),
+                    ([nx, ny, 0.], aperture.near * nz - plane),
+                ],
+                section_side: section.map(|cut| {
+                    let [x, y, z] = cut.normal;
+                    ([nz * x - z * nx, nz * y - z * ny, 0.], cut.offset * nz + z * plane)
+                }),
+            })
+        }
     }
 
-    fn hidden(&self, [a, b]: [V3; 2], mut range: Interval, near: f64) -> Option<Interval> {
-        let (na, nb) = (dot(self.normal, a), dot(self.normal, b));
-        // Leave an incident edge on its own triangle visible (relative roundoff).
-        let plane = self.plane * (1. + 1e-10);
-        if !clip(&mut range, plane - na, plane - nb) {
-            return None;
-        }
-        // Intersection depth along the sightline to p is plane * p.z / dot(n,p).
-        if !clip(
-            &mut range,
-            near * na - self.plane * a[2],
-            near * nb - self.plane * b[2],
-        ) {
-            return None;
-        }
+    fn hidden(&self, [a, b]: [V3; 2], mut range: Interval) -> Option<Interval> {
         self.sides
             .iter()
             .chain(&self.section_side)
-            .all(|&n| clip(&mut range, dot(n, a), dot(n, b)))
+            .all(|&(n, offset)| clip(&mut range, dot(n, a) + offset, dot(n, b) + offset))
             .then_some(range)
     }
 }
@@ -235,14 +247,14 @@ impl BodyView<'_> {
                         clip_shadow = section;
                     }
                 }
-                out.extend(Occluder::new(a, b, c, clip_shadow));
+                out.extend(Occluder::new(a, b, c, clip_shadow, aperture));
             }
         }
         if let Some(section) = self.section {
             for &tri in &section.triangles {
                 let [a, b, c] = tri.map(|p| self.local_point(p));
                 if aperture.outcode(a) & aperture.outcode(b) & aperture.outcode(c) == 0 {
-                    out.extend(Occluder::new(a, b, c, None));
+                    out.extend(Occluder::new(a, b, c, None, aperture));
                 }
             }
         }
@@ -315,7 +327,7 @@ impl State {
             }
             hidden.clear();
             for occluder in &occluders {
-                if let Some(interval) = occluder.hidden(e.view, e.range, aperture.near) {
+                if let Some(interval) = occluder.hidden(e.view, e.range) {
                     if interval == e.range {
                         continue 'edge;
                     }

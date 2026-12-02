@@ -47,7 +47,7 @@ class Window:
     def top_pick(self,dx,dz):
         x,y,w,h = self.rect('role=canvas')
         t = math.tan(math.radians(16))
-        depth = 1.08*math.hypot(60,10,40)/2/math.sin(min(math.atan(t*w/h),math.radians(16)))-5
+        depth = 1.08*math.hypot(60,10,40)/2/math.sin(min(math.atan(t*w/h),math.radians(16)))
         scale = h/(2*t*depth)
         self.click(x+w/2+dx*scale,y+h/2+dz*scale)
     def field(self,n,old,new):
@@ -141,7 +141,7 @@ with opened(part) as w:
     w.press('Sketch on Face'); w.press('Rectangle')
     x,y,ww,hh=w.rect('role=canvas'); w.click(x+ww/2,y+hh/2)
     w.field(0,'','16 6'); w.see('1 closed outline, area 96 mm2')
-    w.press('Finish Sketch'); w.press('Plate'); w.shift_row('Sketch 1')
+    w.press('Finish Sketch')
     w.press('Extrude Cut'); w.see('Cut 1 made from Extrude 1')
     w.press('Extrude 1'); w.field(1,'10','2')
     w.press('Cut 1'); w.volume(24000-192)

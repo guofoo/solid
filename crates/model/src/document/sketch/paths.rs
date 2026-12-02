@@ -8,14 +8,9 @@ struct Chain {
 }
 
 impl Sketch {
-    // Connected components of loose, endpoint-bearing curves only. A junction
-    // has no unique continuation, so never split it into arbitrary paths.
-    fn chains(&self) -> (Vec<Chain>, bool) {
-        let owned: BTreeSet<_> = self.outlines.iter().flat_map(|(_, v)| v).copied().collect();
-        let edges: BTreeMap<_, _> = self
-            .curves
-            .iter()
-            .filter(|(id, _)| !owned.contains(id))
+    fn chains_where(&self, include: impl Fn(CurveId) -> bool) -> (Vec<Chain>, bool) {
+        let edges: BTreeMap<_, _> = self.curves.iter()
+            .filter(|(id, _)| include(*id))
             .filter_map(|(id, c)| Some((*id, c.ends()?)))
             .collect();
         let mut incident: BTreeMap<PointId, Vec<CurveId>> = BTreeMap::new();
@@ -65,8 +60,57 @@ impl Sketch {
         }
         (paths, branched)
     }
+    /// The pre-Outlines Line and Path tools shared successive endpoints. The Centreline
+    /// tool made an isolated line (snapping it added a relation). Recover identifiable
+    /// open rails without introducing a cycle or a junction in a stored profile.
+    pub(crate) fn identifiable_legacy_paths(&self, loose: &BTreeSet<CurveId>) -> BTreeSet<CurveId> {
+        let mut identified = BTreeSet::new();
+        if loose.is_empty() { return identified; }
+        let owned: BTreeSet<_> = self.outlines.iter().flat_map(|(_, edges)| edges).copied().collect();
+        let profile_vertices: BTreeSet<_> = self.curves.iter().filter(|(id, _)| owned.contains(id))
+            .filter_map(|(_, curve)| curve.ends()).flat_map(|(a, b)| [a, b]).collect();
+        for path in self.chains_where(|id| loose.contains(&id)).0 {
+            if path.closed { continue; }
+            if let [(id, _)] = path.edges.as_slice() {
+                if matches!(self.curve(*id), Some(Curve::Line { .. })) { continue; }
+            }
+            if path.edges.iter().any(|(id, _)| self.curve(*id).and_then(|c| c.ends())
+                .is_some_and(|(a, b)| profile_vertices.contains(&a) || profile_vertices.contains(&b))) {
+                continue;
+            }
+            identified.extend(path.edges.into_iter().map(|(id, _)| id));
+        }
+        identified
+    }
+
+    pub(crate) fn needs_drawing_flags(&self) -> bool {
+        let drawing = self.open_drawing_curves();
+        !self.open_caps.is_empty() || self.identifiable_legacy_paths(&drawing) != drawing
+    }
+
+    fn loose_chains(&self) -> (Vec<Chain>, bool) {
+        let owned: BTreeSet<_> = self.outlines.iter().flat_map(|(_, edges)| edges).copied().collect();
+        let (mut paths, mut branched) = self.chains_where(|id| !owned.contains(&id));
+        // A spur meeting a filled ring is still a junction for Sweep.
+        let joints: BTreeSet<_> = self.outline_marks().1.into_iter().collect();
+        if !joints.is_empty() {
+            let attached: BTreeSet<_> = self.curves.iter().filter(|(id, c)| !self.is_construction(*id) &&
+                c.ends().is_some_and(|(a, b)| joints.contains(&a) || joints.contains(&b))).map(|(id, _)| *id).collect();
+            paths.retain(|p| {
+                let touches = p.edges.iter().any(|(id, _)| attached.contains(id));
+                branched |= touches;
+                !touches
+            });
+        }
+        (paths, branched)
+    }
+
     fn single_chain(&self, name: Option<&str>) -> Result<Chain, String> {
-        let (mut paths, branched) = self.chains();
+        let (mut paths, mut branched) = self.loose_chains();
+        if paths.is_empty() && !branched {
+            // A closed line/arc chain can also serve as a closed sweep rail.
+            (paths, branched) = self.chains_where(|id| !self.is_construction(id));
+        }
         if branched {
             return Err("A sweep path cannot branch at a shared point.".into());
         }
@@ -117,7 +161,7 @@ impl Document {
     pub fn sketch_paths(&self, sketch: ItemId) -> Vec<Vec<CurveId>> {
         self.sketch(sketch)
             .map(|s| {
-                s.chains()
+                s.loose_chains()
                     .0
                     .into_iter()
                     .map(|p| p.edges.into_iter().map(|(id, _)| id).collect())

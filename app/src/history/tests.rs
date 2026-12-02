@@ -338,3 +338,142 @@ fn a_selected_hole_gets_its_coordinates_when_its_stock_arrives_from_history() {
         show_number(uv[1])
     );
 }
+
+#[test]
+fn a_boss_added_before_a_hole_follows_the_same_face_after_roll_forward_and_thinning() {
+    let mut s = State::default();
+    let sketch = s.doc.add_sketch(solid_engine::Plane::Xz);
+    s.doc
+        .sketch_add(
+            sketch,
+            Outline::Rect {
+                center: [0.; 2],
+                size: [60., 40.],
+            },
+        )
+        .unwrap();
+    let plate = s.doc.extrude(sketch, 10.).unwrap();
+    let bore = s
+        .doc
+        .hole(
+            plate,
+            3.,
+            None,
+            FacePick {
+                point: [-15., 10., 0.],
+                normal: [0., 1., 0.],
+            },
+        )
+        .unwrap();
+    s.selection = vec![bore];
+    s.roll_back();
+    let mut engine = MeshEngine::new();
+    let mesh = engine
+        .build(&s.doc.tagged_solid_of(plate).unwrap())
+        .unwrap();
+    let pick = FacePick {
+        point: [-15., 10., 0.],
+        normal: [0., 1., 0.],
+    };
+    let entry = mesh
+        .face_name(mesh.face_at(pick.point, pick.normal).unwrap() as usize)
+        .unwrap();
+    let (_, name) = mesh.anchored_hole_entry(entry, pick).unwrap();
+    s.doc.set_pick_names(bore, vec![Some(name)]);
+    let at = [10., 10., 0.];
+    let face = mesh.face_at(at, [0., 1., 0.]).unwrap();
+    s.accept_body(plate, Ok(mesh));
+    s.pick_part(
+        Some(PickedPart {
+            body: plate,
+            part: solid_viewport::Part::Face(face),
+            point: at,
+            normal: [0., 1., 0.],
+        }),
+        false,
+    );
+    s.sketch_on_face().unwrap();
+    let profile = s.selection[0];
+    assert_eq!(s.doc.sketch_attachment(profile).unwrap().target, plate);
+    s.doc
+        .sketch_add(
+            profile,
+            Outline::Circle {
+                center: [10., 0.],
+                radius: 3.,
+            },
+        )
+        .unwrap();
+    s.finish_sketch();
+    assert!(s
+        .make_feature(features::Feature::Extrude)
+        .contains("made from"));
+    let boss = s.rollback_body().unwrap();
+    s.roll_forward();
+    assert_eq!(s.doc.inputs_of(bore)[0].id, boss);
+    for thickness in [10., 4.] {
+        s.doc.set_extrude(plate, thickness, false);
+        let frame = engine
+            .build(&s.doc.sketch_plane_query(profile).unwrap())
+            .unwrap()
+            .sketch_frame
+            .unwrap();
+        assert!((frame.position[1] - thickness).abs() < 1e-8);
+        let body = engine.build(&s.doc.tagged_solid_of(bore).unwrap()).unwrap();
+        let expected = 2400. * thickness + std::f64::consts::PI * (90. - 2.25 * thickness);
+        assert!((body.volume - expected).abs() < 1e-6, "{}", body.volume);
+    }
+}
+
+#[test]
+fn an_open_base_keeps_the_last_picture_and_leaves_successors_waiting_in_either_history_view() {
+    for rolled in [false, true] {
+        let mut s = State::default();
+        let sketch = s.doc.add_sketch(solid_engine::Plane::Xz);
+        s.doc
+            .sketch_add(
+                sketch,
+                Outline::Rect {
+                    center: [0.; 2],
+                    size: [60., 40.],
+                },
+            )
+            .unwrap();
+        let base = s.doc.extrude(sketch, 10.).unwrap();
+        let hole = hole(&mut s, base);
+        let fillet = s.doc.fillet(hole, 1., vec![[30., 5., 20.]]).unwrap();
+        if rolled {
+            s.selection = vec![fillet];
+            s.roll_back();
+        }
+        let id = s.rollback_body().unwrap_or(fillet);
+        let mut engine = MeshEngine::new();
+        let job = s.next_job().unwrap();
+        let good = engine.build(&job.bodies[0].1).unwrap();
+        s.accept_body(id, Ok(good));
+        let shown = s.scene_bodies()[0].mesh.clone();
+        s.doc.sketch_remove_curve(sketch, 2).unwrap();
+        let job = s.next_job().unwrap();
+        s.accept_body(id, engine.build(&job.bodies[0].1));
+        let result = s.doc.build_history(id, &mut engine, &|| false).unwrap();
+        assert!(result.rows[&base]
+            .reason
+            .as_ref()
+            .unwrap()
+            .contains("no closed outline"));
+        assert_eq!(result.rows[&hole].waiting_for, Some(base));
+        if !rolled {
+            assert_eq!(result.rows[&fillet].waiting_for, Some(base));
+        }
+        s.install_history(history::EvaluatedPart {
+            root: id,
+            revision: 0,
+            document: s.doc.revision(),
+            history: result,
+            view: None,
+        });
+        assert!(!s.bodies[&id].current);
+        assert!(Arc::ptr_eq(&shown, &s.scene_bodies()[0].mesh));
+        assert!(s.prepare_stl().is_err());
+    }
+}

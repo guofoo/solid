@@ -36,24 +36,26 @@ fn sweep(doc: &Document, profile: ItemId, path: ItemId) -> Result<(Kind, Solid),
     let rail = doc.rail(path)?;
     Ok((
         Kind::Sweep { profile, path },
-        Solid::Sweep {
+        doc.section_candidate(&[profile,path],Solid::Sweep {
             profile: Box::new(section),
             path: Box::new(rail),
-        },
+        }),
     ))
 }
 
-fn loft(doc: &Document, selected: &[ItemId]) -> (Kind, Solid) {
+fn loft(state: &State, selected: &[ItemId]) -> (Kind, Solid) {
+    let doc=&state.doc;
     // Root sketches use their own placement. Orient the ordering axis before sorting.
     let frame = features::sketch_plane(
-        features::world_matrix(doc, selected[0]),
+        state.sketch_matrix(selected[0]),
         features::sketch(doc, selected[0]).unwrap().plane,
     );
     let normal = cross(frame.u, frame.v);
     let mut sections: Vec<_> = selected
         .iter()
         .map(|&id| {
-            let section = doc.section(id).unwrap();
+            let mut section = doc.section(id).unwrap();
+            if let Some(f)=state.sketch_frames.get(&id).filter(|_|doc.sketch_attachment(id).is_some()) { section.frame=*f; }
             (
                 dot(sub(section.frame.position, frame.origin), normal),
                 id,
@@ -62,8 +64,9 @@ fn loft(doc: &Document, selected: &[ItemId]) -> (Kind, Solid) {
         })
         .collect();
     sections.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let (ids, profiles) = sections.into_iter().map(|(_, id, section)| (id, section)).unzip();
-    (Kind::Loft { sections: ids }, Solid::Loft { sections: profiles })
+    let (ids, profiles): (Vec<_>,Vec<_>) = sections.into_iter().map(|(_, id, section)| (id, section)).unzip();
+    let solid=doc.section_candidate(&ids,Solid::Loft {sections:profiles});
+    (Kind::Loft { sections: ids },solid)
 }
 
 pub(super) fn description(doc: &Document, kind: &Kind) -> String {
@@ -120,7 +123,7 @@ impl State {
                     }
                 }
             }
-            Sections::Loft => vec![loft(&self.doc, &self.selection)],
+            Sections::Loft => vec![loft(self, &self.selection)],
         };
         let (kinds, bodies): (Vec<_>, Vec<_>) = candidates
             .into_iter()

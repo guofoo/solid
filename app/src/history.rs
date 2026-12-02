@@ -26,6 +26,10 @@ impl History {
         self.parts.values().find_map(|part| part.rows.get(&id))
     }
 
+    pub(super) fn part_containing(&self, id: ItemId) -> Option<&HistoryBuild> {
+        self.parts.values().find(|part| part.rows.contains_key(&id))
+    }
+
     pub(super) fn has_body(&self, id: ItemId) -> bool {
         self.row(id).is_some_and(|row| row.mesh.is_some())
     }
@@ -71,6 +75,7 @@ impl State {
             }
         }
         if history.rows[&root].mesh.is_none()
+            && !self.doc.item(root).is_some_and(|i| super::combine::has_open_profile(&self.doc, i))
             && !self.doc.item(root).is_some_and(
                 |i| matches!(i.kind, solid_model::Kind::Extrude { draft, .. } if draft != 0.),
             )
@@ -125,11 +130,7 @@ impl State {
     }
 
     pub(super) fn displayed_solid(&self, id: ItemId, tagged: bool) -> Option<solid_engine::Solid> {
-        if let Some(part) = self
-            .history
-            .parts
-            .values()
-            .find(|p| p.rows.contains_key(&id))
+        if let Some(part) = self.history.part_containing(id)
         {
             return self.doc.history_recipe(id, tagged, &part.omitted);
         }
@@ -231,14 +232,7 @@ impl State {
         if !self.command_body(id) {
             return Err("Select the body shown in the view".into());
         }
-        if self.rollback.is_some() {
-            if let Some(pattern) = self.doc.repeated_by(id) {
-                return Err(format!(
-                    "{} repeats this feature. Insert before its seed or after {}",
-                    pattern.name, pattern.name
-                ));
-            }
-        }
+        if let Some(reason) = self.doc.seed_insertion_refusal(id) { return Err(reason); }
         self.doc.check_feature_inputs(&[id])
     }
 }

@@ -5,6 +5,8 @@ mod finish;
 mod deletion;
 mod history;
 pub use history::{HistoryBuild, HistoryRow};
+mod attachment;
+pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternKind};
@@ -83,7 +85,7 @@ impl Item {
     /// Sketches draw as planar outlines. All other items build as solids.
     pub fn is_body(&self) -> bool { !matches!(self.kind, Kind::Sketch(_)) }
 
-    fn sketch(&self) -> Option<&Sketch> {
+    pub(crate) fn sketch(&self) -> Option<&Sketch> {
         if let Kind::Sketch(s) = &self.kind { Some(s) } else { None }
     }
 
@@ -176,7 +178,16 @@ fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
     match (before, after) {
         ([], [item]) => Some(format!("creation of {}", item.name)),
         ([item], []) => Some(format!("deletion of {}", item.name)),
-        ([a], [b]) if a.id == b.id => Some(format!("edit to {}", b.name)),
+        ([a], [b]) if a.id == b.id => {
+            if let (Some(old), Some(new)) = (a.sketch(), b.sketch()) {
+                if old.curves.len() == new.curves.len() + 1 {
+                    if let Some((id, _)) = old.curves.iter().find(|(id, _)| !new.curves.iter().any(|(k, _)| k == id)) {
+                        return Some(format!("deletion of {} from {}", old.curve_name(*id)?, b.name));
+                    }
+                }
+            }
+            Some(format!("edit to {}", b.name))
+        }
         _ => {
             let old: HashMap<_,_> = before.iter().map(|i| (i.id,i)).collect();
             let new: HashMap<_,_> = after.iter().map(|i| (i.id,i)).collect();
@@ -264,7 +275,7 @@ impl Document {
     }
 
     pub(crate) fn largest_outline_id(items: &[Item]) -> OutlineId {
-        items.iter().filter_map(Item::sketch).flat_map(|s| &s.outlines).map(|(id, _)| *id).max().unwrap_or(0)
+        items.iter().filter_map(Item::sketch).flat_map(|s| s.outlines.iter().map(|(id, _)| id).chain(s.open_caps.values())).copied().max().unwrap_or(0)
     }
 
     pub(crate) fn sketch_next_ids(&self, id: ItemId, sketch: &Sketch) -> SketchIds {
@@ -308,11 +319,15 @@ impl Document {
 
     /// Preflight a new parent before allocating its ID or recording an undo step.
     pub fn check_feature_inputs(&self, ids: &[ItemId]) -> Result<(), String> {
-        use crate::file::MAX_FEATURE_DEPTH;
         if self.remaining_item_ids() == 0 { return Err("There are not enough item ids for this edit".into()); }
-        if self.items.len() <= MAX_FEATURE_DEPTH { return Ok(()); }
+        self.check_depth_at(ids,1)
+    }
+
+    fn check_depth_at(&self,ids:&[ItemId],start:usize) -> Result<(),String> {
+        use crate::file::MAX_FEATURE_DEPTH;
+        if self.items.len().saturating_add(start) <= MAX_FEATURE_DEPTH { return Ok(()); }
         let by_id: HashMap<_, _> = self.items.iter().map(|i| (i.id, i)).collect();
-        let mut pending: Vec<_> = ids.iter().map(|id| (*id, 1)).collect();
+        let mut pending: Vec<_> = ids.iter().map(|id| (*id, start)).collect();
         while let Some((id, depth)) = pending.pop() {
             if depth > MAX_FEATURE_DEPTH {
                 return Err(format!("A feature can have at most {MAX_FEATURE_DEPTH} nested items."));
@@ -333,6 +348,11 @@ impl Document {
         if !ids.iter().all(|id| roots.remove(id)) {
             return None;
         }
+        self.insert_combination(mode,ids)
+    }
+
+    fn insert_combination(&mut self, mode:CombineMode, ids:&[ItemId]) -> Option<ItemId> {
+        let base = ids.first()?;
         let (label, _) = mode.describe();
         let id = self.next_id;
         let item = Item {
@@ -416,6 +436,11 @@ impl Document {
 
     /// Compile the displayed body when failed features have passed their stock on.
     pub fn history_recipe(&self, id: ItemId, request_tags: bool, omitted: &HashSet<ItemId>) -> Option<Solid> {
+        self.recipe_using(id, request_tags, &mut attachment::Sources::with_omissions(omitted))
+    }
+
+    fn recipe_using(&self,id:ItemId,request_tags:bool,sources:&mut attachment::Sources) -> Option<Solid> {
+        let omitted = sources.omitted;
         let root = self.item(id)?;
         let mut pending = vec![root];
         let mut order = Vec::new();
@@ -424,7 +449,7 @@ impl Document {
             if item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. }) {
                 for input in item.input_ids() {
                     pending.push(self.item(*input)?);
-                    if item.suppressed || omitted.contains(&item.id) { break; }
+                    if item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id)) { break; }
                 }
             }
         }
@@ -439,6 +464,8 @@ impl Document {
                     if *draft == 0. { Solid::Extrude { profile, plane, height: *height, both: *both } }
                     else { Solid::DraftedExtrude { profile, plane, height: *height, both: *both, draft: *draft } }
                 }),
+                kind @ (Kind::Sweep { .. } | Kind::Loft { .. }) if self.empty_section(kind).is_some() =>
+                    Some(Solid::Invalid(format!("{} has no closed outline", self.empty_section(kind)?.name))),
                 Kind::Sweep { profile, path } => Some(Solid::Sweep { profile: Box::new(self.section(*profile)?), path: Box::new(self.rail(*path).ok()?) }),
                 Kind::Loft { sections } => Some(Solid::Loft { sections: sections.iter().map(|&id| self.section(id)).collect::<Option<_>>()? }),
                 Kind::Revolve { sketch, angle, axis: None } => self.sketch_solid(*sketch, |profile, plane| Solid::Revolve { profile, plane, angle: *angle }),
@@ -453,20 +480,24 @@ impl Document {
                 | Kind::Pattern { source, .. }
                 | Kind::Mirror { source, .. } => {
                     let input = self.item(*source)?;
-                    if !(item.suppressed || omitted.contains(&item.id)) && item.kind.whole_body().is_some() {
-                        let solid = item.kind.repeated_solid(input, built.remove(source)?)?;
+                    if !(item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id))) && item.kind.whole_body().is_some() {
+                        let name = item.pick_names.first().cloned().flatten().map(|mut name| {
+                            self.describe_pick(&mut name);
+                            name
+                        });
+                        let solid = item.kind.repeated_solid_on_edge(input, built.remove(source)?, name)?;
                         let solid = if tagged {solid.tagged(solid_engine::NodeTag::new(item.id,&item.name))} else {solid};
                         built.insert(item.id, solid);
                         continue;
                     }
                     let body = placed(source)?;
-                    if item.suppressed || omitted.contains(&item.id) {
+                    if item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id)) {
                         Some(body)
                     } else {
                         item.kind.modified_solid(Box::new(body))
                     }
                 }
-                Kind::Combine { inputs, .. } if item.suppressed || omitted.contains(&item.id) => Some(placed(inputs.first()?)?),
+                Kind::Combine { inputs, .. } if item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id)) => Some(placed(inputs.first()?)?),
                 Kind::Combine { mode, inputs } => {
                     let mode = match mode {
                         CombineMode::Union => BoolMode::Union,
@@ -479,7 +510,17 @@ impl Document {
                     Some(Solid::Boolean { mode, a, tools })
                 }
             }?;
-            let solid = if tagged && !(item.suppressed || omitted.contains(&item.id)) {
+            let solid = match &item.kind {
+                _ if matches!(solid, Solid::Invalid(_)) => solid,
+                Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} if self.sketch_attachment(*sketch).is_some() => {
+                    let Solid::Placed {solid,..}=solid else { unreachable!("sketch feature placement") };
+                    self.on_attached_face(*sketch,solid_engine::SketchPlaneUse::Place(solid),sources)?
+                }
+                Kind::Sweep {profile,path} => self.attach_sections(&[*profile,*path],solid,sources),
+                Kind::Loft {sections} => self.attach_sections(sections,solid,sources),
+                _ => solid,
+            };
+            let solid = if tagged && !(item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id))) {
                 let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
                 tag.picks.clone_from(&item.pick_names);
                 for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }
@@ -614,24 +655,42 @@ impl Document {
         if self.check_duplicate_copies(ids).is_err() { return Vec::new(); }
         let mut copies = Vec::new();
         let mut new_roots = Vec::new();
+        let mut copied_ids = HashMap::new();
         let mut sketch_ids = Vec::new();
         let mut next_id = self.next_id;
         for id in ids.iter().copied().filter(|id| self.parent_of(*id).is_none()) {
             let Some(root) = self.item(id) else { continue };
-            new_roots.push(self.copy_subtree(root, &mut next_id, &mut copies, &mut sketch_ids));
+            new_roots.push(self.copy_subtree(root, &mut next_id, &mut copies, &mut sketch_ids, &mut copied_ids));
         }
         if copies.len() as u64 > self.remaining_item_ids() { return Vec::new(); }
         if !copies.is_empty() {
             self.record();
             self.next_id = next_id;
             self.sketch_ids.extend(sketch_ids);
+            // A separate boss may have been copied before its stock in another subtree.
+            for copy in &mut copies {
+                let Kind::Sketch(sketch)=&mut copy.kind else { continue };
+                let Some(a)=&mut sketch.attachment else { continue };
+                if let Some(&id)=copied_ids.get(&a.target) {
+                    a.target=id;
+                    for name in copy.pick_names.iter_mut().flatten() {
+                        for f in &mut name.faces { Self::remap_surface(f,&copied_ids); }
+                    }
+                }
+            }
             self.items.extend(copies);
             self.changed();
         }
         new_roots
     }
 
-    fn copy_subtree(&self, root: &Item, next_id: &mut ItemId, copies: &mut Vec<Item>, sketch_ids: &mut Vec<(ItemId, SketchIds)>) -> ItemId {
+    fn remap_surface(f:&mut solid_engine::SurfaceName,ids:&HashMap<ItemId,ItemId>) {
+        if let Some(&new)=ids.get(&f.item) { f.item=new; }
+        for parent in &mut f.parents { Self::remap_surface(parent,ids); }
+        f.parents.sort();
+    }
+
+    fn copy_subtree(&self, root: &Item, next_id: &mut ItemId, copies: &mut Vec<Item>, sketch_ids: &mut Vec<(ItemId, SketchIds)>, copied_ids: &mut HashMap<ItemId,ItemId>) -> ItemId {
         // Children receive IDs and names in their original traversal order,
         // including in a file at the full history depth.
         let mut pending = vec![root];
@@ -669,15 +728,15 @@ impl Document {
                 let number = Self::free_number(label, self.items.iter().chain(copies.iter()));
                 copy.name = format!("{label} {number}");
             }
-            fn remap(f: &mut solid_engine::SurfaceName, ids: &HashMap<ItemId,ItemId>) {
-                if let Some(&new) = ids.get(&f.item) { f.item = new; }
-                for p in &mut f.parents { remap(p, ids); }
-                f.parents.sort();
+            if let Kind::Sketch(sk)=&mut copy.kind {
+                if let Some(a)=&mut sk.attachment {
+                    if let Some(&id)=assigned.get(&a.target) { a.target=id; }
+                }
             }
             for n in copy.pick_names.iter_mut().flatten() {
-                for f in &mut n.faces { remap(f, &assigned); }
+                for f in &mut n.faces { Self::remap_surface(f, &assigned); }
                 for end in &mut n.ends {
-                    for f in end.iter_mut() { remap(f,&assigned); }
+                    for f in end.iter_mut() { Self::remap_surface(f,&assigned); }
                     end.sort();
                 }
                 n.ends.sort();
@@ -692,6 +751,7 @@ impl Document {
                 sketch_ids.push((copy.id, self.sketch_next_ids(item.id, sketch)));
             }
             assigned.insert(item.id, copy.id);
+            copied_ids.insert(item.id,copy.id);
             copies.push(copy);
         }
         assigned[&root.id]

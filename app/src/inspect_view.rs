@@ -104,7 +104,7 @@ impl SectionSettings {
         }
     }
 
-    fn edit(&mut self, field: SectionField, text: &str) -> Result<String, &'static str> {
+    fn edit(&mut self, field: SectionField, text: &str) -> Result<String, String> {
         Ok(match field {
             SectionField::Plane => {
                 self.plane = patterns::read_plane(text.trim())
@@ -113,7 +113,8 @@ impl SectionSettings {
                 format!("Section Plane {}", self.field_text(field))
             }
             SectionField::Offset => {
-                self.offset = read_number(text).ok_or("Section Offset must be a number")?;
+                self.offset = read_value(text, Quantity::Length)
+                    .map_err(|error| error.explain(text, || "Section Offset must be a number".into()))?;
                 format!("Section Offset {} mm", self.field_text(field))
             }
         })
@@ -156,6 +157,7 @@ impl App {
     pub(super) fn sync_view_settings(&self, cx: &mut Cx) {
         self.sync_section(cx);
         self.sync_display(cx);
+        self.sync_perspective(cx);
         self.sync_sketch_tools(cx);
         for (path, tool) in [
             (ids!(tool_select), Tool::Select),
@@ -169,6 +171,11 @@ impl App {
         self.ui
             .button(cx, ids!(tool_measure))
             .set_open_with(cx, self.s.measuring(), Animate::No);
+    }
+
+    pub(super) fn sync_perspective(&self, cx: &mut Cx) {
+        let on = self.ui.solid_viewport(cx, ids!(viewport)).perspective();
+        self.ui.button(cx, ids!(perspective)).set_open_with(cx, on, Animate::No);
     }
 
     fn sync_display(&self, cx: &mut Cx) {
@@ -303,7 +310,7 @@ impl App {
                             self.sync_section(cx);
                             self.view_status(cx, &message);
                         }
-                        Err(reason) => self.status(cx, reason),
+                        Err(reason) => self.status(cx, &reason),
                     }
                 }
             }
@@ -445,20 +452,27 @@ mod tests {
         }
         assert_eq!(
             section.edit(SectionField::Plane, "Back"),
-            Err("Section Plane must be Front, Top or Right")
+            Err("Section Plane must be Front, Top or Right".into())
         );
         assert_eq!(section.plane, Plane3::Xy);
         assert_eq!(
             section.edit(SectionField::Offset, " -2,34567 "),
             Ok("Section Offset -2.346 mm".into())
         );
-        for input in ["", "NaN", "inf", "1e999", "2 mm"] {
+        for input in ["", "NaN", "inf"] {
             assert_eq!(
                 section.edit(SectionField::Offset, input),
-                Err("Section Offset must be a number")
+                Err("Section Offset must be a number".into())
             );
             assert_eq!(section.offset, -2.34567);
         }
+        assert_eq!(
+            section.edit(SectionField::Offset, "1e999"),
+            Err("'1e999': the result is not finite".into()),
+        );
+        assert_eq!(section.offset, -2.34567);
+        assert_eq!(section.edit(SectionField::Offset, "2 mm"), Ok("Section Offset 2 mm".into()));
+        assert_eq!(section.edit(SectionField::Offset, "1in - 2mm"), Ok("Section Offset 23.4 mm".into()));
     }
 
     #[test]

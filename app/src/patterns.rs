@@ -1,8 +1,9 @@
 //! World-frame patterns and mirror.
 
-use super::{build_worker, read_number, show_number, Document, ItemId, State};
+use super::{build_worker, read_value, show_number, Document, ItemId, Quantity, State};
 use std::sync::Arc;
-use solid_engine::{Built, Job, Mesh, Solid};
+use solid_engine::{BuildError, Built, Engine, Job, Mesh, MeshEngine, PickName, Solid};
+use solid_viewport::Part;
 use solid_model::{Axis, Item, Kind, PatternKind, Plane3};
 
 #[derive(Clone, Copy, Debug)]
@@ -38,8 +39,10 @@ fn material_notice<'a>(doc: &'a Document, mut seed: &'a Item, before: f64, after
     }
 }
 
+#[derive(Clone)]
 enum Creation {
     Linear { axis: Axis, spacing: f64 },
+    LinearEdge { name: PickName, spacing: f64 },
     Circular { on_axis: bool },
     Mirror { whole_body: bool },
 }
@@ -76,6 +79,11 @@ impl Creation {
     fn preview(&self, source: Solid, item: &Item) -> Solid {
         let whole_body = item.kind.default_whole_pattern();
         let kind = match *self {
+            Self::LinearEdge { spacing, ref name } => {
+                return Kind::Pattern { source: item.id, whole_body,
+                    pattern: PatternKind::LinearEdge { spacing, count: LINEAR_COUNT } }
+                    .repeated_solid_on_edge(item, source, Some(name.clone())).unwrap();
+            }
             Self::Linear { axis, spacing } => Kind::Pattern { source: item.id, whole_body,
                 pattern: PatternKind::Linear { axis, spacing, count: LINEAR_COUNT } },
             Self::Circular { .. } => Kind::Pattern { source: item.id, whole_body,
@@ -87,6 +95,7 @@ impl Creation {
 
     fn insert(&self, doc: &mut Document, body: ItemId) -> Option<ItemId> {
         match *self {
+            Self::LinearEdge { ref name, spacing } => doc.pattern_on_edge(body, spacing, LINEAR_COUNT, name.clone()),
             Self::Linear { axis, spacing } => {
                 doc.pattern(body, PatternKind::Linear { axis, spacing, count: LINEAR_COUNT })
             }
@@ -100,6 +109,9 @@ impl Creation {
 
     fn status(&self, name: &str, source: &str) -> String {
         match *self {
+            Self::LinearEdge { spacing, .. } => format!(
+                "{name}: {LINEAR_COUNT} of {source} along the picked edge, {} mm apart", show_number(spacing)
+            ),
             Self::Linear { axis, spacing } => {
                 format!("{name}: {LINEAR_COUNT} of {source} along {axis:?}, {} mm apart", show_number(spacing),)
             }
@@ -121,7 +133,14 @@ impl Creation {
     }
 }
 
+struct EdgePattern {
+    hit: super::PickedPart,
+    displayed: Arc<Mesh>,
+    creation: Arc<std::sync::OnceLock<Creation>>,
+}
+
 enum Stage {
+    Edge(EdgePattern),
     Source(PatternTool),
     Feature(Creation, Option<Arc<Mesh>>),
 }
@@ -131,19 +150,22 @@ pub(super) struct Pending {
     body: ItemId,
     stage: Stage,
     layout: Option<Arc<std::sync::OnceLock<Option<(usize, f64)>>>>,
+    pick_intent: u64,
 }
 
 impl Pending {
     pub(super) fn tool(&self) -> PatternTool {
         match self.stage {
+            Stage::Edge(_) => PatternTool::Linear,
             Stage::Source(tool) => tool,
-            Stage::Feature(Creation::Linear { .. }, _) => PatternTool::Linear,
+            Stage::Feature(Creation::Linear { .. } | Creation::LinearEdge { .. }, _) => PatternTool::Linear,
             Stage::Feature(Creation::Circular { .. }, _) => PatternTool::Circular,
             Stage::Feature(Creation::Mirror { .. }, _) => PatternTool::Mirror,
         }
     }
     pub(super) fn current(&self, s: &State) -> bool {
         self.revision == s.doc.revision()
+            && (!matches!(self.stage, Stage::Edge(_)) || self.pick_intent == s.pick_intent)
             && s.selection == [self.body]
             && s.editor.is_none()
             && s.drag.is_none()
@@ -170,7 +192,41 @@ impl State {
             Ok(job) => {
                 let body = self.pending_pattern.as_ref().unwrap().body;
                 let hole = self.pattern_item(body).unwrap();
-                if let (PatternTool::Linear, Kind::Hole { source, at, diameter, .. }, false) = (tool,&hole.kind,hole.suppressed) {
+                if let Stage::Edge(edge) = &self.pending_pattern.as_ref().unwrap().stage {
+                    let hit = edge.hit;
+                    let displayed = edge.displayed.clone();
+                    let saved = edge.creation.clone();
+                    let item = hole.into_owned();
+                    let (id, seed) = job.bodies.into_iter().next().unwrap();
+                    self.modifier_worker.get_or_insert_with(build_worker).submit_task(move |engine, stop| {
+                        let result = (|| {
+                            let actual;
+                            let (mesh, index) = match hit.part {
+                                Part::Edge(i) if displayed.exact => (displayed.as_ref(), i as usize),
+                                Part::Edge(_) => {
+                                    actual = MeshEngine::new().build_cancellable(&seed, stop)?;
+                                    let i = actual.edge_at(hit.point)
+                                        .ok_or_else(|| BuildError { message: "The edge is no longer at the picked point. Pick it again.".into() })?;
+                                    (actual.as_ref(), i as usize)
+                                }
+                                _ => unreachable!(),
+                            };
+                            let name = mesh.edge_name_at(index, hit.point)
+                                .ok_or_else(|| BuildError { message: "Pick a straight edge with a unique name on an exact body.".into() })?;
+                            let spacing = if item.kind.default_whole_pattern() {
+                                let span = mesh.max.into_iter().zip(mesh.min).map(|(hi, lo)| f64::from(hi) - f64::from(lo));
+                                (span.map(|width| width * width).sum::<f64>().sqrt() + 10.).ceil()
+                            } else {
+                                (mesh.edge_info[index].length / 6.).round().max(1.)
+                            };
+                            let creation = Creation::LinearEdge { name, spacing };
+                            let result = engine.build_cancellable(&creation.preview(seed, &item), stop)?;
+                            let _ = saved.set(creation);
+                            Ok(result)
+                        })();
+                        Built { revision: job.revision, bodies: vec![(id, result)] }
+                    });
+                } else if let (PatternTool::Linear, Kind::Hole { source, at, diameter, .. }, false) = (tool,&hole.kind,hole.suppressed) {
                     let input = self.doc.item(*source).unwrap();
                     let matrix = solid_engine::placement_matrix(input.position,input.rotation);
                     let Some(recipe) = self.displayed_solid(*source,true) else { self.pending_pattern = None; return "The hole input has no solid".into(); };
@@ -183,7 +239,6 @@ impl State {
                     self.modifier_worker.get_or_insert_with(build_worker).submit_task(move |engine,stop| {
                         let (id,seed) = job.bodies.into_iter().next().unwrap();
                         let result = engine.build_cancellable(&seed,stop).and_then(|seed_mesh| {
-                            use solid_engine::Engine;
                             let input = match cached.or_else(|| seed_mesh.captured_hole_input(|| Some(recipe.clone())).cloned()) {
                                 Some(input) => input,
                                 None if name.is_some() => solid_engine::MeshEngine::new().build_cancellable(&recipe,stop)?,
@@ -227,6 +282,20 @@ impl State {
         self.check_insertion(body)?;
         let count = match tool { PatternTool::Linear => LINEAR_COUNT, PatternTool::Circular => CIRCULAR_COUNT, PatternTool::Mirror => 2 };
         self.doc.check_copy_count(body, count, true)?;
+        if matches!(tool, PatternTool::Linear) {
+            let mut edges = self.picks.iter().filter(|pick| pick.body == body && matches!(pick.part, Part::Edge(_)));
+            if let Some(&hit) = edges.next() {
+                if edges.next().is_some() { return Err("Pick one straight edge for the pattern direction".into()); }
+                let displayed = self.bodies.get(&body).filter(|built| built.current)
+                    .ok_or("Wait for the part to rebuild before choosing a pattern direction")?.mesh.clone();
+                let source = self.displayed_solid(body, true).ok_or_else(need)?;
+                let stage = Stage::Edge(EdgePattern { hit, displayed, creation: Default::default() });
+                return Ok(self.stage_pattern(body, stage, source));
+            }
+            if self.part_owners.contains(&body) && !self.picks.iter().any(|p| p.body == body) {
+                return Err("The picked part is no longer available. Pick an edge again or select the body.".into());
+            }
+        }
         let source = self.displayed_solid(body, false).ok_or_else(need)?;
         let (stage, solid) = match tool {
             PatternTool::Mirror if !item.kind.repeatable() => {
@@ -245,7 +314,7 @@ impl State {
 
     fn stage_pattern(&mut self, body: ItemId, stage: Stage, solid: Solid) -> Job {
         self.modifier_request += 1;
-        self.pending_pattern = Some(Pending { revision: self.doc.revision(), body, stage, layout: None });
+        self.pending_pattern = Some(Pending { revision: self.doc.revision(), body, stage, layout: None, pick_intent: self.pick_intent });
         Job { revision: self.modifier_request, bodies: vec![(body, solid)] }
     }
 
@@ -282,7 +351,16 @@ impl State {
             return None;
         }
         let item = self.pattern_item(body)?;
-        Some(match pending.stage {
+        let stage = match pending.stage {
+            Stage::Edge(edge) => {
+                if let Err(error) = &result { return Some(Progress::Status(error.message.clone())); }
+                let creation = edge.creation.get()?.clone();
+                Stage::Feature(creation, None)
+            }
+            stage => stage,
+        };
+        Some(match stage {
+            Stage::Edge(_) => unreachable!(),
             Stage::Source(tool) => {
                 let mesh = match result {
                     Ok(mesh) => mesh,
@@ -337,7 +415,7 @@ impl State {
                     } else if let Some(notice) = coincidence {
                         let hint = match creation {
                             Creation::Circular { .. } => "Move the pattern centre to separate the copies",
-                            Creation::Linear { .. } => "Change the axis or spacing to move the copies",
+                            Creation::Linear { .. } | Creation::LinearEdge { .. } => "Change the axis or spacing to move the copies",
                             Creation::Mirror { .. } => "Change the mirror plane or offset to move the copy",
                         };
                         message = format!("{}: {notice}. {hint}", feature.name);
@@ -393,6 +471,11 @@ pub(super) fn params(kind: &Kind) -> Vec<(&'static str, String)> {
             ("Spacing", show_number(spacing)),
             ("Count", count.to_string()),
         ],
+        Kind::Pattern { pattern: PatternKind::LinearEdge { spacing, count }, .. } => vec![
+            ("Direction", "Edge".into()),
+            ("Spacing", show_number(spacing)),
+            ("Count", count.to_string()),
+        ],
         Kind::Pattern { pattern: PatternKind::Circular { axis, center, angle, count }, .. } => vec![
             ("Axis", axis_name(axis).into()),
             (CENTRE[0], show_number(center[0])),
@@ -431,8 +514,9 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
                     format!("Plane {}", plane_name(plane))
                 }
                 1 => {
-                    let Some(value) = read_number(text) else {
-                        return "Offset must be a finite number".into();
+                    let value = match read_value(text, Quantity::Length) {
+                        Ok(value) => value,
+                        Err(error) => return error.explain(text, || "Offset must be a finite number".into()),
                     };
                     offset = value;
                     format!("Offset {offset} mm")
@@ -447,35 +531,43 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
 }
 
 fn edit_pattern(pattern: &mut PatternKind, index: usize, text: &str) -> Result<String, String> {
-    use PatternKind::{Circular, Linear};
+    use PatternKind::{Circular, Linear, LinearEdge};
+    if let (LinearEdge { spacing, count }, 0) = (*pattern, index) {
+        let axis = read_axis(text).ok_or("Enter X, Y or Z to replace the picked edge")?;
+        *pattern = Linear { axis, spacing, count };
+        return Ok(format!("Axis {}", axis_name(axis)));
+    }
     Ok(match (pattern, index) {
         (Linear { axis, .. } | Circular { axis, .. }, 0) => {
             *axis = read_axis(text).ok_or("Axis must be X, Y or Z")?;
             format!("Axis {}", axis_name(*axis))
         }
-        (Linear { spacing, .. }, 1) => {
-            *spacing =
-                read_number(text).filter(|v| *v != 0.).ok_or("Spacing must be a finite, nonzero number")?;
+        (Linear { spacing, .. } | LinearEdge { spacing, .. }, 1) => {
+            let message = "Spacing must be a finite, nonzero number";
+            let value = read_value(text, Quantity::Length).map_err(|error| error.explain(text, || message.into()))?;
+            if value == 0. { return Err(message.into()); }
+            *spacing = value;
             format!("Spacing {spacing} mm")
         }
         (Circular { center, .. }, 1..=3) => {
             let coordinate = &mut center[index - 1];
             let label = CENTRE[index - 1];
-            *coordinate = read_number(text).ok_or_else(|| format!("{label} must be a finite number"))?;
+            *coordinate = read_value(text, Quantity::Length)
+                .map_err(|error| error.explain(text, || format!("{label} must be a finite number")))?;
             format!("{label} {coordinate} mm")
         }
         (Circular { angle, .. }, 4) => {
-            *angle = read_number(text)
-                .filter(|v| *v > 0. && *v <= SWEEP)
-                .ok_or("Angle must be greater than zero and at most 360 degrees")?;
+            let message = "Angle must be greater than zero and at most 360 degrees";
+            let value = read_value(text, Quantity::Angle).map_err(|error| error.explain(text, || message.into()))?;
+            if !(0. < value && value <= SWEEP) { return Err(message.into()); }
+            *angle = value;
             format!("Angle {angle} degrees")
         }
-        (Linear { count, .. }, 2) | (Circular { count, .. }, 5) => {
-            *count = text
-                .parse()
-                .ok()
-                .filter(|v| (2..=200).contains(v))
-                .ok_or("Count must be a whole number from 2 to 200")?;
+        (Linear { count, .. } | LinearEdge { count, .. }, 2) | (Circular { count, .. }, 5) => {
+            let message = "Count must be a whole number from 2 to 200";
+            let value = read_value(text, Quantity::Count).map_err(|error| error.explain(text, || message.into()))?;
+            if !(2. ..=200.).contains(&value) { return Err(message.into()); }
+            *count = value as u32;
             format!("Count {count}")
         }
         _ => return Err("Unknown feature field".into()),
