@@ -25,7 +25,7 @@ pub(crate) fn fields(spec: HoleSpec, drill: f64) -> Vec<(&'static str, String)> 
     out
 }
 
-pub(super) fn edit(doc: &mut Document, id: ItemId, index: usize, text: &str) -> String {
+pub(super) fn edit(doc: &mut Document, id: ItemId, index: usize, text: &str, face: Option<&solid_engine::HolePlacement>) -> String {
     let solid_model::Kind::Hole {
         mut spec,
         mut diameter,
@@ -71,6 +71,6 @@ pub(super) fn edit(doc: &mut Document, id: ItemId, index: usize, text: &str) -> 
     if let Err(e) = spec.shape.validate(diameter, depth) {
         return e.message;
     }
-    doc.set_hole_spec(id, spec, diameter, depth);
+    doc.set_hole_spec_on_face(id, spec, diameter, depth, face);
     spec.description(diameter)
 }

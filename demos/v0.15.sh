@@ -85,9 +85,9 @@ class Window:
         path=out/(name+'.png')
         self.rc('grab','out='+str(path))
         assert path.stat().st_size>1000
-    def save(self,path):
+    def save(self,path,version=16):
         self.press('Save')
-        return wait(lambda:json.loads(path.read_text()),lambda d:d['version']==16 and any('support' in i.get('sketch',{}) for i in d['items']),'version 16 saved')
+        return wait(lambda:json.loads(path.read_text()),lambda d:d['version']==version and any('support' in i.get('sketch',{}) for i in d['items']),f'version {version} saved')
 
 @contextmanager
 def opened(path):
@@ -127,7 +127,9 @@ for cut in [False,True]:
         w.press('Extrude 1')
         w.field(8,-90)
         final=w.measure(root_name,v,f'{20+max(0,remaining)} x 60 x 40')
-        data=w.save(path)
+        data=w.save(path,28 if cut else 16)
+        if cut:
+            assert next(i['combine'] for i in data['items'] if i['name']==root_name)['negative_default']
         assert next(i['sketch']['support']['body'] for i in data['items'] if 'support' in i.get('sketch',{}))==2
         w.frame(path.stem+'-turned')
     with opened(path) as w:

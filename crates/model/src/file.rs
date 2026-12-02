@@ -53,6 +53,7 @@ mod finish;
 mod patterns;
 mod planes;
 mod names;
+mod legacy_holes;
 
 use crate::document::{CombineMode, Document, ExtrusionEnd, Item, ItemId, Kind};
 use crate::shape::{Shape, ShapeKind};
@@ -194,7 +195,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = PART_NAME_SINCE;
+pub(crate) const VERSION: u64 = CUT_DIRECTION_SINCE;
+const CUT_DIRECTION_SINCE: u64 = 28;
 const PART_NAME_SINCE: u64 = 27;
 const HABITS_SINCE: u64 = 26;
 const HOLES_AND_RIBS_SINCE: u64 = 25;
@@ -244,7 +246,8 @@ impl Document {
             _ => false,
         });
         let datums = self.sketches().filter_map(Item::sketch).any(|s| s.datum_ids().iter().any(Option::is_some));
-        let version = if !part_names.is_empty() || !part_numbers.is_empty() { PART_NAME_SINCE }
+        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { negative_default: true, .. })) { CUT_DIRECTION_SINCE }
+            else if !part_names.is_empty() || !part_numbers.is_empty() { PART_NAME_SINCE }
             else if datums || repeats_rib { HABITS_SINCE }
             else if special { HOLES_AND_RIBS_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Imported(_))) { IMPORT_SINCE }
@@ -269,8 +272,16 @@ impl Document {
             let _ = writeln!(out, "  \"next_outline_id\": {},", self.next_outline_id);
         }
         out.push_str("  \"items\": [");
+        let preserve_offsets = version == names::SINCE && !self.original_hole_rows.is_empty() && !self.is_modified();
         for (i, item) in self.items.iter().enumerate() {
-            out.push_str(if i == 0 { "\n    {\n" } else { ",\n    {\n" });
+            out.push_str(if i == 0 { "\n    " } else { ",\n    " });
+            if preserve_offsets {
+                if let Some(original) = self.original_hole_rows.get(&item.id) {
+                    out.push_str(original);
+                    continue;
+                }
+            }
+            out.push_str("{\n");
             let _ = writeln!(out, "      \"id\": {},", item.id);
             let _ = writeln!(out, "      \"name\": {},", quoted(&item.name));
             if let Some(number) = part_numbers.get(&item.id) {
@@ -320,7 +331,7 @@ impl Document {
                     }
                     out.push_str("},\n");
                 }
-                Kind::Combine { mode, inputs, end } => {
+                Kind::Combine { mode, inputs, end, negative_default } => {
                     let _ = write!(out, "      \"combine\": {{\"mode\": {}, \"inputs\": {inputs:?}", quoted(mode.describe().1));
                     let tag = match end {
                         ExtrusionEnd::Blind => None,
@@ -329,6 +340,7 @@ impl Document {
                         ExtrusionEnd::UpToNext => Some("up_to_next"),
                     };
                     if let Some(tag) = tag { let _ = write!(out, ", \"end\": {}", quoted(tag)); }
+                    if *negative_default { out.push_str(", \"negative_default\": true"); }
                     out.push_str("},\n");
                 }
             }
@@ -551,7 +563,12 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
     let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
     // A number in a path segment's "through" point is nine levels below the document.
     let root = makepad_strict_json::parse_depth(bytes, JSON_DEPTH).map_err(|problem| format!("This is not a Solid document: its text is damaged or is not JSON ({problem})."))?;
-    read_document(&root.into())
+    let root: Value = root.into();
+    let mut doc = read_document(&root)?;
+    if root.get("version").and_then(Value::as_u64) == Some(names::SINCE) {
+        legacy_holes::remember(&mut doc, bytes);
+    }
+    Ok(doc)
 }
 
 fn read_document(root: &Value) -> Result<Document, String> {
@@ -670,34 +687,9 @@ fn read_document(root: &Value) -> Result<Document, String> {
         doc.next_outline_id = doc.next_outline_id.max(v.as_u64().ok_or_else(|| damaged("invalid next outline id"))?);
     }
     doc.check_file_ids()?;
-    migrate_hole_offsets(&mut doc);
     doc.open_notes = open_notes;
     doc.unknown_fields = root.unknown_fields();
     Ok(doc)
-}
-
-// The file worker has the saved geometry here, before its first edit. Resolve
-// old centre-based positions once. An unavailable input keeps its legacy data.
-fn migrate_hole_offsets(doc: &mut Document) {
-    use solid_engine::{Engine, MeshEngine, Solid};
-    let mut engine = None;
-    let mut migrated = false;
-    for i in 0..doc.items.len() {
-        let item = &doc.items[i];
-        let Kind::Hole {source,at,..} = item.kind else { continue };
-        let Some(name) = item.pick_names.first().and_then(Option::as_ref).filter(|n| n.offset().is_some()) else { continue };
-        let Some(input) = doc.tagged_solid_of(source) else { continue };
-        let Some(parent) = doc.item(source) else { continue };
-        let placed = Solid::Placed {solid:input.into(), position:parent.position, rotation:parent.rotation};
-        let Ok(mesh) = engine.get_or_insert_with(MeshEngine::new).build(&placed) else { continue };
-        if let Some((entry,anchored)) = mesh.anchored_hole_entry(name,at) {
-            let item = &mut doc.items[i];
-            if let Kind::Hole {at,..} = &mut item.kind { *at = entry; }
-            item.pick_names[0] = Some(anchored);
-            migrated = true;
-        }
-    }
-    if migrated { doc.mark_saved(); }
 }
 
 fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(), String> {
@@ -821,7 +813,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
             return Err(format!("has both a \"{tag}\" and a \"{other}\""));
         }
         match tag {
-            "imported_step" => Kind::Imported(solid_engine::ImportedBody::from_step_source(value.as_str().ok_or("needs STEP source text")?)?),
+            "imported_step" => Kind::Imported(solid_engine::EmbeddedStep::read(value.as_str().ok_or("needs STEP source text")?)?),
             "shape" => Kind::Shape(read_shape(value)?),
             "plane" => Kind::Plane(planes::read(value)?),
             "combine" => read_combine(value, version)?,
@@ -956,7 +948,14 @@ fn read_combine(entry: &Value, version: u64) -> Result<Kind, String> {
             _ => return Err("has an invalid extrusion End".into()),
         },
     };
-    Ok(Kind::Combine { mode, inputs, end })
+    let negative_default = match entry.get("negative_default") {
+        None => false,
+        Some(_) if version < CUT_DIRECTION_SINCE => return Err("uses a cut direction from a newer file version".into()),
+        Some(value) if mode == CombineMode::Cut && inputs.len() == 2 =>
+            value.as_bool().ok_or("needs true or false for the default cut direction")?,
+        Some(_) => return Err("has a default cut direction without one stock and one tool".into()),
+    };
+    Ok(Kind::Combine { mode, inputs, end, negative_default })
 }
 
 fn read_shape(entry: &Value) -> Result<Shape, String> {

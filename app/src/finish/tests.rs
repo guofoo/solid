@@ -427,7 +427,7 @@ fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edi
     s.build_cut_for_test();
     let cut = s.selection[0];
     let extrude = s.doc.inputs_of(cut)[1].id;
-    apply_field(&mut s.doc, extrude, Field::Size(0), "-4");
+    assert_eq!(apply_field(&mut s.doc, extrude, Field::Size(0), "4"), "Depth 4 mm");
     let mesh = rebuild(&mut s, cut);
     close(mesh.volume, rounded(5.) - 20. * 10. * 4.);
     // The pocket floor is also upward-facing. Choose the plane at y = 10.
@@ -571,7 +571,7 @@ fn typing_on_a_thin_distant_face_rejects_its_extension_before_editing() {
     let before = s.doc.revision();
     assert_eq!(face.place(&mut s.doc, hole, Some((1, "100"))), "The hole centre must lie on its picked face");
     assert_eq!(s.doc.revision(), before);
-    face.place(&mut s.doc, hole, Some((0, "0.08")));
+    face.place(&mut s.doc, hole, Some((0, "10000000.08")));
     assert!(s.doc.revision() > before);
 }
 
@@ -779,13 +779,13 @@ fn a_named_holes_xy_fields_and_centre_edit_its_current_rotated_face() {
     let face = s.hole_face(hole).unwrap();
     let Kind::Hole { at,.. } = s.doc.item(hole).unwrap().kind else { panic!("expected a hole") };
     let xy = face.coordinates(at);
-    assert!(xy[0].abs()<1e-8 && (xy[1]-12.).abs()<1e-8, "{xy:?}");
+    assert!((xy[0]-12.).abs()<1e-8 && xy[1].abs()<1e-8, "{xy:?}");
     let original = s.doc.items().to_vec();
     face.place(&mut s.doc,hole,Some((0,"3")));
     let drilled = engine.build(&s.doc.solid_of(hole).unwrap()).unwrap();
     let removed = std::f64::consts::PI*2.5_f64.powi(2)*20.;
-    assert!((drilled.centre[0]+3.*removed/drilled.volume).abs()<1e-7);
-    assert!((drilled.centre[2]-12.*removed/drilled.volume).abs()<1e-7);
+    assert!(drilled.centre[0].abs()<1e-7);
+    assert!((drilled.centre[2]-3.*removed/drilled.volume).abs()<1e-7);
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(),original);
     face.place(&mut s.doc,hole,None);
@@ -850,7 +850,7 @@ fn a_named_hole_edited_and_saved_in_mesh_mode_reopens_on_the_same_drill_axis() {
     let xy=s.hole_face(hole).unwrap().coordinates(at);
     assert!((xy[0]-10.).abs()<1e-7 && xy[1].abs()<1e-7,"{xy:?}");
     let drilled=MeshEngine::new().build(&s.doc.solid_of(hole).unwrap()).unwrap();
-    assert!(drilled.exact && drilled.centre[0] < -0.1 && drilled.centre[2].abs()<1e-7);
+    assert!(drilled.exact && drilled.centre[2] > 0.1 && drilled.centre[0].abs()<1e-7);
 }
 
 #[test]
@@ -1722,4 +1722,90 @@ fn a_stocked_boss_with_an_overlapping_profile_is_not_committed_while_its_preview
     assert_eq!(s.doc.revision(), revision, "{message}");
     assert_eq!(s.doc.to_json(), before, "{message}");
     assert_eq!(s.selection, [stock, sketch]);
+}
+
+#[test]
+fn editing_a_legacy_bores_size_anchors_its_resolved_centre_in_the_same_undo_step() {
+    let mut s = State::default();
+    s.doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/mirror-touch.solid")).unwrap();
+    let before = s.doc.to_json();
+    let name = s.doc.item(2).unwrap().pick_names[0].as_ref().unwrap();
+    assert!(name.offset().is_some());
+    let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(1).unwrap()).unwrap();
+    s.hole_inputs.insert(1, mesh);
+    s.shown_hole_face = s.hole_face(2);
+    assert!(s.shown_hole_face.is_some());
+    for (index, shown, text) in [(0, "5", "5.0"), (0, "5", "-1"), (1, "through", "through")] {
+        FieldExit::Return(text.into()).finish_displayed(&mut s, 2, Field::Size(index), shown);
+        assert_eq!(s.doc.to_json(), before);
+        assert!(!s.doc.can_undo());
+    }
+    for (index, shown, text) in [(0, "5", "7"), (1, "through", "3"), (4, "Simple", "Counterbore"), (5, "Custom", "M4")] {
+        FieldExit::Return(text.into()).finish_displayed(&mut s, 2, Field::Size(index), shown);
+        let hole = s.doc.item(2).unwrap();
+        let Some(anchor) = hole.pick_names[0].as_ref().unwrap().anchor() else { panic!("edited bore still has a face offset") };
+        for (a,b) in anchor.into_iter().zip([6., 5., 2.]) { assert!((a-b).abs() < 1e-8); }
+        assert_eq!(s.doc.undo_description().as_deref(), Some("edit to Hole 1"));
+        let edited = s.doc.to_json();
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.to_json(), before);
+        assert!(!s.doc.can_undo());
+        assert!(s.doc.redo());
+        assert_eq!(s.doc.to_json(), edited);
+        assert!(s.doc.undo());
+    }
+}
+
+
+#[test]
+fn a_size_edit_without_a_resolved_face_never_anchors_the_stored_click() {
+    let mut state = State::default();
+    state.doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/mirror-touch.solid")).unwrap();
+    let original = state.doc.to_json();
+    assert!(state.shown_hole_face.is_none());
+    FieldExit::Return("7".into()).finish_displayed(&mut state, 2, Field::Size(0), "5");
+    let item = state.doc.item(2).unwrap();
+    assert!(matches!(item.kind, Kind::Hole { diameter: 7., .. }));
+    let pick = item.pick_names[0].as_ref().unwrap();
+    assert!(pick.anchor().is_none() && pick.offset().is_some());
+    assert_eq!(state.doc.undo_description().as_deref(), Some("edit to Hole 1"));
+    assert!(state.doc.undo());
+    assert_eq!(state.doc.to_json(), original);
+}
+
+#[test]
+fn a_sketch_on_the_underside_names_the_actual_face_and_a_free_sketch_keeps_its_grid() {
+    let mut state=State::default();
+    let stock=state.doc.add(ShapeKind::Cylinder);
+    let mesh=MeshEngine::new().build(&state.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let bottom=mesh.face_info.iter().position(|f|f.normal == Some([0.,-1.,0.])).unwrap();
+    state.selection=vec![stock];
+    state.accept_body(stock,Ok(mesh.clone()));
+    pick_face(&mut state,stock,bottom,mesh.face_info[bottom].middle);
+    state.sketch_on_face().unwrap();
+    assert_eq!(state.size_heading(state.doc.item(state.selection[0]).unwrap()), "Sketch on the bottom of Cylinder 1");
+    let free=state.doc.add_sketch(solid_engine::Plane::Xz);
+    assert_eq!(state.size_heading(state.doc.item(free).unwrap()),"Top (XZ)");
+}
+
+#[test]
+fn a_sketch_on_a_turned_copy_uses_the_orientation_of_the_picked_cap() {
+    use solid_model::{Axis, PatternKind};
+    let mut state = State::default();
+    let seed = state.doc.add(ShapeKind::Box);
+    state.doc.set_position(seed, [60.,0.,0.]);
+    let row = state.doc.pattern(seed, PatternKind::Circular {
+        axis: Axis::Z, center: [0.;3], angle: 90., count: 2,
+    }).unwrap();
+    let mesh = MeshEngine::new().build(&state.doc.tagged_solid_of(row).unwrap()).unwrap();
+    let end = mesh.face_names.iter().enumerate().find_map(|(i,n)| {
+        let n = n.as_ref()?;
+        (n.faces[0].role == "top" && mesh.face_info[i].normal?[1].abs() < 0.001).then_some(i)
+    }).unwrap();
+    assert_eq!(mesh.face_description(end),Some("the end of Box 1"));
+    state.selection = vec![row];
+    state.accept_body(row, Ok(mesh.clone()));
+    pick_face(&mut state,row,end,mesh.face_info[end].middle);
+    state.sketch_on_face().unwrap();
+    assert_eq!(state.size_heading(state.doc.item(state.selection[0]).unwrap()), "Sketch on the end of Box 1");
 }

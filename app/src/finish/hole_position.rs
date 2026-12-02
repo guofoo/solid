@@ -31,7 +31,7 @@ impl HoleFace {
             let mut offset = self.coordinates(*at);
             offset[axis] = value;
             (offset, format!("{} {} mm", ["X", "Y"][axis], show_number(value)))
-        } else { ([0.; 2], "Hole centred on its face".into()) };
+        } else { (self.0.centre_coordinates(), "Hole centred on its face".into()) };
         self.commit_offset(doc, id, offset, message).unwrap_or_else(|reason| reason)
     }
 

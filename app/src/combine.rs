@@ -392,6 +392,13 @@ impl State {
         match &item.kind {
             Kind::Sketch(_) if item.plane_link.is_some() => item.plane_link.and_then(|link| self.doc.item(link.plane))
                 .map_or_else(|| "Sketch on a plane".into(), |plane| format!("Sketch on {}", plane.name)),
+            Kind::Sketch(s) if s.attachment.is_some() => {
+                let Some(face) = item.pick_names.first().and_then(Option::as_ref) else { return "Sketch on a face".into() };
+                let plane = self.sketch_frames.get(&item.id).map_or(s.plane, |frame| frame.plane);
+                let local = solid_engine::plane_axes(plane).2;
+                let normal = self.sketch_matrix(item.id).map(|[x,y,z,_]| x*local[0] + y*local[1] + z*local[2]);
+                format!("Sketch on {}", self.doc.pick_description_on_face(face, normal))
+            }
             Kind::Sketch(s) => match s.plane {
                 solid_engine::Plane::Xy => "Front (XY)",
                 solid_engine::Plane::Xz => "Top (XZ)",
@@ -400,8 +407,7 @@ impl State {
             .into(),
             Kind::Sweep { .. } | Kind::Loft { .. } => super::sections::description(&self.doc, &item.kind),
             Kind::Revolve { .. } => "Revolve (degrees)".into(),
-            Kind::Extrude { .. } if super::features::cut_tool(&self.doc, item.id) => "Depth (mm), Draft (degrees)".into(),
-            Kind::Extrude { .. } => "Height (mm), Draft (degrees)".into(),
+            Kind::Extrude { .. } => "Depth (mm), Draft (degrees)".into(),
             Kind::Hole { spec, diameter, .. } if *spec != Default::default() => spec.description(*diameter),
             Kind::Imported(body) => format!("Imported STEP solid ({} faces)",body.face_count()),
             Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }

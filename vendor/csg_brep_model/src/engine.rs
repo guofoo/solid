@@ -171,6 +171,7 @@ pub struct Engine {
 #[derive(Default)]
 struct Shared {
     sources: Mutex<HashMap<Key, BodySource>>,
+    instances: Mutex<HashSet<Key>>,
     waiting_for_cpu: Arc<std::sync::atomic::AtomicBool>,
     /// The step keys of the bodies the worker keeps, with what each step's written selections
     /// took ([`BrepEngine::taken`]).
@@ -238,6 +239,11 @@ impl Engine {
     /// Replace the source definitions when lowering a fresh graph. Registered keys include their content.
     pub fn clear_sources(&self) {
         self.shared.sources.lock().unwrap().clear();
+        self.shared.instances.lock().unwrap().clear();
+    }
+    /// A copied placement has its own lineage. Its key must differ from an ordinary placement.
+    pub fn register_instance(&self, key: Key) {
+        self.shared.instances.lock().unwrap().insert(key);
     }
     pub fn register_source(&self, key: Key, source: BodySource) {
         self.shared.sources.lock().unwrap().insert(key, source);
@@ -951,6 +957,17 @@ impl Worker {
         }
         let mut k = self.kernel.renewed(seed(key));
         let mut out = ops::copy_body(&mut k, body(self, key)?, 1)?;
+        let (is_instance, placed_instance) = {
+            let registered = self.shared.instances.lock().unwrap();
+            (registered.contains(key), step.inputs.first().is_some_and(|input| registered.contains(input)))
+        };
+        // FaceName has recursive roles. At a registered instance key this single-parent
+        // record denotes the image of a specific source face, including any earlier copies.
+        let image_names = |input: &[Names]| -> Vec<Names> {
+            input.iter().map(|set| set.iter().map(|parent| FaceName {
+                origin: *key, role: Role::Inner(Some(Box::new(parent.clone()))),
+            }).collect()).collect()
+        };
         let names = match &step.op {
             BrepOp::Place { .. } if step.inputs.is_empty() => {
                 // Immutable source faces keep the order of their authored surface records.
@@ -968,10 +985,10 @@ impl Worker {
                     return Err(BrepError::Kernel("names: a moved body lists other faces than its input".into()));
                 }
                 let input_key = step.inputs[0];
-                let mut moved = (**input).clone();
+                let mut moved = if is_instance { image_names(input) } else { (**input).clone() };
                 for (before, after) in input.iter().zip(&mut moved) {
                     for name in before {
-                        if name.origin == input_key {
+                        if name.origin == input_key && !is_instance && !placed_instance {
                             after.insert(FaceName { origin: *key, role: name.role.clone() });
                         }
                     }
@@ -988,12 +1005,19 @@ impl Worker {
                 let picked: Vec<names::Picked>;
                 let mut rec = names::Step { key: *key, offset: 0.0, shell: 0.0, blend: None };
                 match op {
-                    // The image keeps the original's names: both sides answer them.
+                    // Preserve each operand's provenance through the union of the original and image.
                     BrepOp::Mirror { plane, center, .. } => {
                         let mut image = ops::copy_body(&mut k, body(self, &step.inputs[0])?, 2 + step.inputs.len() as u64)?;
                         ops::mirrored(&mut k, &mut image, *center, mirror_normal(*plane))?;
                         inputs.push(image);
-                        lists.push((*in_names[0]).clone());
+                        if is_instance {
+                            lists[0] = in_names[0].iter().map(|set| set.iter().map(|parent| FaceName {
+                                origin: *key, role: Role::Corner(vec![parent.clone()]),
+                            }).collect()).collect();
+                            lists.push(image_names(&in_names[0]));
+                        } else {
+                            lists.push((*in_names[0]).clone());
+                        }
                     }
                     BrepOp::Fillet { radius: size, edges } | BrepOp::Chamfer { size, edges } => {
                         let ids = select_edges(&k, &mut inputs[0], edges, Some(&lists[0]), &mut Vec::new())?;

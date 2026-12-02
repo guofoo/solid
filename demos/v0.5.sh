@@ -525,7 +525,7 @@ expect "the note beside the status" "Sketch 1 is fully constrained" sketch_note
 press Extrude
 expect_status "Created Extrude 1"
 expect "the object list" "Part 1, >Extrude 1, >>Sketch 1" tree
-expect_field 1 height 10
+expect_field 1 depth 10
 expect "the measure line" "60 x 10 x 40 mm, volume $V60 mm3" measure
 frame extruded
 step "4 Finish Sketch, Extrude: Extrude 1, 60 x 10 x 40 mm, volume $V60 mm3"

@@ -71,13 +71,37 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
             let boundary = supporting_boundary(name);
             let mut matches = candidates().filter(|(_,p)| boundary.iter().any(|end| !end.is_empty()) && supporting_boundary(p) == boundary);
             if let (Some((i,_)),None) = (matches.next(),matches.next()) { return Ok(i); }
+            // Older piece names listed the shared maker of the holes in their
+            // border. Verify the independent border (the cut and outer sides)
+            // before accepting one. Never erase an instance from a primary pick.
+            if name.faces.len() == 1 && !name.ends.iter().flatten().any(|f| f.has_instance()) {
+                let qualified: std::collections::BTreeSet<_> = candidates()
+                    .flat_map(|(_,p)| supporting_boundary(p).into_iter().flatten())
+                    .filter(|f| f.has_instance()).map(|f| f.without_instances()).collect();
+                if !qualified.is_empty() {
+                    let independent = |p: &PickName| supporting_boundary(p).into_iter().map(|end| {
+                        end.into_iter().filter(|f| !f.has_instance() && !qualified.contains(*f))
+                            .cloned().collect::<Vec<_>>()
+                    }).collect::<Vec<_>>();
+                    let old = independent(name);
+                    if old.iter().any(|end| !end.is_empty()) {
+                        let mut same = candidates().filter(|(_,p)| independent(p) == old);
+                        if let (Some((i,piece)),None) = (same.next(),same.next()) {
+                            let lineage = |p: &PickName| supporting_boundary(p).into_iter().map(|end|
+                                end.into_iter().map(|f| f.without_instances()).collect::<std::collections::BTreeSet<_>>()
+                            ).collect::<Vec<_>>();
+                            if lineage(piece) == lineage(name) { return Ok(i); }
+                        }
+                    }
+                }
+            }
         }
         _ => {}
     }
     let reason = if hits.1.is_some() || name.faces.len() == 1 && candidates().take(2).count() > 1 {
         BuildError::new(format!("{} has split. {split_help}", name.description))
     } else {
-        BuildError::missing_pick(format!("{} is gone.", name.description))
+        BuildError::missing_pick(format!("{} is gone. {split_help}", name.description))
     };
     Err(reason.with_feature(label))
 }
@@ -154,7 +178,7 @@ impl Mesh {
 
     fn edge_candidates(&self) -> impl Iterator<Item=(usize,&PickName)> + Clone {
         self.edge_names.iter().enumerate().filter_map(|(i,p)| Some((i,p.as_ref()?)))
-            .chain(self.edge_members.iter().map(|(i,p,_)| (*i,p)))
+
     }
 
     fn unique_edge_name(&self, edge:usize, name:&PickName) -> Option<PickName> {
@@ -165,15 +189,9 @@ impl Mesh {
         (self.named_edge_index(&name).ok()? == edge).then_some(name)
     }
 
-    /// Preserve the clicked member when a corner round joins several edges into a tangent chain.
-    pub fn edge_name_at(&self, edge:usize, point:crate::P3) -> Option<PickName> {
-        if let Some(name) = self.edge_name(edge) { return Some(name); }
-        let (distance,name) = self.edge_members.iter().filter(|(id,_,_)| *id == edge)
-            .flat_map(|(_,name,points)| points.windows(2).map(move |p| {
-                (distance_squared(point,makepad_csg_brep_model::query::on_segment(point,p[0],p[1])),name)
-            })).min_by(|a,b| a.0.total_cmp(&b.0))?;
-        if !self.within_rebind_tolerance(distance) { return None; }
-        self.unique_edge_name(edge,name)
+    /// A display edge is a single topological member on the exact body.
+    pub fn edge_name_at(&self, edge:usize, _point:crate::P3) -> Option<PickName> {
+        self.edge_name(edge)
     }
 
     fn pick_index(&self,name:&PickName,edge:bool,label:&str) -> Result<usize,BuildError> {
@@ -182,7 +200,7 @@ impl Mesh {
         else { self.face_index(name, label, help) }
     }
 
-    fn face_index(&self, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
+    pub(crate) fn face_index(&self, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
         index(self.face_names.iter().enumerate().filter_map(|(i, p)| Some((i, p.as_ref()?))), name, label, help)
     }
 
@@ -205,6 +223,12 @@ impl Mesh {
                 makepad_csg_brep_model::query::on_triangle(point, a, b, c)
             })
             .min_by(|a, b| distance_squared(*a, point).total_cmp(&distance_squared(*b, point)))
+    }
+
+    pub fn edge_pick_point(&self, edge:usize, cursor:crate::P3) -> Option<crate::P3> {
+        self.point_on_edge(edge,cursor)
+            .filter(|p| self.within_rebind_tolerance(distance_squared(*p,cursor)))
+            .or_else(|| self.edge_info.get(edge).map(|e| e.middle))
     }
 
     pub fn point_on_edge(&self, edge: usize, point: crate::P3) -> Option<crate::P3> {
@@ -484,7 +508,7 @@ impl Bindings {
                 let mesh = build(stock, target)?.ok_or_else(|| {
                     match end {
                         crate::ExtrusionLimit::Face(name) if name.faces.iter().any(|face| !stock.has_origin(face)) =>
-                            BuildError::missing_pick(format!("{} is gone.", name.description)),
+                            BuildError::missing_pick(format!("{} is gone. Pick a flat face and set End to Up to Face again.", name.description)),
                         crate::ExtrusionLimit::Face(name) => BuildError::new(format!("Could not verify {} on the input.", name.description)),
                         crate::ExtrusionLimit::Next => BuildError::new("Up to Next needs an exact input."),
                         _ => BuildError::new("Could not find the stock's bounds for Through All."),
@@ -499,7 +523,7 @@ impl Bindings {
                     &mesh,
                 )?;
             }
-            Solid::DeferredRepeat { solid, repeat } => {
+            Solid::DeferredRepeat { solid, repeat, owner } => {
                 self.prepare(solid, hints, build)?;
                 use crate::RepeatOperation::*;
                 let matrix = crate::placement_matrix(repeat.position, repeat.rotation);
@@ -508,7 +532,7 @@ impl Bindings {
                 let mut lookup = |name: &PickName, feature: &str| -> Result<_, BuildError> {
                     build(solid, ResolveInput::Exact)?.ok_or_else(|| {
                         if name.faces.iter().any(|face| !solid.has_origin(face)) {
-                            BuildError::missing_pick(format!("{} is gone.", name.description))
+                            BuildError::missing_pick(format!("{} is gone. Recreate the {feature} with another pick.", name.description))
                         } else { BuildError::new(format!("Could not verify {} on the {feature} input.", name.description)) }
                     })
                 };
@@ -551,7 +575,7 @@ impl Bindings {
                     operation => operation.clone(),
                 };
                 let seed = std::mem::replace(&mut **solid, Solid::Invalid("Missing repeat input.".into()));
-                *s = repeat.clone().solid(seed).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
+                *s = repeat.clone().solid_for(seed, *owner).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
             }
             Solid::Boolean { a, tools, .. } => {
                 self.prepare(a, hints, build)?;
@@ -616,7 +640,7 @@ impl Bindings {
             let Some(mesh) = build(source)? else {
                 if let Some(name) = tag.picks.iter().flatten().next() {
                     if name.faces.iter().any(|f| !source.has_origin(f)) {
-                        return Err(BuildError::missing_pick(format!("{} is gone.", name.description)).with_feature(&tag.label));
+                        return Err(BuildError::missing_pick(format!("{} is gone. Pick a replacement on the input, then press Use Pick.", name.description)).with_feature(&tag.label));
                     }
                     return Err(BuildError::about_feature(&tag.label, format_args!("could not verify {} on its input.", name.description)));
                 }
@@ -629,7 +653,7 @@ impl Bindings {
                 let saved = tag.picks.get(i).and_then(Option::as_ref);
                 let mut name = if tag.capture {
                     let hit = if edge {
-                        mesh.edge_at(click.point)
+                        mesh.edge_at(tag.edge_hit(i,click.point))
                     } else {
                         mesh.flat_face_at(tag.hit_point(click.point), click.normal)
                     };

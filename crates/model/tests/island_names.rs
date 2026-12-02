@@ -126,10 +126,20 @@ fn a_hole_keeps_its_item_coordinates_as_one_end_grows_and_its_face_rises() {
     let legacy=text.replace(r#""version": 14"#,r#""version": 13"#)
         .replace(r#""anchor":[-40.0, 10.0, 20.0]"#,r#""offset":[-40.0,-20.0]"#);
     assert!(legacy.contains(r#""offset""#), "{legacy}");
-    let migrated=Document::from_json(&legacy).unwrap();
-    assert!(!migrated.is_modified(), "migrating a saved coordinate is not a document edit");
+    let mut migrated=Document::from_json(&legacy).unwrap();
+    assert!(!migrated.is_modified(), "reading a saved offset is not a document edit");
     let name=migrated.item(h).unwrap().pick_names[0].as_ref().unwrap();
     assert_eq!(face.named_face_pick(name,at,false).unwrap().point,[-90.,18.,20.]);
+    let untouched = migrated.to_json();
+    assert!(untouched.contains(r#""version": 13"#) && name.offset().is_some());
+    // Editing the Hole fixes the resolved centre in its owner. An untouched v13
+    // file has only the offset from the face centre, even after saving again.
+    let longer_legacy=Document::from_json(&untouched.replace("[-150.0,", "[-250.0,")).unwrap();
+    let changed_face=engine.build(&longer_legacy.tagged_solid_of(plate).unwrap()).unwrap();
+    assert_eq!(changed_face.named_face_pick(longer_legacy.item(h).unwrap().pick_names[0].as_ref().unwrap(),at,false).unwrap().point,[-140.,18.,20.]);
+    let grid = solid_engine::HolePlacement::new(&face, solid_engine::placement_matrix([0.; 3], [0.; 3]), at, Some(name)).unwrap();
+    assert!(migrated.set_hole_on_face(h, 6., Some(3.), Some(&grid)));
+    assert_eq!(migrated.undo_description().as_deref(), Some("edit to Hole 1"));
     let saved=migrated.to_json();
     let longer=Document::from_json(&saved.replace("[-150.0,", "[-250.0,")).unwrap();
     let moved=engine.build(&longer.tagged_solid_of(plate).unwrap()).unwrap();

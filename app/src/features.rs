@@ -133,11 +133,6 @@ pub(super) fn extrude_warning(profile: &solid_engine::Profile) -> Option<String>
     profile.overlap_reason().map(|reason| format!("{reason}: Extrude will refuse this sketch"))
 }
 
-pub(super) fn cut_tool(doc: &Document, id: ItemId) -> bool {
-    doc.parent_of(id).and_then(|p| doc.item(p)).is_some_and(|p|
-        matches!(&p.kind, Kind::Combine { mode: CombineMode::Cut, inputs, .. } if inputs[1..].contains(&id)))
-}
-
 pub(super) struct PendingExtrusion {
     pub revision: u64,
     pub profile: ItemId,
@@ -357,7 +352,7 @@ impl State {
                 show_number(settings.height.abs()));
         }
         let name = &self.doc.item(tool).unwrap().name;
-        format!("{result_name} made from {name}. Change Height on the right")
+        format!("{result_name} made from {name}. Change Depth on the right")
     }
 
     #[cfg(test)]
@@ -969,10 +964,10 @@ fn a_cut_tool_reads_as_positive_depth_and_preserves_either_drilling_direction() 
         app.refresh_panels(&mut cx);
         assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Depth");
         assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "10");
-        for input in ["3", "-3"] {
-            assert_eq!(apply_field(&mut app.s.doc, tool, Field::Size(0), input), "Depth 3 mm");
-            assert!(matches!(app.s.doc.item(tool).unwrap().kind, Kind::Extrude { height, .. } if height == sign*3.));
-        }
+        assert_eq!(apply_field(&mut app.s.doc, tool, Field::Size(0), "3"), "Depth 3 mm");
+        let reason = apply_field(&mut app.s.doc, tool, Field::Size(0), "-3");
+        assert_eq!(reason, "Depth must be positive. Use Reverse Direction to change sides.");
+        assert!(matches!(app.s.doc.item(tool).unwrap().kind, Kind::Extrude { height, .. } if height == sign*3.));
         assert_eq!(apply_field(&mut app.s.doc, tool, Field::Size(0), "0"), "Depth must be positive");
     }
 }

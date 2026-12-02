@@ -415,9 +415,6 @@ impl App {
 
 pub(super) fn body_params(doc: &Document, item: &solid_model::Item) -> Vec<(&'static str, String)> {
     let mut fields = params(item,None);
-    if let solid_model::Kind::Extrude { height,.. } = item.kind {
-        if features::cut_tool(doc,item.id) { fields[0] = ("Depth",show_number(height.abs())); }
-    }
     if matches!(item.kind,solid_model::Kind::Mirror {..}) {
         if let Some(plane)=item.plane_link.and_then(|link| doc.item(link.plane)) { fields[0].1=plane.name.clone(); }
     }
@@ -457,7 +454,7 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
         ],
         Kind::Pattern { .. } | Kind::Mirror { .. } => super::patterns::params(item),
         Kind::Plane(plane) => super::planes::params(plane),
-        Kind::Extrude { height, draft, .. } => vec![("Height", show_number(*height)), ("Draft", show_number(*draft))],
+        Kind::Extrude { height, draft, .. } => vec![("Depth", show_number(height.abs())), ("Draft", show_number(*draft))],
         Kind::Revolve { angle, .. } => vec![("Angle", show_number(*angle))],
         _ => Vec::new(),
     }

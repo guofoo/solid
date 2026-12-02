@@ -186,6 +186,10 @@ impl Kind {
     }
 
     pub fn repeated_solid_on_edge(&self, input: &Item, source: Solid, name: Option<PickName>) -> Option<Solid> {
+        self.repeated_by(input, source, name, None)
+    }
+
+    pub fn repeated_by(&self, input: &Item, source: Solid, name: Option<PickName>, owner: Option<u64>) -> Option<Solid> {
         let whole_body = self.whole_body()?;
         if !whole_body && input.suppressed { return Some(input.place(source)); }
         let operation = match *self {
@@ -204,7 +208,7 @@ impl Kind {
             _ => return None,
         };
         let repeat = Repeat { operation, position: input.position, rotation: input.rotation, whole_body };
-        let repeated = (whole_body || input.kind.repeatable()).then(|| repeat.solid(source)).flatten();
+        let repeated = (whole_body || input.kind.repeatable()).then(|| repeat.solid_for(source, owner)).flatten();
         Some(repeated.unwrap_or_else(|| Solid::Invalid(format!(
             "{} cannot be repeated as a feature. Select a Hole, Cut or Union.", input.name
         ))))

@@ -103,11 +103,11 @@ class Window:
         self.rc('grab', f'out={path}')
         assert path.stat().st_size > 1000
 
-    def save(self, path, end):
+    def save(self, path, end, version=22):
         self.press('Save')
         def saved(doc):
-            return doc['version'] == 22 and any(i.get('combine', {}).get('end') == end for i in doc['items'])
-        return wait(lambda: json.loads(path.read_text()), saved, f'{end} saved at version 22')
+            return doc['version'] == version and any(i.get('combine', {}).get('end') == end for i in doc['items'])
+        return wait(lambda: json.loads(path.read_text()), saved, f'{end} saved at version {version}')
 
 @contextmanager
 def opened(path, label):
@@ -159,7 +159,17 @@ with opened(vents, 'vents') as w:
     w.expect('Cut 1 is Blind at 10 mm. Change End or Depth on the right')
     w.field_is(1, 'Blind')
     w.field_is(2, '10')
+    w.expect('check_box "Reverse Direction" off')
     w.field(1, 'Through All')
+    w.volume('Cut 1', 6240)
+    w.toggle('Reverse Direction')
+    w.expect('6400 mm3')
+    w.expect('check_box "Reverse Direction" on')
+    w.expect('The cut removes no material')
+    w.frame('00-reversed-through-all')
+    w.press('Undo')
+    w.volume('Cut 1', 6240)
+    w.expect('check_box "Reverse Direction" off')
     for thickness in [2, 3, 10]:
         w.press('Wall stock')
         w.field(3, thickness)
@@ -191,10 +201,11 @@ with opened(vents, 'vents') as w:
     w.expect('The cut removes no material')
     w.press('Undo')
     w.volume('Cut 1', 3120*12)
-    w.save(vents, 'through_all')
+    w.save(vents, 'through_all', 28)
 with opened(vents, 'vents-reopened') as w:
     w.volume('Cut 1', 3120*12)
     w.field_is(1, 'Through All')
+    w.expect('check_box "Reverse Direction" off')
 
 def shell_inputs():
     return [

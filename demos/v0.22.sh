@@ -282,7 +282,7 @@ with opened(snapped) as w:
     w.frame('point-and-rim')
     w.finish()
     w.press('Seed hole');w.toggle('Suppressed')
-    w.press('Sketch 1 (failed)');w.expect('wall of Seed hole');w.expect('is gone')
+    w.press('Sketch 1 (failed)');w.expect('Seed hole wall');w.expect('is gone')
     w.expect('Cut 1 (waiting)');w.frame('missing-edge')
     w.press('Undo');w.volume('Cut 1',target)
     w.press('Redo');w.expect('Cut 1 (waiting)')

@@ -36,8 +36,25 @@ impl SurfaceName {
     pub fn recognizes_role(role: &str) -> bool {
         makepad_csg_graph::edges::Face::from_name(role).is_some()
             || matches!(role, "counterbore wall" | "counterbore floor" | "countersink cone" | "side" | "inner face" | "blend" | "corner" | "section" | "section cap" | "start cap" | "end cap")
+            || role.strip_prefix("instance ").is_some_and(|id| id.parse::<u32>().is_ok())
             || role.strip_prefix("imported face ").is_some_and(|id| id.parse::<u32>().is_ok_and(|n|n>0))
             || role.strip_prefix("outline ").is_some_and(|id| id.parse::<u64>().is_ok())
+    }
+
+    pub(crate) fn has_instance(&self) -> bool {
+        self.role.starts_with("instance ") || self.parents.iter().any(Self::has_instance)
+    }
+
+    pub(crate) fn without_instances(&self) -> Self {
+        let mut face = self.clone();
+        face.parents = self.parents.iter().filter(|p| !p.role.starts_with("instance "))
+            .map(Self::without_instances).collect();
+        face
+    }
+
+    pub(crate) fn add_instance(&mut self, item: u64, slot: u32) {
+        self.parents.push(Self { item,role:format!("instance {slot}"),curve:None,parents:vec![] });
+        self.parents.sort();
     }
 
     pub fn set_cap_outline(&mut self, outline: u64) {
@@ -101,6 +118,8 @@ impl PickName {
 pub struct NodeTag {
     pub item: u64,
     pub label: String,
+    // World up expressed in the root mesh frame, for face descriptions.
+    pub(crate) display_up: Option<[i32;3]>,
     /// Ordered source curves of a single sketch loop, with their document labels.
     pub curves: Vec<(u32, String)>,
     pub loops: Vec<Vec<(u32, String)>>,
@@ -115,9 +134,16 @@ pub struct NodeTag {
     prior_hole: Option<std::sync::Arc<([u64; 3], Option<PickName>)>>,
     // Linear parts of the rigid transforms that made a hole pattern's entries.
     copy_axes: Vec<[[u64; 3]; 3]>,
+    pub(crate) hole_instances: Vec<Vec<(u64,u32)>>,
 }
 
 impl NodeTag {
+    pub fn set_display_up(&mut self, up: crate::P3) {
+        // Keep equivalent rigid placements identical despite Euler round trips.
+        let direction = up.map(|v| (v*1e9).round() as i32);
+        self.display_up = Some(direction);
+    }
+
     pub fn prefer_hole_entry(&mut self, point: crate::P3, name: Option<PickName>) {
         self.prior_hole = Some(std::sync::Arc::new((point.map(f64::to_bits), name)));
     }
@@ -176,6 +202,7 @@ impl NodeTag {
         Self {
             item,
             label: label.into(),
+            display_up: None,
             curves: vec![],
             loops: vec![],
             outline_ids: vec![],
@@ -185,6 +212,7 @@ impl NodeTag {
             hits: None,
             prior_hole: None,
             copy_axes: vec![],
+            hole_instances: vec![],
         }
     }
 }
@@ -199,6 +227,24 @@ impl Solid {
 
     pub(crate) fn needs_pick_resolution(&self) -> bool {
         self.any_node(|s| matches!(s, Self::OnFace(_) | Self::DeferredRepeat { .. } | Self::ExtrudeUntil { .. }) || matches!(s, Self::Tagged { tag, .. } if tag.capture || tag.picks.iter().any(Option::is_some)))
+    }
+
+    /// Sub-builds used by commands can have rigid placement outside the document
+    /// tag. Express world up in the frame in which that sub-build returns faces.
+    pub(crate) fn display_up(&self) -> crate::P3 {
+        let mut solid = self;
+        let mut axes = IDENTITY;
+        while let Self::Placed { solid: child, rotation, .. } = solid {
+            axes = rotated(axes,*rotation);
+            solid = child;
+        }
+        if let Self::Tagged {tag,..} = solid {
+            if let Some(up) = tag.display_up {
+                let up = up.map(|n|f64::from(n)/1e9);
+                return axes.map(|row|crate::display::dot(row,up));
+            }
+        }
+        [0.,1.,0.]
     }
 
     pub(crate) fn has_origin(&self, face: &SurfaceName) -> bool {
