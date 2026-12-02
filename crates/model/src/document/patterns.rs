@@ -1,5 +1,5 @@
 use super::{transform_bounds, valid_angle, CombineMode, Document, Item, ItemId, Kind};
-use solid_engine::{placement_matrix, FacePick, PatternStep, Plane3, Solid, P3};
+use solid_engine::{PatternStep, PickName, Plane3, Repeat, RepeatOperation, Solid, P3};
 
 /// A positive axis in the feature's frame.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,6 +28,8 @@ pub enum PatternKind {
         spacing: f64,
         count: u32,
     },
+    /// The direction comes from the edge name on the item.
+    LinearEdge { spacing: f64, count: u32 },
     /// `count` bodies in all, starting with the source and rotating by `angle` degrees about
     /// the line through `center` along `axis`. A partial sweep includes both ends.
     /// A full circle omits the duplicate at 360°.
@@ -42,14 +44,14 @@ pub enum PatternKind {
 impl PatternKind {
     pub(super) fn name(self) -> &'static str {
         match self {
-            Self::Linear { .. } => "Linear Pattern",
+            Self::Linear { .. } | Self::LinearEdge { .. } => "Linear Pattern",
             Self::Circular { .. } => "Circular Pattern",
         }
     }
 
     pub fn count(self) -> u32 {
         match self {
-            Self::Linear { count, .. } | Self::Circular { count, .. } => count,
+            Self::Linear { count, .. } | Self::LinearEdge { count, .. } | Self::Circular { count, .. } => count,
         }
     }
 
@@ -58,7 +60,7 @@ impl PatternKind {
             return Some("count (must be from 2 to 200)");
         }
         match self {
-            Self::Linear { spacing, .. } if !spacing.is_finite() || spacing == 0. => {
+            Self::Linear { spacing, .. } | Self::LinearEdge { spacing, .. } if !spacing.is_finite() || spacing == 0. => {
                 Some("spacing (must be finite and nonzero)")
             }
             Self::Circular { angle, .. } if !valid_angle(angle) => {
@@ -78,6 +80,8 @@ impl PatternKind {
                 delta[axis.index()] = spacing;
                 PatternStep::Linear(delta)
             }
+            // Analytic bounds cannot query a named edge. `bounds` handles this case separately.
+            Self::LinearEdge { .. } => unreachable!("resolve the picked direction before making copies"),
             Self::Circular { axis, center, angle, count } => {
                 let mut degrees = [0.; 3];
                 degrees[axis.index()] = angle / f64::from(if angle == 360. { count } else { count - 1 });
@@ -87,12 +91,19 @@ impl PatternKind {
     }
 
     pub fn solid(self, source: Box<Solid>) -> Solid {
+        if matches!(self, Self::LinearEdge { .. }) {
+            return Solid::Invalid("This pattern requires its named input edge.".into());
+        }
         Solid::Pattern { solid: source, step: self.step(), count: self.count() }
     }
 
     pub(super) fn bounds(self, source: [P3; 2]) -> [P3; 2] {
-        let step = self.step();
         let last = self.count() - 1;
+        if let Self::LinearEdge { spacing, .. } = self {
+            let pad = spacing.abs() * f64::from(last);
+            return [source[0].map(|x| x - pad), source[1].map(|x| x + pad)];
+        }
+        let step = self.step();
         let mut bounds = source;
         let mut include = |i| {
             let (position, rotation) = step.placement(i);
@@ -161,83 +172,27 @@ impl Kind {
 
     /// Evaluate a pattern or mirror in its own frame, including its input placement.
     pub fn repeated_solid(&self, input: &Item, source: Solid) -> Option<Solid> {
-        if self.whole_body()? {
-            self.modified_solid(Box::new(input.place(source)))
-        } else {
-            let repeated = input.kind.repeatable().then(|| self.repeat_feature(input, source)).flatten();
-            Some(repeated.unwrap_or_else(|| Solid::Invalid(format!(
-                "{} cannot be repeated as a feature. Select a Hole, Cut or Union.", input.name
-            ))))
-        }
+        self.repeated_solid_on_edge(input, source, None)
     }
 
-    fn repeat_feature(&self, input: &Item, source: Solid) -> Option<Solid> {
-        if input.suppressed { return Some(input.place(source)); }
-        match source {
-            Solid::Tagged { solid, mut tag } => {
-                let repeated=self.repeat_feature(input,*solid)?;
-                if !tag.picks.is_empty() && matches!(repeated,Solid::Holes{..}) {
-                    let rotation=|r| placement_matrix([0.;3],r).map(|[x,y,z,_]|[x,y,z]);
-                    match *self {
-                        Self::Pattern {pattern,..} => tag.repeat_copy_axes(input.rotation, (0..pattern.count()).map(|i| rotation(pattern.step().placement(i).1))),
-                        Self::Mirror {plane,keep,..} => {
-                            let axis=match plane { Plane3::Yz=>0,Plane3::Xz=>1,Plane3::Xy=>2 };
-                            let same=rotation([0.;3]);
-                            let mut image=same;
-                            image[axis][axis]= -1.;
-                            tag.repeat_copy_axes(input.rotation, keep.then_some(same).into_iter().chain([image]));
-                        }
-                        _ => return None,
-                    }
-                }
-                Some(repeated.tagged(*tag))
+    pub fn repeated_solid_on_edge(&self, input: &Item, source: Solid, name: Option<PickName>) -> Option<Solid> {
+        let whole_body = self.whole_body()?;
+        if !whole_body && input.suppressed { return Some(input.place(source)); }
+        let operation = match *self {
+            Self::Pattern { pattern: PatternKind::LinearEdge { spacing, count }, .. } => {
+                let Some(name) = name else { return Some(Solid::Invalid("This pattern is missing its picked edge.".into())); };
+                RepeatOperation::AlongEdge { name: Box::new(name), spacing, count }
             }
-            Solid::Boolean { mode, a, tools } => Some(Solid::Boolean {
-                mode, a: Box::new(input.place(*a)),
-                tools: tools.into_iter().map(|tool| self.modified_solid(Box::new(input.place(tool))))
-                    .collect::<Option<_>>()?,
-            }),
-            Solid::Hole { solid, diameter, depth, at } => self.repeat_holes(input, *solid, diameter, depth, at, &[at]),
-            Solid::Holes { solid, diameter, depth, seed, picks } =>
-                self.repeat_holes(input, *solid, diameter, depth, seed, &picks),
-            // A suppressed seed or intermediate row passes the placed input through.
-            passthrough @ Solid::Placed { .. } if input.kind.whole_body() == Some(false) => Some(input.place(passthrough)),
-            error @ Solid::Invalid(_) => Some(error),
-            _ => None,
-        }
-    }
-    fn repeat_holes(&self, input: &Item, body: Solid, diameter: f64, depth: Option<f64>, seed: FacePick, entries: &[FacePick]) -> Option<Solid> {
-        let place = |p| placed_pick(p, input.position, input.rotation);
-        let mut picks = Vec::new();
-        match *self {
-            Self::Pattern { pattern, .. } => {
-                for i in 0..pattern.count() {
-                    let (p, r) = pattern.step().placement(i);
-                    picks.extend(entries.iter().map(|&at| placed_pick(place(at), p, r)));
-                }
-            }
-            Self::Mirror { plane, offset, keep, .. } => {
-                let axis = match plane { Plane3::Yz => 0, Plane3::Xz => 1, Plane3::Xy => 2 };
-                if keep { picks.extend(entries.iter().copied().map(place)); }
-                picks.extend(entries.iter().map(|&at| {
-                    let mut at = place(at);
-                    at.point[axis] = 2. * offset - at.point[axis];
-                    at.normal[axis] *= -1.;
-                    at
-                }));
-            }
+            Self::Pattern { pattern, .. } => RepeatOperation::Pattern { step: pattern.step(), count: pattern.count() },
+            Self::Mirror { plane, offset, keep, .. } => RepeatOperation::Mirror { plane, offset, keep },
             _ => return None,
-        }
-        Some(Solid::Holes { solid: Box::new(input.place(body)), diameter, depth, seed: place(seed), picks })
+        };
+        let repeat = Repeat { operation, position: input.position, rotation: input.rotation, whole_body };
+        let repeated = (whole_body || input.kind.repeatable()).then(|| repeat.solid(source)).flatten();
+        Some(repeated.unwrap_or_else(|| Solid::Invalid(format!(
+            "{} cannot be repeated as a feature. Select a Hole, Cut or Union.", input.name
+        ))))
     }
-
-}
-
-fn placed_pick(at: FacePick, position: P3, rotation: P3) -> FacePick {
-    let matrix = placement_matrix(position, rotation);
-    let turn = |v: P3| matrix.map(|r| r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
-    let point = turn(at.point);
-    FacePick { point: std::array::from_fn(|i| point[i] + position[i]), normal: turn(at.normal) }
 }
 
 impl Document {
@@ -337,6 +292,12 @@ impl Document {
 
     /// Patterns a root body along an axis in the document frame. One undo step.
     pub fn pattern(&mut self, body: ItemId, pattern: PatternKind) -> Option<ItemId> {
+        if matches!(pattern, PatternKind::LinearEdge { .. }) { return None; }
+        self.insert_pattern(body, pattern)
+    }
+
+    fn insert_pattern(&mut self, body: ItemId, pattern: PatternKind) -> Option<ItemId> {
+        if pattern.invalid_property().is_some() { return None; }
         self.check_copy_count(body, pattern.count(), true).ok()?;
         self.modify(
             body,
@@ -349,6 +310,16 @@ impl Document {
         )
     }
 
+    /// Add the edge-directed pattern and its topology name in one undo step.
+    pub fn pattern_on_edge(&mut self, body: ItemId, spacing: f64, count: u32, name: PickName) -> Option<ItemId> {
+        if name.faces.len() != 2 { return None; }
+        self.begin_group();
+        let id = self.insert_pattern(body, PatternKind::LinearEdge { spacing, count });
+        if let Some(id) = id { self.set_pick_names(id, vec![Some(name)]); }
+        self.end_group();
+        id
+    }
+
     pub fn set_whole_body(&mut self, id: ItemId, value: bool) -> bool {
         if !self.inputs_of(id).first().is_some_and(|i| i.kind.repeatable()) { return false; }
         self.change(id, |item| match &mut item.kind {
@@ -359,10 +330,17 @@ impl Document {
 
     /// Edits the pattern parameters, preserving the source. One undo step.
     pub fn set_pattern(&mut self, id: ItemId, pattern: PatternKind) -> bool {
+        if matches!(pattern, PatternKind::LinearEdge { .. }) && !self.item(id).is_some_and(|item|
+            matches!(item.kind, Kind::Pattern { pattern: PatternKind::LinearEdge { .. }, .. })
+                && item.pick_names.first().and_then(Option::as_ref).is_some()
+        ) {
+            return false;
+        }
         pattern.invalid_property().is_none() && self.check_copy_count(id, pattern.count(), false).is_ok()
             && self.change(id, |item| {
                 if let Kind::Pattern { pattern: old, .. } = &mut item.kind {
                     *old = pattern;
+                    if !matches!(pattern, PatternKind::LinearEdge { .. }) { item.pick_names.clear(); }
                 }
             })
     }

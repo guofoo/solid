@@ -13,6 +13,8 @@ mod dimensions;
 mod disk;
 mod export;
 mod features;
+mod field_number;
+use field_number::{Quantity, read_value};
 mod finish;
 use finish::Finish;
 mod inspect_view;
@@ -834,12 +836,6 @@ fn show_number(v: f64) -> String {
     text
 }
 
-/// A number as typed into a field. A comma is taken as the decimal point.
-fn read_number(text: &str) -> Option<f64> {
-    let v: f64 = text.trim().replace(',', ".").parse().ok()?;
-    v.is_finite().then_some(v)
-}
-
 fn launch_path(mut args: impl Iterator<Item = std::ffi::OsString>) -> Option<PathBuf> {
     args.find(|arg| !arg.as_encoded_bytes().starts_with(b"--")).map(PathBuf::from)
 }
@@ -887,13 +883,24 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             return finish::edit_size(doc, id, index, text);
         }
     }
-    let Some(value) = read_number(text) else {
-        let message = format!("\"{text}\" is not a number");
-        return if matches!(field, Field::Dimension(_) | Field::Point(..)) {
-            dimensions::with_state(doc, id, message)
-        } else {
-            message
-        };
+    let quantity = match (field, &item.kind) {
+        (Field::Rotation(_), _) | (Field::Size(0), solid_model::Kind::Revolve { .. })
+        | (Field::Size(1), solid_model::Kind::Extrude { .. }) => Quantity::Angle,
+        (Field::Dimension(k), _) if features::sketch(doc, id).is_some_and(|sketch| {
+            matches!(dimensions::lookup(&sketch.constraints, k), Some(solid_engine::Constraint::Angle(..)))
+        }) => Quantity::Angle,
+        _ => Quantity::Length,
+    };
+    let value = match read_value(text, quantity) {
+        Ok(value) => value,
+        Err(error) => {
+            let message = error.message(text);
+            return if matches!(field, Field::Dimension(_) | Field::Point(..)) {
+                dimensions::with_state(doc, id, message)
+            } else {
+                message
+            };
+        }
     };
     match field {
         Field::Point(p, axis) => {
@@ -3428,16 +3435,6 @@ mod tests {
         assert_eq!(show_number(-0.0001), "0");
         assert_eq!(show_number(1.0004), "1");
         assert_eq!(show_number(-3.25), "-3.25");
-    }
-
-    #[test]
-    fn typed_numbers_take_a_comma_or_a_point_and_refuse_the_rest() {
-        assert_eq!(read_number(" 12.5 "), Some(12.5));
-        assert_eq!(read_number("12,5"), Some(12.5));
-        assert_eq!(read_number("-3"), Some(-3.0));
-        assert_eq!(read_number("abc"), None);
-        assert_eq!(read_number(""), None);
-        assert_eq!(read_number("inf"), None);
     }
 
     #[test]
