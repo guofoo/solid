@@ -1058,3 +1058,16 @@ fn a_single_flat_rib_slope_keeps_both_collinear_sketch_lines_as_its_generators()
         assert_eq!(lines, curves);
     }
 }
+
+#[test]
+fn fixed_dimension_features_place_a_new_shape_before_the_display_worker_finishes() {
+    let mut doc = Document::from_json(include_str!("../../../samples/flange.solid")).unwrap();
+    let root = doc.roots()[0].id;
+    let added = doc.add_with_meshes(ShapeKind::Box, |_, id| Err(id));
+    assert!(added.is_ok(), "Add unnecessarily waited for the display of root {root}");
+    let added = added.unwrap();
+    let mut engine = MeshEngine::new();
+    let stock = engine.build(&doc.tagged_solid_of(root).unwrap()).unwrap();
+    let item = doc.item(added).unwrap();
+    assert!(item.position[0] - 20. >= stock.exact_bounds.unwrap()[1][0] + 20. - 1e-8);
+}

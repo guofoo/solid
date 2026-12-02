@@ -9,8 +9,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   flat face of the stock. A curved entry shows an approximate result and
   explains why, for simple holes, tap drills, counterbores and countersinks.
 - Adding a box beside a rotated rib could put it inside the gusset. New
-  shapes now use the built bounds of ribs, patterns, mirrors and unions,
-  including when another feature owns them.
+  shapes now clear the built extent of the rib, including after a pattern,
+  mirror or union. Parts whose dimensions already give their bounds still
+  allow Add as soon as the file opens.
 - A rib could bridge a notch between the middle of the wall and its end.
   Rib now checks the entire strip of contact with the stock. An opening
   under the strip is reported, even if only a circular rim clips its edge.

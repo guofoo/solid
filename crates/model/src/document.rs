@@ -744,8 +744,13 @@ impl Document {
     ) -> Result<ItemId, E> {
         let mut measured: HashSet<_> = self.items.iter().filter(|item|
             item.plane_link.is_some() || item.sketch().is_some_and(|s| s.attachment.is_some())
-                || matches!(item.kind, Kind::Rib { .. } | Kind::Pattern { .. } | Kind::Mirror { .. }
-                    | Kind::Combine { mode: CombineMode::Union, .. })
+                || match item.kind {
+                    Kind::Rib { .. } => true,
+                    Kind::Pattern { pattern, .. } => pattern.uses_pick(),
+                    Kind::Mirror { .. } => !item.pick_names.is_empty(),
+                    Kind::Combine { mode: CombineMode::Union, end, .. } => end != ExtrusionEnd::Blind,
+                    _ => false,
+                }
         ).map(|item| item.id).collect();
         if !measured.is_empty() {
             let mut pending: Vec<_> = measured.iter().copied().collect();
