@@ -291,7 +291,7 @@ shift_click_row() {
 }
 
 heading() {
-    rc ui find q='role=static_text text~=Position' | sed -n 's/^#[0-9a-f]* static_text "\([^"]*\)".*/\1/p' | head -n 1
+    rc ui find q='role=static_text text~=position' | sed -n 's/^#[0-9a-f]* static_text "\([^"]*\)".*/\1/p' | head -n 1
 }
 
 frame() {
@@ -365,7 +365,7 @@ step "3 plate first, then the cylinders, Cut: Cut 1 with its five inputs under i
 
 CHECK="4 change a hole's radius"
 press "Cylinder 2"
-expect "the position heading" "Position in Cut 1 (mm)" heading
+expect "the position heading" "Cylinder 2 position in Cut 1 (mm)" heading
 expect_field 1 radius 3
 enter_field 1 4
 expect_status "Radius 4 mm"
@@ -373,7 +373,7 @@ expect_field 1 radius 4
 press "Cut 1"
 expect_volume "$V_ONE4"
 frame radius
-step "4 Cylinder 2 (\"Position in Cut 1\") to radius 4: Cut 1 now about $(measured_volume) mm3 (exact $V_ONE4)"
+step "4 Cylinder 2 (\"Cylinder 2 position in Cut 1\") to radius 4: Cut 1 now about $(measured_volume) mm3 (exact $V_ONE4)"
 
 CHECK="5 undo and redo"
 press Undo

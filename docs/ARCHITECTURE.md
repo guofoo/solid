@@ -33,7 +33,13 @@ solids (box, cylinder, extrude, cut, fillet, shell, ...)
 
 This is the one decision that keeps the kernel replaceable.
 
-**Preview and exact evaluation.** The scene and nested-property workers each publish the original mesh first. The UI takes the preview before refinement can begin; a preview that failed is not shown, and a body that has a named exact mesh can keep it until the new exact body arrives. A background-priority worker waits for the pointer to be released and for 200 ms of quiet, then translates each current recipe to Makepad’s B-rep graph. Its kernel thread reserves a 1 GiB stack. The exact body supplies face membership, sharp edges, bounds and mass properties. Untrimmed balls, round bars, pointed cones and tori use a regular display grid. The UI swaps current revisions only, rebinding local point and normal picks to the new mesh. Unsupported geometry, a panic, or a recipe that runs out of time (it is tried with 5, then 10, then 15 seconds of CPU allowance) leaves the preview in place. Only a refusal by both engines is shown. `Mesh::exact` identifies the result. `SOLID_ENGINE=mesh` disables refinement. `SOLID_ENGINE_TRACE=1` logs the backend, triangle count, volume and build time. CLI STL export waits for the final evaluation. Interactive export snapshots the displayed body and reports when it used a preview.
+**Preview and exact evaluation.** The scene and nested-property workers each publish the original mesh first. The UI takes the preview before refinement can begin; a preview that failed is not shown, and a body that has a named exact mesh can keep it until the new exact body arrives. A background-priority worker waits for the pointer to be released and for 200 ms of quiet, then translates each current recipe to Makepad’s B-rep graph. Its kernel thread reserves a 1 GiB stack. The exact body supplies face membership, sharp edges, bounds and mass properties. Untrimmed balls, round bars, pointed cones and tori use a regular display grid. The UI swaps current revisions only, rebinding local point and normal picks to the new mesh. Unsupported geometry, a panic, or a recipe that runs out of time (it is tried with 5, then 10, then 15 seconds of CPU allowance) leaves the preview in place. Only a refusal by both engines is shown. `Mesh::exact` identifies the result. `SOLID_ENGINE=mesh` disables refinement. `SOLID_ENGINE_TRACE=1` logs the backend, triangle count, volume and build time. CLI STL export waits for the final evaluation. Interactive STL export snapshots the displayed body and reports when it used a preview.
+
+**STEP export.** A worker hands each visible root's tagged recipe and placement to
+`solid_engine::StepFile`. The exact worker reads a private copy of the same accepted
+B-rep and writes AP214 shared edges, trimmed faces and material shells in millimetres.
+Only complete roots enter the file. The window and CLI share Save's atomic publisher.
+The independent Part 21 reader and face integration live in `crates/engine/tests/step_readback/`.
 
 **Vendored source.** `vendor/csg_brep` and `vendor/csg_brep_model` contain the kernel and modeling facade restored from Makepad revision `2b8b9e267` by the N-035 trial. The kernel carries its LICENSE, NOTICE and ATTRIBUTION.md. The first vendor commit preserves the trial’s facade compatibility repair. Only the engine depends on the facade. Both crates are excluded from workspace membership. Run their suites explicitly from the repository root with `CARGO_BUILD_JOBS=5 cargo test --release --offline -p makepad-csg-brep -p makepad-csg-brep-model -- --test-threads=1`.
 
@@ -53,8 +59,9 @@ Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
   solid, so editing any input rebuilds everything above it. That is the history mechanism.
 - When a root build fails, a worker runs `Document::build_history` in dependency order.
   Each row gets its own result. Failed operations with surviving stock are omitted from the
-  recipes above them. The scene, properties and STL use that evaluation. Results belong to
-  the build revision and never enter the document.
+  recipes above them. The scene, properties and STL use that evaluation. STEP builds the
+  surviving recipe when the body is exact. Results belong to the build revision and never
+  enter the document.
 - Rollback holds the ID of the feature above the insertion point in app state. Repair and
   rollback display an inner body's mesh with its ancestors' transforms. Commands take that
   body's ID. `Document::wrap_body` replaces it in its parent's input slot in one undo step.
@@ -94,8 +101,11 @@ only along its normal (N-044); the panel's `X` and `Y` are read from the middle 
 The preview reuses resolved points for an unchanged input recipe. The replacement worker
 rebinds selected and hovered parts by a unique name, or by the local hit for point picks.
 Only explicit document edits persist names. Geometry caches, kernel keys and per-build
-face and edge numbers stay out of the file. An edge-directed repeat is lowered after the engine
-resolves the named straight edge on its seed. The file holds the name, spacing and count.
+face and edge numbers stay out of the file. The engine lowers a picked repeat after resolving
+its name on the seed to a straight edge, flat plane or cylindrical axis. The exact mesh also
+exposes line segments and circular or cylindrical axes to Measure, which computes the shortest
+distances in model coordinates. Density is an item property, and mass is density times the
+current measured volume. Density uses version 18 on disk when the value differs from 1.
 
 ## Sketches (v0.3, reworked in v0.5 and v0.17)
 

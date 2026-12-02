@@ -49,6 +49,22 @@ impl BodyMeasures {
 }
 
 impl State {
+    pub(super) fn body_mass(&self, item: &Item) -> Option<String> {
+        if !item.is_body() || self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) { return None; }
+        let (volume, exact) = match self.bodies.get(&item.id) {
+            Some(body) if body.current => (body.mesh.volume, body.mesh.exact),
+            Some(_) => return None,
+            None => {
+                let measures = self.nested_measures.get(&item.id)?;
+                (measures.volume, measures.exact)
+            }
+        };
+        let grams = (volume / 1000.) * item.density;
+        if !grams.is_finite() { return Some("Mass is outside the display range".into()); }
+        let (value, unit) = if grams > 1000. { (grams / 1000., "kg") } else { (grams, "g") };
+        Some(format!("Mass {}{} {unit}", if exact { "" } else { "about " }, show_number(value)))
+    }
+
     pub(super) fn mass_note(&self, item: &Item) -> Option<String> {
         if self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) {
             return None;
@@ -359,4 +375,20 @@ fn a_build_status_or_long_mass_readout_cannot_move_the_position_field() {
     app.refresh_measure(&mut cx);
     assert_eq!(position(&mut cx), building);
     assert_eq!(app.ui.label(&cx, ids!(build_state)).text(), reason);
+}
+
+#[cfg(test)]
+#[test]
+fn measured_volume_and_density_give_grams_and_then_kilograms() {
+    use crate::*;
+    use solid_engine::Engine;
+    let mut s = State::default();
+    let id = s.doc.add(ShapeKind::Box);
+    let mesh = MeshEngine::new().build(&s.doc.solid_of(id).unwrap());
+    s.accept_body(id, mesh);
+    assert_eq!(s.body_mass(s.doc.item(id).unwrap()).as_deref(), Some("Mass 24 g"));
+    apply_field(&mut s.doc, id, Field::Density, "7.85");
+    assert_eq!(s.body_mass(s.doc.item(id).unwrap()).as_deref(), Some("Mass 188.4 g"));
+    s.doc.set_density(id, 50.);
+    assert_eq!(s.body_mass(s.doc.item(id).unwrap()).as_deref(), Some("Mass 1.2 kg"));
 }

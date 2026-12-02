@@ -1,6 +1,9 @@
-//! STL export takes a snapshot of visible root meshes and their document placements.
+//! STL uses visible root meshes. STEP builds their exact recipes. Both publish through Save.
+
+mod step;
 
 use super::State;
+use step::encode_step;
 use makepad_widgets::makepad_platform::thread::SignalToUI;
 use solid_engine::{Engine, Mesh, MeshEngine};
 use solid_model::{Document, Item, WriteMode};
@@ -18,7 +21,15 @@ struct Export {
     omitted: Vec<String>,
 }
 
-pub(super) struct Stl {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Format { Stl, Step }
+impl Format {
+    pub(super) fn extension(self) -> &'static str { match self { Self::Stl=>"stl", Self::Step=>"step" } }
+    pub(super) fn label(self) -> &'static str { match self { Self::Stl=>"STL", Self::Step=>"STEP" } }
+}
+
+pub(super) struct EncodedExport {
+    pub(super) format: Format,
     bytes: Vec<u8>,
     pub(super) bodies: usize,
     triangles: u32,
@@ -28,8 +39,9 @@ pub(super) struct Stl {
 }
 
 pub(super) struct PendingExport {
+    format: Format,
     revision: u64,
-    receive: Receiver<Result<Stl, String>>,
+    receive: Receiver<Result<EncodedExport, String>>,
 }
 
 impl Export {
@@ -51,7 +63,7 @@ impl Export {
         Ok(Self { bodies, preview: false, fallback, omitted: Vec::new() })
     }
 
-    fn encode(self) -> Result<Stl, String> {
+    fn encode(self) -> Result<EncodedExport, String> {
         let meshes: Vec<_> = self
             .bodies
             .iter()
@@ -61,7 +73,8 @@ impl Export {
         solid_engine::write_stl(&meshes, &mut bytes).map_err(|e| e.to_string())?;
         // The writer drops degenerate facets. Read the count it actually emitted.
         let triangles = u32::from_le_bytes(bytes[80..84].try_into().unwrap());
-        Ok(Stl {
+        Ok(EncodedExport {
+            format: Format::Stl,
             bytes,
             preview: self.preview,
             fallback: self.fallback,
@@ -71,7 +84,7 @@ impl Export {
         })
     }
 
-    fn encode_in_background(self) -> Result<Receiver<Result<Stl, String>>, String> {
+    fn encode_in_background(self) -> Result<Receiver<Result<EncodedExport, String>>, String> {
         let (send, receive) = std::sync::mpsc::channel();
         std::thread::Builder::new()
             .name("solid-stl".into())
@@ -84,7 +97,7 @@ impl Export {
     }
 }
 
-impl Stl {
+impl EncodedExport {
     pub(super) fn body_count(&self) -> String {
         format!("{} {}{}", self.bodies, if self.bodies == 1 { "body" } else { "bodies" }, if self.preview { " (using preview geometry)" } else { "" })
     }
@@ -96,29 +109,43 @@ impl Stl {
         format!("{count}, mesh fallback for {} (these surfaces may be coarser than 0.05 mm)", self.fallback.join(", "))
     }
 
+    pub(super) fn success(&self, path: &Path) -> String {
+        if self.format == Format::Stl { return format!("Exported {} to {}", self.source_description(), path.display()); }
+        let mut message = format!("Exported {} to {}", self.body_count(), path.display());
+        if !self.omitted.is_empty() { message.push_str(&format!(", without {} (failed)", self.omitted.join(", "))); }
+        if !self.fallback.is_empty() { message.push_str(&format!(". Left out {}",self.fallback.join("; "))); }
+        message
+    }
+
     pub(super) fn write(&self, path: &Path, document: Option<&Path>, mode: WriteMode) -> Result<(), String> {
-        mode.write_output(path, &self.bytes, |target| check_destination(target, document))
+        mode.write_output(path, &self.bytes, |target| check_output(target, document, self.format))
     }
 }
 
 pub(super) fn check_destination(output: &Path, document: Option<&Path>) -> Result<(), String> {
+    check_output(output,document,Format::Stl)
+}
+
+pub(super) fn check_output(output:&Path, document: Option<&Path>, format:Format) -> Result<(),String> {
+    let label=format.label();
     let solid_name = |p: &Path| p.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("solid"));
     if let Some(source) = document {
         if source == output || source.canonicalize().ok().zip(output.canonicalize().ok()).is_some_and(|(a, b)| a == b) {
-            return Err("The STL output is the open document. Choose another file.".into());
+            return Err(format!("The {label} output is the open document. Choose another file."));
         }
         #[cfg(unix)]
         if let (Ok(a), Ok(b)) = (source.metadata(), output.metadata()) {
             use std::os::unix::fs::MetadataExt;
             if (a.dev(), a.ino()) == (b.dev(), b.ino()) {
-                return Err("The STL output is the open document. Choose another file.".into());
+                return Err(format!("The {label} output is the open document. Choose another file."));
             }
         }
     }
     if solid_name(output) || output.canonicalize().is_ok_and(|p| solid_name(&p))
         || (output.is_file() && Document::has_file_signature(output)
             .map_err(|e| format!("Could not check {}: {e}", output.display()))?) {
-        return Err("Choose an STL output file. A .solid document cannot be replaced by an export.".into());
+        let article = if format == Format::Stl { "an" } else { "a" };
+        return Err(format!("Choose {article} {label} output file. A .solid document cannot be replaced by an export."));
     }
     Ok(())
 }
@@ -132,31 +159,42 @@ impl State {
             .then_some("Select the whole part before exporting from a repair view")
     }
 
+    #[cfg(test)]
     pub(super) fn prepare_stl(&mut self) -> Result<(), String> {
+        self.prepare_export(Format::Stl)
+    }
+
+    pub(super) fn prepare_export(&mut self, format: Format) -> Result<(),String> {
         if let Some(reason) = self.export_view_refusal() { return Err(reason.into()); }
-        if self.preparing_stl.is_none() {
-            let receive = self.export_snapshot()?.encode_in_background()?;
+        if let Some(pending) = &self.preparing_stl {
+            if pending.format != format { return Err(format!("Preparing {}",pending.format.label())); }
+        } else {
+            let receive = match format {
+                Format::Stl => self.export_snapshot()?.encode_in_background()?,
+                Format::Step => self.prepare_step()?,
+            };
             self.preparing_stl = Some(PendingExport {
-                revision: self.doc.revision(),
+                revision: self.doc.revision(), format,
                 receive,
             });
         }
         Ok(())
     }
 
-    pub(super) fn prepared_stl(&mut self) -> Option<Result<Stl, String>> {
+    pub(super) fn prepared_stl(&mut self) -> Option<Result<EncodedExport, String>> {
         let pending = self.preparing_stl.as_ref()?;
         let result = match pending.receive.try_recv() {
             Ok(result) => result,
             Err(TryRecvError::Empty) => return None,
-            Err(TryRecvError::Disconnected) => Err("STL export stopped before it finished".into()),
+            Err(TryRecvError::Disconnected) => Err(format!("{} export stopped before it finished",pending.format.label())),
         };
+        let format = pending.format;
         let revision = pending.revision;
         self.preparing_stl = None;
         if let Some(reason) = self.export_view_refusal() { return Some(Err(reason.into())); }
         if revision != self.doc.revision() {
             // The window stayed interactive while encoding. Present the current model to the picker.
-            return self.prepare_stl().err().map(Err);
+            return self.prepare_export(format).err().map(Err);
         }
         Some(result)
     }
@@ -181,19 +219,22 @@ impl State {
     }
 }
 
-fn arguments(mut args: impl Iterator<Item = OsString>) -> Option<Result<(PathBuf, PathBuf), String>> {
-    if args.next()?.as_os_str() != "--export-stl" {
-        return None;
-    }
+fn arguments(mut args: impl Iterator<Item=OsString>) -> Option<Result<(Format, PathBuf, PathBuf), String>> {
+    let format = match args.next()?.to_str()? {
+        "--export-stl" => Format::Stl,
+        "--export-step" => Format::Step,
+        _ => return None,
+    };
+    let ext = format.extension();
     Some(match (args.next(), args.next(), args.next()) {
-        (Some(output), Some(document), None) => Ok((output.into(), document.into())),
-        _ => Err("Usage: solid --export-stl <out.stl> <document.solid>".into()),
+        (Some(output), Some(document), None) => Ok((format, output.into(), document.into())),
+        _ => Err(format!("Usage: solid --export-{ext} <out.{ext}> <document.solid>")),
     })
 }
 
-pub(super) fn suggested_name(path: Option<&Path>) -> String {
+pub(super) fn suggested_name(path: Option<&Path>, format: Format) -> String {
     let name = path.and_then(Path::file_name).unwrap_or_else(|| "Untitled".as_ref());
-    Path::new(name).with_extension("stl").to_string_lossy().into_owned()
+    Path::new(name).with_extension(format.extension()).to_string_lossy().into_owned()
 }
 
 fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String> {
@@ -223,10 +264,19 @@ fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String>
 }
 
 pub(super) fn command_line() -> Option<i32> {
-    let result = arguments(std::env::args_os().skip(1))?.and_then(|paths| {
+    let args = arguments(std::env::args_os().skip(1))?;
+    let result = args.and_then(|(format,output,document)| {
         std::thread::Builder::new().stack_size(32 * 1024 * 1024)
-            .spawn(move || export_file(paths)).map_err(|e| e.to_string())?
-            .join().map_err(|_| "STL export stopped before it finished".to_owned())?
+            .spawn(move || match format {
+                Format::Stl => export_file((output,document)),
+                Format::Step => {
+                    check_output(&output,Some(&document),format)?;
+                    let encoded = encode_step(&Document::open(&document)?, &Default::default())?;
+                    encoded.write(&output,Some(&document),WriteMode::Replace)?;
+                    Ok(encoded.success(&output))
+                }
+            }).map_err(|e| e.to_string())?
+            .join().map_err(|_| format!("{} export stopped before it finished", format.label()))?
     });
     Some(match result {
         Ok(message) => {
@@ -396,7 +446,7 @@ mod tests {
         }
         assert_eq!(
             parse("--export-stl hole.stl plate.solid"),
-            Some(Ok(("hole.stl".into(), "plate.solid".into())))
+            Some(Ok((Format::Stl,"hole.stl".into(), "plate.solid".into())))
         );
         for args in [
             "--export-stl",
@@ -405,9 +455,15 @@ mod tests {
         ] {
             assert!(parse(args).unwrap().is_err(), "{args}");
         }
-        assert_eq!(suggested_name(None), "Untitled.stl");
+        assert_eq!(parse("--export-step out.step in.solid"),
+            Some(Ok((Format::Step, "out.step".into(), "in.solid".into()))));
+        for args in ["--export-step", "--export-step out.step", "--export-step out.step in.solid extra"] {
+            assert!(parse(args).unwrap().is_err());
+        }
+        assert_eq!(suggested_name(Some(Path::new("a.b.solid")),Format::Step),"a.b.step");
+        assert_eq!(suggested_name(None,Format::Stl), "Untitled.stl");
         assert_eq!(
-            suggested_name(Some(Path::new("parts/plate.rev2.solid"))),
+            suggested_name(Some(Path::new("parts/plate.rev2.solid")),Format::Stl),
             "plate.rev2.stl"
         );
     }
@@ -505,7 +561,7 @@ fn an_export_worker_error_preserves_a_discard_warning_through_status_hover_and_t
     let quit = Command::Discard(Discard::Quit);
     assert!(!app.command(&mut cx, quit));
     let (send, receive) = std::sync::mpsc::channel();
-    app.s.preparing_stl = Some(PendingExport { revision: app.s.doc.revision(), receive });
+    app.s.preparing_stl = Some(PendingExport { revision: app.s.doc.revision(), receive, format: Format::Stl });
     send.send(Err("encoding failed".into())).unwrap();
     app.show_export_dialog_when_ready(&mut cx);
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "encoding failed");

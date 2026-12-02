@@ -132,12 +132,11 @@ fn a_rolled_back_export_refuses_before_preparation_and_when_an_older_export_is_r
         assert!(std::time::Instant::now() < deadline);
         std::thread::yield_now();
     }
-    app.command(&mut cx, Command::ExportStl);
-    assert_eq!(
-        app.ui.label(&cx, ids!(status)).text(),
-        "Roll forward before exporting"
-    );
-    assert!(app.s.asked.is_none() && app.s.preparing_stl.is_none());
+    for command in [Command::ExportStl, Command::ExportStep] {
+        app.command(&mut cx, command);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Roll forward before exporting");
+        assert!(app.s.asked.is_none() && app.s.preparing_stl.is_none());
+    }
 }
 
 #[test]

@@ -867,7 +867,7 @@ fn reopening_an_edited_failed_row_restores_its_seed_and_keeps_the_failure() {
 }
 
 #[test]
-fn mirror_repeats_every_hole_of_a_row_on_a_straddling_plate_and_copies_a_half_part() {
+fn mirror_repeats_every_hole_of_a_selected_row_even_when_its_plate_sits_to_one_side() {
     use solid_engine::FacePick;
     for x in [0., 50.] {
         let mut s = State::default();
@@ -876,10 +876,20 @@ fn mirror_repeats_every_hole_of_a_row_on_a_straddling_plate_and_copies_a_half_pa
         let row = s.doc.pattern(hole, PatternKind::Linear { axis: Axis::Z, spacing: 4., count: 2 }).unwrap();
         s.doc.set_position(row, [x, 0., 0.]);
         s.selection = vec![row];
-        let (mirror, message) = create(&mut s, PatternTool::Mirror);
-        assert_eq!(s.doc.item(mirror).unwrap().kind.whole_body(), Some(x != 0.), "{message}");
+        let (mirror, message) = if x != 0. {
+            let mut engine = MeshEngine::new();
+            let job = s.pattern_job(PatternTool::Mirror).unwrap();
+            let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job)) else { panic!() };
+            let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next)) else { panic!() };
+            assert!(message.contains("Tick Whole body"), "{message}");
+            (s.selection[0], message)
+        } else { create(&mut s, PatternTool::Mirror) };
+        assert_eq!(s.doc.item(mirror).unwrap().kind.whole_body(), Some(false), "{message}");
         assert!(message.contains("Whole body"), "{message}");
-        if x == 0. {
+        if x != 0. {
+            assert!(s.doc.set_whole_body(mirror, true));
+            assert!(MeshEngine::new().build(&s.doc.solid_of(mirror).unwrap()).is_ok());
+        } else {
             let Some(Solid::Holes { picks, .. }) = s.doc.solid_of(mirror) else { panic!("lost the row's bores") };
             assert_eq!(picks.len(), 4);
             for x in [-9., 9.] { for z in [3., 7.] {
@@ -918,7 +928,11 @@ fn mirrored_and_linear_feature_copies_that_miss_the_stock_or_add_nothing_say_so(
         let seed = s.doc.combine(mode, &[plate, cutter]).unwrap();
         s.selection = vec![seed];
         let (row, message) = create(&mut s, tool);
-        assert_eq!(s.doc.item(row).unwrap().kind.whole_body(), Some(false));
+        assert_eq!(s.doc.item(row).unwrap().kind.whole_body(), Some(mode == CombineMode::Union));
+        if mode == CombineMode::Union {
+            assert!(message.contains("Copied the whole body"));
+            continue;
+        }
         let verb = if mode == CombineMode::Cut { "remove" } else { "add" };
         assert!(message.contains(&format!("copies {verb} no additional material")), "{message}");
         assert!(!message.contains("repeated"), "{message}");
@@ -964,7 +978,7 @@ fn a_circular_hole_notice_follows_the_resolved_bores_in_both_directions() {
 }
 
 #[test]
-fn a_drilled_plate_touching_the_mirror_plane_stays_on_one_side_after_quarter_turns() {
+fn a_hole_starts_as_a_feature_after_quarter_turns_and_on_either_side_of_the_plane() {
     let mut doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/mirror-touch.solid")).unwrap();
     let hole = doc.roots()[0].id;
     let mut engine = MeshEngine::new();
@@ -978,7 +992,7 @@ fn a_drilled_plate_touching_the_mirror_plane_stays_on_one_side_after_quarter_tur
             doc.set_position(hole, position);
             let mesh = engine.build(&Solid::Placed { solid: Box::new(doc.solid_of(hole).unwrap()), position, rotation }).unwrap();
             let choice = Creation::from_source(PatternTool::Mirror, doc.item(hole).unwrap(), &mesh);
-            assert_eq!(matches!(choice, Creation::Mirror { whole_body: true }), overlap == 0.,
+            assert!(matches!(choice, Creation::Mirror { whole_body: false }),
                 "axis {axis}, angle {degrees}, side {side}, overlap {overlap}, X bounds {}..{}", mesh.min[0], mesh.max[0]);
         }
     }
@@ -1082,5 +1096,87 @@ fn all_three_repetitions_insert_below_the_anchor_and_keep_their_world_axes() {
         }
         assert!(s.doc.undo());
         assert_eq!(s.doc.items(), before);
+    }
+}
+
+#[test]
+fn picked_mirrors_and_circular_axes_use_the_recovered_body_visible_at_rollback() {
+    for tool in [PatternTool::Mirror, PatternTool::Circular] {
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        s.doc.set_position(stock, [0.; 3]);
+        let finish = s.doc.fillet(stock, 2., vec![[20., 0., 15.]]).unwrap();
+        let upper = s
+            .doc
+            .hole(
+                finish,
+                3.,
+                None,
+                solid_engine::FacePick {
+                    point: [0., 10., 0.],
+                    normal: [0., 1., 0.],
+                },
+            )
+            .unwrap();
+        s.doc.set_fillet(finish, 800.);
+        s.selection = vec![upper];
+        s.roll_back();
+        let mut engine = MeshEngine::new();
+        let history = s.doc.build_history(finish, &mut engine, &|| false).unwrap();
+        let stock_mesh = history.rows[&finish].mesh.clone().unwrap();
+        s.install_history(crate::history::EvaluatedPart {
+            root: finish,
+            revision: 0,
+            document: s.doc.revision(),
+            history,
+            view: Some(Arc::new(crate::view_mesh(&stock_mesh))),
+        });
+        let (point, normal, part) = if matches!(tool, PatternTool::Mirror) {
+            let p = [20., 0., 0.];
+            let n = [1., 0., 0.];
+            (p, n, Part::Face(stock_mesh.face_at(p, n).unwrap()))
+        } else {
+            let p = [20., 0., 15.];
+            (p, [0.; 3], Part::Edge(stock_mesh.edge_at(p).unwrap()))
+        };
+        s.pick_part(
+            Some(crate::PickedPart {
+                body: finish,
+                point,
+                normal,
+                part,
+            }),
+            false,
+        );
+        assert!(s.start_pattern(tool).starts_with("Building"));
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
+        let message = loop {
+            assert!(std::time::Instant::now() < deadline);
+            if let Some(reply) = s.modifier_worker.as_ref().unwrap().poll() {
+                if let Some(message) = s.modifier_reply(reply) {
+                    break message;
+                }
+            }
+            std::thread::yield_now();
+        };
+        let wrap = s.rollback_body().unwrap();
+        assert_ne!(wrap, finish, "{message}");
+        assert_eq!(s.doc.inputs_of(wrap)[0].id, finish);
+        assert!(s.doc.item(wrap).unwrap().pick_names[0].is_some());
+        s.roll_forward();
+        let result = s.doc.build_history(upper, &mut engine, &|| false).unwrap();
+        assert!(result.omitted.contains(&finish));
+        assert!(result.rows[&wrap].reason.is_none());
+        let volume = result.rows[&wrap].mesh.as_ref().unwrap().volume;
+        assert!(s.doc.set_suppressed(finish, true));
+        assert!(
+            (volume
+                - engine
+                    .build(&s.doc.tagged_solid_of(wrap).unwrap())
+                    .unwrap()
+                    .volume)
+                .abs()
+                < 1e-6
+        );
     }
 }

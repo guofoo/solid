@@ -77,6 +77,7 @@ impl Document {
             position: if take_placement { input.position } else { [0.; 3] },
             rotation: if take_placement { input.rotation } else { [0.; 3] },
             color: input.color,
+            density: input.density,
             visible: input.visible,
             pick_names: vec![], suppressed: false,
         };
