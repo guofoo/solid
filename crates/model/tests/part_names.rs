@@ -66,3 +66,13 @@ fn duplicating_a_named_part_gives_its_copy_an_independent_heading() {
     doc.rename_part(copy, "Cover");
     assert_eq!(doc.part_name(round).as_deref(), Some("Mount"));
 }
+
+#[test]
+fn an_older_files_body_order_assigns_its_headings_even_when_the_ids_are_unordered() {
+    let mut doc = Document::new();
+    let first = doc.add(ShapeKind::Cylinder);
+    let second = doc.add(ShapeKind::Box);
+    let file = doc.to_json().replace(&format!("\"id\": {first},"), "\"id\": 99,");
+    let opened = Document::from_json(&file).unwrap();
+    assert_eq!(opened.part_headings(), vec![(99, "Part 1".into()), (second, "Part 2".into())]);
+}

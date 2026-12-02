@@ -4,7 +4,7 @@ use super::*;
 
 impl Document {
     fn part_stocks(&self) -> Vec<(ItemId, &Item)> {
-        let by_id: HashMap<_, _> = self.items.iter().map(|i| (i.id, i)).collect();
+        let by_id: HashMap<_, _> = self.items.iter().enumerate().map(|(index, i)| (i.id, (index, i))).collect();
         let mut parts: Vec<_> = self
             .roots()
             .into_iter()
@@ -14,7 +14,7 @@ impl Document {
                 while let Some(input) = stock
                     .input_ids()
                     .next()
-                    .and_then(|id| by_id.get(id))
+                    .and_then(|id| by_id.get(id).map(|(_, item)| *item))
                     .filter(|i| i.is_body())
                 {
                     stock = input;
@@ -22,7 +22,7 @@ impl Document {
                 (root.id, stock)
             })
             .collect();
-        parts.sort_by_key(|(_, stock)| stock.id);
+        parts.sort_by_key(|(_, stock)| by_id[&stock.id].0);
         parts
     }
 

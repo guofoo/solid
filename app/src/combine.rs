@@ -256,11 +256,9 @@ impl State {
     pub(super) fn delete_whole_parts(&mut self) -> String {
         if self.selection.is_empty() { return "Select something to delete".into(); }
         let roots: Vec<_> = self.selection.iter().filter_map(|&id| root_of(&self.doc, id).map(|r| r.id)).collect();
-        let mut names = self.doc.part_names();
-        for &id in &roots { names.entry(id).or_insert_with(|| self.doc.item(id).unwrap().name.clone()); }
-        let removed = self.doc.remove(&roots);
-        let labels = removed.iter().map(|id| names[id].as_str()).collect::<Vec<_>>().join(", ");
-        let count = removed.len();
+        let parts = self.doc.remove_parts(&roots);
+        let labels = parts.join(", ");
+        let count = parts.len();
         self.selection.clear();
         format!("Deleted {count} part{}: {labels}", if count == 1 { "" } else { "s" })
     }
@@ -1129,7 +1127,7 @@ fn whole_part_history_from_a_nested_row_gives_the_root_and_count_in_both_directi
     s.doc.remember_selection(&s.selection);
     assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Part 1");
     s.doc.remember_selection(&s.selection);
-    let what = Some("deletion of the part Housing (3 items)");
+    let what = Some("deletion of Part 1 (3 items)");
     assert_eq!(s.doc.undo_description().as_deref(), what);
     s.doc.undo();
     assert_eq!(s.doc.history_selection(), [fillet]);

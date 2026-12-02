@@ -3,6 +3,28 @@ use super::{CombineMode, Document, ItemId, Kind};
 use solid_engine::compose_placements;
 
 impl Document {
+    /// Remove whole trees and use their visible headings in both the receipt and Undo.
+    pub fn remove_parts(&mut self, ids: &[ItemId]) -> Vec<String> {
+        let mut names = self.part_names();
+        let roots: Vec<_> = ids.iter().copied().filter(|id| self.parent_of(*id).is_none()).collect();
+        for &id in &roots {
+            if let Some(item) = self.item(id) {
+                names.entry(id).or_insert_with(|| item.name.clone());
+            }
+        }
+        let before = self.items.len();
+        let removed = self.remove(&roots);
+        let labels: Vec<_> = removed.iter().filter_map(|id| names.remove(id)).collect();
+        let count = before - self.items.len();
+        let noun = if count == 1 { "item" } else { "items" };
+        match labels.as_slice() {
+            [] => {}
+            [part] => self.name_last_edit(&format!("deletion of {part} ({count} {noun})")),
+            parts => self.name_last_edit(&format!("deletion of {} parts ({count} items): {}", parts.len(), parts.join(", "))),
+        }
+        labels
+    }
+
     /// Ordinary Delete returns the surviving inputs to select, and the change to report.
     pub fn delete_features(
         &mut self,
