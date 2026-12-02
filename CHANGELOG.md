@@ -4,6 +4,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## Fix release (number given at the merge)
 
+- A cone with a vertex at its tip imports with either ordering of its face bounds.
+
 - STEP compares spatial edges with surface trims over every knot span. A local
   excursion between sample points now leaves out the solid and names its edge.
 

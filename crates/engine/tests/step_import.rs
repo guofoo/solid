@@ -678,3 +678,21 @@ fn an_excursion_between_samples_cannot_disappear_from_an_edge_description() {
         close(sole(&within).volume(), 1./6.);
     }
 }
+
+#[test]
+fn the_conical_rim_and_apex_are_an_unordered_set() {
+    let pi = std::f64::consts::PI;
+    for ring in ["FACE_BOUND", "FACE_OUTER_BOUND"] {
+        for bounds in ["#21,#19", "#19,#21"] {
+            for faces in ["#22,#23", "#23,#22"] {
+                let text = CONE.replace("#19=FACE_OUTER_BOUND", &format!("#19={ring}"))
+                    .replace("#21,#19", bounds)
+                    .replace("#22,#23", faces);
+                let body = sole(&text);
+                close(body.volume(), 1000. * pi / 3.);
+                close(body.area(), 100. * pi * (1. + 2f64.sqrt()));
+                assert_eq!(body.face_count(), 2);
+            }
+        }
+    }
+}
