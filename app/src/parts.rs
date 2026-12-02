@@ -86,6 +86,7 @@ impl State {
         if !additive {
             self.selection.clear();
             self.part_owners.clear();
+            self.unmapped_view_rows.clear();
             self.picks.clear();
         } else if let Some(i) = self.picks.iter().position(|p| (p.body, p.part) == (hit.body, hit.part)) {
             self.picks.remove(i);
@@ -120,10 +121,13 @@ impl State {
         Some(row)
     }
 
+    fn plain_delete_body(&self, id: ItemId) -> bool {
+        self.doc.item(id).is_some_and(|item| self.doc.parent_of(id).is_none()
+            && !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }))
+    }
+
     fn picked_delete_row(&self, hit: &PickedPart) -> Option<ItemId> {
-        let item = self.doc.item(hit.body)?;
-        if self.doc.parent_of(hit.body).is_none() && !item.kind.is_modifier()
-            && !matches!(item.kind, Kind::Combine { .. }) { return Some(hit.body); }
+        if self.plain_delete_body(hit.body) { return Some(hit.body); }
         let built = self.bodies.get(&hit.body)?;
         if !built.current || !built.mesh.exact { return None; }
         let edge;
@@ -153,9 +157,15 @@ impl State {
         let mut picked = None;
         for &row in &self.selection {
             let body = if self.repair_view == Some(row) { self.repair_input().unwrap_or(row) } else { row };
+            if self.unmapped_view_rows.contains(&row) && !self.plain_delete_body(row) { return Err(AMBIGUOUS); }
             let mut hits = self.picks.iter().filter(|hit| hit.body == body).peekable();
             if hits.peek().is_none() {
-                if self.part_owners.contains(&row) { return Err(AMBIGUOUS); }
+                if self.part_owners.contains(&row) || self.unmapped_view_rows.contains(&row) {
+                    if !self.plain_delete_body(row) { return Err(AMBIGUOUS); }
+                    if picked.is_some_and(|id| id != row) { return Err(AMBIGUOUS); }
+                    picked = Some(row);
+                    continue;
+                }
                 targets.push(row);
             } else {
                 for hit in hits {
@@ -642,6 +652,11 @@ mod delete_picks {
         assert!(s.delete_selection().contains("select the feature in the tree"));
         let mesh = MeshEngine::mesh_only().build(&s.doc.solid_of(union).unwrap()).unwrap();
         s.accept_body(union, Ok(mesh));
+        s.pick_part(Some(PickedPart {body: union, part: Part::Face(0), point: [0.;3], normal: [0.;3]}), false);
+        assert!(s.delete_selection().contains("select the feature in the tree"));
+        let unnamed = MeshEngine::new().build(&s.doc.solid_of(union).unwrap()).unwrap();
+        assert!(unnamed.exact && unnamed.face_name(0).is_none());
+        s.accept_body(union, Ok(unnamed));
         s.pick_part(Some(PickedPart {body: union, part: Part::Face(0), point: [0.;3], normal: [0.;3]}), false);
         assert!(s.delete_selection().contains("select the feature in the tree"));
         assert_eq!(rev, s.doc.revision());

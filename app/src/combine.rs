@@ -193,6 +193,7 @@ impl State {
                 self.selection = selection;
                 self.picks.clear();
                 self.part_owners.clear();
+                self.unmapped_view_rows.clear();
                 if feature && !self.delete_hint_shown {
                     self.delete_hint_shown = true;
                     message.push_str(". Shift+Delete removes the whole part");
