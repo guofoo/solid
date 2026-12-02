@@ -24,11 +24,14 @@ script_mod! {
             draw_bg.color: #x888888
             draw_bg.border_radius: 3.0
         }
-        name := ButtonFlatter{
+        ScrollXView{
             width: Fill height: 26
-            text: ""
-            align: Align{x: 0.0 y: 0.5}
-            draw_text +: {color: #x1f2937 color_hover: #x111827 color_down: #x111827}
+            name := ButtonFlatter{
+                width: Fit{min: "100%"} height: 26
+                text: ""
+                align: Align{x: 0.0 y: 0.5}
+                draw_text +: {color: #x1f2937 color_hover: #x111827 color_down: #x111827}
+            }
         }
     }
 
@@ -66,6 +69,8 @@ pub struct ObjectList {
     #[rust]
     rows: Vec<ObjectRow>,
     #[rust]
+    deepest: usize,
+    #[rust]
     double_pressed: Option<u64>,
 }
 
@@ -81,7 +86,7 @@ impl Widget for ObjectList {
                     let template = if row.selected { id!(ItemSelected) } else { id!(Item) };
                     let item = list.item(cx, item_id, template);
                     if let Some(mut row_view) = item.borrow_mut::<View>() {
-                        row_view.layout.padding.left = 6.0 + 16.0 * row.depth as f64;
+                        row_view.layout.padding.left = 6.0 + row_indent(row.depth, self.deepest);
                     }
                     item.widget(cx, ids!(shown)).set_visible(cx, row.visibility_box);
                     item.check_box(cx, ids!(shown)).set_active(cx, row.visible, Animate::No);
@@ -125,6 +130,7 @@ impl ObjectListRef {
     pub fn set_rows(&self, cx: &mut Cx, rows: Vec<ObjectRow>) {
         if let Some(mut inner) = self.borrow_mut() {
             if inner.rows != rows {
+                inner.deepest = rows.iter().map(|r| r.depth).max().unwrap_or(0);
                 inner.rows = rows;
                 inner.view.redraw(cx);
             }
@@ -139,4 +145,18 @@ impl ObjectListRef {
     pub fn row_id(&self, index: usize) -> Option<u64> {
         self.borrow().and_then(|inner| inner.rows.get(index).map(|row| row.id))
     }
+}
+
+fn row_indent(depth: usize, deepest: usize) -> f64 {
+    let step = if deepest <= 5 { 16. } else { 48. / deepest as f64 };
+    step * depth as f64
+}
+
+#[cfg(test)]
+#[test]
+fn a_ten_level_tree_leaves_room_for_names_and_keeps_depths_distinct() {
+    let indents = (0..=10).map(|depth| row_indent(depth, 10)).collect::<Vec<_>>();
+    assert!(indents[10] <= 64., "indent consumes {} points of the 230-point panel", indents[10]);
+    assert!(indents.windows(2).all(|pair| pair[1] > pair[0]));
+    assert_eq!(row_indent(3, 5), 48.);
 }
