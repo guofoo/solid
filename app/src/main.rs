@@ -452,6 +452,7 @@ struct State {
     modifier_worker: Option<Worker>,
     modifier_request: u64,
     pending_modifier: Option<finish::PendingModifier>,
+    repair_view: Option<ItemId>,
     cut_worker: Option<Worker>,
     revolve_worker: Option<Worker>,
     pending_revolve: Option<(u64, ItemId)>,
@@ -483,20 +484,27 @@ struct State {
 
 impl State {
     fn scene_bodies(&self) -> Vec<SceneBody> {
-        self.doc
-            .roots()
-            .into_iter()
-            .filter(|item| item.visible)
+        let shown = match self.repair_view {
+            Some(id) => self.doc.item(id).into_iter().collect(),
+            None => self.doc.roots(),
+        };
+        shown.into_iter()
+            .filter(|item| item.visible || self.repair_view == Some(item.id))
             .filter_map(|item| {
                 let built = self.bodies.get(&item.id)?;
                 Some(SceneBody {
                     id: item.id,
                     mesh: built.view.clone(),
-                    matrix: solid_engine::placement_matrix(item.position, item.rotation),
+                    matrix: self.scene_matrix(item),
                     color: item.color,
                 })
             })
             .collect()
+    }
+
+    fn scene_matrix(&self, item:&solid_model::Item) -> solid_viewport::math::M34 {
+        if self.repair_view == Some(item.id) { features::world_matrix(&self.doc,item.id) }
+        else { solid_engine::placement_matrix(item.position,item.rotation) }
     }
 
     fn selection_pivot(&self) -> Option<[f64; 3]> {
@@ -505,6 +513,7 @@ impl State {
     }
 
     fn clear_builds(&mut self) {
+        self.repair_view = None;
         self.bodies.clear();
         self.picks.clear();
         self.part_owners.clear();
@@ -553,7 +562,10 @@ impl State {
         self.selection
             .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
         self.part_owners.retain(|id| self.selection.contains(id));
-        self.picks.retain(|p| self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
+        if self.repair_view.is_some_and(|id| self.selection != [id] || !self.doc.item(id).is_some_and(|i|i.suppressed)) {
+            self.repair_view = None;
+        }
+        self.picks.retain(|p| self.selection.contains(&p.body) && (self.doc.parent_of(p.body).is_none() || self.repair_view == Some(p.body)));
     }
 
     fn set_visible(&mut self, id: ItemId, visible: bool) -> String {
@@ -684,6 +696,7 @@ impl Default for State {
             modifier_worker: None,
             modifier_request: 0,
             pending_modifier: None,
+            repair_view: None,
             cut_worker: None,
             revolve_worker: None,
             pending_revolve: None,
@@ -1099,7 +1112,7 @@ impl App {
             return;
         };
         let created = self.s.selection.first().and_then(|id| self.s.doc.item(*id))
-            .filter(|i| revision != self.s.doc.revision() && matches!(i.kind, solid_model::Kind::Hole { .. }));
+            .filter(|i| message.starts_with("Created ") && revision != self.s.doc.revision() && matches!(i.kind, solid_model::Kind::Hole { .. }));
         if let Some(hole) = created {
             let id = hole.id;
             self.status(cx, &format!("Preparing {} coordinates", hole.name));
@@ -1131,7 +1144,7 @@ impl App {
         if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
             let command = self.s.pending_pattern.as_ref().filter(|p| p.current(&self.s))
                 .map(|p| Command::Pattern(p.tool())).or_else(|| self.s.pending_modifier.as_ref()
-                    .filter(|p| p.current(&self.s)).map(|p| Command::Finish(p.tool())));
+                    .filter(|p| p.current(&self.s)).map(|p| p.command()));
             if reply.revision != self.s.modifier_request {
                 self.status(cx, "Feature result superseded by a newer command");
             } else if let Some(cmd) = command {
@@ -1868,6 +1881,17 @@ impl App {
                 self.document_changed(cx);
             }
             Command::UsePick => {
+                if let [id] = self.s.selection[..] {
+                    if self.s.doc.parent_of(id).is_some() && self.s.repair_view != Some(id)
+                        && self.s.doc.item(id).is_some_and(|i|i.suppressed) {
+                        self.s.repair_view = Some(id);
+                        self.s.tool = Tool::Select;
+                        self.s.picks.clear();
+                        self.document_changed(cx);
+                        self.status(cx,"Pick the replacement on this input, then press Use Pick");
+                        return true;
+                    }
+                }
                 self.s.pending_pattern = None;
                 let result = match self.s.repick_job() {
                     Ok(job) => {

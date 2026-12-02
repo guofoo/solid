@@ -908,3 +908,26 @@ fn choosing_a_split_cap_repairs_the_same_blind_hole_and_reopens_on_that_half() {
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(),before);
 }
+
+#[test]
+fn a_nested_suppressed_finish_can_expose_its_own_input_even_when_the_parent_hides_it() {
+    let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
+    let (mut s,b,mesh)=box_scene();
+    pick_face(&mut s,b,top(&mesh),[2.,10.,3.]);
+    let hole=create(&mut s,Finish::Hole);
+    let mirror=s.doc.mirror(hole,solid_engine::Plane3::Yz,80.,false).unwrap();
+    s.doc.set_suppressed(hole,true);
+    s.selection=vec![hole]; s.picks.clear();
+    app.s=s;
+    app.command(&mut cx,Command::UsePick);
+    let recipe=app.s.root_builds.submitted.as_ref().and_then(|batch|batch.iter().find(|(id,_)|*id==hole)).expect("the repair view must request the nested input").1.clone();
+    let input=MeshEngine::new().build(&recipe).unwrap();
+    app.s.accept_body(hole,Ok(input.clone()));
+    assert_eq!(app.s.scene_bodies().iter().map(|b|b.id).collect::<Vec<_>>(),[hole]);
+    pick_face(&mut app.s,hole,top(&input),[-4.,10.,2.]);
+    app.s.retain_visible_selection();
+    let work=app.s.repick_job().unwrap();
+    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(app.s.doc.parent_of(hole),Some(mirror));
+    assert!(MeshEngine::new().build(&app.s.doc.tagged_solid_of(mirror).unwrap()).unwrap().exact);
+}

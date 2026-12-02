@@ -243,7 +243,7 @@ impl State {
         id: ItemId,
         result: Result<Arc<Mesh>, solid_engine::BuildError>,
     ) -> Option<String> {
-        if let Some(parent) = self.doc.repeated_by(id) {
+        if let Some(parent) = self.doc.repeated_by(id).filter(|_|self.repair_view != Some(id)) {
             let root = parent.id;
             self.root_builds.finalized.remove(&id); // auxiliary result, never a finalized scene root
             if let Ok(mesh) = result { self.accept_pattern_preview(root, mesh); }
@@ -286,6 +286,9 @@ impl State {
     pub(super) fn next_job(&mut self) -> Option<Job> {
         let mut roots = self.doc.roots();
         roots.sort_by_key(|item| !item.visible);
+        if let Some(item) = self.repair_view.and_then(|id|self.doc.item(id)) {
+            roots.insert(0,item);
+        }
         let bodies =
             roots.into_iter().filter_map(|item| Some((item.id, self.doc.tagged_solid_of(item.id)?))).collect();
         let mut job = self.root_builds.prepare(bodies, |id| {
@@ -306,6 +309,7 @@ impl State {
         for root in self.doc.roots() {
             if root.kind.whole_body() != Some(false) || self.bodies.get(&root.id).is_some_and(|b| b.current) { continue; }
             let seed = self.doc.inputs_of(root.id)[0];
+            if self.repair_view == Some(seed.id) { continue; }
             if let Some(previous) = self.doc.previous_pattern_solid(root.id) {
                 job.bodies.push((seed.id, previous));
             } else if let Some(solid) = self.doc.solid_of(seed.id) {

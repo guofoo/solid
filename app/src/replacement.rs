@@ -105,7 +105,7 @@ impl App {
         let request = Request {
             revision: self.s.root_builds.revision, id,
             previous: self.s.bodies[&id].mesh.clone(), mesh,
-            matrix: solid_engine::placement_matrix(item.position, item.rotation), color: item.color,
+            matrix: self.s.scene_matrix(item), color: item.color,
             hover: viewport.hovered_part(id),
             section: self.s.view_section(), picks: self.s.picks.iter().copied().filter(|p| p.body == id).collect(),
         };
@@ -128,7 +128,7 @@ impl App {
         let Some(item) = self.s.doc.item(id) else { return false };
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         if viewport.hovered_part(id) != ready.hover
-            || solid_engine::placement_matrix(item.position, item.rotation) != ready.body.matrix
+            || self.s.scene_matrix(item) != ready.body.matrix
             || self.s.view_section() != ready.section
             || !self.s.picks.iter().filter(|p| p.body == id).eq(&ready.rebound.before) {
             self.queue_replacement(cx, id, ready.mesh);

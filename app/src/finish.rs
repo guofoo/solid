@@ -67,6 +67,9 @@ pub(super) struct PendingModifier {
 }
 
 impl PendingModifier {
+    pub(super) fn command(&self) -> Command {
+        if self.repair { Command::UsePick } else { Command::Finish(self.tool()) }
+    }
     pub(super) fn tool(&self) -> Finish {
         match self.modifier {
             Modifier::Fillet(_) => Finish::Fillet, Modifier::Chamfer(_) => Finish::Chamfer,
@@ -211,7 +214,7 @@ impl State {
             (None, [body]) if !self.part_owners.contains(body) => *body,
             _ => return Err(need.into()),
         };
-        if self.doc.parent_of(body).is_some() || !self.doc.item(body).is_some_and(|i| i.is_body()) {
+        if (self.doc.parent_of(body).is_some() && self.repair_view != Some(body)) || !self.doc.item(body).is_some_and(|i| i.is_body()) {
             return Err(need.into());
         }
         let mut edges = Vec::new();
@@ -312,7 +315,10 @@ impl State {
         if pending.repair {
             if !self.doc.apply_repick(body, &pending.modifier.pick(),mesh.captured.clone()) { return Some("The feature could not use that pick".into()); }
             self.picks.clear();
-            self.accept_body(body,Ok(mesh));
+            if self.repair_view.take() == Some(body) {
+                self.bodies.remove(&body);
+                self.accept_measure(body,Ok(mesh));
+            } else { self.accept_body(body,Ok(mesh)); }
             return Some(format!("Updated {}",self.doc.item(body)?.name));
         }
         let hole = matches!(pending.modifier, Modifier::Hole(_));
