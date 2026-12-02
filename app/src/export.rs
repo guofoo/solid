@@ -118,7 +118,13 @@ impl EncodedExport {
     }
 
     pub(super) fn write(&self, path: &Path, document: Option<&Path>, mode: WriteMode) -> Result<(), String> {
-        mode.write_output(path, &self.bytes, |target| check_output(target, document, self.format))
+        mode.write_output(path, &self.bytes, |target, existing| {
+            check_output(target, document, self.format)?;
+            if existing.is_some_and(|file| file.has_document_signature()) {
+                return Err(protected_document(self.format));
+            }
+            Ok(())
+        }, crate::disk::exchange)
     }
 }
 
@@ -144,10 +150,14 @@ pub(super) fn check_output(output:&Path, document: Option<&Path>, format:Format)
     if solid_name(output) || output.canonicalize().is_ok_and(|p| solid_name(&p))
         || (output.is_file() && Document::has_file_signature(output)
             .map_err(|e| format!("Could not check {}: {e}", output.display()))?) {
-        let article = if format == Format::Stl { "an" } else { "a" };
-        return Err(format!("Choose {article} {label} output file. A .solid document cannot be replaced by an export."));
+        return Err(protected_document(format));
     }
     Ok(())
+}
+
+fn protected_document(format: Format) -> String {
+    let article = if format == Format::Stl { "an" } else { "a" };
+    format!("Choose {article} {} output file. A .solid document cannot be replaced by an export.", format.label())
 }
 
 impl State {

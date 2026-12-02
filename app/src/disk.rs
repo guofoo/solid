@@ -1,5 +1,5 @@
 //! Conditional publication for ordinary Save. Save As has an explicit destination.
-use solid_model::{FileVersion, WriteMode};
+use solid_model::FileVersion;
 use std::{fs, io, path::Path};
 
 fn appeared(name: &str) -> String {
@@ -43,49 +43,19 @@ pub(super) fn exchange(_: &Path, _: &Path) -> io::Result<()> {
     Err(io::Error::new(io::ErrorKind::Unsupported, "atomic file exchange unavailable"))
 }
 
-/// Takes ownership of the staged file. An unexpected displaced version must
-/// survive even if another writer changes the destination again during recovery.
 pub(super) fn publish(stage: &Path, dest: &Path, name: &str, previous: Option<&FileVersion>,
     new: &FileVersion, swap: impl Fn(&Path, &Path) -> io::Result<()>) -> Result<(), String> {
-    let discard_stage = || { let _ = fs::remove_file(stage); };
-    let Some(previous) = previous else {
-        let result = WriteMode::CreateNew.publish(stage, dest);
-        if let Err(error) = result {
-            discard_stage();
-            if error.kind() == io::ErrorKind::AlreadyExists {
-                return Err(appeared(name));
-            }
-            return Err(format!("Could not save \"{name}\". {error}"));
-        }
-        return Ok(());
-    };
-    if !previous.matches(dest) {
-        discard_stage();
-        return Err(changed(name));
-    }
-    if let Err(e) = swap(stage, dest) {
-        discard_stage();
-        if !previous.matches(dest) { return Err(changed(name)); }
-        return Err(format!("Could not safely replace {name}: {e}. Use Save As to choose a name"));
-    }
-    if previous.matches(stage) {
-        discard_stage();
-        return Ok(());
-    }
-    // An independent writer won the race between comparison and exchange.
-    // Restore that version. If yet another write intervened, keep it too.
-    if swap(stage, dest).is_ok() && new.matches(stage) {
-        discard_stage();
-        Err(changed(name))
-    } else {
-        Err(format!("{}. A competing file was kept at {}", changed(name), stage.display()))
-    }
+    solid_model::publish_checked(stage, dest, previous, |path| new.matches(path), swap).map_err(|error| {
+        if error.kind() == io::ErrorKind::AlreadyExists {
+            if previous.is_some() { changed(name) } else { appeared(name) }
+        } else { format!("Could not safely replace {name}: {error}. Use Save As to choose a name") }
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use solid_model::{Document, ShapeKind};
+    use solid_model::{Document, ShapeKind, WriteMode};
     use std::sync::{Arc, Barrier};
 
     #[test]

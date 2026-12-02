@@ -42,6 +42,8 @@
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
 //! `makepad-strict-json`. Numbers are written in their shortest form that reads back as the same `f64`.
 
+mod publication;
+pub use publication::publish_checked;
 mod sketch;
 mod finish;
 mod patterns;
@@ -77,7 +79,33 @@ impl FileVersion {
         Self { bytes: std::sync::Arc::new(bytes), #[cfg(unix)] identity: (_metadata.dev(), _metadata.ino()) }
     }
 
+    pub fn read_existing(path: &Path) -> std::io::Result<Option<Self>> {
+        use std::io::{ErrorKind, Read};
+        match path.metadata() {
+            Ok(meta) if !meta.is_file() => return Err(std::io::Error::other("That is not a regular file.")),
+            Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
+            Err(error) => return Err(error),
+            _ => {}
+        }
+        let mut file = std::fs::File::open(path)?;
+        let meta = file.metadata()?;
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes)?;
+        Ok(Some(Self::new(bytes, &meta)))
+    }
+
+    pub fn has_document_signature(&self) -> bool {
+        let bytes = self.bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(&self.bytes);
+        bytes.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{')
+            && makepad_strict_json::parse_depth(bytes, JSON_DEPTH).is_ok_and(|root|
+                root.get("format").and_then(Value::as_str) == Some(FORMAT))
+    }
+
     pub fn matches(&self, path: &Path) -> bool {
+        Self::matches_bytes(path, &self.bytes, #[cfg(unix)] self.identity)
+    }
+
+    fn matches_bytes(path: &Path, bytes: &[u8], #[cfg(unix)] identity: (u64, u64)) -> bool {
         use std::io::Read;
         // Replacements can be directories, pipes or symlinks; only compare regular files.
         if !path.symlink_metadata().is_ok_and(|meta| meta.is_file()) { return false; }
@@ -85,11 +113,11 @@ impl FileVersion {
         let Ok(meta) = file.metadata() else { return false };
         #[cfg(unix)] {
             use std::os::unix::fs::MetadataExt;
-            if self.identity != (meta.dev(), meta.ino()) { return false; }
+            if identity != (meta.dev(), meta.ino()) { return false; }
         }
-        if meta.len() != self.bytes.len() as u64 { return false; }
+        if meta.len() != bytes.len() as u64 { return false; }
         let mut buffer = [0; 16384];
-        for expected in self.bytes.chunks(buffer.len()) {
+        for expected in bytes.chunks(buffer.len()) {
             let block = &mut buffer[..expected.len()];
             if file.read_exact(block).is_err() || block != expected { return false; }
         }
@@ -297,7 +325,8 @@ impl PreparedSave {
     pub fn write_recorded(self, mode: WriteMode,
         publish: impl FnOnce(&Path, &Path, &FileVersion) -> Result<(), String>) -> Result<FileVersion, String> {
         let path = &self.path;
-        mode.write_file(path, self.text.into_bytes(), |_| Ok(()),
+        let target = mode.destination(path).map_err(|e| format!("Could not save \"{}\". {e}", path.display()))?;
+        mode.stage_file(&target, self.text.into_bytes(),
             |why| format!("Could not save \"{}\". {why}", path.display()),
             |stage, dest, bytes, meta| {
                 let version = FileVersion::new(bytes, meta);
@@ -317,32 +346,48 @@ impl WriteMode {
     }
 
     /// Atomically publish output bytes, after validating the chosen and resolved destinations.
-    pub fn write_output(self, path: &Path, bytes: &[u8], check: impl Fn(&Path) -> Result<(), String>) -> Result<(), String> {
+    pub fn write_output(self, path: &Path, bytes: &[u8],
+        check: impl Fn(&Path, Option<&FileVersion>) -> Result<(), String>,
+        exchange: impl Fn(&Path, &Path) -> std::io::Result<()>) -> Result<(), String> {
         let failed = |why| format!("Could not write {}: {why}", path.display());
-        self.write_file(path, bytes, check, failed, |stage, dest, _, _| self.publish_output(stage, dest, failed))
+        let target = self.destination(path).map_err(|e| failed(e.to_string()))?;
+        let previous = if self == Self::Replace {
+            FileVersion::read_existing(&target).map_err(|e| failed(e.to_string()))?
+        } else { None };
+        check(path, previous.as_ref())?;
+        if target != path { check(&target, previous.as_ref())?; }
+        self.stage_file(&target, bytes, failed, |stage, dest, bytes, meta| {
+            if self == Self::CreateNew { return self.publish_output(stage, dest, failed); }
+            let is_new = |path: &Path| {
+                #[cfg(unix)] use std::os::unix::fs::MetadataExt;
+                FileVersion::matches_bytes(path, bytes, #[cfg(unix)] (meta.dev(), meta.ino()))
+            };
+            publish_checked(stage, dest, previous.as_ref(), is_new, exchange)
+                .map_err(|error| failed(error.to_string()))
+        })
     }
 
-    fn write_file<B: AsRef<[u8]>, T>(self, path: &Path, bytes: B,
-        check: impl Fn(&Path) -> Result<(), String>, failed: impl Fn(String) -> String,
-        publish: impl FnOnce(&Path, &Path, B, &std::fs::Metadata) -> Result<T, String>) -> Result<T, String> {
-        let mode = self;
-        check(path)?;
-        let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+    pub fn destination(self, path: &Path) -> std::io::Result<PathBuf> {
         // Resolve the leaf as well as its parents before choosing the atomic rename target.
         let mut target = path.to_owned();
-        while mode == WriteMode::Replace && target.is_symlink() {
+        while self == WriteMode::Replace && target.is_symlink() {
             match target.canonicalize() {
                 Ok(resolved) => { target = resolved; break; }
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                    let link = target.read_link().map_err(|e| failed(sentence(&e.to_string())))?;
+                    let link = target.read_link()?;
                     target = target.with_file_name(link);
                 }
-                Err(e) => return Err(failed(sentence(&e.to_string()))),
+                Err(e) => return Err(e),
             }
         }
-        if target != path { check(&target)?; }
-        let path = target.as_path();
-        path.file_name().ok_or_else(|| failed("That is not the name of a file.".into()))?;
+        Ok(target)
+    }
+
+    fn stage_file<B: AsRef<[u8]>, T>(self, path: &Path, bytes: B,
+        failed: impl Fn(String) -> String,
+        publish: impl FnOnce(&Path, &Path, B, &std::fs::Metadata) -> Result<T, String>) -> Result<T, String> {
+        let mode = self;
+        let name = path.file_name().ok_or_else(|| failed("That is not the name of a file.".into()))?.to_string_lossy();
         let permissions = match std::fs::symlink_metadata(path) {
             Ok(_) if mode == WriteMode::CreateNew => None,
             Ok(meta) => {
@@ -851,6 +896,28 @@ fn numbers(value: &Value) -> Option<[f64; 3]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn export_preserves_a_file_installed_after_validation() {
+        for (extension, existing) in [("step", true), ("stl", false)] {
+            let dir = std::env::temp_dir().join(format!("solid-export-race-{}-{extension}", std::process::id()));
+            std::fs::create_dir(&dir).unwrap();
+            let output = dir.join(format!("part.{extension}"));
+            if existing { std::fs::write(&output, b"previous export").unwrap(); }
+            let document = dir.join("arriving.solid");
+            Document::new().save(&document).unwrap();
+            let original = std::fs::read(&document).unwrap();
+            let result = WriteMode::Replace.write_output(&output, b"new export", |checked, _| {
+                assert!(!checked.exists() || !Document::has_file_signature(checked).unwrap());
+                std::fs::rename(&document, checked).unwrap();
+                Ok(())
+            }, |_, _| panic!("a known conflict must stop before exchange"));
+            let after = std::fs::read(&output).unwrap();
+            std::fs::remove_dir_all(dir).unwrap();
+            assert!(result.is_err(), "export replaced the arriving {extension} destination");
+            assert_eq!(after, original);
+        }
+    }
 
     #[test]
     fn allocating_the_last_item_id_does_not_replace_a_readable_file_with_an_unreadable_one() {
