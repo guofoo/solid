@@ -3055,7 +3055,7 @@ impl MatchEvent for App {
                 }
             }
         }
-        self.finish_working_files(discard);
+        self.finish_working_files(discard, self.closing != Closing::Now);
     }
 
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {

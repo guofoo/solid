@@ -54,7 +54,7 @@ fn tick(cx: &mut Cx, app: &mut App) {
     until(cx, app, |a| a.files.as_ref().unwrap().busy.is_none());
 }
 fn orphan(app: &mut App) {
-    app.files.take().unwrap().finish(false);
+    app.files.take().unwrap().finish(false, true);
 }
 fn copies(root: &Path) -> Vec<PathBuf> {
     fs::read_dir(root.join("recovery"))
@@ -545,6 +545,29 @@ fn shutdown_acknowledges_only_the_revision_that_reached_disk() {
             assert!(copies(&root).is_empty());
         }
     }
+}
+
+#[test]
+fn shutdown_waits_for_the_last_recovery_copy_behind_a_busy_recent_list() {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    // Hold the worker longer than any deadline: another copy of Solid holds the
+    // Recent list, and the worker waits there before the final recovery copy.
+    let other_copy = fs::File::create(root.join("recent.lock")).unwrap();
+    other_copy.lock().unwrap();
+    let opened = root.join("part.solid");
+    app.files.as_ref().unwrap().queue(Work::Remember(opened.clone()));
+    app.s.doc.add(ShapeKind::Box);
+    let holder = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(4));
+        drop(other_copy);
+    });
+    app.handle_event(&mut cx, &Event::Shutdown);
+    let written = copies(&root);
+    assert_eq!(written.len(), 1, "shutdown returned before the recovery copy was written");
+    assert_eq!(Document::open(&written[0]).unwrap().items(), app.s.doc.items());
+    assert_eq!(recent::update(&root, recent::Change::List).unwrap()[0].path, opened);
+    holder.join().unwrap();
 }
 
 #[test]

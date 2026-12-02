@@ -41,7 +41,6 @@ pub(super) struct Files {
     send: Sender<Work>,
     receive: Receiver<Reply>,
     worker: JoinHandle<()>,
-    stopped: Receiver<()>,
     timer: Timer,
     scan: u64,
     ticket: u64,
@@ -176,18 +175,13 @@ impl Files {
     fn start(root: PathBuf, timer: Timer) -> std::io::Result<Self> {
         let (send, jobs) = channel();
         let (answers, receive) = channel();
-        let (stop, stopped) = channel();
         let worker = std::thread::Builder::new()
             .name("solid-recovery".into())
-            .spawn(move || {
-                run(root, jobs, answers);
-                let _ = stop.send(());
-            })?;
+            .spawn(move || run(root, jobs, answers))?;
         Ok(Self {
             send,
             receive,
             worker,
-            stopped,
             timer,
             scan: 0,
             ticket: 0,
@@ -269,21 +263,18 @@ impl Files {
         self.startup = false;
     }
 
-    fn finish(self, discard: bool) {
+    /// `wait` is false only when the person asked to quit again without waiting.
+    fn finish(self, discard: bool, wait: bool) {
         if discard {
             self.queue(Work::Switch(None));
         }
         drop(self.send);
-        // Shutdown has already left the event loop. A stalled filesystem must
-        // not prevent Quit. An unfinished retirement leaves a recoverable copy.
-        if self
-            .stopped
-            .recv_timeout(std::time::Duration::from_secs(3))
-            .is_ok()
-        {
+        // Shutdown has already left the event loop. The worker finishes its queue
+        // (the last recovery copy, a retirement, a Recent update) and ends; the wait
+        // ends on that fact, not on a clock (N-078). A panic ends it too. Without
+        // the wait, an unfinished retirement leaves a recoverable copy.
+        if wait {
             let _ = self.worker.join();
-        } else {
-            eprintln!("Solid’s working files did not finish before exit");
         }
     }
 }
@@ -408,13 +399,13 @@ impl App {
         }
     }
 
-    pub(super) fn finish_working_files(&mut self, discard: bool) {
+    pub(super) fn finish_working_files(&mut self, discard: bool, wait: bool) {
         if let Some(mut files) = self.files.take() {
             if !discard {
                 files.busy = None;
                 files.snapshot(&self.s);
             }
-            files.finish(discard);
+            files.finish(discard, wait);
         }
     }
 
