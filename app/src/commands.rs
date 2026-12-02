@@ -183,6 +183,20 @@ impl App {
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }
         match command {
+            Command::Plane | Command::Finish(_) | Command::Pattern(_) | Command::Sketch(_) => self.feature_command(cx, command),
+            Command::Discard(_) | Command::Save | Command::SaveAs | Command::ExportStl | Command::ExportStep => self.file_command(cx, command),
+            Command::Undo | Command::Redo | Command::Add(_) | Command::Tool(_) | Command::Combine(_) | Command::Suppress(_)
+            | Command::UsePick | Command::RollBack | Command::RollForward | Command::RemoveFeature | Command::Duplicate
+            | Command::Delete | Command::DeletePart => self.edit_command(cx, command),
+            Command::SelectAll | Command::Visibility(..) | Command::Colour(..) | Command::PickHeading(..) | Command::Pick(..)
+            | Command::Part(..) => self.selection_command(cx, command),
+            Command::Section | Command::Display(_) | Command::Perspective | Command::Fit | Command::View(_) => self.view_command(cx, command),
+        }
+    }
+
+    /// Plane, finishes, patterns and the sketch commands.
+    fn feature_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        match command {
             Command::Plane => self.start_plane(cx, None),
             Command::Finish(tool) => {
                 let message = if tool == Finish::SketchOnFace {
@@ -213,6 +227,14 @@ impl App {
                 self.document_changed(cx);
             }
             Command::Sketch(action) => self.sketch_command(cx, action),
+            _ => unreachable!("not a feature_command"),
+        }
+        true
+    }
+
+    /// The commands that may discard the document, and Save, Save As and the exports.
+    fn file_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        match command {
             Command::Discard(Discard::Backup) => self.discard_offer(cx),
             Command::Discard(Discard::Recover) => self.open_recovered(cx, None),
             Command::Discard(Discard::Recent(index)) => self.open_recent(cx, index),
@@ -236,6 +258,14 @@ impl App {
             Command::SaveAs => self.ask_save(cx),
             Command::ExportStl => self.ask_export(cx, export::Format::Stl),
             Command::ExportStep => self.ask_export(cx, export::Format::Step),
+            _ => unreachable!("not a file_command"),
+        }
+        true
+    }
+
+    /// Edits: undo and redo, adding, the tool, combining, suppressing, Use Pick, rollback, removing, duplicating, deleting.
+    fn edit_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        match command {
             Command::Undo => self.undo(cx),
             Command::Redo => self.redo(cx),
             Command::Add(kind) => self.add(cx, kind),
@@ -310,6 +340,14 @@ impl App {
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
+            _ => unreachable!("not a edit_command"),
+        }
+        true
+    }
+
+    /// Selection: select all, visibility and colour, picking rows, bodies and parts.
+    fn selection_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        match command {
             Command::SelectAll => {
                 self.s.select_all();
                 self.status(cx, &self.s.selection_status());
@@ -337,6 +375,14 @@ impl App {
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
+            _ => unreachable!("not a selection_command"),
+        }
+        true
+    }
+
+    /// The view: section, display mode, perspective, fit and the standard views.
+    fn view_command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        match command {
             Command::Section => self.toggle_section(cx),
             Command::Display(mode) => self.set_display(cx, mode),
             Command::Perspective => {
@@ -358,6 +404,7 @@ impl App {
                 self.ui.solid_viewport(cx, ids!(viewport)).standard_view(cx, view);
                 self.view_status(cx, &format!("{view:?} view"));
             }
+            _ => unreachable!("not a view_command"),
         }
         true
     }
