@@ -2,6 +2,35 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.31.1: the repairs for the fourth by-hand session (2026-12-02)
+
+- Resizing a dimensioned profile keeps the part exact. In the pillow block, changing the
+  base from 120 to 160 (or to 150), or raising the boss from 45 to 60, made Extrude 1
+  "about 217581 mm3 ... approximate" and failed the Fillet, the slot cut, the Mirror and
+  the Chamfer after it. It now reads 217,580.197 mm3 exact, and the whole part 215,555.398
+  exact, which exports to STEP. The cause was an arc over the top of the profile that
+  started a hair past its half turn after the edit, which the exact kernel refused. A
+  freshly drawn arc of more than half a turn starting near the left of its circle was
+  refused the same way and is now exact too.
+- A Revolve whose profile has an edge on its axis is exact. The knob (a neck and a head
+  turned about the Y axis) reads 25,564.710 mm3 exact instead of "about 25,532", and takes
+  a Fillet on its top edge and a Hole down its axis. A point of the profile that the
+  sketch puts on the axis, within 0.000001 mm, is now on it; one a hair off it used to
+  turn the edge along the axis into a sliver the kernel could not close, or have the
+  profile refused as crossing the axis. Steps, tapers, a cone's tip, a half circle (a
+  ball), fillet arcs and partial angles are exact. A profile that crosses the axis is
+  still refused with the reason.
+
+**Known problems**
+
+- Half a pointed cone (a Revolve of 180 degrees of a profile that comes to a point on
+  its axis) stays "about": its exact surface leaves a triangle of no area at the tip, and
+  the build says "the exact surface failed its triangle check". A full turn or a quarter
+  turn is exact.
+- In the pillow block, a centred base of 100 puts the slots past its ends, and the slot
+  sketch says it "could not verify the side of Extrude 1" it stands on. At 110 and above,
+  and off centre from 100, the part builds exactly.
+
 ## v0.31 "Hole positions": holes at the points of a sketch (2026-12-02)
 
 - A Hole can drill at the points of a sketch, as the Hole Wizard's Positions do. In a
@@ -84,9 +113,6 @@ This release has no tag of its own: it is inside `v0.31`.
   finished, with its notice, while another process held the lock. A test reads the
   sources and fails on a wait with a literal number of seconds outside four places it
   names. A test that runs itself in a second process fails if that process ran no test.
-
-**Known problems**
-
 - Four tests still hold a lock or a write for one to four seconds to stand for a slow
   disk. They never end a wait: a busy machine can only make them weaker, not fail them.
 - The other known problems of v0.30.6 stand, except those repaired above.
@@ -242,7 +268,6 @@ it: 72 of 100** (90 passes; decision N-046). The second grade, on v0.30.5, was 6
 | A SolidWorks user needs no guide | 11 of 20 (the tester's mark) | Sketching is slow (typed lengths, the origin, rows); holes do not go where a designer puts them; patterns cannot be edited |
 | The code can be kept | 17 of 20 | `app/src/main.rs` is split (N-079) and waits end on facts; about 25 pending fields of the app are still written from every area, and some modelling rules still live in `app` |
 | The record is honest | 8 of 10 | Two claims of this entry were too wide and were corrected only after the review; the architect's notes carried guessed times |
-
 
 ## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
 
