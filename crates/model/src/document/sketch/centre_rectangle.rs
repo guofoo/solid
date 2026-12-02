@@ -25,8 +25,7 @@ impl Document {
             let edges = &s.outlines.last().unwrap().1;
             let a = s.curve(edges[0]).unwrap().ends().unwrap().0;
             let b = s.curve(edges[2]).unwrap().ends().unwrap().0;
-            let diagonal = s.add_curve(Curve::Line { a, b }, ids)?;
-            s.construction.insert(diagonal);
+            let diagonal = s.guide(a, b, ids)?;
             s.add_constraint(Constraint::Midpoint(center_id, diagonal), ids)?;
             if fix_origin && center == [0.; 2] && !s.constraints.iter().any(|(_, c)| *c == Constraint::Fix(center_id)) {
                 s.add_constraint(Constraint::Fix(center_id), ids)?;

@@ -32,6 +32,7 @@ mod sections;
 mod sketch_tools;
 mod sketch_ui;
 mod sketch_copies;
+mod sketch_trim;
 use features::{Editor, Feature, SketchCommand};
 use sketch_tools::{Drawing, Effect, SketchTool};
 
@@ -210,7 +211,7 @@ script_mod! {
                         sketch_slot := ModeButton{text: "Slot" draw_icon.svg: crate_resource("self:resources/icons/sketch.slot.svg")}
                         sketch_path := ModeButton{text: "Path" draw_icon.svg: crate_resource("self:resources/icons/sketch.chain.svg")}
                         sketch_pick := ModeButton{text: "Pick" draw_icon.svg: crate_resource("self:resources/icons/sketch.pick.svg")}
-                        Label{text: "Size"}
+                        sketch_size_label := Label{text: "Size"}
                         sketch_size := TextInput{width: 110 empty_text: "40 20 or 12.5"}
                         finish_sketch := ToolbarButton{text: "Finish Sketch" draw_icon.svg: crate_resource("self:resources/icons/tool.accept.svg")}
                         sketch_marks := CheckBox{text: "Marks"}

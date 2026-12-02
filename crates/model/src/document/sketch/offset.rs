@@ -171,6 +171,25 @@ impl Sketch {
                 }
             }
         }
+        let supports: Vec<_> = copies
+            .iter()
+            .map(|&id| Span::new(self, self.curve(id).unwrap()))
+            .collect::<Result<_, _>>()?;
+        for (i, &a) in supports.iter().enumerate() {
+            for (j, &b) in supports[..i].iter().enumerate() {
+                if i == j + 1 || (chain.closed && j == 0 && i + 1 == n) {
+                    continue;
+                }
+                if a.support_crossings(b)
+                    .into_iter()
+                    .any(|p| a.contains(p) && b.contains(p))
+                    || [a.at(0.), a.at(1.)].into_iter().any(|p| b.contains(p))
+                    || [b.at(0.), b.at(1.)].into_iter().any(|p| a.contains(p))
+                {
+                    return Err("The offset would cross itself. Choose a smaller distance.".into());
+                }
+            }
+        }
         if !chain.closed {
             self.offset_end(&edges[0], edges[0].start, vertices[0], ids)?;
             self.offset_end(&edges[n - 1], edges[n - 1].end, *vertices.last().unwrap(), ids)?;

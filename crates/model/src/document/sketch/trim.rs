@@ -32,6 +32,12 @@ impl Sketch {
             return Err("Pick a drawing curve to trim.".into());
         }
         let span = Span::new(self, curve)?;
+        if !at.iter().all(|v| v.is_finite()) {
+            return Err("The trim point must be finite.".into());
+        }
+        if matches!(span, Span::Round{c,..} if norm(delta(c,at)) <= EPS) {
+            return Err("Click the round edge to trim.".into());
+        }
         let circle = matches!(curve, Curve::Circle { .. });
         let mut crossings: Vec<Crossing> = Vec::new();
         for &(other, c) in &self.curves {
@@ -202,7 +208,7 @@ impl Sketch {
                         return !std::mem::replace(&mut fixed, true);
                     }
                 }
-                ArcContact(p,_) | PointOn(p, _) | DistanceToLine(p, _, _) | Midpoint(p, _) => replace(p),
+                ArcContact(p, _) | PointOn(p, _) | DistanceToLine(p, _, _) | Midpoint(p, _) => replace(p),
                 FilletCorner(p, _, q)
                 | Symmetric(p, q, _)
                 | Coincident(p, q)
@@ -268,7 +274,9 @@ impl Sketch {
             Constraint::Vertical(l) if l == id => Some(false),
             _ => None,
         });
-        if matches!(old, Curve::Circle { .. }) { self.curve_numbers.remove(&id); }
+        if matches!(old, Curve::Circle { .. }) {
+            self.curve_numbers.remove(&id);
+        }
         self.trim_relations(id, old, &pieces)?;
         for piece in pieces {
             if let Some(horizontal) = aligned {

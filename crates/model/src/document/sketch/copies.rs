@@ -99,6 +99,7 @@ impl Sketch {
     pub(super) fn guide(&mut self, a: PointId, b: PointId, ids: &mut SketchIds) -> Result<CurveId, String> {
         let id = self.add_curve(Curve::Line { a, b }, ids)?;
         self.construction.insert(id);
+        self.guides.insert(id);
         Ok(id)
     }
 

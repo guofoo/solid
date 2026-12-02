@@ -90,7 +90,7 @@ impl Sketch {
 
     fn loose_chains(&self) -> (Vec<Chain>, bool) {
         let owned: BTreeSet<_> = self.outlines.iter().flat_map(|(_, edges)| edges).copied().collect();
-        let (mut paths, mut branched) = self.chains_where(|id| !owned.contains(&id));
+        let (mut paths, mut branched) = self.chains_where(|id| !owned.contains(&id) && !self.guides.contains(&id));
         // A spur meeting a filled ring is still a junction for Sweep.
         let joints: BTreeSet<_> = self.outline_marks().1.into_iter().collect();
         if !joints.is_empty() {

@@ -154,7 +154,7 @@ impl Document {
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
-        let more = self.items().iter().filter_map(Item::sketch).any(|s| s.constraints.iter().any(|(_, c)| {
+        let more = self.items().iter().filter_map(Item::sketch).any(|s| !s.guides.is_empty() || s.constraints.iter().any(|(_, c)| {
             use solid_engine::Constraint::*;
             matches!(c, Diameter(..) | Midpoint(..) | Symmetric(..) | TranslationX(..) | TranslationY(..) | OffsetRadius(..) | ArcContact(..))
         }));

@@ -48,6 +48,7 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, versio
         };
         if s.is_construction(*id) {
             out.push_str(r#", "construction": true"#);
+            if s.guides.contains(id) { out.push_str(r#", "guide": true"#); }
         } else if version >= OUTLINES_SINCE && drawing.contains(id) {
             out.push_str(r#", "drawing": true"#);
             if let Some(cap) = s.open_caps.get(id) {
@@ -225,6 +226,12 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
             if v.get("construction").and_then(Value::as_bool) == Some(true) {
                 explicit_construction.insert(curve_id);
             }
+            if version >= super::SKETCH_MORE_SINCE && v.get("guide").map(|v|v.as_bool().ok_or("needs a boolean guide flag")).transpose()?.unwrap_or(false) {
+                if !matches!(curve,Curve::Line {..}) || !explicit_construction.contains(&curve_id) || v.get("drawing").and_then(Value::as_bool)==Some(true) {
+                    return Err("a sketch guide must be a construction line".into());
+                }
+                s.guides.insert(curve_id);
+            }
             if version < OUTLINES_SINCE || !v.get("drawing").map(|v| v.as_bool().ok_or("needs a boolean drawing flag")).transpose()?.unwrap_or(false) {
                 s.construction.insert(curve_id);
             } else if let Some(cap) = v.get("cap") {
@@ -279,6 +286,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
     }
     for (_, edges) in &s.outlines {
         for edge in edges {
+            if s.guides.contains(edge) { return Err("a sketch guide cannot be an outline side".into()); }
             s.construction.remove(edge);
             if s.open_caps.contains_key(edge) { return Err("a closed side also carries an open cap".into()); }
         }

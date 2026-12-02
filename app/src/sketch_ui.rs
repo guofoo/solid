@@ -51,6 +51,8 @@ impl App {
     pub(super) fn sync_sketch_tools(&self, cx: &mut Cx) {
         let Some(e) = &self.s.editor else { return };
         let arc = e.drawing.arc_armed();
+        let caption = if e.drawing.tool == SketchTool::Circle { "Diameter" } else { "Size" };
+        self.ui.label(cx, ids!(sketch_size_label)).set_text(cx, caption);
         for (path, tool) in [
             (ids!(sketch_trim), SketchTool::Trim),
             (ids!(sketch_centre_rect), SketchTool::CentreRectangle),
@@ -284,17 +286,7 @@ impl App {
             effect @ (Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..)) => {
                 e.drawing.commit(&mut self.s.doc, e.id, effect)
             }
-            Effect::Trim(at, reach) => {
-                let geometry = self.s.doc.sketch_geometry(e.id).unwrap();
-                let sketch = features::sketch(&self.s.doc, e.id).unwrap();
-                let nearest = geometry.curves.iter().filter(|(id,_)| !sketch.is_construction(*id))
-                    .filter_map(|&(id,c)| Some((id,dimensions::curve_distance(&geometry,c,at)?)))
-                    .filter(|&(_,d)|d <= reach).min_by(|a,b|a.1.total_cmp(&b.1));
-                match nearest {
-                    Some((curve,_)) => self.s.doc.sketch_trim(e.id,curve,at).unwrap_or_else(|reason|reason),
-                    None => "Click a drawing curve to trim".into(),
-                }
-            }
+            Effect::Trim(at, reach) => self.s.trim_at(at, reach),
             Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
             Effect::Delete => self.s.delete_sketch_picks(),
             Effect::Preview => {

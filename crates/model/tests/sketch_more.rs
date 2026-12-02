@@ -558,3 +558,98 @@ fn trimming_a_line_welds_independently_drawn_endpoints_at_the_boundary() {
     assert_eq!(entity(&d, s, extra).ends().unwrap().1, p);
     roundtrip(&d);
 }
+
+#[test]
+fn sweep_uses_the_drawn_rail_even_beside_construction_guides_after_reopen() {
+    let (mut d, s) = part();
+    d.sketch_centre_rectangle(s, [10., 15.], [10., 8.], None, false, &[])
+        .unwrap();
+    assert!(d.sketch_paths(s).is_empty());
+    let rail = line(&mut d, s, [20., 0.], [40., 0.]);
+    assert_eq!(d.sketch_paths(s), [vec![rail]]);
+    let opened = Document::from_json(&d.to_json()).unwrap();
+    assert_eq!(opened.sketch_paths(s), [vec![rail]]);
+}
+
+#[test]
+fn sketch_more_on_a_reference_plane_writes_the_lowest_sufficient_file_version() {
+    use solid_model::{PlaneSupport, ReferencePlane};
+    let mut d = Document::new();
+    let plane = d
+        .add_reference_plane(
+            ReferencePlane {
+                support: PlaneSupport::Base(Plane::Xy),
+                offset: 12.,
+            },
+            vec![],
+        )
+        .unwrap();
+    let s = d.add_sketch_on_plane(plane).unwrap();
+    let circle = circle(&mut d, s, [0., 0.], 7.);
+    let f = d.extrude(s, 4.).unwrap();
+    let plain = d.to_json();
+    let ver = |file: &str| -> u32 {
+        file.lines()
+            .find(|line| line.contains("\"version\":"))
+            .unwrap()
+            .split(':')
+            .last()
+            .unwrap()
+            .trim()
+            .trim_end_matches(',')
+            .parse()
+            .unwrap()
+    };
+    assert_eq!(ver(&plain), 19);
+    let k = d.sketch_constrain(s, Diameter(circle, 14.)).unwrap();
+    let saved = d.to_json();
+    assert!(ver(&saved) > ver(&plain));
+    let mut read = Document::from_json(&saved).unwrap();
+    assert!(read.set_plane_offset(plane, 20.));
+    read.sketch_set_dimension(s, k, 20.).unwrap();
+    near(read.volume_of(f).unwrap(), 400. * PI);
+    assert!(read.sketch_unconstrain(s, k));
+    assert_eq!(ver(&read.to_json()), ver(&plain));
+    roundtrip(&read);
+}
+
+#[test]
+fn a_trimmed_side_keeps_its_named_face_on_the_longer_survivor() {
+    use solid_engine::{Engine, MeshEngine};
+    let (mut d, s) = part();
+    let edges = outline(
+        &mut d,
+        s,
+        Outline::Rect {
+            center: [0., 0.],
+            size: [60., 40.],
+        },
+    );
+    let body = d.extrude(s, 10.).unwrap();
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&d.tagged_solid_of(body).unwrap()).unwrap();
+    let position = [15., -20., 5.];
+    let normal = [0., -1., 0.];
+    let name = mesh
+        .face_name(mesh.face_at(position, normal).unwrap() as usize)
+        .unwrap()
+        .clone();
+    let replacement = d
+        .sketch_add_path(
+            s,
+            [-20., -20.],
+            &[Segment::Line { to: [-18., -25.] }, Segment::Line { to: [-10., -20.] }],
+            &[],
+        )
+        .unwrap();
+    d.sketch_trim(s, edges[0], [-15., -20.]).unwrap();
+    let mesh = engine.build(&d.tagged_solid_of(body).unwrap()).unwrap();
+    assert!(mesh.exact);
+    near(mesh.volume, 24250.);
+    assert_eq!(
+        mesh.named_face_index(&name).unwrap(),
+        mesh.face_at(position, normal).unwrap() as usize
+    );
+    assert!(drawing(&d, s).outlines[0].1.contains(&replacement[0]));
+    roundtrip(&d);
+}

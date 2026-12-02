@@ -51,6 +51,8 @@ pub struct Sketch {
     pub outlines: Vec<(OutlineId, Vec<CurveId>)>,
     // Construction curves remain available to the solver and to legacy sweep rails.
     pub(crate) construction: BTreeSet<CurveId>,
+    // Constraint guides are visible, but never become Sweep rails.
+    pub(crate) guides: BTreeSet<CurveId>,
     // Older handwritten files could explicitly own curves in overlapping closed chains.
     pub(crate) legacy_outlines: BTreeSet<OutlineId>,
     // Cap identities carried by surviving curves while their chain is open.
@@ -85,6 +87,7 @@ impl Sketch {
             constraints: vec![],
             outlines: vec![],
             construction: Default::default(),
+            guides: Default::default(),
             legacy_outlines: Default::default(),
             open_caps: Default::default(),
             rectangles: Default::default(),

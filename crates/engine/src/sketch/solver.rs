@@ -438,8 +438,9 @@ impl SketchGeometry {
     ) -> Result<(), SolveError> {
         for (index, _) in self.constraints.iter().enumerate().filter(|(_, (id, _))| u64::from(*id) >= first_new) {
             if let Some(driver) = self.equal_radius_driver(index) {
+                let size = if matches!(self.constraints[index].1, Constraint::Diameter(..)) { "diameter" } else { "radius" };
                 return Err(SolveError { collapsed_curve: None, failing: vec![driver],
-                    message: "The radius dimension is redundant. Equal already ties it to a driving radius.".into() });
+                    message: format!("The {size} dimension is redundant. Equal already ties it to a driving radius.") });
             }
         }
         let solved = solve(self, drag, Purpose::Edit(first_new), holds)?;
