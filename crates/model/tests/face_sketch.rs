@@ -44,7 +44,7 @@ fn a_boss_and_a_blind_pocket_keep_their_height_and_depth_through_plate_edits_and
         for thick in [10., 4., 20.] {
             d.set_extrude(base, thick, false);
             let text = d.to_json();
-            assert!(text.contains("\"version\": 15"));
+            assert!(text.contains("\"version\": 16"));
             let opened = Document::from_json(&text).unwrap();
             assert_eq!(opened.items(), d.items());
             for doc in [&d, &opened] {
@@ -398,4 +398,27 @@ fn a_sketch_with_a_missing_face_name_reopens_on_its_saved_plane_with_a_notice() 
     assert!(opened.open_notes().iter().any(|m| m.contains("uses its saved plane")));
     let result = MeshEngine::new().build(&opened.tagged_solid_of(boss).unwrap()).unwrap();
     assert!(result.exact && (result.centre[1] - 14.).abs() < 1e-7);
+}
+
+#[test]
+fn a_row_directed_by_an_edge_of_an_attached_boss_keeps_both_references_after_reopen() {
+    let (mut doc, plate) = plate();
+    let mut engine = MeshEngine::new();
+    let sk = circle(&mut doc, plate, &mut engine);
+    let (boss, _) = doc.extrude_on_body(CombineMode::Union, plate, sk, 8.).unwrap();
+    let boss_mesh = engine.build(&doc.tagged_solid_of(boss).unwrap()).unwrap();
+    let hit = [0., 10., 20.];
+    let edge = boss_mesh.edge_at(hit).unwrap();
+    let name = boss_mesh.edge_name_at(edge as usize, hit).unwrap();
+    let row = doc.pattern_on_edge(boss, 100., 2, name).unwrap();
+    let text = doc.to_json();
+    assert!(text.contains("\"version\": 16"));
+    let opened = Document::from_json(&text).unwrap();
+    for id in [boss, row] {
+        let before = engine.build(&doc.tagged_solid_of(id).unwrap()).unwrap();
+        let after = engine.build(&opened.tagged_solid_of(id).unwrap()).unwrap();
+        assert!(before.exact && after.exact);
+        assert_eq!(before.volume, after.volume);
+        assert_eq!(before.centre, after.centre);
+    }
 }

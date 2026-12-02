@@ -49,7 +49,7 @@ fn supporting_boundary(name: &PickName) -> Vec<Vec<&crate::SurfaceName>> {
     ends
 }
 
-fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &PickName, label: &str) -> Result<usize, BuildError> {
+fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &PickName, label: &str, split_help: &str) -> Result<usize, BuildError> {
     let candidates = || names.clone().filter(|(_,p)| p.faces == name.faces);
     let mut literal = candidates().filter(|(_,p)| name.ends.is_empty() || name.ends == p.ends);
     let hits = (literal.next(),literal.next());
@@ -63,8 +63,8 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
         _ => {}
     }
     let reason = if hits.1.is_some() || name.faces.len() == 1 && candidates().take(2).count() > 1 {
-        "has split. Pick the piece you want on the input, then press Use Pick."
-    } else { "is gone." };
+        format!("has split. {split_help}")
+    } else { "is gone.".into() };
     Err(BuildError::new(format!("{label}: {} {reason}",name.description)))
 }
 
@@ -131,8 +131,9 @@ impl Mesh {
     }
 
     fn pick_index(&self,name:&PickName,edge:bool,label:&str) -> Result<usize,BuildError> {
-        if edge { index(self.edge_candidates(),name,label) }
-        else { index(self.face_names.iter().enumerate().filter_map(|(i,p)| Some((i,p.as_ref()?))),name,label) }
+        let help = "Pick the piece you want on the input, then press Use Pick.";
+        if edge { index(self.edge_candidates(),name,label,help) }
+        else { index(self.face_names.iter().enumerate().filter_map(|(i,p)| Some((i,p.as_ref()?))),name,label,help) }
     }
 
     pub fn named_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
@@ -416,6 +417,29 @@ impl Bindings {
                     tag.set_face_hit(None);
                     tag.picks.clear();
                 }
+            }
+            Solid::DeferredRepeat { solid, repeat } => {
+                self.prepare(solid, hints, build)?;
+                if let crate::RepeatOperation::AlongEdge { name, spacing, count } = &repeat.operation {
+                    let unavailable = || {
+                        let reason = if name.faces.iter().any(|face| !solid.has_origin(face)) {
+                            format!("{} is gone.", name.description)
+                        } else {
+                            format!("Could not verify {} on the pattern input.", name.description)
+                        };
+                        BuildError::new(reason)
+                    };
+                    let mesh = build(solid, false)?.ok_or_else(unavailable)?;
+                    let index = index(mesh.edge_candidates(), name, "Pattern",
+                        "Choose X, Y or Z in Direction, or recreate the pattern with another edge.")?;
+                    let direction = mesh.straight_edges.get(index).copied().flatten()
+                        .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))?;
+                    let rotation = crate::placement_matrix([0.; 3], repeat.rotation);
+                    let delta = rotation.map(|[x, y, z, _]| dot([x, y, z], direction) * *spacing);
+                    repeat.operation = crate::RepeatOperation::Pattern { step: crate::PatternStep::Linear(delta), count: *count };
+                }
+                let seed = std::mem::replace(&mut **solid, Solid::Invalid("Missing repeat input.".into()));
+                *s = repeat.clone().solid(seed).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
             }
             Solid::Boolean { a, tools, .. } => {
                 self.prepare(a, hints, build)?;

@@ -13,6 +13,8 @@ mod dimensions;
 mod disk;
 mod export;
 mod features;
+mod field_number;
+use field_number::{Quantity, read_value};
 mod finish;
 use finish::Finish;
 mod inspect_view;
@@ -155,6 +157,7 @@ script_mod! {
                         view_right := ToolbarButton{text: "Right" draw_icon.svg: crate_resource("self:resources/icons/view.standard.right.svg")}
                         view_left := ToolbarButton{text: "Left" draw_icon.svg: crate_resource("self:resources/icons/view.standard.left.svg")}
                         view_iso := ToolbarButton{text: "Iso" draw_icon.svg: crate_resource("self:resources/icons/view.standard.isometric.svg")}
+                        perspective := ModeButton{text: "Perspective" draw_icon.svg: crate_resource("self:resources/icons/view.perspective.svg")}
                         section_toggle := ModeButton{text: "Section" draw_icon.svg: crate_resource("self:resources/icons/view.section.svg")}
                         display_shaded_edges := ModeButton{text: "Shaded Edges" draw_icon.svg: crate_resource("self:resources/icons/view.mode.shaded_edges.svg")}
                         display_shaded := ModeButton{text: "Shaded" draw_icon.svg: crate_resource("self:resources/icons/view.mode.shaded.svg")}
@@ -330,6 +333,11 @@ script_mod! {
                     Line{}
                     Bar{
                         status := Label{text: "Ready" draw_text.color: #x4b5563}
+                        open_conflict := Row{visible: false width: Fit
+                            open_conflict_text := Label{text: "" draw_text.color: #x4b5563}
+                            open_anyway := Button{text: "Open Anyway"}
+                            cancel_open := Button{text: "Cancel"}
+                        }
                         sketch_status := Label{visible: false draw_text.color: #x4b5563}
                         Filler{}
                         hint := Label{text: "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" draw_text.color: #x6b7280}
@@ -426,11 +434,13 @@ enum Command {
     Display(solid_viewport::Display),
     Fit,
     View(StandardView),
+    Perspective,
 }
 
 enum FileResult {
-    Opened((Document, solid_model::FileVersion)),
-    Saved(u64, Option<String>, solid_model::FileVersion),
+    Opened(Document, solid_model::FileVersion, Arc<disk::OpenDocument>),
+    OpenElsewhere,
+    Saved(u64, Option<String>, solid_model::FileVersion, Arc<disk::OpenDocument>),
     Exported(String),
     NewPath,
 }
@@ -454,6 +464,8 @@ struct State {
     doc: Document,
     path: Option<PathBuf>,
     disk_version: Option<solid_model::FileVersion>,
+    open_document: Option<Arc<disk::OpenDocument>>,
+    open_elsewhere: Option<PathBuf>,
     selection: Vec<ItemId>,
     last_combination_notices: HashMap<ItemId, (u64, String)>,
     delete_hint_shown: bool,
@@ -680,7 +692,7 @@ impl State {
     fn file_refusal(&self, command: Command) -> Option<&'static str> {
         let file = self.file.as_ref()?;
         match command {
-            Command::Fit | Command::View(_) | Command::Display(_) | Command::Section => None,
+            Command::Fit | Command::View(_) | Command::Perspective | Command::Display(_) | Command::Section => None,
             _ => Some(file.operation.message()),
         }
     }
@@ -740,6 +752,8 @@ impl Default for State {
             doc: Document::new(),
             path: None,
             disk_version: None,
+            open_document: None,
+            open_elsewhere: None,
             selection: Vec::new(),
             last_combination_notices: HashMap::new(),
             delete_hint_shown: false,
@@ -833,12 +847,6 @@ fn show_number(v: f64) -> String {
     text
 }
 
-/// A number as typed into a field. A comma is taken as the decimal point.
-fn read_number(text: &str) -> Option<f64> {
-    let v: f64 = text.trim().replace(',', ".").parse().ok()?;
-    v.is_finite().then_some(v)
-}
-
 fn launch_path(mut args: impl Iterator<Item = std::ffi::OsString>) -> Option<PathBuf> {
     args.find(|arg| !arg.as_encoded_bytes().starts_with(b"--")).map(PathBuf::from)
 }
@@ -886,13 +894,24 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             return finish::edit_size(doc, id, index, text);
         }
     }
-    let Some(value) = read_number(text) else {
-        let message = format!("\"{text}\" is not a number");
-        return if matches!(field, Field::Dimension(_) | Field::Point(..)) {
-            dimensions::with_state(doc, id, message)
-        } else {
-            message
-        };
+    let quantity = match (field, &item.kind) {
+        (Field::Rotation(_), _) | (Field::Size(0), solid_model::Kind::Revolve { .. })
+        | (Field::Size(1), solid_model::Kind::Extrude { .. }) => Quantity::Angle,
+        (Field::Dimension(k), _) if features::sketch(doc, id).is_some_and(|sketch| {
+            matches!(dimensions::lookup(&sketch.constraints, k), Some(solid_engine::Constraint::Angle(..)))
+        }) => Quantity::Angle,
+        _ => Quantity::Length,
+    };
+    let value = match read_value(text, quantity) {
+        Ok(value) => value,
+        Err(error) => {
+            let message = error.message(text);
+            return if matches!(field, Field::Dimension(_) | Field::Point(..)) {
+                dimensions::with_state(doc, id, message)
+            } else {
+                message
+            };
+        }
     };
     match field {
         Field::Point(p, axis) => {
@@ -1725,6 +1744,7 @@ impl App {
         self.s.doc = Document::new();
         self.s.path = None;
         self.s.disk_version = None;
+        self.s.open_document = None;
         self.s.selection.clear();
         self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, false, false);
         self.status(cx, "New document");
@@ -1813,22 +1833,54 @@ impl App {
         };
         let revision = self.s.doc.revision();
         let previous = if mode == WriteMode::Replace { self.s.disk_version.clone() } else { None };
+        let current = self.s.open_document.clone();
         self.start_file(cx, path, FileOperation::Save, move |chosen| {
             let name = chosen.file_name().unwrap_or(chosen.as_os_str()).to_string_lossy();
+            if ordinary_save { disk::check(chosen, &name, previous.as_ref())?; }
+            let disk::OpenClaim::Held(lease) = disk::claim(chosen, current, true)
+                .map_err(|error| format!("Could not save \"{name}\". {error}"))? else { unreachable!() };
             let version = if ordinary_save {
-                disk::check(chosen, &name, previous.as_ref())?;
                 snapshot.write_recorded(mode, |stage, dest, new| {
                     disk::publish(stage, dest, &name, previous.as_ref(), new, disk::exchange)
                 })
             } else {
                 snapshot.write_version(mode)
             }?;
-            Ok(FileResult::Saved(revision, note, version))
+            Ok(FileResult::Saved(revision, note, version, lease))
         });
     }
 
     fn open_from(&mut self, cx: &mut Cx, path: PathBuf) {
-        self.start_file(cx, path, FileOperation::Open, |path| Document::open_recorded(path).map(FileResult::Opened));
+        self.read_document(cx, path, false, false);
+    }
+
+    fn read_document(&mut self, cx: &mut Cx, path: PathBuf, allow_new: bool, anyway: bool) {
+        let current = self.s.open_document.clone();
+        self.start_file(cx, path, FileOperation::Open, move |path| {
+            if allow_new && !path.exists() { return Ok(FileResult::NewPath); }
+            let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+            match disk::claim(path, current, anyway)
+                .map_err(|error| format!("Could not open \"{name}\". {error}"))? {
+                disk::OpenClaim::Elsewhere => Ok(FileResult::OpenElsewhere),
+                disk::OpenClaim::Held(lease) => {
+                    let (doc, version) = Document::open_recorded(path)?;
+                    Ok(FileResult::Opened(doc, version, lease))
+                }
+            }
+        });
+    }
+
+    fn answer_open_elsewhere(&mut self, cx: &mut Cx, open: bool) {
+        let Some(path) = self.s.open_elsewhere.take() else { return };
+        self.ui.view(cx, ids!(open_conflict)).set_visible(cx, false);
+        self.ui.label(cx, ids!(status)).set_visible(cx, true);
+        self.ui.label(cx, ids!(hint)).set_visible(cx, true);
+        if open {
+            self.read_document(cx, path, false, true);
+        } else {
+            self.status(cx, "Open cancelled");
+            SignalToUI::set_ui_signal();
+        }
     }
 
     fn start_file(&mut self, cx: &mut Cx, path: PathBuf, operation: FileOperation,
@@ -1860,7 +1912,8 @@ impl App {
         };
         let path = self.s.file.take().unwrap().path;
         match result {
-            Ok(FileResult::Saved(revision, note, version)) => {
+            Ok(FileResult::Saved(revision, note, version, lease)) => {
+                self.s.open_document = Some(lease);
                 self.s.disk_version = Some(version);
                 self.s.doc.acknowledge_save(revision);
                 let mut message = format!("Saved {}", path.display());
@@ -1879,7 +1932,23 @@ impl App {
                 self.s.path = Some(path);
                 self.status(cx, "Ready");
             }
-            Ok(FileResult::Opened((doc, version))) => {
+            Ok(FileResult::OpenElsewhere) => {
+                if self.s.doc.items().is_empty() { self.refresh_panels(cx); }
+                let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+                let shown = name.chars().take(48).collect::<String>();
+                let abbreviation = if shown.len() < name.len() { "…" } else { "" };
+                let name = format!("{shown}{abbreviation}");
+                self.ui.label(cx, ids!(open_conflict_text))
+                    .set_text(cx, &format!("{name} is already open in another copy of Solid"));
+                self.s.open_elsewhere = Some(path);
+                self.ui.label(cx, ids!(status)).set_visible(cx, false);
+                self.ui.label(cx, ids!(hint)).set_visible(cx, false);
+                self.ui.view(cx, ids!(open_conflict)).set_visible(cx, true);
+                self.ui.button(cx, ids!(cancel_open)).set_key_focus(cx);
+                return;
+            }
+            Ok(FileResult::Opened(doc, version, lease)) => {
+                self.s.open_document = Some(lease);
                 self.s.disk_version = Some(version);
                 self.s.doc = doc;
                 self.s.selection.clear();
@@ -2147,6 +2216,17 @@ impl App {
             }
             Command::Section => self.toggle_section(cx),
             Command::Display(mode) => self.set_display(cx, mode),
+            Command::Perspective => {
+                let on = self.ui.solid_viewport(cx, ids!(viewport)).toggle_perspective(cx);
+                self.sync_perspective(cx);
+                let message = match (self.s.editor.is_some(), on) {
+                    (false, true) => "Perspective view",
+                    (false, false) => "Parallel view",
+                    (true, true) => "Model view will be perspective",
+                    (true, false) => "Model view will be parallel",
+                };
+                self.view_status(cx, message);
+            }
             Command::Fit => {
                 self.ui.solid_viewport(cx, ids!(viewport)).fit(cx);
                 self.view_status(cx, "Fit to view");
@@ -2166,16 +2246,15 @@ impl MatchEvent for App {
         // A path on the command line: open it, or start a new document that saves there.
         let path = launch_path(std::env::args_os().skip(1));
         match path {
-            Some(path) => self.start_file(cx, path, FileOperation::Open, |path| {
-                if path.exists() { Document::open_recorded(path).map(FileResult::Opened) } else { Ok(FileResult::NewPath) }
-            }),
+            Some(path) => self.read_document(cx, path, true, false),
             None => self.document_changed(cx),
         }
     }
 
     fn handle_signal(&mut self, cx: &mut Cx) {
         self.finish_file(cx);
-        if self.s.file.is_some() { return; }
+        // Keep the original document stable until the pending open is answered.
+        if self.s.file.is_some() || self.s.open_elsewhere.is_some() { return; }
         self.take_built(cx);
         self.show_export_dialog_when_ready(cx);
     }
@@ -2193,6 +2272,14 @@ impl MatchEvent for App {
     }
 
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
+        if self.s.open_elsewhere.is_some() {
+            if self.ui.button(cx, ids!(open_anyway)).clicked(actions) {
+                self.answer_open_elsewhere(cx, true);
+            } else if self.ui.button(cx, ids!(cancel_open)).clicked(actions) {
+                self.answer_open_elsewhere(cx, false);
+            }
+            return;
+        }
         // Fields first: a click elsewhere takes the focus from a field in the same batch, and
         // its value belongs to the item that was selected before the click.
         if self.s.file.is_none() && self.s.accepts_commands() {
@@ -2284,6 +2371,7 @@ impl MatchEvent for App {
             (ids!(view_right), Command::View(StandardView::Right)),
             (ids!(view_left), Command::View(StandardView::Left)),
             (ids!(view_iso), Command::View(StandardView::Isometric)),
+            (ids!(perspective), Command::Perspective),
             (ids!(section_toggle), Command::Section),
         ] {
             if clicked(&self.ui, cx, id) {
@@ -2564,6 +2652,11 @@ impl AppMain for App {
             }
         }
         if let Event::KeyDown(key) = event {
+            if self.s.open_elsewhere.is_some() {
+                if key.key_code == KeyCode::Escape { self.answer_open_elsewhere(cx, false); }
+                else { self.ui.handle_event(cx, event, &mut Scope::empty()); }
+                return;
+            }
             if self.s.file.is_some() {
                 if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
                     self.command(cx, cmd);
@@ -3282,7 +3375,7 @@ mod tests {
         };
         assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
             "New", "Open", "Save", "Save As", "Export STL", "Undo", "Redo",
-            "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Section",
+            "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Perspective", "Section",
             "Shaded Edges", "Shaded", "Wireframe",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(feature_bar))), [
@@ -3344,6 +3437,45 @@ mod tests {
     }
 
     #[test]
+    fn the_chooser_and_launch_path_offer_the_same_open_conflict_choice() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let path = std::env::temp_dir().join(format!("solid-open-choice-{}.solid", std::process::id()));
+        let mut on_disk = Document::new();
+        on_disk.add(ShapeKind::Cylinder);
+        on_disk.save(&path).unwrap();
+        let disk::OpenClaim::Held(_other) = disk::claim(&path, None, false).unwrap() else { panic!() };
+        for launch in [true, false] {
+            app.s.doc.add(ShapeKind::Box);
+            let revision = app.s.doc.revision();
+            if launch {
+                app.read_document(&mut cx, path.clone(), true, false);
+            } else {
+                app.s.asked = Some(Asked::Open(revision));
+                app.handle_actions(&mut cx, &[Box::new(FileDialogAction::FileSelected {
+                    id: id!(dialog), paths: vec![path.clone()],
+                })]);
+            }
+            wait_for_file(&mut cx, &mut app);
+            assert!(app.ui.view(&cx, ids!(open_conflict)).visible());
+            assert!(app.ui.label(&cx, ids!(open_conflict_text)).text().contains("is already open in another copy of Solid"));
+            assert_eq!(app.s.doc.revision(), revision);
+            let button = if launch { ids!(cancel_open) } else { ids!(open_anyway) };
+            let uid = app.ui.button(&cx, button).widget_uid();
+            let actions = cx.capture_actions(|cx| cx.widget_action(uid, ButtonAction::Clicked(Default::default())));
+            app.handle_actions(&mut cx, &actions);
+            assert!(!app.ui.view(&cx, ids!(open_conflict)).visible());
+            if launch {
+                assert!(app.s.file.is_none());
+                assert_eq!(app.s.doc.revision(), revision);
+            } else {
+                wait_for_file(&mut cx, &mut app);
+                assert_eq!(app.s.doc.items(), on_disk.items());
+            }
+        }
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
     fn numbers_show_without_trailing_zeros() {
         assert_eq!(show_number(40.0), "40");
         assert_eq!(show_number(12.5), "12.5");
@@ -3351,16 +3483,6 @@ mod tests {
         assert_eq!(show_number(-0.0001), "0");
         assert_eq!(show_number(1.0004), "1");
         assert_eq!(show_number(-3.25), "-3.25");
-    }
-
-    #[test]
-    fn typed_numbers_take_a_comma_or_a_point_and_refuse_the_rest() {
-        assert_eq!(read_number(" 12.5 "), Some(12.5));
-        assert_eq!(read_number("12,5"), Some(12.5));
-        assert_eq!(read_number("-3"), Some(-3.0));
-        assert_eq!(read_number("abc"), None);
-        assert_eq!(read_number(""), None);
-        assert_eq!(read_number("inf"), None);
     }
 
     #[test]

@@ -171,6 +171,11 @@ impl Exact {
                     }
                 }
             }
+            let straight = !chain.info.closed && chain.edge_ids.iter().all(|&id|
+                properties.edges[id].kind == "line");
+            mesh.straight_edges.push(if straight {
+                crate::repeat::straight_direction(&chain.points)
+            } else { None });
             mesh.edge_names.push(name);
             mesh.edge_info.push(chain.info);
         }

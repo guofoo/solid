@@ -4,7 +4,7 @@ One page on purpose. It grows only when a version needs it.
 
 ## Shape
 
-A single Cargo workspace with four crates. Rust on Makepad, macOS first.
+A single Cargo workspace: four crates and a small remote client. Rust on Makepad, macOS first.
 
 ```
 app              the window: toolbar, object list, properties panel, status bar, commands, files
@@ -14,7 +14,8 @@ crates/engine    the modeling interface and its backends: solids in, meshes out 
 tools/remote     a small client that drives a running app, for scripted demos and checks
 ```
 
-Dependencies point one way: `app -> viewport`, `app -> model -> engine`. The viewport knows
+Dependencies point one way: `app -> viewport`, `app -> model -> engine`, and `app -> engine`
+to hand recipes to the build workers. The viewport knows
 nothing of documents or modeling: the app hands it meshes and placements and it reports picks and
 drags. `model` and `engine` build and test without a window, so most logic is tested with plain
 `cargo test` in seconds.
@@ -32,7 +33,7 @@ solids (box, cylinder, extrude, cut, fillet, shell, ...)
 
 This is the one decision that keeps the kernel replaceable.
 
-**Preview and exact evaluation.** The scene and nested-property workers each publish the original mesh first. The UI takes the preview before refinement can begin. A background-priority worker waits for the pointer to be released and for 200 ms of quiet, then translates each current recipe to Makepad’s B-rep graph. Its kernel thread reserves a 1 GiB stack. The exact body supplies face membership, sharp edges, bounds and mass properties. Untrimmed balls, round bars, pointed cones and tori use a regular display grid. The UI swaps current revisions only, rebinding local point and normal picks to the new mesh. Unsupported geometry, panic or a five-second recipe deadline leaves the preview in place. Only a refusal by both engines is shown. `Mesh::exact` identifies the result. `SOLID_ENGINE=mesh` disables refinement. `SOLID_ENGINE_TRACE=1` logs the backend, triangle count, volume and build time. CLI STL export waits for the final evaluation. Interactive export snapshots the displayed body and reports when it used a preview.
+**Preview and exact evaluation.** The scene and nested-property workers each publish the original mesh first. The UI takes the preview before refinement can begin; a preview that failed is not shown, and a body that has a named exact mesh can keep it until the new exact body arrives. A background-priority worker waits for the pointer to be released and for 200 ms of quiet, then translates each current recipe to Makepad’s B-rep graph. Its kernel thread reserves a 1 GiB stack. The exact body supplies face membership, sharp edges, bounds and mass properties. Untrimmed balls, round bars, pointed cones and tori use a regular display grid. The UI swaps current revisions only, rebinding local point and normal picks to the new mesh. Unsupported geometry, a panic, or a recipe that runs out of time (it is tried with 5, then 10, then 15 seconds of CPU allowance) leaves the preview in place. Only a refusal by both engines is shown. `Mesh::exact` identifies the result. `SOLID_ENGINE=mesh` disables refinement. `SOLID_ENGINE_TRACE=1` logs the backend, triangle count, volume and build time. CLI STL export waits for the final evaluation. Interactive export snapshots the displayed body and reports when it used a preview.
 
 **Vendored source.** `vendor/csg_brep` and `vendor/csg_brep_model` contain the kernel and modeling facade restored from Makepad revision `2b8b9e267` by the N-035 trial. The kernel carries its LICENSE, NOTICE and ATTRIBUTION.md. The first vendor commit preserves the trial’s facade compatibility repair. Only the engine depends on the facade. Both crates are excluded from workspace membership. Run their suites explicitly from the repository root with `CARGO_BUILD_JOBS=5 cargo test --release --offline -p makepad-csg-brep -p makepad-csg-brep-model -- --test-threads=1`.
 
@@ -80,12 +81,14 @@ A finishing pick can also carry an exact name (v0.14). The document tags recipe 
 item IDs and sketch curve IDs. The engine translates kernel origins into generating roles,
 including the two incident faces of an edge and the other faces at its ends when needed.
 The command worker captures the name against the input before cutting or rounding. A rebuild
-resolves it on that input and retains the last good body if it is gone or ambiguous. Hole
-positions are anchored in the generating item's frame and projected onto the named face.
+resolves it on that input and retains the last good body if it is gone or ambiguous. A hole's
+place is an anchor fixed in the frame of the item that made its face, and follows the face
+only along its normal (N-044); the panel's `X` and `Y` are read from the middle of the face.
 The preview reuses resolved points for an unchanged input recipe. The replacement worker
 rebinds selected and hovered parts by a unique name, or by the local hit for point picks.
 Only explicit document edits persist names. Geometry caches, kernel keys and per-build
-face and edge numbers stay out of the file.
+face and edge numbers stay out of the file. An edge-directed repeat is lowered after the engine
+resolves the named straight edge on its seed. The file holds the name, spacing and count.
 
 ## Sketches (v0.3, reworked in v0.5)
 
@@ -103,8 +106,10 @@ face and edge numbers stay out of the file.
   snapped plane coordinates, reports a drag of a point, and draws the labels it is given as
   text over the view. What a click means is decided by a state machine in the app with no
   widget code, so it is unit tested.
-- Solving, and meshing a sketch's lines and fill, run on the UI thread: they take microseconds
-  and must follow the pointer (N-025). Bodies never do.
+- Solving, and meshing a sketch's lines and fill, run on the UI thread: at ordinary sizes they
+  take microseconds and must follow the pointer (N-025). Bodies never do. A sketch of 200
+  lines takes 46 to 480 ms a solve and stalls the window (measured by the audit of
+  2026-12-02): a known problem.
 
 ## How a version is built
 
@@ -124,11 +129,21 @@ The demo scripts of all earlier versions must keep passing: they are the regress
 read button names, field order and status texts, so a change to any of those is a change to
 a script, made on purpose and listed.
 
+## File opens
+
+The file worker takes a shared OS lock in the temporary directory, keyed by canonical document
+path. A short exclusive probe detects another copy before reading. An approved open takes its
+own shared lock. Save keeps the path reservation across atomic replacement.
+
 ## Threads
 
-- The UI thread never blocks. Evaluation runs on a worker; the viewport shows the last good
+- Bodies are built on workers, never on the UI thread; the viewport shows the last good
   result until the new one arrives.
-- A newer edit cancels an evaluation that is still running.
+- Two things still run on the UI thread and grow with the document: solving a sketch, and
+  preparing every part's recipe on any change, a change of selection included (36 ms among
+  4,000 boxes). Both are known problems from the audit of 2026-12-02.
+- A newer edit cancels a display build that is still running, at its next checkpoint. A
+  command's own build that has been superseded can run to its end; its result is not used.
 
 ## Viewport
 
@@ -137,7 +152,9 @@ sketch and kernel crates. Its look is the model for this one.
 
 - The scene is drawn into a pass of its own (colour and depth textures) and shown on a quad, as
   Makepad's `examples/hello_3d` does.
-- Camera: orbit, pan, zoom, fit, standard views. Perspective, 32 degrees.
+- Camera: orbit, pan, pointer-anchored zoom, fit and true elevations. Parallel by default.
+  Perspective uses a 32° vertical field of view. Sketch editing keeps its own parallel camera.
+  Drawing, edge occlusion, rays and handles use the active projection.
 - Drawing: shaded faces lit from the viewer's side, sharp edges as lines of constant width on
   screen, a ground grid with coloured axes, and the handles of the active tool in front of all.
 - Picking: a ray cast against the body meshes on the CPU. Handles are picked by distance on screen.

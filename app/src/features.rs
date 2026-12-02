@@ -547,8 +547,9 @@ pub fn edit_outline(doc: &mut Document, id: ItemId, key: OutlineId, index: usize
             Err(reason) => return reason,
         };
     } else {
-        let Some(v) = read_number(text) else {
-            return format!("'{text}' is not a number");
+        let v = match read_value(text, Quantity::Length) {
+            Ok(value) => value,
+            Err(error) => return error.explain(text, || format!("'{text}' is not a number")),
         };
         match (&mut outline, index) {
             (Outline::Rect { center, .. } | Outline::Circle { center, .. }, 0 | 1) => center[index] = v,

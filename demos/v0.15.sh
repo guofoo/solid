@@ -86,7 +86,7 @@ class Window:
         assert path.stat().st_size>1000
     def save(self,path):
         self.press('Save')
-        return wait(lambda:json.loads(path.read_text()),lambda d:d['version']==15 and any('support' in i.get('sketch',{}) for i in d['items']),'version 15 saved')
+        return wait(lambda:json.loads(path.read_text()),lambda d:d['version']==16 and any('support' in i.get('sketch',{}) for i in d['items']),'version 16 saved')
 
 @contextmanager
 def opened(path):

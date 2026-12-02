@@ -774,6 +774,20 @@ impl State {
         self.fit_pending = frame_bodies;
     }
 
+    fn toggle_perspective(&mut self) -> bool {
+        let on = self.model_camera_mut().toggle_perspective();
+        if !on {
+            let target = self.model_camera().target;
+            let radius = self.shown.iter().flat_map(|shown| shown.body.corners())
+                .map(|point| length(sub(point, target))).fold(0., f64::max);
+            let camera = self.model_camera_mut();
+            // Perspective zoom can put the eye inside a solid. Parallel scale is
+            // independent of distance, so recover a view from outside the scene.
+            camera.distance = camera.distance.max(radius * 1.08);
+        }
+        on
+    }
+
     fn aspect(&self) -> f64 {
         (self.rect.size.x / self.rect.size.y.max(1.0)).max(0.01)
     }
@@ -919,7 +933,11 @@ impl State {
             }
             Handle::Section => true,
             Handle::Ring(i) => {
-                let sight = normalize(sub(self.camera.eye(), pivot));
+                let sight = if self.camera.perspective() {
+                    normalize(sub(self.camera.eye(), pivot))
+                } else {
+                    self.camera.basis().2
+                };
                 sight[i].abs() >= 8.0_f64.to_radians().sin()
             }
         }
@@ -1648,7 +1666,22 @@ impl Widget for SolidViewport {
                 if amount != 0.0 {
                     // A wheel notch is about 120 units, a touchpad sends many small ones.
                     cx.widget_action(uid, ViewportAction::Navigated("Zoomed view"));
-                    self.state.camera.zoom((amount * 0.0015).exp());
+                    let factor = (amount * 0.0015).exp();
+                    if self.state.sketch.is_some() {
+                        self.state.camera.zoom(factor);
+                    } else {
+                        let rect = self.state.rect;
+                        let delta = fe.abs - (rect.pos + rect.size * 0.5);
+                        let camera = &self.state.camera;
+                        let depth = if camera.perspective() {
+                            let (origin, ray) = self.state.ray_at(fe.abs);
+                            self.state.pick(origin, ray)
+                                .map_or(camera.distance, |(_, p)| dot(sub(p, origin), camera.basis().2))
+                        } else {
+                            camera.distance
+                        };
+                        self.state.camera.zoom_at(factor, delta.x, delta.y, rect.size.y, depth);
+                    }
                     if self.state.parts_active() { self.state.update_hover(fe.abs); }
                     self.area.redraw(cx);
                 }
@@ -1757,6 +1790,19 @@ impl SolidViewportRef {
         }
     }
 
+    pub fn perspective(&self) -> bool {
+        self.borrow().is_some_and(|inner| inner.state.model_camera().perspective())
+    }
+
+    pub fn toggle_perspective(&self, cx: &mut Cx) -> bool {
+        let Some(mut inner) = self.borrow_mut() else { return false };
+        inner.end_press(cx);
+        let on = inner.state.toggle_perspective();
+        inner.state.refresh_hover |= inner.state.parts_active();
+        inner.area.redraw(cx);
+        on
+    }
+
     pub fn update_sketch_plane(&self, cx: &mut Cx, plane: SketchPlane) {
         if let Some(mut inner) = self.borrow_mut() {
             if let Some(mode) = &mut inner.state.sketch { mode.plane = plane; }
@@ -1853,9 +1899,32 @@ mod tests {
     #[test]
     fn a_handle_clipped_by_its_draw_scale_cannot_be_grabbed() {
         let mut s = State::default();
+        s.camera.toggle_perspective();
         s.camera.distance = 100.0;
         let pivot = add(s.camera.eye(), scale(s.camera.basis().2, 50.0));
         assert!(!s.handle_visible(Handle::Arrow(0), pivot, 3.0));
+    }
+
+    #[test]
+    fn returning_to_parallel_pulls_the_eye_out_of_the_body_without_changing_scale() {
+        let mut s = State::default();
+        let mut cx = Cx::new(Box::new(|_, _| {}));
+        s.shown.push(Shown {
+            body: SceneBody {
+                id: 1, color: [0; 3], matrix: IDENTITY,
+                mesh: Arc::new(MeshData { min: [-10.; 3], max: [10.; 3], ..Default::default() }),
+            },
+            faces: Geometry::new(&mut cx),
+            edges: Geometry::new(&mut cx),
+        });
+        s.camera.target = [0.; 3];
+        assert!(s.toggle_perspective());
+        s.camera.zoom(0.01);
+        let height = s.camera.units_per_point(s.camera.distance, 660.);
+        assert!(!s.toggle_perspective());
+        assert_eq!(s.camera.units_per_point(s.camera.distance, 660.), height);
+        let depth = s.camera.project([0., 0., 10.], 1.4).unwrap().1;
+        assert!(s.camera.draws_depth(depth));
     }
 
     #[test]
@@ -1925,7 +1994,7 @@ mod tests {
         body.matrix[0][3] = 55.0;
         body.matrix[1][3] = 20.0;
         assert!(body.wholly_inside(&cam, aspect), "the demo cylinder keeps the default camera");
-        body.matrix[0][3] = 90.0;
+        body.matrix[0][3] = 120.0;
         assert!(!body.wholly_inside(&cam, aspect), "a corner crosses the edge");
         body.matrix[0][3] = 10000.0;
         assert!(!body.wholly_inside(&cam, aspect));
@@ -1940,27 +2009,27 @@ mod tests {
     }
 
     #[test]
-    fn the_demo_drags_still_hit_the_x_handles_and_reach_their_final_snaps() {
+    fn the_parallel_demo_drags_hit_the_x_handles_and_reach_their_final_snaps() {
         let mut s = State::default();
         s.rect.pos = dvec2(231.0, 41.0);
         s.rect.size = dvec2(838.0, 738.0);
-        let start = dvec2(930.0, 472.0);
+        let start = dvec2(895.0, 465.0);
         let pivot = [55.0, 20.0, 0.0];
         s.tool = Tool::Move;
         assert_eq!(s.handle_at_pivot(start, pivot), Some(Handle::Arrow(0)));
         let (o, d) = s.ray_at(start);
         s.drag = Drag::MoveAxis { axis: 0, pivot, start: line_param_nearest_ray(pivot, axis(0), o, d).unwrap() };
         let mut actions = Vec::new();
-        s.pointer_up(start, dvec2(800.0, 436.0), false, true, &mut |a| actions.push(a));
+        s.pointer_up(start, dvec2(789.0, 433.0), false, true, &mut |a| actions.push(a));
         assert!(matches!(actions.as_slice(), [ViewportAction::MoveBy { delta }, ViewportAction::DragEnd] if *delta == [-32.0, 0.0, 0.0]));
 
-        let start = dvec2(770.0, 459.0);
+        let start = dvec2(774.0, 461.0);
         let pivot = [23.0, 20.0, 0.0];
         s.tool = Tool::Rotate;
         assert_eq!(s.handle_at_pivot(start, pivot), Some(Handle::Ring(0)));
         s.drag = Drag::Rotate { axis: 0, pivot, last: s.angle_at(start, 0, pivot).unwrap(), turned: 0.0 };
         actions.clear();
-        s.pointer_up(start, dvec2(777.0, 305.0), false, true, &mut |a| actions.push(a));
+        s.pointer_up(start, dvec2(774.0, 307.0), false, true, &mut |a| actions.push(a));
         assert!(matches!(actions.as_slice(), [ViewportAction::RotateBy { axis: 0, degrees: 90.0 }, ViewportAction::DragEnd]));
     }
 }

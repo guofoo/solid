@@ -125,7 +125,10 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
             return "Depth through".into();
         }
     }
-    let Some(value) = read_number(text) else { return format!("\"{text}\" is not a number") };
+    let value = match read_value(text, Quantity::Length) {
+        Ok(value) => value,
+        Err(error) => return error.message(text),
+    };
     if value <= 0. {
         return "Feature sizes must be greater than zero".into();
     }

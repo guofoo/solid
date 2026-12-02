@@ -8,6 +8,8 @@ use makepad_strict_json::Value;
 use solid_engine::{Constraint, Curve, Outline, Plane, Segment, P2};
 use std::{collections::HashSet, fmt::Write};
 
+pub(super) const SUPPORT_SINCE: u64 = 16;
+
 pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
     let plane = match s.plane {
         Plane::Xy => "xy",
@@ -161,7 +163,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         _ => return Err("needs a sketch plane of xy, xz or yz".into()),
     };
     let mut s = Sketch::new(plane);
-    if let Some(a) = entry.get("support").filter(|_| version >= 15) {
+    if let Some(a) = entry.get("support").filter(|_| version >= SUPPORT_SINCE) {
         let vector = |k| {
             a.get(k)
                 .and_then(super::numbers)

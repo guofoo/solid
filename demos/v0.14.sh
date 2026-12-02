@@ -62,7 +62,7 @@ class Window:
         assert f'Picked: 1 {wanted}' in tree,(body,point,[s for s in tree.splitlines() if 'Picked' in s or ',789' in s])
         self.press(tool)
         self.select(tool+' 1')
-    def click_on_top(self,dimensions,point):
+    def click_on_top(self,dimensions,point,sketch=False):
         canvas=self.rc('ui','find','role=canvas')
         m=re.search(r'(\d+),(\d+) (\d+)x(\d+)',canvas)
         assert m,canvas
@@ -70,13 +70,13 @@ class Window:
         # Top view after Fit. The point is relative to the centre of the current bounds.
         t=math.tan(math.radians(16))
         half=min(math.atan(t*w/h),math.radians(16))
-        depth=1.08*math.hypot(*dimensions)/2/math.sin(half)-point[1]
+        depth=1.08*math.hypot(*dimensions)/2/math.sin(half)-(point[1] if sketch else 0)
         pixel=h/(2*t*depth)
         x,y=round(x+w/2+point[0]*pixel),round(y+h/2+point[2]*pixel)
         for event in ['move','click']: self.rc('mouse',f'k={event}',f'x={x}',f'y={y}','wait=1')
     def edit_outline(self,dimensions,point):
         self.select('Sketch 1'); self.press('Edit Sketch')
-        self.click_on_top(dimensions,point)
+        self.click_on_top(dimensions,point,sketch=True)
         wait(self.ui,lambda t:'Selected outline' in t or 'Centre u' in t,'selected sketch outline')
     def frame(self,label):
         self.press('Iso')
