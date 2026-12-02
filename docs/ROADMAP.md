@@ -543,6 +543,24 @@ branch was begun by a Codex engineer and finished by a Claude engineer after the
 | A Sketch Row's fields; mirror about any line; a typed length for a line | `bh3sketch` |
 | Demo scripts and exact builds independent of machine load | `fixload` |
 
+### v0.31 "Hole positions" (in work; decision N-080)
+
+**A user can** place holes the way the Hole Wizard does: draw points in a sketch on a face,
+dimension them, and make one Hole at all of them. *Timebox: half a day.*
+
+Demo script:
+1. Box 100 x 60 x 10. Sketch on its top face. **Point**: four points. Dimension each 10 from
+   the two nearest edges of the part. Finish.
+2. With the sketch selected, **Hole**: the panel reads "At the 4 points of Sketch 2".
+   Counterbore, M5, through. One row in the tree; the volume matches the formula.
+3. Edit the sketch: a fifth point at the origin. Five holes. Change one 10 to 15: that hole
+   moves and the others stay.
+4. Box length 100 to 140: every hole is still 10 (or 15) from its edges.
+5. A round boss on the top; in a new sketch a point snapped to the centre of the boss's
+   rim; **Hole**, tapped M4. Move the boss: the hole stays on its axis.
+6. Delete one point: four holes, and a Measure between two others reads as before. Save,
+   quit, reopen: the same part.
+
 ### In work
 
 | What | State |
@@ -551,6 +569,7 @@ branch was begun by a Codex engineer and finished by a Claude engineer after the
 | Review E: the repairs of v0.30.6 read and run by someone who did not write them | First pass: tests of the app that still stop on a clock; second pass running |
 | `app/src/main.rs` split into modules (N-079) | Running (`splitmain`) |
 | The repairs for both, on top of the split | Next |
+| v0.31: the model and the engine first; the window after the split | Running (`v031`) |
 
 ## Later (pulled in by demand, order not fixed)
 
