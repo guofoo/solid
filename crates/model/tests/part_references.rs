@@ -687,6 +687,14 @@ fn editing_only_the_sketch_keeps_its_stock_but_an_edit_to_the_stock_or_undo_inva
     )
     .unwrap();
     assert!(doc.only_item_edited_since(sk, rev));
+    // History may publish a recovered support within the same document revision.
+    // Keeping the face grid cannot make edges of an omitted feature current.
+    let a = doc.drawing_plane_in_history(sk, &Default::default()).unwrap();
+    let b = doc.drawing_plane_in_history(sk, &[plate].into_iter().collect()).unwrap();
+    let (solid_engine::Solid::OnFace(a), solid_engine::Solid::OnFace(b)) = (a, b) else {
+        panic!("expected two face queries");
+    };
+    assert!(!a.same_support_grid(&b), "a change in omitted stock invalidates the edge catalogue");
     doc.set_shape(
         plate,
         Shape::Box {

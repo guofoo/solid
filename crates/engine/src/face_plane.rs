@@ -70,6 +70,7 @@ impl OnFace {
     pub fn same_support_grid(&self, other: &Self) -> bool {
         self.name == other.name && self.grid == other.grid && self.plane == other.plane
             && self.source_placement == other.source_placement && self.source.body == other.source.body
+            && self.source.omitted == other.source.omitted
     }
 }
 
