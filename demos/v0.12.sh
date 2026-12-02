@@ -137,8 +137,7 @@ y -= 8
 across = (x - z) / math.sqrt(2)
 along = (x + z) / math.sqrt(2)
 up = y * c - along * s
-depth = d - along * c - y * s
-k = vh / (2 * math.tan(t) * depth)
+k = vh / (2 * math.tan(t) * d)
 print(round(vx + vw / 2 + across * k), round(vy + vh / 2 - up * k))
 PY
 }
@@ -290,7 +289,7 @@ measure | grep -q '80 x 16 x 55' || fail "plate did not build"
 press Top
 expect_status "Top view"
 find_view
-top_click -7 10
+click $(top_xy -7 10 8)
 press "Sketch on Face"
 find_view
 rc ui find q='role=static_text text="Top (XZ)"' | grep -q 'Top (XZ)' || fail "sketch plane is not the plate top"
@@ -394,8 +393,8 @@ rc ui find role=button | awk -v row_y="$FIRST_ROW_Y" '
             if (size[1]<1 || at[1]+size[1]>1320) bad=1
         }
     }
-    END { exit (bad || buttons!=26) }
-' || fail "all 26 first-row button bounds must fit the 1320-point window"
+    END { exit (bad || buttons!=27) }
+' || fail "all 27 first-row button bounds must fit the 1320-point window"
 view_center=$(echo "$VIEW" | awk '{ print $1+$3/2 }')
 for view in Front Back Top Bottom Right Left; do
     press "$view"
@@ -482,9 +481,9 @@ expect_status "Top view"
 find_view
 press Measure
 expect_status "Pick the first point to measure"
-click $(top_xy 20 -8 22)
+click $(top_xy 20 -8 8)
 expect_status "Pick the second point to measure"
-top_click 31 10
+click $(top_xy 31 10 8)
 expect_status "12 mm from the first point to the face. Face angle 0°. Faces parallel, 12 mm apart"
 park
 frame boss-height
@@ -493,7 +492,7 @@ echo "ok   boss height 12 mm square to the plate despite a slanted pick-to-pick 
 CHECK="nonparallel measurement"
 rc key c=Escape wait=1 >/dev/null
 expect_status "Pick the first point to measure"
-click $(top_xy 20 -8 22)
+click $(top_xy 20 -8 8)
 expect_status "Pick the second point to measure"
 press Iso
 expect_status "Isometric view"
