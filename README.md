@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-02): v0.30.5 is the newest release.** Every version through `v0.30` is tagged. Four independent reviews of the day's sixteen versions confirmed 52 faults; all are repaired in `v0.30.1` to `v0.30.5` (`v0.30.3` and `v0.30.4` are inside `v0.30.5` and have no tags of their own). A by-hand session on that code still says a SolidWorks user needs a guide; its findings are in repair. Tags: `v0.1` to `v0.30`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1`, `v0.14.1` to `v0.14.5`, `v0.23.1`, `v0.25.1`, `v0.30.1`, `v0.30.2` and `v0.30.5`.
+**Status (2026-12-02): v0.30.6 is the newest release.** Every version through `v0.30` is tagged. Four independent reviews of the day's sixteen versions confirmed 52 faults; all are repaired in `v0.30.1` to `v0.30.5` (`v0.30.3` and `v0.30.4` are inside `v0.30.5` and have no tags of their own). A by-hand session on that code said a SolidWorks user still needs a guide; `v0.30.6` repairs what it found (an exact Rib over a fillet, Measure between hole axes, references that follow a part that grows, Up to Next, lists for choices, Select Other, a prompt on close). A fourth by-hand session and a review of those repairs are running on it. Tags: `v0.1` to `v0.30`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1`, `v0.14.1` to `v0.14.5`, `v0.23.1`, `v0.25.1`, `v0.30.1`, `v0.30.2`, `v0.30.5` and `v0.30.6`.
 
 The v0.30 “Habits” hidden-window tour centres a sketch with Dimension, mirrors a gusset,
 and patterns a boss with `demos/v0.30.sh`.

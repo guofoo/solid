@@ -23,7 +23,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   Cancel. Save closes once the file is written; a conflict or a cancelled Save As
   keeps the window open. Quit still asks by a second Quit.
 - Quit or Close during a Save waits for the file, says so, and closes once it is
-  written; asking again closes at once and keeps the recovery copy. Shutdown waits
+  written; asking again closes at once and keeps the last recovery copy that was
+  written. Shutdown waits
   on facts (a confirmed write, a writer that has ended), not on three seconds.
 - A Recent update and Open Recovered wait for their turn while another copy holds
   the lock, instead of giving up after a deadline; a Recent list that cannot be
@@ -63,9 +64,10 @@ One entry per version: what a user can now do, and what is known not to work yet
   and a centre point, including the sketch origin. Shift-click the curves and centre
   or direction line, then press Apply Row or Apply Ring. Direction is chosen from
   X, Y or Line.
-- Tests and demo scripts no longer fail because the machine is busy: under them the exact
-  build keeps its CPU allowance but its wall-clock watchdog waits `tools/gate/hang-seconds`,
-  and every wait in a demo driver is for a named condition. A person's window is unchanged.
+- The demo scripts and the exact builds in tests no longer fail because the machine is
+  busy: under them the exact build keeps its CPU allowance but its wall-clock watchdog waits
+  `tools/gate/hang-seconds`, and every wait in a demo driver is for a named condition. A
+  person's window is unchanged. Some tests of the app still stop on a clock (see below).
 
 - A Rib over a filleted or chamfered inside corner, against a round or drafted boss,
   or with its ends on the fillet itself, is exact: the gusset of an L bracket with a
@@ -88,6 +90,31 @@ One entry per version: what a user can now do, and what is known not to work yet
   edge directly. Where two edges overlap on screen, Select Other offers both.
 - A feature hides the sketches it uses. Select a sketch row or edit the sketch
   to see its curves again. Unused sketches stay visible.
+
+**Known problems**
+
+- **Some tests of the app still stop on a clock of 5 to 30 seconds**, against the rule that
+  this release wrote down (N-078): the helpers behind the Save and Open tests, the tests of
+  the recovery copies, one of the new lists and one of the file lock, which also asserts on
+  elapsed time. On a very busy machine they can fail for no fault of the code. Found by the
+  review of this release; in repair.
+- The demo scripts run the app with the long watchdog, so no script shows what a person
+  sees when an exact build runs out of time and the part is shown as an approximate body.
+- A second Quit during a Save that hangs ends at once, as asked. Edits made after the last
+  recovery copy, which is written every few seconds, are then in neither file.
+- Under an approximate Rib a part takes sketch references and a Hole from two edges only
+  while the Rib is its last feature. After a further feature, or under an approximate Sweep
+  or Loft, they are still refused. A bent Rib against a curved face is approximate and is
+  left out of STEP.
+- A Shell of a pointed cone or of a tapered body takes about four seconds of CPU, and more
+  than its first allowance when the machine is busy: it is shown as "about" first.
+- A hidden edge picked through Select Other is not highlighted through the faces in shaded
+  views. A Hole's Depth "through" is still a typed word. Features cannot be dragged to
+  another place in the tree. The label of a right angle is drawn some way from its line.
+- A Hole cannot be placed by a sketch point. The recovery offer gives its time in UTC. A
+  STEP file's solid is named after the last feature, not the part.
+- The fourth by-hand session and the third grade are on this build and will be recorded
+  with the next release.
 
 ## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
 

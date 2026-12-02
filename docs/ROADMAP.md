@@ -3,12 +3,14 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02, noon): v0.1 to v0.30 are done and tagged, with fix releases through
-v0.30.5, which holds the repairs for all 52 faults that four independent reviews confirmed
-in the day's sixteen versions. The second architect's grade, on that code, is 66 of 100
-(90 passes); the third by-hand session's findings are in repair as v0.30.6. The Codex
-account reached its usage limit at 11:34: a few Claude engineers continue the most
-important repairs, and five branches wait with their work committed.**
+**Status (2026-12-02, 13:40): v0.1 to v0.30 are done and tagged, with fix releases through
+v0.30.6. v0.30.5 holds the repairs for all 52 faults that four independent reviews confirmed
+in the day's sixteen versions; v0.30.6 holds the repairs for the third by-hand session. The
+second architect's grade, on the code of v0.30.5, was 66 of 100 (90 passes); the third
+follows the fourth by-hand session, which is running on v0.30.6 beside a review of its
+repairs. The Codex account reached its usage limit at 11:34: Claude engineers, three or
+four at a time, finished the eight repair branches. With no branch open, `app/src/main.rs`
+is being split (N-079).**
 
 ## How this roadmap works
 
@@ -524,21 +526,31 @@ Every one was reproduced by a failing test before it was repaired, and the branc
 merged by one engineer per pass (decision N-069), who found six more faults that no single
 branch had. Decisions N-065 to N-068 and N-078 are the rulings.
 
-### In work: the third by-hand session's findings (v0.30.6)
+### The third by-hand session's findings (done, v0.30.6)
 
 A designer's third visit, on the code of v0.30.5: "No, not without a guide"; 15 of 25 for
-"it does what it says" and 10 of 20 for "needs no guide" (decisions N-074 to N-077).
+"it does what it says" and 10 of 20 for "needs no guide" (decisions N-074 to N-078). Each
+branch was begun by a Codex engineer and finished by a Claude engineer after the usage limit.
 
-| Finding | State |
+| Finding | Repaired on |
 | --- | --- |
-| Measure between hole axes read wrong | Repaired, on `main` |
-| A driving dimension on a part's edge; a Hole that does not stay centred; From two edges while rolled back | In work (`bh3refs`) |
-| Up to Next on a rounded shell; Mirror's plane; a prompt on close | In work (`bh3ends`) |
-| Quit can cut off a Save; the Recent list drops an update (N-078) | In work (`fixwaits`) |
-| An exact Rib over a filleted corner | Waiting, work committed on `bh3rib` |
-| Choices as lists; Select Other; used sketches hidden | Waiting, on `bh3ui` |
-| A Sketch Row's fields; mirror about any line; a typed length for a line | Waiting, on `bh3sketch` |
-| Tests and demo scripts independent of machine load | Waiting, on `fixload` |
+| Measure between hole axes read wrong | `bh3measure` |
+| A driving dimension on a part's edge; a sketch that failed when its part grew; a Hole that did not stay centred; From two edges while rolled back | `bh3refs` |
+| Up to Next on a rounded shell; Mirror's plane; a cut that removes nothing; a prompt on close | `bh3ends` |
+| Quit could cut off a Save; the Recent list dropped an update (N-078) | `fixwaits` |
+| An exact Rib over a filleted corner; one approximate feature locked the part | `bh3rib` |
+| Choices as lists; Select Other; used sketches hidden | `bh3ui` |
+| A Sketch Row's fields; mirror about any line; a typed length for a line | `bh3sketch` |
+| Demo scripts and exact builds independent of machine load | `fixload` |
+
+### In work
+
+| What | State |
+| --- | --- |
+| The fourth by-hand session, on v0.30.6: this morning's findings again, three new parts, and the third grade | Running |
+| Review E: the repairs of v0.30.6 read and run by someone who did not write them | First pass: tests of the app that still stop on a clock; second pass running |
+| `app/src/main.rs` split into modules (N-079) | Running (`splitmain`) |
+| The repairs for both, on top of the split | Next |
 
 ## Later (pulled in by demand, order not fixed)
 
