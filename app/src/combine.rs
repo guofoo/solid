@@ -257,7 +257,6 @@ impl State {
         }
         match result {
             Ok(mesh) => {
-                self.doc.remember_pattern_build(id);
                 self.failures.remove(&id);
                 if let Some(old) = self.bodies.get_mut(&id).filter(|body| Arc::ptr_eq(&body.mesh, &mesh)) {
                     old.current = true;
@@ -312,9 +311,7 @@ impl State {
         for root in self.doc.roots() {
             if root.kind.whole_body() != Some(false) || self.bodies.get(&root.id).is_some_and(|b| b.current) { continue; }
             let seed = self.doc.inputs_of(root.id)[0];
-            if let Some(previous) = self.doc.previous_pattern_solid(root.id) {
-                job.bodies.push((seed.id, previous));
-            } else if let Some(solid) = self.doc.solid_of(seed.id) {
+            if let Some(solid) = self.doc.solid_of(seed.id) {
                 job.bodies.push((seed.id, Solid::Placed {
                     solid: Box::new(solid), position: seed.position, rotation: seed.rotation,
                 }));

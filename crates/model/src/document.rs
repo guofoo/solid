@@ -151,10 +151,7 @@ fn next_revision() -> u64 {
     NEXT.fetch_add(1, Ordering::Relaxed)
 }
 
-type PatternPreviews = std::collections::BTreeMap<ItemId, std::sync::Arc<Document>>;
-
 struct HistoryStep {
-    pattern_previews: PatternPreviews,
     items: Vec<Item>,
     before: Vec<ItemId>,
     after: Vec<ItemId>,
@@ -181,7 +178,6 @@ fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
 
 /// An ordered list of items with undo and redo. Every change goes through a method.
 pub struct Document {
-    pub(crate) pattern_previews: PatternPreviews,
     pub(crate) items: Vec<Item>,
     next_id: ItemId,
     pub(crate) next_outline_id: OutlineId,
@@ -220,7 +216,6 @@ impl Document {
         let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
-            pattern_previews: Default::default(),
             sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
             selection: Vec::new(), awaiting_selection: false,
             open_notes: Vec::new(), revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
@@ -733,7 +728,6 @@ impl Document {
         self.close_groups();
         let Some(mut step) = self.undo.pop_back() else { return false };
         std::mem::swap(&mut self.items, &mut step.items);
-        std::mem::swap(&mut self.pattern_previews, &mut step.pattern_previews);
         if step.before != step.after { self.selection.clone_from(&step.before); }
         self.awaiting_selection = false;
         self.redo.push(step);
@@ -746,7 +740,6 @@ impl Document {
         self.close_groups();
         let Some(mut step) = self.redo.pop() else { return false };
         std::mem::swap(&mut self.items, &mut step.items);
-        std::mem::swap(&mut self.pattern_previews, &mut step.pattern_previews);
         if step.before != step.after { self.selection.clone_from(&step.after); }
         self.awaiting_selection = false;
         self.undo.push_back(step);
@@ -803,17 +796,13 @@ impl Document {
     fn record(&mut self) {
         self.awaiting_selection = true;
         if self.group_start.is_none() {
-            let step = HistoryStep { pattern_previews: self.pattern_previews.clone(), items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
+            let step = HistoryStep { items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
             if self.groups == 0 { self.step(step); } else { self.group_start = Some(step); }
         }
     }
 
     /// Call after changing the items.
     fn changed(&mut self) {
-        if !self.pattern_previews.is_empty() {
-            let active: HashSet<_> = self.items.iter().filter(|i| i.kind.whole_body().is_some()).map(|i| i.id).collect();
-            self.pattern_previews.retain(|id, _| active.contains(id));
-        }
         self.revision = next_revision();
     }
 

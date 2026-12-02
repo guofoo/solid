@@ -825,7 +825,7 @@ fn circular_copies_of_a_centred_cut_explain_that_no_more_material_is_removed() {
 }
 
 #[test]
-fn reopening_an_edited_failed_row_restores_its_last_successful_row_and_keeps_the_failure() {
+fn reopening_an_edited_failed_row_restores_its_seed_and_keeps_the_failure() {
     let mut s = State::default();
     let stock = s.doc.add(ShapeKind::Box);
     let seed = s.doc.hole(stock, 4., Some(3.), solid_engine::FacePick {
@@ -838,7 +838,8 @@ fn reopening_an_edited_failed_row_restores_its_last_successful_row_and_keeps_the
         for (id, result) in evaluate(engine, s.next_job().unwrap()).bodies { s.accept_body(id, result); }
     };
     rebuild(&mut s, &mut engine);
-    let good = s.bodies[&row].mesh.volume;
+    let good = engine.build(&s.doc.solid_of(seed).unwrap()).unwrap().volume;
+    assert!(s.bodies[&row].mesh.volume < good);
     assert!(s.doc.set_pattern(row, pattern(10)));
     rebuild(&mut s, &mut engine);
     assert_eq!(s.bodies[&row].mesh.volume, good);
@@ -848,7 +849,7 @@ fn reopening_an_edited_failed_row_restores_its_last_successful_row_and_keeps_the
     rebuild(&mut s, &mut engine);
     assert!(s.failures[&row].contains("Hole copy"));
     assert!(!s.bodies[&row].current);
-    assert_eq!(s.bodies[&row].mesh.volume, good, "preserve all three good bores");
+    assert_eq!(s.bodies[&row].mesh.volume, good, "only the seed bore survives");
     assert!(engine.build(&s.doc.solid_of(row).unwrap()).is_err());
     assert!(s.doc.set_pattern(row, pattern(2)));
     rebuild(&mut s, &mut engine);
@@ -914,4 +915,18 @@ fn mirrored_and_linear_feature_copies_that_miss_the_stock_or_add_nothing_say_so(
         assert!(message.contains(&format!("copies {verb} no additional material")), "{message}");
         assert!(!message.contains("repeated"), "{message}");
     }
+}
+
+#[test]
+fn building_a_clean_row_cannot_change_the_bytes_that_save_will_write() {
+    let mut s = State::default();
+    s.doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/pattern-checkpoint.solid")).unwrap();
+    let before = s.doc.to_json();
+    let revision = s.doc.revision();
+    let row = s.doc.roots()[0].id;
+    let mesh = MeshEngine::new().build(&s.doc.solid_of(row).unwrap()).unwrap();
+    s.accept_body(row, Ok(mesh));
+    assert_eq!(s.doc.revision(), revision);
+    assert!(!s.doc.is_modified());
+    assert_eq!(s.doc.to_json(), before);
 }

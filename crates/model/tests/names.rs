@@ -249,7 +249,7 @@ fn requesting_names_keeps_the_flange_samples_validated_exact_body() {
 }
 
 #[test]
-fn a_named_last_good_row_keeps_its_format_until_the_point_only_row_builds() {
+fn only_the_live_named_row_requires_the_named_file_format() {
     use solid_engine::FacePick;
     use solid_model::{Axis, PatternKind};
     let mut doc = Document::new();
@@ -274,25 +274,20 @@ fn a_named_last_good_row_keeps_its_format_until_the_point_only_row_builds() {
             },
         )
         .unwrap();
-    doc.remember_pattern_build(row);
+    let named = doc.to_json();
+    assert!(named.contains(r#""version": 13"#));
+    assert_eq!(Document::from_json(&named).unwrap().solid_of(row), doc.solid_of(row));
     doc.set_pick_names(h, Vec::new());
-    assert!(
-        doc.previous_pattern_solid(row).is_some(),
-        "the old row used a named pick"
-    );
     let saved = doc.to_json();
-    assert!(saved.contains(r#""version": 13"#) && saved.contains("pattern_previews"));
-    let mut reopened = Document::from_json(&saved).unwrap();
-    assert_eq!(
-        doc.previous_pattern_solid(row),
-        reopened.previous_pattern_solid(row)
-    );
-    reopened.remember_pattern_build(row);
-    assert!(reopened.to_json().contains(r#""version": 10"#));
+    assert!(saved.contains(r#""version": 10"#) && !saved.contains("pattern_previews"));
+    let reopened = Document::from_json(&saved).unwrap();
+    assert_eq!(doc.solid_of(row), reopened.solid_of(row));
+    assert!(MeshEngine::new().build(&reopened.solid_of(row).unwrap()).is_ok());
+    assert_eq!(saved, reopened.to_json());
 }
 
 #[test]
-fn the_ancestors_at_a_named_edge_end_round_trip_inside_a_retained_row() {
+fn the_ancestors_at_a_named_edge_end_round_trip_inside_a_live_row() {
     use solid_engine::{PickName, SurfaceName};
     let mut d = Document::new();
     let b = d.add(ShapeKind::Box);
@@ -326,11 +321,19 @@ fn the_ancestors_at_a_named_edge_end_round_trip_inside_a_retained_row() {
             },
         )
         .unwrap();
-    d.remember_pattern_build(row);
-    d.set_pick_names(f, Vec::new());
     let reopened = Document::from_json(&d.to_json()).unwrap();
-    assert_eq!(
-        d.previous_pattern_solid(row),
-        reopened.previous_pattern_solid(row)
-    );
+    assert_eq!(d.item(f).unwrap().pick_names, reopened.item(f).unwrap().pick_names);
+    assert_eq!(d.solid_of(row), reopened.solid_of(row));
+}
+
+#[test]
+fn a_saved_nested_union_opens_even_if_its_obsolete_preview_names_a_deleted_seed() {
+    let doc = Document::from_json(include_str!("fixtures/nested-save-window.solid")).unwrap();
+    let saved = doc.to_json();
+    assert!(!saved.contains("pattern_previews") && saved.contains(r#""version": 10"#));
+    let reopened = Document::from_json(&saved).unwrap();
+    let root = reopened.roots()[0];
+    assert_eq!(root.name, "Union 1");
+    let mesh = MeshEngine::new().build(&reopened.solid_of(root.id).unwrap()).unwrap();
+    assert!((mesh.volume - 47987.434).abs() < 0.001);
 }
