@@ -417,3 +417,37 @@ fn a_reference_plane_on_a_shell_floor_carries_its_boss_after_reopen_and_thickeni
         );
     }
 }
+
+#[test]
+fn an_ambiguous_cap_keeps_its_named_plane_and_face_sketch_through_save_and_reopen() {
+    for midway in [false, true] {
+        let mut doc = Document::new();
+        let sk = doc.add_sketch(Plane::Xz);
+        for x in [0., 20.] {
+            doc.sketch_add(sk, Outline::Circle { center: [x, 0.], radius: 4. }).unwrap();
+        }
+        let stock = doc.extrude(sk, 8.).unwrap();
+        let mut engine = MeshEngine::new();
+        let (top, mut name) = face(&doc, &mut engine, stock, [0., 8., 0.], [0., 1., 0.]);
+        name.faces[0].parents.clear(); // The old name says "top" but does not identify an island.
+        let (support, names) = if midway {
+            let (bottom, other) = face(&doc, &mut engine, stock, [0.; 3], [0., -1., 0.]);
+            (PlaneSupport::Midway([bottom, top]), vec![other, name.clone()])
+        } else {
+            (PlaneSupport::Face(top), vec![name.clone()])
+        };
+        let plane = doc.add_reference_plane(ReferencePlane { support, offset: 0. }, names).unwrap();
+        let attached = doc.add_sketch(top.plane);
+        doc.attach_sketch(attached, stock, name, top.grid, top.plane, ([0.; 3], [0.; 3])).unwrap();
+        let path = std::env::temp_dir().join(format!("solid-ambiguous-plane-{}-{midway}.solid", std::process::id()));
+        std::fs::write(&path, doc.to_json()).unwrap();
+        let mut opened = Document::open(&path).unwrap();
+        opened.rename(plane, "Between caps");
+        opened.save(&path).unwrap();
+        let reopened = Document::open(&path).unwrap();
+        assert_eq!(opened.to_json(), reopened.to_json());
+        assert!(engine.build(&reopened.reference_plane_query(plane).unwrap()).is_err());
+        assert!(engine.build(&reopened.sketch_plane_query(attached).unwrap()).is_err());
+        std::fs::remove_file(path).unwrap();
+    }
+}

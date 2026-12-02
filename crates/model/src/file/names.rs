@@ -285,6 +285,12 @@ pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &std::col
         true
     }
     for item in items {
+        // Only the original point-picked finishing features have a stored-point fallback.
+        // Later references need their identity even when it no longer resolves.
+        if !matches!(&item.kind, Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Shell { .. })
+            && !(matches!(&item.kind, Kind::Hole { .. }) && item.pick_names.len() == 1) {
+            continue;
+        }
         let mut repaired = false;
         let mut legacy_loft = false;
         for pick in &mut item.pick_names {

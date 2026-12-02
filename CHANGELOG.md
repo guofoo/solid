@@ -8,6 +8,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 - New items leave missing sketch supports and named edges and faces available for repair. Save checks that Open can read the file before replacing the previous copy.
 
+- A plane whose old face name could mean either of two extrusion caps survives Save and Open. It keeps its reference for Use Pick.
+
 ## v0.22 “Sketch on the part” (2026-12-02)
 
 - In **Edit Sketch** on a flat face, click a support edge and press **Convert**. Shift-click
