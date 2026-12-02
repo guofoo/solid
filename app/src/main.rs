@@ -1233,6 +1233,7 @@ impl App {
         }
         let prior_measure = (!matches!(self.s.measurement, measurement::Measurement::Empty)).then(|| self.s.measurement.status());
         let mut failures = Vec::new();
+        let mut build_errors = Vec::new();
         let mut changed = false;
         let mut scene_changed = false;
         let mut checked = Vec::new();
@@ -1277,7 +1278,10 @@ impl App {
                 }
                 if final_answer { self.s.root_builds.finish(id); }
                 checked.push(id);
-                failures.extend(self.s.accept_body(id, result));
+                if result.is_err() {
+                    failures.extend(self.s.clear_body_measurement(id));
+                    if let Some(message) = self.s.accept_body(id, result) { build_errors.push((id, message)); }
+                } else { failures.extend(self.s.accept_body(id, result)); }
                 scene_changed = true;
             }
         }
@@ -1296,7 +1300,7 @@ impl App {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
                     checked.push(id);
-                    failures.extend(self.s.accept_measure(id, result));
+                    if let Some(message) = self.s.accept_measure(id, result) { build_errors.push((id, message)); }
                 }
                 // Geometry for this recipe can arrive again while a coordinate is being typed.
                 if self.s.shown_hole_face.is_none() { self.queue_missing_hole_fields(cx); }
@@ -1326,6 +1330,7 @@ impl App {
                 self.status(cx, &format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
             }
         }
+        if let Some(summary) = self.s.build_failure_status(build_errors) { failures.insert(0, summary); }
         if changed && (self.s.repair_view != self.s.selected_repair() ||
             (!failures.is_empty() && self.s.doc.items().len() > combine::EAGER_DEPTH)) {
             self.document_changed(cx);
