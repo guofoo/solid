@@ -18,6 +18,8 @@ pub use exact::step::{StepError, StepFile};
 mod names;
 mod approximation;
 mod bindings;
+mod extrusion_end;
+pub use extrusion_end::ExtrusionLimit;
 mod repeat;
 pub use repeat::{Repeat, RepeatOperation};
 mod hole_placement;
@@ -125,6 +127,8 @@ pub const EXACT_GROUP_LIMIT: usize = 32;
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
     Imported(ImportedBody),
+    /// Resolve a stocked extrusion end on the worker before evaluating its Boolean.
+    ExtrudeUntil { stock: Box<Solid>, tool: Box<Solid>, mode: BoolMode, end: ExtrusionLimit },
     OnFace(Box<OnFace>),
     Tagged { tag: Box<NodeTag>, solid: Box<Solid> },
     /// A document feature whose input cannot produce the requested operation.
