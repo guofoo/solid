@@ -513,6 +513,10 @@ const HANDLE_SIZE: f64 = 0.17;
 const HANDLE_REACH: f64 = 9.0;
 /// A press becomes a drag after this many layout points.
 const DRAG_START: f64 = 4.0;
+// Coplanar outlines precede their face by a few depth-buffer rounding units.
+// Changing the world-space distance to the eye would expose covered edges.
+const OUTLINE_DEPTH: f32 = 1.0 - 2.0 * f32::EPSILON;
+
 const MOVE_SNAP: f64 = 1.0;
 const ROTATE_SNAP: f64 = 5.0;
 
@@ -1370,9 +1374,9 @@ impl SolidViewport {
         let (w, h) = ((s.rect.size.x * dpi) as f32, (s.rect.size.y * dpi) as f32);
         let px = dpi as f32;
 
-        self.draw_edge.depth_factor = 1.0;
+        self.draw_edge.depth_factor = OUTLINE_DEPTH;
         self.draw_grid.depth_factor = 1.0;
-        self.draw_fill.params.y = 0.999;
+        self.draw_fill.params.y = 1.;
         // Bodies, each followed by its outline.
         for shown in &s.shown {
             let style = s.body_style(shown.body.id);
@@ -1406,7 +1410,7 @@ impl SolidViewport {
             if draw.outlines {
                 self.draw_edge.model = model;
                 self.draw_edge.color = draw.edge;
-                self.draw_edge.params = vec4(style.width * px, 0.998, w, h);
+                self.draw_edge.params = vec4(style.width * px, 1., w, h);
                 self.draw_edge.clip_plane = plane;
                 self.draw_edge.draw(cx, &shown.edges);
                 // The cut's outline lies on the plane: it is not clipped by it.
@@ -1453,6 +1457,7 @@ impl SolidViewport {
         }
 
         // Draw all transparent interiors before the outlines.
+        self.draw_fill.params.y = 0.999;
         for shown in &s.sketches {
             let (color, _, alpha) = shown.sketch.look.style();
             if let Some(fill) = shown.fill.as_ref().filter(|_| alpha > 0.0) {

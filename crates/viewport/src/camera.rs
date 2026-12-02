@@ -153,9 +153,8 @@ impl OrbitCamera {
         let old_distance = self.distance;
         let before = self.units_per_point(depth, height);
         self.zoom(factor);
-        if let Some(scale) = self.parallel_depth {
-            self.distance = self.distance.max(scale);
-        }
+        // Parallel magnification changes the view volume's width and height.
+        // Keep the same eye and depth range throughout the wheel gesture.
         let after = self.units_per_point(depth + (self.distance - old_distance), height);
         let change = before - after;
         let (right, up, _) = self.basis();
@@ -226,7 +225,7 @@ mod tests {
             for factor in [0.1, 2.0, 5.0] {
                 let distance = cam.distance;
                 cam.zoom_at(factor, xy[0] * height * aspect / 2., -xy[1] * height / 2., height, distance);
-                if !perspective && factor < 1. { assert_eq!(cam.distance, distance); }
+                if !perspective { assert_eq!(cam.distance, distance); }
                 let (actual, _) = cam.project(p, aspect).unwrap();
                 assert!(xy.into_iter().zip(actual).all(|(a, b)| (a - b).abs() < 1e-12));
             }

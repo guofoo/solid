@@ -313,24 +313,24 @@ impl SolidViewport {
             let (color, width, bias) = overlay_style(overlay.picked);
             match overlay.part {
                 Part::Face(_) => {
-                    self.draw_fill.depth_factor = 1.;
+                    self.draw_fill.depth_factor = OUTLINE_DEPTH;
                     self.draw_fill.model = model;
                     self.draw_fill.color = color;
                     self.draw_fill.draw(cx, g);
                     // The outline shows the face's extent, also where its tint is faint.
                     if let Some(outline) = &overlay.outline {
-                        self.draw_edge.depth_factor = 1.;
+                        self.draw_edge.depth_factor = bias;
                         self.draw_edge.model = model;
                         self.draw_edge.color = vec4(color.x, color.y, color.z, 1.);
-                        self.draw_edge.params = vec4(FACE_OUTLINE * width * px, bias, w, h);
+                        self.draw_edge.params = vec4(FACE_OUTLINE * width * px, 1., w, h);
                         self.draw_edge.draw(cx, outline);
                     }
                 }
                 Part::Edge(_) => {
-                    self.draw_edge.depth_factor = 1.;
+                    self.draw_edge.depth_factor = bias;
                     self.draw_edge.model = model;
                     self.draw_edge.color = vec4(color.x, color.y, color.z, 1.);
-                    self.draw_edge.params = vec4(width * px, bias, w, h);
+                    self.draw_edge.params = vec4(width * px, 1., w, h);
                     self.draw_edge.draw(cx, g);
                 }
             }
@@ -343,9 +343,9 @@ const FACE_OUTLINE: f32 = 0.6;
 
 fn overlay_style(picked: bool) -> (Vec4f, f32, f32) {
     if picked {
-        (vec4(1., 0.30, 0.025, 0.60), 4.5, 0.996)
+        (vec4(1., 0.30, 0.025, 0.60), 4.5, 1. - 6. * f32::EPSILON)
     } else {
-        (vec4(1., 0.70, 0.15, 0.35), 3.25, 0.997)
+        (vec4(1., 0.70, 0.15, 0.35), 3.25, 1. - 4. * f32::EPSILON)
     }
 }
 

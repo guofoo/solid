@@ -16,6 +16,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A combination uses one material density for its whole volume. When its inputs
   differ, the status names the first body's density and each density it discards.
   The result's panel names the first body and lets you edit the result's density.
+- A hidden box's outline could show through its cover after zooming out and
+  back. Parallel zoom keeps its original eye distance, and edges use a small
+  depth-buffer adjustment in both views.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 
