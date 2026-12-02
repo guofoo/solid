@@ -1,0 +1,73 @@
+use std::{fs, process::Command};
+
+#[test]
+fn release_samples_and_partial_exports_are_read_back_from_the_cli() {
+    let out = std::env::temp_dir().join(format!("solid-step-cli-{}", std::process::id()));
+    let run = Command::new("sh")
+        .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/../demos/v0.18.sh"))
+        .arg(&out)
+        .env("SOLID_DEMO_BINARY", env!("CARGO_BIN_EXE_solid"))
+        .env_remove("SOLID_ENGINE")
+        .output()
+        .unwrap();
+    assert!(
+        run.status.success(),
+        "{}\n{}",
+        String::from_utf8_lossy(&run.stdout),
+        String::from_utf8_lossy(&run.stderr)
+    );
+    fs::remove_dir_all(out).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn step_writes_the_link_target_atomically_and_protects_older_files_and_documents() {
+    use std::os::unix::fs::{symlink, PermissionsExt};
+    let dir = std::env::temp_dir().join(format!("solid-step-output-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let model = dir.join("source.solid");
+    fs::copy(
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../samples/handle-and-funnel.solid"
+        ),
+        &model,
+    )
+    .unwrap();
+    let target = dir.join("private.step");
+    let link = dir.join("link.step");
+    let run = |output: &std::path::Path| {
+        Command::new(env!("CARGO_BIN_EXE_solid"))
+            .arg("--export-step")
+            .arg(output)
+            .arg(&model)
+            .env_remove("SOLID_ENGINE")
+            .output()
+            .unwrap()
+    };
+    fs::write(&target, b"previous").unwrap();
+    symlink("private.step", &link).unwrap();
+    fs::set_permissions(&target, fs::Permissions::from_mode(0o444)).unwrap();
+    let refused = run(&link);
+    assert!(
+        !refused.status.success() && String::from_utf8_lossy(&refused.stderr).contains("read-only")
+    );
+    assert_eq!(fs::read(&target).unwrap(), b"previous");
+    fs::set_permissions(&target, fs::Permissions::from_mode(0o600)).unwrap();
+    assert!(run(&link).status.success());
+    assert_eq!(
+        fs::read_link(&link).unwrap(),
+        std::path::Path::new("private.step")
+    );
+    assert_eq!(
+        fs::metadata(&target).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+    assert!(fs::read(&target).unwrap().starts_with(b"ISO-10303-21;"));
+    let alias = dir.join("alias.step");
+    fs::hard_link(&model, &alias).unwrap();
+    let original = fs::read(&model).unwrap();
+    assert!(!run(&alias).status.success());
+    assert_eq!(fs::read(&model).unwrap(), original);
+    fs::remove_dir_all(dir).unwrap();
+}

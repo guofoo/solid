@@ -394,8 +394,8 @@ rc ui find role=button | awk -v row_y="$FIRST_ROW_Y" '
             if (size[1]<1 || at[1]+size[1]>1320) bad=1
         }
     }
-    END { exit (bad || buttons!=25) }
-' || fail "all 25 first-row button bounds must fit the 1320-point window"
+    END { exit (bad || buttons!=26) }
+' || fail "all 26 first-row button bounds must fit the 1320-point window"
 view_center=$(echo "$VIEW" | awk '{ print $1+$3/2 }')
 for view in Front Back Top Bottom Right Left; do
     press "$view"

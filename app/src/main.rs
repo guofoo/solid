@@ -135,6 +135,7 @@ script_mod! {
                         save_doc := ToolbarButton{text: "Save" draw_icon.svg: crate_resource("self:resources/icons/file.save.svg")}
                         save_as := ToolbarButton{text: "Save As" draw_icon.svg: crate_resource("self:resources/icons/file.save_as.svg")}
                         export_stl := ToolbarButton{text: "Export STL" draw_icon.svg: crate_resource("self:resources/icons/file.export_stl.svg")}
+                        export_step := ToolbarButton{text: "Export STEP" draw_icon.svg: crate_resource("self:resources/icons/file.export_step.svg")}
                         Sep{}
                         undo := ToolbarButton{text: "Undo" draw_icon.svg: crate_resource("self:resources/icons/edit.undo.svg")}
                         redo := ToolbarButton{text: "Redo" draw_icon.svg: crate_resource("self:resources/icons/edit.redo.svg")}
@@ -371,7 +372,7 @@ enum Asked {
     Open(u64),
     OpenSelected(PathBuf),
     Save,
-    Export(export::Stl),
+    Export(export::EncodedExport),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -402,6 +403,7 @@ enum Command {
     Save,
     SaveAs,
     ExportStl,
+    ExportStep,
     Undo,
     Redo,
     Add(ShapeKind),
@@ -1721,9 +1723,9 @@ impl App {
         );
     }
 
-    fn ask_export(&mut self, cx: &mut Cx) {
-        match self.s.prepare_stl() {
-            Ok(()) => self.status(cx, "Preparing STL"),
+    fn ask_export(&mut self, cx: &mut Cx, format: export::Format) {
+        match self.s.prepare_export(format) {
+            Ok(()) => self.status(cx, &format!("Preparing {}",format.label())),
             Err(error) => self.status(cx, &error),
         }
     }
@@ -1732,24 +1734,26 @@ impl App {
         let Some(result) = self.s.prepared_stl() else { return };
         match result {
             Ok(stl) => {
+                let format = stl.format;
+                let label = format.label();
                 self.s.asked = Some(Asked::Export(stl));
-                self.status(cx, "Choose where to export the STL");
+                self.status(cx, &format!("Choose where to export the {label}"));
                 cx.open_save_file_dialog(FileDialog::new()
-                    .set_title("Export STL".into())
-                    .set_filename(export::suggested_name(self.s.path.as_deref()))
-                    .add_filter("Binary STL".into(), vec!["stl".into()]));
+                    .set_title(format!("Export {label}"))
+                    .set_filename(export::suggested_name(self.s.path.as_deref(),format))
+                    .add_filter(if format==export::Format::Step {"STEP solid"} else {"Binary STL"}.into(), vec![format.extension().into()]));
             }
             Err(error) => self.status(cx, &error),
         }
     }
 
-    fn export_to(&mut self, cx: &mut Cx, path: PathBuf, stl: export::Stl) {
+    fn export_to(&mut self, cx: &mut Cx, path: PathBuf, stl: export::EncodedExport) {
         let document = self.s.path.clone();
-        let (output, mode) = dialog_destination(path.clone(), "stl");
+        let (output, mode) = dialog_destination(path.clone(), stl.format.extension());
         self.start_file(cx, output, FileOperation::Save, move |output| {
-            if path.extension().is_none() { export::check_destination(&path, document.as_deref())?; }
+            if path.extension().is_none() { export::check_output(&path, document.as_deref(), stl.format)?; }
             stl.write(output, document.as_deref(), mode)?;
-            Ok(FileResult::Exported(stl.source_description()))
+            Ok(FileResult::Exported(stl.success(output)))
         });
     }
 
@@ -1833,7 +1837,7 @@ impl App {
                 return;
             }
             Ok(FileResult::Exported(count)) => {
-                self.status(cx, &format!("Exported {count} to {}", path.display()));
+                self.status(cx, &count);
                 return;
             }
             Ok(FileResult::NewPath) => {
@@ -1957,7 +1961,7 @@ impl App {
             return false;
         }
         if !self.s.command_allowed(command) {
-            if self.s.drag.is_some() && matches!(command, Command::Combine(_) | Command::ExportStl) {
+            if self.s.drag.is_some() && matches!(command, Command::Combine(_) | Command::ExportStl | Command::ExportStep) {
                 self.status(cx, "Release the handle to use this command");
             }
             if let (None, Command::Discard(kind)) = (&self.s.drag, command) {
@@ -2022,7 +2026,8 @@ impl App {
             Command::Discard(Discard::Close | Discard::Quit) => {}
             Command::Save => self.save(cx),
             Command::SaveAs => self.ask_save(cx),
-            Command::ExportStl => self.ask_export(cx),
+            Command::ExportStl => self.ask_export(cx, export::Format::Stl),
+            Command::ExportStep => self.ask_export(cx, export::Format::Step),
             Command::Undo => self.undo(cx),
             Command::Redo => self.redo(cx),
             Command::Add(kind) => self.add(cx, kind),
@@ -2217,6 +2222,7 @@ impl MatchEvent for App {
             (ids!(save_doc), Command::Save),
             (ids!(save_as), Command::SaveAs),
             (ids!(export_stl), Command::ExportStl),
+            (ids!(export_step), Command::ExportStep),
             (ids!(undo), Command::Undo),
             (ids!(redo), Command::Redo),
             (ids!(duplicate), Command::Duplicate),
@@ -2471,7 +2477,7 @@ impl MatchEvent for App {
                 }
                 (FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) => self.status(cx, "Open cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => self.status(cx, "Save cancelled"),
-                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(_))) => self.status(cx, "STL export cancelled"),
+                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(file))) => self.status(cx, &format!("{} export cancelled",file.format.label())),
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(stl))) => self.export_to(cx, path.clone(), stl),
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => {
                     if self.commit_reply_field(cx) != Some(false) {
@@ -3234,7 +3240,7 @@ mod tests {
             names
         };
         assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
-            "New", "Open", "Save", "Save As", "Export STL", "Undo", "Redo",
+            "New", "Open", "Save", "Save As", "Export STL", "Export STEP", "Undo", "Redo",
             "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Section",
             "Shaded Edges", "Shaded", "Wireframe",
         ]);
