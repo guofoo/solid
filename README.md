@@ -28,8 +28,11 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   ends. Join them again and the extrusion, along with finishes on surviving faces and edges,
   rebuilds. Escape keeps the completed segments of a Line gesture.
 - **Features from sketches**: Extrude (with draft), Extrude Cut, Revolve about a centreline,
-  Sweep along a path, Loft between sections. Edit a sketch or a dimension and everything built
-  on it follows.
+  Sweep along a path, Loft between sections. On the Cut or the Union made by Extrude,
+  edit **End** and **Depth** directly. Type **Through All** for a cut that follows the
+  stock's thickness, **Up to Face** after picking a flat stock face, or **Up to Next**
+  for a first material boundary. A numeric Depth sets Blind. Edit a sketch or a dimension
+  and everything built on it follows.
 - **Finishing**: point at an edge or face to pick it, then Fillet, Chamfer, Shell or Hole. A
   hole lands where you click, stays there when the part is resized, and can be moved by
   numbers or centred on its face. A feature stays on the edge or face it was put on, says
