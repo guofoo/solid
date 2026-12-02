@@ -388,3 +388,42 @@ fn a_rectangle_snapped_to_a_round_centre_follows_the_rim_in_both_coordinates() {
     let expected=rim(&result.sketch_edges);
     assert!((pt[0]-expected[0]).hypot(pt[1]-expected[1])<1e-6,"{pt:?}, {expected:?}");
 }
+
+#[test]
+fn a_dimension_click_on_a_referenced_part_edge_alone_adds_a_reference_that_drives_nothing() {
+    // The third by-hand session: a second click on an edge that a distance already
+    // used added "Length 1 = 80 mm" as a driving size of the part (N-075).
+    use solid_model::SketchDatum;
+    let mut s = State::default();
+    let stock = s.doc.add(solid_model::ShapeKind::Box);
+    s.doc.set_shape(stock, solid_model::Shape::Box { width: 80., height: 10., depth: 60. });
+    let input = MeshEngine::new().build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let face = input.face_at([0., 5., 0.], [0., 1., 0.]).unwrap() as usize;
+    let (name, grid, plane) = input.sketch_support(face).unwrap();
+    let frame = input.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let support = Support::on_face(&input, &name, frame).unwrap();
+    let sketch = s.doc.add_sketch(plane);
+    s.doc.attach_sketch(sketch, stock, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+    s.part_sketches.insert(sketch, support);
+    s.enter_editor(sketch, SketchTool::Dimension, Vec::new());
+    s.dimension_click(None, Some(([0., 0.], 0.05)), Some(Pick::Datum(SketchDatum::Origin)), false);
+    let status = s.dimension_click(None, Some(([40., 10.], 0.05)), None, false);
+    assert!(status.starts_with("Added Distance Origin"), "{status}");
+    let edge = features::sketch(&s.doc, sketch).unwrap().part_curves[0].0;
+    // Again on the same edge, now a converted part curve, and on a fresh support edge.
+    for (pick, plane) in [(Some(Pick::Curve(edge)), None), (None, Some(([-40., 10.], 0.05)))] {
+        let status = s.dimension_click(pick, plane, None, false);
+        let sk = features::sketch(&s.doc, sketch).unwrap();
+        let &(id, c) = sk.constraints.last().unwrap();
+        assert!(matches!(c, Constraint::Length(..)) && sk.is_reference_dimension(c), "{status}: {c:?}");
+        assert!(s.doc.sketch_set_dimension(sketch, id, 100.).is_err());
+        assert_eq!(s.doc.sketch_state(sketch).unwrap().freedom, 0, "{status}");
+    }
+    // Deeper: both side edges grow to 90 mm and the references read it.
+    s.doc.set_shape(stock, solid_model::Shape::Box { width: 80., height: 10., depth: 90. });
+    let built = MeshEngine::new().build(&s.doc.sketch_plane_query(sketch).unwrap()).unwrap();
+    assert!(built.sketch_error.is_none(), "{:?}", built.sketch_error);
+    let lengths: Vec<_> = built.sketch_geometry.as_ref().unwrap().constraints.iter()
+        .filter_map(|r| if let Constraint::Length(_, v) = r.1 { Some(v) } else { None }).collect();
+    assert!(lengths.len() == 2 && lengths.iter().all(|v| (v - 90.).abs() < 1e-6), "{lengths:?}");
+}
