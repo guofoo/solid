@@ -391,3 +391,29 @@ impl App {
         self.status(cx, &message);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_plane_button_starts_on_top_and_the_distance_field_accepts_length_units() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let button = app.ui.button(&cx, ids!(add_plane));
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(
+                button.widget_uid(),
+                ButtonAction::Clicked(Default::default()),
+            );
+        });
+        app.handle_actions(&mut cx, &actions);
+        let id = app.s.selected_plane().unwrap();
+        assert_eq!(app.s.doc.item(id).unwrap().name, "Plane 1");
+        assert_eq!(
+            app.ui.label(&cx, ids!(status)).text(),
+            "Created Plane 1 from Top"
+        );
+        assert_eq!(edit(&mut app.s.doc, id, 1, "2cm"), "Plane distance 20 mm");
+        assert_eq!(app.s.plane_frame(id).unwrap().position, [0., 20., 0.]);
+    }
+}

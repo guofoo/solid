@@ -3438,7 +3438,7 @@ mod tests {
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(operation_bar))), [
             "Extrude", "Extrude Cut", "Revolve", "Sweep", "Loft", "Fillet", "Chamfer", "Shell", "Hole",
-            "Linear Pattern", "Circular Pattern", "Mirror", "Union", "Cut", "Intersect",
+            "Linear Pattern", "Circular Pattern", "Mirror", "Union", "Cut", "Intersect", "Plane",
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(sketch_bar))), [
             "Line", "Rectangle", "Circle", "Arc", "Centreline", "Slot", "Path", "Pick", "Finish Sketch",
