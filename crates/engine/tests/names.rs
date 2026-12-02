@@ -695,7 +695,7 @@ fn a_command_on_a_mesh_only_input_keeps_the_point_without_an_invented_name() {
     let row = Solid::Pattern {
         solid: plate.into(),
         step: PatternStep::Linear([25., 0., 0.]),
-        count: 9,
+        count: solid_engine::EXACT_GROUP_LIMIT as u32 + 1,
     };
     let mut tag = NodeTag::new(3, "Fillet 1");
     tag.capture = true;
