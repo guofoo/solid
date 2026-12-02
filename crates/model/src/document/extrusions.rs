@@ -243,6 +243,17 @@ impl Document {
         Ok(())
     }
 
+    /// Set the sign of the existing depth. The selected Boolean keeps its End.
+    pub fn set_extrusion_reversed(&mut self, id: ItemId, reversed: bool) -> bool {
+        let settings = self.extrusion_settings(id);
+        let tool = settings.map_or(id, |s| s.tool);
+        let Some(Kind::Extrude { height, both, .. }) = self.item(tool).map(|i| &i.kind) else {
+            return false;
+        };
+        let sign = if reversed { -1. } else { 1. };
+        self.set_extrude(tool, height.abs().copysign(sign), *both)
+    }
+
     /// Entering a numeric depth makes the extrusion Blind in the same undo step.
     pub fn set_extrusion_depth(&mut self, id: ItemId, depth: f64) -> Result<(), String> {
         let settings = self.extrusion_settings(id).ok_or("Select a Cut or Union made by Extrude.")?;

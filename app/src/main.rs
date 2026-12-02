@@ -311,6 +311,7 @@ script_mod! {
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
                                 separate_body := CheckBox{visible: false text: "Separate body"}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
+                                reverse_direction := CheckBox{visible: false text: "Reverse Direction"}
                                 centre_slot := View{visible: false width: Fill height: 28 flow: Right spacing: 3
                                     from_edges := ButtonOutline{text:"From two edges"}
                                     centre_hole := ButtonOutline{
@@ -1911,6 +1912,14 @@ impl App {
             } else if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
+            let signed_height = extrusion.map(|s| s.height).or_else(|| match item.kind {
+                solid_model::Kind::Extrude { height, .. } => Some(height),
+                _ => None,
+            });
+            self.ui.widget(cx, ids!(reverse_direction)).set_visible(cx, signed_height.is_some());
+            if let Some(height) = signed_height {
+                self.ui.check_box(cx, ids!(reverse_direction)).set_active(cx, height < 0., Animate::No);
+            }
             let edge_values=self.s.doc.hole_edge_distances(item.id);
             self.ui.button(cx,ids!(from_edges)).set_text(cx,if self.s.edge_hole.is_some(){"Cancel edge picks"}else if edge_values.is_some(){"Use X and Y"}else{"From two edges"});
             self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, matches!(item.kind, solid_model::Kind::Hole { .. }));
@@ -3037,6 +3046,12 @@ impl MatchEvent for App {
                     self.status(cx, message);
                     self.document_changed(cx);
                 }
+            }
+        }
+        if let Some(reverse) = self.ui.check_box(cx, ids!(reverse_direction)).changed(actions) {
+            if self.s.props_item.is_some_and(|id| self.s.doc.set_extrusion_reversed(id, reverse)) {
+                self.status(cx, if reverse { "Extrusion direction reversed" } else { "Extrusion direction restored" });
+                self.document_changed(cx);
             }
         }
         if clicked(&self.ui,cx,ids!(from_edges)){self.toggle_edge_hole(cx);}

@@ -372,3 +372,23 @@ fn a_new_end_and_a_diameter_dimension_round_trip_together_at_the_newer_version()
     assert_eq!(before.volume, after.volume);
     assert_eq!(format!("{:.3}", after.volume), format!("{:.3}", 24000. - 120. * PI));
 }
+
+#[test]
+fn reversing_an_extrusion_preserves_its_depth_and_undo_restores_its_sign() {
+    let mut doc = Document::new();
+    let sketch = doc.add_sketch(solid_engine::Plane::Xy);
+    doc.sketch_add(sketch, solid_engine::Outline::Rect { center: [0.; 2], size: [8., 10.] }).unwrap();
+    let boss = doc.extrude(sketch, 3.).unwrap();
+    assert!(doc.set_extrusion_reversed(boss, true));
+    let height = |doc: &Document| match doc.item(boss).unwrap().kind {
+        Kind::Extrude { height, .. } => height,
+        _ => unreachable!(),
+    };
+    assert_eq!(height(&doc), -3.);
+    assert!(doc.undo());
+    assert_eq!(height(&doc), 3.);
+    assert!(doc.redo());
+    assert_eq!(height(&Document::from_json(&doc.to_json()).unwrap()), -3.);
+    assert!(doc.set_extrusion_reversed(boss, false));
+    assert_eq!(height(&doc), 3.);
+}
