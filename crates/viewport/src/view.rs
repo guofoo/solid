@@ -864,7 +864,19 @@ impl State {
     }
 
     fn surface(&self, o: V3, d: V3) -> Option<SurfaceHit<'_>> {
-        let mut best: Option<SurfaceHit> = None;
+        let mut best = None;
+        self.visit_surfaces(o,d,false,|hit| {
+            let distance = hit.distance;
+            best = Some(hit);
+            distance
+        });
+        best
+    }
+
+    /// The visitor returns the farthest depth still of interest. A normal click
+    /// narrows it at each nearer surface; Select Other keeps the whole ray.
+    fn visit_surfaces<'a>(&'a self, o: V3, d: V3, both_sides: bool, mut visit: impl FnMut(SurfaceHit<'a>) -> f64) {
+        let mut far = f64::INFINITY;
         let forward_component = dot(d, self.camera.basis().2);
         for shown in &self.shown {
             let m = &shown.body.matrix;
@@ -874,32 +886,31 @@ impl State {
             let Some(enter) = ray_box(lo, ld, min, max) else {
                 continue;
             };
-            if best.is_some_and(|hit| enter > hit.distance) {
+            if enter > far {
                 continue;
             }
             let section = self.sections.get(&shown.body.id);
             for (i, tri) in mesh.indices.chunks_exact(3).enumerate() {
                 let p = |i: u32| mesh.positions[i as usize].map(f64::from);
                 let [a, b, c] = [tri[0], tri[1], tri[2]].map(p);
-                let Some(t) = ray_triangle(lo, ld, a, b, c) else { continue };
+                let Some(t) = ray_triangle_sided(lo, ld, a, b, c, both_sides) else { continue };
                 if self.camera.draws_depth(t * forward_component)
-                    && best.is_none_or(|hit| t < hit.distance)
+                    && t < far
                     && section.is_none_or(|s| s.plane.keeps_hit([a, b, c], add(lo, scale(ld, t))))
                 {
-                    best = Some(SurfaceHit { body: &shown.body, triangle: Some(i), distance: t });
+                    far = visit(SurfaceHit { body: &shown.body, triangle: Some(i), distance: t });
                 }
             }
             if let Some(section) = section {
                 for &[a, b, c] in &section.triangles {
-                    if let Some(t) = ray_triangle(lo, ld, a, b, c) {
-                        if self.camera.draws_depth(t * forward_component) && best.is_none_or(|hit| t < hit.distance) {
-                            best = Some(SurfaceHit { body: &shown.body, triangle: None, distance: t });
+                    if let Some(t) = ray_triangle_sided(lo, ld, a, b, c, both_sides) {
+                        if self.camera.draws_depth(t * forward_component) && t < far {
+                            far = visit(SurfaceHit { body: &shown.body, triangle: None, distance: t });
                         }
                     }
                 }
             }
         }
-        best
     }
 
     fn highlighted(&self, id: u64) -> bool {
@@ -1769,6 +1780,11 @@ impl Widget for SolidViewport {
 }
 
 impl SolidViewportRef {
+    /// Faces and sharp edges at the window position, ordered from front to back.
+    pub fn parts_under_pointer(&self, at: Vec2d) -> Vec<PartHit> {
+        self.borrow().map_or_else(Vec::new, |view| view.state.other_parts(at))
+    }
+
     /// With part picking on, supplement body-only clicks with their surface point.
     pub fn set_surface_picking(&self, cx: &mut Cx, on: bool) {
         if let Some(mut inner) = self.borrow_mut() {

@@ -563,3 +563,44 @@ fn a_second_tap_after_a_command_or_on_different_stock_is_an_ordinary_pick() {
         assert_eq!(inspected, previous == Some(id));
     }
 }
+
+#[test]
+fn select_other_lists_front_and_back_faces_once_in_depth_order_across_bodies() {
+    let mut s = scene();
+    let mut behind = IDENTITY;
+    behind[2][3] = -35.;
+    show(&mut s, 2, cube(), behind);
+    for perspective in [false,true] {
+        if s.camera.perspective() != perspective { s.camera.toggle_perspective(); }
+        let at = window(&s,[0.,0.,10.]); // On a shared triangle diagonal.
+        for _ in 0..2 {
+            let hits = s.other_parts(at);
+            assert_eq!(hits.iter().map(|h|(h.body,h.part)).collect::<Vec<_>>(),
+                [(1,Part::Face(0)),(1,Part::Face(1)),(2,Part::Face(0)),(2,Part::Face(1))]);
+            assert_eq!(hits[1].normal,[0.,0.,-1.]);
+            s.shown.reverse();
+        }
+    }
+}
+
+#[test]
+fn wireframe_can_pick_the_hidden_vertical_edge_while_shaded_views_keep_the_front_face() {
+    let mut s = scene();
+    s.part_picking = true;
+    s.camera.set_standard(StandardView::Isometric);
+    for perspective in [false,true] {
+        if s.camera.perspective() != perspective { s.camera.toggle_perspective(); }
+    let at = window(&s,[-10.,0.,-10.]);
+    for display in [Display::Wireframe, Display::Shaded, Display::ShadedEdges] {
+        s.display = display;
+        let hit = s.pointer_target(at).1.unwrap();
+        if display == Display::Wireframe {
+            assert_eq!(hit.part,Part::Edge(7));
+            assert!((hit.point[0]+10.).abs()<1e-6 && (hit.point[2]+10.).abs()<1e-6);
+        } else {
+            assert!(matches!(hit.part, Part::Face(_)));
+        }
+        assert!(s.other_parts(at).iter().any(|h|h.part==Part::Edge(7)));
+    }
+    }
+}

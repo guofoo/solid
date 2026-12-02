@@ -20,6 +20,21 @@ pub struct PartHit {
 
 mod edges;
 
+impl SurfaceHit<'_> {
+    fn part_hit(self, origin: V3, ray: V3) -> Option<PartHit> {
+        let triangle = self.triangle?;
+        let mesh = &self.body.mesh;
+        let face = *mesh.face_of.get(triangle)?;
+        let tri = &mesh.indices[triangle * 3..triangle * 3 + 3];
+        let [a,b,c] = [tri[0],tri[1],tri[2]].map(|i|mesh.positions[i as usize].map(f64::from));
+        Some(PartHit {
+            body: self.body.id, part: Part::Face(face),
+            point: to_local_point(&self.body.matrix, add(origin,scale(ray,self.distance))),
+            normal: normalize(cross(sub(b,a),sub(c,a))),
+        })
+    }
+}
+
 impl State {
     pub(super) fn parts_active(&self) -> bool {
         self.sketch.is_none() && (self.face_only_picking || self.part_picking && self.tool == Tool::Select)
@@ -37,6 +52,27 @@ impl State {
             }
         }
         (surface.map(|h| h.body.id), part)
+    }
+
+    pub(super) fn other_parts(&self, at: Vec2d) -> Vec<PartHit> {
+        let (origin, ray) = self.ray_at(at);
+        let forward = dot(ray, self.camera.basis().2);
+        let mut hits = self.edges_under_pointer(at);
+        self.visit_surfaces(origin, ray, true, |surface| {
+            if let Some(hit) = surface.part_hit(origin, ray) {
+                hits.push((surface.distance * forward, hit));
+            }
+            f64::INFINITY
+        });
+        // At a common boundary prefer the edge. Body and part IDs break ties
+        // reproducibly even when roots arrive from the worker in another order.
+        let key = |hit: &PartHit| match hit.part {
+            Part::Edge(i) => (0,hit.body,i),
+            Part::Face(i) => (1,hit.body,i),
+        };
+        hits.sort_by(|(da,a),(db,b)|da.total_cmp(db).then_with(||key(a).cmp(&key(b))));
+        let mut seen = HashSet::new();
+        hits.into_iter().filter_map(|(_,h)|seen.insert((h.body,h.part)).then_some(h)).collect()
     }
 
     fn plane_border_at(&self, abs: Vec2d, surface: Option<f64>) -> Option<u64> {
@@ -76,22 +112,7 @@ impl State {
             return (surface, None);
         }
         let edge = if self.face_only_picking { None } else { self.edge_at(abs) };
-        let part = edge.or_else(|| {
-            let hit = surface?;
-            let triangle = hit.triangle?;
-            let body = hit.body;
-            let mesh = &body.mesh;
-            let face = *mesh.face_of.get(triangle)?;
-            let tri = &mesh.indices[triangle * 3..triangle * 3 + 3];
-            let [a, b, c] =
-                [tri[0], tri[1], tri[2]].map(|i| mesh.positions[i as usize].map(f64::from));
-            Some(PartHit {
-                body: body.id,
-                part: Part::Face(face),
-                point: to_local_point(&body.matrix, add(o, scale(d, hit.distance))),
-                normal: normalize(cross(sub(b, a), sub(c, a))),
-            })
-        });
+        let part = edge.or_else(|| surface?.part_hit(o,d));
         (surface, part)
     }
 

@@ -61,8 +61,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   `20 -45`. Return places the endpoint and leaves editable dimensions in one undo step.
 - Sketch Row opens Count, Spacing and Direction fields. Sketch Ring asks for Count
   and a centre point, including the sketch origin. Shift-click the curves and centre
-  or direction line, then press Apply Row or Apply Ring. Direction is still a text
-  field accepting X, Y or Line.
+  or direction line, then press Apply Row or Apply Ring. Direction is chosen from
+  X, Y or Line.
 - Tests and demo scripts no longer fail because the machine is busy: under them the exact
   build keeps its CPU allowance but its wall-clock watchdog waits `tools/gate/hang-seconds`,
   and every wait in a demo driver is for a named condition. A person's window is unchanged.
@@ -75,6 +75,19 @@ One entry per version: what a user can now do, and what is known not to work yet
   part: Sketch on Face and a Hole from two edges work on the flat faces and straight
   edges it did not touch, taken from the exact body below it. Mirror planes, Up to
   Face and Plane still need an exact body; the STEP file still leaves the part out.
+
+- Click an End, hole Kind or screw Size, Plane, Axis or Direction to choose its
+  value from a list. Revolve lists the loose lines of its own sketch. The Section
+  Plane field and a construction plane's From use the same list as Mirror.
+  While Mirror waits for its plane, **Plane ▾** lists the reference planes and
+  Front, Top and Right; a face is picked in the view or with Select Other.
+  Existing typed field edits still work. Still typed: a Hole's Depth "through"
+  (N-077).
+- Right-click and choose **Select Other** to pick a face or edge behind the
+  first one. The list reads front to back. In Wireframe you can click a rear
+  edge directly. Where two edges overlap on screen, Select Other offers both.
+- A feature hides the sketches it uses. Select a sketch row or edit the sketch
+  to see its curves again. Unused sketches stay visible.
 
 ## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
 

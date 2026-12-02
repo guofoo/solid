@@ -10,6 +10,7 @@ pub use makepad_widgets;
 
 mod close_prompt;
 mod combine;
+mod field_choices;
 mod history;
 mod dimensions;
 mod disk;
@@ -100,6 +101,14 @@ script_mod! {
         align: Align{y: 0.5}
     }
     let Swatch = Button{width: 22 height: 22 text: ""}
+    // The arrow beside a field whose value is one of a few words (N-077).
+    let ChoiceButton = ButtonOutline{
+        visible: false width: 25 height: 22 padding: 0 text: "▾"
+        draw_text +: {
+            color: #x334763 color_hover: #x334763 color_down: #x334763 color_focus: #x334763
+            text_style +: {font_size: 12}
+        }
+    }
     let ToolbarButton = Button{
         height: 34
         flow: Down
@@ -274,7 +283,8 @@ script_mod! {
                         visible: false
                         spacing: 6
                         Label{text: "Section Plane"}
-                        section_plane := TextInput{width: 80 empty_text: ""}
+                        section_plane := TextInput{width: 55 empty_text: ""}
+                        choose_section_plane := ChoiceButton{visible: true width: 23 a11y_name: "Choose section plane"}
                         Label{text: "Section Offset"}
                         section_offset := TextInput{width: 90 empty_text: ""}
                         Label{text: "mm"}
@@ -283,6 +293,7 @@ script_mod! {
                     }
                     mirror_choice := Bar{visible: false
                         Label{text: "Mirror plane"}
+                        choose_mirror_plane := ButtonOutline{text: "Plane ▾" a11y_name: "Choose mirror plane"}
                         mirror_front := Button{text: "Front plane"}
                         mirror_top := Button{text: "Top plane"}
                         mirror_right := Button{text: "Right plane"}
@@ -324,7 +335,7 @@ script_mod! {
                                 Row{copy_count_label := Caption{text: "Count"} copy_count := Field{}}
                                 copy_row_fields := View{width: Fill height: Fit flow: Down spacing: 4
                                     Row{copy_spacing_label := Caption{text: "Spacing"} copy_spacing := Field{}}
-                                    Row{copy_direction_label := Caption{text: "Direction"} copy_direction := Field{empty_text: "X, Y or Line"}}
+                                    Row{copy_direction_label := Caption{text: "Direction"} copy_direction := Field{empty_text: "X, Y or Line"} choose_copy_direction := ChoiceButton{visible: true a11y_name: "Choose direction"}}
                                 }
                                 Row{copy_apply := Button{text: "Apply Row"} copy_cancel := Button{text: "Cancel"}}
                             }
@@ -340,12 +351,12 @@ script_mod! {
                                 Row{Caption{text: "Name"} name := Field{}}
                                 driving_row := Row{visible: false driving_caption := Caption{text: "Value"} driving_value := Field{}}
                                 size_heading := Heading{width: Fill text: "Size (mm)"}
-                                param0_row := Row{param0_label := Caption{text: ""} param0 := Field{}}
-                                param1_row := Row{param1_label := Caption{text: ""} param1 := Field{}}
+                                param0_row := Row{param0_label := Caption{text: ""} param0 := Field{} choice0 := ChoiceButton{a11y_name: "Choose value"}}
+                                param1_row := Row{param1_label := Caption{text: ""} param1 := Field{} choice1 := ChoiceButton{a11y_name: "Choose axis"}}
                                 param2_row := Row{height: 28 param2_label := Caption{text: ""} param2 := Field{}}
                                 param3_row := Row{height: 28 visible: false param3_label := Caption{text: ""} param3 := Field{}}
-                                param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{}}
-                                param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{}}
+                                param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{} choice4 := ChoiceButton{a11y_name: "Choose hole kind"}}
+                                param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{} choice5 := ChoiceButton{a11y_name: "Choose screw size"}}
                                 param6_row := Row{visible: false param6_label := Caption{text: ""} param6 := Field{}}
                                 param7_row := Row{visible: false param7_label := Caption{text: ""} param7 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
@@ -1606,10 +1617,8 @@ impl App {
             s.pending_extrusion = None;
             if let Some(worker) = &s.extrusion_worker { worker.cancel(); }
         }
-        let sketch_selection: Vec<_> = s.selection.iter().filter_map(|&id| s.doc.item(id))
-            .filter(|item| features::sketch(&s.doc, item.id).is_some()
-                || s.doc.inputs_of(item.id).iter().any(|input| features::sketch(&s.doc, input.id).is_some()))
-            .map(|item| item.id).collect();
+        let sketch_selection: Vec<_> = s.selection.iter().copied()
+            .filter(|&id| features::sketch(&s.doc, id).is_some()).collect();
         let sketch_changed = self.sketch_selection != sketch_selection;
         self.sketch_selection = sketch_selection;
         if self.s.root_builds.revision != previous_root_revision { self.cancel_replacements(cx); }
@@ -2139,6 +2148,9 @@ impl App {
                         [dimensions::Pick::Label(k)] => Field::Dimension(*k),
                         _ => e.picked_outline(&self.s.doc).map_or(Field::Size(i), |key| Field::Outline(key, i)),
                     });
+                    if let Some((_,button)) = field_choices::controls().into_iter().find(|(key,_)| *key == field[0]) {
+                        self.ui.widget(cx,&[button]).set_visible(cx,field_choices::Choices::for_field(&item.kind,target).is_some());
+                    }
                     self.show_field(cx, field, target, value.clone());
                 }
             }
@@ -3118,7 +3130,7 @@ impl MatchEvent for App {
 
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
         if self.close_prompt_actions(cx, actions) { return; }
-        if self.take_menu_command(cx, actions) { return; }
+        if self.take_menu_command(cx, actions) || self.choice_clicked(cx, actions) { return; }
         if self.s.open_elsewhere.is_some() {
             if self.ui.button(cx, ids!(open_anyway)).clicked(actions) {
                 self.answer_open_elsewhere(cx, true);
@@ -3269,13 +3281,13 @@ impl MatchEvent for App {
         let mut events = viewport.actions(actions).into_iter().peekable();
         while let Some(action) = events.next() {
             match action {
-                ViewportAction::Pick { .. } | ViewportAction::PickPart { .. } | ViewportAction::PickSurface { .. }
+                ViewportAction::Pick { .. } | ViewportAction::PickSurface { .. }
                     if self.s.waiting_for_repair_input() => {
                         let reason = self.s.repair_inputs().into_iter().find_map(|id|self.s.missing_input_notice(id));
                         self.status(cx, reason.as_deref().unwrap_or("The repair input is still building. Pick it when it appears."));
                     }
-                ViewportAction::PickPart {body,part,point,normal,..} if self.s.edge_hole.is_some()=>{
-                    self.pick_edge_hole(cx,PickedPart{body,part,point,normal});
+                ViewportAction::PickPart {body,part,point,normal,additive} => {
+                    self.accept_pointer_part(cx,PickedPart {body,part,point,normal},additive);
                 }
                 ViewportAction::Pick{..} if self.s.edge_hole.is_some()=>{}
                 ViewportAction::Pick { id, .. } if self.s.section_face_pending() => {
@@ -3285,17 +3297,12 @@ impl MatchEvent for App {
                         self.choose_section_face(cx, None);
                     }
                 }
-                ViewportAction::PickPart { body, part, .. } if self.s.section_face_pending() => {
-                    self.choose_section_face(cx, Some((body, part)));
-                }
+                // A part pick, from the view or from Select Other, goes through accept_pointer_part.
                 ViewportAction::Pick { id, .. } if self.s.mirror_waiting() => {
                     if !id.is_some_and(|id| self.mirror_reference(cx, id)) &&
                         !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
                         self.mirror_pick_prompt(cx);
                     }
-                }
-                ViewportAction::PickPart { body, part, point, normal, .. } if self.s.mirror_waiting() => {
-                    self.mirror_face(cx, PickedPart { body, part, point, normal });
                 }
                 ViewportAction::Inspect(hit) => {
                     let hit = PickedPart { body: hit.body, part: hit.part, point: hit.point, normal: hit.normal };
@@ -3315,24 +3322,18 @@ impl MatchEvent for App {
                 ViewportAction::Context { at, body, hit } => {
                     let target = match hit {
                         Some(p) => tree_menu::Target::Part(PickedPart { body:p.body, part:p.part, point:p.point, normal:p.normal }),
-                        None => body.map_or(tree_menu::Target::Space, |id| tree_menu::Target::Row(id,false)),
+                        None => body.map_or(tree_menu::Target::Space, tree_menu::Target::ViewBody),
                     };
                     self.open_tree_menu(cx, at, target);
                 }
                 ViewportAction::SectionDragBegin => self.s.section.begin_drag(),
                 ViewportAction::SectionMoved { by } => self.move_section(cx, by),
-                ViewportAction::PickPart { body, part, point, .. } if self.s.measuring() => {
-                    self.measure_click(cx, measurement::Hit { body, point, part: Some(part) });
-                }
                 ViewportAction::PickSurface { body, point, cap } if self.s.measuring() => {
                     self.measure_surface_click(cx, measurement::Hit { body, point, part: None }, cap);
                 }
                 ViewportAction::Pick { .. } if self.s.measuring() => {}
                 // A part hit follows the legacy body hit from the same click, even on a silhouette.
                 ViewportAction::Pick { .. } if matches!(events.peek(), Some(ViewportAction::PickPart { .. })) => {}
-                ViewportAction::PickPart { body, part, point, normal, additive } if self.s.part_picking() => {
-                    self.command(cx, Command::Part(Some(PickedPart { body, part, point, normal }), additive));
-                }
                 ViewportAction::Pick { id: None, additive } if self.s.part_picking() => {
                     self.command(cx, Command::Part(None, additive));
                 }
@@ -3428,7 +3429,7 @@ impl MatchEvent for App {
                         self.document_changed(cx);
                     }
                 }
-                ViewportAction::None | ViewportAction::PickPart { .. } | ViewportAction::PickSurface { .. } => {}
+                ViewportAction::None | ViewportAction::PickSurface { .. } => {}
             }
         }
 
@@ -3625,7 +3626,7 @@ impl AppMain for App {
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::ReturnKey) { solid_engine::sketch_trace::mark("Return"); }
         let draw = matches!(event, Event::Draw(_)) && solid_engine::sketch_trace::enabled();
         let _frame = draw.then(|| solid_engine::sketch_trace::span("frame"));
-        if self.dismiss_tree_menu(cx,event) { return; }
+        if self.dismiss_tree_menu(cx,event) || self.click_choice_field(cx,event) { return; }
         if let Event::MouseDown(m)=event {
             if self.inspector.is_some() && !self.ui.widget(cx,ids!(viewport)).area().rect(cx).contains(m.abs)
                 && !self.ui.widget(cx,ids!(driving_row)).area().rect(cx).contains(m.abs) {
