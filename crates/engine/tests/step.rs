@@ -387,3 +387,56 @@ fn world_vertices_and_deliberately_broken_step_files() {
     );
     fs::remove_dir_all(dir).unwrap();
 }
+
+/// The tester's bracket: an L, a fillet in its inside corner and a gusset 10 mm in from one end.
+#[test]
+fn a_gusset_over_an_inside_fillet_reads_back_at_the_volume_of_the_formula() {
+    use std::f64::consts::PI;
+    let corners = [[60., 0.], [60., 6.], [6., 6.], [6., 60.], [0., 60.]];
+    let l = Solid::Extrude {
+        profile: profile(Outline::Path { start: [0., 0.], segments: corners.into_iter().map(|to| Segment::Line { to }).collect() }),
+        plane: Plane::Xy,
+        height: 80.,
+        both: true,
+    };
+    let dir = std::env::temp_dir().join(format!("solid-step-gusset-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let step = dir.join("gussets.step");
+    let mut file = StepFile::default();
+    let mut expected = Vec::new();
+    for radius in [2., 5., 10.] {
+        let rib = Solid::Rib {
+            solid: Box::new(Solid::Fillet { solid: Box::new(l.clone()), radius, edges: vec![[6., 6., 0.]] }),
+            path: Box::new(SweepPath {
+                frame: SketchFrame { plane: Plane::Xy, position: [0., 0., 30.], rotation: [0.; 3] },
+                start: [6., 36.],
+                segments: vec![Segment::Line { to: [36., 6.] }],
+                closed: false,
+            }),
+            thickness: 6.,
+            flipped: false,
+            include_stock: true,
+        };
+        let filled = radius * radius * (1. - PI / 4.);
+        let label = format!("R{radius}");
+        file.add(&label, &rib, [0.; 3], [0.; 3]).unwrap_or_else(|e| panic!("{label}: {e}"));
+        expected.push((label, 80. * (684. + filled) + 6. * (450. - filled)));
+    }
+    fs::write(&step, file.finish().unwrap()).unwrap();
+    let result = Command::new("python3")
+        .args(["-B", concat!(env!("CARGO_MANIFEST_DIR"), "/tests/step_readback/check.py")])
+        .arg(&step)
+        .output()
+        .unwrap();
+    let out = String::from_utf8_lossy(&result.stdout);
+    assert!(result.status.success(), "{}\n{out}", String::from_utf8_lossy(&result.stderr));
+    for (label, volume) in expected {
+        // The reader prints one JSON object per solid: {"name": .., "area": .., "volume": .., ..}.
+        let at = out.find(&format!("\"name\": \"{label}\"")).unwrap_or_else(|| panic!("{label} in {out}"));
+        let rest = &out[at..];
+        let v = rest[rest.find("\"volume\": ").unwrap() + 10..].split([',', '}']).next().unwrap();
+        let read: f64 = v.trim().parse().unwrap();
+        assert!((read - volume).abs() < 0.0005, "{label}: read {read} vs formula {volume}");
+    }
+    fs::remove_dir_all(dir).unwrap();
+}

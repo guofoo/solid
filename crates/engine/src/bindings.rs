@@ -20,6 +20,7 @@ pub(crate) enum ResolveInput {
     Exact,
     ExtrusionNext,
     SketchPlane,
+    HoleReferences,
     Bounds,
 }
 
@@ -457,7 +458,7 @@ impl Bindings {
             let mesh = build(&source, ResolveInput::SketchPlane)?.ok_or_else(|| {
                 BuildError::about_feature(&on.sketch, format_args!("could not verify {}.", on.name.description))
             })?;
-            let normal = if mesh.exact {
+            let normal = if mesh.has_reference_geometry() {
                 None
             } else {
                 Some(source.preview_plane_normal(&on.name).ok_or_else(|| {
@@ -524,7 +525,10 @@ impl Bindings {
                 self.prepare(solid, hints, build)?;
                 if tag.capture || tag.picks.iter().any(Option::is_some) {
                     let before = self.hints.len();
-                    self.finish(solid, tag, hints, &mut |s| build(s, ResolveInput::Exact))?;
+                    let input = if matches!(**solid, Solid::Hole {..} | Solid::Holes {..}) {
+                        ResolveInput::HoleReferences
+                    } else { ResolveInput::Exact };
+                    self.finish(solid, tag, hints, &mut |s| build(s, input))?;
                     // An unsupported input still needs its original click checked by the mesh command.
                     if tag.capture && self.hints.len() == before { return Ok(()); }
                     tag.capture = false;

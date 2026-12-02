@@ -19,7 +19,7 @@ impl Bindings {
         mesh: Option<&Mesh>,
         usage: &mut SketchPlaneUse,
     ) -> Result<(), BuildError> {
-        let Some(mesh) = mesh.filter(|mesh| mesh.exact) else {
+        let Some(mesh) = mesh.filter(|mesh| mesh.has_reference_geometry()) else {
             return if on.references.is_none() {
                 Ok(())
             } else {
