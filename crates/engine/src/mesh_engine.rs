@@ -118,16 +118,27 @@ impl MeshEngine {
             let mut mesh = display_mesh_with_box(&triangles, native_box.as_deref())?;
             mesh.hole_row = row;
             if let (Some((mode, _)), Some((base, tools))) = (solid.combination(), picks.combination) {
-                let mut volumes = Vec::new();
-                for count in 0..tools.len() {
-                    let id = if count == 0 { base } else {
-                        push(&mut graph,csg::Op::Boolean {mode:csg::BoolMode::Union, a:base,b:tools[..count].to_vec()})?
-                    };
-                    let input = self.evaluator.mesh(&graph,id,Some(stop)).map_err(|e|build_error(&graph,e))?;
-                    volumes.push(makepad_csg_mesh::volume::mesh_volume(&input).abs());
-                    if mode == BoolMode::Difference { break; }
+                let stock = self.evaluator.mesh(&graph,base,Some(stop)).map_err(|e|build_error(&graph,e))?;
+                let mut volumes = vec![f64::NAN; tools.len()+1];
+                volumes[0] = makepad_csg_mesh::volume::mesh_volume(&stock).abs();
+                volumes[tools.len()] = makepad_csg_mesh::volume::mesh_volume(&triangles).abs();
+                let mut bounds = stock.bounding_box();
+                if mode == BoolMode::Union && tools.len() > 1 {
+                    for (i,&tool) in tools.iter().enumerate() {
+                        let body = self.evaluator.mesh(&graph,tool,Some(stop)).map_err(|e|build_error(&graph,e))?;
+                        let tool_bounds = body.bounding_box();
+                        // A tool that extends the bounds necessarily adds material.
+                        if bounds.contains(tool_bounds.min) && bounds.contains(tool_bounds.max) {
+                            for count in [i,i+1] {
+                                if volumes[count].is_finite() { continue; }
+                                let prefix = push(&mut graph,csg::Op::Boolean {mode:csg::BoolMode::Union,a:base,b:tools[..count].to_vec()})?;
+                                let partial = self.evaluator.mesh(&graph,prefix,Some(stop)).map_err(|e|build_error(&graph,e))?;
+                                volumes[count] = makepad_csg_mesh::volume::mesh_volume(&partial).abs();
+                            }
+                        }
+                        bounds = bounds.union(tool_bounds);
+                    }
                 }
-                volumes.push(makepad_csg_mesh::volume::mesh_volume(&triangles).abs());
                 mesh.combination = Some(crate::CombinationReport::measured(mode,&volumes,&mesh));
             }
             let mesh = Arc::new(mesh);
