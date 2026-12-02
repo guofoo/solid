@@ -1994,10 +1994,11 @@ impl App {
             self.ui.widget(cx,slot).set_visible(cx,!failed);
         }
         let sizes = self.ui.widget(cx, ids!(measure));
-        sizes.set_text(cx, readout.numbers.as_deref().unwrap_or_default());
-        sizes.set_visible(cx, readout.numbers.is_some());
+        let state = readout.state_text();
+        sizes.set_text(cx, readout.numbers.as_deref().unwrap_or(&state));
+        sizes.set_visible(cx, readout.numbers.is_some() || matches!(readout.state, combine::MeasureState::Ready));
         self.ui.label(cx, ids!(build_state)).set_text(cx, self.s.props_item.and_then(|id| self.s.history.row(id))
-            .and_then(solid_model::HistoryRow::reason).unwrap_or(&readout.state_text()));
+            .and_then(solid_model::HistoryRow::reason).unwrap_or(&state));
         self.ui.label(cx, ids!(body_mass)).set_text(cx, body_mass.as_deref().unwrap_or_default());
         let note = self.ui.widget(cx, ids!(mass_note));
         note.set_text(cx, mass.as_deref().unwrap_or_default());
