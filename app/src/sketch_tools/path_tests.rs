@@ -32,7 +32,7 @@ fn return_or_a_second_click_on_the_last_corner_finishes_one_open_path_in_one_edi
 }
 
 #[test]
-fn clicking_the_first_corner_closes_a_path_with_a_line_or_an_arc_without_filling_it() {
+fn clicking_the_first_corner_closes_a_filled_outline_with_a_line_or_an_arc() {
     for arc in [false, true] {
         let (mut doc, id, mut d) = setup();
         d.click([0., 0.], 0.1);
@@ -48,9 +48,9 @@ fn clicking_the_first_corner_closes_a_path_with_a_line_or_an_arc_without_filling
         }
         assert!(d.commit(&mut doc, id, done).starts_with("Path added"));
         let g = doc.sketch_geometry(id).unwrap();
-        assert_eq!(doc.sketch_paths(id), [vec![1, 2, 3]]);
+        assert!(doc.rail(id).unwrap().closed);
         assert_eq!(g.curves[0].1.ends().unwrap().0, g.curves[2].1.ends().unwrap().1);
-        assert!(doc.profile_of(id).unwrap().outlines.is_empty());
+        assert_eq!(doc.profile_of(id).unwrap().outlines.len(), 1);
     }
 }
 
@@ -201,13 +201,8 @@ fn finish_sketch_keeps_complete_path_segments_and_explains_an_open_outline() {
         d.choose(tool);
         for p in [[0., 0.], [10., 0.], [10., 5.]] { d.click(p, 0.1); }
         let status = s.finish_sketch();
-        if tool == SketchTool::Path {
-            assert_eq!(s.doc.sketch_paths(id), [vec![1, 2]], "{status}");
-            assert!(status.contains("1 path"));
-        } else {
-            assert!(status.contains("Dropped") && status.contains("not closed"), "{status}");
-            assert!(s.doc.item(id).is_none());
-        }
+        assert_eq!(s.doc.sketch_paths(id), [vec![1, 2]], "{status}");
+        assert!(status.contains("1 path"));
     }
 }
 

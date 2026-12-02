@@ -255,7 +255,7 @@ impl Sketch {
         self.points.push((id, p));
         Ok(id)
     }
-    fn reverse_directed_angles(&mut self, reversed: &HashSet<CurveId>) {
+    pub(super) fn reverse_directed_angles(&mut self, reversed: &HashSet<CurveId>) {
         if reversed.is_empty() {
             return;
         }

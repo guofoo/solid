@@ -525,7 +525,7 @@ expect_status "Outline added: 2 horizontal, 2 vertical"
 expect "the sketch" "1 closed outline, area 200 mm2" outlines
 press Pick
 view_click 0 121.6
-expect_status "Selected outline. Edit its values or press Delete"
+expect_status "Selected Line 4. Press Delete to remove it"
 # The first corner was clicked at (40, 5) on the face: the rectangle's middle is (50, 10).
 expect_field 2 "centre u" 50
 expect_field 3 "centre v" 10

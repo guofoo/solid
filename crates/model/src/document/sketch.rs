@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod drawing;
 mod paths;
+mod topology;
 mod sections;
 mod fillet;
 mod loops;
@@ -32,6 +33,12 @@ pub struct Sketch {
     pub curves: Vec<(CurveId, Curve)>,
     pub constraints: Vec<(ConstraintId, Constraint)>,
     pub outlines: Vec<(OutlineId, Vec<CurveId>)>,
+    // Construction curves remain available to the solver and to legacy sweep rails.
+    pub(crate) construction: BTreeSet<CurveId>,
+    // Older handwritten files could explicitly own curves in overlapping closed chains.
+    pub(crate) legacy_outlines: BTreeSet<OutlineId>,
+    // Cap identities carried by surviving curves while their chain is open.
+    pub(crate) open_caps: BTreeMap<CurveId, OutlineId>,
     // Preserve the rectangle tool's typed-size editor even after one of its relations is removed.
     pub(crate) rectangles: BTreeSet<OutlineId>,
     pub(crate) curve_numbers: BTreeMap<CurveId, u32>,
@@ -59,6 +66,9 @@ impl Sketch {
             curves: vec![],
             constraints: vec![],
             outlines: vec![],
+            construction: Default::default(),
+            legacy_outlines: Default::default(),
+            open_caps: Default::default(),
             rectangles: Default::default(),
             curve_numbers: Default::default(),
             dimension_numbers: Default::default(),
@@ -435,17 +445,24 @@ impl Document {
         let mut ids = self.sketch_next_ids(id, &sketch);
         let first = ids;
         let value = edit(&mut sketch, &mut ids)?;
+        let mut next_outline = self.next_outline_id;
+        if self.sketch(id).unwrap().curves != sketch.curves || self.sketch(id).unwrap().outlines != sketch.outlines {
+            sketch.find_outlines(&mut next_outline)?;
+        }
         let profile = sketch.solve(preference, first)?;
         let parent = self.parent_of(id).and_then(|p| self.item(p));
         if let Some(Kind::Revolve { axis, .. }) = parent.map(|p| &p.kind) {
             sketch.check_axis(&profile, *axis)?;
         }
         if let Some(parent) = parent {
-            sketch.check_section_input(id, &parent.kind)?;
+            if !sketch.outlines.is_empty() || matches!(parent.kind, Kind::Sweep { path, .. } if path == id) {
+                sketch.check_section_input(id, &parent.kind)?;
+            }
         }
         let changed = self.change(id, |item| item.kind = Kind::Sketch(sketch));
         if changed {
             self.sketch_ids.insert(id, ids);
+            self.next_outline_id = next_outline;
         }
         Ok((value, changed))
     }
@@ -468,7 +485,7 @@ impl Document {
         }
         let id = self.next_outline_id;
         self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| add(s, id, ids))?;
-        self.next_outline_id = id + 1;
+        self.next_outline_id = self.next_outline_id.max(id + 1);
         Ok(id)
     }
     pub fn sketch_set(&mut self, sketch: ItemId, id: OutlineId, outline: Outline) -> bool {
@@ -601,6 +618,9 @@ impl Document {
     pub(super) fn sketch_solid(&self, id: ItemId, feature: impl FnOnce(Profile, Plane) -> Solid) -> Option<Solid> {
         let item = self.item(id)?;
         let sketch = item.sketch()?;
+        if sketch.outlines.is_empty() {
+            return Some(Solid::Invalid(format!("{} has no closed outline", item.name)));
+        }
         Some(item.place(feature(sketch.profile(), sketch.plane)))
     }
 

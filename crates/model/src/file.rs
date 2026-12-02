@@ -35,6 +35,7 @@
 //! Version 12 stores retained sketch corners and nested feature patterns.
 //! Version 13 stores optional names alongside the body-local finishing picks.
 //! Version 14 anchors holes in the owner frame. Version 15 stores edge-directed patterns. Version 16 stores named sketch supports.
+//! Version 17 preserves outline identity across an opening and distinguishes loose drawing curves.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -127,7 +128,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = sketch::SUPPORT_SINCE;
+const VERSION: u64 = OUTLINES_SINCE;
+const OUTLINES_SINCE: u64 = 17;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
 const JSON_DEPTH: u32 = 12;
 const UNITS: &str = "mm";
@@ -148,7 +150,9 @@ impl Document {
             matches!(&i.kind, Kind::Sketch(sk) if sk.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::FilletCorner(..)))) ||
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
-        let version = if self.items().iter().any(|i|matches!(&i.kind, Kind::Sketch(s) if s.attachment.is_some())) { sketch::SUPPORT_SINCE }
+        let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
+        let version = if open_section || self.items().iter().filter_map(Item::sketch).any(|s| s.needs_drawing_flags()) { OUTLINES_SINCE }
+            else if self.items().iter().any(|i|matches!(&i.kind, Kind::Sketch(s) if s.attachment.is_some())) { sketch::SUPPORT_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })) { 15 }
             else if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
             else if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }
@@ -166,7 +170,7 @@ impl Document {
                 let _ = writeln!(out, "      \"pick_names\": [{}],", names::write(&item.pick_names));
             }
             match &item.kind {
-                Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s)),
+                Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s), version),
                 Kind::Extrude { sketch, height, both, draft } => {
                     let _ = writeln!(out, r#"      "extrude": {{"sketch": {sketch}, "height": {height:?}, "both": {both}, "draft": {draft:?}}},"#);
                 }
@@ -455,11 +459,28 @@ fn read_document(root: &Value) -> Result<Document, String> {
         }
         items.push(item);
     }
+    if version >= OUTLINES_SINCE {
+        // The file carries cap names and tool metadata. The curves decide what is closed.
+        let mut next = Document::largest_outline_id(&items).saturating_add(1)
+            .max(root.get("next_outline_id").and_then(Value::as_u64).unwrap_or(1));
+        for item in &mut items {
+            if let Kind::Sketch(s) = &mut item.kind {
+                let stored_order = s.outlines.clone();
+                s.find_outlines(&mut next).map_err(|e| damaged(&format!("sketch {}: {e}", item.id)))?;
+                if s.outlines != stored_order {
+                    s.solve_with(true, |g| g.solve_in_place(None)).map_err(|e| damaged(&format!("sketch {}: {e}", item.id)))?;
+                }
+            }
+        }
+    }
     validate_inputs(&items, &indices)?;
     for feature in &items {
         if matches!(feature.kind, Kind::Sweep { .. } | Kind::Loft { .. }) {
             for id in feature.input_ids() {
                 if let Kind::Sketch(s) = &items[indices[id]].kind {
+                    if version >= OUTLINES_SINCE && s.outlines.is_empty() && !matches!(feature.kind, Kind::Sweep { path, .. } if path == *id) {
+                        continue;
+                    }
                     s.check_section_input(*id, &feature.kind).map_err(|e| damaged(&format!("feature {}: {e}", feature.id)))?;
                 }
             }
