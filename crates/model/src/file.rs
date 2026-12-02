@@ -973,7 +973,7 @@ mod tests {
         let opened = Document::from_json(&serialized).unwrap();
         let solid = opened.solid_of(root).unwrap();
         let (wake, ready) = std::sync::mpsc::channel();
-        let worker = solid_engine::Worker::new(Box::new(solid_engine::MeshEngine::new()), Box::new(move || wake.send(()).unwrap()));
+        let worker = solid_engine::Worker::new(Box::new(solid_engine::MeshEngine::new()), Box::new(move || wake.send(()).unwrap())).unwrap();
         worker.submit(solid_engine::Job { revision: 1, bodies: vec![(root, solid.clone())] });
         ready.recv_timeout(std::time::Duration::from_secs(20)).unwrap();
         assert!(worker.poll().unwrap().bodies[0].1.is_ok());

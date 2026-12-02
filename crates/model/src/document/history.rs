@@ -1,6 +1,6 @@
 //! Evaluation after an ordinary build failed. All outcomes belong to this build alone.
 use super::{CombineMode, Document, ExtrusionEnd, ItemId, Kind};
-use solid_engine::{Engine, Mesh};
+use solid_engine::{BuildError, Engine, Mesh};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
@@ -19,23 +19,27 @@ impl HistoryBuild {
         doc.items().iter().filter(|i| {
             self.rows
                 .get(&i.id)
-                .is_some_and(|r| r.reason.is_some() && r.waiting_for.is_none())
+                .is_some_and(|r| r.failure.is_some() && r.waiting_for.is_none())
         })
     }
 }
 
 pub struct HistoryRow {
     pub mesh: Option<Arc<Mesh>>,
-    pub reason: Option<String>,
+    pub failure: Option<BuildError>,
     pub waiting_for: Option<ItemId>,
 }
 
+impl HistoryRow {
+    pub fn reason(&self) -> Option<&str> {
+        self.failure.as_ref().map(|why| why.message.as_str())
+    }
+}
+
 impl Document {
-    fn waiting_reason(&self, item: &super::Item, id: ItemId, result: &HistoryBuild) -> Option<String> {
+    fn waiting_reason(&self, item: &super::Item, id: ItemId, result: &HistoryBuild) -> Option<BuildError> {
         let cause = self.item(id)?;
-        let reason = result.rows[&id].reason.as_deref().unwrap_or("there is no body");
-        let detail = reason.strip_prefix(&cause.name).and_then(|s| s.strip_prefix(": ")).unwrap_or(reason);
-        Some(format!("{} waits for {}, which failed: {detail}", item.name, cause.name))
+        Some(BuildError::waiting_for(&item.name, &cause.name, result.rows[&id].failure.as_ref()))
     }
 
     /// Recover in dependency order so every later operation uses the same surviving geometry.
@@ -75,7 +79,7 @@ impl Document {
                 if let Some(error) = failure {
                     if stop() { return None; }
                     result.rows.insert(item.id, HistoryRow {
-                        mesh: None, reason: Some(error.message), waiting_for: None,
+                        mesh: None, failure: Some(error), waiting_for: None,
                     });
                 }
                 continue;
@@ -104,7 +108,7 @@ impl Document {
                         result
                             .rows
                             .get(&i.id)
-                            .is_some_and(|row| row.reason.is_some())
+                            .is_some_and(|row| row.failure.is_some())
                     })
                 })
                 .flatten();
@@ -113,10 +117,8 @@ impl Document {
             let build = |omitted: &HashSet<_>, engine: &mut dyn Engine| {
                 let recipe = self
                     .history_recipe(item.id, true, omitted)
-                    .ok_or_else(|| format!("{} has no solid", item.name))?;
-                engine
-                    .build_cancellable(&recipe, stop)
-                    .map_err(|e| e.message)
+                    .ok_or_else(|| BuildError::new(format!("{} has no solid", item.name)))?;
+                engine.build_cancellable(&recipe, stop)
             };
             let mut waiting_for = None;
             let attempt = if let Some(tool) =
@@ -129,20 +131,19 @@ impl Document {
                 if let Some(id) = waiting_for {
                     Err(self.waiting_reason(item, id, &result)?)
                 } else {
-                    Err(format!("{}: its tool {} failed", item.name, tool.name))
+                    Err(BuildError::about_feature(&item.name, format_args!("its tool {} failed", tool.name)))
                 }
             } else if let Some(id) = unavailable {
                 waiting_for = Some(id);
                 Err(self.waiting_reason(item, id, &result)?)
             } else if missing_seed {
-                Err(format!(
-                    "{}: {} failed, so there is no feature to repeat",
-                    item.name, stock?.name
-                ))
+                Err(BuildError::about_feature(&item.name, format_args!(
+                    "{} failed, so there is no feature to repeat", stock?.name
+                )))
             } else {
                 build(&result.omitted, engine)
             };
-            let (mesh, reason) = match attempt {
+            let (mesh, failure) = match attempt {
                 Ok(mesh) => (Some(mesh), None),
                 Err(mut reason) => {
                     if stop() {
@@ -177,12 +178,9 @@ impl Document {
                             .collect();
                         while let Some(face) = names.pop() {
                             if result.omitted.contains(&face.item) {
-                                reason = format!(
-                                    "{}: {} is not there because {} failed",
-                                    item.name,
-                                    pick.description,
-                                    self.item(face.item)?.name
-                                );
+                                reason = BuildError::about_feature(&item.name, format_args!(
+                                    "{} is not there because {} failed", pick.description, self.item(face.item)?.name
+                                ));
                                 break;
                             }
                             names.extend(&face.parents);
@@ -195,7 +193,7 @@ impl Document {
                 item.id,
                 HistoryRow {
                     mesh,
-                    reason,
+                    failure,
                     waiting_for,
                 },
             );
@@ -267,6 +265,7 @@ impl Document {
                 .find(|i| i.id == parent)?
                 .input_ids_mut()
                 .find(|id| **id == body)? = wrapper;
+            staged.reindex();
         }
         for follower in self.sketches_on_stock_slot(body) {
             staged.check_sketch_support(follower, wrapper).ok()?;
@@ -299,7 +298,7 @@ impl Document {
         self.next_id = staged.next_id;
         self.next_outline_id = staged.next_outline_id;
         self.sketch_ids = staged.sketch_ids;
-        self.changed();
+        self.structure_changed();
         Some(wrapper)
     }
 }
