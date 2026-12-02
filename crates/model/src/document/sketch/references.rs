@@ -461,10 +461,18 @@ impl Document {
             s.curves.clone_from(&g.curves);
         }
         let before = candidate.revision();
+        // A tool can create a supporting datum and then its drawing geometry.
+        // Keep its explicit undo name across all those edits and the outer commit.
+        candidate.begin_group();
         let value = edit(&mut candidate)?;
+        candidate.end_group();
         if candidate.revision() != before {
             let result = candidate.item(id).unwrap().clone();
-            self.change(id, |item| *item = result);
+            if self.change(id, |item| *item = result) {
+                if let Some(name) = candidate.undo.back().and_then(|step| step.name.as_deref()) {
+                    self.name_last_edit(name);
+                }
+            }
             self.sketch_ids = candidate.sketch_ids;
             self.next_outline_id = candidate.next_outline_id;
         }

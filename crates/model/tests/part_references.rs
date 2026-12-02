@@ -763,3 +763,6 @@ mod tools;
 
 #[path = "part_references/inspection.rs"]
 mod inspection;
+
+#[path = "part_references/history.rs"]
+mod history;
