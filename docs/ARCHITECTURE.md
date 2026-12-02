@@ -35,6 +35,13 @@ This is the one decision that keeps the kernel replaceable.
 
 **Preview and exact evaluation.** The scene and nested-property workers each publish the original mesh first. The UI takes the preview before refinement can begin; a preview that failed is not shown, and a body that has a named exact mesh can keep it until the new exact body arrives. A background-priority worker waits for the pointer to be released and for 200 ms of quiet, then translates each current recipe to Makepad’s B-rep graph. Its kernel thread reserves a 1 GiB stack. The exact body supplies face membership, sharp edges, bounds and mass properties. Untrimmed balls, round bars, pointed cones and tori use a regular display grid. The UI swaps current revisions only, rebinding local point and normal picks to the new mesh. Unsupported geometry, a panic, or a recipe that runs out of time (it is tried with 5, then 10, then 15 seconds of CPU allowance) leaves the preview in place. Only a refusal by both engines is shown. `Mesh::exact` identifies the result. `SOLID_ENGINE=mesh` disables refinement. `SOLID_ENGINE_TRACE=1` logs the backend, triangle count, volume and build time. CLI STL export waits for the final evaluation. Interactive export snapshots the displayed body and reports when it used a preview.
 
+An inward Shell offsets the evaluated body. It resolves each opening against a unique face
+on that input. Plane intersections give flat stock mitred corners; round stock keeps curved
+offset surfaces. The facade checks closure, offset crossings and mass before publishing.
+An inner face names its generating outer face and Shell. A rolling transition between two
+offset walls names both generators. The rim inherits its original cap.
+Version 16 stores multiple openings as a list; a single pick keeps the older representation.
+
 **Vendored source.** `vendor/csg_brep` and `vendor/csg_brep_model` contain the kernel and modeling facade restored from Makepad revision `2b8b9e267` by the N-035 trial. The kernel carries its LICENSE, NOTICE and ATTRIBUTION.md. The first vendor commit preserves the trial’s facade compatibility repair. Only the engine depends on the facade. Both crates are excluded from workspace membership. Run their suites explicitly from the repository root with `CARGO_BUILD_JOBS=5 cargo test --release --offline -p makepad-csg-brep -p makepad-csg-brep-model -- --test-threads=1`.
 
 Units are millimetres and the model is Y up, as in `makepad-csg-graph`.

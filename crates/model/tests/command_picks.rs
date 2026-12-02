@@ -83,7 +83,12 @@ fn a_new_face_command_cannot_project_a_distant_click_onto_mesh_stock() {
             Solid::Shell {
                 solid: stock.clone().into(),
                 thickness: 1.,
-                open: Some(at),
+                open: vec![at],
+            },
+            Solid::Shell {
+                solid: stock.clone().into(),
+                thickness: 1.,
+                open: vec![FacePick { point: [10., 0., 0.], normal: [1., 0., 0.] }, at],
             },
         ] {
             let mut tag = NodeTag::new(32, "Finish");

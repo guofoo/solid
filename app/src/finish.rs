@@ -25,7 +25,7 @@ const DIAMETER: f64 = 5.;
 enum Modifier {
     Fillet(Vec<P3>),
     Chamfer(Vec<P3>),
-    Shell(FacePick),
+    Shell(Vec<FacePick>),
     Hole(FacePick),
 }
 
@@ -33,7 +33,9 @@ impl Modifier {
     fn pick(&self) -> solid_model::FinishPick {
         match self {
             Self::Fillet(e) | Self::Chamfer(e) => solid_model::FinishPick::Edges(e.clone()),
-            Self::Shell(f) | Self::Hole(f) => solid_model::FinishPick::Face(*f),
+            Self::Shell(faces) if faces.len() == 1 => solid_model::FinishPick::Face(faces[0]),
+            Self::Shell(faces) => solid_model::FinishPick::Faces(faces.clone()),
+            Self::Hole(f) => solid_model::FinishPick::Face(*f),
         }
     }
 
@@ -43,7 +45,7 @@ impl Modifier {
         match self {
             Self::Fillet(edges) => Solid::Fillet { solid, radius: RADIUS, edges: edges.clone() },
             Self::Chamfer(edges) => Solid::Chamfer { solid, size: SIZE, edges: edges.clone() },
-            Self::Shell(face) => Solid::Shell { solid, thickness: THICKNESS, open: Some(*face) },
+            Self::Shell(face) => Solid::Shell { solid, thickness: THICKNESS, open: face.clone() },
             Self::Hole(at) => Solid::Hole { solid, diameter: DIAMETER, depth: None, at: *at },
         }
     }
@@ -52,7 +54,7 @@ impl Modifier {
         match self {
             Self::Fillet(edges) => doc.fillet(body, RADIUS, edges),
             Self::Chamfer(edges) => doc.chamfer(body, SIZE, edges),
-            Self::Shell(face) => doc.shell(body, THICKNESS, Some(face)),
+            Self::Shell(face) => doc.shell_faces(body, THICKNESS, face),
             Self::Hole(at) => doc.hole(body, DIAMETER, None, at),
         }
     }
@@ -200,29 +202,28 @@ impl State {
         Ok(())
     }
 
+    fn flat_pick(&self, pick: &PickedPart) -> Option<FacePick> {
+        let Part::Face(i) = pick.part else { return None };
+        let body = self.bodies.get(&pick.body).filter(|b| b.current)?;
+        Some(FacePick { point: pick.point, normal: body.mesh.face_info.get(i as usize)?.normal? })
+    }
+
     fn picked_face(&self, tool: Finish) -> Result<(ItemId, FacePick), String> {
         let need = match tool {
-            Finish::Shell => "Pick one flat face to leave open on a part of its own",
+            Finish::Shell => "Pick flat faces to leave open on one part of its own",
             Finish::Hole => "Pick a flat face for the hole on a part of its own",
             Finish::SketchOnFace => "To sketch on a face, pick a flat face of a part of its own",
             Finish::Fillet | Finish::Chamfer => unreachable!("edge tools use edge_modifier"),
         };
         if let [id] = self.selection.as_slice() { self.require_built_input(self.repair_input().unwrap_or(*id))?; }
-        let [PickedPart { body, part: Part::Face(i), point, .. }] = self.picks.as_slice() else {
+        let [pick] = self.picks.as_slice() else {
             if tool == Finish::Hole && self.picks.is_empty() && self.selection.len() == 1
                 && self.bodies.contains_key(&self.selection[0]) {
                 return Err("Hole needs a selected flat face. Click the face, then press Hole".into());
             }
             return Err(need.into());
         };
-        let normal = self
-            .bodies
-            .get(body)
-            .filter(|b| b.current)
-            .and_then(|b| b.mesh.face_info.get(*i as usize))
-            .and_then(|f| f.normal)
-            .ok_or(need)?;
-        Ok((*body, FacePick { point: *point, normal }))
+        Ok((pick.body, self.flat_pick(pick).ok_or(need)?))
     }
 
     fn edge_modifier(&self, tool: Finish) -> Result<(ItemId, Modifier), String> {
@@ -275,11 +276,21 @@ impl State {
         self.pending_modifier = None;
         let (picked, mut modifier) = match tool {
             Finish::Fillet | Finish::Chamfer => self.edge_modifier(tool)?,
+            Finish::Shell if self.picks.len() > 1 => {
+                let body = self.picks[0].body;
+                self.require_built_input(body)?;
+                let mut faces = Vec::with_capacity(self.picks.len());
+                for pick in &self.picks {
+                    if pick.body != body { return Err("Pick shell openings on one part".into()); }
+                    faces.push(self.flat_pick(pick).ok_or("Every shell opening must be a flat face")?);
+                }
+                (body, Modifier::Shell(faces))
+            }
             Finish::Shell | Finish::Hole => {
                 let (body, face) = self.picked_face(tool)?;
                 (
                     body,
-                    if tool == Finish::Shell { Modifier::Shell(face) } else { Modifier::Hole(if repair {face} else {rounded_on_face(face)}) },
+                    if tool == Finish::Shell { Modifier::Shell(vec![face]) } else { Modifier::Hole(if repair {face} else {rounded_on_face(face)}) },
                 )
             }
             Finish::SketchOnFace => unreachable!("placed sketches need no worker"),
@@ -291,11 +302,13 @@ impl State {
                 .ok_or("Pick the replacement on this feature’s input")?;
             let matrix = placement_matrix(source.position, source.rotation);
             let place = |p| solid_viewport::math::apply(&matrix,p);
+            let place_face = |f: &mut FacePick| {
+                f.point = place(f.point);
+                f.normal = sub(place(f.normal), place([0.;3]));
+            };
             match &mut modifier {
-                Modifier::Shell(f) | Modifier::Hole(f) => {
-                    f.point=place(f.point);
-                    f.normal=sub(place(f.normal),place([0.;3]));
-                }
+                Modifier::Shell(faces) => faces.iter_mut().for_each(place_face),
+                Modifier::Hole(f) => place_face(f),
                 Modifier::Fillet(points) | Modifier::Chamfer(points) => {
                     for p in points { *p=place(*p); }
                 }

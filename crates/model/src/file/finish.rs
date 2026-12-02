@@ -19,7 +19,11 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
             "shell",
             format!(
                 r#""source": {source}, "thickness": {thickness:?}, "open": {}"#,
-                open.map_or_else(|| "null".into(), pick_text)
+                match open.as_slice() {
+                    [] => "null".into(),
+                    [one] => pick_text(*one),
+                    many => format!("[{}]", many.iter().copied().map(pick_text).collect::<Vec<_>>().join(", ")),
+                }
             ),
         ),
         Kind::Hole { source, diameter, depth, at } => (
@@ -35,7 +39,7 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
     out.push_str(&format!("      \"{tag}\": {{{fields}}},\n"));
 }
 
-pub(super) fn read(tag: &str, v: &Value) -> Result<Kind, String> {
+pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
     let source =
         v.get("source").and_then(Value::as_u64).ok_or_else(|| format!("needs a source body id for its {tag}"))?;
     let field = |k: &str| v.get(k).ok_or_else(|| format!("has a {tag} without a {k}"));
@@ -61,8 +65,11 @@ pub(super) fn read(tag: &str, v: &Value) -> Result<Kind, String> {
             source,
             thickness: size("thickness")?,
             open: match field("open")? {
-                Value::Null => None,
-                v => Some(pick(v)?),
+                Value::Null => vec![],
+                Value::Arr(_) if version < 16 => return Err("needs file version 16 for multiple shell openings".into()),
+                Value::Arr(list) if list.len() >= 2 => list.iter().map(pick).collect::<Result<_, _>>()?,
+                Value::Arr(_) => return Err("needs at least two faces in its shell opening list".into()),
+                v => vec![pick(v)?],
             },
         },
         "hole" => Kind::Hole {

@@ -169,6 +169,24 @@ fn valid_inset(source: &Region, inner: &Region, t: f64, stop: &dyn Fn() -> bool)
     Ok(true)
 }
 
+/// A cavity needs room between its opposing support planes. An opening can
+/// remove at most one wall on its side of each span.
+pub(crate) fn check_spans(
+    mesh: &TriMesh, t: f64, normals: impl Iterator<Item = [f64; 3]> + Clone,
+) -> Result<(), BuildError> {
+    let bb = mesh.bounding_box();
+    let extent = bb.max - bb.min;
+    for (axis, span) in [extent.x, extent.y, extent.z].into_iter().enumerate() {
+        let walls = [1., -1.].iter().filter(|&&sign| {
+            !normals.clone().any(|n| sign * n[axis] > 1e-10)
+        }).count();
+        if t * walls as f64 >= span {
+            return Err(BuildError::new(format!("A {t} mm wall fills the body along a {span:.3} mm span.")));
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn exact_shell(
     graph: &mut Graph,
     evaluator: &mut Evaluator,
@@ -176,28 +194,24 @@ pub(super) fn exact_shell(
     solid: &Solid,
     mesh: &TriMesh,
     t: f64,
-    open: Option<(usize, FacePick)>,
+    open: &[(usize, FacePick)],
     stop: &dyn Fn() -> bool,
 ) -> Result<Option<NodeId>, BuildError> {
-    let bb = mesh.bounding_box();
-    let ext = bb.max - bb.min;
-    let smallest = ext.x.min(ext.y).min(ext.z);
-    if [ext.x, ext.y, ext.z].iter().enumerate().any(|(axis, span)| {
-        // Only a span perpendicular to the opening always needs two walls.
-        let walls = if open.is_some_and(|(_, p)| p.normal[axis].abs() > 1e-10) { 1. } else { 2. };
-        walls * t >= *span
-    }) {
-        return Err(BuildError::new(format!(
-            "A {t} mm wall fills the body. Its narrowest dimension is {smallest:.3} mm."
-        )));
-    }
+    check_spans(mesh, t, open.iter().map(|(_, pick)| pick.normal))?;
     let planar = known_planar(solid);
-    let (inner, planar) = if let Some(tool) = prism(mesh, open.map(|(_, pick)| pick), t, stop)? {
+    let prism_tool = match open {
+        [] => prism(mesh, None, t, stop)?,
+        [(_, pick)] => prism(mesh, Some(*pick), t, stop)?,
+        _ => None,
+    };
+    let (inner, planar) = if let Some(tool) = prism_tool {
         (push(graph, Op::Mesh { mesh: Arc::new(tool) })?, planar)
     } else {
         let mut opened = std::collections::HashSet::new();
         let mut split_cap = false;
-        if let Some((seed, pick)) = open {
+        for &(seed, pick) in open {
+            if opened.contains(&seed) { return Err(BuildError::new("The same shell opening was picked twice.")); }
+            let previous = opened.len();
             // Coincident supporting planes can have disjoint islands. Flood only over
             // shared triangle edges on that plane, including across vertex seams.
             use crate::topology::{edge_key, weld_key};
@@ -228,7 +242,7 @@ pub(super) fn exact_shell(
             while let Some(i) = pending.pop() {
                 if opened.insert(i) { pending.extend_from_slice(&neighbors[i]); }
             }
-            split_cap = opened.len() != coplanar;
+            split_cap |= opened.len() - previous != coplanar;
         }
         if planar || display_mesh(mesh)?.face_info.iter().all(|f| f.normal.is_some()) {
             (wall_layers(graph, evaluator, source, mesh, t, &opened, stop)?, true)
@@ -313,25 +327,32 @@ pub(super) fn shell_error(e: makepad_csg_graph::Failure, t: f64) -> BuildError {
 
 // For convex primitives the inward half-spaces bound the cavity. Test them
 // before offsetting: a kernel can trim crossed offset planes into a solid again.
-pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: Option<FacePick>) -> Result<(), BuildError> {
-    let mut normal = open.map(crate::finish::normal).transpose()?;
+pub(crate) fn check_cavity(mut source: &Solid, thickness: f64, open: &[FacePick]) -> Result<(), BuildError> {
+    let mut normals = open.iter().copied().map(crate::finish::normal).collect::<Result<Vec<_>, _>>()?;
     loop {
         match source {
             Solid::Tagged { solid, .. } => source = solid,
             Solid::Placed { solid, rotation, .. } => {
                 let m = crate::placement_matrix([0.; 3], *rotation);
-                normal = normal.map(|n| std::array::from_fn(|i| (0..3).map(|j| m[j][i]*n[j]).sum()));
+                for n in &mut normals { *n = std::array::from_fn(|i| (0..3).map(|j| m[j][i]*n[j]).sum()); }
                 source = solid;
             }
             _ => break,
         }
     }
-    let cap = |axis: usize, sign: f64| normal.is_some_and(|n| sign*n[axis] > 1.-1e-8);
+    let cap = |axis: usize, sign: f64| normals.iter().any(|n| sign*n[axis] > 1.-1e-8);
     let closed = match *source {
         Solid::Box { size } => (0..3).any(|i| {
-            let walls = if cap(i, 1.) || cap(i, -1.) { 1. } else { 2. };
+            let walls = [1., -1.].iter().filter(|&&s| !cap(i, s)).count() as f64;
             size[i] <= thickness * walls
         }),
+        Solid::Extrude { plane, height, .. } => {
+            let axis = crate::plane_axes(plane).2;
+            let walls = [1., -1.].iter().filter(|&&s| {
+                !normals.iter().any(|&n| s * dot(axis, n) > 1e-10)
+            }).count();
+            height.abs() <= thickness * walls as f64
+        }
         Solid::Cylinder { radius, top_radius, height } => {
             let bottom = if cap(1, -1.) { 0. } else { thickness };
             let top = height - if cap(1, 1.) { 0. } else { thickness };

@@ -40,7 +40,10 @@ Geometry is exact since v0.6: bodies are built by a B-rep kernel, so a cylinder'
 π·r²·h to three decimals and a rounded edge is one true face. After an edit a quick preview
 built from triangles shows first, and the exact body replaces it a moment later (the build
 state row says so in between). A body the kernel cannot build stays as the triangle engine
-built it, reads "about", and says why. STEP export is a later version.
+built it, reads "about", and says why. Shell a rounded extrusion or filleted box to make an
+exact enclosure with round inside corners. Shift-click flat faces to leave several open.
+A narrow neck that splits the cavity can still require the triangle engine. STEP export is a
+later version.
 
 ## Try it
 

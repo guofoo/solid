@@ -134,7 +134,8 @@ pub(super) fn read(
     let (count, arity) = match kind {
         Kind::Fillet { edges, .. } | Kind::Chamfer { edges, .. } => (edges.len(), 2),
         Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. } => (1, 2),
-        Kind::Hole { .. } | Kind::Shell { open: Some(_), .. } => (1, 1),
+        Kind::Hole { .. } => (1, 1),
+        Kind::Shell { open, .. } if !open.is_empty() => (open.len(), 1),
         _ => return Err(bad()),
     };
     if list.len() != count {

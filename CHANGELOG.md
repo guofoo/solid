@@ -2,6 +2,29 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.21 "Enclosure" (2026-12-02)
+
+- **Exact Shell.** Open the top of a rounded extrusion or a filleted box to make an
+  enclosure. A 6 mm corner with a 2 mm wall has a true 4 mm inner radius. Bosses, holes,
+  vents, notches and a bottom chamfer can follow on the exact solid.
+- **Several openings.** Shift-click flat faces of one part, then press **Shell**. The
+  openings survive Save and Open. A document with several openings uses file version 16.
+- The floor and inner walls reference the faces they came from. The rim keeps its cap name.
+  An offset the kernel refuses shows its reason beside the triangle result.
+
+`demos/v0.21.sh` builds the enclosure, checks its volume after each feature and two edits,
+and checks that both command-line STLs are closed. It also reopens two- and three-opening
+parts and checks a narrow neck that still requires triangles.
+
+**Known problems**
+
+- A neck narrower than two walls can split the cavity. The exact kernel can refuse that
+  offset even when the triangle engine builds both chambers. Only flat faces can be opened.
+- On this version a sketch placed on a face keeps its original sketch plane. Increasing the
+  floor thickness can bury part of a boss made from that sketch. An offset junction without
+  two identifiable supporting faces can still lack a stable pick.
+- Walls have one thickness and run inward.
+
 ## v0.19 "Everyday" (2026-12-02)
 
 - **True elevations.** Front, Back, Top, Bottom, Right and Left start as parallel views, and

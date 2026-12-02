@@ -236,3 +236,20 @@ fn releasing_a_root_keeps_its_order_among_the_other_roots() {
     assert_eq!(d.roots().into_iter().map(|i| i.id).collect::<Vec<_>>(), before);
     assert!(d.item(c).is_some() && d.item(more).is_some());
 }
+
+#[test]
+fn multiple_shell_openings_round_trip_and_require_their_file_version() {
+    let mut doc = Document::new();
+    let b = doc.add(ShapeKind::Box);
+    let openings = vec![hit(), FacePick { point: [20., 0., 0.], normal: [1., 0., 0.] }];
+    let shell = roundtrip_step(&mut doc, |d| d.shell_faces(b, 2., openings.clone()).unwrap());
+    let json = doc.to_json();
+    assert!(json.contains(r#""version": 16"#));
+    let read = Document::from_json(&json).unwrap();
+    assert_eq!(read.item(shell).unwrap().kind, doc.item(shell).unwrap().kind);
+    let old = json.replace(r#""version": 16"#, r#""version": 4"#);
+    assert!(Document::from_json(&old).err().unwrap().contains("multiple shell openings"));
+    doc.undo();
+    doc.shell(b, 2., Some(hit())).unwrap();
+    assert!(doc.to_json().contains(r#""version": 10"#));
+}
