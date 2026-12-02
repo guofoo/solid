@@ -17,6 +17,7 @@ pub(crate) struct Hint {
 pub(crate) struct Bindings {
     pub hints: Vec<Hint>,
     pub captured: Vec<Option<PickName>>,
+    pub repaired_hole_entry: Option<FacePick>,
     pub hole_command_input: Option<Arc<Mesh>>,
 }
 
@@ -27,12 +28,13 @@ fn index(names: &[Option<PickName>], name: &PickName, label: &str) -> Result<usi
     });
     match (hits.next(), hits.next()) {
         (Some((i, _)), None) => Ok(i),
-        (None, _) => Err(BuildError::new(format!(
+        (None, _) if name.faces.len() != 1 || name.ends.is_empty()
+            || names.iter().flatten().filter(|p| p.faces == name.faces).take(2).count() < 2 => Err(BuildError::new(format!(
             "{label}: {} is gone.",
             name.description
         ))),
         _ => Err(BuildError::new(format!(
-            "{label}: {} has split. Suppress the feature, pick the piece you want, then press Use Pick.",
+            "{label}: {} has split. Pick the piece you want on the input, then press Use Pick.",
             name.description
         ))),
     }
@@ -123,7 +125,7 @@ impl Mesh {
         let face = self.face_info.get(i)?;
         let normal = face.normal?;
         let axes = name
-            .and_then(|name| self.item_axes.get(&name.faces.first()?.item))
+            .and_then(|name| self.item_frames.get(&name.faces.first()?.item).map(|f| &f.0))
             .copied()
             .unwrap_or(crate::names::IDENTITY);
         let mut local_normal =
@@ -179,19 +181,47 @@ impl Mesh {
     pub(crate) fn project_named_entry(&self,i:usize,name:&PickName,at:FacePick) -> Option<FacePick> {
         let f=self.face_info.get(i)?;
         let normal=f.normal?;
-        let height=dot(sub(f.middle,at.point),normal);
-        let point=if let Some(([x,y],(c,u,v)))=name.offset().zip(self.grid_for_name(i,Some(name))) {
-            crate::sections::along(c,u,v,[x,y])
-        } else { std::array::from_fn(|j|at.point[j]+height*normal[j]) };
-        Some(FacePick{point,normal})
+        let base = if let Some(local) = name.anchor() {
+            let (axes, origin) = self.item_frames.get(&name.faces.first()?.item)?;
+            std::array::from_fn(|i| origin[i] + dot(axes[i], local))
+        } else if let Some([x,y]) = name.offset() {
+            let (centre,u,v) = self.grid_for_name(i,Some(name))?;
+            crate::sections::along(centre,u,v,[x,y])
+        } else { at.point };
+        let height=dot(sub(f.middle,base),normal);
+        Some(FacePick {point:std::array::from_fn(|j| base[j]+height*normal[j]), normal})
     }
 
-    pub(crate) fn name_at_entry(&self,i:usize,name:&PickName,point:crate::P3) -> Option<PickName> {
-        let (centre,u,v)=self.grid_for_name(i,Some(name))?;
-        let d=sub(point,centre);
+    pub(crate) fn name_at_entry(&self,_i:usize,name:&PickName,point:crate::P3) -> Option<PickName> {
+        let (axes, origin) = self.item_frames.get(&name.faces.first()?.item)?;
+        let d = sub(point,*origin);
         let mut name=name.clone();
-        name.set_offset([dot(d,u),dot(d,v)]);
+        name.set_anchor(std::array::from_fn(|j| (0..3).map(|i| axes[i][j]*d[i]).sum()));
         Some(name)
+    }
+
+    /// Convert a saved centre-relative Hole on its original input before any edit.
+    pub fn anchored_hole_entry(&self, name: &PickName, at: FacePick) -> Option<(FacePick, PickName)> {
+        let face = self.named_face_index(name).ok()?;
+        let entry = self.project_named_entry(face,name,at)?;
+        Some((entry,self.name_at_entry(face,name,entry.point)?))
+    }
+
+    pub(crate) fn replacement_entry(&self, i:usize, previous:Option<(crate::P3, Option<&PickName>)>, click:FacePick) -> FacePick {
+        let Some((stored, name)) = previous else { return click };
+        let point = name.and_then(|n| {
+                let local = n.anchor()?;
+                let (axes,origin) = self.item_frames.get(&n.faces.first()?.item)?;
+                Some(std::array::from_fn(|j| origin[j]+dot(axes[j],local)))
+            }).unwrap_or(stored);
+        let normal = self.face_info[i].normal.unwrap_or(click.normal);
+        let same_face = name.zip(self.face_names.get(i).and_then(Option::as_ref))
+            .is_some_and(|(old,new)| old.faces == new.faces);
+        let height = dot(sub(self.face_info[i].middle,point),normal);
+        let candidate = if same_face { std::array::from_fn(|j| point[j]+height*normal[j]) } else { point };
+        if self.point_on_face(i,candidate).is_some_and(|p| distance_squared(p,candidate) <= 1e-10) {
+            FacePick { point:candidate, normal }
+        } else { click }
     }
 
     pub fn named_face_pick(
@@ -206,12 +236,6 @@ impl Mesh {
             .normal
             .ok_or_else(|| BuildError::new("The named face is no longer flat."))?;
         let p = self.project_named_entry(i, name, at).ok_or_else(|| BuildError::new("The named face is no longer flat."))?.point;
-        if opening {
-            return Ok(FacePick {
-                point: f.middle,
-                normal: n,
-            });
-        }
         let inside = self
             .indices
             .chunks_exact(3)
@@ -222,6 +246,19 @@ impl Mesh {
                 let d = sub(makepad_csg_brep_model::query::on_triangle(p, a, b, c), p);
                 dot(d, d) <= 1e-10
             });
+        if opening && !inside {
+            // A shell opens a whole face. If an edit removes the original hit,
+            // use the interior of a large facet away from the trimmed rim.
+            let tri = self.indices.chunks_exact(3).zip(&self.face_of)
+                .filter(|(_, id)| **id as usize == i)
+                .map(|(t, _)| {
+                    let [a,b,c] = [0,1,2].map(|j| self.source_positions[t[j] as usize]);
+                    let cross = crate::display::cross(sub(b,a), sub(c,a));
+                    (dot(cross,cross), std::array::from_fn(|j| (a[j]+b[j]+c[j])/3.))
+                }).max_by(|a,b| a.0.total_cmp(&b.0));
+            return tri.map(|(_,point)| FacePick { point, normal:n })
+                .ok_or_else(|| BuildError::new("Pick a flat outer face to open."));
+        }
         if !inside {
             return Err(BuildError::new("The hole entry is outside its named face."));
         }
@@ -302,7 +339,7 @@ impl Bindings {
             } => (solid, vec![*at], false, true),
             _ => return Ok(()),
         };
-        let cached = hints.iter().find(|h| {
+        let cached = hints.iter().filter(|_| !tag.capture).find(|h| {
             h.item == tag.item
                 && h.names == tag.picks
                 && h.clicks == clicks
@@ -352,6 +389,17 @@ impl Bindings {
                 } else {
                     saved.cloned()
                 };
+                let mut click = click;
+                if tag.capture && tag.prior_hole().is_some() && !edge && !opening {
+                    let id = match &name {
+                        Some(n) => index(list,n,&tag.label)?,
+                        None => mesh.flat_face_at(tag.hit_point(click.point),click.normal)
+                            .ok_or_else(||BuildError::new("Pick the replacement face again."))? as usize,
+                    };
+                    click = mesh.replacement_entry(id,tag.prior_hole(),click);
+                    self.repaired_hole_entry = Some(click);
+                    resolved[i] = click;
+                }
                 if let Some(n) = &mut name {
                     let id = index(list, n, &tag.label)?;
                     if tag.capture && edge {

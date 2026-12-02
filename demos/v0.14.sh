@@ -83,9 +83,9 @@ class Window:
         self.rc('key','c=KeyF','wait=1')
         self.rc('grab','out='+str(out/(label+'.png')))
         assert (out/(label+'.png')).stat().st_size>1000
-    def save(self,file):
+    def save(self,file,version=13):
         self.press('Save')
-        return wait(lambda:json.loads(file.read_text()),lambda d:d['version']==13 and any('pick_names' in i for i in d['items']),'saved names')
+        return wait(lambda:json.loads(file.read_text()),lambda d:d['version']==version and any('pick_names' in i for i in d['items']),'saved names')
 
 @contextlib.contextmanager
 def opened(file):
@@ -161,7 +161,7 @@ with opened(hole) as w:
     # Rim bevel removes a conical frustum less the existing cylindrical bore.
     volume=space-math.pi*(8**2*4+8+1/3)
     w.measure('Chamfer 1',volume)
-    data=w.save(hole)
+    data=w.save(hole,14)
     assert any(f['item']==2 and f['role']=='wall' for f in data['items'][-1]['pick_names'][0]['faces'])
     w.frame('hole-and-rim')
 print('ok   blind hole follows top, chamfer follows the resized rim',flush=True)

@@ -147,7 +147,8 @@ impl State {
 
     fn export_snapshot(&self) -> Result<Export, String> {
         let mut snapshot = Export::from_document(&self.doc, |root| {
-            if let Some(error) = self.failures.get(&root.id) {
+            if let Some(error) = self.failure_text(root.id) {
+                if self.failed_input(root.id).is_some() { return Err(error); }
                 return Err(format!("{} could not be built: {error}", root.name));
             }
             self.bodies

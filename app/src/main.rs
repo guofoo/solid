@@ -290,11 +290,11 @@ script_mod! {
                                 readouts := View{
                                     width: Fill height: 112 flow: Down
                                     padding: Inset{right: 10}
-                                    View{width: Fill height: 42
+                                    size_note_slot := View{width: Fill height: 42
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
                                         measure := PropertyNote{}
                                     }
-                                    View{width: Fill height: 42
+                                    mass_note_slot := View{width: Fill height: 42
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
                                         mass_note := PropertyNote{visible: false}
                                     }
@@ -509,13 +509,27 @@ struct State {
 }
 
 impl State {
+    fn selected_repair(&self) -> Option<ItemId> {
+        let [id] = self.selection[..] else { return None };
+        let item = self.doc.item(id)?;
+        ((item.suppressed || self.failures.contains_key(&id) && self.failed_input(id).is_none()) && matches!(item.kind,
+            solid_model::Kind::Hole {..} | solid_model::Kind::Shell {..} |
+            solid_model::Kind::Fillet {..} | solid_model::Kind::Chamfer {..})).then_some(id)
+    }
+
+    fn repair_input(&self) -> Option<ItemId> {
+        let id = self.repair_view?;
+        if self.doc.item(id)?.suppressed { Some(id) }
+        else { Some(self.doc.inputs_of(id).first()?.id) }
+    }
+
     fn scene_bodies(&self) -> Vec<SceneBody> {
-        let shown = match self.repair_view {
+        let shown = match self.repair_input() {
             Some(id) => self.doc.item(id).into_iter().collect(),
             None => self.doc.roots(),
         };
         shown.into_iter()
-            .filter(|item| item.visible || self.repair_view == Some(item.id))
+            .filter(|item| item.visible || self.repair_input() == Some(item.id))
             .filter_map(|item| {
                 let built = self.bodies.get(&item.id)?;
                 Some(SceneBody {
@@ -529,7 +543,7 @@ impl State {
     }
 
     fn scene_matrix(&self, item:&solid_model::Item) -> solid_viewport::math::M34 {
-        if self.repair_view == Some(item.id) { features::world_matrix(&self.doc,item.id) }
+        if self.repair_input() == Some(item.id) { features::world_matrix(&self.doc,item.id) }
         else { solid_engine::placement_matrix(item.position,item.rotation) }
     }
 
@@ -593,10 +607,9 @@ impl State {
         self.selection
             .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
         self.part_owners.retain(|id| self.selection.contains(id));
-        if self.repair_view.is_some_and(|id| self.selection != [id] || !self.doc.item(id).is_some_and(|i|i.suppressed)) {
-            self.repair_view = None;
-        }
-        self.picks.retain(|p| self.selection.contains(&p.body) && (self.doc.parent_of(p.body).is_none() || self.repair_view == Some(p.body)));
+        self.repair_view = self.selected_repair();
+        let input = self.repair_input();
+        self.picks.retain(|p| input == Some(p.body) || self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
     }
 
     fn set_visible(&mut self, id: ItemId, visible: bool) -> String {
@@ -628,6 +641,7 @@ impl State {
         match self.selection.as_slice() {
             [] => "Nothing selected".into(),
             [id] => {
+                if let Some(reason) = self.failure_text(*id) { return reason; }
                 let name = &self.doc.item(*id).unwrap().name;
                 self.combination_notice(*id).map_or_else(|| format!("Selected {name}"), |note| format!("Selected {name}. {note}"))
             }
@@ -935,7 +949,7 @@ impl FieldExit {
             if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
                 return (shown != text).then(|| match face {
                     Some(face) => face.place(doc, id, Some((i - 2, text))),
-                    None => "The picked face is unavailable".into(),
+                    None => "Pick a flat face on the input and press Use Pick to place the hole".into(),
                 });
             }
         }
@@ -1295,6 +1309,7 @@ impl App {
                 if let Some(message) = answer { self.ui.label(cx, ids!(status)).set_text(cx, &message); }
             }
         }
+        if scene_changed && self.s.repair_view.is_some() { self.queue_missing_hole_fields(cx); }
         let hole_fields = self.take_hole_fields();
         if let Some((id, Some(face))) = hole_fields {
             let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
@@ -1310,6 +1325,10 @@ impl App {
             if self.hole_creation_notice == Some((id, self.s.doc.revision())) {
                 self.status(cx, &format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
             }
+        }
+        if changed && (self.s.repair_view != self.s.selected_repair() ||
+            (!failures.is_empty() && self.s.doc.items().len() > combine::EAGER_DEPTH)) {
+            self.document_changed(cx);
         }
         if changed {
             if let Some(prior) = prior_measure.filter(|_| scene_changed) {
@@ -1421,7 +1440,7 @@ impl App {
             }
             let modifier = item.kind.is_modifier();
             let repeated = item.kind.repeatable() && self.s.doc.repeated_by(item.id).is_some();
-            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, item.suppressed && matches!(item.kind, solid_model::Kind::Fillet {..} | solid_model::Kind::Chamfer {..} | solid_model::Kind::Shell {..} | solid_model::Kind::Hole {..}));
+            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, self.s.selected_repair() == Some(item.id));
             self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
             self.ui.widget(cx, ids!(suppressed)).set_visible(cx, modifier || repeated || item.suppressed);
             if modifier || repeated || item.suppressed {
@@ -1435,7 +1454,7 @@ impl App {
                 both.set_active(cx, value, Animate::No);
             }
             self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, matches!(item.kind, solid_model::Kind::Hole { .. }));
-            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.shown_hole_face.is_some());
+            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id));
             let whole = item.kind.whole_body().filter(|_| self.s.doc.inputs_of(item.id)[0].kind.repeatable());
             self.ui.widget(cx, ids!(whole_body)).set_visible(cx, whole.is_some());
             if let Some(value) = whole {
@@ -1457,7 +1476,7 @@ impl App {
             for (i, (row, label, field)) in rows.into_iter().enumerate() {
                 self.ui.view(cx, row).set_visible(cx, i < params.len());
                 if let Some((caption, value)) = params.get(i) {
-                    let ready = !matches!(item.kind, solid_model::Kind::Hole { .. }) || i < 2 || self.s.shown_hole_face.is_some();
+                    let ready = !matches!(item.kind, solid_model::Kind::Hole { .. }) || i < 2 || self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id);
                     self.ui.widget(cx, field).set_visible(cx, ready);
                     self.ui.label(cx, label).set_text(cx, caption);
                     if !ready { continue; }
@@ -1506,6 +1525,10 @@ impl App {
             text.strip_suffix(" (checking exact geometry)")
                 .map_or((text.as_str(), ""), |numbers| (numbers, "(checking exact geometry)"))
         };
+        let failed = self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
+        for slot in [ids!(size_note_slot),ids!(mass_note_slot)] {
+            self.ui.widget(cx,slot).set_visible(cx,!failed);
+        }
         let sizes = self.ui.widget(cx, ids!(measure));
         sizes.set_text(cx, numbers);
         sizes.set_visible(cx, !status_only);
@@ -2360,7 +2383,7 @@ impl MatchEvent for App {
         if clicked(&self.ui, cx, ids!(centre_hole)) {
             if let Some(id) = self.s.props_item {
                 let message = self.s.shown_hole_face.as_ref().map_or_else(
-                    || "The picked face is unavailable".into(), |f| f.place(&mut self.s.doc, id, None));
+                    || "Pick a flat face on the input and press Use Pick to place the hole".into(), |f| f.place(&mut self.s.doc, id, None));
                 self.status(cx, &message);
                 self.document_changed(cx);
             }

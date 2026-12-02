@@ -82,8 +82,8 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
     // region is shared.
     let mut mesh = Mesh {
         exact,
-        item_axes: Default::default(),
-        approximation: Default::default(), named_root:None, face_names: vec![], edge_names: vec![], captured: vec![], resolved: vec![], hole_command_input: None,
+        item_frames: Default::default(),
+        approximation: Default::default(), named_root:None, face_names: vec![], edge_names: vec![], captured: vec![], resolved: vec![], hole_command_input: None, repaired_hole_entry: None,
         exact_bounds: None,
         hole_row: None, combination: None,
         tessellated_volume: None,

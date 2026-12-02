@@ -81,6 +81,7 @@ impl State {
         if let Err(reason) = self.describe_part(&hit) {
             return reason.into();
         }
+        let owner = self.repair_view.filter(|_| self.repair_input() == Some(hit.body)).unwrap_or(hit.body);
         if !additive {
             self.selection.clear();
             self.part_owners.clear();
@@ -89,9 +90,9 @@ impl State {
             self.picks.remove(i);
             return self.selection_status();
         }
-        if !self.selection.contains(&hit.body) {
-            self.part_owners.insert(hit.body);
-            self.selection.push(hit.body);
+        if !self.selection.contains(&owner) {
+            self.part_owners.insert(owner);
+            self.selection.push(owner);
         }
         self.picks.push(hit);
         if !self.bodies[&hit.body].current && !self.failures.contains_key(&hit.body) {
@@ -108,7 +109,7 @@ impl State {
         let Some(body) = self.bodies.get(&id) else {
             return Err("Wait for the body to rebuild before picking a part");
         };
-        let Some(item) = self.doc.item(id).filter(|i| (i.visible && self.doc.parent_of(i.id).is_none()) || self.repair_view == Some(i.id)) else {
+        let Some(item) = self.doc.item(id).filter(|i| (i.visible && self.doc.parent_of(i.id).is_none()) || self.repair_input() == Some(i.id)) else {
             return Err("Pick a visible part of its own");
         };
         Ok((item, &body.mesh))

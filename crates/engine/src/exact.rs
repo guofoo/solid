@@ -119,7 +119,7 @@ impl Exact {
         mesh.min = lo.map(|v| v as f32);
         mesh.max = hi.map(|v| v as f32);
         let named_faces = if let Some(round) = &round { round.names(&properties.faces) } else { named_faces };
-        if !named_faces.is_empty() { mesh.item_axes = solid.item_axes(); }
+        if !named_faces.is_empty() { mesh.item_frames = solid.item_frames(); }
         mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
         let mut ids = HashMap::new();
         for face in properties.faces {

@@ -99,3 +99,38 @@ fn duplicating_a_failed_finish_keeps_deleted_curve_ids_retired() {
     assert!(original.is_err());
     assert!(duplicate.is_err());
 }
+
+#[test]
+fn a_hole_keeps_its_item_coordinates_as_one_end_grows_and_its_face_rises() {
+    use solid_engine::{Outline, Plane, Solid};
+    let mut doc=Document::new();
+    let mut engine=MeshEngine::new();
+    let sk=doc.add_sketch(Plane::Xz);
+    let rect=doc.sketch_add(sk,Outline::Rect {center:[0.;2],size:[100.,60.]}).unwrap();
+    let plate=doc.extrude(sk,10.).unwrap();
+    let at=FacePick {point:[-40.,10.,20.],normal:[0.,1.,0.]};
+    let mut tag=doc.new_feature_tag("Hole"); tag.capture=true;
+    let cut=engine.build(&Solid::Hole {solid:doc.tagged_solid_of(plate).unwrap().into(), at,
+        diameter:4.,depth:Some(3.)}.tagged(tag)).unwrap();
+    let h=doc.hole(plate,4.,Some(3.),at).unwrap();
+    doc.set_pick_names(h,cut.captured.clone());
+    let mut text=doc.to_json();
+    // Move just the left pair of sketch points to lengthen the plate toward -X.
+    text=text.replace("[-50.0,","[-150.0,").replace("\"height\": 10.0","\"height\": 18.0");
+    let grown=Document::from_json(&text).unwrap();
+    let face=engine.build(&grown.tagged_solid_of(plate).unwrap()).unwrap();
+    let pick=face.named_face_pick(grown.item(h).unwrap().pick_names[0].as_ref().unwrap(),at,false).unwrap();
+    assert_eq!(pick.point,[-40.,18.,20.], "outline {rect}: a change of centre cannot move the hole");
+    assert!(engine.build(&grown.solid_of(h).unwrap()).unwrap().exact);
+    let legacy=text.replace(r#""version": 14"#,r#""version": 13"#)
+        .replace(r#""anchor":[-40.0, 10.0, 20.0]"#,r#""offset":[-40.0,-20.0]"#);
+    assert!(legacy.contains(r#""offset""#), "{legacy}");
+    let migrated=Document::from_json(&legacy).unwrap();
+    assert!(!migrated.is_modified(), "migrating a saved coordinate is not a document edit");
+    let name=migrated.item(h).unwrap().pick_names[0].as_ref().unwrap();
+    assert_eq!(face.named_face_pick(name,at,false).unwrap().point,[-90.,18.,20.]);
+    let saved=migrated.to_json();
+    let longer=Document::from_json(&saved.replace("[-150.0,", "[-250.0,")).unwrap();
+    let moved=engine.build(&longer.tagged_solid_of(plate).unwrap()).unwrap();
+    assert_eq!(moved.named_face_pick(longer.item(h).unwrap().pick_names[0].as_ref().unwrap(),at,false).unwrap().point,[-90.,18.,20.]);
+}
