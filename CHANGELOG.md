@@ -4,6 +4,11 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.30.7: the repairs for review E and the fourth by-hand session (2026-12-02)
 
+- Up to Next cuts through the first wall under the drawn profile. A 20 by 10 opening in
+  the 3 mm back wall takes out 600 mm3 with the outer edge chamfered or rounded. A 6 mm
+  oil hole drilled from above the pillow block opens into its round bore and follows it
+  when the bore changes. If another wall starts before the whole tool clears the first,
+  the notice names the faces and suggests Blind or Up to Face. A boss still needs a flat face.
 - A Mirror or a pattern whose copy only touches the part keeps the part exact. Mirroring
   the bracket's slots about the face they pass through used to make the whole part
   approximate ("about 94204 mm3") and leave it out of STEP; it now stays exact at

@@ -423,8 +423,7 @@ fn read_next_faces(
     mesh: &Mesh, worker: &makepad_csg_brep_model::engine::Engine,
     steps: Vec<graph::BrepStep>, faces: &[graph::BrepEntity], stop: &dyn Fn() -> bool,
 ) -> Result<(), BuildError> {
-    use crate::extrusion_end::FaceShape;
-    use makepad_csg_brep::{query::api_queries::face_bounding_box, surface::surface::SurfaceKind, topology::brep};
+    use makepad_csg_brep::{surface::surface::SurfaceKind, topology::brep};
     let curved: Vec<_> = faces.iter().map(|f| f.normal.is_none().then_some(f.id)).collect();
     if curved.iter().all(Option::is_none) {
         let _ = mesh.extrusion_next_faces.set(Arc::default());
@@ -443,10 +442,9 @@ fn read_next_faces(
             // Shell can represent a flat wall as an offset of a plane.
             if matches!(surface.kind(), SurfaceKind::Plane(_)) {
                 let n = makepad_csg_brep_model::tess::oriented_normal(kernel, body, face, data.uv_domain.mid()).ok()?;
-                return crate::display::unit(n.to_array()).map(FaceShape::Plane);
+                return crate::display::unit(n.to_array());
             }
-            let bounds = face_bounding_box(kernel, body, face, false).ok()?;
-            Some(FaceShape::Curved([bounds.min().to_array(), bounds.max().to_array()]))
+            None
         }).collect::<Vec<_>>())
     })?;
     let _ = mesh.extrusion_next_faces.set(shapes.into());

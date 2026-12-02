@@ -287,7 +287,22 @@ fn up_to_next_joins_at_first_contact_but_declines_an_incomplete_or_stepped_bound
     stepped.try_sketch_add(sk, Outline::Rect { center: [23., 0.], size: [3., 4.] }).unwrap();
     let (cut, _) = stepped.extrude_on_body(CombineMode::Cut, shell, sk, 10.).unwrap();
     stepped.set_extrusion_end(cut, ExtrusionEnd::UpToNext, None).unwrap();
-    let failed = engine.build(&stepped.solid_of(cut).unwrap()).unwrap_err();
+    // On the open tray these two thicknesses have a common stop beyond the rim.
+    let stock_volume = 50. * 40. * 30. - 46. * 36. * 28.;
+    check_volume(&mut engine, &stepped, cut, stock_volume - 1.5 * 4. * (2. + 30.));
+
+    // Put a lid behind the floor but below the rim. Now material is re-entered
+    // while the other half of the same cutter is still in the tall side wall.
+    assert!(stepped.undo()); // End
+    assert!(stepped.undo()); // Cut and its tool
+    let lid = stepped.add(ShapeKind::Box);
+    stepped.set_shape(lid, Shape::Box { width: 48., height: 38., depth: 2. });
+    stepped.set_position(lid, [0., 0., 20.]);
+    let stock = stepped.combine(CombineMode::Union, &[shell, lid]).unwrap();
+    let (blocked, _) = stepped.extrude_on_body(CombineMode::Cut, stock, sk, 10.).unwrap();
+    stepped.set_extrusion_end(blocked, ExtrusionEnd::UpToNext, None).unwrap();
+    let failed = engine.build(&stepped.solid_of(blocked).unwrap()).unwrap_err();
+    assert!(failed.message.contains("Blind or Up to Face"), "{failed}");
     assert!(failed.message.contains("whole profile"), "{}", failed.message);
 }
 
