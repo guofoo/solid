@@ -527,7 +527,7 @@ frame path-drawn
 key ReturnKey
 expect_status "Path added: 1 horizontal, 1 vertical, 2 tangent, 1 fixed at the origin"
 expect_rows "$PATH_ROWS"
-expect_state "Under-constrained: 3 degrees of freedom"
+expect_state "Under-constrained: 3 degrees of freedom. The outline is open at 2 points"
 expect_outlines "0 closed outlines, area 0 mm2"
 press Pick
 plain_click 30 10
@@ -664,7 +664,7 @@ step "7 Draft 45: \"could not be built\", the row marked (failed), the last good
 
 CHECK="8 the path changed"
 press "Sketch 2"
-expect_state "Fully constrained"
+expect_state "Fully constrained. The outline is open at 2 points"
 press "Edit Sketch"
 expect_status "Pick: click an outline to edit it"
 press "Length 1 = 20 mm"
@@ -707,7 +707,7 @@ press Save
 expect "the title" "parts.solid - Solid" title
 [ -s "$FILE" ] || fail "$FILE was not written"
 SAVED_VERSION=$(sed -n 's/^ *"version": \([0-9][0-9]*\),*$/\1/p' "$FILE" | head -n 1)
-[ "$SAVED_VERSION" = 10 ] || fail "$FILE is not a version 10 file (version \"$SAVED_VERSION\")"
+[ "$SAVED_VERSION" = 17 ] || fail "$FILE did not save the open drawing curves in version 17 (version \"$SAVED_VERSION\")"
 grep -q '"sweep": {"profile": [0-9]*, "path": [0-9]*}' "$FILE" || fail "$FILE has no sweep"
 grep -q '"loft": {"sections": \[[0-9]*, [0-9]*\]}' "$FILE" || fail "$FILE has no loft of two sections"
 grep -q '"extrude": {"sketch": [0-9]*, "height": 20.0, "both": false, "draft": 5.0}' "$FILE" || fail "$FILE has no extrusion with a draft of 5"
@@ -756,7 +756,7 @@ press "Extrude 1"
 expect "the extrusion's fields" "Extrude 1|20|5" fields 0 2
 expect_volume_near "$V_BOSS" 2
 press "Sketch 2"
-expect_state "Fully constrained"
+expect_state "Fully constrained. The outline is open at 2 points"
 press "Edit Sketch"
 expect_rows "$PATH_ROWS, Fix: Point 3, Length 1 = 30 mm"
 press "Finish Sketch"

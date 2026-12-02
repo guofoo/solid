@@ -20,14 +20,17 @@ pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
     doc.item(id)
 }
 
-// Finishing features and tapered walls keep the last good preview of their root.
-fn contains_modifier(doc: &Document, item: &Item) -> bool {
+// Opening a profile, like a failed finish, leaves the last successful body visible.
+fn retains_last_body(doc: &Document, item: &Item) -> bool {
     let mut pending = vec![item];
     while let Some(input) = pending.pop() {
+        if matches!(&input.kind, Kind::Sketch(s) if s.outlines.is_empty()) { return true; }
         if input.kind.is_modifier() || matches!(input.kind, Kind::Extrude { draft, .. } if draft != 0.) {
             return true;
         }
-        pending.extend(doc.inputs_of(input.id));
+        pending.extend(doc.inputs_of(input.id).into_iter().filter(|i| {
+            !matches!(input.kind, Kind::Sweep { path, .. } if path == i.id)
+        }));
     }
     false
 }
@@ -389,7 +392,7 @@ impl State {
                 None
             }
             Err(error) => {
-                if self.doc.item(id).is_some_and(|i| contains_modifier(&self.doc, i)) {
+                if self.doc.item(id).is_some_and(|i| retains_last_body(&self.doc, i)) {
                     if let Some(body) = self.bodies.get_mut(&id) {
                         body.current = false;
                     }
@@ -417,7 +420,7 @@ impl State {
         self.root_builds.prepare(bodies, |id| {
             self.picks.retain(|p| p.body != id);
             let keep_preview = self.doc.parent_of(id).is_none()
-                && self.doc.item(id).is_some_and(|i| i.shape().is_some() || contains_modifier(&self.doc, i));
+                && self.doc.item(id).is_some_and(|i| i.shape().is_some() || retains_last_body(&self.doc, i));
             if keep_preview {
                 if let Some(body) = self.bodies.get_mut(&id) {
                     body.current = false;

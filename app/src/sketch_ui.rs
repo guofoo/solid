@@ -17,19 +17,34 @@ fn scene_sketch(id: ItemId, plane: Plane, matrix: M34, profile: &Profile, look: 
     })
 }
 
-fn idle_guides(doc: &Document, id: ItemId, sk: &solid_model::Sketch, matrix: M34) -> Option<SceneSketch> {
+fn loose_geometry(doc: &Document, id: ItemId, sk: &solid_model::Sketch, matrix: M34) -> Vec<SceneSketch> {
     let mut loose = features::loose_curves(sk).peekable();
-    loose.peek()?;
-    let g = doc.sketch_geometry(id)?;
+    let (ends, branches) = sk.outline_marks();
+    if loose.peek().is_none() && branches.is_empty() { return Vec::new(); }
+    let g = doc.sketch_geometry(id).unwrap();
     let (u, v, _) = solid_engine::plane_axes(sk.plane);
-    let mut lines = Vec::new();
+    let vertex = |p: solid_engine::P2| std::array::from_fn(|i| (p[0] * u[i] + p[1] * v[i]) as f32);
+    let mut lines = [Vec::new(), Vec::new()];
     for (curve, _) in loose {
-        for edge in g.curve_segments(curve).ok()? {
-            lines.push(edge.map(|p| std::array::from_fn(|i| (p[0] * u[i] + p[1] * v[i]) as f32)));
+        if let Ok(edges) = g.curve_segments(curve) {
+            lines[usize::from(sk.is_construction(curve))].extend(edges.into_iter().map(|edge| edge.map(vertex)));
         }
     }
-    Some(SceneSketch { id, matrix, look: SketchLook::Construction, lines: Arc::new(lines),
-        points: Arc::default(), fill_positions: Arc::default(), fill_indices: Arc::default() })
+    let mut pieces = Vec::new();
+    for (edges, look) in lines.into_iter().zip([SketchLook::Idle, SketchLook::Construction]) {
+        if !edges.is_empty() {
+            pieces.push(SceneSketch { id, matrix, look, lines: Arc::new(edges), points: Arc::default(),
+                fill_positions: Arc::default(), fill_indices: Arc::default() });
+        }
+    }
+    for (ids, look) in [(ends, SketchLook::OpenEnd), (branches, SketchLook::Junction)] {
+        if !ids.is_empty() {
+            let points = ids.iter().filter_map(|&p| dimensions::lookup(&g.points, p).map(vertex)).collect();
+            pieces.push(SceneSketch { id, matrix, look, lines: Arc::default(), points: Arc::new(points),
+                fill_positions: Arc::default(), fill_indices: Arc::default() });
+        }
+    }
+    pieces
 }
 
 impl App {
@@ -196,7 +211,7 @@ impl App {
                 let sketch = sketch(&s.doc, item.id)?;
                 let matrix = world_matrix(&s.doc, item.id);
                 let profile = scene_sketch(item.id, sketch.plane, matrix, &s.doc.profile_of(item.id)?, look);
-                Some([profile, idle_guides(&s.doc, item.id, sketch, matrix)].into_iter().flatten())
+                Some(profile.into_iter().chain(loose_geometry(&s.doc, item.id, sketch, matrix)))
             })
             .flatten()
             .collect();

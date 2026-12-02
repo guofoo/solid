@@ -77,7 +77,7 @@ class Window:
     def edit_outline(self,dimensions,point):
         self.select('Sketch 1'); self.press('Edit Sketch')
         self.click_on_top(dimensions,point)
-        wait(self.ui,lambda t:'Selected outline' in t or 'Centre u' in t,'selected sketch outline')
+        wait(self.ui,lambda t:'Selected Line' in t or 'Centre u' in t,'selected sketch outline')
     def frame(self,label):
         self.press('Iso')
         self.rc('key','c=KeyF','wait=1')
@@ -174,7 +174,7 @@ with opened(gone) as w:
     data=w.save(gone)
     name=data['items'][-1]['pick_names'][0]['description']
     assert 'Line ' in name
-    w.edit_outline((160,10,40),(-50,-5,20))
+    w.edit_outline((160,10,40),(-20,-5,0))
     w.rc('key','c=Delete','wait=1')
     w.press('Finish Sketch')
     w.select('Fillet 1 (failed)')
