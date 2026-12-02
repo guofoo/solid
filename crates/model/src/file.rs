@@ -128,7 +128,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 18;
+const VERSION: u64 = MEASURE_AND_MIRROR_SINCE;
+const MEASURE_AND_MIRROR_SINCE: u64 = 18;
 const OUTLINES_SINCE: u64 = 17;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
 const JSON_DEPTH: u32 = 12;
@@ -151,14 +152,14 @@ impl Document {
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
-        let version = if self.items().iter().any(|i| i.density != 1.) { 18 }
-            else if open_section || self.items().iter().filter_map(Item::sketch).any(|s| s.needs_drawing_flags()) { OUTLINES_SINCE }
-            else if self.items().iter().any(|i| matches!(&i.kind, Kind::Sketch(s) if s.attachment.is_some())) { sketch::SUPPORT_SINCE }
-            else if self.items().iter().any(|i| match i.kind {
-                Kind::Pattern { pattern, .. } => pattern.uses_pick(),
+        let version = if self.items().iter().any(|i| i.density != 1. || match i.kind {
+                Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. }, .. } => true,
                 Kind::Mirror { .. } => !i.pick_names.is_empty(),
                 _ => false,
-            }) { 15 }
+            }) { MEASURE_AND_MIRROR_SINCE }
+            else if open_section || self.items().iter().filter_map(Item::sketch).any(|s| s.needs_drawing_flags()) { OUTLINES_SINCE }
+            else if self.items().iter().any(|i| matches!(&i.kind, Kind::Sketch(s) if s.attachment.is_some())) { sketch::SUPPORT_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })) { 15 }
             else if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
             else if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }
             else if needs_twelve { 12 } else if suppressed_combine { 11 } else { 10 };
