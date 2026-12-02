@@ -531,7 +531,8 @@ fn centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane() {
     assert_eq!(s.doc.items(), before);
     face.place(&mut s.doc, hole, None);
     let Kind::Hole { at, .. } = s.doc.item(hole).unwrap().kind else { panic!() };
-    assert_eq!(at.point, [20., 16., 0.]);
+    // The centre now comes from the boss's own axis, which its turned frame rounds by 1e-16.
+    assert!((0..3).all(|i| (at.point[i] - [20., 16., 0.][i]).abs() < 1e-12), "{:?}", at.point);
     assert!(s.doc.item(hole).unwrap().pick_names[0].as_ref().unwrap().is_centred());
     s.doc.undo();
     assert_eq!(s.doc.items(), before);
