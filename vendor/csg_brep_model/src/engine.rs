@@ -94,6 +94,7 @@ enum Answer {
 }
 
 struct Job {
+    cpu: Option<Arc<std::sync::atomic::AtomicU64>>,
     steps: Vec<BrepStep>,
     want: Want,
     cancel: CancelToken,
@@ -226,11 +227,13 @@ impl Engine {
             return Err(gone());
         }
         let started = Instant::now();
+        let cpu = crate::work_time::account();
+        let standalone_timeout = || cpu.is_none() && started.elapsed() >= Duration::from_secs(5);
         {
             let mut abandoned = self.abandoned.lock().unwrap();
             if let Some(previous) = abandoned.as_ref() {
                 while matches!(previous.recv_timeout(Duration::from_millis(5)), Err(RecvTimeoutError::Timeout)) {
-                    if cancelled.is_some_and(|c| c()) || started.elapsed() >= Duration::from_secs(5) {
+                    if cancelled.is_some_and(|c| c()) || standalone_timeout() {
                         return Err(BrepFailure { step: None, lost: None, message: "The previous exact operation is still stopping.".into() });
                     }
                 }
@@ -240,7 +243,7 @@ impl Engine {
         let (reply, answer) = channel();
         let cancel = CancelToken::new();
         let class = makepad_cpu_budget::thread_class().unwrap_or(makepad_cpu_budget::VISIBLE);
-        self.send(Job { steps, want, cancel: cancel.clone(), job: makepad_jobs::current(), class, reply }).map_err(|message| BrepFailure { step: None, lost: None, message })?;
+        self.send(Job { cpu: cpu.clone(), steps, want, cancel: cancel.clone(), job: makepad_jobs::current(), class, reply }).map_err(|message| BrepFailure { step: None, lost: None, message })?;
         // Waiting is no work: the caller's token is the budget's until the answer is in.
         let _lent = Lent::new();
         loop {
@@ -255,7 +258,7 @@ impl Engine {
                     }
                     // A loop without kernel checkpoints cannot be unwound by another thread.
                     // Stop queuing work on this worker and let the host use its fallback.
-                    if started.elapsed() >= Duration::from_secs(5) {
+                    if standalone_timeout() {
                         cancel.cancel();
                         self.timed_out.store(true, Ordering::Release);
                         return Err(BrepFailure { step: None, lost: None, message: "exact worker timed out".into() });
@@ -419,6 +422,7 @@ fn checkpoint() {
     PERMIT.with(|p| {
         if let Some((permit, at)) = p.get() {
             if makepad_cpu_budget::should_yield(permit) || at.elapsed() >= CHECKPOINT_EVERY {
+                crate::work_time::checkpoint();
                 p.set(Some((makepad_cpu_budget::checkpoint(permit, 0, ""), Instant::now())));
             }
         }
@@ -585,7 +589,8 @@ impl Worker {
         self.failing = None;
         // A call that failed or unwound leaves no half-made body: a step's body is kept once
         // it is whole, and the next step or read renews the kernel it left.
-        let answer = makepad_jobs::with_current(job.job.clone(), || guarded(stack_size(), &job.cancel, Some(checkpoint), || self.run(&job.steps, &job.want)));
+        let answer = crate::work_time::on_worker(job.cpu.clone(), ||
+            makepad_jobs::with_current(job.job.clone(), || guarded(stack_size(), &job.cancel, Some(checkpoint), || self.run(&job.steps, &job.want))));
         self.evict(job.steps.last().map(|s| s.key));
         if GAVE_WAY.with(Cell::take) {
             return Served::GaveWay;

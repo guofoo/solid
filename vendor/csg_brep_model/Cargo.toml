@@ -6,6 +6,7 @@ license = "MIT OR Apache-2.0"
 description = "Builder operations over the exact B-rep kernel: bodies from sketches, booleans, fillets, shells, exact queries, adaptive tessellation, a guarded worker"
 
 [dependencies]
+makepad-hal = { path = "../../../mp/makepad/platform/hal" }
 makepad-csg-brep = { path = "../csg_brep" }
 makepad-csg-boolean = { path = "../../../mp/makepad/libs/csg/csg_boolean" }
 makepad-csg-cad = { path = "../../../mp/makepad/libs/csg/csg_cad" }

@@ -118,6 +118,7 @@ dependencies = [
  "makepad-csg-graph",
  "makepad-csg-math",
  "makepad-csg-mesh",
+ "makepad-hal",
  "makepad-jobs",
 ]
 

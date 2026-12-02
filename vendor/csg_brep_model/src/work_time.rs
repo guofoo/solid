@@ -1,0 +1,85 @@
+//! CPU used by one recipe on its coordinator and on behalf of it on the kernel worker.
+use makepad_hal::clock::thread_cpu_ns;
+use std::cell::RefCell;
+use std::sync::{Arc, atomic::{AtomicU64, Ordering}};
+use std::time::{Duration, Instant};
+
+thread_local! {
+    static HOST: RefCell<Option<Arc<AtomicU64>>> = const { RefCell::new(None) };
+    static WORKER: RefCell<Option<(Arc<AtomicU64>, u64)>> = const { RefCell::new(None) };
+}
+
+pub struct WorkTime {
+    worker_ns: Arc<AtomicU64>,
+    host_start: u64,
+    start: Instant,
+    allowance: Duration,
+}
+
+impl WorkTime {
+    pub fn new(allowance: Duration) -> Self {
+        Self { worker_ns: Arc::default(), host_start: thread_cpu_ns(), start: Instant::now(), allowance }
+    }
+
+    /// Read only on the coordinator thread that started this recipe. The wall
+    /// watchdog also bounds a kernel that never reaches a CPU checkpoint.
+    pub fn expired(&self) -> bool {
+        let ns = thread_cpu_ns().saturating_sub(self.host_start) + self.worker_ns.load(Ordering::Relaxed);
+        Duration::from_nanos(ns) >= self.allowance || self.start.elapsed() >= self.allowance * 6
+    }
+
+    pub fn run<T>(&self, f: impl FnOnce() -> T) -> T {
+        struct Restore(Option<Arc<AtomicU64>>);
+        impl Drop for Restore { fn drop(&mut self) { HOST.set(self.0.take()); } }
+        let _restore = Restore(HOST.replace(Some(self.worker_ns.clone())));
+        f()
+    }
+}
+
+pub(crate) fn account() -> Option<Arc<AtomicU64>> { HOST.with_borrow(Clone::clone) }
+
+pub(crate) fn checkpoint() {
+    WORKER.with_borrow_mut(|state| {
+        if let Some((total, last)) = state {
+            let now = thread_cpu_ns();
+            total.fetch_add(now.saturating_sub(*last), Ordering::Relaxed);
+            *last = now;
+        }
+    });
+}
+
+pub(crate) fn on_worker<T>(account: Option<Arc<AtomicU64>>, f: impl FnOnce() -> T) -> T {
+    struct Finish;
+    impl Drop for Finish {
+        fn drop(&mut self) { checkpoint(); WORKER.set(None); }
+    }
+    WORKER.set(account.map(|total| (total, thread_cpu_ns())));
+    let _finish = Finish;
+    f()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn waiting_for_a_processor_does_not_spend_the_builds_cpu_allowance() {
+        let budget = WorkTime::new(Duration::from_millis(80));
+        std::thread::sleep(Duration::from_millis(160));
+        assert!(!budget.expired(), "idle time was charged to the recipe");
+    }
+    #[test]
+    fn cpu_from_several_kernel_calls_is_charged_to_the_same_recipe() {
+        let budget = WorkTime::new(Duration::from_millis(30));
+        let start = budget.worker_ns.clone();
+        for _ in 0..2 {
+            let account = start.clone();
+            std::thread::spawn(move || on_worker(Some(account), || {
+                let begin = thread_cpu_ns();
+                while thread_cpu_ns() - begin < 18_000_000 { std::hint::spin_loop(); }
+                checkpoint();
+            })).join().unwrap();
+        }
+        assert!(budget.expired());
+    }
+
+}
