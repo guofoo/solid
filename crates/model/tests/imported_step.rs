@@ -79,3 +79,36 @@ fn imported_sources_alone_require_their_file_version_and_reject_damaged_geometry
     native.add(ShapeKind::Box);
     assert!(native.to_json().contains("\"version\": 10,"));
 }
+
+#[test]
+fn identically_named_coincident_solids_keep_distinct_face_owners_after_reopen() {
+    let mut file = StepFile::default();
+    for _ in 0..2 {
+        file.add("Stock", &Solid::Box { size: [20.; 3] }, [0.; 3], [0.; 3])
+            .unwrap();
+    }
+    let source = String::from_utf8(file.finish().unwrap()).unwrap();
+    let (doc, omitted) = Document::from_step(&source).unwrap();
+    assert!(omitted.is_empty());
+    let reopened = Document::from_json(&doc.to_json()).unwrap();
+    assert_eq!(doc.items(), reopened.items());
+    let named_tops = |d: &Document| {
+        let mut engine = MeshEngine::new();
+        d.items()
+            .iter()
+            .map(|item| {
+                assert_eq!(item.name, "Stock");
+                let mesh = engine.build(&d.tagged_solid_of(item.id).unwrap()).unwrap();
+                let face = mesh.face_at([3., 10., 0.], [0., 1., 0.]).unwrap();
+                let (name, _, _) = mesh.sketch_support(face as usize).unwrap();
+                assert_eq!(name.faces.len(), 1);
+                assert_eq!(name.faces[0].item, item.id);
+                name.faces
+            })
+            .collect::<Vec<_>>()
+    };
+    let tops = named_tops(&doc);
+    assert_eq!(tops.len(), 2);
+    assert_ne!(tops[0], tops[1]);
+    assert_eq!(tops, named_tops(&reopened));
+}
