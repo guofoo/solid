@@ -34,6 +34,7 @@
 //! Version 11 stores suppressed Cut and Union features. Legacy pattern previews are ignored.
 //! Version 12 stores retained sketch corners and nested feature patterns.
 //! Version 13 stores optional names alongside the body-local finishing picks.
+//! Version 14 anchors holes in the owner frame. Version 15 stores edge-directed patterns. Version 16 stores named sketch supports.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -126,7 +127,7 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 15;
+const VERSION: u64 = sketch::SUPPORT_SINCE;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
 const JSON_DEPTH: u32 = 12;
 const UNITS: &str = "mm";
@@ -147,7 +148,8 @@ impl Document {
             matches!(&i.kind, Kind::Sketch(sk) if sk.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::FilletCorner(..)))) ||
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
-        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })) { 15 }
+        let version = if self.items().iter().any(|i|matches!(&i.kind, Kind::Sketch(s) if s.attachment.is_some())) { sketch::SUPPORT_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })) { 15 }
             else if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
             else if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }
             else if needs_twelve { 12 } else if suppressed_combine { 11 } else { 10 };
@@ -465,6 +467,11 @@ fn read_document(root: &Value) -> Result<Document, String> {
     }
     names::restore_cap_outlines(&mut items, &indices, &mut open_notes);
     let mut doc = Document::with_items(items, next_id);
+    for item in doc.items() {
+        if let Some(a)=doc.sketch_attachment(item.id) {
+            doc.check_sketch_support(item.id,a.target).map_err(|why| damaged(&why))?;
+        }
+    }
     doc.check_duplicate_copies(&[])?;
     doc.sketch_ids = sketch_ids;
     if let Some(v) = root.get("next_outline_id").filter(|_| version >= 5) {
@@ -591,7 +598,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     let field = |key: &str| entry.get(key).ok_or_else(|| format!("has no \"{key}\""));
     let id = field("id")?.as_u64().ok_or("has an \"id\" that is not a whole number, zero or more")?;
     let name = field("name")?.as_str().ok_or("has a \"name\" that is not text")?.to_string();
-    let kind = if version == 1 {
+    let mut kind = if version == 1 {
         Kind::Shape(read_shape(field("shape")?)?)
     } else {
         const TAGS: &[(&str, u64)] = &[
@@ -648,6 +655,13 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         repaired = true;
         Vec::new()
     });
+    if let Kind::Sketch(sk)=&mut kind {
+        if sk.attachment.is_some() && pick_names.is_empty() {
+            sk.attachment=None;
+            open_notes.push(format!("{name} uses its saved plane because its face name could not be read"));
+            repaired=false;
+        }
+    }
     if matches!(kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })
         && pick_names.first().and_then(Option::as_ref).is_none() {
         open_notes.push(format!("{name} is missing its picked edge"));
