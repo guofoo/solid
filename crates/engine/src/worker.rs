@@ -58,18 +58,24 @@ impl Shared {
 
 impl Worker {
     /// `wake` is called on the worker thread each time a result becomes available.
-    pub fn new(engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>) -> Worker {
-        let shared = Arc::new(Shared { state: Mutex::new(State::default()), changed: Condvar::new() });
-        let thread = std::thread::Builder::new()
+    pub fn new(engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>) -> std::io::Result<Self> {
+        Self::start(engine, wake, |run| std::thread::Builder::new()
             .name("solid-engine".into())
             // Graph lowering and the platform evaluator recurse through feature history.
             .stack_size(32 * 1024 * 1024)
-            .spawn({
-                let shared = shared.clone();
-                move || run(&shared, engine, wake)
-            })
-            .expect("the engine thread could not be started");
-        Worker { shared, thread: Some(thread) }
+            .spawn(run))
+    }
+
+    fn start(
+        engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>,
+        spawn: impl FnOnce(Box<dyn FnOnce() + Send>) -> std::io::Result<JoinHandle<()>>,
+    ) -> std::io::Result<Self> {
+        let shared = Arc::new(Shared { state: Mutex::new(State::default()), changed: Condvar::new() });
+        let thread = spawn({
+            let shared = shared.clone();
+            Box::new(move || run(&shared, engine, wake))
+        })?;
+        Ok(Self { shared, thread: Some(thread) })
     }
 
     /// Queues a job; a queued job that has not started is replaced by a newer one.
@@ -215,7 +221,7 @@ mod tests {
         let (go, gate) = mpsc::channel();
         let (wake, ready) = mpsc::channel();
         let worker = Worker::new(Box::new(Gated { log: log.clone(), go: gate, inner: MeshEngine::new() }),
-            Box::new(move || wake.send(()).unwrap()));
+            Box::new(move || wake.send(()).unwrap())).unwrap();
         worker.submit(Job { revision: 1, bodies: vec![(1, cuboid(1., 1., 1.)), (2, cuboid(2., 2., 2.))] });
         until("first build", || log.lock().unwrap().len() == 2);
         worker.submit(Job { revision: 2, bodies: vec![(3, cuboid(3., 3., 3.))] });
@@ -230,7 +236,7 @@ mod tests {
     #[test]
     fn builds_in_the_background_and_wakes() {
         let (woke, wakes) = mpsc::channel();
-        let worker = Worker::new(Box::new(MeshEngine::new()), Box::new(move || woke.send(()).unwrap()));
+        let worker = Worker::new(Box::new(MeshEngine::new()), Box::new(move || woke.send(()).unwrap())).unwrap();
         assert!(worker.poll().is_none(), "nothing to report before any job");
 
         let good = Solid::Placed { solid: Box::new(cuboid(40.0, 20.0, 30.0)), position: [0.0, 10.0, 0.0], rotation: [0.0; 3] };
@@ -272,7 +278,7 @@ mod tests {
                 wake_count.fetch_add(1, Ordering::SeqCst);
                 woke.send(()).unwrap();
             })
-        });
+        }).unwrap();
         let job = |revision: u64| Job { revision, bodies: vec![(1, Solid::Sphere { radius: revision as f64 })] };
         let started = |text: &str| until(text, || log.lock().unwrap().iter().any(|entry| entry.contains(text)));
 
@@ -304,7 +310,7 @@ mod tests {
         let (woke, wakes) = mpsc::channel();
         let worker = Worker::new(Box::new(Gated {
             log: Default::default(), go: gate, inner: MeshEngine::mesh_only(),
-        }), Box::new(move || woke.send(()).unwrap()));
+        }), Box::new(move || woke.send(()).unwrap())).unwrap();
         worker.submit(Job { revision: 1, bodies: vec![] });
         wakes.recv_timeout(WAIT).unwrap();
         worker.submit_first(Job { revision: 2, bodies: vec![(2, cuboid(1., 2., 3.))] });
@@ -320,7 +326,7 @@ mod tests {
         // whether it has delivered a result or has been idle its entire life.
         for submitted in [false, true] {
             let (woke, wakes) = mpsc::channel();
-            let worker = Worker::new(Box::new(MeshEngine::mesh_only()), Box::new(move || woke.send(()).unwrap()));
+            let worker = Worker::new(Box::new(MeshEngine::mesh_only()), Box::new(move || woke.send(()).unwrap())).unwrap();
             if submitted {
                 worker.submit(Job { revision: 1, bodies: vec![(1, cuboid(1., 1., 1.))] });
                 wakes.recv_timeout(WAIT).unwrap();
@@ -332,7 +338,7 @@ mod tests {
         // A worker in the middle of a job, with another queued: it finishes the body it is on and stops.
         let log = Arc::new(Mutex::new(Vec::new()));
         let (go, gate) = mpsc::channel();
-        let worker = Worker::new(Box::new(Gated { log: log.clone(), go: gate, inner: MeshEngine::new() }), Box::new(|| {}));
+        let worker = Worker::new(Box::new(Gated { log: log.clone(), go: gate, inner: MeshEngine::new() }), Box::new(|| {})).unwrap();
         worker.submit(Job { revision: 1, bodies: vec![(1, cuboid(1.0, 1.0, 1.0)), (2, cuboid(2.0, 2.0, 2.0))] });
         until("the first body is being built", || log.lock().unwrap().len() == 2);
         worker.submit(Job { revision: 2, bodies: vec![(1, cuboid(3.0, 3.0, 3.0))] });
@@ -345,4 +351,14 @@ mod tests {
         dropper.join().unwrap();
         assert_eq!(*log.lock().unwrap(), ["batch", "Box { size: [1.0, 1.0, 1.0] }"], "nothing more is built once the worker is dropped");
     }
+}
+
+#[cfg(test)]
+#[test]
+fn an_engine_thread_that_cannot_start_reports_a_failure_without_panicking() {
+    let result = Worker::start(
+        Box::new(crate::MeshEngine::new()), Box::new(|| {}),
+        |_| Err(std::io::Error::other("test thread limit")),
+    );
+    assert_eq!(result.err().unwrap().to_string(), "test thread limit");
 }

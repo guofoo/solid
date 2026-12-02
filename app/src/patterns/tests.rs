@@ -197,7 +197,7 @@ fn refusal_at_the_feature_build_stage_leaves_no_pattern_after_a_successful_sourc
     let Some(Progress::Build(preview)) = s.advance_pattern(reply) else {
         panic!("expected the feature build")
     };
-    let error = solid_engine::BuildError { message: "The union is empty.".into() };
+    let error = solid_engine::BuildError::new("The union is empty.");
     let reply = Built { revision: preview.revision, bodies: vec![(body, Err(error.clone()))] };
     let Some(Progress::Status(message)) = s.advance_pattern(reply) else { panic!("expected the error") };
     assert_eq!(message, error.message);
@@ -781,7 +781,7 @@ fn a_failed_feature_row_keeps_the_placed_seed_on_redo_and_reopen() {
             s.doc = Document::from_json(&json).unwrap();
         }
         rebuild(&mut s, &mut engine);
-        assert!(s.failures[&row].contains("Hole copy 2"));
+        assert!(s.failures[&row].message.contains("Hole copy 2"));
         let preview = s.bodies.get(&row).expect("failed root needs its seed preview");
         assert!(!preview.current);
         assert_eq!(preview.mesh.min, expected.min);
@@ -855,7 +855,7 @@ fn reopening_an_edited_failed_row_restores_its_seed_and_keeps_the_failure() {
     s = State::default();
     s.doc = Document::from_json(&json).unwrap();
     rebuild(&mut s, &mut engine);
-    assert!(s.failures[&row].contains("Hole copy"));
+    assert!(s.failures[&row].message.contains("Hole copy"));
     assert!(!s.bodies[&row].current);
     assert_eq!(s.bodies[&row].mesh.volume, good, "only the seed bore survives");
     assert!(engine.build(&s.doc.solid_of(row).unwrap()).is_err());
@@ -1166,7 +1166,7 @@ fn picked_mirrors_and_circular_axes_use_the_recovered_body_visible_at_rollback()
         s.roll_forward();
         let result = s.doc.build_history(upper, &mut engine, &|| false).unwrap();
         assert!(result.omitted.contains(&finish));
-        assert!(result.rows[&wrap].reason.is_none());
+        assert!(result.rows[&wrap].reason().is_none());
         let volume = result.rows[&wrap].mesh.as_ref().unwrap().volume;
         assert!(s.doc.set_suppressed(finish, true));
         assert!(
