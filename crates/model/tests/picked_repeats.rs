@@ -26,7 +26,10 @@ fn a_mirror_follows_its_named_end_face_and_retains_the_plane_through_save_and_un
     assert!((before.centre[0] - 20.).abs() < 1e-8);
     let saved = doc.to_json();
     assert!(saved.contains("\"plane\": \"face\""));
-    doc = Document::from_json(&saved).unwrap();
+    assert!(saved.contains("\"version\": 18,"));
+    let old = saved.replace("\"version\": 18,", "\"version\": 15,");
+    doc = Document::from_json(&old).unwrap();
+    assert_eq!(doc.to_json(), saved);
     doc.set_shape(
         half,
         Shape::Box {
@@ -95,7 +98,10 @@ fn six_bores_turn_about_the_named_cylinder_even_after_it_moves() {
         .pattern_about_pick(seed, 360., 6, drilled.face_name(face).unwrap().clone())
         .unwrap();
     let saved = doc.to_json();
-    doc = Document::from_json(&saved).unwrap();
+    assert!(saved.contains("\"version\": 18,"));
+    let old = saved.replace("\"version\": 18,", "\"version\": 15,");
+    doc = Document::from_json(&old).unwrap();
+    assert_eq!(doc.to_json(), saved);
     for x in [12., 16.] {
         doc.set_position(boss, [x, 14., 5.]);
         let result = mesh(&doc, &mut engine, row);
@@ -238,9 +244,6 @@ fn attachments_outlines_and_named_repeats_keep_their_records_with_density() {
     let sketch = doc.add_sketch(plane);
     doc.attach_sketch(sketch, half, name, grid, plane, (position, rotation))
         .unwrap();
-    let repeat = doc
-        .mirror_on_face(half, body.face_name(end).unwrap().clone())
-        .unwrap();
     for minimum in [16, 17] {
         if minimum == 17 {
             let open = doc.add_sketch(solid_engine::Plane::Xy);
@@ -256,12 +259,21 @@ fn attachments_outlines_and_named_repeats_keep_their_records_with_density() {
             doc.sketch_remove_curve(open, 1).unwrap();
         }
         for (density, version) in [(1., minimum), (7.85, 18), (1., minimum)] {
-            doc.set_density(repeat, density);
+            doc.set_density(half, density);
             let file = doc.to_json();
             assert!(file.contains(&format!("\"version\": {version},")));
             let opened = Document::from_json(&file).unwrap();
             assert_eq!(opened.items(), doc.items());
             assert_eq!(opened.to_json(), file);
         }
+    }
+    let repeat = doc.mirror_on_face(half, body.face_name(end).unwrap().clone()).unwrap();
+    for density in [1., 7.85] {
+        doc.set_density(repeat, density);
+        let file = doc.to_json();
+        assert!(file.contains("\"version\": 18,"));
+        let opened = Document::from_json(&file).unwrap();
+        assert_eq!(opened.items(), doc.items());
+        assert_eq!(opened.to_json(), file);
     }
 }

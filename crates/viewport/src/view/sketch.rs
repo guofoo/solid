@@ -18,6 +18,8 @@ pub enum Snap {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SketchLook {
+    ReferencePlane,
+    PickedPlane,
     Idle,
     Active,
     Preview,
@@ -114,6 +116,8 @@ impl SketchLook {
     /// Outline colour, width in layout points, and fill opacity.
     pub(super) fn style(self) -> (Vec4f, f32, f32) {
         match self {
+            Self::ReferencePlane => (vec4(0.32, 0.55, 0.68, 1.), 1.2, 0.10),
+            Self::PickedPlane => (vec4(0.12, 0.43, 0.72, 1.), 1.8, 0.14),
             Self::Defined => (vec4(0.10, 0.11, 0.13, 1.0), 2.0, 0.23),
             Self::Construction => (vec4(0.35, 0.35, 0.35, 1.0), 2.0, 0.0),
             Self::Guide => (vec4(0.60, 0.60, 0.60, 1.0), 1.0, 0.0),
@@ -167,7 +171,7 @@ pub(super) fn framing_bounds<'a>(
     let mut bounds = bodies.next().map(|p| (p, p));
     let use_sketches = entering || bounds.is_none();
     let active = sketches.filter(move |s| use_sketches && (matches!(s.look, SketchLook::Active | SketchLook::Defined)
-        || (!entering && matches!(s.look, SketchLook::Idle | SketchLook::Guide | SketchLook::Construction))));
+        || (!entering && matches!(s.look, SketchLook::Idle | SketchLook::Guide | SketchLook::Construction | SketchLook::ReferencePlane | SketchLook::PickedPlane))));
     for p in bodies.chain(active.flat_map(SceneSketch::world_points)) {
         let (min, max) = bounds.get_or_insert((p, p));
         for k in 0..3 {

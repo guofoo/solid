@@ -27,7 +27,38 @@ impl State {
 
     pub(super) fn pointer_target(&self, abs: Vec2d) -> (Option<u64>, Option<PartHit>) {
         let (surface, part) = self.pointer_hits(abs);
+        if !self.surface_picking {
+            if let Some(plane) = self.plane_border_at(abs, surface.as_ref().map(|hit| hit.distance)) {
+                return (Some(plane), None);
+            }
+        }
         (surface.map(|h| h.body.id), part)
+    }
+
+    fn plane_border_at(&self, abs: Vec2d, surface: Option<f64>) -> Option<u64> {
+        let (origin, ray) = self.ray_at(abs);
+        let mut best = None;
+        for shown in &self.sketches {
+            let sketch = &shown.sketch;
+            if !matches!(sketch.look, SketchLook::ReferencePlane | SketchLook::PickedPlane) { continue; }
+            for segment in sketch.lines.iter() {
+                let [a,b] = segment.map(|p| apply(&sketch.matrix, p.map(f64::from)));
+                let Some((screen_a, _)) = self.camera.project(a, self.aspect()) else { continue; };
+                let Some((screen_b, _)) = self.camera.project(b, self.aspect()) else { continue; };
+                let Some(reach) = self.segment_hit_distance([abs.x, abs.y], self.window_xy(screen_a), self.window_xy(screen_b)) else { continue; };
+                if reach > 5. { continue; }
+                let edge = sub(b, a);
+                let span = length(edge);
+                if span <= 1e-8 { continue; }
+                let along = scale(edge, span.recip());
+                let t = line_param_nearest_ray(a, along, origin, ray).unwrap_or(0.).clamp(0., span);
+                let depth = dot(sub(add(a, scale(along, t)), origin), ray);
+                if !self.camera.draws_depth(depth * dot(ray, self.camera.basis().2)) { continue; }
+                if surface.is_some_and(|front| depth >= front - 1e-7) { continue; }
+                if best.is_none_or(|(_, near)| depth < near) { best = Some((sketch.id, depth)); }
+            }
+        }
+        best.map(|(id, _)| id)
     }
 
     fn pointer_hits(&self, abs: Vec2d) -> (Option<SurfaceHit<'_>>, Option<PartHit>) {
