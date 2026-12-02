@@ -1265,7 +1265,7 @@ fn another_delivery_for_a_ready_hole_does_not_replace_an_offset_being_typed() {
 fn suppressing_a_failed_shell_names_it_suppressed_even_while_its_input_fails() {
     let (mut s,b,_)=box_scene();
     let shell=s.doc.shell(b,1.,None).unwrap();
-    s.accept_body(shell,Err(solid_engine::BuildError { message: "Input failed".into() }));
+    s.accept_body(shell,Err(solid_engine::BuildError::new("Input failed")));
     assert!(s.tree_rows()[0].name.contains("(failed)"));
     s.doc.set_suppressed(shell,true);
     assert_eq!(s.tree_rows()[0].name,"Shell 1 (suppressed)");

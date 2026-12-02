@@ -42,7 +42,7 @@ impl History {
 impl State {
     pub(super) fn record_body_status(&mut self, id: ItemId) {
         // An omitted feature has a valid stock mesh and retains its own diagnostic.
-        if let Some(reason) = self.history.row(id).and_then(|r| r.reason.as_ref()) {
+        if let Some(reason) = self.history.row(id).and_then(|r| r.failure.as_ref()) {
             self.failures.insert(id, reason.clone());
         } else {
             self.failures.remove(&id);
@@ -72,7 +72,7 @@ impl State {
                 self.nested_measures.remove(&id);
                 self.hole_inputs.remove(&id);
             }
-            if let Some(reason) = &row.reason {
+            if let Some(reason) = &row.failure {
                 self.failures.insert(id, reason.clone());
             } else {
                 self.failures.remove(&id);
@@ -91,7 +91,7 @@ impl State {
         let failed = match failed_items.as_slice() {
             [] => String::new(),
             [one] if matches!(one.kind, solid_model::Kind::Hole { .. })
-                && history.rows[&one.id].reason.as_deref().is_some_and(|r| r.ends_with(" is gone.")) =>
+                && history.rows[&one.id].failure.as_ref().is_some_and(solid_engine::BuildError::is_missing_pick) =>
                 format!("{} lost its face and failed", one.name),
             [one] => format!("{} failed", one.name),
             [one, two] => format!("{} and {} failed", one.name, two.name),
@@ -111,7 +111,7 @@ impl State {
                 1 => Some(format!("{failed}. 1 feature waits for it")),
                 n => Some(format!("{failed}. {n} features wait for it")),
             }
-        } else if let Some(reason) = &top.reason {
+        } else if let Some(reason) = top.reason() {
             let stock = self.doc.inputs_of(root)[0];
             if failed_items.len() > 1 {
                 Some(format!("{failed}. Showing {}", stock.name))

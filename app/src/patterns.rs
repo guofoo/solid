@@ -231,7 +231,7 @@ impl State {
                                     Part::Face(_) => mesh.face_at(hit.point, hit.normal).map(Part::Face),
                                 }
                             };
-                            let bad = |message: &str| BuildError { message: message.into() };
+                            let bad = BuildError::new;
                             let part = part.ok_or_else(|| bad("The part is no longer at the picked point. Pick it again."))?;
                             let name = match part {
                                 Part::Edge(i) => mesh.edge_name_at(i as usize, hit.point),

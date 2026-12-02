@@ -537,7 +537,7 @@ struct State {
     sketch_frames: HashMap<ItemId, solid_engine::SketchFrame>,
     sketch_pick_target: Option<ItemId>,
     sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
-    failures: HashMap<ItemId, String>,
+    failures: HashMap<ItemId, solid_engine::BuildError>,
     bodies: HashMap<ItemId, BuiltBody>,
     /// Added or duplicated items awaiting their first build and visibility check.
     added: Vec<ItemId>,
@@ -1843,33 +1843,20 @@ impl App {
 
     /// Refresh both read-only measurements from the current selection and build.
     fn refresh_measure(&mut self, cx: &mut Cx) {
-        let (text, mass, body_mass) = match self.s.props_item.and_then(|id| self.s.doc.item(id)) {
-            Some(item) => (self.s.measure(item), self.s.mass_note(item), self.s.body_mass(item)),
-            None => (String::new(), None, None),
-        };
+        let (readout, mass, body_mass) = self.s.props_item.and_then(|id| self.s.doc.item(id))
+            .map(|item| (self.s.measure_readout(item), self.s.mass_note(item), self.s.body_mass(item)))
+            .unwrap_or_default();
         let recovered = self.s.props_item.and_then(|id| self.s.history.row(id))
             .is_some_and(|row| row.mesh.is_some());
-        let status_only = matches!(text.as_str(), "building" | "updating..." | "checking exact geometry again" | history::ROLLED_MEASURE)
-            || !recovered && self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
-        let (numbers, state) = if status_only { (text.as_str(), text.as_str()) }
-        else if let Some((numbers,reason)) = text.strip_suffix(')').and_then(|s| s.rsplit_once(" ("))
-            .filter(|(_,s)| s.starts_with("approximate: ")) {
-            (numbers, reason)
-        } else if let Some(numbers) = text.strip_suffix(" (checking exact geometry again)") {
-            (numbers, "(checking exact geometry again)")
-        } else {
-            text.strip_suffix(" (checking exact geometry)")
-                .map_or((text.as_str(), ""), |numbers| (numbers, "(checking exact geometry)"))
-        };
         let failed = !recovered && self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
         for slot in [ids!(size_note_slot),ids!(mass_note_slot)] {
             self.ui.widget(cx,slot).set_visible(cx,!failed);
         }
         let sizes = self.ui.widget(cx, ids!(measure));
-        sizes.set_text(cx, numbers);
-        sizes.set_visible(cx, !status_only);
+        sizes.set_text(cx, readout.numbers.as_deref().unwrap_or_default());
+        sizes.set_visible(cx, readout.numbers.is_some());
         self.ui.label(cx, ids!(build_state)).set_text(cx, self.s.props_item.and_then(|id| self.s.history.row(id))
-            .and_then(|row| row.reason.as_deref()).unwrap_or(state));
+            .and_then(solid_model::HistoryRow::reason).unwrap_or(&readout.state_text()));
         self.ui.label(cx, ids!(body_mass)).set_text(cx, body_mass.as_deref().unwrap_or_default());
         let note = self.ui.widget(cx, ids!(mass_note));
         note.set_text(cx, mass.as_deref().unwrap_or_default());
@@ -3882,7 +3869,7 @@ mod tests {
     #[test]
     fn a_reused_body_id_cannot_accept_an_older_jobs_result() {
         let s = State { root_builds: combine::BuildList { revision: 7, ..Default::default() }, ..State::default() };
-        let finished = |revision| solid_engine::Built { revision, bodies: vec![(1, Err(solid_engine::BuildError { message: "bad body".into() }))] };
+        let finished = |revision| solid_engine::Built { revision, bodies: vec![(1, Err(solid_engine::BuildError::new("bad body")))] };
         assert!(s.current_result(finished(6)).is_none());
         assert_eq!(s.current_result(finished(7)).unwrap().bodies[0].0, 1);
     }

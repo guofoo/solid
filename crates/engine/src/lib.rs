@@ -13,7 +13,7 @@ mod display;
 mod combination;
 pub use combination::CombinationReport;
 mod exact;
-pub use exact::step::{StepError, StepFile};
+pub use exact::step::{StepError, StepFile, StepOmission};
 mod names;
 mod approximation;
 mod bindings;
@@ -220,7 +220,7 @@ pub struct BuiltHoleRow {
 pub struct Mesh {
     /// True when this entire recipe was evaluated by the exact kernel.
     pub exact: bool,
-    pub(crate) approximation: std::sync::OnceLock<std::sync::Arc<str>>,
+    pub(crate) approximation: std::sync::OnceLock<approximation::Approximation>,
     /// Origin tag of a fully attributed root, for reusing a command result in the scene.
     pub named_root: Option<u64>,
     /// Local placement answer to a sketch plane query on the geometry worker.
@@ -276,16 +276,76 @@ pub struct Mesh {
     pub lost_display_facets: bool,
 }
 
-/// Why a solid could not be built, in words a person can read.
+/// Why a solid could not be built, including the subject when the builder knows it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct BuildError {
     /// What is wrong, e.g. "the sphere radius must be greater than zero (it is -1)".
     pub message: String,
+    feature: Option<ErrorFeature>,
+    kind: BuildErrorKind,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+struct ErrorFeature {
+    label: String,
+    detail_start: Option<usize>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+enum BuildErrorKind {
+    General,
+    MissingPick,
+    Cancelled,
+    Refused(approximation::Approximation),
 }
 
 impl BuildError {
-    pub(crate) fn new(message: impl Into<String>) -> BuildError {
-        BuildError { message: message.into() }
+    pub fn new(message: impl Into<String>) -> Self {
+        Self { message: message.into(), feature: None, kind: BuildErrorKind::General }
+    }
+
+    pub fn about_feature(feature: &str, reason: impl std::fmt::Display) -> Self {
+        Self::new(reason.to_string()).with_feature(feature)
+    }
+
+    pub fn waiting_for(feature: &str, input: &str, failure: Option<&Self>) -> Self {
+        let detail = failure.map(|error| error.feature_detail(input).unwrap_or(&error.message))
+            .unwrap_or("there is no body");
+        Self {
+            feature: Some(ErrorFeature { label: feature.into(), detail_start: None }),
+            ..Self::new(format!("{feature} waits for {input}, which failed: {detail}"))
+        }
+    }
+
+    pub fn names_feature(&self, feature: &str) -> bool {
+        self.feature.as_ref().is_some_and(|context| context.label == feature)
+    }
+
+    pub fn feature_detail(&self, feature: &str) -> Option<&str> {
+        let context = self.feature.as_ref().filter(|context| context.label == feature)?;
+        self.message.get(context.detail_start?..)
+    }
+
+    pub fn is_missing_pick(&self) -> bool {
+        matches!(self.kind, BuildErrorKind::MissingPick)
+    }
+
+    fn with_feature(mut self, feature: &str) -> Self {
+        self.message = format!("{feature}: {}", self.message);
+        self.feature = Some(ErrorFeature { label: feature.into(), detail_start: Some(feature.len() + 2) });
+        self
+    }
+
+    fn missing_pick(message: impl Into<String>) -> Self {
+        Self { kind: BuildErrorKind::MissingPick, ..Self::new(message) }
+    }
+
+    fn cancelled() -> Self {
+        Self { kind: BuildErrorKind::Cancelled, ..Self::new("Build cancelled.") }
+    }
+
+    fn refused(message: impl Into<String>, reason: approximation::Approximation) -> Self {
+        Self { kind: BuildErrorKind::Refused(reason), ..Self::new(message) }
     }
 }
 

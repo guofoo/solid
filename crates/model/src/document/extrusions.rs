@@ -28,7 +28,7 @@ impl PreparedExtrusion {
 }
 
 fn error(message: impl Into<String>) -> BuildError {
-    BuildError { message: message.into() }
+    BuildError::new(message)
 }
 
 impl DraftExtrusion {

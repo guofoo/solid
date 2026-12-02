@@ -112,7 +112,7 @@ impl DisplayWorker {
             s.replies.push_back((Built {
                 revision: job.revision,
                 bodies: job.bodies.into_iter().map(|(id, _)| {
-                    (id, Err(crate::BuildError { message: message.clone() }))
+                    (id, Err(crate::BuildError::new(message.clone())))
                 }).collect(),
             }, true));
             drop(s);
@@ -257,7 +257,7 @@ fn preview_loop(shared: Arc<Shared>, exact: bool) {
                         let mut preview = work.preview;
                         for (_, result) in &mut preview.bodies {
                             if let Ok(mesh) = result {
-                                *mesh = crate::approximation::settled(mesh.clone(), "the exact worker could not start".into());
+                                *mesh = crate::approximation::settled(mesh.clone(), crate::approximation::Approximation::Explained("the exact worker could not start".into()));
                             }
                         }
                         s.replies.push_back((preview, true));
@@ -343,8 +343,8 @@ pub(crate) fn refine_while_quiet(
     let mut result = run(first);
     for multiple in [2, 3] {
         let timed_out = match &result {
-            Ok(mesh) => mesh.approximation_reason() == Some(crate::approximation::TIMEOUT),
-            Err(e) => *e == crate::mesh_engine::timeout_error(),
+            Ok(mesh) => mesh.exact_build_timed_out(),
+            Err(e) => matches!(e.kind, crate::BuildErrorKind::Refused(crate::approximation::Approximation::TimedOut)),
         };
         if !timed_out || !retry() { break; }
         result = run(first * multiple);
@@ -363,7 +363,7 @@ mod retry_tests {
         let mut notices = 0;
         let answer = refine_while_quiet(|allowance| {
             if allowance == crate::mesh_engine::FIRST_ALLOWANCE {
-                Ok(crate::approximation::settled(preview.clone(), crate::approximation::TIMEOUT.into()))
+                Ok(crate::approximation::settled(preview.clone(), crate::approximation::Approximation::TimedOut))
             } else {
                 engine.build(&solid)
             }
@@ -376,7 +376,7 @@ mod retry_tests {
 
     #[test]
     fn only_timeouts_retry_with_more_cpu_and_a_superseding_edit_stops_them() {
-        let timeout = || Err(crate::BuildError::new("Exact geometry timed out. Try the build again."));
+        let timeout = || Err(crate::mesh_engine::timeout_error());
         let mut limits = Vec::new();
         let mut notices = 0;
         let result = refine_while_quiet(|limit| { limits.push(limit.as_secs()); timeout() },

@@ -4,7 +4,7 @@ use super::{
     mass_properties::BodyMeasures, object_list::ObjectRow, show_number, view_mesh,
     BuiltBody, State,
 };
-use solid_engine::{Job, Mesh, Solid};
+use solid_engine::{BuildError, Job, Mesh, Solid};
 use solid_model::{CombineMode, Document, Item, ItemId, Kind};
 use std::sync::Arc;
 
@@ -64,6 +64,62 @@ pub(super) fn surviving_body(doc: &Document, root: ItemId, engine: &mut dyn soli
     stop: &dyn Fn() -> bool) -> Option<Arc<Mesh>> {
     doc.build_history(root, engine, stop)?.rows.remove(&root)?.mesh
         .or_else(|| draft_preview(doc, root, engine, stop))
+}
+
+#[derive(Default)]
+pub(super) struct MeasureReadout {
+    pub numbers: Option<String>,
+    pub state: MeasureState,
+}
+
+#[derive(Default)]
+pub(super) enum MeasureState {
+    #[default]
+    Ready,
+    RolledBack,
+    Building,
+    Updating,
+    Checking,
+    Rechecking,
+    About(String),
+    Failed(String),
+}
+
+impl MeasureReadout {
+    fn with_state(state: MeasureState) -> Self { Self { numbers: None, state } }
+
+    pub fn state_text(&self) -> std::borrow::Cow<'_, str> {
+        use MeasureState::*;
+        match &self.state {
+            Ready => "".into(),
+            RolledBack => super::history::ROLLED_MEASURE.into(),
+            Building => "building".into(),
+            Updating => "updating...".into(),
+            Checking => "(checking exact geometry)".into(),
+            Rechecking if self.numbers.is_some() => "(checking exact geometry again)".into(),
+            Rechecking => "checking exact geometry again".into(),
+            About(reason) => format!("approximate: {reason}").into(),
+            Failed(reason) => reason.as_str().into(),
+        }
+    }
+}
+
+enum FailureNote<'a> {
+    CheckingHistory,
+    CheckingInput(&'a str),
+    Waiting { item: &'a str, input: &'a str, error: &'a BuildError },
+    Reported(&'a BuildError),
+}
+
+impl FailureNote<'_> {
+    fn into_error(self) -> BuildError {
+        match self {
+            Self::CheckingHistory => BuildError::new("Checking feature history"),
+            Self::CheckingInput(item) => BuildError::new(format!("Checking the input to {item}")),
+            Self::Waiting { item, input, error } => BuildError::waiting_for(item, input, Some(error)),
+            Self::Reported(error) => error.clone(),
+        }
+    }
 }
 
 impl State {
@@ -155,19 +211,27 @@ impl State {
     }
 
     pub(super) fn failure_text(&self, id: ItemId) -> Option<String> {
-        if let Some(row) = self.history.row(id) { return row.reason.clone(); }
+        self.build_failure(id).map(|error| error.message)
+    }
+
+    pub(super) fn build_failure(&self, id: ItemId) -> Option<BuildError> {
+        self.failure_note(id).map(FailureNote::into_error)
+    }
+
+    fn failure_note(&self, id: ItemId) -> Option<FailureNote<'_>> {
+        if let Some(row) = self.history.row(id) { return row.failure.as_ref().map(FailureNote::Reported); }
         let own = self.failures.get(&id)?;
-        if self.checking_input_history(id) { return Some("Checking feature history".into()); }
+        if self.checking_input_history(id) { return Some(FailureNote::CheckingHistory); }
         let item = self.doc.item(id)?;
         if let Some(cause) = self.failed_input(id) {
-            let message = &self.failures[&cause.id];
-            let reason = message.strip_prefix(&cause.name).and_then(|s| s.strip_prefix(": ")).unwrap_or(message);
-            return Some(format!("{} waits for {}, which failed: {reason}",item.name,cause.name));
+            return Some(FailureNote::Waiting {
+                item: &item.name, input: &cause.name, error: &self.failures[&cause.id],
+            });
         }
         if self.evaluated_inputs(id).iter().any(|i| i.shape().is_none() && self.nested_builds.pending.contains(&i.id)) {
-            return Some(format!("Checking the input to {}",item.name));
+            return Some(FailureNote::CheckingInput(&item.name));
         }
-        Some(own.clone())
+        Some(FailureNote::Reported(own))
     }
 
     pub(super) fn tree_rows(&self) -> Vec<ObjectRow> {
@@ -285,25 +349,29 @@ impl State {
         }
     }
 
-    pub(super) fn measure(&self, item: &Item) -> String {
-        if self.rolled_rows().contains(&item.id) { return super::history::ROLLED_MEASURE.into(); }
+    pub(super) fn measure_readout(&self, item: &Item) -> MeasureReadout {
+        use MeasureState::*;
+        if self.rolled_rows().contains(&item.id) { return MeasureReadout::with_state(RolledBack); }
         let inner = self.doc.parent_of(item.id).is_some() && self.repair_input() != Some(item.id);
         let builds = if inner { &self.nested_builds } else { &self.root_builds };
         let retrying = builds.retrying.contains(&item.id);
         if let Some(error) = self.failure_text(item.id).filter(|_| !retrying && !self.history.has_body(item.id)) {
-            return error;
+            return MeasureReadout::with_state(Failed(error));
         }
         if item.reference_plane().is_some() {
-            return if self.plane_frame(item.id).is_some() { String::new() } else { "Finding plane".into() };
+            return MeasureReadout {
+                numbers: self.plane_frame(item.id).is_none().then(|| "Finding plane".into()),
+                state: Ready,
+            };
         }
         if self.bodies.get(&item.id).is_some_and(|body| !body.current) {
-            return if retrying { "checking exact geometry again" } else { "updating..." }.into();
+            return MeasureReadout::with_state(if retrying { Rechecking } else { Updating });
         }
         if let Kind::Sketch(s) = &item.kind {
             let revision = self.doc.revision();
             if let Some((_, _, text)) = self.sketch_readout.borrow().as_ref()
                 .filter(|(rev, id, _)| *rev == revision && *id == item.id) {
-                return text.clone();
+                return MeasureReadout { numbers: Some(text.clone()), state: Ready };
             }
             let profile = self.doc.profile_of(item.id).unwrap();
             #[cfg(test)]
@@ -316,14 +384,16 @@ impl State {
             let n = s.outlines.len();
             let text = warning.unwrap_or_else(|| format!("{n} closed outline{}, area {area} mm2", if n == 1 { "" } else { "s" }));
             self.sketch_readout.replace(Some((revision, item.id, text.clone())));
-            return text;
+            return MeasureReadout { numbers: Some(text), state: Ready };
         }
         let (measures, builds) = if inner {
             (self.nested_measures.get(&item.id).cloned(), &self.nested_builds)
         } else {
             (self.bodies.get(&item.id).map(|b| BodyMeasures::from_mesh(&b.mesh)), &self.root_builds)
         };
-        let Some(m) = measures else { return if retrying { "checking exact geometry again" } else { "building" }.into() };
+        let Some(m) = measures else {
+            return MeasureReadout::with_state(if retrying { Rechecking } else { Building });
+        };
         let mut line = m.size_and_volume();
         if std::env::var_os("SOLID_ENGINE").is_some_and(|s| s == "mesh") {
             if let Some(shape) = item.shape() {
@@ -331,14 +401,22 @@ impl State {
                 line = format!("{x} x {y} x {z} mm, volume {} mm3", show_number(shape.volume().round()));
             }
         }
-        if retrying {
-            line.push_str(" (checking exact geometry again)");
-        } else if builds.pending.contains(&item.id) {
-            line.push_str(" (checking exact geometry)");
-        } else if let Some(reason) = m.reason {
-            line.push_str(&format!(" (approximate: {reason})"));
+        let state = if retrying { Rechecking }
+            else if builds.pending.contains(&item.id) { Checking }
+            else { m.reason.map_or(Ready, About) };
+        MeasureReadout { numbers: Some(line), state }
+    }
+
+    #[cfg(test)]
+    pub(super) fn measure(&self, item: &Item) -> String {
+        let readout = self.measure_readout(item);
+        let status = readout.state_text();
+        match (readout.numbers.as_deref(), &readout.state) {
+            (None, _) => status.into_owned(),
+            (Some(line), MeasureState::Ready) => line.into(),
+            (Some(line), MeasureState::About(_)) => format!("{line} ({status})"),
+            (Some(line), _) => format!("{line} {status}"),
         }
-        line
     }
 
     /// A worker may deliver a parent and its broken input in different frames.
@@ -379,14 +457,17 @@ impl State {
         Some(message)
     }
 
-    pub(super) fn record_failure(&mut self, id: ItemId, error: solid_engine::BuildError) -> Option<String> {
-        let changed = self.failures.insert(id,error.message.clone()).as_ref() != Some(&error.message);
-        if !changed { return None; }
+    pub(super) fn record_failure(&mut self, id: ItemId, error: BuildError) -> Option<String> {
+        if self.failures.get(&id) == Some(&error) { return None; }
+        self.failures.insert(id, error);
         let item = self.doc.item(id)?;
-        let reason = self.failure_text(id)?;
-        if reason != error.message || reason.strip_prefix(&item.name).is_some_and(|s|s.starts_with(": ")) {
-            Some(reason)
-        } else { Some(format!("{} could not be built: {reason}", item.name)) }
+        let note = self.failure_note(id)?;
+        if let FailureNote::Reported(error) = note {
+            if !error.names_feature(&item.name) {
+                return Some(format!("{} could not be built: {error}", item.name));
+            }
+        }
+        Some(note.into_error().message)
     }
 
     // This mesh is for display only. The root keeps its failure and cannot be measured or exported.
@@ -1143,7 +1224,7 @@ fn the_waiting_count_matches_tree_rows_and_excludes_failures_in_untouched_parts(
     let shell = s.doc.shell(hole, 1., None).unwrap();
     let fillet = s.doc.fillet(shell, 1., vec![]).unwrap();
     let other = s.doc.add(solid_model::ShapeKind::Box);
-    for id in [hole,shell,fillet,other] { s.failures.insert(id, "Missing face".into()); }
+    for id in [hole,shell,fillet,other] { s.failures.insert(id, BuildError::new("Missing face")); }
     s.doc.set_suppressed(shell, true);
     let summary = |s: &State, ids: &[ItemId]| s.build_failure_status(ids.iter().map(|&id| (id,"Missing face".into())).collect()).unwrap();
     assert_eq!(summary(&s, &[fillet]), "Hole 1 failed. 1 feature waits for it");
@@ -1212,4 +1293,18 @@ fn inspecting_nested_rows_adds_missing_measurements_without_replanning_the_displ
     app.document_changed(&mut cx);
     assert!(app.s.root_builds.revision > root_revision);
     assert!(app.s.nested_builds.revision > nested_revision);
+}
+
+#[cfg(test)]
+#[test]
+fn an_ordinary_diagnostic_is_not_read_as_a_feature_name() {
+    let mut s = State::default();
+    let a = s.doc.add(solid_model::ShapeKind::Box);
+    let b = s.doc.add(solid_model::ShapeKind::Box);
+    let root = s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+    let name = s.doc.item(a).unwrap().name.clone();
+    let message = format!("{name}: is part of an unstructured diagnosis");
+    s.accept_measure(a, Err(BuildError::new(message.clone())));
+    s.accept_body(root, Err(BuildError::new("The union failed.")));
+    assert!(s.failure_text(root).unwrap().ends_with(&message));
 }

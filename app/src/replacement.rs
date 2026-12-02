@@ -182,7 +182,7 @@ impl App {
         for (id, target) in mailbox.targets.drain() {
             if target.revision != self.s.root_builds.revision || !target.final_answer { continue; }
             self.s.root_builds.finish(id);
-            self.s.record_failure(id, solid_engine::BuildError { message: reason.into() });
+            self.s.record_failure(id, solid_engine::BuildError::new(reason));
             changed = true;
         }
         changed

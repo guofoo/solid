@@ -9,7 +9,7 @@ pub mod step;
 const MAX_DEPTH: usize = 64;
 
 use crate::mesh_engine::check_cancelled;
-use crate::{BuildError, FaceInfo, Mesh, Solid};
+use crate::{approximation::Approximation, BuildError, FaceInfo, Mesh, Solid};
 use graph::BrepEngine;
 use makepad_csg_graph as graph;
 use std::collections::HashMap;
@@ -26,9 +26,23 @@ pub(crate) struct Exact {
     meshes: HashMap<(graph::Key, Vec<crate::NodeTag>, Option<crate::BuiltHoleRow>, Option<(crate::BoolMode,usize)>), (Arc<Mesh>, u64)>,
 }
 
-impl From<graph::BrepFailure> for BuildError {
-    fn from(e: graph::BrepFailure) -> Self {
-        Self::new(e.message)
+impl From<makepad_csg_brep_model::engine::Diagnostic> for BuildError {
+    fn from(error: makepad_csg_brep_model::engine::Diagnostic) -> Self {
+        use makepad_csg_brep_model::guard::DiagnosticKind::*;
+        let reason = match error.kind {
+            Cancelled => return Self::cancelled(),
+            General if error.lost.is_some() => return Self::missing_pick(error.message),
+            General => return Self::new(error.message),
+            TimedOut => Approximation::TimedOut,
+            TriangleBudget => Approximation::TriangleBudget,
+            Triangles => Approximation::Triangles,
+            Volume => Approximation::Volume,
+            Finish => Approximation::Finish,
+            Shell => Approximation::Shell,
+            ShellOffset(wall) => Approximation::Explained(format!("the exact kernel could not offset the shell walls inward by {wall}").into()),
+            ShellDetail(reason) => Approximation::Explained(reason.into()),
+        };
+        Self::refused(error.message, reason)
     }
 }
 
@@ -79,7 +93,7 @@ impl Exact {
         check_cancelled(stop)?;
         let source = match &round {
             Some(primitive) => Arc::new(primitive.mesh(&properties.faces)?),
-            None => worker.mesh(steps.clone(), recipe::CHORD, Some(stop))?,
+            None => worker.mesh_diagnostic(steps.clone(), recipe::CHORD, Some(stop))?,
         };
         check_cancelled(stop)?;
         if steps.iter().any(|s| worker.note(s.key).is_some()) {
@@ -92,12 +106,12 @@ impl Exact {
         if !(volume.is_finite() && volume > 0. && area.is_finite() && area > 0.)
             || !centre.into_iter().all(f64::is_finite)
         {
-            return Err(BuildError::new("Invalid exact mass properties."));
+            return Err(BuildError::refused("Invalid exact mass properties.", Approximation::Volume));
         }
         let mut mesh = crate::display::exact_vertices(&source)?;
         acceptance::surface(&mesh, volume, area, recipe::CHORD)?;
         if mesh.lost_display_facets {
-            return Err(BuildError::new("Exact tessellation lost a display facet."));
+            return Err(BuildError::refused("Exact tessellation lost a display facet.", Approximation::Triangles));
         }
         if (0..3).any(|i| {
             let extent = hi[i] - lo[i];
@@ -106,8 +120,8 @@ impl Exact {
                 || (f64::from(mesh.min[i]) - lo[i]).abs() > recipe::CHORD * 2.
                 || (f64::from(mesh.max[i]) - hi[i]).abs() > recipe::CHORD * 2.
         }) {
-            return Err(BuildError::new(
-                "Exact tessellation misses the body's bounds.",
+            return Err(BuildError::refused(
+                "Exact tessellation misses the body's bounds.", Approximation::Triangles,
             ));
         }
         mesh.exact_bounds = Some([lo, hi]);
@@ -147,7 +161,7 @@ impl Exact {
         for (id, tri) in mesh.face_of.iter_mut().zip(mesh.indices.chunks_exact(3)) {
             *id = *ids
                 .get(id)
-                .ok_or_else(|| BuildError::new("Missing exact triangle face."))?;
+                .ok_or_else(|| BuildError::refused("Missing exact triangle face.", Approximation::Triangles))?;
             let idx = *id as usize;
             if !found[idx] {
                 mesh.face_info[idx].middle = std::array::from_fn(|axis| {
@@ -160,7 +174,7 @@ impl Exact {
             }
         }
         if found.contains(&false) {
-            return Err(BuildError::new("An exact face has no triangles."));
+            return Err(BuildError::refused("An exact face has no triangles.", Approximation::Triangles));
         }
         let ends=names::EndFaces::new(&properties.edges,&named_faces);
         for chain in chains::chains(&properties.edges, stop)? {
