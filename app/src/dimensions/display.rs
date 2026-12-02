@@ -121,11 +121,10 @@ impl<'a> Curves<'a> {
                 let anchor = along(middle(a, b), [d[1], -d[0]], winding * (v * 0.12).clamp(1., 6.));
                 (anchor, show_number(v), guides::linear([a, b], anchor))
             }
-            Diameter(k,v) => {
-                let center = at(lookup(&self.geometry.curves,k).unwrap().center().unwrap());
-                let anchor = along(center,[1.,1.],v*0.62);
-                let opposite = along(center,[-1.,-1.],v*0.5);
-                (anchor, format!("Ø{}",show_number(v)), vec![[opposite,anchor]])
+            Diameter(k, v) => {
+                let center = at(lookup(&self.geometry.curves, k).unwrap().center().unwrap());
+                let anchor = along(center, [1., 1.], v * 0.62);
+                (anchor, format!("Ø{}", show_number(v)), guides::diameter(center, anchor, v))
             }
             Radius(k, v) => {
                 let c = lookup(&self.geometry.curves, k).unwrap();
@@ -153,8 +152,9 @@ impl<'a> Curves<'a> {
                     Tangent(a, _) => (self.midpoint(a), "Tan"),
                     Equal(a, _) => (self.midpoint(a), "Eq"),
                     FilletCorner(p, _, _) => (at(p), "On"),
-                    PointOn(_, a) => (self.midpoint(a), "On"),
+                    ArcContact(_,a) | PointOn(_, a) => (self.midpoint(a), "On"),
                     Coincident(a, b) => (middle(at(a), at(b)), "On"),
+                    OffsetRadius(_,b,_) => (self.midpoint(b),"Off"),
                     Midpoint(p,_) => (at(p),"Mid"),
                     Symmetric(a,b,_) => (middle(at(a),at(b)),"Sym"),
                     TranslationX(a,b,_) | TranslationY(a,b,_) => (middle(at(a),at(b)),"Row"),

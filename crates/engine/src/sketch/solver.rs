@@ -1,5 +1,7 @@
 //! Adapter for Makepad's solver. Platform indices never leave this module.
 mod accuracy;
+mod offset;
+mod arc_contact;
 use super::angle::{directed, wrapped};
 use super::{ConstraintId, Curve, CurveId, PointId, SketchGeometry, P2};
 use makepad_csg_cad::constrain as cad;
@@ -32,6 +34,8 @@ pub enum Constraint {
     Symmetric(PointId, PointId, CurveId),
     TranslationX(PointId, PointId, f64),
     TranslationY(PointId, PointId, f64),
+    OffsetRadius(CurveId, CurveId, f64),
+    ArcContact(PointId, CurveId),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -95,6 +99,7 @@ struct Adapter {
     system: cad::System,
     points: HashMap<PointId, cad::PointId>,
     curves: HashMap<CurveId, Handle>,
+    offset_rims: HashMap<CurveId, cad::PointId>,
     overall_lines: HashMap<CurveId, cad::LineId>,
 }
 impl Adapter {
@@ -213,6 +218,10 @@ impl Adapter {
                 Handle::Round(r, None) => K::PointOnCircle(self.point(p)?, r),
                 Handle::Round(_, Some(_)) => return Err("Point on needs a line or circle.".into()),
             },
+            ArcContact(p,c) => {
+                let Handle::Round(r,Some(_))=self.curve(c)? else {return Err("Trim contact needs an arc.".into())};
+                K::PointOnCircle(self.point(p)?,r)
+            }
             FilletCorner(p, c, _) => K::PointOnLine(self.point(p)?, self.line(c)?),
             Horizontal(l) => K::Horizontal(self.line(l)?),
             Vertical(l) => K::Vertical(self.line(l)?),
@@ -246,6 +255,7 @@ impl Adapter {
                 let (a,b) = (self.point(a)?,self.point(b)?);
                 if matches!(c, TranslationX(..)) { K::DistanceX(a,b,v) } else { K::DistanceY(a,b,v) }
             }
+            OffsetRadius(a,b,d) => self.offset_relation(a,b,d)?,
             Diameter(id, v) => {
                 let Handle::Round(circle, None) = self.curve(id)? else { return Err("Diameter needs a circle.".into()) };
                 K::Radius(circle, positive(v * 0.5, "Diameter")?)
@@ -610,6 +620,8 @@ fn solve(
             radii.push((id, radius));
         }
     }
+    adapter.check_arc_contacts(sketch)?;
+    adapter.check_offsets(&sketch.constraints)?;
     accuracy::verify(&adapter.system, &sketch.constraints, implicit)?;
     Ok(Solved {
         points,
@@ -772,7 +784,10 @@ fn build_system(sketch: &SketchGeometry, legacy_angles: bool) -> Result<(Adapter
     for (id, [a, b]) in extended {
         adapter.overall_lines.insert(id, adapter.system.line(a, b));
     }
-    // Each arc contributes two intrinsic endpoint-on-circle rows before the user's constraints.
+    for &(_,c) in &sketch.constraints {
+        if let Constraint::OffsetRadius(a,b,_) = c { adapter.offset_rim(a)?; adapter.offset_rim(b)?; }
+    }
+    // All intrinsic rows precede the user constraints, one row group per stable constraint id.
     let implicit = adapter.system.constraints.len();
     let mut ids = HashSet::new();
     for &(id, c) in &sketch.constraints {

@@ -17,6 +17,8 @@ mod relations;
 mod centre_rectangle;
 mod copies;
 mod trim;
+mod intersections;
+mod offset;
 pub use copies::SketchRowDirection;
 pub use drawing::{DrawRelation, LooseCurve, SketchPoint};
 
@@ -69,6 +71,7 @@ enum SketchEdit<'a> {
     Relations(&'a [Constraint]),
     NewGeometry,
     HoldTrimmedPose,
+    RetypeCircle(CurveId,PointId),
 }
 
 impl Sketch {
@@ -143,6 +146,16 @@ impl Sketch {
         let relations: &[Constraint] = match edit {
             Some(SketchEdit::Drag(p, to)) => return self.solve_with(false, |g| g.solve_edit(Some((p, to)), first[2])),
             None => return self.solve_with(false, |g| g.solve_edit(None, first[2])),
+            Some(SketchEdit::RetypeCircle(curve,center)) => {
+                // Propagate a field edit from the picked circle to its linked copies. The
+                // permanent constraints still decide whether its requested size can be held.
+                let mut trial=self.clone();
+                if let Ok(profile)=trial.solve_with(false,|g|g.solve_relation_holding(first[2], &[center], &[curve])) {
+                    *self=trial;
+                    return Ok(profile);
+                }
+                return self.solve_with(false, |g|g.solve_edit(None,first[2]));
+            }
             Some(SketchEdit::HoldTrimmedPose) => {
                 let held: Vec<_> = self.points.iter().map(|&(id, _)| id).collect();
                 return self.solve_with(false, |g| g.solve_edit_holding(first[2], &held, None));
@@ -243,13 +256,13 @@ impl Sketch {
         match relation {
             Fix(p) => points.extend([p]),
             TranslationX(a,b,_) | TranslationY(a,b,_) | Coincident(a, b) | Distance(a, b, _) => points.extend([a, b]),
-            Midpoint(p,l) | FilletCorner(p, l, _) | PointOn(p, l) | DistanceToLine(p, l, _) => {
+            ArcContact(p,l) | Midpoint(p,l) | FilletCorner(p, l, _) | PointOn(p, l) | DistanceToLine(p, l, _) => {
                 curve(l);
                 points.insert(p);
             }
             Symmetric(a,b,l) => { curve(l); points.extend([a,b]); }
             Horizontal(l) | Vertical(l) | Length(l, _) | Diameter(l,_) | Radius(l, _) => curve(l),
-            Parallel(a, b) | Perpendicular(a, b) | Equal(a, b) | Tangent(a, b) => {
+            OffsetRadius(a,b,_) | Parallel(a, b) | Perpendicular(a, b) | Equal(a, b) | Tangent(a, b) => {
                 curve(a);
                 curve(b);
             }
@@ -347,7 +360,7 @@ impl Sketch {
             Fix(p) => format!("Fix: Point {p}"),
             Coincident(a, b) => format!("Coincident: Point {a}, Point {b}"),
             FilletCorner(p, c, _) => format!("Corner: Point {p} on {}", curve(c)),
-            PointOn(p, c) => format!("Point on: Point {p}, {}", curve(c)),
+            ArcContact(p,c) | PointOn(p, c) => format!("Point on: Point {p}, {}", curve(c)),
             Horizontal(c) => format!("Horizontal: {}", curve(c)),
             Vertical(c) => format!("Vertical: {}", curve(c)),
             Parallel(a, b) => format!("Parallel: {}, {}", curve(a), curve(b)),
@@ -361,6 +374,7 @@ impl Sketch {
             Symmetric(a,b,l) => format!("Symmetric: Points {a} and {b} about {}", curve(l)),
             TranslationX(a,b,v) => format!("Pattern X: Points {a} and {b}, {} mm", shown(v)),
             TranslationY(a,b,v) => format!("Pattern Y: Points {a} and {b}, {} mm", shown(v)),
+            OffsetRadius(a,b,d) => format!("Offset: {} from {}, {} mm",curve(b),curve(a),shown(d)),
             Diameter(_,v) => format!("Diameter {} = {} mm", number(), shown(v)),
             Radius(_, v) => format!("Radius {} = {} mm", number(), shown(v)),
             Angle(_, _, v) => format!("Angle {} = {}°", number(), shown(v)),
@@ -518,7 +532,13 @@ impl Document {
     /// Retype a loop. Ok(false) means the constraints kept the current geometry.
     pub fn try_sketch_set(&mut self, sketch: ItemId, id: OutlineId, outline: Outline) -> Result<bool, String> {
         outline.check_input_coordinates(self.sketch_outline(sketch, id).as_ref())?;
-        self.edit_sketch(sketch, None, |s, ids| s.set_outline(id, &outline, ids)).map(|(_, changed)| changed)
+        let preference = self.sketch(sketch).and_then(|s| {
+            if !matches!(outline,Outline::Circle {..}) { return None; }
+            let (_,edges)=s.outlines.iter().find(|(key,_)| *key==id)?;
+            let [curve]=edges[..] else { return None };
+            Some(SketchEdit::RetypeCircle(curve,s.curve(curve)?.center()?))
+        });
+        self.edit_sketch(sketch, preference, |s, ids| s.set_outline(id, &outline, ids)).map(|(_, changed)| changed)
     }
     pub fn sketch_remove(&mut self, sketch: ItemId, id: OutlineId) -> bool {
         self.try_sketch_remove(sketch, id).unwrap_or(false)
@@ -559,7 +579,7 @@ impl Document {
     /// Edit the driving value in millimetres or degrees. Return a panel-ready error on failure.
     pub fn sketch_set_dimension(&mut self, sketch: ItemId, id: ConstraintId, value: f64) -> Result<(), String> {
         use Constraint::*;
-        self.edit_sketch(sketch, Some(SketchEdit::Dimension(id)), |s, _| {
+        let (diameter, changed) = self.edit_sketch(sketch, Some(SketchEdit::Dimension(id)), |s, _| {
             let (_, c) = s.constraints.iter_mut().find(|(k, _)| *k == id).ok_or("Missing dimension.")?;
             match c {
                 Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | Radius(_, v) | Diameter(_,v) | Angle(_, _, v) => {
@@ -567,9 +587,10 @@ impl Document {
                 }
                 _ => return Err(format!("Constraint {id} is not a driving dimension.")),
             }
-            Ok(())
-        })
-        .map(|_| ())
+            Ok(matches!(c, Diameter(..)))
+        })?;
+        if diameter && changed { self.name_last_edit("Change Diameter"); }
+        Ok(())
     }
     /// Commit a finished drag. A fixed point stays where it is and creates no undo step.
     pub fn sketch_move_point(&mut self, sketch: ItemId, p: PointId, to: P2) -> Result<(), String> {

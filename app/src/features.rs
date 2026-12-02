@@ -38,6 +38,7 @@ pub struct Editor {
     pub picked: Vec<dimensions::Pick>,
     pub drag: Option<dimensions::Drag>,
     pub angle_corners: Option<(u64, HashMap<(u32, u32), [bool; 2]>)>,
+    pub pending_copy: Option<sketch_copies::CopyTool>,
     pub last_fillet: Option<(u32, f64)>,
 }
 
@@ -162,6 +163,7 @@ impl State {
             picked: vec![],
             drag: None,
             last_fillet: None,
+            pending_copy: None,
             angle_corners: None,
         });
         status

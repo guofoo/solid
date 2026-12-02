@@ -154,7 +154,7 @@ impl Document {
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
         let more = self.items().iter().filter_map(Item::sketch).any(|s| s.constraints.iter().any(|(_, c)| {
             use solid_engine::Constraint::*;
-            matches!(c, Diameter(..) | Midpoint(..) | Symmetric(..) | TranslationX(..) | TranslationY(..))
+            matches!(c, Diameter(..) | Midpoint(..) | Symmetric(..) | TranslationX(..) | TranslationY(..) | OffsetRadius(..) | ArcContact(..))
         }));
         let version = if more { SKETCH_MORE_SINCE }
             else if self.items().iter().any(|i| i.density != 1.) { 18 }

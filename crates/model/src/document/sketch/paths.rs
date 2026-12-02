@@ -2,13 +2,13 @@ use super::*;
 use solid_engine::{arc_center, Segment, SweepPath};
 use std::collections::{BTreeMap, BTreeSet};
 
-struct Chain {
-    edges: Vec<(CurveId, bool)>, // true when traversed in the stored direction
-    closed: bool,
+pub(super) struct Chain {
+    pub(super) edges: Vec<(CurveId, bool)>, // true when traversed in the stored direction
+    pub(super) closed: bool,
 }
 
 impl Sketch {
-    fn chains_where(&self, include: impl Fn(CurveId) -> bool) -> (Vec<Chain>, bool) {
+    pub(super) fn chains_where(&self, include: impl Fn(CurveId) -> bool) -> (Vec<Chain>, bool) {
         let edges: BTreeMap<_, _> = self.curves.iter()
             .filter(|(id, _)| include(*id))
             .filter_map(|(id, c)| Some((*id, c.ends()?)))

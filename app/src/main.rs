@@ -230,6 +230,7 @@ script_mod! {
                         sketch_midpoint := ToolbarButton{text: "Midpoint" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.coincident.svg")}
                         sketch_ring := ToolbarButton{text: "Sketch Ring" draw_icon.svg: crate_resource("self:resources/icons/feature.circular_pattern.svg")}
                         sketch_row := ToolbarButton{text: "Sketch Row" draw_icon.svg: crate_resource("self:resources/icons/feature.linear_pattern.svg")}
+                        sketch_offset := ToolbarButton{text: "Offset" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.parallel.svg")}
                         sketch_mirror := ToolbarButton{text: "Sketch Mirror" draw_icon.svg: crate_resource("self:resources/icons/feature.mirror.svg")}
                     }
                     section_bar := Toolbar{
@@ -2365,6 +2366,7 @@ impl MatchEvent for App {
             (ids!(sketch_mirror), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Mirror))),
             (ids!(sketch_row), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Row))),
             (ids!(sketch_ring), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Ring))),
+            (ids!(sketch_offset), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Offset))),
             (ids!(sketch_fillet), Command::Sketch(SketchCommand::Fillet)),
             (ids!(sketch_trim), Command::Sketch(SketchCommand::Tool(SketchTool::Trim))),
             (ids!(sketch_centre_rect), Command::Sketch(SketchCommand::Tool(SketchTool::CentreRectangle))),
@@ -3426,7 +3428,7 @@ mod tests {
         ]);
         assert_eq!(names(app.ui.widget(&cx, ids!(relation_bar))), [
             "Horizontal", "Vertical", "Coincident", "Parallel", "Perpendicular", "Tangent", "Equal", "Fix",
-            "Dimension", "Sketch Fillet", "Midpoint", "Sketch Ring", "Sketch Row", "Sketch Mirror",
+            "Dimension", "Sketch Fillet", "Midpoint", "Sketch Ring", "Sketch Row", "Offset", "Sketch Mirror",
         ]);
         for (path, label) in [
             (ids!(combine_union), "Union"), (ids!(combine_cut), "Cut"),

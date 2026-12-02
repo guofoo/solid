@@ -132,6 +132,7 @@ impl App {
             .filter(|_| matches!(command, SketchCommand::Finish))
             .map(|e| e.id);
         let revision = self.s.doc.revision();
+        if let Some(e) = &mut self.s.editor { e.pending_copy = None; }
         let message = match command {
             SketchCommand::New(plane) => self.s.new_sketch(plane),
             SketchCommand::Constrain(cmd) => self.s.constrain_picked(cmd),
@@ -191,7 +192,7 @@ impl App {
                 Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved),
                 _ => draw(
                     &self.s.doc.sketch_geometry(e.id).unwrap(),
-                    &self.s.doc.sketch_state(e.id).unwrap(),
+                    self.s.doc.sketch_state(e.id).unwrap(),
                 ),
             };
             self.committed_sketches.retain(|piece| piece.id != e.id);
@@ -350,6 +351,10 @@ impl App {
         let Some(e) = &mut self.s.editor else { return };
         let input = self.ui.text_input(cx, ids!(sketch_size));
         if let Some((text, modifiers)) = input.returned(actions) {
+            if let Some(tool) = e.pending_copy {
+                self.sketch_command(cx, SketchCommand::Copy(tool));
+                return;
+            }
             let effect = e.drawing.typed(&text);
             e.drawing.record_return(modifiers.alt);
             if matches!(effect, Effect::Add(_) | Effect::Slot(..)) {
@@ -358,6 +363,7 @@ impl App {
             }
             self.drawing_effect(cx, effect);
         } else if input.escaped(actions) {
+            e.pending_copy = None;
             input.set_text(cx, "");
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }

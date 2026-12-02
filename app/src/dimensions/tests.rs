@@ -548,6 +548,7 @@ fn dimension_labels_follow_the_length_radius_angle_and_distances_in_the_placed_p
         (3, Distance(1, 3, 72.111)),
         (4, DistanceToLine(5, 4, 15.)),
         (5, Angle(1, 2, 90.)),
+        (6, Diameter(5, 10.)),
     ];
     let mut m = solid_viewport::math::IDENTITY;
     m[0][3] = 100.;
@@ -555,7 +556,7 @@ fn dimension_labels_follow_the_length_radius_angle_and_distances_in_the_placed_p
     let at = |i: usize| scene.labels[i].at;
     assert_eq!(
         scene.labels.iter().map(|l| l.text.as_str()).collect::<Vec<_>>(),
-        ["60", "R5", "72.111", "15", "90°"]
+        ["60", "R5", "72.111", "15", "90°", "Ø10"]
     );
     assert!((at(0)[0] - 130.).abs() < 1e-6 && at(0)[1] < 0.); // outside the CCW loop
     assert!(at(1)[0] > 115. && at(1)[1] > 15.);
