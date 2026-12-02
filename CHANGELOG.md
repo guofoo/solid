@@ -6,24 +6,25 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 Edit a length in a long horizontal/vertical chain, or a diameter on a mirrored group of
 circles, and press Return. On the 61-curve sketch with patterned vents, two mirrors and
-an offset, dragging a boss showed 137 changes of solved position in 3.2 seconds.
+an offset, dragging a boss showed 122 changes of solved position in 3.2 seconds.
 
 | Sketch | Before, ms | After, ms | Slowest of six after, ms | Target, ms |
 | --- | ---: | ---: | ---: | ---: |
-| 20 lines | 3.59 | 2.94 | 16.51 | 10 |
-| 61 curves from sketch tools | 64.47 | 18.36 | 22.36 | 30 |
-| 200 lines sharing endpoints | 1,767.29 | 4.42 | 6.18 | 100 |
-| 200 lines joined by coincidence | 18,481.84 | 6.43 | 7.95 | 300 |
+| 20 lines | 5.43 | 3.58 | 4.02 | 10 |
+| 61 curves from sketch tools | 75.12 | 21.30 | 23.97 | 30 |
+| 200 lines sharing endpoints | 1,927.11 | 6.85 | 9.11 | 100 |
+| 200 lines joined by coincidence | 19,879.38 | 8.57 | 13.59 | 300 |
 
 Before and after are medians of six edits on a hidden release window, from the app
 receiving Return to the first updated frame handed to the compositor. The paired runs
-used the same four sketches on an 18-logical-CPU machine under shared load. To repeat,
+used the same four sketches on an 18-logical-CPU machine with one-minute load averages
+between 12.7 and 20.5 at the start and end of the runs. To repeat,
 run `CARGO_BUILD_JOBS=4 cargo test --release --offline -p solid --test sketch_latency -- --ignored --nocapture`.
 Set `SOLID_SKETCH_REFERENCE=1` for the earlier path.
 
 **Known problems**
 
-- Two of the six 20-line edits took 16 ms. Sketch and panel work finished within 1 ms
+- In an earlier run, two of six 20-line edits took 16 ms. Sketch and panel work finished within 1 ms
   on both. Waiting for the scheduled draw can cost a display frame.
 - Large coupled or redundant sketches can still pause the editor. They use the general
   solver on the UI thread. A change that invalidates the previous fill needs a fresh
