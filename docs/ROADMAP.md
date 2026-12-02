@@ -3,11 +3,10 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.28 and v0.30 are done, with the audit repairs v0.23.1 and
-the sketch speed release v0.25.1 (v0.26, v0.25.1, v0.30 and v0.28 at the gate). In work:
-v0.29, and the fix release for two independent reviews of the day's first eight versions,
-which confirmed 34 faults and is being integrated on one branch (decision N-069). Two more
-reviews, of the second eight, are running.**
+**Status (2026-12-02): v0.1 to v0.28 and v0.30 are done and tagged, with v0.23.1 (repairs
+from the code audit), v0.25.1 (sketch speed) and v0.30.1 (thirty repairs for the first two
+reviews); v0.30.2 (the rest of them) is at the gate. In work: v0.29, and the repairs for two
+more reviews, of the day's second eight versions, which confirmed 18 faults.**
 
 ## How this roadmap works
 
@@ -506,13 +505,20 @@ Nobody has lost work yet, and nobody has spent an afternoon in it yet.
 - A recovery copy of unsaved work, offered back in the window after an unclean end.
 - A list of recent files.
 
-### The fix round for the reviews of 2026-12-02
+### The repairs for the reviews of 2026-12-02
 
-Two engineers who wrote none of the day's code confirmed 34 faults in it: a crash, three
-ways to lose or corrupt a file, and a dozen wrong parts or wrong numbers given without a
-word, most of them where two versions built at the same time met. Five engineers are
-repairing them, each fault reproduced by a failing test first. Decisions N-065 to N-068 are
-the rulings.
+Four reviews by people who wrote none of the code, two for each eight versions.
+
+- **The first eight versions (v0.15 to v0.21, v0.24): 34 confirmed faults.** A crash, three
+  ways to lose or corrupt a file, and a dozen wrong parts or wrong numbers given without a
+  word, most of them where two versions built at the same time met. Repaired in v0.30.1 and
+  v0.30.2 by five engineers, each fault reproduced by a failing test first, and merged on
+  one branch by one of them (decision N-069). Decisions N-065 to N-068 are the rulings.
+- **The second eight (v0.22, v0.23, v0.25 to v0.27, v0.30, v0.23.1, v0.25.1): 18 confirmed
+  faults and 3 suspected.** Fewer and lighter: content of an imported file dropped on Save
+  without a word; a counterbore on a round face and a rib across a gap shown as exact; Trim
+  against a converted edge leaving a file that will not reopen; a worker that dies taking
+  later commands with it. In repair now, as v0.30.3.
 
 ## Later (pulled in by demand, order not fixed)
 
