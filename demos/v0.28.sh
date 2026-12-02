@@ -139,6 +139,14 @@ with window(part) as w:
     w.field(1,'10','12');w.volume(28800);w.see('button "Depth 12 mm"')
     w.rc('key','c=Escape','wait=1')
     wait(w.ui,lambda ui:'button "Depth 12 mm"' not in ui,'Escape closes dimensions')
+    # At the middle of the boss the picker lists both faces, including the hidden one.
+    w.click(x,y,1);w.click(*w.centre('menu_item','Select Other'))
+    ui=w.see('menu_item "2. Flat face')
+    faces=re.findall(r'menu_item "([12]\. Flat face[^"]+)"',ui)
+    assert len(faces)==2 and faces[0]!=faces[1],faces
+    assert w.rect('menu_item',max(faces,key=len))[2]>250,'Select Other clips the face names'
+    w.rc('key','c=Escape','wait=1')
+    wait(w.ui,lambda ui:' menu_item "' not in ui,'Escape closes Select Other')
     w.menu((x,y),['Sketch on Face','Hole','Shell','Plane','Measure','Delete this feature','Hide the part'],'Sketch on Face','04-face-menu')
     w.press('Circle');w.click(*w.centre());w.field(0,'','4');w.see('1 closed outline')
     w.press('Finish Sketch');w.tree(*base,'Sketch 2')

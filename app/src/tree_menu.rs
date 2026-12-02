@@ -9,7 +9,7 @@ script_mod! {
     mod.widgets.TreeMenuBase = #(TreeMenu::register_widget(vm))
     mod.widgets.TreeMenu = set_type_default() do mod.widgets.TreeMenuBase{
         width: 0 height: 0
-        popup: PopupMenuFlat{}
+        popup: PopupMenuFlat{width: Fit}
     }
 }
 

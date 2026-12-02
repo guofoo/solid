@@ -248,6 +248,23 @@ mod tests {
         }
     }
     #[test]
+    fn a_construction_plane_offers_standard_supports_only_when_its_from_field_is_editable() {
+        use solid_engine::{FaceGrid, Plane};
+        use solid_model::{PlaneFace, PlaneSupport, ReferencePlane};
+        let face = PlaneFace {
+            target: 1, plane: Plane::Xy,
+            grid: FaceGrid { origin: [0.; 3], u: [1., 0., 0.], normal: [0., 0., 1.] },
+        };
+        let kind = |support| Kind::Plane(ReferencePlane { support, offset: 0. });
+        let base = kind(PlaneSupport::Base(Plane::Xy));
+        let options = Choices::for_field(&base, Field::Size(0)).map(|c| c.labels(&Document::new(), "Front"));
+        assert_eq!(options.unwrap_or_default(), ["Front", "Top", "Right"]);
+        assert!(Choices::for_field(&base, Field::Size(1)).is_none());
+        for support in [PlaneSupport::Face(face), PlaneSupport::Midway([face; 2])] {
+            assert!(Choices::for_field(&kind(support), Field::Size(0)).is_none());
+        }
+    }
+    #[test]
     fn a_picked_direction_stays_available_and_a_revolve_lists_its_own_loose_lines() {
         use solid_model::{LooseCurve, SketchPoint::At};
         let mut doc = Document::new();
