@@ -557,7 +557,7 @@ impl State {
             .doc
             .items()
             .iter()
-            .filter(|i| !rolled.contains(&i.id))
+            .filter(|i| !rolled.contains(&i.id) && self.history.row(i.id).is_none())
             .filter(|i| !deep.contains(&i.id) || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || selected_source == Some(i.id))
             // Input faces supply Hole coordinates even when the input is a primitive.
             .filter(|i| self.doc.sketch_has_support(i.id) || i.reference_plane().is_some() || self.doc.parent_of(i.id).is_some()
@@ -575,6 +575,8 @@ impl State {
             })
             .collect();
         self.nested_builds.prepare(bodies, |id| {
+            // Recovery has already published this row, including its measurements or reason.
+            if self.history.row(id).is_some() { return; }
             self.nested_measures.remove(&id);
             self.hole_inputs.remove(&id);
             self.failures.remove(&id);

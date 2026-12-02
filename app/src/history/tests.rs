@@ -582,3 +582,34 @@ fn successive_build_reports_replace_the_detail_and_a_new_selection_ends_the_edit
     app.build_status(&mut cx, "A later report".into());
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "A later report");
 }
+
+#[test]
+fn refreshing_support_frames_keeps_the_lost_sketch_failed_and_its_extrusion_waiting() {
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    s.doc.set_position(stock, [0.; 3]);
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let face = mesh.face_at([0., 10., 0.], [0., 1., 0.]).unwrap();
+    let (name, grid, plane) = mesh.sketch_support(face as usize).unwrap();
+    let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let sketch = s.doc.add_sketch(plane);
+    s.doc.attach_sketch(sketch, stock, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+    s.doc.sketch_add(sketch, Outline::Circle { center: [0.; 2], radius: 3. }).unwrap();
+    let (boss, tool) = s.doc.extrude_on_body(CombineMode::Union, stock, sketch, 8.).unwrap();
+    let trim = s.doc.add_sketch_placed(plane, [0., 7., 0.], [0.; 3]).unwrap();
+    s.doc.sketch_add(trim, Outline::Rect { center: [0.; 2], size: [80., 60.] }).unwrap();
+    let slab = s.doc.extrude(trim, 5.).unwrap();
+    s.doc.combine_on_face(CombineMode::Cut, stock, slab).unwrap();
+    s.nested_job().unwrap();
+    let history = s.doc.build_history(boss, &mut engine, &|| false).unwrap();
+    assert_eq!(history.rows[&tool].waiting_for, Some(sketch));
+    let view = Some(Arc::new(crate::view_mesh(history.rows[&boss].mesh.as_ref().unwrap())));
+    s.install_history(history::EvaluatedPart {
+        root: boss, revision: 1, document: s.doc.revision(), history, view,
+    });
+    s.nested_job().unwrap();
+    let rows = s.tree_rows();
+    assert_eq!(rows.iter().find(|r| r.id == sketch).unwrap().name, "Sketch 1 (failed)");
+    assert_eq!(rows.iter().find(|r| r.id == tool).unwrap().name, "Extrude 1 (waiting)");
+}
