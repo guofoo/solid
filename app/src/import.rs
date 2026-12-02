@@ -7,8 +7,7 @@ pub(super) fn step_suffix(path: &std::path::Path) -> bool {
 
 pub(super) fn recorded(path: &std::path::Path, hint: &std::path::Path) -> Result<solid_model::FileVersion, String> {
     let verb = if step_suffix(hint) { "read" } else { "open" };
-    solid_model::FileVersion::read_existing(path)
-        .and_then(|file| file.ok_or_else(|| std::io::Error::from(std::io::ErrorKind::NotFound)))
+    solid_model::FileVersion::read_stream(path)
         .map_err(|e| format!("Could not {verb} {}. {e}", hint.display()))
 }
 

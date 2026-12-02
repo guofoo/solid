@@ -117,18 +117,24 @@ impl FileVersion {
     }
 
     pub fn read_existing(path: &Path) -> std::io::Result<Option<Self>> {
-        use std::io::{ErrorKind, Read};
+        use std::io::ErrorKind;
         match path.metadata() {
             Ok(meta) if !meta.is_file() => return Err(std::io::Error::other("That is not a regular file.")),
             Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
             Err(error) => return Err(error),
             _ => {}
         }
+        Self::read_stream(path).map(Some)
+    }
+
+    /// Read an input once, including a named pipe, and record the identity of the opened stream.
+    pub fn read_stream(path: &Path) -> std::io::Result<Self> {
+        use std::io::Read;
         let mut file = std::fs::File::open(path)?;
         let meta = file.metadata()?;
         let mut bytes = Vec::new();
         file.read_to_end(&mut bytes)?;
-        Ok(Some(Self::new(bytes, &meta)))
+        Ok(Self::new(bytes, &meta))
     }
 
     /// Text and identity come from the same opened stream for content-directed Open.
@@ -538,14 +544,10 @@ impl Document {
     }
 
     pub fn open_recorded(path: &Path) -> Result<(Document, FileVersion), String> {
-        use std::io::Read;
         let failed = |why: String| format!("Could not open \"{}\". {why}", path.display());
-        let mut file = std::fs::File::open(path).map_err(|e| failed(sentence(&e.to_string())))?;
-        let meta = file.metadata().map_err(|e| failed(sentence(&e.to_string())))?;
-        let mut bytes = Vec::new();
-        file.read_to_end(&mut bytes).map_err(|e| failed(sentence(&e.to_string())))?;
-        let doc = read(&bytes).map_err(failed)?;
-        Ok((doc, FileVersion::new(bytes, &meta)))
+        let version = FileVersion::read_stream(path).map_err(|e| failed(sentence(&e.to_string())))?;
+        let doc = read(&version.bytes).map_err(failed)?;
+        Ok((doc, version))
     }
 }
 

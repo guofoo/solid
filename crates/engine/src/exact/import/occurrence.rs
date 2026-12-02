@@ -56,6 +56,7 @@ impl Definition {
             mm: 1.,
             angle: 1.,
             tol: super::super::step::TOL,
+            unverified_trims: Default::default(),
         };
         for (id, row) in ids.iter().copied().zip(rows) {
             let kind = file.kind(id)?;

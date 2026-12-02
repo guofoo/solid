@@ -30,6 +30,7 @@ pub struct ImportedBody {
     text: Arc<str>,
     digest: [u8; 32],
     placement: Option<Arc<occurrence::Occurrence>>,
+    unverified_trims: Arc<[(Id, Id, Id)]>,
     preview: Arc<makepad_csg_graph::TriMesh>,
     bounds: [crate::P3; 2],
     volume: f64,
@@ -134,6 +135,8 @@ impl ImportedBody {
 pub struct StepImport {
     pub bodies: Vec<(String, ImportedBody)>,
     pub omitted: Vec<String>,
+    /// Diagnostics for accepted solids whose file omitted information.
+    pub notes: Vec<String>,
 }
 fn solids(file: &File) -> impl Iterator<Item = Id> + '_ {
     file.rows
@@ -261,6 +264,7 @@ fn prepare(
         text,
         digest: hash.finish(),
         placement: None,
+        unverified_trims: g.unverified_trims.into_inner().into(),
         volume: built_volume,
         area: built_area,
         faces: face_count,
@@ -276,7 +280,8 @@ pub fn import_step(text: &str) -> R<StepImport> {
             .stack_size(stack_size())
             .spawn_scoped(scope, || {
                 let file = part21::parse(text)?;
-                let mut out = StepImport { bodies: vec![], omitted: vec![] };
+                let mut out = StepImport { bodies: vec![], omitted: vec![], notes: vec![] };
+                let mut reported = std::collections::HashSet::new();
                 let mut definitions = occurrence::Cache::default();
                 let mut ordinal = 0;
                 let omitted = placements::for_each_instance(&file, |instance| {
@@ -293,7 +298,14 @@ pub fn import_step(text: &str) -> R<StepImport> {
                             .map_err(BrepError::Input)
                     });
                     match result {
-                        Ok(body) => out.bodies.push((name, body)),
+                        Ok(body) => {
+                            for &(edge, trim, surface) in body.unverified_trims.iter() {
+                                if reported.insert((id, edge, trim, surface)) {
+                                    out.notes.push(format!("Solid {ordinal} '{name}', edge #{edge}: used the 3D edge. Auxiliary pcurve #{trim} could not be compared because surface #{surface} has implicit knots. Export explicit knots to check the trim."));
+                                }
+                            }
+                            out.bodies.push((name, body));
+                        }
                         Err(e) => out.omitted.push(format!("Solid {ordinal} '{name}' was left out: {e}")),
                     }
                 })?;

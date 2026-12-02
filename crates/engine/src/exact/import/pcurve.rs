@@ -153,14 +153,14 @@ pub(super) fn check(
     interval: Extent1d,
     same: bool,
     preferred: bool,
-) -> R<()> {
+) -> R<Option<Id>> {
     let a = g.file.fields(id, "PCURVE")?;
     let sid = a.at(1)?.id()?;
     if g.file.normalized_uv.contains(&sid) {
         // An implicit knot sequence does not specify a numeric UV scale for an
         // auxiliary pcurve. Only the spatial curve is authoritative in this case.
         if !preferred {
-            return Ok(());
+            return Ok(Some(sid));
         }
         return Err(format!("surface #{sid} has implicit uniform knots. Export explicit knots or use its 3D edge curves as the preferred trims."));
     }
@@ -313,5 +313,5 @@ pub(super) fn check(
             return Err(format!("its path or direction on {kind} disagrees with the 3D edge. Export matching 3D curves and pcurves."));
         }
     }
-    Ok(())
+    Ok(None)
 }

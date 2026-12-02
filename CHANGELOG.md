@@ -16,6 +16,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 - STEP compares spatial edges with surface trims over every knot span. A local
   excursion between sample points now leaves out the solid and names its edge.
+  If an auxiliary trim has no explicit surface parameter scale, import names the
+  unverified trim and uses the file’s preferred 3D edge.
 
 - Open and the export commands recognize native and STEP documents by their contents, including renamed files.
 

@@ -472,3 +472,26 @@ fn coincident_and_rotated_maps_share_geometry_and_keep_their_pose_after_save() {
         }
     }
 }
+
+#[test]
+fn an_auxiliary_trim_without_an_authored_chart_is_named_on_import() {
+    let base = include_str!("../../engine/tests/step_fixtures/inch-tetrahedron.stp");
+    let text = base.replace("(#321,#301,#302)", "(#300,#301,#302)")
+        .replace("#11,#12,#22,.T.", "#11,#12,#410,.T.")
+        .replace("PLANE('',#57)", "QUASI_UNIFORM_SURFACE('',1,1,((#1,#2),(#3,#411)),.UNSPECIFIED.,.F.,.F.,.F.)")
+        .replace("ENDSEC;\nEND-ISO", r#"
+#400=CARTESIAN_POINT('',(0.,0.));
+#401=CARTESIAN_POINT('',(1.,0.));
+#402=B_SPLINE_CURVE_WITH_KNOTS('',1,(#400,#401),.UNSPECIFIED.,.F.,.F.,(2,2),(0.,1.),.UNSPECIFIED.);
+#403=(GEOMETRIC_REPRESENTATION_CONTEXT(2) REPRESENTATION_CONTEXT('','2D'));
+#404=DEFINITIONAL_REPRESENTATION('',(#402),#403);
+#405=PCURVE('',#58,#404);
+#410=SURFACE_CURVE('',#22,(#405),.CURVE_3D.);
+#411=CARTESIAN_POINT('',(1.,1.,0.));
+ENDSEC;
+END-ISO"#);
+    let (doc, notes) = Document::from_step(&text).unwrap();
+    assert_eq!(doc.items().len(), 1);
+    assert!(notes.iter().any(|s| s.contains("edge #23") && s.contains("pcurve #405")
+        && s.contains("explicit knots")), "{notes:?}");
+}

@@ -62,6 +62,7 @@ pub(super) fn geometry(file: &File, ctx: Id) -> R<Geometry<'_>> {
         mm,
         tol,
         angle,
+        unverified_trims: Default::default(),
     })
 }
 fn operator(g: &Geometry<'_>, id: Id) -> R<Frame> {

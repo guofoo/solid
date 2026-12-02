@@ -848,7 +848,7 @@ impl Document {
 
     /// A new, unsaved native document. The STEP source is in each item, with its own placement.
     pub fn from_step(text: &str) -> Result<(Self, Vec<String>), String> {
-        let imported = solid_engine::import_step(text)?;
+        let mut imported = solid_engine::import_step(text)?;
         let mut doc = Self::new();
         for (name, body) in imported.bodies {
             let id = doc.next_id;
@@ -863,6 +863,7 @@ impl Document {
         }
         doc.structure_changed();
         doc.remember_part_numbers();
+        imported.omitted.extend(imported.notes);
         Ok((doc, imported.omitted))
     }
 

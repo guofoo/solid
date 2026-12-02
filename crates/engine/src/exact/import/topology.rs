@@ -48,6 +48,7 @@ impl ShellReader<'_, '_> {
             .g
             .edge_curve(
                 k,
+                id,
                 a.at(3)?.id()?,
                 self.d.vertices[start as usize].point,
                 self.d.vertices[end as usize].point,

@@ -40,6 +40,7 @@ pub struct Geometry<'a> {
     pub mm: f64,
     pub angle: f64,
     pub tol: f64,
+    pub unverified_trims: std::cell::RefCell<Vec<(Id, Id, Id)>>,
 }
 fn ints(v: &Value) -> R<Vec<usize>> {
     v.nums()?
@@ -241,6 +242,7 @@ impl Geometry<'_> {
     pub fn edge_curve(
         &self,
         k: &Kernel,
+        edge: Id,
         mut id: Id,
         a: Vec3,
         b: Vec3,
@@ -386,8 +388,11 @@ impl Geometry<'_> {
         }
         trims.sort_by_key(|(_, preferred)| !*preferred);
         for (trim,preferred) in trims {
-            super::pcurve::check(k, self, trim, &curve, span, same, preferred)
+            let implicit = super::pcurve::check(k, self, trim, &curve, span, same, preferred)
                 .map_err(|e| format!("{}{}pcurve #{trim}: {e}", if seam {"seam "}else{""}, if preferred {"preferred "} else {""}))?;
+            if let Some(surface) = implicit {
+                self.unverified_trims.borrow_mut().push((edge, trim, surface));
+            }
         }
         Ok((curve, span))
     }
