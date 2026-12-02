@@ -100,6 +100,10 @@ fn a_removed_edge_is_named_in_the_failure_and_a_curved_edge_cannot_direct_a_row(
     let error = engine.build(&doc.solid_of(row).unwrap()).unwrap_err();
     assert!(error.message.contains(&edge.description) && error.message.contains("is gone"), "{error}");
 
+    let history = doc.build_history(row, &mut engine, &|| false).unwrap();
+    assert_eq!(history.omitted, [row].into());
+    assert_eq!(history.rows[&row].mesh.as_ref().unwrap().volume, 24000.);
+
     let cylinder = doc.add(ShapeKind::Cylinder);
     let mesh = engine.build(&doc.tagged_solid_of(cylinder).unwrap()).unwrap();
     let edge = name(&mesh, [15., 20., 0.]);

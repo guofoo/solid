@@ -183,6 +183,8 @@ impl Document {
                             | Kind::Chamfer { .. }
                             | Kind::Shell { .. }
                             | Kind::Hole { .. }
+                            | Kind::Pattern { .. }
+                            | Kind::Mirror { keep: true, .. }
                     ) || repeat
                         || bad_tool.is_some()
                         || matches!(item.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind);
