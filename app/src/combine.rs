@@ -917,3 +917,23 @@ fn delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_bod
     s.delete_selection();
     assert_eq!(s.doc.roots()[0].id,b);
 }
+
+#[cfg(test)]
+#[test]
+fn whole_part_history_from_a_nested_row_gives_the_root_and_count_in_both_directions() {
+    let mut s = State::default();
+    let base = s.doc.add(solid_model::ShapeKind::Box);
+    let fillet = s.doc.fillet(base, 1., vec![]).unwrap();
+    let hole = s.doc.hole(fillet, 3., None, solid_engine::FacePick {
+        point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
+    s.doc.rename(hole, "Housing");
+    s.selection = vec![fillet];
+    s.doc.remember_selection(&s.selection);
+    s.delete_whole_parts();
+    s.doc.remember_selection(&s.selection);
+    let what = Some("deletion of the part Housing (3 items)");
+    assert_eq!(s.doc.undo_description().as_deref(), what);
+    s.doc.undo();
+    assert_eq!(s.doc.history_selection(), [fillet]);
+    assert_eq!(s.doc.redo_description().as_deref(), what);
+}
