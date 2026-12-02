@@ -225,7 +225,7 @@ mod tests {
                 std::thread::yield_now();
             }
             // This Cx has no OS event loop. Deliver the reply to the real callback.
-            assert!(matches!(&app.s.asked,Some(Asked::Export(file)) if file.bodies==2));
+            assert!(matches!(&app.s.asked,Some(Asked::Export(_, file)) if file.bodies==2));
             assert_eq!(
                 app.ui.label(&cx, ids!(status)).text(),
                 "Choose where to export the STEP"

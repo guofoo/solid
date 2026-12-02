@@ -411,7 +411,7 @@ enum Asked {
     Open(u64),
     OpenSelected(PathBuf),
     Save,
-    Export(export::EncodedExport),
+    Export(u64, export::EncodedExport),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -561,6 +561,7 @@ struct State {
     props_item: Option<ItemId>,
     asked: Option<Asked>,
     file: Option<PendingFile>,
+    export_destination: Option<(PathBuf, export::Format)>,
     preparing_stl: Option<export::PendingExport>,
     /// A command that would throw away unsaved changes was clicked once; again does it.
     confirm_discard: Option<Discard>,
@@ -680,6 +681,8 @@ impl State {
         self.shown_hole_face = None;
         self.failures.clear();
         self.preparing_stl = None;
+        self.export_destination = None;
+        self.asked = None;
         self.root_builds.clear();
         self.nested_builds.clear();
     }
@@ -894,6 +897,7 @@ impl Default for State {
             props_item: None,
             asked: None,
             file: None,
+            export_destination: None,
             preparing_stl: None,
             confirm_discard: None,
         }
@@ -2088,6 +2092,7 @@ impl App {
     fn ask_open(&mut self, cx: &mut Cx) {
         self.status(cx, "Choose a document to open");
         self.s.preparing_stl = None;
+        self.s.export_destination = None;
         self.s.asked = Some(Asked::Open(self.s.doc.revision()));
         cx.open_select_file_dialog(
             FileDialog::new().set_title("Open a Solid document".into()).add_filter("Solid document".into(), vec!["solid".into()]),
@@ -2097,6 +2102,7 @@ impl App {
     fn ask_save(&mut self, cx: &mut Cx) {
         self.status(cx, "Choose where to save the document");
         self.s.preparing_stl = None;
+        self.s.export_destination = None;
         self.s.asked = Some(Asked::Save);
         let name = self
             .s
@@ -2114,6 +2120,7 @@ impl App {
     }
 
     fn ask_export(&mut self, cx: &mut Cx, format: export::Format) {
+        if self.s.export_destination.is_some() { return; }
         match self.s.prepare_export(format) {
             Ok(()) => self.status(cx, &format!("Preparing {}",format.label())),
             Err(error) => self.status(cx, &error),
@@ -2121,12 +2128,24 @@ impl App {
     }
 
     fn show_export_dialog_when_ready(&mut self, cx: &mut Cx) {
+        if let Some((_, format)) = self.s.export_destination.as_ref() {
+            if let Err(error) = self.s.prepare_export(*format) {
+                self.s.export_destination = None;
+                self.status(cx, &error);
+                return;
+            }
+        }
         let Some(result) = self.s.prepared_stl() else { return };
+        let destination = self.s.export_destination.take();
         match result {
             Ok(stl) => {
+                if let Some((path, _)) = destination {
+                    self.export_to(cx, path, stl);
+                    return;
+                }
                 let format = stl.format;
                 let label = format.label();
-                self.s.asked = Some(Asked::Export(stl));
+                self.s.asked = Some(Asked::Export(self.s.doc.revision(), stl));
                 self.status(cx, &format!("Choose where to export the {label}"));
                 cx.open_save_file_dialog(FileDialog::new()
                     .set_title(format!("Export {label}"))
@@ -2980,7 +2999,7 @@ impl MatchEvent for App {
             };
             if !matches!((answer, &self.s.asked),
                 (FileDialogAction::FileSelected { .. } | FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) |
-                (FileDialogAction::SaveFileSelected { .. } | FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save | Asked::Export(_)))) {
+                (FileDialogAction::SaveFileSelected { .. } | FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save | Asked::Export(..)))) {
                 continue;
             }
             if self.s.begin_interaction(Interaction::Command) { self.sync_section(cx); }
@@ -3002,8 +3021,18 @@ impl MatchEvent for App {
                 }
                 (FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) => self.status(cx, "Open cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => self.status(cx, "Save cancelled"),
-                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(file))) => self.status(cx, &format!("{} export cancelled",file.format.label())),
-                (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(stl))) => self.export_to(cx, path.clone(), stl),
+                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(_, file))) => self.status(cx, &format!("{} export cancelled",file.format.label())),
+                (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(revision, stl))) => {
+                    if let Some(reason) = self.s.export_view_refusal() {
+                        self.status(cx, reason);
+                    } else if revision == self.s.doc.revision() {
+                        self.export_to(cx, path.clone(), stl);
+                    } else {
+                        self.s.export_destination = Some((path.clone(), stl.format));
+                        self.status(cx, &format!("Preparing {}", stl.format.label()));
+                        self.show_export_dialog_when_ready(cx);
+                    }
+                }
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => {
                     if self.commit_reply_field(cx) != Some(false) {
                         let (destination, mode) = dialog_destination(path.clone(), "solid");
@@ -3609,7 +3638,7 @@ mod tests {
             assert!(std::time::Instant::now() < limit);
             std::thread::yield_now();
         };
-        app.s.asked = Some(Asked::Export(stl));
+        app.s.asked = Some(Asked::Export(app.s.doc.revision(), stl));
         app.handle_actions(&mut cx, &[Box::new(FileDialogAction::SaveFileSelected {
             id: id!(dialog), path: path.clone(),
         })]);

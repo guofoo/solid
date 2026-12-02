@@ -1,6 +1,8 @@
 //! STL uses visible root meshes. STEP builds their exact recipes. Both publish through Save.
 
 mod step;
+#[cfg(test)]
+mod revision_tests;
 
 use super::State;
 use step::encode_step;
@@ -161,7 +163,7 @@ fn protected_document(format: Format) -> String {
 }
 
 impl State {
-    fn export_view_refusal(&self) -> Option<&'static str> {
+    pub(super) fn export_view_refusal(&self) -> Option<&'static str> {
         if self.rollback.is_some() { return Some(ROLL_FORWARD); }
         let repair = self.repair_view?;
         let mut visible = self.doc.roots().into_iter().filter(|r| r.visible && r.is_body());
@@ -179,6 +181,14 @@ impl State {
         if let Some(pending) = &self.preparing_stl {
             if pending.format != format { return Err(format!("Preparing {}",pending.format.label())); }
         } else {
+            // A feature can commit while the picker is open, ahead of its first display mesh.
+            // The build worker signals the window again when that mesh (or its failure) arrives.
+            if format == Format::Stl && self.export_destination.is_some()
+                && self.doc.roots().into_iter().any(|root| root.visible && root.is_body()
+                    && !self.bodies.get(&root.id).is_some_and(|body| body.current)
+                    && self.failure_text(root.id).is_none()) {
+                return Ok(());
+            }
             let receive = match format {
                 Format::Stl => self.export_snapshot()?.encode_in_background()?,
                 Format::Step => self.prepare_step()?,
