@@ -33,7 +33,8 @@ impl Document {
         let frame = self.sketch_frame(id).ok_or("Choose a path sketch.")?;
         self.sketch(id).unwrap().single_path(&self.item(id).unwrap().name, frame)
     }
-    fn check_sketch_inputs(&self, ids: &[ItemId]) -> Result<(), String> {
+    /// Validate distinct, unused sketch inputs before a command prepares its geometry.
+    pub fn check_sketch_inputs(&self, ids: &[ItemId]) -> Result<(), String> {
         self.check_feature_inputs(ids)?;
         let mut roots: HashSet<_> = self
             .roots()

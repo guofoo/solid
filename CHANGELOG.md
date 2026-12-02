@@ -2,6 +2,10 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- Loft and Sweep ask for unused sketches when a reference plane is selected. The selection and unsaved edits are kept.
+
 ## v0.22 “Sketch on the part” (2026-12-02)
 
 - In **Edit Sketch** on a flat face, click a support edge and press **Convert**. Shift-click

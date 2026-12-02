@@ -3,7 +3,6 @@ use super::*;
 use solid_engine::{Built, Job, Solid};
 use solid_model::Kind;
 use solid_viewport::math::{cross, dot, sub};
-use std::collections::HashSet;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Sections {
@@ -93,17 +92,7 @@ impl State {
             Sections::Loft if self.selection.len() < 2 => return Err("Loft needs two or more sketches: Shift-click them in the list".into()),
             _ => {}
         }
-        self.doc.check_feature_inputs(&self.selection)?;
-        let mut roots: HashSet<_> = self
-            .doc
-            .roots()
-            .into_iter()
-            .filter(|i| !i.is_body())
-            .map(|i| i.id)
-            .collect();
-        if !self.selection.iter().all(|id| roots.remove(id)) {
-            return Err("Choose different sketches that are not yet used by a feature.".into());
-        }
+        self.doc.check_sketch_inputs(&self.selection)?;
         let candidates = match command {
             Sections::Sweep => {
                 let (a, b) = (self.selection[0], self.selection[1]);
