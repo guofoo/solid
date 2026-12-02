@@ -6,48 +6,61 @@ use std::sync::{Arc, OnceLock};
 pub(crate) const TIMEOUT: &str = "the exact build timed out";
 pub(crate) const FORCED: &str = "mesh-only mode is selected";
 
-pub(crate) fn unsupported(reason: impl std::fmt::Display) -> BuildError {
-    BuildError::new(format!("approximate: {reason}"))
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Approximation {
+    General,
+    TriangleBudget,
+    Triangles,
+    Volume,
+    Finish,
+    Shell,
+    TimedOut,
+    MeshOnly,
+    Panicked,
+    Explained(Arc<str>),
 }
 
-pub(crate) fn checked_error(error: &BuildError) -> Arc<str> {
-    let message = error.message.as_str();
-    if let Some(plain) = message.strip_prefix("approximate: ") {
-        return plain.into();
-    }
-    if let Some(reason) = message.strip_prefix("shell: ") {
-        if let Some((wall, _)) = reason.strip_prefix("a wall of ").and_then(|s| s.split_once(" could not be made in this part (the kernel's inward offset failed:")) {
-            return format!("the exact kernel could not offset the shell walls inward by {wall}").into();
+impl Approximation {
+    pub(crate) fn reason(&self) -> &str {
+        match self {
+            Self::General => "the exact kernel could not verify this shape",
+            Self::TriangleBudget => "the exact surface needs too many triangles",
+            Self::Triangles => "the exact surface failed its triangle check",
+            Self::Volume => "the exact volume could not be verified",
+            Self::Finish => "the exact finish could not be verified. Try a smaller size",
+            Self::Shell => "the exact shell could not be verified. Try a thinner wall",
+            Self::TimedOut => TIMEOUT,
+            Self::MeshOnly => FORCED,
+            Self::Panicked => "an internal error stopped the exact build",
+            Self::Explained(reason) => reason,
         }
-        if reason.starts_with("a wall of ") && !reason.contains("the kernel's shell could not be measured:") {
-            return reason.into();
-        }
     }
-    let text = message.to_ascii_lowercase();
-    if text.contains("triangle budget") {
-        "the exact surface needs too many triangles"
-    } else if text.contains("finish") || text.contains("fillet") || text.contains("chamfer") {
-        "the exact finish could not be verified. Try a smaller size"
-    } else if text.contains("tessell") || text.contains("triangles") || text.contains("facet") {
-        "the exact surface failed its triangle check"
-    } else if text.contains("volume") || text.contains("mass properties") {
-        "the exact volume could not be verified"
-    } else if text.contains("shell") || text.contains("offset") {
-        "the exact shell could not be verified. Try a thinner wall"
-    } else {
-        "the exact kernel could not verify this shape"
+}
+
+pub(crate) fn unsupported(reason: impl std::fmt::Display) -> BuildError {
+    let reason: Arc<str> = reason.to_string().into();
+    BuildError::refused(format!("approximate: {reason}"), Approximation::Explained(reason))
+}
+
+pub(crate) fn checked_error(error: &BuildError) -> Approximation {
+    match &error.kind {
+        crate::BuildErrorKind::Refused(reason) => reason.clone(),
+        _ => Approximation::General,
     }
-    .into()
 }
 
 impl Mesh {
     /// Plain words for the properties panel. A pending preview may have no reason yet.
     pub fn approximation_reason(&self) -> Option<&str> {
-        self.approximation.get().map(Arc::as_ref)
+        self.approximation.get().map(Approximation::reason)
+    }
+
+    pub(crate) fn exact_build_timed_out(&self) -> bool {
+        matches!(self.approximation.get(), Some(Approximation::TimedOut))
     }
 }
 
-pub(crate) fn settled(mesh: Arc<Mesh>, reason: Arc<str>) -> Arc<Mesh> {
+pub(crate) fn settled(mesh: Arc<Mesh>, reason: Approximation) -> Arc<Mesh> {
     if mesh.approximation.get_or_init(|| reason.clone()) == &reason {
         return mesh;
     }
@@ -62,6 +75,12 @@ pub(crate) fn settled(mesh: Arc<Mesh>, reason: Arc<str>) -> Arc<Mesh> {
 mod tests {
     use super::*;
     use crate::{Engine, MeshEngine, Solid};
+
+    #[test]
+    fn an_unclassified_backend_error_does_not_take_its_kind_from_its_words() {
+        let error = BuildError::new("A feature named fillet volume triangle budget failed.");
+        assert_eq!(checked_error(&error).reason(), "the exact kernel could not verify this shape");
+    }
 
     #[test]
     fn a_ball_that_exceeds_the_triangle_budget_explains_its_approximation() {
@@ -80,8 +99,8 @@ mod tests {
         let mesh = MeshEngine::mesh_only()
             .build(&Solid::Box { size: [2.; 3] })
             .unwrap();
-        let first = settled(mesh, "the exact surface failed its triangle check".into());
-        let retry = settled(first.clone(), TIMEOUT.into());
+        let first = settled(mesh, Approximation::Triangles);
+        let retry = settled(first.clone(), Approximation::TimedOut);
         assert_eq!(
             first.approximation_reason(),
             Some("the exact surface failed its triangle check")

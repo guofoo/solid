@@ -1271,7 +1271,7 @@ fn a_refused_extrude_cut_keeps_both_picks_and_the_document() {
         revision, profile: id, stock: body, mode: CombineMode::Cut,
         rollback: None, omitted: Default::default(), prepared: std::sync::mpsc::sync_channel(1).1,
     });
-    let result = Err(solid_engine::BuildError { message: "Invalid cut".into() });
+    let result = Err(solid_engine::BuildError::new("Invalid cut"));
     let message = s.finish_extrusion(solid_engine::Built { revision, bodies: vec![(0, result)] }).unwrap();
     assert!(message.contains("Invalid cut"));
     assert_eq!(s.selection, [body, id]);

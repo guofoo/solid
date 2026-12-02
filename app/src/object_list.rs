@@ -4,6 +4,7 @@
 //! holds no document state of its own.
 
 use makepad_widgets::*;
+use std::collections::HashMap;
 
 script_mod! {
     use mod.prelude.widgets.*
@@ -75,6 +76,10 @@ pub struct ObjectList {
     #[rust]
     rows: Vec<ObjectRow>,
     #[rust]
+    row_indices: HashMap<(u64, bool), usize>,
+    #[rust]
+    selected: Vec<(u64, bool)>,
+    #[rust]
     deepest: usize,
     #[rust]
     double_pressed: Option<u64>,
@@ -141,10 +146,25 @@ impl ObjectListRef {
         if let Some(mut inner) = self.borrow_mut() {
             if inner.rows != rows {
                 inner.deepest = rows.iter().map(|r| r.depth).max().unwrap_or(0);
+                inner.row_indices = rows.iter().enumerate().map(|(i, row)| ((row.id, row.heading), i)).collect();
+                inner.selected = rows.iter().filter(|row| row.selected).map(|row| (row.id, row.heading)).collect();
                 inner.rows = rows;
                 inner.view.redraw(cx);
             }
         }
+    }
+
+    pub fn set_selection(&self, cx: &mut Cx, ids: &[(u64, bool)]) {
+        let Some(mut inner) = self.borrow_mut() else { return };
+        if inner.selected == ids { return; }
+        for id in std::mem::take(&mut inner.selected) {
+            if let Some(&i) = inner.row_indices.get(&id) { inner.rows[i].selected = false; }
+        }
+        for id in ids {
+            if let Some(&i) = inner.row_indices.get(id) { inner.rows[i].selected = true; }
+        }
+        inner.selected.extend_from_slice(ids);
+        inner.view.redraw(cx);
     }
 
     pub fn name_double_clicked(&self, id: u64) -> bool {

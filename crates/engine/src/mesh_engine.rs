@@ -1,7 +1,7 @@
 //! The triangle-mesh backend: a [`Solid`] becomes nodes of a `makepad-csg-graph` graph, the
 //! graph's evaluator builds (and caches) the triangles, and `display` turns them into a [`Mesh`].
 
-use crate::approximation::{self, settled};
+use crate::approximation::{self, settled, Approximation};
 use crate::display::display_mesh_with_box;
 use crate::{BoolMode, BuildError, Engine, Mesh, Plane3, Solid, P3};
 use makepad_csg_graph as csg;
@@ -55,12 +55,12 @@ pub struct MeshEngine {
 
 enum Refinement {
     Ready(Arc<Mesh>),
-    Unsupported(Option<Arc<str>>),
+    Unsupported(Option<Approximation>),
     TimedOut,
 }
 
 pub(crate) fn timeout_error() -> BuildError {
-    BuildError::new("Exact geometry timed out. Try the build again.")
+    BuildError::refused("Exact geometry timed out. Try the build again.", Approximation::TimedOut)
 }
 
 impl MeshEngine {
@@ -111,13 +111,13 @@ impl MeshEngine {
             }
             let triangles = self.evaluator.mesh(&graph, root, Some(stop)).map_err(|e| build_error(&graph, e))?;
             if stop() {
-                return Err(BuildError::new("Build cancelled."));
+                return Err(BuildError::cancelled());
             }
             let native_box = crate::topology::rounded_box_node(&graph, root)
                 .map(|id| self.evaluator.mesh(&graph, id, Some(stop)))
                 .transpose()
                 .map_err(|e| build_error(&graph, e))?;
-            if stop() { return Err(BuildError::new("Build cancelled.")); }
+            if stop() { return Err(BuildError::cancelled()); }
             let mut mesh = display_mesh_with_box(&triangles, native_box.as_deref())?;
             mesh.hole_row = row;
             if let (Some((mode, _)), Some((base, tools))) = (solid.combination(), picks.combination) {
@@ -193,12 +193,12 @@ impl MeshEngine {
         let result = match resolve.and_then(|()| exact(&prepared, crate::bindings::ResolveInput::Exact)) {
             Ok(Some(mesh)) => mesh,
             Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error() } else { e })?,
-            Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, approximation::TIMEOUT.into())).ok_or_else(timeout_error),
+            Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, Approximation::TimedOut)).ok_or_else(timeout_error),
             Err(e) => return Err(e),
         };
         let mut mesh = (*result).clone();
         if !mesh.exact {
-            if timed_out { reason = Some(approximation::TIMEOUT.into()); }
+            if timed_out { reason = Some(Approximation::TimedOut); }
             if let Some(why) = reason { mesh.approximation = std::sync::OnceLock::from(why); }
         }
         if let Some(entry) = bindings.repaired_hole_entry { mesh.repaired_hole_entry = Some(entry); }
@@ -228,7 +228,7 @@ impl MeshEngine {
             Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
             Refinement::Unsupported(Some(reason)) => preview.map(|m| settled(m, reason)),
             Refinement::Unsupported(None) => preview,
-            Refinement::TimedOut => preview.map(|m| settled(m, approximation::TIMEOUT.into())).map_err(|_| timeout_error()),
+            Refinement::TimedOut => preview.map(|m| settled(m, Approximation::TimedOut)).map_err(|_| timeout_error()),
         }
     }
 
@@ -306,8 +306,8 @@ impl Engine for MeshEngine {
             Ok(mesh) => {
                 let mesh = match refinement {
                     Refinement::Unsupported(Some(reason)) => settled(mesh, reason),
-                    Refinement::TimedOut => settled(mesh, approximation::TIMEOUT.into()),
-                    _ if !crate::exact::enabled() => settled(mesh, approximation::FORCED.into()),
+                    Refinement::TimedOut => settled(mesh, Approximation::TimedOut),
+                    _ if !crate::exact::enabled() => settled(mesh, Approximation::MeshOnly),
                     _ => mesh,
                 };
                 trace(&mesh, started);
@@ -337,12 +337,12 @@ fn attempt_exact(build: impl FnOnce() -> Result<Arc<Mesh>, BuildError>, stop: &d
 {
     match guarded(build) {
         Ok(mesh) => Ok(Refinement::Ready(mesh)),
-        Err(Failed::Error(e)) if e.message == "Build cancelled." || e.message == "cancelled" => Err(BuildError::new("Build cancelled.")),
+        Err(Failed::Error(e)) if matches!(e.kind, crate::BuildErrorKind::Cancelled) => Err(BuildError::cancelled()),
         Err(failure) => {
             check_cancelled(stop)?;
             let (e, reason) = match failure {
                 Failed::Error(e) => { let why = approximation::checked_error(&e); (e, why) }
-                Failed::Panic(e) => (e, Arc::from("an internal error stopped the exact build")),
+                Failed::Panic(e) => (e, Approximation::Panicked),
             };
             if std::env::var_os("SOLID_ENGINE_TRACE").is_some() {
                 eprintln!("[solid-engine] mesh fallback: {e}");
@@ -373,7 +373,7 @@ fn build_error(graph: &csg::Graph, failure: csg::Failure) -> BuildError {
         }
     }
     if failure.message == "cancelled" {
-        return BuildError::new("Build cancelled.");
+        return BuildError::cancelled();
     }
     match &graph.node(failure.node).op {
         csg::Op::Shell { thickness, .. } => {
@@ -427,7 +427,7 @@ pub(super) fn push(graph: &mut csg::Graph, op: csg::Op) -> Result<csg::NodeId, B
 }
 
 pub(crate) fn check_cancelled(stop: &dyn Fn() -> bool) -> Result<(), BuildError> {
-    if stop() { Err(BuildError::new("Build cancelled.")) } else { Ok(()) }
+    if stop() { Err(BuildError::cancelled()) } else { Ok(()) }
 }
 
 /// Adds `solid` to `graph`, inputs first, and returns its node. Refuses input that cannot be a solid.
@@ -438,7 +438,7 @@ fn lower(
     stop: &dyn Fn() -> bool,
     picks: &mut BuildPicks,
 ) -> Result<csg::NodeId, BuildError> {
-    if stop() { return Err(BuildError::new("Build cancelled.")); }
+    if stop() { return Err(BuildError::cancelled()); }
     let op = match solid {
         Solid::Imported(source) => csg::Op::Mesh { mesh:source.preview.clone() },
         Solid::DeferredRepeat { .. } => return Err(BuildError::new("The pattern needs its named edge on an exact input.")),
@@ -646,7 +646,7 @@ fn lower(
             let source = lower(graph, solid, engine, stop, picks)?;
             let mut copies = Vec::new();
             for i in 1..*count {
-                if stop() { return Err(BuildError::new("Build cancelled.")); }
+                if stop() { return Err(BuildError::cancelled()); }
                 let (at, rotate) = step.placement(i);
                 copies.push(push(graph, csg::Op::Transform { source, at, rotate, scale: [1.; 3] })?);
             }
@@ -727,7 +727,7 @@ mod tests {
     #[test]
     fn an_exact_panic_hands_the_whole_recipe_back_for_mesh_evaluation() {
         let result = attempt_exact(|| panic!("injected kernel panic"), &|| false).unwrap();
-        assert!(matches!(result, Refinement::Unsupported(Some(why)) if why.contains("internal error")));
+        assert!(matches!(result, Refinement::Unsupported(Some(why)) if why.reason().contains("internal error")));
     }
 
     #[test]

@@ -225,8 +225,7 @@ impl App {
         let s = &self.s;
         self.committed_sketches = s
             .doc
-            .items()
-            .iter()
+            .sketches()
             .filter(|item| !s.editor.as_ref().is_some_and(|e| e.id == item.id))
             .filter_map(|item| {
                 let look = s.sketch_look(item.id)?;

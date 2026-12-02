@@ -692,7 +692,7 @@ fn a_2000_link_mixed_history_opens_builds_on_the_worker_and_saves() {
     std::fs::write(&path, file + &end).unwrap();
     let mut opened = Document::open(&path).unwrap();
     let (done, wait) = std::sync::mpsc::channel();
-    let worker = Worker::new(Box::new(MeshEngine::new()), Box::new(move || done.send(()).unwrap()));
+    let worker = Worker::new(Box::new(MeshEngine::new()), Box::new(move || done.send(()).unwrap())).unwrap();
     worker.submit(Job { revision: opened.revision(), bodies: vec![(root, opened.solid_of(root).unwrap())] });
     wait.recv_timeout(std::time::Duration::from_secs(20)).unwrap();
     let built = worker.poll().unwrap().bodies.pop().unwrap().1.unwrap();

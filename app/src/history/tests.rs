@@ -456,8 +456,7 @@ fn an_open_base_keeps_the_last_picture_and_leaves_successors_waiting_in_either_h
         s.accept_body(id, engine.build(&job.bodies[0].1));
         let result = s.doc.build_history(id, &mut engine, &|| false).unwrap();
         assert!(result.rows[&base]
-            .reason
-            .as_ref()
+            .reason()
             .unwrap()
             .contains("no closed outline"));
         assert_eq!(result.rows[&hole].waiting_for, Some(base));
@@ -542,8 +541,8 @@ fn check_command_before_failed_hole(command: Command, click_face: bool) {
         std::thread::yield_now();
     }
     let status = app.ui.label(&cx, ids!(status)).text();
-    assert!(app.s.history.row(bore).unwrap().reason.is_some());
-    assert!(app.s.history.row(last).unwrap().reason.is_none());
+    assert!(app.s.history.row(bore).unwrap().reason().is_some());
+    assert!(app.s.history.row(last).unwrap().reason().is_none());
     assert!(
         status.starts_with(receipt)
             && status.contains("Hole 1 lost its face and failed")

@@ -192,13 +192,17 @@ own shared lock. Save keeps the path reservation across atomic replacement.
 
 ## Threads
 
-- Bodies are built on workers, never on the UI thread; the viewport shows the last good
-  result until the new one arrives.
-- Two things still run on the UI thread and grow with the document: solving a sketch, and
-  preparing every part's recipe on any change, a change of selection included (36 ms among
-  4,000 boxes). Both are known problems from the audit of 2026-12-02.
-- A newer edit cancels a display build that is still running, at its next checkpoint. A
-  command's own build that has been superseded can run to its end; its result is not used.
+- Bodies are built on workers, and the viewport shows the last good result until the new
+  one arrives. A row or tool change refreshes selection and properties. Inspecting an
+  uncached input, repairing a feature or rolling back can request geometry.
+- Solving sketches and planning the document's recipes after an edit still run on the
+  UI thread. Ordinary selection leaves those recipes alone.
+- A newer edit or an invalidated command cancels the superseded build at its next
+  checkpoint. The section worker keeps one waiting offset and the newest waiting
+  replacement per body. Replacement can reuse packed mesh buffers when picks,
+  measurement, placement or section change. The last cut stays visible between replies.
+- Worker startup failures and disconnected geometry jobs reach the status bar. Build
+  state and qualified failures travel as data to the panel and STEP export.
 
 ## Viewport
 

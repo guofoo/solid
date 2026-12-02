@@ -105,7 +105,7 @@ impl Round {
             _ => unreachable!(),
         };
         if 2 * u64::from(segments) * u64::from(rings) > 250_000 {
-            return Err(BuildError::new("The exact surface exceeds the display triangle budget."));
+            return Err(BuildError::refused("The exact surface exceeds the display triangle budget.", crate::approximation::Approximation::TriangleBudget));
         }
         let mut mesh = match self.op {
             BrepOp::Sphere { radius } => shape::sphere(radius, segments, rings),

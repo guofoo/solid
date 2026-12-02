@@ -245,12 +245,43 @@ fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
     }
 }
 
+#[derive(Default)]
+struct ItemIndex {
+    locations: HashMap<ItemId, usize>,
+    parents: HashMap<ItemId, ItemId>,
+    sketches: Vec<ItemId>,
+    has_planes: bool,
+}
+
+impl ItemIndex {
+    fn new(items: &[Item]) -> Self {
+        let mut index = Self::default();
+        for (slot, item) in items.iter().enumerate() { index.insert(slot, item); }
+        index
+    }
+
+    fn insert(&mut self, slot: usize, item: &Item) {
+        self.locations.insert(item.id, slot);
+        for &child in item.input_ids() {
+            // A model transaction may briefly have two owners before it replaces a stock slot.
+            self.parents.entry(child).or_insert(item.id);
+        }
+        match item.kind {
+            Kind::Sketch(_) => self.sketches.push(item.id),
+            Kind::Plane(_) => self.has_planes = true,
+            _ => {}
+        }
+    }
+}
+
 /// An ordered list of items with undo and redo. Every change goes through a method.
 pub struct Document {
     // Only set on the isolated document used by wrap_body.
     insertion_body: Option<ItemId>,
     pub(crate) part_numbers: HashMap<ItemId,u64>,
+    part_labels: std::sync::OnceLock<Vec<(ItemId, String)>>,
     pub(crate) items: Vec<Item>,
+    index: ItemIndex,
     next_id: ItemId,
     pub(crate) next_outline_id: OutlineId,
     pub(crate) sketch_ids: HashMap<ItemId, SketchIds>,
@@ -291,6 +322,8 @@ impl Document {
         let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
+            index: ItemIndex::new(&items),
+            part_labels: Default::default(),
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
             selection: RowSelection::default(), awaiting_selection: false,
             open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
@@ -326,14 +359,19 @@ impl Document {
 
     /// Items that no feature uses, in document order.
     pub fn roots(&self) -> Vec<&Item> {
-        let inputs: HashSet<_> = self.items.iter().flat_map(Item::input_ids).copied().collect();
-        self.items.iter().filter(|item| !inputs.contains(&item.id)).collect()
+        self.items.iter().filter(|item| self.parent_of(item.id).is_none()).collect()
     }
 
     /// The feature that directly uses this input, if any.
     pub fn parent_of(&self, id: ItemId) -> Option<ItemId> {
-        self.items.iter().find(|item| item.input_ids().any(|&child| child == id)).map(|item| item.id)
+        self.index.parents.get(&id).copied()
     }
+
+    pub fn sketches(&self) -> impl Iterator<Item = &Item> {
+        self.index.sketches.iter().map(|id| &self.items[self.index.locations[id]])
+    }
+
+    pub fn has_planes(&self) -> bool { self.index.has_planes }
 
     /// The direct inputs of a feature, base first for a combination.
     pub fn inputs_of(&self, id: ItemId) -> Vec<&Item> {
@@ -623,7 +661,7 @@ impl Document {
 
     /// The item with this id, if the document has it.
     pub fn item(&self, id: ItemId) -> Option<&Item> {
-        self.items.iter().find(|item| item.id == id)
+        self.index.locations.get(&id).map(|&slot| &self.items[slot])
     }
 
     /// Increases on every change, including undo and redo. No two documents in one run of the
@@ -673,8 +711,8 @@ impl Document {
                 visible: true, suppressed: false, pick_names: vec![], part_name: None, plane_link: None,
             });
         }
+        doc.structure_changed();
         doc.remember_part_numbers();
-        doc.changed();
         Ok((doc, imported.omitted))
     }
 
@@ -687,6 +725,7 @@ impl Document {
         let new_stock = item.is_body() && !item.input_ids().next().and_then(|id|self.item(*id)).is_some_and(Item::is_body);
         self.record();
         self.next_id = id.saturating_add(1);
+        self.index.insert(self.items.len(), &item);
         self.items.push(item);
         if new_stock && self.insertion_body.is_none() { self.remember_part_numbers(); }
         self.changed();
@@ -735,7 +774,7 @@ impl Document {
             }
             true
         });
-        self.changed();
+        self.structure_changed();
         ids.iter().copied().filter(|id| removed.remove(id)).collect()
     }
 
@@ -779,8 +818,8 @@ impl Document {
                 }
             }
             self.items.extend(copies);
+            self.structure_changed();
             self.remember_part_numbers();
-            self.changed();
         }
         new_roots
     }
@@ -989,7 +1028,7 @@ impl Document {
         if step.before != step.after { self.selection.clone_from(&step.before); }
         self.awaiting_selection = false;
         self.redo.push(step);
-        self.changed();
+        self.structure_changed();
         true
     }
 
@@ -1001,7 +1040,7 @@ impl Document {
         if step.before != step.after { self.selection.clone_from(&step.after); }
         self.awaiting_selection = false;
         self.undo.push_back(step);
-        self.changed();
+        self.structure_changed();
         true
     }
 
@@ -1052,15 +1091,22 @@ impl Document {
 
     /// Edits the item `id` and records the step, unless the edit leaves it as it was.
     fn change(&mut self, id: ItemId, edit: impl FnOnce(&mut Item)) -> bool {
-        let Some(index) = self.items.iter().position(|item| item.id == id) else { return false };
+        let Some(&index) = self.index.locations.get(&id) else { return false };
         let mut item = self.items[index].clone();
         edit(&mut item);
         if item != self.items[index] {
             self.record();
+            let old = &self.items[index];
+            let structural = std::mem::discriminant(&old.kind) != std::mem::discriminant(&item.kind)
+                || !old.input_ids().eq(item.input_ids());
             self.items[index] = item;
-            let since = self.local_edits.filter(|r| r.0 == id).map_or(self.revision, |r| r.1);
-            self.changed();
-            self.local_edits = Some((id, since));
+            if structural {
+                self.structure_changed();
+            } else {
+                let since = self.local_edits.filter(|r| r.0 == id).map_or(self.revision, |r| r.1);
+                self.changed();
+                self.local_edits = Some((id, since));
+            }
             return true;
         }
         false
@@ -1075,8 +1121,16 @@ impl Document {
         }
     }
 
+    fn reindex(&mut self) { self.index = ItemIndex::new(&self.items); }
+
+    fn structure_changed(&mut self) {
+        self.reindex();
+        self.changed();
+    }
+
     /// Call after changing the items.
     fn changed(&mut self) {
+        self.part_labels.take();
         self.revision = next_revision();
         self.local_edits = None;
     }

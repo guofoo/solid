@@ -176,7 +176,7 @@ impl Document {
         if self.items != work.items {
             self.record();
             self.items = work.items;
-            self.changed();
+            self.structure_changed();
         }
         survivors.retain(|&id| self.item(id).is_some());
         survivors.dedup();

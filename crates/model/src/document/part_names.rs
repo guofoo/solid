@@ -12,7 +12,6 @@ fn stock_name(stock: &Item, number: u64) -> String {
 
 impl Document {
     fn part_stocks(&self) -> Vec<(ItemId, &Item)> {
-        let by_id: HashMap<_, _> = self.items.iter().enumerate().map(|(index, i)| (i.id, (index, i))).collect();
         let mut parts: Vec<_> = self
             .roots()
             .into_iter()
@@ -22,7 +21,7 @@ impl Document {
                 while let Some(input) = stock
                     .input_ids()
                     .next()
-                    .and_then(|id| by_id.get(id).map(|(_, item)| *item))
+                    .and_then(|id| self.item(*id))
                     .filter(|i| i.is_body())
                 {
                     stock = input;
@@ -30,7 +29,7 @@ impl Document {
                 (root.id, stock)
             })
             .collect();
-        parts.sort_by_key(|(_, stock)| by_id[&stock.id].0);
+        parts.sort_by_key(|(_, stock)| self.index.locations[&stock.id]);
         parts
     }
 
@@ -63,6 +62,7 @@ impl Document {
     }
 
     pub(crate) fn remember_part_numbers(&mut self) {
+        self.part_labels.take();
         let visible: Vec<_> = self.numbered_stocks().into_iter().map(|(_, s, n)| (s.id, n)).collect();
         for (stock, number) in visible {
             self.part_numbers.entry(stock).or_insert(number);
@@ -88,22 +88,22 @@ impl Document {
         (names, numbers)
     }
 
-    pub fn part_headings(&self) -> Vec<(ItemId, String)> {
-        self.numbered_stocks()
+    pub fn part_headings(&self) -> &[(ItemId, String)] {
+        self.part_labels.get_or_init(|| self.numbered_stocks()
             .into_iter()
             .map(|(root, s, n)| (root, s.part_name.clone().unwrap_or_else(|| stock_name(s, n))))
-            .collect()
+            .collect())
     }
 
     pub fn part_names(&self) -> HashMap<ItemId, String> {
-        self.part_headings().into_iter().collect()
+        self.part_headings().iter().cloned().collect()
     }
 
     pub fn part_name(&self, root: ItemId) -> Option<String> {
         self.part_headings()
             .into_iter()
             .find(|(id, _)| *id == root)
-            .map(|(_, s)| s)
+            .map(|(_, s)| s.clone())
     }
 
     pub fn rename_part(&mut self, root: ItemId, text: &str) -> bool {
