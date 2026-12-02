@@ -63,11 +63,13 @@ impl Sketch {
     /// The pre-Outlines Line and Path tools shared successive endpoints. The Centreline
     /// tool made an isolated line (snapping it added a relation). Recover identifiable
     /// open rails without introducing a cycle or a junction in a stored profile.
-    pub(crate) fn recover_legacy_paths(&mut self, explicit_construction: &BTreeSet<CurveId>) {
-        let paths = self.chains_where(|id| self.is_construction(id) && !explicit_construction.contains(&id)).0;
-        let profile_vertices: BTreeSet<_> = self.curves.iter().filter(|(id, _)| !self.is_construction(*id))
+    pub(crate) fn identifiable_legacy_paths(&self, loose: &BTreeSet<CurveId>) -> BTreeSet<CurveId> {
+        let mut identified = BTreeSet::new();
+        if loose.is_empty() { return identified; }
+        let owned: BTreeSet<_> = self.outlines.iter().flat_map(|(_, edges)| edges).copied().collect();
+        let profile_vertices: BTreeSet<_> = self.curves.iter().filter(|(id, _)| owned.contains(id))
             .filter_map(|(_, curve)| curve.ends()).flat_map(|(a, b)| [a, b]).collect();
-        for path in paths {
+        for path in self.chains_where(|id| loose.contains(&id)).0 {
             if path.closed { continue; }
             if let [(id, _)] = path.edges.as_slice() {
                 if matches!(self.curve(*id), Some(Curve::Line { .. })) { continue; }
@@ -76,8 +78,14 @@ impl Sketch {
                 .is_some_and(|(a, b)| profile_vertices.contains(&a) || profile_vertices.contains(&b))) {
                 continue;
             }
-            for (id, _) in path.edges { self.construction.remove(&id); }
+            identified.extend(path.edges.into_iter().map(|(id, _)| id));
         }
+        identified
+    }
+
+    pub(crate) fn needs_drawing_flags(&self) -> bool {
+        let drawing = self.open_drawing_curves();
+        !self.open_caps.is_empty() || self.identifiable_legacy_paths(&drawing) != drawing
     }
 
     fn loose_chains(&self) -> (Vec<Chain>, bool) {

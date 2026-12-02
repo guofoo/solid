@@ -355,11 +355,9 @@ fn identifiable_v10_open_paths_can_be_completed_but_an_isolated_old_centreline_s
         },
     )
     .unwrap();
-    let old_file = d
-        .to_json()
-        .replace(r#""version": 17"#, r#""version": 10"#)
-        .replace(r#", "construction": true"#, "")
-        .replace(r#", "drawing": true"#, "");
+    let saved = d.to_json();
+    assert!(saved.contains(r#""version": 10"#));
+    let old_file = saved.replace(r#", "construction": true"#, "");
     let mut d = Document::from_json(&old_file).unwrap();
     assert_eq!(sketch(&d, s).outline_marks(), (vec![1, 3], vec![]));
     d.sketch_add_path(

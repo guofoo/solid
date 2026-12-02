@@ -41,7 +41,7 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, versio
         };
         if s.is_construction(*id) {
             out.push_str(r#", "construction": true"#);
-        } else if drawing.contains(id) {
+        } else if version >= 17 && drawing.contains(id) {
             out.push_str(r#", "drawing": true"#);
             if let Some(cap) = s.open_caps.get(id) {
                 let _ = write!(out, r#", "cap": {cap}"#);
@@ -264,7 +264,8 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         }
     }
     if version < 17 {
-        s.recover_legacy_paths(&explicit_construction);
+        let loose = s.construction.difference(&explicit_construction).copied().collect();
+        for curve in s.identifiable_legacy_paths(&loose) { s.construction.remove(&curve); }
         s.keep_legacy_outlines();
     }
     Ok((Kind::Sketch(s), adjusted))

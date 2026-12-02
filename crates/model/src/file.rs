@@ -148,7 +148,7 @@ impl Document {
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
-        let version = if open_section || self.items().iter().filter_map(Item::sketch).any(|s| !s.open_drawing_curves().is_empty()) { 17 }
+        let version = if open_section || self.items().iter().filter_map(Item::sketch).any(|s| s.needs_drawing_flags()) { 17 }
             else if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
             else if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }
             else if needs_twelve { 12 } else if suppressed_combine { 11 } else { 10 };
