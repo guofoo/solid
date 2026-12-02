@@ -1,7 +1,7 @@
 //! Geometry payloads introduced in version 4.
 use super::{number, numbers};
 use crate::{FacePick, Kind};
-use makepad_strict_json::Value;
+use super::Value;
 
 fn pick_text(p: FacePick) -> String {
     format!(r#"{{"point": {:?}, "normal": {:?}}}"#, p.point, p.normal)
@@ -65,7 +65,7 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
             source,
             thickness: size("thickness")?,
             open: match field("open")? {
-                Value::Null => vec![],
+                v if v.is_null() => vec![],
                 Value::Arr(_) if version < super::MULTI_SHELL_SINCE => return Err(format!("needs file version {} for multiple shell openings", super::MULTI_SHELL_SINCE)),
                 Value::Arr(list) if list.len() >= 2 => list.iter().map(pick).collect::<Result<_, _>>()?,
                 Value::Arr(_) => return Err("needs at least two faces in its shell opening list".into()),
@@ -76,7 +76,7 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
             source,
             diameter: size("diameter")?,
             depth: match field("depth")? {
-                Value::Null => None,
+                v if v.is_null() => None,
                 _ => Some(size("depth")?),
             },
             at: pick(field("at")?)?,

@@ -13,6 +13,7 @@ mod history;
 mod dimensions;
 mod disk;
 mod export;
+mod import;
 mod features;
 mod part_sketch;
 mod extrusion_ends;
@@ -105,6 +106,8 @@ script_mod! {
             color_down: #xa9c0dd
         }
     }
+    let FileButton = ToolbarButton{padding: Inset{left: 2 right: 2 top: 2 bottom: 2}}
+    let FileSep = Sep{margin: Inset{left: 1 right: 1}}
     let ModeButton = ToolbarButton{
         animator +: {
             open: {
@@ -138,22 +141,24 @@ script_mod! {
                 body +: {
                     flow: Down
                     Toolbar{
-                        spacing: 1
-                        new_doc := ToolbarButton{text: "New" draw_icon.svg: crate_resource("self:resources/icons/file.new.svg")}
-                        open_doc := ToolbarButton{text: "Open" draw_icon.svg: crate_resource("self:resources/icons/file.open.svg")}
-                        save_doc := ToolbarButton{text: "Save" draw_icon.svg: crate_resource("self:resources/icons/file.save.svg")}
-                        save_as := ToolbarButton{text: "Save As" draw_icon.svg: crate_resource("self:resources/icons/file.save_as.svg")}
-                        export_stl := ToolbarButton{text: "Export STL" draw_icon.svg: crate_resource("self:resources/icons/file.export_stl.svg")}
-                        export_step := ToolbarButton{text: "Export STEP" draw_icon.svg: crate_resource("self:resources/icons/file.export_step.svg")}
-                        Sep{}
+                        spacing: 0
+                        padding: Inset{left: 4 right: 4 top: 2 bottom: 2}
+                        new_doc := FileButton{text: "New" draw_icon.svg: crate_resource("self:resources/icons/file.new.svg")}
+                        open_doc := FileButton{text: "Open" draw_icon.svg: crate_resource("self:resources/icons/file.open.svg")}
+                        import_step := FileButton{text: "Import STEP" draw_icon.svg: crate_resource("self:resources/icons/file.import_step.svg")}
+                        save_doc := FileButton{text: "Save" draw_icon.svg: crate_resource("self:resources/icons/file.save.svg")}
+                        save_as := FileButton{text: "Save As" draw_icon.svg: crate_resource("self:resources/icons/file.save_as.svg")}
+                        export_stl := FileButton{text: "Export STL" draw_icon.svg: crate_resource("self:resources/icons/file.export_stl.svg")}
+                        export_step := FileButton{text: "Export STEP" draw_icon.svg: crate_resource("self:resources/icons/file.export_step.svg")}
+                        FileSep{}
                         undo := ToolbarButton{text: "Undo" draw_icon.svg: crate_resource("self:resources/icons/edit.undo.svg")}
                         redo := ToolbarButton{text: "Redo" draw_icon.svg: crate_resource("self:resources/icons/edit.redo.svg")}
-                        Sep{}
+                        FileSep{}
                         tool_select := ModeButton{text: "Select" draw_icon.svg: crate_resource("self:resources/icons/tool.select.svg")}
                         tool_move := ModeButton{text: "Move" draw_icon.svg: crate_resource("self:resources/icons/tool.move.svg")}
                         tool_rotate := ModeButton{text: "Rotate" draw_icon.svg: crate_resource("self:resources/icons/tool.rotate.svg")}
                         tool_measure := ModeButton{text: "Measure" draw_icon.svg: crate_resource("self:resources/icons/tool.measure.svg")}
-                        Sep{}
+                        FileSep{}
                         duplicate := ToolbarButton{text: "Duplicate" draw_icon.svg: crate_resource("self:resources/icons/edit.duplicate.svg")}
                         delete := ToolbarButton{text: "Delete" draw_icon.svg: crate_resource("self:resources/icons/edit.delete.svg")}
                         Filler{}
@@ -409,13 +414,14 @@ struct DragStart {
 /// A file dialog that is open, and what its answer is for.
 enum Asked {
     Open(u64),
+    Import(u64),
     OpenSelected(PathBuf),
     Save,
     Export(export::EncodedExport),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Discard { New, Open, Close, Quit }
+enum Discard { New, Open, Import, Close, Quit }
 
 /// User intent at the boundary shared by raw input, semantic actions and commands.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -473,6 +479,7 @@ enum Command {
 }
 
 enum FileResult {
+    Imported(Document, Vec<String>),
     Opened(Document, solid_model::FileVersion, Arc<disk::OpenDocument>),
     OpenElsewhere,
     Saved(u64, Option<String>, solid_model::FileVersion, Arc<disk::OpenDocument>),
@@ -487,11 +494,11 @@ struct PendingFile {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum FileOperation { Save, Open }
+enum FileOperation { Save, Open, Import }
 
 impl FileOperation {
     fn message(self) -> &'static str {
-        match self { Self::Save => "Saving ...", Self::Open => "Opening ..." }
+        match self { Self::Save => "Saving ...", Self::Open => "Opening ...", Self::Import => "Importing STEP ..." }
     }
 }
 
@@ -2191,6 +2198,10 @@ impl App {
     }
 
     fn read_document(&mut self, cx: &mut Cx, path: PathBuf, allow_new: bool, anyway: bool) {
+        if import::is_step(&path) {
+            self.import_from(cx, path);
+            return;
+        }
         let current = self.s.open_document.clone();
         self.start_file(cx, path, FileOperation::Open, move |path| {
             if allow_new && !path.exists() { return Ok(FileResult::NewPath); }
@@ -2268,6 +2279,7 @@ impl App {
                 self.s.path = Some(path);
                 self.status(cx, "Ready");
             }
+            Ok(FileResult::Imported(doc, omitted)) => self.finish_import(cx, doc, path, omitted),
             Ok(FileResult::OpenElsewhere) => {
                 if self.s.doc.items().is_empty() { self.refresh_panels(cx); }
                 let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
@@ -2289,7 +2301,7 @@ impl App {
                 self.s.doc = doc;
                 self.s.selection.clear();
                 let mut message = format!("Opened {}", path.file_name().unwrap_or(path.as_os_str()).to_string_lossy());
-                for note in self.s.doc.open_notes() {
+                for note in self.s.doc.unknown_fields().into_iter().chain(self.s.doc.open_notes().iter().map(String::as_str)) {
                     message.push_str(". ");
                     message.push_str(note);
                 }
@@ -2356,7 +2368,7 @@ impl App {
         use Interaction::*;
         let target = |activates, hit: &dyn Fn(WidgetRef) -> bool| {
             [(ids!(viewport), Canvas), (ids!(section_on_face), FaceButton),
-             (ids!(new_doc), Request(Discard::New)), (ids!(open_doc), Request(Discard::Open))]
+             (ids!(new_doc), Request(Discard::New)), (ids!(open_doc), Request(Discard::Open)), (ids!(import_step), Request(Discard::Import))]
                 .into_iter().find_map(|(id, input)| hit(self.ui.widget(cx, id)).then_some(input))
                 .filter(|input| activates || !matches!(input, Request(_))).unwrap_or(Command)
         };
@@ -2409,6 +2421,7 @@ impl App {
                 let what = match kind {
                     Discard::New => "Click New",
                     Discard::Open => "Click Open",
+                    Discard::Import => "Click Import STEP",
                     Discard::Close | Discard::Quit => "Close",
                 };
                 self.status(cx, &format!("This document has unsaved changes. {what} again to discard them"));
@@ -2461,6 +2474,10 @@ impl App {
             Command::Discard(Discard::Open) => match self.s.asked.take() {
                 Some(Asked::OpenSelected(path)) => self.open_from(cx, path),
                 _ => self.ask_open(cx),
+            },
+            Command::Discard(Discard::Import) => match self.s.asked.take() {
+                Some(Asked::OpenSelected(path)) => self.import_from(cx, path),
+                _=>self.ask_import(cx),
             },
             Command::Discard(Discard::Close | Discard::Quit) => {}
             Command::Save => self.save(cx),
@@ -2705,6 +2722,7 @@ impl MatchEvent for App {
             (ids!(revolve), Command::Sketch(SketchCommand::Feature(Feature::Revolve))),
             (ids!(new_doc), Command::Discard(Discard::New)),
             (ids!(open_doc), Command::Discard(Discard::Open)),
+            (ids!(import_step), Command::Discard(Discard::Import)),
             (ids!(save_doc), Command::Save),
             (ids!(save_as), Command::SaveAs),
             (ids!(export_stl), Command::ExportStl),
@@ -2979,27 +2997,29 @@ impl MatchEvent for App {
                 continue;
             };
             if !matches!((answer, &self.s.asked),
-                (FileDialogAction::FileSelected { .. } | FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) |
+                (FileDialogAction::FileSelected { .. } | FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_) | Asked::Import(_))) |
                 (FileDialogAction::SaveFileSelected { .. } | FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save | Asked::Export(_)))) {
                 continue;
             }
             if self.s.begin_interaction(Interaction::Command) { self.sync_section(cx); }
             let asked = self.s.asked.take();
+            let kind = if matches!(asked, Some(Asked::Import(_))) { Discard::Import } else { Discard::Open };
             match (answer, asked) {
-                (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open(approved_revision))) => {
+                (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open(approved_revision) | Asked::Import(approved_revision))) => {
                     if let Some(path) = paths.first() {
-                        let open = Command::Discard(Discard::Open);
+                        let open = Command::Discard(kind);
                         if self.commit_reply_field(cx) == Some(false) {
                             self.waiting_for_field = Some((open, self.s.doc.revision(), self.s.selection.clone()));
                         } else {
                             // The chooser was opened for this revision. A newer edit needs
                             // its own confirmation, with the selected file kept for that click.
-                            self.s.confirm_discard = (self.s.doc.revision() == approved_revision).then_some(Discard::Open);
+                            self.s.confirm_discard = (self.s.doc.revision() == approved_revision).then_some(kind);
                             self.s.asked = Some(Asked::OpenSelected(path.clone()));
                             self.execute_command(cx, open);
                         }
                     }
                 }
+                (FileDialogAction::FileCancelled { .. }, Some(Asked::Import(_))) => self.status(cx, "STEP import cancelled"),
                 (FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) => self.status(cx, "Open cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => self.status(cx, "Save cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(file))) => self.status(cx, &format!("{} export cancelled",file.format.label())),
@@ -3778,7 +3798,7 @@ mod tests {
             names
         };
         assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
-            "New", "Open", "Save", "Save As", "Export STL", "Export STEP", "Undo", "Redo",
+            "New", "Open", "Import STEP", "Save", "Save As", "Export STL", "Export STEP", "Undo", "Redo",
             "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Perspective", "Section",
             "Shaded Edges", "Shaded", "Wireframe",
         ]);
