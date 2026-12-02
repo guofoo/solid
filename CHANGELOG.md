@@ -2,6 +2,32 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.29 “Nothing lost” (2026-12-02)
+
+- After an unexpected stop, choose **Open Recovered** in the window to resume unsaved
+  work. The offer names the document and shows the age of the copy. **Save** goes to
+  the original file and still checks whether another program changed it. Recovered
+  untitled documents ask for a name on Save. **Discard** takes two presses.
+- **Recent**, beside **Open**, lists the last ten files. A missing entry has a Remove
+  button. Opening a recent file uses the usual unsaved-changes and open-elsewhere checks.
+- Solid checks for edits every three seconds. A worker writes an ordinary `.solid`
+  copy under the user's application data directory. Each untitled document has its
+  own copy. A running window keeps ownership of its copy. A successful Save or a
+  confirmed discard retires it. If storage fails, the window reports the failure
+  and the worker retries while editing and saving remain available.
+- On macOS the default is `~/Library/Application Support/Solid`. `SOLID_DATA_DIR` selects
+  a different directory. Hidden automation
+  using `--remote` keeps recovery and Recent off unless it supplies one.
+  `demos/v0.29.sh` checks recovery, two windows, clean close, Recent and storage failure.
+
+**Known limits**
+
+An abrupt stop can lose edits made since the last completed copy. Recovery keeps
+completed segments of an unfinished sketch chain as an open path. An unfinished
+pointer gesture or text still being typed in a field needs to be entered again.
+Recovery stores one current document per window. View, selection and undo history
+start fresh when it opens.
+
 ## v0.23.1: repairs from the audit (2026-12-02)
 
 - Selecting an ordinary row updates the selection and properties without planning a

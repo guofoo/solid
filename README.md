@@ -3,10 +3,11 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-02): v0.27 is the newest release.** Versions are tagged as they land, so the numbers are not in order: `v0.26` and `v0.28` are in work, and so is a fix round for 34 faults that two independent reviews found in the day's versions. Tags: `v0.1` to `v0.25` and `v0.27`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
+**Status (2026-12-02): v0.29 adds crash recovery and Recent.** Versions are tagged as they land, so the numbers are not in order: `v0.26` and `v0.28` are in work, and so is a fix round for 34 faults that two independent reviews found in the day's versions. Tags: `v0.1` to `v0.25` and `v0.27`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
 
 The v0.25 “Sketch more” hidden-window tour is `demos/v0.25.sh`.
 The v0.27 “Exchange in” tour imports, drills and re-exports a STEP bracket with `demos/v0.27.sh`.
+The v0.29 “Nothing lost” tour recovers named and untitled documents after a simulated crash with `demos/v0.29.sh`.
 
 ## What it does today
 
@@ -55,8 +56,9 @@ The v0.27 “Exchange in” tour imports, drills and re-exports a STEP bracket w
   display, distances between points, faces, straight edges and hole axes, and hole diameters.
   The panel shows volume, surface area, centre of mass and mass at the entered density.
 - **Files**: undo and redo, save and open (every older file version still opens), STL export and exact STEP exchange. Choose
-  **Import STEP** beside **Open** to start a document from a `.step` or `.stp` part.
+  **Import STEP** on the file toolbar to start a document from a `.step` or `.stp` part.
   Save the document as `.solid` to keep the imported solids and your edits together.
+  **Recent** reopens one of the last ten files. After an unexpected stop, use **Open Recovered** to resume an unsaved document, then **Save**.
   Open also reports unfamiliar file fields that Save will drop. When another copy of Solid has a file open, choose Open Anyway or Cancel in the window.
 - **Toolbar**: every command has an icon over its name.
 
