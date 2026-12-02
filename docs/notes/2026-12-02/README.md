@@ -7,7 +7,7 @@ the architect's own records of reports that were delivered as messages and never
 files: `by-hand-1-survey.md`, `review-c-sketches-second-eight.md`, and the digests
 `by-hand-2-on-v0.16.md` and `by-hand-3-on-v0.30.4.md`.
 
-Last brought up to date at about 12:00 PST, in the middle of the day's work. Check `git tag`,
+Last brought up to date at about 13:40 PST, in the middle of the day's work. Check `git tag`,
 `git branch -v`, `git worktree list` and the top of `CHANGELOG.md` before acting on it.
 
 ## What the owner said today
@@ -46,6 +46,8 @@ that was merged, in a worktree kept for that.
 | `v0.30.1` | Thirty repairs for the first two reviews |
 | `v0.30.2` | The rest of them: names on copies, hole positions, words, Depth and Reverse Direction |
 | `v0.29` | Recovery copies after an unclean end; a Recent list |
+| `v0.30.5` | The repairs for the second reviews (contains v0.30.3 and v0.30.4) |
+| `v0.30.6` | The repairs for the third by-hand session: eight branches |
 
 `v0.30.5` was tagged at 11:54 (thirty demo scripts, 1,490 tests, the sketch solver comparison),
 on a quiet machine. It contains `v0.30.3` and `v0.30.4`, which have no tags of their own:
@@ -54,11 +56,22 @@ the release check on v0.30.3's commit had failed on one test of the file lock, w
 
 **At 11:34 the Codex account reached its usage limit** ("try again at Dec 8th, 2026 8:45 PM")
 and every Codex engineer stopped. Their unfinished work was committed on their own branches
-as commits whose message begins "WIP": `bh3refs`, `bh3ends`, `bh3rib`, `bh3ui`; `bh3measure`,
-`bh3sketch` and `fixload` were clean. Three Claude engineers (Opus) took over the most
-important repairs: Measure between hole axes (finished and merged at 11:52, see
-`reports/bh3measure-handback.md`), `bh3refs`, `fixwaits` and then `bh3ends`. Whether to buy
-Codex credits, go on with Claude engineers or wait is with the owner.
+as commits whose message begins "WIP". Eight Claude engineers (Opus, high effort), three or
+four at a time, took the branches over one each, finished them and handed back between 11:50
+and 13:15: `bh3measure`, `bh3refs`, `bh3ends`, `fixwaits`, `bh3sketch`, `bh3rib`, `bh3ui`,
+`fixload` (their hand-backs are in `reports/`). Two went through a merge round in
+`app/src/main.rs`. Whether to buy Codex credits, go on with Claude engineers or wait is with
+the owner.
+
+`v0.30.6` was tagged at 13:36: thirty demo scripts, 1,561 tests, `demos/v0.29.sh` four more
+times and the sketch solver comparison, all on the merged commit `08b71a9`; only documents
+changed between that commit and the tag. The main checkout's binary is that build.
+
+Running at 13:40: the fourth by-hand session (brief in `rulings/by-hand-4-brief.md`, work
+folder `tester4` in the session's scratch folder, build in `.worktrees/tester`); review E's
+second pass (worktree `.worktrees/reviewB`, branch `reviewE`); the split of
+`app/src/main.rs` (N-079, worktree `.worktrees/v016`, branch `splitmain`). Nothing else may
+change `app/src/main.rs` until the split is merged.
 
 ## The checks, and where their findings went
 
@@ -72,11 +85,11 @@ Codex credits, go on with Claude engineers or wait is with the owner.
 | Review C: sketches and the document, second eight versions | 4 confirmed faults, 1 suspected | `review-c-sketches-second-eight.md` |
 | Review D: geometry, files and workers, second eight versions | 14 confirmed faults, 2 suspected | `review-d-geometry-second-eight.md` |
 | By-hand 3, on main with v0.30.4 | "No, not without a guide"; the tester's marks 15 of 25 and 10 of 20 | `by-hand-3-on-v0.30.4.md` |
+| Review E: the repairs of v0.30.6 | First pass (a reading of seven minutes): 1 confirmed (tests of the app that still stop on a clock), 3 suspected. Sent back to run things | `review-e-repairs-of-v0.30.6.md` |
 
 All 52 confirmed review faults have a repair, each reproduced by a failing test first. They
 were merged by one engineer on one branch per pass (N-069), who found six more faults that no
-single branch had. The findings of by-hand 3 went to six engineers at about 10:45 and are in
-work.
+single branch had. The findings of by-hand 3 are repaired in v0.30.6.
 
 ## The grades
 
@@ -94,7 +107,8 @@ work.
 - The architect's mistakes of the day: a gate that built in the main checkout and replaced the
   binary under a tester; a launcher script edited while six runs started from it were alive;
   a "passed on rerun" from an engineer that was noted and not assigned, which later failed the
-  gate; and asking whether to save these notes.
+  gate; asking whether to save these notes; and telling the load engineer to leave the files of
+  another branch alone without assigning their test clocks to anyone, which review E found.
 - One Codex review was stopped by its provider's content filter while reading source. The
   architect's attempt to reword and relaunch it was refused by the permission system; the same
   brief went, unchanged, to a Claude reviewer.
@@ -126,7 +140,7 @@ Each is resumed from inside a worktree made for it.
 
 ## What is in this folder
 
-- `audit-v0.14.5.md`, `review-*.md`, `by-hand-*.md`: the audit, the four reviews and the three
+- `audit-v0.14.5.md`, `review-*.md`, `by-hand-*.md`: the audit, the five reviews and the
   by-hand sessions.
 - `reports/`: each engineer's reports as they stood, and its last hand-back.
 - `rulings/`: what the architect asked for: every brief and follow-up, the reviewers' prompts,
