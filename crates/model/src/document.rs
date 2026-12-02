@@ -236,6 +236,7 @@ pub struct Document {
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
     pub(crate) open_notes: Vec<String>,
+    pub(crate) unknown_fields: Option<String>,
     /// The items before each undoable step, oldest first.
     undo: VecDeque<HistoryStep>,
     /// The items before each undone step, most recently undone last.
@@ -268,7 +269,7 @@ impl Document {
         Document {
             sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
             selection: Vec::new(), awaiting_selection: false,
-            open_notes: Vec::new(), revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
+            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
     }
 
@@ -898,6 +899,9 @@ impl Document {
         &self.selection
     }
 
+    /// Informational warning about fields a subsequent save will discard.
+    pub fn unknown_fields(&self) -> Option<&str> { self.unknown_fields.as_deref() }
+
     /// Repairs made while opening this document. A successful save acknowledges them.
     pub fn open_notes(&self) -> &[String] {
         &self.open_notes
@@ -911,6 +915,7 @@ impl Document {
     /// Notes that the items are now what the file holds.
     pub(crate) fn mark_saved(&mut self) {
         self.open_notes.clear();
+        self.unknown_fields = None;
         self.saved = self.items.clone();
     }
 

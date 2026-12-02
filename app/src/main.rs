@@ -1972,7 +1972,7 @@ impl App {
                 self.s.doc = doc;
                 self.s.selection.clear();
                 let mut message = format!("Opened {}", path.file_name().unwrap_or(path.as_os_str()).to_string_lossy());
-                for note in self.s.doc.open_notes() {
+                for note in self.s.doc.unknown_fields().into_iter().chain(self.s.doc.open_notes().iter().map(String::as_str)) {
                     message.push_str(". ");
                     message.push_str(note);
                 }

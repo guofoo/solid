@@ -4,7 +4,7 @@ use crate::{
     document::{valid_angle, valid_height, SketchIds},
     Kind, Sketch,
 };
-use makepad_strict_json::Value;
+use super::Value;
 use solid_engine::{Constraint, Curve, Outline, Plane, Segment, P2};
 use std::{collections::HashSet, fmt::Write};
 
