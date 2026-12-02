@@ -43,6 +43,10 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
         .map(|n| match n {
             None => "null".into(),
             Some(n) => {
+                let removed = if n.removed_owners.is_empty() { String::new() } else {
+                    let pairs = n.removed_owners.iter().map(|(id,label)| format!("[{id},{}]",quoted(label))).collect::<Vec<_>>();
+                    format!(r#","removed_owners":[{}]"#,pairs.join(","))
+                };
                 let offset = n
                     .offset()
                     .map(|p| format!(r#","offset":{p:?}"#))
@@ -67,7 +71,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     .collect::<Vec<_>>()
                     .join(",");
                 format!(
-                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{offset}}}"#,
+                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{offset}{removed}}}"#,
                     n.faces.iter().map(surface).collect::<Vec<_>>().join(","),
                     quoted(&n.description)
                 )
@@ -156,6 +160,12 @@ pub(super) fn read(
                 .ok_or_else(bad)?
                 .to_string();
             let mut name = PickName::new(faces, description);
+            if let Some(removed) = v.get("removed_owners") {
+                for pair in removed.as_arr().ok_or_else(bad)? {
+                    let [id,label] = pair.as_arr().ok_or_else(bad)? else { return Err(bad()) };
+                    name.removed_owners.insert(id.as_u64().ok_or_else(bad)?,label.as_str().ok_or_else(bad)?.to_owned());
+                }
+            }
             if let Some(ends) = v.get("ends") {
                 let ends = ends.as_arr().ok_or_else(bad)?;
                 if arity != 2 || ends.len() != 2 {

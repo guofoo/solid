@@ -1,0 +1,51 @@
+use solid_engine::{Engine, FacePick, MeshEngine, Solid};
+use solid_model::{Document, ShapeKind};
+#[test]
+fn a_removed_counterbore_keeps_its_last_user_name_even_after_reopen() {
+    let mut d = Document::new();
+    let b = d.add(ShapeKind::Box);
+    let pick = |y| FacePick {
+        point: [0., y, 0.],
+        normal: [0., 1., 0.],
+    };
+    let outer = d.hole(b, 10., Some(2.), pick(10.)).unwrap();
+    let mut e = MeshEngine::new();
+    let m = e.build(&d.tagged_solid_of(outer).unwrap()).unwrap();
+    let floor = m.face_at([0., 8., 0.], [0., 1., 0.]).unwrap();
+    eprintln!("floor {:?}", m.face_name(floor as usize));
+    let mut t = d.new_feature_tag("Hole");
+    t.capture = true;
+    let m = e
+        .build(
+            &Solid::Hole {
+                solid: d.tagged_solid_of(outer).unwrap().into(),
+                diameter: 3.,
+                depth: Some(2.),
+                at: pick(8.),
+            }
+            .tagged(t),
+        )
+        .unwrap();
+    assert!(m.captured[0].is_some());
+    let nested = d.hole(outer, 3., Some(2.), pick(8.)).unwrap();
+    d.set_pick_names(nested, m.captured.clone());
+    d.rename(outer, "Counterbore");
+    eprintln!(
+        "ready after rename {:?}",
+        e.build(&d.solid_of(nested).unwrap()).map(|m| m.volume)
+    );
+    assert!(d.release(outer));
+    let other = d.add(ShapeKind::Box);
+    let other_hole = d.hole(other, 5., None, pick(10.)).unwrap();
+    d.rename(other_hole, "Hole 1");
+    eprintln!(
+        "other existing hole name {}",
+        d.item(other_hole).unwrap().name
+    );
+    let err = e.build(&d.solid_of(nested).unwrap()).unwrap_err();
+    eprintln!("failed with {:?}", err);
+    assert!(err.message.contains("Counterbore (removed)"), "{err}");
+    let reopened = Document::from_json(&d.to_json()).unwrap();
+    let err = e.build(&reopened.solid_of(nested).unwrap()).unwrap_err();
+    assert!(err.message.contains("Counterbore (removed)"), "{err}");
+}

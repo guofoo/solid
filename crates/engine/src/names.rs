@@ -14,6 +14,7 @@ pub struct PickName {
     /// One surface for a face, the two incident surfaces for an edge (in canonical order).
     pub faces: Vec<SurfaceName>,
     pub description: String,
+    pub removed_owners: std::collections::BTreeMap<u64, String>,
     /// Extra incident faces at each end of an open chain, used when the face pair repeats.
     pub ends: Vec<Vec<SurfaceName>>,
     pub curve_labels: Vec<Option<String>>,
@@ -32,6 +33,7 @@ impl PickName {
         Self {
             faces,
             description,
+            removed_owners: Default::default(),
             ends: vec![],
             curve_labels: vec![],
             offset: None,

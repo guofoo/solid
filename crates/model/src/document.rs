@@ -332,12 +332,16 @@ impl Document {
 
     fn describe_pick(&self, pick: &mut solid_engine::PickName) {
         let words = pick.faces.iter().enumerate().map(|(i,f)| {
-            let owner=self.item(f.item)?;
-            let mut text=format!("the {} of {}", f.role, owner.name);
+            let owner=self.item(f.item);
+            let label = match owner {
+                Some(i) => i.name.clone(),
+                None => format!("{} (removed)",pick.removed_owners.get(&f.item)?),
+            };
+            let mut text=format!("the {} of {}", f.role, label);
             if let Some(curve)=f.curve {
-                let label=match owner.kind {
-                    Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Sweep {profile:sketch,..} =>
-                        self.item(sketch).and_then(Item::sketch).and_then(|s| s.curve_name(curve)),
+                let label=match owner.map(|i| &i.kind) {
+                    Some(Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Sweep {profile:sketch,..}) =>
+                        self.item(*sketch).and_then(Item::sketch).and_then(|s| s.curve_name(curve)),
                     _ => None,
                 }.or_else(||pick.curve_labels.get(i)?.clone()).unwrap_or_else(||format!("Curve {curve}"));
                 text.push_str(&format!(" along {label}"));
@@ -348,6 +352,18 @@ impl Document {
             Some([a]) => pick.description.clone_from(a),
             Some([a,b]) => pick.description=format!("the edge between {a} and {b}"),
             _ => {}
+        }
+    }
+
+    fn remember_removed_names(&mut self, removed: &HashSet<ItemId>) {
+        let labels: HashMap<_,_> = self.items.iter().filter(|i|removed.contains(&i.id))
+            .map(|i|(i.id,i.name.clone())).collect();
+        for name in self.items.iter_mut().flat_map(|i|i.pick_names.iter_mut().flatten()) {
+            let mut faces: Vec<_> = name.faces.iter().chain(name.ends.iter().flatten()).collect();
+            while let Some(f) = faces.pop() {
+                if let Some(label) = labels.get(&f.item) { name.removed_owners.insert(f.item,label.clone()); }
+                faces.extend(&f.parents);
+            }
         }
     }
 
@@ -529,6 +545,7 @@ impl Document {
             return Vec::new();
         }
         self.record();
+        self.remember_removed_names(&removed);
         self.items.retain_mut(|item| {
             if removed.contains(&item.id) {
                 return false;

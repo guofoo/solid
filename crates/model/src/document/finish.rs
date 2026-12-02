@@ -148,6 +148,7 @@ impl Document {
         child.visible = m.visible;
         child.color = m.color;
         self.record();
+        self.remember_removed_names(&[id].into_iter().collect());
         self.items.retain(|item| item.id != source);
         for item in &mut self.items {
             for input in item.input_ids_mut() {
