@@ -20,19 +20,26 @@ pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
     doc.item(id)
 }
 
-// Opening a profile, like a failed finish, leaves the last successful body visible.
-fn retains_last_body(doc: &Document, item: &Item) -> bool {
-    let mut pending = vec![item];
-    while let Some(input) = pending.pop() {
-        if matches!(&input.kind, Kind::Sketch(s) if s.outlines.is_empty()) { return true; }
-        if input.kind.is_modifier() || matches!(input.kind, Kind::Extrude { draft, .. } if draft != 0.) {
-            return true;
+// A sweep rail can be open by design. A sketch used as a section needs a profile.
+fn any_input(doc: &Document, root: &Item, matches: impl Fn(&Item, bool) -> bool) -> bool {
+    let mut pending = vec![(root, false)];
+    while let Some((input, rail)) = pending.pop() {
+        if matches(input, rail) { return true; }
+        for child in doc.inputs_of(input.id) {
+            let rail = matches!(input.kind, Kind::Sweep { path, .. } if path == child.id);
+            pending.push((child, rail));
         }
-        pending.extend(doc.inputs_of(input.id).into_iter().filter(|i| {
-            !matches!(input.kind, Kind::Sweep { path, .. } if path == i.id)
-        }));
     }
     false
+}
+
+fn open_profile(item: &Item, rail: bool) -> bool {
+    !rail && matches!(&item.kind, Kind::Sketch(s) if s.outlines.is_empty())
+}
+
+fn retains_last_body(doc: &Document, item: &Item) -> bool {
+    any_input(doc, item, |i, rail| open_profile(i, rail) || doc.sketch_attachment(i.id).is_some()
+        || i.kind.is_modifier() || matches!(i.kind, Kind::Extrude { draft, .. } if draft != 0.))
 }
 
 // Walk down the stock side only when its successor failed. Include each intervening
@@ -127,6 +134,9 @@ impl State {
     // through its stock, so a broken tool cannot block that branch.
     fn evaluated_inputs(&self, id: ItemId) -> Vec<&Item> {
         let mut inputs = self.doc.inputs_of(id);
+        if let Some(support)=self.doc.sketch_attachment(id).and_then(|a|self.doc.item(a.target)) {
+            inputs.push(support);
+        }
         if self.doc.item(id).is_some_and(|i| i.suppressed) { inputs.truncate(1); }
         inputs
     }
@@ -440,7 +450,11 @@ impl State {
     // Start recovery only after a failure. Successful roots need no second evaluation.
     pub(super) fn request_failed_previews(&mut self) {
         if self.failures.is_empty() && self.failed_request.1.is_empty() { return; }
-        let ids: Vec<_> = self.doc.roots().iter().filter(|i| self.failures.contains_key(&i.id)).map(|i| i.id).collect();
+        // A face boss with an open sketch still has its stock. Keep the previous complete
+        // body if it was built in this session; a cold open can use that stock for recovery.
+        let ids: Vec<_> = self.doc.roots().iter().filter(|i| self.failures.contains_key(&i.id)
+            && !(self.bodies.contains_key(&i.id) && any_input(&self.doc, i, open_profile)))
+            .map(|i| i.id).collect();
         let revision = self.root_builds.revision;
         if self.failed_request.0 == revision && self.failed_request.1 == ids { return; }
         self.failed_request = (revision, ids.clone());
@@ -494,13 +508,14 @@ impl State {
             .iter()
             .filter(|i| !deep.contains(&i.id) || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || selected_source == Some(i.id))
             // Input faces supply Hole coordinates even when the input is a primitive.
-            .filter(|i| self.doc.parent_of(i.id).is_some()
+            .filter(|i| self.doc.sketch_attachment(i.id).is_some() || self.doc.parent_of(i.id).is_some()
                 && (i.shape().is_none() || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || hole_sources.contains(&i.id) || selected_source == Some(i.id)))
             .filter_map(|i| {
                 // A hidden measurement needs no new topology names. A named
                 // Hole also uses its input mesh to edit X, Y and Centre.
                 let need_names = self.doc.parent_of(i.id).and_then(|id| self.doc.item(id))
                     .is_some_and(|p| matches!(p.kind, Kind::Hole { .. }) && !p.pick_names.is_empty());
+                if self.doc.sketch_attachment(i.id).is_some() { return Some((i.id,self.doc.sketch_plane_query(i.id)?)); }
                 let solid = if need_names { self.doc.tagged_solid_of(i.id) } else { self.doc.solid_of(i.id) };
                 Some((i.id, solid?))
             })
@@ -520,6 +535,10 @@ impl State {
         match result {
             Ok(mesh) => {
                 self.failures.remove(&id);
+                if let Some(frame)=mesh.sketch_frame {
+                    self.sketch_frames.insert(id,frame);
+                    return None;
+                }
                 if (mesh.exact || !self.nested_builds.pending.contains(&id)) &&
                     self.doc.parent_of(id).and_then(|p| self.doc.item(p)).is_some_and(|p| matches!(p.kind, Kind::Hole { .. })) {
                     let source = self.doc.parent_of(id).and_then(|p| self.bodies.get(&p))

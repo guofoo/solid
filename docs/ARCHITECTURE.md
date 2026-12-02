@@ -70,7 +70,12 @@ Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
 - The mesh engine has no lasting names for faces and edges. A feature remembers a picked edge
   as a point on it, and a picked face as a point and its normal, in its body's own frame
   (N-019). Indices are good for one build only.
-- A sketch on a face is an ordinary sketch placed on the face when it is made (N-021).
+- A v0.15 face sketch references the displayed input body and stores its face name and grid in
+  the generating item's frame. This reference participates in cycle checks without owning a tree
+  row. The workers resolve the named plane for both the editor and the feature recipe. Coplanar
+  pieces share a plane. The resolved placement lives in the build result. A Union or Cut wraps
+  the referenced stock in its existing tree slot. Sketches saved through v0.14.5 keep their
+  fixed placement until an explicit **Use Pick**.
 
 A finishing pick can also carry an exact name (v0.14). The document tags recipe nodes with
 item IDs and sketch curve IDs. The engine translates kernel origins into generating roles,
@@ -92,7 +97,7 @@ resolves the named straight edge on its seed. The file holds the name, spacing a
   its own loop. Construction curves stay outside the graph.
 - A side keeps its curve ID. A cap keeps a persistent outline ID, carried by the surviving
   curves while open. A unique successor inherits it. Splits and joins with ambiguous ancestry
-  receive fresh IDs. File version 16 can record open drawing curves and their cap IDs.
+  receive fresh IDs. File version 17 can record open drawing curves and their cap IDs.
 - Constraints are relations (horizontal, parallel, tangent, ...) and driving dimensions. The
   solver is the platform's `csg_cad::constrain` behind the engine's own types; the trial's cases
   are engine tests (N-023).

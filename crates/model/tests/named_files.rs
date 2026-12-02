@@ -178,7 +178,7 @@ fn naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fr
         fs::write(file.with_extension("expected"), bodies(doc)).unwrap();
         doc.save(file).unwrap();
     };
-    for version in 1..=16 {
+    for version in 1..=17 {
         let mut doc = historical_kinds(version);
         name_edge(&mut doc, 0);
         save(&mut doc, &dir.join(format!("v{version}.solid")));

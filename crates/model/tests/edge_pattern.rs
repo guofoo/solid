@@ -109,7 +109,7 @@ fn a_removed_edge_is_named_in_the_failure_and_a_curved_edge_cannot_direct_a_row(
 }
 
 #[test]
-fn an_open_profile_and_its_edge_pattern_roundtrip_together_in_version_16() {
+fn an_open_profile_and_its_edge_pattern_roundtrip_together_in_version_17() {
     use solid_model::DrawRelation::Shared;
 
     let mut doc = Document::new();
@@ -127,7 +127,7 @@ fn an_open_profile_and_its_edge_pattern_roundtrip_together_in_version_16() {
     let point = |id| geometry.points.iter().find(|(key, _)| *key == id).unwrap().1;
     doc.sketch_remove_curve(sketch, 2).unwrap();
     let saved = doc.to_json();
-    assert!(saved.contains(r#""version": 16"#));
+    assert!(saved.contains(r#""version": 17"#));
     assert!(saved.contains(r#""drawing": true"#) && saved.contains(r#""cap":"#));
     let mut reopened = Document::from_json(&saved).unwrap();
     assert_eq!(reopened.to_json(), saved);

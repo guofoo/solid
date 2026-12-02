@@ -31,6 +31,23 @@ A finished plate can have a different end without picking its fillet and hole ag
 - A file reopened with an already-open profile can show the sketch and its failure. The
   previous body was held in memory during editing. Saving stores the drawing and picks.
 
+## v0.15 “On the face” (2026-12-02)
+
+- **Sketch on Face** remembers a named flat face. Make a plate thinner, wider or turn it, and a
+  boss or pocket sketched on it follows. The sketch keeps its coordinates along the face. A cut
+  can split the face into coplanar pieces and the sketch still has its plane.
+- **Finish Sketch**, then **Extrude** joins the boss to its support. **Extrude Cut** cuts into
+  the support. For an independent solid, check **Separate body** in the sketch's properties
+  before Extrude. Shift-click still lets you choose a body explicitly.
+- If the supporting face disappears, the sketch names it and its feature waits. Select the
+  sketch in the tree, click a replacement flat face, then **Use Pick**. The same command
+  attaches a fixed sketch from an older file. Only documents with attached sketches use
+  file version 16.
+- **Known problems.** A triangle-built body or a face without a lasting name can only start
+  a fixed-plane sketch. With a changed composite support, the previous picture can remain
+  until exact geometry supplies its plane. With exact evaluation disabled, a saved sketch
+  on a composite can report that its face could not be verified.
+
 ## v0.19 "Everyday" (2026-12-02)
 
 - **True elevations.** Front, Back, Top, Bottom, Right and Left start as parallel views, and

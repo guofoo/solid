@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 #[derive(Clone, Debug)]
 pub(crate) struct Hint {
+    plane: Option<(crate::FaceGrid,crate::SketchFrame)>,
     item: u64,
     source: Arc<Solid>,
     names: Vec<Option<PickName>>,
@@ -16,6 +17,11 @@ pub(crate) struct Hint {
 #[derive(Default)]
 pub(crate) struct Bindings {
     pub hints: Vec<Hint>,
+    // A support appears both in the stock and in each sketch attached farther up the tree.
+    // Keep the input Arc alive for the duration of the batch so its address cannot be reused.
+    sources: std::collections::HashMap<usize,(Arc<Solid>, Arc<Solid>)>,
+    pub sketch_frame: Option<crate::SketchFrame>,
+    pub placed_sketch: bool,
     pub captured: Vec<Option<PickName>>,
     pub repaired_hole_entry: Option<FacePick>,
     pub hole_command_input: Option<Arc<Mesh>>,
@@ -321,14 +327,90 @@ impl Bindings {
         &mut self,
         s: &mut Solid,
         hints: &[Hint],
-        build: &mut impl FnMut(&Solid) -> Result<Option<Arc<Mesh>>, BuildError>,
+        build: &mut impl FnMut(&Solid, bool) -> Result<Option<Arc<Mesh>>, BuildError>,
     ) -> Result<(), BuildError> {
         match s {
+            Solid::OnFace(on) => {
+                let key = Arc::as_ptr(&on.source.recipe) as usize;
+                let source = if let Some((_, prepared)) = self.sources.get(&key) {
+                    prepared.clone()
+                } else {
+                    let mut input = (*on.source.recipe).clone();
+                    self.prepare(&mut input, hints, build)?;
+                    let prepared = Arc::new(input);
+                    self.sources.insert(key, (on.source.recipe.clone(), prepared.clone()));
+                    prepared
+                };
+                let prior = hints.iter().chain(&self.hints).find(|h| {
+                    h.item == on.id
+                        && h.source == source
+                        && h.names.first().and_then(Option::as_ref) == Some(&on.name)
+                        && h.plane
+                            .is_some_and(|(grid, frame)| grid == on.grid && frame.plane == on.plane)
+                });
+                let frame = if let Some((_, frame)) = prior.and_then(|h| h.plane) {
+                    frame
+                } else {
+                    let mesh = build(&source, true)?.ok_or_else(|| {
+                        BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
+                    })?;
+                    let normal = if mesh.exact {
+                        None
+                    } else {
+                        Some(source.preview_plane_normal(&on.name).ok_or_else(|| {
+                            BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
+                        })?)
+                    };
+                    mesh.sketch_plane_with_normal(&on.name, &on.grid, on.plane, normal)
+                        .map_err(|e| BuildError::new(format!("{}: {}", on.sketch, e.message)))?
+                };
+                if prior.is_none() || !self.hints.iter().any(|h| h.item == on.id && h.source == source) {
+                    self.hints.push(Hint {
+                        item: on.id,
+                        source: source.clone(),
+                        names: vec![Some(on.name.clone())],
+                        clicks: vec![],
+                        resolved: vec![],
+                        plane: Some((on.grid, frame)),
+                    });
+                }
+                let (position, rotation) =
+                    crate::compose_placements(on.source_placement, (frame.position, frame.rotation));
+                let frame = crate::SketchFrame {
+                    plane: on.plane,
+                    position,
+                    rotation,
+                };
+                self.placed_sketch = true;
+                *s = match std::mem::take(&mut on.usage) {
+                    crate::SketchPlaneUse::Place(feature) => Solid::Placed {
+                        solid: feature,
+                        position,
+                        rotation,
+                    },
+                    crate::SketchPlaneUse::Draw => {
+                        self.sketch_frame = Some(frame);
+                        source.as_ref().clone()
+                    }
+                    crate::SketchPlaneUse::Section { index, mut feature } => {
+                        self.prepare(&mut feature, hints, build)?;
+                        let slot = match feature.as_mut() {
+                            Solid::Loft { sections } => sections.get_mut(index).map(|s| &mut s.frame),
+                            Solid::Sweep { profile, .. } if index == 0 => Some(&mut profile.frame),
+                            Solid::Sweep { path, .. } if index == 1 => Some(&mut path.frame),
+                            _ => None,
+                        }
+                        .ok_or_else(|| BuildError::new("This feature has no such sketch section."))?;
+                        *slot = frame;
+                        *feature
+                    }
+                };
+            }
             Solid::Tagged { tag, solid } => {
                 self.prepare(solid, hints, build)?;
                 if tag.capture || tag.picks.iter().any(Option::is_some) {
                     let before = self.hints.len();
-                    self.finish(solid, tag, hints, build)?;
+                    self.finish(solid, tag, hints, &mut |s| build(s,false))?;
                     // An unsupported input still needs its original click checked by the mesh command.
                     if tag.capture && self.hints.len() == before { return Ok(()); }
                     tag.capture = false;
@@ -347,7 +429,7 @@ impl Bindings {
                         };
                         BuildError::new(reason)
                     };
-                    let mesh = build(solid)?.ok_or_else(unavailable)?;
+                    let mesh = build(solid, false)?.ok_or_else(unavailable)?;
                     let index = index(mesh.edge_candidates(), name, "Pattern",
                         "Choose X, Y or Z in Direction, or recreate the pattern with another edge.")?;
                     let direction = mesh.straight_edges.get(index).copied().flatten()
@@ -492,6 +574,7 @@ impl Bindings {
                 }
             }
             Hint {
+                plane: None,
                 item: tag.item,
                 source: Arc::new((**source).clone()),
                 names,

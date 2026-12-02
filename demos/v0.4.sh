@@ -533,7 +533,7 @@ expect_field 4 width 20
 expect_field 5 height 10
 frame face-sketch
 press "Finish Sketch"
-expect_status "Sketch 2: 1 closed outline. Extrude makes a separate body. Shift-click a body first to add or cut"
+expect_status "Sketch 2: 1 closed outline. Extrude adds to the support body. Choose Separate body for a new part"
 step "4 pick the top face, Sketch on Face: Sketch 2 on Top at Y 10; a 20 x 10 rectangle at (50, 10)"
 
 CHECK="5 pocket"
