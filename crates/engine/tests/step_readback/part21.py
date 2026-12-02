@@ -70,7 +70,7 @@ class File:
         product_def=self.get(shape,'PRODUCT_DEFINITION_SHAPE')[2]
         formation=self.get(product_def,'PRODUCT_DEFINITION')[2]
         product=self.get(formation,'PRODUCT_DEFINITION_FORMATION')[2]
-        self.get(product,'PRODUCT')
+        self.product=self.get(product,'PRODUCT')[0]
         self.solids=[i for i in rep[1] if 'AXIS2_PLACEMENT_3D' not in self.entities[i]]
         ctx=self.entities[rep[2]]
         units,=ctx['GLOBAL_UNIT_ASSIGNED_CONTEXT']

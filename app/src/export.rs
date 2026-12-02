@@ -314,7 +314,7 @@ pub(super) fn command_line() -> Option<i32> {
                 Format::Stl => export_file((output,document)),
                 Format::Step => {
                     let checked = checked_output(&output, Some(&document), format, WriteMode::Replace)?;
-                    let encoded = encode_step(&crate::import::cli_document(&document)?, &Default::default())?;
+                    let encoded = encode_step(&crate::import::cli_document(&document)?, &Default::default(), Some(&document))?;
                     encoded.publish(&checked)?;
                     Ok(encoded.success(&output))
                 }

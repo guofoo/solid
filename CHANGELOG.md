@@ -43,6 +43,12 @@ One entry per version: what a user can now do, and what is known not to work yet
 - The Size list offers the sizes a designer uses first (M2, M2.5, M3, M4, M5, M6, M8, M10,
   M12), then M3.5 and M7. M2.2, M4.5, M5.5, M9 and M11 are no longer offered, but a file
   or a typed size that names one still works.
+- A STEP file names each solid after its part, and its product after the part too (or
+  after the document when it holds several parts), instead of after the last feature
+  ("Chamfer 1") and "Solid". A part you have not named takes the document's file name
+  ("bracket"), or "Untitled" before the document is saved. Two parts with the same name
+  stay two solids. A STEP made by Solid and imported again therefore arrives under the
+  part's name.
 
 **Known problems**
 

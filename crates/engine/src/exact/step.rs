@@ -129,9 +129,15 @@ impl std::error::Error for StepError {}
 pub struct StepFile {
     rows: Vec<String>,
     solids: Vec<usize>,
+    product: Option<String>,
 }
 
 impl StepFile {
+    /// Name the file's one product, which holds every solid added. Without a name it is "Solid".
+    pub fn set_product(&mut self, name: &str) {
+        self.product = Some(name.to_owned());
+    }
+
     /// Build the same final recipe used for display. Returns its accepted volume and area.
     pub fn add(
         &mut self,
@@ -213,7 +219,7 @@ impl StepFile {
     }
 
     pub(super) fn from_source_rows(rows: Vec<String>, root: usize) -> std::result::Result<String, String> {
-        let file = Self { rows, solids: vec![root] };
+        let file = Self { rows, solids: vec![root], product: None };
         let bytes = file.finish_with_stamp("1970-01-01T00:00:00Z")?;
         String::from_utf8(bytes).map_err(|e| e.to_string())
     }
@@ -245,6 +251,7 @@ impl StepFile {
         if self.solids.is_empty() {
             return Err("No visible exact bodies to export.".into());
         }
+        let product = string(self.product.as_deref().unwrap_or("Solid"));
         let mut r = Records {
             rows: self.rows,
             base: 0,
@@ -261,7 +268,7 @@ impl StepFile {
         let app = r.entity("APPLICATION_CONTEXT('automotive design')".into());
         r.entity(format!("APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,#{app})"));
         let pc = r.entity(format!("PRODUCT_CONTEXT('',#{app},'mechanical')"));
-        let p = r.entity(format!("PRODUCT('Solid','Solid','',(#{pc}))"));
+        let p = r.entity(format!("PRODUCT({product},{product},'',(#{pc}))"));
         let form = r.entity(format!("PRODUCT_DEFINITION_FORMATION('','',#{p})"));
         let dc = r.entity(format!(
             "PRODUCT_DEFINITION_CONTEXT('part definition',#{app},'design')"
