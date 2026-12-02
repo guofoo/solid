@@ -319,7 +319,7 @@ for command, evidence in (("cmd-q", 'key down "q" (code 12) +cmd'),
                 w.title(bracket.name, dirty=True)
                 assert w.items() == before and bracket.read_bytes() == original
             if dirty and command == "close":
-                w.press("Do Not Save")
+                w.rc("ui", "act", 'q=role=button name="Do Not Save"', "press", check=False)  # the window closes
             else:
                 w.control(command)
             w.exited()

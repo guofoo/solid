@@ -5124,6 +5124,9 @@ fn a_dirty_window_close_waits_for_one_of_three_answers_and_cancel_keeps_the_edit
     assert!(!request_close(&mut app, &mut cx));
     choose(&mut app, &mut cx, ids!(close_discard));
     assert!(app.clean_close);
+    // The platform may route the window's own close back as a request: it must pass.
+    assert!(request_close(&mut app, &mut cx));
+    assert!(!app.ui.view(&cx, ids!(close_prompt)).visible());
 }
 
 #[cfg(test)]
@@ -5383,7 +5386,7 @@ fn an_unapplied_cut_reports_its_reason_while_a_pattern_is_pending() {
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     let id = app.s.doc.add(ShapeKind::Box);
     app.s.selection = vec![id];
-    app.s.start_pattern(patterns::PatternTool::Mirror);
+    app.s.start_pattern(patterns::PatternTool::Linear);
     assert!(app.s.pending_pattern.is_some());
     let reply = solid_engine::Built { revision: app.s.doc.revision(), bodies: Vec::new() };
     app.apply_feature_reply(&mut cx, reply, State::finish_extrusion);

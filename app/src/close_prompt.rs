@@ -5,6 +5,8 @@ use makepad_widgets::*;
 pub(super) enum ClosePrompt {
     Asking,
     Saving,
+    /// The person answered; the window's own close request must now pass.
+    Closing,
 }
 
 impl App {
@@ -12,6 +14,7 @@ impl App {
         // A click on the caption disarms any unrelated discard confirmation.
         if self.s.begin_interaction(Interaction::Request(Discard::Close)) { self.sync_section(cx); }
         self.s.confirm_discard = None;
+        if self.close_prompt == Some(ClosePrompt::Closing) { return true; }
         if let Some(file) = &self.s.file {
             self.status(cx, file.operation.message());
             return false;
@@ -65,6 +68,7 @@ impl App {
 
     fn close_main_window(&mut self, cx: &mut Cx) {
         self.clean_close = true;
+        self.close_prompt = Some(ClosePrompt::Closing);
         self.ui.window(cx, ids!(main_window)).close(cx);
     }
 }

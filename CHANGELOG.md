@@ -19,6 +19,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   that change no material or leave a loose piece.
 - A reversed cut that misses the part reports that it removes no material.
   Extrude also reports a joined tool that adds nothing or does not touch.
+- Closing a window with unsaved changes asks in the window: Save, Do Not Save or
+  Cancel. Save closes once the file is written; a conflict or a cancelled Save As
+  keeps the window open. Quit still asks by a second Quit.
 
 ## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
 

@@ -277,7 +277,8 @@ press Box
 rc close >/dev/null || fail "asking to close"
 retry 50 close_prompt_is_up || fail "the close prompt did not appear"
 kill -0 "$PID" 2>/dev/null || fail "the first close of a changed document closed the window"
-press "Do Not Save"
+# The window closes on this press, so its reply may never come: the exit is the answer.
+rc ui act q='role=button name="Do Not Save"' press >/dev/null 2>&1
 expect_exit "Do Not Save did not close the window"
 [ -e "$OUT/close.solid" ] && fail "closing wrote the file"
 start_app "$OUT/close-clean.solid"
