@@ -189,11 +189,14 @@ check_step(flange,stock-6*m8)
 
 # A second flange carries the two different hole seats and a named rim chamfer.
 seats=out/'seats.solid'
-fixture(seats,[flange_stock(),drill(2,'Bolt hole',1,[30,12,0],5),drill(3,'Centre hole',2,[0,12,0],5)],10)
+fixture(seats,[flange_stock(),drill(2,'Bolt hole',1,[30,12,0],5)],10)
 with opened(seats,'seats') as w:
     selected(w,'Bolt hole')
     specify(w,'Counterbore','M8')
-    selected(w,'Centre hole')
+    w.press('Top'); w.press('Fit')
+    w.click(*screen(w,((-50,-12,-50),(50,12,50)),(0,12,0),'Top'))
+    w.expect('Picked: 1 face'); w.press('Hole')
+    selected(w,'Hole 1')
     specify(w,'Countersink','M6')
     d,r=3.3,6.2
     sink=pi*(d*d*24+(r-d)*((r*r+r*d+d*d)/3-d*d))
@@ -258,10 +261,16 @@ def rib_line(points):
         curves=[dict(id=1,number=1,type='line',drawing=True,a=1,b=2)],constraints=[],outlines=[]))
 
 bracket=out/'bracket.solid'
-fixture(bracket,bracket_stock()+[rib_line([[6,36],[36,6]])],19)
+fixture(bracket,bracket_stock(),19)
 with opened(bracket,'bracket') as w:
     selected(w,'Angle');volume(w,54720,'80 mm angle')
-    selected(w,'Gusset line');w.press('Rib')
+    w.press('Front'); w.press('Fit')
+    selected(w,'Inset plane'); w.press('Sketch on Face')
+    w.expect('Finish Sketch')
+    for point in [(6,36,30),(36,6,30)]:
+        w.click(*screen(w,((0,0,-40),(60,60,40)),point,'Front',30))
+    w.rc('key','c=Escape','wait=1')
+    w.press('Finish Sketch'); w.press('Rib')
     selected(w,'Rib 1')
     volume(w,54720+30*30*6/2,'centred 6 mm gusset')
     selected(w,'Wall');w.enter(1,'80')

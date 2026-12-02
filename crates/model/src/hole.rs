@@ -16,14 +16,18 @@ pub struct Metric {
 // counterbore diameter for ISO 4762 socket heads, head height plus seating
 // allowance, DIN 74 countersink for 90-degree flat heads, cutting tap drill
 // (nominal minus ISO 261 coarse pitch, rounded to an available drill).
-// Preset dimensions are workshop values, pending independent standards review.
+// Seats for non-preferred screw diameters are workshop allowances. Verify
+// the actual screw drawing when these sizes are used; no fit class is certified.
 const DIMENSIONS: &[(&str, f64, f64, f64, f64, f64)] = &[
     ("M2", 2.4, 4.4, 2.4, 4.7, 1.6),
+    ("M2.2", 2.6, 5., 2.6, 5., 1.75),
     ("M2.5", 2.9, 5.5, 2.9, 5.6, 2.05),
     ("M3", 3.4, 6., 3.4, 6.3, 2.5),
     ("M3.5", 3.9, 6.5, 3.9, 7.3, 2.9),
     ("M4", 4.5, 8., 4.4, 8.3, 3.3),
+    ("M4.5", 5., 9., 4.9, 9.4, 3.7),
     ("M5", 5.5, 10., 5.4, 10.4, 4.2),
+    ("M5.5", 6.2, 10.5, 6.1, 11.5, 4.6),
     ("M6", 6.6, 11., 6.8, 12.4, 5.),
     ("M7", 7.6, 13., 7.8, 14.4, 6.),
     ("M8", 9., 15., 8.6, 16.5, 6.8),
