@@ -236,6 +236,23 @@ fn lies_on(k: &Kernel, body: &mut Body, g: FaceId, p: [f64; 3], offset: f64, tol
     Ok(Some(false))
 }
 
+/// A true parallel wall stands along the carrier's normal. A rolled patch
+/// can be the same distance from a *trim edge* at every point while turning
+/// away from the carrier surface.
+fn normal_offset(k: &Kernel, b: &Body, id: FaceId, samples: &[[f64; 3]], t: f64) -> Result<bool, BrepError> {
+    let Some(surface) = b.face(id)?.surface.as_ref() else { return Ok(false) };
+    Ok(samples.iter().all(|&[x, y, z]| {
+        let p = Point3::new(x, y, z);
+        let Ok(cp) = surface_closest_point(k, surface, p) else { return false };
+        (cp.closest.distance - t).abs() <= ON_OFFSET && cp.uvs.iter().any(|&uv| {
+            let Ok((_, du, dv)) = surface.evaluate_1st_derivatives(k, uv, false, false) else { return false };
+            let n = du.cross(dv);
+            let len = n.length();
+            len > 0. && (p - cp.closest.point).cross(n).length() <= ON_OFFSET * len
+        })
+    }))
+}
+
 /// Sample points of each face: its interior point and the centres of a few of its triangles, put
 /// back on its surface.
 fn samples(k: &Kernel, b: &mut Body) -> Result<Vec<Vec<[f64; 3]>>, BrepError> {
@@ -381,6 +398,27 @@ pub fn picked(k: &Kernel, b: &mut Body, names: &[Names], ids: &[EdgeId]) -> Resu
     Ok(out)
 }
 
+fn blend_name(origin: Key, a: &FaceName, b: &FaceName) -> FaceName {
+    let (a, b) = if a <= b { (a, b) } else { (b, a) };
+    FaceName { origin, role: Role::Blend(Box::new(a.clone()), Box::new(b.clone())) }
+}
+
+/// A rolling transition joins two parallel walls. The outer faces that
+/// generated those walls identify it across changes of thickness.
+fn shell_roll_names(key: Key, left: &Names, right: &Names) -> Names {
+    let mut names = Names::new();
+    for a in left {
+        let Role::Inner(Some(a)) = &a.role else { continue };
+        for b in right {
+            let Role::Inner(Some(b)) = &b.role else { continue };
+            if a != b {
+                names.insert(blend_name(key, a, b));
+            }
+        }
+    }
+    names
+}
+
 /// What a modifying step's names need beyond its bodies.
 pub struct Step<'a> {
     pub key: Key,
@@ -419,7 +457,14 @@ pub fn carry(k: &Kernel, out: &mut Body, inputs: &mut [Body], in_names: &[Vec<Na
         let mut from = carriers(k, out, *f, &pts[i], inputs, &mut in_pts, step.offset.abs(), tol)?;
         let mut inner = false;
         if from.is_empty() && step.shell > 0.0 {
-            from = carriers(k, out, *f, &pts[i], inputs, &mut in_pts, step.shell, ON_OFFSET)?;
+            // A rolling transition touches an offset wall along a rail. A point
+            // by that rail can look like the wall; the whole patch must lie on it.
+            for (j, q) in carriers(k, out, *f, &pts[i], inputs, &mut in_pts, step.shell, ON_OFFSET)? {
+                let id = faces_of(&inputs[j])?[q];
+                if normal_offset(k, &inputs[j], id, &pts[i], step.shell)? {
+                    from.push((j, q));
+                }
+            }
             inner = !from.is_empty();
         }
         for (j, q) in &from {
@@ -432,7 +477,9 @@ pub fn carry(k: &Kernel, out: &mut Body, inputs: &mut [Body], in_names: &[Vec<Na
         }
         new_face[i] = from.is_empty();
     }
-    let Some((edges, size, fillet)) = step.blend else { return Ok(names) };
+    if step.blend.is_none() && (step.shell <= 0. || !new_face.contains(&true)) {
+        return Ok(names);
+    }
     // The result's adjacency, with the edges each pair of faces shares.
     let at = |f: FaceId| faces.iter().position(|g| *g == f);
     let mut adj: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); faces.len()];
@@ -450,6 +497,21 @@ pub fn carry(k: &Kernel, out: &mut Body, inputs: &mut [Body], in_names: &[Vec<Na
     }
     let infos = query::edges(k, out)?;
     let info = |e: EdgeId| infos.iter().find(|x| x.id == e);
+    let Some((edges, size, fillet)) = step.blend else {
+        for (i, neighbours) in adj.iter().enumerate() {
+            if !new_face[i] || neighbours.len() != 2 {
+                continue;
+            }
+            let smooth = neighbours.iter().all(|&j| shared[&(i, j)].iter()
+                .all(|&edge| info(edge).is_some_and(|e| e.smooth)));
+            if smooth {
+                if let (Some(&left), Some(&right)) = (neighbours.first(), neighbours.last()) {
+                    names[i] = shell_roll_names(step.key, &names[left], &names[right]);
+                }
+            }
+        }
+        return Ok(names);
+    };
     // A rail: a fillet is tangent to its supports across the shared edge; a chamfer meets them
     // along an edge that keeps its distance from the input edge.
     let along = |e: &query::EdgeInfo, p: &Picked| {
@@ -479,8 +541,7 @@ pub fn carry(k: &Kernel, out: &mut Body, inputs: &mut [Body], in_names: &[Vec<Na
         for e in &fits {
             for a in &edges[*e].sides[0] {
                 for b in &edges[*e].sides[1] {
-                    let (a, b) = if a <= b { (a, b) } else { (b, a) };
-                    names[i].insert(FaceName { origin: step.key, role: Role::Blend(Box::new(a.clone()), Box::new(b.clone())) });
+                    names[i].insert(blend_name(step.key, a, b));
                 }
             }
         }

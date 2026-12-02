@@ -123,7 +123,7 @@ fn five_vents_cut_through_a_wall_at_every_thickness_and_blind_depth_stays_two() 
         assert!((volume(&doc, &mut engine) - (3200. - 80.) * t).abs() < 1e-6);
     }
     let through = doc.to_json();
-    assert!(through.contains("\"version\": 20"));
+    assert!(through.contains("\"version\": 21"));
     let mut opened = Document::from_json(&through).unwrap();
     assert_eq!(opened.to_json(), through);
     assert!((volume(&opened, &mut engine) - 31200.).abs() < 1e-6);

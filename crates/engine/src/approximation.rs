@@ -15,6 +15,14 @@ pub(crate) fn checked_error(error: &BuildError) -> Arc<str> {
     if let Some(plain) = message.strip_prefix("approximate: ") {
         return plain.into();
     }
+    if let Some(reason) = message.strip_prefix("shell: ") {
+        if let Some((wall, _)) = reason.strip_prefix("a wall of ").and_then(|s| s.split_once(" could not be made in this part (the kernel's inward offset failed:")) {
+            return format!("the exact kernel could not offset the shell walls inward by {wall}").into();
+        }
+        if reason.starts_with("a wall of ") && !reason.contains("the kernel's shell could not be measured:") {
+            return reason.into();
+        }
+    }
     let text = message.to_ascii_lowercase();
     if text.contains("triangle budget") {
         "the exact surface needs too many triangles"

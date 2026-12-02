@@ -157,8 +157,8 @@ pub enum Solid {
     Fillet { solid: Box<Solid>, radius: f64, edges: Vec<P3> },
     /// Bevel the selected chains by this distance along their faces.
     Chamfer { solid: Box<Solid>, size: f64, edges: Vec<P3> },
-    /// Hollow the body, optionally opening its outermost face in the picked direction.
-    Shell { solid: Box<Solid>, thickness: f64, open: Option<FacePick> },
+    /// Hollow inward, leaving the picked outermost flat faces open. An empty list keeps a closed cavity.
+    Shell { solid: Box<Solid>, thickness: f64, open: Vec<FacePick> },
     /// Drill inward from the picked point. No depth means through the whole body.
     Hole { solid: Box<Solid>, diameter: f64, depth: Option<f64>, at: FacePick },
     /// Drill these entries against the same uncut body, reporting the failing instance.

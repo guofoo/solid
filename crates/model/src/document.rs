@@ -54,7 +54,7 @@ pub enum Kind {
     Revolve { sketch: ItemId, angle: f64, axis: Option<solid_engine::CurveId> },
     Fillet { source: ItemId, radius: f64, edges: Vec<[f64; 3]> },
     Chamfer { source: ItemId, size: f64, edges: Vec<[f64; 3]> },
-    Shell { source: ItemId, thickness: f64, open: Option<FacePick> },
+    Shell { source: ItemId, thickness: f64, open: Vec<FacePick> },
     Hole { source: ItemId, diameter: f64, depth: Option<f64>, at: FacePick },
     Pattern { source: ItemId, whole_body: bool, pattern: PatternKind },
     Mirror { source: ItemId, whole_body: bool, plane: Plane3, offset: f64, keep: bool },

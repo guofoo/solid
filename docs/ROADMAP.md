@@ -3,10 +3,10 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.15 and v0.17 to v0.20 are done and tagged. Versions are
-tagged as they land, not in number order. In work: v0.16, the last of the first batch, and
-v0.21, v0.22, v0.24, v0.25 and v0.27 of the batch a by-hand survey ordered (decision
-N-055).**
+**Status (2026-12-02): v0.1 to v0.15, v0.17 to v0.20 and v0.24 are done and tagged. Versions
+are tagged as they land, not in number order. In work: v0.16, the last of the first batch
+(merging), and v0.21 (merging), v0.22, v0.23, v0.25 and v0.27 of the batch a by-hand survey
+ordered (decision N-055).**
 
 ## How this roadmap works
 
@@ -315,6 +315,21 @@ off-centre boss, and the boss moved; on the surveyed angle bracket, each wall ho
 diameter and its 15 and 20 mm from two edges read with two clicks; a density of 7.85 typed
 and the mass read.
 
+### v0.24 "Planes"
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.24.sh` plays the demo below and checks it.
+
+- A reference plane at a distance from a base plane or from a flat face of a part, or
+  midway between two parallel faces. It is an item in the tree, drawn as a pale rectangle
+  with its name, and it follows what it was made from (decision N-059).
+- A sketch on it; a mirror across it; the section plane on it.
+
+Demo script: the surveyed angle bracket's gussets as a SolidWorks user makes them: a plane
+10 mm in from one end face, a triangle on it extruded both sides into the bracket, a plane
+midway between the ends, the gusset mirrored across it; the bracket made 120 long and both
+gussets still 10 mm from their ends. A plane 20 above Top with a part on it. The section on
+a plane. A plane's face taken away, the message, and Use Pick.
+
 ## Next
 
 Five versions were started at the same time on 2026-12-02, each with half a day's timebox;
@@ -362,11 +377,6 @@ blind pockets when the wall was made 3 thick.
 
 - Extrude Cut and Hole: Through All, Up to Next, Up to a picked face.
 - A cut's depth is shown and edited on the cut, not on a hidden row under it.
-
-### v0.24 "Planes"
-
-- A reference plane at a distance from a plane or a face, or midway between two faces.
-  Sketch on it; mirror across it; it follows what it was made from.
 
 ### v0.25 "Sketch more"
 
