@@ -2,6 +2,7 @@
 
 mod sketch;
 mod finish;
+mod deletion;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternKind};

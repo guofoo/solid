@@ -133,34 +133,25 @@ impl State {
         if self.selection.is_empty() {
             return "Select something to delete".into();
         }
-        let removed = self.doc.remove(&self.selection);
-        self.selection.retain(|id| !removed.contains(id));
-        let mut messages = Vec::new();
-        if !removed.is_empty() {
-            let n = removed.len();
-            messages.push(format!("Deleted {n} object{}", if n == 1 { "" } else { "s" }));
-        }
-        for &id in &self.selection {
-            let Some(parent) = self.doc.parent_of(id).and_then(|p| self.doc.item(p)) else { continue };
-            let item = self.doc.item(id).unwrap();
-            let action = if let Some(feature) = [item, parent].into_iter().find(|i|
-                i.kind.is_modifier() && self.doc.repeated_by(i.id).is_none()) {
-                format!("Remove Feature takes {} off and keeps {}", feature.name, self.doc.inputs_of(feature.id)[0].name)
-            } else {
-                let mut target = parent;
-                while let Some(owner) = self.doc.parent_of(target.id).and_then(|p| self.doc.item(p)) {
-                    if matches!(&owner.kind, Kind::Combine { inputs, .. } if inputs.len() > 2 && inputs[0] != target.id) { break; }
-                    target = owner;
+        match self.doc.delete_features(&self.selection) {
+            Err(reason) => reason,
+            Ok((selection, mut message, feature)) => {
+                self.selection = selection;
+                if feature && !self.delete_hint_shown {
+                    self.delete_hint_shown = true;
+                    message.push_str(". Shift+Delete removes the whole part");
                 }
-                if target.id == parent.id && self.doc.inputs_of(target.id).len() == 1 {
-                    format!("Delete {} to remove both", target.name)
-                } else {
-                    format!("Delete {} to remove it and its inputs", target.name)
-                }
-            };
-            messages.push(format!("{} is used by {}. {action}", item.name, parent.name));
+                message
+            }
         }
-        messages.join(". ")
+    }
+
+    pub(super) fn delete_whole_parts(&mut self) -> String {
+        if self.selection.is_empty() { return "Select something to delete".into(); }
+        let roots: Vec<_> = self.selection.iter().filter_map(|&id| root_of(&self.doc, id).map(|r| r.id)).collect();
+        let count = self.doc.remove(&roots).len();
+        self.selection.clear();
+        format!("Deleted {count} part{}", if count == 1 { "" } else { "s" })
     }
 
     pub(super) fn duplicate_selection(&mut self) -> String {
@@ -622,12 +613,12 @@ mod tests {
         let root = s.doc.combine(CombineMode::Cut, &[a, b, c]).unwrap();
         s.selection = vec![a, b, c];
         let message = s.delete_selection();
-        assert!(message.contains("Deleted 1 object"));
-        assert!(message.contains("Box 1 is used by Cut 1. Delete Cut 1 to remove it and its inputs"));
-        assert!(message.contains("Box 3 is used by Cut 1. Delete Cut 1 to remove it and its inputs"));
-        assert_eq!(s.selection, [a, c]);
+        assert_eq!(s.doc.items().len(), 4);
+        assert!(message.contains("Box 1 is used by Cut 1. Shift+Delete removes the whole part"));
+        assert!(message.contains("Box 3 is used by Cut 1. Shift+Delete removes the whole part"));
+        assert_eq!(s.selection, [a, b, c]);
         s.selection = vec![root, a];
-        assert_eq!(s.delete_selection(), "Deleted 2 objects");
+        assert_eq!(s.delete_whole_parts(), "Deleted 1 part");
         assert!(s.selection.is_empty());
     }
 
@@ -752,5 +743,60 @@ fn a_refused_delete_names_the_consumer_and_an_available_way_out() {
         assert_eq!(s.delete_selection(), expected);
         assert_eq!(s.doc.revision(), before);
         assert_eq!(s.selection, [item]);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn deleting_the_brackets_last_finish_keeps_its_stock_and_undo_restores_the_selection() {
+    let mut s = State::default();
+    s.doc = Document::from_json(include_str!("../../samples/bracket.solid")).unwrap();
+    let root = s.doc.roots()[0].id;
+    let base = s.doc.inputs_of(root)[0].id;
+    s.selection = vec![root];
+    s.doc.remember_selection(&s.selection);
+    let original = s.doc.items().to_vec();
+    let message = s.delete_selection();
+    assert!(s.doc.item(base).is_some(), "Delete discarded the whole bracket");
+    assert!(message.contains("Removed Chamfer 1. Fillet 1 is the part's last feature now"));
+    assert_eq!(s.selection, [base]);
+    s.doc.remember_selection(&s.selection);
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(), original);
+    assert_eq!(s.doc.history_selection(), [root]);
+}
+
+#[cfg(test)]
+#[test]
+fn deleting_combinations_keeps_placed_inputs_and_a_mixed_refusal_is_atomic() {
+    use solid_model::ShapeKind;
+    for mode in [CombineMode::Intersect, CombineMode::Union, CombineMode::Cut] {
+        let mut s = State::default();
+        let a = s.doc.add(ShapeKind::Box);
+        let b = s.doc.add(ShapeKind::Box);
+        let c = s.doc.combine(mode, &[a, b]).unwrap();
+        let outer = s.doc.fillet(c, 1., vec![]).unwrap();
+        s.doc.set_position(c, [3., 0., 0.]);
+        s.doc.set_position(outer, [9., 0., 0.]);
+        let other = s.doc.add(ShapeKind::Sphere);
+        s.selection = vec![other, a];
+        let before = s.doc.items().to_vec();
+        assert!(s.delete_selection().contains("Box 1 is used by"));
+        assert_eq!(s.doc.items(), before);
+        let x = s.doc.item(b).unwrap().position[0];
+        s.selection = vec![c, other];
+        s.delete_selection();
+        assert_eq!(s.doc.parent_of(a), Some(outer));
+        assert_eq!(s.doc.item(a).unwrap().position[0], 3.);
+        if mode == CombineMode::Intersect {
+            assert_eq!(s.doc.item(b).unwrap().position[0], x+12.);
+            assert_eq!(s.doc.parent_of(b), None);
+        } else { assert!(s.doc.item(b).is_none()); }
+        assert!(s.doc.item(other).is_none());
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.items(), before);
+        s.selection = vec![a,b];
+        assert_eq!(s.delete_whole_parts(), "Deleted 1 part");
+        assert_eq!(s.doc.items().len(), 1);
     }
 }

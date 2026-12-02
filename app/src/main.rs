@@ -415,6 +415,7 @@ enum Command {
     Sketch(SketchCommand),
     Duplicate,
     Delete,
+    DeletePart,
     SelectAll,
     Visibility(ItemId, bool),
     Colour(ItemId, [u8; 3]),
@@ -453,6 +454,7 @@ struct State {
     path: Option<PathBuf>,
     disk_version: Option<solid_model::FileVersion>,
     selection: Vec<ItemId>,
+    delete_hint_shown: bool,
     picks: Vec<PickedPart>,
     /// Changes on an explicit selection, independently of passive topology rebinding.
     pick_intent: u64,
@@ -698,6 +700,7 @@ impl Default for State {
             path: None,
             disk_version: None,
             selection: Vec::new(),
+            delete_hint_shown: false,
             picks: Vec::new(),
             pick_intent: 0,
             part_owners: Default::default(),
@@ -987,6 +990,7 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
         KeyCode::KeyN if modifier => Command::Discard(Discard::New),
         KeyCode::KeyD if modifier => Command::Duplicate,
         KeyCode::KeyA if modifier => Command::SelectAll,
+        KeyCode::Delete if modifiers.shift => Command::DeletePart,
         KeyCode::Delete | KeyCode::Backspace => Command::Delete,
         KeyCode::Escape => Command::Pick(None, false),
         KeyCode::KeyF => Command::Fit,
@@ -1992,9 +1996,9 @@ impl App {
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
-            Command::Delete if self.s.editor.is_some() => self.drawing_effect(cx, Effect::Delete),
-            Command::Delete => {
-                let message = self.s.delete_selection();
+            Command::Delete | Command::DeletePart if self.s.editor.is_some() => self.drawing_effect(cx, Effect::Delete),
+            Command::Delete | Command::DeletePart => {
+                let message = if matches!(command, Command::DeletePart) { self.s.delete_whole_parts() } else { self.s.delete_selection() };
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
@@ -2142,7 +2146,7 @@ impl MatchEvent for App {
             (ids!(undo), Command::Undo),
             (ids!(redo), Command::Redo),
             (ids!(duplicate), Command::Duplicate),
-            (ids!(delete), Command::Delete),
+
             (ids!(view_fit), Command::Fit),
             (ids!(add_box), Command::Add(ShapeKind::Box)),
             (ids!(add_cylinder), Command::Add(ShapeKind::Cylinder)),
@@ -2168,6 +2172,10 @@ impl MatchEvent for App {
             if clicked(&self.ui, cx, id) {
                 self.command(cx, command);
             }
+        }
+
+        if let Some(keys) = self.ui.button(cx, ids!(delete)).clicked_modifiers(actions) {
+            self.command(cx, if keys.shift { Command::DeletePart } else { Command::Delete });
         }
 
         if self.s.file.is_some() {
