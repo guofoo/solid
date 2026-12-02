@@ -569,8 +569,7 @@ pub(super) fn lower(
                 _ => return Err(unsupported()),
             };
             let source = child(graph, body)?;
-            let mesh = worker.mesh_diagnostic(g::eval::brep_steps(graph, source), CHORD, Some(stop))?;
-            let tools = shape.cutters(&mesh, diameter, depth, entries, seed, stop)?;
+            let tools = super::drill::cutters(worker, g::eval::brep_steps(graph, source), shape, diameter, depth, entries, seed, stop)?;
             origins.hole_row = Some(tools.row);
             let mut heads = Vec::new();
             for part in tools.heads {

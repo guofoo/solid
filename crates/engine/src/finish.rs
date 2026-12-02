@@ -11,10 +11,10 @@ use std::sync::Arc;
 
 // Older point-only holes followed a small change in stock thickness along their drill axis.
 // The historical 8-to-12 mm symmetric plate edit moves either surface by two millimetres.
-const DRILL_AXIAL_TOLERANCE: f64 = 2.0;
+pub(super) const DRILL_AXIAL_TOLERANCE: f64 = 2.0;
 // A legacy blind bore can start inside thickened stock. Its former floor must be
 // in the same continuous material up to the new entry, at most 10 mm away.
-const DRILL_INSIDE_TOLERANCE: f64 = 10.0;
+pub(super) const DRILL_INSIDE_TOLERANCE: f64 = 10.0;
 
 pub(super) fn normal(pick: FacePick) -> Result<P3, BuildError> {
     if !pick.point.iter().all(|x| x.is_finite()) {
@@ -63,7 +63,7 @@ impl crate::Mesh {
     }
 }
 
-fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, BuildError> {
+pub(super) fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, BuildError> {
     let faces = || mesh.triangles.iter().map(|tri| ((), tri.map(|i| {
         let v = mesh.vertices[i as usize];
         [v.x, v.y, v.z]
@@ -87,12 +87,6 @@ pub(super) fn root_clearance(mesh: &TriMesh, point: P3, outward: P3, size: f64) 
         return Err(BuildError::new("The finish reaches through its support."));
     }
     Ok(())
-}
-
-/// A resize can move the seed plane. Carry its shift through the rigid copies.
-pub(super) fn seed_shift(input: &TriMesh, seed: FacePick) -> Result<f64, BuildError> {
-    let n = normal(seed)?;
-    Ok(dot(sub(hole_start(input, seed.point, n)?.point, seed.point), n))
 }
 
 impl crate::Solid {
@@ -123,11 +117,11 @@ impl DrillLocations {
     }
 }
 
-pub(super) fn drill_entry(input: &TriMesh, at: FacePick, shift: Option<f64>, index: usize, radius: f64) -> Result<(P3, P3, f64), BuildError> {
+pub(super) fn drill_entry(surface_at: &mut impl FnMut(P3, P3) -> Result<FacePick, BuildError>, at: FacePick, shift: Option<f64>, index: usize, radius: f64) -> Result<(P3, P3, f64), BuildError> {
     let n = normal(at)?;
     let entry = std::array::from_fn(|i| at.point[i] + shift.unwrap_or(0.) * n[i]);
-    let surface = hole_start(input, entry, n).map_err(|e| {
-        if shift.is_some() { BuildError::new(format!("Hole copy {}: {}", index + 1, e.message)) } else { e }
+    let surface = surface_at(entry, n).map_err(|e| {
+        if shift.is_some() && !matches!(e.kind, crate::BuildErrorKind::Refused(_)) { BuildError::new(format!("Hole copy {}: {}", index + 1, e.message)) } else { e }
     })?;
     let start = surface.point;
     if shift.is_some() {

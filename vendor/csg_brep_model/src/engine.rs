@@ -266,12 +266,18 @@ impl Engine {
     pub fn read_body<T: Send + 'static>(&self, steps: Vec<BrepStep>,
         read: impl Fn(&Kernel, &mut Body) -> Result<T, BrepError> + Send + 'static,
     ) -> Result<T, BrepFailure> {
+        self.read_body_cancellable(steps, None, read).map_err(Into::into)
+    }
+
+    pub fn read_body_cancellable<T: Send + 'static>(&self, steps: Vec<BrepStep>, cancelled: Option<&dyn Fn() -> bool>,
+        read: impl Fn(&Kernel, &mut Body) -> Result<T, BrepError> + Send + 'static,
+    ) -> Result<T, Diagnostic> {
         let (send, receive) = channel();
         let job = Box::new(move |k: &Kernel, b: &mut Body| {
             send.send(read(k, b)?).map_err(|_| BrepError::Cancelled)
         });
-        self.ask(steps, Want::Read(job), None)?;
-        receive.recv().map_err(|_| gone().into())
+        self.ask(steps, Want::Read(job), cancelled)?;
+        receive.recv().map_err(|_| gone())
     }
 
     pub fn mesh_diagnostic(&self, steps: Vec<BrepStep>, chord: f64, cancelled: Option<&dyn Fn() -> bool>) -> Result<Arc<TriMesh>, Diagnostic> {

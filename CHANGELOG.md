@@ -2,6 +2,13 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- A saved hole on a curved wall could show a different exact volume after
+  turning the drill around a cylinder. Exact holes now start on a bounded
+  flat face of the stock. A curved entry shows an approximate result and
+  explains why, for simple holes, tap drills, counterbores and countersinks.
+
 ## v0.30.1: the repairs for the first two reviews (2026-12-02)
 
 Two engineers who wrote none of the day's code reviewed its first eight versions (v0.15 to

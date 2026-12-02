@@ -1,6 +1,7 @@
 //! Translate an entire recipe before publishing any geometry to a caller.
 mod acceptance;
 mod chains;
+mod drill;
 mod names;
 mod recipe;
 mod round;
