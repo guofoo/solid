@@ -154,8 +154,41 @@ One entry per version: what a user can now do, and what is known not to work yet
   was already in two pieces says "leaves pieces that do not touch"; a sketch stays hidden
   while the feature built from it has failed; a Sketch Row takes a spacing too small to
   tell its copies apart; the reason for an approximate body is cut off in the panel.
-- The fourth by-hand session and the third grade are on this build and will be recorded
-  with the next release.
+- From the fourth by-hand session, on this build (10 of the morning's 12 findings repaired,
+  2 in part), all in repair or ordered (decision N-081):
+  - **An ordinary edit can stop a part.** On a pillow block, changing the base's length from
+    120 to 160, or the boss's height from 45 to 60, in a fully dimensioned profile makes the
+    plain extrusion approximate, and the fillet, the slots and the chamfers after it fail. A
+    profile drawn at that size from new is exact.
+  - **A Revolve whose profile has an edge on the axis is never exact**, so a knob or a shaft
+    cannot be exported to STEP.
+  - **A pattern of cuts can run out of time**: twelve flutes round a knob never become
+    exact; a grid of 24 holes became exact only after the file was opened again.
+  - Up to Next is refused because of a chamfer or a round face that the profile never
+    reaches, and cannot end in a round bore.
+  - A Hole cannot go on a round face, and From two edges refuses the edges of a face that a
+    rim was joined to. A mirrored Hole that no longer lands on the part says "Pick it
+    again", which cannot be done.
+  - In a sketch: a typed length ends the chain of a Line; the origin cannot be picked where
+    a line passes over it, and a Centre Rectangle on the origin is not tied to it; a Sketch
+    Row cannot be edited once applied, and Return in Count applies it at the default
+    spacing; a click on a sketch axis shows the part's Position fields, where a typed value
+    moves the whole part.
+  - Extrude Cut from a sketch on a reference plane wants the part selected as well. The
+    M4 countersink is 8.3 mm, smaller than the screw's head. The recovery offer gives its
+    time in UTC, and a STEP file's solid is named after the last feature.
+
+**Architect's grade, given on 2026-12-02 at 14:30 on this release and the split that followed
+it: 72 of 100** (90 passes; decision N-046). The second grade, on v0.30.5, was 66.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 17 of 25 (the tester's mark) | Up to Next and the typed length of a Line fall short of what this entry says; the third part, a knob, could not be finished |
+| It tells the truth | 19 of 25 (the tester's mark) | Every number shown was right or marked "about" and no work was lost; but an ordinary resize turns later features "failed", and one failure asks for a repair that does not exist |
+| A SolidWorks user needs no guide | 11 of 20 (the tester's mark) | Sketching is slow (typed lengths, the origin, rows); holes do not go where a designer puts them; patterns cannot be edited |
+| The code can be kept | 17 of 20 | `app/src/main.rs` is split (N-079) and waits end on facts; about 25 pending fields of the app are still written from every area, and some modelling rules still live in `app` |
+| The record is honest | 8 of 10 | Two claims of this entry were too wide and were corrected only after the review; the architect's notes carried guessed times |
+
 
 ## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
 

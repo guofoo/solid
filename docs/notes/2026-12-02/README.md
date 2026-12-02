@@ -86,6 +86,7 @@ change `app/src/main.rs` until the split is merged.
 | Review D: geometry, files and workers, second eight versions | 14 confirmed faults, 2 suspected | `review-d-geometry-second-eight.md` |
 | By-hand 3, on main with v0.30.4 | "No, not without a guide"; the tester's marks 15 of 25 and 10 of 20 | `by-hand-3-on-v0.30.4.md` |
 | Review E: the repairs of v0.30.6 | Two passes (the first a reading of seven minutes, sent back to run things): 7 confirmed faults, 1 withdrawn; the exact Rib, the names under an approximate Rib, Select Other and the lists held | `review-e-repairs-of-v0.30.6.md`, probes in `review-e-probes/` |
+| By-hand 4, on v0.30.6 | "No: a SolidWorks user still needs a guide"; the tester's marks 17 of 25, 19 of 25 (truth) and 11 of 20; 10 of the morning's 12 repaired, 2 in part | `by-hand-4-on-v0.30.6.md`, the parts that show the faults in `by-hand-4/` |
 
 All 52 confirmed review faults have a repair, each reproduced by a failing test first. They
 were merged by one engineer on one branch per pass (N-069), who found six more faults that no
@@ -97,6 +98,7 @@ single branch had. The findings of by-hand 3 are repaired in v0.30.6.
 | --- | --- | --- | --- |
 | 01:55 | v0.14.5 | 75 of 100 | The first grade; in the changelog under v0.14.5. Too generous in its first and third rows: its testers had followed the tour, not built parts |
 | 10:50 | main with v0.30.4 | 66 of 100 | It does what it says 15, tells the truth 17, needs no guide 10, the code can be kept 15 (an estimate, not re-audited), the record is honest 9 |
+| 14:30 | v0.30.6 and the split | 72 of 100 | It does what it says 17, tells the truth 19, needs no guide 11 (the tester's marks), the code can be kept 17, the record is honest 8 |
 
 ## Things on the way worth remembering
 

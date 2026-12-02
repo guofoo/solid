@@ -565,12 +565,17 @@ Demo script:
 
 | What | State |
 | --- | --- |
-| The fourth by-hand session, on v0.30.6: this morning's findings again, three new parts, and the third grade | Running |
+| The fourth by-hand session, on v0.30.6 | Done: 10 of the morning's 12 findings repaired, 2 in part; two of three new parts finished exact; fourteen new findings |
 | Review E: the repairs of v0.30.6 read and run by someone who did not write them | Done: seven confirmed faults, none that loses a file; the exact Rib held in a dozen probes |
 | `app/src/main.rs` split into modules (N-079) | Done, on `main`: 5,523 lines to 334 |
 | The repairs for review E (v0.30.7) | First phase on `main` (a Mirror about the face a cut starts on stays exact, and four smaller ones); second phase running (`fixe`) |
 | v0.31: a Hole at the points of a sketch | The model and the engine are done and checked; the window is running (`v031`) |
-| The repairs for the fourth by-hand session | Next |
+| The third grade, on v0.30.6 and the split: 72 of 100 (66 before). "No, not without a guide"; 17 of 25, 19 of 25, 11 of 20 | In the changelog under v0.30.6 |
+| A part that can be exact stays exact: an edited profile, a Revolve on its axis (N-081) | Starting |
+| A pattern of cuts that runs out of time | Starting |
+| Up to Next along the tool's own profile, and into a bore (N-082) | Next |
+| Holes on a round face and from any edge of the part (N-083), after v0.31 | Next |
+| Sketch habits: a Line that chains, the origin, a row that can be edited | Next |
 
 ## Later (pulled in by demand, order not fixed)
 
