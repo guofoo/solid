@@ -330,6 +330,11 @@ script_mod! {
                     Line{}
                     Bar{
                         status := Label{text: "Ready" draw_text.color: #x4b5563}
+                        open_conflict := Row{visible: false width: Fit
+                            open_conflict_text := Label{text: "" draw_text.color: #x4b5563}
+                            open_anyway := Button{text: "Open Anyway"}
+                            cancel_open := Button{text: "Cancel"}
+                        }
                         sketch_status := Label{visible: false draw_text.color: #x4b5563}
                         Filler{}
                         hint := Label{text: "Drag: orbit   Shift-drag or right button: pan   Wheel: zoom   mm" draw_text.color: #x6b7280}
@@ -430,8 +435,9 @@ enum Command {
 }
 
 enum FileResult {
-    Opened((Document, solid_model::FileVersion)),
-    Saved(u64, Option<String>, solid_model::FileVersion),
+    Opened(Document, solid_model::FileVersion, Arc<disk::OpenDocument>),
+    OpenElsewhere,
+    Saved(u64, Option<String>, solid_model::FileVersion, Arc<disk::OpenDocument>),
     Exported(String),
     NewPath,
 }
@@ -455,6 +461,8 @@ struct State {
     doc: Document,
     path: Option<PathBuf>,
     disk_version: Option<solid_model::FileVersion>,
+    open_document: Option<Arc<disk::OpenDocument>>,
+    open_elsewhere: Option<PathBuf>,
     selection: Vec<ItemId>,
     last_combination_notices: HashMap<ItemId, (u64, String)>,
     delete_hint_shown: bool,
@@ -734,6 +742,8 @@ impl Default for State {
             doc: Document::new(),
             path: None,
             disk_version: None,
+            open_document: None,
+            open_elsewhere: None,
             selection: Vec::new(),
             last_combination_notices: HashMap::new(),
             delete_hint_shown: false,
@@ -1689,6 +1699,7 @@ impl App {
         self.s.doc = Document::new();
         self.s.path = None;
         self.s.disk_version = None;
+        self.s.open_document = None;
         self.s.selection.clear();
         self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, false, false);
         self.status(cx, "New document");
@@ -1777,22 +1788,50 @@ impl App {
         };
         let revision = self.s.doc.revision();
         let previous = if mode == WriteMode::Replace { self.s.disk_version.clone() } else { None };
+        let current = self.s.open_document.clone();
         self.start_file(cx, path, FileOperation::Save, move |chosen| {
             let name = chosen.file_name().unwrap_or(chosen.as_os_str()).to_string_lossy();
+            if ordinary_save { disk::check(chosen, &name, previous.as_ref())?; }
+            let disk::OpenClaim::Held(lease) = disk::claim(chosen, current, true)
+                .map_err(|error| format!("Could not save \"{name}\". {error}"))? else { unreachable!() };
             let version = if ordinary_save {
-                disk::check(chosen, &name, previous.as_ref())?;
                 snapshot.write_recorded(mode, |stage, dest, new| {
                     disk::publish(stage, dest, &name, previous.as_ref(), new, disk::exchange)
                 })
             } else {
                 snapshot.write_version(mode)
             }?;
-            Ok(FileResult::Saved(revision, note, version))
+            Ok(FileResult::Saved(revision, note, version, lease))
         });
     }
 
     fn open_from(&mut self, cx: &mut Cx, path: PathBuf) {
-        self.start_file(cx, path, FileOperation::Open, |path| Document::open_recorded(path).map(FileResult::Opened));
+        self.read_document(cx, path, false, false);
+    }
+
+    fn read_document(&mut self, cx: &mut Cx, path: PathBuf, allow_new: bool, anyway: bool) {
+        let current = self.s.open_document.clone();
+        self.start_file(cx, path, FileOperation::Open, move |path| {
+            if allow_new && !path.exists() { return Ok(FileResult::NewPath); }
+            let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+            match disk::claim(path, current, anyway)
+                .map_err(|error| format!("Could not open \"{name}\". {error}"))? {
+                disk::OpenClaim::Elsewhere => Ok(FileResult::OpenElsewhere),
+                disk::OpenClaim::Held(lease) => {
+                    let (doc, version) = Document::open_recorded(path)?;
+                    Ok(FileResult::Opened(doc, version, lease))
+                }
+            }
+        });
+    }
+
+    fn answer_open_elsewhere(&mut self, cx: &mut Cx, open: bool) {
+        let Some(path) = self.s.open_elsewhere.take() else { return };
+        self.ui.view(cx, ids!(open_conflict)).set_visible(cx, false);
+        self.ui.label(cx, ids!(status)).set_visible(cx, true);
+        self.ui.label(cx, ids!(hint)).set_visible(cx, true);
+        if open { self.read_document(cx, path, false, true); }
+        else { self.status(cx, "Open cancelled"); }
     }
 
     fn start_file(&mut self, cx: &mut Cx, path: PathBuf, operation: FileOperation,
@@ -1824,7 +1863,8 @@ impl App {
         };
         let path = self.s.file.take().unwrap().path;
         match result {
-            Ok(FileResult::Saved(revision, note, version)) => {
+            Ok(FileResult::Saved(revision, note, version, lease)) => {
+                self.s.open_document = Some(lease);
                 self.s.disk_version = Some(version);
                 self.s.doc.acknowledge_save(revision);
                 let mut message = format!("Saved {}", path.display());
@@ -1843,7 +1883,19 @@ impl App {
                 self.s.path = Some(path);
                 self.status(cx, "Ready");
             }
-            Ok(FileResult::Opened((doc, version))) => {
+            Ok(FileResult::OpenElsewhere) => {
+                let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+                self.ui.label(cx, ids!(open_conflict_text))
+                    .set_text(cx, &format!("{name} is already open in another copy of Solid"));
+                self.s.open_elsewhere = Some(path);
+                self.ui.label(cx, ids!(status)).set_visible(cx, false);
+                self.ui.label(cx, ids!(hint)).set_visible(cx, false);
+                self.ui.view(cx, ids!(open_conflict)).set_visible(cx, true);
+                self.ui.button(cx, ids!(cancel_open)).set_key_focus(cx);
+                return;
+            }
+            Ok(FileResult::Opened(doc, version, lease)) => {
+                self.s.open_document = Some(lease);
                 self.s.disk_version = Some(version);
                 self.s.doc = doc;
                 self.s.selection.clear();
@@ -2136,9 +2188,7 @@ impl MatchEvent for App {
         // A path on the command line: open it, or start a new document that saves there.
         let path = launch_path(std::env::args_os().skip(1));
         match path {
-            Some(path) => self.start_file(cx, path, FileOperation::Open, |path| {
-                if path.exists() { Document::open_recorded(path).map(FileResult::Opened) } else { Ok(FileResult::NewPath) }
-            }),
+            Some(path) => self.read_document(cx, path, true, false),
             None => self.document_changed(cx),
         }
     }
@@ -2163,6 +2213,14 @@ impl MatchEvent for App {
     }
 
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
+        if self.s.open_elsewhere.is_some() {
+            if self.ui.button(cx, ids!(open_anyway)).clicked(actions) {
+                self.answer_open_elsewhere(cx, true);
+            } else if self.ui.button(cx, ids!(cancel_open)).clicked(actions) {
+                self.answer_open_elsewhere(cx, false);
+            }
+            return;
+        }
         // Fields first: a click elsewhere takes the focus from a field in the same batch, and
         // its value belongs to the item that was selected before the click.
         if self.s.file.is_none() && self.s.accepts_commands() {
@@ -2531,6 +2589,11 @@ impl AppMain for App {
             }
         }
         if let Event::KeyDown(key) = event {
+            if self.s.open_elsewhere.is_some() {
+                if key.key_code == KeyCode::Escape { self.answer_open_elsewhere(cx, false); }
+                else { self.ui.handle_event(cx, event, &mut Scope::empty()); }
+                return;
+            }
             if self.s.file.is_some() {
                 if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
                     self.command(cx, cmd);
@@ -3308,6 +3371,45 @@ mod tests {
             }
             app.new_document(&mut cx);
         }
+    }
+
+    #[test]
+    fn the_chooser_and_launch_path_offer_the_same_open_conflict_choice() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let path = std::env::temp_dir().join(format!("solid-open-choice-{}.solid", std::process::id()));
+        let mut on_disk = Document::new();
+        on_disk.add(ShapeKind::Cylinder);
+        on_disk.save(&path).unwrap();
+        let disk::OpenClaim::Held(_other) = disk::claim(&path, None, false).unwrap() else { panic!() };
+        for launch in [true, false] {
+            app.s.doc.add(ShapeKind::Box);
+            let revision = app.s.doc.revision();
+            if launch {
+                app.read_document(&mut cx, path.clone(), true, false);
+            } else {
+                app.s.asked = Some(Asked::Open(revision));
+                app.handle_actions(&mut cx, &[Box::new(FileDialogAction::FileSelected {
+                    id: id!(dialog), paths: vec![path.clone()],
+                })]);
+            }
+            wait_for_file(&mut cx, &mut app);
+            assert!(app.ui.view(&cx, ids!(open_conflict)).visible());
+            assert!(app.ui.label(&cx, ids!(open_conflict_text)).text().contains("is already open in another copy of Solid"));
+            assert_eq!(app.s.doc.revision(), revision);
+            let button = if launch { ids!(cancel_open) } else { ids!(open_anyway) };
+            let uid = app.ui.button(&cx, button).widget_uid();
+            let actions = cx.capture_actions(|cx| cx.widget_action(uid, ButtonAction::Clicked(Default::default())));
+            app.handle_actions(&mut cx, &actions);
+            assert!(!app.ui.view(&cx, ids!(open_conflict)).visible());
+            if launch {
+                assert!(app.s.file.is_none());
+                assert_eq!(app.s.doc.revision(), revision);
+            } else {
+                wait_for_file(&mut cx, &mut app);
+                assert_eq!(app.s.doc.items(), on_disk.items());
+            }
+        }
+        std::fs::remove_file(path).unwrap();
     }
 
     #[test]
