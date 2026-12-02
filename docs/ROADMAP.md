@@ -3,10 +3,10 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.27 are done (v0.26 and the audit repairs v0.23.1 at the
-gate). In work: v0.28, v0.29 and v0.30; v0.25.1, which makes a large sketch keep up; and the
-fix release for two independent reviews of the day's versions, which confirmed 34 faults and
-is being integrated on one branch (decision N-069).**
+**Status (2026-12-02): v0.1 to v0.27 are done, with the audit repairs v0.23.1 and the sketch
+speed release v0.25.1 (v0.26 and v0.25.1 at the gate). In work: v0.28, v0.29 and v0.30, and
+the fix release for two independent reviews of the day's versions, which confirmed 34 faults
+and is being integrated on one branch (decision N-069).**
 
 ## How this roadmap works
 
@@ -410,6 +410,15 @@ Demo script: a 100 by 70 rectangle from its centre, widened and still centred; f
 from one by a pattern; four bosses from one by two mirrors, and the first one moved; a
 groove from a circle by Offset, and the circle resized; a circle and a rectangle trimmed
 into a keyhole and extruded, the volume against its formula.
+
+### v0.25.1 "A sketch that keeps up"
+
+Done on 2026-12-02. From the code audit and the sketch engineer's own measurement: one edit
+of a length took 2.3 s on a sketch of 200 lines and 21 s when the lines were joined by
+coincidence relations. Now 6 and 9 ms; a sketch of 61 curves made with v0.25's tools edits
+in 24 ms and drags at about forty positions a second. Solved positions agree with the old
+path to 1e-9 mm on every sample and demo sketch. Solving still runs on the UI thread
+(N-025): a large sketch of coupled or redundant relations can still pause the editor.
 
 ### v0.26 "Holes and ribs"
 
