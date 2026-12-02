@@ -7,6 +7,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Opening a side of an extruded plate could turn its hole into a solid plug. The feature now reports “no closed outline” and keeps the last good picture until the contour is closed.
 - A Fillet above a failed Hole could stay at “Checking feature history” when its sketch was on an offset base plane. History now resolves the sketch and returns the rebuilt body or the reason it failed.
 - Closing two pieces of an old outline into separate loops used to give the first loop the old face name. Both now receive new names, in either drawing order. A feature on the old face reports that it is gone.
+- Removing a Hole used to reset the box beneath it to the default density. A density edit now applies through the part’s stock history, including rollback, feature removal and Undo. Separate Boolean tools keep their own density.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 

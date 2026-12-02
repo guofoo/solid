@@ -109,6 +109,16 @@ impl Item {
         }
     }
 
+    /// The body whose material continues through this feature. A Boolean tool
+    /// keeps its own material if it later becomes a separate part again.
+    pub(crate) fn stock_input(&self) -> Option<ItemId> {
+        if self.kind.is_modifier() || matches!(self.kind, Kind::Combine { .. }) {
+            self.input_ids().next().copied()
+        } else {
+            None
+        }
+    }
+
     fn input_ids_mut(&mut self) -> impl Iterator<Item = &mut ItemId> {
         let (ids, last): (&mut [ItemId], Option<&mut ItemId>) = match &mut self.kind {
             Kind::Combine { inputs, .. } | Kind::Loft { sections: inputs } => (inputs, None),
@@ -886,8 +896,23 @@ impl Document {
 
     /// Recolours an item. One undo step.
     pub fn set_density(&mut self, id: ItemId, density: f64) -> bool {
-        density.is_finite() && density > 0. && self.item(id).is_some_and(Item::is_body)
-            && self.change(id, |item| item.density = density)
+        if !density.is_finite() || density <= 0.
+            || !self.item(id).is_some_and(|i| i.is_body() && i.density != density) {
+            return false;
+        }
+        let mut head = id;
+        while let Some(parent) = self.items.iter().find(|i| i.stock_input() == Some(head)) {
+            head = parent.id;
+        }
+        self.record();
+        let mut next = Some(head);
+        while let Some(id) = next {
+            let item = self.items.iter_mut().find(|i| i.id == id).expect("stock is owned");
+            item.density = density;
+            next = item.stock_input();
+        }
+        self.changed();
+        true
     }
 
     pub fn set_color(&mut self, id: ItemId, color: [u8; 3]) {

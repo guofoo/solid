@@ -509,6 +509,20 @@ fn read_document(root: &Value) -> Result<Document, String> {
         }
     }
     validate_inputs(&items, &indices)?;
+    // Earlier files could store a different density at each history position.
+    // The last feature of each stock chain carries the chosen part material.
+    if items.iter().any(|i| i.stock_input().is_some_and(|id| items[indices[&id]].density != i.density)) {
+        let stocks: std::collections::HashSet<_> = items.iter().filter_map(Item::stock_input).collect();
+        let heads: Vec<_> = items.iter().filter(|i| !stocks.contains(&i.id))
+            .map(|i| (i.stock_input(), i.density)).collect();
+        for (mut next, density) in heads {
+            while let Some(id) = next {
+                let stock = &mut items[indices[&id]];
+                stock.density = density;
+                next = stock.stock_input();
+            }
+        }
+    }
     for feature in &items {
         if matches!(feature.kind, Kind::Sweep { .. } | Kind::Loft { .. }) {
             for id in feature.input_ids() {

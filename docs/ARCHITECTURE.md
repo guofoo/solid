@@ -120,7 +120,7 @@ Only explicit document edits persist names. Geometry caches, kernel keys and per
 face and edge numbers stay out of the file. The engine lowers a picked repeat after resolving
 its name on the seed to a straight edge, flat plane or cylindrical axis. The exact mesh also
 exposes line segments and circular or cylindrical axes to Measure, which computes the shortest
-distances in model coordinates. Density is an item property, and mass is density times the
+distances in model coordinates. Density follows the part through its stock history, and mass is density times the
 current measured volume. File version 18 covers a non-default density, a named mirror face,
 or a picked circular axis. Plane definitions and links require version 19.
 
