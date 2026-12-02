@@ -1,5 +1,6 @@
 //! The document: its items, the edits on them, and undo/redo.
 
+mod part_names;
 mod planes;
 pub use planes::{PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 mod sketch;
@@ -85,6 +86,8 @@ pub struct Item {
     pub suppressed: bool,
     pub pick_names: Vec<Option<solid_engine::PickName>>,
     pub plane_link: Option<PlaneLink>,
+    /// Optional part heading on the first body in its history.
+    pub part_name: Option<String>,
 }
 
 impl Item {
@@ -370,7 +373,7 @@ impl Document {
             color: self.item(*base)?.color,
             density: self.item(*base)?.density,
             visible: true,
-            pick_names: vec![], plane_link: None, suppressed: false,
+            pick_names: vec![], part_name: None, plane_link: None, suppressed: false,
         };
         Some(self.insert(item))
     }
@@ -604,7 +607,7 @@ impl Document {
             color: self.next_color(),
             density: 1.,
             visible: true,
-            pick_names: vec![], plane_link: None, suppressed: false,
+            pick_names: vec![], part_name: None, plane_link: None, suppressed: false,
         };
         self.insert(item)
     }

@@ -129,7 +129,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = MULTI_SHELL_SINCE;
+const PART_NAME_SINCE: u64 = 21;
+const VERSION: u64 = PART_NAME_SINCE;
 const MEASURE_AND_MIRROR_SINCE: u64 = 18;
 const OUTLINES_SINCE: u64 = 17;
 const MULTI_SHELL_SINCE: u64 = 20;
@@ -155,7 +156,8 @@ impl Document {
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
         let multiple_openings = self.items().iter().any(|i| matches!(&i.kind, Kind::Shell { open, .. } if open.len() > 1));
-        let version = if multiple_openings { MULTI_SHELL_SINCE }
+        let version = if self.items().iter().any(|i| i.part_name.is_some()) { PART_NAME_SINCE }
+            else if multiple_openings { MULTI_SHELL_SINCE }
             else if self.items().iter().any(|i| i.reference_plane().is_some()) { planes::SINCE }
             else if self.items().iter().any(|i| i.density != 1. || match i.kind {
                 Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. }, .. } => true,
@@ -177,6 +179,9 @@ impl Document {
             out.push_str(if i == 0 { "\n    {\n" } else { ",\n    {\n" });
             let _ = writeln!(out, "      \"id\": {},", item.id);
             let _ = writeln!(out, "      \"name\": {},", quoted(&item.name));
+            if let Some(name) = &item.part_name {
+                let _ = writeln!(out, "      \"part_name\": {},", quoted(name));
+            }
             if item.density != 1. {
                 let _ = writeln!(out, "      \"density\": {:?},", item.density);
             }
@@ -747,7 +752,9 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
             return Err("has an invalid plane link".into());
         }
     }
-    Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), density, visible, suppressed, plane_link })
+    let part_name = entry.get("part_name").filter(|_| version >= PART_NAME_SINCE)
+        .map(|v| v.as_str().filter(|n| !n.trim().is_empty()).map(str::to_owned).ok_or("needs a nonempty part name")).transpose()?;
+    Ok(Item { id, name, part_name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), density, visible, suppressed, plane_link })
 }
 
 fn read_combine(entry: &Value) -> Result<Kind, String> {

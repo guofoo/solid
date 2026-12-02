@@ -118,7 +118,7 @@ impl Document {
             visible: true,
             suppressed: false,
             pick_names: names.into_iter().map(Some).collect(),
-            plane_link: None,
+            part_name: None, plane_link: None,
         }))
     }
 

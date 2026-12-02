@@ -394,7 +394,7 @@ impl Document {
             color: self.next_color(),
             density: 1.,
             visible: true,
-            plane_link: None,
+            part_name: None, plane_link: None,
             pick_names: vec![], suppressed: false,
         })
     }
