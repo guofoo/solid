@@ -243,6 +243,52 @@ fn a_failed_copy_warns_once_retries_and_keeps_the_window_editable() {
 }
 
 #[test]
+fn a_recent_list_that_cannot_be_written_is_reported_once_until_it_works_again() {
+    let root = Temp::new();
+    fs::create_dir(root.join("recent.lock")).unwrap(); // the list can never be written
+    let (jobs, answers) = (channel(), channel());
+    let worker = {
+        let root = root.to_path_buf();
+        let (receive, send) = (jobs.1, answers.0);
+        std::thread::spawn(move || run(root, receive, send))
+    };
+    for name in ["one.solid", "two.solid"] {
+        jobs.0.send(Work::Remember(root.join(name))).unwrap();
+    }
+    jobs.0.send(Work::RecentList).unwrap();
+    let failed = |replies: &[Reply]| -> Vec<String> {
+        replies.iter().filter_map(|r| match r { Reply::RecentFailed(m) => Some(m.clone()), _ => None }).collect()
+    };
+    let mut replies = vec![answers.1.recv().unwrap(), answers.1.recv().unwrap()];
+    assert!(matches!(replies[1], Reply::Recent(..)), "the list request was not answered");
+    assert_eq!(failed(&replies), ["Could not add one.solid to Recent. invalid Recent lock file"]);
+    fs::remove_dir(root.join("recent.lock")).unwrap();
+    jobs.0.send(Work::Remember(root.join("three.solid"))).unwrap();
+    replies.push(answers.1.recv().unwrap());
+    assert!(matches!(replies[2], Reply::Recent(..)), "the list did not work again");
+    fs::remove_file(root.join("recent.lock")).unwrap();
+    fs::create_dir(root.join("recent.lock")).unwrap();
+    jobs.0.send(Work::Remember(root.join("four.solid"))).unwrap();
+    drop(jobs.0);
+    worker.join().unwrap();
+    replies.extend(answers.1.try_iter());
+    assert_eq!(failed(&replies[3..]), ["Could not add four.solid to Recent. invalid Recent lock file"]);
+
+    // The window shows it in the status line.
+    let data = Temp::new();
+    fs::create_dir(data.join("recent.lock")).unwrap();
+    let (mut cx, mut app) = start(&data);
+    app.files.as_ref().unwrap().queue(Work::Remember(data.join("part.solid")));
+    let end = Instant::now() + Duration::from_secs(15);
+    while !app.ui.label(&cx, ids!(status)).text().contains("Could not add part.solid to Recent") {
+        assert!(Instant::now() < end, "{}", app.ui.label(&cx, ids!(status)).text());
+        app.file_notifications(&mut cx);
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    orphan(&mut app);
+}
+
+#[test]
 fn a_save_acknowledging_an_older_revision_keeps_later_edits_at_the_new_destination() {
     let root = Temp::new();
     let (mut cx, mut app) = start(&root);

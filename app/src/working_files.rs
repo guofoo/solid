@@ -33,6 +33,7 @@ enum Reply {
     Discarded(Offer, Result<(), String>),
     Unavailable(Offer),
     Recent(Vec<recent::Entry>, bool),
+    RecentFailed(String),
     Error(String),
 }
 
@@ -64,6 +65,7 @@ type Draft = (ItemId, solid_engine::P2, Vec<solid_engine::Segment>);
 fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
     let mut active = None;
     let mut rebase = false;
+    let mut recent_warned = false;
     let reply = |value| {
         let _ = answers.send(value);
         SignalToUI::set_ui_signal();
@@ -139,15 +141,28 @@ fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
                     Work::Forget(path) => recent::Change::Remove(path),
                     _ => unreachable!(),
                 };
-                // A background Remember failure must not obscure a successful
-                // Open/Save. An explicit Recent request reports its own failure.
+                // An update waits for its turn at the list (N-078). Only a list that
+                // cannot be written at all (no permission, no space) loses a Remember;
+                // the Open or Save itself succeeded, so say so once, until the list
+                // works again. An explicit Recent request reports its own failure.
                 match recent::update(&root, change) {
                     Ok(entries) => {
+                        if matches!(other, Work::Remember(_)) {
+                            recent_warned = false;
+                        }
                         reply(Reply::Recent(entries, matches!(other, Work::Forget(_))));
                         Ok(())
                     }
-                    Err(_) if matches!(other, Work::Remember(_)) => Ok(()),
-                    Err(e) => Err(e),
+                    Err(e) => match &other {
+                        Work::Remember(path) => {
+                            if !std::mem::replace(&mut recent_warned, true) {
+                                let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+                                reply(Reply::RecentFailed(format!("Could not add {name} to Recent. {e}")));
+                            }
+                            Ok(())
+                        }
+                        _ => Err(e),
+                    },
                 }
             }
         };
@@ -480,6 +495,8 @@ impl App {
                     files.recent = entries;
                     refresh |= files.showing_recent;
                 }
+                // Shown like a recovery warning: not over a file operation's own messages.
+                Reply::RecentFailed(message) => files.warning = Some(message),
                 Reply::Error(e) => {
                     status = Some(format!("Could not access Solid's working files. {e}"))
                 }
