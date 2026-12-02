@@ -296,32 +296,31 @@ impl State {
         Some(format!("Created {}", self.doc.item(id)?.name))
     }
 
-    pub(super) fn sketch_on_existing_face(&self, id: ItemId, sketch: &solid_model::Sketch) -> bool {
+    pub(super) fn sketch_face_query(&self, id: ItemId, sketch: &solid_model::Sketch) -> Option<SketchFaceQuery> {
         use solid_engine::Curve;
         use solid_viewport::math::{to_local_dir, to_local_point};
-        let Some(curve) = sketch.outlines.first().and_then(|(_, edges)| edges.first())
-            .and_then(|edge| dimensions::lookup(&sketch.curves, *edge)) else { return false };
+        let curve = sketch.outlines.first().and_then(|(_, edges)| edges.first())
+            .and_then(|edge| dimensions::lookup(&sketch.curves, *edge))?;
         let (p, offset) = match curve {
             Curve::Line { a, .. } => (a, 0.),
             Curve::Arc { start, .. } => (start, 0.),
             Curve::Circle { center, radius } => (center, radius),
         };
-        let Some([u, v]) = dimensions::lookup(&sketch.points, p) else { return false };
+        let [u, v] = dimensions::lookup(&sketch.points, p)?;
         let frame = features::sketch_plane(features::world_matrix(&self.doc, id), sketch.plane);
         let sample = add(frame.origin, add(scale(frame.u, u + offset), scale(frame.v, v)));
         let normal = cross(frame.u, frame.v);
-        self.doc.roots().into_iter().any(|root| {
-            let Some(body) = self.bodies.get(&root.id).filter(|b| b.current) else { return false };
+        let candidates: Vec<_> = self.doc.roots().into_iter().filter_map(|root| {
+            let body = self.bodies.get(&root.id).filter(|b| b.current)?;
             let m = placement_matrix(root.position, root.rotation);
             let at = FacePick { point: to_local_point(&m, sample), normal: to_local_dir(&m, normal) };
             let scale = body.mesh.min.into_iter().chain(body.mesh.max).map(f32::abs).fold(1., f32::max);
             let tolerance = f64::from(4. * f32::EPSILON * scale);
             if (0..3).any(|i| at.point[i] < f64::from(body.mesh.min[i]) - tolerance ||
-                              at.point[i] > f64::from(body.mesh.max[i]) + tolerance) { return false; }
-            body.mesh.hole_entry(at).is_some_and(|(face, entry)|
-                dot(sub(entry.point, at.point), at.normal).abs() <= tolerance &&
-                body.mesh.face_info[face as usize].normal.is_some_and(|n| dot(n, at.normal) > 1. - 1e-10))
-        })
+                              at.point[i] > f64::from(body.mesh.max[i]) + tolerance) { return None; }
+            Some((body.mesh.clone(), at, tolerance))
+        }).collect();
+        (!candidates.is_empty()).then_some(SketchFaceQuery(candidates))
     }
 
     pub(super) fn sketch_on_face(&mut self) -> Result<String, String> {
@@ -333,9 +332,28 @@ impl State {
         let id = self.doc.add_sketch_placed(plane, p, r).ok_or("The sketch placement is invalid")?;
         self.selection = vec![id];
         self.picks.clear();
-        Ok(self.enter_editor(id, SketchTool::Line, corners))
+        let message = self.enter_editor(id, SketchTool::Line, corners);
+        self.editor.as_mut().unwrap().on_picked_face = true;
+        Ok(message)
     }
 }
+
+pub(super) struct SketchFaceQuery(Vec<(Arc<Mesh>, FacePick, f64)>);
+
+impl SketchFaceQuery {
+    pub(super) fn on_face(self) -> bool {
+        self.0.into_iter().any(|(mesh, at, tolerance)| {
+            #[cfg(test)]
+            HINT_FACE_SCANS.with(|count| count.set(count.get() + 1));
+            mesh.hole_entry(at).is_some_and(|(face, entry)|
+                dot(sub(entry.point, at.point), at.normal).abs() <= tolerance &&
+                mesh.face_info[face as usize].normal.is_some_and(|n| dot(n, at.normal) > 1. - 1e-10))
+        })
+    }
+}
+
+#[cfg(test)]
+thread_local! { static HINT_FACE_SCANS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
 
 mod hole_position;
 pub(super) use hole_position::HoleFace;

@@ -26,7 +26,11 @@ pub enum SketchCommand {
     Sections(sections::Sections),
 }
 
+pub(super) const BODY_HINT: &str = "Extrude makes a body from it";
+pub(super) const FACE_HINT: &str = "Extrude makes a separate body. Shift-click a body first to add or cut";
+
 pub struct Editor {
+    pub on_picked_face: bool,
     pub id: ItemId,
     pub drawing: Drawing,
     pub face_snaps: Vec<solid_engine::P2>,
@@ -129,6 +133,7 @@ impl State {
             id,
             drawing,
             face_snaps,
+            on_picked_face: false,
             picked: vec![],
             drag: None,
             last_fillet: None,
@@ -137,6 +142,7 @@ impl State {
         status
     }
     pub fn finish_sketch(&mut self) -> String {
+        self.sketch_face_query = None;
         let Some(mut e) = self.editor.take() else {
             return "Select a sketch to edit".into();
         };
@@ -180,10 +186,12 @@ impl State {
         }
         let next = if self.doc.parent_of(e.id).is_some() {
             "Its feature uses this sketch"
-        } else if !e.face_snaps.is_empty() || self.sketch_on_existing_face(e.id, s) {
-            "Extrude makes a separate body. Shift-click a body first to add or cut"
+        } else if e.on_picked_face || self.last_face_sketch == Some((e.id, self.doc.revision())) {
+            self.last_face_sketch = Some((e.id, self.doc.revision()));
+            FACE_HINT
         } else {
-            "Extrude makes a body from it"
+            self.sketch_face_query = self.sketch_face_query(e.id, s);
+            BODY_HINT
         };
         format!("{name}: {n} closed {noun}{paths}. {next}")
     }

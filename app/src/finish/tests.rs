@@ -863,3 +863,52 @@ fn a_failed_finish_above_another_failure_uses_the_next_surviving_placed_body() {
         assert!((below.centre[axis] - stock.centre[axis] - [7., 2., 3.][axis]).abs() < 1e-6);
     }
 }
+
+#[test]
+fn finishing_a_reopened_sketch_on_the_bracket_scans_no_body_triangles_on_the_ui_thread() {
+    let mut s = State::default();
+    s.doc = Document::from_json(include_str!("../../../samples/bracket.solid")).unwrap();
+    let root = s.doc.roots()[0].id;
+    let mesh = rebuild(&mut s, root);
+    let sketch = s.doc.add_sketch_placed(solid_engine::Plane::Xz, [0., 10., 0.], [0.; 3]).unwrap();
+    s.doc.sketch_add(sketch, solid_engine::Outline::Rect { center: [32., 5.], size: [4., 4.] }).unwrap();
+    s.selection = vec![sketch];
+    let mut times = Vec::new();
+    HINT_FACE_SCANS.with(|count| count.set(0));
+    for _ in 0..21 {
+        s.edit_sketch();
+        let start = std::time::Instant::now();
+        std::hint::black_box(s.finish_sketch());
+        times.push(start.elapsed().as_nanos());
+    }
+    times.sort_unstable();
+    let scans = HINT_FACE_SCANS.with(|count| count.get());
+    eprintln!("Finish Sketch on bracket: {} triangles, median {} ns, {} UI face scans in 21 finishes", mesh.indices.len()/3, times[10], scans);
+    assert_eq!(scans, 0);
+}
+
+#[test]
+fn the_face_hint_worker_distinguishes_a_surface_from_an_interior_plane_and_preserves_new_status() {
+    for (height, interrupted) in [(20., false), (15., false), (20., true)] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let (mut s, _, _) = box_scene();
+        let id = s.doc.add_sketch_placed(solid_engine::Plane::Xz, [0., height, 0.], [0.; 3]).unwrap();
+        s.doc.sketch_add(id, solid_engine::Outline::Rect { center: [0.; 2], size: [2.; 2] }).unwrap();
+        s.selection = vec![id];
+        s.edit_sketch();
+        app.s = s;
+        app.sketch_command(&mut cx, SketchCommand::Finish);
+        assert!(app.pending_sketch_hint.is_some());
+        if interrupted { app.status(&mut cx, "Selected Box 1"); }
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while app.pending_sketch_hint.is_some() {
+            assert!(std::time::Instant::now() < until);
+            app.take_built(&mut cx);
+            std::thread::yield_now();
+        }
+        let message = app.ui.label(&cx, ids!(status)).text();
+        if interrupted { assert_eq!(message, "Selected Box 1"); }
+        else if height == 20. { assert!(message.ends_with(features::FACE_HINT), "{message}"); }
+        else { assert!(message.ends_with(features::BODY_HINT), "{message}"); }
+    }
+}

@@ -466,6 +466,8 @@ struct State {
     pending_sections: Option<sections::Pending>,
     hole_inputs: HashMap<ItemId, Arc<Mesh>>,
     shown_hole_face: Option<finish::HoleFace>,
+    sketch_face_query: Option<finish::SketchFaceQuery>,
+    last_face_sketch: Option<(ItemId, u64)>,
     nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
     sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     failures: HashMap<ItemId, String>,
@@ -700,6 +702,8 @@ impl Default for State {
             pending_sections: None,
             hole_inputs: HashMap::new(),
             shown_hole_face: None,
+            sketch_face_query: None,
+            last_face_sketch: None,
             nested_measures: HashMap::new(),
             sketch_readout: Default::default(),
             failures: HashMap::new(),
@@ -736,6 +740,8 @@ pub struct App {
     builds_waiting_for_release: bool,
     #[rust]
     pending_hole_fields: Option<replacement::PendingHoleFields>,
+    #[rust]
+    pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
     #[rust]
@@ -971,6 +977,7 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
 impl App {
     fn status(&mut self, cx: &mut Cx, text: &str) {
         self.hole_creation_notice = None;
+        self.pending_sketch_hint = None;
         let text = self.s.file.as_ref().map_or(text, |file| file.operation.message());
         self.ui.label(cx, ids!(status)).set_text(cx, text);
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
@@ -1224,6 +1231,12 @@ impl App {
                     self.queue_missing_hole_fields(cx, id);
                 }
                 changed = true;
+            }
+        }
+        if let Some((revision, answer)) = self.pending_sketch_hint.as_ref().and_then(|(rev, rx)| Some((*rev, rx.try_recv().ok()?))) {
+            self.pending_sketch_hint = None;
+            if revision == self.s.doc.revision() {
+                if let Some(message) = answer { self.ui.label(cx, ids!(status)).set_text(cx, &message); }
             }
         }
         let hole_fields = self.take_hole_fields();
@@ -1492,8 +1505,9 @@ impl App {
             (None, false) => selection.clear(),
         }
         let selected = self.s.selection_status();
-        let message = finished.map_or_else(|| selected.clone(), |message| format!("{message}. {selected}"));
+        let message = finished.as_ref().map_or_else(|| selected.clone(), |message| format!("{message}. {selected}"));
         self.status(cx, &message);
+        if let Some(summary) = finished { self.queue_sketch_hint(cx, &summary, &format!(". {selected}")); }
         self.document_changed(cx);
     }
 
