@@ -1330,8 +1330,8 @@ fn a_boss_mirror_warns_about_a_redundant_or_loose_copy_and_keeps_the_part_geomet
         let stock = s.doc.add(ShapeKind::Box);
         s.doc.set_position(stock, [x, 0., 0.]);
         let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
-        let face = mesh.face_at([x, 10., 0.], [0., 1., 0.]).unwrap() as usize;
-        let grid = FaceGrid { origin: [x, 10., 0.], u: [1., 0., 0.], normal: [0., 1., 0.] };
+        let face = mesh.face_at([0., 10., 0.], [0., 1., 0.]).unwrap() as usize;
+        let grid = FaceGrid { origin: [0., 10., 0.], u: [1., 0., 0.], normal: [0., 1., 0.] };
         let sketch = s.doc.add_sketch(Plane::Xz);
         s.doc.attach_sketch(sketch, stock, mesh.face_name(face).unwrap().clone(),
             grid, Plane::Xz, (grid.origin, [0.; 3])).unwrap();
@@ -1368,5 +1368,49 @@ fn a_row_of_cuts_reports_a_copy_that_misses_even_if_another_copy_cuts() {
         assert!((built.volume - 23840.).abs() < 1e-5, "original and one copy remove material");
         s.accept_body(row, Ok(built));
         assert!(s.combination_notice(row).is_some_and(|s| s.contains("A copy removes no additional material")));
+    }
+}
+
+// The third by-hand session: a rib mirrored across Right by default became a loose
+// triangle inside the part, without a word (decision N-076).
+#[test]
+fn a_mirrored_rib_says_when_its_copy_stands_loose_or_adds_nothing() {
+    use solid_engine::{Plane, Segment};
+    let line = |to| Segment::Line { to };
+    for (plane, z, warning, volume) in [
+        (Plane3::Yz, 30., Some("pieces that do not touch"), 54720. + 5400.),
+        (Plane3::Xy, 0., Some("no additional material"), 54720. + 2700.),
+        (Plane3::Xy, 30., None, 54720. + 5400.),
+    ] {
+        let mut s = State::default();
+        let profile = s.doc.add_sketch(Plane::Xy);
+        let shape = [[60., 0.], [60., 6.], [6., 6.], [6., 60.], [0., 60.], [0., 0.]].map(line);
+        s.doc.sketch_add_path(profile, [0., 0.], &shape, &[]).unwrap();
+        let stock = s.doc.extrude(profile, 80.).unwrap();
+        s.doc.set_extrude(stock, 80., true);
+        let sketch = s.doc.add_sketch_placed(Plane::Xy, [0., 0., z], [0.; 3]).unwrap();
+        s.doc.sketch_add_path(sketch, [6., 36.], &[line([36., 6.])], &[]).unwrap();
+        let rib = s.doc.commit_built_section(s.doc.revision(),
+            &Kind::Rib { source: stock, sketch, thickness: 6., flipped: false }).unwrap();
+        s.selection = vec![rib];
+        let mut engine = MeshEngine::new();
+        let job = s.pattern_job(PatternTool::Mirror, Some(plane)).unwrap();
+        let Progress::Build(job) = s.advance_pattern(evaluate(&mut engine, job)).unwrap() else { panic!("expected validation") };
+        let Progress::Status(message) = s.advance_pattern(evaluate(&mut engine, job)).unwrap() else { panic!("expected a mirror") };
+        let mirror = s.selection[0];
+        assert!(matches!(s.doc.item(mirror).unwrap().kind, Kind::Mirror { plane: p, .. } if p == plane));
+        let body = &s.bodies[&mirror].mesh;
+        assert!(body.exact && (body.volume - volume).abs() < 1e-3, "{plane:?} at {z}: {}", body.volume);
+        match warning {
+            Some(warning) => {
+                assert!(message.contains(warning), "{plane:?} at {z}: {message}");
+                assert!(s.combination_notice(mirror).is_some_and(|n| n.contains(warning)),
+                    "{plane:?} at {z}: {:?} {:?} {:?}", s.combination_notice(mirror), body.combination, s.doc.item(mirror).unwrap().kind.whole_body());
+            }
+            None => {
+                assert!(!message.contains("do not touch") && !message.contains("no additional"), "{message}");
+                assert!(s.combination_notice(mirror).is_none());
+            }
+        }
     }
 }
