@@ -4,6 +4,7 @@ use solid_engine::{
     SketchGeometry, Solved, P2,
 };
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::{Arc, OnceLock};
 
 mod drawing;
 mod paths;
@@ -25,8 +26,17 @@ fn take_id(next: &mut u64) -> Result<u32, String> {
     Ok(id)
 }
 
+// Clones used by undo and worker snapshots share the report for this solved pose.
+#[derive(Clone, Default, Debug)]
+struct SketchInspection(Arc<OnceLock<Option<Solved>>>);
+
+impl PartialEq for SketchInspection {
+    fn eq(&self, _: &Self) -> bool { true } // A UI query never constitutes a document edit.
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Sketch {
+    inspection: SketchInspection,
     pub attachment: Option<Box<super::SketchAttachment>>,
     pub plane: Plane,
     pub points: Vec<(PointId, P2)>,
@@ -60,6 +70,7 @@ enum SketchEdit<'a> {
 impl Sketch {
     pub fn new(plane: Plane) -> Self {
         Self {
+            inspection: Default::default(),
             attachment:None,
             plane,
             points: vec![],
@@ -275,6 +286,7 @@ impl Sketch {
         for ((id, _), o) in self.outlines.iter().zip(&profile.outlines) {
             if stored { o.validate_stored() } else { o.validate() }.map_err(|e| format!("Outline {id}: {e}"))?;
         }
+        self.inspection = Default::default();
         self.points = g.points;
         self.curves = g.curves;
         self.constraints = g.constraints;
@@ -417,8 +429,9 @@ impl Document {
         Some(self.sketch(sketch)?.geometry())
     }
     /// Current degrees of freedom, movable points and redundant constraints.
-    pub fn sketch_state(&self, sketch: ItemId) -> Option<Solved> {
-        self.sketch_geometry(sketch)?.inspect(None).ok()
+    pub fn sketch_state(&self, sketch: ItemId) -> Option<&Solved> {
+        let s = self.sketch(sketch)?;
+        s.inspection.0.get_or_init(|| s.geometry().inspect(None).ok()).as_ref()
     }
     pub fn sketch_curve_name(&self, sketch: ItemId, id: CurveId) -> Option<String> {
         self.sketch(sketch)?.curve_name(id)

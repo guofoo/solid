@@ -504,7 +504,7 @@ impl State {
                 point,
                 target,
                 preview: g,
-                solved: self.doc.sketch_state(e.id).unwrap(),
+                solved: self.doc.sketch_state(e.id).unwrap().clone(),
             }),
             None => Drag::Foreign,
         });
