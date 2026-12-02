@@ -27,6 +27,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A sketch can attach to the sloping side of a rib and follow the line that
   made it. Exposed sides along the stock wall also keep their names when the
   bracket changes size and the file reopens.
+- A slope picked on a patterned or mirrored rib remembers its particular copy.
+  Removing that repeat and making a new one leaves the old pick available for repair.
 
 ## v0.30.3: the repairs for the second reviews (2026-12-02)
 

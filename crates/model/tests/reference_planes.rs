@@ -822,7 +822,7 @@ fn repeating_a_rib_on_an_end_plane_keeps_one_stock_and_rebuilds_the_seed_prism()
     let offset = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Face(end), offset: -10. }, vec![name]).unwrap();
     let middle = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xy), offset: 0. }, Vec::new()).unwrap();
     let sketch = doc.add_sketch_on_plane(offset).unwrap();
-    doc.sketch_add_path(sketch, [6., 36.], &[line([36., 6.])], &[]).unwrap();
+    let lines = doc.sketch_add_path(sketch, [6., 36.], &[line([36., 6.])], &[]).unwrap();
     let rib = doc.commit_built_section(doc.revision(), &Kind::Rib { source: stock, sketch, thickness: 6., flipped: false }).unwrap();
 
     assert!(doc.to_json().contains(r#""version": 25"#));
@@ -847,6 +847,12 @@ fn repeating_a_rib_on_an_end_plane_keeps_one_stock_and_rebuilds_the_seed_prism()
             assert!(rebuilt.exact && (rebuilt.volume - expected).abs() < 0.0005, "{} vs {expected}", rebuilt.volume);
             for z in if mirror { vec![length/2.-7., -length/2.+13.] } else { vec![length/2.-7., length/2.-27., length/2.-47.] } {
                 assert!(rebuilt.face_at([15., 15., z], [0., 0., 1.]).is_some(), "{z}");
+                let index = rebuilt.face_at([21., 21., z - 3.], [1., 1., 0.]).unwrap() as usize;
+                let (pick, _, _) = rebuilt.sketch_support(index).expect("a named slope on each rib");
+                assert_eq!(rebuilt.named_face_index(&pick).unwrap(), index);
+                assert!(pick.faces.iter().any(|face| face.item == rib && face.curve == Some(lines[0])
+                    && face.parents.iter().any(|p| p.item == repeat && p.role.starts_with("instance "))),
+                    "rib {rib}, repeat {repeat}, at {z}: {pick:?}");
             }
         }
     }
@@ -1070,4 +1076,37 @@ fn fixed_dimension_features_place_a_new_shape_before_the_display_worker_finishes
     let stock = engine.build(&doc.tagged_solid_of(root).unwrap()).unwrap();
     let item = doc.item(added).unwrap();
     assert!(item.position[0] - 20. >= stock.exact_bounds.unwrap()[1][0] + 20. - 1e-8);
+}
+
+#[test]
+fn replacing_a_rib_pattern_cannot_move_a_slope_pick_to_the_new_copy() {
+    use solid_model::{Axis, Kind, PatternKind};
+    let mut doc = Document::new();
+    let stock = bracket(&mut doc);
+    let sketch = doc.add_sketch(Plane::Xy);
+    let lines = doc.sketch_add_path(sketch, [6., 36.], &[line([36., 6.])], &[]).unwrap();
+    let rib = doc.commit_built_section(doc.revision(), &Kind::Rib {
+        source: stock, sketch, thickness: 6., flipped: false,
+    }).unwrap();
+    let pattern = |d: &mut Document, spacing| d.pattern(rib, PatternKind::Linear {
+        axis: Axis::Z, spacing, count: 2,
+    }).unwrap();
+    let mut engine = MeshEngine::new();
+    let old_row = pattern(&mut doc, 12.);
+    let before = engine.build(&doc.tagged_solid_of(old_row).unwrap()).unwrap();
+    let index = before.face_at([21., 21., 12.], [1., 1., 0.]).unwrap() as usize;
+    let (mut pick, _, _) = before.sketch_support(index).unwrap();
+    pick.curve_labels.clear();
+    assert_eq!(doc.pick_description(&pick), format!("the side of Rib 1 along {}",
+        doc.sketch_curve_name(sketch, lines[0]).unwrap()));
+
+    doc.delete_features(&[old_row]).unwrap();
+    let new_row = pattern(&mut doc, 24.);
+    assert_ne!(old_row, new_row);
+    let reopened = Document::from_json(&doc.to_json()).unwrap();
+    let after = engine.build(&reopened.tagged_solid_of(new_row).unwrap()).unwrap();
+    let index = after.face_at([21., 21., 24.], [1., 1., 0.]).unwrap() as usize;
+    let (current, _, _) = after.sketch_support(index).unwrap();
+    assert_eq!(after.named_face_index(&current).unwrap(), index);
+    assert!(after.named_face_index(&pick).is_err(), "the old pick followed the new row");
 }

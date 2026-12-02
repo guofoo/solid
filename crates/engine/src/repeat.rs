@@ -54,7 +54,22 @@ impl Repeat {
         }
     }
 
-    fn feature(&self, source: Solid, owner: Option<u64>) -> Option<Solid> {
+    fn feature(&self, mut source: Solid, owner: Option<u64>) -> Option<Solid> {
+        // Repeat a rib as an additive tool. Its prism keeps the generating
+        // sketch tag, and the pattern or mirror owns the individual copies.
+        let seed = match &mut source {
+            Solid::Tagged { solid, .. } => solid.as_mut(),
+            other => other,
+        };
+        if let Solid::Rib { solid: stock, include_stock, .. } = seed {
+            if !*include_stock { return None; }
+            *include_stock = false;
+            source = Solid::Boolean {
+                mode: crate::BoolMode::Union,
+                a: stock.clone(),
+                tools: vec![source],
+            };
+        }
         match source {
             Solid::Tagged { solid, mut tag } => {
                 let hole = matches!(*solid, Solid::Hole { .. } | Solid::Holes { .. });
@@ -108,14 +123,6 @@ impl Repeat {
                     })
                 }).collect::<Option<_>>()?,
             }),
-            Solid::Rib { solid, path, thickness, flipped, include_stock: true } => {
-                let prism = Solid::Rib { solid: solid.clone(), path, thickness, flipped, include_stock: false };
-                Some(Solid::Boolean {
-                    mode: crate::BoolMode::Union,
-                    a: Box::new(self.place(*solid)),
-                    tools: vec![self.copy(self.place(prism))?],
-                })
-            }
             Solid::Hole { solid, shape, diameter, depth, at } => self.holes(*solid, shape, diameter, depth, at, &[at]),
             Solid::Holes { solid, shape, diameter, depth, seed, picks } => self.holes(*solid, shape, diameter, depth, seed, &picks),
             passthrough @ Solid::Placed { .. } => Some(self.place(passthrough)),
