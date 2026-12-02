@@ -134,3 +134,28 @@ fn a_hole_keeps_its_item_coordinates_as_one_end_grows_and_its_face_rises() {
     let moved=engine.build(&longer.tagged_solid_of(plate).unwrap()).unwrap();
     assert_eq!(moved.named_face_pick(longer.item(h).unwrap().pick_names[0].as_ref().unwrap(),at,false).unwrap().point,[-90.,18.,20.]);
 }
+
+#[test]
+fn removing_corner_rounds_keeps_the_hole_on_its_piece_of_the_grooved_plate() {
+    for border in [10, 11] {
+        let mut doc = Document::from_json(include_str!("fixtures/recheck-border.solid")).unwrap();
+        let mut engine = MeshEngine::new();
+        let mut check = |doc: &Document| {
+            let cut = engine.build(&doc.tagged_solid_of(16).unwrap()).unwrap();
+            let name = doc.item(17).unwrap().pick_names[0].as_ref().unwrap();
+            let face = cut.named_face_index(name).unwrap();
+            let solid_model::Kind::Hole { at, .. } = doc.item(17).unwrap().kind else { panic!("expected Hole 3") };
+            let entry = cut.named_face_pick(name, at, false).unwrap();
+            assert_eq!(Some(face as u32), cut.face_at(entry.point, entry.normal));
+            let drilled = engine.build(&doc.solid_of(17).unwrap()).unwrap();
+            assert!((cut.volume - drilled.volume - std::f64::consts::PI * 2.5_f64.powi(2) * 10.).abs() < 1e-4);
+        };
+        check(&doc);
+        assert!(doc.set_suppressed(border, true));
+        check(&doc);
+        assert!(doc.set_suppressed(border, false));
+        check(&doc);
+        assert!(doc.release(border));
+        check(&doc);
+    }
+}

@@ -1,5 +1,4 @@
 //! Translate content-dependent kernel origins while the graph for this recipe is alive.
-use super::chains::Chain;
 use crate::{NodeTag, PickName, SurfaceName};
 use makepad_csg_graph::{self as g, BrepEntity, Graph};
 use std::collections::{HashMap, HashSet};
@@ -155,9 +154,9 @@ impl Origins {
             .collect()
     }
 
-    pub fn edge(chain: &Chain, faces: &HashMap<u32, PickName>) -> Option<PickName> {
+    pub fn edge(incident: &[[u32;2]], faces: &HashMap<u32, PickName>) -> Option<PickName> {
         let mut pair = None;
-        for ids in &chain.incident {
+        for ids in incident {
             let mut incident = [faces.get(&ids[0])?, faces.get(&ids[1])?];
             incident.sort_by(|a, b| a.faces.cmp(&b.faces));
             if pair.is_some_and(|p| p != incident) {
@@ -207,10 +206,10 @@ impl EndFaces {
         Self(vertices)
     }
 
-    pub fn name(&self, chain: &Chain, faces: &HashMap<u32, PickName>) -> Option<PickName> {
-        let mut name = Origins::edge(chain, faces)?;
-        if !chain.info.closed {
-            for p in [chain.points.first()?, chain.points.last()?] {
+    pub fn name(&self, incident: &[[u32;2]], points: &[crate::P3], closed: bool, faces: &HashMap<u32, PickName>) -> Option<PickName> {
+        let mut name = Origins::edge(incident, faces)?;
+        if !closed {
+            for p in [points.first()?, points.last()?] {
                 let other = self
                     .0
                     .get(&Self::vertex(*p))

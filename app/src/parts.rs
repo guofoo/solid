@@ -28,7 +28,7 @@ pub(super) fn rebind(hit: PickedPart, previous: &Mesh, mesh: &Mesh) -> Option<Pi
             }
             None => (Part::Face(mesh.face_at(point, hit.normal)?), point, hit.normal),
         },
-        Part::Edge(i) => match previous.edge_name(i as usize).filter(|_| mesh.exact) {
+        Part::Edge(i) => match previous.edge_name_at(i as usize,point).filter(|_| mesh.exact) {
             Some(name) => {
                 let id = mesh.named_edge_index(&name).ok()?;
                 (Part::Edge(id as u32), mesh.point_on_edge(id, point)?, hit.normal)

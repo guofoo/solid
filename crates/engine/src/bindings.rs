@@ -21,23 +21,45 @@ pub(crate) struct Bindings {
     pub hole_command_input: Option<Arc<Mesh>>,
 }
 
-fn index(names: &[Option<PickName>], name: &PickName, label: &str) -> Result<usize, BuildError> {
-    let mut hits = names.iter().enumerate().filter(|(_, p)| {
-        p.as_ref()
-            .is_some_and(|p| p.faces == name.faces && (name.ends.is_empty() || name.ends == p.ends))
-    });
-    match (hits.next(), hits.next()) {
-        (Some((i, _)), None) => Ok(i),
-        (None, _) if name.faces.len() != 1 || name.ends.is_empty()
-            || names.iter().flatten().filter(|p| p.faces == name.faces).take(2).count() < 2 => Err(BuildError::new(format!(
-            "{label}: {} is gone.",
-            name.description
-        ))),
-        _ => Err(BuildError::new(format!(
-            "{label}: {} has split. Pick the piece you want on the input, then press Use Pick.",
-            name.description
-        ))),
+// A round or bevel trims the boundary and inherits its two supporting faces.
+// Compare those supports only when the literal boundary no longer identifies a piece.
+fn supporting_boundary(name: &PickName) -> Vec<Vec<&crate::SurfaceName>> {
+    let mut ends = Vec::new();
+    for end in &name.ends {
+        let mut pending: Vec<_> = end.iter().collect();
+        let mut supports = Vec::new();
+        while let Some(face) = pending.pop() {
+            if matches!(face.role.as_str(), "blend" | "corner") && !face.parents.is_empty() {
+                pending.extend(&face.parents);
+            } else if !name.faces.contains(face) {
+                supports.push(face);
+            }
+        }
+        supports.sort_unstable();
+        supports.dedup();
+        ends.push(supports);
     }
+    ends.sort_unstable();
+    ends
+}
+
+fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &PickName, label: &str) -> Result<usize, BuildError> {
+    let candidates = || names.clone().filter(|(_,p)| p.faces == name.faces);
+    let mut literal = candidates().filter(|(_,p)| name.ends.is_empty() || name.ends == p.ends);
+    let hits = (literal.next(),literal.next());
+    match hits {
+        (Some((i,_)),None) => return Ok(i),
+        (None,_) if !name.ends.is_empty() => {
+            let boundary = supporting_boundary(name);
+            let mut matches = candidates().filter(|(_,p)| boundary.iter().any(|end| !end.is_empty()) && supporting_boundary(p) == boundary);
+            if let (Some((i,_)),None) = (matches.next(),matches.next()) { return Ok(i); }
+        }
+        _ => {}
+    }
+    let reason = if hits.1.is_some() || name.faces.len() == 1 && candidates().take(2).count() > 1 {
+        "has split. Pick the piece you want on the input, then press Use Pick."
+    } else { "is gone." };
+    Err(BuildError::new(format!("{label}: {} {reason}",name.description)))
 }
 
 fn distance_squared(a: crate::P3, b: crate::P3) -> f64 {
@@ -75,27 +97,44 @@ impl Mesh {
     }
 
     pub fn edge_name(&self, edge: usize) -> Option<PickName> {
-        let mut name = self.edge_names.get(edge)?.clone()?;
-        if self
-            .edge_names
-            .iter()
-            .flatten()
-            .filter(|p| p.faces == name.faces)
-            .take(2)
-            .count()
-            == 1
-        {
+        self.unique_edge_name(edge,self.edge_names.get(edge)?.as_ref()?)
+    }
+
+    fn edge_candidates(&self) -> impl Iterator<Item=(usize,&PickName)> + Clone {
+        self.edge_names.iter().enumerate().filter_map(|(i,p)| Some((i,p.as_ref()?)))
+            .chain(self.edge_members.iter().map(|(i,p,_)| (*i,p)))
+    }
+
+    fn unique_edge_name(&self, edge:usize, name:&PickName) -> Option<PickName> {
+        let mut name = name.clone();
+        if self.edge_candidates().filter(|(_,p)| p.faces == name.faces).take(2).count() == 1 {
             name.ends.clear();
         }
         (self.named_edge_index(&name).ok()? == edge).then_some(name)
     }
 
+    /// Preserve the clicked member when a corner round joins several edges into a tangent chain.
+    pub fn edge_name_at(&self, edge:usize, point:crate::P3) -> Option<PickName> {
+        if let Some(name) = self.edge_name(edge) { return Some(name); }
+        let (distance,name) = self.edge_members.iter().filter(|(id,_,_)| *id == edge)
+            .flat_map(|(_,name,points)| points.windows(2).map(move |p| {
+                (distance_squared(point,makepad_csg_brep_model::query::on_segment(point,p[0],p[1])),name)
+            })).min_by(|a,b| a.0.total_cmp(&b.0))?;
+        if !self.within_rebind_tolerance(distance) { return None; }
+        self.unique_edge_name(edge,name)
+    }
+
+    fn pick_index(&self,name:&PickName,edge:bool,label:&str) -> Result<usize,BuildError> {
+        if edge { index(self.edge_candidates(),name,label) }
+        else { index(self.face_names.iter().enumerate().filter_map(|(i,p)| Some((i,p.as_ref()?))),name,label) }
+    }
+
     pub fn named_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
-        index(&self.face_names, name, "Face")
+        self.pick_index(name,false,"Face")
     }
 
     pub fn named_edge_index(&self, name: &PickName) -> Result<usize, BuildError> {
-        index(&self.edge_names, name, "Edge")
+        self.pick_index(name,true,"Edge")
     }
 
     /// Keep the hit on the selected part when its supporting geometry moves.
@@ -237,7 +276,7 @@ impl Mesh {
         at: FacePick,
         opening: bool,
     ) -> Result<FacePick, BuildError> {
-        let i = index(&self.face_names, name, "Face")?;
+        let i = self.named_face_index(name)?;
         let f = &self.face_info[i];
         let n = f
             .normal
@@ -370,11 +409,7 @@ impl Bindings {
                 }
                 return Ok(());
             };
-            let list = if edge {
-                &mesh.edge_names
-            } else {
-                &mesh.face_names
-            };
+
             let mut resolved = clicks.clone();
             let mut names = Vec::new();
             for (i, &click) in clicks.iter().enumerate() {
@@ -389,17 +424,18 @@ impl Bindings {
                         let part = if edge { "edge" } else { "face" };
                         return Err(BuildError::new(format!("The {part} is no longer at the stored point. Pick it again.")));
                     }
-                    saved
-                        .or_else(|| hit.and_then(|id| list.get(id as usize)?.as_ref()))
-                        .filter(|n| saved.is_some() || index(list, n, &tag.label).is_ok())
-                        .cloned()
+                    saved.cloned().or_else(|| {
+                        let id = hit? as usize;
+                        if edge { mesh.edge_name_at(id,tag.edge_hit(i,click.point)) }
+                        else { mesh.face_name(id).cloned() }
+                    })
                 } else {
                     saved.cloned()
                 };
                 let mut click = click;
                 if tag.capture && tag.prior_hole().is_some() && !edge && !opening {
                     let id = match &name {
-                        Some(n) => index(list,n,&tag.label)?,
+                        Some(n) => mesh.pick_index(n,edge,&tag.label)?,
                         None => mesh.flat_face_at(tag.hit_point(click.point),click.normal)
                             .ok_or_else(||BuildError::new("Pick the replacement face again."))? as usize,
                     };
@@ -408,7 +444,7 @@ impl Bindings {
                     resolved[i] = click;
                 }
                 if let Some(n) = &mut name {
-                    let id = index(list, n, &tag.label)?;
+                    let id = mesh.pick_index(n,edge,&tag.label)?;
                     if tag.capture && edge {
                         if let Some(edge_name) = mesh.edge_name(id) {
                             *n = edge_name;

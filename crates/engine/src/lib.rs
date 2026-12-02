@@ -189,6 +189,8 @@ pub struct Mesh {
     pub(crate) item_frames: std::collections::HashMap<u64, (names::Axes, P3)>,
     pub face_names: Vec<Option<PickName>>,
     pub edge_names: Vec<Option<PickName>>,
+    // Named members of a selectable tangent chain crossing several supporting faces.
+    pub(crate) edge_members: Vec<(usize, PickName, Vec<P3>)>,
     pub captured: Vec<Option<PickName>>,
     /// Actual drill point validated by an explicit repair command.
     pub repaired_hole_entry: Option<FacePick>,
