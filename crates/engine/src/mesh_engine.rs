@@ -161,6 +161,7 @@ impl MeshEngine {
                     }
                 }
                 let mut report = crate::CombinationReport::measured(mode, &volumes, &mesh, false);
+                report.compare_pieces(&mesh, || display_mesh_with_box(&stock, None))?;
                 if has_copies {
                     let operation = if mode == BoolMode::Union { csg::BoolMode::Union } else { csg::BoolMode::Difference };
                     report.ineffective_copy = crate::combination::ineffective_copy(

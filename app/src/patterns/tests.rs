@@ -1414,3 +1414,40 @@ fn a_mirrored_rib_says_when_its_copy_stands_loose_or_adds_nothing() {
         }
     }
 }
+
+// Review E, S1: a part that was already two solids apart gets no "pieces that do not touch"
+// from a repeat whose copies are all attached; a copy left in the air between them still does.
+#[test]
+fn a_repeat_on_a_part_already_in_two_pieces_warns_only_of_a_piece_it_adds() {
+    use solid_engine::{FaceGrid, Outline, Plane};
+    for (repeat, loose) in [("linear", false), ("mirror", false), ("linear", true), ("mirror", true)] {
+        let mut s = State::default();
+        let a = s.doc.add(ShapeKind::Box);
+        let b = s.doc.add(ShapeKind::Box);
+        s.doc.set_position(a, [0., 0., 0.]);
+        s.doc.set_position(b, [100., 0., 0.]);
+        let stock = s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+        assert!(mesh.exact && mesh.combination.unwrap().separate_pieces);
+        let face = mesh.face_at([0., 10., 0.], [0., 1., 0.]).unwrap() as usize;
+        let grid = FaceGrid { origin: [0., 10., 0.], u: [1., 0., 0.], normal: [0., 1., 0.] };
+        let sketch = s.doc.add_sketch(Plane::Xz);
+        s.doc.attach_sketch(sketch, stock, mesh.face_name(face).unwrap().clone(),
+            grid, Plane::Xz, (grid.origin, [0.; 3])).unwrap();
+        s.doc.try_sketch_add(sketch, Outline::Rect { center: [-8., 0.], size: [4., 4.] }).unwrap();
+        let (seed, _) = s.doc.extrude_on_body(CombineMode::Union, stock, sketch, 5.).unwrap();
+        // A copy 50 mm along, or mirrored about x = 25, stands in the air between the boxes.
+        let row = match (repeat, loose) {
+            ("linear", false) => s.doc.pattern(seed, PatternKind::Linear { axis: Axis::X, spacing: 6., count: 2 }),
+            ("linear", true) => s.doc.pattern(seed, PatternKind::Linear { axis: Axis::X, spacing: 50., count: 2 }),
+            (_, false) => s.doc.mirror_with_mode(seed, Plane3::Yz, 0., true, false),
+            (_, true) => s.doc.mirror_with_mode(seed, Plane3::Yz, 25., true, false),
+        }.unwrap();
+        assert_eq!(s.doc.item(row).unwrap().kind.whole_body(), Some(false));
+        let built = MeshEngine::new().build(&s.doc.tagged_solid_of(row).unwrap()).unwrap();
+        assert!(built.exact, "{repeat} {loose}");
+        s.accept_body(row, Ok(built));
+        let notice = s.combination_notice(row).unwrap_or_default();
+        assert_eq!(notice.contains("pieces that do not touch"), loose, "{repeat}, loose {loose}: {notice:?}");
+    }
+}
