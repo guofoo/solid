@@ -12,7 +12,11 @@ use std::sync::Arc;
 use std::time::Duration;
 use makepad_csg_brep_model::work_time::WorkTime;
 
+/// The CPU an exact build has before a person is told that it is still being built.
 pub(crate) const FIRST_ALLOWANCE: Duration = Duration::from_secs(5);
+/// The CPU a display build has in all, for a build that is truly stuck (N-081): a part
+/// that can be exact on a busy machine's slower cores is well inside it.
+pub(crate) const LAST_ALLOWANCE: Duration = Duration::from_secs(120);
 
 /// Facets round a cylinder, a sphere's equator and a torus's ring: 5 degrees each, which shades
 /// smooth and keeps volumes within 1% of exact.
@@ -43,6 +47,10 @@ pub struct MeshEngine {
     pub(crate) exact: Option<crate::exact::Exact>,
     preview_first: bool,
     retired_wait: Option<Arc<std::sync::atomic::AtomicBool>>,
+    /// Called (perhaps more than once) when an exact build has used `first_allowance` and
+    /// goes on.
+    pub(crate) long_build: Option<Arc<dyn Fn() + Send + Sync>>,
+    pub(crate) first_allowance: Duration,
     evaluator: csg::Evaluator,
     /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
     meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>, bool), (Arc<Mesh>, u64)>,
@@ -101,7 +109,12 @@ impl MeshEngine {
             std::thread::sleep(Duration::from_millis(5));
         }
         self.retired_wait = None;
-        let bounded_stop = || stop() || deadline.expired();
+        let long = self.long_build.clone().filter(|_| deadline.allowance() > self.first_allowance);
+        let first = self.first_allowance;
+        let bounded_stop = || {
+            if let Some(notice) = long.as_ref().filter(|_| deadline.spent() >= first) { notice(); }
+            stop() || deadline.expired()
+        };
         let result = deadline.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop, extrusion_next_faces), &bounded_stop));
         if deadline.expired() {
             self.retired_wait = Some(exact.retire());
@@ -317,6 +330,8 @@ impl MeshEngine {
             exact: crate::exact::enabled().then(crate::exact::Exact::default),
             preview_first: false,
             retired_wait: None,
+            long_build: None,
+            first_allowance: FIRST_ALLOWANCE,
             evaluator: evaluator(),
             meshes: HashMap::new(),
             asked: HashSet::new(),

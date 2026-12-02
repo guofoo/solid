@@ -389,23 +389,17 @@ fn exact_loop(shared: Arc<Shared>) {
             }
             #[cfg(test)]
             shared.fail_test_job(2);
-            let result = refine_while_quiet(
-                |allowance| {
-                    if allowance > crate::mesh_engine::FIRST_ALLOWANCE && std::env::var_os("SOLID_ENGINE_TRACE").is_some() {
-                        eprintln!("[solid-engine] retry revision={} body={} cpu_seconds={}", work.job.revision, id, allowance.as_secs());
-                    }
-                    engine.refine_for(solid, preview.clone(), allowance, &|| shared.cancelled(gen))
-                },
-                || {
-                    if !shared.wait_until_quiet(gen) { return false; }
+            let result = refine_body(&mut engine, solid, preview, &|| shared.cancelled(gen), {
+                let shared = shared.clone();
+                let (revision, id) = (work.job.revision, *id);
+                move || {
                     let mut state = shared.state();
-                    if state.stop || state.generation != gen { return false; }
-                    state.retries.push_back((work.job.revision, *id));
+                    if state.stop || state.generation != gen { return; }
+                    state.retries.push_back((revision, id));
                     drop(state);
                     (shared.wake)();
-                    true
-                },
-            );
+                }
+            });
             let mut s = shared.state();
             if s.stop || s.generation != gen {
                 break;
@@ -436,60 +430,83 @@ fn exact_loop(shared: Arc<Shared>) {
 
 type BodyResult = Result<Arc<crate::Mesh>, crate::BuildError>;
 
-pub(crate) fn refine_while_quiet(
-    mut run: impl FnMut(Duration) -> BodyResult,
-    mut retry: impl FnMut() -> bool,
+/// One exact build of a body, with [`crate::mesh_engine::LAST_ALLOWANCE`] of CPU. When it has
+/// used the first allowance and goes on, `still_building` is called once: the row says that
+/// the exact body is still being built, and the exact body replaces the preview when it is
+/// done. A build that is cut off at the last allowance says so and what to do.
+pub(crate) fn refine_body(
+    engine: &mut MeshEngine, solid: &crate::Solid, preview: BodyResult,
+    cancelled: &dyn Fn() -> bool, still_building: impl Fn() + Send + Sync + 'static,
 ) -> BodyResult {
-    let first = crate::mesh_engine::FIRST_ALLOWANCE;
-    let mut result = run(first);
-    for multiple in [2, 3] {
-        let timed_out = match &result {
-            Ok(mesh) => mesh.exact_build_timed_out(),
-            Err(e) => matches!(e.kind, crate::BuildErrorKind::Refused(crate::approximation::Approximation::TimedOut)),
-        };
-        if !timed_out || !retry() { break; }
-        result = run(first * multiple);
+    let told = std::sync::atomic::AtomicBool::new(false);
+    let trace = std::env::var_os("SOLID_ENGINE_TRACE").is_some();
+    engine.long_build = Some(Arc::new(move || {
+        if !told.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            if trace { eprintln!("[solid-engine] the first allowance is used; the exact build goes on"); }
+            still_building();
+        }
+    }));
+    let result = engine.refine_for(solid, preview, crate::mesh_engine::LAST_ALLOWANCE, cancelled);
+    engine.long_build = None;
+    cut_off(result)
+}
+
+/// A build that ran out of its last allowance is stuck, not merely slow.
+pub(crate) fn cut_off(result: BodyResult) -> BodyResult {
+    match result {
+        Ok(mesh) if mesh.exact_build_timed_out() => Ok(crate::approximation::settled(mesh, crate::approximation::Approximation::Stuck)),
+        Err(e) if matches!(e.kind, crate::BuildErrorKind::Refused(crate::approximation::Approximation::TimedOut)) =>
+            Err(crate::approximation::Approximation::Stuck.into()),
+        other => other,
     }
-    result
 }
 
 #[cfg(test)]
 mod retry_tests {
     use super::*;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
     #[test]
-    fn a_retained_preview_can_refine_on_the_second_attempt() {
-        let solid = crate::Solid::Box { size: [4., 5., 6.] };
-        let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+    fn a_build_past_its_first_allowance_says_so_once_and_ends_exact() {
+        let solid = crate::Solid::Boolean {
+            mode: crate::BoolMode::Difference,
+            a: Box::new(crate::Solid::Box { size: [40., 10., 30.] }),
+            tools: vec![crate::Solid::Cylinder { radius: 4., top_radius: 4., height: 30. }],
+        };
+        let preview = MeshEngine::mesh_only().build(&solid);
         let mut engine = MeshEngine::new();
-        let mut notices = 0;
-        let answer = refine_while_quiet(|allowance| {
-            if allowance == crate::mesh_engine::FIRST_ALLOWANCE {
-                Ok(crate::approximation::settled(preview.clone(), crate::approximation::Approximation::TimedOut))
-            } else {
-                engine.build(&solid)
-            }
-        }, || { notices += 1; true }).unwrap();
-        assert!(answer.exact);
-        assert_eq!(notices, 1);
-        let fallback = MeshEngine::mesh_only().build(&solid).unwrap();
-        let _ = refine_while_quiet(|_| Ok(fallback.clone()), || panic!("permanent fallback retried"));
+        engine.first_allowance = Duration::ZERO;
+        let told = Arc::new(AtomicUsize::new(0));
+        let count = told.clone();
+        let mesh = refine_body(&mut engine, &solid, preview, &|| false, move || { count.fetch_add(1, Ordering::Relaxed); }).unwrap();
+        assert!(mesh.exact, "{:?}", mesh.approximation_reason());
+        assert_eq!(told.load(Ordering::Relaxed), 1, "one notice, however often the build polls");
+        assert!(engine.long_build.is_none());
+        // Inside its first allowance a build says nothing.
+        let mut engine = MeshEngine::new();
+        let quiet = Arc::new(AtomicUsize::new(0));
+        let count = quiet.clone();
+        let box_solid = crate::Solid::Box { size: [4., 5., 6.] };
+        let mesh = refine_body(&mut engine, &box_solid, Err(crate::BuildError::new("no preview")), &|| false,
+            move || { count.fetch_add(1, Ordering::Relaxed); }).unwrap();
+        assert!(mesh.exact);
+        assert_eq!(quiet.load(Ordering::Relaxed), 0);
     }
 
     #[test]
-    fn only_timeouts_retry_with_more_cpu_and_a_superseding_edit_stops_them() {
-        let timeout = || Err(crate::mesh_engine::timeout_error());
-        let mut limits = Vec::new();
-        let mut notices = 0;
-        let result = refine_while_quiet(|limit| { limits.push(limit.as_secs()); timeout() },
-            || { notices += 1; true });
-        assert!(result.is_err());
-        assert_eq!(limits, [5, 10, 15]);
-        assert_eq!(notices, 2);
-        limits.clear();
-        let _ = refine_while_quiet(|limit| { limits.push(limit.as_secs()); timeout() }, || false);
-        assert_eq!(limits.len(), 1);
-        let err = crate::BuildError::new("Invalid outline.");
-        let _ = refine_while_quiet(|_| Err(err.clone()), || panic!("permanent failure retried"));
+    fn a_build_cut_off_at_the_last_allowance_says_what_to_do() {
+        let solid = crate::Solid::Box { size: [4., 5., 6.] };
+        let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+        let timed_out = crate::approximation::settled(preview, crate::approximation::Approximation::TimedOut);
+        for result in [Ok(timed_out), Err(crate::mesh_engine::timeout_error())] {
+            let reason = match cut_off(result) {
+                Ok(mesh) => { assert!(!mesh.exact); mesh.approximation_reason().unwrap().to_owned() }
+                Err(e) => e.message,
+            };
+            assert!(reason.contains("did not finish") && reason.contains("Suppress"), "{reason}");
+        }
+        let other = cut_off(Err(crate::BuildError::new("Invalid outline."))).unwrap_err();
+        assert_eq!(other.message, "Invalid outline.");
     }
 }
 

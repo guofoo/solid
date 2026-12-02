@@ -4,6 +4,8 @@ use crate::{BuildError, Mesh};
 use std::sync::{Arc, OnceLock};
 
 pub(crate) const TIMEOUT: &str = "the exact build timed out";
+pub(crate) const STUCK: &str = "the exact build did not finish in two minutes of processor time. \
+    Suppress the last feature or make it simpler (fewer copies, a smaller fillet) to get an exact body";
 pub(crate) const FORCED: &str = "mesh-only mode is selected";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -16,6 +18,8 @@ pub(crate) enum Approximation {
     Finish,
     Shell,
     TimedOut,
+    /// The display build used its last allowance.
+    Stuck,
     MeshOnly,
     Panicked,
     Explained(Arc<str>),
@@ -32,6 +36,7 @@ impl Approximation {
             Self::Finish => "the exact finish could not be verified. Try a smaller size",
             Self::Shell => "the exact shell could not be verified. Try a thinner wall",
             Self::TimedOut => TIMEOUT,
+            Self::Stuck => STUCK,
             Self::MeshOnly => FORCED,
             Self::Panicked => "an internal error stopped the exact build",
             Self::Explained(reason) => reason,

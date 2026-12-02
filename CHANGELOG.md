@@ -27,6 +27,22 @@ One entry per version: what a user can now do, and what is known not to work yet
   list wait for what they need up to `tools/gate/hang-seconds`, and the file-lock test no
   longer measures time: it checks that the Save finished, with its notice, while another
   process held the lock.
+- A pattern of cuts no longer runs out of time. The knob's twelve flutes round its
+  filleted head built for 20 s of processor time and were given up at 15 ("approximate:
+  the exact build timed out", every time, and after reopening); they now build exact at
+  22,036.266 mm3 in about 9.5 s, and 16 and 24 flutes build exact too. Most of the time
+  went to checking that each copy removes material: the whole part was measured once per
+  copy, and now each copy's own piece is. The check is the same and says the same.
+- A sketch of many separate holes cuts much faster: the vented cover's 6 x 4 grid of
+  holes built in 3.9 s and now in 2.0 s, and the whole cover in 6.5 s instead of 8.7 s.
+  A sketch of up to 256 separate outlines now builds exact (it was 32): a plate of a
+  hundred holes is exact at its volume.
+- An exact build that needs more than its first 5 seconds goes on in the background.
+  The row says "the exact body is still being built", and the exact body replaces the
+  approximate one when it is done, in the session that made the edit as after reopening
+  the file. Only a build that has not finished after two minutes of processor time is
+  given up; it then says so and asks you to suppress the last feature or make it simpler.
+  Export to STEP builds the same way.
 
 **Known problems**
 
@@ -35,6 +51,13 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A second Quit during a Save that hangs ends at once. Edits made after the last recovery
   copy are then in neither file.
 - The reason an approximate body is approximate is cut off in the panel.
+- The knob's twelve flutes still take about 9.5 s of processor time (16 flutes 13 s, 24
+  flutes 17 s, a hundred holes in a plate 17 s), longer than the first 5 s: the part shows
+  "the exact body is still being built" for that time. Most of it is the kernel
+  measuring the filleted head's curved faces, and joining and naming many holes.
+- Two holes of one sketch that touch each other make the part approximate, as before, and
+  its approximate volume is wrong (a 60 x 6 x 40 plate with two touching 10 mm holes
+  reads about 8,972 mm3, where it is 13,457.5).
 - The other known problems of v0.30.6 stand.
 
 ## v0.30.6: the repairs for the third by-hand session (2026-12-02)
