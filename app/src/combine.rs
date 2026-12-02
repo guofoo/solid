@@ -105,8 +105,8 @@ impl MeasureReadout {
             Building => "building".into(),
             Updating => "updating...".into(),
             Checking => "(checking exact geometry)".into(),
-            Rechecking if self.numbers.is_some() => "(the exact body is still being built)".into(),
-            Rechecking => "the exact body is still being built".into(),
+            Rechecking if self.numbers.is_some() => "(checking exact geometry: the exact body is still being built)".into(),
+            Rechecking => "checking exact geometry: the exact body is still being built".into(),
             About(reason) => format!("approximate: {reason}").into(),
             Failed(reason) => reason.as_str().into(),
         }

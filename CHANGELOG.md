@@ -44,19 +44,20 @@ One entry per version: what a user can now do, and what is known not to work yet
   A sketch of up to 256 separate outlines now builds exact (it was 32): a plate of a
   hundred holes is exact at its volume.
 - An exact build that needs more than its first 5 seconds goes on in the background.
-  The row says "the exact body is still being built", and the exact body replaces the
-  approximate one when it is done, in the session that made the edit as after reopening
-  the file. Only a build that has not finished after two minutes of processor time is
-  given up; it then says so and asks you to suppress the last feature or make it simpler.
-  Export to STEP builds the same way.
+  The row says "checking exact geometry: the exact body is still being built", and the
+  exact body replaces the approximate one when it is done, in the session that made the
+  edit as after reopening the file. Only a build that has not finished after two minutes
+  of processor time is given up; it then says so and asks you to suppress the last
+  feature or make it simpler. Export to STEP builds the same way: the knob, which could
+  not be exported ("No exact bodies to export"), now exports from the command line.
 
 **Known problems**
 
 - Four tests still hold a lock or a write for one to four seconds to stand for a slow
   disk. They never end a wait: a busy machine can only make them weaker, not fail them.
 - The knob's twelve flutes still take about 9.5 s of processor time (16 flutes 13 s, 24
-  flutes 17 s, a hundred holes in a plate 12 to 17 s), longer than the first 5 s: the part shows
-  "the exact body is still being built" for that time. Most of it is the kernel
+  flutes 17 s, a hundred holes in a plate 12 to 17 s), longer than the first 5 s: the part
+  shows "the exact body is still being built" for that time. Most of it is the kernel
   measuring the filleted head's curved faces, and joining and naming many holes.
 - Two holes of one sketch that touch each other make the part approximate, as before, and
   its approximate volume is wrong (a 60 x 6 x 40 plate with two touching 10 mm holes
