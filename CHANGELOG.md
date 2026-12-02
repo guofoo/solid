@@ -43,6 +43,15 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A Centre Rectangle snapped to the part keeps the centre or corner that was
   snapped on its support through later edits. Alt still places a point freely.
 
+- A Rib over a filleted or chamfered inside corner, against a round or drafted boss,
+  or with its ends on the fillet itself, is exact: the gusset of an L bracket with a
+  5 mm fillet reads 57,817.013 mm3 and exports to STEP. The part's own faces trim
+  the Rib, and a Rib that would cross a notch or reach through a wall is still refused.
+- A Rib that stays approximate (a bent Rib against a curved face) no longer locks the
+  part: Sketch on Face and a Hole from two edges work on the flat faces and straight
+  edges it did not touch, taken from the exact body below it. Mirror planes, Up to
+  Face and Plane still need an exact body; the STEP file still leaves the part out.
+
 ## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
 
 ### Opening and exchanging parts

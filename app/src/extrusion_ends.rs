@@ -34,6 +34,7 @@ impl State {
         let solid_viewport::Part::Face(index) = hit.part else { return None };
         let body = self.bodies.get(&hit.body)?;
         if !body.current || body.mesh.face_info.get(index as usize)?.normal.is_none() { return None; }
-        body.mesh.face_name(index as usize).cloned()
+        // Names kept on an approximate Rib serve sketches and holes, not an end face.
+        body.mesh.face_name(index as usize).filter(|_| body.mesh.exact).cloned()
     }
 }

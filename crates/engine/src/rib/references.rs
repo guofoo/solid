@@ -74,34 +74,48 @@ fn edge_segments(mesh: &Mesh) -> Vec<Vec<[P3; 2]>> {
     groups
 }
 
-fn same_line(segments: &[[P3; 2]], a: P3, b: P3) -> bool {
-    let Some(direction) = unit(sub(b, a)) else {
-        return false;
-    };
+/// Whether a display edge carries the straight edge a-b: its segments on that
+/// line tile a-b exactly, and nothing else of it reaches inside the span. `Some(true)`
+/// when the display edge is that line alone. The mesh joins tangent edges, so the
+/// edge along a fillet's flat neighbour is one piece of a longer chain.
+fn covers(segments: &[[P3; 2]], a: P3, b: P3) -> Option<bool> {
+    let direction = unit(sub(b, a))?;
     let length = dot(sub(b, a), direction);
     let mut spans = Vec::new();
+    let mut alone = true;
     for segment in segments {
         let mut span = [0.; 2];
+        let mut on_line = true;
         for (i, &p) in segment.iter().enumerate() {
             let d = sub(p, a);
             span[i] = dot(d, direction);
             let off = std::array::from_fn(|j| d[j] - direction[j] * span[i]);
-            if !(dot(off, off) <= TOL * TOL) {
-                return false;
-            }
+            on_line &= dot(off, off) <= TOL * TOL;
         }
         span.sort_by(f64::total_cmp);
-        spans.push(span);
+        let inside = span[1] > TOL && span[0] < length - TOL;
+        if on_line && span[0] >= -TOL && span[1] <= length + TOL {
+            spans.push(span);
+        } else if on_line && inside || !on_line && segment.iter().any(|&p| {
+            let t = dot(sub(p, a), direction);
+            let d = sub(p, a);
+            let off: P3 = std::array::from_fn(|j| d[j] - direction[j] * t);
+            t > TOL && t < length - TOL && dot(off, off) <= TOL * TOL
+        }) {
+            return None; // Something else meets the span: the edge is not the same.
+        } else {
+            alone = false;
+        }
     }
     spans.sort_by(|a, b| a[0].total_cmp(&b[0]));
     let mut end = 0.;
     for [lo, hi] in spans {
         if (lo - end).abs() > TOL {
-            return false;
+            return None;
         }
         end = hi;
     }
-    (end - length).abs() <= TOL
+    ((end - length).abs() <= TOL).then_some(alone)
 }
 
 pub(crate) fn inherit(
@@ -186,8 +200,8 @@ pub(crate) fn inherit(
         let mut matches = segments
             .iter()
             .enumerate()
-            .filter(|(_, s)| same_line(s, a, b));
-        let Some((i, _)) = matches.next() else {
+            .filter_map(|(i, s)| Some((i, covers(s, a, b)?)));
+        let Some((i, alone)) = matches.next() else {
             continue;
         };
         if matches.next().is_some() {
@@ -196,7 +210,11 @@ pub(crate) fn inherit(
         let mut kept = edge.clone();
         kept.faces = sides.map(|f| f.unwrap_or(u32::MAX));
         kept.display_edge = Some(i);
-        names[i] = Some(kept.name.clone());
+        // A chain's name would claim its other pieces; a pick there is resolved by
+        // its point against this edge alone.
+        if alone {
+            names[i] = Some(kept.name.clone());
+        }
         edges.push(kept);
     }
     mesh.face_names = faces;

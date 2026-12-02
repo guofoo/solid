@@ -390,3 +390,71 @@ fn a_gusset_conforms_to_a_drafted_circular_extrusion() {
     let expected=38400.+10.*std::f64::consts::PI*(100.+70.+49.)+integral;
     assert!(m.exact && (m.volume-expected).abs()<0.0005,"{} vs {expected}, {:?}",m.volume,m.approximation_reason());
 }
+
+fn thin_l(t: f64) -> Solid {
+    let corners = [[60., 0.], [60., t], [t, t], [t, 60.], [0., 60.]];
+    Solid::Extrude {
+        profile: Profile { outlines: vec![Outline::Path { start: [0., 0.], segments: corners.into_iter().map(|to| Segment::Line { to }).collect() }] },
+        plane: Plane::Xy,
+        height: 80.,
+        both: true,
+    }
+}
+
+#[test]
+fn a_gusset_over_the_fillet_of_a_thin_sheet_bracket_stays_inside_its_walls() {
+    // The blank around the pocket must not reach through a wall thinner than its margin.
+    use std::f64::consts::PI;
+    for (t, r) in [(2., 3.), (2., 5.), (3., 5.)] {
+        let shape = Solid::Fillet { solid: Box::new(thin_l(t)), radius: r, edges: vec![[t, t, 0.]] };
+        let filled = r * r * (1. - PI / 4.);
+        let expected = 80. * (60. * t + (60. - t) * t + filled) + 6. * (450. - filled);
+        let m = MeshEngine::new().build(&rib(shape, &[[t, t + 30.], [t + 30., t]], false)).unwrap();
+        assert!(m.exact && (m.volume - expected).abs() < 0.0005, "t={t} r={r}: {} vs {expected}", m.volume);
+    }
+}
+
+#[test]
+fn over_a_fillet_a_short_line_reaches_the_wall_as_over_a_sharp_corner_and_the_open_side_is_refused() {
+    use std::f64::consts::PI;
+    // A line that stops 2 mm short of the wall is carried on to it, as on a sharp corner.
+    let line = [[8., 36.], [36., 6.]];
+    let sharp = MeshEngine::new().build(&rib(stock(6., 60.), &line, false)).unwrap();
+    let pocket = 30. * (30. + 2. * 30. / 28.) / 2.;
+    assert!(sharp.exact && (sharp.volume - (80. * 684. + 6. * pocket)).abs() < 0.0005, "{}", sharp.volume);
+    let filled = 25. * (1. - PI / 4.);
+    let round = MeshEngine::new().build(&rib(rounded_corner(5.), &line, false)).unwrap();
+    let expected = 80. * (684. + filled) + 6. * (pocket - filled);
+    assert!(round.exact && (round.volume - expected).abs() < 0.0005, "{} vs {expected}", round.volume);
+    let open = MeshEngine::new().build(&rib(rounded_corner(5.), &[[6., 36.], [36., 6.]], true));
+    assert!(matches!(open, Err(ref e) if e.to_string().contains("do not enclose a space")), "{:?}", open.map(|m| m.volume));
+}
+
+#[test]
+fn a_hole_on_the_top_of_the_base_under_an_approximate_rib_takes_the_edge_beside_the_fillet() {
+    // The mesh joins the base's end edge, the fillet's arc and the wall's end edge into one
+    // display edge. The straight piece beside the fillet still names itself by its point.
+    let mut tag=NodeTag::new(1,"Extrude 1");
+    tag.curves=(1..=6).map(|n|(n,format!("Line {n}"))).collect();
+    let stock=Solid::Fillet{solid:Box::new(stock(6.,60.).tagged(tag)),radius:5.,edges:vec![[6.,6.,0.]]}.tagged(NodeTag::new(2,"Fillet 1"));
+    let shape=rib(stock,&[[6.,36.],[20.,25.],[36.,6.]],false).tagged(NodeTag::new(3,"Bent rib"));
+    let mesh=MeshEngine::new().build(&shape).unwrap();
+    assert!(!mesh.exact);
+    let at=FacePick{point:[40.,6.,-10.],normal:[0.,1.,0.]};
+    let face=mesh.face_at(at.point,at.normal).unwrap() as usize;
+    let (name,grid,plane)=mesh.sketch_support(face).expect("the base's top keeps its exact name");
+    let frame=mesh.resolve_sketch_plane(&name,&grid,plane).unwrap();
+    let projected=mesh.project_edges(&name,frame).unwrap();
+    let hole=HolePlacement::new(&mesh,placement_matrix([0.;3],[0.;3]),at,Some(&name)).unwrap();
+    let mut edges=Vec::new();
+    for p in [[60.,6.,0.],[30.,6.,-40.]] {
+        let edge=hole.edge_at(mesh.edge_at(p).unwrap() as usize,p).expect("a straight edge of the base's top");
+        assert!(projected.iter().any(|e| e.name.faces==edge.faces));
+        edges.push(edge);
+    }
+    // The arc of the same display edge is not that edge.
+    let arc=[6.+5.*(1.-0.5_f64.sqrt()),6.+5.*(1.-0.5_f64.sqrt()),-40.];
+    assert!(mesh.edge_at(arc).is_some_and(|i| hole.edge_at(i as usize,arc).is_none()));
+    let (picked,_)=hole.from_edges(&[edges.remove(0),edges.remove(0)]).unwrap();
+    for i in 0..3 {assert!((picked.point[i]-at.point[i]).abs()<1e-6,"{:?}",picked.point);}
+}
