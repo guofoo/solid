@@ -2,6 +2,35 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.17 “Outlines” (2026-12-02)
+
+A finished plate can have a different end without picking its fillet and hole again.
+
+- In **Edit Sketch**, **Pick** a side and press **Delete**. The other sides and their shared
+  points stay. The status names the curve and counts the dimensions and relations removed
+  with it. **Undo** restores them together.
+- Open ends are orange squares. Use **Line** from one end, place the new corners, then
+  click the other end. Closing the chain fills it and rebuilds the part. **Escape** keeps
+  completed segments so the next side can be drawn in a separate gesture. An open profile
+  reports the sketch's name and leaves the last good body in view.
+- A circle or a closed chain of lines and arcs makes an outline. A loop inside another cuts
+  a hole. A magenta square marks a branch. A spur can meet a closed ring and the ring still
+  fills. A chord that leaves two possible ways around the same curves makes that region
+  ambiguous. Centrelines stay construction geometry and an open chain can still drive Sweep.
+- A second island gets its own top and bottom. Features on the first keep their picks.
+  A feature on a deleted side names the missing face or edge. Select the failed feature,
+  click the replacement on its input body and press **Use Pick**.
+
+**Known problems**
+
+- Trim, Split and Offset are still later work. Crossing lines acquire a joint only where
+  the drawing has a shared endpoint.
+- Older files did not record whether a lone loose line was a path or a centreline. It opens
+  as construction and remains available to Sweep. Loose closed rails, loose circles and
+  explicitly listed legacy loops keep the bodies the older files described.
+- A file reopened with an already-open profile can show the sketch and its failure. The
+  previous body was held in memory during editing. Saving stores the drawing and picks.
+
 ## v0.14.5: Delete acts on what was clicked (2026-12-01)
 
 The tester who found that Delete removed the whole part rechecked v0.14.4: all eight of their

@@ -82,11 +82,14 @@ rebinds selected and hovered parts by a unique name, or by the local hit for poi
 Only explicit document edits persist names. Geometry caches, kernel keys and per-build
 face and edge numbers stay out of the file.
 
-## Sketches (v0.3, reworked in v0.5)
+## Sketches (v0.3, reworked in v0.5 and v0.17)
 
-- A sketch is points, curves (line, circle, arc), constraints, and the closed loops that fill
-  and extrude. Curves that meet share a point. Loops are made by the drawing tools, not
-  detected (N-024).
+- The model finds outlines in the endpoint graph of drawing lines and arcs (N-049). Each
+  biconnected block that forms a simple cycle gives one oriented loop. A circle supplies
+  its own loop. Construction curves stay outside the graph.
+- A side keeps its curve ID. A cap keeps a persistent outline ID, carried by the surviving
+  curves while open. A unique successor inherits it. Splits and joins with ambiguous ancestry
+  receive fresh IDs. File version 17 can record open drawing curves and their cap IDs.
 - Constraints are relations (horizontal, parallel, tangent, ...) and driving dimensions. The
   solver is the platform's `csg_cad::constrain` behind the engine's own types; the trial's cases
   are engine tests (N-023).
