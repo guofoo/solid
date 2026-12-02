@@ -98,7 +98,7 @@ shutil.copyfile(root/'demos/fixtures/history-plate.solid',plate)
 with opened(plate) as w:
     w.press('Shell 1')
     w.volume(20030.879,.002)
-    w.press('Union 1'); w.field(1,'0','-8')
+    w.press('Union 1'); w.field(3,'0','-8')
     w.see('Mirror 1 failed. The rest of Shell 1 is built without it')
     w.press('Shell 1')
     tree=w.see('button "Mirror 1 (failed)"')
