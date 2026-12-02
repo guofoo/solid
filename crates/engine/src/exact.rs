@@ -258,39 +258,34 @@ impl Exact {
                 edge.name.ends.clear();
             }
         }
-        for chain in chains::chains(&properties.edges, stop)? {
-            let id = mesh.edge_info.len() as u32;
-            for member in &chain.edge_ids {
-                if let Some(&index) = named_members.get(member) {
-                    mesh.part_edges[index].display_edge = Some(id as usize);
-                }
+        // Display, Measure, patterns and sketch references share the individual
+        // topological edge. The finish selector alone expands it to a tangent chain.
+        for (member, edge) in properties.edges.iter().enumerate() {
+            if edge.smooth || edge.points.len() < 2 || edge.faces.len() != 2 || edge.faces[0] == edge.faces[1] {
+                continue;
             }
-            for ends in chain.points.windows(2) {
-                mesh.edges
-                    .push([ends[0], ends[1]].map(|p| p.map(|v| v as f32)));
-                mesh.edge_of.push(id);
+            check_cancelled(stop)?;
+            let id = mesh.edge_info.len();
+            let name = named_members.get(&member).map(|&index| {
+                let part = &mut mesh.part_edges[index];
+                part.display_edge = Some(id);
+                part.name.clone()
+            });
+            for pair in edge.points.windows(2) {
+                mesh.edges.push([pair[0], pair[1]].map(|p| p.map(|v| v as f32)));
+                mesh.edge_of.push(id as u32);
             }
-            let name = ends.name(&chain.incident,&chain.points,chain.info.closed,&named_faces);
-            if name.is_none() && !named_faces.is_empty() && chain.members.len() > 1 {
-                for (&member, pair) in chain.edge_ids.iter().zip(&chain.incident) {
-                    let points = &properties.edges[member].points;
-                    if let Some(name) = ends.name(std::slice::from_ref(pair),points,false,&named_faces) {
-                        mesh.edge_members.push((id as usize,name,points.clone()));
-                    }
-                }
-            }
-            let straight = !chain.info.closed && chain.edge_ids.iter().all(|&id|
-                properties.edges[id].kind == "line");
-            mesh.straight_edges.push(if straight {
-                crate::repeat::straight_direction(&chain.points)
-            } else { None });
-            let segment = mesh.straight_edges.last().copied().flatten()
-                .map(|_| [chain.points[0], *chain.points.last().unwrap()]);
-            mesh.straight_segments.push(segment);
-            mesh.round_edges.push(crate::repeat::circular_edge(&chain.points,
-                chain.edge_ids.iter().map(|&i| &properties.edges[i])));
+            let first = edge.points[0];
+            let last = *edge.points.last().unwrap();
+            let delta = crate::display::sub(first,last);
+            let closed = crate::display::dot(delta,delta) < 1e-12;
+            let straight = (edge.kind == "line" && !closed)
+                .then(|| crate::repeat::straight_direction(&edge.points)).flatten();
+            mesh.straight_edges.push(straight);
+            mesh.straight_segments.push(straight.map(|_| [first,last]));
+            mesh.round_edges.push(crate::repeat::circular_edge(&edge.points, std::iter::once(edge)));
             mesh.edge_names.push(name);
-            mesh.edge_info.push(chain.info);
+            mesh.edge_info.push(crate::EdgeInfo { length:edge.size, middle:edge.at, closed });
         }
         // An original, unqualified face still reports a split. A new pick on a
         // piece can distinguish it by the generating surfaces along its boundary.

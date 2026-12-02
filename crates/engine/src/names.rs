@@ -41,8 +41,15 @@ impl SurfaceName {
             || role.strip_prefix("outline ").is_some_and(|id| id.parse::<u64>().is_ok())
     }
 
-    fn is_instance(&self) -> bool {
-        self.role.starts_with("instance ") || self.parents.iter().any(Self::is_instance)
+    pub(crate) fn has_instance(&self) -> bool {
+        self.role.starts_with("instance ") || self.parents.iter().any(Self::has_instance)
+    }
+
+    pub(crate) fn without_instances(&self) -> Self {
+        let mut face = self.clone();
+        face.parents = self.parents.iter().filter(|p| !p.role.starts_with("instance "))
+            .map(Self::without_instances).collect();
+        face
     }
 
     pub(crate) fn add_instance(&mut self, item: u64, slot: u32) {
@@ -67,7 +74,7 @@ impl PickName {
         }
     }
     pub(crate) fn gone(&self, help: &str) -> String {
-        if self.faces.iter().any(SurfaceName::is_instance) {
+        if self.faces.iter().any(SurfaceName::has_instance) {
             format!("is gone. {help}")
         } else { "is gone.".into() }
     }

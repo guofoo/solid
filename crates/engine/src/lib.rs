@@ -243,8 +243,6 @@ pub struct Mesh {
     pub(crate) straight_segments: Vec<Option<[P3; 2]>>,
     pub(crate) round_edges: Vec<Option<RoundGeometry>>,
     pub(crate) round_faces: Vec<Option<RoundGeometry>>,
-    // Named members of a selectable tangent chain crossing several supporting faces.
-    pub(crate) edge_members: Vec<(usize, PickName, Vec<P3>)>,
     pub captured: Vec<Option<PickName>>,
     /// Actual drill point validated by an explicit repair command.
     pub repaired_hole_entry: Option<(FacePick, bool)>,

@@ -628,7 +628,7 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
                 step: solid_engine::PatternStep::Linear([20., 0., 0.]),
                 count: 2,
             },
-            (0, 0),
+            (12, 24),
         ),
         (
             "Shell",

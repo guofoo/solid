@@ -71,6 +71,30 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
             let boundary = supporting_boundary(name);
             let mut matches = candidates().filter(|(_,p)| boundary.iter().any(|end| !end.is_empty()) && supporting_boundary(p) == boundary);
             if let (Some((i,_)),None) = (matches.next(),matches.next()) { return Ok(i); }
+            // Older piece names listed the shared maker of the holes in their
+            // border. Verify the independent border (the cut and outer sides)
+            // before accepting one. Never erase an instance from a primary pick.
+            if name.faces.len() == 1 && !name.ends.iter().flatten().any(|f| f.has_instance()) {
+                let qualified: std::collections::BTreeSet<_> = candidates()
+                    .flat_map(|(_,p)| supporting_boundary(p).into_iter().flatten())
+                    .filter(|f| f.has_instance()).map(|f| f.without_instances()).collect();
+                if !qualified.is_empty() {
+                    let independent = |p: &PickName| supporting_boundary(p).into_iter().map(|end| {
+                        end.into_iter().filter(|f| !f.has_instance() && !qualified.contains(*f))
+                            .cloned().collect::<Vec<_>>()
+                    }).collect::<Vec<_>>();
+                    let old = independent(name);
+                    if old.iter().any(|end| !end.is_empty()) {
+                        let mut same = candidates().filter(|(_,p)| independent(p) == old);
+                        if let (Some((i,piece)),None) = (same.next(),same.next()) {
+                            let lineage = |p: &PickName| supporting_boundary(p).into_iter().map(|end|
+                                end.into_iter().map(|f| f.without_instances()).collect::<std::collections::BTreeSet<_>>()
+                            ).collect::<Vec<_>>();
+                            if lineage(piece) == lineage(name) { return Ok(i); }
+                        }
+                    }
+                }
+            }
         }
         _ => {}
     }
@@ -138,7 +162,7 @@ impl Mesh {
 
     fn edge_candidates(&self) -> impl Iterator<Item=(usize,&PickName)> + Clone {
         self.edge_names.iter().enumerate().filter_map(|(i,p)| Some((i,p.as_ref()?)))
-            .chain(self.edge_members.iter().map(|(i,p,_)| (*i,p)))
+
     }
 
     fn unique_edge_name(&self, edge:usize, name:&PickName) -> Option<PickName> {
@@ -149,15 +173,9 @@ impl Mesh {
         (self.named_edge_index(&name).ok()? == edge).then_some(name)
     }
 
-    /// Preserve the clicked member when a corner round joins several edges into a tangent chain.
-    pub fn edge_name_at(&self, edge:usize, point:crate::P3) -> Option<PickName> {
-        if let Some(name) = self.edge_name(edge) { return Some(name); }
-        let (distance,name) = self.edge_members.iter().filter(|(id,_,_)| *id == edge)
-            .flat_map(|(_,name,points)| points.windows(2).map(move |p| {
-                (distance_squared(point,makepad_csg_brep_model::query::on_segment(point,p[0],p[1])),name)
-            })).min_by(|a,b| a.0.total_cmp(&b.0))?;
-        if !self.within_rebind_tolerance(distance) { return None; }
-        self.unique_edge_name(edge,name)
+    /// A display edge is a single topological member on the exact body.
+    pub fn edge_name_at(&self, edge:usize, _point:crate::P3) -> Option<PickName> {
+        self.edge_name(edge)
     }
 
     fn pick_index(&self,name:&PickName,edge:bool,label:&str) -> Result<usize,BuildError> {
@@ -620,7 +638,7 @@ impl Bindings {
                 let saved = tag.picks.get(i).and_then(Option::as_ref);
                 let mut name = if tag.capture {
                     let hit = if edge {
-                        mesh.edge_at(click.point)
+                        mesh.edge_at(tag.edge_hit(i,click.point))
                     } else {
                         mesh.flat_face_at(tag.hit_point(click.point), click.normal)
                     };
