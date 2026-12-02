@@ -26,6 +26,7 @@ fn take_id(next: &mut u64) -> Result<u32, String> {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Sketch {
+    pub attachment: Option<Box<super::SketchAttachment>>,
     pub plane: Plane,
     pub points: Vec<(PointId, P2)>,
     pub curves: Vec<(CurveId, Curve)>,
@@ -52,6 +53,7 @@ enum SketchEdit<'a> {
 impl Sketch {
     pub fn new(plane: Plane) -> Self {
         Self {
+            attachment:None,
             plane,
             points: vec![],
             curves: vec![],

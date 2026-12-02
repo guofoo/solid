@@ -14,7 +14,12 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
         Plane::Xz => "xz",
         Plane::Yz => "yz",
     };
-    let _ = write!(out, r#"      "sketch": {{"plane": "{plane}", "next_ids": {next:?}, "points": ["#);
+    let _ = write!(out, r#"      "sketch": {{"plane": "{plane}", "#);
+    if let Some(a)=&s.attachment {
+        let _ = write!(out,r#""support":{{"body":{},"origin":{:?},"u":{:?},"normal":{:?},"separate":{}}}, "#,
+            a.target,a.grid.origin,a.grid.u,a.grid.normal,a.separate);
+    }
+    let _=write!(out,r#""next_ids": {next:?}, "points": ["#);
     for (i, (id, p)) in s.points.iter().enumerate() {
         if i > 0 {
             out.push_str(", ");
@@ -156,6 +161,16 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         _ => return Err("needs a sketch plane of xy, xz or yz".into()),
     };
     let mut s = Sketch::new(plane);
+    if let Some(a)=entry.get("support").filter(|_|version>=15) {
+        let vector=|k| a.get(k).and_then(super::numbers).ok_or("has an invalid sketch support frame");
+        let grid=solid_engine::FaceGrid {origin:vector("origin")?,u:vector("u")?,normal:vector("normal")?};
+        let dot=|a: [f64;3],b: [f64;3]| a.iter().zip(b).map(|(x,y)|x*y).sum::<f64>();
+        if (dot(grid.u,grid.u)-1.).abs()>1e-7 || (dot(grid.normal,grid.normal)-1.).abs()>1e-7 || dot(grid.u,grid.normal).abs()>1e-7 {
+            return Err("has an invalid sketch support frame".into());
+        }
+        s.attachment=Some(Box::new(crate::SketchAttachment {target:a.get("body").and_then(Value::as_u64).ok_or("needs a support body id")?,
+            grid,separate:a.get("separate").and_then(Value::as_bool).ok_or("needs a separate body setting")?}));
+    }
     if version >= 5 {
         for v in list(entry, "points")? {
             s.points.push((id(v, "id")?, point(v, "at")?));

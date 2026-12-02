@@ -132,6 +132,7 @@ pub(super) fn read(
         return Err(bad());
     };
     let (count, arity) = match kind {
+        Kind::Sketch(sk) if version>=15 && sk.attachment.is_some() => (1,1),
         Kind::Fillet { edges, .. } | Kind::Chamfer { edges, .. } => (edges.len(), 2),
         Kind::Hole { .. } | Kind::Shell { open: Some(_), .. } => (1, 1),
         _ => return Err(bad()),

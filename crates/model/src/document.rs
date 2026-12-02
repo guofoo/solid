@@ -3,6 +3,8 @@
 mod sketch;
 mod finish;
 mod deletion;
+mod attachment;
+pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternKind};
@@ -323,11 +325,16 @@ impl Document {
     /// Combines at least two distinct roots, with the first as the base. One undo step.
     pub fn combine(&mut self, mode: CombineMode, ids: &[ItemId]) -> Option<ItemId> {
         self.check_feature_inputs(ids).ok()?;
-        let [base, _, ..] = ids else { return None };
+        let [_, _, ..] = ids else { return None };
         let mut roots: HashSet<_> = self.roots().into_iter().filter(|item| item.is_body()).map(|item| item.id).collect();
         if !ids.iter().all(|id| roots.remove(id)) {
             return None;
         }
+        self.insert_combination(mode,ids)
+    }
+
+    fn insert_combination(&mut self, mode:CombineMode, ids:&[ItemId]) -> Option<ItemId> {
+        let base = ids.first()?;
         let (label, _) = mode.describe();
         let id = self.next_id;
         let item = Item {
@@ -406,6 +413,10 @@ impl Document {
     }
 
     fn recipe_of(&self, id: ItemId, request_tags: bool) -> Option<Solid> {
+        self.recipe_using(id,request_tags,&mut attachment::Sources::default())
+    }
+
+    fn recipe_using(&self,id:ItemId,request_tags:bool,sources:&mut attachment::Sources) -> Option<Solid> {
         let root = self.item(id)?;
         let mut pending = vec![root];
         let mut order = Vec::new();
@@ -469,6 +480,15 @@ impl Document {
                     Some(Solid::Boolean { mode, a, tools })
                 }
             }?;
+            let solid = match &item.kind {
+                Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} if self.sketch_attachment(*sketch).is_some() => {
+                    let Solid::Placed {solid,..}=solid else { unreachable!("sketch feature placement") };
+                    self.on_attached_face(*sketch,Some(solid),sources)?
+                }
+                Kind::Sweep {..} | Kind::Loft {..} if item.input_ids().any(|id|self.sketch_attachment(*id).is_some()) =>
+                    Solid::Invalid("Sweep and Loft need fixed section sketches in this version.".into()),
+                _ => solid,
+            };
             let solid = if tagged && !item.suppressed {
                 let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
                 tag.picks.clone_from(&item.pick_names);
@@ -663,6 +683,11 @@ impl Document {
                 if let Some(&new) = ids.get(&f.item) { f.item = new; }
                 for p in &mut f.parents { remap(p, ids); }
                 f.parents.sort();
+            }
+            if let Kind::Sketch(sk)=&mut copy.kind {
+                if let Some(a)=&mut sk.attachment {
+                    if let Some(&id)=assigned.get(&a.target) { a.target=id; }
+                }
             }
             for n in copy.pick_names.iter_mut().flatten() {
                 for f in &mut n.faces { remap(f, &assigned); }
