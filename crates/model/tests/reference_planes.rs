@@ -379,3 +379,27 @@ fn a_reference_plane_on_a_shell_floor_carries_its_boss_after_reopen_and_thickeni
         );
     }
 }
+
+#[test]
+fn a_rib_on_a_named_end_plane_moves_with_that_end_and_reopens() {
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = bracket(&mut doc);
+    let (end,name) = face(&doc,&mut engine,stock,[3.,30.,40.],[0.,0.,1.]);
+    let plane = doc.add_reference_plane(ReferencePlane {support:PlaneSupport::Face(end),offset:-10.},vec![name]).unwrap();
+    let sketch = doc.add_sketch_on_plane(plane).unwrap();
+    doc.sketch_add_path(sketch,[6.,36.],&[line([36.,6.])],&[]).unwrap();
+    let kind = solid_model::Kind::Rib{source:stock,sketch,thickness:6.,flipped:false};
+    assert!(engine.build(&doc.rib_candidate(stock,sketch,6.,false).unwrap()).unwrap().exact);
+    let rib = doc.commit_built_section(doc.revision(),&kind).unwrap();
+    for length in [80.,120.] {
+        doc.set_extrude(stock,length,true);
+        let json=doc.to_json();
+        assert!(json.contains("\"version\": 21"));
+        let reopened=Document::from_json(&json).unwrap();
+        assert_eq!(reopened.to_json(),json);
+        let body=engine.build(&reopened.tagged_solid_of(rib).unwrap()).unwrap();
+        assert!(body.exact && (body.volume-(684.*length+2700.)).abs()<0.0005);
+        assert!(body.face_at([15.,15.,length/2.-7.],[0.,0.,1.]).is_some());
+    }
+}

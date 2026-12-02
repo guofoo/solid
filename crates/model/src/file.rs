@@ -129,7 +129,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = MULTI_SHELL_SINCE;
+const HOLES_AND_RIBS_SINCE: u64 = 21;
+const VERSION: u64 = HOLES_AND_RIBS_SINCE;
 const MEASURE_AND_MIRROR_SINCE: u64 = 18;
 const OUTLINES_SINCE: u64 = 17;
 const MULTI_SHELL_SINCE: u64 = 20;
@@ -155,7 +156,8 @@ impl Document {
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
         let multiple_openings = self.items().iter().any(|i| matches!(&i.kind, Kind::Shell { open, .. } if open.len() > 1));
-        let version = if multiple_openings { MULTI_SHELL_SINCE }
+        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Rib { .. }) || matches!(i.kind, Kind::Hole { spec, .. } if spec.kind() != crate::HoleKind::Simple)) { HOLES_AND_RIBS_SINCE }
+            else if multiple_openings { MULTI_SHELL_SINCE }
             else if self.items().iter().any(|i| i.reference_plane().is_some()) { planes::SINCE }
             else if self.items().iter().any(|i| i.density != 1. || match i.kind {
                 Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. }, .. } => true,
@@ -189,6 +191,9 @@ impl Document {
                 Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s), version),
                 Kind::Extrude { sketch, height, both, draft } => {
                     let _ = writeln!(out, r#"      "extrude": {{"sketch": {sketch}, "height": {height:?}, "both": {both}, "draft": {draft:?}}},"#);
+                }
+                Kind::Rib { source, sketch, thickness, flipped } => {
+                    let _ = writeln!(out, r#"      "rib": {{"source": {source}, "sketch": {sketch}, "thickness": {thickness:?}, "flipped": {flipped}}},"#);
                 }
                 Kind::Sweep { profile, path } => {
                     let _ = writeln!(out, r#"      "sweep": {{"profile": {profile}, "path": {path}}},"#);
@@ -567,6 +572,7 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
         let modifier = match &item.kind {
             Kind::Pattern { .. } => Some("pattern"),
             Kind::Mirror { .. } => Some("mirror"),
+            Kind::Rib { .. } => None,
             kind if kind.is_modifier() => Some("modifier"),
             _ => None,
         };
@@ -581,7 +587,8 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
                 return Err(damaged(&format!("{label} {id}'s {field} {input} does not exist")));
             };
             let child = &items[index];
-            if combination && !child.is_body() {
+            let rib_stock = matches!(item.kind, Kind::Rib { source, .. } if source == input);
+            if (combination || rib_stock) && !child.is_body() {
                 return Err(damaged(&format!("item {input} in combination {id} must be a body")));
             }
             if let Some(label) = modifier {
@@ -591,7 +598,7 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
                     )));
                 }
             }
-            if !combination && modifier.is_none() {
+            if !combination && !rib_stock && modifier.is_none() {
                 let Kind::Sketch(s) = &child.kind else {
                     return Err(damaged(&format!("item {input} in feature {id} is not a sketch")));
                 };
@@ -655,7 +662,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         const TAGS: &[(&str, u64)] = &[
             ("shape", 1), ("combine", 2), ("sketch", 3), ("extrude", 3), ("revolve", 3),
             ("fillet", 4), ("chamfer", 4), ("shell", 4), ("hole", 4),
-            ("pattern", 6), ("mirror", 6), ("sweep", 9), ("loft", 9), ("plane", planes::SINCE),
+            ("pattern", 6), ("mirror", 6), ("sweep", 9), ("loft", 9), ("rib", HOLES_AND_RIBS_SINCE), ("plane", planes::SINCE),
         ];
         let mut found = TAGS.iter()
             .filter(|&&(_, since)| since <= version)
@@ -676,6 +683,12 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
                 kind
             }
             "extrude" | "revolve" => sketch::read_feature(tag, value, version)?,
+            "rib" => Kind::Rib {
+                source: value.get("source").and_then(Value::as_u64).ok_or("needs a Rib stock id")?,
+                sketch: value.get("sketch").and_then(Value::as_u64).ok_or("needs a Rib sketch id")?,
+                thickness: value.get("thickness").and_then(number).filter(|n| n.is_finite() && *n>0.).ok_or("needs positive Rib thickness")?,
+                flipped: value.get("flipped").and_then(Value::as_bool).ok_or("needs a Rib side")?,
+            },
             "sweep" => Kind::Sweep {
                 profile: value.get("profile").and_then(Value::as_u64).ok_or("needs a sweep profile sketch id")?,
                 path: value.get("path").and_then(Value::as_u64).ok_or("needs a sweep path sketch id")?,

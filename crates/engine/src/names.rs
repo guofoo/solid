@@ -27,7 +27,7 @@ impl SurfaceName {
     /// Roles supported in persisted face lineage, including the auxiliary outline and section IDs.
     pub fn recognizes_role(role: &str) -> bool {
         makepad_csg_graph::edges::Face::from_name(role).is_some()
-            || matches!(role, "side" | "inner face" | "blend" | "corner" | "section" | "section cap" | "start cap" | "end cap")
+            || matches!(role, "counterbore wall" | "counterbore floor" | "countersink cone" | "side" | "inner face" | "blend" | "corner" | "section" | "section cap" | "start cap" | "end cap")
             || role.strip_prefix("outline ").is_some_and(|id| id.parse::<u64>().is_ok())
     }
 
@@ -193,6 +193,7 @@ impl Solid {
                     todo.push(solid);
                 }
                 Self::Placed { solid, .. }
+                | Self::Rib { solid, .. }
                 | Self::Fillet { solid, .. }
                 | Self::Chamfer { solid, .. }
                 | Self::Shell { solid, .. }
@@ -272,6 +273,7 @@ impl Solid {
                         }
                         Self::Mirror { solid, .. }
                         | Self::Pattern { solid, .. }
+                        | Self::Rib { solid, .. }
                         | Self::Fillet { solid, .. }
                         | Self::Chamfer { solid, .. }
                         | Self::Shell { solid, .. }

@@ -602,7 +602,7 @@ fn exporting_no_bodies_writes_an_empty_stl() {
 
 #[test]
 fn a_rebuilt_blind_hole_starts_at_the_nearest_entry_surface() {
-    let hole = |x| Solid::Hole { solid: Box::new(cuboid(40., 40., 30.)), diameter: 5., depth: Some(3.),
+    let hole = |x| Solid::Hole { shape: Default::default(), solid: Box::new(cuboid(40., 40., 30.)), diameter: 5., depth: Some(3.),
         at: FacePick { point: [x, 10., 0.], normal: [0., 1., 0.] } };
     let mesh = build(&hole(0.));
     assert!(mesh.positions.iter().any(|p| (p[1] - 17.).abs() < 1e-5));

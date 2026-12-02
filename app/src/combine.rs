@@ -175,6 +175,8 @@ impl State {
                 } else if self.failures.contains_key(&item.id) {
                     if self.failed_input(item.id).is_some() { format!("{} (waiting)",item.name) }
                     else { format!("{} (failed)", item.name) }
+                } else if let Kind::Hole { spec, diameter, .. } = item.kind {
+                    if spec == Default::default() { item.name.clone() } else { format!("{} ({})", item.name, spec.description(diameter)) }
                 } else {
                     item.name.clone()
                 },
@@ -265,12 +267,14 @@ impl State {
             Kind::Revolve { .. } => "Revolve (degrees)".into(),
             Kind::Extrude { .. } if super::features::cut_tool(&self.doc, item.id) => "Depth (mm), Draft (degrees)".into(),
             Kind::Extrude { .. } => "Height (mm), Draft (degrees)".into(),
+            Kind::Hole { spec, diameter, .. } if *spec != Default::default() => spec.description(*diameter),
             Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
             | Kind::Shell { .. } | Kind::Hole { .. } => "Size (mm)".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. }, .. } => "Linear Pattern".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Circular { .. } | solid_model::PatternKind::CircularPick { .. }, .. } => "Circular Pattern".into(),
             Kind::Mirror { .. } => "Mirror".into(),
             Kind::Plane(_) => "Reference plane".into(),
+            Kind::Rib { .. } => "Rib (mm)".into(),
             Kind::Combine { mode, inputs } => format!("{mode:?} of {} bodies", inputs.len()),
         }
     }

@@ -28,7 +28,7 @@ impl Kind {
     /// Whether this feature supports suppression and release of its source.
     pub fn is_modifier(&self) -> bool {
         matches!(self, Self::Fillet { .. } | Self::Chamfer { .. } | Self::Shell { .. }
-            | Self::Hole { .. } | Self::Pattern { .. } | Self::Mirror { .. })
+            | Self::Hole { .. } | Self::Rib { .. } | Self::Pattern { .. } | Self::Mirror { .. })
     }
 
     pub(crate) fn valid_modifier(&self) -> bool {
@@ -37,8 +37,8 @@ impl Kind {
                 positive(*size) && edges.iter().flatten().all(|x| x.is_finite())
             }
             Self::Shell { thickness, open, .. } => positive(*thickness) && open.iter().all(|p| p.is_valid()),
-            Self::Hole { diameter, depth, at, .. } => {
-                positive(*diameter) && depth.is_none_or(positive) && at.is_valid()
+            Self::Hole { spec, diameter, depth, at, .. } => {
+                positive(*diameter) && depth.is_none_or(positive) && at.is_valid() && spec.shape.validate(*diameter, *depth).is_ok()
             }
             Self::Pattern { pattern, .. } => pattern.invalid_property().is_none(),
             Self::Mirror { offset, .. } => offset.is_finite(),
@@ -51,8 +51,8 @@ impl Kind {
             Self::Fillet { radius, edges, .. } => Solid::Fillet { solid, radius: *radius, edges: edges.clone() },
             Self::Chamfer { size, edges, .. } => Solid::Chamfer { solid, size: *size, edges: edges.clone() },
             Self::Shell { thickness, open, .. } => Solid::Shell { solid, thickness: *thickness, open: open.clone() },
-            Self::Hole { diameter, depth, at, .. } => {
-                Solid::Hole { solid, diameter: *diameter, depth: *depth, at: *at }
+            Self::Hole { spec, diameter, depth, at, .. } => {
+                Solid::Hole { solid, shape: spec.shape, diameter: *diameter, depth: *depth, at: *at }
             }
             Self::Pattern { pattern, .. } => pattern.solid(solid),
             Self::Mirror { plane, offset, keep, .. } => {
@@ -106,7 +106,7 @@ impl Document {
         self.modify(body, "Shell", Kind::Shell { source: body, thickness, open })
     }
     pub fn hole(&mut self, body: ItemId, diameter: f64, depth: Option<f64>, at: FacePick) -> Option<ItemId> {
-        self.modify(body, "Hole", Kind::Hole { source: body, diameter, depth, at })
+        self.modify(body, "Hole", Kind::Hole { source: body, spec: Default::default(), diameter, depth, at })
     }
     pub fn set_fillet(&mut self, id: ItemId, radius: f64) -> bool {
         positive(radius)
@@ -139,14 +139,20 @@ impl Document {
     }
 
     pub fn set_hole(&mut self, id: ItemId, diameter: f64, depth: Option<f64>) -> bool {
-        positive(diameter)
-            && depth.is_none_or(positive)
-            && self.change(id, |i| {
-                if let Kind::Hole { diameter: d, depth: h, .. } = &mut i.kind {
-                    *d = diameter;
-                    *h = depth;
-                }
-            })
+        let Some(Kind::Hole { spec, .. }) = self.item(id).map(|i| &i.kind) else { return false };
+        self.set_hole_spec(id, *spec, diameter, depth)
+    }
+
+    pub fn set_hole_spec(&mut self, id: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>) -> bool {
+        if !positive(diameter) || !depth.is_none_or(positive) || spec.shape.validate(diameter, depth).is_err()
+            || spec.tapped && (spec.size.is_none() || spec.shape != crate::HoleShape::Straight) {
+            return false;
+        }
+        self.change(id, |item| {
+            if let Kind::Hole { spec: s, diameter: d, depth: h, .. } = &mut item.kind {
+                (*s, *d, *h) = (spec, diameter, depth);
+            }
+        })
     }
     /// Validate the replacement on precisely the input exposed by suppression.
     pub fn repick_recipe(&self, id: ItemId, pick: &FinishPick) -> Option<Solid> {
@@ -227,6 +233,9 @@ impl Document {
 
     pub(super) fn splice_source(&mut self, id: ItemId) -> bool {
         let Some(m) = self.item(id) else { return false };
+        let released_sketch = if let Kind::Rib { sketch, .. } = m.kind {
+            Some((sketch, self.world_pose(sketch)))
+        } else { None };
         let source = *m.input_ids().next().expect("a modifier has a source");
         let Some(mut child) = self.item(source).cloned() else { return false };
         let (p, r) = compose_placements((m.position, m.rotation), (child.position, child.rotation));
@@ -240,6 +249,11 @@ impl Document {
         self.record();
         self.remember_removed_names(&[id].into_iter().collect());
         self.items.retain(|item| item.id != source);
+        if let Some((id, pose)) = released_sketch {
+            let sketch = self.items.iter_mut().find(|i| i.id == id).expect("a rib owns its sketch");
+            (sketch.position, sketch.rotation) = pose;
+            sketch.visible = true;
+        }
         for item in &mut self.items {
             if let Kind::Sketch(sk)=&mut item.kind {
                 if let Some(a)=sk.attachment.as_mut().filter(|a|a.target==id) { a.target=source; }

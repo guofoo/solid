@@ -9,6 +9,7 @@ pub(super) struct Origins {
     nodes: HashMap<usize, NodeTag>,
     pub combination_steps: Vec<g::NodeId>,
     pub holes: HashSet<u64>,
+    pub recesses: HashMap<g::Key, crate::HoleShape>,
     pub hole_row: Option<crate::BuiltHoleRow>,
     pub drafts: HashSet<u64>,
     pub lofts: HashSet<u64>,
@@ -85,6 +86,11 @@ impl Origins {
                     "section cap"
                 } else if start { "start cap" } else { "end cap" }
             }
+            Role::Named(g::edges::Face::Wall) if self.recesses.contains_key(&name.origin) => match self.recesses[&name.origin] {
+                crate::HoleShape::Countersink { .. } => "countersink cone",
+                _ => "counterbore wall",
+            },
+            Role::Named(g::edges::Face::Bottom) if self.recesses.contains_key(&name.origin) => "counterbore floor",
             Role::Named(g::edges::Face::Bottom) if self.holes.contains(&tag.item) => "floor",
             Role::Named(g::edges::Face::Wall) if self.drafts.contains(&tag.item) => {
                 let [(id, label)] = tag.curves.as_slice() else {

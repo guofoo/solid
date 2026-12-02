@@ -28,11 +28,12 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   ends. Join them again and the extrusion, along with finishes on surviving faces and edges,
   rebuilds. Escape keeps the completed segments of a Line gesture.
 - **Features from sketches**: Extrude (with draft), Extrude Cut, Revolve about a centreline,
-  Sweep along a path, Loft between sections. Edit a sketch or a dimension and everything built
+  Sweep along a path, Loft between sections, and a centred Rib from an open line sketch. Edit a sketch or a dimension and everything built
   on it follows.
 - **Finishing**: point at an edge or face to pick it, then Fillet, Chamfer, Shell or Hole. A
   hole lands where you click, stays there when the part is resized, and can be moved by
-  numbers or centred on its face. A feature stays on the edge or face it was put on, says
+  numbers or centred on its face. Enter a Hole kind and metric size (for example, Counterbore
+  and M8, or Tapped and M3) to fill in the drill and seat sizes. A feature stays on the edge or face it was put on, says
   which one is missing if it is gone, and can then be given a new pick (Use Pick). Delete
   removes the selected feature, or the feature that made the face you clicked, and keeps the
   part; Shift+Delete removes the whole part.

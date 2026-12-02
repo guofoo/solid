@@ -2,6 +2,28 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.26 “Holes and ribs” (2026-12-02)
+
+- **Hole** has a Kind and a metric Size. Enter Simple, Counterbore, Countersink or
+  Tapped and a coarse screw size from M2 to M12. The drill and seat dimensions
+  remain editable. A changed preset reads “custom”. A tapped hole records the
+  thread and cuts its tap drill. Counterbores and countersinks have named surfaces.
+- **Rib** joins a centred wall to the selected part from one open sketch line or
+  connected chain. Select the sketch and press Rib. With several bodies, Shift-select
+  the stock too. Set Thickness or Flip rib side in the panel. Short ends extend
+  along the sketch to the stock. The sketch follows its face or reference plane.
+- Special holes and ribs use file version 21. Simple holes keep their old geometry.
+  `demos/v0.26.sh` checks a six-hole bolt circle through STEP, a resized chamfered
+  seat, tapped enclosure bosses and a gusset rebuilt after two bracket edits.
+
+**Known problems**
+
+- The metric presets await an independent check against the standards. Tapped holes
+  carry a coarse thread designation without helical geometry.
+- A curved contact can require the triangle backend. Rib refuses a pocket that
+  changes across the wall thickness or has an open side. Draft and separate chains
+  are outside this version.
+
 ## v0.21 "Enclosure" (2026-12-02)
 
 - **Exact Shell.** Open the top of a rounded extrusion or a filleted box to make an

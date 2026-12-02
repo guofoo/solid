@@ -26,12 +26,12 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                 }
             ),
         ),
-        Kind::Hole { source, diameter, depth, at } => (
+        Kind::Hole { source, spec, diameter, depth, at } => (
             "hole",
             format!(
-                r#""source": {source}, "diameter": {diameter:?}, "depth": {}, "at": {}"#,
+                r#""source": {source}, "diameter": {diameter:?}, "depth": {}, "at": {}{}"#,
                 depth.map_or_else(|| "null".into(), |d| format!("{d:?}")),
-                pick_text(*at)
+                pick_text(*at), write_spec(*spec)
             ),
         ),
         _ => unreachable!("only modifier payloads"),
@@ -74,6 +74,7 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
         },
         "hole" => Kind::Hole {
             source,
+            spec: read_spec(v, version)?,
             diameter: size("diameter")?,
             depth: match field("depth")? {
                 Value::Null => None,
@@ -87,4 +88,34 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
         return Err(format!("has invalid {tag} dimensions or pick coordinates. Sizes must be positive and the face normal must have a direction"));
     }
     Ok(kind)
+}
+
+fn write_spec(spec: crate::HoleSpec) -> String {
+    use crate::HoleShape;
+    let mut fields = String::new();
+    if let Some(size) = spec.size { fields.push_str(&format!(r#", "size": "{}""#, size.name)); }
+    if spec.kind() != crate::HoleKind::Simple {
+        fields.push_str(&format!(r#", "kind": "{}""#, spec.kind().label()));
+    }
+    match spec.shape {
+        HoleShape::Straight => {}
+        HoleShape::Counterbore { diameter, depth } => fields.push_str(&format!(r#", "bore_diameter": {diameter:?}, "bore_depth": {depth:?}"#)),
+        HoleShape::Countersink { diameter, angle } => fields.push_str(&format!(r#", "sink_diameter": {diameter:?}, "angle": {angle:?}"#)),
+    }
+    fields
+}
+
+fn read_spec(v: &Value, version: u64) -> Result<crate::HoleSpec, String> {
+    use crate::{HoleKind, HoleShape, HoleSpec, Metric};
+    let kind = v.get("kind").map(|k| k.as_str().and_then(HoleKind::parse).ok_or("has an unknown hole kind")).transpose()?.unwrap_or(HoleKind::Simple);
+    if kind != HoleKind::Simple && version < super::HOLES_AND_RIBS_SINCE { return Err("needs a newer document version for this hole kind".into()); }
+    let size = v.get("size").map(|s| s.as_str().and_then(Metric::named).ok_or("has an unknown metric screw size")).transpose()?;
+    let field = |key| v.get(key).and_then(number).ok_or_else(|| format!("needs a number for {key}"));
+    let shape = match kind {
+        HoleKind::Counterbore => HoleShape::Counterbore { diameter: field("bore_diameter")?, depth: field("bore_depth")? },
+        HoleKind::Countersink => HoleShape::Countersink { diameter: field("sink_diameter")?, angle: field("angle")? },
+        HoleKind::Tapped if size.is_none() => return Err("needs a thread size for its tapped hole".into()),
+        _ => HoleShape::Straight,
+    };
+    Ok(HoleSpec { size, shape, tapped: kind == HoleKind::Tapped })
 }

@@ -105,6 +105,7 @@ impl SketchFrame {
                 let slot = match feature.as_mut() {
                     Solid::Loft { sections } => sections.get_mut(index).map(|s| &mut s.frame),
                     Solid::Sweep { profile, .. } if index == 0 => Some(&mut profile.frame),
+                    Solid::Rib { path, .. } if index == 0 => Some(&mut path.frame),
                     Solid::Sweep { path, .. } if index == 1 => Some(&mut path.frame),
                     _ => None,
                 }.ok_or_else(|| BuildError::new("This feature has no such sketch section."))?;

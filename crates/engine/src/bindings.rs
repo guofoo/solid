@@ -496,6 +496,7 @@ impl Bindings {
                 }
             }
             Solid::Placed { solid, .. }
+            | Solid::Rib { solid, .. }
             | Solid::Fillet { solid, .. }
             | Solid::Chamfer { solid, .. }
             | Solid::Hole { solid, .. }

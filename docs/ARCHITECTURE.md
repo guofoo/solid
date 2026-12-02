@@ -41,6 +41,14 @@ B-rep and writes AP214 shared edges, trimmed faces and material shells in millim
 Only complete roots enter the file. The window and CLI share Save's atomic publisher.
 The independent Part 21 reader and face integration live in `crates/engine/tests/step_readback/`.
 
+The model keeps screw presets and thread designations in `hole.rs`. The shared drill
+recipe resolves each entry against uncut stock before either backend subtracts shafts
+and seats. Exact seat generators supply separate wall, floor and cone names. A Rib
+resolves the sketch frame using the section-feature path, intersects the stock in that
+frame and follows its boundary back to the sketch to find a closed pocket. On mixed
+geometry the exact path checks the supporting section segments against flat B-rep faces.
+It extrudes the pocket symmetrically and unites it with the stock.
+
 An inward Shell offsets the evaluated body. Each opening resolves to a unique outermost flat face
 on that input. Plane intersections give flat stock mitred corners; round stock keeps curved
 offset surfaces. The facade checks closure, offset crossings and mass before publishing.

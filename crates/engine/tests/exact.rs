@@ -211,6 +211,7 @@ fn intersecting_drilling_reflecting_and_repeating_keep_their_measures_and_frames
         ),
         (
             Solid::Hole {
+                shape: Default::default(),
                 solid: block().into(),
                 diameter: 6.,
                 depth: None,
@@ -715,6 +716,7 @@ fn an_unsupported_recipe_keeps_the_same_preview_allocation_when_it_becomes_final
 fn a_hole_pattern_projects_its_seed_and_drills_each_copy_into_the_original_face() {
     let top = |x| FacePick { point: [x, 5., 0.], normal: [0., 1., 0.] };
     let recipe = |picks| Solid::Holes {
+        shape: Default::default(),
         solid: Box::new(block()), diameter: 2., depth: None, seed: top(-3.), picks,
     };
     let mut engine = MeshEngine::new();

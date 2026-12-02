@@ -58,19 +58,20 @@ fn cut_tools(graph: &mut Graph, stock: NodeId, tools: &[NodeId]) -> Result<NodeI
 
 // Disjoint parallel cutters of equal length are one extrusion of circles.
 // Non-coplanar, intersecting and differently directed drills keep their own tools.
-fn parallel_drills(graph: &mut Graph, drills: &[(P3, P3, f64)], radius: f64) -> Result<Option<NodeId>, BuildError> {
+fn parallel_drills(graph: &mut Graph, drills: &[crate::hole_shape::RoundCutter], radius: f64) -> Result<Option<NodeId>, BuildError> {
     if drills.len() < 2 { return Ok(None); }
-    let (origin, normal, height) = drills[0];
+    let (origin, normal, height) = (drills[0].center, drills[0].normal, drills[0].height);
     let rotation = align_y(normal);
     let matrix = crate::placement_matrix([0.;3], rotation);
     let u = matrix.map(|row| row[0]);
     let v = matrix.map(|row| -row[2]);
     let mut circles = Vec::new();
-    for (i, &(point, n, h)) in drills.iter().enumerate() {
+    for (i, part) in drills.iter().enumerate() {
+        let (point, n, h) = (part.center, part.normal, part.height);
         let delta = crate::display::sub(point, origin);
         if n != normal || h != height || crate::display::dot(delta, n).abs() > 1e-9 ||
-            drills[..i].iter().any(|&(p, _, _)| {
-                let d = crate::display::sub(p, point);
+            drills[..i].iter().any(|previous| {
+                let d = crate::display::sub(previous.center, point);
                 crate::display::dot(d, d) <= (2.*radius + CHORD).powi(2)
             }) { return Ok(None); }
         let center = [crate::display::dot(delta,u), crate::display::dot(delta,v)];
@@ -539,8 +540,19 @@ pub(super) fn lower(
             };
             node(graph, Op::Shell { thickness, open: openings }, &[source])
         }
-        Solid::Hole { solid: ref body, diameter, depth, .. }
-        | Solid::Holes { solid: ref body, diameter, depth, .. } if valid(diameter) && diameter / 2. >= CHORD && depth.is_none_or(valid) => {
+        Solid::Rib { solid: ref body, ref path, thickness, flipped } => {
+            let stock = child(graph, body)?;
+            let steps = g::eval::brep_steps(graph, stock);
+            let mesh = worker.mesh(steps.clone(), CHORD, Some(stop))?;
+            let (_, faces) = worker.entities_cancellable(steps, Some(stop))?;
+            let planar = faces.iter().any(|f| f.normal.is_none()).then(||
+                faces.iter().filter(|f| f.normal.is_some()).map(|f| f.id).collect());
+            let tool = crate::rib::tool(&mesh, path, thickness, flipped, planar.as_ref())?;
+            let prism = child(graph, &tool)?;
+            node(graph, Op::Boolean {mode:g::BoolMode::Union}, &[stock, prism])
+        }
+        Solid::Hole { solid: ref body, shape, diameter, depth, .. }
+        | Solid::Holes { solid: ref body, shape, diameter, depth, .. } if valid(diameter) && diameter / 2. >= CHORD && depth.is_none_or(valid) => {
             let (entries, seed) = match solid {
                 Solid::Hole { at, .. } => (std::slice::from_ref(at), None),
                 Solid::Holes { picks, seed, .. } if (1..=crate::EXACT_GROUP_LIMIT).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
@@ -549,27 +561,23 @@ pub(super) fn lower(
             };
             let source = child(graph, body)?;
             let mesh = worker.mesh(g::eval::brep_steps(graph, source), CHORD, Some(stop))?;
-            let shift = seed.map(|s| crate::finish::seed_shift(&mesh, s)).transpose()?;
-            let bounds = mesh.bounding_box();
-            let length = depth.unwrap_or_else(|| (bounds.max - bounds.min).length() + 2.);
-            let radius = diameter / 2.;
-            let mut drills = Vec::new();
-            let mut locations = crate::finish::DrillLocations::default();
-            for (index, &at) in entries.iter().enumerate() {
-                check_cancelled(stop)?;
-                let (start, n, clearance) = crate::finish::drill_entry(&mesh, at, shift, index, radius)?;
-                locations.record(start, n);
-                let center = std::array::from_fn(|i| start[i] + n[i] * (clearance - length) / 2.);
-                drills.push((center, n, length + clearance));
+            let tools = shape.cutters(&mesh, diameter, depth, entries, seed, stop)?;
+            origins.hole_row = Some(tools.row);
+            let mut heads = Vec::new();
+            for part in tools.heads {
+                let cutter = node(graph, Op::Cylinder {radius:part.bottom, top_radius:part.top, height:part.height}, &[])?;
+                let head = placed(graph, cutter, part.center, align_y(part.normal), [1.; 3])?;
+                for id in [cutter, head] { origins.recesses.insert(graph.node(id).key, shape); }
+                heads.push(head);
             }
-            origins.hole_row = Some(locations.row(entries.len()));
-            if let Some(tool) = parallel_drills(graph, &drills, radius)? {
+            let source = cut_tools(graph, source, &heads)?;
+            if let Some(tool) = parallel_drills(graph, &tools.shafts, diameter/2.)? {
                 return node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[source, tool]);
             }
             let mut cutters = Vec::new();
-            for (center, n, height) in drills {
-                let cutter = node(graph, Op::Cylinder { radius, top_radius: radius, height }, &[])?;
-                cutters.push(placed(graph, cutter, center, align_y(n), [1.; 3])?);
+            for part in tools.shafts {
+                let cutter = node(graph, Op::Cylinder {radius:part.bottom, top_radius:part.top, height:part.height}, &[])?;
+                cutters.push(placed(graph, cutter, part.center, align_y(part.normal), [1.; 3])?);
             }
             cut_tools(graph, source, &cutters)
         }

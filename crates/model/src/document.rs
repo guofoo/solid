@@ -4,6 +4,7 @@ mod planes;
 pub use planes::{PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 mod sketch;
 mod finish;
+mod rib;
 mod deletion;
 mod attachment;
 pub use attachment::SketchAttachment;
@@ -47,13 +48,14 @@ pub enum Kind {
     Sketch(Sketch),
     Plane(ReferencePlane),
     Extrude { sketch: ItemId, height: f64, both: bool, draft: f64 },
+    Rib { source: ItemId, sketch: ItemId, thickness: f64, flipped: bool },
     Sweep { profile: ItemId, path: ItemId },
     Loft { sections: Vec<ItemId> },
     Revolve { sketch: ItemId, angle: f64, axis: Option<solid_engine::CurveId> },
     Fillet { source: ItemId, radius: f64, edges: Vec<[f64; 3]> },
     Chamfer { source: ItemId, size: f64, edges: Vec<[f64; 3]> },
     Shell { source: ItemId, thickness: f64, open: Vec<FacePick> },
-    Hole { source: ItemId, diameter: f64, depth: Option<f64>, at: FacePick },
+    Hole { source: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>, at: FacePick },
     Pattern { source: ItemId, whole_body: bool, pattern: PatternKind },
     Mirror { source: ItemId, whole_body: bool, plane: Plane3, offset: f64, keep: bool },
     /// The first input is the base. The others are applied to it in order.
@@ -109,6 +111,7 @@ impl Item {
         let (ids, last): (&mut [ItemId], Option<&mut ItemId>) = match &mut self.kind {
             Kind::Combine { inputs, .. } | Kind::Loft { sections: inputs } => (inputs, None),
             Kind::Sweep { profile, path } => (std::slice::from_mut(profile), Some(path)),
+            Kind::Rib { source, sketch, .. } => (std::slice::from_mut(source), Some(sketch)),
             Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => (std::slice::from_mut(sketch), None),
             Kind::Fillet { source, .. }
             | Kind::Chamfer { source, .. }
@@ -127,6 +130,7 @@ impl Item {
             Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => (std::slice::from_ref(sketch), None),
             Kind::Combine { inputs, .. } | Kind::Loft { sections: inputs } => (inputs, None),
             Kind::Sweep { profile, path } => (std::slice::from_ref(profile), Some(path)),
+            Kind::Rib { source, sketch, .. } => (std::slice::from_ref(source), Some(sketch)),
             Kind::Fillet { source, .. }
             | Kind::Chamfer { source, .. }
             | Kind::Shell { source, .. }
@@ -442,7 +446,8 @@ impl Document {
         let mut order = Vec::new();
         while let Some(item) = pending.pop() {
             order.push(item);
-            if item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. }) {
+            if let Kind::Rib { source, .. } = item.kind { pending.push(self.item(source)?); }
+            else if item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. }) {
                 for input in item.input_ids() {
                     pending.push(self.item(*input)?);
                     if item.suppressed { break; }
@@ -462,6 +467,11 @@ impl Document {
                 }),
                 kind @ (Kind::Sweep { .. } | Kind::Loft { .. }) if self.empty_section(kind).is_some() =>
                     Some(Solid::Invalid(format!("{} has no closed outline", self.empty_section(kind)?.name))),
+                Kind::Rib { source, .. } if item.suppressed => placed(source),
+                Kind::Rib {source,sketch,thickness,flipped} => Some(match self.rib_path(*sketch) {
+                    Ok(path) => Solid::Rib {solid:Box::new(placed(source)?), path:Box::new(path), thickness:*thickness, flipped:*flipped},
+                    Err(reason) => Solid::Invalid(reason),
+                }),
                 Kind::Sweep { profile, path } => Some(Solid::Sweep { profile: Box::new(self.section(*profile)?), path: Box::new(self.rail(*path).ok()?) }),
                 Kind::Loft { sections } => Some(Solid::Loft { sections: sections.iter().map(|&id| self.section(id)).collect::<Option<_>>()? }),
                 Kind::Revolve { sketch, angle, axis: None } => self.sketch_solid(*sketch, |profile, plane| Solid::Revolve { profile, plane, angle: *angle }),
@@ -519,6 +529,7 @@ impl Document {
                     let Solid::Placed {solid,..}=solid else { unreachable!("sketch feature placement") };
                     self.on_sketch_support(*sketch,solid_engine::SketchPlaneUse::Place(solid),sources)?
                 }
+                Kind::Rib {sketch,..} if !item.suppressed => self.attach_sections(&[*sketch],solid,sources),
                 Kind::Sweep {profile,path} => self.attach_sections(&[*profile,*path],solid,sources),
                 Kind::Loft {sections} => self.attach_sections(sections,solid,sources),
                 _ => solid,
@@ -739,6 +750,7 @@ impl Document {
                     Kind::Sketch(_) => "Sketch",
                     Kind::Plane(_) => "Plane",
                     Kind::Extrude { .. } => "Extrude",
+                    Kind::Rib { .. } => "Rib",
                     Kind::Sweep { .. } => "Sweep",
                     Kind::Loft { .. } => "Loft",
                     Kind::Revolve { .. } => "Revolve",
@@ -1020,6 +1032,7 @@ impl Document {
                 let margin = 4. * (height.abs() * (-draft.to_radians().tan()).max(0.));
                 [lo.map(|v| v - margin), hi.map(|v| v + margin)]
             }
+            Kind::Rib { source, .. } => self.placed_bounds(self.item(*source).expect("a rib owns its stock")),
             Kind::Sweep { profile, path } => self.section(*profile).zip(self.rail(*path).ok())
                 .and_then(|(section, path)| solid_engine::sweep_bounds(&section, &path)).unwrap_or([[0.; 3]; 2]),
             Kind::Loft { sections } => sections.iter().map(|&id| self.feature_bounds(id, Some((0., false)), None))

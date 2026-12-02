@@ -68,6 +68,7 @@ fn an_l_shaped_extrusion_has_the_weighted_centre_of_its_two_rectangles() {
 fn a_blind_hole_moves_the_centre_away_by_the_removed_volumes_moment() {
     let depth = 8.;
     let mesh = build(Solid::Hole {
+        shape: Default::default(),
         solid: Box::new(Solid::Box { size: [40., 20., 30.] }),
         diameter: 6.,
         depth: Some(depth),

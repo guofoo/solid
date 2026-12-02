@@ -46,7 +46,7 @@ impl Modifier {
             Self::Fillet(edges) => Solid::Fillet { solid, radius: RADIUS, edges: edges.clone() },
             Self::Chamfer(edges) => Solid::Chamfer { solid, size: SIZE, edges: edges.clone() },
             Self::Shell(face) => Solid::Shell { solid, thickness: THICKNESS, open: face.clone() },
-            Self::Hole(at) => Solid::Hole { solid, diameter: DIAMETER, depth: None, at: *at },
+            Self::Hole(at) => Solid::Hole { shape: Default::default(), solid, diameter: DIAMETER, depth: None, at: *at },
         }
     }
 
@@ -122,6 +122,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
     use solid_model::Kind;
     let kind = &doc.item(id).expect("displayed modifier").kind;
     if let Kind::Hole { diameter, .. } = kind {
+        if index >= 4 { return hole_spec::edit(doc, id, index, text); }
         if index == 1 && (text.is_empty() || text.eq_ignore_ascii_case("through")) {
             doc.set_hole(id, *diameter, None);
             return "Depth through".into();
@@ -147,11 +148,13 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
             doc.set_shell(id, value);
             "Thickness"
         }
-        (Kind::Hole { depth, .. }, 0) => {
+        (Kind::Hole { spec, depth, .. }, 0) => {
+            if let Err(e) = spec.shape.validate(value, *depth) { return e.message; }
             doc.set_hole(id, value, *depth);
             "Diameter"
         }
-        (Kind::Hole { diameter, .. }, 1) => {
+        (Kind::Hole { spec, diameter, .. }, 1) => {
+            if let Err(e) = spec.shape.validate(*diameter, Some(value)) { return e.message; }
             doc.set_hole(id, *diameter, Some(value));
             "Depth"
         }
@@ -456,6 +459,7 @@ impl SketchFaceQuery {
 #[cfg(test)]
 thread_local! { static HINT_FACE_SCANS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
 
+pub(super) mod hole_spec;
 mod hole_position;
 pub(super) use hole_position::HoleFace;
 
