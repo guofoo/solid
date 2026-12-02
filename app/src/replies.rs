@@ -113,45 +113,7 @@ impl App {
         if !failures.is_empty() { self.refresh_selection_panels(cx); }
         failures.extend(self.s.worker.iter().chain(&self.s.nested_worker).filter_map(DisplayWorker::take_failure));
         let edge_worker_stopped = self.take_edge_hole(cx);
-        if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
-            let command = self.s.pending_pattern.as_ref().filter(|p| p.current(&self.s))
-                .map(|p| Command::Pattern(p.tool())).or_else(|| self.s.pending_modifier.as_ref()
-                    .filter(|p| p.current(&self.s)).map(|p| p.command()));
-            if reply.revision != self.s.modifier_request {
-                self.status(cx, "Feature result superseded by a newer command");
-            } else if let Some(cmd) = command {
-                if self.ready_for_reply(cx, cmd) { self.apply_feature_reply(cx, reply, State::modifier_reply); }
-            } else { self.stale_feature_reply(cx); }
-        }
-        if let Some(reply) = self.s.section_worker.as_ref().and_then(Worker::poll) {
-            let command = self.s.pending_sections.as_ref().filter(|p| p.current(&self.s)).map(|p| p.command);
-            if reply.revision != self.s.section_request {
-                self.status(cx, "Feature result superseded by a newer command");
-            } else if let Some(cmd) = command {
-                if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Sections(cmd))) {
-                    self.apply_feature_reply(cx, reply, State::finish_section);
-                }
-            } else { self.stale_feature_reply(cx); }
-        }
-        if let Some(reply) = self.s.extrusion_worker.as_ref().and_then(Worker::poll) {
-            let feature = self.s.pending_extrusion.as_ref()
-                .filter(|pending| pending.revision == reply.revision && pending.current(&self.s))
-                .map(features::PendingExtrusion::feature);
-            if let Some(feature) = feature {
-                if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(feature))) {
-                    self.apply_feature_reply(cx, reply, State::finish_extrusion);
-                }
-            } else { self.stale_feature_reply(cx); }
-        }
-        if let Some(reply) = self.s.revolve_worker.as_ref().and_then(Worker::poll) {
-            let apply = reply.bodies.first().is_some_and(|(sk, _)| self.s.pending_revolve == Some((reply.revision, *sk)))
-                && self.s.doc.revision() == reply.revision && self.s.editor.is_none()
-                && reply.bodies.first().is_some_and(|(sk, _)| self.s.selection == [*sk]);
-            if !apply { self.stale_feature_reply(cx); }
-            else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve))) {
-                self.apply_feature_reply(cx, reply, State::finish_revolve);
-            }
-        }
+        self.take_feature_replies(cx);
         let prior_measure = (!matches!(self.s.measurement, measurement::Measurement::Empty)).then(|| self.s.measurement.status());
         let mut build_errors = Vec::new();
         let mut changed = false;
@@ -178,41 +140,7 @@ impl App {
                 }
             }
         }
-        while let Some((built, final_answer)) = self.s.worker.as_ref().and_then(DisplayWorker::poll) {
-            let Some(built) = self.s.current_result(built) else { continue };
-            let mut ready = Vec::new();
-            self.s.added.retain(|id| {
-                if built.bodies.iter().any(|(built_id, _)| built_id == id) || self.s.bodies.get(id).is_some_and(|b| b.current) {
-                    ready.push(*id);
-                    false
-                } else {
-                    self.s.doc.item(*id).is_some()
-                }
-            });
-            self.ui.solid_viewport(cx, ids!(viewport)).frame_additions(ready);
-            for (id, result) in built.bodies {
-                // Validation may already have supplied a current mesh for this recipe.
-                if !final_answer && self.s.bodies.get(&id).is_some_and(|b| b.current) { continue; }
-                if let (Some(old), Ok(mesh)) = (self.s.bodies.get(&id), &result) {
-                    let has_pick = self.s.picks.iter().any(|p| p.body == id)
-                        || self.s.measurement.anchors(id).iter().any(Option::is_some);
-                    if (old.current || has_pick) && !Arc::ptr_eq(&old.mesh, mesh) {
-                        // A newly picked named face can move in the edited recipe. Keep its
-                        // picture until the named result can resolve it unambiguously.
-                        if !final_answer && old.mesh.named_root.is_some() { continue; }
-                        self.queue_replacement(cx, id, mesh.clone(), final_answer);
-                        continue;
-                    }
-                }
-                if final_answer { self.s.root_builds.finish(id); }
-                checked.push(id);
-                if result.is_err() {
-                    failures.extend(self.s.clear_body_measurement(id));
-                    if let Some(message) = self.s.accept_body(id, result) { build_errors.push((id, message)); }
-                } else { failures.extend(self.s.accept_body(id, result)); }
-                scene_changed = true;
-            }
-        }
+        scene_changed |= self.take_display_bodies(cx, &mut failures, &mut build_errors, &mut checked);
         let update_history = scene_changed;
         if let Some(built) = self.s.failed_worker.as_ref().and_then(Worker::poll) {
             if built.revision == self.s.root_builds.revision {
@@ -258,39 +186,9 @@ impl App {
         self.announce_edge_input(cx);
         self.take_face_sketch(cx);
         self.take_plane(cx);
-        if let Some((revision, answer)) = self.pending_sketch_hint.as_ref().and_then(|(rev, rx)| Some((*rev, rx.try_recv().ok()?))) {
-            self.pending_sketch_hint = None;
-            if revision == self.s.doc.revision() {
-                if let Some(message) = answer { self.ui.label(cx, ids!(status)).set_text(cx, &message); }
-            }
-        }
+        self.take_sketch_hint(cx);
         if scene_changed { self.queue_missing_hole_fields(cx); }
-        let hole_fields = self.take_hole_fields();
-        let hole_worker_stopped = matches!(&hole_fields, Some((_, Err(_))));
-        if let Some((id, Ok(Some(face)))) = hole_fields {
-            let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
-            let uv = self.s.hole_draft.filter(|(hole,rev,_)| *hole == id && *rev == self.s.doc.revision()).map_or_else(||self.s.doc.hole_edge_distances(id).unwrap_or_else(||face.coordinates(at)), |(_,_,uv)| uv);
-            for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
-                self.ui.widget(cx, path).set_visible(cx, true);
-                self.show_field(cx, path, Field::Size(i + 2), show_number(uv[i]));
-            }
-            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.doc.hole_edge_distances(id).is_none());
-            self.s.shown_hole_face = Some(face);
-            self.finish_hole_notice(cx);
-        } else if let Some((id, Ok(None))) = hole_fields {
-            if self.hole_creation_notice == Some((id, self.s.doc.revision())) {
-                self.hole_status_ready(cx, format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
-            }
-        } else if let Some((id, Err(_))) = hole_fields {
-            let name = &self.s.doc.item(id).unwrap().name;
-            let coordinates = "Face coordinates unavailable: the geometry worker stopped";
-            if self.hole_creation_notice == Some((id, self.s.doc.revision())) {
-                self.hole_creation_notice = None;
-                failures.push(format!("{name} created. {coordinates}"));
-            } else {
-                failures.push(format!("{name}: {coordinates}"));
-            }
-        }
+        let hole_worker_stopped = self.show_hole_fields(cx, &mut failures);
         if let Some(exit) = self.ui.solid_viewport(cx, ids!(viewport)).take_geometry_worker_failure() {
             let reason = format!("The section and geometry {exit}");
             changed |= self.fail_unprepared_replacements(&reason);
@@ -319,6 +217,142 @@ impl App {
             }
         }
         let has_failure = !failures.is_empty();
+        self.report_combination_notices(checked, &mut failures);
+        if has_failure {
+            self.build_status(cx, failures.join(" "));
+        } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
+            self.show_status(cx, &failures.join(" "));
+        }
+    }
+
+    /// The replies of the feature workers: modifiers and patterns, sections, extrusions, revolves.
+    fn take_feature_replies(&mut self, cx: &mut Cx) {
+        if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
+            let command = self.s.pending_pattern.as_ref().filter(|p| p.current(&self.s))
+                .map(|p| Command::Pattern(p.tool())).or_else(|| self.s.pending_modifier.as_ref()
+                    .filter(|p| p.current(&self.s)).map(|p| p.command()));
+            if reply.revision != self.s.modifier_request {
+                self.status(cx, "Feature result superseded by a newer command");
+            } else if let Some(cmd) = command {
+                if self.ready_for_reply(cx, cmd) { self.apply_feature_reply(cx, reply, State::modifier_reply); }
+            } else { self.stale_feature_reply(cx); }
+        }
+        if let Some(reply) = self.s.section_worker.as_ref().and_then(Worker::poll) {
+            let command = self.s.pending_sections.as_ref().filter(|p| p.current(&self.s)).map(|p| p.command);
+            if reply.revision != self.s.section_request {
+                self.status(cx, "Feature result superseded by a newer command");
+            } else if let Some(cmd) = command {
+                if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Sections(cmd))) {
+                    self.apply_feature_reply(cx, reply, State::finish_section);
+                }
+            } else { self.stale_feature_reply(cx); }
+        }
+        if let Some(reply) = self.s.extrusion_worker.as_ref().and_then(Worker::poll) {
+            let feature = self.s.pending_extrusion.as_ref()
+                .filter(|pending| pending.revision == reply.revision && pending.current(&self.s))
+                .map(features::PendingExtrusion::feature);
+            if let Some(feature) = feature {
+                if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(feature))) {
+                    self.apply_feature_reply(cx, reply, State::finish_extrusion);
+                }
+            } else { self.stale_feature_reply(cx); }
+        }
+        if let Some(reply) = self.s.revolve_worker.as_ref().and_then(Worker::poll) {
+            let apply = reply.bodies.first().is_some_and(|(sk, _)| self.s.pending_revolve == Some((reply.revision, *sk)))
+                && self.s.doc.revision() == reply.revision && self.s.editor.is_none()
+                && reply.bodies.first().is_some_and(|(sk, _)| self.s.selection == [*sk]);
+            if !apply { self.stale_feature_reply(cx); }
+            else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve))) {
+                self.apply_feature_reply(cx, reply, State::finish_revolve);
+            }
+        }
+    }
+
+    /// The display worker's bodies; whether the scene changed.
+    fn take_display_bodies(&mut self, cx: &mut Cx, failures: &mut Vec<String>, build_errors: &mut Vec<(ItemId, String)>,
+        checked: &mut Vec<ItemId>) -> bool {
+        let mut scene_changed = false;
+        while let Some((built, final_answer)) = self.s.worker.as_ref().and_then(DisplayWorker::poll) {
+            let Some(built) = self.s.current_result(built) else { continue };
+            let mut ready = Vec::new();
+            self.s.added.retain(|id| {
+                if built.bodies.iter().any(|(built_id, _)| built_id == id) || self.s.bodies.get(id).is_some_and(|b| b.current) {
+                    ready.push(*id);
+                    false
+                } else {
+                    self.s.doc.item(*id).is_some()
+                }
+            });
+            self.ui.solid_viewport(cx, ids!(viewport)).frame_additions(ready);
+            for (id, result) in built.bodies {
+                // Validation may already have supplied a current mesh for this recipe.
+                if !final_answer && self.s.bodies.get(&id).is_some_and(|b| b.current) { continue; }
+                if let (Some(old), Ok(mesh)) = (self.s.bodies.get(&id), &result) {
+                    let has_pick = self.s.picks.iter().any(|p| p.body == id)
+                        || self.s.measurement.anchors(id).iter().any(Option::is_some);
+                    if (old.current || has_pick) && !Arc::ptr_eq(&old.mesh, mesh) {
+                        // A newly picked named face can move in the edited recipe. Keep its
+                        // picture until the named result can resolve it unambiguously.
+                        if !final_answer && old.mesh.named_root.is_some() { continue; }
+                        self.queue_replacement(cx, id, mesh.clone(), final_answer);
+                        continue;
+                    }
+                }
+                if final_answer { self.s.root_builds.finish(id); }
+                checked.push(id);
+                if result.is_err() {
+                    failures.extend(self.s.clear_body_measurement(id));
+                    if let Some(message) = self.s.accept_body(id, result) { build_errors.push((id, message)); }
+                } else { failures.extend(self.s.accept_body(id, result)); }
+                scene_changed = true;
+            }
+        }
+        scene_changed
+    }
+
+    /// The answer to a pending sketch hint, shown while its revision is current.
+    fn take_sketch_hint(&mut self, cx: &mut Cx) {
+        if let Some((revision, answer)) = self.pending_sketch_hint.as_ref().and_then(|(rev, rx)| Some((*rev, rx.try_recv().ok()?))) {
+            self.pending_sketch_hint = None;
+            if revision == self.s.doc.revision() {
+                if let Some(message) = answer { self.ui.label(cx, ids!(status)).set_text(cx, &message); }
+            }
+        }
+    }
+
+    /// A hole's face coordinates, once the worker has them; whether that worker stopped.
+    fn show_hole_fields(&mut self, cx: &mut Cx, failures: &mut Vec<String>) -> bool {
+        let hole_fields = self.take_hole_fields();
+        let hole_worker_stopped = matches!(&hole_fields, Some((_, Err(_))));
+        if let Some((id, Ok(Some(face)))) = hole_fields {
+            let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
+            let uv = self.s.hole_draft.filter(|(hole,rev,_)| *hole == id && *rev == self.s.doc.revision()).map_or_else(||self.s.doc.hole_edge_distances(id).unwrap_or_else(||face.coordinates(at)), |(_,_,uv)| uv);
+            for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
+                self.ui.widget(cx, path).set_visible(cx, true);
+                self.show_field(cx, path, Field::Size(i + 2), show_number(uv[i]));
+            }
+            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.doc.hole_edge_distances(id).is_none());
+            self.s.shown_hole_face = Some(face);
+            self.finish_hole_notice(cx);
+        } else if let Some((id, Ok(None))) = hole_fields {
+            if self.hole_creation_notice == Some((id, self.s.doc.revision())) {
+                self.hole_status_ready(cx, format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
+            }
+        } else if let Some((id, Err(_))) = hole_fields {
+            let name = &self.s.doc.item(id).unwrap().name;
+            let coordinates = "Face coordinates unavailable: the geometry worker stopped";
+            if self.hole_creation_notice == Some((id, self.s.doc.revision())) {
+                self.hole_creation_notice = None;
+                failures.push(format!("{name} created. {coordinates}"));
+            } else {
+                failures.push(format!("{name}: {coordinates}"));
+            }
+        }
+        hole_worker_stopped
+    }
+
+    /// A combination's notice for each checked body, once per revision and text.
+    fn report_combination_notices(&mut self, checked: Vec<ItemId>, failures: &mut Vec<String>) {
         for id in checked {
             let notice = self.s.combination_notice(id);
             if let Some(note) = notice {
@@ -329,11 +363,6 @@ impl App {
                 }
                 self.s.last_combination_notices.insert(id, (revision,note));
             } else { self.s.last_combination_notices.remove(&id); }
-        }
-        if has_failure {
-            self.build_status(cx, failures.join(" "));
-        } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
-            self.show_status(cx, &failures.join(" "));
         }
     }
 }
