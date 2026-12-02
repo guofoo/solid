@@ -477,6 +477,7 @@ fn duplicating_a_joined_boss_copies_its_face_plane_but_keeps_external_planes_sha
     doc.set_position(copy, [100., 0., -50.]);
     let built = engine.build(&doc.tagged_solid_of(copy).unwrap()).unwrap();
     assert_eq!(built.exact_bounds, original.exact_bounds);
+    assert!(!built.combination.unwrap().separate_pieces);
     assert!(built.centre.iter().zip(original.centre).all(|(a,b)| (a-b).abs() < 1e-7));
     assert!(doc.undo() && doc.undo());
     assert_eq!(doc.items(), Document::from_json(&before).unwrap().items());
@@ -654,6 +655,14 @@ fn mixed_datum_and_face_sections_build_in_both_loft_orders_and_sweep_roles() {
                     sections: ids.iter().map(|&id| doc.section(id).unwrap()).collect(),
                 }, 80. * std::f64::consts::PI)
             };
+            // The face section also projects a stock edge and dimensions one of its
+            // points. Both the projected geometry and its frame must reach the right slot.
+            let mesh = engine.build(&doc.sketch_plane_query(attached).unwrap()).unwrap();
+            let edge = mesh.sketch_edges.iter().find(|e| e.boundary && matches!(e.curve,
+                Some(solid_engine::ProjectedCurve::Line { a, b }) if a[0] == 20. && b[0] == 20.)).unwrap();
+            let point = doc.sketch_geometry(attached).unwrap().points[0].0;
+            let line = doc.convert_edges(attached, std::slice::from_ref(edge), true).unwrap()[0];
+            doc.sketch_constrain(attached, solid_engine::Constraint::DistanceToLine(point, line, 20.)).unwrap();
             let preview = engine.build(&doc.section_candidate(&ids, solid)).unwrap();
             assert!((preview.volume - volume).abs() < 1., "{sweep}/{face_first}: {}", preview.volume);
             let part = doc.commit_built_section(doc.revision(), &kind).unwrap();
@@ -664,5 +673,24 @@ fn mixed_datum_and_face_sections_build_in_both_loft_orders_and_sweep_roles() {
             let entered = if sweep { doc.sweep(ids[0], ids[1]) } else { doc.loft(&ids) }.unwrap();
             assert!(engine.build(&doc.tagged_solid_of(entered).unwrap()).is_ok());
         }
+    }
+}
+
+#[test]
+fn model_loft_validates_the_current_face_plane_in_either_order() {
+    for reverse in [false, true] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let (face, name) = face(&doc, &mut MeshEngine::new(), stock, [0.,10.,0.], [0.,1.,0.]);
+        let p = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Face(face), offset: 0. }, vec![name]).unwrap();
+        let q = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xz), offset: 40. }, vec![]).unwrap();
+        let sections = [p, q].map(|plane| {
+            let sk = doc.add_sketch_on_plane(plane).unwrap();
+            doc.sketch_add(sk, Outline::Circle { center: [0.;2], radius: 3. }).unwrap();
+            sk
+        });
+        let ids = if reverse { [sections[1], sections[0]] } else { sections };
+        let loft = doc.loft(&ids).unwrap();
+        assert!(MeshEngine::new().build(&doc.tagged_solid_of(loft).unwrap()).is_ok());
     }
 }

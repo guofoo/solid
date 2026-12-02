@@ -661,12 +661,18 @@ impl Document {
     pub fn add_with_meshes<E>(&mut self, kind: ShapeKind,
         mut mesh_for: impl FnMut(&Self, ItemId) -> Result<Option<std::sync::Arc<solid_engine::Mesh>>, E>,
     ) -> Result<ItemId, E> {
-        let mut measured = HashSet::new();
-        for item in &self.items {
-            if item.plane_link.is_some() || item.sketch().is_some_and(|s| s.attachment.is_some()) {
-                let mut id = item.id;
-                while let Some(parent) = self.parent_of(id) { id = parent; }
-                measured.insert(id);
+        let mut measured: HashSet<_> = self.items.iter().filter(|item|
+            item.plane_link.is_some() || item.sketch().is_some_and(|s| s.attachment.is_some())
+                || matches!(item.kind, Kind::Mirror { .. }) && !item.pick_names.is_empty()
+        ).map(|item| item.id).collect();
+        if !measured.is_empty() {
+            let parents: HashMap<_, _> = self.items.iter()
+                .flat_map(|item| item.input_ids().map(move |&child| (child, item.id))).collect();
+            let mut pending: Vec<_> = measured.iter().copied().collect();
+            while let Some(id) = pending.pop() {
+                if let Some(&parent) = parents.get(&id) {
+                    if measured.insert(parent) { pending.push(parent); }
+                }
             }
         }
         let mut right = None::<f64>;
@@ -770,7 +776,7 @@ impl Document {
         let mut next_id = self.next_id;
         for id in ids.iter().copied().filter(|id| self.parent_of(*id).is_none()) {
             let Some(root) = self.item(id) else { continue };
-            new_roots.push(self.copy_subtree(root, &mut next_id, &mut copies, &mut sketch_ids, &mut copied_ids));
+            new_roots.push(self.copy_subtree(root, ids, &mut next_id, &mut copies, &mut sketch_ids, &mut copied_ids));
         }
         // A datum is a separate tree row. Bring it along once if a copied feature
         // uses it and at least one of its support faces belongs to the copied parts.
@@ -833,7 +839,26 @@ impl Document {
         }
     }
 
-    fn copy_subtree(&self, root: &Item, next_id: &mut ItemId, copies: &mut Vec<Item>, sketch_ids: &mut Vec<(ItemId, SketchIds)>, copied_ids: &mut HashMap<ItemId,ItemId>) -> ItemId {
+    fn sections_follow_other_copies(&self, item: &Item, root: ItemId, selection: &[ItemId]) -> bool {
+        if !matches!(item.kind, Kind::Extrude { .. } | Kind::Revolve { .. } | Kind::Sweep { .. } | Kind::Loft { .. }) {
+            return false;
+        }
+        let also_moved = |mut id| {
+            while let Some(parent) = self.parent_of(id) { id = parent; }
+            id != root && selection.contains(&id)
+        };
+        item.input_ids().all(|&sketch| {
+            if let Some(a) = self.sketch_attachment(sketch) { return also_moved(a.target); }
+            let plane = self.item(sketch).and_then(|i| i.plane_link)
+                .and_then(|link| self.item(link.plane)?.reference_plane());
+            plane.is_some_and(|p| {
+                let faces = p.support.faces();
+                !faces.is_empty() && faces.iter().all(|f| also_moved(f.target))
+            })
+        })
+    }
+
+    fn copy_subtree(&self, root: &Item, selection: &[ItemId], next_id: &mut ItemId, copies: &mut Vec<Item>, sketch_ids: &mut Vec<(ItemId, SketchIds)>, copied_ids: &mut HashMap<ItemId,ItemId>) -> ItemId {
         // Children receive IDs and names in their original traversal order,
         // including in a file at the full history depth.
         let mut pending = vec![root];
@@ -871,6 +896,15 @@ impl Document {
                 };
                 let number = Self::free_number(label, self.items.iter().chain(copies.iter()));
                 copy.name = format!("{label} {number}");
+            }
+            // A separate section's copied stock already moves its frame by GAP.
+            // Cancel that movement in feature coordinates before the copied root's
+            // own translation is applied. This also works under a rotated modifier.
+            if selection.len() > 1 && self.sections_follow_other_copies(item, root.id, selection) {
+                let rotation = placement_matrix([0.; 3], copy.rotation);
+                for (p, row) in copy.position.iter_mut().zip(rotation) {
+                    *p -= GAP * (row[0] + row[2]);
+                }
             }
             copy.id = *next_id;
             *next_id = copy.id.saturating_add(1);

@@ -820,3 +820,49 @@ fn use_pick_preserves_separate_body_edges_points_and_dimensions() {
         }
     }
 }
+
+#[test]
+fn a_corner_snap_and_edge_dimension_follow_their_own_support_across_copy_and_removal() {
+    let (mut doc, stock, sk, mut engine, edges) = attached_box();
+    let edge = edges.iter().find(|e| e.boundary && matches!(e.curve,
+        Some(ProjectedCurve::Line { a, b }) if a[0] == 40. && b[0] == 40.)).unwrap();
+    let corner = edge.corner(true).unwrap();
+    let corner_curve = doc.convert_edges(sk, &[corner], true).unwrap()[0];
+    let endpoint = sketch_data(&doc, sk).part_curves.iter().find(|r| r.0 == corner_curve).unwrap().1.unwrap();
+    let at = sketch_data(&doc, sk).points.iter().find(|p| p.0 == endpoint).unwrap().1;
+    let line = doc.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[0];
+    for (center, on_corner) in [(at, true), ([20., 0.], false)] {
+        let outline = doc.try_sketch_add(sk, Outline::Circle { center, radius: 2. }).unwrap();
+        let s = sketch_data(&doc, sk);
+        let curve = s.outlines.iter().find(|r| r.0 == outline).unwrap().1[0];
+        let point = s.curves.iter().find(|r| r.0 == curve).unwrap().1.center().unwrap();
+        doc.sketch_constrain(sk, if on_corner { Constraint::Coincident(point, endpoint) }
+            else { Constraint::DistanceToLine(point, line, 20.) }).unwrap();
+    }
+    let hole = doc.hole(stock, 3., Some(2.), solid_engine::FacePick {
+        point: [0.,5.,0.], normal: [0.,1.,0.],
+    }).unwrap();
+    let name = doc.item(sk).unwrap().pick_names[0].clone().unwrap();
+    let grid = doc.sketch_attachment(sk).unwrap().grid;
+    let plane = sketch_data(&doc,sk).plane;
+    doc.set_separate_body(sk, true);
+    doc.attach_sketch(sk, hole, name, grid, plane, ([0.,5.,0.], [0.;3])).unwrap();
+    let boss = doc.extrude(sk, 4.).unwrap();
+    let world_center = |doc: &Document, engine: &mut MeshEngine, id| {
+        let mesh = engine.build(&doc.tagged_solid_of(id).unwrap()).unwrap();
+        let position = doc.item(id).unwrap().position;
+        std::array::from_fn::<_,3,_>(|i| mesh.centre[i] + position[i])
+    };
+    let original = world_center(&doc, &mut engine, boss);
+    let copies = doc.duplicate(&[boss, hole]);
+    let copied_sketch = doc.inputs_of(copies[0])[0].id;
+    let copied_stock = doc.inputs_of(copies[1])[0].id;
+    assert_eq!(doc.sketch_stock(copied_sketch), Some((copies[1], true)));
+    assert!(doc.release(copies[1]));
+    assert_eq!(doc.sketch_stock(copied_sketch), Some((copied_stock, true)));
+    let opened = Document::from_json(&doc.to_json()).unwrap();
+    let copy = world_center(&opened, &mut engine, copies[0]);
+    for i in 0..3 {
+        assert!((copy[i] - original[i] - [20.,0.,20.][i]).abs() < 1e-6, "{original:?} -> {copy:?}");
+    }
+}
