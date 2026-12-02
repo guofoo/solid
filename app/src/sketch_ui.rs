@@ -20,7 +20,8 @@ fn scene_sketch(id: ItemId, plane: Plane, matrix: M34, profile: &Profile, look: 
 fn loose_geometry(state: &State, id: ItemId, sk: &solid_model::Sketch, matrix: M34) -> Vec<SceneSketch> {
     let mut loose = features::loose_curves(sk).peekable();
     let (ends, branches) = sk.outline_marks();
-    if loose.peek().is_none() && branches.is_empty() { return Vec::new(); }
+    let free = sk.free_points();
+    if loose.peek().is_none() && branches.is_empty() && free.is_empty() { return Vec::new(); }
     let g = state.display_geometry(id).unwrap();
     let (u, v, _) = solid_engine::plane_axes(sk.plane);
     let vertex = |p: solid_engine::P2| std::array::from_fn(|i| (p[0] * u[i] + p[1] * v[i]) as f32);
@@ -38,7 +39,9 @@ fn loose_geometry(state: &State, id: ItemId, sk: &solid_model::Sketch, matrix: M
                 fill_positions: Arc::default(), fill_indices: Arc::default() });
         }
     }
-    for (ids, look) in [(ends, SketchLook::OpenEnd), (branches, SketchLook::Junction)] {
+    // Free-standing points are hole positions: shown as dots where the sketch is shown.
+    let free: Vec<_> = free.iter().map(|(id, _)| *id).collect();
+    for (ids, look) in [(ends, SketchLook::OpenEnd), (branches, SketchLook::Junction), (free, SketchLook::Idle)] {
         if !ids.is_empty() {
             let points = ids.iter().filter_map(|&p| dimensions::lookup(&g.points, p).map(vertex)).collect();
             pieces.push(SceneSketch { id, matrix, look, lines: Arc::default(), points: Arc::new(points),
@@ -61,6 +64,7 @@ impl App {
         self.ui.label(cx, ids!(sketch_size_label)).set_text(cx, caption);
         for (path, tool) in [
             (ids!(sketch_trim), SketchTool::Trim),
+            (ids!(sketch_point), SketchTool::Point),
             (ids!(sketch_dimension), SketchTool::Dimension),
             (ids!(sketch_centre_rect), SketchTool::CentreRectangle),
             (ids!(sketch_line), SketchTool::Line), (ids!(sketch_rectangle), SketchTool::Rectangle),
@@ -116,7 +120,7 @@ impl App {
         });
     }
 
-    fn sketch_status(&mut self, cx: &mut Cx, message: &str, finished: Option<ItemId>) {
+    pub(super) fn sketch_status(&mut self, cx: &mut Cx, message: &str, finished: Option<ItemId>) {
         self.status(cx, message);
         if let Some(id) = finished {
             self.queue_sketch_hint(cx, message, "");
@@ -335,7 +339,7 @@ impl App {
         let pose=self.s.editor.as_ref().and_then(|e|self.s.display_pose(e.id));
         let Some(e) = &mut self.s.editor else { return };
         let message = match effect {
-            effect @ (Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..)) => {
+            effect @ (Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..) | Effect::Point(_)) => {
                 if let Some(pose)=pose {
                     self.s.doc.edit_on_part(e.id,Some(&pose),|doc| Ok(e.drawing.commit(doc,e.id,effect))).unwrap_or_else(|e|e)
                 } else {e.drawing.commit(&mut self.s.doc,e.id,effect)}

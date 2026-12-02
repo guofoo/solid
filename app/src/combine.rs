@@ -413,6 +413,9 @@ impl State {
             Kind::Extrude { .. } => "Depth (mm), Draft (degrees)".into(),
             Kind::Hole { spec, diameter, .. } => {
                 let size = if *spec == Default::default() { "Size (mm)".into() } else { spec.description(*diameter) };
+                if let Some(positions) = self.doc.hole_positions_text(item.id) {
+                    return format!("{size} · {positions}");
+                }
                 let mode = if self.doc.hole_edge_distances(item.id).is_some() { "From two edges" }
                     else if item.pick_names.first().and_then(Option::as_ref).is_some_and(|n|n.is_centred()) { "Centred on face" }
                     else { "X and Y" };

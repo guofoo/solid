@@ -1,3 +1,5 @@
+#[path = "support/child.rs"]
+mod support;
 use solid_engine::{BuildError, Engine, FacePick, Mesh, MeshEngine, PickName, Solid, SurfaceName};
 use solid_model::{Axis, Document, PatternKind, Shape, ShapeKind};
 use std::{fs, process::Command, sync::Arc};
@@ -87,7 +89,7 @@ fn opening_and_saving_an_offset_is_independent_of_the_engine_and_never_calls_it(
     for mode in ["exact", "mesh", "timeout", "unavailable"] {
         let mut child = Command::new(std::env::current_exe().unwrap());
         child
-            .args(["--exact", TEST, "--nocapture"])
+            .arg("--nocapture")
             .env(MODE, mode)
             .env("SOLID_ENGINE_TRACE", "1");
         if mode == "mesh" {
@@ -95,7 +97,7 @@ fn opening_and_saving_an_offset_is_independent_of_the_engine_and_never_calls_it(
         } else {
             child.env_remove("SOLID_ENGINE");
         }
-        let child = child.output().unwrap();
+        let child = support::run_test_in_child(TEST, &mut child);
         let log = String::from_utf8_lossy(&child.stderr);
         assert!(child.status.success(), "{mode}: {log}");
         let (reading, _) = log.split_once("finished reading and saving").unwrap();

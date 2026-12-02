@@ -338,7 +338,7 @@ impl Engine for MeshEngine {
     }
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
-        if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnFace(_) | Solid::ExtrudeUntil { .. })) {
+        if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnFace(_) | Solid::SketchHoles(_) | Solid::ExtrudeUntil { .. })) {
             return self.named_preview(solid, &[], stop);
         }
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
@@ -523,6 +523,7 @@ fn lower(
         }
         Solid::ExtrudeUntil { .. } => return Err(BuildError::new("The extrusion end has not been resolved.")),
         Solid::OnFace(_) => return Err(BuildError::new("The sketch plane has not been resolved.")),
+        Solid::SketchHoles(_) => return Err(BuildError::new("The hole positions have not been resolved.")),
         Solid::Rib { solid, path, thickness, flipped, include_stock } => {
             let stock = lower(graph, solid, engine, stop, picks)?;
             let mesh = engine.evaluator.mesh(graph, stock, Some(stop)).map_err(|e|build_error(graph,e))?;

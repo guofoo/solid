@@ -39,6 +39,8 @@ pub(crate) struct Bindings {
     pub captured: Vec<Option<PickName>>,
     pub repaired_hole_entry: Option<(FacePick, bool)>,
     pub hole_command_input: Option<Arc<Mesh>>,
+    // Point ids of the sketch holes resolved last, for their feature's tag.
+    sketch_hole_points: Option<Vec<u32>>,
 }
 
 // A round or bevel trims the boundary and inherits its two supporting faces.
@@ -521,9 +523,33 @@ impl Bindings {
                     return Ok(());
                 }
                 *s = frame.place_feature(usage)?;
+                if matches!(s, Solid::SketchHoles(_)) {
+                    self.prepare(s, hints, stop, build)?;
+                }
+            }
+            Solid::SketchHoles(holes) => {
+                self.prepare(&mut holes.stock, hints, stop, build)?;
+                let mesh = build(&holes.stock, ResolveInput::Bounds)?.ok_or_else(|| {
+                    BuildError::about_feature(&holes.feature, "its body could not be built.")
+                })?;
+                let holes = std::mem::replace(holes.as_mut(), crate::SketchHoles {
+                    stock: Box::new(Solid::Invalid("Missing hole input.".into())),
+                    shape: Default::default(), diameter: 0., depth: None,
+                    feature: String::new(), sketch: String::new(), points: vec![], frame: None,
+                });
+                let (solid, ids) = holes.resolved(&mesh)?;
+                self.sketch_hole_points = Some(ids);
+                *s = solid;
             }
             Solid::Tagged { tag, solid } => {
                 self.prepare(solid, hints, stop, build)?;
+                // Each hole of a sketch is named by its point, so a reference to one hole
+                // stays on it when another point is added or deleted.
+                if let Some(ids) = self.sketch_hole_points.take() {
+                    if matches!(**solid, Solid::Holes { .. }) && tag.hole_instances.is_empty() {
+                        tag.hole_instances = ids.into_iter().map(|id| vec![(tag.item, id)]).collect();
+                    }
+                }
                 if tag.capture || tag.picks.iter().any(Option::is_some) {
                     let before = self.hints.len();
                     let input = if matches!(**solid, Solid::Hole {..} | Solid::Holes {..}) {

@@ -1,3 +1,5 @@
+#[path = "../tests/support/child.rs"]
+mod child;
 use crate::display::display_mesh;
 use crate::mesh_engine::{guarded, Failed};
 use crate::*;
@@ -320,13 +322,10 @@ fn an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker
     const NAME: &str =
         "tests::an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker";
     if std::env::var_os("SOLID_TEST_TIMEOUT_CHILD").is_none() {
-        let status = std::process::Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", NAME, "--nocapture"])
+        child::run_test_in_child(NAME, std::process::Command::new(std::env::current_exe().unwrap())
+            .arg("--nocapture")
             .env("SOLID_TEST_TIMEOUT_CHILD", "1")
-            .env_remove("SOLID_TEST_HANG_SECONDS") // Exercise the interactive wall watchdog.
-            .status()
-            .unwrap();
-        assert!(status.success());
+            .env_remove("SOLID_TEST_HANG_SECONDS")); // Exercise the interactive wall watchdog.
         return;
     }
     use makepad_csg_brep_model::engine::{kernel_threads, KernelThreads};

@@ -219,9 +219,12 @@ impl FieldExit {
             }
         }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
-            if let solid_model::Kind::Hole { at, .. } = doc.item(id)?.kind {
+            if let solid_model::Kind::Hole { at, sketch, .. } = doc.item(id)?.kind {
                 if shown == text {
                     return None;
+                }
+                if sketch.is_some() {
+                    return Some("The holes are at the points of the sketch. Press Edit points to move them".into());
                 }
                 let Some(face) = face else {
                     return Some("Pick a flat face on the input and press Use Pick to place the hole".into());

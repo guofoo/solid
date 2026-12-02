@@ -16,6 +16,8 @@ pub enum SketchTool {
     Dimension,
     CentreRectangle,
     Trim,
+    /// A free-standing point: a position for a Hole.
+    Point,
 }
 
 #[derive(Debug, PartialEq)]
@@ -24,6 +26,7 @@ pub enum Effect {
     Add(Outline),
     Path { start: P2, segments: Vec<Segment> },
     Centreline(P2, P2),
+    Point(P2),
     Slot(P2, P2, f64),
     Pick(P2, f64),
     Trim(P2, f64),
@@ -113,6 +116,10 @@ impl Drawing {
     fn click_at(&mut self, p: P2, reach: f64) -> Effect {
         self.hover(p);
         if self.tool == SketchTool::Trim { return Effect::Trim(p,reach); }
+        if self.tool == SketchTool::Point {
+            self.finish_gesture();
+            return Effect::Point(p);
+        }
         if matches!(self.tool, SketchTool::Pick | SketchTool::Dimension) {
             return Effect::Pick(p, reach);
         }
@@ -331,6 +338,7 @@ impl Drawing {
                 SketchTool::Centreline => "Centreline: click the first end",
                 SketchTool::Slot => "Slot: click the first centre",
                 SketchTool::Trim => "Trim: click a piece between crossings",
+                SketchTool::Point => "Point: click to place a point. Each point is a hole position",
                 SketchTool::Pick => "Pick: click an outline to edit it",
                 SketchTool::Dimension => crate::dimensions::TOOL_HINT,
             }
@@ -353,7 +361,7 @@ impl Drawing {
                 Some(&b) => format!("Slot width {} mm", n(slot_width(a, b, p))),
                 None => "Slot: click the other centre".into(),
             },
-            SketchTool::Pick | SketchTool::Trim | SketchTool::Dimension => unreachable!(),
+            SketchTool::Pick | SketchTool::Trim | SketchTool::Dimension | SketchTool::Point => unreachable!(),
         }
     }
     pub fn preview(&self) -> Profile {

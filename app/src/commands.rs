@@ -203,6 +203,9 @@ impl App {
                     if let Some(plane) = self.s.selected_plane() { self.start_plane_sketch(cx, plane); }
                     else { self.start_face_sketch(cx,None); }
                     return true;
+                } else if let Some(message) = (tool == Finish::Hole).then(|| self.s.hole_at_selected_sketch()).flatten() {
+                    // A selected sketch gives the Hole its positions (v0.31).
+                    message
                 } else {
                     self.s.pending_pattern = None;
                     match self.s.modifier_job(tool) {

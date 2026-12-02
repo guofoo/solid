@@ -26,12 +26,17 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                 }
             ),
         ),
-        Kind::Hole { source, spec, diameter, depth, at } => (
+        Kind::Hole { source, spec, diameter, depth, at, sketch } => (
             "hole",
             format!(
-                r#""source": {source}, "diameter": {diameter:?}, "depth": {}, "at": {}{}"#,
+                r#""source": {source}, "diameter": {diameter:?}, "depth": {}, {}{}"#,
                 depth.map_or_else(|| "null".into(), |d| format!("{d:?}")),
-                pick_text(*at), write_spec(*spec)
+                match sketch {
+                    // The holes are where the sketch's points are; no coordinates are stored.
+                    Some(sketch) => format!(r#""sketch": {sketch}"#),
+                    None => format!(r#""at": {}"#, pick_text(*at)),
+                },
+                write_spec(*spec)
             ),
         ),
         _ => unreachable!("only modifier payloads"),
@@ -80,7 +85,14 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
                 v if v.is_null() => None,
                 _ => Some(size("depth")?),
             },
-            at: pick(field("at")?)?,
+            sketch: match v.get("sketch") {
+                None => None,
+                Some(_) if version < super::SKETCH_HOLES_SINCE => return Err(format!("needs file version {} for a hole at the points of a sketch", super::SKETCH_HOLES_SINCE)),
+                Some(id) => Some(id.as_u64().ok_or("needs a sketch id for its hole positions")?),
+            },
+            at: if v.get("sketch").is_some() && version >= super::SKETCH_HOLES_SINCE {
+                crate::document::UNUSED_ENTRY
+            } else { pick(field("at")?)? },
         },
         _ => unreachable!("only modifier payloads"),
     };
