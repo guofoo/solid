@@ -59,7 +59,7 @@ pub(super) struct Endpoint {
     geometry: Option<geometry::Geometry>,
 }
 
-/// A position in the source mesh. An unlabelled hit may belong to a section cap.
+/// A position in the source mesh, with the displayed plane if the hit was on a cap.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Anchor {
     hit: Hit,
@@ -89,7 +89,8 @@ impl ReboundMeasure {
                     Part::Edge(i) => mesh.point_on_edge(i as usize, point)?,
                 };
                 (Some(hit.part), point)
-            } else if a.section.is_some_and(|s| s.contains_cap_point(view, matrix, point)) {
+            } else if let Some(section) = a.section {
+                if !section.contains_cap_point(view, matrix, point) { return None; }
                 (None, point)
             } else {
                 let face = mesh.face_at(point, [0.; 3])?;
@@ -234,7 +235,7 @@ impl State {
         let (item, mesh) = self.pickable_body(hit.body)?;
         let matrix = self.scene_matrix(item);
         let mut point = Endpoint {
-            anchor: Anchor { hit, section: self.view_section().filter(|_| hit.part.is_none()) },
+            anchor: Anchor { hit, section: None },
             revision: self.doc.revision(),
             point: apply(&matrix, hit.point),
             face: None,
@@ -332,8 +333,15 @@ impl App {
     }
 
     pub(super) fn measure_click(&mut self, cx: &mut Cx, hit: Hit) {
+        self.measure_surface_click(cx, hit, None);
+    }
+
+    pub(super) fn measure_surface_click(&mut self, cx: &mut Cx, hit: Hit, cap: Option<solid_viewport::Section>) {
         let message = match self.s.measurement_point(hit) {
-            Ok(point) => self.s.measurement.pick(point),
+            Ok(mut point) => {
+                point.anchor.section = cap;
+                self.s.measurement.pick(point)
+            }
             Err(reason) => reason.into(),
         };
         self.status(cx, &message);

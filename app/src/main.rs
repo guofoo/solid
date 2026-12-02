@@ -3106,8 +3106,8 @@ impl MatchEvent for App {
                 ViewportAction::PickPart { body, part, point, .. } if self.s.measuring() => {
                     self.measure_click(cx, measurement::Hit { body, point, part: Some(part) });
                 }
-                ViewportAction::PickSurface { body, point } if self.s.measuring() => {
-                    self.measure_click(cx, measurement::Hit { body, point, part: None });
+                ViewportAction::PickSurface { body, point, cap } if self.s.measuring() => {
+                    self.measure_surface_click(cx, measurement::Hit { body, point, part: None }, cap);
                 }
                 ViewportAction::Pick { .. } if self.s.measuring() => {}
                 // A part hit follows the legacy body hit from the same click, even on a silhouette.

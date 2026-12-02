@@ -36,7 +36,7 @@ impl PreparedBody {
     }
 
     pub fn update_cut(&mut self, body: &SceneBody, section: Option<Section>) {
-        self.cut = section.map(|s| PreparedCut::new(body, s.local(&body.matrix)));
+        self.cut = section.map(|s| PreparedCut::new(body, s));
     }
 
     pub fn forget_hover(&mut self) {

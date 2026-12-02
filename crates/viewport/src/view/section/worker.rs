@@ -5,6 +5,7 @@ use std::{collections::{HashMap, VecDeque}, sync::Mutex};
 type Buffers = (Vec<u32>, Vec<f32>);
 
 pub(in crate::view) struct PreparedCut {
+    section: Section,
     plane: Plane,
     triangles: Vec<[V3; 3]>,
     bounds: [V3; 2],
@@ -13,7 +14,8 @@ pub(in crate::view) struct PreparedCut {
 }
 
 impl PreparedCut {
-    pub(in crate::view) fn new(body: &SceneBody, plane: Plane) -> Self {
+    pub(in crate::view) fn new(body: &SceneBody, section: Section) -> Self {
+        let plane = section.local(&body.matrix);
         let triangles = cap_triangles(&body.mesh, plane);
         let mut bounds = [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]];
         let vertices = sketch::fill_vertices(triangles.iter().flatten().map(|p| {
@@ -30,7 +32,7 @@ impl PreparedCut {
                 .map(|s| s.map(|p| p.map(|v| v as f32))).collect();
             line_buffers(&segments)
         };
-        Self { plane, triangles, bounds, fill, outline }
+        Self { section, plane, triangles, bounds, fill, outline }
     }
 
     pub(in crate::view) fn install(self, cx: &mut Cx, body: &SceneBody) -> BodySection {
@@ -40,7 +42,7 @@ impl PreparedCut {
             geometry
         });
         BodySection {
-            mesh: body.mesh.clone(), matrix: body.matrix, plane: self.plane, bounds: self.bounds,
+            mesh: body.mesh.clone(), matrix: body.matrix, section: self.section, plane: self.plane, bounds: self.bounds,
             triangles: self.triangles, geometry: upload(self.fill), outline: upload(self.outline),
         }
     }
@@ -129,7 +131,7 @@ impl SectionWorker {
                             None => break,
                             Some(Work::Prepare(job)) => job(),
                             Some(Work::Offset(scene, section)) => {
-                                let cuts = scene.iter().map(|b| PreparedCut::new(b, section.local(&b.matrix))).collect();
+                                let cuts = scene.iter().map(|b| PreparedCut::new(b, section)).collect();
                                 if done.send(Frame { scene, section, cuts }).is_err() { return; }
                                 SignalToUI::set_ui_signal();
                             }
