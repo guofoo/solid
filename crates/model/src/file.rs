@@ -126,7 +126,7 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = names::SINCE;
+const VERSION: u64 = 14;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
 const JSON_DEPTH: u32 = 12;
 const UNITS: &str = "mm";
@@ -147,7 +147,8 @@ impl Document {
             matches!(&i.kind, Kind::Sketch(sk) if sk.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::FilletCorner(..)))) ||
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
-        let version = if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }
+        let version = if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
+            else if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }
             else if needs_twelve { 12 } else if suppressed_combine { 11 } else { 10 };
         let mut out = format!("{{\n  \"format\": {},\n  \"version\": {version},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
         if self.next_outline_id > Self::largest_outline_id(&self.items).saturating_add(1) {
@@ -470,7 +471,29 @@ fn read_document(root: &Value) -> Result<Document, String> {
         doc.next_outline_id = doc.next_outline_id.max(v.as_u64().ok_or_else(|| damaged("invalid next outline id"))?);
     }
     doc.check_file_ids()?;
+    migrate_hole_offsets(&mut doc);
     Ok(doc)
+}
+
+// The file worker has the saved geometry here, before its first edit. Resolve
+// old centre-based positions once. An unavailable input keeps its legacy data.
+fn migrate_hole_offsets(doc: &mut Document) {
+    use solid_engine::{Engine, MeshEngine, Solid};
+    let mut engine = None;
+    for i in 0..doc.items.len() {
+        let item = &doc.items[i];
+        let Kind::Hole {source,at,..} = item.kind else { continue };
+        let Some(name) = item.pick_names.first().and_then(Option::as_ref).filter(|n| n.offset().is_some()) else { continue };
+        let Some(input) = doc.tagged_solid_of(source) else { continue };
+        let Some(parent) = doc.item(source) else { continue };
+        let placed = Solid::Placed {solid:input.into(), position:parent.position, rotation:parent.rotation};
+        let Ok(mesh) = engine.get_or_insert_with(MeshEngine::new).build(&placed) else { continue };
+        if let Some((entry,anchored)) = mesh.anchored_hole_entry(name,at) {
+            let item = &mut doc.items[i];
+            if let Kind::Hole {at,..} = &mut item.kind { *at = entry; }
+            item.pick_names[0] = Some(anchored);
+        }
+    }
 }
 
 fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(), String> {

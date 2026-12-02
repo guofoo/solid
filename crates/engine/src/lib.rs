@@ -184,7 +184,7 @@ pub struct Mesh {
     pub(crate) approximation: std::sync::OnceLock<std::sync::Arc<str>>,
     /// Origin tag of a fully attributed root, for reusing a command result in the scene.
     pub named_root: Option<u64>,
-    pub(crate) item_axes: std::collections::HashMap<u64, names::Axes>,
+    pub(crate) item_frames: std::collections::HashMap<u64, (names::Axes, P3)>,
     pub face_names: Vec<Option<PickName>>,
     pub edge_names: Vec<Option<PickName>>,
     pub captured: Vec<Option<PickName>>,

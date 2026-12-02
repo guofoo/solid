@@ -20,6 +20,7 @@ pub struct PickName {
     pub curve_labels: Vec<Option<String>>,
     // Bitwise storage gives finite millimetre coordinates an exact cache key.
     offset: Option<[u64; 2]>,
+    anchor: Option<[u64; 3]>,
 }
 
 impl SurfaceName {
@@ -44,7 +45,13 @@ impl PickName {
             ends: vec![],
             curve_labels: vec![],
             offset: None,
+            anchor: None,
         }
+    }
+    pub fn anchor(&self) -> Option<crate::P3> { self.anchor.map(|a| a.map(f64::from_bits)) }
+    pub fn set_anchor(&mut self, point: crate::P3) {
+        self.anchor = Some(point.map(f64::to_bits));
+        self.offset = None;
     }
     pub fn offset(&self) -> Option<[f64; 2]> {
         self.offset.map(|p| p.map(f64::from_bits))
@@ -194,30 +201,37 @@ fn rotated(parent: Axes, rotation: crate::P3) -> Axes {
     parent.map(|row| std::array::from_fn(|j| (0..3).map(|k| row[k] * m[k][j]).sum()))
 }
 
+fn translated(axes: Axes, origin: crate::P3, p: crate::P3) -> crate::P3 {
+    std::array::from_fn(|i| origin[i] + crate::display::dot(axes[i],p))
+}
+
 impl Solid {
-    pub(crate) fn item_axes(&self) -> std::collections::HashMap<u64, Axes> {
+    pub(crate) fn item_frames(&self) -> std::collections::HashMap<u64, (Axes, crate::P3)> {
         let mut frames = std::collections::HashMap::new();
-        let mut todo = vec![(self, IDENTITY, None)];
-        while let Some((solid, axes, item)) = todo.pop() {
+        let mut todo = vec![(self, IDENTITY, [0.;3], None)];
+        while let Some((solid, axes, origin, item)) = todo.pop() {
             match solid {
                 Self::Placed {
-                    solid, rotation, ..
-                } => todo.push((solid, rotated(axes, *rotation), item)),
-                Self::Tagged { solid, tag } => todo.push((solid, axes, Some(tag.item))),
+                    solid, rotation, position
+                } => todo.push((solid, rotated(axes, *rotation), translated(axes,origin,*position), item)),
+                Self::Tagged { solid, tag } => todo.push((solid, axes, origin, Some(tag.item))),
                 _ => {
                     if let Some(id) = item {
                         let frame = match solid {
                             Self::Loft { sections } => sections.first().map_or(axes, |s| rotated(axes,s.frame.rotation)),
                             _ => axes,
                         };
-                        frames.insert(id, frame);
+                        let origin = match solid {
+                            Self::Loft { sections } => sections.first().map_or(origin, |s| translated(axes,origin,s.frame.position)),
+                            _ => origin,
+                        };
+                        frames.insert(id, (frame,origin));
                     }
                     match solid {
                         Self::Mirror {
                             solid,
                             plane,
-                            keep: false,
-                            ..
+                            keep: false, offset,
                         } => {
                             let i = match plane {
                                 crate::Plane3::Xy => 2,
@@ -228,7 +242,9 @@ impl Solid {
                                 row[i] = -row[i];
                                 row
                             });
-                            todo.push((solid, reflected, None));
+                            let mut shift = [0.;3];
+                            shift[i] = 2. * offset;
+                            todo.push((solid, reflected, translated(axes,origin,shift), None));
                         }
                         Self::Mirror { solid, .. }
                         | Self::Pattern { solid, .. }
@@ -236,10 +252,10 @@ impl Solid {
                         | Self::Chamfer { solid, .. }
                         | Self::Shell { solid, .. }
                         | Self::Holes { solid, .. }
-                        | Self::Hole { solid, .. } => todo.push((solid, axes, None)),
+                        | Self::Hole { solid, .. } => todo.push((solid, axes, origin, None)),
                         Self::Boolean { a, tools, .. } => {
-                            todo.push((a, axes, None));
-                            todo.extend(tools.iter().map(|tool| (tool, axes, None)));
+                            todo.push((a, axes, origin, None));
+                            todo.extend(tools.iter().map(|tool| (tool, axes, origin, None)));
                         }
                         _ => {}
                     }

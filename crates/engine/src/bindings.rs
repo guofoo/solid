@@ -123,7 +123,7 @@ impl Mesh {
         let face = self.face_info.get(i)?;
         let normal = face.normal?;
         let axes = name
-            .and_then(|name| self.item_axes.get(&name.faces.first()?.item))
+            .and_then(|name| self.item_frames.get(&name.faces.first()?.item).map(|f| &f.0))
             .copied()
             .unwrap_or(crate::names::IDENTITY);
         let mut local_normal =
@@ -179,19 +179,29 @@ impl Mesh {
     pub(crate) fn project_named_entry(&self,i:usize,name:&PickName,at:FacePick) -> Option<FacePick> {
         let f=self.face_info.get(i)?;
         let normal=f.normal?;
-        let height=dot(sub(f.middle,at.point),normal);
-        let point=if let Some(([x,y],(c,u,v)))=name.offset().zip(self.grid_for_name(i,Some(name))) {
-            crate::sections::along(c,u,v,[x,y])
-        } else { std::array::from_fn(|j|at.point[j]+height*normal[j]) };
-        Some(FacePick{point,normal})
+        let base = if let Some(local) = name.anchor() {
+            let (axes, origin) = self.item_frames.get(&name.faces.first()?.item)?;
+            std::array::from_fn(|i| origin[i] + dot(axes[i], local))
+        } else if let Some(([x,y],(centre,u,v))) = name.offset().zip(self.grid_for_name(i,Some(name))) {
+            crate::sections::along(centre,u,v,[x,y])
+        } else { at.point };
+        let height=dot(sub(f.middle,base),normal);
+        Some(FacePick {point:std::array::from_fn(|j| base[j]+height*normal[j]), normal})
     }
 
-    pub(crate) fn name_at_entry(&self,i:usize,name:&PickName,point:crate::P3) -> Option<PickName> {
-        let (centre,u,v)=self.grid_for_name(i,Some(name))?;
-        let d=sub(point,centre);
+    pub(crate) fn name_at_entry(&self,_i:usize,name:&PickName,point:crate::P3) -> Option<PickName> {
+        let (axes, origin) = self.item_frames.get(&name.faces.first()?.item)?;
+        let d = sub(point,*origin);
         let mut name=name.clone();
-        name.set_offset([dot(d,u),dot(d,v)]);
+        name.set_anchor(std::array::from_fn(|j| (0..3).map(|i| axes[i][j]*d[i]).sum()));
         Some(name)
+    }
+
+    /// Convert a saved centre-relative Hole on its original input before any edit.
+    pub fn anchored_hole_entry(&self, name: &PickName, at: FacePick) -> Option<(FacePick, PickName)> {
+        let face = self.named_face_index(name).ok()?;
+        let entry = self.project_named_entry(face,name,at)?;
+        Some((entry,self.name_at_entry(face,name,entry.point)?))
     }
 
     pub fn named_face_pick(

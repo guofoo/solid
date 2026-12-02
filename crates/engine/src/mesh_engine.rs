@@ -122,10 +122,10 @@ impl MeshEngine {
         });
         match built {
             Ok(mesh) if !crate::exact::enabled() && matches!(solid,Solid::Tagged { .. }) => {
-                let axes = solid.item_axes();
-                if axes == mesh.item_axes { return Ok(mesh); }
+                let axes = solid.item_frames();
+                if axes == mesh.item_frames { return Ok(mesh); }
                 let mut local = (*mesh).clone();
-                local.item_axes = axes;
+                local.item_frames = axes;
                 Ok(Arc::new(local))
             }
             Ok(mesh) => Ok(mesh),
