@@ -14,7 +14,9 @@ Set by the owner on 2026-11-30.
 
 - **The architect** is the main session (Fable, high effort or above). It decides the
   architecture, writes the interfaces and the briefs, reviews what comes back and integrates. It
-  does not do routine development or routine testing.
+  does not do routine development or routine testing. It keeps the work going without waiting
+  for the owner, records its decisions in `docs/DECISIONS.md` and reports a few times a day.
+  Only a critical decision waits for the owner (decision N-045).
 - **Codex agents come first** for delegated work: use them more and Claude agents less. They are
   started with the `codex` CLI, each in its own git worktree, at high reasoning effort or above,
   with the sandbox off (owner's approval, 2026-12-01, decision N-037). A Codex agent builds,
@@ -39,6 +41,7 @@ Set by the owner on 2026-11-30.
 7. After each batch of versions, an engineer who did not write the code reviews all of it,
    read-only, and tries to break the last round's fixes. Confirmed findings are fixed as a
    point release, and the review's probes stay as tests (decision N-029).
+8. After each batch the architect grades all the work (below).
 
 ## Done means
 
@@ -48,7 +51,23 @@ Set by the owner on 2026-11-30.
 - `cargo test` passes for `model` and `engine`.
 - No crash on the demo path. Known problems off that path are listed in the changelog, not fixed first.
 
-There is no score, no grading round and no night run.
+## The architect's grade
+
+After each batch of versions the architect reviews all the work and grades it out of 100.
+90 passes (owner, 2026-12-02, decision N-046).
+
+| Points | For |
+| --- | --- |
+| 25 | It does what it says: every demo script and the README's tour, on the real window, in the hands of someone who did not write it |
+| 25 | It tells the truth: sizes and volumes are right, nothing lands silently in a wrong place, no work is lost |
+| 20 | A person who knows SolidWorks can use it without a guide |
+| 20 | The code can be kept: the seam holds, the UI thread does not block, tests are where the logic is, no file is too tangled to change |
+| 10 | The record is honest: the changelog's known problems, the README and the decisions match the build |
+
+Below 90 the cheapest points are won back first. When the next point costs more than it is
+worth, the work moves on and the changelog says what was left. The grade and what it lost go
+in the changelog entry of the tag it was given at. This is one grader and one number per
+batch: there are still no stage gates, no requirements trace and no gate nights (N-002).
 
 ## Rules
 

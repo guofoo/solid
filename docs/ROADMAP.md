@@ -3,11 +3,10 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-01): v0.1 to v0.14 are done and tagged. v0.6 "Exact" landed after v0.13, on
-the kernel the owner approved, with fix releases v0.6.1 to v0.6.3; v0.14 "Names" followed, with
-fix releases v0.14.1 to v0.14.5. Three independent reviews and three by-hand sessions were
-answered on the way. What comes next should follow what the owner and stakeholders say after
-using it.**
+**Status (2026-12-02): v0.1 to v0.14 are done and tagged (the newest is v0.14.5). v0.15 to
+v0.19 are being built at the same time. The owner asked for the order below to be followed
+after a review; the review kept the order and grouped the items by mechanism (decision
+N-048).**
 
 ## How this roadmap works
 
@@ -242,17 +241,61 @@ deleting its sketch line, and the message; an older file with point picks buildi
 
 ## Next
 
-### Proposed, in this order
+Five versions in work at the same time, each half a day's timebox. Every item comes from a
+by-hand session or from the known problems of v0.14.5. They are grouped so that each version
+has one mechanism and one place in the code.
 
-- **A sketch on a face follows its face** (cut from v0.14).
-- From the third by-hand session: delete or redraw one line of an outline and keep the
-  outline's identity; features above a failed one still build on the last good body; put a
-  new cut before an existing feature in the tree; a hole dimensioned from an edge.
-- **"Exchange"**: STEP export with our own writer, then import. No candidate kernel has it.
-- From the by-hand session on v0.13, in the order people will ask: a boss that merges into
-  the body it is sketched on without a Shift-click; the standard views without perspective;
-  a pattern's direction picked from an edge; projecting a body's edges into a sketch; units
-  and arithmetic in fields ("12mm", "3+4").
+### v0.15 "On the face": a sketch belongs to its face
+
+- A sketch on a face follows its face when the body under it changes (cut from v0.14).
+- Extrude on such a sketch adds to the body it was sketched on, without a Shift-click.
+
+Demo script: a plate, a circle sketched on its top, Extrude: one body. The plate made thinner
+and thicker: the boss stays on it. A pocket keeps its depth. The plate turned: the sketch
+turns with it. The face taken away: the sketch says which face is gone and is put on another
+with a pick.
+
+### v0.16 "History": the tree as a history
+
+- A feature above a failed one builds on the last good body below it (decision N-050).
+- Roll the part back to any feature, add a feature there, roll forward.
+
+Demo script: a plate with a hole and a rounded edge. The hole made to fail: the rounded edge
+is still there. Rolled back to before the hole, a groove cut, rolled forward: the hole and
+the round are on their faces.
+
+### v0.17 "Outlines": edit the outline of a sketch
+
+- An outline is any closed chain of lines and arcs, however it was drawn (decision N-049).
+- Delete one side of a rectangle and draw another: the body comes back, and what was on the
+  sides that stayed is still on them.
+
+Demo script: the README tour's part with a fillet and a hole; one side of its rectangle
+deleted (the sketch shows where it is open) and drawn again slanted; the body, the fillet and
+the hole come back without a pick.
+
+### v0.18 "Exchange": STEP export
+
+- Export STEP from the window and from the command line, with our own writer over the exact
+  bodies: true planes, cylinders, cones, spheres, tori and blends (decision N-052).
+
+Demo script: the four samples exported; each file read back by a reader written for the test
+and its volume compared with the body's; a body that is only "about" left out and named.
+
+### v0.19 "Everyday"
+
+- The model view without perspective, with a Perspective button (decision N-051).
+- Fields take units and sums: "12mm", "0.5in", "3+4", "60/2".
+- A warning when a file is already open in another copy of Solid.
+- A pattern's direction picked from an edge.
+
+Demo script: the six views as true elevations; a box sized with "1in" and "20+5"; the same
+file opened twice; a row of holes along a slanted edge.
+
+### After this batch (proposed)
+
+- STEP import.
+- Projecting a body's edges into a sketch; a hole dimensioned from an edge.
 
 ## Later (pulled in by demand, order not fixed)
 
