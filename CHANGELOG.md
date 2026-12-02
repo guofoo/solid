@@ -51,7 +51,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   document, or the part selected with the sketch.
 - The other known problems of v0.30.7 stand.
 
-## v0.30.7: the repairs for review E and the fourth by-hand session (2026-12-02)
+## v0.30.7: the repairs for review E (2026-12-02)
+
+This release has no tag of its own: it is inside `v0.31`.
 
 - A Mirror or a pattern whose copy only touches the part keeps the part exact. Mirroring
   the bracket's slots about the face they pass through used to make the whole part
