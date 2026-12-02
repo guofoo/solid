@@ -30,6 +30,7 @@ pub enum PatternKind {
     },
     /// The direction comes from the edge name on the item.
     LinearEdge { spacing: f64, count: u32 },
+    CircularPick { angle: f64, count: u32 },
     /// `count` bodies in all, starting with the source and rotating by `angle` degrees about
     /// the line through `center` along `axis`. A partial sweep includes both ends.
     /// A full circle omits the duplicate at 360°.
@@ -45,13 +46,13 @@ impl PatternKind {
     pub(super) fn name(self) -> &'static str {
         match self {
             Self::Linear { .. } | Self::LinearEdge { .. } => "Linear Pattern",
-            Self::Circular { .. } => "Circular Pattern",
+            Self::Circular { .. } | Self::CircularPick { .. } => "Circular Pattern",
         }
     }
 
     pub fn count(self) -> u32 {
         match self {
-            Self::Linear { count, .. } | Self::LinearEdge { count, .. } | Self::Circular { count, .. } => count,
+            Self::Linear { count, .. } | Self::LinearEdge { count, .. } | Self::Circular { count, .. } | Self::CircularPick { count, .. } => count,
         }
     }
 
@@ -63,7 +64,7 @@ impl PatternKind {
             Self::Linear { spacing, .. } | Self::LinearEdge { spacing, .. } if !spacing.is_finite() || spacing == 0. => {
                 Some("spacing (must be finite and nonzero)")
             }
-            Self::Circular { angle, .. } if !valid_angle(angle) => {
+            Self::Circular { angle, .. } | Self::CircularPick { angle, .. } if !valid_angle(angle) => {
                 Some("angle (must be greater than 0 and at most 360 degrees)")
             }
             Self::Circular { center, .. } if !center.iter().all(|v| v.is_finite()) => {
@@ -81,7 +82,7 @@ impl PatternKind {
                 PatternStep::Linear(delta)
             }
             // Analytic bounds cannot query a named edge. `bounds` handles this case separately.
-            Self::LinearEdge { .. } => unreachable!("resolve the picked direction before making copies"),
+            Self::LinearEdge { .. } | Self::CircularPick { .. } => unreachable!("resolve the picked direction before making copies"),
             Self::Circular { axis, center, angle, count } => {
                 let mut degrees = [0.; 3];
                 degrees[axis.index()] = angle / f64::from(if angle == 360. { count } else { count - 1 });
@@ -90,8 +91,12 @@ impl PatternKind {
         }
     }
 
+    pub(crate) fn uses_pick(self) -> bool {
+        matches!(self, Self::LinearEdge { .. } | Self::CircularPick { .. })
+    }
+
     pub fn solid(self, source: Box<Solid>) -> Solid {
-        if matches!(self, Self::LinearEdge { .. }) {
+        if self.uses_pick() {
             return Solid::Invalid("This pattern requires its named input edge.".into());
         }
         Solid::Pattern { solid: source, step: self.step(), count: self.count() }
@@ -101,6 +106,11 @@ impl PatternKind {
         let last = self.count() - 1;
         if let Self::LinearEdge { spacing, .. } = self {
             let pad = spacing.abs() * f64::from(last);
+            return [source[0].map(|x| x - pad), source[1].map(|x| x + pad)];
+        }
+        if matches!(self, Self::CircularPick { .. }) {
+            let span: f64 = (0..3).map(|i| (source[1][i] - source[0][i]).powi(2)).sum();
+            let pad = span.sqrt();
             return [source[0].map(|x| x - pad), source[1].map(|x| x + pad)];
         }
         let step = self.step();
@@ -183,6 +193,12 @@ impl Kind {
                 let Some(name) = name else { return Some(Solid::Invalid("This pattern is missing its picked edge.".into())); };
                 RepeatOperation::AlongEdge { name: Box::new(name), spacing, count }
             }
+            Self::Pattern { pattern: PatternKind::CircularPick { angle, count }, .. } => {
+                let Some(name) = name else { return Some(Solid::Invalid("This pattern is missing its picked axis.".into())); };
+                RepeatOperation::AboutPick { name: Box::new(name), angle, count }
+            }
+            Self::Mirror { offset, keep, .. } if name.is_some() =>
+                RepeatOperation::OnFace { name: Box::new(name.unwrap()), offset, keep },
             Self::Pattern { pattern, .. } => RepeatOperation::Pattern { step: pattern.step(), count: pattern.count() },
             Self::Mirror { plane, offset, keep, .. } => RepeatOperation::Mirror { plane, offset, keep },
             _ => return None,
@@ -292,7 +308,7 @@ impl Document {
 
     /// Patterns a root body along an axis in the document frame. One undo step.
     pub fn pattern(&mut self, body: ItemId, pattern: PatternKind) -> Option<ItemId> {
-        if matches!(pattern, PatternKind::LinearEdge { .. }) { return None; }
+        if pattern.uses_pick() { return None; }
         self.insert_pattern(body, pattern)
     }
 
@@ -320,6 +336,25 @@ impl Document {
         id
     }
 
+    pub fn pattern_about_pick(&mut self, body: ItemId, angle: f64, count: u32, name: PickName) -> Option<ItemId> {
+        if !(1..=2).contains(&name.faces.len()) { return None; }
+        self.begin_group();
+        let id = self.insert_pattern(body, PatternKind::CircularPick { angle, count });
+        if let Some(id) = id { self.set_pick_names(id, vec![Some(name)]); }
+        self.end_group();
+        id
+    }
+
+    pub fn mirror_on_face(&mut self, body: ItemId, name: PickName) -> Option<ItemId> {
+        if name.faces.len() != 1 { return None; }
+        let whole = self.item(body)?.kind.default_whole_pattern();
+        self.begin_group();
+        let id = self.mirror_with_mode(body, Plane3::Yz, 0., true, whole);
+        if let Some(id) = id { self.set_pick_names(id, vec![Some(name)]); }
+        self.end_group();
+        id
+    }
+
     pub fn set_whole_body(&mut self, id: ItemId, value: bool) -> bool {
         if !self.inputs_of(id).first().is_some_and(|i| i.kind.repeatable()) { return false; }
         self.change(id, |item| match &mut item.kind {
@@ -330,8 +365,8 @@ impl Document {
 
     /// Edits the pattern parameters, preserving the source. One undo step.
     pub fn set_pattern(&mut self, id: ItemId, pattern: PatternKind) -> bool {
-        if matches!(pattern, PatternKind::LinearEdge { .. }) && !self.item(id).is_some_and(|item|
-            matches!(item.kind, Kind::Pattern { pattern: PatternKind::LinearEdge { .. }, .. })
+        if pattern.uses_pick() && !self.item(id).is_some_and(|item|
+            matches!(item.kind, Kind::Pattern { pattern: old, .. } if old.uses_pick() && std::mem::discriminant(&old) == std::mem::discriminant(&pattern))
                 && item.pick_names.first().and_then(Option::as_ref).is_some()
         ) {
             return false;
@@ -340,7 +375,7 @@ impl Document {
             && self.change(id, |item| {
                 if let Kind::Pattern { pattern: old, .. } = &mut item.kind {
                     *old = pattern;
-                    if !matches!(pattern, PatternKind::LinearEdge { .. }) { item.pick_names.clear(); }
+                    if !pattern.uses_pick() { item.pick_names.clear(); }
                 }
             })
     }
@@ -372,8 +407,16 @@ impl Document {
         )
     }
 
+    pub fn set_mirror_plane(&mut self, id: ItemId, plane: Plane3, offset: f64, keep: bool) -> bool {
+        self.edit_mirror(id, plane, offset, keep, true)
+    }
+
     /// Edits the mirror plane, offset and keep flag, preserving the source. One undo step.
     pub fn set_mirror(&mut self, id: ItemId, plane: Plane3, offset: f64, keep: bool) -> bool {
+        self.edit_mirror(id, plane, offset, keep, false)
+    }
+
+    fn edit_mirror(&mut self, id: ItemId, plane: Plane3, offset: f64, keep: bool, base_plane: bool) -> bool {
         offset.is_finite() && self.check_copy_count(id, if keep { 2 } else { 1 }, false).is_ok()
             && self.change(id, |item| {
                 if let Kind::Mirror { source, whole_body, .. } = item.kind {
@@ -383,6 +426,7 @@ impl Document {
                         offset,
                         keep,
                     };
+                    if base_plane { item.pick_names.clear(); }
                 }
             })
     }

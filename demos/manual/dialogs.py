@@ -90,7 +90,8 @@ class Window:
 
     def panel(self, button, answer, status):
         expected = {"Save": "NSSavePanel (Save the document)", "Save As": "NSSavePanel (Save the document)",
-                    "Open": "NSOpenPanel (Open a Solid document)", "Export STL": "NSSavePanel (Export STL)"}
+                    "Open": "NSOpenPanel (Open a Solid document)", "Export STL": "NSSavePanel (Export STL)",
+                    "Export STEP": "NSSavePanel (Export STEP)"}
         offset = self.log.stat().st_size
         self.control(answer)
         self.press(button)
@@ -197,16 +198,28 @@ with app(bracket) as w:
     assert data == cli.read_bytes()
     print(f"PASS STL, {validate_stl(data)} finite binary facets, byte-identical to CLI")
 
+    w.panel("Export STEP", "cancel", "STEP export cancelled")
+    assert not list(out.glob("*.step"))
+    step = out / "bracket.step"
+    w.panel("Export STEP", step.name, f"Exported 1 body to {step}")
+    cli_step = out / "cli.step"
+    subprocess.run([stock, "--export-step", cli_step, bracket], cwd=out, check=True)
+    # FILE_NAME includes the UTC time of each export.
+    assert step.read_bytes().split(b"\nDATA;")[1] == cli_step.read_bytes().split(b"\nDATA;")[1]
+    reader = Path(__file__).resolve().parents[2] / "crates/engine/tests/step_readback/check.py"
+    subprocess.run([sys.executable, "-B", reader, step], check=True)
+    print("PASS STEP, closed exact bracket, same geometry as CLI")
+
     # A bare reply cannot authorize replacement of a different pathname.
     keep = b"keep this file"
-    for button, suffix in (("Save As", "solid"), ("Export STL", "stl")):
+    for button, suffix in (("Save As", "solid"), ("Export STL", "stl"), ("Export STEP", "step")):
         collision = out / f"occupied.{suffix}"
         collision.write_bytes(keep)
         reason = f"{collision.name} already exists. Choose its full name to replace it."
         w.panel(button, "occupied", reason)
         assert collision.read_bytes() == keep
         w.title(copy.name)
-    print("PASS inferred suffix never overwrites an existing document or STL")
+    print("PASS inferred suffix never overwrites an existing document, STL or STEP")
 
     w.press("New")
     w.press("Box")

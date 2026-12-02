@@ -3,9 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.15 and v0.19 are done and tagged. Versions are tagged as
-they land, not in number order. In work: v0.16 to v0.18 of the first batch, and v0.20 to
-v0.22 of the batch a by-hand survey ordered (decision N-055).**
+**Status (2026-12-02): v0.1 to v0.15, v0.17 and v0.19 are done and tagged. Versions are
+tagged as they land, not in number order. In work: v0.16 and v0.18 of the first batch, and
+v0.20 to v0.22 and v0.25 of the batch a by-hand survey ordered (decision N-055).**
 
 ## How this roadmap works
 
@@ -253,6 +253,21 @@ and thicker: the boss stays on it. A pocket keeps its depth. The plate turned an
 the sketch goes with its face. The face taken away: the message, and Use Pick onto another.
 An older file with a face sketch building as before.
 
+### v0.17 "Outlines": edit the outline of a sketch
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.17.sh` plays the demo below and checks it.
+
+- An outline is any closed chain of lines and arcs that share points, however it was drawn
+  (decision N-049).
+- Delete one side and draw another: the body comes back, and what was on the sides that
+  stayed is still on them. Open ends and branches are marked in the sketch.
+
+Demo script: a 60 by 40 plate with a fillet and a hole; one short side deleted (two orange
+marks, "The outline is open at 2 points", the last good body still in view) and two lines
+drawn to a point in its place: a plate with a pointed end, its fillet and its hole, with no
+new pick. A rectangle drawn one line at a time. A second outline added and the first one's
+fillet still on its edge. A branch reported. An older file opening to the same volume.
+
 ### v0.19 "Everyday"
 
 Timebox: half a day. Done on 2026-12-02, in under an hour, ahead of v0.15 to v0.18, which were
@@ -271,7 +286,7 @@ answers; a row of holes along a slanted edge and the slant changed.
 ## Next
 
 Five versions were started at the same time on 2026-12-02, each with half a day's timebox;
-v0.19 and v0.15 have landed and are under Done. Every item comes from a
+v0.19, v0.15 and v0.17 have landed and are under Done. Every item comes from a
 by-hand session or from the known problems of v0.14.5. They are grouped so that each version
 has one mechanism and one place in the code.
 
@@ -283,16 +298,6 @@ has one mechanism and one place in the code.
 Demo script: a plate with a hole and a rounded edge. The hole made to fail: the rounded edge
 is still there. Rolled back to before the hole, a groove cut, rolled forward: the hole and
 the round are on their faces.
-
-### v0.17 "Outlines": edit the outline of a sketch
-
-- An outline is any closed chain of lines and arcs, however it was drawn (decision N-049).
-- Delete one side of a rectangle and draw another: the body comes back, and what was on the
-  sides that stayed is still on them.
-
-Demo script: the README tour's part with a fillet and a hole; one side of its rectangle
-deleted (the sketch shows where it is open) and drawn again slanted; the body, the fillet and
-the hole come back without a pick.
 
 ### v0.18 "Exchange": STEP export
 

@@ -4,6 +4,7 @@ mod chains;
 mod names;
 mod recipe;
 mod round;
+pub mod step;
 
 const MAX_DEPTH: usize = 64;
 
@@ -20,6 +21,7 @@ pub(crate) fn enabled() -> bool {
 
 #[derive(Default)]
 pub(crate) struct Exact {
+    pub(crate) exchange_steps: Option<Vec<graph::BrepStep>>,
     worker: makepad_csg_brep_model::engine::Engine,
     meshes: HashMap<(graph::Key, Vec<crate::NodeTag>, Option<crate::BuiltHoleRow>, Option<(crate::BoolMode,usize)>), (Arc<Mesh>, u64)>,
 }
@@ -61,10 +63,12 @@ impl Exact {
         let row = origins.hole_row.filter(|_| solid.is_hole_row());
         let key = (graph.node(root).key, origins.tags.clone(), row, solid.combination());
         if let Some((mesh, last)) = self.meshes.get_mut(&key) {
+            if self.exchange_steps.is_some() { self.exchange_steps = Some(graph::eval::brep_steps(&graph, root)); }
             *last = batch;
             return Ok(mesh.clone());
         }
         let steps = graph::eval::brep_steps(&graph, root);
+        if self.exchange_steps.is_some() { self.exchange_steps = Some(steps.clone()); }
         // A named entity read caches the geometry as well. Display can reuse it for
         // the measurements, picking and drawing of this same accepted body.
         let named_faces = if round.is_none() && !origins.tags.is_empty() {
@@ -124,6 +128,9 @@ impl Exact {
         mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
         let mut ids = HashMap::new();
         for face in properties.faces {
+            mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
+                center, axis, diameter: 2. * radius,
+            }));
             mesh.face_names.push(named_faces.get(&face.id).cloned());
             ids.insert(face.id, mesh.face_info.len() as u32);
             mesh.face_info.push(FaceInfo {
@@ -191,6 +198,11 @@ impl Exact {
             mesh.straight_edges.push(if straight {
                 crate::repeat::straight_direction(&chain.points)
             } else { None });
+            let segment = mesh.straight_edges.last().copied().flatten()
+                .map(|_| [chain.points[0], *chain.points.last().unwrap()]);
+            mesh.straight_segments.push(segment);
+            mesh.round_edges.push(crate::repeat::circular_edge(&chain.points,
+                chain.edge_ids.iter().map(|&i| &properties.edges[i])));
             mesh.edge_names.push(name);
             mesh.edge_info.push(chain.info);
         }

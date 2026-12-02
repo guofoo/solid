@@ -2,6 +2,59 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.20 “Measure and mirror” (2026-12-02)
+
+- **Mirror on a face.** Select a flat face and press **Mirror**. Edit the part and the
+  mirror follows the named face. Enter Front, Top or Right in **Plane** to switch back to
+  a standard plane. The offset is measured along the picked face's outward normal.
+- **Circular Pattern on an axis.** Pick a cylindrical wall or a straight edge and press
+  **Circular Pattern**. The pattern follows the named axis. Enter X, Y or Z in **Axis**
+  to use a standard axis again.
+- **Start from the selection.** A Hole, Cut or existing feature repeat starts in feature
+  mode. Other selections start in whole-body mode. Use **Whole body** to switch modes
+  for a repeatable seed.
+- **Measure bores and edges.** Pick a cylindrical wall or circular rim for its diameter
+  and axis. A second pick measures from that axis to another axis, a face, an edge or a
+  point. Two straight edges give their shortest distance and, for non-parallel
+  edges, their angle. Point-to-edge measurements give the shortest distance to the
+  edge. Point and flat-face measurements keep their usual readouts.
+- **Mass.** Enter **Density (g/cm³)** in the body's properties. It starts at 1. The mass
+  appears under the volume in grams, or kilograms above 1,000 g. Density is saved with
+  the item. Only a document containing a density other than 1 uses file version 18.
+- A position heading names the selected item and, when it is nested, its parent frame.
+
+`demos/v0.20.sh` checks a moving mirror plane, six bores following a moved boss, 7 mm
+diameter, 15 and 20 mm offsets on a bracket wall, density and mass, and save and reopen.
+
+**Known problems**
+
+- Picked repeats require exact geometry with a unique name. If the reference is gone
+  or split, use a standard plane or axis, or recreate the feature with a different pick.
+  Files containing the new picked repeats require v0.20 or later.
+- The extra Measure geometry comes from the exact body. Triangle-only bodies retain
+  point and flat-face measurements, and diameter and axis are available for circular
+  rims and cylindrical walls.
+
+## v0.18: Exchange (2026-12-02)
+
+- Click **Export STEP** beside **Export STL** to save the visible exact bodies to a
+  millimetre STEP file. Cylinders, cones, spheres, tori and spline faces keep their
+  geometry. Each solid takes its tree item's name, position and rotation.
+- The same export runs without a window with `solid --export-step out.step part.solid`.
+  The result counts the closed solids written. A tree item with disconnected pieces
+  produces one named solid per piece.
+- Preparation and writing run on workers. The status and CLI name each approximate
+  or failed part left out and give its build reason. If no exact part remains, the
+  export stops and preserves any existing output.
+
+**Known problems**
+
+- The test reader checks the shells and independently measures the files. Opening
+  these files in SolidWorks, Fusion and FreeCAD remains to be checked.
+- The curved sweep and square-to-round loft in the handle-and-funnel sample are
+  approximate. Only its drafted extrusion exports. STEP import, colours and assembly
+  structure are outside this version.
+
 ## v0.17 “Outlines” (2026-12-02)
 
 A finished plate can have a different end without picking its fillet and hole again.

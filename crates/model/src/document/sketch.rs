@@ -398,6 +398,7 @@ impl Document {
             position,
             rotation,
             color: self.next_color(),
+            density: 1.,
             visible: true,
             pick_names: vec![], suppressed: false,
         })

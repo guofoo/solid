@@ -55,7 +55,7 @@ const COLLAPSED: f64 = 1e-7;
 /// The side of a face that bounds material, and whether its outward normal is Su x Sv
 /// (the material-side use runs against the surface when its orientation is `Same`).
 /// A face has two uses; a boolean can leave the material on either.
-fn material_use(b: &Body, f: FaceId) -> Result<(FaceuseId, bool), BrepError> {
+pub fn material_use(b: &Body, f: FaceId) -> Result<(FaceuseId, bool), BrepError> {
     let up = face::p2::upward_faceuse(b, f)?.ok_or_else(|| BrepError::Kernel("a face without a use".into()))?;
     let mate = b.faceuse(up)?.mate.ok_or_else(|| BrepError::Kernel("a face use without a mate".into()))?;
     let is_void = |fu: FaceuseId| -> Result<bool, BrepError> {

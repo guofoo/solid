@@ -152,9 +152,14 @@ impl Document {
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
         let version = if self.items().iter().any(|i|matches!(&i.kind,Kind::Sketch(s) if !s.part_curves.is_empty()) || self.hole_edge_distances(i.id).is_some()) { sketch::PART_REFERENCES_SINCE }
+            else if self.items().iter().any(|i| i.density != 1.) { 18 }
             else if open_section || self.items().iter().filter_map(Item::sketch).any(|s| s.needs_drawing_flags()) { OUTLINES_SINCE }
-            else if self.items().iter().any(|i|matches!(&i.kind, Kind::Sketch(s) if s.attachment.is_some())) { sketch::SUPPORT_SINCE }
-            else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })) { 15 }
+            else if self.items().iter().any(|i| matches!(&i.kind, Kind::Sketch(s) if s.attachment.is_some())) { sketch::SUPPORT_SINCE }
+            else if self.items().iter().any(|i| match i.kind {
+                Kind::Pattern { pattern, .. } => pattern.uses_pick(),
+                Kind::Mirror { .. } => !i.pick_names.is_empty(),
+                _ => false,
+            }) { 15 }
             else if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
             else if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }
             else if needs_twelve { 12 } else if suppressed_combine { 11 } else { 10 };
@@ -167,6 +172,9 @@ impl Document {
             out.push_str(if i == 0 { "\n    {\n" } else { ",\n    {\n" });
             let _ = writeln!(out, "      \"id\": {},", item.id);
             let _ = writeln!(out, "      \"name\": {},", quoted(&item.name));
+            if item.density != 1. {
+                let _ = writeln!(out, "      \"density\": {:?},", item.density);
+            }
             if !item.pick_names.is_empty() {
                 let _ = writeln!(out, "      \"pick_names\": [{}],", names::write(&item.pick_names));
             }
@@ -188,7 +196,7 @@ impl Document {
                 Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Shell { .. } | Kind::Hole { .. } => {
                     finish::write(&mut out, &item.kind)
                 }
-                Kind::Pattern { .. } | Kind::Mirror { .. } => patterns::write(&mut out, &item.kind),
+                Kind::Pattern { .. } | Kind::Mirror { .. } => patterns::write(&mut out, &item.kind, !item.pick_names.is_empty()),
                 Kind::Shape(shape) => {
                     let (_, tag, params) = shape.kind().describe();
                     let _ = write!(out, "      \"shape\": {{\"type\": {}", quoted(tag));
@@ -662,6 +670,12 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     let position = numbers(field("position")?).ok_or("has a \"position\" that is not three numbers")?;
     let rotation = numbers(field("rotation")?).ok_or("has a \"rotation\" that is not three numbers")?;
     let color = numbers(field("color")?).filter(|c| c.iter().all(|v| v.fract() == 0.0 && (0.0..=255.0).contains(v))).ok_or("has a \"color\" that is not three whole numbers from 0 to 255")?;
+    let density = match entry.get("density").filter(|_| version >= 18) {
+        Some(value) if !matches!(kind, Kind::Sketch(_)) => number(value)
+            .filter(|n| n.is_finite() && *n > 0.).ok_or("needs a positive finite density")?,
+        Some(_) => return Err("a sketch cannot have a density".into()),
+        None => 1.,
+    };
     let visible = field("visible")?.as_bool().ok_or("has a \"visible\" that is not true or false")?;
     let suppressed = if kind.is_modifier() || (version >= 11 && kind.repeatable()) {
         entry
@@ -677,6 +691,11 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         repaired = true;
         Vec::new()
     });
+    let named_reference = entry.get("mirror").and_then(|m| m.get("plane")).and_then(Value::as_str) == Some("face")
+        || matches!(kind, Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. }, .. });
+    if named_reference && pick_names.first().and_then(Option::as_ref).is_none() {
+        return Err("needs a valid name for its picked plane or axis".into());
+    }
     if let Kind::Sketch(sk)=&mut kind {
         if sk.attachment.is_some() && pick_names.is_empty() {
             sk.attachment=None;
@@ -690,7 +709,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     } else if repaired {
         open_notes.push(format!("{name} uses its stored point for a pick whose name could not be read"));
     }
-    Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), visible, suppressed })
+    Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), density, visible, suppressed })
 }
 
 fn read_combine(entry: &Value) -> Result<Kind, String> {

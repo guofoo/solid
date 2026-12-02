@@ -72,6 +72,8 @@ pub struct Item {
     pub rotation: [f64; 3],
     /// Red, green, blue.
     pub color: [u8; 3],
+    /// Grams per cubic centimetre.
+    pub density: f64,
     /// Whether a root is shown. Inputs always participate in their parent feature.
     pub visible: bool,
     /// A suppressed modifier passes through its placed input.
@@ -357,6 +359,7 @@ impl Document {
             position: [0.0; 3],
             rotation: [0.0; 3],
             color: self.item(*base)?.color,
+            density: self.item(*base)?.density,
             visible: true,
             pick_names: vec![], suppressed: false,
         };
@@ -577,6 +580,7 @@ impl Document {
             position: [if x.is_finite() { x } else { 0.0 }, half[1], 0.0],
             rotation: [0.0; 3],
             color: self.next_color(),
+            density: 1.,
             visible: true,
             pick_names: vec![], suppressed: false,
         };
@@ -806,6 +810,11 @@ impl Document {
     }
 
     /// Recolours an item. One undo step.
+    pub fn set_density(&mut self, id: ItemId, density: f64) -> bool {
+        density.is_finite() && density > 0. && self.item(id).is_some_and(Item::is_body)
+            && self.change(id, |item| item.density = density)
+    }
+
     pub fn set_color(&mut self, id: ItemId, color: [u8; 3]) {
         self.change(id, |item| item.color = color);
     }
