@@ -71,12 +71,12 @@ impl SolidViewportRef {
     }
 
     /// Report the worker failure once. The next request can start a new worker.
-    pub fn take_geometry_worker_failure(&self) -> bool {
-        let Some(mut inner) = self.borrow_mut() else { return false };
+    pub fn take_geometry_worker_failure(&self) -> Option<solid_worker::Exit> {
+        let mut inner = self.borrow_mut()?;
         let worker = &mut inner.state.section_worker;
-        if !worker.as_ref().is_some_and(SectionWorker::stopped) { return false; }
+        let reason = worker.as_ref()?.failure()?;
         *worker = None;
-        true
+        Some(reason)
     }
 
     /// Install prepared buffers together. The app checks the placement, picks and section before publication.

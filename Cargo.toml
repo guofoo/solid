@@ -6,7 +6,7 @@
 [workspace]
 resolver = "2"
 exclude = ["vendor/csg_brep", "vendor/csg_brep_model"]
-members = ["crates/engine", "crates/model", "crates/viewport", "app", "tools/remote"]
+members = ["crates/engine", "crates/model", "crates/viewport", "crates/worker", "app", "tools/remote"]
 
 [workspace.package]
 version = "0.1.0"
@@ -17,6 +17,7 @@ publish = false
 solid-engine = { path = "crates/engine" }
 solid-model = { path = "crates/model" }
 solid-viewport = { path = "crates/viewport" }
+solid-worker = { path = "crates/worker" }
 
 # Makepad, by path into the checkout beside this repository (branch `work`).
 makepad-widgets = { path = "../mp/makepad/widgets", default-features = false, features = ["data"] }

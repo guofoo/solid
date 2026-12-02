@@ -145,3 +145,41 @@ fn step_reply_commits_the_displayed_property_before_checking_the_revision() {
     std::fs::remove_file(path).unwrap();
     assert!(bytes.contains("Current part"), "STEP contains the previous body name");
 }
+
+#[test]
+fn a_panicking_encoder_releases_each_export_format_and_reports_a_reason() {
+    use super::{spawn_encoder, PendingExport};
+    use solid_engine::Engine;
+
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let recipe = app.s.doc.tagged_solid_of(stock).unwrap();
+    app.s.accept_body(stock, MeshEngine::new().build(&recipe));
+    for format in [super::Format::Stl, super::Format::Step] {
+        app.s.preparing_stl = Some(PendingExport {
+            format, revision: app.s.doc.revision(),
+            receive: spawn_encoder(format, || panic!("test: export job")).unwrap(),
+        });
+        if format == super::Format::Step {
+            // An edit can supersede ordinary replies. A dead encoder still owes a reason.
+            app.s.doc.set_position(stock, [2., 0., 0.]);
+        }
+        let limit = Instant::now() + Duration::from_secs(10);
+        while app.s.preparing_stl.is_some() {
+            assert!(Instant::now() < limit);
+            app.show_export_dialog_when_ready(&mut cx);
+            std::thread::yield_now();
+        }
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("The {} export worker panicked", format.label()));
+        assert!(app.s.asked.is_none());
+        app.s.prepare_export(format).unwrap();
+        loop {
+            assert!(Instant::now() < limit);
+            if let Some(ready) = app.s.prepared_stl() {
+                assert_eq!(ready.unwrap().bodies, 1);
+                break;
+            }
+            std::thread::yield_now();
+        }
+    }
+}

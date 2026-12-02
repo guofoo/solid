@@ -865,6 +865,7 @@ dependencies = [
  "solid-engine",
  "solid-model",
  "solid-viewport",
+ "solid-worker",
 ]
 
 [[package]]
@@ -881,6 +882,7 @@ dependencies = [
  "makepad-csg-math",
  "makepad-csg-mesh",
  "makepad-csg-primitives",
+ "solid-worker",
 ]
 
 [[package]]
@@ -903,7 +905,12 @@ name = "solid-viewport"
 version = "0.1.0"
 dependencies = [
  "makepad-widgets",
+ "solid-worker",
 ]
+
+[[package]]
+name = "solid-worker"
+version = "0.1.0"
 
 [[package]]
 name = "ttf-parser"
