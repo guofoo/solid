@@ -215,6 +215,34 @@ impl Drawing {
     }
 
     pub fn commit(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> String {
+        let snaps=self.completed.as_ref().map(|d|d.part_snaps.iter().filter(|(i,s)|d.placements.get(*i).is_some_and(|r|r.0==s.at && !r.1.free)).map(|r|r.1.clone()).collect::<Vec<_>>()).unwrap_or_default();
+        if snaps.is_empty(){return self.commit_outline(doc,id,effect)}
+        doc.edit_on_part(id,None,|candidate| {
+            let old=candidate.sketch_geometry(id).ok_or("Select a sketch.")?.points;
+            let rev=candidate.revision();
+            let msg=self.commit_outline(candidate,id,effect);
+            if candidate.revision()==rev {return Err(msg)}
+            let points=candidate.sketch_geometry(id).unwrap().points;
+            let mut tied=0;
+            for snap in &snaps {
+                if let Some((p,_))=points.iter().filter(|(i,_)|!old.iter().any(|(j,_)|i==j)).find(|(_,p)|distance(*p,snap.at)<1e-6) {
+                    snap.attach(candidate,id,*p)?;
+                    tied+=1;
+                }
+            }
+            Ok(if tied==0 {msg} else {format!("{msg}. Snapped to the part")})
+        }).unwrap_or_else(|e|e)
+    }
+
+    pub(crate) fn place_on_part(&mut self,snap:crate::part_sketch::Snap,reach:f64,placement:Placement)->Effect {
+        let i=self.placements.len();
+        self.part_snaps.retain(|(k,_)|*k<i);
+        let at=snap.at;
+        self.part_snaps.push((i,snap));
+        self.place(at,reach,placement)
+    }
+
+    fn commit_outline(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> String {
         let retained = self.completed.as_ref().is_some_and(|d| d.tool == SketchTool::Line) && matches!(effect, Effect::Path { .. });
         let before = crate::features::sketch(doc, id).map_or(0, |sk| sk.outlines.len());
         let message = self.commit_completed(doc,id,effect);

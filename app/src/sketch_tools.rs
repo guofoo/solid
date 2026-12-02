@@ -39,6 +39,7 @@ enum ArcStage {
 pub struct Drawing {
     pub tool: SketchTool,
     corners: Vec<P2>,
+    pub(super) part_snaps: Vec<(usize, crate::part_sketch::Snap)>,
     placements: Vec<(P2, Placement)>,
     // Retain the draft until the document accepts the edit.
     completed: Option<Box<Drawing>>,

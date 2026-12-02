@@ -286,7 +286,7 @@ impl State {
                 .filter(|(rev, id, _)| *rev == revision && *id == item.id) {
                 return text.clone();
             }
-            let profile = self.doc.profile_of(item.id).unwrap();
+            let profile = self.display_profile(item.id).unwrap();
             #[cfg(test)]
             SKETCH_AREA_BUILDS.with(|n| n.set(n.get() + 1));
             let mesh = solid_engine::sketch_mesh(&profile, s.plane);
@@ -544,6 +544,7 @@ impl State {
                         support.edges=mesh.sketch_edges.clone();
                         support.fill=mesh.sketch_face_fill.clone();
                         if mesh.sketch_error.is_none(){
+                            if support.pose!=mesh.sketch_geometry {self.sketch_readout.replace(None);}
                             support.pose=mesh.sketch_geometry.clone();
                             support.authored=self.doc.sketch_geometry(id);
                         }

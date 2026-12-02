@@ -142,7 +142,7 @@ impl State {
         let id = self.editor.as_ref().ok_or("Edit a sketch first")?.id;
         let constraint = features::sketch(&self.doc, id).and_then(|s| lookup(&s.constraints, label))
             .ok_or("That dimension or relation is no longer in the sketch")?;
-        let geometry = value(constraint).is_none().then(|| hit(&self.doc.sketch_geometry(id)?)).flatten();
+        let geometry = value(constraint).is_none().then(|| hit(&self.display_geometry(id)?)).flatten();
         Ok(self.select_sketch(Some(geometry.unwrap_or(Pick::Label(label))), shift))
     }
     pub fn pick_sketch_at(&mut self, p: P2, reach: f64, shift: bool) -> String {
@@ -377,7 +377,7 @@ impl State {
         }
     }
     pub fn sketch_panel(&self, id: ItemId) -> Panel {
-        let Some(g) = self.doc.sketch_geometry(id) else {
+        let Some(g) = self.display_geometry(id) else {
             return Panel::default();
         };
         let n = self.doc.sketch_state(id).unwrap().freedom;

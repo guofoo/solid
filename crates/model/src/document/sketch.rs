@@ -453,7 +453,7 @@ impl Document {
         let first = ids;
         let value = edit(&mut sketch, &mut ids)?;
         let mut next_outline = self.next_outline_id;
-        if self.sketch(id).unwrap().curves != sketch.curves || self.sketch(id).unwrap().outlines != sketch.outlines {
+        if self.sketch(id).unwrap().curves != sketch.curves || self.sketch(id).unwrap().outlines != sketch.outlines || self.sketch(id).unwrap().construction != sketch.construction {
             sketch.find_outlines(&mut next_outline)?;
         }
         let profile = sketch.solve(preference, first)?;

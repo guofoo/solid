@@ -84,6 +84,16 @@ pub struct ProjectedEdge {
     pub name: PickName,
     pub curve: Option<ProjectedCurve>,
     pub boundary: bool,
+    /// Projected display polyline. A non-analytic projection remains pickable for an explanation.
+    pub trace: std::sync::Arc<[P2]>,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct PartEdge {
+    pub name: PickName,
+    pub shape: SpatialCurve,
+    pub points: std::sync::Arc<[P3]>,
+    pub faces: [u32; 2],
 }
 
 #[derive(Clone, Debug)]
@@ -185,22 +195,194 @@ impl Mesh {
                 "Part references need an exact support body.",
             ));
         }
+        let (u, v, _) = frame.axes();
         Ok(self
             .part_edges
             .iter()
-            .map(|(name, curve)| ProjectedEdge {
-                boundary: face.faces.iter().any(|s| name.faces.contains(s)),
-                name: name.clone(),
-                curve: curve.project(frame),
+            .map(|e| ProjectedEdge {
+                boundary: face.faces.iter().any(|s| e.name.faces.contains(s)),
+                name: e.name.clone(),
+                trace: e
+                    .points
+                    .iter()
+                    .map(|p| {
+                        let d = sub(*p, frame.position);
+                        [dot(d, u), dot(d, v)]
+                    })
+                    .collect(),
+                curve: e.shape.project(frame),
             })
             .collect())
     }
 }
 
 impl Mesh {
-    pub(crate) fn project_face_fill(&self,face:&PickName,frame:SketchFrame)->Vec<[P2;3]>{
-        let (u,v,_)=frame.axes();
-        self.face_triangles().filter(|(i,_)|self.face_name(*i as usize).is_some_and(|f|f.faces==face.faces))
-            .map(|(_,tri)|tri.map(|p|{let d=sub(p,frame.position); [dot(d,u),dot(d,v)]})).collect()
+    pub(crate) fn project_face_fill(&self, face: &PickName, frame: SketchFrame) -> Vec<[P2; 3]> {
+        let (u, v, _) = frame.axes();
+        self.face_triangles()
+            .filter(|(i, _)| {
+                self.face_name(*i as usize)
+                    .is_some_and(|f| f.faces == face.faces)
+            })
+            .map(|(_, tri)| {
+                tri.map(|p| {
+                    let d = sub(p, frame.position);
+                    [dot(d, u), dot(d, v)]
+                })
+            })
+            .collect()
+    }
+}
+
+/// Directed line in millimetres, n·p = h, with unit left normal.
+#[derive(Clone, Copy)]
+pub(crate) struct PartLine {
+    n: P2,
+    h: f64,
+}
+impl PartLine {
+    fn through(a: P2, b: P2) -> Option<Self> {
+        let dx = b[0] - a[0];
+        let dy = b[1] - a[1];
+        let l = dx.hypot(dy);
+        if l < 1e-9 {
+            return None;
+        }
+        let n = [-dy / l, dx / l];
+        Some(Self {
+            n,
+            h: n[0] * a[0] + n[1] * a[1],
+        })
+    }
+    fn distance(self, p: P2) -> f64 {
+        self.n[0] * p[0] + self.n[1] * p[1] - self.h
+    }
+    fn offset(self, d: f64) -> Self {
+        Self {
+            h: self.h + d,
+            ..self
+        }
+    }
+    fn foot(self, p: P2) -> P2 {
+        let d = self.distance(p);
+        [p[0] - d * self.n[0], p[1] - d * self.n[1]]
+    }
+    fn meet(self, b: Self) -> Option<P2> {
+        let det = self.n[0] * b.n[1] - self.n[1] * b.n[0];
+        (det.abs() > 1e-8).then(|| {
+            [
+                (self.h * b.n[1] - self.n[1] * b.h) / det,
+                (self.n[0] * b.h - self.h * b.n[0]) / det,
+            ]
+        })
+    }
+}
+
+impl Mesh {
+    fn hole_frame(&self, face: usize) -> Result<SketchFrame, BuildError> {
+        let f = self
+            .face_info
+            .get(face)
+            .ok_or_else(|| BuildError::new("Pick the hole face again."))?;
+        let normal = f
+            .normal
+            .ok_or_else(|| BuildError::new("Two edge distances need a flat hole face."))?;
+        let (plane, position, rotation) = crate::sketch_placement_on_face(crate::FacePick {
+            point: f.middle,
+            normal,
+        });
+        Ok(SketchFrame {
+            plane,
+            position,
+            rotation,
+        })
+    }
+    fn boundary_line(
+        &self,
+        face: usize,
+        name: &PickName,
+        frame: SketchFrame,
+    ) -> Result<PartLine, BuildError> {
+        let mut lines = self.part_edges.iter().filter(|e| {
+            e.faces.contains(&(face as u32))
+                && e.name.faces == name.faces
+                && (name.ends.is_empty() || name.ends == e.name.ends)
+        });
+        let Some(e) = lines.next() else {
+            return Err(BuildError::new(format!(
+                "{} is missing from the hole face. Pick two edges again.",
+                name.description
+            )));
+        };
+        if lines.next().is_some() {
+            return Err(BuildError::new(format!(
+                "{} has split. Pick two edges again.",
+                name.description
+            )));
+        }
+        let Some(ProjectedCurve::Line { a, b }) = e.shape.project(frame) else {
+            return Err(BuildError::new("Pick two straight edges of the hole face."));
+        };
+        PartLine::through(a, b)
+            .ok_or_else(|| BuildError::new("Pick two straight edges of the hole face."))
+    }
+    pub(crate) fn hole_between_edges(
+        &self,
+        face: usize,
+        names: [&PickName; 2],
+    ) -> Result<crate::FacePick, BuildError> {
+        if !self.exact {
+            return Err(BuildError::new(
+                "Two edge distances need an exact support body.",
+            ));
+        }
+        let frame = self.hole_frame(face)?;
+        let [a, b] = names.map(|name| {
+            self.boundary_line(face, name, frame).and_then(|l| {
+                name.edge_distance()
+                    .map(|d| l.offset(d))
+                    .ok_or_else(|| BuildError::new("Pick two edges for the hole again."))
+            })
+        });
+        let p = a?
+            .meet(b?)
+            .ok_or_else(|| BuildError::new("Pick two straight edges that are not parallel."))?;
+        let (u, v, normal) = frame.axes();
+        let pick = crate::FacePick {
+            point: crate::sections::along(frame.position, u, v, p),
+            normal,
+        };
+        if !self
+            .hole_entry(pick)
+            .is_some_and(|(id, _)| id == face as u32)
+        {
+            return Err(BuildError::new(
+                "The hole centre must lie on its picked face",
+            ));
+        }
+        Ok(pick)
+    }
+    pub(crate) fn distances_to_edges(
+        &self,
+        face: usize,
+        names: &[PickName; 2],
+        entry: P3,
+    ) -> Result<[PickName; 2], BuildError> {
+        if !self.exact {
+            return Err(BuildError::new(
+                "Two edge distances need an exact support body.",
+            ));
+        }
+        let frame = self.hole_frame(face)?;
+        let (u, v, _) = frame.axes();
+        let delta = sub(entry, frame.position);
+        let point = [dot(delta, u), dot(delta, v)];
+        let mut result = names.clone();
+        for name in &mut result {
+            let d = self.boundary_line(face, name, frame)?.distance(point);
+            name.set_edge_distance(d);
+        }
+        self.hole_between_edges(face, [&result[0], &result[1]])?;
+        Ok(result)
     }
 }

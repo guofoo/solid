@@ -151,7 +151,7 @@ impl Document {
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
-        let version = if self.items().iter().any(|i|matches!(&i.kind,Kind::Sketch(s) if !s.part_curves.is_empty())) { sketch::PART_REFERENCES_SINCE }
+        let version = if self.items().iter().any(|i|matches!(&i.kind,Kind::Sketch(s) if !s.part_curves.is_empty()) || self.hole_edge_distances(i.id).is_some()) { sketch::PART_REFERENCES_SINCE }
             else if open_section || self.items().iter().filter_map(Item::sketch).any(|s| s.needs_drawing_flags()) { OUTLINES_SINCE }
             else if self.items().iter().any(|i|matches!(&i.kind, Kind::Sketch(s) if s.attachment.is_some())) { sketch::SUPPORT_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })) { 15 }

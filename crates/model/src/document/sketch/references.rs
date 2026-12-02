@@ -15,24 +15,27 @@ impl Sketch {
     pub(super) fn hold_part(&self, g: &mut SketchGeometry) {
         solid_engine::hold_external(g, &self.part_curves.iter().map(|r| r.0).collect::<Vec<_>>());
     }
-    fn part_point(&mut self, p: P2, ids: &mut SketchIds) -> Result<u32, String> {
-        if let Some(&(id, _)) = self
-            .points
-            .iter()
-            .find(|(_, q)| (p[0] - q[0]).hypot(p[1] - q[1]) < 1e-8)
-        {
+    fn part_point(&mut self, p: P2, drawing: bool, ids: &mut SketchIds) -> Result<u32, String> {
+        if let Some(&(id, _)) = self.points.iter().find(|(id, q)| {
+            (drawing || self.is_part_point(*id)) && (p[0] - q[0]).hypot(p[1] - q[1]) < 1e-8
+        }) {
             return Ok(id);
         }
         self.add_point(p, ids)
     }
-    fn part_curve(&mut self, edge: ProjectedCurve, ids: &mut SketchIds) -> Result<u32, String> {
+    fn part_curve(
+        &mut self,
+        edge: ProjectedCurve,
+        drawing: bool,
+        ids: &mut SketchIds,
+    ) -> Result<u32, String> {
         let curve = match edge {
             ProjectedCurve::Line { a, b } => Curve::Line {
-                a: self.part_point(a, ids)?,
-                b: self.part_point(b, ids)?,
+                a: self.part_point(a, drawing, ids)?,
+                b: self.part_point(b, drawing, ids)?,
             },
             ProjectedCurve::Circle { center, radius } => Curve::Circle {
-                center: self.part_point(center, ids)?,
+                center: self.part_point(center, drawing, ids)?,
                 radius,
             },
             ProjectedCurve::Arc {
@@ -41,9 +44,9 @@ impl Sketch {
                 end,
                 clockwise,
             } => Curve::Arc {
-                center: self.part_point(center, ids)?,
-                start: self.part_point(start, ids)?,
-                end: self.part_point(end, ids)?,
+                center: self.part_point(center, drawing, ids)?,
+                start: self.part_point(start, drawing, ids)?,
+                end: self.part_point(end, drawing, ids)?,
                 clockwise,
             },
         };
@@ -53,7 +56,10 @@ impl Sketch {
     }
 }
 impl Document {
-    pub(crate) fn part_recipe(&self, item: &Item) -> Result<Option<Box<ReferenceSketch>>, String> {
+    pub(crate) fn part_recipe(
+        &self,
+        item: &Item,
+    ) -> Result<Option<std::sync::Arc<ReferenceSketch>>, String> {
         let sk = item.sketch().unwrap();
         if sk.part_curves.is_empty() {
             return Ok(None);
@@ -87,7 +93,7 @@ impl Document {
                 Kind::Revolve { axis, .. } => axis,
                 _ => None,
             });
-        Ok(Some(Box::new(ReferenceSketch {
+        Ok(Some(std::sync::Arc::new(ReferenceSketch {
             geometry: sk.geometry(),
             curves,
             dimensions,
@@ -125,12 +131,16 @@ impl Document {
                         n.as_ref()
                             .is_some_and(|n| n.faces == edge.name.faces && n.ends == edge.name.ends)
                     }) {
-                        if !construction {s.construction.remove(&known[index]);}
+                        if !construction {
+                            s.construction.remove(&known[index]);
+                        }
                         result.push(known[index]);
                         continue;
                     }
-                    let curve = s.part_curve(geometry, ids)?;
-                    if construction {s.construction.insert(curve);}
+                    let curve = s.part_curve(geometry, !construction, ids)?;
+                    if construction {
+                        s.construction.insert(curve);
+                    }
                     known.push(curve);
                     names.push(Some(edge.name.clone()));
                     result.push(curve);

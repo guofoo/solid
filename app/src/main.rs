@@ -223,12 +223,12 @@ script_mod! {
                         sketch_fix := ToolbarButton{text: "Fix" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.fix.svg")}
                         sketch_dimension := ToolbarButton{text: "Dimension" draw_icon.svg: crate_resource("self:resources/icons/sketch.dimension.svg")}
                         sketch_fillet := ToolbarButton{text: "Sketch Fillet" draw_icon.svg: crate_resource("self:resources/icons/sketch.fillet.svg")}
-                    }
-                    part_sketch_bar := Toolbar{
-                        visible: false
+                        part_sketch_bar := View{
+                        visible: false width: Fit height: Fit flow: Right spacing: 3
                         convert := ToolbarButton{text: "Convert"}
                         replace_edge := ToolbarButton{text: "Replace Reference"}
                         release_edge := ToolbarButton{text: "Release Reference"}
+                    }
                     }
                     section_bar := Toolbar{
                         visible: false
@@ -2502,8 +2502,8 @@ impl MatchEvent for App {
                     let message = if let Some(label) = label {
                         self.s.pick_label_with(label as u32, additive, hit).unwrap_or_else(str::to_owned)
                     } else {
-                        let pick = self.s.editor.as_ref().and_then(|e| self.s.doc.sketch_geometry(e.id)).and_then(|g| hit(&g));
-                        self.s.select_sketch(pick, additive)
+                        let pick = self.s.editor.as_ref().and_then(|e| self.s.display_geometry(e.id)).and_then(|g| hit(&g));
+                        pick.is_none().then(||viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.pick_source_at(p,r,additive))).flatten().unwrap_or_else(|| self.s.select_sketch(pick, additive))
                     };
                     self.status(cx, &message);
                     self.document_changed(cx);
@@ -2525,11 +2525,20 @@ impl MatchEvent for App {
                                 .and_then(|sk| sk.points.get(i)).map(|(id, _)| *id),
                             _ => None,
                         };
-                        let effect = e.drawing.place(point, reach, sketch_tools::Placement { point: existing, free });
+                        let source=if free || existing.is_some() {None} else {
+                            self.s.part_sketches.get(&e.id).and_then(|s|s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point),reach))
+                        };
+                        let placement=sketch_tools::Placement {point:existing,free};
+                        let effect=if let Some(source)=source {e.drawing.place_on_part(source,reach,placement)} else {e.drawing.place(point,reach,placement)};
                         self.drawing_effect(cx, effect);
                     }
                 }
-                ViewportAction::SketchHover { point, .. } => self.hover_sketch(cx, point),
+                ViewportAction::SketchHover { point,snap,reach } => {
+                    let target=self.s.editor.as_ref().and_then(|e|self.s.part_sketches.get(&e.id))
+                        .filter(|_|snap!=solid_viewport::Snap::Free)
+                        .and_then(|s|s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point),reach));
+                    self.hover_sketch(cx,target.as_ref().map_or(point,|s|s.at));
+                },
                 ViewportAction::LabelClick { id, additive, plane_hit } => self.pick_label(cx, id, additive, plane_hit),
                 ViewportAction::SketchDragBegin { index } => { self.s.begin_point_drag(index); self.s.sync_build_drag(); }
                 ViewportAction::SketchDrag { point, .. } => {

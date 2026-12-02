@@ -47,6 +47,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     let pairs = n.removed_owners.iter().map(|(id,label)| format!("[{id},{}]",quoted(label))).collect::<Vec<_>>();
                     format!(r#","removed_owners":[{}]"#,pairs.join(","))
                 };
+                let distance=n.edge_distance().map(|v|format!(r#","edge_distance":{v:?}"#)).unwrap_or_default();
                 let anchor = n.anchor().map(|p|format!(r#","anchor":{p:?}"#)).unwrap_or_default();
                 let offset = n
                     .offset()
@@ -72,7 +73,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     .collect::<Vec<_>>()
                     .join(",");
                 format!(
-                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{offset}{anchor}{removed}}}"#,
+                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{offset}{anchor}{removed}{distance}}}"#,
                     n.faces.iter().map(surface).collect::<Vec<_>>().join(","),
                     quoted(&n.description)
                 )
@@ -135,6 +136,7 @@ pub(super) fn read(
         Kind::Sketch(sk) if version >= super::sketch::SUPPORT_SINCE && sk.attachment.is_some() => (1 + sk.part_curves.len(),1),
         Kind::Fillet { edges, .. } | Kind::Chamfer { edges, .. } => (edges.len(), 2),
         Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. } => (1, 2),
+        Kind::Hole{..} if list.len()==3 && version>=super::sketch::PART_REFERENCES_SINCE=>(3,1),
         Kind::Hole { .. } | Kind::Shell { open: Some(_), .. } => (1, 1),
         _ => return Err(bad()),
     };
@@ -144,7 +146,7 @@ pub(super) fn read(
     let names: Vec<_> = list
         .iter()
         .enumerate().map(|(i,v)| {
-            let arity=if i>0 && matches!(kind,Kind::Sketch(_)){2}else{arity};
+            let arity=if i>0 && matches!(kind,Kind::Sketch(_)|Kind::Hole{..}){2}else{arity};
             if let Value::Null = v {
                 return Ok(None);
             }
@@ -218,6 +220,10 @@ pub(super) fn read(
             if let Some(a) = v.get("anchor") {
                 if version < 14 || name.offset().is_some() { return Err(bad()); }
                 name.set_anchor(super::numbers(a).ok_or_else(bad)?);
+            }
+            if matches!(kind,Kind::Hole{..}) && i>0 {
+                let d=v.get("edge_distance").and_then(super::number).ok_or_else(bad)?;
+                name.set_edge_distance(d);
             }
             Ok(Some(name))
         })

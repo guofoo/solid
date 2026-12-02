@@ -1,4 +1,4 @@
-use super::{ProjectedCurve, ProjectedEdge};
+use super::{PartLine, ProjectedCurve, ProjectedEdge};
 use crate::{BuildError, Constraint, Curve, CurveId, PickName, Profile, SketchGeometry, P2};
 use std::collections::{HashMap, HashSet};
 
@@ -144,6 +144,36 @@ impl ReferenceSketch {
                 *p = *q;
             }
         }
+        // The sketch solver's distances are unsigned. Preserve the authored side even
+        // when a resized edge sweeps past the old centre. Fixed points keep their seed.
+        let find = |geom: &SketchGeometry, id| geom.points.iter().find(|r| r.0 == id).map(|r| r.1);
+        let mut drivers = Vec::new();
+        for &(id, c) in &self.geometry.constraints {
+            if let Constraint::DistanceToLine(p, l, length) = c {
+                if !self.curves.iter().any(|r| r.0 == l) {
+                    continue;
+                }
+                let line = |geom: &SketchGeometry| {
+                    let (a, b) = geom.curves.iter().find(|r| r.0 == l)?.1.ends()?;
+                    PartLine::through(find(geom, a)?, find(geom, b)?)
+                };
+                if let (Some(old), Some(new), Some(at)) =
+                    (line(&self.geometry), line(&g), find(&self.geometry, p))
+                {
+                    let distance = length.copysign(old.distance(at));
+                    drivers.push((p, id, new.offset(distance)));
+                }
+            }
+        }
+        for (p, at) in &mut g.points {
+            if pinned.contains_key(p) || g.constraints.iter().any(|r| r.1 == Constraint::Fix(*p)) {
+                continue;
+            }
+            let mut lines = drivers.iter().filter(|r| r.0 == *p).map(|r| r.2);
+            if let Some(a) = lines.next() {
+                *at = lines.find_map(|b| a.meet(b)).unwrap_or_else(|| a.foot(*at));
+            }
+        }
         hold_external(&mut g, &self.curves.iter().map(|r| r.0).collect::<Vec<_>>());
         let solved = g.inspect(None).map_err(|err| {
             let names = self
@@ -178,6 +208,18 @@ impl ReferenceSketch {
                 return Err(BuildError::new(
                     "The sketch solver could not hold its part reference.",
                 ));
+            }
+        }
+        for (p, id, line) in drivers {
+            if find(&g, p).is_none_or(|xy| line.distance(xy).abs() > 1e-5) {
+                let label = self
+                    .dimensions
+                    .iter()
+                    .find(|r| r.0 == id)
+                    .map_or("the distance", |r| r.1.as_str());
+                return Err(BuildError::new(format!(
+                    "The part references conflict with {label}."
+                )));
             }
         }
         g.constraints.truncate(self.geometry.constraints.len());

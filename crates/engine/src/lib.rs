@@ -203,7 +203,7 @@ pub struct Mesh {
     pub sketch_error: Option<BuildError>,
     pub sketch_edges: std::sync::Arc<Vec<ProjectedEdge>>,
     pub sketch_geometry: Option<std::sync::Arc<SketchGeometry>>,
-    pub(crate) part_edges: Vec<(PickName, part_reference::SpatialCurve)>,
+    pub(crate) part_edges: Vec<part_reference::PartEdge>,
     pub(crate) straight_edges: Vec<Option<P3>>,
     // Named members of a selectable tangent chain crossing several supporting faces.
     pub(crate) edge_members: Vec<(usize, PickName, Vec<P3>)>,

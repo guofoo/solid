@@ -166,7 +166,7 @@ impl Exact {
                 };
                 if let Some(name) = ends.name(&pair,&edge.points,closed,&named_faces) {
                     let curve=crate::part_reference::SpatialCurve::from_entity(edge,ends.reverse_endpoints(&edge.points));
-                    mesh.part_edges.push((name,curve));
+                    mesh.part_edges.push(crate::part_reference::PartEdge{name,shape:curve,points:edge.points.clone().into(),faces:pair[0].map(|f|ids[&f])});
                 }
             }
         }
