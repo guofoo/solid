@@ -19,7 +19,7 @@ mod tests;
 mod extrusion_tests;
 
 pub use document::{Axis, FinishPick, CombineMode, Document, DrawRelation, LooseCurve, SketchPoint, Item, ItemId, Kind, OutlineId, PatternKind, Sketch, SketchAttachment};
-pub use document::{DEFAULT_EXTRUSION_DEPTH, DraftCut, ExtrusionEnd, ExtrusionSettings, PreparedCut};
+pub use document::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, ExtrusionSettings, PreparedExtrusion};
 pub use document::{PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 pub use file::{FileVersion, PreparedSave, WriteMode};
 pub use shape::{Shape, ShapeKind};

@@ -1,27 +1,28 @@
 //! Common request and transaction for attaching extrusion tools to the displayed stock.
 use super::*;
-use solid_engine::{BuildError, Engine, Mesh};
+use solid_engine::{BuildError, Engine, Mesh, SketchFrame};
 use std::sync::Arc;
 
 pub const DEFAULT_EXTRUSION_DEPTH: f64 = 10.;
 
-/// Immutable document inputs for validating a cut off the UI thread.
-pub struct DraftCut {
+/// Immutable document inputs for validating a stocked extrusion off the UI thread.
+pub struct DraftExtrusion {
     revision: u64,
     document: Document,
     stock: ItemId,
     sketch: ItemId,
+    mode: CombineMode,
 }
 
 /// A validated edit and its preview. Only the revision that supplied its inputs can commit it.
-pub struct PreparedCut {
+pub struct PreparedExtrusion {
     revision: u64,
     document: Document,
     result: (ItemId, ItemId),
     mesh: Arc<Mesh>,
 }
 
-impl PreparedCut {
+impl PreparedExtrusion {
     pub fn mesh(&self) -> &Arc<Mesh> { &self.mesh }
 }
 
@@ -29,28 +30,40 @@ fn error(message: impl Into<String>) -> BuildError {
     BuildError { message: message.into() }
 }
 
-impl DraftCut {
-    pub fn build(self, engine: &mut dyn Engine, stop: &dyn Fn() -> bool) -> Result<PreparedCut, BuildError> {
-        let Self { revision, document, stock, sketch } = self;
-        let inward = document.sketch_stock(sketch).is_some_and(|(id, _)| id == stock);
+impl DraftExtrusion {
+    pub fn build(self, engine: &mut dyn Engine, stop: &dyn Fn() -> bool) -> Result<PreparedExtrusion, BuildError> {
+        let Self { revision, document, stock, sketch, mode } = self;
         let depth = DEFAULT_EXTRUSION_DEPTH;
-        let directions: &[f64] = if inward { &[-depth] } else { &[depth, -depth] };
+        let mut directions = vec![depth];
+        if mode == CombineMode::Cut {
+            if document.sketch_stock(sketch).is_some_and(|(id, _)| id == stock) {
+                directions[0] = -depth;
+            } else {
+                directions.push(-depth);
+                if document.cut_material_sides(stock, sketch, engine, stop) == Some([true, false]) {
+                    directions.swap(0, 1);
+                }
+            }
+        }
         let mut approximate = None;
         let mut failure = None;
         let mut built = false;
-        for &height in directions {
+        for height in directions {
             if stop() { return Err(error("Build cancelled.")); }
             let mut candidate = document.build_snapshot();
-            let result = candidate.extrude_on_body(CombineMode::Cut, stock, sketch, height).map_err(error)?;
-            let recipe = candidate.solid_of(result.0).ok_or_else(|| error("Invalid cut recipe"))?;
+            let result = candidate.extrude_on_body(mode, stock, sketch, height).map_err(error)?;
+            let recipe = candidate.tagged_solid_of(result.0).ok_or_else(|| error("Invalid extrusion recipe"))?;
             let mesh = match engine.build_cancellable(&recipe, stop) {
                 Ok(mesh) => mesh,
                 Err(err) => { failure = Some(err); continue; }
             };
+            if mode == CombineMode::Union {
+                return Ok(PreparedExtrusion { revision, document: candidate, result, mesh });
+            }
             let report = mesh.combination.ok_or_else(|| error("The engine could not verify how much material the cut removes"))?;
             built = true;
             if report.unchanged_tool.is_none() {
-                let cut = PreparedCut { revision, document: candidate, result, mesh };
+                let cut = PreparedExtrusion { revision, document: candidate, result, mesh };
                 if cut.mesh.exact { return Ok(cut); }
                 if approximate.is_none() { approximate = Some(cut); }
             }
@@ -64,6 +77,28 @@ impl DraftCut {
 }
 
 impl Document {
+    /// Prefer material meeting the sketch over material farther away along the sweep.
+    /// The selected direction still has to pass the actual Boolean's material check.
+    fn cut_material_sides(&self, stock: ItemId, sketch: ItemId, engine: &mut dyn Engine, stop: &dyn Fn() -> bool) -> Option<[bool; 2]> {
+        let profile = self.profile_of(sketch)?;
+        let frame = if let Some(frame) = self.base_plane_sketch_frame(sketch) {
+            frame
+        } else if self.sketch_has_support(sketch) {
+            engine.build_cancellable(&self.sketch_plane_query(sketch)?, stop).ok()?.sketch_frame?
+        } else {
+            let (position, rotation) = self.world_pose(sketch);
+            SketchFrame { plane: self.item(sketch)?.sketch()?.plane, position, rotation }
+        };
+        let (position, rotation) = self.world_pose(stock);
+        let matrix = solid_engine::placement_matrix(position, rotation);
+        let (u, v, n) = frame.axes();
+        let to_plane = [u, v, n].map(|axis| std::array::from_fn(|j| {
+            (0..3).map(|i| axis[i] * if j == 3 { matrix[i][j] - frame.position[i] } else { matrix[i][j] }).sum()
+        }));
+        let mesh = engine.build_cancellable(&self.solid_of(stock)?, stop).ok()?;
+        solid_engine::material_sides(&mesh, to_plane, &profile)
+    }
+
     /// Choose a stocked extrusion from an unused profile, an explicit body or its sketch support.
     /// A boss without either kind of stock is a separate extrusion.
     pub fn extrusion_inputs(&self, mode: CombineMode, selection: &[ItemId]) -> Result<Option<(ItemId, ItemId)>, String> {
@@ -99,21 +134,24 @@ impl Document {
         Ok(Some((profile, stock)))
     }
 
-    pub fn draft_cut(&self, stock: ItemId, sketch: ItemId) -> Result<DraftCut, String> {
+    pub fn draft_extrusion(&self, mode: CombineMode, stock: ItemId, sketch: ItemId) -> Result<DraftExtrusion, String> {
+        if !matches!(mode, CombineMode::Cut | CombineMode::Union) {
+            return Err("A stocked extrusion must be a Cut or a Union.".into());
+        }
         self.check_wrap(stock, sketch, true)?;
-        Ok(DraftCut { revision: self.revision(), document: self.build_snapshot(), stock, sketch })
+        Ok(DraftExtrusion { revision: self.revision(), document: self.build_snapshot(), stock, sketch, mode })
     }
 
     /// Commit the already validated edit as one undo step without reconstructing the recipe.
-    pub fn commit_cut(&mut self, cut: PreparedCut) -> Result<(ItemId, ItemId), String> {
-        if self.revision() != cut.revision {
-            return Err("Extrude Cut inputs changed before the result was ready".into());
+    pub fn commit_extrusion(&mut self, edit: PreparedExtrusion) -> Result<(ItemId, ItemId), String> {
+        if self.revision() != edit.revision {
+            return Err("Extrusion inputs changed before the result was ready".into());
         }
         self.record();
-        self.items = cut.document.items;
-        self.next_id = cut.document.next_id;
+        self.items = edit.document.items;
+        self.next_id = edit.document.next_id;
         self.changed();
-        Ok(cut.result)
+        Ok(edit.result)
     }
 }
 

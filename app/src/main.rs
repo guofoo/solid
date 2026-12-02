@@ -502,10 +502,10 @@ struct State {
     modifier_request: u64,
     pending_modifier: Option<finish::PendingModifier>,
     repair_view: Option<ItemId>,
-    cut_worker: Option<Worker>,
+    extrusion_worker: Option<Worker>,
     revolve_worker: Option<Worker>,
     pending_revolve: Option<(u64, ItemId)>,
-    pending_cut: Option<features::PendingCut>,
+    pending_extrusion: Option<features::PendingExtrusion>,
     pending_pattern: Option<patterns::Pending>,
     section_worker: Option<Worker>,
     section_request: u64,
@@ -698,7 +698,7 @@ impl State {
         if let Some(p) = &self.pending_modifier { return Some(format!("{:?}", p.tool())); }
         if let Some(p) = &self.pending_pattern { return Some(p.tool().label().into()); }
         if let Some(p) = &self.pending_sections { return Some(format!("{:?}", p.command)); }
-        if self.pending_cut.is_some() { return Some("Extrude Cut".into()); }
+        if let Some(pending) = &self.pending_extrusion { return Some(pending.name().into()); }
         self.pending_revolve.map(|_| "Revolve".into())
     }
 
@@ -809,10 +809,10 @@ impl Default for State {
             modifier_request: 0,
             pending_modifier: None,
             repair_view: None,
-            cut_worker: None,
+            extrusion_worker: None,
             revolve_worker: None,
             pending_revolve: None,
-            pending_cut: None,
+            pending_extrusion: None,
             pending_pattern: None,
             section_worker: None,
             section_request: 0,
@@ -1188,8 +1188,8 @@ impl App {
         if s.pending_revolve.is_some_and(|(rev, sk)| rev != s.doc.revision() || s.selection != [sk] || s.editor.is_some()) {
             s.pending_revolve = None;
         }
-        if s.pending_cut.as_ref().is_some_and(|pending| !pending.current(s)) {
-            s.pending_cut = None;
+        if s.pending_extrusion.as_ref().is_some_and(|pending| !pending.current(s)) {
+            s.pending_extrusion = None;
         }
         self.show_scene(cx);
         self.refresh_sketches(cx);
@@ -1317,12 +1317,15 @@ impl App {
                 }
             } else { self.stale_feature_reply(cx); }
         }
-        if let Some(reply) = self.s.cut_worker.as_ref().and_then(Worker::poll) {
-            let apply = self.s.pending_cut.as_ref().is_some_and(|pending| pending.revision == reply.revision && pending.current(&self.s));
-            if !apply { self.stale_feature_reply(cx); }
-            else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Cut))) {
-                self.apply_feature_reply(cx, reply, State::finish_cut);
-            }
+        if let Some(reply) = self.s.extrusion_worker.as_ref().and_then(Worker::poll) {
+            let feature = self.s.pending_extrusion.as_ref()
+                .filter(|pending| pending.revision == reply.revision && pending.current(&self.s))
+                .map(features::PendingExtrusion::feature);
+            if let Some(feature) = feature {
+                if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(feature))) {
+                    self.apply_feature_reply(cx, reply, State::finish_extrusion);
+                }
+            } else { self.stale_feature_reply(cx); }
         }
         if let Some(reply) = self.s.revolve_worker.as_ref().and_then(Worker::poll) {
             let apply = reply.bodies.first().is_some_and(|(sk, _)| self.s.pending_revolve == Some((reply.revision, *sk)))
@@ -2790,13 +2793,13 @@ impl AppMain for App {
                     for worker in [
                         s.modifier_worker.as_ref().filter(|_| s.pending_modifier.is_some() || s.pending_pattern.is_some()),
                         s.section_worker.as_ref().filter(|_| s.pending_sections.is_some()),
-                        s.cut_worker.as_ref().filter(|_| s.pending_cut.is_some()),
+                        s.extrusion_worker.as_ref().filter(|_| s.pending_extrusion.is_some()),
                         s.revolve_worker.as_ref().filter(|_| s.pending_revolve.is_some()),
                     ].into_iter().flatten() { worker.cancel(); }
                     s.pending_modifier = None;
                     s.pending_pattern = None;
                     s.pending_sections = None;
-                    s.pending_cut = None;
+                    s.pending_extrusion = None;
                     s.pending_revolve = None;
                     self.command(cx, Command::Pick(None, false));
                     self.status(cx, &format!("{name} cancelled"));
@@ -4429,7 +4432,7 @@ fn an_unapplied_cut_reports_its_reason_while_a_pattern_is_pending() {
     app.s.start_pattern(patterns::PatternTool::Mirror);
     assert!(app.s.pending_pattern.is_some());
     let reply = solid_engine::Built { revision: app.s.doc.revision(), bodies: Vec::new() };
-    app.apply_feature_reply(&mut cx, reply, State::finish_cut);
+    app.apply_feature_reply(&mut cx, reply, State::finish_extrusion);
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Command result could not be applied to the requested inputs");
 }
 

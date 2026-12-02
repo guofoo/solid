@@ -1266,11 +1266,11 @@ fn a_refused_extrude_cut_keeps_both_picks_and_the_document() {
     let body = s.doc.add(ShapeKind::Box);
     s.selection = vec![body, id];
     let revision = s.doc.revision();
-    s.pending_cut = Some(crate::features::PendingCut {
-        revision, profile: id, stock: body, prepared: std::sync::mpsc::sync_channel(1).1,
+    s.pending_extrusion = Some(crate::features::PendingExtrusion {
+        revision, profile: id, stock: body, mode: CombineMode::Cut, prepared: std::sync::mpsc::sync_channel(1).1,
     });
     let result = Err(solid_engine::BuildError { message: "Invalid cut".into() });
-    let message = s.finish_cut(solid_engine::Built { revision, bodies: vec![(0, result)] }).unwrap();
+    let message = s.finish_extrusion(solid_engine::Built { revision, bodies: vec![(0, result)] }).unwrap();
     assert!(message.contains("Invalid cut"));
     assert_eq!(s.selection, [body, id]);
     assert_eq!(s.doc.revision(), revision);
@@ -1313,7 +1313,7 @@ fn a_boss_selects_its_height_and_a_cut_names_the_extrusion_while_keeping_its_mea
         s.finish_sketch();
         let body = s.doc.add(ShapeKind::Box);
         s.selection = vec![body, sketch];
-        let status = if feature == Feature::Cut { s.build_cut_for_test() } else { s.make_feature(feature) };
+        let status = s.build_extrusion_for_test(feature);
         let selected = s.doc.item(s.selection[0]).unwrap();
         if feature == Feature::Cut {
             assert_eq!(status, format!("{name} is Blind at 10 mm. Change End or Depth on the right"));

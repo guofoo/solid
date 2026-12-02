@@ -7,7 +7,7 @@ mod finish;
 mod deletion;
 mod attachment;
 mod extrusions;
-pub use extrusions::{DEFAULT_EXTRUSION_DEPTH, DraftCut, ExtrusionEnd, ExtrusionSettings, PreparedCut};
+pub use extrusions::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, ExtrusionSettings, PreparedExtrusion};
 pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;

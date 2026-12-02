@@ -1,7 +1,7 @@
 //! Sketch editing sessions, feature commands and the world frame shared by drawing and input.
 use super::*;
 use solid_engine::{Job, Outline, Solid};
-use solid_model::{DEFAULT_EXTRUSION_DEPTH, Kind, OutlineId, PreparedCut, Sketch};
+use solid_model::{DEFAULT_EXTRUSION_DEPTH, Kind, OutlineId, PreparedExtrusion, Sketch};
 use std::sync::mpsc::{self, Receiver};
 use solid_viewport::{
     math::{IDENTITY, M34},
@@ -123,17 +123,26 @@ pub(super) fn cut_tool(doc: &Document, id: ItemId) -> bool {
         matches!(&p.kind, Kind::Combine { mode: CombineMode::Cut, inputs, .. } if inputs[1..].contains(&id)))
 }
 
-pub(super) struct PendingCut {
+pub(super) struct PendingExtrusion {
     pub revision: u64,
     pub profile: ItemId,
     pub stock: ItemId,
-    pub prepared: Receiver<PreparedCut>,
+    pub mode: CombineMode,
+    pub prepared: Receiver<PreparedExtrusion>,
 }
 
-impl PendingCut {
+impl PendingExtrusion {
+    pub fn feature(&self) -> Feature {
+        if self.mode == CombineMode::Cut { Feature::Cut } else { Feature::Extrude }
+    }
+
+    pub fn name(&self) -> &'static str {
+        if self.mode == CombineMode::Cut { "Extrude Cut" } else { "Extrude" }
+    }
+
     pub fn current(&self, state: &State) -> bool {
         self.revision == state.doc.revision() && state.editor.is_none()
-            && state.doc.extrusion_inputs(CombineMode::Cut, &state.selection)
+            && state.doc.extrusion_inputs(self.mode, &state.selection)
                 .is_ok_and(|inputs| inputs == Some((self.profile, self.stock)))
     }
 }
@@ -270,15 +279,17 @@ impl State {
     fn root_sketch(&self, id: ItemId) -> Option<&Sketch> {
         sketch(&self.doc, id).filter(|s| !s.outlines.is_empty() && self.doc.parent_of(id).is_none())
     }
-    fn start_cut(&mut self, profile: ItemId, stock: ItemId) -> String {
-        let draft = match self.doc.draft_cut(stock, profile) {
+    fn start_extrusion(&mut self, mode: CombineMode, profile: ItemId, stock: ItemId) -> String {
+        let draft = match self.doc.draft_extrusion(mode, stock, profile) {
             Ok(draft) => draft,
             Err(reason) => return reason,
         };
         let revision = self.doc.revision();
         let (send, prepared) = mpsc::sync_channel(1);
-        self.pending_cut = Some(PendingCut { revision, profile, stock, prepared });
-        self.cut_worker.get_or_insert_with(build_worker).submit_task(move |_, stop| {
+        let pending = PendingExtrusion { revision, profile, stock, mode, prepared };
+        let status = format!("Building {}", pending.name());
+        self.pending_extrusion = Some(pending);
+        self.extrusion_worker.get_or_insert_with(build_worker).submit_task(move |_, stop| {
             let answer = draft.build(&mut MeshEngine::new(), stop).map(|cut| {
                 let mesh = cut.mesh().clone();
                 let _ = send.send(cut);
@@ -286,21 +297,21 @@ impl State {
             });
             solid_engine::Built { revision, bodies: vec![(stock, answer)] }
         });
-        "Building Extrude Cut".into()
+        status
     }
 
-    pub(super) fn finish_cut(&mut self, reply: solid_engine::Built) -> Option<String> {
-        if self.pending_cut.as_ref()?.revision != reply.revision { return None; }
-        let pending = self.pending_cut.take()?;
+    pub(super) fn finish_extrusion(&mut self, reply: solid_engine::Built) -> Option<String> {
+        if self.pending_extrusion.as_ref()?.revision != reply.revision { return None; }
+        let pending = self.pending_extrusion.take()?;
         if !pending.current(self) { return None; }
         let (_, built) = reply.bodies.into_iter().next()?;
         let mesh = match built { Ok(mesh) => mesh, Err(error) => return Some(error.message) };
-        let cut = pending.prepared.try_recv().ok()?;
-        let (result, tool) = match self.doc.commit_cut(cut) {
+        let edit = pending.prepared.try_recv().ok()?;
+        let (result, tool) = match self.doc.commit_extrusion(edit) {
             Ok(ids) => ids,
             Err(reason) => return Some(reason),
         };
-        self.selection = vec![result];
+        self.selection = vec![if pending.mode == CombineMode::Union { tool } else { result }];
         self.accept_body(result, Ok(mesh));
         Some(self.extrusion_height_note(result, tool))
     }
@@ -316,19 +327,18 @@ impl State {
         format!("{result_name} made from {name}. Change Height on the right")
     }
 
-    fn combine_extrusion(&mut self, profile: ItemId, base: ItemId, mode: CombineMode, height: f64) -> Result<(ItemId,ItemId),String> {
-        let (result,tool)=self.doc.extrude_on_body(mode,base,profile,height)?;
-        self.selection = vec![if mode == CombineMode::Union { tool } else { result }];
-        Ok((result, tool))
+    #[cfg(test)]
+    pub(super) fn build_cut_for_test(&mut self) -> String {
+        self.build_extrusion_for_test(Feature::Cut)
     }
 
     #[cfg(test)]
-    pub(super) fn build_cut_for_test(&mut self) -> String {
-        let status = self.make_feature(Feature::Cut);
-        if self.pending_cut.is_none() { return status; }
+    pub(super) fn build_extrusion_for_test(&mut self, feature: Feature) -> String {
+        let status = self.make_feature(feature);
+        if self.pending_extrusion.is_none() { return status; }
         let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
         loop {
-            if let Some(reply) = self.cut_worker.as_ref().unwrap().poll() { return self.finish_cut(reply).unwrap(); }
+            if let Some(reply) = self.extrusion_worker.as_ref().unwrap().poll() { return self.finish_extrusion(reply).unwrap(); }
             assert!(std::time::Instant::now() < until);
             std::thread::sleep(std::time::Duration::from_millis(1));
         }
@@ -348,14 +358,7 @@ impl State {
         let mode = if feature == Feature::Cut { CombineMode::Cut } else { CombineMode::Union };
         match self.doc.extrusion_inputs(mode, &self.selection) {
             Err(reason) => return reason,
-            Ok(Some((profile, stock))) if mode == CombineMode::Cut => return self.start_cut(profile, stock),
-            Ok(Some((profile, stock))) => {
-                let (result, tool) = match self.combine_extrusion(profile, stock, mode, DEFAULT_EXTRUSION_DEPTH) {
-                    Ok(ids) => ids,
-                    Err(reason) => return reason,
-                };
-                return self.extrusion_height_note(result, tool);
-            }
+            Ok(Some((profile, stock))) => return self.start_extrusion(mode, profile, stock),
             Ok(None) => {}
         }
         let &[id] = self.selection.as_slice() else {
@@ -662,7 +665,7 @@ mod tests {
             let a = circle(&mut s, 5.);
             s.selection = if reversed { vec![a, body] } else { vec![body, a] };
             let before = s.doc.items().to_vec();
-            assert!(s.build_cut_for_test().contains("Extrude 1"));
+            assert_eq!(s.build_cut_for_test(), "Cut 1 is Blind at 10 mm. Change End or Depth on the right");
             let cut = s.selection[0];
             let inputs = s.doc.inputs_of(cut);
             assert_eq!(inputs[0].id, body);
@@ -886,7 +889,7 @@ fn the_notched_cut_over_a_stepped_plate_removes_the_same_material_after_reopenin
     state.selection = vec![sketch, base];
     let original = state.doc.to_json();
     let status = state.build_cut_for_test();
-    assert!(status.contains("Cut 1 made"), "{status}");
+    assert!(status.starts_with("Cut 1 is Blind at 10 mm."), "{status}");
     let cut = state.selection[0];
     assert!(matches!(state.doc.inputs_of(cut)[1].kind, Kind::Extrude { height: 10., .. }));
     let reopened = Document::from_json(&state.doc.to_json()).unwrap();
