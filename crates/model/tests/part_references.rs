@@ -326,3 +326,24 @@ fn a_hole_driven_by_two_edges_follows_them_inward_and_outward_and_roundtrips() {
         }
     }
 }
+
+#[test]
+fn a_joined_bracket_wall_exposes_both_the_top_and_the_end_for_dimensions() {
+    let mut d = Document::new();
+    let foot = d.add(ShapeKind::Box);
+    let wall = d.add(ShapeKind::Box);
+    for (id, size, pos) in [(foot,[80.,6.,30.],[0.,-27.,12.]),(wall,[80.,60.,6.],[0.;3])] {
+        d.set_shape(id,Shape::Box{width:size[0],height:size[1],depth:size[2]});
+        d.set_position(id,pos);
+    }
+    let base=d.combine(CombineMode::Union,&[foot,wall]).unwrap();
+    let mut engine=MeshEngine::new();
+    let mesh=engine.build(&d.tagged_solid_of(base).unwrap()).unwrap();
+    let i=mesh.face_at([20.,15.,3.],[0.,0.,1.]).unwrap() as usize;
+    let (name,grid,plane)=mesh.sketch_support(i).unwrap();
+    let frame=mesh.resolve_sketch_plane(&name,&grid,plane).unwrap();
+    let edges=mesh.project_edges(&name,frame).unwrap();
+    for (axis,value) in [(0,40.), (1,30.)] {
+        assert!(edges.iter().any(|e|e.boundary&&matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[axis]==value && b[axis]==value)), "{name:?} {frame:?}: {edges:#?}");
+    }
+}

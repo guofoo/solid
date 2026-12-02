@@ -306,18 +306,23 @@ impl State {
         if cmd==Command::Dimension && self.editor.as_ref().is_some_and(|e|!e.source_picks.is_empty()) {
             return self.dimension_to_source()
         }
-        let Some(e) = &mut self.editor else {
+        let Some(e) = &self.editor else {
             return "Edit a sketch first".into();
         };
         let id = e.id;
-        let g = self.doc.sketch_geometry(id).unwrap();
-        let result = cmd
-            .constraints(&g, &e.picked)
-            .and_then(|cs| self.doc.sketch_constrain_many(id, &cs));
+        let pose = self.display_pose(id);
+        let g = self.display_geometry(id).unwrap();
+        let result = cmd.constraints(&g, &e.picked).and_then(|cs| {
+            if let Some(pose) = pose {
+                self.doc.edit_on_part(id, Some(&pose), |d| d.sketch_constrain_many(id, &cs))
+            } else {
+                self.doc.sketch_constrain_many(id, &cs)
+            }
+        });
         let message = match result {
             Ok(ids) => {
                 if cmd == Command::Dimension {
-                    e.picked = vec![Pick::Label(ids[0])];
+                    self.editor.as_mut().unwrap().picked = vec![Pick::Label(ids[0])];
                 }
                 let solved = self.doc.sketch_state(id).unwrap();
                 let implied = ids.iter().filter(|k| solved.redundant.contains(k)).count();
@@ -499,10 +504,11 @@ pub enum Drag {
 
 impl State {
     pub fn begin_point_drag(&mut self, index: usize) {
-        let Some(e) = self.editor.as_mut().filter(|e| e.drawing.tool == SketchTool::Pick) else {
+        let Some(e) = self.editor.as_ref().filter(|e| e.drawing.tool == SketchTool::Pick) else {
             return;
         };
-        let g = self.doc.sketch_geometry(e.id).unwrap();
+        let g = self.display_geometry(e.id).unwrap();
+        let e = self.editor.as_mut().unwrap();
         // Real sketch points always form the prefix. Construction and face snaps follow.
         e.drag = Some(match g.points.get(index).copied() {
             Some((point, target)) => Drag::Point(PointDrag {
@@ -515,13 +521,18 @@ impl State {
         });
     }
     pub fn preview_point_drag(&mut self, target: P2) -> Option<String> {
+        let id = self.editor.as_ref()?.id;
+        let mut geometry = self.display_geometry(id)?;
+        let rows = geometry.constraints.len();
+        let sk = features::sketch(&self.doc, id)?;
+        solid_engine::hold_external(&mut geometry, &sk.part_curves.iter().map(|r| r.0).collect::<Vec<_>>());
         let e = self.editor.as_mut()?;
         let Some(Drag::Point(d)) = &mut e.drag else { return None };
-        let mut geometry = self.doc.sketch_geometry(e.id)?;
         d.target = target;
         let message = match geometry.inspect(Some((d.point, target))) {
             Ok(solved) => {
                 geometry.apply_solution(&solved);
+                geometry.constraints.truncate(rows);
                 let msg = if solved.free_points.contains(&d.point) {
                     point_position_note(d.point, point(&geometry, d.point), target)
                 } else {
@@ -542,11 +553,17 @@ impl State {
     pub fn end_point_drag(&mut self) -> Option<String> {
         let e = self.editor.as_mut()?;
         let Drag::Point(d) = e.drag.take()? else { return None };
-        let original = lookup(&features::sketch(&self.doc, e.id)?.points, d.point)?;
+        let id = e.id;
+        let g = self.display_geometry(id)?;
+        let original = lookup(&g.points, d.point)?;
         if original == d.target {
-            return Some(with_state(&self.doc, e.id, "Point unchanged".into()));
+            return Some(with_state(&self.doc, id, "Point unchanged".into()));
         }
-        Some(move_point(&mut self.doc, e.id, d.point, d.target))
+        Some(if self.display_pose(id).is_some() {
+            self.doc.edit_on_part(id, Some(&g), |doc| Ok(move_point(doc, id, d.point, d.target))).unwrap_or_else(|e| e)
+        } else {
+            move_point(&mut self.doc, id, d.point, d.target)
+        })
     }
 }
 

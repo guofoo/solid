@@ -282,10 +282,11 @@ impl Drawing {
                 }
             }
             let already_fixed: Vec<_> = plan.inferred.iter().filter_map(|r| match *r {
+                DrawRelation::Coincident(i, p) | DrawRelation::Shared(i, p) if sk.is_part_point(p) => Some(i),
                 DrawRelation::Shared(i, p) if sk.constraints.iter().any(|(_, c)| *c == solid_engine::Constraint::Fix(p)) => Some(i),
                 _ => None,
             }).collect();
-            plan.inferred.retain(|r| !matches!(r, DrawRelation::Fix(i) if already_fixed.contains(i)));
+            plan.inferred.retain(|r| !matches!(r, DrawRelation::Fix(i) if already_fixed.contains(i) || draft.part_snaps.iter().any(|(j, _)| j == i)));
         }
         let name = match &effect {
             Effect::Path { .. } => "Path",

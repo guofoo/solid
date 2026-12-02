@@ -47,24 +47,15 @@ impl ReferenceSketch {
         let mut g = self.geometry.clone();
         let mut pinned: HashMap<u32, P2> = HashMap::new();
         for (curve, first, name) in &self.curves {
-            let mut candidates = edges.iter().filter(|e| e.name.faces == name.faces);
-            let mut literal = candidates.clone().filter(|e| name.ends == e.name.ends);
-            let edge = match (literal.next(), literal.next()) {
-                (Some(e), None) => Some(e),
-                (None, None) if name.ends.is_empty() => {
-                    match (candidates.next(), candidates.next()) {
-                        (Some(e), None) => Some(e),
-                        _ => None,
-                    }
+            let mut matches = edges.iter().filter(|e| e.name.faces == name.faces &&
+                (name.ends.is_empty() || name.ends == e.name.ends));
+            let edge = match (matches.next(), matches.next()) {
+                (Some(edge), None) => edge,
+                (first, _) => {
+                    let why = if first.is_some() { "has split" } else { "is gone" };
+                    return Err(BuildError::new(format!("{} {why}. Pick its replacement or release the reference.", name.description)));
                 }
-                _ => None,
-            }
-            .ok_or_else(|| {
-                BuildError::new(format!(
-                    "{} is gone or has split. Pick its replacement or release the reference.",
-                    name.description
-                ))
-            })?;
+            };
             let (_, model) = g
                 .curves
                 .iter_mut()

@@ -18,7 +18,7 @@ def wait(read, predicate, label):
         if predicate(value):
             return value
         time.sleep(.08)
-    raise AssertionError(f'{label}: {str(value)[-2700:]}')
+    raise AssertionError(f'{label}: {value}')
 
 class Window:
     def rc(self, *args):
@@ -42,6 +42,8 @@ class Window:
         file = out/(name+'.png')
         self.rc('grab', 'out='+str(file))
         assert file.stat().st_size > 1000
+    def toggle(self,label):
+        self.rc('ui','act',f'q=role=check_box name="{label}"','toggle','wait=1')
     def volume(self, item, target):
         self.press(item)
         def matches(ui):
@@ -115,14 +117,14 @@ def sketch_on(w,face='Top'):
     w.press('Select'); w.press(face); w.key('KeyF')
     w.point(0,0,height=5)
     w.expect('Picked: 1 face'); w.press('Sketch on Face')
-    w.expect('button "Finish Sketch"'); w.press('Pick')
+    w.expect('button "Finish Sketch"'); w.expect('Pick a support edge or face'); w.press('Pick')
 
 plate=document('converted-boss',[box(1,'Plate',80,10,60)])
 size=(80,10,60)
 with opened(plate) as w:
     w.volume('Plate',48000); sketch_on(w)
     w.key('KeyF')
-    w.point(40,0,size=size,height=5)
+    w.frame('plate-before-convert'); w.point(40,0,size=size,height=5)
     w.expect('Shift-click a sketch item')
     w.point(0,-30,shift=True,size=size,height=5)
     w.expect('2 support edges selected')
@@ -146,4 +148,105 @@ with opened(plate) as w:
 with opened(plate) as w:
     w.volume('Union 1',want)
 print('ok  converted and drawn boss follows both plate edges and reopens',flush=True)
+
+def bracket(label):
+    base=box(1,'Foot',80,6,30);base['position']=[0,-27,12]
+    wall=box(2,'Wall',80,60,6)
+    return document(label,[base,wall,item(3,'Bracket',combine=dict(mode='union',inputs=[1,2]))])
+
+def stock(w,h):
+    # The 6-mm foot and wall overlap along the rear strip of the foot.
+    return 80*6*30+w*h*6-80*6*6
+
+for as_hole in [False,True]:
+    path=bracket('edge-hole' if as_hole else 'edge-dimensions')
+    result='Hole 1' if as_hole else 'Cut 1'
+    with opened(path) as w:
+        w.volume('Bracket',stock(80,60))
+        w.press('Select'); w.press('Front'); w.key('KeyF')
+        def wall(x,y,**opts): return w.point(x,-y,size=(80,60,30),height=-9,**opts)
+        wall(20,15); w.expect('Picked: 1 face')
+        if as_hole:
+            w.press('Hole'); w.expect('Created Hole 1')
+            w.field(1,7)
+            w.volume(result,stock(80,60)-6*math.pi*3.5**2)
+            w.press('From two edges'); w.expect('Pick the first straight edge')
+            w.press('Front'); w.key('KeyF')
+            wall(40,8); w.expect('Pick the second straight edge')
+            wall(6,30); w.expect('Hole placed by its distances from two edges')
+            w.expect('Edge 1'); w.expect('Edge 2')
+            w.field(3,20); w.field(4,15)
+        else:
+            w.press('Sketch on Face'); w.expect('button "Finish Sketch"')
+            w.key('KeyF')
+            w.press('Circle'); wall(20,15); w.field(0,3.5)
+            w.expect('1 closed outline'); w.press('Pick')
+            for x,y,v in [(40,6,20),(0,30,15)]:
+                w.expect('Pick a support edge or face'); wall(x,y); w.expect('Shift-click a sketch item')
+                wall(20,15,shift=True); w.press('Dimension')
+                w.expect('Added D'); w.field(2,v)
+            w.frame('bracket-dimensions')
+            w.finish(); w.press('Extrude Cut')
+            w.volume(result,stock(80,60)-6*math.pi*3.5**2)
+        w.press('Wall'); w.field(1,120); w.field(2,90)
+        target=stock(120,90)-6*math.pi*3.5**2
+        w.volume(result,target)
+        w.press('Front'); w.key('KeyF')
+        # At the new rim a part pick must be an edge. A point at the old rim is now on the wall.
+        def grown(x,y): return w.point(x,-y,size=(120,90,30),height=-9)
+        grown(43.5,30); w.expect('Picked: 1 edge')
+        grown(23.5,15); w.expect('Picked: 1 face')
+        w.frame('wall-'+('hole' if as_hole else 'cut'))
+        data=w.save()
+        if as_hole:
+            assert len(next(i['pick_names'] for i in data['items'] if 'hole' in i))==3
+            w.press(result);w.press('Use X and Y');w.expect('Hole placed by X and Y at its current centre')
+            w.press('Undo');w.expect('button "Use X and Y"')
+    with opened(path) as w: w.volume(result,target)
+    print('ok  7 mm wall bore at 20 and 15 after resizing, '+result,flush=True)
+
+def cylinder(i,name,r,h,cy=0):
+    result=item(i,name,shape=dict(type='cylinder',radius=r,height=h))
+    result['position'][1]=cy
+    return result
+
+flange=document('repair-bore',[cylinder(1,'Disc',50,10),cylinder(2,'Hub',25,20,15),
+    item(3,'Join',combine=dict(mode='union',inputs=[1,2]))])
+with opened(flange) as w:
+    w.volume('Join',math.pi*(25000+12500))
+    w.press('Top'); w.key('KeyF')
+    w.point(0,0,size=(100,30,100),height=15)
+    w.expect('Picked: 1 face'); w.press('Hole'); w.expect('Created Hole 1')
+    w.field(1,40)
+    w.volume('Hole 1',math.pi*(37500-12000))
+    w.press('Join'); w.press('Delete')
+    w.press('Hole 1 (failed)'); w.expect('is gone')
+    w.press('Top'); w.key('KeyF')
+    w.point(27,13,size=(100,10,100),height=5)
+    w.expect('Picked: 1 face'); w.press('Use Pick')
+    w.expect('Updated Hole 1'); w.expect('Kept the hole centre on the new face')
+    w.frame('repaired-bore')
+    w.volume('Hole 1',math.pi*21000)
+    data=w.save()
+    at=next(i['hole']['at']['point'] for i in data['items'] if 'hole' in i)
+    assert all(abs(a-b)<1e-5 for a,b in zip(at,[0,5,0])),at
+print('ok  repair onto the disc after deleting the hub keeps the axial bore and reports it',flush=True)
+
+annulus=document('move-across-void',[cylinder(1,'Outer',10,10),cylinder(2,'Centre bore',3,20),
+    item(3,'Annulus',combine=dict(mode='cut',inputs=[1,2])),
+    item(4,'Hole 1',suppressed=False,hole=dict(source=3,diameter=1,depth=None,
+        at=dict(point=[-8,5,0],normal=[0,1,0])))],4)
+with opened(annulus) as w:
+    ring_volume=math.pi*(100-9-.25)*10
+    w.volume('Hole 1',ring_volume)
+    w.expect('button "Centre"')
+    w.field(3,0); w.expect('Edit the other coordinate');w.frame('hole-coordinate-draft')
+    w.field(4,8); w.volume('Hole 1',ring_volume)
+    for vals,action in [((0,8),'Undo'),((-8,0),'Redo')]:
+        fields=re.findall(r'text_field ="([^"]*)"',w.ui())
+        assert [float(x) for x in fields[3:5]]==list(vals),fields
+        w.press(action);w.volume('Hole 1',ring_volume);w.expect('button "Centre"')
+    data=w.save()
+    assert next(i['hole']['at']['point'] for i in data['items'] if 'hole' in i)==[0,5,-8]
+print('ok  both hole coordinates change across the void in one undo step',flush=True)
 PY

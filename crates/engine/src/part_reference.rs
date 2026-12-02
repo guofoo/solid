@@ -279,6 +279,20 @@ impl PartLine {
 }
 
 impl Mesh {
+    /// Resolve the selected display edge to its bounded analytic member on the given hole face.
+    pub(crate) fn hole_edge_at(&self, face: u32, edge: usize, point: P3) -> Option<PickName> {
+        let hit = self.point_on_edge(edge, point)?;
+        let d = sub(hit, point);
+        if !self.within_rebind_tolerance(dot(d,d)) { return None }
+        self.part_edges.iter().filter(|e| e.faces.contains(&face)).flat_map(|e| {
+            e.points.windows(2).map(move |p| {
+                let d = sub(makepad_csg_brep_model::query::on_segment(hit, p[0], p[1]), hit);
+                (dot(d,d), &e.name)
+            })
+        }).min_by(|a,b| a.0.total_cmp(&b.0))
+          .filter(|(d,_)| self.within_rebind_tolerance(*d)).map(|(_,n)| n.clone())
+    }
+
     fn hole_frame(&self, face: usize) -> Result<SketchFrame, BuildError> {
         let f = self
             .face_info

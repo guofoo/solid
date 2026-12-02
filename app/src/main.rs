@@ -230,6 +230,7 @@ script_mod! {
                         convert := ToolbarButton{text: "Convert"}
                         replace_edge := ToolbarButton{text: "Replace Reference"}
                         release_edge := ToolbarButton{text: "Release Reference"}
+                        part_ready := Label{text: ""}
                     }
                     }
                     section_bar := Toolbar{
@@ -1026,6 +1027,17 @@ impl FieldExit {
         !matches!(self, Self::Blur(_))
     }
 
+    fn finish_displayed(self, state: &mut State, id: ItemId, field: Field, shown: &str) -> Option<String> {
+        if matches!(&self, Self::Blur(text) if text == shown) { return None; }
+        if matches!(field, Field::Outline(..) | Field::Point(..) | Field::Dimension(_)) {
+            if let Some(pose) = state.display_pose(id) {
+                return state.doc.edit_on_part(id, Some(&pose), |d| Ok(self.finish(d, id, field, shown)))
+                    .unwrap_or_else(Some);
+            }
+        }
+        self.finish_on_face(&mut state.doc, id, field, shown, state.shown_hole_face.as_ref(), &mut state.hole_draft)
+    }
+
     fn finish_on_face(self, doc: &mut Document, id: ItemId, field: Field, shown: &str, face: Option<&finish::HoleFace>, draft: &mut Option<(ItemId, u64, [f64; 2])>) -> Option<String> {
         if matches!(self, Self::Escape) { *draft = None; }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
@@ -1228,9 +1240,9 @@ impl App {
     fn commit_reply_field(&mut self, cx: &mut Cx) -> Option<bool> {
         let id = self.s.props_item?;
         let revision = self.s.doc.revision();
-        for &(key, field, ref shown) in &self.s.shown_fields {
+        for (key, field, ref shown) in self.s.shown_fields.clone() {
             let text = self.ui.text_input(cx, &[key]).text();
-            if let Some(message) = FieldExit::Blur(text).finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref(), &mut self.s.hole_draft) {
+            if let Some(message) = FieldExit::Blur(text).finish_displayed(&mut self.s, id, field, shown) {
                 let changed = revision != self.s.doc.revision();
                 if changed { self.document_changed(cx); } else { self.status(cx, &message); }
                 return Some(changed);
@@ -1415,6 +1427,7 @@ impl App {
                 changed = true;
             }
         }
+        self.announce_edge_input(cx);
         self.take_face_sketch(cx);
         if let Some((revision, answer)) = self.pending_sketch_hint.as_ref().and_then(|(rev, rx)| Some((*rev, rx.try_recv().ok()?))) {
             self.pending_sketch_hint = None;
@@ -1455,6 +1468,7 @@ impl App {
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
             self.refresh_measure(cx);
             self.refresh_pick_labels(cx);
+            self.refresh_part_ready(cx);
             if self.ui.label(cx, ids!(status)).text() == parts::UPDATING_PICK
                 && self.s.picks.iter().all(|p| self.s.bodies.get(&p.body).is_some_and(|b| b.current)) {
                 self.status(cx, &self.s.selection_status());
@@ -1507,6 +1521,19 @@ impl App {
         );
     }
 
+    fn refresh_part_ready(&self, cx: &mut Cx) {
+        if let Some(editor) = &self.s.editor {
+            let help = if self.s.part_sketches.get(&editor.id).is_some_and(|p| !p.edges.is_empty()) {
+                "Pick a support edge or face"
+            } else if self.s.nested_builds.pending.contains(&editor.id) {
+                "Checking support edges"
+            } else {
+                "Part references need an exact support body"
+            };
+            self.ui.label(cx, ids!(part_ready)).set_text(cx, help);
+        }
+    }
+
     fn refresh_panels(&mut self, cx: &mut Cx) {
         let s = &self.s;
         let sketching = s.editor.is_some();
@@ -1516,6 +1543,7 @@ impl App {
         self.ui.view(cx, ids!(sketch_bar)).set_visible(cx, sketching);
         self.ui.view(cx, ids!(relation_bar)).set_visible(cx, sketching);
         self.ui.view(cx,ids!(part_sketch_bar)).set_visible(cx, s.editor.as_ref().is_some_and(|e|e.on_picked_face || s.doc.sketch_attachment(e.id).is_some()));
+        self.refresh_part_ready(cx);
         // The object list.
         self.ui.object_list(cx, ids!(object_list)).set_rows(cx, s.tree_rows());
 
@@ -2065,7 +2093,7 @@ impl App {
         };
         let mut message = None;
         let mut ended = false;
-        for &(key, field, ref shown) in &self.s.shown_fields {
+        for (key, field, ref shown) in self.s.shown_fields.clone() {
             let input = self.ui.text_input(cx, &[key]);
             let exit = if let Some(actions) = actions {
                 if input.escaped(actions) {
@@ -2088,7 +2116,7 @@ impl App {
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
-            if let Some(status) = exit.finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref(), &mut self.s.hole_draft) {
+            if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {
                 message = Some(status);
             }
         }

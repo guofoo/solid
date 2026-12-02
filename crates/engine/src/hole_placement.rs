@@ -175,6 +175,10 @@ impl HolePlacement {
 }
 
 impl HolePlacement {
+    pub fn edge_at(&self, index: usize, point: P3) -> Option<PickName> {
+        self.mesh.hole_edge_at(self.face, index, point)
+    }
+
     pub fn from_edges(&self,edges:&[PickName;2])->Result<(FacePick, Vec<Option<PickName>>),BuildError>{
         let names=self.mesh.distances_to_edges(self.face as usize,edges,local(self.matrix,self.entry.point))?;
         self.edge_placement(names)

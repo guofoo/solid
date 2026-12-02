@@ -6,6 +6,7 @@ pub(crate) struct EdgeHole {
     pub id: ItemId,
     pub revision: u64,
     pub first: Option<PickedPart>,
+    ready: bool,
 }
 type Placement = (FacePick, Vec<Option<PickName>>);
 pub(crate) struct EdgeReply {
@@ -41,13 +42,28 @@ impl App {
                 id,
                 revision: self.s.doc.revision(),
                 first: None,
+                ready: false,
             });
             self.s.picks.clear();
             self.s.tool = Tool::Select;
-            "Pick the first straight edge of the hole face".into()
+            "Checking the hole’s input edges".into()
         };
         self.status(cx, &message);
         self.document_changed(cx);
+    }
+
+    pub(crate) fn announce_edge_input(&mut self, cx: &mut Cx) {
+        let Some(mode) = self.s.edge_hole.as_mut().filter(|p| !p.ready) else { return };
+        let Some(source) = self.s.doc.inputs_of(mode.id).first().map(|i| i.id) else { return };
+        let Some(body) = self.s.bodies.get(&source).filter(|b| b.current) else { return };
+        if body.mesh.exact {
+            mode.ready = true;
+            self.status(cx, "Pick the first straight edge of the hole face");
+        } else if !self.s.root_builds.pending.contains(&source) {
+            self.s.edge_hole = None;
+            self.status(cx, "Two edge distances need an exact support body");
+            self.document_changed(cx);
+        }
     }
 
     pub(crate) fn pick_edge_hole(&mut self, cx: &mut Cx, hit: PickedPart) {
@@ -97,15 +113,14 @@ impl App {
             .solid_viewport(cx, ids!(viewport))
             .prepare_replacement(move || {
                 let solve = || {
+                    let grid = solid_engine::HolePlacement::new(&mesh, matrix, at, face.as_ref())
+                        .ok_or("The hole face is gone. Use Pick to repair it first.")?;
                     let edge = |p: PickedPart| match p.part {
-                        Part::Edge(i) => mesh
-                            .edge_name_at(i as usize, p.point)
+                        Part::Edge(i) => grid.edge_at(i as usize, p.point)
                             .ok_or("Pick a named straight edge of the input face."),
                         _ => Err("Pick a straight edge of the input face."),
                     };
                     let names = [edge(first)?, edge(hit)?];
-                    let grid = solid_engine::HolePlacement::new(&mesh, matrix, at, face.as_ref())
-                        .ok_or("The hole face is gone. Use Pick to repair it first.")?;
                     grid.from_edges(&names).map_err(|e| e.message)
                 };
                 if send.send(solve()).is_ok() {

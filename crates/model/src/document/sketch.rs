@@ -507,6 +507,10 @@ impl Document {
     }
     /// Retype a loop. Ok(false) means the constraints kept the current geometry.
     pub fn try_sketch_set(&mut self, sketch: ItemId, id: OutlineId, outline: Outline) -> Result<bool, String> {
+        if self.sketch(sketch).is_some_and(|s| s.outlines.iter().find(|r| r.0 == id)
+            .is_some_and(|r| r.1.iter().any(|&c| s.is_part_curve(c)))) {
+            return Err("This outline follows the part. Release the reference before changing its size.".into());
+        }
         outline.check_input_coordinates(self.sketch_outline(sketch, id).as_ref())?;
         self.edit_sketch(sketch, None, |s, ids| s.set_outline(id, &outline, ids)).map(|(_, changed)| changed)
     }
