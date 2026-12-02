@@ -237,7 +237,7 @@ fn checked_outline_edits_return_the_problem_without_consuming_ids_or_history() {
     let rev = d.revision();
     let snapshot = d.to_json();
     assert!(d.try_sketch_set(s, o, rect(-2., 2.)).unwrap_err().contains("width"));
-    assert!(d.try_sketch_add(s, Outline::Circle { center: [0., 0.], radius: 0. }).unwrap_err().contains("radius"));
+    assert!(d.try_sketch_add(s, Outline::Circle { center: [0., 0.], radius: 0. }).unwrap_err().contains("The circle is too small to draw"));
     assert!(d.try_sketch_remove(s, o + 1).unwrap_err().contains("outline"));
     assert_eq!(d.revision(), rev);
     assert_eq!(d.to_json(), snapshot);

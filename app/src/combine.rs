@@ -124,10 +124,10 @@ impl State {
         while let Some((item, depth)) = pending.pop() {
             rows.push(ObjectRow {
                 id: item.id,
-                name: if self.failures.contains_key(&item.id) {
-                    format!("{} (failed)", item.name)
-                } else if item.suppressed {
+                name: if item.suppressed {
                     format!("{} (suppressed)", item.name)
+                } else if self.failures.contains_key(&item.id) {
+                    format!("{} (failed)", item.name)
                 } else {
                     item.name.clone()
                 },

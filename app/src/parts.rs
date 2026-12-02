@@ -109,7 +109,7 @@ impl State {
             return Err("Wait for the body to rebuild before picking a part");
         };
         let Some(item) = self.doc.item(id).filter(|i| (i.visible && self.doc.parent_of(i.id).is_none()) || self.repair_view == Some(i.id)) else {
-            return Err("Pick a visible body that is not part of another");
+            return Err("Pick a visible part of its own");
         };
         Ok((item, &body.mesh))
     }

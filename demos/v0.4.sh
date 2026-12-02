@@ -686,7 +686,7 @@ press "Hole 1"
 expect_field 1 diameter 6
 expect_field 2 depth through
 press "Extrude 2"
-expect_field 1 height -4
+expect_field 1 depth 4
 press "Sketch 2"
 expect "Sketch 2" "1 closed outline, area 200 mm2" outlines
 press Select

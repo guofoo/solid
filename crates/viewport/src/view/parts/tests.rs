@@ -436,3 +436,27 @@ fn changing_tools_ends_a_held_move_arrow_press() {
 
 #[path = "section_tests.rs"]
 mod section_tests;
+
+#[test]
+fn consuming_a_picked_face_or_edge_clears_its_highlight_until_the_pointer_moves() {
+    let mut cx = Cx::new(Box::new(|_, _| {}));
+    let mut view = cx.with_vm(|vm| {
+        makepad_widgets::script_mod(vm);
+        crate::script_mod(vm);
+        let value = script_eval!(vm, { use mod.widgets.* SolidViewport{} });
+        SolidViewport::script_from_value(vm,value)
+    });
+    for p in [[0.,0.,10.],[10.,0.,10.]] {
+        view.state = scene();
+        view.state.part_picking = true;
+        let at = window(&view.state,p);
+        view.state.update_hover(at);
+        let hit = view.state.hover_part.unwrap();
+        view.set_picked_parts(&mut cx,vec![hit]);
+        view.set_picked_parts(&mut cx,vec![]);
+        assert!(view.state.overlay_requests().is_empty(),"consumed {hit:?} is still highlighted");
+        assert!(view.state.hover_pointer.is_none());
+        view.state.update_hover(at);
+        assert_eq!(view.state.hover_part,Some(hit));
+    }
+}

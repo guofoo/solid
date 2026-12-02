@@ -256,6 +256,14 @@ impl SolidViewport {
     /// Replaces the app-owned picked parts, retained across tool and scene changes.
     pub fn set_picked_parts(&mut self, cx: &mut Cx, parts: Vec<(u64, Part)>) {
         if self.state.picked_parts != parts {
+            // A consumed pick may also be the last pointer hit. A rebuild under
+            // that stationary position must not light it again on the result.
+            if !self.state.picked_parts.is_empty() && parts.is_empty()
+                && self.state.hover_part.is_none_or(|p| self.state.picked_parts.contains(&p)) {
+                self.state.hover_pointer = None;
+                self.state.hover_hit = None;
+                self.state.hover_part = None;
+            }
             self.state.picked_parts = parts;
             self.state.overlays_dirty = true;
             self.area.redraw(cx);

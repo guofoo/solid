@@ -173,7 +173,7 @@ impl Outline {
             }
             Self::Circle { center, radius } => {
                 if *radius <= 0. {
-                    return Err(BuildError::new("Circle radius must be positive"));
+                    return Err(BuildError::new("The circle is too small to draw"));
                 }
                 Ok(cad::Shape::Circle { center: *center, r: *radius })
             }

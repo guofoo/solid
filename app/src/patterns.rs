@@ -168,15 +168,23 @@ impl State {
                     let recipe = self.doc.tagged_solid_of(*source).unwrap();
                     let (at,diameter,rotation) = (*at,*diameter,hole.rotation);
                     let name = hole.pick_names.first().cloned().flatten();
+                    let cached = self.hole_inputs.get(source)
+                        .filter(|m| name.is_none() || m.named_root == Some(*source)).cloned();
                     let layout = Arc::new(std::sync::OnceLock::new());
                     pending.layout = Some(layout.clone());
                     worker.submit_task(move |engine,stop| {
                         let (id,seed) = job.bodies.into_iter().next().unwrap();
-                        let result = engine.build_cancellable(&recipe,stop).and_then(|input| {
+                        let result = engine.build_cancellable(&seed,stop).and_then(|seed_mesh| {
+                            use solid_engine::Engine;
+                            let input = match cached.or_else(|| seed_mesh.captured_hole_input(|| Some(recipe.clone())).cloned()) {
+                                Some(input) => input,
+                                None if name.is_some() => solid_engine::MeshEngine::new().build_cancellable(&recipe,stop)?,
+                                None => engine.build_cancellable(&recipe,stop)?,
+                            };
                             let choice = solid_engine::HolePlacement::new(&input,matrix,at,name.as_ref())
                                 .and_then(|face| face.linear_row(rotation,diameter,LINEAR_COUNT));
                             let _ = layout.set(choice);
-                            engine.build_cancellable(&seed,stop)
+                            Ok(seed_mesh)
                         });
                         Built { revision: job.revision, bodies: vec![(id,result)] }
                     });
@@ -203,7 +211,7 @@ impl State {
     fn pattern_job(&mut self, tool: PatternTool) -> Result<Job, String> {
         self.pending_pattern = None;
         self.pending_modifier = None;
-        let need = || format!("For {}, select a body that is not part of another", tool.label());
+        let need = || format!("For {}, select a part of its own", tool.label());
         let [body] = self.selection[..] else { return Err(need()) };
         let item = self
             .doc

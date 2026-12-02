@@ -351,9 +351,9 @@ impl State {
         }
         if feature == Feature::Cut || (feature == Feature::Extrude && self.selection.len() == 2) {
             let needs = if feature == Feature::Cut {
-                "For Extrude Cut, select an unused sketch with a closed outline and a body that is not part of another"
+                "For Extrude Cut, select an unused sketch with a closed outline and a part of its own"
             } else {
-                "For Extrude, select an unused sketch with a closed outline and a body that is not part of another"
+                "For Extrude, select an unused sketch with a closed outline and a part of its own"
             };
             let &[a, b] = self.selection.as_slice() else {
                 return needs.into();

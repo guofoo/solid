@@ -1370,8 +1370,8 @@ fn the_section_commands_explain_shift_click_and_an_implied_relation_says_so() {
 fn extrude_and_body_tools_explain_the_required_selection_in_plain_words() {
     let mut s = State::default();
     assert_eq!(s.make_feature(Feature::Extrude), "Select an unused sketch with a closed outline");
-    assert_eq!(s.make_feature(Feature::Cut), "For Extrude Cut, select an unused sketch with a closed outline and a body that is not part of another");
-    assert_eq!(s.start_pattern(crate::patterns::PatternTool::Linear), "For Linear Pattern, select a body that is not part of another");
+    assert_eq!(s.make_feature(Feature::Cut), "For Extrude Cut, select an unused sketch with a closed outline and a part of its own");
+    assert_eq!(s.start_pattern(crate::patterns::PatternTool::Linear), "For Linear Pattern, select a part of its own");
 }
 
 #[test]
