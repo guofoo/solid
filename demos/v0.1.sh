@@ -252,14 +252,14 @@ step "1 the app starts with an empty document"
 
 STEP="1 add a box"
 press Box
-expect "the object list" "Box 1" list_names
+expect "the object list" "Part 1, Box 1" list_names
 expect "the title" "demo.solid * - Solid" title
 expect_field 0 name "Box 1"
 step "1 add a box: Box 1 in the list, the title shows unsaved changes"
 
 STEP="1 add a cylinder"
 press Cylinder
-expect "the object list" "Box 1, Cylinder 1" list_names
+expect "the object list" "Part 1, Box 1, Part 2, Cylinder 1" list_names
 expect_cylinder "Cylinder 1" 15 55 0
 expect_field 4 "position Y" 20
 expect "the measure line" "30 x 40 x 30 mm, volume 28274.334 mm3" measure
@@ -301,7 +301,7 @@ press Undo
 expect_cylinder "Cylinder 1" 15 23 0
 press Undo
 expect_cylinder "Cylinder 1" 15 55 0
-expect "the object list" "Box 1, Cylinder 1" list_names
+expect "the object list" "Part 1, Box 1, Part 2, Cylinder 1" list_names
 frame undone
 step "4 undo three times: radius 15, then rotation 0, then back at X 55"
 
@@ -336,7 +336,7 @@ STEP="5 open the saved file"
 stop_app
 start_app
 expect "the title" "demo.solid - Solid" title
-expect "the object list" "Box 1, Cylinder 1" list_names
+expect "the object list" "Part 1, Box 1, Part 2, Cylinder 1" list_names
 press "Cylinder 1"
 expect_cylinder "Cylinder 1" 22.5 23 90
 expect_field 2 height 40

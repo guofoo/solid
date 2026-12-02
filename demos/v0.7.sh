@@ -430,9 +430,9 @@ V_PLATE4=$(awk 'BEGIN { printf "%.3f", 40000 - 4 * 3.141592653589793 * 16 * 10 }
 V_PLATE5=$(awk 'BEGIN { printf "%.3f", 40000 - 5 * 3.141592653589793 * 16 * 10 }')
 V_FLANGE=$(awk 'BEGIN { pi = 3.141592653589793; printf "%.3f", pi * 1600 * 10 - 6 * pi * 9 * 10 }')
 V_ALL=$(awk -v a="$V_BRACKET" -v b="$V_PLATE5" -v c="$V_FLANGE" 'BEGIN { printf "%.3f", a + b + c }')
-BRACKET="Mirror 1, >Extrude 1, >>Sketch 1"
-PLATE="Cut 1, >Box 1, >Linear Pattern 1, >>Cylinder 1"
-FLANGE="Cut 2, >Cylinder 2, >Circular Pattern 1, >>Cylinder 3"
+BRACKET="Part 1, >Extrude 1, >>Sketch 1, >Mirror 1"
+PLATE="Part 2, >Box 1, >Cut 1, >>Cylinder 1, >>Linear Pattern 1"
+FLANGE="Part 3, >Cylinder 2, >Cut 2, >>Cylinder 3, >>Circular Pattern 1"
 
 # --- The demo --------------------------------------------------------------------------------------
 
@@ -492,7 +492,7 @@ expect "the measure line" "100 x 10 x 40 mm, volume 40000 mm3" measure
 add Cylinder 4 20 -40 5 -100
 press "Linear Pattern"
 expect_status "Linear Pattern 1: 3 of Cylinder 1 along X, 18 mm apart"
-expect "the object list" "$BRACKET, Box 1, Linear Pattern 1, >Cylinder 1" tree
+expect "the object list" "$BRACKET, Part 2, >Box 1, Part 3, >Cylinder 1, >Linear Pattern 1" tree
 expect "the pattern's fields (name, axis, spacing, count)" "Linear Pattern 1|X|18|3" fields 0 3
 expect_size "44 x 20 x 8 mm"
 enter_field 2 20
@@ -519,7 +519,7 @@ step "3 Linear Pattern of Cylinder 1 (X, 18, 3), Spacing 20, Count 4 (Count 1 an
 
 CHECK="4 the count from 4 to 5"
 press "Linear Pattern 1"
-expect "the position heading" "Linear Pattern 1 position in Cut 1 (mm)" heading
+expect "the position heading" "Linear Pattern 1 position in Part 2 (mm)" heading
 enter_field 3 5
 expect_status "Count 5"
 expect_size "88 x 20 x 8 mm"
@@ -533,7 +533,7 @@ add Cylinder 40 10 0 5 0
 add Cylinder 3 20 28 5 0
 press "Circular Pattern"
 expect_status "Circular Pattern 1: 6 of Cylinder 3 about Y through the world origin, over 360 degrees"
-expect "the object list" "$BRACKET, $PLATE, Cylinder 2, Circular Pattern 1, >Cylinder 3" tree
+expect "the object list" "$BRACKET, $PLATE, Part 3, >Cylinder 2, Part 4, >Cylinder 3, >Circular Pattern 1" tree
 expect "the pattern's fields (name, axis, centre X Y Z, angle, count)" "Circular Pattern 1|Y|0|0|0|360|6" fields 0 6
 expect_size "62 x 20 x 54.497 mm"
 frame circular-pattern
@@ -554,9 +554,9 @@ step "5 Circular Pattern of Cylinder 3 (Y, centre 0 0 0, 360, 6; Angle 400 refus
 
 CHECK="6 undo and redo"
 press Undo
-expect "the object list after Undo" "$BRACKET, $PLATE, Cylinder 2, Circular Pattern 1, >Cylinder 3" tree
+expect "the object list after Undo" "$BRACKET, $PLATE, Part 3, >Cylinder 2, Part 4, >Cylinder 3, >Circular Pattern 1" tree
 press Undo
-expect "the object list after two Undos" "$BRACKET, $PLATE, Cylinder 2, Cylinder 3" tree
+expect "the object list after two Undos" "$BRACKET, $PLATE, Part 3, >Cylinder 2, Part 4, >Cylinder 3" tree
 press Redo
 press Redo
 expect "the object list after two Redos" "$BRACKET, $PLATE, $FLANGE" tree

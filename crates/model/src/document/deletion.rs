@@ -3,11 +3,39 @@ use super::{CombineMode, Document, ItemId, Kind};
 use solid_engine::compose_placements;
 
 impl Document {
+    /// Remove whole trees and use their visible headings in both the receipt and Undo.
+    pub fn remove_parts(&mut self, ids: &[ItemId]) -> Vec<String> {
+        let mut names = self.part_names();
+        let roots: Vec<_> = ids.iter().copied().filter(|id| self.parent_of(*id).is_none()).collect();
+        for &id in &roots {
+            if let Some(item) = self.item(id) {
+                names.entry(id).or_insert_with(|| item.name.clone());
+            }
+        }
+        let before = self.items.len();
+        let removed = self.remove(&roots);
+        let labels: Vec<_> = removed.iter().filter_map(|id| names.remove(id)).collect();
+        let count = before - self.items.len();
+        let noun = if count == 1 { "item" } else { "items" };
+        match labels.as_slice() {
+            [] => {}
+            [part] => self.name_last_edit(&format!("deletion of {part} ({count} {noun})")),
+            parts => self.name_last_edit(&format!("deletion of {} parts ({count} items): {}", parts.len(), parts.join(", "))),
+        }
+        labels
+    }
+
     /// Ordinary Delete returns the surviving inputs to select, and the change to report.
     pub fn delete_features(
         &mut self,
         ids: &[ItemId],
     ) -> Result<(Vec<ItemId>, String, bool), String> {
+        self.delete_rows(ids,&Default::default())
+    }
+
+    /// Heading targets remove their entire tree. Feature rows retain ordinary Delete semantics.
+    pub fn delete_rows(&mut self, ids:&[ItemId], headings:&std::collections::HashSet<ItemId>)
+        -> Result<(Vec<ItemId>,String,bool),String> {
         let mut order = Vec::new();
         let mut refusals = Vec::new();
         for &id in ids {
@@ -20,7 +48,10 @@ impl Document {
                 depth += 1;
                 owner = p;
             }
-            if let Some(user) = self.plane_dependent(id).filter(|user| !ids.contains(&user.id)) {
+            if headings.contains(&owner) && ids.contains(&owner) {
+                if owner != id { continue; }
+                if !item.is_body() { return Err("Select a part heading".into()); }
+            } else if let Some(user) = self.plane_dependent(id).filter(|user| !ids.contains(&user.id)) {
                 refusals.push(format!("{} is used by {}. Remove its reference first", item.name, user.name));
             } else if let Some(reason) = self.repeated_feature_refusal(id) {
                 refusals.push(reason);
@@ -62,6 +93,12 @@ impl Document {
         for (_, id) in order {
             let item = work.item(id).unwrap();
             let name = item.name.clone();
+            if headings.contains(&id) && work.parent_of(id).is_none() {
+                let part = self.part_name(id).unwrap_or(name);
+                if work.remove(&[id]).is_empty() { return Err(format!("{part} could not be deleted")); }
+                objects.push(part);
+                continue;
+            }
             if !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }) {
                 if item.reference_plane().is_some() {
                     if let Some(user) = work.plane_dependent(id) {

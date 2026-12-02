@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-02): v0.30 is the newest release.** Versions are tagged as they land, so the numbers are not in order: `v0.28` and `v0.29` are in work, and so is a fix release for 34 faults that two independent reviews found in the day's first eight versions. Tags: `v0.1` to `v0.27` and `v0.30`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1`, `v0.14.1` to `v0.14.5`, `v0.23.1` and `v0.25.1`.
+**Status (2026-12-02): v0.28 and v0.30 are the newest releases.** Versions are tagged as they land, so the numbers are not in order: `v0.29` is in work, and so is a fix release for 34 faults that two independent reviews found in the day's first eight versions. Tags: `v0.1` to `v0.28` and `v0.30`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1`, `v0.14.1` to `v0.14.5`, `v0.23.1` and `v0.25.1`.
 
 The v0.30 “Habits” hidden-window tour centres a sketch with Dimension, mirrors a gusset,
 and patterns a boss with `demos/v0.30.sh`.
@@ -54,6 +54,10 @@ The v0.27 “Exchange in” tour imports, drills and re-exports a STEP bracket w
   which one is missing if it is gone, and can then be given a new pick (Use Pick). Delete
   removes the selected feature, or the feature that made the face you clicked, and keeps the
   part; Shift+Delete removes the whole part.
+- **The tree** lists each part’s features oldest first. Select its **Part 1** heading to rename,
+  hide, colour or place the part. Click a named face to find its feature. Double-click the
+  face or its feature row to show driving dimensions, then click a dimension and enter its
+  value. Right-click a face, edge, row or empty space for commands there. Right-drag pans.
 - **History**: select a feature row and press **Roll Back** to see its input. Make a feature on
   that body, then **Roll Forward** to see it in the whole part. A failed feature passes its
   stock to the next feature. The tree names the failure and exports list omissions.
@@ -102,7 +106,7 @@ Five minutes, no script:
    plate. **Extrude** makes a joined boss. For a separate solid, check **Separate body** on
    the finished sketch before pressing **Extrude**.
 3. Click an edge, **Fillet**. Add a **Box**, click its top face, **Shell**.
-4. Select the first sketch in the list, **Edit Sketch**, then **Dimension** and click a side.
+4. Under **Part 1**, select **Sketch 1** beneath **Extrude 1**, **Edit Sketch**, then **Dimension** and click a side.
    Type the new length and press Return. Click a point and a side for a distance, or
    Shift-click the first line and click the second for a distance or angle between lines.
    Press Escape to leave the tool, then **Finish Sketch**. The body follows, and the fillet

@@ -351,6 +351,7 @@ impl App {
         let mut sketches = self.committed_sketches.clone();
         let (planes, mut labels) = self.s.reference_scene();
         sketches.extend(planes);
+        if let Some(inspector) = &self.inspector { labels.extend(inspector.labels()); }
         if self.s.measuring() {
             if let Some((guide, label, reference)) = self.s.measurement.overlay() {
                 sketches.extend(reference);

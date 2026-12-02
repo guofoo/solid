@@ -372,6 +372,7 @@ impl Document {
         staged.check_duplicate_copies(&[]).ok()?;
         self.record();
         self.items = staged.items;
+        self.part_numbers = staged.part_numbers;
         self.next_id = staged.next_id;
         self.next_outline_id = staged.next_outline_id;
         self.sketch_ids = staged.sketch_ids;

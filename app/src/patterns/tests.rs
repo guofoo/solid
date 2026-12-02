@@ -98,7 +98,7 @@ fn each_command_selects_its_new_feature_in_one_undo_step_and_keeps_the_source_pl
         assert_eq!(s.doc.item(body), Some(&before[0]));
         assert_eq!(
             s.tree_rows().iter().map(|row| (row.id, row.depth)).collect::<Vec<_>>(),
-            [(id, 0), (body, 1)]
+            [(id, 0), (body, 1), (id, 1)]
         );
         let after = s.doc.items().to_vec();
         assert!(s.doc.undo());
@@ -366,7 +366,7 @@ fn each_feature_can_be_suppressed_enabled_and_removed_with_the_same_history_as_f
         let name = s.doc.item(id).unwrap().name.clone();
         let before = s.doc.items().to_vec();
         assert_eq!(s.suppress_selected(true), format!("{name} suppressed"));
-        assert_eq!(s.tree_rows()[0].name, format!("{name} (suppressed)"));
+        assert_eq!(s.tree_rows().into_iter().find(|r| !r.heading && r.id == id).unwrap().name, format!("{name} (suppressed)"));
         assert!(
             (MeshEngine::new().build(&s.doc.solid_of(id).unwrap()).unwrap().volume - 24_000.).abs() < 1e-6
         );

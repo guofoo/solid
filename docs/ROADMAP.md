@@ -3,8 +3,8 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.27 and v0.30 are done, with the audit repairs v0.23.1 and
-the sketch speed release v0.25.1 (v0.26, v0.25.1 and v0.30 at the gate). In work: v0.28 and
+**Status (2026-12-02): v0.1 to v0.28 and v0.30 are done, with the audit repairs v0.23.1 and
+the sketch speed release v0.25.1 (v0.26, v0.25.1, v0.30 and v0.28 at the gate). In work:
 v0.29, and the fix release for two independent reviews of the day's first eight versions,
 which confirmed 34 faults and is being integrated on one branch (decision N-069). Two more
 reviews, of the second eight, are running.**
@@ -453,6 +453,26 @@ bracket with a hole drilled and an edge rounded, cut by a section, saved, reopen
 its STEP file and exported again; a file with one solid that cannot be read and one that can;
 a broken file refused with its line; a file in inches.
 
+### v0.28 "The tree"
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.28.sh` plays the demo below and checks it.
+Every tester had remarked on a tree that read from the last feature inward and grew one
+indent per feature.
+
+- A part is a heading with its features under it in the order they were made; a sketch sits
+  under its feature and a cut's tool under the cut (decision N-072).
+- A part has a name of its own, which stays when features are added.
+- Clicking a face lights the row of the feature that made it. Double-click a feature to see
+  its dimensions over the part and change one.
+- The right mouse button opens a menu of what applies to what is under it; a drag still pans.
+- The place a part is rolled back to is drawn as a bar between two rows.
+
+Demo script: the README tour's part made step by step, the tree read after each step; the
+part renamed "Mount" and a feature added; a face clicked and its row lit; a double-click on
+the boss and its height changed from 10 to 12 on its label; a command run from the menu on
+a face, an edge, a row and empty space; a part of twelve features no deeper than two
+levels; rolled back, with the bar.
+
 ### v0.30 "Habits"
 
 Timebox: half a day. Done on 2026-12-02. `demos/v0.30.sh` plays the demo below and checks it.
@@ -478,13 +498,6 @@ parts from a description, on v0.14.5 and again on v0.19: a pipe flange, an angle
 an enclosure. All three were finished, and every volume worked out by hand matched to three
 decimals. Their first sentence: "nothing can be placed relative to the part". What they
 reached for and did not find, by what it cost them, is the order below. v0.20, v0.21 and v0.24 have landed and are under Done.
-
-### v0.28 "The tree"
-
-Every tester has remarked on it and none was stopped by it.
-
-- The features of a part listed in the order they were made. Double-click one to see its
-  dimensions in the view. A menu on the right mouse button.
 
 ### v0.29 "Nothing lost"
 

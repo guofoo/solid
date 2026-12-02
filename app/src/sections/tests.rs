@@ -344,7 +344,7 @@ fn section_properties_name_the_live_inputs_show_the_mesh_measure_and_draw_the_ow
                 .iter()
                 .map(|r| (r.id, r.depth))
                 .collect::<Vec<_>>(),
-            [(body, 0), (a, 1), (b, 1)]
+            [(body, 0), (body, 1), (a, 2), (b, 2)]
         );
         assert!(app
             .committed_sketches
