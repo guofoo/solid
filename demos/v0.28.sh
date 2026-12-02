@@ -14,8 +14,13 @@ app,remote=(root/'target/release'/n for n in ('solid','solid-remote'))
 def wait(read,accept,what):
     end=time.monotonic()+40
     while time.monotonic()<end:
-        value=read()
-        if accept(value): return value
+        try:
+            value=read()
+        except subprocess.TimeoutExpired as error:
+            # All readers here are queries. Leave actions single-shot.
+            value=f'query timed out after {error.timeout}s'
+        else:
+            if accept(value): return value
         time.sleep(.08)
     raise AssertionError(f'{what}: {str(value)[-2300:]}')
 
