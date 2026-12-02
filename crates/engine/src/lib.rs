@@ -199,6 +199,8 @@ pub struct Mesh {
     pub(crate) item_frames: std::collections::HashMap<u64, (names::Axes, P3)>,
     pub face_names: Vec<Option<PickName>>,
     pub edge_names: Vec<Option<PickName>>,
+    pub sketch_face_fill: std::sync::Arc<Vec<[P2;3]>>,
+    pub sketch_error: Option<BuildError>,
     pub sketch_edges: std::sync::Arc<Vec<ProjectedEdge>>,
     pub sketch_geometry: Option<std::sync::Arc<SketchGeometry>>,
     pub(crate) part_edges: Vec<(PickName, part_reference::SpatialCurve)>,

@@ -271,7 +271,7 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
                 .chain(c.ends().into_iter().flat_map(|(a, b)| [a, b]))
                 .any(|p| free.contains(&p));
             let picked = picks.contains(&Pick::Curve(k));
-            let curve_look = if !curves.winding.contains_key(&k) {
+            let curve_look = if sk.is_part_curve(k) { if picked {SketchLook::Preview} else {SketchLook::Guide} } else if !curves.winding.contains_key(&k) {
                 if picked { SketchLook::PickedConstruction } else { SketchLook::Construction }
             } else {
                 look(picked, movable || solved.free_radii.contains(&k))

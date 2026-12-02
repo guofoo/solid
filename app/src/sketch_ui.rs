@@ -118,6 +118,7 @@ impl App {
         let message = match command {
             SketchCommand::New(plane) => self.s.new_sketch(plane),
             SketchCommand::Constrain(cmd) => self.s.constrain_picked(cmd),
+            SketchCommand::Part(action) => self.s.part_command(action),
             SketchCommand::Edit => self.s.edit_sketch(),
             SketchCommand::Finish => self.s.finish_sketch(),
             SketchCommand::Fillet => self.s.sketch_fillet(&self.ui.text_input(cx, ids!(sketch_size)).text()),
@@ -161,10 +162,11 @@ impl App {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         if let Some(id) = self.s.editor.as_ref().map(|e|e.id) {
             let world=self.s.sketch_matrix(id);
+            let geometry=self.s.display_geometry(id).unwrap();
             let e=self.s.editor.as_mut().unwrap();
             let revision = self.s.doc.revision();
             if e.angle_corners.as_ref().is_none_or(|(old, _)| *old != revision) {
-                e.angle_corners = Some((revision, self.s.doc.sketch_geometry(e.id).unwrap().angle_guide_reversals()));
+                e.angle_corners = Some((revision, geometry.angle_guide_reversals()));
             }
             let corners = &e.angle_corners.as_ref().unwrap().1;
             let sk = sketch(&self.s.doc, e.id).unwrap();
@@ -172,7 +174,7 @@ impl App {
             let display = match &e.drag {
                 Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved),
                 _ => draw(
-                    &self.s.doc.sketch_geometry(e.id).unwrap(),
+                    &geometry,
                     &self.s.doc.sketch_state(e.id).unwrap(),
                 ),
             };
@@ -196,7 +198,7 @@ impl App {
                 let look = s.sketch_look(item.id)?;
                 let sketch = sketch(&s.doc, item.id)?;
                 let matrix = s.sketch_matrix(item.id);
-                let profile = scene_sketch(item.id, sketch.plane, matrix, &s.doc.profile_of(item.id)?, look);
+                let profile = scene_sketch(item.id, sketch.plane, matrix, &s.display_profile(item.id)?, look);
                 Some([profile, idle_guides(&s.doc, item.id, sketch, matrix)].into_iter().flatten())
             })
             .flatten()

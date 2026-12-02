@@ -22,6 +22,8 @@ pub(crate) struct Bindings {
     sources: std::collections::HashMap<usize,(Arc<Solid>, Arc<Solid>)>,
     pub sketch_frame: Option<crate::SketchFrame>,
     pub placed_sketch: bool,
+    pub sketch_face_fill: Arc<Vec<[crate::P2;3]>>,
+    pub sketch_error: Option<BuildError>,
     pub sketch_edges: Arc<Vec<crate::ProjectedEdge>>,
     pub sketch_geometry: Option<Arc<crate::SketchGeometry>>,
     pub captured: Vec<Option<PickName>>,
@@ -396,15 +398,26 @@ impl Bindings {
                     };
                     if let Some(mesh) = labels.filter(|m| m.exact) {
                         let edges = mesh.project_edges(&on.name, frame)?;
+                        let drawing=matches!(on.usage,crate::SketchPlaneUse::Draw);
+                        if drawing {
+                            self.sketch_face_fill=Arc::new(mesh.project_face_fill(&on.name,frame));
+                        }
                         if let Some(refs) = &on.references {
-                            let g = refs.evaluate(&edges).map_err(|e| BuildError::new(format!("{}: {}",on.sketch,e.message)))?;
+                            let solved=refs.evaluate(&edges).map_err(|e| BuildError::new(format!("{}: {}",on.sketch,e.message)));
+                            if drawing {
+                                match solved {
+                                    Ok(g)=>self.sketch_geometry=Some(Arc::new(g)),
+                                    Err(e)=>self.sketch_error=Some(e),
+                                }
+                            } else {
+                            let g=solved?;
                             profile = Some(refs.profile(&g).map_err(|e|BuildError::new(format!("{}: {}",on.sketch,e.message)))?);
                             if let Some(id)=refs.axis {
                                 axis_line=g.curves.iter().find(|(c,_)|*c==id).and_then(|(_,c)|c.ends()).and_then(|(a,b)| {
                                     let [a,b]=[a,b].map(|id|g.points.iter().find(|(i,_)|*i==id).map(|p|p.1)); Some([a?,b?])
                                 });
                             }
-                            if matches!(on.usage,crate::SketchPlaneUse::Draw) { self.sketch_geometry=Some(Arc::new(g)); }
+                            }
                         }
                         if matches!(on.usage,crate::SketchPlaneUse::Draw) {self.sketch_edges=Arc::new(edges);}
                     } else if on.references.is_some() {

@@ -196,3 +196,11 @@ impl Mesh {
             .collect())
     }
 }
+
+impl Mesh {
+    pub(crate) fn project_face_fill(&self,face:&PickName,frame:SketchFrame)->Vec<[P2;3]>{
+        let (u,v,_)=frame.axes();
+        self.face_triangles().filter(|(i,_)|self.face_name(*i as usize).is_some_and(|f|f.faces==face.faces))
+            .map(|(_,tri)|tri.map(|p|{let d=sub(p,frame.position); [dot(d,u),dot(d,v)]})).collect()
+    }
+}

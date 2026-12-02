@@ -13,6 +13,7 @@ mod dimensions;
 mod disk;
 mod export;
 mod features;
+mod part_sketch;
 mod field_number;
 use field_number::{Quantity, read_value};
 mod finish;
@@ -222,6 +223,12 @@ script_mod! {
                         sketch_fix := ToolbarButton{text: "Fix" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.fix.svg")}
                         sketch_dimension := ToolbarButton{text: "Dimension" draw_icon.svg: crate_resource("self:resources/icons/sketch.dimension.svg")}
                         sketch_fillet := ToolbarButton{text: "Sketch Fillet" draw_icon.svg: crate_resource("self:resources/icons/sketch.fillet.svg")}
+                    }
+                    part_sketch_bar := Toolbar{
+                        visible: false
+                        convert := ToolbarButton{text: "Convert"}
+                        replace_edge := ToolbarButton{text: "Replace Reference"}
+                        release_edge := ToolbarButton{text: "Release Reference"}
                     }
                     section_bar := Toolbar{
                         visible: false
@@ -508,6 +515,7 @@ struct State {
     sketch_face_query: Option<finish::SketchFaceQuery>,
     last_face_sketch: Option<(ItemId, u64)>,
     nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
+    part_sketches: HashMap<ItemId, part_sketch::Support>,
     sketch_frames: HashMap<ItemId, solid_engine::SketchFrame>,
     sketch_pick_target: Option<ItemId>,
     sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
@@ -585,6 +593,7 @@ impl State {
     fn clear_builds(&mut self) {
         self.repair_view = None;
         self.sketch_frames.clear();
+        self.part_sketches.clear();
         self.sketch_pick_target = None;
         self.bodies.clear();
         self.picks.clear();
@@ -797,6 +806,7 @@ impl Default for State {
             last_face_sketch: None,
             nested_measures: HashMap::new(),
             sketch_frames: HashMap::new(),
+            part_sketches: HashMap::new(),
             sketch_pick_target: None,
             sketch_readout: Default::default(),
             failures: HashMap::new(),
@@ -1367,7 +1377,7 @@ impl App {
             if built.revision == self.s.nested_builds.revision {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
-                    let sketch_frame=result.as_ref().is_ok_and(|m|m.sketch_frame.is_some() && m.sketch_frame.as_ref()!=self.s.sketch_frames.get(&id));
+                    let sketch_frame=result.as_ref().is_ok_and(|m|m.sketch_frame.is_some() && (m.sketch_frame.as_ref()!=self.s.sketch_frames.get(&id) || m.exact));
                     checked.push(id);
                     if let Some(message) = self.s.accept_measure(id, result) { build_errors.push((id, message)); }
                     if sketch_frame { self.refresh_sketches(cx); self.refresh_face_placement(cx,id); }
@@ -1477,6 +1487,7 @@ impl App {
         self.ui.check_box(cx, ids!(sketch_marks)).set_active(cx, self.s.show_marks, Animate::No);
         self.ui.view(cx, ids!(sketch_bar)).set_visible(cx, sketching);
         self.ui.view(cx, ids!(relation_bar)).set_visible(cx, sketching);
+        self.ui.view(cx,ids!(part_sketch_bar)).set_visible(cx, s.editor.as_ref().is_some_and(|e|e.on_picked_face || s.doc.sketch_attachment(e.id).is_some()));
         // The object list.
         self.ui.object_list(cx, ids!(object_list)).set_rows(cx, s.tree_rows());
 
@@ -2350,6 +2361,9 @@ impl MatchEvent for App {
             }
         }
         for (id, command) in [
+            (ids!(convert), Command::Sketch(SketchCommand::Part(part_sketch::Action::Convert))),
+            (ids!(replace_edge), Command::Sketch(SketchCommand::Part(part_sketch::Action::Replace))),
+            (ids!(release_edge), Command::Sketch(SketchCommand::Part(part_sketch::Action::Release))),
             (ids!(sketch_front), Command::Sketch(SketchCommand::New(Plane::Xy))),
             (ids!(sketch_top), Command::Sketch(SketchCommand::New(Plane::Xz))),
             (ids!(sketch_right), Command::Sketch(SketchCommand::New(Plane::Yz))),

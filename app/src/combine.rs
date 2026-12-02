@@ -503,6 +503,7 @@ impl State {
             })
             .collect();
         self.nested_builds.prepare(bodies, |id| {
+            if let Some(s)=self.part_sketches.get_mut(&id){s.edges=Default::default();s.fill=Default::default();}
             self.nested_measures.remove(&id);
             self.hole_inputs.remove(&id);
             self.failures.remove(&id);
@@ -520,6 +521,16 @@ impl State {
                 self.remember_hole_entries(&mesh);
                 if let Some(frame)=mesh.sketch_frame {
                     self.sketch_frames.insert(id,frame);
+                    if mesh.exact {
+                        let support=self.part_sketches.entry(id).or_default();
+                        support.edges=mesh.sketch_edges.clone();
+                        support.fill=mesh.sketch_face_fill.clone();
+                        if mesh.sketch_error.is_none(){
+                            support.pose=mesh.sketch_geometry.clone();
+                            support.authored=self.doc.sketch_geometry(id);
+                        }
+                        if let Some(e)=&mesh.sketch_error { return self.record_failure(id,e.clone()); }
+                    }
                     return None;
                 }
                 if (mesh.exact || !self.nested_builds.pending.contains(&id)) &&

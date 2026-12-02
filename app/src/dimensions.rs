@@ -120,6 +120,7 @@ impl State {
             return String::new();
         };
         let sk = features::sketch(&self.doc, e.id).unwrap();
+        if !additive { e.source_picks.clear(); }
         select(&mut e.picked, pick.filter(|p| p.exists(sk)), additive);
         match &e.picked[..] {
             [] => "No outline selected".into(),
@@ -148,8 +149,9 @@ impl State {
         let pick = self
             .editor
             .as_ref()
-            .and_then(|e| self.doc.sketch_geometry(e.id))
+            .and_then(|e| self.display_geometry(e.id))
             .and_then(|g| hit(&g, p, reach));
+        if pick.is_none() { if let Some(msg)=self.pick_source_at(p,reach,shift) { return msg } }
         self.select_sketch(pick, shift)
     }
 }
@@ -301,6 +303,9 @@ pub fn with_state(doc: &Document, id: ItemId, message: String) -> String {
 
 impl State {
     pub fn constrain_picked(&mut self, cmd: Command) -> String {
+        if cmd==Command::Dimension && self.editor.as_ref().is_some_and(|e|!e.source_picks.is_empty()) {
+            return self.dimension_to_source()
+        }
         let Some(e) = &mut self.editor else {
             return "Edit a sketch first".into();
         };
