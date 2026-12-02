@@ -324,6 +324,14 @@ fn the_ancestors_at_a_named_edge_end_round_trip_inside_a_live_row() {
     let reopened = Document::from_json(&d.to_json()).unwrap();
     assert_eq!(d.item(f).unwrap().pick_names, reopened.item(f).unwrap().pick_names);
     assert_eq!(d.solid_of(row), reopened.solid_of(row));
+    let archived = d.to_json();
+    d.set_pick_names(f, Vec::new());
+    let live = d.to_json();
+    let legacy = live.replacen(r#""version": 10"#, &format!(r#""version": 13, "pattern_previews": [{archived}]"#), 1);
+    let migrated = Document::from_json(&legacy).unwrap();
+    assert_eq!(migrated.to_json(), live);
+    assert_eq!(migrated.solid_of(row), d.solid_of(row));
+
 }
 
 #[test]

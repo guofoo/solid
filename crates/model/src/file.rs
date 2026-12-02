@@ -31,7 +31,7 @@
 //! corner angle between outgoing rays. Earlier directed angle values are converted on read.
 //! Version 9 adds sweep, ordered loft sections, and a draft angle on extrusions.
 //! Version 10 stores whole_body on patterns and mirrors. Older repeats always copy the part.
-//! Version 11 stores suppressed Boolean features and previous good feature-pattern recipes.
+//! Version 11 stores suppressed Cut and Union features. Legacy pattern previews are ignored.
 //! Version 12 stores retained sketch corners and nested feature patterns.
 //! Version 13 stores optional names alongside the body-local finishing picks.
 //!
