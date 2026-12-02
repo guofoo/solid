@@ -187,14 +187,14 @@ for axis, opposites in enumerate((('Right', 'Left'), ('Top', 'Bottom'), ('Front'
                 w.toggle_visibility(1)
                 assert min(len(front), len(back)) > 3000, (view, mode, len(front), len(back))
                 return len(front ^ back) / len(front | back)
-            assert compare('parallel') < .002, view
+            assert compare('parallel') == 0, view
             if view == 'Front':
                 w.press('Perspective')
                 w.expect('"Perspective view"')
                 assert compare('perspective') > .25, 'perspective should separate the front and back outlines'
                 w.press('Perspective')
                 w.expect('"Parallel view"')
-                assert compare('restored') < .002
+                assert compare('restored') == 0
             print(f'ok   {view}: different-depth edges coincide in the frame', flush=True)
 
 path = out / 'everyday.solid'
