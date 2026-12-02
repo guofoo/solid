@@ -378,7 +378,8 @@ impl State {
                 }
                 let solved = self.doc.sketch_state(id).unwrap();
                 let implied = ids.iter().filter(|k| solved.redundant.contains(k)).count();
-                let note = if implied == 0 { "" } else if implied == ids.len() {
+                let reference = features::sketch(&self.doc,id).is_some_and(|s| s.constraints.iter().any(|&(k,c)| k == ids[0] && s.is_reference_dimension(c)));
+                let note = if reference { " (reference)" } else if implied == 0 { "" } else if implied == ids.len() {
                     " (already implied by the other relations)"
                 } else { " (some already implied by the other relations)" };
                 let state = state_text(&self.doc.item(id).unwrap().name, solved.freedom);
@@ -454,16 +455,17 @@ impl State {
         let Some(e) = self.editor.as_ref().filter(|e| e.id == id) else {
             return panel;
         };
+        let sk = features::sketch(&self.doc, id).unwrap();
         let mut names = std::collections::HashSet::new();
         panel.rows = g
             .constraints
             .iter()
-            .filter_map(|(k, _)| {
-                let mut name = self.doc.sketch_constraint_name(id, *k)?;
+            .filter_map(|&(k, c)| {
+                let mut name = sk.constraint_label(k, c)?;
                 if !names.insert(name.clone()) {
                     name = format!("{name} (#{k})");
                 }
-                Some((*k, name))
+                Some((k, name))
             })
             .collect();
         panel.picked = e
@@ -486,7 +488,7 @@ impl State {
                     };
                     Some(format!("{}, {measure}", self.doc.sketch_curve_name(id, k)?))
                 }
-                Pick::Label(k) => self.doc.sketch_constraint_name(id, k),
+                Pick::Label(k) => sk.constraint_label(k, lookup(&g.constraints,k)?),
                 Pick::Datum(datum) => Some(datum.name().into()),
             })
             .collect::<Vec<_>>()
@@ -497,6 +499,7 @@ impl State {
                 vec![("U", show_number(u)), ("V", show_number(v))]
             }
             [Pick::Label(k)] => lookup(&g.constraints, *k)
+                .filter(|c| !sk.is_reference_dimension(*c))
                 .and_then(value)
                 .map(|v| vec![("Value", show_number(v))])
                 .unwrap_or_default(),

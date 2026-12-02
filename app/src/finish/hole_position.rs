@@ -22,7 +22,15 @@ impl HoleFace {
         let Some(solid_model::Kind::Hole { at, .. }) = doc.item(id).map(|i| &i.kind) else {
             return "Select a hole".into();
         };
-        let (offset, message) = if let Some((axis, text)) = edit {
+        let Some((axis,text)) = edit else {
+            let (pick,name) = match self.0.centred() { Ok(p) => p, Err(e) => return e.message };
+            doc.begin_group();
+            doc.set_hole_pick(id,pick);
+            doc.set_pick_names(id,vec![Some(name)]);
+            doc.end_group();
+            return "Hole centred on its face".into();
+        };
+        let (offset,message) = {
             let text = text.trim();
             let value = match read_value(text, Quantity::Length) {
                 Ok(value) => value,
@@ -31,7 +39,7 @@ impl HoleFace {
             let mut offset = self.coordinates(*at);
             offset[axis] = value;
             (offset, format!("{} {} mm", ["X", "Y"][axis], show_number(value)))
-        } else { (self.0.centre_coordinates(), "Hole centred on its face".into()) };
+        };
         self.commit_offset(doc, id, offset, message).unwrap_or_else(|reason| reason)
     }
 

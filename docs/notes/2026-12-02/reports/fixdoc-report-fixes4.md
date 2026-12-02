@@ -1,0 +1,18 @@
+Can this be merged: Yes
+
+`fixes4` is clean at `87a979b` and contains `main` at `63a7514`. All **30 hidden-window demos passed** on the final release build. Six had also run before the integration correction and were repeated. Every verification window exited. The offline release suite passed **1,456 tests**, with four existing ignores. With `SOLID_SKETCH_COMPARE=1`, all **428 model tests passed in 94.93 seconds**. The solvers agreed on 2,733 solves and 73 refusals. [Demo results](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/fixdoc/fifth/demo-results.log) · [Release tests](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/fixdoc/fifth/final-tests.log) · [Solver comparison](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/fixdoc/fifth/comparison-time.txt)
+
+**`fixribs` merged at `a873ac1`.** Five files conflicted.
+
+| Conflicted files | Resolution and evidence |
+|---|---|
+| `crates/engine/src/exact/names.rs`, `crates/engine/src/names.rs` | A rib slope keeps its generating sketch line, an exposed wall keeps its supporting face, and a repeated face keeps its copy identity. The reader still recognizes stepped-hole surfaces and validates imported-face names. The six-face resize and reopen test and the repeated-recess test both pass. |
+| `crates/model/src/document.rs` | Pick descriptions retain the existing orientation wording and look up a rib slope’s current sketch-line name. A regression clears the cached label before checking the displayed name. |
+| `crates/engine/tests/hole_profiles.rs` | Both sets of tests run. Repeated counterbores retain their surface and copy identities. Radial drills at 0°, 23° and −37° give an approximate result with a reason. Flat entries still give exact volumes. |
+| `CHANGELOG.md` | The v0.30.4 entry groups the hole and rib repairs above v0.30.3. Earlier entries are intact. |
+
+The Shell and sketch code merged cleanly. Regression tests cover contact along the entire rib, including a circular notch that intrudes by 0.0001 mm, a same-wall gusset adding 108 mm³ in either drawing direction, a converted guide that follows its resized support after reopening, and 20 mm clearance with zero overlap beside a rotated or patterned rib. Both branches’ tests were retained. [Test inventory](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/fixdoc/fifth/test-inventory.log)
+
+**The integration exposed one wrong pick.** Replacing a 12 mm rib pattern with a 24 mm pattern silently moved the old slope pick to the replacement. Commit `87a979b` keeps the sketch line on the rib and assigns the copy number to the pattern or mirror that made it. The regression now finds the replacement’s own face after reopening and reports the old pick as unresolved. The neighboring tests check mirrors and resized supports. [Failing reproduction](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/fixdoc/fifth/replacement-red.log) · [Passing rib tests](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/fixdoc/fifth/rib-integration.log)
+
+`fiximport` remains for the next pass. Its hand-back was absent at 09:22:06 Pacific, immediately after the rib merge. [Eligibility record](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/fixdoc/fifth/eligibility.log) · [Report copy](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/fixdoc/report-fixes4.md)

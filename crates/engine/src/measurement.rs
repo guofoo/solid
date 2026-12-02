@@ -8,6 +8,9 @@ use makepad_csg_brep_model::query::on_triangle;
 
 type Pair = [P3; 2];
 
+/// The sine of the largest angle at which two lines are still parallel.
+const PARALLEL_SIN: f64 = 1e-8;
+
 fn at(origin: P3, direction: P3, t: f64) -> P3 {
     std::array::from_fn(|i| origin[i] + t * direction[i])
 }
@@ -60,7 +63,13 @@ impl Line {
         let n = cross(self.along, other.along);
         let n2 = norm2(n);
         let delta = sub(other.at, self.at);
-        let t = if n2 > 0. {
+        // Below an angle of 1e-8 rad (0.000001 mm over 100 mm, the kernel's
+        // tolerance) two lines are parallel: their spacing is taken at the
+        // picks. Solving them as skew divides by the residual of a placement
+        // or a circle fit and puts the closest points, and the guide, millions
+        // of kilometres away, where two axes tilted in their common plane
+        // cross and read 0. v0.20 held this tolerance; v0.30.1 compared with 0.
+        let t = if n2 > PARALLEL_SIN * PARALLEL_SIN {
             dot(cross(delta, other.along), n) / n2
         } else {
             0.
@@ -317,8 +326,8 @@ impl MeasureShape {
         let trim = mesh.measure_trims.get(&face);
         shape.faceted = !mesh.exact
             || mesh.face_info.get(face as usize)?.normal.is_none()
-            || trim.is_some_and(|t| t.as_ref().is_none_or(trim::Region::curved));
-        shape.region = trim.and_then(Option::as_ref).and_then(|r| r.placed(place));
+            || trim.is_some_and(|t| t.region.as_ref().is_none_or(trim::Region::curved));
+        shape.region = trim.and_then(|t| t.region.as_ref()).and_then(|r| r.placed(place));
         Some(shape)
     }
     pub fn edge(mesh: &crate::Mesh, edge: u32, place: impl Fn(P3) -> P3) -> Option<Self> {
@@ -407,6 +416,34 @@ mod tests {
         let parallel = Line::axis([7., 2., 0.], [-1., 0., 0.]);
         let [p, q] = x.closest(parallel);
         assert_eq!(norm2(sub(p, q)), 4.);
+    }
+
+    #[test]
+    fn parallel_rim_axes_keep_the_guide_on_the_part_but_a_real_tilt_remains_skew() {
+        let first = Line::axis([47.5, 9., 0.], [0., 1., 0.]);
+        let z = -47.5 * 3_f64.sqrt() / 2.;
+        for sign in [1., -1.] {
+            let second = Line::axis([23.75, 12., z], [1e-16, sign, 2e-16]);
+            let [p, q] = first.closest(second);
+            assert!((norm2(sub(p, q)).sqrt() - 47.5).abs() < 1e-10, "{p:?} to {q:?}");
+            assert!((9.-p[1]).abs() < 1e-10 && (9.-q[1]).abs() < 1e-10);
+        }
+
+        // A tilt far below what a part can hold, in the plane of both axes:
+        // as infinite lines they would cross 47.5e12 mm away and read 0.
+        for tilt in [1e-14, 1e-12, 1e-10, 1e-9] {
+            let second = Line::axis([0., 12., 0.], [tilt, 1., 0.]);
+            for [p, q] in [first.closest(second), second.closest(first)] {
+                assert!((norm2(sub(p, q)).sqrt() - 47.5).abs() < 1e-6, "tilt {tilt}: {p:?} to {q:?}");
+                assert!([p, q].iter().all(|x| (8.999..=12.001).contains(&x[1])), "tilt {tilt}: {p:?} to {q:?}");
+            }
+        }
+
+        // Genuinely skew axes have a unique normal even at a small angle.
+        let tilted = Line::axis([48.5, 9., 3.], [1e-6, 1., 0.]);
+        let [p, q] = first.closest(tilted);
+        assert!((norm2(sub(p, q)).sqrt() - 3.).abs() < 1e-9);
+        assert!((p[1] - (9. - 1e6)).abs() < 1e-3);
     }
 
     #[test]

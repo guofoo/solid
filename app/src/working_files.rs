@@ -275,6 +275,8 @@ impl Files {
 
 impl App {
     pub(super) fn start_working_files(&mut self, cx: &mut Cx) {
+        // Controller tests that exercise recovery start Files with their own fixture.
+        if cfg!(test) { return; }
         let remote = std::env::args_os().any(|s| s == "--remote");
         if remote {
             makepad_widgets::makepad_platform::remote::register_app_command(
@@ -290,7 +292,7 @@ impl App {
             );
         }
         let scripted =
-            cfg!(test) || remote || std::env::var_os("MAKEPAD_REMOTE").is_some_and(|v| v == "1");
+            remote || std::env::var_os("MAKEPAD_REMOTE").is_some_and(|v| v == "1");
         if let Some(root) = recovery::data_dir(scripted, std::env::var_os("SOLID_DATA_DIR")) {
             match Files::start(root, cx.start_interval(3.0)) {
                 Ok(files) => self.files = Some(files),
@@ -642,6 +644,7 @@ impl App {
             .original
             .clone()
             .unwrap_or_else(|| PathBuf::from("Untitled"));
+        let registry = disk::Registry::current();
         let current = self.s.open_document.clone();
         files.pending_recovery = Some(offer.clone());
         self.start_file(cx, path, FileOperation::Open, move |_| {
@@ -650,7 +653,7 @@ impl App {
                 .map_err(|e| format!("Could not open the recovery copy. {e}"))?;
             let lease = if let Some(target) = offer.original.as_ref().and_then(|p| WriteMode::Replace.destination(p).ok()) {
                 let anyway = approved.as_ref() == Some(&target);
-                match disk::claim_target(target.clone(), current, anyway) {
+                match disk::claim_target(&registry, target.clone(), current, anyway) {
                     Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(target))),
                     Ok(disk::OpenClaim::Held(lease)) => Some(lease),
                     Err(_) => None,

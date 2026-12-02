@@ -322,7 +322,7 @@ impl State {
     pub(super) fn dimension_to_source(&mut self) -> String {
         let e = self.editor.as_ref().unwrap();
         let id = e.id;
-        let ([edge], [pick]) = (e.source_picks.as_slice(), e.picked.as_slice()) else {
+        let [edge] = e.source_picks.as_slice() else {
             return "Pick one sketch point, circle or line and one straight support edge.".into();
         };
         if self
@@ -332,11 +332,29 @@ impl State {
         {
             return EXACT.into();
         }
-        let Some(ProjectedCurve::Line { a, b }) = edge.curve else {
-            return "Pick a straight support edge for this distance.".into();
-        };
         let g = self.display_geometry(id).unwrap();
         let result = self.doc.edit_on_part(id, Some(&g), |doc| {
+            if e.picked.is_empty() {
+                let size = match edge.curve {
+                    Some(ProjectedCurve::Line {a,b}) => distance(a,b),
+                    Some(ProjectedCurve::Arc {center,start,..}) => distance(center,start),
+                    Some(ProjectedCurve::Circle {radius,..}) => 2.*radius,
+                    None => return Err("This edge has no measurable sketch projection.".into()),
+                };
+                let c = doc.convert_edges(id, std::slice::from_ref(edge), true)?[0];
+                let measure = match edge.curve {
+                    Some(ProjectedCurve::Line {..}) => Constraint::Length(c,size),
+                    Some(ProjectedCurve::Circle {..}) => Constraint::Diameter(c,size),
+                    _ => Constraint::Radius(c,size),
+                };
+                return doc.sketch_constrain_many(id,&[measure]);
+            }
+            let [pick] = e.picked.as_slice() else {
+                return Err("Pick one sketch point, circle or line and one straight support edge.".into());
+            };
+            let Some(ProjectedCurve::Line { a, b }) = edge.curve else {
+                return Err("Pick a straight support edge for this distance.".into());
+            };
             let allocated;
             let (pick, geometry) = if matches!(pick, Pick::Datum(_)) {
                 let pick = pick.materialize(doc, id)?;
