@@ -233,9 +233,7 @@ impl State {
                 if fallback.is_none() {
                     if let Err(error) = result { return Some(Progress::Status(error.message)); }
                 }
-                let mut seed = item;
-                while seed.kind.whole_body() == Some(false) { seed = self.doc.inputs_of(seed.id)[0]; }
-                let base = seed.kind.repeatable().then(|| self.doc.inputs_of(seed.id)[0].name.clone());
+                let repeatable = item.kind.repeatable();
                 let source = item.name.clone();
                 let coincidence = match (&creation, &item.kind) {
                     (Creation::Circular { on_axis: true }, Kind::Hole { .. }) =>
@@ -259,9 +257,9 @@ impl State {
                 }
                 let feature = self.doc.item(id)?;
                 let mut message = creation.status(&feature.name, &source);
-                if let Some(base) = base {
+                if repeatable {
                     if feature.kind.whole_body() == Some(true) {
-                        message.push_str(&format!(". Copied the whole body. Untick Whole body to repeat {source} on {base}"));
+                        message.push_str(&format!(". Copied the whole body. Untick Whole body to repeat {source}"));
                     } else if let Some(notice) = coincidence {
                         message = format!("{}: {notice}. Move the pattern centre to separate the copies", feature.name);
                     } else {
@@ -270,7 +268,7 @@ impl State {
                             Creation::Circular { .. } => format!("{} times", CIRCULAR_COUNT - 1),
                             Creation::Mirror { .. } => "once".into(),
                         };
-                        message = format!("{}: {source} repeated {repeats} on {base}. Tick Whole body to copy the part", feature.name);
+                        message = format!("{}: {source} repeated {repeats}. Tick Whole body to copy the part", feature.name);
                     }
                 }
                 Progress::Status(message)

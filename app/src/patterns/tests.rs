@@ -663,7 +663,7 @@ fn a_new_hole_row_names_the_plate_and_explains_the_whole_body_switch() {
     }).unwrap();
     s.selection = vec![hole];
     let (_, message) = create(&mut s, PatternTool::Linear);
-    assert_eq!(message, "Linear Pattern 1: Hole 1 repeated 2 times on Box 1. Tick Whole body to copy the part");
+    assert_eq!(message, "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part");
 }
 
 #[test]
@@ -882,4 +882,16 @@ fn mirror_repeats_every_hole_of_a_row_on_a_straddling_plate_and_copies_a_half_pa
             assert!(MeshEngine::new().build(&s.doc.solid_of(mirror).unwrap()).is_ok());
         }
     }
+}
+
+#[test]
+fn a_nested_repeat_names_the_root_and_its_source_without_naming_an_internal_body() {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    let hole = s.doc.hole(plate, 2., None, solid_engine::FacePick { point: [-9.,10.,3.], normal: [0.,1.,0.] }).unwrap();
+    let row = s.doc.pattern(hole, PatternKind::Linear { axis: Axis::Z, spacing: 4., count: 2 }).unwrap();
+    s.selection = vec![row];
+    let (mirror, msg) = create(&mut s, PatternTool::Mirror);
+    assert_eq!(s.doc.roots()[0].id, mirror);
+    assert_eq!(msg, "Mirror 1: Linear Pattern 1 repeated once. Tick Whole body to copy the part");
 }
