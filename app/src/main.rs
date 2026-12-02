@@ -279,6 +279,7 @@ script_mod! {
                                 whole_body := CheckBox{visible: false text: "Whole body"}
                                 keep_original := CheckBox{visible: false text: "Keep Original"}
                                 suppressed := CheckBox{visible: false text: "Suppressed"}
+                                use_pick := Button{visible: false text: "Use Pick"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
                                 measure := PropertyNote{}
                                 mass_note := PropertyNote{visible: false flow: Right{wrap: true}}
@@ -389,6 +390,7 @@ enum Command {
     Pattern(patterns::PatternTool),
     Suppress(bool),
     RemoveFeature,
+    UsePick,
     Tool(Tool),
     Sketch(SketchCommand),
     Duplicate,
@@ -1315,6 +1317,7 @@ impl App {
             }
             let modifier = item.kind.is_modifier();
             let repeated = item.kind.repeatable() && self.s.doc.repeated_by(item.id).is_some();
+            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, item.suppressed && matches!(item.kind, solid_model::Kind::Fillet {..} | solid_model::Kind::Chamfer {..} | solid_model::Kind::Shell {..} | solid_model::Kind::Hole {..}));
             self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
             self.ui.widget(cx, ids!(suppressed)).set_visible(cx, modifier || repeated || item.suppressed);
             if modifier || repeated || item.suppressed {
@@ -1808,7 +1811,7 @@ impl App {
             self.status(cx, "There are not enough item ids for this edit");
             return false;
         }
-        if matches!(command, Command::Finish(_) | Command::Pattern(_) |
+        if matches!(command, Command::Finish(_) | Command::UsePick | Command::Pattern(_) |
             Command::Sketch(SketchCommand::Sections(_) | SketchCommand::Feature(_))) {
             self.commit_fields(cx, None);
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
@@ -1862,6 +1865,18 @@ impl App {
             Command::Suppress(value) => {
                 let message = self.s.suppress_selected(value);
                 self.status(cx, &message);
+                self.document_changed(cx);
+            }
+            Command::UsePick => {
+                self.s.pending_pattern = None;
+                let result = match self.s.repick_job() {
+                    Ok(job) => {
+                        self.s.modifier_worker.get_or_insert_with(build_worker).submit(job);
+                        "Checking replacement pick".into()
+                    }
+                    Err(reason) => reason,
+                };
+                self.status(cx,&result);
                 self.document_changed(cx);
             }
             Command::RemoveFeature => {
@@ -1999,6 +2014,7 @@ impl MatchEvent for App {
             (ids!(circular_pattern), Command::Pattern(patterns::PatternTool::Circular)),
             (ids!(mirror), Command::Pattern(patterns::PatternTool::Mirror)),
             (ids!(remove_feature), Command::RemoveFeature),
+            (ids!(use_pick), Command::UsePick),
             (ids!(edit_sketch), Command::Sketch(SketchCommand::Edit)),
             (ids!(finish_sketch), Command::Sketch(SketchCommand::Finish)),
             (ids!(sketch_line), Command::Sketch(SketchCommand::Tool(SketchTool::Line))),

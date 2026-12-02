@@ -2,6 +2,7 @@
 
 mod sketch;
 mod finish;
+pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternKind};
 pub use sketch::{DrawRelation, LooseCurve, OutlineId, Sketch, SketchPoint};

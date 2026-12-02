@@ -32,7 +32,7 @@ fn index(names: &[Option<PickName>], name: &PickName, label: &str) -> Result<usi
             name.description
         ))),
         _ => Err(BuildError::new(format!(
-            "{label}: {} has split. Pick the piece you want.",
+            "{label}: {} has split. Suppress the feature, pick the piece you want, then press Use Pick.",
             name.description
         ))),
     }

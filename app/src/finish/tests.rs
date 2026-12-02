@@ -858,3 +858,53 @@ fn an_entry_outside_a_resized_named_face_keeps_its_coordinates_and_can_be_centre
     face.place(&mut s.doc,hole,None);
     assert!(engine.build(&s.doc.solid_of(hole).unwrap()).unwrap().exact);
 }
+
+#[test]
+fn suppressing_a_finish_exposes_the_control_to_replace_its_pick_in_place() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, b, mesh) = box_scene();
+    pick_face(&mut s,b,top(&mesh),[0.,10.,0.]);
+    let id = create(&mut s,Finish::Hole);
+    s.doc.set_suppressed(id,true);
+    app.s = s;
+    app.refresh_panels(&mut cx);
+    assert_eq!(app.ui.button(&cx,ids!(use_pick)).text(),"Use Pick");
+    assert!(app.ui.widget(&cx,ids!(use_pick)).visible());
+}
+
+#[test]
+fn choosing_a_split_cap_repairs_the_same_blind_hole_and_reopens_on_that_half() {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(plate, Shape::Box { width:60.,height:10.,depth:40. });
+    s.doc.set_position(plate,[0.;3]);
+    let mut engine = MeshEngine::new();
+    let uncut = engine.build(&s.doc.tagged_solid_of(plate).unwrap()).unwrap();
+    let original = uncut.face_name(top(&uncut)).unwrap().clone();
+    let tool = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(tool,Shape::Box { width:5.,height:20.,depth:60. });
+    s.doc.set_position(tool,[0.;3]);
+    let cut = s.doc.combine(CombineMode::Cut,&[plate,tool]).unwrap();
+    let at = FacePick {point:[20.,5.,0.],normal:[0.,1.,0.]};
+    let h = s.doc.hole(cut,4.,Some(3.),at).unwrap();
+    s.doc.set_pick_names(h,vec![Some(original)]);
+    assert!(engine.build(&s.doc.tagged_solid_of(h).unwrap()).unwrap_err().message.contains("has split"));
+    s.doc.set_suppressed(h,true);
+    let input = engine.build(&s.doc.tagged_solid_of(h).unwrap()).unwrap();
+    let p=[-20.,5.,0.];
+    let face=input.face_at(p,at.normal).unwrap();
+    s.accept_body(h,Ok(input.clone()));
+    pick_face(&mut s,h,face as usize,p);
+    let before=s.doc.items().to_vec();
+    let work=s.repick_job().unwrap();
+    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(s.doc.items().len(),before.len());
+    let restored=Document::from_json(&s.doc.to_json()).unwrap();
+    assert!(restored.open_notes().is_empty());
+    assert!(matches!(restored.item(h).unwrap().kind,Kind::Hole {diameter:4.,depth:Some(3.),at:FacePick {point,..},..} if point==p));
+    let rebuilt=engine.build(&restored.tagged_solid_of(h).unwrap()).unwrap();
+    assert!(rebuilt.exact && rebuilt.centre[0]>0.);
+    assert!((input.volume-rebuilt.volume-12.*std::f64::consts::PI).abs()<1e-6);
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(),before);
+}

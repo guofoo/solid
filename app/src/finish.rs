@@ -30,6 +30,13 @@ enum Modifier {
 }
 
 impl Modifier {
+    fn pick(&self) -> solid_model::FinishPick {
+        match self {
+            Self::Fillet(e) | Self::Chamfer(e) => solid_model::FinishPick::Edges(e.clone()),
+            Self::Shell(f) | Self::Hole(f) => solid_model::FinishPick::Face(*f),
+        }
+    }
+
     fn solid(&self, source: Solid) -> Solid {
         // The modifier takes the old root placement. Its input sits at identity in the new root.
         let solid = Box::new(Solid::Placed { solid: Box::new(source), position: [0.; 3], rotation: [0.; 3] });
@@ -55,6 +62,7 @@ pub(super) struct PendingModifier {
     revision: u64,
     body: ItemId,
     pick_intent: u64,
+    repair: bool,
     modifier: Modifier,
 }
 
@@ -224,6 +232,24 @@ impl State {
     }
 
     pub(super) fn modifier_job(&mut self, tool: Finish) -> Result<Job, String> {
+        self.finish_job(tool, false)
+    }
+
+    pub(super) fn repick_job(&mut self) -> Result<Job,String> {
+        use solid_model::Kind;
+        let [body] = self.selection[..] else { return Err("Select a suppressed finishing feature".into()) };
+        let item = self.doc.item(body).filter(|i| i.suppressed).ok_or("Suppress the feature to pick its input")?;
+        let tool = match item.kind {
+            Kind::Hole {..} => Finish::Hole, Kind::Shell {..} => Finish::Shell,
+            Kind::Fillet {..} => Finish::Fillet, Kind::Chamfer {..} => Finish::Chamfer,
+            _ => return Err("Select a suppressed finishing feature".into()),
+        };
+        if self.picks.is_empty() { return Err("Pick the replacement face or edges first".into()); }
+        self.doc.check_enable_copies(body)?;
+        self.finish_job(tool, true)
+    }
+
+    fn finish_job(&mut self, tool: Finish, repair: bool) -> Result<Job, String> {
         self.pending_modifier = None;
         let (body, modifier) = match tool {
             Finish::Fillet | Finish::Chamfer => self.edge_modifier(tool)?,
@@ -236,29 +262,35 @@ impl State {
             }
             Finish::SketchOnFace => unreachable!("placed sketches need no worker"),
         };
-        self.doc.check_feature_inputs(&[body])?;
-        let source = self.doc.tagged_solid_of(body).ok_or("Select a body that is not part of another")?;
+        let feature = if repair {
+            self.doc.repick_recipe(body,&modifier.pick()).ok_or("Pick a replacement on this feature's input")?
+        } else {
+            self.doc.check_feature_inputs(&[body])?;
+            modifier.solid(self.doc.tagged_solid_of(body).ok_or("Select a body that is not part of another")?)
+        };
         let label = match tool {
             Finish::Fillet => "Fillet", Finish::Chamfer => "Chamfer", Finish::Shell => "Shell",
             Finish::Hole => "Hole", Finish::SketchOnFace => unreachable!(),
         };
-        let mut tag = self.doc.new_feature_tag(label);
+        let mut tag = if repair { solid_engine::NodeTag::new(body, &self.doc.item(body).unwrap().name) }
+            else { self.doc.new_feature_tag(label) };
         tag.capture = !self.picks.is_empty();
         if matches!(tool, Finish::Hole) {
             tag.set_face_hit(self.picks.first().map(|p| p.point));
         }
         if let Some(mesh) = self.bodies.get(&body).map(|b| &b.mesh).filter(|m|m.exact) {
             tag.picks=self.picks.iter().map(|p|match p.part {
-                Part::Face(i)=>mesh.face_names.get(i as usize).cloned().flatten(),
-                Part::Edge(i)=>mesh.edge_names.get(i as usize).cloned().flatten(),
+                Part::Face(i)=>mesh.face_name(i as usize).cloned(),
+                Part::Edge(i)=>mesh.edge_name(i as usize),
             }).collect();
         }
-        let solid = modifier.solid(source).tagged(tag);
+        let solid = feature.tagged(tag);
         self.modifier_request += 1;
         self.pending_modifier = Some(PendingModifier {
             revision: self.doc.revision(),
             body,
             pick_intent: self.pick_intent,
+            repair,
             modifier,
         });
         Ok(Job { revision: self.modifier_request, bodies: vec![(body, solid)] })
@@ -277,6 +309,12 @@ impl State {
             Ok(mesh) => mesh,
             Err(err) => return Some(err.message),
         };
+        if pending.repair {
+            if !self.doc.apply_repick(body, &pending.modifier.pick(),mesh.captured.clone()) { return Some("The feature could not use that pick".into()); }
+            self.picks.clear();
+            self.accept_body(body,Ok(mesh));
+            return Some(format!("Updated {}",self.doc.item(body)?.name));
+        }
         let hole = matches!(pending.modifier, Modifier::Hole(_));
         self.doc.begin_group();
         let id = pending.modifier.insert(&mut self.doc, body);

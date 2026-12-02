@@ -62,7 +62,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                         })
                         .collect::<Vec<_>>()
                         .join(",");
-                    format!(r#","ends":[{a}]"#)
+                    if n.faces.len() == 1 { format!(r#","piece":{a}"#) } else { format!(r#","ends":[{a}]"#) }
                 };
                 let labels = n
                     .curve_labels
@@ -181,6 +181,11 @@ pub(super) fn read(
                             .ok_or_else(bad)?,
                     );
                 }
+            }
+            if let Some(piece) = v.get("piece") {
+                if arity != 1 { return Err(bad()); }
+                name.ends.push(piece.as_arr().ok_or_else(bad)?.iter().map(read_surface)
+                    .collect::<Option<_>>().ok_or_else(bad)?);
             }
             if let Some(labels) = v.get("curve_labels") {
                 let a = labels.as_arr().ok_or_else(bad)?;

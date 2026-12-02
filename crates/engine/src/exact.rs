@@ -151,6 +151,29 @@ impl Exact {
             mesh.edge_names.push(ends.name(&chain, &named_faces));
             mesh.edge_info.push(chain.info);
         }
+        // An original, unqualified face still reports a split. A new pick on a
+        // piece can distinguish it by the generating surfaces along its boundary.
+        let mut counts = HashMap::new();
+        for n in mesh.face_names.iter().flatten() {
+            *counts.entry(n.faces.clone()).or_insert(0usize) += 1;
+        }
+        let mut neighbours = HashMap::<u32, std::collections::BTreeSet<_>>::new();
+        for e in &properties.edges {
+            if let [a,b] = e.faces.as_slice() {
+                for (here,other) in [(a,b),(b,a)] {
+                    if let (Some(n),Some(adjacent)) = (named_faces.get(here),named_faces.get(other)) {
+                        if counts.get(&n.faces).copied().unwrap_or(0) > 1 {
+                            neighbours.entry(*here).or_default().extend(adjacent.faces.iter().cloned());
+                        }
+                    }
+                }
+            }
+        }
+        for (id,border) in neighbours {
+            if let Some(n) = &mut mesh.face_names[ids[&id] as usize] {
+                n.ends = vec![border.into_iter().collect()];
+            }
+        }
         mesh.volume = volume;
         mesh.area = area;
         mesh.centre = centre;
