@@ -254,19 +254,30 @@ impl Document {
         self.set_extrude(tool, height.abs().copysign(sign), *both)
     }
 
-    /// Entering a numeric depth makes the extrusion Blind in the same undo step.
+    /// Edit the magnitude without changing sides. A numeric depth on a result sets Blind.
     pub fn set_extrusion_depth(&mut self, id: ItemId, depth: f64) -> Result<(), String> {
-        let settings = self.extrusion_settings(id).ok_or("Select a Cut or Union made by Extrude.")?;
-        if !depth.is_finite() || depth == 0. || (settings.mode == CombineMode::Cut && depth < 0.) {
-            return Err(if settings.mode == CombineMode::Cut { "Depth must be positive" } else { "Depth must be nonzero" }.into());
+        if depth < 0. {
+            return Err("Depth must be positive. Use Reverse Direction to change sides.".into());
         }
-        let height = if settings.mode == CombineMode::Cut { depth.copysign(settings.height) } else { depth };
+        if !valid_height(depth) {
+            return Err("Depth must be positive.".into());
+        }
+        let result = self.extrusion_settings(id);
+        let tool = result.map_or(id, |settings| settings.tool);
+        let Some(&Kind::Extrude { height, both, .. }) = self.item(tool).map(|item| &item.kind) else {
+            return Err("Select an extrusion to change its depth.".into());
+        };
+        let height = depth.copysign(height);
+        let Some(result) = result else {
+            self.set_extrude(tool, height, both);
+            return Ok(());
+        };
         self.begin_group();
-        let result = self.set_extrusion_end(id, ExtrusionEnd::Blind, None);
-        if result.is_ok() {
-            self.set_extrude(settings.tool, height, settings.both);
+        let end = self.set_extrusion_end(id, ExtrusionEnd::Blind, None);
+        if end.is_ok() {
+            self.set_extrude(result.tool, height, both);
         }
         self.end_group();
-        result
+        end
     }
 }

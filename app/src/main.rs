@@ -1100,23 +1100,17 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
                     Err(reason) => reason,
                 };
             }
-            if let solid_model::Kind::Extrude { both, height, .. } = item.kind {
+            if matches!(item.kind, solid_model::Kind::Extrude { .. }) {
                 if i == 1 {
                     return match doc.set_extrude_draft(id, value) {
                         Ok(()) => format!("Draft {value} degrees"),
                         Err(reason) => reason,
                     };
                 }
-                if features::cut_tool(doc, id) {
-                    if value == 0. { return "Depth must be positive".into(); }
-                    doc.set_extrude(id, value.copysign(height), both);
-                    return format!("Depth {} mm", value.abs());
-                }
-                if value == 0. {
-                    return "Height must be nonzero".into();
-                }
-                doc.set_extrude(id, value, both);
-                return format!("Height {value} mm");
+                return match doc.set_extrusion_depth(id, value) {
+                    Ok(()) => format!("Depth {} mm", show_number(value)),
+                    Err(reason) => reason,
+                };
             }
             if matches!(item.kind, solid_model::Kind::Revolve { .. }) {
                 if value <= 0. || value > 360. {
@@ -3524,6 +3518,13 @@ mod tests {
         app.refresh_measure(&mut cx);
         assert!(app.ui.label(&cx, ids!(measure)).text().contains("480 mm3"));
         field(&mut cx, &mut app, ids!(param0), "-12");
+        assert!(app.ui.label(&cx, ids!(status)).text().contains("Use Reverse Direction"));
+        assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "10");
+        let reverse = app.ui.check_box(&cx, ids!(reverse_direction));
+        let actions = cx.capture_actions(|cx| cx.widget_action(reverse.widget_uid(), CheckBoxAction::Change(true)));
+        app.handle_actions(&mut cx, &actions);
+        field(&mut cx, &mut app, ids!(param0), "12");
+        assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "12");
         let both = app.ui.check_box(&cx, ids!(both_sides));
         let actions = cx.capture_actions(|cx| cx.widget_action(both.widget_uid(), CheckBoxAction::Change(true)));
         app.handle_actions(&mut cx, &actions);

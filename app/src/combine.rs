@@ -389,8 +389,7 @@ impl State {
             .into(),
             Kind::Sweep { .. } | Kind::Loft { .. } => super::sections::description(&self.doc, &item.kind),
             Kind::Revolve { .. } => "Revolve (degrees)".into(),
-            Kind::Extrude { .. } if super::features::cut_tool(&self.doc, item.id) => "Depth (mm), Draft (degrees)".into(),
-            Kind::Extrude { .. } => "Height (mm), Draft (degrees)".into(),
+            Kind::Extrude { .. } => "Depth (mm), Draft (degrees)".into(),
             Kind::Hole { spec, diameter, .. } if *spec != Default::default() => spec.description(*diameter),
             Kind::Imported(body) => format!("Imported STEP solid ({} faces)",body.face_count()),
             Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }

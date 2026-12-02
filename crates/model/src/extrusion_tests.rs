@@ -414,3 +414,32 @@ fn reversing_a_blind_cut_flips_the_cavity_and_preserves_its_depth() {
     assert!((after.volume - 7964.).abs() < 0.0005, "{}", after.volume);
     assert_eq!(before.volume, after.volume);
 }
+
+#[test]
+fn editing_depth_keeps_the_side_for_a_joined_boss_cut_and_separate_extrusion() {
+    for mode in [Some(CombineMode::Union), Some(CombineMode::Cut), None] {
+        let mut doc = Document::new();
+        let sketch = doc.add_sketch(solid_engine::Plane::Xy);
+        doc.try_sketch_add(sketch, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+        let (feature, tool) = match mode {
+            Some(mode) => {
+                let stock = doc.add(ShapeKind::Box);
+                doc.extrude_on_body(mode, stock, sketch, -10.).unwrap()
+            }
+            None => {
+                let extrusion = doc.extrude(sketch, -10.).unwrap();
+                (extrusion, extrusion)
+            }
+        };
+        for (row, depth) in [(feature, 12.), (tool, 14.)] {
+            doc.set_extrusion_depth(row, depth).unwrap();
+            assert!(matches!(doc.item(tool).unwrap().kind, Kind::Extrude { height, .. } if height == -depth), "{mode:?}");
+            let before = doc.to_json();
+            let reason = doc.set_extrusion_depth(row, -15.).unwrap_err();
+            assert!(reason.contains("Reverse Direction"), "{reason}");
+            assert_eq!(doc.to_json(), before);
+            assert!(doc.set_extrusion_depth(row, 0.).is_err());
+            assert_eq!(doc.to_json(), before);
+        }
+    }
+}

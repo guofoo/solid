@@ -134,10 +134,10 @@ with window(part) as w:
     w.pointer('dblclick',x,y)
     w.see('Click a dimension to edit it')
     w.frame('03-boss-dimensions')
-    w.click(*w.centre('button','Height 10 mm'))
-    w.field(1,'10','12');w.volume(28800);w.see('button "Height 12 mm"')
+    w.click(*w.centre('button','Depth 10 mm'))
+    w.field(1,'10','12');w.volume(28800);w.see('button "Depth 12 mm"')
     w.rc('key','c=Escape','wait=1')
-    wait(w.ui,lambda ui:'button "Height 12 mm"' not in ui,'Escape closes dimensions')
+    wait(w.ui,lambda ui:'button "Depth 12 mm"' not in ui,'Escape closes dimensions')
     w.menu((x,y),['Sketch on Face','Hole','Shell','Plane','Measure','Delete this feature','Hide the part'],'Sketch on Face','04-face-menu')
     w.press('Circle');w.click(*w.centre());w.field(0,'','4');w.see('1 closed outline')
     w.press('Finish Sketch');w.tree(*base,'Sketch 2')
@@ -185,7 +185,7 @@ with window(part) as w:
     # A row double-click exposes the absorbed driving constraint without entering the sketch.
     rx,ry=w.centre('button','Extrude 1')
     w.pointer('dblclick',rx,ry)
-    # Height was hit by its painted bounds above. Use the sketch label's accessible action here.
+    # Depth was hit by its painted bounds above. Use the sketch label's accessible action here.
     w.press('64');w.field(1,'64','62')
     w.see('button "62"');w.frame('09a-sketch-dimension')
     w.rc('key','c=Escape','wait=1')
@@ -199,7 +199,7 @@ with window(part) as w:
 with window(part) as w:
     w.tree(*base,*cut,'>Fillet 1','Part 2','>Box 1','>Shell 1')
     w.press('Mount');w.see('Mount position (mm)');w.press('Fit');w.frame('09-reopened')
-print('ok  chronological tour, rename, owner pick, height edit, four menus, pan, rollback and reopen',flush=True)
+print('ok  chronological tour, rename, owner pick, depth edit, four menus, pan, rollback and reopen',flush=True)
 
 deep=out/'twelve.solid'
 def item(i,name,**recipe):

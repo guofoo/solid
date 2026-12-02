@@ -133,11 +133,6 @@ pub(super) fn extrude_warning(profile: &solid_engine::Profile) -> Option<String>
     profile.overlap_reason().map(|reason| format!("{reason}: Extrude will refuse this sketch"))
 }
 
-pub(super) fn cut_tool(doc: &Document, id: ItemId) -> bool {
-    doc.parent_of(id).and_then(|p| doc.item(p)).is_some_and(|p|
-        matches!(&p.kind, Kind::Combine { mode: CombineMode::Cut, inputs, .. } if inputs[1..].contains(&id)))
-}
-
 pub(super) struct PendingExtrusion {
     pub revision: u64,
     pub profile: ItemId,
