@@ -316,7 +316,7 @@ script_mod! {
                                 use_pick := Button{visible: false text: "Use Pick"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
                                 readouts := View{
-                                    width: Fill height: 132 flow: Down
+                                    width: Fill height: Fit flow: Down
                                     padding: Inset{right: 10}
                                     size_note_slot := View{width: Fill height: 42
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
@@ -327,10 +327,8 @@ script_mod! {
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
                                         mass_note := PropertyNote{visible: false}
                                     }
-                                    View{width: Fill height: Fill
-                                        scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
-                                        build_state := PropertyNote{}
-                                    }
+                                    // The reason a body is approximate is read in full (review E, S6).
+                                    build_state := PropertyNote{}
                                 }
                                 position_heading := Heading{width: Fill text: "Position (mm)"}
                                 Row{Caption{text: "X"} pos_x := Field{}}
