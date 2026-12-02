@@ -73,6 +73,11 @@ fn knots(n: usize, d: usize, m: &[usize], u: &[f64]) -> R<()> {
     Ok(())
 }
 impl Geometry<'_> {
+    /// Edge tolerance also controls the kernel's projection used to integrate trimmed faces.
+    /// Keep the working precision finer than the file's allowance for boundary residuals.
+    pub fn working_tolerance(&self) -> f64 {
+        self.tol.min(1e-9)
+    }
     fn xyz(&self, id: Id, kind: &str) -> R<Vec3> {
         let a = self.file.fields(id, kind)?.at(1)?.nums()?;
         let [x, y, z] = a[..] else {

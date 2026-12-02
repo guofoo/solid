@@ -12,7 +12,7 @@ use makepad_csg_brep::{
         Brep,
     },
 };
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 struct ShellReader<'a, 'b> {
     g: &'a Geometry<'b>,
@@ -31,7 +31,7 @@ impl ShellReader<'_, '_> {
         let n = self.d.vertices.len() as u64;
         self.d.vertices.push(VertexData {
             point: self.g.vertex(id)?,
-            zone_tol_3d: self.g.tol,
+            zone_tol_3d: self.g.working_tolerance(),
             ..VertexData::zeroed()
         });
         self.vertices.insert(id, n);
@@ -64,7 +64,7 @@ impl ShellReader<'_, '_> {
             interval,
             start_vertex: start,
             end_vertex: end,
-            zone_tol_3d: self.g.tol,
+            zone_tol_3d: self.g.working_tolerance(),
             ..EdgeData::zeroed()
         });
         self.edges.insert(id, n);
@@ -111,7 +111,7 @@ impl ShellReader<'_, '_> {
             start_vertex: vr,
             end_vertex: va,
             prim_eu: self.d.edgeuses.len() as i64,
-            zone_tol_3d: self.g.tol,
+            zone_tol_3d: self.g.working_tolerance(),
             ..EdgeData::zeroed()
         });
         for orientation in [1, 0] {
@@ -139,6 +139,14 @@ impl ShellReader<'_, '_> {
         let mut bounds = a.at(1)?.ids()?;
         if bounds.is_empty() {
             return Err("face has no bounds".into());
+        }
+        if bounds
+            .iter()
+            .filter(|&&b| self.g.file.has(b, "FACE_OUTER_BOUND"))
+            .count()
+            > 1
+        {
+            return Err("a face has more than one outer bound".into());
         }
         bounds.sort_by_key(|i| !self.g.file.has(*i, "FACE_OUTER_BOUND"));
         let start_loop = self.d.loops.len();
@@ -268,7 +276,7 @@ impl ShellReader<'_, '_> {
             start_loop: start_loop as u64,
             num_loops: (self.d.loops.len() - start_loop) as u64,
             uv_domain: domain,
-            zone_tol_3d: self.g.tol,
+            zone_tol_3d: self.g.working_tolerance(),
             ..FaceData::zeroed()
         });
         self.d.faceuses.push(FaceuseData {
@@ -290,14 +298,22 @@ pub(super) fn build(k: &mut Kernel, g: &Geometry<'_>, id: Id, validate: bool) ->
             "MANIFOLD_SOLID_BREP"
         },
     )?;
-    let mut shells = vec![a.at(1)?.id()?];
+    // A complex instance stores inherited attributes in their defining components.
+    let complex = g.file.row(id)?.len() > 1;
+    let outer = if complex {
+        g.file.fields(id, "MANIFOLD_SOLID_BREP")?.at(0)?.id()?
+    } else {
+        a.at(1)?.id()?
+    };
+    let mut shells = vec![outer];
     if voids {
-        for o in a.at(2)?.ids()? {
+        for o in a.at(if complex { 0 } else { 2 })?.ids()? {
             let f = g.file.fields(o, "ORIENTED_CLOSED_SHELL")?;
-            if f.at(3)?.flag()? {
+            let first = if g.file.row(o)?.len() > 1 { 0 } else { 2 };
+            if f.at(first + 1)?.flag()? {
                 return Err("a void shell must point into the void".into());
             }
-            shells.push(f.at(2)?.id()?)
+            shells.push(f.at(first)?.id()?);
         }
     }
     let mut reader = ShellReader {
@@ -308,6 +324,7 @@ pub(super) fn build(k: &mut Kernel, g: &Geometry<'_>, id: Id, validate: bool) ->
         validate,
         flux: 0.,
     };
+    reader.d.zone_tol_3d = g.working_tolerance();
     reader.d.regions.push(RegionData {
         start_shell: 0,
         num_shells: shells.len() as u64,
@@ -325,10 +342,41 @@ pub(super) fn build(k: &mut Kernel, g: &Geometry<'_>, id: Id, validate: bool) ->
             ..ShellData::zeroed()
         });
         let start_flux = reader.flux;
-        for face in faces {
+        let first_edge = reader.d.edges.len() as u64;
+        let mut owners = HashMap::new();
+        let mut adjacent = vec![Vec::new(); faces.len()];
+        let mut unique = HashSet::new();
+        for (index, face) in faces.into_iter().enumerate() {
+            if !unique.insert(face) {
+                return Err(format!("shell #{s} repeats face #{face}"));
+            }
+            let first_use = reader.d.edgeuses.len();
             reader
                 .face(k, face, i != 0, &mut uses)
-                .map_err(|e| format!("face #{face}: {e}"))?
+                .map_err(|e| format!("face #{face}: {e}"))?;
+            for eu in &reader.d.edgeuses[first_use..] {
+                if eu.edge < first_edge {
+                    return Err(format!(
+                        "face #{face} shares an edge between separate shells"
+                    ));
+                }
+                if let Some(other) = owners.insert(eu.edge, index) {
+                    adjacent[index].push(other);
+                    adjacent[other].push(index);
+                }
+            }
+        }
+        let mut seen = vec![false; adjacent.len()];
+        let mut pending = vec![0];
+        while let Some(index) = pending.pop() {
+            if !std::mem::replace(&mut seen[index], true) {
+                pending.extend(&adjacent[index]);
+            }
+        }
+        if seen.contains(&false) {
+            return Err(format!(
+                "shell #{s} has disconnected faces. Export separate closed solids."
+            ));
         }
         if uses.values().any(|u| *u != [1, 1]) {
             return Err(format!("shell #{s} has an open or multiply used edge"));

@@ -369,13 +369,73 @@ pub(super) fn face(
     }
     if let Support::Sphere(f, r) = s {
         if whole {
+            // A doubled meridian closes the complete spherical parameter patch only
+            // when it reaches both poles. A vertex loop can also mark its singularity.
+            let poles = [f.o + f.z * r, f.o - f.z * r];
+            if counts.is_empty() {
+                if loops.len() != 1
+                    || !poles
+                        .iter()
+                        .any(|p| p.distance(d.vertices[loops[0].vertex as usize].point) <= g.tol)
+                {
+                    return Err("the spherical vertex loop misses its pole".into());
+                }
+            } else {
+                let reached = poles.map(|pole| {
+                    counts.keys().any(|&i| {
+                        let e = &d.edges[i as usize];
+                        [e.start_vertex, e.end_vertex]
+                            .iter()
+                            .any(|&v| pole.distance(d.vertices[v as usize].point) <= g.tol)
+                    })
+                });
+                if reached != [true, true] {
+                    return Err("the spherical seam does not reach both poles".into());
+                }
+            }
             return Ok(sign * 4. * PI * r.powi(3) / 3.);
         }
         let a = (sign * angle).rem_euclid(4. * PI) * r * r;
         return Ok(((f.o - origin).dot(vector_area) + sign * r * a) / 3.);
     }
     if let Support::Torus(_, r, t) = s {
-        if whole && counts.len() == 2 {
+        if whole {
+            if counts.len() != 2 {
+                return Err("the torus needs two independent closed seams".into());
+            }
+            // Follow the two oriented curves on the periodic surface. Their lattice
+            // determinant is one when their chart covers the torus exactly once.
+            let mut winding = Vec::new();
+            for &index in counts.keys() {
+                let e = &d.edges[index as usize];
+                let c = &d.curves_3d[e.curve as usize].object;
+                if e.start_vertex != e.end_vertex {
+                    return Err("a torus seam is open".into());
+                }
+                let mut w = [0., 0.];
+                let mut last = None::<Vec2>;
+                for j in 0..=64 {
+                    let p = c
+                        .evaluate_point(
+                            k,
+                            e.interval.min()
+                                + (e.interval.max() - e.interval.min()) * j as f64 / 64.,
+                        )
+                        .msg()?;
+                    let uv = s.uv(k, p, g.tol)?;
+                    if let Some(old) = last {
+                        for (a, b) in w.iter_mut().zip([uv.x - old.x, uv.y - old.y]) {
+                            *a += b - TAU * (b / TAU).round();
+                        }
+                    }
+                    last = Some(uv);
+                }
+                winding.push(w.map(|n| (n / TAU).round() as i64));
+            }
+            let ([a, b], [c, d]) = (winding[0], winding[1]);
+            if (a * d - b * c).abs() != 1 {
+                return Err("the torus seams do not go around both directions once".into());
+            }
             return Ok(sign * 2. * PI * PI * r * t * t);
         }
     }

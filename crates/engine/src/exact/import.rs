@@ -23,10 +23,10 @@ pub struct ImportedBody {
     text: Arc<str>,
     digest: [u8; 32],
     pub(crate) preview: Arc<makepad_csg_graph::TriMesh>,
-    pub bounds: [crate::P3; 2],
-    pub volume: f64,
-    pub area: f64,
-    pub faces: usize,
+    bounds: [crate::P3; 2],
+    volume: f64,
+    area: f64,
+    faces: usize,
 }
 impl PartialEq for ImportedBody {
     fn eq(&self, other: &Self) -> bool {
@@ -42,6 +42,19 @@ impl std::fmt::Debug for ImportedBody {
     }
 }
 impl ImportedBody {
+    pub fn volume(&self) -> f64 {
+        self.volume
+    }
+    pub fn area(&self) -> f64 {
+        self.area
+    }
+    pub fn face_count(&self) -> usize {
+        self.faces
+    }
+    pub fn bounds(&self) -> [crate::P3; 2] {
+        self.bounds
+    }
+
     pub(super) fn records(&self, base: usize, name: &str) -> R<(Vec<String>, usize)> {
         let file = part21::parse(&self.text)?;
         let id = solids(&file).next().ok_or("Missing embedded solid")?;
@@ -118,6 +131,11 @@ fn prepare(
 ) -> R<ImportedBody> {
     let frame = instance.frame.clone()?;
     let g = placements::geometry(file, instance.context)?;
+    if file.has(id, "FACETED_BREP") {
+        return Err(
+            "the file contains facets. Export this part as an advanced B-rep solid.".into(),
+        );
+    }
     let (mut body, volume) = topology::build(k, &g, id, true)?;
     if frame != Frame::IDENTITY {
         let xyz = |v: makepad_csg_brep::math::Vec3| [v.x, v.y, v.z];
@@ -145,11 +163,34 @@ fn prepare(
     let source = if g.mm == 1. && g.angle == 1. && frame == Frame::IDENTITY {
         source::records(file, id, 0, name)?
     } else {
+        source::reachable(file, id)?;
         None
     };
     let text: Arc<str> = match source {
         Some((rows, root)) => super::step::StepFile::from_source_rows(rows, root)?.into(),
-        None => super::step::StepFile::source(k, &mut body, name)?.into(),
+        None => {
+            // A converted placement, unit or support uses the writer's native geometry.
+            // Exercise precisely the source that a subsequent native Open will rebuild.
+            let text = super::step::StepFile::source(k, &mut body, name)?;
+            let canonical = part21::parse(&text)?;
+            let root = placements::instances(&canonical)?
+                .into_iter()
+                .next()
+                .ok_or("Missing normalized solid")?;
+            let metric = placements::geometry(&canonical, root.context)?;
+            let (mut restored, enclosed) = topology::build(k, &metric, root.id, true)?;
+            let (v, a) = query::volume_area(k, &mut restored, 1e-9).msg()?;
+            let agrees = |left: f64, right: f64| (left - right).abs() <= right.abs() * 1e-6;
+            if !agrees(v, volume)
+                || !agrees(enclosed, volume)
+                || !agrees(a, m.area)
+                || query::measure(k, &mut restored).msg()?.faces != m.faces
+            {
+                return Err("converting this part to millimetre STEP changes its boundary or mass properties. Export it as an advanced B-rep in millimetres.".into());
+            }
+            body = restored;
+            text.into()
+        }
     };
     let mut mesh = tess::tessellate(
         k,
@@ -194,11 +235,14 @@ pub fn import_step(text: &str) -> R<StepImport> {
                 for (i, instance) in instances.iter().enumerate() {
                     let id = instance.id;
                     let row = file.row(id)?;
-                    let name = row
-                        .iter()
-                        .find_map(|(_, args)| args.first()?.text().ok())
+                    let name = file
+                        .fields(id, "REPRESENTATION_ITEM")
+                        .ok()
+                        .and_then(|args| args.first()?.text().ok())
+                        .or_else(|| row.iter().find_map(|(_, args)| args.first()?.text().ok()))
                         .filter(|s| !s.is_empty())
                         .map(str::to_owned)
+                        .or_else(|| instance.label.clone())
                         .unwrap_or_else(|| format!("Solid {}", i + 1));
                     let result = guarded(stack_size(), &CancelToken::new(), None, || {
                         prepare(&mut new_kernel(), &file, id, &name, instance)

@@ -39,18 +39,31 @@ fn params(a: &[Value], ids: &HashMap<Id, usize>) -> String {
     )
 }
 
+pub(super) fn reachable(file: &File, id: Id) -> R<BTreeSet<Id>> {
+    let mut seen = BTreeSet::new();
+    let mut pending = vec![id];
+    while let Some(i) = pending.pop() {
+        if seen.insert(i) {
+            for (_, args) in file.row(i)? {
+                for v in args {
+                    visit(v, &mut |j| pending.push(j));
+                }
+            }
+        }
+    }
+    Ok(seen)
+}
+
 pub(super) fn records(
     file: &File,
     id: Id,
     base: usize,
     name: &str,
 ) -> R<Option<(Vec<String>, usize)>> {
-    let mut reachable = BTreeSet::new();
-    let mut pending = vec![id];
-    while let Some(i) = pending.pop() {
-        if !reachable.insert(i) {
-            continue;
-        }
+    // Check every transitive reference even when an unsupported wrapper must be
+    // rewritten by the kernel (e.g. a seam with two associated pcurves).
+    let reachable = reachable(file, id)?;
+    for &i in &reachable {
         for (tag, args) in file.row(i)? {
             let count = match tag.as_str() {
                 "MANIFOLD_SOLID_BREP"
@@ -103,9 +116,6 @@ pub(super) fn records(
             };
             if args.len() != count {
                 return Ok(None);
-            }
-            for v in args {
-                visit(v, &mut |j| pending.push(j))
             }
         }
     }

@@ -5,7 +5,7 @@ use super::{
     solids, units,
 };
 use makepad_csg_brep::math::Vec3;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashSet};
 
 impl Frame {
     pub const IDENTITY: Self = Self {
@@ -39,6 +39,7 @@ impl Frame {
 pub struct Instance {
     pub id: Id,
     pub context: Id,
+    pub label: Option<String>,
     pub frame: R<Frame>,
 }
 struct Child {
@@ -49,6 +50,7 @@ struct Child {
 #[derive(Default)]
 struct Rep {
     ctx: Id,
+    label: Option<String>,
     solids: Vec<Id>,
     children: Vec<Child>,
 }
@@ -63,6 +65,14 @@ pub(super) fn geometry(file: &File, ctx: Id) -> R<Geometry<'_>> {
     })
 }
 fn operator(g: &Geometry<'_>, id: Id) -> R<Frame> {
+    if g.file
+        .has(id, "CARTESIAN_TRANSFORMATION_OPERATOR_3DNON_UNIFORM")
+    {
+        return Err(
+            "non-uniformly scaled placements are unsupported. Export the part at its actual size."
+                .into(),
+        );
+    }
     let derived = g.file.fields(id, "CARTESIAN_TRANSFORMATION_OPERATOR_3D")?;
     let (axes, z) = if derived.len() == 1 {
         (
@@ -77,7 +87,9 @@ fn operator(g: &Geometry<'_>, id: Id) -> R<Frame> {
         (&derived[start..start + 4], derived.at(start + 4)?)
     };
     if !matches!(axes.at(3)?, Value::Omitted) && axes.at(3)?.num()? != 1. {
-        return Err("scaled placements are unsupported. Export the part at its actual size.".into());
+        return Err(
+            "scaled placements are unsupported. Export the part at its actual size.".into(),
+        );
     }
     let dir = |v: &Value| -> R<Option<Vec3>> {
         if matches!(v, Value::Omitted) {
@@ -137,10 +149,12 @@ fn visit(
     let rep = reps
         .get(&id)
         .ok_or_else(|| format!("missing shape representation #{id}"))?;
+    let label = path.iter().rev().find_map(|r| reps[r].label.as_ref());
     for &i in &rep.solids {
         out.push(Instance {
             id: i,
             context: rep.ctx,
+            label: label.cloned(),
             frame: frame.clone(),
         })
     }
@@ -163,14 +177,63 @@ fn visit(
     path.pop();
     Ok(())
 }
+// Many exporters leave the B-rep name blank and name just the associated product.
+fn product_name<'a>(file: &'a File, definition: &[Value]) -> Option<&'a str> {
+    let shape = file
+        .fields(definition.first()?.id().ok()?, "PRODUCT_DEFINITION_SHAPE")
+        .ok()?;
+    let def = file
+        .fields(shape.get(2)?.id().ok()?, "PRODUCT_DEFINITION")
+        .ok()?;
+    let formation = file
+        .row(def.get(2)?.id().ok()?)
+        .ok()?
+        .iter()
+        .find(|(tag, _)| tag.starts_with("PRODUCT_DEFINITION_FORMATION"))?;
+    let prod = file
+        .fields(formation.1.get(2)?.id().ok()?, "PRODUCT")
+        .ok()?;
+    [prod.get(1), prod.first()]
+        .into_iter()
+        .flatten()
+        .filter_map(|v| v.text().ok())
+        .find(|s| !s.is_empty())
+}
+
 pub(super) fn instances(file: &File) -> R<Vec<Instance>> {
     let all = solids(file).collect::<HashSet<_>>();
     let mut reps = BTreeMap::new();
     let mut referenced = HashSet::new();
     let mut used = HashSet::new();
     let mut relations = Vec::new();
-    let mut maps = HashMap::new();
+    let mut maps = BTreeMap::new();
+    let mut products = BTreeMap::new();
+    let mut related = Vec::new();
     for (&id, row) in &file.rows {
+        if let Some((_, definition)) = row
+            .iter()
+            .find(|(tag, _)| tag == "SHAPE_DEFINITION_REPRESENTATION")
+        {
+            if let (Some(label), Some(rep)) = (
+                product_name(file, definition),
+                definition.get(1).and_then(|v| v.id().ok()),
+            ) {
+                products.entry(rep).or_insert(label);
+            }
+        }
+        if let Ok(rel) = file.fields(id, "SHAPE_REPRESENTATION_RELATIONSHIP") {
+            if !file.has(id, "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION") {
+                let rel = file
+                    .fields(id, "REPRESENTATION_RELATIONSHIP")
+                    .unwrap_or(rel);
+                if let (Some(a), Some(b)) = (
+                    rel.get(2).and_then(|v| v.id().ok()),
+                    rel.get(3).and_then(|v| v.id().ok()),
+                ) {
+                    related.push((a, b));
+                }
+            }
+        }
         if file.has(id, "CONTEXT_DEPENDENT_SHAPE_REPRESENTATION") {
             return Err(format!(
                 "STEP entity #{id} places an assembly. Export its parts as individual solids."
@@ -201,7 +264,13 @@ pub(super) fn instances(file: &File) -> R<Vec<Instance>> {
                     | "FACETED_BREP_SHAPE_REPRESENTATION"
             )
         }) {
+            let a = file.fields(id, "REPRESENTATION").unwrap_or(a);
             let mut rep = Rep {
+                label: a
+                    .first()
+                    .and_then(|v| v.text().ok())
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_owned),
                 ctx: a.at(2)?.id()?,
                 ..Default::default()
             };
@@ -214,6 +283,18 @@ pub(super) fn instances(file: &File) -> R<Vec<Instance>> {
                 }
             }
             reps.insert(id, rep);
+        }
+    }
+    for (a, b) in related {
+        if let Some(&label) = products.get(&a) {
+            products.entry(b).or_insert(label);
+        } else if let Some(&label) = products.get(&b) {
+            products.entry(a).or_insert(label);
+        }
+    }
+    for (id, name) in products {
+        if let Some(rep) = reps.get_mut(&id) {
+            rep.label.get_or_insert_with(|| name.to_owned());
         }
     }
     for (parent, items) in maps {
@@ -246,6 +327,7 @@ pub(super) fn instances(file: &File) -> R<Vec<Instance>> {
         out.push(Instance {
             id,
             context: 0,
+            label: None,
             frame: Err(if used.contains(&id) {
                 "cyclic placement with no root representation".into()
             } else {

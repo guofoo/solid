@@ -132,7 +132,7 @@ impl StepFile {
             if let Solid::Imported(body)=source{
                 let (rows,root)=body.records(self.rows.len(),name).map_err(StepError::Encoding)?;
                 self.rows.extend(rows);self.solids.push(root);
-                return Ok((body.volume,body.area));
+                return Ok((body.volume(),body.area()));
             }
         }
         let matrix = crate::placement_matrix(position, rotation);

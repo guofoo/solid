@@ -231,8 +231,33 @@ impl Parser<'_> {
                     );
                     self.i += 4
                 }
+                b'\\' if self.src[self.i..].starts_with(b"PA\\") => {
+                    self.i += 3;
+                }
+                b'\\' if self.src[self.i..].starts_with(b"S\\") => {
+                    self.i += 2;
+                    let c = self.peek();
+                    if !(0x20..=0x7e).contains(&c) {
+                        return Err(self.err("invalid STEP character escape"));
+                    }
+                    self.i += 1;
+                    s.push(char::from(c + 128));
+                }
+                b'\\' => {
+                    return Err(self
+                        .err("unsupported STEP string escape. Use Unicode escapes for this name."))
+                }
                 _ if b.is_ascii() => s.push(b as char),
-                _ => return Err(self.err("use STEP escapes for non-ASCII text")),
+                // Edition 3 Part 21 also permits UTF-8. The entry point takes a valid str.
+                _ => {
+                    let start = self.i - 1;
+                    while self.src.get(self.i).is_some_and(|b| b & 0xc0 == 0x80) {
+                        self.i += 1;
+                    }
+                    let text = std::str::from_utf8(&self.src[start..self.i])
+                        .map_err(|_| self.err("invalid UTF-8"))?;
+                    s.push_str(text);
+                }
             }
         }
     }
@@ -336,6 +361,7 @@ pub fn parse(src: &str) -> R<File> {
                     [
                         "AUTOMOTIVE_DESIGN",
                         "CONFIG_CONTROL_DESIGN",
+                        "AP203_CONFIGURATION_CONTROLLED_3D_DESIGN_OF_MECHANICAL_PARTS_AND_ASSEMBLIES",
                         "AP242_MANAGED_MODEL_BASED_3D_ENGINEERING",
                     ]
                     .iter()

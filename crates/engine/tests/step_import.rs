@@ -37,9 +37,9 @@ fn hand_authored_schemas_escaped_name_and_units() {
         (mm_tetra().replace(".MILLI.", "$"), 1000.),
     ] {
         let b = sole(&text);
-        close(b.volume, scale * scale * scale / 6.);
-        close(b.area, scale * scale * (3. + 3f64.sqrt()) / 2.);
-        assert_eq!(b.faces, 4);
+        close(b.volume(), scale * scale * scale / 6.);
+        close(b.area(), scale * scale * (3. + 3f64.sqrt()) / 2.);
+        assert_eq!(b.face_count(), 4);
         assert!(
             b.step().contains("AUTOMOTIVE_DESIGN") && b.step().contains("SI_UNIT(.MILLI.,.METRE.)")
         );
@@ -54,16 +54,16 @@ fn hand_authored_schemas_escaped_name_and_units() {
 #[test]
 fn hand_authored_seam_and_cone_vertex_loop_have_their_file_mass() {
     let ball = sole(SPHERE);
-    close(ball.volume, 4. * std::f64::consts::PI * 125. / 3.);
-    assert_eq!(ball.faces, 1);
+    close(ball.volume(), 4. * std::f64::consts::PI * 125. / 3.);
+    assert_eq!(ball.face_count(), 1);
     let direct = sole(&SPHERE.replace("#9,#14,.T.", "#9,#13,.T."));
-    close(ball.area, direct.area);
+    close(ball.area(), direct.area());
     let cone = sole(CONE);
-    close(cone.volume, 1000. * std::f64::consts::PI / 3.);
-    assert_eq!(cone.faces, 2);
+    close(cone.volume(), 1000. * std::f64::consts::PI / 3.);
+    assert_eq!(cone.face_count(), 2);
     assert!(cone.step().contains("CONICAL_SURFACE"));
     let degree=additional(&CONE.replace("0.7853981633974483","45.").replace("(#300,#301,#302)","(#300,#352,#302)"),"#351=PLANE_ANGLE_MEASURE_WITH_UNIT(PLANE_ANGLE_MEASURE(0.017453292519943295),#301);\n#352=(CONVERSION_BASED_UNIT('degree',#351) NAMED_UNIT(*) PLANE_ANGLE_UNIT());");
-    close(sole(&degree).volume, cone.volume);
+    close(sole(&degree).volume(), cone.volume());
     let wrong = CONE.replace("#20=VERTEX_LOOP('',#10)", "#20=VERTEX_LOOP('',#12)");
     assert!(error(&wrong).contains("apex"));
 }
@@ -82,17 +82,17 @@ fn rigid_placement_is_relative_to_mapping_origin_and_each_representation_uses_it
 #339=SHAPE_REPRESENTATION('',(#337),#338);"#).replace("#311,#304","#311,#339");
     let b = sole(&map);
     for (coord, want) in b
-        .bounds
+        .bounds()
         .into_iter()
         .flatten()
         .zip([-5.4, 4.6, 40., 20., 30., 65.4])
     {
         close(coord, want)
     }
-    close(b.volume, 25.4f64.powi(3) / 6.);
+    close(b.volume(), 25.4f64.powi(3) / 6.);
     let stored = ImportedBody::from_step_source(b.step()).unwrap();
-    close(stored.area, b.area);
-    close(stored.bounds[0][1], 4.6);
+    close(stored.area(), b.area());
+    close(stored.bounds()[0][1], 4.6);
     assert!(error(&map.replace("#332,1.,#335", "#332,2.,#335")).contains("scaled"));
 }
 #[test]
@@ -151,9 +151,9 @@ fn linear_and_revolution_surfaces_share_the_bounded_cylinder_and_its_bore_axis()
     ] {
         let source = cylinder.replace("CYLINDRICAL_SURFACE('',#4,2.)", support);
         let b = sole(&source);
-        assert_eq!(b.faces, 3);
-        close(b.volume, 12. * std::f64::consts::PI);
-        close(b.area, 20. * std::f64::consts::PI);
+        assert_eq!(b.face_count(), 3);
+        close(b.volume(), 12. * std::f64::consts::PI);
+        close(b.area(), 20. * std::f64::consts::PI);
         let mesh = MeshEngine::new().build(&Solid::Imported(b)).unwrap();
         assert!(mesh.exact);
         assert!(
@@ -177,7 +177,7 @@ fn curved_supports_accept_rational_and_polynomial_edge_curves_in_both_senses() {
                     .replace("(#1,#402,#2)", "(#2,#402,#1)")
                     .replace("#11,#12,#22,.T.", "#11,#12,#22,.F.")
             }
-            close(sole(&text).volume, 1. / 6.);
+            close(sole(&text).volume(), 1. / 6.);
         }
     }
 }
@@ -267,4 +267,128 @@ fn a_native_generator_and_the_same_import_take_the_same_modeling_tools() {
         };
         check(op(block.clone()), op(imported.clone()))
     }
+}
+#[test]
+fn disconnected_faces_inside_one_shell_and_wrong_periodic_seams_are_refused() {
+    let block = Solid::Box { size: [10.; 3] };
+    let mut file = StepFile::default();
+    file.add("First", &block, [0.; 3], [0.; 3]).unwrap();
+    file.add("Second", &block, [20., 0., 0.], [0.; 3]).unwrap();
+    let text = String::from_utf8(file.finish().unwrap()).unwrap();
+    let shells = text
+        .lines()
+        .filter(|l| l.contains("=CLOSED_SHELL"))
+        .collect::<Vec<_>>();
+    let second_faces = shells[1]
+        .split_once("'',(")
+        .unwrap()
+        .1
+        .trim_end_matches("));");
+    let both = text.replace(
+        shells[0],
+        &shells[0].replace("));", &format!(",{second_faces}));")),
+    );
+    let result = import_step(&both).unwrap();
+    assert_eq!(result.bodies.len(), 1);
+    assert_eq!(result.bodies[0].0, "Second");
+    assert!(
+        result.omitted[0].contains("disconnected faces"),
+        "{:?}",
+        result.omitted
+    );
+    assert!(error(&SPHERE.replace("(0.,0.,-5.)", "(5.,0.,0.)")).contains("seam"));
+    assert!(error(&SPHERE.replace("(#36,#37)", "(#36,#999)")).contains("missing entity #999"));
+
+    let mut file = StepFile::default();
+    file.add(
+        "Ring",
+        &Solid::Torus {
+            radius: 18.,
+            tube: 4.,
+        },
+        [0.; 3],
+        [0.; 3],
+    )
+    .unwrap();
+    let text = String::from_utf8(file.finish().unwrap()).unwrap();
+    let curves: Vec<_> = text
+        .lines()
+        .filter(|line| line.contains("=EDGE_CURVE("))
+        .collect();
+    assert_eq!(curves.len(), 2);
+    // Keep each seam entity and all four edge uses. Point both at the same 3D circle.
+    let circle = |line: &str| line.split(',').nth(3).unwrap().to_owned();
+    let invalid = text.replace(
+        curves[1],
+        &curves[1].replace(&circle(curves[1]), &circle(curves[0])),
+    );
+    let why = error(&invalid);
+    assert!(why.contains("torus seams"), "{why}");
+}
+
+#[test]
+fn hand_authored_rectangular_polynomial_and_rational_surfaces_have_the_same_triangular_trim() {
+    let flat = additional(&mm_tetra(), "#402=CARTESIAN_POINT('',(1.,1.,0.));");
+    let net = "((#1,#2),(#3,#402))";
+    let surface=format!("B_SPLINE_SURFACE_WITH_KNOTS('',1,1,{net},.UNSPECIFIED.,.F.,.F.,.F.,(2,2),(2,2),(0.,1.),(0.,1.),.UNSPECIFIED.)");
+    let rational=format!("(BOUNDED_SURFACE() B_SPLINE_SURFACE(1,1,{net},.UNSPECIFIED.,.F.,.F.,.F.) B_SPLINE_SURFACE_WITH_KNOTS((2,2),(2,2),(0.,1.),(0.,1.),.UNSPECIFIED.) GEOMETRIC_REPRESENTATION_ITEM() RATIONAL_B_SPLINE_SURFACE(((1.,1.),(2.,2.))) REPRESENTATION_ITEM('') SURFACE())");
+    for support in [&surface, &rational] {
+        let b = sole(&flat.replace("PLANE('',#57)", support));
+        close(b.volume(), 1. / 6.);
+        close(b.area(), (3. + 3f64.sqrt()) / 2.);
+        assert_eq!(b.face_count(), 4);
+    }
+}
+
+#[test]
+fn an_extruded_ellipse_keeps_its_elliptical_boundaries() {
+    let cylinder = include_str!("step_fixtures/cylinder-seam.step");
+    let source = cylinder
+        .replace(
+            "CYLINDRICAL_SURFACE('',#4,2.)",
+            "SURFACE_OF_LINEAR_EXTRUSION('',#14,#17)",
+        )
+        .replace("CIRCLE('',#4,2.)", "ELLIPSE('',#4,2.,1.)")
+        .replace("CIRCLE('',#7,2.)", "ELLIPSE('',#7,2.,1.)");
+    let body = sole(&source);
+    close(body.volume(), 6. * std::f64::consts::PI);
+    assert!(body.step().contains("ELLIPSE") && body.step().contains("B_SPLINE_SURFACE"));
+}
+
+#[test]
+fn complex_solid_components_get_their_inherited_shell_and_name() {
+    let simple=SPHERE.replace("MANIFOLD_SOLID_BREP('Ball',#21)","(GEOMETRIC_REPRESENTATION_ITEM() MANIFOLD_SOLID_BREP(#21) REPRESENTATION_ITEM('Ball') SOLID_MODEL())");
+    let got = import_step(&simple).unwrap();
+    assert_eq!(got.bodies[0].0, "Ball");
+    close(
+        got.bodies[0].1.volume(),
+        4. * std::f64::consts::PI * 125. / 3.,
+    );
+    let faceted = SPHERE.replace("MANIFOLD_SOLID_BREP(", "FACETED_BREP(");
+    assert!(error(&faceted).contains("Export this part as an advanced B-rep"));
+}
+#[test]
+fn alternatively_named_products_and_unicode_encodings_survive_reopening() {
+    let name = r"Gauge ''A'' \X2\00D8D83DDE00\X0\";
+    for encoded in [
+        r"Gauge ''A'' \X4\000000D80001F600\X0\",
+        r"Gauge ''A'' \PA\\S\X😀",
+        "Gauge ''A'' Ø😀",
+    ] {
+        let src = INCH.replace(name, encoded);
+        let got = import_step(&src).unwrap();
+        assert_eq!(got.bodies[0].0, "Gauge 'A' Ø😀");
+        let stored = import_step(got.bodies[0].1.step()).unwrap();
+        assert_eq!(stored.bodies[0].0, got.bodies[0].0);
+    }
+    let blank = INCH
+        .replace(name, "")
+        .replace("'Part','Part'", "'017','Housing'")
+        .replace(
+            "CONFIG_CONTROL_DESIGN",
+            "AP203_CONFIGURATION_CONTROLLED_3D_DESIGN_OF_MECHANICAL_PARTS_AND_ASSEMBLIES_MIM_LF",
+        );
+    assert_eq!(import_step(&blank).unwrap().bodies[0].0, "Housing");
+    let linked=additional(&blank.replace("#311,#304","#311,#401"),"#401=SHAPE_REPRESENTATION('',(),#303);\n#402=SHAPE_REPRESENTATION_RELATIONSHIP('','',#401,#304);");
+    assert_eq!(import_step(&linked).unwrap().bodies[0].0, "Housing");
 }

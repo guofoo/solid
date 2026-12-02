@@ -553,7 +553,7 @@ impl Document {
     /// Volume in mm³ from primitive dimensions or straight extrusion area and height.
     pub fn volume_of(&self, id: ItemId) -> Option<f64> {
         match &self.item(id)?.kind {
-            Kind::Imported(source) => Some(source.volume),
+            Kind::Imported(source) => Some(source.volume()),
             Kind::Shape(shape) => Some(shape.volume()),
             Kind::Extrude { sketch, height, draft, .. } if *draft == 0. => {
                 let input = self.item(*sketch)?.sketch()?;
@@ -1040,7 +1040,7 @@ impl Document {
     /// A rough bounding box in the parent's frame, for placing new shapes beside existing roots.
     fn placed_bounds(&self, item: &Item) -> [[f64; 3]; 2] {
         let bounds = match &item.kind {
-            Kind::Imported(source) => source.bounds,
+            Kind::Imported(source) => source.bounds(),
             Kind::Sketch(_) | Kind::Plane(_) => [[0.; 3]; 2],
             Kind::Extrude { sketch, height, both, draft } => {
                 let [lo, hi] = self.feature_bounds(*sketch, Some((*height, *both)), None);

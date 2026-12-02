@@ -42,10 +42,10 @@ fn check(name: &str, cases: Vec<(&str, Solid)>) {
     fs::write(&step, &initial).unwrap();
     let imported=import_step(&initial).unwrap_or_else(|e|panic!("{name}: {e}"));
     assert!(imported.omitted.is_empty(),"{name}: {:?}",imported.omitted);
-    assert_eq!(imported.bodies.iter().map(|(_,s)|s.faces).sum::<usize>(),initial.matches("=ADVANCED_FACE(").count());
+    assert_eq!(imported.bodies.iter().map(|(_,s)|s.face_count()).sum::<usize>(),initial.matches("=ADVANCED_FACE(").count());
     for (label,v,a) in expected{
         let parts=imported.bodies.iter().filter(|(n,_)|n==label);
-        let (w,b)=parts.fold((0.,0.),|(v,a),(_,s)|(v+s.volume,a+s.area));
+        let (w,b)=parts.fold((0.,0.),|(v,a),(_,s)|(v+s.volume(),a+s.area()));
         assert!((w-v).abs()<=v*1e-6&&(a-b).abs()<=a*1e-6,"{label}: {w} vs {v}, {a} vs {b}");
     }
     let export=|parts:StepImport|{
