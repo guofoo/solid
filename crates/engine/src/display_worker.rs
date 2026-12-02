@@ -187,10 +187,7 @@ fn preview_loop(shared: Arc<Shared>, exact: bool) {
             }
             let preview = if exact && solid.needs_pick_resolution() {
                 let hints = shared.state.lock().unwrap().hints.get(id).cloned().unwrap_or_default();
-                let mut recipe = solid.clone();
-                let mut bindings = crate::bindings::Bindings::default();
-                bindings.prepare(&mut recipe,&hints,&mut |_| Err(crate::BuildError::new("Checking the named face or edge.")))
-                    .and_then(|()| engine.build_cancellable(&recipe,&stop))
+                engine.named_preview(solid,&hints,&stop)
             } else { engine.build_cancellable(solid, &stop) };
             result.bodies.push((*id, preview));
         }
@@ -314,7 +311,7 @@ fn exact_loop(shared: Arc<Shared>) {
 
 type BodyResult = Result<Arc<crate::Mesh>, crate::BuildError>;
 
-fn refine_while_quiet(
+pub(crate) fn refine_while_quiet(
     mut run: impl FnMut(Duration) -> BodyResult,
     mut retry: impl FnMut() -> bool,
 ) -> BodyResult {

@@ -40,7 +40,7 @@ type PickKey = ([u64; 3], [u64; 3]);
 
 /// Backend on makepad-csg-graph (triangle meshes).
 pub struct MeshEngine {
-    exact: Option<crate::exact::Exact>,
+    pub(crate) exact: Option<crate::exact::Exact>,
     preview_first: bool,
     retired_wait: Option<Arc<std::sync::atomic::AtomicBool>>,
     evaluator: csg::Evaluator,
@@ -183,10 +183,10 @@ impl MeshEngine {
                 Refinement::TimedOut => { timed_out = true; Ok(None) }
             }
         };
-        let resolve = bindings.prepare(&mut prepared, &[], &mut exact);
+        let resolve = bindings.prepare(&mut prepared, &[], &mut |s,_| exact(s));
         let result = match resolve.and_then(|()| exact(&prepared)) {
             Ok(Some(mesh)) => mesh,
-            Ok(None) => verified_preview.map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error() } else { e })?,
+            Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error() } else { e })?,
             Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, approximation::TIMEOUT.into())).ok_or_else(timeout_error),
             Err(e) => return Err(e),
         };
@@ -196,6 +196,7 @@ impl MeshEngine {
             if let Some(why) = reason { mesh.approximation = std::sync::OnceLock::from(why); }
         }
         if let Some(entry) = bindings.repaired_hole_entry { mesh.repaired_hole_entry = Some(entry); }
+        mesh.sketch_frame = bindings.sketch_frame;
         mesh.captured = bindings.captured;
         mesh.hole_command_input = bindings.hole_command_input;
         mesh.resolved = bindings.hints;
@@ -219,6 +220,24 @@ impl MeshEngine {
             Refinement::Unsupported(None) => preview,
             Refinement::TimedOut => preview.map(|m| settled(m, approximation::TIMEOUT.into())).map_err(|_| timeout_error()),
         }
+    }
+
+    pub(crate) fn named_preview(&mut self, solid: &Solid, hints: &[crate::bindings::Hint], stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
+        let mut prepared = solid.clone();
+        let mut bindings = crate::bindings::Bindings::default();
+        bindings.prepare(&mut prepared, hints, &mut |source, plane| {
+            if !plane { return Err(BuildError::new("Checking the named face or edge.")); }
+            // A composite may have several parallel faces with different owners. Wait for exact.
+            let mut primitive = source;
+            while let Solid::Tagged {solid,..} | Solid::Placed {solid,..} = primitive { primitive = solid; }
+            if !matches!(primitive,Solid::Box {..}|Solid::Cylinder {..}|Solid::Extrude {..}) { return Ok(None); }
+            let mut mesh = self.build_preview(source, stop)?;
+            Arc::make_mut(&mut mesh).item_frames = source.item_frames();
+            Ok(Some(mesh))
+        })?;
+        let mut result = self.build_preview(&prepared, stop)?;
+        if bindings.sketch_frame.is_some() { Arc::make_mut(&mut result).sketch_frame = bindings.sketch_frame; }
+        Ok(result)
     }
 
     /// An engine with nothing built yet.
@@ -254,6 +273,9 @@ impl Engine for MeshEngine {
     }
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
+        if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnFace(_))) {
+            return self.named_preview(solid, &[], stop);
+        }
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
         if self.exact.is_some() && solid.needs_pick_resolution() {
             let mesh=self.build_named(solid,None,FIRST_ALLOWANCE,stop)?;
@@ -427,6 +449,7 @@ fn lower(
             }
             return lower(graph, solid, engine, stop, picks);
         }
+        Solid::OnFace(_) => return Err(BuildError::new("The sketch plane has not been resolved.")),
         Solid::Invalid(reason) => return Err(BuildError::new(reason)),
         Solid::Box { size } => {
             positive("box width (X)", size[0])?;

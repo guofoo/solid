@@ -164,7 +164,7 @@ with opened(file) as w:
     w.select('Extrude 1'); w.field(1,30)
     w.volume('Extrude 1',4*pi*4**2*30)
     volume+=4*pi*4**2*30
-    w.combine('Shell 1','Extrude 1','Union','Union 1',volume,hidden=False)
+    w.volume('Union 1',volume)
     w.pick('Top',38,23,frame=True)
     w.press('Sketch on Face')
     for x,z in spots:
@@ -172,11 +172,11 @@ with opened(file) as w:
         w.pick(None,x,z,depth=-12)
         w.field(0,1.5)
     w.press('Finish Sketch')
-    w.press('Extrude')
-    w.select('Extrude 2'); w.field(1,-12)
+    w.press('Extrude Cut')
+    w.select('Extrude 2'); w.field(1,12)
     w.volume('Extrude 2',4*pi*1.5**2*12)
     volume-=4*pi*1.5**2*12
-    w.combine('Union 1','Extrude 2','Cut','Cut 1',volume,hidden=False)
+    w.volume('Cut 1',volume)
     volume-=5*2*15*2
     w.combine('Cut 1','Vent cutters','Cut','Cut 2',volume)
     w.pick('Top',49,0,frame=True,zoom=True)
@@ -185,11 +185,11 @@ with opened(file) as w:
     w.pick(None,47,-5,depth=-20)
     w.field(0,'26 10')
     w.press('Finish Sketch')
-    w.press('Extrude')
-    w.select('Extrude 3'); w.field(1,-6)
+    w.press('Extrude Cut')
+    w.select('Extrude 3'); w.field(1,6)
     w.volume('Extrude 3',26*10*6)
     volume-=10*6*2
-    w.combine('Cut 2','Extrude 3','Cut','Cut 3',volume,hidden=False)
+    w.volume('Cut 3',volume)
     w.pick('Bottom',0,35,frame=True)
     w.press('Chamfer')
     w.volume('Chamfer 1',volume-bevel(100))
@@ -246,7 +246,7 @@ for count, expected in [(2,30000-48*28*16),(3,30000-48*28*18)]:
         w.press('Save')
     saved=json.loads(path.read_text())
     feature=next(i for i in saved['items'] if 'shell' in i)
-    assert saved['version']==16 and len(feature['shell']['open'])==count
+    assert saved['version']==19 and len(feature['shell']['open'])==count
     assert len(feature['pick_names'])==count and all(feature['pick_names'])
     with opened(path) as w: w.volume('Shell 1',expected)
 

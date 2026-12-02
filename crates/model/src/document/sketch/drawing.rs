@@ -130,6 +130,7 @@ impl Document {
                 }
             };
             let id = s.add_curve(c, ids)?;
+            s.construction.insert(id);
             let corners = match c.ends() {
                 Some((a, b)) => vec![a, b],
                 None => vec![c.center().unwrap()],
@@ -158,9 +159,6 @@ impl Document {
         self.edit_sketch(sketch, None, |s, _| {
             for &curve in curves {
                 if s.curve(curve).is_none() { return Err(format!("Missing curve {curve}.")); }
-                if s.outlines.iter().any(|(_, edges)| edges.contains(&curve)) {
-                    return Err("This curve belongs to an outline. Remove the whole outline.".into());
-                }
             }
             for &id in labels {
                 let index = s.constraints.iter().position(|(key, _)| *key == id).ok_or("Missing constraint.")?;

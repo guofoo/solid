@@ -130,7 +130,7 @@ fn a_draft_that_closes_a_wall_reverses_an_edge_or_merges_outlines_is_refused() {
     }
 }
 #[test]
-fn an_open_or_closed_path_shares_its_joints_and_never_fills() {
+fn a_path_shares_its_joints_and_fills_only_when_closed() {
     let mut d = Document::new();
     let s = d.add_sketch(Plane::Xy);
     let edges = step(&mut d, |d| {
@@ -163,9 +163,9 @@ fn an_open_or_closed_path_shares_its_joints_and_never_fills() {
             &[DrawRelation::Shared(0, start), DrawRelation::Shared(1, end)],
         )
         .unwrap();
-    assert_eq!(d.sketch_paths(s)[0].len(), 3);
+    assert_eq!(d.rail(s).unwrap().segments.len(), 3);
     assert_eq!(closing.len(), 1);
-    assert!(d.profile_of(s).unwrap().outlines.is_empty());
+    assert_eq!(d.profile_of(s).unwrap().outlines.len(), 1);
     roundtrip(&d);
     let rev = d.revision();
     assert!(d.sketch_add_path(s, [0.; 2], &[], &[]).is_err());
@@ -593,14 +593,15 @@ fn both_caps_of_an_arc_are_square_to_the_drawn_endpoint_tangents() {
 }
 
 #[test]
-fn a_saved_sweep_needs_a_profile_and_a_single_path_and_a_saved_loft_needs_one_outline_per_section() {
+fn legacy_sweep_and_loft_files_require_the_sections_their_writer_guaranteed() {
     let mut d = Document::new();
     let p = section(&mut d, Plane::Yz, [0.; 3], [0.; 3], circle(2.));
     let empty = d.add_sketch(Plane::Xy);
     let q = d.add_sketch(Plane::Xy);
     d.sketch_add_path(q, [0.; 2], &[line([10., 0.])], &[]).unwrap();
     d.sweep(p, q).unwrap();
-    let file = d.to_json();
+    // Version 10 wrote its loose rail without a drawing flag and refused edits that opened its profile.
+    let file = d.to_json().replace(r#""version": 17"#, r#""version": 10"#).replace(r#", "drawing": true"#, "");
     for (field, id, reason) in [("profile", p, "closed outline"), ("path", q, "connected path")] {
         let bad = file.replace(&format!(r#""{field}": {id}"#), &format!(r#""{field}": {empty}"#));
         assert!(Document::from_json(&bad).err().unwrap().contains(reason));

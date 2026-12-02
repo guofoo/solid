@@ -3,6 +3,16 @@ use solid_engine::{validate_loft_sections, ProfileSection, SketchFrame, SweepPat
 use std::collections::HashSet;
 
 impl Document {
+    /// A missing profile can be a committed sketch between two drawing gestures.
+    pub(crate) fn empty_section(&self, kind: &Kind) -> Option<&Item> {
+        let ids: &[ItemId] = match kind {
+            Kind::Sweep { profile, .. } => std::slice::from_ref(profile),
+            Kind::Loft { sections } => sections,
+            _ => return None,
+        };
+        ids.iter().filter_map(|id| self.item(*id)).find(|i| i.sketch().is_some_and(|s| s.outlines.is_empty()))
+    }
+
     fn sketch_frame(&self, id: ItemId) -> Option<SketchFrame> {
         let item = self.item(id)?;
         Some(SketchFrame {

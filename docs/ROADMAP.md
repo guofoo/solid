@@ -3,9 +3,10 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.14 and v0.19 are done and tagged. v0.15 to v0.18 are being
-built at the same time. The owner asked for the order below to be followed after a review;
-the review kept the order and grouped the items by mechanism (decision N-048).**
+**Status (2026-12-02): v0.1 to v0.15 and v0.17 to v0.20 are done and tagged. Versions are
+tagged as they land, not in number order. In work: v0.16, the last of the first batch, and
+v0.21, v0.22, v0.24, v0.25 and v0.27 of the batch a by-hand survey ordered (decision
+N-055).**
 
 ## How this roadmap works
 
@@ -238,6 +239,51 @@ Demo script: a 60 mm plate with a fillet on a short edge, stretched to 200 mm; t
 tour's part resized; a hole and its chamfered rim following edits; an edge removed by
 deleting its sketch line, and the message; an older file with point picks building as before.
 
+### v0.15 "On the face": a sketch belongs to its face
+
+Timebox: half a day. Done on 2026-12-02, in an hour and a half. `demos/v0.15.sh` plays the
+demo below and checks it.
+
+- A sketch on a face follows its face when the body under it changes (decision N-057).
+- Extrude on such a sketch adds to the body it was sketched on, and Extrude Cut cuts it,
+  without a Shift-click. Separate body, in the sketch's panel, makes a part of its own.
+- A sketch whose face is gone says which, and Use Pick puts it on another.
+
+Demo script: a plate, a circle sketched on its top, Extrude: one body. The plate made thinner
+and thicker: the boss stays on it. A pocket keeps its depth. The plate turned and widened:
+the sketch goes with its face. The face taken away: the message, and Use Pick onto another.
+An older file with a face sketch building as before.
+
+### v0.17 "Outlines": edit the outline of a sketch
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.17.sh` plays the demo below and checks it.
+
+- An outline is any closed chain of lines and arcs that share points, however it was drawn
+  (decision N-049).
+- Delete one side and draw another: the body comes back, and what was on the sides that
+  stayed is still on them. Open ends and branches are marked in the sketch.
+
+Demo script: a 60 by 40 plate with a fillet and a hole; one short side deleted (two orange
+marks, "The outline is open at 2 points", the last good body still in view) and two lines
+drawn to a point in its place: a plate with a pointed end, its fillet and its hole, with no
+new pick. A rectangle drawn one line at a time. A second outline added and the first one's
+fillet still on its edge. A branch reported. An older file opening to the same volume.
+
+### v0.18 "Exchange": STEP export
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.18.sh` plays the demo below and checks it.
+Not yet opened in SolidWorks: that check is the owner's, with the files the engineer left.
+
+- Export STEP from the window and from the command line (`solid --export-step out.step
+  part.solid`), with our own AP214 writer over the exact bodies: true planes, cylinders,
+  cones, spheres, tori and B-spline blends (decision N-052).
+- A body that is only "about" is left out and named, with its reason.
+
+Demo script: the four samples exported; each file read back by a reader written for the test
+(it shares no code with the writer) and its volume and area compared with the body's, to one
+part in a million; a part that is "about" left out and named; a document with nothing exact
+refused, and no file left.
+
 ### v0.19 "Everyday"
 
 Timebox: half a day. Done on 2026-12-02, in under an hour, ahead of v0.15 to v0.18, which were
@@ -253,22 +299,28 @@ Demo script: the six views as true elevations, checked on frames; Perspective on
 box sized with "1in" and "20+5" and turned by "90deg"; the same file opened twice and both
 answers; a row of holes along a slanted edge and the slant changed.
 
+### v0.20 "Measure and mirror"
+
+Timebox: half a day. Done on 2026-12-02, the first of the batch a by-hand survey ordered
+(decision N-055). `demos/v0.20.sh` plays the demo below and checks it.
+
+- Mirror across a picked flat face; a circular pattern about a picked round face or edge.
+  Both follow what was picked (decision N-058).
+- Measure between straight edges and from the axis of a hole or a boss; a round face's
+  diameter.
+- A density on a part, and its mass under the volume.
+
+Demo script: half a bracket mirrored across its end face and made longer; six holes about an
+off-centre boss, and the boss moved; on the surveyed angle bracket, each wall hole's 7 mm
+diameter and its 15 and 20 mm from two edges read with two clicks; a density of 7.85 typed
+and the mass read.
+
 ## Next
 
 Five versions were started at the same time on 2026-12-02, each with half a day's timebox;
-v0.19 landed first and is under Done. Every item comes from a
+v0.19, v0.15, v0.17 and v0.18 have landed and are under Done; v0.16 is merging. Every item comes from a
 by-hand session or from the known problems of v0.14.5. They are grouped so that each version
 has one mechanism and one place in the code.
-
-### v0.15 "On the face": a sketch belongs to its face
-
-- A sketch on a face follows its face when the body under it changes (cut from v0.14).
-- Extrude on such a sketch adds to the body it was sketched on, without a Shift-click.
-
-Demo script: a plate, a circle sketched on its top, Extrude: one body. The plate made thinner
-and thicker: the boss stays on it. A pocket keeps its depth. The plate turned: the sketch
-turns with it. The face taken away: the sketch says which face is gone and is put on another
-with a pick.
 
 ### v0.16 "History": the tree as a history
 
@@ -279,28 +331,62 @@ Demo script: a plate with a hole and a rounded edge. The hole made to fail: the 
 is still there. Rolled back to before the hole, a groove cut, rolled forward: the hole and
 the round are on their faces.
 
-### v0.17 "Outlines": edit the outline of a sketch
+### The batch after, ordered by a by-hand survey (decision N-055)
 
-- An outline is any closed chain of lines and arcs, however it was drawn (decision N-049).
-- Delete one side of a rectangle and draw another: the body comes back, and what was on the
-  sides that stayed is still on them.
+On 2026-12-02 a tester playing a designer with ten years of SolidWorks built three ordinary
+parts from a description, on v0.14.5 and again on v0.19: a pipe flange, an angle bracket and
+an enclosure. All three were finished, and every volume worked out by hand matched to three
+decimals. Their first sentence: "nothing can be placed relative to the part". What they
+reached for and did not find, by what it cost them, is the order below. v0.20 has landed and is under Done.
 
-Demo script: the README tour's part with a fillet and a hole; one side of its rectangle
-deleted (the sketch shows where it is open) and drawn again slanted; the body, the fillet and
-the hole come back without a pick.
+### v0.21 "Enclosure": an exact Shell (in work)
 
-### v0.18 "Exchange": STEP export
+- A Shell of a box with rounded corners, and of a body made of several features, is exact,
+  and so is everything put on it. Today it is "about", and so is the rest of the part.
 
-- Export STEP from the window and from the command line, with our own writer over the exact
-  bodies: true planes, cylinders, cones, spheres, tori and blends (decision N-052).
+Demo script: the tester's enclosure, step by step against its formulas: rounded box, shell,
+four bosses with holes, a row of vents, a notch, a chamfer; never "about"; a closed STL.
 
-Demo script: the four samples exported; each file read back by a reader written for the test
-and its volume compared with the body's; a body that is only "about" left out and named.
+### v0.22 "Sketch on the part"
 
-### After this batch (proposed)
+Wanted eight times in three parts, the most of anything.
+
+- Convert the edges of the part into sketch lines that follow them.
+- A relation or a dimension from a sketch point to an edge or a corner of the part.
+- A Hole placed by dimensions from two edges.
+
+### v0.23 "Up to"
+
+Wanted four times, and its absence gave a wrong part without a word: vents cut 2 deep became
+blind pockets when the wall was made 3 thick.
+
+- Extrude Cut and Hole: Through All, Up to Next, Up to a picked face.
+- A cut's depth is shown and edited on the cut, not on a hidden row under it.
+
+### v0.24 "Planes"
+
+- A reference plane at a distance from a plane or a face, or midway between two faces.
+  Sketch on it; mirror across it; it follows what it was made from.
+
+### v0.25 "Sketch more"
+
+- A rectangle from its centre; a diameter dimension; Mirror and Pattern inside a sketch;
+  Offset; Trim.
+
+### v0.26 "Holes and ribs"
+
+- Counterbored, countersunk and tapped holes by size. A Rib from one line.
+
+### v0.27 "Exchange in"
 
 - STEP import.
-- Projecting a body's edges into a sketch; a hole dimensioned from an edge.
+
+### v0.28 "The tree"
+
+Every tester has remarked on it and none was stopped by it.
+
+- The features of a part listed in the order they were made. Double-click one to see its
+  dimensions in the view. A menu on the right mouse button.
 
 ## Later (pulled in by demand, order not fixed)
 

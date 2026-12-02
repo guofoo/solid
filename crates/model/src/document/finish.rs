@@ -79,6 +79,7 @@ impl Document {
             position: if take_placement { input.position } else { [0.; 3] },
             rotation: if take_placement { input.rotation } else { [0.; 3] },
             color: input.color,
+            density: input.density,
             visible: input.visible,
             pick_names: vec![], suppressed: false,
         };
@@ -239,6 +240,9 @@ impl Document {
         self.remember_removed_names(&[id].into_iter().collect());
         self.items.retain(|item| item.id != source);
         for item in &mut self.items {
+            if let Kind::Sketch(sk)=&mut item.kind {
+                if let Some(a)=sk.attachment.as_mut().filter(|a|a.target==id) { a.target=source; }
+            }
             for input in item.input_ids_mut() {
                 if *input == id {
                     *input = source;

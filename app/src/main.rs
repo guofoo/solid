@@ -89,7 +89,7 @@ script_mod! {
         height: 34
         flow: Down
         spacing: 1
-        padding: Inset{left: 4 right: 4 top: 2 bottom: 2}
+        padding: Inset{left: 3 right: 3 top: 2 bottom: 2}
         margin: Inset{}
         icon_walk: Walk{width: 16 height: 16}
         draw_icon.color: #x334763
@@ -132,11 +132,13 @@ script_mod! {
                 body +: {
                     flow: Down
                     Toolbar{
+                        spacing: 1
                         new_doc := ToolbarButton{text: "New" draw_icon.svg: crate_resource("self:resources/icons/file.new.svg")}
                         open_doc := ToolbarButton{text: "Open" draw_icon.svg: crate_resource("self:resources/icons/file.open.svg")}
                         save_doc := ToolbarButton{text: "Save" draw_icon.svg: crate_resource("self:resources/icons/file.save.svg")}
                         save_as := ToolbarButton{text: "Save As" draw_icon.svg: crate_resource("self:resources/icons/file.save_as.svg")}
                         export_stl := ToolbarButton{text: "Export STL" draw_icon.svg: crate_resource("self:resources/icons/file.export_stl.svg")}
+                        export_step := ToolbarButton{text: "Export STEP" draw_icon.svg: crate_resource("self:resources/icons/file.export_step.svg")}
                         Sep{}
                         undo := ToolbarButton{text: "Undo" draw_icon.svg: crate_resource("self:resources/icons/edit.undo.svg")}
                         redo := ToolbarButton{text: "Redo" draw_icon.svg: crate_resource("self:resources/icons/edit.redo.svg")}
@@ -277,6 +279,7 @@ script_mod! {
                                 param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{}}
                                 param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
+                                separate_body := CheckBox{visible: false text: "Separate body"}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
                                 centre_slot := View{visible: false width: Fill height: 28
                                     centre_hole := ButtonOutline{
@@ -291,12 +294,13 @@ script_mod! {
                                 use_pick := Button{visible: false text: "Use Pick"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
                                 readouts := View{
-                                    width: Fill height: 112 flow: Down
+                                    width: Fill height: 132 flow: Down
                                     padding: Inset{right: 10}
                                     size_note_slot := View{width: Fill height: 42
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
                                         measure := PropertyNote{}
                                     }
+                                    body_mass := Label{width: Fill height: 20 draw_text.color: #x6b7280}
                                     mass_note_slot := View{width: Fill height: 42
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
                                         mass_note := PropertyNote{visible: false}
@@ -314,6 +318,7 @@ script_mod! {
                                 Row{Caption{text: "X"} rot_x := Field{}}
                                 Row{Caption{text: "Y"} rot_y := Field{}}
                                 Row{Caption{text: "Z"} rot_z := Field{}}
+                                density_row := Row{Label{text: "Density (g/cm³)"} density := Field{}}
                                 colour_heading := Heading{text: "Colour"}
                                 colour_row := Row{
                                     spacing: 5
@@ -379,7 +384,7 @@ enum Asked {
     Open(u64),
     OpenSelected(PathBuf),
     Save,
-    Export(export::Stl),
+    Export(export::EncodedExport),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -410,6 +415,7 @@ enum Command {
     Save,
     SaveAs,
     ExportStl,
+    ExportStep,
     Undo,
     Redo,
     Add(ShapeKind),
@@ -505,6 +511,8 @@ struct State {
     sketch_face_query: Option<finish::SketchFaceQuery>,
     last_face_sketch: Option<(ItemId, u64)>,
     nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
+    sketch_frames: HashMap<ItemId, solid_engine::SketchFrame>,
+    sketch_pick_target: Option<ItemId>,
     sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
@@ -526,6 +534,7 @@ impl State {
     fn selected_repair(&self) -> Option<ItemId> {
         let [id] = self.selection[..] else { return None };
         let item = self.doc.item(id)?;
+        if self.doc.sketch_attachment(id).is_some_and(|a|self.doc.item(a.target).is_some()) && self.failures.contains_key(&id) { return Some(id); }
         ((item.suppressed || self.failures.contains_key(&id) && self.failed_input(id).is_none()) && matches!(item.kind,
             solid_model::Kind::Hole {..} | solid_model::Kind::Shell {..} |
             solid_model::Kind::Fillet {..} | solid_model::Kind::Chamfer {..})).then_some(id)
@@ -533,6 +542,7 @@ impl State {
 
     fn repair_input(&self) -> Option<ItemId> {
         let id = self.repair_view?;
+        if let Some(a)=self.doc.sketch_attachment(id) { return Some(a.target); }
         if self.doc.item(id)?.suppressed { Some(id) }
         else { Some(self.doc.inputs_of(id).first()?.id) }
     }
@@ -577,6 +587,8 @@ impl State {
 
     fn clear_builds(&mut self) {
         self.repair_view = None;
+        self.sketch_frames.clear();
+        self.sketch_pick_target = None;
         self.bodies.clear();
         self.picks.clear();
         self.part_owners.clear();
@@ -634,7 +646,8 @@ impl State {
         self.unmapped_view_rows.retain(|id| self.selection.contains(id));
         self.repair_view = self.selected_repair();
         let input = self.repair_input();
-        self.picks.retain(|p| input == Some(p.body) || self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
+        let sketch_pick = self.sketch_pick_target.is_some_and(|id| self.selection == [id]);
+        self.picks.retain(|p| sketch_pick || input == Some(p.body) || self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
     }
 
     fn set_visible(&mut self, id: ItemId, visible: bool) -> String {
@@ -782,6 +795,8 @@ impl Default for State {
             sketch_face_query: None,
             last_face_sketch: None,
             nested_measures: HashMap::new(),
+            sketch_frames: HashMap::new(),
+            sketch_pick_target: None,
             sketch_readout: Default::default(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
@@ -817,7 +832,8 @@ pub struct App {
     #[rust]
     pending_hole_fields: Option<replacement::PendingHoleFields>,
     #[rust]
-    pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
+    pending_face_sketch: Option<finish::PendingFaceSketch>,
+    #[rust] pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
     #[rust]
@@ -857,6 +873,7 @@ enum Field {
     Outline(solid_model::OutlineId, usize),
     Point(u32, usize),
     Dimension(u32),
+    Density,
 }
 
 fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> String {
@@ -884,6 +901,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
         }
     }
     let quantity = match (field, &item.kind) {
+        (Field::Density, _) => Quantity::Scalar,
         (Field::Rotation(_), _) | (Field::Size(0), solid_model::Kind::Revolve { .. })
         | (Field::Size(1), solid_model::Kind::Extrude { .. }) => Quantity::Angle,
         (Field::Dimension(k), _) if features::sketch(doc, id).is_some_and(|sketch| {
@@ -962,6 +980,11 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             r[i] = value;
             doc.set_rotation(id, r);
             format!("Rotation {} {value} degrees", ["X", "Y", "Z"][i])
+        }
+        Field::Density => {
+            if value <= 0. { return "Density must be greater than zero".into(); }
+            doc.set_density(id, value);
+            format!("Density {} g/cm³", show_number(value))
         }
         Field::Outline(..) | Field::Name => unreachable!(),
     }
@@ -1122,7 +1145,7 @@ impl App {
             s.pending_revolve = None;
         }
         if s.pending_cut.is_some_and(|(rev, sk, body)| rev != s.doc.revision() || s.editor.is_some()
-            || !(s.selection == [sk, body] || s.selection == [body, sk])) {
+            || !s.cut_selection(sk,body)) {
             s.pending_cut = None;
         }
         self.show_scene(cx);
@@ -1249,7 +1272,7 @@ impl App {
         }
         if let Some(reply) = self.s.cut_worker.as_ref().and_then(Worker::poll) {
             let apply = self.s.pending_cut.is_some_and(|(rev, sk, body)| rev == reply.revision &&
-                rev == self.s.doc.revision() && (self.s.selection == [sk, body] || self.s.selection == [body, sk]));
+                rev == self.s.doc.revision() && self.s.cut_selection(sk,body));
             if !apply { self.stale_feature_reply(cx); }
             else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Cut))) {
                 self.apply_feature_reply(cx, reply, State::finish_cut);
@@ -1332,14 +1355,17 @@ impl App {
             if built.revision == self.s.nested_builds.revision {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
+                    let sketch_frame=result.as_ref().is_ok_and(|m|m.sketch_frame.is_some() && m.sketch_frame.as_ref()!=self.s.sketch_frames.get(&id));
                     checked.push(id);
                     if let Some(message) = self.s.accept_measure(id, result) { build_errors.push((id, message)); }
+                    if sketch_frame { self.refresh_sketches(cx); self.refresh_face_placement(cx,id); }
                 }
                 // Geometry for this recipe can arrive again while a coordinate is being typed.
                 if self.s.shown_hole_face.is_none() { self.queue_missing_hole_fields(cx); }
                 changed = true;
             }
         }
+        self.take_face_sketch(cx);
         if let Some((revision, answer)) = self.pending_sketch_hint.as_ref().and_then(|(rev, rx)| Some((*rev, rx.try_recv().ok()?))) {
             self.pending_sketch_hint = None;
             if revision == self.s.doc.revision() {
@@ -1481,12 +1507,15 @@ impl App {
             }
             let modifier = item.kind.is_modifier();
             let repeated = item.kind.repeatable() && self.s.doc.repeated_by(item.id).is_some();
-            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, self.s.selected_repair() == Some(item.id));
+            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, self.s.selected_repair() == Some(item.id) || !sketching && features::sketch(&self.s.doc,item.id).is_some());
             self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
             self.ui.widget(cx, ids!(suppressed)).set_visible(cx, modifier || repeated || item.suppressed);
             if modifier || repeated || item.suppressed {
                 self.ui.check_box(cx, ids!(suppressed)).set_active(cx, item.suppressed, Animate::No);
             }
+            let attachment=self.s.doc.sketch_attachment(item.id).filter(|_|self.s.doc.parent_of(item.id).is_none());
+            self.ui.widget(cx,ids!(separate_body)).set_visible(cx,attachment.is_some() && !sketching);
+            if let Some(a)=attachment { self.ui.check_box(cx,ids!(separate_body)).set_active(cx,a.separate,Animate::No); }
             let both = self.ui.check_box(cx, ids!(both_sides));
             self.ui
                 .widget(cx, ids!(both_sides))
@@ -1529,11 +1558,23 @@ impl App {
                     self.show_field(cx, field, target, value.clone());
                 }
             }
-            for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
-                self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
+            let attached = self.s.doc.sketch_attachment(item.id).is_some();
+            for field in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)] {
+                self.ui.widget(cx,field).set_disabled(cx,attached);
             }
-            for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
-                self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
+            self.ui.widget(cx, ids!(density_row)).set_visible(cx, item.is_body());
+            if item.is_body() {
+                self.show_field(cx, ids!(density), Field::Density, show_number(item.density));
+            }
+            if attached {
+                self.refresh_face_placement(cx,item.id);
+            } else {
+                for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
+                    self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
+                }
+                for (i, field) in [ids!(rot_x), ids!(rot_y), ids!(rot_z)].into_iter().enumerate() {
+                    self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
+                }
             }
         }
         self.finish_hole_notice(cx);
@@ -1543,6 +1584,18 @@ impl App {
         self.ui.redraw(cx);
     }
 
+    fn refresh_face_placement(&mut self, cx: &mut Cx, id: ItemId) {
+        if self.s.props_item != Some(id) || self.s.doc.sketch_attachment(id).is_none() {
+            return;
+        }
+        let Some(item) = self.s.doc.item(id) else { return };
+        let (p,r) = self.s.sketch_frames.get(&id).map_or((item.position,item.rotation), |f| (f.position,f.rotation));
+        for (field,value) in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)]
+            .into_iter().zip(p.into_iter().chain(r)) {
+            self.ui.text_input(cx,field).set_text(cx,&show_number(value));
+        }
+    }
+
     fn refresh_title(&self, cx: &mut Cx) {
         let title = title_of(&self.s.path, self.s.is_modified());
         self.ui.window(cx, ids!(main_window)).set_title(cx, &title);
@@ -1550,9 +1603,9 @@ impl App {
 
     /// Refresh both read-only measurements from the current selection and build.
     fn refresh_measure(&mut self, cx: &mut Cx) {
-        let (text, mass) = match self.s.props_item.and_then(|id| self.s.doc.item(id)) {
-            Some(item) => (self.s.measure(item), self.s.mass_note(item)),
-            None => (String::new(), None),
+        let (text, mass, body_mass) = match self.s.props_item.and_then(|id| self.s.doc.item(id)) {
+            Some(item) => (self.s.measure(item), self.s.mass_note(item), self.s.body_mass(item)),
+            None => (String::new(), None, None),
         };
         let status_only = matches!(text.as_str(), "building" | "updating..." | "checking exact geometry again")
             || self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
@@ -1574,6 +1627,7 @@ impl App {
         sizes.set_text(cx, numbers);
         sizes.set_visible(cx, !status_only);
         self.ui.label(cx, ids!(build_state)).set_text(cx, state);
+        self.ui.label(cx, ids!(body_mass)).set_text(cx, body_mass.as_deref().unwrap_or_default());
         let note = self.ui.widget(cx, ids!(mass_note));
         note.set_text(cx, mass.as_deref().unwrap_or_default());
         note.set_visible(cx, mass.is_some());
@@ -1621,6 +1675,7 @@ impl App {
     }
 
     fn pick_row(&mut self, cx: &mut Cx, id: ItemId, additive: bool, double: bool) {
+        self.s.sketch_pick_target = (!additive && !double && features::sketch(&self.s.doc,id).is_some()).then_some(id);
         let edit = double && features::sketch(&self.s.doc, id).is_some();
         self.command(cx, Command::Pick(Some(id), additive && !edit));
         if edit && self.s.editor.is_none() && self.s.selection == [id] {
@@ -1741,9 +1796,9 @@ impl App {
         );
     }
 
-    fn ask_export(&mut self, cx: &mut Cx) {
-        match self.s.prepare_stl() {
-            Ok(()) => self.status(cx, "Preparing STL"),
+    fn ask_export(&mut self, cx: &mut Cx, format: export::Format) {
+        match self.s.prepare_export(format) {
+            Ok(()) => self.status(cx, &format!("Preparing {}",format.label())),
             Err(error) => self.status(cx, &error),
         }
     }
@@ -1752,24 +1807,26 @@ impl App {
         let Some(result) = self.s.prepared_stl() else { return };
         match result {
             Ok(stl) => {
+                let format = stl.format;
+                let label = format.label();
                 self.s.asked = Some(Asked::Export(stl));
-                self.status(cx, "Choose where to export the STL");
+                self.status(cx, &format!("Choose where to export the {label}"));
                 cx.open_save_file_dialog(FileDialog::new()
-                    .set_title("Export STL".into())
-                    .set_filename(export::suggested_name(self.s.path.as_deref()))
-                    .add_filter("Binary STL".into(), vec!["stl".into()]));
+                    .set_title(format!("Export {label}"))
+                    .set_filename(export::suggested_name(self.s.path.as_deref(),format))
+                    .add_filter(if format==export::Format::Step {"STEP solid"} else {"Binary STL"}.into(), vec![format.extension().into()]));
             }
             Err(error) => self.status(cx, &error),
         }
     }
 
-    fn export_to(&mut self, cx: &mut Cx, path: PathBuf, stl: export::Stl) {
+    fn export_to(&mut self, cx: &mut Cx, path: PathBuf, stl: export::EncodedExport) {
         let document = self.s.path.clone();
-        let (output, mode) = dialog_destination(path.clone(), "stl");
+        let (output, mode) = dialog_destination(path.clone(), stl.format.extension());
         self.start_file(cx, output, FileOperation::Save, move |output| {
-            if path.extension().is_none() { export::check_destination(&path, document.as_deref())?; }
+            if path.extension().is_none() { export::check_output(&path, document.as_deref(), stl.format)?; }
             stl.write(output, document.as_deref(), mode)?;
-            Ok(FileResult::Exported(stl.source_description()))
+            Ok(FileResult::Exported(stl.success(output)))
         });
     }
 
@@ -1886,7 +1943,7 @@ impl App {
                 return;
             }
             Ok(FileResult::Exported(count)) => {
-                self.status(cx, &format!("Exported {count} to {}", path.display()));
+                self.status(cx, &count);
                 return;
             }
             Ok(FileResult::NewPath) => {
@@ -2006,6 +2063,7 @@ impl App {
     }
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        self.pending_face_sketch=None;
         if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
         self.execute_command(cx, command)
     }
@@ -2026,7 +2084,7 @@ impl App {
             return false;
         }
         if !self.s.command_allowed(command) {
-            if self.s.drag.is_some() && matches!(command, Command::Combine(_) | Command::ExportStl) {
+            if self.s.drag.is_some() && matches!(command, Command::Combine(_) | Command::ExportStl | Command::ExportStep) {
                 self.status(cx, "Release the handle to use this command");
             }
             if let (None, Command::Discard(kind)) = (&self.s.drag, command) {
@@ -2058,12 +2116,8 @@ impl App {
         match command {
             Command::Finish(tool) => {
                 let message = if tool == Finish::SketchOnFace {
-                    let message = self.s.sketch_on_face();
-                    if message.is_ok() {
-                        self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
-                        self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-                    }
-                    message.unwrap_or_else(|reason| reason)
+                    self.start_face_sketch(cx,None);
+                    return true;
                 } else {
                     self.s.pending_pattern = None;
                     match self.s.modifier_job(tool) {
@@ -2091,7 +2145,8 @@ impl App {
             Command::Discard(Discard::Close | Discard::Quit) => {}
             Command::Save => self.save(cx),
             Command::SaveAs => self.ask_save(cx),
-            Command::ExportStl => self.ask_export(cx),
+            Command::ExportStl => self.ask_export(cx, export::Format::Stl),
+            Command::ExportStep => self.ask_export(cx, export::Format::Step),
             Command::Undo => self.undo(cx),
             Command::Redo => self.redo(cx),
             Command::Add(kind) => self.add(cx, kind),
@@ -2107,6 +2162,14 @@ impl App {
                 self.document_changed(cx);
             }
             Command::UsePick => {
+                if let [id]=self.s.selection[..] {
+                    if features::sketch(&self.s.doc,id).is_some() {
+                        self.s.sketch_pick_target=Some(id);
+                        if self.s.picks.is_empty() { self.status(cx,"Pick a flat face, then press Use Pick"); }
+                        else { self.start_face_sketch(cx,Some(id)); }
+                        return true;
+                    }
+                }
                 if let [id] = self.s.selection[..] {
                     if self.s.doc.parent_of(id).is_some() && self.s.repair_view != Some(id)
                         && self.s.doc.item(id).is_some_and(|i|i.suppressed) {
@@ -2304,6 +2367,7 @@ impl MatchEvent for App {
             (ids!(save_doc), Command::Save),
             (ids!(save_as), Command::SaveAs),
             (ids!(export_stl), Command::ExportStl),
+            (ids!(export_step), Command::ExportStep),
             (ids!(undo), Command::Undo),
             (ids!(redo), Command::Redo),
             (ids!(duplicate), Command::Duplicate),
@@ -2491,6 +2555,10 @@ impl MatchEvent for App {
         if let Some(value) = self.ui.check_box(cx, ids!(suppressed)).changed(actions) {
             self.command(cx, Command::Suppress(value));
         }
+        if let (Some(id),Some(separate))=(self.s.props_item,self.ui.check_box(cx,ids!(separate_body)).changed(actions)) {
+            self.s.doc.set_separate_body(id,separate);
+            self.document_changed(cx);
+        }
         if let Some(both) = self.ui.check_box(cx, ids!(both_sides)).changed(actions) {
             if let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) {
                 if let solid_model::Kind::Extrude { height, .. } = item.kind {
@@ -2559,7 +2627,7 @@ impl MatchEvent for App {
                 }
                 (FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) => self.status(cx, "Open cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => self.status(cx, "Save cancelled"),
-                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(_))) => self.status(cx, "STL export cancelled"),
+                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(file))) => self.status(cx, &format!("{} export cancelled",file.format.label())),
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(stl))) => self.export_to(cx, path.clone(), stl),
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => {
                     if self.commit_reply_field(cx) != Some(false) {
@@ -3327,7 +3395,7 @@ mod tests {
             names
         };
         assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
-            "New", "Open", "Save", "Save As", "Export STL", "Undo", "Redo",
+            "New", "Open", "Save", "Save As", "Export STL", "Export STEP", "Undo", "Redo",
             "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Perspective", "Section",
             "Shaded Edges", "Shaded", "Wireframe",
         ]);
@@ -3382,7 +3450,7 @@ mod tests {
                 assert_eq!(app.ui.label(&cx, ids!(size_heading)).text(), format!("{label} of 2 bodies"));
                 assert_eq!(app.ui.label(&cx, ids!(measure)).text(), "building");
                 app.pick(&mut cx, Some(b), false);
-                assert_eq!(app.ui.label(&cx, ids!(position_heading)).text(), format!("Position in {label} 1 (mm)"));
+                assert_eq!(app.ui.label(&cx, ids!(position_heading)).text(), format!("{} position in {label} 1 (mm)", app.s.doc.item(b).unwrap().name));
                 assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "15");
             }
             app.new_document(&mut cx);

@@ -233,6 +233,9 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
     let corners: HashSet<_> = g.constraints.iter().filter_map(|(_, c)| match c {
         Constraint::FilletCorner(p, _, _) => Some(*p), _ => None,
     }).collect();
+    let (ends, branches) = sk.outline_marks();
+    let ends: HashSet<_> = ends.into_iter().collect();
+    let branches: HashSet<_> = branches.into_iter().collect();
     for style in [
         SketchLook::Guide,
         SketchLook::Construction,
@@ -240,13 +243,16 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
         SketchLook::Defined,
         SketchLook::Active,
         SketchLook::Preview,
+        SketchLook::OpenEnd,
+        SketchLook::Junction,
     ] {
         let points: Vec<_> = g
             .points
             .iter()
             .filter(|(id, _)| {
                 let picked = picks.contains(&Pick::Point(*id));
-                let point_look = if corners.contains(id) {
+                let point_look = if branches.contains(id) { SketchLook::Junction }
+                    else if ends.contains(id) { SketchLook::OpenEnd } else if corners.contains(id) {
                     if picked { SketchLook::PickedConstruction } else { SketchLook::Construction }
                 } else { look(picked, free.contains(id)) };
                 point_look == style
@@ -271,7 +277,7 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
                 .chain(c.ends().into_iter().flat_map(|(a, b)| [a, b]))
                 .any(|p| free.contains(&p));
             let picked = picks.contains(&Pick::Curve(k));
-            let curve_look = if !curves.winding.contains_key(&k) {
+            let curve_look = if sk.is_construction(k) {
                 if picked { SketchLook::PickedConstruction } else { SketchLook::Construction }
             } else {
                 look(picked, movable || solved.free_radii.contains(&k))

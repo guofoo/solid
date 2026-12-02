@@ -8,7 +8,7 @@ One entry per version: what a user can now do, and what is known not to work yet
   enclosure. A 6 mm corner with a 2 mm wall has a true 4 mm inner radius. Bosses, holes,
   vents, notches and a bottom chamfer can follow on the exact solid.
 - **Several openings.** Shift-click flat faces of one part, then press **Shell**. The
-  openings survive Save and Open. A document with several openings uses file version 16.
+  openings survive Save and Open. A document with several openings uses file version 19.
 - The floor and inner walls reference the faces they came from. The rim keeps its cap name.
   An offset the kernel refuses shows its reason beside the triangle result.
 
@@ -20,10 +20,107 @@ parts and checks a narrow neck that still requires triangles.
 
 - A neck narrower than two walls can split the cavity. The exact kernel can refuse that
   offset even when the triangle engine builds both chambers. Only flat faces can be opened.
-- On this version a sketch placed on a face keeps its original sketch plane. Increasing the
-  floor thickness can bury part of a boss made from that sketch. An offset junction without
-  two identifiable supporting faces can still lack a stable pick.
+- An offset junction without two identifiable supporting faces can still lack a stable pick.
 - Walls have one thickness and run inward.
+
+## v0.20 “Measure and mirror” (2026-12-02)
+
+- **Mirror on a face.** Select a flat face and press **Mirror**. Edit the part and the
+  mirror follows the named face. Enter Front, Top or Right in **Plane** to switch back to
+  a standard plane. The offset is measured along the picked face's outward normal.
+- **Circular Pattern on an axis.** Pick a cylindrical wall or a straight edge and press
+  **Circular Pattern**. The pattern follows the named axis. Enter X, Y or Z in **Axis**
+  to use a standard axis again.
+- **Start from the selection.** A Hole, Cut or existing feature repeat starts in feature
+  mode. Other selections start in whole-body mode. Use **Whole body** to switch modes
+  for a repeatable seed.
+- **Measure bores and edges.** Pick a cylindrical wall or circular rim for its diameter
+  and axis. A second pick measures from that axis to another axis, a face, an edge or a
+  point. Two straight edges give their shortest distance and, for non-parallel
+  edges, their angle. Point-to-edge measurements give the shortest distance to the
+  edge. Point and flat-face measurements keep their usual readouts.
+- **Mass.** Enter **Density (g/cm³)** in the body's properties. It starts at 1. The mass
+  appears under the volume in grams, or kilograms above 1,000 g. Density is saved with
+  the item. Only a document containing a density other than 1 uses file version 18.
+- A position heading names the selected item and, when it is nested, its parent frame.
+
+`demos/v0.20.sh` checks a moving mirror plane, six bores following a moved boss, 7 mm
+diameter, 15 and 20 mm offsets on a bracket wall, density and mass, and save and reopen.
+
+**Known problems**
+
+- Picked repeats require exact geometry with a unique name. If the reference is gone
+  or split, use a standard plane or axis, or recreate the feature with a different pick.
+  Files containing the new picked repeats require v0.20 or later.
+- The extra Measure geometry comes from the exact body. Triangle-only bodies retain
+  point and flat-face measurements, and diameter and axis are available for circular
+  rims and cylindrical walls.
+
+## v0.18: Exchange (2026-12-02)
+
+- Click **Export STEP** beside **Export STL** to save the visible exact bodies to a
+  millimetre STEP file. Cylinders, cones, spheres, tori and spline faces keep their
+  geometry. Each solid takes its tree item's name, position and rotation.
+- The same export runs without a window with `solid --export-step out.step part.solid`.
+  The result counts the closed solids written. A tree item with disconnected pieces
+  produces one named solid per piece.
+- Preparation and writing run on workers. The status and CLI name each approximate
+  or failed part left out and give its build reason. If no exact part remains, the
+  export stops and preserves any existing output.
+
+**Known problems**
+
+- The test reader checks the shells and independently measures the files. Opening
+  these files in SolidWorks, Fusion and FreeCAD remains to be checked.
+- The curved sweep and square-to-round loft in the handle-and-funnel sample are
+  approximate. Only its drafted extrusion exports. STEP import, colours and assembly
+  structure are outside this version.
+
+## v0.17 “Outlines” (2026-12-02)
+
+A finished plate can have a different end without picking its fillet and hole again.
+
+- In **Edit Sketch**, **Pick** a side and press **Delete**. The other sides and their shared
+  points stay. The status names the curve and counts the dimensions and relations removed
+  with it. **Undo** restores them together.
+- Open ends are orange squares. Use **Line** from one end, place the new corners, then
+  click the other end. Closing the chain fills it and rebuilds the part. **Escape** keeps
+  completed segments so the next side can be drawn in a separate gesture. An open profile
+  reports the sketch's name and leaves the last good body in view.
+- A circle or a closed chain of lines and arcs makes an outline. A loop inside another cuts
+  a hole. A magenta square marks a branch. A spur can meet a closed ring and the ring still
+  fills. A chord that leaves two possible ways around the same curves makes that region
+  ambiguous. Centrelines stay construction geometry and an open chain can still drive Sweep.
+- A second island gets its own top and bottom. Features on the first keep their picks.
+  A feature on a deleted side names the missing face or edge. Select the failed feature,
+  click the replacement on its input body and press **Use Pick**.
+
+**Known problems**
+
+- Trim, Split and Offset are still later work. Crossing lines acquire a joint only where
+  the drawing has a shared endpoint.
+- Older files did not record whether a lone loose line was a path or a centreline. It opens
+  as construction and remains available to Sweep. Loose closed rails, loose circles and
+  explicitly listed legacy loops keep the bodies the older files described.
+- A file reopened with an already-open profile can show the sketch and its failure. The
+  previous body was held in memory during editing. Saving stores the drawing and picks.
+
+## v0.15 “On the face” (2026-12-02)
+
+- **Sketch on Face** remembers a named flat face. Make a plate thinner, wider or turn it, and a
+  boss or pocket sketched on it follows. The sketch keeps its coordinates along the face. A cut
+  can split the face into coplanar pieces and the sketch still has its plane.
+- **Finish Sketch**, then **Extrude** joins the boss to its support. **Extrude Cut** cuts into
+  the support. For an independent solid, check **Separate body** in the sketch's properties
+  before Extrude. Shift-click still lets you choose a body explicitly.
+- If the supporting face disappears, the sketch names it and its feature waits. Select the
+  sketch in the tree, click a replacement flat face, then **Use Pick**. The same command
+  attaches a fixed sketch from an older file. Only documents with attached sketches use
+  file version 19.
+- **Known problems.** A triangle-built body or a face without a lasting name can only start
+  a fixed-plane sketch. With a changed composite support, the previous picture can remain
+  until exact geometry supplies its plane. With exact evaluation disabled, a saved sketch
+  on a composite can report that its face could not be verified.
 
 ## v0.19 "Everyday" (2026-12-02)
 

@@ -344,7 +344,7 @@ shift_click_row() {
 }
 
 heading() {
-    rc ui find q='role=static_text text~=Position' | sed -n 's/^#[0-9a-f]* static_text "\([^"]*\)".*/\1/p' | head -n 1
+    rc ui find q='role=static_text text~=position' | sed -n 's/^#[0-9a-f]* static_text "\([^"]*\)".*/\1/p' | head -n 1
 }
 
 frame() {
@@ -519,7 +519,7 @@ step "3 Linear Pattern of Cylinder 1 (X, 18, 3), Spacing 20, Count 4 (Count 1 an
 
 CHECK="4 the count from 4 to 5"
 press "Linear Pattern 1"
-expect "the position heading" "Position in Cut 1 (mm)" heading
+expect "the position heading" "Linear Pattern 1 position in Cut 1 (mm)" heading
 enter_field 3 5
 expect_status "Count 5"
 expect_size "88 x 20 x 8 mm"

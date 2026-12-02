@@ -244,10 +244,10 @@ fn multiple_shell_openings_round_trip_and_require_their_file_version() {
     let openings = vec![hit(), FacePick { point: [20., 0., 0.], normal: [1., 0., 0.] }];
     let shell = roundtrip_step(&mut doc, |d| d.shell_faces(b, 2., openings.clone()).unwrap());
     let json = doc.to_json();
-    assert!(json.contains(r#""version": 16"#));
+    assert!(json.contains(r#""version": 19"#));
     let read = Document::from_json(&json).unwrap();
     assert_eq!(read.item(shell).unwrap().kind, doc.item(shell).unwrap().kind);
-    let old = json.replace(r#""version": 16"#, r#""version": 4"#);
+    let old = json.replace(r#""version": 19"#, r#""version": 4"#);
     assert!(Document::from_json(&old).err().unwrap().contains("multiple shell openings"));
     doc.undo();
     doc.shell(b, 2., Some(hit())).unwrap();

@@ -3,15 +3,16 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-02): v0.19 is the newest release.** Versions are tagged as they land, so the numbers are not in order: `v0.19` was built at the same time as `v0.15` to `v0.18`, which are still in work. Tags: `v0.1` to `v0.14` and `v0.19`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
+**Status (2026-12-02): v0.20 is the newest release.** Versions are tagged as they land, so the numbers are not in order: `v0.16`, `v0.21`, `v0.22`, `v0.24`, `v0.25` and `v0.27` are in work. Tags: `v0.1` to `v0.15` and `v0.17` to `v0.20`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
 
 ## What it does today
 
 - **Solids**: box, cylinder, sphere, cone, torus. Move and rotate with handles or typed
   numbers and resize with typed numbers. Union, Cut, Intersect. Linear and circular patterns
   and mirror, of a whole body or of a hole or a cut on it. Pick a straight edge before
-  Linear Pattern to use its direction. Length fields take units and expressions such as
-  `1in + 2mm`. Angles take `deg` or `rad`.
+  Linear Pattern to use its direction, a straight edge or cylindrical face before Circular
+  Pattern to use its axis, or a flat face before Mirror to use its plane. Length fields take
+  units and expressions such as `1in + 2mm`. Angles take `deg` or `rad`.
 - **Sketches**: on the Front, Top or Right plane or on a flat face of a body. Lines, arcs,
   rectangles, circles, slots, centrelines and open paths, with snapping. Relations (horizontal,
   vertical, coincident, parallel, perpendicular, tangent, equal, fix) and driving dimensions
@@ -20,6 +21,9 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   sketch lines up with it. The sketch
   says whether it is fully constrained; free points can be dragged. Sketch Fillet rounds one
   corner, or several with one radius, and the overall dimensions stay on the kept corners.
+  In Edit Sketch, pick a side and press Delete to open its outline. Line snaps to the orange
+  ends. Join them again and the extrusion, along with finishes on surviving faces and edges,
+  rebuilds. Escape keeps the completed segments of a Line gesture.
 - **Features from sketches**: Extrude (with draft), Extrude Cut, Revolve about a centreline,
   Sweep along a path, Loft between sections. Edit a sketch or a dimension and everything built
   on it follows.
@@ -31,8 +35,9 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   part; Shift+Delete removes the whole part.
 - **Looking**: orbit, pan, zoom at the pointer, six true elevations, and a Perspective button.
   Section shows a capped cut whose plane can be dragged or put on a face. Shaded and wireframe
-  display, point and face measurements, volume, surface area and centre of mass.
-- **Files**: undo and redo, save and open (every older file version still opens), STL export.
+  display, distances between points, faces, straight edges and hole axes, and hole diameters.
+  The panel shows volume, surface area, centre of mass and mass at the entered density.
+- **Files**: undo and redo, save and open (every older file version still opens), STL export and exact STEP export.
   When another copy of Solid has a file open, choose Open Anyway or Cancel in the window.
 - **Toolbar**: every command has an icon over its name.
 
@@ -42,8 +47,7 @@ built from triangles shows first, and the exact body replaces it a moment later 
 state row says so in between). A body the kernel cannot build stays as the triangle engine
 built it, reads "about", and says why. Shell a rounded extrusion or filleted box to make an
 exact enclosure with round inside corners. Shift-click flat faces to leave several open.
-A narrow neck that splits the cavity can still require the triangle engine. STEP export is a
-later version.
+A narrow neck that splits the cavity can still require the triangle engine. Export STEP leaves out approximate or failed parts and lists each reason.
 
 ## Try it
 
@@ -51,7 +55,8 @@ later version.
 cargo build --release --offline -p solid     # needs the Makepad checkout at ../mp/makepad
 ./target/release/solid                        # or: ./target/release/solid part.solid
 ./target/release/solid samples/bracket.solid  # a part built by hand with ten commands
-./target/release/solid --export-stl part.stl part.solid   # export without a window
+./target/release/solid --export-stl part.stl part.solid   # triangles
+./target/release/solid --export-step part.step part.solid # exact solids, without a window
 ```
 
 `samples/` has four parts to open first: `bracket.solid` (a bearing bracket: rounded plate, boss,
@@ -63,8 +68,9 @@ Five minutes, no script:
 
 1. **Sketch Top**, **Rectangle**, two clicks, **Finish Sketch**, **Extrude**. Type a new Height.
 2. With **Select**, click the top face of the body, then **Sketch on Face**, **Circle**, two
-   clicks, **Finish Sketch**. The sketch is selected: Shift-click the body, **Extrude Cut**.
-   (With **Extrude** instead, the circle becomes a boss on the body.)
+   clicks, **Finish Sketch**, **Extrude Cut**. The pocket follows the face when you resize the
+   plate. **Extrude** makes a joined boss. For a separate solid, check **Separate body** on
+   the finished sketch before pressing **Extrude**.
 3. Click an edge, **Fillet**. Add a **Box**, click its top face, **Shell**.
 4. Select the first sketch in the list, **Edit Sketch**, click a side, **Dimension**, type the
    length in **Value** in the panel on the right and press Return, **Finish Sketch**: the body
