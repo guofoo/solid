@@ -174,6 +174,9 @@ impl Drawing {
         !self.corners.is_empty()
     }
     pub fn escape(&mut self) -> Effect {
+        if self.tool == SketchTool::Line && !self.segments.is_empty() {
+            return self.finish_path(None);
+        }
         if !self.in_progress() && matches!(self.arc_stage, ArcStage::Straight) {
             self.choose(SketchTool::Pick);
             return Effect::Preview;
@@ -816,7 +819,8 @@ mod key_order_tests {
             let mut d = Drawing::default();
             d.arc();
             for &p in &[[0., 0.], [10., 0.], [5., 5.]][..clicks] { d.click(p, 1.); }
-            assert!(matches!(d.escape(), Effect::Say(_)));
+            if clicks == 3 { assert!(matches!(d.escape(), Effect::Path { .. })); }
+            else { assert!(matches!(d.escape(), Effect::Say(_))); }
             assert!(!d.in_progress());
             assert!(d.preview().outlines.is_empty());
             assert_eq!(d.escape(), Effect::Preview);

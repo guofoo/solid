@@ -283,3 +283,24 @@ fn save_in_a_sketch_keeps_complete_paths_and_guards_an_unfinished_outline() {
         std::fs::remove_file(path).unwrap();
     }
 }
+
+#[test]
+fn escape_in_line_keeps_completed_segments_as_one_undoable_open_path() {
+    let mut s = crate::State::default();
+    s.new_sketch(solid_engine::Plane::Xy);
+    let e = s.editor.as_mut().unwrap();
+    let id = e.id;
+    e.drawing.choose(SketchTool::Line);
+    e.drawing.click([0.,0.],0.1);
+    e.drawing.click([8.,0.],0.1);
+    e.drawing.click([8.,4.],0.1);
+    e.drawing.arc();
+    e.drawing.click([15.,4.],0.1);
+    let effect = e.drawing.escape();
+    let text = e.drawing.commit(&mut s.doc,id,effect);
+    assert_eq!(text,"Kept as an open path. An outline must be closed to extrude");
+    assert_eq!(crate::features::sketch(&s.doc,id).unwrap().curves.len(),2);
+    assert!(crate::features::sketch(&s.doc,id).unwrap().outlines.is_empty());
+    s.doc.undo();
+    assert!(crate::features::sketch(&s.doc,id).unwrap().curves.is_empty());
+}

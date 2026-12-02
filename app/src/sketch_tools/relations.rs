@@ -208,6 +208,19 @@ impl Drawing {
     }
 
     pub fn commit(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> String {
+        let retained = self.tool == SketchTool::Line && matches!(effect, Effect::Path { .. });
+        let message = self.commit_completed(doc,id,effect);
+        if retained && !self.in_progress() {
+            let kept = "Kept as an open path. An outline must be closed to extrude";
+            if message.contains("without automatic") || message.contains("were dropped") {
+                return format!("{kept}. {message}");
+            }
+            return kept.into();
+        }
+        message
+    }
+
+    fn commit_completed(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> String {
         let Some(draft) = self.completed.take() else { return "No drawing in progress".into() };
         if matches!(effect, Effect::Add(_) | Effect::Slot(..)) && !doc.can_add_outline() {
             self.restore_draft(*draft);
