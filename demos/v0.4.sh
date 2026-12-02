@@ -428,8 +428,8 @@ V_R3=$(awk -v v="$V_HOLE" 'BEGIN { printf "%.3f", v + (1 - 3.141592653589793 / 4
 V_R3_NO_CHAMFER=$(awk -v v="$V_R3" 'BEGIN { printf "%.3f", v + 40 }')
 V_SHELL=7152
 V_ALL=$(awk -v a="$V_R3" -v b="$V_SHELL" 'BEGIN { printf "%.3f", a + b }')
-TREE_BRACKET="Hole 1, >Cut 1, >>Chamfer 1, >>>Fillet 1, >>>>Extrude 1, >>>>>Sketch 1, >>Extrude 2, >>>Sketch 2"
-TREE_ALL="$TREE_BRACKET, Shell 1, >Box 1"
+TREE_BRACKET="Part 1, >Extrude 1, >>Sketch 1, >Fillet 1, >Chamfer 1, >Cut 1, >>Extrude 2, >>>Sketch 2, >Hole 1"
+TREE_ALL="$TREE_BRACKET, Part 2, >Box 1, >Shell 1"
 
 # --- The demo --------------------------------------------------------------------------------------
 
@@ -469,7 +469,7 @@ SOLID
 CHECK="1 open the v0.3 bracket"
 start_app "$FILE"
 expect "the title" "bracket.solid - Solid" title
-expect "the object list" "Extrude 1, >Sketch 1" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1" tree
 press "Extrude 1"
 expect "the measure line" "80 x 10 x 40 mm, volume 20000 mm3" measure
 press Select
@@ -484,7 +484,7 @@ expect "the picked note" "Picked: 1 edge, 10 mm in all" picked_note
 frame edge-picked
 press Fillet
 expect_status "Created Fillet 1"
-expect "the object list" "Fillet 1, >Extrude 1, >>Sketch 1" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Fillet 1" tree
 expect_field 1 radius 2
 enter_field 1 5
 expect_status "Radius 5 mm"
@@ -499,7 +499,7 @@ pick -133.18 -188.4 "Edge of Fillet 1"
 expect "the hint" "Edge of Fillet 1, 20 mm. Fillet rounds it, Chamfer bevels it" hint
 press Chamfer
 expect_status "Created Chamfer 1"
-expect "the object list" "Chamfer 1, >Fillet 1, >>Extrude 1, >>>Sketch 1" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Fillet 1, >Chamfer 1" tree
 expect_field 1 size 1
 enter_field 1 2
 expect_status "Size 2 mm"
@@ -513,7 +513,7 @@ CHECK="4 sketch on the top face"
 pick 68.57 27.43 "Flat face of Chamfer 1"
 press "Sketch on Face"
 expect_status "Line: click the corners. Return closes the outline"
-expect "the object list" "Chamfer 1, >Fillet 1, >>Extrude 1, >>>Sketch 1, Sketch 2" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Fillet 1, >Chamfer 1, Sketch 2" tree
 # In sketch mode the Size field comes first: then the name, position X Y Z, rotation X Y Z.
 expect_field 3 "position Y" 10
 expect "the plane" "Top (XZ)" sh -c "\"$REMOTE\" $PID ui find q='role=static_text text~=(XZ)' | sed -n 's/^#[0-9a-f]* static_text \"\\([^\"]*\\)\".*/\\1/p' | head -n 1"
@@ -541,7 +541,7 @@ press "Chamfer 1"
 shift_click_row "Sketch 2"
 press "Extrude Cut"
 expect_status "Cut 1 made from Extrude 2. Select Extrude 2 in the tree to change Depth"
-expect "the object list" "Cut 1, >Chamfer 1, >>Fillet 1, >>>Extrude 1, >>>>Sketch 1, >Extrude 2, >>Sketch 2" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Fillet 1, >Chamfer 1, >Cut 1, >>Extrude 2, >>>Sketch 2" tree
 expect_volume_near "$V_THROUGH" 3
 press "Extrude 2"
 expect_field 1 depth 10
@@ -603,7 +603,7 @@ CHECK="9 suppress"
 press "Chamfer 1"
 toggle_suppressed
 expect_status "Chamfer 1 suppressed"
-expect "the object list" "Hole 1, >Cut 1, >>Chamfer 1 (suppressed), >>>Fillet 1, >>>>Extrude 1, >>>>>Sketch 1, >>Extrude 2, >>>Sketch 2, Shell 1, >Box 1" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Fillet 1, >Chamfer 1 (suppressed), >Cut 1, >>Extrude 2, >>>Sketch 2, >Hole 1, Part 2, >Box 1, >Shell 1" tree
 expect_bracket "$V_R3_NO_CHAMFER"
 press "Chamfer 1 (suppressed)"
 toggle_suppressed
@@ -614,7 +614,7 @@ step "9 Chamfer 1 suppressed: $V_R3_NO_CHAMFER mm3; enabled again: $V_R3 mm3"
 
 CHECK="10 undo and redo"
 press Undo
-expect "the object list" "Hole 1, >Cut 1, >>Chamfer 1 (suppressed), >>>Fillet 1, >>>>Extrude 1, >>>>>Sketch 1, >>Extrude 2, >>>Sketch 2, Shell 1, >Box 1" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Fillet 1, >Chamfer 1 (suppressed), >Cut 1, >>Extrude 2, >>>Sketch 2, >Hole 1, Part 2, >Box 1, >Shell 1" tree
 press Undo
 expect "the object list" "$TREE_ALL" tree
 press Undo

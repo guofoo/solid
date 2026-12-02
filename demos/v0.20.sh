@@ -200,7 +200,7 @@ with opened(mirror,'mirror') as w:
     equal_volume(w,54720)
     w.expect('centre (17.211, 17.211, 20)')
     w.press('Bracket half')
-    w.expect('Bracket half position in Mirror 1 (mm)')
+    w.expect('Bracket half position in Part 1 (mm)')
     w.enter(1,'60')
     w.press('Mirror 1')
     equal_volume(w,82080)

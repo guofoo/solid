@@ -321,7 +321,7 @@ press "Linear Pattern"
 expect_status "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part"
 enter_field 2 14
 enter_field 3 4
-expect "the row tree" "Linear Pattern 1, >Hole 1, >>Box 1" tree
+expect "the row tree" "Part 1, >Box 1, >Hole 1, >Linear Pattern 1" tree
 expect_volume_near 23372 2
 frame four
 enter_field 3 5
@@ -366,7 +366,7 @@ toggle "Whole body"
 expect_volume_near 23215 2
 press Fit
 enter_field 2 25
-expect "failed pattern" "Linear Pattern 1 (failed), >Hole 1, >>Box 1" tree
+expect "failed pattern" "Part 1, >Box 1, >Hole 1, >Linear Pattern 1 (failed)" tree
 case "$(status_text)" in *"Hole copy 5"*) ;; *) fail "failure did not name copy 5";; esac
 frame failed
 press Undo
@@ -385,7 +385,7 @@ enter_field 4 10
 press "Box 1"
 shift_click_row "Cylinder 1"
 press Union
-expect "boss tree" "Union 1, >Box 1, >Cylinder 1" tree
+expect "boss tree" "Part 1, >Box 1, >Union 1, >>Cylinder 1" tree
 press Top
 press Fit
 view_click 70 -35
@@ -448,7 +448,7 @@ enter_field 4 4
 press "Cylinder 1"
 shift_click_row "Cylinder 2"
 press Cut
-expect "flange tree" "Cut 1, >Cylinder 1, >Cylinder 2" tree
+expect "flange tree" "Part 1, >Cylinder 1, >Cut 1, >>Cylinder 2" tree
 press "Circular Pattern"
 expect_status "Circular Pattern 1: Cut 1 repeated 5 times. Tick Whole body to copy the part"
 expect_volume_near 21262.30 40

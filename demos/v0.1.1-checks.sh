@@ -289,7 +289,7 @@ rc close >/dev/null || fail "asking to close"
 expect_status "This document has unsaved changes. Close again to discard them"
 press New
 expect_status "This document has unsaved changes. Click New again to discard them"
-expect "the object list" "Box 1" list_names
+expect "the object list" "Part 1, Box 1" list_names
 press New
 expect "the object list" "" list_names
 expect "the title" "Untitled - Solid" title
@@ -341,10 +341,10 @@ press Box
 key KeyZ logo=1
 expect "the object list" "" list_names
 key KeyZ logo=1 shift=1
-expect "the object list" "Box 1" list_names
+expect "the object list" "Part 1, Box 1" list_names
 press "Box 1"
 key KeyD logo=1
-expect "the object list" "Box 1, Box 1 copy" list_names
+expect "the object list" "Part 1, Box 1, Part 2, Box 1 copy" list_names
 enter_field 1 50
 expect_field 1 width 50
 key KeyZ logo=1
@@ -354,13 +354,13 @@ key Escape
 expect_status "Edit cancelled"
 expect_field 1 width 40
 key KeyZ logo=1
-expect "the object list" "Box 1" list_names
+expect "the object list" "Part 1, Box 1" list_names
 press "Box 1"
 node=$(field_node 0)
 rc ui act node="$node" focus wait=1 >/dev/null || fail "focusing the name"
 key KeyQ
 key Delete
-expect "the object list" "Box 1" list_names
+expect "the object list" "Part 1, Box 1" list_names
 ok "Cmd-Z, Cmd-Shift-Z and Cmd-D right after toolbar and list clicks; Return commits and Escape restores, then shortcuts work; keys typed in a field stay in it"
 
 # --- B Every command reports in the status bar -----------------------------------------------------
@@ -399,14 +399,14 @@ press Undo
 key KeyZ logo=1
 press Delete
 expect_field 3 "position X" 43
-expect "the object list" "Box 1, Cylinder 1" list_names
+expect "the object list" "Part 1, Box 1, Part 2, Cylinder 1" list_names
 pointer_moves 242.15 47.53 215.17 39.5 188.18 31.47
 pointer_up 188.18 31.47
 expect_field 3 "position X" 23
 press Undo
 expect_field 3 "position X" 55
 press Undo
-expect "the object list" "Box 1" list_names
+expect "the object list" "Part 1, Box 1" list_names
 ok "Undo, Cmd-Z and Delete are ignored while an arrow is held; the whole drag is one undo step"
 
 # --- 13 The release position counts ----------------------------------------------------------------
@@ -547,7 +547,7 @@ rc grab out="$OUT/rotate-cancelled.png" >/dev/null || fail "frame after Escape"
 press Undo
 expect_field 3 "position X" 55
 press Undo
-expect "the object list" "Box 1" list_names
+expect "the object list" "Part 1, Box 1" list_names
 ok "Escape restores the placement before release and leaves history intact"
 
 echo "PASS"

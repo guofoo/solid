@@ -475,7 +475,7 @@ if [ "${SOLID_ENGINE:-}" = mesh ]; then V_BOSS=5240.312; fi
 V_ALL=$(awk -v a="$V_HANDLE30" -v b="$V_FUNNEL" -v c="$V_BOSS" 'BEGIN { printf "%.3f", a + b + c }')
 PATH_ROWS="Horizontal: Line 1, Vertical: Line 2, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Fix: Point 1"
 PATH_DIMS="Fix: Point 3, Length 1 = 20 mm"
-TREE_ALL="Sweep 1, >Sketch 1, >Sketch 2, Loft 1, >Sketch 3, >Sketch 4, Extrude 1, >Sketch 5"
+TREE_ALL="Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Part 2, >Loft 1, >>Sketch 3, >>Sketch 4, Part 3, >Extrude 1, >>Sketch 5"
 DRAFT_FAILED="This draft closes or crosses an outline before the full height. Use a smaller angle or height."
 
 # The properties panel's note when a body could not be built.
@@ -552,7 +552,7 @@ shift_click_row "Sketch 2"
 expect_status "Selected 2 objects"
 press Sweep
 expect_status "Sweep 1: Sketch 1 along Sketch 2"
-expect "the object list" "Sweep 1, >Sketch 1, >Sketch 2" tree
+expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2" tree
 expect "the sweep's name" "Sweep 1" field 0
 expect_volume_near "$V_HANDLE" 1
 expect_size "about 32 x 32 x 4 mm"
@@ -568,7 +568,7 @@ step "3 Sweep with Sketch 1 alone refused; Sketch 1, Shift Sketch 2, Sweep: Swee
 
 CHECK="4 the funnel's sections"
 press "Sketch Top"
-expect "the object list" "Sweep 1, >Sketch 1, >Sketch 2, Sketch 3" tree
+expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Sketch 3" tree
 press Rectangle
 funnel_click -10 -10
 type_field "$SIZE_FIELD" "20 20"
@@ -585,7 +585,7 @@ expect_status "Sketch 3: 1 closed outline. Extrude makes a body from it"
 enter_field 1 -40
 expect "the square's place (name, X, Y, Z)" "Sketch 3|-40|0|0" fields 0 3
 press "Sketch Top"
-expect "the object list" "Sweep 1, >Sketch 1, >Sketch 2, Sketch 3, Sketch 4" tree
+expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Sketch 3, Sketch 4" tree
 press Circle
 funnel_click 0 0
 type_field "$SIZE_FIELD" 4
@@ -606,7 +606,7 @@ shift_click_row "Sketch 3"
 expect_status "Selected 2 objects"
 press Loft
 expect_status "Loft 1: 2 sections: Sketch 3, Sketch 4"
-expect "the object list" "Sweep 1, >Sketch 1, >Sketch 2, Loft 1, >Sketch 3, >Sketch 4" tree
+expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Part 2, >Loft 1, >>Sketch 3, >>Sketch 4" tree
 expect_volume_near "$V_FUNNEL" 1
 expect_size "about 20 x 40 x 20 mm"
 FUNNEL=$(any_volume)
@@ -619,7 +619,7 @@ step "5 Sketch 4, Shift Sketch 3 (out of order), Loft: Loft 1 from Sketch 3 to S
 
 CHECK="6 the boss"
 press "Sketch Top"
-expect "the object list" "Sweep 1, >Sketch 1, >Sketch 2, Loft 1, >Sketch 3, >Sketch 4, Sketch 5" tree
+expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Part 2, >Loft 1, >>Sketch 3, >>Sketch 4, Sketch 5" tree
 press Circle
 boss_click 0 0
 type_field "$SIZE_FIELD" 10
@@ -652,7 +652,7 @@ step "6 Sketch Top, Circle Size 10 at X 60, Extrude, Height 20, Draft 5: 20 x 20
 CHECK="7 a draft that closes the outline"
 enter_field 2 45
 expect_status "Draft 45 degrees. Extrude 1 could not be built: $DRAFT_FAILED"
-expect "the object list" "Sweep 1, >Sketch 1, >Sketch 2, Loft 1, >Sketch 3, >Sketch 4, Extrude 1 (failed), >Sketch 5" tree
+expect "the object list" "Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Part 2, >Loft 1, >>Sketch 3, >>Sketch 4, Part 3, >Extrude 1 (failed), >>Sketch 5" tree
 expect "the panel's note" "$DRAFT_FAILED" build_note
 park
 frame draft-failed
