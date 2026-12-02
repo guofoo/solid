@@ -281,11 +281,12 @@ CHECK="sketch over the hole"
 start_app
 expect_status "Opened plate.solid"
 press Plate
+. "$ROOT/demos/lib/measure.sh"
 for _ in $(seq 1 50); do
-    rc ui find q='role=static_text text~=80 x 16 x 55' | grep -v 'checking exact geometry' | grep -q 'mm3' && break
+    measure | grep -q '80 x 16 x 55' && break
     sleep 0.1
 done
-rc ui find q='role=static_text text~=80 x 16 x 55' | grep -v 'checking exact geometry' | grep -q 'mm3' || fail "plate did not build"
+measure | grep -q '80 x 16 x 55' || fail "plate did not build"
 press Top
 expect_status "Top view"
 find_view

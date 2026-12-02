@@ -128,9 +128,7 @@ list_names() {
         END { print names }'
 }
 
-measure() {
-    rc ui find q='role=static_text text~=volume' | grep -v 'checking exact geometry' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
-}
+. "$ROOT/demos/lib/measure.sh"
 
 status_text() {
     rc ui find role=static_text | awk '/ 11,789 / { sub(/^[^"]*"/, ""); sub(/" [0-9].*$/, ""); print; exit }'

@@ -4,7 +4,7 @@ use solid_viewport::{math::apply, LabelLook, SketchLook};
 
 fn point(point: P3) -> Endpoint {
     Endpoint {
-        body: 0,
+        anchor: Anchor { hit: Hit { body: 0, point, part: None }, section: None },
         revision: 0,
         point,
         face: None,
@@ -464,7 +464,10 @@ fn only_replacing_a_measured_body_clears_the_preview_rim_and_explains_why() {
     s.accept_body(other, Ok(exact.clone()));
     s.accept_body(id, Ok(preview));
     assert!(s.measurement.overlay().is_some());
-    let notice = s.accept_body(id, Ok(exact));
+    assert!(s.accept_body(id, Ok(exact)).is_none());
+    assert!(s.measurement.status().contains("18.85 mm"));
+    let smaller = solid_engine::Solid::Cylinder { radius: 1., top_radius: 1., height: 20. };
+    let notice = s.accept_body(id, MeshEngine::new().build(&smaller));
     assert!(s.measurement.overlay().is_none(), "preview rim still on screen");
     assert!(notice.unwrap().contains("Measurement cleared"));
 }
@@ -480,7 +483,45 @@ fn replacing_a_curved_face_also_invalidates_its_measured_surface_point() {
     let hit = Hit { body, part: Some(Part::Face(i as u32)), point: face.middle };
     s.accept_body(body, Ok(preview));
     s.measurement.pick(s.measurement_point(hit).unwrap());
-    let notice = s.accept_body(body, Ok(exact));
+    assert!(s.accept_body(body, Ok(exact)).is_none());
+    assert!(s.measurement.first_mark().is_some());
+    let smaller = solid_engine::Solid::Sphere { radius: 1. };
+    let notice = s.accept_body(body, MeshEngine::new().build(&smaller));
     assert!(matches!(s.measurement, Measurement::Empty));
     assert!(notice.unwrap().starts_with("Measurement cleared"));
+}
+
+#[test]
+fn the_same_two_rim_picks_are_remeasured_on_the_exact_cylinder() {
+    let mut s = State::default();
+    let id = s.doc.add(ShapeKind::Cylinder);
+    let solid = solid_engine::Solid::Cylinder { radius: 3., top_radius: 3., height: 20. };
+    let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+    s.accept_body(id, Ok(preview.clone()));
+    let rim = [3., 10., 0.];
+    for hit in [Hit { body: id, point: rim, part: preview.edge_at(rim).map(Part::Edge) },
+                Hit { body: id, point: [0., 10., 0.], part: preview.face_at([0.,10.,0.], [0.,1.,0.]).map(Part::Face) }] {
+        s.measurement.pick(s.measurement_point(hit).unwrap());
+    }
+    assert!(s.measurement.status().contains("18.844 mm"));
+    let notice = s.accept_body(id, MeshEngine::new().build(&solid));
+    assert!(notice.is_none(), "{notice:?}");
+    assert!(s.measurement.status().contains("18.85 mm"));
+    assert!(s.measurement.overlay().is_some());
+}
+
+#[test]
+fn a_section_cap_point_survives_only_while_its_section_still_contains_material() {
+    let mut s = State::default();
+    let id = s.doc.add(ShapeKind::Box);
+    let solid = s.doc.solid_of(id).unwrap();
+    s.accept_body(id, MeshEngine::mesh_only().build(&solid));
+    s.toggle_section();
+    let hit = Hit { body: id, point: [0.; 3], part: None };
+    s.measurement.pick(s.measurement_point(hit).unwrap());
+    assert!(s.accept_body(id, MeshEngine::new().build(&solid)).is_none());
+    assert!(s.measurement.first_mark().is_some());
+    let hollow = solid_engine::Solid::Shell { solid: Box::new(solid), thickness: 1., open: None };
+    assert!(s.accept_body(id, MeshEngine::new().build(&hollow)).unwrap().contains("Measurement cleared"));
+    assert!(s.measurement.first_mark().is_none());
 }
