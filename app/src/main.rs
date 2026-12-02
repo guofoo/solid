@@ -2454,7 +2454,7 @@ impl App {
             let (doc, version) = Document::open_recorded(&read_path)?;
             let lease = match lease {
                 Some(held) if !held.holds_version(&version) => {
-                    match disk::claim_identity(read_path.clone(), version.unix_identity(), Some(held), false) {
+                    match disk::claim_version(read_path.clone(), &read_path, Some(&version), Some(held), false) {
                         Ok(disk::OpenClaim::Held(lease)) => Some(lease),
                         Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(read_path))),
                         Err(_) => None,

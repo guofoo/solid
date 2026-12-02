@@ -1,5 +1,5 @@
 //! Publication decisions belong to the file worker. Only the response to a conflict touches the UI.
-use super::{claim_identity, publish, OpenClaim};
+use super::{claim_version, publish, OpenClaim};
 use crate::{dialog_destination, App, Command, Discard, Elsewhere, FileOperation, FileResult};
 use makepad_widgets::*;
 use solid_model::{FileVersion, WriteMode};
@@ -78,8 +78,7 @@ impl App {
                 SaveRequest::SaveAs if probe => Observed::read(target.clone())?.version,
                 SaveRequest::SaveAs => None,
             };
-            let inode = previous.as_ref().and_then(FileVersion::unix_identity);
-            let lease = match claim_identity(target.clone(), inode, current, !probe) {
+            let lease = match claim_version(target.clone(), &target, previous.as_ref(), current, !probe) {
                 Ok(OpenClaim::Held(lease)) => Some(lease),
                 Ok(OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::SaveAs(mode, Observed { target, version: previous }))),
                 Err(_) => None,
@@ -88,8 +87,8 @@ impl App {
             let result = snapshot.write_recorded_at(mode, &target, |stage, dest, new| {
                 // Reserve the staged inode before it becomes visible under the chosen name.
                 if let Some(held) = &lease {
-                    if let Ok(OpenClaim::Held(next)) = claim_identity(
-                        target.clone(), new.unix_identity(), Some(held.clone()), true) {
+                    if let Ok(OpenClaim::Held(next)) = claim_version(
+                        target.clone(), stage, Some(new), Some(held.clone()), true) {
                         published_lease = Some(next);
                     }
                 }

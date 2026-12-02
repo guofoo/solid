@@ -117,12 +117,13 @@ mod tests {
 pub(super) struct OpenDocument {
     canonical: PathBuf,
     lease: Arc<RegistryLock>,
-    inode: Option<((u64, u64), Arc<RegistryLock>)>,
+    // Release the sidecar before the OS can recycle the pinned inode.
+    inode: Option<(Arc<RegistryLock>, PinnedFile)>,
 }
 
 impl OpenDocument {
     pub(super) fn holds_version(&self, version: &FileVersion) -> bool {
-        self.inode.as_ref().map(|(key, _)| *key) == version.unix_identity()
+        self.inode.as_ref().map(|(_, file)| file.key) == version.unix_identity()
     }
 }
 
@@ -141,27 +142,61 @@ pub(super) fn claim(path: &Path, current: Option<Arc<OpenDocument>>, anyway: boo
 pub(super) fn claim_target(canonical: PathBuf, current: Option<Arc<OpenDocument>>, anyway: bool)
     -> io::Result<OpenClaim>
 {
+    let file = PinnedFile::open(&canonical)?;
+    claim_identity(canonical, file, current, anyway)
+}
+
+// An inode number can be reused as soon as the last link and open file disappear.
+// Derive the key from the open stream and keep that stream alive with its lease.
+struct PinnedFile {
+    key: (u64, u64),
+    _file: fs::File,
+}
+
+impl PinnedFile {
     #[cfg(unix)]
-    let inode = match canonical.metadata() {
-        Ok(meta) if meta.is_file() => {
-            use std::os::unix::fs::MetadataExt;
-            Some((meta.dev(), meta.ino()))
+    fn open(path: &Path) -> io::Result<Option<Self>> {
+        use std::os::unix::fs::MetadataExt;
+        match path.metadata() {
+            Ok(meta) if !meta.is_file() => return Ok(None),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
+            Err(error) => return Err(error),
+            _ => {}
         }
-        Ok(_) => None,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => None,
-        Err(error) => return Err(error),
-    };
+        let mut options = fs::File::options();
+        options.read(true);
+        // A pipe substituted after stat must not block this courtesy check.
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.custom_flags(if cfg!(target_os = "macos") { 4 } else { 0o4000 }); // O_NONBLOCK
+        }
+        let file = options.open(path)?;
+        let meta = file.metadata()?;
+        Ok(meta.is_file().then(|| Self { key: (meta.dev(), meta.ino()), _file: file }))
+    }
+
     #[cfg(not(unix))]
-    let inode = None;
-    claim_identity(canonical, inode, current, anyway)
+    fn open(_: &Path) -> io::Result<Option<Self>> { Ok(None) }
+}
+
+pub(super) fn claim_version(canonical: PathBuf, source: &Path, version: Option<&FileVersion>,
+    current: Option<Arc<OpenDocument>>, anyway: bool) -> io::Result<OpenClaim> {
+    let expected = version.and_then(FileVersion::unix_identity);
+    let file = if expected.is_some() { PinnedFile::open(source)? } else { None };
+    if file.as_ref().map(|file| file.key) != expected {
+        return Err(io::Error::other("The file changed while taking its lease"));
+    }
+    claim_identity(canonical, file, current, anyway)
 }
 
 // The pathname reservation spans atomic replacement. The inode reservation catches hard links.
-pub(super) fn claim_identity(canonical: PathBuf, inode: Option<(u64, u64)>,
+fn claim_identity(canonical: PathBuf, file: Option<PinnedFile>,
     current: Option<Arc<OpenDocument>>, anyway: bool) -> io::Result<OpenClaim> {
+    let inode = file.as_ref().map(|file| file.key);
     let current_path = current.as_ref().filter(|held| held.canonical == canonical);
     if anyway {
-        if let Some(held) = current_path.filter(|held| held.inode.as_ref().map(|(key, _)| *key) == inode) {
+        if let Some(held) = current_path.filter(|held| held.inode.as_ref().map(|(_, file)| file.key) == inode) {
             return Ok(OpenClaim::Held(held.clone()));
         }
     }
@@ -175,13 +210,14 @@ pub(super) fn claim_identity(canonical: PathBuf, inode: Option<(u64, u64)>,
         Some(held) => held.lease.clone(),
         None => Arc::new(open_lock(&registry.join(format!("{key:016x}")))?),
     };
-    let inode_lock = if let Some((dev, ino)) = inode {
-        let own = current.as_ref().and_then(|d| d.inode.as_ref()).filter(|(id, _)| *id == (dev, ino));
+    let inode_lock = if let Some(file) = file {
+        let (dev, ino) = file.key;
+        let own = current.as_ref().and_then(|d| d.inode.as_ref()).filter(|(_, held)| held.key == (dev, ino));
         let lock = match own {
-            Some((_, held)) => held.clone(),
+            Some((held, _)) => held.clone(),
             None => Arc::new(open_lock(&registry.join(format!("inode-{dev:x}-{ino:x}")))?),
         };
-        Some(((dev, ino), lock, own.is_some()))
+        Some((file, lock, own.is_some()))
     } else { None };
     // Serialize probing and acquisition; a second copy cannot slip between the
     // exclusive probe and the shared lock. All of this runs on the file worker.
@@ -198,9 +234,9 @@ pub(super) fn claim_identity(canonical: PathBuf, inode: Option<(u64, u64)>,
     }
     let Some(lease) = reserve(path_lease, current_path.is_some(), anyway)?
         else { return Ok(OpenClaim::Elsewhere); };
-    let inode = if let Some((key, lock, own)) = inode_lock {
+    let inode = if let Some((file, lock, own)) = inode_lock {
         let Some(lease) = reserve(lock, own, anyway)? else { return Ok(OpenClaim::Elsewhere); };
-        Some((key, lease))
+        Some((lease, file))
     } else { None };
     Ok(OpenClaim::Held(Arc::new(OpenDocument { canonical, lease, inode })))
 }
@@ -277,6 +313,33 @@ mod open_tests {
         drop(second);
         held(claim(&file, None, false).unwrap());
         fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    #[test]
+    fn a_lease_keeps_the_unlinked_inode_allocated_until_release() {
+        use std::os::unix::fs::MetadataExt;
+        let dir = crate::working_files::tests::Temp::new();
+        let path = dir.join("part.solid");
+        fs::write(&path, []).unwrap();
+        // Darwin's /dev/fd reports its own device ID for these entries.
+        // Read both observations through the same descriptor filesystem.
+        use std::os::fd::AsRawFd;
+        let fds = if cfg!(target_os = "linux") { Path::new("/proc/self/fd") } else { Path::new("/dev/fd") };
+        let reference = fs::File::open(&path).unwrap();
+        let original = fds.join(reference.as_raw_fd().to_string()).metadata().unwrap();
+        drop(reference);
+        let lease = held(claim(&path, None, false).unwrap());
+        fs::remove_file(&path).unwrap();
+
+        // Observe the kernel's live references independently of the registry.
+        // An unlinked inode without a reference is eligible for immediate reuse.
+        let pinned = || fs::read_dir(fds)
+            .unwrap().flatten().filter_map(|entry| entry.path().metadata().ok())
+            .any(|m| (m.dev(), m.ino(), m.nlink()) == (original.dev(), original.ino(), 0));
+        assert!(pinned(), "the registry still claims an inode the filesystem can recycle");
+        drop(lease);
+        assert!(!pinned());
     }
 
     #[cfg(unix)]
