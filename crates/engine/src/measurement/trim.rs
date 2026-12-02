@@ -10,8 +10,7 @@ pub(super) enum Boundary {
     Circle { center: P3, radius: f64 },
 }
 
-/// A planar face with known trims. None in the mesh's map means its boundary
-/// also contains curves we can currently measure only from the display facets.
+/// A planar face whose trims can be measured without the display facets.
 #[derive(Clone, Debug)]
 pub(crate) struct Region {
     pub(super) origin: P3,
@@ -21,11 +20,24 @@ pub(crate) struct Region {
     pub(super) boundaries: Vec<Boundary>,
 }
 
+#[derive(Clone, Debug)]
+pub(crate) struct FaceTrim {
+    pub(super) region: Option<Region>,
+    seat: Option<crate::RoundGeometry>,
+}
+
+impl Mesh {
+    /// A counterbore seat can supply its hole axis or its bounded planar face.
+    pub fn counterbore_axis(&self, face: u32) -> Option<crate::RoundGeometry> {
+        self.measure_trims.get(&face)?.seat
+    }
+}
+
 pub(crate) fn collect(
     mesh: &Mesh,
     ids: &HashMap<u32, u32>,
     edges: &[BrepEntity],
-) -> HashMap<u32, Option<Region>> {
+) -> HashMap<u32, FaceTrim> {
     let mut by_face = HashMap::<u32, Vec<&BrepEntity>>::new();
     for edge in edges {
         if edge.faces.len() == 2 && edge.faces[0] == edge.faces[1] {
@@ -44,9 +56,41 @@ pub(crate) fn collect(
         .filter_map(|(idx, edges)| {
             let face = &mesh.face_info[idx as usize];
             let region = Region::from_edges(face.middle, face.normal?, &edges);
-            Some((idx, region))
+            let seat = counterbore_axis(mesh, ids, idx, &edges);
+            Some((idx, FaceTrim { region, seat }))
         })
         .collect()
+}
+
+/// A counterbore changes from a wider cylinder above its floor to a coaxial
+/// narrower one below. Use the adjacent surfaces, so trimmed seats, imported
+/// solids and copies have the same rule even without document names.
+fn counterbore_axis(
+    mesh: &Mesh,
+    ids: &HashMap<u32, u32>,
+    face: u32,
+    edges: &[&BrepEntity],
+) -> Option<crate::RoundGeometry> {
+    let floor = &mesh.face_info[face as usize];
+    let n = floor.normal?;
+    let mut walls = Vec::new();
+    for edge in edges {
+        if edge.kind != "circle" { continue; }
+        let Some(side) = edge.faces.iter().filter_map(|id| ids.get(id)).find(|&&i| i != face) else { continue };
+        let Some(cylinder) = mesh.round_face(*side as usize) else { continue };
+        if norm2(cross(cylinder.axis, n)) > 1e-20 { continue; }
+        let above = dot(sub(mesh.face_info[*side as usize].middle, floor.middle), n) > 0.;
+        walls.push((cylinder, above));
+    }
+    let mut axes = walls.iter().filter_map(|&(outer, above)| {
+        if !above { return None; }
+        walls.iter().any(|&(inner, higher)| {
+            !higher && inner.diameter < outer.diameter
+                && norm2(cross(sub(inner.center, outer.center), n)) < 1e-14
+        }).then_some(outer)
+    });
+    let axis = axes.next()?;
+    axes.all(|other| other == axis).then_some(axis)
 }
 
 impl Region {
@@ -372,6 +416,12 @@ fn parallel_disk_faces_measure_to_their_true_circular_boundaries() {
             assert!(!pair.approximate);
             assert!((norm2(sub(pair.points[0], pair.points[1])).sqrt() - want).abs() < 1e-9);
         }
+    }
+}
+
+impl FaceTrim {
+    pub(crate) fn convex_limits(&self) -> Option<Vec<(P3, P3)>> {
+        self.region.as_ref()?.convex_limits()
     }
 }
 

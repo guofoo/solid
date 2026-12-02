@@ -5,17 +5,25 @@ use super::*;
 pub(super) enum Geometry {
     Line(Line, String),
     Round(Line, f64, String),
+    Seat(Line, f64, String),
 }
 
 impl Geometry {
     fn name(&self) -> &str {
         match self {
-            Self::Line(_, name) | Self::Round(_, _, name) => name,
+            Self::Line(_, name) | Self::Round(_, _, name) | Self::Seat(_, _, name) => name,
+        }
+    }
+
+    fn axis(&self) -> Option<Line> {
+        match self {
+            Self::Round(line, ..) | Self::Seat(line, ..) => Some(*line),
+            Self::Line(..) => None,
         }
     }
 
     pub fn describe(&self) -> Option<String> {
-        let Self::Round(line, diameter, name) = self else {
+        let (Self::Round(line, diameter, name) | Self::Seat(line, diameter, name)) = self else {
             return None;
         };
         let anchor = line.nearest([0.; 3]).map(show_number);
@@ -40,6 +48,14 @@ pub(crate) struct Distance {
 }
 
 pub(super) fn distance(a: &Endpoint, b: &Endpoint) -> Distance {
+    // A flat seat also serves as its bounded face for depths, angles and points.
+    if let (Some(x), Some(y)) = (&a.geometry, &b.geometry) {
+        if let (Some(first), Some(second)) = (x.axis(), y.axis()) {
+            let points = MeasureShape::line(first).measure(&MeasureShape::line(second)).points;
+            let label = format!("{} mm", show_number(length(sub(points[1], points[0]))));
+            return Distance { points, status: format!("{} to {}: {label}", x.name(), y.name()), label };
+        }
+    }
     let gap = a.shape.measure(&b.shape);
     let points = gap.points;
     let delta = sub(points[1], points[0]);
@@ -50,6 +66,7 @@ pub(super) fn distance(a: &Endpoint, b: &Endpoint) -> Distance {
         .iter()
         .all(|e| e.anchor.hit.part.is_none() && e.geometry.is_none());
     let name = |e: &Endpoint| match &e.geometry {
+        Some(Geometry::Seat(..)) => e.name.clone(),
         Some(g) => g.name().to_owned(),
         None if e.anchor.hit.part.is_none() => format!("Point on {}", e.name),
         None => e.name.clone(),

@@ -140,7 +140,11 @@ impl Drawing {
             Effect::Add(o @ Outline::Rect { .. }) => {
                 plan.rectangle = !mark(1).free;
                 let corners = rectangle_corners(o);
-                for click @ &(p, _) in &self.placements {
+                for (index, click @ &(p, _)) in self.placements.iter().enumerate() {
+                    if self.tool == SketchTool::CentreRectangle && index == 0 {
+                        plan.snap(4, Some(click));
+                        continue;
+                    }
                     // Computing the rectangle centre and bounds can round the clicked coordinate.
                     let i =
                         (0..4).min_by(|&i, &j| distance(p, corners[i]).total_cmp(&distance(p, corners[j]))).unwrap();
@@ -280,7 +284,7 @@ impl Drawing {
         if draft.tool == SketchTool::CentreRectangle {
             if let Effect::Add(Outline::Rect { center, size }) = effect {
                 let placement = draft.placements.first().map(|(_, p)| *p).unwrap_or_default();
-                let mut corner = Vec::new();
+                let mut corner = links.to_vec();
                 if let Some(&(at, Placement { point: Some(p), free: false })) = draft.placements.get(1) {
                     let corners = rectangle_corners(&Outline::Rect { center, size });
                     let i = (0..4).min_by(|&i,&j| distance(at,corners[i]).total_cmp(&distance(at,corners[j]))).unwrap();

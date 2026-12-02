@@ -180,7 +180,9 @@ impl State {
 
     pub(super) fn combination_notice(&self, id: ItemId) -> Option<String> {
         let item = self.doc.item(id)?;
-        let Kind::Combine { mode, inputs, .. } = &item.kind else { return None };
+        let Kind::Combine { mode, inputs, .. } = &item.kind else {
+            return self.repeat_notice(id).map(str::to_owned);
+        };
         if item.suppressed || self.failures.contains_key(&id) { return None; }
         let report = match self.bodies.get(&id) {
             Some(body) if body.current => body.mesh.combination?,
@@ -409,10 +411,16 @@ impl State {
             Kind::Sweep { .. } | Kind::Loft { .. } => super::sections::description(&self.doc, &item.kind),
             Kind::Revolve { .. } => "Revolve (degrees)".into(),
             Kind::Extrude { .. } => "Depth (mm), Draft (degrees)".into(),
-            Kind::Hole { spec, diameter, .. } if *spec != Default::default() => spec.description(*diameter),
+            Kind::Hole { spec, diameter, .. } => {
+                let size = if *spec == Default::default() { "Size (mm)".into() } else { spec.description(*diameter) };
+                let mode = if self.doc.hole_edge_distances(item.id).is_some() { "From two edges" }
+                    else if item.pick_names.first().and_then(Option::as_ref).is_some_and(|n|n.is_centred()) { "Centred on face" }
+                    else { "X and Y" };
+                format!("{size} · {mode}")
+            }
             Kind::Imported(body) => format!("Imported STEP solid ({} faces)",body.face_count()),
             Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
-            | Kind::Shell { .. } | Kind::Hole { .. } => "Size (mm)".into(),
+            | Kind::Shell { .. } => "Size (mm)".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. }, .. } => "Linear Pattern".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Circular { .. } | solid_model::PatternKind::CircularPick { .. }, .. } => "Circular Pattern".into(),
             Kind::Mirror { .. } => "Mirror".into(),
@@ -747,9 +755,9 @@ impl State {
     }
 
     fn nested_recipe(&self, item: &Item, omitted: &std::collections::HashSet<ItemId>) -> Option<Solid> {
-        // A named Hole uses its input mesh to edit X, Y and Centre.
+        // Centre can attach a persistent face name even to a point-only Hole from an older file.
         let need_names = self.doc.parent_of(item.id).and_then(|id| self.doc.item(id))
-            .is_some_and(|parent| matches!(parent.kind, Kind::Hole { .. }) && !parent.pick_names.is_empty());
+            .is_some_and(|parent| matches!(parent.kind, Kind::Hole { .. }));
         if item.reference_plane().is_some() || self.doc.sketch_has_support(item.id) {
             self.doc.drawing_plane_in_history(item.id, omitted)
         } else if need_names {

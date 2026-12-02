@@ -211,9 +211,15 @@ a script, made on purpose and listed.
 
 Opening reads the document without building solids. A build resolves a legacy Hole offset from its named face’s centre. A Hole edit can record its owner-frame anchor in the same undo step.
 
-The file worker takes a shared OS lock in the temporary directory, keyed by canonical document
-path. A short exclusive probe detects another copy before reading. An approved open takes its
-own shared lock. Save keeps the path reservation across atomic replacement.
+The file worker takes shared OS locks on registry entries for the canonical path and the
+open file's device and inode. Keeping the file open prevents reuse of its inode while the
+lease is live. Save reserves the staged inode before publication and keeps the path lock
+across replacement. A registry gate serializes probing and acquisition. If the gate stays
+busy for two seconds, the operation proceeds and the window reports that the holder is unknown.
+
+The registry defaults to `solid-open-documents` in the user's temporary directory.
+`SOLID_LOCK_DIR` selects a different registry. Windows that should warn each other share
+this directory, including when they use different recovery data or have recovery disabled.
 
 Each window's working-file worker serializes recovery snapshots and retirements. A
 three-second timer compares the document revision and any complete draft segments.

@@ -42,7 +42,7 @@ mod draft;
 mod placement;
 mod face_plane;
 mod part_reference;
-pub use part_reference::{ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, hold_external};
+pub use part_reference::{ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, HeldExternal, hold_external};
 pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
 mod sketch;
@@ -250,7 +250,7 @@ pub struct Mesh {
     pub sketch_error: Option<BuildError>,
     pub sketch_edges: std::sync::Arc<Vec<ProjectedEdge>>,
     pub sketch_geometry: Option<std::sync::Arc<SketchGeometry>>,
-    pub(crate) measure_trims: std::collections::HashMap<u32, Option<measurement::trim::Region>>,
+    pub(crate) measure_trims: std::collections::HashMap<u32, measurement::trim::FaceTrim>,
     pub(crate) part_edges: Vec<part_reference::PartEdge>,
     pub(crate) straight_edges: Vec<Option<P3>>,
     pub(crate) straight_segments: Vec<Option<[P3; 2]>>,
@@ -263,6 +263,8 @@ pub struct Mesh {
     pub(crate) hole_command_input: Option<std::sync::Arc<Mesh>>,
     /// Validated kernel bounds in model coordinates, before display rounding.
     pub exact_bounds: Option<[P3; 2]>,
+    // Requested only by Up to Next, for faces the display could not classify as planar.
+    pub(crate) extrusion_next_faces: std::sync::OnceLock<Arc<[Option<extrusion_end::FaceShape>]>>,
     pub hole_row: Option<BuiltHoleRow>,
     pub combination: Option<CombinationReport>,
     // STL checks rounding against the unrounded tessellation of an exact body.

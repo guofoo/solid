@@ -124,7 +124,7 @@ pub(crate) fn inherit(
         if parent.face_name(source as usize).is_none() {
             continue;
         };
-        let Some(limits) = region.as_ref().and_then(|r| r.convex_limits()) else {
+        let Some(limits) = region.convex_limits() else {
             continue;
         };
         let face = &parent.face_info[source as usize];

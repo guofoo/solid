@@ -5,6 +5,8 @@ unset SOLID_DATA_DIR
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.30.XXXXXX")}
 mkdir -p "$out"
+SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX") || exit 1
+export SOLID_LOCK_DIR
 python3 -I - "$root" "$out" <<'PY'
 import contextlib
 import json
@@ -356,7 +358,7 @@ with opened(plate,'row') as w:
     w.enter(0,'10')
     w.expect('Added closed outline')
     w.press('Dimension')
-    w.click(*screen(w,stock,(-60,5,5),'Top',5))
+    shift_click(w,screen(w,stock,(-60,5,5),'Top',5))
     w.expect('Dimension: click a sketch point')
     w.click(*screen(w,stock,(-30,5,0),'Top',5))
     w.expect('Added Distance Point')

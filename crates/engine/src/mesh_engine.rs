@@ -45,7 +45,7 @@ pub struct MeshEngine {
     retired_wait: Option<Arc<std::sync::atomic::AtomicBool>>,
     evaluator: csg::Evaluator,
     /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
-    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>), (Arc<Mesh>, u64)>,
+    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>, bool), (Arc<Mesh>, u64)>,
     /// Every graph node this batch asked for: the evaluator keeps their triangles for the next one.
     asked: HashSet<csg::Key>,
     batch: u64,
@@ -84,7 +84,7 @@ impl MeshEngine {
         let Some((stock, frame, thickness)) = crate::rib::references::stock(solid) else {
             return Ok(());
         };
-        if let Refinement::Ready(input) = self.exact_until(&stock, stop, deadline)? {
+        if let Refinement::Ready(input) = self.exact_until(&stock, stop, deadline, false)? {
             crate::rib::references::inherit(Arc::make_mut(mesh), &input, frame, thickness, &|| {
                 stop() || deadline.expired()
             });
@@ -92,7 +92,7 @@ impl MeshEngine {
         check_cancelled(stop)
     }
 
-    fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: &WorkTime) -> Result<Refinement,BuildError> {
+    fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: &WorkTime, extrusion_next_faces: bool) -> Result<Refinement,BuildError> {
         let Some(exact) = &mut self.exact else { return Ok(Refinement::Unsupported(None)); };
         check_cancelled(stop)?;
         while self.retired_wait.as_ref().is_some_and(|waiting| waiting.load(std::sync::atomic::Ordering::Acquire)) {
@@ -102,7 +102,7 @@ impl MeshEngine {
         }
         self.retired_wait = None;
         let bounded_stop = || stop() || deadline.expired();
-        let result = deadline.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop), &bounded_stop));
+        let result = deadline.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop, extrusion_next_faces), &bounded_stop));
         if deadline.expired() {
             self.retired_wait = Some(exact.retire());
             *exact = crate::exact::Exact::default();
@@ -121,7 +121,8 @@ impl MeshEngine {
             repaired_hole = picks.repaired_hole;
             self.asked.extend(graph.nodes.iter().map(|node| node.key));
             let row = picks.hole_row.filter(|_| solid.is_hole_row());
-            let key = (graph.node(root).key, picks.shells, row, solid.combination());
+            let has_copies = solid.has_feature_copies();
+            let key = (graph.node(root).key, picks.shells, row, solid.combination(), has_copies);
             if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
                 *asked = self.batch;
                 return Ok(mesh.clone());
@@ -159,7 +160,21 @@ impl MeshEngine {
                         bounds = bounds.union(tool_bounds);
                     }
                 }
-                mesh.combination = Some(crate::CombinationReport::measured(mode,&volumes,&mesh));
+                let mut report = crate::CombinationReport::measured(mode, &volumes, &mesh, false);
+                if has_copies {
+                    let operation = if mode == BoolMode::Union { csg::BoolMode::Union } else { csg::BoolMode::Difference };
+                    report.ineffective_copy = crate::combination::ineffective_copy(
+                        solid, base, volumes[0], false, |base, tool| {
+                            check_cancelled(stop).ok()?;
+                            let part = lower(&mut graph, tool, self, stop, &mut BuildPicks::default()).ok()?;
+                            let result = push(&mut graph, csg::Op::Boolean { mode: operation, a: base, b: vec![part] }).ok()?;
+                            let body = self.evaluator.mesh(&graph, result, Some(stop)).ok()?;
+                            let volume = makepad_csg_mesh::volume::mesh_volume(&body).abs();
+                            Some((result, volume))
+                        },
+                    );
+                }
+                mesh.combination = Some(report);
             }
             let mesh = Arc::new(mesh);
             self.meshes.insert(key, (mesh.clone(), self.batch));
@@ -194,7 +209,7 @@ impl MeshEngine {
         let mut timed_out = false;
         let mut reason = None;
         let mut exact = |s: &Solid, input| {
-            match self.exact_until(s, stop, &deadline)? {
+            match self.exact_until(s, stop, &deadline, matches!(input, crate::bindings::ResolveInput::ExtrusionNext))? {
                 Refinement::Ready(mesh) => Ok(Some(mesh)),
                 Refinement::Unsupported(why) => {
                     if matches!(input, crate::bindings::ResolveInput::Bounds) {
@@ -252,7 +267,7 @@ impl MeshEngine {
             return Ok(mesh);
         }
         let deadline = WorkTime::new(allowance);
-        match self.exact_until(solid, stop, &deadline)? {
+        match self.exact_until(solid, stop, &deadline, false)? {
             Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
             Refinement::Unsupported(Some(reason)) => {
                 let mut mesh = preview?;
@@ -270,7 +285,7 @@ impl MeshEngine {
         bindings.prepare(&mut prepared, hints, &mut |source, input| {
             use crate::bindings::ResolveInput::*;
             match input {
-                Exact | HoleReferences => return Err(BuildError::new("Checking the named face or edge.")),
+                Exact | HoleReferences | ExtrusionNext => return Err(BuildError::new("Checking the named face or edge.")),
                 Bounds => return self.build_preview(source, stop).map(Some),
                 SketchPlane => {}
             }
@@ -330,7 +345,7 @@ impl Engine for MeshEngine {
             return Ok(mesh);
         }
         let deadline = WorkTime::new(FIRST_ALLOWANCE);
-        let refinement = if self.preview_first { Refinement::Unsupported(None) } else { self.exact_until(solid, stop, &deadline)? };
+        let refinement = if self.preview_first { Refinement::Unsupported(None) } else { self.exact_until(solid, stop, &deadline, false)? };
         if let Refinement::Ready(mesh) = refinement {
             trace(&mesh, started);
             return Ok(mesh);
@@ -477,8 +492,8 @@ fn lower(
 ) -> Result<csg::NodeId, BuildError> {
     if stop() { return Err(BuildError::cancelled()); }
     let op = match solid {
-        Solid::Embedded(source) => csg::Op::Mesh { mesh: source.body().map_err(BuildError::new)?.preview.clone() },
-        Solid::Imported(source) => csg::Op::Mesh { mesh:source.preview.clone() },
+        Solid::Embedded(source) => csg::Op::Mesh { mesh: source.body().map_err(BuildError::new)?.preview_mesh() },
+        Solid::Imported(source) => csg::Op::Mesh { mesh:source.preview_mesh() },
         Solid::DeferredRepeat { .. } => return Err(BuildError::new("The pattern needs its named edge on an exact input.")),
         Solid::Tagged { tag, solid } => {
             if tag.capture {

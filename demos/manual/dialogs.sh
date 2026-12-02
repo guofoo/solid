@@ -13,6 +13,8 @@ cargo test --release --offline -p solid --bin solid disk::window_tests::
 [ "$(uname)" = Darwin ] || { echo "macOS required" >&2; exit 1; }
 out=$(mktemp -d "${1:-${TMPDIR:-/tmp}}/solid-dialogs.XXXXXX")
 out=$(cd "$out" && pwd -P)
+SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX") || exit 1
+export SOLID_LOCK_DIR
 echo "Dialog check files in $out"
 cargo build --offline --release -p solid -p solid-remote-client
 clang -fobjc-arc -Wall -Werror -c demos/manual/dialogs.m -o "$out/controls.o"
