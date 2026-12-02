@@ -11,6 +11,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Adding a box beside a rotated rib could put it inside the gusset. New
   shapes now use the built bounds of ribs, patterns, mirrors and unions,
   including when another feature owns them.
+- A rib could bridge a notch between the middle of the wall and its end.
+  Rib now checks the entire strip of contact with the stock. An opening
+  under the strip is reported, even if only a circular rim clips its edge.
 
 ## v0.30.1: the repairs for the first two reviews (2026-12-02)
 

@@ -166,3 +166,59 @@ fn a_curved_contact_keeps_its_fallback_reason_through_step_omission() {
     let result = StepFile::default().add("Rib", &rib, [0.; 3], [0.; 3]);
     assert!(matches!(result, Err(StepError::Omitted(StepOmission::Approximate(why))) if why == reason));
 }
+
+#[test]
+fn a_rib_contacts_both_walls_between_the_middle_and_ends_of_its_thickness() {
+    let mut engine = MeshEngine::new();
+    let line = [[6.,36.],[36.,6.]];
+    for (x,y,dz,vertical,under_rib) in [
+        (22.,6.,1.5,false,true), (22.,6.,-1.5,false,true), (6.,22.,1.5,true,true),
+        (50.,6.,1.5,false,false), (22.,6.,4.5,false,false),
+    ] {
+        let notch=Solid::Placed {
+            solid:Box::new(Solid::Box {size:if vertical {[10.,7.5,0.8]} else {[7.5,10.,0.8]}}),
+            position:[x,y,30.+dz],rotation:[0.;3],
+        };
+        let notched=Solid::Boolean {mode:BoolMode::Difference,a:Box::new(stock(6.,60.)),tools:vec![notch]};
+        let base=engine.build(&notched).unwrap();
+        assert!(base.exact && (base.volume-(54720.-30.)).abs()<0.0005);
+        let recipe=rib(notched,&line,false);
+        if under_rib {
+            for result in [engine.build(&recipe),MeshEngine::mesh_only().build(&recipe)] {
+                match result {
+                    Ok(m)=>panic!("accepted a notch at ({x},{y},{dz}): {:.3} mm3",m.volume),
+                    Err(e)=>assert_eq!(e.feature_refusal(),Some(FeatureRefusal::RibWallsChange),"{e:?}"),
+                }
+            }
+        } else {
+            let mesh=engine.build(&recipe).unwrap();
+            assert!(mesh.exact && (mesh.volume-57390.).abs()<0.0005);
+        }
+    }
+}
+
+#[test]
+fn a_round_notch_grazing_the_contact_corner_cannot_hide_between_chords() {
+    let degrees=23_f64;
+    let (s,c)=degrees.to_radians().sin_cos();
+    let turn=|[x,y,z]:P3| [c*x+s*z,y,c*z-s*x];
+    for (distance,crosses) in [(0.9999,true),(1.01,false)] {
+        // The closest point on the true rim is between two display vertices.
+        // Its entire diameter falls between the rib's middle and its end.
+        let at=FacePick {point:turn([36.+distance,6.,31.5]),normal:[0.,1.,0.]};
+        let stock=Solid::Placed {solid:Box::new(stock(6.,60.)),position:[0.;3],rotation:[0.,degrees,0.]};
+        let base=Solid::Hole {solid:Box::new(stock),diameter:2.,depth:None,shape:HoleShape::Straight,at};
+        let mut recipe=rib(base,&[[6.,36.],[36.,6.]],false);
+        if let Solid::Rib{path,..}=&mut recipe {
+            path.frame.position=turn(path.frame.position);
+            path.frame.rotation=[0.,degrees,0.];
+        }
+        let result=MeshEngine::new().build(&recipe);
+        if crosses {
+            assert!(matches!(&result,Err(e) if e.feature_refusal()==Some(FeatureRefusal::RibWallsChange)), "{:?}",result.as_ref().map(|m|(m.exact,m.volume,m.approximation_reason())));
+        } else {
+            let mesh=result.unwrap();
+            assert!(mesh.exact && (mesh.volume-(57420.-6.*std::f64::consts::PI)).abs()<0.0005,"{:?}",mesh.approximation_reason());
+        }
+    }
+}
