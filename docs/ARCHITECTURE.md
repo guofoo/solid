@@ -123,6 +123,14 @@ current measured volume. Density uses version 18 on disk when the value differs 
   lines takes 46 to 480 ms a solve and stalls the window (measured by the audit of
   2026-12-02): a known problem.
 
+An attached sketch can carry named support edges alongside its face name. On the worker,
+the accepted exact support projects its analytic edges into the sketch frame. The ordinary
+sketch solver holds the projected curves fixed and solves the remaining geometry. Drawing
+and feature evaluation use that solution. Only explicit edits store coordinates. Hidden
+construction curves carry snaps and distance constraints through the same solve. A corner
+also names the other surfaces at its chosen end. The app keeps the last successful pose for
+repair and Undo. A Hole resolves its two signed distances against edges of its entry face.
+
 ## How a version is built
 
 1. The architect writes the rulings: what must happen, not how.

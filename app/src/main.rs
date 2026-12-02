@@ -226,12 +226,12 @@ script_mod! {
                         sketch_dimension := ToolbarButton{text: "Dimension" draw_icon.svg: crate_resource("self:resources/icons/sketch.dimension.svg")}
                         sketch_fillet := ToolbarButton{text: "Sketch Fillet" draw_icon.svg: crate_resource("self:resources/icons/sketch.fillet.svg")}
                         part_sketch_bar := View{
-                        visible: false width: Fit height: Fit flow: Right spacing: 3
-                        convert := ToolbarButton{text: "Convert"}
-                        replace_edge := ToolbarButton{text: "Replace Reference"}
-                        release_edge := ToolbarButton{text: "Release Reference"}
-                        part_ready := Label{text: ""}
-                    }
+                            visible: false width: Fit height: Fit flow: Right spacing: 3
+                            convert := ToolbarButton{text: "Convert" draw_icon.svg: crate_resource("self:resources/icons/sketch.convert.svg")}
+                            replace_edge := ToolbarButton{text: "Replace Reference" draw_icon.svg: crate_resource("self:resources/icons/sketch.reference.replace.svg")}
+                            release_edge := ToolbarButton{text: "Release Reference" draw_icon.svg: crate_resource("self:resources/icons/sketch.reference.release.svg")}
+                            part_ready := Label{text: ""}
+                        }
                     }
                     section_bar := Toolbar{
                         visible: false

@@ -24,12 +24,16 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   In Edit Sketch, pick a side and press Delete to open its outline. Line snaps to the orange
   ends. Join them again and the extrusion, along with finishes on surviving faces and edges,
   rebuilds. Escape keeps the completed segments of a Line gesture.
+  In a sketch on an exact face, **Convert** projects selected support edges as linked curves.
+  Snap to a corner, edge or rim centre while drawing, or pick a straight support edge and
+  Shift-click a sketch point, circle or parallel line for **Dimension**.
 - **Features from sketches**: Extrude (with draft), Extrude Cut, Revolve about a centreline,
   Sweep along a path, Loft between sections. Edit a sketch or a dimension and everything built
   on it follows.
 - **Finishing**: point at an edge or face to pick it, then Fillet, Chamfer, Shell or Hole. A
   hole lands where you click, stays there when the part is resized, and can be moved by
-  numbers or centred on its face. A feature stays on the edge or face it was put on, says
+  numbers or centred on its face. Choose **From two edges** to locate it by two distances
+  that follow the part. A feature stays on the edge or face it was put on, says
   which one is missing if it is gone, and can then be given a new pick (Use Pick). Delete
   removes the selected feature, or the feature that made the face you clicked, and keeps the
   part; Shift+Delete removes the whole part.
