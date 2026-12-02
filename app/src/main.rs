@@ -859,6 +859,10 @@ pub struct App {
     pending_face_sketch: Option<finish::PendingFaceSketch>,
     #[rust] pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
     #[rust]
+    displayed_revision: u64,
+    #[rust]
+    edit_status: Option<EditStatus>,
+    #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
     #[rust]
     waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
@@ -1101,9 +1105,55 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
     Some(command)
 }
 
+// A worker can answer the same edit in more than one frame. Keep the command's own
+// answer until another interaction takes its place, and replace only the build detail.
+struct EditStatus {
+    revision: u64,
+    answer: String,
+    consequence: Option<String>,
+}
+
+impl EditStatus {
+    fn message(&self) -> String {
+        let Some(detail) = &self.consequence else { return self.answer.clone() };
+        let answer = self.answer.strip_suffix(". Shift+Delete removes the whole part").unwrap_or(&self.answer);
+        format!("{}. {detail}", answer.trim_end_matches('.'))
+    }
+}
+
 impl App {
     fn status(&mut self, cx: &mut Cx, text: &str) {
+        let revision = self.s.doc.revision();
         self.hole_creation_notice = None;
+        self.edit_status = (revision != self.displayed_revision && (self.s.doc.can_undo() || self.s.doc.can_redo()))
+            .then(|| EditStatus { revision, answer: text.to_owned(), consequence: None });
+        self.show_status(cx, text);
+    }
+
+    fn hole_status_ready(&mut self, cx: &mut Cx, text: String) {
+        self.hole_creation_notice = None;
+        let message = match self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
+            Some(edit) => {
+                edit.answer = text;
+                edit.message()
+            }
+            None => text,
+        };
+        self.show_status(cx, &message);
+    }
+
+    fn build_status(&mut self, cx: &mut Cx, detail: String) {
+        let message = match self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
+            Some(edit) => {
+                edit.consequence = Some(detail);
+                edit.message()
+            }
+            None => detail,
+        };
+        self.show_status(cx, &message);
+    }
+
+    fn show_status(&mut self, cx: &mut Cx, text: &str) {
         self.pending_sketch_hint = None;
         let text = self.s.file.as_ref().map_or(text, |file| file.operation.message());
         self.ui.label(cx, ids!(status)).set_text(cx, text);
@@ -1118,6 +1168,7 @@ impl App {
                 self.status(cx, &self.s.measurement.status());
             }
         }
+        self.displayed_revision = self.s.doc.revision();
         let s = &mut self.s;
         s.added.retain(|id| s.doc.parent_of(*id).is_none() && s.doc.item(*id).is_some_and(|i| i.visible));
         s.retain_visible_selection();
@@ -1262,7 +1313,7 @@ impl App {
         if self.s.props_item != Some(id) || self.s.doc.revision() != revision {
             self.hole_creation_notice = None;
         } else if self.s.shown_hole_face.is_some() {
-            self.status(cx, &format!("Created {}", self.s.doc.item(id).unwrap().name));
+            self.hole_status_ready(cx, format!("Created {}", self.s.doc.item(id).unwrap().name));
         }
     }
 
@@ -1422,7 +1473,7 @@ impl App {
             self.finish_hole_notice(cx);
         } else if let Some((id, None)) = hole_fields {
             if self.hole_creation_notice == Some((id, self.s.doc.revision())) {
-                self.status(cx, &format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
+                self.hole_status_ready(cx, format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
             }
         }
         if let Some(summary) = self.s.build_failure_status(build_errors) { failures.insert(0, summary); }
@@ -1446,6 +1497,7 @@ impl App {
                 self.status(cx, &self.s.selection_status());
             }
         }
+        let has_failure = !failures.is_empty();
         for id in checked {
             let notice = self.s.combination_notice(id);
             if let Some(note) = notice {
@@ -1457,8 +1509,10 @@ impl App {
                 self.s.last_combination_notices.insert(id, (revision,note));
             } else { self.s.last_combination_notices.remove(&id); }
         }
-        if !failures.is_empty() {
-            self.status(cx, &failures.join(" "));
+        if has_failure {
+            self.build_status(cx, failures.join(" "));
+        } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
+            self.show_status(cx, &failures.join(" "));
         }
     }
 

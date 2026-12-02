@@ -8,7 +8,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   body the failed feature would have changed. A Cut or Union with a failed tool also
   passes its stock on. Select the failed row to read the reason. Later features that
   still have their faces build. A feature that needs a missing face gives its own
-  reason. Rows wait when their input has no body.
+  reason. Rows wait when their input has no body. If an edit breaks a later feature,
+  the status names the edit first, then says what failed and what still built.
 - To cut a groove before an existing hole, select the Hole row and press **Roll Back**.
   Pick the displayed plate, start a sketch on its face and make the cut. **Roll Forward**
   shows the groove, the hole and the later features. The grey rows and the message under

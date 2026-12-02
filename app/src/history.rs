@@ -82,16 +82,16 @@ impl State {
         {
             self.bodies.remove(&root);
         }
-        let names: Vec<_> = history
-            .failed_items(&self.doc)
-            .map(|i| i.name.as_str())
-            .collect();
+        let failed_items: Vec<_> = history.failed_items(&self.doc).collect();
         let part = self.doc.item(root)?;
-        let failed = match names.as_slice() {
+        let failed = match failed_items.as_slice() {
             [] => String::new(),
-            [one] => format!("{one} failed"),
-            [one, two] => format!("{one} and {two} failed"),
-            [one, rest @ ..] => format!("{one} and {} other features failed", rest.len()),
+            [one] if matches!(one.kind, solid_model::Kind::Hole { .. })
+                && history.rows[&one.id].reason.as_deref().is_some_and(|r| r.ends_with(" is gone.")) =>
+                format!("{} lost its face and failed", one.name),
+            [one] => format!("{} failed", one.name),
+            [one, two] => format!("{} and {} failed", one.name, two.name),
+            [one, rest @ ..] => format!("{} and {} other features failed", one.name, rest.len()),
         };
         let top = &history.rows[&root];
         let summary = if failed.is_empty() {
@@ -109,7 +109,7 @@ impl State {
             }
         } else if let Some(reason) = &top.reason {
             let stock = self.doc.inputs_of(root)[0];
-            if names.len() > 1 {
+            if failed_items.len() > 1 {
                 Some(format!("{failed}. Showing {}", stock.name))
             } else {
                 Some(format!(
@@ -122,7 +122,7 @@ impl State {
             Some(format!(
                 "{failed}. The rest of {} is built without {}",
                 part.name,
-                if names.len() == 1 { "it" } else { "them" }
+                if failed_items.len() == 1 { "it" } else { "them" }
             ))
         };
         self.history.parts.insert(root, history);

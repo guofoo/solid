@@ -477,3 +477,109 @@ fn an_open_base_keeps_the_last_picture_and_leaves_successors_waiting_in_either_h
         assert!(s.prepare_stl().is_err());
     }
 }
+
+fn check_command_before_failed_hole(command: Command, click_face: bool) {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let doc = &mut app.s.doc;
+    let plate = doc.add(ShapeKind::Box);
+    doc.set_position(plate, [0.; 3]);
+    let profile = doc.add_sketch(solid_engine::Plane::Xz);
+    doc.sketch_add(
+        profile,
+        Outline::Circle {
+            center: [0.; 2],
+            radius: 8.,
+        },
+    )
+    .unwrap();
+    let tool = doc.extrude(profile, 20.).unwrap();
+    let hub = doc.combine(CombineMode::Union, &[plate, tool]).unwrap();
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&doc.tagged_solid_of(hub).unwrap()).unwrap();
+    let entry = FacePick {
+        point: [0., 20., 0.],
+        normal: [0., 1., 0.],
+    };
+    let name = mesh
+        .face_name(mesh.face_at(entry.point, entry.normal).unwrap() as usize)
+        .unwrap();
+    let (_, anchor) = mesh.anchored_hole_entry(name, entry).unwrap();
+    let bore = doc.hole(hub, 4., None, entry).unwrap();
+    doc.set_pick_names(bore, vec![Some(anchor)]);
+    let last = doc.fillet(bore, 1., vec![[20., 0., 15.]]).unwrap();
+    let complete = engine.build(&doc.tagged_solid_of(last).unwrap()).unwrap();
+    let side = (0..complete.face_info.len())
+        .find(|&i| {
+            complete
+                .face_name(i)
+                .is_some_and(|n| n.faces[0].item == tool && complete.face_info[i].normal.is_none())
+        })
+        .unwrap();
+    let face = PickedPart {
+        body: last,
+        part: solid_viewport::Part::Face(side as u32),
+        point: complete.face_info[side].middle,
+        normal: [0.; 3],
+    };
+    app.s.worker = Some(display_worker());
+    app.document_changed(&mut cx);
+    app.s.accept_body(last, Ok(complete));
+    if click_face {
+        app.command(&mut cx, Command::Part(Some(face), false));
+    } else {
+        app.command(&mut cx, Command::Pick(Some(hub), false));
+    }
+    app.command(&mut cx, command);
+    let receipt = if matches!(command, Command::Delete) {
+        "Removed Union 1 with its tool Extrude 1"
+    } else {
+        "Union 1 suppressed"
+    };
+    assert!(app.ui.label(&cx, ids!(status)).text().starts_with(receipt));
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
+    while !app.s.history.parts.contains_key(&last) {
+        app.take_built(&mut cx);
+        assert!(std::time::Instant::now() < deadline, "{:?}", app.s.failures);
+        std::thread::yield_now();
+    }
+    let status = app.ui.label(&cx, ids!(status)).text();
+    assert!(app.s.history.row(bore).unwrap().reason.is_some());
+    assert!(app.s.history.row(last).unwrap().reason.is_none());
+    assert!(
+        status.starts_with(receipt)
+            && status.contains("Hole 1 lost its face and failed")
+            && status.contains("built without it"),
+        "{status} ({:?})",
+        app.s.failures
+    );
+}
+
+#[test]
+fn deleting_the_hubs_face_names_the_removal_before_the_lost_bore() {
+    check_command_before_failed_hole(Command::Delete, true);
+}
+
+#[test]
+fn deleting_the_hubs_row_names_the_removal_before_the_lost_bore() {
+    check_command_before_failed_hole(Command::Delete, false);
+}
+
+#[test]
+fn suppressing_the_hub_names_the_suppression_before_the_lost_bore() {
+    check_command_before_failed_hole(Command::Suppress(true), false);
+}
+
+#[test]
+fn successive_build_reports_replace_the_detail_and_a_new_selection_ends_the_edit_receipt() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.command(&mut cx, Command::Add(ShapeKind::Box));
+    app.build_status(&mut cx, "First build detail".into());
+    app.build_status(&mut cx, "Settled build detail".into());
+    assert_eq!(
+        app.ui.label(&cx, ids!(status)).text(),
+        "Added Box 1. Settled build detail"
+    );
+    app.command(&mut cx, Command::Pick(None, false));
+    app.build_status(&mut cx, "A later report".into());
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "A later report");
+}
