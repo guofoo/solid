@@ -2,6 +2,7 @@
 mod flux;
 mod geometry;
 mod part21;
+mod pcurve;
 mod placements;
 mod source;
 mod swept;
@@ -9,7 +10,9 @@ mod topology;
 mod units;
 
 use geometry::{Explain, Frame};
-use makepad_csg_brep::kernel::Kernel;
+use makepad_csg_brep::{
+    kernel::Kernel, query::api_queries::brep_bounding_box, topology::brep::p1::faces,
+};
 use makepad_csg_brep_model::{
     guarded,
     ops::{new_kernel, Body},
@@ -136,7 +139,7 @@ fn prepare(
             "the file contains facets. Export this part as an advanced B-rep solid.".into(),
         );
     }
-    let (mut body, volume) = topology::build(k, &g, id, true)?;
+    let (mut body, (volume, area)) = topology::build(k, &g, id, true)?;
     if frame != Frame::IDENTITY {
         let xyz = |v: makepad_csg_brep::math::Vec3| [v.x, v.y, v.z];
         makepad_csg_brep_model::ops::place_frame(
@@ -149,15 +152,24 @@ fn prepare(
         .msg()?;
     }
     makepad_csg_brep_model::ops::check_solid(&body, "import").msg()?;
-    let mut m = query::measure(k, &mut body).msg()?;
-    (m.volume, m.area) = query::volume_area(k, &mut body, 1e-9).msg()?;
-    if !m.solid || !m.volume.is_finite() || !(m.volume > 0. && m.area > 0.) {
+    let (built_volume, built_area) = query::volume_area(k, &mut body, 1e-9).msg()?;
+    let face_count = faces(&body, None).msg()?.len();
+    if ![built_volume, built_area]
+        .iter()
+        .all(|&n| n.is_finite() && n > 0.)
+    {
         return Err("the boundary does not enclose a positive solid".into());
     }
-    if !volume.is_finite() || (volume - m.volume).abs() > 1e-6 * volume.abs() {
+    if !volume.is_finite() || (volume - built_volume).abs() > 1e-6 * volume.abs() {
         return Err(format!(
             "the file encloses {volume:.9} mm³ but the built solid measures {:.9} mm³",
-            m.volume
+            built_volume
+        ));
+    }
+    if !area.is_finite() || (area - built_area).abs() > 1e-6 * area.abs() {
+        return Err(format!(
+            "the file has {area:.9} mm² of surface but the built solid measures {:.9} mm²",
+            built_area
         ));
     }
     let source = if g.mm == 1. && g.angle == 1. && frame == Frame::IDENTITY {
@@ -178,13 +190,15 @@ fn prepare(
                 .next()
                 .ok_or("Missing normalized solid")?;
             let metric = placements::geometry(&canonical, root.context)?;
-            let (mut restored, enclosed) = topology::build(k, &metric, root.id, true)?;
+            let (mut restored, (enclosed, surface_area)) =
+                topology::build(k, &metric, root.id, true)?;
             let (v, a) = query::volume_area(k, &mut restored, 1e-9).msg()?;
             let agrees = |left: f64, right: f64| (left - right).abs() <= right.abs() * 1e-6;
             if !agrees(v, volume)
                 || !agrees(enclosed, volume)
-                || !agrees(a, m.area)
-                || query::measure(k, &mut restored).msg()?.faces != m.faces
+                || !agrees(surface_area, area)
+                || !agrees(a, built_area)
+                || faces(&restored, None).msg()?.len() != face_count
             {
                 return Err("converting this part to millimetre STEP changes its boundary or mass properties. Export it as an advanced B-rep in millimetres.".into());
             }
@@ -206,16 +220,27 @@ fn prepare(
     if view.lost_display_facets {
         return Err("the displayed boundary loses a face at this placement".into());
     }
-    super::acceptance::surface(&view, m.volume, m.area, super::recipe::CHORD).msg()?;
+    super::acceptance::surface(&view, built_volume, built_area, super::recipe::CHORD).msg()?;
+    let bbox = brep_bounding_box(k, &mut body, true).msg()?;
+    let bounds = [bbox.min(), bbox.max()].map(|p| [p.x, p.y, p.z]);
+    if (0..3).any(|i| {
+        !bounds[0][i].is_finite()
+            || !bounds[1][i].is_finite()
+            || bounds[0][i] >= bounds[1][i]
+            || (view.min[i] as f64 - bounds[0][i]).abs() > 2. * super::recipe::CHORD
+            || (view.max[i] as f64 - bounds[1][i]).abs() > 2. * super::recipe::CHORD
+    }) {
+        return Err("the tessellation misses the solid’s bounds".into());
+    }
     let mut hash = makepad_core_util::sha256::Sha256::new();
     hash.update(text.as_bytes());
     Ok(ImportedBody {
         text,
         digest: hash.finish(),
-        volume: m.volume,
-        area: m.area,
-        faces: m.faces,
-        bounds: [m.min, m.max],
+        volume: built_volume,
+        area: built_area,
+        faces: face_count,
+        bounds,
         preview: Arc::new(mesh.mesh),
     })
 }

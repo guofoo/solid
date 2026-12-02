@@ -21,6 +21,7 @@ struct ShellReader<'a, 'b> {
     edges: HashMap<Id, u64>,
     validate: bool,
     flux: f64,
+    area: f64,
 }
 
 impl ShellReader<'_, '_> {
@@ -259,9 +260,10 @@ impl ShellReader<'_, '_> {
                 .first()
                 .ok_or("face without vertices")?
                 .point;
-            let volume = super::flux::face(
+            let (volume, area) = super::flux::face(
                 k, self.g, surface_id, &s, &self.d, start_loop, sense, origin,
             )?;
+            self.area += area;
             self.flux += if inner { -volume } else { volume };
         }
         self.apex_seam(surface_id, start_loop)?;
@@ -288,7 +290,12 @@ impl ShellReader<'_, '_> {
     }
 }
 
-pub(super) fn build(k: &mut Kernel, g: &Geometry<'_>, id: Id, validate: bool) -> R<(Brep, f64)> {
+pub(super) fn build(
+    k: &mut Kernel,
+    g: &Geometry<'_>,
+    id: Id,
+    validate: bool,
+) -> R<(Brep, (f64, f64))> {
     let voids = g.file.has(id, "BREP_WITH_VOIDS");
     let a = g.file.fields(
         id,
@@ -323,6 +330,7 @@ pub(super) fn build(k: &mut Kernel, g: &Geometry<'_>, id: Id, validate: bool) ->
         edges: HashMap::new(),
         validate,
         flux: 0.,
+        area: 0.,
     };
     reader.d.zone_tol_3d = g.working_tolerance();
     reader.d.regions.push(RegionData {
@@ -408,5 +416,5 @@ pub(super) fn build(k: &mut Kernel, g: &Geometry<'_>, id: Id, validate: bool) ->
         },
     )
     .msg()?;
-    Ok((body, reader.flux))
+    Ok((body, (reader.flux, reader.area)))
 }

@@ -29,6 +29,11 @@ fn mm_tetra() -> String {
 #[test]
 fn hand_authored_schemas_escaped_name_and_units() {
     let imported = import_step(INCH).unwrap();
+    let single = INCH.replace(
+        "(CONVERSION_BASED_UNIT('INCH',#320) LENGTH_UNIT() NAMED_UNIT(#322))",
+        "CONVERSION_BASED_UNIT(#322,'inch',#320)",
+    );
+    close(sole(&single).volume(), 25.4f64.powi(3) / 6.);
     assert_eq!(imported.bodies[0].0, "Gauge 'A' Ø😀");
     for (text, scale) in [
         (INCH.to_owned(), 25.4),
@@ -391,4 +396,85 @@ fn alternatively_named_products_and_unicode_encodings_survive_reopening() {
     assert_eq!(import_step(&blank).unwrap().bodies[0].0, "Housing");
     let linked=additional(&blank.replace("#311,#304","#311,#401"),"#401=SHAPE_REPRESENTATION('',(),#303);\n#402=SHAPE_REPRESENTATION_RELATIONSHIP('','',#401,#304);");
     assert_eq!(import_step(&linked).unwrap().bodies[0].0, "Housing");
+}
+#[test]
+fn a_preferred_pcurve_must_match_the_spatial_edge_in_position_and_sense() {
+    for side in ["PCURVE_S1", "PCURVE_S2"] {
+        let src = SPHERE.replace("CURVE_3D", side);
+        let b = sole(&src);
+        close(b.volume(), 4. * std::f64::consts::PI * 125. / 3.);
+        let bad = src
+            .replace("0.,-1.5707963267948966", "1.5,-1.5707963267948966")
+            .replace(
+                "6.283185307179586,-1.5707963267948966",
+                "1.5,-1.5707963267948966",
+            );
+        assert!(error(&bad).contains("preferred pcurve"));
+        assert!(
+            error(&src.replace("#28=DIRECTION('',(0.,1.))", "#28=DIRECTION('',(0.,-1.))"))
+                .contains("direction")
+        );
+    }
+}
+#[test]
+fn a_related_shape_uses_its_rigid_placement_and_a_bad_mapping_spares_an_independent_solid() {
+    let source = additional(
+        &mm_tetra().replace("#311,#304", "#311,#420"),
+        r#"
+#410=AXIS2_PLACEMENT_3D('',#1,$,$);
+#411=CARTESIAN_POINT('',(5.,6.,7.));
+#412=AXIS2_PLACEMENT_3D('',#411,$,$);
+#413=ITEM_DEFINED_TRANSFORMATION('','',#410,#412);
+#420=SHAPE_REPRESENTATION('',(#412),#303);
+#421=(REPRESENTATION_RELATIONSHIP('','',#304,#420) REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION(#413) SHAPE_REPRESENTATION_RELATIONSHIP());"#,
+    );
+    let placed = sole(&source);
+    for (a, b) in placed
+        .bounds()
+        .into_iter()
+        .flatten()
+        .zip([5., 6., 7., 6., 7., 8.])
+    {
+        close(a, b)
+    }
+    let mixed=additional(&source.replace("WITH_TRANSFORMATION(#413)","WITH_TRANSFORMATION(#4999)"),
+        "#430=MANIFOLD_SOLID_BREP('Independent',#90);\n#431=ADVANCED_BREP_SHAPE_REPRESENTATION('',(#430),#303);");
+    let got = import_step(&mixed).unwrap();
+    assert_eq!(got.bodies.len(), 1);
+    assert_eq!(got.bodies[0].0, "Independent");
+    assert_eq!(got.omitted.len(), 1);
+    assert!(got.omitted[0].contains("#4999"), "{:?}", got.omitted);
+}
+#[test]
+fn preferred_planar_spline_and_circle_pcurves_match_their_three_dimensional_edges() {
+    let tetra = additional(
+        &mm_tetra().replace("#11,#12,#22,.T.", "#11,#12,#410,.T."),
+        r#"
+#400=CARTESIAN_POINT('',(0.,0.));
+#401=CARTESIAN_POINT('',(1.,0.));
+#402=B_SPLINE_CURVE_WITH_KNOTS('',1,(#400,#401),.UNSPECIFIED.,.F.,.F.,(2,2),(0.,1.),.UNSPECIFIED.);
+#403=(GEOMETRIC_REPRESENTATION_CONTEXT(2) REPRESENTATION_CONTEXT('','2D'));
+#404=DEFINITIONAL_REPRESENTATION('',(#402),#403);
+#405=PCURVE('',#58,#404);
+#410=SURFACE_CURVE('',#22,(#405),.PCURVE_S1.);"#,
+    );
+    close(sole(&tetra).volume(), 1. / 6.);
+    assert!(error(&tetra.replace("(#400,#401)", "(#401,#400)")).contains("direction"));
+
+    let cylinder = include_str!("step_fixtures/cylinder-seam.step");
+    let disk = additional(
+        &cylinder.replace("#13,#13,#9,.T.", "#13,#13,#410,.T."),
+        r#"
+#400=CARTESIAN_POINT('',(0.,0.));
+#401=AXIS2_PLACEMENT_2D('',#400,$);
+#402=CIRCLE('',#401,2.);
+#403=(GEOMETRIC_REPRESENTATION_CONTEXT(2) REPRESENTATION_CONTEXT('','2D'));
+#404=DEFINITIONAL_REPRESENTATION('',(#402),#403);
+#405=PCURVE('',#8,#404);
+#410=SURFACE_CURVE('',#9,(#405),.PCURVE_S1.);"#,
+    );
+    close(sole(&disk).volume(), 12. * std::f64::consts::PI);
+    assert!(
+        error(&disk.replace("CIRCLE('',#401,2.)", "ELLIPSE('',#401,2.,1.)")).contains("disagrees")
+    );
 }

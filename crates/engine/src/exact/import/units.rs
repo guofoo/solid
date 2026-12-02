@@ -89,14 +89,38 @@ pub(super) fn context(file: &File, ctx: Id) -> R<(f64, f64, f64)> {
         .fields(ctx, "GLOBAL_UNIT_ASSIGNED_CONTEXT")?
         .at(0)?
         .ids()?;
-    let rad = units
-        .iter()
-        .find(|i| file.has(**i, "PLANE_ANGLE_UNIT"))
-        .map(|i| angle(file, *i, 0))
+    let converted_measure = |id, kind: &str| {
+        let Some(measure) = file
+            .fields(id, "CONVERSION_BASED_UNIT")
+            .ok()
+            .and_then(|a| a.last()?.id().ok())
+            .and_then(|id| file.row(id).ok())
+        else {
+            return false;
+        };
+        measure.iter().any(|(name, args)| {
+            name == &format!("{kind}_WITH_UNIT")
+                || matches!(args.first(),Some(Value::Typed(name,_)) if name==kind)
+        })
+    };
+    let mut angles = units.iter().copied().filter(|&id| {
+        file.has(id, "PLANE_ANGLE_UNIT")
+            || converted_measure(id, "PLANE_ANGLE_MEASURE")
+            || file
+                .fields(id, "SI_UNIT")
+                .is_ok_and(|a| matches!(a.last(),Some(Value::Enum(s)) if s=="RADIAN"))
+    });
+    let rad = angles
+        .next()
+        .map(|i| angle(file, i, 0))
         .transpose()?
         .unwrap_or(1.);
+    if angles.next().is_some() {
+        return Err("The representation has conflicting plane-angle units".into());
+    }
     let mut lengths = units.into_iter().filter(|&u| {
         file.has(u, "LENGTH_UNIT")
+            || converted_measure(u, "LENGTH_MEASURE")
             || file
                 .fields(u, "SI_UNIT")
                 .is_ok_and(|a| matches!(a.last(),Some(Value::Enum(s)) if s=="METRE"))
@@ -114,7 +138,8 @@ pub(super) fn context(file: &File, ctx: Id) -> R<(f64, f64, f64)> {
     let mut tol = None;
     if let Ok(c) = file.fields(ctx, "GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT") {
         for u in c.at(0)?.ids()? {
-            let m = file.fields(u, "UNCERTAINTY_MEASURE_WITH_UNIT")?;
+            let uncertainty = file.fields(u, "UNCERTAINTY_MEASURE_WITH_UNIT")?;
+            let m = file.fields(u, "MEASURE_WITH_UNIT").unwrap_or(uncertainty);
             if let Value::Typed(name, _) = m.at(0)? {
                 if !name.contains("LENGTH") {
                     continue;

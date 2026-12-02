@@ -130,13 +130,16 @@ impl Geometry<'_> {
         }
     }
     pub(super) fn spline_curve(&self, id: Id) -> R<Curve> {
+        self.spline_points(id, |point| self.point(point))
+    }
+    pub(super) fn spline_points(&self, id: Id, point: impl Fn(Id) -> R<Vec3>) -> R<Curve> {
         let (a, b) = self.spline_parts(id, "B_SPLINE_CURVE", 5)?;
         let d = degree(a.at(0)?)?;
         let pts = a
             .at(1)?
             .ids()?
             .into_iter()
-            .map(|p| self.point(p))
+            .map(point)
             .collect::<R<Vec<_>>>()?;
         let m = ints(b.at(0)?)?;
         let u = b.at(1)?.nums()?;
@@ -231,8 +234,27 @@ impl Geometry<'_> {
         closed: bool,
     ) -> R<(Curve, Extent1d)> {
         let file = self.file;
+        let mut master = None;
         if matches!(file.kind(id)?, "SEAM_CURVE" | "SURFACE_CURVE") {
-            id = file.row(id)?[0].1.at(1)?.id()?;
+            let wrapper = &file.row(id)?[0].1;
+            let pref = match wrapper.at(3)? {
+                Value::Enum(pref) => pref.as_str(),
+                _ => {
+                    return Err(format!(
+                        "surface curve #{id} has no preferred representation"
+                    ))
+                }
+            };
+            let side = match pref {
+                "CURVE_3D" => None,
+                "PCURVE_S1" => Some(0),
+                "PCURVE_S2" => Some(1),
+                _ => return Err(format!("unknown preferred representation {pref} at #{id}")),
+            };
+            if let Some(side) = side {
+                master = Some(wrapper.at(2)?.list()?.at(side)?.id()?);
+            }
+            id = wrapper.at(1)?.id()?;
         }
         let (start, end) = if same { (a, b) } else { (b, a) };
         let kind = file.kind(id)?;
@@ -340,6 +362,10 @@ impl Geometry<'_> {
             || curve.evaluate_point(k, span.max()).msg()?.distance(b) > self.tol
         {
             return Err(format!("a boundary vertex is off curve #{id}"));
+        }
+        if let Some(master) = master {
+            super::pcurve::check(k, self, master, &curve, span, same)
+                .map_err(|e| format!("preferred pcurve #{master}: {e}"))?;
         }
         Ok((curve, span))
     }

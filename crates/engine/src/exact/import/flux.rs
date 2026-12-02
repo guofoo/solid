@@ -34,7 +34,7 @@ fn quadrature(a: f64, b: f64) -> impl Iterator<Item = (f64, f64)> {
     })
 }
 
-enum Support<'a> {
+pub(super) enum Support<'a> {
     Plane(Frame),
     Cone(Frame, f64, f64),
     Sphere(Frame, f64),
@@ -48,7 +48,7 @@ enum Support<'a> {
     },
 }
 impl<'a> Support<'a> {
-    fn new(k: &Kernel, g: &Geometry<'_>, id: Id, s: &'a Surface) -> R<Self> {
+    pub(super) fn new(k: &Kernel, g: &Geometry<'_>, id: Id, s: &'a Surface) -> R<Self> {
         if let makepad_csg_brep::surface::surface::SurfaceKind::BSpline(net) = s.kind() {
             let c = net.canonical().msg()?;
             let (u, v) = (c.u_knots, c.v_knots);
@@ -87,6 +87,9 @@ impl<'a> Support<'a> {
                 seeds,
             });
         }
+        Self::analytic(g, id)
+    }
+    pub(super) fn analytic(g: &Geometry, id: Id) -> R<Self> {
         let kind = g.file.kind(id)?;
         let a = g.file.fields(id, kind)?;
         let f = g.frame(a.at(1)?.id()?)?;
@@ -108,7 +111,7 @@ impl<'a> Support<'a> {
             _ => None,
         }
     }
-    fn at(&self, k: &Kernel, uv: Vec2) -> R<(Vec3, Vec3, Vec3)> {
+    pub(super) fn at(&self, k: &Kernel, uv: Vec2) -> R<(Vec3, Vec3, Vec3)> {
         let (u, v) = (uv.x, uv.y);
         if let Self::Spline { surface, .. } = self {
             return surface.evaluate_1st_derivatives(k, uv, false, false).msg();
@@ -125,7 +128,7 @@ impl<'a> Support<'a> {
         };
         Ok((f.o + h * rho + f.z * z, d * rho, h * dr + f.z * dz))
     }
-    fn uv(&self, k: &Kernel, p: Vec3, tol: f64) -> R<Vec2> {
+    pub(super) fn uv(&self, k: &Kernel, p: Vec3, tol: f64) -> R<Vec2> {
         if let Self::Spline { surface, seeds, .. } = self {
             let dom = surface.natural_uv_domain_with_nurb(k).msg()?;
             let mut near = seeds
@@ -229,7 +232,7 @@ pub(super) fn face(
     start: usize,
     sense: bool,
     origin: Vec3,
-) -> R<f64> {
+) -> R<(f64, f64)> {
     let s = Support::new(k, g, surface_id, surface)?;
     let loops = &d.loops[start..];
     let mut counts = HashMap::new();
@@ -393,10 +396,10 @@ pub(super) fn face(
                     return Err("the spherical seam does not reach both poles".into());
                 }
             }
-            return Ok(sign * 4. * PI * r.powi(3) / 3.);
+            return Ok((sign * 4. * PI * r.powi(3) / 3., 4. * PI * r * r));
         }
         let a = (sign * angle).rem_euclid(4. * PI) * r * r;
-        return Ok(((f.o - origin).dot(vector_area) + sign * r * a) / 3.);
+        return Ok((((f.o - origin).dot(vector_area) + sign * r * a) / 3., a));
     }
     if let Support::Torus(_, r, t) = s {
         if whole {
@@ -436,11 +439,11 @@ pub(super) fn face(
             if (a * d - b * c).abs() != 1 {
                 return Err("the torus seams do not go around both directions once".into());
             }
-            return Ok(sign * 2. * PI * PI * r * t * t);
+            return Ok((sign * 2. * PI * PI * r * t * t, 4. * PI * PI * r * t));
         }
     }
     if !area.is_finite() || sign * area <= 0. {
         return Err("the face boundary runs the wrong way or encloses no area".into());
     }
-    Ok(volume)
+    Ok((volume, sign * area))
 }

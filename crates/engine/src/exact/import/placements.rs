@@ -44,8 +44,7 @@ pub struct Instance {
 }
 struct Child {
     rep: Id,
-    origin: Id,
-    target: Id,
+    axes: R<(Id, Id)>,
 }
 #[derive(Default)]
 struct Rep {
@@ -163,12 +162,13 @@ fn visit(
             let from = reps
                 .get(&child.rep)
                 .ok_or("missing mapped representation")?;
-            let src = geometry(file, from.ctx)?.frame(child.origin)?;
+            let (origin, destination) = child.axes.clone()?;
+            let src = geometry(file, from.ctx)?.frame(origin)?;
             let target = geometry(file, rep.ctx)?;
-            let dst = if file.has(child.target, "AXIS2_PLACEMENT_3D") {
-                target.frame(child.target)?
+            let dst = if file.has(destination, "AXIS2_PLACEMENT_3D") {
+                target.frame(destination)?
             } else {
-                operator(&target, child.target)?
+                operator(&target, destination)?
             };
             Ok(parent.compose(dst.compose(src.inverse())))
         });
@@ -241,17 +241,19 @@ pub(super) fn instances(file: &File) -> R<Vec<Instance>> {
         }
         if let Ok(a) = file.fields(id, "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION") {
             let base = file.fields(id, "REPRESENTATION_RELATIONSHIP").unwrap_or(a);
-            let trans = a
-                .last()
-                .ok_or("missing representation transformation")?
-                .id()?;
-            let t = file.fields(trans, "ITEM_DEFINED_TRANSFORMATION")?;
+            let axes = (|| {
+                let trans = a
+                    .last()
+                    .ok_or("missing representation transformation")?
+                    .id()?;
+                let t = file.fields(trans, "ITEM_DEFINED_TRANSFORMATION")?;
+                Ok((t.at(2)?.id()?, t.at(3)?.id()?))
+            })();
             relations.push((
                 base.at(3)?.id()?,
                 Child {
                     rep: base.at(2)?.id()?,
-                    origin: t.at(2)?.id()?,
-                    target: t.at(3)?.id()?,
+                    axes,
                 },
             ));
         }
@@ -305,8 +307,7 @@ pub(super) fn instances(file: &File) -> R<Vec<Instance>> {
                 parent,
                 Child {
                     rep: base.at(1)?.id()?,
-                    origin: base.at(0)?.id()?,
-                    target: a.at(2)?.id()?,
+                    axes: (|| Ok((base.at(0)?.id()?, a.at(2)?.id()?)))(),
                 },
             ));
         }
