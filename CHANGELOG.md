@@ -28,8 +28,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   stays on it when another point is added or deleted, and says the face is gone when its
   own point is deleted.
 - A row of drilled holes, from a sketch or from a pattern of a Hole, stays exact beyond 32
-  holes: the holes are cut 32 at a time. Forty blind holes build exactly in about 4 s of
-  CPU and a hundred through holes in about 8 s (on the 10-second retry).
+  holes: the holes are cut 32 at a time. Forty blind holes built exactly in 3.7 s of CPU
+  on a quiet machine (8.8 s, on the 10-second retry, on a busy one); a hundred through
+  holes in 8.2 s (12.4 s, on the 15-second retry, when busy).
 - Files with such a Hole are version 30. Older files open as before.
 
 **Known problems**
@@ -37,6 +38,12 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A hundred blind holes do not finish exactly within 15 s of CPU: the body stays
   approximate (and out of STEP) and says "the exact build timed out". Through holes and
   counterbores through the part are cut 32 to an extrusion and are much faster.
+- A hundred through holes need most of the last (15 s) exact allowance on a busy machine
+  and may then stay approximate.
+- The kernel can lose every face name of a part drilled by one extrusion of several
+  circles (seen on a 140 mm plate with five holes). A Hole at sketch points now gives each
+  hole its own cutter up to 32 holes; beyond 32 through holes the groups are still
+  extrusions, and a Hole made from a pattern without names (an unsaved preview) too.
 - More than 4096 positions in one Hole are refused.
 - The rows Points and Sketch in a sketch Hole's panel are read-only; the points are moved
   in the sketch.
