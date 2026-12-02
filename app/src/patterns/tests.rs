@@ -313,6 +313,9 @@ fn every_pattern_and_mirror_field_shows_the_applied_value_and_explains_refusals(
                 (0, "Q", "Axis must be X, Y or Z"),
                 (1, "0", "Spacing must be a finite, nonzero number"),
                 (1, "NaN", "Spacing must be a finite, nonzero number"),
+                // Review E, S5: too small to tell the copies apart is refused like 0.
+                (1, "1e-300", "Spacing must be at least 0.000001 mm so the copies do not lie on one another"),
+                (1, "-0.0000005", "Spacing must be at least 0.000001 mm so the copies do not lie on one another"),
             ],
             PatternTool::Circular => &[
                 (0, "Q", "Axis must be X, Y or Z"),
@@ -322,6 +325,7 @@ fn every_pattern_and_mirror_field_shows_the_applied_value_and_explains_refusals(
                 (4, "400", "Angle must be greater than zero and at most 360 degrees"),
                 (4, "0", "Angle must be greater than zero and at most 360 degrees"),
                 (4, "NaN", "Angle must be greater than zero and at most 360 degrees"),
+                (4, "1e-300", "The angle between copies must be at least 0.000001 degrees so they do not lie on one another"),
             ],
             PatternTool::Mirror => &[
                 (0, "Left", "Plane must be Front, Top or Right"),

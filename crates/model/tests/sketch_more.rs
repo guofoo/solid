@@ -253,6 +253,26 @@ fn row_directions_and_even_and_odd_rings_use_the_picked_geometry() {
     }
 }
 
+// Review E, S5: a spacing too small to tell the copies apart is refused like 0, in words,
+// and leaves the sketch as it was. The solver's own tolerance (0.000001 mm) is the limit.
+#[test]
+fn a_row_spacing_too_small_to_tell_the_copies_apart_is_refused_like_zero() {
+    for direction in [X, Y, Line(2)] {
+        let (mut d, s) = part();
+        let c = circle(&mut d, s, [2., 3.], 1.);
+        guide(&mut d, s, [0., 0.], [3., 4.]);
+        let before = d.items().to_vec();
+        for spacing in [0., -0., 1e-300, -1e-300, 5e-7, -9.99e-7] {
+            let error = d.sketch_row(s, &[c], 3, spacing, direction).unwrap_err();
+            assert!(error.contains("0.000001 mm"), "{spacing}: {error}");
+            assert_eq!(d.items(), before, "{spacing}");
+        }
+        for spacing in [1e-6, -1e-6, 0.001] {
+            assert_eq!(d.sketch_row(s, &[c], 2, spacing, direction).unwrap().len(), 1, "{spacing}");
+        }
+    }
+}
+
 #[test]
 fn trim_builds_the_keyhole_in_either_order_and_preserves_the_larger_piece() {
     for circle_first in [true, false] {

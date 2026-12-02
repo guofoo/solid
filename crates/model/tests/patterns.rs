@@ -974,3 +974,35 @@ fn a_cut_copy_that_changes_the_bracket_is_exact_or_says_why_not() {
         assert!(!built.combination.unwrap().ineffective_copy);
     }
 }
+
+// Review E, S5, a feature's neighbours: a Linear Pattern's spacing and a Circular Pattern's
+// step below the modelling tolerance stack the copies on the source. Creation and an edit are
+// refused; the reason is in words.
+#[test]
+fn a_pattern_step_too_small_to_tell_the_copies_apart_is_refused() {
+    let mut d = Document::new();
+    let stock = add_box(&mut d, [10.; 3], [0.; 3]);
+    let circular = |angle, count| PatternKind::Circular { axis: Axis::Y, center: [0., 0., 30.], angle, count };
+    for (pattern, refused) in [
+        (linear(Axis::X, 1e-300, 3), true),
+        (linear(Axis::X, -5e-7, 3), true),
+        (linear(Axis::X, 1e-6, 3), false),
+        (PatternKind::LinearEdge { spacing: 1e-300, count: 3 }, true),
+        (circular(1e-300, 3), true),
+        (circular(1e-4, 200), true),
+        (circular(360., 200), false),
+        (circular(2e-4, 201 - 2), false),
+        (PatternKind::CircularPick { angle: 1e-300, count: 3 }, true),
+    ] {
+        let words = pattern.too_close();
+        assert_eq!(words.is_some(), refused, "{pattern:?}");
+        if let Some(words) = words { assert!(words.contains("0.000001"), "{words}"); }
+        if matches!(pattern, PatternKind::LinearEdge { .. } | PatternKind::CircularPick { .. }) { continue; }
+        let before = d.items().to_vec();
+        assert_eq!(d.pattern(stock, pattern).is_none(), refused, "{pattern:?}");
+        if refused { assert_eq!(d.items(), before); } else { assert!(d.undo()); }
+    }
+    let row = d.pattern(stock, linear(Axis::X, 20., 3)).unwrap();
+    assert!(!d.set_pattern(row, linear(Axis::X, 1e-300, 3)));
+    assert!(d.set_pattern(row, linear(Axis::X, 1e-6, 3)));
+}

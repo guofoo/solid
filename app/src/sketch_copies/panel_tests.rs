@@ -86,3 +86,54 @@ fn named_direction_uses_the_last_picked_line_and_accepts_signed_spacing() {
     let centre = dimensions::lookup(&g.curves, copy).unwrap().center().unwrap();
     assert_eq!(dimensions::lookup(&g.points, centre), Some([9., 2.]));
 }
+// Review E: the reviewer's probe of Sketch Row and Ring values, kept (N-029). S5: a spacing
+// too small to tell the copies apart (1e-300 mm) is refused like 0, in words, in the named
+// fields and in the compact entry.
+#[test]
+fn row_and_ring_values_are_refused_in_words_or_made_once() {
+    let tiny = "Enter a spacing of at least 0.000001 mm for the row: a smaller one puts the copies on the original.";
+    for (count, spacing, made) in [("1", "10", false), ("0", "10", false), ("1.5", "10", false), ("-3", "10", false),
+        ("1e30", "10", false), ("3", "0", false), ("3", "-0", false), ("3", "8 mm", true), ("3", "1e-300", false),
+        ("3", "-0.0000005", false), ("3", "0.000001", true), ("3", "1e30", false), ("201", "1", false)] {
+        let (mut cx, mut app, _) = panel();
+        let rev = app.s.doc.revision();
+        click(&mut app, &mut cx, ids!(sketch_row));
+        app.ui.text_input(&cx, ids!(copy_count)).set_text(&mut cx, count);
+        app.ui.text_input(&cx, ids!(copy_spacing)).set_text(&mut cx, spacing);
+        click(&mut app, &mut cx, ids!(copy_apply));
+        let status = app.ui.label(&cx, ids!(status)).text();
+        assert_eq!(app.s.doc.revision() != rev, made, "row {count} {spacing}: {status}");
+        if made { assert!(status.starts_with("Created"), "{status}"); } else { assert!(!status.is_empty()); }
+        if count == "3" && ["0", "-0", "1e-300", "-0.0000005"].contains(&spacing) { assert_eq!(status, tiny); }
+    }
+    for (size, made) in [("5,,8", false), ("5,,8 X", false), ("5 8mm X", true), ("5 0.8cm, X", true),
+        ("3 1e-300 X", false), ("3,8,x", true)] {
+        let (_cx, mut app, _) = panel();
+        let rev = app.s.doc.revision();
+        let status = app.s.copy_sketch_picks(CopyTool::Row, size);
+        assert_eq!(app.s.doc.revision() != rev, made, "compact {size:?}: {status}");
+        if size == "3 1e-300 X" { assert_eq!(status, tiny); }
+    }
+    for (count, made) in [("1", false), ("0", false), ("1.5", false), ("-2", false), ("3", true)] {
+        let (mut cx, mut app, _) = panel();
+        let rev = app.s.doc.revision();
+        click(&mut app, &mut cx, ids!(sketch_ring));
+        app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(1), Pick::Datum(SketchDatum::Origin)];
+        app.ui.text_input(&cx, ids!(copy_count)).set_text(&mut cx, count);
+        click(&mut app, &mut cx, ids!(copy_apply));
+        assert_eq!(app.s.doc.revision() != rev, made, "ring {count}");
+    }
+    // Apply twice adds one row, Cancel after Apply keeps it, one Undo removes it.
+    let (mut cx, mut app, id) = panel();
+    let before = app.s.doc.sketch_geometry(id).unwrap().curves.len();
+    click(&mut app, &mut cx, ids!(sketch_row));
+    click(&mut app, &mut cx, ids!(copy_apply));
+    let once = app.s.doc.sketch_geometry(id).unwrap().curves.len();
+    click(&mut app, &mut cx, ids!(copy_apply));
+    let twice = app.s.doc.sketch_geometry(id).unwrap().curves.len();
+    click(&mut app, &mut cx, ids!(copy_cancel));
+    let after_cancel = app.s.doc.sketch_geometry(id).unwrap().curves.len();
+    app.s.doc.undo();
+    let undone = app.s.doc.sketch_geometry(id).unwrap().curves.len();
+    assert_eq!((once, twice, after_cancel, undone), (before + 1, before + 1, before + 1, before));
+}
