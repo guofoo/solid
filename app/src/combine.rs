@@ -904,7 +904,7 @@ fn delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_bod
     let mirror=s.doc.mirror_with_mode(row,solid_engine::Plane3::Yz,0.,true,true).unwrap();
     s.selection=vec![h];
     let rev=s.doc.revision();
-    assert_eq!(s.delete_selection(),"Hole 1 is repeated by Linear Pattern 1. Remove the pattern first");
+    assert_eq!(s.delete_selection(),"Hole 1 is repeated by Linear Pattern 1. Remove Linear Pattern 1 first");
     assert_eq!(s.doc.revision(),rev);
     s.selection=vec![row];
     assert!(s.delete_selection().contains("Shift+Delete"));

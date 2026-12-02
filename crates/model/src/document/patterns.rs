@@ -281,6 +281,11 @@ impl Document {
         self.item(self.parent_of(id)?).filter(|p| p.kind.whole_body() == Some(false))
     }
 
+    pub fn repeated_feature_refusal(&self, id: ItemId) -> Option<String> {
+        let owner = &self.repeated_by(id)?.name;
+        Some(format!("{} is repeated by {owner}. Remove {owner} first", self.item(id)?.name))
+    }
+
     // Count every leaf instance in repeated subtrees (including originals).
     // Suppression passes the source through once. Enabling rechecks its factor.
     fn copy_budget(&self, change: Option<(ItemId, u32, bool)>, duplicate: &[ItemId]) -> Result<(), String> {

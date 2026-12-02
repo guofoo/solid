@@ -20,11 +20,8 @@ impl Document {
                 depth += 1;
                 owner = p;
             }
-            if let Some(p) = self.repeated_by(id) {
-                refusals.push(format!(
-                    "{} is repeated by {}. Remove the pattern first",
-                    item.name, p.name
-                ));
+            if let Some(reason) = self.repeated_feature_refusal(id) {
+                refusals.push(reason);
             } else if let Some(p) = self.parent_of(id).and_then(|p| self.item(p)) {
                 if !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }) {
                     let action = if p.kind.is_modifier() && self.repeated_by(p.id).is_none() {
