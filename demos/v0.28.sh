@@ -50,7 +50,7 @@ class Window:
         def current():
             return re.search(r'#([\da-f]+) text_field(?: ="([^"]*)")?',self.rc('ui','find','role=text_field',f'nth={n}'))
         m=wait(current,lambda m:m and (m[2] or '')==before,f'field {n} must read {before!r}')
-        assert 'handled:' in self.rc('ui','type','node='+m[1],'t='+after,'from=0',f'to={len(before)}')
+        assert 'handled:' in self.rc('ui','type','node='+m[1],'t='+after,'from=0',f"to={len(before.encode('utf-8'))}")
         self.rc('key','c=ReturnKey','wait=1')
     def tree(self,*wanted):
         def rows():
@@ -206,5 +206,18 @@ with window(deep) as w:
     w.tree('Part 1','>Plate',*(f'>Hole {i}' for i in range(1,12)))
     w.press('Hole 11');w.volume(110*30*8-11*math.pi*1.5**2*8)
     w.press('Top');w.press('Fit');w.frame('10-twelve-features')
+# An imported part already has a product name but has no native feature rows.
+gauge=out/'gauge.solid'
+product="Gauge 'A' Ø😀"
+step=(root/'crates/engine/tests/step_fixtures/inch-tetrahedron.stp').read_text()
+fixture(gauge,[item(1,product,imported_step=step)],24)
+with window(gauge) as w:
+    w.tree(product)
+    w.menu(w.centre('button',product),['Rename','Delete','Hide'],'Rename','11-imported-menu')
+    w.field(0,product,'Reference gauge');w.tree('Reference gauge')
+    w.press('Save');w.see(f'Saved {gauge}')
+with window(gauge) as w:
+    w.tree('Reference gauge');w.press('Reference gauge');w.see('Reference gauge position (mm)')
+    w.press('Fit');w.frame('12-imported-heading')
 print('PASS v0.28',flush=True)
 PY
