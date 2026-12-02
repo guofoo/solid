@@ -361,7 +361,7 @@ expect_field 0 name "Cut 1"
 expect_size "40 x 5 x 30 mm"
 expect_volume "$V_ALL3"
 frame cut
-step "3 plate first, then the cylinders, Cut: Cut 1 with its five inputs under it, about $(measured_volume) mm3 (exact $V_ALL3)"
+step "3 plate first, then the cylinders, Cut: Box 1 then Cut 1 with its four cylinders, about $(measured_volume) mm3 (exact $V_ALL3)"
 
 CHECK="4 change a hole's radius"
 press "Cylinder 2"
