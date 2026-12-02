@@ -72,10 +72,10 @@ impl MeshEngine {
 
     /// Reuse the preview on unsupported geometry or a deadline. Never rebuild it here.
     fn exact_mesh(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Refinement,BuildError> {
-        self.exact_until(solid, stop, &WorkTime::new(FIRST_ALLOWANCE))
+        self.exact_until(solid, stop, &WorkTime::new(FIRST_ALLOWANCE), false)
     }
 
-    fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: &WorkTime) -> Result<Refinement,BuildError> {
+    fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: &WorkTime, extrusion_next_faces: bool) -> Result<Refinement,BuildError> {
         let Some(exact) = &mut self.exact else { return Ok(Refinement::Unsupported(None)); };
         check_cancelled(stop)?;
         while self.retired_wait.as_ref().is_some_and(|waiting| waiting.load(std::sync::atomic::Ordering::Acquire)) {
@@ -85,7 +85,7 @@ impl MeshEngine {
         }
         self.retired_wait = None;
         let bounded_stop = || stop() || deadline.expired();
-        let result = deadline.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop), &bounded_stop));
+        let result = deadline.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop, extrusion_next_faces), &bounded_stop));
         if deadline.expired() {
             self.retired_wait = Some(exact.retire());
             *exact = crate::exact::Exact::default();
@@ -177,7 +177,7 @@ impl MeshEngine {
         let mut timed_out = false;
         let mut reason = None;
         let mut exact = |s: &Solid, input| {
-            match self.exact_until(s, stop, &deadline)? {
+            match self.exact_until(s, stop, &deadline, matches!(input, crate::bindings::ResolveInput::ExtrusionNext))? {
                 Refinement::Ready(mesh) => Ok(Some(mesh)),
                 Refinement::Unsupported(why) => {
                     if matches!(input, crate::bindings::ResolveInput::Bounds) {
@@ -224,7 +224,7 @@ impl MeshEngine {
             trace(&mesh,started);
             return Ok(mesh);
         }
-        match self.exact_until(solid, stop, &WorkTime::new(allowance))? {
+        match self.exact_until(solid, stop, &WorkTime::new(allowance), false)? {
             Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
             Refinement::Unsupported(Some(reason)) => preview.map(|m| settled(m, reason)),
             Refinement::Unsupported(None) => preview,
@@ -238,7 +238,7 @@ impl MeshEngine {
         bindings.prepare(&mut prepared, hints, &mut |source, input| {
             use crate::bindings::ResolveInput::*;
             match input {
-                Exact => return Err(BuildError::new("Checking the named face or edge.")),
+                Exact | ExtrusionNext => return Err(BuildError::new("Checking the named face or edge.")),
                 Bounds => return self.build_preview(source, stop).map(Some),
                 SketchPlane => {}
             }

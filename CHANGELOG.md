@@ -2,6 +2,11 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- Up to Next cuts vents and open-rim notches through the flat walls of a rounded
+  shell. If a curved face could affect the limit, the refusal identifies that face.
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces

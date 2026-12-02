@@ -588,3 +588,52 @@ fn legacy_files_from_22_through_27_keep_their_signed_geometry_and_switch_state()
         check_volume(&mut engine, &parsed, cut, 8000. - 12. * 7.);
     }
 }
+
+#[test]
+fn up_to_next_uses_only_the_wall_met_by_vents_and_an_open_rim_notch() {
+    use solid_engine::{FacePick, Plane, Segment};
+
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    doc.set_shape(stock, Shape::Box { width: 100., height: 40., depth: 70. });
+    doc.set_position(stock, [0.; 3]);
+    let corners = [-50., 50.].into_iter().flat_map(|x| [-35., 35.].map(|z| [x, 0., z])).collect();
+    let rounded = doc.fillet(stock, 6., corners).unwrap();
+    let mut engine = MeshEngine::new();
+    let open = [0., 1., 0.];
+    let face = face_with_normal(&mut engine, &doc, rounded, open);
+    let shell = doc.shell(rounded, 3., Some(FacePick { point: [0., 20., 0.], normal: open })).unwrap();
+    doc.set_pick_names(shell, vec![Some(face)]);
+    assert!(engine.build(&doc.solid_of(shell).unwrap()).unwrap().exact);
+
+    let vent = doc.add_sketch_placed(Plane::Xy, [0., 0., 35.], [0.; 3]).unwrap();
+    for x in [-16., -8., 0., 8., 16.] {
+        doc.try_sketch_add(vent, Outline::Rect { center: [x, 0.], size: [2., 15.] }).unwrap();
+    }
+    let (vents, _) = doc.extrude_on_body(CombineMode::Cut, shell, vent, -10.).unwrap();
+    doc.set_extrusion_end(vents, ExtrusionEnd::UpToNext, None).unwrap();
+
+    let notching = doc.add_sketch_placed(Plane::Yz, [50., 0., 0.], [0.; 3]).unwrap();
+    let notch_profile = |shift: f64| Outline::Path {
+        start: [shift-5., 26.],
+        segments: [[-5., 14.], [-2.5, 11.], [2.5, 11.], [5., 14.], [5., 26.], [-5., 26.]]
+            .map(|[u, v]| Segment::Line { to: [u+shift, v] }).into(),
+    };
+    let outline = doc.try_sketch_add(notching, notch_profile(0.)).unwrap();
+    let (notch, _) = doc.extrude_on_body(CombineMode::Cut, vents, notching, -10.).unwrap();
+    doc.set_extrusion_end(notch, ExtrusionEnd::UpToNext, None).unwrap();
+    for wall in [2_f64, 3.] {
+        doc.set_shell(shell, wall);
+        let shell_volume = (7000. - (4. - PI) * 36.) * 40.
+            - ((100. - 2.*wall) * (70. - 2.*wall) - (4. - PI) * (6. - wall).powi(2)) * (40. - wall);
+        check_volume(&mut engine, &doc, vents, shell_volume - 150. * wall);
+        check_volume(&mut engine, &doc, notch, shell_volume - (150. + 82.5) * wall);
+        check_volume(&mut engine, &Document::from_json(&doc.to_json()).unwrap(), notch,
+            shell_volume - (150. + 82.5) * wall);
+    }
+
+    // Move the same notch over the rounded end. It now crosses an actual fillet.
+    assert!(doc.sketch_set(notching, outline, notch_profile(32.)));
+    let err = engine.build(&doc.solid_of(notch).unwrap()).unwrap_err();
+    assert!(err.message.contains("curved face"), "{err}");
+}
