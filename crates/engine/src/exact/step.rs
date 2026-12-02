@@ -1,0 +1,181 @@
+//! ISO 10303-21, AP214 advanced B-rep. Each root is committed only after its shells close.
+mod geometry;
+mod topology;
+
+use crate::{Engine, MeshEngine, Solid, P3};
+use makepad_csg_brep_model::BrepError;
+
+const TOL: f64 = 1e-5;
+type Result<T> = std::result::Result<T, BrepError>;
+fn invalid(message: &str) -> BrepError {
+    BrepError::Input(message.to_owned())
+}
+
+fn number(x: f64) -> String {
+    // Rust's shortest round-tripping decimal, with a STEP REAL decimal point.
+    let s = x.to_string();
+    if s.contains('.') {
+        s
+    } else {
+        format!("{s}.")
+    }
+}
+
+fn string(text: &str) -> String {
+    let mut out = String::from("'");
+    for c in text.chars() {
+        match c {
+            '\'' => out.push_str("''"),
+            '\\' => out.push_str("\\\\"),
+            ' '..='~' => out.push(c),
+            c if (c as u32) <= 0xffff => out.push_str(&format!("\\X2\\{:04X}\\X0\\", c as u32)),
+            c => out.push_str(&format!("\\X4\\{:08X}\\X0\\", c as u32)),
+        }
+    }
+    out.push('\'');
+    out
+}
+fn list(values: impl IntoIterator<Item = String>) -> String {
+    format!("({})", values.into_iter().collect::<Vec<_>>().join(","))
+}
+fn refs(ids: &[usize]) -> String {
+    list(ids.iter().map(|i| format!("#{i}")))
+}
+fn logical(value: bool) -> &'static str {
+    if value {
+        ".T."
+    } else {
+        ".F."
+    }
+}
+
+struct Records {
+    base: usize,
+    rows: Vec<String>,
+    matrix: [[f64; 4]; 3],
+}
+
+impl Records {
+    fn entity(&mut self, rhs: String) -> usize {
+        self.rows.push(rhs);
+        self.base + self.rows.len()
+    }
+    fn xyz(&mut self, p: P3, point: bool) -> Result<usize> {
+        let p = self
+            .matrix
+            .map(|r| r[0] * p[0] + r[1] * p[1] + r[2] * p[2] + if point { r[3] } else { 0. });
+        if !p.into_iter().all(f64::is_finite) {
+            return Err(invalid("A STEP coordinate is not finite"));
+        }
+        let name = if point {
+            "CARTESIAN_POINT"
+        } else {
+            "DIRECTION"
+        };
+        Ok(self.entity(format!("{name}('',{})", list(p.map(number)))))
+    }
+    fn axis(&mut self, p: P3, z: P3, x: P3) -> Result<usize> {
+        let (p, z, x) = (self.xyz(p, true)?, self.xyz(z, false)?, self.xyz(x, false)?);
+        Ok(self.entity(format!("AXIS2_PLACEMENT_3D('',#{p},#{z},#{x})")))
+    }
+}
+
+/// A single millimetre STEP file. A rejected root leaves previously added solids intact.
+#[derive(Default)]
+pub struct StepFile {
+    rows: Vec<String>,
+    solids: Vec<usize>,
+}
+
+impl StepFile {
+    /// Build the same final recipe used for display. Returns its accepted volume and area.
+    pub fn add(
+        &mut self,
+        name: &str,
+        solid: &Solid,
+        matrix: [[f64; 4]; 3],
+    ) -> std::result::Result<(f64, f64), String> {
+        let mut engine = MeshEngine::new();
+        if let Some(exact) = &mut engine.exact {
+            exact.exchange_steps = Some(Vec::new());
+        }
+        let mesh = engine.build(solid).map_err(|e| e.to_string())?;
+        if !mesh.exact {
+            return Err(mesh
+                .approximation_reason()
+                .unwrap_or("only approximate geometry is available")
+                .to_owned());
+        }
+        let exact = engine.exact.as_mut().unwrap();
+        let steps = exact.exchange_steps.take().unwrap();
+        let base = self.rows.len();
+        let name = string(name);
+        let (rows, solids) = exact
+            .worker
+            .read_body(steps, move |k, b| {
+                let mut records = Records {
+                    base,
+                    rows: Vec::new(),
+                    matrix,
+                };
+                let solids = topology::body(&mut records, k, b, &name)?;
+                Ok((records.rows, solids))
+            })
+            .map_err(|e| e.message)?;
+        self.rows.extend(rows);
+        self.solids.extend(solids);
+        Ok((mesh.volume, mesh.area))
+    }
+
+    /// Complete the product, its representation context and the Part 21 envelope.
+    pub fn finish(self) -> std::result::Result<Vec<u8>, String> {
+        if self.solids.is_empty() {
+            return Err("No visible exact bodies to export.".into());
+        }
+        let mut r = Records {
+            rows: self.rows,
+            base: 0,
+            matrix: crate::placement_matrix([0.; 3], [0.; 3]),
+        };
+        let mm = r.entity("(LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.))".into());
+        let rad = r.entity("(NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.))".into());
+        let sr = r.entity("(NAMED_UNIT(*) SI_UNIT($,.STERADIAN.) SOLID_ANGLE_UNIT())".into());
+        let tol = r.entity(format!(
+            "UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE({}),#{mm},'distance_accuracy_value','')",
+            number(TOL)
+        ));
+        let context=r.entity(format!("(GEOMETRIC_REPRESENTATION_CONTEXT(3) GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#{tol})) GLOBAL_UNIT_ASSIGNED_CONTEXT((#{mm},#{rad},#{sr})) REPRESENTATION_CONTEXT('','3D'))"));
+        let app = r.entity("APPLICATION_CONTEXT('automotive design')".into());
+        r.entity(format!("APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000,#{app})"));
+        let pc = r.entity(format!("PRODUCT_CONTEXT('',#{app},'mechanical')"));
+        let p = r.entity(format!("PRODUCT('Solid','Solid','',(#{pc}))"));
+        let form = r.entity(format!("PRODUCT_DEFINITION_FORMATION('','',#{p})"));
+        let dc = r.entity(format!(
+            "PRODUCT_DEFINITION_CONTEXT('part definition',#{app},'design')"
+        ));
+        let def = r.entity(format!("PRODUCT_DEFINITION('design','',#{form},#{dc})"));
+        let shape = r.entity(format!("PRODUCT_DEFINITION_SHAPE('','',#{def})"));
+        let mut items = vec![r
+            .axis([0.; 3], [0., 0., 1.], [1., 0., 0.])
+            .map_err(|e| e.to_string())?];
+        items.extend(self.solids);
+        let rep = r.entity(format!(
+            "ADVANCED_BREP_SHAPE_REPRESENTATION('',{},#{context})",
+            refs(&items)
+        ));
+        r.entity(format!("SHAPE_DEFINITION_REPRESENTATION(#{shape},#{rep})"));
+        let now = makepad_civil_time::utc(makepad_civil_time::now_secs());
+        let stamp = format!(
+            "{}T{}Z",
+            makepad_civil_time::format_iso(now.day_number()),
+            now.hms()
+        );
+        let mut out=format!("ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('Solid exact bodies'),'2;1');\nFILE_NAME('','{stamp}',(''),(''),'Solid','Solid','');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN'));\nENDSEC;\nDATA;\n");
+        use std::fmt::Write;
+        for (i, row) in r.rows.into_iter().enumerate() {
+            writeln!(out, "#{}={row};", i + 1).unwrap();
+        }
+        out.push_str("ENDSEC;\nEND-ISO-10303-21;\n");
+        Ok(out.into_bytes())
+    }
+}

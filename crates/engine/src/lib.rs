@@ -13,6 +13,7 @@ mod display;
 mod combination;
 pub use combination::CombinationReport;
 mod exact;
+pub use exact::step::StepFile;
 mod names;
 mod approximation;
 mod bindings;

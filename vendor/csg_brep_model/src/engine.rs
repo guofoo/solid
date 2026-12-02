@@ -77,7 +77,10 @@ pub struct FinishEdges {
     pub planes: HashMap<u32, [f64; 3]>,
 }
 
+type BodyRead = Box<dyn Fn(&Kernel, &mut Body) -> Result<(), BrepError> + Send>;
+
 enum Want {
+    Read(BodyRead),
     Display,
     Mesh(f64),
     Bounds,
@@ -90,6 +93,7 @@ enum Want {
 }
 
 enum Answer {
+    Read,
     Display(DisplayProperties),
     Mesh(Arc<TriMesh>),
     Bounds([f64; 3], [f64; 3]),
@@ -195,6 +199,18 @@ impl Engine {
             Answer::Entities(e, f) => Ok((e, f)),
             _ => Err(gone()),
         }
+    }
+
+    /// Read an isolated copy of the final exact body on its owning thread.
+    pub fn read_body<T: Send + 'static>(&self, steps: Vec<BrepStep>,
+        read: impl Fn(&Kernel, &mut Body) -> Result<T, BrepError> + Send + 'static,
+    ) -> Result<T, BrepFailure> {
+        let (send, receive) = channel();
+        let job = Box::new(move |k: &Kernel, b: &mut Body| {
+            send.send(read(k, b)?).map_err(|_| BrepError::Cancelled)
+        });
+        self.ask(steps, Want::Read(job), None)?;
+        receive.recv().map_err(|_| gone())
     }
 
     pub fn finish_edges(&self, steps: Vec<BrepStep>, cancelled: &dyn Fn() -> bool) -> Result<FinishEdges, BrepFailure> {
@@ -718,7 +734,7 @@ impl Worker {
             }
             Want::Volume if kept.volume_centre.is_some() => return Ok(Answer::Volume(kept.volume_centre.unwrap().0)),
             Want::Volume if kept.checked.is_some() => return Ok(Answer::Volume(kept.checked.unwrap().volume)),
-            Want::FinishEdges | Want::Display | Want::Bounds | Want::Centroid | Want::Volume => {}
+            Want::Read(_) | Want::FinishEdges | Want::Display | Want::Bounds | Want::Centroid | Want::Volume => {}
             Want::Measure => {
                 if let Some(m) = kept.measure {
                     return Ok(Answer::Measure(m));
@@ -750,6 +766,7 @@ impl Worker {
             }
         };
         let answer = match want {
+            Want::Read(read) => { read(k, copy)?; Answer::Read }
             Want::FinishEdges => {
                 let edges = listed_edges(k, copy, &kept.body)?;
                 let ids = brep::p1::faces(copy, None)?;

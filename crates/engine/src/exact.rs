@@ -4,6 +4,7 @@ mod chains;
 mod names;
 mod recipe;
 mod round;
+pub mod step;
 
 const MAX_DEPTH: usize = 64;
 
@@ -20,6 +21,7 @@ pub(crate) fn enabled() -> bool {
 
 #[derive(Default)]
 pub(crate) struct Exact {
+    pub(crate) exchange_steps: Option<Vec<graph::BrepStep>>,
     worker: makepad_csg_brep_model::engine::Engine,
     meshes: HashMap<(graph::Key, Vec<crate::NodeTag>, Option<crate::BuiltHoleRow>, Option<(crate::BoolMode,usize)>), (Arc<Mesh>, u64)>,
 }
@@ -60,10 +62,12 @@ impl Exact {
         let row = origins.hole_row.filter(|_| solid.is_hole_row());
         let key = (graph.node(root).key, origins.tags.clone(), row, solid.combination());
         if let Some((mesh, last)) = self.meshes.get_mut(&key) {
+            if self.exchange_steps.is_some() { self.exchange_steps = Some(graph::eval::brep_steps(&graph, root)); }
             *last = batch;
             return Ok(mesh.clone());
         }
         let steps = graph::eval::brep_steps(&graph, root);
+        if self.exchange_steps.is_some() { self.exchange_steps = Some(steps.clone()); }
         // A named entity read caches the geometry as well. Display can reuse it for
         // the measurements, picking and drawing of this same accepted body.
         let named_faces = if round.is_none() && !origins.tags.is_empty() {
