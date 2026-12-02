@@ -4,6 +4,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## Fix release (number given at the merge)
 
+- STEP compares spatial edges with surface trims over every knot span. A local
+  excursion between sample points now leaves out the solid and names its edge.
+
 - Open and the export commands recognize native and STEP documents by their contents, including renamed files.
 
 - A broken mapped item or placement is named separately. Independent solids in the same STEP file still import.

@@ -248,7 +248,8 @@ impl Geometry<'_> {
         closed: bool,
     ) -> R<(Curve, Extent1d)> {
         let file = self.file;
-        let mut master = None;
+        let seam = file.has(id, "SEAM_CURVE");
+        let mut trims = Vec::new();
         if matches!(file.kind(id)?, "SEAM_CURVE" | "SURFACE_CURVE") {
             let wrapper = &file.row(id)?[0].1;
             let pref = match wrapper.at(3)? {
@@ -266,7 +267,13 @@ impl Geometry<'_> {
                 _ => return Err(format!("unknown preferred representation {pref} at #{id}")),
             };
             if let Some(side) = side {
-                master = Some(wrapper.at(2)?.list()?.at(side)?.id()?);
+                let master = wrapper.at(2)?.list()?.at(side)?.id()?;
+                if !file.has(master, "PCURVE") { return Err(format!("expected preferred pcurve #{master}")); }
+            }
+            for (index, value) in wrapper.at(2)?.list()?.iter().enumerate() {
+                let trim=value.id()?;
+                file.row(trim)?;
+                if file.has(trim, "PCURVE") { trims.push((trim,Some(index)==side)); }
             }
             id = wrapper.at(1)?.id()?;
         }
@@ -377,9 +384,10 @@ impl Geometry<'_> {
         {
             return Err(format!("a boundary vertex is off curve #{id}"));
         }
-        if let Some(master) = master {
-            super::pcurve::check(k, self, master, &curve, span, same)
-                .map_err(|e| format!("preferred pcurve #{master}: {e}"))?;
+        trims.sort_by_key(|(_, preferred)| !*preferred);
+        for (trim,preferred) in trims {
+            super::pcurve::check(k, self, trim, &curve, span, same, preferred)
+                .map_err(|e| format!("{}{}pcurve #{trim}: {e}", if seam {"seam "}else{""}, if preferred {"preferred "} else {""}))?;
         }
         Ok((curve, span))
     }

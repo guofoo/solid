@@ -659,3 +659,22 @@ fn a_broken_mapped_item_does_not_remove_its_valid_siblings() {
         assert!(reason.contains("Bad placement") && reason.contains("#502"), "{reason}");
     }
 }
+
+#[test]
+fn an_excursion_between_samples_cannot_disappear_from_an_edge_description() {
+    for (spatial, preference) in [(false,"PCURVE_S1"), (false,"CURVE_3D"), (true,"PCURVE_S1")] {
+        let dim = if spatial { ",0." } else { "" };
+        let row = |id,x,y| format!("#{id}=CARTESIAN_POINT('',({x},{y}{dim}));");
+        let spline = "B_SPLINE_CURVE_WITH_KNOTS('',1,(#420,#421,#422,#423,#424),.UNSPECIFIED.,.F.,.F.,(2,1,1,1,2),(0.,.410,.414,.418,1.),.UNSPECIFIED.)";
+        let mut rows = format!("{}\n{}\n{}\n{}\n{}\n", row(420,0.,0.),row(421,0.410,0.),row(422,0.414,0.2),row(423,0.418,0.),row(424,1.,0.));
+        rows += "#400=CARTESIAN_POINT('',(0.,0.));\n#401=CARTESIAN_POINT('',(1.,0.));\n";
+        let flat = "B_SPLINE_CURVE_WITH_KNOTS('',1,(#400,#401),.UNSPECIFIED.,.F.,.F.,(2,2),(0.,1.),.UNSPECIFIED.)";
+        rows += &format!("#402={};\n#403=(GEOMETRIC_REPRESENTATION_CONTEXT(2) REPRESENTATION_CONTEXT('','2D'));\n#404=DEFINITIONAL_REPRESENTATION('',(#402),#403);\n#405=PCURVE('',#58,#404);\n#410=SURFACE_CURVE('',#22,(#405),.{preference}.);", if spatial { flat } else { spline });
+        let mut text = additional(&mm_tetra().replace("#11,#12,#22,.T.", "#11,#12,#410,.T."), &rows);
+        if spatial { text = text.replace("LINE('',#1,#21)", spline); }
+        let why = error(&text);
+        assert!(why.contains("edge #23") && why.contains("pcurve"), "{why}");
+        let within = text.replace(",0.2", ",0.0000001");
+        close(sole(&within).volume(), 1./6.);
+    }
+}

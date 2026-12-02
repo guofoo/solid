@@ -1,5 +1,6 @@
 //! A preferred pcurve controls the edge. Check its lift on the STEP surface against the
 //! 3D curve, including traversal direction, before using the 3D curve as the kernel trim.
+mod envelope;
 use super::{
     flux::Support,
     geometry::{Explain, Geometry},
@@ -109,11 +110,12 @@ impl ParamCurve {
             Self::Finite { seeds, .. } => seeds[0].1,
         }
     }
-    fn project(&self, k: &Kernel, p: Vec3) -> R<(Vec3, Vec3)> {
+    fn project(&self, k: &Kernel, p: Vec3) -> R<(Vec3, Vec3, f64)> {
         match self {
             Self::Line { origin, direction } => Ok((
                 *origin + *direction * (p - *origin).dot(*direction),
                 *direction,
+                (p - *origin).dot(*direction),
             )),
             Self::Finite { curve, seeds } => {
                 let mut t = seeds
@@ -135,7 +137,7 @@ impl ParamCurve {
                     t = next;
                 }
                 let v = curve.evaluate(k, t, 1, false, true).msg()?;
-                Ok((v[0], v[1]))
+                Ok((v[0], v[1], t))
             }
         }
     }
@@ -150,10 +152,16 @@ pub(super) fn check(
     c: &Curve,
     interval: Extent1d,
     same: bool,
+    preferred: bool,
 ) -> R<()> {
     let a = g.file.fields(id, "PCURVE")?;
     let sid = a.at(1)?.id()?;
     if g.file.normalized_uv.contains(&sid) {
+        // An implicit knot sequence does not specify a numeric UV scale for an
+        // auxiliary pcurve. Only the spatial curve is authoritative in this case.
+        if !preferred {
+            return Ok(());
+        }
         return Err(format!("surface #{sid} has implicit uniform knots. Export explicit knots or use its 3D edge curves as the preferred trims."));
     }
     let rep = g
@@ -188,14 +196,28 @@ pub(super) fn check(
         let near = value + period * ((ref_value - value) / period).round();
         vec![near, near - period, near + period]
     };
+    // Projection supplies candidate corresponding stations, not proof of agreement.
+    let mut stations: Vec<(f64, f64)> = Vec::new();
+    let period = match &trim {
+        ParamCurve::Finite { curve, .. }
+            if matches!(
+                curve.kind(),
+                makepad_csg_brep::curve::curve::CurveKind::Ellipse(_)
+            ) =>
+        {
+            let iv = curve.natural_interval();
+            Some(iv.max() - iv.min())
+        }
+        _ => None,
+    };
     for sample in 0..=32 {
         let t = interval.min() + (interval.max() - interval.min()) * sample as f64 / 32.;
         let v = c.evaluate(k, t, 1, false, true).msg()?;
         let uv = support.uv(k, v[0], g.tol)?;
-        let mut matched = false;
+        let mut matched = None;
         for u in neighbors(uv.x / su, center.x, wrap_u) {
             for y in neighbors(uv.y / sv, center.y, wrap_v) {
-                let (p, d) = trim.project(k, Vec3::new(u, y, 0.))?;
+                let (p, d, mut param) = trim.project(k, Vec3::new(u, y, 0.))?;
                 let (point, du, dv) = support.at(k, Vec2::new(p.x * su, p.y * sv))?;
                 if point.distance(v[0]) > g.tol {
                     continue;
@@ -205,15 +227,89 @@ pub(super) fn check(
                     || sample == 32
                     || v[1].dot(tangent) * (if same { 1. } else { -1. }) > 0.
                 {
-                    matched = true;
-                    break;
+                    if let Some(&(_, previous)) = stations.last() {
+                        if let Some(period) = period {
+                            param += period * f64::round((previous - param) / period);
+                        }
+                        if (param - previous) * (if same { 1. } else { -1. }) < -1e-10 {
+                            continue;
+                        }
+                        if matched.is_some_and(|other: f64| {
+                            (other - previous).abs() < (param - previous).abs()
+                        }) {
+                            continue;
+                        }
+                    }
+                    if stations.is_empty() && matched.is_some() {
+                        continue;
+                    }
+                    matched = Some(param);
                 }
             }
-            if matched {
-                break;
-            }
         }
-        if !matched {
+        if let Some(p) = matched {
+            stations.push((t, p));
+        } else {
+            return Err(format!("its path or direction on {kind} disagrees with the 3D edge. Export matching 3D curves and pcurves."));
+        }
+    }
+    let (space_motion, space_knots) = envelope::curve(c, k)?;
+    let (uv_motion, mut uv_knots) = match &trim {
+        ParamCurve::Line { .. } => (
+            envelope::Motion {
+                speed: 1.,
+                acceleration: 0.,
+            },
+            vec![],
+        ),
+        ParamCurve::Finite { curve, .. } => envelope::curve(curve, k)?,
+    };
+    let eval_uv = |t: f64| -> R<Vec3> {
+        match &trim {
+            ParamCurve::Line { origin, direction } => Ok(*origin + *direction * t),
+            ParamCurve::Finite { curve, .. } => curve
+                .evaluate_point(
+                    k,
+                    period.map_or(t, |h| {
+                        (t - curve.natural_interval().min()).rem_euclid(h)
+                            + curve.natural_interval().min()
+                    }),
+                )
+                .msg(),
+        }
+    };
+    if let Some(h) = period {
+        let original = uv_knots.clone();
+        uv_knots.extend(original.iter().map(|t| t - h));
+        uv_knots.extend(original.iter().map(|t| t + h));
+        uv_knots.sort_by(f64::total_cmp);
+        uv_knots.dedup();
+    }
+    let mut max_v = 0.0_f64;
+    for pair in stations.windows(2) {
+        max_v = max_v
+            .max(eval_uv(pair[0].1)?.y.abs() + uv_motion.speed * (pair[1].1 - pair[0].1).abs());
+    }
+    let lift = envelope::Lift::new(&support, max_v * sv)?.motion(uv_motion, su, sv);
+    let mut budget = 500_000;
+    let poly_error = g.tol / 8.;
+    for pair in stations.windows(2) {
+        let [(a, u), (b, v)] = [pair[0], pair[1]];
+        let (space, space_error) = envelope::polygon(
+            a,
+            b,
+            &space_knots,
+            space_motion,
+            poly_error,
+            &mut budget,
+            |t| c.evaluate_point(k, t).msg(),
+        )?;
+        let (lifted, lift_error) =
+            envelope::polygon(u, v, &uv_knots, lift, poly_error, &mut budget, |t| {
+                let uv = eval_uv(t)?;
+                Ok(support.at(k, Vec2::new(uv.x * su, uv.y * sv))?.0)
+            })?;
+        if !envelope::agree(&space, &lifted, g.tol - space_error - lift_error) {
             return Err(format!("its path or direction on {kind} disagrees with the 3D edge. Export matching 3D curves and pcurves."));
         }
     }
