@@ -1240,10 +1240,10 @@ fn a_face_waits_for_its_feature_owner_while_the_extrude_row_can_repeat_at_once()
     s.doc.try_sketch_add(sketch, Outline::Circle { center: [-25., 0.], radius: 3. }).unwrap();
     let (root, tool) = s.doc.extrude_on_body(CombineMode::Union, stock, sketch, 7.).unwrap();
     let mesh = engine.build(&s.doc.tagged_solid_of(root).unwrap()).unwrap();
-    let at = [-25., 0., 12.];
-    let normal = [0., 0., 1.];
-    let face = mesh.face_at(at, normal).unwrap();
-    let pick = PickedPart { body: root, part: Part::Face(face), point: at, normal };
+    assert!(mesh.exact);
+    let (face, cap) = mesh.face_info.iter().enumerate()
+        .find(|(i, cap)| mesh.face_owner(*i) == Some(tool) && cap.normal == Some([0., 0., 1.])).unwrap();
+    let pick = PickedPart { body: root, part: Part::Face(face as u32), point: cap.middle, normal: cap.normal.unwrap() };
 
     s.selection = vec![root];
     s.picks = vec![pick];

@@ -392,3 +392,25 @@ fn reversing_an_extrusion_preserves_its_depth_and_undo_restores_its_sign() {
     assert!(doc.set_extrusion_reversed(boss, false));
     assert_eq!(height(&doc), 3.);
 }
+
+#[test]
+fn reversing_a_blind_cut_flips_the_cavity_and_preserves_its_depth() {
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    doc.set_shape(stock, Shape::Box { width: 20., height: 20., depth: 20. });
+    doc.set_position(stock, [0.; 3]);
+    let sketch = doc.add_sketch(solid_engine::Plane::Xy);
+    doc.try_sketch_add(sketch, Outline::Rect { center: [0.; 2], size: [4., 3.] }).unwrap();
+    let (cut, _) = doc.extrude_on_body(CombineMode::Cut, stock, sketch, -3.).unwrap();
+    let mut engine = MeshEngine::new();
+    let before = engine.build(&doc.solid_of(cut).unwrap()).unwrap();
+    assert!(before.exact && before.centre[2] > 0.);
+    assert!(doc.set_extrusion_reversed(cut, false));
+    let settings = doc.extrusion_settings(cut).unwrap();
+    assert_eq!(settings.height, 3.);
+    assert_eq!(settings.end, ExtrusionEnd::Blind);
+    let after = engine.build(&doc.solid_of(cut).unwrap()).unwrap();
+    assert!(after.exact && after.centre[2] < 0.);
+    assert!((after.volume - 7964.).abs() < 0.0005, "{}", after.volume);
+    assert_eq!(before.volume, after.volume);
+}

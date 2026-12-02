@@ -64,6 +64,43 @@ impl Sketch {
         ]
     }
 
+    pub(super) fn discard_unused_datums(&mut self, revolve_axis: Option<CurveId>) {
+        use std::collections::HashSet;
+
+        let referenced = |points: &HashSet<PointId>, curves: &HashSet<CurveId>| {
+            self.constraints.iter().any(|&(_, c)| {
+                !matches!(c, Constraint::Fix(_)) && super::loops::uses_removed(c, points, curves)
+            })
+        };
+        let origin = self
+            .datums
+            .origin
+            .filter(|&id| !referenced(&HashSet::from([id]), &HashSet::new()));
+        let axes = self.datums.axes.map(|axis| {
+            axis.filter(|&(id, ends)| {
+                Some(id) != revolve_axis && !referenced(&HashSet::from(ends), &HashSet::from([id]))
+            })
+        });
+
+        if let Some(id) = origin {
+            self.datums.origin = None;
+            self.points.retain(|&(point, _)| point != id);
+            self.constraints.retain(|&(_, c)| c != Constraint::Fix(id));
+        }
+        let mut removed = HashSet::new();
+        for (slot, axis) in self.datums.axes.iter_mut().zip(axes) {
+            if let Some((id, _)) = axis {
+                *slot = None;
+                self.guides.remove(&id);
+                self.construction.remove(&id);
+                removed.insert(id);
+            }
+        }
+        if !removed.is_empty() {
+            self.remove_curves(&removed);
+        }
+    }
+
     pub(crate) fn read_datums(&mut self, ids: [Option<u32>; 3]) -> Result<(), String> {
         let bad = || "has an invalid sketch datum".to_owned();
         let fixed = |id| {
@@ -144,6 +181,30 @@ impl Document {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn removing_the_last_datum_relation_restores_the_older_file_version_in_one_edit() {
+        let mut doc = Document::new();
+        let id = doc.add_sketch(Plane::Xy);
+        doc.sketch_add(
+            id,
+            Outline::Rect {
+                center: [20., 12.],
+                size: [10., 8.],
+            },
+        )
+        .unwrap();
+        let origin = doc.sketch_datum(id, SketchDatum::Origin).unwrap();
+        let first = doc.sketch(id).unwrap().outlines[0].1[0];
+        let distance = doc
+            .sketch_constrain(id, Constraint::DistanceToLine(origin, first, 8.))
+            .unwrap();
+        assert!(doc.to_json().contains(r#""version": 26"#));
+        assert!(doc.sketch_unconstrain(id, distance));
+        assert!(doc.to_json().contains(r#""version": 10"#));
+        assert!(doc.undo());
+        assert!(doc.to_json().contains(r#""version": 26"#));
+    }
 
     #[test]
     fn fixed_datums_centre_a_rectangle_and_round_trip_without_joining_its_outline() {

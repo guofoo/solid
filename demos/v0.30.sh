@@ -140,6 +140,7 @@ def angle_bracket(length, name):
             item(2,name,extrude=dict(sketch=1,height=length,both=True,draft=0))]
 
 def selected(w, name):
+    w.expect(f'button "{name}"')
     w.press(name)
     w.expect(f'text_field ="{name}"')
 

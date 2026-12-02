@@ -500,16 +500,24 @@ impl Document {
         preference: Option<SketchEdit<'_>>,
         edit: impl FnOnce(&mut Sketch, &mut SketchIds) -> Result<T, String>,
     ) -> Result<(T, bool), String> {
-        let mut sketch = self.sketch(id).ok_or("The selected item is not a sketch.")?.clone();
+        let prior = self.sketch(id).ok_or("The selected item is not a sketch.")?;
+        let mut sketch = prior.clone();
         let mut ids = self.sketch_next_ids(id, &sketch);
         let first = ids;
         let value = edit(&mut sketch, &mut ids)?;
+        let parent = self.parent_of(id).and_then(|p| self.item(p));
+        if sketch.constraints.len() < prior.constraints.len() {
+            let revolve_axis = match parent.map(|p| &p.kind) {
+                Some(Kind::Revolve { axis, .. }) => *axis,
+                _ => None,
+            };
+            sketch.discard_unused_datums(revolve_axis);
+        }
         let mut next_outline = self.next_outline_id;
-        if self.sketch(id).unwrap().curves != sketch.curves || self.sketch(id).unwrap().outlines != sketch.outlines || self.sketch(id).unwrap().construction != sketch.construction {
+        if prior.curves != sketch.curves || prior.outlines != sketch.outlines || prior.construction != sketch.construction {
             sketch.find_outlines(&mut next_outline)?;
         }
         let profile = sketch.solve(preference, first)?;
-        let parent = self.parent_of(id).and_then(|p| self.item(p));
         if let Some(Kind::Revolve { axis, .. }) = parent.map(|p| &p.kind) {
             sketch.check_axis(&profile, *axis)?;
         }

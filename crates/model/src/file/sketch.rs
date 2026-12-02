@@ -317,7 +317,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         }
     }
     if let Some(field) = entry.get("datums") {
-        if version < super::HABITS_SINCE { return Err("sketch datums require file version 26".into()); }
+        if version < super::HABITS_SINCE { return Err(format!("sketch datums require file version {}", super::HABITS_SINCE)); }
         let fields = field.as_arr().filter(|a| a.len() == 3).ok_or("needs three sketch datum ids")?;
         let mut datums = [None; 3];
         for (id, value) in datums.iter_mut().zip(fields) {

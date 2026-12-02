@@ -1670,4 +1670,10 @@ fn the_sketch_axes_take_relations_and_keep_their_fixed_coordinates() {
     assert!(press(&mut s, Command::Midpoint, &[P(point), vertical]).starts_with("Midpoint added"));
     assert!(length(lookup(&features::sketch(&s.doc, id).unwrap().points, point).unwrap()) < 1e-8);
     assert!(s.doc.to_json().contains(r#""version": 26"#));
+    use solid_model::{LooseCurve, SketchPoint::At};
+    let line = s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([8., 5.]), b: At([10., 28.]) }).unwrap();
+    assert!(press(&mut s, Command::Vertical, &[C(line), vertical]).starts_with("Vertical added"));
+    let geometry = s.doc.sketch_geometry(id).unwrap();
+    let [a, b] = ends(&geometry, lookup(&geometry.curves, line).unwrap()).unwrap();
+    assert!((a[0] - b[0]).abs() < 1e-8);
 }
