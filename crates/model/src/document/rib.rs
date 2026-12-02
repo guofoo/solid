@@ -60,6 +60,7 @@ impl Document {
                 path: Box::new(path),
                 thickness,
                 flipped,
+                include_stock: true,
             },
         ))
     }

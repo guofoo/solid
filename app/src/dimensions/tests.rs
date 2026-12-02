@@ -1605,3 +1605,75 @@ fn a_dimension_value_uses_angle_or_length_units_based_on_the_dimension() {
     assert!(error.contains("'2rad': rad is not a unit for this field"));
     assert_eq!(doc.revision(), revision);
 }
+
+#[test]
+fn dimension_with_an_empty_selection_stops_the_drawing_tool() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (s, _) = rectangle();
+    app.s = s;
+    app.s.editor.as_mut().unwrap().drawing.choose(SketchTool::Circle);
+    app.sketch_command(&mut cx, SketchCommand::Constrain(Command::Dimension));
+    assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Dimension: click"));
+    assert!(!app.s.editor.as_ref().unwrap().drawing.in_progress());
+}
+
+#[test]
+fn the_dimension_tool_pairs_points_and_parallel_lines_and_stays_active() {
+    let (mut s, _) = rectangle();
+    s.editor.as_mut().unwrap().drawing.choose(SketchTool::Dimension);
+    assert!(s.dimension_click(Some(C(1)), None, None, false).starts_with("Dimension added"));
+    assert_eq!(s.editor.as_ref().unwrap().drawing.tool, SketchTool::Dimension);
+
+    let (mut s, id) = rectangle();
+    s.editor.as_mut().unwrap().drawing.choose(SketchTool::Dimension);
+    assert!(s.dimension_click(Some(C(1)), None, None, true).contains("second line"));
+    assert!(s.dimension_click(Some(C(3)), None, None, false).starts_with("Dimension added"));
+    assert!(s.doc.sketch_geometry(id).unwrap().constraints.iter().any(|(_, c)|
+        matches!(c, Constraint::DistanceToLine(_, 3, v) if (*v - 40.).abs() < 1e-7)));
+    assert!(s.dimension_click(Some(P(1)), None, None, false).contains("another point"));
+    assert!(s.dimension_click(Some(P(3)), None, None, false).starts_with("Dimension added"));
+    assert!(s.doc.sketch_geometry(id).unwrap().constraints.iter().any(|(_, c)| matches!(c, Constraint::Distance(1,3,_))));
+}
+
+#[test]
+fn dimension_picks_the_origin_without_allocating_it_until_the_dimension_commits() {
+    let (mut s, id) = rectangle();
+    s.editor.as_mut().unwrap().drawing.choose(SketchTool::Dimension);
+    let prior = s.doc.to_json();
+    assert!(s.dimension_click(None, None, Some(Pick::Datum(SketchDatum::Origin)), false).contains("another point"));
+    assert_eq!(s.doc.to_json(), prior);
+    let message = s.dimension_click(Some(C(2)), None, None, false);
+    assert!(message.starts_with("Dimension added"), "{message}");
+    assert!(s.doc.to_json().contains("\"datums\""));
+    assert!(s.doc.undo());
+    assert!(!s.doc.to_json().contains("\"datums\""));
+    assert_eq!(s.doc.profile_of(id).unwrap().outlines.len(), 1);
+}
+
+#[test]
+fn the_sketch_axes_take_relations_and_keep_their_fixed_coordinates() {
+    let mut s = State::default();
+    s.new_sketch(Plane::Xy);
+    let id = s.selection[0];
+    let a = s.doc.sketch_add_curve(id, solid_model::LooseCurve::Circle {
+        center: solid_model::SketchPoint::At([17., 11.]), radius: 2.,
+    }).unwrap();
+    let point = lookup(&s.doc.sketch_geometry(id).unwrap().curves, a).unwrap().center().unwrap();
+    let horizontal = Pick::Datum(SketchDatum::HorizontalAxis);
+    let vertical = Pick::Datum(SketchDatum::VerticalAxis);
+    assert!(press(&mut s, Command::Horizontal, &[P(point), horizontal]).starts_with("Horizontal added"));
+    assert!(lookup(&features::sketch(&s.doc, id).unwrap().points, point).unwrap()[1].abs() < 1e-8);
+    assert!(press(&mut s, Command::Coincident, &[P(point), vertical]).starts_with("Coincident added"));
+    let center = lookup(&features::sketch(&s.doc, id).unwrap().points, point).unwrap();
+    assert!(length(center) < 1e-8);
+    assert!(s.doc.undo());
+    assert!(press(&mut s, Command::Midpoint, &[P(point), vertical]).starts_with("Midpoint added"));
+    assert!(length(lookup(&features::sketch(&s.doc, id).unwrap().points, point).unwrap()) < 1e-8);
+    assert!(s.doc.to_json().contains(r#""version": 26"#));
+    use solid_model::{LooseCurve, SketchPoint::At};
+    let line = s.doc.sketch_add_curve(id, LooseCurve::Line { a: At([8., 5.]), b: At([10., 28.]) }).unwrap();
+    assert!(press(&mut s, Command::Vertical, &[C(line), vertical]).starts_with("Vertical added"));
+    let geometry = s.doc.sketch_geometry(id).unwrap();
+    let [a, b] = ends(&geometry, lookup(&geometry.curves, line).unwrap()).unwrap();
+    assert!((a[0] - b[0]).abs() < 1e-8);
+}

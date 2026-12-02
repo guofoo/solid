@@ -18,6 +18,11 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, versio
         Plane::Yz => "yz",
     };
     let _ = write!(out, r#"      "sketch": {{"plane": "{plane}", "#);
+    let datums = s.datum_ids();
+    if datums.iter().any(Option::is_some) {
+        let ids = datums.map(|id| id.map_or_else(|| "null".into(), |id| id.to_string()));
+        let _ = write!(out, r#""datums": [{}], "#, ids.join(", "));
+    }
     if !s.part_curves.is_empty(){
         let refs=s.part_curves.iter().map(|(id,first)|format!("[{id},{}]",first.map_or_else(||"null".into(),|p|p.to_string()))).collect::<Vec<_>>();
         let _=write!(out,r#""part_curves":[{}], "#,refs.join(","));
@@ -310,6 +315,15 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
             s.construction.remove(edge);
             if s.open_caps.contains_key(edge) { return Err("a closed side also carries an open cap".into()); }
         }
+    }
+    if let Some(field) = entry.get("datums") {
+        if version < super::HABITS_SINCE { return Err(format!("sketch datums require file version {}", super::HABITS_SINCE)); }
+        let fields = field.as_arr().filter(|a| a.len() == 3).ok_or("needs three sketch datum ids")?;
+        let mut datums = [None; 3];
+        for (id, value) in datums.iter_mut().zip(fields) {
+            if !value.is_null() { *id = Some(ids(value)?); }
+        }
+        s.read_datums(datums)?;
     }
     let stored = (s.points.clone(), s.curves.clone());
     if version >= 8 && entry.get("coincident_corner_angles").and_then(Value::as_bool) != Some(true) {

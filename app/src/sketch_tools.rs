@@ -13,6 +13,7 @@ pub enum SketchTool {
     Slot,
     Path,
     Pick,
+    Dimension,
     CentreRectangle,
     Trim,
 }
@@ -110,7 +111,7 @@ impl Drawing {
     fn click_at(&mut self, p: P2, reach: f64) -> Effect {
         self.hover(p);
         if self.tool == SketchTool::Trim { return Effect::Trim(p,reach); }
-        if self.tool == SketchTool::Pick {
+        if matches!(self.tool, SketchTool::Pick | SketchTool::Dimension) {
             return Effect::Pick(p, reach);
         }
         if let Some(&a) = self.corners.first() {
@@ -326,6 +327,7 @@ impl Drawing {
                 SketchTool::Slot => "Slot: click the first centre",
                 SketchTool::Trim => "Trim: click a piece between crossings",
                 SketchTool::Pick => "Pick: click an outline to edit it",
+                SketchTool::Dimension => crate::dimensions::TOOL_HINT,
             }
             .into();
         };
@@ -346,7 +348,7 @@ impl Drawing {
                 Some(&b) => format!("Slot width {} mm", n(slot_width(a, b, p))),
                 None => "Slot: click the other centre".into(),
             },
-            SketchTool::Pick | SketchTool::Trim => unreachable!(),
+            SketchTool::Pick | SketchTool::Trim | SketchTool::Dimension => unreachable!(),
         }
     }
     pub fn preview(&self) -> Profile {

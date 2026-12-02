@@ -315,6 +315,7 @@ script_mod! {
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
                                 separate_body := CheckBox{visible: false text: "Separate body"}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
+                                reverse_direction := CheckBox{visible: false text: "Reverse Direction"}
                                 centre_slot := View{visible: false width: Fill height: 28 flow: Right spacing: 3
                                     from_edges := ButtonOutline{text:"From two edges"}
                                     centre_hole := ButtonOutline{
@@ -926,6 +927,8 @@ pub struct App {
     sketch_fill: solid_engine::SketchFillCache,
     #[rust]
     sketch_frame: Option<(ItemId, solid_viewport::SketchPlane)>,
+    #[rust]
+    dimension_value_focus: bool,
     #[rust]
     replacements: Option<replacement::Mailbox>,
     #[rust]
@@ -1925,6 +1928,14 @@ impl App {
             } else if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
+            let signed_height = extrusion.map(|s| s.height).or_else(|| match item.kind {
+                solid_model::Kind::Extrude { height, .. } => Some(height),
+                _ => None,
+            });
+            self.ui.widget(cx, ids!(reverse_direction)).set_visible(cx, signed_height.is_some());
+            if let Some(height) = signed_height {
+                self.ui.check_box(cx, ids!(reverse_direction)).set_active(cx, height < 0., Animate::No);
+            }
             let edge_values=self.s.doc.hole_edge_distances(item.id);
             self.ui.button(cx,ids!(from_edges)).set_text(cx,if self.s.edge_hole.is_some(){"Cancel edge picks"}else if edge_values.is_some(){"Use X and Y"}else{"From two edges"});
             self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, matches!(item.kind, solid_model::Kind::Hole { .. }));
@@ -2406,6 +2417,7 @@ impl App {
         };
         let mut message = None;
         let mut ended = false;
+        let mut cancel_dimension = false;
         for (key, field, ref shown) in self.s.shown_fields.clone() {
             let input = self.ui.text_input(cx, &[key]);
             let exit = if let Some(actions) = actions {
@@ -2426,6 +2438,8 @@ impl App {
                 continue;
             };
             ended = true;
+            cancel_dimension |= matches!(exit, FieldExit::Escape)
+                && matches!(field, Field::Dimension(_));
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
@@ -2437,6 +2451,7 @@ impl App {
             self.status(cx, &message);
             self.document_changed(cx);
         }
+        if cancel_dimension { self.cancel_dimension_tool(cx); }
         ended
     }
 
@@ -2920,6 +2935,10 @@ impl MatchEvent for App {
                     self.view_status(cx, message);
                 }
                 ViewportAction::SketchPick { at, label, additive } => {
+                    if self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension) {
+                        self.dimension_at(cx, at, additive);
+                        continue;
+                    }
                     let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, |p| viewport.project_sketch_point(p));
                     let replacement = self.s.editor.as_ref().is_some_and(|e| e.choosing_reference)
                         .then(|| viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
@@ -2927,7 +2946,12 @@ impl MatchEvent for App {
                         self.s.pick_label_with(label as u32, additive, hit).unwrap_or_else(str::to_owned)
                     } else {
                         let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| hit(&g));
-                        pick.is_none().then(||viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.pick_source_at(p,r,additive))).flatten().unwrap_or_else(|| self.s.select_sketch(pick, additive))
+                        let datum = self.s.editor.as_ref().and_then(|_| {
+                            dimensions::hit_datum(at, 8., |p| viewport.project_sketch_point(p))
+                        });
+                        pick.is_none().then(|| viewport.sketch_plane_hit(at).and_then(|(p, r)| {
+                            self.s.pick_source_at(p, r, additive, datum.is_none())
+                        })).flatten().unwrap_or_else(|| self.s.select_sketch(pick.or(datum), additive))
                     };
                     self.status(cx, &message);
                     self.document_changed(cx);
@@ -2946,17 +2970,18 @@ impl MatchEvent for App {
                         let free = snap == solid_viewport::Snap::Free;
                         let existing = match snap {
                             solid_viewport::Snap::Point(i) => features::sketch(&self.s.doc, e.id)
-                                .and_then(|sk| sk.points.get(i)).map(|(id, _)| *id),
+                                .and_then(|sk| sk.points.iter().filter(|(id, _)| !sk.is_datum_point(*id)).nth(i)).map(|(id, _)| *id),
                             _ => None,
                         };
                         let point = if e.drawing.tool == SketchTool::Trim { viewport.unsnapped_sketch_pointer().unwrap_or(point) } else { point };
-                        if e.drawing.tool != SketchTool::Trim && !free && existing.is_none() && self.s.doc.sketch_attachment(e.id).is_some()
+                        let at_origin = matches!(snap, solid_viewport::Snap::Point(_)) && point == [0.; 2];
+                        if e.drawing.tool != SketchTool::Trim && !free && !at_origin && existing.is_none() && self.s.doc.sketch_attachment(e.id).is_some()
                             && self.s.part_sketches.get(&e.id).is_none_or(|s|s.edges.is_empty())
                             && self.s.nested_builds.pending.contains(&e.id) {
                             self.status(cx, "Finding support edges. Click again when ready, or hold Alt to draw freely.");
                             continue;
                         }
-                        let source=if e.drawing.tool == SketchTool::Trim || free || existing.is_some() {None} else {
+                        let source=if e.drawing.tool == SketchTool::Trim || free || at_origin || existing.is_some() {None} else {
                             self.s.part_sketches.get(&e.id).and_then(|s|s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point),reach))
                         };
                         let placement=sketch_tools::Placement {point:existing,free};
@@ -2966,7 +2991,7 @@ impl MatchEvent for App {
                 }
                 ViewportAction::SketchHover { point,snap,reach } => {
                     let target=self.s.editor.as_ref().and_then(|e|self.s.part_sketches.get(&e.id))
-                        .filter(|_|snap!=solid_viewport::Snap::Free)
+                        .filter(|_| snap != solid_viewport::Snap::Free && !(matches!(snap, solid_viewport::Snap::Point(_)) && point == [0.; 2]))
                         .and_then(|s|s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point),reach));
                     self.hover_sketch(cx,target.as_ref().map_or(point,|s|s.at));
                 },
@@ -3044,6 +3069,12 @@ impl MatchEvent for App {
                     self.status(cx, message);
                     self.document_changed(cx);
                 }
+            }
+        }
+        if let Some(reverse) = self.ui.check_box(cx, ids!(reverse_direction)).changed(actions) {
+            if self.s.props_item.is_some_and(|id| self.s.doc.set_extrusion_reversed(id, reverse)) {
+                self.status(cx, if reverse { "Extrusion direction reversed" } else { "Extrusion direction restored" });
+                self.document_changed(cx);
             }
         }
         if clicked(&self.ui,cx,ids!(from_edges)){self.toggle_edge_hole(cx);}
@@ -3252,6 +3283,9 @@ impl AppMain for App {
         }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());
+        if matches!(event, Event::Draw(_)) && self.dimension_value_focus {
+            self.focus_dimension_value(cx);
+        }
         if draw { self.trace_sketch_frame(cx); }
         if self.builds_waiting_for_release && (matches!(event, Event::MouseUp(_) | Event::TouchUpdate(_) |
             Event::FingerCancel(_) | Event::WindowLostFocus(_))
