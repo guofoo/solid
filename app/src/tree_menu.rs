@@ -60,7 +60,8 @@ impl State {
                 let Some(item) = self.doc.item(id) else { return entries };
                 if !heading {
                     let sketch = if features::sketch(&self.doc,id).is_some() { Some(id) } else {
-                        self.doc.inputs_of(id).into_iter().find(|i| features::sketch(&self.doc,i.id).is_some()).map(|i|i.id)
+                        let carrier=self.doc.extrusion_settings(id).map_or(id,|s|s.tool);
+                        self.doc.inputs_of(carrier).into_iter().find(|i| features::sketch(&self.doc,i.id).is_some()).map(|i|i.id)
                     };
                     if let Some(sketch) = sketch {
                         entries.push(Entry("Edit Sketch", OnRow(sketch,Command::Sketch(SketchCommand::Edit))));
@@ -88,6 +89,8 @@ pub struct TreeMenu {
     #[rust] at: Vec2d,
     #[rust] entries: Vec<Entry>,
     #[rust] target: Option<Target>,
+    #[rust] revision: u64,
+    #[rust] mesh: Option<Arc<Mesh>>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -139,6 +142,11 @@ impl App {
         let widget = self.ui.widget(cx, ids!(tree_menu));
         if let Some(mut menu) = widget.borrow_mut::<TreeMenu>() {
             menu.popup.init_select_item(LiveId(u64::MAX).into());
+            menu.revision = self.s.doc.revision();
+            menu.mesh = match target {
+                Target::Part(hit)=>self.s.bodies.get(&hit.body).map(|b|b.mesh.clone()),
+                _=>None,
+            };
             menu.entries = entries;
             menu.at = at;
             menu.target = Some(target);
@@ -167,7 +175,14 @@ impl App {
     pub(super) fn take_menu_command(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
         let widget = self.ui.widget(cx, ids!(tree_menu));
         let Some(MenuAction::Chosen(i)) = actions.find_widget_action(widget.widget_uid()).map(|a| a.cast()) else { return false };
-        let Some((target, entry)) = widget.borrow_mut::<TreeMenu>().and_then(|mut menu| Some((menu.target.take()?, *menu.entries.get(i)?))) else { return false };
+        let Some((target, entry, revision, mesh)) = widget.borrow_mut::<TreeMenu>().and_then(|mut menu|
+            Some((menu.target.take()?, *menu.entries.get(i)?, menu.revision, menu.mesh.take()))) else { return false };
+        if self.s.doc.revision()!=revision || matches!(target,Target::Part(hit) if !self.s.bodies.get(&hit.body)
+            .zip(mesh.as_ref()).is_some_and(|(b,m)|Arc::ptr_eq(&b.mesh,m))) {
+            self.ui.redraw(cx);
+            self.status(cx,"The body changed. Open its menu again");
+            return true;
+        }
         self.ui.redraw(cx);
         match target {
             Target::Row(id, heading) => self.pick_tree_row(cx,id,heading,false,false),

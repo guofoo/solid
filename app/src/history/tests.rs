@@ -666,3 +666,22 @@ fn extrude_cut_wraps_the_moved_stock_that_is_shown_while_rolled_back() {
     assert!(s.doc.redo());
     assert_eq!(s.doc.parent_of(cut), Some(later));
 }
+
+#[test]
+fn selecting_a_part_heading_and_another_parts_feature_deletes_each_at_its_own_scope() {
+    let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
+    let plate=app.s.doc.add(ShapeKind::Box);
+    let blend=app.s.doc.fillet(plate,1.,vec![]).unwrap();
+    let pin=app.s.doc.add(ShapeKind::Cylinder);
+    let round=app.s.doc.chamfer(pin,1.,vec![]).unwrap();
+    let before=app.s.doc.items().to_vec();
+    app.pick_tree_row(&mut cx,blend,true,false,false);
+    app.pick_tree_row(&mut cx,round,false,true,false);
+    let rows=app.s.tree_rows();
+    assert!(rows.iter().any(|r|r.id==blend && r.selected && r.heading));
+    assert!(rows.iter().any(|r|r.id==round && r.selected && !r.heading));
+    app.s.delete_selection();
+    assert_eq!(app.s.doc.items().iter().map(|i|i.id).collect::<Vec<_>>(),[pin]);
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.items(),before);
+}

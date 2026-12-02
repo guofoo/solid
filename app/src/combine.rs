@@ -184,7 +184,7 @@ impl State {
                 rows.push(ObjectRow {
                     id: root.id, name: name.clone(), depth: 0, heading: true, bar: false,
                     color: root.color, visible: root.visible, visibility_box: true, rolled_back: false,
-                    selected: self.heading == Some(root.id) && self.selection.contains(&root.id),
+                    selected: self.headings.contains(&root.id) && self.selection.contains(&root.id),
                 });
                 1
             } else { 0 };
@@ -217,7 +217,7 @@ impl State {
                     color: item.color,
                     visible: item.visible,
                     visibility_box: depth == 0 && (item.is_body() || item.reference_plane().is_some()),
-                    selected: self.heading != Some(item.id) && selected.contains(&item.id),
+                    selected: !self.headings.contains(&item.id) && selected.contains(&item.id),
                 });
             }
         }
@@ -225,12 +225,12 @@ impl State {
     }
 
     pub(super) fn delete_selection(&mut self) -> String {
-        if self.heading.is_some_and(|id| self.selection == [id]) { return self.delete_whole_parts(); }
+        if !self.selection.is_empty() && self.selection.iter().all(|id|self.headings.contains(id)) { return self.delete_whole_parts(); }
         if self.selection.is_empty() {
             return "Select something to delete".into();
         }
         let targets = match self.delete_targets() { Ok(ids) => ids, Err(reason) => return reason.into() };
-        match self.doc.delete_features(&targets) {
+        match self.doc.delete_rows(&targets,&self.headings) {
             Err(reason) => reason,
             Ok((selection, mut message, feature)) => {
                 self.selection = selection;
@@ -278,7 +278,7 @@ impl State {
         let Some(item) = self.doc.item(id) else { return "Position (mm)".into() };
         let root = root_of(&self.doc, id).unwrap_or(item);
         let part = root.is_body().then(|| self.doc.part_name(root.id)).flatten();
-        if self.heading == Some(id) { return format!("{} position (mm)", part.as_deref().unwrap_or(&item.name)); }
+        if self.headings.contains(&id) { return format!("{} position (mm)", part.as_deref().unwrap_or(&item.name)); }
         match self.doc.parent_of(id).and_then(|parent| self.doc.item(parent)) {
             Some(parent) => format!("{} position in {} (mm)", item.name, part.as_deref().unwrap_or(&parent.name)),
             None => format!("{} position (mm)", item.name),

@@ -458,6 +458,7 @@ enum Command {
     Visibility(ItemId, bool),
     Colour(ItemId, [u8; 3]),
     Pick(Option<ItemId>, bool),
+    PickHeading(ItemId, bool),
     Part(Option<PickedPart>, bool),
     Section,
     Plane,
@@ -497,7 +498,7 @@ struct State {
     open_document: Option<Arc<disk::OpenDocument>>,
     open_elsewhere: Option<PathBuf>,
     selection: Vec<ItemId>,
-    heading: Option<ItemId>,
+    headings: std::collections::HashSet<ItemId>,
     lit_feature: Option<ItemId>,
     last_combination_notices: HashMap<ItemId, (u64, String)>,
     delete_hint_shown: bool,
@@ -563,6 +564,7 @@ impl State {
     fn selected_repair(&self) -> Option<ItemId> {
         if self.rollback.is_some() { return None; }
         let [id] = self.selection[..] else { return None };
+        if self.headings.contains(&id) { return None; }
         let item = self.doc.item(id)?;
         if self.repair_view == Some(id) && !self.nested_plane_supports(id).is_empty() { return Some(id); }
         if self.doc.sketch_attachment(id).is_some_and(|a|self.doc.item(a.target).is_some()) && self.failures.contains_key(&id) { return Some(id); }
@@ -650,7 +652,7 @@ impl State {
 
     fn clear_builds(&mut self) {
         self.lit_feature = None;
-        self.heading = None;
+        self.headings.clear();
         self.repair_view = None;
         self.rollback = None;
         self.rollback_sketches.clear();
@@ -709,7 +711,7 @@ impl State {
     }
 
     fn retain_visible_selection(&mut self) {
-        if !self.heading.is_some_and(|id| self.selection.contains(&id) && self.doc.parent_of(id).is_none()) { self.heading = None; }
+        self.headings.retain(|id| self.selection.contains(id) && self.doc.parent_of(*id).is_none());
         self.selection
             .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
         self.part_owners.retain(|id| self.selection.contains(id));
@@ -750,6 +752,9 @@ impl State {
         match self.selection.as_slice() {
             [] => "Nothing selected".into(),
             [id] => {
+                if self.headings.contains(id) {
+                    if let Some(name)=self.doc.part_name(*id) { return format!("Selected {name}"); }
+                }
                 if let Some(reason) = self.failure_text(*id) { return reason; }
                 let name = &self.doc.item(*id).unwrap().name;
                 self.combination_notice(*id).map_or_else(|| format!("Selected {name}"), |note| format!("Selected {name}. {note}"))
@@ -831,7 +836,7 @@ impl Default for State {
             open_document: None,
             open_elsewhere: None,
             selection: Vec::new(),
-            heading: None,
+            headings: Default::default(),
             lit_feature: None,
             last_combination_notices: HashMap::new(),
             delete_hint_shown: false,
@@ -1660,7 +1665,7 @@ impl App {
         self.s.props_item = single.as_ref().map(|item| item.id);
         self.queue_missing_hole_fields(cx);
         if let Some(item) = &single {
-            let heading = self.s.heading == Some(item.id);
+            let heading = self.s.headings.contains(&item.id);
             if heading {
                 self.show_field(cx, ids!(name), Field::PartName, self.s.doc.part_name(item.id).unwrap_or_default());
             } else {
@@ -1870,17 +1875,16 @@ impl App {
     }
 
     fn pick_tree_row(&mut self, cx: &mut Cx, id: ItemId, heading: bool, additive: bool, double: bool) {
-        self.pick_row(cx, id, additive, double && !heading);
-        if !heading && self.s.selection == [id] && self.s.editor.is_none() {
+        if heading {
+            self.s.sketch_pick_target = None;
+            self.command(cx, Command::PickHeading(id,additive));
+            return;
+        }
+        self.pick_row(cx, id, additive, double);
+        if self.s.selection == [id] && self.s.editor.is_none() {
             self.s.lit_feature = Some(id);
             self.show_scene(cx);
             if double { self.inspect_feature(cx, id); }
-        }
-        if heading && self.s.selection.contains(&id) {
-            self.s.heading = Some(id);
-            let label = self.s.doc.part_name(id).unwrap_or_default();
-            self.status(cx, &format!("Selected {label}"));
-            self.refresh_panels(cx);
         }
     }
 
@@ -1895,6 +1899,10 @@ impl App {
     }
 
     fn pick(&mut self, cx: &mut Cx, id: Option<ItemId>, additive: bool) {
+        self.pick_item(cx,id,additive,false);
+    }
+
+    fn pick_item(&mut self, cx: &mut Cx, id: Option<ItemId>, additive: bool, heading: bool) {
         if id.is_some_and(|id| !combine::root_of(&self.s.doc, id).is_some_and(|root| root.visible || !root.is_body())) {
             self.status(cx, "Hidden objects cannot be selected");
             return;
@@ -1908,14 +1916,15 @@ impl App {
             None
         };
         self.s.pick_intent += 1;
-        self.s.heading = None;
+        let same_row = id.is_some_and(|id| self.s.headings.contains(&id) == heading);
+        if !additive { self.s.headings.clear(); }
         if !additive { self.s.part_owners.clear(); self.s.unmapped_view_rows.clear(); }
         else if let Some(id) = id { self.s.part_owners.remove(&id); self.s.unmapped_view_rows.remove(&id); }
         let selection = &mut self.s.selection;
         match (id, additive) {
             (Some(id), true) => {
                 if let Some(at) = selection.iter().position(|s| *s == id) {
-                    selection.remove(at);
+                    if same_row { selection.remove(at); }
                 } else {
                     selection.push(id);
                 }
@@ -1927,6 +1936,9 @@ impl App {
             }
             (None, true) => {}
             (None, false) => selection.clear(),
+        }
+        if let Some(id) = id {
+            if heading && selection.contains(&id) { self.s.headings.insert(id); } else { self.s.headings.remove(&id); }
         }
         let selected = self.s.selection_status();
         let message = finished.as_ref().map_or_else(|| selected.clone(), |message| format!("{message}. {selected}"));
@@ -2454,6 +2466,7 @@ impl App {
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
+            Command::PickHeading(id, additive) => self.pick_item(cx,Some(id),additive,true),
             Command::Pick(id, additive) => {
                 if id.is_none() {
                     self.s.picks.clear();

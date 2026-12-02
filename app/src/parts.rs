@@ -72,7 +72,7 @@ impl State {
 
     pub(super) fn pick_part(&mut self, hit: Option<PickedPart>, additive: bool) -> String {
         self.pick_intent += 1;
-        self.heading = None;
+        if !additive { self.headings.clear(); } else if let Some(p)=hit { self.headings.remove(&p.body); }
         let Some(hit) = hit else {
             self.picks.clear();
             if !additive {
@@ -628,6 +628,26 @@ mod delete_picks {
             mesh.face_name(i).is_some_and(|n| n.faces[0].item == owner)).unwrap();
         PickedPart { body, part: Part::Face(index as u32), point: mesh.face_info[index].middle,
             normal: mesh.face_info[index].normal.unwrap_or([0.; 3]) }
+    }
+
+    #[test]
+    fn stock_and_added_faces_light_their_rows_in_both_directions_without_becoming_command_picks() {
+        let (mut s,plate,tool,union)=boss();
+        let stock=face(&s,union,plate);
+        let added=face(&s,union,tool);
+        s.pick_part(Some(added),false);
+        s.pick_part(Some(stock),true);
+        let lit: Vec<_>=s.tree_rows().into_iter().filter(|r|r.selected).map(|r|r.id).collect();
+        assert_eq!(lit,[plate,union]);
+        s.picks.clear();
+        for (row,expected,excluded) in [(plate,stock,added),(tool,added,stock),(union,added,stock)] {
+            s.selection=vec![row];
+            s.lit_feature=Some(row);
+            let highlight=s.highlighted_parts();
+            assert!(highlight.contains(&(union,expected.part)));
+            assert!(!highlight.contains(&(union,excluded.part)));
+            assert!(s.picks.is_empty());
+        }
     }
 
     #[test]

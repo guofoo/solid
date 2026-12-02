@@ -8,6 +8,12 @@ impl Document {
         &mut self,
         ids: &[ItemId],
     ) -> Result<(Vec<ItemId>, String, bool), String> {
+        self.delete_rows(ids,&Default::default())
+    }
+
+    /// Heading targets remove their entire tree. Feature rows retain ordinary Delete semantics.
+    pub fn delete_rows(&mut self, ids:&[ItemId], headings:&std::collections::HashSet<ItemId>)
+        -> Result<(Vec<ItemId>,String,bool),String> {
         let mut order = Vec::new();
         let mut refusals = Vec::new();
         for &id in ids {
@@ -20,7 +26,10 @@ impl Document {
                 depth += 1;
                 owner = p;
             }
-            if let Some(user) = self.plane_dependent(id).filter(|user| !ids.contains(&user.id)) {
+            if headings.contains(&owner) && ids.contains(&owner) {
+                if owner != id { continue; }
+                if !item.is_body() { return Err("Select a part heading".into()); }
+            } else if let Some(user) = self.plane_dependent(id).filter(|user| !ids.contains(&user.id)) {
                 refusals.push(format!("{} is used by {}. Remove its reference first", item.name, user.name));
             } else if let Some(reason) = self.repeated_feature_refusal(id) {
                 refusals.push(reason);
@@ -62,6 +71,12 @@ impl Document {
         for (_, id) in order {
             let item = work.item(id).unwrap();
             let name = item.name.clone();
+            if headings.contains(&id) && work.parent_of(id).is_none() {
+                let part = self.part_name(id).unwrap_or(name);
+                if work.remove(&[id]).is_empty() { return Err(format!("{part} could not be deleted")); }
+                objects.push(part);
+                continue;
+            }
             if !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }) {
                 if item.reference_plane().is_some() {
                     if let Some(user) = work.plane_dependent(id) {

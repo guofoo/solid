@@ -51,11 +51,18 @@ impl Inspector {
                     name.as_ref().is_some_and(|n| n.faces.iter().any(|f| f.item == item.id)));
                 Some(apply(&s.scene_matrix(body), surface.map_or(mesh.centre, |(_,face)| face.middle)))
             }).unwrap_or_else(|| apply(&features::world_matrix(&s.doc,item.id),[0.;3]));
-            for (index,(caption,value)) in sketch_ui::body_params(&s.doc,item).into_iter().enumerate() {
+            let stock_feature = s.doc.parent_of(item.id).and_then(|id| {
+                let settings = s.doc.extrusion_settings(id)?;
+                (settings.tool == item.id).then_some((id,settings))
+            });
+            let (owner,fields) = if let Some((result,settings)) = stock_feature {
+                (result,extrusion_ends::fields(settings))
+            } else { (item.id,sketch_ui::body_params(&s.doc,item)) };
+            for (index,(caption,value)) in fields.into_iter().enumerate() {
                 if value.parse::<f64>().is_err() || !item.is_body() { continue; }
                 let unit = match caption { "Angle" | "Draft" => "°", "Count" => "", _ => " mm" };
                 let text = format!("{caption} {value}{unit}");
-                push(item.id,Driver::Size(index),caption,value,text,at);
+                push(owner,Driver::Size(index),caption,value,text,at);
             }
             for sketch in s.doc.inputs_of(item.id) {
                 if let (Some(sk),Some(g)) = (features::sketch(&s.doc,sketch.id),s.doc.sketch_geometry(sketch.id)) {
@@ -112,7 +119,56 @@ impl App {
         i.active=Some(index);
         self.show_driving_field(cx);
         self.refresh_measure_overlay(cx);
-        self.ui.widget(cx,ids!(driving_value)).set_key_focus(cx);
+        let field=self.ui.text_input(cx,ids!(driving_value));
+        field.set_key_focus(cx);
+        if let Some(mut input)=field.borrow_mut() { input.select_all(cx); }
         true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solid_engine::{Constraint, Outline, Plane};
+    use solid_model::{ExtrusionEnd, ShapeKind};
+
+    #[test]
+    fn the_cut_depth_and_its_sketch_dimension_edit_their_owners_and_an_automatic_end_has_no_depth_label() {
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        let sketch = s.doc.add_sketch(Plane::Xz);
+        s.doc.sketch_add(sketch,Outline::Circle{center:[0.,0.],radius:3.}).unwrap();
+        let curve = s.doc.sketch_geometry(sketch).unwrap().curves[0].0;
+        let k = s.doc.sketch_constrain(sketch,Constraint::Diameter(curve,6.)).unwrap();
+        let tool = s.doc.extrude(sketch,-3.).unwrap();
+        let cut = s.doc.combine(CombineMode::Cut,&[stock,tool]).unwrap();
+        let inspect = Inspector::new(&s,cut);
+        let depth = inspect.dimensions.iter().find(|d|d.caption=="Depth").unwrap();
+        assert_eq!(depth.owner,cut);
+        assert_eq!(depth.value,"3");
+        apply_field(&mut s.doc,cut,Field::Driving(depth.owner,depth.driver),"4.5");
+        assert_eq!(s.doc.extrusion_settings(cut).unwrap().height,-4.5);
+        let dimension = inspect.dimensions.iter().find(|d|matches!(d.driver,Driver::Constraint(key) if key==k)).unwrap();
+        apply_field(&mut s.doc,cut,Field::Driving(dimension.owner,dimension.driver),"8");
+        assert_eq!(s.doc.sketch_geometry(sketch).unwrap().constraints.iter().find(|c|c.0==k).unwrap().1,Constraint::Diameter(curve,8.));
+        s.doc.set_extrusion_end(cut,ExtrusionEnd::ThroughAll,None).unwrap();
+        for row in [cut,tool] {
+            let inspector=Inspector::new(&s,row);
+            assert!(inspector.dimensions.iter().all(|d|d.caption!="Depth"));
+            assert!(inspector.dimensions.iter().any(|d|matches!(d.driver,Driver::Constraint(key) if key==k)));
+        }
+    }
+
+    #[test]
+    fn blind_and_through_holes_offer_only_their_numeric_drivers() {
+        let mut s=State::default();
+        let stock=s.doc.add(ShapeKind::Box);
+        for (depth,n) in [(None,1),(Some(3.),2)] {
+            let hole=s.doc.hole(stock,4.,depth,solid_engine::FacePick{point:[0.,10.,0.],normal:[0.,1.,0.]}).unwrap();
+            let inspector=Inspector::new(&s,hole);
+            assert_eq!(inspector.dimensions.len(),n);
+            assert_eq!(inspector.dimensions[0].label.text,"Diameter 4 mm");
+            assert!(s.doc.undo());
+        }
     }
 }
