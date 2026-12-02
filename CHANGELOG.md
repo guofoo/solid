@@ -8,6 +8,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   the part when it changes. Existing dimensions on converted edges open as references.
   Shift-click an edge to start a distance between two things.
 
+- Slots and their sketch mirrors keep their distances from a resized support.
+  A conflict names the dimensions involved.
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces

@@ -928,3 +928,21 @@ fn an_old_length_on_a_support_line_measures_the_new_size_without_constraining_it
     assert!(geometry.constraints.contains(&(label, solid_engine::Constraint::Length(line,120.))));
     assert!(reopened.sketch_set_dimension(sk,label,100.).is_err());
 }
+
+#[test]
+fn a_dimensioned_slot_and_its_mirror_follow_both_ends_of_a_resized_bracket() {
+    let mut doc = Document::from_json(include_str!("fixtures/bracket-slots.solid")).unwrap();
+    let mut engine = MeshEngine::new();
+    for width in [80.,84.,90.,100.,120.,60.] {
+        doc.set_extrusion_depth(2,width).unwrap();
+        let query = engine.build(&doc.sketch_plane_query(9).unwrap()).unwrap();
+        assert!(query.sketch_error.is_none(), "{width}: {:?}",query.sketch_error);
+        let g = query.sketch_geometry.as_ref().unwrap();
+        let at = |id| g.points.iter().find(|r|r.0==id).unwrap().1;
+        let y = width/2.-20.;
+        for (id, expected) in [(6,[23.,y]),(5,[43.,y]),(18,[23.,-y]),(17,[43.,-y])] {
+            let [x,v] = at(id);
+            assert!((x-expected[0]).hypot(v-expected[1]) < 1e-5,"{id} at {x}, {v}");
+        }
+    }
+}

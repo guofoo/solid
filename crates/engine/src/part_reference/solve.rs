@@ -165,15 +165,17 @@ impl ReferenceSketch {
                 return Err(self.distance_conflict(id));
             }
         }
-        for (p, at) in &mut g.points {
+        let mut targets = HashMap::new();
+        for (p, at) in &g.points {
             if pinned.contains_key(p) || g.constraints.iter().any(|r| r.1 == Constraint::Fix(*p)) {
                 continue;
             }
             let mut lines = drivers.iter().filter(|r| r.0 == *p).map(|r| r.2);
             if let Some(a) = lines.next() {
-                *at = lines.find_map(|b| a.meet(b)).unwrap_or_else(|| a.foot(*at));
+                targets.insert(*p, lines.find_map(|b| a.meet(b)).unwrap_or_else(|| a.foot(*at)));
             }
         }
+        super::seed::carry_profiles(&mut g, &targets, &pinned);
         let held = hold_external(&mut g, &self.curves.iter().map(|r| r.0).collect::<Vec<_>>());
         let solved = g.inspect(None).map_err(|err| {
             let names = self
@@ -182,13 +184,23 @@ impl ReferenceSketch {
                 .filter(|(id, _)| err.failing.contains(id))
                 .map(|r| r.1.as_str())
                 .collect::<Vec<_>>();
-            if names.is_empty() {
-                BuildError::new(format!(
-                    "The sketch cannot follow its part references. {}",
-                    err.message
-                ))
+            if !names.is_empty() {
+                return BuildError::new(format!("The part references conflict with {}.", names.join(", ")));
+            }
+            // An implicit arc or a tangent can be the unsatisfied row. Identify a
+            // dimension whose release restores a solution before attributing the fault.
+            for (id, name) in &self.dimensions {
+                let Some(i) = g.constraints.iter().position(|r| r.0==*id) else { continue };
+                let mut trial = g.clone();
+                trial.constraints.remove(i);
+                if trial.inspect(None).is_ok() { return BuildError::new(format!("The part references conflict with {name}.")); }
+            }
+            let active: Vec<_> = self.dimensions.iter().filter(|(id,_)| g.constraints.iter().any(|r|r.0==*id))
+                .map(|r|r.1.as_str()).collect();
+            if active.is_empty() {
+                BuildError::new("The sketch relations cannot follow the changed part edges.")
             } else {
-                BuildError::new(format!("The part references conflict with {}.", names.join(", ")))
+                BuildError::new(format!("The sketch cannot follow the changed part edges while holding {}.", active.join(", ")))
             }
         })?;
         g.apply_solution(&solved);
