@@ -33,6 +33,16 @@ One entry per version: what a user can now do, and what is known not to work yet
   finished, with its notice, while another process held the lock. A test reads the
   sources and fails on a wait with a literal number of seconds outside four places it
   names. A test that runs itself in a second process fails if that process ran no test.
+- A countersink preset now fits its screw. The sizes come from ISO 15065:2005, Table 1:
+  M2 4.4, M2.5 5.5, M3 6.3, M3.5 8.2, M4 9.4, M5 10.4, M6 12.6, M8 17.3 and M10 20 mm
+  across at 90 degrees (the M4 used to be 8.3, smaller than an M4 screw's head). The
+  standard has none for M12 and the less common sizes, whose presets stay as they were.
+  A countersunk hole in a file made before this keeps the diameter it was made with; its
+  Size then reads "M4 custom", and choosing M4 again gives the new size. The counterbore
+  and tap-drill presets are unchanged and still unchecked against a standard.
+- The Size list offers the sizes a designer uses first (M2, M2.5, M3, M4, M5, M6, M8, M10,
+  M12), then M3.5 and M7. M2.2, M4.5, M5.5, M9 and M11 are no longer offered, but a file
+  or a typed size that names one still works.
 
 **Known problems**
 

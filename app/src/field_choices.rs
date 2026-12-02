@@ -273,7 +273,13 @@ mod tests {
             values(&doc, hole, Field::Size(4), "Simple"),
             ["Simple", "Counterbore", "Countersink", "Tapped"]
         );
-        assert!(values(&doc, hole, Field::Size(5), "custom").contains(&"M2.5".to_string()));
+        let sizes = values(&doc, hole, Field::Size(5), "custom");
+        assert_eq!(sizes[..9], ["M2", "M2.5", "M3", "M4", "M5", "M6", "M8", "M10", "M12"]);
+        for rare in ["M2.2", "M4.5", "M5.5", "M9", "M11"] {
+            assert!(!sizes.contains(&rare.to_string()), "{rare} offered");
+        }
+        // A size the list no longer offers can still be typed.
+        assert_eq!(crate::finish::edit_size(&mut doc, hole, 5, "m4.5", None), "M4.5 simple");
         for i in [0, 1, 2, 3, 6, 7] {
             assert!(values(&doc, hole, Field::Size(i), "2").is_empty());
         }

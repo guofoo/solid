@@ -142,3 +142,31 @@ fn a_through_all_cut_and_an_m3_tapped_hole_keep_their_own_depths_after_a_resize(
         );
     }
 }
+
+#[test]
+fn a_countersink_from_a_file_of_v0_30_6_keeps_the_diameter_it_was_made_with() {
+    // Written by main at v0.30.6, when the M4 countersink preset was 8.3 mm.
+    let old = include_str!("fixtures/m4-countersink-v0.30.6.solid");
+    assert!(old.contains("\"sink_diameter\": 8.3"));
+    let doc = Document::from_json(old).unwrap();
+    let hole = doc.items().iter().find(|i| i.name == "Hole 1").unwrap().id;
+    let Kind::Hole { spec, diameter, .. } = doc.item(hole).unwrap().kind else { unreachable!() };
+    assert_eq!(spec.shape, solid_model::HoleShape::Countersink { diameter: 8.3, angle: 90. });
+    assert_eq!((spec.size.unwrap().name, diameter), ("M4", 4.5));
+    // It is no longer the preset, and says so rather than claiming to be one.
+    assert_eq!(spec.description(diameter), "M4 custom countersink");
+    // Saved again, it still holds 8.3, in the same file version.
+    let again = doc.to_json();
+    assert!(again.contains("\"sink_diameter\": 8.3") && again.contains("\"version\": 25"));
+    assert_eq!(Document::from_json(&again).unwrap().to_json(), again);
+    // A new M4 countersink takes ISO 15065's 9.4; a counterbore keeps its old preset.
+    let (spec, d) = HoleSpec::preset(HoleKind::Countersink, Metric::named("M4").unwrap());
+    assert_eq!((spec.shape, d), (solid_model::HoleShape::Countersink { diameter: 9.4, angle: 90. }, 4.5));
+    assert_eq!(spec.description(d), "M4 countersink");
+    let (spec, d) = HoleSpec::preset(HoleKind::Counterbore, Metric::named("M4").unwrap());
+    assert_eq!((spec.shape, d), (solid_model::HoleShape::Counterbore { diameter: 8., depth: 4.4 }, 4.5));
+    // A file that names a size no longer offered in the list still opens to it.
+    let hidden = Document::from_json(&old.replace("\"M4\"", "\"M4.5\"")).unwrap();
+    let Kind::Hole { spec, .. } = hidden.item(hole).unwrap().kind else { unreachable!() };
+    assert_eq!(spec.size.unwrap().name, "M4.5");
+}
