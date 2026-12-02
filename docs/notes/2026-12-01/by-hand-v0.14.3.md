@@ -105,3 +105,41 @@ holes sliding with the face centre and a groove hidden by a thicker plate.
 | 1, 6, 7 (the notice), 8, the new pattern's first values, the small wording items | Patterns engineer: Delete removes the selected feature and Shift+Delete the part (replaces half of N-020); a cut's depth is a positive depth; a combination that changes nothing or falls apart says so; Escape in the Line tool keeps an open path |
 | 2, 3, 4, 5 | Kernel engineer: the Shell pick; a hole stays where it was put; a failed feature is repaired wherever it is in the tree; Use Pick on a Hole chooses the face, not a new place; a feature whose input failed says so |
 | Deleting one line of a rectangle; features after a failed one still building; a cut before an existing hole | Not in this round: they need the sketch's loops and the tree's order reworked |
+
+## Recheck on v0.14.4, by the same tester
+
+**Verdict:** close, but still not for SolidWorks users without a guide. The first thing that
+will trip them: clicking any face of the part and pressing Delete removes the last feature in
+the tree, with no question asked, even when the face clicked belongs to something else. It
+can be undone, and the status bar says what was removed.
+
+| # | Finding | v0.14.4 |
+| --- | --- | --- |
+| 1 | Delete on the last feature deletes the whole part | Gone. Every case undid cleanly with a named step. |
+| 2 | Shell refused after the plate is lengthened to 200 mm | Gone. |
+| 3 | Holes slide with the face centre; everything above a failed Mirror fails with a misleading message | Gone. Holes stay at x = -40; the features above read "(waiting)" and name the Mirror. |
+| 4 | A redrawn outline: Hole 2 "gone", and a hole in the middle of the tree cannot be repaired | Changed. The redraw still breaks features named after the old outline (now a listed known problem), but each was repaired in place with one Use Pick, under a Shell too. |
+| 5 | A cut splits the hole's face: "gone", and Use Pick moves the hole | Gone. |
+| 6 | A positive depth makes a cut remove nothing | Gone. |
+| 7 | A boss floats over a thinned plate, silently | Gone: "Union 1: The bodies do not touch". The root cause is the known face-sketch problem. |
+| 8 | Escape in the Line tool throws the lines away | Gone. |
+
+The sixteen-item part saved by v0.14.3 opened to the same volume and area with every hole in
+its place, and growing its plate left the holes fixed.
+
+New on this pass:
+
+1. Clicking any face, then Delete, removes the last feature (the boss went when the plate's
+   top was clicked).
+2. After a successful Use Pick on a Hole the status reads "Select a failed or suppressed
+   finishing feature", which reads like a refusal.
+3. A careless repair moves a hole onto another face with no word about it.
+4. Deleting a Fillet from the middle of the tree made a Hole above it report its whole face
+   as "split". Delete on a pattern that a Mirror repeats says "Remove the pattern first"
+   where it means the Mirror. Shift+Delete's undo step is named after the top feature.
+5. Cosmetic: a failed Hole's empty fields show "Your text here"; the view blanks for a
+   moment when a failed feature is selected.
+
+These went to the patterns engineer (Delete acts on the feature that made the clicked face;
+the messages and the undo label) and the kernel engineer (the false "split", what a repair
+says, the cosmetic items), as v0.14.5.
