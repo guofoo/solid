@@ -1,0 +1,93 @@
+use solid_engine::{Engine, MeshEngine};
+use solid_model::{Document, ShapeKind};
+use std::{fs, path::Path};
+
+fn legacy(version: usize) -> Document {
+    let json = format!(
+        r#"{{"format":"solid-document","version":{version},"units":"mm","next_id":1,"items":[{{"id":0,"name":"Plate","shape":{{"type":"box","width":60,"height":10,"depth":40}},"position":[0,0,0],"rotation":[0,0,0],"color":[138,160,186],"visible":true}}]}}"#
+    );
+    Document::from_json(&json).unwrap()
+}
+
+fn name_edge(doc: &mut Document, id: u64) {
+    let mesh = MeshEngine::new()
+        .build(&doc.tagged_solid_of(id).unwrap())
+        .unwrap();
+    let p = mesh.edge_info[0].middle;
+    let finish = doc.fillet(id, 1., vec![p]).unwrap();
+    doc.set_pick_names(finish, vec![Some(mesh.edge_name(0).unwrap())]);
+}
+
+fn bodies(doc: &Document) -> String {
+    let mut engine = MeshEngine::new();
+    doc.roots()
+        .iter()
+        .filter_map(|item| {
+            let solid = doc.solid_of(item.id)?;
+            let mesh = engine.build(&solid).unwrap();
+            Some(format!(
+                "{} {} {:.5} {:.5} {:.5?} {:?} {:?}",
+                item.id, mesh.exact, mesh.volume, mesh.area, mesh.centre, mesh.min, mesh.max
+            ))
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+#[test]
+fn naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process() {
+    const CASE: &str = "SOLID_NAMED_FILE_CASES";
+    if let Some(dir) = std::env::var_os(CASE) {
+        for f in fs::read_dir(dir).unwrap() {
+            let path = f.unwrap().path();
+            if path.extension().is_some_and(|e| e == "solid") {
+                let reopened = Document::open(&path).unwrap();
+                assert!(reopened.open_notes().is_empty(), "{path:?}");
+                assert_eq!(
+                    bodies(&reopened),
+                    fs::read_to_string(path.with_extension("expected")).unwrap()
+                );
+            }
+        }
+        return;
+    }
+    let dir = std::env::temp_dir().join(format!("solid-name-versions-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let save = |doc: &mut Document, file: &Path| {
+        fs::write(file.with_extension("expected"), bodies(doc)).unwrap();
+        doc.save(file).unwrap();
+    };
+    for version in 1..=13 {
+        let mut doc = legacy(version);
+        name_edge(&mut doc, 0);
+        save(&mut doc, &dir.join(format!("v{version}.solid")));
+    }
+    for name in ["bracket", "flange", "handle-and-funnel", "plate"] {
+        let path =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../samples/{name}.solid"));
+        let mut doc = Document::open(&path).unwrap();
+        let box_id = doc.add(ShapeKind::Box);
+        name_edge(&mut doc, box_id);
+        let stock = doc.add(ShapeKind::Box);
+        doc.shell(stock, 1., None).unwrap();
+        save(&mut doc, &dir.join(format!("{name}.solid")));
+    }
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact","naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process"])
+        .env(CASE,&dir).status().unwrap();
+    fs::remove_dir_all(dir).unwrap();
+    assert!(status.success());
+}
+
+#[test]
+fn an_unreadable_optional_name_opens_at_its_saved_point_and_explains_the_repair() {
+    let mut doc = legacy(1);
+    name_edge(&mut doc, 0);
+    let bad = doc
+        .to_json()
+        .replace("\"faces\":[", "\"unreadable_faces\":[");
+    let reopened = Document::from_json(&bad).unwrap();
+    assert_eq!(reopened.open_notes().len(), 1);
+    assert!(reopened.open_notes()[0].contains("stored point"));
+    assert_eq!(bodies(&doc), bodies(&reopened));
+}

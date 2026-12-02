@@ -78,7 +78,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
 }
 
 fn read_fields(v: &Value) -> Option<SurfaceName> {
-    let item = v.get("item")?.as_u64().filter(|id| *id > 0)?;
+    let item = v.get("item")?.as_u64()?;
     let role = v.get("role")?.as_str()?.to_owned();
     let curve = match v.get("curve") {
         None => None,
@@ -116,6 +116,7 @@ pub(super) fn read(
     item: &Value,
     kind: &Kind,
     version: u64,
+    repaired: &mut bool,
 ) -> Result<Vec<Option<PickName>>, String> {
     let Some(value) = item.get("pick_names").filter(|_| version >= SINCE) else {
         return Ok(vec![]);
@@ -132,7 +133,7 @@ pub(super) fn read(
     if list.len() != count {
         return Err(bad());
     }
-    let names = list
+    let names: Vec<_> = list
         .iter()
         .map(|v| {
             if let Value::Null = v {
@@ -196,7 +197,11 @@ pub(super) fn read(
             }
             Ok(Some(name))
         })
-        .collect::<Result<Vec<_>, _>>()?;
+        .map(|name| name.unwrap_or_else(|_| {
+            *repaired = true;
+            None
+        }))
+        .collect();
     Ok(if names.iter().any(Option::is_some) {
         names
     } else {

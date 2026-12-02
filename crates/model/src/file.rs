@@ -646,7 +646,14 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
     } else {
         false
     };
-    let pick_names = names::read(entry, &kind, version)?;
+    let mut repaired = false;
+    let pick_names = names::read(entry, &kind, version, &mut repaired).unwrap_or_else(|_| {
+        repaired = true;
+        Vec::new()
+    });
+    if repaired {
+        open_notes.push(format!("{name} uses its stored point for a pick whose name could not be read"));
+    }
     Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), visible, suppressed })
 }
 
