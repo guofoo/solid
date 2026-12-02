@@ -12,6 +12,7 @@ mod guides;
 
 #[derive(Default)]
 pub struct Display {
+    pub area: Option<f64>,
     pub pieces: Vec<SceneSketch>,
     pub labels: Vec<SceneLabel>,
     pub relation_rows: Vec<Vec<u64>>,
@@ -168,27 +169,40 @@ impl<'a> Curves<'a> {
 }
 #[cfg(test)]
 pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, picks: &[Pick], matrix: M34, show_marks: bool) -> Display {
-    compose_with_corners(id, sk, g, solved, picks, matrix, show_marks, &g.angle_guide_reversals())
+    compose_with_corners(id, sk, g, solved, picks, matrix, show_marks, &g.angle_guide_reversals(), None, None)
 }
 
 pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, picks: &[Pick],
-    matrix: M34, show_marks: bool, corners: &HashMap<(u32, u32), [bool; 2]>) -> Display {
+    matrix: M34, show_marks: bool, corners: &HashMap<(u32, u32), [bool; 2]>, committed: Option<&Profile>,
+    fill: Option<&mut solid_engine::SketchFillCache>) -> Display {
+    let _mesh = solid_engine::sketch_trace::span("drawing");
     let curves = Curves::new(sk, g, corners);
     let (u, v, _) = solid_engine::plane_axes(sk.plane);
     let local = |p: P2| std::array::from_fn(|i| u[i] * p[0] + v[i] * p[1]);
     let vertex = |p| local(p).map(|v| v as f32);
     let free: HashSet<_> = solved.free_points.iter().copied().collect();
     let mut display = Display::default();
-    let profile = Profile {
-        outlines: sk.outlines.iter().filter_map(|(_, ids)| g.outline(ids).ok()).collect(),
+    let preview;
+    let profile = match committed {
+        Some(profile) => profile,
+        None => {
+            preview = Profile { outlines: sk.outlines.iter().filter_map(|(_, ids)| g.outline(ids).ok()).collect() };
+            &preview
+        }
     };
-    let mesh = solid_engine::sketch_mesh(&profile, sk.plane).unwrap_or_default();
+    let mesh = match fill {
+        Some(cache) => cache.mesh(profile, sk.plane),
+        None => solid_engine::sketch_mesh(profile, sk.plane),
+    };
+    display.area = mesh.as_ref().ok().map(|mesh| mesh.area);
+    let mesh = mesh.unwrap_or_default();
     let mut fill = Some((mesh.fill_positions, mesh.fill_indices));
     let fill_look = if solved.freedom == 0 {
         SketchLook::Defined
     } else {
         SketchLook::Active
     };
+    let labels = solid_engine::sketch_trace::span("labels");
     let mut guides = vec![];
     let mut rows: Vec<(P2, Vec<u64>)> = vec![];
     for &(key, c) in &g.constraints {
@@ -230,6 +244,7 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
         });
     }
     display.relation_rows = rows.into_iter().map(|(_, row)| row).collect();
+    drop(labels);
     let look = |picked, free| {
         if picked {
             SketchLook::Preview
