@@ -103,7 +103,8 @@ fn through_all(sweep: &Sweep<'_>, mesh: &Mesh) -> f64 {
 }
 
 fn to_face(sweep: &mut Sweep<'_>, mesh: &Mesh, name: &PickName) -> Result<Option<Solid>, BuildError> {
-    let face = &mesh.face_info[mesh.named_face_index(name)?];
+    let i = mesh.face_index(name, "Up to Face", "Pick a flat face and set End to Up to Face again.")?;
+    let face = &mesh.face_info[i];
     let mut normal = face.normal.ok_or_else(|| BuildError::new(format!("{} is no longer flat.", name.description)))?;
     let direction = sweep.direction();
     let across = dot(normal, direction);

@@ -9,7 +9,6 @@ pub(super) struct Chain {
     pub info: EdgeInfo,
     pub points: Vec<P3>,
     pub members: Vec<P3>,
-    pub edge_ids: Vec<usize>,
     pub incident: Vec<[u32; 2]>,
 }
 
@@ -53,7 +52,6 @@ pub(super) fn chains(
         let ids = makepad_csg_brep_model::names::chain(&samples, &[i]);
         let mut points: VecDeque<P3> = edges[i].points.iter().copied().collect();
         let mut members = vec![edges[i].at];
-        let mut edge_ids = vec![i];
         let pair = |i: usize| [edges[i].faces[0], edges[i].faces[1]];
         let mut incident = vec![pair(i)];
         let mut length = edges[i].size;
@@ -83,7 +81,6 @@ pub(super) fn chains(
             visited.insert(j);
             incident.push(pair(j));
             members.push(edges[j].at);
-            edge_ids.push(j);
             length += edges[j].size;
         }
         let points: Vec<_> = points.into();
@@ -108,7 +105,6 @@ pub(super) fn chains(
         result.push(Chain {
             points,
             members,
-            edge_ids,
             incident,
             info: EdgeInfo {
                 length,

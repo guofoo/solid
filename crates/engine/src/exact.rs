@@ -146,6 +146,21 @@ impl Exact {
         };
         if !named_faces.is_empty() { mesh.item_frames = solid.item_frames(); }
         mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
+        let up = solid.display_up();
+        let owners: HashMap<_,_> = origins.tags.iter().map(|t| (t.item,&t.label)).collect();
+        let mut vertical = HashMap::new();
+        for face in &properties.faces {
+            if let Some(normal) = face.normal {
+                for n in named_faces.get(&face.id).into_iter().chain(face_origins.get(&face.id).into_iter().flatten()) {
+                    vertical.insert(n.faces[0].clone(), crate::display::dot(up,normal));
+                }
+            }
+        }
+        let explain = |name: &mut crate::PickName| {
+            if let Some(words) = name.words(|f,curve| Some(crate::FaceWords::new(
+                f, (*owners.get(&f.item)?).clone(), curve.map(str::to_owned), vertical.get(f).copied()
+            ))) { name.description = words; }
+        };
         let mut ids = HashMap::new();
         for face in properties.faces {
             mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
@@ -273,47 +288,40 @@ impl Exact {
                 edge.name.ends.clear();
             }
         }
-        for chain in chains::chains(&properties.edges, stop)? {
-            let id = mesh.edge_info.len() as u32;
-            for member in &chain.edge_ids {
-                if let Some(&index) = named_members.get(member) {
-                    mesh.part_edges[index].display_edge = Some(id as usize);
-                }
+        // Display, Measure, patterns and sketch references share the individual
+        // topological edge. The finish selector alone expands it to a tangent chain.
+        for (member, edge) in properties.edges.iter().enumerate() {
+            if edge.smooth || edge.points.len() < 2 || edge.faces.len() != 2 || edge.faces[0] == edge.faces[1] {
+                continue;
             }
-            for ends in chain.points.windows(2) {
-                mesh.edges
-                    .push([ends[0], ends[1]].map(|p| p.map(|v| v as f32)));
-                mesh.edge_of.push(id);
+            check_cancelled(stop)?;
+            let id = mesh.edge_info.len();
+            let name = named_members.get(&member).map(|&index| {
+                let part = &mut mesh.part_edges[index];
+                part.display_edge = Some(id);
+                part.name.clone()
+            });
+            for pair in edge.points.windows(2) {
+                mesh.edges.push([pair[0], pair[1]].map(|p| p.map(|v| v as f32)));
+                mesh.edge_of.push(id as u32);
             }
-            let name = ends.name(&chain.incident,&chain.points,chain.info.closed,&named_faces);
-            if name.is_none() && !named_faces.is_empty() && chain.members.len() > 1 {
-                for (&member, pair) in chain.edge_ids.iter().zip(&chain.incident) {
-                    let points = &properties.edges[member].points;
-                    if let Some(name) = ends.name(std::slice::from_ref(pair),points,false,&named_faces) {
-                        mesh.edge_members.push((id as usize,name,points.clone()));
-                    }
+            let first = edge.points[0];
+            let last = *edge.points.last().unwrap();
+            let delta = crate::display::sub(first,last);
+            let closed = crate::display::dot(delta,delta) < 1e-12;
+            let segment = (edge.kind == "line" && !closed).then(|| {
+                let mut segment = [first, last];
+                let direction = named_members.get(&member).and_then(|&i| mesh.part_edges[i].repeat_direction());
+                if direction.is_some_and(|dir| crate::display::dot(dir, crate::display::sub(last, first)) < 0.) {
+                    segment.swap(0, 1);
                 }
-            }
-            let straight = !chain.info.closed && chain.edge_ids.iter().all(|&id|
-                properties.edges[id].kind == "line");
-            let segment = if straight && crate::repeat::is_straight(&chain.points) {
-                let mut pair = [chain.points[0], *chain.points.last().unwrap()];
-                if let Some(member) = chain.edge_ids.iter().find_map(|id| named_members.get(id)) {
-                    let edge = &mesh.part_edges[*member];
-                    if let Some(tangent) = edge.repeat_direction() {
-                        if crate::display::dot(tangent, crate::display::sub(pair[1],pair[0])) < 0. {
-                            pair.swap(0,1);
-                        }
-                    }
-                }
-                Some(pair)
-            } else { None };
+                segment
+            });
             mesh.straight_edges.push(segment.and_then(|[a,b]| crate::display::unit(crate::display::sub(b,a))));
             mesh.straight_segments.push(segment);
-            mesh.round_edges.push(crate::repeat::circular_edge(&chain.points,
-                chain.edge_ids.iter().map(|&i| &properties.edges[i])));
+            mesh.round_edges.push(crate::repeat::circular_edge(&edge.points, std::iter::once(edge)));
             mesh.edge_names.push(name);
-            mesh.edge_info.push(chain.info);
+            mesh.edge_info.push(crate::EdgeInfo { length:edge.size, middle:edge.at, closed });
         }
         // An original, unqualified face still reports a split. A new pick on a
         // piece can distinguish it by the generating surfaces along its boundary.
@@ -338,6 +346,8 @@ impl Exact {
                 n.ends = vec![border.into_iter().collect()];
             }
         }
+        for name in mesh.face_names.iter_mut().chain(&mut mesh.edge_names).flatten() { explain(name); }
+        for edge in &mut mesh.part_edges { explain(&mut edge.name); }
         mesh.volume = volume;
         mesh.area = area;
         mesh.centre = centre;

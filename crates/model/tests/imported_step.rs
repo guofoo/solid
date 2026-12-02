@@ -369,3 +369,17 @@ fn a_named_part_with_a_tapped_hole_keeps_the_seat_and_heading_at_version_27() {
     assert_eq!(opened.unknown_fields(), None);
     assert_eq!(opened.to_json(), bytes);
 }
+
+#[test]
+fn reopening_a_native_import_leaves_geometry_for_the_build_worker() {
+    let (original, _) = Document::from_step(&stock()).unwrap();
+    let saved = original.to_json();
+    let read = Document::from_json(&saved).unwrap();
+    let id = read.items()[0].id;
+    assert_eq!(read.items(), original.items());
+    assert_eq!(read.to_json(), saved);
+    assert_eq!(read.volume_of(id), None, "Open already measured the STEP body");
+    let mesh = MeshEngine::new().build(&read.tagged_solid_of(id).unwrap()).unwrap();
+    assert!(mesh.exact && (mesh.volume - 48000.).abs() < 1e-6);
+    assert_eq!(read.to_json(), saved);
+}

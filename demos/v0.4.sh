@@ -516,7 +516,7 @@ expect_status "Line: click the corners. Return closes the outline"
 expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Fillet 1, >Chamfer 1, Sketch 2" tree
 # In sketch mode the Size field comes first: then the name, position X Y Z, rotation X Y Z.
 expect_field 3 "position Y" 10
-expect "the plane" "Top (XZ)" sh -c "\"$REMOTE\" $PID ui find q='role=static_text text~=(XZ)' | sed -n 's/^#[0-9a-f]* static_text \"\\([^\"]*\\)\".*/\\1/p' | head -n 1"
+expect "the plane" "Sketch on the top of Extrude 1" sh -c "\"$REMOTE\" $PID ui find q='role=static_text text=\"Sketch on the top of Extrude 1\"' | sed -n 's/^#[0-9a-f]* static_text \"\\([^\"]*\\)\".*/\\1/p' | head -n 1"
 press Rectangle
 view_click 0 152
 type_field "$SIZE_FIELD" "20 10"

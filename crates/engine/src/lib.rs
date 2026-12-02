@@ -14,9 +14,11 @@ pub mod measurement;
 mod combination;
 pub use combination::CombinationReport;
 mod exact;
-pub use exact::import::{import_step, ImportedBody, StepImport};
+pub use exact::import::{import_step, EmbeddedStep, ImportedBody, StepImport};
 pub use exact::step::{StepError, StepFile, StepOmission};
 mod names;
+mod pick_words;
+pub use pick_words::FaceWords;
 mod approximation;
 mod bindings;
 mod extrusion_end;
@@ -136,6 +138,7 @@ pub const EXACT_GROUP_LIMIT: usize = 32;
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
     Imported(ImportedBody),
+    Embedded(EmbeddedStep),
     /// Resolve a stocked extrusion end on the worker before evaluating its Boolean.
     ExtrudeUntil { stock: Box<Solid>, tool: Box<Solid>, mode: BoolMode, end: ExtrusionLimit },
     OnFace(Box<OnFace>),
@@ -165,7 +168,7 @@ pub enum Solid {
     /// `solid` rotated about X, then Y, then Z (degrees), then moved by `position`.
     Placed { solid: Box<Solid>, position: P3, rotation: P3 },
     Pattern { solid: Box<Solid>, step: PatternStep, count: u32 },
-    DeferredRepeat { solid: Box<Solid>, repeat: Box<Repeat> },
+    DeferredRepeat { solid: Box<Solid>, repeat: Box<Repeat>, owner: Option<u64> },
     /// Round the sharp chain nearest each point. An empty list selects every chain.
     Fillet { solid: Box<Solid>, radius: f64, edges: Vec<P3> },
     /// Bevel the selected chains by this distance along their faces.
@@ -252,8 +255,6 @@ pub struct Mesh {
     pub(crate) straight_segments: Vec<Option<[P3; 2]>>,
     pub(crate) round_edges: Vec<Option<RoundGeometry>>,
     pub(crate) round_faces: Vec<Option<RoundGeometry>>,
-    // Named members of a selectable tangent chain crossing several supporting faces.
-    pub(crate) edge_members: Vec<(usize, PickName, Vec<P3>)>,
     pub captured: Vec<Option<PickName>>,
     /// Actual drill point validated by an explicit repair command.
     pub repaired_hole_entry: Option<(FacePick, bool)>,

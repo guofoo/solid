@@ -2,6 +2,23 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.30.2: the repairs for the reviews, second part (2026-12-02)
+
+### Face and edge picks, Measure and holes
+
+- A face or edge picked on a pattern or mirror remembers which copy it belongs to. If a cut
+  removes that copy, the feature reports the missing pick. An older pick that could belong
+  to more than one copy may need to be picked again.
+- Measure shows the length of the edge under the pointer. A pattern can use the straight
+  edge that ends at a round corner. Fillet and Chamfer still follow the tangent chain.
+- A Hole's X and Y use the axes and origin of the item that made its face. Making the face
+  larger leaves the numbers steady when the hole stays put. **Centre** uses the current face
+  centre, and **From two edges** keeps its two edge distances.
+- A sideways extrusion calls its caps the start and end. A face sketch names its support
+  face in the panel, and edge names in Measure use the feature and its two sides.
+- Opening a native part leaves its bodies for the build worker, including saved STEP bodies.
+  Old Hole offsets are read as saved. Saving without editing the Hole preserves its offset.
+
 ## v0.30.1: the repairs for the first two reviews (2026-12-02)
 
 Two engineers who wrote none of the day's code reviewed its first eight versions (v0.15 to

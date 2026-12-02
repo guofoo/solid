@@ -118,13 +118,13 @@ fn face_corners(mesh: &Mesh, frame: SketchPlane) -> Vec<P2> {
     corners
 }
 
-pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str) -> String {
+pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str, face: Option<&solid_engine::HolePlacement>) -> String {
     use solid_model::Kind;
     let kind = &doc.item(id).expect("displayed modifier").kind;
     if let Kind::Hole { diameter, .. } = kind {
         if index >= 4 { return hole_spec::edit(doc, id, index, text); }
         if index == 1 && (text.is_empty() || text.eq_ignore_ascii_case("through")) {
-            doc.set_hole(id, *diameter, None);
+            doc.set_hole_on_face(id, *diameter, None, face);
             return "Depth through".into();
         }
     }
@@ -150,12 +150,12 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
         }
         (Kind::Hole { spec, depth, .. }, 0) => {
             if let Err(e) = spec.shape.validate(value, *depth) { return e.message; }
-            doc.set_hole(id, value, *depth);
+            doc.set_hole_on_face(id, value, *depth, face);
             "Diameter"
         }
         (Kind::Hole { spec, diameter, .. }, 1) => {
             if let Err(e) = spec.shape.validate(*diameter, Some(value)) { return e.message; }
-            doc.set_hole(id, *diameter, Some(value));
+            doc.set_hole_on_face(id, *diameter, Some(value), face);
             "Depth"
         }
         _ => return "Unknown feature field".into(),
@@ -335,13 +335,19 @@ impl State {
         };
         let mut tag = if repair { solid_engine::NodeTag::new(body, &self.doc.item(body).unwrap().name) }
             else { self.doc.new_feature_tag(label) };
+        let [x,y,z,_] = super::features::world_matrix(&self.doc, body)[1];
+        tag.set_display_up([x,y,z]);
         tag.capture = !self.picks.is_empty();
         if matches!(tool, Finish::Fillet | Finish::Chamfer) {
             let matrix = self.doc.item(picked).filter(|_| repair && picked != body)
                 .map(|item| placement_matrix(item.position, item.rotation));
-            tag.set_edge_hits(self.picks.iter().map(|p| match matrix {
-                Some(m) => solid_viewport::math::apply(&m, p.point),
-                None => p.point,
+            tag.set_edge_hits(self.picks.iter().map(|p| {
+                let mesh = &self.bodies[&picked].mesh;
+                let Part::Edge(id) = p.part else { unreachable!("validated edge selection") };
+                // A selection from the tree or keyboard may have no cursor on
+                // the edge. Its selected display member still has a verified point.
+                let hit = mesh.edge_pick_point(id as usize,p.point).unwrap_or(p.point);
+                matrix.map_or(hit, |m| solid_viewport::math::apply(&m,hit))
             }));
         }
         if matches!(tool, Finish::Hole) {

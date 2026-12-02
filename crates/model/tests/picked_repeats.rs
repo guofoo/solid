@@ -353,3 +353,56 @@ fn a_partial_turn_about_a_cylinder_follows_its_directed_axis_as_it_tilts() {
         previous = Some(new_z);
     }
 }
+
+#[test]
+fn a_named_copy_survives_reopening_and_duplicate_remaps_the_repeat_as_well_as_the_box() {
+    use solid_model::{Axis,PatternKind};
+    let mut doc=Document::new();
+    let cube=doc.add(ShapeKind::Box);
+    let row=doc.pattern(cube, PatternKind::Linear {axis:Axis::X,spacing:80.,count:2}).unwrap();
+    let mut engine=MeshEngine::new();
+    let body=mesh(&doc,&mut engine,row);
+    let edge=body.edge_info.iter().find(|e| e.middle[0] > 60.).unwrap().middle;
+    let picked=body.edge_name_at(body.edge_at(edge).unwrap() as usize,edge).unwrap();
+    let finish=doc.chamfer(row,1.,vec![edge]).unwrap();
+    doc.set_pick_names(finish, vec![Some(picked.clone())]);
+    let original=mesh(&doc,&mut engine,finish);
+    let mut opened=Document::from_json(&doc.to_json()).unwrap();
+    assert_eq!(opened.item(finish).unwrap().pick_names[0],Some(picked));
+    let copy=opened.duplicate(&[finish])[0];
+    let copied=mesh(&opened,&mut engine,copy);
+    assert!((original.volume-copied.volume).abs()<1e-5);
+    let copy_row=opened.inputs_of(copy)[0].id;
+    let copied_input=mesh(&opened,&mut engine,copy_row);
+    let name=opened.item(copy).unwrap().pick_names[0].as_ref().unwrap();
+    assert!(copied_input.named_edge_index(name).is_ok());
+    assert!(body.named_edge_index(name).is_err());
+}
+
+#[test]
+fn a_cut_that_exchanges_the_original_box_for_its_duplicate_loses_the_original_pick() {
+    let mut doc = Document::new();
+    let first = doc.add(ShapeKind::Box);
+    doc.set_shape(first, Shape::Box { width: 20., height: 20., depth: 20. });
+    doc.set_position(first, [0.;3]);
+    let copy = doc.duplicate(&[first])[0];
+    doc.set_position(copy, [50., 0., 0.]);
+    let both = doc.combine(CombineMode::Union, &[first, copy]).unwrap();
+    let cutter = doc.add(ShapeKind::Box);
+    doc.set_shape(cutter, Shape::Box { width: 24., height: 24., depth: 24. });
+    doc.set_position(cutter, [50., 0., 0.]);
+    let cut = doc.combine(CombineMode::Cut, &[both, cutter]).unwrap();
+    let mut engine = MeshEngine::new();
+    let before = mesh(&doc, &mut engine, cut);
+    assert!((before.volume - 8000.).abs() < 1e-6);
+    let face = before.face_at([10.,0.,0.], [1.,0.,0.]).unwrap() as usize;
+    let pick = before.face_name(face).unwrap();
+    assert_eq!(before.face_owner(face), Some(first));
+    doc.set_position(cutter, [0.;3]);
+    let after = mesh(&doc, &mut engine, cut);
+    assert!((after.volume - 8000.).abs() < 1e-6);
+    let other = after.face_at([60.,0.,0.], [1.,0.,0.]).unwrap() as usize;
+    assert_eq!(after.face_owner(other), Some(copy));
+    let message = after.named_face_index(pick).unwrap_err().message;
+    assert!(message.contains("gone") && message.contains("Pick"), "{message}");
+}

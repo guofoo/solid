@@ -121,6 +121,7 @@ pub(super) fn lower(
     let mut child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1, origins);
     let valid = supported_length;
     match *solid {
+        Solid::Embedded(ref source) => lower(graph, worker, &Solid::Imported(source.body().map_err(BuildError::new)?.clone()), stop, depth, origins),
         Solid::Imported(ref source) => {
             // The read-only graph supports Place. An inputless identity Place names a
             // registered exact source in our kernel facade.
@@ -133,7 +134,12 @@ pub(super) fn lower(
         Solid::Tagged { solid: ref inner, ref tag } => {
             match unplaced(inner) {
                 Solid::Loft { .. } => { origins.lofts.insert(tag.item); }
-                Solid::Hole {..} | Solid::Holes {..} => {origins.holes.insert(tag.item);}
+                Solid::Hole {..} | Solid::Holes {..} => {
+                    origins.holes.insert(tag.item);
+                    if !tag.hole_instances.is_empty() {
+                        origins.hole_instances.insert(tag.item, tag.hole_instances.clone());
+                    }
+                }
                 Solid::DraftedExtrude {..} => {origins.drafts.insert(tag.item);}
                 _ => {}
             }
@@ -572,21 +578,35 @@ pub(super) fn lower(
             let mesh = worker.mesh_diagnostic(g::eval::brep_steps(graph, source), CHORD, Some(stop))?;
             let tools = shape.cutters(&mesh, diameter, depth, entries, seed, stop)?;
             origins.hole_row = Some(tools.row);
-            let mut heads = Vec::new();
-            for part in tools.heads {
+            let paths = owner.and_then(|id| origins.hole_instances.get(&id)).cloned().unwrap_or_default();
+            let make_cutter = |graph: &mut Graph, origins: &mut Origins, i: usize, part: crate::hole_shape::RoundCutter, recess: bool| -> Result<NodeId, BuildError> {
                 let cutter = node(graph, Op::Cylinder {radius:part.bottom, top_radius:part.top, height:part.height}, &[])?;
-                let head = placed(graph, cutter, part.center, align_y(part.normal), [1.; 3])?;
-                for id in [cutter, head] { origins.recesses.insert(graph.node(id).key, shape); }
-                heads.push(head);
+                let mut tool = placed(graph, cutter, part.center, align_y(part.normal), [1.; 3])?;
+                if recess {
+                    for id in [cutter, tool] { origins.recesses.insert(graph.node(id).key, shape); }
+                }
+                for &(item, slot) in paths.get(i).into_iter().flatten() {
+                    tool = node(graph, Op::Place {at:[0.;3], rotate:[0.;3], scale:[1.;3]}, &[tool])?;
+                    origins.instance(graph, tool, item, slot, worker);
+                    if recess { origins.recesses.insert(graph.node(tool).key, shape); }
+                }
+                Ok(tool)
+            };
+            let mut heads = Vec::new();
+            for (i, part) in tools.heads.into_iter().enumerate() {
+                heads.push(make_cutter(graph, origins, i, part, true)?);
             }
             let source = cut_tools(graph, source, &heads)?;
-            if let Some(tool) = parallel_drills(graph, &tools.shafts, diameter/2.)? {
-                return node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[source, tool]);
+            // A grouped through cut names its walls by circle. Blind floors need
+            // separate cutter origins so a pick can identify its particular copy.
+            if depth.is_none() || paths.is_empty() {
+                if let Some(tool) = parallel_drills(graph, &tools.shafts, diameter/2.)? {
+                    return node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[source, tool]);
+                }
             }
             let mut cutters = Vec::new();
-            for part in tools.shafts {
-                let cutter = node(graph, Op::Cylinder {radius:part.bottom, top_radius:part.top, height:part.height}, &[])?;
-                cutters.push(placed(graph, cutter, part.center, align_y(part.normal), [1.; 3])?);
+            for (i, part) in tools.shafts.into_iter().enumerate() {
+                cutters.push(make_cutter(graph, origins, i, part, false)?);
             }
             cut_tools(graph, source, &cutters)
         }
@@ -602,7 +622,7 @@ pub(super) fn lower(
                 Plane3::Xz => (g::MirrorPlane::Xz, [0., offset, 0.]),
                 Plane3::Yz => (g::MirrorPlane::Yz, [offset, 0., 0.]),
             };
-            node(
+            let image = node(
                 graph,
                 Op::Mirror {
                     plane,
@@ -610,7 +630,12 @@ pub(super) fn lower(
                     keep,
                 },
                 &[source],
-            )
+            )?;
+            if let Some(owner) = owner {
+                origins.copy_counts.insert(owner,2);
+                origins.instance(graph,image,owner,1,worker);
+            }
+            Ok(image)
         }
         Solid::Pattern {
             ref solid,
@@ -618,11 +643,19 @@ pub(super) fn lower(
             count,
         } if (2..=crate::EXACT_GROUP_LIMIT as u32).contains(&count) => {
             let source = child(graph, solid)?;
+            // Qualify the retained seed too. Older files did not distinguish which
+            // survivor they selected; an unqualified pick must not bind to either.
             let mut base = source;
+            if let Some(owner) = owner {
+                origins.copy_counts.insert(owner,count);
+                base = node(graph, Op::Place { at:[0.;3],rotate:[0.;3],scale:[1.;3] }, &[source])?;
+                origins.instance(graph,base,owner,0,worker);
+            }
             for i in 1..count {
                 check_cancelled(stop)?;
                 let (at, rotate) = step.placement(i);
-                let next = placed(graph, source, at, rotate, [1.; 3])?;
+                let next = node(graph, Op::Place { at,rotate,scale:[1.;3] }, &[source])?;
+                if let Some(owner) = owner { origins.instance(graph,next,owner,i,worker); }
                 base = node(
                     graph,
                     Op::Boolean {

@@ -22,17 +22,22 @@ pub struct Repeat {
 
 impl Repeat {
     pub fn solid(self, source: Solid) -> Option<Solid> {
+        self.solid_for(source, None)
+    }
+
+    /// The repeat item and copy ordinal distinguish faces made from the same seed.
+    pub fn solid_for(self, source: Solid, owner: Option<u64>) -> Option<Solid> {
         let mut seed = &source;
         while let Solid::Tagged { solid, .. } = seed { seed = solid; }
         if matches!(self.operation, RepeatOperation::AlongEdge { .. } | RepeatOperation::OnFace { .. } | RepeatOperation::AboutPick { .. })
             || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. } | Solid::OnFace(_)))
         {
-            return Some(Solid::DeferredRepeat { solid: Box::new(source), repeat: Box::new(self) });
+            return Some(Solid::DeferredRepeat { solid: Box::new(source), repeat: Box::new(self), owner });
         }
         if self.whole_body {
             return self.copy(self.place(source));
         }
-        self.feature(source)
+        self.feature(source, owner)
     }
 
     fn place(&self, solid: Solid) -> Solid {
@@ -49,10 +54,27 @@ impl Repeat {
         }
     }
 
-    fn feature(&self, source: Solid) -> Option<Solid> {
+    fn feature(&self, source: Solid, owner: Option<u64>) -> Option<Solid> {
         match source {
             Solid::Tagged { solid, mut tag } => {
-                let repeated = self.feature(*solid)?;
+                let hole = matches!(*solid, Solid::Hole { .. } | Solid::Holes { .. });
+                let repeated = self.feature(*solid, owner)?;
+                if let Some(item) = owner.filter(|_| hole) {
+                    let slots = match self.operation {
+                        RepeatOperation::Pattern { count, .. } => 0..count,
+                        RepeatOperation::Mirror { keep, .. } | RepeatOperation::Across { keep, .. } => u32::from(!keep)..2,
+                        _ => return None,
+                    };
+                    let previous = std::mem::take(&mut tag.hole_instances);
+                    let previous = if previous.is_empty() { vec![vec![]] } else { previous };
+                    for slot in slots {
+                        for path in &previous {
+                            let mut next = path.clone();
+                            next.push((item, slot));
+                            tag.hole_instances.push(next);
+                        }
+                    }
+                }
                 if !tag.picks.is_empty() && matches!(repeated, Solid::Holes { .. }) {
                     let rotation = |r| placement_matrix([0.; 3], r).map(|[x, y, z, _]| [x, y, z]);
                     match self.operation {
@@ -78,7 +100,13 @@ impl Repeat {
             Solid::Boolean { mode, a, tools } => Some(Solid::Boolean {
                 mode,
                 a: Box::new(self.place(*a)),
-                tools: tools.into_iter().map(|tool| self.copy(self.place(tool))).collect::<Option<_>>()?,
+                tools: tools.into_iter().map(|tool| {
+                    let copies = self.copy(self.place(tool))?;
+                    Some(match owner {
+                        Some(item) => copies.tagged(crate::NodeTag::new(item, "Pattern")),
+                        None => copies,
+                    })
+                }).collect::<Option<_>>()?,
             }),
             Solid::Rib { solid, path, thickness, flipped, include_stock: true } => {
                 let prism = Solid::Rib { solid: solid.clone(), path, thickness, flipped, include_stock: false };
