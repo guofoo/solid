@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-02): v0.27 is the newest release.** Versions are tagged as they land, so the numbers are not in order: `v0.26` and `v0.28` are in work, and so is a fix round for 34 faults that two independent reviews found in the day's versions. Tags: `v0.1` to `v0.25` and `v0.27`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
+**Status (2026-12-02): v0.26 and v0.27 are the newest releases.** Versions are tagged as they land, so the numbers are not in order: `v0.28` to `v0.30` are in work, and so is a fix release for 34 faults that two independent reviews found in the day's versions. Tags: `v0.1` to `v0.27`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1`, `v0.14.1` to `v0.14.5` and `v0.23.1`.
 
 The v0.30 “Habits” hidden-window tour centres a sketch with Dimension, mirrors a gusset,
 and patterns a boss with `demos/v0.30.sh`.
@@ -39,7 +39,8 @@ The v0.27 “Exchange in” tour imports, drills and re-exports a STEP bracket w
   Shift-click a sketch point, circle or parallel line for **Dimension**. Every sketch has
   a fixed origin and two axes that you can pick for relations and dimensions.
 - **Features from sketches**: Extrude (with draft), Extrude Cut, Revolve about a centreline,
-  Sweep along a path, Loft between sections. On the Cut or the Union made by Extrude,
+  Sweep along a path, Loft between sections, and a centred Rib from an open line sketch.
+  On the Cut or the Union made by Extrude,
   edit **End** and **Depth** directly. Type **Through All** for a cut that follows the
   stock's thickness, **Up to Face** after picking a flat stock face, or **Up to Next**
   for a first material boundary. A numeric Depth sets Blind. **Reverse Direction**
@@ -47,8 +48,9 @@ The v0.27 “Exchange in” tour imports, drills and re-exports a STEP bracket w
   and everything built on it follows.
 - **Finishing**: point at an edge or face to pick it, then Fillet, Chamfer, Shell or Hole. A
   hole lands where you click, stays there when the part is resized, and can be moved by
-  numbers or centred on its face. Choose **From two edges** to locate it by two distances
-  that follow the part. A feature stays on the edge or face it was put on, says
+  numbers or centred on its face. Choose **From two edges** to locate it by distances
+  that follow the part. Enter a Hole kind and metric size (for example, Counterbore and M8,
+  or Tapped and M3) to fill in the drill and seat sizes. A feature stays on its edge or face, says
   which one is missing if it is gone, and can then be given a new pick (Use Pick). Delete
   removes the selected feature, or the feature that made the face you clicked, and keeps the
   part; Shift+Delete removes the whole part.

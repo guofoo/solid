@@ -3,9 +3,10 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.25 and v0.27 are done and tagged. In work: v0.26 and v0.28;
-v0.25.1, which makes a large sketch keep up; repairs from the code audit; and the fix round
-for two independent reviews of the day's versions, which confirmed 34 faults.**
+**Status (2026-12-02): v0.1 to v0.27 are done (v0.26 and the audit repairs v0.23.1 at the
+gate). In work: v0.28, v0.29 and v0.30; v0.25.1, which makes a large sketch keep up; and the
+fix release for two independent reviews of the day's versions, which confirmed 34 faults and
+is being integrated on one branch (decision N-069).**
 
 ## How this roadmap works
 
@@ -410,6 +411,22 @@ from one by a pattern; four bosses from one by two mirrors, and the first one mo
 groove from a circle by Offset, and the circle resized; a circle and a rectangle trimmed
 into a keyhole and extruded, the volume against its formula.
 
+### v0.26 "Holes and ribs"
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.26.sh` plays the demo below and checks it.
+The table of screw sizes was written without access to the standards and must be checked
+against them before anyone machines from it.
+
+- A Hole is Simple, Counterbore, Countersink or Tapped, and takes a metric screw size (M2 to
+  M12) that fills its diameters; edited numbers read "custom" (decision N-070).
+- A Rib from one line: a wall of a typed thickness that fills from the line to the part.
+
+Demo script: a flange with six M8 counterbored holes on a bolt circle, each volume against
+its formula; a countersunk hole, and a chamfer that stays on a counterbore's rim from M8 to
+M10; M3 tapped holes in an enclosure's bosses; the surveyed bracket's gusset as one line and
+a thickness, adding exactly 2700 mm3, and still closed after the bracket is resized; a rib
+that cannot close, refused.
+
 ### v0.27 "Exchange in": STEP import
 
 Timebox: half a day. Done on 2026-12-02. `demos/v0.27.sh` plays the demo below and checks it.
@@ -436,16 +453,38 @@ an enclosure. All three were finished, and every volume worked out by hand match
 decimals. Their first sentence: "nothing can be placed relative to the part". What they
 reached for and did not find, by what it cost them, is the order below. v0.20, v0.21 and v0.24 have landed and are under Done.
 
-### v0.26 "Holes and ribs"
-
-- Counterbored, countersunk and tapped holes by size. A Rib from one line.
-
 ### v0.28 "The tree"
 
 Every tester has remarked on it and none was stopped by it.
 
 - The features of a part listed in the order they were made. Double-click one to see its
   dimensions in the view. A menu on the right mouse button.
+
+### v0.29 "Nothing lost"
+
+Nobody has lost work yet, and nobody has spent an afternoon in it yet.
+
+- A recovery copy of unsaved work, offered back in the window after an unclean end.
+- A list of recent files.
+
+### v0.30 "Habits"
+
+From the second by-hand session (the designer's second visit, on a build with eight of the
+day's versions): all three parts finished, every claim tried held, and the verdict still
+"not without a guide, though it is close". What was left were habits.
+
+- Dimension as a tool: press it first, then click what is to be dimensioned.
+- The origin and the two axes are part of every sketch.
+- A boss mirrored or patterned as a feature.
+- A Reverse Direction switch on an extrusion.
+
+### The fix round for the reviews of 2026-12-02
+
+Two engineers who wrote none of the day's code confirmed 34 faults in it: a crash, three
+ways to lose or corrupt a file, and a dozen wrong parts or wrong numbers given without a
+word, most of them where two versions built at the same time met. Five engineers are
+repairing them, each fault reproduced by a failing test first. Decisions N-065 to N-068 are
+the rulings.
 
 ## Later (pulled in by demand, order not fixed)
 

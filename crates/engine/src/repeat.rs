@@ -80,15 +80,15 @@ impl Repeat {
                 a: Box::new(self.place(*a)),
                 tools: tools.into_iter().map(|tool| self.copy(self.place(tool))).collect::<Option<_>>()?,
             }),
-            Solid::Hole { solid, diameter, depth, at } => self.holes(*solid, diameter, depth, at, &[at]),
-            Solid::Holes { solid, diameter, depth, seed, picks } => self.holes(*solid, diameter, depth, seed, &picks),
+            Solid::Hole { solid, shape, diameter, depth, at } => self.holes(*solid, shape, diameter, depth, at, &[at]),
+            Solid::Holes { solid, shape, diameter, depth, seed, picks } => self.holes(*solid, shape, diameter, depth, seed, &picks),
             passthrough @ Solid::Placed { .. } => Some(self.place(passthrough)),
             error @ Solid::Invalid(_) => Some(error),
             _ => None,
         }
     }
 
-    fn holes(&self, solid: Solid, diameter: f64, depth: Option<f64>, seed: FacePick, entries: &[FacePick]) -> Option<Solid> {
+    fn holes(&self, solid: Solid, shape: crate::HoleShape, diameter: f64, depth: Option<f64>, seed: FacePick, entries: &[FacePick]) -> Option<Solid> {
         let place = |at| placed_pick(at, self.position, self.rotation);
         let mut picks = Vec::new();
         match self.operation {
@@ -120,7 +120,7 @@ impl Repeat {
             }
             _ => return None,
         }
-        Some(Solid::Holes { solid: Box::new(self.place(solid)), diameter, depth, seed: place(seed), picks })
+        Some(Solid::Holes { solid: Box::new(self.place(solid)), shape, diameter, depth, seed: place(seed), picks })
     }
 }
 

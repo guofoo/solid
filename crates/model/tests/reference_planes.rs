@@ -419,3 +419,65 @@ fn a_reference_plane_on_a_shell_floor_carries_its_boss_after_reopen_and_thickeni
         );
     }
 }
+
+#[test]
+fn a_rib_on_a_named_end_plane_moves_with_that_end_and_reopens() {
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = bracket(&mut doc);
+    let (end,name) = face(&doc,&mut engine,stock,[3.,30.,40.],[0.,0.,1.]);
+    let plane = doc.add_reference_plane(ReferencePlane {support:PlaneSupport::Face(end),offset:-10.},vec![name]).unwrap();
+    let sketch = doc.add_sketch_on_plane(plane).unwrap();
+    doc.sketch_add_path(sketch,[6.,36.],&[line([36.,6.])],&[]).unwrap();
+    let kind = solid_model::Kind::Rib{source:stock,sketch,thickness:6.,flipped:false};
+    assert!(engine.build(&doc.rib_candidate(stock,sketch,6.,false).unwrap()).unwrap().exact);
+    let rib = doc.commit_built_section(doc.revision(),&kind).unwrap();
+    for length in [80.,120.] {
+        doc.set_extrude(stock,length,true);
+        let json=doc.to_json();
+        assert!(json.contains("\"version\": 25"));
+        let reopened=Document::from_json(&json).unwrap();
+        assert_eq!(reopened.to_json(),json);
+        let body=engine.build(&reopened.tagged_solid_of(rib).unwrap()).unwrap();
+        assert!(body.exact && (body.volume-(684.*length+2700.)).abs()<0.0005);
+        assert!(body.face_at([15.,15.,length/2.-7.],[0.,0.,1.]).is_some());
+    }
+}
+
+#[test]
+fn a_failed_rib_passes_its_stock_to_history_and_delete_restores_its_sketch() {
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = bracket(&mut doc);
+    let sketch = doc.add_sketch(Plane::Xy);
+    doc.sketch_add_path(sketch, [6.,36.], &[line([36.,6.])], &[]).unwrap();
+    let kind = solid_model::Kind::Rib {source:stock, sketch, thickness:6., flipped:false};
+    let rib = doc.commit_built_section(doc.revision(), &kind).unwrap();
+    doc.set_rib(rib,6.,true);
+    let history = doc.build_history(rib,&mut engine,&|| false).unwrap();
+    assert!(history.omitted.contains(&rib));
+    let row = &history.rows[&rib];
+    assert_eq!(row.failure.as_ref().unwrap().feature_refusal(), Some(solid_engine::FeatureRefusal::RibOpenSide));
+    assert!(row.reason().unwrap().contains("open on this side"));
+    assert!((row.mesh.as_ref().unwrap().volume - 54720.).abs()<0.0005);
+    doc.set_suppressed(rib,true);
+    let reopened = Document::from_json(&doc.to_json()).unwrap();
+    assert!((engine.build(&reopened.tagged_solid_of(rib).unwrap()).unwrap().volume - 54720.).abs()<0.0005);
+    doc.delete_features(&[rib]).unwrap();
+    assert!(doc.parent_of(stock).is_none() && doc.parent_of(sketch).is_none());
+    assert!(doc.item(stock).is_some() && doc.item(sketch).is_some());
+}
+
+#[test]
+fn a_construction_guide_is_ignored_and_two_separate_drawing_lines_are_refused() {
+    use solid_model::{LooseCurve, SketchPoint::At};
+    let mut doc=Document::new();
+    let stock=bracket(&mut doc);
+    let sk=doc.add_sketch(Plane::Xy);
+    doc.sketch_add_curve(sk,LooseCurve::Line{a:At([0.,0.]),b:At([0.,30.])}).unwrap();
+    doc.sketch_add_path(sk,[6.,36.],&[line([36.,6.])],&[]).unwrap();
+    let rib=doc.rib_candidate(stock,sk,6.,false).unwrap();
+    assert!(MeshEngine::new().build(&rib).unwrap().exact);
+    doc.sketch_add_path(sk,[8.,8.],&[line([12.,9.])],&[]).unwrap();
+    assert!(doc.rib_candidate(stock,sk,6.,false).unwrap_err().contains("one open, unbranched chain"));
+}
