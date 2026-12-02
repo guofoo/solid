@@ -1,0 +1,495 @@
+//! What `handle_actions` does: the widgets' actions (buttons, fields, the tree, the view, menus and dialogs).
+
+use super::*;
+
+/// The colours of the properties panel's swatches, in order.
+pub(crate) const SWATCHES: [[u8; 3]; 8] = [
+    [0xa8, 0xb2, 0xc0],
+    [0xc4, 0xaa, 0x78],
+    [0x8c, 0xb4, 0x96],
+    [0xbe, 0x8c, 0x8c],
+    [0x96, 0xa0, 0xc8],
+    [0xd9, 0xc3, 0x6a],
+    [0x6f, 0xa8, 0xc9],
+    [0xd9, 0x8a, 0x5b],
+];
+
+impl App {
+    /// What `handle_actions` does.
+    pub(crate) fn apply_actions(&mut self, cx: &mut Cx, actions: &Actions) {
+        if self.close_prompt_actions(cx, actions) { return; }
+        if self.take_menu_command(cx, actions) || self.choice_clicked(cx, actions) { return; }
+        if self.s.open_elsewhere.is_some() {
+            if self.ui.button(cx, ids!(open_anyway)).clicked(actions) {
+                self.answer_open_elsewhere(cx, true);
+            } else if self.ui.button(cx, ids!(cancel_open)).clicked(actions) {
+                self.answer_open_elsewhere(cx, false);
+            }
+            return;
+        }
+        if self.handle_save_choices(cx, actions) { return; }
+        // Fields first: a click elsewhere takes the focus from a field in the same batch, and
+        // its value belongs to the item that was selected before the click.
+        if self.s.file.is_none() && self.s.accepts_commands() {
+            let revision = self.s.doc.revision();
+            if self.commit_fields(cx, Some(actions)) {
+                if let Some((command, original, selection)) = self.waiting_for_field.take() {
+                    if original == revision && selection == self.s.selection { self.execute_command(cx, command); }
+                }
+            }
+            self.size_action(cx, actions);
+        }
+        if self.mirror_choice_actions(cx, actions) { return; }
+        if self.working_actions(cx, actions) { return; }
+        self.section_actions(cx, actions);
+
+        let clicked = |ui: &WidgetRef, cx: &mut Cx, id: &[LiveId]| ui.button(cx, id).clicked(actions);
+        self.display_actions(cx, actions);
+
+        use dimensions::Command as Relation;
+        for (id, relation) in [
+            (ids!(sketch_midpoint), Relation::Midpoint),
+            (ids!(sketch_horizontal), Relation::Horizontal),
+            (ids!(sketch_vertical), Relation::Vertical),
+            (ids!(sketch_coincident), Relation::Coincident),
+            (ids!(sketch_parallel), Relation::Parallel),
+            (ids!(sketch_perpendicular), Relation::Perpendicular),
+            (ids!(sketch_tangent), Relation::Tangent),
+            (ids!(sketch_equal), Relation::Equal),
+            (ids!(sketch_fix), Relation::Fix),
+            (ids!(sketch_dimension), Relation::Dimension),
+        ] {
+            if clicked(&self.ui, cx, id) {
+                self.command(cx, Command::Sketch(SketchCommand::Constrain(relation)));
+            }
+        }
+        for (id, command) in [
+            (ids!(convert), Command::Sketch(SketchCommand::Part(part_sketch::Action::Convert))),
+            (ids!(replace_edge), Command::Sketch(SketchCommand::Part(part_sketch::Action::Replace))),
+            (ids!(release_edge), Command::Sketch(SketchCommand::Part(part_sketch::Action::Release))),
+            (ids!(sketch_front), Command::Sketch(SketchCommand::New(Plane::Xy))),
+            (ids!(sketch_top), Command::Sketch(SketchCommand::New(Plane::Xz))),
+            (ids!(sketch_right), Command::Sketch(SketchCommand::New(Plane::Yz))),
+            (ids!(sketch_on_face), Command::Finish(Finish::SketchOnFace)),
+            (ids!(fillet), Command::Finish(Finish::Fillet)),
+            (ids!(chamfer), Command::Finish(Finish::Chamfer)),
+            (ids!(shell), Command::Finish(Finish::Shell)),
+            (ids!(hole), Command::Finish(Finish::Hole)),
+            (ids!(linear_pattern), Command::Pattern(patterns::PatternTool::Linear)),
+            (ids!(circular_pattern), Command::Pattern(patterns::PatternTool::Circular)),
+            (ids!(mirror), Command::Pattern(patterns::PatternTool::Mirror)),
+            (ids!(roll_back), Command::RollBack),
+            (ids!(roll_forward), Command::RollForward),
+            (ids!(add_plane), Command::Plane),
+            (ids!(remove_feature), Command::RemoveFeature),
+            (ids!(use_pick), Command::UsePick),
+            (ids!(edit_sketch), Command::Sketch(SketchCommand::Edit)),
+            (ids!(finish_sketch), Command::Sketch(SketchCommand::Finish)),
+            (ids!(sketch_line), Command::Sketch(SketchCommand::Tool(SketchTool::Line))),
+            (ids!(sketch_circle), Command::Sketch(SketchCommand::Tool(SketchTool::Circle))),
+            (ids!(sketch_arc), Command::Sketch(SketchCommand::Arc)),
+            (ids!(sketch_centreline), Command::Sketch(SketchCommand::Tool(SketchTool::Centreline))),
+            (ids!(sketch_path), Command::Sketch(SketchCommand::Tool(SketchTool::Path))),
+            (ids!(sketch_slot), Command::Sketch(SketchCommand::Tool(SketchTool::Slot))),
+            (ids!(sketch_mirror), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Mirror))),
+            (ids!(sketch_row), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Row))),
+            (ids!(sketch_ring), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Ring))),
+            (ids!(sketch_offset), Command::Sketch(SketchCommand::Copy(sketch_copies::CopyTool::Offset))),
+            (ids!(sketch_fillet), Command::Sketch(SketchCommand::Fillet)),
+            (ids!(sketch_trim), Command::Sketch(SketchCommand::Tool(SketchTool::Trim))),
+            (ids!(sketch_centre_rect), Command::Sketch(SketchCommand::Tool(SketchTool::CentreRectangle))),
+            (ids!(sketch_rectangle), Command::Sketch(SketchCommand::Tool(SketchTool::Rectangle))),
+            (ids!(sketch_pick), Command::Sketch(SketchCommand::Tool(SketchTool::Pick))),
+            (ids!(extrude), Command::Sketch(SketchCommand::Feature(Feature::Extrude))),
+            (ids!(extrude_cut), Command::Sketch(SketchCommand::Feature(Feature::Cut))),
+            (ids!(sweep), Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep))),
+            (ids!(rib), Command::Sketch(SketchCommand::Sections(sections::Sections::Rib))),
+            (ids!(loft), Command::Sketch(SketchCommand::Sections(sections::Sections::Loft))),
+            (ids!(revolve), Command::Sketch(SketchCommand::Feature(Feature::Revolve))),
+            (ids!(new_doc), Command::Discard(Discard::New)),
+            (ids!(open_doc), Command::Discard(Discard::Open)),
+            (ids!(import_step), Command::Discard(Discard::Import)),
+            (ids!(save_doc), Command::Save),
+            (ids!(save_as), Command::SaveAs),
+            (ids!(export_stl), Command::ExportStl),
+            (ids!(export_step), Command::ExportStep),
+            (ids!(undo), Command::Undo),
+            (ids!(redo), Command::Redo),
+            (ids!(duplicate), Command::Duplicate),
+
+            (ids!(view_fit), Command::Fit),
+            (ids!(add_box), Command::Add(ShapeKind::Box)),
+            (ids!(add_cylinder), Command::Add(ShapeKind::Cylinder)),
+            (ids!(add_sphere), Command::Add(ShapeKind::Sphere)),
+            (ids!(add_cone), Command::Add(ShapeKind::Cone)),
+            (ids!(add_torus), Command::Add(ShapeKind::Torus)),
+            (ids!(combine_union), Command::Combine(CombineMode::Union)),
+            (ids!(combine_cut), Command::Combine(CombineMode::Cut)),
+            (ids!(combine_intersect), Command::Combine(CombineMode::Intersect)),
+            (ids!(tool_select), Command::Tool(Tool::Select)),
+            (ids!(tool_move), Command::Tool(Tool::Move)),
+            (ids!(tool_rotate), Command::Tool(Tool::Rotate)),
+            (ids!(tool_measure), Command::Tool(Tool::Measure)),
+            (ids!(view_front), Command::View(StandardView::Front)),
+            (ids!(view_back), Command::View(StandardView::Back)),
+            (ids!(view_top), Command::View(StandardView::Top)),
+            (ids!(view_bottom), Command::View(StandardView::Bottom)),
+            (ids!(view_right), Command::View(StandardView::Right)),
+            (ids!(view_left), Command::View(StandardView::Left)),
+            (ids!(view_iso), Command::View(StandardView::Isometric)),
+            (ids!(perspective), Command::Perspective),
+            (ids!(section_toggle), Command::Section),
+        ] {
+            if clicked(&self.ui, cx, id) {
+                self.command(cx, command);
+            }
+        }
+
+        if let Some(keys) = self.ui.button(cx, ids!(delete)).clicked_modifiers(actions) {
+            self.command(cx, if keys.shift { Command::DeletePart } else { Command::Delete });
+        }
+
+        if self.s.file.is_some() {
+            if actions.iter().any(|a| a.downcast_ref::<FileDialogAction>().is_some()) { self.s.asked = None; }
+            return;
+        }
+        if self.s.accepts_commands() {
+            let mut clicked = None;
+            self.ui.widget(cx, ids!(constraint_rows)).children(&mut |id, row| {
+                if let Some(keys) = row.as_button().clicked_modifiers(actions) {
+                    clicked = Some((id.0, keys.shift));
+                }
+            });
+            if let Some((id, shift)) = clicked {
+                self.pick_label(cx, id, shift, None);
+            }
+        }
+
+        let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+        let mut events = viewport.actions(actions).into_iter().peekable();
+        while let Some(action) = events.next() {
+            match action {
+                ViewportAction::Pick { .. } | ViewportAction::PickSurface { .. }
+                    if self.s.waiting_for_repair_input() => {
+                        let reason = self.s.repair_inputs().into_iter().find_map(|id|self.s.missing_input_notice(id));
+                        self.status(cx, reason.as_deref().unwrap_or("The repair input is still building. Pick it when it appears."));
+                    }
+                ViewportAction::PickPart {body,part,point,normal,additive} => {
+                    self.accept_pointer_part(cx,PickedPart {body,part,point,normal},additive);
+                }
+                ViewportAction::Pick{..} if self.s.edge_hole.is_some()=>{}
+                ViewportAction::Pick { id, .. } if self.s.section_face_pending() => {
+                    if id.is_some_and(|id| self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some())) {
+                        self.choose_section_reference(cx, id.unwrap());
+                    } else if !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
+                        self.choose_section_face(cx, None);
+                    }
+                }
+                // A part pick, from the view or from Select Other, goes through accept_pointer_part.
+                ViewportAction::Pick { id, .. } if self.s.mirror_waiting() => {
+                    if !id.is_some_and(|id| self.mirror_reference(cx, id)) &&
+                        !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
+                        self.mirror_pick_prompt(cx);
+                    }
+                }
+                ViewportAction::Inspect(hit) => {
+                    let hit = PickedPart { body: hit.body, part: hit.part, point: hit.point, normal: hit.normal };
+                    if let Some(owner) = self.s.picked_delete_row(&hit) {
+                        if self.s.doc.item(owner).is_some_and(|i| matches!(i.kind, solid_model::Kind::Imported(_))) {
+                            if let Some(root) = combine::root_of(&self.s.doc, owner) {
+                                self.pick_tree_row(cx, root.id, true, false, false);
+                            }
+                            self.status(cx, "The imported stock's dimensions come from its STEP file");
+                        } else {
+                            self.pick_tree_row(cx, owner, false, false, true);
+                        }
+                    } else {
+                        self.status(cx, "Select a feature in the tree to see its dimensions");
+                    }
+                }
+                ViewportAction::Context { at, body, hit } => {
+                    let target = match hit {
+                        Some(p) => tree_menu::Target::Part(PickedPart { body:p.body, part:p.part, point:p.point, normal:p.normal }),
+                        None => body.map_or(tree_menu::Target::Space, tree_menu::Target::ViewBody),
+                    };
+                    self.open_tree_menu(cx, at, target);
+                }
+                ViewportAction::SectionDragBegin => self.s.section.begin_drag(),
+                ViewportAction::SectionMoved { by } => self.move_section(cx, by),
+                ViewportAction::PickSurface { body, point, cap } if self.s.measuring() => {
+                    self.measure_surface_click(cx, measurement::Hit { body, point, part: None }, cap);
+                }
+                ViewportAction::Pick { .. } if self.s.measuring() => {}
+                // A part hit follows the legacy body hit from the same click, even on a silhouette.
+                ViewportAction::Pick { .. } if matches!(events.peek(), Some(ViewportAction::PickPart { .. })) => {}
+                ViewportAction::Pick { id: None, additive } if self.s.part_picking() => {
+                    self.command(cx, Command::Part(None, additive));
+                }
+                ViewportAction::Pick { id, additive } => {
+                    if self.command(cx, Command::Pick(id, additive)) && self.s.part_picking() {
+                        if let Some(row) = id.filter(|id| self.s.selection.contains(id)) {
+                            self.s.unmapped_view_rows.insert(row);
+                        }
+                    }
+                }
+                ViewportAction::DragBegin => { self.s.drag_begin(); self.s.sync_build_drag(); }
+                ViewportAction::MoveBy { delta } => self.drag_move(cx, delta),
+                ViewportAction::RotateBy { axis, degrees } => self.drag_rotate(cx, axis, degrees),
+                ViewportAction::DragEnd => self.drag_end(cx),
+                ViewportAction::Navigated(message) => {
+                    self.view_status(cx, message);
+                }
+                ViewportAction::SketchPick { at, label, additive } => {
+                    if self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Dimension) {
+                        self.dimension_at(cx, at, additive);
+                        continue;
+                    }
+                    let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, |p| viewport.project_sketch_point(p));
+                    let replacement = self.s.editor.as_ref().is_some_and(|e| e.choosing_reference)
+                        .then(|| viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
+                    let message = if let Some(message) = replacement { message } else if let Some(label) = label {
+                        self.s.pick_label_with(label as u32, additive, hit).unwrap_or_else(str::to_owned)
+                    } else {
+                        let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| hit(&g));
+                        let datum = self.s.editor.as_ref().and_then(|_| {
+                            dimensions::hit_datum(at, 8., |p| viewport.project_sketch_point(p))
+                        });
+                        pick.is_none().then(|| viewport.sketch_plane_hit(at).and_then(|(p, r)| {
+                            self.s.pick_source_at(p, r, additive, datum.is_none())
+                        })).flatten().unwrap_or_else(|| self.s.select_sketch(pick.or(datum), additive))
+                    };
+                    self.status(cx, &message);
+                    self.document_changed(cx);
+                }
+                ViewportAction::SketchClick {
+                    point, reach, additive, snap,
+                } => {
+                    if let Some(e) = &mut self.s.editor {
+                        if e.drawing.tool == SketchTool::Pick {
+                            let click = viewport.unsnapped_sketch_pointer().unwrap_or(point);
+                            let message = self.s.pick_sketch_at(click, reach, additive);
+                            self.status(cx, &message);
+                            self.document_changed(cx);
+                            continue;
+                        }
+                        let free = snap == solid_viewport::Snap::Free;
+                        let existing = match snap {
+                            solid_viewport::Snap::Point(i) => features::sketch(&self.s.doc, e.id)
+                                .and_then(|sk| sk.points.iter().filter(|(id, _)| !sk.is_datum_point(*id)).nth(i)).map(|(id, _)| *id),
+                            _ => None,
+                        };
+                        let point = if e.drawing.tool == SketchTool::Trim { viewport.unsnapped_sketch_pointer().unwrap_or(point) } else { point };
+                        let at_origin = matches!(snap, solid_viewport::Snap::Point(_)) && point == [0.; 2];
+                        if e.drawing.tool != SketchTool::Trim && !free && !at_origin && existing.is_none() && self.s.doc.sketch_attachment(e.id).is_some()
+                            && self.s.part_sketches.get(&e.id).is_none_or(|s|s.edges.is_empty())
+                            && self.s.nested_builds.pending.contains(&e.id) {
+                            self.status(cx, "Finding support edges. Click again when ready, or hold Alt to draw freely.");
+                            continue;
+                        }
+                        let source=if e.drawing.tool == SketchTool::Trim || free || at_origin || existing.is_some() {None} else {
+                            self.s.part_sketches.get(&e.id).and_then(|s|s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point),reach))
+                        };
+                        let placement=sketch_tools::Placement {point:existing,free};
+                        let effect=if let Some(source)=source {e.drawing.place_on_part(source,reach,placement)} else {e.drawing.place(point,reach,placement)};
+                        self.drawing_effect(cx, effect);
+                    }
+                }
+                ViewportAction::SketchHover { point,snap,reach } => {
+                    let target=self.s.editor.as_ref().and_then(|e|self.s.part_sketches.get(&e.id))
+                        .filter(|_| snap != solid_viewport::Snap::Free && !(matches!(snap, solid_viewport::Snap::Point(_)) && point == [0.; 2]))
+                        .and_then(|s|s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point),reach));
+                    self.hover_sketch(cx,target.as_ref().map_or(point,|s|s.at));
+                },
+                ViewportAction::LabelClick { id, additive, plane_hit } => self.pick_label(cx, id, additive, plane_hit),
+                ViewportAction::SketchDragBegin { index } => { self.s.begin_point_drag(index); self.s.sync_build_drag(); }
+                ViewportAction::SketchDrag { point, .. } => {
+                    if let Some(message) = self.s.preview_point_drag(point) {
+                        self.status(cx, &message);
+                        self.refresh_edited_sketch(cx);
+                        self.update_snap_points(cx);
+                    }
+                }
+                ViewportAction::SketchDragEnd => {
+                    let message = self.s.end_point_drag();
+                    self.s.sync_build_drag();
+                    if let Some(message) = message {
+                        self.status(cx, &message);
+                        self.document_changed(cx);
+                    }
+                }
+                ViewportAction::None | ViewportAction::PickSurface { .. } => {}
+            }
+        }
+
+        if !self.s.accepts_commands() {
+            return;
+        }
+
+        // A name button or a tap on the rest of a row selects it. The checkbox only toggles visibility.
+        let object_list = self.ui.object_list(cx, ids!(object_list));
+        let list = object_list.portal_list(cx, ids!(list));
+        for action in list.item_actions(actions) {
+            if let PortalListAction::ItemContextMenu { item_id, abs } = action {
+                if let Some((id,heading)) = object_list.target(item_id) { self.open_tree_menu(cx,abs,tree_menu::Target::Row(id,heading)); }
+            }
+            if let PortalListAction::ItemClicked { item_id: Some(index), modifiers, taps, .. } = action {
+                if let Some((id, heading)) = object_list.target(index) {
+                    self.pick_tree_row(cx, id, heading, modifiers.shift, taps == 2);
+                }
+            }
+        }
+        for (index, row) in list.items_with_actions(actions) {
+            let Some((id, heading)) = object_list.target(index) else {
+                continue;
+            };
+            if let Some(modifiers) = row.button(cx, ids!(name)).clicked_modifiers(actions) {
+                if !self.mirror_reference(cx, id) {
+                    self.cancel_mirror_pick(cx);
+                    self.pick_tree_row(cx, id, heading, modifiers.shift, object_list.name_double_clicked(id));
+                }
+            }
+            if let Some(visible) = row.check_box(cx, ids!(shown)).changed(actions) {
+                self.command(cx, Command::Visibility(id, visible));
+            }
+        }
+
+        if let Some(show) = self.ui.check_box(cx, ids!(sketch_marks)).changed(actions) {
+            self.s.show_marks = show;
+            self.ui.check_box(cx, ids!(sketch_marks)).set_active(cx, show, Animate::No);
+            self.refresh_edited_sketch(cx);
+        }
+        if let Some(value) = self.ui.check_box(cx, ids!(suppressed)).changed(actions) {
+            self.command(cx, Command::Suppress(value));
+        }
+        if let (Some(id),Some(separate))=(self.s.props_item,self.ui.check_box(cx,ids!(separate_body)).changed(actions)) {
+            self.s.doc.set_separate_body(id,separate);
+            self.document_changed(cx);
+        }
+        if let Some(both) = self.ui.check_box(cx, ids!(both_sides)).changed(actions) {
+            if let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) {
+                let tool = match item.kind {
+                    solid_model::Kind::Extrude { height, .. } => Some((item.id, height)),
+                    _ => self.s.doc.extrusion_settings(item.id).map(|s| (s.tool, s.height)),
+                };
+                if let Some((tool, height)) = tool {
+                    let message = if self.s.doc.set_extrude(tool, height, both) {
+                        if both { "Extrude on both sides" } else { "Extrude on one side" }
+                    } else if both {
+                        "Choose one side for Up to Face or Up to Next."
+                    } else { "Extrude on one side" };
+                    self.status(cx, message);
+                    self.document_changed(cx);
+                }
+            }
+        }
+        if let Some(reverse) = self.ui.check_box(cx, ids!(reverse_direction)).changed(actions) {
+            if self.s.props_item.is_some_and(|id| self.s.doc.set_extrusion_reversed(id, reverse)) {
+                self.status(cx, if reverse { "Extrusion direction reversed" } else { "Extrusion direction restored" });
+                self.document_changed(cx);
+            }
+        }
+        if clicked(&self.ui,cx,ids!(from_edges)){self.toggle_edge_hole(cx);}
+        if clicked(&self.ui, cx, ids!(centre_hole)) {
+            if let Some(id) = self.s.props_item {
+                self.s.hole_draft = None;
+                let message = self.s.shown_hole_face.as_ref().map_or_else(
+                    || "Pick a flat face on the input and press Use Pick to place the hole".into(), |f| f.place(&mut self.s.doc, id, None));
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
+        }
+        if let (Some(id), Some(value)) = (self.s.props_item, self.ui.check_box(cx, ids!(rib_flip)).changed(actions)) {
+            if let Some(solid_model::Kind::Rib {thickness,..}) = self.s.doc.item(id).map(|i| &i.kind) {
+                self.s.doc.set_rib(id,*thickness,value);
+                self.document_changed(cx);
+            }
+        }
+        if let (Some(id), Some(value)) = (self.s.props_item, self.ui.check_box(cx, ids!(whole_body)).changed(actions)) {
+            if self.s.doc.set_whole_body(id, value) {
+                self.status(cx, if value { "Copying the whole body" } else { "Repeating the feature on its body" });
+                self.document_changed(cx);
+            }
+        }
+        if let (Some(id), Some(keep)) = (self.s.props_item, self.ui.check_box(cx, ids!(keep_original)).changed(actions)) {
+            if let Some(message) = patterns::set_keep_original(&mut self.s.doc, id, keep) {
+                self.status(cx, &message);
+                self.document_changed(cx);
+            }
+        }
+        // Colour swatches.
+        if let Some(id) = self.s.props_item {
+            let swatches = [ids!(color0), ids!(color1), ids!(color2), ids!(color3), ids!(color4), ids!(color5), ids!(color6), ids!(color7)];
+            for (i, swatch) in swatches.into_iter().enumerate() {
+                if clicked(&self.ui, cx, swatch) {
+                    self.command(cx, Command::Colour(id, SWATCHES[i]));
+                }
+            }
+        }
+
+        // Answers of the file dialogs.
+        for action in actions {
+            let Some(answer) = action.downcast_ref::<FileDialogAction>() else {
+                continue;
+            };
+            if !matches!((answer, &self.s.asked),
+                (FileDialogAction::FileSelected { .. } | FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_) | Asked::Import(_))) |
+                (FileDialogAction::SaveFileSelected { .. } | FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save | Asked::Export(..)))) {
+                continue;
+            }
+            if self.s.begin_interaction(Interaction::Command) { self.sync_section(cx); }
+            let asked = self.s.asked.take();
+            let kind = if matches!(asked, Some(Asked::Import(_))) { Discard::Import } else { Discard::Open };
+            match (answer, asked) {
+                (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open(approved_revision) | Asked::Import(approved_revision))) => {
+                    if let Some(path) = paths.first() {
+                        let open = Command::Discard(kind);
+                        if self.commit_reply_field(cx) == Some(false) {
+                            self.waiting_for_field = Some((open, self.s.doc.revision(), self.s.selection.clone()));
+                        } else {
+                            // The chooser was opened for this revision. A newer edit needs
+                            // its own confirmation, with the selected file kept for that click.
+                            self.s.confirm_discard = (self.s.doc.revision() == approved_revision).then_some(kind);
+                            self.s.asked = Some(Asked::OpenSelected(path.clone()));
+                            self.execute_command(cx, open);
+                        }
+                    }
+                }
+                (FileDialogAction::FileCancelled { .. }, Some(Asked::Import(_))) => self.status(cx, "STEP import cancelled"),
+                (FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) => self.status(cx, "Open cancelled"),
+                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => {
+                    self.close_prompt = None;
+                    self.status(cx, "Save cancelled");
+                }
+                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(_, file))) => self.status(cx, &format!("{} export cancelled",file.format.label())),
+                (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(revision, stl))) => {
+                    if self.commit_reply_field(cx) == Some(false) { continue; }
+                    if let Some(reason) = self.s.export_view_refusal() {
+                        self.status(cx, reason);
+                    } else if revision == self.s.doc.revision() {
+                        self.export_to(cx, path.clone(), stl);
+                    } else {
+                        let document = self.s.path.clone();
+                        let format = stl.format;
+                        self.start_file(cx, path.clone(), FileOperation::Save, move |path| {
+                            let checked = export::chosen_output(path.to_owned(), document.as_deref(), format)?;
+                            Ok(FileResult::ExportDestination(checked, format))
+                        });
+                    }
+                }
+                (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => {
+                    if self.commit_reply_field(cx) != Some(false) {
+                        let (destination, mode) = dialog_destination(path.clone(), "solid");
+                        self.write_document(cx, destination, mode, SaveRequest::SaveAs);
+                    } else {
+                        self.waiting_for_field = Some((Command::SaveAs, self.s.doc.revision(), self.s.selection.clone()));
+                    }
+                    if self.s.file.is_none() { self.close_prompt = None; }
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;
