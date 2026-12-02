@@ -49,21 +49,24 @@ mod worker_failures;
 mod layout;
 mod state;
 mod fields;
-mod replies;
 mod refresh;
+mod replies;
 mod picks;
 mod file_commands;
 mod commands;
 mod actions;
-use commands::shortcut;
-use file_commands::{launch_path, dialog_destination};
-use replies::{display_worker, ensure_build_worker, view_mesh};
 #[cfg(test)]
-use replies::VIEW_MESH_BUILDS;
+mod tests;
+use state::{BuiltBody, Asked, Discard, Closing, Interaction, Command, FileResult, Elsewhere, PendingFile, FileOperation, State};
 use fields::{show_number, Field, FieldExit, EditStatus};
 #[cfg(test)]
 use fields::apply_field;
-use state::{BuiltBody, Asked, Discard, Closing, Interaction, Command, FileResult, Elsewhere, PendingFile, FileOperation, State};
+use replies::{display_worker, ensure_build_worker, view_mesh};
+#[cfg(test)]
+use replies::VIEW_MESH_BUILDS;
+use file_commands::{launch_path, dialog_destination};
+use commands::shortcut;
+use disk::SaveRequest;
 use features::{Editor, Feature, SketchCommand};
 use sketch_tools::{Drawing, Effect, SketchTool};
 
@@ -81,8 +84,6 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 app_main!(App);
-
-use disk::SaveRequest;
 
 #[derive(Script, ScriptHook)]
 pub struct App {
@@ -330,168 +331,4 @@ impl AppMain for App {
             SignalToUI::set_ui_signal();
         }
     }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    pub(super) fn wait_for_file(cx: &mut Cx, app: &mut App) {
-        let limit = std::time::Instant::now() + std::time::Duration::from_secs(20);
-        while app.s.file.is_some() {
-            assert!(std::time::Instant::now() < limit);
-            app.finish_file(cx);
-            std::thread::yield_now();
-        }
-    }
-
-    pub(crate) fn widget_tree_without_a_window() -> (Cx, App) {
-        let mut cx = Cx::new(Box::new(|_, _| {}));
-        let app = cx.with_vm(|vm| {
-            let value = App::script_mod(vm);
-            App::script_from_value(vm, value)
-        });
-        (cx, app)
-    }
-
-    #[test]
-    fn back_bottom_and_left_are_available_on_the_standard_view_toolbar() {
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        for (id, name) in [
-            (ids!(view_back), "Back"),
-            (ids!(view_bottom), "Bottom"),
-            (ids!(view_left), "Left"),
-        ] {
-            let button = app.ui.button(&cx, id);
-            assert_eq!(button.text(), name);
-            let actions = cx.capture_actions(|cx| {
-                cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default()));
-            });
-            app.handle_actions(&mut cx, &actions);
-            assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("{name} view"));
-        }
-    }
-
-    #[test]
-    fn a_double_click_edits_an_owned_sketch_and_backspace_removes_only_its_picked_outline() {
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        let a = app.s.doc.add_sketch(Plane::Xz);
-        let outline = solid_engine::Outline::Circle { center: [6., 4.], radius: 3. };
-        app.s.doc.sketch_add(a, outline.clone()).unwrap();
-        let feature = app.s.doc.extrude(a, 10.).unwrap();
-        app.pick_row(&mut cx, a, false, true);
-        assert_eq!(app.s.editor.as_ref().unwrap().drawing.tool, SketchTool::Pick);
-        app.drawing_effect(&mut cx, Effect::Pick([9., 4.], 0.5));
-        assert!(app.sketch_key(&mut cx, KeyCode::Backspace, false));
-        assert!(app.s.doc.profile_of(a).unwrap().outlines.is_empty());
-        assert!(app.sketch_key(&mut cx, KeyCode::Escape, false));
-        assert!(app.s.editor.is_some());
-        app.sketch_command(&mut cx, SketchCommand::Finish);
-        assert!(app.s.editor.is_none());
-        assert!(app.ui.label(&cx, ids!(status)).text().contains("feature needs"));
-        assert_eq!(app.s.doc.parent_of(a), Some(feature));
-        app.undo(&mut cx);
-        assert_eq!(app.s.doc.profile_of(a).unwrap().outlines, [outline]);
-    }
-
-    #[test]
-    fn deep_history_opens_through_the_window_controller_and_worker() {
-        const CHILD: &str = "SOLID_DEEP_WINDOW_CONTROLLER_TEST";
-        let Ok(chain) = std::env::var(CHILD) else {
-            for chain in ["shell", "mixed"] {
-                let status = std::process::Command::new(std::env::current_exe().unwrap())
-                    .args(["--exact", "tests::deep_history_opens_through_the_window_controller_and_worker"])
-                    .env(CHILD, chain).status().unwrap();
-                assert!(status.success(), "{chain} window controller child exited with {status}");
-            }
-            return;
-        };
-        let mut doc = Document::new();
-        doc.add(ShapeKind::Box);
-        let mut json = doc.to_json();
-        let end = json.rfind(']').unwrap();
-        json.truncate(end);
-        for id in 2..=2001 {
-            use std::fmt::Write;
-            let (tag, fields) = match (chain.as_str(), id % 4) {
-                ("mixed", 0) => ("pattern", r#""type":"linear","axis":"x","count":2,"spacing":4"#),
-                ("mixed", 1) => ("pattern", r#""type":"circular","axis":"z","count":3,"angle":360,"center":[0,0,0]"#),
-                ("mixed", 2) => ("mirror", r#""plane":"yz","offset":4,"keep":true"#),
-                _ => ("shell", r#""thickness":1,"open":null"#),
-            };
-            write!(json, r#",{{"id":{id},"name":"{tag} {id}","{tag}":{{"source":{},{fields}}},"suppressed":true,"position":[0.001,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true}}"#, id - 1).unwrap();
-        }
-        json.push_str("]}");
-        let path = std::env::temp_dir().join(format!("solid-deep-controller-{}.solid", std::process::id()));
-        std::fs::write(&path, json).unwrap();
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        app.s.worker = Some(display_worker());
-        app.open_from(&mut cx, path.clone());
-        wait_for_file(&mut cx, &mut app);
-        assert_eq!(app.s.tree_rows().len(), 2002);
-        let limit = std::time::Instant::now() + std::time::Duration::from_secs(20);
-        while !app.s.bodies.contains_key(&2001) {
-            assert!(std::time::Instant::now() < limit, "worker did not return the root");
-            app.take_built(&mut cx);
-            std::thread::sleep(std::time::Duration::from_millis(1));
-        }
-        let mesh = &app.s.bodies[&2001].mesh;
-        let center_x = (mesh.min[0] + mesh.max[0]) * 0.5;
-        assert!((center_x - 1.999).abs() < 0.001, "placed source center is {center_x}");
-        app.save_to(&mut cx, path.clone());
-        wait_for_file(&mut cx, &mut app);
-        assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
-        std::fs::remove_file(path).unwrap();
-    }
-}
-
-#[cfg(test)]
-#[test]
-fn alt_return_closes_the_outline_at_the_free_coordinates() {
-    let (mut cx, mut app) = tests::widget_tree_without_a_window();
-    app.s.new_sketch(Plane::Xy);
-    let s = app.s.selection[0];
-    let points = [[0.,0.], [10.,4.], [0.2,10.]];
-    for p in points {
-        app.s.editor.as_mut().unwrap().drawing.place(p, 0.1, sketch_tools::Placement { point: None, free: true });
-    }
-    app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
-        key_code: KeyCode::ReturnKey, modifiers: KeyModifiers { alt: true, ..Default::default() },
-        is_repeat: false, time: 0.,
-    }));
-    let geometry = app.s.doc.sketch_geometry(s).unwrap();
-    assert!(geometry.constraints.is_empty());
-    assert_eq!(geometry.points.into_iter().map(|(_, p)| p).collect::<Vec<_>>(), points);
-}
-
-#[cfg(test)]
-#[test]
-fn alt_return_in_the_size_field_completes_a_free_rectangle() {
-    let (mut cx, mut app) = tests::widget_tree_without_a_window();
-    app.s.new_sketch(Plane::Xy);
-    let id = app.s.selection[0];
-    let drawing = &mut app.s.editor.as_mut().unwrap().drawing;
-    drawing.choose(SketchTool::Rectangle);
-    drawing.place([0., 0.], 0.1, Default::default());
-    let input = app.ui.text_input(&mut cx, ids!(sketch_size));
-    let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(),
-        TextInputAction::Returned("10x5".into(), KeyModifiers { alt: true, ..Default::default() })));
-    app.size_action(&mut cx, &actions);
-    let geometry = app.s.doc.sketch_geometry(id).unwrap();
-    assert_eq!(geometry.curves.len(), 4);
-    assert_eq!(geometry.constraints, [(1, solid_engine::Constraint::Fix(1))]);
-}
-
-#[cfg(test)]
-#[test]
-fn the_section_strip_follows_both_sets_of_toolbar_rows() {
-    let (cx, app) = tests::widget_tree_without_a_window();
-    let mut rows = Vec::new();
-    let body = app.ui.widget(&cx, ids!(body));
-    body.children(&mut |id, _| {
-        if [id!(feature_bar), id!(operation_bar), id!(sketch_bar), id!(relation_bar), id!(section_bar)].contains(&id) {
-            rows.push(id);
-        }
-    });
-    assert_eq!(rows, [id!(feature_bar), id!(operation_bar), id!(sketch_bar), id!(relation_bar), id!(section_bar)]);
 }
