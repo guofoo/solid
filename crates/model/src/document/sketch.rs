@@ -14,6 +14,10 @@ mod fillet;
 mod loops;
 mod names;
 mod relations;
+mod centre_rectangle;
+mod copies;
+mod trim;
+pub use copies::SketchRowDirection;
 pub use drawing::{DrawRelation, LooseCurve, SketchPoint};
 
 /// Identifies an outline within its sketch. Address outlines by (ItemId, OutlineId).
@@ -157,7 +161,7 @@ impl Sketch {
             self.moving_points(c, &mut moving);
         }
         let radius = match relations {
-            [Constraint::Radius(curve, _)] => Some(*curve),
+            [Constraint::Radius(curve, _) | Constraint::Diameter(curve, _)] => Some(*curve),
             _ => None,
         };
         // Contacts of every linked round must be free to slide on a shared radius edit.
@@ -226,7 +230,7 @@ impl Sketch {
             let relation = if horizontal { Constraint::Horizontal(edge) } else { Constraint::Vertical(edge) };
             if !has(relation) { return None; }
         }
-        self.curve(line)?.ends().map(|(a, _)| a)
+        self.rectangle_center_point(edges).or_else(|| self.curve(line)?.ends().map(|(a, _)| a))
     }
 
     fn moving_points(&self, relation: Constraint, points: &mut BTreeSet<PointId>) {
@@ -238,12 +242,13 @@ impl Sketch {
         };
         match relation {
             Fix(p) => points.extend([p]),
-            Coincident(a, b) | Distance(a, b, _) => points.extend([a, b]),
-            FilletCorner(p, l, _) | PointOn(p, l) | DistanceToLine(p, l, _) => {
+            TranslationX(a,b,_) | TranslationY(a,b,_) | Coincident(a, b) | Distance(a, b, _) => points.extend([a, b]),
+            Midpoint(p,l) | FilletCorner(p, l, _) | PointOn(p, l) | DistanceToLine(p, l, _) => {
                 curve(l);
                 points.insert(p);
             }
-            Horizontal(l) | Vertical(l) | Length(l, _) | Radius(l, _) => curve(l),
+            Symmetric(a,b,l) => { curve(l); points.extend([a,b]); }
+            Horizontal(l) | Vertical(l) | Length(l, _) | Diameter(l,_) | Radius(l, _) => curve(l),
             Parallel(a, b) | Perpendicular(a, b) | Equal(a, b) | Tangent(a, b) => {
                 curve(a);
                 curve(b);
@@ -352,6 +357,11 @@ impl Sketch {
             Length(_, v) => format!("Length {} = {} mm", number(), shown(v)),
             Distance(_, _, v) => format!("Distance {} = {} mm", number(), shown(v)),
             DistanceToLine(p, c, v) => format!("Distance Point {p} to {} = {} mm", curve(c), shown(v)),
+            Midpoint(p,l) => format!("Midpoint: Point {p}, {}", curve(l)),
+            Symmetric(a,b,l) => format!("Symmetric: Points {a} and {b} about {}", curve(l)),
+            TranslationX(a,b,v) => format!("Pattern X: Points {a} and {b}, {} mm", shown(v)),
+            TranslationY(a,b,v) => format!("Pattern Y: Points {a} and {b}, {} mm", shown(v)),
+            Diameter(_,v) => format!("Diameter {} = {} mm", number(), shown(v)),
             Radius(_, v) => format!("Radius {} = {} mm", number(), shown(v)),
             Angle(_, _, v) => format!("Angle {} = {}°", number(), shown(v)),
         })
@@ -525,10 +535,17 @@ impl Document {
         sketch: ItemId,
         constraints: &[Constraint],
     ) -> Result<Vec<ConstraintId>, String> {
-        self.edit_sketch(sketch, Some(SketchEdit::Relations(constraints)), |s, ids| {
+        let (added, changed) = self.edit_sketch(sketch, Some(SketchEdit::Relations(constraints)), |s, ids| {
             constraints.iter().map(|&c| s.add_constraint(c, ids)).collect()
-        })
-        .map(|(ids, _)| ids)
+        })?;
+        if changed {
+            match constraints {
+                [Constraint::Diameter(..)] => self.name_last_edit("Diameter"),
+                [Constraint::Midpoint(..)] => self.name_last_edit("Midpoint"),
+                _ => {}
+            }
+        }
+        Ok(added)
     }
     pub fn sketch_unconstrain(&mut self, sketch: ItemId, id: ConstraintId) -> bool {
         self.edit_sketch(sketch, None, |s, _| {
@@ -544,7 +561,7 @@ impl Document {
         self.edit_sketch(sketch, Some(SketchEdit::Dimension(id)), |s, _| {
             let (_, c) = s.constraints.iter_mut().find(|(k, _)| *k == id).ok_or("Missing dimension.")?;
             match c {
-                Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | Radius(_, v) | Angle(_, _, v) => {
+                Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | Radius(_, v) | Diameter(_,v) | Angle(_, _, v) => {
                     *v = value
                 }
                 _ => return Err(format!("Constraint {id} is not a driving dimension.")),

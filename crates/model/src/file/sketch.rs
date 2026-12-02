@@ -109,6 +109,13 @@ fn write_constraint(out: &mut String, c: Constraint) {
         Tangent(a, b) => write!(out, r#""type": "tangent", "a": {a}, "b": {b}"#),
         Equal(a, b) => write!(out, r#""type": "equal", "a": {a}, "b": {b}"#),
         Length(c, v) => write!(out, r#""type": "length", "curve": {c}, "value": {v:?}"#),
+        Diameter(c,v) => write!(out,r#""type": "diameter", "curve": {c}, "value": {v:?}"#),
+        Midpoint(p,l) => write!(out,r#""type": "midpoint", "point": {p}, "curve": {l}"#),
+        Symmetric(a,b,l) => write!(out,r#""type": "symmetric", "a": {a}, "b": {b}, "curve": {l}"#),
+        TranslationX(a,b,v) | TranslationY(a,b,v) => {
+            let axis = if matches!(c, TranslationX(..)) { "translation_x" } else { "translation_y" };
+            write!(out,r#""type": "{axis}", "a": {a}, "b": {b}, "value": {v:?}"#)
+        }
         Radius(c, v) => write!(out, r#""type": "radius", "curve": {c}, "value": {v:?}"#),
         Distance(a, b, v) => write!(out, r#""type": "distance", "a": {a}, "b": {b}, "value": {v:?}"#),
         DistanceToLine(p, c, v) => {
@@ -159,6 +166,11 @@ fn read_constraint(v: &Value, version: u64) -> Result<Constraint, String> {
         Some("tangent") => Tangent(field("a")?, field("b")?),
         Some("equal") => Equal(field("a")?, field("b")?),
         Some("length") => Length(field("curve")?, value()?),
+        Some("diameter") if version >= super::SKETCH_MORE_SINCE => Diameter(field("curve")?,value()?),
+        Some("midpoint") if version >= super::SKETCH_MORE_SINCE => Midpoint(field("point")?,field("curve")?),
+        Some("symmetric") if version >= super::SKETCH_MORE_SINCE => Symmetric(field("a")?,field("b")?,field("curve")?),
+        Some("translation_x") if version >= super::SKETCH_MORE_SINCE => TranslationX(field("a")?,field("b")?,value()?),
+        Some("translation_y") if version >= super::SKETCH_MORE_SINCE => TranslationY(field("a")?,field("b")?,value()?),
         Some("radius") => Radius(field("curve")?, value()?),
         Some("distance") => Distance(field("a")?, field("b")?, value()?),
         Some("distance_to_line") => DistanceToLine(field("point")?, field("curve")?, value()?),

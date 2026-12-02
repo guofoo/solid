@@ -58,6 +58,18 @@ pub(super) fn verify(
         let met = match c {
             Fix(p, a) => distance(at(p), a) <= MM,
             Coincident(p, q) => distance(at(p), at(q)) <= MM,
+            Midpoint(p,l) => {
+                let (a,v) = line(l);
+                distance(at(p), [a[0]+0.5*v[0],a[1]+0.5*v[1]]) <= MM
+            }
+            Symmetric(p,q,l) => {
+                let a=at(p); let b=at(q); let (_,axis)=line(l);
+                let delta=sub(a,b);
+                to_line([(a[0]+b[0])*0.5,(a[1]+b[1])*0.5],l)<=MM
+                    && ((delta[0]*axis[0]+delta[1]*axis[1])/len(axis)).abs()<=MM
+            }
+            DistanceX(p,q,x) => (at(q)[0]-at(p)[0]-x).abs()<=MM,
+            DistanceY(p,q,y) => (at(q)[1]-at(p)[1]-y).abs()<=MM,
             Horizontal(l) => {
                 let [x, y] = line(l).1;
                 y.abs() <= MM && y.abs().atan2(x.abs()).to_degrees() <= DEGREES

@@ -59,7 +59,7 @@ fn the_v03_line_chain_and_typed_hole_keep_the_bracket_areas_and_cut_volumes_afte
     assert_eq!(s.doc.volume_of(base), Some(16000.));
     s.new_sketch(Plane::Xz);
     let hole = s.selection[0];
-    assert_eq!(draw(&mut s, SketchTool::Circle, &[[10., 10.]], Some("4")), "Added closed outline");
+    assert_eq!(draw(&mut s, SketchTool::Circle, &[[10., 10.]], Some("8")), "Added closed outline");
     assert_eq!(s.measure(s.doc.item(hole).unwrap()), "1 closed outline, area 50.265 mm2");
     s.finish_sketch();
     s.selection = vec![base, hole];
@@ -93,7 +93,7 @@ fn the_v05_rectangle_and_circle_keep_their_freedom_areas_and_extruded_volumes() 
     s.select_sketch(Some(Pick::Point(1)), false);
     assert!(s.constrain_picked(Command::Fix).contains("already fixed"));
     assert_eq!(dof(&s), 0);
-    draw(&mut s, SketchTool::Circle, &[[15., 15.]], Some("5"));
+    draw(&mut s, SketchTool::Circle, &[[15., 15.]], Some("10"));
     assert_eq!(dof(&s), 3);
     for (picks, left) in [
         (vec![Pick::Curve(5)], 2),

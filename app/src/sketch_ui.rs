@@ -52,6 +52,8 @@ impl App {
         let Some(e) = &self.s.editor else { return };
         let arc = e.drawing.arc_armed();
         for (path, tool) in [
+            (ids!(sketch_trim), SketchTool::Trim),
+            (ids!(sketch_centre_rect), SketchTool::CentreRectangle),
             (ids!(sketch_line), SketchTool::Line), (ids!(sketch_rectangle), SketchTool::Rectangle),
             (ids!(sketch_circle), SketchTool::Circle), (ids!(sketch_centreline), SketchTool::Centreline),
             (ids!(sketch_slot), SketchTool::Slot), (ids!(sketch_path), SketchTool::Path), (ids!(sketch_pick), SketchTool::Pick),
@@ -135,6 +137,7 @@ impl App {
             SketchCommand::Constrain(cmd) => self.s.constrain_picked(cmd),
             SketchCommand::Edit => self.s.edit_sketch(),
             SketchCommand::Finish => self.s.finish_sketch(),
+            SketchCommand::Copy(tool) => self.s.copy_sketch_picks(tool,&self.ui.text_input(cx, ids!(sketch_size)).text()),
             SketchCommand::Fillet => self.s.sketch_fillet(&self.ui.text_input(cx, ids!(sketch_size)).text()),
             SketchCommand::Arc => {
                 let Some(e) = &mut self.s.editor else { return };
@@ -157,8 +160,8 @@ impl App {
             SketchCommand::Sections(command) => self.s.start_sections(command),
             SketchCommand::Feature(feature) => self.s.make_feature(feature),
         };
-        if matches!(command, SketchCommand::Constrain(_) | SketchCommand::Fillet) && self.s.doc.revision() == revision {
-            if matches!(command, SketchCommand::Fillet) {
+        if matches!(command, SketchCommand::Constrain(_) | SketchCommand::Fillet | SketchCommand::Copy(_)) && self.s.doc.revision() == revision {
+            if matches!(command, SketchCommand::Fillet | SketchCommand::Copy(_)) {
                 self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
                 self.refresh_sketches(cx);
                 self.sync_sketch_tools(cx);
@@ -280,6 +283,17 @@ impl App {
             effect @ (Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..)) => {
                 e.drawing.commit(&mut self.s.doc, e.id, effect)
             }
+            Effect::Trim(at, reach) => {
+                let geometry = self.s.doc.sketch_geometry(e.id).unwrap();
+                let sketch = features::sketch(&self.s.doc, e.id).unwrap();
+                let nearest = geometry.curves.iter().filter(|(id,_)| !sketch.is_construction(*id))
+                    .filter_map(|&(id,c)| Some((id,dimensions::curve_distance(&geometry,c,at)?)))
+                    .filter(|&(_,d)|d <= reach).min_by(|a,b|a.1.total_cmp(&b.1));
+                match nearest {
+                    Some((curve,_)) => self.s.doc.sketch_trim(e.id,curve,at).unwrap_or_else(|reason|reason),
+                    None => "Click a drawing curve to trim".into(),
+                }
+            }
             Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
             Effect::Delete => self.s.delete_sketch_picks(),
             Effect::Preview => {
@@ -363,7 +377,7 @@ pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<
             Outline::Circle { center, radius } => vec![
                 ("Centre u", show_number(center[0])),
                 ("Centre v", show_number(center[1])),
-                ("Radius", show_number(*radius)),
+                ("Diameter", show_number(*radius * 2.)),
             ],
             Outline::Path { .. } => vec![("Corners", sketch_tools::path_text(o))],
         };

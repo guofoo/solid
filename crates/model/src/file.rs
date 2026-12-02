@@ -128,7 +128,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = OUTLINES_SINCE;
+const VERSION: u64 = SKETCH_MORE_SINCE;
+const SKETCH_MORE_SINCE: u64 = 20;
 const OUTLINES_SINCE: u64 = 17;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
 const JSON_DEPTH: u32 = 12;
@@ -151,7 +152,12 @@ impl Document {
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
-        let version = if open_section || self.items().iter().filter_map(Item::sketch).any(|s| s.needs_drawing_flags()) { OUTLINES_SINCE }
+        let more = self.items().iter().filter_map(Item::sketch).any(|s| s.constraints.iter().any(|(_, c)| {
+            use solid_engine::Constraint::*;
+            matches!(c, Diameter(..) | Midpoint(..) | Symmetric(..) | TranslationX(..) | TranslationY(..))
+        }));
+        let version = if more { SKETCH_MORE_SINCE }
+            else if open_section || self.items().iter().filter_map(Item::sketch).any(|s| s.needs_drawing_flags()) { OUTLINES_SINCE }
             else if self.items().iter().any(|i|matches!(&i.kind, Kind::Sketch(s) if s.attachment.is_some())) { sketch::SUPPORT_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })) { 15 }
             else if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
@@ -425,7 +431,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
         return Err("This is not a Solid document.".to_string());
     }
     let version = match root.get("version").and_then(Value::as_u64) {
-        Some(version) if version > VERSION => return Err(format!("This document was saved by a newer version of Solid (file version {version}; this version of Solid reads up to version {VERSION}). Update Solid to open it.")),
+        Some(version) if version > OUTLINES_SINCE && version != VERSION => return Err(format!("This document was saved by a newer version of Solid (file version {version}; this version of Solid reads up to version {VERSION}). Update Solid to open it.")),
         Some(version) if version >= 1 => version,
         _ => return Err(damaged("it does not say which file version it is")),
     };

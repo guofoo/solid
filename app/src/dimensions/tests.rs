@@ -152,7 +152,7 @@ fn each_dimension_starts_at_the_existing_measurement_and_selects_its_value() {
         (vec![C(1)], Constraint::Length(1, 60.)),
         (vec![P(2), P(3)], Constraint::Distance(2, 3, 40.)),
         (vec![C(1), P(5)], Constraint::DistanceToLine(5, 1, 15.)),
-        (vec![C(5)], Constraint::Radius(5, 5.)),
+        (vec![C(5)], Constraint::Diameter(5, 10.)),
         (vec![C(2), C(1)], Constraint::Angle(2, 1, 90.)),
     ] {
         let (mut s, id) = rectangle();
@@ -228,11 +228,11 @@ fn the_panel_names_picks_lists_relations_and_shows_only_their_editable_fields() 
         )
         .unwrap();
     s.select_sketch(Some(C(5)), false);
-    assert_eq!(s.sketch_panel(id).picked, "Circle 1, radius 5 mm");
+    assert_eq!(s.sketch_panel(id).picked, "Circle 1, diameter 10 mm");
     press(&mut s, Command::Dimension, &[C(5)]);
     let panel = s.sketch_panel(id);
-    assert_eq!(panel.rows.last().unwrap().1, "Radius 1 = 5 mm");
-    assert_eq!(panel.fields, [("Value", "5".into())]);
+    assert_eq!(panel.rows.last().unwrap().1, "Diameter 1 = 10 mm");
+    assert_eq!(panel.fields, [("Value", "10".into())]);
 }
 
 #[test]

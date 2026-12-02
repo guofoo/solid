@@ -27,6 +27,11 @@ pub enum Constraint {
     Radius(CurveId, f64),
     /// Interior angle at a shared vertex, otherwise directed CCW, in degrees.
     Angle(CurveId, CurveId, f64),
+    Diameter(CurveId, f64),
+    Midpoint(PointId, CurveId),
+    Symmetric(PointId, PointId, CurveId),
+    TranslationX(PointId, PointId, f64),
+    TranslationY(PointId, PointId, f64),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -234,6 +239,17 @@ impl Adapter {
             Distance(a, b, 0.) => K::Coincident(self.point(a)?, self.point(b)?),
             Distance(a, b, v) => K::Distance(self.point(a)?, self.point(b)?, distance(v)?),
             DistanceToLine(p, l, v) => K::PointLineDistance(self.point(p)?, self.line(l)?, distance(v)?),
+            Midpoint(p, l) => K::Midpoint(self.point(p)?, self.line(l)?),
+            Symmetric(p, q, l) => K::Symmetric(self.point(p)?, self.point(q)?, self.line(l)?),
+            TranslationX(a,b,v) | TranslationY(a,b,v) => {
+                if !v.is_finite() { return Err("Pattern displacement must be finite.".into()); }
+                let (a,b) = (self.point(a)?,self.point(b)?);
+                if matches!(c, TranslationX(..)) { K::DistanceX(a,b,v) } else { K::DistanceY(a,b,v) }
+            }
+            Diameter(id, v) => {
+                let Handle::Round(circle, None) = self.curve(id)? else { return Err("Diameter needs a circle.".into()) };
+                K::Radius(circle, positive(v * 0.5, "Diameter")?)
+            }
             Radius(c, v) => K::Radius(self.round(c)?, positive(v, "Radius")?),
             Angle(a, b, v) => {
                 if !v.is_finite() {
@@ -429,9 +445,9 @@ impl SketchGeometry {
     }
 
     fn equal_radius_driver(&self, index: usize) -> Option<ConstraintId> {
-        let Constraint::Radius(seed, _) = self.constraints[index].1 else { return None };
+        let (Constraint::Radius(seed, _) | Constraint::Diameter(seed, _)) = self.constraints[index].1 else { return None };
         let prior = &self.constraints[..index];
-        if !prior.iter().any(|(_, c)| matches!(c, Constraint::Radius(id, _) if *id != seed)) { return None; }
+        if !prior.iter().any(|(_, c)| matches!(c, Constraint::Radius(id, _) | Constraint::Diameter(id, _) if *id != seed)) { return None; }
         let mut group = HashSet::from([seed]);
         loop {
             let count = group.len();
@@ -443,7 +459,7 @@ impl SketchGeometry {
             if group.len() == count { break; }
         }
         prior.iter().find_map(|&(id, c)| match c {
-            Constraint::Radius(curve, _) if curve != seed && group.contains(&curve) => Some(id),
+            Constraint::Radius(curve, _) | Constraint::Diameter(curve, _) if curve != seed && group.contains(&curve) => Some(id),
             _ => None,
         })
     }
@@ -469,7 +485,7 @@ impl SketchGeometry {
             }
         }
         use Constraint::*;
-        let dimension = |c: &Constraint| matches!(c, Length(..) | Distance(..) | DistanceToLine(..) | Radius(..) | Angle(..));
+        let dimension = |c: &Constraint| matches!(c, Length(..) | Distance(..) | DistanceToLine(..) | Radius(..) | Diameter(..) | Angle(..));
         let dimensions: Vec<_> = found.iter().filter(|(_, c)| dimension(c)).map(|(id, _)| *id).collect();
         if dimensions.is_empty() {
             found.into_iter().map(|(id, _)| id).collect()
@@ -628,12 +644,12 @@ fn redundant_ids(
         if let Some(first) = dimensions_from {
             use Constraint::*;
             if u64::from(id) < first
-                || !matches!(c, Length(..) | Distance(..) | DistanceToLine(..) | Radius(..) | Angle(..))
+                || !matches!(c, Length(..) | Distance(..) | DistanceToLine(..) | Radius(..) | Diameter(..) | Angle(..))
             {
                 continue;
             }
         }
-        if matches!(system.constraints[index], cad::Constraint::Fix(..) | cad::Constraint::Coincident(..)) {
+        if matches!(system.constraints[index], cad::Constraint::Fix(..) | cad::Constraint::Coincident(..) | cad::Constraint::Midpoint(..) | cad::Constraint::Symmetric(..)) {
             let mut prefix = system.clone();
             prefix.constraints.truncate(index + 1);
             let with = prefix.solve(options).dof;
@@ -646,7 +662,7 @@ fn redundant_ids(
         // constraint, demand evidence that removing it makes the new row independent:
         // losing our proof of redundancy alone doesn't implicate that constraint.
         if !matches!(purpose, Purpose::ExplainRepeat(_))
-            && matches!(c, Constraint::Distance(..) | Constraint::Length(..) | Constraint::Angle(..) | Constraint::Radius(..) | Constraint::DistanceToLine(..))
+            && matches!(c, Constraint::Distance(..) | Constraint::Length(..) | Constraint::Angle(..) | Constraint::Radius(..) | Constraint::Diameter(..) | Constraint::DistanceToLine(..))
             && !dimension_implied(system, index, options) {
             continue;
         }

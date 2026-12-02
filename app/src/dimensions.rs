@@ -30,7 +30,7 @@ fn dot(a: P2, b: P2) -> f64 {
     a[0] * b[0] + a[1] * b[1]
 }
 
-fn curve_distance(g: &SketchGeometry, curve: Curve, p: P2) -> Option<f64> {
+pub(super) fn curve_distance(g: &SketchGeometry, curve: Curve, p: P2) -> Option<f64> {
     let at = |id| lookup(&g.points, id);
     Some(match curve {
         Curve::Line { a, b } => solid_viewport::math::dist_point_segment_2d(p, at(a)?, at(b)?),
@@ -165,6 +165,7 @@ pub enum Command {
     Coincident,
     Fix,
     Dimension,
+    Midpoint,
 }
 fn point(g: &SketchGeometry, id: u32) -> P2 {
     lookup(&g.points, id).expect("curve references a sketch point")
@@ -188,7 +189,7 @@ fn foot(p: P2, [a, b]: [P2; 2]) -> P2 {
 pub fn value(c: Constraint) -> Option<f64> {
     use Constraint::*;
     match c {
-        Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | Radius(_, v) | Angle(_, _, v) => Some(v),
+        Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | Diameter(_,v) | Radius(_, v) | Angle(_, _, v) => Some(v),
         _ => None,
     }
 }
@@ -204,6 +205,7 @@ impl Command {
             Self::Equal => "Equal needs two lines or two round curves",
             Self::Tangent => "Tangent needs a line and a round curve, or two round curves",
             Self::Coincident => "Coincident needs two points or a point and a curve",
+            Self::Midpoint => "Midpoint needs a point and a line",
             Self::Dimension => {
                 "Dimension needs one line, two points, a point and a line, a circle or arc, or two lines"
             }
@@ -244,6 +246,7 @@ impl Command {
                 .collect();
         }
         let c = match (self, picks) {
+            (Self::Midpoint, [P(p), C(l)] | [C(l), P(p)]) if line(*l) => Constraint::Midpoint(*p,*l),
             (Self::Parallel, [C(a), C(b)]) if line(*a) && line(*b) => Constraint::Parallel(*a, *b),
             (Self::Perpendicular, [C(a), C(b)]) if line(*a) && line(*b) => Constraint::Perpendicular(*a, *b),
             (Self::Tangent, [C(a), C(b)]) if round(*a) || round(*b) => Constraint::Tangent(*a, *b),
@@ -254,6 +257,7 @@ impl Command {
                 let [a, b] = g.dimension_ends(*c).unwrap().map(|p| point(g, p));
                 Constraint::Length(*c, length(sub(b, a)))
             }
+            (Self::Dimension, [C(c)]) if matches!(curve(*c), Some(Curve::Circle{..})) => Constraint::Diameter(*c, 2.*radius(g,curve(*c).unwrap()).unwrap()),
             (Self::Dimension, [C(c)]) if round(*c) => Constraint::Radius(*c, radius(g, curve(*c).unwrap()).unwrap()),
             (Self::Dimension, [P(a), P(b)]) => Constraint::Distance(*a, *b, length(sub(point(g, *a), point(g, *b)))),
             (Self::Dimension, [P(p), C(c)] | [C(c), P(p)]) if line(*c) => {
@@ -415,7 +419,8 @@ impl State {
                 Pick::Curve(k) => {
                     let c = lookup(&g.curves, k)?;
                     let measure = if let Some(r) = radius(&g, c) {
-                        format!("radius {} mm", show_number(r))
+                        if matches!(c,Curve::Circle {..}) { format!("diameter {} mm",show_number(2.*r)) }
+                        else { format!("radius {} mm", show_number(r)) }
                     } else {
                         let [a, b] = g.dimension_ends(k)?;
                         let overall = if Some((a, b)) == c.ends() { "" } else { " overall" };
