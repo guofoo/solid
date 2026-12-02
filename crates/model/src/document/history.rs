@@ -254,6 +254,7 @@ impl Document {
                 .find(|i| i.id == parent)?
                 .input_ids_mut()
                 .find(|id| **id == body)? = wrapper;
+            staged.reindex();
         }
         for follower in self.sketches_on_stock_slot(body) {
             staged.check_sketch_support(follower, wrapper).ok()?;
@@ -286,7 +287,7 @@ impl Document {
         self.next_id = staged.next_id;
         self.next_outline_id = staged.next_outline_id;
         self.sketch_ids = staged.sketch_ids;
-        self.changed();
+        self.structure_changed();
         Some(wrapper)
     }
 }

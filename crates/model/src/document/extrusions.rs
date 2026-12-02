@@ -162,7 +162,7 @@ impl Document {
         self.record();
         self.items = edit.document.items;
         self.next_id = edit.document.next_id;
-        self.changed();
+        self.structure_changed();
         Ok(edit.result)
     }
 }

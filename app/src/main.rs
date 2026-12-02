@@ -903,6 +903,10 @@ pub struct App {
     #[rust]
     displayed_revision: u64,
     #[rust]
+    build_view: (Option<ItemId>, Vec<ItemId>),
+    #[rust]
+    sketch_selection: Vec<ItemId>,
+    #[rust]
     edit_status: Option<EditStatus>,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
@@ -1225,17 +1229,26 @@ impl App {
         self.ui.widget(cx, ids!(hint)).set_visible(cx, !self.s.measuring());
     }
 
-    /// Called after every change of the document, the selection or the tool.
+    /// Refresh after an edit, a selection change or a change of tool.
     fn document_changed(&mut self, cx: &mut Cx) {
+        self.refresh_document(cx, false);
+    }
+
+    fn refresh_document(&mut self, cx: &mut Cx, recovered_inputs: bool) {
         if let Some(previous) = self.s.take_stale_measurement() {
             if self.ui.label(cx, ids!(status)).text() == previous.status() {
                 self.status(cx, &self.s.measurement.status());
             }
         }
+        let edited = self.displayed_revision != self.s.doc.revision();
         self.displayed_revision = self.s.doc.revision();
         let s = &mut self.s;
         s.added.retain(|id| s.doc.parent_of(*id).is_none() && s.doc.item(*id).is_some_and(|i| i.visible));
         s.retain_visible_selection();
+        let build_view = (s.rollback, s.repair_inputs());
+        let view_changed = self.build_view != build_view;
+        self.build_view = build_view;
+        let plan = edited || view_changed || recovered_inputs;
         let notice = s.rollback_notice();
         let banner = self.ui.label(cx, ids!(rollback_status));
         if let Some(anchor) = s.rollback.and_then(|id| s.doc.item(id)) {
@@ -1253,7 +1266,7 @@ impl App {
             }
         }
         s.sync_build_drag();
-        if let Some(mut job) = s.next_job() {
+        if let Some(mut job) = plan.then(|| s.next_job()).flatten() {
             // Successful modifier validation already supplied the new root's mesh.
             job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current && (b.mesh.named_root == Some(*id) || s.root_builds.finalized.contains(id))));
             if let Some(worker) = &s.worker {
@@ -1261,7 +1274,8 @@ impl App {
                 worker.submit_with_previous(job, |id| s.bodies.get(&id).map(|body| body.mesh.as_ref()));
             }
         }
-        if let Some(mut job) = s.nested_job() {
+        let nested = if plan { s.nested_job() } else { s.selected_nested_job() };
+        if let Some(mut job) = nested {
             job.bodies.retain(|(id, _)| !s.nested_builds.finalized.contains(id));
             if !job.bodies.is_empty() || s.nested_worker.is_some() {
                 let dragging = !s.accepts_commands();
@@ -1271,7 +1285,7 @@ impl App {
                 worker.submit(job);
             }
         }
-        s.request_failed_previews();
+        if plan { s.request_failed_previews(); }
         if s.pending_modifier.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_modifier = None;
         }
@@ -1287,19 +1301,37 @@ impl App {
         if s.pending_extrusion.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_extrusion = None;
         }
-        self.show_scene(cx);
-        self.refresh_sketches(cx);
-        self.refresh_panels(cx);
+        let sketch_selection: Vec<_> = s.selection.iter().filter_map(|&id| s.doc.item(id))
+            .filter(|item| features::sketch(&s.doc, item.id).is_some()
+                || s.doc.inputs_of(item.id).iter().any(|input| features::sketch(&s.doc, input.id).is_some()))
+            .map(|item| item.id).collect();
+        let sketch_changed = self.sketch_selection != sketch_selection;
+        self.sketch_selection = sketch_selection;
+        if plan { self.show_scene(cx); } else { self.refresh_scene_selection(cx); }
+        let editor_changed = self.s.editor.is_some() || self.sketch_frame.is_some();
+        if plan || sketch_changed || editor_changed { self.refresh_sketches(cx); }
+        if plan {
+            self.refresh_panels(cx);
+        } else {
+            self.refresh_selection_panels(cx);
+            if editor_changed { self.refresh_title(cx); }
+        }
     }
 
     /// Only visible roots with a preview can be drawn or picked.
     fn show_scene(&mut self, cx: &mut Cx) {
+        if let Some(scene) = self.s.scene_to_publish() {
+            self.ui.solid_viewport(cx, ids!(viewport)).set_scene(cx, scene);
+        }
+        self.refresh_scene_selection(cx);
+    }
+
+    fn refresh_scene_selection(&mut self, cx: &mut Cx) {
         if self.s.editor.is_some() {
             self.s.section.picking_face = false;
         }
         let s = &self.s;
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
-        if let Some(scene) = s.scene_to_publish() { viewport.set_scene(cx, scene); }
         self.sync_view_settings(cx);
         let (selected, marked) = s.view_selection();
         viewport.set_selection(cx, &selected);
@@ -1312,7 +1344,7 @@ impl App {
         viewport.set_part_picking(cx, s.part_picking() && !s.waiting_for_repair_input());
         viewport.set_surface_picking(cx, s.measuring());
         viewport.set_picked_parts(cx, s.picks.iter().map(|p| (p.body, p.part)).collect());
-        if s.editor.is_none() && s.doc.items().iter().any(|i| i.reference_plane().is_some()) {
+        if s.editor.is_none() && s.doc.has_planes() {
             self.refresh_measure_overlay(cx);
         }
     }
@@ -1549,7 +1581,7 @@ impl App {
         if let Some(summary) = self.s.build_failure_status(build_errors) { failures.insert(0, summary); }
         if changed && (restored_support || self.s.repair_view != self.s.selected_repair() ||
             (!failures.is_empty() && self.s.doc.items().len() > combine::EAGER_DEPTH)) {
-            self.document_changed(cx);
+            self.refresh_document(cx, restored_support || (!failures.is_empty() && self.s.doc.items().len() > combine::EAGER_DEPTH));
         }
         if changed {
             if let Some(prior) = prior_measure.filter(|_| scene_changed) {
@@ -1611,16 +1643,20 @@ impl App {
     }
 
     fn refresh_panels(&mut self, cx: &mut Cx) {
+        self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
+        self.refresh_selection_panels(cx);
+        self.refresh_title(cx);
+    }
+
+    fn refresh_selection_panels(&mut self, cx: &mut Cx) {
         let s = &self.s;
+        self.ui.object_list(cx, ids!(object_list)).set_selection(cx, &s.selection);
         let sketching = s.editor.is_some();
         self.ui.view(cx, ids!(feature_bar)).set_visible(cx, !sketching);
         self.ui.view(cx, ids!(operation_bar)).set_visible(cx, !sketching);
         self.ui.check_box(cx, ids!(sketch_marks)).set_active(cx, self.s.show_marks, Animate::No);
         self.ui.view(cx, ids!(sketch_bar)).set_visible(cx, sketching);
         self.ui.view(cx, ids!(relation_bar)).set_visible(cx, sketching);
-        // The object list.
-        self.ui.object_list(cx, ids!(object_list)).set_rows(cx, s.tree_rows());
-
         // The properties of a single selected item.
         let single = if s.selection.len() == 1 && s.pending_feature_name().is_none() {
             s.doc.item(s.selection[0]).cloned()
@@ -1750,8 +1786,6 @@ impl App {
         }
         self.finish_hole_notice(cx);
         self.refresh_measure(cx);
-
-        self.refresh_title(cx);
         self.ui.redraw(cx);
     }
 

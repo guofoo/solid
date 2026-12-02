@@ -543,12 +543,7 @@ impl State {
         let hole_sources: std::collections::HashSet<_> = self.doc.items().iter().filter_map(|i| match i.kind {
             Kind::Hole { source, .. } => Some(source), _ => self.repeat_baseline(i),
         }).collect();
-        let selected_source = match self.selection.as_slice() {
-            [id] => self.doc.item(*id).and_then(|i| match i.kind {
-                Kind::Hole { source, .. } => Some(source), _ => self.repeat_baseline(i),
-            }),
-            _ => None,
-        };
+        let selected_source = self.selected_nested_source();
         let failed_inputs: std::collections::HashSet<_> = self.failures.keys()
             .flat_map(|id| self.evaluated_inputs(*id)).map(|i| i.id).collect();
         let rolled = self.rolled_rows();
@@ -562,18 +557,56 @@ impl State {
             // Input faces supply Hole coordinates even when the input is a primitive.
             .filter(|i| self.doc.sketch_has_support(i.id) || i.reference_plane().is_some() || self.doc.parent_of(i.id).is_some()
                 && (i.shape().is_none() || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || hole_sources.contains(&i.id) || selected_source == Some(i.id)))
-            .filter_map(|i| {
-                // A hidden measurement needs no new topology names. A named
-                // Hole also uses its input mesh to edit X, Y and Centre.
-                let need_names = self.doc.parent_of(i.id).and_then(|id| self.doc.item(id))
-                    .is_some_and(|p| matches!(p.kind, Kind::Hole { .. }) && !p.pick_names.is_empty());
-                if i.reference_plane().is_some() || self.doc.sketch_has_support(i.id) {
-                    return Some((i.id, self.doc.drawing_plane_in_history(i.id, &omitted)?));
-                }
-                let solid = if need_names { self.doc.tagged_solid_of(i.id) } else { self.doc.solid_of(i.id) };
-                Some((i.id, solid?))
-            })
+            .filter_map(|item| self.nested_recipe(item, &omitted).map(|recipe| (item.id, recipe)))
             .collect();
+        self.prepare_nested(bodies)
+    }
+
+    fn selected_nested_source(&self) -> Option<ItemId> {
+        match self.selection.as_slice() {
+            [id] => self.doc.item(*id).and_then(|i| match i.kind {
+                Kind::Hole { source, .. } => Some(source), _ => self.repeat_baseline(i),
+            }),
+            _ => None,
+        }
+    }
+
+    // An inspected input can need a new measurement even though the document is unchanged.
+    // Keep previous work in this revision. A different selection alone does not expire it.
+    pub(super) fn selected_nested_job(&mut self) -> Option<Job> {
+        let selected_source = self.selected_nested_source();
+        let rolled = self.rolled_rows();
+        let ids: Vec<_> = self.selection.iter().copied().chain(selected_source)
+            .filter(|id| !self.nested_builds.requested(*id) && !rolled.contains(id) && self.history.row(*id).is_none())
+            .filter(|id| self.doc.sketch_has_support(*id) || self.doc.parent_of(*id).is_some()
+                && self.doc.item(*id).is_some_and(Item::is_body))
+            .collect();
+        if ids.is_empty() { return None; }
+        let omitted = self.history.omitted_items();
+        let mut bodies = self.nested_builds.submitted.clone().unwrap_or_default();
+        let mut added = std::collections::HashSet::new();
+        for id in ids.into_iter().filter(|id| added.insert(*id)) {
+            if let Some(recipe) = self.doc.item(id).and_then(|item| self.nested_recipe(item, &omitted)) {
+                bodies.push((id, recipe));
+            }
+        }
+        self.prepare_nested(bodies)
+    }
+
+    fn nested_recipe(&self, item: &Item, omitted: &std::collections::HashSet<ItemId>) -> Option<Solid> {
+        // A named Hole uses its input mesh to edit X, Y and Centre.
+        let need_names = self.doc.parent_of(item.id).and_then(|id| self.doc.item(id))
+            .is_some_and(|parent| matches!(parent.kind, Kind::Hole { .. }) && !parent.pick_names.is_empty());
+        if item.reference_plane().is_some() || self.doc.sketch_has_support(item.id) {
+            self.doc.drawing_plane_in_history(item.id, omitted)
+        } else if need_names {
+            self.doc.tagged_solid_of(item.id)
+        } else {
+            self.doc.solid_of(item.id)
+        }
+    }
+
+    fn prepare_nested(&mut self, bodies: Vec<(ItemId, Solid)>) -> Option<Job> {
         self.nested_builds.prepare(bodies, |id| {
             // Recovery has already published this row, including its measurements or reason.
             if self.history.row(id).is_some() { return; }
@@ -626,11 +659,13 @@ pub(super) struct BuildList {
     pub(super) pending: std::collections::HashSet<ItemId>,
     pub(super) revision: u64,
     pub(super) submitted: Option<Vec<(ItemId, Solid)>>,
+    pub(super) requested: std::collections::HashSet<ItemId>,
 }
 
 impl BuildList {
     pub(super) fn clear(&mut self) {
         self.submitted = None;
+        self.requested.clear();
         self.retrying.clear();
         self.pending.clear();
         self.finalized.clear();
@@ -647,17 +682,21 @@ impl BuildList {
         self.finalized.insert(id);
     }
 
+    fn requested(&self, id: ItemId) -> bool { self.requested.contains(&id) }
+
     fn prepare(&mut self, bodies: Vec<(ItemId, Solid)>, mut invalidate: impl FnMut(ItemId)) -> Option<Job> {
         if self.submitted.as_ref() == Some(&bodies) {
             return None;
         }
+        let recipes: std::collections::HashMap<_, _> = bodies.iter().map(|(id, recipe)| (*id, recipe)).collect();
         for old in self.submitted.iter().flatten() {
-            if !bodies.contains(old) {
+            if recipes.get(&old.0).is_none_or(|recipe| **recipe != old.1) {
                 self.finalized.remove(&old.0);
                 invalidate(old.0);
             }
         }
         self.revision += 1;
+        self.requested = recipes.into_keys().collect();
         self.submitted = Some(bodies.clone());
         Some(Job {
             revision: self.revision,
@@ -1106,4 +1145,67 @@ fn the_waiting_count_matches_tree_rows_and_excludes_failures_in_untouched_parts(
     assert_eq!(summary(&s, &[fillet]), "Hole 1 failed. 1 feature waits for it");
     assert_eq!(summary(&s, &[other,fillet]), "Hole 1 failed. 1 other feature failed. 1 feature waits for failed inputs");
     assert_eq!(summary(&s, &[other]), "Missing face");
+}
+
+#[cfg(test)]
+#[test]
+#[ignore = "controller timing on a release build"]
+fn time_row_selection_and_one_box_edit() {
+    use std::time::Instant;
+    for n in [1000, 2000, 4000] {
+        let rows = (1..=n).map(|id| format!(
+            r#"{{"id":{id},"name":"Box {id}","shape":{{"type":"box","width":1,"height":1,"depth":1}},"position":[0,0,0],"rotation":[0,0,0],"color":[0,0,0],"visible":true}}"#
+        )).collect::<Vec<_>>().join(",");
+        let data = format!(r#"{{"format":"solid-document","version":10,"units":"mm","items":[{rows}]}}"#);
+        let (mut cx, mut app) = super::tests::widget_tree_without_a_window();
+        app.s.doc = Document::from_json(&data).unwrap();
+        app.s.selection = vec![1];
+        app.document_changed(&mut cx);
+        let mut samples = Vec::new();
+        for i in 0..21 {
+            let start = Instant::now();
+            app.pick_row(&mut cx, if i % 2 == 0 { n } else { 1 }, false, false);
+            samples.push(start.elapsed());
+        }
+        samples.sort_unstable();
+        println!("{n} boxes, select median {:?}", samples[10]);
+        if n == 4000 {
+            let mut samples = Vec::new();
+            for i in 0..21 {
+                let start = Instant::now();
+                app.s.doc.set_shape(n, solid_model::Shape::Box { width: 2. + (i % 2) as f64, height: 1., depth: 1. });
+                app.document_changed(&mut cx);
+                samples.push(start.elapsed());
+            }
+            samples.sort_unstable();
+            println!("{n} boxes, one width edit median {:?}", samples[10]);
+        }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn inspecting_nested_rows_adds_missing_measurements_without_replanning_the_displayed_parts() {
+    let (mut cx, mut app) = super::tests::widget_tree_without_a_window();
+    let a = app.s.doc.add(solid_model::ShapeKind::Box);
+    let b = app.s.doc.add(solid_model::ShapeKind::Box);
+    let union = app.s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+    let other = app.s.doc.add(solid_model::ShapeKind::Box);
+    app.document_changed(&mut cx);
+    let root_revision = app.s.root_builds.revision;
+    assert!(!app.s.nested_builds.requested(a));
+
+    app.pick_row(&mut cx, a, false, false);
+    assert!(app.s.nested_builds.requested(a));
+    let nested_revision = app.s.nested_builds.revision;
+    for id in [other, union, a] {
+        app.pick_row(&mut cx, id, false, false);
+        assert_eq!(app.s.root_builds.revision, root_revision);
+        assert_eq!(app.s.nested_builds.revision, nested_revision);
+    }
+
+    app.s.doc.set_shape(a, solid_model::Shape::Box { width: 50., height: 20., depth: 30. });
+    app.document_changed(&mut cx);
+    assert!(app.s.root_builds.revision > root_revision);
+    assert!(app.s.nested_builds.revision > nested_revision);
 }
