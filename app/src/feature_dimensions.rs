@@ -17,7 +17,7 @@ struct Dimension {
     owner: ItemId,
     driver: Driver,
     caption: &'static str,
-    number: f64,
+    value: String,
     label: SceneLabel,
 }
 
@@ -31,9 +31,9 @@ pub(super) struct Inspector {
 impl Inspector {
     fn new(s: &State, feature: ItemId) -> Self {
         let mut dimensions = Vec::new();
-        let mut push = |owner, driver, caption, number, text, at| {
+        let mut push = |owner, driver, caption, value, text, at| {
             let id = FIRST_LABEL + dimensions.len() as u64;
-            dimensions.push(Dimension { owner, driver, caption, number, label: SceneLabel {
+            dimensions.push(Dimension { owner, driver, caption, value, label: SceneLabel {
                 id, at, text, look: LabelLook::Dimension, clear_of: None,
             }});
         };
@@ -42,39 +42,25 @@ impl Inspector {
             s.doc.inputs_of(feature).into_iter().skip(1).collect()
         } else { vec![item] };
         let root = combine::root_of(&s.doc, feature).unwrap();
+        let body = s.displayed_items().into_iter().find(|item| item.id == root.id ||
+            (s.rollback_body() == Some(item.id) && combine::root_of(&s.doc,item.id).is_some_and(|r| r.id == root.id)));
         for item in tools {
-            let parameter = match &item.kind {
-                Kind::Extrude {height,..} if features::cut_tool(&s.doc,item.id) => Some(("Depth",height.abs())),
-                Kind::Extrude {height,..} => Some(("Height",*height)),
-                Kind::Fillet {radius,..} => Some(("Radius",*radius)),
-                Kind::Hole {diameter,..} => Some(("Diameter",*diameter)),
-                Kind::Chamfer {size,..} => Some(("Size",*size)),
-                Kind::Shell {thickness,..} => Some(("Thickness",*thickness)),
-                _ => None,
-            };
-            if let Some((caption, number)) = parameter {
-                let body = s.displayed_items().into_iter().find(|i|
-                    i.id==root.id || (s.rollback_body()==Some(i.id) && combine::root_of(&s.doc,i.id).is_some_and(|r| r.id==root.id)));
-                let at = body.and_then(|body| {
-                    let mesh = &s.bodies.get(&body.id)?.mesh;
-                    let mut surfaces = mesh.face_names.iter().zip(&mesh.face_info).filter(|(name,_)|
-                        name.as_ref().is_some_and(|n| n.faces.iter().any(|f|f.item==item.id)));
-                    let at = surfaces.next().map_or(mesh.centre,|(_,face)|face.middle);
-                    Some(apply(&s.scene_matrix(body), at))
-                }).unwrap_or_else(|| apply(&features::world_matrix(&s.doc,item.id),[0.;3]));
-                push(item.id,Driver::Size(0),caption,number,format!("{caption} {} mm",show_number(number)),at);
-                if let Kind::Hole {depth:Some(depth),..} = item.kind {
-                    let mut end=at;
-                    if let Kind::Hole {at:entry,..} = &item.kind {
-                        end = apply(&features::world_matrix(&s.doc,item.id),std::array::from_fn(|i|entry.point[i]-depth*entry.normal[i]));
-                    }
-                    push(item.id,Driver::Size(1),"Depth",depth,format!("Depth {} mm",show_number(depth)),end);
-                }
+            let at = body.and_then(|body| {
+                let mesh = &s.bodies.get(&body.id)?.mesh;
+                let surface = mesh.face_names.iter().zip(&mesh.face_info).find(|(name,_)|
+                    name.as_ref().is_some_and(|n| n.faces.iter().any(|f| f.item == item.id)));
+                Some(apply(&s.scene_matrix(body), surface.map_or(mesh.centre, |(_,face)| face.middle)))
+            }).unwrap_or_else(|| apply(&features::world_matrix(&s.doc,item.id),[0.;3]));
+            for (index,(caption,value)) in sketch_ui::body_params(&s.doc,item).into_iter().enumerate() {
+                if value.parse::<f64>().is_err() || !item.is_body() { continue; }
+                let unit = match caption { "Angle" | "Draft" => "°", "Count" => "", _ => " mm" };
+                let text = format!("{caption} {value}{unit}");
+                push(item.id,Driver::Size(index),caption,value,text,at);
             }
             for sketch in s.doc.inputs_of(item.id) {
                 if let (Some(sk),Some(g)) = (features::sketch(&s.doc,sketch.id),s.doc.sketch_geometry(sketch.id)) {
                     for (k,at,text,number) in dimensions::display::feature_labels(sk,&g,s.sketch_matrix(sketch.id)) {
-                        push(sketch.id,Driver::Constraint(k),"Value",number,text,at);
+                        push(sketch.id,Driver::Constraint(k),"Value",show_number(number),text,at);
                     }
                 }
             }
@@ -116,7 +102,7 @@ impl App {
         self.ui.widget(cx,ids!(driving_row)).set_visible(cx,active.is_some());
         if let Some(d)=active {
             self.ui.label(cx,ids!(driving_caption)).set_text(cx,d.caption);
-            self.show_field(cx,ids!(driving_value),Field::Driving(d.owner,d.driver),show_number(d.number));
+            self.show_field(cx,ids!(driving_value),Field::Driving(d.owner,d.driver),d.value.clone());
         }
     }
 

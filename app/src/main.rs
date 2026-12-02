@@ -1659,15 +1659,7 @@ impl App {
             let params = if heading { Vec::new() } else if sketching {
                 panel.fields
             } else {
-                let mut params = sketch_ui::params(item, None);
-                if let solid_model::Kind::Mirror { .. } = item.kind {
-                    if let Some(plane) = item.plane_link.and_then(|link| self.s.doc.item(link.plane)) {
-                        params[0].1 = plane.name.clone();
-                    }
-                }
-                if let solid_model::Kind::Extrude { height, .. } = item.kind {
-                    if features::cut_tool(&self.s.doc, item.id) { params[0] = ("Depth", show_number(height.abs())); }
-                }
+                let mut params = sketch_ui::body_params(&self.s.doc,item);
                 if let solid_model::Kind::Hole { at, .. } = item.kind {
                     let uv = self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at));
                     for (i, label) in ["X", "Y"].into_iter().enumerate() {

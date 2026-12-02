@@ -138,6 +138,7 @@ impl App {
         let entries = self.s.context_entries(target);
         let widget = self.ui.widget(cx, ids!(tree_menu));
         if let Some(mut menu) = widget.borrow_mut::<TreeMenu>() {
+            menu.popup.init_select_item(LiveId(u64::MAX).into());
             menu.entries = entries;
             menu.at = at;
             menu.target = Some(target);

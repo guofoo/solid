@@ -363,6 +363,17 @@ impl App {
     }
 }
 
+pub(super) fn body_params(doc: &Document, item: &solid_model::Item) -> Vec<(&'static str, String)> {
+    let mut fields = params(item,None);
+    if let solid_model::Kind::Extrude { height,.. } = item.kind {
+        if features::cut_tool(doc,item.id) { fields[0] = ("Depth",show_number(height.abs())); }
+    }
+    if matches!(item.kind,solid_model::Kind::Mirror {..}) {
+        if let Some(plane)=item.plane_link.and_then(|link| doc.item(link.plane)) { fields[0].1=plane.name.clone(); }
+    }
+    fields
+}
+
 pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<(&'static str, String)> {
     use solid_model::Kind;
     if let Some(o) = picked {

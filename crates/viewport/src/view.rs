@@ -1062,7 +1062,7 @@ impl State {
             let (body, part) = if matches!(handle, Some(Handle::Arrow(_) | Handle::Ring(_))) {
                 (None, None)
             } else {
-                self.pointer_target(abs)
+                if pan { self.target_at(abs,true) } else { self.pointer_target(abs) }
             };
             self.pressed_part = part;
             Drag::Pressed { body, handle, primary, shift, pan }
