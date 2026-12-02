@@ -55,6 +55,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   does not land on the part. Move the seed hole, change the mirror plane or the pattern,
   or delete the repeat." It used to ask you to "Pick it again", which nothing in the
   window lets you do for a copy.
+- The position fields of a feature name the part it is in ("Cut 2 position in Part 1
+  (mm)"), as the tree shows it, not the later feature that happens to wrap it ("Cut 2
+  position in Rib 1 (Part 1, mm)"). A tool still names its cut.
 
 **Known problems**
 
