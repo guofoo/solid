@@ -57,7 +57,8 @@ The v0.27 “Exchange in” tour imports, drills and re-exports a STEP bracket w
 - **Files**: undo and redo, save and open (every older file version still opens), STL export and exact STEP exchange. Choose
   **Import STEP** beside **Open** to start a document from a `.step` or `.stp` part.
   Save the document as `.solid` to keep the imported solids and your edits together.
-  Open also reports unfamiliar file fields that Save will drop. When another copy of Solid has a file open, choose Open Anyway or Cancel in the window.
+  Open also reports unfamiliar file fields that Save will drop.
+  When another copy has the file open, Open and Save As both ask before continuing.
 - **Toolbar**: every command has an icon over its name.
 
 Geometry is exact since v0.6: bodies are built by a B-rep kernel, so a cylinder's volume reads

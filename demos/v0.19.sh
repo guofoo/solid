@@ -238,6 +238,34 @@ with opened(path, 'fields') as original:
                 original.expect('Saved ')
                 other.press('Save')
                 other.expect('changed on disk since this document was opened or saved')
+                other.press('Reload')
+                other.expect('Click Reload again to discard')
+                assert json.loads(path.read_bytes())['items'][0]['shape']['width'] == 25
+                other.press('Reload')
+                other.expect('"Opened everyday.solid"')
+                other.press('Box 1')
+                other.field(1, '25')
+                other.enter(1, '32')
+                original.enter(1, '28')
+                original.press('Save')
+                original.expect('Saved ')
+                other.press('Save')
+                other.expect('changed on disk')
+                other.press('Overwrite')
+                other.expect('Saved ')
+                assert json.loads(path.read_bytes())['items'][0]['shape']['width'] == 32
+                original.press('Save')
+                original.expect('changed on disk')
+                original.press('Save Under Another Name')
+                tree = original.expect('Enter a new filename')
+                field = re.search(r'#([a-f0-9]+) text_field', tree.split('static_text "New filename"', 1)[1])
+                assert field, tree
+                assert 'handled:' in original.rc('ui', 'type', f'node={field[1]}', 't=recovered', 'from=0', 'to=0')
+                original.press('Save Copy')
+                original.expect('Saved ')
+                assert json.loads((out / 'recovered.solid').read_bytes())['items'][0]['shape']['width'] == 28
+                assert json.loads(path.read_bytes())['items'][0]['shape']['width'] == 32
+                print('ok   Reload needs two presses, Overwrite and Save Copy preserve the chosen revisions', flush=True)
             print(f'ok   second copy chose {button}', flush=True)
 with opened(path, 'reopened') as reopened:
     reopened.expect('"Opened everyday.solid"')

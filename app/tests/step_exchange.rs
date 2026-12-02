@@ -168,3 +168,31 @@ fn the_owners_coupon_is_one_closed_solid_with_all_six_surface_kinds() {
     );
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[cfg(unix)]
+#[test]
+fn both_cli_formats_preserve_a_new_destination_during_encoding() {
+    use std::{io::Write, process::Stdio};
+    let dir = std::env::temp_dir().join(format!("solid-cli-destination-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let input = dir.join("input.solid");
+    assert!(Command::new("mkfifo").arg(&input).status().unwrap().success());
+    let mut doc = solid_model::Document::new();
+    doc.add(solid_model::ShapeKind::Box);
+    for format in ["stl", "step"] {
+        let output = dir.join(format!("part.{format}"));
+        fs::write(&output, b"first file").unwrap();
+        let export = Command::new(env!("CARGO_BIN_EXE_solid")).arg(format!("--export-{format}"))
+            .arg(&output).arg(&input).stderr(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        // Opening the writer rendezvous with the CLI after its destination check.
+        let mut writer = fs::OpenOptions::new().write(true).open(&input).unwrap();
+        fs::write(&output, b"another person's work").unwrap();
+        writer.write_all(doc.to_json().as_bytes()).unwrap();
+        drop(writer);
+        let result = export.wait_with_output().unwrap();
+        assert!(!result.status.success(), "{format} replaced a file that changed after the first check");
+        assert!(String::from_utf8_lossy(&result.stderr).contains("changed on disk"));
+        assert_eq!(fs::read(output).unwrap(), b"another person's work");
+    }
+    fs::remove_dir_all(dir).unwrap();
+}

@@ -4,6 +4,26 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## Fix release (number given at the merge)
 
+### Files and export
+
+- STL and STEP used to replace files that arrived at the destination during export.
+  If another file arrives or its contents change while geometry builds or bytes are
+  staged, the window and command line report the collision and preserve the other file.
+- If a feature finishes while the STL or STEP chooser is open, export rebuilds the file
+  for the current document and reports the body count it wrote. A property edit still
+  in its field is included when saving or exporting.
+- **Save As** warns when another copy has the destination open. Choose **Cancel** to
+  keep both documents or **Save Anyway** to replace the file. A later edit to that
+  destination asks you to choose it again.
+- A broken open-document lock directory used to prevent Open and Save As anywhere.
+  Both go ahead, with one notice that Solid cannot check for another open copy.
+- Saving through a link to a new file now reserves the target. A second copy opening
+  either name gets the open-file warning.
+- When Save finds a change on disk, choose **Overwrite**, **Save Under Another Name**,
+  or **Reload** in the window. Reload asks for a second press before discarding edits.
+- Open and Save As recognise hard links to a held file. Redirecting a link while an
+  open warning is on screen checks the new target before opening it.
+
 ### Planes and sketches on faces
 
 - Loft and Sweep ask for unused sketches when a reference plane is selected. The selection and unsaved edits are kept.

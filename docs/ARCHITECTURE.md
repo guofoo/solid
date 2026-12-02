@@ -184,8 +184,9 @@ a script, made on purpose and listed.
 ## File opens
 
 The file worker takes a shared OS lock in the temporary directory, keyed by canonical document
-path. A short exclusive probe detects another copy before reading. An approved open takes its
-own shared lock. Save keeps the path reservation across atomic replacement.
+path and, on Unix, device and inode. A short exclusive probe detects another copy before Open or Save As. An approved copy
+takes its own shared lock. If the registry is unavailable, the window reports that once and
+continues opening and saving. Save keeps the path reservation across atomic replacement.
 
 ## Threads
 
