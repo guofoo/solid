@@ -548,11 +548,29 @@ fn shutdown_acknowledges_only_the_revision_that_reached_disk() {
 }
 
 #[test]
-fn shutdown_returns_with_the_copy_intact_when_a_sender_never_replies() {
+fn a_second_quit_during_a_save_that_never_replies_ends_at_once_and_keeps_the_copy() {
+    // The writer is alive and never answers. Only the person can end the wait (N-078).
     let (sender, receive) = channel();
-    shutdown_with_failed_save(|_, app, path| {
-        app.s.file = Some(PendingFile { path, receive, operation: FileOperation::Save });
-    });
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    app.s.doc.add(ShapeKind::Box);
+    tick(&mut cx, &mut app);
+    let copy = copies(&root).pop().unwrap();
+    let bytes = fs::read(&copy).unwrap();
+    app.s.file = Some(PendingFile { path: root.join("part.solid"), receive, operation: FileOperation::Save });
+    let quit = |cx: &mut Cx, app: &mut App| {
+        let event = Event::QuitRequested(QuitRequestedEvent::new(QuitReason::Menu));
+        app.handle_event(cx, &event);
+        let Event::QuitRequested(request) = event else { unreachable!() };
+        request.handled.get()
+    };
+    assert!(quit(&mut cx, &mut app), "the first Quit did not wait for the file");
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("Solid will close when the file is written"));
+    assert!(!quit(&mut cx, &mut app), "the second Quit was held");
+    app.handle_event(&mut cx, &Event::Shutdown);
+    assert!(app.s.is_modified());
+    assert_eq!(copies(&root), [copy.clone()]);
+    assert_eq!(fs::read(copy).unwrap(), bytes);
     drop(sender);
 }
 
