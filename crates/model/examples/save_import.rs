@@ -14,10 +14,6 @@ fn main() -> Result<(), String> {
     if !omitted.is_empty() {
         return Err(omitted.join(". "));
     }
-    // The demo may only create its private copy.
-    use std::io::Write;
-    let mut output = fs::File::create_new(target).map_err(|e| e.to_string())?;
-    output
-        .write_all(doc.to_json().as_bytes())
-        .map_err(|e| e.to_string())
+    doc.prepare_save(&target)?
+        .write_with_mode(solid_model::WriteMode::CreateNew)
 }

@@ -121,9 +121,12 @@ pub(super) fn lower(
     let valid = supported_length;
     match *solid {
         Solid::Imported(ref source) => {
-            let id=node(graph,Op::Place {at:[0.;3],rotate:[0.;3],scale:[1.;3]},&[])?;
-            graph.nodes[id.0 as usize].key=source.register(worker,owner);
-            if let Some(owner)=owner {origins.imported.insert(owner);}
+            // The read-only graph supports Place. An inputless identity Place names a
+            // registered exact source in our kernel facade.
+            let identity = Op::Place { at: [0.; 3], rotate: [0.; 3], scale: [1.; 3] };
+            let id = node(graph, identity, &[])?;
+            graph.nodes[id.0 as usize].key = source.register(worker, owner);
+            if let Some(owner) = owner { origins.imported.insert(owner); }
             Ok(id)
         }
         Solid::Tagged { solid: ref inner, ref tag } => {

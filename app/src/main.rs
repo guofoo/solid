@@ -460,7 +460,7 @@ enum Command {
 }
 
 enum FileResult {
-    Imported(Document,Vec<String>),
+    Imported(Document, Vec<String>),
     Opened(Document, solid_model::FileVersion, Arc<disk::OpenDocument>),
     OpenElsewhere,
     Saved(u64, Option<String>, solid_model::FileVersion, Arc<disk::OpenDocument>),
@@ -2025,7 +2025,10 @@ impl App {
     }
 
     fn read_document(&mut self, cx: &mut Cx, path: PathBuf, allow_new: bool, anyway: bool) {
-        if import::is_step(&path){self.import_from(cx,path);return}
+        if import::is_step(&path) {
+            self.import_from(cx, path);
+            return;
+        }
         let current = self.s.open_document.clone();
         self.start_file(cx, path, FileOperation::Open, move |path| {
             if allow_new && !path.exists() { return Ok(FileResult::NewPath); }
@@ -2103,7 +2106,7 @@ impl App {
                 self.s.path = Some(path);
                 self.status(cx, "Ready");
             }
-            Ok(FileResult::Imported(doc,omitted)) => self.finish_import(cx,doc,path,omitted),
+            Ok(FileResult::Imported(doc, omitted)) => self.finish_import(cx, doc, path, omitted),
             Ok(FileResult::OpenElsewhere) => {
                 if self.s.doc.items().is_empty() { self.refresh_panels(cx); }
                 let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
@@ -2300,7 +2303,7 @@ impl App {
                 _ => self.ask_open(cx),
             },
             Command::Discard(Discard::Import) => match self.s.asked.take() {
-                Some(Asked::OpenSelected(path)) => self.import_from(cx,path),
+                Some(Asked::OpenSelected(path)) => self.import_from(cx, path),
                 _=>self.ask_import(cx),
             },
             Command::Discard(Discard::Close | Discard::Quit) => {}
@@ -2785,9 +2788,9 @@ impl MatchEvent for App {
             }
             if self.s.begin_interaction(Interaction::Command) { self.sync_section(cx); }
             let asked = self.s.asked.take();
-            let kind=if matches!(asked,Some(Asked::Import(_))){Discard::Import}else{Discard::Open};
+            let kind = if matches!(asked, Some(Asked::Import(_))) { Discard::Import } else { Discard::Open };
             match (answer, asked) {
-                (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open(approved_revision)|Asked::Import(approved_revision))) => {
+                (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open(approved_revision) | Asked::Import(approved_revision))) => {
                     if let Some(path) = paths.first() {
                         let open = Command::Discard(kind);
                         if self.commit_reply_field(cx) == Some(false) {
@@ -2801,7 +2804,7 @@ impl MatchEvent for App {
                         }
                     }
                 }
-                (FileDialogAction::FileCancelled { .. }, Some(Asked::Import(_))) => self.status(cx,"STEP import cancelled"),
+                (FileDialogAction::FileCancelled { .. }, Some(Asked::Import(_))) => self.status(cx, "STEP import cancelled"),
                 (FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) => self.status(cx, "Open cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => self.status(cx, "Save cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(file))) => self.status(cx, &format!("{} export cancelled",file.format.label())),

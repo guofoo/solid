@@ -158,7 +158,7 @@ impl Document {
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
         let multiple_openings = self.items().iter().any(|i| matches!(&i.kind, Kind::Shell { open, .. } if open.len() > 1));
-        let version = if self.items().iter().any(|i| matches!(i.kind,Kind::Imported(_))) { IMPORT_SINCE }
+        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Imported(_))) { IMPORT_SINCE }
             else if multiple_openings { MULTI_SHELL_SINCE }
             else if self.items().iter().any(|i| i.reference_plane().is_some()) { planes::SINCE }
             else if self.items().iter().any(|i| i.density != 1. || match i.kind {
@@ -189,7 +189,9 @@ impl Document {
             }
             if let Some(link) = item.plane_link { planes::write_link(&mut out, link); }
             match &item.kind {
-                Kind::Imported(source) => {let _=writeln!(out,r#"      "imported_step": {},"#,quoted(source.step()));}
+                Kind::Imported(source) => {
+                    let _ = writeln!(out, r#"      "imported_step": {},"#, quoted(source.step()));
+                }
                 Kind::Plane(plane) => planes::write(&mut out, plane),
                 Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s), version),
                 Kind::Extrude { sketch, height, both, draft } => {

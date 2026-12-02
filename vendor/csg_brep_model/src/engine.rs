@@ -913,8 +913,9 @@ impl Worker {
         let names = match &step.op {
             BrepOp::Place { .. } if step.inputs.is_empty() => {
                 // Immutable source faces keep the order of their authored surface records.
-                names::faces_of(&out)?.iter().enumerate().map(|(i,_)|
-                    [FaceName { origin:*key, role:Role::Side(i as u32) }].into_iter().collect()).collect()
+                names::faces_of(&out)?.iter().enumerate().map(|(i, _)| {
+                    [FaceName { origin: *key, role: Role::Side(i as u32) }].into_iter().collect()
+                }).collect()
             }
             BrepOp::Box { .. } | BrepOp::Sphere { .. } | BrepOp::Cylinder { .. } | BrepOp::Torus { .. } | BrepOp::Extrude { .. } | BrepOp::Revolve { .. } | BrepOp::Sweep { .. } | BrepOp::Loft { .. } => {
                 names::classify(&k, &mut out, *key, &step.op)?
@@ -1028,9 +1029,9 @@ impl Worker {
                     .map(|kept| { *checked = kept.checked; Rc::clone(&kept.body) })
                     .ok_or_else(|| BrepError::Input("a step's input is missing".into())),
                 None => {
-                    let build=self.shared.sources.lock().unwrap().get(&step.key).cloned()
-                        .ok_or_else(||BrepError::Input("Missing exact source body".into()))?;
-                    self.kernel=self.kernel.renewed(seed(&step.key));
+                    let build = self.shared.sources.lock().unwrap().get(&step.key).cloned()
+                        .ok_or_else(|| BrepError::Input("Missing exact source body".into()))?;
+                    self.kernel = self.kernel.renewed(seed(&step.key));
                     build(&mut self.kernel).map(Rc::new)
                 }
             }

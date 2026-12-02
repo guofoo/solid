@@ -75,7 +75,10 @@ impl Origins {
         let mut side = None;
         let imported_role;
         let role = match &name.role {
-            Role::Side(i) if self.imported.contains(&tag.item) => {imported_role=format!("imported face {}",i+1);imported_role.as_str()}
+            Role::Side(i) if self.imported.contains(&tag.item) => {
+                imported_role = format!("imported face {}", i + 1);
+                &imported_role
+            }
             role if self.lofts.contains(&tag.item) => {
                 use g::edges::Face;
                 let start = match role {

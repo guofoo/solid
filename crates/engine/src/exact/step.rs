@@ -126,13 +126,16 @@ impl StepFile {
     ) -> std::result::Result<(f64, f64), StepError> {
         // The source of an untouched imported item is already a checked millimetre B-rep.
         // Copy its entity graph, remapping references and naming the root in this product.
-        let mut source=solid;
-        while let Solid::Tagged {solid,..}=source{source=solid;}
-        if position==[0.;3] && rotation==[0.;3] {
-            if let Solid::Imported(body)=source{
-                let (rows,root)=body.records(self.rows.len(),name).map_err(StepError::Encoding)?;
-                self.rows.extend(rows);self.solids.push(root);
-                return Ok((body.volume(),body.area()));
+        let mut source = solid;
+        while let Solid::Tagged { solid, .. } = source {
+            source = solid;
+        }
+        if position == [0.; 3] && rotation == [0.; 3] {
+            if let Solid::Imported(body) = source {
+                let (rows, root) = body.records(self.rows.len(), name).map_err(StepError::Encoding)?;
+                self.rows.extend(rows);
+                self.solids.push(root);
+                return Ok((body.volume(), body.area()));
             }
         }
         let matrix = crate::placement_matrix(position, rotation);
@@ -188,18 +191,22 @@ impl StepFile {
         Ok((mesh.volume, mesh.area))
     }
 
-    pub(super) fn from_source_rows(rows:Vec<String>,root:usize)->std::result::Result<String,String>{
-        let bytes=Self{rows,solids:vec![root]}.finish_with_stamp("1970-01-01T00:00:00Z")?;
-        String::from_utf8(bytes).map_err(|e|e.to_string())
+    pub(super) fn from_source_rows(rows: Vec<String>, root: usize) -> std::result::Result<String, String> {
+        let file = Self { rows, solids: vec![root] };
+        let bytes = file.finish_with_stamp("1970-01-01T00:00:00Z")?;
+        String::from_utf8(bytes).map_err(|e| e.to_string())
     }
 
     /// Store one validated input solid in the same millimetre representation as an export.
-    pub(super) fn source(k: &makepad_csg_brep::kernel::Kernel, body: &mut makepad_csg_brep_model::ops::Body, name: &str) -> std::result::Result<String,String> {
-        let mut r=Records{base:0,rows:Vec::new(),matrix:crate::placement_matrix([0.;3],[0.;3])};
-        let solids=topology::body(&mut r,k,body,&string(name)).map_err(|e|e.to_string())?;
-        if solids.len()!=1{return Err("Imported geometry has more than one material region".into())}
-        let bytes=Self{rows:r.rows,solids}.finish_with_stamp("1970-01-01T00:00:00Z")?;
-        String::from_utf8(bytes).map_err(|e|e.to_string())
+    pub(super) fn source(
+        k: &makepad_csg_brep::kernel::Kernel, body: &mut makepad_csg_brep_model::ops::Body, name: &str,
+    ) -> std::result::Result<String, String> {
+        let mut r = Records { base: 0, rows: Vec::new(), matrix: crate::placement_matrix([0.; 3], [0.; 3]) };
+        let solids = topology::body(&mut r, k, body, &string(name)).map_err(|e| e.to_string())?;
+        let [root] = solids[..] else {
+            return Err("Imported geometry has more than one material region".into());
+        };
+        Self::from_source_rows(r.rows, root)
     }
 
     /// Each disconnected material region is a separate STEP solid, even within one tree item.
@@ -210,10 +217,10 @@ impl StepFile {
     /// Complete the product, its representation context and the Part 21 envelope.
     pub fn finish(self) -> std::result::Result<Vec<u8>, String> {
         let now = makepad_civil_time::utc(makepad_civil_time::now_secs());
-        self.finish_with_stamp(&format!("{}T{}Z", makepad_civil_time::format_iso(now.day_number()),now.hms()))
+        self.finish_with_stamp(&format!("{}T{}Z", makepad_civil_time::format_iso(now.day_number()), now.hms()))
     }
 
-    fn finish_with_stamp(self, stamp:&str) -> std::result::Result<Vec<u8>, String> {
+    fn finish_with_stamp(self, stamp: &str) -> std::result::Result<Vec<u8>, String> {
         if self.solids.is_empty() {
             return Err("No visible exact bodies to export.".into());
         }
