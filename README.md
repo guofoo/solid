@@ -60,8 +60,9 @@ Five minutes, no script:
 
 1. **Sketch Top**, **Rectangle**, two clicks, **Finish Sketch**, **Extrude**. Type a new Height.
 2. With **Select**, click the top face of the body, then **Sketch on Face**, **Circle**, two
-   clicks, **Finish Sketch**. The sketch is selected: Shift-click the body, **Extrude Cut**.
-   (With **Extrude** instead, the circle becomes a boss on the body.)
+   clicks, **Finish Sketch**, **Extrude Cut**. The pocket follows the face when you resize the
+   plate. **Extrude** makes a joined boss. For a separate solid, check **Separate body** on
+   the finished sketch before pressing **Extrude**.
 3. Click an edge, **Fillet**. Add a **Box**, click its top face, **Shell**.
 4. Select the first sketch in the list, **Edit Sketch**, click a side, **Dimension**, type the
    length in **Value** in the panel on the right and press Return, **Finish Sketch**: the body

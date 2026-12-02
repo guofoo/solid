@@ -27,6 +27,8 @@ mod sections;
 mod sweep;
 mod draft;
 mod placement;
+mod face_plane;
+pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
 mod sketch;
 mod stl;
@@ -102,6 +104,7 @@ pub const EXACT_GROUP_LIMIT: usize = 32;
 /// A solid to build, in its own local frame (mm, Y up).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
+    OnFace(Box<OnFace>),
     Tagged { tag: Box<NodeTag>, solid: Box<Solid> },
     /// A document feature whose input cannot produce the requested operation.
     Invalid(String),
@@ -189,6 +192,8 @@ pub struct Mesh {
     pub(crate) approximation: std::sync::OnceLock<std::sync::Arc<str>>,
     /// Origin tag of a fully attributed root, for reusing a command result in the scene.
     pub named_root: Option<u64>,
+    /// Local placement answer to a sketch plane query on the geometry worker.
+    pub sketch_frame: Option<SketchFrame>,
     pub(crate) item_frames: std::collections::HashMap<u64, (names::Axes, P3)>,
     pub face_names: Vec<Option<PickName>>,
     pub edge_names: Vec<Option<PickName>>,

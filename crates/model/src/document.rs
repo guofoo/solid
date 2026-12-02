@@ -3,6 +3,8 @@
 mod sketch;
 mod finish;
 mod deletion;
+mod attachment;
+pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternKind};
@@ -304,11 +306,15 @@ impl Document {
 
     /// Preflight a new parent before allocating its ID or recording an undo step.
     pub fn check_feature_inputs(&self, ids: &[ItemId]) -> Result<(), String> {
-        use crate::file::MAX_FEATURE_DEPTH;
         if self.remaining_item_ids() == 0 { return Err("There are not enough item ids for this edit".into()); }
-        if self.items.len() <= MAX_FEATURE_DEPTH { return Ok(()); }
+        self.check_depth_at(ids,1)
+    }
+
+    fn check_depth_at(&self,ids:&[ItemId],start:usize) -> Result<(),String> {
+        use crate::file::MAX_FEATURE_DEPTH;
+        if self.items.len().saturating_add(start) <= MAX_FEATURE_DEPTH { return Ok(()); }
         let by_id: HashMap<_, _> = self.items.iter().map(|i| (i.id, i)).collect();
-        let mut pending: Vec<_> = ids.iter().map(|id| (*id, 1)).collect();
+        let mut pending: Vec<_> = ids.iter().map(|id| (*id, start)).collect();
         while let Some((id, depth)) = pending.pop() {
             if depth > MAX_FEATURE_DEPTH {
                 return Err(format!("A feature can have at most {MAX_FEATURE_DEPTH} nested items."));
@@ -323,11 +329,16 @@ impl Document {
     /// Combines at least two distinct roots, with the first as the base. One undo step.
     pub fn combine(&mut self, mode: CombineMode, ids: &[ItemId]) -> Option<ItemId> {
         self.check_feature_inputs(ids).ok()?;
-        let [base, _, ..] = ids else { return None };
+        let [_, _, ..] = ids else { return None };
         let mut roots: HashSet<_> = self.roots().into_iter().filter(|item| item.is_body()).map(|item| item.id).collect();
         if !ids.iter().all(|id| roots.remove(id)) {
             return None;
         }
+        self.insert_combination(mode,ids)
+    }
+
+    fn insert_combination(&mut self, mode:CombineMode, ids:&[ItemId]) -> Option<ItemId> {
+        let base = ids.first()?;
         let (label, _) = mode.describe();
         let id = self.next_id;
         let item = Item {
@@ -406,6 +417,10 @@ impl Document {
     }
 
     fn recipe_of(&self, id: ItemId, request_tags: bool) -> Option<Solid> {
+        self.recipe_using(id,request_tags,&mut attachment::Sources::default())
+    }
+
+    fn recipe_using(&self,id:ItemId,request_tags:bool,sources:&mut attachment::Sources) -> Option<Solid> {
         let root = self.item(id)?;
         let mut pending = vec![root];
         let mut order = Vec::new();
@@ -473,6 +488,15 @@ impl Document {
                     Some(Solid::Boolean { mode, a, tools })
                 }
             }?;
+            let solid = match &item.kind {
+                Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} if self.sketch_attachment(*sketch).is_some() => {
+                    let Solid::Placed {solid,..}=solid else { unreachable!("sketch feature placement") };
+                    self.on_attached_face(*sketch,solid_engine::SketchPlaneUse::Place(solid),sources)?
+                }
+                Kind::Sweep {profile,path} => self.attach_sections(&[*profile,*path],solid,sources),
+                Kind::Loft {sections} => self.attach_sections(sections,solid,sources),
+                _ => solid,
+            };
             let solid = if tagged && !item.suppressed {
                 let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
                 tag.picks.clone_from(&item.pick_names);
@@ -608,24 +632,42 @@ impl Document {
         if self.check_duplicate_copies(ids).is_err() { return Vec::new(); }
         let mut copies = Vec::new();
         let mut new_roots = Vec::new();
+        let mut copied_ids = HashMap::new();
         let mut sketch_ids = Vec::new();
         let mut next_id = self.next_id;
         for id in ids.iter().copied().filter(|id| self.parent_of(*id).is_none()) {
             let Some(root) = self.item(id) else { continue };
-            new_roots.push(self.copy_subtree(root, &mut next_id, &mut copies, &mut sketch_ids));
+            new_roots.push(self.copy_subtree(root, &mut next_id, &mut copies, &mut sketch_ids, &mut copied_ids));
         }
         if copies.len() as u64 > self.remaining_item_ids() { return Vec::new(); }
         if !copies.is_empty() {
             self.record();
             self.next_id = next_id;
             self.sketch_ids.extend(sketch_ids);
+            // A separate boss may have been copied before its stock in another subtree.
+            for copy in &mut copies {
+                let Kind::Sketch(sketch)=&mut copy.kind else { continue };
+                let Some(a)=&mut sketch.attachment else { continue };
+                if let Some(&id)=copied_ids.get(&a.target) {
+                    a.target=id;
+                    for name in copy.pick_names.iter_mut().flatten() {
+                        for f in &mut name.faces { Self::remap_surface(f,&copied_ids); }
+                    }
+                }
+            }
             self.items.extend(copies);
             self.changed();
         }
         new_roots
     }
 
-    fn copy_subtree(&self, root: &Item, next_id: &mut ItemId, copies: &mut Vec<Item>, sketch_ids: &mut Vec<(ItemId, SketchIds)>) -> ItemId {
+    fn remap_surface(f:&mut solid_engine::SurfaceName,ids:&HashMap<ItemId,ItemId>) {
+        if let Some(&new)=ids.get(&f.item) { f.item=new; }
+        for parent in &mut f.parents { Self::remap_surface(parent,ids); }
+        f.parents.sort();
+    }
+
+    fn copy_subtree(&self, root: &Item, next_id: &mut ItemId, copies: &mut Vec<Item>, sketch_ids: &mut Vec<(ItemId, SketchIds)>, copied_ids: &mut HashMap<ItemId,ItemId>) -> ItemId {
         // Children receive IDs and names in their original traversal order,
         // including in a file at the full history depth.
         let mut pending = vec![root];
@@ -663,15 +705,15 @@ impl Document {
                 let number = Self::free_number(label, self.items.iter().chain(copies.iter()));
                 copy.name = format!("{label} {number}");
             }
-            fn remap(f: &mut solid_engine::SurfaceName, ids: &HashMap<ItemId,ItemId>) {
-                if let Some(&new) = ids.get(&f.item) { f.item = new; }
-                for p in &mut f.parents { remap(p, ids); }
-                f.parents.sort();
+            if let Kind::Sketch(sk)=&mut copy.kind {
+                if let Some(a)=&mut sk.attachment {
+                    if let Some(&id)=assigned.get(&a.target) { a.target=id; }
+                }
             }
             for n in copy.pick_names.iter_mut().flatten() {
-                for f in &mut n.faces { remap(f, &assigned); }
+                for f in &mut n.faces { Self::remap_surface(f, &assigned); }
                 for end in &mut n.ends {
-                    for f in end.iter_mut() { remap(f,&assigned); }
+                    for f in end.iter_mut() { Self::remap_surface(f,&assigned); }
                     end.sort();
                 }
                 n.ends.sort();
@@ -686,6 +728,7 @@ impl Document {
                 sketch_ids.push((copy.id, self.sketch_next_ids(item.id, sketch)));
             }
             assigned.insert(item.id, copy.id);
+            copied_ids.insert(item.id,copy.id);
             copies.push(copy);
         }
         assigned[&root.id]
