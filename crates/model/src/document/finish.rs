@@ -260,3 +260,12 @@ impl Document {
         true
     }
 }
+
+impl Document {
+    pub fn hole_edge_distances(&self,id:ItemId)->Option<[f64;2]>{
+        let hole=self.item(id)?;
+        if !matches!(hole.kind,Kind::Hole{..}) {return None}
+        let [_,Some(a),Some(b)]=hole.pick_names.as_slice() else{return None};
+        Some([a.edge_distance()?.abs(),b.edge_distance()?.abs()])
+    }
+}

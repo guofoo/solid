@@ -24,6 +24,7 @@ pub enum SketchLook {
     Active,
     Preview,
     Defined,
+    Referenced,
     Guide,
     Construction,
     PickedConstruction,
@@ -101,7 +102,7 @@ impl SketchLook {
     // Idle geometry retains its scene depth; the preview sits above the active lines.
     pub(super) fn depth_factor(self, editing: bool) -> f32 {
         match (editing, self) {
-            (_, Self::OverlayGuide) | (true, Self::Active | Self::Defined | Self::Guide) => 0.02,
+            (_, Self::OverlayGuide) | (true, Self::Active | Self::Defined | Self::Referenced | Self::Guide) => 0.02,
             (_, Self::OverlayReference) => 0.021,
             (true, Self::Construction) => 0.015,
             (true, Self::Preview | Self::PickedConstruction | Self::OpenEnd | Self::Junction) => 0.01,
@@ -116,6 +117,7 @@ impl SketchLook {
     /// Outline colour, width in layout points, and fill opacity.
     pub(super) fn style(self) -> (Vec4f, f32, f32) {
         match self {
+            Self::Referenced => (vec4(0.02, 0.46, 0.40, 1.0), 2.4, 0.0),
             Self::ReferencePlane => (vec4(0.32, 0.55, 0.68, 1.), 1.2, 0.10),
             Self::PickedPlane => (vec4(0.12, 0.43, 0.72, 1.), 1.8, 0.14),
             Self::Defined => (vec4(0.10, 0.11, 0.13, 1.0), 2.0, 0.23),
@@ -170,7 +172,7 @@ pub(super) fn framing_bounds<'a>(
 ) -> Option<(V3, V3)> {
     let mut bounds = bodies.next().map(|p| (p, p));
     let use_sketches = entering || bounds.is_none();
-    let active = sketches.filter(move |s| use_sketches && (matches!(s.look, SketchLook::Active | SketchLook::Defined)
+    let active = sketches.filter(move |s| use_sketches && (matches!(s.look, SketchLook::Active | SketchLook::Defined | SketchLook::Referenced)
         || (!entering && matches!(s.look, SketchLook::Idle | SketchLook::Guide | SketchLook::Construction | SketchLook::ReferencePlane | SketchLook::PickedPlane))));
     for p in bodies.chain(active.flat_map(SceneSketch::world_points)) {
         let (min, max) = bounds.get_or_insert((p, p));
@@ -196,6 +198,11 @@ impl SolidViewportRef {
     pub fn project_sketch_point(&self, point: [f64; 2]) -> Option<[f64; 2]> {
         let view = self.borrow()?;
         view.state.to_window(view.state.sketch.as_ref()?.plane.world(point))
+    }
+
+    /// Plane coordinates and pick radius at the actual release position.
+    pub fn sketch_plane_hit(&self, at: [f64;2]) -> Option<([f64;2], f64)> {
+        self.borrow()?.state.sketch_plane_hit(dvec2(at[0],at[1]))
     }
 
     /// Plane-local pointer before grid or point snapping, for measuring a Pick click's reach.

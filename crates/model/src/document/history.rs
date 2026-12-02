@@ -8,6 +8,9 @@ use std::sync::Arc;
 pub struct HistoryBuild {
     pub rows: HashMap<ItemId, HistoryRow>,
     pub omitted: HashSet<ItemId>,
+    /// A failed sketch still has its support's selectable edges. These meshes belong
+    /// to the editor. They are never stock for an extrusion or another solid operation.
+    pub sketch_supports: HashMap<ItemId, Arc<Mesh>>,
 }
 
 impl HistoryBuild {
@@ -34,6 +37,11 @@ impl HistoryRow {
 }
 
 impl Document {
+    fn waiting_reason(&self, item: &super::Item, id: ItemId, result: &HistoryBuild) -> Option<BuildError> {
+        let cause = self.item(id)?;
+        Some(BuildError::waiting_for(&item.name, &cause.name, result.rows[&id].failure.as_ref()))
+    }
+
     /// Recover in dependency order so every later operation uses the same surviving geometry.
     /// A base feature needs its sketch placement before it can make a body.
     pub fn build_history(
@@ -62,7 +70,13 @@ impl Document {
             }
             if !item.is_body() {
                 let plane = self.drawing_plane_in_history(item.id, &result.omitted)?;
-                if let Err(error) = engine.build_cancellable(&plane, stop) {
+                let failure = match engine.build_cancellable(&plane, stop) {
+                    Ok(mesh) => mesh.sketch_error.clone().inspect(|_| {
+                        result.sketch_supports.insert(item.id, mesh);
+                    }),
+                    Err(error) => Some(error),
+                };
+                if let Some(error) = failure {
                     if stop() { return None; }
                     result.rows.insert(item.id, HistoryRow {
                         mesh: None, failure: Some(error), waiting_for: None,
@@ -110,11 +124,18 @@ impl Document {
             let attempt = if let Some(tool) =
                 bad_tool.filter(|_| stock.is_some_and(|i| result.rows[&i.id].mesh.is_some()))
             {
-                Err(BuildError::about_feature(&item.name, format_args!("its tool {} failed", tool.name)))
+                // A tool built from a sketch with a missing driver is waiting for that
+                // sketch. The combination can pass on its good stock while it waits.
+                waiting_for = result.rows[&tool.id].waiting_for.filter(|id|
+                    self.item(*id).and_then(super::Item::sketch).is_some_and(|s| !s.part_curves.is_empty()));
+                if let Some(id) = waiting_for {
+                    Err(self.waiting_reason(item, id, &result)?)
+                } else {
+                    Err(BuildError::about_feature(&item.name, format_args!("its tool {} failed", tool.name)))
+                }
             } else if let Some(id) = unavailable {
                 waiting_for = Some(id);
-                let cause = self.item(id)?;
-                Err(BuildError::waiting_for(&item.name, &cause.name, result.rows[&id].failure.as_ref()))
+                Err(self.waiting_reason(item, id, &result)?)
             } else if missing_seed {
                 Err(BuildError::about_feature(&item.name, format_args!(
                     "{} failed, so there is no feature to repeat", stock?.name
@@ -137,7 +158,8 @@ impl Document {
                     ) || repeat
                         || bad_tool.is_some()
                         || matches!(item.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind);
-                    let mesh = if waiting_for.is_none() && can_pass && stock.is_some() {
+                    let can_pass_stock = can_pass && stock.is_some_and(|i| result.rows[&i.id].mesh.is_some());
+                    let mesh = if can_pass_stock && (waiting_for.is_none() || bad_tool.is_some()) {
                         // Recompile with the stock placement, including translated and rotated inputs.
                         result.omitted.insert(item.id);
                         let mesh = build(&result.omitted, engine).ok();
