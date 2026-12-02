@@ -19,6 +19,12 @@ This release includes the repairs from `fixshell` and `fixworkers`.
 - A cap too narrow for the offset to reach, or a surface whose offset cannot be verified,
   can still require triangles. STEP lists the approximate body as omitted.
 
+### Saving and recovery
+
+- If Solid closes during Save or Save As, it retires the recovery copy after the saved
+  revision is acknowledged. A failed write, a stopped worker or a missing reply leaves
+  the copy available. Edits made during Save remain recoverable.
+
 ### Interrupted commands and section measurements
 
 - A worker that stops during a job reports the failure instead of leaving the
@@ -27,6 +33,32 @@ This release includes the repairs from `fixshell` and `fixworkers`.
 - If checking two edges for a Hole fails, the first edge can be picked again.
 - Measure remembers the section cap that was visible at each click, including
   while a new offset is being prepared.
+
+## v0.29 “Nothing lost” (2026-12-02)
+
+- After an unexpected stop, choose **Open Recovered** in the window to resume unsaved
+  work. The offer names the document and shows the age of the copy. **Save** goes to
+  the original file and still checks whether another program changed it. Recovered
+  untitled documents ask for a name on Save. **Discard** takes two presses.
+- **Recent**, beside **Open**, lists the last ten files. A missing entry has a Remove
+  button. Opening a recent file uses the usual unsaved-changes and open-elsewhere checks.
+- Solid checks for edits every three seconds. A worker writes an ordinary `.solid`
+  copy under the user's application data directory. Each untitled document has its
+  own copy. A running window keeps ownership of its copy. A successful Save or a
+  confirmed discard retires it. If storage fails, the window reports the failure
+  and the worker retries while editing and saving remain available.
+- On macOS the default is `~/Library/Application Support/Solid`. `SOLID_DATA_DIR` selects
+  a different directory. Hidden automation
+  using `--remote` keeps recovery and Recent off unless it supplies one.
+  `demos/v0.29.sh` checks recovery, two windows, clean close, Recent and storage failure.
+
+**Known limits**
+
+An abrupt stop can lose edits made since the last completed copy. Recovery keeps
+completed segments of an unfinished sketch chain as an open path. An unfinished
+pointer gesture or text still being typed in a field needs to be entered again.
+Recovery stores one current document per window. View, selection and undo history
+start fresh when it opens.
 
 ## v0.30.2: the repairs for the reviews, second part (2026-12-02)
 

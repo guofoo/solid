@@ -1,6 +1,7 @@
 #!/bin/sh
 # A chronological tour, using menu and label hit rectangles from the running window.
 set -eu
+unset SOLID_DATA_DIR
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.28.XXXXXX")}
 mkdir -p "$out"

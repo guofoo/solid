@@ -2,6 +2,7 @@
 # v0.12 "Views and dimensions", on a hidden Metal window. Usage: demos/v0.12.sh [output-folder]
 # Build with cargo build --release --offline -p solid -p solid-remote-client.
 set -eu
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 APP="$ROOT/target/release/solid"
@@ -393,8 +394,8 @@ rc ui find role=button | awk -v row_y="$FIRST_ROW_Y" '
             if (size[1]<1 || at[1]+size[1]>1320) bad=1
         }
     }
-    END { exit (bad || buttons!=28) }
-' || fail "all 28 first-row button bounds must fit the 1320-point window"
+    END { exit (bad || buttons!=29) }
+' || fail "all 29 first-row button bounds must fit the 1320-point window"
 view_center=$(echo "$VIEW" | awk '{ print $1+$3/2 }')
 for view in Front Back Top Bottom Right Left; do
     press "$view"

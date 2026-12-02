@@ -2,6 +2,7 @@
 # Each feature is picked on the hidden window. Check the final measurements independently of
 # the picture: rounding a long edge removes a different volume than rounding the short one.
 set -eu
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.14.XXXXXX")}
 mkdir -p "$out"

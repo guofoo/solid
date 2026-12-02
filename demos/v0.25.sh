@@ -1,6 +1,7 @@
 #!/bin/sh
 # Sketch edits, persisted relations and exact solids on the hidden GPU window.
 set -eu
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.25.XXXXXX")}
 mkdir -p "$out"

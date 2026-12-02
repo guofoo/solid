@@ -39,7 +39,7 @@ enum ArcStage {
     Through(P2),
 }
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Drawing {
     pub tool: SketchTool,
     corners: Vec<P2>,
@@ -178,6 +178,11 @@ impl Drawing {
     pub fn hover(&mut self, p: P2) {
         self.pointer = Some(p);
     }
+    pub(super) fn recoverable_path(&self) -> Option<(P2, &[Segment])> {
+        if !matches!(self.tool, SketchTool::Path | SketchTool::Line) || self.segments.is_empty() { return None; }
+        Some((*self.corners.first()?, &self.segments))
+    }
+
     pub fn in_progress(&self) -> bool {
         !self.corners.is_empty()
     }

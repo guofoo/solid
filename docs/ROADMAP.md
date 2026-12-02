@@ -3,10 +3,11 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.28 and v0.30 are done and tagged, with v0.23.1 (repairs
-from the code audit), v0.25.1 (sketch speed) and v0.30.1 (thirty repairs for the first two
-reviews); v0.30.2 (the rest of them) is at the gate. In work: v0.29, and the repairs for two
-more reviews, of the day's second eight versions, which confirmed 18 faults.**
+**Status (2026-12-02): v0.1 to v0.30 are done, with v0.23.1 (repairs from the code audit),
+v0.25.1 (sketch speed) and v0.30.1 (thirty repairs for the first two reviews); v0.30.2 and
+v0.29 are at the gate. Every version of the two batches of 2026-12-02 has landed. In work:
+the repairs for two more reviews, of the day's second eight versions, which confirmed 18
+faults (v0.30.3).**
 
 ## How this roadmap works
 
@@ -472,6 +473,21 @@ the boss and its height changed from 10 to 12 on its label; a command run from t
 a face, an edge, a row and empty space; a part of twelve features no deeper than two
 levels; rolled back, with the bar.
 
+### v0.29 "Nothing lost"
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.29.sh` plays the demo below and checks it.
+
+- A recovery copy of unsaved work is written a few seconds after each change, in Solid's own
+  data folder, never beside the document. After an unclean end it is offered back in the
+  window: Open Recovered or Discard (decision N-073).
+- A Recent list of the last ten documents.
+
+Demo script: a part edited and not saved; the app ended at once, as a crash would; started
+again: the offer, Open Recovered, the same volume, Save to the original path, and the copy
+gone. The same for a document that never had a name. Discard, with its second press. A clean
+Quit leaving nothing. Two copies of Solid not offering each other's work. A data folder that
+cannot be written, and work going on. Recent, with a file that is gone.
+
 ### v0.30 "Habits"
 
 Timebox: half a day. Done on 2026-12-02. `demos/v0.30.sh` plays the demo below and checks it.
@@ -497,13 +513,6 @@ parts from a description, on v0.14.5 and again on v0.19: a pipe flange, an angle
 an enclosure. All three were finished, and every volume worked out by hand matched to three
 decimals. Their first sentence: "nothing can be placed relative to the part". What they
 reached for and did not find, by what it cost them, is the order below. v0.20, v0.21 and v0.24 have landed and are under Done.
-
-### v0.29 "Nothing lost"
-
-Nobody has lost work yet, and nobody has spent an afternoon in it yet.
-
-- A recovery copy of unsaved work, offered back in the window after an unclean end.
-- A list of recent files.
 
 ### The repairs for the reviews of 2026-12-02
 
