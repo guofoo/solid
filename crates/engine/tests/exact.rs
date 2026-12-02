@@ -112,10 +112,10 @@ fn the_ten_trial_bodies_have_the_measures_of_their_analytic_surfaces() {
             Solid::Shell {
                 solid: block().into(),
                 thickness: 1.,
-                open: Some(FacePick {
+                open: vec![FacePick {
                     point: [0., 6., 0.],
                     normal: [0., 1., 0.],
-                }),
+                }],
             },
             1068.,
             2208.,
@@ -742,7 +742,7 @@ fn a_tapered_shells_display_encloses_its_measured_material() {
             height: 8.,
         }),
         thickness: 0.2,
-        open: None,
+        open: vec![],
     };
     let mesh = MeshEngine::new().build(&solid).unwrap();
     assert!(mesh.exact);
@@ -872,7 +872,7 @@ fn a_shell_cavity_cannot_reopen_above_its_collapse_thickness() {
         let solid = Solid::Shell {
             solid: block().into(),
             thickness: t,
-            open: None,
+            open: vec![],
         };
         let result = engine.build(&solid);
         assert_eq!(
@@ -1120,7 +1120,7 @@ fn a_short_open_tray_accepts_the_same_face_pick_at_any_normal_magnitude() {
         let shell = Solid::Shell {
             solid: Box::new(Solid::Box { size: [20., 4., 20.] }),
             thickness: 3.,
-            open: Some(FacePick { point: [0., 2., 0.], normal }),
+            open: vec![FacePick { point: [0., 2., 0.], normal }],
         };
         let mesh = engine.build(&shell).unwrap();
         assert!((mesh.volume - (1600. - 196.)).abs() < 1e-6);
