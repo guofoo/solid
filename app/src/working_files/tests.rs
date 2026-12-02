@@ -337,10 +337,8 @@ fn window_tests_leave_inherited_working_files_alone() {
         return;
     }
     let root = Temp::new();
-    let status = std::process::Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", "working_files::tests::window_tests_leave_inherited_working_files_alone"])
-        .env(CHILD, "1").env("SOLID_DATA_DIR", &*root).status().unwrap();
-    assert!(status.success());
+    crate::tests::run_test_in_child("working_files::tests::window_tests_leave_inherited_working_files_alone",
+        std::process::Command::new(std::env::current_exe().unwrap()).env(CHILD, "1").env("SOLID_DATA_DIR", &*root));
     assert_eq!(fs::read_dir(&*root).unwrap().count(), 0);
 }
 
@@ -687,6 +685,50 @@ fn a_second_quit_during_a_save_that_never_replies_ends_at_once_and_keeps_the_cop
     assert_eq!(copies(&root), [copy.clone()]);
     assert_eq!(fs::read(copy).unwrap(), bytes);
     drop(sender);
+}
+
+// Review E, S2/F4: the reviewer's probe, changed to ruling 6. A Quit or a close held by a
+// Save brings the recovery copy up to date at once; a second Quit ends at once and the copy
+// with the newest edit is already there.
+#[test]
+fn a_held_quit_or_close_brings_the_recovery_copy_up_to_date_and_a_second_quit_keeps_it() {
+    for by_close in [false, true] {
+        let (sender, receive) = channel();
+        let root = Temp::new();
+        let (mut cx, mut app) = start(&root);
+        app.s.doc.add(ShapeKind::Box); // edit A, in the recovery copy
+        tick(&mut cx, &mut app);
+        app.s.doc.add(ShapeKind::Sphere); // edit B, newer than the copy
+        let newest = app.s.doc.items().to_vec();
+        let holds_newest = |root: &Path| copies(root).iter()
+            .any(|c| Document::open(c).is_ok_and(|d| d.items() == newest));
+        assert!(!holds_newest(&root));
+        // A Save that does not answer.
+        app.s.file = Some(PendingFile { path: root.join("part.solid"), receive, operation: FileOperation::Save });
+        let quit = |cx: &mut Cx, app: &mut App| {
+            let event = Event::QuitRequested(QuitRequestedEvent::new(QuitReason::Menu));
+            app.handle_event(cx, &event);
+            let Event::QuitRequested(request) = event else { unreachable!() };
+            request.handled.get()
+        };
+        if by_close {
+            assert!(!app.request_window_close(&mut cx), "the close did not wait for the file");
+        } else {
+            assert!(quit(&mut cx, &mut app), "the first Quit did not wait for the file");
+        }
+        let end = Instant::now() + crate::worker_failures::GATE_WAIT;
+        while !holds_newest(&root) {
+            assert!(Instant::now() < end, "the held Quit did not bring the recovery copy up to date");
+            app.file_notifications(&mut cx);
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        assert!(app.s.file.is_some(), "the Save was answered");
+        assert!(!quit(&mut cx, &mut app), "the second Quit was held");
+        app.handle_event(&mut cx, &Event::Shutdown);
+        assert!(holds_newest(&root), "the newest edit is in neither the file nor a recovery copy at exit");
+        drop(sender);
+        settle_recent();
+    }
 }
 
 #[test]

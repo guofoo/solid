@@ -9,8 +9,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   approximate ("about 94204 mm3") and leave it out of STEP; it now stays exact at
   94,200.398 mm3 and says "A copy removes no additional material". The same holds for a
   picked face, a pattern whose copy lies in air against a face, a boss copy wholly inside
-  the part, and a copy that meets the part along an edge only. This was already so in
-  v0.30.5. A copy that changes the part and cannot be verified, such as a slot copy that
+  the part, and a copy that meets the part along an edge only. The fault was already
+  there in v0.30.5. A copy that changes the part and cannot be verified, such as a slot copy that
   meets the first slot along a line, is still shown as approximate and says so.
 - "The repeated feature leaves pieces that do not touch" is said only when a copy makes a
   new loose piece. A part that was already in two pieces no longer gets it from every
@@ -23,10 +23,16 @@ One entry per version: what a user can now do, and what is known not to work yet
   still opens.
 - While the feature built from a sketch has failed or waits for a failed input, the
   sketch is shown, so you can see what to fix. It is hidden again when the feature builds.
-- The tests of the recovery copies, the Recent list, the file lock and the Mirror plane
-  list wait for what they need up to `tools/gate/hang-seconds`, and the file-lock test no
-  longer measures time: it checks that the Save finished, with its notice, while another
-  process held the lock.
+- A Quit or a close held while a file is being written brings the recovery copy up to
+  date at once. A second Quit still ends at once, and the copy then holds every edit made
+  before the first Quit. This replaces what v0.30.6 said: that a second Quit keeps "the
+  last recovery copy that was written", which could miss the newest edits.
+- The reason an approximate body is approximate can be read in full in the panel.
+- Every test waits for what it needs up to `tools/gate/hang-seconds`; none ends on a clock
+  of its own, and the file-lock test no longer measures time: it checks that the Save
+  finished, with its notice, while another process held the lock. A test reads the
+  sources and fails on a wait with a literal number of seconds outside four places it
+  names. A test that runs itself in a second process fails if that process ran no test.
 - Resizing a dimensioned profile keeps the part exact. In the pillow block, changing the
   base from 120 to 160 (or to 150), or raising the boss from 45 to 60, made Extrude 1
   "about 217581 mm3 ... approximate" and failed the Fillet, the slot cut, the Mirror and
@@ -53,13 +59,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 - In the pillow block, a centred base of 100 puts the slots past its ends, and the slot
   sketch says it "could not verify the side of Extrude 1" it stands on. At 110 and above,
   and off centre from 100, the part builds exactly.
-
-- The helpers behind the Save and Open tests in `app/src/main.rs` still stop on a clock
-  of 5 to 20 seconds; they are repaired with the split of that file.
-- A second Quit during a Save that hangs ends at once. Edits made after the last recovery
-  copy are then in neither file.
-- The reason an approximate body is approximate is cut off in the panel.
-- The other known problems of v0.30.6 stand.
+- Four tests still hold a lock or a write for one to four seconds to stand for a slow
+  disk. They never end a wait: a busy machine can only make them weaker, not fail them.
+- The other known problems of v0.30.6 stand, except those repaired above.
 
 ## v0.30.6: the repairs for the third by-hand session (2026-12-02)
 

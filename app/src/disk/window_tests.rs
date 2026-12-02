@@ -57,12 +57,11 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
             let registry = dir.join("solid-open-documents");
             if first.starts_with("busy-") { std::fs::create_dir(&registry).unwrap(); }
             else { std::fs::write(&registry, b"leave this alone").unwrap(); }
-            let result = std::process::Command::new(std::env::current_exe().unwrap())
-                .args(["--exact", "disk::window_tests::registry_failure_allows_open_save_as_and_save_and_warns_once"])
-                .env(CHILD, first).env("TMPDIR", &dir).env("SOLID_LOCK_DIR", &registry).status().unwrap();
+            crate::tests::run_test_in_child("disk::window_tests::registry_failure_allows_open_save_as_and_save_and_warns_once",
+                std::process::Command::new(std::env::current_exe().unwrap())
+                    .env(CHILD, first).env("TMPDIR", &dir).env("SOLID_LOCK_DIR", &registry));
             if !first.starts_with("busy-") { assert_eq!(std::fs::read(&registry).unwrap(), b"leave this alone"); }
             std::fs::remove_dir_all(dir).unwrap();
-            assert!(result.success(), "{first}");
         }
         return;
     }

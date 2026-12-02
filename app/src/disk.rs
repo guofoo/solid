@@ -360,10 +360,9 @@ mod open_tests {
         let path = dir.join("part.solid");
         fs::write(&path, []).unwrap();
         let _held = held(claim(&path, None, false).unwrap());
-        let result = Command::new(std::env::current_exe().unwrap())
-            .args(["--exact", "disk::open_tests::independent_test_processes_can_claim_the_same_document"])
-            .env(CHILD, &path).status().unwrap();
-        assert!(result.success(), "the two test runs shared a registry");
+        // Fails if the two test runs shared a registry.
+        crate::tests::run_test_in_child("disk::open_tests::independent_test_processes_can_claim_the_same_document",
+            Command::new(std::env::current_exe().unwrap()).env(CHILD, &path));
     }
 
     #[cfg(unix)]
@@ -380,8 +379,8 @@ mod open_tests {
         // Hold a child between fork and exec, when even close-on-exec file
         // descriptors still refer to the parent's open file descriptions.
         let (mut parent, mut child) = UnixStream::pair().unwrap();
-        parent.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
-        child.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
+        parent.set_read_timeout(Some(crate::worker_failures::GATE_WAIT)).unwrap();
+        child.set_read_timeout(Some(crate::worker_failures::GATE_WAIT)).unwrap();
         let worker = std::thread::spawn(move || {
             let mut command = Command::new("true");
             // The child only uses read and write before exec.
@@ -444,9 +443,10 @@ mod open_tests {
             .args(["--exact", "disk::open_tests::the_os_releases_an_open_document_when_a_process_exits_without_dropping_it"])
             .env(CHILD_PATH, &path).env("SOLID_LOCK_DIR", &*Registry::current())
             .stdin(Stdio::piped()).spawn().unwrap();
-        let start = Instant::now();
+        let end = Instant::now() + crate::worker_failures::GATE_WAIT;
         while !other.exists() {
-            assert!(start.elapsed() < Duration::from_secs(10) && process.try_wait().unwrap().is_none());
+            assert!(process.try_wait().unwrap().is_none(), "the holder ended before it opened the document");
+            assert!(Instant::now() < end, "the holder did not say it opened the document");
             std::thread::sleep(Duration::from_millis(10));
         }
         assert!(matches!(claim(&path, None, false).unwrap(), OpenClaim::Elsewhere));

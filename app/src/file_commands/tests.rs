@@ -140,7 +140,8 @@ fn a_waiting_file_worker_leaves_view_commands_live_and_preserves_the_busy_status
     let (release, wait) = std::sync::mpsc::channel();
     app.start_file(&mut cx, PathBuf::from("pending.solid"), FileOperation::Save, move |_| {
         assert_ne!(std::thread::current().id(), ui_thread);
-        wait.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+        // Held until the test lets it go (or ends and drops its end).
+        let _ = wait.recv();
         Err("Could not save pending.solid".into())
     });
     app.handle_signal(&mut cx);
@@ -188,10 +189,10 @@ fn export_panel_reply_uses_the_save_worker_and_keeps_the_document_modified() {
     let job = app.s.next_job().unwrap();
     app.s.accept_body(id, MeshEngine::new().build(&job.bodies[0].1));
     app.s.prepare_stl().unwrap();
-    let limit = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let limit = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     let stl = loop {
         if let Some(result) = app.s.prepared_stl() { break result.unwrap(); }
-        assert!(std::time::Instant::now() < limit);
+        assert!(std::time::Instant::now() < limit, "the STL was not prepared");
         std::thread::yield_now();
     };
     app.s.asked = Some(Asked::Export(app.s.doc.revision(), stl));
@@ -215,7 +216,7 @@ fn export_panel_reply_uses_the_save_worker_and_keeps_the_document_modified() {
 #[test]
 fn export_dialog_answers_report_cancellation_success_and_write_errors() {
     use solid_engine::Engine;
-    use std::time::{Duration, Instant};
+    use std::time::Instant;
     let (mut cx, mut app) = widget_tree_without_a_window();
     let id = app.s.doc.add(ShapeKind::Box);
     let job = app.s.next_job().unwrap();
@@ -239,7 +240,7 @@ fn export_dialog_answers_report_cancellation_success_and_write_errors() {
     ] {
         app.command(&mut cx, Command::ExportStl);
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Preparing STL");
-        let deadline = Instant::now() + Duration::from_secs(5);
+        let deadline = Instant::now() + crate::worker_failures::GATE_WAIT;
         while app.s.asked.is_none() {
             assert!(Instant::now() < deadline, "the STL encoder did not finish");
             app.show_export_dialog_when_ready(&mut cx);
@@ -516,9 +517,9 @@ fn open_rechecks_a_feature_committed_while_the_chooser_was_up() {
     app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
     let open = Command::Discard(Discard::Open);
     assert!(app.command(&mut cx, open));
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.selection == [sketch] {
-        assert!(std::time::Instant::now() < deadline);
+        assert!(std::time::Instant::now() < deadline, "the Revolve was not built");
         app.take_built(&mut cx);
         std::thread::yield_now();
     }

@@ -316,7 +316,10 @@ script_mod! {
                                 use_pick := Button{visible: false text: "Use Pick"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
                                 readouts := View{
-                                    width: Fill height: 132 flow: Down
+                                    // Fixed, so a readout never moves the fields below it; four lines
+                                    // for the build state hold the longest reason a body is approximate
+                                    // (review E, S6).
+                                    width: Fill height: 184 flow: Down
                                     padding: Inset{right: 10}
                                     size_note_slot := View{width: Fill height: 42
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}

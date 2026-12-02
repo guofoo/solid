@@ -996,6 +996,10 @@ fn numbers(value: &Value) -> Option<[f64; 3]> {
 }
 
 #[cfg(test)]
+#[path = "../tests/support/child.rs"]
+mod child;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -1130,10 +1134,8 @@ mod tests {
     fn deep_feature_chain_opens_builds_and_saves_in_a_subprocess() {
         const CHILD: &str = "SOLID_DEEP_CHAIN_TEST";
         if std::env::var_os(CHILD).is_none() {
-            let status = std::process::Command::new(std::env::current_exe().unwrap())
-                .args(["--exact", "file::tests::deep_feature_chain_opens_builds_and_saves_in_a_subprocess"])
-                .env(CHILD, "1").status().unwrap();
-            assert!(status.success(), "deep feature chain child exited with {status}");
+            child::run_test_in_child("file::tests::deep_feature_chain_opens_builds_and_saves_in_a_subprocess",
+                std::process::Command::new(std::env::current_exe().unwrap()).env(CHILD, "1"));
             return;
         }
         let mut doc = Document::new();

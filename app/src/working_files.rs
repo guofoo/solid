@@ -307,6 +307,8 @@ impl Files {
         // Tests join it before removing their folder; Solid lets it go.
         #[cfg(test)]
         tests::DETACHED_RECENT.with(|d| d.borrow_mut().push(self.recent_worker));
+        #[cfg(not(test))]
+        drop(self.recent_worker);
         // Shutdown has already left the event loop. The recovery worker finishes its
         // queue (the last recovery copy, a retirement) and ends; the wait ends on that
         // fact, not on a clock (N-078). A panic ends it too. Without the wait, an
@@ -437,12 +439,17 @@ impl App {
         }
     }
 
+    /// Write the recovery copy of the document as it is now, without waiting for the timer.
+    pub(super) fn update_working_copy(&mut self) {
+        if let Some(files) = &mut self.files {
+            files.busy = None;
+            files.snapshot(&self.s);
+        }
+    }
+
     pub(super) fn finish_working_files(&mut self, discard: bool, wait: bool) {
-        if let Some(mut files) = self.files.take() {
-            if !discard {
-                files.busy = None;
-                files.snapshot(&self.s);
-            }
+        if !discard { self.update_working_copy(); }
+        if let Some(files) = self.files.take() {
             files.finish(discard, wait);
         }
     }

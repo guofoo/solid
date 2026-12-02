@@ -3,12 +3,28 @@
 use super::*;
 
 pub(super) fn wait_for_file(cx: &mut Cx, app: &mut App) {
-    let limit = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    let limit = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.file.is_some() {
-        assert!(std::time::Instant::now() < limit);
+        assert!(std::time::Instant::now() < limit, "the file operation did not finish: {}", app.ui.label(cx, ids!(status)).text());
         app.finish_file(cx);
         std::thread::yield_now();
     }
+}
+
+/// Runs the test `name` of this test binary in a child process set up by `command` (its
+/// program, environment and any extra arguments), and fails unless the child ran exactly that
+/// one test and it passed. A test that was moved or renamed would otherwise run nothing in the
+/// child, which ends with success.
+pub(crate) fn run_test_in_child(name: &str, command: &mut std::process::Command) -> std::process::Output {
+    let output = command.arg("--exact").arg(name).output().unwrap();
+    let out = String::from_utf8_lossy(&output.stdout);
+    let err = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        output.status.success() && out.contains("running 1 test") && out.contains("test result: ok. 1 passed"),
+        "the child process did not run {name} alone and pass ({}):\n{out}\n{err}",
+        output.status,
+    );
+    output
 }
 
 pub(crate) fn widget_tree_without_a_window() -> (Cx, App) {
@@ -25,10 +41,8 @@ fn deep_history_opens_through_the_window_controller_and_worker() {
     const CHILD: &str = "SOLID_DEEP_WINDOW_CONTROLLER_TEST";
     let Ok(chain) = std::env::var(CHILD) else {
         for chain in ["shell", "mixed"] {
-            let status = std::process::Command::new(std::env::current_exe().unwrap())
-                .args(["--exact", "tests::deep_history_opens_through_the_window_controller_and_worker"])
-                .env(CHILD, chain).status().unwrap();
-            assert!(status.success(), "{chain} window controller child exited with {status}");
+            run_test_in_child("tests::deep_history_opens_through_the_window_controller_and_worker",
+                std::process::Command::new(std::env::current_exe().unwrap()).env(CHILD, chain));
         }
         return;
     };
@@ -55,7 +69,7 @@ fn deep_history_opens_through_the_window_controller_and_worker() {
     app.open_from(&mut cx, path.clone());
     wait_for_file(&mut cx, &mut app);
     assert_eq!(app.s.tree_rows().len(), 2002);
-    let limit = std::time::Instant::now() + std::time::Duration::from_secs(20);
+    let limit = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while !app.s.bodies.contains_key(&2001) {
         assert!(std::time::Instant::now() < limit, "worker did not return the root");
         app.take_built(&mut cx);
@@ -71,3 +85,5 @@ fn deep_history_opens_through_the_window_controller_and_worker() {
 }
 
 mod window;
+
+mod clocks;
