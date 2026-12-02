@@ -88,6 +88,7 @@ impl State {
             self.picks.retain(|p| p.body != id);
             None
         };
+        self.remember_hole_entries(&mesh);
         self.bodies.insert(id, BuiltBody { current: true, mesh, view });
         self.record_body_status(id);
         match (picks, measure.and_then(|m| m.apply(self, id))) {
@@ -123,7 +124,11 @@ impl App {
         self.pending_hole_fields = Some(PendingHoleFields {
             hole: item.id, pick, revision: self.s.doc.revision(), source, mesh: mesh.clone(), ready: Some(ready),
         });
-        let name = item.pick_names.first().cloned().flatten();
+        let (at, name) = if pick.is_some() {
+            self.s.hole_repair_place(item.id, at)
+        } else {
+            (at, item.pick_names.first().cloned().flatten())
+        };
         let mesh = mesh.clone();
         self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
             let face = match pick {

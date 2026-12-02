@@ -28,6 +28,9 @@ impl Document {
 impl Sketch {
     fn trim(&mut self, id: CurveId, at: P2, ids: &mut SketchIds) -> Result<(usize, usize), String> {
         let curve = self.curve(id).ok_or("Pick a curve to trim.")?;
+        if self.is_part_curve(id) {
+            return Err("Use Release Reference before trimming a converted edge.".into());
+        }
         if self.is_construction(id) {
             return Err("Pick a drawing curve to trim.".into());
         }

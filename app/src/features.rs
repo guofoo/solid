@@ -25,6 +25,7 @@ pub enum SketchCommand {
     Fillet,
     Copy(sketch_copies::CopyTool),
     Constrain(dimensions::Command),
+    Part(part_sketch::Action),
     Feature(Feature),
     Sections(sections::Sections),
 }
@@ -36,6 +37,9 @@ pub struct Editor {
     pub on_picked_face: bool,
     pub id: ItemId,
     pub drawing: Drawing,
+    pub source_picks: Vec<solid_engine::ProjectedEdge>,
+    pub choosing_reference: bool,
+    pub source_point: Option<(solid_engine::P2, f64)>,
     pub face_snaps: Vec<solid_engine::P2>,
     pub picked: Vec<dimensions::Pick>,
     pub drag: Option<dimensions::Drag>,
@@ -176,7 +180,7 @@ impl State {
     }
     pub fn edit_sketch(&mut self) -> String {
         if let [id]=self.selection[..] {
-            if self.doc.sketch_has_support(id) {
+            if self.doc.sketch_has_support(id) && sketch(&self.doc,id).is_some_and(|s| s.part_curves.is_empty()) {
                 if let Some(reason)=self.failure_text(id) {
                     if let Some(plane) = self.doc.item(id).and_then(|i| i.plane_link).and_then(|link| self.doc.item(link.plane)) {
                         return format!("{reason} Select {} and press Use Pick.", plane.name);
@@ -199,6 +203,9 @@ impl State {
             id,
             drawing,
             face_snaps,
+            source_picks: vec![],
+            source_point: None,
+            choosing_reference: false,
             on_picked_face: false,
             picked: vec![],
             drag: None,
@@ -285,7 +292,7 @@ impl State {
     }
     pub fn sketch_look(&self, id: ItemId) -> Option<SketchLook> {
         sketch(&self.doc, id)?;
-        if self.failures.contains_key(&id) { return None; }
+        if self.failures.contains_key(&id) && sketch(&self.doc,id)?.part_curves.is_empty() { return None; }
         if self.editor.as_ref().is_some_and(|e| e.id == id) {
             return Some(SketchLook::Active);
         }

@@ -31,6 +31,8 @@ mod sweep;
 mod draft;
 mod placement;
 mod face_plane;
+mod part_reference;
+pub use part_reference::{ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, hold_external};
 pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
 mod sketch;
@@ -228,6 +230,12 @@ pub struct Mesh {
     pub(crate) item_frames: std::collections::HashMap<u64, (names::Axes, P3)>,
     pub face_names: Vec<Option<PickName>>,
     pub edge_names: Vec<Option<PickName>>,
+    pub sketch_face_fill: std::sync::Arc<Vec<ProjectedFaceTriangle>>,
+    pub(crate) incomplete_reference_faces: std::collections::HashSet<u32>,
+    pub sketch_error: Option<BuildError>,
+    pub sketch_edges: std::sync::Arc<Vec<ProjectedEdge>>,
+    pub sketch_geometry: Option<std::sync::Arc<SketchGeometry>>,
+    pub(crate) part_edges: Vec<part_reference::PartEdge>,
     pub(crate) straight_edges: Vec<Option<P3>>,
     pub(crate) straight_segments: Vec<Option<[P3; 2]>>,
     pub(crate) round_edges: Vec<Option<RoundGeometry>>,
@@ -236,7 +244,7 @@ pub struct Mesh {
     pub(crate) edge_members: Vec<(usize, PickName, Vec<P3>)>,
     pub captured: Vec<Option<PickName>>,
     /// Actual drill point validated by an explicit repair command.
-    pub repaired_hole_entry: Option<FacePick>,
+    pub repaired_hole_entry: Option<(FacePick, bool)>,
     pub(crate) resolved: Vec<bindings::Hint>,
     pub(crate) hole_command_input: Option<std::sync::Arc<Mesh>>,
     /// Validated kernel bounds in model coordinates, before display rounding.

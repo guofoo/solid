@@ -61,6 +61,9 @@ impl Sketch {
             }
         }
         let (index, i, prev, next) = joint.ok_or("Pick a corner where two lines of one outline meet.")?;
+        if self.is_part_curve(prev) || self.is_part_curve(next) {
+            return Err("This corner follows the part. Release its converted edges before rounding it.".into());
+        }
         let (Some(Curve::Line { a, .. }), Some(Curve::Line { b, .. })) = (self.curve(prev), self.curve(next)) else {
             return Err("A sketch fillet needs two straight lines at the picked corner.".into());
         };

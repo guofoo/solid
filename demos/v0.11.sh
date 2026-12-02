@@ -336,7 +336,9 @@ expect "moved hole X" "-30|0" hole_xy
 enter_field 4 7
 expect "hole offsets" "-30|7" hole_xy
 enter_field 4 80
-expect_status "The hole centre must lie on its picked face"
+expect_status "Centre outside the face. Edit the other coordinate or press Escape to cancel."
+key Escape
+expect_status "Hole position edit cancelled"
 expect "unchanged hole coordinates" "-30|7" hole_xy
 press "Linear Pattern 1"
 expect_volume_near 23215 2
@@ -395,7 +397,9 @@ expect_field 0 name "Hole 1"
 retry 50 read_initial_hole_xy || fail "Hole 1 face X and Y did not become editable within 5 seconds"
 [ "$before_centre" != "0|0" ] || fail "the drilled hole must begin off centre"
 enter_field 3 15
-expect_status "The hole centre must lie on its picked face"
+expect_status "Centre outside the face. Edit the other coordinate or press Escape to cancel."
+key Escape
+expect_status "Hole position edit cancelled"
 expect "off-boss edit refused above the plate" "$before_centre" hole_xy
 press Centre
 expect_status "Hole centred on its face"

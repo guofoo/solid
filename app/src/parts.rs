@@ -71,6 +71,7 @@ impl State {
     }
 
     pub(super) fn pick_part(&mut self, hit: Option<PickedPart>, additive: bool) -> String {
+        self.hole_draft = None;
         self.pick_intent += 1;
         if !additive { self.headings.clear(); } else if let Some(p)=hit { self.headings.remove(&p.body); }
         let Some(hit) = hit else {
