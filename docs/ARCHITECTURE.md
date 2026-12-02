@@ -69,14 +69,19 @@ Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
 - The mesh engine has no lasting names for faces and edges. A feature remembers a picked edge
   as a point on it, and a picked face as a point and its normal, in its body's own frame
   (N-019). Indices are good for one build only.
-- A sketch on a face is an ordinary sketch placed on the face when it is made (N-021).
+- A v0.15 face sketch references the displayed input body and stores its face name and grid in
+  the generating item's frame. This reference participates in cycle checks without owning a tree
+  row. The workers resolve the named plane for both the editor and the feature recipe. Coplanar
+  pieces share a plane. The resolved placement lives in the build result. A Union or Cut wraps
+  the referenced stock in its existing tree slot. Sketches saved through v0.14.5 keep their
+  fixed placement until an explicit **Use Pick**.
 
 A finishing pick can also carry an exact name (v0.14). The document tags recipe nodes with
 item IDs and sketch curve IDs. The engine translates kernel origins into generating roles,
 including the two incident faces of an edge and the other faces at its ends when needed.
 The command worker captures the name against the input before cutting or rounding. A rebuild
 resolves it on that input and retains the last good body if it is gone or ambiguous. Hole
-positions are offsets from the centre of the named face in its generating item's frame.
+positions are anchored in the generating item's frame and projected onto the named face.
 The preview reuses resolved points for an unchanged input recipe. The replacement worker
 rebinds selected and hovered parts by a unique name, or by the local hit for point picks.
 Only explicit document edits persist names. Geometry caches, kernel keys and per-build
