@@ -3462,7 +3462,7 @@ mod tests {
             names
         };
         assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
-            "New", "Open", "Save", "Save As", "Export STL", "Export STEP", "Undo", "Redo",
+            "New", "Open", "Import STEP", "Save", "Save As", "Export STL", "Export STEP", "Undo", "Redo",
             "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Perspective", "Section",
             "Shaded Edges", "Shaded", "Wireframe",
         ]);
