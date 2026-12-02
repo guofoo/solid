@@ -263,7 +263,8 @@ impl App {
         }
         let picking = self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Pick);
         viewport.set_free_placement(cx, self.s.editor.is_some());
-        viewport.set_label_picking(picking || self.s.editor.as_ref()
+        viewport.set_label_picking(picking);
+        viewport.set_projected_sketch_picking(self.s.editor.as_ref()
             .is_some_and(|e| e.drawing.tool == SketchTool::Dimension));
         viewport.set_point_dragging(cx, picking);
         self.update_snap_points(cx);
