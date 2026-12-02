@@ -912,6 +912,8 @@ pub struct App {
     #[rust]
     committed_sketches: Vec<solid_viewport::SceneSketch>,
     #[rust]
+    sketch_fill: solid_engine::SketchFillCache,
+    #[rust]
     sketch_frame: Option<(ItemId, solid_viewport::SketchPlane)>,
     #[rust]
     replacements: Option<replacement::Mailbox>,

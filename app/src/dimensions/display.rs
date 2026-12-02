@@ -169,11 +169,12 @@ impl<'a> Curves<'a> {
 }
 #[cfg(test)]
 pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, picks: &[Pick], matrix: M34, show_marks: bool) -> Display {
-    compose_with_corners(id, sk, g, solved, picks, matrix, show_marks, &g.angle_guide_reversals(), None)
+    compose_with_corners(id, sk, g, solved, picks, matrix, show_marks, &g.angle_guide_reversals(), None, None)
 }
 
 pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, picks: &[Pick],
-    matrix: M34, show_marks: bool, corners: &HashMap<(u32, u32), [bool; 2]>, committed: Option<&Profile>) -> Display {
+    matrix: M34, show_marks: bool, corners: &HashMap<(u32, u32), [bool; 2]>, committed: Option<&Profile>,
+    fill: Option<&mut solid_engine::SketchFillCache>) -> Display {
     let _mesh = solid_engine::sketch_trace::span("drawing");
     let curves = Curves::new(sk, g, corners);
     let (u, v, _) = solid_engine::plane_axes(sk.plane);
@@ -189,7 +190,10 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
             &preview
         }
     };
-    let mesh = solid_engine::sketch_mesh(profile, sk.plane);
+    let mesh = match fill {
+        Some(cache) => cache.mesh(profile, sk.plane),
+        None => solid_engine::sketch_mesh(profile, sk.plane),
+    };
     display.area = mesh.as_ref().ok().map(|mesh| mesh.area);
     let mesh = mesh.unwrap_or_default();
     let mut fill = Some((mesh.fill_positions, mesh.fill_indices));
