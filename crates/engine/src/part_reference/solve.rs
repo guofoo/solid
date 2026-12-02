@@ -93,7 +93,7 @@ impl ReferenceSketch {
             .constraints
             .iter()
             .filter_map(|&(_, relation)| match relation {
-                Constraint::PointOn(point, curve) => {
+                Constraint::PointOn(point, curve) | Constraint::ArcContact(point, curve) => {
                     projections.get(&curve).map(|&(shape, name)| (point, shape, name))
                 }
                 _ => None,

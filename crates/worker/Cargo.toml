@@ -1,0 +1,6 @@
+[package]
+name = "solid-worker"
+description = "Thread exit and reply handling shared by Solid's background workers."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

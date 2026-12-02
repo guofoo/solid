@@ -29,7 +29,7 @@ impl Sketch {
                     continue;
                 }
                 let linked = match relation {
-                    Constraint::PointOn(p, c) | Constraint::DistanceToLine(p, c, _) => {
+                    Constraint::PointOn(p, c) | Constraint::ArcContact(p, c) | Constraint::DistanceToLine(p, c, _) => {
                         c == id && point.is_none_or(|hit| hit == p)
                     }
                     Constraint::Coincident(a, b) => {
@@ -133,6 +133,7 @@ impl Sketch {
             *relation = match *relation {
                 Coincident(a, b) => Coincident(point(a), point(b)),
                 PointOn(p, c) => PointOn(point(p), line(c)),
+                ArcContact(p, c) => ArcContact(point(p), line(c)),
                 DistanceToLine(p, c, v) => DistanceToLine(point(p), line(c), v),
                 Distance(a, b, v) => Distance(point(a), point(b), v),
                 Parallel(a, b) => Parallel(line(a), line(b)),
@@ -309,7 +310,6 @@ impl Document {
                 unreachable!()
             };
             sk.part_curves.remove(index);
-            sk.inspection = Default::default();
             if index + 1 < item.pick_names.len() {
                 item.pick_names.remove(index + 1);
             }
@@ -457,15 +457,22 @@ impl Document {
             {
                 return Err("The sketch has changed. Pick the geometry again.".into());
             }
-            s.inspection = Default::default();
             s.points.clone_from(&g.points);
             s.curves.clone_from(&g.curves);
         }
         let before = candidate.revision();
+        // A tool can create a supporting datum and then its drawing geometry.
+        // Keep its explicit undo name across all those edits and the outer commit.
+        candidate.begin_group();
         let value = edit(&mut candidate)?;
+        candidate.end_group();
         if candidate.revision() != before {
             let result = candidate.item(id).unwrap().clone();
-            self.change(id, |item| *item = result);
+            if self.change(id, |item| *item = result) {
+                if let Some(name) = candidate.undo.back().and_then(|step| step.name.as_deref()) {
+                    self.name_last_edit(name);
+                }
+            }
             self.sketch_ids = candidate.sketch_ids;
             self.next_outline_id = candidate.next_outline_id;
         }

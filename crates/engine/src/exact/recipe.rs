@@ -529,9 +529,29 @@ pub(super) fn lower(
                 )));
             }
             crate::shell::check_cavity(solid, thickness, open)?;
-            let source = child(graph, solid)?;
+            let round = match unplaced(solid) {
+                Solid::Sphere { .. } | Solid::Torus { .. } | Solid::Cylinder { top_radius: 0., .. } => {
+                    super::round::Round::identify(solid)
+                }
+                _ => None,
+            };
+            let source = if let Some(primitive) = &round {
+                let first = graph.len();
+                let id = primitive.node(graph)?;
+                if let Some(tag) = &primitive.tag {
+                    origins.claim(graph, first, tag);
+                }
+                id
+            } else {
+                child(graph, solid)?
+            };
             let steps = g::eval::brep_steps(graph, source);
-            let mesh = worker.mesh_diagnostic(steps.clone(), CHORD, Some(stop))?;
+            let mesh = if let Some(primitive) = round {
+                let properties = worker.display_properties(steps.clone(), stop)?;
+                std::sync::Arc::new(primitive.mesh(&properties.faces)?)
+            } else {
+                worker.mesh_diagnostic(steps.clone(), CHORD, Some(stop))?
+            };
             let normals = open.iter().copied().map(crate::finish::normal).collect::<Result<Vec<_>, _>>()?;
             crate::shell::check_spans(&mesh, thickness, normals.iter().copied())?;
             let openings = if open.is_empty() {

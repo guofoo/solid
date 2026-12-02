@@ -243,6 +243,7 @@ fn measure_consumes_viewport_picks_escape_and_tool_changes_and_is_refused_in_a_s
             ViewportAction::PickSurface {
                 body: id,
                 point: [3., 4., 15.],
+                cap: None,
             },
         );
     });
@@ -489,7 +490,9 @@ fn a_section_cap_point_survives_only_while_its_section_still_contains_material()
     s.accept_body(id, MeshEngine::mesh_only().build(&solid));
     s.toggle_section();
     let hit = Hit { body: id, point: [0.; 3], part: None };
-    s.measurement.pick(s.measurement_point(hit).unwrap());
+    let mut point = s.measurement_point(hit).unwrap();
+    point.anchor.section = s.view_section();
+    s.measurement.pick(point);
     assert!(s.accept_body(id, MeshEngine::new().build(&solid)).is_none());
     assert!(s.measurement.first_mark().is_some());
     let hollow = solid_engine::Solid::Shell { solid: Box::new(solid), thickness: 1., open: vec![] };
@@ -652,4 +655,46 @@ fn distance_to_a_faceted_curved_surface_is_labelled_in_the_status_and_guide() {
     let measured = Measurement::pair(point([0.,0.,0.]), s.measurement_point(hit).unwrap());
     assert!(measured.status().contains(": about "), "{}", measured.status());
     assert!(measured.overlay().unwrap().1.text.starts_with("about "));
+}
+
+#[test]
+fn measuring_the_visible_cap_during_an_offset_change_survives_exact_replacement() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    let solid = app.s.doc.solid_of(id).unwrap();
+    let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+    let exact = MeshEngine::new().build(&solid).unwrap();
+    app.s.accept_body(id, Ok(preview));
+    app.show_scene(&mut cx);
+    app.toggle_section(&mut cx);
+    let shown = app.s.view_section().unwrap();
+    assert_eq!(shown.point, [0.; 3]);
+    let (release, held) = std::sync::mpsc::channel::<()>();
+    app.ui.solid_viewport(&cx, ids!(viewport)).prepare_replacement(move || { let _ = held.recv(); });
+    app.move_section(&mut cx, 4.);
+    assert_ne!(app.s.view_section(), Some(shown));
+
+    app.command(&mut cx, Command::Tool(Tool::Measure));
+    let viewport = app.ui.widget(&cx, ids!(viewport)).widget_uid();
+    for point in [[3., 4., 0.], [6., 8., 0.]] {
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(viewport, ViewportAction::PickSurface { body: id, point, cap: Some(shown) });
+        });
+        app.handle_actions(&mut cx, &actions);
+    }
+    let distance = app.s.measurement.status();
+    assert!(distance.starts_with("Distance 5 mm"), "{distance}");
+    app.queue_replacement(&cx, id, exact.clone(), true);
+    drop(release);
+    let limit = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while !Arc::ptr_eq(&app.s.bodies[&id].mesh, &exact) {
+        assert!(std::time::Instant::now() < limit);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    assert_eq!(app.s.measurement.status(), distance);
+    let anchors = app.s.measurement.anchors(id).map(|a| a.unwrap());
+    assert_eq!(anchors.map(|a| a.section), [Some(shown); 2]);
+    assert_eq!(anchors.map(|a| a.hit.point), [[3., 4., 0.], [6., 8., 0.]]);
+    assert!(app.s.measurement.overlay().is_some());
 }

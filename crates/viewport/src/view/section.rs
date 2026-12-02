@@ -192,6 +192,7 @@ pub(super) struct BodySection {
     mesh: Arc<MeshData>,
     matrix: M34,
     bounds: [V3; 2],
+    pub section: Section,
     pub plane: Plane,
     pub triangles: Vec<[V3; 3]>,
     pub geometry: Option<Geometry>,
@@ -263,7 +264,7 @@ impl State {
             let plane = section.local(&body.matrix);
             let cached = old.remove(&body.id).filter(|s| s.plane == plane && s.matrix == body.matrix
                 && Arc::ptr_eq(&s.mesh, &body.mesh));
-            self.sections.insert(body.id, cached.unwrap_or_else(|| PreparedCut::new(body, plane).install(cx, body)));
+            self.sections.insert(body.id, cached.unwrap_or_else(|| PreparedCut::new(body, section).install(cx, body)));
         }
         self.center_section(section);
     }

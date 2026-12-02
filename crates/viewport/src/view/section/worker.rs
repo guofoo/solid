@@ -1,10 +1,12 @@
 //! CPU cut geometry and render buffers. Makepad geometry handles stay on the window thread.
 use super::*;
-use std::{collections::{HashMap, VecDeque}, sync::Mutex};
+use solid_worker::Exit;
+use std::{collections::{HashMap, VecDeque}, sync::{Mutex, MutexGuard}};
 
 type Buffers = (Vec<u32>, Vec<f32>);
 
 pub(in crate::view) struct PreparedCut {
+    section: Section,
     plane: Plane,
     triangles: Vec<[V3; 3]>,
     bounds: [V3; 2],
@@ -13,7 +15,8 @@ pub(in crate::view) struct PreparedCut {
 }
 
 impl PreparedCut {
-    pub(in crate::view) fn new(body: &SceneBody, plane: Plane) -> Self {
+    pub(in crate::view) fn new(body: &SceneBody, section: Section) -> Self {
+        let plane = section.local(&body.matrix);
         let triangles = cap_triangles(&body.mesh, plane);
         let mut bounds = [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]];
         let vertices = sketch::fill_vertices(triangles.iter().flatten().map(|p| {
@@ -30,7 +33,7 @@ impl PreparedCut {
                 .map(|s| s.map(|p| p.map(|v| v as f32))).collect();
             line_buffers(&segments)
         };
-        Self { plane, triangles, bounds, fill, outline }
+        Self { section, plane, triangles, bounds, fill, outline }
     }
 
     pub(in crate::view) fn install(self, cx: &mut Cx, body: &SceneBody) -> BodySection {
@@ -40,7 +43,7 @@ impl PreparedCut {
             geometry
         });
         BodySection {
-            mesh: body.mesh.clone(), matrix: body.matrix, plane: self.plane, bounds: self.bounds,
+            mesh: body.mesh.clone(), matrix: body.matrix, section: self.section, plane: self.plane, bounds: self.bounds,
             triangles: self.triangles, geometry: upload(self.fill), outline: upload(self.outline),
         }
     }
@@ -109,40 +112,45 @@ impl Pending {
 }
 
 pub(in super::super) struct SectionWorker {
-    pending: Arc<Mutex<Option<Pending>>>,
+    pending: Arc<Mutex<Result<Pending, Exit>>>,
     requests: mpsc::SyncSender<()>,
     ready: mpsc::Receiver<Frame>,
 }
 
 impl SectionWorker {
+    fn pending(&self) -> MutexGuard<'_, Result<Pending, Exit>> {
+        self.pending.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
     pub(in crate::view) fn new() -> Self {
-        let pending = Arc::new(Mutex::new(Some(Pending::default())));
+        let pending = Arc::new(Mutex::new(Ok(Pending::default())));
         let work = pending.clone();
         let (requests, wakeup) = mpsc::sync_channel(1);
         let (done, ready) = mpsc::channel();
         let thread = std::thread::Builder::new().name("solid-section".into()).spawn(move || {
-            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            solid_worker::supervise(|| {
                 while wakeup.recv().is_ok() {
                     loop {
-                        let next = work.lock().unwrap().as_mut().and_then(Pending::take);
+                        let next = work.lock().unwrap().as_mut().ok().and_then(Pending::take);
                         match next {
                             None => break,
                             Some(Work::Prepare(job)) => job(),
                             Some(Work::Offset(scene, section)) => {
-                                let cuts = scene.iter().map(|b| PreparedCut::new(b, section.local(&b.matrix))).collect();
+                                let cuts = scene.iter().map(|b| PreparedCut::new(b, section)).collect();
                                 if done.send(Frame { scene, section, cuts }).is_err() { return; }
                                 SignalToUI::set_ui_signal();
                             }
                         }
                     }
                 }
-            }));
-            // Drop the senders captured by any commands that could not run.
-            *work.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = None;
-            SignalToUI::set_ui_signal();
+            }, |exit| {
+                // Drop the senders captured by any commands that could not run.
+                *work.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = Err(exit);
+                SignalToUI::set_ui_signal();
+            });
         });
         if thread.is_err() {
-            *pending.lock().unwrap() = None;
+            *pending.lock().unwrap() = Err(Exit::Stopped);
             SignalToUI::set_ui_signal();
         }
         Self { pending, requests, ready }
@@ -157,7 +165,7 @@ impl SectionWorker {
     }
 
     pub(in crate::view) fn cancel_bodies(&self) {
-        if let Some(pending) = self.pending.lock().unwrap().as_mut() { pending.cancel_bodies(); }
+        if let Ok(pending) = self.pending().as_mut() { pending.cancel_bodies(); }
     }
 
     pub(in crate::view) fn request(&self, scene: Arc<[SceneBody]>, section: Section) {
@@ -165,21 +173,21 @@ impl SectionWorker {
     }
 
     pub(super) fn cancel_offset(&self) {
-        if let Some(pending) = self.pending.lock().unwrap().as_mut() { pending.offset = None; }
+        if let Ok(pending) = self.pending().as_mut() { pending.offset = None; }
     }
 
     fn enqueue(&self, update: impl FnOnce(&mut Pending)) {
-        let mut pending = self.pending.lock().unwrap();
-        let Some(queue) = pending.as_mut() else { return };
+        let mut pending = self.pending();
+        let Ok(queue) = pending.as_mut() else { return };
         update(queue);
         if let Err(mpsc::TrySendError::Disconnected(())) = self.requests.try_send(()) {
-            *pending = None;
+            *pending = Err(Exit::Stopped);
             SignalToUI::set_ui_signal();
         }
     }
 
-    pub(in crate::view) fn stopped(&self) -> bool {
-        self.pending.lock().unwrap().is_none()
+    pub(in crate::view) fn failure(&self) -> Option<Exit> {
+        self.pending().as_ref().err().copied()
     }
 
     pub(super) fn latest(&self, scene: &Arc<[SceneBody]>) -> Option<Frame> {
@@ -196,11 +204,37 @@ mod tests {
         let (requests, wakeup) = mpsc::sync_channel(1);
         drop(wakeup);
         let (_, ready) = mpsc::channel();
-        let worker = SectionWorker { pending: Arc::new(Mutex::new(Some(Pending::default()))), requests, ready };
+        let worker = SectionWorker { pending: Arc::new(Mutex::new(Ok(Pending::default()))), requests, ready };
         let (callback, called) = mpsc::channel::<()>();
         worker.prepare(move || { let _ = callback.send(()); });
         assert_eq!(called.try_recv(), Err(mpsc::TryRecvError::Disconnected));
-        assert!(worker.stopped());
+        assert_eq!(worker.failure(), Some(Exit::Stopped));
+    }
+
+    #[test]
+    fn an_offset_job_that_panics_publishes_no_cap_and_releases_waiting_preparation() {
+        use std::time::Duration;
+        let worker = SectionWorker::new();
+        let plane = Section { point: [0.; 3], normal: [1., 0., 0.] };
+        let invalid = MeshData {
+            // This triangle has no vertices. It triggers a panic in the cap job itself.
+            indices: vec![0, 1, 2], min: [-1.; 3], max: [1.; 3], ..Default::default()
+        };
+        let scene = Arc::from([SceneBody {
+            id: 1, mesh: Arc::new(invalid), matrix: crate::math::IDENTITY, color: [0; 3],
+        }]);
+        worker.request(scene, plane);
+        let (send, lost) = mpsc::channel();
+        worker.prepare(move || { let _ = send.send(()); });
+        assert!(matches!(worker.ready.recv_timeout(Duration::from_secs(5)),
+            Err(mpsc::RecvTimeoutError::Disconnected)));
+        assert_eq!(worker.failure(), Some(Exit::Panicked));
+        assert_eq!(lost.try_recv(), Err(mpsc::TryRecvError::Disconnected));
+
+        let fresh = SectionWorker::new();
+        fresh.request(Arc::default(), plane);
+        let next = fresh.ready.recv_timeout(Duration::from_secs(5)).unwrap();
+        assert_eq!(next.section, plane);
     }
 
     #[test]

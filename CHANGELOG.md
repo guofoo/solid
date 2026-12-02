@@ -2,6 +2,54 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.30.3: the repairs for the second reviews (2026-12-02)
+
+This release includes the repairs from `fixshell`, `fixworkers` and `fixsketch`.
+
+### Shell walls and openings
+
+- Shell verifies its inner surfaces against the inward normal offsets of the original faces.
+  A drafted circular wall keeps its cone angle, including where the cavity ends at an apex.
+  A picked cap must actually open into the cavity before the part can be called exact.
+
+- Closed shells on a ball or ring torus now build and export as exact solids with a cavity.
+
+**Known problems**
+
+- A cap too narrow for the offset to reach, or a surface whose offset cannot be verified,
+  can still require triangles. STEP lists the approximate body as omitted.
+
+### Saving and recovery
+
+- If Solid closes during Save or Save As, it retires the recovery copy after the saved
+  revision is acknowledged. A failed write, a stopped worker or a missing reply leaves
+  the copy available. Edits made during Save remain recoverable.
+
+### Interrupted commands and section measurements
+
+- A worker that stops during a job reports the failure instead of leaving the
+  window waiting. The next request can start a fresh worker. If only exact
+  refinement stops, the part keeps its preview and says why.
+- If checking two edges for a Hole fails, the first edge can be picked again.
+- Measure remembers the section cap that was visible at each click, including
+  while a new offset is being prepared.
+
+### Sketch edits and linked copies
+
+- Trim a drawn line or arc against a converted edge. The edge keeps both of its
+  ends, the cut point follows the part on rebuild, and the sketch reopens after Save.
+  Trim keeps a shared part corner when drawn ends meet there. If two distinct
+  part corners would have to be joined, it asks you to release a reference first.
+- Use the sketch origin as the centre of a Sketch Ring and save and reopen the
+  linked copies. A typed outline size that would move a shared part corner asks
+  you to release the reference first.
+- Turn a Sketch Row’s picked direction through vertical in one drag or angle edit.
+  Its copies keep their signed spacing, even when the turn exceeds 90°. Older rows
+  take their direction from their saved positions when opened.
+- Replace Reference updates the sketch’s free and fixed points immediately.
+  Undo and Redo on face sketches now show the tool you used, including Trim,
+  Sketch Mirror, Sketch Row, Sketch Ring and Sketch Offset.
+
 ## v0.29 “Nothing lost” (2026-12-02)
 
 - After an unexpected stop, choose **Open Recovered** in the window to resume unsaved

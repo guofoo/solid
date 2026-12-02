@@ -219,6 +219,7 @@ impl State {
     }
 
     fn checking_input_history(&self, id: ItemId) -> bool {
+        if self.history.receive.is_none() { return false; }
         let Some((revision, document, roots)) = &self.history.request else { return false };
         if *revision != self.root_builds.revision || *document != self.doc.revision()
             || self.history.row(id).is_some() || self.failed_input(id).is_none() { return false; }
@@ -650,7 +651,7 @@ impl State {
         let document = self.doc.revision();
         if self.history.request.as_ref().is_some_and(|(r,d,requested)|
             *r == revision && *d == document && ids.iter().all(|id| requested.contains(id))) { return Ok(()); }
-        if self.failed_worker.is_none() {
+        if self.failed_worker.is_none() || self.failed_worker.as_ref().and_then(solid_engine::Worker::failure).is_some() {
             self.failed_worker = Some(solid_engine::Worker::new(
                 Box::new(solid_engine::MeshEngine::new()), Box::new(super::SignalToUI::set_ui_signal),
             ).map_err(|error| format!("The repair preview worker could not start: {error}"))?);

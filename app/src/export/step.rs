@@ -1,9 +1,8 @@
-use super::{EncodedExport, Format, State};
-use makepad_widgets::makepad_platform::thread::SignalToUI;
+use super::{spawn_encoder, EncodedExport, Format, State};
 use solid_engine::{BuildError, StepError, StepOmission};
 use solid_model::{Document, HistoryBuild, Item, ItemId};
 use std::collections::{HashMap, HashSet};
-use std::sync::mpsc::Receiver;
+use solid_worker::Reply;
 
 pub(super) enum StepRoot {
     Unavailable(StepOmission),
@@ -36,7 +35,7 @@ impl StepRoot {
 }
 
 impl State {
-    pub(super) fn prepare_step(&self) -> Result<Receiver<Result<EncodedExport, String>>, String> {
+    pub(super) fn prepare_step(&self) -> Result<Reply<Result<EncodedExport, String>>, String> {
         let doc = self.doc.build_snapshot();
         let mut settled = HashMap::new();
         for root in doc.roots().into_iter().filter(|r| r.visible && r.is_body()) {
@@ -58,16 +57,7 @@ impl State {
                 settled.insert(root.id, StepRoot::Unavailable(StepOmission::Approximate(why.into())));
             }
         }
-        let (send, receive) = std::sync::mpsc::channel();
-        std::thread::Builder::new()
-            .name("solid-step".into())
-            .stack_size(32 * 1024 * 1024)
-            .spawn(move || {
-                let _ = send.send(encode_step(&doc, &settled));
-                SignalToUI::set_ui_signal();
-            })
-            .map_err(|e| format!("Could not start STEP export: {e}"))?;
-        Ok(receive)
+        spawn_encoder(Format::Step, move || encode_step(&doc, &settled))
     }
 }
 
@@ -182,7 +172,7 @@ mod tests {
         state.failures.insert(id, solid_engine::BuildError::new("The face is missing"));
         let receive = state.prepare_step().unwrap();
         assert_eq!(
-            receive.recv().unwrap().err().as_deref(),
+            receive.recv().unwrap().unwrap().err().as_deref(),
             Some("No exact bodies to export. Left out Box 1: The face is missing")
         );
         state.root_builds.retrying.insert(id);
@@ -191,6 +181,7 @@ mod tests {
                 .prepare_step()
                 .unwrap()
                 .recv()
+                .unwrap()
                 .unwrap()
                 .unwrap()
                 .bodies,
@@ -299,7 +290,7 @@ fn the_step_worker_and_cli_write_the_exact_surviving_part_and_name_the_omitted_f
         history,
         view: Some(Arc::new(crate::view_mesh(&shown))),
     });
-    let ui = state.prepare_step().unwrap().recv().unwrap().unwrap();
+    let ui = state.prepare_step().unwrap().recv().unwrap().unwrap().unwrap();
     let mut control = state.doc.build_snapshot();
     control.set_suppressed(hole, true);
     let explicit = encode_step(&control, &Default::default()).unwrap();
@@ -363,7 +354,7 @@ fn step_explains_an_approximate_surviving_shell_the_same_way_in_the_window_and_c
         history,
         view: Some(std::sync::Arc::new(crate::view_mesh(&mesh))),
     });
-    let window = state.prepare_step().unwrap().recv().unwrap().err().unwrap();
+    let window = state.prepare_step().unwrap().recv().unwrap().unwrap().err().unwrap();
     assert_eq!(cli, window);
     assert!(
         cli.contains("Shell 1: approximate:") && cli.contains("without Mirror 1 (failed)"),

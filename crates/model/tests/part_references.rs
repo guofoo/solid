@@ -900,3 +900,15 @@ fn a_corner_snap_and_edge_dimension_follow_their_own_support_across_copy_and_rem
         assert!((copy[i] - original[i] - [20.,0.,20.][i]).abs() < 1e-6, "{original:?} -> {copy:?}");
     }
 }
+
+#[path = "part_references/tools.rs"]
+mod tools;
+
+#[path = "part_references/inspection.rs"]
+mod inspection;
+
+#[path = "part_references/history.rs"]
+mod history;
+
+#[path = "part_references/edit_file.rs"]
+mod edit_file;

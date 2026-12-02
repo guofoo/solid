@@ -282,7 +282,7 @@ pub enum ViewportAction {
     /// The part under the press. Point and normal are in mesh coordinates.
     PickPart { body: u64, part: Part, point: [f64; 3], normal: [f64; 3], additive: bool },
     /// A surface without a part ID, such as a section cap. Point is in mesh coordinates.
-    PickSurface { body: u64, point: [f64; 3] },
+    PickSurface { body: u64, point: [f64; 3], cap: Option<Section> },
     /// A hover in plane coordinates (mm). Reach is eight layout points measured in the plane.
     SketchHover { point: [f64; 2], snap: Snap, reach: f64 },
     /// A sketch Pick in layout points, including any label plate under the release.
@@ -1182,7 +1182,9 @@ impl State {
                         let (o, d) = self.ray_at(start);
                         if let Some(hit) = self.surface(o, d).filter(|hit| Some(hit.body.id) == body) {
                             let point = to_local_point(&hit.body.matrix, add(o, scale(d, hit.distance)));
-                            emit(ViewportAction::PickSurface { body: hit.body.id, point });
+                            let cap = self.sections.get(&hit.body.id)
+                                .filter(|_| hit.triangle.is_none()).map(|cut| cut.section);
+                            emit(ViewportAction::PickSurface { body: hit.body.id, point, cap });
                         }
                     }
                 }

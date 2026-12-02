@@ -367,3 +367,124 @@ fn recovery_remembers_the_planned_target_of_a_dangling_link() {
         orphan(&mut app);
     }
 }
+
+fn shutdown_with_failed_save(start_save: impl FnOnce(&mut Cx, &mut App, PathBuf)) {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    app.s.doc.add(ShapeKind::Box);
+    tick(&mut cx, &mut app);
+    let copy = copies(&root).pop().unwrap();
+    let bytes = fs::read(&copy).unwrap();
+    start_save(&mut cx, &mut app, root.join("part.solid"));
+    app.clean_close = true;
+    app.handle_event(&mut cx, &Event::Shutdown);
+    assert!(app.s.is_modified());
+    assert_eq!(copies(&root), [copy.clone()]);
+    assert_eq!(fs::read(copy).unwrap(), bytes);
+}
+
+#[test]
+fn shutdown_keeps_the_recovery_copy_after_a_write_error() {
+    shutdown_with_failed_save(|cx, app, path| {
+        app.save_to(cx, path.join("absent-parent/part.solid"));
+    });
+}
+
+#[test]
+fn shutdown_keeps_the_recovery_copy_after_a_file_worker_panic() {
+    shutdown_with_failed_save(|cx, app, path| {
+        app.start_file(cx, path, FileOperation::Save, |_| panic!("injected save panic"));
+    });
+}
+
+#[test]
+fn shutdown_keeps_the_recovery_copy_after_disconnection() {
+    shutdown_with_failed_save(|_, app, path| {
+        let (sender, receive) = channel();
+        drop(sender);
+        app.s.file = Some(PendingFile { path, receive, operation: FileOperation::Save });
+    });
+}
+
+#[test]
+fn shutdown_keeps_the_recovery_copy_when_save_needs_another_decision() {
+    shutdown_with_failed_save(|cx, app, path| {
+        fs::write(&path, b"another file").unwrap();
+        app.save_to(cx, path);
+    });
+}
+
+#[test]
+fn shutdown_acknowledges_only_the_revision_that_reached_disk() {
+    for edited in [false, true] {
+        let root = Temp::new();
+        let (mut cx, mut app) = start(&root);
+        app.s.doc.add(ShapeKind::Cone);
+        tick(&mut cx, &mut app);
+        let path = root.join("part.solid");
+        app.save_to(&mut cx, path.clone());
+        if edited {
+            app.s.doc.add(ShapeKind::Box);
+        }
+        app.clean_close = true;
+        app.handle_event(&mut cx, &Event::Shutdown);
+        assert_eq!(Document::open(&path).unwrap().items().len(), 1);
+        assert_eq!(app.s.path.as_ref(), Some(&path));
+        assert_eq!(app.s.doc.is_modified(), edited);
+        if edited {
+            let offers = recovery::offers(&root, None).unwrap().offers;
+            assert_eq!(offers.len(), 1);
+            assert_eq!(offers[0].original.as_deref(), Some(path.as_path()));
+            assert_eq!(offers[0].claim().unwrap().read().unwrap().0.items().len(), 2);
+        } else {
+            assert!(copies(&root).is_empty());
+        }
+    }
+}
+
+#[test]
+fn shutdown_returns_with_the_copy_intact_when_a_sender_never_replies() {
+    let (sender, receive) = channel();
+    shutdown_with_failed_save(|_, app, path| {
+        app.s.file = Some(PendingFile { path, receive, operation: FileOperation::Save });
+    });
+    drop(sender);
+}
+
+#[test]
+fn open_import_and_reload_retire_the_old_copy_only_after_the_replacement_arrives() {
+    for kind in [Discard::Open, Discard::Import, Discard::Reload] {
+        let root = Temp::new();
+        let (mut cx, mut app) = start(&root);
+        app.s.doc.add(ShapeKind::Box);
+        tick(&mut cx, &mut app);
+        let old = copies(&root).pop().unwrap();
+        let path = root.join(if kind == Discard::Import { "other.stp" } else { "other.solid" });
+        for readable in [false, true] {
+            if readable {
+                if kind == Discard::Import {
+                    fs::write(&path, include_bytes!("../../../crates/engine/tests/step_fixtures/inch-tetrahedron.stp")).unwrap();
+                } else {
+                    Document::new().save(&path).unwrap();
+                }
+            }
+            if kind == Discard::Reload {
+                app.s.save_conflict = Some((path.clone(), Err("changed on disk".into())));
+            }
+            let cmd = Command::Discard(kind);
+            assert!(!app.command(&mut cx, cmd));
+            assert!(old.exists());
+            if kind != Discard::Reload {
+                app.s.asked = Some(Asked::OpenSelected(path.clone()));
+            }
+            assert!(app.command(&mut cx, cmd));
+            wait_for_file(&mut cx, &mut app);
+            if readable {
+                until(&mut cx, &mut app, |_| !old.exists());
+            } else {
+                assert_eq!(Document::open(&old).unwrap().items(), app.s.doc.items());
+            }
+        }
+        orphan(&mut app);
+    }
+}

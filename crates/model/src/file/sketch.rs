@@ -341,6 +341,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
             }
         }
     }
+    s.upgrade_row_directions()?;
     s.solve_with(true, |g| if version < 8 { g.solve_legacy_angles() } else { g.solve_in_place(None) })?;
     let adjusted = version >= 5 && (stored.0 != s.points || stored.1 != s.curves);
     for (id, curves) in &s.outlines {

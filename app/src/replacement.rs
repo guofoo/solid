@@ -439,7 +439,7 @@ fn losing_the_geometry_worker_reports_failure_in_the_window_and_releases_pending
     drop(release);
     assert_eq!(called.recv_timeout(std::time::Duration::from_secs(5)), Err(mpsc::RecvTimeoutError::Disconnected));
     app.take_built(&mut cx);
-    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "The section and geometry worker stopped");
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "The section and geometry worker panicked");
     let (callback, called) = mpsc::channel();
     viewport.prepare_replacement(move || { let _ = callback.send(42); });
     assert_eq!(called.recv_timeout(std::time::Duration::from_secs(5)).unwrap(), 42);

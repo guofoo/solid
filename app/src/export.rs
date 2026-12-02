@@ -11,7 +11,8 @@ use solid_engine::{Engine, Mesh, MeshEngine};
 use solid_model::{CheckedOutput, Document, Item, WriteMode};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
-use std::sync::mpsc::{Receiver, TryRecvError};
+use solid_worker::Reply;
+use std::sync::mpsc::TryRecvError;
 use std::sync::Arc;
 
 pub(super) const ROLL_FORWARD: &str = "Roll forward before exporting";
@@ -43,7 +44,7 @@ pub(super) struct EncodedExport {
 pub(super) struct PendingExport {
     format: Format,
     revision: u64,
-    receive: Receiver<Result<EncodedExport, String>>,
+    receive: Reply<Result<EncodedExport, String>>,
 }
 
 impl Export {
@@ -86,17 +87,19 @@ impl Export {
         })
     }
 
-    fn encode_in_background(self) -> Result<Receiver<Result<EncodedExport, String>>, String> {
-        let (send, receive) = std::sync::mpsc::channel();
-        std::thread::Builder::new()
-            .name("solid-stl".into())
-            .spawn(move || {
-                let _ = send.send(self.encode());
-                SignalToUI::set_ui_signal();
-            })
-            .map_err(|e| format!("Could not start STL export: {e}"))?;
-        Ok(receive)
+    fn encode_in_background(self) -> Result<Reply<Result<EncodedExport, String>>, String> {
+        spawn_encoder(Format::Stl, move || self.encode())
     }
+}
+
+fn spawn_encoder(format: Format, encode: impl FnOnce() -> Result<EncodedExport, String> + Send + 'static)
+    -> Result<Reply<Result<EncodedExport, String>>, String> {
+    let builder = match format {
+        Format::Stl => std::thread::Builder::new().name("solid-stl".into()),
+        Format::Step => std::thread::Builder::new().name("solid-step".into()).stack_size(32 * 1024 * 1024),
+    };
+    solid_worker::spawn_reply(builder, encode, SignalToUI::set_ui_signal)
+        .map_err(|e| format!("Could not start {} export: {e}", format.label()))
 }
 
 impl EncodedExport {
@@ -222,11 +225,15 @@ impl State {
         let result = match pending.receive.try_recv() {
             Ok(result) => result,
             Err(TryRecvError::Empty) => return None,
-            Err(TryRecvError::Disconnected) => Err(format!("{} export stopped before it finished",pending.format.label())),
+            Err(TryRecvError::Disconnected) => Err(solid_worker::Exit::Stopped),
         };
         let format = pending.format;
         let revision = pending.revision;
         self.preparing_stl = None;
+        let result = match result {
+            Ok(result) => result,
+            Err(exit) => return Some(Err(format!("The {} export {exit}", format.label()))),
+        };
         if let Some(reason) = self.export_view_refusal() { return Some(Err(reason.into())); }
         if revision != self.doc.revision() {
             // The window stayed interactive while encoding. Present the current model to the picker.
@@ -598,7 +605,7 @@ fn an_export_worker_error_preserves_a_discard_warning_through_status_hover_and_t
     assert!(!app.command(&mut cx, quit));
     let (send, receive) = std::sync::mpsc::channel();
     app.s.preparing_stl = Some(PendingExport { revision: app.s.doc.revision(), receive, format: Format::Stl });
-    send.send(Err("encoding failed".into())).unwrap();
+    send.send(Ok(Err("encoding failed".into()))).unwrap();
     app.show_export_dialog_when_ready(&mut cx);
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "encoding failed");
     let window_id = app.ui.window(&cx, ids!(main_window)).window_id().unwrap();
