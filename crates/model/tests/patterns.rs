@@ -872,3 +872,105 @@ fn linear_and_circular_patterns_repeat_both_bores_of_a_feature_mirror_after_reop
         assert_eq!(opened.solid_of(row), d.solid_of(row));
     }
 }
+
+// The neighbours of S3 on a plain block: cut and boss copies that lie in air against a
+// face, wholly inside the part, flush against a face or the first copy, or meet the part
+// along an edge only. Each stays exact; one that changes nothing says so.
+#[test]
+fn copies_touching_a_block_keep_it_exact_and_say_when_they_change_nothing() {
+    #[derive(Clone, Copy)]
+    enum R { Mirror(Plane3, f64), Row(Axis, f64) }
+    let cut = CombineMode::Cut;
+    let boss = CombineMode::Union;
+    // A 40 x 10 x 40 block centred on the origin, so its faces are at y = -5 and 5.
+    for (label, mode, size, at, repeat, volume) in [
+        ("cut, mirrored about the underside", cut, [6., 10., 6.], [8., 0., 0.], R::Mirror(Plane3::Xz, -5.), 15640.),
+        ("cut, mirrored about the top face", cut, [6., 10., 6.], [8., 0., 0.], R::Mirror(Plane3::Xz, 5.), 15640.),
+        ("cut, repeated up out of the top face", cut, [6., 10., 6.], [8., 0., 0.], R::Row(Axis::Y, 10.), 15640.),
+        ("cut, mirrored against its own side", cut, [6., 10., 6.], [8., 0., 0.], R::Mirror(Plane3::Yz, 11.), 15280.),
+        ("notch, mirrored about the end face", cut, [6., 10., 6.], [17., 0., 0.], R::Mirror(Plane3::Yz, 20.), 15640.),
+        ("corner notch, mirrored to meet the part along an edge", cut, [6., 10., 6.], [17., 0., 17.], R::Mirror(Plane3::Yz, 20.), 15640.),
+        ("boss, mirrored wholly into the part", boss, [6., 4., 6.], [8., 7., 0.], R::Mirror(Plane3::Xz, 5.), 16144.),
+        ("boss, mirrored flush onto itself", boss, [6., 4., 6.], [8., 7., 0.], R::Mirror(Plane3::Xz, 9.), 16288.),
+    ] {
+        let mut d = Document::new();
+        let stock = add_box(&mut d, [40., 10., 40.], [0.; 3]);
+        let tool = add_box(&mut d, size, at);
+        let feature = d.combine(mode, &[stock, tool]).unwrap();
+        let row = match repeat {
+            R::Mirror(plane, offset) => d.mirror_with_mode(feature, plane, offset, true, false),
+            R::Row(axis, spacing) => d.pattern(feature, linear(axis, spacing, 2)),
+        }.unwrap();
+        assert_eq!(d.item(row).unwrap().kind.whole_body(), Some(false), "{label}");
+        let built = MeshEngine::new().build(&d.tagged_solid_of(row).unwrap()).unwrap();
+        assert!(built.exact, "{label}: {:?}", built.approximation_reason());
+        near(built.volume, volume, 1e-6);
+        let before = mesh(&d, feature).volume;
+        assert_eq!(built.combination.unwrap().ineffective_copy, (built.volume - before).abs() < 1e-6, "{label}");
+    }
+}
+
+fn bracket() -> (Document, ItemId, Arc<Mesh>) {
+    let doc = Document::from_json(include_str!("fixtures/bracket-slots.solid")).unwrap();
+    let cut = doc.items().iter().find(|i| i.name == "Cut 1").unwrap().id;
+    let part = MeshEngine::new().build(&doc.tagged_solid_of(cut).unwrap()).unwrap();
+    assert!(part.exact);
+    (doc, cut, part)
+}
+
+// Review E, S3. Mirror about the face a cut passes through is the common case: the copy
+// lies in air against that face. The kernel could not fuse the two cutters, so the whole
+// bracket became approximate ("about 94204 mm3") and was left out of a STEP export.
+#[test]
+fn a_cut_copy_that_only_touches_the_bracket_leaves_it_exact_as_it_was() {
+    let (doc, cut, part) = bracket();
+    let underside = part.face_at([30., 0., 0.], [0., -1., 0.]).unwrap() as usize;
+    let underside = part.face_name(underside).unwrap().clone();
+    let top = part.face_at([50., 6., 50.], [0., 1., 0.]).unwrap() as usize;
+    let top = part.face_name(top).unwrap().clone();
+    let repeats: [(&str, &dyn Fn(&mut Document) -> Option<ItemId>); 6] = [
+        ("Mirror about the underside's plane", &|d| d.mirror_with_mode(cut, Plane3::Xz, 0., true, false)),
+        ("Mirror about the picked underside", &|d| d.mirror_on_face(cut, underside.clone())),
+        ("Mirror about the picked top face", &|d| d.mirror_on_face(cut, top.clone())),
+        ("Mirror about a plane 1 mm below", &|d| d.mirror_with_mode(cut, Plane3::Xz, -1., true, false)),
+        ("Pattern down through the underside", &|d| d.pattern(cut, linear(Axis::Y, -6., 2))),
+        ("Pattern up out of the top face", &|d| d.pattern(cut, linear(Axis::Y, 6., 3))),
+    ];
+    for (label, repeat) in repeats {
+        let mut d = Document::from_json(&doc.to_json()).unwrap();
+        let row = repeat(&mut d).unwrap();
+        assert_eq!(d.item(row).unwrap().kind.whole_body(), Some(false), "{label}");
+        let built = MeshEngine::new().build(&d.tagged_solid_of(row).unwrap()).unwrap();
+        assert!(built.exact, "{label}: {:?}", built.approximation_reason());
+        near(built.volume, part.volume, 1e-6);
+        assert!(built.combination.unwrap().ineffective_copy, "{label}");
+        // The part's faces keep their names: a later feature can still be placed on them.
+        let face = built.face_at([30., 0., 0.], [0., -1., 0.]).unwrap() as usize;
+        assert_eq!(built.face_name(face), Some(&underside), "{label}");
+    }
+}
+
+// One step to the side: a copy that does change the part. Apart from the first cutter it
+// is exact at its volume; meeting the first slot's end along a line, the kernel cannot
+// verify it, and the body says it is approximate.
+#[test]
+fn a_cut_copy_that_changes_the_bracket_is_exact_or_says_why_not() {
+    let (doc, cut, part) = bracket();
+    // Slots 20 long with 4.5 mm round ends, x 18.5 to 47.5; a copy runs off the base at
+    // x = 60, through its 6 mm.
+    for (spacing, exact) in [(30., true), (29., false)] {
+        let mut d = Document::from_json(&doc.to_json()).unwrap();
+        let row = d.pattern(cut, linear(Axis::X, spacing, 2)).unwrap();
+        let built = MeshEngine::new().build(&d.tagged_solid_of(row).unwrap()).unwrap();
+        let straight = 60. - (18.5 + spacing + 4.5);
+        let removed = 2. * 6. * (std::f64::consts::PI * 4.5 * 4.5 / 2. + straight * 9.);
+        assert_eq!(built.exact, exact, "{spacing}: {:?}", built.approximation_reason());
+        if exact {
+            near(built.volume, part.volume - removed, 1e-6);
+        } else {
+            assert!(built.approximation_reason().is_some());
+            near(built.volume, part.volume - removed, 1e-4 * part.volume);
+        }
+        assert!(!built.combination.unwrap().ineffective_copy);
+    }
+}

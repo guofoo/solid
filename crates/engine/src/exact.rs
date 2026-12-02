@@ -66,10 +66,35 @@ impl Exact {
         stop: &dyn Fn() -> bool,
         extrusion_next_faces: bool,
     ) -> Result<Arc<Mesh>, BuildError> {
+        use crate::BuildErrorKind::*;
+        match self.build_once(solid, batch, stop, extrusion_next_faces, false) {
+            // The kernel could not fuse a feature repeat's copies into one tool. Combine
+            // the part with each copy in turn: the same body, through the same checks.
+            Err(fused) if solid.has_feature_copies() && !stop() && match &fused.kind {
+                General => true,
+                Refused(reason) => *reason != Approximation::TimedOut,
+                InvalidFeature(_) | MissingPick | Cancelled => false,
+            } => match self.build_once(solid, batch, stop, extrusion_next_faces, true) {
+                Err(e) if !matches!(e.kind, Cancelled) => Err(fused),
+                separate => separate,
+            },
+            fused => fused,
+        }
+    }
+
+    fn build_once(
+        &mut self,
+        solid: &Solid,
+        batch: u64,
+        stop: &dyn Fn() -> bool,
+        extrusion_next_faces: bool,
+        separate_copies: bool,
+    ) -> Result<Arc<Mesh>, BuildError> {
         let worker = &self.worker;
         worker.clear_sources();
         let mut graph = graph::Graph::new();
         let mut origins = names::Origins::default();
+        origins.separate_copies = separate_copies;
         let round = round::Round::identify(solid);
         let root = match &round {
             Some(primitive) => {
@@ -147,6 +172,11 @@ impl Exact {
             }
             volumes.push(volume);
             let mut report = crate::CombinationReport::measured(mode, &volumes, &mesh, true);
+            report.compare_pieces(&mesh, || -> Result<Mesh, BuildError> {
+                let stock = graph::eval::brep_steps(&graph, origins.combination_steps[0]);
+                let stock = worker.mesh_diagnostic(stock, recipe::CHORD, Some(stop))?;
+                crate::display::exact_vertices(&stock)
+            })?;
             if solid.has_feature_copies() {
                 let operation = if mode == crate::BoolMode::Union {
                     graph::BoolMode::Union
