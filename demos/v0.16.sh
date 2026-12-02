@@ -1,6 +1,7 @@
 #!/bin/sh
 # Work on a copy of the plate. Every measurement waits for the selected body's final result.
 set -eu
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.16.XXXXXX")}
 mkdir -p "$out"

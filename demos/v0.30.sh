@@ -1,6 +1,7 @@
 #!/bin/sh
 # Command-first dimensions, fixed datums and repeated features on the hidden window.
 set -eu
+unset SOLID_DATA_DIR
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.30.XXXXXX")}
 mkdir -p "$out"

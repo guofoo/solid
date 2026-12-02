@@ -2,6 +2,7 @@
 # v0.27 Exchange in. Hidden windows, no system file pickers.
 # SOLID_STEP_SAMPLES may point at the owner's five exported STEP files.
 set -eu
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-v027.XXXXXX")}
 mkdir -p "$out"

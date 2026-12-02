@@ -1,6 +1,7 @@
 #!/bin/sh
 # Drive the release window on real saved parts. Measurements are read after refinement.
 set -eu
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.15.XXXXXX")}
 mkdir -p "$out"

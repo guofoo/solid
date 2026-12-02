@@ -1,0 +1,369 @@
+use super::*;
+use crate::tests::{wait_for_file, widget_tree_without_a_window};
+use std::{
+    fs,
+    ops::Deref,
+    sync::atomic::{AtomicU64, Ordering},
+    time::{Duration, Instant},
+};
+
+pub(crate) struct Temp(PathBuf);
+impl Temp {
+    pub(crate) fn new() -> Self {
+        static N: AtomicU64 = AtomicU64::new(0);
+        let path = std::env::temp_dir().join(format!(
+            "solid-working-files-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+}
+impl Deref for Temp {
+    type Target = Path;
+    fn deref(&self) -> &Path {
+        &self.0
+    }
+}
+impl Drop for Temp {
+    fn drop(&mut self) {
+        fs::remove_dir_all(&self.0).unwrap();
+    }
+}
+
+fn start(root: &Path) -> (Cx, App) {
+    let (cx, mut app) = widget_tree_without_a_window();
+    app.files = Some(Files::start(root.to_owned(), Timer::empty()).unwrap());
+    (cx, app)
+}
+fn until(cx: &mut Cx, app: &mut App, done: impl Fn(&App) -> bool) {
+    let end = Instant::now() + Duration::from_secs(15);
+    while !done(app) {
+        app.file_notifications(cx);
+        assert!(
+            Instant::now() < end,
+            "{}",
+            app.ui.label(cx, ids!(status)).text()
+        );
+        std::thread::sleep(Duration::from_millis(2));
+    }
+}
+fn tick(cx: &mut Cx, app: &mut App) {
+    app.files.as_mut().unwrap().snapshot(&app.s);
+    until(cx, app, |a| a.files.as_ref().unwrap().busy.is_none());
+}
+fn orphan(app: &mut App) {
+    app.files.take().unwrap().finish(false);
+}
+fn copies(root: &Path) -> Vec<PathBuf> {
+    fs::read_dir(root.join("recovery"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path().join("document.solid"))
+        .filter(|p| p.is_file())
+        .collect()
+}
+
+#[test]
+fn recovered_untitled_save_uses_the_picker_reply_and_retires_only_after_publication() {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    app.s.doc.add(ShapeKind::Cylinder);
+    let text = app.s.doc.to_json();
+    tick(&mut cx, &mut app);
+    orphan(&mut app);
+    let (mut cx, mut app) = start(&root);
+    app.scan_first_files();
+    until(&mut cx, &mut app, |a| {
+        !a.files.as_ref().unwrap().offers.is_empty()
+    });
+    assert!(app.command(&mut cx, Command::Discard(Discard::Recover)));
+    wait_for_file(&mut cx, &mut app);
+    assert!(app.s.path.is_none() && app.s.doc.is_modified());
+    assert_eq!(app.s.doc.to_json(), text);
+    app.command(&mut cx, Command::Save);
+    assert!(matches!(app.s.asked, Some(Asked::Save)));
+    app.handle_actions(
+        &mut cx,
+        &[Box::new(FileDialogAction::SaveFileSelected {
+            id: id!(dialog),
+            path: root.join("named"),
+        })],
+    );
+    wait_for_file(&mut cx, &mut app);
+    let dest = root.join("named.solid");
+    assert_eq!(fs::read_to_string(&dest).unwrap(), text);
+    assert_eq!(app.s.path, Some(dest.clone()));
+    assert!(!app.s.doc.is_modified());
+    until(&mut cx, &mut app, |_| copies(&root).is_empty());
+    orphan(&mut app);
+    assert_eq!(
+        recent::update(&root, recent::Change::List).unwrap()[0].path,
+        dest
+    );
+}
+
+#[test]
+fn recovery_preserves_the_original_save_guard_and_cancelled_or_failed_operations() {
+    let root = Temp::new();
+    let path = root.join("part.solid");
+    Document::new().save(&path).unwrap();
+    let (mut cx, mut app) = start(&root);
+    app.open_from(&mut cx, path.clone());
+    wait_for_file(&mut cx, &mut app);
+    app.s.doc.add(ShapeKind::Cone);
+    tick(&mut cx, &mut app);
+    app.open_from(&mut cx, root.join("missing.solid"));
+    wait_for_file(&mut cx, &mut app);
+    assert_eq!(copies(&root).len(), 1);
+    orphan(&mut app);
+    drop(app);
+    fs::write(&path, "Changed outside Solid").unwrap();
+    let (mut cx, mut app) = start(&root);
+    app.scan_first_files();
+    until(&mut cx, &mut app, |a| {
+        !a.files.as_ref().unwrap().offers.is_empty()
+    });
+    app.command(&mut cx, Command::Discard(Discard::Recover));
+    wait_for_file(&mut cx, &mut app);
+    assert!(app.s.doc.is_modified());
+    app.command(&mut cx, Command::Save);
+    wait_for_file(&mut cx, &mut app);
+    assert!(app
+        .ui
+        .label(&cx, ids!(status))
+        .text()
+        .contains("changed on disk"));
+    assert_eq!(fs::read_to_string(&path).unwrap(), "Changed outside Solid");
+    app.command(&mut cx, Command::SaveAs);
+    app.handle_actions(
+        &mut cx,
+        &[Box::new(FileDialogAction::SaveFileCancelled {
+            id: id!(dialog),
+        })],
+    );
+    assert!(app.s.doc.is_modified() && copies(&root).len() == 1);
+    orphan(&mut app);
+}
+
+#[test]
+fn rebuilds_and_selection_do_not_write_and_undo_to_clean_suspends_the_old_offer() {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    tick(&mut cx, &mut app);
+    assert!(copies(&root).is_empty());
+    let id = app.s.doc.add(ShapeKind::Box);
+    app.s.doc.rename(id, "Final edit before idle");
+    tick(&mut cx, &mut app);
+    let copy = copies(&root).pop().unwrap();
+    let written = fs::metadata(&copy).unwrap().modified().unwrap();
+    let ticket = app.files.as_ref().unwrap().ticket;
+    app.command(&mut cx, Command::Pick(Some(id), false));
+    app.document_changed(&mut cx);
+    app.take_built(&mut cx);
+    tick(&mut cx, &mut app);
+    assert_eq!(app.files.as_ref().unwrap().ticket, ticket);
+    assert_eq!(fs::metadata(&copy).unwrap().modified().unwrap(), written);
+    assert_eq!(
+        Document::open(&copy).unwrap().item(id).unwrap().name,
+        "Final edit before idle"
+    );
+    while app.s.doc.undo() {}
+    tick(&mut cx, &mut app);
+    assert!(copy.exists());
+    orphan(&mut app);
+    assert!(recovery::offers(&root, None).unwrap().offers.is_empty());
+}
+
+#[test]
+fn a_failed_copy_warns_once_retries_and_keeps_the_window_editable() {
+    let root = Temp::new();
+    let data = root.join("blocked");
+    fs::write(&data, "keep").unwrap();
+    let (mut cx, mut app) = start(&data);
+    app.command(&mut cx, Command::Add(ShapeKind::Box));
+    tick(&mut cx, &mut app);
+    assert!(app
+        .ui
+        .label(&cx, ids!(status))
+        .text()
+        .contains("Could not write the recovery copy"));
+    app.command(&mut cx, Command::Add(ShapeKind::Cylinder));
+    let next = app.ui.label(&cx, ids!(status)).text();
+    tick(&mut cx, &mut app);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), next);
+    fs::remove_file(&data).unwrap();
+    tick(&mut cx, &mut app);
+    assert_eq!(Document::open(&copies(&data)[0]).unwrap().items().len(), 2);
+    orphan(&mut app);
+}
+
+#[test]
+fn a_save_acknowledging_an_older_revision_keeps_later_edits_at_the_new_destination() {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    app.s.doc.add(ShapeKind::Cone);
+    tick(&mut cx, &mut app);
+    let old = copies(&root).pop().unwrap();
+    let path = root.join("part.solid");
+    app.write_document(&mut cx, path.clone(), WriteMode::CreateNew, SaveRequest::SaveAs);
+    app.s.doc.add(ShapeKind::Box);
+    wait_for_file(&mut cx, &mut app);
+    assert!(app.s.doc.is_modified());
+    until(&mut cx, &mut app, |a| {
+        a.files.as_ref().unwrap().busy.is_none()
+    });
+    orphan(&mut app);
+    assert!(!old.exists());
+    let offers = recovery::offers(&root, None).unwrap().offers;
+    assert_eq!(offers.len(), 1);
+    assert_eq!(offers[0].original.as_ref(), Some(&path));
+    let (doc, baseline) = offers[0].claim().unwrap().read().unwrap();
+    assert_eq!(doc.items().len(), 2);
+    assert!(baseline.unwrap().matches(&path));
+}
+
+#[test]
+fn remote_defaults_never_enable_personal_storage() {
+    assert!(recovery::data_dir(true, None).is_none());
+    assert!(recovery::data_dir(true, Some("".into())).is_none());
+    let tmp = Temp::new();
+    assert_eq!(
+        recovery::data_dir(true, Some(tmp.as_os_str().to_owned())).as_deref(),
+        Some(&*tmp)
+    );
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn a_normal_mac_launch_uses_application_support_and_an_override_wins() {
+    let expected = std::env::var_os("HOME")
+        .map(|home| PathBuf::from(home).join("Library/Application Support/Solid"));
+    assert_eq!(recovery::data_dir(false, None), expected);
+    let private = Temp::new();
+    assert_eq!(
+        recovery::data_dir(false, Some(private.as_os_str().to_owned())).as_deref(),
+        Some(&*private)
+    );
+}
+
+#[test]
+fn an_in_progress_chain_recovers_its_completed_segments_without_committing_the_live_sketch() {
+    let root = Temp::new();
+    let (mut cx, mut app) = start(&root);
+    app.s.new_sketch(Plane::Xy);
+    let id = app.s.editor.as_ref().unwrap().id;
+    let drawing = &mut app.s.editor.as_mut().unwrap().drawing;
+    drawing.choose(SketchTool::Path);
+    for point in [[0., 0.], [5., 0.], [5., 4.]] {
+        drawing.place(
+            point,
+            0.01,
+            sketch_tools::Placement {
+                point: None,
+                free: true,
+            },
+        );
+    }
+    let live = app.s.doc.to_json();
+    tick(&mut cx, &mut app);
+    assert_eq!(app.s.doc.to_json(), live);
+    assert!(app.s.editor.as_ref().unwrap().drawing.in_progress());
+    let copy = Document::open(&copies(&root)[0]).unwrap();
+    assert_eq!(copy.sketch_paths(id).iter().map(Vec::len).sum::<usize>(), 2);
+    orphan(&mut app);
+}
+
+#[test]
+fn a_recovered_planned_path_never_replaces_a_file_that_appeared_during_the_outage() {
+    let root = Temp::new();
+    let path = root.join("planned.solid");
+    let (mut cx, mut app) = start(&root);
+    app.read_document(&mut cx, path.clone(), true, None);
+    wait_for_file(&mut cx, &mut app);
+    app.s.doc.add(ShapeKind::Box);
+    tick(&mut cx, &mut app);
+    orphan(&mut app);
+    fs::write(&path, "another document").unwrap();
+    let (mut cx, mut app) = start(&root);
+    app.scan_first_files();
+    until(&mut cx, &mut app, |a| {
+        !a.files.as_ref().unwrap().offers.is_empty()
+    });
+    app.command(&mut cx, Command::Discard(Discard::Recover));
+    wait_for_file(&mut cx, &mut app);
+    app.command(&mut cx, Command::Save);
+    wait_for_file(&mut cx, &mut app);
+    assert!(app
+        .ui
+        .label(&cx, ids!(status))
+        .text()
+        .contains("appeared on disk"));
+    assert!(app.s.doc.is_modified());
+    assert_eq!(fs::read(&path).unwrap(), b"another document");
+    orphan(&mut app);
+}
+
+#[test]
+fn new_needs_confirmation_and_retires_only_its_own_copy() {
+    let root = Temp::new();
+    let (mut cx, mut first) = start(&root);
+    first.s.doc.add(ShapeKind::Sphere);
+    tick(&mut cx, &mut first);
+    let other = copies(&root).pop().unwrap();
+    orphan(&mut first);
+    let (mut cx, mut current) = start(&root);
+    current.s.doc.add(ShapeKind::Box);
+    tick(&mut cx, &mut current);
+    let new = Command::Discard(Discard::New);
+    assert!(!current.command(&mut cx, new));
+    current.command(&mut cx, Command::Fit);
+    assert!(!current.command(&mut cx, new));
+    assert_eq!(copies(&root).len(), 2);
+    assert!(current.command(&mut cx, new));
+    assert!(!current.s.is_modified());
+    until(&mut cx, &mut current, |_| copies(&root) == [other.clone()]);
+    orphan(&mut current);
+    assert_eq!(Document::open(&other).unwrap().items()[0].name, "Sphere 1");
+}
+
+#[cfg(unix)]
+#[test]
+fn recovery_remembers_the_planned_target_of_a_dangling_link() {
+    for retarget in [false, true] {
+        let root = Temp::new();
+        let link = root.join("planned.solid");
+        let target = root.join("target.solid");
+        let other = root.join("other.solid");
+        std::os::unix::fs::symlink(&target, &link).unwrap();
+        let (mut cx, mut app) = start(&root);
+        app.read_document(&mut cx, link.clone(), true, None);
+        wait_for_file(&mut cx, &mut app);
+        app.s.doc.add(ShapeKind::Box);
+        tick(&mut cx, &mut app);
+        orphan(&mut app);
+        drop(app);
+        if retarget {
+            fs::remove_file(&link).unwrap();
+            std::os::unix::fs::symlink(&other, &link).unwrap();
+        }
+        let (mut cx, mut app) = start(&root);
+        app.scan_first_files();
+        until(&mut cx, &mut app, |a| !a.files.as_ref().unwrap().offers.is_empty());
+        app.command(&mut cx, Command::Discard(Discard::Recover));
+        wait_for_file(&mut cx, &mut app);
+        app.command(&mut cx, Command::Save);
+        wait_for_file(&mut cx, &mut app);
+        assert!(link.is_symlink());
+        assert!(!other.exists());
+        assert_eq!(app.s.doc.is_modified(), retarget);
+        if retarget {
+            assert!(!target.exists() && app.s.save_conflict.is_some());
+        } else {
+            assert_eq!(Document::open(&target).unwrap().items()[0].name, "Box 1");
+        }
+        orphan(&mut app);
+    }
+}

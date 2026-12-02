@@ -215,6 +215,13 @@ The file worker takes a shared OS lock in the temporary directory, keyed by cano
 path. A short exclusive probe detects another copy before reading. An approved open takes its
 own shared lock. Save keeps the path reservation across atomic replacement.
 
+Each window's working-file worker serializes recovery snapshots and retirements. A
+three-second timer compares the document revision and any complete draft segments.
+The worker writes native document data and preserves the original Save comparison.
+An exclusive OS lock protects each recovery directory until its owner exits. Recent
+updates merge under a separate lock. Both use `SOLID_DATA_DIR`, or the user's application
+data directory on ordinary launches. A remote launch without an override disables both.
+
 ## Threads
 
 - Bodies are built on workers, and the viewport shows the last good result until the new

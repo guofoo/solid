@@ -2,6 +2,7 @@
 # Build the enclosure from an empty document through the hidden GPU window.
 # Check every feature, the file round trip and both manufacturing exports.
 set -eu
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.21.XXXXXX")}
 mkdir -p "$out"

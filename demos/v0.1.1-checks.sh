@@ -15,6 +15,7 @@
 # X arrow passes (102, 56). A cylinder added after it sits at X 55, its X arrow passing (379, 84).
 
 set -u
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 APP="$ROOT/target/release/solid"
