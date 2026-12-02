@@ -129,7 +129,7 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = sketch::PART_REFERENCES_SINCE;
+pub(super) const VERSION: u64 = sketch::PART_REFERENCES_SINCE;
 const MEASURE_AND_MIRROR_SINCE: u64 = 18;
 const OUTLINES_SINCE: u64 = 17;
 const MULTI_SHELL_SINCE: u64 = 20;
