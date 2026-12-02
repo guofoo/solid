@@ -560,7 +560,11 @@ pub(super) fn lower(
             if edges.iter().any(|edge| edge.kind != "line") {
                 super::rib_contact::verify(worker, steps, tool.contacts, stop)?;
             }
+            let first = graph.len();
             let prism = child(graph, &tool.solid)?;
+            if owner.is_some() {
+                origins.name_rib_sides(graph, first, tool.sides, &faces);
+            }
             if include_stock { node(graph, Op::Boolean {mode:g::BoolMode::Union}, &[stock, prism]) } else { Ok(prism) }
         }
         Solid::Hole { solid: ref body, shape, diameter, depth, .. }

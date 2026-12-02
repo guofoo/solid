@@ -18,6 +18,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   an opening, Flip rib side can fill the other part of the opening.
 - Convert can add a construction edge to a rib sketch. The rib still follows
   its sketch when the supporting face moves or the document reopens.
+- A sketch can attach to the sloping side of a rib and follow the line that
+  made it. Exposed sides along the stock wall also keep their names when the
+  bracket changes size and the file reopens.
 
 ## v0.30.1: the repairs for the first two reviews (2026-12-02)
 

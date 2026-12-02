@@ -77,6 +77,7 @@ fn clean(mut points: Vec<P2>) -> Vec<P2> {
 
 struct Pocket {
     outline: Vec<P2>,
+    border: Vec<P2>,
     // Directed section segments. Stock is on their left.
     contacts: Vec<[P2; 2]>,
 }
@@ -163,6 +164,7 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
                 area < 0.,
                 Pocket {
                     outline: poly,
+                    border: border.clone(),
                     contacts,
                 },
             ));
@@ -182,11 +184,33 @@ pub(crate) struct Contact {
     pub origin: crate::P3,
     pub axes: [crate::P3; 2],
     pub size: P2,
+    faces: Vec<u32>,
+}
+
+/// Inputs that generate one cleaned contour segment. Indices and B-rep face
+/// IDs are local to this build; the exact evaluator translates them to names.
+pub(crate) struct RibSide {
+    pub sketch: Vec<usize>,
+    pub stock: Vec<u32>,
 }
 
 pub(crate) struct RibTool {
     pub solid: Solid,
     pub contacts: Vec<Contact>,
+    pub sides: Vec<RibSide>,
+}
+
+/// The section may split a straight stock wall at tessellation vertices, or
+/// merge adjacent collinear sketch lines. Follow their shared interval.
+fn overlaps(a: P2, b: P2, p: P2, q: P2) -> bool {
+    let length = distance(a, b);
+    let direction = delta(b, a).map(|x| x / length);
+    let [p, q] = [p, q].map(|x| delta(x, a));
+    if cross(direction, p).abs() > EPS || cross(direction, q).abs() > EPS {
+        return false;
+    }
+    let [s, t] = [p, q].map(|x| direction[0] * x[0] + direction[1] * x[1]);
+    s.max(t).min(length) - s.min(t).max(0.) > EPS
 }
 
 pub(crate) fn tool(
@@ -253,7 +277,7 @@ pub(crate) fn tool(
         ..frame
     };
     let interval = [lo.max(-thickness / 2.), hi.min(thickness / 2.)];
-    let contacts = pocket
+    let contacts: Vec<Contact> = pocket
         .contacts
         .iter()
         .map(|&segment| verify_contact(mesh, &stock_frame, segment, interval, planar))
@@ -273,6 +297,26 @@ pub(crate) fn tool(
             return Err(FeatureRefusal::RibWallsChange.into());
         }
     }
+    let sides = contour
+        .iter()
+        .zip(contour.iter().cycle().skip(1))
+        .map(|(&a, &b)| {
+            let sketch = pocket
+                .border
+                .windows(2)
+                .enumerate()
+                .filter_map(|(i, p)| overlaps(a, b, p[0], p[1]).then_some(i))
+                .collect();
+            let stock = pocket
+                .contacts
+                .iter()
+                .zip(&contacts)
+                .filter(|([p, q], _)| overlaps(a, b, *p, *q))
+                .flat_map(|(_, contact)| contact.faces.iter().copied())
+                .collect();
+            RibSide { sketch, stock }
+        })
+        .collect();
     let outline = Outline::Path {
         start: contour[0],
         segments: contour[1..]
@@ -295,6 +339,7 @@ pub(crate) fn tool(
             rotation: path.frame.rotation,
         },
         contacts,
+        sides,
     })
 }
 
@@ -315,6 +360,7 @@ fn verify_contact(
     let outward = along.cross(frame.n);
     let mut covered = 0.;
     let mut curved = 0.;
+    let mut faces = Vec::new();
     for (i, tri) in mesh.triangles.iter().enumerate() {
         let uv = tri.map(|idx| {
             let d = mesh.vertices[idx as usize] - origin;
@@ -328,6 +374,9 @@ fn verify_contact(
         let patch = crate::footprint::clip(uv.to_vec(), [0., z[0]], [width, z[1]]);
         let area = crate::footprint::area(&patch);
         covered += area;
+        if area > EPS * EPS && !faces.contains(&mesh.tag(i)) {
+            faces.push(mesh.tag(i));
+        }
         if planar.is_some_and(|faces| !faces.contains(&mesh.tag(i))) {
             curved += area;
         }
@@ -348,5 +397,6 @@ fn verify_contact(
             [frame.n.x, frame.n.y, frame.n.z],
         ],
         size: [width, height],
+        faces,
     })
 }

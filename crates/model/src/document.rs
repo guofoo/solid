@@ -504,7 +504,7 @@ impl Document {
             let mut text=format!("the {} of {}", f.role, label);
             if let Some(curve)=f.curve {
                 let label=match owner.map(|i| &i.kind) {
-                    Some(Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Sweep {profile:sketch,..}) =>
+                    Some(Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Rib {sketch,..} | Kind::Sweep {profile:sketch,..}) =>
                         self.item(*sketch).and_then(Item::sketch).and_then(|s| s.curve_name(curve)),
                     _ => None,
                 }.or_else(||pick.curve_labels.get(i)?.clone()).unwrap_or_else(||format!("Curve {curve}"));
@@ -682,6 +682,11 @@ impl Document {
                     tag.loops = s.outlines.iter().map(|(_,curves)| curves.iter().map(|&id|
                         (id, s.curve_name(id).unwrap_or_else(|| format!("Curve {id}")))).collect()).collect();
                     if let [single] = tag.loops.as_slice() { tag.curves.clone_from(single); }
+                }
+                if let Kind::Rib { sketch, .. } = item.kind {
+                    let s = self.item(sketch)?.sketch()?;
+                    tag.curves = s.rib_curve_order().into_iter().flatten().map(|(id, _)|
+                        (id, s.curve_name(id).unwrap_or_else(|| format!("Curve {id}")))).collect();
                 }
                 solid.tagged(tag)
             } else { solid };
