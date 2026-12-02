@@ -126,6 +126,7 @@ fn a_hole_keeps_its_item_coordinates_as_one_end_grows_and_its_face_rises() {
         .replace(r#""anchor":[-40.0, 10.0, 20.0]"#,r#""offset":[-40.0,-20.0]"#);
     assert!(legacy.contains(r#""offset""#), "{legacy}");
     let migrated=Document::from_json(&legacy).unwrap();
+    assert!(!migrated.is_modified(), "migrating a saved coordinate is not a document edit");
     let name=migrated.item(h).unwrap().pick_names[0].as_ref().unwrap();
     assert_eq!(face.named_face_pick(name,at,false).unwrap().point,[-90.,18.,20.]);
     let saved=migrated.to_json();

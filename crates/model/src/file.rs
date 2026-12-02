@@ -466,12 +466,12 @@ fn read_document(root: &Value) -> Result<Document, String> {
     let mut doc = Document::with_items(items, next_id);
     doc.check_duplicate_copies(&[])?;
     doc.sketch_ids = sketch_ids;
-    doc.open_notes = open_notes;
     if let Some(v) = root.get("next_outline_id").filter(|_| version >= 5) {
         doc.next_outline_id = doc.next_outline_id.max(v.as_u64().ok_or_else(|| damaged("invalid next outline id"))?);
     }
     doc.check_file_ids()?;
     migrate_hole_offsets(&mut doc);
+    doc.open_notes = open_notes;
     Ok(doc)
 }
 
@@ -480,6 +480,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
 fn migrate_hole_offsets(doc: &mut Document) {
     use solid_engine::{Engine, MeshEngine, Solid};
     let mut engine = None;
+    let mut migrated = false;
     for i in 0..doc.items.len() {
         let item = &doc.items[i];
         let Kind::Hole {source,at,..} = item.kind else { continue };
@@ -492,8 +493,10 @@ fn migrate_hole_offsets(doc: &mut Document) {
             let item = &mut doc.items[i];
             if let Kind::Hole {at,..} = &mut item.kind { *at = entry; }
             item.pick_names[0] = Some(anchored);
+            migrated = true;
         }
     }
+    if migrated { doc.mark_saved(); }
 }
 
 fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(), String> {
