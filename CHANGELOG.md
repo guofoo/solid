@@ -28,6 +28,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   Face, edge and axis labels now use their generating features. A rim shared
   by two features names both. A pick without known lineage identifies the
   body it lies on.
+- Entering `1rad` now gives 57.296 degrees in both the field and the status.
+  Typed lengths and rotations use the same display precision. The document
+  keeps the full value.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 

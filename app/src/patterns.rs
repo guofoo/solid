@@ -580,7 +580,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
                         Err(error) => return error.explain(text, || "Offset must be a finite number".into()),
                     };
                     offset = value;
-                    format!("Offset {offset} mm")
+                    format!("Offset {} mm", show_number(offset))
                 }
                 _ => return "Unknown feature field".into(),
             };
@@ -614,21 +614,21 @@ fn edit_pattern(pattern: &mut PatternKind, index: usize, text: &str) -> Result<S
             let value = read_value(text, Quantity::Length).map_err(|error| error.explain(text, || message.into()))?;
             if value == 0. { return Err(message.into()); }
             *spacing = value;
-            format!("Spacing {spacing} mm")
+            format!("Spacing {} mm", show_number(*spacing))
         }
         (Circular { center, .. }, 1..=3) => {
             let coordinate = &mut center[index - 1];
             let label = CENTRE[index - 1];
             *coordinate = read_value(text, Quantity::Length)
                 .map_err(|error| error.explain(text, || format!("{label} must be a finite number")))?;
-            format!("{label} {coordinate} mm")
+            format!("{label} {} mm", show_number(*coordinate))
         }
         (Circular { angle, .. }, 4) | (CircularPick { angle, .. }, 1) => {
             let message = "Angle must be greater than zero and at most 360 degrees";
             let value = read_value(text, Quantity::Angle).map_err(|error| error.explain(text, || message.into()))?;
             if !(0. < value && value <= SWEEP) { return Err(message.into()); }
             *angle = value;
-            format!("Angle {angle} degrees")
+            format!("Angle {} degrees", show_number(*angle))
         }
         (Linear { count, .. } | LinearEdge { count, .. } | CircularPick { count, .. }, 2) | (Circular { count, .. }, 5) => {
             let message = "Count must be a whole number from 2 to 200";

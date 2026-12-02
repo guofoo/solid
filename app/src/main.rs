@@ -1022,6 +1022,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             };
         }
     };
+    let shown = show_number(value);
     match field {
         Field::Point(p, axis) => {
             let Some(mut target) = features::sketch(doc, id).and_then(|s| dimensions::lookup(&s.points, p)) else {
@@ -1047,27 +1048,27 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             if let solid_model::Kind::Extrude { both, height, .. } = item.kind {
                 if i == 1 {
                     return match doc.set_extrude_draft(id, value) {
-                        Ok(()) => format!("Draft {value} degrees"),
+                        Ok(()) => format!("Draft {shown} degrees"),
                         Err(reason) => reason,
                     };
                 }
                 if features::cut_tool(doc, id) {
                     if value == 0. { return "Depth must be positive".into(); }
                     doc.set_extrude(id, value.copysign(height), both);
-                    return format!("Depth {} mm", value.abs());
+                    return format!("Depth {} mm", show_number(value.abs()));
                 }
                 if value == 0. {
                     return "Height must be nonzero".into();
                 }
                 doc.set_extrude(id, value, both);
-                return format!("Height {value} mm");
+                return format!("Height {shown} mm");
             }
             if matches!(item.kind, solid_model::Kind::Revolve { .. }) {
                 if value <= 0. || value > 360. {
                     return "Angle must be greater than zero and at most 360 degrees".into();
                 }
                 doc.set_revolve(id, value);
-                return format!("Angle {value} degrees");
+                return format!("Angle {shown} degrees");
             }
             let Some(primitive) = item.shape() else { return "A combination has no size fields".into() };
             let (caption, old) = primitive.params()[i];
@@ -1075,24 +1076,24 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
                 return format!("{caption} cannot be \"{text}\"; it stays {}", show_number(old));
             };
             doc.set_shape(id, shape);
-            format!("{caption} {value} mm")
+            format!("{caption} {shown} mm")
         }
         Field::Position(i) => {
             let mut p = item.position;
             p[i] = value;
             doc.set_position(id, p);
-            format!("Position {} {value} mm", ["X", "Y", "Z"][i])
+            format!("Position {} {shown} mm", ["X", "Y", "Z"][i])
         }
         Field::Rotation(i) => {
             let mut r = item.rotation;
             r[i] = value;
             doc.set_rotation(id, r);
-            format!("Rotation {} {value} degrees", ["X", "Y", "Z"][i])
+            format!("Rotation {} {shown} degrees", ["X", "Y", "Z"][i])
         }
         Field::Density => {
             if value <= 0. { return "Density must be greater than zero".into(); }
             doc.set_density(id, value);
-            format!("Density {} g/cm³", show_number(value))
+            format!("Density {shown} g/cm³")
         }
         Field::Outline(..) | Field::Name | Field::ExtrusionEnd => unreachable!(),
     }

@@ -157,7 +157,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
         }
         _ => return "Unknown feature field".into(),
     };
-    format!("{label} {value} mm")
+    format!("{label} {} mm", show_number(value))
 }
 
 impl State {
