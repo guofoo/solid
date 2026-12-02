@@ -75,11 +75,21 @@ pub struct NodeTag {
     pub capture: bool,
     // Before the Hole grid rounds its centre, this was the point on the clicked face.
     face_hit: Option<[u64; 3]>,
+    // An explicit Hole repair tries its previous position on the chosen piece.
+    prior_hole: Option<([u64; 3], Option<PickName>)>,
     // Linear parts of the rigid transforms that made a hole pattern's entries.
     copy_axes: Vec<[[u64; 3]; 3]>,
 }
 
 impl NodeTag {
+    pub fn prefer_hole_entry(&mut self, point: crate::P3, name: Option<PickName>) {
+        self.prior_hole = Some((point.map(f64::to_bits), name));
+    }
+
+    pub(crate) fn prior_hole(&self) -> Option<(crate::P3, Option<&PickName>)> {
+        self.prior_hole.as_ref().map(|(p,n)| (p.map(f64::from_bits),n.as_ref()))
+    }
+
     pub fn set_face_hit(&mut self, point: Option<crate::P3>) {
         self.face_hit = point.map(|p| p.map(f64::to_bits));
     }
@@ -129,6 +139,7 @@ impl NodeTag {
             picks: vec![],
             capture: false,
             face_hit: None,
+            prior_hole: None,
             copy_axes: vec![],
         }
     }

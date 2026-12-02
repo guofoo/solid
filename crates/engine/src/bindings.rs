@@ -17,6 +17,7 @@ pub(crate) struct Hint {
 pub(crate) struct Bindings {
     pub hints: Vec<Hint>,
     pub captured: Vec<Option<PickName>>,
+    pub repaired_hole_entry: Option<FacePick>,
     pub hole_command_input: Option<Arc<Mesh>>,
 }
 
@@ -27,12 +28,13 @@ fn index(names: &[Option<PickName>], name: &PickName, label: &str) -> Result<usi
     });
     match (hits.next(), hits.next()) {
         (Some((i, _)), None) => Ok(i),
-        (None, _) => Err(BuildError::new(format!(
+        (None, _) if name.faces.len() != 1 || name.ends.is_empty()
+            || names.iter().flatten().filter(|p| p.faces == name.faces).take(2).count() < 2 => Err(BuildError::new(format!(
             "{label}: {} is gone.",
             name.description
         ))),
         _ => Err(BuildError::new(format!(
-            "{label}: {} has split. Suppress the feature, pick the piece you want, then press Use Pick.",
+            "{label}: {} has split. Pick the piece you want on the input, then press Use Pick.",
             name.description
         ))),
     }
@@ -204,6 +206,23 @@ impl Mesh {
         Some((entry,self.name_at_entry(face,name,entry.point)?))
     }
 
+    pub(crate) fn replacement_entry(&self, i:usize, tag:&NodeTag, click:FacePick) -> FacePick {
+        let Some((stored, name)) = tag.prior_hole() else { return click };
+        let point = name.filter(|n| n.anchor().is_some())
+            .and_then(|n| {
+                let (axes,origin) = self.item_frames.get(&n.faces.first()?.item)?;
+                Some(std::array::from_fn(|j| origin[j]+dot(axes[j],n.anchor().unwrap())))
+            }).unwrap_or(stored);
+        let normal = self.face_info[i].normal.unwrap_or(click.normal);
+        let same_face = name.zip(self.face_names.get(i).and_then(Option::as_ref))
+            .is_some_and(|(old,new)| old.faces == new.faces);
+        let height = dot(sub(self.face_info[i].middle,point),normal);
+        let candidate = if same_face { std::array::from_fn(|j| point[j]+height*normal[j]) } else { point };
+        if self.point_on_face(i,candidate).is_some_and(|p| distance_squared(p,candidate) <= 1e-10) {
+            FacePick { point:candidate, normal }
+        } else { click }
+    }
+
     pub fn named_face_pick(
         &self,
         name: &PickName,
@@ -319,7 +338,7 @@ impl Bindings {
             } => (solid, vec![*at], false, true),
             _ => return Ok(()),
         };
-        let cached = hints.iter().find(|h| {
+        let cached = hints.iter().filter(|_| !tag.capture).find(|h| {
             h.item == tag.item
                 && h.names == tag.picks
                 && h.clicks == clicks
@@ -369,6 +388,17 @@ impl Bindings {
                 } else {
                     saved.cloned()
                 };
+                let mut click = click;
+                if tag.capture && tag.prior_hole().is_some() && !edge && !opening {
+                    let id = match &name {
+                        Some(n) => index(list,n,&tag.label)?,
+                        None => mesh.flat_face_at(tag.hit_point(click.point),click.normal)
+                            .ok_or_else(||BuildError::new("Pick the replacement face again."))? as usize,
+                    };
+                    click = mesh.replacement_entry(id,tag,click);
+                    self.repaired_hole_entry = Some(click);
+                    resolved[i] = click;
+                }
                 if let Some(n) = &mut name {
                     let id = index(list, n, &tag.label)?;
                     if tag.capture && edge {

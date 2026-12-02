@@ -276,7 +276,7 @@ impl State {
                 let (body, face) = self.picked_face(tool)?;
                 (
                     body,
-                    if tool == Finish::Shell { Modifier::Shell(face) } else { Modifier::Hole(rounded_on_face(face)) },
+                    if tool == Finish::Shell { Modifier::Shell(face) } else { Modifier::Hole(if repair {face} else {rounded_on_face(face)}) },
                 )
             }
             Finish::SketchOnFace => unreachable!("placed sketches need no worker"),
@@ -314,6 +314,11 @@ impl State {
         tag.capture = !self.picks.is_empty();
         if matches!(tool, Finish::Hole) {
             tag.set_face_hit(raw_hit);
+            if let Some(item) = self.doc.item(body).filter(|_| repair) {
+                if let solid_model::Kind::Hole {at,..} = item.kind {
+                    tag.prefer_hole_entry(at.point,item.pick_names.first().cloned().flatten());
+                }
+            }
         }
         if let Some(mesh) = self.bodies.get(&picked).map(|b| &b.mesh).filter(|m|m.exact) {
             tag.picks=self.picks.iter().map(|p|match p.part {
@@ -347,7 +352,8 @@ impl State {
             Err(err) => return Some(err.message),
         };
         if pending.repair {
-            if !self.doc.apply_repick(body, &pending.modifier.pick(),mesh.captured.clone()) { return Some("The feature could not use that pick".into()); }
+            let pick = mesh.repaired_hole_entry.map(solid_model::FinishPick::Face).unwrap_or_else(||pending.modifier.pick());
+            if !self.doc.apply_repick(body, &pick,mesh.captured.clone()) { return Some("The feature could not use that pick".into()); }
             self.picks.clear();
             self.repair_view = None;
             if self.doc.parent_of(body).is_some() {

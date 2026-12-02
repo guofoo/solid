@@ -914,6 +914,43 @@ fn choosing_a_split_cap_repairs_the_same_blind_hole_and_reopens_on_that_half() {
 }
 
 #[test]
+fn choosing_the_piece_that_contains_a_hole_keeps_its_place_after_reopening() {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(plate, Shape::Box { width:60.,height:10.,depth:40. });
+    s.doc.set_position(plate,[0.;3]);
+    let mut engine = MeshEngine::new();
+    let uncut = engine.build(&s.doc.tagged_solid_of(plate).unwrap()).unwrap();
+    let original = uncut.face_name(top(&uncut)).unwrap().clone();
+    let tool = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(tool,Shape::Box { width:5.,height:20.,depth:60. });
+    s.doc.set_position(tool,[0.;3]);
+    let cut = s.doc.combine(CombineMode::Cut,&[plate,tool]).unwrap();
+    let at = FacePick {point:[20.,5.,0.],normal:[0.,1.,0.]};
+    let h = s.doc.hole(cut,4.,Some(3.),at).unwrap();
+    s.doc.set_pick_names(h,vec![Some(original)]);
+    assert!(engine.build(&s.doc.tagged_solid_of(h).unwrap()).unwrap_err().message.contains("has split"));
+    s.doc.set_suppressed(h,true);
+    let input = engine.build(&s.doc.tagged_solid_of(h).unwrap()).unwrap();
+    let p=[10.,5.,3.];
+    let face=input.face_at(p,at.normal).unwrap();
+    s.accept_body(h,Ok(input.clone()));
+    pick_face(&mut s,h,face as usize,p);
+    let before=s.doc.items().to_vec();
+    let work=s.repick_job().unwrap();
+    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(s.doc.items().len(),before.len());
+    let restored=Document::from_json(&s.doc.to_json()).unwrap();
+    assert!(restored.open_notes().is_empty());
+    assert!(matches!(restored.item(h).unwrap().kind,Kind::Hole {diameter:4.,depth:Some(3.),at:FacePick {point,..},..} if point==at.point));
+    let rebuilt=engine.build(&restored.tagged_solid_of(h).unwrap()).unwrap();
+    assert!(rebuilt.exact && rebuilt.centre[0]<0.);
+    assert!((input.volume-rebuilt.volume-12.*std::f64::consts::PI).abs()<1e-6);
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(),before);
+}
+
+#[test]
 fn a_nested_suppressed_finish_can_expose_its_own_input_even_when_the_parent_hides_it() {
     let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
     let (mut s,b,mesh)=box_scene();

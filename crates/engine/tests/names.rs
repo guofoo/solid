@@ -193,6 +193,14 @@ fn a_hole_on_a_face_split_by_a_cut_asks_for_a_new_pick() {
         tools: vec![slot],
     }
     .tagged(NodeTag::new(3, "Cut 1"));
+    let pieces = engine.build(&split).unwrap();
+    let face = pieces.face_at([20.,5.,0.],[0.,1.,0.]).unwrap() as usize;
+    let mut earlier_piece = pieces.face_name(face).unwrap().clone();
+    // An intervening hole formerly supplied a boundary of this piece.
+    earlier_piece.ends[0].push(solid_engine::SurfaceName {
+        item:17,role:"wall".into(),curve:None,parents:vec![],
+    });
+    assert!(pieces.named_face_index(&earlier_piece).unwrap_err().message.contains("has split"));
     let recipe = drill(split, tag);
     let err = engine.build(&recipe).unwrap_err();
     assert!(err.message.contains("the top of Plate has split"), "{err}");

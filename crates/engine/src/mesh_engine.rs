@@ -30,6 +30,7 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
 
 #[derive(Default)]
 struct BuildPicks {
+    repaired_hole: Option<crate::FacePick>,
     shells: Vec<PickKey>,
     hole_row: Option<crate::BuiltHoleRow>,
 }
@@ -94,10 +95,12 @@ impl MeshEngine {
     }
 
     fn build_preview(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+        let mut repaired_hole = None;
         let built = guarded(|| {
             let mut graph = csg::Graph::new();
             let mut picks = BuildPicks::default();
             let root = lower(&mut graph, solid, self, stop, &mut picks)?;
+            repaired_hole = picks.repaired_hole;
             self.asked.extend(graph.nodes.iter().map(|node| node.key));
             let row = picks.hole_row.filter(|_| solid.is_hole_row());
             let key = (graph.node(root).key, picks.shells, row);
@@ -119,6 +122,10 @@ impl MeshEngine {
             let mesh = Arc::new(mesh);
             self.meshes.insert(key, (mesh.clone(), self.batch));
             Ok(mesh)
+        });
+        let built = built.map(|mut m| {
+            if repaired_hole.is_some() { Arc::make_mut(&mut m).repaired_hole_entry = repaired_hole; }
+            m
         });
         match built {
             Ok(mesh) if !crate::exact::enabled() && matches!(solid,Solid::Tagged { .. }) => {
@@ -163,6 +170,7 @@ impl MeshEngine {
             if timed_out { reason = Some(approximation::TIMEOUT.into()); }
             if let Some(why) = reason { mesh.approximation = std::sync::OnceLock::from(why); }
         }
+        if let Some(entry) = bindings.repaired_hole_entry { mesh.repaired_hole_entry = Some(entry); }
         mesh.captured = bindings.captured;
         mesh.hole_command_input = bindings.hole_command_input;
         mesh.resolved = bindings.hints;
@@ -378,8 +386,15 @@ fn lower(
                 };
                 if let Some((source, pick)) = face {
                     let input = engine.build_preview(source,stop)?;
-                    if input.flat_face_at(tag.hit_point(pick.point),pick.normal).is_none() {
-                        return Err(BuildError::new("The face is no longer at the stored point. Pick it again."));
+                    let face = input.flat_face_at(tag.hit_point(pick.point),pick.normal)
+                        .ok_or_else(||BuildError::new("The face is no longer at the stored point. Pick it again."))?;
+                    if tag.prior_hole().is_some() {
+                        let mut replacement = (**solid).clone();
+                        if let Solid::Hole {at,..} = &mut replacement {
+                            *at = input.replacement_entry(face as usize,tag,*at);
+                            picks.repaired_hole = Some(*at);
+                            return lower(graph,&replacement,engine,stop,picks);
+                        }
                     }
                 }
             }
