@@ -663,7 +663,7 @@ fn a_new_hole_row_names_the_plate_and_explains_the_whole_body_switch() {
     }).unwrap();
     s.selection = vec![hole];
     let (_, message) = create(&mut s, PatternTool::Linear);
-    assert_eq!(message, "Linear Pattern 1: Hole 1 repeated 2 times on Box 1. Tick Whole body to copy the part");
+    assert_eq!(message, "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part");
 }
 
 #[test]
@@ -763,6 +763,10 @@ fn a_failed_feature_row_keeps_the_placed_seed_on_redo_and_reopen() {
     let rebuild = |s: &mut State, engine: &mut MeshEngine| {
         let job = s.next_job().unwrap();
         for (id, result) in evaluate(engine, job).bodies { s.accept_body(id, result); }
+        if s.failures.contains_key(&row) {
+            let mesh = crate::combine::surviving_body(&s.doc, row, engine, &|| false).unwrap();
+            s.accept_failed_preview(row, mesh);
+        }
     };
     let expected = engine.build(&Solid::Placed { solid: Box::new(s.doc.solid_of(seed).unwrap()),
         position: [3., 1., 2.], rotation: [0.; 3] }).unwrap();
@@ -825,7 +829,7 @@ fn circular_copies_of_a_centred_cut_explain_that_no_more_material_is_removed() {
 }
 
 #[test]
-fn reopening_an_edited_failed_row_restores_its_last_successful_row_and_keeps_the_failure() {
+fn reopening_an_edited_failed_row_restores_its_seed_and_keeps_the_failure() {
     let mut s = State::default();
     let stock = s.doc.add(ShapeKind::Box);
     let seed = s.doc.hole(stock, 4., Some(3.), solid_engine::FacePick {
@@ -836,9 +840,14 @@ fn reopening_an_edited_failed_row_restores_its_last_successful_row_and_keeps_the
     let mut engine = MeshEngine::mesh_only();
     let rebuild = |s: &mut State, engine: &mut MeshEngine| {
         for (id, result) in evaluate(engine, s.next_job().unwrap()).bodies { s.accept_body(id, result); }
+        if s.failures.contains_key(&row) {
+            let mesh = crate::combine::surviving_body(&s.doc, row, engine, &|| false).unwrap();
+            s.accept_failed_preview(row, mesh);
+        }
     };
     rebuild(&mut s, &mut engine);
-    let good = s.bodies[&row].mesh.volume;
+    let good = engine.build(&s.doc.solid_of(seed).unwrap()).unwrap().volume;
+    assert!(s.bodies[&row].mesh.volume < good);
     assert!(s.doc.set_pattern(row, pattern(10)));
     rebuild(&mut s, &mut engine);
     assert_eq!(s.bodies[&row].mesh.volume, good);
@@ -848,7 +857,7 @@ fn reopening_an_edited_failed_row_restores_its_last_successful_row_and_keeps_the
     rebuild(&mut s, &mut engine);
     assert!(s.failures[&row].contains("Hole copy"));
     assert!(!s.bodies[&row].current);
-    assert_eq!(s.bodies[&row].mesh.volume, good, "preserve all three good bores");
+    assert_eq!(s.bodies[&row].mesh.volume, good, "only the seed bore survives");
     assert!(engine.build(&s.doc.solid_of(row).unwrap()).is_err());
     assert!(s.doc.set_pattern(row, pattern(2)));
     rebuild(&mut s, &mut engine);
@@ -880,6 +889,97 @@ fn mirror_repeats_every_hole_of_a_row_on_a_straddling_plate_and_copies_a_half_pa
             assert!(s.doc.undo());
             assert!(s.doc.set_suppressed(hole, true));
             assert!(MeshEngine::new().build(&s.doc.solid_of(mirror).unwrap()).is_ok());
+        }
+    }
+}
+
+#[test]
+fn a_nested_repeat_names_the_root_and_its_source_without_naming_an_internal_body() {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    let hole = s.doc.hole(plate, 2., None, solid_engine::FacePick { point: [-9.,10.,3.], normal: [0.,1.,0.] }).unwrap();
+    let row = s.doc.pattern(hole, PatternKind::Linear { axis: Axis::Z, spacing: 4., count: 2 }).unwrap();
+    s.selection = vec![row];
+    let (mirror, msg) = create(&mut s, PatternTool::Mirror);
+    assert_eq!(s.doc.roots()[0].id, mirror);
+    assert_eq!(msg, "Mirror 1: Linear Pattern 1 repeated once. Tick Whole body to copy the part");
+}
+
+#[test]
+fn mirrored_and_linear_feature_copies_that_miss_the_stock_or_add_nothing_say_so() {
+    for (tool, mode) in [(PatternTool::Mirror, CombineMode::Cut), (PatternTool::Linear, CombineMode::Cut),
+                         (PatternTool::Mirror, CombineMode::Union)] {
+        let mut s = State::default();
+        let plate = s.doc.add(ShapeKind::Box);
+        s.doc.set_position(plate, [14., 10., 0.]);
+        let cutter = s.doc.add(ShapeKind::Cylinder);
+        s.doc.set_shape(cutter, Shape::Cylinder { radius: 2., height: if mode == CombineMode::Cut { 40. } else { 6. } });
+        s.doc.set_position(cutter, [if mode == CombineMode::Cut { 32. } else { 0. }, 10., 0.]);
+        let seed = s.doc.combine(mode, &[plate, cutter]).unwrap();
+        s.selection = vec![seed];
+        let (row, message) = create(&mut s, tool);
+        assert_eq!(s.doc.item(row).unwrap().kind.whole_body(), Some(false));
+        let verb = if mode == CombineMode::Cut { "remove" } else { "add" };
+        assert!(message.contains(&format!("copies {verb} no additional material")), "{message}");
+        assert!(!message.contains("repeated"), "{message}");
+    }
+}
+
+#[test]
+fn building_a_clean_row_cannot_change_the_bytes_that_save_will_write() {
+    let mut s = State::default();
+    s.doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/pattern-checkpoint.solid")).unwrap();
+    let before = s.doc.to_json();
+    let revision = s.doc.revision();
+    let row = s.doc.roots()[0].id;
+    let mesh = MeshEngine::new().build(&s.doc.solid_of(row).unwrap()).unwrap();
+    s.accept_body(row, Ok(mesh));
+    assert_eq!(s.doc.revision(), revision);
+    assert!(!s.doc.is_modified());
+    assert_eq!(s.doc.to_json(), before);
+}
+
+#[test]
+fn a_circular_hole_notice_follows_the_resolved_bores_in_both_directions() {
+    for (plate_x, click_x, bores) in [(6., 0., 6.), (0., 6., 1.)] {
+        let mut s = State::default();
+        s.doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/coincident-label.solid")).unwrap();
+        let hole = s.doc.roots()[0].id;
+        let plate = s.doc.inputs_of(hole)[0].id;
+        s.doc.set_position(plate, [plate_x, 0., 0.]);
+        let mut at = match s.doc.item(hole).unwrap().kind { Kind::Hole { at, .. } => at, _ => unreachable!() };
+        at.point[0] = click_x;
+        s.doc.set_hole_pick(hole, at);
+        s.selection = vec![hole];
+        let mut engine = MeshEngine::new();
+        let job = s.pattern_job(PatternTool::Circular).unwrap();
+        let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job)) else { panic!() };
+        let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next)) else { panic!() };
+        let row = s.selection[0];
+        let expected = 24000. - bores * std::f64::consts::PI * 2.5_f64.powi(2) * 10.;
+        assert!((s.bodies[&row].mesh.volume - expected).abs() < 0.001);
+        assert_eq!(message.contains("All copies coincide"), bores == 1., "{message}");
+        assert_eq!(message.contains("repeated 5 times"), bores == 6., "{message}");
+    }
+}
+
+#[test]
+fn a_drilled_plate_touching_the_mirror_plane_stays_on_one_side_after_quarter_turns() {
+    let mut doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/mirror-touch.solid")).unwrap();
+    let hole = doc.roots()[0].id;
+    let mut engine = MeshEngine::new();
+    for (axis, degrees) in [1, 0, 2].into_iter().flat_map(|a| [90., 180., 270.].map(move |d| (a, d))) {
+        let mut rotation = [0.; 3];
+        rotation[axis] = degrees;
+        let half = if degrees == 180. || axis == 0 { 30. } else if axis == 1 { 20. } else { 5. };
+        for (side, overlap) in [(1., 0.), (-1., 0.), (1., 0.001), (-1., -0.001)] {
+            let position = [half * side - overlap, 0., 0.];
+            doc.set_rotation(hole, rotation);
+            doc.set_position(hole, position);
+            let mesh = engine.build(&Solid::Placed { solid: Box::new(doc.solid_of(hole).unwrap()), position, rotation }).unwrap();
+            let choice = Creation::from_source(PatternTool::Mirror, doc.item(hole).unwrap(), &mesh);
+            assert_eq!(matches!(choice, Creation::Mirror { whole_body: true }), overlap == 0.,
+                "axis {axis}, angle {degrees}, side {side}, overlap {overlap}, X bounds {}..{}", mesh.min[0], mesh.max[0]);
         }
     }
 }

@@ -6,9 +6,9 @@ use solid_viewport::math::{apply, M34};
 
 #[derive(Clone, Copy)]
 pub(super) struct BodyMeasures {
-    exact: bool,
+    pub(super) exact: bool,
     size: P3,
-    volume: f64,
+    pub(super) volume: f64,
     area: f64,
     centre: P3,
 }

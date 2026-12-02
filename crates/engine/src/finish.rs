@@ -55,6 +55,34 @@ pub(super) fn seed_shift(input: &TriMesh, seed: FacePick) -> Result<f64, BuildEr
     Ok(dot(sub(hole_start(input, seed.point, n)?.point, seed.point), n))
 }
 
+impl crate::Solid {
+    pub(crate) fn is_hole_row(&self) -> bool {
+        let mut solid = self;
+        while let Self::Tagged { solid: inner, .. } | Self::Placed { solid: inner, .. } = solid { solid = inner; }
+        matches!(solid, Self::Holes { .. })
+    }
+}
+
+// Compare the actual entry and unit drill direction produced for each cutter.
+#[derive(Default)]
+pub(crate) struct DrillLocations {
+    first: Option<FacePick>,
+    distinct: bool,
+}
+
+impl DrillLocations {
+    pub fn record(&mut self, point: P3, normal: P3) {
+        let first = self.first.get_or_insert(FacePick { point, normal });
+        let scale = first.point.iter().chain(&point).map(|v| v.abs()).fold(1., f64::max);
+        self.distinct |= (0..3).any(|k| (point[k]-first.point[k]).abs() > 64.*f64::EPSILON*scale
+            || (normal[k]-first.normal[k]).abs() > 64.*f64::EPSILON);
+    }
+
+    pub fn row(self, entries: usize) -> crate::BuiltHoleRow {
+        crate::BuiltHoleRow { entries, all_coincide: entries > 1 && !self.distinct }
+    }
+}
+
 pub(super) fn drill_entry(input: &TriMesh, at: FacePick, shift: Option<f64>, index: usize, radius: f64) -> Result<(P3, P3, f64), BuildError> {
     let n = normal(at)?;
     let entry = std::array::from_fn(|i| at.point[i] + shift.unwrap_or(0.) * n[i]);

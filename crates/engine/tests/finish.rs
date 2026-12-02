@@ -818,3 +818,20 @@ fn oblique_seed_and_copied_bores_open_uphill_and_keep_their_blind_floor() {
         }
     }
 }
+
+#[test]
+fn both_evaluators_report_the_actual_drill_entries_and_directions_of_the_outer_row() {
+    let stock = Solid::Box { size: [20., 10., 20.] };
+    let seed = pick([0., 5., 0.], [0., 1., 0.]);
+    for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
+        for next in [seed, pick([4., 5., 0.], seed.normal), pick(seed.point, [0.6, 0.8, 0.])] {
+            let recipe = Solid::Holes { solid: Box::new(stock.clone()), seed, picks: vec![seed, next], diameter: 2., depth: Some(2.) };
+            let mesh = engine.build(&recipe).unwrap();
+            let row = mesh.hole_row.unwrap();
+            assert_eq!(row.entries, 2);
+            assert_eq!(row.all_coincide, next == seed);
+            let shell = Solid::Mirror { solid: Box::new(recipe), plane: solid_engine::Plane3::Yz, offset: 25., keep: false };
+            assert!(engine.build(&shell).unwrap().hole_row.is_none());
+        }
+    }
+}

@@ -30,6 +30,31 @@ fn contains_modifier(doc: &Document, item: &Item) -> bool {
     false
 }
 
+// Walk down the stock side only when its successor failed. Include each intervening
+// placement in the root frame, even when several successive features have failed.
+pub(super) fn surviving_body(doc: &Document, root: ItemId, engine: &mut dyn solid_engine::Engine,
+    stop: &dyn Fn() -> bool) -> Option<Arc<Mesh>> {
+    let mut item = doc.item(root)?;
+    let mut placement = ([0.; 3], [0.; 3]);
+    while !stop() {
+        let source = *doc.inputs_of(item.id).first()?;
+        let recipe = match item.kind {
+            Kind::Extrude { height, both, draft, .. } if draft != 0. => {
+                let Kind::Sketch(ref sketch) = source.kind else { return None };
+                Some(Solid::Extrude { profile: doc.profile_of(source.id)?, plane: sketch.plane, height, both })
+            }
+            _ => doc.solid_of(source.id),
+        };
+        placement = solid_engine::compose_placements(placement, (source.position, source.rotation));
+        if let Some(solid) = recipe {
+            let placed = Solid::Placed { solid: Box::new(solid), position: placement.0, rotation: placement.1 };
+            if let Ok(mesh) = engine.build_cancellable(&placed, stop) { return Some(mesh); }
+        }
+        item = source;
+    }
+    None
+}
+
 impl State {
     /// Preserve pick order: the document uses the first selected root as the base.
     pub(super) fn view_selection(&self) -> (Vec<ItemId>, Vec<ItemId>) {
@@ -116,14 +141,24 @@ impl State {
             messages.push(format!("Deleted {n} object{}", if n == 1 { "" } else { "s" }));
         }
         for &id in &self.selection {
-            if let Some(parent) = self.doc.parent_of(id) {
-                let reason = if self.doc.inputs_of(parent).first().is_some_and(|base| base.id == id) {
-                    "the base of a combination cannot be deleted on its own"
+            let Some(parent) = self.doc.parent_of(id).and_then(|p| self.doc.item(p)) else { continue };
+            let item = self.doc.item(id).unwrap();
+            let action = if let Some(feature) = [item, parent].into_iter().find(|i|
+                i.kind.is_modifier() && self.doc.repeated_by(i.id).is_none()) {
+                format!("Remove Feature takes {} off and keeps {}", feature.name, self.doc.inputs_of(feature.id)[0].name)
+            } else {
+                let mut target = parent;
+                while let Some(owner) = self.doc.parent_of(target.id).and_then(|p| self.doc.item(p)) {
+                    if matches!(&owner.kind, Kind::Combine { inputs, .. } if inputs.len() > 2 && inputs[0] != target.id) { break; }
+                    target = owner;
+                }
+                if target.id == parent.id && self.doc.inputs_of(target.id).len() == 1 {
+                    format!("Delete {} to remove both", target.name)
                 } else {
-                    "a combination needs at least two bodies"
-                };
-                messages.push(format!("{}: {reason}", self.doc.item(id).unwrap().name));
-            }
+                    format!("Delete {} to remove it and its inputs", target.name)
+                }
+            };
+            messages.push(format!("{} is used by {}. {action}", item.name, parent.name));
         }
         messages.join(". ")
     }
@@ -223,9 +258,8 @@ impl State {
         (previous.as_ref() != Some(&error.message)).then_some(message)
     }
 
-    // Both initial validation and ordinary worker replies supply the last good
-    // pattern in its local frame, or the placed seed when it never built.
-    pub(super) fn accept_pattern_preview(&mut self, root: ItemId, mesh: Arc<Mesh>) {
+    // This mesh is for display only. The root keeps its failure and cannot be measured or exported.
+    pub(super) fn accept_failed_preview(&mut self, root: ItemId, mesh: Arc<Mesh>) {
         if self.failures.contains_key(&root) {
             if self.bodies.get(&root).is_some_and(|b| Arc::ptr_eq(&b.mesh, &mesh)) { return; }
             self.bodies.insert(root, BuiltBody {
@@ -239,15 +273,8 @@ impl State {
         id: ItemId,
         result: Result<Arc<Mesh>, solid_engine::BuildError>,
     ) -> Option<String> {
-        if let Some(parent) = self.doc.repeated_by(id) {
-            let root = parent.id;
-            self.root_builds.finalized.remove(&id); // auxiliary result, never a finalized scene root
-            if let Ok(mesh) = result { self.accept_pattern_preview(root, mesh); }
-            return None;
-        }
         match result {
             Ok(mesh) => {
-                self.doc.remember_pattern_build(id);
                 self.failures.remove(&id);
                 if let Some(old) = self.bodies.get_mut(&id).filter(|body| Arc::ptr_eq(&body.mesh, &mesh)) {
                     old.current = true;
@@ -289,7 +316,7 @@ impl State {
         roots.sort_by_key(|item| !item.visible);
         let bodies =
             roots.into_iter().filter_map(|item| Some((item.id, self.doc.tagged_solid_of(item.id)?))).collect();
-        let mut job = self.root_builds.prepare(bodies, |id| {
+        self.root_builds.prepare(bodies, |id| {
             self.picks.retain(|p| p.body != id);
             let keep_preview = self.doc.parent_of(id).is_none()
                 && self.doc.item(id).is_some_and(|i| i.shape().is_some() || contains_modifier(&self.doc, i));
@@ -301,21 +328,31 @@ impl State {
                 self.bodies.remove(&id);
             }
             self.failures.remove(&id);
-        })?;
-        // A reopened/newly restored root may never have had a drawable result here.
-        // Return its fallback after its own result, tagged with the seed's distinct id.
-        for root in self.doc.roots() {
-            if root.kind.whole_body() != Some(false) || self.bodies.get(&root.id).is_some_and(|b| b.current) { continue; }
-            let seed = self.doc.inputs_of(root.id)[0];
-            if let Some(previous) = self.doc.previous_pattern_solid(root.id) {
-                job.bodies.push((seed.id, previous));
-            } else if let Some(solid) = self.doc.solid_of(seed.id) {
-                job.bodies.push((seed.id, Solid::Placed {
-                    solid: Box::new(solid), position: seed.position, rotation: seed.rotation,
-                }));
-            }
+        })
+    }
+
+    // Start recovery only after a failure. Successful roots need no second evaluation.
+    pub(super) fn request_failed_previews(&mut self) {
+        if self.failures.is_empty() && self.failed_request.1.is_empty() { return; }
+        let ids: Vec<_> = self.doc.roots().iter().filter(|i| self.failures.contains_key(&i.id)).map(|i| i.id).collect();
+        let revision = self.root_builds.revision;
+        if self.failed_request.0 == revision && self.failed_request.1 == ids { return; }
+        self.failed_request = (revision, ids.clone());
+        if ids.is_empty() {
+            if let Some(worker) = &self.failed_worker { worker.cancel(); }
+            return;
         }
-        Some(job)
+        let doc = self.doc.build_snapshot();
+        let worker = self.failed_worker.get_or_insert_with(|| solid_engine::Worker::new(
+            Box::new(solid_engine::MeshEngine::new()), Box::new(super::SignalToUI::set_ui_signal)));
+        worker.submit_task(move |engine, stop| {
+            let mut bodies = Vec::new();
+            for id in ids {
+                if stop() { break; }
+                if let Some(mesh) = surviving_body(&doc, id, engine, stop) { bodies.push((id, Ok(mesh))); }
+            }
+            solid_engine::Built { revision, bodies }
+        });
     }
 
     // The scene worker only builds roots. A separate batch supplies measurements and errors
@@ -336,11 +373,11 @@ impl State {
             }
         }
         let hole_sources: std::collections::HashSet<_> = self.doc.items().iter().filter_map(|i| match i.kind {
-            Kind::Hole { source, .. } => Some(source), _ => None,
+            Kind::Hole { source, .. } => Some(source), _ => self.repeat_baseline(i),
         }).collect();
         let selected_source = match self.selection.as_slice() {
             [id] => self.doc.item(*id).and_then(|i| match i.kind {
-                Kind::Hole { source, .. } => Some(source), _ => None,
+                Kind::Hole { source, .. } => Some(source), _ => self.repeat_baseline(i),
             }),
             _ => None,
         };
@@ -351,7 +388,7 @@ impl State {
             .filter(|i| !deep.contains(&i.id) || self.selection.contains(&i.id) || selected_source == Some(i.id))
             // Input faces supply Hole coordinates even when the input is a primitive.
             .filter(|i| self.doc.parent_of(i.id).is_some()
-                && (i.shape().is_none() || self.selection.contains(&i.id) || hole_sources.contains(&i.id)))
+                && (i.shape().is_none() || self.selection.contains(&i.id) || hole_sources.contains(&i.id) || selected_source == Some(i.id)))
             .filter_map(|i| {
                 // A hidden measurement needs no new topology names. A named
                 // Hole also uses its input mesh to edit X, Y and Centre.
@@ -571,8 +608,8 @@ mod tests {
         s.selection = vec![a, b, c];
         let message = s.delete_selection();
         assert!(message.contains("Deleted 1 object"));
-        assert!(message.contains("Box 1: the base of a combination cannot be deleted on its own"));
-        assert!(message.contains("Box 3: a combination needs at least two bodies"));
+        assert!(message.contains("Box 1 is used by Cut 1. Delete Cut 1 to remove it and its inputs"));
+        assert!(message.contains("Box 3 is used by Cut 1. Delete Cut 1 to remove it and its inputs"));
         assert_eq!(s.selection, [a, c]);
         s.selection = vec![root, a];
         assert_eq!(s.delete_selection(), "Deleted 2 objects");
@@ -679,4 +716,26 @@ fn refreshing_the_selected_sketch_reuses_its_area_until_the_document_changes() {
     assert_eq!(SKETCH_AREA_BUILDS.with(|n| n.get()), count);
     assert!(s.doc.undo());
     assert_ne!(s.measure(s.doc.item(id).unwrap()), first);
+}
+
+#[cfg(test)]
+#[test]
+fn a_refused_delete_names_the_consumer_and_an_available_way_out() {
+    use solid_engine::{Outline, Plane};
+    let mut s = State::default();
+    let sketch = s.doc.add_sketch(Plane::Xy);
+    s.doc.sketch_add(sketch, Outline::Rect { center: [0.; 2], size: [20.; 2] }).unwrap();
+    s.doc.extrude(sketch, 10.).unwrap();
+    let stock = s.doc.add(solid_model::ShapeKind::Box);
+    s.doc.fillet(stock, 1., vec![]).unwrap();
+    for (item, expected) in [
+        (sketch, "Sketch 1 is used by Extrude 1. Delete Extrude 1 to remove both"),
+        (stock, "Box 1 is used by Fillet 1. Remove Feature takes Fillet 1 off and keeps Box 1"),
+    ] {
+        s.selection = vec![item];
+        let before = s.doc.revision();
+        assert_eq!(s.delete_selection(), expected);
+        assert_eq!(s.doc.revision(), before);
+        assert_eq!(s.selection, [item]);
+    }
 }

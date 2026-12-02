@@ -450,7 +450,7 @@ impl Outline {
                     return Ok(None);
                 }
                 if crosses {
-                    return Err(BuildError::new("the outline crosses itself"));
+                    return Err(BuildError::new("The outline crosses itself"));
                 }
             }
         }

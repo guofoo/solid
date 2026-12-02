@@ -815,6 +815,112 @@ fn the_created_hole_notice_waits_for_editable_coordinates_and_preserves_newer_fe
 }
 
 #[test]
+fn escape_cancels_a_pending_hole_by_name_and_its_reply_cannot_replace_the_notice() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, b, mesh) = box_scene();
+    pick_face(&mut s, b, top(&mesh), [3., 10., 0.]);
+    app.s = s;
+    let (send, ready) = std::sync::mpsc::channel();
+    app.s.modifier_worker = Some(solid_engine::Worker::new(Box::new(MeshEngine::for_command()),
+        Box::new(move || { let _ = send.send(()); })));
+    assert!(app.command(&mut cx, Command::Finish(Finish::Hole)));
+    ready.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+    let revision = app.s.doc.revision();
+    app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
+        key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 0.,
+    }));
+    app.take_built(&mut cx);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Hole cancelled");
+    assert!(app.s.pending_modifier.is_none());
+    assert_eq!(app.s.doc.revision(), revision);
+}
+
+#[test]
+fn reopening_a_fillet_with_a_deleted_edge_shows_the_surviving_extrusion() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/review-missing-line.solid")).unwrap();
+    let root = app.s.doc.roots()[0].id;
+    app.s.worker = Some(crate::display_worker());
+    app.document_changed(&mut cx);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(4);
+    loop {
+        app.take_built(&mut cx);
+        if app.s.failures.contains_key(&root) && app.s.bodies.get(&root).is_some_and(|b| !b.current && (b.mesh.volume-24000.).abs()<1e-6) { break; }
+        assert!(std::time::Instant::now() < deadline, "failed Fillet has no surviving 24000 mm3 extrusion: {:?}", app.s.failures);
+        std::thread::yield_now();
+    }
+    let source = app.s.doc.inputs_of(root)[0];
+    let fresh = MeshEngine::new().build(&app.s.doc.solid_of(source.id).unwrap()).unwrap();
+    assert_eq!(app.s.bodies[&root].mesh.exact, fresh.exact, "use the same evaluator as the fresh surviving body");
+    assert_eq!(app.s.scene_bodies()[0].id, root);
+}
+
+#[test]
+fn a_failed_finish_above_another_failure_uses_the_next_surviving_placed_body() {
+    let mut doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/review-missing-line.solid")).unwrap();
+    let fillet = doc.roots()[0].id;
+    let chamfer = doc.chamfer(fillet, 1., vec![]).unwrap();
+    doc.set_position(fillet, [7., 2., 3.]);
+    let mut engine = MeshEngine::new();
+    let below = crate::combine::surviving_body(&doc, chamfer, &mut engine, &|| false).unwrap();
+    assert!((below.volume - 24000.).abs() < 1e-6);
+    let extrusion = doc.inputs_of(fillet)[0];
+    let stock = engine.build(&doc.solid_of(extrusion.id).unwrap()).unwrap();
+    for axis in 0..3 {
+        assert!((below.centre[axis] - stock.centre[axis] - [7., 2., 3.][axis]).abs() < 1e-6);
+    }
+}
+
+#[test]
+fn finishing_a_reopened_sketch_on_the_bracket_scans_no_body_triangles_on_the_ui_thread() {
+    let mut s = State::default();
+    s.doc = Document::from_json(include_str!("../../../samples/bracket.solid")).unwrap();
+    let root = s.doc.roots()[0].id;
+    let mesh = rebuild(&mut s, root);
+    let sketch = s.doc.add_sketch_placed(solid_engine::Plane::Xz, [0., 10., 0.], [0.; 3]).unwrap();
+    s.doc.sketch_add(sketch, solid_engine::Outline::Rect { center: [32., 5.], size: [4., 4.] }).unwrap();
+    s.selection = vec![sketch];
+    let mut times = Vec::new();
+    HINT_FACE_SCANS.with(|count| count.set(0));
+    for _ in 0..21 {
+        s.edit_sketch();
+        let start = std::time::Instant::now();
+        std::hint::black_box(s.finish_sketch());
+        times.push(start.elapsed().as_nanos());
+    }
+    times.sort_unstable();
+    let scans = HINT_FACE_SCANS.with(|count| count.get());
+    eprintln!("Finish Sketch on bracket: {} triangles, median {} ns, {} UI face scans in 21 finishes", mesh.indices.len()/3, times[10], scans);
+    assert_eq!(scans, 0);
+}
+
+#[test]
+fn the_face_hint_worker_distinguishes_a_surface_from_an_interior_plane_and_preserves_new_status() {
+    for (height, interrupted) in [(20., false), (15., false), (20., true)] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let (mut s, _, _) = box_scene();
+        let id = s.doc.add_sketch_placed(solid_engine::Plane::Xz, [0., height, 0.], [0.; 3]).unwrap();
+        s.doc.sketch_add(id, solid_engine::Outline::Rect { center: [0.; 2], size: [2.; 2] }).unwrap();
+        s.selection = vec![id];
+        s.edit_sketch();
+        app.s = s;
+        app.sketch_command(&mut cx, SketchCommand::Finish);
+        assert!(app.pending_sketch_hint.is_some());
+        if interrupted { app.status(&mut cx, "Selected Box 1"); }
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        while app.pending_sketch_hint.is_some() {
+            assert!(std::time::Instant::now() < until);
+            app.take_built(&mut cx);
+            std::thread::yield_now();
+        }
+        let message = app.ui.label(&cx, ids!(status)).text();
+        if interrupted { assert_eq!(message, "Selected Box 1"); }
+        else if height == 20. { assert!(message.ends_with(features::FACE_HINT), "{message}"); }
+        else { assert!(message.ends_with(features::BODY_HINT), "{message}"); }
+    }
+}
+
+#[test]
 fn a_failed_named_hole_rebuild_between_two_new_commands_does_not_disarm_discard() {
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     let (mut s, plate, mesh) = box_scene();

@@ -46,6 +46,7 @@ struct State {
     queued: Option<Queued>,
     finished: Option<Built>,
     stop: bool,
+    cancellation: u64,
 }
 
 impl Shared {
@@ -94,6 +95,14 @@ impl Worker {
         self.shared.changed.notify_one();
     }
 
+    /// Discard queued and completed replies and ask any active build to stop.
+    pub fn cancel(&self) {
+        let mut state = self.shared.state();
+        state.queued = None;
+        state.finished = None;
+        state.cancellation = state.cancellation.wrapping_add(1);
+    }
+
     /// Non-blocking: the newest finished result since the last call, if any.
     pub fn poll(&self) -> Option<Built> {
         self.shared.state().finished.take()
@@ -113,14 +122,14 @@ impl Drop for Worker {
 /// The worker thread: build the queued job, publish it, wake the caller, wait for the next.
 fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>) {
     'jobs: loop {
-        let task = {
+        let (task, cancellation) = {
             let mut state = shared.state();
             loop {
                 if state.stop {
                     return;
                 }
                 if let Some(job) = state.queued.take() {
-                    break job;
+                    break (job, state.cancellation);
                 }
                 state = shared.changed.wait(state).unwrap_or_else(|poisoned| poisoned.into_inner());
             }
@@ -128,14 +137,14 @@ fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>)
         engine.begin_batch();
         let stop = || {
             let state = shared.state();
-            state.stop || state.queued.is_some()
+            state.stop || state.cancellation != cancellation || state.queued.is_some()
         };
         match task {
             Queued::Task(task) => {
                 let built = task(engine.as_mut(), &stop);
                 let mut state = shared.state();
                 if state.stop { return; }
-                if state.queued.is_some() { continue; }
+                if state.cancellation != cancellation || state.queued.is_some() { continue; }
                 state.finished = Some(built);
             }
             Queued::Bodies(job, first_success) => {
@@ -147,7 +156,9 @@ fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>)
                     bodies.push((*id, result));
                     if done { break; }
                 }
-                shared.state().finished = Some(Built { revision: job.revision, bodies });
+                let mut state = shared.state();
+                if state.cancellation != cancellation { continue; }
+                state.finished = Some(Built { revision: job.revision, bodies });
             }
         }
         wake();

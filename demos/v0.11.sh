@@ -318,7 +318,7 @@ expect_status "Created Hole 1"
 expect_volume_near 23843 1
 frame drilled
 press "Linear Pattern"
-expect_status "Linear Pattern 1: Hole 1 repeated 2 times on Box 1. Tick Whole body to copy the part"
+expect_status "Linear Pattern 1: Hole 1 repeated 2 times. Tick Whole body to copy the part"
 enter_field 2 14
 enter_field 3 4
 expect "the row tree" "Linear Pattern 1, >Hole 1, >>Box 1" tree
@@ -450,7 +450,7 @@ shift_click_row "Cylinder 2"
 press Cut
 expect "flange tree" "Cut 1, >Cylinder 1, >Cylinder 2" tree
 press "Circular Pattern"
-expect_status "Circular Pattern 1: Cut 1 repeated 5 times on Cylinder 1. Tick Whole body to copy the part"
+expect_status "Circular Pattern 1: Cut 1 repeated 5 times. Tick Whole body to copy the part"
 expect_volume_near 21262.30 40
 press Top
 press Fit
