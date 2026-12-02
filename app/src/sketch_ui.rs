@@ -1,6 +1,6 @@
 //! The window adapter for the sketch tools. A pointer move remeshes only the rubber band.
 use super::*;
-use features::{sketch, sketch_plane, world_matrix};
+use features::{sketch, sketch_plane, world_matrix_from};
 use solid_engine::{Outline, Profile};
 use solid_viewport::{math::M34, SceneSketch, SketchLook};
 
@@ -166,7 +166,7 @@ impl App {
             }
             let corners = &e.angle_corners.as_ref().unwrap().1;
             let sk = sketch(&self.s.doc, e.id).unwrap();
-            let world = world_matrix(&self.s.doc, e.id);
+            let world = world_matrix_from(&self.s.doc, e.id, self.s.sketch_frames.get(&e.id).filter(|_|self.s.doc.sketch_attachment(e.id).is_some()));
             let draw = |g, solved| dimensions::display::compose_with_corners(e.id, sk, g, solved, &e.picked, world, self.s.show_marks, corners);
             let display = match &e.drag {
                 Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved),
@@ -194,7 +194,7 @@ impl App {
             .filter_map(|item| {
                 let look = s.sketch_look(item.id)?;
                 let sketch = sketch(&s.doc, item.id)?;
-                let matrix = world_matrix(&s.doc, item.id);
+                let matrix = world_matrix_from(&s.doc, item.id, s.sketch_frames.get(&item.id).filter(|_|s.doc.sketch_attachment(item.id).is_some()));
                 let profile = scene_sketch(item.id, sketch.plane, matrix, &s.doc.profile_of(item.id)?, look);
                 Some([profile, idle_guides(&s.doc, item.id, sketch, matrix)].into_iter().flatten())
             })
@@ -204,7 +204,7 @@ impl App {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let frame = self.s.editor.as_ref().and_then(|e| {
             Some((e.id, sketch_plane(
-                world_matrix(&self.s.doc, e.id),
+                world_matrix_from(&self.s.doc, e.id, self.s.sketch_frames.get(&e.id).filter(|_|self.s.doc.sketch_attachment(e.id).is_some())),
                 sketch(&self.s.doc, e.id)?.plane,
             )))
         });
@@ -233,7 +233,7 @@ impl App {
                 sketches.extend(scene_sketch(
                     e.id,
                     sk.plane,
-                    world_matrix(&self.s.doc, e.id),
+                    world_matrix_from(&self.s.doc, e.id, self.s.sketch_frames.get(&e.id).filter(|_|self.s.doc.sketch_attachment(e.id).is_some())),
                     &e.drawing.preview(),
                     SketchLook::Preview,
                 ));

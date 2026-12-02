@@ -274,6 +274,7 @@ script_mod! {
                                 param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{}}
                                 param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
+                                separate_body := CheckBox{visible: false text: "Separate body"}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
                                 centre_slot := View{visible: false width: Fill height: 28
                                     centre_hole := ButtonOutline{
@@ -493,6 +494,8 @@ struct State {
     sketch_face_query: Option<finish::SketchFaceQuery>,
     last_face_sketch: Option<(ItemId, u64)>,
     nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
+    sketch_frames: HashMap<ItemId, solid_engine::SketchFrame>,
+    sketch_pick_target: Option<ItemId>,
     sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
@@ -514,6 +517,7 @@ impl State {
     fn selected_repair(&self) -> Option<ItemId> {
         let [id] = self.selection[..] else { return None };
         let item = self.doc.item(id)?;
+        if self.doc.sketch_attachment(id).is_some_and(|a|self.doc.item(a.target).is_some()) && self.failures.contains_key(&id) { return Some(id); }
         ((item.suppressed || self.failures.contains_key(&id) && self.failed_input(id).is_none()) && matches!(item.kind,
             solid_model::Kind::Hole {..} | solid_model::Kind::Shell {..} |
             solid_model::Kind::Fillet {..} | solid_model::Kind::Chamfer {..})).then_some(id)
@@ -521,6 +525,7 @@ impl State {
 
     fn repair_input(&self) -> Option<ItemId> {
         let id = self.repair_view?;
+        if let Some(a)=self.doc.sketch_attachment(id) { return Some(a.target); }
         if self.doc.item(id)?.suppressed { Some(id) }
         else { Some(self.doc.inputs_of(id).first()?.id) }
     }
@@ -565,6 +570,8 @@ impl State {
 
     fn clear_builds(&mut self) {
         self.repair_view = None;
+        self.sketch_frames.clear();
+        self.sketch_pick_target = None;
         self.bodies.clear();
         self.picks.clear();
         self.part_owners.clear();
@@ -622,7 +629,8 @@ impl State {
         self.unmapped_view_rows.retain(|id| self.selection.contains(id));
         self.repair_view = self.selected_repair();
         let input = self.repair_input();
-        self.picks.retain(|p| input == Some(p.body) || self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
+        let sketch_pick = self.sketch_pick_target.is_some_and(|id| self.selection == [id]);
+        self.picks.retain(|p| sketch_pick || input == Some(p.body) || self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
     }
 
     fn set_visible(&mut self, id: ItemId, visible: bool) -> String {
@@ -768,6 +776,8 @@ impl Default for State {
             sketch_face_query: None,
             last_face_sketch: None,
             nested_measures: HashMap::new(),
+            sketch_frames: HashMap::new(),
+            sketch_pick_target: None,
             sketch_readout: Default::default(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
@@ -803,7 +813,8 @@ pub struct App {
     #[rust]
     pending_hole_fields: Option<replacement::PendingHoleFields>,
     #[rust]
-    pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
+    pending_face_sketch: Option<finish::PendingFaceSketch>,
+    #[rust] pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
     #[rust]
@@ -1103,7 +1114,7 @@ impl App {
             s.pending_revolve = None;
         }
         if s.pending_cut.is_some_and(|(rev, sk, body)| rev != s.doc.revision() || s.editor.is_some()
-            || !(s.selection == [sk, body] || s.selection == [body, sk])) {
+            || !s.cut_selection(sk,body)) {
             s.pending_cut = None;
         }
         self.show_scene(cx);
@@ -1139,6 +1150,7 @@ impl App {
         let id = self.s.props_item?;
         let revision = self.s.doc.revision();
         for &(key, field, ref shown) in &self.s.shown_fields {
+            if matches!(field,Field::Position(_)|Field::Rotation(_)) && self.s.doc.sketch_attachment(id).is_some() { continue; }
             let text = self.ui.text_input(cx, &[key]).text();
             if let Some(message) = FieldExit::Blur(text).finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
                 let changed = revision != self.s.doc.revision();
@@ -1230,7 +1242,7 @@ impl App {
         }
         if let Some(reply) = self.s.cut_worker.as_ref().and_then(Worker::poll) {
             let apply = self.s.pending_cut.is_some_and(|(rev, sk, body)| rev == reply.revision &&
-                rev == self.s.doc.revision() && (self.s.selection == [sk, body] || self.s.selection == [body, sk]));
+                rev == self.s.doc.revision() && self.s.cut_selection(sk,body));
             if !apply { self.stale_feature_reply(cx); }
             else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Cut))) {
                 self.apply_feature_reply(cx, reply, State::finish_cut);
@@ -1313,14 +1325,17 @@ impl App {
             if built.revision == self.s.nested_builds.revision {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
+                    let sketch_frame=result.as_ref().is_ok_and(|m|m.sketch_frame.is_some() && m.sketch_frame.as_ref()!=self.s.sketch_frames.get(&id));
                     checked.push(id);
                     if let Some(message) = self.s.accept_measure(id, result) { build_errors.push((id, message)); }
+                    if sketch_frame { self.refresh_sketches(cx); self.refresh_face_placement(cx,id); }
                 }
                 // Geometry for this recipe can arrive again while a coordinate is being typed.
                 if self.s.shown_hole_face.is_none() { self.queue_missing_hole_fields(cx); }
                 changed = true;
             }
         }
+        self.take_face_sketch(cx);
         if let Some((revision, answer)) = self.pending_sketch_hint.as_ref().and_then(|(rev, rx)| Some((*rev, rx.try_recv().ok()?))) {
             self.pending_sketch_hint = None;
             if revision == self.s.doc.revision() {
@@ -1462,12 +1477,15 @@ impl App {
             }
             let modifier = item.kind.is_modifier();
             let repeated = item.kind.repeatable() && self.s.doc.repeated_by(item.id).is_some();
-            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, self.s.selected_repair() == Some(item.id));
+            self.ui.widget(cx, ids!(use_pick)).set_visible(cx, self.s.selected_repair() == Some(item.id) || !sketching && features::sketch(&self.s.doc,item.id).is_some());
             self.ui.widget(cx, ids!(remove_feature)).set_visible(cx, modifier || repeated);
             self.ui.widget(cx, ids!(suppressed)).set_visible(cx, modifier || repeated || item.suppressed);
             if modifier || repeated || item.suppressed {
                 self.ui.check_box(cx, ids!(suppressed)).set_active(cx, item.suppressed, Animate::No);
             }
+            let attachment=self.s.doc.sketch_attachment(item.id).filter(|_|self.s.doc.parent_of(item.id).is_none());
+            self.ui.widget(cx,ids!(separate_body)).set_visible(cx,attachment.is_some() && !sketching);
+            if let Some(a)=attachment { self.ui.check_box(cx,ids!(separate_body)).set_active(cx,a.separate,Animate::No); }
             let both = self.ui.check_box(cx, ids!(both_sides));
             self.ui
                 .widget(cx, ids!(both_sides))
@@ -1510,6 +1528,10 @@ impl App {
                     self.show_field(cx, field, target, value.clone());
                 }
             }
+            let attached=self.s.doc.sketch_attachment(item.id).is_some();
+            for field in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)] {
+                self.ui.widget(cx,field).set_disabled(cx,attached);
+            }
             for (i, field) in [ids!(pos_x), ids!(pos_y), ids!(pos_z)].into_iter().enumerate() {
                 self.show_field(cx, field, Field::Position(i), show_number(item.position[i]));
             }
@@ -1517,11 +1539,22 @@ impl App {
                 self.show_field(cx, field, Field::Rotation(i), show_number(item.rotation[i]));
             }
         }
+            if let Some(id)=self.s.props_item { self.refresh_face_placement(cx,id); }
         self.finish_hole_notice(cx);
         self.refresh_measure(cx);
 
         self.refresh_title(cx);
         self.ui.redraw(cx);
+    }
+
+    fn refresh_face_placement(&mut self,cx:&mut Cx,id:ItemId) {
+        if self.s.props_item != Some(id) || self.s.doc.sketch_attachment(id).is_none() { return; }
+        if let Some(frame)=self.s.sketch_frames.get(&id) {
+            for (field, value) in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)]
+                .into_iter().zip(frame.position.into_iter().chain(frame.rotation)) {
+                self.ui.text_input(cx,field).set_text(cx,&show_number(value));
+            }
+        }
     }
 
     fn refresh_title(&self, cx: &mut Cx) {
@@ -1602,6 +1635,7 @@ impl App {
     }
 
     fn pick_row(&mut self, cx: &mut Cx, id: ItemId, additive: bool, double: bool) {
+        self.s.sketch_pick_target = (!additive && !double && features::sketch(&self.s.doc,id).is_some()).then_some(id);
         let edit = double && features::sketch(&self.s.doc, id).is_some();
         self.command(cx, Command::Pick(Some(id), additive && !edit));
         if edit && self.s.editor.is_none() && self.s.selection == [id] {
@@ -1989,12 +2023,8 @@ impl App {
         match command {
             Command::Finish(tool) => {
                 let message = if tool == Finish::SketchOnFace {
-                    let message = self.s.sketch_on_face();
-                    if message.is_ok() {
-                        self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
-                        self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-                    }
-                    message.unwrap_or_else(|reason| reason)
+                    self.start_face_sketch(cx,None);
+                    return true;
                 } else {
                     self.s.pending_pattern = None;
                     match self.s.modifier_job(tool) {
@@ -2038,6 +2068,14 @@ impl App {
                 self.document_changed(cx);
             }
             Command::UsePick => {
+                if let [id]=self.s.selection[..] {
+                    if features::sketch(&self.s.doc,id).is_some() {
+                        self.s.sketch_pick_target=Some(id);
+                        if self.s.picks.is_empty() { self.status(cx,"Pick a flat face, then press Use Pick"); }
+                        else { self.start_face_sketch(cx,Some(id)); }
+                        return true;
+                    }
+                }
                 if let [id] = self.s.selection[..] {
                     if self.s.doc.parent_of(id).is_some() && self.s.repair_view != Some(id)
                         && self.s.doc.item(id).is_some_and(|i|i.suppressed) {
@@ -2402,6 +2440,10 @@ impl MatchEvent for App {
         }
         if let Some(value) = self.ui.check_box(cx, ids!(suppressed)).changed(actions) {
             self.command(cx, Command::Suppress(value));
+        }
+        if let (Some(id),Some(separate))=(self.s.props_item,self.ui.check_box(cx,ids!(separate_body)).changed(actions)) {
+            self.s.doc.set_separate_body(id,separate);
+            self.document_changed(cx);
         }
         if let Some(both) = self.ui.check_box(cx, ids!(both_sides)).changed(actions) {
             if let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) {

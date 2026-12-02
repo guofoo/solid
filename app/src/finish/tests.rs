@@ -416,7 +416,7 @@ fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edi
     let pocket = s.selection[0];
     s.doc.sketch_add(pocket, solid_engine::Outline::Rect { center: [40., 10.], size: [20., 10.] }).unwrap();
     let hint = s.finish_sketch();
-    assert!(hint.contains("Shift-click a body") && hint.contains("cut"), "{hint}");
+    assert!(hint.contains("Extrude adds to the support body") && hint.contains("Separate body"), "{hint}");
     s.edit_sketch();
     assert_eq!(s.finish_sketch(), hint, "an edited face sketch has the same extrusion choices");
     s.selection = vec![pocket, fillet];
@@ -1468,4 +1468,25 @@ fn choosing_another_named_piece_of_the_same_top_reports_the_piece_and_can_be_und
     assert!(matches!(s.doc.item(hole).unwrap().kind, Kind::Hole { at, .. } if at == right));
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(), before);
+}
+
+#[test]
+fn one_selected_face_sketch_joins_or_cuts_its_support_and_can_still_extrude_separately() {
+    for (mode, separate) in [(Feature::Extrude,false),(Feature::Extrude,true),(Feature::Cut,false)] {
+        let (mut s,b,_)=box_scene();
+        let mesh=MeshEngine::new().build(&s.doc.tagged_solid_of(b).unwrap()).unwrap();
+        s.accept_body(b,Ok(mesh.clone()));
+        let i=top(&mesh);
+        pick_face(&mut s,b,i,mesh.face_info[i].middle);
+        s.sketch_on_face().unwrap();
+        let sk=s.selection[0];
+        assert_eq!(s.doc.sketch_attachment(sk).map(|a|a.target),Some(b));
+        s.doc.sketch_add(sk,solid_engine::Outline::Circle {center:[0.;2],radius:2.}).unwrap();
+        s.finish_sketch();
+        s.doc.set_separate_body(sk,separate);
+        if mode==Feature::Cut { s.build_cut_for_test(); } else { s.make_feature(mode); }
+        assert_eq!(s.doc.roots().len(),if separate {2} else {1});
+        assert!(!s.doc.roots().iter().any(|i|matches!(i.kind,Kind::Sketch(_))));
+        if !separate { assert!(matches!(s.doc.roots()[0].kind,Kind::Combine{..})); }
+    }
 }
