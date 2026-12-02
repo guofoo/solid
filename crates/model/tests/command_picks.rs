@@ -80,3 +80,13 @@ fn a_new_face_command_cannot_project_a_distant_click_onto_mesh_stock() {
         }
     }
 }
+
+#[test]
+fn reopening_a_point_only_hole_does_not_drill_a_distant_parallel_face() {
+    use solid_engine::FacePick;
+    let h=Solid::Hole { solid: Solid::Box {size:[20.;3]}.into(),at:FacePick {point:[0.,100.,0.],normal:[0.,1.,0.]},diameter:2.,depth:Some(3.) };
+    for mut engine in [MeshEngine::mesh_only(),MeshEngine::new()] {
+        let error=engine.build(&h).err().expect("a point-only hole found a plate 90 mm away");
+        assert!(error.message.contains("Pick it again"),"{error}");
+    }
+}

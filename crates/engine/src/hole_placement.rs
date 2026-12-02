@@ -46,7 +46,10 @@ impl HolePlacement {
             let i = mesh.named_face_index(name).ok()?;
             (i as u32, mesh.project_named_entry(i, name, pick)?)
         } else {
-            mesh.hole_entry(pick)?
+            let hit = mesh.hole_entry(pick)?;
+            let displacement = sub(hit.1.point, pick.point);
+            if !mesh.within_rebind_tolerance(dot(displacement, displacement)) { return None; }
+            hit
         };
         let normal = turn(matrix, mesh.face_info[face as usize].normal?);
         let entry = FacePick {

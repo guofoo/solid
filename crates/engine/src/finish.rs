@@ -80,6 +80,9 @@ pub(super) fn drill_entry(input: &TriMesh, at: FacePick, shift: Option<f64>, ind
         if shift.is_some() { BuildError::new(format!("Hole copy {}: {}", index + 1, e.message)) } else { e }
     })?;
     let start = surface.point;
+    if shift.is_none() && dot(sub(start,entry),n).abs() > crate::display::mesh_pick_tolerance(input) {
+        return Err(BuildError::new("The face is no longer at the stored point. Pick it again."));
+    }
     if shift.is_some() {
         let gap = dot(sub(start, entry), n).abs();
         let magnitude = entry.iter().map(|v| v.abs()).fold(1., f64::max);
