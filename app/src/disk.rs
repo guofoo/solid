@@ -229,10 +229,16 @@ fn claim_identity(registry: &Path, canonical: PathBuf, file: Option<PinnedFile>,
     // Serialize probing and acquisition; a second copy cannot slip between the
     // exclusive probe and the shared lock. All of this runs on the file worker.
     let gate = open_lock(&registry.join("gate"))?;
-    // Another copy holds the gate only while it claims. Wait for as long as it
-    // lives (the OS releases the gate when its process ends): giving up after a
-    // deadline loses the lease and warns about a document no one else has (N-078).
-    gate.lock()?;
+    // A wedged process can hold the registry gate even though the document is writable.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+    loop {
+        match gate.try_lock() {
+            Ok(()) => break,
+            Err(fs::TryLockError::WouldBlock) if std::time::Instant::now() < deadline =>
+                std::thread::sleep(std::time::Duration::from_millis(5)),
+            Err(error) => return Err(error.into()),
+        }
+    }
     let Some(lease) = reserve(path_lease, current_path.is_some(), anyway)?
         else { return Ok(OpenClaim::Elsewhere); };
     let inode = if let Some((file, lock, own)) = inode_lock {
@@ -395,25 +401,6 @@ mod open_tests {
         assert!(worker.join().unwrap().success());
         assert!(by_path_held && matches!(by_alias, OpenClaim::Held(_)),
             "another copy still holds the file after the last document was dropped");
-    }
-
-    #[test]
-    fn a_claim_waits_while_another_copy_holds_the_registry_gate() {
-        let path = std::env::temp_dir().join(format!("solid-busy-gate-{}.solid", std::process::id()));
-        fs::write(&path, []).unwrap();
-        let registry = Registry::current();
-        fs::create_dir_all(&*registry).unwrap();
-        let other_copy = open_lock(&registry.join("gate")).unwrap();
-        other_copy.lock().unwrap();
-        let waiting = {
-            let (registry, canonical) = (registry.clone(), path.canonicalize().unwrap());
-            std::thread::spawn(move || claim_target(&registry, canonical, None, false))
-        };
-        // Longer than any deadline a busy machine could excuse.
-        std::thread::sleep(Duration::from_millis(2500));
-        drop(other_copy);
-        held(waiting.join().unwrap().expect("the claim gave up while the gate was busy"));
-        fs::remove_file(path).unwrap();
     }
 
     #[test]

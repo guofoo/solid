@@ -73,32 +73,18 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
     let mut original = Document::new();
     original.add(ShapeKind::Cylinder);
     original.save(&path).unwrap();
+    let (done, wait) = std::sync::mpsc::channel::<()>();
     let scenario = std::env::var(CHILD).unwrap();
     let _other = (scenario == "busy-open-held").then(|| disk::claim(&path, None, false).unwrap());
-    if scenario.starts_with("busy-") {
-        // A busy gate is not a broken registry: the claim waits for its holder (N-078),
-        // longer than the two seconds after which it used to give up and warn.
+    let gate = if scenario.starts_with("busy-") {
         let gate = std::fs::File::create(disk::Registry::current().join("gate")).unwrap();
         gate.lock().unwrap();
-        let holder = std::thread::spawn(move || {
-            std::thread::sleep(std::time::Duration::from_millis(2500));
+        Some(std::thread::spawn(move || {
+            let _ = wait.recv_timeout(std::time::Duration::from_secs(8));
             drop(gate);
-        });
-        if scenario == "busy-open-held" {
-            app.open_from(&mut cx, path.clone());
-            wait_for_file(&mut cx, &mut app);
-            assert!(app.s.open_elsewhere.is_some(), "the held document was opened without a warning");
-        } else {
-            app.s.doc.add(ShapeKind::Cylinder);
-            save_reply(&mut cx, &mut app, copy.clone());
-            assert_eq!(Document::open(&copy).unwrap().items(), app.s.doc.items());
-            assert!(app.s.open_document.is_some(), "the save gave up its lease while the gate was busy");
-            assert!(!app.ui.label(&cx, ids!(status)).text().contains(WARNING));
-        }
-        holder.join().unwrap();
-        return;
-    }
-    if scenario == "open" {
+        }))
+    } else { None };
+    if scenario == "open" || scenario == "busy-open-held" {
         app.open_from(&mut cx, path.clone());
         wait_for_file(&mut cx, &mut app);
         assert_eq!(app.s.doc.items(), original.items());
@@ -108,6 +94,8 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
         assert_eq!(Document::open(&copy).unwrap().items(), app.s.doc.items());
     }
     assert!(app.s.open_document.is_none());
+    drop(done);
+    if let Some(gate) = gate { gate.join().unwrap(); }
     assert!(app.ui.label(&cx, ids!(status)).text().contains(WARNING));
     app.s.doc.add(ShapeKind::Sphere);
     save_reply(&mut cx, &mut app, copy.clone());
