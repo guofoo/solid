@@ -9,6 +9,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 - **Save As** warns when another copy has the destination open. Choose **Cancel** to keep both documents or **Save Anyway** to replace the file.
 - A broken open-document lock directory used to prevent Open and Save As anywhere. Both go ahead, with one notice that Solid cannot check for another open copy.
 - Saving through a link to a new file now reserves the target. A second copy opening either name gets the open-file warning.
+- When Save finds a change on disk, choose **Overwrite**, **Save Under Another Name**, or **Reload** in the window. Reload asks for a second press before discarding edits.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 

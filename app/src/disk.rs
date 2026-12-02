@@ -1,13 +1,15 @@
 //! Conditional publication for ordinary Save. Save As has an explicit destination.
+mod recovery;
+pub(super) use recovery::{Observed, SaveRequest};
 use solid_model::{FileVersion, WriteMode};
 use std::{fs, io, path::Path};
 
 fn appeared(name: &str) -> String {
-    format!("{name} appeared on disk after this document was started. Use Save As to choose a name")
+    format!("{name} appeared on disk after this document was started")
 }
 
 fn changed(name: &str) -> String {
-    format!("{name} changed on disk since this document was opened or saved. Use Save As to choose a name")
+    format!("{name} changed on disk since this document was opened or saved")
 }
 
 pub(super) fn check(path: &Path, name: &str, previous: Option<&FileVersion>) -> Result<(), String> {
@@ -43,12 +45,12 @@ pub(super) fn exchange(_: &Path, _: &Path) -> io::Result<()> {
     Err(io::Error::new(io::ErrorKind::Unsupported, "atomic file exchange unavailable"))
 }
 
-pub(super) fn publish(stage: &Path, dest: &Path, name: &str, previous: Option<&FileVersion>,
-    new: &FileVersion, swap: impl Fn(&Path, &Path) -> io::Result<()>) -> Result<(), String> {
+fn publish(stage: &Path, dest: &Path, name: &str, previous: Option<&FileVersion>,
+    new: &FileVersion, swap: impl Fn(&Path, &Path) -> io::Result<()>) -> Result<(), recovery::SaveFailure> {
     solid_model::publish_checked(stage, dest, previous, |path| new.matches(path), swap).map_err(|error| {
         if error.kind() == io::ErrorKind::AlreadyExists {
-            if previous.is_some() { changed(name) } else { appeared(name) }
-        } else { format!("Could not safely replace {name}: {error}. Use Save As to choose a name") }
+            recovery::SaveFailure::Conflict(if previous.is_some() { changed(name) } else { appeared(name) })
+        } else { recovery::SaveFailure::Other(format!("Could not safely replace {name}: {error}. Use Save As to choose a name")) }
     })
 }
 
@@ -71,7 +73,7 @@ mod tests {
             publish(stage, dest, "part.solid", Some(&version), new, |a, b| {
                 if first.replace(false) { fs::write(b, b"independent edit")?; }
                 exchange(a, b)
-            })
+            }).map_err(|error| error.message())
         }).err().unwrap();
         assert!(message.contains("changed on disk"));
         assert_eq!(fs::read(&path).unwrap(), b"independent edit");
@@ -97,7 +99,7 @@ mod tests {
                     let mode = if missing { WriteMode::CreateNew } else { WriteMode::Replace };
                     save.write_recorded(mode, |stage, dest, new| {
                         ready.wait();
-                        publish(stage, dest, "part.solid", previous.as_ref(), new, exchange)
+                        publish(stage, dest, "part.solid", previous.as_ref(), new, exchange).map_err(|error| error.message())
                     }).map(|_| doc.to_json())
                 })
             });

@@ -117,3 +117,76 @@ fn creating_a_dangling_links_target_keeps_its_real_path_leased() {
         std::fs::remove_dir_all(dir).unwrap();
     }
 }
+
+#[test]
+fn changed_file_offers_overwrite_another_name_or_confirmed_reload() {
+    for action in ["overwrite", "copy", "reload"] {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let path = std::env::temp_dir().join(format!("solid-save-choices-{}-{action}.solid", std::process::id()));
+        let copy = path.with_extension("copy.solid");
+        let mut other = Document::new();
+        other.save(&path).unwrap();
+        app.open_from(&mut cx, path.clone());
+        wait_for_file(&mut cx, &mut app);
+        app.s.doc.add(ShapeKind::Sphere);
+        other.add(ShapeKind::Box);
+        other.save(&path).unwrap();
+        app.save(&mut cx);
+        wait_for_file(&mut cx, &mut app);
+        assert!(app.ui.view(&cx, ids!(save_conflict)).visible(), "missing recovery choices");
+        match action {
+            "overwrite" => {
+                press(&mut cx, &mut app, ids!(overwrite_file));
+                wait_for_file(&mut cx, &mut app);
+                assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
+            }
+            "copy" => {
+                press(&mut cx, &mut app, ids!(conflict_save_as));
+                app.ui.text_input(&cx, ids!(conflict_name)).set_text(&mut cx, &copy.to_string_lossy());
+                press(&mut cx, &mut app, ids!(save_copy));
+                wait_for_file(&mut cx, &mut app);
+                assert_eq!(Document::open(&copy).unwrap().items(), app.s.doc.items());
+                assert_eq!(Document::open(&path).unwrap().items(), other.items());
+                std::fs::remove_file(copy).unwrap();
+            }
+            _ => {
+                press(&mut cx, &mut app, ids!(reload_file));
+                assert!(app.s.file.is_none() && app.s.doc.is_modified());
+                assert!(app.ui.label(&cx, ids!(status)).text().contains("again"));
+                press(&mut cx, &mut app, ids!(reload_file));
+                wait_for_file(&mut cx, &mut app);
+                assert_eq!(app.s.doc.items(), other.items());
+            }
+        }
+        assert!(!app.ui.view(&cx, ids!(save_conflict)).visible());
+        assert!(!app.s.doc.is_modified());
+        std::fs::remove_file(path).unwrap();
+    }
+}
+
+#[test]
+fn a_second_disk_change_needs_a_fresh_overwrite_and_failed_reload_keeps_edits() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let path = std::env::temp_dir().join(format!("solid-second-conflict-{}.solid", std::process::id()));
+    app.s.path = Some(path.clone());
+    app.s.doc.add(ShapeKind::Sphere);
+    std::fs::write(&path, b"first arrival").unwrap();
+    app.save(&mut cx);
+    wait_for_file(&mut cx, &mut app);
+    std::fs::write(&path, b"another writer").unwrap();
+    press(&mut cx, &mut app, ids!(overwrite_file));
+    wait_for_file(&mut cx, &mut app);
+    assert_eq!(std::fs::read(&path).unwrap(), b"another writer");
+    assert!(app.ui.view(&cx, ids!(save_conflict)).visible());
+    press(&mut cx, &mut app, ids!(reload_file));
+    press(&mut cx, &mut app, ids!(reload_file));
+    wait_for_file(&mut cx, &mut app);
+    assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Could not open"));
+    assert!(app.s.doc.is_modified());
+    assert_eq!(app.s.doc.items()[0].name, "Sphere 1");
+    press(&mut cx, &mut app, ids!(overwrite_file));
+    wait_for_file(&mut cx, &mut app);
+    assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
+    assert!(!app.s.doc.is_modified());
+    std::fs::remove_file(path).unwrap();
+}

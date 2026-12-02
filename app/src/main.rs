@@ -361,6 +361,17 @@ script_mod! {
                         }
                     }
                     Line{}
+                    save_conflict := Bar{visible: false
+                        overwrite_file := Button{text: "Overwrite"}
+                        conflict_save_as := Button{text: "Save Under Another Name"}
+                        reload_file := Button{text: "Reload"}
+                        cancel_conflict := Button{text: "Cancel"}
+                    }
+                    copy_destination := Bar{visible: false
+                        Label{text: "New filename"}
+                        conflict_name := Field{}
+                        save_copy := Button{text: "Save Copy"}
+                    }
                     rollback_status := Label{visible: false draw_text.color: #x754715}
                     Bar{
                         status := Label{text: "Ready" draw_text.color: #x4b5563}
@@ -415,7 +426,7 @@ enum Asked {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Discard { New, Open, Close, Quit }
+enum Discard { New, Open, Reload, Close, Quit }
 
 /// User intent at the boundary shared by raw input, semantic actions and commands.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -475,6 +486,7 @@ enum Command {
 enum FileResult {
     Opened(Document, solid_model::FileVersion, Option<Arc<disk::OpenDocument>>),
     Elsewhere(Elsewhere),
+    SaveConflict(String, Result<disk::Observed, String>),
     Saved(u64, Option<String>, solid_model::FileVersion, Option<Arc<disk::OpenDocument>>),
     Exported(String),
     NewPath(Option<PathBuf>),
@@ -482,14 +494,10 @@ enum FileResult {
 
 enum Elsewhere {
     Open,
-    SaveAs(WriteMode, Option<solid_model::FileVersion>),
+    SaveAs(WriteMode, disk::Observed),
 }
 
-enum SaveRequest {
-    Ordinary,
-    SaveAs,
-    Approved(Option<solid_model::FileVersion>),
-}
+use disk::SaveRequest;
 
 struct PendingFile {
     operation: FileOperation,
@@ -510,6 +518,7 @@ struct State {
     doc: Document,
     path: Option<PathBuf>,
     initial_link_target: Option<PathBuf>,
+    save_conflict: Option<(PathBuf, Result<disk::Observed, String>)>,
     disk_version: Option<solid_model::FileVersion>,
     open_document: Option<Arc<disk::OpenDocument>>,
     lease_warning_shown: bool,
@@ -826,7 +835,7 @@ impl State {
             return false;
         }
         if let Command::Discard(kind) = command {
-            let modified = self.is_modified();
+            let modified = kind == Discard::Reload || self.is_modified();
             return may_discard(&mut self.confirm_discard, Some(kind), modified);
         }
         true
@@ -854,6 +863,7 @@ impl Default for State {
             doc: Document::new(),
             path: None,
             initial_link_target: None,
+            save_conflict: None,
             disk_version: None,
             open_document: None,
             lease_warning_shown: false,
@@ -1366,6 +1376,9 @@ impl App {
             if self.ui.label(cx, ids!(status)).text() == previous.status() {
                 self.status(cx, &self.s.measurement.status());
             }
+        }
+        if self.s.confirm_discard == Some(Discard::Reload) && self.displayed_revision != self.s.doc.revision() {
+            self.s.confirm_discard = None;
         }
         self.displayed_revision = self.s.doc.revision();
         let s = &mut self.s;
@@ -2092,6 +2105,7 @@ impl App {
     }
 
     fn new_document(&mut self, cx: &mut Cx) {
+        self.close_save_choices(cx);
         self.s.added.clear();
         self.s.clear_builds();
         self.s.doc = Document::new();
@@ -2194,55 +2208,6 @@ impl App {
         self.write_document(cx, path, mode, SaveRequest::Ordinary);
     }
 
-    fn write_document(&mut self, cx: &mut Cx, path: PathBuf, mode: WriteMode, request: SaveRequest) {
-        let before = self.s.doc.revision();
-        let note = self.s.editor.as_mut().and_then(|e| e.drawing.save_chain(&mut self.s.doc, e.id));
-        if self.s.doc.revision() != before { self.document_changed(cx); }
-        let snapshot = match self.s.doc.prepare_save(&path) {
-            Ok(snapshot) => snapshot,
-            Err(reason) => { self.status(cx, &reason); return; }
-        };
-        let revision = self.s.doc.revision();
-        let previous = if mode == WriteMode::Replace { self.s.disk_version.clone() } else { None };
-        let current = self.s.open_document.clone();
-        let initial_link_target = self.s.initial_link_target.clone();
-        self.start_file(cx, path, FileOperation::Save, move |chosen| {
-            let name = chosen.file_name().unwrap_or(chosen.as_os_str()).to_string_lossy();
-            let target = disk::target(chosen, mode).map_err(|error| format!("Could not save \"{name}\". {error}"))?;
-            let ordinary = matches!(request, SaveRequest::Ordinary);
-            let anyway = !matches!(request, SaveRequest::SaveAs) || mode == WriteMode::CreateNew;
-            let previous = match request {
-                SaveRequest::Ordinary => {
-                    if initial_link_target.as_ref().is_some_and(|original| original != &target) {
-                        return Err(format!("{name} changed on disk since this document was opened or saved. Use Save As to choose a name"));
-                    }
-                    disk::check(&target, &name, previous.as_ref())?;
-                    previous
-                }
-                SaveRequest::Approved(version) => version,
-                SaveRequest::SaveAs if mode == WriteMode::Replace => {
-                    solid_model::FileVersion::read_existing(&target)
-                        .map_err(|error| format!("Could not save \"{name}\". {error}"))?
-                }
-                SaveRequest::SaveAs => None,
-            };
-            let lease = match disk::claim_target(target.clone(), current, anyway) {
-                Ok(disk::OpenClaim::Held(lease)) => Some(lease),
-                Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::SaveAs(mode, previous))),
-                Err(_) => None,
-            };
-            let version = snapshot.write_recorded_at(mode, &target, |stage, dest, new| {
-                if ordinary || mode == WriteMode::Replace {
-                    disk::publish(stage, dest, &name, previous.as_ref(), new, disk::exchange)
-                } else {
-                    solid_model::publish_checked(stage, dest, None, |path| new.matches(path), disk::exchange)
-                        .map_err(|error| error.to_string())
-                }
-            })?;
-            Ok(FileResult::Saved(revision, note, version, lease))
-        });
-    }
-
     fn open_from(&mut self, cx: &mut Cx, path: PathBuf) {
         self.read_document(cx, path, false, false);
     }
@@ -2317,6 +2282,7 @@ impl App {
         let path = self.s.file.take().unwrap().path;
         match result {
             Ok(FileResult::Saved(revision, note, version, lease)) => {
+                self.close_save_choices(cx);
                 self.s.open_document = lease;
                 self.s.initial_link_target = None;
                 self.s.disk_version = Some(version);
@@ -2331,6 +2297,13 @@ impl App {
             }
             Ok(FileResult::Exported(count)) => {
                 self.status(cx, &count);
+                return;
+            }
+            Ok(FileResult::SaveConflict(reason, observed)) => {
+                self.s.save_conflict = Some((path, observed));
+                self.ui.view(cx, ids!(save_conflict)).set_visible(cx, true);
+                self.ui.view(cx, ids!(copy_destination)).set_visible(cx, false);
+                self.status(cx, &reason);
                 return;
             }
             Ok(FileResult::NewPath(target)) => {
@@ -2357,9 +2330,11 @@ impl App {
                 return;
             }
             Ok(FileResult::Opened(doc, version, lease)) => {
+                self.close_save_choices(cx);
                 self.s.open_document = lease;
                 self.s.initial_link_target = None;
                 self.s.disk_version = Some(version);
+                self.s.editor = None;
                 self.s.doc = doc;
                 self.s.selection.clear();
                 let mut message = format!("Opened {}", path.file_name().unwrap_or(path.as_os_str()).to_string_lossy());
@@ -2431,7 +2406,8 @@ impl App {
         use Interaction::*;
         let target = |activates, hit: &dyn Fn(WidgetRef) -> bool| {
             [(ids!(viewport), Canvas), (ids!(section_on_face), FaceButton),
-             (ids!(new_doc), Request(Discard::New)), (ids!(open_doc), Request(Discard::Open))]
+             (ids!(new_doc), Request(Discard::New)), (ids!(open_doc), Request(Discard::Open)),
+             (ids!(reload_file), Request(Discard::Reload))]
                 .into_iter().find_map(|(id, input)| hit(self.ui.widget(cx, id)).then_some(input))
                 .filter(|input| activates || !matches!(input, Request(_))).unwrap_or(Command)
         };
@@ -2484,6 +2460,7 @@ impl App {
                 let what = match kind {
                     Discard::New => "Click New",
                     Discard::Open => "Click Open",
+                    Discard::Reload => "Click Reload",
                     Discard::Close | Discard::Quit => "Close",
                 };
                 self.status(cx, &format!("This document has unsaved changes. {what} again to discard them"));
@@ -2537,6 +2514,11 @@ impl App {
                 Some(Asked::OpenSelected(path)) => self.open_from(cx, path),
                 _ => self.ask_open(cx),
             },
+            Command::Discard(Discard::Reload) => {
+                if let Some((path, _)) = &self.s.save_conflict {
+                    self.read_document(cx, path.clone(), false, true);
+                }
+            }
             Command::Discard(Discard::Close | Discard::Quit) => {}
             Command::Save => self.save(cx),
             Command::SaveAs => self.ask_save(cx),
@@ -2703,6 +2685,7 @@ impl MatchEvent for App {
             }
             return;
         }
+        if self.handle_save_choices(cx, actions) { return; }
         // Fields first: a click elsewhere takes the focus from a field in the same batch, and
         // its value belongs to the item that was selected before the click.
         if self.s.file.is_none() && self.s.accepts_commands() {
@@ -3571,7 +3554,7 @@ mod tests {
         std::fs::remove_dir_all(folder).unwrap();
         assert!(app.s.doc.is_modified());
         assert_eq!(app.ui.label(&cx, ids!(status)).text(),
-            "part.solid appeared on disk after this document was started. Use Save As to choose a name");
+            "part.solid appeared on disk after this document was started");
     }
 
     #[test]

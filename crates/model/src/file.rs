@@ -330,8 +330,8 @@ impl PreparedSave {
     }
 
     /// Use the same resolved entry that the file worker reserved before starting to write.
-    pub fn write_recorded_at(self, mode: WriteMode, target: &Path,
-        publish: impl FnOnce(&Path, &Path, &FileVersion) -> Result<(), String>) -> Result<FileVersion, String> {
+    pub fn write_recorded_at<E: From<String>>(self, mode: WriteMode, target: &Path,
+        publish: impl FnOnce(&Path, &Path, &FileVersion) -> Result<(), E>) -> Result<FileVersion, E> {
         let path = &self.path;
         mode.stage_file(target, self.text.into_bytes(),
             |why| format!("Could not save \"{}\". {why}", path.display()),
@@ -390,16 +390,16 @@ impl WriteMode {
         Ok(target)
     }
 
-    fn stage_file<B: AsRef<[u8]>, T>(self, path: &Path, bytes: B,
+    fn stage_file<B: AsRef<[u8]>, T, E: From<String>>(self, path: &Path, bytes: B,
         failed: impl Fn(String) -> String,
-        publish: impl FnOnce(&Path, &Path, B, &std::fs::Metadata) -> Result<T, String>) -> Result<T, String> {
+        publish: impl FnOnce(&Path, &Path, B, &std::fs::Metadata) -> Result<T, E>) -> Result<T, E> {
         let mode = self;
         let name = path.file_name().ok_or_else(|| failed("That is not the name of a file.".into()))?.to_string_lossy();
         let permissions = match std::fs::symlink_metadata(path) {
             Ok(_) if mode == WriteMode::CreateNew => None,
             Ok(meta) => {
-                if !meta.is_file() { return Err(failed("That is not a regular file.".into())); }
-                if meta.permissions().readonly() { return Err(format!("{name} is read-only")); }
+                if !meta.is_file() { return Err(failed("That is not a regular file.".into()).into()); }
+                if meta.permissions().readonly() { return Err(format!("{name} is read-only").into()); }
                 // A rename only checks the directory. Ask the OS whether this user can write
                 // the existing file, including its access rules, without truncating it.
                 std::fs::OpenOptions::new().write(true).open(path).map_err(|e| {
@@ -409,7 +409,7 @@ impl WriteMode {
                 Some(meta.permissions())
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-            Err(e) => return Err(failed(sentence(&e.to_string()))),
+            Err(e) => return Err(failed(sentence(&e.to_string())).into()),
         };
         let mut options = std::fs::OpenOptions::new();
         options.write(true).create_new(true);
@@ -429,7 +429,7 @@ impl WriteMode {
             match options.open(&path) {
                 Ok(file) => break (path, file),
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => attempt += 1,
-                Err(e) => return Err(failed(sentence(&e.to_string()))),
+                Err(e) => return Err(failed(sentence(&e.to_string())).into()),
             }
         };
         let written = file.write_all(bytes.as_ref()).and_then(|()| {
