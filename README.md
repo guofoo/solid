@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-02): v0.25 is the newest release.** Versions are tagged as they land, so the numbers are not in order: `v0.22`, `v0.23` and `v0.26` to `v0.28` are in work. Tags: `v0.1` to `v0.21`, `v0.24` and `v0.25`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
+**Status (2026-12-02): v0.23 and v0.25 are the newest releases.** Versions are tagged as they land, so the numbers are not in order: `v0.22` and `v0.26` to `v0.28` are in work. Tags: `v0.1` to `v0.21` and `v0.23` to `v0.25`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
 
 The v0.25 “Sketch more” hidden-window tour is `demos/v0.25.sh`.
 
