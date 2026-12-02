@@ -147,6 +147,50 @@ impl Document {
         item.kind.repicked(pick)?.modified_solid(Box::new(source.place(self.tagged_solid_of(source.id)?)))
     }
 
+    /// Describe the explicit choice against the feature before applying its replacement.
+    pub fn repick_notice(&self, id: ItemId, pick: &FinishPick, names: &[Option<solid_engine::PickName>]) -> Option<String> {
+        let item = self.item(id)?;
+        let mut message = format!("Updated {}", item.name);
+        let previous = item.pick_names.first().and_then(Option::as_ref);
+        let next = names.first().and_then(Option::as_ref);
+        let words = |name: &solid_engine::PickName| {
+            let mut current = name.clone();
+            self.describe_pick(&mut current);
+            current.description
+        };
+        match (previous, next) {
+            (Some(old), Some(new)) if item.pick_names.len() == 1 && names.len() == 1 => {
+                if old.faces != new.faces {
+                    let from = words(old);
+                    let to = words(new);
+                    if from == to {
+                        message.push_str(&format!(". It now uses the selected piece of {to}."));
+                    } else {
+                        message.push_str(&format!(". It moved from {from} to {to}."));
+                    }
+                } else if !old.ends.is_empty() && !new.ends.is_empty() && old.ends != new.ends {
+                    // A changed boundary can also mean the old piece was trimmed again.
+                    message.push_str(&format!(". It now uses the selected piece of {}.", words(new)));
+                }
+            }
+            _ if previous.is_none() || next.is_none() => {
+                let old = match item.kind {
+                    Kind::Hole { at, .. } => Some(at),
+                    Kind::Shell { open, .. } => open,
+                    _ => None,
+                };
+                if let (Some(old), FinishPick::Face(new)) = (old, pick) {
+                    if old.normal.iter().zip(new.normal).map(|(a,b)| a*b).sum::<f64>() < 0.99999 {
+                        let target = next.map(words).unwrap_or_else(|| "a different face".into());
+                        message.push_str(&format!(". It is now on {target}."));
+                    }
+                }
+            }
+            _ => {}
+        }
+        Some(message)
+    }
+
     pub fn apply_repick(&mut self, id: ItemId, pick: &FinishPick, names: Vec<Option<solid_engine::PickName>>) -> bool {
         if self.check_enable_copies(id).is_err() { return false; }
         let Some(kind) = self.item(id).and_then(|i| i.kind.repicked(pick)) else { return false };

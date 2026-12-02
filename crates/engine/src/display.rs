@@ -83,7 +83,7 @@ fn display_vertices(source: &TriMesh, native_box: Option<&TriMesh>, exact: bool)
     let mut mesh = Mesh {
         exact,
         item_frames: Default::default(),
-        approximation: Default::default(), named_root:None, face_names: vec![], edge_names: vec![], captured: vec![], resolved: vec![], hole_command_input: None, repaired_hole_entry: None,
+        approximation: Default::default(), named_root:None, face_names: vec![], edge_names: vec![], edge_members: vec![], captured: vec![], resolved: vec![], hole_command_input: None, repaired_hole_entry: None,
         exact_bounds: None,
         hole_row: None, combination: None,
         tessellated_volume: None,
@@ -332,7 +332,7 @@ impl Mesh {
         self.within_rebind_tolerance(distance2).then_some(edge)
     }
 
-    fn within_rebind_tolerance(&self, distance2: f64) -> bool {
+    pub(crate) fn within_rebind_tolerance(&self, distance2: f64) -> bool {
         // The preview samples circles at five degrees. Allow its chord error and the
         // trim tessellation's 0.05 mm chord when matching a point across that swap.
         let span = (0..3).map(|i| f64::from(self.max[i]) - f64::from(self.min[i])).fold(0., f64::max);

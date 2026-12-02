@@ -76,7 +76,7 @@ script_mod! {
     }
     let Caption = Label{width: 62 draw_text.color: #x4b5563}
     let PropertyNote = Label{width: Fill text: "" draw_text.color: #x6b7280}
-    let Field = TextInput{width: Fill height: Fit}
+    let Field = TextInput{width: Fill height: Fit empty_text: ""}
     let Row = View{
         width: Fill height: Fit
         flow: Right spacing: 6
@@ -224,9 +224,9 @@ script_mod! {
                         visible: false
                         spacing: 6
                         Label{text: "Section Plane"}
-                        section_plane := TextInput{width: 80}
+                        section_plane := TextInput{width: 80 empty_text: ""}
                         Label{text: "Section Offset"}
-                        section_offset := TextInput{width: 90}
+                        section_offset := TextInput{width: 90 empty_text: ""}
                         Label{text: "mm"}
                         section_flip := CheckBox{text: "Flip"}
                         section_on_face := ModeButton{text: "On Face" draw_icon.svg: crate_resource("self:resources/icons/view.section_on_face.svg")}
@@ -542,6 +542,15 @@ impl State {
                 })
             })
             .collect()
+    }
+
+    fn waiting_for_repair_input(&self) -> bool {
+        self.repair_input().is_some_and(|id| !self.bodies.get(&id).is_some_and(|body| body.current))
+    }
+
+    fn scene_to_publish(&self) -> Option<Vec<SceneBody>> {
+        // Keep the installed GPU buffers until this selection has a pickable input.
+        (!self.waiting_for_repair_input()).then(|| self.scene_bodies())
     }
 
     fn scene_matrix(&self, item:&solid_model::Item) -> solid_viewport::math::M34 {
@@ -1108,9 +1117,8 @@ impl App {
             self.s.section.picking_face = false;
         }
         let s = &self.s;
-        let bodies = s.scene_bodies();
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
-        viewport.set_scene(cx, bodies);
+        if let Some(scene) = s.scene_to_publish() { viewport.set_scene(cx, scene); }
         self.sync_view_settings(cx);
         let (selected, marked) = s.view_selection();
         viewport.set_selection(cx, &selected);
@@ -1120,7 +1128,7 @@ impl App {
             Tool::Move => solid_viewport::Tool::Move,
             Tool::Rotate => solid_viewport::Tool::Rotate,
         });
-        viewport.set_part_picking(cx, s.part_picking());
+        viewport.set_part_picking(cx, s.part_picking() && !s.waiting_for_repair_input());
         viewport.set_surface_picking(cx, s.measuring());
         viewport.set_picked_parts(cx, s.picks.iter().map(|p| (p.body, p.part)).collect());
     }
@@ -1375,6 +1383,9 @@ impl App {
 
     fn show_field(&mut self, cx: &mut Cx, path: &[LiveId], field: Field, text: String) {
         self.ui.text_input(cx, path).set_text(cx, &text);
+        // Hole coordinates can arrive after their empty fields were shown.
+        // Blur and command replies must compare against the latest published value.
+        self.s.shown_fields.retain(|(key, _, _)| *key != path[0]);
         self.s.shown_fields.push((path[0], field, text));
     }
 
@@ -2261,6 +2272,10 @@ impl MatchEvent for App {
         let mut events = viewport.actions(actions).into_iter().peekable();
         while let Some(action) = events.next() {
             match action {
+                ViewportAction::Pick { .. } | ViewportAction::PickPart { .. } | ViewportAction::PickSurface { .. }
+                    if self.s.waiting_for_repair_input() => {
+                        self.status(cx, "The repair input is still building. Pick it when it appears.");
+                    }
                 ViewportAction::Pick { .. } if self.s.section_face_pending() => {
                     if !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
                         self.choose_section_face(cx, None);

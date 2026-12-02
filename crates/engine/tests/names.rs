@@ -760,3 +760,52 @@ fn each_shell_opening_keeps_its_hit_inside_the_named_face_as_the_box_grows() {
         }
     }
 }
+
+#[test]
+fn a_picked_face_reports_its_generating_item_and_a_preview_has_no_owner() {
+    let stock = Solid::Box {size:[20.,10.,20.]}.tagged(NodeTag::new(17,"Plate"));
+    let mesh = MeshEngine::new().build(&stock).unwrap();
+    assert_eq!(mesh.face_owner(0),Some(17));
+    assert_eq!(mesh.face_owner(mesh.face_info.len()),None);
+    assert_eq!(MeshEngine::mesh_only().build(&stock).unwrap().face_owner(0),None);
+}
+
+#[test]
+fn drill_round_and_bevel_keep_their_piece_through_changes_to_a_corner_finish() {
+    use solid_engine::{BoolMode, FacePick};
+    let plate = Solid::Box {size:[60.,10.,40.]}.tagged(NodeTag::new(1,"Plate"));
+    let split = |stock: Solid| Solid::Boolean {
+        mode: BoolMode::Difference, a:stock.into(),
+        tools:vec![Solid::Box {size:[5.,20.,60.]}.tagged(NodeTag::new(2,"Slot"))],
+    }.tagged(NodeTag::new(3,"Cut"));
+    let mut engine=MeshEngine::new();
+    let at=FacePick {point:[18.,5.,0.], normal:[0.,1.,0.]};
+    let edge=[18.,5.,20.];
+    let bare=split(plate.clone());
+    for round in [true,false] {
+        let corner=vec![[30.,0.,20.]];
+        let finish=if round {Solid::Fillet {solid:plate.clone().into(),radius:2.,edges:corner}}
+            else {Solid::Chamfer {solid:plate.clone().into(),size:2.,edges:corner}};
+        let finished=split(finish.tagged(NodeTag::new(4,"Corner finish")));
+        for (original,edited) in [(&bare,&finished),(&finished,&bare)] {
+            let before=engine.build(original).unwrap();
+            let after=engine.build(edited).unwrap();
+            for tool in [0,1,2] {
+                let mut tag=NodeTag::new(5,"Upper finish");
+                tag.picks=vec![if tool==0 {
+                    before.face_name(before.face_at(at.point,at.normal).unwrap() as usize).cloned()
+                } else {before.edge_name_at(before.edge_at(edge).unwrap() as usize,edge)}];
+                let name=tag.picks[0].as_ref().unwrap();
+                if tool==0 {assert_eq!(after.named_face_index(name).unwrap() as u32,after.face_at(at.point,at.normal).unwrap());}
+                else {assert_eq!(after.named_edge_index(name).unwrap() as u32,after.edge_at(edge).unwrap());}
+                let solid=Box::new(edited.clone());
+                let recipe=match tool {
+                    0=>Solid::Hole {solid,at,diameter:2.,depth:Some(2.)},
+                    1=>Solid::Fillet {solid,edges:vec![edge],radius:0.5},
+                    _=>Solid::Chamfer {solid,edges:vec![edge],size:0.5},
+                };
+                assert!(engine.build(&recipe.tagged(tag)).unwrap().volume < after.volume);
+            }
+        }
+    }
+}

@@ -162,7 +162,16 @@ impl Exact {
                     .push([ends[0], ends[1]].map(|p| p.map(|v| v as f32)));
                 mesh.edge_of.push(id);
             }
-            mesh.edge_names.push(ends.name(&chain, &named_faces));
+            let name = ends.name(&chain.incident,&chain.points,chain.info.closed,&named_faces);
+            if name.is_none() && !named_faces.is_empty() && chain.members.len() > 1 {
+                for (&member, pair) in chain.edge_ids.iter().zip(&chain.incident) {
+                    let points = &properties.edges[member].points;
+                    if let Some(name) = ends.name(std::slice::from_ref(pair),points,false,&named_faces) {
+                        mesh.edge_members.push((id as usize,name,points.clone()));
+                    }
+                }
+            }
+            mesh.edge_names.push(name);
             mesh.edge_info.push(chain.info);
         }
         // An original, unqualified face still reports a split. A new pick on a

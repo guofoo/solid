@@ -73,31 +73,39 @@ pub struct NodeTag {
     pub picks: Vec<Option<PickName>>,
     /// Only an explicit finishing command asks its worker to capture new names.
     pub capture: bool,
-    // Before the Hole grid rounds its centre, this was the point on the clicked face.
-    face_hit: Option<[u64; 3]>,
+    // Command hits before hole-grid rounding or tangent-chain selection.
+    hits: Option<std::sync::Arc<[[u64; 3]]>>,
     // An explicit Hole repair tries its previous position on the chosen piece.
-    prior_hole: Option<([u64; 3], Option<PickName>)>,
+    prior_hole: Option<std::sync::Arc<([u64; 3], Option<PickName>)>>,
     // Linear parts of the rigid transforms that made a hole pattern's entries.
     copy_axes: Vec<[[u64; 3]; 3]>,
 }
 
 impl NodeTag {
     pub fn prefer_hole_entry(&mut self, point: crate::P3, name: Option<PickName>) {
-        self.prior_hole = Some((point.map(f64::to_bits), name));
+        self.prior_hole = Some(std::sync::Arc::new((point.map(f64::to_bits), name)));
     }
 
     pub(crate) fn prior_hole(&self) -> Option<(crate::P3, Option<&PickName>)> {
-        self.prior_hole.as_ref().map(|(p,n)| (p.map(f64::from_bits),n.as_ref()))
+        self.prior_hole.as_deref().map(|(p,n)| (p.map(f64::from_bits),n.as_ref()))
+    }
+
+    /// Raw edge clicks identify the member of a tangent chain selected on the preview.
+    pub fn set_edge_hits(&mut self, points: impl Iterator<Item = crate::P3>) {
+        let hits: Vec<_> = points.map(|p| p.map(f64::to_bits)).collect();
+        self.hits = (!hits.is_empty()).then(|| hits.into());
+    }
+
+    pub(crate) fn edge_hit(&self, index: usize, fallback: crate::P3) -> crate::P3 {
+        self.hits.as_deref().and_then(|hits| hits.get(index)).map(|p| p.map(f64::from_bits)).unwrap_or(fallback)
     }
 
     pub fn set_face_hit(&mut self, point: Option<crate::P3>) {
-        self.face_hit = point.map(|p| p.map(f64::to_bits));
+        self.hits = point.map(|p| std::sync::Arc::from([p.map(f64::to_bits)]));
     }
 
     pub(crate) fn hit_point(&self, fallback: crate::P3) -> crate::P3 {
-        self.face_hit
-            .map(|p| p.map(f64::from_bits))
-            .unwrap_or(fallback)
+        self.edge_hit(0, fallback)
     }
 
     /// Each new copy contains every previous entry, in the placed input's frame.
@@ -138,7 +146,7 @@ impl NodeTag {
             loft_sections: vec![],
             picks: vec![],
             capture: false,
-            face_hit: None,
+            hits: None,
             prior_hole: None,
             copy_axes: vec![],
         }

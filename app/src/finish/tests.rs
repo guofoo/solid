@@ -1351,3 +1351,121 @@ fn centre_and_coordinates_can_use_a_replacement_face_before_the_buried_hole_is_r
     assert_eq!(face.place(&mut app.s.doc,hole,None),"Hole centred on its face");
     assert!(engine.build(&app.s.doc.solid_of(parent).unwrap()).unwrap().exact);
 }
+
+#[test]
+fn use_pick_after_hole_coordinates_arrive_reports_the_chosen_face_in_one_undo() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, base, mesh) = box_scene();
+    pick_face(&mut s, base, top(&mesh), [8., 10., 3.]);
+    let hole = create(&mut s, Finish::Hole);
+    s.doc.set_suppressed(hole, true);
+    let input = MeshEngine::new().build(&s.doc.tagged_solid_of(hole).unwrap()).unwrap();
+    let face = input.face_at([3., 2., 15.], [0., 0., 1.]).unwrap() as usize;
+    s.accept_body(hole, Ok(input.clone()));
+    s.repair_view = Some(hole);
+    pick_face(&mut s, hole, face, [3., 2., 15.]);
+    app.s = s;
+    app.refresh_panels(&mut cx);
+    drain_hole_worker(&cx, &app);
+    app.take_built(&mut cx);
+    assert!(!app.ui.text_input(&cx, ids!(param2)).text().is_empty());
+    let before = app.s.doc.items().to_vec();
+    assert!(!app.commit_fields(&mut cx, None), "publishing coordinates is not typing into the fields");
+    assert_eq!(app.s.doc.items(), before);
+    let job = app.s.repick_job().unwrap();
+    app.apply_feature_reply(&mut cx, evaluate(job), State::modifier_reply);
+    let notice = app.ui.label(&cx, ids!(status)).text();
+    assert_eq!(notice, "Updated Hole 1. It moved from the top of Box 1 to the front of Box 1.");
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.items(), before);
+}
+
+#[test]
+fn a_repaired_shell_names_its_new_opening_with_the_current_document_label() {
+    let (mut s, base, mesh) = box_scene();
+    pick_face(&mut s, base, top(&mesh), [0., 10., 0.]);
+    let shell = create(&mut s, Finish::Shell);
+    s.doc.rename(base, "Housing");
+    s.doc.set_suppressed(shell, true);
+    let input = MeshEngine::new().build(&s.doc.tagged_solid_of(shell).unwrap()).unwrap();
+    let point = [20., 0., 0.];
+    let face = input.face_at(point, [1., 0., 0.]).unwrap();
+    s.accept_body(shell, Ok(input));
+    pick_face(&mut s, shell, face as usize, point);
+    let job = s.repick_job().unwrap();
+    assert_eq!(s.finish_modifier(evaluate(job)).unwrap(),
+        "Updated Shell 1. It moved from the top of Housing to the right of Housing.");
+}
+
+#[test]
+fn empty_property_and_section_fields_show_no_sample_text() {
+    let (cx, app) = crate::tests::widget_tree_without_a_window();
+    for path in [ids!(name), ids!(param0), ids!(param1), ids!(param2), ids!(param3), ids!(param4),
+        ids!(param5), ids!(pos_x), ids!(pos_y), ids!(pos_z), ids!(rot_x), ids!(rot_y), ids!(rot_z),
+        ids!(section_plane), ids!(section_offset)] {
+        assert_eq!(app.ui.text_input(&cx, path).empty_text(), "", "{path:?}");
+    }
+    assert_eq!(app.ui.text_input(&cx, ids!(sketch_size)).empty_text(), "40 20 or 12.5");
+}
+
+#[test]
+fn selecting_a_buried_repair_keeps_the_picture_until_its_own_input_can_be_picked() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, base, mesh) = box_scene();
+    pick_face(&mut s, base, top(&mesh), [15., 10., 0.]);
+    let hole = create(&mut s, Finish::Hole);
+    let root = s.doc.shell(hole, 1., None).unwrap();
+    let mut shown = vec![root];
+    s.doc.set_shape(base, Shape::Box { width: 12., height: 20., depth: 30. });
+    let mut engine = MeshEngine::new();
+    s.accept_measure(hole, Err(engine.build(&s.doc.solid_of(hole).unwrap()).unwrap_err()));
+    s.bodies.remove(&base);
+    app.s = s;
+    app.pick(&mut cx, Some(hole), false);
+    let publish = |s: &State, shown: &mut Vec<ItemId>| {
+        if let Some(scene) = s.scene_to_publish() { *shown = scene.iter().map(|b| b.id).collect(); }
+    };
+    publish(&app.s, &mut shown);
+    assert_eq!(shown, [root], "an absent input must not publish an empty scene");
+    let viewport = app.ui.solid_viewport(&cx, ids!(viewport)).widget_uid();
+    let click = cx.capture_actions(|cx| cx.widget_action(viewport, ViewportAction::Pick { id: Some(root), additive: false }));
+    app.handle_actions(&mut cx, &click);
+    assert_eq!(app.s.selection, [hole], "the previous picture cannot supply the repair pick");
+    app.s.accept_body(base, Ok(engine.build(&app.s.doc.tagged_solid_of(base).unwrap()).unwrap()));
+    publish(&app.s, &mut shown);
+    assert_eq!(shown, [base]);
+    app.s.clear_builds();
+    app.s.doc = Document::new();
+    publish(&app.s, &mut shown);
+    assert!(shown.is_empty(), "an intentionally empty document must clear the viewport");
+}
+
+#[test]
+fn choosing_another_named_piece_of_the_same_top_reports_the_piece_and_can_be_undone() {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(plate, Shape::Box { width: 60., height: 10., depth: 40. });
+    let slot = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(slot, Shape::Box { width: 5., height: 20., depth: 60. });
+    for id in [plate, slot] { s.doc.set_position(id, [0.; 3]); }
+    let cut = s.doc.combine(CombineMode::Cut, &[plate, slot]).unwrap();
+    let input = MeshEngine::new().build(&s.doc.tagged_solid_of(cut).unwrap()).unwrap();
+    s.accept_body(cut, Ok(input.clone()));
+    let at = |x| FacePick { point: [x, 5., 0.], normal: [0., 1., 0.] };
+    let face = |p: FacePick| input.face_at(p.point, p.normal).unwrap() as usize;
+    let left = at(-20.);
+    let right = at(20.);
+    s.selection = vec![cut];
+    pick_face(&mut s, cut, face(left), left.point);
+    let hole = create(&mut s, Finish::Hole);
+    s.doc.set_suppressed(hole, true);
+    s.accept_body(hole, Ok(input.clone()));
+    let before = s.doc.items().to_vec();
+    pick_face(&mut s, hole, face(right), right.point);
+    let job = s.repick_job().unwrap();
+    assert_eq!(s.finish_modifier(evaluate(job)).unwrap(),
+        "Updated Hole 1. It now uses the selected piece of the top of Box 1.");
+    assert!(matches!(s.doc.item(hole).unwrap().kind, Kind::Hole { at, .. } if at == right));
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(), before);
+}

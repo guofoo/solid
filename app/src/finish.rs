@@ -312,6 +312,14 @@ impl State {
         let mut tag = if repair { solid_engine::NodeTag::new(body, &self.doc.item(body).unwrap().name) }
             else { self.doc.new_feature_tag(label) };
         tag.capture = !self.picks.is_empty();
+        if matches!(tool, Finish::Fillet | Finish::Chamfer) {
+            let matrix = self.doc.item(picked).filter(|_| repair && picked != body)
+                .map(|item| placement_matrix(item.position, item.rotation));
+            tag.set_edge_hits(self.picks.iter().map(|p| match matrix {
+                Some(m) => solid_viewport::math::apply(&m, p.point),
+                None => p.point,
+            }));
+        }
         if matches!(tool, Finish::Hole) {
             tag.set_face_hit(raw_hit);
             if let Some(item) = self.doc.item(body).filter(|_| repair) {
@@ -323,7 +331,7 @@ impl State {
         if let Some(mesh) = self.bodies.get(&picked).map(|b| &b.mesh).filter(|m|m.exact) {
             tag.picks=self.picks.iter().map(|p|match p.part {
                 Part::Face(i)=>mesh.face_name(i as usize).cloned(),
-                Part::Edge(i)=>mesh.edge_name(i as usize),
+                Part::Edge(i)=>mesh.edge_name_at(i as usize,p.point),
             }).collect();
         }
         let solid = feature.tagged(tag);
@@ -353,6 +361,7 @@ impl State {
         };
         if pending.repair {
             let pick = mesh.repaired_hole_entry.map(solid_model::FinishPick::Face).unwrap_or_else(||pending.modifier.pick());
+            let notice = self.doc.repick_notice(body, &pick, &mesh.captured)?;
             if !self.doc.apply_repick(body, &pick,mesh.captured.clone()) { return Some("The feature could not use that pick".into()); }
             self.picks.clear();
             self.repair_view = None;
@@ -360,7 +369,7 @@ impl State {
                 self.bodies.remove(&body);
                 self.accept_measure(body,Ok(mesh));
             } else { self.accept_body(body,Ok(mesh)); }
-            return Some(format!("Updated {}",self.doc.item(body)?.name));
+            return Some(notice);
         }
         let hole = matches!(pending.modifier, Modifier::Hole(_));
         self.doc.begin_group();
