@@ -285,8 +285,12 @@ impl State {
             name: item.name.clone(),
             geometry: None,
         };
-        let axis = |round: solid_engine::RoundGeometry| geometry::Line::axis(
-            apply(&matrix, round.center), matrix.map(|row| dot([row[0], row[1], row[2]], round.axis)));
+        let picked = point.point;
+        let axis = |round: solid_engine::RoundGeometry| {
+            let center = apply(&matrix, round.center);
+            let along = matrix.map(|row| dot([row[0], row[1], row[2]], round.axis));
+            geometry::Line::axis(center, along).with_anchor_near(picked)
+        };
         match hit.part {
             Some(Part::Face(i)) => {
                 let face = mesh
@@ -294,7 +298,7 @@ impl State {
                     .get(i as usize)
                     .ok_or("Pick the face again")?;
                 point.face = PlaneAt::from_face(&matrix, face);
-                if let Some(name) = mesh.face_name(i as usize) { point.name = name.description.clone(); }
+                if let Some(name) = mesh.face_description(i as usize) { point.name = name.into(); }
                 if let Some(round) = mesh.round_face(i as usize) {
                     let owner = mesh.face_owner(i as usize).and_then(|id| self.doc.item(id)).unwrap_or(item);
                     point.geometry = Some(geometry::Geometry::Round(axis(round), round.diameter, format!("Axis of {}", owner.name)));
@@ -313,7 +317,7 @@ impl State {
                 if let Some(round) = mesh.round_edge(i as usize) {
                     point.geometry = Some(geometry::Geometry::Round(axis(round), round.diameter, format!("Circular edge of {}", item.name)));
                 } else if let Some([a, b]) = mesh.straight_edge(i as usize) {
-                    let name = mesh.edge_name_at(i as usize, hit.point).map_or_else(|| format!("Edge of {}", item.name), |name| name.description);
+                    let name = mesh.edge_description(i as usize).map_or_else(|| format!("Edge of {}", item.name), str::to_owned);
                     point.geometry = Some(geometry::Geometry::Line(geometry::Line::edge(apply(&matrix,a), apply(&matrix,b)), name));
                 }
             }

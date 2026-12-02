@@ -32,6 +32,15 @@ impl Line {
         }
     }
 
+    /// Give a family of equally short lines a location close to the click.
+    pub fn with_anchor_near(self, point: P3) -> Self {
+        debug_assert!(self.extent.is_none());
+        Self {
+            at: self.nearest(point),
+            ..self
+        }
+    }
+
     fn place(self, distance: f64) -> P3 {
         let distance = self.extent.map_or(distance, |end| distance.clamp(0., end));
         add(self.at, scale(self.along, distance))
@@ -202,6 +211,15 @@ mod tests {
     fn straight_edges_report_parallel_distance_or_angle_and_shortest_distance() {
         fn edge(name: &str, a: P3, b: P3) -> Endpoint {
             Endpoint {
+                anchor: Anchor {
+                    hit: Hit {
+                        body: 0,
+                        point: a,
+                        part: None,
+                    },
+                    section: None,
+                },
+                revision: 0,
                 point: a,
                 face: None,
                 edge: None,

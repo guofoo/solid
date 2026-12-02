@@ -102,6 +102,15 @@ impl Mesh {
         (self.named_face_index(name).ok()? == face).then_some(name)
     }
 
+    /// Display labels for already picked parts, including names shared by split pieces.
+    pub fn face_description(&self, face: usize) -> Option<&str> {
+        Some(&self.face_names.get(face)?.as_ref()?.description)
+    }
+
+    pub fn edge_description(&self, edge: usize) -> Option<&str> {
+        Some(&self.edge_names.get(edge)?.as_ref()?.description)
+    }
+
     pub fn edge_name(&self, edge: usize) -> Option<PickName> {
         self.unique_edge_name(edge,self.edge_names.get(edge)?.as_ref()?)
     }

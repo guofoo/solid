@@ -548,6 +548,8 @@ fn a_bracket_reports_the_bore_axis_spacing_and_the_distance_to_its_top_edge_and_
     let mut m = Measurement::default();
     assert!(m.pick(s.measurement_point(axis(-30.)).unwrap()).contains("diameter 7 mm"));
     assert_eq!(m.pick(s.measurement_point(axis(30.)).unwrap()), "Axis of Hole 1 to Axis of Hole 2: 60 mm");
+    let label = m.overlay().unwrap().1;
+    assert_eq!(label.at, [0., 15., 0.], "put the spacing at the bore clicks");
     m.pick(s.measurement_point(axis(-30.)).unwrap());
     let top = Hit { body: root, part: Some(Part::Edge(edge)), point: [0.,30.,5.] };
     assert!(m.pick(s.measurement_point(top).unwrap()).ends_with(": 15 mm"));
