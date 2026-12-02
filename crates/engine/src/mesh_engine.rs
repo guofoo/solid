@@ -40,7 +40,7 @@ type PickKey = ([u64; 3], [u64; 3]);
 
 /// Backend on makepad-csg-graph (triangle meshes).
 pub struct MeshEngine {
-    exact: Option<crate::exact::Exact>,
+    pub(crate) exact: Option<crate::exact::Exact>,
     preview_first: bool,
     retired_wait: Option<Arc<std::sync::atomic::AtomicBool>>,
     evaluator: csg::Evaluator,

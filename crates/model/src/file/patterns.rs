@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 const AXES: [(Axis, &str); 3] = [(Axis::X, "x"), (Axis::Y, "y"), (Axis::Z, "z")];
 const PLANES: [(Plane3, &str); 3] = [(Plane3::Yz, "yz"), (Plane3::Xz, "xz"), (Plane3::Xy, "xy")];
 
-pub(super) fn write(out: &mut String, kind: &Kind) {
+pub(super) fn write(out: &mut String, kind: &Kind, named: bool) {
     let axis_tag = |axis| AXES.iter().find(|&&(value, _)| axis == value).unwrap().1;
     // Whole-body copies retain their original payload. Only feature mode needs a flag.
     let mode = if kind.whole_body() == Some(false) { r#""whole_body": false, "# } else { "" };
@@ -31,6 +31,10 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
         Kind::Pattern { source, pattern: PatternKind::LinearEdge { spacing, count }, .. } => writeln!(
             out,
             r#"      "pattern": {{"source": {source}, {mode}"type": "linear_edge", "spacing": {spacing:?}, "count": {count}}},"#,
+        ),
+        Kind::Pattern { source, pattern: PatternKind::CircularPick { angle, count }, .. } => writeln!(
+            out,
+            r#"      "pattern": {{"source": {source}, {mode}"type": "circular_pick", "angle": {angle:?}, "count": {count}}},"#,
         ),
         Kind::Pattern {
             source,
@@ -61,6 +65,7 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                 .find(|&&(value, _)| *plane == value)
                 .unwrap()
                 .1;
+            let tag = if named { "face" } else { tag };
             writeln!(
                 out,
                 r#"      "mirror": {{"source": {source}, {mode}"plane": "{tag}", "offset": {offset:?}, "keep": {keep}}},"#
@@ -82,11 +87,11 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
     let text = |field| v.get(field).and_then(Value::as_str);
     let size = |field| v.get(field).and_then(number);
     if tag == "mirror" {
-        let plane = PLANES
+        let plane = if text("plane") == Some("face") && version >= 15 { Plane3::Yz } else { PLANES
             .into_iter()
             .find(|&(_, name)| text("plane") == Some(name))
             .map(|(plane, _)| plane)
-            .ok_or("needs a mirror plane of yz, xz or xy")?;
+            .ok_or("needs a mirror plane of yz, xz or xy")? };
         let offset = size("offset")
             .filter(|x| x.is_finite())
             .ok_or("needs a finite mirror offset")?;
@@ -122,6 +127,9 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
             axis: axis()?,
             spacing: size("spacing").ok_or("needs a number for pattern spacing")?,
             count,
+        },
+        Some("circular_pick") if version >= 15 => PatternKind::CircularPick {
+            angle: size("angle").ok_or("needs a number for pattern angle")?, count,
         },
         Some("circular") => PatternKind::Circular {
             axis: axis()?,
