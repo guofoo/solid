@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-02): v0.27 is the newest release.** Versions are tagged as they land, so the numbers are not in order: `v0.26` and `v0.28` are in work, and so is a fix round for 34 faults that two independent reviews found in the day's versions. Tags: `v0.1` to `v0.25` and `v0.27`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
+**Status (2026-12-02): v0.26 and v0.27 are the newest releases.** Versions are tagged as they land, so the numbers are not in order: `v0.28` to `v0.30` are in work, and so is a fix release for 34 faults that two independent reviews found in the day's versions. Tags: `v0.1` to `v0.27`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1`, `v0.14.1` to `v0.14.5` and `v0.23.1`.
 
 The v0.25 “Sketch more” hidden-window tour is `demos/v0.25.sh`.
 The v0.27 “Exchange in” tour imports, drills and re-exports a STEP bracket with `demos/v0.27.sh`.
