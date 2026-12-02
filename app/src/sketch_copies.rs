@@ -199,10 +199,15 @@ mod tests {
     fn mirror_uses_the_last_drawing_line_and_refuses_a_round_as_the_last_pick() {
         let (mut state, id) = selected_circle();
         let line = state.doc.sketch_add_path(id, [2., 2.], &[solid_engine::Segment::Line { to: [9., 9.] }], &[]).unwrap()[0];
-        for picks in [vec![Pick::Curve(line)], vec![Pick::Curve(line), Pick::Curve(1)]] {
+        for (i, picks) in [vec![Pick::Curve(line)], vec![Pick::Curve(line), Pick::Curve(1)]].into_iter().enumerate() {
             let rev = state.doc.revision();
             state.editor.as_mut().unwrap().picked = picks;
-            assert!(!state.copy_sketch_picks(CopyTool::Mirror, "").starts_with("Created"));
+            let why = state.copy_sketch_picks(CopyTool::Mirror, "");
+            assert!(!why.starts_with("Created"));
+            // A round picked last is refused as a mirror line, not as a row's direction.
+            if i == 1 {
+                assert!(why.contains("straight line last") && !why.contains("direction"), "{why}");
+            }
             assert_eq!(state.doc.revision(), rev);
         }
         state.editor.as_mut().unwrap().picked = vec![Pick::Curve(1), Pick::Curve(line)];

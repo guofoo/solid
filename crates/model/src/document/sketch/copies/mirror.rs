@@ -6,6 +6,9 @@ impl Document {
         if curves.contains(&axis) {
             return Err("Pick the mirror line separately from the curves to copy.".into());
         }
+        if !matches!(s.curve(axis), Some(Curve::Line { .. })) {
+            return Err("Mirror about a straight line: pick a sketch axis or a centreline, or pick a straight line last.".into());
+        }
         let (anchor, unit) = s.line_direction(axis)?;
         let normal = [-unit[1], unit[0]];
         let (u, v) = s.curve(axis).unwrap().ends().unwrap();
