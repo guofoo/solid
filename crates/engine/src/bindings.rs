@@ -90,7 +90,7 @@ impl Mesh {
             .zip(&self.face_of)
             .filter(|(_, id)| **id as usize == face)
             .map(|(tri, _)| {
-                let [a, b, c] = [0, 1, 2].map(|k| self.positions[tri[k] as usize].map(f64::from));
+                let [a, b, c] = [0, 1, 2].map(|k| self.source_positions[tri[k] as usize]);
                 makepad_csg_brep_model::query::on_triangle(point, a, b, c)
             })
             .min_by(|a, b| distance_squared(*a, point).total_cmp(&distance_squared(*b, point)))
@@ -147,7 +147,7 @@ impl Mesh {
             .filter(|(_, id)| **id as usize == i)
         {
             for &id in tri {
-                let p = sub(self.positions[id as usize].map(f64::from), position);
+                let p = sub(self.source_positions[id as usize], position);
                 for (k, axis) in [u, v].iter().enumerate() {
                     let x = dot(p, *axis);
                     low[k] = low[k].min(x);
@@ -190,7 +190,7 @@ impl Mesh {
             .zip(&self.face_of)
             .filter(|(_, id)| **id as usize == i)
             .any(|(tri, _)| {
-                let [a, b, c] = [0, 1, 2].map(|k| self.positions[tri[k] as usize].map(f64::from));
+                let [a, b, c] = [0, 1, 2].map(|k| self.source_positions[tri[k] as usize]);
                 let d = sub(makepad_csg_brep_model::query::on_triangle(p, a, b, c), p);
                 dot(d, d) <= 1e-10
             });

@@ -130,7 +130,7 @@ impl Exact {
             if !found[idx] {
                 mesh.face_info[idx].middle = std::array::from_fn(|axis| {
                     tri.iter()
-                        .map(|&i| f64::from(mesh.positions[i as usize][axis]))
+                        .map(|&i| mesh.source_positions[i as usize][axis])
                         .sum::<f64>()
                         / 3.
                 });

@@ -311,7 +311,7 @@ impl Mesh {
     /// Resolve a local pick when the display tessellation of the same body changes.
     pub fn face_at(&self, point: crate::P3, normal: crate::P3) -> Option<u32> {
         self.indices.chunks_exact(3).zip(&self.face_of).map(|(tri, &face)| {
-            let [a, b, c] = [tri[0], tri[1], tri[2]].map(|i| self.positions[i as usize].map(f64::from));
+            let [a, b, c] = [tri[0], tri[1], tri[2]].map(|i| self.source_positions[i as usize]);
             let nearest = makepad_csg_brep_model::query::on_triangle(point, a, b, c);
             let d = sub(nearest, point);
             let alignment = self.face_info[face as usize].normal.map_or(0., |n| dot(n, normal));
