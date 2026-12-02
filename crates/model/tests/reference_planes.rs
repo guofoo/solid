@@ -464,3 +464,17 @@ fn a_failed_rib_passes_its_stock_to_history_and_delete_restores_its_sketch() {
     assert!(doc.parent_of(stock).is_none() && doc.parent_of(sketch).is_none());
     assert!(doc.item(stock).is_some() && doc.item(sketch).is_some());
 }
+
+#[test]
+fn a_construction_guide_is_ignored_and_two_separate_drawing_lines_are_refused() {
+    use solid_model::{LooseCurve, SketchPoint::At};
+    let mut doc=Document::new();
+    let stock=bracket(&mut doc);
+    let sk=doc.add_sketch(Plane::Xy);
+    doc.sketch_add_curve(sk,LooseCurve::Line{a:At([0.,0.]),b:At([0.,30.])}).unwrap();
+    doc.sketch_add_path(sk,[6.,36.],&[line([36.,6.])],&[]).unwrap();
+    let rib=doc.rib_candidate(stock,sk,6.,false).unwrap();
+    assert!(MeshEngine::new().build(&rib).unwrap().exact);
+    doc.sketch_add_path(sk,[8.,8.],&[line([12.,9.])],&[]).unwrap();
+    assert!(doc.rib_candidate(stock,sk,6.,false).unwrap_err().contains("one open, unbranched chain"));
+}

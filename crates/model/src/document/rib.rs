@@ -4,16 +4,16 @@ use solid_engine::{Segment, SweepPath};
 
 impl Document {
     pub(super) fn rib_path(&self, sketch: ItemId) -> Result<SweepPath, String> {
-        let item = self
-            .item(sketch)
-            .and_then(Item::sketch)
-            .ok_or("Choose a sketch for the Rib line.")?;
-        if !item.outlines.is_empty() {
+        let item = self.item(sketch).ok_or("Choose a sketch for the Rib line.")?;
+        let sk = item.sketch().ok_or("Choose a sketch for the Rib line.")?;
+        if !sk.outlines.is_empty() {
             return Err("Rib needs one open line or one connected chain of lines.".into());
         }
-        let path = self
-            .rail(sketch)
-            .map_err(|_| "Rib needs one open, unbranched chain of sketch lines.")?;
+        let path = sk.rib_lines(solid_engine::SketchFrame {
+            plane: sk.plane,
+            position: item.position,
+            rotation: item.rotation,
+        })?;
         if path.closed || !path.segments.iter().all(|s| matches!(s, Segment::Line { .. })) {
             return Err("Rib needs one open line or one connected chain of straight lines.".into());
         }

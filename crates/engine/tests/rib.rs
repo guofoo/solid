@@ -93,15 +93,17 @@ fn flipping_a_line_in_a_rectangular_aperture_fills_the_other_pocket() {
         height: 80.,
         both: true,
     };
-    for (flipped, width) in [(false, 15.), (true, 25.)] {
-        let m = MeshEngine::new()
-            .build(&rib(stock.clone(), &[[-20., 5.], [20., 5.]], flipped))
-            .unwrap();
-        assert!(
-            m.exact && (m.volume - (80. * 2000. + 6. * width * 40.)).abs() < 0.0005,
-            "{}",
-            m.volume
-        );
+    for height in [-5., 5.] {
+        for (flipped, width) in [(false, 20. - height), (true, 20. + height)] {
+            let m = MeshEngine::new()
+                .build(&rib(stock.clone(), &[[-20., height], [20., height]], flipped))
+                .unwrap();
+            assert!(
+                m.exact && (m.volume - (80. * 2000. + 6. * width * 40.)).abs() < 0.0005,
+                "{}",
+                m.volume
+            );
+        }
     }
 }
 

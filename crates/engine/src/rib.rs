@@ -151,7 +151,7 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
             && if forward { area < -EPS } else { area > EPS }
         {
             pockets.push((
-                area.abs(),
+                area < 0.,
                 Pocket {
                     outline: poly,
                     contacts,
@@ -159,7 +159,9 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
             ));
         }
     }
-    pockets.sort_by(|a, b| a.0.total_cmp(&b.0));
+    // In an aperture both walks can close. Keep the left side of the directed
+    // sketch first even when an edit makes it the larger of the two pockets.
+    pockets.sort_by_key(|(right, _)| *right);
     pockets
         .into_iter()
         .nth(usize::from(flipped))
