@@ -2,6 +2,73 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.14.1: a panel that holds still, files that always reopen (2026-12-01)
+
+A second by-hand session (on v0.6.3) and a third independent review (of v0.14 and the day's
+fixes, twenty-one confirmed faults) came back. This release has what they found in the
+properties panel, the swap from preview to exact, patterns, messages and STL export. The
+findings in names and in the kernel follow in v0.14.2. 910 tests; all fourteen demo scripts
+pass on a release build.
+
+**Nothing moves under the hand**
+
+- **The properties panel holds still when the exact body arrives.** Sizes, mass properties
+  and the build state have fixed rows of their own. Before, every field below them jumped up
+  by 20 to 40 points, and a number typed into what had been Position X changed Position Y.
+- **A measurement survives the swap**: its numbers are worked out again on the exact body
+  and it is cleared only when a picked point can no longer be found.
+- **A click on a body between an edit and its next picture is kept** and applied when the
+  picture arrives, where it used to be refused with "Wait for the body to rebuild".
+- **Escape cancels a Move or Rotate drag** and puts the body back.
+- **Only a person's action cancels a "press again to discard" warning.** A build finishing in
+  the background no longer does.
+
+**Files**
+
+- **A file Solid wrote always reopens.** A pattern nested in a Union whose seed was removed
+  could be saved as a file that was then refused ("invalid retained pattern preview"). The
+  document no longer keeps a pattern's last good recipe at all: nothing a build produces is
+  stored, and a build no longer changes what will be saved. Files that hold such a recipe
+  open, and the recipe is ignored.
+- **A feature that fails shows the body below it**, by every road: when it is made, after
+  undo and redo, and after the file is opened again (a failed Fillet used to open as an
+  empty view).
+
+**Patterns, holes and messages**
+
+- A status about a pattern's copies comes from where the holes really are ("all copies
+  coincide" appeared beside six distinct bores). Copies that add or remove nothing say so,
+  with what to change.
+- A part that only touches the mirror plane counts as lying on one side of it.
+- **A refused Delete says what uses the item and what to do**: "Sketch 1 is used by Extrude
+  1. Delete Extrude 1 to remove both", "Remove Feature takes Fillet 1 off and keeps Box 1".
+- Escape right after pressing a feature command says "Hole cancelled". A status names a part
+  by the item at the top of its tree.
+- **The object list shows whole names in deep trees.** `Centre` in the Hole panel looks like
+  the button it is.
+
+**STL**
+
+- A gap that 32-bit rounding closes is refused whatever the shapes of the two faces (a
+  smaller face landing inside a larger one got through). Parts that already touch along an
+  edge or a face are no longer refused after being turned by a quarter or a full turn.
+
+**Known problems**
+
+- Still in this build, fixed in v0.14.2: saving after adding a Fillet, Chamfer, Shell or
+  Hole to a part from an early file whose items include id zero writes a file that will not
+  reopen; a Chamfer or Fillet pressed just before the exact body arrives can land on a
+  distant edge; a Hole can move to another outline of the same sketch when its own outline
+  is deleted; a Hole or Fillet on a Loft can end up on the wrong end; a 1 mm pocket in a
+  very large block is refused as removing nothing; the other names findings of the third
+  review (`docs/notes/2026-12-01/review-v0.14-and-fixes.md`).
+- A fillet on a plate with a joined boss, a pattern of more than eight and a boolean with
+  more than eight tools still read "about", with no reason shown (v0.14.2).
+- On a busy machine an exact build can run past its five-second limit and leave the body
+  "about" until the next edit.
+- A second copy of Solid opens a file the first already has open without a warning (Save in
+  the second is refused).
+
 ## v0.14 "Names" (2026-12-01)
 
 - Fillet, Chamfer, Shell and Hole remember the faces and edges they were put on. Stretch a
