@@ -175,17 +175,18 @@ impl State {
         let mut rows = Vec::with_capacity(self.doc.items().len());
         let mut parts = self.doc.part_headings().into_iter();
         let mut selected: std::collections::HashSet<_> = self.selection.iter().copied().collect();
-        let mut unknown = std::collections::HashSet::new();
+        let mut picked_headings = std::collections::HashSet::new();
         let mut owners = Vec::new();
         for pick in &self.picks {
             selected.remove(&pick.body);
             if let Some(row) = self.picked_delete_row(pick) {
                 if let Some(root) = self.doc.item(row).filter(|i| matches!(i.kind, Kind::Imported(_)))
                     .and_then(|_| root_of(&self.doc, row)) {
-                    unknown.insert(root.id);
+                    picked_headings.insert(root.id);
                 } else { owners.push(row); }
+            } else if let Some(root) = root_of(&self.doc, pick.body) {
+                picked_headings.insert(root.id);
             }
-            else { unknown.insert(pick.body); }
         }
         selected.extend(owners);
         // Expand the stock first at the same depth. Sketches and tools follow their owner.
@@ -196,7 +197,7 @@ impl State {
                 rows.push(ObjectRow {
                     id: root.id, name, depth: 0, heading: true, bar: false,
                     color: root.color, visible: root.visible, visibility_box: true, rolled_back: false,
-                    selected: (self.headings.contains(&root.id) || unknown.contains(&root.id)) && self.selection.contains(&root.id),
+                    selected: self.headings.contains(&root.id) || picked_headings.contains(&root.id),
                 });
                 (root,1)
             } else { (root,0) };

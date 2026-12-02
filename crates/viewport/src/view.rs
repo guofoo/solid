@@ -1049,6 +1049,7 @@ impl State {
     fn pointer_down(&mut self, abs: Vec2d, primary: bool, shift: bool, pan: bool) {
         self.last_abs = abs;
         self.pressed_part = None;
+        self.double_press &= primary && !shift && !self.surface_picking && !self.face_only_picking;
         self.drag = if let Some(mode) = &mut self.sketch {
             mode.pointer = None;
             let candidate = if primary && self.point_dragging {
@@ -1062,7 +1063,7 @@ impl State {
             let (body, part) = if matches!(handle, Some(Handle::Arrow(_) | Handle::Ring(_))) {
                 (None, None)
             } else {
-                if pan { self.target_at(abs,true) } else { self.pointer_target(abs) }
+                if pan || self.double_press { self.target_at(abs, true) } else { self.pointer_target(abs) }
             };
             self.pressed_part = part;
             Drag::Pressed { body, handle, primary, shift, pan }

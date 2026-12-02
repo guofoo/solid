@@ -8,7 +8,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   feature that uses them, and a Cut or Union shows its tool below its own row.
   Roll Back draws a bar before the first rolled-back feature.
 - Select the **Part 1** heading to name, place, colour or hide the whole part.
-  Its name stays as features are added or removed. Shift+Delete names the part it removes.
+  Its name stays as features are added or removed. An imported STEP product keeps its
+  name as the heading and starts with no features. Shift+Delete names the part it removes.
 - A face or edge pick lights the owning feature row. Select a feature row to light its
   surviving named faces. Double-click the feature or one of its faces to see its driving
   dimensions. Click a dimension, type its value and press Return. Escape puts them away.

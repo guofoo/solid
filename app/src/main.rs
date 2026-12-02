@@ -2870,7 +2870,18 @@ impl MatchEvent for App {
                 }
                 ViewportAction::Inspect(hit) => {
                     let hit = PickedPart { body: hit.body, part: hit.part, point: hit.point, normal: hit.normal };
-                    if let Some(owner) = self.s.picked_delete_row(&hit) { self.pick_tree_row(cx,owner,false,false,true); }
+                    if let Some(owner) = self.s.picked_delete_row(&hit) {
+                        if self.s.doc.item(owner).is_some_and(|i| matches!(i.kind, solid_model::Kind::Imported(_))) {
+                            if let Some(root) = combine::root_of(&self.s.doc, owner) {
+                                self.pick_tree_row(cx, root.id, true, false, false);
+                            }
+                            self.status(cx, "The imported stock's dimensions come from its STEP file");
+                        } else {
+                            self.pick_tree_row(cx, owner, false, false, true);
+                        }
+                    } else {
+                        self.status(cx, "Select a feature in the tree to see its dimensions");
+                    }
                 }
                 ViewportAction::Context { at, body, hit } => {
                     let target = match hit {

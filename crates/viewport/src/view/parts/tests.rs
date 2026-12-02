@@ -494,3 +494,57 @@ fn a_reference_plane_is_picked_by_its_visible_border_with_layout_point_reach() {
     s.surface_picking = true;
     assert_eq!(s.pointer_target(covered).0, Some(1));
 }
+
+#[test]
+fn a_right_click_targets_the_face_in_navigation_tools_while_a_right_drag_only_pans() {
+    let mut s = scene();
+    for tool in [Tool::Select, Tool::Move, Tool::Rotate] {
+        s.tool = tool;
+        let at = window(&s, [2., 3., 10.]);
+        let mut events = Vec::new();
+        s.pointer_down(at, false, false, true);
+        s.pointer_up(at, at, false, true, &mut |e| events.push(e));
+        assert!(matches!(events.as_slice(), [ViewportAction::Context { at: pos, body: Some(1), hit: Some(hit) }]
+            if *pos == at && matches!(hit.part, Part::Face(_))));
+        events.clear();
+        s.pointer_down(at, false, false, true);
+        s.pointer_up(at, at + dvec2(12., 4.), false, true, &mut |e| events.push(e));
+        assert!(matches!(events.as_slice(), [ViewportAction::Navigated("Panned view")]));
+    }
+}
+
+#[test]
+fn double_clicking_a_face_inspects_its_owner_and_a_double_press_drag_still_navigates() {
+    let mut s = scene();
+    for tool in [Tool::Select, Tool::Move, Tool::Rotate] {
+        s.tool = tool;
+        let at = window(&s, [2., 3., 10.]);
+        let mut events = Vec::new();
+        s.double_press = true;
+        s.pointer_down(at, true, false, false);
+        s.pointer_up(at, at, false, true, &mut |e| events.push(e));
+        assert!(matches!(events.as_slice(), [ViewportAction::Inspect(hit)] if matches!(hit.part, Part::Face(_))),
+            "double-click should inspect in {tool:?}");
+        events.clear();
+        s.pointer_down(at, true, false, false);
+        s.pointer_up(at, at + dvec2(10., 6.), false, true, &mut |e| events.push(e));
+        assert!(!events.iter().any(|e| matches!(e, ViewportAction::Inspect(_) | ViewportAction::Context { .. })));
+    }
+}
+
+#[test]
+fn a_second_tap_for_measure_or_a_requested_face_remains_a_pick() {
+    let mut s = scene();
+    let at = window(&s, [2., 3., 10.]);
+    for measure in [true, false] {
+        s.part_picking = true;
+        s.surface_picking = measure;
+        s.face_only_picking = !measure;
+        s.double_press = true;
+        s.pointer_down(at, true, false, false);
+        let mut events = Vec::new();
+        s.pointer_up(at, at, false, true, &mut |e| events.push(e));
+        assert!(events.iter().any(|e| matches!(e, ViewportAction::PickPart { .. })));
+        assert!(!events.iter().any(|e| matches!(e, ViewportAction::Inspect(_))));
+    }
+}
