@@ -229,7 +229,11 @@ impl Exact {
                 } else {
                     graph::BoolMode::Difference
                 };
-                report.ineffective_copy = crate::combination::ineffective_copy(
+                let effects = copy_effects(&mut graph, worker, solid, origins.combination_steps[0], mode, stop);
+                PhaseTrace::mark(&mut trace, "copy effects");
+                report.ineffective_copy = match effects {
+                    Some(effects) => crate::combination::ineffective_by_effects(solid, mode, volumes[0], &effects),
+                    None => crate::combination::ineffective_copy(
                     solid, origins.combination_steps[0], volumes[0], true, |base, tool| {
                         check_cancelled(stop).ok()?;
                         let part = recipe::lower(&mut graph, worker, tool, stop, 0, &mut names::Origins::default()).ok()?;
@@ -237,7 +241,8 @@ impl Exact {
                         let volume = worker.volume_cancellable(graph::eval::brep_steps(&graph, result), stop).ok()?;
                         Some((result, volume))
                     },
-                );
+                    ),
+                };
             }
             mesh.combination = Some(report);
             PhaseTrace::mark(&mut trace, "ineffective_copy");
@@ -465,6 +470,53 @@ impl Exact {
         PhaseTrace::mark(&mut trace, "names");
         Ok(mesh)
     }
+}
+
+/// What each tool of a feature repeat does on its own, in tool order (see
+/// [`crate::combination::ineffective_by_effects`]): for a cut, the volume of the part's stock
+/// inside the tool less the tools before it that can reach it; for a boss, the volume of the
+/// tool outside the stock less those tools. These are small bodies, where applying the tools
+/// one by one integrates the whole part once per copy. Tools whose boxes cannot meet do not
+/// change each other's effect; a tool whose box cannot meet the stock's removes nothing.
+/// `None` when the kernel cannot build one of the pieces: the caller then applies the
+/// tools one by one.
+fn copy_effects(
+    graph: &mut graph::Graph, worker: &makepad_csg_brep_model::engine::Engine, solid: &Solid,
+    stock: graph::NodeId, mode: crate::BoolMode, stop: &dyn Fn() -> bool,
+) -> Option<Vec<f64>> {
+    // Kernel bounds are tight to modelling tolerance; this margin only widens the
+    // neighbourhood that is subtracted, which never changes a piece's volume.
+    const MARGIN: f64 = 1e-3;
+    let bounds = |graph: &graph::Graph, id| BrepEngine::bounds(worker, graph::eval::brep_steps(graph, id)).ok();
+    let stock_box = bounds(graph, stock)?;
+    let mut tools: Vec<(graph::NodeId, ([f64; 3], [f64; 3]))> = Vec::new();
+    let mut effects = Vec::new();
+    for (tool, _) in solid.feature_copy_tools() {
+        check_cancelled(stop).ok()?;
+        let id = recipe::lower(graph, worker, &tool, stop, 0, &mut names::Origins::default()).ok()?;
+        let tool_box = bounds(graph, id)?;
+        let reaches = crate::combination::boxes_meet(stock_box, tool_box, MARGIN);
+        let effect = if !reaches && mode == crate::BoolMode::Difference { 0. } else {
+            let (op, inputs) = match mode {
+                crate::BoolMode::Union if !reaches => (None, [id, id]),
+                crate::BoolMode::Union => (Some(graph::BoolMode::Difference), [id, stock]),
+                _ => (Some(graph::BoolMode::Intersection), [stock, id]),
+            };
+            let mut piece = match op {
+                Some(mode) => recipe::node(graph, graph::BrepOp::Boolean { mode }, &inputs).ok()?,
+                None => id,
+            };
+            for &(earlier, earlier_box) in &tools {
+                if crate::combination::boxes_meet(earlier_box, tool_box, MARGIN) {
+                    piece = recipe::node(graph, graph::BrepOp::Boolean { mode: graph::BoolMode::Difference }, &[piece, earlier]).ok()?;
+                }
+            }
+            worker.volume_cancellable(graph::eval::brep_steps(graph, piece), stop).ok()?
+        };
+        effects.push(effect);
+        tools.push((id, tool_box));
+    }
+    Some(effects)
 }
 
 fn read_next_faces(
