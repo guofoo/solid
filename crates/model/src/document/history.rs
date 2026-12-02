@@ -17,7 +17,7 @@ impl HistoryBuild {
     /// Failed operations in tree document order, including a failed base of an omitted tool.
     pub fn failed_items<'a>(&'a self, doc: &'a Document) -> impl Iterator<Item = &'a super::Item> {
         doc.items().iter().filter(|i| {
-            self.rows
+            !i.suppressed && self.rows
                 .get(&i.id)
                 .is_some_and(|r| r.reason.is_some() && r.waiting_for.is_none())
         })
@@ -138,7 +138,7 @@ impl Document {
                 })
                 .flatten();
             let repeat = item.kind.whole_body() == Some(false);
-            let missing_seed = stock.filter(|i| repeat && result.omitted.contains(&i.id));
+            let missing_seed = stock.filter(|i| !item.suppressed && repeat && result.omitted.contains(&i.id));
             let build = |omitted: &HashSet<_>, engine: &mut dyn Engine| {
                 let recipe = self
                     .history_recipe(item.id, true, omitted)

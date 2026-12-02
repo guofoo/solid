@@ -356,3 +356,27 @@ fn a_lost_mirror_plane_leaves_only_the_body_the_mirror_kept() {
         }
     }
 }
+
+#[test]
+fn a_suppressed_repeat_of_a_failed_hole_is_never_an_export_omission() {
+    for mirror in [true, false] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let hole = doc.hole(stock, 2., None, missing_face()).unwrap();
+        let repeat = if mirror {
+            doc.mirror_with_mode(hole, solid_engine::Plane3::Yz, 10., true, false)
+        } else {
+            doc.pattern(hole, PatternKind::Linear { axis: Axis::X, count: 2, spacing: 10. })
+        }.unwrap();
+        doc.set_suppressed(repeat, true);
+        let mut engine = MeshEngine::new();
+        let result = doc.build_history(repeat, &mut engine, &|| false).unwrap();
+        assert_eq!(result.failed_items(&doc).map(|i| i.id).collect::<Vec<_>>(), [hole]);
+        assert_eq!(result.omitted, [hole].into());
+        assert!(result.rows[&repeat].reason.is_none());
+        assert_eq!(result.rows[&repeat].mesh.as_ref().unwrap().volume, 24000.);
+        doc.set_suppressed(repeat, false);
+        let active = doc.build_history(repeat, &mut engine, &|| false).unwrap();
+        assert_eq!(active.failed_items(&doc).map(|i| i.id).collect::<Vec<_>>(), [hole, repeat]);
+    }
+}
