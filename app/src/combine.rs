@@ -205,9 +205,12 @@ impl State {
     pub(super) fn delete_whole_parts(&mut self) -> String {
         if self.selection.is_empty() { return "Select something to delete".into(); }
         let roots: Vec<_> = self.selection.iter().filter_map(|&id| root_of(&self.doc, id).map(|r| r.id)).collect();
-        let count = self.doc.remove(&roots).len();
+        let names: std::collections::HashMap<_,_> = roots.iter().filter_map(|id| self.doc.item(*id).map(|i| (*id,i.name.clone()))).collect();
+        let removed = self.doc.remove(&roots);
+        let labels = removed.iter().map(|id| names[id].as_str()).collect::<Vec<_>>().join(", ");
+        let count = removed.len();
         self.selection.clear();
-        format!("Deleted {count} part{}", if count == 1 { "" } else { "s" })
+        format!("Deleted {count} part{}: {labels}", if count == 1 { "" } else { "s" })
     }
 
     pub(super) fn duplicate_selection(&mut self) -> String {
@@ -712,7 +715,7 @@ mod tests {
         assert!(message.contains("Box 3 is used by Cut 1. Shift+Delete removes the whole part"));
         assert_eq!(s.selection, [a, b, c]);
         s.selection = vec![root, a];
-        assert_eq!(s.delete_whole_parts(), "Deleted 1 part");
+        assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Cut 1");
         assert!(s.selection.is_empty());
     }
 
@@ -890,7 +893,7 @@ fn deleting_combinations_keeps_placed_inputs_and_a_mixed_refusal_is_atomic() {
         assert!(s.doc.undo());
         assert_eq!(s.doc.items(), before);
         s.selection = vec![a,b];
-        assert_eq!(s.delete_whole_parts(), "Deleted 1 part");
+        assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Fillet 1");
         assert_eq!(s.doc.items().len(), 1);
     }
 }
@@ -963,7 +966,7 @@ fn whole_part_history_from_a_nested_row_gives_the_root_and_count_in_both_directi
     s.doc.rename(hole, "Housing");
     s.selection = vec![fillet];
     s.doc.remember_selection(&s.selection);
-    s.delete_whole_parts();
+    assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Housing");
     s.doc.remember_selection(&s.selection);
     let what = Some("deletion of the part Housing (3 items)");
     assert_eq!(s.doc.undo_description().as_deref(), what);
