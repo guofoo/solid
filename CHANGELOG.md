@@ -24,6 +24,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   original curve ID and its side-face name. A tie goes to the first piece along the stored
   curve direction. Corner angles and tangent contacts follow their surviving pieces. The
   status counts removed dimensions and relations. Each tool takes one named undo step.
+- New sketch relations and construction guides select the new file format. A document
+  using only older features keeps the format those features require.
 
 `demos/v0.25.sh` builds a five-vent plate, four mirrored bosses, a concentric groove and a
 trimmed keyhole. It undoes each document to empty, redoes it, saves and reopens it, then
