@@ -60,7 +60,10 @@ impl Line {
         let n = cross(self.along, other.along);
         let n2 = norm2(n);
         let delta = sub(other.at, self.at);
-        let t = if n2 > 0. {
+        // The axes of parallel circular edges can differ by roundoff after a
+        // placement or a circle fit. Dividing by that residual puts the guide
+        // many orders of magnitude beyond the part.
+        let t = if n2 > (64. * f64::EPSILON).powi(2) {
             dot(cross(delta, other.along), n) / n2
         } else {
             0.
@@ -317,8 +320,8 @@ impl MeasureShape {
         let trim = mesh.measure_trims.get(&face);
         shape.faceted = !mesh.exact
             || mesh.face_info.get(face as usize)?.normal.is_none()
-            || trim.is_some_and(|t| t.as_ref().is_none_or(trim::Region::curved));
-        shape.region = trim.and_then(Option::as_ref).and_then(|r| r.placed(place));
+            || trim.is_some_and(|t| t.region.as_ref().is_none_or(trim::Region::curved));
+        shape.region = trim.and_then(|t| t.region.as_ref()).and_then(|r| r.placed(place));
         Some(shape)
     }
     pub fn edge(mesh: &crate::Mesh, edge: u32, place: impl Fn(P3) -> P3) -> Option<Self> {
@@ -407,6 +410,24 @@ mod tests {
         let parallel = Line::axis([7., 2., 0.], [-1., 0., 0.]);
         let [p, q] = x.closest(parallel);
         assert_eq!(norm2(sub(p, q)), 4.);
+    }
+
+    #[test]
+    fn parallel_rim_axes_keep_the_guide_on_the_part_but_a_real_tilt_remains_skew() {
+        let first = Line::axis([47.5, 9., 0.], [0., 1., 0.]);
+        let z = -47.5 * 3_f64.sqrt() / 2.;
+        for sign in [1., -1.] {
+            let second = Line::axis([23.75, 12., z], [1e-16, sign, 2e-16]);
+            let [p, q] = first.closest(second);
+            assert!((norm2(sub(p, q)).sqrt() - 47.5).abs() < 1e-10, "{p:?} to {q:?}");
+            assert!((9.-p[1]).abs() < 1e-10 && (9.-q[1]).abs() < 1e-10);
+        }
+
+        // Genuinely skew axes have a unique normal even at a small angle.
+        let tilted = Line::axis([48.5, 9., 3.], [1e-10, 1., 0.]);
+        let [p, q] = first.closest(tilted);
+        assert!((norm2(sub(p, q)).sqrt() - 3.).abs() < 1e-9);
+        assert!((p[1] - (9. - 1e10)).abs() < 1e-4);
     }
 
     #[test]

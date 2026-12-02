@@ -2,6 +2,13 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- Measure could give the wrong spacing between holes on a pitch circle and
+  draw the guide out of sight. Picking two rims, cylindrical walls or
+  counterbore seats now measures between their axes, including on patterned
+  and mirrored holes. The guide joins the centres on a pair of parallel holes.
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces
