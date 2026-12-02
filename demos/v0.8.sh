@@ -320,7 +320,7 @@ measure() {
 
 # The volume the measure line gives, exact ("volume 6480 mm3") or from a mesh ("about 9413 mm3").
 any_volume() {
-    measure | sed -n 's/^.* \([0-9.]*\) mm3$/\1/p'
+    measure | sed -n 's/ (approximate: .*)$//;s/^.* \([0-9.]*\) mm3$/\1/p'
 }
 
 # Waits until the measure line reads a volume within $2 mm3 of $1 (it says "building" first).
