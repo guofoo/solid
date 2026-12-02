@@ -33,6 +33,15 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A Centre Rectangle snapped to the part keeps the centre or corner that was
   snapped on its support through later edits. Alt still places a point freely.
 
+- Click an End, hole Kind or screw Size, Plane, Axis or Direction to choose its
+  value from a list. Revolve lists the loose lines of its own sketch. The Section
+  Plane field uses the same list as Mirror. Existing typed field edits still work.
+- Right-click and choose **Select Other** to pick a face or edge behind the
+  first one. The list reads front to back. In Wireframe you can click a rear
+  edge directly. Where two edges overlap on screen, Select Other offers both.
+- A feature hides the sketches it uses. Select a sketch row or edit the sketch
+  to see its curves again. Unused sketches stay visible.
+
 ## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
 
 ### Opening and exchanging parts
@@ -96,16 +105,6 @@ with design intent.
 | A SolidWorks user needs no guide | 10 of 20 (the tester's mark) | Two of three parts lost design intent on a plain resize; typed end conditions |
 | The code can be kept | 15 of 20 (an estimate, not re-audited) | Four of the audit's five first repairs are in; the largest file is unsplit; deadlines where facts are needed |
 | The record is honest | 9 of 10 | |
-
-- Click an End, hole Kind or screw Size, Plane, Axis or Direction to choose its
-  value from a list. Revolve lists the loose lines of its own sketch. The Section
-  Plane field uses the same list as Mirror. Existing typed field edits still work.
-- Right-click and choose **Select Other** to pick a face or edge behind the
-  first one. The list reads front to back. In Wireframe you can click a rear
-  edge directly. Where two edges overlap on screen, Select Other offers both.
-- A feature hides the sketches it uses. Select a sketch row or edit the sketch
-  to see its curves again. Unused sketches stay visible.
-
 
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
