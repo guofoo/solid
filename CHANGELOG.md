@@ -4,6 +4,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## Fix release (number given at the merge)
 
+- Open and the export commands recognize native and STEP documents by their contents, including renamed files.
+
 - A broken mapped item or placement is named separately. Independent solids in the same STEP file still import.
 
 - STEP import names sheets, surfaces and other unsupported representation items.

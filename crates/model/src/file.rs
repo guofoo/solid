@@ -131,6 +131,11 @@ impl FileVersion {
         Ok(Some(Self::new(bytes, &meta)))
     }
 
+    /// Text and identity come from the same opened stream for content-directed Open.
+    pub fn text(&self) -> Result<&str, String> {
+        std::str::from_utf8(&self.bytes).map_err(|e| format!("Invalid UTF-8 file text: {e}"))
+    }
+
     pub fn has_document_signature(&self) -> bool {
         let bytes = self.bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(&self.bytes);
         bytes.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{')
