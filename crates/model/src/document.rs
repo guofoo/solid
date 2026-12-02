@@ -242,6 +242,7 @@ fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
 pub struct Document {
     // Only set on the isolated document used by wrap_body.
     insertion_body: Option<ItemId>,
+    pub(crate) part_numbers: HashMap<ItemId,u64>,
     pub(crate) items: Vec<Item>,
     next_id: ItemId,
     pub(crate) next_outline_id: OutlineId,
@@ -282,7 +283,7 @@ impl Document {
         let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
-            insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
+            part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
             selection: Vec::new(), awaiting_selection: false,
             open_notes: Vec::new(), revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
@@ -380,15 +381,14 @@ impl Document {
             visible: true,
             pick_names: vec![], part_name: None, plane_link: None, suppressed: false,
         };
-        let previous = self.names_by_stock();
-        let id = self.insert(item);
-        self.keep_part_names(previous);
-        Some(id)
+        Some(self.insert(item))
     }
 
     /// Read-only modeling inputs for a background build, independent of future edits.
     pub fn build_snapshot(&self) -> Self {
-        Self::with_items(self.items.clone(), self.next_id)
+        let mut doc = Self::with_items(self.items.clone(), self.next_id);
+        doc.part_numbers.clone_from(&self.part_numbers);
+        doc
     }
 
     /// The solid in the item's own frame, with any input placements included.
@@ -655,9 +655,11 @@ impl Document {
 
     fn insert(&mut self, item: Item) -> ItemId {
         let id = item.id;
+        let new_stock = item.is_body() && !item.input_ids().next().and_then(|id|self.item(*id)).is_some_and(Item::is_body);
         self.record();
         self.next_id = id.saturating_add(1);
         self.items.push(item);
+        if new_stock && self.insertion_body.is_none() { self.remember_part_numbers(); }
         self.changed();
         id
     }
@@ -748,6 +750,7 @@ impl Document {
                 }
             }
             self.items.extend(copies);
+            self.remember_part_numbers();
             self.changed();
         }
         new_roots
@@ -784,6 +787,7 @@ impl Document {
         let mut assigned = HashMap::new();
         for item in order.into_iter().rev() {
             let mut copy = item.clone();
+            if let Some(name)=&mut copy.part_name { name.push_str(" copy"); }
             for id in copy.input_ids_mut() {
                 *id = assigned[id];
             }

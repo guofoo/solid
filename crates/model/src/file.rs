@@ -168,7 +168,8 @@ impl Document {
             Kind::Hole { .. } => item.pick_names.len() == 3,
             _ => false,
         });
-        let version = if self.items().iter().any(|i| i.part_name.is_some()) { PART_NAME_SINCE }
+        let (part_names,part_numbers)=self.stored_headings();
+        let version = if !part_names.is_empty() || !part_numbers.is_empty() { PART_NAME_SINCE }
         else if part_references { sketch::PART_REFERENCES_SINCE }
         else if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind)) { EXTRUSION_END_SINCE }
             else if more { SKETCH_MORE_SINCE }
@@ -194,7 +195,10 @@ impl Document {
             out.push_str(if i == 0 { "\n    {\n" } else { ",\n    {\n" });
             let _ = writeln!(out, "      \"id\": {},", item.id);
             let _ = writeln!(out, "      \"name\": {},", quoted(&item.name));
-            if let Some(name) = &item.part_name {
+            if let Some(number) = part_numbers.get(&item.id) {
+                let _ = writeln!(out, "      \"part_number\": {},", number);
+            }
+            if let Some(name) = part_names.get(&item.id) {
                 let _ = writeln!(out, "      \"part_name\": {},", quoted(name));
             }
             if item.density != 1. {
@@ -482,10 +486,17 @@ fn read_document(root: &Value) -> Result<Document, String> {
     let entries = root.get("items").and_then(Value::as_arr).ok_or_else(|| damaged("its list of items is missing"))?;
     let mut items = Vec::with_capacity(entries.len());
     let mut indices = HashMap::new();
+    let mut part_numbers = HashMap::new();
     let mut sketch_ids = HashMap::new();
     let mut open_notes = Vec::new();
     for (index, entry) in entries.iter().enumerate() {
         let item = read_item(entry, version, &mut open_notes).map_err(|problem| damaged(&format!("item {} {problem}", index + 1)))?;
+        if version>=PART_NAME_SINCE {
+            if let Some(v)=entry.get("part_number") {
+                let number=v.as_u64().filter(|n|*n>0 && *n <= i64::MAX as u64).ok_or_else(||damaged("invalid part number"))?;
+                part_numbers.insert(item.id,number);
+            }
+        }
         if indices.insert(item.id, index).is_some() {
             return Err(damaged(&format!("two items have the id {}", item.id)));
         }
@@ -528,6 +539,8 @@ fn read_document(root: &Value) -> Result<Document, String> {
     }
     names::restore_cap_outlines(&mut items, &indices, &mut open_notes);
     let mut doc = Document::with_items(items, next_id);
+    doc.part_numbers=part_numbers;
+    doc.remember_part_numbers();
     for item in doc.items() {
         if let Some(a)=doc.sketch_attachment(item.id) {
             doc.check_sketch_support(item.id,a.target).map_err(|why| damaged(&why))?;
