@@ -525,3 +525,30 @@ fn a_section_cap_point_survives_only_while_its_section_still_contains_material()
     assert!(s.accept_body(id, MeshEngine::new().build(&hollow)).unwrap().contains("Measurement cleared"));
     assert!(s.measurement.first_mark().is_none());
 }
+
+#[test]
+fn a_point_and_its_face_on_rolled_back_stock_use_the_position_of_the_body_shown() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let s = &mut app.s;
+    let stock = s.doc.add(solid_model::ShapeKind::Box);
+    let round = s.doc.fillet(stock, 1., vec![]).unwrap();
+    s.doc.set_position(round, [40., 30., 0.]);
+    s.doc.set_rotation(round, [0., 0., 90.]);
+    s.selection = vec![round];
+    s.roll_back();
+    let mesh = MeshEngine::new().build(&s.doc.solid_of(stock).unwrap()).unwrap();
+    let face = mesh.face_info.iter().position(|f| f.normal == Some([0., 1., 0.])).unwrap();
+    s.accept_body(stock, Ok(mesh));
+    let end = s.measurement_point(Hit {
+        body: stock, part: Some(Part::Face(face as u32)), point: [0., 10., 0.],
+    }).unwrap();
+    assert!(length(sub(end.point, [30., 30., 0.])) < 1e-8, "{:?}", end.point);
+    let plane = end.face.unwrap();
+    assert!(length(sub(plane.normal, [-1., 0., 0.])) < 1e-8);
+    assert!(plane.distance_from([30., 30., 0.]) < 1e-8);
+    s.toggle_section();
+    app.choose_section_face(&mut cx, Some((stock, Part::Face(face as u32))));
+    let cut = app.s.view_section().unwrap();
+    assert!(length(sub(cut.normal, plane.normal)) < 1e-8);
+    assert!(plane.distance_from(cut.point) < 1e-8);
+}

@@ -398,7 +398,7 @@ impl State {
                     let view = Arc::new(view_mesh(&mesh));
                     let measure = self.bodies.get(&id).and_then(|old| {
                         let item = self.doc.item(id)?;
-                        let matrix = solid_engine::placement_matrix(item.position, item.rotation);
+                        let matrix = self.scene_matrix(item);
                         Some(super::measurement::ReboundMeasure::new(self.measurement.anchors(id), &old.mesh, &mesh, &view, &matrix))
                     });
                     return self.install_body(id, mesh, view, rebound, measure);

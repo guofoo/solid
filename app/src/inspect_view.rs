@@ -70,7 +70,7 @@ impl State {
     fn section_on_face(&mut self, body: ItemId, part: Part) -> Result<(), &'static str> {
         let Part::Face(index) = part else { return Err(PICK_SECTION_FACE) };
         let (item, mesh) = self.pickable_body(body)?;
-        let matrix = solid_engine::placement_matrix(item.position, item.rotation);
+        let matrix = self.scene_matrix(item);
         let face = mesh.face_info.get(index as usize)
             .and_then(|face| measurement::PlaneAt::from_face(&matrix, face))
             .ok_or("Section needs a flat face")?;

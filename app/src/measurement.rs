@@ -259,7 +259,7 @@ impl State {
 
     fn measurement_point(&self, hit: Hit) -> Result<Endpoint, &'static str> {
         let (item, mesh) = self.pickable_body(hit.body)?;
-        let matrix = solid_engine::placement_matrix(item.position, item.rotation);
+        let matrix = self.scene_matrix(item);
         let mut point = Endpoint {
             anchor: Anchor { hit, section: self.view_section().filter(|_| hit.part.is_none()) },
             revision: self.doc.revision(),
