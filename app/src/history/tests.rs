@@ -45,7 +45,7 @@ fn rolling_back_or_forward_changes_only_the_view_and_keeps_other_parts_visible()
         state
             .tree_rows()
             .iter()
-            .find(|r| r.id == top)
+            .find(|r| !r.heading && r.id == top)
             .unwrap()
             .rolled_back
     );
@@ -612,4 +612,19 @@ fn refreshing_support_frames_keeps_the_lost_sketch_failed_and_its_extrusion_wait
     let rows = s.tree_rows();
     assert_eq!(rows.iter().find(|r| r.id == sketch).unwrap().name, "Sketch 1 (failed)");
     assert_eq!(rows.iter().find(|r| r.id == tool).unwrap().name, "Extrude 1 (waiting)");
+}
+
+#[test]
+fn the_part_heading_precedes_its_flat_history_and_the_bar_precedes_the_anchor() {
+    let mut s = State::default();
+    let base = s.doc.add(ShapeKind::Box);
+    let tool = s.doc.add(ShapeKind::Cylinder);
+    let cut = s.doc.combine(CombineMode::Cut, &[base, tool]).unwrap();
+    let bore = hole(&mut s, cut);
+    s.selection = vec![bore];
+    s.roll_back();
+    let rows=s.tree_rows();
+    assert_eq!(rows.iter().filter(|r| r.bar).map(|r| r.id).collect::<Vec<_>>(), [bore]);
+    assert_eq!(rows.iter().map(|r|(r.name.as_str(),r.depth)).collect::<Vec<_>>(),
+        [("Part 1",0),("Box 1",1),("Cut 1",1),("Cylinder 1",2),("Hole 1 (rolled back)",1)]);
 }

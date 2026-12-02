@@ -72,6 +72,7 @@ impl State {
 
     pub(super) fn pick_part(&mut self, hit: Option<PickedPart>, additive: bool) -> String {
         self.pick_intent += 1;
+        self.heading = None;
         let Some(hit) = hit else {
             self.picks.clear();
             if !additive {
@@ -128,7 +129,7 @@ impl State {
             && !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }))
     }
 
-    fn picked_delete_row(&self, hit: &PickedPart) -> Option<ItemId> {
+    pub(super) fn picked_delete_row(&self, hit: &PickedPart) -> Option<ItemId> {
         if self.plain_delete_body(hit.body) { return Some(hit.body); }
         let built = self.bodies.get(&hit.body)?;
         if !built.current || !built.mesh.exact { return None; }
@@ -711,4 +712,24 @@ mod delete_picks {
         assert_eq!(s.doc.inputs_of(hole)[0].id, stock);
     }
 
+}
+
+impl State {
+    /// Tree highlighting is visual only. It must never supply edges to Fillet or faces to Hole.
+    pub(super) fn highlighted_parts(&self) -> Vec<(ItemId, Part)> {
+        let mut parts: Vec<_> = self.picks.iter().map(|p|(p.body,p.part)).collect();
+        let Some(row) = self.lit_feature.filter(|r|self.selection==[*r]) else { return parts };
+        let Some(root) = combine::root_of(&self.doc,row) else { return parts };
+        let body = self.rollback_body().filter(|&id| combine::root_of(&self.doc,id).is_some_and(|r|r.id==root.id)).unwrap_or(root.id);
+        if let Some(built) = self.bodies.get(&body).filter(|b| b.current && b.mesh.exact) {
+            let mut owners = std::collections::HashMap::new();
+            for (i,name) in built.mesh.face_names.iter().enumerate() {
+                if name.as_ref().is_some_and(|n|n.faces.iter().any(|f|f.item==row ||
+                    *owners.entry(f.item).or_insert_with(||self.delete_surface_row(body,f.item))==Some(row))) {
+                    parts.push((body,Part::Face(i as u32)));
+                }
+            }
+        }
+        parts
+    }
 }

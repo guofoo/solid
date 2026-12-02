@@ -99,6 +99,7 @@ impl State {
 
 impl App {
     pub(super) fn queue_missing_hole_fields(&mut self, cx: &Cx) {
+        if self.s.heading.is_some() { self.pending_hole_fields = None; self.s.shown_hole_face = None; return; }
         if self.pending_hole_fields.as_ref().is_some_and(|p| p.current(&self.s)) { return; }
         self.pending_hole_fields = None;
         self.s.shown_hole_face = None;

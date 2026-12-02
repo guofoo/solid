@@ -275,6 +275,8 @@ pub enum Tool {
 pub enum ViewportAction {
     #[default]
     None,
+    Inspect(PartHit),
+    Context { at: Vec2d, body: Option<u64>, hit: Option<PartHit> },
     /// A click: the body under the pointer, or none. `additive` with Shift held.
     Pick { id: Option<u64>, additive: bool },
     /// The part under the press. Point and normal are in mesh coordinates.
@@ -419,6 +421,7 @@ struct State {
     point_dragging: bool,
     free_placement: bool,
     label_picking: bool,
+    double_press: bool,
     shown: Vec<Shown>,
     selection: Vec<u64>,
     marked: Vec<u64>,
@@ -1128,7 +1131,15 @@ impl State {
             }
             Drag::Pressed { body, handle, shift, pan, .. } => {
                 // A click. On a handle it does nothing; elsewhere it picks.
-                if !pan && matches!(handle, None | Some(Handle::Section)) && is_over {
+                if pan && is_over && matches!(drag, Drag::Pressed { primary: false, .. }) {
+                    emit(ViewportAction::Context { at: abs, body, hit: self.pressed_part.take() });
+                } else if !pan && matches!(handle, None | Some(Handle::Section)) && is_over {
+                    if self.double_press && !shift {
+                        if let Some(hit) = self.pressed_part.take() {
+                            emit(ViewportAction::Inspect(hit));
+                            return;
+                        }
+                    }
                     emit(ViewportAction::Pick { id: body, additive: shift });
                     if let Some(h) = self.pressed_part.take().filter(|_| self.parts_active()) {
                         emit(ViewportAction::PickPart {
@@ -1547,6 +1558,29 @@ impl SolidViewport {
 }
 
 impl Widget for SolidViewport {
+    fn semantics_parts(&self, _: &Cx, out: &mut Vec<(u64, Option<u64>, a11y_tree::Node)>) {
+        if self.state.sketch.is_some() || !self.state.label_picking { return; }
+        for &(id,plate) in &self.state.label_plates {
+            if let Some(label)=self.state.labels.iter().find(|l|l.id==id && matches!(l.look,LabelLook::Dimension|LabelLook::Picked)) {
+                out.push((id,None,a11y_tree::Node {
+                    role:a11y_tree::Role::Button, name:label.text.clone(),
+                    bounds:makepad_widgets::makepad_platform::a11y::semantic_rect(plate),
+                    actions:a11y_tree::Actions::PRESS, ..Default::default()
+                }));
+            }
+        }
+    }
+
+    fn handle_action(&mut self,cx:&mut Cx,request:&a11y_tree::ActionRequest,_:&mut Scope)->a11y_tree::ActionResult {
+        if request.action==a11y_tree::Actions::PRESS && self.state.label_picking && self.state.sketch.is_none() {
+            if let Some(id)=cx.a11y.action_part_key(request.node).filter(|id|self.state.label_plates.iter().any(|(key,_)|key==id)) {
+                cx.widget_action(self.uid,ViewportAction::LabelClick {id,additive:false,plane_hit:None});
+                return a11y_tree::ActionResult::Handled;
+            }
+        }
+        a11y_tree::ActionResult::Unhandled
+    }
+
     /// One node for the whole view, so that scripts and assistive tools find its rectangle.
     fn semantics(&self, _cx: &Cx, node: &mut a11y_tree::Node) {
         node.role = a11y_tree::Role::Canvas;
@@ -1645,6 +1679,7 @@ impl Widget for SolidViewport {
                 let primary = button.is_none_or(|b| b.is_primary());
                 // The middle button orbits like the primary one; any other button pans.
                 let pan = !primary && !button.is_some_and(|b| b.is_middle());
+                self.state.double_press = primary && fe.tap_count == 2;
                 self.state.pointer_down(fe.abs, primary, fe.modifiers.shift, pan);
                 if matches!(self.state.drag, Drag::Pressed { handle: Some(Handle::Section), .. }) {
                     cx.widget_action(uid, ViewportAction::SectionDragBegin);

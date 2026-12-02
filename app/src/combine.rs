@@ -173,39 +173,59 @@ impl State {
     pub(super) fn tree_rows(&self) -> Vec<ObjectRow> {
         let rolled = self.rolled_rows();
         let mut rows = Vec::with_capacity(self.doc.items().len());
-        let mut pending: Vec<_> = self.doc.roots().into_iter().rev().map(|root| (root, 0)).collect();
-        while let Some((item, depth)) = pending.pop() {
-            rows.push(ObjectRow {
-                id: item.id,
-                rolled_back: rolled.contains(&item.id),
-                name: if rolled.contains(&item.id) { format!("{} (rolled back)", item.name) }
-                else if item.suppressed {
-                    format!("{} (suppressed)", item.name)
-                } else if self.failures.contains_key(&item.id) {
-                    if self.checking_input_history(item.id) { format!("{} (checking)",item.name) }
-                    else if self.failed_input(item.id).is_some() { format!("{} (waiting)",item.name) }
-                    else { format!("{} (failed)", item.name) }
-                } else {
-                    item.name.clone()
-                },
-                depth,
-                color: item.color,
-                visible: item.visible,
-                visibility_box: depth == 0 && (item.is_body() || item.reference_plane().is_some()),
-                selected: self.selection.contains(&item.id),
-            });
-            pending.extend(
-                self.doc
-                    .inputs_of(item.id)
-                    .into_iter()
-                    .rev()
-                    .map(|input| (input, depth + 1)),
-            );
+        let names = self.doc.part_names();
+        let mut selected: std::collections::HashSet<_> = self.selection.iter().copied().collect();
+        let picked: Vec<_> = self.picks.iter().filter_map(|p| Some((p.body,self.picked_delete_row(p)?))).collect();
+        for &(body,_) in &picked { selected.remove(&body); }
+        selected.extend(picked.into_iter().map(|(_,owner)|owner));
+        // Expand the stock first at the same depth. Sketches and tools follow their owner.
+        for root in self.doc.roots() {
+            let depth = if let Some(name) = names.get(&root.id) {
+                rows.push(ObjectRow {
+                    id: root.id, name: name.clone(), depth: 0, heading: true, bar: false,
+                    color: root.color, visible: root.visible, visibility_box: true, rolled_back: false,
+                    selected: self.heading == Some(root.id) && self.selection.contains(&root.id),
+                });
+                1
+            } else { 0 };
+            let mut pending = vec![(root, depth, false)];
+            while let Some((item, depth, emit)) = pending.pop() {
+                if !emit {
+                    let mut inputs = self.doc.inputs_of(item.id).into_iter().peekable();
+                    let stock = inputs.next_if(|i| i.is_body());
+                    pending.extend(inputs.rev().map(|i| (i, depth + 1, false)));
+                    pending.push((item, depth, true));
+                    if let Some(stock) = stock { pending.push((stock, depth, false)); }
+                    continue;
+                }
+                rows.push(ObjectRow {
+                    id: item.id,
+                    heading: false,
+                    bar: self.rollback == Some(item.id),
+                    rolled_back: rolled.contains(&item.id),
+                    name: if rolled.contains(&item.id) { format!("{} (rolled back)", item.name) }
+                    else if item.suppressed {
+                        format!("{} (suppressed)", item.name)
+                    } else if self.failures.contains_key(&item.id) {
+                        if self.checking_input_history(item.id) { format!("{} (checking)",item.name) }
+                        else if self.failed_input(item.id).is_some() { format!("{} (waiting)",item.name) }
+                        else { format!("{} (failed)", item.name) }
+                    } else {
+                        item.name.clone()
+                    },
+                    depth,
+                    color: item.color,
+                    visible: item.visible,
+                    visibility_box: depth == 0 && (item.is_body() || item.reference_plane().is_some()),
+                    selected: self.heading != Some(item.id) && selected.contains(&item.id),
+                });
+            }
         }
         rows
     }
 
     pub(super) fn delete_selection(&mut self) -> String {
+        if self.heading.is_some_and(|id| self.selection == [id]) { return self.delete_whole_parts(); }
         if self.selection.is_empty() {
             return "Select something to delete".into();
         }
@@ -229,7 +249,8 @@ impl State {
     pub(super) fn delete_whole_parts(&mut self) -> String {
         if self.selection.is_empty() { return "Select something to delete".into(); }
         let roots: Vec<_> = self.selection.iter().filter_map(|&id| root_of(&self.doc, id).map(|r| r.id)).collect();
-        let names: std::collections::HashMap<_,_> = roots.iter().filter_map(|id| self.doc.item(*id).map(|i| (*id,i.name.clone()))).collect();
+        let mut names = self.doc.part_names();
+        for &id in &roots { names.entry(id).or_insert_with(|| self.doc.item(id).unwrap().name.clone()); }
         let removed = self.doc.remove(&roots);
         let labels = removed.iter().map(|id| names[id].as_str()).collect::<Vec<_>>().join(", ");
         let count = removed.len();
@@ -255,8 +276,11 @@ impl State {
 
     pub(super) fn position_heading(&self, id: ItemId) -> String {
         let Some(item) = self.doc.item(id) else { return "Position (mm)".into() };
+        let root = root_of(&self.doc, id).unwrap_or(item);
+        let part = root.is_body().then(|| self.doc.part_name(root.id)).flatten();
+        if self.heading == Some(id) { return format!("{} position (mm)", part.as_deref().unwrap_or(&item.name)); }
         match self.doc.parent_of(id).and_then(|parent| self.doc.item(parent)) {
-            Some(parent) => format!("{} position in {} (mm)", item.name, parent.name),
+            Some(parent) => format!("{} position in {} (mm)", item.name, part.as_deref().unwrap_or(&parent.name)),
             None => format!("{} position (mm)", item.name),
         }
     }
@@ -764,9 +788,9 @@ mod tests {
         let rows = s.tree_rows();
         assert_eq!(
             rows.iter().map(|r| (r.id, r.depth)).collect::<Vec<_>>(),
-            [(d, 0), (abc, 0), (ab, 1), (b, 2), (a, 2), (c, 1)]
+            [(d, 0), (d, 1), (abc, 0), (b, 1), (ab, 1), (a, 2), (abc, 1), (c, 2)]
         );
-        assert!(rows[4].selected);
+        assert!(rows[5].selected);
     }
 
     #[test]
@@ -803,7 +827,7 @@ mod tests {
         assert!(message.contains("Box 3 is used by Cut 1. Shift+Delete removes the whole part"));
         assert_eq!(s.selection, [a, b, c]);
         s.selection = vec![root, a];
-        assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Cut 1");
+        assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Part 1");
         assert!(s.selection.is_empty());
     }
 
@@ -841,7 +865,7 @@ mod tests {
         assert_eq!(measure(&s), "building");
         assert_eq!(s.size_heading(s.doc.item(root).unwrap()), "Intersect of 2 bodies");
         assert_eq!(s.position_heading(root), "Intersect 1 position (mm)");
-        assert_eq!(s.position_heading(b), "Box 2 position in Intersect 1 (mm)");
+        assert_eq!(s.position_heading(b), "Box 2 position in Part 1 (mm)");
         assert_eq!(build(&mut s, &mut engine), None);
         assert_eq!(measure(&s), "40 x 20 x 30 mm, volume 24000 mm3");
         s.doc.set_position(b, [90.0, 10.0, 0.0]);
@@ -856,10 +880,10 @@ mod tests {
         );
         assert!(!s.bodies.contains_key(&root));
         assert_eq!(measure(&s), reason);
-        assert_eq!(s.tree_rows()[0].name, "Intersect 1 (failed)");
+        assert_eq!(s.tree_rows().into_iter().find(|r| !r.heading && r.id == root).unwrap().name, "Intersect 1 (failed)");
         assert!(s.doc.undo());
         assert_eq!(build(&mut s, &mut engine), None);
-        assert_eq!(s.tree_rows()[0].name, "Intersect 1");
+        assert_eq!(s.tree_rows().into_iter().find(|r| !r.heading && r.id == root).unwrap().name, "Intersect 1");
         assert_eq!(measure(&s), "40 x 20 x 30 mm, volume 24000 mm3");
     }
 
@@ -981,7 +1005,7 @@ fn deleting_combinations_keeps_placed_inputs_and_a_mixed_refusal_is_atomic() {
         assert!(s.doc.undo());
         assert_eq!(s.doc.items(), before);
         s.selection = vec![a,b];
-        assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Fillet 1");
+        assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Part 1");
         assert_eq!(s.doc.items().len(), 1);
     }
 }
@@ -1054,7 +1078,7 @@ fn whole_part_history_from_a_nested_row_gives_the_root_and_count_in_both_directi
     s.doc.rename(hole, "Housing");
     s.selection = vec![fillet];
     s.doc.remember_selection(&s.selection);
-    assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Housing");
+    assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Part 1");
     s.doc.remember_selection(&s.selection);
     let what = Some("deletion of the part Housing (3 items)");
     assert_eq!(s.doc.undo_description().as_deref(), what);

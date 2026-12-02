@@ -79,6 +79,7 @@ impl App {
         cx.widget_tree_mark_dirty(view.widget_uid());
     }
     pub(super) fn pick_label(&mut self, cx: &mut Cx, id: u64, additive: bool, plane_hit: Option<([f64; 2], f64)>) {
+        if self.pick_driving_dimension(cx, id) { return; }
         let Ok(k) = u32::try_from(id) else { return };
         let message = match self.s.pick_sketch_label(k, plane_hit, additive) {
             Ok(message) => message,
@@ -238,7 +239,7 @@ impl App {
         }
         let picking = self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Pick);
         viewport.set_free_placement(cx, self.s.editor.is_some());
-        viewport.set_label_picking(picking);
+        viewport.set_label_picking(picking || self.inspector.is_some());
         viewport.set_point_dragging(cx, picking);
         self.update_snap_points(cx);
     }
