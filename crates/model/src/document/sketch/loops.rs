@@ -338,6 +338,9 @@ impl Sketch {
         let index = self.outlines.iter().position(|(k, _)| *k == id).ok_or("Missing outline.")?;
         let curves = self.outlines[index].1.clone();
         if seed.matches(self, id, &curves) {
+            if let (Some(p), Outline::Rect { center, .. }) = (self.rectangle_center_point(&curves), o) {
+                self.seed_point(p, *center);
+            }
             seed.retype(self, id, &curves);
         } else {
             self.outlines.remove(index);
@@ -403,11 +406,11 @@ pub(super) fn uses_removed(c: Constraint, points: &HashSet<PointId>, curves: &Ha
     use Constraint::*;
     match c {
         Fix(p) => points.contains(&p),
-        Coincident(a, b) | Distance(a, b, _) => points.contains(&a) || points.contains(&b),
-        FilletCorner(p, c, end) => points.contains(&p) || points.contains(&end) || curves.contains(&c),
-        PointOn(p, c) | DistanceToLine(p, c, _) => points.contains(&p) || curves.contains(&c),
-        Horizontal(c) | Vertical(c) | Length(c, _) | Radius(c, _) => curves.contains(&c),
-        Parallel(a, b) | Perpendicular(a, b) | Tangent(a, b) | Equal(a, b) | Angle(a, b, _) => {
+        TranslationX(a,b,_) | TranslationY(a,b,_) | Coincident(a, b) | Distance(a, b, _) => points.contains(&a) || points.contains(&b),
+        Symmetric(p,end,c) | FilletCorner(p, c, end) => points.contains(&p) || points.contains(&end) || curves.contains(&c),
+        ArcContact(p,c) | Midpoint(p,c) | PointOn(p, c) | DistanceToLine(p, c, _) => points.contains(&p) || curves.contains(&c),
+        Horizontal(c) | Vertical(c) | Length(c, _) | Diameter(c,_) | Radius(c, _) => curves.contains(&c),
+        OffsetRadius(a,b,_) | Parallel(a, b) | Perpendicular(a, b) | Tangent(a, b) | Equal(a, b) | Angle(a, b, _) => {
             curves.contains(&a) || curves.contains(&b)
         }
     }

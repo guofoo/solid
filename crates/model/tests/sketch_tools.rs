@@ -489,7 +489,7 @@ fn editing_each_fillet_from_twelve_to_eight_keeps_the_plate_sides_and_extruded_v
         let arc = d.sketch_fillet(s, corner, 12.).unwrap();
         check_plate_sides(&d, s);
         let dim = radius_dimension(&d, s, arc);
-        let state = d.sketch_state(s).unwrap();
+        let state = d.sketch_state(s).unwrap().clone();
         d.sketch_set_dimension(s, dim, 8.).unwrap();
         check_plate_sides(&d, s);
         let after = d.sketch_state(s).unwrap();

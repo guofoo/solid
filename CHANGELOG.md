@@ -12,7 +12,7 @@ One entry per version: what a user can now do, and what is known not to work yet
   `solid --export-step out.step part.step` convert it without a window. Units and rigid
   placements are applied during import. A failed solid is listed with the reason and
   the others still open. If all fail, the current document stays in place.
-- A document containing imported geometry uses file version 21. Opening a native file
+- A document containing imported geometry uses file version 22. Opening a native file
   with unfamiliar fields now reports how many, shows up to three names and explains
   that Save will drop them. Archived pattern previews stay quiet.
 
@@ -30,6 +30,45 @@ inch units, partial imports and refusal of a broken file.
   originating system. Colour, annotations and design history are outside this exchange.
 - A spline trim that crosses its parameter seam, and some unbounded generating curves
   of revolved surfaces, can be refused. The message identifies the solid and boundary.
+
+## v0.25 “Sketch more” (2026-12-02)
+
+- **Circle** takes a diameter in the toolbar. Pick a circle and press **Dimension** for a
+  driving Ø dimension with arrows on both sides. Arcs and saved circle radius dimensions
+  keep their R labels and values.
+- **Centre Rectangle** starts at the centre. Click a corner or enter width and height in
+  **Size**, for example `100 x 70`. Editing a side length keeps the centre at the midpoint
+  of the construction diagonal. **Midpoint** also works on a Shift-picked point and line.
+- In **Pick**, Shift-click drawing curves and a centreline, then press **Sketch Mirror**.
+  For a row, pick the curves, press **Sketch Row**, type `5, 12mm, Y` in **Size** and press
+  Return. Use X, Y, or Line with the direction line picked last. **Sketch Ring** takes the
+  picked curves, a centre point and a count. Counts include the seed. Moving or resizing
+  the seed updates its copies.
+- **Offset** takes a picked circle or a connected chain of lines and arcs. Shift-pick the
+  sides of a chain, press **Offset**, type the distance and press Return. A positive value
+  offsets a loop outwards or an open path to its left, walking from its first free endpoint
+  in point-ID order. A negative value selects the other side.
+- **Trim** removes the clicked piece between crossings or between a crossing and an endpoint.
+  Lines, circles and arcs split at shared points. The longest surviving piece keeps the
+  original curve ID and its side-face name. A tie goes to the first piece along the stored
+  curve direction. Corner angles and tangent contacts follow their surviving pieces. The
+  status counts removed dimensions and relations. Each tool takes one named undo step.
+- New sketch relations and construction guides select the new file format. A document
+  using only older features keeps the format those features require.
+
+`demos/v0.25.sh` builds a five-vent plate, four mirrored bosses, a concentric groove and a
+trimmed keyhole. It undoes each document to empty, redoes it, saves and reopens it, then
+checks the exact volume.
+
+**Known problems**
+
+- Sketch patterns keep the count entered at creation. There is no single spacing field for
+  an existing row. Copies remain tied by sketch relations and dimensions.
+- Trim needs distinct crossings. Tangencies and overlapping edges supply no cut. Offset
+  uses the intersections of adjacent sides and can refuse tight corners or a collapsing arc.
+- Drawing, dimensions and properties share one inspection of each solved sketch. The solve
+  and the first inspection still run on the UI thread. A heavily constrained sketch can
+  still stall the window.
 
 ## v0.16: History (2026-12-02)
 
