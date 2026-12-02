@@ -2,6 +2,35 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.14.5: Delete acts on what was clicked (2026-12-01)
+
+The tester who found that Delete removed the whole part rechecked v0.14.4: all eight of their
+findings were gone or had become repairable, and one new thing followed from the change to
+Delete. 990 tests; all fourteen demo scripts pass on a release build.
+
+- **Delete after a click on the part acts on the feature that made the face or edge you
+  clicked.** Click the boss, press Delete: the boss goes and the plate stays. Click the
+  plate's own face: refused, with what is built on it and how to remove the whole part. In
+  v0.14.4 either click removed the last feature in the tree. When what was clicked cannot be
+  told (a body built from triangles, a face with no name, picks with different owners),
+  Delete says to select the feature in the tree.
+- **A face that is whole is no longer reported as split** when a fillet or chamfer on its
+  border, below the feature, is deleted, suppressed or added.
+- **A repair says what it did**: "Updated Hole 3", and when the new pick is on another face,
+  "It moved from the top of Extrude 1 to the side of Extrude 1 along Line 1".
+- A refused Delete names what to remove first ("Remove Mirror 1 first"). Undo of a whole
+  part's deletion names the part and counts its items. A failure with features waiting on it
+  is summed up in the status ("Hole 1 failed. 7 features wait for it"); each row and the
+  selected item still give the detail.
+- Empty fields are empty (a failed Hole's `X` and `Y` showed "Your text here"). The last
+  picture stays on screen while the body a failed feature works on is being prepared.
+
+**Known problems**
+
+- This build was checked by its engineers, the demo scripts and the tests. The last look by
+  someone who did not write the code was at v0.14.4.
+- The known problems listed under v0.14.4 still apply.
+
 ## v0.14.4: Delete removes the feature, and repairs that work (2026-12-01)
 
 A third by-hand session, on v0.14.3, said: fillets and chamfers stay on their edges as

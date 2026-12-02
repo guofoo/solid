@@ -5,7 +5,7 @@ Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old pl
 
 **Status (2026-12-01): v0.1 to v0.14 are done and tagged. v0.6 "Exact" landed after v0.13, on
 the kernel the owner approved, with fix releases v0.6.1 to v0.6.3; v0.14 "Names" followed, with
-fix releases v0.14.1 to v0.14.4. Three independent reviews and three by-hand sessions were
+fix releases v0.14.1 to v0.14.5. Three independent reviews and three by-hand sessions were
 answered on the way. What comes next should follow what the owner and stakeholders say after
 using it.**
 
