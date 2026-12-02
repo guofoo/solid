@@ -239,7 +239,7 @@ fn overlapping_rims_of_a_neighbouring_boss_pick_its_visible_top_in_either_enumer
             edges: Arc::new(rims.clone()),
             ..Default::default()
         };
-        assert!(support.at([8., 0.], 0.01).unwrap()[0]
+        assert!(support.at([8., 0.], 0.01, true).unwrap()[0]
             .name
             .faces
             .contains(&face.faces[0]));
@@ -278,4 +278,38 @@ fn a_drawn_circle_over_its_support_rim_can_be_picked_for_a_driving_diameter() {
     assert_eq!(projected, Some(Pick::Curve(drawn)));
     assert_eq!(state.editor.as_ref().unwrap().picked, [Pick::Curve(drawn)]);
     assert!(state.constrain_picked(dimensions::Command::Dimension).contains("Dimension added"));
+}
+
+#[test]
+fn command_first_dimension_takes_the_origin_over_a_support_face_and_then_a_named_edge() {
+    use solid_model::SketchDatum;
+
+    let mut s = State::default();
+    let stock = s.doc.add(solid_model::ShapeKind::Box);
+    s.doc.set_shape(stock, solid_model::Shape::Box { width: 80., height: 10., depth: 60. });
+    let input = MeshEngine::new().build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let face = input.face_at([0., 5., 0.], [0., 1., 0.]).unwrap() as usize;
+    let (name, grid, plane) = input.sketch_support(face).unwrap();
+    let frame = input.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let support = Support::on_face(&input, &name, frame).unwrap();
+    assert_eq!(support.at([0., 0.], 0.05, true).unwrap().len(), 4);
+    let edge = support.at([40., 10.], 0.05, false).unwrap();
+    assert_eq!(edge.len(), 1);
+
+    let sketch = s.doc.add_sketch(plane);
+    s.doc.attach_sketch(sketch, stock, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+    s.part_sketches.insert(sketch, support);
+    s.enter_editor(sketch, SketchTool::Dimension, Vec::new());
+
+    let datum = Pick::Datum(SketchDatum::Origin);
+    let before = s.doc.revision();
+    let hint = s.dimension_click(None, Some(([0., 0.], 0.05)), Some(datum), false);
+    assert!(hint.starts_with("Dimension: click another point"), "{hint}");
+    assert_eq!(s.doc.revision(), before);
+    let status = s.dimension_click(None, Some(([40., 10.], 0.05)), None, false);
+    assert!(status.starts_with("Added Distance Origin") && status.ends_with("= 40 mm"), "{status}");
+    let sk = features::sketch(&s.doc, sketch).unwrap();
+    assert!(sk.outlines.is_empty());
+    assert!(s.doc.undo());
+    assert!(features::sketch(&s.doc, sketch).unwrap().points.is_empty());
 }

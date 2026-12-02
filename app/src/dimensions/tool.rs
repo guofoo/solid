@@ -84,7 +84,7 @@ impl State {
         let previous = e.source_picks.len();
         // The support edge gets the pick where it coincides with an axis.
         let support = if pick.is_none() {
-            plane.and_then(|(at, reach)| self.pick_source_at(at, reach, true))
+            plane.and_then(|(at, reach)| self.pick_source_at(at, reach, true, false))
         } else {
             None
         };

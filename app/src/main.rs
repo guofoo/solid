@@ -2925,11 +2925,12 @@ impl MatchEvent for App {
                         self.s.pick_label_with(label as u32, additive, hit).unwrap_or_else(str::to_owned)
                     } else {
                         let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| hit(&g));
-                        pick.is_none().then(||viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.pick_source_at(p,r,additive))).flatten().unwrap_or_else(|| {
-                            let pick = pick.or_else(|| self.s.editor.as_ref().and_then(|_|
-                                dimensions::hit_datum(at, 8., |p| viewport.project_sketch_point(p))));
-                            self.s.select_sketch(pick, additive)
-                        })
+                        let datum = self.s.editor.as_ref().and_then(|_| {
+                            dimensions::hit_datum(at, 8., |p| viewport.project_sketch_point(p))
+                        });
+                        pick.is_none().then(|| viewport.sketch_plane_hit(at).and_then(|(p, r)| {
+                            self.s.pick_source_at(p, r, additive, datum.is_none())
+                        })).flatten().unwrap_or_else(|| self.s.select_sketch(pick.or(datum), additive))
                     };
                     self.status(cx, &message);
                     self.document_changed(cx);
@@ -2952,13 +2953,14 @@ impl MatchEvent for App {
                             _ => None,
                         };
                         let point = if e.drawing.tool == SketchTool::Trim { viewport.unsnapped_sketch_pointer().unwrap_or(point) } else { point };
-                        if e.drawing.tool != SketchTool::Trim && !free && existing.is_none() && self.s.doc.sketch_attachment(e.id).is_some()
+                        let at_origin = matches!(snap, solid_viewport::Snap::Point(_)) && point == [0.; 2];
+                        if e.drawing.tool != SketchTool::Trim && !free && !at_origin && existing.is_none() && self.s.doc.sketch_attachment(e.id).is_some()
                             && self.s.part_sketches.get(&e.id).is_none_or(|s|s.edges.is_empty())
                             && self.s.nested_builds.pending.contains(&e.id) {
                             self.status(cx, "Finding support edges. Click again when ready, or hold Alt to draw freely.");
                             continue;
                         }
-                        let source=if e.drawing.tool == SketchTool::Trim || free || existing.is_some() {None} else {
+                        let source=if e.drawing.tool == SketchTool::Trim || free || at_origin || existing.is_some() {None} else {
                             self.s.part_sketches.get(&e.id).and_then(|s|s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point),reach))
                         };
                         let placement=sketch_tools::Placement {point:existing,free};
@@ -2968,7 +2970,7 @@ impl MatchEvent for App {
                 }
                 ViewportAction::SketchHover { point,snap,reach } => {
                     let target=self.s.editor.as_ref().and_then(|e|self.s.part_sketches.get(&e.id))
-                        .filter(|_|snap!=solid_viewport::Snap::Free)
+                        .filter(|_| snap != solid_viewport::Snap::Free && !(matches!(snap, solid_viewport::Snap::Point(_)) && point == [0.; 2]))
                         .and_then(|s|s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point),reach));
                     self.hover_sketch(cx,target.as_ref().map_or(point,|s|s.at));
                 },

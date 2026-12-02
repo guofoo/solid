@@ -112,6 +112,12 @@ pub fn select(picked: &mut Vec<Pick>, hit: Option<Pick>, additive: bool) {
 }
 
 impl Pick {
+    pub(super) fn materialize(self, doc: &mut Document, sketch: ItemId) -> Result<Self, String> {
+        let Self::Datum(datum) = self else { return Ok(self) };
+        let key = doc.sketch_datum(sketch, datum)?;
+        Ok(if datum == SketchDatum::Origin { Self::Point(key) } else { Self::Curve(key) })
+    }
+
     pub fn exists(self, s: &solid_model::Sketch) -> bool {
         match self {
             Self::Point(id) => lookup(&s.points, id).is_some(),
@@ -175,8 +181,9 @@ impl State {
             .as_ref()
             .and_then(|e| self.pick_geometry(e.id))
             .and_then(|g| hit(&g, p, reach));
-        if pick.is_none() { if let Some(msg)=self.pick_source_at(p,reach,shift) { return msg } }
-        self.select_sketch(pick.or_else(|| hit_datum(p, reach, Some)), shift)
+        let datum = hit_datum(p, reach, Some);
+        if pick.is_none() { if let Some(msg)=self.pick_source_at(p,reach,shift,datum.is_none()) { return msg } }
+        self.select_sketch(pick.or(datum), shift)
     }
 }
 
@@ -350,13 +357,7 @@ impl State {
         };
         let result = if e.picked.iter().any(|p| matches!(p, Pick::Datum(_))) {
             self.doc.edit_on_part(id, pose.as_deref(), |doc| {
-                let picks = e.picked.iter().map(|&pick| Ok::<_, String>(match pick {
-                    Pick::Datum(datum) => {
-                        let key = doc.sketch_datum(id, datum)?;
-                        if datum == SketchDatum::Origin { Pick::Point(key) } else { Pick::Curve(key) }
-                    }
-                    _ => pick,
-                })).collect::<Result<Vec<_>, _>>()?;
+                let picks = e.picked.iter().map(|&pick| pick.materialize(doc, id)).collect::<Result<Vec<_>, _>>()?;
                 let cs = constraints(&doc.sketch_geometry(id).unwrap(), &picks)?;
                 doc.sketch_constrain_many(id, &cs)
             })

@@ -104,7 +104,7 @@ impl Support {
         false
     }
 
-    fn at(&self, p: P2, reach: f64) -> Result<Vec<ProjectedEdge>, &'static str> {
+    fn at(&self, p: P2, reach: f64, allow_face: bool) -> Result<Vec<ProjectedEdge>, &'static str> {
         let edge = self
             .edges
             .iter()
@@ -123,6 +123,7 @@ impl Support {
         if let Some((edge, _)) = edge {
             return Ok(vec![edge.clone()]);
         }
+        if !allow_face { return Ok(Vec::new()); }
         let face = self
             .fill
             .iter()
@@ -192,7 +193,7 @@ impl State {
         let Some(support) = self.part_sketches.get(&edit.id) else {
             return Some(EXACT.into());
         };
-        let edges = match support.at(p, reach) {
+        let edges = match support.at(p, reach, true) {
             Ok(edges) if edges.len() == 1 => edges,
             _ => return Some("Pick one replacement support edge.".into()),
         };
@@ -202,9 +203,9 @@ impl State {
         Some(self.part_command(Action::Replace))
     }
 
-    pub(super) fn pick_source_at(&mut self, p: P2, reach: f64, add: bool) -> Option<String> {
+    pub(super) fn pick_source_at(&mut self, p: P2, reach: f64, add: bool, allow_face: bool) -> Option<String> {
         let e = self.editor.as_mut()?;
-        let hits = match self.part_sketches.get(&e.id)?.at(p, reach) {
+        let hits = match self.part_sketches.get(&e.id)?.at(p, reach, allow_face) {
             Ok(hits) => hits,
             Err(reason) => return Some(reason.into()),
         };
@@ -335,25 +336,33 @@ impl State {
             return "Pick a straight support edge for this distance.".into();
         };
         let g = self.display_geometry(id).unwrap();
-        let (point, parallel) = match *pick {
-            Pick::Point(p) => (p, None),
-            Pick::Curve(c) => match g.curves.iter().find(|r| r.0 == c).map(|r| r.1) {
-                Some(Curve::Line { a: p, b: q }) => {
-                    let x = g.points.iter().find(|r| r.0 == p).unwrap().1;
-                    let y = g.points.iter().find(|r| r.0 == q).unwrap().1;
-                    if (side(a, b, x) - side(a, b, y)).abs() > 1e-6 * distance(a, b) * distance(x, y) {
-                        return "Pick a parallel sketch line or one of its endpoints.".into();
-                    }
-                    (p, Some(c))
-                }
-                Some(c) => (c.center().unwrap(), None),
-                None => return "Pick the sketch item again.".into(),
-            },
-            _ => return "Pick a sketch point, circle or straight line.".into(),
-        };
-        let p = g.points.iter().find(|r| r.0 == point).unwrap().1;
-        let value = side(a, b, p).abs() / distance(a, b);
         let result = self.doc.edit_on_part(id, Some(&g), |doc| {
+            let allocated;
+            let (pick, geometry) = if matches!(pick, Pick::Datum(_)) {
+                let pick = pick.materialize(doc, id)?;
+                allocated = doc.sketch_geometry(id).unwrap();
+                (pick, &allocated)
+            } else {
+                (*pick, &g)
+            };
+            let point_at = |id| geometry.points.iter().find(|r| r.0 == id).unwrap().1;
+            let (point, parallel) = match pick {
+                Pick::Point(p) => (p, None),
+                Pick::Curve(c) => match geometry.curves.iter().find(|r| r.0 == c).map(|r| r.1) {
+                    Some(Curve::Line { a: p, b: q }) => {
+                        let x = point_at(p);
+                        let y = point_at(q);
+                        if (side(a, b, x) - side(a, b, y)).abs() > 1e-6 * distance(a, b) * distance(x, y) {
+                            return Err("Pick a parallel sketch line or one of its endpoints.".into());
+                        }
+                        (p, Some(c))
+                    }
+                    Some(c) => (c.center().unwrap(), None),
+                    None => return Err("Pick the sketch item again.".into()),
+                },
+                _ => return Err("Pick a sketch point, circle or straight line.".into()),
+            };
+            let value = side(a, b, point_at(point)).abs() / distance(a, b);
             let c = doc.convert_edges(id, std::slice::from_ref(edge), true)?[0];
             let mut relations = vec![Constraint::DistanceToLine(point, c, value)];
             if let Some(line) = parallel {
