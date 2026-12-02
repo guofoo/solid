@@ -6,19 +6,19 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 Edit a length in a long horizontal/vertical chain, or a diameter on a mirrored group of
 circles, and press Return. On the 61-curve sketch with patterned vents, two mirrors and
-an offset, dragging a boss showed 122 changes of solved position in 3.2 seconds.
+an offset, dragging a boss showed 134 changes of solved position in 3.2 seconds.
 
 | Sketch | Before, ms | After, ms | Slowest of six after, ms | Target, ms |
 | --- | ---: | ---: | ---: | ---: |
-| 20 lines | 5.43 | 3.58 | 4.02 | 10 |
-| 61 curves from sketch tools | 75.12 | 21.30 | 23.97 | 30 |
-| 200 lines sharing endpoints | 1,927.11 | 6.85 | 9.11 | 100 |
-| 200 lines joined by coincidence | 19,879.38 | 8.57 | 13.59 | 300 |
+| 20 lines | 5.11 | 3.25 | 4.62 | 10 |
+| 61 curves from sketch tools | 88.48 | 24.49 | 29.72 | 30 |
+| 200 lines sharing endpoints | 2,279.00 | 6.39 | 11.31 | 100 |
+| 200 lines joined by coincidence | 21,424.22 | 9.14 | 19.15 | 300 |
 
 Before and after are medians of six edits on a hidden release window, from the app
 receiving Return to the first updated frame handed to the compositor. The paired runs
 used the same four sketches on an 18-logical-CPU machine with one-minute load averages
-between 12.7 and 20.5 at the start and end of the runs. To repeat,
+between 16.9 and 28.6 at the start and end of the runs. To repeat,
 run `CARGO_BUILD_JOBS=4 cargo test --release --offline -p solid --test sketch_latency -- --ignored --nocapture`.
 Set `SOLID_SKETCH_REFERENCE=1` for the earlier path.
 
