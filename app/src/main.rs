@@ -259,7 +259,7 @@ script_mod! {
                             sketch_state := Label{visible: false width: Fill}
                             sketch_picks := Label{visible: false width: Fill}
                             note_row := View{
-                                width: Fill height: Fit
+                                width: Fill height: 42
                                 selection_note := Label{width: Fill text: "Nothing selected" draw_text.color: #x6b7280}
                             }
                             props := View{
@@ -269,23 +269,39 @@ script_mod! {
                                 size_heading := Heading{width: Fill text: "Size (mm)"}
                                 param0_row := Row{param0_label := Caption{text: ""} param0 := Field{}}
                                 param1_row := Row{param1_label := Caption{text: ""} param1 := Field{}}
-                                param2_row := Row{param2_label := Caption{text: ""} param2 := Field{}}
-                                param3_row := Row{visible: false param3_label := Caption{text: ""} param3 := Field{}}
+                                param2_row := Row{height: 28 param2_label := Caption{text: ""} param2 := Field{}}
+                                param3_row := Row{height: 28 visible: false param3_label := Caption{text: ""} param3 := Field{}}
                                 param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{}}
                                 param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
-                                centre_hole := ButtonOutline{
-                                    visible: false text: "Centre"
-                                    draw_bg +: {border_color: #x687b93 border_color_hover: #x425e80 border_color_down: #x334c68}
-                                    draw_text +: {color: #x29415d color_hover: #x20344c color_down: #x17293c}
+                                centre_slot := View{visible: false width: Fill height: 28
+                                    centre_hole := ButtonOutline{
+                                        visible: false text: "Centre"
+                                        draw_bg +: {border_color: #x687b93 border_color_hover: #x425e80 border_color_down: #x334c68}
+                                        draw_text +: {color: #x29415d color_hover: #x20344c color_down: #x17293c}
+                                    }
                                 }
                                 whole_body := CheckBox{visible: false text: "Whole body"}
                                 keep_original := CheckBox{visible: false text: "Keep Original"}
                                 suppressed := CheckBox{visible: false text: "Suppressed"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
-                                measure := PropertyNote{}
-                                mass_note := PropertyNote{visible: false flow: Right{wrap: true}}
+                                readouts := View{
+                                    width: Fill height: 112 flow: Down
+                                    padding: Inset{right: 10}
+                                    View{width: Fill height: 42
+                                        scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
+                                        measure := PropertyNote{}
+                                    }
+                                    View{width: Fill height: 42
+                                        scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
+                                        mass_note := PropertyNote{visible: false}
+                                    }
+                                    View{width: Fill height: Fill
+                                        scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
+                                        build_state := PropertyNote{}
+                                    }
+                                }
                                 position_heading := Heading{width: Fill text: "Position (mm)"}
                                 Row{Caption{text: "X"} pos_x := Field{}}
                                 Row{Caption{text: "Y"} pos_y := Field{}}
@@ -484,7 +500,6 @@ struct State {
     preparing_stl: Option<export::PendingExport>,
     /// A command that would throw away unsaved changes was clicked once; again does it.
     confirm_discard: Option<Discard>,
-    discard_revision: u64,
 }
 
 impl State {
@@ -526,7 +541,7 @@ impl State {
     }
 
     fn drag_begin(&mut self) {
-        self.confirm_discard = None;
+        self.begin_interaction(Interaction::Canvas);
         self.drag_pivot = self.selection_pivot().unwrap_or_default();
         self.drag = Some(self.doc.roots().into_iter()
             .filter(|item| item.visible && self.selection.contains(&item.id) && self.bodies.contains_key(&item.id))
@@ -535,13 +550,17 @@ impl State {
         self.doc.begin_group();
     }
 
+    fn restore_drag_placements(&mut self) {
+        for start in self.drag.iter().flatten() {
+            self.doc.set_position(start.id, start.position);
+            self.doc.set_rotation(start.id, start.rotation);
+        }
+    }
+
     fn rotate_drag(&mut self, axis: usize, degrees: f64) {
         let Some(starts) = &self.drag else { return };
         if degrees % 360.0 == 0.0 {
-            for start in starts {
-                self.doc.set_position(start.id, start.position);
-                self.doc.set_rotation(start.id, start.rotation);
-            }
+            self.restore_drag_placements();
             return;
         }
         let turn = rotate::about_axis(axis, degrees);
@@ -635,20 +654,11 @@ impl State {
         if !self.accepts_commands() && !ends_press {
             return false;
         }
-        let discard = match command {
-            Command::Discard(kind) => Some(kind),
-            _ => None,
-        };
-        if matches!(self.asked, Some(Asked::OpenSelected(_)))
-            && !(discard == Some(Discard::Open) && self.confirm_discard == discard) {
-            self.asked = None;
+        if let Command::Discard(kind) = command {
+            let modified = self.is_modified();
+            return may_discard(&mut self.confirm_discard, Some(kind), modified);
         }
-        if self.discard_revision != self.doc.revision() {
-            self.confirm_discard = None;
-        }
-        self.discard_revision = self.doc.revision();
-        let modified = self.is_modified();
-        may_discard(&mut self.confirm_discard, discard, modified)
+        true
     }
 
     fn current_result(&self, built: solid_engine::Built) -> Option<solid_engine::Built> {
@@ -717,7 +727,6 @@ impl Default for State {
             file: None,
             preparing_stl: None,
             confirm_discard: None,
-            discard_revision: 0,
         }
     }
 }
@@ -1086,7 +1095,7 @@ impl App {
         match self.commit_reply_field(cx) {
             None => true,
             Some(true) => {
-                self.command(cx, command);
+                self.execute_command(cx, command);
                 false
             }
             Some(false) => {
@@ -1178,7 +1187,7 @@ impl App {
                 self.apply_feature_reply(cx, reply, State::finish_revolve);
             }
         }
-        let had_measure = !matches!(self.s.measurement, measurement::Measurement::Empty);
+        let prior_measure = (!matches!(self.s.measurement, measurement::Measurement::Empty)).then(|| self.s.measurement.status());
         let mut failures = Vec::new();
         let mut changed = false;
         let mut scene_changed = false;
@@ -1200,15 +1209,18 @@ impl App {
             for (id, result) in built.bodies {
                 // Validation may already have supplied a current mesh for this recipe.
                 if !final_answer && self.s.bodies.get(&id).is_some_and(|b| b.current) { continue; }
-                if final_answer {
-                    if let Ok(mesh) = &result {
-                        if self.s.bodies.get(&id).is_some_and(|b| b.current && !Arc::ptr_eq(&b.mesh, mesh)) {
-                            self.queue_replacement(cx, id, mesh.clone());
-                            continue;
-                        }
+                if let (Some(old), Ok(mesh)) = (self.s.bodies.get(&id), &result) {
+                    let has_pick = self.s.picks.iter().any(|p| p.body == id)
+                        || self.s.measurement.anchors(id).iter().any(Option::is_some);
+                    if (old.current || has_pick) && !Arc::ptr_eq(&old.mesh, mesh) {
+                        // A newly picked named face can move in the edited recipe. Keep its
+                        // picture until the named result can resolve it unambiguously.
+                        if !final_answer && old.mesh.named_root.is_some() { continue; }
+                        self.queue_replacement(cx, id, mesh.clone(), final_answer);
+                        continue;
                     }
-                    self.s.root_builds.finish(id);
                 }
+                if final_answer { self.s.root_builds.finish(id); }
                 failures.extend(self.s.accept_body(id, result));
                 scene_changed = true;
             }
@@ -1228,8 +1240,9 @@ impl App {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
                     failures.extend(self.s.accept_measure(id, result));
-                    self.queue_missing_hole_fields(cx, id);
                 }
+                // Geometry for this recipe can arrive again while a coordinate is being typed.
+                if self.s.shown_hole_face.is_none() { self.queue_missing_hole_fields(cx); }
                 changed = true;
             }
         }
@@ -1256,16 +1269,22 @@ impl App {
             }
         }
         if changed {
-            if had_measure && matches!(self.s.measurement, measurement::Measurement::Empty) {
+            if let Some(prior) = prior_measure.filter(|_| scene_changed) {
                 self.refresh_measure_overlay(cx);
+                if self.ui.label(cx, ids!(status)).text() == prior && !matches!(self.s.measurement, measurement::Measurement::Empty) {
+                    self.status(cx, &self.s.measurement.status());
+                }
             }
             // A worker can finish while someone is typing. Update only its read-only outputs.
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
             self.refresh_measure(cx);
             self.refresh_pick_labels(cx);
+            if self.ui.label(cx, ids!(status)).text() == parts::UPDATING_PICK
+                && self.s.picks.iter().all(|p| self.s.bodies.get(&p.body).is_some_and(|b| b.current)) {
+                self.status(cx, &self.s.selection_status());
+            }
         }
         if !failures.is_empty() {
-            self.s.confirm_discard = None;
             self.status(cx, &failures.join(" "));
         }
     }
@@ -1283,7 +1302,7 @@ impl App {
             n => format!("{n} objects selected"),
         });
         self.ui.label(cx, ids!(selection_note)).set_text(cx, &note);
-        self.ui.view(cx, ids!(note_row)).set_visible(cx, !note.is_empty());
+        self.ui.view(cx, ids!(note_row)).set_visible(cx, !note.is_empty() || !s.part_owners.is_empty());
         let hint = s.picked_hint().filter(|_| s.part_picking());
         self.ui.label(cx, ids!(hint)).set_text(
             cx,
@@ -1318,7 +1337,7 @@ impl App {
         self.ui.view(cx, ids!(props)).set_visible(cx, single.is_some());
         self.s.shown_fields.clear();
         self.s.props_item = single.as_ref().map(|item| item.id);
-        self.s.shown_hole_face = single.as_ref().and_then(|item| self.s.hole_face(item.id));
+        self.queue_missing_hole_fields(cx);
         if let Some(item) = &single {
             self.show_field(cx, ids!(name), Field::Name, item.name.clone());
             self.ui
@@ -1357,6 +1376,7 @@ impl App {
             if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
+            self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, matches!(item.kind, solid_model::Kind::Hole { .. }));
             self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.shown_hole_face.is_some());
             let whole = item.kind.whole_body().filter(|_| self.s.doc.inputs_of(item.id)[0].kind.repeatable());
             self.ui.widget(cx, ids!(whole_body)).set_visible(cx, whole.is_some());
@@ -1416,7 +1436,16 @@ impl App {
             Some(item) => (self.s.measure(item), self.s.mass_note(item)),
             None => (String::new(), None),
         };
-        self.ui.label(cx, ids!(measure)).set_text(cx, &text);
+        let status_only = matches!(text.as_str(), "building" | "updating...")
+            || self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
+        let (numbers, state) = if status_only { (text.as_str(), text.as_str()) } else {
+            text.strip_suffix(" (checking exact geometry)")
+                .map_or((text.as_str(), ""), |numbers| (numbers, "(checking exact geometry)"))
+        };
+        let sizes = self.ui.widget(cx, ids!(measure));
+        sizes.set_text(cx, numbers);
+        sizes.set_visible(cx, !status_only);
+        self.ui.label(cx, ids!(build_state)).set_text(cx, state);
         let note = self.ui.widget(cx, ids!(mass_note));
         note.set_text(cx, mass.as_deref().unwrap_or_default());
         note.set_visible(cx, mass.is_some());
@@ -1592,7 +1621,6 @@ impl App {
 
     fn show_export_dialog_when_ready(&mut self, cx: &mut Cx) {
         let Some(result) = self.s.prepared_stl() else { return };
-        self.s.confirm_discard = None;
         match result {
             Ok(stl) => {
                 self.s.asked = Some(Asked::Export(stl));
@@ -1801,6 +1829,11 @@ impl App {
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
         if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
+        self.execute_command(cx, command)
+    }
+
+    // A reply may resume the command that initiated it without starting a new interaction.
+    fn execute_command(&mut self, cx: &mut Cx, command: Command) -> bool {
         let command = match command {
             Command::Tool(Tool::Select) if self.s.editor.is_some() => Command::Sketch(SketchCommand::Tool(SketchTool::Pick)),
             other => other,
@@ -1991,7 +2024,7 @@ impl MatchEvent for App {
             let revision = self.s.doc.revision();
             if self.commit_fields(cx, Some(actions)) {
                 if let Some((command, original, selection)) = self.waiting_for_field.take() {
-                    if original == revision && selection == self.s.selection { self.command(cx, command); }
+                    if original == revision && selection == self.s.selection { self.execute_command(cx, command); }
                 }
             }
             self.size_action(cx, actions);
@@ -2267,7 +2300,12 @@ impl MatchEvent for App {
             let Some(answer) = action.downcast_ref::<FileDialogAction>() else {
                 continue;
             };
-            self.s.confirm_discard = None;
+            if !matches!((answer, &self.s.asked),
+                (FileDialogAction::FileSelected { .. } | FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) |
+                (FileDialogAction::SaveFileSelected { .. } | FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save | Asked::Export(_)))) {
+                continue;
+            }
+            if self.s.begin_interaction(Interaction::Command) { self.sync_section(cx); }
             let asked = self.s.asked.take();
             match (answer, asked) {
                 (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open(approved_revision))) => {
@@ -2278,10 +2316,9 @@ impl MatchEvent for App {
                         } else {
                             // The chooser was opened for this revision. A newer edit needs
                             // its own confirmation, with the selected file kept for that click.
-                            self.s.confirm_discard = Some(Discard::Open);
-                            self.s.discard_revision = approved_revision;
+                            self.s.confirm_discard = (self.s.doc.revision() == approved_revision).then_some(Discard::Open);
                             self.s.asked = Some(Asked::OpenSelected(path.clone()));
-                            self.command(cx, open);
+                            self.execute_command(cx, open);
                         }
                     }
                 }
@@ -2341,6 +2378,15 @@ impl AppMain for App {
             }
             if key.key_code == KeyCode::Escape && self.ui.solid_viewport(cx, ids!(viewport)).cancel_section_drag(cx) {
                 self.restore_section_drag(cx);
+                return;
+            }
+            if key.key_code == KeyCode::Escape &&
+                (self.ui.solid_viewport(cx, ids!(viewport)).cancel_transform_drag() || self.s.drag.is_some()) {
+                if self.s.drag.is_some() {
+                    self.s.restore_drag_placements();
+                    self.drag_end(cx);
+                }
+                self.status(cx, if self.s.tool == Tool::Rotate { "Rotate cancelled" } else { "Move cancelled" });
                 return;
             }
             if key.key_code == KeyCode::Escape && self.s.editor.as_ref().is_some_and(|e| e.drag.is_some()) {
@@ -3283,17 +3329,18 @@ mod tests {
 
     #[test]
     fn a_failed_save_disarms_new_and_preserves_the_active_document() {
-        let mut s = State::default();
-        let id = s.doc.add(ShapeKind::Box);
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let id = app.s.doc.add(ShapeKind::Box);
         let new = Command::Discard(Discard::New);
-        assert!(!s.command_allowed(new));
-        assert!(s.command_allowed(Command::Save));
+        assert!(!app.command(&mut cx, new));
         // An empty path has no file name, so this failure is independent of filesystem permissions.
-        s.path = Some(PathBuf::new());
-        assert!(s.doc.save(s.path.as_ref().unwrap()).is_err());
-        assert!(s.doc.is_modified());
-        assert!(s.doc.item(id).is_some());
-        assert!(!s.command_allowed(new));
+        app.s.path = Some(PathBuf::new());
+        assert!(app.command(&mut cx, Command::Save));
+        wait_for_file(&mut cx, &mut app);
+        assert!(app.s.doc.is_modified());
+        assert!(app.s.doc.item(id).is_some());
+        assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Could not save"));
+        assert!(!app.command(&mut cx, new));
     }
 
     #[test]

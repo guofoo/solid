@@ -258,6 +258,7 @@ impl App {
         self.show_preview(cx);
     }
     pub(super) fn drawing_effect(&mut self, cx: &mut Cx, effect: Effect) {
+        self.s.begin_interaction(Interaction::Canvas);
         let Some(e) = &mut self.s.editor else { return };
         let message = match effect {
             effect @ (Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..)) => {

@@ -11,6 +11,8 @@ pub(super) struct PickedPart {
     pub normal: P3,
 }
 
+pub(super) const UPDATING_PICK: &str = "Picked on the displayed body. Updating the pick when the body rebuilds";
+
 pub(super) struct ReboundPicks {
     pub before: Vec<PickedPart>,
     pub after: Vec<Option<PickedPart>>,
@@ -19,14 +21,14 @@ pub(super) struct ReboundPicks {
 pub(super) fn rebind(hit: PickedPart, previous: &Mesh, mesh: &Mesh) -> Option<PickedPart> {
     let point = hit.point;
     let (part, point, normal) = match hit.part {
-        Part::Face(i) => match previous.face_name(i as usize) {
+        Part::Face(i) => match previous.face_name(i as usize).filter(|_| mesh.exact) {
             Some(name) => {
                 let id = mesh.named_face_index(name).ok()?;
                 (Part::Face(id as u32), mesh.point_on_face(id, point)?, mesh.face_info[id].normal.unwrap_or(hit.normal))
             }
             None => (Part::Face(mesh.face_at(point, hit.normal)?), point, hit.normal),
         },
-        Part::Edge(i) => match previous.edge_name(i as usize) {
+        Part::Edge(i) => match previous.edge_name(i as usize).filter(|_| mesh.exact) {
             Some(name) => {
                 let id = mesh.named_edge_index(&name).ok()?;
                 (Part::Edge(id as u32), mesh.point_on_edge(id, point)?, hit.normal)
@@ -92,6 +94,9 @@ impl State {
             self.selection.push(hit.body);
         }
         self.picks.push(hit);
+        if !self.bodies[&hit.body].current && !self.failures.contains_key(&hit.body) {
+            return UPDATING_PICK.into();
+        }
         self.selection_status()
     }
 
@@ -100,7 +105,7 @@ impl State {
     }
 
     pub(super) fn pickable_body(&self, id: ItemId) -> Result<(&solid_model::Item, &Mesh), &'static str> {
-        let Some(body) = self.bodies.get(&id).filter(|b| b.current) else {
+        let Some(body) = self.bodies.get(&id) else {
             return Err("Wait for the body to rebuild before picking a part");
         };
         let Some(item) = self.doc.item(id).filter(|i| i.visible && self.doc.parent_of(i.id).is_none()) else {
@@ -350,7 +355,7 @@ mod replacements {
             if app.s.view_section().is_none() { app.s.toggle_section(); }
             app.show_scene(&mut cx);
             let start = std::time::Instant::now();
-            app.queue_replacement(&cx, id, exact.clone());
+            app.queue_replacement(&cx, id, exact.clone(), true);
             let submit = start.elapsed();
             let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(std::time::Duration::from_secs(10)).unwrap();
             let commit = std::time::Instant::now();
@@ -462,4 +467,31 @@ fn trimming_one_end_of_a_unique_edge_preserves_the_pick_on_what_is_left() {
     let hit = rebind(pick, &before, &after).expect("the original faces still share exactly one edge");
     assert_eq!(hit.part, Part::Edge(after.edge_at([30.,5.,0.]).unwrap()));
     assert!((hit.point[2] - 10.).abs() < 1e-5);
+}
+
+#[cfg(test)]
+#[test]
+fn a_click_on_the_displayed_body_survives_the_edit_rebuild_and_hole_explains_the_wait() {
+    use solid_engine::Engine;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    let job = app.s.next_job().unwrap();
+    let old = MeshEngine::new().build(&job.bodies[0].1).unwrap();
+    app.s.accept_body(id, Ok(old.clone()));
+    app.s.doc.set_shape(id, Shape::Box { width: 42., height: 24., depth: 30. });
+    let job = app.s.next_job().unwrap();
+    let point = [0., 10., 0.];
+    let normal = [0., 1., 0.];
+    let part = Part::Face(old.face_at(point, normal).unwrap());
+    let hit = PickedPart { body: id, point, part, normal };
+    app.s.pick_part(Some(hit), false);
+    assert_eq!(app.s.picks, [hit], "a click on the still-displayed mesh was refused");
+    assert!(app.s.modifier_job(Finish::Hole).err().unwrap().contains("rebuild"));
+    let exact = MeshEngine::new().build(&job.bodies[0].1).unwrap();
+    app.queue_replacement(&cx, id, exact.clone(), true);
+    let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+    assert!(app.publish_replacement(&mut cx, ready, &mut Vec::new()));
+    assert_eq!(app.s.picks[0].point, [0., 12., 0.]);
+    assert_eq!(app.s.picks[0].part, Part::Face(exact.face_at([0.,12.,0.], normal).unwrap()));
+    assert!(app.s.modifier_job(Finish::Hole).is_ok());
 }
