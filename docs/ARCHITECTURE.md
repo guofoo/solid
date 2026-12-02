@@ -66,7 +66,10 @@ Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
   one body, which follows the combination's placement rule, not the modifier's; from v0.10 a
   sweep (a profile sketch and a path sketch) and a loft (two or more section sketches).
 - **Inputs sit under their result.** An item used by another is not a root. The whole-part view draws roots;
-  the tree shows each root with its inputs under it. An input's position and rotation are read
+  the object list walks each body's stock first to present its history oldest first. The heading
+  and its last feature share a root ID with distinct row roles. The base stock carries the part
+  name through wrapping and removal. Sketches and tool branches follow their consuming row.
+  Surface highlighting and context commands use Delete’s named-surface ownership. An input's position and rotation are read
   within its result's frame. `Document::solid_of(root)` gives the engine the whole tree as one
   solid, so editing any input rebuilds everything above it. That is the history mechanism.
 - When a root build fails, a worker runs `Document::build_history` in dependency order.
