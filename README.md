@@ -100,8 +100,10 @@ Five minutes, no script:
    follows, and the fillet of step 3 stays on the edge you picked (a feature remembers its
    edge by what made it, since v0.14).
 5. **Section** to look inside, and drag the arrow to move the cut. **Measure**, then click two
-   points on the model: the status bar gives the distance, the distance from the first point
-   to the second face, and for two parallel faces the gap between them.
+   entities on the model. The guide joins their nearest points. A flat face ends at its
+   boundary, and a cylindrical wall or circular rim selects its axis. If the gap to a flat
+   face differs from the distance to its plane, the status bar gives both. A distance
+   measured on display facets is labelled **about** in the guide and status.
 
 [CHANGELOG.md](CHANGELOG.md) has a how-to for each version's features and the known problems.
 

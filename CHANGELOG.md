@@ -48,6 +48,38 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Selecting the cylinder from a rolled-back Cut could show its volume while the view showed the uncut stock. The tree now marks the Cut’s tools and their inputs as rolled back, and the panel asks for Roll Forward before showing their properties.
 - Export used to list a suppressed feature Mirror as failed when its Hole had failed. Suppressed mirrors and patterns now pass through the surviving body. The omission list names the failed Hole alone.
 
+### The view, fields and Measure
+
+- A length field used to accept an area, so `2in*3in` could silently make a part
+  3,870.96 mm wide. Expressions now carry their units through arithmetic and
+  parentheses. A field explains when the result has the wrong kind.
+- Measure now draws the shortest gap to the selected face or edge. An edge on its
+  face reads 0 mm wherever you click. A pin axis outside a plate reports the
+  gap to its edge and, separately, the distance to the plate's plane. Measuring
+  down a bore to its cap uses the circular rim. Distances that use display
+  facets for a curved boundary or surface say “about” in the status and guide.
+- A row along a picked edge and a partial turn around it follow the edge's
+  named direction as it turns through vertical. An older row that relied on
+  the former coordinate-based direction may need its spacing reversed.
+- A combination uses one material density for its whole volume. When its inputs
+  differ, the status names the first body's density and each density it discards.
+  The result's panel names the first body and lets you edit the result's density.
+- A hidden box's outline could show through its cover after zooming out and
+  back. Parallel zoom keeps its original eye distance, and edges use a small
+  depth-buffer adjustment in both views.
+- After fitting parts a kilometre apart, the first wheel step out once zoomed
+  sharply in. Fit, sketch framing and the wheel now share the same scale range.
+- A fitted box at X = 1,000,000,000 mm was pickable but invisible. Drawing
+  now subtracts the camera target from each placement before rounding for
+  the GPU, including the highlights, sketches and handles.
+- Picking the bore in a flange could call it a face of the last bolt Hole.
+  Face, edge and axis labels now use their generating features. A rim shared
+  by two features names both. A pick without known lineage identifies the
+  body it lies on.
+- Entering `1rad` now gives 57.296 degrees in both the field and the status.
+  Typed lengths and rotations use the same display precision. The document
+  keeps the full value.
+
 ## v0.23.1: repairs from the audit (2026-12-02)
 
 - Selecting an ordinary row updates the selection and properties without planning a

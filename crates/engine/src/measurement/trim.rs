@@ -1,0 +1,376 @@
+//! True circular boundaries are needed when the nearest point is on a bore or a disk rim.
+use super::*;
+use crate::Mesh;
+use makepad_csg_graph::BrepEntity;
+use std::collections::HashMap;
+
+#[derive(Clone, Debug)]
+pub(super) enum Boundary {
+    Segment(Pair),
+    Circle { center: P3, radius: f64 },
+}
+
+/// A planar face with known trims. None in the mesh's map means its boundary
+/// also contains curves we can currently measure only from the display facets.
+#[derive(Clone, Debug)]
+pub(crate) struct Region {
+    pub(super) origin: P3,
+    pub(super) normal: P3,
+    pub(super) u: P3,
+    pub(super) v: P3,
+    pub(super) boundaries: Vec<Boundary>,
+}
+
+pub(crate) fn collect(
+    mesh: &Mesh,
+    ids: &HashMap<u32, u32>,
+    edges: &[BrepEntity],
+) -> HashMap<u32, Option<Region>> {
+    let mut by_face = HashMap::<u32, Vec<&BrepEntity>>::new();
+    for edge in edges {
+        if edge.faces.len() == 2 && edge.faces[0] == edge.faces[1] {
+            continue; // A periodic seam does not bound a face.
+        }
+        for id in &edge.faces {
+            if let Some(&idx) = ids.get(id) {
+                if mesh.face_info[idx as usize].normal.is_some() {
+                    by_face.entry(idx).or_default().push(edge);
+                }
+            }
+        }
+    }
+    by_face
+        .into_iter()
+        .filter_map(|(idx, edges)| {
+            let face = &mesh.face_info[idx as usize];
+            let region = Region::from_edges(face.middle, face.normal?, &edges);
+            Some((idx, region))
+        })
+        .collect()
+}
+
+impl Region {
+    fn from_edges(origin: P3, normal: P3, edges: &[&BrepEntity]) -> Option<Self> {
+        let mut boundaries = Vec::with_capacity(edges.len());
+        for &edge in edges {
+            let first = *edge.points.first()?;
+            let last = *edge.points.last()?;
+            boundaries.push(if edge.kind == "line" {
+                Boundary::Segment([first, last])
+            } else if edge.kind == "circle" && norm2(sub(first, last)) < 1e-18 {
+                let circle = crate::repeat::circular_edge(&edge.points, std::iter::once(edge))?;
+                Boundary::Circle {
+                    center: circle.center,
+                    radius: circle.diameter / 2.,
+                }
+            } else {
+                return None;
+            });
+        }
+        let reference = if normal[0].abs() < 0.8 {
+            [1., 0., 0.]
+        } else {
+            [0., 1., 0.]
+        };
+        let u = unit(cross(normal, reference))?;
+        let v = cross(normal, u);
+        Some(Self {
+            origin,
+            normal,
+            u,
+            v,
+            boundaries,
+        })
+    }
+
+    pub(super) fn placed(&self, place: impl Fn(P3) -> P3) -> Option<Self> {
+        let origin = place(self.origin);
+        let u = unit(sub(place(at(self.origin, self.u, 1.)), origin))?;
+        let v = unit(sub(place(at(self.origin, self.v, 1.)), origin))?;
+        let normal = unit(cross(u, v))?;
+        let boundaries = self
+            .boundaries
+            .iter()
+            .map(|edge| match *edge {
+                Boundary::Segment(pair) => Boundary::Segment(pair.map(&place)),
+                Boundary::Circle { center, radius } => Boundary::Circle {
+                    center: place(center),
+                    radius,
+                },
+            })
+            .collect();
+        Some(Self {
+            origin,
+            normal,
+            u,
+            v: cross(normal, u),
+            boundaries,
+        })
+    }
+
+    pub(super) fn curved(&self) -> bool {
+        self.boundaries
+            .iter()
+            .any(|b| matches!(b, Boundary::Circle { .. }))
+    }
+
+    pub(super) fn nearest(&self, p: P3) -> P3 {
+        let q = at(p, self.normal, -dot(sub(p, self.origin), self.normal));
+        let mut inside = false;
+        let mut best = None::<Best>;
+        for edge in &self.boundaries {
+            let candidate = match *edge {
+                Boundary::Segment([a, b]) => {
+                    // Cross a ray from q in the local u direction. The half-open
+                    // y interval counts a shared vertex once, even at a corner.
+                    let a_rel = sub(a, q);
+                    let b_rel = sub(b, q);
+                    let ay = dot(a_rel, self.v);
+                    let by = dot(b_rel, self.v);
+                    if (ay > 0.) != (by > 0.) {
+                        let ax = dot(a_rel, self.u);
+                        let bx = dot(b_rel, self.u);
+                        if ax + (bx - ax) * (-ay / (by - ay)) > 0. {
+                            inside = !inside;
+                        }
+                    }
+                    Line::edge(a, b).nearest(q)
+                }
+                Boundary::Circle { center, radius } => {
+                    let delta = sub(q, center);
+                    let radial = at(delta, self.normal, -dot(delta, self.normal));
+                    if norm2(radial) < radius * radius {
+                        inside = !inside;
+                    }
+                    let dir = if norm2(radial) < radius * radius * 1e-26 {
+                        self.u
+                    } else {
+                        unit(radial).unwrap_or(self.u)
+                    };
+                    at(center, dir, radius)
+                }
+            };
+            match &mut best {
+                Some(b) => b.consider([q, candidate]),
+                None => best = Some(Best::new([q, candidate])),
+            }
+        }
+        if inside {
+            q
+        } else {
+            best.unwrap().points[1]
+        }
+    }
+
+    pub(super) fn to_line(&self, line: Line) -> Pair {
+        let slope = dot(line.along, self.normal);
+        let t = if slope == 0. {
+            0.
+        } else {
+            dot(sub(self.origin, line.at), self.normal) / slope
+        };
+        let p = line.place(t);
+        let q = self.nearest(p);
+        let projection = at(p, self.normal, -dot(sub(p, self.origin), self.normal));
+        if norm2(sub(q, projection)) < 1e-22 || norm2(cross(line.along, self.normal)) < 1e-28 {
+            return [q, p]; // Nearest in the plane, or constant projection down a bore.
+        }
+        let mut best = Best::new([q, p]);
+        if let Some(end) = line.extent {
+            for p in [line.at, line.place(end)] {
+                best.consider([self.nearest(p), p]);
+            }
+        }
+        for boundary in &self.boundaries {
+            match *boundary {
+                Boundary::Segment([a, b]) => best.consider(Line::edge(a, b).closest(line)),
+                Boundary::Circle { center, radius } => {
+                    circle_to_line(center, radius, self.normal, line, &mut best)
+                }
+            }
+        }
+        best.points
+    }
+
+    pub(super) fn to_piece(&self, other: Piece) -> Option<Pair> {
+        match other {
+            Piece::Point(p) => Some([self.nearest(p), p]),
+            Piece::Line(l) => Some(self.to_line(l)),
+            _ => None,
+        }
+    }
+
+    pub(super) fn plane_distance(&self, plane: FacePick) -> f64 {
+        let signed = |p| dot(sub(p, plane.point), plane.normal);
+        let mut low = f64::INFINITY;
+        let mut high = f64::NEG_INFINITY;
+        for boundary in &self.boundaries {
+            let (a, b) = match *boundary {
+                Boundary::Segment([a, b]) => (signed(a), signed(b)),
+                Boundary::Circle { center, radius } => {
+                    let spread = radius * norm2(cross(self.normal, plane.normal)).sqrt();
+                    (signed(center) - spread, signed(center) + spread)
+                }
+            };
+            low = low.min(a.min(b));
+            high = high.max(a.max(b));
+        }
+        low.max(-high).max(0.)
+    }
+}
+
+/// Interior minima on the rim occur where its tangent is perpendicular to
+/// the separation from the infinite line. Segment endpoints are tested above.
+fn circle_to_line(center: P3, radius: f64, normal: P3, line: Line, best: &mut Best) {
+    let in_plane = at(line.along, normal, -dot(line.along, normal));
+    let Some(mut u) = unit(in_plane) else { return };
+    let mut v = cross(normal, u);
+    let delta = sub(line.at, center);
+    let offset = at(delta, line.along, -dot(delta, line.along));
+    // Apart from a constant the squared distance is proportional to
+    // F sin²(t) - 2D cos(t) - 2E sin(t), where t runs around the rim.
+    let mut d = dot(offset, u);
+    let mut e = dot(offset, v);
+    let mut f = radius * norm2(in_plane);
+    if d.abs() > e.abs() {
+        std::mem::swap(&mut u, &mut v);
+        std::mem::swap(&mut d, &mut e);
+        f = -f;
+    }
+    let mut consider = |x: f64, y: f64| {
+        let q = at(at(center, u, radius * x), v, radius * y);
+        best.consider([q, line.nearest(q)]);
+    };
+    for (x, y) in [(1., 0.), (-1., 0.), (0., 1.), (0., -1.)] {
+        consider(x, y);
+    }
+    // tan(t/2) turns the zero derivative into a quartic. The four
+    // axis points above include the pole t=pi and the constant case.
+    let coefficients = [-e, 2. * (f + d), 0., 2. * (d - f), e];
+    let scale = coefficients.iter().fold(0.0_f64, |a, b| a.max(b.abs()));
+    if scale > 0. {
+        let roots = makepad_csg_brep::geom::polynomial::solve_quartic(
+            &coefficients.map(|x| x / scale),
+            1e-13,
+        );
+        for &t in roots.as_slice() {
+            let (y, x) = (2. * t.atan()).sin_cos();
+            consider(x, y);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn disk() -> Region {
+        Region {
+            origin: [0.; 3],
+            normal: [0., 0., 1.],
+            u: [1., 0., 0.],
+            v: [0., 1., 0.],
+            boundaries: vec![Boundary::Circle {
+                center: [0.; 3],
+                radius: 5.,
+            }],
+        }
+    }
+
+    #[test]
+    fn skew_disks_measure_between_rims_or_to_the_face_interior() {
+        let a = disk();
+        for (x, want) in [(9., 65f64.sqrt()), (0., 7.), (5., 7.)] {
+            let t = 0.37_f64;
+            let b = a
+                .placed(|[x0, y0, z0]| {
+                    [
+                        x + z0,
+                        x0 * t.cos() + y0 * t.sin(),
+                        12. + y0 * t.cos() - x0 * t.sin(),
+                    ]
+                })
+                .unwrap();
+            for gap in [a.measure_region(&b), b.measure_region(&a)] {
+                assert!(!gap.approximate, "{x} {gap:?}");
+                assert!((norm2(sub(gap.points[0], gap.points[1])).sqrt() - want).abs() < 1e-7);
+            }
+            assert!(
+                (b.plane_distance(FacePick {
+                    point: [0.; 3],
+                    normal: a.normal
+                }) - 7.)
+                    .abs()
+                    < 1e-10
+            );
+        }
+    }
+
+    #[test]
+    fn rotating_oblique_axis_has_its_nearest_point_on_the_true_rim() {
+        let disk = disk();
+        // p-q points radially out and above the disk, and is normal to the
+        // line. That certifies q as the unique closest point on the convex disk.
+        for i in 0..72 {
+            let theta = (0.15 + i as f64) * std::f64::consts::TAU / 72.;
+            let (s, c) = theta.sin_cos();
+            let q = [5. * c, 5. * s, 0.];
+            let p = [8. * c, 8. * s, 2.];
+            let axis = Line::axis(p, [2. * c - 1.5 * s, 2. * s + 1.5 * c, -3.]);
+            let [on_disk, on_axis] = disk.to_line(axis);
+            assert!(
+                norm2(sub(on_disk, q)).sqrt() < 1e-8 && norm2(sub(on_axis, p)).sqrt() < 1e-8,
+                "{i} {on_disk:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn lines_and_segments_find_the_nearest_point_on_the_true_disk_and_its_rim() {
+        let disk = disk();
+        for (l, distance) in [
+            (Line::axis([6., 8., 5.], [5., 0., -3.]), 50f64.sqrt()),
+            (Line::axis([-6., -8., -5.], [5., 0., -3.]), 50f64.sqrt()),
+            (Line::edge([4., 0., 3.], [4., 0., 1.]), 1.),
+            (Line::edge([6., 0., 2.], [9., 0., 3.]), 5f64.sqrt()),
+            (Line::edge([-9., 5., 4.], [9., 5., 4.]), 4.),
+            (Line::axis([9., 0., 0.], [1., 0., 0.]), 0.),
+        ] {
+            let [q, p] = disk
+                .to_piece(Piece::Line(l))
+                .expect("line to a circular disk");
+            assert!(
+                (norm2(sub(q, p)).sqrt() - distance).abs() < 1e-7,
+                "{l:?} {q:?} {p:?} expected {distance}"
+            );
+            assert!(q[2].abs() < 1e-10 && norm2(q) <= 25. + 1e-10);
+        }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn parallel_disk_faces_measure_to_their_true_circular_boundaries() {
+    use crate::{Engine, MeshEngine, Solid};
+    let mesh = MeshEngine::new()
+        .build(&Solid::Cylinder {
+            radius: 5.,
+            top_radius: 5.,
+            height: 8.,
+        })
+        .unwrap();
+    let cap = mesh.face_at([1., 4., 0.], [0., 1., 0.]).unwrap();
+    let face = MeasureShape::face(&mesh, cap, |p| p).unwrap();
+    for (offset, want) in [
+        ([12., 3., 16.], 109f64.sqrt()),
+        ([3., -4., 4.], 4.),
+        ([0., 2., 0.], 2.),
+    ] {
+        let other =
+            MeasureShape::face(&mesh, cap, |p| std::array::from_fn(|i| p[i] + offset[i])).unwrap();
+        for pair in [face.measure(&other), other.measure(&face)] {
+            assert!(!pair.approximate);
+            assert!((norm2(sub(pair.points[0], pair.points[1])).sqrt() - want).abs() < 1e-9);
+        }
+    }
+}

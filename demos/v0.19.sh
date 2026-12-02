@@ -197,6 +197,47 @@ for axis, opposites in enumerate((('Right', 'Left'), ('Top', 'Bottom'), ('Front'
                 assert compare('restored') == 0
             print(f'ok   {view}: different-depth edges coincide in the frame', flush=True)
 
+# A second solid entirely behind a cover must contribute no canvas pixels.
+def canvas_pixels(w, label):
+    x, y, width, height = w.canvas()
+    rows, channels = png(w.frame(label))
+    return b''.join(row[x*channels:(x+width)*channels] for row in rows[y:y+height])
+
+for cover_first in (True, False):
+    path = out / f'covered-{cover_first}.solid'
+    cover = item(1, 'Cover', shape=dict(type='box', width=50, height=40, depth=2))
+    rear = item(2, 'Behind', position=(0,0,-5), shape=dict(type='box', width=24, height=18, depth=1))
+    fixture(path, [cover,rear] if cover_first else [rear,cover], 1)
+    with opened(path, path.stem) as w:
+        w.press('Behind')
+        w.volume()
+        w.rc('key','c=Escape','wait=1')
+        w.press('Front')
+        w.press('Fit')
+        for projection in ('parallel','perspective'):
+            if projection == 'perspective':
+                w.press('Perspective')
+            x,y,width,height = w.canvas()
+            def wheel(amount):
+                w.rc('mouse','k=scroll',f'x={x+width//2}',f'y={y+height//2}',f'dy={amount}','wait=1')
+            for stage in ('fitted','far','returned'):
+                if stage == 'far': wheel(2500)
+                if stage == 'returned': wheel(-2500)
+                label = f'{path.stem}-{projection}-{stage}'
+                both = canvas_pixels(w,label+'-both')
+                w.toggle_visibility(int(cover_first))
+                w.expect('"Hidden Behind"')
+                alone = canvas_pixels(w,label+'-alone')
+                assert both == alone, f'{label}: hidden body changed {sum(a!=b for a,b in zip(both,alone))} canvas channels'
+                w.toggle_visibility(int(cover_first))
+            if projection == 'parallel':
+                edged = canvas_pixels(w,label+'-edged')
+                w.press('Shaded')
+                shaded = canvas_pixels(w,label+'-shaded')
+                assert sum(a!=b for a,b in zip(edged,shaded)) > 500, 'missing visible cover edges'
+                w.press('Shaded Edges')
+        print(f'ok   complete occlusion at both zooms and projections, cover first={cover_first}',flush=True)
+
 path = out / 'everyday.solid'
 path.unlink(missing_ok=True)
 with opened(path, 'fields') as original:
@@ -343,5 +384,31 @@ with opened(plate, 'slanted') as w:
     w.enter(1, 'X')
     w.field(1, 'X')
     w.expect('static_text "Axis"')
+# Moving a part far from zero must preserve its size in the frame as well as its pick.
+reference = {}
+for offset in (0,10**9,-10**9):
+    path = out / f'placed-{offset}.solid'
+    fixture(path,[item(1,'Block',position=(offset,0,0),shape=dict(type='box',width=40,height=20,depth=30))],1)
+    with opened(path,path.stem) as w:
+        w.press('Block')
+        w.volume()
+        w.rc('key','c=Escape','wait=1')
+        for projection in ('parallel','perspective'):
+            if projection == 'perspective': w.press('Perspective')
+            for view in ('Front','Iso'):
+                w.press(view)
+                w.press('Fit')
+                canvas = w.canvas()
+                pixels = coloured_pixels(w.frame(f'placed-{offset}-{projection}-{view}'),canvas)
+                assert len(pixels)>10000, (offset,projection,view,'missing body',len(pixels))
+                key = (projection,view)
+                if offset == 0: reference[key] = pixels
+                else: assert len(reference[key]^pixels) < .01*len(pixels), (offset,key,'silhouette changed')
+                if view == 'Front':
+                    x,y,width,height = canvas
+                    w.click(x+width//2,y+height//2)
+                    w.expect('800 mm2')
+                    w.rc('key','c=Escape','wait=1')
+        print(f'ok   fitted and picked the box at X={offset} mm in both projections',flush=True)
 print('PASS')
 PY
