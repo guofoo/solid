@@ -1,5 +1,5 @@
 //! Conditional publication for ordinary Save. Save As has an explicit destination.
-use solid_model::FileVersion;
+use solid_model::{FileVersion, WriteMode};
 use std::{fs, io, path::Path};
 
 fn appeared(name: &str) -> String {
@@ -124,12 +124,21 @@ pub(super) enum OpenClaim {
 pub(super) fn claim(path: &Path, current: Option<std::sync::Arc<OpenDocument>>, anyway: bool)
     -> io::Result<OpenClaim>
 {
-    let canonical = path.canonicalize().or_else(|e| {
-        if e.kind() != io::ErrorKind::NotFound { return Err(e); }
-        let name = path.file_name().ok_or(e)?;
-        let parent = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
-        Ok::<_, io::Error>(parent.canonicalize()?.join(name))
-    })?;
+    claim_target(target(path, WriteMode::Replace)?, current, anyway)
+}
+
+/// Resolve the leaf once, including a chain ending at a file that does not yet exist.
+/// CreateNew reserves the chosen directory entry itself.
+pub(super) fn target(path: &Path, mode: WriteMode) -> io::Result<std::path::PathBuf> {
+    let resolved = mode.destination(path)?;
+    let name = resolved.file_name().ok_or_else(|| io::Error::other("That is not the name of a file."))?;
+    let parent = resolved.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    Ok(parent.canonicalize()?.join(name))
+}
+
+pub(super) fn claim_target(canonical: std::path::PathBuf, current: Option<std::sync::Arc<OpenDocument>>, anyway: bool)
+    -> io::Result<OpenClaim>
+{
     let current = current.filter(|held| held.canonical == canonical);
     if let (true, Some(current)) = (anyway, &current) { return Ok(OpenClaim::Held(current.clone())); }
 

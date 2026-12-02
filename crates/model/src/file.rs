@@ -326,7 +326,14 @@ impl PreparedSave {
         publish: impl FnOnce(&Path, &Path, &FileVersion) -> Result<(), String>) -> Result<FileVersion, String> {
         let path = &self.path;
         let target = mode.destination(path).map_err(|e| format!("Could not save \"{}\". {e}", path.display()))?;
-        mode.stage_file(&target, self.text.into_bytes(),
+        self.write_recorded_at(mode, &target, publish)
+    }
+
+    /// Use the same resolved entry that the file worker reserved before starting to write.
+    pub fn write_recorded_at(self, mode: WriteMode, target: &Path,
+        publish: impl FnOnce(&Path, &Path, &FileVersion) -> Result<(), String>) -> Result<FileVersion, String> {
+        let path = &self.path;
+        mode.stage_file(target, self.text.into_bytes(),
             |why| format!("Could not save \"{}\". {why}", path.display()),
             |stage, dest, bytes, meta| {
                 let version = FileVersion::new(bytes, meta);

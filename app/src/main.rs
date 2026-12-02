@@ -477,7 +477,7 @@ enum FileResult {
     Elsewhere(Elsewhere),
     Saved(u64, Option<String>, solid_model::FileVersion, Option<Arc<disk::OpenDocument>>),
     Exported(String),
-    NewPath,
+    NewPath(Option<PathBuf>),
 }
 
 enum Elsewhere {
@@ -509,6 +509,7 @@ impl FileOperation {
 struct State {
     doc: Document,
     path: Option<PathBuf>,
+    initial_link_target: Option<PathBuf>,
     disk_version: Option<solid_model::FileVersion>,
     open_document: Option<Arc<disk::OpenDocument>>,
     lease_warning_shown: bool,
@@ -852,6 +853,7 @@ impl Default for State {
         State {
             doc: Document::new(),
             path: None,
+            initial_link_target: None,
             disk_version: None,
             open_document: None,
             lease_warning_shown: false,
@@ -2094,6 +2096,7 @@ impl App {
         self.s.clear_builds();
         self.s.doc = Document::new();
         self.s.path = None;
+        self.s.initial_link_target = None;
         self.s.disk_version = None;
         self.s.open_document = None;
         self.s.selection.clear();
@@ -2187,7 +2190,7 @@ impl App {
     }
 
     fn save_to(&mut self, cx: &mut Cx, path: PathBuf) {
-        let mode = if self.s.path.as_ref() == Some(&path) && self.s.disk_version.is_some() { WriteMode::Replace } else { WriteMode::CreateNew };
+        let mode = if self.s.path.as_ref() == Some(&path) && (self.s.disk_version.is_some() || self.s.initial_link_target.is_some()) { WriteMode::Replace } else { WriteMode::CreateNew };
         self.write_document(cx, path, mode, SaveRequest::Ordinary);
     }
 
@@ -2202,32 +2205,40 @@ impl App {
         let revision = self.s.doc.revision();
         let previous = if mode == WriteMode::Replace { self.s.disk_version.clone() } else { None };
         let current = self.s.open_document.clone();
+        let initial_link_target = self.s.initial_link_target.clone();
         self.start_file(cx, path, FileOperation::Save, move |chosen| {
             let name = chosen.file_name().unwrap_or(chosen.as_os_str()).to_string_lossy();
+            let target = disk::target(chosen, mode).map_err(|error| format!("Could not save \"{name}\". {error}"))?;
             let ordinary = matches!(request, SaveRequest::Ordinary);
             let anyway = !matches!(request, SaveRequest::SaveAs) || mode == WriteMode::CreateNew;
             let previous = match request {
                 SaveRequest::Ordinary => {
-                    disk::check(chosen, &name, previous.as_ref())?;
+                    if initial_link_target.as_ref().is_some_and(|original| original != &target) {
+                        return Err(format!("{name} changed on disk since this document was opened or saved. Use Save As to choose a name"));
+                    }
+                    disk::check(&target, &name, previous.as_ref())?;
                     previous
                 }
                 SaveRequest::Approved(version) => version,
                 SaveRequest::SaveAs if mode == WriteMode::Replace => {
-                    solid_model::FileVersion::read_existing(chosen)
+                    solid_model::FileVersion::read_existing(&target)
                         .map_err(|error| format!("Could not save \"{name}\". {error}"))?
                 }
                 SaveRequest::SaveAs => None,
             };
-            let lease = match disk::claim(chosen, current, anyway) {
+            let lease = match disk::claim_target(target.clone(), current, anyway) {
                 Ok(disk::OpenClaim::Held(lease)) => Some(lease),
                 Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::SaveAs(mode, previous))),
                 Err(_) => None,
             };
-            let version = if ordinary || mode == WriteMode::Replace {
-                snapshot.write_recorded(mode, |stage, dest, new| {
+            let version = snapshot.write_recorded_at(mode, &target, |stage, dest, new| {
+                if ordinary || mode == WriteMode::Replace {
                     disk::publish(stage, dest, &name, previous.as_ref(), new, disk::exchange)
-                })
-            } else { snapshot.write_version(mode) }?;
+                } else {
+                    solid_model::publish_checked(stage, dest, None, |path| new.matches(path), disk::exchange)
+                        .map_err(|error| error.to_string())
+                }
+            })?;
             Ok(FileResult::Saved(revision, note, version, lease))
         });
     }
@@ -2239,7 +2250,11 @@ impl App {
     fn read_document(&mut self, cx: &mut Cx, path: PathBuf, allow_new: bool, anyway: bool) {
         let current = self.s.open_document.clone();
         self.start_file(cx, path, FileOperation::Open, move |path| {
-            if allow_new && !path.exists() { return Ok(FileResult::NewPath); }
+            if allow_new && path.metadata().is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound) {
+                let target = path.is_symlink().then(|| disk::target(path, WriteMode::Replace)).transpose()
+                    .map_err(|error| format!("Could not open \"{}\". {error}", path.display()))?;
+                return Ok(FileResult::NewPath(target));
+            }
             let lease = match disk::claim(path, current, anyway) {
                 Ok(disk::OpenClaim::Held(lease)) => Some(lease),
                 Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open)),
@@ -2303,6 +2318,7 @@ impl App {
         match result {
             Ok(FileResult::Saved(revision, note, version, lease)) => {
                 self.s.open_document = lease;
+                self.s.initial_link_target = None;
                 self.s.disk_version = Some(version);
                 self.s.doc.acknowledge_save(revision);
                 let mut message = format!("Saved {}", path.display());
@@ -2317,7 +2333,8 @@ impl App {
                 self.status(cx, &count);
                 return;
             }
-            Ok(FileResult::NewPath) => {
+            Ok(FileResult::NewPath(target)) => {
+                self.s.initial_link_target = target;
                 self.s.disk_version = None;
                 self.s.path = Some(path);
                 self.status(cx, "Ready");
@@ -2341,6 +2358,7 @@ impl App {
             }
             Ok(FileResult::Opened(doc, version, lease)) => {
                 self.s.open_document = lease;
+                self.s.initial_link_target = None;
                 self.s.disk_version = Some(version);
                 self.s.doc = doc;
                 self.s.selection.clear();
@@ -3488,7 +3506,7 @@ mod tests {
     fn save_refuses_a_document_that_appeared_after_startup() {
         let (mut cx, mut app) = widget_tree_without_a_window();
         let path = std::env::temp_dir().join(format!("first-save-{}.solid", std::process::id()));
-        app.start_file(&mut cx, path.clone(), FileOperation::Open, |_| Ok(FileResult::NewPath));
+        app.start_file(&mut cx, path.clone(), FileOperation::Open, |_| Ok(FileResult::NewPath(None)));
         wait_for_file(&mut cx, &mut app);
         app.command(&mut cx, Command::Add(ShapeKind::Box));
         let flange = include_bytes!("../../samples/flange.solid");

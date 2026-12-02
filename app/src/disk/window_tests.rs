@@ -89,3 +89,31 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
     assert_eq!(Document::open(&copy).unwrap().items(), app.s.doc.items());
     assert!(!app.s.doc.is_modified());
 }
+
+#[cfg(unix)]
+#[test]
+fn creating_a_dangling_links_target_keeps_its_real_path_leased() {
+    for save_as in [true, false] {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let dir = std::env::temp_dir().join(format!("solid-dangling-lease-{}-{save_as}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("target.solid");
+        let alias = dir.join("first.solid");
+        std::os::unix::fs::symlink("second.solid", &alias).unwrap();
+        std::os::unix::fs::symlink(&path, dir.join("second.solid")).unwrap();
+        if !save_as {
+            app.read_document(&mut cx, alias.clone(), true, false);
+            wait_for_file(&mut cx, &mut app);
+        }
+        app.s.doc.add(ShapeKind::Sphere);
+        if save_as { save_reply(&mut cx, &mut app, alias.clone()); }
+        else { app.save(&mut cx); wait_for_file(&mut cx, &mut app); }
+        assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
+        assert!(matches!(disk::claim(&path, None, false).unwrap(), disk::OpenClaim::Elsewhere),
+            "the new target can be opened without a warning");
+        assert!(alias.is_symlink());
+        app.new_document(&mut cx);
+        assert!(matches!(disk::claim(&path, None, false).unwrap(), disk::OpenClaim::Held(_)));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}
