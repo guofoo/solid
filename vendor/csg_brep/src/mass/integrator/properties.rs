@@ -559,6 +559,13 @@ pub fn brep_properties(
     attributes: &PropertyAttributes<'_>,
 ) -> Result<PreciseProperties> {
     let bbox = qbrep::calculate_bounding_box(k, &mut *b, BoundingBoxOptions::default())?;
+    selected_properties(k, b, accuracy, origin, behavior, attributes, &bbox, PPF_ALL)
+}
+
+fn selected_properties(
+    k: &Kernel, b: &mut Brep, accuracy: f64, origin: Point3, behavior: MassPropertyBehavior,
+    attributes: &PropertyAttributes<'_>, bbox: &Extent3d, flags: u64,
+) -> Result<PreciseProperties> {
     let size = bbox.size();
     let estimated = size.z.max(size.x.max(size.y));
     let estimated = estimated * estimated / 100.0;
@@ -626,7 +633,7 @@ pub fn brep_properties(
                     origin,
                     estimated,
                     if separating { 0.0 } else { mass.y },
-                    PPF_ALL,
+                    flags,
                 )?;
                 if separating && k.fixes.brep_area_between_solid_and_void {
                     // Not upstream (WR-535, the fork's source fork@d2d9586): the
@@ -773,13 +780,13 @@ pub fn brep_volume(
 ) -> Result<f64> {
     valid_api_number(accuracy)?;
     let bbox = qbrep::calculate_bounding_box(k, &mut *b, BoundingBoxOptions::default())?;
-    Ok(brep_properties(
+    Ok(selected_properties(
         k,
         b,
         accuracy,
         bbox.mid(),
         MassPropertyBehavior::default(),
-        attributes,
+        attributes, &bbox, crate::topology::face::p2::PPF_VOLUME,
     )?
     .volume)
 }
