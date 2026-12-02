@@ -352,6 +352,7 @@ impl App {
                 names[0].description, names[1].description
             ),
         };
+        let revision = self.s.doc.revision();
         let result = if let Some(id) = replace {
             self.s
                 .doc
