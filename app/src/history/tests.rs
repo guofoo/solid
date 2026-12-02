@@ -751,8 +751,10 @@ fn rollback_excludes_a_cuts_tool_and_the_tools_of_its_successors_from_measuremen
         let item = s.doc.item(excluded).unwrap();
         assert_eq!(s.measure(item), super::ROLLED_MEASURE, "{}", item.name);
         assert!(s.body_mass(item).is_none() && s.mass_note(item).is_none());
-        assert!(s.tree_rows().iter().find(|r| r.id == excluded).unwrap().rolled_back);
+        assert!(s.tree_rows().iter().find(|r| !r.heading && r.id == excluded).unwrap().rolled_back);
     }
+    // The live part heading and its excluded last feature share an item id.
+    assert!(!s.tree_rows().iter().find(|r| r.heading && r.id == later).unwrap().rolled_back);
     assert_eq!(s.rolled_rows(), [tool, cut, later, round, next_tool].into());
     assert!(!s.rolled_rows().contains(&separate));
     assert!(!s.rolled_rows().contains(&stock));
