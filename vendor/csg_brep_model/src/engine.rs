@@ -858,6 +858,15 @@ impl Worker {
                 Answer::FinishEdges(FinishEdges { edges, planes })
             }
             Want::Display => {
+                // A rigid placement preserves the two complete skins of a hollow primitive.
+                let generator = steps.iter().rev().find(|s| {
+                    !matches!(s.op, BrepOp::Place { scale, .. } if scale == [1.; 3] && s.inputs.len() == 1)
+                });
+                if generator.is_some_and(|s| matches!(s.op, BrepOp::Shell { .. })) {
+                    if let Some(p) = ops::shell_round::display(k, copy, &kept.body)? {
+                        return Ok(Answer::Display(p));
+                    }
+                }
                 if let Some(p) = whole_round(k, copy, &kept.body, &last.op)? { return Ok(Answer::Display(p)); }
                 let (volume, centre) = match kept.volume_centre { Some(vc) => vc, None => query::volume_centre(k, copy).map_err(|e| e.classify(DiagnosticKind::Volume))? };
                 makepad_csg_brep::limits::probe();

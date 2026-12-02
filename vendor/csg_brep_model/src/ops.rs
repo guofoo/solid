@@ -4,6 +4,8 @@
 //! extrusions leave their sketch plane along its normal; a revolve turns about Y with
 //! sketch u the radius and v the height.
 
+mod shell_check;
+pub(crate) mod shell_round;
 use crate::guard::{BrepError, DiagnosticKind};
 use crate::profile::{sketch_curves, Frame};
 use makepad_csg_brep::blend::fillet_executive::session::FilletSession;
@@ -548,7 +550,8 @@ fn needs_planar_mitres(k: &Kernel, b: &mut Body) -> Result<bool, BrepError> {
 /// thicker than that. Nor does a shell that kept the part solid inside get out ([`shell_wrong`]):
 /// it is refused too, in the same words, and so is one the checks cannot read.
 ///
-/// Cost of the checks, on the B-rep worker: one exact volume and area of the shell, and
+/// Each output face must also certify its offset, rim or rolling support, and each
+/// picked cap must connect to the cavity. Additional checks use exact mass and
 /// [`crossed`]'s tessellation and nearest-face searches.
 pub fn shell(k: &mut Kernel, b: &Body, thickness: f64, open: &[FaceId]) -> Result<Body, BrepError> {
     if thickness <= 0.0 {
@@ -560,7 +563,8 @@ pub fn shell(k: &mut Kernel, b: &Body, thickness: f64, open: &[FaceId]) -> Resul
         offset: OffsetOptions { distance: -thickness, extend_convex_edges: mitre, merge_results: true },
         ..ShellOptions::default()
     };
-    let mut out = match shell_brep_simple(k, b, options, open) {
+    let cone = if open.is_empty() { shell_check::closed_cone(k, b, thickness)? } else { None };
+    let mut out = match cone.map_or_else(|| shell_brep_simple(k, b, options, open), Ok) {
         Ok(out) => out,
         Err(e) if e.is_unported() => return Err(e.into()),
         Err(e) => {
@@ -576,15 +580,20 @@ pub fn shell(k: &mut Kernel, b: &Body, thickness: f64, open: &[FaceId]) -> Resul
         }
     };
     check_solid(&out, "shell")?;
-    let source_volume = crate::query::volume_centre(k, &mut source)?.0;
-    let retained = crate::query::volume_centre(k, &mut out)?.0;
+    let source_volume = shell_round::volume(k, &mut source)?;
+    let retained = shell_round::volume(k, &mut out)?;
     // Measuring two copies of an unchanged solid can differ by a few ulps.
     // Such a difference is no evidence that the offset removed a cavity.
     if !(retained > 0. && source_volume - retained > source_volume * 1e-10) {
         return Err(input("the shell must leave a cavity and some material; reduce its thickness"));
     }
     let wrong = match shell_wrong(k, b, open, &mut out, thickness) {
-        Ok(None) => return Ok(out),
+        Ok(None) => {
+            if let Some(reason) = shell_check::verify(k, &mut b.clone(), open, &mut out, thickness)? {
+                return Err(BrepError::Classified {kind: DiagnosticKind::ShellDetail(reason.clone()), message: reason});
+            }
+            return Ok(out);
+        }
         Ok(Some(wrong)) => wrong,
         // a shell the checks cannot read (a face the merge left without area) is no shell either
         Err(BrepError::Kernel(e)) => ShellWrong::Unreadable(e),

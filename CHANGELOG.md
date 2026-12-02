@@ -2,6 +2,23 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.30.3: the repairs for the second reviews (2026-12-02)
+
+This release includes the repairs from `fixshell`.
+
+### Shell walls and openings
+
+- Shell verifies its inner surfaces against the inward normal offsets of the original faces.
+  A drafted circular wall keeps its cone angle, including where the cavity ends at an apex.
+  A picked cap must actually open into the cavity before the part can be called exact.
+
+- Closed shells on a ball or ring torus now build and export as exact solids with a cavity.
+
+**Known problems**
+
+- A cap too narrow for the offset to reach, or a surface whose offset cannot be verified,
+  can still require triangles. STEP lists the approximate body as omitted.
+
 ## v0.30.2: the repairs for the reviews, second part (2026-12-02)
 
 ### Face and edge picks

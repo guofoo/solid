@@ -6,6 +6,7 @@ use makepad_csg_graph::{BrepEntity, BrepOp, Graph, NodeId};
 use makepad_csg_math::{dvec3, Vec3d};
 use makepad_csg_mesh::TriMesh;
 
+#[derive(Clone)]
 pub(super) struct Round {
     op: BrepOp,
     placements: Vec<(P3, P3)>,
@@ -13,6 +14,16 @@ pub(super) struct Round {
 }
 
 use super::recipe::supported_length as valid;
+
+fn check_triangle_budget(triangles: u64) -> Result<(), BuildError> {
+    if triangles > 250_000 {
+        return Err(BuildError::refused(
+            "The exact surface exceeds the display triangle budget.",
+            crate::approximation::Approximation::TriangleBudget,
+        ));
+    }
+    Ok(())
+}
 
 impl Round {
     pub fn identify(mut solid: &Solid) -> Option<Self> {
@@ -104,9 +115,7 @@ impl Round {
             BrepOp::Cylinder { radius, .. } => (segments_for(radius, chord, crate::mesh_engine::ROUND_SEGMENTS), 2),
             _ => unreachable!(),
         };
-        if 2 * u64::from(segments) * u64::from(rings) > 250_000 {
-            return Err(BuildError::refused("The exact surface exceeds the display triangle budget.", crate::approximation::Approximation::TriangleBudget));
-        }
+        check_triangle_budget(2 * u64::from(segments) * u64::from(rings))?;
         let mut mesh = match self.op {
             BrepOp::Sphere { radius } => shape::sphere(radius, segments, rings),
             BrepOp::Torus { radius, tube } => shape::torus(radius, tube, segments, rings),
@@ -188,5 +197,84 @@ impl Round {
             *p = transform(*p, 1.);
         }
         Ok(mesh)
+    }
+}
+
+/// The same periodic grids as a whole primitive, with reversed winding on
+/// the cavity. Only two complete, measured faces of a certified Shell qualify.
+pub(super) struct RoundShell {
+    outer: Round,
+    inner: Round,
+}
+
+impl RoundShell {
+    pub fn identify(mut solid: &Solid) -> Option<Self> {
+        let mut placements = Vec::new();
+        loop {
+            match solid {
+                Solid::Tagged { solid: inner, .. } => solid = inner,
+                Solid::Placed {
+                    solid: inner,
+                    position,
+                    rotation,
+                } => {
+                    placements.push((*position, *rotation));
+                    solid = inner;
+                }
+                _ => break,
+            }
+        }
+        let Solid::Shell {
+            solid,
+            thickness,
+            open,
+        } = solid
+        else {
+            return None;
+        };
+        if !open.is_empty() {
+            return None;
+        }
+        let mut outer = Round::identify(solid)?;
+        outer.placements.extend(placements.into_iter().rev());
+        let mut inner = outer.clone();
+        match &mut inner.op {
+            BrepOp::Sphere { radius } if *radius > *thickness => *radius -= *thickness,
+            BrepOp::Torus { tube, .. } if *tube > *thickness => *tube -= *thickness,
+            _ => return None,
+        }
+        Some(Self { outer, inner })
+    }
+
+    pub fn mesh(&self, faces: &[BrepEntity]) -> Result<TriMesh, BuildError> {
+        let mismatch = || BuildError::new("The hollow primitive has unexpected boundary faces.");
+        let [a, b] = faces else {
+            return Err(mismatch());
+        };
+        let (outer, inner) = if a.size > b.size { (a, b) } else { (b, a) };
+        for (round, face) in [(&self.outer, outer), (&self.inner, inner)] {
+            let area = match round.op {
+                BrepOp::Sphere { radius } => 4. * std::f64::consts::PI * radius * radius,
+                BrepOp::Torus { radius, tube } => 4. * std::f64::consts::PI.powi(2) * radius * tube,
+                _ => return Err(mismatch()),
+            };
+            if face.normal.is_some() || (face.size - area).abs() > area * 1e-6 {
+                return Err(mismatch());
+            }
+        }
+        let mut outside = self.outer.mesh(std::slice::from_ref(outer))?;
+        let mut cavity = self.inner.mesh(std::slice::from_ref(inner))?;
+        check_triangle_budget((outside.triangles.len() + cavity.triangles.len()) as u64)?;
+        for t in &mut cavity.triangles {
+            t.swap(0, 1);
+        }
+        for ns in cavity.corner_normals.chunks_exact_mut(3) {
+            ns.swap(0, 1);
+            for n in ns {
+                *n = -*n;
+            }
+        }
+        outside.merge(&cavity);
+        Ok(outside)
     }
 }
