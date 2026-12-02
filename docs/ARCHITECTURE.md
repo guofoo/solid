@@ -80,7 +80,8 @@ positions are offsets from the centre of the named face in its generating item's
 The preview reuses resolved points for an unchanged input recipe. The replacement worker
 rebinds selected and hovered parts by a unique name, or by the local hit for point picks.
 Only explicit document edits persist names. Geometry caches, kernel keys and per-build
-face and edge numbers stay out of the file.
+face and edge numbers stay out of the file. An edge-directed repeat is lowered after the engine
+resolves the named straight edge on its seed. The file holds the name, spacing and count.
 
 ## Sketches (v0.3, reworked in v0.5)
 
@@ -119,6 +120,12 @@ The demo scripts of all earlier versions must keep passing: they are the regress
 read button names, field order and status texts, so a change to any of those is a change to
 a script, made on purpose and listed.
 
+## File opens
+
+The file worker takes a shared OS lock in the temporary directory, keyed by canonical document
+path. A short exclusive probe detects another copy before reading. An approved open takes its
+own shared lock. Save keeps the path reservation across atomic replacement.
+
 ## Threads
 
 - The UI thread never blocks. Evaluation runs on a worker; the viewport shows the last good
@@ -132,7 +139,9 @@ sketch and kernel crates. Its look is the model for this one.
 
 - The scene is drawn into a pass of its own (colour and depth textures) and shown on a quad, as
   Makepad's `examples/hello_3d` does.
-- Camera: orbit, pan, zoom, fit, standard views. Perspective, 32 degrees.
+- Camera: orbit, pan, pointer-anchored zoom, fit and true elevations. Parallel by default.
+  Perspective uses a 32° vertical field of view. Sketch editing keeps its own parallel camera.
+  Drawing, edge occlusion, rays and handles use the active projection.
 - Drawing: shaded faces lit from the viewer's side, sharp edges as lines of constant width on
   screen, a ground grid with coloured axes, and the handles of the active tool in front of all.
 - Picking: a ray cast against the body meshes on the CPU. Handles are picked by distance on screen.

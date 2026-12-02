@@ -2,6 +2,34 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.19 "Everyday" (2026-12-02)
+
+- **True elevations.** Front, Back, Top, Bottom, Right and Left start as parallel views, and
+  orbit stays parallel. Use **Perspective** next to **Iso** to switch the model projection.
+  Wheel zoom stays centred on the pointer. Sketch editing keeps its usual view.
+- **Units and expressions in fields.** Enter `1in + 2mm`, `1.2cm`, `2ft` or `2*(3+4)`.
+  Angles accept `deg` and `rad`. Lengths and angles return to millimetres and degrees after
+  Return. Counts accept whole results such as `2+2`. A refusal names an unknown suffix.
+- **Open a file that another copy already has open.** The window offers **Open Anyway** and
+  **Cancel**, including from a command-line path. Save still checks for changes on disk.
+- **Pattern along an edge.** Pick one straight edge of the seed and press **Linear Pattern**.
+  It works on a body, a hole or a cut. The pattern follows the named edge when you edit the
+  seed. Edit **Direction** to X, Y or Z to switch back to an axis. Negative spacing reverses a
+  row. The new file version is used when a document contains an edge-directed pattern.
+
+`demos/v0.19.sh` checks the elevations on frames, the Perspective button, typed units and
+expressions, both answers to the open warning, and four bores following a slanted edge.
+
+**Known problems**
+
+- Edge directions need an exact input and a unique name. The worker can keep the previous
+  picture while it resolves a changed edge. If the edge is gone or split, choose an axis or
+  recreate the pattern with another edge.
+- The open warning covers canonical paths in the same temporary directory, including symlinks.
+  Hard links with different names and copies using different temporary directories can bypass it.
+  OS locks are released when a process exits. Save's disk-version check still applies.
+- The known problems under v0.14.5 still apply.
+
 ## v0.14.5: Delete acts on what was clicked (2026-12-01)
 
 The tester who found that Delete removed the whole part rechecked v0.14.4: all eight of their
