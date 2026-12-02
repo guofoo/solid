@@ -109,7 +109,7 @@ impl FileVersion {
         let bytes = self.bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(&self.bytes);
         bytes.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{')
             && makepad_strict_json::parse_depth(bytes, JSON_DEPTH).is_ok_and(|root|
-                root.get("format").and_then(Value::as_str) == Some(FORMAT))
+                root.get("format").and_then(|value| value.as_str()) == Some(FORMAT))
     }
 
     pub fn matches(&self, path: &Path) -> bool {

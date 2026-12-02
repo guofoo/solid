@@ -130,7 +130,7 @@ Only explicit document edits persist names. Geometry caches, kernel keys and per
 face and edge numbers stay out of the file. The engine lowers a picked repeat after resolving
 its name on the seed to a straight edge, flat plane or cylindrical axis. The exact mesh also
 exposes line segments and circular or cylindrical axes to Measure, which computes the shortest
-distances in model coordinates. Density follows the part through its stock history, and mass is density times the
+distances in model coordinates. Density is an item property, and mass is density times the
 current measured volume. File version 18 covers a non-default density, a named mirror face,
 or a picked circular axis. Plane definitions and links require version 19.
 
@@ -195,9 +195,8 @@ a script, made on purpose and listed.
 ## File opens
 
 The file worker takes a shared OS lock in the temporary directory, keyed by canonical document
-path and, on Unix, device and inode. A short exclusive probe detects another copy before Open or Save As. An approved copy
-takes its own shared lock. If the registry is unavailable, the window reports that once and
-continues opening and saving. Save keeps the path reservation across atomic replacement.
+path. A short exclusive probe detects another copy before reading. An approved open takes its
+own shared lock. Save keeps the path reservation across atomic replacement.
 
 ## Threads
 
