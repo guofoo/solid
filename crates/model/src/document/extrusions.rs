@@ -117,7 +117,7 @@ impl Document {
             _ => None,
         };
         let root_profile = |id| self.item(id).and_then(Item::sketch)
-            .is_some_and(|s| !s.outlines.is_empty() && self.parent_of(id).is_none());
+            .is_some_and(|s| s.has_closed_profile() && self.parent_of(id).is_none());
         let pair = match selection {
             &[a, b] if root_profile(a) => Some((a, b)),
             &[a, b] => Some((b, a)),

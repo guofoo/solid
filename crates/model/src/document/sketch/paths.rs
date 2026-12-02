@@ -129,8 +129,8 @@ impl Sketch {
     pub(crate) fn check_section_input(&self, id: ItemId, feature: &Kind) -> Result<(), String> {
         match feature {
             Kind::Sweep { path, .. } if id == *path => self.single_chain(None).map(|_| ()),
-            Kind::Sweep { .. } if self.outlines.is_empty() => Err("The sweep profile needs a closed outline.".into()),
-            Kind::Loft { .. } if self.outlines.len() != 1 => {
+            Kind::Sweep { .. } if !self.has_closed_profile() => Err("The sweep profile needs a closed outline.".into()),
+            Kind::Loft { .. } if !self.has_closed_profile() || self.outlines.len() != 1 => {
                 Err("Each loft section needs exactly one closed outline.".into())
             }
             _ => Ok(()),

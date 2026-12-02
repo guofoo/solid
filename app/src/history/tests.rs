@@ -438,6 +438,7 @@ fn an_open_base_keeps_the_last_picture_and_leaves_successors_waiting_in_either_h
                 },
             )
             .unwrap();
+        s.doc.sketch_add(sketch, Outline::Circle { center: [-12., 0.], radius: 2. }).unwrap();
         let base = s.doc.extrude(sketch, 10.).unwrap();
         let hole = hole(&mut s, base);
         let fillet = s.doc.fillet(hole, 1., vec![[30., 5., 20.]]).unwrap();

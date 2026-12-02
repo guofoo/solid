@@ -2,6 +2,10 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- Opening a side of an extruded plate could turn its hole into a solid plug. The feature now reports “no closed outline” and keeps the last good picture until the contour is closed.
+
 ## v0.22 “Sketch on the part” (2026-12-02)
 
 - In **Edit Sketch** on a flat face, click a support edge and press **Convert**. Shift-click

@@ -10,7 +10,7 @@ impl Document {
             Kind::Loft { sections } => sections,
             _ => return None,
         };
-        ids.iter().filter_map(|id| self.item(*id)).find(|i| i.sketch().is_some_and(|s| s.outlines.is_empty()))
+        ids.iter().filter_map(|id| self.item(*id)).find(|i| i.sketch().is_some_and(|s| !s.has_closed_profile()))
     }
 
     fn sketch_frame(&self, id: ItemId) -> Option<SketchFrame> {

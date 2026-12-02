@@ -34,7 +34,7 @@ fn any_input(doc: &Document, root: &Item, matches: impl Fn(&Item, bool) -> bool)
 }
 
 fn open_profile(item: &Item, rail: bool) -> bool {
-    !rail && matches!(&item.kind, Kind::Sketch(s) if s.outlines.is_empty())
+    !rail && matches!(&item.kind, Kind::Sketch(s) if !s.has_closed_profile())
 }
 
 pub(super) fn has_open_profile(doc: &Document, item: &Item) -> bool {

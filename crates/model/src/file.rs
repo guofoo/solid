@@ -513,7 +513,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
         if matches!(feature.kind, Kind::Sweep { .. } | Kind::Loft { .. }) {
             for id in feature.input_ids() {
                 if let Kind::Sketch(s) = &items[indices[id]].kind {
-                    if version >= OUTLINES_SINCE && s.outlines.is_empty() && !matches!(feature.kind, Kind::Sweep { path, .. } if path == *id) {
+                    if version >= OUTLINES_SINCE && !s.has_closed_profile() && !matches!(feature.kind, Kind::Sweep { path, .. } if path == *id) {
                         continue;
                     }
                     s.check_section_input(*id, &feature.kind).map_err(|e| damaged(&format!("feature {}: {e}", feature.id)))?;
