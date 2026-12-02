@@ -292,7 +292,14 @@ impl State {
         if self.editor.as_ref().is_some_and(|e| e.id == id) {
             return Some(SketchLook::Active);
         }
-        (self.doc.parent_of(id).is_none() || self.selection.contains(&id))
+        // While the feature built from it has failed or waits, its body is not drawn: show the
+        // sketch, so the person sees what there is to fix.
+        // A Cut or Union made by Extrude is the feature of the tool's sketch.
+        let unbuilt = |feature| self.build_failure(feature).is_some()
+            || self.history.row(feature).is_some_and(|row| row.waiting_for.is_some());
+        let feature_unbuilt = |tool| unbuilt(tool) || self.doc.parent_of(tool)
+            .is_some_and(|cut| self.doc.extrusion_settings(cut).is_some_and(|s| s.tool == tool) && unbuilt(cut));
+        (self.doc.parent_of(id).is_none_or(feature_unbuilt) || self.selection.contains(&id))
             .then_some(SketchLook::Idle)
     }
     fn root_sketch(&self, id: ItemId) -> Option<&Sketch> {
@@ -669,6 +676,44 @@ mod tests {
         s.edit_sketch();
         assert_eq!(s.sketch_look(a), Some(SketchLook::Active));
         assert_eq!(s.sketch_look(b), Some(SketchLook::Idle));
+    }
+    // Review E, S4: while the feature built from a sketch has failed or waits, its body is
+    // not drawn; the sketch is, so the person sees what there is to fix. It is hidden again
+    // when the feature builds.
+    #[test]
+    fn a_sketch_is_shown_while_its_feature_has_failed_or_waits_and_hidden_once_it_builds() {
+        use solid_engine::{BuildError, FaceGrid};
+        let mut s = State::default();
+        let profile = circle(&mut s, 0.);
+        s.selection.clear();
+        let f = s.doc.extrude(profile, 10.).unwrap();
+        assert_eq!(s.sketch_look(profile), None);
+        s.failures.insert(f, BuildError::new("injected failure"));
+        assert_eq!(s.sketch_look(profile), Some(SketchLook::Idle));
+        s.failures.clear();
+        assert_eq!(s.sketch_look(profile), None);
+        // A boss on a block waits while the block has failed; its sketch is shown too.
+        let block = s.doc.add(ShapeKind::Box);
+        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(block).unwrap()).unwrap();
+        let face = mesh.face_at([0., 10., 0.], [0., 1., 0.]).unwrap() as usize;
+        let grid = FaceGrid { origin: [0., 10., 0.], u: [1., 0., 0.], normal: [0., 1., 0.] };
+        let sketch = s.doc.add_sketch(Plane::Xz);
+        s.doc.attach_sketch(sketch, block, mesh.face_name(face).unwrap().clone(),
+            grid, Plane::Xz, (grid.origin, [0.; 3])).unwrap();
+        s.doc.try_sketch_add(sketch, Outline::Rect { center: [0., 0.], size: [4., 4.] }).unwrap();
+        let (boss, _) = s.doc.extrude_on_body(CombineMode::Union, block, sketch, 5.).unwrap();
+        s.selection.clear();
+        assert_eq!(s.sketch_look(sketch), None);
+        s.failures.insert(block, BuildError::new("injected failure"));
+        assert_eq!(s.sketch_look(sketch), None, "the boss has not been told yet");
+        s.failures.insert(boss, BuildError::new("waiting"));
+        assert!(s.build_failure(boss).unwrap().message.contains("injected failure"), "the boss waits for the block");
+        assert_eq!(s.sketch_look(sketch), Some(SketchLook::Idle));
+        s.failures.clear();
+        assert_eq!(s.sketch_look(sketch), None);
+        // The profile of the failed feature's input is not shown: only the feature's own sketch.
+        s.failures.insert(boss, BuildError::new("injected failure"));
+        assert_eq!(s.sketch_look(profile), None);
     }
     #[test]
     fn undoing_and_redoing_the_feature_restores_and_hides_the_unselected_sketch() {
