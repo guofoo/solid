@@ -67,16 +67,32 @@ fn a_point_far_from_every_edge_is_refused_by_both_engines() {
 
 #[test]
 fn a_new_face_command_cannot_project_a_distant_click_onto_mesh_stock() {
-    use solid_engine::{FacePick,NodeTag};
-    for stock in [Solid::Box {size:[20.;3]},Solid::Sphere {radius:8.}] {
-        let at=FacePick {point:[0.,100.,0.],normal:[0.,1.,0.]};
+    use solid_engine::{FacePick, NodeTag};
+    for stock in [Solid::Box { size: [20.; 3] }, Solid::Sphere { radius: 8. }] {
+        let at = FacePick {
+            point: [0., 100., 0.],
+            normal: [0., 1., 0.],
+        };
         for feature in [
-            Solid::Hole {solid:stock.clone().into(),diameter:2.,depth:None,at},
-            Solid::Shell {solid:stock.clone().into(),thickness:1.,open:Some(at)},
+            Solid::Hole {
+                solid: stock.clone().into(),
+                diameter: 2.,
+                depth: None,
+                at,
+            },
+            Solid::Shell {
+                solid: stock.clone().into(),
+                thickness: 1.,
+                open: Some(at),
+            },
         ] {
-            let mut tag=NodeTag::new(32,"Finish"); tag.capture=true;
-            let reason=MeshEngine::mesh_only().build(&feature.tagged(tag)).unwrap_err().message;
-            assert!(reason.contains("Pick it again"),"{reason}");
+            let mut tag = NodeTag::new(32, "Finish");
+            tag.capture = true;
+            let reason = MeshEngine::mesh_only()
+                .build(&feature.tagged(tag))
+                .unwrap_err()
+                .message;
+            assert!(reason.contains("Pick it again"), "{reason}");
         }
     }
 }
@@ -84,9 +100,55 @@ fn a_new_face_command_cannot_project_a_distant_click_onto_mesh_stock() {
 #[test]
 fn reopening_a_point_only_hole_does_not_drill_a_distant_parallel_face() {
     use solid_engine::FacePick;
-    let h=Solid::Hole { solid: Solid::Box {size:[20.;3]}.into(),at:FacePick {point:[0.,100.,0.],normal:[0.,1.,0.]},diameter:2.,depth:Some(3.) };
-    for mut engine in [MeshEngine::mesh_only(),MeshEngine::new()] {
-        let error=engine.build(&h).err().expect("a point-only hole found a plate 90 mm away");
-        assert!(error.message.contains("Pick it again"),"{error}");
+    let h = Solid::Hole {
+        solid: Solid::Box { size: [20.; 3] }.into(),
+        at: FacePick {
+            point: [0., 100., 0.],
+            normal: [0., 1., 0.],
+        },
+        diameter: 2.,
+        depth: Some(3.),
+    };
+    for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
+        let error = engine
+            .build(&h)
+            .err()
+            .expect("a point-only hole found a plate 90 mm away");
+        assert!(error.message.contains("Pick it again"), "{error}");
+    }
+}
+
+#[test]
+fn a_point_only_hole_and_pattern_seed_share_the_same_axial_limit() {
+    use solid_engine::FacePick;
+    for gap in [2., 2.0001] {
+        let at = FacePick {
+            point: [0., 10. - gap, 0.],
+            normal: [0., 1., 0.],
+        };
+        let stock = Solid::Box { size: [20.; 3] };
+        for solid in [
+            Solid::Hole {
+                solid: stock.clone().into(),
+                at,
+                diameter: 1.,
+                depth: Some(3.),
+            },
+            Solid::Holes {
+                solid: stock.into(),
+                seed: at,
+                picks: vec![at],
+                diameter: 1.,
+                depth: Some(3.),
+            },
+        ] {
+            for mut engine in [MeshEngine::new(), MeshEngine::mesh_only()] {
+                assert_eq!(
+                    engine.build(&solid).is_ok(),
+                    gap == 2.,
+                    "entry displacement {gap}"
+                );
+            }
+        }
     }
 }

@@ -9,6 +9,10 @@ use makepad_csg_graph::{BoolMode, Graph, NodeId, Op, Open};
 use makepad_csg_mesh::TriMesh;
 use std::sync::Arc;
 
+// Older point-only holes followed a small change in stock thickness along their drill axis.
+// The historical 8-to-12 mm symmetric plate edit moves either surface by two millimetres.
+pub(crate) const DRILL_AXIAL_TOLERANCE: f64 = 2.0;
+
 pub(super) fn normal(pick: FacePick) -> Result<P3, BuildError> {
     if !pick.point.iter().all(|x| x.is_finite()) {
         return Err(BuildError::new("The face pick needs three finite coordinates."));
@@ -45,8 +49,12 @@ fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, BuildError> {
         let v = mesh.vertices[i as usize];
         [v.x, v.y, v.z]
     })));
-    entry_on_faces(faces, p, n).map(|(_, hit)| hit)
-        .ok_or_else(|| BuildError::new("The hole axis no longer meets the body."))
+    let (_, hit) = entry_on_faces(faces, p, n)
+        .ok_or_else(|| BuildError::new("The hole axis no longer meets the body."))?;
+    if dot(sub(hit.point,p),n).abs() > DRILL_AXIAL_TOLERANCE {
+        return Err(BuildError::new("The face is no longer at the stored point. Pick it again."));
+    }
+    Ok(hit)
 }
 
 pub(super) fn root_clearance(mesh: &TriMesh, point: P3, outward: P3, size: f64) -> Result<(), BuildError> {
@@ -80,9 +88,6 @@ pub(super) fn drill_entry(input: &TriMesh, at: FacePick, shift: Option<f64>, ind
         if shift.is_some() { BuildError::new(format!("Hole copy {}: {}", index + 1, e.message)) } else { e }
     })?;
     let start = surface.point;
-    if shift.is_none() && dot(sub(start,entry),n).abs() > crate::display::mesh_pick_tolerance(input) {
-        return Err(BuildError::new("The face is no longer at the stored point. Pick it again."));
-    }
     if shift.is_some() {
         let gap = dot(sub(start, entry), n).abs();
         let magnitude = entry.iter().map(|v| v.abs()).fold(1., f64::max);

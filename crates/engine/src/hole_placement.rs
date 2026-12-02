@@ -48,7 +48,9 @@ impl HolePlacement {
         } else {
             let hit = mesh.hole_entry(pick)?;
             let displacement = sub(hit.1.point, pick.point);
-            if !mesh.within_rebind_tolerance(dot(displacement, displacement)) { return None; }
+            if dot(displacement, displacement) > crate::finish::DRILL_AXIAL_TOLERANCE.powi(2) {
+                return None;
+            }
             hit
         };
         let normal = turn(matrix, mesh.face_info[face as usize].normal?);

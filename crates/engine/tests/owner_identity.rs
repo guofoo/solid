@@ -38,12 +38,7 @@ fn resizing_an_identical_sibling_preserves_both_distinct_owners() {
     t.picks = before.captured.clone();
     t.capture = false;
     let b = e.build(&source(20.)).unwrap();
-    eprintln!(
-        "exact {}, unchanged top {:?}, sibling {:?}",
-        b.exact,
-        b.face_name(b.face_at(p, n).unwrap() as usize),
-        b.face_name(b.face_at([40., 5., 0.], n).unwrap() as usize)
-    );
+
     for (p, id) in [([0., 5., 0.], 1), ([40., 5., 0.], 2)] {
         assert_eq!(
             b.face_name(b.face_at(p, n).unwrap() as usize)
@@ -52,8 +47,8 @@ fn resizing_an_identical_sibling_preserves_both_distinct_owners() {
         );
     }
     let after = e.build(&drill(source(20.), t, p, n));
-    eprintln!("after {:?}", after.as_ref().map(|m| m.centre));
-    assert!(after.is_ok());
+
+    assert!(after.unwrap().exact);
 }
 
 #[test]
@@ -95,9 +90,5 @@ fn a_named_oblique_hole_uses_evaluation_precision_at_every_placement() {
         }
         let r = e.build(&drill(solid, t.clone(), p, n));
         assert!(r.is_ok());
-        eprintln!(
-            "translated previously named source {pos:?} -> {:?}",
-            r.as_ref().map(|m| (m.exact, m.centre))
-        );
     }
 }

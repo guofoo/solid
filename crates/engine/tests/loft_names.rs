@@ -46,16 +46,16 @@ fn equal_and_tapered_lofts_keep_the_same_section_cap() {
     let m = e
         .build(&drill(loft(40., 0., Plane::Xz), t.clone(), p, normal))
         .unwrap();
-    eprintln!("before {:?} exact {}", m.captured, m.exact);
+
     t.capture = false;
     t.picks = m.captured.clone();
     let s = loft(38., 0., Plane::Xz);
     let base = e.build(&s).unwrap();
     assert!(base.exact);
-    eprintln!("tapered faces {:?}", base.face_names);
+
     let after = e.build(&drill(s, t, p, normal));
-    eprintln!("after {:?}", after.as_ref().map(|m| m.volume));
-    assert!(after.is_ok());
+
+    assert!(after.unwrap().exact);
 }
 #[test]
 fn rotating_both_loft_sections_turns_the_bore_with_the_cap() {
@@ -70,10 +70,7 @@ fn rotating_both_loft_sections_turns_the_bore_with_the_cap() {
     t.capture = false;
     t.picks = m.captured.clone();
     let turned = e.build(&drill(loft(40., 90., Plane::Xz), t, p, n)).unwrap();
-    eprintln!(
-        "before {:?} after {:?}, exact {} {}",
-        m.centre, turned.centre, m.exact, turned.exact
-    );
+
     assert!((turned.centre[2] + m.centre[0]).abs() < 1e-6);
 }
 #[test]
@@ -107,11 +104,9 @@ fn a_loft_section_moving_below_its_partner_carries_its_bore() {
             false,
         )
         .unwrap();
-    eprintln!(
-        "loft end reversed: picked {hit:?}, wanted Y=-10 mm nY=-1; volume {}",
-        hole.volume
-    );
-    assert!(hit.point[1] < -9.99);
+
+    assert!(hole.exact);
+    assert!(hit.point[1] < -9.99 && hit.normal[1] < -0.999999);
 }
 
 #[test]
