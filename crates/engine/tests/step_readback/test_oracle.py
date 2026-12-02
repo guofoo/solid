@@ -1,5 +1,6 @@
 """A known box in world coordinates and corruptions that the read-back must catch."""
 from pathlib import Path
+import re
 import sys
 
 from check import measure
@@ -44,3 +45,11 @@ bad.write_text(path.read_text().replace("SHAPE_DEFINITION_REPRESENTATION(#","SHA
 try: File(bad)
 except AssertionError as e: assert 'dangling' in str(e),e
 else: raise AssertionError('unnoticed dangling reference')
+
+# A length uncertainty cannot refer to the representation's radians.
+rad=next(i for i,r in db.entities.items() if 'PLANE_ANGLE_UNIT' in r)
+bad.write_text(re.sub(r"(UNCERTAINTY_MEASURE_WITH_UNIT\(LENGTH_MEASURE\([^)]+\),)#\d+",
+                      lambda m: m[1]+f"#{rad}",path.read_text()))
+try: File(bad)
+except AssertionError as e: assert 'uncertainty' in str(e),e
+else: raise AssertionError('unnoticed angular length uncertainty')

@@ -80,6 +80,7 @@ class File:
         ids,=ctx['GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT']
         measure,unit,*_=self.get(ids[0],'UNCERTAINTY_MEASURE_WITH_UNIT')
         assert measure[0]=='LENGTH_MEASURE' and unit in units
+        assert 'LENGTH_UNIT' in self.entities[unit] and self.get(unit,'SI_UNIT')==['.MILLI.','.METRE.'], 'uncertainty must be in millimetres'
         self.tol,=measure[1]
         assert 0<self.tol<=0.00001
     def all(self,k):
@@ -93,4 +94,3 @@ class File:
         return self.point(self.get(i,'VERTEX_POINT')[1])
     def direction(self,i):
         return tuple(self.get(i,'DIRECTION')[1])
-
