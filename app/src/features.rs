@@ -336,10 +336,12 @@ impl State {
         self.selection = vec![if pending.mode == CombineMode::Union { tool } else { result }];
         if self.doc.parent_of(result).is_none() || self.rollback_body() == Some(result) {
             self.accept_body(result, Ok(mesh));
+        } else {
+            self.cache_measure(result, &mesh);
         }
         let mut note = self.extrusion_height_note(result, tool);
-        if let Some(density) = self.combination_density_notice(result) {
-            note.push_str(&format!(". {density}"));
+        if let Some(notice) = self.combination_notice(result).or_else(|| self.combination_density_notice(result)) {
+            note.push_str(&format!(". {notice}"));
         }
         Some(note)
     }
@@ -884,6 +886,27 @@ fn revolve_feature_entry_validates_before_changing_the_sketch() {
     let revision = s.doc.revision();
     assert_eq!(s.make_feature(Feature::Revolve), "Building revolve");
     assert_eq!(s.doc.revision(), revision);
+}
+
+#[cfg(test)]
+#[test]
+fn a_stocked_extrude_reports_a_boss_that_adds_nothing_or_does_not_touch() {
+    for (z, warning, volume) in [
+        (0., "The tool adds no material", 80000.),
+        (200., "The bodies do not touch", 80160.),
+    ] {
+        let mut s = State::default();
+        let body = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(body, solid_model::Shape::Box { width: 40., height: 20., depth: 100. });
+        s.doc.set_position(body, [0.; 3]);
+        let sketch = s.doc.add_sketch_placed(Plane::Xy, [0., 0., z], [0.; 3]).unwrap();
+        s.doc.try_sketch_add(sketch, Outline::Rect { center: [0.; 2], size: [4.; 2] }).unwrap();
+        s.selection = vec![sketch, body];
+        let message = s.build_extrusion_for_test(Feature::Extrude);
+        let result = s.doc.parent_of(s.selection[0]).unwrap();
+        assert_eq!(s.bodies[&result].mesh.volume, volume);
+        assert!(message.contains(warning), "{message}");
+    }
 }
 
 #[cfg(test)]

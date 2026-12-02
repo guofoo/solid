@@ -146,7 +146,7 @@ impl Exact {
                 if mode == crate::BoolMode::Difference { break; }
             }
             volumes.push(volume);
-            let mut report = crate::CombinationReport::measured(mode, &volumes, &mesh);
+            let mut report = crate::CombinationReport::measured(mode, &volumes, &mesh, true);
             if solid.has_feature_copies() {
                 let operation = if mode == crate::BoolMode::Union {
                     graph::BoolMode::Union
@@ -154,7 +154,7 @@ impl Exact {
                     graph::BoolMode::Difference
                 };
                 report.ineffective_copy = crate::combination::ineffective_copy(
-                    solid, origins.combination_steps[0], volumes[0], |base, tool| {
+                    solid, origins.combination_steps[0], volumes[0], true, |base, tool| {
                         check_cancelled(stop).ok()?;
                         let part = recipe::lower(&mut graph, worker, tool, stop, 0, &mut names::Origins::default()).ok()?;
                         let result = recipe::node(&mut graph, graph::BrepOp::Boolean { mode: operation }, &[base, part]).ok()?;

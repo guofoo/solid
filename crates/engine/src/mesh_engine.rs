@@ -143,11 +143,11 @@ impl MeshEngine {
                         bounds = bounds.union(tool_bounds);
                     }
                 }
-                let mut report = crate::CombinationReport::measured(mode, &volumes, &mesh);
+                let mut report = crate::CombinationReport::measured(mode, &volumes, &mesh, false);
                 if has_copies {
                     let operation = if mode == BoolMode::Union { csg::BoolMode::Union } else { csg::BoolMode::Difference };
                     report.ineffective_copy = crate::combination::ineffective_copy(
-                        solid, base, volumes[0], |base, tool| {
+                        solid, base, volumes[0], false, |base, tool| {
                             check_cancelled(stop).ok()?;
                             let part = lower(&mut graph, tool, self, stop, &mut BuildPicks::default()).ok()?;
                             let result = push(&mut graph, csg::Op::Boolean { mode: operation, a: base, b: vec![part] }).ok()?;

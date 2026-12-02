@@ -27,8 +27,8 @@ impl Solid {
 }
 
 impl CombinationReport {
-    pub(crate) fn measured(mode: BoolMode, volumes: &[f64], mesh: &Mesh) -> Self {
-        let same = same_volume;
+    pub(crate) fn measured(mode: BoolMode, volumes: &[f64], mesh: &Mesh, exact: bool) -> Self {
+        let same = |a, b| same_volume(a, b, exact);
         let unchanged_tool = if mode == BoolMode::Union {
             volumes.windows(2).position(|v| same(v[0], v[1]))
         } else {
@@ -42,16 +42,19 @@ impl CombinationReport {
     }
 }
 
-fn same_volume(a: f64, b: f64) -> bool {
-    (a - b).abs() <= 128. * f64::EPSILON * a.abs().max(b.abs())
+fn same_volume(a: f64, b: f64, exact: bool) -> bool {
+    // The B-rep volume integral uses relative accuracy of 1e-9. Splitting
+    // or placing the same surfaces can change the integral within that error.
+    let precision = if exact { 1e-9 } else { 128. * f64::EPSILON };
+    (a - b).abs() <= precision * a.abs().max(b.abs())
 }
 
 pub(crate) fn ineffective_copy<T>(
-    solid: &Solid, mut stock: T, mut volume: f64, mut apply: impl FnMut(T, &Solid) -> Option<(T, f64)>,
+    solid: &Solid, mut stock: T, mut volume: f64, exact: bool, mut apply: impl FnMut(T, &Solid) -> Option<(T, f64)>,
 ) -> bool {
     for (tool, is_copy) in solid.feature_copy_tools() {
         let Some((result, next)) = apply(stock, &tool) else { return false; };
-        if is_copy && same_volume(volume, next) { return true; }
+        if is_copy && same_volume(volume, next, exact) { return true; }
         stock = result;
         volume = next;
     }
@@ -110,4 +113,19 @@ fn separate(mesh: &Mesh) -> bool {
         );
     }
     volumes.values().filter(|(_, v)| *v > 0.).take(2).count() == 2
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exact_combination_uses_the_accuracy_of_the_volume_integral() {
+        let stock = 79025.07665188947;
+        let unchanged = 79025.07665166676;
+        assert!(same_volume(stock, unchanged, true));
+        assert!(!same_volume(stock, unchanged, false));
+        assert!(!same_volume(stock, stock - 0.001, true));
+        assert!(!same_volume(stock, stock + 0.001, true));
+    }
 }
