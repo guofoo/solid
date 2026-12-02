@@ -19,7 +19,7 @@ One entry per version: what a user can now do, and what is known not to work yet
   stays in the fields until the second coordinate puts it on the face. Escape cancels it.
 - **Use Pick** on a failed Hole projects its last centre onto the new face, even if the
   original face's owner was removed. The status says whether it kept the centre or used
-  the click. Documents with part references use file version 20.
+  the click. Documents with part references use file version 21.
 
 `demos/v0.22.sh` resizes a flush boss and a bracket with a 7 mm bore, checks the two
 ways of positioning the bore, repairs and releases a missing reference, checks a conflicting
@@ -32,6 +32,28 @@ dimension, and repairs the bore of a flange.
   needs distinguishable incident faces. A sketch on a base plane cannot reference a body.
 - The last successful sketch shape is available during the session. Opening a file whose
   reference is already missing shows its saved sketch coordinates until it can be solved again.
+
+## v0.21 "Enclosure" (2026-12-02)
+
+- **Exact Shell.** Open the top of a rounded extrusion or a filleted box to make an
+  enclosure. A 6 mm corner with a 2 mm wall has a true 4 mm inner radius. Bosses, holes,
+  vents, notches and a bottom chamfer can follow on the exact solid.
+- **Several openings.** Shift-click flat faces of one part, then press **Shell**. The
+  openings survive Save and Open. A document with several openings uses file version 20.
+- The floor and inner walls reference the faces they came from. The rim keeps its cap name.
+  An offset the kernel refuses shows its reason beside the triangle result.
+
+`demos/v0.21.sh` builds the enclosure, checks its volume after each feature and two edits,
+and checks that both command-line STLs are closed. An independent STEP reader measures each
+exported solid. The demo also reopens two- and three-opening parts and checks a narrow neck
+that still requires triangles.
+
+**Known problems**
+
+- A neck narrower than two walls can split the cavity. The exact kernel can refuse that
+  offset even when the triangle engine builds both chambers. Only flat faces can be opened.
+- An offset junction without two identifiable supporting faces can still lack a stable pick.
+- Walls have one thickness and run inward.
 
 ## v0.24 “Planes” (2026-12-02)
 

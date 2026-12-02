@@ -147,7 +147,8 @@ pub(super) fn read(
         }
         Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. } => (1, 2),
         Kind::Hole{..} if list.len()==3 && version>=super::sketch::PART_REFERENCES_SINCE=>(3,1),
-        Kind::Hole { .. } | Kind::Shell { open: Some(_), .. } => (1, 1),
+        Kind::Hole { .. } => (1, 1),
+        Kind::Shell { open, .. } if !open.is_empty() => (open.len(), 1),
         _ => return Err(bad()),
     };
     if list.len() != count {

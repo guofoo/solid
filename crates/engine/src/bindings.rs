@@ -551,9 +551,9 @@ impl Bindings {
             } => (solid, vec![*at], false, false),
             Solid::Shell {
                 solid,
-                open: Some(at),
+                open,
                 ..
-            } => (solid, vec![*at], false, true),
+            } if !open.is_empty() => (solid, open.clone(), false, true),
             _ => return Ok(()),
         };
         let cached = hints.iter().filter(|_| !tag.capture).find(|h| {
@@ -657,7 +657,8 @@ impl Bindings {
                     *p = r.point;
                 }
             }
-            Solid::Hole { at, .. } | Solid::Shell { open: Some(at), .. } => *at = hint.resolved[0],
+            Solid::Hole { at, .. } => *at = hint.resolved[0],
+            Solid::Shell { open, .. } => open.clone_from(&hint.resolved),
             Solid::Holes { seed, picks, .. } => {
                 let delta = sub(hint.resolved[0].point, seed.point);
                 for (i, at) in picks.iter_mut().enumerate() {
