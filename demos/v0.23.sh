@@ -162,7 +162,7 @@ with opened(vents, 'vents') as w:
     w.field(1, 'Through All')
     w.volume('Cut 1', 6240)
     w.toggle('Reverse Direction')
-    w.volume('Cut 1', 6400)
+    w.expect('6400 mm3')
     w.expect('check_box "Reverse Direction" on')
     w.expect('The cut removes no material')
     w.frame('00-reversed-through-all')
@@ -267,7 +267,7 @@ with opened(next_wall, 'first-wall') as w:
         w.field_is(1, 'Up to Next')
     w.fit('Back')
     w.frame('05-up-to-next')
-    w.save(next_wall, 'up_to_next', 28)
+    w.save(next_wall, 'up_to_next')
 with opened(next_wall, 'first-wall-reopened') as w:
     w.volume('Cut 1', next_volume(5))
     w.field_is(1, 'Up to Next')
