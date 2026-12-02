@@ -579,6 +579,7 @@ pub struct SketchMesh {
 /// Tessellate outlines for drawing. Unfinished paths retain their drawable segments.
 /// Only non-finite input is an error.
 pub fn sketch_mesh(profile: &Profile, plane: Plane) -> Result<SketchMesh, BuildError> {
+    let _timer = crate::sketch_trace::span("mesh");
     let (u, v, _) = plane_axes(plane);
     let world = |p: P2| std::array::from_fn(|i| (u[i] * p[0] + v[i] * p[1]) as f32);
     let mut mesh = SketchMesh::default();

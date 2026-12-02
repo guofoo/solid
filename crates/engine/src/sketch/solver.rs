@@ -1,5 +1,8 @@
 //! Adapter for Makepad's solver. Platform indices never leave this module.
 mod accuracy;
+mod cartesian;
+mod round_sizes;
+mod comparison;
 mod offset;
 mod arc_contact;
 use super::angle::{directed, wrapped};
@@ -151,14 +154,25 @@ impl Adapter {
         Ok(())
     }
     fn solve_pose(
-        &mut self, holds: Holds<'_>, options: &cad::Options,
+        &mut self, holds: Holds<'_>, options: &cad::Options, fast: bool,
     ) -> Result<cad::Report, SolveError> {
+        if let Some(Handle::Round(r, None)) = holds.fillet.filter(|_| fast).and_then(|id| self.curves.get(&id)) {
+            if holds.sizes.is_empty() {
+                if let Some(report) = round_sizes::try_size(&mut self.system, *r, options) { return Ok(report); }
+            }
+        }
         if holds.points.is_empty() && holds.sizes.is_empty() && holds.fillet.is_none() {
+            if fast {
+                if let Some(report) = cartesian::solve(&mut self.system, options) { return Ok(report); }
+            }
             return Ok(self.system.solve(options));
         }
         // Relations added at their measured value and freshly constructed fillets usually
         // already fit. Report that pose directly, without factoring a matrix of extra fixes.
         let anchors = holds.points.iter().map(|&id| self.point(id)).collect::<Result<Vec<_>, _>>()?;
+        if fast && !anchors.is_empty() && cartesian::impossible_hold(&self.system, &anchors) {
+            return Err("The edit requires other points to move.".to_owned().into());
+        }
         let sized = holds.sizes.iter().map(|&id| self.curve(id)).collect::<Result<Vec<_>, _>>()?;
         let inspect = cad::Options { max_iterations: 0, ..*options };
         let initial = self.system.solve(&inspect);
@@ -536,6 +550,16 @@ fn solve(
     sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose, holds: Holds<'_>,
 ) -> Result<Solved, SolveError> {
     let _timer = crate::sketch_trace::span(if matches!(purpose, Purpose::Inspect) { "inspect" } else { "solve" });
+    let result = solve_using(sketch, drag, purpose, holds, !crate::sketch_trace::reference());
+    if comparison::enabled() {
+        comparison::compare(&result, &solve_using(sketch, drag, purpose, holds, false));
+    }
+    result
+}
+
+fn solve_using(
+    sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose, holds: Holds<'_>, fast: bool,
+) -> Result<Solved, SolveError> {
     let (mut adapter, implicit) = build_system(sketch, matches!(purpose, Purpose::ReadDirectedAngles))?;
     let drag = drag
         .map(|(id, to)| -> Result<_, String> {
@@ -545,7 +569,7 @@ fn solve(
         })
         .transpose()?;
     let options = accuracy::options(&adapter.system);
-    let mut report = adapter.solve_pose(holds, &options)?;
+    let mut report = adapter.solve_pose(holds, &options, fast)?;
     if report.converged {
         if let Some((p, to)) = drag.filter(|(p, _)| !adapter.system.point_determined(&report, *p)) {
             let mut session = adapter.system.start_drag(p, &options);
