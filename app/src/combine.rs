@@ -116,14 +116,24 @@ impl State {
             messages.push(format!("Deleted {n} object{}", if n == 1 { "" } else { "s" }));
         }
         for &id in &self.selection {
-            if let Some(parent) = self.doc.parent_of(id) {
-                let reason = if self.doc.inputs_of(parent).first().is_some_and(|base| base.id == id) {
-                    "the base of a combination cannot be deleted on its own"
+            let Some(parent) = self.doc.parent_of(id).and_then(|p| self.doc.item(p)) else { continue };
+            let item = self.doc.item(id).unwrap();
+            let action = if let Some(feature) = [item, parent].into_iter().find(|i|
+                i.kind.is_modifier() && self.doc.repeated_by(i.id).is_none()) {
+                format!("Remove Feature takes {} off and keeps {}", feature.name, self.doc.inputs_of(feature.id)[0].name)
+            } else {
+                let mut target = parent;
+                while let Some(owner) = self.doc.parent_of(target.id).and_then(|p| self.doc.item(p)) {
+                    if matches!(&owner.kind, Kind::Combine { inputs, .. } if inputs.len() > 2 && inputs[0] != target.id) { break; }
+                    target = owner;
+                }
+                if target.id == parent.id && self.doc.inputs_of(target.id).len() == 1 {
+                    format!("Delete {} to remove both", target.name)
                 } else {
-                    "a combination needs at least two bodies"
-                };
-                messages.push(format!("{}: {reason}", self.doc.item(id).unwrap().name));
-            }
+                    format!("Delete {} to remove it and its inputs", target.name)
+                }
+            };
+            messages.push(format!("{} is used by {}. {action}", item.name, parent.name));
         }
         messages.join(". ")
     }
@@ -566,8 +576,8 @@ mod tests {
         s.selection = vec![a, b, c];
         let message = s.delete_selection();
         assert!(message.contains("Deleted 1 object"));
-        assert!(message.contains("Box 1: the base of a combination cannot be deleted on its own"));
-        assert!(message.contains("Box 3: a combination needs at least two bodies"));
+        assert!(message.contains("Box 1 is used by Cut 1. Delete Cut 1 to remove it and its inputs"));
+        assert!(message.contains("Box 3 is used by Cut 1. Delete Cut 1 to remove it and its inputs"));
         assert_eq!(s.selection, [a, c]);
         s.selection = vec![root, a];
         assert_eq!(s.delete_selection(), "Deleted 2 objects");
@@ -674,4 +684,26 @@ fn refreshing_the_selected_sketch_reuses_its_area_until_the_document_changes() {
     assert_eq!(SKETCH_AREA_BUILDS.with(|n| n.get()), count);
     assert!(s.doc.undo());
     assert_ne!(s.measure(s.doc.item(id).unwrap()), first);
+}
+
+#[cfg(test)]
+#[test]
+fn a_refused_delete_names_the_consumer_and_an_available_way_out() {
+    use solid_engine::{Outline, Plane};
+    let mut s = State::default();
+    let sketch = s.doc.add_sketch(Plane::Xy);
+    s.doc.sketch_add(sketch, Outline::Rect { center: [0.; 2], size: [20.; 2] }).unwrap();
+    s.doc.extrude(sketch, 10.).unwrap();
+    let stock = s.doc.add(solid_model::ShapeKind::Box);
+    s.doc.fillet(stock, 1., vec![]).unwrap();
+    for (item, expected) in [
+        (sketch, "Sketch 1 is used by Extrude 1. Delete Extrude 1 to remove both"),
+        (stock, "Box 1 is used by Fillet 1. Remove Feature takes Fillet 1 off and keeps Box 1"),
+    ] {
+        s.selection = vec![item];
+        let before = s.doc.revision();
+        assert_eq!(s.delete_selection(), expected);
+        assert_eq!(s.doc.revision(), before);
+        assert_eq!(s.selection, [item]);
+    }
 }
