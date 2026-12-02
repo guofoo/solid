@@ -83,6 +83,8 @@ pub struct FinishEdges {
 
 type BodyRead = Box<dyn Fn(&Kernel, &mut Body) -> Result<(), BrepError> + Send>;
 
+/// A caller-owned exact generator, rebuilt by key after cache eviction on the kernel worker.
+pub type BodySource = Arc<dyn Fn(&mut Kernel) -> Result<Body, BrepError> + Send + Sync>;
 enum Want {
     Read(BodyRead),
     Display,
@@ -141,6 +143,7 @@ pub struct Engine {
 /// What the worker and its callers both read.
 #[derive(Default)]
 struct Shared {
+    sources: Mutex<HashMap<Key, BodySource>>,
     waiting_for_cpu: Arc<std::sync::atomic::AtomicBool>,
     /// The step keys of the bodies the worker keeps, with what each step's written selections
     /// took ([`BrepEngine::taken`]).
@@ -205,6 +208,14 @@ impl Shared {
 }
 
 impl Engine {
+    /// Replace the source definitions when lowering a fresh graph. Registered keys include their content.
+    pub fn clear_sources(&self) {
+        self.shared.sources.lock().unwrap().clear();
+    }
+    pub fn register_source(&self, key: Key, source: BodySource) {
+        self.shared.sources.lock().unwrap().insert(key, source);
+    }
+
     /// Record that the host replaced this worker after its deadline.
     pub fn retire(&self) {
         if let Some(&id) = self.thread_id.get() {
@@ -900,6 +911,12 @@ impl Worker {
         let mut k = self.kernel.renewed(seed(key));
         let mut out = ops::copy_body(&mut k, body(self, key)?, 1)?;
         let names = match &step.op {
+            BrepOp::Place { .. } if step.inputs.is_empty() => {
+                // Immutable source faces keep the order of their authored surface records.
+                names::faces_of(&out)?.iter().enumerate().map(|(i, _)| {
+                    [FaceName { origin: *key, role: Role::Side(i as u32) }].into_iter().collect()
+                }).collect()
+            }
             BrepOp::Box { .. } | BrepOp::Sphere { .. } | BrepOp::Cylinder { .. } | BrepOp::Torus { .. } | BrepOp::Extrude { .. } | BrepOp::Revolve { .. } | BrepOp::Sweep { .. } | BrepOp::Loft { .. } => {
                 names::classify(&k, &mut out, *key, &step.op)?
             }
@@ -1011,7 +1028,12 @@ impl Worker {
                 Some(key) => self.bodies.get(key)
                     .map(|kept| { *checked = kept.checked; Rc::clone(&kept.body) })
                     .ok_or_else(|| BrepError::Input("a step's input is missing".into())),
-                None => Err(BrepError::Input("needs a body".into())),
+                None => {
+                    let build = self.shared.sources.lock().unwrap().get(&step.key).cloned()
+                        .ok_or_else(|| BrepError::Input("Missing exact source body".into()))?;
+                    self.kernel = self.kernel.renewed(seed(&step.key));
+                    build(&mut self.kernel).map(Rc::new)
+                }
             }
         } else {
             // A kernel of its own: what the step builds depends on its inputs alone.

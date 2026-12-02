@@ -1,7 +1,7 @@
 //! Geometry payloads introduced in version 6.
 use super::{number, numbers};
 use crate::{Axis, Kind, PatternKind, Plane3};
-use makepad_strict_json::Value;
+use super::Value;
 use std::fmt::Write as _;
 
 const AXES: [(Axis, &str); 3] = [(Axis::X, "x"), (Axis::Y, "y"), (Axis::Z, "z")];

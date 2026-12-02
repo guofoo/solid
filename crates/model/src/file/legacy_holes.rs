@@ -1,6 +1,6 @@
 //! Original spelling of v13 Hole records. The JSON parser has already validated
 //! this input. We only locate byte ranges because its Value discards spelling.
-use super::{Document, Kind, Value};
+use super::{Document, Kind, Json};
 
 pub(super) fn remember(doc: &mut Document, bytes: &[u8]) {
     let has_offset = |item: &crate::Item| {
@@ -11,7 +11,7 @@ pub(super) fn remember(doc: &mut Document, bytes: &[u8]) {
                 .and_then(Option::as_ref)
                 .is_some_and(|n| n.offset().is_some())
     };
-    if !doc.open_notes.is_empty() || !doc.items.iter().any(has_offset) {
+    if doc.unknown_fields().is_some() || !doc.open_notes.is_empty() || !doc.items.iter().any(has_offset) {
         return;
     }
     let mut depth = 0;
@@ -42,7 +42,7 @@ pub(super) fn remember(doc: &mut Document, bytes: &[u8]) {
                                 && makepad_strict_json::parse(name)
                                     .ok()
                                     .as_ref()
-                                    .and_then(Value::as_str)
+                                    .and_then(Json::as_str)
                                     == Some("items"));
                     }
                 }

@@ -3,10 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.21 and v0.23 to v0.25 are done and tagged. In work, from
-the batch a by-hand survey ordered (decision N-055): v0.22, v0.26, v0.27 and v0.28; v0.25.1,
-which makes a large sketch keep up; and a second round of repairs from the code audit. Two
-independent reviews and a by-hand session on the day's versions are running.**
+**Status (2026-12-02): v0.1 to v0.25 and v0.27 are done and tagged. In work: v0.26 and v0.28;
+v0.25.1, which makes a large sketch keep up; repairs from the code audit; and the fix round
+for two independent reviews of the day's versions, which confirmed 34 faults.**
 
 ## How this roadmap works
 
@@ -349,6 +348,24 @@ rounded box, shell, four bosses with blind holes, five vents, a notch, a chamfer
 30 high. A closed STL and a STEP file with one solid of 66 faces. Two chambers joined by a
 thin neck, which still cannot be shelled exactly, and the reason given.
 
+### v0.22 "Sketch on the part"
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.22.sh` plays the demo below and checks it.
+The by-hand survey wanted this eight times in three parts, the most of anything.
+
+- Convert the edges of the part into sketch curves that follow them.
+- A point snapped to a corner, an edge or the centre of a round rim keeps that relation; a
+  dimension from a sketch point, circle or line to an edge of the part drives the sketch
+  (decision N-063).
+- A Hole placed by its distances from two edges of its face.
+- A repaired Hole keeps its place; X and Y can be typed in either order.
+
+Demo script: a boss whose outline is two converted edges and two drawn lines, flush with its
+plate after the plate grows; on an angle bracket's wall, a circle 15 from the top edge and 20
+from the end, cut through, and the same as a Hole from two edges, both still 15 and 20 after
+the wall is made taller and longer; an edge taken away, the message, Replace Reference and
+Release Reference; a dimension that contradicts another, named.
+
 ### v0.23 "Up to"
 
 Timebox: half a day. Done on 2026-12-02. `demos/v0.23.sh` plays the demo below and checks it.
@@ -393,6 +410,22 @@ from one by a pattern; four bosses from one by two mirrors, and the first one mo
 groove from a circle by Offset, and the circle resized; a circle and a rectangle trimmed
 into a keyhole and extruded, the volume against its formula.
 
+### v0.27 "Exchange in": STEP import
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.27.sh` plays the demo below and checks it.
+Tested on our own exports and on hand-written files in the forms other systems use; no file
+from another CAD system has been read yet.
+
+- Import STEP from the window and the command line (`solid part.step`): each solid becomes an
+  exact part that can be measured, cut, drilled, rounded, patterned and exported again.
+- The part's geometry is kept inside the document as STEP text (decision N-064).
+- A solid that cannot be read exactly is left out and named with its reason.
+
+Demo script: the five exported files read back, each volume against its number; an imported
+bracket with a hole drilled and an edge rounded, cut by a section, saved, reopened without
+its STEP file and exported again; a file with one solid that cannot be read and one that can;
+a broken file refused with its line; a file in inches.
+
 ## Next
 
 ### In work: the batch ordered by a by-hand survey (decision N-055)
@@ -403,21 +436,9 @@ an enclosure. All three were finished, and every volume worked out by hand match
 decimals. Their first sentence: "nothing can be placed relative to the part". What they
 reached for and did not find, by what it cost them, is the order below. v0.20, v0.21 and v0.24 have landed and are under Done.
 
-### v0.22 "Sketch on the part"
-
-Wanted eight times in three parts, the most of anything.
-
-- Convert the edges of the part into sketch lines that follow them.
-- A relation or a dimension from a sketch point to an edge or a corner of the part.
-- A Hole placed by dimensions from two edges.
-
 ### v0.26 "Holes and ribs"
 
 - Counterbored, countersunk and tapped holes by size. A Rib from one line.
-
-### v0.27 "Exchange in"
-
-- STEP import.
 
 ### v0.28 "The tree"
 
