@@ -98,38 +98,25 @@ fn operator(g: &Geometry<'_>, id: Id) -> R<Frame> {
         }
     };
     let (x, y, z) = (dir(axes.at(0)?)?, dir(axes.at(1)?)?, dir(z)?);
-    let identity = Frame::IDENTITY;
-    let z = z
-        .or_else(|| x.zip(y).map(|(x, y)| x.cross(y)))
-        .unwrap_or(identity.z);
-    if z.length() < 1e-12 {
-        return Err("the placement has parallel axes".into());
-    }
-    let z = z * (1. / z.length());
-    let x = x
-        .or_else(|| y.map(|y| y.cross(z)))
-        .unwrap_or(if z.x.abs() < 0.9 {
-            identity.x
-        } else {
-            identity.y
-        });
-    let x = x - z * z.dot(x);
-    if x.length() < 1e-12 {
-        return Err("the placement has parallel axes".into());
-    }
-    let x = x * (1. / x.length());
-    let orthogonal = z.cross(x);
-    if y.is_some_and(|y| y.dot(orthogonal) < 1. - 1e-8) {
-        return Err(
-            "the placement reflects or skews this part. Export it in its final position.".into(),
-        );
-    }
-    Ok(Frame {
-        o: g.point(axes.at(2)?.id()?)?,
+    let frame = Frame::from_axes(
+        g.point(axes.at(2)?.id()?)?,
+        z.unwrap_or(Frame::IDENTITY.z),
         x,
-        y: orthogonal,
-        z,
-    })
+    )?;
+    // Part 42 second_proj_axis projects the supplied direction onto the
+    // perpendicular to X and Z. Its sign decides the handedness.
+    if let Some(y) = y {
+        let projection = y.dot(frame.y);
+        if projection.abs() <= 1e-15 {
+            return Err("the placement has no independent second axis".into());
+        }
+        if projection < 0. {
+            return Err(
+                "the placement reflects this part. Export it in its final position.".into(),
+            );
+        }
+    }
+    Ok(frame)
 }
 fn visit(
     file: &File,

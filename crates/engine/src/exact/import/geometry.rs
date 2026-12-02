@@ -72,6 +72,27 @@ fn knots(n: usize, d: usize, m: &[usize], u: &[f64]) -> R<()> {
     }
     Ok(())
 }
+impl Frame {
+    /// Part 42 first_proj_axis: the omitted reference is global X projected
+    /// perpendicular to Z. Global Y is the fallback only at a parallel pole.
+    pub(super) fn from_axes(o: Vec3, z: Vec3, reference: Option<Vec3>) -> R<Self> {
+        let reference = reference.unwrap_or_else(|| {
+            if z.y == 0. && z.z == 0. {
+                Vec3::new(0., 1., 0.)
+            } else {
+                Vec3::new(1., 0., 0.)
+            }
+        });
+        let y = unit(z.cross(reference)).map_err(|_| "the placement has parallel axes")?;
+        Ok(Self {
+            o,
+            x: y.cross(z),
+            y,
+            z,
+        })
+    }
+}
+
 impl Geometry<'_> {
     /// Edge tolerance also controls the kernel's projection used to integrate trimmed faces.
     /// Keep the working precision finer than the file's allowance for boundary residuals.
@@ -101,18 +122,11 @@ impl Geometry<'_> {
             Value::Omitted => Vec3::new(0., 0., 1.),
             v => self.dir(v.id()?)?,
         };
-        let x = match a.at(3)? {
-            Value::Omitted if z.x.abs() > 0.9 => Vec3::new(0., 1., 0.),
-            Value::Omitted => Vec3::new(1., 0., 0.),
-            v => self.dir(v.id()?)?,
+        let reference = match a.at(3)? {
+            Value::Omitted => None,
+            v => Some(self.dir(v.id()?)?),
         };
-        let y = unit(z.cross(x))?;
-        Ok(Frame {
-            o,
-            x: y.cross(z),
-            y,
-            z,
-        })
+        Frame::from_axes(o, z, reference)
     }
     pub(super) fn spline_parts(&self, id: Id, kind: &str, base: usize) -> R<(&[Value], &[Value])> {
         let knots = if kind == "B_SPLINE_CURVE" {

@@ -523,3 +523,57 @@ fn a_void_must_be_strictly_inside_its_material_shell() {
         assert!(why.contains("void"), "{pos}: {why}");
     }
 }
+
+#[test]
+fn omitted_placement_axes_use_the_step_projected_defaults() {
+    // The tilted Z is almost parallel to global X. Projecting global X still
+    // gives the authored X direction (5,0,-12)/13, not global Y.
+    let source = additional(
+        &mm_tetra(),
+        r#"
+#330=AXIS2_PLACEMENT_3D('',#1,$,$);
+#331=REPRESENTATION_MAP(#330,#304);
+#332=DIRECTION('',(12.,0.,5.));
+#333=DIRECTION('',(0.,1.,0.));
+#334=DIRECTION('',(5.,0.,-12.));
+#335=CARTESIAN_TRANSFORMATION_OPERATOR_3D('','',$,$,#1,1.,#332);
+#336=MAPPED_ITEM('',#331,#335);
+#337=SHAPE_REPRESENTATION('',(#336),#303);"#,
+    );
+    let implied = sole(&source);
+    let explicit = sole(&source.replace("'','',$,$,#1", "'','',#334,#333,#1"));
+    for (actual, expected) in implied
+        .bounds()
+        .into_iter()
+        .flatten()
+        .zip(explicit.bounds().into_iter().flatten())
+    {
+        assert!((actual - expected).abs() < 1e-8, "{actual} != {expected}");
+    }
+    let check = |source: &str, expected: [f64; 6]| {
+        for (actual, want) in sole(source).bounds().into_iter().flatten().zip(expected) {
+            assert!((actual - want).abs() < 1e-8, "{actual} != {want}");
+        }
+    };
+    check(&source, [0., 0., -12. / 13., 12. / 13., 1., 5. / 13.]);
+    // At either pole X really is parallel; STEP uses global Y for its reference.
+    check(
+        &source.replace("(12.,0.,5.)", "(1.,0.,0.)"),
+        [0., 0., 0., 1., 1., 1.],
+    );
+    check(
+        &source.replace("(12.,0.,5.)", "(-1.,0.,0.)"),
+        [-1., 0., -1., 0., 1., 0.],
+    );
+    // Axis 2 selects the sign of the remaining perpendicular after projecting
+    // axis 1 against Z. It cannot rotate the frame when axis 1 is absent.
+    let tilted_y = source
+        .replace("'','',$,$,#1,1.,#332", "'','',$,#333,#1,1.,$")
+        .replace(
+            "#333=DIRECTION('',(0.,1.,0.))",
+            "#333=DIRECTION('',(1.,2.,1.))",
+        );
+    check(&tilted_y, [0., 0., 0., 1., 1., 1.]);
+    assert!(error(&tilted_y.replace("(1.,2.,1.)", "(1.,0.,1.)")).contains("second axis"));
+    assert!(error(&tilted_y.replace("(1.,2.,1.)", "(1.,-2.,1.)")).contains("reflects"));
+}
