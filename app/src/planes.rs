@@ -372,7 +372,6 @@ impl App {
                 self.s.part_owners.clear();
                 self.s.selection = vec![id];
                 self.s.sketch_pick_target = Some(id);
-                self.document_changed(cx);
                 let verb = if replace.is_some() {
                     "Updated"
                 } else {
@@ -382,6 +381,7 @@ impl App {
                     cx,
                     &format!("{verb} {} {source}", self.s.doc.item(id).unwrap().name),
                 );
+                self.document_changed(cx);
             }
             Err(reason) => self.status(cx, &reason),
         }
@@ -395,14 +395,15 @@ impl App {
         let Some(id) = self.s.doc.add_sketch_on_plane(plane) else {
             return;
         };
+        if self.s.rollback.is_some() { self.s.rollback_sketches.push(id); }
         self.s.sketch_frames.insert(id, frame);
         self.s.selection = vec![id];
         self.s.picks.clear();
         let message = self.s.enter_editor(id, SketchTool::Line, Vec::new());
         self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
         self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
-        self.document_changed(cx);
         self.status(cx, &message);
+        self.document_changed(cx);
     }
 }
 

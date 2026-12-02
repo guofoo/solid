@@ -1059,3 +1059,167 @@ fn both_delete_commands_name_the_repeating_mirror_even_after_it_is_renamed() {
     assert_eq!(s.remove_feature(), expected);
     assert_eq!(s.doc.revision(), revision);
 }
+
+#[test]
+fn all_three_repetitions_insert_below_the_anchor_and_keep_their_world_axes() {
+    for tool in TOOLS {
+        let mut s = State::default();
+        let base = s.doc.add(ShapeKind::Box);
+        let hole = s
+            .doc
+            .hole(
+                base,
+                2.,
+                None,
+                solid_engine::FacePick {
+                    point: [-5., 10., 0.],
+                    normal: [0., 1., 0.],
+                },
+            )
+            .unwrap();
+        let upper = s.doc.fillet(hole, 1., vec![]).unwrap();
+        s.doc.set_rotation(upper, [0., 90., 0.]);
+        s.selection = vec![upper];
+        s.roll_back();
+        let before = s.doc.items().to_vec();
+        let (id, _) = create(&mut s, tool);
+        assert_eq!(s.doc.item(id).unwrap().kind.whole_body(), Some(false));
+        assert_eq!(s.rollback_body(), Some(id));
+        assert_eq!(s.doc.inputs_of(id)[0].id, hole);
+        let m = crate::features::world_matrix(&s.doc, id);
+        for (x, y) in m
+            .iter()
+            .flatten()
+            .zip(solid_viewport::math::IDENTITY.iter().flatten())
+        {
+            assert!((x - y).abs() < 1e-8);
+        }
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.items(), before);
+    }
+}
+
+#[test]
+fn picked_mirrors_and_circular_axes_use_the_recovered_body_visible_at_rollback() {
+    for tool in [PatternTool::Mirror, PatternTool::Circular] {
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        s.doc.set_position(stock, [0.; 3]);
+        let finish = s.doc.fillet(stock, 2., vec![[20., 0., 15.]]).unwrap();
+        let upper = s
+            .doc
+            .hole(
+                finish,
+                3.,
+                None,
+                solid_engine::FacePick {
+                    point: [0., 10., 0.],
+                    normal: [0., 1., 0.],
+                },
+            )
+            .unwrap();
+        s.doc.set_fillet(finish, 800.);
+        s.selection = vec![upper];
+        s.roll_back();
+        let mut engine = MeshEngine::new();
+        let history = s.doc.build_history(finish, &mut engine, &|| false).unwrap();
+        let stock_mesh = history.rows[&finish].mesh.clone().unwrap();
+        s.install_history(crate::history::EvaluatedPart {
+            root: finish,
+            revision: 0,
+            document: s.doc.revision(),
+            history,
+            view: Some(Arc::new(crate::view_mesh(&stock_mesh))),
+        });
+        let (point, normal, part) = if matches!(tool, PatternTool::Mirror) {
+            let p = [20., 0., 0.];
+            let n = [1., 0., 0.];
+            (p, n, Part::Face(stock_mesh.face_at(p, n).unwrap()))
+        } else {
+            let p = [20., 0., 15.];
+            (p, [0.; 3], Part::Edge(stock_mesh.edge_at(p).unwrap()))
+        };
+        s.pick_part(
+            Some(crate::PickedPart {
+                body: finish,
+                point,
+                normal,
+                part,
+            }),
+            false,
+        );
+        assert!(s.start_pattern(tool).starts_with("Building"));
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
+        let message = loop {
+            assert!(std::time::Instant::now() < deadline);
+            if let Some(reply) = s.modifier_worker.as_ref().unwrap().poll() {
+                if let Some(message) = s.modifier_reply(reply) {
+                    break message;
+                }
+            }
+            std::thread::yield_now();
+        };
+        let wrap = s.rollback_body().unwrap();
+        assert_ne!(wrap, finish, "{message}");
+        assert_eq!(s.doc.inputs_of(wrap)[0].id, finish);
+        assert!(s.doc.item(wrap).unwrap().pick_names[0].is_some());
+        s.roll_forward();
+        let result = s.doc.build_history(upper, &mut engine, &|| false).unwrap();
+        assert!(result.omitted.contains(&finish));
+        assert!(result.rows[&wrap].reason.is_none());
+        let volume = result.rows[&wrap].mesh.as_ref().unwrap().volume;
+        assert!(s.doc.set_suppressed(finish, true));
+        assert!(
+            (volume
+                - engine
+                    .build(&s.doc.tagged_solid_of(wrap).unwrap())
+                    .unwrap()
+                    .volume)
+                .abs()
+                < 1e-6
+        );
+    }
+}
+
+#[test]
+fn mirroring_the_rolled_stock_on_a_construction_plane_uses_its_surviving_body() {
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    s.doc.set_position(stock, [0.; 3]);
+    let finish = s.doc.fillet(stock, 1., vec![[20., 0., 15.]]).unwrap();
+    let upper = s.doc.hole(finish, 3., None, solid_engine::FacePick {
+        point: [0., 10., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    let plane = s.doc.add_reference_plane(solid_model::ReferencePlane {
+        support: solid_model::PlaneSupport::Base(solid_engine::Plane::Yz), offset: 20.,
+    }, Vec::new()).unwrap();
+    s.doc.set_fillet(finish, 800.);
+    s.selection = vec![upper];
+    s.roll_back();
+    s.selection = vec![finish, plane];
+    s.check_rollback_selection();
+    assert_eq!(s.rollback_body(), Some(finish));
+    let mut engine = MeshEngine::new();
+    let history = s.doc.build_history(finish, &mut engine, &|| false).unwrap();
+    let view = Some(Arc::new(crate::view_mesh(history.rows[&finish].mesh.as_ref().unwrap())));
+    s.install_history(crate::history::EvaluatedPart {
+        root: finish, revision: 0, document: s.doc.revision(), history, view,
+    });
+    let started = s.start_pattern(PatternTool::Mirror);
+    assert!(started.starts_with("Building"), "{started}");
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
+    let message = loop {
+        assert!(std::time::Instant::now() < deadline);
+        if let Some(reply) = s.modifier_worker.as_ref().unwrap().poll() {
+            if let Some(text) = s.modifier_reply(reply) { break text; }
+        }
+        std::thread::yield_now();
+    };
+    let mirrored = s.rollback_body().unwrap();
+    assert_ne!(mirrored, finish, "{message}");
+    assert_eq!(s.doc.item(mirrored).unwrap().plane_link.unwrap().plane, plane);
+    s.roll_forward();
+    let rebuilt = s.doc.build_history(upper, &mut engine, &|| false).unwrap();
+    assert_eq!(rebuilt.omitted, [finish].into());
+    assert!((rebuilt.rows[&mirrored].mesh.as_ref().unwrap().volume - 48000.).abs() < 1e-6);
+}
