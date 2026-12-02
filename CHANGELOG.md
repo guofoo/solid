@@ -30,6 +30,28 @@ An eleven-hole plate shows twelve feature rows at one indent.
 - Labels expose numeric feature fields and driving sketch dimensions. A depth set by
   a face or another automatic end is controlled by **End** in the panel.
 
+## v0.26 “Holes and ribs” (2026-12-02)
+
+- **Hole** has a Kind and a metric Size. Enter Simple, Counterbore, Countersink or
+  Tapped and a coarse screw size from M2 to M12. The drill and seat dimensions
+  remain editable. A changed preset reads “custom”. A tapped hole records the
+  thread and cuts its tap drill. Counterbores and countersinks have named surfaces.
+- **Rib** joins a centred wall to the selected part from one open sketch line or
+  connected chain. Select the sketch and press Rib. With several bodies, Shift-select
+  the stock too. Set Thickness or Flip rib side in the panel. Short ends extend
+  along the sketch to the stock. The sketch follows its face or reference plane.
+- Special holes and ribs use file version 25. Simple holes keep their old geometry.
+  `demos/v0.26.sh` checks a six-hole bolt circle through STEP, a resized chamfered
+  seat, tapped enclosure bosses and a gusset rebuilt after two bracket edits.
+
+**Known problems**
+
+- The metric presets await an independent check against the standards. Tapped holes
+  carry a coarse thread designation without helical geometry.
+- A curved contact can require the triangle backend. Rib refuses a pocket that
+  changes across the wall thickness or has an open side. Draft and separate chains
+  are outside this version.
+
 ## v0.23.1: repairs from the audit (2026-12-02)
 
 - Selecting an ordinary row updates the selection and properties without planning a
@@ -72,7 +94,7 @@ matched on both builds. The runs include other builds on the same machine.
   `solid --export-step out.step part.step` convert it without a window. Units and rigid
   placements are applied during import. A failed solid is listed with the reason and
   the others still open. If all fail, the current document stays in place.
-- A document containing imported geometry uses file version 24. Opening a native file
+- A document containing imported geometry needs at least file version 24. Opening a native file
   with unfamiliar fields now reports how many, shows up to three names and explains
   that Save will drop them. Archived pattern previews stay quiet.
 

@@ -1,17 +1,17 @@
-use solid_engine::{Engine, MeshEngine, Outline, Solid, StepFile};
-use solid_model::{CombineMode, Document, ShapeKind};
+use solid_engine::{
+    Engine, FacePick, MeshEngine, Outline, Plane, Profile, Segment, Solid, StepFile,
+};
+use solid_model::{CombineMode, Document, HoleKind, HoleSpec, ItemId, Kind, Metric, ShapeKind};
 
 fn stock() -> String {
+    exchange(&Solid::Box {
+        size: [60., 20., 40.],
+    })
+}
+
+fn exchange(body: &Solid) -> String {
     let mut file = StepFile::default();
-    file.add(
-        "Stock",
-        &Solid::Box {
-            size: [60., 20., 40.],
-        },
-        [0.; 3],
-        [0.; 3],
-    )
-    .unwrap();
+    file.add("Stock", body, [0.; 3], [0.; 3]).unwrap();
     String::from_utf8(file.finish().unwrap()).unwrap()
 }
 
@@ -127,4 +127,187 @@ fn a_step_product_name_is_the_default_heading_and_a_native_rename_survives_a_new
     assert_eq!(opened.part_name(round).as_deref(), Some("Fixture"));
     assert!(doc.rename_part(round, "Stock"));
     assert!(!doc.to_json().contains("part_name"));
+}
+
+fn imported_plate_with_hole(kind: HoleKind, size: &str, depth: Option<f64>) -> (Document, ItemId) {
+    let (mut doc, omissions) = Document::from_step(&stock()).unwrap();
+    assert!(omissions.is_empty());
+    let plate = doc.items()[0].id;
+    let at = FacePick {
+        point: [0., 10., 0.],
+        normal: [0., 1., 0.],
+    };
+    let mesh = MeshEngine::new()
+        .build(&doc.tagged_solid_of(plate).unwrap())
+        .unwrap();
+    let face = mesh.face_at(at.point, at.normal).unwrap();
+    let name = mesh.face_name(face as usize).unwrap().clone();
+    assert!(name
+        .faces
+        .iter()
+        .any(|f| f.item == plate && f.role.starts_with("imported face ")));
+    let hole = doc.hole(plate, 3., depth, at).unwrap();
+    doc.set_pick_names(hole, vec![Some(name)]);
+    let legacy = doc.to_json();
+    assert!(legacy.contains("\"version\": 24,"));
+    assert_eq!(Document::from_json(&legacy).unwrap().items(), doc.items());
+
+    let (spec, diameter) = HoleSpec::preset(kind, Metric::named(size).unwrap());
+    assert!(doc.set_hole_spec(hole, spec, diameter, depth));
+    (doc, hole)
+}
+
+#[test]
+fn m8_counterbore_floor_on_imported_stock_retains_its_name_and_sketch_plane_after_reopen() {
+    let (mut doc, hole) = imported_plate_with_hole(HoleKind::Counterbore, "M8", None);
+    let mesh = MeshEngine::new()
+        .build(&doc.tagged_solid_of(hole).unwrap())
+        .unwrap();
+    let floor = mesh.face_at([6., 1.4, 0.], [0., 1., 0.]).unwrap();
+    let (name, grid, plane) = mesh.sketch_support(floor as usize).unwrap();
+    assert!(name
+        .faces
+        .iter()
+        .any(|f| f.item == hole && f.role == "counterbore floor"));
+    let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let sketch = doc.add_sketch(plane);
+    doc.attach_sketch(
+        sketch,
+        hole,
+        name.clone(),
+        grid,
+        plane,
+        (frame.position, frame.rotation),
+    )
+    .unwrap();
+    let mut reopened = Document::from_json(&doc.to_json()).unwrap();
+    assert_eq!(reopened.items(), doc.items());
+    assert_eq!(reopened.unknown_fields(), None);
+    let saved_name = reopened.item(sketch).unwrap().pick_names[0]
+        .as_ref()
+        .unwrap()
+        .clone();
+    assert_eq!(name, saved_name);
+    for (size, pilot, seat, depth) in [("M8", 4.5_f64, 7.5_f64, 8.6), ("M10", 5.5, 9., 10.8)] {
+        let (spec, diameter) =
+            HoleSpec::preset(HoleKind::Counterbore, Metric::named(size).unwrap());
+        reopened.set_hole_spec(hole, spec, diameter, None);
+        let mesh = MeshEngine::new()
+            .build(&reopened.tagged_solid_of(hole).unwrap())
+            .unwrap();
+        let expected = 48000.
+            - std::f64::consts::PI * (20. * pilot.powi(2) + depth * (seat.powi(2) - pilot.powi(2)));
+        assert!(
+            mesh.exact && (mesh.volume - expected).abs() < 0.0005,
+            "{size}: {}",
+            mesh.volume
+        );
+        let frame = mesh
+            .resolve_sketch_plane(&saved_name, &grid, plane)
+            .unwrap();
+        assert!((frame.position[1] - (10. - depth)).abs() < 1e-6);
+    }
+}
+
+#[test]
+fn imported_stock_and_m3_tapped_hole_round_trip_together_at_version_25() {
+    let (doc, hole) = imported_plate_with_hole(HoleKind::Tapped, "M3", Some(8.));
+    let bytes = doc.to_json();
+    assert!(bytes.contains("\"version\": 25,"));
+    assert!(bytes.contains("MANIFOLD_SOLID_BREP"));
+    assert!(Document::from_json(&bytes.replace("\"version\": 25,", "\"version\": 24,")).is_err());
+    let reopened = Document::from_json(&bytes).unwrap();
+    assert_eq!(reopened.items(), doc.items());
+    assert_eq!(reopened.unknown_fields(), None);
+    assert_eq!(reopened.to_json(), bytes);
+    let with_note = bytes.replace(
+        "\"size\": \"M3\"",
+        "\"size\": \"M3\", \"thread_note\": \"gauge\"",
+    );
+    let opened = Document::from_json(&with_note).unwrap();
+    assert_eq!(
+        opened.unknown_fields(),
+        Some("1 unrecognised field (thread_note). Save will not keep it")
+    );
+    let newer = bytes.replace("\"version\": 25,", "\"version\": 27,");
+    let refusal = Document::from_json(&newer)
+        .err()
+        .expect("version 27 must be refused");
+    assert!(refusal.contains("file version 27") && refusal.contains("reads up to version 26"));
+    let Kind::Hole { spec, diameter, .. } = reopened.item(hole).unwrap().kind else {
+        panic!("missing hole")
+    };
+    assert_eq!(spec.description(diameter), "M3 tapped");
+    let mesh = MeshEngine::new()
+        .build(&reopened.tagged_solid_of(hole).unwrap())
+        .unwrap();
+    let expected = 48000. - std::f64::consts::PI * 1.25_f64.powi(2) * 8.;
+    assert!(mesh.exact && (mesh.volume - expected).abs() < 0.0005);
+}
+
+#[test]
+fn one_line_rib_closes_against_imported_bracket_faces_and_rebuilds_after_reopen() {
+    let outline = Outline::Path {
+        start: [0., 0.],
+        segments: [[60., 0.], [60., 6.], [6., 6.], [6., 60.], [0., 60.]]
+            .map(|to| Segment::Line { to })
+            .to_vec(),
+    };
+    let native = Solid::Extrude {
+        profile: Profile {
+            outlines: vec![outline],
+        },
+        plane: Plane::Xy,
+        height: 80.,
+        both: true,
+    };
+    let (mut doc, omissions) = Document::from_step(&exchange(&native)).unwrap();
+    assert!(omissions.is_empty());
+    let source = doc.items()[0].id;
+    let sketch = doc.add_sketch(Plane::Xy);
+    doc.sketch_add_path(sketch, [6., 36.], &[Segment::Line { to: [36., 6.] }], &[])
+        .unwrap();
+    let rib = doc
+        .commit_built_section(
+            doc.revision(),
+            &Kind::Rib {
+                source,
+                sketch,
+                thickness: 6.,
+                flipped: false,
+            },
+        )
+        .unwrap();
+    let bytes = doc.to_json();
+    assert!(bytes.contains("\"version\": 25,"));
+    assert!(Document::from_json(&bytes.replace("\"version\": 25,", "\"version\": 24,")).is_err());
+    let reopened = Document::from_json(&bytes).unwrap();
+    assert_eq!(reopened.items(), doc.items());
+    assert_eq!(reopened.unknown_fields(), None);
+    for d in [&doc, &reopened] {
+        let mesh = MeshEngine::new()
+            .build(&d.tagged_solid_of(rib).unwrap())
+            .unwrap();
+        let expected = 684. * 80. + 30. * 30. * 6. / 2.;
+        assert!(
+            mesh.exact && (mesh.volume - expected).abs() < 0.0005,
+            "{} {:?}",
+            mesh.volume,
+            mesh.approximation_reason()
+        );
+        assert!(mesh.face_at([15., 15., 3.], [0., 0., 1.]).is_some());
+    }
+}
+
+#[test]
+fn a_named_part_with_a_tapped_hole_keeps_the_seat_and_heading_at_version_26() {
+    let (mut doc, hole) = imported_plate_with_hole(HoleKind::Tapped, "M3", Some(8.));
+    assert!(doc.rename_part(hole, "Mount"));
+    let bytes = doc.to_json();
+    assert!(bytes.contains("\"version\": 26,"));
+    let opened = Document::from_json(&bytes).unwrap();
+    assert_eq!(opened.part_name(hole).as_deref(), Some("Mount"));
+    assert_eq!(opened.item(hole), doc.item(hole));
+    assert_eq!(opened.unknown_fields(), None);
+    assert_eq!(opened.to_json(), bytes);
 }

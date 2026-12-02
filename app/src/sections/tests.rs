@@ -492,6 +492,7 @@ fn a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_select
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
         let a = circle(&mut app.s, Plane::Yz, 2.);
         let b = match command {
+            Sections::Rib => unreachable!("this test uses only section pairs"),
             Sections::Sweep => {
                 let path = app.s.doc.add_sketch(Plane::Xy);
                 lines(&mut app.s, path, [0.; 2], &[[20., 0.]]);
@@ -531,6 +532,7 @@ fn a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_select
         assert_eq!(app.s.doc.item(root).unwrap().name, format!("{command:?} 1"));
         assert!(app.s.measurement.overlay().is_none());
         let status = match command {
+            Sections::Rib => unreachable!("this test uses only section pairs"),
             Sections::Sweep => "Sweep 1: Base section along Sketch 2",
             Sections::Loft => "Loft 1: 2 sections: Base section, Sketch 2",
         };

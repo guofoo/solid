@@ -4,6 +4,7 @@ use solid_engine::{
 };
 fn drill(s: Solid, t: NodeTag, p: [f64; 3], normal: [f64; 3]) -> Solid {
     Solid::Hole {
+        shape: Default::default(),
         solid: s.into(),
         diameter: 2.,
         depth: Some(3.),

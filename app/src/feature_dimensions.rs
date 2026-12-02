@@ -265,6 +265,20 @@ mod tests {
     }
 
     #[test]
+    fn a_rib_follows_its_stock_with_one_sketch_child_and_drives_its_own_thickness() {
+        let mut s = State::default();
+        let source = s.doc.add(ShapeKind::Box);
+        let sketch = s.doc.add_sketch(Plane::Xy);
+        s.doc.sketch_add_path(sketch, [6., 36.], &[solid_engine::Segment::Line { to: [36., 6.] }], &[]).unwrap();
+        let rib = s.doc.commit_built_section(s.doc.revision(), &Kind::Rib { source, sketch, thickness: 3., flipped: false }).unwrap();
+        let rows: Vec<_> = s.tree_rows().into_iter().map(|r| (r.name, r.depth)).collect();
+        assert_eq!(rows, [("Part 1".into(), 0), ("Box 1".into(), 1), ("Rib 1".into(), 1), ("Sketch 1".into(), 2)]);
+        let inspector = Inspector::new(&s, rib);
+        assert_eq!(inspector.dimensions[0].label.text, "Thickness 3 mm");
+        assert_eq!(inspector.dimensions[0].owner, rib);
+    }
+
+    #[test]
     fn blind_and_through_holes_offer_only_their_numeric_drivers() {
         let mut s = State::default();
         let stock = s.doc.add(ShapeKind::Box);

@@ -9,6 +9,7 @@ pub(crate) const FORCED: &str = "mesh-only mode is selected";
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Approximation {
     General,
+    CurvedRibContact,
     TriangleBudget,
     Triangles,
     Volume,
@@ -24,6 +25,7 @@ impl Approximation {
     pub(crate) fn reason(&self) -> &str {
         match self {
             Self::General => "the exact kernel could not verify this shape",
+            Self::CurvedRibContact => "a curved Rib contact requires a tessellated section",
             Self::TriangleBudget => "the exact surface needs too many triangles",
             Self::Triangles => "the exact surface failed its triangle check",
             Self::Volume => "the exact volume could not be verified",
@@ -37,9 +39,15 @@ impl Approximation {
     }
 }
 
+impl From<Approximation> for BuildError {
+    fn from(cause: Approximation) -> Self {
+        Self::refused(format!("approximate: {}", cause.reason()), cause)
+    }
+}
+
 pub(crate) fn unsupported(reason: impl std::fmt::Display) -> BuildError {
     let reason: Arc<str> = reason.to_string().into();
-    BuildError::refused(format!("approximate: {reason}"), Approximation::Explained(reason))
+    Approximation::Explained(reason).into()
 }
 
 pub(crate) fn checked_error(error: &BuildError) -> Approximation {

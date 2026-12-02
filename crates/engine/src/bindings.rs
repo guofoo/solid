@@ -546,6 +546,7 @@ impl Bindings {
                 }
             }
             Solid::Placed { solid, .. }
+            | Solid::Rib { solid, .. }
             | Solid::Fillet { solid, .. }
             | Solid::Chamfer { solid, .. }
             | Solid::Hole { solid, .. }
@@ -718,7 +719,7 @@ mod replacement_tests {
         centre.set_offset([0.; 2]);
         let mut tag = NodeTag::new(2, "Bore");
         tag.picks = vec![Some(centre)];
-        let hole = Solid::Hole { solid: Box::new(stock), at, diameter: 4., depth: None }.tagged(tag);
+        let hole = Solid::Hole { solid: Box::new(stock), shape: Default::default(), at, diameter: 4., depth: None }.tagged(tag);
         let built = engine.build(&hole).unwrap();
         let (_, stored, axis) = built.resolved_hole_entries().next().expect("remember a version 13 hole");
         assert_eq!(stored, at);
