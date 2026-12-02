@@ -1,6 +1,6 @@
 #!/bin/sh
 # macOS only. Native panels may flash on screen. The Solid window stays hidden.
-# Each panel is cancelled in-process. Accepted filenames use Makepad's hosted
+# Includes Export STL and Export STEP. Each panel is cancelled in-process. Accepted filenames use Makepad's hosted
 # reply format. This does not exercise the panel service's Open, Save or Replace.
 # Usage: demos/manual/dialogs.sh [parent directory for a fresh scratch directory]
 set -eu
@@ -9,7 +9,7 @@ cd "$(dirname "$0")/../.."
 out=$(mktemp -d "${1:-${TMPDIR:-/tmp}}/solid-dialogs.XXXXXX")
 out=$(cd "$out" && pwd -P)
 echo "Dialog check files in $out"
-export CARGO_BUILD_JOBS=5
+export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-4}
 cargo build --offline --release -p solid -p solid-remote-client
 clang -fobjc-arc -Wall -Werror -c demos/manual/dialogs.m -o "$out/controls.o"
 cargo rustc --offline --release -p solid --example dialog_reply -- "--emit=obj=$out/reply.o"
