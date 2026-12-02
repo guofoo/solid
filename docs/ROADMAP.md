@@ -4,8 +4,10 @@ Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old pl
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
 **Status (2026-12-01): v0.1 to v0.14 are done and tagged. v0.6 "Exact" landed after v0.13, on
-the kernel the owner approved, with fix releases v0.6.1 to v0.6.3; v0.14 "Names" followed. What
-comes next should follow what the owner and stakeholders say after using it.**
+the kernel the owner approved, with fix releases v0.6.1 to v0.6.3; v0.14 "Names" followed, with
+fix releases v0.14.1 to v0.14.4. Three independent reviews and three by-hand sessions were
+answered on the way. What comes next should follow what the owner and stakeholders say after
+using it.**
 
 ## How this roadmap works
 
@@ -243,6 +245,9 @@ deleting its sketch line, and the message; an older file with point picks buildi
 ### Proposed, in this order
 
 - **A sketch on a face follows its face** (cut from v0.14).
+- From the third by-hand session: delete or redraw one line of an outline and keep the
+  outline's identity; features above a failed one still build on the last good body; put a
+  new cut before an existing feature in the tree; a hole dimensioned from an edge.
 - **"Exchange"**: STEP export with our own writer, then import. No candidate kernel has it.
 - From the by-hand session on v0.13, in the order people will ask: a boss that merges into
   the body it is sketched on without a Shift-click; the standard views without perspective;

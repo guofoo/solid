@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-01): v0.14.3 is the newest release.** v0.6 "Exact" was tagged after `v0.13`, because it waited for the kernel decision; its fix releases continue from there. Tags: `v0.1` to `v0.14`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.14.1` to `v0.14.3`, `v0.10.1` to `v0.10.6` and `v0.12.1`.
+**Status (2026-12-01): v0.14.4 is the newest release.** v0.6 "Exact" was tagged after `v0.13`, because it waited for the kernel decision; its fix releases continue from there. Tags: `v0.1` to `v0.14`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.14.1` to `v0.14.4`, `v0.10.1` to `v0.10.6` and `v0.12.1`.
 
 ## What it does today
 
@@ -22,10 +22,10 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   Sweep along a path, Loft between sections. Edit a sketch or a dimension and everything built
   on it follows.
 - **Finishing**: point at an edge or face to pick it, then Fillet, Chamfer, Shell or Hole. A
-  hole lands where you click and can then be moved by numbers or centred on its face. A
-  feature stays on the edge or face it was put on when the part below it is resized, and says
-  which edge is missing if it is gone.
-  Suppress a feature or remove it and keep the body.
+  hole lands where you click, stays there when the part is resized, and can be moved by
+  numbers or centred on its face. A feature stays on the edge or face it was put on, says
+  which one is missing if it is gone, and can then be given a new pick (Use Pick). Delete
+  removes the selected feature and keeps the part; Shift+Delete removes the whole part.
 - **Looking**: orbit, pan, zoom, the six standard views, a section view with a capped cut
   whose plane can be dragged or put on a face, shaded and wireframe display, a measure tool
   (point to point, point to face, face to face), volume, surface area and centre of mass.

@@ -2,6 +2,68 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.14.4: Delete removes the feature, and repairs that work (2026-12-01)
+
+A third by-hand session, on v0.14.3, said: fillets and chamfers stay on their edges as
+promised; holes, Shell and anything after a failure are fragile; and the first thing that
+will trip a person is Delete. 972 tests; all fourteen demo scripts pass on a release build.
+
+**Delete**
+
+- **Delete removes the feature that is selected, not the part.** Select "Chamfer 1", press
+  Delete, and the chamfer goes; the part stays. This works on a feature in the middle of the
+  tree too. Deleting a Cut or a Union keeps the body and removes the tools with their
+  sketches; deleting an Intersect, or a pattern or mirror of a whole body, leaves its inputs
+  as separate bodies. Before, Delete on the last feature removed the whole part.
+- **Shift+Delete removes the whole part**, from any of its rows (the key, or the Delete
+  button with Shift held).
+- Every undo step has a name ("Undo deletion of Chamfer 1").
+
+**Features that hold when the part changes**
+
+- **A hole stays where it was put.** It used to keep its offset from the middle of its face,
+  so a hole at X -40 slid to -90 when the plate grew to one side. Its place is now fixed in
+  the part and follows its face only along the face's normal; `X` and `Y` in the panel are
+  still measured from the middle of the face and so change when the face grows. Documents
+  with such holes write file version 14; older files open to the holes they had.
+- **A Shell that built at 160 mm builds at 200 mm.** The pick was replaced by the middle of
+  the face's first triangle, which on a rounded plate was a sliver at the rim.
+- **A failed feature can be repaired wherever it is in the tree.** Select it (failed or
+  suppressed): the view shows the body it works on, and **Use Pick**, `X`, `Y` and `Centre`
+  are there. Use Pick on a Hole chooses the face and leaves the hole in its place when that
+  place is on the piece picked. A face that a cut has split asks for a pick.
+- **A feature says why it really failed.** Features above a failed one read "(waiting)" and
+  name it ("Fillet 1 waits for Mirror 1, which failed: ..."); only the one that failed by
+  itself reads "(failed)". Repairing that one brings the others back.
+
+**Smaller things**
+
+- **A cut's size is a Depth**, a positive number that always cuts into the body. Typing 3
+  where a cut's tool read -10 used to put the cutter in the air above the part.
+- **A combination that changes nothing, or falls apart, says so**: "The cut removes no
+  material", "The tool adds no material", "The bodies do not touch" (a boss left above a
+  plate that was made thinner).
+- A new row of holes starts on the body: its first axis and spacing are chosen from where
+  the hole is and how far its face extends.
+- **Escape in the Line tool keeps what was drawn**, as an open path.
+- A face or edge a command has used is no longer lit afterwards. A suppressed Shell does not
+  read "(failed)". Refusals say "a part of its own" where they said "a body that is not part
+  of another", and "The circle is too small to draw".
+
+**Known problems**
+
+- One side of a rectangle cannot be deleted by itself: the whole outline goes. An outline
+  drawn again in its place is a new one, so a feature on the old one fails and is repaired
+  with Use Pick.
+- A feature above a failed one waits; it is not built on the last good body below.
+- A sketch on a face does not follow its face (a boss can be left above a plate made
+  thinner; the Union now says that its bodies do not touch).
+- A shell of a body made of several features comes from the triangle engine and reads
+  "about".
+- A second copy of Solid opens a file the first has open without a warning. Fields take no
+  units or arithmetic. Pressing Open, Save or Replace inside the system's own file panel is
+  still unchecked.
+
 ## v0.14.3: the exact result is quick again (2026-12-01)
 
 Three rounds of added checks and names had made the exact build four to six times slower than
