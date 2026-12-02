@@ -64,6 +64,12 @@ impl Exact {
             return Ok(mesh.clone());
         }
         let steps = graph::eval::brep_steps(&graph, root);
+        // A named entity read caches the geometry as well. Display can reuse it for
+        // the measurements, picking and drawing of this same accepted body.
+        let named_faces = if round.is_none() && !origins.tags.is_empty() {
+            let (_, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
+            origins.faces(&faces)
+        } else { HashMap::new() };
         let properties = worker.display_properties(steps.clone(), stop)?;
         check_cancelled(stop)?;
         let source = match &round {
@@ -103,10 +109,7 @@ impl Exact {
         mesh.hole_row = row;
         mesh.min = lo.map(|v| v as f32);
         mesh.max = hi.map(|v| v as f32);
-        let named_faces = if let Some(round)=&round { round.names(&properties.faces) } else if origins.tags.is_empty() { HashMap::new() } else {
-            let (_, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
-            origins.faces(&faces)
-        };
+        let named_faces = if let Some(round) = &round { round.names(&properties.faces) } else { named_faces };
         if !named_faces.is_empty() { mesh.item_axes = solid.item_axes(); }
         mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
         let mut ids = HashMap::new();

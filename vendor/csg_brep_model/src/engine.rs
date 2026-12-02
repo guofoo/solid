@@ -76,6 +76,7 @@ enum Want {
     Mesh(f64),
     Bounds,
     Centroid,
+    Volume,
     Measure,
     Entities,
     At([f64; 3], f64),
@@ -86,6 +87,7 @@ enum Answer {
     Mesh(Arc<TriMesh>),
     Bounds([f64; 3], [f64; 3]),
     Centroid([f64; 3]),
+    Volume(f64),
     Measure(BrepMeasure),
     Entities(Vec<BrepEntity>, Vec<BrepEntity>),
     At(BrepAt),
@@ -189,6 +191,14 @@ impl Engine {
     pub fn display_properties(&self, steps: Vec<BrepStep>, cancelled: &dyn Fn() -> bool) -> Result<DisplayProperties, BrepFailure> {
         match self.ask(steps, Want::Display, Some(cancelled))? {
             Answer::Display(properties) => Ok(properties),
+            _ => Err(gone()),
+        }
+    }
+
+    /// A finish guard compares volumes without re-enumerating the body's topology.
+    pub fn volume_cancellable(&self, steps: Vec<BrepStep>, cancelled: &dyn Fn() -> bool) -> Result<f64, BrepFailure> {
+        match self.ask(steps, Want::Volume, Some(cancelled))? {
+            Answer::Volume(v) => Ok(v),
             _ => Err(gone()),
         }
     }
@@ -677,7 +687,7 @@ impl Worker {
                     return Ok(Answer::Mesh(m.0.clone()));
                 }
             }
-            Want::Display | Want::Bounds | Want::Centroid => {}
+            Want::Display | Want::Bounds | Want::Centroid | Want::Volume => {}
             Want::Measure => {
                 if let Some(m) = kept.measure {
                     return Ok(Answer::Measure(m));
@@ -714,7 +724,10 @@ impl Worker {
                 let (volume, centre) = query::volume_centre(k, copy)?;
                 makepad_csg_brep::limits::probe();
                 let bounds = query::bounds(k, copy)?;
-                let (edges, faces) = entities_of(k, copy, &kept.body, None)?;
+                let (edges, faces) = match &kept.entities {
+                    Some(entities) => entities.clone(),
+                    None => entities_of(k, copy, &kept.body, None)?,
+                };
                 Answer::Display(DisplayProperties { volume, centre, bounds, edges, faces })
             }
             Want::Mesh(chord) => {
@@ -731,6 +744,7 @@ impl Worker {
                 Answer::Bounds(lo, hi)
             }
             Want::Centroid => Answer::Centroid(query::centroid(k, copy)?),
+            Want::Volume => Answer::Volume(query::volume(k, copy, 1e-9)?),
             Want::Measure => {
                 if let Some(job) = &job {
                     job.stage("measuring", None, None);

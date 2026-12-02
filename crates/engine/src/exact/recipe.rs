@@ -496,8 +496,8 @@ pub(super) fn lower(
                 matches!(solid, Solid::Fillet { .. }),
             )?;
             if composite {
-                let before = worker.display_properties(input_steps, stop)?.volume;
-                let after = worker.display_properties(g::eval::brep_steps(graph, blend), stop)?.volume;
+                let before = worker.volume_cancellable(input_steps, stop)?;
+                let after = worker.volume_cancellable(g::eval::brep_steps(graph, blend), stop)?;
                 super::acceptance::finish_volume(before, after, size, length)?;
             }
             Ok(blend)
