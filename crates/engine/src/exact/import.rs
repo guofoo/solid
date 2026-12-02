@@ -97,7 +97,7 @@ impl ImportedBody {
                     let file = part21::parse(&text)?;
                     let mut roots = solids(&file);
                     let id = roots.next().ok_or("Embedded STEP contains no solid")?;
-                    let root = placements::instances(&file)?
+                    let root = placements::instances(&file)?.bodies
                         .into_iter()
                         .next()
                         .ok_or("Missing embedded representation")?;
@@ -188,7 +188,7 @@ fn prepare(
             // Exercise precisely the source that a subsequent native Open will rebuild.
             let text = super::step::StepFile::source(k, &mut body, name)?;
             let canonical = part21::parse(&text)?;
-            let root = placements::instances(&canonical)?
+            let root = placements::instances(&canonical)?.bodies
                 .into_iter()
                 .next()
                 .ok_or("Missing normalized solid")?;
@@ -258,9 +258,9 @@ pub fn import_step(text: &str) -> R<StepImport> {
                 let instances = placements::instances(&file)?;
                 let mut out = StepImport {
                     bodies: vec![],
-                    omitted: vec![],
+                    omitted: instances.omitted,
                 };
-                for (i, instance) in instances.iter().enumerate() {
+                for (i, instance) in instances.bodies.iter().enumerate() {
                     let id = instance.id;
                     let row = file.row(id)?;
                     let name = file

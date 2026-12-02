@@ -629,3 +629,18 @@ fn implicit_spline_knots_describe_the_same_analytic_trimmed_body() {
         }
     }
 }
+
+#[test]
+fn sheets_and_free_surfaces_are_named_alongside_the_solid() {
+    let rows = "#500=OPEN_SHELL('Gasket skin',(#59));\n#501=SHELL_BASED_SURFACE_MODEL('Gasket',(#500));\n#502=PLANE('Datum surface',#57);";
+    let text = additional(&mm_tetra().replace("(#91),#303", "(#91,#501,#502),#303"), rows);
+    let got = import_step(&text).unwrap();
+    assert_eq!(got.bodies.len(), 1);
+    for name in ["Gasket", "Datum surface"] {
+        assert!(got.omitted.iter().any(|s| s.contains(name)), "{:?}", got.omitted);
+    }
+    let only_sheet = text.replace("(#91,#501,#502)", "(#501,#502)").replace("MANIFOLD_SOLID_BREP(", "UNUSED(");
+    assert!(error(&only_sheet).contains("Gasket"));
+    let why = solid_engine::EmbeddedStep::read(&text).unwrap_err();
+    assert!(why.contains("Gasket"), "{why}");
+}

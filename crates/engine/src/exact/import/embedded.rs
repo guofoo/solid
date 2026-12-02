@@ -35,11 +35,15 @@ impl From<ImportedBody> for EmbeddedStep {
 impl EmbeddedStep {
     pub fn read(text: &str) -> R<Self> {
         let file = parse(text)?;
+        let items = placements::instances(&file)?;
+        if !items.omitted.is_empty() {
+            return Err(format!("Cannot open the embedded STEP without losing content. {}", items.omitted.join(". ")));
+        }
         let mut roots = solids(&file);
         let id = roots.next().ok_or("Missing embedded STEP solid")?;
         if roots.next().is_some()
             || file.has(id, "FACETED_BREP")
-            || placements::instances(&file)?.len() != 1
+            || items.bodies.len() != 1
         {
             return Err("An imported item must contain exactly one advanced STEP solid".into());
         }

@@ -383,3 +383,20 @@ fn reopening_a_native_import_leaves_geometry_for_the_build_worker() {
     assert!(mesh.exact && (mesh.volume - 48000.).abs() < 1e-6);
     assert_eq!(read.to_json(), saved);
 }
+
+#[test]
+fn a_native_edit_keeps_the_embedded_step_source_verbatim() {
+    let (doc, _) = Document::from_step(&stock()).unwrap();
+    let saved = doc.to_json().replace("DATA;", "DATA; /* authored spacing and note */ ");
+    let mixed = saved.replace("ENDSEC;\\nEND-ISO", "#90000=OPEN_SHELL('Gasket',());\\nENDSEC;\\nEND-ISO");
+    let reason = Document::from_json(&mixed).err().expect("sheet was silently accepted");
+    assert!(reason.contains("Gasket"), "{reason}");
+    let mut opened = Document::from_json(&saved).unwrap();
+    opened.add(ShapeKind::Box);
+    let Kind::Imported(source) = &opened.items()[0].kind else { panic!() };
+    let original = source.step().to_owned();
+    let reopened = Document::from_json(&opened.to_json()).unwrap();
+    let Kind::Imported(source) = &reopened.items()[0].kind else { panic!() };
+    assert!(original.contains("authored spacing"));
+    assert_eq!(source.step(), original);
+}

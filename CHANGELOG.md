@@ -2,6 +2,12 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- STEP import names sheets, surfaces and other unsupported representation items.
+  Opening a native document refuses an embedded item containing such geometry and
+  names it. A valid embedded item's STEP source survives native edits and Save verbatim.
+
 ## v0.29 “Nothing lost” (2026-12-02)
 
 - After an unexpected stop, choose **Open Recovered** in the window to resume unsaved

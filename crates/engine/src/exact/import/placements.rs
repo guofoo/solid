@@ -187,7 +187,30 @@ fn product_name<'a>(file: &'a File, definition: &[Value]) -> Option<&'a str> {
         .find(|s| !s.is_empty())
 }
 
-pub(super) fn instances(file: &File) -> R<Vec<Instance>> {
+pub(super) struct Items {
+    pub bodies: Vec<Instance>,
+    pub omitted: Vec<String>,
+}
+
+pub(super) fn instances(file: &File) -> R<Items> {
+    let mut omitted = Vec::new();
+    let mut described = HashSet::new();
+    let mut references = HashSet::new();
+    for row in file.rows.values() {
+        for (_, args) in row {
+            for value in args {
+                super::source::visit(value, &mut |id| { references.insert(id); });
+            }
+        }
+    }
+    let mut omit_item = |id| {
+        if !described.insert(id) { return; }
+        let kind = file.kind(id).unwrap_or("missing entity");
+        let name = file.fields(id, "REPRESENTATION_ITEM").ok().and_then(|v| v.first())
+            .or_else(|| file.row(id).ok()?.iter().find_map(|(_, v)| v.first().filter(|x| x.text().is_ok())))
+            .and_then(|v| v.text().ok()).unwrap_or("");
+        omitted.push(format!("Item #{id} '{name}' was left out: {kind} is not an advanced solid. Export a closed solid."));
+    };
     let all = solids(file).collect::<HashSet<_>>();
     let mut reps = BTreeMap::new();
     let mut referenced = HashSet::new();
@@ -245,13 +268,7 @@ pub(super) fn instances(file: &File) -> R<Vec<Instance>> {
             ));
         }
         if let Some((_, a)) = row.iter().find(|(k, _)| {
-            matches!(
-                k.as_str(),
-                "ADVANCED_BREP_SHAPE_REPRESENTATION"
-                    | "MANIFOLD_SURFACE_SHAPE_REPRESENTATION"
-                    | "SHAPE_REPRESENTATION"
-                    | "FACETED_BREP_SHAPE_REPRESENTATION"
-            )
+            k == "SHAPE_REPRESENTATION" || k.ends_with("_SHAPE_REPRESENTATION")
         }) {
             let a = file.fields(id, "REPRESENTATION").unwrap_or(a);
             let mut rep = Rep {
@@ -269,10 +286,20 @@ pub(super) fn instances(file: &File) -> R<Vec<Instance>> {
                     used.insert(item);
                 } else if file.has(item, "MAPPED_ITEM") {
                     maps.entry(id).or_insert_with(Vec::new).push(item)
+                } else if !file.has(item, "AXIS2_PLACEMENT_3D") && !file.has(item, "AXIS2_PLACEMENT_2D") {
+                    omit_item(item);
                 }
             }
             reps.insert(id, rep);
         }
+    }
+    // A loose sheet can be a DATA root even without a containing representation.
+    for (&id, row) in &file.rows {
+        if !references.contains(&id) && row.iter().any(|(kind, _)| {
+            kind.ends_with("_SURFACE") || kind.ends_with("_SURFACE_MODEL")
+                || matches!(kind.as_str(), "OPEN_SHELL" | "PLANE" | "B_SPLINE_SURFACE_WITH_KNOTS"
+                    | "SURFACE_OF_REVOLUTION" | "SURFACE_OF_LINEAR_EXTRUSION")
+        }) { omit_item(id); }
     }
     for (a, b) in related {
         if let Some(&label) = products.get(&a) {
@@ -323,5 +350,5 @@ pub(super) fn instances(file: &File) -> R<Vec<Instance>> {
             }),
         })
     }
-    Ok(out)
+    Ok(Items { bodies: out, omitted })
 }
