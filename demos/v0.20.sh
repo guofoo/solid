@@ -166,7 +166,7 @@ def screen(w, bounds, point, view):
     scale = math.tan(math.radians(16))
     half = min(math.atan(scale*width/height), math.radians(16))
     distance = .54*math.dist(lo, hi)/math.sin(half)
-    yaw, pitch = dict(Front=(0,0), Right=(math.pi/2,0), Left=(-math.pi/2,0),
+    yaw, pitch = dict(Front=(0,0), Back=(math.pi,0), Right=(math.pi/2,0), Left=(-math.pi/2,0),
                       Top=(0,math.pi/2), Iso=(math.pi/4,.6155))[view]
     right = (math.cos(yaw),0,-math.sin(yaw))
     up = (-math.sin(pitch)*math.sin(yaw),math.cos(pitch),-math.sin(pitch)*math.cos(yaw))
@@ -175,34 +175,43 @@ def screen(w, bounds, point, view):
     project = lambda v: sum(a*b for a,b in zip(v,relative))
     return round(x+width/2+k*project(right)), round(y+height/2-k*project(up))
 
+def angle_bracket(length, name):
+    profile = [(0,0),(60,0),(60,6),(6,6),(6,60),(0,60)]
+    point_ids = list(range(1,7))
+    sketch = dict(plane='xy', next_ids=[7,7,1],
+                  points=[dict(id=i, at=p) for i,p in zip(point_ids,profile)],
+                  curves=[dict(id=i, number=i, type='line', a=i, b=i%6+1) for i in point_ids],
+                  constraints=[], outlines=[dict(id=1,curves=point_ids)])
+    return [item(1,'L profile',sketch=sketch),
+            item(2,name,extrude=dict(sketch=1,height=length,both=True,draft=0))]
+
 mirror = out / 'mirror.solid'
-fixture(mirror,[box(1,'Bracket half',(-20,10,0),(40,20,30))],1)
+fixture(mirror,angle_bracket(40,'Bracket half'),5)
 with opened(mirror,'mirror') as w:
     w.expect('"Opened mirror.solid"')
     w.press('Bracket half')
-    equal_volume(w,24000)
-    w.press('Right')
-    x,y,width,height=w.canvas()
-    w.click(x+width//2,y+height//2)
+    equal_volume(w,27360)
+    w.press('Front')
+    w.click(*screen(w,((0,0,-20),(60,60,20)),(3,30,20),'Front'))
     w.expect('Picked: 1 face')
     w.press('Mirror')
     w.expect('button "Mirror 1"')
     w.field(1,'Picked face')
-    equal_volume(w,48000)
-    w.expect('centre (0, 10, 0)')
+    equal_volume(w,54720)
+    w.expect('centre (17.211, 17.211, 20)')
     w.press('Bracket half')
     w.expect('Bracket half position in Mirror 1 (mm)')
     w.enter(1,'60')
     w.press('Mirror 1')
-    equal_volume(w,72000)
-    w.expect('centre (10, 10, 0)')
+    equal_volume(w,82080)
+    w.expect('centre (17.211, 17.211, 30)')
     w.press('Iso')
     w.frame('mirror-after')
     w.scroll_panel()
     # Name, Plane, Offset, three position fields and three rotation fields.
     w.enter(9,'7.85')
     w.field(9,'7.85')
-    w.expect('Mass 565.2 g')
+    w.expect('Mass 644.328 g')
     w.rc('mouse','k=scroll','x=1210','y=700','dy=-560','wait=1')
     w.frame('mirror-mass')
     w.press('Save')
@@ -211,9 +220,14 @@ with opened(mirror,'mirror') as w:
 with opened(mirror,'mirror-reopen') as w:
     w.expect('"Opened mirror.solid"')
     w.press('Mirror 1')
-    equal_volume(w,72000)
-    w.expect('Mass 565.2 g')
+    equal_volume(w,82080)
+    w.expect('Mass 644.328 g')
     w.field(1,'Picked face')
+    w.enter(1,'Right')
+    w.field(1,'Right')
+    w.press('Undo')
+    w.field(1,'Picked face')
+    equal_volume(w,82080)
 print('ok   face mirror follows the longer half, body mode, density and mass survive reopening',flush=True)
 
 row = out/'axis-row.solid'
@@ -259,55 +273,62 @@ with opened(row,'axis-row') as w:
     prove_bores(w,16,'row-after')
     w.press('Save')
     w.expect('Saved ')
+    assert json.loads(row.read_bytes())['version']==15
 with opened(row,'row-reopen') as w:
     w.expect('"Opened axis-row.solid"')
     w.press('Circular Pattern 1')
     equal_volume(w,volume)
     prove_bores(w,16,'row-reopened')
+    w.press('Circular Pattern 1')
+    w.enter(1,'Y')
+    w.field(1,'Y')
+    w.press('Undo')
+    w.field(1,'Picked axis')
+    equal_volume(w,volume)
 print('ok   Hole repeats as a feature, six bores follow the moved boss axis and reopen',flush=True)
 
 bracket=out/'measured-bracket.solid'
-left=hole(2,1,(-30,15,5),7,(0,0,1))
-right=hole(3,2,(30,15,5),7,(0,0,1))
+left=hole(3,2,(6,45,-20),7,(1,0,0))
+right=hole(4,3,(6,45,20),7,(1,0,0))
 left['name']='Hole 1'
 right['name']='Hole 2'
-fixture(bracket,[box(1,'Bracket wall',(0,0,0),(100,60,10)),left,right],4)
-bounds=((-50,-30,-5),(50,30,5))
+fixture(bracket,angle_bracket(80,'Bracket wall')+[left,right],5)
+bounds=((0,0,-40),(60,60,40))
 with opened(bracket,'measured-bracket') as w:
     w.expect('"Opened measured-bracket.solid"')
     w.press('Hole 2')
-    equal_volume(w,60000-2*math.pi*3.5**2*10)
+    equal_volume(w,684*80-2*math.pi*3.5**2*6)
     w.press('Measure')
     def at(view,point):
         w.click(*screen(w,bounds,point,view))
-    w.press('Front')
-    at('Front',(-30,18.5,5))
+    w.press('Right')
+    at('Right',(6,48.5,-20))
     w.expect('diameter 7 mm')
     w.frame('diameter')
     w.rc('key','c=Escape','wait=1')
     w.press('Iso')
-    def axis(x):
+    def axis(z):
         r=3.5/math.sqrt(2)
-        at('Iso',(x-r,15-r,2.5))
-        w.expect(f'Axis of Hole {1 if x<0 else 2}: diameter 7 mm')
-    for x, end_view in [(-30,'Left'),(30,'Right')]:
-        axis(x)
-        at('Iso',(0,30,5))
+        at('Iso',(3.5,45-r,z-r))
+        w.expect(f'Axis of Hole {1 if z<0 else 2}: diameter 7 mm')
+    for z, end_view in [(-20,'Back'),(20,'Front')]:
+        axis(z)
+        at('Iso',(6,60,0))
         w.expect(': 15 mm')
-        if x < 0:
+        if z < 0:
             w.frame('hole-top-offset')
         w.rc('key','c=Escape','wait=1')
-        axis(x)
+        axis(z)
         w.press(end_view)
-        at(end_view,(-50 if x<0 else 50,5,0))
+        at(end_view,(3,45,-40 if z<0 else 40))
         w.expect(': 20 mm')
         w.frame(f'hole-{end_view.lower()}-offset')
         w.rc('key','c=Escape','wait=1')
         w.press('Iso')
-    axis(-30)
+    axis(-20)
     r=3.5/math.sqrt(2)
-    at('Iso',(30-r,15-r,2.5))
-    w.expect('Axis of Hole 1 to Axis of Hole 2: 60 mm')
+    at('Iso',(3.5,45-r,20-r))
+    w.expect('Axis of Hole 1 to Axis of Hole 2: 40 mm')
     w.frame('axis-spacing')
 print('ok   bracket bores read 7 mm, 15 mm to the top and 20 mm to each end',flush=True)
 print('PASS')
