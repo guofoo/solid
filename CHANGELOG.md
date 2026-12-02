@@ -7,6 +7,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 - STL and STEP export keep a file that arrives at the destination while the export is being written. The window and command line report the collision.
 - If a feature finishes while the STL or STEP chooser is open, export rebuilds the file for the current document and reports the body count it wrote.
 - **Save As** warns when another copy has the destination open. Choose **Cancel** to keep both documents or **Save Anyway** to replace the file.
+- A broken open-document lock directory used to prevent Open and Save As anywhere. Both go ahead, with one notice that Solid cannot check for another open copy.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 

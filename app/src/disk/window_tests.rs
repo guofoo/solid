@@ -45,3 +45,47 @@ fn save_as_offers_cancel_and_save_anyway_for_a_held_destination() {
     }
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
+    const CHILD: &str = "SOLID_TEST_BROKEN_REGISTRY";
+    const WARNING: &str = "Cannot tell whether the file is open in another copy of Solid";
+    if std::env::var_os(CHILD).is_none() {
+        for first in ["open", "save-as"] {
+            let dir = std::env::temp_dir().join(format!("solid-broken-registry-{}-{first}", std::process::id()));
+            std::fs::create_dir(&dir).unwrap();
+            std::fs::write(dir.join("solid-open-documents"), b"leave this alone").unwrap();
+            let result = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "disk::window_tests::registry_failure_allows_open_save_as_and_save_and_warns_once"])
+                .env(CHILD, first).env("TMPDIR", &dir).status().unwrap();
+            assert_eq!(std::fs::read(dir.join("solid-open-documents")).unwrap(), b"leave this alone");
+            std::fs::remove_dir_all(dir).unwrap();
+            assert!(result.success(), "{first}");
+        }
+        return;
+    }
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let path = std::env::temp_dir().join("original.solid");
+    let copy = path.with_file_name("copy.solid");
+    let mut original = Document::new();
+    original.add(ShapeKind::Cylinder);
+    original.save(&path).unwrap();
+    if std::env::var(CHILD).unwrap() == "open" {
+        app.open_from(&mut cx, path.clone());
+        wait_for_file(&mut cx, &mut app);
+        assert_eq!(app.s.doc.items(), original.items());
+    } else {
+        app.s.doc.add(ShapeKind::Cylinder);
+        save_reply(&mut cx, &mut app, copy.clone());
+        assert_eq!(Document::open(&copy).unwrap().items(), app.s.doc.items());
+    }
+    assert!(app.ui.label(&cx, ids!(status)).text().contains(WARNING));
+    app.s.doc.add(ShapeKind::Sphere);
+    save_reply(&mut cx, &mut app, copy.clone());
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("Saved {}", copy.display()));
+    app.s.doc.add(ShapeKind::Box);
+    app.save(&mut cx);
+    wait_for_file(&mut cx, &mut app);
+    assert_eq!(Document::open(&copy).unwrap().items(), app.s.doc.items());
+    assert!(!app.s.doc.is_modified());
+}

@@ -473,9 +473,9 @@ enum Command {
 }
 
 enum FileResult {
-    Opened(Document, solid_model::FileVersion, Arc<disk::OpenDocument>),
+    Opened(Document, solid_model::FileVersion, Option<Arc<disk::OpenDocument>>),
     Elsewhere(Elsewhere),
-    Saved(u64, Option<String>, solid_model::FileVersion, Arc<disk::OpenDocument>),
+    Saved(u64, Option<String>, solid_model::FileVersion, Option<Arc<disk::OpenDocument>>),
     Exported(String),
     NewPath,
 }
@@ -511,6 +511,7 @@ struct State {
     path: Option<PathBuf>,
     disk_version: Option<solid_model::FileVersion>,
     open_document: Option<Arc<disk::OpenDocument>>,
+    lease_warning_shown: bool,
     open_elsewhere: Option<(PathBuf, Elsewhere)>,
     selection: Vec<ItemId>,
     last_combination_notices: HashMap<ItemId, (u64, String)>,
@@ -853,6 +854,7 @@ impl Default for State {
             path: None,
             disk_version: None,
             open_document: None,
+            lease_warning_shown: false,
             open_elsewhere: None,
             selection: Vec::new(),
             last_combination_notices: HashMap::new(),
@@ -2216,10 +2218,10 @@ impl App {
                 }
                 SaveRequest::SaveAs => None,
             };
-            let lease = match disk::claim(chosen, current, anyway)
-                .map_err(|error| format!("Could not save \"{name}\". {error}"))? {
-                disk::OpenClaim::Held(lease) => lease,
-                disk::OpenClaim::Elsewhere => return Ok(FileResult::Elsewhere(Elsewhere::SaveAs(mode, previous))),
+            let lease = match disk::claim(chosen, current, anyway) {
+                Ok(disk::OpenClaim::Held(lease)) => Some(lease),
+                Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::SaveAs(mode, previous))),
+                Err(_) => None,
             };
             let version = if ordinary || mode == WriteMode::Replace {
                 snapshot.write_recorded(mode, |stage, dest, new| {
@@ -2238,15 +2240,13 @@ impl App {
         let current = self.s.open_document.clone();
         self.start_file(cx, path, FileOperation::Open, move |path| {
             if allow_new && !path.exists() { return Ok(FileResult::NewPath); }
-            let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
-            match disk::claim(path, current, anyway)
-                .map_err(|error| format!("Could not open \"{name}\". {error}"))? {
-                disk::OpenClaim::Elsewhere => Ok(FileResult::Elsewhere(Elsewhere::Open)),
-                disk::OpenClaim::Held(lease) => {
-                    let (doc, version) = Document::open_recorded(path)?;
-                    Ok(FileResult::Opened(doc, version, lease))
-                }
-            }
+            let lease = match disk::claim(path, current, anyway) {
+                Ok(disk::OpenClaim::Held(lease)) => Some(lease),
+                Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open)),
+                Err(_) => None,
+            };
+            let (doc, version) = Document::open_recorded(path)?;
+            Ok(FileResult::Opened(doc, version, lease))
         });
     }
 
@@ -2284,6 +2284,13 @@ impl App {
         }
     }
 
+    fn note_missing_lease(&mut self, message: &mut String) {
+        if self.s.open_document.is_none() && !self.s.lease_warning_shown {
+            message.push_str(". Cannot tell whether the file is open in another copy of Solid");
+            self.s.lease_warning_shown = true;
+        }
+    }
+
     fn finish_file(&mut self, cx: &mut Cx) {
         use std::sync::mpsc::TryRecvError;
         let Some(file) = &self.s.file else { return };
@@ -2295,11 +2302,12 @@ impl App {
         let path = self.s.file.take().unwrap().path;
         match result {
             Ok(FileResult::Saved(revision, note, version, lease)) => {
-                self.s.open_document = Some(lease);
+                self.s.open_document = lease;
                 self.s.disk_version = Some(version);
                 self.s.doc.acknowledge_save(revision);
                 let mut message = format!("Saved {}", path.display());
                 if let Some(note) = note { message.push_str(". "); message.push_str(&note); }
+                self.note_missing_lease(&mut message);
                 self.status(cx, &message);
                 self.s.path = Some(path);
                 self.refresh_panels(cx);
@@ -2332,7 +2340,7 @@ impl App {
                 return;
             }
             Ok(FileResult::Opened(doc, version, lease)) => {
-                self.s.open_document = Some(lease);
+                self.s.open_document = lease;
                 self.s.disk_version = Some(version);
                 self.s.doc = doc;
                 self.s.selection.clear();
@@ -2341,6 +2349,7 @@ impl App {
                     message.push_str(". ");
                     message.push_str(note);
                 }
+                self.note_missing_lease(&mut message);
                 self.status(cx, &message);
                 self.s.path = Some(path);
                 let frame_bodies = self.s.doc.roots().into_iter().any(|item| item.visible && item.is_body());
