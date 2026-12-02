@@ -469,3 +469,27 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+#[test]
+fn an_export_worker_error_preserves_a_discard_warning_through_status_hover_and_timer_events() {
+    use crate::*;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.doc.add(ShapeKind::Box);
+    let quit = Command::Discard(Discard::Quit);
+    assert!(!app.command(&mut cx, quit));
+    let (send, receive) = std::sync::mpsc::channel();
+    app.s.preparing_stl = Some(PendingExport { revision: app.s.doc.revision(), receive });
+    send.send(Err("encoding failed".into())).unwrap();
+    app.show_export_dialog_when_ready(&mut cx);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "encoding failed");
+    let window_id = app.ui.window(&cx, ids!(main_window)).window_id().unwrap();
+    app.handle_event(&mut cx, &Event::MouseMove(MouseMoveEvent {
+        window_id, abs: dvec2(600., 300.), lock_delta: Default::default(), modifiers: Default::default(),
+        handled: Default::default(), time: 0.,
+    }));
+    app.handle_actions(&mut cx, &[Box::new(FileDialogAction::SaveFileCancelled { id: id!(dialog) })]);
+    app.handle_event(&mut cx, &Event::ClearHover);
+    app.handle_event(&mut cx, &Event::Timer(TimerEvent { timer_id: 123, time: None }));
+    assert!(app.command(&mut cx, quit));
+}

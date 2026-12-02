@@ -187,6 +187,16 @@ impl State {
         message
     }
 
+    fn require_built_input(&self, body: ItemId) -> Result<(), String> {
+        if let Some(reason) = self.failures.get(&body) {
+            return Err(format!("The selected body could not be built: {reason}"));
+        }
+        if self.bodies.get(&body).is_some_and(|b| !b.current) {
+            return Err("Wait for the selected body to rebuild, then try the command again".into());
+        }
+        Ok(())
+    }
+
     fn picked_face(&self, tool: Finish) -> Result<(ItemId, FacePick), String> {
         let need = match tool {
             Finish::Shell => "Pick one flat face to leave open on a body that is not part of another",
@@ -194,7 +204,12 @@ impl State {
             Finish::SketchOnFace => "To sketch on a face, pick a flat face of a body that is not part of another",
             Finish::Fillet | Finish::Chamfer => unreachable!("edge tools use edge_modifier"),
         };
+        if let [id] = self.selection.as_slice() { self.require_built_input(*id)?; }
         let [PickedPart { body, part: Part::Face(i), point, .. }] = self.picks.as_slice() else {
+            if tool == Finish::Hole && self.picks.is_empty() && self.selection.len() == 1
+                && self.bodies.contains_key(&self.selection[0]) {
+                return Err("Hole needs a selected flat face. Click the face, then press Hole".into());
+            }
             return Err(need.into());
         };
         let normal = self
@@ -217,6 +232,7 @@ impl State {
         if (self.doc.parent_of(body).is_some() && self.repair_view != Some(body)) || !self.doc.item(body).is_some_and(|i| i.is_body()) {
             return Err(need.into());
         }
+        self.require_built_input(body)?;
         let mut edges = Vec::new();
         for pick in &self.picks {
             let Part::Edge(i) = pick.part else { return Err(need.into()) };

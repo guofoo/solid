@@ -321,9 +321,7 @@ tree() {
 }
 
 # The measure line of the properties panel (the one that ends in mm3).
-measure() {
-    rc ui find q='role=static_text text~=mm3' | grep -v 'checking exact geometry' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
-}
+. "$ROOT/demos/lib/measure.sh"
 
 # The volume the measure line gives, exact ("volume 6480 mm3") or from a mesh ("about 9413 mm3").
 any_volume() {
@@ -343,7 +341,7 @@ expect_volume_near() {
 }
 
 expect_size() {
-    expect "the size in the measure line" "$1" sh -c "\"$REMOTE\" $PID ui find q='role=static_text text~=mm3' | grep -v 'checking exact geometry' | sed -n 's/^#[0-9a-f]* static_text \"\\([^,]*\\),.*/\\1/p' | head -n 1"
+    expect "the size in the measure line" "$1" measure_size
 }
 
 frame() {

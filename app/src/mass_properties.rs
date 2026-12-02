@@ -291,3 +291,52 @@ fn a_settled_approximate_body_names_the_obstacle_on_its_measure_block() {
     s.accept_measure(root,Ok(mesh));
     assert!(s.measure(s.doc.item(root).unwrap()).contains(expected));
 }
+
+#[cfg(test)]
+#[test]
+fn a_build_status_or_long_mass_readout_cannot_move_the_position_field() {
+    use crate::*;
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    app.s.selection = vec![id];
+    app.refresh_panels(&mut cx);
+    let panel = app.ui.widget(&cx, ids!(property_scroll));
+    let field = app.ui.widget(&cx, ids!(pos_x));
+    let size = dvec2(250., 1000.);
+    let pass = DrawPass::new(&mut cx);
+    pass.set_size(&mut cx, size);
+    let mut list = DrawList2d::new(&mut cx);
+    let mut position = |cx: &mut Cx| {
+        let event = DrawEvent::default();
+        let mut draw = CxDraw::new(cx, &event);
+        let mut cx2d = Cx2d::new(&mut draw);
+        cx2d.begin_pass(&pass, None);
+        list.begin_always(&mut cx2d);
+        cx2d.begin_root_turtle(size, Layout::flow_down());
+        panel.draw_walk_all(&mut cx2d, &mut Scope::empty(), Walk::fixed(size.x, size.y));
+        cx2d.end_pass_sized_turtle();
+        list.end(&mut cx2d);
+        cx2d.end_pass(&pass);
+        drop(cx2d);
+        drop(draw);
+        field.area().rect(cx)
+    };
+    let building = position(&mut cx);
+    assert_eq!(app.ui.label(&cx, ids!(build_state)).text(), "building");
+    let recipe = app.s.doc.solid_of(id).unwrap();
+    for mesh in [solid_engine::Engine::build(&mut MeshEngine::mesh_only(), &recipe),
+                 solid_engine::Engine::build(&mut MeshEngine::new(), &recipe)] {
+        app.s.root_builds.pending.insert(id);
+        app.s.accept_body(id, mesh);
+        app.refresh_measure(&mut cx);
+        assert_eq!(position(&mut cx), building);
+        app.s.root_builds.finish(id);
+        app.refresh_measure(&mut cx);
+        assert_eq!(position(&mut cx), building);
+    }
+    let reason = "An input to the requested feature could not be built. ".repeat(4);
+    app.s.failures.insert(id, reason.clone());
+    app.refresh_measure(&mut cx);
+    assert_eq!(position(&mut cx), building);
+    assert_eq!(app.ui.label(&cx, ids!(build_state)).text(), reason);
+}

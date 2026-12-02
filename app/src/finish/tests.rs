@@ -482,6 +482,8 @@ fn hole_fields_move_the_stored_pick_on_its_face_and_refuse_a_point_outside() {
     s.accept_measure(body, Ok(mesh));
     app.s = s;
     app.refresh_panels(&mut cx);
+    drain_hole_worker(&cx, &app);
+    app.take_built(&mut cx);
     assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "-8");
     assert_eq!(app.ui.text_input(&cx, ids!(param3)).text(), "3");
     let before = app.s.doc.items().to_vec();
@@ -660,6 +662,8 @@ fn hole_offsets_have_no_editable_field_until_the_source_face_is_available() {
     app.s.nested_builds.finish(body);
     app.s.accept_measure(body, Ok(mesh));
     app.refresh_panels(&mut cx);
+    drain_hole_worker(&cx, &app);
+    app.take_built(&mut cx);
     assert!(app.ui.widget(&cx, ids!(param2)).visible());
     assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "3");
     assert_eq!(app.s.props_item, Some(hole));
@@ -930,4 +934,179 @@ fn a_nested_suppressed_finish_can_expose_its_own_input_even_when_the_parent_hide
     assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
     assert_eq!(app.s.doc.parent_of(hole),Some(mirror));
     assert!(MeshEngine::new().build(&app.s.doc.tagged_solid_of(mirror).unwrap()).unwrap().exact);
+}
+
+#[test]
+fn a_failed_named_hole_rebuild_between_two_new_commands_does_not_disarm_discard() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, plate, mesh) = box_scene();
+    pick_face(&mut s, plate, top(&mesh), [16., 10., 0.]);
+    let hole = create(&mut s, Finish::Hole);
+    let mut s = State { doc: Document::from_json(&s.doc.to_json()).unwrap(), ..State::default() };
+    s.doc.set_shape(plate, Shape::Box { width: 20., height: 20., depth: 30. });
+    s.worker = Some(display_worker());
+    app.s = s;
+    app.document_changed(&mut cx);
+    let new = Command::Discard(Discard::New);
+    assert!(!app.command(&mut cx, new));
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while !app.s.failures.contains_key(&hole) {
+        assert!(std::time::Instant::now() < until);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("outside its named face"));
+    assert!(app.command(&mut cx, new), "the worker disarmed the first New");
+    assert!(app.s.doc.items().is_empty());
+}
+
+#[test]
+fn a_feature_reply_and_its_field_retry_preserve_a_newer_discard_request() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (s, plate, _) = box_scene();
+    app.s = s;
+    app.document_changed(&mut cx);
+    let command = Command::Finish(Finish::Fillet);
+    assert!(app.command(&mut cx, command));
+    let close = Command::Discard(Discard::Close);
+    assert!(!app.command(&mut cx, close));
+    // The already-rendered field is committed by the reply, which retries the original command.
+    app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "48");
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while app.s.selection == [plate] {
+        assert!(std::time::Instant::now() < until);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    assert!(app.command(&mut cx, close), "a background retry or revision change disarmed Close");
+}
+
+// Queue a fence after the current geometry jobs and read the counter on that worker.
+fn drain_hole_worker(cx: &Cx, app: &App) -> usize {
+    let (done, ready) = std::sync::mpsc::channel();
+    app.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
+        done.send(hole_position::FACE_BUILDS.with(|n| n.get())).unwrap();
+    });
+    ready.recv_timeout(std::time::Duration::from_secs(10)).unwrap()
+}
+
+#[test]
+fn selecting_a_hole_on_the_bracket_never_scans_its_cached_input_on_the_ui_thread() {
+    use std::time::Instant;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.doc = Document::from_json(include_str!("../../../samples/bracket.solid")).unwrap();
+    let bracket = app.s.doc.roots()[0].id;
+    let hole = app.s.doc.items().iter().find(|i| i.name == "Hole 1").unwrap().id;
+    let Kind::Hole { source, .. } = app.s.doc.item(hole).unwrap().kind else { unreachable!() };
+    let outer = app.s.doc.hole(bracket, 3., None, FacePick { point: [27., 10., 5.], normal: [0., 1., 0.] }).unwrap();
+    let scans = hole_position::FACE_BUILDS.with(|n| n.get());
+    for (input, selected) in [(source, hole), (bracket, outer)] {
+        let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(input).unwrap()).unwrap();
+        let triangles = mesh.indices.len() / 3;
+        app.s.hole_inputs.insert(input, mesh);
+        let mut times = Vec::new();
+        let mut publish = Vec::new();
+        for _ in 0..31 {
+            app.s.selection.clear();
+            app.refresh_panels(&mut cx);
+            app.s.selection = vec![selected];
+            let start = Instant::now();
+            app.refresh_panels(&mut cx);
+            times.push(start.elapsed().as_nanos());
+            if app.s.shown_hole_face.is_none() {
+                // Drain the serial geometry queue outside both UI measurements.
+                drain_hole_worker(&cx, &app);
+            }
+            let start = Instant::now();
+            app.take_built(&mut cx);
+            publish.push(start.elapsed().as_nanos());
+            assert!(app.s.shown_hole_face.is_some());
+            assert!(app.ui.widget(&cx, ids!(centre_hole)).visible());
+        }
+        times.sort_unstable();
+        publish.sort_unstable();
+        eprintln!("bracket input {input}, {triangles} triangles, median UI selection {} ns, publication {} ns",
+            times[15], publish[15]);
+    }
+    assert_eq!(hole_position::FACE_BUILDS.with(|n| n.get()) - scans, 0, "face scans on the UI thread");
+}
+
+#[test]
+fn hole_panel_replies_follow_the_selected_hole_its_input_and_its_revision() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, body, mesh) = box_scene();
+    pick_face(&mut s, body, top(&mesh), [-8., 10., -3.]);
+    let hole = create(&mut s, Finish::Hole);
+    s.accept_measure(body, Ok(mesh));
+    app.s = s;
+    let initial = drain_hole_worker(&cx, &app);
+    app.refresh_panels(&mut cx);
+    app.refresh_panels(&mut cx);
+    assert_eq!(drain_hole_worker(&cx, &app), initial + 1, "duplicate pending scan");
+
+    // The reply has arrived, but the user has selected the box before it is published.
+    app.s.selection = vec![body];
+    app.refresh_panels(&mut cx);
+    app.take_built(&mut cx);
+    assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "30");
+    assert!(!app.ui.widget(&cx, ids!(centre_hole)).visible());
+
+    app.s.selection = vec![hole];
+    app.refresh_panels(&mut cx);
+    drain_hole_worker(&cx, &app);
+    app.s.doc.set_hole_pick(hole, FacePick { point: [6., 10., 1.], normal: [0., 1., 0.] });
+    assert!(app.take_hole_fields().is_none(), "accepted coordinates from an earlier document revision");
+
+    app.refresh_panels(&mut cx);
+    drain_hole_worker(&cx, &app);
+    let good = app.s.hole_inputs[&body].clone();
+    app.s.hole_inputs.insert(body, MeshEngine::new().build(&Solid::Sphere { radius: 1. }).unwrap());
+    assert!(app.take_hole_fields().is_none(), "accepted coordinates from a replaced input mesh");
+    app.refresh_panels(&mut cx);
+    let scans = drain_hole_worker(&cx, &app);
+    app.take_built(&mut cx);
+    assert!(!app.ui.widget(&cx, ids!(param2)).visible());
+    app.refresh_panels(&mut cx);
+    assert_eq!(drain_hole_worker(&cx, &app), scans, "repeated the unavailable-face scan");
+
+    app.s.hole_inputs.insert(body, good);
+    app.refresh_panels(&mut cx);
+    app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "7.5");
+    drain_hole_worker(&cx, &app);
+    app.take_built(&mut cx);
+    assert!(app.s.shown_hole_face.is_some());
+    assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "7.5", "overwrote a typed diameter");
+    app.refresh_panels(&mut cx);
+    assert_eq!(drain_hole_worker(&cx, &app), scans + 1, "repeated the completed scan");
+}
+
+#[test]
+fn another_delivery_for_a_ready_hole_does_not_replace_an_offset_being_typed() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, body, mesh) = box_scene();
+    pick_face(&mut s, body, top(&mesh), [3., 10., 0.]);
+    create(&mut s, Finish::Hole);
+    s.accept_measure(body, Ok(mesh));
+    app.s = s;
+    app.refresh_panels(&mut cx);
+    drain_hole_worker(&cx, &app);
+    app.take_built(&mut cx);
+    assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "3");
+    app.ui.text_input(&cx, ids!(param2)).set_text(&mut cx, "7.25");
+    let previous = app.s.hole_inputs[&body].clone();
+    app.s.nested_worker = Some(display_worker());
+    app.s.nested_builds.pending.insert(body);
+    app.s.nested_worker.as_ref().unwrap().submit(Job {
+        revision: app.s.nested_builds.revision, bodies: vec![(body, app.s.doc.tagged_solid_of(body).unwrap())],
+    });
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while Arc::ptr_eq(&app.s.hole_inputs[&body], &previous) {
+        assert!(std::time::Instant::now() < until);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    drain_hole_worker(&cx, &app);
+    app.take_built(&mut cx);
+    assert!(app.ui.widget(&cx, ids!(param2)).visible());
+    assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "7.25");
 }

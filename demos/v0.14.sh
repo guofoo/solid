@@ -181,5 +181,52 @@ with opened(gone) as w:
     wait(w.ui,lambda t:name+' is gone' in t,'missing edge and feature name')
     w.frame('missing-edge')
 print('ok   removing the sketch lines reports the missing named edge',flush=True)
+# Select each properties panel while its mesh is being checked. Compare the actual
+# editable rectangles, including fields clipped by the scroll view, on both pictures.
+def check_panel(label, items, target, version):
+    last=max(i['id'] for i in items)
+    source=item(last+1,'Delay source',shape=dict(type='box',width=21,height=12,depth=16))
+    rounded=item(last+2,'Delay',fillet=dict(source=last+1,radius=1,edges=[]),suppressed=False)
+    rounded['position']=[100,0,0]
+    file=write('panel-'+label,[source,rounded]+items,max(4,version))
+    def fields(tree):
+        return re.findall(r'#([0-9a-f]+) text_field .*? (\d+,[-\d]+ \d+x\d+|offscreen)',tree)
+    with opened(file) as w:
+        w.select(target)
+        sketch_panel=label=='sketch'
+        before=wait(w.ui,lambda t: ('closed outline' if sketch_panel else 'checking exact geometry') in t,label+' preview')
+        first=fields(before)
+        assert len(first)>=4,(label,first)
+        if label=='box': w.rc('grab','out='+str(out/'panel-box-preview.png'))
+        if sketch_panel:
+            w.select('Delay')
+            wait(w.ui,lambda t:'mm3' in t and 'checking exact geometry' not in t,'reference body settled')
+            w.select(target)
+        after=wait(w.ui,lambda t: ('closed outline' if sketch_panel else 'mm3') in t and 'checking exact geometry' not in t,label+' settled')
+        if label=='box': w.rc('grab','out='+str(out/'panel-box-final.png'))
+        final=fields(after)
+        # Hole's face-coordinate inputs can first become editable at publication.
+        if label=='hole' and len(final)==len(first)+2:
+            assert final[:3]+final[5:]==first,(label,first,final)
+        else:
+            assert final==first,(label,first,final)
+        print('ok   fixed field positions on '+label,flush=True)
+
+check_panel('box',[box()],'Plate',3)
+for shape in [dict(type='cylinder',radius=8,height=12),dict(type='sphere',radius=8),
+              dict(type='cone',radius=8,top_radius=2,height=12),dict(type='torus',radius=8,tube=2)]:
+    check_panel(shape['type'],[item(1,'Test shape',shape=shape)],'Test shape',3)
+check_panel('shell',[box(),item(2,'Shell panel',shell=dict(source=1,thickness=1,open=None),suppressed=False)],'Shell panel',4)
+for sample,targets in [
+    ('bracket', [('sketch','Sketch 1'),('extrude','Extrude 1'),('combine','Union 1'),('hole','Hole 1'),
+                 ('pattern','Linear Pattern 1'),('mirror','Mirror 1'),('fillet','Fillet 1'),('chamfer','Chamfer 1')]),
+    ('plate',[('revolve','Revolve 1')]),
+    ('handle-and-funnel',[('sweep','Sweep 1'),('loft','Loft 1')])
+]:
+    data=json.loads((root/'samples'/(sample+'.solid')).read_text())
+    for label,target in targets:
+        end=next(n for n,i in enumerate(data['items']) if i['name']==target)
+        check_panel(label,data['items'][:end+1],target,data['version'])
+
 print('PASS')
 PY

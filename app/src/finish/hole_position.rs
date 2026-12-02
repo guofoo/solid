@@ -53,6 +53,7 @@ impl State {
         mesh.clone()
     }
 
+    #[cfg(test)]
     pub(crate) fn hole_face(&self, id: ItemId) -> Option<HoleFace> {
         let solid_model::Kind::Hole { at, source, .. } = self.doc.item(id)?.kind else { return None };
         let item = self.doc.item(source)?;

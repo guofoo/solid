@@ -223,9 +223,7 @@ checkbox_flip() {
 }
 
 # The measure line of the properties panel (the one that ends in mm3) and the mass line under it.
-measure() {
-    rc ui find q='role=static_text text~=mm3' | grep -v 'checking exact geometry' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
-}
+. "$ROOT/demos/lib/measure.sh"
 mass() {
     [ -n "$(measure)" ] || return
     rc ui find q='role=static_text text~=centre (' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1

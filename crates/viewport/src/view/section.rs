@@ -30,6 +30,15 @@ pub(super) struct Plane {
 }
 
 impl Section {
+    /// Does the displayed section contain this mesh-local point after rebuilding?
+    pub fn contains_cap_point(self, mesh: &MeshData, matrix: &M34, point: V3) -> bool {
+        let plane = self.local(matrix);
+        if plane.distance(point).abs() > 1e-6 { return false; }
+        let eye = add(point, plane.normal);
+        let dir = scale(plane.normal, -1.);
+        cap_triangles(mesh, plane).into_iter().any(|[a, b, c]| ray_triangle(eye, dir, a, b, c).is_some())
+    }
+
     pub(super) fn local(self, matrix: &M34) -> Plane {
         let n = normalize(self.normal);
         Plane {

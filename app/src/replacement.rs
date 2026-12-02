@@ -14,11 +14,20 @@ pub(super) struct PendingHoleFields {
     source: ItemId,
     revision: u64,
     mesh: Arc<Mesh>,
-    ready: mpsc::Receiver<Option<finish::HoleFace>>,
+    // Keep the input identity after publication, including an unavailable face.
+    ready: Option<mpsc::Receiver<Option<finish::HoleFace>>>,
+}
+
+impl PendingHoleFields {
+    fn current(&self, state: &State) -> bool {
+        state.props_item == Some(self.hole) && state.doc.revision() == self.revision
+            && state.hole_inputs.get(&self.source).is_some_and(|mesh| Arc::ptr_eq(mesh, &self.mesh))
+    }
 }
 
 struct Request {
     revision: u64,
+    final_answer: bool,
     id: ItemId,
     previous: Arc<Mesh>,
     mesh: Arc<Mesh>,
@@ -26,16 +35,19 @@ struct Request {
     color: [u8; 3],
     section: Option<Section>,
     picks: Vec<PickedPart>,
+    anchors: measurement::Anchors,
     hover: Option<PartHit>,
 }
 
 pub(super) struct Replacement {
     revision: u64,
+    final_answer: bool,
     previous: Arc<Mesh>,
     mesh: Arc<Mesh>,
     body: SceneBody,
     section: Option<Section>,
     rebound: ReboundPicks,
+    measure: measurement::ReboundMeasure,
     buffers: PreparedBody,
     hover: Option<PartHit>,
 }
@@ -46,23 +58,24 @@ impl Request {
         let body = SceneBody {
             id: self.id, matrix: self.matrix, color: self.color, mesh: Arc::new(view_mesh(&self.mesh)),
         };
+        let measure = measurement::ReboundMeasure::new(self.anchors, &self.previous, &self.mesh, &body.mesh, &self.matrix);
         let hover = self.hover.and_then(|h| parts::rebind(
             PickedPart { body: self.id, part: h.part, point: h.point, normal: h.normal }, &self.previous, &self.mesh)
             .map(|hit| PartHit { part: hit.part, point: hit.point, normal: hit.normal, ..h }));
         let buffers = PreparedBody::new(&body, rebound.after.iter().flatten().map(|p| p.part), hover, self.section);
-        Replacement { revision: self.revision, previous: self.previous, mesh: self.mesh, body, section: self.section, rebound, buffers, hover: self.hover }
+        Replacement { revision: self.revision, final_answer: self.final_answer, previous: self.previous, mesh: self.mesh, body, section: self.section, rebound, measure, buffers, hover: self.hover }
     }
 }
 
 impl State {
-    pub(super) fn install_body(&mut self, id: ItemId, mesh: Arc<Mesh>, view: Arc<MeshData>, rebound: Option<ReboundPicks>) -> Option<String> {
+    pub(super) fn install_body(&mut self, id: ItemId, mesh: Arc<Mesh>, view: Arc<MeshData>, rebound: Option<ReboundPicks>, measure: Option<measurement::ReboundMeasure>) -> Option<String> {
         let picks = if let Some(rebound) = rebound { rebound.apply(self, id) } else {
             self.picks.retain(|p| p.body != id);
             None
         };
         self.bodies.insert(id, BuiltBody { current: true, mesh, view });
         self.failures.remove(&id);
-        match (picks, self.clear_body_measurement(id)) {
+        match (picks, measure.and_then(|m| m.apply(self, id))) {
             (Some(a), Some(b)) => Some(format!("{a}. {b}")),
             (a, b) => a.or(b),
         }
@@ -70,18 +83,19 @@ impl State {
 }
 
 impl App {
-    pub(super) fn queue_missing_hole_fields(&mut self, cx: &Cx, source: ItemId) {
-        if self.s.shown_hole_face.is_some() { return; }
+    pub(super) fn queue_missing_hole_fields(&mut self, cx: &Cx) {
+        if self.pending_hole_fields.as_ref().is_some_and(|p| p.current(&self.s)) { return; }
+        self.pending_hole_fields = None;
+        self.s.shown_hole_face = None;
         let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) else { return };
-        let solid_model::Kind::Hole { source: input, at, .. } = item.kind else { return };
-        if source != input { return; }
+        let solid_model::Kind::Hole { source, at, .. } = item.kind else { return };
         let Some(mesh) = self.s.hole_inputs.get(&source) else { return };
         if !mesh.exact && !item.pick_names.is_empty() && self.s.nested_builds.pending.contains(&source) { return; }
         let Some(parent) = self.s.doc.item(source) else { return };
         let matrix = solid_engine::placement_matrix(parent.position, parent.rotation);
         let (send, ready) = mpsc::channel();
         self.pending_hole_fields = Some(PendingHoleFields {
-            hole: item.id, revision: self.s.doc.revision(), source, mesh: mesh.clone(), ready,
+            hole: item.id, revision: self.s.doc.revision(), source, mesh: mesh.clone(), ready: Some(ready),
         });
         let name = item.pick_names.first().cloned().flatten();
         let mesh = mesh.clone();
@@ -91,22 +105,20 @@ impl App {
     }
 
     pub(super) fn take_hole_fields(&mut self) -> Option<(ItemId, Option<finish::HoleFace>)> {
-        let pending = self.pending_hole_fields.as_ref()?;
-        let face = pending.ready.try_recv().ok()?;
-        let p = self.pending_hole_fields.take()?;
-        (self.s.props_item == Some(p.hole) && self.s.doc.revision() == p.revision && self.s.shown_hole_face.is_none()
-            && self.s.hole_inputs.get(&p.source).is_some_and(|mesh| Arc::ptr_eq(mesh, &p.mesh)))
-            .then_some((p.hole, face))
+        let p = self.pending_hole_fields.as_mut()?;
+        let face = p.ready.as_ref()?.try_recv().ok()?;
+        p.ready = None;
+        p.current(&self.s).then_some((p.hole, face))
     }
 
-    pub(super) fn queue_replacement(&mut self, cx: &Cx, id: ItemId, mesh: Arc<Mesh>) {
+    pub(super) fn queue_replacement(&mut self, cx: &Cx, id: ItemId, mesh: Arc<Mesh>, final_answer: bool) {
         let Some(item) = self.s.doc.item(id) else { return };
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let request = Request {
-            revision: self.s.root_builds.revision, id,
+            revision: self.s.root_builds.revision, id, final_answer,
             previous: self.s.bodies[&id].mesh.clone(), mesh,
             matrix: self.s.scene_matrix(item), color: item.color,
-            hover: viewport.hovered_part(id),
+            hover: viewport.hovered_part(id), anchors: self.s.measurement.anchors(id),
             section: self.s.view_section(), picks: self.s.picks.iter().copied().filter(|p| p.body == id).collect(),
         };
         let mailbox = self.replacements.get_or_insert_with(|| {
@@ -121,24 +133,31 @@ impl App {
 
     pub(super) fn publish_replacement(&mut self, cx: &mut Cx, ready: Replacement, notices: &mut Vec<String>) -> bool {
         let id = ready.body.id;
-        if ready.revision != self.s.root_builds.revision
-            || !self.s.bodies.get(&id).is_some_and(|b| b.current && Arc::ptr_eq(&ready.previous, &b.mesh)) {
+        if ready.revision != self.s.root_builds.revision { return false; }
+        let Some(displayed) = self.s.bodies.get(&id) else { return false };
+        if !Arc::ptr_eq(&ready.previous, &displayed.mesh) {
+            // The edit preview may have published while the final answer was being prepared.
+            if ready.final_answer && !self.s.root_builds.finalized.contains(&id) {
+                self.queue_replacement(cx, id, ready.mesh, true);
+            }
             return false;
         }
+        if !ready.final_answer && self.s.root_builds.finalized.contains(&id) { return false; }
         let Some(item) = self.s.doc.item(id) else { return false };
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         if viewport.hovered_part(id) != ready.hover
             || self.s.scene_matrix(item) != ready.body.matrix
+            || self.s.measurement.anchors(id) != ready.measure.before
             || self.s.view_section() != ready.section
             || !self.s.picks.iter().filter(|p| p.body == id).eq(&ready.rebound.before) {
-            self.queue_replacement(cx, id, ready.mesh);
+            self.queue_replacement(cx, id, ready.mesh, ready.final_answer);
             return false;
         }
         let mut body = ready.body;
         body.color = item.color;
-        notices.extend(self.s.install_body(id, ready.mesh, body.mesh.clone(), Some(ready.rebound)));
+        notices.extend(self.s.install_body(id, ready.mesh, body.mesh.clone(), Some(ready.rebound), Some(ready.measure)));
         viewport.install_replacement(cx, body, ready.buffers);
-        self.s.root_builds.finish(id);
+        if ready.final_answer { self.s.root_builds.finish(id); }
         true
     }
 }
@@ -167,7 +186,7 @@ mod tests {
         let mut notices = Vec::new();
         for owner in [1, 2] {
             let mesh = build(200., owner);
-            app.queue_replacement(&cx, id, mesh);
+            app.queue_replacement(&cx, id, mesh, true);
             let ready = app.replacements.as_ref().unwrap().ready
                 .recv_timeout(std::time::Duration::from_secs(5)).unwrap();
             assert!(app.publish_replacement(&mut cx, ready, &mut notices));
@@ -195,7 +214,7 @@ mod tests {
         app.s.accept_body(id, Ok(preview.clone()));
         app.show_scene(&mut cx);
         app.toggle_section(&mut cx);
-        app.queue_replacement(&cx, id, exact.clone());
+        app.queue_replacement(&cx, id, exact.clone(), true);
         let receive = |app: &App| app.replacements.as_ref().unwrap().ready
             .recv_timeout(std::time::Duration::from_secs(5)).unwrap();
         let original = receive(&app);

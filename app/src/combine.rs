@@ -256,12 +256,17 @@ impl State {
                 if let Some(old) = self.bodies.get_mut(&id).filter(|body| Arc::ptr_eq(&body.mesh, &mesh)) {
                     old.current = true;
                 } else {
-                    let rebound = self.bodies.get(&id).filter(|body| body.current).map(|old| {
+                    let rebound = self.bodies.get(&id).map(|old| {
                         let picks = self.picks.iter().copied().filter(|p| p.body == id).collect();
                         super::parts::ReboundPicks::new(picks, &old.mesh, &mesh)
                     });
                     let view = Arc::new(view_mesh(&mesh));
-                    return self.install_body(id, mesh, view, rebound);
+                    let measure = self.bodies.get(&id).and_then(|old| {
+                        let item = self.doc.item(id)?;
+                        let matrix = solid_engine::placement_matrix(item.position, item.rotation);
+                        Some(super::measurement::ReboundMeasure::new(self.measurement.anchors(id), &old.mesh, &mesh, &view, &matrix))
+                    });
+                    return self.install_body(id, mesh, view, rebound, measure);
                 }
                 None
             }

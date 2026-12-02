@@ -14,7 +14,7 @@ pub(super) enum Tool {
     Measure,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Hit {
     pub body: ItemId,
     pub part: Option<Part>,
@@ -48,11 +48,75 @@ impl PlaneAt {
 
 #[derive(Debug)]
 pub(super) struct Endpoint {
-    body: ItemId,
+    anchor: Anchor,
     revision: u64,
     point: P3,
     face: Option<PlaneAt>,
     edge: Option<String>,
+}
+
+/// A position in the source mesh. An unlabelled hit may belong to a section cap.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Anchor {
+    hit: Hit,
+    section: Option<solid_viewport::Section>,
+}
+
+pub(super) type Anchors = [Option<Anchor>; 2];
+
+pub(super) struct ReboundMeasure {
+    pub before: Anchors,
+    after: Anchors,
+}
+
+impl ReboundMeasure {
+    pub fn new(before: Anchors, old: &Mesh, mesh: &Mesh, view: &MeshData, matrix: &solid_viewport::math::M34) -> Self {
+        let after = before.map(|a| {
+            let a = a?;
+            let Hit { body, point, part } = a.hit;
+            let (part, point) = if let Some(part) = part {
+                let normal = match part {
+                    Part::Face(i) => old.face_info.get(i as usize)?.normal.unwrap_or_default(),
+                    Part::Edge(_) => [0.; 3],
+                };
+                let hit = parts::rebind(PickedPart { body, point, part, normal }, old, mesh)?;
+                let point = match hit.part {
+                    Part::Face(i) => mesh.point_on_face(i as usize, point)?,
+                    Part::Edge(i) => mesh.point_on_edge(i as usize, point)?,
+                };
+                (Some(hit.part), point)
+            } else if a.section.is_some_and(|s| s.contains_cap_point(view, matrix, point)) {
+                (None, point)
+            } else {
+                let face = mesh.face_at(point, [0.; 3])?;
+                (None, mesh.point_on_face(face as usize, point)?)
+            };
+            Some(Anchor { hit: Hit { body, point, part }, ..a })
+        });
+        Self { before, after }
+    }
+
+    pub fn apply(self, state: &mut State, id: ItemId) -> Option<String> {
+        if self.before.iter().all(Option::is_none) { return None; }
+        let updated = self.after.map(|a| a.and_then(|a| {
+            let mut endpoint = state.measurement_point(a.hit).ok()?;
+            endpoint.anchor = a;
+            Some(endpoint)
+        }));
+        if self.before.iter().zip(&updated).any(|(old, new)| old.is_some() && new.is_none()) {
+            return state.clear_body_measurement(id);
+        }
+        let [a, b] = updated;
+        match &mut state.measurement {
+            Measurement::One(p) => if let Some(a) = a { *p = a; },
+            Measurement::Two(p, q) => {
+                if let Some(a) = a { *p = a; }
+                if let Some(b) = b { *q = b; }
+            }
+            Measurement::Empty => {}
+        }
+        None
+    }
 }
 
 #[derive(Default)]
@@ -64,6 +128,15 @@ pub(super) enum Measurement {
 }
 
 impl Measurement {
+    pub(super) fn anchors(&self, id: ItemId) -> Anchors {
+        let anchor = |p: &Endpoint| (p.anchor.hit.body == id).then_some(p.anchor);
+        match self {
+            Self::Empty => [None, None],
+            Self::One(p) => [anchor(p), None],
+            Self::Two(p, q) => [anchor(p), anchor(q)],
+        }
+    }
+
     fn pick(&mut self, point: Endpoint) -> String {
         *self = match std::mem::take(self) {
             Self::One(first) => Self::Two(first, point),
@@ -188,7 +261,7 @@ impl State {
         let (item, mesh) = self.pickable_body(hit.body)?;
         let matrix = solid_engine::placement_matrix(item.position, item.rotation);
         let mut point = Endpoint {
-            body: hit.body,
+            anchor: Anchor { hit, section: self.view_section().filter(|_| hit.part.is_none()) },
             revision: self.doc.revision(),
             point: apply(&matrix, hit.point),
             face: None,
@@ -225,8 +298,8 @@ impl State {
     pub(super) fn clear_body_measurement(&mut self, id: ItemId) -> Option<String> {
         let affected = match &self.measurement {
             Measurement::Empty => false,
-            Measurement::One(a) => a.body == id,
-            Measurement::Two(a, b) => a.body == id || b.body == id,
+            Measurement::One(a) => a.anchor.hit.body == id,
+            Measurement::Two(a, b) => a.anchor.hit.body == id || b.anchor.hit.body == id,
         };
         affected.then(|| {
             self.clear_measurement();

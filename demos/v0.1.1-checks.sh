@@ -501,4 +501,40 @@ expect_status "Selected Torus 1"
 ok "the third body (a torus at X 121, partly outside the default view) is framed and can be clicked"
 
 stop_app
+check "Escape cancels Move and Rotate"
+start_app "$OUT/cancel-transform.solid"
+press Box
+press Cylinder
+press Move
+pointer_down 379.4 84
+pointer_moves 365.9 79.9 345.5 74.5 311.7 67.8
+expect_field 3 "position X" 43
+rc grab out="$OUT/move-held.png" >/dev/null || fail "frame during Move"
+key Escape
+expect_field 3 "position X" 55
+pointer_moves 271 54.2 230.4 43.4
+pointer_up 203.3 35.2
+expect_field 3 "position X" 55
+rc grab out="$OUT/move-cancelled.png" >/dev/null || fail "frame after Escape"
+
+pointer_down 379.4 84
+pointer_moves 365.9 79.9 345.5 74.5 311.7 67.8 271 54.2 230.4 43.4
+pointer_up 203.3 35.2
+expect_field 3 "position X" 23
+press Rotate
+pointer_down 162.6 66.4
+pointer_moves 176.2 28.5 185.6 -12.2 189.7 -51.5 189.7 -86.7 184.3 -117.9 172.1 -142.3
+expect_field 6 "rotation X" 90
+rc grab out="$OUT/rotate-held.png" >/dev/null || fail "frame during Rotate"
+key Escape
+expect_field 6 "rotation X" 0
+pointer_up 172.1 -142.3
+expect_field 6 "rotation X" 0
+rc grab out="$OUT/rotate-cancelled.png" >/dev/null || fail "frame after Escape"
+press Undo
+expect_field 3 "position X" 55
+press Undo
+expect "the object list" "Box 1" list_names
+ok "Escape restores the placement before release and leaves history intact"
+
 echo "PASS"

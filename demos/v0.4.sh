@@ -299,9 +299,7 @@ tree() {
 }
 
 # The measure line of the properties panel (the one that ends in mm3).
-measure() {
-    rc ui find q='role=static_text text~=mm3' | grep -v 'checking exact geometry' | sed -n 's/^#[0-9a-f]* static_text "\(.*\)" [0-9].*/\1/p' | head -n 1
-}
+. "$ROOT/demos/lib/measure.sh"
 
 # The volume a combination's measure line gives ("40 x 5 x 30 mm, about 5435 mm3").
 measured_volume() {
