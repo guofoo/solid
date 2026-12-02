@@ -142,9 +142,14 @@ impl Document {
     }
     /// Validate the replacement on precisely the input exposed by suppression.
     pub fn repick_recipe(&self, id: ItemId, pick: &FinishPick) -> Option<Solid> {
-        let item = self.item(id)?;
         let source = self.inputs_of(id).into_iter().next()?;
-        item.kind.repicked(pick)?.modified_solid(Box::new(source.place(self.tagged_solid_of(source.id)?)))
+        self.repick_on(id, pick, self.tagged_solid_of(source.id)?)
+    }
+
+    /// Validate a replacement against the evaluated stock, including any earlier omissions.
+    pub fn repick_on(&self, id: ItemId, pick: &FinishPick, stock: Solid) -> Option<Solid> {
+        let source = self.inputs_of(id).into_iter().next()?;
+        self.item(id)?.kind.repicked(pick)?.modified_solid(Box::new(source.place(stock)))
     }
 
     /// Describe the explicit choice against the feature before applying its replacement.
