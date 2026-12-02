@@ -474,10 +474,21 @@ enum Command {
 
 enum FileResult {
     Opened(Document, solid_model::FileVersion, Arc<disk::OpenDocument>),
-    OpenElsewhere,
+    Elsewhere(Elsewhere),
     Saved(u64, Option<String>, solid_model::FileVersion, Arc<disk::OpenDocument>),
     Exported(String),
     NewPath,
+}
+
+enum Elsewhere {
+    Open,
+    SaveAs(WriteMode, Option<solid_model::FileVersion>),
+}
+
+enum SaveRequest {
+    Ordinary,
+    SaveAs,
+    Approved(Option<solid_model::FileVersion>),
 }
 
 struct PendingFile {
@@ -500,7 +511,7 @@ struct State {
     path: Option<PathBuf>,
     disk_version: Option<solid_model::FileVersion>,
     open_document: Option<Arc<disk::OpenDocument>>,
-    open_elsewhere: Option<PathBuf>,
+    open_elsewhere: Option<(PathBuf, Elsewhere)>,
     selection: Vec<ItemId>,
     last_combination_notices: HashMap<ItemId, (u64, String)>,
     delete_hint_shown: bool,
@@ -2175,10 +2186,10 @@ impl App {
 
     fn save_to(&mut self, cx: &mut Cx, path: PathBuf) {
         let mode = if self.s.path.as_ref() == Some(&path) && self.s.disk_version.is_some() { WriteMode::Replace } else { WriteMode::CreateNew };
-        self.write_document(cx, path, mode, true);
+        self.write_document(cx, path, mode, SaveRequest::Ordinary);
     }
 
-    fn write_document(&mut self, cx: &mut Cx, path: PathBuf, mode: WriteMode, ordinary_save: bool) {
+    fn write_document(&mut self, cx: &mut Cx, path: PathBuf, mode: WriteMode, request: SaveRequest) {
         let before = self.s.doc.revision();
         let note = self.s.editor.as_mut().and_then(|e| e.drawing.save_chain(&mut self.s.doc, e.id));
         if self.s.doc.revision() != before { self.document_changed(cx); }
@@ -2191,16 +2202,30 @@ impl App {
         let current = self.s.open_document.clone();
         self.start_file(cx, path, FileOperation::Save, move |chosen| {
             let name = chosen.file_name().unwrap_or(chosen.as_os_str()).to_string_lossy();
-            if ordinary_save { disk::check(chosen, &name, previous.as_ref())?; }
-            let disk::OpenClaim::Held(lease) = disk::claim(chosen, current, true)
-                .map_err(|error| format!("Could not save \"{name}\". {error}"))? else { unreachable!() };
-            let version = if ordinary_save {
+            let ordinary = matches!(request, SaveRequest::Ordinary);
+            let anyway = !matches!(request, SaveRequest::SaveAs) || mode == WriteMode::CreateNew;
+            let previous = match request {
+                SaveRequest::Ordinary => {
+                    disk::check(chosen, &name, previous.as_ref())?;
+                    previous
+                }
+                SaveRequest::Approved(version) => version,
+                SaveRequest::SaveAs if mode == WriteMode::Replace => {
+                    solid_model::FileVersion::read_existing(chosen)
+                        .map_err(|error| format!("Could not save \"{name}\". {error}"))?
+                }
+                SaveRequest::SaveAs => None,
+            };
+            let lease = match disk::claim(chosen, current, anyway)
+                .map_err(|error| format!("Could not save \"{name}\". {error}"))? {
+                disk::OpenClaim::Held(lease) => lease,
+                disk::OpenClaim::Elsewhere => return Ok(FileResult::Elsewhere(Elsewhere::SaveAs(mode, previous))),
+            };
+            let version = if ordinary || mode == WriteMode::Replace {
                 snapshot.write_recorded(mode, |stage, dest, new| {
                     disk::publish(stage, dest, &name, previous.as_ref(), new, disk::exchange)
                 })
-            } else {
-                snapshot.write_version(mode)
-            }?;
+            } else { snapshot.write_version(mode) }?;
             Ok(FileResult::Saved(revision, note, version, lease))
         });
     }
@@ -2216,7 +2241,7 @@ impl App {
             let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
             match disk::claim(path, current, anyway)
                 .map_err(|error| format!("Could not open \"{name}\". {error}"))? {
-                disk::OpenClaim::Elsewhere => Ok(FileResult::OpenElsewhere),
+                disk::OpenClaim::Elsewhere => Ok(FileResult::Elsewhere(Elsewhere::Open)),
                 disk::OpenClaim::Held(lease) => {
                     let (doc, version) = Document::open_recorded(path)?;
                     Ok(FileResult::Opened(doc, version, lease))
@@ -2226,16 +2251,18 @@ impl App {
     }
 
     fn answer_open_elsewhere(&mut self, cx: &mut Cx, open: bool) {
-        let Some(path) = self.s.open_elsewhere.take() else { return };
+        let Some((path, choice)) = self.s.open_elsewhere.take() else { return };
         self.ui.view(cx, ids!(open_conflict)).set_visible(cx, false);
         self.ui.label(cx, ids!(status)).set_visible(cx, true);
         self.ui.label(cx, ids!(hint)).set_visible(cx, true);
-        if open {
-            self.read_document(cx, path, false, true);
-        } else {
-            self.status(cx, "Open cancelled");
-            SignalToUI::set_ui_signal();
+        match (open, choice) {
+            (true, Elsewhere::Open) => self.read_document(cx, path, false, true),
+            (true, Elsewhere::SaveAs(mode, version)) =>
+                self.write_document(cx, path, mode, SaveRequest::Approved(version)),
+            (false, Elsewhere::Open) => self.status(cx, "Open cancelled"),
+            (false, Elsewhere::SaveAs(..)) => self.status(cx, "Save cancelled"),
         }
+        SignalToUI::set_ui_signal();
     }
 
     fn start_file(&mut self, cx: &mut Cx, path: PathBuf, operation: FileOperation,
@@ -2287,7 +2314,7 @@ impl App {
                 self.s.path = Some(path);
                 self.status(cx, "Ready");
             }
-            Ok(FileResult::OpenElsewhere) => {
+            Ok(FileResult::Elsewhere(choice)) => {
                 if self.s.doc.items().is_empty() { self.refresh_panels(cx); }
                 let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
                 let shown = name.chars().take(48).collect::<String>();
@@ -2295,7 +2322,9 @@ impl App {
                 let name = format!("{shown}{abbreviation}");
                 self.ui.label(cx, ids!(open_conflict_text))
                     .set_text(cx, &format!("{name} is already open in another copy of Solid"));
-                self.s.open_elsewhere = Some(path);
+                let action = match choice { Elsewhere::Open => "Open Anyway", Elsewhere::SaveAs(..) => "Save Anyway" };
+                self.ui.button(cx, ids!(open_anyway)).set_text(cx, action);
+                self.s.open_elsewhere = Some((path, choice));
                 self.ui.label(cx, ids!(status)).set_visible(cx, false);
                 self.ui.label(cx, ids!(hint)).set_visible(cx, false);
                 self.ui.view(cx, ids!(open_conflict)).set_visible(cx, true);
@@ -3036,7 +3065,7 @@ impl MatchEvent for App {
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => {
                     if self.commit_reply_field(cx) != Some(false) {
                         let (destination, mode) = dialog_destination(path.clone(), "solid");
-                        self.write_document(cx, destination, mode, false);
+                        self.write_document(cx, destination, mode, SaveRequest::SaveAs);
                     } else {
                         self.waiting_for_field = Some((Command::SaveAs, self.s.doc.revision(), self.s.selection.clone()));
                     }

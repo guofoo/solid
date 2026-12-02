@@ -2,14 +2,17 @@
 # macOS only. Native panels may flash on screen. The Solid window stays hidden.
 # Includes Export STL and Export STEP. Each panel is cancelled in-process. Accepted filenames use Makepad's hosted
 # reply format. This does not exercise the panel service's Open, Save or Replace.
-# Usage: demos/manual/dialogs.sh [parent directory for a fresh scratch directory]
+# Usage: demos/manual/dialogs.sh [--replies-only | parent directory for a fresh scratch directory]
 set -eu
 cd "$(dirname "$0")/../.."
+export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-4}
+# Deliver destination replies to the window controller without creating a native panel.
+cargo test --release --offline -p solid --bin solid disk::window_tests::
+[ "${1:-}" != --replies-only ] || exit 0
 [ "$(uname)" = Darwin ] || { echo "macOS required" >&2; exit 1; }
 out=$(mktemp -d "${1:-${TMPDIR:-/tmp}}/solid-dialogs.XXXXXX")
 out=$(cd "$out" && pwd -P)
 echo "Dialog check files in $out"
-export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-4}
 cargo build --offline --release -p solid -p solid-remote-client
 clang -fobjc-arc -Wall -Werror -c demos/manual/dialogs.m -o "$out/controls.o"
 cargo rustc --offline --release -p solid --example dialog_reply -- "--emit=obj=$out/reply.o"

@@ -257,3 +257,6 @@ mod open_tests {
         fs::remove_file(other).unwrap();
     }
 }
+
+#[cfg(test)]
+mod window_tests;
