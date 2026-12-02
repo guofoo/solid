@@ -263,21 +263,25 @@ ok() {
 
 echo "Solid v0.1.1 checks; output in $OUT"
 
+close_prompt_is_up() {
+    rc ui | grep -q 'static_text "Save changes before closing?"'
+}
+
 # --- 1 Closing the window with unsaved changes ----------------------------------------------------
 
 check "1 close"
 start_app "$OUT/close.solid"
 press Box
 rc close >/dev/null || fail "asking to close"
-expect_status "This document has unsaved changes. Close again to discard them"
+retry 50 close_prompt_is_up || fail "the close prompt did not appear"
 kill -0 "$PID" 2>/dev/null || fail "the first close of a changed document closed the window"
-rc close >/dev/null || fail "asking to close again"
-expect_exit "the second close did not close the window"
+press "Do Not Save"
+expect_exit "Do Not Save did not close the window"
 [ -e "$OUT/close.solid" ] && fail "closing wrote the file"
 start_app "$OUT/close-clean.solid"
 rc close >/dev/null || fail "asking to close"
 expect_exit "an unchanged document did not close at once"
-ok "a changed document refuses the first close and takes the second; an unchanged one closes at once"
+ok "a changed document asks before closing; an unchanged one closes at once"
 
 # --- 3 One discard confirmation --------------------------------------------------------------------
 
@@ -287,14 +291,15 @@ press Box
 press New
 expect_status "This document has unsaved changes. Click New again to discard them"
 rc close >/dev/null || fail "asking to close"
-expect_status "This document has unsaved changes. Close again to discard them"
+retry 50 close_prompt_is_up || fail "the close prompt did not appear"
+press Cancel
 press New
 expect_status "This document has unsaved changes. Click New again to discard them"
 expect "the object list" "Part 1, Box 1" list_names
 press New
 expect "the object list" "" list_names
 expect "the title" "Untitled - Solid" title
-ok "New, Close, New asks again each time; only New straight after New discards"
+ok "opening and cancelling the close prompt disarms New; only New straight after New discards"
 
 # --- 2 Save keeps the path it was given ------------------------------------------------------------
 

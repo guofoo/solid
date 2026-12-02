@@ -312,13 +312,19 @@ for command, evidence in (("cmd-q", 'key down "q" (code 12) +cmd'),
                 w.title(bracket.name, dirty=True)
                 before = w.items()
                 w.control(command)
-                w.status("This document has unsaved changes. Close again to discard them")
+                if command == "close":
+                    w.status("Save changes before closing?")
+                else:
+                    w.status("This document has unsaved changes. Close again to discard them")
                 w.title(bracket.name, dirty=True)
                 assert w.items() == before and bracket.read_bytes() == original
-            w.control(command)
+            if dirty and command == "close":
+                w.press("Do Not Save")
+            else:
+                w.control(command)
             w.exited()
             trace = w.log.read_text()
-            assert trace.count(evidence) == 1 + int(dirty), trace
+            assert trace.count(evidence) == 1 + int(dirty and command != "close"), trace
             if command != "close":
                 assert trace.count("asked to quit (applicationShouldTerminate:)") == 1 + int(dirty), trace
             assert "[makepad-remote] remote quit" not in trace
