@@ -1515,3 +1515,34 @@ fn reading_a_moved_sketch_plane_and_flushing_fields_never_commits_the_workers_pl
     assert_eq!(app.s.doc.to_json(),before);
     assert!(!app.s.doc.is_modified());
 }
+
+#[test]
+fn opening_a_face_boss_keeps_the_complete_preview_while_a_cold_open_recovers_the_stock() {
+    let (mut s, stock, _) = box_scene();
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let face = top(&mesh);
+    s.accept_body(stock, Ok(mesh.clone()));
+    pick_face(&mut s, stock, face, mesh.face_info[face].middle);
+    s.sketch_on_face().unwrap();
+    let sk = s.selection[0];
+    s.doc.sketch_add(sk, solid_engine::Outline::Rect { center: [0.; 2], size: [12., 8.] }).unwrap();
+    s.finish_sketch();
+    let (boss, _) = s.doc.extrude_on_body(solid_model::CombineMode::Union, stock, sk, 6.).unwrap();
+    let build = |s: &mut State, e: &mut MeshEngine| {
+        let job = s.next_job().unwrap();
+        s.accept_body(boss, e.build(&job.bodies[0].1))
+    };
+    build(&mut s, &mut engine);
+    let good = s.bodies[&boss].mesh.clone();
+    s.doc.sketch_remove_curve(sk, 2).unwrap();
+    build(&mut s, &mut engine);
+    s.request_failed_previews();
+    assert!(s.failed_request.1.is_empty());
+    assert!(!s.bodies[&boss].current && Arc::ptr_eq(&good, &s.bodies[&boss].mesh));
+
+    let reopened = Document::from_json(&s.doc.to_json()).unwrap();
+    let recovered = crate::combine::surviving_body(&reopened, boss, &mut engine, &|| false).unwrap();
+    assert_eq!(recovered.volume, mesh.volume);
+    assert!((good.volume - recovered.volume - 576.).abs() < 1e-6);
+}

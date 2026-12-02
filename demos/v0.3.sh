@@ -411,7 +411,7 @@ expect_status "Added closed outline"
 expect "the sketch" "1 closed outline, area 50.265 mm2" outlines
 press Pick
 view_click -189.1 117.5
-expect_status "Selected outline. Edit its values or press Delete"
+expect_status "Selected Circle 1. Press Delete to remove it"
 expect_field 2 "centre u" 10
 expect_field 3 "centre v" 10
 expect_field 4 radius 4
@@ -437,7 +437,7 @@ press "Sketch 1"
 press "Edit Sketch"
 expect_status "Pick: click an outline to edit it"
 view_click 0 236.4
-expect_status "Selected outline. Edit its values or press Delete"
+expect_status "Selected Line 1. Press Delete to remove it"
 expect_field 2 corners "0,0; 60,0; 60,20; 20,20; 20,40; 0,40"
 type_field 2 "0,0; 80,0; 80,20; 20,20; 20,40; 0,40"
 key ReturnKey

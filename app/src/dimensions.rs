@@ -123,11 +123,11 @@ impl State {
         select(&mut e.picked, pick.filter(|p| p.exists(sk)), additive);
         match &e.picked[..] {
             [] => "No outline selected".into(),
-            [pick @ Pick::Curve(c)] if pick.outline(sk).is_none() => match lookup(&sk.curves, *c) {
+            [Pick::Curve(c)] if sk.is_construction(*c) => match lookup(&sk.curves, *c) {
                 Some(Curve::Line { .. }) => "Selected centreline. Press Delete to remove it".into(),
                 _ => "Selected construction curve. Press Delete to remove it".into(),
             },
-            [Pick::Curve(_)] => "Selected outline. Edit its values or press Delete".into(),
+            [Pick::Curve(c)] => format!("Selected {}. Press Delete to remove it", self.doc.sketch_curve_name(e.id, *c).unwrap()),
             [Pick::Point(p)] => format!("Selected Point {p}"),
             [Pick::Label(k)] => self.doc.sketch_constraint_name(e.id, *k).unwrap(),
             picks => format!("{} sketch items selected", picks.len()),
@@ -335,27 +335,13 @@ impl State {
         };
         let id = e.id;
         let sk = features::sketch(&self.doc, id).unwrap();
-        let outlines: std::collections::BTreeSet<_> = e.picked.iter().filter_map(|p| p.outline(sk)).collect();
-        let labels: Vec<_> = e
-            .picked
-            .iter()
-            .filter_map(|p| if let Pick::Label(k) = p { Some(*k) } else { None })
-            .collect();
-        let loose: Vec<_> = features::loose_curves(sk).map(|(c, _)| c).filter(|c| e.picked.contains(&Pick::Curve(*c))).collect();
-        if outlines.is_empty() && labels.is_empty() && loose.is_empty() {
-            return "Pick an outline, centreline, dimension or relation to delete".into();
+        let curves: Vec<_> = e.picked.iter().filter_map(|p| match p { Pick::Curve(id) => Some(*id), _ => None }).collect();
+        let labels: Vec<_> = e.picked.iter().filter_map(|p| match p { Pick::Label(id) => Some(*id), _ => None }).collect();
+        if curves.is_empty() && labels.is_empty() {
+            return "Pick an outline curve, dimension or relation to delete".into();
         }
-        let mut removed = Vec::new();
-        for key in &outlines {
-            let curve = e.picked.iter().find_map(|p| match *p {
-                Pick::Curve(c) if p.outline(sk) == Some(*key) => self.doc.sketch_curve_name(id, c),
-                _ => None,
-            }).unwrap();
-            removed.push(format!("the outline of {curve}"));
-        }
-        for &c in &loose {
-            removed.push(self.doc.sketch_curve_name(id, c).unwrap());
-        }
+        let mut removed: Vec<_> = curves.iter().filter_map(|&c| self.doc.sketch_curve_name(id, c)).collect();
+        let prior: Vec<_> = sk.constraints.iter().filter(|(k, _)| !labels.contains(k)).copied().collect();
         if labels.len() > 1 && labels.iter().all(|k| lookup(&sk.constraints, *k).is_some_and(|c| value(c).is_none())) {
             removed.push(format!("{} relations", labels.len()));
         } else {
@@ -365,13 +351,24 @@ impl State {
                 }
             }
         }
-        let outlines: Vec<_> = outlines.into_iter().collect();
-        if let Err(reason) = self.doc.sketch_remove_entities(id, &outlines, &loose, &labels) { return reason; }
+        if let Err(reason) = self.doc.sketch_remove_entities(id, &[], &curves, &labels) { return reason; }
         e.picked.clear();
-        if labels.is_empty() {
-            format!("Removed {}", removed.join(", "))
-        } else {
+        let sk = features::sketch(&self.doc, id).unwrap();
+        let mut counts = [0; 2];
+        for (k, c) in prior {
+            if !sk.constraints.iter().any(|(live, _)| *live == k) {
+                counts[usize::from(value(c).is_some())] += 1;
+            }
+        }
+        for (n, noun) in counts.into_iter().zip(["relation", "dimension"]) {
+            if n > 0 { removed.push(format!("{n} {noun}{}", if n == 1 { "" } else { "s" })); }
+        }
+        if curves.is_empty() {
             with_state(&self.doc, id, format!("Removed {}", removed.join(", ")))
+        } else {
+            let mut message = format!("Deleted {}", removed.join(" and "));
+            if let Some(note) = sk.outline_warning() { message.push_str(&format!(". {note}")); }
+            message
         }
     }
     pub fn sketch_panel(&self, id: ItemId) -> Panel {
@@ -389,6 +386,9 @@ impl State {
             },
             ..Default::default()
         };
+        if let Some(note) = features::sketch(&self.doc, id).and_then(|sk| sk.outline_warning()) {
+            panel.state.push_str(&format!(". {note}"));
+        }
         let Some(e) = self.editor.as_ref().filter(|e| e.id == id) else {
             return panel;
         };

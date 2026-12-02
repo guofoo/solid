@@ -225,7 +225,7 @@ fn a_named_face_mirrors_holes_and_cuts_inside_the_original_stock() {
 }
 
 #[test]
-fn attachments_and_named_repeats_keep_their_records_when_density_raises_the_file_version() {
+fn attachments_outlines_and_named_repeats_keep_their_records_with_density() {
     let mut doc = Document::new();
     let half = doc.add(ShapeKind::Box);
     let mut engine = MeshEngine::new();
@@ -241,12 +241,27 @@ fn attachments_and_named_repeats_keep_their_records_when_density_raises_the_file
     let repeat = doc
         .mirror_on_face(half, body.face_name(end).unwrap().clone())
         .unwrap();
-    for (density, version) in [(1., 16), (7.85, 18), (1., 16)] {
-        doc.set_density(repeat, density);
-        let file = doc.to_json();
-        assert!(file.contains(&format!("\"version\": {version},")));
-        let opened = Document::from_json(&file).unwrap();
-        assert_eq!(opened.items(), doc.items());
-        assert_eq!(opened.to_json(), file);
+    for minimum in [16, 17] {
+        if minimum == 17 {
+            let open = doc.add_sketch(solid_engine::Plane::Xy);
+            doc.sketch_add(
+                open,
+                solid_engine::Outline::Rect {
+                    center: [0.; 2],
+                    size: [12., 10.],
+                },
+            )
+            .unwrap();
+            doc.extrude(open, 5.).unwrap();
+            doc.sketch_remove_curve(open, 1).unwrap();
+        }
+        for (density, version) in [(1., minimum), (7.85, 18), (1., minimum)] {
+            doc.set_density(repeat, density);
+            let file = doc.to_json();
+            assert!(file.contains(&format!("\"version\": {version},")));
+            let opened = Document::from_json(&file).unwrap();
+            assert_eq!(opened.items(), doc.items());
+            assert_eq!(opened.to_json(), file);
+        }
     }
 }

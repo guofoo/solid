@@ -1,5 +1,5 @@
-use solid_engine::{Engine, MeshEngine, Outline, Plane, SketchFrame};
-use solid_model::{CombineMode, Document, Kind};
+use solid_engine::{Engine, MeshEngine, Outline, Plane, Segment, SketchFrame};
+use solid_model::{CombineMode, Document, DrawRelation::Shared, Kind};
 
 fn plate() -> (Document, u64) {
     let mut d = Document::new();
@@ -15,7 +15,7 @@ fn plate() -> (Document, u64) {
     let plate = d.extrude(s, 10.).unwrap();
     (d, plate)
 }
-fn circle(d: &mut Document, base: u64, engine: &mut MeshEngine) -> u64 {
+fn attached_sketch(d: &mut Document, base: u64, engine: &mut MeshEngine) -> u64 {
     let mesh = engine.build(&d.tagged_solid_of(base).unwrap()).unwrap();
     let face = mesh.face_at([12., 10., 0.], [0., 1., 0.]).unwrap() as usize;
     let (name, grid, plane) = mesh.sketch_support(face).unwrap();
@@ -23,6 +23,10 @@ fn circle(d: &mut Document, base: u64, engine: &mut MeshEngine) -> u64 {
     let s = d.add_sketch(plane);
     d.attach_sketch(s, base, name, grid, plane, (position, rotation))
         .unwrap();
+    s
+}
+fn circle(d: &mut Document, base: u64, engine: &mut MeshEngine) -> u64 {
+    let s = attached_sketch(d, base, engine);
     d.sketch_add(
         s,
         Outline::Circle {
@@ -421,4 +425,76 @@ fn a_row_directed_by_an_edge_of_an_attached_boss_keeps_both_references_after_reo
         assert_eq!(before.volume, after.volume);
         assert_eq!(before.centre, after.centre);
     }
+    // Open the plate supplying the boss's named support. The pattern uses a surviving long edge.
+    let Kind::Extrude { sketch: profile, .. } = doc.item(plate).unwrap().kind else { panic!() };
+    doc.sketch_remove_curve(profile, 2).unwrap();
+    let combined = doc.to_json();
+    assert!(combined.contains(r#""version": 17"#) && combined.contains(r#""cap":"#));
+    let mut reopened = Document::from_json(&combined).unwrap();
+    assert_eq!(reopened.to_json(), combined);
+    assert_eq!(reopened.sketch_attachment(sk), opened.sketch_attachment(sk));
+    for id in [row, sk] {
+        assert_eq!(reopened.item(id).unwrap().pick_names, opened.item(id).unwrap().pick_names);
+    }
+    reopened.sketch_add_path(profile, [30., 20.], &[Segment::Line { to: [30., -20.] }],
+        &[Shared(0, 3), Shared(1, 2)]).unwrap();
+    let original = engine.build(&opened.tagged_solid_of(row).unwrap()).unwrap();
+    let repaired = engine.build(&reopened.tagged_solid_of(row).unwrap()).unwrap();
+    assert!(repaired.exact && (original.volume - repaired.volume).abs() < 1e-6);
+    assert_eq!(repaired.centre, original.centre);
+    assert!(reopened.to_json().contains(r#""version": 16"#));
+}
+
+#[test]
+fn opening_and_reclosing_an_attached_profile_keeps_its_cap_and_follows_the_support() {
+    let (mut d, stock) = plate();
+    let mut engine = MeshEngine::new();
+    let sk = attached_sketch(&mut d, stock, &mut engine);
+    let cap = d.sketch_add(sk, Outline::Rect { center: [0.; 2], size: [16., 8.] }).unwrap();
+    let (boss, _) = d.extrude_on_body(CombineMode::Union, stock, sk, 6.).unwrap();
+    let attached = d.to_json();
+    assert!(attached.contains(r#""version": 16"#));
+    let mut d = Document::from_json(&attached).unwrap();
+    d.sketch_remove_curve(sk, 2).unwrap();
+    let failure = engine.build(&d.tagged_solid_of(boss).unwrap()).unwrap_err();
+    assert!(failure.message.contains("Sketch 2 has no closed outline"), "{failure}");
+    let opened = d.to_json();
+    assert!(opened.contains(r#""version": 17"#));
+    let mut d = Document::from_json(&opened).unwrap();
+    assert_eq!(d.sketch_attachment(sk).unwrap().target, stock);
+    assert!(d.set_extrude(stock, 20., false));
+    d.sketch_add_path(sk, [8., -4.], &[Segment::Line { to: [12., 0.] }, Segment::Line { to: [8., 4.] }],
+        &[Shared(0, 2), Shared(2, 3)]).unwrap();
+    assert!(d.sketch_outline(sk, cap).is_some());
+    let rebuilt = engine.build(&d.tagged_solid_of(boss).unwrap()).unwrap();
+    assert!(rebuilt.exact);
+    assert!((rebuilt.volume - 48_864.).abs() < 1e-6);
+    assert!((rebuilt.max[1] - 26.).abs() < 1e-7);
+}
+
+#[test]
+fn two_islands_on_a_face_keep_distinct_cap_names_after_one_is_opened_and_repaired() {
+    let (mut d, stock) = plate();
+    let mut engine = MeshEngine::new();
+    let sk = attached_sketch(&mut d, stock, &mut engine);
+    for x in [-12., 12.] {
+        d.sketch_add(sk, Outline::Rect { center: [x, 0.], size: [8., 8.] }).unwrap();
+    }
+    let (boss, _) = d.extrude_on_body(CombineMode::Union, stock, sk, 4.).unwrap();
+    let top = |mesh: &solid_engine::Mesh, x| {
+        let index = mesh.face_at([x, 14., 0.], [0., 1., 0.]).unwrap();
+        mesh.face_name(index as usize).unwrap().clone()
+    };
+    let original = engine.build(&d.tagged_solid_of(boss).unwrap()).unwrap();
+    let names = [top(&original, -12.), top(&original, 12.)];
+    assert_ne!(names[0], names[1]);
+    d.sketch_remove_curve(sk, 2).unwrap();
+    let mut d = Document::from_json(&d.to_json()).unwrap();
+    let remaining = engine.build(&d.tagged_solid_of(boss).unwrap()).unwrap();
+    assert!(remaining.exact && (remaining.volume - 24_256.).abs() < 1e-6);
+    assert_eq!(top(&remaining, 12.), names[1]);
+    d.sketch_add_path(sk, [-8., 4.], &[Segment::Line { to: [-8., -4.] }], &[Shared(0, 3), Shared(1, 2)]).unwrap();
+    let repaired = engine.build(&d.tagged_solid_of(boss).unwrap()).unwrap();
+    assert!(repaired.exact && (repaired.volume - 24_512.).abs() < 1e-6);
+    assert_eq!([top(&repaired, -12.), top(&repaired, 12.)], names);
 }

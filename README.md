@@ -21,6 +21,9 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   sketch lines up with it. The sketch
   says whether it is fully constrained; free points can be dragged. Sketch Fillet rounds one
   corner, or several with one radius, and the overall dimensions stay on the kept corners.
+  In Edit Sketch, pick a side and press Delete to open its outline. Line snaps to the orange
+  ends. Join them again and the extrusion, along with finishes on surviving faces and edges,
+  rebuilds. Escape keeps the completed segments of a Line gesture.
 - **Features from sketches**: Extrude (with draft), Extrude Cut, Revolve about a centreline,
   Sweep along a path, Loft between sections. Edit a sketch or a dimension and everything built
   on it follows.

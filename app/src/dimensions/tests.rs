@@ -256,7 +256,7 @@ fn deleting_a_selected_relation_dimension_or_curves_preserves_other_outlines_and
         assert!(after.curves.iter().any(|(k, _)| *k == 5));
         match picks[0] {
             K(id) => assert!(!after.constraints.iter().any(|(k, _)| *k == id)),
-            C(_) => assert_eq!(after.curves.len(), 1),
+            C(_) => assert_eq!(after.curves.len(), 3),
             _ => unreachable!(),
         }
         assert!(s.doc.undo());
@@ -964,7 +964,7 @@ fn loose_lines_are_guides_idle_and_editing_and_take_the_pick_colour_when_selecte
     }
     app.s.edit_sketch();
     app.s.pick_sketch_at([5., 0.], 0.1, false);
-    assert_eq!(app.s.delete_sketch_picks(), "Removed Line 1");
+    assert_eq!(app.s.delete_sketch_picks(), "Deleted Line 1");
     assert!(app.s.doc.sketch_geometry(id).unwrap().points.is_empty());
     assert!(app.s.doc.undo());
     assert_eq!(app.s.doc.sketch_geometry(id).unwrap().curves.len(), 1);
@@ -1193,7 +1193,7 @@ fn removing_sketch_picks_names_the_dimension_outline_or_relations() {
     s.editor.as_mut().unwrap().picked = vec![K(1), K(2)];
     assert!(s.delete_sketch_picks().starts_with("Removed 2 relations."));
     s.editor.as_mut().unwrap().picked = vec![C(3)];
-    assert_eq!(s.delete_sketch_picks(), "Removed the outline of Line 3");
+    assert_eq!(s.delete_sketch_picks(), "Deleted Line 3 and 1 relation. The outline is open at 2 points");
 }
 
 #[test]
@@ -1210,7 +1210,7 @@ fn dragging_a_tangent_circle_through_a_fixed_line_names_the_circle_that_would_co
 }
 
 #[test]
-fn a_refused_outline_deletion_keeps_the_other_picks_and_reports_the_reason() {
+fn opening_a_loft_section_deletes_the_selected_relation_in_the_same_step() {
     let (mut s, id) = rectangle();
     let other = s.doc.add_sketch(Plane::Xy);
     s.doc.sketch_add(other, Outline::Circle { center: [0.; 2], radius: 3. }).unwrap();
@@ -1219,7 +1219,12 @@ fn a_refused_outline_deletion_keeps_the_other_picks_and_reports_the_reason() {
     let before = s.doc.to_json();
     s.editor.as_mut().unwrap().picked = vec![C(3), K(1)];
     let message = s.delete_sketch_picks();
-    assert_eq!(message, "Each loft section needs exactly one closed outline.");
+    assert!(message.contains("Deleted Line 3") && message.contains("open at 2 points"));
+    assert!(s.editor.as_ref().unwrap().picked.is_empty());
+    let reopened = Document::from_json(&s.doc.to_json()).unwrap();
+    let error = solid_engine::Engine::build(&mut solid_engine::MeshEngine::new(), &reopened.solid_of(reopened.roots()[0].id).unwrap()).unwrap_err();
+    assert!(error.message.contains("Sketch 1 has no closed outline"));
+    assert!(s.doc.undo());
     assert_eq!(s.doc.to_json(), before);
 }
 
@@ -1531,6 +1536,33 @@ fn picking_an_oblique_circle_uses_eight_layout_points_in_each_screen_direction()
         ([40., 0.], None), ([40., 10.], Some(C(1))), ([108.1, 0.], None)] {
         assert_eq!(hit_projected(&g, at, project), want, "{at:?}");
     }
+}
+
+#[test]
+fn the_bare_extrude_keeps_its_mesh_while_the_profile_is_open_and_undo_rebuilds_it() {
+    use solid_engine::{Engine, MeshEngine};
+    let (mut state, sketch) = rectangle();
+    let root = state.doc.extrude(sketch, 10.).unwrap();
+    let mut engine = MeshEngine::new();
+    let build = |state: &mut State, engine: &mut MeshEngine| {
+        let recipe = state.next_job().unwrap().bodies.pop().unwrap().1;
+        state.accept_body(root, engine.build(&recipe))
+    };
+    build(&mut state, &mut engine);
+    let mesh = state.bodies[&root].mesh.clone();
+    state.doc.sketch_remove_curve(sketch, 1).unwrap();
+    build(&mut state, &mut engine);
+    assert!(!state.bodies[&root].current);
+    assert!(std::sync::Arc::ptr_eq(&state.bodies[&root].mesh, &mesh));
+    let reason = state.failure_text(root).unwrap();
+    assert!(reason.contains("Sketch 1 has no closed outline"));
+    assert!(state.build_failure_status(vec![(root, reason.clone())]).is_none());
+    state.finish_sketch();
+    assert!(state.build_failure_status(vec![(root, reason)]).is_some());
+    state.doc.undo();
+    build(&mut state, &mut engine);
+    assert!(state.bodies[&root].current);
+    assert_eq!(state.bodies[&root].mesh.volume, mesh.volume);
 }
 
 #[test]
