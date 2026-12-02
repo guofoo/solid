@@ -912,3 +912,19 @@ mod history;
 
 #[path = "part_references/edit_file.rs"]
 mod edit_file;
+
+#[test]
+fn an_old_length_on_a_support_line_measures_the_new_size_without_constraining_it() {
+    let (mut doc, stock, sk, mut engine, edges) = attached_box();
+    let edge = edges.iter().find(|e| e.boundary && matches!(e.curve,
+        Some(ProjectedCurve::Line { a,b }) if a[1]==30. && b[1]==30.)).unwrap();
+    let line = doc.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[0];
+    let label = doc.sketch_constrain(sk, solid_engine::Constraint::Length(line, 80.)).unwrap();
+    let mut reopened = Document::from_json(&doc.to_json()).unwrap();
+    reopened.set_shape(stock, Shape::Box {width:120., height:10., depth:60.});
+    let measured = engine.build(&reopened.sketch_plane_query(sk).unwrap()).unwrap();
+    assert!(measured.sketch_error.is_none(), "{:?}", measured.sketch_error);
+    let geometry = measured.sketch_geometry.as_ref().unwrap();
+    assert!(geometry.constraints.contains(&(label, solid_engine::Constraint::Length(line,120.))));
+    assert!(reopened.sketch_set_dimension(sk,label,100.).is_err());
+}

@@ -208,6 +208,7 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
     for &(key, c) in &g.constraints {
         if sk.datum_fix(c) || matches!(c, Constraint::FilletCorner(..)) || (!show_marks && value(c).is_none()) { continue; }
         let (at, text, guide) = curves.annotation(c);
+        let text = if sk.is_reference_dimension(c) { format!("({text})") } else { text };
         guides.extend(guide.into_iter().map(|line| line.map(vertex)));
         let dimension = value(c).is_some();
         let id = u64::from(key);
@@ -415,6 +416,7 @@ pub(crate) fn feature_labels(sk: &Sketch, g: &SketchGeometry, matrix: M34) -> Ve
     let curves = Curves::new(sk, g, &corners);
     let (u,v,_) = solid_engine::plane_axes(sk.plane);
     g.constraints.iter().filter_map(|&(key,c)| {
+        if sk.is_reference_dimension(c) { return None; }
         let number = value(c)?;
         let (at,text,_) = curves.annotation(c);
         Some((key, apply(&matrix, std::array::from_fn(|i| u[i]*at[0]+v[i]*at[1])), text, number))

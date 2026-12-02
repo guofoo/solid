@@ -42,7 +42,7 @@ mod draft;
 mod placement;
 mod face_plane;
 mod part_reference;
-pub use part_reference::{ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, hold_external};
+pub use part_reference::{ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, HeldExternal, hold_external};
 pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
 mod sketch;

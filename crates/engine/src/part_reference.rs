@@ -2,7 +2,7 @@
 mod solve;
 use crate::display::{cross, dot, sub, unit};
 use crate::{BuildError, Mesh, PickName, SketchFrame, P2, P3};
-pub use solve::{hold_external, ReferenceSketch};
+pub use solve::{HeldExternal, hold_external, ReferenceSketch};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ProjectedCurve {

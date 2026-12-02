@@ -3,6 +3,9 @@ use super::*;
 use solid_engine::{ProjectedCurve, ProjectedEdge, ReferenceSketch};
 
 impl Sketch {
+    pub fn is_reference_dimension(&self, c: Constraint) -> bool {
+        c.sized_curve().is_some_and(|id| self.is_part_curve(id))
+    }
     pub fn is_part_curve(&self, id: CurveId) -> bool {
         self.part_curves.iter().any(|r| r.0 == id)
     }
@@ -148,8 +151,8 @@ impl Sketch {
         Ok(copied)
     }
 
-    pub(super) fn hold_part(&self, g: &mut SketchGeometry) {
-        solid_engine::hold_external(g, &self.part_curves.iter().map(|r| r.0).collect::<Vec<_>>());
+    pub(super) fn hold_part(&self, g: &mut SketchGeometry) -> solid_engine::HeldExternal {
+        solid_engine::hold_external(g, &self.part_curves.iter().map(|r| r.0).collect::<Vec<_>>())
     }
     fn part_point(&mut self, p: P2, drawing: bool, ids: &mut SketchIds) -> Result<u32, String> {
         if drawing {
@@ -453,7 +456,10 @@ impl Document {
         if let Some(g) = pose {
             if !s.points.iter().map(|r| r.0).eq(g.points.iter().map(|r| r.0))
                 || !s.curves.iter().map(|r| r.0).eq(g.curves.iter().map(|r| r.0))
-                || s.constraints != g.constraints
+                || s.constraints.len() != g.constraints.len()
+                || !s.constraints.iter().zip(&g.constraints).all(|(&(a, c), &(b, d))|
+                    a == b && (c == d || (s.is_reference_dimension(c) && c.sized_curve() == d.sized_curve()
+                        && std::mem::discriminant(&c) == std::mem::discriminant(&d))))
             {
                 return Err("The sketch has changed. Pick the geometry again.".into());
             }

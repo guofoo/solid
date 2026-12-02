@@ -112,7 +112,7 @@ impl State {
         {
             return "Dimension: click another point, a line or a support edge".into();
         }
-        if e.picked.is_empty() && e.source_picks.len() == 1 {
+        if pair && e.picked.is_empty() && e.source_picks.len() == 1 {
             return "Dimension: click a sketch point or parallel line".into();
         }
         if matches!(
@@ -167,7 +167,8 @@ impl App {
         self.dimension_value_focus = false;
         if !self.s.editor.as_ref().is_some_and(|e| {
             e.drawing.tool == SketchTool::Dimension
-                && matches!(e.picked.as_slice(), [Pick::Label(_)])
+                && matches!(e.picked.as_slice(), [Pick::Label(k)] if features::sketch(&self.s.doc,e.id)
+                    .and_then(|sk| lookup(&sk.constraints,*k).map(|c| !sk.is_reference_dimension(c))) == Some(true))
         }) {
             return;
         }

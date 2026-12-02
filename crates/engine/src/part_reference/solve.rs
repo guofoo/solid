@@ -12,11 +12,61 @@ pub struct ReferenceSketch {
     pub path: Option<Vec<(CurveId, bool)>>,
 }
 
-/// Temporary solver rows. Their IDs never appear among the document's relations.
-pub fn hold_external(g: &mut SketchGeometry, curves: &[CurveId]) {
-    if curves.is_empty() {
-        return;
+impl Constraint {
+    /// A single-curve size is a measurement when the curve belongs to the support.
+    pub fn sized_curve(self) -> Option<CurveId> {
+        match self {
+            Self::Length(id, _) | Self::Radius(id, _) | Self::Diameter(id, _) => Some(id),
+            _ => None,
+        }
     }
+}
+
+fn measured_size(g: &SketchGeometry, c: Constraint) -> Option<Constraint> {
+    let id = c.sized_curve()?;
+    let curve = g.curves.iter().find(|r| r.0 == id)?.1;
+    let distance = |a, b| {
+        let point = |id| g.points.iter().find(|r| r.0 == id).map(|r| r.1);
+        let (a,b) = (point(a)?,point(b)?);
+        Some((a[0]-b[0]).hypot(a[1]-b[1]))
+    };
+    match (c, curve) {
+        (Constraint::Length(..), Curve::Line {a,b}) => Some(Constraint::Length(id, distance(a,b)?)),
+        (Constraint::Radius(..), Curve::Arc {center,start,..}) => Some(Constraint::Radius(id, distance(center,start)?)),
+        (Constraint::Radius(..), Curve::Circle {radius,..}) => Some(Constraint::Radius(id,radius)),
+        (Constraint::Diameter(..), Curve::Circle {radius,..}) => Some(Constraint::Diameter(id,2.*radius)),
+        _ => None,
+    }
+}
+
+pub struct HeldExternal {
+    driving_rows: usize,
+    measures: Vec<(usize, (u32, Constraint))>,
+}
+impl HeldExternal {
+    pub fn restore(self, g: &mut SketchGeometry) {
+        g.constraints.truncate(self.driving_rows);
+        for (i, row) in self.measures {
+            g.constraints.insert(i, row);
+        }
+    }
+}
+
+/// Temporary solver rows. Their IDs never appear among the document's relations.
+pub fn hold_external(g: &mut SketchGeometry, curves: &[CurveId]) -> HeldExternal {
+    let mut held = HeldExternal { driving_rows: g.constraints.len(), measures: Vec::new() };
+    if curves.is_empty() {
+        return held;
+    }
+    for (i, &(id, c)) in g.constraints.iter().enumerate() {
+        if c.sized_curve().is_some_and(|k| curves.contains(&k)) {
+            if let Some(measured) = measured_size(g,c) {
+                held.measures.push((i, (id,measured)));
+            }
+        }
+    }
+    for &(i, _) in held.measures.iter().rev() { g.constraints.remove(i); }
+    held.driving_rows = g.constraints.len();
     let mut used: HashSet<_> = g.constraints.iter().map(|r| r.0).collect();
     let mut next = u32::MAX;
     let mut locks = Vec::new();
@@ -44,6 +94,7 @@ pub fn hold_external(g: &mut SketchGeometry, curves: &[CurveId]) {
         used.insert(next);
         g.constraints.push((next, lock));
     }
+    held
 }
 
 impl ReferenceSketch {
@@ -123,7 +174,7 @@ impl ReferenceSketch {
                 *at = lines.find_map(|b| a.meet(b)).unwrap_or_else(|| a.foot(*at));
             }
         }
-        hold_external(&mut g, &self.curves.iter().map(|r| r.0).collect::<Vec<_>>());
+        let held = hold_external(&mut g, &self.curves.iter().map(|r| r.0).collect::<Vec<_>>());
         let solved = g.inspect(None).map_err(|err| {
             let names = self
                 .dimensions
@@ -166,7 +217,7 @@ impl ReferenceSketch {
                 )));
             }
         }
-        g.constraints.truncate(self.geometry.constraints.len());
+        held.restore(&mut g);
         Ok(g)
     }
     fn project_sources<'a>(
@@ -300,5 +351,25 @@ impl ReferenceSketch {
             o.validate()?
         }
         Ok(Profile { outlines })
+    }
+}
+
+#[cfg(test)]
+mod measurements {
+    use super::*;
+
+    #[test]
+    fn both_sizes_of_a_support_rim_and_the_radius_of_an_arc_are_read_only() {
+        let mut g = SketchGeometry {
+            points: vec![(1,[0.,0.]), (2,[4.,0.]), (3,[0.,4.])],
+            curves: vec![(1,Curve::Circle {center:1,radius:4.}),
+                (2,Curve::Arc {center:1,start:2,end:3,clockwise:false})],
+            constraints: vec![(1,Constraint::Diameter(1,6.)), (2,Constraint::Radius(1,3.)),
+                (3,Constraint::Radius(2,3.))],
+        };
+        let held = hold_external(&mut g, &[1,2]);
+        assert!(g.constraints.iter().all(|(k,_)| *k>3));
+        held.restore(&mut g);
+        assert_eq!(g.constraints, [(1,Constraint::Diameter(1,8.)),(2,Constraint::Radius(1,4.)),(3,Constraint::Radius(2,4.))]);
     }
 }

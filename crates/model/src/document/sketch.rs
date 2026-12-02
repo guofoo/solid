@@ -287,8 +287,7 @@ impl Sketch {
         fillet::SOLVES.set(fillet::SOLVES.get() + 1);
         self.assign_names()?;
         let mut g = self.geometry();
-        let document_constraints = g.constraints.len();
-        self.hold_part(&mut g);
+        let held = self.hold_part(&mut g);
         solve(&mut g).map_err(|e| {
             let message = self.radius_refusal(&e).unwrap_or(e.message);
             let names: Vec<_> = e.failing.iter().filter_map(|id| self.constraint_name(*id)).collect();
@@ -298,7 +297,7 @@ impl Sketch {
                 format!("{} Conflicts with {}.", message, names.join(", "))
             }
         })?;
-        g.constraints.truncate(document_constraints);
+        held.restore(&mut g);
         self.arc_through.retain(|id, click| {
             let at = |p| g.points.iter().find(|(k, _)| *k == p).map(|(_, xy)| *xy);
             let Some((_, Curve::Arc { center, start, end, clockwise })) = g.curves.iter().find(|(k, _)| k == id) else {
@@ -359,13 +358,16 @@ impl Sketch {
         Some(format!("{} {}", names::curve_kind(self.curve(id)?), self.curve_numbers.get(&id)?))
     }
     fn constraint_name(&self, id: ConstraintId) -> Option<String> {
+        let &(_, c) = self.constraints.iter().find(|(k, _)| *k == id)?;
+        self.constraint_label(id, c)
+    }
+    pub fn constraint_label(&self, id: ConstraintId, c: Constraint) -> Option<String> {
         use Constraint::*;
         let curve = |k| self.curve_name(k).unwrap_or_else(|| format!("Curve {k}"));
-        let &(_, c) = self.constraints.iter().find(|(k, _)| *k == id)?;
         if self.datum_fix(c) { return None; }
         let point = |p| if self.datum_ids()[0] == Some(p) { "Origin".into() } else { format!("Point {p}") };
         let number = || self.dimension_numbers[&id];
-        Some(match c {
+        let label = match c {
             Fix(p) => format!("Fix: Point {p}"),
             Coincident(a, b) => format!("Coincident: {}, {}", point(a), point(b)),
             FilletCorner(p, c, _) => format!("Corner: Point {p} on {}", curve(c)),
@@ -387,7 +389,8 @@ impl Sketch {
             Diameter(_,v) => format!("Diameter {} = {} mm", number(), shown(v)),
             Radius(_, v) => format!("Radius {} = {} mm", number(), shown(v)),
             Angle(_, _, v) => format!("Angle {} = {}°", number(), shown(v)),
-        })
+        };
+        Some(if self.is_reference_dimension(c) { format!("{label} (reference)") } else { label })
     }
 }
 
@@ -618,6 +621,9 @@ impl Document {
     /// Edit the driving value in millimetres or degrees. Return a panel-ready error on failure.
     pub fn sketch_set_dimension(&mut self, sketch: ItemId, id: ConstraintId, value: f64) -> Result<(), String> {
         use Constraint::*;
+        if self.sketch(sketch).is_some_and(|s| s.constraints.iter().any(|&(k,c)| k==id && s.is_reference_dimension(c))) {
+            return Err("This reference dimension measures the part. Change the part to change its size.".into());
+        }
         let (diameter, changed) = self.edit_sketch(sketch, Some(SketchEdit::Dimension(id)), |s, _| {
             let (_, c) = s.constraints.iter_mut().find(|(k, _)| *k == id).ok_or("Missing dimension.")?;
             match c {

@@ -2,6 +2,12 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- Dimension on a support edge shows a reference size in parentheses. It follows
+  the part when it changes. Existing dimensions on converted edges open as references.
+  Shift-click an edge to start a distance between two things.
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces
