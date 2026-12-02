@@ -36,3 +36,15 @@ nothing loosened).
 - Dragging to reorder: it would need a move in the document that refuses to put a feature
   above anything it uses, then a rebuild, and drag and drop with a drop marker on the tree's
   rows.
+
+## The merge round (about 13:15), from the engineer's last message
+
+`bh3ui` at `c7a6aae` is merged with `main`. In `app/src/main.rs`: `close_prompt_actions` runs
+first, then the menu commands and the lists. All picks of a part still go through
+`accept_pointer_part` (in `parts.rs`), which now carries `main`'s repair-wait message and a
+step for Mirror's wait, so a face picked in the view or through Select Other ends the wait;
+`main`'s click on a reference plane during the wait is kept. Mirror's wait has a "Plane" list:
+reference planes, then Front, Top, Right; choosing one ends the wait. A Sketch Row's Direction
+is now a list (X, Y, Line), applied by Apply Row. The whole suite: 1,561 passed, 0 failed, 5
+ignored; no test deleted or weakened. 29 of 30 demo scripts passed; `v0.27.sh` timed out at a
+load average of about 40 (another engineer's load proof was running) and passed alone.
