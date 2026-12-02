@@ -182,3 +182,16 @@ fn the_v08_plate_loses_two_corner_scraps_and_a_slot_and_the_half_profile_turns_i
     let ring_volume = PI * (20. * 20. - 10. * 10.) * 10.;
     near(mesh_volume(&s, s.selection[0]), ring_volume, 0.002 * ring_volume);
 }
+
+#[test]
+fn a_centre_and_any_corner_give_the_same_rectangle_as_typed_sizes() {
+    for corner in [[-15.,-13.],[25.,17.],[-15.,17.],[25.,-13.]] {
+        let mut s=State::default();
+        s.new_sketch(Plane::Xy);
+        let id=s.selection[0];
+        assert_eq!(draw(&mut s,SketchTool::CentreRectangle,&[[5.,2.],corner],None),"Added Centre Rectangle");
+        let sk=features::sketch(&s.doc,id).unwrap();
+        assert_eq!(s.doc.sketch_outline(id,sk.outlines[0].0),Some(Outline::Rect{center:[5.,2.],size:[40.,30.]}));
+        assert_eq!(s.doc.undo_description().as_deref(),Some("Centre Rectangle"));
+    }
+}
