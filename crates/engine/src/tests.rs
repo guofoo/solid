@@ -1279,3 +1279,25 @@ fn combination_notices_distinguish_a_cavity_a_gap_a_touch_and_a_redundant_tool()
         }
     }
 }
+
+// Review E, S1: a part that was already in two pieces. Only a piece the tools add is reported.
+#[test]
+fn a_part_already_in_two_pieces_is_reported_apart_only_for_a_piece_the_tools_add() {
+    let stock = Solid::Boolean { mode: BoolMode::Union, a: Box::new(Solid::Box { size: [20.; 3] }),
+        tools: vec![placed(Solid::Box { size: [20.; 3] }, [100., 0., 0.], [0.; 3])] };
+    let cube = |x, y| placed(Solid::Box { size: [4.; 3] }, [x, y, 0.], [0.; 3]);
+    for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
+        assert!(engine.build(&stock).unwrap().combination.unwrap().separate_pieces);
+        for (tools, apart) in [
+            (vec![cube(0., 12.)], false),
+            (vec![cube(0., 12.), cube(100., 12.)], false),
+            (vec![cube(0., 11.)], false),
+            (vec![cube(0., 12.), cube(50., 0.)], true),
+            (vec![cube(50., 0.)], true),
+        ] {
+            let solid = Solid::Boolean { mode: BoolMode::Union, a: Box::new(stock.clone()), tools };
+            let report = engine.build(&solid).unwrap().combination.unwrap();
+            assert_eq!(report.separate_pieces, apart, "{solid:?}");
+        }
+    }
+}

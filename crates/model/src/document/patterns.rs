@@ -91,6 +91,20 @@ impl PatternKind {
         }
     }
 
+    /// Why the copies could not be told apart: a spacing, or a turn between copies, below
+    /// the modelling tolerance. Checked when a pattern is made or edited; a file that has one
+    /// still opens.
+    pub fn too_close(self) -> Option<String> {
+        match self {
+            Self::Linear { spacing, .. } | Self::LinearEdge { spacing, .. } if spacing.abs() < solid_engine::SMALLEST_LENGTH =>
+                Some(format!("Spacing must be at least {:.6} mm so the copies do not lie on one another", solid_engine::SMALLEST_LENGTH)),
+            Self::Circular { angle, count, .. } | Self::CircularPick { angle, count }
+                if angle / f64::from(if angle == 360. { count } else { count.max(2) - 1 }) < solid_engine::SMALLEST_ANGLE =>
+                Some(format!("The angle between copies must be at least {:.6} degrees so they do not lie on one another", solid_engine::SMALLEST_ANGLE)),
+            _ => None,
+        }
+    }
+
     pub(crate) fn uses_pick(self) -> bool {
         matches!(self, Self::LinearEdge { .. } | Self::CircularPick { .. })
     }
@@ -343,7 +357,7 @@ impl Document {
     }
 
     fn insert_pattern(&mut self, body: ItemId, pattern: PatternKind) -> Option<ItemId> {
-        if pattern.invalid_property().is_some() { return None; }
+        if pattern.invalid_property().is_some() || pattern.too_close().is_some() { return None; }
         self.check_copy_count(body, pattern.count(), true).ok()?;
         self.modify(
             body,
@@ -401,7 +415,8 @@ impl Document {
         ) {
             return false;
         }
-        pattern.invalid_property().is_none() && self.check_copy_count(id, pattern.count(), false).is_ok()
+        pattern.invalid_property().is_none() && pattern.too_close().is_none()
+            && self.check_copy_count(id, pattern.count(), false).is_ok()
             && self.change(id, |item| {
                 if let Kind::Pattern { pattern: old, .. } = &mut item.kind {
                     *old = pattern;

@@ -36,9 +36,20 @@ impl CombinationReport {
         };
         Self {
             unchanged_tool,
-            separate_pieces: mode == BoolMode::Union && separate(mesh),
+            separate_pieces: mode == BoolMode::Union && pieces(mesh) > 1,
             ineffective_copy: false,
         }
+    }
+}
+
+impl CombinationReport {
+    /// Pieces that do not touch are reported only when the tools made one: a part that was
+    /// already in pieces says nothing new. `stock` is read only when the result is apart.
+    pub(crate) fn compare_pieces<E>(&mut self, result: &Mesh, stock: impl FnOnce() -> Result<Mesh, E>) -> Result<(), E> {
+        if self.separate_pieces {
+            self.separate_pieces = pieces(result) > pieces(&stock()?);
+        }
+        Ok(())
     }
 }
 
@@ -67,7 +78,7 @@ pub(crate) fn ineffective_copy<T>(
 
 // Count outward shells only. Inner cavity shells have negative oriented volume.
 // Work in feature coordinates and weld tessellation seams below modelling precision.
-fn separate(mesh: &Mesh) -> bool {
+pub(crate) fn pieces(mesh: &Mesh) -> usize {
     fn root(parent: &mut [usize], mut i: usize) -> usize {
         while parent[i] != i {
             parent[i] = parent[parent[i]];
@@ -79,7 +90,7 @@ fn separate(mesh: &Mesh) -> bool {
         .map(|i| f64::from(mesh.max[i]) - f64::from(mesh.min[i]))
         .fold(0., f64::max);
     if span == 0. {
-        return false;
+        return 0;
     }
     let origin = mesh.source_positions[0];
     let mut points = HashMap::new();
@@ -116,7 +127,7 @@ fn separate(mesh: &Mesh) -> bool {
             ),
         );
     }
-    volumes.values().filter(|(_, v)| *v > 0.).take(2).count() == 2
+    volumes.values().filter(|(_, v)| *v > 0.).count()
 }
 
 #[cfg(test)]

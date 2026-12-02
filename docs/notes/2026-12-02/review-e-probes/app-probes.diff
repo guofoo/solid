@@ -1,0 +1,228 @@
+diff --git a/app/src/features.rs b/app/src/features.rs
+index cd2e937..4bb0124 100644
+--- a/app/src/features.rs
++++ b/app/src/features.rs
+@@ -1010,3 +1010,22 @@ fn a_cut_tool_reads_as_positive_depth_and_preserves_either_drilling_direction()
+         assert_eq!(apply_field(&mut app.s.doc, tool, Field::Size(0), "0"), "Depth must be positive");
+     }
+ }
++
++#[cfg(test)]
++#[test]
++fn probe_e_a_failed_or_deleted_feature_and_its_sketch() {
++    let mut s = State::default();
++    let profile = s.doc.add_sketch(Plane::Xy);
++    s.doc.sketch_add(profile, Outline::Circle { center: [0., 10.], radius: 4. }).unwrap();
++    let f = s.doc.extrude(profile, 10.).unwrap();
++    s.selection.clear();
++    s.failures.insert(f, solid_engine::BuildError::new("injected failure"));
++    eprintln!("PROBE hidden sketch: feature failed -> sketch_look {:?}", s.sketch_look(profile));
++    s.failures.clear();
++    s.selection = vec![f];
++    let (survivors, _, _) = s.doc.delete_features(&[f]).unwrap();
++    s.selection = survivors;
++    eprintln!("PROBE hidden sketch: after delete, selection {:?}", s.selection);
++    s.selection.clear();
++    eprintln!("PROBE hidden sketch: feature deleted -> sketch exists {} parent {:?} sketch_look {:?}", s.doc.item(profile).is_some(), s.doc.parent_of(profile), s.sketch_look(profile));
++}
+diff --git a/app/src/field_choices.rs b/app/src/field_choices.rs
+index 91df27c..7968be6 100644
+--- a/app/src/field_choices.rs
++++ b/app/src/field_choices.rs
+@@ -443,3 +443,48 @@ mod tests {
+         assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Direction Line. Press Apply Row");
+     }
+ }
++
++// Review E probes: lists left open while the document changes.
++#[cfg(test)]
++#[test]
++fn probe_e_lists_left_open() {
++    use solid_model::{PlaneSupport, ReferencePlane, FacePick, ShapeKind};
++    use crate::patterns::PatternTool;
++    // 1. Mirror waiting; the plane list is open; Undo removes the reference plane; choose it.
++    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
++    let box_id = app.s.doc.add(ShapeKind::Box);
++    let plane = app.s.doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(solid_engine::Plane::Yz), offset: 5. }, vec![]).unwrap();
++    app.document_changed(&mut cx);
++    app.s.selection = vec![box_id];
++    app.command(&mut cx, Command::Pattern(PatternTool::Mirror));
++    let entries = mirror_plane_entries(&app.s.doc);
++    app.open_mirror_choices(&mut cx, dvec2(10., 10.), entries);
++    app.s.doc.undo();
++    app.document_changed(&mut cx);
++    let menu = app.ui.widget(&cx, ids!(tree_menu)).widget_uid();
++    let actions = cx.capture_actions(|cx| cx.widget_action(menu, tree_menu::MenuAction::Chosen(0)));
++    app.take_menu_command(&mut cx, &actions);
++    eprintln!("PROBE list 1: plane exists {} mirror items {} status {:?}", app.s.doc.item(plane).is_some(),
++        app.s.doc.items().iter().filter(|i| matches!(i.kind, Kind::Mirror { .. })).count(), app.ui.label(&cx, ids!(status)).text());
++    // 2. A field list opened, then a second list opened over it, then the first entry chosen.
++    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
++    let plate = app.s.doc.add(ShapeKind::Box);
++    let hole = app.s.doc.hole(plate, 2., None, FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] }).unwrap();
++    app.document_changed(&mut cx);
++    app.pick_row(&mut cx, hole, false, false);
++    app.open_field_choice(&mut cx, live_id!(param4));
++    app.open_field_choice(&mut cx, live_id!(param5));
++    let menu = app.ui.widget(&cx, ids!(tree_menu)).widget_uid();
++    let actions = cx.capture_actions(|cx| cx.widget_action(menu, tree_menu::MenuAction::Chosen(1)));
++    app.take_menu_command(&mut cx, &actions);
++    let kind = &app.s.doc.item(hole).unwrap().kind;
++    eprintln!("PROBE list 2: after the second list, entry 1 chosen: {:?}", kind);
++    // 3. Escape with a list open changes nothing.
++    let rev = app.s.doc.revision();
++    app.open_field_choice(&mut cx, live_id!(param4));
++    app.handle_event(&mut cx, &Event::KeyDown(KeyEvent { key_code: KeyCode::Escape, ..Default::default() }));
++    let actions = cx.capture_actions(|cx| cx.widget_action(menu, tree_menu::MenuAction::Chosen(2)));
++    app.take_menu_command(&mut cx, &actions);
++    eprintln!("PROBE list 3: after Escape a stale Chosen applied: {}", app.s.doc.revision() != rev);
++    assert_eq!(app.s.doc.revision(), rev, "a list dismissed with Escape still applied a choice");
++}
+diff --git a/app/src/patterns/tests.rs b/app/src/patterns/tests.rs
+index 10cf821..7d53c71 100644
+--- a/app/src/patterns/tests.rs
++++ b/app/src/patterns/tests.rs
+@@ -1414,3 +1414,40 @@ fn a_mirrored_rib_says_when_its_copy_stands_loose_or_adds_nothing() {
+         }
+     }
+ }
++
++// Review E probe F3: a part that is already two solids apart, then a repeated boss.
++#[test]
++fn probe_e_f3_a_repeat_on_a_part_already_in_two_pieces() {
++    use solid_engine::{FaceGrid, Outline, Plane};
++    let mut bad = vec![];
++    for repeat in ["linear", "mirror"] {
++        let mut s = State::default();
++        let a = s.doc.add(ShapeKind::Box);
++        let b = s.doc.add(ShapeKind::Box);
++        s.doc.set_position(a, [0., 0., 0.]);
++        s.doc.set_position(b, [100., 0., 0.]);
++        let stock = s.doc.combine(CombineMode::Union, &[a, b]).unwrap();
++        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
++        eprintln!("PROBE F3 stock: exact={} volume={} report={:?}", mesh.exact, mesh.volume, mesh.combination);
++        let face = mesh.face_at([0., 10., 0.], [0., 1., 0.]).unwrap() as usize;
++        let grid = FaceGrid { origin: [0., 10., 0.], u: [1., 0., 0.], normal: [0., 1., 0.] };
++        let sketch = s.doc.add_sketch(Plane::Xz);
++        s.doc.attach_sketch(sketch, stock, mesh.face_name(face).unwrap().clone(),
++            grid, Plane::Xz, (grid.origin, [0.; 3])).unwrap();
++        s.doc.try_sketch_add(sketch, Outline::Rect { center: [-8., 0.], size: [4., 4.] }).unwrap();
++        let (seed, _) = s.doc.extrude_on_body(CombineMode::Union, stock, sketch, 5.).unwrap();
++        let row = if repeat == "linear" {
++            s.doc.pattern(seed, PatternKind::Linear { axis: Axis::X, spacing: 6., count: 2 }).unwrap()
++        } else {
++            s.doc.mirror_with_mode(seed, Plane3::Yz, 0., true, false).unwrap()
++        };
++        assert_eq!(s.doc.item(row).unwrap().kind.whole_body(), Some(false));
++        let built = MeshEngine::new().build(&s.doc.tagged_solid_of(row).unwrap()).unwrap();
++        let report = built.combination;
++        s.accept_body(row, Ok(built));
++        let notice = s.combination_notice(row);
++        eprintln!("PROBE F3 {repeat}: report={report:?} notice={notice:?}");
++        if notice.as_deref().unwrap_or("").contains("do not touch") { bad.push(repeat); }
++    }
++    assert!(bad.is_empty(), "false warning for {bad:?}");
++}
+diff --git a/app/src/sketch_copies/panel_tests.rs b/app/src/sketch_copies/panel_tests.rs
+index ec606df..a9cdc06 100644
+--- a/app/src/sketch_copies/panel_tests.rs
++++ b/app/src/sketch_copies/panel_tests.rs
+@@ -86,3 +86,51 @@ fn named_direction_uses_the_last_picked_line_and_accepts_signed_spacing() {
+     let centre = dimensions::lookup(&g.curves, copy).unwrap().center().unwrap();
+     assert_eq!(dimensions::lookup(&g.points, centre), Some([9., 2.]));
+ }
++
++// Review E probes: Sketch Row and Ring values.
++#[test]
++fn probe_e_row_and_ring_values() {
++    let mut out = vec![];
++    for (count, spacing) in [("1", "10"), ("0", "10"), ("1.5", "10"), ("-3", "10"), ("1e30", "10"), ("3", "0"), ("3", "-0"), ("3", "8 mm"), ("3", "1e-300"), ("3", "1e30"), ("201", "1")] {
++        let (mut cx, mut app, _) = panel();
++        let rev = app.s.doc.revision();
++        click(&mut app, &mut cx, ids!(sketch_row));
++        app.ui.text_input(&cx, ids!(copy_count)).set_text(&mut cx, count);
++        app.ui.text_input(&cx, ids!(copy_spacing)).set_text(&mut cx, spacing);
++        click(&mut app, &mut cx, ids!(copy_apply));
++        let status = app.ui.label(&cx, ids!(status)).text();
++        out.push(format!("row count={count} spacing={spacing}: changed={} status={status:?}", app.s.doc.revision() != rev));
++    }
++    for size in ["5,,8", "5,,8 X", "5 8mm X", "5 0.8cm, X", "3 1e-300 X", "3,8,x"] {
++        let (mut cx, mut app, _) = panel();
++        let rev = app.s.doc.revision();
++        let status = app.s.copy_sketch_picks(CopyTool::Row, size);
++        let _ = &mut cx;
++        out.push(format!("compact {size:?}: changed={} status={status:?}", app.s.doc.revision() != rev));
++    }
++    for count in ["1", "0", "1.5", "-2", "3"] {
++        let (mut cx, mut app, _) = panel();
++        let rev = app.s.doc.revision();
++        click(&mut app, &mut cx, ids!(sketch_ring));
++        app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(1), Pick::Datum(SketchDatum::Origin)];
++        app.ui.text_input(&cx, ids!(copy_count)).set_text(&mut cx, count);
++        click(&mut app, &mut cx, ids!(copy_apply));
++        let status = app.ui.label(&cx, ids!(status)).text();
++        out.push(format!("ring count={count}: changed={} status={status:?}", app.s.doc.revision() != rev));
++    }
++    // Apply twice, Cancel after Apply, Undo.
++    let (mut cx, mut app, id) = panel();
++    let before = app.s.doc.sketch_geometry(id).unwrap().curves.len();
++    click(&mut app, &mut cx, ids!(sketch_row));
++    click(&mut app, &mut cx, ids!(copy_apply));
++    let once = app.s.doc.sketch_geometry(id).unwrap().curves.len();
++    click(&mut app, &mut cx, ids!(copy_apply));
++    let twice = app.s.doc.sketch_geometry(id).unwrap().curves.len();
++    click(&mut app, &mut cx, ids!(copy_cancel));
++    let after_cancel = app.s.doc.sketch_geometry(id).unwrap().curves.len();
++    app.s.doc.undo();
++    let undone = app.s.doc.sketch_geometry(id).unwrap().curves.len();
++    out.push(format!("apply twice: before={before} once={once} twice={twice} after cancel={after_cancel} undone={undone}"));
++    for line in &out { eprintln!("PROBE {line}"); }
++    assert_eq!((once, twice, after_cancel, undone), (before + 1, before + 1, before + 1, before));
++}
+diff --git a/app/src/working_files/tests.rs b/app/src/working_files/tests.rs
+index 785cad0..44403d7 100644
+--- a/app/src/working_files/tests.rs
++++ b/app/src/working_files/tests.rs
+@@ -724,3 +724,42 @@ fn open_import_and_reload_retire_the_old_copy_only_after_the_replacement_arrives
+         orphan(&mut app);
+     }
+ }
++
++// Review E probe F4: the newest edits after a held Quit and a second Quit.
++#[test]
++fn probe_e_f4_a_second_quit_leaves_the_newest_edit_in_neither_file() {
++    let root = Temp::new();
++    // Another window reads an orphaned copy, so the worker's queue is slow (as on a slow disk).
++    let mut orphaned = None;
++    recovery::Record::snapshot(&mut orphaned, &root, None, None, None, Document::new()).unwrap();
++    drop(orphaned);
++    let offer = recovery::offers(&root, None).unwrap().offers.pop().unwrap();
++    let owner = fs::read_dir(root.join("recovery")).unwrap().next().unwrap().unwrap().path().join("owner");
++    let (mut cx, mut app) = start(&root);
++    app.s.doc.add(ShapeKind::Box); // edit A
++    tick(&mut cx, &mut app);
++    let reading = fs::File::open(owner).unwrap();
++    reading.lock_shared().unwrap();
++    app.files.as_ref().unwrap().queue(Work::Discard(offer));
++    app.s.doc.add(ShapeKind::Sphere); // edit B, newer than the last copy
++    let (sender, receive) = channel();
++    let path = root.join("part.solid");
++    app.s.file = Some(PendingFile { path: path.clone(), receive, operation: FileOperation::Save });
++    let quit = |cx: &mut Cx, app: &mut App| {
++        let event = Event::QuitRequested(QuitRequestedEvent::new(QuitReason::Menu));
++        app.handle_event(cx, &event);
++    };
++    quit(&mut cx, &mut app);
++    quit(&mut cx, &mut app);
++    app.handle_event(&mut cx, &Event::Shutdown);
++    // This is the moment the process exits.
++    let newest = app.s.doc.items().len();
++    let saved = Document::open(&path).ok().map(|d| d.items().len());
++    let copies_now: Vec<_> = copies(&root).iter().filter_map(|c| Document::open(c).ok()).map(|d| d.items().len()).collect();
++    eprintln!("PROBE F4: newest has {newest} items; file: {saved:?}; recovery copies: {copies_now:?}");
++    let lost = saved != Some(newest) && !copies_now.contains(&newest);
++    drop(reading);
++    drop(sender);
++    settle_recent();
++    assert!(!lost, "the newest edit is in neither the file nor a recovery copy at exit");
++}

@@ -678,6 +678,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
             let mut pattern = *pattern;
             match edit_pattern(&mut pattern, index, text) {
                 Ok(message) => {
+                    if let Some(reason) = pattern.too_close() { return reason; }
                     if let Err(reason) = doc.check_copy_count(id, pattern.count(), false) { return reason; }
                     doc.set_pattern(id, pattern);
                     message

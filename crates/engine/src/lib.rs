@@ -134,6 +134,11 @@ impl PatternStep {
     }
 }
 
+/// The smallest length (mm) and turn (degrees) that tell two positions apart: the sketch
+/// solver's absolute tolerance. A step between copies below it puts them on one another.
+pub const SMALLEST_LENGTH: f64 = 1e-6;
+pub const SMALLEST_ANGLE: f64 = 1e-6;
+
 /// Maximum exact tools per boolean or sketch, hole entries per row, or whole copies per pattern.
 pub const EXACT_GROUP_LIMIT: usize = 32;
 

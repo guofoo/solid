@@ -16,8 +16,14 @@ impl Document {
         spacing: f64,
         direction: SketchRowDirection,
     ) -> Result<Vec<CurveId>, String> {
-        if !spacing.is_finite() || spacing == 0. {
+        if !spacing.is_finite() {
             return Err("Enter a finite, nonzero spacing for the row.".into());
+        }
+        if spacing.abs() < solid_engine::SMALLEST_LENGTH {
+            return Err(format!(
+                "Enter a spacing of at least {:.6} mm for the row: a smaller one puts the copies on the original.",
+                solid_engine::SMALLEST_LENGTH,
+            ));
         }
         let unit = match direction {
             SketchRowDirection::X => [1., 0.],

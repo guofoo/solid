@@ -51,12 +51,12 @@ fn start(root: &Path) -> (Cx, App) {
     (cx, app)
 }
 fn until(cx: &mut Cx, app: &mut App, done: impl Fn(&App) -> bool) {
-    let end = Instant::now() + Duration::from_secs(15);
+    let end = Instant::now() + crate::worker_failures::GATE_WAIT;
     while !done(app) {
         app.file_notifications(cx);
         assert!(
             Instant::now() < end,
-            "{}",
+            "the working files did not reach the awaited state; status: {}",
             app.ui.label(cx, ids!(status)).text()
         );
         std::thread::sleep(Duration::from_millis(2));
@@ -293,9 +293,9 @@ fn a_recent_list_that_cannot_be_written_is_reported_once_until_it_works_again() 
     fs::create_dir(data.join("recent.lock")).unwrap();
     let (mut cx, mut app) = start(&data);
     app.files.as_ref().unwrap().queue(Work::Remember(data.join("part.solid")));
-    let end = Instant::now() + Duration::from_secs(15);
+    let end = Instant::now() + crate::worker_failures::GATE_WAIT;
     while !app.ui.label(&cx, ids!(status)).text().contains("Could not add part.solid to Recent") {
-        assert!(Instant::now() < end, "{}", app.ui.label(&cx, ids!(status)).text());
+        assert!(Instant::now() < end, "no Recent failure in the status: {}", app.ui.label(&cx, ids!(status)).text());
         app.file_notifications(&mut cx);
         std::thread::sleep(Duration::from_millis(2));
     }
@@ -587,8 +587,9 @@ fn shutdown_waits_for_the_last_recovery_copy_behind_a_slow_queue() {
     holder.join().unwrap();
 }
 
-/// Another live copy of Solid that keeps `recent.lock` for twenty seconds. In the child
-/// process (started by `test`) this holds the lock and never returns.
+/// Another live copy of Solid that keeps `recent.lock` until `release` tells it to let go (or
+/// the test ends and closes its stdin). In the child process (started by `test`) this holds
+/// the lock and never returns.
 fn recent_held_elsewhere(test: &str, root: &Path) -> std::process::Child {
     const HOLDER: &str = "SOLID_TEST_RECENT_HOLDER";
     if let Some(root) = std::env::var_os(HOLDER) {
@@ -596,14 +597,13 @@ fn recent_held_elsewhere(test: &str, root: &Path) -> std::process::Child {
         let lock = fs::File::create(root.join("recent.lock")).unwrap();
         lock.lock().unwrap();
         fs::write(root.join("holder-ready"), []).unwrap();
-        std::thread::spawn(|| { let _ = std::io::Read::read(&mut std::io::stdin(), &mut [0]); std::process::exit(0) });
-        std::thread::sleep(Duration::from_secs(20));
+        let _ = std::io::Read::read(&mut std::io::stdin(), &mut [0]);
         std::process::exit(0);
     }
     let mut child = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", test]).env(HOLDER, root)
         .stdin(std::process::Stdio::piped()).spawn().unwrap();
-    let end = Instant::now() + Duration::from_secs(30);
+    let end = Instant::now() + crate::worker_failures::GATE_WAIT;
     while !root.join("holder-ready").exists() {
         assert!(child.try_wait().unwrap().is_none() && Instant::now() < end, "the holder did not start");
         std::thread::sleep(Duration::from_millis(10));
@@ -616,7 +616,7 @@ fn recent_held_elsewhere(test: &str, root: &Path) -> std::process::Child {
 fn release(mut holder: std::process::Child, root: &Path, remembered: &Path) {
     std::io::Write::write_all(holder.stdin.as_mut().unwrap(), b"x").unwrap();
     assert!(holder.wait().unwrap().success());
-    let end = Instant::now() + Duration::from_secs(15);
+    let end = Instant::now() + crate::worker_failures::GATE_WAIT;
     while !recent::update(root, recent::Change::List).unwrap().iter().any(|e| e.path == remembered) {
         assert!(Instant::now() < end, "the held Recent update was not applied");
         std::thread::sleep(Duration::from_millis(5));
@@ -626,20 +626,22 @@ fn release(mut holder: std::process::Child, root: &Path, remembered: &Path) {
 #[test]
 fn a_held_recent_list_does_not_delay_a_recovery_copy() {
     let root = Temp::new();
-    let holder = recent_held_elsewhere("working_files::tests::a_held_recent_list_does_not_delay_a_recovery_copy", &root);
+    let mut holder = recent_held_elsewhere("working_files::tests::a_held_recent_list_does_not_delay_a_recovery_copy", &root);
     let (mut cx, mut app) = start(&root);
     let opened = root.join("opened.solid");
     app.files.as_ref().unwrap().queue(Work::Remember(opened.clone()));
     app.s.doc.add(ShapeKind::Box);
     app.files.as_mut().unwrap().snapshot(&app.s);
-    // The copy's usual time is a few milliseconds; the holder keeps the list for twenty seconds.
-    let end = Instant::now() + Duration::from_secs(10);
+    // The holder keeps the list until it is told to let go, below: the copy is written
+    // while it still holds it.
+    let end = Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.files.as_ref().unwrap().busy.is_some() {
         app.file_notifications(&mut cx);
-        assert!(Instant::now() < end, "the recovery copy waited for the Recent list");
+        assert!(Instant::now() < end, "the recovery copy was not written while the Recent list was held");
         std::thread::sleep(Duration::from_millis(2));
     }
     assert_eq!(copies(&root).len(), 1);
+    assert!(holder.try_wait().unwrap().is_none(), "the Recent list's holder let go before the copy was written");
     release(holder, &root, &opened);
     orphan(&mut app);
 }
