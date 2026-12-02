@@ -16,6 +16,9 @@ impl App {
         self.s.confirm_discard = None;
         if self.close_prompt == Some(ClosePrompt::Closing) { return true; }
         if let Some(file) = &self.s.file {
+            // A close during a Save waits for the write and says so; asking again
+            // ends at once and keeps the recovery copy (N-078).
+            if file.operation == super::FileOperation::Save { return self.allow_close(cx, Discard::Close); }
             self.status(cx, file.operation.message());
             return false;
         }

@@ -53,16 +53,10 @@ fn writer_lock(root: &Path) -> io::Result<crate::disk::FileLock> {
         .read(true)
         .write(true)
         .open(lock_path)?;
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(1);
-    loop {
-        match gate.try_lock() {
-            Ok(()) => break,
-            Err(fs::TryLockError::WouldBlock) if std::time::Instant::now() < deadline => {
-                std::thread::sleep(std::time::Duration::from_millis(10))
-            }
-            Err(e) => return Err(e.into()),
-        }
-    }
+    // Wait for our turn for as long as the holder lives: the OS releases the lock
+    // when its process ends, and no update to the list is worth dropping (N-078).
+    // Only the working-files worker writes the list, never the UI thread.
+    gate.lock()?;
     Ok(crate::disk::FileLock(gate))
 }
 
@@ -245,6 +239,21 @@ mod tests {
         let list = update(&root, Change::List).unwrap();
         assert_eq!(list.len(), 2);
         assert!(list.iter().any(|e| e.path == a) && list.iter().any(|e| e.path == b));
+    }
+
+    #[test]
+    fn an_update_waits_while_another_writer_holds_the_list_and_is_applied() {
+        let root = Temp::new();
+        let path = root.join("opened while busy.solid");
+        let other_writer = writer_lock(&root).unwrap();
+        std::thread::scope(|scope| {
+            let waiting = scope.spawn(|| update(&root, Change::Remember(&path)));
+            // Longer than any deadline a busy machine could excuse.
+            std::thread::sleep(std::time::Duration::from_millis(1500));
+            drop(other_writer);
+            waiting.join().unwrap().expect("the update gave up while the list was busy");
+        });
+        assert_eq!(update(&root, Change::List).unwrap()[0].path, path);
     }
 
     #[test]
