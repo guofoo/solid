@@ -1,5 +1,7 @@
 //! Binary STL export of placed display meshes.
 
+mod contact;
+
 use crate::display::{cross, dot, sub, unit};
 use crate::{Mesh, P3};
 use std::collections::HashMap;
@@ -207,7 +209,9 @@ fn round_export(
             contacts.insert((b, a), reverse);
         }
     }
-    if !contacts.is_empty() && !contacts_match_source(contacts, surfaces, &rounded) {
+    if (!contacts.is_empty() && !contacts_match_source(contacts, surfaces, &rounded))
+        || contact::new_intersection(surfaces, &rounded)
+    {
         return Err((None, "A feature is too fine for STL to keep separate surfaces apart. Increase the gap and export again."));
     }
     Ok((rounded, count))
