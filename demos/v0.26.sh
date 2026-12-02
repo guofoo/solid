@@ -139,7 +139,7 @@ def volume(w,expected,label):
 
 def save(w,path):
     w.press('Save')
-    wait(lambda:json.loads(path.read_text()),lambda d:d['version']==23,'saved version 23')
+    wait(lambda:json.loads(path.read_text()),lambda d:d['version']==24,'saved version 24')
 
 def drill(i,name,source,at,diameter,depth=None):
     return item(i,name,hole=dict(source=source,at=dict(point=at,normal=[0,1,0]),diameter=diameter,depth=depth),suppressed=False)

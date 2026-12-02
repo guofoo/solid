@@ -227,8 +227,17 @@ verify_exports(file,edited_base+4*pi*16*30)
 saved=json.loads((out/'original.solid').read_text())
 for name,radius in [('Sketch 1',4),('Sketch 2',1.5)]:
     by_id=next(i['sketch'] for i in saved['items'] if i['name']==name)
-    assert sorted(tuple(p['at']) for p in by_id['points'])==sorted(spots)
-    assert len(by_id['curves'])==4 and all(c['radius']==radius for c in by_id['curves'])
+    drawn=[c for c in by_id['curves'] if not c.get('construction')]
+    points={p['id']:p['at'] for p in by_id['points']}
+    assert len(drawn)==4 and all(c['radius']==radius for c in drawn)
+    centres=sorted((tuple(points[c['center']]) for c in drawn),key=lambda p:(round(p[0]),p[1]))
+    assert all(math.dist(p,q)<1e-11 for p,q in zip(centres,sorted(spots))),centres
+    if name=='Sketch 2':
+        # Each bore now snaps to its boss rim and keeps the same centre.
+        rims={c['id']:c for c in by_id['curves'] if c.get('construction')}
+        assert len(rims)==4 and all(c['radius']==4 for c in rims.values())
+        assert set(rims)=={r[0] for r in by_id['part_curves']}
+        assert sorted(tuple(points[c['center']]) for c in drawn)==sorted(tuple(points[c['center']]) for c in rims.values())
 
 changed=json.loads(file.read_text())
 by_name={i['name']:i for i in saved['items']}

@@ -160,7 +160,7 @@ const PALETTE: [[u8; 3]; 8] = [
 /// The space left between a new item and what is already there, and how far a copy is moved (mm).
 const GAP: f64 = 20.0;
 /// The most undo steps kept.
-const HISTORY: usize = 200;
+pub const HISTORY: usize = 200;
 
 /// Revisions are handed out across all documents, so a new or opened document never shows a
 /// revision that an earlier one had.
@@ -248,6 +248,8 @@ pub struct Document {
     pub(crate) next_outline_id: OutlineId,
     pub(crate) sketch_ids: HashMap<ItemId, SketchIds>,
     revision: u64,
+    // First revision before a consecutive run of edits to the same item.
+    local_edits: Option<(ItemId, u64)>,
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
     pub(crate) open_notes: Vec<String>,
@@ -283,7 +285,7 @@ impl Document {
         Document {
             insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
             selection: Vec::new(), awaiting_selection: false,
-            open_notes: Vec::new(), revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
+            open_notes: Vec::new(), revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
     }
 
@@ -424,6 +426,18 @@ impl Document {
             }
             Some(text)
         }).collect::<Option<Vec<_>>>();
+        if pick.corner_first().is_some() {
+            if let Some(mut words)=words {
+                for face in pick.ends.iter().flatten() {
+                    let mut alone=solid_engine::PickName::new(vec![face.clone()],format!("the {}",face.role));
+                    alone.removed_owners.clone_from(&pick.removed_owners);
+                    self.describe_pick(&mut alone);
+                    words.push(alone.description);
+                }
+                pick.description=format!("the corner where {} meet",words.join(", "));
+            }
+            return;
+        }
         match words.as_deref() {
             Some([a]) => pick.description.clone_from(a),
             Some([a,b]) => pick.description=format!("the edge between {a} and {b}"),
@@ -735,7 +749,7 @@ impl Document {
                 if let Some(&id)=copied_ids.get(&a.target) {
                     a.target=id;
                     for name in copy.pick_names.iter_mut().flatten() {
-                        for f in &mut name.faces { Self::remap_surface(f,&copied_ids); }
+                        Self::remap_pick(name, &copied_ids);
                     }
                 }
             }
@@ -749,6 +763,19 @@ impl Document {
         if let Some(&new)=ids.get(&f.item) { f.item=new; }
         for parent in &mut f.parents { Self::remap_surface(parent,ids); }
         f.parents.sort();
+    }
+
+    fn remap_pick(n: &mut solid_engine::PickName, ids: &HashMap<ItemId, ItemId>) {
+        for f in &mut n.faces { Self::remap_surface(f, ids); }
+        for end in &mut n.ends {
+            for f in end.iter_mut() { Self::remap_surface(f,ids); }
+            end.sort();
+        }
+        n.ends.sort();
+        if n.faces.len()==2 && n.faces[1]<n.faces[0] {
+            n.faces.swap(0,1);
+            if n.curve_labels.len()==2 { n.curve_labels.swap(0,1); }
+        }
     }
 
     fn copy_subtree(&self, root: &Item, next_id: &mut ItemId, copies: &mut Vec<Item>, sketch_ids: &mut Vec<(ItemId, SketchIds)>, copied_ids: &mut HashMap<ItemId,ItemId>) -> ItemId {
@@ -797,16 +824,7 @@ impl Document {
                 }
             }
             for n in copy.pick_names.iter_mut().flatten() {
-                for f in &mut n.faces { Self::remap_surface(f, &assigned); }
-                for end in &mut n.ends {
-                    for f in end.iter_mut() { Self::remap_surface(f,&assigned); }
-                    end.sort();
-                }
-                n.ends.sort();
-                if n.faces.len()==2 && n.faces[1]<n.faces[0] {
-                    n.faces.swap(0,1);
-                    if n.curve_labels.len()==2 { n.curve_labels.swap(0,1); }
-                }
+                Self::remap_pick(n, &assigned);
             }
             copy.id = *next_id;
             *next_id = copy.id.saturating_add(1);
@@ -999,7 +1017,9 @@ impl Document {
         if item != self.items[index] {
             self.record();
             self.items[index] = item;
+            let since = self.local_edits.filter(|r| r.0 == id).map_or(self.revision, |r| r.1);
             self.changed();
+            self.local_edits = Some((id, since));
             return true;
         }
         false
@@ -1017,6 +1037,14 @@ impl Document {
     /// Call after changing the items.
     fn changed(&mut self) {
         self.revision = next_revision();
+        self.local_edits = None;
+    }
+
+    /// A sketch edit cannot change the support below it. Any edit elsewhere, including
+    /// Undo or a grouped tree change, invalidates this guarantee.
+    pub fn only_item_edited_since(&self, id: ItemId, revision: u64) -> bool {
+        revision == self.revision || self.local_edits.is_some_and(|(item, since)|
+            item == id && (since..=self.revision).contains(&revision))
     }
 
     /// A new undo step back to `before`. Whatever was undone can no longer be redone.

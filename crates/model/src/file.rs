@@ -37,6 +37,8 @@
 //! Version 14 anchors holes in the owner frame. Version 15 stores edge-directed patterns. Version 16 stores named sketch supports.
 //! Version 17 preserves outline identity across an opening and distinguishes loose drawing curves.
 //! Version 22 stores non-Blind stocked extrusion ends and their named target faces.
+//! Version 23 adds part references and two-edge hole placement. Version 24 adds screw
+//! hole seats, tapped designations and ribs. A simple hole can still use an older version.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -131,7 +133,7 @@ impl WriteMode {
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
 pub(crate) const VERSION: u64 = HOLES_AND_RIBS_SINCE;
-const HOLES_AND_RIBS_SINCE: u64 = 23;
+const HOLES_AND_RIBS_SINCE: u64 = 24;
 const EXTRUSION_END_SINCE: u64 = 22;
 const SKETCH_MORE_SINCE: u64 = 21;
 const MEASURE_AND_MIRROR_SINCE: u64 = 18;
@@ -163,9 +165,15 @@ impl Document {
             matches!(c, Diameter(..) | Midpoint(..) | Symmetric(..) | TranslationX(..) | TranslationY(..) | OffsetRadius(..) | ArcContact(..))
         }));
         let multiple_openings = self.items().iter().any(|i| matches!(&i.kind, Kind::Shell { open, .. } if open.len() > 1));
+        let part_references = self.items().iter().any(|item| match &item.kind {
+            Kind::Sketch(sketch) => !sketch.part_curves.is_empty(),
+            Kind::Hole { .. } => item.pick_names.len() == 3,
+            _ => false,
+        });
         let special = self.items().iter().any(|i| matches!(i.kind, Kind::Rib { .. })
             || matches!(i.kind, Kind::Hole { spec, .. } if spec.kind() != crate::HoleKind::Simple));
         let version = if special { HOLES_AND_RIBS_SINCE }
+            else if part_references { sketch::PART_REFERENCES_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind)) { EXTRUSION_END_SINCE }
             else if more { SKETCH_MORE_SINCE }
             else if multiple_openings { MULTI_SHELL_SINCE }
@@ -749,7 +757,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         false
     };
     let mut repaired = false;
-    let pick_names = names::read(entry, &kind, version, &mut repaired).unwrap_or_else(|_| {
+    let mut pick_names = names::read(entry, &kind, version, &mut repaired).unwrap_or_else(|_| {
         repaired = true;
         Vec::new()
     });
@@ -762,13 +770,27 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         return Err("needs the name of the Up to Face target".into());
     }
     if let Kind::Sketch(sk)=&mut kind {
-        if sk.attachment.is_some() && pick_names.is_empty() {
+        if !sk.part_curves.is_empty() && (sk.attachment.is_none() || !matches!(pick_names.first(),Some(Some(_)))) {
+            sk.part_curves.clear();
+            sk.attachment = None;
+            pick_names.clear();
+            open_notes.push(format!("{name} uses its saved curves because its support face could not be read"));
+            repaired = false;
+        } else if sk.attachment.is_some() && pick_names.is_empty() {
             sk.attachment=None;
             open_notes.push(format!("{name} uses its saved plane because its face name could not be read"));
             repaired=false;
         }
     }
-    if matches!(kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })
+    if matches!(kind,Kind::Hole { .. }) && pick_names.len() == 3 && pick_names.iter().any(Option::is_none) {
+        pick_names.truncate(1);
+        if pick_names.iter().all(Option::is_none) { pick_names.clear(); }
+        open_notes.push(format!("{name} uses its saved centre because its two edge distances could not be read"));
+        repaired = false;
+    }
+    if matches!(kind, Kind::Sketch(ref s) if !s.part_curves.is_empty()) && repaired {
+        open_notes.push(format!("{name} has a missing support edge. Replace or release its reference"));
+    } else if matches!(kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })
         && pick_names.first().and_then(Option::as_ref).is_none() {
         open_notes.push(format!("{name} is missing its picked edge"));
     } else if repaired {

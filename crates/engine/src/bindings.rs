@@ -1,5 +1,6 @@
 //! Resolve on the unmodified input, including when the finishing operation itself needs the
 //! mesh evaluator. A preview may reuse a resolution only for exactly the same input recipe.
+mod sketch;
 use crate::display::{dot, sub};
 use crate::{BuildError, FacePick, Mesh, NodeTag, PickName, Solid};
 use std::sync::Arc;
@@ -29,8 +30,12 @@ pub(crate) struct Bindings {
     sources: std::collections::HashMap<usize,(Arc<Solid>, Arc<Solid>)>,
     pub sketch_frame: Option<crate::SketchFrame>,
     pub placed_sketch: bool,
+    pub sketch_face_fill: Arc<Vec<crate::ProjectedFaceTriangle>>,
+    pub sketch_error: Option<BuildError>,
+    pub sketch_edges: Arc<Vec<crate::ProjectedEdge>>,
+    pub sketch_geometry: Option<Arc<crate::SketchGeometry>>,
     pub captured: Vec<Option<PickName>>,
-    pub repaired_hole_entry: Option<FacePick>,
+    pub repaired_hole_entry: Option<(FacePick, bool)>,
     pub hole_command_input: Option<Arc<Mesh>>,
 }
 
@@ -81,6 +86,15 @@ fn distance_squared(a: crate::P3, b: crate::P3) -> f64 {
 }
 
 impl Mesh {
+    /// Last successfully resolved entry in the finishing feature's own frame.
+    pub fn resolved_hole_entries(&self) -> impl Iterator<Item = (u64, FacePick, FacePick)> + '_ {
+        self.resolved.iter().filter_map(|hint| {
+            let [Some(name), ..] = hint.names.as_slice() else { return None };
+            if name.anchor().is_none() && name.offset().is_none() { return None; }
+            Some((hint.item, *hint.clicks.first()?, *hint.resolved.first()?))
+        })
+    }
+
     /// A Hole command validates its input at identity before wrapping the old root.
     /// Reuse that named surface for the fields only while its source recipe matches.
     pub fn captured_hole_input(&self, input: impl FnOnce() -> Option<Solid>) -> Option<&Arc<Mesh>> {
@@ -280,21 +294,19 @@ impl Mesh {
         Some((entry,self.name_at_entry(face,name,entry.point)?))
     }
 
-    pub(crate) fn replacement_entry(&self, i:usize, previous:Option<(crate::P3, Option<&PickName>)>, click:FacePick) -> FacePick {
-        let Some((stored, name)) = previous else { return click };
+    pub(crate) fn replacement_entry(&self, i:usize, previous:Option<(crate::P3, Option<&PickName>)>, click:FacePick) -> (FacePick, bool) {
+        let Some((stored, name)) = previous else { return (click, false) };
         let point = name.and_then(|n| {
                 let local = n.anchor()?;
                 let (axes,origin) = self.item_frames.get(&n.faces.first()?.item)?;
                 Some(std::array::from_fn(|j| origin[j]+dot(axes[j],local)))
             }).unwrap_or(stored);
         let normal = self.face_info[i].normal.unwrap_or(click.normal);
-        let same_face = name.zip(self.face_names.get(i).and_then(Option::as_ref))
-            .is_some_and(|(old,new)| old.faces == new.faces);
-        let height = dot(sub(self.face_info[i].middle,point),normal);
-        let candidate = if same_face { std::array::from_fn(|j| point[j]+height*normal[j]) } else { point };
+        let height = dot(sub(self.face_info[i].middle, point), normal);
+        let candidate = std::array::from_fn(|j| point[j] + height * normal[j]);
         if self.point_on_face(i,candidate).is_some_and(|p| distance_squared(p,candidate) <= 1e-10) {
-            FacePick { point:candidate, normal }
-        } else { click }
+            (FacePick { point:candidate, normal }, true)
+        } else { (click, false) }
     }
 
     pub fn named_face_pick(
@@ -346,7 +358,7 @@ impl Bindings {
     fn resolve_face(
         &mut self, on: &crate::OnFace, hints: &[Hint],
         build: &mut impl FnMut(&Solid, ResolveInput) -> Result<Option<Arc<Mesh>>, BuildError>,
-    ) -> Result<(crate::SketchFrame, Arc<Solid>), BuildError> {
+    ) -> Result<sketch::ResolvedFace, BuildError> {
         let key = Arc::as_ptr(&on.source.recipe) as usize;
         let source = if let Some((_, prepared)) = self.sources.get(&key) {
             prepared.clone()
@@ -364,6 +376,7 @@ impl Bindings {
                 && h.plane
                     .is_some_and(|(grid, frame)| grid == on.grid && frame.plane == on.plane)
         });
+        let mut input_mesh = None;
         let frame = if let Some((_, frame)) = prior.and_then(|h| h.plane) {
             frame
         } else {
@@ -377,6 +390,7 @@ impl Bindings {
                     BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
                 })?)
             };
+            input_mesh = Some(mesh.clone());
             mesh.sketch_plane_with_normal(&on.name, &on.grid, on.plane, normal)
                 .map_err(|e| BuildError::new(format!("{}: {}", on.sketch, e.message)))?
         };
@@ -390,14 +404,7 @@ impl Bindings {
                 plane: Some((on.grid, frame)),
             });
         }
-        let (position, rotation) =
-            crate::compose_placements(on.source_placement, (frame.position, frame.rotation));
-        let frame = crate::SketchFrame {
-            plane: on.plane,
-            position,
-            rotation,
-        };
-        Ok((frame, source))
+        Ok(sketch::ResolvedFace { local: frame, placed: frame.in_frame(on.source_placement), source, input_mesh })
     }
 
     pub fn prepare(
@@ -409,23 +416,33 @@ impl Bindings {
         match s {
             Solid::OnFace(on) => {
                 use crate::SketchPlaneUse;
-                let (mut frame, source) = self.resolve_face(on, hints, build)?;
+                let face = self.resolve_face(on, hints, build)?;
+                let mut frame = face.placed;
                 let mut usage = std::mem::take(&mut on.usage);
+                let reference_plane = matches!(usage, SketchPlaneUse::Reference { .. });
                 if let SketchPlaneUse::Reference { offset, other, local, usage: next } = usage {
-                    let other = other.map(|face| self.resolve_face(&face, hints, build).map(|(frame, _)| frame)).transpose()?;
+                    let other = other.map(|face| self.resolve_face(&face, hints, build).map(|f| f.placed)).transpose()?;
                     frame = frame.reference(offset, other)?.in_frame(local);
                     usage = *next;
                 }
                 self.placed_sketch = true;
                 match &mut usage {
-                    SketchPlaneUse::Draw => {
-                        self.sketch_frame = Some(frame);
-                        *s = source.as_ref().clone();
-                        return Ok(());
-                    }
                     SketchPlaneUse::Section { feature, .. } => self.prepare(feature, hints, build)?,
                     SketchPlaneUse::Mirror { source, .. } => self.prepare(source, hints, build)?,
                     _ => (),
+                }
+                if !reference_plane && (on.references.is_some() || matches!(usage, SketchPlaneUse::Draw)) {
+                    let mesh = match face.input_mesh {
+                        Some(mesh) => Some(mesh),
+                        None if on.references.is_some() => build(&face.source, ResolveInput::SketchPlane)?,
+                        None => build(&face.source, ResolveInput::SketchPlane).ok().flatten(),
+                    };
+                    self.project_sketch(on, face.local, mesh.as_deref(), &mut usage)?;
+                }
+                if matches!(usage, SketchPlaneUse::Draw) {
+                    self.sketch_frame = Some(frame);
+                    *s = face.source.as_ref().clone();
+                    return Ok(());
                 }
                 *s = frame.place_feature(usage)?;
             }
@@ -627,8 +644,9 @@ impl Bindings {
                         None => mesh.flat_face_at(tag.hit_point(click.point),click.normal)
                             .ok_or_else(||BuildError::new("Pick the replacement face again."))? as usize,
                     };
-                    click = mesh.replacement_entry(id,tag.prior_hole(),click);
-                    self.repaired_hole_entry = Some(click);
+                    let repair = mesh.replacement_entry(id, tag.prior_hole(), click);
+                    click = repair.0;
+                    self.repaired_hole_entry = Some(repair);
                     resolved[i] = click;
                 }
                 if let Some(n) = &mut name {
@@ -643,12 +661,15 @@ impl Bindings {
                     }
                     if edge {
                         resolved[i].point = mesh.edge_info[id].middle;
+                    } else if let (false, [_, Some(a), Some(b)]) = (opening, tag.picks.as_slice()) {
+                        resolved[i]=mesh.hole_between_edges(id,[a,b]).map_err(|err|BuildError::new(format!("{}: {}",tag.label,err.message)))?;
                     } else {
                         resolved[i] = mesh.named_face_pick(n, click, opening)?;
                     }
                 }
                 names.push(name);
             }
+            if !edge && !opening && tag.picks.len()==3 {names.extend_from_slice(&tag.picks[1..]);}
             if tag.capture {
                 self.captured.clone_from(&names);
                 if !edge && !opening && names.iter().any(Option::is_some) {
@@ -685,5 +706,46 @@ impl Bindings {
         }
         self.hints.push(hint);
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod replacement_tests {
+    use super::*;
+    use crate::{Engine, MeshEngine};
+
+    #[test]
+    fn a_legacy_face_offset_remembers_the_built_axis_when_its_old_face_is_removed() {
+        let mut engine = MeshEngine::new();
+        let stock = Solid::Box { size: [60., 10., 40.] }.tagged(NodeTag::new(1, "Plate"));
+        let mesh = engine.build(&stock).unwrap();
+        let at = FacePick { point: [-11., 5., 8.], normal: [0., 1., 0.] };
+        let face = mesh.face_at(at.point, at.normal).unwrap() as usize;
+        let mut centre = mesh.face_name(face).unwrap().clone();
+        centre.set_offset([0.; 2]);
+        let mut tag = NodeTag::new(2, "Bore");
+        tag.picks = vec![Some(centre)];
+        let hole = Solid::Hole { solid: Box::new(stock), shape: Default::default(), at, diameter: 4., depth: None }.tagged(tag);
+        let built = engine.build(&hole).unwrap();
+        let (_, stored, axis) = built.resolved_hole_entries().next().expect("remember a version 13 hole");
+        assert_eq!(stored, at);
+        assert_eq!(axis.point, [0., 5., 0.]);
+        let picked = FacePick {point: [18., 5., 7.], ..at};
+        assert_eq!(mesh.replacement_entry(face, Some((axis.point, None)), picked), (axis, true));
+    }
+
+    #[test]
+    fn a_removed_hub_projects_its_axis_onto_the_disc_and_an_outside_entry_uses_the_click() {
+        let mut engine = MeshEngine::new();
+        let disc = Solid::Cylinder { radius: 40., top_radius: 40., height: 10. };
+        let mesh = engine.build(&disc.tagged(NodeTag::new(1, "Disc"))).unwrap();
+        let face = mesh.face_info.iter().position(|f| f.normal == Some([0.,1.,0.])).unwrap();
+        let top = mesh.face_info[face].middle[1];
+        let click = FacePick { point:[12.,top,1.], normal:[0.,1.,0.] };
+        for (x, wanted) in [(0., [0.,top,0.]), (50.,click.point)] {
+            let entry = mesh.replacement_entry(face,Some(([x,top+20.,0.],None)),click);
+            assert_eq!(entry.0.point, wanted);
+            assert_eq!(entry.1, x == 0.);
+        }
     }
 }

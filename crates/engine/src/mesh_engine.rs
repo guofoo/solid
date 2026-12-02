@@ -30,7 +30,7 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
 
 #[derive(Default)]
 struct BuildPicks {
-    repaired_hole: Option<crate::FacePick>,
+    repaired_hole: Option<(crate::FacePick, bool)>,
     shells: Vec<PickKey>,
     combination: Option<(csg::NodeId, Vec<csg::NodeId>)>,
     hole_row: Option<crate::BuiltHoleRow>,
@@ -203,6 +203,10 @@ impl MeshEngine {
         }
         if let Some(entry) = bindings.repaired_hole_entry { mesh.repaired_hole_entry = Some(entry); }
         mesh.sketch_frame = bindings.sketch_frame;
+        mesh.sketch_edges = bindings.sketch_edges;
+        mesh.sketch_face_fill = bindings.sketch_face_fill;
+        mesh.sketch_error = bindings.sketch_error;
+        mesh.sketch_geometry = bindings.sketch_geometry;
         mesh.captured = bindings.captured;
         mesh.hole_command_input = bindings.hole_command_input;
         mesh.resolved = bindings.hints;
@@ -452,7 +456,7 @@ fn lower(
                         if let (Some(prior), Solid::Hole { shape, diameter, depth, at, .. }) = (tag.prior_hole(), solid.as_ref()) {
                             let at = input.replacement_entry(face as usize, Some(prior), *at);
                             picks.repaired_hole = Some(at);
-                            let hole = Solid::Hole { solid: source.clone(), shape: *shape, diameter: *diameter, depth: *depth, at };
+                            let hole = Solid::Hole { solid: source.clone(), shape: *shape, diameter: *diameter, depth: *depth, at: at.0 };
                             return lower(graph, &hole, engine, stop, picks);
                         }
                     }

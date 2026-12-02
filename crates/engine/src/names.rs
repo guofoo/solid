@@ -19,8 +19,16 @@ pub struct PickName {
     pub ends: Vec<Vec<SurfaceName>>,
     pub curve_labels: Vec<Option<String>>,
     // Bitwise storage gives finite millimetre coordinates an exact cache key.
-    offset: Option<[u64; 2]>,
-    anchor: Option<[u64; 3]>,
+    location: PickLocation,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+enum PickLocation {
+    None,
+    Offset([u64; 2]),
+    Anchor([u64; 3]),
+    EdgeDistance(u64),
+    Corner { first: bool },
 }
 
 impl SurfaceName {
@@ -44,21 +52,48 @@ impl PickName {
             removed_owners: Default::default(),
             ends: vec![],
             curve_labels: vec![],
-            offset: None,
-            anchor: None,
+            location: PickLocation::None,
         }
     }
-    pub fn anchor(&self) -> Option<crate::P3> { self.anchor.map(|a| a.map(f64::from_bits)) }
+    /// Which authored endpoint carries a corner relation. Its other incident surfaces are in ends[0].
+    pub fn corner_first(&self) -> Option<bool> {
+        match self.location {
+            PickLocation::Corner { first } => Some(first),
+            _ => None,
+        }
+    }
+    pub fn set_corner(&mut self, first: bool, surfaces: Vec<SurfaceName>) {
+        self.location = PickLocation::Corner { first };
+        self.ends = vec![surfaces];
+    }
+    pub fn anchor(&self) -> Option<crate::P3> {
+        match self.location {
+            PickLocation::Anchor(a) => Some(a.map(f64::from_bits)),
+            _ => None,
+        }
+    }
     pub fn set_anchor(&mut self, point: crate::P3) {
-        self.anchor = Some(point.map(f64::to_bits));
-        self.offset = None;
+        self.location = PickLocation::Anchor(point.map(f64::to_bits));
     }
     pub fn offset(&self) -> Option<[f64; 2]> {
-        self.offset.map(|p| p.map(f64::from_bits))
+        match self.location {
+            PickLocation::Offset(p) => Some(p.map(f64::from_bits)),
+            _ => None,
+        }
     }
     pub fn set_offset(&mut self, p: [f64; 2]) {
-        self.offset = Some(p.map(f64::to_bits));
+        self.location = PickLocation::Offset(p.map(f64::to_bits));
     }
+    pub fn edge_distance(&self) -> Option<f64> {
+        match self.location {
+            PickLocation::EdgeDistance(d) => Some(f64::from_bits(d)),
+            _ => None,
+        }
+    }
+    pub fn set_edge_distance(&mut self, d: f64) {
+        self.location = PickLocation::EdgeDistance(d.to_bits());
+    }
+
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]

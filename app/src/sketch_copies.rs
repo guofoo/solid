@@ -24,6 +24,7 @@ impl CopyTool {
 
 impl State {
     pub fn copy_sketch_picks(&mut self, tool: CopyTool, size: &str) -> String {
+        let pose = self.editor.as_ref().and_then(|e| self.display_pose(e.id));
         let Some(e) = self.editor.as_mut() else {
             return tool.hint().into();
         };
@@ -42,18 +43,18 @@ impl State {
             return tool.hint().into();
         }
         let number = |s: &str, q| read_value(s, q).map_err(|err| err.explain(s, || tool.hint().into()));
-        let result = (|| match tool {
+        let mut copy = |doc: &mut Document| match tool {
             CopyTool::Offset if points.is_empty() => {
-                self.doc.sketch_offset(e.id, &curves, number(size, Quantity::Length)?)
+                doc.sketch_offset(e.id, &curves, number(size, Quantity::Length)?)
             }
             CopyTool::Mirror if points.is_empty() => {
-                let sk = features::sketch(&self.doc, e.id).unwrap();
+                let sk = features::sketch(doc, e.id).unwrap();
                 let axes: Vec<_> = curves.iter().copied().filter(|&id| sk.is_construction(id)).collect();
                 let [axis] = axes[..] else {
                     return Err(tool.hint().into());
                 };
                 curves.retain(|&id| id != axis);
-                self.doc.sketch_mirror(e.id, &curves, axis)
+                doc.sketch_mirror(e.id, &curves, axis)
             }
             CopyTool::Row if points.is_empty() => {
                 let fields: Vec<_> = size.split(',').map(str::trim).collect();
@@ -66,7 +67,7 @@ impl State {
                     "line" if curves.len() > 1 => SketchRowDirection::Line(curves.pop().unwrap()),
                     _ => return Err(tool.hint().into()),
                 };
-                self.doc.sketch_row(
+                doc.sketch_row(
                     e.id,
                     &curves,
                     number(count, Quantity::Count)? as usize,
@@ -75,11 +76,15 @@ impl State {
                 )
             }
             CopyTool::Ring if points.len() == 1 => {
-                self.doc
+                doc
                     .sketch_ring(e.id, &curves, number(size, Quantity::Count)? as usize, points[0])
             }
             _ => Err(tool.hint().into()),
-        })();
+        };
+        let result = match pose {
+            Some(g) => self.doc.edit_on_part(e.id, Some(&g), copy),
+            None => copy(&mut self.doc),
+        };
         match result {
             Ok(new) => {
                 e.pending_copy = None;

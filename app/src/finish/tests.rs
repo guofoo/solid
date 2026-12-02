@@ -905,7 +905,7 @@ fn choosing_a_split_cap_repairs_the_same_blind_hole_and_reopens_on_that_half() {
     pick_face(&mut s,h,face as usize,p);
     let before=s.doc.items().to_vec();
     let work=s.repick_job().unwrap();
-    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1. Placed the hole centre at your click."));
     assert_eq!(s.doc.items().len(),before.len());
     let restored=Document::from_json(&s.doc.to_json()).unwrap();
     assert!(restored.open_notes().is_empty());
@@ -942,7 +942,7 @@ fn choosing_the_piece_that_contains_a_hole_keeps_its_place_after_reopening() {
     pick_face(&mut s,h,face as usize,p);
     let before=s.doc.items().to_vec();
     let work=s.repick_job().unwrap();
-    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1. Kept the hole centre on the new face."));
     assert_eq!(s.doc.items().len(),before.len());
     let restored=Document::from_json(&s.doc.to_json()).unwrap();
     assert!(restored.open_notes().is_empty());
@@ -972,7 +972,7 @@ fn a_nested_suppressed_finish_can_expose_its_own_input_even_when_the_parent_hide
     pick_face(&mut app.s,hole,top(&input),[-4.,10.,2.]);
     app.s.retain_visible_selection();
     let work=app.s.repick_job().unwrap();
-    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1. Kept the hole centre on the new face."));
     assert_eq!(app.s.doc.parent_of(hole),Some(mirror));
     assert!(MeshEngine::new().build(&app.s.doc.tagged_solid_of(mirror).unwrap()).unwrap().exact);
 }
@@ -1297,7 +1297,7 @@ fn selecting_a_failed_buried_hole_exposes_its_input_and_keeps_the_repair_on_that
     assert_eq!(app.s.selection,[h]);
     assert!(app.ui.widget(&cx,ids!(use_pick)).visible());
     let work=app.s.repick_job().unwrap();
-    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1. Placed the hole centre at your click."));
     assert!(engine.build(&app.s.doc.tagged_solid_of(parent).unwrap()).unwrap().exact);
 }
 
@@ -1382,7 +1382,9 @@ fn use_pick_after_hole_coordinates_arrive_reports_the_chosen_face_in_one_undo() 
     let job = app.s.repick_job().unwrap();
     app.apply_feature_reply(&mut cx, evaluate(job), State::modifier_reply);
     let notice = app.ui.label(&cx, ids!(status)).text();
-    assert_eq!(notice, "Updated Hole 1. It moved from the top of Box 1 to the front of Box 1.");
+    assert_eq!(notice, "Updated Hole 1. It moved from the top of Box 1 to the front of Box 1. Kept the hole centre on the new face.");
+    app.build_status(&mut cx, "Chamfer 1 failed. 2 features wait for it".into());
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("{notice} Chamfer 1 failed. 2 features wait for it"));
     assert!(app.s.doc.undo());
     assert_eq!(app.s.doc.items(), before);
 }
@@ -1471,7 +1473,7 @@ fn choosing_another_named_piece_of_the_same_top_reports_the_piece_and_can_be_und
     pick_face(&mut s, hole, face(right), right.point);
     let job = s.repick_job().unwrap();
     assert_eq!(s.finish_modifier(evaluate(job)).unwrap(),
-        "Updated Hole 1. It now uses the selected piece of the top of Box 1.");
+        "Updated Hole 1. It now uses the selected piece of the top of Box 1. Placed the hole centre at your click.");
     assert!(matches!(s.doc.item(hole).unwrap().kind, Kind::Hole { at, .. } if at == right));
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(), before);
@@ -1603,6 +1605,45 @@ fn reading_a_moved_sketch_plane_and_flushing_fields_never_commits_the_workers_pl
 }
 
 #[test]
+fn typing_both_hole_coordinates_can_cross_a_void_in_either_order_with_one_undo() {
+    for first in [0, 1] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let mut s = State::default();
+        let outer = s.doc.add(ShapeKind::Cylinder);
+        let bore = s.doc.add(ShapeKind::Cylinder);
+        for (id, radius, height) in [(outer, 10., 10.), (bore, 3., 20.)] {
+            s.doc.set_shape(id, Shape::Cylinder { radius, height });
+            s.doc.set_position(id, [0.;3]);
+        }
+        let ring = s.doc.combine(CombineMode::Cut, &[outer, bore]).unwrap();
+        let input = rebuild(&mut s, ring);
+        let at = FacePick {point: [-8.,5.,0.], normal:[0.,1.,0.]};
+        let hole = s.doc.hole(ring, 1., None, at).unwrap();
+        s.selection = vec![hole];
+        s.accept_measure(ring,Ok(input));
+        app.s = s;
+        app.refresh_panels(&mut cx);
+        drain_hole_worker(&cx,&app);
+        app.take_built(&mut cx);
+        let before = app.s.doc.items().to_vec();
+        let fields = [ids!(param2),ids!(param3)];
+        let values = ["0","8"];
+        for axis in [first,1-first] {
+            app.ui.text_input(&cx,fields[axis]).set_text(&mut cx,values[axis]);
+            app.commit_fields(&mut cx,None);
+            if axis == first {
+                assert_eq!(app.s.doc.items(), before);
+                assert_eq!(app.ui.text_input(&cx,fields[axis]).text(),values[axis]);
+                assert!(app.ui.label(&cx,ids!(status)).text().contains("other coordinate"));
+            }
+        }
+        assert!(matches!(app.s.doc.item(hole).unwrap().kind, Kind::Hole{at,..} if at.point == [0.,5.,-8.]));
+        assert!(app.s.doc.undo());
+        assert_eq!(app.s.doc.items(),before);
+    }
+}
+
+#[test]
 fn opening_a_face_boss_keeps_the_complete_preview_while_a_cold_open_recovers_the_stock() {
     let (mut s, stock, _) = box_scene();
     let mut engine = MeshEngine::new();
@@ -1631,6 +1672,39 @@ fn opening_a_face_boss_keeps_the_complete_preview_while_a_cold_open_recovers_the
     let recovered = crate::combine::surviving_body(&reopened, boss, &mut engine, &|| false).unwrap();
     assert_eq!(recovered.volume, mesh.volume);
     assert!((good.volume - recovered.volume - 576.).abs() < 1e-6);
+}
+
+#[test]
+fn use_pick_keeps_the_last_edge_driven_hole_centre_after_the_wall_grows() {
+    let mut state = State::default();
+    let stock = state.doc.add(ShapeKind::Box);
+    state.doc.set_shape(stock, Shape::Box { width: 60., height: 10., depth: 40. });
+    state.doc.set_position(stock, [0.; 3]);
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&state.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let original = FacePick { point: [10., 5., -5.], normal: [0., 1., 0.] };
+    let face = top(&mesh);
+    let grid = solid_engine::HolePlacement::new(&mesh, placement_matrix([0.; 3], [0.; 3]),
+        original, mesh.face_name(face)).unwrap();
+    let edges = [[30., 5., 0.], [0., 5., -20.]].map(|at|
+        grid.edge_at(mesh.edge_at(at).unwrap() as usize, at).unwrap());
+    let (entry, names) = grid.from_edges(&edges).unwrap();
+    let hole = state.doc.hole(stock, 4., None, entry).unwrap();
+    state.doc.set_pick_names(hole, names);
+    state.doc.set_shape(stock, Shape::Box { width: 100., height: 10., depth: 60. });
+    let mesh = engine.build(&state.doc.tagged_solid_of(hole).unwrap()).unwrap();
+    state.accept_body(hole, Ok(mesh));
+    let expected = [30., 5., -15.];
+    assert_eq!(state.last_hole_entry(hole, entry).point, expected);
+    state.doc.set_suppressed(hole, true);
+    let stock = engine.build(&state.doc.tagged_solid_of(hole).unwrap()).unwrap();
+    let top = top(&stock);
+    state.accept_body(hole, Ok(stock));
+    pick_face(&mut state, hole, top, [1., 5., 1.]);
+    let work = state.repick_job().unwrap();
+    assert!(state.finish_modifier(evaluate(work)).unwrap().contains("Kept the hole centre"));
+    let Kind::Hole { at, .. } = state.doc.item(hole).unwrap().kind else { unreachable!() };
+    assert_eq!(at.point, expected, "Use Pick must keep the last axis the two edges placed");
 }
 
 #[test]
