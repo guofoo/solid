@@ -400,3 +400,75 @@ fn a_native_edit_keeps_the_embedded_step_source_verbatim() {
     assert!(original.contains("authored spacing"));
     assert_eq!(source.step(), original);
 }
+
+fn mapped_gauges(count: usize) -> String {
+    use std::fmt::Write;
+    let base = include_str!("../../engine/tests/step_fixtures/inch-tetrahedron.stp")
+        .replace("(#321,#301,#302)", "(#300,#301,#302)");
+    let mut rows = String::from("#330=AXIS2_PLACEMENT_3D('',#1,$,$);\n#331=REPRESENTATION_MAP(#330,#304);\n");
+    let mut items = Vec::new();
+    for i in 0..count {
+        let p = 1000 + 3 * i;
+        writeln!(rows, "#{p}=CARTESIAN_POINT('',({}.,0.,0.));", 2*i).unwrap();
+        writeln!(rows, "#{}=CARTESIAN_TRANSFORMATION_OPERATOR_3D('','',$,$,#{p},1.,$);", p+1).unwrap();
+        writeln!(rows, "#{}=MAPPED_ITEM('',#331,#{});", p+2, p+1).unwrap();
+        items.push(format!("#{}", p+2));
+    }
+    writeln!(rows, "#332=SHAPE_REPRESENTATION('',({}),#303);",items.join(",")).unwrap();
+    base.replace("ENDSEC;\nEND-ISO", &format!("{rows}ENDSEC;\nEND-ISO"))
+}
+
+#[test]
+fn mapped_occurrences_share_their_source_and_keep_their_individual_placements() {
+    let count = 16;
+    check_mapped_gauges(count);
+}
+
+#[test]
+#[ignore = "5,000-placement process memory and timing measurement"]
+fn five_thousand_mapped_gauges() {
+    check_mapped_gauges(5000);
+}
+
+fn check_mapped_gauges(count: usize) {
+    let text = mapped_gauges(count);
+    let start = std::time::Instant::now();
+    let (doc, omitted) = Document::from_step(&text).unwrap();
+    eprintln!("{} input bytes, {} bodies in {:.3} seconds", text.len(), doc.items().len(), start.elapsed().as_secs_f64());
+    assert!(omitted.is_empty(), "{omitted:?}");
+    assert_eq!(doc.items().len(), count);
+    let mut definitions = std::collections::HashSet::new();
+    for item in doc.items() {
+        let Kind::Imported(body) = &item.kind else { panic!("lost imported body") };
+        definitions.insert(body.step().as_ptr());
+        assert!((body.known_volume().unwrap() - 1./6.).abs() < 1e-7);
+    }
+    assert_eq!(definitions.len(), 1, "one STEP definition is resident once per placement");
+    for (i, item) in doc.items().iter().enumerate() {
+        assert_eq!(item.position, [2.*i as f64,0.,0.]);
+    }
+}
+
+#[test]
+fn coincident_and_rotated_maps_share_geometry_and_keep_their_pose_after_save() {
+    let text = mapped_gauges(3)
+        .replace("(2.,0.,0.)", "(0.,0.,0.)")
+        .replace("3D('','',$,$,#1006,1.,$)", "3D('','',#24,$,#1006,1.,#28)");
+    let (doc, notes) = Document::from_step(&text).unwrap();
+    assert!(notes.is_empty());
+    let pointers: std::collections::HashSet<_> = doc.items().iter().filter_map(|item| {
+        if let Kind::Imported(body) = &item.kind { Some(body.step().as_ptr()) } else { None }
+    }).collect();
+    assert_eq!(pointers.len(), 1, "a rotated occurrence duplicated the definition");
+    let restored = Document::from_json(&doc.to_json()).unwrap();
+    for (i,item) in restored.items().iter().enumerate() {
+        let mut output = StepFile::default();
+        output.add("Gauge", &restored.solid_of(item.id).unwrap(), item.position, item.rotation).unwrap();
+        let text = String::from_utf8(output.finish().unwrap()).unwrap();
+        let b = solid_engine::ImportedBody::from_step_source(&text).unwrap();
+        let expected = if i == 2 { [[3.,0.,0.],[4.,1.,1.]] } else { [[0.;3],[1.;3]] };
+        for (v, target) in b.bounds().into_iter().flatten().zip(expected.into_iter().flatten()) {
+            assert!((v-target).abs() < 1e-7, "{i}: {v} != {target}");
+        }
+    }
+}

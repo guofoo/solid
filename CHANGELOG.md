@@ -4,6 +4,10 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## Fix release (number given at the merge)
 
+- Repeated STEP placements share their source geometry, including rotated copies.
+  Very large expansions of a nested map are named and left out. Independent parts
+  remain available. Presentation layers and styles that reference sheets are also named.
+
 - Edge-breaking counterbores and countersinks round-trip through STEP. The reader
   integrates clipped circular edges at their rational knot spans and keeps the same
   one-part-in-a-million volume and area checks.

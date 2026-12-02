@@ -846,7 +846,7 @@ impl Document {
         Ok(self.insert(item))
     }
 
-    /// A new, unsaved native document. The STEP source is in each item, with placement already applied.
+    /// A new, unsaved native document. The STEP source is in each item, with its own placement.
     pub fn from_step(text: &str) -> Result<(Self, Vec<String>), String> {
         let imported = solid_engine::import_step(text)?;
         let mut doc = Self::new();
@@ -854,9 +854,10 @@ impl Document {
             let id = doc.next_id;
             let color = doc.next_color();
             doc.next_id += 1;
+            let (source, position, rotation) = body.into_document_source();
             doc.items.push(Item {
-                id, name, kind: Kind::Imported(body.into()), color,
-                position: [0.; 3], rotation: [0.; 3], density: 1.,
+                id, name, kind: Kind::Imported(source), color,
+                position, rotation, density: 1.,
                 visible: true, suppressed: false, pick_names: vec![], part_name: None, plane_link: None,
             });
         }

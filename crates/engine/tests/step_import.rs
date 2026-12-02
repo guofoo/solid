@@ -734,3 +734,40 @@ fn edge_breaking_recesses_round_trip_with_the_clipped_hole_volume() {
         }
     }
 }
+
+#[test]
+fn an_exponential_map_is_named_and_leaves_the_independent_part() {
+    use std::fmt::Write;
+    let mut rows = "#500=AXIS2_PLACEMENT_3D('',#1,$,$);\n#501=CARTESIAN_TRANSFORMATION_OPERATOR_3D('','',$,$,#1,1.,$);\n".to_owned();
+    let mut rep = 304;
+    for level in 0..28 {
+        let map = 600 + 4*level;
+        writeln!(rows, "#{map}=REPRESENTATION_MAP(#500,#{rep});").unwrap();
+        for i in [1,2] { writeln!(rows, "#{}=MAPPED_ITEM('',#{map},#501);",map+i).unwrap(); }
+        rep = map + 3;
+        writeln!(rows, "#{rep}=SHAPE_REPRESENTATION('',(#{} ,#{}),#303);",map+1,map+2).unwrap();
+    }
+    rows += "#900=MANIFOLD_SOLID_BREP('Independent',#90);\n#901=SHAPE_REPRESENTATION('',(#900),#303);";
+    let got = import_step(&additional(&mm_tetra(), &rows)).unwrap();
+    assert_eq!(got.bodies.len(), 1);
+    assert_eq!(got.bodies[0].0, "Independent");
+    assert_eq!(got.omitted.len(), 1, "{:?}",got.omitted);
+    assert!(got.omitted[0].contains("expansion limit"));
+}
+
+#[test]
+fn a_presentation_representation_and_a_layer_cannot_hide_a_named_sheet() {
+    let text = additional(&mm_tetra(), r#"
+#510=OPEN_SHELL('Skin',(#59));
+#511=SHELL_BASED_SURFACE_MODEL('Gasket',(#510));
+#512=STYLED_ITEM('Blue gasket',(),#511);
+#513=MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('Paint',(#512),#303);
+#514=PRESENTATION_LAYER_ASSIGNMENT('Seals','',(#511));"#);
+    let got = import_step(&text).unwrap();
+    assert_eq!(got.bodies.len(), 1);
+    for name in ["Gasket","Blue gasket","Seals"] {
+        assert!(got.omitted.iter().any(|m| m.contains(name)), "{name}: {:?}", got.omitted);
+    }
+    assert!(solid_engine::EmbeddedStep::read(&text).unwrap_err().contains("Gasket"));
+    assert!(ImportedBody::from_step_source(&text).unwrap_err().contains("Gasket"));
+}

@@ -25,9 +25,9 @@ impl PartialEq for EmbeddedStep {
 impl From<ImportedBody> for EmbeddedStep {
     fn from(body: ImportedBody) -> Self {
         Self {
-            text: body.text.clone(),
+            text: body.source_text().clone(),
             faces: body.faces,
-            extent: body.bounds,
+            extent: body.bounds(),
             built: Arc::new(OnceLock::from(Ok(body))),
         }
     }

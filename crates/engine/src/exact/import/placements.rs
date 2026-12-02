@@ -38,6 +38,7 @@ impl Frame {
 }
 pub struct Instance {
     pub id: Id,
+    pub mapped: bool,
     pub context: Id,
     pub label: Option<String>,
     pub frame: R<Frame>,
@@ -118,13 +119,50 @@ fn operator(g: &Geometry<'_>, id: Id) -> R<Frame> {
     }
     Ok(frame)
 }
+// Count graph visits without expanding the graph. A compact tree of nested maps can
+// exceed the input-proportional budget before the first leaf. Skip such a branch as
+// a unit so independent solids and smaller maps remain available.
+struct Expansion {
+    limit: usize,
+    remaining: usize,
+    cost: BTreeMap<Id, usize>,
+    skipped: HashSet<Id>,
+}
+impl Expansion {
+    fn cost(&mut self, id: Id, reps: &BTreeMap<Id, Rep>, active: &mut Vec<Id>) -> usize {
+        if let Some(&n) = self.cost.get(&id) { return n; }
+        if active.len() >= 64 || active.contains(&id) { return 1; }
+        let Some(rep) = reps.get(&id) else { return 1; };
+        let mut n = 1 + rep.solids.len();
+        active.push(id);
+        for child in &rep.children {
+            n = n.saturating_add(self.cost(child.rep, reps, active));
+            if n > self.limit { break; }
+        }
+        active.pop();
+        self.cost.insert(id, n);
+        n
+    }
+    fn mark_skipped(&self, reps: &BTreeMap<Id, Rep>, reached: &mut HashSet<Id>) {
+        let mut pending: Vec<_> = self.skipped.iter().copied().collect();
+        let mut seen = HashSet::new();
+        while let Some(id) = pending.pop() {
+            if !seen.insert(id) { continue; }
+            if let Some(rep) = reps.get(&id) {
+                reached.extend(&rep.solids);
+                pending.extend(rep.children.iter().map(|c| c.rep));
+            }
+        }
+    }
+}
 fn visit(
     file: &File,
     reps: &BTreeMap<Id, Rep>,
     id: Id,
     frame: R<Frame>,
     path: &mut Vec<Id>,
-    out: &mut Vec<Instance>,
+    emit: &mut impl FnMut(Instance),
+    expansion: &mut Expansion,
     omitted: &mut Vec<String>,
 ) -> R<()> {
     if path.contains(&id) || path.len() >= 64 {
@@ -135,17 +173,29 @@ fn visit(
     let rep = reps
         .get(&id)
         .ok_or_else(|| format!("missing shape representation #{id}"))?;
+    if !path.is_empty() {
+        expansion.remaining = expansion.remaining.checked_sub(1 + rep.solids.len())
+            .ok_or("STEP placement expansion limit reached")?;
+    }
     path.push(id);
     let label = path.iter().rev().find_map(|r| reps[r].label.as_ref());
     for &i in &rep.solids {
-        out.push(Instance {
+        emit(Instance {
             id: i,
+            mapped: path.len() > 1,
             context: rep.ctx,
             label: label.cloned(),
             frame: frame.clone(),
         })
     }
     for child in &rep.children {
+        let cost = expansion.cost(child.rep, reps, &mut Vec::new());
+        if cost > expansion.remaining {
+            if expansion.skipped.insert(child.rep) {
+                omitted.push(format!("Mapped representation #{} was left out: its placements exceed this file’s {}-visit expansion limit. Export fewer placements in one file.", child.rep, expansion.limit));
+            }
+            continue;
+        }
         let target = frame.clone().and_then(|parent| {
             let from = reps
                 .get(&child.rep)
@@ -160,7 +210,7 @@ fn visit(
             };
             Ok(parent.compose(dst.compose(src.inverse())))
         });
-        if let Err(reason) = visit(file, reps, child.rep, target, path, out, omitted) {
+        if let Err(reason) = visit(file, reps, child.rep, target, path, emit, expansion, omitted) {
             omitted.push(format!("Placement in representation #{id} was left out: {reason}"));
         }
     }
@@ -190,12 +240,29 @@ fn product_name<'a>(file: &'a File, definition: &[Value]) -> Option<&'a str> {
         .find(|s| !s.is_empty())
 }
 
+fn presentation(kind: &str) -> bool {
+    kind.ends_with("STYLED_ITEM") || kind.starts_with("ANNOTATION_")
+        || kind.ends_with("PRESENTATION_REPRESENTATION")
+        || matches!(kind, "PRESENTATION_LAYER_ASSIGNMENT" | "DRAUGHTING_MODEL"
+            | "PRESENTATION_AREA" | "PRESENTATION_VIEW")
+}
+
 pub(super) struct Items {
     pub bodies: Vec<Instance>,
     pub omitted: Vec<String>,
 }
 
 pub(super) fn instances(file: &File) -> R<Items> {
+    // Native items and normalized definitions need only the first occurrence and
+    // evidence of a second. Do not accumulate an expanded graph for that question.
+    let mut bodies = Vec::new();
+    let omitted = for_each_instance(file, |instance| {
+        if bodies.len() < 2 { bodies.push(instance); }
+    })?;
+    Ok(Items { bodies, omitted })
+}
+
+pub(super) fn for_each_instance(file: &File, mut emit: impl FnMut(Instance)) -> R<Vec<String>> {
     let mut omitted = Vec::new();
     let mut described = HashSet::new();
     let mut references = HashSet::new();
@@ -212,7 +279,8 @@ pub(super) fn instances(file: &File) -> R<Items> {
         let name = file.fields(id, "REPRESENTATION_ITEM").ok().and_then(|v| v.first())
             .or_else(|| file.row(id).ok()?.iter().find_map(|(_, v)| v.first().filter(|x| x.text().is_ok())))
             .and_then(|v| v.text().ok()).unwrap_or("");
-        omitted.push(format!("Item #{id} '{name}' was left out: {kind} is not an advanced solid. Export a closed solid."));
+        let reason = if presentation(kind) { "Solid reads geometry only." } else { "Export a closed solid." };
+        omitted.push(format!("Item #{id} '{name}' was left out: {kind} is not an advanced solid. {reason}"));
     };
     let all = solids(file).collect::<HashSet<_>>();
     let mut reps = BTreeMap::new();
@@ -311,13 +379,20 @@ pub(super) fn instances(file: &File) -> R<Items> {
             reps.insert(id, rep);
         }
     }
-    // A loose sheet can be a DATA root even without a containing representation.
+    // Presentation and layer assignments can reference sheets without a shape
+    // representation. These are authored items even when they are not DATA roots.
     for (&id, row) in &file.rows {
-        if !references.contains(&id) && row.iter().any(|(kind, _)| {
-            kind.ends_with("_SURFACE") || kind.ends_with("_SURFACE_MODEL")
-                || matches!(kind.as_str(), "OPEN_SHELL" | "PLANE" | "B_SPLINE_SURFACE_WITH_KNOTS"
+        let unsupported = row.iter().any(|(kind, _)| {
+            presentation(kind) || kind.ends_with("_SURFACE_MODEL")
+                || matches!(kind.as_str(), "GEOMETRIC_SET" | "GEOMETRIC_CURVE_SET"
+                    | "TESSELLATED_SHELL" | "TESSELLATED_SOLID")
+        });
+        let loose_geometry = !references.contains(&id) && row.iter().any(|(kind, _)| {
+            kind.ends_with("_SURFACE") || kind.ends_with("_SHELL")
+                || matches!(kind.as_str(), "PLANE" | "B_SPLINE_SURFACE_WITH_KNOTS"
                     | "SURFACE_OF_REVOLUTION" | "SURFACE_OF_LINEAR_EXTRUSION")
-        }) { omit_item(&mut omitted, id); }
+        });
+        if unsupported || loose_geometry { omit_item(&mut omitted, id); }
     }
     for (a, b) in related {
         if let Some(&label) = products.get(&a) {
@@ -363,15 +438,23 @@ pub(super) fn instances(file: &File) -> R<Items> {
             omitted.push(format!("Placement #{id} was left out: missing parent representation #{parent}"));
         }
     }
-    let mut out = vec![];
+    // A nested map can describe exponentially many occurrences with a few records.
+    // Charge both representations and solids, including branches containing no solids.
+    let limit = file.rows.len().saturating_mul(16).max(10_000);
+    let mut expansion = Expansion { limit, remaining: limit, cost: BTreeMap::new(), skipped: HashSet::new() };
+    let mut reached = HashSet::new();
     for &id in reps.keys().filter(|i| !referenced.contains(i)) {
-        visit(file, &reps, id, Ok(Frame::IDENTITY), &mut vec![], &mut out, &mut omitted)?
+        visit(file, &reps, id, Ok(Frame::IDENTITY), &mut vec![], &mut |instance| {
+            reached.insert(instance.id);
+            emit(instance);
+        }, &mut expansion, &mut omitted)?;
     }
-    let reached = out.iter().map(|p| p.id).collect::<HashSet<_>>();
+    expansion.mark_skipped(&reps, &mut reached);
     for id in solids(file).filter(|i| !reached.contains(i)) {
-        out.push(Instance {
+        emit(Instance {
             id,
             context: 0,
+            mapped: false,
             label: None,
             frame: Err(if used.contains(&id) {
                 "cyclic placement with no root representation".into()
@@ -380,5 +463,5 @@ pub(super) fn instances(file: &File) -> R<Items> {
             }),
         })
     }
-    Ok(Items { bodies: out, omitted })
+    Ok(omitted)
 }

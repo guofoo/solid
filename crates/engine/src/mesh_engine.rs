@@ -441,8 +441,8 @@ fn lower(
 ) -> Result<csg::NodeId, BuildError> {
     if stop() { return Err(BuildError::cancelled()); }
     let op = match solid {
-        Solid::Embedded(source) => csg::Op::Mesh { mesh: source.body().map_err(BuildError::new)?.preview.clone() },
-        Solid::Imported(source) => csg::Op::Mesh { mesh:source.preview.clone() },
+        Solid::Embedded(source) => csg::Op::Mesh { mesh: source.body().map_err(BuildError::new)?.preview_mesh() },
+        Solid::Imported(source) => csg::Op::Mesh { mesh:source.preview_mesh() },
         Solid::DeferredRepeat { .. } => return Err(BuildError::new("The pattern needs its named edge on an exact input.")),
         Solid::Tagged { tag, solid } => {
             if tag.capture {
