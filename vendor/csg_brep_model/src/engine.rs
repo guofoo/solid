@@ -20,6 +20,9 @@
 //! waits again, first of its class. A caller lends its own token while it waits. The worker
 //! starts at its first body: a document without B-rep parts never pays for one.
 
+mod threads;
+pub use threads::{kernel_threads, KernelThreads};
+
 use crate::guard::{caught, guarded, stack_size, BrepError, CancelToken};
 use crate::names::{self, Names};
 use crate::ops::{self, Body};
@@ -126,6 +129,7 @@ pub struct Engine {
     // A cancelled caller can leave before the worker reaches its next checkpoint.
     abandoned: Mutex<Option<Receiver<Result<Answer, BrepFailure>>>>,
     jobs: OnceLock<Mutex<Sender<Job>>>,
+    thread_id: OnceLock<std::thread::ThreadId>,
     shared: Arc<Shared>,
 }
 
@@ -196,6 +200,13 @@ impl Shared {
 }
 
 impl Engine {
+    /// Record that the host replaced this worker after its deadline.
+    pub fn retire(&self) {
+        if let Some(&id) = self.thread_id.get() {
+            threads::retire(id);
+        }
+    }
+
     /// Admission state outlives a retired worker. A caller can avoid adding
     /// more waiting threads while the same CPU budget is still exhausted.
     pub fn waiting_for_cpu(&self) -> Arc<std::sync::atomic::AtomicBool> {
@@ -234,9 +245,9 @@ impl Engine {
         let jobs = self.jobs.get_or_init(|| {
             let (tx, rx) = channel::<Job>();
             let shared = self.shared.clone();
-            let spawned = std::thread::Builder::new().name("brep".into()).stack_size(stack_size()).spawn(move || serve(rx, shared));
-            if let Err(e) = spawned {
-                eprintln!("[brep] the worker thread did not start: {e}");
+            match threads::spawn(move || serve(rx, shared)) {
+                Ok(id) => { let _ = self.thread_id.set(id); }
+                Err(e) => eprintln!("[brep] the worker thread did not start: {e}"),
             }
             Mutex::new(tx)
         });

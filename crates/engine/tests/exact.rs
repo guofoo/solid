@@ -1056,12 +1056,24 @@ fn an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker
         assert!(status.success());
         return;
     }
+    use makepad_csg_brep_model::engine::{kernel_threads, KernelThreads};
     use makepad_cpu_budget as cpu;
     use std::{
         sync::mpsc,
         thread,
         time::{Duration, Instant},
     };
+    let none = KernelThreads { live: 0, retired: 0 };
+    let waiting = KernelThreads { live: 1, retired: 1 };
+    let active = KernelThreads { live: 1, retired: 0 };
+    let wait_for_exit = || {
+        let until = Instant::now() + Duration::from_secs(5);
+        while kernel_threads() != none {
+            assert!(Instant::now() < until, "worker still counted: {:?}", kernel_threads());
+            thread::sleep(Duration::from_millis(1));
+        }
+    };
+    assert_eq!(kernel_threads(), none);
     let (tx, rx) = mpsc::channel();
     let mut gates = Vec::new();
     for _ in 0..cpu::background_limit() {
@@ -1081,6 +1093,7 @@ fn an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker
     cpu::set_thread_class(cpu::BACKGROUND);
     let mut engine = MeshEngine::new();
     assert!(!engine.build(&block()).unwrap().exact);
+    assert_eq!(kernel_threads(), waiting, "retirement discarded the live kernel thread");
     let start = Instant::now();
     let notch = Solid::Extrude {
         profile: Profile {
@@ -1101,6 +1114,7 @@ fn an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker
     };
     let reason = engine.build(&notch).unwrap_err();
     let elapsed = start.elapsed();
+    assert_eq!(kernel_threads(), waiting, "a second deadline counted the worker twice");
     for (release, h) in gates {
         release.send(()).unwrap();
         h.join().unwrap();
@@ -1109,8 +1123,11 @@ fn an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker
         reason.message.contains("timed out") && elapsed < Duration::from_secs(1),
         "{reason}, {elapsed:?}"
     );
-    thread::sleep(Duration::from_millis(50));
+    wait_for_exit();
     assert!(engine.build(&notch).unwrap().exact);
+    assert_eq!(kernel_threads(), active, "the replacement inherited retirement");
+    drop(engine);
+    wait_for_exit();
 }
 
 #[test]
