@@ -3,9 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.14 and v0.19 are done and tagged. v0.15 to v0.18 are being
-built at the same time. The owner asked for the order below to be followed after a review;
-the review kept the order and grouped the items by mechanism (decision N-048).**
+**Status (2026-12-02): v0.1 to v0.15 and v0.19 are done and tagged. Versions are tagged as
+they land, not in number order. In work: v0.16 to v0.18 of the first batch, and v0.20 to
+v0.22 of the batch a by-hand survey ordered (decision N-055).**
 
 ## How this roadmap works
 
@@ -238,6 +238,21 @@ Demo script: a 60 mm plate with a fillet on a short edge, stretched to 200 mm; t
 tour's part resized; a hole and its chamfered rim following edits; an edge removed by
 deleting its sketch line, and the message; an older file with point picks building as before.
 
+### v0.15 "On the face": a sketch belongs to its face
+
+Timebox: half a day. Done on 2026-12-02, in an hour and a half. `demos/v0.15.sh` plays the
+demo below and checks it.
+
+- A sketch on a face follows its face when the body under it changes (decision N-057).
+- Extrude on such a sketch adds to the body it was sketched on, and Extrude Cut cuts it,
+  without a Shift-click. Separate body, in the sketch's panel, makes a part of its own.
+- A sketch whose face is gone says which, and Use Pick puts it on another.
+
+Demo script: a plate, a circle sketched on its top, Extrude: one body. The plate made thinner
+and thicker: the boss stays on it. A pocket keeps its depth. The plate turned and widened:
+the sketch goes with its face. The face taken away: the message, and Use Pick onto another.
+An older file with a face sketch building as before.
+
 ### v0.19 "Everyday"
 
 Timebox: half a day. Done on 2026-12-02, in under an hour, ahead of v0.15 to v0.18, which were
@@ -256,19 +271,9 @@ answers; a row of holes along a slanted edge and the slant changed.
 ## Next
 
 Five versions were started at the same time on 2026-12-02, each with half a day's timebox;
-v0.19 landed first and is under Done. Every item comes from a
+v0.19 and v0.15 have landed and are under Done. Every item comes from a
 by-hand session or from the known problems of v0.14.5. They are grouped so that each version
 has one mechanism and one place in the code.
-
-### v0.15 "On the face": a sketch belongs to its face
-
-- A sketch on a face follows its face when the body under it changes (cut from v0.14).
-- Extrude on such a sketch adds to the body it was sketched on, without a Shift-click.
-
-Demo script: a plate, a circle sketched on its top, Extrude: one body. The plate made thinner
-and thicker: the boss stays on it. A pocket keeps its depth. The plate turned: the sketch
-turns with it. The face taken away: the sketch says which face is gone and is put on another
-with a pick.
 
 ### v0.16 "History": the tree as a history
 
