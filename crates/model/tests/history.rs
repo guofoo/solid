@@ -262,3 +262,43 @@ fn a_tool_with_no_solid_skips_only_its_combination_and_suppressing_it_skips_the_
         assert_eq!(doc.to_json(), saved);
     }
 }
+
+#[test]
+fn the_slots_before_a_seed_after_a_repeat_and_inside_a_whole_body_repeat_accept_an_insertion() {
+    for mirror in [false, true] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let hole = doc.hole(stock, 2., None, missing_face()).unwrap();
+        let repeat = if mirror {
+            doc.mirror_with_mode(hole, solid_engine::Plane3::Yz, 0., true, false)
+        } else {
+            doc.pattern(
+                hole,
+                PatternKind::Linear {
+                    axis: Axis::X,
+                    count: 3,
+                    spacing: 8.,
+                },
+            )
+        }
+        .unwrap();
+        let cap = doc.fillet(repeat, 1., vec![]).unwrap();
+        let before = doc
+            .wrap_body(stock, |d| d.chamfer(stock, 1., vec![]))
+            .unwrap();
+        let after = doc
+            .wrap_body(repeat, |d| d.fillet(repeat, 1., vec![]))
+            .unwrap();
+        assert_eq!(doc.history_input(hole), Ok(before));
+        assert_eq!(doc.history_input(cap), Ok(after));
+        assert_eq!(doc.history_input(repeat), Ok(hole));
+        assert!(doc
+            .wrap_body(hole, |d| d.chamfer(hole, 1., vec![]))
+            .is_none());
+        assert!(doc.set_whole_body(repeat, true));
+        let inner = doc
+            .wrap_body(hole, |d| d.chamfer(hole, 1., vec![]))
+            .unwrap();
+        assert_eq!(doc.history_input(repeat), Ok(inner));
+    }
+}
