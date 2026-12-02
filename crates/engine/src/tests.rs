@@ -1010,3 +1010,160 @@ fn stl_edge_contact_keeps_a_local_gap_in_the_source_comparison() {
     assert!(error.to_string().contains("too far from the origin for STL"), "{error}");
     assert!(bytes.is_empty());
 }
+
+#[test]
+fn stl_gap_to_an_inset_face_is_preserved_or_refused() {
+    let big = build(&cuboid(10., 10., 10.));
+    let small = build(&cuboid(8., 8., 8.));
+    let export = |x, gap, y, turn, bytes: &mut Vec<u8>| {
+        write_stl(&[
+            (&big, placement_matrix([x, 0., 0.], [0.; 3])),
+            (&small, placement_matrix([x + 9. + gap, y, 0.], [turn, 0., 0.])),
+        ], bytes)
+    };
+    let gap_in_file = |bytes: &[u8]| {
+        assert_eq!(stl_count(bytes), 24);
+        let xs = |body| bytes[84 + body * 600..84 + (body + 1) * 600].chunks_exact(50)
+            .flat_map(|record| [12, 24, 36].map(|i| stl_vector(&record[i..])[0]));
+        xs(1usize).fold(f32::INFINITY, f32::min) - xs(0usize).fold(f32::NEG_INFINITY, f32::max)
+    };
+    for (x, gap) in [(0., 0.002), (75000., 0.02)] {
+        let mut bytes = Vec::new();
+        export(x, gap, 0., 0., &mut bytes).unwrap();
+        assert!(gap_in_file(&bytes) > 0.0019);
+    }
+    // Disjoint faces in the same rounded plane and already touching inset faces are valid.
+    for (gap, y) in [(0.002, 12.), (0., 0.)] {
+        export(75000., gap, y, 0., &mut Vec::new()).unwrap();
+    }
+    // Containment, partial overlap, and crossing face edges without a common vertex.
+    for (y, turn) in [(0., 0.), (7., 0.), (0., 45.)] {
+        let mut bytes = Vec::new();
+        let result = export(75000., 0.002, y, turn, &mut bytes);
+        assert!(result.is_err(), "accepted a serialized gap of {} mm", gap_in_file(&bytes));
+        assert!(result.unwrap_err().to_string().contains("too far from the origin"));
+        assert!(bytes.is_empty());
+    }
+}
+
+#[test]
+fn stl_gap_from_a_face_to_a_tilted_edge_in_one_body() {
+    let mut mesh = makepad_csg_mesh::mesh::make_unit_cube();
+    for p in &mut mesh.vertices {
+        *p = *p * 10.;
+    }
+    let mut small = makepad_csg_mesh::mesh::make_unit_cube();
+    let c = std::f64::consts::FRAC_1_SQRT_2;
+    for p in &mut small.vertices {
+        let (x, y) = (p.x * 8., p.y * 8.);
+        p.x = 5. + 8. * c + 0.002 + (x - y) * c;
+        p.y = (x + y) * c;
+        p.z *= 8.;
+    }
+    let offset = mesh.vertices.len() as u32;
+    mesh.vertices.extend(small.vertices);
+    mesh.triangles.extend(small.triangles.iter().map(|t| t.map(|i| i + offset)));
+    let body = display_mesh(&mesh).unwrap();
+    let mut bytes = Vec::new();
+    let error = write_stl(&[(&body, placement_matrix([75000., 0., 0.], [0.; 3]))], &mut bytes).unwrap_err();
+    assert!(error.to_string().contains("too far from the origin"), "{error}");
+    assert!(bytes.is_empty());
+    write_stl(&[(&body, placement_matrix([0.; 3], [0.; 3]))], &mut bytes).unwrap();
+    assert_eq!(stl_count(&bytes), 24);
+}
+
+#[test]
+fn stl_touching_boxes_survive_equivalent_quarter_turns() {
+    let size = [10., 8., 60.];
+    let left = build(&Solid::Box { size });
+    let mut errors = Vec::new();
+    for axis in 0..3 {
+        for angle in [0., 90., 180., 270., 360.] {
+            let mut rotation = [0.; 3];
+            rotation[axis] = angle;
+            let mut size = size;
+            if angle == 90. || angle == 270. {
+                size.swap((axis + 1) % 3, (axis + 2) % 3);
+            }
+            let right = build(&Solid::Box { size });
+            for origin in [0., 75000.] {
+                for dy in [0., 8.] {
+                    let mut bytes = Vec::new();
+                    let result = write_stl(&[
+                        (&left, placement_matrix([origin; 3], [0.; 3])),
+                        (&right, placement_matrix([origin + 10., origin + dy, origin], rotation)),
+                    ], &mut bytes);
+                    if let Err(error) = result {
+                        errors.push((axis, angle, origin, dy, error.to_string()));
+                        continue;
+                    }
+                    assert_eq!(stl_count(&bytes), 24);
+                    // The two shells really share the requested face (4 corners) or edge (2).
+                    let vertices = |body: usize| {
+                        bytes[84 + body * 600..84 + (body + 1) * 600].chunks_exact(50)
+                            .flat_map(|facet| [12, 24, 36].map(|i| stl_vector(&facet[i..]).map(f32::to_bits)))
+                            .collect::<std::collections::HashSet<_>>()
+                    };
+                    assert_eq!(vertices(0).intersection(&vertices(1)).count(), if dy == 0. { 4 } else { 2 });
+                }
+            }
+        }
+    }
+    assert!(errors.is_empty(), "{} of 60 contacts refused: {errors:?}", errors.len());
+}
+
+#[test]
+fn stl_rotational_roundoff_does_not_hide_a_real_gap() {
+    let body = build(&cuboid(10., 8., 60.));
+    let mut bytes = Vec::new();
+    // 1e-12 mm is much smaller than one STL step at x=5 but larger than
+    // accumulated f64 rotation error on these 60 mm boxes.
+    let result = write_stl(&[
+        (&body, placement_matrix([0.; 3], [0.; 3])),
+        (&body, placement_matrix([10. + 1e-12, 0., 0.], [360., 0., 0.])),
+    ], &mut bytes);
+    assert!(result.unwrap_err().to_string().contains("too far from the origin"));
+    assert!(bytes.is_empty());
+}
+
+#[test]
+fn stl_oblique_inset_faces_distinguish_contact_from_clearance() {
+    let large = build(&cuboid(10., 10., 10.));
+    let small = build(&cuboid(5., 5., 5.));
+    // A 3:4:5 rotation gives oblique face planes with exactly representable
+    // corners when the gap is zero. The two faces have different boundaries.
+    let placement = |x: f64, along: f64| [
+        [0.6, -0.8, 0., x + 0.6 * along],
+        [0.8,  0.6, 0., x + 0.8 * along],
+        [0.,   0.,  1., 0.],
+    ];
+    for (x, gap, succeeds) in [(0., 0.002, true), (75000., 0., true), (75000., 0.002, false)] {
+        let mut bytes = Vec::new();
+        let result = write_stl(&[(&large, placement(x, 0.)), (&small, placement(x, 7.5 + gap))], &mut bytes);
+        if succeeds {
+            result.unwrap();
+            assert_eq!(stl_count(&bytes), 24);
+        } else {
+            assert!(result.unwrap_err().to_string().contains("too far from the origin"));
+            assert!(bytes.is_empty());
+        }
+    }
+    // The triangles' axis-aligned boxes overlap, but their coplanar corners miss.
+    write_stl(&[
+        (&large, placement_matrix([75000., 0., 0.], [0.; 3])),
+        (&small, placement_matrix([75007.501, 8., 8.], [45., 0., 0.])),
+    ], &mut Vec::new()).unwrap();
+}
+
+#[test]
+fn stl_long_inset_faces_do_not_hide_a_gap_on_an_independent_axis() {
+    let a = build(&cuboid(10., 10., 2e13));
+    let b = build(&cuboid(8., 8., 1e13));
+    let mut bytes = Vec::new();
+    let result = write_stl(&[
+        (&a, placement_matrix([75000., 0., 0.], [0.; 3])),
+        (&b, placement_matrix([75009.002, 0., 0.], [360., 0., 0.])),
+    ], &mut bytes);
+    assert!(result.unwrap_err().to_string().contains("too far from the origin"));
+    assert!(bytes.is_empty());
+}
