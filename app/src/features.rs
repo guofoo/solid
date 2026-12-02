@@ -341,7 +341,11 @@ impl State {
         if self.doc.parent_of(result).is_none() || self.rollback_body() == Some(result) {
             self.accept_body(result, Ok(mesh));
         }
-        Some(self.extrusion_height_note(result, tool))
+        let mut note = self.extrusion_height_note(result, tool);
+        if let Some(density) = self.combination_density_notice(result) {
+            note.push_str(&format!(". {density}"));
+        }
+        Some(note)
     }
 
     fn extrusion_height_note(&self, result: ItemId, tool: ItemId) -> String {

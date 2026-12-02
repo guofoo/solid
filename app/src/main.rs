@@ -345,6 +345,7 @@ script_mod! {
                                 Row{Caption{text: "Y"} rot_y := Field{}}
                                 Row{Caption{text: "Z"} rot_z := Field{}}
                                 density_row := Row{Label{text: "Density (g/cm³)"} density := Field{}}
+                                density_source := PropertyNote{visible: false}
                                 colour_heading := Heading{text: "Colour"}
                                 colour_row := Row{
                                     spacing: 5
@@ -1875,6 +1876,15 @@ impl App {
                 self.ui.widget(cx,field).set_disabled(cx,attached);
             }
             self.ui.widget(cx, ids!(density_row)).set_visible(cx, item.is_body());
+            let source = match &item.kind {
+                solid_model::Kind::Combine { inputs, .. } => inputs.first().and_then(|&id| self.s.doc.item(id)),
+                _ => None,
+            };
+            let density_source = self.ui.label(cx, ids!(density_source));
+            density_source.set_visible(cx, source.is_some());
+            if let Some(base) = source {
+                density_source.set_text(cx, &format!("{}'s density. First body: {}", item.name, base.name));
+            }
             if item.is_body() {
                 self.show_field(cx, ids!(density), Field::Density, show_number(item.density));
             }

@@ -99,6 +99,7 @@ impl State {
             return "Select two or more bodies: the first one selected is the base".into();
         };
         self.selection = vec![id];
+        if let Some(notice) = self.combination_density_notice(id) { return notice; }
         let name = &self.doc.item(id).unwrap().name;
         if mode == CombineMode::Cut {
             let base = &self.doc.item(roots[0]).unwrap().name;
@@ -119,7 +120,7 @@ impl State {
             Some(_) => return None,
             None => self.nested_measures.get(&id)?.combination?,
         };
-        let mut notes = Vec::new();
+        let mut notes: Vec<_> = self.combination_density_notice(id).into_iter().collect();
         if let Some(index) = report.unchanged_tool {
             if *mode == CombineMode::Cut { notes.push("The cut removes no material".into()); }
             else if inputs.len() == 2 { notes.push("The tool adds no material".into()); }

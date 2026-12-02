@@ -13,6 +13,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A row along a picked edge and a partial turn around it follow the edge's
   named direction as it turns through vertical. An older row that relied on
   the former coordinate-based direction may need its spacing reversed.
+- A combination uses one material density for its whole volume. When its inputs
+  differ, the status names the first body's density and each density it discards.
+  The result's panel names the first body and lets you edit the result's density.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 

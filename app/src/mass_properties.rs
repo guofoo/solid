@@ -49,6 +49,21 @@ impl BodyMeasures {
 }
 
 impl State {
+    pub(super) fn combination_density_notice(&self, id: solid_model::ItemId) -> Option<String> {
+        let result = self.doc.item(id)?;
+        let solid_model::Kind::Combine { inputs, .. } = &result.kind else { return None };
+        let (first, rest) = inputs.split_first()?;
+        let base = self.doc.item(*first)?;
+        if result.density != base.density {
+            return Some(format!("{} uses its own density, {} g/cm³", result.name, show_number(result.density)));
+        }
+        let others: Vec<_> = rest.iter().filter_map(|id| self.doc.item(*id))
+            .filter(|i| i.density != base.density)
+            .map(|i| format!("{}'s {} g/cm³ is not used", i.name, show_number(i.density))).collect();
+        (!others.is_empty()).then(|| format!("{} takes {}'s density, {} g/cm³; {}",
+            result.name, base.name, show_number(base.density), others.join("; ")))
+    }
+
     pub(super) fn body_mass(&self, item: &Item) -> Option<String> {
         if !item.is_body() || self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) { return None; }
         let (volume, exact) = match self.bodies.get(&item.id) {
@@ -391,4 +406,65 @@ fn measured_volume_and_density_give_grams_and_then_kilograms() {
     assert_eq!(s.body_mass(s.doc.item(id).unwrap()).as_deref(), Some("Mass 188.4 g"));
     s.doc.set_density(id, 50.);
     assert_eq!(s.body_mass(s.doc.item(id).unwrap()).as_deref(), Some("Mass 1.2 kg"));
+}
+
+#[cfg(test)]
+#[test]
+fn a_combination_shows_which_density_its_mass_uses_in_both_orders() {
+    use crate::*;
+    use solid_engine::Engine;
+    for (reverse, grams) in [(false,2.),(true,16.)] {
+        let (mut cx,mut app) = crate::tests::widget_tree_without_a_window();
+        let light = app.s.doc.add(ShapeKind::Box);
+        let heavy = app.s.doc.add(ShapeKind::Box);
+        app.s.doc.set_density(heavy,8.);
+        for (i,id) in [light,heavy].into_iter().enumerate() {
+            app.s.doc.set_shape(id,Shape::Box { width:10., height:10., depth:10. });
+            app.s.doc.set_position(id,[i as f64 * 20.,0.,0.]);
+        }
+        let [base,other] = if reverse { [heavy,light] } else { [light,heavy] };
+        app.s.selection = vec![base,other];
+        app.command(&mut cx,Command::Combine(CombineMode::Union));
+        let id = app.s.selection[0];
+        let (a,b) = (app.s.doc.item(base).unwrap(),app.s.doc.item(other).unwrap());
+        let expected = format!("Union 1 takes {}'s density, {} g/cm³; {}'s {} g/cm³ is not used",a.name,a.density,b.name,b.density);
+        assert!(app.ui.label(&cx,ids!(status)).text().contains(&expected));
+        let base_name = a.name.clone();
+        let mesh = MeshEngine::new().build(&app.s.doc.solid_of(id).unwrap());
+        app.s.accept_body(id,mesh);
+        app.refresh_panels(&mut cx);
+        assert!(app.s.combination_notice(id).unwrap().contains(&expected));
+        assert_eq!(app.ui.label(&cx,ids!(body_mass)).text(),format!("Mass {grams} g"));
+        assert_eq!(app.ui.text_input(&cx,ids!(density)).text(),show_number(grams/2.));
+        assert!(app.ui.label(&cx,ids!(density_source)).text().contains(&base_name));
+        apply_field(&mut app.s.doc,id,Field::Density,"3");
+        app.refresh_panels(&mut cx);
+        assert_eq!(app.ui.label(&cx,ids!(body_mass)).text(),"Mass 6 g");
+        assert!(app.s.doc.undo());
+        assert_eq!(app.s.doc.item(id).unwrap().density,grams/2.);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn cut_and_intersect_report_mixed_density_and_equal_inputs_keep_the_usual_status() {
+    use crate::*;
+    for mode in [CombineMode::Cut, CombineMode::Intersect] {
+        for mixed in [false,true] {
+            let mut s = State::default();
+            let a = s.doc.add(ShapeKind::Box);
+            let b = s.doc.add(ShapeKind::Box);
+            let c = s.doc.add(ShapeKind::Cylinder);
+            s.doc.set_density(a,3.);
+            s.doc.set_density(b,if mixed { 8. } else { 3. });
+            s.doc.set_density(c,if mixed { 2. } else { 3. });
+            s.selection = vec![a,b,c];
+            let text = s.combine_selected(mode);
+            assert_eq!(text.contains("takes Box 1's density, 3 g/cm³"),mixed,"{text}");
+            assert_eq!(text.contains("Box 2's 8 g/cm³ is not used"),mixed);
+            assert_eq!(text.contains("Cylinder 1's 2 g/cm³ is not used"),mixed);
+            let reopened = solid_model::Document::from_json(&s.doc.to_json()).unwrap();
+            assert_eq!(reopened.item(s.selection[0]).unwrap().density,3.);
+        }
+    }
 }
