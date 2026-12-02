@@ -2016,7 +2016,19 @@ impl App {
     // Commands.
 
     fn add(&mut self, cx: &mut Cx, kind: ShapeKind) {
-        let id = self.s.doc.add(kind);
+        let bodies = &self.s.bodies;
+        let failures = &self.s.failures;
+        let result = self.s.doc.add_with_meshes(kind, |doc, id| {
+            match bodies.get(&id) {
+                Some(body) if body.current || failures.contains_key(&id) => Ok(Some(body.mesh.clone())),
+                None if failures.contains_key(&id) => Ok(None),
+                _ => Err(format!("Waiting for {} to rebuild before placing a new shape", doc.item(id).unwrap().name)),
+            }
+        });
+        let id = match result {
+            Ok(id) => id,
+            Err(reason) => { self.status(cx, &reason); return; }
+        };
         self.s.added.push(id);
         self.s.selection = vec![id];
         let name = self.s.doc.item(id).map(|i| i.name.clone()).unwrap_or_default();

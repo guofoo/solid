@@ -304,6 +304,8 @@ impl PreparedSave {
     pub fn write_recorded(self, mode: WriteMode,
         publish: impl FnOnce(&Path, &Path, &FileVersion) -> Result<(), String>) -> Result<FileVersion, String> {
         let path = &self.path;
+        // Run Open's actual reader on the immutable bytes, on the file worker, before publication.
+        read(self.text.as_bytes()).map_err(|why| format!("Could not save \"{}\". {why}", path.display()))?;
         mode.write_file(path, self.text.into_bytes(), |_| Ok(()),
             |why| format!("Could not save \"{}\". {why}", path.display()),
             |stage, dest, bytes, meta| {
@@ -874,6 +876,25 @@ fn numbers(value: &Value) -> Option<[f64; 3]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn save_refuses_an_unreadable_snapshot_before_replacing_the_destination() {
+        let mut doc = Document::new();
+        let sketch = doc.add_sketch(solid_engine::Plane::Xz);
+        doc.sketch_add(sketch, solid_engine::Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+        let body = doc.extrude(sketch, 4.).unwrap();
+        let path = std::env::temp_dir().join(format!("solid-save-validation-{}", std::process::id()));
+        doc.save(&path).unwrap();
+        let before = std::fs::read(&path).unwrap();
+        // A broken feature edit with the correct id range and a shallow tree.
+        if let Kind::Extrude { sketch, .. } = &mut doc.items.iter_mut().find(|i| i.id == body).unwrap().kind {
+            *sketch = body;
+        }
+        assert!(Document::from_json(&doc.to_json()).is_err());
+        assert!(doc.save(&path).unwrap_err().contains("Could not save"));
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        std::fs::remove_file(path).unwrap();
+    }
 
     #[test]
     fn allocating_the_last_item_id_does_not_replace_a_readable_file_with_an_unreadable_one() {

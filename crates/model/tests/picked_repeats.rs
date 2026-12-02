@@ -277,3 +277,32 @@ fn attachments_outlines_and_named_repeats_keep_their_records_with_density() {
         assert_eq!(opened.to_json(), file);
     }
 }
+
+#[test]
+fn a_duplicated_picked_pattern_or_mirror_keeps_only_its_own_generators() {
+    for mirror in [false, true] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let mut engine = MeshEngine::new();
+        let seed = mesh(&doc, &mut engine, stock);
+        let root = if mirror {
+            let face = seed.face_at([20., 0., 0.], [1., 0., 0.]).unwrap() as usize;
+            doc.mirror_on_face(stock, seed.face_name(face).unwrap().clone()).unwrap()
+        } else {
+            let point = [0., 10., 15.];
+            let edge = seed.edge_at(point).unwrap() as usize;
+            doc.pattern_on_edge(stock, 50., 2, seed.edge_name_at(edge, point).unwrap()).unwrap()
+        };
+        let copy = doc.duplicate(&[root])[0];
+        let copy_stock = doc.inputs_of(copy)[0].id;
+        doc.remove(&[root]);
+        let reopened = Document::from_json(&doc.to_json()).unwrap();
+        let name = reopened.item(copy).unwrap().pick_names[0].as_ref().unwrap();
+        assert!(name.faces.iter().chain(name.ends.iter().flatten()).all(|f| f.item == copy_stock));
+        let built = mesh(&reopened, &mut engine, copy);
+        assert!((built.volume - 48_000.).abs() < 1e-6);
+        let right = reopened.item(copy).unwrap().position[0] + built.exact_bounds.unwrap()[1][0];
+        let next = doc.add(ShapeKind::Box);
+        assert!(doc.item(next).unwrap().position[0] - 20. >= right + 19.999, "mirror={mirror}");
+    }
+}

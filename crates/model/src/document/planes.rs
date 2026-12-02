@@ -1,5 +1,5 @@
 //! Construction planes refer to a stable input in the history without owning it.
-use super::attachment::{inverse, Pose, Sources, IDENTITY};
+use super::attachment::{Sources, IDENTITY};
 use super::*;
 use solid_engine::{
     FaceGrid, OnFace, PickName, Plane, Repeat, RepeatOperation, SketchFrame, SketchPlaneUse,
@@ -28,13 +28,11 @@ impl PlaneSupport {
         }
     }
 
-    pub(super) fn remap(&mut self, id: impl Fn(ItemId) -> ItemId) {
+    pub(super) fn faces_mut(&mut self) -> &mut [PlaneFace] {
         match self {
-            Self::Base(_) => (),
-            Self::Face(face) => face.target = id(face.target),
-            Self::Midway(faces) => faces
-                .iter_mut()
-                .for_each(|face| face.target = id(face.target)),
+            Self::Base(_) => &mut [],
+            Self::Face(face) => std::slice::from_mut(face),
+            Self::Midway(faces) => faces,
         }
     }
 }
@@ -207,26 +205,19 @@ impl Document {
     }
 
     pub fn base_plane_sketch_frame(&self, id: ItemId) -> Option<SketchFrame> {
-        let link = self.item(id)?.plane_link?;
-        Some(
-            self.base_plane_frame(link.plane)?
-                .in_frame(self.sketch_parent_inverse(id)),
-        )
+        let item = self.item(id)?;
+        item.sketch()?;
+        self.base_plane_frame(item.plane_link?.plane)
     }
 
     pub fn reference_plane_query(&self, id: ItemId) -> Option<Solid> {
-        self.on_reference_plane(id, IDENTITY, SketchPlaneUse::Draw, &mut Sources::default())
-    }
-
-    pub(super) fn sketch_parent_inverse(&self, id: ItemId) -> Pose {
-        self.parent_of(id)
-            .map_or(IDENTITY, |parent| inverse(self.world_pose(parent)))
+        self.on_reference_plane(id, None, SketchPlaneUse::Draw, &mut Sources::default())
     }
 
     pub(super) fn on_reference_plane(
         &self,
         id: ItemId,
-        local: Pose,
+        owner: Option<ItemId>,
         usage: SketchPlaneUse,
         sources: &mut Sources,
     ) -> Option<Solid> {
@@ -236,7 +227,6 @@ impl Document {
         if faces.is_empty() {
             return self
                 .base_plane_frame(id)?
-                .in_frame(local)
                 .place_feature(usage)
                 .ok();
         }
@@ -265,7 +255,7 @@ impl Document {
                 name,
                 grid: spec.grid,
                 plane: spec.plane,
-                source_placement: self.world_pose(spec.target),
+                source_placement: self.support_pose(owner, spec.target),
                 id,
                 sketch: item.name.clone(),
                 usage: SketchPlaneUse::Draw,
@@ -287,7 +277,7 @@ impl Document {
         first.usage = SketchPlaneUse::Reference {
             offset: plane.offset,
             other,
-            local,
+            local: IDENTITY,
             usage: Box::new(usage),
         };
         Some(Solid::OnFace(Box::new(first)))
@@ -303,7 +293,7 @@ impl Document {
         (input.position, input.rotation) = self.world_pose(body);
         let solid = self.recipe_using(body, true, &mut sources)?;
         let usage = Self::mirror_plane_use(&input, input.kind.default_whole_pattern(), solid, 0., true);
-        self.on_reference_plane(plane, IDENTITY, usage, &mut sources)
+        self.on_reference_plane(plane, None, usage, &mut sources)
     }
 
     pub fn check_mirror_plane(&self, body: ItemId, plane: ItemId) -> Result<(), String> {

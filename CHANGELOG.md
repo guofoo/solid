@@ -4,6 +4,20 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## Fix release (number given at the merge)
 
+### Planes and sketches on faces
+
+- Loft and Sweep ask for unused sketches when a reference plane is selected. The selection and unsaved edits are kept.
+- New items leave missing sketch supports and named edges and faces available for repair. Save checks that Open can read the file before replacing the previous copy.
+- A plane whose old face name could mean either of two extrusion caps survives Save and Open. It keeps its reference for Use Pick.
+- Duplicating a part with a boss on its own face plane brings that plane along. The copied boss follows its own stock when moved. Planes on other parts stay linked to those parts.
+- Position now moves a separate part made from a sketch on a datum or another part’s face. Its sketch still follows changes to the support. Copying the boss and its support together moves each by the same 20 mm.
+- Adding a primitive beside a part made on a plane or face uses the rebuilt part’s bounds, including the plane distance and changes to its support. A mirror built on a picked face also gets its full clearance.
+- Use Pick keeps a plane sketch’s Separate body setting when attaching it directly to a face.
+- Removing a Hole keeps planes and sketches attached to faces that survive. When deleting an Intersect exposes two bodies, each plane follows the body that supplied its face.
+- Loft finds sections on a face and a datum in either order. Sweep also resolves either type of support for the profile and the path.
+
+### History and outlines
+
 - Opening a side of an extruded plate could turn its hole into a solid plug. The feature now reports “no closed outline” and keeps the last good picture until the contour is closed.
 - A Fillet above a failed Hole could stay at “Checking feature history” when its sketch was on an offset base plane. History now resolves the sketch and returns the rebuilt body or the reason it failed.
 - Closing two pieces of an old outline into separate loops used to give the first loop the old face name. Both now receive new names, in either drawing order. A feature on the old face reports that it is gone.

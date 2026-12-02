@@ -457,3 +457,293 @@ fn a_separate_boss_builds_on_the_surviving_face_of_another_part() {
         assert_eq!(plate.failed_items(&doc).map(|i| i.id).collect::<Vec<_>>(), [hole]);
     }
 }
+
+#[test]
+fn an_ambiguous_cap_keeps_its_named_plane_and_face_sketch_through_save_and_reopen() {
+    for midway in [false, true] {
+        let mut doc = Document::new();
+        let sk = doc.add_sketch(Plane::Xz);
+        for x in [0., 20.] {
+            doc.sketch_add(sk, Outline::Circle { center: [x, 0.], radius: 4. }).unwrap();
+        }
+        let stock = doc.extrude(sk, 8.).unwrap();
+        let mut engine = MeshEngine::new();
+        let (top, mut name) = face(&doc, &mut engine, stock, [0., 8., 0.], [0., 1., 0.]);
+        name.faces[0].parents.clear(); // The old name says "top" but does not identify an island.
+        let (support, names) = if midway {
+            let (bottom, other) = face(&doc, &mut engine, stock, [0.; 3], [0., -1., 0.]);
+            (PlaneSupport::Midway([bottom, top]), vec![other, name.clone()])
+        } else {
+            (PlaneSupport::Face(top), vec![name.clone()])
+        };
+        let plane = doc.add_reference_plane(ReferencePlane { support, offset: 0. }, names).unwrap();
+        let attached = doc.add_sketch(top.plane);
+        doc.attach_sketch(attached, stock, name, top.grid, top.plane, ([0.; 3], [0.; 3])).unwrap();
+        let path = std::env::temp_dir().join(format!("solid-ambiguous-plane-{}-{midway}.solid", std::process::id()));
+        std::fs::write(&path, doc.to_json()).unwrap();
+        let mut opened = Document::open(&path).unwrap();
+        opened.rename(plane, "Between caps");
+        opened.save(&path).unwrap();
+        let reopened = Document::open(&path).unwrap();
+        assert_eq!(opened.to_json(), reopened.to_json());
+        assert!(engine.build(&reopened.reference_plane_query(plane).unwrap()).is_err());
+        assert!(engine.build(&reopened.sketch_plane_query(attached).unwrap()).is_err());
+        std::fs::remove_file(path).unwrap();
+    }
+}
+
+#[test]
+fn duplicating_a_joined_boss_copies_its_face_plane_but_keeps_external_planes_shared() {
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = doc.add(ShapeKind::Box);
+    let (top, name) = face(&doc, &mut engine, stock, [0., 10., 0.], [0., 1., 0.]);
+    let plane = doc.add_reference_plane(ReferencePlane {
+        support: PlaneSupport::Face(top), offset: 0.,
+    }, vec![name]).unwrap();
+    let sk = doc.add_sketch_on_plane(plane).unwrap();
+    doc.sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+    let (joined, _) = doc.extrude_on_body(CombineMode::Union, stock, sk, 4.).unwrap();
+    let original = engine.build(&doc.tagged_solid_of(joined).unwrap()).unwrap();
+    let before = doc.to_json();
+    let copy = doc.duplicate(&[joined])[0];
+    let inputs = doc.inputs_of(copy);
+    let copy_stock = inputs[0].id;
+    let copy_sketch = doc.inputs_of(inputs[1].id)[0];
+    let copied_plane = copy_sketch.plane_link.unwrap().plane;
+    assert_ne!(copied_plane, plane);
+    assert_eq!(doc.plane_stock(copied_plane), Some(copy_stock));
+    assert_eq!(doc.item(copied_plane).unwrap().pick_names[0].as_ref().unwrap().faces[0].item, copy_stock);
+    doc.set_position(copy, [100., 0., -50.]);
+    let built = engine.build(&doc.tagged_solid_of(copy).unwrap()).unwrap();
+    assert_eq!(built.exact_bounds, original.exact_bounds);
+    assert!(!built.combination.unwrap().separate_pieces);
+    assert!(built.centre.iter().zip(original.centre).all(|(a,b)| (a-b).abs() < 1e-7));
+    assert!(doc.undo() && doc.undo());
+    assert_eq!(doc.items(), Document::from_json(&before).unwrap().items());
+    assert!(doc.redo());
+    assert_eq!(Document::from_json(&doc.to_json()).unwrap().items(), doc.items());
+
+    let outside = doc.add_sketch_on_plane(plane).unwrap();
+    let copied_sketch = doc.duplicate(&[outside])[0];
+    assert_eq!(doc.item(copied_sketch).unwrap().plane_link.unwrap().plane, plane);
+}
+
+#[test]
+fn an_independent_body_moves_with_its_position_on_a_datum_or_an_external_face() {
+    for support in ["base", "face plane", "direct"] {
+        let mut doc = Document::new();
+        let mut engine = MeshEngine::new();
+        let stock = doc.add(ShapeKind::Box);
+        let (top, name) = face(&doc, &mut engine, stock, [0., 10., 0.], [0., 1., 0.]);
+        let sk = if support == "direct" {
+            let sk = doc.add_sketch(top.plane);
+            doc.attach_sketch(sk, stock, name, top.grid, top.plane, ([0.,10.,0.], [0.;3])).unwrap();
+            sk
+        } else {
+            let (support, names) = if support == "base" {
+                (PlaneSupport::Base(Plane::Xz), vec![])
+            } else { (PlaneSupport::Face(top), vec![name]) };
+            let plane = doc.add_reference_plane(ReferencePlane { support, offset: 20. }, names).unwrap();
+            doc.add_sketch_on_plane(plane).unwrap()
+        };
+        doc.set_separate_body(sk, true);
+        doc.sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+        let body = doc.extrude(sk, 4.).unwrap();
+        let centre = engine.build(&doc.tagged_solid_of(body).unwrap()).unwrap().centre;
+        for offset in [[100.,0.,0.], [-70.,3.,15.]] {
+            doc.set_position(body, offset);
+            let reopened = Document::from_json(&doc.to_json()).unwrap();
+            let mesh = engine.build(&reopened.tagged_solid_of(body).unwrap()).unwrap();
+            for axis in 0..3 {
+                let world = mesh.centre[axis] + reopened.item(body).unwrap().position[axis];
+                assert!((world - centre[axis] - offset[axis]).abs() < 1e-7, "{support}: {world}");
+            }
+        }
+    }
+}
+
+#[test]
+fn new_primitives_clear_extrusions_on_offset_planes_after_edits_in_both_directions() {
+    for (offset, height) in [(40., 4.), (-40., -4.)] {
+        let mut doc = Document::new();
+        let plane = doc.add_reference_plane(ReferencePlane {
+            support: PlaneSupport::Base(Plane::Yz), offset: 0.,
+        }, vec![]).unwrap();
+        let sk = doc.add_sketch_on_plane(plane).unwrap();
+        doc.sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+        let body = doc.extrude(sk, height).unwrap();
+        doc.set_plane_offset(plane, offset);
+        doc.set_position(body, [30., 0., 0.]);
+        let mut engine = MeshEngine::new();
+        let mesh = engine.build(&doc.tagged_solid_of(body).unwrap()).unwrap();
+        let right = mesh.exact_bounds.unwrap()[1][0] + 30.;
+        let next = doc.add(ShapeKind::Box);
+        let left = doc.item(next).unwrap().position[0] - 20.;
+        assert!((left - right - 20.).abs() < 1e-6, "{offset}, {height}: {left} vs {right}");
+    }
+}
+
+#[test]
+fn new_primitives_clear_a_boss_after_its_support_face_moves() {
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = doc.add(ShapeKind::Box);
+    let (end, name) = face(&doc, &mut engine, stock, [20., 0., 0.], [1., 0., 0.]);
+    let plane = doc.add_reference_plane(ReferencePlane {
+        support: PlaneSupport::Face(end), offset: 35.,
+    }, vec![name]).unwrap();
+    let sk = doc.add_sketch_on_plane(plane).unwrap();
+    doc.set_separate_body(sk, true);
+    doc.sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+    let body = doc.extrude(sk, 14.).unwrap();
+    doc.set_position(stock, [60., 10., 0.]);
+    let right = engine.build(&doc.tagged_solid_of(body).unwrap()).unwrap().exact_bounds.unwrap()[1][0];
+    let next = doc.add(ShapeKind::Cylinder);
+    let item = doc.item(next).unwrap();
+    assert!(item.position[0] - item.shape().unwrap().half_extents()[0] >= right + 19.999);
+}
+
+#[test]
+fn removing_a_hole_keeps_surviving_plane_faces_and_sketch_edges_on_the_stock() {
+    for delete in [false, true] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let hole = doc.hole(stock, 4., Some(5.), solid_engine::FacePick {
+            point: [8., 10., 5.], normal: [0., 1., 0.],
+        }).unwrap();
+        let mut engine = MeshEngine::new();
+        let (top, name) = face(&doc, &mut engine, hole, [0., 10., 0.], [0., 1., 0.]);
+        let (bottom, underside) = face(&doc, &mut engine, hole, [0., -10., 0.], [0., -1., 0.]);
+        let plane = doc.add_reference_plane(ReferencePlane {
+            support: PlaneSupport::Face(top), offset: 4.,
+        }, vec![name.clone()]).unwrap();
+        let middle = doc.add_reference_plane(ReferencePlane {
+            support: PlaneSupport::Midway([top, bottom]), offset: 0.,
+        }, vec![name.clone(), underside]).unwrap();
+        let sk = doc.add_sketch(top.plane);
+        doc.attach_sketch(sk, hole, name, top.grid, top.plane, ([0.,10.,0.], [0.;3])).unwrap();
+        let mesh = engine.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
+        let edge = mesh.sketch_edges.iter().find(|e| e.boundary && matches!(e.curve,
+            Some(solid_engine::ProjectedCurve::Line { a, b }) if a[0] == 20. && b[0] == 20.)).unwrap();
+        let line = doc.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[0];
+        doc.sketch_add(sk, Outline::Circle { center: [0.;2], radius: 2. }).unwrap();
+        let point = doc.sketch_geometry(sk).unwrap().curves[1].1.center().unwrap();
+        doc.sketch_constrain(sk, solid_engine::Constraint::DistanceToLine(point, line, 20.)).unwrap();
+        if delete { doc.delete_features(&[hole]).unwrap(); } else { assert!(doc.release(hole)); }
+        let reopened = Document::from_json(&doc.to_json()).unwrap();
+        for (id, y) in [(plane, 24.), (middle, 10.)] {
+            assert!(reopened.item(id).unwrap().reference_plane().unwrap().support.faces().iter().all(|f| f.target == stock));
+            let mesh = engine.build(&reopened.reference_plane_query(id).unwrap()).unwrap();
+            assert!((mesh.sketch_frame.unwrap().position[1] - y).abs() < 1e-8);
+        }
+        assert_eq!(reopened.sketch_attachment(sk).unwrap().target, stock);
+        let mesh = engine.build(&reopened.sketch_plane_query(sk).unwrap()).unwrap();
+        assert!(mesh.sketch_geometry.is_some() && mesh.sketch_error.is_none());
+        assert!(doc.undo());
+        assert_eq!(doc.plane_stock(plane), Some(hole));
+    }
+}
+
+#[test]
+fn deleting_an_intersect_keeps_a_plane_on_the_input_that_generated_its_face() {
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Box);
+    doc.set_position(b, [15., 10., 0.]);
+    let part = doc.combine(CombineMode::Intersect, &[a,b]).unwrap();
+    let mut engine = MeshEngine::new();
+    let (side, name) = face(&doc, &mut engine, part, [-5.,10.,0.], [-1.,0.,0.]);
+    assert_eq!(name.faces[0].item, b);
+    let plane = doc.add_reference_plane(ReferencePlane {
+        support: PlaneSupport::Face(side), offset: 0.,
+    }, vec![name]).unwrap();
+    doc.delete_features(&[part]).unwrap();
+    assert_eq!(doc.plane_stock(plane), Some(b));
+    let mesh = engine.build(&doc.reference_plane_query(plane).unwrap()).unwrap();
+    assert!((mesh.sketch_frame.unwrap().position[0] + 5.).abs() < 1e-8);
+}
+
+#[test]
+fn mixed_datum_and_face_sections_build_in_both_loft_orders_and_sweep_roles() {
+    use solid_engine::Solid;
+    use solid_model::Kind;
+    for sweep in [false, true] {
+        for face_first in [true, false] {
+            let mut doc = Document::new();
+            let stock = doc.add(ShapeKind::Box);
+            let mut engine = MeshEngine::new();
+            let (top, name) = face(&doc, &mut engine, stock, [0.,10.,0.], [0.,1.,0.]);
+            let attached = doc.add_sketch(top.plane);
+            doc.attach_sketch(attached, stock, name, top.grid, top.plane, ([0.,10.,0.], [0.;3])).unwrap();
+            let plane = doc.add_reference_plane(ReferencePlane {
+                support: PlaneSupport::Base(if sweep { Plane::Yz } else { Plane::Xz }),
+                offset: if sweep { 0. } else { 40. },
+            }, vec![]).unwrap();
+            let datum = doc.add_sketch_on_plane(plane).unwrap();
+            let ids = if face_first { [attached, datum] } else { [datum, attached] };
+            let circle = Outline::Circle { center: [0.;2], radius: 2. };
+            doc.sketch_add(ids[0], circle.clone()).unwrap();
+            let (kind, solid, volume) = if sweep {
+                doc.sketch_add_path(ids[1], [0.;2], &[line([12.,0.])], &[]).unwrap();
+                (Kind::Sweep { profile: ids[0], path: ids[1] }, Solid::Sweep {
+                    profile: Box::new(doc.section(ids[0]).unwrap()), path: Box::new(doc.rail(ids[1]).unwrap()),
+                }, 48. * std::f64::consts::PI)
+            } else {
+                doc.sketch_add(ids[1], circle).unwrap();
+                (Kind::Loft { sections: ids.to_vec() }, Solid::Loft {
+                    sections: ids.iter().map(|&id| doc.section(id).unwrap()).collect(),
+                }, 80. * std::f64::consts::PI)
+            };
+            // The face section also projects a stock edge and dimensions one of its
+            // points. Both the projected geometry and its frame must reach the right slot.
+            let mesh = engine.build(&doc.sketch_plane_query(attached).unwrap()).unwrap();
+            let edge = mesh.sketch_edges.iter().find(|e| e.boundary && matches!(e.curve,
+                Some(solid_engine::ProjectedCurve::Line { a, b }) if a[0] == 20. && b[0] == 20.)).unwrap();
+            let point = doc.sketch_geometry(attached).unwrap().points[0].0;
+            let line = doc.convert_edges(attached, std::slice::from_ref(edge), true).unwrap()[0];
+            doc.sketch_constrain(attached, solid_engine::Constraint::DistanceToLine(point, line, 20.)).unwrap();
+            let preview = engine.build(&doc.section_candidate(&ids, solid)).unwrap();
+            assert!((preview.volume - volume).abs() < 1., "{sweep}/{face_first}: {}", preview.volume);
+            let part = doc.commit_built_section(doc.revision(), &kind).unwrap();
+            let reopened = Document::from_json(&doc.to_json()).unwrap();
+            let built = engine.build(&reopened.tagged_solid_of(part).unwrap()).unwrap();
+            assert!((built.volume - preview.volume).abs() < 1.);
+            assert!(doc.undo());
+            let entered = if sweep { doc.sweep(ids[0], ids[1]) } else { doc.loft(&ids) }.unwrap();
+            assert!(engine.build(&doc.tagged_solid_of(entered).unwrap()).is_ok());
+        }
+    }
+}
+
+#[test]
+fn model_loft_validates_the_current_face_plane_in_either_order() {
+    for reverse in [false, true] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let (face, name) = face(&doc, &mut MeshEngine::new(), stock, [0.,10.,0.], [0.,1.,0.]);
+        let p = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Face(face), offset: 0. }, vec![name]).unwrap();
+        let q = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xz), offset: 40. }, vec![]).unwrap();
+        let sections = [p, q].map(|plane| {
+            let sk = doc.add_sketch_on_plane(plane).unwrap();
+            doc.sketch_add(sk, Outline::Circle { center: [0.;2], radius: 3. }).unwrap();
+            sk
+        });
+        let ids = if reverse { [sections[1], sections[0]] } else { sections };
+        let loft = doc.loft(&ids).unwrap();
+        assert!(MeshEngine::new().build(&doc.tagged_solid_of(loft).unwrap()).is_ok());
+    }
+}
+
+#[test]
+fn a_body_mirrored_on_a_datum_cannot_be_used_as_a_sweep_path() {
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    let datum = doc.add_reference_plane(ReferencePlane {
+        support: PlaneSupport::Base(Plane::Yz), offset: 30.,
+    }, vec![]).unwrap();
+    let mirror = doc.mirror_on_plane(stock, datum).unwrap();
+    assert_eq!(doc.rail(mirror).unwrap_err(), "Choose a path sketch.");
+    assert!(doc.section(mirror).is_none());
+    assert!(doc.base_plane_sketch_frame(mirror).is_none());
+}
