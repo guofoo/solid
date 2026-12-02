@@ -1242,6 +1242,7 @@ impl App {
         }
         let edited = self.displayed_revision != self.s.doc.revision();
         self.displayed_revision = self.s.doc.revision();
+        let previous_root_revision = self.s.root_builds.revision;
         let s = &mut self.s;
         s.added.retain(|id| s.doc.parent_of(*id).is_none() && s.doc.item(*id).is_some_and(|i| i.visible));
         s.retain_visible_selection();
@@ -1268,7 +1269,9 @@ impl App {
         s.sync_build_drag();
         if let Some(mut job) = plan.then(|| s.next_job()).flatten() {
             // Successful modifier validation already supplied the new root's mesh.
-            job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current && (b.mesh.named_root == Some(*id) || s.root_builds.finalized.contains(id))));
+            job.bodies.retain(|(id, _)| !s.bodies.get(id).is_some_and(|b| b.current
+                && (s.root_builds.finalized.contains(id)
+                    || b.mesh.named_root == Some(*id) && !s.root_builds.pending.contains(id))));
             if let Some(worker) = &s.worker {
                 s.root_builds.mark_pending(&job, worker.refines());
                 worker.submit_with_previous(job, |id| s.bodies.get(&id).map(|body| body.mesh.as_ref()));
@@ -1286,20 +1289,27 @@ impl App {
             }
         }
         if plan { s.request_failed_previews(); }
+        let modifier_pending = s.pending_modifier.is_some() || s.pending_pattern.is_some();
         if s.pending_modifier.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_modifier = None;
-        }
-        if s.pending_sections.as_ref().is_some_and(|pending| !pending.current(s)) {
-            s.pending_sections = None;
         }
         if s.pending_pattern.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_pattern = None;
         }
+        if modifier_pending && s.pending_modifier.is_none() && s.pending_pattern.is_none() {
+            if let Some(worker) = &s.modifier_worker { worker.cancel(); }
+        }
+        if s.pending_sections.as_ref().is_some_and(|pending| !pending.current(s)) {
+            s.pending_sections = None;
+            if let Some(worker) = &s.section_worker { worker.cancel(); }
+        }
         if s.pending_revolve.is_some_and(|(rev, sk)| rev != s.doc.revision() || s.selection != [sk] || s.editor.is_some()) {
             s.pending_revolve = None;
+            if let Some(worker) = &s.revolve_worker { worker.cancel(); }
         }
         if s.pending_extrusion.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_extrusion = None;
+            if let Some(worker) = &s.extrusion_worker { worker.cancel(); }
         }
         let sketch_selection: Vec<_> = s.selection.iter().filter_map(|&id| s.doc.item(id))
             .filter(|item| features::sketch(&s.doc, item.id).is_some()
@@ -1307,6 +1317,7 @@ impl App {
             .map(|item| item.id).collect();
         let sketch_changed = self.sketch_selection != sketch_selection;
         self.sketch_selection = sketch_selection;
+        if self.s.root_builds.revision != previous_root_revision { self.cancel_replacements(cx); }
         if plan { self.show_scene(cx); } else { self.refresh_scene_selection(cx); }
         let editor_changed = self.s.editor.is_some() || self.sketch_frame.is_some();
         if plan || sketch_changed || editor_changed { self.refresh_sketches(cx); }

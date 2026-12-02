@@ -13,18 +13,34 @@ pub struct PreparedBody {
 impl PreparedBody {
     /// Pack the body, its picked highlights and the current cut on the geometry worker.
     pub fn new(body: &SceneBody, picked: impl Iterator<Item = Part>, hover: Option<PartHit>, section: Option<Section>) -> Self {
-        let mesh = &body.mesh;
+        let mut ready = Self {
+            faces: face_buffers(&body.mesh),
+            edges: line_buffers(&body.mesh.edges),
+            overlays: Vec::new(),
+            hover: None,
+            cut: None,
+        };
+        ready.update_picks(body, picked, hover);
+        ready.update_cut(body, section);
+        ready
+    }
+
+    /// Update dynamic highlights without repacking the mesh.
+    pub fn update_picks(&mut self, body: &SceneBody, picked: impl Iterator<Item = Part>, hover: Option<PartHit>) {
         let mut seen = std::collections::HashSet::new();
-        let overlays = picked.chain(hover.map(|h| h.part)).filter(|p| seen.insert(*p)).filter_map(|part| {
-            let (fill, outline) = parts::part_geometry(mesh, part)?.buffers(mesh);
+        self.overlays = picked.chain(hover.map(|h| h.part)).filter(|p| seen.insert(*p)).filter_map(|part| {
+            let (fill, outline) = parts::part_geometry(&body.mesh, part)?.buffers(&body.mesh);
             Some((part, fill, outline))
         }).collect();
-        Self {
-            faces: face_buffers(mesh),
-            edges: line_buffers(&mesh.edges),
-            overlays, hover,
-            cut: section.map(|s| PreparedCut::new(body, s.local(&body.matrix))),
-        }
+        self.hover = hover;
+    }
+
+    pub fn update_cut(&mut self, body: &SceneBody, section: Option<Section>) {
+        self.cut = section.map(|s| PreparedCut::new(body, s.local(&body.matrix)));
+    }
+
+    pub fn forget_hover(&mut self) {
+        self.hover = None;
     }
 }
 
@@ -42,6 +58,18 @@ impl SolidViewportRef {
             .get_or_insert_with(SectionWorker::new).prepare(prepare);
     }
 
+    /// Only the newest awaiting replacement for each body needs preparation.
+    pub fn prepare_body_replacement(&self, id: u64, generation: u64, prepare: impl FnOnce() + Send + 'static) {
+        self.borrow_mut().expect("viewport").state.section_worker
+            .get_or_insert_with(SectionWorker::new).prepare_body(id, generation, prepare);
+    }
+
+    pub fn cancel_body_replacements(&self) {
+        if let Some(inner) = self.borrow() {
+            if let Some(worker) = &inner.state.section_worker { worker.cancel_bodies(); }
+        }
+    }
+
     /// Install prepared buffers together. The app checks the placement, picks and section before publication.
     pub fn install_replacement(&self, cx: &mut Cx, body: SceneBody, ready: PreparedBody) {
         let Some(mut inner) = self.borrow_mut() else { return };
@@ -56,6 +84,7 @@ impl SolidViewportRef {
             });
         }
         if s.hover_part.is_some_and(|(old, _)| old == id) {
+            s.refresh_hover |= ready.hover.is_none();
             s.hover_hit = ready.hover;
             s.hover_part = ready.hover.map(|h| (id, h.part));
         }
