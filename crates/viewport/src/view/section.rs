@@ -347,7 +347,7 @@ impl SolidViewport {
         let Some(arrow) = &self.state.arrow else { return };
         let lit = self.state.hover_handle == Some(Handle::Section)
             || matches!(self.state.drag, Drag::MoveSection { .. });
-        self.draw_body.model = to_mat4(&arrow_matrix(normal, pivot, size));
+        self.draw_body.model = self.state.camera.model_matrix(&arrow_matrix(normal, pivot, size));
         self.draw_body.color = if lit { vec4(0.05, 0.74, 0.75, 1.) } else { vec4(0.04, 0.53, 0.57, 1.) };
         self.draw_body.tint = Vec4f::default();
         self.draw_body.tune = vec4(HANDLE_DEPTH_SCALE, 1.0, 0.0, depth_band);

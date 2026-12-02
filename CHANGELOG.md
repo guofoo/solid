@@ -21,6 +21,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   depth-buffer adjustment in both views.
 - After fitting parts a kilometre apart, the first wheel step out once zoomed
   sharply in. Fit, sketch framing and the wheel now share the same scale range.
+- A fitted box at X = 1,000,000,000 mm was pickable but invisible. Drawing
+  now subtracts the camera target from each placement before rounding for
+  the GPU, including the highlights, sketches and handles.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 

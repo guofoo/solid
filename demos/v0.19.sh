@@ -356,5 +356,31 @@ with opened(plate, 'slanted') as w:
     w.enter(1, 'X')
     w.field(1, 'X')
     w.expect('static_text "Axis"')
+# Moving a part far from zero must preserve its size in the frame as well as its pick.
+reference = {}
+for offset in (0,10**9,-10**9):
+    path = out / f'placed-{offset}.solid'
+    fixture(path,[item(1,'Block',position=(offset,0,0),shape=dict(type='box',width=40,height=20,depth=30))],1)
+    with opened(path,path.stem) as w:
+        w.press('Block')
+        w.volume()
+        w.rc('key','c=Escape','wait=1')
+        for projection in ('parallel','perspective'):
+            if projection == 'perspective': w.press('Perspective')
+            for view in ('Front','Iso'):
+                w.press(view)
+                w.press('Fit')
+                canvas = w.canvas()
+                pixels = coloured_pixels(w.frame(f'placed-{offset}-{projection}-{view}'),canvas)
+                assert len(pixels)>10000, (offset,projection,view,'missing body',len(pixels))
+                key = (projection,view)
+                if offset == 0: reference[key] = pixels
+                else: assert len(reference[key]^pixels) < .01*len(pixels), (offset,key,'silhouette changed')
+                if view == 'Front':
+                    x,y,width,height = canvas
+                    w.click(x+width//2,y+height//2)
+                    w.expect('800 mm2')
+                    w.rc('key','c=Escape','wait=1')
+        print(f'ok   fitted and picked the box at X={offset} mm in both projections',flush=True)
 print('PASS')
 PY

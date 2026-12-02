@@ -306,7 +306,7 @@ impl SolidViewport {
             let Some(g) = &overlay.geometry else {
                 continue;
             };
-            let model = to_mat4(&self.state.shown[overlay.body_index].body.matrix);
+            let model = self.state.camera.model_matrix(&self.state.shown[overlay.body_index].body.matrix);
             let plane = self.state.clip_uniform(overlay.body_id);
             self.draw_fill.clip_plane = plane;
             self.draw_edge.clip_plane = plane;
