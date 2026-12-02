@@ -7,7 +7,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Closing a document while another process was starting could leave a brief “open in
   another copy” warning. Closing now releases the lease immediately. A deleted file's
   number stays reserved for the lifetime of its lease. A hard link to the current file
-  still warns after Save replaces the file.
+  still warns after Save replaces the file. A finished recovery copy and the Recent list also become
+  available as soon as the previous writer lets go.
 - Test windows and release demos use private document registries. Copies opened by the
   same demo can still warn each other. If Solid cannot check the registry within two
   seconds, Open and Save go ahead and the window says it cannot tell who has the file open.

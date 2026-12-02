@@ -118,9 +118,9 @@ mod tests {
 /// Save's atomic replacement and remains safe to reuse after a crash.
 pub(super) struct OpenDocument {
     canonical: PathBuf,
-    lease: Arc<RegistryLock>,
+    lease: Arc<FileLock>,
     // Release the sidecar before the OS can recycle the pinned inode.
-    inode: Option<(Arc<RegistryLock>, PinnedFile)>,
+    inode: Option<(Arc<FileLock>, PinnedFile)>,
 }
 
 impl OpenDocument {
@@ -243,23 +243,23 @@ fn claim_identity(registry: &Path, canonical: PathBuf, file: Option<PinnedFile>,
 }
 
 // close alone releases flock only after every inherited descriptor has closed.
-struct RegistryLock(fs::File);
+pub(crate) struct FileLock(pub(crate) fs::File);
 
-impl std::ops::Deref for RegistryLock {
+impl std::ops::Deref for FileLock {
     type Target = fs::File;
     fn deref(&self) -> &Self::Target { &self.0 }
 }
 
-impl Drop for RegistryLock {
+impl Drop for FileLock {
     fn drop(&mut self) { let _ = self.0.unlock(); }
 }
 
-fn open_lock(path: &Path) -> io::Result<RegistryLock> {
-    fs::OpenOptions::new().read(true).write(true).create(true).truncate(false).open(path).map(RegistryLock)
+fn open_lock(path: &Path) -> io::Result<FileLock> {
+    fs::OpenOptions::new().read(true).write(true).create(true).truncate(false).open(path).map(FileLock)
 }
 
 /// Called under the gate. Exclude our own shared lock from an exclusive probe.
-fn reserve(lease: Arc<RegistryLock>, own: bool, anyway: bool) -> io::Result<Option<Arc<RegistryLock>>> {
+fn reserve(lease: Arc<FileLock>, own: bool, anyway: bool) -> io::Result<Option<Arc<FileLock>>> {
     if own {
         if !anyway {
             lease.unlock()?;
