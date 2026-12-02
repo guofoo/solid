@@ -215,7 +215,7 @@ pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &std::col
     use std::collections::HashMap;
     let owners: HashMap<_, _> = items.iter().filter_map(|item| {
         let Kind::Extrude { sketch, .. } = item.kind else { return None };
-        let sketch = items[*indices.get(&sketch)?].sketch()?;
+        let Kind::Sketch(sketch) = &items[*indices.get(&sketch)?].kind else { return None };
         let outline = match sketch.outlines.as_slice() { [(id, _)] => Some(*id), _ => None };
         Some((item.id, outline))
     }).collect();

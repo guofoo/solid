@@ -549,22 +549,24 @@ impl Document {
         if self.check_duplicate_copies(ids).is_err() { return Vec::new(); }
         let mut copies = Vec::new();
         let mut new_roots = Vec::new();
+        let mut sketch_ids = Vec::new();
         let mut next_id = self.next_id;
         for id in ids.iter().copied().filter(|id| self.parent_of(*id).is_none()) {
             let Some(root) = self.item(id) else { continue };
-            new_roots.push(self.copy_subtree(root, &mut next_id, &mut copies));
+            new_roots.push(self.copy_subtree(root, &mut next_id, &mut copies, &mut sketch_ids));
         }
         if copies.len() as u64 > self.remaining_item_ids() { return Vec::new(); }
         if !copies.is_empty() {
             self.record();
             self.next_id = next_id;
+            self.sketch_ids.extend(sketch_ids);
             self.items.extend(copies);
             self.changed();
         }
         new_roots
     }
 
-    fn copy_subtree(&self, root: &Item, next_id: &mut ItemId, copies: &mut Vec<Item>) -> ItemId {
+    fn copy_subtree(&self, root: &Item, next_id: &mut ItemId, copies: &mut Vec<Item>, sketch_ids: &mut Vec<(ItemId, SketchIds)>) -> ItemId {
         // Children receive IDs and names in their original traversal order,
         // including in a file at the full history depth.
         let mut pending = vec![root];
@@ -621,6 +623,9 @@ impl Document {
             }
             copy.id = *next_id;
             *next_id = copy.id.saturating_add(1);
+            if let Some(sketch) = item.sketch() {
+                sketch_ids.push((copy.id, self.sketch_next_ids(item.id, sketch)));
+            }
             assigned.insert(item.id, copy.id);
             copies.push(copy);
         }
