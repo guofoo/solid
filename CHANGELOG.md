@@ -49,6 +49,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   ("bracket"), or "Untitled" before the document is saved. Two parts with the same name
   stay two solids. A STEP made by Solid and imported again therefore arrives under the
   part's name.
+- The offer to recover work gives its time as your clock shows it ("from less than a
+  minute ago (14:22:39)"), not in UTC.
 
 **Known problems**
 

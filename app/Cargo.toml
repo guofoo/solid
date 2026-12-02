@@ -11,6 +11,7 @@ solid-model = { workspace = true }
 solid-viewport = { workspace = true }
 solid-worker = { workspace = true }
 makepad-widgets = { workspace = true }
+makepad-civil-time = { workspace = true }
 
 # Linked into the manual macOS dialog check only (demos/manual/dialogs.sh).
 [[example]]
