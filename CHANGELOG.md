@@ -2,6 +2,12 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- A length field used to accept an area, so `2in*3in` could silently make a part
+  3,870.96 mm wide. Expressions now carry their units through arithmetic and
+  parentheses. A field explains when the result has the wrong kind.
+
 ## v0.22 “Sketch on the part” (2026-12-02)
 
 - In **Edit Sketch** on a flat face, click a support edge and press **Convert**. Shift-click
