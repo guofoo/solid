@@ -105,6 +105,14 @@ fn world_matrix_from(doc:&Document, mut id:ItemId, mut frame:Option<&solid_engin
     }
     world
 }
+// Placement for a newly inserted world-space tool under the stock’s old parent.
+pub(super) fn world_in_parent(doc: &Document, body: ItemId) -> Option<([f64;3], [f64;3])> {
+    let m = world_matrix(doc, doc.parent_of(body)?);
+    let inverse = std::array::from_fn(|i| std::array::from_fn(|j| if j < 3 { m[j][i] }
+        else { -(0..3).map(|k| m[k][i]*m[k][3]).sum::<f64>() }));
+    Some(solid_engine::placement_from_matrix(inverse))
+}
+
 pub fn sketch_plane(m: M34, plane: Plane) -> SketchPlane {
     let (u, v, _) = solid_engine::plane_axes(plane);
     let rotate = |p: [f64; 3]| std::array::from_fn(|i| (0..3).map(|k| m[i][k] * p[k]).sum());
@@ -137,6 +145,7 @@ impl State {
 
     pub fn new_sketch(&mut self, plane: Plane) -> String {
         let id = self.doc.add_sketch(plane);
+        if self.rollback.is_some() { self.rollback_sketches.push(id); }
         self.selection = vec![id];
         self.enter_editor(id, SketchTool::Line, Vec::new())
     }
@@ -235,6 +244,7 @@ impl State {
             && matches!(
                 cmd,
                 Command::Add(_)
+                    | Command::RollBack | Command::RollForward
                     | Command::Plane
                     | Command::Combine(_)
                     | Command::Finish(_)
@@ -270,6 +280,7 @@ impl State {
     // Validate the actual attached cutter after resolving its plane on the worker.
     fn start_face_cut(&mut self, profile: ItemId, base: ItemId) -> String {
         let doc = self.doc.build_snapshot();
+        let omitted = self.history.omitted_items();
         let revision = self.doc.revision();
         self.pending_cut = Some((revision, profile, base));
         self.cut_worker
@@ -278,7 +289,7 @@ impl State {
                 use solid_engine::{BuildError, Engine};
                 let validate = || {
                     let mut engine = MeshEngine::new();
-                    let stock = doc.solid_of(base).ok_or_else(|| BuildError {
+                    let stock = doc.history_recipe(base, false, &omitted).ok_or_else(|| BuildError {
                         message: "Select a body for Extrude Cut".into(),
                     })?;
                     let mut reason = BuildError {
@@ -291,7 +302,7 @@ impl State {
                         let (root, _) = candidate
                             .extrude_on_body(CombineMode::Cut, base, profile, if below { -10. } else { 10. })
                             .map_err(|message| BuildError { message })?;
-                        let cut = candidate.solid_of(root).unwrap();
+                        let cut = candidate.history_recipe(root, false, &omitted).unwrap();
                         let after = match engine.build_cancellable(&cut, stop) {
                             Ok(mesh) => mesh,
                             Err(err) => {
@@ -330,18 +341,17 @@ impl State {
     fn start_cut(&mut self, profile: ItemId, base: ItemId) -> String {
         if self.doc.sketch_has_support(profile) { return self.start_face_cut(profile,base); }
         use solid_viewport::math::{cross, dot, sub};
-        let body = self.doc.item(base).unwrap();
         let sk = self.doc.item(profile).unwrap();
-        let base_placement = (body.position, body.rotation);
+        let matrix = world_matrix(&self.doc, base);
+        let base_placement = solid_engine::placement_from_matrix(matrix);
         let sketch_placement = (sk.position, sk.rotation);
         let plane = self.root_sketch(profile).unwrap().plane;
         let frame = sketch_plane(world_matrix(&self.doc, profile), plane);
-        let matrix = solid_engine::placement_matrix(body.position, body.rotation);
         let origin = sub(matrix.map(|row| row[3]), frame.origin);
         let to_plane = [frame.u, frame.v, cross(frame.u, frame.v)].map(|axis| {
             std::array::from_fn(|j| if j == 3 { dot(axis, origin) } else { dot(axis, matrix.map(|row| row[j])) })
         });
-        let source = self.doc.solid_of(base).unwrap();
+        let Some(source) = self.displayed_solid(base, false) else { return "The selected body has no solid".into() };
         let cached = self.bodies.get(&base).filter(|b| b.current).map(|b| b.mesh.clone());
         let outline = self.doc.profile_of(profile).unwrap();
         let revision = self.doc.revision();
@@ -404,7 +414,7 @@ impl State {
         let (below, built) = reply.bodies.into_iter().next()?;
         let mesh = match built { Ok(mesh) => mesh, Err(error) => return Some(error.message) };
         let (result,tool)=match self.combine_extrusion(profile,base,CombineMode::Cut,if below==1 {-10.} else {10.}) {Ok(ids)=>ids,Err(e)=>return Some(e)};
-        self.accept_body(result, Ok(mesh));
+        if self.doc.parent_of(result).is_none() { self.accept_body(result, Ok(mesh)); }
         Some(self.extrusion_height_note(result, tool))
     }
 
@@ -462,11 +472,12 @@ impl State {
             };
             let Some((profile,base))=pair else { return needs.into(); };
             if self.root_sketch(profile).is_none()
-                || (attached.is_none() && self.doc.parent_of(base).is_some())
+                || (!self.command_body(base) && (attached.is_none() || self.rollback.is_some()))
                 || !self.doc.item(base).is_some_and(|i| i.is_body())
             {
                 return needs.into();
             }
+            if let Some(reason) = self.doc.seed_insertion_refusal(base) { return reason; }
             if let Err(reason) = self.doc.check_feature_inputs(&[base]) { return reason; }
             if self.doc.remaining_item_ids() < 2 { return "There are not enough item ids for this edit".into(); }
             if feature == Feature::Cut { return self.start_cut(profile, base); }

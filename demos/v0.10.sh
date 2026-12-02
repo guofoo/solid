@@ -651,7 +651,7 @@ step "6 Sketch Top, Circle Size 20 at X 60, Extrude, Height 20, Draft 5: 20 x 20
 
 CHECK="7 a draft that closes the outline"
 enter_field 2 45
-expect_status "Extrude 1 could not be built: $DRAFT_FAILED"
+expect_status "Draft 45 degrees. Extrude 1 could not be built: $DRAFT_FAILED"
 expect "the object list" "Sweep 1, >Sketch 1, >Sketch 2, Loft 1, >Sketch 3, >Sketch 4, Extrude 1 (failed), >Sketch 5" tree
 expect "the panel's note" "$DRAFT_FAILED" build_note
 park

@@ -9,6 +9,7 @@
 pub use makepad_widgets;
 
 mod combine;
+mod history;
 mod dimensions;
 mod disk;
 mod export;
@@ -261,6 +262,10 @@ script_mod! {
                                 Heading{text: "Objects"}
                             }
                             object_list := mod.widgets.ObjectList{}
+                            View{width: Fill height: Fit flow: Right spacing: 4 padding: 4
+                                roll_back := Button{text: "Roll Back"}
+                                roll_forward := Button{text: "Roll Forward" visible: false}
+                            }
                         }
                         VLine{}
                         viewport := mod.widgets.SolidViewport{}
@@ -346,6 +351,7 @@ script_mod! {
                         }
                     }
                     Line{}
+                    rollback_status := Label{visible: false draw_text.color: #x754715}
                     Bar{
                         status := Label{text: "Ready" draw_text.color: #x4b5563}
                         open_conflict := Row{visible: false width: Fit
@@ -435,6 +441,8 @@ enum Command {
     Pattern(patterns::PatternTool),
     Suppress(bool),
     RemoveFeature,
+    RollBack,
+    RollForward,
     UsePick,
     Tool(Tool),
     Sketch(SketchCommand),
@@ -505,11 +513,13 @@ struct State {
     nested_builds: combine::BuildList,
     nested_worker: Option<DisplayWorker>,
     failed_worker: Option<Worker>,
-    failed_request: (u64, Vec<ItemId>),
+    history: history::History,
     modifier_worker: Option<Worker>,
     modifier_request: u64,
     pending_modifier: Option<finish::PendingModifier>,
     repair_view: Option<ItemId>,
+    rollback: Option<ItemId>,
+    rollback_sketches: Vec<ItemId>,
     cut_worker: Option<Worker>,
     revolve_worker: Option<Worker>,
     pending_revolve: Option<(u64, ItemId)>,
@@ -544,6 +554,7 @@ struct State {
 
 impl State {
     fn selected_repair(&self) -> Option<ItemId> {
+        if self.rollback.is_some() { return None; }
         let [id] = self.selection[..] else { return None };
         let item = self.doc.item(id)?;
         if self.repair_view == Some(id) && !self.nested_plane_supports(id).is_empty() { return Some(id); }
@@ -554,6 +565,7 @@ impl State {
     }
 
     fn repair_input(&self) -> Option<ItemId> {
+        if let Some(body) = self.rollback_body() { return Some(body); }
         let id = self.repair_view?;
         if self.doc.item(id)?.reference_plane().is_some() {
             return self.nested_plane_supports(id).into_iter().next();
@@ -572,25 +584,34 @@ impl State {
         self.repair_input().into_iter().collect()
     }
 
+    fn displayed_items(&self) -> Vec<&solid_model::Item> {
+        let mut roots = self.doc.roots();
+        if let Some(stock) = self.rollback_body().and_then(|id| self.doc.item(id)) {
+            if let Some(root) = combine::root_of(&self.doc, stock.id) {
+                if let Some(slot) = roots.iter_mut().find(|i| i.id == root.id) { *slot = stock; }
+            }
+            return roots;
+        }
+        let repair = self.repair_inputs();
+        if !repair.is_empty() {
+            if self.repair_view.and_then(|id| self.doc.item(id)).is_some_and(|i| i.reference_plane().is_some()) {
+                let owners: std::collections::HashSet<_> = repair.iter().filter_map(|&id| combine::root_of(&self.doc, id).map(|r| r.id)).collect();
+                roots.retain(|r| !owners.contains(&r.id));
+            } else {
+                roots.clear();
+            }
+            roots.extend(repair.into_iter().filter_map(|id| self.doc.item(id)));
+        }
+        roots
+    }
+
     fn scene_bodies(&self) -> Vec<SceneBody> {
         let repair = self.repair_inputs();
-        let mut shown = self.doc.roots();
-        if !repair.is_empty() {
-            let is_plane = self.repair_view.and_then(|id| self.doc.item(id)).is_some_and(|i| i.reference_plane().is_some());
-            if is_plane {
-                // Show the earlier inputs in place of their results. Unrelated roots
-                // are still available when choosing a replacement face.
-                let owners: std::collections::HashSet<_> = repair.iter().filter_map(|&id| combine::root_of(&self.doc, id).map(|root| root.id)).collect();
-                shown.retain(|item| !owners.contains(&item.id));
-            } else {
-                shown.clear();
-            }
-            shown.extend(repair.iter().filter_map(|&id| self.doc.item(id)));
-        }
-        shown.into_iter()
+        self.displayed_items().into_iter()
             .filter(|item| item.visible || repair.contains(&item.id))
             .filter_map(|item| {
                 let built = self.bodies.get(&item.id)?;
+
                 Some(SceneBody {
                     id: item.id,
                     mesh: built.view.clone(),
@@ -607,7 +628,7 @@ impl State {
 
     fn scene_to_publish(&self) -> Option<Vec<SceneBody>> {
         // Keep the installed GPU buffers until this selection has a pickable input.
-        (!self.waiting_for_repair_input()).then(|| self.scene_bodies())
+        (self.rollback.is_some() || !self.waiting_for_repair_input()).then(|| self.scene_bodies())
     }
 
     fn scene_matrix(&self, item:&solid_model::Item) -> solid_viewport::math::M34 {
@@ -622,6 +643,10 @@ impl State {
 
     fn clear_builds(&mut self) {
         self.repair_view = None;
+        self.rollback = None;
+        self.rollback_sketches.clear();
+        if let Some(worker) = &self.failed_worker { worker.cancel(); }
+        self.history = Default::default();
         self.sketch_frames.clear();
         self.sketch_pick_target = None;
         self.bodies.clear();
@@ -679,6 +704,7 @@ impl State {
             .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
         self.part_owners.retain(|id| self.selection.contains(id));
         self.unmapped_view_rows.retain(|id| self.selection.contains(id));
+        self.check_rollback_selection();
         self.repair_view = self.selected_repair();
         let input = self.repair_input();
         let sketch_pick = self.sketch_pick_target.is_some_and(|id| self.selection == [id]);
@@ -812,11 +838,13 @@ impl Default for State {
             nested_builds: Default::default(),
             nested_worker: None,
             failed_worker: None,
-            failed_request: Default::default(),
+            history: Default::default(),
             modifier_worker: None,
             modifier_request: 0,
             pending_modifier: None,
             repair_view: None,
+            rollback: None,
+            rollback_sketches: Vec::new(),
             cut_worker: None,
             revolve_worker: None,
             pending_revolve: None,
@@ -871,6 +899,10 @@ pub struct App {
     #[rust]
     pending_plane: Option<planes::PendingPlane>,
     #[rust] pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
+    #[rust]
+    displayed_revision: u64,
+    #[rust]
+    edit_status: Option<EditStatus>,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
     #[rust]
@@ -1122,9 +1154,55 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
     Some(command)
 }
 
+// A worker can answer the same edit in more than one frame. Keep the command's own
+// answer until another interaction takes its place, and replace only the build detail.
+struct EditStatus {
+    revision: u64,
+    answer: String,
+    consequence: Option<String>,
+}
+
+impl EditStatus {
+    fn message(&self) -> String {
+        let Some(detail) = &self.consequence else { return self.answer.clone() };
+        let answer = self.answer.strip_suffix(". Shift+Delete removes the whole part").unwrap_or(&self.answer);
+        format!("{}. {detail}", answer.trim_end_matches('.'))
+    }
+}
+
 impl App {
     fn status(&mut self, cx: &mut Cx, text: &str) {
+        let revision = self.s.doc.revision();
         self.hole_creation_notice = None;
+        self.edit_status = (revision != self.displayed_revision && (self.s.doc.can_undo() || self.s.doc.can_redo()))
+            .then(|| EditStatus { revision, answer: text.to_owned(), consequence: None });
+        self.show_status(cx, text);
+    }
+
+    fn hole_status_ready(&mut self, cx: &mut Cx, text: String) {
+        self.hole_creation_notice = None;
+        let message = match self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
+            Some(edit) => {
+                edit.answer = text;
+                edit.message()
+            }
+            None => text,
+        };
+        self.show_status(cx, &message);
+    }
+
+    fn build_status(&mut self, cx: &mut Cx, detail: String) {
+        let message = match self.edit_status.as_mut().filter(|e| e.revision == self.s.doc.revision()) {
+            Some(edit) => {
+                edit.consequence = Some(detail);
+                edit.message()
+            }
+            None => detail,
+        };
+        self.show_status(cx, &message);
+    }
+
+    fn show_status(&mut self, cx: &mut Cx, text: &str) {
         self.pending_sketch_hint = None;
         let text = self.s.file.as_ref().map_or(text, |file| file.operation.message());
         self.ui.label(cx, ids!(status)).set_text(cx, text);
@@ -1139,9 +1217,17 @@ impl App {
                 self.status(cx, &self.s.measurement.status());
             }
         }
+        self.displayed_revision = self.s.doc.revision();
         let s = &mut self.s;
         s.added.retain(|id| s.doc.parent_of(*id).is_none() && s.doc.item(*id).is_some_and(|i| i.visible));
         s.retain_visible_selection();
+        let notice = s.rollback_notice();
+        let banner = self.ui.label(cx, ids!(rollback_status));
+        if let Some(anchor) = s.rollback.and_then(|id| s.doc.item(id)) {
+            banner.set_text(cx, &format!("Rolled back to before {}. {}", anchor.name, export::ROLL_FORWARD));
+        }
+        banner.set_visible(cx, notice.is_some());
+        self.ui.widget(cx, ids!(roll_forward)).set_visible(cx, notice.is_some());
         s.doc.remember_selection(&s.selection);
         if let Some(e) = &mut s.editor {
             if let Some(sk) = features::sketch(&s.doc, e.id).filter(|_| s.selection == [e.id]) {
@@ -1170,6 +1256,7 @@ impl App {
                 worker.submit(job);
             }
         }
+        s.request_failed_previews();
         if s.pending_modifier.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_modifier = None;
         }
@@ -1278,7 +1365,7 @@ impl App {
         if self.s.props_item != Some(id) || self.s.doc.revision() != revision {
             self.hole_creation_notice = None;
         } else if self.s.shown_hole_face.is_some() {
-            self.status(cx, &format!("Created {}", self.s.doc.item(id).unwrap().name));
+            self.hole_status_ready(cx, format!("Created {}", self.s.doc.item(id).unwrap().name));
         }
     }
 
@@ -1391,6 +1478,16 @@ impl App {
                 scene_changed = true;
             }
         }
+        let answers: Vec<_> = self.s.history.receive.iter().flat_map(|rx| rx.try_iter()).collect();
+        let mut restored_support = false;
+        for answer in answers {
+            if answer.revision == self.s.root_builds.revision && answer.document == self.s.doc.revision() {
+                restored_support |= !answer.history.omitted.is_empty() && self.s.doc.items().iter()
+                    .any(|i| i.reference_plane().is_some() || self.s.doc.sketch_attachment(i.id).is_some_and(|a| answer.history.rows.contains_key(&a.target)));
+                failures.extend(self.s.install_history(answer));
+                scene_changed = true;
+            }
+        }
         if scene_changed { self.show_scene(cx); changed = true; }
         while let Some((built, final_answer)) = self.s.nested_worker.as_ref().and_then(DisplayWorker::poll) {
             if built.revision == self.s.nested_builds.revision {
@@ -1415,7 +1512,7 @@ impl App {
                 if let Some(message) = answer { self.ui.label(cx, ids!(status)).set_text(cx, &message); }
             }
         }
-        if scene_changed && self.s.repair_view.is_some() { self.queue_missing_hole_fields(cx); }
+        if scene_changed { self.queue_missing_hole_fields(cx); }
         let hole_fields = self.take_hole_fields();
         if let Some((id, Some(face))) = hole_fields {
             let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
@@ -1429,11 +1526,11 @@ impl App {
             self.finish_hole_notice(cx);
         } else if let Some((id, None)) = hole_fields {
             if self.hole_creation_notice == Some((id, self.s.doc.revision())) {
-                self.status(cx, &format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
+                self.hole_status_ready(cx, format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
             }
         }
         if let Some(summary) = self.s.build_failure_status(build_errors) { failures.insert(0, summary); }
-        if changed && (self.s.repair_view != self.s.selected_repair() ||
+        if changed && (restored_support || self.s.repair_view != self.s.selected_repair() ||
             (!failures.is_empty() && self.s.doc.items().len() > combine::EAGER_DEPTH)) {
             self.document_changed(cx);
         }
@@ -1453,6 +1550,7 @@ impl App {
                 self.status(cx, &self.s.selection_status());
             }
         }
+        let has_failure = !failures.is_empty();
         for id in checked {
             let notice = self.s.combination_notice(id);
             if let Some(note) = notice {
@@ -1464,8 +1562,10 @@ impl App {
                 self.s.last_combination_notices.insert(id, (revision,note));
             } else { self.s.last_combination_notices.remove(&id); }
         }
-        if !failures.is_empty() {
-            self.status(cx, &failures.join(" "));
+        if has_failure {
+            self.build_status(cx, failures.join(" "));
+        } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
+            self.show_status(cx, &failures.join(" "));
         }
     }
 
@@ -1656,8 +1756,10 @@ impl App {
             Some(item) => (self.s.measure(item), self.s.mass_note(item), self.s.body_mass(item)),
             None => (String::new(), None, None),
         };
-        let status_only = matches!(text.as_str(), "building" | "updating..." | "checking exact geometry again")
-            || self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
+        let recovered = self.s.props_item.and_then(|id| self.s.history.row(id))
+            .is_some_and(|row| row.mesh.is_some());
+        let status_only = matches!(text.as_str(), "building" | "updating..." | "checking exact geometry again" | history::ROLLED_MEASURE)
+            || !recovered && self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
         let (numbers, state) = if status_only { (text.as_str(), text.as_str()) }
         else if let Some((numbers,reason)) = text.strip_suffix(')').and_then(|s| s.rsplit_once(" ("))
             .filter(|(_,s)| s.starts_with("approximate: ")) {
@@ -1668,14 +1770,15 @@ impl App {
             text.strip_suffix(" (checking exact geometry)")
                 .map_or((text.as_str(), ""), |numbers| (numbers, "(checking exact geometry)"))
         };
-        let failed = self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
+        let failed = !recovered && self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
         for slot in [ids!(size_note_slot),ids!(mass_note_slot)] {
             self.ui.widget(cx,slot).set_visible(cx,!failed);
         }
         let sizes = self.ui.widget(cx, ids!(measure));
         sizes.set_text(cx, numbers);
         sizes.set_visible(cx, !status_only);
-        self.ui.label(cx, ids!(build_state)).set_text(cx, state);
+        self.ui.label(cx, ids!(build_state)).set_text(cx, self.s.props_item.and_then(|id| self.s.history.row(id))
+            .and_then(|row| row.reason.as_deref()).unwrap_or(state));
         self.ui.label(cx, ids!(body_mass)).set_text(cx, body_mass.as_deref().unwrap_or_default());
         let note = self.ui.widget(cx, ids!(mass_note));
         note.set_text(cx, mass.as_deref().unwrap_or_default());
@@ -2248,6 +2351,11 @@ impl App {
                 self.status(cx,&result);
                 self.document_changed(cx);
             }
+            Command::RollBack | Command::RollForward => {
+                let text = if matches!(command, Command::RollBack) { self.s.roll_back() } else { self.s.roll_forward() };
+                self.status(cx, &text);
+                self.document_changed(cx);
+            }
             Command::RemoveFeature => {
                 let message = self.s.remove_feature();
                 self.status(cx, &message);
@@ -2401,6 +2509,8 @@ impl MatchEvent for App {
             (ids!(linear_pattern), Command::Pattern(patterns::PatternTool::Linear)),
             (ids!(circular_pattern), Command::Pattern(patterns::PatternTool::Circular)),
             (ids!(mirror), Command::Pattern(patterns::PatternTool::Mirror)),
+            (ids!(roll_back), Command::RollBack),
+            (ids!(roll_forward), Command::RollForward),
             (ids!(add_plane), Command::Plane),
             (ids!(remove_feature), Command::RemoveFeature),
             (ids!(use_pick), Command::UsePick),
