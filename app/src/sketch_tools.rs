@@ -49,6 +49,8 @@ pub struct Drawing {
     completed: Option<Box<Drawing>>,
     completed_by_click: bool,
     free_return: bool,
+    // Set only on the completed draft. Its last segment owns these driving dimensions.
+    line_size: Option<(f64, Option<f64>)>,
     segments: Vec<Segment>,
     arc_stage: ArcStage,
     pointer: Option<P2>,
@@ -262,6 +264,7 @@ impl Drawing {
         let Some(&a) = self.corners.first() else {
             return Effect::Say("Click the first point before entering a size".into());
         };
+        if self.tool == SketchTool::Line { return self.typed_line(text); }
         if self.tool == SketchTool::Slot {
             let Some(&b) = self.corners.get(1) else { return Effect::Say("Click both slot centres first".into()) };
             return match read_value(text, Quantity::Length) {
@@ -300,7 +303,7 @@ impl Drawing {
                 };
                 Outline::Circle { center: a, radius }
             }
-            _ => return Effect::Say("Size applies to Rectangle, Circle and Slot".into()),
+            _ => return Effect::Say("Size applies to Line, Rectangle, Circle and Slot".into()),
         };
         self.complete(outline)
     }
@@ -801,6 +804,8 @@ mod loose_and_slot_tests {
 }
 
 mod path;
+#[cfg(test)]
+mod typed_line_tests;
 mod relations;
 pub use relations::Placement;
 #[cfg(test)]

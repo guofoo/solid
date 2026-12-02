@@ -205,7 +205,7 @@ impl Document {
         if segments.is_empty() {
             return Err("Draw at least one line or arc for the path.".into());
         }
-        self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| {
+        let (edges, _) = self.edit_sketch(sketch, Some(SketchEdit::NewGeometry), |s, ids| {
             let first = ids[0];
             let mut coordinates = vec![start];
             coordinates.extend(segments.iter().map(|seg| match seg {
@@ -267,7 +267,8 @@ impl Document {
             }
             s.draw_relations(&edges, &corners, relations, first, ids)?;
             Ok(edges)
-        })
-        .map(|(ids, _)| ids)
+        })?;
+        if relations.iter().any(|r| matches!(r, DrawRelation::Length(..))) { self.name_last_edit("Line"); }
+        Ok(edges)
     }
 }

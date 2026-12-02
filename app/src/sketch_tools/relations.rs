@@ -72,7 +72,7 @@ impl Relations {
     }
 
     fn summary(&self) -> String {
-        let mut counts = [0; 6];
+        let mut counts = [0; 8];
         if self.rectangle {
             counts[0] = 2;
             counts[1] = 2;
@@ -88,11 +88,13 @@ impl Relations {
                 DrawRelation::Coincident(..) | DrawRelation::Shared(..) | DrawRelation::PointOn(..) => 2,
                 DrawRelation::Tangent(..) => 3,
                 DrawRelation::Fix(_) => 5,
+                DrawRelation::Length(..) => 6,
+                DrawRelation::Heading(..) => 7,
             }] += 1;
         }
         counts
             .into_iter()
-            .zip(["horizontal", "vertical", "coincident", "tangent", "parallel", "fixed at the origin"])
+            .zip(["horizontal", "vertical", "coincident", "tangent", "parallel", "fixed at the origin", "length dimension", "angle dimension"])
             .filter(|(n, _)| *n > 0)
             .map(|(n, name)| format!("{n} {name}"))
             .collect::<Vec<_>>()
@@ -164,7 +166,15 @@ impl Drawing {
                 plan.snap(0, self.placements.first());
                 for (i, edge) in edges.iter().enumerate() {
                     let to = end(edge);
-                    let at = mark(click);
+                    let mut at = mark(click);
+                    if i + 1 == edges.len() {
+                        if let Some((length, angle)) = self.line_size {
+                            // The typed direction wins over a nearby automatic snap.
+                            at.free = true;
+                            plan.inferred.push(DrawRelation::Length(i, length));
+                            if let Some(a) = angle { plan.inferred.push(DrawRelation::Heading(i, a)); }
+                        }
+                    }
                     plan.snap(if closed && i + 1 == edges.len() { 0 } else { i + 1 }, self.placements.get(click));
                     click += 1;
                     let data = match *edge {
@@ -211,6 +221,7 @@ impl Drawing {
         let by_click = self.completed_by_click;
         *self = draft;
         self.free_return = false;
+        self.line_size = None;
         if by_click {
             self.placements.pop();
         }
@@ -350,7 +361,7 @@ impl Drawing {
                     // A shared path endpoint is geometry. Keep the joint when a suggested
                     // direction or tangency conflicts with a fixed point.
                     let mut fallback = Relations::default();
-                    fallback.inferred.extend(plan.inferred.iter().copied().filter(|r| links.contains(r) || matches!(r, DrawRelation::Shared(..) | DrawRelation::Fix(_))));
+                    fallback.inferred.extend(plan.inferred.iter().copied().filter(|r| links.contains(r) || matches!(r, DrawRelation::Shared(..) | DrawRelation::Fix(_) | DrawRelation::Length(..) | DrawRelation::Heading(..))));
                     match insert(&fallback) {
                         Ok(()) if fallback.inferred.iter().any(|r| matches!(r, DrawRelation::Fix(_))) => {
                             return format!("{name} added: {}. Other automatic relations were dropped: {reason}", fallback.summary());

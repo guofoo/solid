@@ -9,6 +9,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   An invalid entry leaves the sketch intact and shows how to correct it.
 - Sketch Mirror accepts either sketch axis, a centreline, or a straight drawing line
   picked last. Its copies follow the originals when you edit them.
+- Click the start of a Line, aim the pointer and type its length. You can also enter
+  a length and a counterclockwise angle from the positive horizontal axis, such as
+  `20 -45`. Return places the endpoint and leaves editable dimensions in one undo step.
 
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 

@@ -52,7 +52,11 @@ impl App {
     pub(super) fn sync_sketch_tools(&self, cx: &mut Cx) {
         let Some(e) = &self.s.editor else { return };
         let arc = e.drawing.arc_armed();
-        let caption = if e.drawing.tool == SketchTool::Circle { "Diameter" } else { "Size" };
+        let sizing_line = e.drawing.takes_line_size();
+        let caption = if sizing_line { "Length / angle" } else if e.drawing.tool == SketchTool::Circle { "Diameter" } else { "Size" };
+        let input = self.ui.text_input(cx, ids!(sketch_size));
+        let hint = if sizing_line { "20 or 20 45deg" } else { "40 20 or 12.5" };
+        if input.empty_text() != hint { input.set_empty_text(cx, hint.into()); }
         self.ui.label(cx, ids!(sketch_size_label)).set_text(cx, caption);
         for (path, tool) in [
             (ids!(sketch_trim), SketchTool::Trim),
@@ -390,6 +394,21 @@ impl App {
         true
     }
 
+    /// Start numeric entry without taking the pointer off the intended heading.
+    pub(super) fn start_line_entry(&self, cx: &mut Cx, text: &str) -> bool {
+        if !text.starts_with(|c: char| c.is_ascii_digit() || matches!(c, '.' | '+' | '-' | '('))
+            || !cx.has_key_focus(self.ui.widget(cx, ids!(viewport)).area())
+            || !self.s.editor.as_ref().is_some_and(|e| e.drawing.takes_line_size())
+            || self.s.file.is_some() || self.s.confirm_discard.is_some() || self.s.open_elsewhere.is_some() {
+            return false;
+        }
+        let input = self.ui.text_input(cx, ids!(sketch_size));
+        input.set_text(cx, text);
+        input.set_key_focus(cx);
+        if let Some(mut field) = input.borrow_mut() { field.move_cursor_text_end(cx, false); }
+        true
+    }
+
     pub(super) fn size_action(&mut self, cx: &mut Cx, actions: &Actions) {
         let Some(e) = &mut self.s.editor else { return };
         let input = self.ui.text_input(cx, ids!(sketch_size));
@@ -400,7 +419,7 @@ impl App {
             }
             let effect = e.drawing.typed(&text);
             e.drawing.record_return(modifiers.alt);
-            if matches!(effect, Effect::Add(_) | Effect::Slot(..)) {
+            if matches!(effect, Effect::Add(_) | Effect::Slot(..) | Effect::Path { .. }) {
                 input.set_text(cx, "");
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }

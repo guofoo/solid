@@ -3615,6 +3615,9 @@ impl AppMain for App {
                     && !self.allow_close(cx, Discard::Close) => request.accept_close.set(false),
             _ => {}
         }
+        if let Event::TextInput(text) = event {
+            if self.start_line_entry(cx, &text.input) { return; }
+        }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());
         if matches!(event, Event::Draw(_)) && self.dimension_value_focus {
