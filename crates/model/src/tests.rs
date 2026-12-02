@@ -735,8 +735,9 @@ fn files_that_cannot_be_opened_say_why() {
     }
 
     // A newer version.
-    let message = must_fail(r#"{"format":"solid-document","version":21,"units":"mm","items":[],"extra":{"deep":[1,2]}}"#);
-    assert!(message.contains("newer version of Solid") && message.contains("version 21"), "{message}");
+    let next = crate::file::VERSION + 1;
+    let message = must_fail(&format!(r#"{{"format":"solid-document","version":{next},"units":"mm","items":[],"extra":{{"deep":[1,2]}}}}"#));
+    assert!(message.contains("newer version of Solid") && message.contains(&format!("version {next}")), "{message}");
     assert!(must_fail(r#"{"format":"solid-document","version":99999,"items":"whatever"}"#).contains("newer version of Solid"));
 
     // Broken JSON.
@@ -800,7 +801,7 @@ fn open_and_save_report_file_problems() {
     assert_eq!(fails(Document::open(&other)), format!("Could not open \"{}\". This is not a Solid document.", other.display()));
 
     let newer = folder.file("newer.solid");
-    std::fs::write(&newer, r#"{"format":"solid-document","version":21,"units":"mm","items":[]}"#).unwrap();
+    std::fs::write(&newer, format!(r#"{{"format":"solid-document","version":{},"units":"mm","items":[]}}"#, crate::file::VERSION + 1)).unwrap();
     assert!(fails(Document::open(&newer)).contains("saved by a newer version of Solid"));
 
     let broken = folder.file("broken.solid");

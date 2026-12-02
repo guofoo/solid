@@ -110,7 +110,7 @@ impl Drawing {
             && effect == Effect::Preview && !self.arc_armed() && !self.segments.is_empty() {
             effect = self.finish_path(None);
         }
-        if matches!(effect, Effect::Say(_) | Effect::Pick(..)) {
+        if matches!(effect, Effect::Say(_) | Effect::Pick(..) | Effect::Trim(..)) {
             self.placements.pop();
         }
         self.completed_by_click = self.completed.is_some();
@@ -240,6 +240,21 @@ impl Drawing {
         if matches!(effect, Effect::Add(_) | Effect::Slot(..)) && !doc.can_add_outline() {
             self.restore_draft(*draft);
             return "No outline ids left.".into();
+        }
+        if draft.tool == SketchTool::CentreRectangle {
+            if let Effect::Add(Outline::Rect { center, size }) = effect {
+                let placement = draft.placements.first().map(|(_, p)| *p).unwrap_or_default();
+                let mut corner = Vec::new();
+                if let Some(&(at, Placement { point: Some(p), free: false })) = draft.placements.get(1) {
+                    let corners = rectangle_corners(&Outline::Rect { center, size });
+                    let i = (0..4).min_by(|&i,&j| distance(at,corners[i]).total_cmp(&distance(at,corners[j]))).unwrap();
+                    corner.push(DrawRelation::Shared(i,p));
+                }
+                return match doc.sketch_centre_rectangle(id, center, size, placement.point.filter(|_| !placement.free), !placement.free, &corner) {
+                    Ok(_) => "Added Centre Rectangle".into(),
+                    Err(e) => { self.restore_draft(*draft); e }
+                };
+            }
         }
         let mut plan = draft.relations(&effect);
         if let Some(sk) = crate::features::sketch(doc, id) {

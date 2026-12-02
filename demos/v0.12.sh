@@ -364,7 +364,7 @@ top_click -3 -3
 expect_status "Centreline added"
 press Pick
 dimension -11 -11 -4.5 -6
-dimensions=$(rc ui find role=button | awk '/button "(Length|Distance|Radius|Angle) .* = / { n++ } END { print n+0 }')
+dimensions=$(rc ui find role=button | awk '/button "(Length|Distance|Radius|Angle|Diameter) .* = / { n++ } END { print n+0 }')
 [ "$dimensions" = 8 ] || fail "expected eight driving dimensions, found $dimensions"
 park
 frame eight-dimensions
@@ -374,7 +374,7 @@ press Save
 expect_status "Saved $FILE"
 cp "$FILE" "$OUT/before-looking.solid"
 stop_app
-echo "ok   eight driving dimensions including radius, distance and angle; sketch saved"
+echo "ok   eight driving dimensions including diameter, distance and angle; sketch saved"
 
 # Reopen to establish an empty undo history before exercising the ways of looking.
 CHECK="six standard views"

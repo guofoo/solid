@@ -496,7 +496,7 @@ expect "the object list" "Sketch 1" tree
 press Circle
 expect_status "Circle: click the centre"
 plain_click 0 0
-type_field "$SIZE_FIELD" 2
+type_field "$SIZE_FIELD" 4
 key ReturnKey
 expect_outlines "1 closed outline, area 12.566 mm2"
 press Pick
@@ -504,7 +504,7 @@ plain_click 0 0
 expect_picked "Point 1 at (0, 0)"
 press "Finish Sketch"
 expect_status "Sketch 1: 1 closed outline. Extrude makes a body from it"
-step "1 Sketch Right, Circle at (0,0), Size 2: a circle of radius 2, 12.566 mm2"
+step "1 Sketch Right, Circle at (0,0), Size 4: a circle of radius 2, 12.566 mm2"
 
 CHECK="2 the path"
 press "Sketch Front"
@@ -588,7 +588,7 @@ press "Sketch Top"
 expect "the object list" "Sweep 1, >Sketch 1, >Sketch 2, Sketch 3, Sketch 4" tree
 press Circle
 funnel_click 0 0
-type_field "$SIZE_FIELD" 4
+type_field "$SIZE_FIELD" 8
 key ReturnKey
 expect_outlines "1 closed outline, area 50.265 mm2"
 press Pick
@@ -622,7 +622,7 @@ press "Sketch Top"
 expect "the object list" "Sweep 1, >Sketch 1, >Sketch 2, Loft 1, >Sketch 3, >Sketch 4, Sketch 5" tree
 press Circle
 boss_click 0 0
-type_field "$SIZE_FIELD" 10
+type_field "$SIZE_FIELD" 20
 key ReturnKey
 expect_outlines "1 closed outline, area 314.159 mm2"
 press Pick
@@ -647,7 +647,7 @@ park
 frame boss
 press "Extrude 1"
 BOSS=$(any_volume)
-step "6 Sketch Top, Circle Size 10 at X 60, Extrude, Height 20, Draft 5: 20 x 20 x 20 mm, about $BOSS mm3 (engine $V_BOSS, a true frustum 5247.895)"
+step "6 Sketch Top, Circle Size 20 at X 60, Extrude, Height 20, Draft 5: 20 x 20 x 20 mm, about $BOSS mm3 (engine $V_BOSS, a true frustum 5247.895)"
 
 CHECK="7 a draft that closes the outline"
 enter_field 2 45
