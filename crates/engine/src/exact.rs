@@ -194,6 +194,8 @@ impl Exact {
                     mesh.part_edges.push(crate::part_reference::PartEdge {
                         name, shape: curve, points: edge.points.clone().into(), faces: sides,
                     });
+                } else {
+                    mesh.incomplete_reference_faces.extend(sides);
                 }
             }
         }

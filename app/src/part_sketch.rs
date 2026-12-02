@@ -6,9 +6,25 @@ use solid_engine::{Constraint, Curve, Profile, ProjectedCurve, ProjectedEdge, Sk
 #[derive(Default)]
 pub(super) struct Support {
     pub edges: Arc<Vec<ProjectedEdge>>,
-    pub fill: Arc<Vec<[P2; 3]>>,
-    pub authored: Option<SketchGeometry>,
-    pub pose: Option<Arc<SketchGeometry>>,
+    pub fill: Arc<Vec<solid_engine::ProjectedFaceTriangle>>,
+    last: Option<SketchPose>,
+    // A repaired sketch and the same sketch after Undo can have different last good poses.
+    // Keep only failures whose evaluated geometry differs from the coordinates in the file.
+    failures: std::collections::VecDeque<SketchPose>,
+}
+
+#[derive(Clone)]
+struct SketchPose {
+    authored: Arc<SketchGeometry>,
+    names: Arc<[Option<solid_engine::PickName>]>,
+    solved: Arc<SketchGeometry>,
+}
+
+impl SketchPose {
+    fn matches(&self, sketch: &solid_model::Sketch, names: &[Option<solid_engine::PickName>]) -> bool {
+        self.names.as_ref() == names && self.authored.points == sketch.points &&
+            self.authored.curves == sketch.curves && self.authored.constraints == sketch.constraints
+    }
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -28,7 +44,28 @@ fn side(a: P2, b: P2, p: P2) -> f64 {
 }
 
 impl Support {
-    fn at(&self, p: P2, reach: f64) -> Vec<ProjectedEdge> {
+    pub fn remember(&mut self, sketch: &solid_model::Sketch, names: &[Option<solid_engine::PickName>],
+        solved: Option<&Arc<SketchGeometry>>, failed: bool) -> bool {
+        if let Some(solved) = solved {
+            let changed = self.last.as_ref().is_none_or(|old| old.solved != *solved);
+            self.last = Some(SketchPose { authored: Arc::new(SketchGeometry {
+                points: sketch.points.clone(), curves: sketch.curves.clone(), constraints: sketch.constraints.clone(),
+            }), names: names.into(), solved: solved.clone() });
+            return changed;
+        }
+        if failed {
+            if let Some(last) = self.last.as_ref().filter(|p| p.matches(sketch,names) && p.authored != p.solved) {
+                self.failures.retain(|p| !p.matches(sketch,names));
+                self.failures.push_front(last.clone());
+                self.failures.truncate(solid_model::HISTORY);
+            }
+        } else {
+            self.last = None;
+        }
+        false
+    }
+
+    fn at(&self, p: P2, reach: f64) -> Result<Vec<ProjectedEdge>, &'static str> {
         let edge = self
             .edges
             .iter()
@@ -45,26 +82,23 @@ impl Support {
             .filter(|(_, d)| *d <= reach)
             .min_by(|(a, x), (b, y)| x.total_cmp(y).then_with(|| b.boundary.cmp(&a.boundary)));
         if let Some((edge, _)) = edge {
-            return vec![edge.clone()];
+            return Ok(vec![edge.clone()]);
         }
-        if self.fill.iter().any(|[a, b, c]| {
-            let signs = [side(*a, *b, p), side(*b, *c, p), side(*c, *a, p)];
-            signs.iter().all(|s| *s >= 0.) || signs.iter().all(|s| *s <= 0.)
-        }) {
-            self.edges.iter().filter(|e| e.boundary).cloned().collect()
-        } else {
-            vec![]
+        let face = self.fill.iter().filter_map(|tri| Some((tri.depth_at(p)?,tri)))
+            .max_by(|a,b| a.0.total_cmp(&b.0));
+        match face {
+            Some((_,triangle)) if !triangle.complete => Err("This face has an edge without a unique name. Pick individual edges."),
+            Some((_,triangle)) => Ok(self.edges.iter().filter(|e| e.faces.contains(&triangle.face)).cloned().collect()),
+            None => Ok(Vec::new()),
         }
     }
 }
 impl State {
     pub(super) fn display_pose(&self, id: ItemId) -> Option<Arc<SketchGeometry>> {
         let s = self.part_sketches.get(&id)?;
-        if s.pose.is_some() && s.authored == self.doc.sketch_geometry(id) {
-            s.pose.clone()
-        } else {
-            None
-        }
+        let sketch = features::sketch(&self.doc,id)?;
+        let names = &self.doc.item(id)?.pick_names;
+        s.last.iter().chain(&s.failures).find(|p| p.matches(sketch,names)).map(|p| p.solved.clone())
     }
     pub(super) fn display_geometry(&self, id: ItemId) -> Option<SketchGeometry> {
         self.display_pose(id)
@@ -85,9 +119,24 @@ impl State {
         }
     }
 
+    pub(super) fn choose_reference_at(&mut self, p: P2, reach: f64) -> Option<String> {
+        let edit = self.editor.as_mut().filter(|e| e.choosing_reference)?;
+        let Some(support) = self.part_sketches.get(&edit.id) else { return Some(EXACT.into()); };
+        let edges = match support.at(p, reach) {
+            Ok(edges) if edges.len() == 1 => edges,
+            _ => return Some("Pick one replacement support edge.".into()),
+        };
+        edit.choosing_reference = false;
+        edit.source_picks = edges;
+        Some(self.part_command(Action::Replace))
+    }
+
     pub(super) fn pick_source_at(&mut self, p: P2, reach: f64, add: bool) -> Option<String> {
         let e = self.editor.as_mut()?;
-        let hits = self.part_sketches.get(&e.id)?.at(p, reach);
+        let hits = match self.part_sketches.get(&e.id)?.at(p, reach) {
+            Ok(hits) => hits,
+            Err(reason) => return Some(reason.into()),
+        };
         if hits.is_empty() {
             return None;
         }
@@ -134,6 +183,11 @@ impl State {
         {
             return "The support changed. Pick its edges again.".into();
         }
+        if matches!(action,Action::Replace) && sources.is_empty() && !picked.is_empty() {
+            self.editor.as_mut().unwrap().choosing_reference = true;
+            return "Pick the replacement support edge.".into();
+        }
+        let catalogue = self.part_sketches.get(&id).map(|s| s.edges.clone()).unwrap_or_default();
         let result = self
             .doc
             .edit_on_part(id, pose.as_deref(), |doc| match action {
@@ -146,18 +200,31 @@ impl State {
                     (msg, ids.into_iter().map(Pick::Curve).collect())
                 }),
                 Action::Release | Action::Replace => {
-                    let [Pick::Curve(curve)] = picked[..] else {
-                        return Err("Pick one referenced sketch curve.".into());
+                    let sk = features::sketch(doc, id).unwrap();
+                    let links = match picked.as_slice() {
+                        [Pick::Curve(c)] if sk.is_part_curve(*c) => vec![(*c,None)],
+                        [Pick::Curve(c)] => sk.curves.iter().find(|r| r.0 == *c).and_then(|r| r.1.center())
+                            .map(|p| sk.part_links(Some(p),None)).unwrap_or_default(),
+                        [Pick::Point(p)] => sk.part_links(Some(*p),None),
+                        [Pick::Label(k)] => sk.part_links(None,Some(*k)),
+                        _ => vec![],
+                    };
+                    let [(curve, link)] = links[..] else {
+                        return Err(if links.is_empty() { "Pick a referenced curve, point or dimension." }
+                            else { "This point has several part references. Pick the curve or relation you want." }.into());
                     };
                     if matches!(action, Action::Replace) {
                         let [edge] = &sources[..] else {
                             return Err("Shift-click one replacement support edge.".into());
                         };
-                        doc.replace_part_edge(id, curve, edge)?;
+                        doc.replace_part_edge(id, curve, edge, &catalogue)?;
                         Ok((
                             format!("Reference updated to {}", edge.name.description),
                             vec![Pick::Curve(curve)],
                         ))
+                    } else if let Some(k) = link {
+                        doc.release_part_link(id, curve, k)?;
+                        Ok(("Released the relation to the part.".into(), vec![]))
                     } else {
                         doc.release_part_edge(id, curve)?;
                         Ok((
@@ -288,7 +355,7 @@ impl Support {
     }
 }
 impl Snap {
-    pub fn attach(&self, doc: &mut Document, id: ItemId, point: u32) -> Result<(), String> {
+    pub fn draw_relation(&self, doc: &mut Document, id: ItemId, corner: usize) -> Result<solid_model::DrawRelation, String> {
         let curve = doc.convert_edges(id, std::slice::from_ref(&self.edge), true)?[0];
         let sk = features::sketch(doc, id).unwrap();
         let c = sk.curves.iter().find(|r| r.0 == curve).unwrap().1;
@@ -303,13 +370,47 @@ impl Snap {
             Anchor::Last => c.ends().map(|(a, b)| if Some(a) == first { b } else { a }),
             Anchor::Curve => None,
         };
-        if anchor == Some(point) {
-            return Ok(());
+        Ok(anchor.map_or(solid_model::DrawRelation::PointOn(corner, curve), |p| {
+            solid_model::DrawRelation::Coincident(corner,p)
+        }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::sketch_tools::{Drawing, Placement};
+    use solid_engine::{Engine, MeshEngine};
+
+    #[test]
+    fn an_inferred_horizontal_line_keeps_both_part_snaps_and_alt_keeps_the_next_end_free() {
+        let mut doc = Document::new();
+        let stock = doc.add(solid_model::ShapeKind::Box);
+        doc.set_shape(stock, solid_model::Shape::Box {width:80., height:10., depth:60.});
+        let mut engine = MeshEngine::new();
+        let input = engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let face = input.face_at([0.,5.,0.], [0.,1.,0.]).unwrap() as usize;
+        let (name,grid,plane) = input.sketch_support(face).unwrap();
+        let frame = input.resolve_sketch_plane(&name,&grid,plane).unwrap();
+        let support=Support { edges:Arc::new(input.project_edges(&name,frame).unwrap()), ..Default::default() };
+        let sk=doc.add_sketch(plane);
+        doc.attach_sketch(sk,stock,name,grid,plane,(frame.position,frame.rotation)).unwrap();
+        let mut drawing=Drawing::default();
+        drawing.choose(SketchTool::Centreline);
+        for (i,p) in [[-40.,30.],[40.,27.5]].into_iter().enumerate(){
+            let effect=drawing.place_on_part(support.snap(p,0.5).unwrap(),0.5,Placement::default());
+            if i==1 { let msg=drawing.commit(&mut doc,sk,effect); assert!(msg.contains("Snapped"),"{msg}"); }
         }
-        let relation = anchor.map_or(Constraint::PointOn(point, curve), |q| {
-            Constraint::Coincident(point, q)
-        });
-        doc.sketch_constrain(id, relation)?;
-        Ok(())
+        let g=doc.sketch_geometry(sk).unwrap();
+        assert!(g.constraints.iter().any(|r|matches!(r.1,Constraint::PointOn(..))));
+        assert!(g.constraints.iter().any(|r|matches!(r.1,Constraint::Coincident(..))));
+        let names=doc.item(sk).unwrap().pick_names.clone();
+        drawing.choose(SketchTool::Centreline);
+        let free=Placement {free:true,point:None};
+        drawing.place([0.,0.],0.5,free);
+        let effect=drawing.place([40.,10.],0.5,free);
+        drawing.commit(&mut doc,sk,effect);
+        assert_eq!(doc.item(sk).unwrap().pick_names,names);
+        assert_eq!(doc.sketch_geometry(sk).unwrap().constraints,g.constraints);
     }
 }

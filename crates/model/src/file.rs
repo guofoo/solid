@@ -687,7 +687,7 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         false
     };
     let mut repaired = false;
-    let pick_names = names::read(entry, &kind, version, &mut repaired).unwrap_or_else(|_| {
+    let mut pick_names = names::read(entry, &kind, version, &mut repaired).unwrap_or_else(|_| {
         repaired = true;
         Vec::new()
     });
@@ -697,13 +697,27 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         return Err("needs a valid name for its picked plane or axis".into());
     }
     if let Kind::Sketch(sk)=&mut kind {
-        if sk.attachment.is_some() && pick_names.is_empty() {
+        if !sk.part_curves.is_empty() && (sk.attachment.is_none() || !matches!(pick_names.first(),Some(Some(_)))) {
+            sk.part_curves.clear();
+            sk.attachment = None;
+            pick_names.clear();
+            open_notes.push(format!("{name} uses its saved curves because its support face could not be read"));
+            repaired = false;
+        } else if sk.attachment.is_some() && pick_names.is_empty() {
             sk.attachment=None;
             open_notes.push(format!("{name} uses its saved plane because its face name could not be read"));
             repaired=false;
         }
     }
-    if matches!(kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })
+    if matches!(kind,Kind::Hole { .. }) && pick_names.len() == 3 && pick_names.iter().any(Option::is_none) {
+        pick_names.truncate(1);
+        if pick_names.iter().all(Option::is_none) { pick_names.clear(); }
+        open_notes.push(format!("{name} uses its saved centre because its two edge distances could not be read"));
+        repaired = false;
+    }
+    if matches!(kind, Kind::Sketch(ref s) if !s.part_curves.is_empty()) && repaired {
+        open_notes.push(format!("{name} has a missing support edge. Replace or release its reference"));
+    } else if matches!(kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })
         && pick_names.first().and_then(Option::as_ref).is_none() {
         open_notes.push(format!("{name} is missing its picked edge"));
     } else if repaired {

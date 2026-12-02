@@ -84,6 +84,7 @@ pub struct ProjectedEdge {
     pub name: PickName,
     pub curve: Option<ProjectedCurve>,
     pub boundary: bool,
+    pub faces: [u32; 2],
     /// Projected display polyline. A non-analytic projection remains pickable for an explanation.
     pub trace: std::sync::Arc<[P2]>,
 }
@@ -201,6 +202,7 @@ impl Mesh {
             .iter()
             .map(|e| ProjectedEdge {
                 boundary: face.faces.iter().any(|s| e.name.faces.contains(s)),
+                faces: e.faces,
                 name: e.name.clone(),
                 trace: e
                     .points
@@ -216,21 +218,40 @@ impl Mesh {
     }
 }
 
+/// One triangle for deciding which support face is under a sketch click.
+#[derive(Clone, Debug)]
+pub struct ProjectedFaceTriangle {
+    pub face: u32,
+    pub complete: bool,
+    points: [P3; 3],
+}
+impl ProjectedFaceTriangle {
+    pub fn depth_at(&self, p: P2) -> Option<f64> {
+        let [a,b,c] = self.points;
+        let v = [b[0]-a[0], b[1]-a[1]];
+        let w = [c[0]-a[0], c[1]-a[1]];
+        let q = [p[0]-a[0], p[1]-a[1]];
+        let cross = |v:P2,w:P2| v[0]*w[1]-v[1]*w[0];
+        let det = cross(v,w);
+        if det.abs() < 1e-14 { return None }
+        let s = cross(q,w)/det;
+        let t = cross(v,q)/det;
+        (s >= -1e-10 && t >= -1e-10 && s+t <= 1.+1e-10)
+            .then(|| a[2]+s*(b[2]-a[2])+t*(c[2]-a[2]))
+    }
+}
+
 impl Mesh {
-    pub(crate) fn project_face_fill(&self, face: &PickName, frame: SketchFrame) -> Vec<[P2; 3]> {
-        let (u, v, _) = frame.axes();
-        self.face_triangles()
-            .filter(|(i, _)| {
-                self.face_name(*i as usize)
-                    .is_some_and(|f| f.faces == face.faces)
-            })
-            .map(|(_, tri)| {
-                tri.map(|p| {
-                    let d = sub(p, frame.position);
-                    [dot(d, u), dot(d, v)]
-                })
-            })
-            .collect()
+    pub(crate) fn project_face_fill(&self, frame: SketchFrame) -> Vec<ProjectedFaceTriangle> {
+        let (u, v, n) = frame.axes();
+        self.face_triangles().map(|(face, tri)| ProjectedFaceTriangle {
+            face,
+            complete: !self.incomplete_reference_faces.contains(&face),
+            points: tri.map(|p| {
+                let d = sub(p, frame.position);
+                [dot(d,u),dot(d,v),dot(d,n)]
+            }),
+        }).collect()
     }
 }
 

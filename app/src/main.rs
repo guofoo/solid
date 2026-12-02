@@ -2572,7 +2572,9 @@ impl MatchEvent for App {
                 }
                 ViewportAction::SketchPick { at, label, additive } => {
                     let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, |p| viewport.project_sketch_point(p));
-                    let message = if let Some(label) = label {
+                    let replacement = self.s.editor.as_ref().is_some_and(|e| e.choosing_reference)
+                        .then(|| viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
+                    let message = if let Some(message) = replacement { message } else if let Some(label) = label {
                         self.s.pick_label_with(label as u32, additive, hit).unwrap_or_else(str::to_owned)
                     } else {
                         let pick = self.s.editor.as_ref().and_then(|e| self.s.display_geometry(e.id)).and_then(|g| hit(&g));

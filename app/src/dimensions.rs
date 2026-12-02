@@ -120,6 +120,16 @@ impl State {
             return String::new();
         };
         let sk = features::sketch(&self.doc, e.id).unwrap();
+        // At a snap, the projected datum and the drawn point occupy the same pixel.
+        // Picking that pixel edits the drawn point. The datum itself is available along its curve.
+        let pick = pick.map(|hit| match hit {
+            Pick::Point(p) if sk.is_part_point(p) => sk.constraints.iter().find_map(|&(_,c)| match c {
+                Constraint::Coincident(a,b) if a == p && !sk.is_part_point(b) => Some(Pick::Point(b)),
+                Constraint::Coincident(a,b) if b == p && !sk.is_part_point(a) => Some(Pick::Point(a)),
+                _ => None,
+            }).unwrap_or(hit),
+            _ => hit,
+        });
         if !additive { e.source_picks.clear(); }
         select(&mut e.picked, pick.filter(|p| p.exists(sk)), additive);
         match &e.picked[..] {
@@ -146,6 +156,7 @@ impl State {
         Ok(self.select_sketch(Some(geometry.unwrap_or(Pick::Label(label))), shift))
     }
     pub fn pick_sketch_at(&mut self, p: P2, reach: f64, shift: bool) -> String {
+        if let Some(message) = self.choose_reference_at(p,reach) { return message; }
         let pick = self
             .editor
             .as_ref()

@@ -57,6 +57,15 @@ pub struct OnFace {
     pub references: Option<Arc<crate::ReferenceSketch>>,
 }
 
+impl OnFace {
+    /// Reuse a projection across edits to this sketch when the exact input and grid agree.
+    pub fn same_projection(&self, other: &Self) -> bool {
+        self.name == other.name && self.grid == other.grid && self.plane == other.plane
+            && self.source_placement == other.source_placement && self.source.body == other.source.body
+            && self.source.recipe == other.source.recipe
+    }
+}
+
 /// Which input of a recipe receives the evaluated sketch frame.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub enum SketchPlaneUse {

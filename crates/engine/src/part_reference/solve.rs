@@ -9,6 +9,7 @@ pub struct ReferenceSketch {
     pub outlines: Vec<Vec<CurveId>>,
     pub dimensions: Vec<(u32, String)>,
     pub axis: Option<CurveId>,
+    pub path: Option<Vec<(CurveId,bool)>>,
 }
 
 /// Temporary solver rows. Their IDs never appear among the document's relations.
@@ -44,18 +45,31 @@ pub fn hold_external(g: &mut SketchGeometry, curves: &[CurveId]) {
 
 impl ReferenceSketch {
     pub fn evaluate(&self, edges: &[ProjectedEdge]) -> Result<SketchGeometry, BuildError> {
+        self.solve(edges,None)
+    }
+
+    /// A person can repair several missing references one at a time. Other missing
+    /// curves stay held in their last pose until the next explicit repair.
+    pub fn evaluate_repick(&self, edges: &[ProjectedEdge], curve: CurveId) -> Result<SketchGeometry, BuildError> {
+        self.solve(edges,Some(curve))
+    }
+
+    fn solve(&self, edges: &[ProjectedEdge], replacing: Option<CurveId>) -> Result<SketchGeometry, BuildError> {
         let mut g = self.geometry.clone();
         let mut pinned: HashMap<u32, P2> = HashMap::new();
+        let mut projections = HashMap::new();
         for (curve, first, name) in &self.curves {
             let mut matches = edges.iter().filter(|e| e.name.faces == name.faces &&
                 (name.ends.is_empty() || name.ends == e.name.ends));
             let edge = match (matches.next(), matches.next()) {
                 (Some(edge), None) => edge,
+                _ if replacing.is_some_and(|current| current != *curve) => continue,
                 (first, _) => {
                     let why = if first.is_some() { "has split" } else { "is gone" };
                     return Err(BuildError::new(format!("{} {why}. Pick its replacement or release the reference.", name.description)));
                 }
             };
+            if let Some(shape) = edge.curve { projections.insert(*curve, (shape, &name.description)); }
             let (_, model) = g
                 .curves
                 .iter_mut()
@@ -156,6 +170,20 @@ impl ReferenceSketch {
                 }
             }
         }
+        let on_edges: Vec<_> = g.constraints.iter().filter_map(|&(_, relation)| match relation {
+            Constraint::PointOn(point, curve) => projections.get(&curve).map(|&(shape,name)| (point,shape,name)),
+            _ => None,
+        }).collect();
+        for &(p, shape, _) in &on_edges {
+            if pinned.contains_key(&p) || g.constraints.iter().any(|r| r.1 == Constraint::Fix(p)) { continue; }
+            if let Some((_, pos)) = g.points.iter_mut().find(|r| r.0 == p) { *pos = shape.nearest(*pos); }
+        }
+        for &(point, id, line) in &drivers {
+            if (pinned.contains_key(&point) || g.constraints.iter().any(|r| r.1 == Constraint::Fix(point)))
+                && find(&g, point).is_some_and(|p| line.distance(p).abs() > 1e-5) {
+                return Err(self.distance_conflict(id));
+            }
+        }
         for (p, at) in &mut g.points {
             if pinned.contains_key(p) || g.constraints.iter().any(|r| r.1 == Constraint::Fix(*p)) {
                 continue;
@@ -203,19 +231,30 @@ impl ReferenceSketch {
         }
         for (p, id, line) in drivers {
             if find(&g, p).is_none_or(|xy| line.distance(xy).abs() > 1e-5) {
-                let label = self
-                    .dimensions
-                    .iter()
-                    .find(|r| r.0 == id)
-                    .map_or("the distance", |r| r.1.as_str());
-                return Err(BuildError::new(format!(
-                    "The part references conflict with {label}."
-                )));
+                return Err(self.distance_conflict(id));
+            }
+        }
+        for (p, shape, edge) in on_edges {
+            if find(&g, p).is_none_or(|xy| {
+                let q = shape.nearest(xy);
+                (xy[0] - q[0]).hypot(xy[1] - q[1]) > 1e-5
+            }) {
+                return Err(BuildError::new(format!("Point {p} cannot stay on {edge} within its ends.")));
             }
         }
         g.constraints.truncate(self.geometry.constraints.len());
         Ok(g)
     }
+    fn distance_conflict(&self, id: u32) -> BuildError {
+        let label = self.dimensions.iter().find(|r| r.0 == id).map_or("the distance", |r| r.1.as_str());
+        BuildError::new(format!("The part references conflict with {label}."))
+    }
+
+    pub(crate) fn path_segments(&self, g: &SketchGeometry) -> Result<Vec<(P2, crate::Segment)>, BuildError> {
+        let curves = self.path.as_ref().ok_or_else(|| BuildError::new("The sweep needs a single connected path."))?;
+        curves.iter().map(|&(id,forward)| g.path_segment(id,forward)).collect()
+    }
+
     pub fn profile(&self, g: &SketchGeometry) -> Result<Profile, BuildError> {
         let outlines = self
             .outlines

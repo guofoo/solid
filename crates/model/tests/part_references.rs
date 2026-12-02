@@ -347,3 +347,120 @@ fn a_joined_bracket_wall_exposes_both_the_top_and_the_end_for_dimensions() {
         assert!(edges.iter().any(|e|e.boundary&&matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[axis]==value && b[axis]==value)), "{name:?} {frame:?}: {edges:#?}");
     }
 }
+
+fn sketch_data(doc: &Document, id: u64) -> &solid_model::Sketch {
+    let solid_model::Kind::Sketch(s) = &doc.item(id).unwrap().kind else { panic!("expected a sketch") };
+    s
+}
+
+#[test]
+fn releasing_one_of_two_snaps_leaves_the_other_point_on_the_shortened_edge() {
+    let (mut doc, stock, sketch, mut engine, edges) = attached_box();
+    let source = edges.iter().find(|e| e.boundary && matches!(e.curve,
+        Some(ProjectedCurve::Line{a,b}) if a[1]==30. && b[1]==30.)).unwrap();
+    let line = doc.convert_edges(sketch,std::slice::from_ref(source),true).unwrap()[0];
+    let mut snaps = Vec::new();
+    for x in [-36.,32.] {
+        let k = doc.try_sketch_add(sketch,Outline::Circle{center:[x,30.],radius:2.}).unwrap();
+        let s=sketch_data(&doc, sketch);
+        let circle=s.outlines.iter().find(|r|r.0==k).unwrap().1[0];
+        let p=s.curves.iter().find(|r|r.0==circle).unwrap().1.center().unwrap();
+        let label=doc.sketch_constrain(sketch,Constraint::PointOn(p,line)).unwrap();
+        assert_eq!(sketch_data(&doc, sketch).part_links(Some(p),None),[(line,Some(label))]);
+        snaps.push((p,label));
+    }
+    doc.release_part_link(sketch,line,snaps[0].1).unwrap();
+    doc.set_shape(stock,Shape::Box{width:40.,height:10.,depth:40.});
+    let mesh=engine.build(&doc.sketch_plane_query(sketch).unwrap()).unwrap();
+    let g=mesh.sketch_geometry.as_ref().unwrap();
+    for (p,at) in [(snaps[0].0,[-36.,30.]),(snaps[1].0,[20.,20.])] {
+        let xy = g.points.iter().find(|r|r.0==p).unwrap().1;
+        assert!((xy[0]-at[0]).hypot(xy[1]-at[1])<1e-5,"{xy:?} {at:?}");
+    }
+    doc.edit_on_part(sketch,Some(g),|d|d.release_part_link(sketch,line,snaps[1].1)).unwrap();
+    assert!(!doc.to_json().contains("part_curves"));
+    assert!(doc.undo());
+    assert_eq!(sketch_data(&doc, sketch).part_curves.len(),1);
+}
+
+#[test]
+fn a_converted_rectangle_can_be_deleted_but_cannot_be_resized_or_trimmed_in_the_sketch() {
+    let (mut doc, _, sk, _, edges)=attached_box();
+    let all:Vec<_>=edges.into_iter().filter(|e|e.boundary).collect();
+    let ids=doc.convert_edges(sk,&all,false).unwrap();
+    let s=sketch_data(&doc, sk);
+    let outline=s.outlines[0].0;
+    let corner=s.points[0].0;
+    let before=doc.to_json();
+    assert!(doc.try_sketch_set(sk,outline,Outline::Rect{center:[0.,0.],size:[44.,33.]}).is_err());
+    assert!(doc.sketch_fillet_corners(sk,&[corner],1.).is_err());
+    assert_eq!(doc.to_json(),before);
+    doc.sketch_remove_curve(sk,ids[0]).unwrap();
+    assert_eq!(Document::from_json(&doc.to_json()).unwrap().item(sk),doc.item(sk));
+}
+
+#[test]
+fn a_missing_edge_can_be_replaced_and_an_impossible_repick_is_atomic() {
+    let (mut doc, stock, sk, mut eng, edges)=attached_box();
+    let near=edges.iter().find(|e|e.boundary&&matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[0]==40. && b[0]==40.)).unwrap();
+    let far=edges.iter().find(|e|e.boundary&&matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[0]==-40. && b[0]==-40.)).unwrap();
+    let line=doc.convert_edges(sk,std::slice::from_ref(near),true).unwrap()[0];
+    let outline=doc.try_sketch_add(sk,Outline::Circle{center:[12.,3.],radius:3.}).unwrap();
+    let s=sketch_data(&doc, sk);
+    let id=s.outlines.iter().find(|r|r.0==outline).unwrap().1[0];
+    let p=s.curves.iter().find(|r|r.0==id).unwrap().1.center().unwrap();
+    doc.sketch_constrain_many(sk,&[Constraint::Fix(p),Constraint::DistanceToLine(p,line,28.)]).unwrap();
+    let before=doc.to_json();
+    assert!(doc.replace_part_edge(sk,line,far,&edges).unwrap_err().contains("conflict"));
+    assert_eq!(doc.to_json(),before);
+    let mut names=doc.item(sk).unwrap().pick_names.clone();
+    names[1]=None;
+    doc.set_pick_names(sk,names);
+    let query=eng.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
+    assert!(query.sketch_error.as_ref().unwrap().message.contains("saved support edge"));
+    assert!(!query.sketch_edges.is_empty());
+    doc.replace_part_edge(sk,line,near,&query.sketch_edges).unwrap();
+    assert_eq!(doc.to_json(),before);
+    assert!(eng.build(&doc.tagged_solid_of(stock).unwrap()).unwrap().exact);
+}
+
+#[test]
+fn duplicate_keeps_a_projected_outline_on_its_own_rotated_stock_and_refuses_a_cycle() {
+    let (mut d,stock,sk,mut engine,edges)=attached_box();
+    d.convert_edges(sk,&edges.into_iter().filter(|e|e.boundary).collect::<Vec<_>>(),false).unwrap();
+    let (joined,_) = d.extrude_on_body(CombineMode::Union,stock,sk,7.).unwrap();
+    assert!(d.check_sketch_support(sk,joined).unwrap_err().contains("depends"));
+    let copy=d.duplicate(&[joined])[0];
+    let copy_stock=d.inputs_of(copy)[0].id;
+    let extrude=d.inputs_of(copy)[1].id;
+    let copy_sk=d.inputs_of(extrude)[0].id;
+    assert_eq!(d.sketch_attachment(copy_sk).unwrap().target,copy_stock);
+    d.set_shape(copy_stock,Shape::Box{width:100.,height:8.,depth:70.});
+    d.set_rotation(copy,[21.,39.,-17.]);
+    let opened=Document::from_json(&d.to_json()).unwrap();
+    for (id,expected) in [(copy,100.*70.*15.),(joined,80.*60.*17.)] {
+        let mesh=engine.build(&opened.tagged_solid_of(id).unwrap()).unwrap();
+        assert!(mesh.exact&&(mesh.volume-expected).abs()<1e-4,"{}",mesh.volume);
+    }
+}
+
+#[test]
+fn a_named_linear_dimension_to_a_support_edge_keeps_both_ends_of_the_other_line_parallel() {
+    use solid_model::{LooseCurve, SketchPoint};
+    let (mut d,stock,sk,mut engine,edges)=attached_box();
+    let edge=edges.iter().find(|e|e.boundary&&matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[1]==30.&&b[1]==30.)).unwrap();
+    let source=d.convert_edges(sk,std::slice::from_ref(edge),true).unwrap()[0];
+    let drawn=d.sketch_add_curve(sk,LooseCurve::Line{a:SketchPoint::At([-10.,15.]),b:SketchPoint::At([12.,15.])}).unwrap();
+    let g=d.sketch_geometry(sk).unwrap();
+    let (a,b)=g.curves.iter().find(|r|r.0==drawn).unwrap().1.ends().unwrap();
+    d.sketch_constrain_many(sk,&[Constraint::DistanceToLine(a,source,15.),Constraint::Parallel(drawn,source)]).unwrap();
+    for depth in [80.,26.] {
+        d.set_shape(stock,Shape::Box{width:80.,height:10.,depth});
+        let mesh=engine.build(&d.sketch_plane_query(sk).unwrap()).unwrap();
+        let g=mesh.sketch_geometry.as_ref().unwrap();
+        for point in [a,b] {
+            let xy=g.points.iter().find(|r|r.0==point).unwrap().1;
+            assert!((xy[1]-(depth/2.-15.)).abs()<1e-5,"{xy:?}");
+        }
+    }
+}

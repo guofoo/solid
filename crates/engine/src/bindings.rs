@@ -22,7 +22,7 @@ pub(crate) struct Bindings {
     sources: std::collections::HashMap<usize,(Arc<Solid>, Arc<Solid>)>,
     pub sketch_frame: Option<crate::SketchFrame>,
     pub placed_sketch: bool,
-    pub sketch_face_fill: Arc<Vec<[crate::P2;3]>>,
+    pub sketch_face_fill: Arc<Vec<crate::ProjectedFaceTriangle>>,
     pub sketch_error: Option<BuildError>,
     pub sketch_edges: Arc<Vec<crate::ProjectedEdge>>,
     pub sketch_geometry: Option<Arc<crate::SketchGeometry>>,
@@ -403,6 +403,7 @@ impl Bindings {
                 // Resolve driving geometry against the same exact input as the sketch plane.
                 let mut profile = None;
                 let mut axis_line = None;
+                let mut rail = None;
                 if on.references.is_some() || matches!(on.usage, crate::SketchPlaneUse::Draw) {
                     let labels = match support_mesh {
                         Some(mesh)=>Some(mesh),
@@ -413,23 +414,33 @@ impl Bindings {
                         let edges = mesh.project_edges(&on.name, frame)?;
                         let drawing=matches!(on.usage,crate::SketchPlaneUse::Draw);
                         if drawing {
-                            self.sketch_face_fill=Arc::new(mesh.project_face_fill(&on.name,frame));
+                            self.sketch_face_fill=Arc::new(mesh.project_face_fill(frame));
                         }
                         if let Some(refs) = &on.references {
-                            let solved=refs.evaluate(&edges).map_err(|e| BuildError::new(format!("{}: {}",on.sketch,e.message)));
+                            let solve = || {
+                                let g = refs.evaluate(&edges)?;
+                                let p = refs.profile(&g)?;
+                                Ok((g,p))
+                            };
+                            let solved = solve().map_err(|e:BuildError| BuildError::new(format!("{}: {}", on.sketch, e.message)));
                             if drawing {
                                 match solved {
-                                    Ok(g)=>self.sketch_geometry=Some(Arc::new(g)),
-                                    Err(e)=>self.sketch_error=Some(e),
+                                    Ok((g,_)) => self.sketch_geometry = Some(Arc::new(g)),
+                                    Err(error) => self.sketch_error = Some(error),
                                 }
                             } else {
-                            let g=solved?;
-                            profile = Some(refs.profile(&g).map_err(|e|BuildError::new(format!("{}: {}",on.sketch,e.message)))?);
-                            if let Some(id)=refs.axis {
-                                axis_line=g.curves.iter().find(|(c,_)|*c==id).and_then(|(_,c)|c.ends()).and_then(|(a,b)| {
-                                    let [a,b]=[a,b].map(|id|g.points.iter().find(|(i,_)|*i==id).map(|p|p.1)); Some([a?,b?])
-                                });
-                            }
+                                let (g,p) = solved?;
+                                profile = Some(p);
+                                if matches!(on.usage,crate::SketchPlaneUse::Section{index:1, ref feature} if matches!(feature.as_ref(),Solid::Sweep{..})) {
+                                    rail = Some(refs.path_segments(&g)?);
+                                }
+                                if let Some(id) = refs.axis {
+                                    axis_line = g.curves.iter().find(|r| r.0 == id).and_then(|r| r.1.ends())
+                                        .and_then(|(a,b)| {
+                                            let [a,b] = [a,b].map(|id| g.points.iter().find(|r| r.0 == id).map(|r| r.1));
+                                            Some([a?,b?])
+                                        });
+                                }
                             }
                         }
                         if matches!(on.usage,crate::SketchPlaneUse::Draw) {self.sketch_edges=Arc::new(edges);}
@@ -469,7 +480,12 @@ impl Bindings {
                             match feature.as_mut() {
                                 Solid::Loft{sections}=>if let Some(s)=sections.get_mut(index){s.profile=profile},
                                 Solid::Sweep{profile:p,..} if index==0=>p.profile=profile,
-                                _=>return Err(BuildError::new("A referenced sweep path is not supported."))
+                                Solid::Sweep{path,..} if index == 1 => {
+                                    let rail = rail.as_deref().filter(|r| !r.is_empty()).ok_or_else(|| BuildError::new("The sweep path is empty."))?;
+                                    path.start = rail[0].0;
+                                    path.segments = rail.iter().map(|r| r.1.clone()).collect();
+                                }
+                                _=>return Err(BuildError::new("This feature has no such sketch section."))
                             }
                         }
                         let slot = match feature.as_mut() {

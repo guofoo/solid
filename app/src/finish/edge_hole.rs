@@ -21,17 +21,19 @@ impl App {
         let message = if self.s.edge_hole.take().is_some() {
             self.edge_reply = None;
             "Edge picks cancelled".into()
-        } else if let Some(values) = self.s.doc.hole_edge_distances(id) {
-            let picks = &self.s.doc.item(id).unwrap().pick_names;
+        } else if self.s.doc.hole_edge_distances(id).is_some() {
+            let item = self.s.doc.item(id).unwrap();
+            let solid_model::Kind::Hole { at, .. } = item.kind else { return };
+            let last = self.s.last_hole_entry(id,at);
+            let picks = &item.pick_names;
             match self
                 .s
                 .shown_hole_face
                 .as_ref()
                 .ok_or("Wait for the hole face to finish building.".into())
-                .and_then(|f| f.0.at_edge_distances(picks, values).map_err(|e| e.message))
+                .and_then(|f| f.0.without_edge_distances(picks,last).map_err(|e| e.message))
             {
-                Ok((at, mut names)) => {
-                    names.truncate(1);
+                Ok((at, names)) => {
                     self.s.store_edge_hole(id, at, names);
                     "Hole placed by X and Y at its current centre".into()
                 }

@@ -503,7 +503,7 @@ impl State {
         };
         let failed_inputs: std::collections::HashSet<_> = self.failures.keys()
             .flat_map(|id| self.evaluated_inputs(*id)).map(|i| i.id).collect();
-        let bodies = self
+        let bodies: Vec<_> = self
             .doc
             .items()
             .iter()
@@ -521,8 +521,23 @@ impl State {
                 Some((i.id, solid?))
             })
             .collect();
+        // Editing a sketch invalidates its solution immediately. Its support edges remain
+        // pickable between clicks if their geometry did not change. Avoid a deep recursive
+        // recipe comparison for the same large histories we already measure on demand.
+        let keep_edges = self.editor.as_ref().and_then(|e| {
+            if self.doc.items().len() > EAGER_DEPTH { return None; }
+            let old = self.nested_builds.submitted.as_ref()?.iter().find(|r| r.0 == e.id)?;
+            let new = bodies.iter().find(|r| r.0 == e.id)?;
+            match (&old.1, &new.1) {
+                (Solid::OnFace(a), Solid::OnFace(b)) if a.same_projection(b) => Some(e.id),
+                _ => None,
+            }
+        });
         self.nested_builds.prepare(bodies, |id| {
-            if let Some(s)=self.part_sketches.get_mut(&id){s.edges=Default::default();s.fill=Default::default();}
+            if let Some(s) = self.part_sketches.get_mut(&id).filter(|_| keep_edges != Some(id)) {
+                s.edges = Default::default();
+                s.fill = Default::default();
+            }
             self.nested_measures.remove(&id);
             self.hole_inputs.remove(&id);
             self.failures.remove(&id);
@@ -544,10 +559,12 @@ impl State {
                         let support=self.part_sketches.entry(id).or_default();
                         support.edges=mesh.sketch_edges.clone();
                         support.fill=mesh.sketch_face_fill.clone();
-                        if mesh.sketch_error.is_none(){
-                            if support.pose!=mesh.sketch_geometry {self.sketch_readout.replace(None);}
-                            support.pose=mesh.sketch_geometry.clone();
-                            support.authored=self.doc.sketch_geometry(id);
+                        if let Some(item) = self.doc.item(id) {
+                            if let Kind::Sketch(sketch) = &item.kind {
+                                if support.remember(sketch, &item.pick_names, mesh.sketch_geometry.as_ref(), mesh.sketch_error.is_some()) {
+                                    self.sketch_readout.replace(None);
+                                }
+                            }
                         }
                         if let Some(e)=&mesh.sketch_error { return self.record_failure(id,e.clone()); }
                     }

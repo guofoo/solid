@@ -175,6 +175,22 @@ impl HolePlacement {
 }
 
 impl HolePlacement {
+    /// Give up two edge distances at the resolved centre, or at the last valid
+    /// centre projected onto this face when one of the two edges has disappeared.
+    pub fn without_edge_distances(&self, picks: &[Option<PickName>], last: FacePick)
+        -> Result<(FacePick, Vec<Option<PickName>>), BuildError> {
+        let values = picks.get(1..3).and_then(|p| {
+            Some([p[0].as_ref()?.edge_distance()?.abs(), p[1].as_ref()?.edge_distance()?.abs()])
+        });
+        if let Some((at, mut names)) = values.and_then(|v| self.at_edge_distances(picks,v).ok()) {
+            names.truncate(1);
+            return Ok((at,names));
+        }
+        let d = sub(last.point,self.centre);
+        let (at, name) = self.at_offset([dot(d,self.u), dot(d,self.v)])?;
+        Ok((at,vec![name]))
+    }
+
     pub fn edge_at(&self, index: usize, point: P3) -> Option<PickName> {
         self.mesh.hole_edge_at(self.face, index, point)
     }

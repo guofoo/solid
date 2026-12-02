@@ -90,7 +90,8 @@ impl Sketch {
 
     fn loose_chains(&self) -> (Vec<Chain>, bool) {
         let owned: BTreeSet<_> = self.outlines.iter().flat_map(|(_, edges)| edges).copied().collect();
-        let (mut paths, mut branched) = self.chains_where(|id| !owned.contains(&id));
+        let (mut paths, mut branched) = self.chains_where(|id|
+            !owned.contains(&id) && !(self.is_part_curve(id) && self.is_construction(id)));
         // A spur meeting a filled ring is still a junction for Sweep.
         let joints: BTreeSet<_> = self.outline_marks().1.into_iter().collect();
         if !joints.is_empty() {
@@ -134,6 +135,10 @@ impl Sketch {
             }
             _ => Ok(()),
         }
+    }
+
+    pub(super) fn path_curve_order(&self) -> Option<Vec<(CurveId,bool)>> {
+        Some(self.single_chain(None).ok()?.edges)
     }
 
     pub(super) fn single_path(&self, name: &str, frame: solid_engine::SketchFrame) -> Result<SweepPath, String> {

@@ -130,6 +130,9 @@ impl App {
             .filter(|_| matches!(command, SketchCommand::Finish))
             .map(|e| e.id);
         let revision = self.s.doc.revision();
+        if !matches!(command, SketchCommand::Part(part_sketch::Action::Replace)) {
+            if let Some(editor) = &mut self.s.editor { editor.choosing_reference = false; }
+        }
         let message = match command {
             SketchCommand::New(plane) => self.s.new_sketch(plane),
             SketchCommand::Constrain(cmd) => self.s.constrain_picked(cmd),
@@ -152,6 +155,7 @@ impl App {
                     self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
                 }
                 e.source_picks.clear();
+                e.choosing_reference = false;
                 e.drawing.choose(tool);
                 e.picked.clear();
                 e.drawing.status()
@@ -336,7 +340,9 @@ impl App {
             return false;
         }
         let effect = match key {
-            KeyCode::Escape if !e.drawing.in_progress() && !e.drawing.arc_armed() && !e.picked.is_empty() => {
+            KeyCode::Escape if !e.drawing.in_progress() && !e.drawing.arc_armed() && (!e.picked.is_empty() || !e.source_picks.is_empty() || e.choosing_reference) => {
+                e.choosing_reference = false;
+                e.source_picks.clear();
                 e.picked.clear();
                 self.refresh_panels(cx);
                 self.refresh_edited_sketch(cx);

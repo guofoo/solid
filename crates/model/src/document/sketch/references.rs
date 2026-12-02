@@ -12,6 +12,30 @@ impl Sketch {
                 && (c.center() == Some(id) || c.ends().is_some_and(|(a, b)| a == id || b == id))
         })
     }
+    /// The source curve(s) controlling a selected sketch point or relation.
+    pub fn part_links(&self, point: Option<PointId>, label: Option<u32>) -> Vec<(CurveId, Option<u32>)> {
+        let owns = |curve: Curve, p| curve.center() == Some(p)
+            || curve.ends().is_some_and(|(a,b)| a == p || b == p);
+        let mut links = Vec::new();
+        for &(id, _) in &self.part_curves {
+            let Some(curve) = self.curve(id) else { continue };
+            if point.is_some_and(|p| owns(curve,p)) { links.push((id,None)); continue; }
+            for &(k, relation) in &self.constraints {
+                if label.is_some_and(|wanted| wanted != k) { continue; }
+                let linked = match relation {
+                    Constraint::PointOn(p, c) | Constraint::DistanceToLine(p,c,_) =>
+                        c == id && point.is_none_or(|hit| hit == p),
+                    Constraint::Coincident(a,b) =>
+                        (owns(curve, a) && point.is_none_or(|p| p == b))
+                        || (owns(curve, b) && point.is_none_or(|p| p == a)),
+                    _ => false,
+                };
+                if linked { links.push((id,Some(k))); }
+            }
+        }
+        links
+    }
+
     pub(super) fn hold_part(&self, g: &mut SketchGeometry) {
         solid_engine::hold_external(g, &self.part_curves.iter().map(|r| r.0).collect::<Vec<_>>());
     }
@@ -71,14 +95,9 @@ impl Document {
                 .get(i + 1)
                 .cloned()
                 .flatten()
-                .ok_or_else(|| {
-                    format!(
-                        "{}: the source of {} is missing. Replace or release the reference.",
-                        item.name,
-                        sk.curve_name(curve).unwrap_or_else(|| "the curve".into())
-                    )
-                })?;
-            self.describe_pick(&mut name);
+                .unwrap_or_else(|| solid_engine::PickName::new(vec![], format!("the saved support edge of {}",
+                    sk.curve_name(curve).unwrap_or_else(|| "the curve".into()))));
+            if !name.faces.is_empty() { self.describe_pick(&mut name); }
             curves.push((curve, first, name));
         }
         let dimensions = sk
@@ -98,6 +117,7 @@ impl Document {
             curves,
             dimensions,
             axis,
+            path: sk.path_curve_order(),
             outlines: sk.outlines.iter().map(|r| r.1.clone()).collect(),
         })))
     }
@@ -118,6 +138,7 @@ impl Document {
         let item = self.item(id).unwrap();
         let sk = item.sketch().unwrap();
         let mut names = item.pick_names.clone();
+        names.resize(sk.part_curves.len() + 1, None);
         let mut known = sk.part_curves.iter().map(|r| r.0).collect::<Vec<_>>();
         self.begin_group();
         let result = self
@@ -165,9 +186,24 @@ impl Document {
                 unreachable!()
             };
             sk.part_curves.remove(index);
-            item.pick_names.remove(index + 1);
+            if index + 1 < item.pick_names.len() { item.pick_names.remove(index + 1); }
         });
         Ok(())
+    }
+
+    /// Detach just the picked constraint. Other points using the same external edge still follow it.
+    pub fn release_part_link(&mut self, id: ItemId, curve: CurveId, label: u32) -> Result<(), String> {
+        let sk = self.sketch(id).ok_or("Select a sketch first.")?;
+        if !sk.part_links(None, Some(label)).contains(&(curve,Some(label))) {
+            return Err("Pick a relation to a support edge.".into());
+        }
+        let source = sk.curve(curve).unwrap();
+        let mut points: std::collections::HashSet<_> = source.center().into_iter().collect();
+        if let Some((a,b)) = source.ends() { points.extend([a,b]); }
+        let curves = [curve].into_iter().collect();
+        let unused = sk.is_construction(curve) && !sk.constraints.iter().any(|&(k,r)|
+            k != label && super::loops::uses_removed(r,&points,&curves));
+        self.sketch_remove_entities(id, &[], if unused { std::slice::from_ref(&curve) } else { &[] }, &[label])
     }
 
     pub fn replace_part_edge(
@@ -175,6 +211,7 @@ impl Document {
         id: ItemId,
         curve: CurveId,
         edge: &ProjectedEdge,
+        catalogue: &[ProjectedEdge],
     ) -> Result<(), String> {
         let item = self.item(id).ok_or("Select a sketch first.")?;
         let sk = item.sketch().ok_or("Select a sketch first.")?;
@@ -195,8 +232,17 @@ impl Document {
             return Err("Pick a replacement edge of the same curve type.".into());
         }
         let mut names = item.pick_names.clone();
+        names.resize(sk.part_curves.len() + 1, None);
         names[i + 1] = Some(edge.name.clone());
-        self.set_pick_names(id, names);
+        let mut candidate = item.clone();
+        candidate.pick_names = names;
+        let recipe = self.part_recipe(&candidate)?.ok_or("Select a referenced curve.")?;
+        let solved = recipe.evaluate_repick(catalogue,curve).map_err(|e| e.message)?;
+        recipe.profile(&solved).map_err(|e| e.message)?;
+        let Kind::Sketch(sketch) = &mut candidate.kind else { unreachable!() };
+        sketch.points = solved.points;
+        sketch.curves = solved.curves;
+        self.change(id, |item| *item = candidate);
         Ok(())
     }
 }

@@ -148,7 +148,7 @@ const PALETTE: [[u8; 3]; 8] = [
 /// The space left between a new item and what is already there, and how far a copy is moved (mm).
 const GAP: f64 = 20.0;
 /// The most undo steps kept.
-const HISTORY: usize = 200;
+pub const HISTORY: usize = 200;
 
 /// Revisions are handed out across all documents, so a new or opened document never shows a
 /// revision that an earlier one had.

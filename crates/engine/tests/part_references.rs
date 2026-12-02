@@ -16,3 +16,29 @@ fn a_flat_support_offers_four_distinct_named_boundary_lines_or_one_round_rim() {
         assert!(preview.project_edges(&name,frame).unwrap_err().message.contains("exact"));
     }
 }
+
+#[test]
+fn a_round_corner_converts_as_an_arc_and_an_oblique_rim_is_refused_as_an_ellipse() {
+    use solid_engine::{ProjectedCurve,SketchFrame};
+    let mut engine=MeshEngine::new();
+    let stock=Solid::Box{size:[60.,10.,40.]}.tagged(NodeTag::new(1,"Plate"));
+    let round=Solid::Fillet{solid:stock.into(),radius:3.,edges:vec![[30.,0.,20.]]}.tagged(NodeTag::new(2,"Corner"));
+    let mesh=engine.build(&round).unwrap();
+    assert!(mesh.exact);
+    let face=mesh.face_at([0.,5.,0.],[0.,1.,0.]).unwrap();
+    let (name,grid,plane)=mesh.sketch_support(face as usize).unwrap();
+    let frame=mesh.resolve_sketch_plane(&name,&grid,plane).unwrap();
+    let edges=mesh.project_edges(&name,frame).unwrap();
+    let arc=edges.iter().find(|e|e.boundary && matches!(e.curve,Some(ProjectedCurve::Arc{..}))).unwrap();
+    let ProjectedCurve::Arc{center,start,end,..}=arc.curve.unwrap() else {unreachable!()};
+    let dist=|p:[f64;2],q:[f64;2]|(p[0]-q[0]).hypot(p[1]-q[1]);
+    assert!((dist(center,start)-3.).abs()<1e-6 && (dist(center,end)-3.).abs()<1e-6);
+    let mid=arc.curve.unwrap().nearest([(start[0]+end[0])/2.,(start[1]+end[1])/2.]);
+    assert!((dist(mid,center)-3.).abs()<1e-6 && dist(start,mid)>1.);
+    for angle in [30.,90.] {
+        let other=SketchFrame{rotation:[angle,0.,0.],..frame};
+        let projected=mesh.project_edges(&name,other).unwrap();
+        let edge=projected.iter().find(|e|e.name==arc.name).unwrap();
+        assert!(edge.curve.is_none() && edge.trace.len()>2,"{angle}");
+    }
+}

@@ -249,4 +249,71 @@ with opened(annulus) as w:
     data=w.save()
     assert next(i['hole']['at']['point'] for i in data['items'] if 'hole' in i)==[0,5,-8]
 print('ok  both hole coordinates change across the void in one undo step',flush=True)
+# A construction line records a corner and an incident edge; a drawn circle records
+# the centre of the bore. All three anchors move on screen after editing the input.
+plate=box(1,'Plate',60,10,40)
+seed=item(2,'Seed hole',suppressed=False,hole=dict(source=1,diameter=10,depth=None,
+    at=dict(point=[10,5,0],normal=[0,1,0])))
+spare=item(3,'Datum hole',suppressed=False,hole=dict(source=2,diameter=5,depth=None,
+    at=dict(point=[-14,5,15],normal=[0,1,0])))
+snapped=document('part-snaps',[plate,seed,spare],4)
+with opened(snapped) as w:
+    w.volume('Datum hole',10*(2400-(25+6.25)*math.pi))
+    w.press('Top');w.key('KeyF');w.point(-10,6,height=5)
+    w.expect('Picked: 1 face');w.press('Sketch on Face')
+    w.expect('Pick a support edge or face');w.key('KeyF')
+    w.press('Circle');w.point(10,0,height=5);w.field(0,7)
+    w.expect('Snapped to the part')
+    w.press('Centreline');w.point(-30,-20,height=5);w.point(30,7,height=5)
+    w.expect('Snapped to the part')
+    w.finish();w.press('Extrude Cut');w.volume('Cut 1',10*(2400-(49+6.25)*math.pi))
+    w.press('Plate');w.field(1,90);w.field(3,60)
+    w.press('Seed hole');w.expect('button "Centre"');w.field(3,-12)
+    target=10*(90*60-(49+6.25)*math.pi)
+    w.volume('Cut 1',target)
+    data=w.save()
+    sk=next(i['sketch'] for i in data['items'] if 'sketch' in i)
+    assert len(sk['part_curves'])==3,sk
+    w.edit();w.press('Pick');w.key('KeyF');w.expect('Pick a support edge or face')
+    for x,z in [(-45,-30),(-12,0)]:
+        w.point(x,z,size=(90,10,60),height=5)
+        w.expect(f'at ({x}, {-z})')
+    w.frame('point-and-rim')
+    w.finish()
+    w.press('Seed hole');w.toggle('Suppressed')
+    w.press('Sketch 1 (failed)');w.expect('wall of Seed hole');w.expect('is gone')
+    w.expect('Cut 1 (waiting)');w.frame('missing-edge')
+    w.press('Undo');w.volume('Cut 1',target)
+    w.press('Redo');w.expect('Cut 1 (waiting)')
+    def pick_missing_centre():
+        w.press('Sketch 1 (failed)');w.press('Edit Sketch');w.press('Pick');w.key('KeyF')
+        w.expect('Pick a support edge or face')
+        w.point(-12,0,size=(90,10,60),height=5);w.expect('at (-12, 0)')
+    pick_missing_centre()
+    w.press('Replace Reference');w.expect('Pick the replacement support edge')
+    w.point(-11.5,15,size=(90,10,60),height=5);w.expect('Reference updated to')
+    w.finish();w.volume('Cut 1',10*(90*60-49*math.pi))
+    w.press('Undo');w.expect('Cut 1 (waiting)')
+    pick_missing_centre()
+    w.press('Release Reference');w.expect('Released the relation to the part')
+    w.finish();w.volume('Cut 1',target);w.frame('released-point')
+    w.press('Undo');w.expect('Cut 1 (waiting)')
+    w.press('Undo');w.volume('Cut 1',target)
+with opened(snapped) as w: w.volume('Cut 1',target)
+print('ok  corner, edge and concentric snaps follow the part; missing rim, undo, redo and reopen',flush=True)
+
+# The wall example is fully located by D1 and D2. Fixing the centre at its
+# current value agrees until changing the wall makes D1 impossible.
+conflict=out/'contradiction.solid'
+conflict.write_bytes((out/'edge-dimensions.solid').read_bytes())
+with opened(conflict) as w:
+    w.volume('Cut 1',stock(120,90)-6*math.pi*3.5**2)
+    w.edit();w.press('Pick');w.key('KeyF');w.expect('Pick a support edge or face')
+    w.point(40,-30,size=(120,90,30),height=-9)
+    w.expect('at (40, 30)');w.press('Fix');w.expect('Fix added')
+    w.finish();w.press('Wall');w.field(1,100)
+    w.press('Sketch 1 (failed)');w.expect('conflict with Distance Point 1 to Line 1 = 20 mm.')
+    w.expect('Cut 1 (waiting)');w.frame('conflicting-dimension')
+    w.press('Undo');w.volume('Cut 1',stock(120,90)-6*math.pi*3.5**2)
+print('ok  changing the support reports the conflicting dimension and Undo restores the cut',flush=True)
 PY
