@@ -194,19 +194,27 @@ enum Progress {
 }
 
 impl State {
+    // The creation dialog and its saved recipe both put the repetition axes in the world frame.
+    fn pattern_item(&self, body: ItemId) -> Option<std::borrow::Cow<'_, Item>> {
+        let item = self.doc.item(body)?;
+        if self.doc.parent_of(body).is_none() { return Some(std::borrow::Cow::Borrowed(item)); }
+        let mut world = item.clone();
+        (world.position, world.rotation) = solid_engine::placement_from_matrix(super::features::world_matrix(&self.doc, body));
+        Some(std::borrow::Cow::Owned(world))
+    }
+
     pub(super) fn start_pattern(&mut self, tool: PatternTool) -> String {
         match self.pattern_job(tool) {
             Ok(job) => {
-                let pending = self.pending_pattern.as_mut().unwrap();
-                let hole = self.doc.item(pending.body).unwrap();
-                let worker = self.modifier_worker.get_or_insert_with(build_worker);
-                if let Stage::Reference(edge) = &pending.stage {
+                let body = self.pending_pattern.as_ref().unwrap().body;
+                let hole = self.pattern_item(body).unwrap();
+                if let Stage::Reference(edge) = &self.pending_pattern.as_ref().unwrap().stage {
                     let hit = edge.hit;
                     let displayed = edge.displayed.clone();
                     let saved = edge.creation.clone();
-                    let item = hole.clone();
+                    let item = hole.into_owned();
                     let (id, seed) = job.bodies.into_iter().next().unwrap();
-                    worker.submit_task(move |engine, stop| {
+                    self.modifier_worker.get_or_insert_with(build_worker).submit_task(move |engine, stop| {
                         let result = (|| {
                             let actual;
                             let mesh = if displayed.exact { displayed.as_ref() } else {
@@ -254,14 +262,14 @@ impl State {
                 } else if let (PatternTool::Linear, Kind::Hole { source, at, diameter, .. }, false) = (tool,&hole.kind,hole.suppressed) {
                     let input = self.doc.item(*source).unwrap();
                     let matrix = solid_engine::placement_matrix(input.position,input.rotation);
-                    let recipe = self.doc.tagged_solid_of(*source).unwrap();
+                    let Some(recipe) = self.displayed_solid(*source,true) else { self.pending_pattern = None; return "The hole input has no solid".into(); };
                     let (at,diameter,rotation) = (*at,*diameter,hole.rotation);
                     let name = hole.pick_names.first().cloned().flatten();
                     let cached = self.hole_inputs.get(source)
                         .filter(|m| name.is_none() || m.named_root == Some(*source)).cloned();
                     let layout = Arc::new(std::sync::OnceLock::new());
-                    pending.layout = Some(layout.clone());
-                    worker.submit_task(move |engine,stop| {
+                    self.pending_pattern.as_mut().unwrap().layout = Some(layout.clone());
+                    self.modifier_worker.get_or_insert_with(build_worker).submit_task(move |engine,stop| {
                         let (id,seed) = job.bodies.into_iter().next().unwrap();
                         let result = engine.build_cancellable(&seed,stop).and_then(|seed_mesh| {
                             let input = match cached.or_else(|| seed_mesh.captured_hole_input(|| Some(recipe.clone())).cloned()) {
@@ -276,7 +284,7 @@ impl State {
                         });
                         Built { revision: job.revision, bodies: vec![(id,result)] }
                     });
-                } else { worker.submit(job); }
+                } else { self.modifier_worker.get_or_insert_with(build_worker).submit(job); }
                 format!("Building {}", tool.label())
             }
             Err(reason) => reason,
@@ -305,23 +313,22 @@ impl State {
                 let is_plane = |id| self.doc.item(id).and_then(Item::reference_plane).is_some();
                 let (body, plane) = if is_plane(a) { (b,a) } else { (a,b) };
                 if is_plane(plane) {
-                    if !self.doc.item(body).is_some_and(Item::is_body) || self.doc.parent_of(body).is_some() {
+                    if !self.doc.item(body).is_some_and(Item::is_body) || !self.command_body(body) {
                         return Err("Select a body of its own and one plane for Mirror".into());
                     }
-                    self.doc.check_feature_inputs(&[body])?;
+                    self.check_insertion(body)?;
+                    self.doc.check_mirror_plane(body, plane)?;
                     self.doc.check_copy_count(body, 2, true)?;
-                    let solid = self.doc.mirror_plane_candidate(body, plane).ok_or("This plane could not be resolved")?;
+                    let solid = self.doc.mirror_plane_in_history(body, plane, &self.history.omitted_items()).ok_or("This plane could not be resolved")?;
                     return Ok(self.stage_pattern(body, Stage::Feature(Creation::OnPlane(plane), None), solid));
                 }
             }
         }
         let [body] = self.selection[..] else { return Err(need()) };
-        let item = self
-            .doc
-            .item(body)
-            .filter(|item| item.is_body() && self.doc.parent_of(body).is_none())
+        let item = self.pattern_item(body)
+            .filter(|item| item.is_body() && self.command_body(body))
             .ok_or_else(need)?;
-        self.doc.check_feature_inputs(&[body])?;
+        self.check_insertion(body)?;
         let count = match tool { PatternTool::Linear => LINEAR_COUNT, PatternTool::Circular => CIRCULAR_COUNT, PatternTool::Mirror => 2 };
         self.doc.check_copy_count(body, count, true)?;
         let mut candidates = self.picks.iter().filter(|pick| pick.body == body && match tool {
@@ -333,18 +340,18 @@ impl State {
             if candidates.next().is_some() { return Err("Pick one part to set the plane or direction".into()); }
             let displayed = self.bodies.get(&body).filter(|built| built.current)
                 .ok_or("Wait for the part to rebuild before choosing a plane or direction")?.mesh.clone();
-            let source = self.doc.tagged_solid_of(body).ok_or_else(need)?;
+            let source = self.displayed_solid(body, true).ok_or_else(need)?;
             let stage = Stage::Reference(ReferencePick { tool, hit, displayed, creation: Default::default() });
             return Ok(self.stage_pattern(body, stage, source));
         }
         if self.part_owners.contains(&body) && !self.picks.iter().any(|p| p.body == body) {
             return Err("The picked part is no longer available. Pick again or select the body.".into());
         }
-        let source = self.doc.solid_of(body).ok_or_else(need)?;
+        let source = self.displayed_solid(body, false).ok_or_else(need)?;
         let (stage, solid) = match tool {
             PatternTool::Mirror if !item.kind.repeatable() => {
                 let creation = Creation::Mirror { whole_body: true };
-                let solid = creation.preview(source, item);
+                let solid = creation.preview(source, &item);
                 (Stage::Feature(creation, None), solid)
             }
             tool => {
@@ -394,7 +401,7 @@ impl State {
         if body != pending.body || !pending.current(self) {
             return None;
         }
-        let item = self.doc.item(body)?;
+        let item = self.pattern_item(body)?;
         let stage = match pending.stage {
             Stage::Reference(reference) => {
                 let fallback = (!matches!(reference.tool, PatternTool::Linear) && !item.kind.default_whole_pattern())
@@ -420,8 +427,8 @@ impl State {
                         return Some(Progress::Status("There is no room for a row on the hole’s face".into()));
                     };
                     Creation::Linear { axis: [Axis::X,Axis::Y,Axis::Z][axis],spacing }
-                } else { Creation::from_source(tool, item, &mesh) };
-                let solid = creation.preview(self.doc.solid_of(body)?, item);
+                } else { Creation::from_source(tool, &item, &mesh) };
+                let solid = creation.preview(self.displayed_solid(body, false)?, &item);
                 let feature_mode = match creation { Creation::Mirror { whole_body } => !whole_body, _ => !item.kind.default_whole_pattern() };
                 let fallback = feature_mode.then_some(mesh);
                 Progress::Build(self.stage_pattern(body, Stage::Feature(creation, fallback), solid))
@@ -438,9 +445,16 @@ impl State {
                     (Creation::Circular { .. }, Kind::Hole { .. }) if drilled.is_some_and(|row| row.all_coincide) =>
                         Some(format!("All copies coincide with {source} on the pattern axis")),
                     _ => fallback.as_ref().zip(result.as_ref().ok()).and_then(|(seed, row)|
-                        material_notice(&self.doc, item, seed.volume, row.volume)).map(str::to_owned),
+                        material_notice(&self.doc, &item, seed.volume, row.volume)).map(str::to_owned),
                 };
-                let Some(id) = creation.insert(&mut self.doc, body) else {
+                let world = (item.position, item.rotation);
+                let parent = super::features::world_in_parent(&self.doc,body);
+                let Some(id) = self.doc.wrap_body(body, |doc| {
+                    if parent.is_some() { doc.set_position(body, world.0); doc.set_rotation(body, world.1); }
+                    let id = creation.insert(doc, body)?;
+                    if let Some((p,r)) = parent { doc.set_position(id,p); doc.set_rotation(id,r); }
+                    Some(id)
+                }) else {
                     return Some(Progress::Status("The feature could not be created".into()));
                 };
                 self.selection = vec![id];

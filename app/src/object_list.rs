@@ -56,6 +56,7 @@ pub struct ObjectRow {
     pub id: u64,
     pub name: String,
     pub depth: usize,
+    pub rolled_back: bool,
     pub color: [u8; 3],
     pub visible: bool,
     pub visibility_box: bool,
@@ -90,7 +91,10 @@ impl Widget for ObjectList {
                     }
                     item.widget(cx, ids!(shown)).set_visible(cx, row.visibility_box);
                     item.check_box(cx, ids!(shown)).set_active(cx, row.visible, Animate::No);
-                    item.button(cx, ids!(name)).set_text(cx, &row.name);
+                    let mut name = item.button(cx, ids!(name));
+                    name.set_text(cx, &row.name);
+                    let ink = if row.rolled_back { vec4(0.42,0.44,0.47,1.) } else { vec4(0.12,0.16,0.22,1.) };
+                    script_apply_eval!(cx, name, { draw_text +: {color: #(ink)} });
                     let color = vec4(row.color[0] as f32 / 255.0, row.color[1] as f32 / 255.0, row.color[2] as f32 / 255.0, 1.0);
                     let mut chip = item.view(cx, ids!(chip));
                     script_apply_eval!(cx, chip, {

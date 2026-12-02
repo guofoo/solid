@@ -36,6 +36,9 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   which one is missing if it is gone, and can then be given a new pick (Use Pick). Delete
   removes the selected feature, or the feature that made the face you clicked, and keeps the
   part; Shift+Delete removes the whole part.
+- **History**: select a feature row and press **Roll Back** to see its input. Make a feature on
+  that body, then **Roll Forward** to see it in the whole part. A failed feature passes its
+  stock to the next feature. The tree names the failure and exports list omissions.
 - **Looking**: orbit, pan, zoom at the pointer, six true elevations, and a Perspective button.
   Section shows a capped cut whose plane can be dragged or put on a face. Shaded and wireframe
   display, distances between points, faces, straight edges and hole axes, and hole diameters.
@@ -52,7 +55,8 @@ built from triangles shows first, and the exact body replaces it a moment later 
 state row says so in between). A body the kernel cannot build stays as the triangle engine
 built it, reads "about", and says why. Shell a rounded extrusion or filleted box to make an
 exact enclosure with round inside corners. Shift-click flat faces to leave several open.
-A narrow neck that splits the cavity can still require the triangle engine. Export STEP leaves out approximate or failed parts and lists each reason.
+A narrow neck that splits the cavity can still require the triangle engine. Export STEP writes the surviving exact body. It lists failed features and any whole part
+left out because it has no exact body.
 
 ## Try it
 

@@ -139,3 +139,33 @@ fn an_open_profile_and_its_edge_pattern_roundtrip_together_in_version_17() {
     assert!((body.volume - 48_000.).abs() < 1e-6);
     assert!(reopened.to_json().contains(r#""version": 15"#));
 }
+
+#[test]
+fn the_named_edge_direction_is_resolved_on_stock_that_skips_a_failed_finish() {
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    let blend = doc.fillet(stock, 1., vec![[20., 0., 15.]]).unwrap();
+    let hole = doc
+        .hole(
+            blend,
+            2.,
+            None,
+            FacePick {
+                point: [-10., 10., -4.],
+                normal: [0., 1., 0.],
+            },
+        )
+        .unwrap();
+    let mut engine = MeshEngine::new();
+    let original = engine.build(&doc.tagged_solid_of(hole).unwrap()).unwrap();
+    let direction = name(&original, [0., 10., -15.]);
+    let row = doc.pattern_on_edge(hole, 5., 3, direction).unwrap();
+    doc.set_fillet(blend, 800.);
+    let recovered = doc.build_history(row, &mut engine, &|| false).unwrap();
+    assert_eq!(recovered.omitted, [blend].into());
+    let mesh = recovered.rows[&row].mesh.as_ref().unwrap();
+    doc.set_suppressed(blend, true);
+    let control = engine.build(&doc.tagged_solid_of(row).unwrap()).unwrap();
+    assert!((mesh.volume - (24000. - 60. * std::f64::consts::PI)).abs() < 1e-6);
+    assert_eq!(mesh.edge_info, control.edge_info);
+}
