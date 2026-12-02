@@ -109,61 +109,77 @@ impl Pending {
 }
 
 pub(in super::super) struct SectionWorker {
-    pending: Arc<Mutex<Pending>>,
+    pending: Arc<Mutex<Option<Pending>>>,
     requests: mpsc::SyncSender<()>,
     ready: mpsc::Receiver<Frame>,
 }
 
 impl SectionWorker {
     pub(in crate::view) fn new() -> Self {
-        let pending = Arc::new(Mutex::new(Pending::default()));
+        let pending = Arc::new(Mutex::new(Some(Pending::default())));
         let work = pending.clone();
         let (requests, wakeup) = mpsc::sync_channel(1);
         let (done, ready) = mpsc::channel();
-        std::thread::spawn(move || while wakeup.recv().is_ok() {
-            loop {
-                let next = work.lock().unwrap().take();
-                match next {
-                    None => break,
-                    Some(Work::Prepare(job)) => job(),
-                    Some(Work::Offset(scene, section)) => {
-                        let cuts = scene.iter().map(|b| PreparedCut::new(b, section.local(&b.matrix))).collect();
-                        if done.send(Frame { scene, section, cuts }).is_err() { return; }
-                        SignalToUI::set_ui_signal();
+        let thread = std::thread::Builder::new().name("solid-section".into()).spawn(move || {
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                while wakeup.recv().is_ok() {
+                    loop {
+                        let next = work.lock().unwrap().as_mut().and_then(Pending::take);
+                        match next {
+                            None => break,
+                            Some(Work::Prepare(job)) => job(),
+                            Some(Work::Offset(scene, section)) => {
+                                let cuts = scene.iter().map(|b| PreparedCut::new(b, section.local(&b.matrix))).collect();
+                                if done.send(Frame { scene, section, cuts }).is_err() { return; }
+                                SignalToUI::set_ui_signal();
+                            }
+                        }
                     }
                 }
-            }
+            }));
+            // Drop the senders captured by any commands that could not run.
+            *work.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = None;
+            SignalToUI::set_ui_signal();
         });
+        if thread.is_err() {
+            *pending.lock().unwrap() = None;
+            SignalToUI::set_ui_signal();
+        }
         Self { pending, requests, ready }
     }
 
     pub(in crate::view) fn prepare(&self, job: impl FnOnce() + Send + 'static) {
-        self.pending.lock().unwrap().order.push_back(Waiting::Other(Box::new(job)));
-        self.wake();
+        self.enqueue(|pending| pending.order.push_back(Waiting::Other(Box::new(job))));
     }
 
     pub(in crate::view) fn prepare_body(&self, id: u64, generation: u64, job: impl FnOnce() + Send + 'static) {
-        self.pending.lock().unwrap().body(id, generation, Box::new(job));
-        self.wake();
+        self.enqueue(|pending| pending.body(id, generation, Box::new(job)));
     }
 
     pub(in crate::view) fn cancel_bodies(&self) {
-        self.pending.lock().unwrap().cancel_bodies();
+        if let Some(pending) = self.pending.lock().unwrap().as_mut() { pending.cancel_bodies(); }
     }
 
     pub(in crate::view) fn request(&self, scene: Arc<[SceneBody]>, section: Section) {
-        self.pending.lock().unwrap().offset = Some((scene, section));
-        self.wake();
+        self.enqueue(|pending| pending.offset = Some((scene, section)));
     }
 
     pub(super) fn cancel_offset(&self) {
-        self.pending.lock().unwrap().offset = None;
+        if let Some(pending) = self.pending.lock().unwrap().as_mut() { pending.offset = None; }
     }
 
-    fn wake(&self) {
+    fn enqueue(&self, update: impl FnOnce(&mut Pending)) {
+        let mut pending = self.pending.lock().unwrap();
+        let Some(queue) = pending.as_mut() else { return };
+        update(queue);
         if let Err(mpsc::TrySendError::Disconnected(())) = self.requests.try_send(()) {
-            panic!("section worker stopped");
+            *pending = None;
+            SignalToUI::set_ui_signal();
         }
+    }
+
+    pub(in crate::view) fn stopped(&self) -> bool {
+        self.pending.lock().unwrap().is_none()
     }
 
     pub(super) fn latest(&self, scene: &Arc<[SceneBody]>) -> Option<Frame> {
@@ -174,6 +190,18 @@ impl SectionWorker {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_disconnected_section_worker_does_not_panic_or_hold_the_callback() {
+        let (requests, wakeup) = mpsc::sync_channel(1);
+        drop(wakeup);
+        let (_, ready) = mpsc::channel();
+        let worker = SectionWorker { pending: Arc::new(Mutex::new(Some(Pending::default()))), requests, ready };
+        let (callback, called) = mpsc::channel::<()>();
+        worker.prepare(move || { let _ = callback.send(()); });
+        assert_eq!(called.try_recv(), Err(mpsc::TryRecvError::Disconnected));
+        assert!(worker.stopped());
+    }
 
     #[test]
     fn a_held_worker_keeps_the_latest_offset_and_each_bodys_newest_generation() {

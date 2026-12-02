@@ -60,10 +60,18 @@ pub struct DisplayWorker {
     shared: Arc<Shared>,
     preview: Option<JoinHandle<()>>,
     refines: bool,
+    start_error: Option<String>,
 }
 
 impl DisplayWorker {
     pub fn new(wake: impl Fn() + Send + Sync + 'static) -> Self {
+        Self::start(wake, |run| worker_thread("solid-preview").spawn(run))
+    }
+
+    fn start(
+        wake: impl Fn() + Send + Sync + 'static,
+        spawn: impl FnOnce(Box<dyn FnOnce() + Send>) -> std::io::Result<JoinHandle<()>>,
+    ) -> Self {
         let shared = Arc::new(Shared {
             state: Mutex::new(State {
                 generation: 0,
@@ -82,9 +90,13 @@ impl DisplayWorker {
         });
         let exact = crate::exact::enabled();
         let preview = shared.clone();
-        let thread = worker_thread("solid-preview").spawn(move || preview_loop(preview, exact))
-            .expect("could not start display worker");
-        Self { shared, preview: Some(thread), refines: exact }
+        match spawn(Box::new(move || preview_loop(preview, exact))) {
+            Ok(thread) => Self { shared, preview: Some(thread), refines: exact, start_error: None },
+            Err(error) => Self {
+                shared, preview: None, refines: false,
+                start_error: Some(format!("The display worker could not start: {error}")),
+            },
+        }
     }
 
     pub fn submit(&self, job: Job) {
@@ -95,6 +107,18 @@ impl DisplayWorker {
     /// ever saw the part. The preview checks the entire input recipe before reuse.
     pub fn submit_with_previous<'a>(&self, job: Job, previous: impl Fn(u64) -> Option<&'a crate::Mesh>) {
         let mut s = self.shared.state.lock().unwrap();
+        if let Some(message) = &self.start_error {
+            s.replies.clear();
+            s.replies.push_back((Built {
+                revision: job.revision,
+                bodies: job.bodies.into_iter().map(|(id, _)| {
+                    (id, Err(crate::BuildError { message: message.clone() }))
+                }).collect(),
+            }, true));
+            drop(s);
+            (self.shared.wake)();
+            return;
+        }
         s.hints.retain(|id,_| job.bodies.iter().any(|(body,_)| body==id));
         for (id, _) in &job.bodies {
             if let Some(mesh) = previous(*id).filter(|m| !m.resolved.is_empty()) {
@@ -366,4 +390,17 @@ mod retry_tests {
         let err = crate::BuildError::new("Invalid outline.");
         let _ = refine_while_quiet(|_| Err(err.clone()), || panic!("permanent failure retried"));
     }
+}
+
+#[cfg(test)]
+#[test]
+fn a_display_worker_that_cannot_start_finalizes_each_requested_body_with_an_error() {
+    let worker = DisplayWorker::start(|| {}, |_| Err(std::io::Error::other("test thread limit")));
+    worker.submit(Job { revision: 5, bodies: vec![(23, crate::Solid::Box { size: [10.; 3] })] });
+    let (reply, final_answer) = worker.poll().unwrap();
+    assert!(final_answer);
+    assert_eq!(reply.revision, 5);
+    assert_eq!(reply.bodies[0].0, 23);
+    assert_eq!(reply.bodies[0].1.as_ref().unwrap_err().message, "The display worker could not start: test thread limit");
+    assert!(worker.poll().is_none());
 }

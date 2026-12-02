@@ -985,7 +985,7 @@ fn escape_cancels_a_pending_hole_by_name_and_its_reply_cannot_replace_the_notice
     app.s = s;
     let (send, ready) = std::sync::mpsc::channel();
     app.s.modifier_worker = Some(solid_engine::Worker::new(Box::new(MeshEngine::for_command()),
-        Box::new(move || { let _ = send.send(()); })));
+        Box::new(move || { let _ = send.send(()); })).unwrap());
     assert!(app.command(&mut cx, Command::Finish(Finish::Hole)));
     ready.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
     let revision = app.s.doc.revision();
@@ -1354,7 +1354,7 @@ fn centre_and_coordinates_can_use_a_replacement_face_before_the_buried_hole_is_r
     app.refresh_panels(&mut cx);
     drain_hole_worker(&cx,&app);
     let (_,face)=app.take_hole_fields().unwrap();
-    let face=face.expect("a replacement pick supplies the Hole grid");
+    let face=face.unwrap().expect("a replacement pick supplies the Hole grid");
     assert_eq!(face.place(&mut app.s.doc,hole,None),"Hole centred on its face");
     assert!(engine.build(&app.s.doc.solid_of(parent).unwrap()).unwrap().exact);
 }
@@ -1623,7 +1623,7 @@ fn opening_a_face_boss_keeps_the_complete_preview_while_a_cold_open_recovers_the
     let good = s.bodies[&boss].mesh.clone();
     s.doc.sketch_remove_curve(sk, 2).unwrap();
     build(&mut s, &mut engine);
-    s.request_failed_previews();
+    s.request_failed_previews().unwrap();
     assert!(s.history.request.as_ref().is_some_and(|(_,_,ids)| ids.contains(&boss)));
     assert!(!s.bodies[&boss].current && Arc::ptr_eq(&good, &s.bodies[&boss].mesh));
 

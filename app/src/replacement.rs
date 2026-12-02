@@ -165,11 +165,27 @@ impl App {
         });
     }
 
-    pub(super) fn take_hole_fields(&mut self) -> Option<(ItemId, Option<finish::HoleFace>)> {
+    pub(super) fn take_hole_fields(&mut self) -> Option<(ItemId, Result<Option<finish::HoleFace>, mpsc::RecvError>)> {
         let p = self.pending_hole_fields.as_mut()?;
-        let face = p.ready.as_ref()?.try_recv().ok()?;
+        let result = match p.ready.as_ref()?.try_recv() {
+            Ok(face) => Ok(face),
+            Err(mpsc::TryRecvError::Empty) => return None,
+            Err(mpsc::TryRecvError::Disconnected) => Err(mpsc::RecvError),
+        };
         p.ready = None;
-        p.current(&self.s).then_some((p.hole, face))
+        p.current(&self.s).then_some((p.hole, result))
+    }
+
+    pub(super) fn fail_unprepared_replacements(&mut self, reason: &str) -> bool {
+        let Some(mailbox) = &mut self.replacements else { return false };
+        let mut changed = false;
+        for (id, target) in mailbox.targets.drain() {
+            if target.revision != self.s.root_builds.revision || !target.final_answer { continue; }
+            self.s.root_builds.finish(id);
+            self.s.record_failure(id, solid_engine::BuildError { message: reason.into() });
+            changed = true;
+        }
+        changed
     }
 
     pub(super) fn cancel_replacements(&mut self, cx: &Cx) {
@@ -373,4 +389,52 @@ fn an_already_validated_body_keeps_its_mesh_when_a_duplicate_preview_arrives() {
     preview.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
     app.take_built(&mut cx);
     assert!(Arc::ptr_eq(&validated, &app.s.bodies[&id].mesh), "identical recipe's preview replaced the validated body");
+}
+
+#[cfg(test)]
+#[test]
+fn disconnected_hole_fields_finish_with_visible_failure() {
+    use solid_engine::Engine;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let source = app.s.doc.add(ShapeKind::Box);
+    let hole = app.s.doc.hole(source, 3., None, solid_model::FacePick {
+        point: [0., 10., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    let mesh = MeshEngine::mesh_only().build(&app.s.doc.solid_of(source).unwrap()).unwrap();
+    app.s.props_item = Some(hole);
+    app.s.hole_inputs.insert(source, mesh.clone());
+    let (tx, rx) = mpsc::channel();
+    app.pending_hole_fields = Some(PendingHoleFields {
+        hole, source, pick: None, revision: app.s.doc.revision(), mesh, ready: Some(rx),
+    });
+    app.status(&mut cx, "Preparing Hole coordinates");
+    app.hole_creation_notice = Some((hole, app.s.doc.revision()));
+    app.take_built(&mut cx);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Preparing Hole coordinates");
+    drop(tx);
+    app.take_built(&mut cx);
+    let message = app.ui.label(&cx, ids!(status)).text();
+    let pending = app.pending_hole_fields.as_ref().is_some_and(|p| p.ready.is_some());
+    assert!(!pending && message.contains("worker"), "pending={pending}, visible={message:?}");
+}
+
+#[cfg(test)]
+#[test]
+fn losing_the_geometry_worker_reports_failure_in_the_window_and_releases_pending_jobs() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let viewport = app.ui.solid_viewport(&cx, ids!(viewport));
+    let (release, blocked) = mpsc::channel::<()>();
+    viewport.prepare_replacement(move || {
+        let _ = blocked.recv();
+        panic!("test geometry worker stopped");
+    });
+    let (callback, called) = mpsc::channel::<()>();
+    viewport.prepare_replacement(move || { let _ = callback.send(()); });
+    drop(release);
+    assert_eq!(called.recv_timeout(std::time::Duration::from_secs(5)), Err(mpsc::RecvTimeoutError::Disconnected));
+    app.take_built(&mut cx);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "The section and geometry worker stopped");
+    let (callback, called) = mpsc::channel();
+    viewport.prepare_replacement(move || { let _ = callback.send(42); });
+    assert_eq!(called.recv_timeout(std::time::Duration::from_secs(5)).unwrap(), 42);
 }

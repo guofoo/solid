@@ -379,7 +379,7 @@ impl State {
         Some(message)
     }
 
-    fn record_failure(&mut self, id: ItemId, error: solid_engine::BuildError) -> Option<String> {
+    pub(super) fn record_failure(&mut self, id: ItemId, error: solid_engine::BuildError) -> Option<String> {
         let changed = self.failures.insert(id,error.message.clone()).as_ref() != Some(&error.message);
         if !changed { return None; }
         let item = self.doc.item(id)?;
@@ -492,23 +492,26 @@ impl State {
     }
 
     // Start recovery only after a failure. Successful roots need no second evaluation.
-    pub(super) fn request_failed_previews(&mut self) {
-        if self.failures.is_empty() { return; }
+    pub(super) fn request_failed_previews(&mut self) -> Result<(), String> {
+        if self.failures.is_empty() { return Ok(()); }
         let ids: Vec<_> = self.root_builds.submitted.iter().flatten().map(|(id,_)| *id)
             .filter(|id| self.failures.contains_key(id) && !self.history.parts.contains_key(id)
                 && !self.root_builds.pending.contains(id)).collect();
-        if ids.is_empty() { return; }
+        if ids.is_empty() { return Ok(()); }
         let revision = self.root_builds.revision;
         let document = self.doc.revision();
         if self.history.request.as_ref().is_some_and(|(r,d,requested)|
-            *r == revision && *d == document && ids.iter().all(|id| requested.contains(id))) { return; }
+            *r == revision && *d == document && ids.iter().all(|id| requested.contains(id))) { return Ok(()); }
         self.history.request = Some((revision, document, ids.clone()));
         let doc = self.doc.build_snapshot();
         let (send, receive) = std::sync::mpsc::channel();
         self.history.receive = Some(receive);
-        let worker = self.failed_worker.get_or_insert_with(|| solid_engine::Worker::new(
-            Box::new(solid_engine::MeshEngine::new()), Box::new(super::SignalToUI::set_ui_signal)));
-        worker.submit_task(move |engine, stop| {
+        if self.failed_worker.is_none() {
+            self.failed_worker = Some(solid_engine::Worker::new(
+                Box::new(solid_engine::MeshEngine::new()), Box::new(super::SignalToUI::set_ui_signal),
+            ).map_err(|error| format!("The repair preview worker could not start: {error}"))?);
+        }
+        self.failed_worker.as_ref().unwrap().submit_task(move |engine, stop| {
             let mut bodies = Vec::new();
             for id in ids {
                 if stop() { break; }
@@ -522,6 +525,7 @@ impl State {
             }
             solid_engine::Built { revision, bodies }
         });
+        Ok(())
     }
 
     // The scene worker only builds roots. A separate batch supplies measurements and errors

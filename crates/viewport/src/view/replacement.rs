@@ -70,6 +70,15 @@ impl SolidViewportRef {
         }
     }
 
+    /// Report the worker failure once. The next request can start a new worker.
+    pub fn take_geometry_worker_failure(&self) -> bool {
+        let Some(mut inner) = self.borrow_mut() else { return false };
+        let worker = &mut inner.state.section_worker;
+        if !worker.as_ref().is_some_and(SectionWorker::stopped) { return false; }
+        *worker = None;
+        true
+    }
+
     /// Install prepared buffers together. The app checks the placement, picks and section before publication.
     pub fn install_replacement(&self, cx: &mut Cx, body: SceneBody, ready: PreparedBody) {
         let Some(mut inner) = self.borrow_mut() else { return };

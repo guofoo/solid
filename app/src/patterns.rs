@@ -1,6 +1,6 @@
 //! World-frame patterns and mirror.
 
-use super::{build_worker, read_value, show_number, Document, ItemId, Quantity, State};
+use super::{ensure_build_worker, read_value, show_number, Document, ItemId, Quantity, State};
 use std::sync::Arc;
 use solid_engine::{BuildError, Built, Engine, Job, Mesh, MeshEngine, PickName, Solid};
 use solid_viewport::Part;
@@ -206,6 +206,10 @@ impl State {
     pub(super) fn start_pattern(&mut self, tool: PatternTool) -> String {
         match self.pattern_job(tool) {
             Ok(job) => {
+                if let Err(reason) = ensure_build_worker(&mut self.modifier_worker) {
+                    self.pending_pattern = None;
+                    return reason;
+                }
                 let body = self.pending_pattern.as_ref().unwrap().body;
                 let hole = self.pattern_item(body).unwrap();
                 if let Stage::Reference(edge) = &self.pending_pattern.as_ref().unwrap().stage {
@@ -214,7 +218,7 @@ impl State {
                     let saved = edge.creation.clone();
                     let item = hole.into_owned();
                     let (id, seed) = job.bodies.into_iter().next().unwrap();
-                    self.modifier_worker.get_or_insert_with(build_worker).submit_task(move |engine, stop| {
+                    self.modifier_worker.as_ref().unwrap().submit_task(move |engine, stop| {
                         let result = (|| {
                             let actual;
                             let mesh = if displayed.exact { displayed.as_ref() } else {
@@ -269,7 +273,7 @@ impl State {
                         .filter(|m| name.is_none() || m.named_root == Some(*source)).cloned();
                     let layout = Arc::new(std::sync::OnceLock::new());
                     self.pending_pattern.as_mut().unwrap().layout = Some(layout.clone());
-                    self.modifier_worker.get_or_insert_with(build_worker).submit_task(move |engine,stop| {
+                    self.modifier_worker.as_ref().unwrap().submit_task(move |engine,stop| {
                         let (id,seed) = job.bodies.into_iter().next().unwrap();
                         let result = engine.build_cancellable(&seed,stop).and_then(|seed_mesh| {
                             let input = match cached.or_else(|| seed_mesh.captured_hole_input(|| Some(recipe.clone())).cloned()) {
@@ -284,7 +288,7 @@ impl State {
                         });
                         Built { revision: job.revision, bodies: vec![(id,result)] }
                     });
-                } else { self.modifier_worker.get_or_insert_with(build_worker).submit(job); }
+                } else { self.modifier_worker.as_ref().unwrap().submit(job); }
                 format!("Building {}", tool.label())
             }
             Err(reason) => reason,

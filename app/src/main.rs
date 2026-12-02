@@ -1116,8 +1116,15 @@ fn commit_field(doc: &mut Document, id: ItemId, field: Field, shown: &str, text:
 
 fn display_worker() -> DisplayWorker { DisplayWorker::new(SignalToUI::set_ui_signal) }
 
-fn build_worker() -> Worker {
+fn build_worker() -> std::io::Result<Worker> {
     Worker::new(Box::new(MeshEngine::for_command()), Box::new(SignalToUI::set_ui_signal))
+}
+
+fn ensure_build_worker(worker: &mut Option<Worker>) -> Result<(), String> {
+    if worker.is_none() {
+        *worker = Some(build_worker().map_err(|error| format!("The engine worker could not start: {error}"))?);
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -1288,7 +1295,7 @@ impl App {
                 worker.submit(job);
             }
         }
-        if plan { s.request_failed_previews(); }
+        let repair_error = if plan { s.request_failed_previews().err() } else { None };
         let modifier_pending = s.pending_modifier.is_some() || s.pending_pattern.is_some();
         if s.pending_modifier.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_modifier = None;
@@ -1327,6 +1334,7 @@ impl App {
             self.refresh_selection_panels(cx);
             if editor_changed { self.refresh_title(cx); }
         }
+        if let Some(error) = repair_error { self.show_status(cx, &error); }
     }
 
     /// Only visible roots with a preview can be drawn or picked.
@@ -1529,7 +1537,7 @@ impl App {
                 scene_changed = true;
             }
         }
-        if scene_changed { self.s.request_failed_previews(); }
+        if scene_changed { failures.extend(self.s.request_failed_previews().err()); }
         if let Some(built) = self.s.failed_worker.as_ref().and_then(Worker::poll) {
             if built.revision == self.s.root_builds.revision {
                 for (root, result) in built.bodies {
@@ -1574,7 +1582,8 @@ impl App {
         }
         if scene_changed { self.queue_missing_hole_fields(cx); }
         let hole_fields = self.take_hole_fields();
-        if let Some((id, Some(face))) = hole_fields {
+        let hole_worker_stopped = matches!(&hole_fields, Some((_, Err(_))));
+        if let Some((id, Ok(Some(face)))) = hole_fields {
             let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
             let uv = face.coordinates(at);
             for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
@@ -1584,10 +1593,24 @@ impl App {
             self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, true);
             self.s.shown_hole_face = Some(face);
             self.finish_hole_notice(cx);
-        } else if let Some((id, None)) = hole_fields {
+        } else if let Some((id, Ok(None))) = hole_fields {
             if self.hole_creation_notice == Some((id, self.s.doc.revision())) {
                 self.hole_status_ready(cx, format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
             }
+        } else if let Some((id, Err(_))) = hole_fields {
+            let name = &self.s.doc.item(id).unwrap().name;
+            let coordinates = "Face coordinates unavailable: the geometry worker stopped";
+            if self.hole_creation_notice == Some((id, self.s.doc.revision())) {
+                self.hole_creation_notice = None;
+                failures.push(format!("{name} created. {coordinates}"));
+            } else {
+                failures.push(format!("{name}: {coordinates}"));
+            }
+        }
+        if self.ui.solid_viewport(cx, ids!(viewport)).take_geometry_worker_failure() {
+            let reason = "The section and geometry worker stopped";
+            changed |= self.fail_unprepared_replacements(reason);
+            if !hole_worker_stopped { failures.push(reason.into()); }
         }
         if let Some(summary) = self.s.build_failure_status(build_errors) { failures.insert(0, summary); }
         if changed && (restored_support || self.s.repair_view != self.s.selected_repair() ||
@@ -2347,8 +2370,13 @@ impl App {
                     self.s.pending_pattern = None;
                     match self.s.modifier_job(tool) {
                         Ok(job) => {
-                            self.s.modifier_worker.get_or_insert_with(build_worker).submit(job);
-                            format!("Building {tool:?}")
+                            match ensure_build_worker(&mut self.s.modifier_worker) {
+                                Ok(()) => {
+                                    self.s.modifier_worker.as_ref().unwrap().submit(job);
+                                    format!("Building {tool:?}")
+                                }
+                                Err(reason) => { self.s.pending_modifier = None; reason }
+                            }
                         }
                         Err(reason) => reason,
                     }
@@ -2412,8 +2440,13 @@ impl App {
                 self.s.pending_pattern = None;
                 let result = match self.s.repick_job() {
                     Ok(job) => {
-                        self.s.modifier_worker.get_or_insert_with(build_worker).submit(job);
-                        "Checking replacement pick".into()
+                        match ensure_build_worker(&mut self.s.modifier_worker) {
+                            Ok(()) => {
+                                self.s.modifier_worker.as_ref().unwrap().submit(job);
+                                "Checking replacement pick".into()
+                            }
+                            Err(reason) => { self.s.pending_modifier = None; reason }
+                        }
                     }
                     Err(reason) => reason,
                 };
