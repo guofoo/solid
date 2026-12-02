@@ -192,7 +192,7 @@ with window(part) as w:
     w.press('Section');w.see('Section on');w.press('Section');w.see('Section off')
     w.press('Top');w.press('Fit');w.press('Measure')
     w.click(vx+.31*vw,vy+.40*vh);w.see('Pick the second point to measure')
-    w.click(vx+.37*vw,vy+.43*vh);w.see('Distance')
+    w.click(vx+.37*vw,vy+.43*vh);w.see('the top of Extrude 1 to the top of Extrude 1: 0 mm. Face angle 0°')
     w.press('Select')
     w.press('Save');w.see(f'Saved {part}')
     data=json.loads(part.read_text());assert any(i.get('part_name')=='Mount' for i in data['items'])
