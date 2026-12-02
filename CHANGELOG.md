@@ -32,6 +32,40 @@ One entry per version: what a user can now do, and what is known not to work yet
 - If the registry stays busy for two seconds, Open and Save proceed and the window says
   it cannot tell whether another copy of Solid has the file open.
 
+**Known problems**
+
+- **Quit can cut off a Save.** Shutdown waits three seconds for a file that is being written
+  and then goes on; on a slow disk or a busy machine the file is not there yet. The same
+  three-second rule was found to drop an update of the Recent list after one second at its
+  lock. Both were found by a stress run of this release and are being repaired (decision
+  N-078: a wait ends on a fact, not on a clock).
+- **Measure between the axes of two holes can be wrong** on patterned and counterbored
+  holes: 18.868 mm was read where 47.5 is true. It was right in v0.20. In repair.
+- From the third by-hand session, all in repair: a Rib over a filleted corner is
+  approximate, and the part then cannot be exported to STEP or take a sketch that refers to
+  it; with Dimension as the tool, a click on an edge of the part adds a driving length on
+  that edge, and the sketch then fails when the part is resized; a Hole placed with Centre
+  does not stay centred; Hole From two edges never finishes while the part is rolled back;
+  Up to Next refuses a shelled box with rounded corners; Mirror takes the Right plane
+  without asking; an end condition, a kind and a plane are typed words, not lists.
+- Two Shell tests can time out when the machine is very busy. In repair.
+- v0.30.3 and v0.30.4 have no tags of their own: the release check on v0.30.3's commit
+  failed on a test of the file lock, whose cause this release repairs. They are in this
+  tag.
+
+**Architect's grade, given on 2026-12-02 at 10:50 on this code before its last merge: 66 of
+100** (90 passes; decision N-046). The grade of 75 under v0.14.5 was too generous in its
+first and third rows: its testers had followed the tour, and this one built three parts
+with design intent.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 15 of 25 (the tester's mark) | Hole From two edges while rolled back; Up to Next on a rounded shell; a Rib over a fillet that blocks export and later features |
+| It tells the truth | 17 of 25 | Measure between hole axes; a hidden driving dimension on a part's edge; Mirror's silent default plane. All 52 faults of four independent reviews are repaired |
+| A SolidWorks user needs no guide | 10 of 20 (the tester's mark) | Two of three parts lost design intent on a plain resize; typed end conditions |
+| The code can be kept | 15 of 20 (an estimate, not re-audited) | Four of the audit's five first repairs are in; the largest file is unsplit; deadlines where facts are needed |
+| The record is honest | 9 of 10 | |
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces
