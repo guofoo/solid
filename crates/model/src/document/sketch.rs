@@ -505,6 +505,17 @@ impl Document {
         let mut ids = self.sketch_next_ids(id, &sketch);
         let first = ids;
         let value = edit(&mut sketch, &mut ids)?;
+        // External holds use the candidate's coordinates. A tool must never reseed
+        // a surviving support edge through an ordinary curve that shares its point.
+        for &(curve, _) in &prior.part_curves {
+            if let Some(kept) = sketch.curve(curve) {
+                if Some(kept) != prior.curve(curve)
+                    || loops::curve_points(kept).any(|p| sketch.point(p) != prior.point(p))
+                {
+                    return Err("This geometry follows the part. Release its reference before changing it.".into());
+                }
+            }
+        }
         let parent = self.parent_of(id).and_then(|p| self.item(p));
         if sketch.constraints.len() < prior.constraints.len() {
             let revolve_axis = match parent.map(|p| &p.kind) {

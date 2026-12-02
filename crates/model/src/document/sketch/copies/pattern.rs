@@ -49,6 +49,7 @@ impl Document {
         pivot: PointId,
     ) -> Result<Vec<CurveId>, String> {
         let center = self.sketch(sketch).ok_or("Select a sketch.")?.point(pivot)?;
+        let mut guide_center = None;
         self.sketch_copies(sketch, curves, count, "Sketch Ring", false, |s, p, i, ids| {
             if p == pivot {
                 return Ok(p);
@@ -65,14 +66,24 @@ impl Document {
                 let diameter = s.guide(p, q, ids)?;
                 s.add_constraint(Constraint::Midpoint(pivot, diameter), ids)?;
             } else {
+                // Datum points belong only to their fixed axes/origin. Give the
+                // radial guides one ordinary vertex constrained to the selected datum.
+                let pole = if s.is_datum_point(pivot) {
+                    if let Some(point) = guide_center { point } else {
+                        let point = s.copy_point(center, ids)?;
+                        s.add_constraint(Constraint::Coincident(point, pivot), ids)?;
+                        guide_center = Some(point);
+                        point
+                    }
+                } else { pivot };
                 let base = s.curves.iter().find_map(|&(id, c)| {
-                    (s.is_construction(id) && c == (Curve::Line { a: pivot, b: p })).then_some(id)
+                    (s.is_construction(id) && c == (Curve::Line { a: pole, b: p })).then_some(id)
                 });
                 let base = match base {
                     Some(id) => id,
-                    None => s.guide(pivot, p, ids)?,
+                    None => s.guide(pole, p, ids)?,
                 };
-                let ray = s.guide(pivot, q, ids)?;
+                let ray = s.guide(pole, q, ids)?;
                 s.add_constraint(Constraint::Equal(base, ray), ids)?;
                 let degrees = angle.to_degrees();
                 s.add_constraint(Constraint::Angle(base, ray, degrees.min(360. - degrees)), ids)?;

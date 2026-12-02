@@ -29,7 +29,7 @@ impl Sketch {
                     continue;
                 }
                 let linked = match relation {
-                    Constraint::PointOn(p, c) | Constraint::DistanceToLine(p, c, _) => {
+                    Constraint::PointOn(p, c) | Constraint::ArcContact(p, c) | Constraint::DistanceToLine(p, c, _) => {
                         c == id && point.is_none_or(|hit| hit == p)
                     }
                     Constraint::Coincident(a, b) => {
@@ -133,6 +133,7 @@ impl Sketch {
             *relation = match *relation {
                 Coincident(a, b) => Coincident(point(a), point(b)),
                 PointOn(p, c) => PointOn(point(p), line(c)),
+                ArcContact(p, c) => ArcContact(point(p), line(c)),
                 DistanceToLine(p, c, v) => DistanceToLine(point(p), line(c), v),
                 Distance(a, b, v) => Distance(point(a), point(b), v),
                 Parallel(a, b) => Parallel(line(a), line(b)),

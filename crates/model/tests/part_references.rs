@@ -757,3 +757,6 @@ fn a_through_cut_on_a_referenced_sketch_preserves_both_file_features_and_release
     assert!(released.contains(r#""version": 22"#));
     assert_eq!(Document::from_json(&released).unwrap().to_json(), released);
 }
+
+#[path = "part_references/tools.rs"]
+mod tools;
