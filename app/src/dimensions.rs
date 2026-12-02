@@ -148,7 +148,7 @@ impl State {
         let id = self.editor.as_ref().ok_or("Edit a sketch first")?.id;
         let constraint = features::sketch(&self.doc, id).and_then(|s| lookup(&s.constraints, label))
             .ok_or("That dimension or relation is no longer in the sketch")?;
-        let geometry = value(constraint).is_none().then(|| hit(&self.display_geometry(id)?)).flatten();
+        let geometry = value(constraint).is_none().then(|| hit(&self.pick_geometry(id)?)).flatten();
         Ok(self.select_sketch(Some(geometry.unwrap_or(Pick::Label(label))), shift))
     }
     pub fn pick_sketch_at(&mut self, p: P2, reach: f64, shift: bool) -> String {
@@ -156,7 +156,7 @@ impl State {
         let pick = self
             .editor
             .as_ref()
-            .and_then(|e| self.display_geometry(e.id))
+            .and_then(|e| self.pick_geometry(e.id))
             .and_then(|g| hit(&g, p, reach));
         if pick.is_none() { if let Some(msg)=self.pick_source_at(p,reach,shift) { return msg } }
         self.select_sketch(pick, shift)

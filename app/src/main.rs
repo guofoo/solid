@@ -2796,7 +2796,7 @@ impl MatchEvent for App {
                     let message = if let Some(message) = replacement { message } else if let Some(label) = label {
                         self.s.pick_label_with(label as u32, additive, hit).unwrap_or_else(str::to_owned)
                     } else {
-                        let pick = self.s.editor.as_ref().and_then(|e| self.s.display_geometry(e.id)).and_then(|g| hit(&g));
+                        let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| hit(&g));
                         pick.is_none().then(||viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.pick_source_at(p,r,additive))).flatten().unwrap_or_else(|| self.s.select_sketch(pick, additive))
                     };
                     self.status(cx, &message);

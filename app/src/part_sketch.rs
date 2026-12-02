@@ -158,6 +158,19 @@ impl State {
             .map(|g| (*g).clone())
             .or_else(|| self.doc.sketch_geometry(id))
     }
+    /// At a coincident rim the editable sketch curve gets the pick before the
+    /// construction curve used to hold its snap. Keep all other ties in sketch order.
+    pub(super) fn pick_geometry(&self, id: ItemId) -> Option<SketchGeometry> {
+        let mut geometry = self.display_geometry(id)?;
+        let sketch = features::sketch(&self.doc, id)?;
+        if !sketch.part_curves.is_empty() {
+            geometry.curves.sort_by_key(|(curve, _)| {
+                sketch.is_part_curve(*curve) && sketch.is_construction(*curve)
+            });
+        }
+        Some(geometry)
+    }
+
     pub(super) fn display_profile(&self, id: ItemId) -> Option<Profile> {
         if let Some(g) = self.display_pose(id) {
             Some(Profile {

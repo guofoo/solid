@@ -253,3 +253,29 @@ fn overlapping_rims_of_a_neighbouring_boss_pick_its_visible_top_in_either_enumer
         rims.reverse();
     }
 }
+
+#[test]
+fn a_drawn_circle_over_its_support_rim_can_be_picked_for_a_driving_diameter() {
+    let mut state = State::default();
+    let stock = state.doc.add(solid_model::ShapeKind::Cylinder);
+    let mesh = MeshEngine::new().build(&state.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let face = mesh.face_at([0., 20., 0.], [0., 1., 0.]).unwrap() as usize;
+    let (name, grid, plane) = mesh.sketch_support(face).unwrap();
+    let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let edges = mesh.project_edges(&name, frame).unwrap();
+    let rim = edges.iter().find(|e| e.boundary).unwrap();
+    let Some(ProjectedCurve::Circle {center, radius}) = rim.curve else { panic!("round rim") };
+    let sk = state.doc.add_sketch(plane);
+    state.doc.attach_sketch(sk, stock, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+    state.doc.convert_edges(sk, std::slice::from_ref(rim), true).unwrap();
+    let outline = state.doc.try_sketch_add(sk, solid_engine::Outline::Circle { center, radius }).unwrap();
+    let sketch = features::sketch(&state.doc, sk).unwrap();
+    let drawn = sketch.outlines.iter().find(|r| r.0 == outline).unwrap().1[0];
+    state.enter_editor(sk, SketchTool::Pick, vec![]);
+    state.pick_sketch_at([center[0] + radius, center[1]], 0.1, false);
+    let projected = dimensions::hit_projected(&state.pick_geometry(sk).unwrap(),
+        [(center[0] + radius) * 10., center[1] * 10.], |[x,y]| Some([10.*x,10.*y]));
+    assert_eq!(projected, Some(Pick::Curve(drawn)));
+    assert_eq!(state.editor.as_ref().unwrap().picked, [Pick::Curve(drawn)]);
+    assert!(state.constrain_picked(dimensions::Command::Dimension).contains("Dimension added"));
+}
