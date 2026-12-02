@@ -18,7 +18,8 @@ impl Drawing {
             SketchTool::Path if !self.segments.is_empty() => self.commit_path(doc, id)
                 .unwrap_or_else(|reason| format!("The path was not saved. {reason}")),
             SketchTool::Path => "The unfinished path was not saved. Add a segment or press Escape to drop it.".into(),
-            SketchTool::Line => "The unfinished outline was not saved. Close it or press Escape to drop it.".into(),
+            SketchTool::Line if !self.segments.is_empty() => "The unfinished outline was not saved. Close it or press Escape to keep an open path.".into(),
+            SketchTool::Line => "The unfinished outline was not saved. Add a segment or press Escape to drop it.".into(),
             _ => "The unfinished sketch gesture was not saved. Finish drawing or press Escape to drop it.".into(),
         })
     }

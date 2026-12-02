@@ -1309,7 +1309,7 @@ fn a_boss_selects_its_height_and_a_cut_names_the_extrusion_while_keeping_its_mea
         let status = if feature == Feature::Cut { s.build_cut_for_test() } else { s.make_feature(feature) };
         let selected = s.doc.item(s.selection[0]).unwrap();
         if feature == Feature::Cut {
-            assert_eq!(status, format!("{name} made from Extrude 1. Select Extrude 1 in the tree to change Height"));
+            assert_eq!(status, format!("{name} made from Extrude 1. Select Extrude 1 in the tree to change Depth"));
             assert_eq!(selected.name, name);
         } else {
             assert_eq!(status, format!("{name} made from Extrude 1. Change Height on the right"));
@@ -1370,8 +1370,8 @@ fn the_section_commands_explain_shift_click_and_an_implied_relation_says_so() {
 fn extrude_and_body_tools_explain_the_required_selection_in_plain_words() {
     let mut s = State::default();
     assert_eq!(s.make_feature(Feature::Extrude), "Select an unused sketch with a closed outline");
-    assert_eq!(s.make_feature(Feature::Cut), "For Extrude Cut, select an unused sketch with a closed outline and a body that is not part of another");
-    assert_eq!(s.start_pattern(crate::patterns::PatternTool::Linear), "For Linear Pattern, select a body that is not part of another");
+    assert_eq!(s.make_feature(Feature::Cut), "For Extrude Cut, select an unused sketch with a closed outline and a part of its own");
+    assert_eq!(s.start_pattern(crate::patterns::PatternTool::Linear), "For Linear Pattern, select a part of its own");
 }
 
 #[test]

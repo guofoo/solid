@@ -1346,3 +1346,20 @@ fn exact_primitive_volumes_match_each_shapes_formula() {
         }
     }
 }
+
+#[test]
+fn multi_item_history_names_the_created_feature_deleted_part_and_grouped_move() {
+    let mut doc=Document::new();
+    let a=doc.add(ShapeKind::Box);
+    let b=doc.add(ShapeKind::Cylinder);
+    doc.begin_group();
+    doc.set_position(a,[12.;3]);
+    doc.set_position(b,[15.;3]);
+    doc.end_group();
+    assert_eq!(doc.undo_description().as_deref(),Some("move of Box 1 and Cylinder 1"));
+    let c=doc.combine(CombineMode::Cut,&[a,b]).unwrap();
+    doc.remove(&[c]);
+    assert_eq!(doc.undo_description().as_deref(),Some("deletion of Cut 1"));
+    doc.undo();
+    assert_eq!(doc.redo_description().as_deref(),Some("deletion of Cut 1"));
+}

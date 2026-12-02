@@ -2,6 +2,7 @@
 
 mod sketch;
 mod finish;
+mod deletion;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternKind};
@@ -173,7 +174,31 @@ fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
         ([], [item]) => Some(format!("creation of {}", item.name)),
         ([item], []) => Some(format!("deletion of {}", item.name)),
         ([a], [b]) if a.id == b.id => Some(format!("edit to {}", b.name)),
-        _ => None,
+        _ => {
+            let old: HashMap<_,_> = before.iter().map(|i| (i.id,i)).collect();
+            let new: HashMap<_,_> = after.iter().map(|i| (i.id,i)).collect();
+            let created: Vec<_> = after.iter().filter(|i| !old.contains_key(&i.id)).collect();
+            let deleted: Vec<_> = before.iter().filter(|i| !new.contains_key(&i.id)).collect();
+            let (verb, items) = if !created.is_empty() { ("creation of",created) }
+                else if !deleted.is_empty() { ("deletion of",deleted) }
+                else {
+                    let edited: Vec<_> = after.iter().filter(|i| old.get(&i.id).is_some_and(|a| a != i)).collect();
+                    if edited.is_empty() { return Some("change to item order".into()); }
+                    let verb = if edited.iter().all(|i| old[&i.id].rotation != i.rotation) { "rotation of" }
+                        else if edited.iter().all(|i| old[&i.id].position != i.position) { "move of" }
+                        else { "edit to" };
+                    (verb,edited)
+                };
+            let inputs: HashSet<_> = items.iter().flat_map(|i| i.input_ids().copied()).collect();
+            let roots: Vec<_> = items.iter().filter(|i| !inputs.contains(&i.id)).map(|i| i.name.as_str()).collect();
+            let names = match roots.as_slice() {
+                [first] => first.to_string(),
+                [a,b] => format!("{a} and {b}"),
+                [first, rest @ ..] => format!("{first} and {} other items",rest.len()),
+                [] => "the selected items".into(),
+            };
+            Some(format!("{verb} {names}"))
+        }
     }
 }
 
@@ -745,7 +770,7 @@ impl Document {
         !self.redo.is_empty() && !self.group_changed()
     }
 
-    /// What the next Undo or Redo changes, when the step describes a single item.
+    /// What the next Undo or Redo changes, including grouped edits and feature trees.
     pub fn undo_description(&self) -> Option<String> {
         let step = self.group_start.as_ref().filter(|_| self.group_changed()).or_else(|| self.undo.back())?;
         describe_edit(&step.items, &self.items)

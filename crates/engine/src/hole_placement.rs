@@ -102,6 +102,48 @@ impl HolePlacement {
         [dot(d, self.u), dot(d, self.v)]
     }
 
+    /// Choose a world-axis row on this connected face. Test every proposed entry
+    /// against the same surface as the seed, including for concave and trimmed faces.
+    pub fn linear_row(&self, rotation: P3, diameter: f64, count: u32) -> Option<(usize, f64)> {
+        if count < 2 { return None; }
+        let world = crate::placement_matrix([0.;3], rotation);
+        let mut candidates = Vec::new();
+        for axis in 0..3 {
+            let direction = [0,1,2].map(|i| world[axis][i]);
+            let n = self.entry.normal;
+            let shift = dot(direction,n) / dot(self.direction,n);
+            let tangent = [0,1,2].map(|i| direction[i]-shift*self.direction[i]);
+            let speed2 = dot(tangent,tangent);
+            if speed2 < 0.25 { continue; }
+            let mut lo = 0f64;
+            let mut hi = 0f64;
+            for (_,tri) in self.mesh.face_triangles().filter(|(id,_)| *id==self.face) {
+                for point in tri {
+                    let t = dot(sub(apply(self.matrix,point),self.entry.point),tangent)/speed2;
+                    lo=lo.min(t); hi=hi.max(t);
+                }
+            }
+            for (sign,reach) in [(1.,hi),(-1.,-lo)] {
+                let room = (reach-diameter*0.5/speed2.sqrt())/f64::from(count-1);
+                if room <= 0. { continue; }
+                let ideal = ((hi-lo)/6.).round().max(diameter*1.25).min(room);
+                candidates.push((reach*speed2.sqrt(),axis,sign*ideal,tangent));
+            }
+        }
+        candidates.sort_by(|a,b|b.0.total_cmp(&a.0));
+        let offset = self.coordinates(self.entry);
+        for scale in [1.,0.75,0.5,0.25] {
+            for &(_,axis,spacing,tangent) in &candidates {
+                let spacing = spacing*scale;
+                if (1..count).all(|i| {
+                    let step = spacing*f64::from(i);
+                    self.at_offset([offset[0]+step*dot(tangent,self.u),offset[1]+step*dot(tangent,self.v)]).is_ok()
+                }) { return Some((axis,spacing)); }
+            }
+        }
+        None
+    }
+
     pub fn at_offset(&self, offset: P2) -> Result<(FacePick, Option<PickName>), BuildError> {
         let point = crate::sections::along(self.centre, self.u, self.v, offset);
         let p = local(self.matrix, point);

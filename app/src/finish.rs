@@ -199,9 +199,9 @@ impl State {
 
     fn picked_face(&self, tool: Finish) -> Result<(ItemId, FacePick), String> {
         let need = match tool {
-            Finish::Shell => "Pick one flat face to leave open on a body that is not part of another",
-            Finish::Hole => "Pick a flat face for the hole on a body that is not part of another",
-            Finish::SketchOnFace => "To sketch on a face, pick a flat face of a body that is not part of another",
+            Finish::Shell => "Pick one flat face to leave open on a part of its own",
+            Finish::Hole => "Pick a flat face for the hole on a part of its own",
+            Finish::SketchOnFace => "To sketch on a face, pick a flat face of a part of its own",
             Finish::Fillet | Finish::Chamfer => unreachable!("edge tools use edge_modifier"),
         };
         if let [id] = self.selection.as_slice() { self.require_built_input(self.repair_input().unwrap_or(*id))?; }
@@ -223,7 +223,7 @@ impl State {
     }
 
     fn edge_modifier(&self, tool: Finish) -> Result<(ItemId, Modifier), String> {
-        let need = "Pick edges on one body, or select the body for all sharp edges. Choose a body that is not part of another";
+        let need = "Pick edges on one body, or select the body for all sharp edges. Choose a part of its own";
         let body = match (self.picks.first(), self.selection.as_slice()) {
             (Some(p), _) => p.body,
             (None, [body]) if !self.part_owners.contains(body) => *body,
@@ -303,7 +303,7 @@ impl State {
             self.doc.repick_recipe(body,&modifier.pick()).ok_or("Pick a replacement on this feature's input")?
         } else {
             self.doc.check_feature_inputs(&[body])?;
-            modifier.solid(self.doc.tagged_solid_of(body).ok_or("Select a body that is not part of another")?)
+            modifier.solid(self.doc.tagged_solid_of(body).ok_or("Select a part of its own")?)
         };
         let label = match tool {
             Finish::Fillet => "Fillet", Finish::Chamfer => "Chamfer", Finish::Shell => "Shell",
@@ -412,7 +412,7 @@ impl State {
         let (body, face) = self.picked_face(Finish::SketchOnFace)?;
         let (plane, p, r) = sketch_placement_on_face(face);
         let corners = face_corners(&self.bodies[&body].mesh, features::sketch_plane(placement_matrix(p, r), plane));
-        let item = self.doc.item(body).ok_or("Select a body that is not part of another")?;
+        let item = self.doc.item(body).ok_or("Select a part of its own")?;
         let (p, r) = compose_placements((item.position, item.rotation), (p, r));
         let id = self.doc.add_sketch_placed(plane, p, r).ok_or("The sketch placement is invalid")?;
         self.selection = vec![id];

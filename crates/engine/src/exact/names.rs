@@ -8,6 +8,7 @@ use std::collections::{HashMap, HashSet};
 pub(super) struct Origins {
     pub current_item: Option<u64>,
     nodes: HashMap<usize, NodeTag>,
+    pub combination_steps: Vec<g::NodeId>,
     pub holes: HashSet<u64>,
     pub hole_row: Option<crate::BuiltHoleRow>,
     pub drafts: HashSet<u64>,

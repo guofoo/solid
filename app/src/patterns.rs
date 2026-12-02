@@ -39,7 +39,7 @@ fn material_notice<'a>(doc: &'a Document, mut seed: &'a Item, before: f64, after
 }
 
 enum Creation {
-    Linear { spacing: f64 },
+    Linear { axis: Axis, spacing: f64 },
     Circular { on_axis: bool },
     Mirror { whole_body: bool },
 }
@@ -54,7 +54,7 @@ impl Creation {
                 let width = max[0] - min[0];
                 let spacing = if item.kind.default_whole_pattern() { (width + 10.).ceil() }
                     else { (width / 6.).round().max(1.) };
-                Self::Linear { spacing }
+                Self::Linear { axis: Axis::X, spacing }
             }
             PatternTool::Circular => Self::Circular {
                 on_axis: [0, 2].into_iter().all(|i| {
@@ -76,8 +76,8 @@ impl Creation {
     fn preview(&self, source: Solid, item: &Item) -> Solid {
         let whole_body = item.kind.default_whole_pattern();
         let kind = match *self {
-            Self::Linear { spacing } => Kind::Pattern { source: item.id, whole_body,
-                pattern: PatternKind::Linear { axis: Axis::X, spacing, count: LINEAR_COUNT } },
+            Self::Linear { axis, spacing } => Kind::Pattern { source: item.id, whole_body,
+                pattern: PatternKind::Linear { axis, spacing, count: LINEAR_COUNT } },
             Self::Circular { .. } => Kind::Pattern { source: item.id, whole_body,
                 pattern: PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: SWEEP, count: CIRCULAR_COUNT } },
             Self::Mirror { whole_body } => Kind::Mirror { source: item.id, whole_body, plane: MIRROR_PLANE, offset: 0., keep: true },
@@ -87,8 +87,8 @@ impl Creation {
 
     fn insert(&self, doc: &mut Document, body: ItemId) -> Option<ItemId> {
         match *self {
-            Self::Linear { spacing } => {
-                doc.pattern(body, PatternKind::Linear { axis: Axis::X, spacing, count: LINEAR_COUNT })
+            Self::Linear { axis, spacing } => {
+                doc.pattern(body, PatternKind::Linear { axis, spacing, count: LINEAR_COUNT })
             }
             Self::Circular { .. } => doc.pattern(
                 body,
@@ -100,8 +100,8 @@ impl Creation {
 
     fn status(&self, name: &str, source: &str) -> String {
         match *self {
-            Self::Linear { spacing } => {
-                format!("{name}: {LINEAR_COUNT} of {source} along X, {} mm apart", show_number(spacing),)
+            Self::Linear { axis, spacing } => {
+                format!("{name}: {LINEAR_COUNT} of {source} along {axis:?}, {} mm apart", show_number(spacing),)
             }
             Self::Circular { on_axis } => {
                 let mut message = format!(
@@ -130,6 +130,7 @@ pub(super) struct Pending {
     revision: u64,
     body: ItemId,
     stage: Stage,
+    layout: Option<Arc<std::sync::OnceLock<Option<(usize, f64)>>>>,
 }
 
 impl Pending {
@@ -158,7 +159,36 @@ impl State {
     pub(super) fn start_pattern(&mut self, tool: PatternTool) -> String {
         match self.pattern_job(tool) {
             Ok(job) => {
-                self.modifier_worker.get_or_insert_with(build_worker).submit(job);
+                let pending = self.pending_pattern.as_mut().unwrap();
+                let hole = self.doc.item(pending.body).unwrap();
+                let worker = self.modifier_worker.get_or_insert_with(build_worker);
+                if let (PatternTool::Linear, Kind::Hole { source, at, diameter, .. }, false) = (tool,&hole.kind,hole.suppressed) {
+                    let input = self.doc.item(*source).unwrap();
+                    let matrix = solid_engine::placement_matrix(input.position,input.rotation);
+                    let recipe = self.doc.tagged_solid_of(*source).unwrap();
+                    let (at,diameter,rotation) = (*at,*diameter,hole.rotation);
+                    let name = hole.pick_names.first().cloned().flatten();
+                    let cached = self.hole_inputs.get(source)
+                        .filter(|m| name.is_none() || m.named_root == Some(*source)).cloned();
+                    let layout = Arc::new(std::sync::OnceLock::new());
+                    pending.layout = Some(layout.clone());
+                    worker.submit_task(move |engine,stop| {
+                        let (id,seed) = job.bodies.into_iter().next().unwrap();
+                        let result = engine.build_cancellable(&seed,stop).and_then(|seed_mesh| {
+                            use solid_engine::Engine;
+                            let input = match cached.or_else(|| seed_mesh.captured_hole_input(|| Some(recipe.clone())).cloned()) {
+                                Some(input) => input,
+                                None if name.is_some() => solid_engine::MeshEngine::new().build_cancellable(&recipe,stop)?,
+                                None => engine.build_cancellable(&recipe,stop)?,
+                            };
+                            let choice = solid_engine::HolePlacement::new(&input,matrix,at,name.as_ref())
+                                .and_then(|face| face.linear_row(rotation,diameter,LINEAR_COUNT));
+                            let _ = layout.set(choice);
+                            Ok(seed_mesh)
+                        });
+                        Built { revision: job.revision, bodies: vec![(id,result)] }
+                    });
+                } else { worker.submit(job); }
                 format!("Building {}", tool.label())
             }
             Err(reason) => reason,
@@ -181,7 +211,7 @@ impl State {
     fn pattern_job(&mut self, tool: PatternTool) -> Result<Job, String> {
         self.pending_pattern = None;
         self.pending_modifier = None;
-        let need = || format!("For {}, select a body that is not part of another", tool.label());
+        let need = || format!("For {}, select a part of its own", tool.label());
         let [body] = self.selection[..] else { return Err(need()) };
         let item = self
             .doc
@@ -209,7 +239,7 @@ impl State {
 
     fn stage_pattern(&mut self, body: ItemId, stage: Stage, solid: Solid) -> Job {
         self.modifier_request += 1;
-        self.pending_pattern = Some(Pending { revision: self.doc.revision(), body, stage });
+        self.pending_pattern = Some(Pending { revision: self.doc.revision(), body, stage, layout: None });
         Job { revision: self.modifier_request, bodies: vec![(body, solid)] }
     }
 
@@ -252,7 +282,12 @@ impl State {
                     Ok(mesh) => mesh,
                     Err(error) => return Some(Progress::Status(error.message)),
                 };
-                let creation = Creation::from_source(tool, item, &mesh);
+                let creation = if let Some(layout) = pending.layout {
+                    let Some(&(axis,spacing)) = layout.get().and_then(Option::as_ref) else {
+                        return Some(Progress::Status("There is no room for a row on the hole’s face".into()));
+                    };
+                    Creation::Linear { axis: [Axis::X,Axis::Y,Axis::Z][axis],spacing }
+                } else { Creation::from_source(tool, item, &mesh) };
                 let solid = creation.preview(self.doc.solid_of(body)?, item);
                 let feature_mode = match creation { Creation::Mirror { whole_body } => !whole_body, _ => !item.kind.default_whole_pattern() };
                 let fallback = feature_mode.then_some(mesh);

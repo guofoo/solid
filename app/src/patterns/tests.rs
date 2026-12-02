@@ -45,7 +45,7 @@ fn each_command_requires_exactly_one_root_body_and_blocks_sketch_mode() {
     for (tool, name) in TOOLS.into_iter().zip(["Linear Pattern", "Circular Pattern", "Mirror"]) {
         for selection in [vec![], vec![a, b], vec![sketch], vec![input]] {
             s.selection = selection;
-            assert_eq!(s.pattern_job(tool).unwrap_err(), format!("For {name}, select a body that is not part of another"));
+            assert_eq!(s.pattern_job(tool).unwrap_err(), format!("For {name}, select a part of its own"));
             assert_eq!(s.doc.revision(), rev);
             assert!(s.pending_pattern.is_none());
         }
@@ -539,7 +539,7 @@ fn the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_co
     for (button, label) in buttons {
         assert_eq!(app.ui.button(&cx, button).text(), label);
         press(&mut cx, &mut app, button);
-        assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("For {label}, select a body that is not part of another"));
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("For {label}, select a part of its own"));
     }
     press(&mut cx, &mut app, ids!(sketch_top));
     for (button, _) in buttons {
@@ -981,5 +981,50 @@ fn a_drilled_plate_touching_the_mirror_plane_stays_on_one_side_after_quarter_tur
             assert_eq!(matches!(choice, Creation::Mirror { whole_body: true }), overlap == 0.,
                 "axis {axis}, angle {degrees}, side {side}, overlap {overlap}, X bounds {}..{}", mesh.min[0], mesh.max[0]);
         }
+    }
+}
+
+#[test]
+fn a_hole_near_either_end_starts_a_row_inward_even_on_a_side_face() {
+    for (at,normal,expected_axis,sign) in [
+        ([18.,10.,0.],[0.,1.,0.],Axis::X,-1.),
+        ([-18.,10.,0.],[0.,1.,0.],Axis::X,1.),
+        ([20.,0.,13.],[1.,0.,0.],Axis::Z,-1.),
+    ] {
+        let mut s=State::default();
+        let b=s.doc.add(ShapeKind::Box);
+        let h=s.doc.hole(b,2.,None,solid_engine::FacePick {point:at,normal}).unwrap();
+        s.selection=vec![h];
+        s.start_pattern(PatternTool::Linear);
+        let end=std::time::Instant::now()+std::time::Duration::from_secs(10);
+        let message=loop {
+            assert!(std::time::Instant::now()<end);
+            if let Some(reply)=s.modifier_worker.as_ref().unwrap().poll() {
+                if let Some(message)=s.modifier_reply(reply) { break message; }
+            }
+            std::thread::yield_now();
+        };
+        assert!(message.contains("repeated 2 times"),"{message}");
+        let Kind::Pattern {pattern:PatternKind::Linear{axis,spacing,..},..}=s.doc.item(s.selection[0]).unwrap().kind else { panic!() };
+        assert_eq!(axis,expected_axis);
+        assert_eq!(spacing.signum(),sign);
+    }
+}
+
+#[test]
+fn a_linear_row_of_a_reopened_named_hole_can_start_before_panel_coordinates_arrive() {
+    let mut s=State::default();
+    s.doc=Document::from_json(include_str!("../../../crates/model/tests/fixtures/coincident-label.solid")).unwrap();
+    let hole=s.doc.roots()[0].id;
+    s.selection=vec![hole];
+    assert!(s.hole_inputs.is_empty());
+    s.start_pattern(PatternTool::Linear);
+    let until=std::time::Instant::now()+std::time::Duration::from_secs(10);
+    loop {
+        assert!(std::time::Instant::now()<until);
+        if let Some(reply)=s.modifier_worker.as_ref().unwrap().poll() {
+            if let Some(msg)=s.modifier_reply(reply) { assert!(msg.contains("repeated 2 times"),"{msg}"); break; }
+        }
+        std::thread::yield_now();
     }
 }

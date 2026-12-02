@@ -57,6 +57,10 @@ pub(super) struct Replacement {
     hover: Option<PartHit>,
 }
 
+impl Replacement {
+    pub(super) fn item_id(&self) -> ItemId { self.body.id }
+}
+
 impl Request {
     fn prepare(self) -> Replacement {
         let rebound = ReboundPicks::new(self.picks, &self.previous, &self.mesh);

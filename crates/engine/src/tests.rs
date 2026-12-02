@@ -1167,3 +1167,23 @@ fn stl_long_inset_faces_do_not_hide_a_gap_on_an_independent_axis() {
     assert!(result.unwrap_err().to_string().contains("too far from the origin"));
     assert!(bytes.is_empty());
 }
+
+#[test]
+fn combination_notices_distinguish_a_cavity_a_gap_a_touch_and_a_redundant_tool() {
+    let stock = Solid::Box { size:[20.;3] };
+    let cube = |x| Solid::Placed { solid: Box::new(Solid::Box { size:[4.;3] }), position:[x,0.,0.], rotation:[0.;3] };
+    for mut engine in [MeshEngine::mesh_only(),MeshEngine::new()] {
+        for (mode,tools,no_effect,apart) in [
+            (BoolMode::Difference,vec![cube(30.)],Some(0),false),
+            (BoolMode::Difference,vec![cube(0.)],None,false),
+            (BoolMode::Union,vec![cube(12.)],None,false),
+            (BoolMode::Union,vec![cube(13.)],None,true),
+            (BoolMode::Union,vec![cube(11.),cube(0.)],Some(1),false),
+        ] {
+            let solid=Solid::Boolean { mode,a:Box::new(stock.clone()),tools };
+            let mesh=engine.build(&solid).unwrap();
+            let report=mesh.combination.unwrap();
+            assert_eq!((report.unchanged_tool,report.separate_pieces),(no_effect,apart),"{solid:?}");
+        }
+    }
+}

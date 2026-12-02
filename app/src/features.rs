@@ -113,6 +113,11 @@ pub(super) fn extrude_warning(profile: &solid_engine::Profile) -> Option<String>
     profile.overlap_reason().map(|reason| format!("{reason}: Extrude will refuse this sketch"))
 }
 
+pub(super) fn cut_tool(doc: &Document, id: ItemId) -> bool {
+    doc.parent_of(id).and_then(|p| doc.item(p)).is_some_and(|p|
+        matches!(&p.kind, Kind::Combine { mode: CombineMode::Cut, inputs } if inputs[1..].contains(&id)))
+}
+
 impl State {
     pub fn new_sketch(&mut self, plane: Plane) -> String {
         let id = self.doc.add_sketch(plane);
@@ -306,8 +311,9 @@ impl State {
 
     fn extrusion_height_note(&self, result: ItemId, tool: ItemId) -> String {
         let name = &self.doc.item(tool).unwrap().name;
-        let next = if self.selection == [tool] { "Change Height on the right".into() }
-            else { format!("Select {name} in the tree to change Height") };
+        let field = if cut_tool(&self.doc, tool) { "Depth" } else { "Height" };
+        let next = if self.selection == [tool] { format!("Change {field} on the right") }
+            else { format!("Select {name} in the tree to change {field}") };
         format!("{} made from {name}. {next}", self.doc.item(result).unwrap().name)
     }
 
@@ -345,9 +351,9 @@ impl State {
         }
         if feature == Feature::Cut || (feature == Feature::Extrude && self.selection.len() == 2) {
             let needs = if feature == Feature::Cut {
-                "For Extrude Cut, select an unused sketch with a closed outline and a body that is not part of another"
+                "For Extrude Cut, select an unused sketch with a closed outline and a part of its own"
             } else {
-                "For Extrude, select an unused sketch with a closed outline and a body that is not part of another"
+                "For Extrude, select an unused sketch with a closed outline and a part of its own"
             };
             let &[a, b] = self.selection.as_slice() else {
                 return needs.into();
@@ -926,4 +932,27 @@ fn a_one_millimetre_pocket_removes_ten_cubic_millimetres_from_four_metres_of_sto
     assert_eq!(s.selection.len(),1,"{status}");
     let mesh=MeshEngine::new().build(&s.doc.solid_of(s.selection[0]).unwrap()).unwrap();
     assert!((4000_f64.powi(3)-mesh.volume-10.).abs()<0.001);
+}
+
+#[cfg(test)]
+#[test]
+fn a_cut_tool_reads_as_positive_depth_and_preserves_either_drilling_direction() {
+    use crate::*;
+    for sign in [-1., 1.] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let base = app.s.doc.add(ShapeKind::Box);
+        let sk = app.s.doc.add_sketch(solid_engine::Plane::Xy);
+        app.s.doc.sketch_add(sk, solid_engine::Outline::Rect { center: [0.;2], size: [3.;2] }).unwrap();
+        let tool = app.s.doc.extrude(sk, sign*10.).unwrap();
+        app.s.doc.combine(CombineMode::Cut, &[base,tool]).unwrap();
+        app.s.selection = vec![tool];
+        app.refresh_panels(&mut cx);
+        assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Depth");
+        assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "10");
+        for input in ["3", "-3"] {
+            assert_eq!(apply_field(&mut app.s.doc, tool, Field::Size(0), input), "Depth 3 mm");
+            assert!(matches!(app.s.doc.item(tool).unwrap().kind, Kind::Extrude { height, .. } if height == sign*3.));
+        }
+        assert_eq!(apply_field(&mut app.s.doc, tool, Field::Size(0), "0"), "Depth must be positive");
+    }
 }

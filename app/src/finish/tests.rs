@@ -1255,6 +1255,18 @@ fn another_delivery_for_a_ready_hole_does_not_replace_an_offset_being_typed() {
 }
 
 #[test]
+fn suppressing_a_failed_shell_names_it_suppressed_even_while_its_input_fails() {
+    let (mut s,b,_)=box_scene();
+    let shell=s.doc.shell(b,1.,None).unwrap();
+    s.accept_body(shell,Err(solid_engine::BuildError { message: "Input failed".into() }));
+    assert!(s.tree_rows()[0].name.contains("(failed)"));
+    s.doc.set_suppressed(shell,true);
+    assert_eq!(s.tree_rows()[0].name,"Shell 1 (suppressed)");
+    s.doc.undo();
+    assert!(s.tree_rows()[0].name.contains("(failed)"));
+}
+
+#[test]
 fn selecting_a_failed_buried_hole_exposes_its_input_and_keeps_the_repair_on_that_row() {
     let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
     let (mut s, b, mesh)=box_scene();

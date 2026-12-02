@@ -169,7 +169,12 @@ impl Document {
     /// Splice a modifier out of its parent (or the roots), retaining the placed source.
     pub fn release(&mut self, id: ItemId) -> bool {
         if self.repeated_by(id).is_some() { return false; }
-        let Some(m) = self.item(id).filter(|i| i.kind.is_modifier()) else { return false };
+        if !self.item(id).is_some_and(|i| i.kind.is_modifier()) { return false; }
+        self.splice_source(id)
+    }
+
+    pub(super) fn splice_source(&mut self, id: ItemId) -> bool {
+        let Some(m) = self.item(id) else { return false };
         let source = *m.input_ids().next().expect("a modifier has a source");
         let Some(mut child) = self.item(source).cloned() else { return false };
         let (p, r) = compose_placements((m.position, m.rotation), (child.position, child.rotation));

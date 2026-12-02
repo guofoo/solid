@@ -172,7 +172,7 @@ fn invalid_profiles_and_feature_parameters_explain_the_problem() {
         (Profile::default(), "empty"),
         (profile(Outline::Rect { center: [0.; 2], size: [0., 2.] }), "width and height greater than zero"),
         (profile(Outline::Rect { center: [0.; 2], size: [-1., 2.] }), "width and height greater than zero"),
-        (profile(Outline::Circle { center: [0.; 2], radius: -1. }), "radius"),
+        (profile(Outline::Circle { center: [0.; 2], radius: -1. }), "The circle is too small to draw"),
         (profile(path(&[[0., 0.], [1., 1.], [0., 0.]])), "three"),
         (profile(path(&[[0., 0.], [1., 1.], [f64::NAN, 2.]])), "valid numbers"),
         (profile(crossing), "crosses itself"),
@@ -488,7 +488,7 @@ fn a_path_with_two_round_lobes_keeps_their_curved_area_at_the_shared_point() {
 #[test]
 fn sketch_refusals_start_with_a_capital_letter() {
     for (outlines, message) in [
-        (vec![Outline::Circle { center: [0., 0.], radius: 0. }], "Circle radius must be positive"),
+        (vec![Outline::Circle { center: [0., 0.], radius: 0. }], "The circle is too small to draw"),
         (vec![path(&[[0., 0.], [1., 0.]])], "A path needs at least three different corners"),
         (vec![], "The sketch is empty"),
     ] {

@@ -21,7 +21,7 @@ pub(crate) fn enabled() -> bool {
 #[derive(Default)]
 pub(crate) struct Exact {
     worker: makepad_csg_brep_model::engine::Engine,
-    meshes: HashMap<(graph::Key, Vec<crate::NodeTag>, Option<crate::BuiltHoleRow>), (Arc<Mesh>, u64)>,
+    meshes: HashMap<(graph::Key, Vec<crate::NodeTag>, Option<crate::BuiltHoleRow>, Option<(crate::BoolMode,usize)>), (Arc<Mesh>, u64)>,
 }
 
 impl From<graph::BrepFailure> for BuildError {
@@ -58,7 +58,7 @@ impl Exact {
             None => recipe::lower(&mut graph, worker, solid, stop, 0, &mut origins)?,
         };
         let row = origins.hole_row.filter(|_| solid.is_hole_row());
-        let key = (graph.node(root).key, origins.tags.clone(), row);
+        let key = (graph.node(root).key, origins.tags.clone(), row, solid.combination());
         if let Some((mesh, last)) = self.meshes.get_mut(&key) {
             *last = batch;
             return Ok(mesh.clone());
@@ -107,6 +107,15 @@ impl Exact {
         }
         mesh.exact_bounds = Some([lo, hi]);
         mesh.hole_row = row;
+        if let Some((mode, _)) = solid.combination() {
+            let mut volumes = Vec::new();
+            for &id in &origins.combination_steps[..origins.combination_steps.len()-1] {
+                volumes.push(worker.volume_cancellable(graph::eval::brep_steps(&graph,id),stop)?);
+                if mode == crate::BoolMode::Difference { break; }
+            }
+            volumes.push(volume);
+            mesh.combination = Some(crate::CombinationReport::measured(mode,&volumes,&mesh));
+        }
         mesh.min = lo.map(|v| v as f32);
         mesh.max = hi.map(|v| v as f32);
         let named_faces = if let Some(round) = &round { round.names(&properties.faces) } else { named_faces };

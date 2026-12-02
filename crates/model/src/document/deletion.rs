@@ -1,0 +1,143 @@
+//! Selection deletion is transactional, including when two selected rows share a tree.
+use super::{CombineMode, Document, ItemId, Kind};
+use solid_engine::compose_placements;
+
+impl Document {
+    /// Ordinary Delete returns the surviving inputs to select, and the change to report.
+    pub fn delete_features(
+        &mut self,
+        ids: &[ItemId],
+    ) -> Result<(Vec<ItemId>, String, bool), String> {
+        let mut order = Vec::new();
+        let mut refusals = Vec::new();
+        for &id in ids {
+            let Some(item) = self.item(id) else {
+                return Err("The selected item no longer exists".into());
+            };
+            let mut depth = 0;
+            let mut owner = id;
+            while let Some(p) = self.parent_of(owner) {
+                depth += 1;
+                owner = p;
+            }
+            if let Some(p) = self.repeated_by(id) {
+                refusals.push(format!(
+                    "{} is repeated by {}. Remove the pattern first",
+                    item.name, p.name
+                ));
+            } else if let Some(p) = self.parent_of(id).and_then(|p| self.item(p)) {
+                if !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }) {
+                    let action = if p.kind.is_modifier() && self.repeated_by(p.id).is_none() {
+                        format!(
+                            "Remove Feature takes {} off and keeps {}",
+                            p.name,
+                            self.inputs_of(p.id)[0].name
+                        )
+                    } else if self.parent_of(p.id).is_none()
+                        && !matches!(p.kind, Kind::Combine { .. })
+                    {
+                        format!("Delete {} to remove both", p.name)
+                    } else {
+                        "Shift+Delete removes the whole part".into()
+                    };
+                    refusals.push(format!("{} is used by {}. {action}", item.name, p.name));
+                }
+            }
+            if !order.iter().any(|&(_, i)| i == id) {
+                order.push((depth, id));
+            }
+        }
+        if !refusals.is_empty() {
+            return Err(refusals.join(". "));
+        }
+        order.sort_by_key(|&(depth, _)| std::cmp::Reverse(depth));
+        let mut work = self.build_snapshot();
+        work.begin_group();
+        let mut survivors = Vec::new();
+        let mut messages = Vec::new();
+        let mut objects = 0;
+        for (_, id) in order {
+            let item = work.item(id).unwrap();
+            let name = item.name.clone();
+            if !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }) {
+                work.remove(&[id]);
+                objects += 1;
+                continue;
+            }
+            let erase_tools = matches!(
+                item.kind,
+                Kind::Combine {
+                    mode: CombineMode::Cut | CombineMode::Union,
+                    ..
+                }
+            );
+            let inputs = work.inputs_of(id);
+            let base = inputs[0].id;
+            let base_name = inputs[0].name.clone();
+            let tools: Vec<_> = inputs[1..].iter().map(|i| (i.id, i.name.clone())).collect();
+            // Additional inputs of an Intersect become independent roots, even if
+            // the Intersect itself was placed inside another feature.
+            if !erase_tools && !tools.is_empty() {
+                let mut placement = (item.position, item.rotation);
+                let mut parent = work.parent_of(id);
+                while let Some(p) = parent.and_then(|p| work.item(p)) {
+                    placement = compose_placements((p.position, p.rotation), placement);
+                    parent = work.parent_of(p.id);
+                }
+                for &(tool, _) in &tools {
+                    let t = work.items.iter_mut().find(|i| i.id == tool).unwrap();
+                    (t.position, t.rotation) =
+                        compose_placements(placement, (t.position, t.rotation));
+                    if !t.position.iter().chain(&t.rotation).all(|v| v.is_finite()) {
+                        return Err(format!("{name} could not be removed"));
+                    }
+                    t.visible = true;
+                }
+            }
+            if !work.splice_source(id) {
+                return Err(format!("{name} could not be removed"));
+            }
+            survivors.push(base);
+            if erase_tools {
+                work.remove(&tools.iter().map(|t| t.0).collect::<Vec<_>>());
+                let names = tools
+                    .iter()
+                    .map(|t| t.1.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                messages.push(format!(
+                    "Removed {name} with its tool{} {names}. {base_name} stays",
+                    if tools.len() == 1 { "" } else { "s" }
+                ));
+            } else if !tools.is_empty() {
+                survivors.extend(tools.iter().map(|t| t.0));
+                messages.push(format!(
+                    "Removed {name}. Its inputs stay as separate bodies"
+                ));
+            } else {
+                let root = work.parent_of(base);
+                let after = if root.is_none() {
+                    format!("{base_name} is the part's last feature now")
+                } else {
+                    format!("{base_name} stays in the part")
+                };
+                messages.push(format!("Removed {name}. {after}"));
+            }
+        }
+        let feature = !messages.is_empty();
+        if objects > 0 {
+            messages.push(format!(
+                "Deleted {objects} object{}",
+                if objects == 1 { "" } else { "s" }
+            ));
+        }
+        if self.items != work.items {
+            self.record();
+            self.items = work.items;
+            self.changed();
+        }
+        survivors.retain(|&id| self.item(id).is_some());
+        survivors.dedup();
+        Ok((survivors, messages.join(". "), feature))
+    }
+}

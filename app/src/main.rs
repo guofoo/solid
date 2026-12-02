@@ -415,6 +415,7 @@ enum Command {
     Sketch(SketchCommand),
     Duplicate,
     Delete,
+    DeletePart,
     SelectAll,
     Visibility(ItemId, bool),
     Colour(ItemId, [u8; 3]),
@@ -453,6 +454,8 @@ struct State {
     path: Option<PathBuf>,
     disk_version: Option<solid_model::FileVersion>,
     selection: Vec<ItemId>,
+    last_combination_notices: HashMap<ItemId, (u64, String)>,
+    delete_hint_shown: bool,
     picks: Vec<PickedPart>,
     /// Changes on an explicit selection, independently of passive topology rebinding.
     pick_intent: u64,
@@ -557,6 +560,7 @@ impl State {
         self.clear_measurement();
         self.section = Default::default();
         self.nested_measures.clear();
+        self.last_combination_notices.clear();
         self.hole_inputs.clear();
         self.shown_hole_face = None;
         self.failures.clear();
@@ -636,7 +640,11 @@ impl State {
     fn selection_status(&self) -> String {
         match self.selection.as_slice() {
             [] => "Nothing selected".into(),
-            [id] => self.failure_text(*id).unwrap_or_else(|| format!("Selected {}", self.doc.item(*id).unwrap().name)),
+            [id] => {
+                if let Some(reason) = self.failure_text(*id) { return reason; }
+                let name = &self.doc.item(*id).unwrap().name;
+                self.combination_notice(*id).map_or_else(|| format!("Selected {name}"), |note| format!("Selected {name}. {note}"))
+            }
             ids => format!("Selected {} objects", ids.len()),
         }
     }
@@ -711,6 +719,8 @@ impl Default for State {
             path: None,
             disk_version: None,
             selection: Vec::new(),
+            last_combination_notices: HashMap::new(),
+            delete_hint_shown: false,
             picks: Vec::new(),
             pick_intent: 0,
             part_owners: Default::default(),
@@ -874,12 +884,17 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             dimensions::with_state(doc, id, message)
         }
         Field::Size(i) => {
-            if let solid_model::Kind::Extrude { both, .. } = item.kind {
+            if let solid_model::Kind::Extrude { both, height, .. } = item.kind {
                 if i == 1 {
                     return match doc.set_extrude_draft(id, value) {
                         Ok(()) => format!("Draft {value} degrees"),
                         Err(reason) => reason,
                     };
+                }
+                if features::cut_tool(doc, id) {
+                    if value == 0. { return "Depth must be positive".into(); }
+                    doc.set_extrude(id, value.copysign(height), both);
+                    return format!("Depth {} mm", value.abs());
                 }
                 if value == 0. {
                     return "Height must be nonzero".into();
@@ -1000,6 +1015,7 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
         KeyCode::KeyN if modifier => Command::Discard(Discard::New),
         KeyCode::KeyD if modifier => Command::Duplicate,
         KeyCode::KeyA if modifier => Command::SelectAll,
+        KeyCode::Delete if modifiers.shift => Command::DeletePart,
         KeyCode::Delete | KeyCode::Backspace => Command::Delete,
         KeyCode::Escape => Command::Pick(None, false),
         KeyCode::KeyF => Command::Fit,
@@ -1219,8 +1235,10 @@ impl App {
         let mut failures = Vec::new();
         let mut changed = false;
         let mut scene_changed = false;
+        let mut checked = Vec::new();
         while let Some(ready) = self.replacements.as_ref().and_then(|m| m.ready.try_recv().ok()) {
-            scene_changed |= self.publish_replacement(cx, ready, &mut failures);
+            let id = ready.item_id();
+            if self.publish_replacement(cx, ready, &mut failures) { scene_changed = true; checked.push(id); }
         }
         for (worker, builds) in [(&self.s.worker, &mut self.s.root_builds),
             (&self.s.nested_worker, &mut self.s.nested_builds)] {
@@ -1258,6 +1276,7 @@ impl App {
                     }
                 }
                 if final_answer { self.s.root_builds.finish(id); }
+                checked.push(id);
                 failures.extend(self.s.accept_body(id, result));
                 scene_changed = true;
             }
@@ -1276,6 +1295,7 @@ impl App {
             if built.revision == self.s.nested_builds.revision {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
+                    checked.push(id);
                     failures.extend(self.s.accept_measure(id, result));
                 }
                 // Geometry for this recipe can arrive again while a coordinate is being typed.
@@ -1326,6 +1346,17 @@ impl App {
                 self.status(cx, &self.s.selection_status());
             }
         }
+        for id in checked {
+            let notice = self.s.combination_notice(id);
+            if let Some(note) = notice {
+                let revision = self.s.doc.revision();
+                if self.s.last_combination_notices.get(&id).is_none_or(|(rev,text)| *rev != revision || *text != note)
+                    && (self.s.doc.can_undo() || self.s.doc.can_redo()) {
+                    failures.push(format!("{}: {note}", self.s.doc.item(id).unwrap().name));
+                }
+                self.s.last_combination_notices.insert(id, (revision,note));
+            } else { self.s.last_combination_notices.remove(&id); }
+        }
         if !failures.is_empty() {
             self.status(cx, &failures.join(" "));
         }
@@ -1338,7 +1369,7 @@ impl App {
 
     fn refresh_pick_labels(&self, cx: &mut Cx) {
         let s = &self.s;
-        let note = s.pending_feature_name().map(|name| format!("Building {name}")).or_else(|| s.picked_note()).or_else(|| s.selected_repeat_notice().map(str::to_owned)).unwrap_or_else(|| match s.selection.len() {
+        let note = s.pending_feature_name().map(|name| format!("Building {name}")).or_else(|| s.picked_note()).or_else(|| s.selection.first().filter(|_| s.selection.len()==1).and_then(|id| s.combination_notice(*id))).or_else(|| s.selected_repeat_notice().map(str::to_owned)).unwrap_or_else(|| match s.selection.len() {
             0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
             1 => String::new(),
             n => format!("{n} objects selected"),
@@ -1392,6 +1423,9 @@ impl App {
                 panel.fields
             } else {
                 let mut params = sketch_ui::params(item, None);
+                if let solid_model::Kind::Extrude { height, .. } = item.kind {
+                    if features::cut_tool(&self.s.doc, item.id) { params[0] = ("Depth", show_number(height.abs())); }
+                }
                 if let solid_model::Kind::Hole { at, .. } = item.kind {
                     let uv = self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at));
                     for (i, label) in ["X", "Y"].into_iter().enumerate() {
@@ -2014,9 +2048,9 @@ impl App {
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
-            Command::Delete if self.s.editor.is_some() => self.drawing_effect(cx, Effect::Delete),
-            Command::Delete => {
-                let message = self.s.delete_selection();
+            Command::Delete | Command::DeletePart if self.s.editor.is_some() => self.drawing_effect(cx, Effect::Delete),
+            Command::Delete | Command::DeletePart => {
+                let message = if matches!(command, Command::DeletePart) { self.s.delete_whole_parts() } else { self.s.delete_selection() };
                 self.status(cx, &message);
                 self.document_changed(cx);
             }
@@ -2164,7 +2198,7 @@ impl MatchEvent for App {
             (ids!(undo), Command::Undo),
             (ids!(redo), Command::Redo),
             (ids!(duplicate), Command::Duplicate),
-            (ids!(delete), Command::Delete),
+
             (ids!(view_fit), Command::Fit),
             (ids!(add_box), Command::Add(ShapeKind::Box)),
             (ids!(add_cylinder), Command::Add(ShapeKind::Cylinder)),
@@ -2190,6 +2224,10 @@ impl MatchEvent for App {
             if clicked(&self.ui, cx, id) {
                 self.command(cx, command);
             }
+        }
+
+        if let Some(keys) = self.ui.button(cx, ids!(delete)).clicked_modifiers(actions) {
+            self.command(cx, if keys.shift { Command::DeletePart } else { Command::Delete });
         }
 
         if self.s.file.is_some() {
