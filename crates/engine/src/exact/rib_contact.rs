@@ -104,3 +104,79 @@ fn crosses(
     }
     Ok(false)
 }
+
+/// The blank minus the *exact* stock must consist of just the two caps, the
+/// sketch slope and the requested stock contacts. Every side must reach both
+/// caps. A notch anywhere across the width leaves additional faces or edges.
+pub(super) fn trimmed(
+    edges: &[makepad_csg_graph::BrepEntity],
+    result: &[makepad_csg_graph::BrepEntity],
+    stock: &[makepad_csg_graph::BrepEntity],
+    contacts: &std::collections::BTreeSet<u32>,
+    blank: makepad_csg_graph::Key,
+    slope: u32,
+) -> bool {
+    use makepad_csg_graph::edges::{Face, Role};
+    let mut caps = [None, None];
+    let mut seen = std::collections::BTreeSet::new();
+    let mut slope_faces = 0;
+    let mut sides: HashMap<Option<u32>, Vec<u32>> = HashMap::new();
+    for f in result {
+        let generated = f.names.iter().find(|n| n.origin == blank);
+        match generated.map(|n| &n.role) {
+            Some(Role::Named(cap @ (Face::Top | Face::Bottom))) => {
+                let slot = usize::from(*cap == Face::Top);
+                if caps[slot].replace(f.id).is_some() {
+                    return false;
+                }
+            }
+            Some(Role::Side(i)) if *i == slope => {
+                slope_faces += 1;
+                sides.entry(None).or_default().push(f.id);
+            }
+            Some(_) => return false,
+            None => {
+                let mut parents = stock
+                    .iter()
+                    .filter(|s| s.names.iter().any(|n| f.names.contains(n)));
+                let Some(parent) = parents.next() else {
+                    return false;
+                };
+                if parents.next().is_some() || !contacts.contains(&parent.id) {
+                    return false;
+                }
+                seen.insert(parent.id);
+                sides.entry(Some(parent.id)).or_default().push(f.id);
+            }
+        }
+    }
+    let [Some(bottom), Some(top)] = caps else {
+        return false;
+    };
+    if slope_faces != 1 || &seen != contacts {
+        return false;
+    }
+    sides.values().all(|pieces| {
+        // A periodic seam may divide one cylindrical contact in two. Its
+        // pieces must form a connected strip between the flat end caps.
+        let mut connected = vec![pieces[0]];
+        let mut i = 0;
+        while i < connected.len() {
+            let current = connected[i];
+            for edge in edges.iter().filter(|e| e.faces.contains(&current)) {
+                for id in &edge.faces {
+                    if pieces.contains(id) && !connected.contains(id) {
+                        connected.push(*id);
+                    }
+                }
+            }
+            i += 1;
+        }
+        connected.len() == pieces.len()
+            && [bottom, top].iter().all(|cap| {
+                edges
+                    .iter()
+                    .any(|e| e.faces.contains(cap) && e.faces.iter().any(|f| pieces.contains(f)))
+            })
+    })
+}

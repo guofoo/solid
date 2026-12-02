@@ -2,6 +2,18 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- A one-line Rib against a rounded inside corner, cylindrical boss, drafted wall or
+  chamfer can be built and exported with its exact contact. A gap under the Rib
+  still prevents the join.
+- A sketch or a two-edge Hole on an approximate Rib can use a named flat face and
+  surviving straight edges of the exact stock below it.
+
+**Known limits.** A bent Rib with curved contact can still need triangles. On an
+approximate Rib, newly made faces, ambiguous or curved boundaries, and shortened
+edges cannot supply these references. STEP omits the approximate body.
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces
