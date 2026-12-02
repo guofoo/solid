@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-02): v0.26 and v0.27 are the newest releases.** Versions are tagged as they land, so the numbers are not in order: `v0.28` to `v0.30` are in work, and so is a fix release for 34 faults that two independent reviews found in the day's versions. Tags: `v0.1` to `v0.27`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1`, `v0.14.1` to `v0.14.5`, `v0.23.1` and `v0.25.1`.
+**Status (2026-12-02): v0.30 is the newest release.** Versions are tagged as they land, so the numbers are not in order: `v0.28` and `v0.29` are in work, and so is a fix release for 34 faults that two independent reviews found in the day's first eight versions. Tags: `v0.1` to `v0.27` and `v0.30`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1`, `v0.14.1` to `v0.14.5`, `v0.23.1` and `v0.25.1`.
 
 The v0.30 “Habits” hidden-window tour centres a sketch with Dimension, mirrors a gusset,
 and patterns a boss with `demos/v0.30.sh`.
