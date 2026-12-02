@@ -218,6 +218,11 @@ impl EndFaces {
         Self(vertices)
     }
 
+    pub fn other_surfaces(&self, point: crate::P3, edge: &PickName) -> Vec<SurfaceName> {
+        self.0.get(&Self::vertex(point)).into_iter().flatten()
+            .filter(|f| !edge.faces.contains(f)).cloned().collect()
+    }
+
     pub fn reverse_endpoints(&self, points: &[crate::P3]) -> bool {
         self.0.get(&Self::vertex(points[0])) > self.0.get(&Self::vertex(points[points.len()-1]))
     }
@@ -226,15 +231,7 @@ impl EndFaces {
         let mut name = Origins::edge(incident, faces)?;
         if !closed {
             for p in [points.first()?, points.last()?] {
-                let other = self
-                    .0
-                    .get(&Self::vertex(*p))
-                    .into_iter()
-                    .flatten()
-                    .filter(|f| !name.faces.contains(f))
-                    .cloned()
-                    .collect();
-                name.ends.push(other);
+                name.ends.push(self.other_surfaces(*p, &name));
             }
             name.ends.sort();
         }

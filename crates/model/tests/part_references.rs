@@ -411,7 +411,7 @@ fn a_missing_edge_can_be_replaced_and_an_impossible_repick_is_atomic() {
     let p=s.curves.iter().find(|r|r.0==id).unwrap().1.center().unwrap();
     doc.sketch_constrain_many(sk,&[Constraint::Fix(p),Constraint::DistanceToLine(p,line,28.)]).unwrap();
     let before=doc.to_json();
-    assert!(doc.replace_part_edge(sk,line,far,&edges).unwrap_err().contains("conflict"));
+    assert!(doc.replace_part_edge(sk,line,far,None,&edges).unwrap_err().contains("conflict"));
     assert_eq!(doc.to_json(),before);
     let mut names=doc.item(sk).unwrap().pick_names.clone();
     names[1]=None;
@@ -419,7 +419,7 @@ fn a_missing_edge_can_be_replaced_and_an_impossible_repick_is_atomic() {
     let query=eng.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
     assert!(query.sketch_error.as_ref().unwrap().message.contains("saved support edge"));
     assert!(!query.sketch_edges.is_empty());
-    doc.replace_part_edge(sk,line,near,&query.sketch_edges).unwrap();
+    doc.replace_part_edge(sk,line,near,None,&query.sketch_edges).unwrap();
     assert_eq!(doc.to_json(),before);
     assert!(eng.build(&doc.tagged_solid_of(stock).unwrap()).unwrap().exact);
 }
@@ -463,4 +463,22 @@ fn a_named_linear_dimension_to_a_support_edge_keeps_both_ends_of_the_other_line_
             assert!((xy[1]-(depth/2.-15.)).abs()<1e-5,"{xy:?}");
         }
     }
+}
+
+#[test]
+fn converting_a_whole_face_closes_the_outline_when_an_edge_already_drives_a_dimension() {
+    let (mut doc,_,sk,mut engine,edges)=attached_box();
+    let border=edges.into_iter().filter(|e|e.boundary).collect::<Vec<_>>();
+    let auxiliary=doc.convert_edges(sk, &border[2..3],true).unwrap()[0];
+    doc.try_sketch_add(sk,Outline::Circle{center:[10.,10.],radius:2.}).unwrap();
+    let g=doc.sketch_geometry(sk).unwrap();
+    let center=g.curves.iter().find_map(|(_,c)|c.center()).unwrap();
+    let line=border[2].curve.unwrap();
+    let foot=line.nearest([10.,10.]);
+    doc.sketch_constrain_many(sk,&[Constraint::DistanceToLine(center,auxiliary,(foot[0]-10.).hypot(foot[1]-10.))]).unwrap();
+    doc.convert_edges(sk,&border,false).unwrap();
+    let p=doc.profile_of(sk).unwrap();
+    assert_eq!(p.outlines.len(),2,"one rectangle and one circle");
+    let query=engine.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
+    assert!(query.sketch_error.is_none());
 }

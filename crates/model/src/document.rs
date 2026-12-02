@@ -408,6 +408,18 @@ impl Document {
             }
             Some(text)
         }).collect::<Option<Vec<_>>>();
+        if pick.corner_first().is_some() {
+            if let Some(mut words)=words {
+                for face in pick.ends.iter().flatten() {
+                    let mut alone=solid_engine::PickName::new(vec![face.clone()],format!("the {}",face.role));
+                    alone.removed_owners.clone_from(&pick.removed_owners);
+                    self.describe_pick(&mut alone);
+                    words.push(alone.description);
+                }
+                pick.description=format!("the corner where {} meet",words.join(", "));
+            }
+            return;
+        }
         match words.as_deref() {
             Some([a]) => pick.description.clone_from(a),
             Some([a,b]) => pick.description=format!("the edge between {a} and {b}"),
@@ -667,7 +679,7 @@ impl Document {
                 if let Some(&id)=copied_ids.get(&a.target) {
                     a.target=id;
                     for name in copy.pick_names.iter_mut().flatten() {
-                        for f in &mut name.faces { Self::remap_surface(f,&copied_ids); }
+                        Self::remap_pick(name, &copied_ids);
                     }
                 }
             }
@@ -681,6 +693,19 @@ impl Document {
         if let Some(&new)=ids.get(&f.item) { f.item=new; }
         for parent in &mut f.parents { Self::remap_surface(parent,ids); }
         f.parents.sort();
+    }
+
+    fn remap_pick(n: &mut solid_engine::PickName, ids: &HashMap<ItemId, ItemId>) {
+        for f in &mut n.faces { Self::remap_surface(f, ids); }
+        for end in &mut n.ends {
+            for f in end.iter_mut() { Self::remap_surface(f,ids); }
+            end.sort();
+        }
+        n.ends.sort();
+        if n.faces.len()==2 && n.faces[1]<n.faces[0] {
+            n.faces.swap(0,1);
+            if n.curve_labels.len()==2 { n.curve_labels.swap(0,1); }
+        }
     }
 
     fn copy_subtree(&self, root: &Item, next_id: &mut ItemId, copies: &mut Vec<Item>, sketch_ids: &mut Vec<(ItemId, SketchIds)>, copied_ids: &mut HashMap<ItemId,ItemId>) -> ItemId {
@@ -727,16 +752,7 @@ impl Document {
                 }
             }
             for n in copy.pick_names.iter_mut().flatten() {
-                for f in &mut n.faces { Self::remap_surface(f, &assigned); }
-                for end in &mut n.ends {
-                    for f in end.iter_mut() { Self::remap_surface(f,&assigned); }
-                    end.sort();
-                }
-                n.ends.sort();
-                if n.faces.len()==2 && n.faces[1]<n.faces[0] {
-                    n.faces.swap(0,1);
-                    if n.curve_labels.len()==2 { n.curve_labels.swap(0,1); }
-                }
+                Self::remap_pick(n, &assigned);
             }
             copy.id = *next_id;
             *next_id = copy.id.saturating_add(1);

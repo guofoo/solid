@@ -167,8 +167,9 @@ impl Exact {
             return Err(BuildError::new("An exact face has no triangles."));
         }
         let ends=names::EndFaces::new(&properties.edges,&named_faces);
+        let mut named_members = HashMap::new();
         if !named_faces.is_empty() {
-            for edge in &properties.edges {
+            for (member,edge) in properties.edges.iter().enumerate() {
                 if edge.smooth || edge.faces.len() != 2 || edge.points.len() < 2 { continue; }
                 let pair = [[edge.faces[0],edge.faces[1]]];
                 let closed = edge.points.first() == edge.points.last() || {
@@ -191,8 +192,13 @@ impl Exact {
                         (crate::display::dot(tangent, d) < 0.) == (first == name.faces.first())
                     } else { ends.reverse_endpoints(&edge.points) };
                     let curve = crate::part_reference::SpatialCurve::from_entity(edge, reverse);
+                    let mut corners = [edge.points[0], *edge.points.last().unwrap()]
+                        .map(|p| ends.other_surfaces(p, &name));
+                    if reverse { corners.swap(0, 1); }
+                    named_members.insert(member, mesh.part_edges.len());
                     mesh.part_edges.push(crate::part_reference::PartEdge {
-                        name, shape: curve, points: edge.points.clone().into(), faces: sides,
+                        display_edge: None,
+                        name, shape: curve, points: edge.points.clone().into(), faces: sides, corner_faces: Arc::new(corners),
                     });
                 } else {
                     mesh.incomplete_reference_faces.extend(sides);
@@ -214,6 +220,11 @@ impl Exact {
         }
         for chain in chains::chains(&properties.edges, stop)? {
             let id = mesh.edge_info.len() as u32;
+            for member in &chain.edge_ids {
+                if let Some(&index) = named_members.get(member) {
+                    mesh.part_edges[index].display_edge = Some(id as usize);
+                }
+            }
             for ends in chain.points.windows(2) {
                 mesh.edges
                     .push([ends[0], ends[1]].map(|p| p.map(|v| v as f32)));

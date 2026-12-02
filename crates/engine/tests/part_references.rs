@@ -42,3 +42,19 @@ fn a_round_corner_converts_as_an_arc_and_an_oblique_rim_is_refused_as_an_ellipse
         assert!(edge.curve.is_none() && edge.trace.len()>2,"{angle}");
     }
 }
+
+#[test]
+fn a_nearby_parallel_edge_on_the_other_face_cannot_place_a_hole() {
+    use solid_engine::{FacePick, HolePlacement, placement_matrix};
+    let mut engine=MeshEngine::new();
+    let mesh=engine.build(&Solid::Box{size:[80.,0.08,60.]}.tagged(NodeTag::new(1,"Sheet"))).unwrap();
+    assert!(mesh.exact);
+    let top=FacePick {point:[0.,0.04,0.],normal:[0.,1.,0.]};
+    let f=mesh.face_at(top.point,top.normal).unwrap() as usize;
+    let placed=HolePlacement::new(&mesh,placement_matrix([0.;3],[0.;3]),top,mesh.face_name(f)).unwrap();
+    for (y,belongs) in [(0.04,true),(-0.04,false)] {
+        let click=[40.,y,0.];
+        let index=mesh.edge_at(click).unwrap() as usize;
+        assert_eq!(placed.edge_at(index,click).is_some(),belongs,"edge of y={y} for y=0.04");
+    }
+}

@@ -40,10 +40,15 @@ impl Sketch {
         solid_engine::hold_external(g, &self.part_curves.iter().map(|r| r.0).collect::<Vec<_>>());
     }
     fn part_point(&mut self, p: P2, drawing: bool, ids: &mut SketchIds) -> Result<u32, String> {
-        if let Some(&(id, _)) = self.points.iter().find(|(id, q)| {
-            (drawing || self.is_part_point(*id)) && (p[0] - q[0]).hypot(p[1] - q[1]) < 1e-8
-        }) {
-            return Ok(id);
+        if drawing {
+            // Only visible outline geometry shares points. Two independently
+            // referenced construction lines may cross or finish at the same coordinates.
+            if let Some(&(id,_)) = self.points.iter().find(|(id,q)| {
+                (p[0]-q[0]).hypot(p[1]-q[1]) < 1e-8 && self.curves.iter().any(|(c,curve)|
+                    !self.is_construction(*c) && curve.ends().is_some_and(|(a,b)| a==*id || b==*id))
+            }) {
+                return Ok(id);
+            }
         }
         self.add_point(p, ids)
     }
@@ -148,13 +153,12 @@ impl Document {
                     let geometry = edge.curve.ok_or(
                         "This edge does not project to a line, arc or circle in this sketch.",
                     )?;
-                    if let Some(index) = names.iter().skip(1).position(|n| {
-                        n.as_ref()
-                            .is_some_and(|n| n.faces == edge.name.faces && n.ends == edge.name.ends)
+                    if let Some(index) = names.iter().skip(1).enumerate().find_map(|(i, stored)| {
+                        let n = stored.as_ref()?;
+                        (n.faces == edge.name.faces && n.ends == edge.name.ends
+                            && n.corner_first() == edge.name.corner_first()
+                            && (construction || !s.is_construction(known[i]))).then_some(i)
                     }) {
-                        if !construction {
-                            s.construction.remove(&known[index]);
-                        }
                         result.push(known[index]);
                         continue;
                     }
@@ -211,6 +215,7 @@ impl Document {
         id: ItemId,
         curve: CurveId,
         edge: &ProjectedEdge,
+        hit: Option<(P2, f64)>,
         catalogue: &[ProjectedEdge],
     ) -> Result<(), String> {
         let item = self.item(id).ok_or("Select a sketch first.")?;
@@ -233,8 +238,24 @@ impl Document {
         }
         let mut names = item.pick_names.clone();
         names.resize(sk.part_curves.len() + 1, None);
-        names[i + 1] = Some(edge.name.clone());
         let mut candidate = item.clone();
+        if let Some(first) = names[i + 1].as_ref().and_then(solid_engine::PickName::corner_first) {
+            let corner = hit.and_then(|(p,reach)| {
+                let [a,b] = edge.curve?.ends()?;
+                let distance = |q: P2| (p[0]-q[0]).hypot(p[1]-q[1]);
+                let (da,db) = (distance(a),distance(b));
+                (da.min(db) <= reach).then(|| edge.corner(da <= db)).flatten()
+            }).ok_or("Pick a named corner of the support body.")?;
+            if corner.name.corner_first() != Some(first) {
+                let (a,b) = sk.curve(curve).and_then(Curve::ends).ok_or("Pick a support edge with two ends.")?;
+                let Kind::Sketch(fixed) = &mut candidate.kind else { unreachable!() };
+                let end = &mut fixed.part_curves[i].1;
+                *end = Some(if *end == Some(a) { b } else { a });
+            }
+            names[i + 1] = Some(corner.name);
+        } else {
+            names[i + 1] = Some(edge.name.clone());
+        }
         candidate.pick_names = names;
         let recipe = self.part_recipe(&candidate)?.ok_or("Select a referenced curve.")?;
         let solved = recipe.evaluate_repick(catalogue,curve).map_err(|e| e.message)?;

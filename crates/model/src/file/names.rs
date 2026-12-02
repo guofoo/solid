@@ -53,7 +53,10 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     .offset()
                     .map(|p| format!(r#","offset":{p:?}"#))
                     .unwrap_or_default();
-                let ends = if n.ends.is_empty() {
+                let ends = if let Some(first) = n.corner_first() {
+                    let faces = n.ends.iter().flatten().map(surface).collect::<Vec<_>>().join(",");
+                    format!(r#","corner":{{"first":{first},"faces":[{faces}]}}"#)
+                } else if n.ends.is_empty() {
                     String::new()
                 } else {
                     let a = n
@@ -194,6 +197,15 @@ pub(super) fn read(
                             .ok_or_else(bad)?,
                     );
                 }
+            }
+            if let Some(corner) = v.get("corner") {
+                if i==0 || !matches!(kind,Kind::Sketch(_)) || !name.ends.is_empty() ||
+                    version < super::sketch::PART_REFERENCES_SINCE { return Err(bad()); }
+                let first = corner.get("first").and_then(Value::as_bool).ok_or_else(bad)?;
+                let surfaces = corner.get("faces").and_then(Value::as_arr).ok_or_else(bad)?
+                    .iter().map(read_surface).collect::<Option<Vec<_>>>().ok_or_else(bad)?;
+                if surfaces.is_empty() { return Err(bad()); }
+                name.set_corner(first,surfaces);
             }
             if let Some(piece) = v.get("piece") {
                 if arity != 1 { return Err(bad()); }

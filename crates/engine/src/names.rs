@@ -28,6 +28,7 @@ enum PickLocation {
     Offset([u64; 2]),
     Anchor([u64; 3]),
     EdgeDistance(u64),
+    Corner { first: bool },
 }
 
 impl SurfaceName {
@@ -53,6 +54,14 @@ impl PickName {
             curve_labels: vec![],
             location: PickLocation::None,
         }
+    }
+    /// Which authored endpoint carries a corner relation. Its other incident surfaces are in ends[0].
+    pub fn corner_first(&self) -> Option<bool> {
+        match self.location { PickLocation::Corner { first } => Some(first), _ => None }
+    }
+    pub fn set_corner(&mut self, first: bool, surfaces: Vec<SurfaceName>) {
+        self.location = PickLocation::Corner { first };
+        self.ends = vec![surfaces];
     }
     pub fn anchor(&self) -> Option<crate::P3> { match self.location {PickLocation::Anchor(a)=>Some(a.map(f64::from_bits)),_=>None} }
     pub fn set_anchor(&mut self, point: crate::P3) {

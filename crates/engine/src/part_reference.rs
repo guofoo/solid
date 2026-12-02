@@ -85,14 +85,49 @@ pub struct ProjectedEdge {
     pub curve: Option<ProjectedCurve>,
     pub boundary: bool,
     pub faces: [u32; 2],
+    corner_faces: std::sync::Arc<[Vec<crate::SurfaceName>;2]>,
     /// Projected display polyline. A non-analytic projection remains pickable for an explanation.
     pub trace: std::sync::Arc<[P2]>,
+}
+
+impl ProjectedEdge {
+    /// A corner is identified by the faces meeting at this end alone. Trimming the
+    /// other end is harmless. Refuse indistinguishable ends on a periodic surface.
+    pub fn has_corner(&self, first: bool) -> bool {
+        !self.corner_faces[usize::from(!first)].is_empty() && self.corner_faces[0] != self.corner_faces[1]
+    }
+
+    pub fn corner(&self, first: bool) -> Option<Self> {
+        if !self.has_corner(first) { return None; }
+        let surfaces = &self.corner_faces[usize::from(!first)];
+        let mut selected = self.clone();
+        selected.name.set_corner(first,surfaces.clone());
+        Some(selected)
+    }
+
+    /// Returns whether the canonical curve runs opposite to this stored corner.
+    fn orientation_for(&self, name: &PickName) -> Option<bool> {
+        if self.name.faces != name.faces { return None; }
+        if let Some(first) = name.corner_first() {
+            let matches = self.corner_faces.each_ref().map(|end| Some(end)==name.ends.first());
+            let now_first = match matches {
+                [true,false] => true,
+                [false,true] => false,
+                _ => return None,
+            };
+            Some(now_first != first)
+        } else {
+            (name.ends.is_empty() || name.ends == self.name.ends).then_some(false)
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
 pub(crate) struct PartEdge {
     pub name: PickName,
     pub shape: SpatialCurve,
+    pub display_edge: Option<usize>,
+    pub corner_faces: std::sync::Arc<[Vec<crate::SurfaceName>;2]>,
     pub points: std::sync::Arc<[P3]>,
     pub faces: [u32; 2],
 }
@@ -203,6 +238,7 @@ impl Mesh {
             .map(|e| ProjectedEdge {
                 boundary: face.faces.iter().any(|s| e.name.faces.contains(s)),
                 faces: e.faces,
+                corner_faces: e.corner_faces.clone(),
                 name: e.name.clone(),
                 trace: e
                     .points
@@ -305,7 +341,7 @@ impl Mesh {
         let hit = self.point_on_edge(edge, point)?;
         let d = sub(hit, point);
         if !self.within_rebind_tolerance(dot(d,d)) { return None }
-        self.part_edges.iter().filter(|e| e.faces.contains(&face)).flat_map(|e| {
+        self.part_edges.iter().filter(|e| e.display_edge == Some(edge) && e.faces.contains(&face)).flat_map(|e| {
             e.points.windows(2).map(move |p| {
                 let d = sub(makepad_csg_brep_model::query::on_segment(hit, p[0], p[1]), hit);
                 (dot(d,d), &e.name)

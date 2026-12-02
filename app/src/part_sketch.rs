@@ -128,6 +128,7 @@ impl State {
         };
         edit.choosing_reference = false;
         edit.source_picks = edges;
+        edit.source_point = Some((p,reach));
         Some(self.part_command(Action::Replace))
     }
 
@@ -144,6 +145,7 @@ impl State {
             e.picked.clear();
             e.source_picks.clear();
         }
+        e.source_point = Some((p,reach));
         for hit in hits {
             if let Some(i) = e.source_picks.iter().position(|other| *other == hit) {
                 e.source_picks.remove(i);
@@ -167,6 +169,7 @@ impl State {
         let id = e.id;
         let pose = self.display_pose(id);
         let sources = e.source_picks.clone();
+        let source_point = e.source_point;
         let picked = e.picked.clone();
         if !matches!(action, Action::Release)
             && self
@@ -217,7 +220,7 @@ impl State {
                         let [edge] = &sources[..] else {
                             return Err("Shift-click one replacement support edge.".into());
                         };
-                        doc.replace_part_edge(id, curve, edge, &catalogue)?;
+                        doc.replace_part_edge(id, curve, edge, source_point, &catalogue)?;
                         Ok((
                             format!("Reference updated to {}", edge.name.description),
                             vec![Pick::Curve(curve)],
@@ -343,8 +346,8 @@ impl Support {
                 }
             };
             if let Some([a, b]) = c.ends() {
-                offer(a, Anchor::First, 0);
-                offer(b, Anchor::Last, 0);
+                if e.has_corner(true) { offer(a, Anchor::First, 0); }
+                if e.has_corner(false) { offer(b, Anchor::Last, 0); }
             }
             if let Some(center) = c.center() {
                 offer(center, Anchor::Center, 0);
@@ -356,7 +359,12 @@ impl Support {
 }
 impl Snap {
     pub fn draw_relation(&self, doc: &mut Document, id: ItemId, corner: usize) -> Result<solid_model::DrawRelation, String> {
-        let curve = doc.convert_edges(id, std::slice::from_ref(&self.edge), true)?[0];
+        let endpoint = match self.anchor {
+            Anchor::First => self.edge.corner(true),
+            Anchor::Last => self.edge.corner(false),
+            _ => None,
+        };
+        let curve = doc.convert_edges(id, std::slice::from_ref(endpoint.as_ref().unwrap_or(&self.edge)), true)?[0];
         let sk = features::sketch(doc, id).unwrap();
         let c = sk.curves.iter().find(|r| r.0 == curve).unwrap().1;
         let first = sk
@@ -413,4 +421,47 @@ mod tests {
         assert_eq!(doc.item(sk).unwrap().pick_names,names);
         assert_eq!(doc.sketch_geometry(sk).unwrap().constraints,g.constraints);
     }
+    #[test]
+    fn rounding_the_other_end_keeps_a_snapped_corner_and_rounding_its_own_end_reports_it_gone() {
+        use solid_engine::{NodeTag, Solid};
+        let mut doc = Document::new();
+        let stock = doc.add(solid_model::ShapeKind::Box);
+        doc.set_shape(stock, solid_model::Shape::Box { width: 80., height: 10., depth: 60. });
+        let mut engine = MeshEngine::new();
+        let base = doc.tagged_solid_of(stock).unwrap();
+        let mesh = engine.build(&base).unwrap();
+        let face = mesh.face_at([0.,5.,0.],[0.,1.,0.]).unwrap() as usize;
+        let (name,grid,plane) = mesh.sketch_support(face).unwrap();
+        let frame = mesh.resolve_sketch_plane(&name,&grid,plane).unwrap();
+        let support = Support { edges: Arc::new(mesh.project_edges(&name,frame).unwrap()), ..Default::default() };
+        let sk = doc.add_sketch(plane);
+        doc.attach_sketch(sk,stock,name.clone(),grid,plane,(frame.position,frame.rotation)).unwrap();
+        let mut draw=Drawing::default();
+        draw.choose(SketchTool::Centreline);
+        let corner=[40.,30.];
+        let snap=support.snap(corner,0.5).unwrap();
+        let ends=snap.edge.curve.unwrap().ends().unwrap();
+        let opposite=*ends.iter().find(|p| **p!=corner).unwrap();
+        draw.place_on_part(snap,0.5,Placement::default());
+        let effect=draw.place([10.,12.],0.5,Placement {free:true,point:None});
+        assert!(draw.commit(&mut doc,sk,effect).contains("Snapped"));
+        for open in [&doc, &Document::from_json(&doc.to_json()).unwrap()] {
+            let Solid::OnFace(query) = open.sketch_plane_query(sk).unwrap() else { panic!("face query") };
+            let recipe=query.references.unwrap();
+            for (at,removed) in [(opposite,false),(corner,true)] {
+                let round = Solid::Fillet { solid:base.clone().into(), radius:3.,
+                    edges:vec![[at[0],0.,-at[1]]] }.tagged(NodeTag::new(33,"Fillet 1"));
+                let body=engine.build(&round).unwrap();
+                assert!(body.exact);
+                let eval=recipe.evaluate(&body.project_edges(&name,frame).unwrap());
+                if removed {
+                    let err=eval.expect_err("the consumed corner must not move to the tangent of the fillet");
+                    assert!(err.message.contains("corner") && err.message.contains("Box 1") && err.message.contains("gone"),"{}",err.message);
+                } else {
+                    assert!(eval.unwrap().points.iter().any(|(_,p)|*p==corner));
+                }
+            }
+        }
+    }
+
 }

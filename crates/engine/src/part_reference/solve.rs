@@ -59,9 +59,8 @@ impl ReferenceSketch {
         let mut pinned: HashMap<u32, P2> = HashMap::new();
         let mut projections = HashMap::new();
         for (curve, first, name) in &self.curves {
-            let mut matches = edges.iter().filter(|e| e.name.faces == name.faces &&
-                (name.ends.is_empty() || name.ends == e.name.ends));
-            let edge = match (matches.next(), matches.next()) {
+            let mut matches = edges.iter().filter_map(|e| Some((e, e.orientation_for(name)?)));
+            let (edge, changed_direction) = match (matches.next(), matches.next()) {
                 (Some(edge), None) => edge,
                 _ if replacing.is_some_and(|current| current != *curve) => continue,
                 (first, _) => {
@@ -85,7 +84,7 @@ impl ReferenceSketch {
                 }
                 Ok(())
             };
-            let reversed = model.ends().is_some_and(|e| Some(e.0) != *first);
+            let reversed = changed_direction ^ model.ends().is_some_and(|e| Some(e.0) != *first);
             let oriented = match edge.curve {
                 Some(ProjectedCurve::Line { a, b }) if reversed => {
                     Some(ProjectedCurve::Line { a: b, b: a })
