@@ -2,6 +2,11 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- Quit or Close during a Save waits for the file, says so, and closes once it is written; asking again closes at once and keeps the recovery copy. Shutdown waits on facts (a confirmed write, a writer that has ended), not on three seconds.
+- A Recent update, a document's lease and Open Recovered wait for their turn while another copy holds the lock, instead of giving up after a deadline; a Recent list that cannot be written at all is reported once.
+
 ## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
 
 ### Opening and exchanging parts
