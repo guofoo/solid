@@ -3,10 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.15, v0.17 to v0.21 and v0.24 are done and tagged. Versions
-are tagged as they land, not in number order. In work: v0.16, the last of the first batch
-(merging), and v0.22, v0.23, v0.25, v0.26 and v0.27 of the batch a by-hand survey ordered
-(decision N-055).**
+**Status (2026-12-02): v0.1 to v0.21 and v0.24 are done and tagged. The first batch of
+2026-12-02 (v0.15 to v0.19) is complete. In work, from the batch a by-hand survey ordered
+(decision N-055): v0.22, v0.23, v0.25, v0.26, v0.27 and v0.28.**
 
 ## How this roadmap works
 
@@ -254,6 +253,24 @@ and thicker: the boss stays on it. A pocket keeps its depth. The plate turned an
 the sketch goes with its face. The face taken away: the message, and Use Pick onto another.
 An older file with a face sketch building as before.
 
+### v0.16 "History": the tree as a history
+
+Timebox: half a day. Done on 2026-12-02; it landed last of its batch, after five merges with
+the versions that landed before it. `demos/v0.16.sh` plays the demo below and checks it.
+
+- A feature above a failed one builds on the body below it (decision N-050). Only a failed
+  base feature leaves what is above it waiting.
+- Roll Back shows the part as it was before a feature; a feature made then goes in at that
+  place; Roll Forward shows the whole part.
+- The status gives a command's own result first and what followed from it after.
+
+Demo script: a plate with a hole, its mirror, two fillets, a chamfer and a shell; the plate
+moved so that the mirrored hole falls off: the Mirror fails and the rest is built, and the
+exported STL says what is not in it. A plate with a hole and a rounded edge, rolled back to
+before the hole, a groove cut, rolled forward: groove, hole and round are there. Export
+refused while rolled back. Known limit: nothing can be inserted between a pattern or mirror
+of a feature and its seed; it is refused with words.
+
 ### v0.17 "Outlines": edit the outline of a sketch
 
 Timebox: half a day. Done on 2026-12-02. `demos/v0.17.sh` plays the demo below and checks it.
@@ -348,21 +365,7 @@ a plane. A plane's face taken away, the message, and Use Pick.
 
 ## Next
 
-Five versions were started at the same time on 2026-12-02, each with half a day's timebox;
-v0.19, v0.15, v0.17 and v0.18 have landed and are under Done; v0.16 is merging. Every item comes from a
-by-hand session or from the known problems of v0.14.5. They are grouped so that each version
-has one mechanism and one place in the code.
-
-### v0.16 "History": the tree as a history
-
-- A feature above a failed one builds on the last good body below it (decision N-050).
-- Roll the part back to any feature, add a feature there, roll forward.
-
-Demo script: a plate with a hole and a rounded edge. The hole made to fail: the rounded edge
-is still there. Rolled back to before the hole, a groove cut, rolled forward: the hole and
-the round are on their faces.
-
-### The batch after, ordered by a by-hand survey (decision N-055)
+### In work: the batch ordered by a by-hand survey (decision N-055)
 
 On 2026-12-02 a tester playing a designer with ten years of SolidWorks built three ordinary
 parts from a description, on v0.14.5 and again on v0.19: a pipe flange, an angle bracket and
