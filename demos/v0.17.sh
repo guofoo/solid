@@ -98,7 +98,10 @@ def opened(file):
         w.proc=subprocess.Popen([app,'--remote',file],env=dict(os.environ,MAKEPAD_HIDE_WINDOWS='1'),
                                 stdout=log,stderr=log)
         try:
-            w.expect('button "Select"')
+            ui = w.expect('button "Select"')
+            if 'button "Perspective"' in ui:
+                w.press('Perspective')
+                w.expect('Perspective view')
             yield w
         finally:
             if w.proc.poll() is None:
