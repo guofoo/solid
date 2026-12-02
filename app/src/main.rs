@@ -259,7 +259,7 @@ script_mod! {
                             sketch_state := Label{visible: false width: Fill}
                             sketch_picks := Label{visible: false width: Fill}
                             note_row := View{
-                                width: Fill height: Fit
+                                width: Fill height: 42
                                 selection_note := Label{width: Fill text: "Nothing selected" draw_text.color: #x6b7280}
                             }
                             props := View{
@@ -269,19 +269,28 @@ script_mod! {
                                 size_heading := Heading{width: Fill text: "Size (mm)"}
                                 param0_row := Row{param0_label := Caption{text: ""} param0 := Field{}}
                                 param1_row := Row{param1_label := Caption{text: ""} param1 := Field{}}
-                                param2_row := Row{param2_label := Caption{text: ""} param2 := Field{}}
-                                param3_row := Row{visible: false param3_label := Caption{text: ""} param3 := Field{}}
+                                param2_row := Row{height: 28 param2_label := Caption{text: ""} param2 := Field{}}
+                                param3_row := Row{height: 28 visible: false param3_label := Caption{text: ""} param3 := Field{}}
                                 param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{}}
                                 param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
-                                centre_hole := Button{visible: false text: "Centre"}
+                                centre_slot := View{visible: false width: Fill height: 28
+                                    centre_hole := Button{visible: false text: "Centre"}
+                                }
                                 whole_body := CheckBox{visible: false text: "Whole body"}
                                 keep_original := CheckBox{visible: false text: "Keep Original"}
                                 suppressed := CheckBox{visible: false text: "Suppressed"}
                                 remove_feature := Button{visible: false text: "Remove Feature"}
-                                measure := PropertyNote{}
-                                mass_note := PropertyNote{visible: false flow: Right{wrap: true}}
+                                readouts := View{
+                                    width: Fill height: 112 flow: Down
+                                    scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
+                                    measure := PropertyNote{height: Fit{min: FitBound.Abs(42)}}
+                                    View{width: Fill height: Fit{min: FitBound.Abs(42)}
+                                        mass_note := PropertyNote{visible: false}
+                                    }
+                                    build_state := PropertyNote{}
+                                }
                                 position_heading := Heading{width: Fill text: "Position (mm)"}
                                 Row{Caption{text: "X"} pos_x := Field{}}
                                 Row{Caption{text: "Y"} pos_y := Field{}}
@@ -1253,7 +1262,7 @@ impl App {
             n => format!("{n} objects selected"),
         });
         self.ui.label(cx, ids!(selection_note)).set_text(cx, &note);
-        self.ui.view(cx, ids!(note_row)).set_visible(cx, !note.is_empty());
+        self.ui.view(cx, ids!(note_row)).set_visible(cx, !note.is_empty() || !s.part_owners.is_empty());
         let hint = s.picked_hint().filter(|_| s.part_picking());
         self.ui.label(cx, ids!(hint)).set_text(
             cx,
@@ -1327,6 +1336,7 @@ impl App {
             if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
+            self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, matches!(item.kind, solid_model::Kind::Hole { .. }));
             self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.shown_hole_face.is_some());
             let whole = item.kind.whole_body().filter(|_| self.s.doc.inputs_of(item.id)[0].kind.repeatable());
             self.ui.widget(cx, ids!(whole_body)).set_visible(cx, whole.is_some());
@@ -1386,7 +1396,10 @@ impl App {
             Some(item) => (self.s.measure(item), self.s.mass_note(item)),
             None => (String::new(), None),
         };
-        self.ui.label(cx, ids!(measure)).set_text(cx, &text);
+        let (numbers, state) = text.strip_suffix(" (checking exact geometry)")
+            .map_or((text.as_str(), ""), |numbers| (numbers, "(checking exact geometry)"));
+        self.ui.label(cx, ids!(measure)).set_text(cx, numbers);
+        self.ui.label(cx, ids!(build_state)).set_text(cx, state);
         let note = self.ui.widget(cx, ids!(mass_note));
         note.set_text(cx, mass.as_deref().unwrap_or_default());
         note.set_visible(cx, mass.is_some());
