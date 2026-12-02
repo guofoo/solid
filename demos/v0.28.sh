@@ -126,7 +126,7 @@ with window(part) as w:
     x,y=w.centre()
     w.click(x,y);w.see('Picked: 1 face');w.frame('02-face-and-owner')
     time.sleep(.55)
-    w.pointer('click',x,y);w.pointer('click',x,y)
+    w.pointer('dblclick',x,y)
     w.see('Click a dimension to edit it')
     w.frame('03-boss-dimensions')
     w.click(*w.centre('button','Height 10 mm'))
@@ -179,7 +179,7 @@ with window(part) as w:
     w.tree(*base,*cut,'>Fillet 1','Part 2','>Box 1','>Shell 1')
     # A row double-click exposes the absorbed driving constraint without entering the sketch.
     rx,ry=w.centre('button','Extrude 1')
-    w.pointer('click',rx,ry);w.pointer('click',rx,ry)
+    w.pointer('dblclick',rx,ry)
     w.see('button "64"');w.click(*w.centre('button','64'));w.field(1,'64','62')
     w.see('button "62"');w.frame('09a-sketch-dimension')
     w.rc('key','c=Escape','wait=1')
