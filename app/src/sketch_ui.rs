@@ -78,9 +78,21 @@ impl App {
         self.status(cx, &message);
         self.document_changed(cx);
     }
+    pub(super) fn queue_sketch_hint(&mut self, cx: &Cx, summary: &str, suffix: &str) {
+        let Some(query) = self.s.sketch_face_query.take() else { return };
+        let Some(prefix) = summary.strip_suffix(features::BODY_HINT) else { return };
+        let message = format!("{prefix}{}{suffix}", features::FACE_HINT);
+        let (send, ready) = std::sync::mpsc::channel();
+        self.pending_sketch_hint = Some((self.s.doc.revision(), ready));
+        self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
+            if send.send(query.on_face().then_some(message)).is_ok() { SignalToUI::set_ui_signal(); }
+        });
+    }
+
     fn sketch_status(&mut self, cx: &mut Cx, message: &str, finished: Option<ItemId>) {
         self.status(cx, message);
         if let Some(id) = finished {
+            self.queue_sketch_hint(cx, message, "");
             if let Some(s) = self.s.doc.sketch_state(id) {
                 let state = dimensions::state_note(&self.s.doc, id);
                 let can_extrude = self.s.doc.profile_of(id).is_some_and(|p| !p.outlines.is_empty() && p.overlap_reason().is_none());

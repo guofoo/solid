@@ -281,36 +281,6 @@ impl Document {
         self.item(self.parent_of(id)?).filter(|p| p.kind.whole_body() == Some(false))
     }
 
-    /// Remember the input tree of a successful build without editing the document.
-    /// History shares these immutable recipes. They never participate in solid_of or export.
-    pub fn remember_pattern_build(&mut self, id: ItemId) {
-        let Some(root) = self.item(id).filter(|i| i.kind.whole_body().is_some()) else { return };
-        if !self.inputs_of(id)[0].kind.repeatable() { return; }
-        if self.pattern_previews.contains_key(&id) && self.changed_pattern_preview(id).is_none() { return; }
-        let by_id: std::collections::HashMap<_, _> = self.items.iter().map(|i| (i.id, i)).collect();
-        let mut items = Vec::new();
-        let mut pending = vec![root];
-        while let Some(i) = pending.pop() {
-            items.push(i.clone());
-            pending.extend(i.input_ids().map(|input| by_id[input]));
-        }
-        self.pattern_previews.insert(id, std::sync::Arc::new(Document::with_items(items, 1)));
-    }
-
-    pub(crate) fn changed_pattern_preview(&self, id: ItemId) -> Option<&Document> {
-        let previous = self.pattern_previews.get(&id)?;
-        let by_id: std::collections::HashMap<_, _> = self.items.iter().map(|i| (i.id, i)).collect();
-        previous.items.iter().any(|old| !by_id.get(&old.id).is_some_and(|i|
-            old.kind == i.kind && old.pick_names == i.pick_names && old.suppressed == i.suppressed &&
-            (i.id == id || (old.position == i.position && old.rotation == i.rotation))
-        )).then_some(previous)
-    }
-
-    /// A prior successful row in the current root's local frame, for a failed display only.
-    pub fn previous_pattern_solid(&self, id: ItemId) -> Option<Solid> {
-        self.changed_pattern_preview(id)?.solid_of(id)
-    }
-
     // Count every leaf instance in repeated subtrees (including originals).
     // Suppression passes the source through once. Enabling rechecks its factor.
     fn copy_budget(&self, change: Option<(ItemId, u32, bool)>, duplicate: &[ItemId]) -> Result<(), String> {

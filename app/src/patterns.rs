@@ -27,6 +27,17 @@ const CIRCULAR_COUNT: u32 = 6;
 const SWEEP: f64 = 360.;
 const MIRROR_PLANE: Plane3 = Plane3::Yz;
 
+// With the original retained, copies of one seed can only add material or only remove it.
+fn material_notice<'a>(doc: &'a Document, mut seed: &'a Item, before: f64, after: f64) -> Option<&'static str> {
+    if (before - after).abs() > 64. * f64::EPSILON * before { return None; }
+    while seed.kind.whole_body() == Some(false) { seed = doc.inputs_of(seed.id)[0]; }
+    match seed.kind {
+        Kind::Combine { mode: solid_model::CombineMode::Union, .. } => Some("The copies add no additional material"),
+        Kind::Hole { .. } | Kind::Combine { mode: solid_model::CombineMode::Cut, .. } => Some("The copies remove no additional material"),
+        _ => None,
+    }
+}
+
 enum Creation {
     Linear { spacing: f64 },
     Circular { on_axis: bool },
@@ -45,17 +56,6 @@ impl Creation {
                     else { (width / 6.).round().max(1.) };
                 Self::Linear { spacing }
             }
-            PatternTool::Circular if matches!(item.kind, Kind::Hole { .. }) => {
-                let Kind::Hole { at, .. } = item.kind else { unreachable!() };
-                let m = solid_engine::placement_matrix(item.position, item.rotation);
-                let magnitude = at.point.iter().chain(&item.position).map(|p| p.abs()).fold(1., f64::max);
-                let axis_length = at.normal.iter().map(|v| v * v).sum::<f64>().sqrt();
-                Self::Circular { on_axis: [0, 2].into_iter().all(|i| {
-                    let turn = |v: [f64; 3]| (0..3).map(|k| m[i][k] * v[k]).sum::<f64>();
-                    (turn(at.point) + item.position[i]).abs() <= 32. * f64::EPSILON * magnitude
-                        && turn(at.normal).abs() <= 32. * f64::EPSILON * axis_length
-                }) }
-            }
             PatternTool::Circular => Self::Circular {
                 on_axis: [0, 2].into_iter().all(|i| {
                     let middle = (min[i] + max[i]) * 0.5 + item.position[i];
@@ -63,7 +63,13 @@ impl Creation {
                     middle.abs() <= tolerance
                 }),
             },
-            PatternTool::Mirror => Self::Mirror { whole_body: !(min[0] < 0. && max[0] > 0.) },
+            PatternTool::Mirror => {
+                // Scene bounds are f32. Allow four relative rounding units of the
+                // longest part extent when deciding if it crosses the world plane.
+                let span = (0..3).map(|i| max[i] - min[i]).fold(0., f64::max);
+                let tolerance = 4. * f64::from(f32::EPSILON) * span;
+                Self::Mirror { whole_body: !(min[0] < -tolerance && max[0] > tolerance) }
+            }
         }
     }
 
@@ -207,6 +213,29 @@ impl State {
         Job { revision: self.modifier_request, bodies: vec![(body, solid)] }
     }
 
+    pub(super) fn repeat_baseline(&self, item: &Item) -> Option<ItemId> {
+        if item.kind.whole_body() != Some(false) { return None; }
+        let mut seed = self.doc.inputs_of(item.id)[0];
+        if matches!(item.kind, Kind::Mirror { keep: false, .. }) {
+            // Only the replacement feature is applied. Compare it with the untouched stock.
+            while seed.kind.whole_body() == Some(false) { seed = self.doc.inputs_of(seed.id)[0]; }
+            seed = *self.doc.inputs_of(seed.id).first()?;
+        }
+        Some(seed.id)
+    }
+
+    pub(super) fn selected_repeat_notice(&self) -> Option<&'static str> {
+        let [id] = self.selection[..] else { return None };
+        let item = self.doc.item(id)?;
+        if item.suppressed || item.kind.whole_body() != Some(false) { return None; }
+        let mesh = &self.bodies.get(&id).filter(|b| b.current)?.mesh;
+        let seed = self.doc.inputs_of(id)[0];
+        let baseline = self.repeat_baseline(item)?;
+        let measured = self.nested_measures.get(&baseline)?;
+        if measured.exact != mesh.exact { return None; }
+        material_notice(&self.doc, seed, measured.volume, mesh.volume)
+    }
+
     fn advance_pattern(&mut self, reply: Built) -> Option<Progress> {
         if reply.revision != self.modifier_request {
             return None;
@@ -233,20 +262,15 @@ impl State {
                 if fallback.is_none() {
                     if let Err(error) = result { return Some(Progress::Status(error.message)); }
                 }
-                let mut seed = item;
-                while seed.kind.whole_body() == Some(false) { seed = self.doc.inputs_of(seed.id)[0]; }
-                let base = seed.kind.repeatable().then(|| self.doc.inputs_of(seed.id)[0].name.clone());
+                let repeatable = item.kind.repeatable();
+                let single_hole = matches!(item.kind, Kind::Hole { .. });
                 let source = item.name.clone();
+                let drilled = result.as_ref().ok().and_then(|mesh| mesh.hole_row);
                 let coincidence = match (&creation, &item.kind) {
-                    (Creation::Circular { on_axis: true }, Kind::Hole { .. }) =>
+                    (Creation::Circular { .. }, Kind::Hole { .. }) if drilled.is_some_and(|row| row.all_coincide) =>
                         Some(format!("All copies coincide with {source} on the pattern axis")),
-                    (Creation::Circular { .. }, Kind::Combine { mode: solid_model::CombineMode::Cut, .. }) =>
-                        fallback.as_ref().zip(result.as_ref().ok()).and_then(|(seed, row)| {
-                            // A repeated Cut retains the seed cut and can only remove more material.
-                            ((seed.volume - row.volume).abs() <= 64. * f64::EPSILON * seed.volume)
-                                .then(|| "The copies remove no additional material".to_owned())
-                        }),
-                    _ => None,
+                    _ => fallback.as_ref().zip(result.as_ref().ok()).and_then(|(seed, row)|
+                        material_notice(&self.doc, item, seed.volume, row.volume)).map(str::to_owned),
                 };
                 let Some(id) = creation.insert(&mut self.doc, body) else {
                     return Some(Progress::Status("The feature could not be created".into()));
@@ -254,23 +278,30 @@ impl State {
                 self.selection = vec![id];
                 self.picks.clear();
                 if let Some(error) = self.accept_body(id, result) {
-                    if let Some(mesh) = fallback { self.accept_pattern_preview(id, mesh); }
+                    if let Some(mesh) = fallback { self.accept_failed_preview(id, mesh); }
                     return Some(Progress::Status(format!("{}. Tick Whole body to copy the part", error.trim_end_matches('.'))));
                 }
                 let feature = self.doc.item(id)?;
                 let mut message = creation.status(&feature.name, &source);
-                if let Some(base) = base {
+                if repeatable {
                     if feature.kind.whole_body() == Some(true) {
-                        message.push_str(&format!(". Copied the whole body. Untick Whole body to repeat {source} on {base}"));
+                        message.push_str(&format!(". Copied the whole body. Untick Whole body to repeat {source}"));
                     } else if let Some(notice) = coincidence {
-                        message = format!("{}: {notice}. Move the pattern centre to separate the copies", feature.name);
-                    } else {
-                        let repeats = match creation {
-                            Creation::Linear { .. } => format!("{} times", LINEAR_COUNT - 1),
-                            Creation::Circular { .. } => format!("{} times", CIRCULAR_COUNT - 1),
-                            Creation::Mirror { .. } => "once".into(),
+                        let hint = match creation {
+                            Creation::Circular { .. } => "Move the pattern centre to separate the copies",
+                            Creation::Linear { .. } => "Change the axis or spacing to move the copies",
+                            Creation::Mirror { .. } => "Change the mirror plane or offset to move the copy",
                         };
-                        message = format!("{}: {source} repeated {repeats} on {base}. Tick Whole body to copy the part", feature.name);
+                        message = format!("{}: {notice}. {hint}", feature.name);
+                    } else {
+                        let repeats = match &feature.kind {
+                            Kind::Pattern { pattern, .. } => {
+                                let count = drilled.filter(|_| single_hole).map_or(pattern.count() as usize, |row| row.entries);
+                                format!("{} times", count - 1)
+                            }
+                            _ => "once".into(),
+                        };
+                        message = format!("{}: {source} repeated {repeats}. Tick Whole body to copy the part", feature.name);
                     }
                 }
                 Progress::Status(message)

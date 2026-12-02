@@ -43,7 +43,7 @@ impl Profile {
             crate::mesh_engine::check_cancelled(stop)?;
             o.contour(false, stop).map(|(shape, _)| shape)
         }).collect::<Result<Vec<_>, BuildError>>()?;
-        if shapes.is_empty() { return Err(BuildError::new("the sketch is empty")); }
+        if shapes.is_empty() { return Err(BuildError::new("The sketch is empty")); }
         Ok((cad::Sketch::new(shapes), at, rotate))
     }
 

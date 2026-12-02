@@ -276,7 +276,11 @@ script_mod! {
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
                                 centre_slot := View{visible: false width: Fill height: 28
-                                    centre_hole := Button{visible: false text: "Centre"}
+                                    centre_hole := ButtonOutline{
+                                        visible: false text: "Centre"
+                                        draw_bg +: {border_color: #x687b93 border_color_hover: #x425e80 border_color_down: #x334c68}
+                                        draw_text +: {color: #x29415d color_hover: #x20344c color_down: #x17293c}
+                                    }
                                 }
                                 whole_body := CheckBox{visible: false text: "Whole body"}
                                 keep_original := CheckBox{visible: false text: "Keep Original"}
@@ -465,6 +469,8 @@ struct State {
     root_builds: combine::BuildList,
     nested_builds: combine::BuildList,
     nested_worker: Option<DisplayWorker>,
+    failed_worker: Option<Worker>,
+    failed_request: (u64, Vec<ItemId>),
     modifier_worker: Option<Worker>,
     modifier_request: u64,
     pending_modifier: Option<finish::PendingModifier>,
@@ -479,6 +485,8 @@ struct State {
     pending_sections: Option<sections::Pending>,
     hole_inputs: HashMap<ItemId, Arc<Mesh>>,
     shown_hole_face: Option<finish::HoleFace>,
+    sketch_face_query: Option<finish::SketchFaceQuery>,
+    last_face_sketch: Option<(ItemId, u64)>,
     nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
     sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     failures: HashMap<ItemId, String>,
@@ -604,12 +612,12 @@ impl State {
         format!("Recoloured {} to #{r:02X}{g:02X}{b:02X}", item.name)
     }
 
-    fn building_feature(&self) -> Option<String> {
-        if let Some(p) = &self.pending_modifier { return Some(format!("Building {:?}", p.tool())); }
-        if let Some(p) = &self.pending_pattern { return Some(format!("Building {}", p.tool().label())); }
-        if let Some(p) = &self.pending_sections { return Some(format!("Building {:?}", p.command)); }
-        if self.pending_cut.is_some() { return Some("Building Extrude Cut".into()); }
-        self.pending_revolve.map(|_| "Building Revolve".into())
+    fn pending_feature_name(&self) -> Option<String> {
+        if let Some(p) = &self.pending_modifier { return Some(format!("{:?}", p.tool())); }
+        if let Some(p) = &self.pending_pattern { return Some(p.tool().label().into()); }
+        if let Some(p) = &self.pending_sections { return Some(format!("{:?}", p.command)); }
+        if self.pending_cut.is_some() { return Some("Extrude Cut".into()); }
+        self.pending_revolve.map(|_| "Revolve".into())
     }
 
     fn selection_status(&self) -> String {
@@ -703,6 +711,8 @@ impl Default for State {
             root_builds: Default::default(),
             nested_builds: Default::default(),
             nested_worker: None,
+            failed_worker: None,
+            failed_request: Default::default(),
             modifier_worker: None,
             modifier_request: 0,
             pending_modifier: None,
@@ -717,6 +727,8 @@ impl Default for State {
             pending_sections: None,
             hole_inputs: HashMap::new(),
             shown_hole_face: None,
+            sketch_face_query: None,
+            last_face_sketch: None,
             nested_measures: HashMap::new(),
             sketch_readout: Default::default(),
             failures: HashMap::new(),
@@ -752,6 +764,8 @@ pub struct App {
     builds_waiting_for_release: bool,
     #[rust]
     pending_hole_fields: Option<replacement::PendingHoleFields>,
+    #[rust]
+    pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
     #[rust]
@@ -987,6 +1001,7 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
 impl App {
     fn status(&mut self, cx: &mut Cx, text: &str) {
         self.hole_creation_notice = None;
+        self.pending_sketch_hint = None;
         let text = self.s.file.as_ref().map_or(text, |file| file.operation.message());
         self.ui.label(cx, ids!(status)).set_text(cx, text);
         self.ui.widget(cx, ids!(sketch_status)).set_visible(cx, false);
@@ -1225,6 +1240,15 @@ impl App {
                 scene_changed = true;
             }
         }
+        if scene_changed { self.s.request_failed_previews(); }
+        if let Some(built) = self.s.failed_worker.as_ref().and_then(Worker::poll) {
+            if built.revision == self.s.root_builds.revision {
+                for (root, result) in built.bodies {
+                    if let Ok(mesh) = result { self.s.accept_failed_preview(root, mesh); }
+                }
+                scene_changed = true;
+            }
+        }
         if scene_changed { self.show_scene(cx); changed = true; }
         while let Some((built, final_answer)) = self.s.nested_worker.as_ref().and_then(DisplayWorker::poll) {
             if built.revision == self.s.nested_builds.revision {
@@ -1235,6 +1259,12 @@ impl App {
                 // Geometry for this recipe can arrive again while a coordinate is being typed.
                 if self.s.shown_hole_face.is_none() { self.queue_missing_hole_fields(cx); }
                 changed = true;
+            }
+        }
+        if let Some((revision, answer)) = self.pending_sketch_hint.as_ref().and_then(|(rev, rx)| Some((*rev, rx.try_recv().ok()?))) {
+            self.pending_sketch_hint = None;
+            if revision == self.s.doc.revision() {
+                if let Some(message) = answer { self.ui.label(cx, ids!(status)).set_text(cx, &message); }
             }
         }
         let hole_fields = self.take_hole_fields();
@@ -1281,7 +1311,7 @@ impl App {
 
     fn refresh_pick_labels(&self, cx: &mut Cx) {
         let s = &self.s;
-        let note = s.building_feature().or_else(|| s.picked_note()).unwrap_or_else(|| match s.selection.len() {
+        let note = s.pending_feature_name().map(|name| format!("Building {name}")).or_else(|| s.picked_note()).or_else(|| s.selected_repeat_notice().map(str::to_owned)).unwrap_or_else(|| match s.selection.len() {
             0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
             1 => String::new(),
             n => format!("{n} objects selected"),
@@ -1307,7 +1337,7 @@ impl App {
         self.ui.object_list(cx, ids!(object_list)).set_rows(cx, s.tree_rows());
 
         // The properties of a single selected item.
-        let single = if s.selection.len() == 1 && s.building_feature().is_none() {
+        let single = if s.selection.len() == 1 && s.pending_feature_name().is_none() {
             s.doc.item(s.selection[0]).cloned()
         } else {
             None
@@ -1524,8 +1554,9 @@ impl App {
             (None, false) => selection.clear(),
         }
         let selected = self.s.selection_status();
-        let message = finished.map_or_else(|| selected.clone(), |message| format!("{message}. {selected}"));
+        let message = finished.as_ref().map_or_else(|| selected.clone(), |message| format!("{message}. {selected}"));
         self.status(cx, &message);
+        if let Some(summary) = finished { self.queue_sketch_hint(cx, &summary, &format!(". {selected}")); }
         self.document_changed(cx);
     }
 
@@ -1536,13 +1567,13 @@ impl App {
             let p = start.position;
             self.s.doc.set_position(start.id, [p[0] + delta[0], p[1] + delta[1], p[2] + delta[2]]);
         }
-        self.status(cx, &format!("Move  {}, {}, {} mm", show_number(delta[0]), show_number(delta[1]), show_number(delta[2])));
+        self.status(cx, &format!("Move {}, {}, {} mm", show_number(delta[0]), show_number(delta[1]), show_number(delta[2])));
         self.document_changed(cx);
     }
 
     fn drag_rotate(&mut self, cx: &mut Cx, axis: usize, degrees: f64) {
         self.s.rotate_drag(axis, degrees);
-        self.status(cx, &format!("Rotate  {} degrees about {}", show_number(degrees), ["X", "Y", "Z"][axis]));
+        self.status(cx, &format!("Rotate {} degrees about {}", show_number(degrees), ["X", "Y", "Z"][axis]));
         self.document_changed(cx);
     }
 
@@ -2410,6 +2441,25 @@ impl AppMain for App {
             if !chord && !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code, key.modifiers.alt) {
                 return;
             }
+            if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() {
+                if let Some(name) = self.s.pending_feature_name() {
+                    let s = &mut self.s;
+                    for worker in [
+                        s.modifier_worker.as_ref().filter(|_| s.pending_modifier.is_some() || s.pending_pattern.is_some()),
+                        s.section_worker.as_ref().filter(|_| s.pending_sections.is_some()),
+                        s.cut_worker.as_ref().filter(|_| s.pending_cut.is_some()),
+                        s.revolve_worker.as_ref().filter(|_| s.pending_revolve.is_some()),
+                    ].into_iter().flatten() { worker.cancel(); }
+                    s.pending_modifier = None;
+                    s.pending_pattern = None;
+                    s.pending_sections = None;
+                    s.pending_cut = None;
+                    s.pending_revolve = None;
+                    self.command(cx, Command::Pick(None, false));
+                    self.status(cx, &format!("{name} cancelled"));
+                    return;
+                }
+            }
             if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.measuring() {
                 self.clear_measurement(cx);
                 return;
@@ -2485,6 +2535,15 @@ mod tests {
             app.handle_actions(&mut cx, &actions);
             assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("{name} view"));
         }
+    }
+
+    #[test]
+    fn move_and_rotate_feedback_use_a_single_space_before_the_value() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.drag_move(&mut cx, [20., 0., 0.]);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Move 20, 0, 0 mm");
+        app.drag_rotate(&mut cx, 1, 15.);
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Rotate 15 degrees about Y");
     }
 
     #[test]

@@ -9,6 +9,7 @@ pub(super) struct Origins {
     pub current_item: Option<u64>,
     nodes: HashMap<usize, NodeTag>,
     pub holes: HashSet<u64>,
+    pub hole_row: Option<crate::BuiltHoleRow>,
     pub drafts: HashSet<u64>,
     pub lofts: HashSet<u64>,
     pub whole_profiles: HashSet<usize>,

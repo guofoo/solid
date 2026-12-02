@@ -173,14 +173,14 @@ impl Outline {
             }
             Self::Circle { center, radius } => {
                 if *radius <= 0. {
-                    return Err(BuildError::new("circle radius must be positive"));
+                    return Err(BuildError::new("Circle radius must be positive"));
                 }
                 Ok(cad::Shape::Circle { center: *center, r: *radius })
             }
             Self::Path { start, segments } => {
                 let curved = segments.iter().any(|s| matches!(s, Segment::Arc { .. }));
                 if !curved && !Self::has_three_corners(*start, segments) {
-                    return Err(BuildError::new("a path needs at least three different corners"));
+                    return Err(BuildError::new("A path needs at least three different corners"));
                 }
                 let segs = segments
                     .iter()
@@ -205,7 +205,7 @@ impl Outline {
         })?;
         let area = cad::region::area(&points);
         if !area.is_finite() || area <= 1e-12 {
-            return Err(BuildError::new("the outline encloses no usable area"));
+            return Err(BuildError::new("The outline encloses no usable area"));
         }
         if !allow_retrace && self.retraces(stop)? {
             return Err(BuildError::new("Two sides of the outline overlap."));
@@ -500,7 +500,7 @@ impl Profile {
 
     pub(crate) fn sketch_cancellable(&self, stop: &dyn Fn() -> bool) -> Result<cad::Sketch, BuildError> {
         if self.outlines.is_empty() {
-            return Err(BuildError::new("the sketch is empty"));
+            return Err(BuildError::new("The sketch is empty"));
         }
         // The region classifier silently drops zero-area loops beside a valid loop.
         // Validate each contour before handing the whole sketch to the graph.

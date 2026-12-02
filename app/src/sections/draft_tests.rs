@@ -92,6 +92,10 @@ fn a_draft_that_collapses_keeps_the_last_good_mesh_marks_failure_and_rebuilds_on
     assert!(Arc::ptr_eq(&s.bodies[&id].mesh, &good));
     assert_eq!(s.tree_rows()[0].name, "Extrude 1 (failed)");
     assert_eq!(s.measure(s.doc.item(id).unwrap()), reason);
+    let reopened = solid_model::Document::from_json(&s.doc.to_json()).unwrap();
+    let straight = crate::combine::surviving_body(&reopened, id, &mut MeshEngine::new(), &|| false).unwrap();
+    assert_eq!(straight.volume, good.volume);
+    assert_eq!(straight.centre, good.centre);
     assert!(s.doc.undo());
     let job = s.next_job().unwrap();
     s.accept_body(id, MeshEngine::new().build(&job.bodies[0].1));

@@ -549,12 +549,15 @@ pub(super) fn lower(
             let length = depth.unwrap_or_else(|| (bounds.max - bounds.min).length() + 2.);
             let radius = diameter / 2.;
             let mut drills = Vec::new();
+            let mut locations = crate::finish::DrillLocations::default();
             for (index, &at) in entries.iter().enumerate() {
                 check_cancelled(stop)?;
                 let (start, n, clearance) = crate::finish::drill_entry(&mesh, at, shift, index, radius)?;
+                locations.record(start, n);
                 let center = std::array::from_fn(|i| start[i] + n[i] * (clearance - length) / 2.);
                 drills.push((center, n, length + clearance));
             }
+            origins.hole_row = Some(locations.row(entries.len()));
             if let Some(tool) = parallel_drills(graph, &drills, radius)? {
                 return node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[source, tool]);
             }
