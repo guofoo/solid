@@ -414,10 +414,12 @@ mod replacements {
                 s.pick_part(Some(PickedPart { body: id, part, point, normal }), true);
             }
             s.accept_body(id, Ok(exact.clone()));
-            assert_eq!(s.picks.len(), 1);
-            assert!(s.picked_note().unwrap().starts_with("Picked: 1 "));
+            // The faces merge. The two tangent edges remain distinct members.
+            let count = if faces { 1 } else { 2 };
+            assert_eq!(s.picks.len(), count);
+            assert!(s.picked_note().unwrap().starts_with(&format!("Picked: {count} ")));
             s.pick_part(Some(s.picks[0]), true);
-            assert!(s.picks.is_empty());
+            assert_eq!(s.picks.len(), count - 1);
         }
     }
 

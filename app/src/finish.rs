@@ -336,9 +336,13 @@ impl State {
         if matches!(tool, Finish::Fillet | Finish::Chamfer) {
             let matrix = self.doc.item(picked).filter(|_| repair && picked != body)
                 .map(|item| placement_matrix(item.position, item.rotation));
-            tag.set_edge_hits(self.picks.iter().map(|p| match matrix {
-                Some(m) => solid_viewport::math::apply(&m, p.point),
-                None => p.point,
+            tag.set_edge_hits(self.picks.iter().map(|p| {
+                let mesh = &self.bodies[&picked].mesh;
+                let Part::Edge(id) = p.part else { unreachable!("validated edge selection") };
+                // A selection from the tree or keyboard may have no cursor on
+                // the edge. Its selected display member still has a verified point.
+                let hit = mesh.edge_pick_point(id as usize,p.point).unwrap_or(p.point);
+                matrix.map_or(hit, |m| solid_viewport::math::apply(&m,hit))
             }));
         }
         if matches!(tool, Finish::Hole) {

@@ -209,6 +209,12 @@ impl Mesh {
             .min_by(|a, b| distance_squared(*a, point).total_cmp(&distance_squared(*b, point)))
     }
 
+    pub fn edge_pick_point(&self, edge:usize, cursor:crate::P3) -> Option<crate::P3> {
+        self.point_on_edge(edge,cursor)
+            .filter(|p| self.within_rebind_tolerance(distance_squared(*p,cursor)))
+            .or_else(|| self.edge_info.get(edge).map(|e| e.middle))
+    }
+
     pub fn point_on_edge(&self, edge: usize, point: crate::P3) -> Option<crate::P3> {
         self.edges
             .iter()

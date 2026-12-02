@@ -571,7 +571,7 @@ fn typing_on_a_thin_distant_face_rejects_its_extension_before_editing() {
     let before = s.doc.revision();
     assert_eq!(face.place(&mut s.doc, hole, Some((1, "100"))), "The hole centre must lie on its picked face");
     assert_eq!(s.doc.revision(), before);
-    face.place(&mut s.doc, hole, Some((0, "0.08")));
+    face.place(&mut s.doc, hole, Some((0, "10000000.08")));
     assert!(s.doc.revision() > before);
 }
 
@@ -779,13 +779,13 @@ fn a_named_holes_xy_fields_and_centre_edit_its_current_rotated_face() {
     let face = s.hole_face(hole).unwrap();
     let Kind::Hole { at,.. } = s.doc.item(hole).unwrap().kind else { panic!("expected a hole") };
     let xy = face.coordinates(at);
-    assert!(xy[0].abs()<1e-8 && (xy[1]-12.).abs()<1e-8, "{xy:?}");
+    assert!((xy[0]-12.).abs()<1e-8 && xy[1].abs()<1e-8, "{xy:?}");
     let original = s.doc.items().to_vec();
     face.place(&mut s.doc,hole,Some((0,"3")));
     let drilled = engine.build(&s.doc.solid_of(hole).unwrap()).unwrap();
     let removed = std::f64::consts::PI*2.5_f64.powi(2)*20.;
-    assert!((drilled.centre[0]+3.*removed/drilled.volume).abs()<1e-7);
-    assert!((drilled.centre[2]-12.*removed/drilled.volume).abs()<1e-7);
+    assert!(drilled.centre[0].abs()<1e-7);
+    assert!((drilled.centre[2]-3.*removed/drilled.volume).abs()<1e-7);
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(),original);
     face.place(&mut s.doc,hole,None);
@@ -850,7 +850,7 @@ fn a_named_hole_edited_and_saved_in_mesh_mode_reopens_on_the_same_drill_axis() {
     let xy=s.hole_face(hole).unwrap().coordinates(at);
     assert!((xy[0]-10.).abs()<1e-7 && xy[1].abs()<1e-7,"{xy:?}");
     let drilled=MeshEngine::new().build(&s.doc.solid_of(hole).unwrap()).unwrap();
-    assert!(drilled.exact && drilled.centre[0] < -0.1 && drilled.centre[2].abs()<1e-7);
+    assert!(drilled.exact && drilled.centre[2] > 0.1 && drilled.centre[0].abs()<1e-7);
 }
 
 #[test]

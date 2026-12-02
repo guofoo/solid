@@ -1,4 +1,4 @@
-//! The drawing grid uses the placed face. The persisted offset uses its generating item's axes.
+//! A Hole is edited in its anchor frame. The face centre is a placement command in that grid.
 use crate::display::{dot, sub};
 use crate::{BuildError, FacePick, Mesh, PickName, SketchFrame, P2, P3};
 use std::sync::Arc;
@@ -23,6 +23,7 @@ pub struct HolePlacement {
     matrix: Matrix,
     face: u32,
     centre: P3,
+    origin: P3,
     u: P3,
     v: P3,
     entry: FacePick,
@@ -53,22 +54,26 @@ impl HolePlacement {
             point: apply(matrix, entry.point),
             normal,
         };
-        let (plane, position, rotation) = crate::sketch_placement_on_face(entry);
-        let (u, v, _) = SketchFrame {
-            plane,
-            position,
-            rotation,
-        }
-        .axes();
-        let centre = apply(
-            matrix,
-            mesh.grid_centre(face as usize, unturn(matrix, u), unturn(matrix, v))?,
-        );
+        let index = face as usize;
+        let frame = name.and_then(|n| mesh.item_frames.get(&n.faces.first()?.item));
+        let (origin, centre, u, v) = if let Some((_, origin)) = frame {
+            let (centre,u,v) = mesh.grid_for_name(index, name)?;
+            (apply(matrix,*origin),apply(matrix,centre),turn(matrix,u),turn(matrix,v))
+        } else {
+            // A point-only hole stores its point in the enclosing feature's frame.
+            let (plane, position, rotation) = crate::sketch_placement_on_face(entry);
+            let (u,v,_) = SketchFrame {plane,position,rotation}.axes();
+            let centre=apply(matrix,mesh.grid_centre(index,unturn(matrix,u),unturn(matrix,v))?);
+            ([0.;3],centre,u,v)
+        };
+        let height = dot(sub(entry.point,origin), normal);
+        let origin = std::array::from_fn(|i| origin[i]+height*normal[i]);
         Some(Self {
             mesh: mesh.clone(),
             matrix,
             face,
             centre,
+            origin,
             u,
             v,
             entry,
@@ -108,8 +113,13 @@ impl HolePlacement {
         let shift =
             dot(sub(self.centre, at.point), self.entry.normal) / dot(at.normal, self.entry.normal);
         let on_plane = std::array::from_fn(|i| at.point[i] + shift * at.normal[i]);
-        let d = sub(on_plane, self.centre);
+        let d = sub(on_plane, self.origin);
         [dot(d, self.u), dot(d, self.v)]
+    }
+
+    pub fn centre_coordinates(&self) -> P2 {
+        let d = sub(self.centre,self.origin);
+        [dot(d,self.u),dot(d,self.v)]
     }
 
     /// Choose a world-axis row on this connected face. Test every proposed entry
@@ -155,7 +165,7 @@ impl HolePlacement {
     }
 
     pub fn at_offset(&self, offset: P2) -> Result<(FacePick, Option<PickName>), BuildError> {
-        let point = crate::sections::along(self.centre, self.u, self.v, offset);
+        let point = crate::sections::along(self.origin, self.u, self.v, offset);
         let p = local(self.matrix, point);
         let pick = FacePick {
             point: p,
@@ -202,7 +212,7 @@ impl HolePlacement {
             names.truncate(1);
             return Ok((at, names));
         }
-        let d = sub(last.point, self.centre);
+        let d = sub(last.point, self.origin);
         let (at, name) = self.at_offset([dot(d, self.u), dot(d, self.v)])?;
         Ok((at, vec![name]))
     }
