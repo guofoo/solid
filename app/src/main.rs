@@ -5180,23 +5180,21 @@ fn final_shutdown_waits_for_an_unacknowledged_save() {
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     app.command(&mut cx, Command::Add(ShapeKind::Box));
     let path = std::env::temp_dir().join(format!("solid-final-save-{}.solid", std::process::id()));
-    // Hold the writer longer than any deadline: another copy of Solid holds the
-    // registry's gate, which the writer must take before it publishes.
-    let registry = disk::Registry::current();
-    std::fs::create_dir_all(&*registry).unwrap();
-    let gate = std::fs::File::create(registry.join("gate")).unwrap();
-    gate.lock().unwrap();
-    let holder = std::thread::spawn(move || {
+    // A slow writer: it is alive and has work for longer than any deadline (4 s).
+    let revision = app.s.doc.revision();
+    let save = app.s.doc.prepare_save(&path).unwrap();
+    app.start_file(&mut cx, path.clone(), FileOperation::Save, move |_| {
         std::thread::sleep(std::time::Duration::from_secs(4));
-        drop(gate);
+        let version = save.write_recorded(WriteMode::CreateNew, |stage, dest, _| {
+            std::fs::rename(stage, dest).map_err(|e| e.to_string())
+        })?;
+        Ok(FileResult::Saved(revision, None, version, None))
     });
-    app.save_to(&mut cx, path.clone());
     app.handle_event(&mut cx, &Event::Shutdown);
     assert!(app.s.file.is_none(), "shutdown left the file worker detached");
     assert!(path.exists(), "shutdown returned before the file was written");
     assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
     assert!(!app.s.doc.is_modified());
-    holder.join().unwrap();
     std::fs::remove_file(path).unwrap();
 }
 
