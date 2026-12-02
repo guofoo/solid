@@ -697,7 +697,7 @@ impl Document {
                 visible: true, suppressed: false, pick_names: vec![], plane_link: None,
             });
         }
-        doc.changed();
+        doc.structure_changed();
         Ok((doc, imported.omitted))
     }
 
