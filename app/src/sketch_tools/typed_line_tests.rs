@@ -18,8 +18,8 @@ fn typed_lines_commit_the_length_and_optional_heading_together() {
         let mut drawing = Drawing::default();
         drawing.click([1., 2.], 0.1);
         if let Some(p) = pointer { drawing.hover(p); }
-        let effect = drawing.typed(entry);
-        assert!(matches!(effect, Effect::Path { .. }), "{entry}: {effect:?}");
+        assert_eq!(drawing.typed(entry), Effect::Preview, "{entry}");
+        let effect = drawing.escape();
         let message = drawing.commit(&mut doc, sk, effect);
         let g = doc.sketch_geometry(sk).unwrap();
         let &(_, line) = g.curves.iter().find(|(key, _)| *key == 1).unwrap_or_else(|| panic!("{entry}: {message}"));
@@ -50,14 +50,16 @@ fn a_typed_end_sizes_only_the_last_segment_and_preserves_a_failed_draft() {
     for bad in ["", "0", "-1", "12mm 1in", "2 3 4", "overflow", "1/0"] {
         assert!(matches!(d.typed(bad), Effect::Say(_)), "{bad}");
     }
-    let effect = d.typed("20 1deg");
-    assert!(matches!(effect, Effect::Path { .. }), "{effect:?}");
+    assert_eq!(d.typed("20 1deg"), Effect::Preview);
+    let effect = d.escape();
     d.commit(&mut doc, sk, effect);
     let g = doc.sketch_geometry(sk).unwrap();
     assert!(g.constraints.iter().any(|(_, c)| *c == Constraint::Length(2, 20.)));
     assert!(g.constraints.iter().any(|(_, c)| *c == Constraint::Horizontal(1)));
     assert!(!g.constraints.iter().any(|(_, c)| *c == Constraint::Horizontal(2)));
-    assert!(g.constraints.iter().any(|(_, c)| *c == Constraint::Fix(1)));
+    let sketch = crate::features::sketch(&doc, sk).unwrap();
+    let origin = g.points.iter().find(|(p, at)| sketch.is_datum_point(*p) && *at == [0.; 2]).unwrap().0;
+    assert!(g.constraints.iter().any(|(_, c)| *c == Constraint::Coincident(1, origin)));
     let (_, b) = g.curves[1].1.ends().unwrap();
     let [x, y] = crate::dimensions::lookup(&g.points, b).unwrap();
     assert!((x-8.-20.*1_f64.to_radians().cos()).hypot(y-20.*1_f64.to_radians().sin())<1e-8);
@@ -72,7 +74,8 @@ fn a_line_from_a_shared_corner_keeps_its_dimensions_when_resized_after_reopen() 
     let start = doc.sketch_geometry(sk).unwrap().curves[0].1.ends().unwrap().1;
     let mut d = Drawing::default();
     d.place([0., 0.], 0.1, Placement { point: Some(start), free: false });
-    let effect = d.typed("12 45");
+    assert_eq!(d.typed("12 45"), Effect::Preview);
+    let effect = d.escape();
     d.commit(&mut doc, sk, effect);
     let mut doc = Document::from_json(&doc.to_json()).unwrap();
     let geometry = doc.sketch_geometry(sk).unwrap();
@@ -104,4 +107,49 @@ fn returning_to_the_first_corner_closes_the_path_and_armed_arcs_keep_their_gestu
     d.arc();
     assert!(matches!(d.typed("15"), Effect::Say(_)));
     assert!(d.arc_armed());
+}
+
+#[test]
+fn a_typed_chain_keeps_every_size_and_closes_with_a_typed_or_clicked_end() {
+    for typed_end in [false, true] {
+        let mut doc = Document::new();
+        let sk = doc.add_sketch(Plane::Xy);
+        let mut d = Drawing::default();
+        d.click([2., 3.], 0.1);
+        assert_eq!(d.typed("60 0"), Effect::Preview);
+        assert_eq!(d.typed("40 90"), Effect::Preview);
+        assert_eq!(d.typed("100 180"), Effect::Preview);
+        assert_eq!(d.backspace(), Effect::Preview);
+        let effect = if typed_end {
+            assert_eq!(d.typed("60 180"), Effect::Preview);
+            d.typed("40 -90")
+        } else {
+            assert_eq!(d.click([2., 43.], 0.1), Effect::Preview);
+            d.click([2., 3.], 0.1)
+        };
+        let message = d.commit(&mut doc, sk, effect);
+        assert_eq!(doc.profile_of(sk).unwrap().outlines.len(), 1, "{message}");
+        let geo = doc.sketch_geometry(sk).unwrap();
+        let lengths: Vec<_> = geo.constraints.iter().filter_map(|(_, c)| match c {
+            Constraint::Length(_, length) => Some(*length),
+            _ => None,
+        }).collect();
+        assert_eq!(lengths, if typed_end { vec![60., 40., 60., 40.] } else { vec![60., 40.] });
+    }
+}
+
+#[test]
+fn double_click_finishes_a_mixed_chain_at_its_last_corner() {
+    let mut doc = Document::new();
+    let sk = doc.add_sketch(Plane::Xy);
+    let mut drawing = Drawing::default();
+    drawing.click([2., 3.], 0.1);
+    assert_eq!(drawing.typed("60 0"), Effect::Preview);
+    assert!(drawing.double_click_line([22., 13.], 0.1).is_none());
+    assert_eq!(drawing.click([62., 43.], 0.1), Effect::Preview);
+    let effect = drawing.double_click_line([62., 43.], 0.1).unwrap();
+    drawing.commit(&mut doc, sk, effect);
+    assert_eq!(doc.sketch_paths(sk), [vec![1, 2]]);
+    assert!(!drawing.in_progress());
+    assert!(doc.sketch_geometry(sk).unwrap().constraints.iter().any(|(_, c)| *c == Constraint::Length(1, 60.)));
 }

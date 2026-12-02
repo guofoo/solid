@@ -4,6 +4,24 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## v0.30.7: the repairs for review E and the fourth by-hand session (2026-12-02)
 
+- In **Line**, type a length and optional angle, then press Return to place the next
+  segment. Keep typing or clicking along the same chain. Returning to the first
+  corner closes the outline and keeps each typed dimension. Escape or double-click
+  at the last corner to keep it as an open path.
+- The sketch origin, endpoints and centres take priority over curves when you pick.
+  A point snapped to the origin keeps a removable **Coincident** relation. This
+  also anchors a Centre Rectangle, a circle or either centre of a slot.
+- In **Sketch Row**, Return in **Count** moves to **Spacing**. Apply or press Return
+  in the last field to make the copies. Turn on **Second direction** to make a grid.
+  Pick a seed or a copy to edit a new row or ring. Older rows and rings keep their
+  geometry and relations. Sketches with editable patterns use file version 31.
+- A part's size, position and rotation fields are hidden while you edit a sketch.
+- **Extrude Cut** from a free reference plane finds the part by itself when there is
+  one part or the cut reaches only one. If it reaches several, the status names
+  them and asks you to Shift-select the part to cut.
+- Hold Alt to draw a slot freely. Its caps stay tangent and equal in radius, and
+  its straight sides stay parallel.
+
 - A Mirror or a pattern whose copy only touches the part keeps the part exact. Mirroring
   the bracket's slots about the face they pass through used to make the whole part
   approximate ("about 94204 mm3") and leave it out of STEP; it now stays exact at

@@ -288,7 +288,7 @@ pub enum ViewportAction {
     /// A sketch Pick in layout points, including any label plate under the release.
     SketchPick { at: [f64; 2], label: Option<u64>, additive: bool },
     /// A primary click with the same mapping as hover. Shift at press sets `additive`.
-    SketchClick { point: [f64; 2], snap: Snap, reach: f64, additive: bool },
+    SketchClick { point: [f64; 2], snap: Snap, reach: f64, additive: bool, double: bool },
     /// A label click, with unsnapped coordinates and pick reach when a sketch plane is under the pointer.
     LabelClick { id: u64, additive: bool, plane_hit: Option<([f64; 2], f64)> },
     /// Index in the snap-point list at press. Emitted when the drag crosses the click threshold.
@@ -1082,7 +1082,8 @@ impl State {
 
     fn pointer_tap_down(&mut self, at: Vec2d, primary: bool, shift: bool, pan: bool, second: bool) {
         let previous = self.last_click_body.take();
-        self.double_press = second && primary && previous.is_some() && previous == self.target_at(at, false).0;
+        self.double_press = second && primary && (self.sketch.is_some()
+            || previous.is_some() && previous == self.target_at(at, false).0);
         self.pointer_down(at, primary, shift, pan);
     }
 
@@ -1168,7 +1169,7 @@ impl State {
                 } else if primary && is_over {
                     if let Some(mode) = &mut self.sketch { mode.pointer = Some((abs, free)); }
                     if let Some(hit) = self.sketch_hit(abs, free) {
-                        emit(ViewportAction::SketchClick { point: hit.point, snap: hit.snap, reach: hit.reach, additive: shift });
+                        emit(ViewportAction::SketchClick { point: hit.point, snap: hit.snap, reach: hit.reach, additive: shift, double: self.double_press });
                     }
                 }
             }

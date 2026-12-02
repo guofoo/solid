@@ -1,7 +1,7 @@
 //! Sketch-local copies operate on the ordered picks in the active sketch.
 use super::*;
 use dimensions::Pick;
-use solid_model::SketchRowDirection;
+use solid_model::{SketchPatternLayout, SketchRowDirection};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CopyTool {
@@ -27,13 +27,13 @@ mod panel;
 #[derive(Clone, Copy)]
 enum CopyInput<'a> {
     Size(&'a str),
-    RowFields { count: &'a str, spacing: &'a str, direction: &'a str },
+    RowFields { count: &'a str, spacing: &'a str, direction: &'a str, second: usize, second_spacing: f64 },
 }
 
 impl<'a> CopyInput<'a> {
     fn row(self) -> Result<(usize, f64, &'a str), String> {
         match self {
-            Self::RowFields { count, spacing, direction } => {
+            Self::RowFields { count, spacing, direction, .. } => {
                 let count = read_value(count, Quantity::Count)
                     .map_err(|e| e.explain(count, || "Count must be a whole number from 2 to 200".into()))?;
                 let spacing = read_value(spacing, Quantity::Length)
@@ -74,6 +74,9 @@ impl State {
             let mut curves = Vec::new();
             let mut points = Vec::new();
             for &pick in &e.picked {
+                if tool == CopyTool::Row && matches!(pick, Pick::Point(_) | Pick::Datum(solid_model::SketchDatum::Origin)) {
+                    return Err("Sketch Row copies curves. Clear the point from the selection, then choose Apply Row.".into());
+                }
                 let pick = match (tool, pick) {
                     (CopyTool::Mirror, Pick::Datum(_)) | (CopyTool::Ring, Pick::Datum(solid_model::SketchDatum::Origin)) =>
                         pick.materialize(doc, e.id)?,
@@ -109,7 +112,13 @@ impl State {
                         "line" => return Err("Pick the direction line last, after the curves to copy".into()),
                         _ => return Err("Enter X, Y or Line for the row direction".into()),
                     };
-                    doc.sketch_row(e.id, &curves, count, spacing, direction)
+                    let (second, second_spacing) = match input {
+                        CopyInput::RowFields { second: count, second_spacing, .. } => (count, second_spacing),
+                        CopyInput::Size(_) => (1, 10.),
+                    };
+                    doc.create_sketch_pattern(e.id, &curves, SketchPatternLayout::Row {
+                        direction, count: [count, second], spacing: [spacing, second_spacing],
+                    })
                 }
                 (CopyTool::Ring, CopyInput::Size(size)) if points.len() == 1 => {
                     let count = read_value(size, Quantity::Count)

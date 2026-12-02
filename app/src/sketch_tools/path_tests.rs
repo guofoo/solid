@@ -21,7 +21,7 @@ fn return_or_a_second_click_on_the_last_corner_finishes_one_open_path_in_one_edi
         let done = if repeat { d.click([7., 4.], 0.1) } else { d.close() };
         assert_eq!(
             d.commit(&mut doc, id, done),
-            "Path added: 1 horizontal, 1 vertical, 1 fixed at the origin"
+            "Path added: 1 horizontal, 1 vertical, 1 coincident with the origin"
         );
         assert_eq!(doc.sketch_paths(id), [vec![1, 2]]);
         assert!(doc.profile_of(id).unwrap().outlines.is_empty());
@@ -82,7 +82,7 @@ fn backspace_retakes_the_arc_and_escape_discards_a_path_at_every_click_boundary(
     d.click([12., 8.], 0.1);
     d.backspace();
     let done = d.close();
-    assert_eq!(d.commit(&mut doc, id, done), "Path added: 1 fixed at the origin");
+    assert_eq!(d.commit(&mut doc, id, done), "Path added: 1 coincident with the origin");
     let g = doc.sketch_geometry(id).unwrap();
     let Segment::Arc { through, to } = g.path_segment(1, true).unwrap().1 else {
         panic!("expected an arc")
@@ -187,7 +187,7 @@ fn alt_return_finishes_an_open_path_and_preserves_each_clicks_placement() {
     }));
     let g = app.s.doc.sketch_geometry(id).unwrap();
     assert_eq!(g.points[2].1, free_end);
-    assert_eq!(g.constraints, [(1, Constraint::Horizontal(1)), (2, Constraint::Fix(1))]);
+    assert_eq!(g.constraints, [(1, Constraint::Horizontal(1)), (2, Constraint::Fix(4)), (3, Constraint::Coincident(1, 4))]);
     assert_eq!(app.s.doc.sketch_paths(id), [vec![1, 2]]);
 }
 

@@ -470,7 +470,7 @@ V_FUNNEL=7922.145
 V_BOSS=5247.895
 if [ "${SOLID_ENGINE:-}" = mesh ]; then V_BOSS=5240.312; fi
 V_ALL=$(awk -v a="$V_HANDLE30" -v b="$V_FUNNEL" -v c="$V_BOSS" 'BEGIN { printf "%.3f", a + b + c }')
-PATH_ROWS="Horizontal: Line 1, Vertical: Line 2, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Fix: Point 1"
+PATH_ROWS="Horizontal: Line 1, Vertical: Line 2, Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Coincident: Point 1, Origin"
 PATH_DIMS="Fix: Point 3, Length 1 = 20 mm"
 TREE_ALL="Part 1, >Sweep 1, >>Sketch 1, >>Sketch 2, Part 2, >Loft 1, >>Sketch 3, >>Sketch 4, Part 3, >Extrude 1, >>Sketch 5"
 DRAFT_FAILED="This draft closes or crosses an outline before the full height. Use a smaller angle or height."
@@ -522,7 +522,7 @@ plain_click 30 30
 expect_status "Segment 0 mm, 4 corners"
 frame path-drawn
 key ReturnKey
-expect_status "Path added: 1 horizontal, 1 vertical, 2 tangent, 1 fixed at the origin"
+expect_status "Path added: 1 horizontal, 1 vertical, 2 tangent, 1 coincident with the origin"
 expect_rows "$PATH_ROWS"
 expect_state "Under-constrained: 3 degrees of freedom. The outline is open at 2 points"
 expect_outlines "0 closed outlines, area 0 mm2"
@@ -704,7 +704,7 @@ press Save
 expect "the title" "parts.solid - Solid" title
 [ -s "$FILE" ] || fail "$FILE was not written"
 SAVED_VERSION=$(sed -n 's/^ *"version": \([0-9][0-9]*\),*$/\1/p' "$FILE" | head -n 1)
-[ "$SAVED_VERSION" = 10 ] || fail "$FILE is not a version 10 file (version \"$SAVED_VERSION\")"
+[ "$SAVED_VERSION" = 26 ] || fail "$FILE did not save the sketch origin relation in version 26 (version \"$SAVED_VERSION\")"
 grep -q '"sweep": {"profile": [0-9]*, "path": [0-9]*}' "$FILE" || fail "$FILE has no sweep"
 grep -q '"loft": {"sections": \[[0-9]*, [0-9]*\]}' "$FILE" || fail "$FILE has no loft of two sections"
 grep -q '"extrude": {"sketch": [0-9]*, "height": 20.0, "both": false, "draft": 5.0}' "$FILE" || fail "$FILE has no extrusion with a draft of 5"

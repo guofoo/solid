@@ -380,7 +380,7 @@ for p in "0 0" "300 0" "300 -100" "100 -100" "100 -200" "0 -200"; do
     expect_status "Segment 0 mm, $corners corner$([ "$corners" -eq 1 ] || printf s)"
 done
 view_click 0 0
-expect_status "Outline added: 3 horizontal, 3 vertical, 1 fixed at the origin"
+expect_status "Outline added: 3 horizontal, 3 vertical, 1 coincident with the origin"
 expect "the sketch" "1 closed outline, area 1600 mm2" outlines
 frame l-drawn
 press "Finish Sketch"

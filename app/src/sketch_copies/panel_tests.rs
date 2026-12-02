@@ -18,6 +18,14 @@ fn click(app: &mut App, cx: &mut Cx, path: &[LiveId]) {
     app.handle_actions(cx, &actions);
 }
 
+fn enter(app: &mut App, cx: &mut Cx, path: &[LiveId], text: &str) {
+    let field = app.ui.text_input(cx, path);
+    field.set_text(cx, text);
+    let actions = cx.capture_actions(|cx| cx.widget_action(field.widget_uid(),
+        TextInputAction::Returned(text.into(), Default::default())));
+    app.handle_actions(cx, &actions);
+}
+
 #[test]
 fn row_has_named_inputs_and_keeps_them_and_the_picks_after_a_refusal() {
     let (mut cx, mut app, _) = panel();
@@ -43,8 +51,50 @@ fn row_has_named_inputs_and_keeps_them_and_the_picks_after_a_refusal() {
 }
 
 #[test]
+fn row_return_advances_fields_and_selecting_the_seed_or_a_copy_shows_the_saved_values() {
+    let (mut cx, mut app, id) = panel();
+    let rev = app.s.doc.revision();
+    click(&mut app, &mut cx, ids!(sketch_row));
+    enter(&mut app, &mut cx, ids!(copy_count), "5");
+    assert_eq!(app.s.doc.revision(), rev, "Count applied the row");
+    enter(&mut app, &mut cx, ids!(copy_spacing), "12");
+    assert_eq!(app.s.doc.revision(), rev, "Spacing applied the row early");
+    enter(&mut app, &mut cx, ids!(copy_direction), "X");
+    assert_eq!(app.s.doc.profile_of(id).unwrap().outlines.len(), 5);
+
+    for (curve, count, spacing, next) in [(1, "5", "12", "6"), (2, "6", "8", "4")] {
+        app.s.select_sketch(Some(Pick::Curve(curve)), false);
+        app.document_changed(&mut cx);
+        assert_eq!(app.ui.label(&cx, ids!(copy_heading)).text(), "Edit Sketch Row");
+        assert_eq!(app.ui.text_input(&cx, ids!(copy_count)).text(), count);
+        assert_eq!(app.ui.text_input(&cx, ids!(copy_spacing)).text(), spacing);
+        let rev = app.s.doc.revision();
+        enter(&mut app, &mut cx, ids!(copy_count), next);
+        assert_eq!(app.s.doc.revision(), rev);
+        enter(&mut app, &mut cx, ids!(copy_spacing), "8");
+        assert_eq!(app.s.doc.profile_of(id).unwrap().outlines.len(), next.parse::<usize>().unwrap());
+    }
+}
+
+#[test]
+fn applying_a_row_with_a_point_explains_how_to_fix_the_selection() {
+    let (mut cx, mut app, id) = panel();
+    let rev = app.s.doc.revision();
+    for point in [Pick::Point(1), Pick::Datum(SketchDatum::Origin)] {
+        app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(1), point];
+        click(&mut app, &mut cx, ids!(sketch_row));
+        click(&mut app, &mut cx, ids!(copy_apply));
+        assert_eq!(app.s.doc.revision(), rev);
+        assert!(app.ui.label(&cx, ids!(status)).text().contains("Clear the point"), "{point:?}");
+    }
+    app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(1)];
+    click(&mut app, &mut cx, ids!(copy_apply));
+    assert_eq!(app.s.doc.profile_of(id).unwrap().outlines.len(), 2);
+}
+
+#[test]
 fn ring_can_start_before_picking_and_uses_count_and_a_centre_without_row_fields() {
-    let (mut cx, mut app, _) = panel();
+    let (mut cx, mut app, id) = panel();
     app.s.editor.as_mut().unwrap().picked.clear();
     let rev = app.s.doc.revision();
     click(&mut app, &mut cx, ids!(sketch_ring));
@@ -63,6 +113,12 @@ fn ring_can_start_before_picking_and_uses_count_and_a_centre_without_row_fields(
     assert_eq!(app.s.doc.undo_description().as_deref(), Some("Sketch Ring"));
     assert_eq!(app.s.editor.as_ref().unwrap().picked.len(), 2);
     assert!(!app.ui.view(&cx, ids!(sketch_pattern_fields)).visible());
+    app.s.select_sketch(Some(Pick::Curve(1)), false);
+    app.document_changed(&mut cx);
+    assert_eq!(app.ui.label(&cx, ids!(copy_heading)).text(), "Edit Sketch Ring");
+    assert_eq!(app.ui.text_input(&cx, ids!(copy_count)).text(), "3");
+    enter(&mut app, &mut cx, ids!(copy_count), "6");
+    assert_eq!(app.s.doc.profile_of(id).unwrap().outlines.len(), 6);
     click(&mut app, &mut cx, ids!(sketch_row));
     click(&mut app, &mut cx, ids!(copy_cancel));
     assert!(app.s.editor.as_ref().unwrap().pending_copy.is_none());

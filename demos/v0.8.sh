@@ -456,8 +456,8 @@ V_ALL=$(awk -v a="$V_PLATE70" -v b="$V_RING" 'BEGIN { printf "%.3f", a + b }')
 SIDES="Horizontal: Line 1, Vertical: Line 2, Horizontal: Line 3, Vertical: Line 4"
 FILLETS="Tangent: Line 1, Arc 1, Tangent: Arc 1, Line 2, Radius 1 = 8 mm, Corner: Point 2 on Line 1, Corner: Point 2 on Line 2, Tangent: Line 2, Arc 2, Tangent: Arc 2, Line 3, Radius 2 = 8 mm, Corner: Point 3 on Line 2, Corner: Point 3 on Line 3"
 SLOT="Horizontal: Line 5, Horizontal: Line 6, Tangent: Line 5, Arc 3, Tangent: Arc 3, Line 6, Tangent: Line 6, Arc 4, Tangent: Arc 4, Line 5, Parallel: Line 5, Line 6"
-DIMENSIONS="Length 1 = 40 mm, Distance Point 1 to Line 2 = 60 mm, Radius 3 = 3 mm, Distance 1 = 20 mm, Distance Point 16 to Line 4 = 20 mm, Distance Point 16 to Line 1 = 20 mm"
-ROWS_FULL="$SIDES, Fix: Point 1, $FILLETS, $SLOT, $DIMENSIONS"
+DIMENSIONS="Length 1 = 40 mm, Distance Point 1 to Line 2 = 60 mm, Radius 3 = 3 mm, Distance 1 = 20 mm, Distance Point 17 to Line 4 = 20 mm, Distance Point 17 to Line 1 = 20 mm"
+ROWS_FULL="$SIDES, Coincident: Point 1, Origin, $FILLETS, $SLOT, $DIMENSIONS"
 ROWS_70=$(printf '%s' "$ROWS_FULL" | sed 's/Distance Point 1 to Line 2 = 60 mm/Distance Point 1 to Line 2 = 70 mm/')
 
 # --- The demo --------------------------------------------------------------------------------------
@@ -479,10 +479,10 @@ for p in "0 0" "60 0" "60 40" "0 40"; do
     expect_status "Segment 0 mm, $corners corner$([ "$corners" -eq 1 ] || printf s)"
 done
 plate_click 0 0
-expect_status "Outline added: 2 horizontal, 2 vertical, 1 fixed at the origin"
+expect_status "Outline added: 2 horizontal, 2 vertical, 1 coincident with the origin"
 expect_outlines "1 closed outline, area 2400 mm2"
 expect_state "Under-constrained: 2 degrees of freedom"
-expect_rows "$SIDES, Fix: Point 1"
+expect_rows "$SIDES, Coincident: Point 1, Origin"
 park
 frame plate-drawn
 step "1 Sketch Top, Line (0,0) (60,0) (60,40) (0,40), back to (0,0): $SIDES by themselves; 4 degrees of freedom"
@@ -548,7 +548,7 @@ press Dimension
 expect_status "Dimension added. Sketch 1 has 3 degrees of freedom left"
 expect_picked "Radius 3 = 3 mm"
 fit_click 20 20
-expect_picked "Point 16 at (20, 20)"
+expect_picked "Point 17 at (20, 20)"
 shift_fit_click 40 20
 expect_status "2 sketch items selected"
 press Dimension
@@ -558,12 +558,12 @@ fit_click 20 20
 shift_fit_click 0 10
 press Dimension
 expect_status "Dimension added. Sketch 1 has 1 degree of freedom left"
-expect_picked "Distance Point 16 to Line 4 = 20 mm"
+expect_picked "Distance Point 17 to Line 4 = 20 mm"
 fit_click 20 20
 shift_fit_click 10 0
 press Dimension
 expect_status "Dimension added. Sketch 1 is fully constrained"
-expect_picked "Distance Point 16 to Line 1 = 20 mm"
+expect_picked "Distance Point 17 to Line 1 = 20 mm"
 expect_state "Fully constrained"
 expect_rows "$ROWS_FULL"
 expect_outlines "2 closed outlines, area 2224.257 mm2"
