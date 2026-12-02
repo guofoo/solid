@@ -423,6 +423,7 @@ struct State {
     free_placement: bool,
     label_picking: bool,
     double_press: bool,
+    last_click_body: Option<u64>,
     shown: Vec<Shown>,
     selection: Vec<u64>,
     marked: Vec<u64>,
@@ -1047,6 +1048,12 @@ impl State {
         Drag::Orbit
     }
 
+    fn pointer_tap_down(&mut self, at: Vec2d, primary: bool, shift: bool, pan: bool, second: bool) {
+        let previous = self.last_click_body.take();
+        self.double_press = second && primary && previous.is_some() && previous == self.target_at(at, false).0;
+        self.pointer_down(at, primary, shift, pan);
+    }
+
     fn pointer_down(&mut self, abs: Vec2d, primary: bool, shift: bool, pan: bool) {
         self.last_abs = abs;
         self.pressed_part = None;
@@ -1084,7 +1091,7 @@ impl State {
                 self.last_abs = start;
                 self.drag = if shift || pan { Drag::Pan } else { Drag::Orbit };
             }
-            Drag::Pressed { body, handle, shift, pan, .. } => {
+            Drag::Pressed { body, handle, shift, pan, primary } => {
                 // Shift-drag on empty space pans; on a body or handle Shift only means "add".
                 self.last_abs = start;
                 self.drag = self.drag_from_press(start, body, handle, pan || (shift && body.is_none() && handle.is_none()));
@@ -1133,7 +1140,7 @@ impl State {
                     }
                 }
             }
-            Drag::Pressed { body, handle, shift, pan, .. } => {
+            Drag::Pressed { body, handle, shift, pan, primary } => {
                 // A click. On a handle it does nothing; elsewhere it picks.
                 if pan && is_over && matches!(drag, Drag::Pressed { primary: false, .. }) {
                     emit(ViewportAction::Context { at: abs, body, hit: self.pressed_part.take() });
@@ -1144,6 +1151,7 @@ impl State {
                             return;
                         }
                     }
+                    if primary && !shift { self.last_click_body = body; }
                     emit(ViewportAction::Pick { id: body, additive: shift });
                     if let Some(h) = self.pressed_part.take().filter(|_| self.parts_active()) {
                         emit(ViewportAction::PickPart {
@@ -1649,6 +1657,10 @@ impl Widget for SolidViewport {
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event, _scope: &mut Scope) {
         if matches!(event, Event::Signal) && self.state.receive_section(cx) { self.area.redraw(cx); }
+        if matches!(event, Event::KeyDown(_) | Event::A11yAction(_) | Event::Scroll(_))
+            || matches!(event, Event::MouseDown(m) if !self.area.rect(cx).contains(m.abs)) {
+            self.state.last_click_body = None;
+        }
         let uid = self.uid;
         match event.hits(cx, self.area) {
             Hit::FingerHoverIn(fe) | Hit::FingerHoverOver(fe) => {
@@ -1683,8 +1695,7 @@ impl Widget for SolidViewport {
                 let primary = button.is_none_or(|b| b.is_primary());
                 // The middle button orbits like the primary one; any other button pans.
                 let pan = !primary && !button.is_some_and(|b| b.is_middle());
-                self.state.double_press = primary && fe.tap_count == 2;
-                self.state.pointer_down(fe.abs, primary, fe.modifiers.shift, pan);
+                self.state.pointer_tap_down(fe.abs, primary, fe.modifiers.shift, pan, fe.tap_count == 2);
                 if matches!(self.state.drag, Drag::Pressed { handle: Some(Handle::Section), .. }) {
                     cx.widget_action(uid, ViewportAction::SectionDragBegin);
                 }

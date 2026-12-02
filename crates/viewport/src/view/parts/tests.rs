@@ -548,3 +548,18 @@ fn a_second_tap_for_measure_or_a_requested_face_remains_a_pick() {
         assert!(!events.iter().any(|e| matches!(e, ViewportAction::Inspect(_))));
     }
 }
+
+#[test]
+fn a_second_tap_after_a_command_or_on_different_stock_is_an_ordinary_pick() {
+    let mut s = scene();
+    let at = window(&s, [2., 3., 10.]);
+    let id = s.target_at(at, false).0.unwrap();
+    for previous in [None, Some(id + 1), Some(id)] {
+        s.last_click_body = previous;
+        s.pointer_tap_down(at, true, false, false, true);
+        let mut events = Vec::new();
+        s.pointer_up(at, at, false, true, &mut |e| events.push(e));
+        let inspected = events.iter().any(|e| matches!(e, ViewportAction::Inspect(_)));
+        assert_eq!(inspected, previous == Some(id));
+    }
+}
