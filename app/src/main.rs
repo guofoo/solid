@@ -100,6 +100,14 @@ script_mod! {
         align: Align{y: 0.5}
     }
     let Swatch = Button{width: 22 height: 22 text: ""}
+    // The arrow beside a field whose value is one of a few words (N-077).
+    let ChoiceButton = ButtonOutline{
+        visible: false width: 25 height: 22 padding: 0 text: "▾"
+        draw_text +: {
+            color: #x334763 color_hover: #x334763 color_down: #x334763 color_focus: #x334763
+            text_style +: {font_size: 12}
+        }
+    }
     let ToolbarButton = Button{
         height: 34
         flow: Down
@@ -275,7 +283,7 @@ script_mod! {
                         spacing: 6
                         Label{text: "Section Plane"}
                         section_plane := TextInput{width: 55 empty_text: ""}
-                        choose_section_plane := ButtonOutline{width: 23 padding: 0 text: "▾" a11y_name: "Choose section plane"}
+                        choose_section_plane := ChoiceButton{visible: true width: 23 a11y_name: "Choose section plane"}
                         Label{text: "Section Offset"}
                         section_offset := TextInput{width: 90 empty_text: ""}
                         Label{text: "mm"}
@@ -323,12 +331,12 @@ script_mod! {
                                 Row{Caption{text: "Name"} name := Field{}}
                                 driving_row := Row{visible: false driving_caption := Caption{text: "Value"} driving_value := Field{}}
                                 size_heading := Heading{width: Fill text: "Size (mm)"}
-                                param0_row := Row{param0_label := Caption{text: ""} param0 := Field{} choice0 := ButtonOutline{visible: false width: 25 height: 22 padding: 0 text: "▾" a11y_name: "Choose value"}}
-                                param1_row := Row{param1_label := Caption{text: ""} param1 := Field{} choice1 := ButtonOutline{visible: false width: 25 height: 22 padding: 0 text: "▾" a11y_name: "Choose axis"}}
+                                param0_row := Row{param0_label := Caption{text: ""} param0 := Field{} choice0 := ChoiceButton{a11y_name: "Choose value"}}
+                                param1_row := Row{param1_label := Caption{text: ""} param1 := Field{} choice1 := ChoiceButton{a11y_name: "Choose axis"}}
                                 param2_row := Row{height: 28 param2_label := Caption{text: ""} param2 := Field{}}
                                 param3_row := Row{height: 28 visible: false param3_label := Caption{text: ""} param3 := Field{}}
-                                param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{} choice4 := ButtonOutline{visible: false width: 25 height: 22 padding: 0 text: "▾" a11y_name: "Choose hole kind"}}
-                                param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{} choice5 := ButtonOutline{visible: false width: 25 height: 22 padding: 0 text: "▾" a11y_name: "Choose screw size"}}
+                                param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{} choice4 := ChoiceButton{a11y_name: "Choose hole kind"}}
+                                param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{} choice5 := ChoiceButton{a11y_name: "Choose screw size"}}
                                 param6_row := Row{visible: false param6_label := Caption{text: ""} param6 := Field{}}
                                 param7_row := Row{visible: false param7_label := Caption{text: ""} param7 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}

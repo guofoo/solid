@@ -20,6 +20,14 @@ impl Choices {
             (Kind::Hole { .. }, Field::Size(5)) => Self::Metric,
             (Kind::Pattern { .. }, Field::Size(0)) => Self::Axis,
             (Kind::Mirror { .. }, Field::Size(0)) => Self::Plane,
+            // A plane on picked faces is re-picked, not chosen from the standard three.
+            (
+                Kind::Plane(solid_model::ReferencePlane {
+                    support: solid_model::PlaneSupport::Base(_),
+                    ..
+                }),
+                Field::Size(0),
+            ) => Self::Plane,
             (Kind::Revolve { sketch, .. }, Field::Size(1)) => Self::Revolve(*sketch),
             _ => return None,
         })
