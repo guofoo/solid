@@ -7,6 +7,9 @@ pub enum RepeatOperation {
     Pattern { step: PatternStep, count: u32 },
     AlongEdge { name: Box<PickName>, spacing: f64, count: u32 },
     Mirror { plane: Plane3, offset: f64, keep: bool },
+    OnFace { name: Box<PickName>, offset: f64, keep: bool },
+    AboutPick { name: Box<PickName>, angle: f64, count: u32 },
+    Across { face: FacePick, keep: bool },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -21,7 +24,7 @@ impl Repeat {
     pub fn solid(self, source: Solid) -> Option<Solid> {
         let mut seed = &source;
         while let Solid::Tagged { solid, .. } = seed { seed = solid; }
-        if matches!(self.operation, RepeatOperation::AlongEdge { .. })
+        if matches!(self.operation, RepeatOperation::AlongEdge { .. } | RepeatOperation::OnFace { .. } | RepeatOperation::AboutPick { .. })
             || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. }))
         {
             return Some(Solid::DeferredRepeat { solid: Box::new(source), repeat: Box::new(self) });
@@ -41,7 +44,8 @@ impl Repeat {
         match self.operation {
             RepeatOperation::Pattern { step, count } => Some(Solid::Pattern { solid, step, count }),
             RepeatOperation::Mirror { plane, offset, keep } => Some(Solid::Mirror { solid, plane, offset, keep }),
-            RepeatOperation::AlongEdge { .. } => None,
+            RepeatOperation::Across { face, keep } => Some(reflected_solid(*solid, face, keep)),
+            _ => None,
         }
     }
 
@@ -61,7 +65,12 @@ impl Repeat {
                             image[axis][axis] = -1.;
                             tag.repeat_copy_axes(self.rotation, keep.then_some(same).into_iter().chain([image]));
                         }
-                        RepeatOperation::AlongEdge { .. } => return None,
+                        RepeatOperation::Across { face, keep } => {
+                            let same = rotation([0.; 3]);
+                            let image = std::array::from_fn(|i| std::array::from_fn(|j| same[i][j] - 2. * face.normal[i] * face.normal[j]));
+                            tag.repeat_copy_axes(self.rotation, keep.then_some(same).into_iter().chain([image]));
+                        }
+                        _ => return None,
                     }
                 }
                 Some(repeated.tagged(*tag))
@@ -99,10 +108,38 @@ impl Repeat {
                     at
                 }));
             }
-            RepeatOperation::AlongEdge { .. } => return None,
+            RepeatOperation::Across { face, keep } => {
+                if keep { picks.extend(entries.iter().copied().map(place)); }
+                picks.extend(entries.iter().copied().map(place).map(|at| {
+                    use crate::display::{dot, sub};
+                    let shift = 2. * dot(sub(face.point, at.point), face.normal);
+                    let turn = -2. * dot(at.normal, face.normal);
+                    FacePick { point: std::array::from_fn(|i| at.point[i] + shift * face.normal[i]),
+                        normal: std::array::from_fn(|i| at.normal[i] + turn * face.normal[i]) }
+                }));
+            }
+            _ => return None,
         }
         Some(Solid::Holes { solid: Box::new(self.place(solid)), diameter, depth, seed: place(seed), picks })
     }
+}
+
+// Conjugate the existing exact and mesh mirrors by a rigid face frame.
+fn reflected_solid(solid: Solid, face: FacePick, keep: bool) -> Solid {
+    use crate::display::dot;
+    let (plane, position, rotation) = crate::sketch_placement_on_face(face);
+    let plane = match plane {
+        crate::Plane::Xy => Plane3::Xy, crate::Plane::Xz => Plane3::Xz, crate::Plane::Yz => Plane3::Yz,
+    };
+    let matrix = placement_matrix(position, rotation);
+    let inverse = std::array::from_fn(|i| {
+        let axis = matrix.map(|row| row[i]);
+        [axis[0], axis[1], axis[2], -dot(axis, position)]
+    });
+    let (local, turn) = crate::placement_from_matrix(inverse);
+    let local_body = Solid::Placed { solid: Box::new(solid), position: local, rotation: turn };
+    let image = Solid::Mirror { solid: Box::new(local_body), plane, offset: 0., keep };
+    Solid::Placed { solid: Box::new(image), position, rotation }
 }
 
 fn mirror_axis(plane: Plane3) -> usize {
@@ -132,4 +169,38 @@ pub(crate) fn straight_direction(points: &[P3]) -> Option<P3> {
         let remainder = std::array::from_fn(|i| offset[i] - along * direction[i]);
         dot(remainder, remainder) < 1e-16 * length * length
     }).then(|| direction.map(|x| x * sign))
+}
+
+pub(crate) fn circular_edge<'a>(points: &[P3], edges: impl Iterator<Item = &'a makepad_csg_graph::BrepEntity>)
+    -> Option<crate::RoundGeometry>
+{
+    use crate::display::{cross, dot, sub, unit};
+    if points.len() < 4 || !edges.into_iter().all(|edge| edge.kind == "circle") { return None; }
+    let origin = points[0];
+    let u = sub(points[points.len() / 3], origin);
+    let v = sub(points[2 * points.len() / 3], origin);
+    let n = cross(u, v);
+    let axis = unit(n)?;
+    let cross_u = cross(v, n);
+    let cross_v = cross(n, u);
+    let center = std::array::from_fn(|i| origin[i] + (cross_u[i] * dot(u, u) + cross_v[i] * dot(v, v)) / (2. * dot(n, n)));
+    let radial = sub(origin, center);
+    let radius = dot(radial, radial).sqrt();
+    if !radius.is_finite() || radius <= 0. { return None; }
+    points.iter().all(|&point| {
+        let r = sub(point, center);
+        dot(r, axis).abs() <= radius * 1e-6 && (dot(r, r).sqrt() - radius).abs() <= radius * 1e-6
+    }).then_some(crate::RoundGeometry { center, axis, diameter: 2. * radius })
+}
+
+impl crate::Mesh {
+    pub fn straight_edge(&self, edge: usize) -> Option<[P3; 2]> {
+        self.straight_segments.get(edge).copied().flatten()
+    }
+    pub fn round_edge(&self, edge: usize) -> Option<crate::RoundGeometry> {
+        self.round_edges.get(edge).copied().flatten()
+    }
+    pub fn round_face(&self, face: usize) -> Option<crate::RoundGeometry> {
+        self.round_faces.get(face).copied().flatten()
+    }
 }

@@ -77,6 +77,7 @@ pub enum Plane3 {
 pub enum PatternStep {
     Linear(P3),
     Circular { degrees: P3, center: P3 },
+    About { axis: P3, center: P3, degrees: f64 },
 }
 
 impl PatternStep {
@@ -84,6 +85,23 @@ impl PatternStep {
         let i = f64::from(i);
         match self {
             Self::Linear(delta) => (delta.map(|x| i * x), [0.; 3]),
+            Self::About { axis, center, degrees } => {
+                use display::{cross, dot};
+                let (s, c) = (degrees * i).to_radians().sin_cos();
+                let mut matrix = [[0.; 4]; 3];
+                for j in 0..3 {
+                    let mut basis = [0.; 3];
+                    basis[j] = 1.;
+                    let turned = cross(axis, basis);
+                    for k in 0..3 {
+                        matrix[k][j] = c * basis[k] + s * turned[k] + (1. - c) * axis[k] * axis[j];
+                    }
+                }
+                for (k, row) in matrix.iter_mut().enumerate() {
+                    row[3] = center[k] - dot([row[0], row[1], row[2]], center);
+                }
+                placement_from_matrix(matrix)
+            }
             Self::Circular { degrees, center } => {
                 let rotation = degrees.map(|x| i * x);
                 let matrix = placement_matrix([0.; 3], rotation);
@@ -154,6 +172,14 @@ pub enum BoolMode {
     Intersection,
 }
 
+/// The supporting circle or cylinder in the body's local frame.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RoundGeometry {
+    pub center: P3,
+    pub axis: P3,
+    pub diameter: f64,
+}
+
 /// One chain of sharp segments.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EdgeInfo {
@@ -193,6 +219,9 @@ pub struct Mesh {
     pub face_names: Vec<Option<PickName>>,
     pub edge_names: Vec<Option<PickName>>,
     pub(crate) straight_edges: Vec<Option<P3>>,
+    pub(crate) straight_segments: Vec<Option<[P3; 2]>>,
+    pub(crate) round_edges: Vec<Option<RoundGeometry>>,
+    pub(crate) round_faces: Vec<Option<RoundGeometry>>,
     // Named members of a selectable tangent chain crossing several supporting faces.
     pub(crate) edge_members: Vec<(usize, PickName, Vec<P3>)>,
     pub captured: Vec<Option<PickName>>,

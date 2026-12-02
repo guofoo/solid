@@ -133,6 +133,12 @@ pub(super) fn read(
     };
     let (count, arity) = match kind {
         Kind::Fillet { edges, .. } | Kind::Chamfer { edges, .. } => (edges.len(), 2),
+        Kind::Mirror { .. } if item.get("mirror").and_then(|m| m.get("plane")).and_then(Value::as_str) == Some("face") => (1, 1),
+        Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. }, .. } => {
+            let arity = list.first().and_then(|v| v.get("faces")).and_then(Value::as_arr).map(|v| v.len()).ok_or_else(bad)?;
+            if !(1..=2).contains(&arity) { return Err(bad()); }
+            (1, arity)
+        }
         Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. } => (1, 2),
         Kind::Hole { .. } | Kind::Shell { open: Some(_), .. } => (1, 1),
         _ => return Err(bad()),

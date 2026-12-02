@@ -127,7 +127,11 @@ impl Mesh {
     fn pick_index(&self,name:&PickName,edge:bool,label:&str) -> Result<usize,BuildError> {
         let help = "Pick the piece you want on the input, then press Use Pick.";
         if edge { index(self.edge_candidates(),name,label,help) }
-        else { index(self.face_names.iter().enumerate().filter_map(|(i,p)| Some((i,p.as_ref()?))),name,label,help) }
+        else { self.face_index(name, label, help) }
+    }
+
+    fn face_index(&self, name: &PickName, label: &str, help: &str) -> Result<usize, BuildError> {
+        index(self.face_names.iter().enumerate().filter_map(|(i, p)| Some((i, p.as_ref()?))), name, label, help)
     }
 
     pub fn named_face_index(&self, name: &PickName) -> Result<usize, BuildError> {
@@ -338,24 +342,56 @@ impl Bindings {
             }
             Solid::DeferredRepeat { solid, repeat } => {
                 self.prepare(solid, hints, build)?;
-                if let crate::RepeatOperation::AlongEdge { name, spacing, count } = &repeat.operation {
-                    let unavailable = || {
+                use crate::RepeatOperation::*;
+                let matrix = crate::placement_matrix(repeat.position, repeat.rotation);
+                let turn = |v| matrix.map(|[x,y,z,_]| dot([x,y,z],v));
+                let place = |v| std::array::from_fn(|i| turn(v)[i] + repeat.position[i]);
+                let mut lookup = |name: &PickName, feature: &str| -> Result<_, BuildError> {
+                    build(solid)?.ok_or_else(|| {
                         let reason = if name.faces.iter().any(|face| !solid.has_origin(face)) {
                             format!("{} is gone.", name.description)
-                        } else {
-                            format!("Could not verify {} on the pattern input.", name.description)
-                        };
+                        } else { format!("Could not verify {} on the {feature} input.", name.description) };
                         BuildError::new(reason)
-                    };
-                    let mesh = build(solid)?.ok_or_else(unavailable)?;
-                    let index = index(mesh.edge_candidates(), name, "Pattern",
-                        "Choose X, Y or Z in Direction, or recreate the pattern with another edge.")?;
-                    let direction = mesh.straight_edges.get(index).copied().flatten()
-                        .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))?;
-                    let rotation = crate::placement_matrix([0.; 3], repeat.rotation);
-                    let delta = rotation.map(|[x, y, z, _]| dot([x, y, z], direction) * *spacing);
-                    repeat.operation = crate::RepeatOperation::Pattern { step: crate::PatternStep::Linear(delta), count: *count };
-                }
+                    })
+                };
+                let axis_help = "Choose X, Y or Z in Axis, or recreate the pattern with another pick.";
+                repeat.operation = match &repeat.operation {
+                    AlongEdge { name, spacing, count } => {
+                        let mesh = lookup(name, "pattern")?;
+                        let i = index(mesh.edge_candidates(), name, "Pattern",
+                            "Choose X, Y or Z in Direction, or recreate the pattern with another edge.")?;
+                        let direction = mesh.straight_edges.get(i).copied().flatten()
+                            .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))?;
+                        let delta = turn(direction).map(|x| x * *spacing);
+                        Pattern { step: crate::PatternStep::Linear(delta), count: *count }
+                    }
+                    OnFace { name, offset, keep } => {
+                        let mesh = lookup(name, "mirror")?;
+                        let i = mesh.face_index(name, "Mirror",
+                            "Choose Front, Top or Right in Plane, or recreate the mirror with another face.")?;
+                        let face = &mesh.face_info[i];
+                        let normal = turn(face.normal.ok_or_else(|| BuildError::new(format!("{} is no longer flat.", name.description)))?);
+                        let point = place(face.middle);
+                        let point = std::array::from_fn(|k| point[k] + normal[k] * *offset);
+                        Across { face: FacePick { point, normal }, keep: *keep }
+                    }
+                    AboutPick { name, angle, count } => {
+                        let mesh = lookup(name, "pattern")?;
+                        let (center, axis) = if name.faces.len() == 1 {
+                            let i = mesh.face_index(name, "Pattern", axis_help)?;
+                            let round = mesh.round_face(i).ok_or_else(|| BuildError::new(format!("{} has no cylindrical axis.", name.description)))?;
+                            (round.center, round.axis)
+                        } else {
+                            let i = index(mesh.edge_candidates(), name, "Pattern", axis_help)?;
+                            let direction = mesh.straight_edges.get(i).copied().flatten()
+                                .ok_or_else(|| BuildError::new(format!("{} is not a straight edge.", name.description)))?;
+                            (mesh.edge_info[i].middle, direction)
+                        };
+                        let degrees = angle / f64::from(if *angle == 360. { *count } else { count - 1 });
+                        Pattern { step: crate::PatternStep::About { center: place(center), axis: turn(axis), degrees }, count: *count }
+                    }
+                    operation => operation.clone(),
+                };
                 let seed = std::mem::replace(&mut **solid, Solid::Invalid("Missing repeat input.".into()));
                 *s = repeat.clone().solid(seed).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
             }

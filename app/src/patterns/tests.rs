@@ -867,7 +867,7 @@ fn reopening_an_edited_failed_row_restores_its_seed_and_keeps_the_failure() {
 }
 
 #[test]
-fn mirror_repeats_every_hole_of_a_row_on_a_straddling_plate_and_copies_a_half_part() {
+fn mirror_repeats_every_hole_of_a_selected_row_even_when_its_plate_sits_to_one_side() {
     use solid_engine::FacePick;
     for x in [0., 50.] {
         let mut s = State::default();
@@ -876,10 +876,20 @@ fn mirror_repeats_every_hole_of_a_row_on_a_straddling_plate_and_copies_a_half_pa
         let row = s.doc.pattern(hole, PatternKind::Linear { axis: Axis::Z, spacing: 4., count: 2 }).unwrap();
         s.doc.set_position(row, [x, 0., 0.]);
         s.selection = vec![row];
-        let (mirror, message) = create(&mut s, PatternTool::Mirror);
-        assert_eq!(s.doc.item(mirror).unwrap().kind.whole_body(), Some(x != 0.), "{message}");
+        let (mirror, message) = if x != 0. {
+            let mut engine = MeshEngine::new();
+            let job = s.pattern_job(PatternTool::Mirror).unwrap();
+            let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job)) else { panic!() };
+            let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next)) else { panic!() };
+            assert!(message.contains("Tick Whole body"), "{message}");
+            (s.selection[0], message)
+        } else { create(&mut s, PatternTool::Mirror) };
+        assert_eq!(s.doc.item(mirror).unwrap().kind.whole_body(), Some(false), "{message}");
         assert!(message.contains("Whole body"), "{message}");
-        if x == 0. {
+        if x != 0. {
+            assert!(s.doc.set_whole_body(mirror, true));
+            assert!(MeshEngine::new().build(&s.doc.solid_of(mirror).unwrap()).is_ok());
+        } else {
             let Some(Solid::Holes { picks, .. }) = s.doc.solid_of(mirror) else { panic!("lost the row's bores") };
             assert_eq!(picks.len(), 4);
             for x in [-9., 9.] { for z in [3., 7.] {
@@ -918,7 +928,11 @@ fn mirrored_and_linear_feature_copies_that_miss_the_stock_or_add_nothing_say_so(
         let seed = s.doc.combine(mode, &[plate, cutter]).unwrap();
         s.selection = vec![seed];
         let (row, message) = create(&mut s, tool);
-        assert_eq!(s.doc.item(row).unwrap().kind.whole_body(), Some(false));
+        assert_eq!(s.doc.item(row).unwrap().kind.whole_body(), Some(mode == CombineMode::Union));
+        if mode == CombineMode::Union {
+            assert!(message.contains("Copied the whole body"));
+            continue;
+        }
         let verb = if mode == CombineMode::Cut { "remove" } else { "add" };
         assert!(message.contains(&format!("copies {verb} no additional material")), "{message}");
         assert!(!message.contains("repeated"), "{message}");
@@ -964,7 +978,7 @@ fn a_circular_hole_notice_follows_the_resolved_bores_in_both_directions() {
 }
 
 #[test]
-fn a_drilled_plate_touching_the_mirror_plane_stays_on_one_side_after_quarter_turns() {
+fn a_hole_starts_as_a_feature_after_quarter_turns_and_on_either_side_of_the_plane() {
     let mut doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/mirror-touch.solid")).unwrap();
     let hole = doc.roots()[0].id;
     let mut engine = MeshEngine::new();
@@ -978,7 +992,7 @@ fn a_drilled_plate_touching_the_mirror_plane_stays_on_one_side_after_quarter_tur
             doc.set_position(hole, position);
             let mesh = engine.build(&Solid::Placed { solid: Box::new(doc.solid_of(hole).unwrap()), position, rotation }).unwrap();
             let choice = Creation::from_source(PatternTool::Mirror, doc.item(hole).unwrap(), &mesh);
-            assert_eq!(matches!(choice, Creation::Mirror { whole_body: true }), overlap == 0.,
+            assert!(matches!(choice, Creation::Mirror { whole_body: false }),
                 "axis {axis}, angle {degrees}, side {side}, overlap {overlap}, X bounds {}..{}", mesh.min[0], mesh.max[0]);
         }
     }

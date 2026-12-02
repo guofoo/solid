@@ -72,6 +72,7 @@ pub struct DisplayProperties {
     pub bounds: ([f64; 3], [f64; 3]),
     pub edges: Vec<BrepEntity>,
     pub faces: Vec<BrepEntity>,
+    pub cylinders: HashMap<u32, ([f64; 3], [f64; 3], f64)>,
 }
 
 /// The sharp-edge selector needs the rails and supporting planes only.
@@ -543,7 +544,7 @@ fn whole_round(k: &Kernel, body: &mut Body, original: &Body, op: &BrepOp) -> Res
     let centre = std::array::from_fn(|i| 0.5 * (bounds.0[i] + bounds.1[i]));
     let face = BrepEntity { id: original_id.index(), kind, size: area, at: centre, normal: None, convex: false, smooth: false,
         radius: None, names: Vec::new(), faces: Vec::new(), points: Vec::new() };
-    Ok(Some(DisplayProperties { volume, centre, bounds, edges: Vec::new(), faces: vec![face] }))
+    Ok(Some(DisplayProperties { volume, centre, bounds, edges: Vec::new(), faces: vec![face], cylinders: HashMap::new() }))
 }
 
 /// Body `body`'s (edges, faces) from `copy` (a copy of it), named as the body names them (`names`:
@@ -790,7 +791,21 @@ impl Worker {
                     Some(entities) => entities.clone(),
                     None => entities_of(k, copy, &kept.body, None)?,
                 };
-                Answer::Display(DisplayProperties { volume, centre, bounds, edges, faces })
+                let mut cylinders = HashMap::new();
+                if faces.iter().any(|face| face.kind == "cone") {
+                    use makepad_csg_brep::surface::surface::SurfaceKind;
+                    let original = brep::p1::faces(&kept.body, None)?;
+                    for (face, id) in brep::p1::faces(copy, None)?.into_iter().zip(original) {
+                        let Some(surface) = copy.face(face)?.surface.as_ref() else { continue };
+                        if let SurfaceKind::Cone(cone) = surface.kind() {
+                            if cone.is_cylinder() {
+                                let frame = cone.rev().position();
+                                cylinders.insert(id.index(), (frame.origin().to_array(), frame.z_axis().to_array(), cone.base_radius()));
+                            }
+                        }
+                    }
+                }
+                Answer::Display(DisplayProperties { volume, centre, bounds, edges, faces, cylinders })
             }
             Want::Mesh(chord) => {
                 if let Some(job) = &job {

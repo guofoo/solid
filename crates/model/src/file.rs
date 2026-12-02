@@ -148,7 +148,11 @@ impl Document {
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
         let version = if self.items().iter().any(|i| i.density != 1.) { 18 }
-            else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })) { 15 }
+            else if self.items().iter().any(|i| match i.kind {
+                Kind::Pattern { pattern, .. } => pattern.uses_pick(),
+                Kind::Mirror { .. } => !i.pick_names.is_empty(),
+                _ => false,
+            }) { 15 }
             else if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
             else if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }
             else if needs_twelve { 12 } else if suppressed_combine { 11 } else { 10 };
@@ -185,7 +189,7 @@ impl Document {
                 Kind::Fillet { .. } | Kind::Chamfer { .. } | Kind::Shell { .. } | Kind::Hole { .. } => {
                     finish::write(&mut out, &item.kind)
                 }
-                Kind::Pattern { .. } | Kind::Mirror { .. } => patterns::write(&mut out, &item.kind),
+                Kind::Pattern { .. } | Kind::Mirror { .. } => patterns::write(&mut out, &item.kind, !item.pick_names.is_empty()),
                 Kind::Shape(shape) => {
                     let (_, tag, params) = shape.kind().describe();
                     let _ = write!(out, "      \"shape\": {{\"type\": {}", quoted(tag));
@@ -658,6 +662,11 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         repaired = true;
         Vec::new()
     });
+    let named_reference = entry.get("mirror").and_then(|m| m.get("plane")).and_then(Value::as_str) == Some("face")
+        || matches!(kind, Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. }, .. });
+    if named_reference && pick_names.first().and_then(Option::as_ref).is_none() {
+        return Err("needs a valid name for its picked plane or axis".into());
+    }
     if matches!(kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })
         && pick_names.first().and_then(Option::as_ref).is_none() {
         open_notes.push(format!("{name} is missing its picked edge"));

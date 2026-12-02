@@ -1383,5 +1383,6 @@ fn density_is_optional_in_files_and_belongs_to_the_body_through_undo_and_finishi
     assert_eq!(doc.item(round).unwrap().density, 7.85);
     assert!(doc.undo());
     assert!(doc.undo());
-    assert_eq!(doc.to_json(), before);
+    assert_eq!(doc.items(), Document::from_json(&before).unwrap().items());
+    assert!(!doc.to_json().contains("density"));
 }

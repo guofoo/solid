@@ -124,6 +124,9 @@ impl Exact {
         mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
         let mut ids = HashMap::new();
         for face in properties.faces {
+            mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
+                center, axis, diameter: 2. * radius,
+            }));
             mesh.face_names.push(named_faces.get(&face.id).cloned());
             ids.insert(face.id, mesh.face_info.len() as u32);
             mesh.face_info.push(FaceInfo {
@@ -177,6 +180,11 @@ impl Exact {
             mesh.straight_edges.push(if straight {
                 crate::repeat::straight_direction(&chain.points)
             } else { None });
+            let segment = mesh.straight_edges.last().copied().flatten()
+                .map(|_| [chain.points[0], *chain.points.last().unwrap()]);
+            mesh.straight_segments.push(segment);
+            mesh.round_edges.push(crate::repeat::circular_edge(&chain.points,
+                chain.edge_ids.iter().map(|&i| &properties.edges[i])));
             mesh.edge_names.push(name);
             mesh.edge_info.push(chain.info);
         }
