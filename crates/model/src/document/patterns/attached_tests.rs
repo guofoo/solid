@@ -78,3 +78,64 @@ fn repeating_an_attached_extrusion_copies_the_operation_and_keeps_one_stock() {
         volume(&Document::from_json(&doc.to_json()).unwrap(), &mut engine);
     }
 }
+
+#[test]
+fn a_circular_boss_pattern_uses_the_stock_cylinder_axis_and_keeps_one_disk() {
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Cylinder);
+    doc.set_shape(
+        stock,
+        Shape::Cylinder {
+            radius: 50.,
+            height: 12.,
+        },
+    );
+    let mut engine = MeshEngine::new();
+    let disk = engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let cap = disk.face_at([0., 6., 0.], [0., 1., 0.]).unwrap() as usize;
+    let (name, grid, plane) = disk.sketch_support(cap).unwrap();
+    let frame = disk.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let sketch = doc.add_sketch(plane);
+    doc.attach_sketch(
+        sketch,
+        stock,
+        name,
+        grid,
+        plane,
+        (frame.position, frame.rotation),
+    )
+    .unwrap();
+    doc.try_sketch_add(
+        sketch,
+        Outline::Circle {
+            center: [20., 0.],
+            radius: 3.,
+        },
+    )
+    .unwrap();
+    let (seed, _) = doc
+        .extrude_on_body(CombineMode::Union, stock, sketch, 7.)
+        .unwrap();
+
+    let union = engine.build(&doc.tagged_solid_of(seed).unwrap()).unwrap();
+    let side = (0..union.face_info.len())
+        .find(|&i| {
+            union
+                .round_face(i)
+                .is_some_and(|round| (round.diameter - 100.).abs() < 1e-6)
+        })
+        .unwrap();
+    let pattern = doc
+        .pattern_about_pick(seed, 360., 5, union.face_name(side).unwrap().clone())
+        .unwrap();
+    assert_eq!(doc.item(pattern).unwrap().kind.whole_body(), Some(false));
+    let out = engine
+        .build(&doc.tagged_solid_of(pattern).unwrap())
+        .unwrap();
+    let expected = std::f64::consts::PI * (2500. * 12. + 5. * 9. * 7.);
+    assert!(
+        out.exact && (out.volume - expected).abs() < 0.0005,
+        "{} vs {expected}",
+        out.volume
+    );
+}

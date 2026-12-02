@@ -11,13 +11,13 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A sketch's fixed origin and axes are available to dimensions and relations. Give a
   rectangle its width and height, then dimension from the origin to two sides to centre
   it. Old sketches gain the references in the editor and keep their geometry.
-- Select an attached Extrude's row or a face it made, then **Mirror**, **Linear Pattern**
-  or **Circular Pattern**. Copies repeat the feature's addition or cut on one stock.
+- Select an attached Extrude or Rib by its row or a face it made, then **Mirror**,
+  **Linear Pattern** or **Circular Pattern**. Copies repeat the feature's addition or cut on one stock.
   Named edge and face references and reference planes still follow their inputs.
 - **Reverse Direction** on an Extrude, Cut or joined extrusion switches sides using the
   existing signed depth. A negative depth in an old document already shows the switch on.
-- File version 26 is used when a sketch stores a constraint reference to its origin or
-  axes. Ribs and screw holes from v0.26 keep file version 25.
+- File version 26 is used for sketch datum references and feature repeats of a Rib.
+  An ordinary Rib and a screw hole still use the v0.26 format, version 25.
 
 **Known problems**
 

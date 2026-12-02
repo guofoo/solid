@@ -481,3 +481,43 @@ fn a_construction_guide_is_ignored_and_two_separate_drawing_lines_are_refused() 
     doc.sketch_add_path(sk,[8.,8.],&[line([12.,9.])],&[]).unwrap();
     assert!(doc.rib_candidate(stock,sk,6.,false).unwrap_err().contains("one open, unbranched chain"));
 }
+
+#[test]
+fn repeating_a_rib_on_an_end_plane_keeps_one_stock_and_rebuilds_the_seed_prism() {
+    use solid_model::{Axis, Kind, PatternKind};
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = bracket(&mut doc);
+    let (end, name) = face(&doc, &mut engine, stock, [3., 30., 40.], [0., 0., 1.]);
+    let offset = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Face(end), offset: -10. }, vec![name]).unwrap();
+    let middle = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Base(Plane::Xy), offset: 0. }, Vec::new()).unwrap();
+    let sketch = doc.add_sketch_on_plane(offset).unwrap();
+    doc.sketch_add_path(sketch, [6., 36.], &[line([36., 6.])], &[]).unwrap();
+    let rib = doc.commit_built_section(doc.revision(), &Kind::Rib { source: stock, sketch, thickness: 6., flipped: false }).unwrap();
+
+    assert!(doc.to_json().contains(r#""version": 25"#));
+    let original = engine.build(&doc.tagged_solid_of(rib).unwrap()).unwrap();
+    let rib_cap = original.face_at([15., 15., 33.], [0., 0., 1.]).unwrap();
+    assert_eq!(original.face_owner(rib_cap as usize), Some(rib));
+    for mirror in [false, true] {
+        let mut doc = Document::from_json(&doc.to_json()).unwrap();
+        let repeat = if mirror {
+            doc.mirror_on_plane(rib, middle).unwrap()
+        } else {
+            doc.pattern(rib, PatternKind::Linear {axis: Axis::Z, spacing: -20., count: 3}).unwrap()
+        };
+        assert_eq!(doc.item(repeat).unwrap().kind.whole_body(), Some(false));
+        for length in [80., 120.] {
+            doc.set_extrude(stock, length, true);
+            let saved = doc.to_json();
+            assert!(saved.contains(r#""version": 26"#));
+            let reopened = Document::from_json(&saved).unwrap();
+            let rebuilt = engine.build(&reopened.tagged_solid_of(repeat).unwrap()).unwrap();
+            let expected = 684. * length + if mirror { 2. } else { 3. } * 2700.;
+            assert!(rebuilt.exact && (rebuilt.volume - expected).abs() < 0.0005, "{} vs {expected}", rebuilt.volume);
+            for z in if mirror { vec![length/2.-7., -length/2.+13.] } else { vec![length/2.-7., length/2.-27., length/2.-47.] } {
+                assert!(rebuilt.face_at([15., 15., z], [0., 0., 1.]).is_some(), "{z}");
+            }
+        }
+    }
+}

@@ -7,7 +7,7 @@ impl State {
         match self.selection.as_slice() {
             [row] => Some(*row),
             [a, b] => [(*a, *b), (*b, *a)].into_iter().find_map(|(row, shown)| {
-                (self.doc.attached_extrusion_result(row).is_some()
+                (self.doc.sketch_feature_result(row).is_some()
                     && super::super::combine::root_of(&self.doc, row)
                         .is_some_and(|root| root.id == shown)
                     && self.picks.iter().any(|p| p.body == shown))
@@ -49,7 +49,7 @@ impl State {
         Ok(faces
             .filter_map(|(pick, index)| {
                 let owner = mesh.mesh.face_owner(index)?;
-                Some((self.doc.attached_extrusion_result(owner)?, Some(pick)))
+                Some((self.doc.sketch_feature_result(owner)?, Some(pick)))
             })
             .next()
             .unwrap_or((row, None)))

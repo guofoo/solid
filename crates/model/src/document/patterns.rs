@@ -166,11 +166,11 @@ pub(super) fn mirror_bounds(source: [P3; 2], plane: Plane3, offset: f64, keep: b
 
 impl Kind {
     pub fn repeatable(&self) -> bool {
-        self.whole_body() == Some(false) || matches!(self, Self::Hole { .. } | Self::Combine { mode: CombineMode::Union | CombineMode::Cut, .. })
+        self.whole_body() == Some(false) || matches!(self, Self::Hole { .. } | Self::Rib { .. } | Self::Combine { mode: CombineMode::Union | CombineMode::Cut, .. })
     }
 
     pub fn default_whole_pattern(&self) -> bool {
-        self.whole_body() != Some(false) && !matches!(self, Self::Hole { .. } | Self::Combine { mode: CombineMode::Cut, .. })
+        self.whole_body() != Some(false) && !matches!(self, Self::Hole { .. } | Self::Rib { .. } | Self::Combine { mode: CombineMode::Cut, .. })
     }
 
     pub fn whole_body(&self) -> Option<bool> {
@@ -223,8 +223,15 @@ impl Document {
         Some(result)
     }
 
+    /// Resolve the row or surface owner of a sketch feature to its operation on stock.
+    pub fn sketch_feature_result(&self, item: ItemId) -> Option<ItemId> {
+        if matches!(self.item(item)?.kind, Kind::Rib { .. }) { Some(item) }
+        else { self.attached_extrusion_result(item) }
+    }
+
     pub fn is_attached_repeat(&self, body: ItemId) -> bool {
-        self.extrusion_settings(body).is_some_and(|s| self.attached_extrusion_result(s.tool) == Some(body))
+        self.sketch_feature_result(body) == Some(body)
+            || self.extrusion_settings(body).is_some_and(|s| self.attached_extrusion_result(s.tool) == Some(body))
     }
 
     pub fn default_whole_repeat(&self, body: ItemId) -> bool {

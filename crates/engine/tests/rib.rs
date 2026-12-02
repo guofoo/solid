@@ -30,6 +30,7 @@ fn rib(stock: Solid, points: &[P2], flipped: bool) -> Solid {
         }),
         thickness: 6.,
         flipped,
+        include_stock: true,
     }
 }
 

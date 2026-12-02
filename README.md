@@ -14,7 +14,7 @@ The v0.27 “Exchange in” tour imports, drills and re-exports a STEP bracket w
 
 - **Solids**: box, cylinder, sphere, cone, torus. Move and rotate with handles or typed
   numbers and resize with typed numbers. Union, Cut, Intersect. Linear and circular patterns
-  and mirror, of a whole body or of a hole, cut or attached boss on it. Select the
+  and mirror, of a whole body or of a hole, cut, rib or attached boss on it. Select the
   extrusion row or a face it made to repeat that feature. Pick a straight edge before
   Linear Pattern to use its direction, a straight edge or cylindrical face before Circular
   Pattern to use its axis, or a flat face before Mirror to use its plane. Length fields take
