@@ -3,6 +3,9 @@ use crate::{BuildError, P3};
 use makepad_csg_cad::{self as cad, sketch::shape_loop};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
+mod fill;
+pub use fill::SketchFillCache;
+
 pub type P2 = [f64; 2];
 pub fn check_coordinate(p: P2) -> Result<(), String> {
     check_changed_coordinate(p, None)
@@ -579,6 +582,17 @@ pub struct SketchMesh {
 /// Tessellate outlines for drawing. Unfinished paths retain their drawable segments.
 /// Only non-finite input is an error.
 pub fn sketch_mesh(profile: &Profile, plane: Plane) -> Result<SketchMesh, BuildError> {
+    mesh_profile(profile, plane, None)
+}
+
+impl SketchFillCache {
+    pub fn mesh(&mut self, profile: &Profile, plane: Plane) -> Result<SketchMesh, BuildError> {
+        mesh_profile(profile, plane, Some(self))
+    }
+}
+
+fn mesh_profile(profile: &Profile, plane: Plane, mut cache: Option<&mut SketchFillCache>) -> Result<SketchMesh, BuildError> {
+    let _timer = crate::sketch_trace::span("mesh");
     let (u, v, _) = plane_axes(plane);
     let world = |p: P2| std::array::from_fn(|i| (u[i] * p[0] + v[i] * p[1]) as f32);
     let mut mesh = SketchMesh::default();
@@ -634,8 +648,12 @@ pub fn sketch_mesh(profile: &Profile, plane: Plane) -> Result<SketchMesh, BuildE
             .find(|(points, _)| points == boundary || points.iter().rev().eq(boundary.iter()))
             .map_or_else(|| cad::region::area(boundary), |(_, area)| *area)
     };
-    for region in regions {
-        let (points, triangles) = region.triangulate();
+    if let Some(c) = &mut cache { c.resize(regions.len()); }
+    for (i, region) in regions.into_iter().enumerate() {
+        let (points, triangles) = match &mut cache {
+            Some(c) => c.triangulate(i, &region),
+            None => region.triangulate(),
+        };
         if triangles.is_empty() {
             continue;
         }
