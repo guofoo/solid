@@ -290,11 +290,11 @@ script_mod! {
                                 readouts := View{
                                     width: Fill height: 112 flow: Down
                                     padding: Inset{right: 10}
-                                    View{width: Fill height: 42
+                                    size_note_slot := View{width: Fill height: 42
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
                                         measure := PropertyNote{}
                                     }
-                                    View{width: Fill height: 42
+                                    mass_note_slot := View{width: Fill height: 42
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
                                         mass_note := PropertyNote{visible: false}
                                     }
@@ -509,7 +509,7 @@ impl State {
     fn selected_repair(&self) -> Option<ItemId> {
         let [id] = self.selection[..] else { return None };
         let item = self.doc.item(id)?;
-        ((item.suppressed || self.failures.contains_key(&id)) && matches!(item.kind,
+        ((item.suppressed || self.failures.contains_key(&id) && self.failed_input(id).is_none()) && matches!(item.kind,
             solid_model::Kind::Hole {..} | solid_model::Kind::Shell {..} |
             solid_model::Kind::Fillet {..} | solid_model::Kind::Chamfer {..})).then_some(id)
     }
@@ -636,7 +636,7 @@ impl State {
     fn selection_status(&self) -> String {
         match self.selection.as_slice() {
             [] => "Nothing selected".into(),
-            [id] => format!("Selected {}", self.doc.item(*id).unwrap().name),
+            [id] => self.failure_text(*id).unwrap_or_else(|| format!("Selected {}", self.doc.item(*id).unwrap().name)),
             ids => format!("Selected {} objects", ids.len()),
         }
     }
@@ -1305,7 +1305,8 @@ impl App {
                 self.status(cx, &format!("{} created. Face coordinates unavailable", self.s.doc.item(id).unwrap().name));
             }
         }
-        if changed && self.s.repair_view != self.s.selected_repair() {
+        if changed && (self.s.repair_view != self.s.selected_repair() ||
+            (!failures.is_empty() && self.s.doc.items().len() > 128)) {
             self.document_changed(cx);
         }
         if changed {
@@ -1489,6 +1490,10 @@ impl App {
             text.strip_suffix(" (checking exact geometry)")
                 .map_or((text.as_str(), ""), |numbers| (numbers, "(checking exact geometry)"))
         };
+        let failed = self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
+        for slot in [ids!(size_note_slot),ids!(mass_note_slot)] {
+            self.ui.widget(cx,slot).set_visible(cx,!failed);
+        }
         let sizes = self.ui.widget(cx, ids!(measure));
         sizes.set_text(cx, numbers);
         sizes.set_visible(cx, !status_only);

@@ -188,7 +188,7 @@ impl State {
     }
 
     fn require_built_input(&self, body: ItemId) -> Result<(), String> {
-        if let Some(reason) = self.failures.get(&body) {
+        if let Some(reason) = self.failure_text(body) {
             return Err(format!("The selected body could not be built: {reason}"));
         }
         if self.bodies.get(&body).is_some_and(|b| !b.current) {

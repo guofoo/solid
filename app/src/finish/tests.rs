@@ -1281,3 +1281,34 @@ fn selecting_a_failed_buried_hole_exposes_its_input_and_keeps_the_repair_on_that
     assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
     assert!(engine.build(&app.s.doc.tagged_solid_of(parent).unwrap()).unwrap().exact);
 }
+
+#[test]
+fn finishes_wait_for_the_failed_mirror_and_recover_when_only_its_offset_is_repaired() {
+    let (mut s,b,mesh)=box_scene();
+    pick_face(&mut s,b,top(&mesh),[5.,10.,0.]);
+    let h=create(&mut s,Finish::Hole);
+    let mirror=s.doc.mirror_with_mode(h,solid_engine::Plane3::Yz,0.,true,false).unwrap();
+    let mut engine=MeshEngine::new();
+    let intact=engine.build(&s.doc.tagged_solid_of(mirror).unwrap()).unwrap();
+    let corner=intact.edge_at([20.,0.,15.]).unwrap() as usize;
+    let fillet=s.doc.fillet(mirror,1.,vec![intact.edge_info[corner].middle]).unwrap();
+    s.doc.set_pick_names(fillet,vec![intact.edge_name(corner)]);
+    let shell=s.doc.shell(fillet,1.,None).unwrap();
+    s.doc.set_mirror(mirror,solid_engine::Plane3::Yz,100.,true);
+    for id in [shell,fillet,mirror] {
+        let error=engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap_err();
+        s.accept_measure(id,Err(error));
+    }
+    for id in [shell,fillet] {
+        let item=s.doc.item(id).unwrap();
+        assert!(s.measure(item).contains("waits for Mirror 1, which failed"),"{}",s.measure(item));
+        assert!(s.tree_rows().iter().find(|r|r.id==id).unwrap().name.contains("waiting"));
+    }
+    assert!(s.tree_rows().iter().find(|r|r.id==mirror).unwrap().name.ends_with("(failed)"));
+    s.doc.set_mirror(mirror,solid_engine::Plane3::Yz,0.,true);
+    for id in [mirror,fillet] {
+        let mesh=engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();
+        s.accept_measure(id,Ok(mesh));
+    }
+    assert!(!s.measure(s.doc.item(fillet).unwrap()).contains("waits"));
+}
