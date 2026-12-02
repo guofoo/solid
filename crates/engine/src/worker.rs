@@ -83,15 +83,18 @@ impl Worker {
     }
 
     fn submit_job(&self, job: Job, first_success: bool) {
-        self.shared.state().queued = Some(Queued::Bodies(job, first_success));
-        self.shared.changed.notify_one();
+        self.queue(Queued::Bodies(job, first_success));
     }
 
     /// Queue a build whose input depends on inspecting another body's mesh.
     pub fn submit_task(&self, task: impl FnOnce(&mut dyn Engine, &dyn Fn() -> bool) -> Built + Send + 'static) {
+        self.queue(Queued::Task(Box::new(task)));
+    }
+
+    fn queue(&self, job: Queued) {
         let mut state = self.shared.state();
         state.finished = None;
-        state.queued = Some(Queued::Task(Box::new(task)));
+        state.queued = Some(job);
         self.shared.changed.notify_one();
     }
 
@@ -139,14 +142,8 @@ fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>)
             let state = shared.state();
             state.stop || state.cancellation != cancellation || state.queued.is_some()
         };
-        match task {
-            Queued::Task(task) => {
-                let built = task(engine.as_mut(), &stop);
-                let mut state = shared.state();
-                if state.stop { return; }
-                if state.cancellation != cancellation || state.queued.is_some() { continue; }
-                state.finished = Some(built);
-            }
+        let built = match task {
+            Queued::Task(task) => task(engine.as_mut(), &stop),
             Queued::Bodies(job, first_success) => {
                 let mut bodies = Vec::with_capacity(job.bodies.len());
                 for (id, solid) in &job.bodies {
@@ -156,10 +153,14 @@ fn run(shared: &Shared, mut engine: Box<dyn Engine>, wake: Box<dyn Fn() + Send>)
                     bodies.push((*id, result));
                     if done { break; }
                 }
-                let mut state = shared.state();
-                if state.cancellation != cancellation { continue; }
-                state.finished = Some(Built { revision: job.revision, bodies });
+                Built { revision: job.revision, bodies }
             }
+        };
+        {
+            let mut state = shared.state();
+            if state.stop { return; }
+            if state.cancellation != cancellation || state.queued.is_some() { continue; }
+            state.finished = Some(built);
         }
         wake();
     }
@@ -283,9 +284,9 @@ mod tests {
         worker.submit(job(4));
         assert!(worker.poll().is_none(), "nothing has finished yet");
         go.send(()).unwrap();
-        wakes.recv_timeout(WAIT).unwrap();
         started("radius: 4.0");
-        // Job 1 is finished and nobody polled; job 4 finishes too: poll gives the newest only.
+        assert!(worker.poll().is_none(), "the superseded last body was published");
+        assert!(wakes.try_recv().is_err(), "the superseded job woke the caller");
         go.send(()).unwrap();
         wakes.recv_timeout(WAIT).unwrap();
         let built = worker.poll().expect("the newest finished result");
@@ -293,8 +294,24 @@ mod tests {
         let exact = 4.0 / 3.0 * std::f64::consts::PI * 64.0;
         assert!((built.bodies[0].1.as_ref().unwrap().volume - exact).abs() < 0.01 * exact);
         assert!(worker.poll().is_none(), "the older result was replaced, not queued");
-        assert_eq!(wake_count.load(Ordering::SeqCst), 2, "one wake per finished job");
+        assert_eq!(wake_count.load(Ordering::SeqCst), 1, "one wake per finished job");
         assert_eq!(*log.lock().unwrap(), ["batch", "Sphere { radius: 1.0 }", "batch", "Sphere { radius: 4.0 }"], "jobs 2 and 3 were never built");
+    }
+
+    #[test]
+    fn submitting_bodies_discards_an_unpolled_result() {
+        let (go, gate) = mpsc::channel();
+        let (woke, wakes) = mpsc::channel();
+        let worker = Worker::new(Box::new(Gated {
+            log: Default::default(), go: gate, inner: MeshEngine::mesh_only(),
+        }), Box::new(move || woke.send(()).unwrap()));
+        worker.submit(Job { revision: 1, bodies: vec![] });
+        wakes.recv_timeout(WAIT).unwrap();
+        worker.submit_first(Job { revision: 2, bodies: vec![(2, cuboid(1., 2., 3.))] });
+        assert!(worker.poll().is_none(), "a prior reply survived the new submission");
+        go.send(()).unwrap();
+        wakes.recv_timeout(WAIT).unwrap();
+        assert_eq!(worker.poll().unwrap().revision, 2);
     }
 
     #[test]
