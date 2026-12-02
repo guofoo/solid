@@ -764,7 +764,12 @@ impl Worker {
             }
         }
         let mut built = 0usize;
-        for step in steps {
+        // A read of the recipe's own body needs no other: when that body is kept, the steps
+        // before it are not built again (a recipe of more steps than the worker keeps would
+        // rebuild every evicted one for each read). Entities and points read the faces'
+        // names, which every step's body makes.
+        let whole = !matches!(want, Want::Entities | Want::At(..)) && self.bodies.contains_key(&last.key);
+        for step in steps.iter().filter(|_| !whole) {
             makepad_csg_brep::limits::probe();
             self.clock += 1;
             if let Some(b) = self.bodies.get_mut(&step.key) {
