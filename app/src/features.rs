@@ -66,7 +66,7 @@ pub fn loose_curves(sk: &Sketch) -> impl Iterator<Item = (u32, solid_engine::Cur
     sk.curves.iter().copied().filter(|(id, _)| !sk.outlines.iter().any(|(_, edges)| edges.contains(id)))
 }
 
-fn loose_lines(sk: &Sketch) -> impl Iterator<Item = (u32, [u32; 2])> + '_ {
+pub(super) fn loose_lines(sk: &Sketch) -> impl Iterator<Item = (u32, [u32; 2])> + '_ {
     loose_curves(sk).filter_map(|(id, curve)| match curve {
         solid_engine::Curve::Line { a, b } => Some((id, [a, b])),
         _ => None,

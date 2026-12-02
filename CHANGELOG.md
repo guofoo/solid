@@ -2,6 +2,12 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- Click an End, hole Kind or screw Size, Plane, Axis or Direction to choose its
+  value from a list. Revolve lists the loose lines of its own sketch. The Section
+  Plane field uses the same list as Mirror. Existing typed field edits still work.
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces

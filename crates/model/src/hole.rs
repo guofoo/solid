@@ -38,6 +38,8 @@ const DIMENSIONS: &[(&str, f64, f64, f64, f64, f64)] = &[
 ];
 
 impl Metric {
+    pub fn names() -> impl Iterator<Item = &'static str> { DIMENSIONS.iter().map(|row| row.0) }
+
     pub fn named(text: &str) -> Option<Self> {
         let &(name, clearance, bore, bore_depth, sink, drill) = DIMENSIONS
             .iter()
@@ -62,6 +64,8 @@ pub enum HoleKind {
 }
 
 impl HoleKind {
+    pub const ALL: [Self; 4] = [Self::Simple, Self::Counterbore, Self::Countersink, Self::Tapped];
+
     pub fn label(self) -> &'static str {
         match self {
             Self::Simple => "Simple",
@@ -72,8 +76,7 @@ impl HoleKind {
     }
 
     pub fn parse(text: &str) -> Option<Self> {
-        [Self::Simple, Self::Counterbore, Self::Countersink, Self::Tapped]
-            .into_iter()
+        Self::ALL.into_iter()
             .find(|kind| kind.label().eq_ignore_ascii_case(text.trim()))
     }
 }

@@ -307,6 +307,19 @@ impl App {
         self.view_status(cx, &format!("Section Offset {offset} mm"));
     }
 
+    fn apply_section_field(&mut self, cx: &mut Cx, field: SectionField, text: &str) {
+        if text == self.s.section.field_text(field) { return; }
+        match self.s.section.edit(field,text) {
+            Ok(message) => { self.sync_section(cx); self.view_status(cx,&message); }
+            Err(reason) => self.status(cx,&reason),
+        }
+    }
+
+    pub(super) fn choose_section_plane(&mut self, cx: &mut Cx, text: &str) {
+        self.apply_section_field(cx,SectionField::Plane,text);
+        self.sync_section_fields(cx);
+    }
+
     pub(super) fn section_actions(&mut self, cx: &mut Cx, actions: &Actions) {
         if !self.s.section.enabled {
             return;
@@ -326,15 +339,7 @@ impl App {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
             if let FieldExit::Return(text) | FieldExit::Blur(text) = exit {
-                if text != self.s.section.field_text(field) {
-                    match self.s.section.edit(field, &text) {
-                        Ok(message) => {
-                            self.sync_section(cx);
-                            self.view_status(cx, &message);
-                        }
-                        Err(reason) => self.status(cx, &reason),
-                    }
-                }
+                self.apply_section_field(cx, field, &text);
             }
             input.set_text(cx, &self.s.section.field_text(field));
         }

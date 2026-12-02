@@ -1,0 +1,290 @@
+//! Finite property values share the context popup and the field's normal edit path.
+use super::*;
+use solid_model::Kind;
+
+#[derive(Clone, Copy)]
+pub(super) enum Choices {
+    End(CombineMode),
+    HoleKind,
+    Metric,
+    Axis,
+    Plane,
+    Revolve(ItemId),
+}
+
+impl Choices {
+    pub(super) fn for_field(kind: &Kind, field: Field) -> Option<Self> {
+        Some(match (kind, field) {
+            (Kind::Combine { mode, .. }, Field::ExtrusionEnd) => Self::End(*mode),
+            (Kind::Hole { .. }, Field::Size(4)) => Self::HoleKind,
+            (Kind::Hole { .. }, Field::Size(5)) => Self::Metric,
+            (Kind::Pattern { .. }, Field::Size(0)) => Self::Axis,
+            (Kind::Mirror { .. }, Field::Size(0)) => Self::Plane,
+            (Kind::Revolve { sketch, .. }, Field::Size(1)) => Self::Revolve(*sketch),
+            _ => return None,
+        })
+    }
+
+    fn labels(self, doc: &Document, shown: &str) -> Vec<String> {
+        use solid_model::{ExtrusionEnd, HoleKind, Metric};
+        let mut labels: Vec<&str> = match self {
+            Self::End(mode) => [
+                ExtrusionEnd::Blind,
+                ExtrusionEnd::ThroughAll,
+                ExtrusionEnd::UpToFace,
+                ExtrusionEnd::UpToNext,
+            ]
+            .into_iter()
+            .filter(|end| *end != ExtrusionEnd::ThroughAll || mode == CombineMode::Cut)
+            .map(|end| end.label())
+            .collect(),
+            Self::HoleKind => HoleKind::ALL.iter().map(|kind| kind.label()).collect(),
+            Self::Metric => Metric::names().collect(),
+            Self::Axis => vec!["X", "Y", "Z"],
+            Self::Plane => vec!["Front", "Top", "Right"],
+            Self::Revolve(sketch) => {
+                let mut names = vec!["vertical".to_string()];
+                if let Some(s) = features::sketch(doc, sketch) {
+                    names.extend(
+                        features::loose_lines(s)
+                            .filter_map(|(id, _)| doc.sketch_curve_name(sketch, id)),
+                    );
+                }
+                return names;
+            }
+        };
+        // A picked reference can be kept or replaced by one of the fixed directions.
+        if matches!(self, Self::Axis | Self::Plane) && !labels.contains(&shown) {
+            labels.insert(0, shown);
+        }
+        labels.into_iter().map(str::to_owned).collect()
+    }
+}
+
+pub(super) fn controls() -> [(LiveId, LiveId); 4] {
+    [
+        (live_id!(param0), live_id!(choice0)),
+        (live_id!(param1), live_id!(choice1)),
+        (live_id!(param4), live_id!(choice4)),
+        (live_id!(param5), live_id!(choice5)),
+    ]
+}
+
+impl App {
+    fn field_choice(&self, key: LiveId) -> Option<(ItemId, Choices, Field, &str)> {
+        let id = self.s.props_item?;
+        let (_, field, text) = self.s.shown_fields.iter().find(|(k, _, _)| *k == key)?;
+        Some((
+            id,
+            Choices::for_field(&self.s.doc.item(id)?.kind, *field)?,
+            *field,
+            text,
+        ))
+    }
+
+    pub(super) fn open_field_choice(&mut self, cx: &mut Cx, key: LiveId) {
+        self.commit_fields(cx, None);
+        let Some((id, choices, _, shown)) = self.field_choice(key) else {
+            return;
+        };
+        let labels = choices.labels(&self.s.doc, shown);
+        let rect = self.ui.widget(cx, &[key]).area().rect(cx);
+        self.open_choices(
+            cx,
+            rect.pos + dvec2(0., rect.size.y),
+            tree_menu::Target::Choice(id, key),
+            labels,
+            shown.to_owned(),
+        );
+    }
+
+    pub(super) fn choose_field_value(
+        &mut self,
+        cx: &mut Cx,
+        owner: ItemId,
+        key: LiveId,
+        value: String,
+    ) {
+        let Some((id, _, field, shown)) = self.field_choice(key) else {
+            return;
+        };
+        if id != owner || value == shown {
+            return;
+        }
+        let shown = shown.to_owned();
+        if let Some(message) =
+            FieldExit::Return(value).finish_displayed(&mut self.s, id, field, &shown)
+        {
+            self.status(cx, &message);
+            self.document_changed(cx);
+        }
+    }
+
+    fn open_section_planes(&mut self, cx: &mut Cx) {
+        let shown = self.ui.text_input(cx, ids!(section_plane)).text();
+        let labels = Choices::Plane.labels(&self.s.doc, &shown);
+        let rect = self.ui.widget(cx, ids!(section_plane)).area().rect(cx);
+        self.open_choices(
+            cx,
+            rect.pos + dvec2(0., rect.size.y),
+            tree_menu::Target::SectionPlane,
+            labels,
+            shown,
+        );
+    }
+
+    pub(super) fn choice_clicked(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
+        if self
+            .ui
+            .button(cx, ids!(choose_section_plane))
+            .clicked(actions)
+        {
+            self.open_section_planes(cx);
+            return true;
+        }
+        for (field, button) in controls() {
+            if self.ui.button(cx, &[button]).clicked(actions) {
+                self.open_field_choice(cx, field);
+                return true;
+            }
+        }
+        false
+    }
+
+    pub(super) fn click_choice_field(&mut self, cx: &mut Cx, event: &Event) -> bool {
+        let Event::MouseDown(m) = event else {
+            return false;
+        };
+        if !m.button.is_primary() || self.s.file.is_some() || !self.s.accepts_commands() {
+            return false;
+        }
+        if self.s.view_section().is_some()
+            && self
+                .ui
+                .widget(cx, ids!(section_plane))
+                .area()
+                .rect(cx)
+                .contains(m.abs)
+        {
+            self.open_section_planes(cx);
+            return true;
+        }
+        for (key, _) in controls() {
+            if self.field_choice(key).is_some()
+                && self.ui.widget(cx, &[key]).area().rect(cx).contains(m.abs)
+            {
+                if self.s.begin_interaction(Interaction::Command) {
+                    self.sync_section(cx);
+                }
+                self.open_field_choice(cx, key);
+                return true;
+            }
+        }
+        false
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solid_model::{Axis, FacePick, Plane3};
+    use solid_model::{PatternKind, ShapeKind};
+
+    fn values(doc: &Document, id: ItemId, field: Field, shown: &str) -> Vec<String> {
+        Choices::for_field(&doc.item(id).unwrap().kind, field)
+            .map_or_else(Vec::new, |c| c.labels(doc, shown))
+    }
+
+    #[test]
+    fn the_panel_offers_the_words_each_feature_accepts_and_leaves_numeric_fields_alone() {
+        let mut doc = Document::default();
+        let plate = doc.add(ShapeKind::Box);
+        let hole = doc
+            .hole(
+                plate,
+                2.,
+                None,
+                FacePick {
+                    point: [0., 10., 0.],
+                    normal: [0., 1., 0.],
+                },
+            )
+            .unwrap();
+        assert_eq!(
+            values(&doc, hole, Field::Size(4), "Simple"),
+            ["Simple", "Counterbore", "Countersink", "Tapped"]
+        );
+        assert!(values(&doc, hole, Field::Size(5), "custom").contains(&"M2.5".to_string()));
+        for i in [0, 1, 2, 3, 6, 7] {
+            assert!(values(&doc, hole, Field::Size(i), "2").is_empty());
+        }
+        let row = doc
+            .pattern(
+                hole,
+                PatternKind::Linear {
+                    axis: Axis::X,
+                    spacing: 3.,
+                    count: 2,
+                },
+            )
+            .unwrap();
+        assert_eq!(values(&doc, row, Field::Size(0), "X"), ["X", "Y", "Z"]);
+        assert!(values(&doc, row, Field::Size(1), "3").is_empty());
+        let mirror = doc.mirror(row, Plane3::Xy, 0., true).unwrap();
+        assert_eq!(
+            values(&doc, mirror, Field::Size(0), "Front"),
+            ["Front", "Top", "Right"]
+        );
+        for mode in [CombineMode::Cut, CombineMode::Union] {
+            let stock = doc.add(ShapeKind::Box);
+            let tool = doc.add(ShapeKind::Cylinder);
+            let feature = doc.combine(mode, &[stock, tool]).unwrap();
+            let choices = values(&doc, feature, Field::ExtrusionEnd, "Blind");
+            assert!(choices.iter().any(|s| s == "Up to Face"));
+            assert_eq!(
+                choices.iter().any(|s| s == "Through All"),
+                mode == CombineMode::Cut
+            );
+        }
+    }
+    #[test]
+    fn a_picked_direction_stays_available_and_a_revolve_lists_its_own_loose_lines() {
+        use solid_model::{LooseCurve, SketchPoint::At};
+        let mut doc = Document::new();
+        for (kind, current) in [
+            (Choices::Axis, "Edge"),
+            (Choices::Axis, "Picked axis"),
+            (Choices::Plane, "Picked face"),
+        ] {
+            let labels = kind.labels(&doc, current);
+            assert_eq!(labels[0], current);
+            assert_eq!(labels.len(), 4);
+        }
+        let sketch = doc.add_sketch(solid_engine::Plane::Xy);
+        doc.sketch_add(
+            sketch,
+            solid_engine::Outline::Rect {
+                center: [12., 0.],
+                size: [6., 8.],
+            },
+        )
+        .unwrap();
+        let line = doc
+            .sketch_add_curve(
+                sketch,
+                LooseCurve::Line {
+                    a: At([0., 0.]),
+                    b: At([0., 5.]),
+                },
+            )
+            .unwrap();
+        let rev = doc.revolve(sketch, 360.).unwrap();
+        assert_eq!(
+            values(&doc, rev, Field::Size(1), "vertical"),
+            [
+                "vertical".to_owned(),
+                doc.sketch_curve_name(sketch, line).unwrap()
+            ]
+        );
+    }
+}

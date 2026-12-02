@@ -16,6 +16,8 @@ script_mod! {
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Target {
     Space,
+    Choice(ItemId, LiveId),
+    SectionPlane,
     Row(ItemId, bool),
     Part(PickedPart),
 }
@@ -25,6 +27,7 @@ enum Operation {
     Run(Command),
     OnRow(ItemId, Command),
     Rename,
+    Choose,
     Measure(PickedPart),
 }
 
@@ -34,7 +37,9 @@ struct Entry(&'static str, Operation);
 impl State {
     fn menu_target_selected(&self, target: Target) -> bool {
         match target {
+            Target::Choice(id, _) => self.props_item == Some(id),
             Target::Space => true,
+            Target::SectionPlane => self.view_section().is_some(),
             Target::Row(id, heading) => self.selection == [id] && self.headings.contains(&id) == heading,
             Target::Part(hit) => self.picks.iter().any(|p| (p.body, p.part) == (hit.body, hit.part)),
         }
@@ -44,6 +49,7 @@ impl State {
         use Operation::{OnRow, Run};
         let mut entries = Vec::new();
         match target {
+            Target::Choice(..) | Target::SectionPlane => {}
             Target::Space => {
                 entries.push(Entry("Fit", Run(Command::Fit)));
                 for (name, view) in [
@@ -143,7 +149,7 @@ pub struct TreeMenu {
     #[rust]
     at: Vec2d,
     #[rust]
-    entries: Vec<Entry>,
+    entries: Vec<(String, Operation)>,
     #[rust]
     target: Option<Target>,
     #[rust]
@@ -187,10 +193,10 @@ impl Widget for TreeMenu {
                 self.entries
                     .iter()
                     .enumerate()
-                    .map(|(i, e)| (LiveId(i as u64).into(), e.0, None)),
+                    .map(|(i, e)| (LiveId(i as u64).into(), e.0.as_str(), None)),
             );
             for (i, entry) in self.entries.iter().enumerate() {
-                self.popup.draw_item(cx, LiveId(i as u64).into(), entry.0);
+                self.popup.draw_item(cx, LiveId(i as u64).into(), &entry.0);
             }
             self.popup.end(cx, Area::Empty, self.at);
         }
@@ -230,10 +236,20 @@ impl App {
             self.refresh_sketches(cx);
             self.refresh_panels(cx);
         }
-        let entries = self.s.context_entries(target);
+        let entries = self.s.context_entries(target).into_iter().map(|entry| (entry.0.to_owned(),entry.1)).collect();
+        self.show_popup(cx, at, target, entries, None);
+    }
+
+    pub(super) fn open_choices(&mut self, cx: &mut Cx, at: Vec2d, target: Target, labels: Vec<String>, shown: String) {
+        let current = labels.iter().position(|l| *l == shown);
+        let entries = labels.into_iter().map(|s|(s,Operation::Choose)).collect();
+        self.show_popup(cx,at,target,entries,current);
+    }
+
+    fn show_popup(&mut self, cx: &mut Cx, at: Vec2d, target: Target, entries: Vec<(String,Operation)>, current: Option<usize>) {
         let widget = self.ui.widget(cx, ids!(tree_menu));
         if let Some(mut menu) = widget.borrow_mut::<TreeMenu>() {
-            menu.popup.init_select_item(LiveId(u64::MAX).into());
+            menu.popup.init_select_item(LiveId(current.map_or(u64::MAX,|i|i as u64)).into());
             menu.revision = self.s.doc.revision();
             menu.mesh = match target {
                 Target::Part(hit) => self.s.bodies.get(&hit.body).map(|b| b.mesh.clone()),
@@ -279,7 +295,7 @@ impl App {
         let Some((target, entry, revision, mesh)) = widget.borrow_mut::<TreeMenu>().and_then(|mut menu| {
             Some((
                 menu.target.take()?,
-                *menu.entries.get(i)?,
+                menu.entries.get(i)?.clone(),
                 menu.revision,
                 menu.mesh.take(),
             ))
@@ -300,12 +316,19 @@ impl App {
             Target::Part(hit) => {
                 self.command(cx, Command::Part(Some(hit), false));
             }
-            Target::Space => {}
+            Target::Space | Target::Choice(..) | Target::SectionPlane => {}
         }
         if !self.s.menu_target_selected(target) && !matches!(entry.1, Operation::Run(Command::Visibility(..))) {
             return true;
         }
         match entry.1 {
+            Operation::Choose => {
+                match target {
+                    Target::Choice(id,key) => self.choose_field_value(cx,id,key,entry.0),
+                    Target::SectionPlane => self.choose_section_plane(cx,&entry.0),
+                    _ => {}
+                }
+            }
             Operation::Run(cmd) => {
                 self.command(cx, cmd);
             }

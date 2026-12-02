@@ -9,6 +9,7 @@
 pub use makepad_widgets;
 
 mod combine;
+mod field_choices;
 mod history;
 mod dimensions;
 mod disk;
@@ -273,7 +274,8 @@ script_mod! {
                         visible: false
                         spacing: 6
                         Label{text: "Section Plane"}
-                        section_plane := TextInput{width: 80 empty_text: ""}
+                        section_plane := TextInput{width: 55 empty_text: ""}
+                        choose_section_plane := ButtonOutline{width: 23 padding: 0 text: "▾" a11y_name: "Choose section plane"}
                         Label{text: "Section Offset"}
                         section_offset := TextInput{width: 90 empty_text: ""}
                         Label{text: "mm"}
@@ -321,12 +323,12 @@ script_mod! {
                                 Row{Caption{text: "Name"} name := Field{}}
                                 driving_row := Row{visible: false driving_caption := Caption{text: "Value"} driving_value := Field{}}
                                 size_heading := Heading{width: Fill text: "Size (mm)"}
-                                param0_row := Row{param0_label := Caption{text: ""} param0 := Field{}}
-                                param1_row := Row{param1_label := Caption{text: ""} param1 := Field{}}
+                                param0_row := Row{param0_label := Caption{text: ""} param0 := Field{} choice0 := ButtonOutline{visible: false width: 25 height: 22 padding: 0 text: "▾" a11y_name: "Choose value"}}
+                                param1_row := Row{param1_label := Caption{text: ""} param1 := Field{} choice1 := ButtonOutline{visible: false width: 25 height: 22 padding: 0 text: "▾" a11y_name: "Choose axis"}}
                                 param2_row := Row{height: 28 param2_label := Caption{text: ""} param2 := Field{}}
                                 param3_row := Row{height: 28 visible: false param3_label := Caption{text: ""} param3 := Field{}}
-                                param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{}}
-                                param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{}}
+                                param4_row := Row{visible: false param4_label := Caption{text: ""} param4 := Field{} choice4 := ButtonOutline{visible: false width: 25 height: 22 padding: 0 text: "▾" a11y_name: "Choose hole kind"}}
+                                param5_row := Row{visible: false param5_label := Caption{text: ""} param5 := Field{} choice5 := ButtonOutline{visible: false width: 25 height: 22 padding: 0 text: "▾" a11y_name: "Choose screw size"}}
                                 param6_row := Row{visible: false param6_label := Caption{text: ""} param6 := Field{}}
                                 param7_row := Row{visible: false param7_label := Caption{text: ""} param7 := Field{}}
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
@@ -2072,6 +2074,9 @@ impl App {
                         [dimensions::Pick::Label(k)] => Field::Dimension(*k),
                         _ => e.picked_outline(&self.s.doc).map_or(Field::Size(i), |key| Field::Outline(key, i)),
                     });
+                    if let Some((_,button)) = field_choices::controls().into_iter().find(|(key,_)| *key == field[0]) {
+                        self.ui.widget(cx,&[button]).set_visible(cx,field_choices::Choices::for_field(&item.kind,target).is_some());
+                    }
                     self.show_field(cx, field, target, value.clone());
                 }
             }
@@ -3010,7 +3015,7 @@ impl MatchEvent for App {
     }
 
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
-        if self.take_menu_command(cx, actions) { return; }
+        if self.take_menu_command(cx, actions) || self.choice_clicked(cx, actions) { return; }
         if self.s.open_elsewhere.is_some() {
             if self.ui.button(cx, ids!(open_anyway)).clicked(actions) {
                 self.answer_open_elsewhere(cx, true);
@@ -3499,7 +3504,7 @@ impl AppMain for App {
         if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::ReturnKey) { solid_engine::sketch_trace::mark("Return"); }
         let draw = matches!(event, Event::Draw(_)) && solid_engine::sketch_trace::enabled();
         let _frame = draw.then(|| solid_engine::sketch_trace::span("frame"));
-        if self.dismiss_tree_menu(cx,event) { return; }
+        if self.dismiss_tree_menu(cx,event) || self.click_choice_field(cx,event) { return; }
         if let Event::MouseDown(m)=event {
             if self.inspector.is_some() && !self.ui.widget(cx,ids!(viewport)).area().rect(cx).contains(m.abs)
                 && !self.ui.widget(cx,ids!(driving_row)).area().rect(cx).contains(m.abs) {
