@@ -41,7 +41,7 @@ pub(super) struct Record {
 pub(super) struct Offer {
     dir: PathBuf,
     pub original: Option<PathBuf>,
-    pub time: SystemTime,
+    version: CopyVersion,
 }
 
 impl Record {
@@ -196,12 +196,27 @@ impl Record {
     }
 }
 
-fn copy_time(dir: &Path) -> io::Result<SystemTime> {
+#[derive(Clone, PartialEq, Eq)]
+struct CopyVersion {
+    time: SystemTime,
+    length: u64,
+    #[cfg(unix)]
+    identity: (u64, u64),
+}
+
+fn copy_version(dir: &Path) -> io::Result<CopyVersion> {
     let metadata = fs::symlink_metadata(dir.join(COPY))?;
     if !metadata.is_file() {
         return Err(io::Error::other("invalid recovery document"));
     }
-    metadata.modified()
+    #[cfg(unix)]
+    use std::os::unix::fs::MetadataExt;
+    Ok(CopyVersion {
+        time: metadata.modified()?,
+        length: metadata.len(),
+        #[cfg(unix)]
+        identity: (metadata.dev(), metadata.ino()),
+    })
 }
 
 // Damaged metadata must fail promptly too (e.g. an entry that became a FIFO).
@@ -255,7 +270,7 @@ fn open_record(dir: &Path, adopt: bool) -> io::Result<Option<Record>> {
 
 impl Offer {
     pub fn label(&self, offers: &[Offer]) -> String {
-        let age = self.time.elapsed().unwrap_or_default().as_secs();
+        let age = self.version.time.elapsed().unwrap_or_default().as_secs();
         let when = match age {
             0..60 => "less than a minute ago".to_owned(),
             60..120 => "1 minute ago".into(),
@@ -283,6 +298,7 @@ impl Offer {
             })
             .unwrap_or("Untitled".into());
         let seconds = self
+            .version
             .time
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()
@@ -309,7 +325,7 @@ impl Offer {
     fn checked(&self, adopt: bool) -> io::Result<Record> {
         let record = open_record(&self.dir, adopt)?
             .ok_or_else(|| io::Error::other("another window is using this recovery copy"))?;
-        if self.dir.join("clean").try_exists()? || copy_time(&self.dir)? != self.time {
+        if self.dir.join("clean").try_exists()? || copy_version(&self.dir)? != self.version {
             return Err(io::Error::other(
                 "the recovery copy has changed; check the current offer",
             ));
@@ -349,7 +365,7 @@ pub(super) fn offers(root: &Path, opened: Option<&Path>) -> io::Result<Scan> {
             if dir.join("clean").try_exists()? {
                 return Ok(None);
             }
-            let time = copy_time(&dir)?;
+            let version = copy_version(&dir)?;
             let (original, _) = origin(&dir)?;
             if let Some(opened) = &opened {
                 let Some(path) = &original else {
@@ -364,7 +380,7 @@ pub(super) fn offers(root: &Path, opened: Option<&Path>) -> io::Result<Scan> {
                 }
                 if fs::metadata(opened)
                     .and_then(|m| m.modified())
-                    .is_ok_and(|m| m >= time)
+                    .is_ok_and(|m| m >= version.time)
                 {
                     return Ok(None);
                 }
@@ -372,7 +388,7 @@ pub(super) fn offers(root: &Path, opened: Option<&Path>) -> io::Result<Scan> {
             Ok(Some(Offer {
                 dir: dir.clone(),
                 original,
-                time,
+                version,
             }))
         };
         match inspect() {
@@ -387,7 +403,12 @@ pub(super) fn offers(root: &Path, opened: Option<&Path>) -> io::Result<Scan> {
             }
         }
     }
-    found.sort_by(|a, b| b.time.cmp(&a.time).then_with(|| a.dir.cmp(&b.dir)));
+    found.sort_by(|a, b| {
+        b.version
+            .time
+            .cmp(&a.version.time)
+            .then_with(|| a.dir.cmp(&b.dir))
+    });
     Ok(Scan {
         offers: found,
         unreadable,
@@ -424,7 +445,7 @@ mod tests {
         let mut active = None;
         Record::snapshot(&mut active, &root, Some(&path), None, Document::new()).unwrap();
         drop(active);
-        let time = offers(&root, None).unwrap().offers[0].time;
+        let time = offers(&root, None).unwrap().offers[0].version.time;
         let file = fs::File::options().write(true).open(&path).unwrap();
         file.set_modified(time - Duration::from_secs(10)).unwrap();
         assert_eq!(offers(&root, Some(&path)).unwrap().offers.len(), 1);
@@ -441,6 +462,28 @@ mod tests {
         file.set_modified(time + Duration::from_secs(10)).unwrap();
         assert!(offers(&root, Some(&path)).unwrap().offers.is_empty());
         assert_eq!(offers(&root, None).unwrap().offers.len(), 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_old_offer_cannot_discard_a_replacement_with_identical_length_and_timestamp() {
+        let root = Temp::new();
+        let mut active = None;
+        Record::snapshot(&mut active, &root, None, None, Document::new()).unwrap();
+        drop(active);
+        let offer = offers(&root, None).unwrap().offers.pop().unwrap();
+        let path = offer.dir.join(COPY);
+        let replacement = offer.dir.join("replacement");
+        fs::copy(&path, &replacement).unwrap();
+        fs::File::options()
+            .write(true)
+            .open(&replacement)
+            .unwrap()
+            .set_modified(offer.version.time)
+            .unwrap();
+        fs::rename(&replacement, &path).unwrap();
+        assert!(offer.claim().is_err());
+        assert!(offers(&root, None).unwrap().offers[0].claim().is_ok());
     }
 
     #[test]
