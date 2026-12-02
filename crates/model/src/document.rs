@@ -8,6 +8,8 @@ mod deletion;
 mod history;
 pub use history::{HistoryBuild, HistoryRow};
 mod attachment;
+mod extrusions;
+pub use extrusions::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, ExtrusionSettings, PreparedExtrusion};
 pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
@@ -59,7 +61,7 @@ pub enum Kind {
     Pattern { source: ItemId, whole_body: bool, pattern: PatternKind },
     Mirror { source: ItemId, whole_body: bool, plane: Plane3, offset: f64, keep: bool },
     /// The first input is the base. The others are applied to it in order.
-    Combine { mode: CombineMode, inputs: Vec<ItemId> },
+    Combine { mode: CombineMode, inputs: Vec<ItemId>, end: ExtrusionEnd },
 }
 
 /// A root or an input to a modeling feature.
@@ -365,7 +367,7 @@ impl Document {
         let item = Item {
             id,
             name: format!("{label} {}", self.next_number(label)),
-            kind: Kind::Combine { mode, inputs: ids.to_vec() },
+            kind: Kind::Combine { mode, inputs: ids.to_vec(), end: ExtrusionEnd::Blind },
             position: [0.0; 3],
             rotation: [0.0; 3],
             color: self.item(*base)?.color,
@@ -513,7 +515,7 @@ impl Document {
                     }
                 }
                 Kind::Combine { inputs, .. } if item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id)) => Some(placed(inputs.first()?)?),
-                Kind::Combine { mode, inputs } => {
+                Kind::Combine { mode, inputs, end } => {
                     let mode = match mode {
                         CombineMode::Union => BoolMode::Union,
                         CombineMode::Cut => BoolMode::Difference,
@@ -522,7 +524,22 @@ impl Document {
                     let (base, tools) = inputs.split_first()?;
                     let a = Box::new(placed(base)?);
                     let tools = tools.iter().map(placed).collect::<Option<Vec<_>>>()?;
-                    Some(Solid::Boolean { mode, a, tools })
+                    if *end == ExtrusionEnd::Blind {
+                        Some(Solid::Boolean { mode, a, tools })
+                    } else {
+                        let mut tools = tools.into_iter();
+                        let end = match end {
+                            ExtrusionEnd::ThroughAll => solid_engine::ExtrusionLimit::ThroughAll,
+                            ExtrusionEnd::UpToNext => solid_engine::ExtrusionLimit::Next,
+                            ExtrusionEnd::UpToFace => {
+                                let mut name = item.pick_names.first()?.clone()?;
+                                self.describe_pick(&mut name);
+                                solid_engine::ExtrusionLimit::Face(Box::new(name))
+                            }
+                            ExtrusionEnd::Blind => unreachable!(),
+                        };
+                        Some(Solid::ExtrudeUntil { stock: a, tool: Box::new(tools.next()?), mode, end })
+                    }
                 }
             }?;
             let solid = match &item.kind {
@@ -537,8 +554,10 @@ impl Document {
             };
             let solid = if tagged && !(item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id))) {
                 let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
-                tag.picks.clone_from(&item.pick_names);
-                for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }
+                if !matches!(item.kind, Kind::Combine { .. }) {
+                    tag.picks.clone_from(&item.pick_names);
+                    for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }
+                }
                 let section = match &item.kind {
                     Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Sweep {profile:sketch,..} => Some(*sketch),
                     Kind::Loft {sections} => { tag.loft_sections.clone_from(sections); sections.first().copied() },

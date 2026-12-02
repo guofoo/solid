@@ -869,7 +869,7 @@ fn combining_two_roots_makes_a_new_root_and_keeps_its_inputs_in_order() {
     assert_eq!(&doc.items()[..3], before);
     let item = doc.item(union).unwrap();
     assert_eq!(item.name, "Union 1");
-    assert_eq!(item.kind, Kind::Combine { mode: CombineMode::Union, inputs: vec![b, a] });
+    assert_eq!(item.kind, Kind::Combine { mode: CombineMode::Union, inputs: vec![b, a], end: ExtrusionEnd::Blind });
     assert_eq!(item.shape(), None);
     assert_eq!(item.color, [12, 34, 56]);
     assert!(item.visible);
@@ -1099,7 +1099,7 @@ fn combine_input_edits_and_removal_undo_and_redo_as_single_steps() {
     let edited = doc.items().to_vec();
     doc.remove(&[c]);
     let removed = doc.items().to_vec();
-    assert_eq!(doc.item(cut).unwrap().kind, Kind::Combine { mode: CombineMode::Cut, inputs: vec![a, b] });
+    assert_eq!(doc.item(cut).unwrap().kind, Kind::Combine { mode: CombineMode::Cut, inputs: vec![a, b], end: ExtrusionEnd::Blind });
     assert_eq!(item_ids(doc.inputs_of(cut)), [a, b]);
 
     for snapshot in [&edited, &combined, &before] {

@@ -14,6 +14,7 @@ mod dimensions;
 mod disk;
 mod export;
 mod features;
+mod extrusion_ends;
 mod field_number;
 use field_number::{Quantity, read_value};
 mod finish;
@@ -520,10 +521,10 @@ struct State {
     repair_view: Option<ItemId>,
     rollback: Option<ItemId>,
     rollback_sketches: Vec<ItemId>,
-    cut_worker: Option<Worker>,
+    extrusion_worker: Option<Worker>,
     revolve_worker: Option<Worker>,
     pending_revolve: Option<(u64, ItemId)>,
-    pending_cut: Option<(u64, ItemId, ItemId)>,
+    pending_extrusion: Option<features::PendingExtrusion>,
     pending_pattern: Option<patterns::Pending>,
     section_worker: Option<Worker>,
     section_request: u64,
@@ -732,7 +733,7 @@ impl State {
         if let Some(p) = &self.pending_modifier { return Some(format!("{:?}", p.tool())); }
         if let Some(p) = &self.pending_pattern { return Some(p.tool().label().into()); }
         if let Some(p) = &self.pending_sections { return Some(format!("{:?}", p.command)); }
-        if self.pending_cut.is_some() { return Some("Extrude Cut".into()); }
+        if let Some(pending) = &self.pending_extrusion { return Some(pending.name().into()); }
         self.pending_revolve.map(|_| "Revolve".into())
     }
 
@@ -845,10 +846,10 @@ impl Default for State {
             repair_view: None,
             rollback: None,
             rollback_sketches: Vec::new(),
-            cut_worker: None,
+            extrusion_worker: None,
             revolve_worker: None,
             pending_revolve: None,
-            pending_cut: None,
+            pending_extrusion: None,
             pending_pattern: None,
             section_worker: None,
             section_request: 0,
@@ -943,11 +944,15 @@ enum Field {
     Point(u32, usize),
     Dimension(u32),
     Density,
+    ExtrusionEnd,
 }
 
 fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> String {
     let Some(item) = doc.item(id) else { return "Object no longer exists".into() };
     let text = text.trim();
+    if matches!(field, Field::ExtrusionEnd) {
+        return extrusion_ends::edit_end(doc, id, text, None);
+    }
     if matches!(field, Field::Name) {
         if text.is_empty() {
             return format!("Name cannot be empty. Kept {}", item.name);
@@ -972,6 +977,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
     }
     let quantity = match (field, &item.kind) {
         (Field::Density, _) => Quantity::Scalar,
+        (Field::Size(1), solid_model::Kind::Combine { .. }) => Quantity::Length,
         (Field::Rotation(_), _) | (Field::Size(0), solid_model::Kind::Revolve { .. })
         | (Field::Size(1), solid_model::Kind::Extrude { .. }) => Quantity::Angle,
         (Field::Dimension(k), _) if features::sketch(doc, id).is_some_and(|sketch| {
@@ -1006,6 +1012,12 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             dimensions::with_state(doc, id, message)
         }
         Field::Size(i) => {
+            if i == 1 && doc.extrusion_settings(id).is_some() {
+                return match doc.set_extrusion_depth(id, value) {
+                    Ok(()) => format!("Blind depth {} mm", show_number(value)),
+                    Err(reason) => reason,
+                };
+            }
             if let solid_model::Kind::Extrude { both, height, .. } = item.kind {
                 if i == 1 {
                     return match doc.set_extrude_draft(id, value) {
@@ -1056,7 +1068,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             doc.set_density(id, value);
             format!("Density {} g/cm³", show_number(value))
         }
-        Field::Outline(..) | Field::Name => unreachable!(),
+        Field::Outline(..) | Field::Name | Field::ExtrusionEnd => unreachable!(),
     }
 }
 
@@ -1071,7 +1083,10 @@ impl FieldExit {
         !matches!(self, Self::Blur(_))
     }
 
-    fn finish_on_face(self, doc: &mut Document, id: ItemId, field: Field, shown: &str, face: Option<&finish::HoleFace>) -> Option<String> {
+    fn finish_on_face(self, doc: &mut Document, id: ItemId, field: Field, shown: &str, face: Option<&finish::HoleFace>, end_face: Option<solid_engine::PickName>) -> Option<String> {
+        if let (Field::ExtrusionEnd, Self::Return(text) | Self::Blur(text)) = (field, &self) {
+            return (shown != text).then(|| extrusion_ends::edit_end(doc, id, text, end_face));
+        }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
             if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
                 return (shown != text).then(|| match face {
@@ -1269,9 +1284,8 @@ impl App {
         if s.pending_revolve.is_some_and(|(rev, sk)| rev != s.doc.revision() || s.selection != [sk] || s.editor.is_some()) {
             s.pending_revolve = None;
         }
-        if s.pending_cut.is_some_and(|(rev, sk, body)| rev != s.doc.revision() || s.editor.is_some()
-            || !s.cut_selection(sk,body)) {
-            s.pending_cut = None;
+        if s.pending_extrusion.as_ref().is_some_and(|pending| !pending.current(s)) {
+            s.pending_extrusion = None;
         }
         self.show_scene(cx);
         self.refresh_sketches(cx);
@@ -1310,7 +1324,8 @@ impl App {
         let revision = self.s.doc.revision();
         for &(key, field, ref shown) in &self.s.shown_fields {
             let text = self.ui.text_input(cx, &[key]).text();
-            if let Some(message) = FieldExit::Blur(text).finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
+            let end_face = matches!(field, Field::ExtrusionEnd).then(|| self.s.extrusion_end_face(id)).flatten();
+            if let Some(message) = FieldExit::Blur(text).finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref(), end_face) {
                 let changed = revision != self.s.doc.revision();
                 if changed { self.document_changed(cx); } else { self.status(cx, &message); }
                 return Some(changed);
@@ -1398,13 +1413,15 @@ impl App {
                 }
             } else { self.stale_feature_reply(cx); }
         }
-        if let Some(reply) = self.s.cut_worker.as_ref().and_then(Worker::poll) {
-            let apply = self.s.pending_cut.is_some_and(|(rev, sk, body)| rev == reply.revision &&
-                rev == self.s.doc.revision() && self.s.cut_selection(sk,body));
-            if !apply { self.stale_feature_reply(cx); }
-            else if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(Feature::Cut))) {
-                self.apply_feature_reply(cx, reply, State::finish_cut);
-            }
+        if let Some(reply) = self.s.extrusion_worker.as_ref().and_then(Worker::poll) {
+            let feature = self.s.pending_extrusion.as_ref()
+                .filter(|pending| pending.revision == reply.revision && pending.current(&self.s))
+                .map(features::PendingExtrusion::feature);
+            if let Some(feature) = feature {
+                if self.ready_for_reply(cx, Command::Sketch(SketchCommand::Feature(feature))) {
+                    self.apply_feature_reply(cx, reply, State::finish_extrusion);
+                }
+            } else { self.stale_feature_reply(cx); }
         }
         if let Some(reply) = self.s.revolve_worker.as_ref().and_then(Worker::poll) {
             let apply = reply.bodies.first().is_some_and(|(sk, _)| self.s.pending_revolve == Some((reply.revision, *sk)))
@@ -1629,8 +1646,11 @@ impl App {
             self.ui
                 .label(cx, ids!(position_heading))
                 .set_text(cx, &self.s.position_heading(item.id));
+            let extrusion = self.s.doc.extrusion_settings(item.id);
             let params = if sketching {
                 panel.fields
+            } else if let Some(settings) = extrusion {
+                extrusion_ends::fields(settings)
             } else {
                 let mut params = sketch_ui::params(item, None);
                 if let solid_model::Kind::Mirror { .. } = item.kind {
@@ -1667,8 +1687,10 @@ impl App {
             let both = self.ui.check_box(cx, ids!(both_sides));
             self.ui
                 .widget(cx, ids!(both_sides))
-                .set_visible(cx, matches!(item.kind, solid_model::Kind::Extrude { .. }));
-            if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
+                .set_visible(cx, extrusion.is_some() || matches!(item.kind, solid_model::Kind::Extrude { .. }));
+            if let Some(settings) = extrusion {
+                both.set_active(cx, settings.both, Animate::No);
+            } else if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
             self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, matches!(item.kind, solid_model::Kind::Hole { .. }));
@@ -1698,7 +1720,8 @@ impl App {
                     self.ui.widget(cx, field).set_visible(cx, ready);
                     self.ui.label(cx, label).set_text(cx, caption);
                     if !ready { continue; }
-                    let target = self.s.editor.as_ref().map_or(Field::Size(i), |e| match e.picked.as_slice() {
+                    let default = if extrusion.is_some() && i == 0 { Field::ExtrusionEnd } else { Field::Size(i) };
+                    let target = self.s.editor.as_ref().map_or(default, |e| match e.picked.as_slice() {
                         [dimensions::Pick::Point(p)] => Field::Point(*p, i),
                         [dimensions::Pick::Label(k)] => Field::Dimension(*k),
                         _ => e.picked_outline(&self.s.doc).map_or(Field::Size(i), |key| Field::Outline(key, i)),
@@ -2177,7 +2200,8 @@ impl App {
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
-            if let Some(status) = exit.finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
+            let end_face = matches!(field, Field::ExtrusionEnd).then(|| self.s.extrusion_end_face(id)).flatten();
+            if let Some(status) = exit.finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref(), end_face) {
                 message = Some(status);
             }
         }
@@ -2738,9 +2762,17 @@ impl MatchEvent for App {
         }
         if let Some(both) = self.ui.check_box(cx, ids!(both_sides)).changed(actions) {
             if let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) {
-                if let solid_model::Kind::Extrude { height, .. } = item.kind {
-                    self.s.doc.set_extrude(item.id, height, both);
-                    self.status(cx, if both { "Extrude on both sides" } else { "Extrude on one side" });
+                let tool = match item.kind {
+                    solid_model::Kind::Extrude { height, .. } => Some((item.id, height)),
+                    _ => self.s.doc.extrusion_settings(item.id).map(|s| (s.tool, s.height)),
+                };
+                if let Some((tool, height)) = tool {
+                    let message = if self.s.doc.set_extrude(tool, height, both) {
+                        if both { "Extrude on both sides" } else { "Extrude on one side" }
+                    } else if both {
+                        "Choose one side for Up to Face or Up to Next."
+                    } else { "Extrude on one side" };
+                    self.status(cx, message);
                     self.document_changed(cx);
                 }
             }
@@ -2888,13 +2920,13 @@ impl AppMain for App {
                     for worker in [
                         s.modifier_worker.as_ref().filter(|_| s.pending_modifier.is_some() || s.pending_pattern.is_some()),
                         s.section_worker.as_ref().filter(|_| s.pending_sections.is_some()),
-                        s.cut_worker.as_ref().filter(|_| s.pending_cut.is_some()),
+                        s.extrusion_worker.as_ref().filter(|_| s.pending_extrusion.is_some()),
                         s.revolve_worker.as_ref().filter(|_| s.pending_revolve.is_some()),
                     ].into_iter().flatten() { worker.cancel(); }
                     s.pending_modifier = None;
                     s.pending_pattern = None;
                     s.pending_sections = None;
-                    s.pending_cut = None;
+                    s.pending_extrusion = None;
                     s.pending_revolve = None;
                     self.command(cx, Command::Pick(None, false));
                     self.status(cx, &format!("{name} cancelled"));
@@ -4527,7 +4559,7 @@ fn an_unapplied_cut_reports_its_reason_while_a_pattern_is_pending() {
     app.s.start_pattern(patterns::PatternTool::Mirror);
     assert!(app.s.pending_pattern.is_some());
     let reply = solid_engine::Built { revision: app.s.doc.revision(), bodies: Vec::new() };
-    app.apply_feature_reply(&mut cx, reply, State::finish_cut);
+    app.apply_feature_reply(&mut cx, reply, State::finish_extrusion);
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Command result could not be applied to the requested inputs");
 }
 
