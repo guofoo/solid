@@ -107,3 +107,27 @@ fn an_unreadable_optional_name_opens_at_its_saved_point_and_explains_the_repair(
     assert!(reopened.open_notes()[0].contains("stored point"));
     assert_eq!(bodies(&doc), bodies(&reopened));
 }
+
+#[test]
+fn old_loft_cap_and_side_roles_reopen_at_the_saved_point_with_a_notice() {
+    use solid_engine::{FacePick,Outline,PickName,Plane,SurfaceName};
+    let mut doc = Document::new();
+    let sections=[0.,10.].map(|h|{
+        let id=doc.add_sketch(Plane::Xz);
+        doc.sketch_add(id,Outline::Rect{center:[0.;2],size:[40.,22.]}).unwrap();
+        doc.set_position(id,[0.,h,0.]);
+        id
+    });
+    let loft=doc.loft(&sections).unwrap();
+    let at=FacePick {point:[6.,10.,2.],normal:[0.,1.,0.]};
+    let h=doc.hole(loft,2.,Some(3.),at).unwrap();
+    let expected=bodies(&doc);
+    for role in ["top","end","side"] {
+        let name=PickName::new(vec![SurfaceName{item:loft,role:role.into(),curve:None,parents:vec![]}],format!("the {role} of Loft 1"));
+        doc.set_pick_names(h,vec![Some(name)]);
+        let reopened=Document::from_json(&doc.to_json()).unwrap();
+        assert!(reopened.item(h).unwrap().pick_names.is_empty());
+        assert!(reopened.open_notes().iter().any(|n|n.contains("stored point")));
+        assert_eq!(bodies(&reopened),expected);
+    }
+}

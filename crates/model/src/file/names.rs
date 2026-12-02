@@ -234,6 +234,11 @@ pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &std::col
         let outline = match sketch.outlines.as_slice() { [(id, _)] => Some(*id), _ => None };
         Some((item.id, outline))
     }).collect();
+    let lofts: std::collections::HashSet<_> = items.iter().filter(|i| matches!(i.kind,Kind::Loft {..})).map(|i|i.id).collect();
+    fn old_loft(f: &SurfaceName, lofts:&std::collections::HashSet<u64>) -> bool {
+        (lofts.contains(&f.item) && !(f.role=="section cap" && matches!(f.parents.as_slice(),[p] if p.role=="section")))
+            || f.parents.iter().any(|p|old_loft(p,lofts))
+    }
     fn upgrade(f: &mut SurfaceName, owners: &HashMap<u64, Option<u64>>) -> bool {
         if f.parents.is_empty() && matches!(f.role.as_str(), "top" | "bottom") {
             if let Some(id) = owners.get(&f.item) {
@@ -245,8 +250,14 @@ pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &std::col
     }
     for item in items {
         let mut repaired = false;
+        let mut legacy_loft = false;
         for pick in &mut item.pick_names {
             if let Some(n) = pick {
+                if n.faces.iter().chain(n.ends.iter().flatten()).any(|f|old_loft(f,&lofts)) {
+                    *pick=None;
+                    legacy_loft=true;
+                    continue;
+                }
                 if !n.faces.iter_mut().chain(n.ends.iter_mut().flatten()).all(|f| upgrade(f, &owners)) {
                     *pick = None;
                     repaired = true;
@@ -255,6 +266,11 @@ pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &std::col
         }
         if repaired {
             notes.push(format!("{} uses its stored point because its saved name does not identify a sketch outline", item.name));
+        }
+        if legacy_loft {
+            notes.push(format!("{} uses its stored point because its old loft name does not identify a section",item.name));
+        }
+        if repaired || legacy_loft {
             if item.pick_names.iter().all(Option::is_none) { item.pick_names.clear(); }
         }
     }
