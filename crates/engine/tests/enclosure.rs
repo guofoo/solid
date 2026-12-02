@@ -509,3 +509,61 @@ fn shrinking_a_round_to_a_sharp_corner_cannot_create_a_negative_radius() {
         );
     }
 }
+
+#[test]
+fn opening_both_caps_of_a_filleted_box_or_a_revolved_cup_removes_both_floors() {
+    let rounded = Solid::Fillet {
+        solid: cuboid(100., 40., 70.).into(),
+        radius: 6.,
+        edges: vec![
+            [-50., 0., -35.],
+            [-50., 0., 35.],
+            [50., 0., -35.],
+            [50., 0., 35.],
+        ],
+    };
+    let turned = Solid::Revolve {
+        profile: Profile {
+            outlines: vec![Outline::Rect {
+                center: [5., 9.],
+                size: [10., 18.],
+            }],
+        },
+        plane: Plane::Xy,
+        angle: 360.,
+    };
+    let area = |x: f64, y: f64, r: f64| x * y - (4. - PI) * r * r;
+    for (solid, lo, hi, expected) in [
+        (
+            rounded,
+            -20.,
+            20.,
+            (area(100., 70., 6.) - area(96., 66., 4.)) * 40.,
+        ),
+        (turned, 0., 18., PI * (100. - 64.) * 18.),
+    ] {
+        let tube = Solid::Shell {
+            solid: solid.into(),
+            thickness: 2.,
+            open: vec![
+                FacePick {
+                    point: [0., lo, 0.],
+                    normal: [0., -1., 0.],
+                },
+                FacePick {
+                    point: [0., hi, 0.],
+                    normal: [0., 1., 0.],
+                },
+            ],
+        };
+        for mut engine in [MeshEngine::new(), MeshEngine::for_command()] {
+            let m = engine.build(&tube).unwrap();
+            assert!(
+                m.exact && (m.volume - expected).abs() < 0.0005,
+                "{} {:?}",
+                m.volume,
+                m.approximation_reason()
+            );
+        }
+    }
+}
