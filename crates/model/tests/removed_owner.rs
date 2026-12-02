@@ -19,6 +19,7 @@ fn a_removed_counterbore_keeps_its_last_user_name_even_after_reopen() {
     let m = e
         .build(
             &Solid::Hole {
+                shape: Default::default(),
                 solid: d.tagged_solid_of(outer).unwrap().into(),
                 diameter: 3.,
                 depth: Some(2.),

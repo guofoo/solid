@@ -8,6 +8,7 @@ use solid_viewport::math::{cross, dot, sub};
 pub(super) enum Sections {
     Sweep,
     Loft,
+    Rib,
 }
 
 pub(super) struct Pending {
@@ -71,6 +72,7 @@ fn loft(state: &State, selected: &[ItemId]) -> (Kind, Solid) {
 pub(super) fn description(doc: &Document, kind: &Kind) -> String {
     let name = |id| doc.item(id).unwrap().name.as_str();
     match kind {
+        Kind::Rib {source, sketch, ..} => format!("{} joined to {}", name(*sketch), name(*source)),
         Kind::Sweep { profile, path } => format!("{} along {}", name(*profile), name(*path)),
         Kind::Loft { sections } => format!(
             "{} sections: {}",
@@ -92,7 +94,11 @@ impl State {
             Sections::Loft if self.selection.len() < 2 => return Err("Loft needs two or more sketches: Shift-click them in the list".into()),
             _ => {}
         }
-        self.doc.check_sketch_inputs(&self.selection)?;
+        if command == Sections::Rib {
+            self.doc.check_feature_inputs(&self.selection)?;
+        } else {
+            self.doc.check_sketch_inputs(&self.selection)?;
+        }
         let candidates = match command {
             Sections::Sweep => {
                 let (a, b) = (self.selection[0], self.selection[1]);
@@ -111,6 +117,23 @@ impl State {
                         );
                     }
                 }
+            }
+            Sections::Rib => {
+                let (source, sketch) = match self.selection.as_slice() {
+                    [a,b] if features::sketch(&self.doc,*a).is_some() => (*b,*a),
+                    [a,b] => (*a,*b),
+                    [sketch] if features::sketch(&self.doc,*sketch).is_some() => {
+                        let bodies:Vec<_> = self.doc.roots().into_iter().filter(|i|i.is_body()).collect();
+                        let source = self.doc.sketch_stock(*sketch).map(|(id,_)|id).filter(|id|self.doc.parent_of(*id).is_none())
+                            .or_else(|| match bodies.as_slice() { [body]=>Some(body.id), _=>None })
+                            .ok_or("Shift-select the body and the Rib sketch.")?;
+                        (source,*sketch)
+                    }
+                    _ => return Err("Select a line sketch and its body for Rib.".into()),
+                };
+                let thickness = 6.;
+                let flipped = false;
+                vec![(Kind::Rib {source,sketch,thickness,flipped}, self.doc.rib_candidate(source,sketch,thickness,flipped)?)]
             }
             Sections::Loft => vec![loft(self, &self.selection)],
         };

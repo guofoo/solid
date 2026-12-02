@@ -184,6 +184,7 @@ impl Document {
                             | Kind::Hole { .. }
                             | Kind::Pattern { .. }
                             | Kind::Mirror { keep: true, .. }
+                            | Kind::Rib { .. }
                     ) || repeat
                         || bad_tool.is_some()
                         || matches!(item.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind);

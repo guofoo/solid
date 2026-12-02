@@ -142,7 +142,18 @@ impl Sketch {
     }
 
     pub(super) fn single_path(&self, name: &str, frame: solid_engine::SketchFrame) -> Result<SweepPath, String> {
-        let chain = self.single_chain(Some(name))?;
+        self.path_from_chain(self.single_chain(Some(name))?, frame)
+    }
+
+    pub(in crate::document) fn rib_lines(&self, frame: solid_engine::SketchFrame) -> Result<SweepPath, String> {
+        let (mut chains, branched) = self.chains_where(|id| !self.is_construction(id));
+        if branched || chains.len() != 1 {
+            return Err("Rib needs one open, unbranched chain of sketch lines.".into());
+        }
+        self.path_from_chain(chains.pop().unwrap(), frame)
+    }
+
+    fn path_from_chain(&self, chain: Chain, frame: solid_engine::SketchFrame) -> Result<SweepPath, String> {
         let geometry = self.geometry();
         let mut segments = Vec::with_capacity(chain.edges.len());
         let mut start = None;

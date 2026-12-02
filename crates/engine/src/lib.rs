@@ -24,6 +24,11 @@ pub use extrusion_end::ExtrusionLimit;
 mod repeat;
 pub use repeat::{Repeat, RepeatOperation};
 mod hole_placement;
+mod feature_refusal;
+pub use feature_refusal::FeatureRefusal;
+mod hole_shape;
+mod rib;
+pub use hole_shape::HoleShape;
 pub use hole_placement::HolePlacement;
 pub use names::{NodeTag, PickName, SurfaceName};
 mod finish;
@@ -38,6 +43,7 @@ pub use part_reference::{ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, R
 pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
 mod sketch;
+pub mod sketch_trace;
 mod stl;
 mod topology;
 mod worker;
@@ -148,6 +154,7 @@ pub enum Solid {
     Extrude { profile: Profile, plane: Plane, height: f64, both: bool },
     /// A signed extrusion whose far end is inset by abs(height) * tan(draft).
     DraftedExtrude { profile: Profile, plane: Plane, height: f64, both: bool, draft: f64 },
+    Rib { solid: Box<Solid>, path: Box<SweepPath>, thickness: f64, flipped: bool },
     Sweep { profile: Box<ProfileSection>, path: Box<SweepPath> },
     Loft { sections: Vec<ProfileSection> },
     /// Revolves about the plane's v axis by an angle in (0, 360] degrees.
@@ -165,9 +172,9 @@ pub enum Solid {
     /// Hollow inward, leaving the picked outermost flat faces open. An empty list keeps a closed cavity.
     Shell { solid: Box<Solid>, thickness: f64, open: Vec<FacePick> },
     /// Drill inward from the picked point. No depth means through the whole body.
-    Hole { solid: Box<Solid>, diameter: f64, depth: Option<f64>, at: FacePick },
+    Hole { solid: Box<Solid>, shape: HoleShape, diameter: f64, depth: Option<f64>, at: FacePick },
     /// Drill these entries against the same uncut body, reporting the failing instance.
-    Holes { solid: Box<Solid>, diameter: f64, depth: Option<f64>, seed: FacePick, picks: Vec<FacePick> },
+    Holes { solid: Box<Solid>, shape: HoleShape, diameter: f64, depth: Option<f64>, seed: FacePick, picks: Vec<FacePick> },
     /// Reflect across the plane at `offset` along its normal. With `keep`, union the two halves.
     Mirror { solid: Box<Solid>, plane: Plane3, offset: f64, keep: bool },
     /// `a` combined with every tool in order.
@@ -306,6 +313,7 @@ struct ErrorFeature {
 #[derive(Clone, Debug, PartialEq)]
 enum BuildErrorKind {
     General,
+    InvalidFeature(FeatureRefusal),
     MissingPick,
     Cancelled,
     Refused(approximation::Approximation),
@@ -336,6 +344,10 @@ impl BuildError {
     pub fn feature_detail(&self, feature: &str) -> Option<&str> {
         let context = self.feature.as_ref().filter(|context| context.label == feature)?;
         self.message.get(context.detail_start?..)
+    }
+
+    pub fn feature_refusal(&self) -> Option<FeatureRefusal> {
+        match self.kind { BuildErrorKind::InvalidFeature(cause) => Some(cause), _ => None }
     }
 
     pub fn is_missing_pick(&self) -> bool {

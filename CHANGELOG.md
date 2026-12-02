@@ -80,6 +80,56 @@ One entry per version: what a user can now do, and what is known not to work yet
   Typed lengths and rotations use the same display precision. The document
   keeps the full value.
 
+## v0.25.1 “A sketch that keeps up” (2026-12-02)
+
+Edit a length in a long horizontal/vertical chain, or a diameter on a mirrored group of
+circles, and press Return. On the 61-curve sketch with patterned vents, two mirrors and
+an offset, dragging a boss showed 134 changes of solved position in 3.2 seconds.
+
+| Sketch | Before, ms | After, ms | Slowest of six after, ms | Target, ms |
+| --- | ---: | ---: | ---: | ---: |
+| 20 lines | 5.11 | 3.25 | 4.62 | 10 |
+| 61 curves from sketch tools | 88.48 | 24.49 | 29.72 | 30 |
+| 200 lines sharing endpoints | 2,279.00 | 6.39 | 11.31 | 100 |
+| 200 lines joined by coincidence | 21,424.22 | 9.14 | 19.15 | 300 |
+
+Before and after are medians of six edits on a hidden release window, from the app
+receiving Return to the first updated frame handed to the compositor. The paired runs
+used the same four sketches on an 18-logical-CPU machine with one-minute load averages
+between 16.9 and 28.6 at the start and end of the runs. To repeat,
+run `CARGO_BUILD_JOBS=4 cargo test --release --offline -p solid --test sketch_latency -- --ignored --nocapture`.
+Set `SOLID_SKETCH_REFERENCE=1` for the earlier path.
+
+**Known problems**
+
+- In an earlier run, two of six 20-line edits took 16 ms. Sketch and panel work finished within 1 ms
+  on both. Waiting for the scheduled draw can cost a display frame.
+- Large coupled or redundant sketches can still pause the editor. They use the general
+  solver on the UI thread. A change that invalidates the previous fill needs a fresh
+  triangulation. Only a converged edit enters undo.
+
+## v0.26 “Holes and ribs” (2026-12-02)
+
+- **Hole** has a Kind and a metric Size. Enter Simple, Counterbore, Countersink or
+  Tapped and a coarse screw size from M2 to M12. The drill and seat dimensions
+  remain editable. A changed preset reads “custom”. A tapped hole records the
+  thread and cuts its tap drill. Counterbores and countersinks have named surfaces.
+- **Rib** joins a centred wall to the selected part from one open sketch line or
+  connected chain. Select the sketch and press Rib. With several bodies, Shift-select
+  the stock too. Set Thickness or Flip rib side in the panel. Short ends extend
+  along the sketch to the stock. The sketch follows its face or reference plane.
+- Special holes and ribs use file version 25. Simple holes keep their old geometry.
+  `demos/v0.26.sh` checks a six-hole bolt circle through STEP, a resized chamfered
+  seat, tapped enclosure bosses and a gusset rebuilt after two bracket edits.
+
+**Known problems**
+
+- The metric presets await an independent check against the standards. Tapped holes
+  carry a coarse thread designation without helical geometry.
+- A curved contact can require the triangle backend. Rib refuses a pocket that
+  changes across the wall thickness or has an open side. Draft and separate chains
+  are outside this version.
+
 ## v0.23.1: repairs from the audit (2026-12-02)
 
 - Selecting an ordinary row updates the selection and properties without planning a
@@ -122,7 +172,7 @@ matched on both builds. The runs include other builds on the same machine.
   `solid --export-step out.step part.step` convert it without a window. Units and rigid
   placements are applied during import. A failed solid is listed with the reason and
   the others still open. If all fail, the current document stays in place.
-- A document containing imported geometry uses file version 24. Opening a native file
+- A document containing imported geometry needs at least file version 24. Opening a native file
   with unfamiliar fields now reports how many, shows up to three names and explains
   that Save will drop them. Archived pattern previews stay quiet.
 

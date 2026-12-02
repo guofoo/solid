@@ -3,10 +3,10 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.25 and v0.27 are done and tagged (v0.27 at the gate). In
-work: v0.26, v0.28, v0.29 and v0.30; v0.25.1, which makes a large sketch keep up; and the fix
-round for two independent reviews of the day's versions, which confirmed 34 faults. The code
-audit's first and second repairs are in (v0.23.1).**
+**Status (2026-12-02): v0.1 to v0.27 are done (v0.26 and the audit repairs v0.23.1 at the
+gate). In work: v0.28, v0.29 and v0.30; v0.25.1, which makes a large sketch keep up; and the
+fix release for two independent reviews of the day's versions, which confirmed 34 faults and
+is being integrated on one branch (decision N-069).**
 
 ## How this roadmap works
 
@@ -411,6 +411,22 @@ from one by a pattern; four bosses from one by two mirrors, and the first one mo
 groove from a circle by Offset, and the circle resized; a circle and a rectangle trimmed
 into a keyhole and extruded, the volume against its formula.
 
+### v0.26 "Holes and ribs"
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.26.sh` plays the demo below and checks it.
+The table of screw sizes was written without access to the standards and must be checked
+against them before anyone machines from it.
+
+- A Hole is Simple, Counterbore, Countersink or Tapped, and takes a metric screw size (M2 to
+  M12) that fills its diameters; edited numbers read "custom" (decision N-070).
+- A Rib from one line: a wall of a typed thickness that fills from the line to the part.
+
+Demo script: a flange with six M8 counterbored holes on a bolt circle, each volume against
+its formula; a countersunk hole, and a chamfer that stays on a counterbore's rim from M8 to
+M10; M3 tapped holes in an enclosure's bosses; the surveyed bracket's gusset as one line and
+a thickness, adding exactly 2700 mm3, and still closed after the bracket is resized; a rib
+that cannot close, refused.
+
 ### v0.27 "Exchange in": STEP import
 
 Timebox: half a day. Done on 2026-12-02. `demos/v0.27.sh` plays the demo below and checks it.
@@ -436,10 +452,6 @@ parts from a description, on v0.14.5 and again on v0.19: a pipe flange, an angle
 an enclosure. All three were finished, and every volume worked out by hand matched to three
 decimals. Their first sentence: "nothing can be placed relative to the part". What they
 reached for and did not find, by what it cost them, is the order below. v0.20, v0.21 and v0.24 have landed and are under Done.
-
-### v0.26 "Holes and ribs"
-
-- Counterbored, countersunk and tapped holes by size. A Rib from one line.
 
 ### v0.28 "The tree"
 

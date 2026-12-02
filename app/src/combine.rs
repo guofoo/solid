@@ -13,6 +13,15 @@ pub(super) const EAGER_DEPTH: usize = 128;
 #[cfg(test)]
 thread_local! { static SKETCH_AREA_BUILDS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
 
+pub(super) fn sketch_area_note(profile: &solid_engine::Profile, area: Option<f64>) -> String {
+    if area == Some(0.) {
+        if let Some(warning) = super::features::extrude_warning(profile) { return warning; }
+    }
+    let n = profile.outlines.len();
+    let area = area.map(show_number).unwrap_or_else(|| "unknown".into());
+    format!("{n} closed outline{}, area {area} mm2", if n == 1 { "" } else { "s" })
+}
+
 pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
     while let Some(parent) = doc.parent_of(id) {
         id = parent;
@@ -260,6 +269,8 @@ impl State {
                     if self.checking_input_history(item.id) { format!("{} (checking)",item.name) }
                     else if self.failed_input(item.id).is_some() { format!("{} (waiting)",item.name) }
                     else { format!("{} (failed)", item.name) }
+                } else if let Kind::Hole { spec, diameter, .. } = item.kind {
+                    if spec == Default::default() { item.name.clone() } else { format!("{} ({})", item.name, spec.description(diameter)) }
                 } else {
                     item.name.clone()
                 },
@@ -350,6 +361,7 @@ impl State {
             Kind::Revolve { .. } => "Revolve (degrees)".into(),
             Kind::Extrude { .. } if super::features::cut_tool(&self.doc, item.id) => "Depth (mm), Draft (degrees)".into(),
             Kind::Extrude { .. } => "Height (mm), Draft (degrees)".into(),
+            Kind::Hole { spec, diameter, .. } if *spec != Default::default() => spec.description(*diameter),
             Kind::Imported(body) => format!("Imported STEP solid ({} faces)",body.face_count()),
             Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
             | Kind::Shell { .. } | Kind::Hole { .. } => "Size (mm)".into(),
@@ -357,6 +369,7 @@ impl State {
             Kind::Pattern { pattern: solid_model::PatternKind::Circular { .. } | solid_model::PatternKind::CircularPick { .. }, .. } => "Circular Pattern".into(),
             Kind::Mirror { .. } => "Mirror".into(),
             Kind::Plane(_) => "Reference plane".into(),
+            Kind::Rib { .. } => "Rib (mm)".into(),
             Kind::Combine { mode, inputs, .. } => format!("{mode:?} of {} bodies", inputs.len()),
         }
     }
@@ -389,12 +402,7 @@ impl State {
             #[cfg(test)]
             SKETCH_AREA_BUILDS.with(|n| n.set(n.get() + 1));
             let mesh = solid_engine::sketch_mesh(&profile, s.plane);
-            let warning = mesh.as_ref().ok().filter(|m| m.area == 0.)
-                .and_then(|_| super::features::extrude_warning(&profile));
-            let area = mesh.map(|mesh| show_number(mesh.area))
-                .unwrap_or_else(|_| "unknown".into());
-            let n = s.outlines.len();
-            let text = warning.unwrap_or_else(|| format!("{n} closed outline{}, area {area} mm2", if n == 1 { "" } else { "s" }));
+            let text = sketch_area_note(&profile, mesh.ok().map(|m| m.area));
             self.sketch_readout.replace(Some((revision, item.id, text.clone())));
             return MeasureReadout { numbers: Some(text), state: Ready };
         }

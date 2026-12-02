@@ -26,6 +26,7 @@ fn cases(n: u32) -> Vec<(&'static str, Solid, f64)> {
         })
         .collect();
     let drilled = Solid::Holes {
+        shape: Default::default(),
         solid: plate.clone().into(),
         diameter: 2.,
         depth: None,

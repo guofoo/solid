@@ -21,6 +21,7 @@ fn a_drilled_cap_keeps_the_outline_that_generated_its_island() {
     let start = e
         .build(
             &Solid::Hole {
+                shape: Default::default(),
                 solid: d.tagged_solid_of(base).unwrap().into(),
                 diameter: 4.,
                 depth: Some(2.),
@@ -110,7 +111,7 @@ fn a_hole_keeps_its_item_coordinates_as_one_end_grows_and_its_face_rises() {
     let plate=doc.extrude(sk,10.).unwrap();
     let at=FacePick {point:[-40.,10.,20.],normal:[0.,1.,0.]};
     let mut tag=doc.new_feature_tag("Hole"); tag.capture=true;
-    let cut=engine.build(&Solid::Hole {solid:doc.tagged_solid_of(plate).unwrap().into(), at,
+    let cut=engine.build(&Solid::Hole {shape: Default::default(),solid:doc.tagged_solid_of(plate).unwrap().into(), at,
         diameter:4.,depth:Some(3.)}.tagged(tag)).unwrap();
     let h=doc.hole(plate,4.,Some(3.),at).unwrap();
     doc.set_pick_names(h,cut.captured.clone());

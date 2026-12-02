@@ -27,7 +27,8 @@ Set by the owner on 2026-11-30.
   above for hard work (tricky geometry, debugging, reviews).
 - **Every agent works in its own git worktree** and never edits the shared checkout in place.
   The architect merges. A merge conflict with substance goes back to the engineer who wrote
-  one side of it, with a description of the other side.
+  one side of it, with a description of the other side. When several branches are ready at once,
+  one engineer integrates them on one branch and no side's test is dropped (decision N-069).
 
 ## How we work
 

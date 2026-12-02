@@ -88,6 +88,14 @@ impl Document {
         if revision != self.revision() {
             return Err("The section sketches changed during the build.".into());
         }
+        if let Kind::Rib { source, sketch, thickness, .. } = *kind {
+            let (stock, _) = self.rib_inputs(source, sketch, thickness)?;
+            let (color,density,visible) = (stock.color,stock.density,stock.visible);
+            let id = self.insert_feature("Rib",kind.clone());
+            let item = self.items.iter_mut().find(|i| i.id==id).unwrap();
+            (item.color,item.density,item.visible)=(color,density,visible);
+            return Ok(id);
+        }
         let sweep;
         let (name, ids): (_, &[ItemId]) = match kind {
             Kind::Sweep { profile, path } => {
