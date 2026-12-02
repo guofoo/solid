@@ -351,7 +351,21 @@ fn lower(
 ) -> Result<csg::NodeId, BuildError> {
     if stop() { return Err(BuildError::new("Build cancelled.")); }
     let op = match solid {
-        Solid::Tagged { solid, .. } => return lower(graph, solid, engine, stop, picks),
+        Solid::Tagged { tag, solid } => {
+            if tag.capture {
+                let face = match solid.as_ref() {
+                    Solid::Hole { solid, at, .. } | Solid::Shell { solid, open: Some(at), .. } => Some((solid,at)),
+                    _ => None,
+                };
+                if let Some((source, pick)) = face {
+                    let input = engine.build_preview(source,stop)?;
+                    if input.face_at(tag.hit_point(pick.point),pick.normal).is_none() {
+                        return Err(BuildError::new("The face is no longer at the stored point. Pick it again."));
+                    }
+                }
+            }
+            return lower(graph, solid, engine, stop, picks);
+        }
         Solid::Invalid(reason) => return Err(BuildError::new(reason)),
         Solid::Box { size } => {
             positive("box width (X)", size[0])?;

@@ -64,3 +64,19 @@ fn a_point_far_from_every_edge_is_refused_by_both_engines() {
         assert!(engine.build(&recipe).unwrap_err().message.contains("again"));
     }
 }
+
+#[test]
+fn a_new_face_command_cannot_project_a_distant_click_onto_mesh_stock() {
+    use solid_engine::{FacePick,NodeTag};
+    for stock in [Solid::Box {size:[20.;3]},Solid::Sphere {radius:8.}] {
+        let at=FacePick {point:[0.,100.,0.],normal:[0.,1.,0.]};
+        for feature in [
+            Solid::Hole {solid:stock.clone().into(),diameter:2.,depth:None,at},
+            Solid::Shell {solid:stock.clone().into(),thickness:1.,open:Some(at)},
+        ] {
+            let mut tag=NodeTag::new(32,"Finish"); tag.capture=true;
+            let reason=MeshEngine::mesh_only().build(&feature.tagged(tag)).unwrap_err().message;
+            assert!(reason.contains("Pick it again"),"{reason}");
+        }
+    }
+}

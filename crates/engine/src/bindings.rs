@@ -237,7 +237,10 @@ impl Bindings {
             Solid::Tagged { tag, solid } => {
                 self.prepare(solid, hints, build)?;
                 if tag.capture || tag.picks.iter().any(Option::is_some) {
+                    let before = self.hints.len();
                     self.finish(solid, tag, hints, build)?;
+                    // An unsupported input still needs its original click checked by the mesh command.
+                    if tag.capture && self.hints.len() == before { return Ok(()); }
                     tag.capture = false;
                     tag.set_face_hit(None);
                     tag.picks.clear();
