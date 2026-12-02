@@ -248,12 +248,17 @@ impl SpatialCurve {
 }
 
 impl Mesh {
+    /// A settled Rib can retain individual named references from its exact stock.
+    pub fn has_reference_geometry(&self) -> bool {
+        self.exact || self.face_names.iter().any(Option::is_some)
+    }
+
     pub fn project_edges(
         &self,
         face: &PickName,
         frame: SketchFrame,
     ) -> Result<Vec<ProjectedEdge>, BuildError> {
-        if !self.exact {
+        if !self.exact && self.named_face_index(face).is_err() {
             return Err(BuildError::new("Part references need an exact support body."));
         }
         let (u, v, n) = frame.axes();
@@ -439,7 +444,7 @@ impl Mesh {
         face: usize,
         names: [&PickName; 2],
     ) -> Result<crate::FacePick, BuildError> {
-        if !self.exact {
+        if !self.exact && self.face_name(face).is_none() {
             return Err(BuildError::new("Two edge distances need an exact support body."));
         }
         let frame = self.hole_frame(face)?;
@@ -469,7 +474,7 @@ impl Mesh {
         names: &[PickName; 2],
         entry: P3,
     ) -> Result<[PickName; 2], BuildError> {
-        if !self.exact {
+        if !self.exact && self.face_name(face).is_none() {
             return Err(BuildError::new("Two edge distances need an exact support body."));
         }
         let frame = self.hole_frame(face)?;

@@ -250,8 +250,7 @@ fn open_record(dir: &Path, adopt: bool) -> io::Result<Option<Record>> {
     if !fs::symlink_metadata(&path)?.is_file() {
         return Err(io::Error::other("invalid recovery owner file"));
     }
-    let file = fs::File::options().read(true).write(true).open(path)?;
-    let deadline = std::time::Instant::now() + std::time::Duration::from_millis(150);
+    let file = fs::File::options().read(true).write(true).open(&path)?;
     loop {
         let lock = if adopt {
             file.try_lock()
@@ -265,13 +264,25 @@ fn open_record(dir: &Path, adopt: bool) -> io::Result<Option<Record>> {
                     _owner: crate::disk::FileLock(file),
                 }))
             }
-            // A short shared scan can coincide with the click. Only the worker waits.
-            Err(fs::TryLockError::WouldBlock) if adopt && std::time::Instant::now() < deadline => {
-                std::thread::sleep(std::time::Duration::from_millis(5))
+            // Another window's scan holds the file shared for a moment; an owner holds
+            // it exclusively for as long as it lives. A claim waits out the scans and
+            // stops at an owner: which of the two is in the way is checked, not timed
+            // (N-078). Only the worker claims.
+            Err(fs::TryLockError::WouldBlock) if adopt && !owned(&path)? => {
+                std::thread::sleep(std::time::Duration::from_millis(1))
             }
             Err(fs::TryLockError::WouldBlock) => return Ok(None),
             Err(fs::TryLockError::Error(e)) => return Err(e),
         }
+    }
+}
+
+/// Whether a window holds the record exclusively: a shared probe fails only then.
+fn owned(path: &Path) -> io::Result<bool> {
+    match fs::File::open(path)?.try_lock_shared() {
+        Ok(()) => Ok(false), // closing the probe releases it
+        Err(fs::TryLockError::WouldBlock) => Ok(true),
+        Err(fs::TryLockError::Error(e)) => Err(e),
     }
 }
 
@@ -438,6 +449,28 @@ mod tests {
         let _inherited = active.as_ref().unwrap()._owner.try_clone().unwrap();
         drop(active);
         assert_eq!(offers(&root, None).unwrap().offers.len(), 1);
+    }
+
+    #[test]
+    fn a_claim_waits_for_another_windows_scan_but_not_for_an_owner() {
+        let root = Temp::new();
+        let mut active = None;
+        Record::snapshot(&mut active, &root, None, None, None, Document::new()).unwrap();
+        drop(active);
+        let offer = offers(&root, None).unwrap().offers.pop().unwrap();
+        // Another window is looking at the copy: it holds the owner file shared.
+        let scan = fs::File::open(offer.dir.join("owner")).unwrap();
+        scan.lock_shared().unwrap();
+        std::thread::scope(|scope| {
+            let waiting = scope.spawn(|| offer.claim());
+            // Longer than any deadline a busy machine could excuse.
+            std::thread::sleep(Duration::from_millis(1000));
+            drop(scan);
+            let adopted = waiting.join().unwrap().expect("the claim gave up while another window looked");
+            // An owner is a fact: a second claim is refused at once, not after a wait.
+            assert!(offer.claim().is_err());
+            drop(adopted);
+        });
     }
 
     #[test]

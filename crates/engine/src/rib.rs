@@ -1,4 +1,6 @@
 //! Close an open sketch against the section of the stock in its own plane.
+pub(crate) mod blank;
+pub(crate) mod references;
 use crate::FeatureRefusal;
 use crate::{BuildError, Outline, Profile, Segment, Solid, SweepPath, P2};
 use makepad_csg_cad::{

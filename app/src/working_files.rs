@@ -33,14 +33,17 @@ enum Reply {
     Discarded(Offer, Result<(), String>),
     Unavailable(Offer),
     Recent(Vec<recent::Entry>, bool),
+    RecentFailed(String),
     Error(String),
 }
 
 pub(super) struct Files {
     send: Sender<Work>,
+    // Recent's own queue. Its thread is never waited for at shutdown.
+    recent_send: Sender<Work>,
+    recent_worker: JoinHandle<()>,
     receive: Receiver<Reply>,
     worker: JoinHandle<()>,
-    stopped: Receiver<()>,
     timer: Timer,
     scan: u64,
     ticket: u64,
@@ -132,24 +135,56 @@ fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
                 reply(Reply::Discarded(offer, result));
                 Ok(())
             }
-            other => {
+            Work::RecentList | Work::Remember(_) | Work::Forget(_) => unreachable!("Recent has its own thread"),
+        };
+        if let Err(e) = result {
+            reply(Reply::Error(e.to_string()));
+        }
+    }
+}
+
+/// The Recent list is a convenience. Its updates run on their own thread, so a list
+/// that another live copy of Solid keeps locked never delays a recovery copy or Quit.
+fn run_recent(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
+    let mut recent_warned = false;
+    let reply = |value| {
+        let _ = answers.send(value);
+        SignalToUI::set_ui_signal();
+    };
+    for job in jobs {
+        let result = match job {
+            other @ (Work::RecentList | Work::Remember(_) | Work::Forget(_)) => {
                 let change = match &other {
                     Work::RecentList => recent::Change::List,
                     Work::Remember(path) => recent::Change::Remember(path),
                     Work::Forget(path) => recent::Change::Remove(path),
                     _ => unreachable!(),
                 };
-                // A background Remember failure must not obscure a successful
-                // Open/Save. An explicit Recent request reports its own failure.
+                // An update waits for its turn at the list (N-078). Only a list that
+                // cannot be written at all (no permission, no space) loses a Remember;
+                // the Open or Save itself succeeded, so say so once, until the list
+                // works again. An explicit Recent request reports its own failure.
                 match recent::update(&root, change) {
                     Ok(entries) => {
+                        if matches!(other, Work::Remember(_)) {
+                            recent_warned = false;
+                        }
                         reply(Reply::Recent(entries, matches!(other, Work::Forget(_))));
                         Ok(())
                     }
-                    Err(_) if matches!(other, Work::Remember(_)) => Ok(()),
-                    Err(e) => Err(e),
+                    Err(e) => match &other {
+                        Work::Remember(path) => {
+                            if !std::mem::replace(&mut recent_warned, true) {
+                                let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+                                reply(Reply::RecentFailed(format!("Could not add {name} to Recent. {e}")));
+                            }
+                            Ok(())
+                        }
+                        _ => Err(e),
+                    },
                 }
             }
+            _ => unreachable!("only Recent work reaches the Recent thread"),
         };
         if let Err(e) = result {
             reply(Reply::Error(e.to_string()));
@@ -160,19 +195,22 @@ fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
 impl Files {
     fn start(root: PathBuf, timer: Timer) -> std::io::Result<Self> {
         let (send, jobs) = channel();
+        let (recent_send, recent_jobs) = channel();
         let (answers, receive) = channel();
-        let (stop, stopped) = channel();
+        let recent_answers = answers.clone();
+        let recent_root = root.clone();
+        let recent_worker = std::thread::Builder::new()
+            .name("solid-recent".into())
+            .spawn(move || run_recent(recent_root, recent_jobs, recent_answers))?;
         let worker = std::thread::Builder::new()
             .name("solid-recovery".into())
-            .spawn(move || {
-                run(root, jobs, answers);
-                let _ = stop.send(());
-            })?;
+            .spawn(move || run(root, jobs, answers))?;
         Ok(Self {
             send,
+            recent_send,
+            recent_worker,
             receive,
             worker,
-            stopped,
             timer,
             scan: 0,
             ticket: 0,
@@ -191,7 +229,10 @@ impl Files {
     }
 
     fn queue(&self, op: Work) {
-        let _ = self.send.send(op);
+        let _ = match op {
+            Work::RecentList | Work::Remember(_) | Work::Forget(_) => self.recent_send.send(op),
+            op => self.send.send(op),
+        };
     }
 
     fn switch(&mut self, adopted: Option<Record>) {
@@ -254,21 +295,24 @@ impl Files {
         self.startup = false;
     }
 
-    fn finish(self, discard: bool) {
+    /// `wait` is false only when the person asked to quit again without waiting.
+    fn finish(self, discard: bool, wait: bool) {
         if discard {
             self.queue(Work::Switch(None));
         }
         drop(self.send);
-        // Shutdown has already left the event loop. A stalled filesystem must
-        // not prevent Quit. An unfinished retirement leaves a recoverable copy.
-        if self
-            .stopped
-            .recv_timeout(std::time::Duration::from_secs(3))
-            .is_ok()
-        {
+        // A Recent update still waiting for its turn is given up: the list is a
+        // convenience, and nothing else can be done for it as the process ends.
+        drop(self.recent_send);
+        // Tests join it before removing their folder; Solid lets it go.
+        #[cfg(test)]
+        tests::DETACHED_RECENT.with(|d| d.borrow_mut().push(self.recent_worker));
+        // Shutdown has already left the event loop. The recovery worker finishes its
+        // queue (the last recovery copy, a retirement) and ends; the wait ends on that
+        // fact, not on a clock (N-078). A panic ends it too. Without the wait, an
+        // unfinished retirement leaves a recoverable copy.
+        if wait {
             let _ = self.worker.join();
-        } else {
-            eprintln!("Solid’s working files did not finish before exit");
         }
     }
 }
@@ -393,13 +437,13 @@ impl App {
         }
     }
 
-    pub(super) fn finish_working_files(&mut self, discard: bool) {
+    pub(super) fn finish_working_files(&mut self, discard: bool, wait: bool) {
         if let Some(mut files) = self.files.take() {
             if !discard {
                 files.busy = None;
                 files.snapshot(&self.s);
             }
-            files.finish(discard);
+            files.finish(discard, wait);
         }
     }
 
@@ -480,6 +524,8 @@ impl App {
                     files.recent = entries;
                     refresh |= files.showing_recent;
                 }
+                // Shown like a recovery warning: not over a file operation's own messages.
+                Reply::RecentFailed(message) => files.warning = Some(message),
                 Reply::Error(e) => {
                     status = Some(format!("Could not access Solid's working files. {e}"))
                 }

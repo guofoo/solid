@@ -70,9 +70,26 @@ impl MeshEngine {
     /// For feature commands that need a usable body before committing the edit.
     pub fn for_command() -> Self { Self { preview_first: true, ..Self::new() } }
 
-    /// Reuse the preview on unsupported geometry or a deadline. Never rebuild it here.
-    fn exact_mesh(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Refinement,BuildError> {
-        self.exact_until(solid, stop, &WorkTime::new(FIRST_ALLOWANCE), false)
+    /// Only the named stock underneath a settled, additive Rib may supply references.
+    fn inherit_rib_references(
+        &mut self,
+        solid: &Solid,
+        mesh: &mut Arc<Mesh>,
+        deadline: &WorkTime,
+        stop: &dyn Fn() -> bool,
+    ) -> Result<(), BuildError> {
+        if deadline.expired() {
+            return Ok(());
+        }
+        let Some((stock, frame, thickness)) = crate::rib::references::stock(solid) else {
+            return Ok(());
+        };
+        if let Refinement::Ready(input) = self.exact_until(&stock, stop, deadline, false)? {
+            crate::rib::references::inherit(Arc::make_mut(mesh), &input, frame, thickness, &|| {
+                stop() || deadline.expired()
+            });
+        }
+        check_cancelled(stop)
     }
 
     fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: &WorkTime, extrusion_next_faces: bool) -> Result<Refinement,BuildError> {
@@ -199,6 +216,12 @@ impl MeshEngine {
                         return self.build_preview(s, stop).map(Some);
                     }
                     reason = why;
+                    if matches!(input, crate::bindings::ResolveInput::SketchPlane | crate::bindings::ResolveInput::HoleReferences)
+                        && crate::rib::references::stock(s).is_some() {
+                        let mut mesh = self.build_preview(s, stop)?;
+                        self.inherit_rib_references(s, &mut mesh, &deadline, stop)?;
+                        if mesh.has_reference_geometry() { return Ok(Some(mesh)); }
+                    }
                     Ok(None)
                 },
                 Refinement::TimedOut => { timed_out = true; Ok(None) }
@@ -211,6 +234,10 @@ impl MeshEngine {
             Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, Approximation::TimedOut)).ok_or_else(timeout_error),
             Err(e) => return Err(e),
         };
+        let mut result = result;
+        if !result.exact && !timed_out {
+            self.inherit_rib_references(&prepared, &mut result, &deadline, stop)?;
+        }
         let mut mesh = (*result).clone();
         if !mesh.exact {
             if timed_out { reason = Some(Approximation::TimedOut); }
@@ -239,9 +266,14 @@ impl MeshEngine {
             trace(&mesh,started);
             return Ok(mesh);
         }
-        match self.exact_until(solid, stop, &WorkTime::new(allowance), false)? {
+        let deadline = WorkTime::new(allowance);
+        match self.exact_until(solid, stop, &deadline, false)? {
             Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
-            Refinement::Unsupported(Some(reason)) => preview.map(|m| settled(m, reason)),
+            Refinement::Unsupported(Some(reason)) => {
+                let mut mesh = preview?;
+                self.inherit_rib_references(solid, &mut mesh, &deadline, stop)?;
+                Ok(settled(mesh, reason))
+            },
             Refinement::Unsupported(None) => preview,
             Refinement::TimedOut => preview.map(|m| settled(m, Approximation::TimedOut)).map_err(|_| timeout_error()),
         }
@@ -253,7 +285,7 @@ impl MeshEngine {
         bindings.prepare(&mut prepared, hints, &mut |source, input| {
             use crate::bindings::ResolveInput::*;
             match input {
-                Exact | ExtrusionNext => return Err(BuildError::new("Checking the named face or edge.")),
+                Exact | HoleReferences | ExtrusionNext => return Err(BuildError::new("Checking the named face or edge.")),
                 Bounds => return self.build_preview(source, stop).map(Some),
                 SketchPlane => {}
             }
@@ -312,15 +344,19 @@ impl Engine for MeshEngine {
             trace(&mesh,started);
             return Ok(mesh);
         }
-        let refinement = if self.preview_first { Refinement::Unsupported(None) } else { self.exact_mesh(solid, stop)? };
+        let deadline = WorkTime::new(FIRST_ALLOWANCE);
+        let refinement = if self.preview_first { Refinement::Unsupported(None) } else { self.exact_until(solid, stop, &deadline, false)? };
         if let Refinement::Ready(mesh) = refinement {
             trace(&mesh, started);
             return Ok(mesh);
         }
         match self.build_preview(solid, stop) {
-            Ok(mesh) => {
+            Ok(mut mesh) => {
                 let mesh = match refinement {
-                    Refinement::Unsupported(Some(reason)) => settled(mesh, reason),
+                    Refinement::Unsupported(Some(reason)) => {
+                        self.inherit_rib_references(solid, &mut mesh, &deadline, stop)?;
+                        settled(mesh, reason)
+                    },
                     Refinement::TimedOut => settled(mesh, Approximation::TimedOut),
                     _ if !crate::exact::enabled() => settled(mesh, Approximation::MeshOnly),
                     _ => mesh,

@@ -187,7 +187,7 @@ impl Mesh {
         grid: &FaceGrid,
         plane: Plane,
     ) -> Result<SketchFrame, BuildError> {
-        if !self.exact {
+        if !self.exact && self.named_face_index(name).is_err() {
             return Err(BuildError::new("The sketch face needs exact geometry."));
         }
         self.sketch_plane_with_normal(name, grid, plane, None)
@@ -207,7 +207,7 @@ impl Mesh {
         let expected = turn(grid.normal);
         let mut support = None;
         for (i, face) in self.face_info.iter().enumerate() {
-            if self.exact
+            if (self.exact || preview_normal.is_none())
                 && !self
                     .face_names
                     .get(i)

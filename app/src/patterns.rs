@@ -327,10 +327,12 @@ impl State {
                             };
                             let bad = BuildError::new;
                             let part = part.ok_or_else(|| bad("The part is no longer at the picked point. Pick it again."))?;
+                            // An approximate Rib keeps names from its exact stock for sketches and
+                            // holes only; a mirror or pattern still needs an exact body.
                             let name = match part {
                                 Part::Edge(i) => mesh.edge_name_at(i as usize, hit.point),
                                 Part::Face(i) => mesh.face_name(i as usize).cloned(),
-                            }.ok_or_else(|| bad("Pick a part with a unique name on an exact body."))?;
+                            }.filter(|_| mesh.exact).ok_or_else(|| bad("Pick a part with a unique name on an exact body."))?;
                             let creation = match (tool, part) {
                                 (PatternTool::Mirror, Part::Face(i)) if mesh.face_info[i as usize].normal.is_some() =>
                                     Creation::OnFace(name),

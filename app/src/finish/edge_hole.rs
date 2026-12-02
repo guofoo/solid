@@ -74,7 +74,7 @@ impl App {
             }
             return;
         };
-        if body.mesh.exact {
+        if body.mesh.has_reference_geometry() {
             mode.ready = true;
             self.status(cx, "Pick the first straight edge of the hole face");
         } else if !self.s.root_builds.pending.contains(&source) {
@@ -99,7 +99,7 @@ impl App {
             .s
             .bodies
             .get(&source.id)
-            .filter(|b| b.current && b.mesh.exact)
+            .filter(|b| b.current && b.mesh.has_reference_geometry())
             .map(|b| b.mesh.clone())
         else {
             self.status(cx, "Two edge distances need an exact support body");

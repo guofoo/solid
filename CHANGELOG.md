@@ -22,6 +22,14 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Closing a window with unsaved changes asks in the window: Save, Do Not Save or
   Cancel. Save closes once the file is written; a conflict or a cancelled Save As
   keeps the window open. Quit still asks by a second Quit.
+- Quit or Close during a Save waits for the file, says so, and closes once it is
+  written; asking again closes at once and keeps the recovery copy. Shutdown waits
+  on facts (a confirmed write, a writer that has ended), not on three seconds.
+- A Recent update and Open Recovered wait for their turn while another copy holds
+  the lock, instead of giving up after a deadline; a Recent list that cannot be
+  written at all is reported once. The open-elsewhere check still gives up after
+  two seconds and says so (N-053). Recent has its own thread: a held list never
+  delays a recovery copy or Quit, and an update still waiting at Quit is given up.
 
 - Dimension on a support edge shows a reference size in parentheses. It follows
   the part when it changes. Existing dimensions on converted edges open as references.
@@ -58,6 +66,15 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Tests and demo scripts no longer fail because the machine is busy: under them the exact
   build keeps its CPU allowance but its wall-clock watchdog waits `tools/gate/hang-seconds`,
   and every wait in a demo driver is for a named condition. A person's window is unchanged.
+
+- A Rib over a filleted or chamfered inside corner, against a round or drafted boss,
+  or with its ends on the fillet itself, is exact: the gusset of an L bracket with a
+  5 mm fillet reads 57,817.013 mm3 and exports to STEP. The part's own faces trim
+  the Rib, and a Rib that would cross a notch or reach through a wall is still refused.
+- A Rib that stays approximate (a bent Rib against a curved face) no longer locks the
+  part: Sketch on Face and a Hole from two edges work on the flat faces and straight
+  edges it did not touch, taken from the exact body below it. Mirror planes, Up to
+  Face and Plane still need an exact body; the STEP file still leaves the part out.
 
 ## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
 
