@@ -185,7 +185,8 @@ with window(part) as w:
     # A row double-click exposes the absorbed driving constraint without entering the sketch.
     rx,ry=w.centre('button','Extrude 1')
     w.pointer('dblclick',rx,ry)
-    w.see('button "64"');w.click(*w.centre('button','64'));w.field(1,'64','62')
+    # Height was hit by its painted bounds above. Use the sketch label's accessible action here.
+    w.press('64');w.field(1,'64','62')
     w.see('button "62"');w.frame('09a-sketch-dimension')
     w.rc('key','c=Escape','wait=1')
     w.press('Section');w.see('Section on');w.press('Section');w.see('Section off')
