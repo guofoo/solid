@@ -10,7 +10,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   still open. Opening a native file that embeds unsupported geometry identifies the item
   and refuses to drop it. Accepted STEP source survives an edit and Save byte for byte.
 - Open and both command-line exporters recognize native and STEP files by their contents,
-  including when a file has been renamed.
+  including when a file has been renamed. If a native document named `.step` is missing
+  or damaged, Open still offers its newer recovery copy.
 - A STEP solid whose edge and surface trim disagree between sample points is left out,
   with the edge identified. If an auxiliary trim lacks a parameter scale, the reader
   names that unchecked trim and uses the file’s preferred 3D edge.

@@ -2625,8 +2625,10 @@ impl App {
             }
             // The model's message already names the file: "Could not open \"...\". Why."
             Err(e) => {
-                if operation == FileOperation::Open { self.failed_working_open(cx, &path); }
-                else { self.scan_first_files(); }
+                match operation {
+                    FileOperation::Open | FileOperation::Import => self.failed_working_open(cx, &path),
+                    FileOperation::Save => self.scan_first_files(),
+                }
                 self.status(cx, &e);
             }
         }

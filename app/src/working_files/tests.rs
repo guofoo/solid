@@ -67,6 +67,48 @@ fn copies(root: &Path) -> Vec<PathBuf> {
 }
 
 #[test]
+fn an_unreadable_native_file_still_offers_its_recovery_under_a_step_suffix() {
+    for suffix in ["solid", "step", "STP"] {
+        let root = Temp::new();
+        let other = root.join("other.solid");
+        Document::new().save(&other).unwrap();
+        let (mut cx, mut reader) = start(&root);
+        reader.open_from(&mut cx, other.clone());
+        wait_for_file(&mut cx, &mut reader);
+
+        let original = root.join(format!("part.{suffix}"));
+        Document::new().save(&original).unwrap();
+        let (mut writer_cx, mut writer) = start(&root);
+        writer.open_from(&mut writer_cx, original.clone());
+        wait_for_file(&mut writer_cx, &mut writer);
+        writer.s.doc.add(ShapeKind::Cone);
+        let latest = writer.s.doc.to_json();
+        tick(&mut writer_cx, &mut writer);
+        orphan(&mut writer);
+        drop(writer);
+        if suffix == "STP" {
+            fs::write(&original, "{ damaged native file").unwrap();
+            // Only a newer recovery copy is offered when the original still exists.
+            fs::File::open(&original).unwrap().set_modified(std::time::UNIX_EPOCH).unwrap();
+        } else {
+            fs::remove_file(&original).unwrap();
+        }
+
+        let scan = reader.files.as_ref().unwrap().scan;
+        reader.open_from(&mut cx, original.clone());
+        wait_for_file(&mut cx, &mut reader);
+        assert_eq!(reader.s.path.as_ref(), Some(&other));
+        assert!(reader.files.as_ref().unwrap().scan > scan, "No recovery scan for {suffix}");
+        until(&mut cx, &mut reader, |a| !a.files.as_ref().unwrap().offers.is_empty());
+        reader.command(&mut cx, Command::Discard(Discard::Recover));
+        wait_for_file(&mut cx, &mut reader);
+        assert_eq!(reader.s.path.as_ref(), Some(&original));
+        assert_eq!(reader.s.doc.to_json(), latest);
+        orphan(&mut reader);
+    }
+}
+
+#[test]
 fn recovered_untitled_save_uses_the_picker_reply_and_retires_only_after_publication() {
     let root = Temp::new();
     let (mut cx, mut app) = start(&root);
