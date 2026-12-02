@@ -1,5 +1,7 @@
 #[path = "support/display.rs"]
 mod display;
+#[path = "support/child.rs"]
+mod child;
 use solid_engine::*;
 use std::f64::consts::PI;
 
@@ -313,12 +315,7 @@ fn the_environment_switch_returns_the_original_faceted_cylinder() {
         assert!(!m.exact && (m.volume - expected).abs() < 1e-8);
         return;
     }
-    let status = std::process::Command::new(std::env::current_exe().unwrap())
-        .args(["--exact", NAME])
-        .env("SOLID_ENGINE", "mesh")
-        .status()
-        .unwrap();
-    assert!(status.success());
+    child::run_test_in_child(NAME, std::process::Command::new(std::env::current_exe().unwrap()).env("SOLID_ENGINE", "mesh"));
 }
 
 #[test]

@@ -28,6 +28,9 @@ impl App {
                 return true;
             }
             self.closing = Closing::AfterSave(kind);
+            // Bring the recovery copy up to date now: a second Quit ends at once, and the
+            // copy was asked for at this first one.
+            self.update_working_copy();
             self.show_status(cx, ""); // the status names the held close while the file is written
             return false;
         }

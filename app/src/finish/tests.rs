@@ -844,10 +844,8 @@ fn a_named_hole_edited_and_saved_in_mesh_mode_reopens_on_the_same_drill_axis() {
     s.doc.set_rotation(id,[0.,90.,0.]);
     let file=std::env::temp_dir().join(format!("solid-hole-grid-{}.solid",std::process::id()));
     s.doc.save(&file).unwrap();
-    let result=std::process::Command::new(std::env::current_exe().unwrap())
-        .args(["--exact","finish::tests::a_named_hole_edited_and_saved_in_mesh_mode_reopens_on_the_same_drill_axis"])
-        .env(CHILD,&file).env("SOLID_ENGINE","mesh").status().unwrap();
-    assert!(result.success());
+    crate::tests::run_test_in_child("finish::tests::a_named_hole_edited_and_saved_in_mesh_mode_reopens_on_the_same_drill_axis",
+        std::process::Command::new(std::env::current_exe().unwrap()).env(CHILD,&file).env("SOLID_ENGINE","mesh"));
     s.doc=Document::open(&file).unwrap();
     std::fs::remove_file(file).unwrap();
     s.hole_inputs.insert(id,MeshEngine::new().build(&s.doc.tagged_solid_of(id).unwrap()).unwrap());
