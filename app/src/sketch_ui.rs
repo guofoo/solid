@@ -17,11 +17,11 @@ fn scene_sketch(id: ItemId, plane: Plane, matrix: M34, profile: &Profile, look: 
     })
 }
 
-fn loose_geometry(doc: &Document, id: ItemId, sk: &solid_model::Sketch, matrix: M34) -> Vec<SceneSketch> {
+fn loose_geometry(state: &State, id: ItemId, sk: &solid_model::Sketch, matrix: M34) -> Vec<SceneSketch> {
     let mut loose = features::loose_curves(sk).peekable();
     let (ends, branches) = sk.outline_marks();
     if loose.peek().is_none() && branches.is_empty() { return Vec::new(); }
-    let g = doc.sketch_geometry(id).unwrap();
+    let g = state.display_geometry(id).unwrap();
     let (u, v, _) = solid_engine::plane_axes(sk.plane);
     let vertex = |p: solid_engine::P2| std::array::from_fn(|i| (p[0] * u[i] + p[1] * v[i]) as f32);
     let mut lines = [Vec::new(), Vec::new()];
@@ -134,10 +134,14 @@ impl App {
             .filter(|_| matches!(command, SketchCommand::Finish))
             .map(|e| e.id);
         let revision = self.s.doc.revision();
+        if !matches!(command, SketchCommand::Part(part_sketch::Action::Replace)) {
+            if let Some(editor) = &mut self.s.editor { editor.choosing_reference = false; }
+        }
         if let Some(e) = &mut self.s.editor { e.pending_copy = None; }
         let message = match command {
             SketchCommand::New(plane) => self.s.new_sketch(plane),
             SketchCommand::Constrain(cmd) => self.s.constrain_picked(cmd),
+            SketchCommand::Part(action) => self.s.part_command(action),
             SketchCommand::Edit => self.s.edit_sketch(),
             SketchCommand::Finish => self.s.finish_sketch(),
             SketchCommand::Copy(tool) => self.s.copy_sketch_picks(tool,&self.ui.text_input(cx, ids!(sketch_size)).text()),
@@ -156,6 +160,8 @@ impl App {
                 if e.drawing.tool != tool || e.drawing.arc_armed() {
                     self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
                 }
+                e.source_picks.clear();
+                e.choosing_reference = false;
                 e.drawing.choose(tool);
                 e.picked.clear();
                 e.drawing.status()
@@ -182,10 +188,11 @@ impl App {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         if let Some(id) = self.s.editor.as_ref().map(|e|e.id) {
             let world=self.s.sketch_matrix(id);
+            let geometry=self.s.display_geometry(id).unwrap();
             let e=self.s.editor.as_mut().unwrap();
             let revision = self.s.doc.revision();
             if e.angle_corners.as_ref().is_none_or(|(old, _)| *old != revision) {
-                e.angle_corners = Some((revision, self.s.doc.sketch_geometry(e.id).unwrap().angle_guide_reversals()));
+                e.angle_corners = Some((revision, geometry.angle_guide_reversals()));
             }
             let corners = &e.angle_corners.as_ref().unwrap().1;
             let sk = sketch(&self.s.doc, e.id).unwrap();
@@ -193,12 +200,19 @@ impl App {
             let display = match &e.drag {
                 Some(dimensions::Drag::Point(d)) => draw(&d.preview, &d.solved),
                 _ => draw(
-                    &self.s.doc.sketch_geometry(e.id).unwrap(),
+                    &geometry,
                     self.s.doc.sketch_state(e.id).unwrap(),
                 ),
             };
             self.committed_sketches.retain(|piece| piece.id != e.id);
             self.committed_sketches.extend(display.pieces);
+            if !e.source_picks.is_empty(){
+                let (u,v,_)=solid_engine::plane_axes(sk.plane);
+                let vertex=|p:solid_engine::P2| std::array::from_fn(|i|(p[0]*u[i]+p[1]*v[i]) as f32);
+                let lines=e.source_picks.iter().flat_map(|e|e.trace.windows(2).map(|w|[vertex(w[0]),vertex(w[1])])).collect();
+                self.committed_sketches.push(SceneSketch{id:e.id,matrix:world,look:SketchLook::Preview,lines:Arc::new(lines),
+                    points:Default::default(),fill_indices:Default::default(),fill_positions:Default::default()});
+            }
             viewport.set_sketch_labels(cx, display.labels, display.relation_rows);
         } else {
             self.refresh_measure_overlay(cx);
@@ -217,8 +231,8 @@ impl App {
                 let look = s.sketch_look(item.id)?;
                 let sketch = sketch(&s.doc, item.id)?;
                 let matrix = s.sketch_matrix(item.id);
-                let profile = scene_sketch(item.id, sketch.plane, matrix, &s.doc.profile_of(item.id)?, look);
-                Some(profile.into_iter().chain(loose_geometry(&s.doc, item.id, sketch, matrix)))
+                let profile = scene_sketch(item.id, sketch.plane, matrix, &s.display_profile(item.id)?, look);
+                Some(profile.into_iter().chain(loose_geometry(s, item.id, sketch, matrix)))
             })
             .flatten()
             .collect();
@@ -265,9 +279,20 @@ impl App {
     }
     pub(super) fn update_snap_points(&self, cx: &mut Cx) {
         if let Some(e) = &self.s.editor {
+            let mut points=e.snap_points(&self.s.doc);
+            if e.drag.is_none() {
+                if let Some(pose)=self.s.display_pose(e.id) {
+                    for (v,(_,p)) in points.iter_mut().zip(&pose.points) {*v=*p}
+                }
+            }
+            if let Some(s)=self.s.part_sketches.get(&e.id) {
+                for p in s.edges.iter().filter_map(|e|e.curve).flat_map(|c|c.ends().into_iter().flatten().chain(c.center())) {
+                    if !points.contains(&p) {points.push(p);}
+                }
+            }
             self.ui
                 .solid_viewport(cx, ids!(viewport))
-                .set_snap_points(cx, e.snap_points(&self.s.doc));
+                .set_snap_points(cx, points);
         }
     }
     pub(super) fn hover_sketch(&mut self, cx: &mut Cx, point: solid_engine::P2) {
@@ -281,10 +306,13 @@ impl App {
     }
     pub(super) fn drawing_effect(&mut self, cx: &mut Cx, effect: Effect) {
         self.s.begin_interaction(Interaction::Canvas);
+        let pose=self.s.editor.as_ref().and_then(|e|self.s.display_pose(e.id));
         let Some(e) = &mut self.s.editor else { return };
         let message = match effect {
             effect @ (Effect::Add(_) | Effect::Path { .. } | Effect::Slot(..) | Effect::Centreline(..)) => {
-                e.drawing.commit(&mut self.s.doc, e.id, effect)
+                if let Some(pose)=pose {
+                    self.s.doc.edit_on_part(e.id,Some(&pose),|doc| Ok(e.drawing.commit(doc,e.id,effect))).unwrap_or_else(|e|e)
+                } else {e.drawing.commit(&mut self.s.doc,e.id,effect)}
             }
             Effect::Trim(at, reach) => self.s.trim_at(at, reach),
             Effect::Pick(p, reach) => self.s.pick_sketch_at(p, reach, false),
@@ -319,7 +347,9 @@ impl App {
             return false;
         }
         let effect = match key {
-            KeyCode::Escape if !e.drawing.in_progress() && !e.drawing.arc_armed() && !e.picked.is_empty() => {
+            KeyCode::Escape if !e.drawing.in_progress() && !e.drawing.arc_armed() && (!e.picked.is_empty() || !e.source_picks.is_empty() || e.choosing_reference) => {
+                e.choosing_reference = false;
+                e.source_picks.clear();
                 e.picked.clear();
                 self.refresh_panels(cx);
                 self.refresh_edited_sketch(cx);

@@ -59,6 +59,9 @@ impl State {
         if let Some(mesh) = &history.rows[&root].mesh {
             self.install_body(root, mesh.clone(), view?, None, None);
         }
+        for (&id, support) in &history.sketch_supports {
+            self.accept_sketch_projection(id, support);
+        }
         for (&id, row) in &history.rows {
             // A raw nested request may still be in flight. The recovered result is final for this row.
             if self.nested_builds.pending.contains(&id) {

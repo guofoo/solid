@@ -68,9 +68,9 @@ fn imported_stock_survives_native_save_and_named_sketch_boss_and_pocket() {
 fn imported_sources_alone_require_their_file_version_and_reject_damaged_geometry() {
     let (doc, _) = Document::from_step(&stock()).unwrap();
     let saved = doc.to_json();
-    assert!(saved.contains("\"version\": 23,") && saved.contains("MANIFOLD_SOLID_BREP"));
+    assert!(saved.contains("\"version\": 24,") && saved.contains("MANIFOLD_SOLID_BREP"));
     for invalid in [
-        saved.replace("\"version\": 23,", "\"version\": 22,"),
+        saved.replace("\"version\": 24,", "\"version\": 23,"),
         saved.replace("CLOSED_SHELL", "OPEN_SHELL"),
     ] {
         assert!(Document::from_json(&invalid).is_err());

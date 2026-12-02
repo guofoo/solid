@@ -119,7 +119,7 @@ impl Document {
             sk.plane = plane;
             item.position = pose.0;
             item.rotation = pose.1;
-            item.pick_names = vec![Some(name)];
+            if item.pick_names.is_empty() {item.pick_names.push(Some(name));} else {item.pick_names[0]=Some(name);}
             item.plane_link = None;
         });
         Ok(text)
@@ -198,6 +198,7 @@ impl Document {
             source_placement: self.source_pose_for_sketch(id, a.target),
             id,
             sketch: item.name.clone(),
+            references: self.part_recipe(item),
             usage,
         })))
     }

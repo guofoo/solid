@@ -299,7 +299,7 @@ press Circle
 expect_status "Circle: click the centre"
 top_click -24 11
 top_click -18 11
-expect_status "Added closed outline"
+expect_status "Outline added: 1 coincident. Snapped to the part"
 park
 frame sketch-over-hole
 proof=$(pixels hole $(top_xy -24 11 10) $(top_xy -18 11 10)) || fail "circle and hole pixel check"

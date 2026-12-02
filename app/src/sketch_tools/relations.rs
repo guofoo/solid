@@ -51,6 +51,7 @@ impl SegmentDirections {
 #[derive(Default)]
 struct Relations {
     inferred: Vec<DrawRelation>,
+    corners: Vec<(P2, usize)>,
     rectangle: bool,
     slot: bool,
 }
@@ -58,6 +59,7 @@ struct Relations {
 impl Relations {
     fn snap(&mut self, i: usize, click: Option<&(P2, Placement)>) {
         let Some(&(p, placement)) = click else { return };
+        self.corners.push((p,i));
         if p == [0., 0.] && !placement.free && !self.inferred.contains(&DrawRelation::Fix(i)) {
             self.inferred.push(DrawRelation::Fix(i));
         }
@@ -83,7 +85,7 @@ impl Relations {
             counts[match r {
                 DrawRelation::Horizontal(_) => 0,
                 DrawRelation::Vertical(_) => 1,
-                DrawRelation::Coincident(..) | DrawRelation::Shared(..) => 2,
+                DrawRelation::Coincident(..) | DrawRelation::Shared(..) | DrawRelation::PointOn(..) => 2,
                 DrawRelation::Tangent(..) => 3,
                 DrawRelation::Fix(_) => 5,
             }] += 1;
@@ -215,9 +217,43 @@ impl Drawing {
     }
 
     pub fn commit(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> String {
+        let Some(draft) = self.completed.as_ref().filter(|d| !d.part_snaps.is_empty()) else {
+            return self.commit_outline(doc, id, effect, &[]);
+        };
+        let corners = draft.relations(&effect).corners;
+        let clicks: Vec<_> = draft.part_snaps.iter().filter_map(|(i,snap)| {
+            let (p, at) = draft.placements.get(*i)?;
+            if at.free || *p != snap.at { return None; }
+            // Record the tool's new corner index before auto-horizontal, tangent or a
+            // dimension moves it. Radius and three-point arc guides create no point.
+            let &(_, corner) = corners.iter().find(|(at,_)| at == p)?;
+            Some((corner,snap.clone()))
+        }).collect();
+        doc.edit_on_part(id, None, |candidate| {
+            let mut links = Vec::new();
+            for (corner,snap) in clicks {
+                let link = snap.draw_relation(candidate,id,corner)?;
+                if !links.contains(&link) { links.push(link); }
+            }
+            let before = candidate.revision();
+            let msg = self.commit_outline(candidate, id, effect, &links);
+            if candidate.revision() == before { return Err(msg); }
+            Ok(if links.is_empty() { msg } else { format!("{msg}. Snapped to the part") })
+        }).unwrap_or_else(|e|e)
+    }
+
+    pub(crate) fn place_on_part(&mut self,snap:crate::part_sketch::Snap,reach:f64,placement:Placement)->Effect {
+        let i=self.placements.len();
+        self.part_snaps.retain(|(k,_)|*k<i);
+        let at=snap.at;
+        self.part_snaps.push((i,snap));
+        self.place(at,reach,placement)
+    }
+
+    fn commit_outline(&mut self, doc: &mut Document, id: ItemId, effect: Effect, links: &[DrawRelation]) -> String {
         let retained = self.completed.as_ref().is_some_and(|d| d.tool == SketchTool::Line) && matches!(effect, Effect::Path { .. });
         let before = crate::features::sketch(doc, id).map_or(0, |sk| sk.outlines.len());
-        let message = self.commit_completed(doc,id,effect);
+        let message = self.commit_completed(doc,id,effect,links);
         if retained && !self.in_progress() {
             let sk = crate::features::sketch(doc, id).unwrap();
             let kept = if sk.outlines.len() > before {
@@ -235,7 +271,7 @@ impl Drawing {
         message
     }
 
-    fn commit_completed(&mut self, doc: &mut Document, id: ItemId, effect: Effect) -> String {
+    fn commit_completed(&mut self, doc: &mut Document, id: ItemId, effect: Effect, links: &[DrawRelation]) -> String {
         let Some(draft) = self.completed.take() else { return "No drawing in progress".into() };
         if matches!(effect, Effect::Add(_) | Effect::Slot(..)) && !doc.can_add_outline() {
             self.restore_draft(*draft);
@@ -269,11 +305,13 @@ impl Drawing {
                 }
             }
             let already_fixed: Vec<_> = plan.inferred.iter().filter_map(|r| match *r {
+                DrawRelation::Coincident(i, p) | DrawRelation::Shared(i, p) if sk.is_part_point(p) => Some(i),
                 DrawRelation::Shared(i, p) if sk.constraints.iter().any(|(_, c)| *c == solid_engine::Constraint::Fix(p)) => Some(i),
                 _ => None,
             }).collect();
-            plan.inferred.retain(|r| !matches!(r, DrawRelation::Fix(i) if already_fixed.contains(i)));
+            plan.inferred.retain(|r| !matches!(r, DrawRelation::Fix(i) if already_fixed.contains(i) || links.iter().any(|l| matches!(l,DrawRelation::PointOn(j,_) | DrawRelation::Coincident(j,_) if j==i))));
         }
+        plan.inferred.extend_from_slice(links);
         let name = match &effect {
             Effect::Path { .. } => "Path",
             Effect::Slot(..) => "Slot",
@@ -312,7 +350,7 @@ impl Drawing {
                     // A shared path endpoint is geometry. Keep the joint when a suggested
                     // direction or tangency conflicts with a fixed point.
                     let mut fallback = Relations::default();
-                    fallback.inferred.extend(plan.inferred.iter().copied().filter(|r| matches!(r, DrawRelation::Shared(..) | DrawRelation::Fix(_))));
+                    fallback.inferred.extend(plan.inferred.iter().copied().filter(|r| links.contains(r) || matches!(r, DrawRelation::Shared(..) | DrawRelation::Fix(_))));
                     match insert(&fallback) {
                         Ok(()) if fallback.inferred.iter().any(|r| matches!(r, DrawRelation::Fix(_))) => {
                             return format!("{name} added: {}. Other automatic relations were dropped: {reason}", fallback.summary());

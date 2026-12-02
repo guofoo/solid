@@ -306,7 +306,7 @@ impl State {
                 .filter(|(rev, id, _)| *rev == revision && *id == item.id) {
                 return text.clone();
             }
-            let profile = self.doc.profile_of(item.id).unwrap();
+            let profile = self.display_profile(item.id).unwrap();
             #[cfg(test)]
             SKETCH_AREA_BUILDS.with(|n| n.set(n.get() + 1));
             let mesh = solid_engine::sketch_mesh(&profile, s.plane);
@@ -554,7 +554,7 @@ impl State {
             .flat_map(|id| self.evaluated_inputs(*id)).map(|i| i.id).collect();
         let rolled = self.rolled_rows();
         let omitted = self.history.omitted_items();
-        let bodies = self
+        let bodies: Vec<_> = self
             .doc
             .items()
             .iter()
@@ -575,9 +575,24 @@ impl State {
                 Some((i.id, solid?))
             })
             .collect();
+        // Editing a sketch invalidates its solution immediately. Its support edges remain
+        // pickable between clicks when only this sketch has been edited. This check
+        // is independent of history depth, including when the stock has sketches of its own.
+        let keep_edges = self.editor.as_ref().and_then(|e| {
+            let old = self.nested_builds.submitted.as_ref()?.iter().find(|r| r.0 == e.id)?;
+            let new = bodies.iter().find(|r| r.0 == e.id)?;
+            match (&old.1, &new.1) {
+                (Solid::OnFace(a), Solid::OnFace(b)) if self.doc.only_item_edited_since(e.id, a.source.revision()) && a.same_support_grid(b) => Some(e.id),
+                _ => None,
+            }
+        });
         self.nested_builds.prepare(bodies, |id| {
             // Recovery has already published this row, including its measurements or reason.
             if self.history.row(id).is_some() { return; }
+            if let Some(s) = self.part_sketches.get_mut(&id).filter(|_| keep_edges != Some(id)) {
+                s.edges = Default::default();
+                s.fill = Default::default();
+            }
             self.nested_measures.remove(&id);
             self.hole_inputs.remove(&id);
             self.failures.remove(&id);
@@ -593,9 +608,9 @@ impl State {
         match result {
             Ok(mesh) => {
                 self.failures.remove(&id);
-                if let Some(frame)=mesh.sketch_frame {
-                    self.sketch_frames.insert(id,frame);
-                    return None;
+                self.remember_hole_entries(&mesh);
+                if mesh.sketch_frame.is_some() {
+                    return self.accept_sketch_projection(id, &mesh);
                 }
                 self.cache_measure(id, &mesh);
                 None
@@ -606,6 +621,32 @@ impl State {
                 self.record_failure(id, error)
             }
         }
+    }
+
+    pub(super) fn accept_sketch_projection(&mut self, id: ItemId, mesh: &Mesh) -> Option<String> {
+        let frame = mesh.sketch_frame?;
+        self.sketch_frames.insert(id, frame);
+        if mesh.exact {
+            let support = self.part_sketches.entry(id).or_default();
+            support.edges = mesh.sketch_edges.clone();
+            support.fill = mesh.sketch_face_fill.clone();
+            if let Some(item) = self.doc.item(id) {
+                if let Kind::Sketch(sketch) = &item.kind {
+                    if support.remember(
+                        sketch,
+                        &item.pick_names,
+                        mesh.sketch_geometry.as_ref(),
+                        mesh.sketch_error.is_some(),
+                    ) {
+                        self.sketch_readout.replace(None);
+                    }
+                }
+            }
+            if let Some(e) = &mesh.sketch_error {
+                return self.record_failure(id, e.clone());
+            }
+        }
+        None
     }
 
     pub(super) fn cache_measure(&mut self, id: ItemId, mesh: &Arc<Mesh>) {

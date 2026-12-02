@@ -24,6 +24,7 @@ pub enum DrawRelation {
     Vertical(usize),
     Tangent(usize, usize),
     Coincident(usize, PointId),
+    PointOn(usize, CurveId),
     /// Reuse this existing point as an outline corner, by identity.
     Shared(usize, PointId),
 }
@@ -63,6 +64,11 @@ impl Sketch {
                     let &p = corners.get(i).ok_or_else(|| format!("No new corner at index {i}."))?;
                     if self.constraints.iter().any(|(_, c)| *c == Constraint::Fix(p)) { continue; }
                     Constraint::Fix(p)
+                }
+                DrawRelation::PointOn(i, curve) => {
+                    let &p = corners.get(i).ok_or_else(|| format!("No new corner at index {i}."))?;
+                    if self.curve(curve).is_none() { return Err("The referenced curve is missing.".into()); }
+                    Constraint::PointOn(p,curve)
                 }
                 DrawRelation::Horizontal(i) => Constraint::Horizontal(edge(i)?),
                 DrawRelation::Vertical(i) => Constraint::Vertical(edge(i)?),
