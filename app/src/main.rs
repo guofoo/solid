@@ -1830,8 +1830,12 @@ impl App {
         self.ui.view(cx, ids!(open_conflict)).set_visible(cx, false);
         self.ui.label(cx, ids!(status)).set_visible(cx, true);
         self.ui.label(cx, ids!(hint)).set_visible(cx, true);
-        if open { self.read_document(cx, path, false, true); }
-        else { self.status(cx, "Open cancelled"); }
+        if open {
+            self.read_document(cx, path, false, true);
+        } else {
+            self.status(cx, "Open cancelled");
+            SignalToUI::set_ui_signal();
+        }
     }
 
     fn start_file(&mut self, cx: &mut Cx, path: PathBuf, operation: FileOperation,
@@ -1885,6 +1889,9 @@ impl App {
             }
             Ok(FileResult::OpenElsewhere) => {
                 let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+                let shown = name.chars().take(48).collect::<String>();
+                let abbreviation = if shown.len() < name.len() { "…" } else { "" };
+                let name = format!("{shown}{abbreviation}");
                 self.ui.label(cx, ids!(open_conflict_text))
                     .set_text(cx, &format!("{name} is already open in another copy of Solid"));
                 self.s.open_elsewhere = Some(path);
@@ -2195,7 +2202,8 @@ impl MatchEvent for App {
 
     fn handle_signal(&mut self, cx: &mut Cx) {
         self.finish_file(cx);
-        if self.s.file.is_some() { return; }
+        // Keep the original document stable until the pending open is answered.
+        if self.s.file.is_some() || self.s.open_elsewhere.is_some() { return; }
         self.take_built(cx);
         self.show_export_dialog_when_ready(cx);
     }
