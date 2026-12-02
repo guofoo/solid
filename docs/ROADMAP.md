@@ -297,10 +297,73 @@ the hole come back without a pick.
 Demo script: the four samples exported; each file read back by a reader written for the test
 and its volume compared with the body's; a body that is only "about" left out and named.
 
-### After this batch (proposed)
+### The batch after, ordered by a by-hand survey (decision N-055)
+
+On 2026-12-02 a tester playing a designer with ten years of SolidWorks built three ordinary
+parts from a description, on v0.14.5 and again on v0.19: a pipe flange, an angle bracket and
+an enclosure. All three were finished, and every volume worked out by hand matched to three
+decimals. Their first sentence: "nothing can be placed relative to the part". What they
+reached for and did not find, by what it cost them, is the order below. Two are already in
+work beside the first batch.
+
+### v0.20 "Measure and mirror" (in work)
+
+- Mirror across a picked flat face; a circular pattern about a picked round face or edge.
+- Measure between edges and from an axis; a round face's diameter.
+- A density, and the mass under the volume.
+
+Demo script: half a bracket mirrored across its end face and made longer; six holes about an
+off-centre boss, and the boss moved; a hole's distances from two edges read with two clicks
+each; a density typed and the mass read.
+
+### v0.21 "Enclosure": an exact Shell (in work)
+
+- A Shell of a box with rounded corners, and of a body made of several features, is exact,
+  and so is everything put on it. Today it is "about", and so is the rest of the part.
+
+Demo script: the tester's enclosure, step by step against its formulas: rounded box, shell,
+four bosses with holes, a row of vents, a notch, a chamfer; never "about"; a closed STL.
+
+### v0.22 "Sketch on the part"
+
+Wanted eight times in three parts, the most of anything.
+
+- Convert the edges of the part into sketch lines that follow them.
+- A relation or a dimension from a sketch point to an edge or a corner of the part.
+- A Hole placed by dimensions from two edges.
+
+### v0.23 "Up to"
+
+Wanted four times, and its absence gave a wrong part without a word: vents cut 2 deep became
+blind pockets when the wall was made 3 thick.
+
+- Extrude Cut and Hole: Through All, Up to Next, Up to a picked face.
+- A cut's depth is shown and edited on the cut, not on a hidden row under it.
+
+### v0.24 "Planes"
+
+- A reference plane at a distance from a plane or a face, or midway between two faces.
+  Sketch on it; mirror across it; it follows what it was made from.
+
+### v0.25 "Sketch more"
+
+- A rectangle from its centre; a diameter dimension; Mirror and Pattern inside a sketch;
+  Offset; Trim.
+
+### v0.26 "Holes and ribs"
+
+- Counterbored, countersunk and tapped holes by size. A Rib from one line.
+
+### v0.27 "Exchange in"
 
 - STEP import.
-- Projecting a body's edges into a sketch; a hole dimensioned from an edge.
+
+### v0.28 "The tree"
+
+Every tester has remarked on it and none was stopped by it.
+
+- The features of a part listed in the order they were made. Double-click one to see its
+  dimensions in the view. A menu on the right mouse button.
 
 ## Later (pulled in by demand, order not fixed)
 
