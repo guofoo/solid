@@ -48,6 +48,10 @@ mod sketch_trim;
 mod worker_failures;
 mod layout;
 mod state;
+mod fields;
+use fields::{show_number, Field, FieldExit, EditStatus};
+#[cfg(test)]
+use fields::apply_field;
 use state::{BuiltBody, Asked, Discard, Closing, Interaction, Command, FileResult, Elsewhere, PendingFile, FileOperation, State};
 use features::{Editor, Feature, SketchCommand};
 use sketch_tools::{Drawing, Effect, SketchTool};
@@ -130,18 +134,6 @@ pub struct App {
     waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
 }
 
-/// A number as the panels show it: up to three decimals, no trailing zeros.
-fn show_number(v: f64) -> String {
-    let mut text = format!("{v:.3}");
-    while text.contains('.') && (text.ends_with('0') || text.ends_with('.')) {
-        text.pop();
-    }
-    if text == "-0" {
-        text = "0".into();
-    }
-    text
-}
-
 fn launch_path(mut args: impl Iterator<Item = std::ffi::OsString>) -> Option<PathBuf> {
     args.find(|arg| !arg.as_encoded_bytes().starts_with(b"--")).map(PathBuf::from)
 }
@@ -152,288 +144,6 @@ fn dialog_destination(mut path: PathBuf, extension: &str) -> (PathBuf, WriteMode
     } else {
         (path, WriteMode::Replace)
     }
-}
-
-#[derive(Clone, Copy)]
-enum Field {
-    Name,
-    PartName,
-    Driving(ItemId, feature_dimensions::Driver),
-    Size(usize),
-    Position(usize),
-    Rotation(usize),
-    Outline(solid_model::OutlineId, usize),
-    Point(u32, usize),
-    Dimension(u32),
-    Density,
-    ExtrusionEnd,
-}
-
-fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> String {
-    if let Field::Driving(owner, driver) = field { return apply_field(doc, owner, driver.field(), text); }
-    let Some(item) = doc.item(id) else { return "Object no longer exists".into() };
-    let text = text.trim();
-    if matches!(field, Field::PartName) {
-        if text.is_empty() { return format!("Name cannot be empty. Kept {}", doc.part_name(id).unwrap_or_default()); }
-        doc.rename_part(id, text);
-        return format!("Renamed part to {text}");
-    }
-    if matches!(field, Field::ExtrusionEnd) {
-        return extrusion_ends::edit_end(doc, id, text, None);
-    }
-    if matches!(field, Field::Name) {
-        if text.is_empty() {
-            return format!("Name cannot be empty. Kept {}", item.name);
-        }
-        doc.rename(id, text);
-        return format!("Renamed to {text}");
-    }
-    if let Field::Outline(outline, i) = field {
-        return features::edit_outline(doc, id, outline, i, text);
-    }
-    if let (Field::Size(1), solid_model::Kind::Revolve { sketch, .. }) = (field, &item.kind) {
-        return features::edit_axis(doc, id, *sketch, text);
-    }
-    if let Field::Size(index) = field {
-        if let solid_model::Kind::Rib {flipped,..} = item.kind {
-            return match read_value(text,Quantity::Length) {
-                Ok(t) if t > 0. => {doc.set_rib(id,t,flipped);format!("Thickness {t} mm")}
-                Ok(_) => "Rib thickness must be positive".into(), Err(e)=>e.message(text)
-            };
-        }
-        if item.reference_plane().is_some() { return planes::edit(doc, id, index, text); }
-        if matches!(item.kind, solid_model::Kind::Pattern { .. } | solid_model::Kind::Mirror { .. }) {
-            return patterns::edit_size(doc, id, index, text);
-        }
-        if item.kind.is_modifier() {
-            return finish::edit_size(doc, id, index, text, None);
-        }
-    }
-    let quantity = match (field, &item.kind) {
-        (Field::Density, _) => Quantity::Scalar,
-        (Field::Size(1), solid_model::Kind::Combine { .. }) => Quantity::Length,
-        (Field::Rotation(_), _) | (Field::Size(0), solid_model::Kind::Revolve { .. })
-        | (Field::Size(1), solid_model::Kind::Extrude { .. }) => Quantity::Angle,
-        (Field::Dimension(k), _) if features::sketch(doc, id).is_some_and(|sketch| {
-            matches!(dimensions::lookup(&sketch.constraints, k), Some(solid_engine::Constraint::Angle(..)))
-        }) => Quantity::Angle,
-        _ => Quantity::Length,
-    };
-    let value = match read_value(text, quantity) {
-        Ok(value) => value,
-        Err(error) => {
-            let message = error.message(text);
-            return if matches!(field, Field::Dimension(_) | Field::Point(..)) {
-                dimensions::with_state(doc, id, message)
-            } else {
-                message
-            };
-        }
-    };
-    let shown = show_number(value);
-    match field {
-        Field::Point(p, axis) => {
-            let Some(mut target) = features::sketch(doc, id).and_then(|s| dimensions::lookup(&s.points, p)) else {
-                return "Point no longer exists".into();
-            };
-            target[axis] = value;
-            dimensions::move_point(doc, id, p, target)
-        }
-        Field::Dimension(k) => {
-            sketch_timing::dimension();
-            let message = match doc.sketch_set_dimension(id, k, value) {
-                Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),
-                Err(reason) => reason,
-            };
-            dimensions::with_state(doc, id, message)
-        }
-        Field::Size(i) => {
-            if i == 1 && doc.extrusion_settings(id).is_some() {
-                return match doc.set_extrusion_depth(id, value) {
-                    Ok(()) => format!("Blind depth {} mm", show_number(value)),
-                    Err(reason) => reason,
-                };
-            }
-            if matches!(item.kind, solid_model::Kind::Extrude { .. }) {
-                if i == 1 {
-                    return match doc.set_extrude_draft(id, value) {
-                        Ok(()) => format!("Draft {shown} degrees"),
-                        Err(reason) => reason,
-                    };
-                }
-                return match doc.set_extrusion_depth(id, value) {
-                    Ok(()) => format!("Depth {shown} mm"),
-                    Err(reason) => reason,
-                };
-            }
-            if matches!(item.kind, solid_model::Kind::Revolve { .. }) {
-                if value <= 0. || value > 360. {
-                    return "Angle must be greater than zero and at most 360 degrees".into();
-                }
-                doc.set_revolve(id, value);
-                return format!("Angle {shown} degrees");
-            }
-            let Some(primitive) = item.shape() else { return "A combination has no size fields".into() };
-            let (caption, old) = primitive.params()[i];
-            let Some(shape) = primitive.with_param(i, value) else {
-                return format!("{caption} cannot be \"{text}\"; it stays {}", show_number(old));
-            };
-            doc.set_shape(id, shape);
-            format!("{caption} {shown} mm")
-        }
-        Field::Position(i) => {
-            let mut p = item.position;
-            p[i] = value;
-            doc.set_position(id, p);
-            format!("Position {} {shown} mm", ["X", "Y", "Z"][i])
-        }
-        Field::Rotation(i) => {
-            let mut r = item.rotation;
-            r[i] = value;
-            doc.set_rotation(id, r);
-            format!("Rotation {} {shown} degrees", ["X", "Y", "Z"][i])
-        }
-        Field::Density => {
-            if value <= 0. { return "Density must be greater than zero".into(); }
-            doc.set_density(id, value);
-            format!("Density {shown} g/cm³")
-        }
-        Field::ExtrusionEnd | Field::Driving(..) | Field::Outline(..) | Field::Name | Field::PartName => unreachable!(),
-    }
-}
-
-enum FieldExit {
-    Return(String),
-    Blur(String),
-    Escape,
-}
-
-impl FieldExit {
-    fn focuses_view(&self) -> bool {
-        !matches!(self, Self::Blur(_))
-    }
-
-    fn finish_displayed(self, state: &mut State, id: ItemId, field: Field, shown: &str) -> Option<String> {
-        if matches!(&self, Self::Blur(text) if text == shown) {
-            return None;
-        }
-        if matches!(field, Field::Outline(..) | Field::Point(..) | Field::Dimension(_)) {
-            if let Some(pose) = state.display_pose(id) {
-                return state
-                    .doc
-                    .edit_on_part(id, Some(&pose), |d| Ok(self.finish(d, id, field, shown)))
-                    .unwrap_or_else(Some);
-            }
-        }
-        if let (Field::ExtrusionEnd, Self::Return(text) | Self::Blur(text)) = (field, &self) {
-            return (shown != text).then(|| {
-                let face = state.extrusion_end_face(id);
-                extrusion_ends::edit_end(&mut state.doc, id, text, face)
-            });
-        }
-        self.finish_on_face(
-            &mut state.doc,
-            id,
-            field,
-            shown,
-            state.shown_hole_face.as_ref(),
-            &mut state.hole_draft,
-        )
-    }
-
-    fn finish_on_face(
-        self,
-        doc: &mut Document,
-        id: ItemId,
-        field: Field,
-        shown: &str,
-        face: Option<&finish::HoleFace>,
-        draft: &mut Option<(ItemId, u64, [f64; 2])>,
-    ) -> Option<String> {
-        if matches!(self, Self::Escape) {
-            *draft = None;
-        }
-        if let (Some(face), Field::Size(i @ (0..=1 | 4..=7)), Self::Return(text) | Self::Blur(text)) = (face, field, &self) {
-            if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
-                return (shown != text).then(|| finish::edit_size(doc, id, i, text.trim(), Some(&face.0)));
-            }
-        }
-        if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
-            if let solid_model::Kind::Hole { at, .. } = doc.item(id)?.kind {
-                if shown == text {
-                    return None;
-                }
-                let Some(face) = face else {
-                    return Some("Pick a flat face on the input and press Use Pick to place the hole".into());
-                };
-                let value = match read_value(text.trim(), Quantity::Length) {
-                    Ok(value) => value,
-                    Err(error) => return Some(error.message(text)),
-                };
-                let edge_distances = doc.hole_edge_distances(id);
-                if edge_distances.is_some() && value < 0. {
-                    return Some("An edge distance must be zero or greater.".into());
-                }
-                let mut uv = draft
-                    .filter(|(hole, rev, _)| *hole == id && *rev == doc.revision())
-                    .map_or_else(
-                        || edge_distances.unwrap_or_else(|| face.coordinates(at)),
-                        |(_, _, uv)| uv,
-                    );
-                uv[i - 2] = value;
-                let message = format!(
-                    "{} {} mm",
-                    (if edge_distances.is_some() {
-                        ["Edge 1", "Edge 2"]
-                    } else {
-                        ["X", "Y"]
-                    })[i - 2],
-                    show_number(value)
-                );
-                if edge_distances.is_some() {
-                    return Some(match face.0.at_edge_distances(&doc.item(id)?.pick_names, uv) {
-                        Ok((pick, names)) => {
-                            doc.begin_group();
-                            doc.set_hole_pick(id, pick);
-                            doc.set_pick_names(id, names);
-                            doc.end_group();
-                            *draft = None;
-                            message
-                        }
-                        Err(err) => {
-                            *draft = Some((id, doc.revision(), uv));
-                            format!(
-                                "{}. Edit the distances or press Escape to cancel.",
-                                err.message.trim_end_matches('.')
-                            )
-                        }
-                    });
-                }
-                return Some(match face.commit_offset(doc, id, uv, message) {
-                    Ok(message) => {
-                        *draft = None;
-                        message
-                    }
-                    Err(_) => {
-                        *draft = Some((id, doc.revision(), uv));
-                        "Centre outside the face. Edit the other coordinate or press Escape to cancel.".into()
-                    }
-                });
-            }
-        }
-        self.finish(doc, id, field, shown)
-    }
-
-    fn finish(self, doc: &mut Document, id: ItemId, field: Field, shown: &str) -> Option<String> {
-        match self {
-            Self::Escape => Some("Edit cancelled".into()),
-            Self::Return(text) | Self::Blur(text) => commit_field(doc, id, field, shown, &text),
-        }
-    }
-}
-
-fn commit_field(doc: &mut Document, id: ItemId, field: Field, shown: &str, text: &str) -> Option<String> {
-    (text != shown).then(|| apply_field(doc, id, field, text))
 }
 
 fn display_worker() -> DisplayWorker { DisplayWorker::new(SignalToUI::set_ui_signal) }
@@ -500,22 +210,6 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
         _ => return None,
     };
     Some(command)
-}
-
-// A worker can answer the same edit in more than one frame. Keep the command's own
-// answer until another interaction takes its place, and replace only the build detail.
-struct EditStatus {
-    revision: u64,
-    answer: String,
-    consequence: Option<String>,
-}
-
-impl EditStatus {
-    fn message(&self) -> String {
-        let Some(detail) = &self.consequence else { return self.answer.clone() };
-        let answer = self.answer.strip_suffix(". Shift+Delete removes the whole part").unwrap_or(&self.answer);
-        format!("{}. {detail}", answer.trim_end_matches('.'))
-    }
 }
 
 impl App {
@@ -3558,16 +3252,6 @@ mod tests {
     }
 
     #[test]
-    fn numbers_show_without_trailing_zeros() {
-        assert_eq!(show_number(40.0), "40");
-        assert_eq!(show_number(12.5), "12.5");
-        assert_eq!(show_number(0.125), "0.125");
-        assert_eq!(show_number(-0.0001), "0");
-        assert_eq!(show_number(1.0004), "1");
-        assert_eq!(show_number(-3.25), "-3.25");
-    }
-
-    #[test]
     fn the_measure_line_is_exact() {
         use solid_engine::Engine;
         let mut s = State::default();
@@ -3594,25 +3278,6 @@ mod tests {
     }
 
     #[test]
-    fn leaving_a_rounded_field_alone_preserves_the_typed_precision_and_history() {
-        let mut doc = Document::new();
-        let id = doc.add(ShapeKind::Cylinder);
-        commit_field(&mut doc, id, Field::Size(0), "15", "12.34567").unwrap();
-        let stored = doc.item(id).unwrap().shape().unwrap().params()[0].1;
-        let revision = doc.revision();
-        assert_eq!(stored, 12.34567);
-        let shown = show_number(stored);
-        assert!(commit_field(&mut doc, id, Field::Size(0), &shown, &shown).is_none());
-        let mut reopened = Document::from_json(&doc.to_json()).unwrap();
-        assert!(commit_field(&mut reopened, id, Field::Size(0), &shown, &shown).is_none());
-        assert!(!reopened.is_modified());
-        assert!(!reopened.can_undo());
-        assert_eq!(doc.revision(), revision);
-        assert!(doc.undo());
-        assert_eq!(doc.item(id).unwrap().shape().unwrap().params()[0].1, 15.0);
-    }
-
-    #[test]
     fn shortcuts_belong_to_the_document_only_outside_a_text_field() {
         let mods = KeyModifiers { logo: true, ..Default::default() };
         assert!(matches!(shortcut(KeyCode::KeyZ, mods, false), Some(Command::Undo)));
@@ -3627,20 +3292,6 @@ mod tests {
             use std::{ffi::OsString, os::unix::ffi::OsStringExt};
             let path = OsString::from_vec(b"bracket-\xff".to_vec());
             assert_eq!(launch_path([OsString::from("--remote"), path.clone()].into_iter()), Some(PathBuf::from(path)));
-        }
-    }
-
-    #[test]
-    fn property_edits_report_the_name_or_value_and_its_units() {
-        let mut doc = Document::new();
-        let id = doc.add(ShapeKind::Cylinder);
-        for (field, text, message) in [
-            (Field::Name, "Pin", "Renamed to Pin"),
-            (Field::Size(0), "22,5", "Radius 22.5 mm"),
-            (Field::Position(1), "-3", "Position Y -3 mm"),
-            (Field::Rotation(2), "90", "Rotation Z 90 degrees"),
-        ] {
-            assert_eq!(apply_field(&mut doc, id, field, text), message);
         }
     }
 
@@ -3718,24 +3369,6 @@ mod tests {
         assert_eq!(app.s.selection, cut);
         app.redo(&mut cx);
         assert_eq!(app.s.selection, cut);
-    }
-
-    #[test]
-    fn return_commits_and_escape_restores_the_field_before_focus_goes_to_the_view() {
-        let mut doc = Document::new();
-        let id = doc.add(ShapeKind::Cylinder);
-        let submit = FieldExit::Return("22.54321".into());
-        assert!(submit.focuses_view());
-        submit.finish(&mut doc, id, Field::Size(0), "15");
-        assert_eq!(doc.item(id).unwrap().shape().unwrap().params()[0].1, 22.54321);
-        let revision = doc.revision();
-        let shown = show_number(22.54321);
-        assert!(FieldExit::Escape.focuses_view());
-        assert_eq!(FieldExit::Escape.finish(&mut doc, id, Field::Size(0), &shown).as_deref(), Some("Edit cancelled"));
-        let blur = FieldExit::Blur(shown.clone());
-        assert!(!blur.focuses_view());
-        assert!(blur.finish(&mut doc, id, Field::Size(0), &shown).is_none());
-        assert_eq!(doc.revision(), revision);
     }
 }
 
