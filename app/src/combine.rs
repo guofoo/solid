@@ -20,16 +20,26 @@ pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
     doc.item(id)
 }
 
-// Finishing features and tapered walls keep the last good preview of their root.
-fn contains_modifier(doc: &Document, item: &Item) -> bool {
-    let mut pending = vec![item];
-    while let Some(input) = pending.pop() {
-        if doc.sketch_attachment(input.id).is_some() || input.kind.is_modifier() || matches!(input.kind, Kind::Extrude { draft, .. } if draft != 0.) {
-            return true;
+// A sweep rail can be open by design. A sketch used as a section needs a profile.
+fn any_input(doc: &Document, root: &Item, matches: impl Fn(&Item, bool) -> bool) -> bool {
+    let mut pending = vec![(root, false)];
+    while let Some((input, rail)) = pending.pop() {
+        if matches(input, rail) { return true; }
+        for child in doc.inputs_of(input.id) {
+            let rail = matches!(input.kind, Kind::Sweep { path, .. } if path == child.id);
+            pending.push((child, rail));
         }
-        pending.extend(doc.inputs_of(input.id));
     }
     false
+}
+
+fn open_profile(item: &Item, rail: bool) -> bool {
+    !rail && matches!(&item.kind, Kind::Sketch(s) if s.outlines.is_empty())
+}
+
+fn retains_last_body(doc: &Document, item: &Item) -> bool {
+    any_input(doc, item, |i, rail| open_profile(i, rail) || doc.sketch_attachment(i.id).is_some()
+        || i.kind.is_modifier() || matches!(i.kind, Kind::Extrude { draft, .. } if draft != 0.))
 }
 
 // Walk down the stock side only when its successor failed. Include each intervening
@@ -315,7 +325,11 @@ impl State {
     /// A worker may deliver a parent and its broken input in different frames.
     /// Count the current failed rows of the affected parts after accepting the batch.
     pub(super) fn build_failure_status(&self, updates: Vec<(ItemId, String)>) -> Option<String> {
-        let updates: Vec<_> = updates.into_iter().filter(|(id, _)| self.failures.contains_key(id)).collect();
+        // While drawing, the edited part's tree rows still show their failures. Keep the
+        // sketch command's receipt visible when a worker reports the resulting open profile.
+        let editing = self.editor.as_ref().and_then(|e| root_of(&self.doc, e.id)).map(|i| i.id);
+        let updates: Vec<_> = updates.into_iter().filter(|(id, _)| self.failures.contains_key(id)
+            && !editing.is_some_and(|root| root_of(&self.doc, *id).is_some_and(|i| i.id == root))).collect();
         if updates.is_empty() { return None; }
         if self.failures.len() == 1 { return updates.into_iter().next().map(|(_, message)| message); }
         let roots: std::collections::HashSet<_> = updates.iter()
@@ -392,7 +406,7 @@ impl State {
                 None
             }
             Err(error) => {
-                if self.doc.item(id).is_some_and(|i| contains_modifier(&self.doc, i)) {
+                if self.doc.item(id).is_some_and(|i| retains_last_body(&self.doc, i)) {
                     if let Some(body) = self.bodies.get_mut(&id) {
                         body.current = false;
                     }
@@ -420,7 +434,7 @@ impl State {
         self.root_builds.prepare(bodies, |id| {
             self.picks.retain(|p| p.body != id);
             let keep_preview = self.doc.parent_of(id).is_none()
-                && self.doc.item(id).is_some_and(|i| i.shape().is_some() || contains_modifier(&self.doc, i));
+                && self.doc.item(id).is_some_and(|i| i.shape().is_some() || retains_last_body(&self.doc, i));
             if keep_preview {
                 if let Some(body) = self.bodies.get_mut(&id) {
                     body.current = false;
@@ -436,7 +450,11 @@ impl State {
     // Start recovery only after a failure. Successful roots need no second evaluation.
     pub(super) fn request_failed_previews(&mut self) {
         if self.failures.is_empty() && self.failed_request.1.is_empty() { return; }
-        let ids: Vec<_> = self.doc.roots().iter().filter(|i| self.failures.contains_key(&i.id)).map(|i| i.id).collect();
+        // A face boss with an open sketch still has its stock. Keep the previous complete
+        // body if it was built in this session; a cold open can use that stock for recovery.
+        let ids: Vec<_> = self.doc.roots().iter().filter(|i| self.failures.contains_key(&i.id)
+            && !(self.bodies.contains_key(&i.id) && any_input(&self.doc, i, open_profile)))
+            .map(|i| i.id).collect();
         let revision = self.root_builds.revision;
         if self.failed_request.0 == revision && self.failed_request.1 == ids { return; }
         self.failed_request = (revision, ids.clone());

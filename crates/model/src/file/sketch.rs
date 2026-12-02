@@ -1,5 +1,5 @@
 //! Solved geometry in v5, plus the v3/v4 outline reader.
-use super::number;
+use super::{number, OUTLINES_SINCE};
 use crate::{
     document::{valid_angle, valid_height, SketchIds},
     Kind, Sketch,
@@ -11,7 +11,7 @@ use std::{collections::HashSet, fmt::Write};
 pub(super) const PART_REFERENCES_SINCE: u64 = 19;
 pub(super) const SUPPORT_SINCE: u64 = 16;
 
-pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
+pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, version: u64) {
     let plane = match s.plane {
         Plane::Xy => "xy",
         Plane::Xz => "xz",
@@ -34,6 +34,7 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
         let _ = write!(out, r#"{{"id": {id}, "at": {p:?}}}"#);
     }
     out.push_str(r#"], "curves": ["#);
+    let drawing = s.open_drawing_curves();
     for (i, (id, c)) in s.curves.iter().enumerate() {
         if i > 0 {
             out.push_str(", ");
@@ -50,6 +51,14 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
                 r#""type": "arc", "center": {center}, "start": {start}, "end": {end}, "clockwise": {clockwise}"#
             ),
         };
+        if s.is_construction(*id) {
+            out.push_str(r#", "construction": true"#);
+        } else if version >= OUTLINES_SINCE && drawing.contains(id) {
+            out.push_str(r#", "drawing": true"#);
+            if let Some(cap) = s.open_caps.get(id) {
+                let _ = write!(out, r#", "cap": {cap}"#);
+            }
+        }
         if let Some(p) = s.arc_through.get(id) {
             let _ = write!(out, r#", "through": {p:?}"#);
         }
@@ -77,6 +86,9 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
             out.push_str(", ");
         }
         let _ = write!(out, r#"{{"id": {id}, "curves": {curves:?}"#);
+        if version >= OUTLINES_SINCE && s.legacy_outlines.contains(id) {
+            out.push_str(r#", "legacy": true"#);
+        }
         if s.explicit_closures.contains(id) {
             out.push_str(r#", "explicit_close": true"#);
         }
@@ -199,6 +211,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         }
         if s.attachment.is_none(){return Err("part curves need a support face".into())}
     }
+    let mut explicit_construction = std::collections::BTreeSet::new();
     if version >= 5 {
         for v in list(entry, "points")? {
             s.points.push((id(v, "id")?, point(v, "at")?));
@@ -206,6 +219,14 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         for v in list(entry, "curves")? {
             let curve_id = id(v, "id")?;
             let curve = read_curve(v)?;
+            if v.get("construction").and_then(Value::as_bool) == Some(true) {
+                explicit_construction.insert(curve_id);
+            }
+            if version < OUTLINES_SINCE || !v.get("drawing").map(|v| v.as_bool().ok_or("needs a boolean drawing flag")).transpose()?.unwrap_or(false) {
+                s.construction.insert(curve_id);
+            } else if let Some(cap) = v.get("cap") {
+                s.open_caps.insert(curve_id, cap.as_u64().ok_or("needs an outline id for the cap")?);
+            }
             if let Some(n) = v.get("number").filter(|_| version >= 8) {
                 s.curve_numbers.insert(curve_id, ids(n)?);
             }
@@ -234,6 +255,9 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
                 .map_err(|e| format!("has an invalid outline {id}: {e}"))?;
         } else {
             let curves = list(v, "curves")?.iter().map(ids).collect::<Result<Vec<_>, _>>()?;
+            if version >= OUTLINES_SINCE && v.get("legacy").and_then(Value::as_bool) == Some(true) {
+                s.legacy_outlines.insert(id);
+            }
             if let Some(rect) = v.get("rectangle") {
                 if rect.as_bool().ok_or("needs a boolean rectangle flag")? {
                     s.rectangles.insert(id);
@@ -255,6 +279,12 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         let curve = s.curves.iter().find(|(k,_)| *k==id).map(|r|r.1).ok_or("references a missing sketch curve")?;
         if !sources.insert(id) || !match (curve.ends(),first) { (None,None)=>true, (Some((a,b)),Some(p))=>p==a||p==b, _=>false } {
             return Err("has an invalid referenced curve or endpoint".into())
+        }
+    }
+    for (_, edges) in &s.outlines {
+        for edge in edges {
+            s.construction.remove(edge);
+            if s.open_caps.contains_key(edge) { return Err("a closed side also carries an open cap".into()); }
         }
     }
     let stored = (s.points.clone(), s.curves.clone());
@@ -282,6 +312,11 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         {
             return Err(format!("rectangle outline {id} needs four lines"));
         }
+    }
+    if version < OUTLINES_SINCE {
+        let loose = s.construction.difference(&explicit_construction).copied().collect();
+        for curve in s.identifiable_legacy_paths(&loose) { s.construction.remove(&curve); }
+        s.keep_legacy_outlines();
     }
     Ok((Kind::Sketch(s), adjusted))
 }

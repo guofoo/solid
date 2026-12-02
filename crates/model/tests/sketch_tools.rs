@@ -77,7 +77,9 @@ fn loose_curves_share_only_requested_points_and_do_not_fill_or_extrude() {
     assert_eq!((g.points.len(), g.curves.len(), g.constraints.len()), (4, 4, 4));
     near(volume(&d, f), area(&d, s) * 3., 1e-5);
     let snapshot = d.to_json();
-    assert!(d.sketch_remove_curve(s, 1).unwrap_err().contains("outline"));
+    d.sketch_remove_curve(s, 1).unwrap();
+    assert!(d.profile_of(s).unwrap().outlines.is_empty());
+    assert!(d.undo());
     assert!(d.sketch_remove_curve(s, 99).is_err());
     for bad in [
         line([0.; 2], [0.; 2]),

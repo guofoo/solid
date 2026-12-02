@@ -4,7 +4,9 @@ impl Drawing {
     pub fn finish_chain(&mut self, doc: &mut solid_model::Document, id: u64) -> Option<String> {
         if !self.in_progress() { return None; }
         match self.tool {
-            SketchTool::Line => Some("Dropped the unfinished outline because it was not closed".into()),
+            SketchTool::Line if !self.segments.is_empty() => Some(self.commit_path(doc, id)
+                .unwrap_or_else(|reason| format!("Dropped the unfinished line. {reason}"))),
+            SketchTool::Line => Some("Dropped the line because it had no complete segment".into()),
             SketchTool::Path if self.segments.is_empty() => Some("Dropped the path because it had no complete segment".into()),
             SketchTool::Path => Some(self.commit_path(doc, id)
                 .unwrap_or_else(|reason| format!("Dropped the unfinished path. {reason}"))),

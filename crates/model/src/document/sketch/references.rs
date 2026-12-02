@@ -101,7 +101,7 @@ impl Document {
         &mut self,
         id: ItemId,
         edges: &[ProjectedEdge],
-        _construction: bool,
+        construction: bool,
     ) -> Result<Vec<CurveId>, String> {
         if self.sketch_attachment(id).is_none() {
             return Err("Sketch on a named flat face of an exact body first.".into());
@@ -125,10 +125,12 @@ impl Document {
                         n.as_ref()
                             .is_some_and(|n| n.faces == edge.name.faces && n.ends == edge.name.ends)
                     }) {
+                        if !construction {s.construction.remove(&known[index]);}
                         result.push(known[index]);
                         continue;
                     }
                     let curve = s.part_curve(geometry, ids)?;
+                    if construction {s.construction.insert(curve);}
                     known.push(curve);
                     names.push(Some(edge.name.clone()));
                     result.push(curve);
