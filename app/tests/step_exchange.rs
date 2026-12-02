@@ -19,6 +19,47 @@ fn release_samples_and_partial_exports_are_read_back_from_the_cli() {
     fs::remove_dir_all(out).unwrap();
 }
 
+#[test]
+fn a_late_encoding_error_never_publishes_an_earlier_solid() {
+    use solid_model::{Document, ShapeKind};
+
+    let dir = std::env::temp_dir().join(format!("solid-step-late-error-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let model = dir.join("two-boxes.solid");
+    let mut doc = Document::new();
+    doc.add(ShapeKind::Box);
+    let distant = doc.add(ShapeKind::Box);
+    doc.rename(distant, "Distant box");
+    doc.set_position(distant, [1e20, 0., 0.]);
+    doc.save(&model).unwrap();
+
+    for previous in [None, Some(b"previous STEP".as_slice())] {
+        let target = dir.join("two-boxes.step");
+        if let Some(bytes) = previous {
+            fs::write(&target, bytes).unwrap();
+        }
+        let result = Command::new(env!("CARGO_BIN_EXE_solid"))
+            .arg("--export-step")
+            .arg(&target)
+            .arg(&model)
+            .env_remove("SOLID_ENGINE")
+            .output()
+            .unwrap();
+        let reason = String::from_utf8_lossy(&result.stderr);
+        assert!(
+            !result.status.success()
+                && reason.contains("Distant box")
+                && reason.contains("nearer the origin"),
+            "{reason}"
+        );
+        match previous {
+            Some(bytes) => assert_eq!(fs::read(&target).unwrap(), bytes),
+            None => assert!(!target.exists()),
+        }
+    }
+    fs::remove_dir_all(dir).unwrap();
+}
+
 #[cfg(unix)]
 #[test]
 fn step_writes_the_link_target_atomically_and_protects_older_files_and_documents() {
