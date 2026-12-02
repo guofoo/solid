@@ -694,3 +694,16 @@ fn model_loft_validates_the_current_face_plane_in_either_order() {
         assert!(MeshEngine::new().build(&doc.tagged_solid_of(loft).unwrap()).is_ok());
     }
 }
+
+#[test]
+fn a_body_mirrored_on_a_datum_cannot_be_used_as_a_sweep_path() {
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    let datum = doc.add_reference_plane(ReferencePlane {
+        support: PlaneSupport::Base(Plane::Yz), offset: 30.,
+    }, vec![]).unwrap();
+    let mirror = doc.mirror_on_plane(stock, datum).unwrap();
+    assert_eq!(doc.rail(mirror).unwrap_err(), "Choose a path sketch.");
+    assert!(doc.section(mirror).is_none());
+    assert!(doc.base_plane_sketch_frame(mirror).is_none());
+}

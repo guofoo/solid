@@ -205,8 +205,9 @@ impl Document {
     }
 
     pub fn base_plane_sketch_frame(&self, id: ItemId) -> Option<SketchFrame> {
-        let link = self.item(id)?.plane_link?;
-        self.base_plane_frame(link.plane)
+        let item = self.item(id)?;
+        item.sketch()?;
+        self.base_plane_frame(item.plane_link?.plane)
     }
 
     pub fn reference_plane_query(&self, id: ItemId) -> Option<Solid> {
