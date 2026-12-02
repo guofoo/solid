@@ -1532,3 +1532,24 @@ fn picking_an_oblique_circle_uses_eight_layout_points_in_each_screen_direction()
         assert_eq!(hit_projected(&g, at, project), want, "{at:?}");
     }
 }
+
+#[test]
+fn a_dimension_value_uses_angle_or_length_units_based_on_the_dimension() {
+    use solid_model::{LooseCurve, SketchPoint};
+    let mut doc = Document::new();
+    let id = doc.add_sketch(Plane::Xy);
+    let at = SketchPoint::At;
+    let a = doc.sketch_add_curve(id, LooseCurve::Line { a: at([0., 0.]), b: at([25., 0.]) }).unwrap();
+    let b = doc.sketch_add_curve(id, LooseCurve::Line { a: at([0., 0.]), b: at([0., 25.]) }).unwrap();
+    let length = doc.sketch_constrain(id, Constraint::Length(a, 25.)).unwrap();
+    let angle = doc.sketch_constrain(id, Constraint::Angle(a, b, 90.)).unwrap();
+    apply_field(&mut doc, id, Field::Dimension(length), "1in + 2mm");
+    apply_field(&mut doc, id, Field::Dimension(angle), "1.5708rad");
+    let g = doc.sketch_geometry(id).unwrap();
+    assert_eq!(lookup(&g.constraints, length), Some(Constraint::Length(a, 27.4)));
+    assert_eq!(lookup(&g.constraints, angle), Some(Constraint::Angle(a, b, 1.5708_f64.to_degrees())));
+    let revision = doc.revision();
+    let error = apply_field(&mut doc, id, Field::Dimension(length), "2rad");
+    assert!(error.contains("'2rad': rad is not a unit for this field"));
+    assert_eq!(doc.revision(), revision);
+}

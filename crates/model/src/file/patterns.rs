@@ -28,6 +28,10 @@ pub(super) fn write(out: &mut String, kind: &Kind) {
                 axis_tag(*axis)
             )
         }
+        Kind::Pattern { source, pattern: PatternKind::LinearEdge { spacing, count }, .. } => writeln!(
+            out,
+            r#"      "pattern": {{"source": {source}, {mode}"type": "linear_edge", "spacing": {spacing:?}, "count": {count}}},"#,
+        ),
         Kind::Pattern {
             source,
             pattern:
@@ -99,24 +103,28 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
         });
     }
 
-    let axis = AXES
+    let axis = || AXES
         .into_iter()
         .find(|&(_, name)| text("axis") == Some(name))
         .map(|(axis, _)| axis)
-        .ok_or("needs a pattern axis of x, y or z")?;
+        .ok_or("needs a pattern axis of x, y or z");
     let count = v
         .get("count")
         .and_then(Value::as_u64)
         .and_then(|n| u32::try_from(n).ok())
         .ok_or("needs a whole number from 2 to 200 for pattern count")?;
     let pattern = match text("type") {
+        Some("linear_edge") if version >= 15 => PatternKind::LinearEdge {
+            spacing: size("spacing").ok_or("needs a number for pattern spacing")?,
+            count,
+        },
         Some("linear") => PatternKind::Linear {
-            axis,
+            axis: axis()?,
             spacing: size("spacing").ok_or("needs a number for pattern spacing")?,
             count,
         },
         Some("circular") => PatternKind::Circular {
-            axis,
+            axis: axis()?,
             center: v
                 .get("center")
                 .and_then(numbers)
@@ -124,7 +132,7 @@ pub(super) fn read(tag: &str, v: &Value, version: u64) -> Result<Kind, String> {
             angle: size("angle").ok_or("needs a number for pattern angle")?,
             count,
         },
-        _ => return Err("needs a pattern type of linear or circular".into()),
+        _ => return Err("needs a pattern type of linear, linear_edge or circular".into()),
     };
     if let Some(property) = pattern.invalid_property() {
         return Err(format!("has an invalid pattern {property}"));

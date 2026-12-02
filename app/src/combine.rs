@@ -251,7 +251,7 @@ impl State {
             Kind::Extrude { .. } => "Height (mm), Draft (degrees)".into(),
             Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
             | Kind::Shell { .. } | Kind::Hole { .. } => "Size (mm)".into(),
-            Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. }, .. } => "Linear Pattern".into(),
+            Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. }, .. } => "Linear Pattern".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Circular { .. }, .. } => "Circular Pattern".into(),
             Kind::Mirror { .. } => "Mirror".into(),
             Kind::Combine { mode, inputs } => format!("{mode:?} of {} bodies", inputs.len()),

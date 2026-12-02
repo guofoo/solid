@@ -403,6 +403,7 @@ fn lower(
 ) -> Result<csg::NodeId, BuildError> {
     if stop() { return Err(BuildError::new("Build cancelled.")); }
     let op = match solid {
+        Solid::DeferredRepeat { .. } => return Err(BuildError::new("The pattern needs its named edge on an exact input.")),
         Solid::Tagged { tag, solid } => {
             if tag.capture {
                 let face = match solid.as_ref() {

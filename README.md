@@ -8,8 +8,10 @@ A SolidWorks-class 3D CAD application, written in Rust on the
 ## What it does today
 
 - **Solids**: box, cylinder, sphere, cone, torus. Move and rotate with handles or typed
-  numbers; resize with typed numbers. Union, Cut, Intersect. Linear and circular patterns and mirror, of a whole body or
-  of a hole or a cut on it.
+  numbers and resize with typed numbers. Union, Cut, Intersect. Linear and circular patterns
+  and mirror, of a whole body or of a hole or a cut on it. Pick a straight edge before
+  Linear Pattern to use its direction. Length fields take units and expressions such as
+  `1in + 2mm`. Angles take `deg` or `rad`.
 - **Sketches**: on the Front, Top or Right plane or on a flat face of a body. Lines, arcs,
   rectangles, circles, slots, centrelines and open paths, with snapping. Relations (horizontal,
   vertical, coincident, parallel, perpendicular, tangent, equal, fix) and driving dimensions
@@ -27,10 +29,11 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   which one is missing if it is gone, and can then be given a new pick (Use Pick). Delete
   removes the selected feature, or the feature that made the face you clicked, and keeps the
   part; Shift+Delete removes the whole part.
-- **Looking**: orbit, pan, zoom, the six standard views, a section view with a capped cut
-  whose plane can be dragged or put on a face, shaded and wireframe display, a measure tool
-  (point to point, point to face, face to face), volume, surface area and centre of mass.
+- **Looking**: orbit, pan, zoom at the pointer, six true elevations, and a Perspective button.
+  Section shows a capped cut whose plane can be dragged or put on a face. Shaded and wireframe
+  display, point and face measurements, volume, surface area and centre of mass.
 - **Files**: undo and redo, save and open (every older file version still opens), STL export.
+  When another copy of Solid has a file open, choose Open Anyway or Cancel in the window.
 - **Toolbar**: every command has an icon over its name.
 
 Geometry is exact since v0.6: bodies are built by a B-rep kernel, so a cylinder's volume reads
