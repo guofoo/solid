@@ -93,8 +93,11 @@ only along its normal (N-044); the panel's `X` and `Y` are read from the middle 
 The preview reuses resolved points for an unchanged input recipe. The replacement worker
 rebinds selected and hovered parts by a unique name, or by the local hit for point picks.
 Only explicit document edits persist names. Geometry caches, kernel keys and per-build
-face and edge numbers stay out of the file. An edge-directed repeat is lowered after the engine
-resolves the named straight edge on its seed. The file holds the name, spacing and count.
+face and edge numbers stay out of the file. The engine lowers a picked repeat after resolving
+its name on the seed to a straight edge, flat plane or cylindrical axis. The exact mesh also
+exposes line segments and circular or cylindrical axes to Measure, which computes the shortest
+distances in model coordinates. Density is an item property, and mass is density times the
+current measured volume. Density uses version 18 on disk when the value differs from 1.
 
 ## Sketches (v0.3, reworked in v0.5 and v0.17)
 

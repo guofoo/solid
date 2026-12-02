@@ -10,8 +10,9 @@ A SolidWorks-class 3D CAD application, written in Rust on the
 - **Solids**: box, cylinder, sphere, cone, torus. Move and rotate with handles or typed
   numbers and resize with typed numbers. Union, Cut, Intersect. Linear and circular patterns
   and mirror, of a whole body or of a hole or a cut on it. Pick a straight edge before
-  Linear Pattern to use its direction. Length fields take units and expressions such as
-  `1in + 2mm`. Angles take `deg` or `rad`.
+  Linear Pattern to use its direction, a straight edge or cylindrical face before Circular
+  Pattern to use its axis, or a flat face before Mirror to use its plane. Length fields take
+  units and expressions such as `1in + 2mm`. Angles take `deg` or `rad`.
 - **Sketches**: on the Front, Top or Right plane or on a flat face of a body. Lines, arcs,
   rectangles, circles, slots, centrelines and open paths, with snapping. Relations (horizontal,
   vertical, coincident, parallel, perpendicular, tangent, equal, fix) and driving dimensions
@@ -34,7 +35,8 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   part; Shift+Delete removes the whole part.
 - **Looking**: orbit, pan, zoom at the pointer, six true elevations, and a Perspective button.
   Section shows a capped cut whose plane can be dragged or put on a face. Shaded and wireframe
-  display, point and face measurements, volume, surface area and centre of mass.
+  display, distances between points, faces, straight edges and hole axes, and hole diameters.
+  The panel shows volume, surface area, centre of mass and mass at the entered density.
 - **Files**: undo and redo, save and open (every older file version still opens), STL export and exact STEP export.
   When another copy of Solid has a file open, choose Open Anyway or Cancel in the window.
 - **Toolbar**: every command has an icon over its name.
