@@ -24,6 +24,31 @@ One entry per version: what a user can now do, and what is known not to work yet
   changes across the wall thickness or has an open side. Draft and separate chains
   are outside this version.
 
+## v0.16: History (2026-12-02)
+
+- When a hole, round, chamfer, shell or feature repeat fails, the next feature uses the
+  body the failed feature would have changed. A Cut or Union with a failed tool also
+  passes its stock on. Select the failed row to read the reason. Later features that
+  still have their faces build. A feature that needs a missing face gives its own
+  reason. Rows wait when their input has no body. If an edit breaks a later feature,
+  the status names the edit first, then says what failed and what still built.
+- To cut a groove before an existing hole, select the Hole row and press **Roll Back**.
+  Pick the displayed plate, start a sketch on its face and make the cut. **Roll Forward**
+  shows the groove, the hole and the later features. The grey rows and the message under
+  the tree show how far back you are. Undo and Redo include the inserted cut.
+- The volume, mass and STL describe the body on screen. STEP writes the surviving exact
+  body. Both exports name failed features left out, including on the command line. Roll forward
+  to export the complete history. Saving at any point saves all the features, including failed ones.
+
+**Known problems**
+
+- You can look at the stock immediately before a feature pattern or feature mirror. To
+  insert an operation there, choose the slot before its seed or after the repeat. The
+  current file records the repeat's immediate input as its seed.
+- A part with a failed feature can take longer to settle because the worker checks
+  intermediate bodies to find which later features still build. Other limitations from
+  v0.14.5 still apply.
+
 ## v0.21 "Enclosure" (2026-12-02)
 
 - **Exact Shell.** Open the top of a rounded extrusion or a filleted box to make an

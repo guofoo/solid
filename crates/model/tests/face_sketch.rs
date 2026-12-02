@@ -264,6 +264,11 @@ fn inserting_a_cut_in_the_stock_slot_invalidates_the_downstream_cap_and_undo_res
         .unwrap_err()
         .message
         .contains("gone"));
+    let result = d.build_history(boss, &mut e, &|| false).unwrap();
+    let added = d.inputs_of(boss)[1].id;
+    assert_eq!(result.rows[&added].waiting_for, Some(sk));
+    assert!(result.rows[&sk].reason.as_ref().unwrap().contains("gone"));
+    assert!((result.rows[&boss].mesh.as_ref().unwrap().volume - 16_800.).abs() < 1e-6);
     assert!(d.undo());
     assert_eq!(d.sketch_attachment(sk).unwrap().target, base);
     assert!(e.build(&d.solid_of(boss).unwrap()).unwrap().exact);
@@ -497,4 +502,26 @@ fn two_islands_on_a_face_keep_distinct_cap_names_after_one_is_opened_and_repaire
     let repaired = engine.build(&d.tagged_solid_of(boss).unwrap()).unwrap();
     assert!(repaired.exact && (repaired.volume - 24_512.).abs() < 1e-6);
     assert_eq!([top(&repaired, -12.), top(&repaired, 12.)], names);
+}
+
+#[test]
+fn an_attached_boss_uses_the_surviving_top_when_its_support_fillet_fails() {
+    let (mut doc, plate) = plate();
+    let finish = doc.fillet(plate, 2., vec![[30., 5., 20.]]).unwrap();
+    let mut engine = MeshEngine::new();
+    let sketch = circle(&mut doc, finish, &mut engine);
+    let (boss, tool) = doc
+        .extrude_on_body(CombineMode::Union, finish, sketch, 8.)
+        .unwrap();
+    assert!(doc.set_fillet(finish, 800.));
+    let result = doc.build_history(boss, &mut engine, &|| false).unwrap();
+    assert_eq!(result.omitted, [finish].into());
+    assert!(result.rows[&tool].reason.is_none());
+    let plane = doc
+        .drawing_plane_in_history(sketch, &result.omitted)
+        .unwrap();
+    let frame = engine.build(&plane).unwrap().sketch_frame.unwrap();
+    assert!((frame.position[1] - 10.).abs() < 1e-8);
+    let volume = result.rows[&boss].mesh.as_ref().unwrap().volume;
+    assert!((volume - 24000. - 512. * std::f64::consts::PI).abs() < 1e-5);
 }

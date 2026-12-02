@@ -59,6 +59,7 @@ impl State {
             });
         self.doc.end_group();
         let id = added?;
+        if self.rollback.is_some() { self.rollback_sketches.push(id); }
         self.selection = vec![id];
         self.picks.clear();
         let message = self.enter_editor(id, SketchTool::Line, at.corners);

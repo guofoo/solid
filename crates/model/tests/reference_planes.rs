@@ -302,6 +302,44 @@ fn deleting_a_plane_and_its_unused_sketch_deletes_both_in_either_pick_order() {
 }
 
 #[test]
+fn a_plane_and_its_sketch_refresh_when_stock_recovers_within_one_revision() {
+    let mut doc = Document::new();
+    let base = doc.add(ShapeKind::Box);
+    doc.set_position(base, [0.; 3]);
+    let finish = doc.fillet(base, 1., vec![[20., 0., 15.]]).unwrap();
+    let mut engine = MeshEngine::new();
+    let (top, name) = face(&doc, &mut engine, finish, [0., 10., 0.], [0., 1., 0.]);
+    let plane = doc.add_reference_plane(ReferencePlane { support: PlaneSupport::Face(top), offset: 2. }, vec![name]).unwrap();
+    let sketch = doc.add_sketch_on_plane(plane).unwrap();
+    doc.set_fillet(finish, 800.);
+    let history = doc.build_history(finish, &mut engine, &|| false).unwrap();
+    for id in [plane, sketch] {
+        let before = doc.drawing_plane_in_history(id, &Default::default()).unwrap();
+        let after = doc.drawing_plane_in_history(id, &history.omitted).unwrap();
+        assert_ne!(before, after, "the worker must request a fresh support frame");
+        assert_eq!(after, doc.drawing_plane_in_history(id, &history.omitted).unwrap());
+        assert!(engine.build(&before).is_err());
+        let frame = engine.build(&after).unwrap().sketch_frame.unwrap();
+        assert!((frame.position[1] - 12.).abs() < 1e-7);
+    }
+}
+
+#[test]
+fn a_mirror_cannot_be_inserted_below_the_feature_its_plane_depends_on() {
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    doc.set_position(stock, [0.; 3]);
+    let upper = doc.fillet(stock, 1., vec![[20., 0., 15.]]).unwrap();
+    let (top, name) = face(&doc, &mut MeshEngine::new(), upper, [0.,10.,0.], [0.,1.,0.]);
+    let plane = doc.add_reference_plane(ReferencePlane {
+        support: PlaneSupport::Face(top), offset: 2.,
+    }, vec![name]).unwrap();
+    let before = doc.items().to_vec();
+    assert!(doc.wrap_body(stock, |d| d.mirror_on_plane(stock, plane)).is_none());
+    assert_eq!(doc.items(), before);
+}
+
+#[test]
 fn a_reference_plane_on_a_shell_floor_carries_its_boss_after_reopen_and_thickening() {
     let mut doc = Document::new();
     let stock = doc.add(ShapeKind::Box); // 40 x 20 x 30, centred at the origin below
@@ -402,4 +440,27 @@ fn a_rib_on_a_named_end_plane_moves_with_that_end_and_reopens() {
         assert!(body.exact && (body.volume-(684.*length+2700.)).abs()<0.0005);
         assert!(body.face_at([15.,15.,length/2.-7.],[0.,0.,1.]).is_some());
     }
+}
+
+#[test]
+fn a_failed_rib_passes_its_stock_to_history_and_delete_restores_its_sketch() {
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = bracket(&mut doc);
+    let sketch = doc.add_sketch(Plane::Xy);
+    doc.sketch_add_path(sketch, [6.,36.], &[line([36.,6.])], &[]).unwrap();
+    let kind = solid_model::Kind::Rib {source:stock, sketch, thickness:6., flipped:false};
+    let rib = doc.commit_built_section(doc.revision(), &kind).unwrap();
+    doc.set_rib(rib,6.,true);
+    let history = doc.build_history(rib,&mut engine,&|| false).unwrap();
+    assert!(history.omitted.contains(&rib));
+    let row = &history.rows[&rib];
+    assert!(row.reason.as_ref().is_some_and(|r|r.contains("open on this side")));
+    assert!((row.mesh.as_ref().unwrap().volume - 54720.).abs()<0.0005);
+    doc.set_suppressed(rib,true);
+    let reopened = Document::from_json(&doc.to_json()).unwrap();
+    assert!((engine.build(&reopened.tagged_solid_of(rib).unwrap()).unwrap().volume - 54720.).abs()<0.0005);
+    doc.delete_features(&[rib]).unwrap();
+    assert!(doc.parent_of(stock).is_none() && doc.parent_of(sketch).is_none());
+    assert!(doc.item(stock).is_some() && doc.item(sketch).is_some());
 }

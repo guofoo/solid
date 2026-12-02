@@ -631,7 +631,7 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
     validate_depth(items, indices, items.iter().filter(|item| !parents.contains_key(&item.id)))
 }
 
-fn validate_depth<'a>(items: &'a [Item], indices: &HashMap<ItemId, usize>, roots: impl Iterator<Item = &'a Item>) -> Result<(), String> {
+pub(crate) fn validate_depth<'a>(items: &'a [Item], indices: &HashMap<ItemId, usize>, roots: impl Iterator<Item = &'a Item>) -> Result<(), String> {
     let mut pending: Vec<_> = roots.map(|item| (item, 0)).collect();
     let mut visited = 0;
     while let Some((item, depth)) = pending.pop() {

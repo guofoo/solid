@@ -37,34 +37,33 @@ fn open_profile(item: &Item, rail: bool) -> bool {
     !rail && matches!(&item.kind, Kind::Sketch(s) if s.outlines.is_empty())
 }
 
+pub(super) fn has_open_profile(doc: &Document, item: &Item) -> bool {
+    any_input(doc, item, open_profile)
+}
+
 fn retains_last_body(doc: &Document, item: &Item) -> bool {
     any_input(doc, item, |i, rail| open_profile(i, rail) || doc.sketch_has_support(i.id)
         || i.kind.is_modifier() || matches!(i.kind, Kind::Extrude { draft, .. } if draft != 0.))
 }
 
-// Walk down the stock side only when its successor failed. Include each intervening
-// placement in the root frame, even when several successive features have failed.
+// A failed drafted base still has a display-only preview of its straight extrusion.
+fn draft_preview(doc: &Document, root: ItemId, engine: &mut dyn solid_engine::Engine,
+    stop: &dyn Fn() -> bool) -> Option<Arc<Mesh>> {
+    let Kind::Extrude { sketch, height, both, draft } = doc.item(root)?.kind else { return None };
+    if draft == 0. { return None; }
+    let input = doc.item(sketch)?;
+    let Kind::Sketch(profile) = &input.kind else { return None };
+    let plane = profile.plane;
+    let straight = Solid::Extrude { profile: doc.profile_of(sketch)?, plane, height, both };
+    let placed = Solid::Placed { solid: Box::new(straight), position: input.position, rotation: input.rotation };
+    engine.build_cancellable(&placed, stop).ok()
+}
+
+#[cfg(test)]
 pub(super) fn surviving_body(doc: &Document, root: ItemId, engine: &mut dyn solid_engine::Engine,
     stop: &dyn Fn() -> bool) -> Option<Arc<Mesh>> {
-    let mut item = doc.item(root)?;
-    let mut placement = ([0.; 3], [0.; 3]);
-    while !stop() {
-        let source = *doc.inputs_of(item.id).first()?;
-        let recipe = match item.kind {
-            Kind::Extrude { height, both, draft, .. } if draft != 0. => {
-                let Kind::Sketch(ref sketch) = source.kind else { return None };
-                Some(Solid::Extrude { profile: doc.profile_of(source.id)?, plane: sketch.plane, height, both })
-            }
-            _ => doc.solid_of(source.id),
-        };
-        placement = solid_engine::compose_placements(placement, (source.position, source.rotation));
-        if let Some(solid) = recipe {
-            let placed = Solid::Placed { solid: Box::new(solid), position: placement.0, rotation: placement.1 };
-            if let Ok(mesh) = engine.build_cancellable(&placed, stop) { return Some(mesh); }
-        }
-        item = source;
-    }
-    None
+    doc.build_history(root, engine, stop)?.rows.remove(&root)?.mesh
+        .or_else(|| draft_preview(doc, root, engine, stop))
 }
 
 impl State {
@@ -74,7 +73,7 @@ impl State {
         let mut marked = Vec::new();
         for &id in &self.selection {
             if let Some(root) = root_of(&self.doc, id).filter(|root| root.visible || !root.is_body()) {
-                if root.id == id {
+                if root.id == id || self.rollback_body() == Some(id) {
                     selected.push(id);
                 } else if !marked.contains(&root.id) {
                     marked.push(root.id);
@@ -142,6 +141,7 @@ impl State {
     }
 
     pub(super) fn failed_input(&self, id: ItemId) -> Option<&Item> {
+        if let Some(row) = self.history.row(id) { return self.doc.item(row.waiting_for?); }
         if self.failures.is_empty() { return None; }
         let mut input = self.evaluated_inputs(id).into_iter().find(|i| self.failures.contains_key(&i.id))?;
         while let Some(next) = self.evaluated_inputs(input.id).into_iter().find(|i| self.failures.contains_key(&i.id)) {
@@ -150,8 +150,14 @@ impl State {
         Some(input)
     }
 
+    fn checking_input_history(&self, id: ItemId) -> bool {
+        self.worker.is_some() && self.history.row(id).is_none() && self.failed_input(id).is_some()
+    }
+
     pub(super) fn failure_text(&self, id: ItemId) -> Option<String> {
+        if let Some(row) = self.history.row(id) { return row.reason.clone(); }
         let own = self.failures.get(&id)?;
+        if self.checking_input_history(id) { return Some("Checking feature history".into()); }
         let item = self.doc.item(id)?;
         if let Some(cause) = self.failed_input(id) {
             let message = &self.failures[&cause.id];
@@ -165,15 +171,19 @@ impl State {
     }
 
     pub(super) fn tree_rows(&self) -> Vec<ObjectRow> {
+        let rolled = self.rolled_rows();
         let mut rows = Vec::with_capacity(self.doc.items().len());
         let mut pending: Vec<_> = self.doc.roots().into_iter().rev().map(|root| (root, 0)).collect();
         while let Some((item, depth)) = pending.pop() {
             rows.push(ObjectRow {
                 id: item.id,
-                name: if item.suppressed {
+                rolled_back: rolled.contains(&item.id),
+                name: if rolled.contains(&item.id) { format!("{} (rolled back)", item.name) }
+                else if item.suppressed {
                     format!("{} (suppressed)", item.name)
                 } else if self.failures.contains_key(&item.id) {
-                    if self.failed_input(item.id).is_some() { format!("{} (waiting)",item.name) }
+                    if self.checking_input_history(item.id) { format!("{} (checking)",item.name) }
+                    else if self.failed_input(item.id).is_some() { format!("{} (waiting)",item.name) }
                     else { format!("{} (failed)", item.name) }
                 } else if let Kind::Hole { spec, diameter, .. } = item.kind {
                     if spec == Default::default() { item.name.clone() } else { format!("{} ({})", item.name, spec.description(diameter)) }
@@ -280,9 +290,11 @@ impl State {
     }
 
     pub(super) fn measure(&self, item: &Item) -> String {
-        let builds = if self.doc.parent_of(item.id).is_some() { &self.nested_builds } else { &self.root_builds };
+        if self.rolled_rows().contains(&item.id) { return super::history::ROLLED_MEASURE.into(); }
+        let inner = self.doc.parent_of(item.id).is_some() && self.repair_input() != Some(item.id);
+        let builds = if inner { &self.nested_builds } else { &self.root_builds };
         let retrying = builds.retrying.contains(&item.id);
-        if let Some(error) = self.failure_text(item.id).filter(|_| !retrying) {
+        if let Some(error) = self.failure_text(item.id).filter(|_| !retrying && !self.history.has_body(item.id)) {
             return error;
         }
         if item.reference_plane().is_some() {
@@ -310,7 +322,7 @@ impl State {
             self.sketch_readout.replace(Some((revision, item.id, text.clone())));
             return text;
         }
-        let (measures, builds) = if self.doc.parent_of(item.id).is_some() {
+        let (measures, builds) = if inner {
             (self.nested_measures.get(&item.id).cloned(), &self.nested_builds)
         } else {
             (self.bodies.get(&item.id).map(|b| BodyMeasures::from_mesh(&b.mesh)), &self.root_builds)
@@ -340,7 +352,7 @@ impl State {
         // sketch command's receipt visible when a worker reports the resulting open profile.
         let editing = self.editor.as_ref().and_then(|e| root_of(&self.doc, e.id)).map(|i| i.id);
         let updates: Vec<_> = updates.into_iter().filter(|(id, _)| self.failures.contains_key(id)
-            && !editing.is_some_and(|root| root_of(&self.doc, *id).is_some_and(|i| i.id == root))).collect();
+            && !self.checking_input_history(*id) && !editing.is_some_and(|root| root_of(&self.doc, *id).is_some_and(|i| i.id == root))).collect();
         if updates.is_empty() { return None; }
         if self.failures.len() == 1 { return updates.into_iter().next().map(|(_, message)| message); }
         let roots: std::collections::HashSet<_> = updates.iter()
@@ -348,7 +360,7 @@ impl State {
         let mut causes = Vec::new();
         let mut waiting = 0;
         for item in self.doc.items() {
-            if item.suppressed || !self.failures.contains_key(&item.id)
+            if item.suppressed || !self.failures.contains_key(&item.id) || self.checking_input_history(item.id)
                 || !root_of(&self.doc, item.id).is_some_and(|root| roots.contains(&root.id)) { continue; }
             if self.failed_input(item.id).is_some() { waiting += 1; }
             else { causes.push(&item.name); }
@@ -396,9 +408,18 @@ impl State {
         id: ItemId,
         result: Result<Arc<Mesh>, solid_engine::BuildError>,
     ) -> Option<String> {
+        let result = match result {
+            Err(error) => match self.history.row(id).and_then(|row| row.mesh.clone()) {
+                // A request for the repair input may already be in flight when the enclosing
+                // history recovers. Publish its evaluated stock even if that raw request fails.
+                Some(mesh) => Ok(mesh),
+                None => Err(error),
+            },
+            ok => ok,
+        };
         match result {
             Ok(mesh) => {
-                self.failures.remove(&id);
+                self.record_body_status(id);
                 if let Some(old) = self.bodies.get_mut(&id).filter(|body| Arc::ptr_eq(&body.mesh, &mesh)) {
                     old.current = true;
                 } else {
@@ -409,7 +430,7 @@ impl State {
                     let view = Arc::new(view_mesh(&mesh));
                     let measure = self.bodies.get(&id).and_then(|old| {
                         let item = self.doc.item(id)?;
-                        let matrix = solid_engine::placement_matrix(item.position, item.rotation);
+                        let matrix = self.scene_matrix(item);
                         Some(super::measurement::ReboundMeasure::new(self.measurement.anchors(id), &old.mesh, &mesh, &view, &matrix))
                     });
                     return self.install_body(id, mesh, view, rebound, measure);
@@ -435,16 +456,26 @@ impl State {
     }
 
     pub(super) fn next_job(&mut self) -> Option<Job> {
-        let mut roots = self.doc.roots();
+        let mut roots = if self.rollback.is_some() { self.displayed_items() } else { self.doc.roots() };
         roots.sort_by_key(|item| !item.visible);
         for id in self.repair_inputs().into_iter().rev() {
-            if let Some(item) = self.doc.item(id).filter(|i| self.doc.parent_of(i.id).is_some()) { roots.insert(0,item); }
+            if let Some(item) = self.doc.item(id).filter(|i| self.rollback.is_none() && self.doc.parent_of(i.id).is_some()) { roots.insert(0,item); }
         }
         let bodies =
-            roots.into_iter().filter_map(|item| Some((item.id, self.doc.tagged_solid_of(item.id)?))).collect();
-        self.root_builds.prepare(bodies, |id| {
+            roots.into_iter().filter(|item| item.is_body()).map(|item| (item.id, self.doc.tagged_solid_of(item.id)
+                .unwrap_or_else(|| Solid::Invalid(format!("{} has no solid", item.name))))).collect();
+        let rolled_stock = self.rollback_body();
+        let mut job = self.root_builds.prepare(bodies, |id| {
+            if let Some(history) = self.history.parts.remove(&id) {
+                for id in history.rows.keys() { self.failures.remove(id); }
+                // A just-validated wrapper may have used this recovered body. Its full history
+                // must establish its own omissions before its geometry can be exported.
+                if let Some(new_root) = root_of(&self.doc, id).filter(|r| r.id != id) {
+                    if let Some(built) = self.bodies.get_mut(&new_root.id) { built.current = false; }
+                }
+            }
             self.picks.retain(|p| p.body != id);
-            let keep_preview = self.doc.parent_of(id).is_none()
+            let keep_preview = (self.doc.parent_of(id).is_none() || rolled_stock == Some(id))
                 && self.doc.item(id).is_some_and(|i| i.shape().is_some() || retains_last_body(&self.doc, i));
             if keep_preview {
                 if let Some(body) = self.bodies.get_mut(&id) {
@@ -455,32 +486,43 @@ impl State {
             }
             // Removing a repair input from the scene does not invalidate its evaluation in the tree.
             if self.doc.parent_of(id).is_none() { self.failures.remove(&id); }
-        })
+        })?;
+        if let Some(id) = self.repair_input().filter(|id| self.history.has_body(*id)) {
+            if let Some((_, recipe)) = job.bodies.iter_mut().find(|(item,_)| *item == id) {
+                *recipe = self.displayed_solid(id, true)?;
+            }
+        }
+        Some(job)
     }
 
     // Start recovery only after a failure. Successful roots need no second evaluation.
     pub(super) fn request_failed_previews(&mut self) {
-        if self.failures.is_empty() && self.failed_request.1.is_empty() { return; }
-        // A face boss with an open sketch still has its stock. Keep the previous complete
-        // body if it was built in this session; a cold open can use that stock for recovery.
-        let ids: Vec<_> = self.doc.roots().iter().filter(|i| self.failures.contains_key(&i.id)
-            && !(self.bodies.contains_key(&i.id) && any_input(&self.doc, i, open_profile)))
-            .map(|i| i.id).collect();
+        if self.failures.is_empty() { return; }
+        let ids: Vec<_> = self.root_builds.submitted.iter().flatten().map(|(id,_)| *id)
+            .filter(|id| self.failures.contains_key(id) && !self.history.parts.contains_key(id)
+                && !self.root_builds.pending.contains(id)).collect();
+        if ids.is_empty() { return; }
         let revision = self.root_builds.revision;
-        if self.failed_request.0 == revision && self.failed_request.1 == ids { return; }
-        self.failed_request = (revision, ids.clone());
-        if ids.is_empty() {
-            if let Some(worker) = &self.failed_worker { worker.cancel(); }
-            return;
-        }
+        let document = self.doc.revision();
+        if self.history.request.as_ref().is_some_and(|(r,d,requested)|
+            *r == revision && *d == document && ids.iter().all(|id| requested.contains(id))) { return; }
+        self.history.request = Some((revision, document, ids.clone()));
         let doc = self.doc.build_snapshot();
+        let (send, receive) = std::sync::mpsc::channel();
+        self.history.receive = Some(receive);
         let worker = self.failed_worker.get_or_insert_with(|| solid_engine::Worker::new(
             Box::new(solid_engine::MeshEngine::new()), Box::new(super::SignalToUI::set_ui_signal)));
         worker.submit_task(move |engine, stop| {
             let mut bodies = Vec::new();
             for id in ids {
                 if stop() { break; }
-                if let Some(mesh) = surviving_body(&doc, id, engine, stop) { bodies.push((id, Ok(mesh))); }
+                if let Some(history) = doc.build_history(id, engine, stop) {
+                    if history.rows[&id].mesh.is_none() {
+                        if let Some(mesh) = draft_preview(&doc, id, engine, stop) { bodies.push((id, Ok(mesh))); }
+                    }
+                    let view = history.rows[&id].mesh.as_ref().map(|mesh| Arc::new(view_mesh(mesh)));
+                    let _ = send.send(super::history::EvaluatedPart { revision, document, root: id, history, view });
+                }
             }
             solid_engine::Built { revision, bodies }
         });
@@ -513,10 +555,13 @@ impl State {
         };
         let failed_inputs: std::collections::HashSet<_> = self.failures.keys()
             .flat_map(|id| self.evaluated_inputs(*id)).map(|i| i.id).collect();
+        let rolled = self.rolled_rows();
+        let omitted = self.history.omitted_items();
         let bodies = self
             .doc
             .items()
             .iter()
+            .filter(|i| !rolled.contains(&i.id) && self.history.row(i.id).is_none())
             .filter(|i| !deep.contains(&i.id) || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || selected_source == Some(i.id))
             // Input faces supply Hole coordinates even when the input is a primitive.
             .filter(|i| self.doc.sketch_has_support(i.id) || i.reference_plane().is_some() || self.doc.parent_of(i.id).is_some()
@@ -526,13 +571,16 @@ impl State {
                 // Hole also uses its input mesh to edit X, Y and Centre.
                 let need_names = self.doc.parent_of(i.id).and_then(|id| self.doc.item(id))
                     .is_some_and(|p| matches!(p.kind, Kind::Hole { .. }) && !p.pick_names.is_empty());
-                if i.reference_plane().is_some() { return Some((i.id, self.doc.reference_plane_query(i.id)?)); }
-                if self.doc.sketch_has_support(i.id) { return Some((i.id,self.doc.sketch_plane_query(i.id)?)); }
+                if i.reference_plane().is_some() || self.doc.sketch_has_support(i.id) {
+                    return Some((i.id, self.doc.drawing_plane_in_history(i.id, &omitted)?));
+                }
                 let solid = if need_names { self.doc.tagged_solid_of(i.id) } else { self.doc.solid_of(i.id) };
                 Some((i.id, solid?))
             })
             .collect();
         self.nested_builds.prepare(bodies, |id| {
+            // Recovery has already published this row, including its measurements or reason.
+            if self.history.row(id).is_some() { return; }
             self.nested_measures.remove(&id);
             self.hole_inputs.remove(&id);
             self.failures.remove(&id);
@@ -544,6 +592,7 @@ impl State {
         id: ItemId,
         result: Result<Arc<Mesh>, solid_engine::BuildError>,
     ) -> Option<String> {
+        if self.history.row(id).is_some() { return None; }
         match result {
             Ok(mesh) => {
                 self.failures.remove(&id);
@@ -551,14 +600,7 @@ impl State {
                     self.sketch_frames.insert(id,frame);
                     return None;
                 }
-                if (mesh.exact || !self.nested_builds.pending.contains(&id)) &&
-                    self.doc.parent_of(id).and_then(|p| self.doc.item(p)).is_some_and(|p| matches!(p.kind, Kind::Hole { .. })) {
-                    let source = self.doc.parent_of(id).and_then(|p| self.bodies.get(&p))
-                        .filter(|parent| parent.current)
-                        .map_or_else(|| mesh.clone(), |parent| self.named_hole_input(id, &mesh, &parent.mesh));
-                    self.hole_inputs.insert(id, source);
-                }
-                self.nested_measures.insert(id, BodyMeasures::from_mesh(&mesh));
+                self.cache_measure(id, &mesh);
                 None
             }
             Err(error) => {
@@ -567,6 +609,17 @@ impl State {
                 self.record_failure(id, error)
             }
         }
+    }
+
+    pub(super) fn cache_measure(&mut self, id: ItemId, mesh: &Arc<Mesh>) {
+        if (mesh.exact || !self.nested_builds.pending.contains(&id)) &&
+            self.doc.parent_of(id).and_then(|p| self.doc.item(p)).is_some_and(|p| matches!(p.kind, Kind::Hole { .. })) {
+            let source = self.doc.parent_of(id).and_then(|p| self.bodies.get(&p))
+                .filter(|parent| parent.current)
+                .map_or_else(|| mesh.clone(), |parent| self.named_hole_input(id, mesh, &parent.mesh));
+            self.hole_inputs.insert(id, source);
+        }
+        self.nested_measures.insert(id, BodyMeasures::from_mesh(mesh));
     }
 }
 
@@ -1016,7 +1069,7 @@ fn whole_part_history_from_a_nested_row_gives_the_root_and_count_in_both_directi
 
 #[cfg(test)]
 #[test]
-fn failed_builds_report_one_cause_and_the_wait_count_while_the_selected_row_keeps_its_reason() {
+fn the_settled_history_reports_the_missing_hole_and_each_later_features_own_result() {
     use crate::*;
     let (mut cx,mut app) = crate::tests::widget_tree_without_a_window();
     let stock = app.s.doc.add(ShapeKind::Box);
@@ -1027,15 +1080,18 @@ fn failed_builds_report_one_cause_and_the_wait_count_while_the_selected_row_keep
     app.s.worker = Some(display_worker());
     app.document_changed(&mut cx);
     let end = std::time::Instant::now() + std::time::Duration::from_secs(8);
-    while app.s.failures.len() < 3 {
+    while !app.s.history.parts.contains_key(&chamfer) {
         app.take_built(&mut cx);
         assert!(std::time::Instant::now() < end, "{:?}", app.s.failures);
         std::thread::yield_now();
     }
-    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Hole 1 failed. 2 features wait for it");
-    app.pick(&mut cx, Some(chamfer), false);
-    let detail = app.ui.label(&cx, ids!(status)).text();
-    assert!(detail.starts_with("Chamfer 1 waits for Hole 1, which failed: "), "{detail}");
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Hole 1 and Chamfer 1 failed. Showing Fillet 1");
+    assert!(app.s.failure_text(chamfer).unwrap().contains("no sharp edges"));
+    assert!(app.s.history.has_body(chamfer));
+    assert!(app.s.failure_text(fillet).is_none());
+    app.pick(&mut cx, Some(hole), false);
+    let detail = app.s.failure_text(hole).unwrap();
+    assert!(detail.contains("axis no longer meets"), "{detail}");
 }
 
 #[cfg(test)]
