@@ -3,8 +3,11 @@ use super::*;
 impl Document {
     pub fn sketch_mirror(&mut self, sketch: ItemId, curves: &[CurveId], axis: CurveId) -> Result<Vec<CurveId>, String> {
         let s = self.sketch(sketch).ok_or("Select a sketch.")?;
-        if !s.is_construction(axis) {
-            return Err("Mirror needs a centreline.".into());
+        if curves.contains(&axis) {
+            return Err("Pick the mirror line separately from the curves to copy.".into());
+        }
+        if !matches!(s.curve(axis), Some(Curve::Line { .. })) {
+            return Err("Mirror about a straight line: pick a sketch axis or a centreline, or pick a straight line last.".into());
         }
         let (anchor, unit) = s.line_direction(axis)?;
         let normal = [-unit[1], unit[0]];

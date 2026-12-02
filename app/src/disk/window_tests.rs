@@ -107,6 +107,56 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
     assert!(!app.s.doc.is_modified());
 }
 
+#[test]
+fn save_goes_on_without_the_lease_while_another_process_holds_the_gate_for_ten_seconds() {
+    // The lease is a courtesy (N-053): a busy registry never keeps a person from saving.
+    const HOLDER: &str = "SOLID_TEST_GATE_HOLDER";
+    if let Some(ready) = std::env::var_os(HOLDER) {
+        disk::Registry::use_parent_directory();
+        let gate = std::fs::File::create(disk::Registry::current().join("gate")).unwrap();
+        gate.lock().unwrap();
+        std::fs::write(&ready, []).unwrap();
+        std::thread::spawn(|| { let _ = std::io::Read::read(&mut std::io::stdin(), &mut [0]); std::process::exit(0) });
+        std::thread::sleep(std::time::Duration::from_secs(10));
+        std::process::exit(0);
+    }
+    let dir = std::env::temp_dir().join(format!("solid-busy-gate-save-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let path = dir.join("part.solid");
+    Document::new().save(&path).unwrap();
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    app.open_from(&mut cx, path.clone());
+    wait_for_file(&mut cx, &mut app);
+    assert!(app.s.open_document.is_some());
+    let registry = disk::Registry::current();
+    let ready = dir.join("ready");
+    let mut holder = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "disk::window_tests::save_goes_on_without_the_lease_while_another_process_holds_the_gate_for_ten_seconds"])
+        .env(HOLDER, &ready).env("SOLID_LOCK_DIR", &*registry)
+        .stdin(std::process::Stdio::piped()).spawn().unwrap();
+    let start = std::time::Instant::now();
+    while !ready.exists() {
+        assert!(holder.try_wait().unwrap().is_none(), "the gate holder ended early");
+        assert!(start.elapsed() < std::time::Duration::from_secs(30));
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    app.s.doc.add(ShapeKind::Box);
+    let saving = std::time::Instant::now();
+    app.save(&mut cx);
+    wait_for_file(&mut cx, &mut app);
+    let took = saving.elapsed();
+    assert!(holder.try_wait().unwrap().is_none(), "Save waited for the gate's holder to end");
+    eprintln!("Save with the gate held took {took:?}");
+    assert!(took >= std::time::Duration::from_secs(2), "Save did not try the gate first");
+    let status = app.ui.label(&cx, ids!(status)).text();
+    assert!(status.contains("Cannot tell whether the file is open in another copy of Solid"), "{status}");
+    assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
+    assert!(!app.s.doc.is_modified());
+    std::io::Write::write_all(holder.stdin.as_mut().unwrap(), b"x").unwrap();
+    assert!(holder.wait().unwrap().success());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
 #[cfg(unix)]
 #[test]
 fn creating_a_dangling_links_target_keeps_its_real_path_leased() {

@@ -418,3 +418,28 @@ fn parallel_disk_faces_measure_to_their_true_circular_boundaries() {
         }
     }
 }
+
+impl FaceTrim {
+    pub(crate) fn convex_limits(&self) -> Option<Vec<(P3, P3)>> {
+        self.region.as_ref()?.convex_limits()
+    }
+}
+
+impl Region {
+    /// Inward half-planes of a convex polygon with only straight trims.
+    /// Checking every vertex against every trim excludes holes and re-entrant corners.
+    pub(crate) fn convex_limits(&self) -> Option<Vec<(P3, P3)>> {
+        let mut limits = Vec::new();
+        for edge in &self.boundaries {
+            let Boundary::Segment([a,b]) = *edge else {return None;};
+            let mut inward=unit(cross(self.normal,sub(b,a)))?;
+            if dot(inward,sub(self.origin,a))<0. {inward=inward.map(|v|-v);}
+            if self.boundaries.iter().any(|edge| match edge {
+                Boundary::Segment(ends)=>ends.iter().any(|&p|dot(inward,sub(p,a))< -1e-7),
+                Boundary::Circle{..}=>true,
+            }) {return None;}
+            limits.push((a,inward));
+        }
+        (limits.len()>=3).then_some(limits)
+    }
+}

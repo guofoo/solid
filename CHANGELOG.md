@@ -12,6 +12,24 @@ One entry per version: what a user can now do, and what is known not to work yet
   a hair of tilt left by a fit or a placement can no longer read 0.
 - Clicking a face or an edge used to report the last feature in the tree.
   Select now names the picked face or edge using the same names as Measure.
+- Up to Next cuts vents and open-rim notches through the flat walls of a rounded
+  shell. If a curved face could affect the limit, the refusal identifies that face.
+- Mirror asks for a plane when none is picked. Choose Front, Top or Right, or
+  pick a flat face or a reference plane. Repeating a feature reports copies
+  that change no material or leave a loose piece.
+- A reversed cut that misses the part reports that it removes no material.
+  Extrude also reports a joined tool that adds nothing or does not touch.
+- Closing a window with unsaved changes asks in the window: Save, Do Not Save or
+  Cancel. Save closes once the file is written; a conflict or a cancelled Save As
+  keeps the window open. Quit still asks by a second Quit.
+- Quit or Close during a Save waits for the file, says so, and closes once it is
+  written; asking again closes at once and keeps the recovery copy. Shutdown waits
+  on facts (a confirmed write, a writer that has ended), not on three seconds.
+- A Recent update and Open Recovered wait for their turn while another copy holds
+  the lock, instead of giving up after a deadline; a Recent list that cannot be
+  written at all is reported once. The open-elsewhere check still gives up after
+  two seconds and says so (N-053). Recent has its own thread: a held list never
+  delays a recovery copy or Quit, and an update still waiting at Quit is given up.
 
 - Dimension on a support edge shows a reference size in parentheses. It follows
   the part when it changes. Existing dimensions on converted edges open as references.
@@ -33,11 +51,35 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A Centre Rectangle snapped to the part keeps the centre or corner that was
   snapped on its support through later edits. Alt still places a point freely.
 
+- Sketch Row accepts `5 8 X` and `5, 8, X` for five instances spaced 8 mm along X.
+  Rectangle sizes and coordinate pairs in the path field also accept spaces or commas.
+  An invalid entry leaves the sketch intact and shows how to correct it.
+- Sketch Mirror accepts either sketch axis, a centreline, or a straight drawing line
+  picked last. Its copies follow the originals when you edit them.
+- Click the start of a Line, aim the pointer and type its length. You can also enter
+  a length and a counterclockwise angle from the positive horizontal axis, such as
+  `20 -45`. Return places the endpoint and leaves editable dimensions in one undo step.
+- Sketch Row opens Count, Spacing and Direction fields. Sketch Ring asks for Count
+  and a centre point, including the sketch origin. Shift-click the curves and centre
+  or direction line, then press Apply Row or Apply Ring. Direction is chosen from
+  X, Y or Line.
+
+- A Rib over a filleted or chamfered inside corner, against a round or drafted boss,
+  or with its ends on the fillet itself, is exact: the gusset of an L bracket with a
+  5 mm fillet reads 57,817.013 mm3 and exports to STEP. The part's own faces trim
+  the Rib, and a Rib that would cross a notch or reach through a wall is still refused.
+- A Rib that stays approximate (a bent Rib against a curved face) no longer locks the
+  part: Sketch on Face and a Hole from two edges work on the flat faces and straight
+  edges it did not touch, taken from the exact body below it. Mirror planes, Up to
+  Face and Plane still need an exact body; the STEP file still leaves the part out.
+
 - Click an End, hole Kind or screw Size, Plane, Axis or Direction to choose its
   value from a list. Revolve lists the loose lines of its own sketch. The Section
   Plane field and a construction plane's From use the same list as Mirror.
+  While Mirror waits for its plane, **Plane ▾** lists the reference planes and
+  Front, Top and Right; a face is picked in the view or with Select Other.
   Existing typed field edits still work. Still typed: a Hole's Depth "through"
-  and a Sketch Row's direction (N-077).
+  (N-077).
 - Right-click and choose **Select Other** to pick a face or edge behind the
   first one. The list reads front to back. In Wireframe you can click a rear
   edge directly. Where two edges overlap on screen, Select Other offers both.

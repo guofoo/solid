@@ -69,6 +69,18 @@ impl Choices {
     }
 }
 
+pub(super) fn mirror_plane_entries(doc: &Document) -> Vec<(String, Option<ItemId>, solid_model::Plane3)> {
+    use solid_model::Plane3;
+    let mut entries: Vec<_> = doc
+        .items()
+        .iter()
+        .filter(|item| item.reference_plane().is_some())
+        .map(|item| (item.name.clone(), Some(item.id), Plane3::Xy))
+        .collect();
+    entries.extend([("Front", Plane3::Xy), ("Top", Plane3::Xz), ("Right", Plane3::Yz)].map(|(n, p)| (n.to_owned(), None, p)));
+    entries
+}
+
 pub(super) fn controls() -> [(LiveId, LiveId); 4] {
     [
         (live_id!(param0), live_id!(choice0)),
@@ -141,7 +153,37 @@ impl App {
         );
     }
 
+    /// Sketch Row's Direction is chosen here and applied with the other fields by Apply Row.
+    fn open_copy_directions(&mut self, cx: &mut Cx) {
+        let shown = self.ui.text_input(cx, ids!(copy_direction)).text();
+        let rect = self.ui.widget(cx, ids!(copy_direction)).area().rect(cx);
+        let labels = ["X", "Y", "Line"].map(str::to_owned).to_vec();
+        let shown = labels.iter().find(|l| l.eq_ignore_ascii_case(shown.trim())).cloned().unwrap_or(shown);
+        self.open_choices(cx, rect.pos + dvec2(0., rect.size.y), tree_menu::Target::CopyDirection, labels, shown);
+    }
+
+    pub(super) fn choose_copy_direction(&mut self, cx: &mut Cx, text: &str) {
+        self.ui.text_input(cx, ids!(copy_direction)).set_text(cx, text);
+        self.status(cx, &format!("Direction {text}. Press Apply Row"));
+    }
+
+    /// While Mirror waits for its plane: the document's reference planes, then the standard three.
+    /// A face is picked in the view, or with Select Other.
+    fn open_mirror_planes(&mut self, cx: &mut Cx) {
+        let rect = self.ui.widget(cx, ids!(choose_mirror_plane)).area().rect(cx);
+        let entries = mirror_plane_entries(&self.s.doc);
+        self.open_mirror_choices(cx, rect.pos + dvec2(0., rect.size.y), entries);
+    }
+
     pub(super) fn choice_clicked(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
+        if self.s.mirror_waiting() && self.ui.button(cx, ids!(choose_mirror_plane)).clicked(actions) {
+            self.open_mirror_planes(cx);
+            return true;
+        }
+        if self.ui.button(cx, ids!(choose_copy_direction)).clicked(actions) {
+            self.open_copy_directions(cx);
+            return true;
+        }
         if self
             .ui
             .button(cx, ids!(choose_section_plane))
@@ -163,7 +205,16 @@ impl App {
         let Event::MouseDown(m) = event else {
             return false;
         };
-        if !m.button.is_primary() || self.s.file.is_some() || !self.s.accepts_commands() {
+        if !m.button.is_primary() || self.s.file.is_some() {
+            return false;
+        }
+        if self.s.menu_target_selected(tree_menu::Target::CopyDirection)
+            && self.ui.widget(cx, ids!(copy_direction)).area().rect(cx).contains(m.abs)
+        {
+            self.open_copy_directions(cx);
+            return true;
+        }
+        if !self.s.accepts_commands() {
             return false;
         }
         if self.s.view_section().is_some()
@@ -337,5 +388,58 @@ mod tests {
         let actions = cx.capture_actions(|cx| cx.widget_action(menu, tree_menu::MenuAction::Chosen(0)));
         app.take_menu_command(&mut cx, &actions);
         assert!(matches!(app.s.doc.item(mirror).unwrap().kind, Kind::Mirror { plane: Plane3::Xz, .. }));
+    }
+
+    #[test]
+    fn mirror_waiting_for_its_plane_lists_reference_planes_and_the_standard_three_and_a_choice_ends_the_wait() {
+        use crate::patterns::PatternTool;
+        use solid_model::{PlaneSupport, ReferencePlane};
+        for choice in ["Top", "Plane 1"] {
+            let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+            let box_id = app.s.doc.add(ShapeKind::Box);
+            let plane = app.s.doc
+                .add_reference_plane(ReferencePlane { support: PlaneSupport::Base(solid_engine::Plane::Yz), offset: 5. }, vec![])
+                .unwrap();
+            app.document_changed(&mut cx);
+            app.s.selection = vec![box_id];
+            app.command(&mut cx, Command::Pattern(PatternTool::Mirror));
+            assert!(app.s.mirror_waiting());
+            let entries = mirror_plane_entries(&app.s.doc);
+            let labels: Vec<_> = entries.iter().map(|e| e.0.as_str()).collect();
+            assert_eq!(labels, ["Plane 1", "Front", "Top", "Right"]);
+            assert_eq!(entries[0].1, Some(plane));
+            app.open_mirror_choices(&mut cx, dvec2(10., 10.), entries.clone());
+            let index = labels.iter().position(|l| *l == choice).unwrap();
+            let menu = app.ui.widget(&cx, ids!(tree_menu)).widget_uid();
+            let actions = cx.capture_actions(|cx| cx.widget_action(menu, tree_menu::MenuAction::Chosen(index)));
+            assert!(app.take_menu_command(&mut cx, &actions));
+            assert!(!app.s.mirror_waiting(), "{choice} ends the wait");
+            let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
+            while app.s.pending_pattern.is_some() {
+                assert!(std::time::Instant::now() < until);
+                app.take_built(&mut cx);
+                std::thread::yield_now();
+            }
+            let mirror = app.s.doc.items().iter().find(|i| matches!(i.kind, Kind::Mirror { .. })).expect("a mirror");
+            if choice == "Top" {
+                assert!(matches!(mirror.kind, Kind::Mirror { plane: Plane3::Xz, .. }));
+            } else {
+                assert_eq!(mirror.plane_link.map(|link| link.plane), Some(plane), "the mirror follows the chosen plane");
+            }
+        }
+    }
+
+    #[test]
+    fn sketch_row_direction_is_chosen_from_x_y_or_line_and_waits_for_apply() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        app.open_copy_directions(&mut cx);
+        let menu = app.ui.widget(&cx, ids!(tree_menu)).widget_uid();
+        let actions = cx.capture_actions(|cx| cx.widget_action(menu, tree_menu::MenuAction::Chosen(2)));
+        // With no Sketch Row open the list is stale and changes nothing.
+        app.take_menu_command(&mut cx, &actions);
+        assert_eq!(app.ui.text_input(&cx, ids!(copy_direction)).text(), "");
+        app.choose_copy_direction(&mut cx, "Line");
+        assert_eq!(app.ui.text_input(&cx, ids!(copy_direction)).text(), "Line");
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Direction Line. Press Apply Row");
     }
 }

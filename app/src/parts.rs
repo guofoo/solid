@@ -303,11 +303,14 @@ impl App {
     /// A pick from Select Other has the same recipient as a pick in the view.
     pub(super) fn accept_pointer_part(&mut self, cx: &mut Cx, hit: PickedPart, additive: bool) {
         if self.s.waiting_for_repair_input() {
-            self.status(cx, "The repair input is still building. Pick it when it appears.");
+            let reason = self.s.repair_inputs().into_iter().find_map(|id| self.s.missing_input_notice(id));
+            self.status(cx, reason.as_deref().unwrap_or("The repair input is still building. Pick it when it appears."));
         } else if self.s.edge_hole.is_some() {
             self.pick_edge_hole(cx,hit);
         } else if self.s.section_face_pending() {
             self.choose_section_face(cx, Some((hit.body,hit.part)));
+        } else if self.s.mirror_waiting() {
+            self.mirror_face(cx, hit);
         } else if self.s.measuring() {
             self.measure_click(cx,measurement::Hit {body:hit.body,point:hit.point,part:Some(hit.part)});
         } else {

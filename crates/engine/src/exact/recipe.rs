@@ -582,7 +582,35 @@ pub(super) fn lower(
             let (edges, faces) = worker.entities_cancellable(steps.clone(), Some(stop))?;
             let planar = faces.iter().any(|f| f.normal.is_none()).then(||
                 faces.iter().filter(|f| f.normal.is_some()).map(|f| f.id).collect());
-            let tool = crate::rib::tool(&mesh, path, thickness, flipped, planar.as_ref())?;
+            let tool = match crate::rib::tool(&mesh, path, thickness, flipped, planar.as_ref()) {
+                Ok(tool) => tool,
+                Err(reason) if matches!(reason.kind,
+                    crate::BuildErrorKind::Refused(crate::approximation::Approximation::CurvedRibContact)
+                    | crate::BuildErrorKind::InvalidFeature(crate::FeatureRefusal::RibWallsChange)) => {
+                    let Some(blank) = crate::rib::blank::blank(&mesh, path, thickness, flipped) else {
+                        return Err(reason);
+                    };
+                    let first = graph.len();
+                    let prism = child(graph, &blank.solid)?;
+                    let generator = graph.nodes[first..].iter().find(|n| {
+                        matches!(n.op, g::Op::Brep { op: Op::Extrude { .. }, .. })
+                    }).ok_or_else(unsupported)?.key;
+                    let trimmed = node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[prism, stock])?;
+                    let (edges, cut) = worker.entities_cancellable(g::eval::brep_steps(graph, trimmed), Some(stop))?;
+                    if !super::rib_contact::trimmed(&edges, &cut, &faces, &blank.supports, generator, blank.slope) {
+                        return Err(reason);
+                    }
+                    if owner.is_some() {
+                        origins.name_rib_sides(graph, first, blank.sides, &faces);
+                    }
+                    return if include_stock {
+                        node(graph, Op::Boolean { mode: g::BoolMode::Union }, &[stock, prism])
+                    } else {
+                        Ok(trimmed)
+                    };
+                }
+                Err(e) => return Err(e),
+            };
             if edges.iter().any(|edge| edge.kind != "line") {
                 super::rib_contact::verify(worker, steps, tool.contacts, stop)?;
             }

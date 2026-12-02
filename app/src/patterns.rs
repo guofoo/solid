@@ -2,7 +2,8 @@
 
 mod attached;
 
-use super::{ensure_build_worker, read_value, show_number, Document, ItemId, Quantity, State};
+use super::{ensure_build_worker, read_value, show_number, App, Document, ItemId, PickedPart, Quantity, State, Tool};
+use makepad_widgets::*;
 use std::sync::Arc;
 use solid_engine::{BuildError, Built, Engine, Job, Mesh, MeshEngine, PickName, Solid};
 use solid_viewport::Part;
@@ -28,15 +29,36 @@ impl PatternTool {
 const LINEAR_COUNT: u32 = 3;
 const CIRCULAR_COUNT: u32 = 6;
 const SWEEP: f64 = 360.;
-const MIRROR_PLANE: Plane3 = Plane3::Yz;
+const CHOOSE_MIRROR_PLANE: &str = "Pick a flat face or a reference plane, or choose Front, Top or Right for Mirror";
+
+#[derive(Clone, Copy)]
+pub(super) struct MirrorPick {
+    revision: u64,
+    row: ItemId,
+    shown: ItemId,
+    selector: Option<PickedPart>,
+}
 
 // With the original retained, copies of one seed can only add material or only remove it.
 fn material_notice<'a>(doc: &'a Document, mut seed: &'a Item, before: f64, after: f64) -> Option<&'static str> {
     if (before - after).abs() > 64. * f64::EPSILON * before { return None; }
     while seed.kind.whole_body() == Some(false) { seed = doc.inputs_of(seed.id)[0]; }
     match seed.kind {
-        Kind::Combine { mode: solid_model::CombineMode::Union, .. } => Some("The copies add no additional material"),
+        Kind::Rib { .. } | Kind::Combine { mode: solid_model::CombineMode::Union, .. } => Some("The copies add no additional material"),
         Kind::Hole { .. } | Kind::Combine { mode: solid_model::CombineMode::Cut, .. } => Some("The copies remove no additional material"),
+        _ => None,
+    }
+}
+
+fn copy_notice<'a>(doc: &'a Document, mut seed: &'a Item, report: solid_engine::CombinationReport) -> Option<&'static str> {
+    if report.separate_pieces {
+        return Some("The repeated feature leaves pieces that do not touch");
+    }
+    if !report.ineffective_copy { return None; }
+    while seed.kind.whole_body() == Some(false) { seed = doc.inputs_of(seed.id)[0]; }
+    match seed.kind {
+        Kind::Rib { .. } | Kind::Combine { mode: solid_model::CombineMode::Union, .. } => Some("A copy adds no additional material"),
+        Kind::Combine { mode: solid_model::CombineMode::Cut, .. } => Some("A copy removes no additional material"),
         _ => None,
     }
 }
@@ -46,14 +68,14 @@ enum Creation {
     Linear { axis: Axis, spacing: f64 },
     LinearEdge { name: PickName, spacing: f64 },
     Circular { on_axis: bool },
-    Mirror { whole_body: bool },
+    Mirror { plane: Plane3, whole_body: bool },
     OnFace(PickName),
     OnPlane(ItemId),
     AboutPick(PickName),
 }
 
 impl Creation {
-    fn from_source(tool: PatternTool, item: &Item, mesh: &Mesh, whole_body: bool) -> Self {
+    fn from_source(tool: PatternTool, item: &Item, mesh: &Mesh, whole_body: bool, mirror_plane: Option<Plane3>) -> Self {
         // For whole-body copies the measured mesh includes rotation only. Feature rows use its width.
         let min = mesh.min.map(f64::from);
         let max = mesh.max.map(f64::from);
@@ -71,7 +93,7 @@ impl Creation {
                     middle.abs() <= tolerance
                 }),
             },
-            PatternTool::Mirror => Self::Mirror { whole_body },
+            PatternTool::Mirror => Self::Mirror { plane: mirror_plane.expect("chosen mirror plane"), whole_body },
         }
     }
 
@@ -79,7 +101,7 @@ impl Creation {
         let (kind, pick) = match *self {
             Self::OnPlane(_) => unreachable!("the document applies the reference plane"),
             Self::OnFace(ref name) => (Kind::Mirror {
-                source: item.id, whole_body, plane: MIRROR_PLANE, offset: 0., keep: true,
+                source: item.id, whole_body, plane: Plane3::Yz, offset: 0., keep: true,
             }, Some(name)),
             Self::AboutPick(ref name) => (Kind::Pattern { source: item.id, whole_body,
                 pattern: PatternKind::CircularPick { angle: SWEEP, count: CIRCULAR_COUNT } }, Some(name)),
@@ -89,7 +111,7 @@ impl Creation {
                 pattern: PatternKind::Linear { axis, spacing, count: LINEAR_COUNT } }, None),
             Self::Circular { .. } => (Kind::Pattern { source: item.id, whole_body,
                 pattern: PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: SWEEP, count: CIRCULAR_COUNT } }, None),
-            Self::Mirror { whole_body } => (Kind::Mirror { source: item.id, whole_body, plane: MIRROR_PLANE, offset: 0., keep: true }, None),
+            Self::Mirror { plane, whole_body } => (Kind::Mirror { source: item.id, whole_body, plane, offset: 0., keep: true }, None),
         };
         tag.set_display_up([0.,1.,0.]);
         kind.repeated_by(item, source, pick.cloned(), Some(tag.item))
@@ -109,7 +131,7 @@ impl Creation {
                 body,
                 PatternKind::Circular { axis: Axis::Y, center: [0.; 3], angle: SWEEP, count: CIRCULAR_COUNT },
             ),
-            Self::Mirror { whole_body } => doc.mirror_with_mode(body, MIRROR_PLANE, 0., true, whole_body),
+            Self::Mirror { plane, whole_body } => doc.mirror_with_mode(body, plane, 0., true, whole_body),
         }
     }
 
@@ -135,8 +157,9 @@ impl Creation {
                 }
                 message
             }
-            Self::Mirror { .. } => format!(
-                "{name}: {source} across the world Right plane (YZ), offset 0 mm, keeping the original",
+            Self::Mirror { plane, .. } => format!(
+                "{name}: {source} across the world {} plane ({}), offset 0 mm, keeping the original",
+                plane_name(plane), match plane { Plane3::Xy => "XY", Plane3::Xz => "XZ", Plane3::Yz => "YZ" },
             ),
         }
     }
@@ -151,7 +174,7 @@ struct ReferencePick {
 
 enum Stage {
     Reference(ReferencePick),
-    Source(PatternTool),
+    Source(PatternTool, Option<Plane3>),
     Feature(Creation, Option<Arc<Mesh>>),
 }
 
@@ -168,7 +191,7 @@ impl Pending {
     pub(super) fn tool(&self) -> PatternTool {
         match self.stage {
             Stage::Reference(ref pick) => pick.tool,
-            Stage::Source(tool) => tool,
+            Stage::Source(tool, _) => tool,
             Stage::Feature(Creation::Linear { .. } | Creation::LinearEdge { .. }, _) => PatternTool::Linear,
             Stage::Feature(Creation::Circular { .. } | Creation::AboutPick(_), _) => PatternTool::Circular,
             Stage::Feature(Creation::Mirror { .. } | Creation::OnFace(_) | Creation::OnPlane(_), _) => PatternTool::Mirror,
@@ -188,7 +211,77 @@ enum Progress {
     Status(String),
 }
 
+impl App {
+    pub(super) fn sync_mirror_pick(&self, cx: &mut Cx) {
+        self.ui.view(cx, ids!(mirror_choice)).set_visible(cx, self.s.mirror_waiting());
+    }
+
+    pub(super) fn cancel_mirror_pick(&mut self, cx: &mut Cx) {
+        if self.s.mirror_pick.take().is_some() {
+            self.refresh_scene_selection(cx);
+        }
+    }
+
+    pub(super) fn mirror_choice_actions(&mut self, cx: &mut Cx, actions: &Actions) -> bool {
+        if !self.s.mirror_waiting() { return false; }
+        for (button, plane) in [(ids!(mirror_front), Plane3::Xy), (ids!(mirror_top), Plane3::Xz), (ids!(mirror_right), Plane3::Yz)] {
+            if self.ui.button(cx, button).clicked(actions) {
+                self.mirror_chosen(cx, Some(plane));
+                return true;
+            }
+        }
+        if self.ui.button(cx, ids!(cancel_mirror)).clicked(actions) {
+            self.cancel_mirror_pick(cx);
+            self.status(cx, "Mirror cancelled");
+            return true;
+        }
+        false
+    }
+
+    pub(super) fn mirror_reference(&mut self, cx: &mut Cx, id: ItemId) -> bool {
+        let Some(pending) = self.s.mirror_pick.filter(|_| self.s.mirror_waiting()) else { return false; };
+        if !self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some()) { return false; }
+        self.s.selection = vec![pending.row, id];
+        self.mirror_chosen(cx, None);
+        true
+    }
+
+    pub(super) fn mirror_face(&mut self, cx: &mut Cx, hit: PickedPart) {
+        let Some(pending) = self.s.mirror_pick.filter(|_| self.s.mirror_waiting()) else { return; };
+        let flat = hit.body == pending.shown && match hit.part {
+            Part::Face(index) => self.s.bodies.get(&hit.body).is_some_and(|b| b.current &&
+                b.mesh.face_info.get(index as usize).is_some_and(|f| f.normal.is_some())),
+            _ => false,
+        };
+        if !flat {
+            self.status(cx, "Pick a flat face on the part being mirrored, or choose a plane");
+            return;
+        }
+        self.s.picks.retain(|pick| Some(*pick) == pending.selector);
+        if pending.selector == Some(hit) {
+            self.status(cx, "Pick a different flat face to set the mirror plane");
+            return;
+        }
+        self.s.picks.push(hit);
+        self.mirror_chosen(cx, None);
+    }
+
+    pub(super) fn mirror_pick_prompt(&mut self, cx: &mut Cx) {
+        self.status(cx, CHOOSE_MIRROR_PLANE);
+    }
+
+    pub(super) fn mirror_chosen(&mut self, cx: &mut Cx, plane: Option<Plane3>) {
+        let message = self.s.start_pattern_on(PatternTool::Mirror, plane);
+        self.status(cx, &message);
+        self.document_changed(cx);
+    }
+}
+
 impl State {
+    pub(super) fn mirror_waiting(&self) -> bool {
+        self.mirror_pick.is_some_and(|pick| pick.revision == self.doc.revision())
+    }
+
     // The creation dialog and its saved recipe both put the repetition axes in the world frame.
     fn pattern_item(&self, body: ItemId) -> Option<std::borrow::Cow<'_, Item>> {
         let item = self.doc.item(body)?;
@@ -199,7 +292,11 @@ impl State {
     }
 
     pub(super) fn start_pattern(&mut self, tool: PatternTool) -> String {
-        match self.pattern_job(tool) {
+        self.start_pattern_on(tool, None)
+    }
+
+    fn start_pattern_on(&mut self, tool: PatternTool, plane: Option<Plane3>) -> String {
+        match self.pattern_job(tool, plane) {
             Ok(job) => {
                 if let Err(reason) = ensure_build_worker(&mut self.modifier_worker) {
                     self.pending_pattern = None;
@@ -230,10 +327,12 @@ impl State {
                             };
                             let bad = BuildError::new;
                             let part = part.ok_or_else(|| bad("The part is no longer at the picked point. Pick it again."))?;
+                            // An approximate Rib keeps names from its exact stock for sketches and
+                            // holes only; a mirror or pattern still needs an exact body.
                             let name = match part {
                                 Part::Edge(i) => mesh.edge_name_at(i as usize, hit.point),
                                 Part::Face(i) => mesh.face_name(i as usize).cloned(),
-                            }.ok_or_else(|| bad("Pick a part with a unique name on an exact body."))?;
+                            }.filter(|_| mesh.exact).ok_or_else(|| bad("Pick a part with a unique name on an exact body."))?;
                             let creation = match (tool, part) {
                                 (PatternTool::Mirror, Part::Face(i)) if mesh.face_info[i as usize].normal.is_some() =>
                                     Creation::OnFace(name),
@@ -305,9 +404,10 @@ impl State {
         }
     }
 
-    fn pattern_job(&mut self, tool: PatternTool) -> Result<Job, String> {
+    fn pattern_job(&mut self, tool: PatternTool, mirror_plane: Option<Plane3>) -> Result<Job, String> {
         self.pending_pattern = None;
         self.pending_modifier = None;
+        self.mirror_pick = None;
         let need = || format!("For {}, select a part of its own", tool.label());
         if matches!(tool, PatternTool::Mirror) {
             if let [a,b] = self.selection[..] {
@@ -339,7 +439,7 @@ impl State {
             PatternTool::Mirror => matches!(pick.part, Part::Face(_)),
             PatternTool::Circular => true,
         });
-        if let Some(&hit) = candidates.next() {
+        if let Some(&hit) = candidates.next().filter(|_| mirror_plane.is_none()) {
             if candidates.next().is_some() { return Err("Pick one part to set the plane or direction".into()); }
             let displayed = self.bodies.get(&shown).filter(|built| built.current && (shown == body || built.mesh.exact))
                 .ok_or("Wait for the part to rebuild before choosing a plane or direction")?.mesh.clone();
@@ -351,17 +451,22 @@ impl State {
             return Err("The picked part is no longer available. Pick again or select the body.".into());
         }
         let immediate_mirror = matches!(tool, PatternTool::Mirror) && !item.kind.repeatable();
+        if matches!(tool, PatternTool::Mirror) && mirror_plane.is_none() {
+            self.mirror_pick = Some(MirrorPick { revision: self.doc.revision(), row, shown, selector });
+            self.tool = Tool::Select;
+            return Err(CHOOSE_MIRROR_PLANE.into());
+        }
         let source = self.displayed_solid(body, immediate_mirror).ok_or_else(need)?;
         let (stage, solid) = match tool {
             PatternTool::Mirror if !item.kind.repeatable() => {
-                let creation = Creation::Mirror { whole_body: true };
+                let creation = Creation::Mirror { plane: mirror_plane.unwrap(), whole_body: true };
                 let solid = creation.preview(source, &item, whole_body, self.doc.new_feature_tag(tool.label()));
                 (Stage::Feature(creation, None), solid)
             }
             tool => {
                 let position = if !matches!(tool, PatternTool::Mirror) && whole_body { [0.; 3] } else { item.position };
                 let solid = Solid::Placed { solid: Box::new(source), position, rotation: item.rotation };
-                (Stage::Source(tool), solid)
+                (Stage::Source(tool, mirror_plane), solid)
             }
         };
         Ok(self.stage_pattern(body, stage, solid))
@@ -384,16 +489,22 @@ impl State {
         Some(seed.id)
     }
 
-    pub(super) fn selected_repeat_notice(&self) -> Option<&'static str> {
-        let [id] = self.selection[..] else { return None };
+    pub(super) fn repeat_notice(&self, id: ItemId) -> Option<&'static str> {
         let item = self.doc.item(id)?;
-        if item.suppressed || item.kind.whole_body() != Some(false) { return None; }
-        let mesh = &self.bodies.get(&id).filter(|b| b.current)?.mesh;
+        if item.suppressed || self.failures.contains_key(&id) || item.kind.whole_body() != Some(false) { return None; }
+        let (exact, volume, report) = match self.bodies.get(&id) {
+            Some(body) if body.current => (body.mesh.exact, body.mesh.volume, body.mesh.combination),
+            Some(_) => return None,
+            None => {
+                let m = self.nested_measures.get(&id)?;
+                (m.exact, m.volume, m.combination)
+            }
+        };
         let seed = self.doc.inputs_of(id)[0];
-        let baseline = self.repeat_baseline(item)?;
-        let measured = self.nested_measures.get(&baseline)?;
-        if measured.exact != mesh.exact { return None; }
-        material_notice(&self.doc, seed, measured.volume, mesh.volume)
+        self.repeat_baseline(item).and_then(|baseline| self.nested_measures.get(&baseline))
+            .filter(|measured| measured.exact == exact)
+            .and_then(|measured| material_notice(&self.doc, seed, measured.volume, volume))
+            .or_else(|| report.and_then(|report| copy_notice(&self.doc, seed, report)))
     }
 
     fn advance_pattern(&mut self, reply: Built) -> Option<Progress> {
@@ -422,7 +533,7 @@ impl State {
         };
         Some(match stage {
             Stage::Reference(_) => unreachable!(),
-            Stage::Source(tool) => {
+            Stage::Source(tool, plane) => {
                 let mesh = match result {
                     Ok(mesh) => mesh,
                     Err(error) => return Some(Progress::Status(error.message)),
@@ -432,9 +543,9 @@ impl State {
                         return Some(Progress::Status("There is no room for a row on the hole’s face".into()));
                     };
                     Creation::Linear { axis: [Axis::X,Axis::Y,Axis::Z][axis],spacing }
-                } else { Creation::from_source(tool, &item, &mesh, whole_body) };
+                } else { Creation::from_source(tool, &item, &mesh, whole_body, plane) };
                 let solid = creation.preview(self.displayed_solid(body, true)?, &item, whole_body, self.doc.new_feature_tag(tool.label()));
-                let feature_mode = match creation { Creation::Mirror { whole_body } => !whole_body, _ => !whole_body };
+                let feature_mode = !whole_body;
                 let fallback = feature_mode.then_some(mesh);
                 Progress::Build(self.stage_pattern(body, Stage::Feature(creation, fallback), solid))
             }
@@ -450,7 +561,11 @@ impl State {
                     (Creation::Circular { .. }, Kind::Hole { .. }) if drilled.is_some_and(|row| row.all_coincide) =>
                         Some(format!("All copies coincide with {source} on the pattern axis")),
                     _ => fallback.as_ref().zip(result.as_ref().ok()).and_then(|(seed, row)|
-                        material_notice(&self.doc, &item, seed.volume, row.volume)).map(str::to_owned),
+                        material_notice(&self.doc, &item, seed.volume, row.volume))
+                        .or_else(|| {
+                            if whole_body { return None; }
+                            copy_notice(&self.doc, &item, result.as_ref().ok()?.combination?)
+                        }).map(str::to_owned),
                 };
                 let world = (item.position, item.rotation);
                 let parent = super::features::world_in_parent(&self.doc,body);

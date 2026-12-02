@@ -64,6 +64,7 @@ impl Exact {
         solid: &Solid,
         batch: u64,
         stop: &dyn Fn() -> bool,
+        extrusion_next_faces: bool,
     ) -> Result<Arc<Mesh>, BuildError> {
         let worker = &self.worker;
         worker.clear_sources();
@@ -81,6 +82,11 @@ impl Exact {
         let row = origins.hole_row.filter(|_| solid.is_hole_row());
         let key = (graph.node(root).key, origins.tags.clone(), row, solid.combination());
         if let Some((mesh, last)) = self.meshes.get_mut(&key) {
+            if extrusion_next_faces && mesh.extrusion_next_faces.get().is_none() {
+                let steps = graph::eval::brep_steps(&graph, root);
+                let properties = worker.display_properties(steps.clone(), stop)?;
+                read_next_faces(mesh, worker, steps, &properties.faces, stop)?;
+            }
             if self.exchange_steps.is_some() { self.exchange_steps = Some(graph::eval::brep_steps(&graph, root)); }
             *last = batch;
             return Ok(mesh.clone());
@@ -140,7 +146,24 @@ impl Exact {
                 if mode == crate::BoolMode::Difference { break; }
             }
             volumes.push(volume);
-            mesh.combination = Some(crate::CombinationReport::measured(mode,&volumes,&mesh));
+            let mut report = crate::CombinationReport::measured(mode, &volumes, &mesh, true);
+            if solid.has_feature_copies() {
+                let operation = if mode == crate::BoolMode::Union {
+                    graph::BoolMode::Union
+                } else {
+                    graph::BoolMode::Difference
+                };
+                report.ineffective_copy = crate::combination::ineffective_copy(
+                    solid, origins.combination_steps[0], volumes[0], true, |base, tool| {
+                        check_cancelled(stop).ok()?;
+                        let part = recipe::lower(&mut graph, worker, tool, stop, 0, &mut names::Origins::default()).ok()?;
+                        let result = recipe::node(&mut graph, graph::BrepOp::Boolean { mode: operation }, &[base, part]).ok()?;
+                        let volume = worker.volume_cancellable(graph::eval::brep_steps(&graph, result), stop).ok()?;
+                        Some((result, volume))
+                    },
+                );
+            }
+            mesh.combination = Some(report);
         }
         mesh.min = lo.map(|v| v as f32);
         mesh.max = hi.map(|v| v as f32);
@@ -167,6 +190,9 @@ impl Exact {
             ))) { name.description = words; }
         };
         let mut ids = HashMap::new();
+        if extrusion_next_faces {
+            read_next_faces(&mesh, worker, steps.clone(), &properties.faces, stop)?;
+        }
         for face in properties.faces {
             mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
                 center, axis, diameter: 2. * radius,
@@ -361,4 +387,38 @@ impl Exact {
         self.meshes.insert(key, (mesh.clone(), batch));
         Ok(mesh)
     }
+}
+
+fn read_next_faces(
+    mesh: &Mesh, worker: &makepad_csg_brep_model::engine::Engine,
+    steps: Vec<graph::BrepStep>, faces: &[graph::BrepEntity], stop: &dyn Fn() -> bool,
+) -> Result<(), BuildError> {
+    use crate::extrusion_end::FaceShape;
+    use makepad_csg_brep::{query::api_queries::face_bounding_box, surface::surface::SurfaceKind, topology::brep};
+    let curved: Vec<_> = faces.iter().map(|f| f.normal.is_none().then_some(f.id)).collect();
+    if curved.iter().all(Option::is_none) {
+        let _ = mesh.extrusion_next_faces.set(Arc::default());
+        return Ok(());
+    }
+    let shapes = worker.read_body_cancellable(steps, Some(stop), move |kernel, body| {
+        let by_id: HashMap<_, _> = brep::p1::faces(body, None)?.into_iter().map(|f| (f.index(), f)).collect();
+        Ok(curved.iter().map(|id| {
+            let face = *by_id.get(id.as_ref()?)?;
+            makepad_csg_brep::limits::probe();
+            let data = body.face(face).ok()?;
+            let mut surface = data.surface.as_ref()?;
+            while let SurfaceKind::OffsetSurface(offset) = surface.kind() {
+                surface = offset.base_surface();
+            }
+            // Shell can represent a flat wall as an offset of a plane.
+            if matches!(surface.kind(), SurfaceKind::Plane(_)) {
+                let n = makepad_csg_brep_model::tess::oriented_normal(kernel, body, face, data.uv_domain.mid()).ok()?;
+                return crate::display::unit(n.to_array()).map(FaceShape::Plane);
+            }
+            let bounds = face_bounding_box(kernel, body, face, false).ok()?;
+            Some(FaceShape::Curved([bounds.min().to_array(), bounds.max().to_array()]))
+        }).collect::<Vec<_>>())
+    })?;
+    let _ = mesh.extrusion_next_faces.set(shapes.into());
+    Ok(())
 }
