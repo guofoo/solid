@@ -1740,7 +1740,7 @@ fn editing_a_legacy_bores_size_anchors_its_resolved_centre_in_the_same_undo_step
         assert_eq!(s.doc.to_json(), before);
         assert!(!s.doc.can_undo());
     }
-    for (index, shown, text) in [(0, "5", "7"), (1, "through", "3")] {
+    for (index, shown, text) in [(0, "5", "7"), (1, "through", "3"), (4, "Simple", "Counterbore"), (5, "Custom", "M4")] {
         FieldExit::Return(text.into()).finish_displayed(&mut s, 2, Field::Size(index), shown);
         let hole = s.doc.item(2).unwrap();
         let Some(anchor) = hole.pick_names[0].as_ref().unwrap().anchor() else { panic!("edited bore still has a face offset") };

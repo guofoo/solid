@@ -1231,7 +1231,7 @@ impl FieldExit {
         if matches!(self, Self::Escape) {
             *draft = None;
         }
-        if let (Some(face), Field::Size(i @ 0..=1), Self::Return(text) | Self::Blur(text)) = (face, field, &self) {
+        if let (Some(face), Field::Size(i @ (0..=1 | 4..=7)), Self::Return(text) | Self::Blur(text)) = (face, field, &self) {
             if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
                 return (shown != text).then(|| finish::edit_size(doc, id, i, text.trim(), Some(&face.0)));
             }

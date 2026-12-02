@@ -35,9 +35,7 @@ fn legacy_plate() -> Document {
 struct Unavailable(&'static str);
 impl Engine for Unavailable {
     fn build(&mut self, _: &Solid) -> Result<Arc<Mesh>, BuildError> {
-        Err(BuildError {
-            message: self.0.into(),
-        })
+        Err(BuildError::new(self.0))
     }
 }
 

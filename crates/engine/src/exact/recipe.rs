@@ -579,14 +579,20 @@ pub(super) fn lower(
             let tools = shape.cutters(&mesh, diameter, depth, entries, seed, stop)?;
             origins.hole_row = Some(tools.row);
             let paths = owner.and_then(|id| origins.hole_instances.get(&id)).cloned().unwrap_or_default();
-            let make_cutter = |graph: &mut Graph, origins: &mut Origins, i: usize, part: crate::hole_shape::RoundCutter, recess: bool| -> Result<NodeId, BuildError> {
-                let cutter = node(graph, Op::Cylinder {radius:part.bottom, top_radius:part.top, height:part.height}, &[])?;
+            let make_cutter = |graph: &mut Graph,
+                               origins: &mut super::names::Origins,
+                               i: usize,
+                               part: crate::hole_shape::RoundCutter,
+                               recess: bool| -> Result<NodeId, BuildError> {
+                let cylinder = Op::Cylinder { radius: part.bottom, top_radius: part.top, height: part.height };
+                let cutter = node(graph, cylinder, &[])?;
                 let mut tool = placed(graph, cutter, part.center, align_y(part.normal), [1.; 3])?;
                 if recess {
                     for id in [cutter, tool] { origins.recesses.insert(graph.node(id).key, shape); }
                 }
                 for &(item, slot) in paths.get(i).into_iter().flatten() {
-                    tool = node(graph, Op::Place {at:[0.;3], rotate:[0.;3], scale:[1.;3]}, &[tool])?;
+                    let identity = Op::Place { at: [0.; 3], rotate: [0.; 3], scale: [1.; 3] };
+                    tool = node(graph, identity, &[tool])?;
                     origins.instance(graph, tool, item, slot, worker);
                     if recess { origins.recesses.insert(graph.node(tool).key, shape); }
                 }

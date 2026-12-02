@@ -26,6 +26,7 @@ fn a_hole_on_the_disc_accepts_each_edit_on_the_ring_and_refuses_the_hub_and_air(
     };
     let stock = Solid::Hole {
         solid: Box::new(joined),
+        shape: solid_engine::HoleShape::Straight,
         diameter: 40.,
         depth: None,
         at: FacePick {

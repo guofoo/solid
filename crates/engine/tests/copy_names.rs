@@ -105,6 +105,7 @@ fn a_feature_pattern_gives_each_hole_its_own_wall_rims_and_blind_floor() {
         };
         let hole = Solid::Hole {
             solid: Box::new(cube()),
+            shape: solid_engine::HoleShape::Straight,
             diameter: 2.,
             depth,
             at,
@@ -231,6 +232,7 @@ fn each_feature_refuses_a_reference_when_only_the_other_instance_survives() {
         (
             Solid::Hole {
                 solid: source(),
+                shape: solid_engine::HoleShape::Straight,
                 diameter: 2.,
                 depth: None,
                 at,

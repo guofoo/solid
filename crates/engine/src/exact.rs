@@ -309,7 +309,8 @@ impl Exact {
             let last = *edge.points.last().unwrap();
             let delta = crate::display::sub(first,last);
             let closed = crate::display::dot(delta,delta) < 1e-12;
-            let segment = (edge.kind == "line" && !closed).then(|| {
+            let straight = edge.kind == "line" && !closed && crate::repeat::is_straight(&edge.points);
+            let segment = straight.then(|| {
                 let mut segment = [first, last];
                 let direction = named_members.get(&member).and_then(|&i| mesh.part_edges[i].repeat_direction());
                 if direction.is_some_and(|dir| crate::display::dot(dir, crate::display::sub(last, first)) < 0.) {

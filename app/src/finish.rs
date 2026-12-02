@@ -122,7 +122,7 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
     use solid_model::Kind;
     let kind = &doc.item(id).expect("displayed modifier").kind;
     if let Kind::Hole { diameter, .. } = kind {
-        if index >= 4 { return hole_spec::edit(doc, id, index, text); }
+        if index >= 4 { return hole_spec::edit(doc, id, index, text, face); }
         if index == 1 && (text.is_empty() || text.eq_ignore_ascii_case("through")) {
             doc.set_hole_on_face(id, *diameter, None, face);
             return "Depth through".into();
