@@ -6,7 +6,8 @@ impl State {
         let Some(e) = &self.editor else {
             return "Edit a sketch before trimming".into();
         };
-        let g = self.doc.sketch_geometry(e.id).unwrap();
+        let pose = self.display_pose(e.id);
+        let g = pose.as_deref().cloned().or_else(|| self.doc.sketch_geometry(e.id)).unwrap();
         let sk = features::sketch(&self.doc, e.id).unwrap();
         let mut hits: Vec<_> = g
             .curves
@@ -21,7 +22,13 @@ impl State {
             [(_, d), (_, next), ..] if *next < reach / 4. && next - d < reach / 8. => {
                 "Click inside a piece, away from the crossing".into()
             }
-            [(id, _), ..] => self.doc.sketch_trim(e.id, *id, at).unwrap_or_else(|why| why),
+            [(id, _), ..] => {
+                let trim = |doc: &mut Document| doc.sketch_trim(e.id, *id, at);
+                match pose {
+                    Some(g) => self.doc.edit_on_part(e.id, Some(&g), trim),
+                    None => trim(&mut self.doc),
+                }.unwrap_or_else(|why| why)
+            }
         }
     }
 }

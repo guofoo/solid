@@ -258,6 +258,7 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
     let branches: HashSet<_> = branches.into_iter().collect();
     for style in [
         SketchLook::Guide,
+        SketchLook::Referenced,
         SketchLook::Construction,
         SketchLook::PickedConstruction,
         SketchLook::Defined,
@@ -297,7 +298,7 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
                 .chain(c.ends().into_iter().flat_map(|(a, b)| [a, b]))
                 .any(|p| free.contains(&p));
             let picked = picks.contains(&Pick::Curve(k));
-            let curve_look = if sk.is_construction(k) {
+            let curve_look = if sk.is_part_curve(k) { if picked {SketchLook::Preview} else {SketchLook::Referenced} } else if sk.is_construction(k) {
                 if picked { SketchLook::PickedConstruction } else { SketchLook::Construction }
             } else {
                 look(picked, movable || solved.free_radii.contains(&k))

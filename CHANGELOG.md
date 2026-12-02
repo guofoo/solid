@@ -2,6 +2,68 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.22 “Sketch on the part” (2026-12-02)
+
+- In **Edit Sketch** on a flat face, click a support edge and press **Convert**. Shift-click
+  for more edges, or click inside a face for its boundary. The teal lines, arcs and circles
+  follow the part. Join drawn lines to their ends to close an outline.
+- While drawing, snap to a corner, an edge or the centre of a round rim to keep a relation
+  to it. Where projected edges overlap, the boundary of the sketch face takes priority,
+  followed by the edge nearest the viewer along the sketch normal. Hold Alt for a free point. To dimension from a straight edge, pick it, Shift-click
+  a sketch point, circle or parallel line, then press **Dimension** and edit **Value**.
+- If an edge disappears, the sketch names it and what uses the sketch waits. Select the
+  reference and use **Replace Reference** to pick again, or **Release Reference** to
+  keep the geometry at its current position. A conflicting dimension is named in the tree.
+- For a **Hole**, choose **From two edges**, then pick two straight edges of its face.
+  Edit **Edge 1** and **Edge 2** to set the distances, or **Use X and Y** to keep the current
+  centre and return to face coordinates. With X and Y, an intermediate point outside the face
+  stays in the fields until the second coordinate puts it on the face. Escape cancels it.
+- **Use Pick** on a failed Hole projects its last centre onto the new face, even if the
+  original face's owner was removed. The status says whether it kept the centre or used
+  the click. Documents with part references use file version 23.
+
+`demos/v0.22.sh` resizes a flush boss and a bracket with a 7 mm bore, checks the two
+ways of positioning the bore, repairs and releases a missing reference, checks a conflicting
+dimension, and repairs the bore of a flange.
+
+**Known problems**
+
+- Part references need a named edge on an exact support body. A circle seen obliquely,
+  an edge seen end-on, a silhouette or a freeform curve cannot be converted. A corner
+  needs distinguishable incident faces. A sketch on a base plane cannot reference a body.
+- The last successful sketch shape is available during the session. Opening a file whose
+  reference is already missing shows its saved sketch coordinates until it can be solved again.
+
+## v0.23 "Up to" (2026-12-02)
+
+- **End and Depth on the result.** After **Extrude Cut**, the status gives its Blind
+  depth and the Cut panel shows **End** and **Depth**. The Union made by **Extrude**
+  has the same fields. Enter a depth to choose Blind. **Both sides** keeps its total
+  depth centred on the sketch.
+- **Through All** cuts in the chosen direction as the part grows. With **Both sides**,
+  it cuts through in both directions.
+- **Up to Face** ends a cut or boss at the picked named flat face's plane. Pick the
+  face on the stock and enter **Up to Face** in **End**. The end follows the face as
+  it moves and names it if it goes away.
+- **Up to Next** cuts to the first exit from material or joins up to the first
+  contact with material. It gives a reason when the boundary cannot be verified.
+- Files with a non-Blind End use version 22. Blind extrusions keep the previous
+  file representation.
+
+`demos/v0.23.sh` checks five vents after thickening the wall, a 2 mm blind groove,
+a boss that stays level with the rim of a growing enclosure, and a bore that stops
+after its first wall. It checks exact volumes, a missing face, undo, redo and reopen.
+
+**Known problems**
+
+- Up to Next needs an exact body with flat faces and one perpendicular boundary
+  across the profile's full bounding rectangle. It refuses stepped or partial
+  boundaries and bodies with curved faces.
+- Up to Face and Up to Next take one direction. Use Blind or Through All for
+  Both sides. Non-Blind ends need a straight extrusion without draft.
+- A new Cut starts Blind and must reach material at that depth before its End can
+  be edited. The nested extrusion row retains its original Blind parameters.
+
 ## v0.25 “Sketch more” (2026-12-02)
 
 - **Circle** takes a diameter in the toolbar. Pick a circle and press **Dimension** for a

@@ -30,7 +30,7 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
 
 #[derive(Default)]
 struct BuildPicks {
-    repaired_hole: Option<crate::FacePick>,
+    repaired_hole: Option<(crate::FacePick, bool)>,
     shells: Vec<PickKey>,
     combination: Option<(csg::NodeId, Vec<csg::NodeId>)>,
     hole_row: Option<crate::BuiltHoleRow>,
@@ -176,15 +176,21 @@ impl MeshEngine {
         let deadline = WorkTime::new(allowance);
         let mut timed_out = false;
         let mut reason = None;
-        let mut exact = |s: &Solid| {
+        let mut exact = |s: &Solid, input| {
             match self.exact_until(s, stop, &deadline)? {
                 Refinement::Ready(mesh) => Ok(Some(mesh)),
-                Refinement::Unsupported(why) => { reason = why; Ok(None) },
+                Refinement::Unsupported(why) => {
+                    if matches!(input, crate::bindings::ResolveInput::Bounds) {
+                        return self.build_preview(s, stop).map(Some);
+                    }
+                    reason = why;
+                    Ok(None)
+                },
                 Refinement::TimedOut => { timed_out = true; Ok(None) }
             }
         };
-        let resolve = bindings.prepare(&mut prepared, &[], &mut |s,_| exact(s));
-        let result = match resolve.and_then(|()| exact(&prepared)) {
+        let resolve = bindings.prepare(&mut prepared, &[], &mut exact);
+        let result = match resolve.and_then(|()| exact(&prepared, crate::bindings::ResolveInput::Exact)) {
             Ok(Some(mesh)) => mesh,
             Ok(None) => verified_preview.filter(|_| !bindings.placed_sketch).map_or_else(|| self.build_preview(&prepared, stop), Ok).map_err(|e| if timed_out && !stop() { timeout_error() } else { e })?,
             Err(_) if timed_out && !stop() => return verified_preview.map(|m| settled(m, approximation::TIMEOUT.into())).ok_or_else(timeout_error),
@@ -197,6 +203,10 @@ impl MeshEngine {
         }
         if let Some(entry) = bindings.repaired_hole_entry { mesh.repaired_hole_entry = Some(entry); }
         mesh.sketch_frame = bindings.sketch_frame;
+        mesh.sketch_edges = bindings.sketch_edges;
+        mesh.sketch_face_fill = bindings.sketch_face_fill;
+        mesh.sketch_error = bindings.sketch_error;
+        mesh.sketch_geometry = bindings.sketch_geometry;
         mesh.captured = bindings.captured;
         mesh.hole_command_input = bindings.hole_command_input;
         mesh.resolved = bindings.hints;
@@ -225,8 +235,13 @@ impl MeshEngine {
     pub(crate) fn named_preview(&mut self, solid: &Solid, hints: &[crate::bindings::Hint], stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
         let mut prepared = solid.clone();
         let mut bindings = crate::bindings::Bindings::default();
-        bindings.prepare(&mut prepared, hints, &mut |source, plane| {
-            if !plane { return Err(BuildError::new("Checking the named face or edge.")); }
+        bindings.prepare(&mut prepared, hints, &mut |source, input| {
+            use crate::bindings::ResolveInput::*;
+            match input {
+                Exact => return Err(BuildError::new("Checking the named face or edge.")),
+                Bounds => return self.build_preview(source, stop).map(Some),
+                SketchPlane => {}
+            }
             // A composite may have several parallel faces with different owners. Wait for exact.
             let mut primitive = source;
             while let Solid::Tagged {solid,..} | Solid::Placed {solid,..} = primitive { primitive = solid; }
@@ -273,7 +288,7 @@ impl Engine for MeshEngine {
     }
 
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
-        if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnFace(_))) {
+        if self.exact.is_none() && solid.any_node(|s| matches!(s,Solid::OnFace(_) | Solid::ExtrudeUntil { .. })) {
             return self.named_preview(solid, &[], stop);
         }
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
@@ -441,7 +456,7 @@ fn lower(
                         if let (Some(prior), Solid::Hole { diameter, depth, at, .. }) = (tag.prior_hole(), solid.as_ref()) {
                             let at = input.replacement_entry(face as usize, Some(prior), *at);
                             picks.repaired_hole = Some(at);
-                            let hole = Solid::Hole { solid: source.clone(), diameter: *diameter, depth: *depth, at };
+                            let hole = Solid::Hole { solid: source.clone(), diameter: *diameter, depth: *depth, at: at.0 };
                             return lower(graph, &hole, engine, stop, picks);
                         }
                     }
@@ -449,6 +464,7 @@ fn lower(
             }
             return lower(graph, solid, engine, stop, picks);
         }
+        Solid::ExtrudeUntil { .. } => return Err(BuildError::new("The extrusion end has not been resolved.")),
         Solid::OnFace(_) => return Err(BuildError::new("The sketch plane has not been resolved.")),
         Solid::Invalid(reason) => return Err(BuildError::new(reason)),
         Solid::Box { size } => {

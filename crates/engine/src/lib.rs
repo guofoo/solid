@@ -17,6 +17,8 @@ pub use exact::step::{StepError, StepFile};
 mod names;
 mod approximation;
 mod bindings;
+mod extrusion_end;
+pub use extrusion_end::ExtrusionLimit;
 mod repeat;
 pub use repeat::{Repeat, RepeatOperation};
 mod hole_placement;
@@ -29,6 +31,8 @@ mod sweep;
 mod draft;
 mod placement;
 mod face_plane;
+mod part_reference;
+pub use part_reference::{ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, ReferenceSketch, hold_external};
 pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
 mod sketch;
@@ -124,6 +128,8 @@ pub const EXACT_GROUP_LIMIT: usize = 32;
 /// A solid to build, in its own local frame (mm, Y up).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
+    /// Resolve a stocked extrusion end on the worker before evaluating its Boolean.
+    ExtrudeUntil { stock: Box<Solid>, tool: Box<Solid>, mode: BoolMode, end: ExtrusionLimit },
     OnFace(Box<OnFace>),
     Tagged { tag: Box<NodeTag>, solid: Box<Solid> },
     /// A document feature whose input cannot produce the requested operation.
@@ -225,6 +231,12 @@ pub struct Mesh {
     pub(crate) item_frames: std::collections::HashMap<u64, (names::Axes, P3)>,
     pub face_names: Vec<Option<PickName>>,
     pub edge_names: Vec<Option<PickName>>,
+    pub sketch_face_fill: std::sync::Arc<Vec<ProjectedFaceTriangle>>,
+    pub(crate) incomplete_reference_faces: std::collections::HashSet<u32>,
+    pub sketch_error: Option<BuildError>,
+    pub sketch_edges: std::sync::Arc<Vec<ProjectedEdge>>,
+    pub sketch_geometry: Option<std::sync::Arc<SketchGeometry>>,
+    pub(crate) part_edges: Vec<part_reference::PartEdge>,
     pub(crate) straight_edges: Vec<Option<P3>>,
     pub(crate) straight_segments: Vec<Option<[P3; 2]>>,
     pub(crate) round_edges: Vec<Option<RoundGeometry>>,
@@ -233,7 +245,7 @@ pub struct Mesh {
     pub(crate) edge_members: Vec<(usize, PickName, Vec<P3>)>,
     pub captured: Vec<Option<PickName>>,
     /// Actual drill point validated by an explicit repair command.
-    pub repaired_hole_entry: Option<FacePick>,
+    pub repaired_hole_entry: Option<(FacePick, bool)>,
     pub(crate) resolved: Vec<bindings::Hint>,
     pub(crate) hole_command_input: Option<std::sync::Arc<Mesh>>,
     /// Validated kernel bounds in model coordinates, before display rounding.

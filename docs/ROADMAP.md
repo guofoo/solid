@@ -3,9 +3,10 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.21 and v0.24 are done and tagged. The first batch of
-2026-12-02 (v0.15 to v0.19) is complete. In work, from the batch a by-hand survey ordered
-(decision N-055): v0.22, v0.23, v0.25, v0.26, v0.27 and v0.28.**
+**Status (2026-12-02): v0.1 to v0.21 and v0.23 to v0.25 are done and tagged. In work, from
+the batch a by-hand survey ordered (decision N-055): v0.22, v0.26, v0.27 and v0.28; v0.25.1,
+which makes a large sketch keep up; and a second round of repairs from the code audit. Two
+independent reviews and a by-hand session on the day's versions are running.**
 
 ## How this roadmap works
 
@@ -348,6 +349,20 @@ rounded box, shell, four bosses with blind holes, five vents, a notch, a chamfer
 30 high. A closed STL and a STEP file with one solid of 66 faces. Two chambers joined by a
 thin neck, which still cannot be shelled exactly, and the reason given.
 
+### v0.23 "Up to"
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.23.sh` plays the demo below and checks it.
+
+- A cut or a boss ends Blind, Through All, Up to Face or Up to Next (decision N-062).
+- End and Depth are on the Cut's own panel.
+- What a cut is, is built and committed by the document, not by the window's code.
+
+Demo script: five vents cut Through All through a wall of 2, then 3, then 10 mm, each volume
+against its formula; a boss up to the rim of a shelled box, and the box made taller; a hole
+Up to Next through the first wall only, at 2 and at 5 mm; a blind groove that stays 2 mm; a
+face taken away under an Up to Face, and the message. Limits: Up to Next needs flat stock
+and a boundary square to the cut that covers the profile; a new cut starts Blind at 10 mm.
+
 ### v0.24 "Planes"
 
 Timebox: half a day. Done on 2026-12-02. `demos/v0.24.sh` plays the demo below and checks it.
@@ -362,6 +377,21 @@ Demo script: the surveyed angle bracket's gussets as a SolidWorks user makes the
 midway between the ends, the gusset mirrored across it; the bracket made 120 long and both
 gussets still 10 mm from their ends. A plane 20 above Top with a part on it. The section on
 a plane. A plane's face taken away, the message, and Use Pick.
+
+### v0.25 "Sketch more"
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.25.sh` plays the demo below and checks it.
+Cut: a pattern's count cannot be changed after it is made.
+
+- A circle is sized and dimensioned by its diameter. A rectangle from its centre, and a
+  Midpoint relation.
+- Mirror, Pattern (a row or a ring) and Offset inside a sketch, tied to their originals.
+- Trim: a piece of a line, circle or arc between two crossings (decision N-061).
+
+Demo script: a 100 by 70 rectangle from its centre, widened and still centred; five vents
+from one by a pattern; four bosses from one by two mirrors, and the first one moved; a
+groove from a circle by Offset, and the circle resized; a circle and a rectangle trimmed
+into a keyhole and extruded, the volume against its formula.
 
 ## Next
 
@@ -380,19 +410,6 @@ Wanted eight times in three parts, the most of anything.
 - Convert the edges of the part into sketch lines that follow them.
 - A relation or a dimension from a sketch point to an edge or a corner of the part.
 - A Hole placed by dimensions from two edges.
-
-### v0.23 "Up to"
-
-Wanted four times, and its absence gave a wrong part without a word: vents cut 2 deep became
-blind pockets when the wall was made 3 thick.
-
-- Extrude Cut and Hole: Through All, Up to Next, Up to a picked face.
-- A cut's depth is shown and edited on the cut, not on a hidden row under it.
-
-### v0.25 "Sketch more"
-
-- A rectangle from its centre; a diameter dimension; Mirror and Pattern inside a sketch;
-  Offset; Trim.
 
 ### v0.26 "Holes and ribs"
 

@@ -1,5 +1,5 @@
 //! Evaluation after an ordinary build failed. All outcomes belong to this build alone.
-use super::{CombineMode, Document, ItemId, Kind};
+use super::{CombineMode, Document, ExtrusionEnd, ItemId, Kind};
 use solid_engine::{Engine, Mesh};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -8,6 +8,9 @@ use std::sync::Arc;
 pub struct HistoryBuild {
     pub rows: HashMap<ItemId, HistoryRow>,
     pub omitted: HashSet<ItemId>,
+    /// A failed sketch still has its support's selectable edges. These meshes belong
+    /// to the editor. They are never stock for an extrusion or another solid operation.
+    pub sketch_supports: HashMap<ItemId, Arc<Mesh>>,
 }
 
 impl HistoryBuild {
@@ -28,6 +31,13 @@ pub struct HistoryRow {
 }
 
 impl Document {
+    fn waiting_reason(&self, item: &super::Item, id: ItemId, result: &HistoryBuild) -> Option<String> {
+        let cause = self.item(id)?;
+        let reason = result.rows[&id].reason.as_deref().unwrap_or("there is no body");
+        let detail = reason.strip_prefix(&cause.name).and_then(|s| s.strip_prefix(": ")).unwrap_or(reason);
+        Some(format!("{} waits for {}, which failed: {detail}", item.name, cause.name))
+    }
+
     /// Recover in dependency order so every later operation uses the same surviving geometry.
     /// A base feature needs its sketch placement before it can make a body.
     pub fn build_history(
@@ -56,7 +66,13 @@ impl Document {
             }
             if !item.is_body() {
                 let plane = self.drawing_plane_in_history(item.id, &result.omitted)?;
-                if let Err(error) = engine.build_cancellable(&plane, stop) {
+                let failure = match engine.build_cancellable(&plane, stop) {
+                    Ok(mesh) => mesh.sketch_error.clone().inspect(|_| {
+                        result.sketch_supports.insert(item.id, mesh);
+                    }),
+                    Err(error) => Some(error),
+                };
+                if let Some(error) = failure {
                     if stop() { return None; }
                     result.rows.insert(item.id, HistoryRow {
                         mesh: None, reason: Some(error.message), waiting_for: None,
@@ -106,22 +122,18 @@ impl Document {
             let attempt = if let Some(tool) =
                 bad_tool.filter(|_| stock.is_some_and(|i| result.rows[&i.id].mesh.is_some()))
             {
-                Err(format!("{}: its tool {} failed", item.name, tool.name))
+                // A tool built from a sketch with a missing driver is waiting for that
+                // sketch. The combination can pass on its good stock while it waits.
+                waiting_for = result.rows[&tool.id].waiting_for.filter(|id|
+                    self.item(*id).and_then(super::Item::sketch).is_some_and(|s| !s.part_curves.is_empty()));
+                if let Some(id) = waiting_for {
+                    Err(self.waiting_reason(item, id, &result)?)
+                } else {
+                    Err(format!("{}: its tool {} failed", item.name, tool.name))
+                }
             } else if let Some(id) = unavailable {
                 waiting_for = Some(id);
-                let cause = self.item(id)?;
-                let reason = result.rows[&id]
-                    .reason
-                    .as_deref()
-                    .unwrap_or("there is no body");
-                let detail = reason
-                    .strip_prefix(&cause.name)
-                    .and_then(|s| s.strip_prefix(": "))
-                    .unwrap_or(reason);
-                Err(format!(
-                    "{} waits for {}, which failed: {detail}",
-                    item.name, cause.name
-                ))
+                Err(self.waiting_reason(item, id, &result)?)
             } else if missing_seed {
                 Err(format!(
                     "{}: {} failed, so there is no feature to repeat",
@@ -143,8 +155,10 @@ impl Document {
                             | Kind::Shell { .. }
                             | Kind::Hole { .. }
                     ) || repeat
-                        || bad_tool.is_some();
-                    let mesh = if waiting_for.is_none() && can_pass && stock.is_some() {
+                        || bad_tool.is_some()
+                        || matches!(item.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind);
+                    let can_pass_stock = can_pass && stock.is_some_and(|i| result.rows[&i.id].mesh.is_some());
+                    let mesh = if can_pass_stock && (waiting_for.is_none() || bad_tool.is_some()) {
                         // Recompile with the stock placement, including translated and rotated inputs.
                         result.omitted.insert(item.id);
                         let mesh = build(&result.omitted, engine).ok();

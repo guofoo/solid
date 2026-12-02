@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
 
 mod drawing;
+mod references;
 mod paths;
 mod topology;
 mod sections;
@@ -42,6 +43,7 @@ impl PartialEq for SketchInspection {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Sketch {
+    pub part_curves: Vec<(CurveId, Option<PointId>)>,
     inspection: SketchInspection,
     pub attachment: Option<Box<super::SketchAttachment>>,
     pub plane: Plane,
@@ -79,6 +81,7 @@ enum SketchEdit<'a> {
 impl Sketch {
     pub fn new(plane: Plane) -> Self {
         Self {
+            part_curves: vec![],
             inspection: Default::default(),
             attachment:None,
             plane,
@@ -286,6 +289,8 @@ impl Sketch {
         fillet::SOLVES.set(fillet::SOLVES.get() + 1);
         self.assign_names()?;
         let mut g = self.geometry();
+        let document_constraints = g.constraints.len();
+        self.hold_part(&mut g);
         solve(&mut g).map_err(|e| {
             let message = self.radius_refusal(&e).unwrap_or(e.message);
             let names: Vec<_> = e.failing.iter().filter_map(|id| self.constraint_name(*id)).collect();
@@ -295,6 +300,7 @@ impl Sketch {
                 format!("{} Conflicts with {}.", message, names.join(", "))
             }
         })?;
+        g.constraints.truncate(document_constraints);
         self.arc_through.retain(|id, click| {
             let at = |p| g.points.iter().find(|(k, _)| *k == p).map(|(_, xy)| *xy);
             let Some((_, Curve::Arc { center, start, end, clockwise })) = g.curves.iter().find(|(k, _)| k == id) else {
@@ -460,7 +466,11 @@ impl Document {
     /// Current degrees of freedom, movable points and redundant constraints.
     pub fn sketch_state(&self, sketch: ItemId) -> Option<&Solved> {
         let s = self.sketch(sketch)?;
-        s.inspection.0.get_or_init(|| s.geometry().inspect(None).ok()).as_ref()
+        s.inspection.0.get_or_init(|| {
+            let mut geometry = s.geometry();
+            s.hold_part(&mut geometry);
+            geometry.inspect(None).ok()
+        }).as_ref()
     }
     pub fn sketch_curve_name(&self, sketch: ItemId, id: CurveId) -> Option<String> {
         self.sketch(sketch)?.curve_name(id)
@@ -488,7 +498,7 @@ impl Document {
         let first = ids;
         let value = edit(&mut sketch, &mut ids)?;
         let mut next_outline = self.next_outline_id;
-        if self.sketch(id).unwrap().curves != sketch.curves || self.sketch(id).unwrap().outlines != sketch.outlines {
+        if self.sketch(id).unwrap().curves != sketch.curves || self.sketch(id).unwrap().outlines != sketch.outlines || self.sketch(id).unwrap().construction != sketch.construction {
             sketch.find_outlines(&mut next_outline)?;
         }
         let profile = sketch.solve(preference, first)?;
@@ -501,7 +511,13 @@ impl Document {
                 sketch.check_section_input(id, &parent.kind)?;
             }
         }
-        let changed = self.change(id, |item| item.kind = Kind::Sketch(sketch));
+        // Removed curves lose their source names in the same undo step.
+        let removed: Vec<_> = sketch.part_curves.iter().enumerate().filter(|(_,r)|sketch.curve(r.0).is_none()).map(|(i,_)|i).collect();
+        for &i in removed.iter().rev() { sketch.part_curves.remove(i); }
+        let changed = self.change(id, |item| {
+            item.kind = Kind::Sketch(sketch);
+            for &i in removed.iter().rev() {if item.pick_names.len()>i+1 {item.pick_names.remove(i+1);}}
+        });
         if changed {
             self.sketch_ids.insert(id, ids);
             self.next_outline_id = next_outline;
@@ -535,6 +551,10 @@ impl Document {
     }
     /// Retype a loop. Ok(false) means the constraints kept the current geometry.
     pub fn try_sketch_set(&mut self, sketch: ItemId, id: OutlineId, outline: Outline) -> Result<bool, String> {
+        if self.sketch(sketch).is_some_and(|s| s.outlines.iter().find(|r| r.0 == id)
+            .is_some_and(|r| r.1.iter().any(|&c| s.is_part_curve(c)))) {
+            return Err("This outline follows the part. Release the reference before changing its size.".into());
+        }
         outline.check_input_coordinates(self.sketch_outline(sketch, id).as_ref())?;
         let preference = self.sketch(sketch).and_then(|s| {
             if !matches!(outline,Outline::Circle {..}) { return None; }
@@ -598,6 +618,7 @@ impl Document {
     }
     /// Commit a finished drag. A fixed point stays where it is and creates no undo step.
     pub fn sketch_move_point(&mut self, sketch: ItemId, p: PointId, to: P2) -> Result<(), String> {
+        if self.sketch(sketch).is_some_and(|s|s.is_part_point(p)){return Err("This point follows the part. Release its reference to move it.".into())}
         self.edit_sketch(sketch, Some(SketchEdit::Drag(p, to)), |_, _| Ok(())).map(|_| ())
     }
 
@@ -652,7 +673,9 @@ impl Document {
 
     /// Set the total signed height and whether the extrusion straddles the plane.
     pub fn set_extrude(&mut self, id: ItemId, height: f64, both: bool) -> bool {
-        valid_height(height)
+        let single_sided = self.parent_of(id).and_then(|parent| self.extrusion_settings(parent))
+            .is_some_and(|s| s.tool == id && matches!(s.end, crate::ExtrusionEnd::UpToFace | crate::ExtrusionEnd::UpToNext));
+        valid_height(height) && (!both || !single_sided)
             && self.change(id, |item| {
                 if let Kind::Extrude { height: h, both: b, .. } = &mut item.kind {
                     *h = height;
