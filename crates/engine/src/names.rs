@@ -135,6 +135,7 @@ pub struct NodeTag {
     // Linear parts of the rigid transforms that made a hole pattern's entries.
     copy_axes: Vec<[[u64; 3]; 3]>,
     pub(crate) hole_instances: Vec<Vec<(u64,u32)>>,
+    pub(crate) repeat_tool: bool,
 }
 
 impl NodeTag {
@@ -213,6 +214,7 @@ impl NodeTag {
             prior_hole: None,
             copy_axes: vec![],
             hole_instances: vec![],
+            repeat_tool: false,
         }
     }
 }

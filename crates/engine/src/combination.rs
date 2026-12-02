@@ -7,6 +7,8 @@ use std::collections::HashMap;
 pub struct CombinationReport {
     pub unchanged_tool: Option<usize>,
     pub separate_pieces: bool,
+    /// At least one individually checked feature copy changes no material.
+    pub ineffective_copy: bool,
 }
 
 impl Solid {
@@ -26,7 +28,7 @@ impl Solid {
 
 impl CombinationReport {
     pub(crate) fn measured(mode: BoolMode, volumes: &[f64], mesh: &Mesh) -> Self {
-        let same = |a: f64, b: f64| (a - b).abs() <= 128. * f64::EPSILON * a.abs().max(b.abs());
+        let same = same_volume;
         let unchanged_tool = if mode == BoolMode::Union {
             volumes.windows(2).position(|v| same(v[0], v[1]))
         } else {
@@ -35,8 +37,25 @@ impl CombinationReport {
         Self {
             unchanged_tool,
             separate_pieces: mode == BoolMode::Union && separate(mesh),
+            ineffective_copy: false,
         }
     }
+}
+
+fn same_volume(a: f64, b: f64) -> bool {
+    (a - b).abs() <= 128. * f64::EPSILON * a.abs().max(b.abs())
+}
+
+pub(crate) fn ineffective_copy<T>(
+    solid: &Solid, mut stock: T, mut volume: f64, mut apply: impl FnMut(T, &Solid) -> Option<(T, f64)>,
+) -> bool {
+    for (tool, is_copy) in solid.feature_copy_tools() {
+        let Some((result, next)) = apply(stock, &tool) else { return false; };
+        if is_copy && same_volume(volume, next) { return true; }
+        stock = result;
+        volume = next;
+    }
+    false
 }
 
 // Count outward shells only. Inner cavity shells have negative oriented volume.

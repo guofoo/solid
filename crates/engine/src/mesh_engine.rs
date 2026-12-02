@@ -45,7 +45,7 @@ pub struct MeshEngine {
     retired_wait: Option<Arc<std::sync::atomic::AtomicBool>>,
     evaluator: csg::Evaluator,
     /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
-    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>), (Arc<Mesh>, u64)>,
+    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>, bool), (Arc<Mesh>, u64)>,
     /// Every graph node this batch asked for: the evaluator keeps their triangles for the next one.
     asked: HashSet<csg::Key>,
     batch: u64,
@@ -104,7 +104,8 @@ impl MeshEngine {
             repaired_hole = picks.repaired_hole;
             self.asked.extend(graph.nodes.iter().map(|node| node.key));
             let row = picks.hole_row.filter(|_| solid.is_hole_row());
-            let key = (graph.node(root).key, picks.shells, row, solid.combination());
+            let has_copies = solid.has_feature_copies();
+            let key = (graph.node(root).key, picks.shells, row, solid.combination(), has_copies);
             if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
                 *asked = self.batch;
                 return Ok(mesh.clone());
@@ -142,7 +143,21 @@ impl MeshEngine {
                         bounds = bounds.union(tool_bounds);
                     }
                 }
-                mesh.combination = Some(crate::CombinationReport::measured(mode,&volumes,&mesh));
+                let mut report = crate::CombinationReport::measured(mode, &volumes, &mesh);
+                if has_copies {
+                    let operation = if mode == BoolMode::Union { csg::BoolMode::Union } else { csg::BoolMode::Difference };
+                    report.ineffective_copy = crate::combination::ineffective_copy(
+                        solid, base, volumes[0], |base, tool| {
+                            check_cancelled(stop).ok()?;
+                            let part = lower(&mut graph, tool, self, stop, &mut BuildPicks::default()).ok()?;
+                            let result = push(&mut graph, csg::Op::Boolean { mode: operation, a: base, b: vec![part] }).ok()?;
+                            let body = self.evaluator.mesh(&graph, result, Some(stop)).ok()?;
+                            let volume = makepad_csg_mesh::volume::mesh_volume(&body).abs();
+                            Some((result, volume))
+                        },
+                    );
+                }
+                mesh.combination = Some(report);
             }
             let mesh = Arc::new(mesh);
             self.meshes.insert(key, (mesh.clone(), self.batch));

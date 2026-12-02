@@ -280,6 +280,13 @@ script_mod! {
                         section_flip := CheckBox{text: "Flip"}
                         section_on_face := ModeButton{text: "On Face" draw_icon.svg: crate_resource("self:resources/icons/view.section_on_face.svg")}
                     }
+                    mirror_choice := Bar{visible: false
+                        Label{text: "Mirror plane"}
+                        mirror_front := Button{text: "Front plane"}
+                        mirror_top := Button{text: "Top plane"}
+                        mirror_right := Button{text: "Right plane"}
+                        cancel_mirror := Button{text: "Cancel Mirror"}
+                    }
                     Line{}
                     View{
                         width: Fill height: Fill
@@ -594,6 +601,7 @@ struct State {
     pending_revolve: Option<(u64, ItemId)>,
     pending_extrusion: Option<features::PendingExtrusion>,
     pending_pattern: Option<patterns::Pending>,
+    mirror_pick: Option<patterns::MirrorPick>,
     section_worker: Option<Worker>,
     section_request: u64,
     pending_sections: Option<sections::Pending>,
@@ -948,6 +956,7 @@ impl Default for State {
             pending_revolve: None,
             pending_extrusion: None,
             pending_pattern: None,
+            mirror_pick: None,
             section_worker: None,
             section_request: 0,
             pending_sections: None,
@@ -1584,6 +1593,7 @@ impl App {
         let s = &self.s;
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         self.sync_view_settings(cx);
+        self.sync_mirror_pick(cx);
         let (selected, marked) = s.view_selection();
         viewport.set_selection(cx, &selected);
         viewport.set_marked(cx, &marked);
@@ -1906,7 +1916,7 @@ impl App {
     fn refresh_pick_labels(&self, cx: &mut Cx) {
         let s = &self.s;
         let rolled = s.selection.len() == 1 && s.rolled_rows().contains(&s.selection[0]);
-        let note = rolled.then(|| history::ROLLED_MEASURE.to_owned()).or_else(|| s.pending_feature_name().map(|name| format!("Building {name}"))).or_else(|| s.picked_note()).or_else(|| s.selection.first().filter(|_| s.selection.len()==1).and_then(|id| s.combination_notice(*id))).or_else(|| s.selected_repeat_notice().map(str::to_owned)).unwrap_or_else(|| match s.selection.len() {
+        let note = rolled.then(|| history::ROLLED_MEASURE.to_owned()).or_else(|| s.pending_feature_name().map(|name| format!("Building {name}"))).or_else(|| s.picked_note()).or_else(|| s.selection.first().filter(|_| s.selection.len()==1).and_then(|id| s.combination_notice(*id))).unwrap_or_else(|| match s.selection.len() {
             0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
             1 => String::new(),
             n => format!("{n} objects selected"),
@@ -2710,6 +2720,9 @@ impl App {
     }
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
+            self.cancel_mirror_pick(cx);
+        }
         // A command may race the signal from a worker that just died.
         let failures = if self.s.file.is_none() && self.s.open_elsewhere.is_none() {
             self.s.take_command_worker_failures()
@@ -3031,6 +3044,7 @@ impl MatchEvent for App {
             }
             self.size_action(cx, actions);
         }
+        if self.mirror_choice_actions(cx, actions) { return; }
         if self.working_actions(cx, actions) { return; }
         self.section_actions(cx, actions);
 
@@ -3177,6 +3191,15 @@ impl MatchEvent for App {
                 }
                 ViewportAction::PickPart { body, part, .. } if self.s.section_face_pending() => {
                     self.choose_section_face(cx, Some((body, part)));
+                }
+                ViewportAction::Pick { id, .. } if self.s.mirror_waiting() => {
+                    if !id.is_some_and(|id| self.mirror_reference(cx, id)) &&
+                        !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
+                        self.mirror_pick_prompt(cx);
+                    }
+                }
+                ViewportAction::PickPart { body, part, point, normal, .. } if self.s.mirror_waiting() => {
+                    self.mirror_face(cx, PickedPart { body, part, point, normal });
                 }
                 ViewportAction::Inspect(hit) => {
                     let hit = PickedPart { body: hit.body, part: hit.part, point: hit.point, normal: hit.normal };
@@ -3335,7 +3358,10 @@ impl MatchEvent for App {
                 continue;
             };
             if let Some(modifiers) = row.button(cx, ids!(name)).clicked_modifiers(actions) {
-                self.pick_tree_row(cx, id, heading, modifiers.shift, object_list.name_double_clicked(id));
+                if !self.mirror_reference(cx, id) {
+                    self.cancel_mirror_pick(cx);
+                    self.pick_tree_row(cx, id, heading, modifiers.shift, object_list.name_double_clicked(id));
+                }
             }
             if let Some(visible) = row.check_box(cx, ids!(shown)).changed(actions) {
                 self.command(cx, Command::Visibility(id, visible));
@@ -3536,6 +3562,11 @@ impl AppMain for App {
                 if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
                     self.command(cx, cmd);
                 }
+                return;
+            }
+            if key.key_code == KeyCode::Escape && self.s.mirror_waiting() {
+                self.cancel_mirror_pick(cx);
+                self.status(cx, "Mirror cancelled");
                 return;
             }
             if key.key_code==KeyCode::Escape && self.s.edge_hole.take().is_some(){
@@ -4804,6 +4835,7 @@ fn mirror_reply_preserves_the_source_name_being_typed() {
     name.set_key_focus(&mut cx);
     name.set_text(&mut cx, "Base plate");
     app.command(&mut cx, Command::Pattern(patterns::PatternTool::Mirror));
+    app.mirror_chosen(&mut cx, Some(solid_model::Plane3::Yz));
     assert!(app.s.props_item.is_none());
     name.set_text(&mut cx, "Typed after Mirror");
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);

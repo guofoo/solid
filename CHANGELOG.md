@@ -6,6 +6,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 - Up to Next cuts vents and open-rim notches through the flat walls of a rounded
   shell. If a curved face could affect the limit, the refusal identifies that face.
+- Mirror asks for a plane when none is picked. Choose Front, Top or Right, or
+  pick a flat face or a reference plane. Repeating a feature reports copies
+  that change no material or leave a loose piece.
 
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 

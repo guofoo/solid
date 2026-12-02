@@ -466,6 +466,8 @@ step "1 Sketch Front, an L of 324 mm2 (a base and an upright at its end), Extrud
 
 CHECK="2 mirrored into a whole one"
 press Mirror
+expect_status "Pick a flat face or a reference plane, or choose Front, Top or Right for Mirror"
+press "Right plane"
 expect_status "Mirror 1: Extrude 1 across the world Right plane (YZ), offset 0 mm, keeping the original"
 expect "the object list" "$BRACKET" tree
 expect "the mirror's fields (name, plane, offset)" "Mirror 1|Right|0" fields 0 2
