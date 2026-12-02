@@ -352,6 +352,7 @@ impl Document {
         match words.as_deref() {
             Some([a]) => pick.description.clone_from(a),
             Some([a,b]) => pick.description=format!("the edge between {a} and {b}"),
+            None if !pick.description.ends_with(" (owner removed)") => pick.description.push_str(" (owner removed)"),
             _ => {}
         }
     }

@@ -49,3 +49,20 @@ fn a_removed_counterbore_keeps_its_last_user_name_even_after_reopen() {
     let err = e.build(&reopened.solid_of(nested).unwrap()).unwrap_err();
     assert!(err.message.contains("Counterbore (removed)"), "{err}");
 }
+
+#[test]
+fn an_older_saved_description_marks_an_already_missing_owner_as_removed() {
+    use solid_engine::{PickName,SurfaceName};
+    let mut d=Document::new();
+    let gone=d.add(ShapeKind::Box);
+    let base=d.add(ShapeKind::Box);
+    let at=FacePick {point:[0.,10.,0.],normal:[0.,1.,0.]};
+    let h=d.hole(base,4.,None,at).unwrap();
+    let pick=PickName::new(vec![SurfaceName{item:gone,role:"top".into(),curve:None,parents:vec![]}],"the top of Former Plate".into());
+    d.set_pick_names(h,vec![Some(pick)]);
+    d.remove(&[gone]);
+    let old=d.to_json().replace("removed_owners","unrecorded");
+    let opened=Document::from_json(&old).unwrap();
+    let failure=MeshEngine::new().build(&opened.solid_of(h).unwrap()).unwrap_err();
+    assert!(failure.message.contains("Former Plate") && failure.message.contains("removed"),"{failure}");
+}
