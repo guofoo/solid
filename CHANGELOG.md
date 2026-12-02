@@ -2,6 +2,70 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.14.2: more parts end exact, and names that hold (2026-12-01)
+
+The kernel engineer's share of the second by-hand session and of the third review: why so
+many ordinary parts stayed "about", and fourteen faults in names and in the exact path's
+checks. With it every confirmed finding of all three reviews and both by-hand sessions is
+closed, except those listed below. 950 tests; all fourteen demo scripts pass on a release
+build.
+
+**More parts end exact**
+
+- **A plate, a boss joined to it, a fillet: exact.** A Fillet or Chamfer on a Union or a Cut
+  is built by the kernel and accepted only if the volume it changes is no more than the
+  picked edges can account for. Before, every such part fell back to triangles for good.
+- **The limits of eight are 32**: boolean tools, holes in one sketch, hole entries and
+  pattern copies. A bolt circle of 32 is exact in one to two seconds; at 33 the body is
+  approximate and says so.
+- **A body that is "about" says why**, in the row where "checking exact geometry" appears:
+  "approximate: a ball inside a combination is built from triangles", "approximate: the
+  exact build timed out".
+- On a body the triangle engine built, a fillet at a boss's foot no longer cuts a ledge into
+  the plate (an 80 mm edge picked as 70 mm and a chamfer stopped short).
+
+**Names that hold**
+
+- **A file Solid wrote always reopens.** Files of every version from 1 to 13, with every kind
+  of item, gain a named Fillet and reopen in a fresh process. Naming a pick on an early file
+  whose items include id zero used to write a file that was refused. A name the reader
+  cannot use falls back to the stored point, with a notice.
+- **A pick is found again only close to where it was.** A Chamfer pressed just before the
+  exact body arrived could land 17 mm away; it is now refused with "The edge is no longer at
+  the stored point. Pick it again".
+- **A face's name says which outline of the sketch made it.** A Hole no longer moves to
+  another outline when its own is deleted, and resizing a different body in a Union no
+  longer takes the name from an untouched face.
+- A Hole on a loft's end follows its section; a loft's sides stay point picks. Duplicate
+  never hands out a deleted line's id again. A Hole saved with `SOLID_ENGINE=mesh` opens to
+  the same hole without it.
+- **A failed feature can be repaired in place.** An off-face Hole keeps `X`, `Y` and
+  `Centre`. For a face that was split, or any lost pick: Suppress the feature, pick the
+  piece you want on the body below, and press **Use Pick**. One undo step.
+- A message about a missing face or edge uses the document's current names, and calls an
+  item that is gone by its last name with "(removed)".
+
+**Checks and labels**
+
+- An intersection is accepted only if it also lies inside both of its inputs (two cylinders
+  0.1 mm across were certified as the whole of the first).
+- A 1 mm pocket in a 4 m block is cut; "would not remove any material" is judged against the
+  cut, not the block.
+- A picked face's or edge's readout says "about" when it comes from triangles.
+
+**Known problems**
+
+- **The exact result takes longer than it did in v0.6**: about 3 s on the bracket and flange
+  samples and 0.7 s on the plate, against 0.7 s and 0.1 s. The preview is as fast as ever.
+  The checks and names added since are the suspects; being worked on (v0.14.3).
+- On a busy or slower machine such a build can pass the five-second limit and leave the body
+  "approximate: the exact build timed out" until the next edit.
+- At the panel's default width a long reason is cut at the end of its row; the status bar
+  has the whole text.
+- A sketch on a face still does not follow its face. A second copy of Solid opens a file the
+  first has open without a warning. Pressing Open, Save or Replace inside the system's own
+  file panel is still unchecked.
+
 ## v0.14.1: a panel that holds still, files that always reopen (2026-12-01)
 
 A second by-hand session (on v0.6.3) and a third independent review (of v0.14 and the day's
