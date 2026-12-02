@@ -127,7 +127,7 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = sketch::SUPPORT_SINCE;
+const VERSION: u64 = sketch::PART_REFERENCES_SINCE;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
 const JSON_DEPTH: u32 = 12;
 const UNITS: &str = "mm";
@@ -148,7 +148,8 @@ impl Document {
             matches!(&i.kind, Kind::Sketch(sk) if sk.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::FilletCorner(..)))) ||
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
-        let version = if self.items().iter().any(|i|matches!(&i.kind, Kind::Sketch(s) if s.attachment.is_some())) { sketch::SUPPORT_SINCE }
+        let version = if self.items().iter().any(|i|matches!(&i.kind,Kind::Sketch(s) if !s.part_curves.is_empty())) { sketch::PART_REFERENCES_SINCE }
+            else if self.items().iter().any(|i|matches!(&i.kind, Kind::Sketch(s) if s.attachment.is_some())) { sketch::SUPPORT_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })) { 15 }
             else if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
             else if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }

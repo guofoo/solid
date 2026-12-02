@@ -6,6 +6,7 @@ use solid_engine::{
 use std::collections::{BTreeMap, BTreeSet};
 
 mod drawing;
+mod references;
 mod paths;
 mod sections;
 mod fillet;
@@ -26,6 +27,7 @@ fn take_id(next: &mut u64) -> Result<u32, String> {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Sketch {
+    pub part_curves: Vec<(CurveId, Option<PointId>)>,
     pub attachment: Option<Box<super::SketchAttachment>>,
     pub plane: Plane,
     pub points: Vec<(PointId, P2)>,
@@ -53,6 +55,7 @@ enum SketchEdit<'a> {
 impl Sketch {
     pub fn new(plane: Plane) -> Self {
         Self {
+            part_curves: vec![],
             attachment:None,
             plane,
             points: vec![],
@@ -244,6 +247,8 @@ impl Sketch {
         fillet::SOLVES.set(fillet::SOLVES.get() + 1);
         self.assign_names()?;
         let mut g = self.geometry();
+        let document_constraints = g.constraints.len();
+        self.hold_part(&mut g);
         solve(&mut g).map_err(|e| {
             let message = self.radius_refusal(&e).unwrap_or(e.message);
             let names: Vec<_> = e.failing.iter().filter_map(|id| self.constraint_name(*id)).collect();
@@ -253,6 +258,7 @@ impl Sketch {
                 format!("{} Conflicts with {}.", message, names.join(", "))
             }
         })?;
+        g.constraints.truncate(document_constraints);
         self.arc_through.retain(|id, click| {
             let at = |p| g.points.iter().find(|(k, _)| *k == p).map(|(_, xy)| *xy);
             let Some((_, Curve::Arc { center, start, end, clockwise })) = g.curves.iter().find(|(k, _)| k == id) else {
@@ -408,7 +414,8 @@ impl Document {
     }
     /// Current degrees of freedom, movable points and redundant constraints.
     pub fn sketch_state(&self, sketch: ItemId) -> Option<Solved> {
-        self.sketch_geometry(sketch)?.inspect(None).ok()
+        let sk=self.sketch(sketch)?;
+        let mut g=sk.geometry(); sk.hold_part(&mut g); g.inspect(None).ok()
     }
     pub fn sketch_curve_name(&self, sketch: ItemId, id: CurveId) -> Option<String> {
         self.sketch(sketch)?.curve_name(id)
@@ -443,7 +450,13 @@ impl Document {
         if let Some(parent) = parent {
             sketch.check_section_input(id, &parent.kind)?;
         }
-        let changed = self.change(id, |item| item.kind = Kind::Sketch(sketch));
+        // Removed curves lose their source names in the same undo step.
+        let removed: Vec<_> = sketch.part_curves.iter().enumerate().filter(|(_,r)|sketch.curve(r.0).is_none()).map(|(i,_)|i).collect();
+        for &i in removed.iter().rev() { sketch.part_curves.remove(i); }
+        let changed = self.change(id, |item| {
+            item.kind = Kind::Sketch(sketch);
+            for &i in removed.iter().rev() {if item.pick_names.len()>i+1 {item.pick_names.remove(i+1);}}
+        });
         if changed {
             self.sketch_ids.insert(id, ids);
         }
@@ -525,6 +538,7 @@ impl Document {
     }
     /// Commit a finished drag. A fixed point stays where it is and creates no undo step.
     pub fn sketch_move_point(&mut self, sketch: ItemId, p: PointId, to: P2) -> Result<(), String> {
+        if self.sketch(sketch).is_some_and(|s|s.is_part_point(p)){return Err("This point follows the part. Release its reference to move it.".into())}
         self.edit_sketch(sketch, Some(SketchEdit::Drag(p, to)), |_, _| Ok(())).map(|_| ())
     }
 

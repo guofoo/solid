@@ -132,7 +132,7 @@ pub(super) fn read(
         return Err(bad());
     };
     let (count, arity) = match kind {
-        Kind::Sketch(sk) if version >= super::sketch::SUPPORT_SINCE && sk.attachment.is_some() => (1,1),
+        Kind::Sketch(sk) if version >= super::sketch::SUPPORT_SINCE && sk.attachment.is_some() => (1 + sk.part_curves.len(),1),
         Kind::Fillet { edges, .. } | Kind::Chamfer { edges, .. } => (edges.len(), 2),
         Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. } => (1, 2),
         Kind::Hole { .. } | Kind::Shell { open: Some(_), .. } => (1, 1),
@@ -143,7 +143,8 @@ pub(super) fn read(
     }
     let names: Vec<_> = list
         .iter()
-        .map(|v| {
+        .enumerate().map(|(i,v)| {
+            let arity=if i>0 && matches!(kind,Kind::Sketch(_)){2}else{arity};
             if let Value::Null = v {
                 return Ok(None);
             }

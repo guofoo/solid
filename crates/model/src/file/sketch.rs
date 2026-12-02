@@ -8,6 +8,7 @@ use makepad_strict_json::Value;
 use solid_engine::{Constraint, Curve, Outline, Plane, Segment, P2};
 use std::{collections::HashSet, fmt::Write};
 
+pub(super) const PART_REFERENCES_SINCE: u64 = 19;
 pub(super) const SUPPORT_SINCE: u64 = 16;
 
 pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
@@ -17,6 +18,10 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds) {
         Plane::Yz => "yz",
     };
     let _ = write!(out, r#"      "sketch": {{"plane": "{plane}", "#);
+    if !s.part_curves.is_empty(){
+        let refs=s.part_curves.iter().map(|(id,first)|format!("[{id},{}]",first.map_or_else(||"null".into(),|p|p.to_string()))).collect::<Vec<_>>();
+        let _=write!(out,r#""part_curves":[{}], "#,refs.join(","));
+    }
     if let Some(a)=&s.attachment {
         let _ = write!(out,r#""support":{{"body":{},"origin":{:?},"u":{:?},"normal":{:?},"separate":{}}}, "#,
             a.target,a.grid.origin,a.grid.u,a.grid.normal,a.separate);
@@ -186,6 +191,14 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
                 .ok_or("needs a separate body setting")?,
         }));
     }
+    if let Some(refs)=entry.get("part_curves").filter(|_|version>=PART_REFERENCES_SINCE) {
+        for r in refs.as_arr().ok_or("needs a list of part curves")? {
+            let [curve,first]=r.as_arr().ok_or("needs a referenced curve")? else{return Err("needs a referenced curve and endpoint".into())};
+            let id=|v:&Value|v.as_u64().and_then(|n|u32::try_from(n).ok()).ok_or("has an invalid part curve id");
+            s.part_curves.push((id(curve)?,if first.is_null(){None}else{Some(id(first)?)}));
+        }
+        if s.attachment.is_none(){return Err("part curves need a support face".into())}
+    }
     if version >= 5 {
         for v in list(entry, "points")? {
             s.points.push((id(v, "id")?, point(v, "at")?));
@@ -235,6 +248,13 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
                 s.explicit_closures.insert(id);
             }
             s.outlines.push((id, curves));
+        }
+    }
+    let mut sources = HashSet::new();
+    for &(id, first) in &s.part_curves {
+        let curve = s.curves.iter().find(|(k,_)| *k==id).map(|r|r.1).ok_or("references a missing sketch curve")?;
+        if !sources.insert(id) || !match (curve.ends(),first) { (None,None)=>true, (Some((a,b)),Some(p))=>p==a||p==b, _=>false } {
+            return Err("has an invalid referenced curve or endpoint".into())
         }
     }
     let stored = (s.points.clone(), s.curves.clone());
