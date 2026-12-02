@@ -782,13 +782,15 @@ impl Worker {
             self.failing = Some(step.key);
             // A selection that names faces reads its input's names, built first on their own kernel.
             self.input_names = match (names_by(&step.op), step.inputs.first()) {
-                (true, Some(input)) => Some(self.names_of(steps, input)?),
+                (true, Some(input)) => { let _stage = crate::cost::stage("names.input"); Some(self.names_of(steps, input)?) }
                 _ => None,
             };
             self.taken.clear();
             self.note = None;
             let mut checked = None;
+            let stage = crate::cost::stage(step_stage(&step.op));
             let body = self.step(step, &mut checked)?;
+            drop(stage);
             if let Some(note) = self.note.take() {
                 self.shared.note(step.key, Some(note));
             }
@@ -804,7 +806,7 @@ impl Worker {
         // of the recipe is still kept. Names that cannot be worked out leave the listing without
         // them, not failed.
         let entity_names = match want {
-            Want::Entities | Want::At(..) if self.bodies.get(&last.key).is_some_and(|k| k.entities.is_none()) => match caught(|| self.names_of(steps, &last.key)) {
+            Want::Entities | Want::At(..) if self.bodies.get(&last.key).is_some_and(|k| k.entities.is_none()) => match caught(|| { let _stage = crate::cost::stage("names.entities"); self.names_of(steps, &last.key) }) {
                 Ok(names) => Some(names),
                 Err(BrepError::Cancelled) => return Err(BrepError::Cancelled),
                 Err(e) => {
@@ -848,6 +850,12 @@ impl Worker {
         *kernel = kernel.renewed(seed(&last.key));
         let copy = &mut ops::copy_body(kernel, &kept.body, 1)?;
         let k = &*kernel;
+        let _stage = crate::cost::stage(match want {
+            Want::Read(_) => "read.body", Want::FinishEdges => "read.finish_edges", Want::Display => "read.display",
+            Want::Mesh(_) => "read.mesh", Want::Bounds => "read.bounds", Want::Centroid => "read.centroid",
+            Want::Volume => "read.volume", Want::Measure => "read.measure", Want::Entities => "read.entities",
+            Want::At(..) => "read.at",
+        });
         let keep = |meshes: &mut Meshes, chord: f64, mesh: (Arc<TriMesh>, Arc<Vec<u32>>)| {
             meshes.insert((last.key, chord.to_bits()), (mesh.0, mesh.1, *clock));
             while meshes.len() > KEEP_MESHES {
@@ -1410,6 +1418,21 @@ fn op_kind(op: &BrepOp) -> Option<&'static str> {
         BrepOp::Mirror { .. } => "mirrors",
         BrepOp::Split { .. } => "splits",
     })
+}
+
+/// The cost stage of building a step (`crate::cost`).
+fn step_stage(op: &BrepOp) -> &'static str {
+    match op {
+        BrepOp::Boolean { mode: BoolMode::Union } => "step.union",
+        BrepOp::Boolean { mode: BoolMode::Difference } => "step.difference",
+        BrepOp::Boolean { mode: BoolMode::Intersection } => "step.intersection",
+        BrepOp::Place { .. } => "step.place",
+        BrepOp::Extrude { .. } => "step.extrude",
+        BrepOp::Fillet { .. } | BrepOp::Chamfer { .. } => "step.blend",
+        BrepOp::Hole { .. } => "step.hole",
+        BrepOp::Mirror { .. } => "step.mirror",
+        _ => "step.other",
+    }
 }
 
 fn op_name(op: &BrepOp) -> &'static str {
