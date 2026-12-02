@@ -6,6 +6,8 @@
 set -eu
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 cd "$(dirname "$0")/../.."
+export SOLID_TEST_HANG_SECONDS
+SOLID_TEST_HANG_SECONDS=$(cat tools/gate/hang-seconds)
 export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-4}
 # Deliver destination replies to the window controller without creating a native panel.
 cargo test --release --offline -p solid --bin solid disk::window_tests::

@@ -4,11 +4,14 @@
 set -eu
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/demos/lib/gate.sh"
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.14.XXXXXX")}
 mkdir -p "$out"
 python3 - "$root" "$out" <<'PY'
 import contextlib, json, math, os, re, subprocess, sys, time
 from pathlib import Path
+
+HANG_SECONDS = int(os.environ["SOLID_TEST_HANG_SECONDS"])
 
 root, out = (Path(p).resolve() for p in sys.argv[1:])
 app, remote = (root/'target/release'/p for p in ('solid','solid-remote'))
@@ -23,7 +26,7 @@ def write(name, items, version=3):
     return file
 
 def wait(read, condition, what):
-    end=time.monotonic()+35
+    end=time.monotonic() + HANG_SECONDS
     while time.monotonic()<end:
         value=read()
         if condition(value): return value
@@ -32,7 +35,7 @@ def wait(read, condition, what):
 
 class Window:
     def rc(self,*args):
-        return subprocess.run([remote,str(self.proc.pid),*args],capture_output=True,text=True,timeout=6).stdout
+        return subprocess.run([remote,str(self.proc.pid),*args],capture_output=True,text=True,timeout=HANG_SECONDS).stdout
     def ui(self): return self.rc('ui')
     def press(self,name):
         reply=self.rc('ui','act',f'q=role=button name="{name}"','press','wait=1')
@@ -99,7 +102,7 @@ def opened(file):
         finally:
             if win.proc.poll() is None:
                 win.rc('quit')
-                win.proc.wait(timeout=12)
+                win.proc.wait(timeout=HANG_SECONDS)
             assert win.proc.poll() is not None
 
 def box(): return item(1,'Plate',shape=dict(type='box',width=60,height=10,depth=40))

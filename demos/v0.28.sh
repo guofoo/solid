@@ -3,17 +3,20 @@
 set -eu
 unset SOLID_DATA_DIR
 root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/demos/lib/gate.sh"
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.28.XXXXXX")}
 mkdir -p "$out"
 python3 - "$root" "$out" <<'PY'
 import contextlib, json, math, os, re, struct, subprocess, sys, time, zlib
 from pathlib import Path
 
+HANG_SECONDS = int(os.environ["SOLID_TEST_HANG_SECONDS"])
+
 root,out=map(lambda p:Path(p).resolve(),sys.argv[1:])
 app,remote=(root/'target/release'/n for n in ('solid','solid-remote'))
 
 def wait(read,accept,what):
-    end=time.monotonic()+40
+    end=time.monotonic() + HANG_SECONDS
     while time.monotonic()<end:
         try:
             value=read()
@@ -27,7 +30,7 @@ def wait(read,accept,what):
 
 class Window:
     def rc(self,*args):
-        return subprocess.run([remote,str(self.proc.pid),*args],text=True,capture_output=True,timeout=8).stdout
+        return subprocess.run([remote,str(self.proc.pid),*args],text=True,capture_output=True,timeout=HANG_SECONDS).stdout
     def ui(self): return self.rc('ui')
     def see(self,text): return wait(self.ui,lambda ui:text in ui,text)
     def rect(self,role,name=''):
@@ -112,7 +115,7 @@ def window(path):
             w.see('button "Select"');yield w
         finally:
             if w.proc.poll() is None:
-                w.rc('quit');w.proc.wait(timeout=20)
+                w.rc('quit');w.proc.wait(timeout=HANG_SECONDS)
             assert w.proc.poll() is not None
 
 def fixture(path,items,version):

@@ -551,7 +551,7 @@ fn the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_co
     app.document_changed(&mut cx);
     for (button, label) in buttons {
         press(&mut cx, &mut app, button);
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let deadline = std::time::Instant::now() + crate::GATE_WAIT;
         while app.s.pending_pattern.is_some() {
             assert!(std::time::Instant::now() < deadline);
             app.take_built(&mut cx);
@@ -600,7 +600,7 @@ fn the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_co
 fn patterns_and_mirrors_reopen_duplicate_and_export_through_the_existing_app_paths() {
     use std::{
         fs,
-        time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+        time::{Instant, SystemTime, UNIX_EPOCH},
     };
 
     let (mut cx, mut app) = widget_tree_without_a_window();
@@ -635,7 +635,7 @@ fn patterns_and_mirrors_reopen_duplicate_and_export_through_the_existing_app_pat
         assert!(app.s.accept_body(id, result).is_none());
     }
     app.s.prepare_stl().unwrap();
-    let deadline = Instant::now() + Duration::from_secs(5);
+    let deadline = Instant::now() + crate::GATE_WAIT;
     let stl = loop {
         if let Some(result) = app.s.prepared_stl() {
             break result.unwrap();
@@ -1010,7 +1010,7 @@ fn a_hole_near_either_end_starts_a_row_inward_even_on_a_side_face() {
         let h=s.doc.hole(b,2.,None,solid_engine::FacePick {point:at,normal}).unwrap();
         s.selection=vec![h];
         s.start_pattern(PatternTool::Linear);
-        let end=std::time::Instant::now()+std::time::Duration::from_secs(10);
+        let end=std::time::Instant::now()+crate::GATE_WAIT;
         let message=loop {
             assert!(std::time::Instant::now()<end);
             if let Some(reply)=s.modifier_worker.as_ref().unwrap().poll() {
@@ -1033,7 +1033,7 @@ fn a_linear_row_of_a_reopened_named_hole_can_start_before_panel_coordinates_arri
     s.selection=vec![hole];
     assert!(s.hole_inputs.is_empty());
     s.start_pattern(PatternTool::Linear);
-    let until=std::time::Instant::now()+std::time::Duration::from_secs(10);
+    let until=std::time::Instant::now()+crate::GATE_WAIT;
     loop {
         assert!(std::time::Instant::now()<until);
         if let Some(reply)=s.modifier_worker.as_ref().unwrap().poll() {
@@ -1149,7 +1149,7 @@ fn picked_mirrors_and_circular_axes_use_the_recovered_body_visible_at_rollback()
             false,
         );
         assert!(s.start_pattern(tool).starts_with("Building"));
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
+        let deadline = std::time::Instant::now() + crate::GATE_WAIT;
         let message = loop {
             assert!(std::time::Instant::now() < deadline);
             if let Some(reply) = s.modifier_worker.as_ref().unwrap().poll() {
@@ -1207,7 +1207,7 @@ fn mirroring_the_rolled_stock_on_a_construction_plane_uses_its_surviving_body() 
     });
     let started = s.start_pattern(PatternTool::Mirror);
     assert!(started.starts_with("Building"), "{started}");
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
+    let deadline = std::time::Instant::now() + crate::GATE_WAIT;
     let message = loop {
         assert!(std::time::Instant::now() < deadline);
         if let Some(reply) = s.modifier_worker.as_ref().unwrap().poll() {

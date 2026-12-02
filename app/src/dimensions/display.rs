@@ -377,13 +377,15 @@ fn three_hundred_angle_guides_share_one_set_of_corner_directions() {
     let sk = Sketch::new(solid_engine::Plane::Xy);
     let corners = g.angle_guide_reversals();
     let curves = Curves::new(&sk, &g, &corners);
-    let start = std::time::Instant::now();
+    use makepad_widgets::makepad_draw::makepad_platform::makepad_hal::clock::thread_cpu_ns;
+    let start = thread_cpu_ns();
     for j in 1..=300 {
         let guide = curves.angle_guides(j*2, j*2+1, [4.*j as f64,10.], 90.);
         assert_eq!(guide.len(), 16);
     }
-    println!("300 angle guides including strokes: {:?}", start.elapsed());
-    assert!(start.elapsed().as_millis() < 40);
+    let cpu = std::time::Duration::from_nanos(thread_cpu_ns() - start);
+    println!("300 angle guides including strokes: {cpu:?} CPU");
+    assert!(cpu < std::time::Duration::from_millis(40));
 }
 
 #[cfg(test)]

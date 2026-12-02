@@ -98,6 +98,10 @@ batch: there are still no stage gates, no requirements trace and no gate nights 
 
 ## Checking the running app
 
+- Tests and demos wait for an observable result and name it if the shared hang deadline expires.
+- Exact geometry keeps its CPU allowance under load. Only test and demo processes receive the longer wall watchdog.
+- Measure performance with CPU time or counts of work. Report elapsed timings separately from correctness.
+
 - Verify behaviour on a release build of the real app, not from a successful compile alone.
 - Drive the app through Makepad's remote control (`--remote`) to script a demo and grab a frame.
 - Use log output for debugging. Do not attach a debugger.

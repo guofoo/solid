@@ -3,6 +3,7 @@
 set -eu
 unset SOLID_DATA_DIR
 root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/demos/lib/gate.sh"
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.30.XXXXXX")}
 mkdir -p "$out"
 python3 -I - "$root" "$out" <<'PY'
@@ -16,13 +17,15 @@ import subprocess
 import sys
 import time
 
+HANG_SECONDS = int(os.environ["SOLID_TEST_HANG_SECONDS"])
+
 root, out = (Path(p).resolve() for p in sys.argv[1:])
 app = root / 'target/release/solid'
 remote = app.with_name('solid-remote')
 env = dict(os.environ, MAKEPAD_HIDE_WINDOWS='1', MAKEPAD_WINDOW='1320x820@1')
 
 def wait(read, accept, description):
-    deadline = time.monotonic() + 35
+    deadline = time.monotonic() + HANG_SECONDS
     while time.monotonic() < deadline:
         value = read()
         if accept(value):
@@ -32,7 +35,7 @@ def wait(read, accept, description):
 
 class Window:
     def remote(self, *args):
-        return subprocess.run([remote, str(self.process.pid), *args], text=True, capture_output=True, timeout=8)
+        return subprocess.run([remote, str(self.process.pid), *args], text=True, capture_output=True, timeout=HANG_SECONDS)
 
     def rc(self, *args):
         result = self.remote(*args)
@@ -96,7 +99,7 @@ def opened(path, label):
         finally:
             if window.process.poll() is None:
                 window.rc('quit')
-                window.process.wait(timeout=12)
+                window.process.wait(timeout=HANG_SECONDS)
             assert window.process.poll() == 0
 
 def item(i, name, position=(0, 0, 0), **geometry):

@@ -2,6 +2,11 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- Tests and demos keep the exact build’s CPU allowance and allow extra wall time when the machine is busy.
+- Demo drivers wait for the expected window state and identify the condition if it never arrives.
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces

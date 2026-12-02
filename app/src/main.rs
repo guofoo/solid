@@ -3634,7 +3634,7 @@ mod tests {
     use super::*;
 
     pub(super) fn wait_for_file(cx: &mut Cx, app: &mut App) {
-        let limit = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        let limit = std::time::Instant::now() + crate::GATE_WAIT;
         while app.s.file.is_some() {
             assert!(std::time::Instant::now() < limit);
             app.finish_file(cx);
@@ -3821,7 +3821,7 @@ mod tests {
             .finish_revolve(solid_engine::Built { bodies: vec![(sketch, mesh)], revision: job.revision })
             .is_none());
         app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let deadline = std::time::Instant::now() + crate::GATE_WAIT;
         while app.s.selection == [sketch] {
             assert!(std::time::Instant::now() < deadline);
             app.take_built(&mut cx);
@@ -3871,7 +3871,7 @@ mod tests {
         app.open_from(&mut cx, path.clone());
         wait_for_file(&mut cx, &mut app);
         assert_eq!(app.s.tree_rows().len(), 2002);
-        let limit = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        let limit = std::time::Instant::now() + crate::GATE_WAIT;
         while !app.s.bodies.contains_key(&2001) {
             assert!(std::time::Instant::now() < limit, "worker did not return the root");
             app.take_built(&mut cx);
@@ -4047,7 +4047,7 @@ mod tests {
         let (release, wait) = std::sync::mpsc::channel();
         app.start_file(&mut cx, PathBuf::from("pending.solid"), FileOperation::Save, move |_| {
             assert_ne!(std::thread::current().id(), ui_thread);
-            wait.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+            wait.recv_timeout(crate::GATE_WAIT).unwrap();
             Err("Could not save pending.solid".into())
         });
         app.handle_signal(&mut cx);
@@ -4095,7 +4095,7 @@ mod tests {
         let job = app.s.next_job().unwrap();
         app.s.accept_body(id, MeshEngine::new().build(&job.bodies[0].1));
         app.s.prepare_stl().unwrap();
-        let limit = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let limit = std::time::Instant::now() + crate::GATE_WAIT;
         let stl = loop {
             if let Some(result) = app.s.prepared_stl() { break result.unwrap(); }
             assert!(std::time::Instant::now() < limit);
@@ -4122,7 +4122,7 @@ mod tests {
     #[test]
     fn export_dialog_answers_report_cancellation_success_and_write_errors() {
         use solid_engine::Engine;
-        use std::time::{Duration, Instant};
+        use std::time::Instant;
         let (mut cx, mut app) = widget_tree_without_a_window();
         let id = app.s.doc.add(ShapeKind::Box);
         let job = app.s.next_job().unwrap();
@@ -4146,7 +4146,7 @@ mod tests {
         ] {
             app.command(&mut cx, Command::ExportStl);
             assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Preparing STL");
-            let deadline = Instant::now() + Duration::from_secs(5);
+            let deadline = Instant::now() + crate::GATE_WAIT;
             while app.s.asked.is_none() {
                 assert!(Instant::now() < deadline, "the STL encoder did not finish");
                 app.show_export_dialog_when_ready(&mut cx);
@@ -4226,7 +4226,7 @@ mod tests {
             app.handle_actions(cx, &actions);
         };
         press(&mut cx, &mut app, ids!(fillet));
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let deadline = std::time::Instant::now() + crate::GATE_WAIT;
         while app.s.pending_modifier.is_some() {
             assert!(std::time::Instant::now() < deadline);
             app.take_built(&mut cx);
@@ -4806,7 +4806,7 @@ fn mirror_reply_preserves_the_source_name_being_typed() {
     app.command(&mut cx, Command::Pattern(patterns::PatternTool::Mirror));
     assert!(app.s.props_item.is_none());
     name.set_text(&mut cx, "Typed after Mirror");
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = std::time::Instant::now() + crate::GATE_WAIT;
     while app.s.pending_pattern.is_some() {
         assert!(std::time::Instant::now() < deadline);
         app.take_built(&mut cx);
@@ -4830,7 +4830,7 @@ fn revolve_command_tries_the_next_centreline_after_a_crossing_axis() {
     app.s.selection = vec![id];
     app.document_changed(&mut cx);
     app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let until = std::time::Instant::now() + crate::GATE_WAIT;
     while app.ui.label(&cx, ids!(status)).text().contains("Building") {
         assert!(std::time::Instant::now() < until);
         app.take_built(&mut cx);
@@ -4928,7 +4928,7 @@ fn cut_command_removes_material_from_a_translated_slanted_ledge() {
         &mut cx,
         Command::Sketch(SketchCommand::Feature(Feature::Cut)),
     );
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let until = std::time::Instant::now() + crate::GATE_WAIT;
     while app.s.selection.len() == 2 {
         assert!(std::time::Instant::now() < until);
         app.take_built(&mut cx);
@@ -5084,7 +5084,7 @@ fn open_rechecks_a_feature_committed_while_the_chooser_was_up() {
     app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
     let open = Command::Discard(Discard::Open);
     assert!(app.command(&mut cx, open));
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = std::time::Instant::now() + crate::GATE_WAIT;
     while app.s.selection == [sketch] {
         assert!(std::time::Instant::now() < deadline);
         app.take_built(&mut cx);
@@ -5264,3 +5264,6 @@ fn a_view_click_without_topology_requires_the_tree_for_a_feature_but_can_delete_
     app.command(&mut cx,Command::Delete);
     assert!(app.ui.label(&cx,ids!(status)).text().starts_with("Removed Fillet 1"));
 }
+
+#[cfg(test)]
+const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../tools/gate/hang-seconds"));

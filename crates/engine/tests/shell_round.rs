@@ -1,3 +1,5 @@
+#[path = "support/display.rs"]
+mod display;
 use solid_engine::*;
 use std::f64::consts::PI;
 
@@ -96,7 +98,7 @@ fn a_pointed_cone_ends_its_cavity_at_the_displaced_apex() {
         thickness: 2.,
         open: vec![],
     };
-    let m = MeshEngine::new().build(&shell).unwrap();
+    let m = display::final_mesh(shell);
     assert!(
         m.exact && (m.volume - expected).abs() < 0.0005,
         "{} {:?}",

@@ -525,12 +525,12 @@ fn a_lost_display_stage_finalizes_the_batch_and_keeps_any_published_preview() {
         let has_preview = stage == 2;
         if has_preview && !display.refines() { continue; }
         display.submit(job());
-        ready.recv_timeout(Duration::from_secs(5)).unwrap();
+        ready.recv_timeout(crate::GATE_WAIT).unwrap();
         if has_preview {
             let (preview, final_answer) = display.poll().unwrap();
             assert!(!final_answer);
             assert_eq!(preview.bodies.len(), 2);
-            ready.recv_timeout(Duration::from_secs(5)).unwrap();
+            ready.recv_timeout(crate::GATE_WAIT).unwrap();
         }
         let (reply, final_answer) = display.poll().unwrap();
         assert!(final_answer && display.stopped());
@@ -549,7 +549,7 @@ fn a_lost_display_stage_finalizes_the_batch_and_keeps_any_published_preview() {
         assert!(display.take_failure().is_none());
         let (fresh, ready) = worker(0);
         fresh.submit(job());
-        ready.recv_timeout(Duration::from_secs(5)).unwrap();
+        ready.recv_timeout(crate::GATE_WAIT).unwrap();
         assert!(fresh.poll().unwrap().0.bodies.iter().all(|(_, result)| result.is_ok()));
     }
 }

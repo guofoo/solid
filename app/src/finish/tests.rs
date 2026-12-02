@@ -634,7 +634,7 @@ fn a_hole_command_retires_the_previous_panel_before_another_keystroke() {
     app.commit_fields(&mut cx, None);
     assert_eq!(app.s.doc.revision(), revision, "the previous Diameter accepted typing");
     assert!(app.ui.label(&cx, ids!(selection_note)).text().contains("Building Hole"));
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let until = std::time::Instant::now() + crate::GATE_WAIT;
     while app.s.selection == [first] {
         assert!(std::time::Instant::now() < until);
         app.take_built(&mut cx);
@@ -715,7 +715,7 @@ fn a_delivered_hole_input_prepares_its_missing_face_fields_off_the_ui_thread() {
     app.s.selection = vec![hole];
     app.document_changed(&mut cx);
     let before = hole_position::FACE_BUILDS.with(|n| n.get());
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let deadline = std::time::Instant::now() + crate::GATE_WAIT;
     while app.s.shown_hole_face.is_none() {
         assert!(std::time::Instant::now() < deadline);
         app.take_built(&mut cx);
@@ -760,7 +760,7 @@ fn the_first_radius_edit_can_preview_with_the_commands_verified_edge() {
     s.worker = Some(DisplayWorker::new(move || { let _ = wake.send(()); }));
     app.s = s;
     app.document_changed(&mut cx);
-    ready.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+    ready.recv_timeout(crate::GATE_WAIT).unwrap();
     let (preview, final_answer) = app.s.worker.as_ref().unwrap().poll().unwrap();
     assert!(!final_answer);
     assert!(preview.bodies.iter().any(|(id,result)| *id == finish && result.as_ref().is_ok_and(|m| !m.exact)));
@@ -805,7 +805,7 @@ fn the_created_hole_notice_waits_for_editable_coordinates_and_preserves_newer_fe
         assert!(!app.ui.widget(&cx, ids!(param2)).visible());
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Preparing Hole 1 coordinates");
         if other_status { app.status(&mut cx, "Edit cancelled"); }
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let deadline = std::time::Instant::now() + crate::GATE_WAIT;
         while app.s.shown_hole_face.is_none() {
             assert!(std::time::Instant::now() < deadline);
             app.take_built(&mut cx);
@@ -987,7 +987,7 @@ fn escape_cancels_a_pending_hole_by_name_and_its_reply_cannot_replace_the_notice
     app.s.modifier_worker = Some(solid_engine::Worker::new(Box::new(MeshEngine::for_command()),
         Box::new(move || { let _ = send.send(()); })).unwrap());
     assert!(app.command(&mut cx, Command::Finish(Finish::Hole)));
-    ready.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+    ready.recv_timeout(crate::GATE_WAIT).unwrap();
     let revision = app.s.doc.revision();
     app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
         key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 0.,
@@ -1005,7 +1005,7 @@ fn reopening_a_fillet_with_a_deleted_edge_shows_the_surviving_extrusion() {
     let root = app.s.doc.roots()[0].id;
     app.s.worker = Some(crate::display_worker());
     app.document_changed(&mut cx);
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(4);
+    let deadline = std::time::Instant::now() + crate::GATE_WAIT;
     loop {
         app.take_built(&mut cx);
         if app.s.failures.contains_key(&root) && app.s.bodies.get(&root).is_some_and(|b| b.current && (b.mesh.volume-24000.).abs()<1e-6) { break; }
@@ -1073,7 +1073,7 @@ fn the_face_hint_worker_distinguishes_a_surface_from_an_interior_plane_and_prese
         app.sketch_command(&mut cx, SketchCommand::Finish);
         assert!(app.pending_sketch_hint.is_some());
         if interrupted { app.status(&mut cx, "Selected Box 1"); }
-        let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let until = std::time::Instant::now() + crate::GATE_WAIT;
         while app.pending_sketch_hint.is_some() {
             assert!(std::time::Instant::now() < until);
             app.take_built(&mut cx);
@@ -1099,7 +1099,7 @@ fn a_failed_named_hole_rebuild_between_two_new_commands_does_not_disarm_discard(
     app.document_changed(&mut cx);
     let new = Command::Discard(Discard::New);
     assert!(!app.command(&mut cx, new));
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    let until = std::time::Instant::now() + crate::GATE_WAIT;
     while !app.s.failures.contains_key(&hole) {
         assert!(std::time::Instant::now() < until);
         app.take_built(&mut cx);
@@ -1122,7 +1122,7 @@ fn a_feature_reply_and_its_field_retry_preserve_a_newer_discard_request() {
     assert!(!app.command(&mut cx, close));
     // The already-rendered field is committed by the reply, which retries the original command.
     app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "48");
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    let until = std::time::Instant::now() + crate::GATE_WAIT;
     while app.s.selection == [plate] {
         assert!(std::time::Instant::now() < until);
         app.take_built(&mut cx);
@@ -1137,7 +1137,7 @@ fn drain_hole_worker(cx: &Cx, app: &App) -> usize {
     app.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
         done.send(hole_position::FACE_BUILDS.with(|n| n.get())).unwrap();
     });
-    ready.recv_timeout(std::time::Duration::from_secs(10)).unwrap()
+    ready.recv_timeout(crate::GATE_WAIT).unwrap()
 }
 
 #[test]
@@ -1249,7 +1249,7 @@ fn another_delivery_for_a_ready_hole_does_not_replace_an_offset_being_typed() {
     app.s.nested_worker.as_ref().unwrap().submit(Job {
         revision: app.s.nested_builds.revision, bodies: vec![(body, app.s.doc.tagged_solid_of(body).unwrap())],
     });
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    let until = std::time::Instant::now() + crate::GATE_WAIT;
     while Arc::ptr_eq(&app.s.hole_inputs[&body], &previous) {
         assert!(std::time::Instant::now() < until);
         app.take_built(&mut cx);
@@ -1521,7 +1521,7 @@ fn a_lost_edge_can_be_repaired_on_a_fillet_that_built_without_an_earlier_hole() 
     let c = app.s.doc.chamfer(f, 1., vec![[90., 10., 0.]]).unwrap();
     app.s.worker = Some(crate::display_worker());
     app.document_changed(&mut cx);
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
+    let deadline = std::time::Instant::now() + crate::GATE_WAIT;
     while !app.s.history.parts.contains_key(&c) {
         app.take_built(&mut cx);
         assert!(std::time::Instant::now() < deadline);
@@ -1840,7 +1840,7 @@ fn the_two_edge_hole_can_start_over_after_losing_its_worker() {
     let (send, fence) = std::sync::mpsc::channel::<()>();
     viewport.prepare_replacement(move || { let _ = send.send(()); });
     release.send(()).unwrap();
-    assert_eq!(fence.recv_timeout(std::time::Duration::from_secs(5)),
+    assert_eq!(fence.recv_timeout(crate::GATE_WAIT),
         Err(std::sync::mpsc::RecvTimeoutError::Disconnected));
     app.take_built(&mut cx);
     assert!(app.ui.label(&cx, ids!(status)).text().contains("worker stopped"));
@@ -1852,7 +1852,7 @@ fn the_two_edge_hole_can_start_over_after_losing_its_worker() {
     // A normal solver error also returns to the first pick.
     for (last, succeeds) in [(first, false), (second, true)] {
         app.pick_edge_hole(&mut cx, last);
-        let limit = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let limit = std::time::Instant::now() + crate::GATE_WAIT;
         while app.ui.label(&cx, ids!(status)).text() == "Checking the two hole edges" {
             assert!(std::time::Instant::now() < limit);
             app.take_built(&mut cx);

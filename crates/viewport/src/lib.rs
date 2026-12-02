@@ -21,3 +21,6 @@ use makepad_widgets::*;
 pub fn script_mod(vm: &mut ScriptVm) -> ScriptValue {
     view::script_mod(vm)
 }
+
+#[cfg(test)]
+const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));

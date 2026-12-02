@@ -1,5 +1,5 @@
 use crate::{tests::widget_tree_without_a_window, *};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 #[test]
 fn destination_reply_exports_the_bodies_present_after_the_picker_opened() {
@@ -16,7 +16,7 @@ fn destination_reply_exports_the_bodies_present_after_the_picker_opened() {
         };
         add(&mut app);
         app.ask_export(&mut cx, format);
-        let limit = Instant::now() + Duration::from_secs(20);
+        let limit = Instant::now() + crate::GATE_WAIT;
         while app.s.asked.is_none() {
             assert!(Instant::now() < limit);
             app.show_export_dialog_when_ready(&mut cx);
@@ -69,7 +69,7 @@ fn a_destination_chosen_for_a_rebuild_is_guarded_while_waiting_for_the_mesh() {
     let first = app.s.next_job().unwrap();
     app.s.accept_body(id, MeshEngine::new().build(&first.bodies[0].1));
     app.ask_export(&mut cx, export::Format::Stl);
-    let limit = Instant::now() + Duration::from_secs(20);
+    let limit = Instant::now() + crate::GATE_WAIT;
     while app.s.asked.is_none() {
         assert!(Instant::now() < limit);
         app.show_export_dialog_when_ready(&mut cx);
@@ -128,7 +128,7 @@ fn step_reply_commits_the_displayed_property_before_checking_the_revision() {
     let path = std::env::temp_dir().join(format!("solid-step-reply-field-{}.step", std::process::id()));
     app.command(&mut cx, Command::Add(ShapeKind::Box));
     app.ask_export(&mut cx, export::Format::Step);
-    let limit = Instant::now() + Duration::from_secs(20);
+    let limit = Instant::now() + crate::GATE_WAIT;
     while app.s.asked.is_none() {
         assert!(Instant::now() < limit);
         app.show_export_dialog_when_ready(&mut cx);
@@ -164,7 +164,7 @@ fn a_panicking_encoder_releases_each_export_format_and_reports_a_reason() {
             // An edit can supersede ordinary replies. A dead encoder still owes a reason.
             app.s.doc.set_position(stock, [2., 0., 0.]);
         }
-        let limit = Instant::now() + Duration::from_secs(10);
+        let limit = Instant::now() + crate::GATE_WAIT;
         while app.s.preparing_stl.is_some() {
             assert!(Instant::now() < limit);
             app.show_export_dialog_when_ready(&mut cx);

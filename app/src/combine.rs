@@ -1235,7 +1235,7 @@ fn combination_feedback_follows_the_built_result_after_a_tool_moves() {
         app.s.doc.set_position(b,[x,0.,0.]);
         app.status(&mut cx,"Changed position");
         app.document_changed(&mut cx);
-        let end = std::time::Instant::now()+std::time::Duration::from_secs(8);
+        let end = std::time::Instant::now()+crate::GATE_WAIT;
         loop {
             app.take_built(&mut cx);
             let panel = app.ui.label(&cx,ids!(selection_note)).text();
@@ -1308,7 +1308,7 @@ fn the_settled_history_reports_the_missing_hole_and_each_later_features_own_resu
     let chamfer = app.s.doc.chamfer(fillet, 1., vec![]).unwrap();
     app.s.worker = Some(display_worker());
     app.document_changed(&mut cx);
-    let end = std::time::Instant::now() + std::time::Duration::from_secs(8);
+    let end = std::time::Instant::now() + crate::GATE_WAIT;
     while !app.s.history.parts.contains_key(&chamfer) {
         app.take_built(&mut cx);
         assert!(std::time::Instant::now() < end, "{:?}", app.s.failures);

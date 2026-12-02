@@ -364,7 +364,7 @@ impl State {
     pub(super) fn build_extrusion_for_test(&mut self, feature: Feature) -> String {
         let status = self.make_feature(feature);
         if self.pending_extrusion.is_none() { return status; }
-        let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let until = std::time::Instant::now() + crate::GATE_WAIT;
         loop {
             if let Some(reply) = self.extrusion_worker.as_ref().unwrap().poll() { return self.finish_extrusion(reply).unwrap(); }
             assert!(std::time::Instant::now() < until);

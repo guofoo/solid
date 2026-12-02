@@ -38,7 +38,7 @@ fn start(root: &Path) -> (Cx, App) {
     (cx, app)
 }
 fn until(cx: &mut Cx, app: &mut App, done: impl Fn(&App) -> bool) {
-    let end = Instant::now() + Duration::from_secs(15);
+    let end = Instant::now() + crate::GATE_WAIT;
     while !done(app) {
         app.file_notifications(cx);
         assert!(

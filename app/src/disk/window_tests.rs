@@ -77,7 +77,7 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
         let gate = std::fs::File::create(std::env::temp_dir().join("solid-open-documents/gate")).unwrap();
         gate.lock().unwrap();
         Some(std::thread::spawn(move || {
-            let _ = wait.recv_timeout(std::time::Duration::from_secs(8));
+            let _ = wait.recv_timeout(crate::GATE_WAIT);
             drop(gate);
         }))
     } else { None };

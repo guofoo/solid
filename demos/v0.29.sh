@@ -3,6 +3,7 @@
 # The untitled Save reply runs in the window controller without an OS window.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/demos/lib/gate.sh"
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.29.XXXXXX")}
 mkdir -p "$out"
 cd "$root"
@@ -10,6 +11,8 @@ python3 -I - "$out" <<'PY'
 from contextlib import contextmanager
 import json, os, re, subprocess, sys, tempfile, time
 from pathlib import Path
+
+HANG_SECONDS = int(os.environ["SOLID_TEST_HANG_SECONDS"])
 
 out = Path(tempfile.mkdtemp(prefix='nothing-lost-', dir=Path(sys.argv[1]).resolve()))
 app = Path('target/release/solid').resolve()
@@ -19,7 +22,7 @@ part = out/'Yesterday.solid'
 other = out/'Today.solid'
 
 def wait(read, accepts, name):
-    limit = time.monotonic() + 40
+    limit = time.monotonic() + HANG_SECONDS
     while True:
         result = read()
         if accepts(result): return result
@@ -28,7 +31,7 @@ def wait(read, accepts, name):
 
 class Window:
     def rc(self, *args):
-        return subprocess.check_output([remote, str(self.process.pid), *args], text=True, timeout=12)
+        return subprocess.check_output([remote, str(self.process.pid), *args], text=True, timeout=HANG_SECONDS)
 
     def ui(self):
         return self.rc('ui')
@@ -59,7 +62,7 @@ class Window:
 
     def crash(self):
         self.rc('crash')
-        assert self.process.wait(timeout=12) == 0
+        assert self.process.wait(timeout=HANG_SECONDS) == 0
 
 @contextmanager
 def window(label, path=None, store=data):
@@ -72,13 +75,13 @@ def window(label, path=None, store=data):
         try:
             def ready():
                 assert w.process.poll() is None, label
-                return subprocess.run([remote,str(w.process.pid),'ui'],text=True,capture_output=True,timeout=12)
+                return subprocess.run([remote,str(w.process.pid),'ui'],text=True,capture_output=True,timeout=HANG_SECONDS)
             wait(ready,lambda r:r.returncode==0 and '3D view' in r.stdout,label)
             w.title(path.name if path else 'Untitled')
             yield w
         finally:
             if w.process.poll() is None: w.rc('quit')
-            assert w.process.wait(timeout=15) == 0, label
+            assert w.process.wait(timeout=HANG_SECONDS) == 0, label
 
 def copies():
     return list(data.glob('recovery/*/document.solid'))
@@ -136,7 +139,7 @@ with window('recover-untitled') as w:
     w.frame('recovered-untitled')
     # Remote close exercises the normal unsaved-close guard.
     w.rc('close'); w.expect('Close again to discard'); assert copies()
-    w.rc('close'); assert w.process.wait(timeout=15)==0
+    w.rc('close'); assert w.process.wait(timeout=HANG_SECONDS)==0
 no_copies()
 print('ok   two untitled documents, live owner excluded, two-press Discard and clean close', flush=True)
 

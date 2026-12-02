@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 
+HANG_SECONDS = int(os.environ["SOLID_TEST_HANG_SECONDS"])
 out = Path(sys.argv[1]).resolve()
 stock = Path("target/release/solid").resolve()
 remote = stock.with_name("solid-remote")
@@ -26,8 +27,8 @@ def stop_on_signal(number, _frame):
 signal.signal(signal.SIGTERM, stop_on_signal)
 
 
-def until(predicate, description, seconds=8):
-    deadline = time.monotonic() + seconds
+def until(predicate, description):
+    deadline = time.monotonic() + HANG_SECONDS
     while time.monotonic() < deadline:
         if predicate():
             return
@@ -42,7 +43,7 @@ class Window:
 
     def rc(self, *args, check=True):
         return subprocess.run([remote, str(self.process.pid), *args], capture_output=True,
-                              text=True, timeout=4, check=check).stdout
+                              text=True, timeout=HANG_SECONDS, check=check).stdout
 
     def trace_since(self, offset):
         with self.log.open("rb") as log:
@@ -86,7 +87,7 @@ class Window:
         pending = out / "control.tmp"
         pending.write_text(name)
         pending.rename(control)
-        until(lambda: not control.exists(), "AppKit driver did not take " + name, 2)
+        until(lambda: not control.exists(), "AppKit driver did not take " + name)
 
     def panel(self, button, answer, status):
         expected = {"Save": "NSSavePanel (Save the document)", "Save As": "NSSavePanel (Save the document)",
@@ -96,8 +97,8 @@ class Window:
         self.control(answer)
         self.press(button)
         # The driver cancels even unexpected panels. Cleanup quits the app on a timeout.
-        until(lambda: "check: panel " in self.trace_since(offset), button + " panel did not appear", 15)
-        until(lambda: "check: panel gone" in self.trace_since(offset), button + " panel still open", 3)
+        until(lambda: "check: panel " in self.trace_since(offset), button + " panel did not appear")
+        until(lambda: "check: panel gone" in self.trace_since(offset), button + " panel still open")
         trace = self.trace_since(offset)
         assert "check: panel " + expected[button] in trace, trace
         if answer != "cancel":
@@ -105,7 +106,7 @@ class Window:
         self.status(status)
 
     def exited(self):
-        assert self.process.wait(timeout=5) == 0, self.log.read_text()
+        assert self.process.wait(timeout=HANG_SECONDS) == 0, self.log.read_text()
 
 
 @contextlib.contextmanager
@@ -132,7 +133,7 @@ def app(file, executable=None):
                 window.rc("quit", check=False)
             return process.poll() is not None
 
-        until(stopped, f"PID {process.pid} did not exit", 10)
+        until(stopped, f"PID {process.pid} did not exit")
         window.exited()
 
 

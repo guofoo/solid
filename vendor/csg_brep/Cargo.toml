@@ -13,3 +13,6 @@ repository = "https://github.com/tangency-labs/solidcore"
 revision = "e83425f7942c10ca806242af220e5a2901a9db60"
 
 [dependencies]
+
+[dev-dependencies]
+makepad-hal = { path = "../../../mp/makepad/platform/hal" }

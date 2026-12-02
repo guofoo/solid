@@ -162,7 +162,7 @@ mod tests {
     use solid_model::ShapeKind;
     use std::{
         fs,
-        time::{Duration, Instant},
+        time::Instant,
     };
 
     #[test]
@@ -202,7 +202,7 @@ mod tests {
             if cancel {
                 app.s.doc.add(ShapeKind::Cylinder);
             }
-            let deadline = Instant::now() + Duration::from_secs(12);
+            let deadline = Instant::now() + crate::GATE_WAIT;
             while app.s.asked.is_none() {
                 assert!(Instant::now() < deadline);
                 app.show_export_dialog_when_ready(&mut cx);

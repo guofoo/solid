@@ -308,7 +308,7 @@ mod open_tests {
             .stdin(Stdio::piped()).spawn().unwrap();
         let start = Instant::now();
         while !other.exists() {
-            assert!(start.elapsed() < Duration::from_secs(10) && process.try_wait().unwrap().is_none());
+            assert!(start.elapsed() < crate::GATE_WAIT && process.try_wait().unwrap().is_none());
             std::thread::sleep(Duration::from_millis(10));
         }
         assert!(matches!(claim(&path, None, false).unwrap(), OpenClaim::Elsewhere));

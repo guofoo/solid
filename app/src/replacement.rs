@@ -291,7 +291,7 @@ mod tests {
             let mesh = build(200., owner);
             app.queue_replacement(&cx, id, mesh, true);
             let ready = app.replacements.as_ref().unwrap().ready
-                .recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+                .recv_timeout(crate::GATE_WAIT).unwrap();
             assert!(app.publish_replacement(&mut cx, ready, &mut notices));
             if owner == 1 {
                 assert!(notices.is_empty(), "{notices:?}");
@@ -323,7 +323,7 @@ mod tests {
         app.queue_replacement(&cx, id, exact.clone(), true);
         app.queue_replacement(&cx, id, exact.clone(), true);
         drop(release);
-        let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+        let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(crate::GATE_WAIT).unwrap();
         assert!(ready.final_answer, "an obsolete preview was prepared first");
         assert!(app.publish_replacement(&mut cx, ready, &mut Vec::new()));
         assert!(Arc::ptr_eq(&exact, &app.s.bodies[&id].mesh));
@@ -361,7 +361,7 @@ mod tests {
         app.toggle_section(&mut cx);
         app.queue_replacement(&cx, id, exact.clone(), true);
         let receive = |app: &App| app.replacements.as_ref().unwrap().ready
-            .recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+            .recv_timeout(crate::GATE_WAIT).unwrap();
         let original = receive(&app);
         let packed = original.body.mesh.clone();
         let point = preview.edge_info[0].middle;
@@ -392,7 +392,7 @@ fn an_already_validated_body_keeps_its_mesh_when_a_duplicate_preview_arrives() {
     let (send, preview) = mpsc::channel();
     app.s.worker = Some(DisplayWorker::new(move || { let _ = send.send(()); }));
     app.document_changed(&mut cx);
-    preview.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+    preview.recv_timeout(crate::GATE_WAIT).unwrap();
     app.take_built(&mut cx);
     assert!(Arc::ptr_eq(&validated, &app.s.bodies[&id].mesh), "identical recipe's preview replaced the validated body");
 }
@@ -437,10 +437,10 @@ fn losing_the_geometry_worker_reports_failure_in_the_window_and_releases_pending
     let (callback, called) = mpsc::channel::<()>();
     viewport.prepare_replacement(move || { let _ = callback.send(()); });
     drop(release);
-    assert_eq!(called.recv_timeout(std::time::Duration::from_secs(5)), Err(mpsc::RecvTimeoutError::Disconnected));
+    assert_eq!(called.recv_timeout(crate::GATE_WAIT), Err(mpsc::RecvTimeoutError::Disconnected));
     app.take_built(&mut cx);
     assert_eq!(app.ui.label(&cx, ids!(status)).text(), "The section and geometry worker panicked");
     let (callback, called) = mpsc::channel();
     viewport.prepare_replacement(move || { let _ = callback.send(42); });
-    assert_eq!(called.recv_timeout(std::time::Duration::from_secs(5)).unwrap(), 42);
+    assert_eq!(called.recv_timeout(crate::GATE_WAIT).unwrap(), 42);
 }
