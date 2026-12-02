@@ -848,3 +848,29 @@ fn both_evaluators_report_the_actual_drill_entries_and_directions_of_the_outer_r
 
 #[cfg(test)]
 const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
+
+/// F9 of the fourth by-hand session: a repeated hole cannot be picked again, so its failure
+/// says which copy misses the part and what can be done, in both engines.
+#[test]
+fn a_hole_copy_that_misses_the_part_says_so_and_never_asks_for_a_pick() {
+    let top = |x, y| FacePick { point: [x, y, 0.], normal: [0., 1., 0.] };
+    let recipe = |copy| Solid::Holes {
+        shape: Default::default(),
+        solid: Box::new(Solid::Box { size: [10.; 3] }),
+        seed: top(0., 5.),
+        picks: vec![top(0., 5.), copy],
+        diameter: 1.,
+        depth: None,
+    };
+    // Beside the part, below its face, and above it: the copy does not land.
+    for copy in [top(20., 5.), top(2., 2.), top(2., 8.)] {
+        for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
+            let message = engine.build(&recipe(copy)).unwrap_err().message;
+            assert!(message.starts_with("Hole copy 2 does not land on the part."), "{message}");
+            assert!(message.contains("Move the seed hole") && message.contains("delete the repeat"), "{message}");
+            assert!(!message.contains("Pick it again") && !message.contains("off the body"), "{message}");
+        }
+    }
+    // A copy that lands still builds.
+    assert!(MeshEngine::new().build(&recipe(top(2., 5.))).unwrap().exact);
+}

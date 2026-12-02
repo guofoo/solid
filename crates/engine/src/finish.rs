@@ -117,18 +117,26 @@ impl DrillLocations {
     }
 }
 
+fn copy_misses(index: usize) -> BuildError {
+    BuildError::new(format!(
+        "Hole copy {} does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.",
+        index + 1
+    ))
+}
+
 pub(super) fn drill_entry(surface_at: &mut impl FnMut(P3, P3) -> Result<FacePick, BuildError>, at: FacePick, shift: Option<f64>, index: usize, radius: f64) -> Result<(P3, P3, f64), BuildError> {
     let n = normal(at)?;
     let entry = std::array::from_fn(|i| at.point[i] + shift.unwrap_or(0.) * n[i]);
+    // A repeated hole cannot be picked again: say which copy misses and what can be done.
     let surface = surface_at(entry, n).map_err(|e| {
-        if shift.is_some() && !matches!(e.kind, crate::BuildErrorKind::Refused(_)) { BuildError::new(format!("Hole copy {}: {}", index + 1, e.message)) } else { e }
+        if shift.is_some() && matches!(e.kind, crate::BuildErrorKind::General) { copy_misses(index) } else { e }
     })?;
     let start = surface.point;
     if shift.is_some() {
         let gap = dot(sub(start, entry), n).abs();
         let magnitude = entry.iter().map(|v| v.abs()).fold(1., f64::max);
         if gap > 1e-8 + 32. * f64::EPSILON * magnitude {
-            return Err(BuildError::new(format!("Hole copy {}: its entry is off the body.", index + 1)));
+            return Err(copy_misses(index));
         }
     }
     // Across a radius, the uphill lip rises r*tan(inclination) along the bore axis.

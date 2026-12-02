@@ -51,6 +51,10 @@ One entry per version: what a user can now do, and what is known not to work yet
   part's name.
 - The offer to recover work gives its time as your clock shows it ("from less than a
   minute ago (14:22:39)"), not in UTC.
+- A mirrored or patterned hole whose copy no longer lands on the part says "Hole copy 2
+  does not land on the part. Move the seed hole, change the mirror plane or the pattern,
+  or delete the repeat." It used to ask you to "Pick it again", which nothing in the
+  window lets you do for a copy.
 
 **Known problems**
 
