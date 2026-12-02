@@ -1,0 +1,57 @@
+use super::*;
+use crate::tests;
+use crate::tests::widget_tree_without_a_window;
+
+#[test]
+fn returning_from_revolve_applies_the_angle_field_and_discards_stale_replies() {
+    use solid_engine::{Engine, Outline};
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let sketch = app.s.doc.add_sketch(Plane::Yz);
+    app.s.doc.sketch_add(sketch, Outline::Rect { center: [5., 6.], size: [2., 4.] }).unwrap();
+    app.pick(&mut cx, Some(sketch), false);
+    let job = app.s.revolve_job().unwrap();
+    let mesh = MeshEngine::new().build(&job.bodies[0].1);
+    app.s.doc.rename(sketch, "Ring profile");
+    assert!(app
+        .s
+        .finish_revolve(solid_engine::Built { bodies: vec![(sketch, mesh)], revision: job.revision })
+        .is_none());
+    app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while app.s.selection == [sketch] {
+        assert!(std::time::Instant::now() < deadline);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    let feature = app.s.selection[0];
+    assert_eq!(app.ui.label(&cx, ids!(param0_label)).text(), "Angle");
+    assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "360");
+    let bad = apply_field(&mut app.s.doc, feature, Field::Size(0), "361");
+    assert!(bad.contains("360"));
+    apply_field(&mut app.s.doc, feature, Field::Size(0), "90");
+    assert_eq!(app.s.doc.item(feature).unwrap().kind, solid_model::Kind::Revolve { sketch, angle: 90., axis: None });
+}
+
+#[cfg(test)]
+#[test]
+fn mirror_reply_preserves_the_source_name_being_typed() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let id = app.s.doc.add(ShapeKind::Box);
+    app.s.selection = vec![id];
+    app.document_changed(&mut cx);
+    let name = app.ui.text_input(&mut cx, ids!(name));
+    name.set_key_focus(&mut cx);
+    name.set_text(&mut cx, "Base plate");
+    app.command(&mut cx, Command::Pattern(patterns::PatternTool::Mirror));
+    app.mirror_chosen(&mut cx, Some(solid_model::Plane3::Yz));
+    assert!(app.s.props_item.is_none());
+    name.set_text(&mut cx, "Typed after Mirror");
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while app.s.pending_pattern.is_some() {
+        assert!(std::time::Instant::now() < deadline);
+        app.take_built(&mut cx);
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    assert_eq!(app.s.doc.item(id).unwrap().name, "Base plate");
+    assert_eq!(app.s.doc.parent_of(id), Some(app.s.selection[0]), "Mirror must still complete");
+}
