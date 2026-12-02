@@ -138,7 +138,12 @@ Each is resumed from inside a worktree made for it.
   clicked through (approved, N-047; blocked on the permissions).
 - The STEP files in `target/for-solidworks/` to be opened in SolidWorks.
 - A few STEP files exported from SolidWorks, to test import against.
-- The metric screw-size table of v0.26 to be checked against the standards.
+- The metric screw-size table of v0.26: its countersinks were checked by the architect at
+  about 15:10 against ISO 15065:2005, Table 1, read from the standard's public sample
+  (standards.iteh.ai), and five of nine were wrong (M4 was 8.3 for 9.4); the repair is in
+  work (`trueups`). Its clearance holes agree with ISO 273 as that table quotes it. Its
+  counterbores (DIN 974-1) and tap drills are still unchecked: those standards are not
+  public, so they stay with the owner.
 
 ## What is in this folder
 
