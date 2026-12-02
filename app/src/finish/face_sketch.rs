@@ -69,6 +69,7 @@ impl State {
         if let Some(projected) = at.projected {
             self.part_sketches.insert(id, projected);
         }
+        if self.rollback.is_some() { self.rollback_sketches.push(id); }
         self.selection = vec![id];
         self.picks.clear();
         let message = self.enter_editor(id, SketchTool::Line, at.corners);

@@ -177,41 +177,75 @@ impl HolePlacement {
 impl HolePlacement {
     /// Give up two edge distances at the resolved centre, or at the last valid
     /// centre projected onto this face when one of the two edges has disappeared.
-    pub fn without_edge_distances(&self, picks: &[Option<PickName>], last: FacePick)
-        -> Result<(FacePick, Vec<Option<PickName>>), BuildError> {
+    pub fn without_edge_distances(
+        &self,
+        picks: &[Option<PickName>],
+        last: FacePick,
+    ) -> Result<(FacePick, Vec<Option<PickName>>), BuildError> {
         let values = picks.get(1..3).and_then(|p| {
-            Some([p[0].as_ref()?.edge_distance()?.abs(), p[1].as_ref()?.edge_distance()?.abs()])
+            Some([
+                p[0].as_ref()?.edge_distance()?.abs(),
+                p[1].as_ref()?.edge_distance()?.abs(),
+            ])
         });
-        if let Some((at, mut names)) = values.and_then(|v| self.at_edge_distances(picks,v).ok()) {
+        if let Some((at, mut names)) = values.and_then(|v| self.at_edge_distances(picks, v).ok()) {
             names.truncate(1);
-            return Ok((at,names));
+            return Ok((at, names));
         }
-        let d = sub(last.point,self.centre);
-        let (at, name) = self.at_offset([dot(d,self.u), dot(d,self.v)])?;
-        Ok((at,vec![name]))
+        let d = sub(last.point, self.centre);
+        let (at, name) = self.at_offset([dot(d, self.u), dot(d, self.v)])?;
+        Ok((at, vec![name]))
     }
 
     pub fn edge_at(&self, index: usize, point: P3) -> Option<PickName> {
         self.mesh.hole_edge_at(self.face, index, point)
     }
 
-    pub fn from_edges(&self,edges:&[PickName;2])->Result<(FacePick, Vec<Option<PickName>>),BuildError>{
-        let names=self.mesh.distances_to_edges(self.face as usize,edges,local(self.matrix,self.entry.point))?;
+    pub fn from_edges(&self, edges: &[PickName; 2]) -> Result<(FacePick, Vec<Option<PickName>>), BuildError> {
+        let names =
+            self.mesh
+                .distances_to_edges(self.face as usize, edges, local(self.matrix, self.entry.point))?;
         self.edge_placement(names)
     }
-    pub fn at_edge_distances(&self,picks:&[Option<PickName>],values:P2)->Result<(FacePick,Vec<Option<PickName>>),BuildError>{
-        let [_,Some(a),Some(b)]=picks else{return Err(BuildError::new("Pick two edges of the hole face."))};
-        let mut names=[a.clone(),b.clone()];
-        for (n,val) in names.iter_mut().zip(values){
-            if !val.is_finite()||val<0.{return Err(BuildError::new("An edge distance must be zero or greater."))}
-            n.set_edge_distance(val.copysign(n.edge_distance().ok_or_else(||BuildError::new("Pick both edges again."))?));
+    pub fn at_edge_distances(
+        &self,
+        picks: &[Option<PickName>],
+        values: P2,
+    ) -> Result<(FacePick, Vec<Option<PickName>>), BuildError> {
+        let [_, Some(a), Some(b)] = picks else {
+            return Err(BuildError::new("Pick two edges of the hole face."));
+        };
+        let mut names = [a.clone(), b.clone()];
+        for (n, val) in names.iter_mut().zip(values) {
+            if !val.is_finite() || val < 0. {
+                return Err(BuildError::new("An edge distance must be zero or greater."));
+            }
+            n.set_edge_distance(
+                val.copysign(
+                    n.edge_distance()
+                        .ok_or_else(|| BuildError::new("Pick both edges again."))?,
+                ),
+            );
         }
         self.edge_placement(names)
     }
-    fn edge_placement(&self,names:[PickName;2])->Result<(FacePick,Vec<Option<PickName>>),BuildError>{
-        let at=self.mesh.hole_between_edges(self.face as usize,[&names[0],&names[1]])?;
-        let face=self.name.as_ref().or_else(||self.mesh.face_name(self.face as usize)).and_then(|n|self.mesh.name_at_entry(self.face as usize,n,at.point)).ok_or_else(||BuildError::new("Pick a named face of an exact body."))?;
-        let [a,b]=names;
-        Ok((FacePick{point:apply(self.matrix,at.point),normal:turn(self.matrix,at.normal)},vec![Some(face),Some(a),Some(b)]))
+    fn edge_placement(&self, names: [PickName; 2]) -> Result<(FacePick, Vec<Option<PickName>>), BuildError> {
+        let at = self
+            .mesh
+            .hole_between_edges(self.face as usize, [&names[0], &names[1]])?;
+        let face = self
+            .name
+            .as_ref()
+            .or_else(|| self.mesh.face_name(self.face as usize))
+            .and_then(|n| self.mesh.name_at_entry(self.face as usize, n, at.point))
+            .ok_or_else(|| BuildError::new("Pick a named face of an exact body."))?;
+        let [a, b] = names;
+        Ok((
+            FacePick {
+                point: apply(self.matrix, at.point),
+                normal: turn(self.matrix, at.normal),
+            },
+            vec![Some(face), Some(a), Some(b)],
+        ))
     }
 }

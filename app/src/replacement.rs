@@ -90,7 +90,7 @@ impl State {
         };
         self.remember_hole_entries(&mesh);
         self.bodies.insert(id, BuiltBody { current: true, mesh, view });
-        self.failures.remove(&id);
+        self.record_body_status(id);
         match (picks, measure.and_then(|m| m.apply(self, id))) {
             (Some(a), Some(b)) => Some(format!("{a}. {b}")),
             (a, b) => a.or(b),

@@ -294,25 +294,26 @@ impl Document {
     }
 
     pub fn mirror_plane_candidate(&self, body: ItemId, plane: ItemId) -> Option<Solid> {
-        let input = self.item(body)?;
-        self.on_reference_plane(
-            plane,
-            IDENTITY,
-            Self::mirror_plane_use(
-                input,
-                input.kind.default_whole_pattern(),
-                self.tagged_solid_of(body)?,
-                0.,
-                true,
-            ),
-            &mut Sources::default(),
-        )
+        self.mirror_plane_in_history(body, plane, &HashSet::new())
+    }
+
+    pub fn mirror_plane_in_history(&self, body: ItemId, plane: ItemId, omitted: &HashSet<ItemId>) -> Option<Solid> {
+        let mut sources = Sources::with_omissions(omitted);
+        let mut input = self.item(body)?.clone();
+        (input.position, input.rotation) = self.world_pose(body);
+        let solid = self.recipe_using(body, true, &mut sources)?;
+        let usage = Self::mirror_plane_use(&input, input.kind.default_whole_pattern(), solid, 0., true);
+        self.on_reference_plane(plane, IDENTITY, usage, &mut sources)
+    }
+
+    pub fn check_mirror_plane(&self, body: ItemId, plane: ItemId) -> Result<(), String> {
+        let reason = "That plane depends on this mirror. Select a plane defined below the insertion point.";
+        self.check_reference(self.parent_of(body).unwrap_or(self.next_id), plane, reason)
     }
 
     pub fn mirror_on_plane(&mut self, body: ItemId, plane: ItemId) -> Option<ItemId> {
         self.item(plane)?.reference_plane()?;
-        self.check_reference(self.next_id, plane, "That plane depends on this mirror.")
-            .ok()?;
+        self.check_mirror_plane(body, plane).ok()?;
         let whole = self.item(body)?.kind.default_whole_pattern();
         self.begin_group();
         let id = self.mirror_with_mode(body, Plane3::Yz, 0., true, whole);

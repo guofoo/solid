@@ -171,7 +171,6 @@ impl App {
             }
         };
         self.status(cx, &msg);
-        self.command_notice = Some((self.s.doc.revision(), msg));
         self.document_changed(cx);
     }
 }

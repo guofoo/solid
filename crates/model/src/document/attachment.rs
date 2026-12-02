@@ -11,9 +11,20 @@ pub struct SketchAttachment {
 }
 
 #[derive(Default)]
-pub(super) struct Sources {
+pub(super) struct Sources<'a> {
+    pub(super) omitted: Option<&'a HashSet<ItemId>>,
+    omitted_key: Option<Arc<[ItemId]>>,
     recipes: HashMap<ItemId, Arc<Solid>>,
     active: HashSet<ItemId>,
+}
+
+impl<'a> Sources<'a> {
+    pub(super) fn with_omissions(omitted: &'a HashSet<ItemId>) -> Self {
+        if omitted.is_empty() { return Self::default(); }
+        let mut ids: Vec<_> = omitted.iter().copied().collect();
+        ids.sort_unstable();
+        Self { omitted: Some(omitted), omitted_key: Some(ids.into()), ..Self::default() }
+    }
 }
 
 pub(super) type Pose = ([f64; 3], [f64; 3]);
@@ -148,7 +159,20 @@ impl Document {
             sources.recipes.insert(id, recipe.clone());
             recipe
         };
-        Some(solid_engine::SketchSource::new(self.revision(), id, recipe))
+        let source = solid_engine::SketchSource::new(self.revision(), id, recipe);
+        Some(match &sources.omitted_key {
+            Some(ids) => source.omitting(ids.clone()),
+            None => source,
+        })
+    }
+
+    pub fn drawing_plane_in_history(&self, id: ItemId, omitted: &HashSet<ItemId>) -> Option<Solid> {
+        let mut sources = Sources::with_omissions(omitted);
+        if self.item(id)?.reference_plane().is_some() {
+            self.on_reference_plane(id, IDENTITY, SketchPlaneUse::Draw, &mut sources)
+        } else {
+            self.on_sketch_support(id, SketchPlaneUse::Draw, &mut sources)
+        }
     }
 
     pub(super) fn on_attached_face(&self, id: ItemId, usage: SketchPlaneUse, sources: &mut Sources) -> Option<Solid> {
@@ -211,7 +235,7 @@ impl Document {
         feature
     }
 
-    fn sketches_on_stock_slot(&self, stock: ItemId) -> Vec<ItemId> {
+    pub(super) fn sketches_on_stock_slot(&self, stock: ItemId) -> Vec<ItemId> {
         let Some(Kind::Combine { inputs, .. }) = self.parent_of(stock).and_then(|id| self.item(id)).map(|i| &i.kind)
         else {
             return vec![];
@@ -265,46 +289,23 @@ impl Document {
         height: f64,
     ) -> Result<(ItemId, ItemId), String> {
         self.check_wrap(stock, sketch, true)?;
-        self.begin_group();
-        let result = self
-            .extrude(sketch, height)
-            .map(|tool| (self.wrap_body(mode, stock, tool), tool))
-            .ok_or_else(|| "Select an unused sketch with a closed outline".into());
-        self.end_group();
-        result
+        if let Some(reason) = self.seed_insertion_refusal(stock) { return Err(reason); }
+        let parent = self.parent_of(stock).map(|id| inverse(self.world_pose(id)));
+        let id = self.wrap_body(stock, |doc| {
+            let tool = doc.extrude(sketch, height)?;
+            if let Some((pos, rot)) = parent {
+                doc.set_position(tool, pos);
+                doc.set_rotation(tool, rot);
+            }
+            doc.combine(mode, &[stock, tool])
+        }).ok_or("Select an unused sketch with a closed outline")?;
+        Ok((id, self.inputs_of(id)[1].id))
     }
 
     /// Insert a combination around the displayed stock, retaining its place in the tree.
     pub fn combine_on_face(&mut self, mode: CombineMode, stock: ItemId, tool: ItemId) -> Option<ItemId> {
-        if !self.item(tool)?.is_body() {
-            return None;
-        }
+        if !self.item(tool)?.is_body() { return None; }
         self.check_wrap(stock, tool, false).ok()?;
-        self.begin_group();
-        let result = self.wrap_body(mode, stock, tool);
-        self.end_group();
-        Some(result)
-    }
-
-    fn wrap_body(&mut self, mode: CombineMode, stock: ItemId, tool: ItemId) -> ItemId {
-        let parent = self.parent_of(stock);
-        let followers = self.sketches_on_stock_slot(stock);
-        let id = self.insert_combination(mode, &[stock, tool]).expect("validated stock");
-        if let Some(parent) = parent {
-            self.change(parent, |item| {
-                *item
-                    .input_ids_mut()
-                    .find(|id| **id == stock)
-                    .expect("stock in its parent") = id;
-            });
-        }
-        for follower in followers {
-            self.change(follower, |i| {
-                if let Kind::Sketch(sk) = &mut i.kind {
-                    sk.attachment.as_mut().expect("sketch on the old stock slot").target = id;
-                }
-            });
-        }
-        id
+        self.wrap_body(stock, |doc| doc.combine(mode, &[stock, tool]))
     }
 }

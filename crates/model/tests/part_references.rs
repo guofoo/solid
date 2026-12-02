@@ -223,6 +223,37 @@ fn a_shortened_plate_rejects_a_conflicting_dimension_and_keeps_the_authored_sket
     let q = eng.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
     assert!(q.sketch_error.is_some() && !q.sketch_edges.is_empty() && q.sketch_geometry.is_none());
     assert_eq!(before, doc.to_json());
+    let history = doc.build_history(cut, &mut eng, &|| false).unwrap();
+    let extrude = doc.inputs_of(cut)[1].id;
+    assert!(
+        history
+            .rows
+            .get(&sk)
+            .and_then(|r| r.reason.as_ref())
+            .is_some_and(|r| r.contains(&label)),
+        "the failing sketch must own the history diagnostic"
+    );
+    assert_eq!(history.rows[&extrude].waiting_for, Some(sk));
+    assert_eq!(history.rows[&cut].waiting_for, Some(sk));
+    assert_eq!(history.rows[&cut].mesh.as_ref().unwrap().volume, 60. * 10. * 60.);
+    let mut with_later_hole = Document::from_json(&doc.to_json()).unwrap();
+    let hole = with_later_hole
+        .hole(
+            cut,
+            2.,
+            None,
+            solid_engine::FacePick {
+                point: [-10., 5., 0.],
+                normal: [0., 1., 0.],
+            },
+        )
+        .unwrap();
+    let later = with_later_hole.build_history(hole, &mut eng, &|| false).unwrap();
+    assert!(later.rows[&hole].reason.is_none());
+    assert!(
+        (later.rows[&hole].mesh.as_ref().unwrap().volume - (36000. - 10. * std::f64::consts::PI)).abs()
+            < 1e-6
+    );
     assert!(doc.undo());
     assert_eq!(
         good.volume,

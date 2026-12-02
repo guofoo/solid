@@ -169,17 +169,19 @@ impl Exact {
         let ends=names::EndFaces::new(&properties.edges,&named_faces);
         let mut named_members = HashMap::new();
         if !named_faces.is_empty() {
-            for (member,edge) in properties.edges.iter().enumerate() {
-                if edge.smooth || edge.faces.len() != 2 || edge.points.len() < 2 { continue; }
-                let pair = [[edge.faces[0],edge.faces[1]]];
+            for (member, edge) in properties.edges.iter().enumerate() {
+                if edge.smooth || edge.faces.len() != 2 || edge.points.len() < 2 {
+                    continue;
+                }
+                let pair = [[edge.faces[0], edge.faces[1]]];
                 let closed = edge.points.first() == edge.points.last() || {
-                    let d = crate::display::sub(edge.points[0],edge.points[edge.points.len()-1]);
-                    crate::display::dot(d,d) < 1e-18
+                    let d = crate::display::sub(edge.points[0], edge.points[edge.points.len() - 1]);
+                    crate::display::dot(d, d) < 1e-18
                 };
                 let sides = pair[0].map(|id| ids[&id]);
-                let name = ends.name(&pair, &edge.points, closed, &named_faces)
-                    .or_else(|| names::Origins::adjacent_origins(pair[0], &face_origins)
-                        .map(names::Origins::edge_between));
+                let name = ends.name(&pair, &edge.points, closed, &named_faces).or_else(|| {
+                    names::Origins::adjacent_origins(pair[0], &face_origins).map(names::Origins::edge_between)
+                });
                 if let Some(name) = name {
                     // The intersection of two planes has a direction fixed by the two
                     // outward normals. Trimming, growth and a rotated placement preserve it.
@@ -187,18 +189,28 @@ impl Exact {
                     let reverse = if let ("line", [Some(a), Some(b)]) = (edge.kind.as_ref(), direction) {
                         let tangent = crate::display::cross(a, b);
                         let d = crate::display::sub(*edge.points.last().unwrap(), edge.points[0]);
-                        let first = named_faces.get(&pair[0][0]).map(|n| &n.faces[0])
-                            .or_else(||names::Origins::adjacent_origins(pair[0], &face_origins).map(|p|&p[0].faces[0]));
+                        let first = named_faces.get(&pair[0][0]).map(|n| &n.faces[0]).or_else(|| {
+                            names::Origins::adjacent_origins(pair[0], &face_origins).map(|p| &p[0].faces[0])
+                        });
                         (crate::display::dot(tangent, d) < 0.) == (first == name.faces.first())
-                    } else { ends.reverse_endpoints(&edge.points) };
+                    } else {
+                        ends.reverse_endpoints(&edge.points)
+                    };
                     let curve = crate::part_reference::SpatialCurve::from_entity(edge, reverse);
-                    let mut corners = [edge.points[0], *edge.points.last().unwrap()]
-                        .map(|p| ends.other_surfaces(p, &name));
-                    if reverse { corners.swap(0, 1); }
+                    let mut corners =
+                        [edge.points[0], *edge.points.last().unwrap()].map(|p| ends.other_surfaces(p, &name));
+                    if reverse {
+                        corners.swap(0, 1);
+                    }
                     named_members.insert(member, mesh.part_edges.len());
                     mesh.part_edges.push(crate::part_reference::PartEdge {
-                        display_edge: None, unique:true,
-                        name, shape: curve, points: edge.points.clone().into(), faces: sides, corner_faces: Arc::new(corners),
+                        display_edge: None,
+                        unique: true,
+                        name,
+                        shape: curve,
+                        points: edge.points.clone().into(),
+                        faces: sides,
+                        corner_faces: Arc::new(corners),
                     });
                 } else {
                     mesh.incomplete_reference_faces.extend(sides);
@@ -217,20 +229,30 @@ impl Exact {
         let ambiguous = {
             let mut names = HashMap::new();
             let mut duplicates = Vec::new();
-            for (i,edge) in mesh.part_edges.iter().enumerate().filter(|(_,e)| multiplicity[&e.name.faces] > 1) {
-                if let Some(first) = names.insert((&edge.name.faces,&edge.name.ends),i) {
-                    duplicates.extend([first,i]);
+            for (i, edge) in mesh
+                .part_edges
+                .iter()
+                .enumerate()
+                .filter(|(_, e)| multiplicity[&e.name.faces] > 1)
+            {
+                if let Some(first) = names.insert((&edge.name.faces, &edge.name.ends), i) {
+                    duplicates.extend([first, i]);
                 }
             }
             duplicates
         };
         for i in ambiguous {
-            mesh.part_edges[i].unique=false;
+            mesh.part_edges[i].unique = false;
             mesh.incomplete_reference_faces.extend(mesh.part_edges[i].faces);
         }
         for edge in &mut mesh.part_edges {
-            if multiplicity[&edge.name.faces] == 1 && matches!(edge.shape, crate::part_reference::SpatialCurve::Line(..))
-                && edge.faces.iter().all(|&i| mesh.face_info[i as usize].normal.is_some()) {
+            if multiplicity[&edge.name.faces] == 1
+                && matches!(edge.shape, crate::part_reference::SpatialCurve::Line(..))
+                && edge
+                    .faces
+                    .iter()
+                    .all(|&i| mesh.face_info[i as usize].normal.is_some())
+            {
                 edge.name.ends.clear();
             }
         }
