@@ -46,12 +46,7 @@ impl HolePlacement {
             let i = mesh.named_face_index(name).ok()?;
             (i as u32, mesh.project_named_entry(i, name, pick)?)
         } else {
-            let hit = mesh.hole_entry(pick)?;
-            let displacement = sub(hit.1.point, pick.point);
-            if dot(displacement, displacement) > crate::finish::DRILL_AXIAL_TOLERANCE.powi(2) {
-                return None;
-            }
-            hit
+            mesh.hole_entry(pick)?
         };
         let normal = turn(matrix, mesh.face_info[face as usize].normal?);
         let entry = FacePick {

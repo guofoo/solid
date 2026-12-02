@@ -359,7 +359,7 @@ fn lower(
                 };
                 if let Some((source, pick)) = face {
                     let input = engine.build_preview(source,stop)?;
-                    if input.face_at(tag.hit_point(pick.point),pick.normal).is_none() {
+                    if input.flat_face_at(tag.hit_point(pick.point),pick.normal).is_none() {
                         return Err(BuildError::new("The face is no longer at the stored point. Pick it again."));
                     }
                 }

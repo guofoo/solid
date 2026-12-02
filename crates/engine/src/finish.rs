@@ -11,7 +11,10 @@ use std::sync::Arc;
 
 // Older point-only holes followed a small change in stock thickness along their drill axis.
 // The historical 8-to-12 mm symmetric plate edit moves either surface by two millimetres.
-pub(crate) const DRILL_AXIAL_TOLERANCE: f64 = 2.0;
+const DRILL_AXIAL_TOLERANCE: f64 = 2.0;
+// A legacy blind bore can start inside thickened stock. Its former floor must be
+// in the same continuous material up to the new entry, at most 10 mm away.
+const DRILL_INSIDE_TOLERANCE: f64 = 10.0;
 
 pub(super) fn normal(pick: FacePick) -> Result<P3, BuildError> {
     if !pick.point.iter().all(|x| x.is_finite()) {
@@ -24,11 +27,16 @@ pub(super) fn normal(pick: FacePick) -> Result<P3, BuildError> {
 
 // The nearest outward-facing hit along the drill axis. A zero-area facet has zero denominator.
 fn entry_on_faces<I: Copy>(faces: impl Iterator<Item = (I, [P3; 3])>, p: P3, n: P3) -> Option<(I, FacePick)> {
+    entry_in(faces,p,n,f64::NEG_INFINITY..=f64::INFINITY)
+}
+
+fn entry_in<I:Copy>(faces:impl Iterator<Item=(I,[P3;3])>,p:P3,n:P3,interval:std::ops::RangeInclusive<f64>) -> Option<(I,FacePick)> {
     faces.filter_map(|(id, [a, b, c])| {
         let face = cross(sub(b, a), sub(c, a));
         let denom = dot(face, n);
         if denom <= 0. { return None; }
         let t = dot(face, sub(a, p)) / denom;
+        if !interval.contains(&t) { return None; }
         let hit = std::array::from_fn(|i| p[i] + t * n[i]);
         [(a, b), (b, c), (c, a)].iter().all(|&(x, y)| {
             dot(cross(sub(y, x), sub(hit, x)), face) >= -1e-12 * dot(face, face)
@@ -37,24 +45,30 @@ fn entry_on_faces<I: Copy>(faces: impl Iterator<Item = (I, [P3; 3])>, p: P3, n: 
         .and_then(|(_, id, point, face)| Some((id, FacePick { point, normal: unit(face)? })))
 }
 
+fn remembered_entry<I: Copy, T: Iterator<Item=(I,[P3;3])>>(faces:impl Fn()->T,p:P3,n:P3) -> Result<(I,FacePick),BuildError> {
+    let hit = entry_on_faces(faces(),p,n)
+        .ok_or_else(||BuildError::new("The hole axis no longer meets the body."))?;
+    let gap = dot(sub(hit.1.point,p),n);
+    if gap.abs() <= DRILL_AXIAL_TOLERANCE || (gap > 0. && gap <= DRILL_INSIDE_TOLERANCE
+        && entry_in(faces(),p,n.map(|v|-v),-gap..=0.).is_none()) {
+        return Ok(hit);
+    }
+    Err(BuildError::new("The face is no longer at the stored point. Pick it again."))
+}
+
 impl crate::Mesh {
     /// The connected face and surface entry reached by this remembered drill axis.
     pub fn hole_entry(&self, at: FacePick) -> Option<(u32, FacePick)> {
-        entry_on_faces(self.face_triangles(), at.point, normal(at).ok()?)
+        remembered_entry(||self.face_triangles(), at.point, normal(at).ok()?).ok()
     }
 }
 
 fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, BuildError> {
-    let faces = mesh.triangles.iter().map(|tri| ((), tri.map(|i| {
+    let faces = || mesh.triangles.iter().map(|tri| ((), tri.map(|i| {
         let v = mesh.vertices[i as usize];
         [v.x, v.y, v.z]
     })));
-    let (_, hit) = entry_on_faces(faces, p, n)
-        .ok_or_else(|| BuildError::new("The hole axis no longer meets the body."))?;
-    if dot(sub(hit.point,p),n).abs() > DRILL_AXIAL_TOLERANCE {
-        return Err(BuildError::new("The face is no longer at the stored point. Pick it again."));
-    }
-    Ok(hit)
+    remembered_entry(faces,p,n).map(|(_,hit)|hit)
 }
 
 pub(super) fn root_clearance(mesh: &TriMesh, point: P3, outward: P3, size: f64) -> Result<(), BuildError> {

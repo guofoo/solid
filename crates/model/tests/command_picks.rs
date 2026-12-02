@@ -121,7 +121,14 @@ fn reopening_a_point_only_hole_does_not_drill_a_distant_parallel_face() {
 #[test]
 fn a_point_only_hole_and_pattern_seed_share_the_same_axial_limit() {
     use solid_engine::FacePick;
-    for gap in [2., 2.0001] {
+    for (gap, allowed) in [
+        (-2., true),
+        (-2.0001, false),
+        (2., true),
+        (2.0001, true),
+        (10., true),
+        (10.0001, false),
+    ] {
         let at = FacePick {
             point: [0., 10. - gap, 0.],
             normal: [0., 1., 0.],
@@ -145,10 +152,37 @@ fn a_point_only_hole_and_pattern_seed_share_the_same_axial_limit() {
             for mut engine in [MeshEngine::new(), MeshEngine::mesh_only()] {
                 assert_eq!(
                     engine.build(&solid).is_ok(),
-                    gap == 2.,
+                    allowed,
                     "entry displacement {gap}"
                 );
             }
         }
+    }
+}
+
+#[test]
+fn a_fresh_face_command_requires_the_picked_orientation_on_both_engines() {
+    use solid_engine::{FacePick, NodeTag};
+    let mut tag = NodeTag::new(6, "Hole");
+    tag.capture = true;
+    let h = Solid::Hole {
+        solid: Solid::Box {
+            size: [20., 2., 20.],
+        }
+        .into(),
+        at: FacePick {
+            point: [0., -1., 0.],
+            normal: [0., 1., 0.],
+        },
+        diameter: 1.,
+        depth: Some(0.5),
+    }
+    .tagged(tag);
+    for mut engine in [MeshEngine::mesh_only(), MeshEngine::for_command()] {
+        let err = engine
+            .build(&h)
+            .err()
+            .expect("the visible face points in the opposite direction");
+        assert!(err.message.contains("Pick it again"));
     }
 }

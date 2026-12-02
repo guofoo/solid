@@ -52,6 +52,12 @@ impl Mesh {
         (*position == [0.; 3] && *rotation == [0.; 3] && input().as_ref() == Some(solid.as_ref())).then_some(mesh)
     }
 
+    pub(crate) fn flat_face_at(&self, point: crate::P3, normal: crate::P3) -> Option<u32> {
+        self.face_at(point, normal).filter(|&i| {
+            self.face_info[i as usize].normal.is_some_and(|n| dot(n, normal) > 0.99999)
+        })
+    }
+
     /// A fresh click can bind only an unambiguous origin. The full candidate
     /// tables also retain duplicates so a previously saved name reports a split.
     pub fn face_name(&self, face: usize) -> Option<&PickName> {
@@ -333,13 +339,8 @@ impl Bindings {
                     let hit = if edge {
                         mesh.edge_at(click.point)
                     } else {
-                        mesh.face_at(tag.hit_point(click.point), click.normal)
+                        mesh.flat_face_at(tag.hit_point(click.point), click.normal)
                     };
-                    let hit = hit.filter(|&id| {
-                        edge || mesh.face_info[id as usize]
-                            .normal
-                            .is_some_and(|n| dot(n, click.normal) > 0.99999)
-                    });
                     if saved.is_none() && hit.is_none() {
                         let part = if edge { "edge" } else { "face" };
                         return Err(BuildError::new(format!("The {part} is no longer at the stored point. Pick it again.")));
