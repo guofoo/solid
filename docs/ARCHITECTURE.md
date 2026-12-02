@@ -155,6 +155,16 @@ or a picked circular axis. Plane definitions and links require version 19.
   lines takes 46 to 480 ms a solve and stalls the window (measured by the audit of
   2026-12-02): a known problem.
 
+Dimension uses projected picks as a modal sketch tool and hands the Value field focus
+after its first draw. The origin and axes are virtual picks. A successful relation
+allocates ordinary fixed points or construction curves and their stable IDs in one model
+transaction. The solver sees its usual fixed geometry, and the outlines exclude the axes.
+File version 26 records the datum IDs when a document actually uses them.
+
+Repeating an attached extrusion maps its Extrude row or its exact named face to the
+stock operation. The document wraps that operation in its existing history slot, and the
+engine repeats its tool geometry over one stock body.
+
 An attached sketch can carry named support edges alongside its face name. On the worker,
 the accepted exact support projects its analytic edges into the sketch frame. The ordinary
 sketch solver holds the projected curves fixed and solves the remaining geometry. Drawing
