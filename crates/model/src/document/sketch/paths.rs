@@ -60,6 +60,26 @@ impl Sketch {
         }
         (paths, branched)
     }
+    /// The pre-Outlines Line and Path tools shared successive endpoints. The Centreline
+    /// tool made an isolated line (snapping it added a relation). Recover identifiable
+    /// open rails without introducing a cycle or a junction in a stored profile.
+    pub(crate) fn recover_legacy_paths(&mut self, explicit_construction: &BTreeSet<CurveId>) {
+        let paths = self.chains_where(|id| self.is_construction(id) && !explicit_construction.contains(&id)).0;
+        let profile_vertices: BTreeSet<_> = self.curves.iter().filter(|(id, _)| !self.is_construction(*id))
+            .filter_map(|(_, curve)| curve.ends()).flat_map(|(a, b)| [a, b]).collect();
+        for path in paths {
+            if path.closed { continue; }
+            if let [(id, _)] = path.edges.as_slice() {
+                if matches!(self.curve(*id), Some(Curve::Line { .. })) { continue; }
+            }
+            if path.edges.iter().any(|(id, _)| self.curve(*id).and_then(|c| c.ends())
+                .is_some_and(|(a, b)| profile_vertices.contains(&a) || profile_vertices.contains(&b))) {
+                continue;
+            }
+            for (id, _) in path.edges { self.construction.remove(&id); }
+        }
+    }
+
     fn loose_chains(&self) -> (Vec<Chain>, bool) {
         let owned: BTreeSet<_> = self.outlines.iter().flat_map(|(_, edges)| edges).copied().collect();
         let (mut paths, mut branched) = self.chains_where(|id| !owned.contains(&id));

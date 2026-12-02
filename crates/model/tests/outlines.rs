@@ -237,3 +237,140 @@ fn a_v10_closed_rail_stays_a_rail_and_a_loose_circle_stays_construction() {
     assert_eq!(sketch(&opened, s).outlines.len(), 2);
     assert!((opened.volume_of(body).unwrap() - (24000. - 40. * std::f64::consts::PI)).abs() < 1e-5);
 }
+
+#[test]
+fn explicit_legacy_loops_with_a_shared_side_survive_other_edits_and_a_modern_roundtrip() {
+    // Both triangles used the same directed base. There are three routes between its ends.
+    let text = r#"{"format":"solid-document","version":10,"items":[
+        {"id":1,"name":"Triangles","position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true,
+         "sketch":{"plane":"xy","constraints":[],"points":[{"id":1,"at":[0,0]},{"id":2,"at":[8,0]},
+             {"id":3,"at":[0,8]},{"id":4,"at":[8,-8]}],
+             "curves":[{"id":1,"type":"line","a":1,"b":2},{"id":2,"type":"line","a":2,"b":3},
+             {"id":3,"type":"line","a":3,"b":1},{"id":4,"type":"line","a":2,"b":4},
+             {"id":5,"type":"line","a":4,"b":1}],
+             "outlines":[{"id":11,"curves":[1,2,3]},{"id":12,"curves":[1,4,5]}]}}]}"#;
+    let mut d = Document::from_json(text).unwrap();
+    let original = d.profile_of(1).unwrap();
+    assert_eq!(original.outlines.len(), 2);
+    d.sketch_add_path(1, [20., 1.], &[line([22., 3.])], &[])
+        .unwrap();
+    assert_eq!(d.profile_of(1).unwrap(), original);
+    let mut d = Document::from_json(&d.to_json()).unwrap();
+    assert_eq!(d.profile_of(1).unwrap(), original);
+    d.sketch_remove_curve(1, 1).unwrap();
+    let rings = &sketch(&d, 1).outlines;
+    assert_eq!(rings.len(), 1);
+    assert!(rings[0].0 > 12 && rings[0].1.len() == 4);
+}
+
+#[test]
+fn a_native_file_finds_a_ring_without_a_tool_outline_and_honors_the_id_high_water_mark() {
+    let text = r#"{"format":"solid-document","version":17,"next_outline_id":81,"items":[
+        {"id":1,"name":"Triangle","position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true,
+         "sketch":{"plane":"xy","constraints":[],"outlines":[],
+           "points":[{"id":1,"at":[0,0]},{"id":2,"at":[8,0]},{"id":3,"at":[0,8]}],
+           "curves":[{"id":3,"type":"line","a":3,"b":1,"drawing":true},{"id":1,"type":"line","a":1,"b":2,"drawing":true},
+           {"id":2,"type":"line","a":3,"b":2,"drawing":true}]}}]}"#;
+    let mut d = Document::from_json(text).unwrap();
+    assert_eq!(sketch(&d, 1).outlines[0].0, 81);
+    let body = d.extrude(1, 2.).unwrap();
+    assert_eq!(d.volume_of(body), Some(64.));
+    let saved = d.to_json();
+    assert!(saved.contains(r#""version": 10"#));
+    assert_eq!(Document::from_json(&saved).unwrap().items(), d.items());
+}
+
+#[test]
+fn two_rings_can_share_one_joint_but_three_routes_between_two_joints_are_ambiguous() {
+    let (mut d, s, _) = plate();
+    let triangle = [line([45., 20.]), line([44., 30.]), line([30., 20.])];
+    d.sketch_add_path(s, [30., 20.], &triangle, &[Shared(0, 3)])
+        .unwrap();
+    assert_eq!(sketch(&d, s).outlines.len(), 2);
+    assert_eq!(sketch(&d, s).outline_marks(), (vec![], vec![3]));
+    d.sketch_add_path(
+        s,
+        [30., -20.],
+        &[line([45., 20.])],
+        &[Shared(0, 2), Shared(1, 5)],
+    )
+    .unwrap();
+    assert!(sketch(&d, s).outlines.is_empty());
+    assert_eq!(sketch(&d, s).outline_marks(), (vec![], vec![2, 3, 5]));
+    d.undo();
+    assert_eq!(sketch(&d, s).outlines.len(), 2);
+}
+
+#[test]
+fn opening_a_sweep_profile_or_a_revolve_keeps_a_named_failure_through_save_and_reopen() {
+    for sweep in [false, true] {
+        let mut d = Document::new();
+        let s = d.add_sketch(Plane::Xy);
+        let profile = if sweep {
+            Outline::Circle {
+                center: [0., 0.],
+                radius: 2.,
+            }
+        } else {
+            Outline::Rect {
+                center: [10., 5.],
+                size: [6., 10.],
+            }
+        };
+        d.sketch_add(s, profile).unwrap();
+        let body = if sweep {
+            let rail = d.add_sketch(Plane::Yz);
+            d.sketch_add_path(rail, [0., 0.], &[line([20., 0.])], &[])
+                .unwrap();
+            d.sweep(s, rail).unwrap()
+        } else {
+            d.revolve(s, 360.).unwrap()
+        };
+        d.sketch_remove_curve(s, 1).unwrap();
+        let reopened = Document::from_json(&d.to_json()).unwrap();
+        let error = MeshEngine::new()
+            .build(&reopened.tagged_solid_of(body).unwrap())
+            .unwrap_err();
+        assert!(
+            error.message.contains("Sketch 1 has no closed outline"),
+            "{error}"
+        );
+        d.undo();
+        assert!(MeshEngine::new().build(&d.solid_of(body).unwrap()).is_ok());
+    }
+}
+
+#[test]
+fn identifiable_v10_open_paths_can_be_completed_but_an_isolated_old_centreline_stays_construction()
+{
+    let mut d = Document::new();
+    let s = d.add_sketch(Plane::Xy);
+    d.sketch_add_path(s, [0., 0.], &[line([12., 0.]), line([12., 6.])], &[])
+        .unwrap();
+    d.sketch_add_curve(
+        s,
+        solid_model::LooseCurve::Line {
+            a: solid_model::SketchPoint::At([20., 0.]),
+            b: solid_model::SketchPoint::At([20., 10.]),
+        },
+    )
+    .unwrap();
+    let old_file = d
+        .to_json()
+        .replace(r#""version": 17"#, r#""version": 10"#)
+        .replace(r#", "construction": true"#, "")
+        .replace(r#", "drawing": true"#, "");
+    let mut d = Document::from_json(&old_file).unwrap();
+    assert_eq!(sketch(&d, s).outline_marks(), (vec![1, 3], vec![]));
+    d.sketch_add_path(
+        s,
+        [12., 6.],
+        &[line([0., 0.])],
+        &[Shared(0, 3), Shared(1, 1)],
+    )
+    .unwrap();
+    assert!(sketch(&d, s).is_construction(3));
+    assert_eq!(sketch(&d, s).outlines.len(), 1);
+    let body = d.extrude(s, 2.).unwrap();
+    assert_eq!(d.volume_of(body), Some(72.));
+}

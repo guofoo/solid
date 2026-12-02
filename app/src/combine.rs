@@ -315,7 +315,11 @@ impl State {
     /// A worker may deliver a parent and its broken input in different frames.
     /// Count the current failed rows of the affected parts after accepting the batch.
     pub(super) fn build_failure_status(&self, updates: Vec<(ItemId, String)>) -> Option<String> {
-        let updates: Vec<_> = updates.into_iter().filter(|(id, _)| self.failures.contains_key(id)).collect();
+        // While drawing, the edited part's tree rows still show their failures. Keep the
+        // sketch command's receipt visible when a worker reports the resulting open profile.
+        let editing = self.editor.as_ref().and_then(|e| root_of(&self.doc, e.id)).map(|i| i.id);
+        let updates: Vec<_> = updates.into_iter().filter(|(id, _)| self.failures.contains_key(id)
+            && !editing.is_some_and(|root| root_of(&self.doc, *id).is_some_and(|i| i.id == root))).collect();
         if updates.is_empty() { return None; }
         if self.failures.len() == 1 { return updates.into_iter().next().map(|(_, message)| message); }
         let roots: std::collections::HashSet<_> = updates.iter()

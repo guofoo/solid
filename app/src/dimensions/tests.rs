@@ -1555,7 +1555,11 @@ fn the_bare_extrude_keeps_its_mesh_while_the_profile_is_open_and_undo_rebuilds_i
     build(&mut state, &mut engine);
     assert!(!state.bodies[&root].current);
     assert!(std::sync::Arc::ptr_eq(&state.bodies[&root].mesh, &mesh));
-    assert!(state.failure_text(root).unwrap().contains("Sketch 1 has no closed outline"));
+    let reason = state.failure_text(root).unwrap();
+    assert!(reason.contains("Sketch 1 has no closed outline"));
+    assert!(state.build_failure_status(vec![(root, reason.clone())]).is_none());
+    state.finish_sketch();
+    assert!(state.build_failure_status(vec![(root, reason)]).is_some());
     state.doc.undo();
     build(&mut state, &mut engine);
     assert!(state.bodies[&root].current);

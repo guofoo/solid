@@ -39,7 +39,9 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, versio
                 r#""type": "arc", "center": {center}, "start": {start}, "end": {end}, "clockwise": {clockwise}"#
             ),
         };
-        if drawing.contains(id) {
+        if s.is_construction(*id) {
+            out.push_str(r#", "construction": true"#);
+        } else if drawing.contains(id) {
             out.push_str(r#", "drawing": true"#);
             if let Some(cap) = s.open_caps.get(id) {
                 let _ = write!(out, r#", "cap": {cap}"#);
@@ -166,6 +168,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         _ => return Err("needs a sketch plane of xy, xz or yz".into()),
     };
     let mut s = Sketch::new(plane);
+    let mut explicit_construction = std::collections::BTreeSet::new();
     if version >= 5 {
         for v in list(entry, "points")? {
             s.points.push((id(v, "id")?, point(v, "at")?));
@@ -173,6 +176,9 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         for v in list(entry, "curves")? {
             let curve_id = id(v, "id")?;
             let curve = read_curve(v)?;
+            if v.get("construction").and_then(Value::as_bool) == Some(true) {
+                explicit_construction.insert(curve_id);
+            }
             if version < 17 || !v.get("drawing").map(|v| v.as_bool().ok_or("needs a boolean drawing flag")).transpose()?.unwrap_or(false) {
                 s.construction.insert(curve_id);
             } else if let Some(cap) = v.get("cap") {
@@ -258,6 +264,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
         }
     }
     if version < 17 {
+        s.recover_legacy_paths(&explicit_construction);
         s.keep_legacy_outlines();
     }
     Ok((Kind::Sketch(s), adjusted))
