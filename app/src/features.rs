@@ -24,6 +24,7 @@ pub enum SketchCommand {
     Arc,
     Fillet,
     Copy(sketch_copies::CopyTool),
+    ApplyPattern(sketch_copies::CopyTool),
     Constrain(dimensions::Command),
     Part(part_sketch::Action),
     Feature(Feature),

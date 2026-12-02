@@ -656,3 +656,25 @@ fn a_trimmed_side_keeps_its_named_face_on_the_longer_survivor() {
 
 #[path = "sketch_more/pattern_direction.rs"]
 mod pattern_direction;
+
+#[test]
+fn mirror_about_a_drawing_line_follows_the_seed_and_preserves_the_axis() {
+    let (mut d, s) = part();
+    let c = circle(&mut d, s, [12., 7.], 2.);
+    let axis = line(&mut d, s, [2., 2.], [20., 20.]);
+    let (u, v) = entity(&d, s, axis).ends().unwrap();
+    d.sketch_constrain_many(s, &[Fix(u), Fix(v)]).unwrap();
+    let rev = d.revision();
+    for invalid in [(vec![c, axis], axis), (vec![axis], c)] {
+        assert!(d.sketch_mirror(s, &invalid.0, invalid.1).is_err());
+        assert_eq!(d.revision(), rev);
+    }
+    let before = d.items().to_vec();
+    let copy = d.sketch_mirror(s, &[c], axis).unwrap()[0];
+    history(&mut d, &before, "Sketch Mirror");
+    let p = entity(&d, s, c).center().unwrap();
+    d.sketch_move_point(s, p, [17., 9.]).unwrap();
+    point_near(xy(&d, s, entity(&d, s, copy).center().unwrap()), [9., 17.]);
+    assert!(!drawing(&d, s).is_construction(axis));
+    roundtrip(&d);
+}

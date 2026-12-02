@@ -1,0 +1,88 @@
+use super::*;
+use solid_engine::{Outline, Plane};
+use solid_model::SketchDatum;
+
+fn panel() -> (Cx, App, ItemId) {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    app.s.new_sketch(Plane::Xy);
+    let id = app.s.editor.as_ref().unwrap().id;
+    app.s.doc.sketch_add(id, Outline::Circle { center: [15., 10.], radius: 2. }).unwrap();
+    app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(1)];
+    app.document_changed(&mut cx);
+    (cx, app, id)
+}
+
+fn click(app: &mut App, cx: &mut Cx, path: &[LiveId]) {
+    let button = app.ui.button(cx, path);
+    let actions = cx.capture_actions(|cx| cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default())));
+    app.handle_actions(cx, &actions);
+}
+
+#[test]
+fn row_has_named_inputs_and_keeps_them_and_the_picks_after_a_refusal() {
+    let (mut cx, mut app, _) = panel();
+    let rev = app.s.doc.revision();
+    click(&mut app, &mut cx, ids!(sketch_row));
+    assert!(app.ui.view(&cx, ids!(sketch_pattern_fields)).visible());
+    for (id, text) in [(ids!(copy_count_label), "Count"), (ids!(copy_spacing_label), "Spacing"),
+                       (ids!(copy_direction_label), "Direction")] {
+        assert_eq!(app.ui.label(&cx, id).text(), text);
+    }
+    for (id, value) in [(ids!(copy_count), "2+3"), (ids!(copy_spacing), "0,8 cm"), (ids!(copy_direction), "Z")] {
+        app.ui.text_input(&cx, id).set_text(&mut cx, value);
+    }
+    click(&mut app, &mut cx, ids!(copy_apply));
+    assert_eq!(app.s.doc.revision(), rev);
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("direction"));
+    assert_eq!(app.ui.text_input(&cx, ids!(copy_spacing)).text(), "0,8 cm");
+    app.ui.text_input(&cx, ids!(copy_direction)).set_text(&mut cx, "Y");
+    click(&mut app, &mut cx, ids!(copy_apply));
+    assert_eq!(app.s.doc.undo_description().as_deref(), Some("Sketch Row"));
+    assert_eq!(app.s.editor.as_ref().unwrap().picked.len(), 4);
+    assert!(!app.ui.view(&cx, ids!(sketch_pattern_fields)).visible());
+}
+
+#[test]
+fn ring_can_start_before_picking_and_uses_count_and_a_centre_without_row_fields() {
+    let (mut cx, mut app, _) = panel();
+    app.s.editor.as_mut().unwrap().picked.clear();
+    let rev = app.s.doc.revision();
+    click(&mut app, &mut cx, ids!(sketch_ring));
+    assert_eq!(app.ui.label(&cx, ids!(copy_count_label)).text(), "Count");
+    assert!(app.ui.view(&cx, ids!(sketch_pattern_fields)).visible());
+    assert!(!app.ui.view(&cx, ids!(copy_row_fields)).visible());
+    assert!(app.ui.label(&cx, ids!(copy_help)).text().contains("centre point"));
+    click(&mut app, &mut cx, ids!(copy_apply));
+    assert_eq!(app.s.doc.revision(), rev);
+    app.s.editor.as_mut().unwrap().picked = vec![Pick::Curve(1), Pick::Datum(SketchDatum::Origin)];
+    let field = app.ui.text_input(&cx, ids!(copy_count));
+    field.set_text(&mut cx, "3");
+    let actions = cx.capture_actions(|cx| cx.widget_action(field.widget_uid(),
+        TextInputAction::Returned("3".into(), Default::default())));
+    app.handle_actions(&mut cx, &actions);
+    assert_eq!(app.s.doc.undo_description().as_deref(), Some("Sketch Ring"));
+    assert_eq!(app.s.editor.as_ref().unwrap().picked.len(), 2);
+    assert!(!app.ui.view(&cx, ids!(sketch_pattern_fields)).visible());
+    click(&mut app, &mut cx, ids!(sketch_row));
+    click(&mut app, &mut cx, ids!(copy_cancel));
+    assert!(app.s.editor.as_ref().unwrap().pending_copy.is_none());
+}
+
+
+#[test]
+fn named_direction_uses_the_last_picked_line_and_accepts_signed_spacing() {
+    let (mut cx, mut app, id) = panel();
+    let dir = app.s.doc.sketch_add_path(id, [0., 0.],
+        &[solid_engine::Segment::Line { to: [3., 4.] }], &[]).unwrap()[0];
+    click(&mut app, &mut cx, ids!(sketch_row));
+    app.ui.text_input(&cx, ids!(copy_direction)).set_text(&mut cx, "Line");
+    app.ui.text_input(&cx, ids!(copy_spacing)).set_text(&mut cx, "-10");
+    click(&mut app, &mut cx, ids!(copy_apply));
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("direction line last"));
+    app.s.editor.as_mut().unwrap().picked.push(Pick::Curve(dir));
+    click(&mut app, &mut cx, ids!(copy_apply));
+    let [Pick::Curve(copy)] = app.s.editor.as_ref().unwrap().picked[..] else { panic!() };
+    let g = app.s.doc.sketch_geometry(id).unwrap();
+    let centre = dimensions::lookup(&g.curves, copy).unwrap().center().unwrap();
+    assert_eq!(dimensions::lookup(&g.points, centre), Some([9., 2.]));
+}

@@ -43,6 +43,19 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A Centre Rectangle snapped to the part keeps the centre or corner that was
   snapped on its support through later edits. Alt still places a point freely.
 
+- Sketch Row accepts `5 8 X` and `5, 8, X` for five instances spaced 8 mm along X.
+  Rectangle sizes and coordinate pairs in the path field also accept spaces or commas.
+  An invalid entry leaves the sketch intact and shows how to correct it.
+- Sketch Mirror accepts either sketch axis, a centreline, or a straight drawing line
+  picked last. Its copies follow the originals when you edit them.
+- Click the start of a Line, aim the pointer and type its length. You can also enter
+  a length and a counterclockwise angle from the positive horizontal axis, such as
+  `20 -45`. Return places the endpoint and leaves editable dimensions in one undo step.
+- Sketch Row opens Count, Spacing and Direction fields. Sketch Ring asks for Count
+  and a centre point, including the sketch origin. Shift-click the curves and centre
+  or direction line, then press Apply Row or Apply Ring. Direction is still a text
+  field accepting X, Y or Line.
+
 ## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
 
 ### Opening and exchanging parts

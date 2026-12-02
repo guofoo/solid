@@ -17,7 +17,7 @@ pub enum LooseCurve {
 
 /// Zero-based segment indices in drawing order, including an implicit closing line.
 /// Corner i starts segment i. A loose line/arc has corners 0 and 1 (start and end).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum DrawRelation {
     Fix(usize),
     Horizontal(usize),
@@ -27,6 +27,9 @@ pub enum DrawRelation {
     PointOn(usize, CurveId),
     /// Reuse this existing point as an outline corner, by identity.
     Shared(usize, PointId),
+    Length(usize, f64),
+    /// Counterclockwise from the sketch's positive horizontal axis, in degrees.
+    Heading(usize, f64),
 }
 
 impl Sketch {
@@ -69,6 +72,12 @@ impl Sketch {
                     let &p = corners.get(i).ok_or_else(|| format!("No new corner at index {i}."))?;
                     if self.curve(curve).is_none() { return Err("The referenced curve is missing.".into()); }
                     Constraint::PointOn(p,curve)
+                }
+                DrawRelation::Length(i, length) => Constraint::Length(edge(i)?, length),
+                DrawRelation::Heading(i, angle) => {
+                    let line = edge(i)?;
+                    let axis = self.ensure_datum(SketchDatum::HorizontalAxis, ids)?;
+                    Constraint::Angle(axis, line, angle)
                 }
                 DrawRelation::Horizontal(i) => Constraint::Horizontal(edge(i)?),
                 DrawRelation::Vertical(i) => Constraint::Vertical(edge(i)?),

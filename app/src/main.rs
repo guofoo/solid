@@ -317,6 +317,17 @@ script_mod! {
                             padding: Inset{left: 10 right: 10 top: 0 bottom: 10}
                             draw_bg.color: #xf8f9fb
                             Heading{text: "Properties"}
+                            sketch_pattern_fields := View{
+                                visible: false width: Fill height: Fit flow: Down spacing: 4
+                                copy_heading := Heading{text: "Sketch Row"}
+                                copy_help := PropertyNote{}
+                                Row{copy_count_label := Caption{text: "Count"} copy_count := Field{}}
+                                copy_row_fields := View{width: Fill height: Fit flow: Down spacing: 4
+                                    Row{copy_spacing_label := Caption{text: "Spacing"} copy_spacing := Field{}}
+                                    Row{copy_direction_label := Caption{text: "Direction"} copy_direction := Field{empty_text: "X, Y or Line"}}
+                                }
+                                Row{copy_apply := Button{text: "Apply Row"} copy_cancel := Button{text: "Cancel"}}
+                            }
                             sketch_state := Label{visible: false width: Fill}
                             sketch_picks := Label{visible: false width: Fill}
                             note_row := View{
@@ -3687,6 +3698,9 @@ impl AppMain for App {
                 if self.ui.window(cx, ids!(main_window)).window_id() == Some(request.window_id)
                     && !self.request_window_close(cx) => request.accept_close.set(false),
             _ => {}
+        }
+        if let Event::TextInput(text) = event {
+            if self.start_line_entry(cx, &text.input) { return; }
         }
         self.match_event(cx, event);
         self.ui.handle_event(cx, event, &mut Scope::empty());
