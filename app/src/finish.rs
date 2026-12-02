@@ -118,12 +118,12 @@ fn face_corners(mesh: &Mesh, frame: SketchPlane) -> Vec<P2> {
     corners
 }
 
-pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str) -> String {
+pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str, face: Option<&solid_engine::HolePlacement>) -> String {
     use solid_model::Kind;
     let kind = &doc.item(id).expect("displayed modifier").kind;
     if let Kind::Hole { diameter, .. } = kind {
         if index == 1 && (text.is_empty() || text.eq_ignore_ascii_case("through")) {
-            doc.set_hole(id, *diameter, None);
+            doc.set_hole_on_face(id, *diameter, None, face);
             return "Depth through".into();
         }
     }
@@ -148,11 +148,11 @@ pub(super) fn edit_size(doc: &mut Document, id: ItemId, index: usize, text: &str
             "Thickness"
         }
         (Kind::Hole { depth, .. }, 0) => {
-            doc.set_hole(id, value, *depth);
+            doc.set_hole_on_face(id, value, *depth, face);
             "Diameter"
         }
         (Kind::Hole { diameter, .. }, 1) => {
-            doc.set_hole(id, *diameter, Some(value));
+            doc.set_hole_on_face(id, *diameter, Some(value), face);
             "Depth"
         }
         _ => return "Unknown feature field".into(),

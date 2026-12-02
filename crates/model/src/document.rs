@@ -248,6 +248,8 @@ pub struct Document {
     local_edits: Option<(ItemId, u64)>,
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
+    /// Byte-preserving output for an untouched file with version 13 Hole offsets.
+    pub(crate) original_hole_rows: HashMap<ItemId, String>,
     pub(crate) open_notes: Vec<String>,
     /// The items before each undoable step, oldest first.
     undo: VecDeque<HistoryStep>,
@@ -279,7 +281,7 @@ impl Document {
         let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
-            insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
+            original_hole_rows: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
             selection: Vec::new(), awaiting_selection: false,
             open_notes: Vec::new(), revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
@@ -992,6 +994,7 @@ impl Document {
 
     /// Notes that the items are now what the file holds.
     pub(crate) fn mark_saved(&mut self) {
+        if !self.original_hole_rows.is_empty() && self.is_modified() { self.original_hole_rows.clear(); }
         self.open_notes.clear();
         self.saved = self.items.clone();
     }

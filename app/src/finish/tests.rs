@@ -1723,3 +1723,52 @@ fn a_stocked_boss_with_an_overlapping_profile_is_not_committed_while_its_preview
     assert_eq!(s.doc.to_json(), before, "{message}");
     assert_eq!(s.selection, [stock, sketch]);
 }
+
+#[test]
+fn editing_a_legacy_bores_size_anchors_its_resolved_centre_in_the_same_undo_step() {
+    let mut s = State::default();
+    s.doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/mirror-touch.solid")).unwrap();
+    let before = s.doc.to_json();
+    let name = s.doc.item(2).unwrap().pick_names[0].as_ref().unwrap();
+    assert!(name.offset().is_some());
+    let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(1).unwrap()).unwrap();
+    s.hole_inputs.insert(1, mesh);
+    s.shown_hole_face = s.hole_face(2);
+    assert!(s.shown_hole_face.is_some());
+    for (index, shown, text) in [(0, "5", "5.0"), (0, "5", "-1"), (1, "through", "through")] {
+        FieldExit::Return(text.into()).finish_displayed(&mut s, 2, Field::Size(index), shown);
+        assert_eq!(s.doc.to_json(), before);
+        assert!(!s.doc.can_undo());
+    }
+    for (index, shown, text) in [(0, "5", "7"), (1, "through", "3")] {
+        FieldExit::Return(text.into()).finish_displayed(&mut s, 2, Field::Size(index), shown);
+        let hole = s.doc.item(2).unwrap();
+        let Some(anchor) = hole.pick_names[0].as_ref().unwrap().anchor() else { panic!("edited bore still has a face offset") };
+        for (a,b) in anchor.into_iter().zip([6., 5., 2.]) { assert!((a-b).abs() < 1e-8); }
+        assert_eq!(s.doc.undo_description().as_deref(), Some("edit to Hole 1"));
+        let edited = s.doc.to_json();
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.to_json(), before);
+        assert!(!s.doc.can_undo());
+        assert!(s.doc.redo());
+        assert_eq!(s.doc.to_json(), edited);
+        assert!(s.doc.undo());
+    }
+}
+
+
+#[test]
+fn a_size_edit_without_a_resolved_face_never_anchors_the_stored_click() {
+    let mut state = State::default();
+    state.doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/mirror-touch.solid")).unwrap();
+    let original = state.doc.to_json();
+    assert!(state.shown_hole_face.is_none());
+    FieldExit::Return("7".into()).finish_displayed(&mut state, 2, Field::Size(0), "5");
+    let item = state.doc.item(2).unwrap();
+    assert!(matches!(item.kind, Kind::Hole { diameter: 7., .. }));
+    let pick = item.pick_names[0].as_ref().unwrap();
+    assert!(pick.anchor().is_none() && pick.offset().is_some());
+    assert_eq!(state.doc.undo_description().as_deref(), Some("edit to Hole 1"));
+    assert!(state.doc.undo());
+    assert_eq!(state.doc.to_json(), original);
+}

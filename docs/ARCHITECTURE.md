@@ -181,6 +181,8 @@ a script, made on purpose and listed.
 
 ## File opens
 
+Opening reads the document without building solids. A build resolves a legacy Hole offset from its named face’s centre. A Hole edit can record its owner-frame anchor in the same undo step.
+
 The file worker takes a shared OS lock in the temporary directory, keyed by canonical document
 path. A short exclusive probe detects another copy before reading. An approved open takes its
 own shared lock. Save keeps the path reservation across atomic replacement.

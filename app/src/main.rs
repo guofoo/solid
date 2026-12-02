@@ -997,7 +997,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             return patterns::edit_size(doc, id, index, text);
         }
         if item.kind.is_modifier() {
-            return finish::edit_size(doc, id, index, text);
+            return finish::edit_size(doc, id, index, text, None);
         }
     }
     let quantity = match (field, &item.kind) {
@@ -1147,6 +1147,11 @@ impl FieldExit {
     ) -> Option<String> {
         if matches!(self, Self::Escape) {
             *draft = None;
+        }
+        if let (Some(face), Field::Size(i @ 0..=1), Self::Return(text) | Self::Blur(text)) = (face, field, &self) {
+            if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
+                return (shown != text).then(|| finish::edit_size(doc, id, i, text.trim(), Some(&face.0)));
+            }
         }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
             if let solid_model::Kind::Hole { at, .. } = doc.item(id)?.kind {

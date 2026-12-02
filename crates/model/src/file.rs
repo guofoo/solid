@@ -47,6 +47,7 @@ mod finish;
 mod patterns;
 mod planes;
 mod names;
+mod legacy_holes;
 
 use crate::document::{CombineMode, Document, ExtrusionEnd, Item, ItemId, Kind};
 use crate::shape::{Shape, ShapeKind};
@@ -188,8 +189,16 @@ impl Document {
             let _ = writeln!(out, "  \"next_outline_id\": {},", self.next_outline_id);
         }
         out.push_str("  \"items\": [");
+        let preserve_offsets = version == names::SINCE && !self.original_hole_rows.is_empty() && !self.is_modified();
         for (i, item) in self.items.iter().enumerate() {
-            out.push_str(if i == 0 { "\n    {\n" } else { ",\n    {\n" });
+            out.push_str(if i == 0 { "\n    " } else { ",\n    " });
+            if preserve_offsets {
+                if let Some(original) = self.original_hole_rows.get(&item.id) {
+                    out.push_str(original);
+                    continue;
+                }
+            }
+            out.push_str("{\n");
             let _ = writeln!(out, "      \"id\": {},", item.id);
             let _ = writeln!(out, "      \"name\": {},", quoted(&item.name));
             if item.density != 1. {
@@ -452,7 +461,11 @@ fn read(bytes: &[u8]) -> Result<Document, String> {
     let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
     // A number in a path segment's "through" point is nine levels below the document.
     let root = makepad_strict_json::parse_depth(bytes, JSON_DEPTH).map_err(|problem| format!("This is not a Solid document: its text is damaged or is not JSON ({problem})."))?;
-    read_document(&root)
+    let mut doc = read_document(&root)?;
+    if root.get("version").and_then(Value::as_u64) == Some(names::SINCE) {
+        legacy_holes::remember(&mut doc, bytes);
+    }
+    Ok(doc)
 }
 
 fn read_document(root: &Value) -> Result<Document, String> {
@@ -548,33 +561,8 @@ fn read_document(root: &Value) -> Result<Document, String> {
         doc.next_outline_id = doc.next_outline_id.max(v.as_u64().ok_or_else(|| damaged("invalid next outline id"))?);
     }
     doc.check_file_ids()?;
-    migrate_hole_offsets(&mut doc);
     doc.open_notes = open_notes;
     Ok(doc)
-}
-
-// The file worker has the saved geometry here, before its first edit. Resolve
-// old centre-based positions once. An unavailable input keeps its legacy data.
-fn migrate_hole_offsets(doc: &mut Document) {
-    use solid_engine::{Engine, MeshEngine, Solid};
-    let mut engine = None;
-    let mut migrated = false;
-    for i in 0..doc.items.len() {
-        let item = &doc.items[i];
-        let Kind::Hole {source,at,..} = item.kind else { continue };
-        let Some(name) = item.pick_names.first().and_then(Option::as_ref).filter(|n| n.offset().is_some()) else { continue };
-        let Some(input) = doc.tagged_solid_of(source) else { continue };
-        let Some(parent) = doc.item(source) else { continue };
-        let placed = Solid::Placed {solid:input.into(), position:parent.position, rotation:parent.rotation};
-        let Ok(mesh) = engine.get_or_insert_with(MeshEngine::new).build(&placed) else { continue };
-        if let Some((entry,anchored)) = mesh.anchored_hole_entry(name,at) {
-            let item = &mut doc.items[i];
-            if let Kind::Hole {at,..} = &mut item.kind { *at = entry; }
-            item.pick_names[0] = Some(anchored);
-            migrated = true;
-        }
-    }
-    if migrated { doc.mark_saved(); }
 }
 
 fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(), String> {

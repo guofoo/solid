@@ -139,14 +139,24 @@ impl Document {
     }
 
     pub fn set_hole(&mut self, id: ItemId, diameter: f64, depth: Option<f64>) -> bool {
-        positive(diameter)
-            && depth.is_none_or(positive)
-            && self.change(id, |i| {
-                if let Kind::Hole { diameter: d, depth: h, .. } = &mut i.kind {
-                    *d = diameter;
-                    *h = depth;
-                }
-            })
+        self.set_hole_on_face(id, diameter, depth, None)
+    }
+
+    /// A real size edit commits a resolved legacy offset in the same history step.
+    pub fn set_hole_on_face(&mut self, id: ItemId, diameter: f64, depth: Option<f64>,
+        face: Option<&solid_engine::HolePlacement>) -> bool {
+        if !positive(diameter) || !depth.is_none_or(positive) { return false; }
+        self.change(id, |item| {
+            let Kind::Hole { diameter: old, depth: old_depth, at, .. } = &mut item.kind else { return };
+            if (*old, *old_depth) == (diameter, depth) { return; }
+            if let Some((entry, anchor)) = item.pick_names.first().and_then(Option::as_ref)
+                .and_then(|saved| face?.anchored_offset(saved)) {
+                *at = entry;
+                item.pick_names[0] = Some(anchor);
+            }
+            *old = diameter;
+            *old_depth = depth;
+        })
     }
     /// Validate the replacement on precisely the input exposed by suppression.
     pub fn repick_recipe(&self, id: ItemId, pick: &FinishPick) -> Option<Solid> {

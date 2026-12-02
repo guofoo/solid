@@ -93,6 +93,16 @@ impl HolePlacement {
         Some(grid)
     }
 
+    /// Promote only the offset of the face this placement actually resolved.
+    /// A preview or a proposed repair on another piece cannot supply that anchor.
+    pub fn anchored_offset(&self, saved: &PickName) -> Option<(FacePick, PickName)> {
+        if !self.named_entry || saved.offset().is_none() || self.name.as_ref() != Some(saved) {
+            return None;
+        }
+        self.mesh.name_at_entry(self.face as usize, saved, local(self.matrix, self.entry.point))
+            .map(|anchor| (self.entry, anchor))
+    }
+
     pub fn coordinates(&self, at: FacePick) -> P2 {
         let at = if self.named_entry { self.entry } else { at };
         let shift =
