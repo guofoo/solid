@@ -226,7 +226,7 @@ fn a_second_row_transports_the_named_entry_through_each_first_row_rotation() {
         after.centre
     );
     let saved = doc.to_json();
-    assert!(saved.contains(r#""version": 13"#));
+    assert!(saved.contains(r#""version": 14"#));
     let reopened = Document::from_json(&saved).unwrap();
     assert_eq!(reopened.solid_of(grid), doc.solid_of(grid));
 }

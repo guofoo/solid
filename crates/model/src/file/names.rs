@@ -47,6 +47,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     let pairs = n.removed_owners.iter().map(|(id,label)| format!("[{id},{}]",quoted(label))).collect::<Vec<_>>();
                     format!(r#","removed_owners":[{}]"#,pairs.join(","))
                 };
+                let anchor = n.anchor().map(|p|format!(r#","anchor":{p:?}"#)).unwrap_or_default();
                 let offset = n
                     .offset()
                     .map(|p| format!(r#","offset":{p:?}"#))
@@ -71,7 +72,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     .collect::<Vec<_>>()
                     .join(",");
                 format!(
-                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{offset}{removed}}}"#,
+                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{offset}{anchor}{removed}}}"#,
                     n.faces.iter().map(surface).collect::<Vec<_>>().join(","),
                     quoted(&n.description)
                 )
@@ -210,6 +211,10 @@ pub(super) fn read(
                     super::number(x).ok_or_else(bad)?,
                     super::number(y).ok_or_else(bad)?,
                 ]);
+            }
+            if let Some(a) = v.get("anchor") {
+                if version < 14 || name.offset().is_some() { return Err(bad()); }
+                name.set_anchor(super::numbers(a).ok_or_else(bad)?);
             }
             Ok(Some(name))
         })

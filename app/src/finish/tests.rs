@@ -914,6 +914,43 @@ fn choosing_a_split_cap_repairs_the_same_blind_hole_and_reopens_on_that_half() {
 }
 
 #[test]
+fn choosing_the_piece_that_contains_a_hole_keeps_its_place_after_reopening() {
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(plate, Shape::Box { width:60.,height:10.,depth:40. });
+    s.doc.set_position(plate,[0.;3]);
+    let mut engine = MeshEngine::new();
+    let uncut = engine.build(&s.doc.tagged_solid_of(plate).unwrap()).unwrap();
+    let original = uncut.face_name(top(&uncut)).unwrap().clone();
+    let tool = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(tool,Shape::Box { width:5.,height:20.,depth:60. });
+    s.doc.set_position(tool,[0.;3]);
+    let cut = s.doc.combine(CombineMode::Cut,&[plate,tool]).unwrap();
+    let at = FacePick {point:[20.,5.,0.],normal:[0.,1.,0.]};
+    let h = s.doc.hole(cut,4.,Some(3.),at).unwrap();
+    s.doc.set_pick_names(h,vec![Some(original)]);
+    assert!(engine.build(&s.doc.tagged_solid_of(h).unwrap()).unwrap_err().message.contains("has split"));
+    s.doc.set_suppressed(h,true);
+    let input = engine.build(&s.doc.tagged_solid_of(h).unwrap()).unwrap();
+    let p=[10.,5.,3.];
+    let face=input.face_at(p,at.normal).unwrap();
+    s.accept_body(h,Ok(input.clone()));
+    pick_face(&mut s,h,face as usize,p);
+    let before=s.doc.items().to_vec();
+    let work=s.repick_job().unwrap();
+    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(s.doc.items().len(),before.len());
+    let restored=Document::from_json(&s.doc.to_json()).unwrap();
+    assert!(restored.open_notes().is_empty());
+    assert!(matches!(restored.item(h).unwrap().kind,Kind::Hole {diameter:4.,depth:Some(3.),at:FacePick {point,..},..} if point==at.point));
+    let rebuilt=engine.build(&restored.tagged_solid_of(h).unwrap()).unwrap();
+    assert!(rebuilt.exact && rebuilt.centre[0]<0.);
+    assert!((input.volume-rebuilt.volume-12.*std::f64::consts::PI).abs()<1e-6);
+    assert!(s.doc.undo());
+    assert_eq!(s.doc.items(),before);
+}
+
+#[test]
 fn a_nested_suppressed_finish_can_expose_its_own_input_even_when_the_parent_hides_it() {
     let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
     let (mut s,b,mesh)=box_scene();
@@ -1215,4 +1252,90 @@ fn another_delivery_for_a_ready_hole_does_not_replace_an_offset_being_typed() {
     app.take_built(&mut cx);
     assert!(app.ui.widget(&cx, ids!(param2)).visible());
     assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "7.25");
+}
+
+#[test]
+fn selecting_a_failed_buried_hole_exposes_its_input_and_keeps_the_repair_on_that_row() {
+    let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
+    let (mut s, b, mesh)=box_scene();
+    pick_face(&mut s,b,top(&mesh),[15.,10.,0.]);
+    let h=create(&mut s,Finish::Hole);
+    let parent=s.doc.mirror(h,solid_engine::Plane3::Yz,80.,false).unwrap();
+    s.doc.set_shape(b,Shape::Box {width:12.,height:20.,depth:30.});
+    let mut engine=MeshEngine::new();
+    let err=engine.build(&s.doc.tagged_solid_of(h).unwrap()).unwrap_err();
+    s.accept_measure(h,Err(err));
+    s.selection=vec![parent];
+    app.s=s;
+    app.pick(&mut cx,Some(h),false);
+    let input=app.s.root_builds.submitted.as_ref().unwrap().iter().find(|(id,_)|*id==b)
+        .expect("selecting the failed row must request its input").1.clone();
+    let mesh=engine.build(&input).unwrap();
+    app.s.accept_body(b,Ok(mesh.clone()));
+    assert_eq!(app.s.scene_bodies().iter().map(|b|b.id).collect::<Vec<_>>(),[b]);
+    pick_face(&mut app.s,b,top(&mesh),[1.,10.,0.]);
+    app.s.retain_visible_selection();
+    assert_eq!(app.s.selection,[h]);
+    assert!(app.ui.widget(&cx,ids!(use_pick)).visible());
+    let work=app.s.repick_job().unwrap();
+    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert!(engine.build(&app.s.doc.tagged_solid_of(parent).unwrap()).unwrap().exact);
+}
+
+#[test]
+fn finishes_wait_for_the_failed_mirror_and_recover_when_only_its_offset_is_repaired() {
+    let (mut s,b,mesh)=box_scene();
+    pick_face(&mut s,b,top(&mesh),[5.,10.,0.]);
+    let h=create(&mut s,Finish::Hole);
+    let mirror=s.doc.mirror_with_mode(h,solid_engine::Plane3::Yz,0.,true,false).unwrap();
+    let mut engine=MeshEngine::new();
+    let intact=engine.build(&s.doc.tagged_solid_of(mirror).unwrap()).unwrap();
+    let corner=intact.edge_at([20.,0.,15.]).unwrap() as usize;
+    let fillet=s.doc.fillet(mirror,1.,vec![intact.edge_info[corner].middle]).unwrap();
+    s.doc.set_pick_names(fillet,vec![intact.edge_name(corner)]);
+    let shell=s.doc.shell(fillet,1.,None).unwrap();
+    s.doc.set_mirror(mirror,solid_engine::Plane3::Yz,100.,true);
+    for id in [shell,fillet,mirror] {
+        let error=engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap_err();
+        s.accept_measure(id,Err(error));
+    }
+    for id in [shell,fillet] {
+        let item=s.doc.item(id).unwrap();
+        assert!(s.measure(item).contains("waits for Mirror 1, which failed"),"{}",s.measure(item));
+        assert!(s.tree_rows().iter().find(|r|r.id==id).unwrap().name.contains("waiting"));
+    }
+    assert!(s.tree_rows().iter().find(|r|r.id==mirror).unwrap().name.ends_with("(failed)"));
+    s.doc.set_mirror(mirror,solid_engine::Plane3::Yz,0.,true);
+    for id in [mirror,fillet] {
+        let mesh=engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();
+        s.accept_measure(id,Ok(mesh));
+    }
+    assert!(!s.measure(s.doc.item(fillet).unwrap()).contains("waits"));
+}
+
+#[test]
+fn centre_and_coordinates_can_use_a_replacement_face_before_the_buried_hole_is_rebuilt() {
+    let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
+    let (mut s,base,mesh)=box_scene();
+    pick_face(&mut s,base,top(&mesh),[12.,10.,0.]);
+    let hole=create(&mut s,Finish::Hole);
+    let parent=s.doc.mirror(hole,solid_engine::Plane3::Yz,80.,false).unwrap();
+    let mut lost=s.doc.item(hole).unwrap().pick_names[0].clone().unwrap();
+    lost.faces[0].item=997;
+    s.doc.set_pick_names(hole,vec![Some(lost)]);
+    let mut engine=MeshEngine::new();
+    s.accept_measure(hole,Err(engine.build(&s.doc.solid_of(hole).unwrap()).unwrap_err()));
+    s.selection=vec![hole];
+    s.retain_visible_selection();
+    let input=engine.build(&s.doc.tagged_solid_of(base).unwrap()).unwrap();
+    s.accept_body(base,Ok(input.clone()));
+    s.accept_measure(base,Ok(input.clone()));
+    pick_face(&mut s,base,top(&input),[1.,10.,0.]);
+    app.s=s;
+    app.refresh_panels(&mut cx);
+    drain_hole_worker(&cx,&app);
+    let (_,face)=app.take_hole_fields().unwrap();
+    let face=face.expect("a replacement pick supplies the Hole grid");
+    assert_eq!(face.place(&mut app.s.doc,hole,None),"Hole centred on its face");
+    assert!(engine.build(&app.s.doc.solid_of(parent).unwrap()).unwrap().exact);
 }

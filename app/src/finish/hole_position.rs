@@ -2,7 +2,7 @@
 use super::*;
 use solid_viewport::math::M34;
 
-pub(crate) struct HoleFace(solid_engine::HolePlacement);
+pub(crate) struct HoleFace(pub(crate) solid_engine::HolePlacement);
 
 #[cfg(test)]
 thread_local! { pub(super) static FACE_BUILDS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }

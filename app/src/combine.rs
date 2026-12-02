@@ -8,6 +8,8 @@ use solid_engine::{Job, Mesh, Solid};
 use solid_model::{CombineMode, Document, Item, ItemId, Kind};
 use std::sync::Arc;
 
+pub(super) const EAGER_DEPTH: usize = 128;
+
 #[cfg(test)]
 thread_local! { static SKETCH_AREA_BUILDS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
 
@@ -99,6 +101,37 @@ impl State {
         }
     }
 
+    // Only evaluated input failures propagate. Suppressing a combination passes
+    // through its stock, so a broken tool cannot block that branch.
+    fn evaluated_inputs(&self, id: ItemId) -> Vec<&Item> {
+        let mut inputs = self.doc.inputs_of(id);
+        if self.doc.item(id).is_some_and(|i| i.suppressed) { inputs.truncate(1); }
+        inputs
+    }
+
+    pub(super) fn failed_input(&self, id: ItemId) -> Option<&Item> {
+        if self.failures.is_empty() { return None; }
+        let mut input = self.evaluated_inputs(id).into_iter().find(|i| self.failures.contains_key(&i.id))?;
+        while let Some(next) = self.evaluated_inputs(input.id).into_iter().find(|i| self.failures.contains_key(&i.id)) {
+            input = next;
+        }
+        Some(input)
+    }
+
+    pub(super) fn failure_text(&self, id: ItemId) -> Option<String> {
+        let own = self.failures.get(&id)?;
+        let item = self.doc.item(id)?;
+        if let Some(cause) = self.failed_input(id) {
+            let message = &self.failures[&cause.id];
+            let reason = message.strip_prefix(&cause.name).and_then(|s| s.strip_prefix(": ")).unwrap_or(message);
+            return Some(format!("{} waits for {}, which failed: {reason}",item.name,cause.name));
+        }
+        if self.evaluated_inputs(id).iter().any(|i| i.shape().is_none() && self.nested_builds.pending.contains(&i.id)) {
+            return Some(format!("Checking the input to {}",item.name));
+        }
+        Some(own.clone())
+    }
+
     pub(super) fn tree_rows(&self) -> Vec<ObjectRow> {
         let mut rows = Vec::with_capacity(self.doc.items().len());
         let mut pending: Vec<_> = self.doc.roots().into_iter().rev().map(|root| (root, 0)).collect();
@@ -106,7 +139,8 @@ impl State {
             rows.push(ObjectRow {
                 id: item.id,
                 name: if self.failures.contains_key(&item.id) {
-                    format!("{} (failed)", item.name)
+                    if self.failed_input(item.id).is_some() { format!("{} (waiting)",item.name) }
+                    else { format!("{} (failed)", item.name) }
                 } else if item.suppressed {
                     format!("{} (suppressed)", item.name)
                 } else {
@@ -209,8 +243,8 @@ impl State {
     pub(super) fn measure(&self, item: &Item) -> String {
         let builds = if self.doc.parent_of(item.id).is_some() { &self.nested_builds } else { &self.root_builds };
         let retrying = builds.retrying.contains(&item.id);
-        if let Some(error) = self.failures.get(&item.id).filter(|_| !retrying) {
-            return error.clone();
+        if let Some(error) = self.failure_text(item.id).filter(|_| !retrying) {
+            return error;
         }
         if self.bodies.get(&item.id).is_some_and(|body| !body.current) {
             return if retrying { "checking exact geometry again" } else { "updating..." }.into();
@@ -258,12 +292,13 @@ impl State {
     }
 
     fn record_failure(&mut self, id: ItemId, error: solid_engine::BuildError) -> Option<String> {
+        let changed = self.failures.insert(id,error.message.clone()).as_ref() != Some(&error.message);
+        if !changed { return None; }
         let item = self.doc.item(id)?;
-        let message = if error.message.strip_prefix(&item.name).is_some_and(|s|s.starts_with(": ")) {
-            error.message.clone()
-        } else { format!("{} could not be built: {}", item.name, error.message) };
-        let previous = self.failures.insert(id, error.message.clone());
-        (previous.as_ref() != Some(&error.message)).then_some(message)
+        let reason = self.failure_text(id)?;
+        if reason != error.message || reason.strip_prefix(&item.name).is_some_and(|s|s.starts_with(": ")) {
+            Some(reason)
+        } else { Some(format!("{} could not be built: {reason}", item.name)) }
     }
 
     // This mesh is for display only. The root keeps its failure and cannot be measured or exported.
@@ -322,7 +357,7 @@ impl State {
     pub(super) fn next_job(&mut self) -> Option<Job> {
         let mut roots = self.doc.roots();
         roots.sort_by_key(|item| !item.visible);
-        if let Some(item) = self.repair_view.and_then(|id|self.doc.item(id)) {
+        if let Some(item) = self.repair_input().and_then(|id|self.doc.item(id)).filter(|i|self.doc.parent_of(i.id).is_some()) {
             roots.insert(0,item);
         }
         let bodies =
@@ -338,7 +373,8 @@ impl State {
             } else {
                 self.bodies.remove(&id);
             }
-            self.failures.remove(&id);
+            // Removing a repair input from the scene does not invalidate its evaluation in the tree.
+            if self.doc.parent_of(id).is_none() { self.failures.remove(&id); }
         })
     }
 
@@ -371,7 +407,6 @@ impl State {
     pub(super) fn nested_job(&mut self) -> Option<Job> {
         // Materializing a separate Solid for every level of a long history costs
         // quadratic memory. Measure those intermediates when their row is selected.
-        const EAGER_DEPTH: usize = 128;
         let mut deep = std::collections::HashSet::new();
         if self.doc.items().len() > EAGER_DEPTH {
             let mut path = Vec::new();
@@ -392,14 +427,16 @@ impl State {
             }),
             _ => None,
         };
+        let failed_inputs: std::collections::HashSet<_> = self.failures.keys()
+            .flat_map(|id| self.evaluated_inputs(*id)).map(|i| i.id).collect();
         let bodies = self
             .doc
             .items()
             .iter()
-            .filter(|i| !deep.contains(&i.id) || self.selection.contains(&i.id) || selected_source == Some(i.id))
+            .filter(|i| !deep.contains(&i.id) || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || selected_source == Some(i.id))
             // Input faces supply Hole coordinates even when the input is a primitive.
             .filter(|i| self.doc.parent_of(i.id).is_some()
-                && (i.shape().is_none() || self.selection.contains(&i.id) || hole_sources.contains(&i.id) || selected_source == Some(i.id)))
+                && (i.shape().is_none() || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || hole_sources.contains(&i.id) || selected_source == Some(i.id)))
             .filter_map(|i| {
                 // A hidden measurement needs no new topology names. A named
                 // Hole also uses its input mesh to edit X, Y and Centre.

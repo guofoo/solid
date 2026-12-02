@@ -188,7 +188,7 @@ impl State {
     }
 
     fn require_built_input(&self, body: ItemId) -> Result<(), String> {
-        if let Some(reason) = self.failures.get(&body) {
+        if let Some(reason) = self.failure_text(body) {
             return Err(format!("The selected body could not be built: {reason}"));
         }
         if self.bodies.get(&body).is_some_and(|b| !b.current) {
@@ -204,7 +204,7 @@ impl State {
             Finish::SketchOnFace => "To sketch on a face, pick a flat face of a body that is not part of another",
             Finish::Fillet | Finish::Chamfer => unreachable!("edge tools use edge_modifier"),
         };
-        if let [id] = self.selection.as_slice() { self.require_built_input(*id)?; }
+        if let [id] = self.selection.as_slice() { self.require_built_input(self.repair_input().unwrap_or(*id))?; }
         let [PickedPart { body, part: Part::Face(i), point, .. }] = self.picks.as_slice() else {
             if tool == Finish::Hole && self.picks.is_empty() && self.selection.len() == 1
                 && self.bodies.contains_key(&self.selection[0]) {
@@ -229,7 +229,7 @@ impl State {
             (None, [body]) if !self.part_owners.contains(body) => *body,
             _ => return Err(need.into()),
         };
-        if (self.doc.parent_of(body).is_some() && self.repair_view != Some(body)) || !self.doc.item(body).is_some_and(|i| i.is_body()) {
+        if (self.doc.parent_of(body).is_some() && self.repair_input() != Some(body)) || !self.doc.item(body).is_some_and(|i| i.is_body()) {
             return Err(need.into());
         }
         self.require_built_input(body)?;
@@ -256,12 +256,12 @@ impl State {
 
     pub(super) fn repick_job(&mut self) -> Result<Job,String> {
         use solid_model::Kind;
-        let [body] = self.selection[..] else { return Err("Select a suppressed finishing feature".into()) };
-        let item = self.doc.item(body).filter(|i| i.suppressed).ok_or("Suppress the feature to pick its input")?;
+        let [body] = self.selection[..] else { return Err("Select a failed or suppressed finishing feature".into()) };
+        let item = self.doc.item(body).filter(|_| self.selected_repair() == Some(body)).ok_or("Select a failed or suppressed finishing feature")?;
         let tool = match item.kind {
             Kind::Hole {..} => Finish::Hole, Kind::Shell {..} => Finish::Shell,
             Kind::Fillet {..} => Finish::Fillet, Kind::Chamfer {..} => Finish::Chamfer,
-            _ => return Err("Select a suppressed finishing feature".into()),
+            _ => return Err("Select a failed or suppressed finishing feature".into()),
         };
         if self.picks.is_empty() { return Err("Pick the replacement face or edges first".into()); }
         self.doc.check_enable_copies(body)?;
@@ -270,17 +270,35 @@ impl State {
 
     fn finish_job(&mut self, tool: Finish, repair: bool) -> Result<Job, String> {
         self.pending_modifier = None;
-        let (body, modifier) = match tool {
+        let (picked, mut modifier) = match tool {
             Finish::Fillet | Finish::Chamfer => self.edge_modifier(tool)?,
             Finish::Shell | Finish::Hole => {
                 let (body, face) = self.picked_face(tool)?;
                 (
                     body,
-                    if tool == Finish::Shell { Modifier::Shell(face) } else { Modifier::Hole(rounded_on_face(face)) },
+                    if tool == Finish::Shell { Modifier::Shell(face) } else { Modifier::Hole(if repair {face} else {rounded_on_face(face)}) },
                 )
             }
             Finish::SketchOnFace => unreachable!("placed sketches need no worker"),
         };
+        let mut raw_hit = self.picks.first().map(|p| p.point);
+        let body = if repair { self.selection[0] } else { picked };
+        if repair && picked != body {
+            let source = self.doc.item(picked).filter(|_| self.repair_input() == Some(picked))
+                .ok_or("Pick the replacement on this feature’s input")?;
+            let matrix = placement_matrix(source.position, source.rotation);
+            let place = |p| solid_viewport::math::apply(&matrix,p);
+            match &mut modifier {
+                Modifier::Shell(f) | Modifier::Hole(f) => {
+                    f.point=place(f.point);
+                    f.normal=sub(place(f.normal),place([0.;3]));
+                }
+                Modifier::Fillet(points) | Modifier::Chamfer(points) => {
+                    for p in points { *p=place(*p); }
+                }
+            }
+            raw_hit=raw_hit.map(place);
+        }
         let feature = if repair {
             self.doc.repick_recipe(body,&modifier.pick()).ok_or("Pick a replacement on this feature's input")?
         } else {
@@ -295,9 +313,14 @@ impl State {
             else { self.doc.new_feature_tag(label) };
         tag.capture = !self.picks.is_empty();
         if matches!(tool, Finish::Hole) {
-            tag.set_face_hit(self.picks.first().map(|p| p.point));
+            tag.set_face_hit(raw_hit);
+            if let Some(item) = self.doc.item(body).filter(|_| repair) {
+                if let solid_model::Kind::Hole {at,..} = item.kind {
+                    tag.prefer_hole_entry(at.point,item.pick_names.first().cloned().flatten());
+                }
+            }
         }
-        if let Some(mesh) = self.bodies.get(&body).map(|b| &b.mesh).filter(|m|m.exact) {
+        if let Some(mesh) = self.bodies.get(&picked).map(|b| &b.mesh).filter(|m|m.exact) {
             tag.picks=self.picks.iter().map(|p|match p.part {
                 Part::Face(i)=>mesh.face_name(i as usize).cloned(),
                 Part::Edge(i)=>mesh.edge_name(i as usize),
@@ -329,9 +352,11 @@ impl State {
             Err(err) => return Some(err.message),
         };
         if pending.repair {
-            if !self.doc.apply_repick(body, &pending.modifier.pick(),mesh.captured.clone()) { return Some("The feature could not use that pick".into()); }
+            let pick = mesh.repaired_hole_entry.map(solid_model::FinishPick::Face).unwrap_or_else(||pending.modifier.pick());
+            if !self.doc.apply_repick(body, &pick,mesh.captured.clone()) { return Some("The feature could not use that pick".into()); }
             self.picks.clear();
-            if self.repair_view.take() == Some(body) {
+            self.repair_view = None;
+            if self.doc.parent_of(body).is_some() {
                 self.bodies.remove(&body);
                 self.accept_measure(body,Ok(mesh));
             } else { self.accept_body(body,Ok(mesh)); }
