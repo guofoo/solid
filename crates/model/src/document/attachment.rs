@@ -118,7 +118,8 @@ impl Document {
             let Kind::Sketch(sk) = &mut item.kind else {
                 unreachable!()
             };
-            let separate = sk.attachment.as_ref().is_some_and(|a| a.separate);
+            let separate = sk.attachment.as_ref().map(|a| a.separate)
+                .or_else(|| item.plane_link.map(|link| link.separate)).unwrap_or(false);
             sk.attachment = Some(Box::new(SketchAttachment { target, grid, separate }));
             sk.plane = plane;
             item.position = pose.0;

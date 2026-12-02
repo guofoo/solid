@@ -16,6 +16,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 - Adding a primitive beside a part made on a plane or face uses the rebuilt part’s bounds, including the plane distance and changes to its support.
 
+- Use Pick keeps a plane sketch’s Separate body setting when attaching it directly to a face.
+
 ## v0.22 “Sketch on the part” (2026-12-02)
 
 - In **Edit Sketch** on a flat face, click a support edge and press **Convert**. Shift-click

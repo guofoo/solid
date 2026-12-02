@@ -782,3 +782,41 @@ fn a_converted_edge_reserves_its_missing_generator_even_when_its_stock_exists() 
     assert!(opened.item(sketch).unwrap().pick_names[1].as_ref().unwrap().faces.iter().any(|f| f.item == 3));
     assert_ne!(opened.add(ShapeKind::Box), 3);
 }
+
+#[test]
+fn use_pick_preserves_separate_body_edges_points_and_dimensions() {
+    use solid_model::{PlaneSupport, ReferencePlane};
+    for from_plane in [true, false] {
+        for separate in [true, false] {
+            let (mut doc, stock, direct, mut engine, edges) = attached_box();
+            let name = doc.item(direct).unwrap().pick_names[0].clone().unwrap();
+            let grid = doc.sketch_attachment(direct).unwrap().grid;
+            let plane = doc.sketch_plane_query(direct).unwrap();
+            let frame = engine.build(&plane).unwrap().sketch_frame.unwrap();
+            let sk = if from_plane {
+                let support = solid_model::PlaneFace { target: stock, grid, plane: frame.plane };
+                let datum = doc.add_reference_plane(ReferencePlane {
+                    support: PlaneSupport::Face(support), offset: 3.,
+                }, vec![name.clone()]).unwrap();
+                doc.add_sketch_on_plane(datum).unwrap()
+            } else { direct };
+            doc.sketch_add(sk, Outline::Circle { center: [20., 10.], radius: 2. }).unwrap();
+            if !from_plane {
+                let edge = edges.iter().find(|e| e.boundary && matches!(e.curve,
+                    Some(ProjectedCurve::Line { a, b }) if a[0] == 40. && b[0] == 40.)).unwrap();
+                let reference = doc.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[0];
+                let point = doc.sketch_geometry(sk).unwrap().curves[0].1.center().unwrap();
+                doc.sketch_constrain(sk, Constraint::DistanceToLine(point, reference, 20.)).unwrap();
+            }
+            doc.set_separate_body(sk, separate);
+            let geometry = doc.sketch_geometry(sk).unwrap();
+            let refs = doc.item(sk).unwrap().pick_names.iter().skip(1).cloned().collect::<Vec<_>>();
+            doc.attach_sketch(sk, stock, name, grid, frame.plane, (frame.position, frame.rotation)).unwrap();
+            assert_eq!(doc.sketch_stock(sk), Some((stock, separate)));
+            assert!(doc.item(sk).unwrap().plane_link.is_none());
+            assert_eq!(doc.sketch_geometry(sk).unwrap(), geometry);
+            assert_eq!(&doc.item(sk).unwrap().pick_names[1..], refs);
+            assert_eq!(doc.extrusion_inputs(CombineMode::Union, &[sk], None).unwrap(), (!separate).then_some((sk, stock)));
+        }
+    }
+}
