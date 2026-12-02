@@ -195,11 +195,19 @@ pub(super) fn lower(
                 BoolMode::Difference => g::BoolMode::Difference,
                 BoolMode::Intersection => g::BoolMode::Intersection,
             };
-            let mut base = child(graph, a)?;
+            let mut base = lower(graph, worker, a, stop, depth + 1, origins)?;
             let mut steps = vec![base];
             for tool in tools {
-                let b = child(graph, tool)?;
-                base = node(graph, Op::Boolean { mode }, &[base, b])?;
+                let copies = match origins.separate_copies {
+                    true => feature_copies(graph, worker, tool, stop, depth + 1, origins)?,
+                    false => None,
+                };
+                for b in match copies {
+                    Some(copies) => copies,
+                    None => vec![lower(graph, worker, tool, stop, depth + 1, origins)?],
+                } {
+                    base = node(graph, Op::Boolean { mode }, &[base, b])?;
+                }
                 steps.push(base);
             }
             origins.combination_steps = steps;
@@ -736,6 +744,80 @@ pub(super) fn lower(
             Err(explain("a dimension is outside the exact size range")),
         _ => Err(unsupported()),
     }
+}
+
+/// The copies of a feature Mirror or Pattern as separate tools, each named as its copy is
+/// in the fused tool. The kernel cannot always fuse copies that touch or barely overlap (a
+/// through cut mirrored about the face it passes through); the part combined with each copy
+/// in turn is the same body. `None` for any other tool.
+fn feature_copies(
+    graph: &mut Graph,
+    worker: &makepad_csg_brep_model::engine::Engine,
+    tool: &Solid,
+    stop: &dyn Fn() -> bool,
+    depth: usize,
+    origins: &mut super::names::Origins,
+) -> Result<Option<Vec<NodeId>>, BuildError> {
+    let Solid::Tagged { tag, solid } = tool else { return Ok(None) };
+    if !tag.repeat_tool { return Ok(None); }
+    let mut places = Vec::new();
+    let mut core = solid.as_ref();
+    while let Solid::Placed { solid, position, rotation } = core {
+        if !position.iter().chain(rotation).all(|x| x.is_finite()) { return Ok(None); }
+        places.push((*position, *rotation));
+        core = solid;
+    }
+    match core {
+        Solid::Mirror { offset, keep: true, .. } if offset.is_finite() => {}
+        Solid::Pattern { count, .. } if (2..=crate::EXACT_GROUP_LIMIT as u32).contains(count) => {}
+        _ => return Ok(None),
+    }
+    let owner = tag.item;
+    let first = graph.len();
+    let outer = origins.current_item.replace(owner);
+    let mut copies = (|| -> Result<Vec<NodeId>, BuildError> {
+        let identity = || Op::Place { at: [0.; 3], rotate: [0.; 3], scale: [1.; 3] };
+        match core {
+            Solid::Mirror { solid, plane, offset, .. } => {
+                let source = lower(graph, worker, solid, stop, depth + 1, origins)?;
+                let (plane, center) = match plane {
+                    Plane3::Xy => (g::MirrorPlane::Xy, [0., 0., *offset]),
+                    Plane3::Xz => (g::MirrorPlane::Xz, [0., *offset, 0.]),
+                    Plane3::Yz => (g::MirrorPlane::Yz, [*offset, 0., 0.]),
+                };
+                let image = node(graph, Op::Mirror { plane, center, keep: false }, &[source])?;
+                origins.copy_counts.insert(owner, 2);
+                origins.instance(graph, image, owner, 1, worker);
+                Ok(vec![source, image])
+            }
+            Solid::Pattern { solid, step, count } => {
+                let source = lower(graph, worker, solid, stop, depth + 1, origins)?;
+                origins.copy_counts.insert(owner, *count);
+                let mut copies = Vec::new();
+                for i in 0..*count {
+                    check_cancelled(stop)?;
+                    let op = if i == 0 { identity() } else {
+                        let (at, rotate) = step.placement(i);
+                        Op::Place { at, rotate, scale: [1.; 3] }
+                    };
+                    let copy = node(graph, op, &[source])?;
+                    origins.instance(graph, copy, owner, i, worker);
+                    copies.push(copy);
+                }
+                Ok(copies)
+            }
+            _ => unreachable!("checked above"),
+        }
+    })();
+    origins.current_item = outer;
+    for &(position, rotation) in places.iter().rev() {
+        for copy in copies.iter_mut().flatten() {
+            *copy = placed(graph, *copy, position, rotation, [1.; 3])?;
+        }
+    }
+    let copies = copies?;
+    origins.claim(graph, first, tag);
+    Ok(Some(copies))
 }
 
 impl crate::Profile {

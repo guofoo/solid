@@ -1,8 +1,8 @@
 //! Check the pose that will actually be stored, including restored fixed anchors and
 //! radii reconstructed from arc endpoints. Tolerances do not depend on the sketch extent.
 use super::{cad, directed, wrapped, SolveError, P2};
-const MM: f64 = 1e-6;
-const DEGREES: f64 = 1e-6;
+const MM: f64 = crate::SMALLEST_LENGTH;
+const DEGREES: f64 = crate::SMALLEST_ANGLE;
 
 fn sub(p: P2, q: P2) -> P2 {
     [p[0] - q[0], p[1] - q[1]]

@@ -414,9 +414,9 @@ mod tests {
             let actions = cx.capture_actions(|cx| cx.widget_action(menu, tree_menu::MenuAction::Chosen(index)));
             assert!(app.take_menu_command(&mut cx, &actions));
             assert!(!app.s.mirror_waiting(), "{choice} ends the wait");
-            let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
+            let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
             while app.s.pending_pattern.is_some() {
-                assert!(std::time::Instant::now() < until);
+                assert!(std::time::Instant::now() < until, "the Mirror about {choice} was not built");
                 app.take_built(&mut cx);
                 std::thread::yield_now();
             }
