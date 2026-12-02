@@ -535,6 +535,7 @@ enum Purpose {
 fn solve(
     sketch: &SketchGeometry, drag: Option<(PointId, P2)>, purpose: Purpose, holds: Holds<'_>,
 ) -> Result<Solved, SolveError> {
+    let _timer = crate::sketch_trace::span(if matches!(purpose, Purpose::Inspect) { "inspect" } else { "solve" });
     let (mut adapter, implicit) = build_system(sketch, matches!(purpose, Purpose::ReadDirectedAngles))?;
     let drag = drag
         .map(|(id, to)| -> Result<_, String> {

@@ -173,6 +173,7 @@ pub fn compose(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, pic
 
 pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved: &Solved, picks: &[Pick],
     matrix: M34, show_marks: bool, corners: &HashMap<(u32, u32), [bool; 2]>) -> Display {
+    let _mesh = solid_engine::sketch_trace::span("drawing");
     let curves = Curves::new(sk, g, corners);
     let (u, v, _) = solid_engine::plane_axes(sk.plane);
     let local = |p: P2| std::array::from_fn(|i| u[i] * p[0] + v[i] * p[1]);
@@ -189,6 +190,7 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
     } else {
         SketchLook::Active
     };
+    let labels = solid_engine::sketch_trace::span("labels");
     let mut guides = vec![];
     let mut rows: Vec<(P2, Vec<u64>)> = vec![];
     for &(key, c) in &g.constraints {
@@ -230,6 +232,7 @@ pub fn compose_with_corners(id: ItemId, sk: &Sketch, g: &SketchGeometry, solved:
         });
     }
     display.relation_rows = rows.into_iter().map(|(_, row)| row).collect();
+    drop(labels);
     let look = |picked, free| {
         if picked {
             SketchLook::Preview

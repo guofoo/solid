@@ -513,6 +513,7 @@ impl State {
     pub fn preview_point_drag(&mut self, target: P2) -> Option<String> {
         let e = self.editor.as_mut()?;
         let Some(Drag::Point(d)) = &mut e.drag else { return None };
+        solid_engine::sketch_trace::mark("drag-move");
         let mut geometry = self.doc.sketch_geometry(e.id)?;
         d.target = target;
         let message = match geometry.inspect(Some((d.point, target))) {

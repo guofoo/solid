@@ -32,6 +32,7 @@ mod face_plane;
 pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
 mod sketch;
+pub mod sketch_trace;
 mod stl;
 mod topology;
 mod worker;

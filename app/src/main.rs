@@ -999,6 +999,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             dimensions::move_point(doc, id, p, target)
         }
         Field::Dimension(k) => {
+            solid_engine::sketch_trace::mark("dimension");
             let message = match doc.sketch_set_dimension(id, k, value) {
                 Ok(()) => doc.sketch_constraint_name(id, k).unwrap(),
                 Err(reason) => reason,
@@ -1594,6 +1595,7 @@ impl App {
     }
 
     fn refresh_panels(&mut self, cx: &mut Cx) {
+        let _timer = solid_engine::sketch_trace::span("panel");
         let s = &self.s;
         let sketching = s.editor.is_some();
         self.ui.view(cx, ids!(feature_bar)).set_visible(cx, !sketching);
@@ -2838,6 +2840,8 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
+        if matches!(event, Event::KeyDown(k) if k.key_code == KeyCode::ReturnKey) { solid_engine::sketch_trace::mark("Return"); }
+        let _frame = matches!(event, Event::Draw(_)).then(|| solid_engine::sketch_trace::span("frame"));
         if self.s.confirm_discard.is_some() || self.s.section_face_pending() {
             if let Some(input) = self.input_interaction(cx, event) {
                 if self.s.begin_interaction(input) {
