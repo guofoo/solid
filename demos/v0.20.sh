@@ -329,7 +329,11 @@ with opened(bracket,'measured-bracket') as w:
     r=3.5/math.sqrt(2)
     at('Iso',(3.5,45-r,20-r))
     w.expect('Axis of Hole 1 to Axis of Hole 2: 40 mm')
-    w.frame('axis-spacing')
+    pixels, channels = png(w.frame('axis-spacing'))
+    u, v = screen(w,bounds,(3.5,45,0),'Iso')
+    neighbourhood = (pixels[y][x*channels:x*channels+3]
+                      for x in range(u-8,u+9) for y in range(v-8,v+9))
+    assert any(r > 150 and r-g > 80 and b-g > 60 for r,g,b in neighbourhood), 'missing axis spacing guide'
 print('ok   bracket bores read 7 mm, 15 mm to the top and 20 mm to each end',flush=True)
 print('PASS')
 PY
