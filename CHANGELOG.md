@@ -6,6 +6,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 - Loft and Sweep ask for unused sketches when a reference plane is selected. The selection and unsaved edits are kept.
 
+- New items leave missing sketch supports and named edges and faces available for repair. Save checks that Open can read the file before replacing the previous copy.
+
 ## v0.22 “Sketch on the part” (2026-12-02)
 
 - In **Edit Sketch** on a flat face, click a support edge and press **Convert**. Shift-click

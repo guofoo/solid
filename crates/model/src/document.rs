@@ -97,6 +97,30 @@ impl Item {
         if let Kind::Sketch(s) = &self.kind { Some(s) } else { None }
     }
 
+    /// A missing support or generator still owns its id, including in a corner's lineage.
+    fn highest_item_id(&self) -> ItemId {
+        fn highest_surface(face: &solid_engine::SurfaceName) -> ItemId {
+            face.parents.iter().map(highest_surface).fold(face.item, ItemId::max)
+        }
+        let mut highest = self.id;
+        if let Some(attachment) = self.sketch().and_then(|s| s.attachment.as_ref()) {
+            highest = highest.max(attachment.target);
+        }
+        if let Some(link) = self.plane_link {
+            highest = highest.max(link.plane);
+        }
+        if let Some(plane) = self.reference_plane() {
+            for face in plane.support.faces() {
+                highest = highest.max(face.target);
+            }
+        }
+        for name in self.pick_names.iter().flatten() {
+            highest = name.faces.iter().chain(name.ends.iter().flatten()).map(highest_surface)
+                .chain(name.removed_owners.keys().copied()).fold(highest, ItemId::max);
+        }
+        highest
+    }
+
     fn place(&self, solid: Solid) -> Solid {
         Solid::Placed { solid: Box::new(solid), position: self.position, rotation: self.rotation }
     }
@@ -276,7 +300,7 @@ impl Document {
     /// A document that holds `items`, as if just opened: no history, not modified. New items get
     /// ids from `next_id` on, or from above the largest id in `items` if that is higher.
     pub(crate) fn with_items(items: Vec<Item>, next_id: ItemId) -> Document {
-        let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
+        let next_id = items.iter().map(|item| item.highest_item_id().saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
             insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
@@ -650,7 +674,7 @@ impl Document {
     fn insert(&mut self, item: Item) -> ItemId {
         let id = item.id;
         self.record();
-        self.next_id = id.saturating_add(1);
+        self.next_id = item.highest_item_id().saturating_add(1);
         self.items.push(item);
         self.changed();
         id
@@ -1003,6 +1027,7 @@ impl Document {
         edit(&mut item);
         if item != self.items[index] {
             self.record();
+            self.next_id = self.next_id.max(item.highest_item_id().saturating_add(1));
             self.items[index] = item;
             let since = self.local_edits.filter(|r| r.0 == id).map_or(self.revision, |r| r.1);
             self.changed();

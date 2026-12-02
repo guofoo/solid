@@ -743,3 +743,42 @@ fn a_through_cut_on_a_referenced_sketch_preserves_both_file_features_and_release
     assert!(released.contains(r#""version": 22"#));
     assert_eq!(Document::from_json(&released).unwrap().to_json(), released);
 }
+
+#[test]
+fn a_missing_support_keeps_its_id_when_its_sketch_is_extruded_and_saved() {
+    for converted in [false, true] {
+        let (mut doc, stock, sketch, _, edges) = attached_box();
+        if converted {
+            let edge = edges.iter().find(|edge| edge.boundary).unwrap();
+            doc.convert_edges(sketch, std::slice::from_ref(edge), true).unwrap();
+        }
+        doc.sketch_add(sketch, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+        doc.set_separate_body(sketch, true);
+        let text = doc.to_json().replace(&format!(r#""body":{stock},"#), r#""body":3,"#);
+        let path = std::env::temp_dir().join(format!("solid-missing-support-{}-{converted}.solid", std::process::id()));
+        std::fs::write(&path, text).unwrap();
+        let mut opened = Document::open(&path).unwrap();
+        assert_eq!(opened.sketch_stock(sketch), Some((3, true)));
+        let body = opened.extrude(sketch, 4.).unwrap();
+        opened.save(&path).unwrap();
+        let reopened = Document::open(&path).unwrap();
+        assert_ne!(body, 3);
+        assert_eq!(reopened.to_json(), opened.to_json());
+        assert!(reopened.item(3).is_none());
+        std::fs::remove_file(path).unwrap();
+    }
+}
+
+#[test]
+fn a_converted_edge_reserves_its_missing_generator_even_when_its_stock_exists() {
+    let (mut doc, _, sketch, _, edges) = attached_box();
+    let edge = edges.iter().find(|edge| edge.boundary).unwrap();
+    doc.convert_edges(sketch, std::slice::from_ref(edge), true).unwrap();
+    let mut names = doc.item(sketch).unwrap().pick_names.clone();
+    names[1].as_mut().unwrap().faces[0].item = 3;
+    doc.set_pick_names(sketch, names);
+    let text = doc.to_json();
+    let mut opened = Document::from_json(&text).unwrap();
+    assert!(opened.item(sketch).unwrap().pick_names[1].as_ref().unwrap().faces.iter().any(|f| f.item == 3));
+    assert_ne!(opened.add(ShapeKind::Box), 3);
+}
