@@ -1,5 +1,5 @@
 //! Evaluation after an ordinary build failed. All outcomes belong to this build alone.
-use super::{CombineMode, Document, ItemId, Kind};
+use super::{CombineMode, Document, ExtrusionEnd, ItemId, Kind};
 use solid_engine::{Engine, Mesh};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -144,7 +144,8 @@ impl Document {
                             | Kind::Hole { .. }
                             | Kind::Rib { .. }
                     ) || repeat
-                        || bad_tool.is_some();
+                        || bad_tool.is_some()
+                        || matches!(item.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind);
                     let mesh = if waiting_for.is_none() && can_pass && stock.is_some() {
                         // Recompile with the stock placement, including translated and rotated inputs.
                         result.omitted.insert(item.id);

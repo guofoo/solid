@@ -3,9 +3,10 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.21 and v0.24 are done and tagged. The first batch of
+**Status (2026-12-02): v0.1 to v0.21, v0.24 and v0.25 are done and tagged. The first batch of
 2026-12-02 (v0.15 to v0.19) is complete. In work, from the batch a by-hand survey ordered
-(decision N-055): v0.22, v0.23, v0.25, v0.26, v0.27 and v0.28.**
+(decision N-055): v0.22, v0.23, v0.26, v0.27 and v0.28, and v0.25.1, which makes a large
+sketch keep up. Two independent reviews of the day's versions are running.**
 
 ## How this roadmap works
 
@@ -363,6 +364,21 @@ midway between the ends, the gusset mirrored across it; the bracket made 120 lon
 gussets still 10 mm from their ends. A plane 20 above Top with a part on it. The section on
 a plane. A plane's face taken away, the message, and Use Pick.
 
+### v0.25 "Sketch more"
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.25.sh` plays the demo below and checks it.
+Cut: a pattern's count cannot be changed after it is made.
+
+- A circle is sized and dimensioned by its diameter. A rectangle from its centre, and a
+  Midpoint relation.
+- Mirror, Pattern (a row or a ring) and Offset inside a sketch, tied to their originals.
+- Trim: a piece of a line, circle or arc between two crossings (decision N-061).
+
+Demo script: a 100 by 70 rectangle from its centre, widened and still centred; five vents
+from one by a pattern; four bosses from one by two mirrors, and the first one moved; a
+groove from a circle by Offset, and the circle resized; a circle and a rectangle trimmed
+into a keyhole and extruded, the volume against its formula.
+
 ## Next
 
 ### In work: the batch ordered by a by-hand survey (decision N-055)
@@ -388,11 +404,6 @@ blind pockets when the wall was made 3 thick.
 
 - Extrude Cut and Hole: Through All, Up to Next, Up to a picked face.
 - A cut's depth is shown and edited on the cut, not on a hidden row under it.
-
-### v0.25 "Sketch more"
-
-- A rectangle from its centre; a diameter dimension; Mirror and Pattern inside a sketch;
-  Offset; Trim.
 
 ### v0.26 "Holes and ribs"
 

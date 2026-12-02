@@ -25,7 +25,7 @@ impl Repeat {
         let mut seed = &source;
         while let Solid::Tagged { solid, .. } = seed { seed = solid; }
         if matches!(self.operation, RepeatOperation::AlongEdge { .. } | RepeatOperation::OnFace { .. } | RepeatOperation::AboutPick { .. })
-            || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. }))
+            || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. }))
         {
             return Some(Solid::DeferredRepeat { solid: Box::new(source), repeat: Box::new(self) });
         }

@@ -148,6 +148,7 @@ with opened(file('side',[box(1,'Plate',60,20,40)])) as w:
     w.measure('Plate',48000)
     w.circle_on('Right',3)
     w.press('Extrude')
+    w.sees('button "Union 1"')
     w.press('Plate')
     w.field(1,100)
     w.measure('Union 1',80000+math.pi*9*10,'110 x 20 x 40')

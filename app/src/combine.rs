@@ -112,7 +112,7 @@ impl State {
 
     pub(super) fn combination_notice(&self, id: ItemId) -> Option<String> {
         let item = self.doc.item(id)?;
-        let Kind::Combine { mode, inputs } = &item.kind else { return None };
+        let Kind::Combine { mode, inputs, .. } = &item.kind else { return None };
         if item.suppressed || self.failures.contains_key(&id) { return None; }
         let report = match self.bodies.get(&id) {
             Some(body) if body.current => body.mesh.combination?,
@@ -285,7 +285,7 @@ impl State {
             Kind::Mirror { .. } => "Mirror".into(),
             Kind::Plane(_) => "Reference plane".into(),
             Kind::Rib { .. } => "Rib (mm)".into(),
-            Kind::Combine { mode, inputs } => format!("{mode:?} of {} bodies", inputs.len()),
+            Kind::Combine { mode, inputs, .. } => format!("{mode:?} of {} bodies", inputs.len()),
         }
     }
 

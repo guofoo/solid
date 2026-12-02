@@ -17,8 +17,11 @@ pub use hole::{HoleSpec, HoleShape, HoleKind, Metric};
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod extrusion_tests;
 
 pub use document::{Axis, HistoryBuild, HistoryRow, FinishPick, CombineMode, Document, DrawRelation, LooseCurve, SketchPoint, SketchRowDirection, Item, ItemId, Kind, OutlineId, PatternKind, Sketch, SketchAttachment};
+pub use document::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, ExtrusionSettings, PreparedExtrusion};
 pub use document::{PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 pub use file::{FileVersion, PreparedSave, WriteMode};
 pub use shape::{Shape, ShapeKind};
