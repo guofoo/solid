@@ -76,6 +76,31 @@ pub(super) fn read_value(text: &str, quantity: Quantity) -> Result<f64, NumberEr
     Ok(value)
 }
 
+/// Read two expressions separated by a comma or whitespace. Try whole expressions
+/// on each side so spaces inside units, parentheses and sums remain usable.
+pub(super) fn read_pair(text: &str, left: Quantity, right: Quantity, hint: &str) -> Result<[f64; 2], String> {
+    let text = text.trim();
+    let pair = |a: &str, b: &str| {
+        if [a.trim(), b.trim()].iter().any(|part| part.starts_with(',') || part.ends_with(',')) {
+            return Err(hint.to_owned());
+        }
+        let a = read_value(a, left).map_err(|e| e.explain(a, || hint.into()))?;
+        let b = read_value(b, right).map_err(|e| e.explain(b, || hint.into()))?;
+        Ok([a, b])
+    };
+    let mut error = hint.to_owned();
+    if let Some((a, b)) = text.split_once(',').filter(|(_, b)| !b.contains(',')) {
+        match pair(a, b) {
+            Ok(values) => return Ok(values),
+            Err(why) => error = why,
+        }
+    }
+    for (i, _) in text.match_indices(char::is_whitespace) {
+        if let Ok(values) = pair(&text[..i], &text[i..]) { return Ok(values); }
+    }
+    Err(error)
+}
+
 struct Reader<'a> {
     rest: &'a str,
     expected: Dimension,

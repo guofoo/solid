@@ -2,6 +2,12 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- Sketch Row accepts `5 8 X` and `5, 8, X` for five instances spaced 8 mm along X.
+  Rectangle sizes and coordinate pairs in the path field also accept spaces or commas.
+  An invalid entry leaves the sketch intact and shows how to correct it.
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces

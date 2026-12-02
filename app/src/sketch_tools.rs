@@ -272,21 +272,18 @@ impl Drawing {
         let outline = match self.tool {
             SketchTool::Rectangle | SketchTool::CentreRectangle => {
                 let text = text.trim();
-                let parts: Vec<_> = if text.contains(['x', 'X']) {
-                    text.split(['x', 'X']).collect()
-                } else if text.contains(',') {
-                    text.split(',').collect()
+                let message = "Enter two positive rectangle sizes, such as 40 x 20";
+                let values = if let Some((w, h)) = text.split_once(['x', 'X']) {
+                    let value = |part: &str| read_value(part, Quantity::Length)
+                        .map_err(|e| e.explain(part, || message.into()));
+                    value(w).and_then(|w| Ok([w, value(h)?]))
                 } else {
-                    text.split_whitespace().collect()
+                    super::field_number::read_pair(text, Quantity::Length, Quantity::Length, message)
                 };
-                let message = || "Enter two positive rectangle sizes, such as 40 x 20".to_string();
-                let [w, h] = parts.as_slice() else { return Effect::Say(message()); };
-                let values = [w, h].map(|part| read_value(part, Quantity::Length)
-                    .map_err(|error| error.explain(part, message)));
                 let [w, h] = match values {
-                    [Ok(w), Ok(h)] if w > 0. && h > 0. => [w, h],
-                    [Err(message), _] | [_, Err(message)] => return Effect::Say(message),
-                    _ => return Effect::Say(message()),
+                    Ok([w, h]) if w > 0. && h > 0. => [w, h],
+                    Err(why) => return Effect::Say(why),
+                    _ => return Effect::Say(message.into()),
                 };
                 let p = self.pointer.unwrap_or(a);
                 let size = [w, h];
@@ -455,12 +452,8 @@ pub fn path_text(o: &Outline) -> String {
 }
 pub fn parse_path(text: &str) -> Result<Outline, String> {
     let pair = |s: &str| {
-        let message = || format!("Expected a finite u,v pair at '{s}'");
-        let (u, v) = s.split_once(',').ok_or_else(message)?;
-        // A comma separates coordinates in this field.
-        if v.contains(',') { return Err(message()); }
-        let value = |x: &str| read_value(x, Quantity::Length).map_err(|error| error.explain(x, message));
-        Ok([value(u)?, value(v)?])
+        super::field_number::read_pair(s, Quantity::Length, Quantity::Length,
+            &format!("Expected two finite coordinates at '{s}', for example 10 20 or 10,20"))
     };
     let mut parts = text.split(';');
     let start = pair(parts.next().unwrap())?;
