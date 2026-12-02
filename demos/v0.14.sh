@@ -121,9 +121,12 @@ print('ok   short top edge after 60 to 200, save and reopen',flush=True)
 legacy=data['items']
 del legacy[-1]['pick_names']
 with opened(write('legacy-points',legacy,10)) as w:
-    # With the old point in the interior of the wide plate, the long edge is nearest.
+    w.select('Fillet 1 (failed)')
+    wait(w.ui,lambda t:'The edge is no longer at the stored point. Pick it again.' in t,'stranded point refused')
+legacy[-1]['fillet']['edges']=[[30,5,20]]
+with opened(write('legacy-on-edge',legacy,10)) as w:
     w.measure('Fillet 1',80000-removed(200))
-print('ok   version 10 still uses its point',flush=True)
+print('ok   version 10 uses a point on its edge and refuses a distant one',flush=True)
 
 def rect(i,x=0): return dict(id=i,type='rect',center=[x,0],size=[60,40])
 def sketch(i,name,loops): return item(i,name,sketch=dict(plane='xz',outlines=loops))
