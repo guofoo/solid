@@ -11,6 +11,11 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Slots and their sketch mirrors keep their distances from a resized support.
   A conflict names the dimensions involved.
 
+- Centre keeps a Hole at the middle of its named face, or on the axis of a round
+  face. Its mirrors and patterns follow. Enter X or Y or choose From two edges
+  to change how it is placed. The Hole panel shows the current placement.
+  A document with a centred Hole uses file version 29.
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces
