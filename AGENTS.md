@@ -17,14 +17,21 @@ Set by the owner on 2026-11-30.
   does not do routine development or routine testing. It keeps the work going without waiting
   for the owner, records its decisions in `docs/DECISIONS.md` and reports a few times a day.
   Only a critical decision waits for the owner (decision N-045).
-- **Codex agents come first** for delegated work: use them more and Claude agents less. They are
-  started with the `codex` CLI, each in its own git worktree, at high reasoning effort or above,
-  with the sandbox off (owner's approval, 2026-12-01, decision N-037). A Codex agent builds,
-  tests, launches the app's window hidden, runs the demo scripts and commits on its own branch.
-- **Claude subagents** run Opus 5.5 at high effort or above. They take what a Codex agent cannot
-  do, and a second look by someone who did not write the code when one is wanted.
+- **Two Codex agents at a time, and Claude subagents for the rest** (owner, 2026-12-02,
+  decision N-084). Codex agents are started with the `codex` CLI, each in its own git
+  worktree, at high reasoning effort or above, with the sandbox off (owner's approval,
+  2026-12-01, decision N-037). A Codex agent builds, tests, launches the app's window hidden,
+  runs the demo scripts and commits on its own branch.
+- **Claude subagents** run Opus 5.5 at high effort or above, and do the same work in the
+  same way. A review is given to an agent of the other kind than the one that wrote the code
+  where that is possible.
 - **Codex models**: `gpt-6.2-sol` at high effort by default; `gpt-6.2-astra` at high effort or
   above for hard work (tricky geometry, debugging, reviews).
+- **The kernel is reviewed by the architect.** A change under `vendor/csg_brep` or
+  `vendor/csg_brep_model` comes as commits of its own, and the architect reads it, has the
+  kernel's tests run and compares the table of volumes (`tools/gate/volumes.txt`) on `main`
+  and on the branch before it is merged (owner, 2026-12-02, decision N-085). This one review
+  is not delegated.
 - **Every agent works in its own git worktree** and never edits the shared checkout in place.
   The architect merges. A merge conflict with substance goes back to the engineer who wrote
   one side of it, with a description of the other side. When several branches are ready at once,

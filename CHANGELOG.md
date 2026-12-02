@@ -9,8 +9,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   approximate ("about 94204 mm3") and leave it out of STEP; it now stays exact at
   94,200.398 mm3 and says "A copy removes no additional material". The same holds for a
   picked face, a pattern whose copy lies in air against a face, a boss copy wholly inside
-  the part, and a copy that meets the part along an edge only. This was already so in
-  v0.30.5. A copy that changes the part and cannot be verified, such as a slot copy that
+  the part, and a copy that meets the part along an edge only. The fault was already
+  there in v0.30.5. A copy that changes the part and cannot be verified, such as a slot copy that
   meets the first slot along a line, is still shown as approximate and says so.
 - "The repeated feature leaves pieces that do not touch" is said only when a copy makes a
   new loose piece. A part that was already in two pieces no longer gets it from every
@@ -23,10 +23,16 @@ One entry per version: what a user can now do, and what is known not to work yet
   still opens.
 - While the feature built from a sketch has failed or waits for a failed input, the
   sketch is shown, so you can see what to fix. It is hidden again when the feature builds.
-- The tests of the recovery copies, the Recent list, the file lock and the Mirror plane
-  list wait for what they need up to `tools/gate/hang-seconds`, and the file-lock test no
-  longer measures time: it checks that the Save finished, with its notice, while another
-  process held the lock.
+- A Quit or a close held while a file is being written brings the recovery copy up to
+  date at once. A second Quit still ends at once, and the copy then holds every edit made
+  before the first Quit. This replaces what v0.30.6 said: that a second Quit keeps "the
+  last recovery copy that was written", which could miss the newest edits.
+- The reason an approximate body is approximate can be read in full in the panel.
+- Every test waits for what it needs up to `tools/gate/hang-seconds`; none ends on a clock
+  of its own, and the file-lock test no longer measures time: it checks that the Save
+  finished, with its notice, while another process held the lock. A test reads the
+  sources and fails on a wait with a literal number of seconds outside four places it
+  names. A test that runs itself in a second process fails if that process ran no test.
 - A pattern of cuts no longer runs out of time. The knob's twelve flutes round its
   filleted head built for 20 s of processor time and were given up at 15 ("approximate:
   the exact build timed out", every time, and after reopening); they now build exact at
@@ -46,19 +52,16 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 **Known problems**
 
-- The helpers behind the Save and Open tests in `app/src/main.rs` still stop on a clock
-  of 5 to 20 seconds; they are repaired with the split of that file.
-- A second Quit during a Save that hangs ends at once. Edits made after the last recovery
-  copy are then in neither file.
-- The reason an approximate body is approximate is cut off in the panel.
+- Four tests still hold a lock or a write for one to four seconds to stand for a slow
+  disk. They never end a wait: a busy machine can only make them weaker, not fail them.
 - The knob's twelve flutes still take about 9.5 s of processor time (16 flutes 13 s, 24
-  flutes 17 s, a hundred holes in a plate 17 s), longer than the first 5 s: the part shows
+  flutes 17 s, a hundred holes in a plate 12 to 17 s), longer than the first 5 s: the part shows
   "the exact body is still being built" for that time. Most of it is the kernel
   measuring the filleted head's curved faces, and joining and naming many holes.
 - Two holes of one sketch that touch each other make the part approximate, as before, and
   its approximate volume is wrong (a 60 x 6 x 40 plate with two touching 10 mm holes
   reads about 8,972 mm3, where it is 13,457.5).
-- The other known problems of v0.30.6 stand.
+- The other known problems of v0.30.6 stand, except those repaired above.
 
 ## v0.30.6: the repairs for the third by-hand session (2026-12-02)
 

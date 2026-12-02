@@ -123,9 +123,9 @@ fn revolve_command_tries_the_next_centreline_after_a_crossing_axis() {
     app.s.selection = vec![id];
     app.document_changed(&mut cx);
     app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.ui.label(&cx, ids!(status)).text().contains("Building") {
-        assert!(std::time::Instant::now() < until);
+        assert!(std::time::Instant::now() < until, "the Revolve was not built");
         app.take_built(&mut cx);
         std::thread::sleep(std::time::Duration::from_millis(2));
     }
@@ -222,9 +222,9 @@ fn cut_command_removes_material_from_a_translated_slanted_ledge() {
         &mut cx,
         Command::Sketch(SketchCommand::Feature(Feature::Cut)),
     );
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.selection.len() == 2 {
-        assert!(std::time::Instant::now() < until);
+        assert!(std::time::Instant::now() < until, "the Cut was not built");
         app.take_built(&mut cx);
         std::thread::sleep(std::time::Duration::from_millis(2));
     }

@@ -391,6 +391,17 @@ fn a_build_status_or_long_mass_readout_cannot_move_the_position_field() {
     app.refresh_measure(&mut cx);
     assert_eq!(position(&mut cx), building);
     assert_eq!(app.ui.label(&cx, ids!(build_state)).text(), reason);
+    // Review E, S6: with the sizes and the mass shown, the longest reason a body is
+    // approximate is read in full above the position fields.
+    app.s.failures.clear();
+    app.refresh_measure(&mut cx);
+    let longest = "approximate: a loft between a round and a straight-sided section uses triangles";
+    app.ui.label(&cx, ids!(build_state)).set_text(&mut cx, longest);
+    assert_eq!(position(&mut cx), building);
+    let note = app.ui.label(&cx, ids!(build_state)).area().rect(&cx);
+    let readouts = app.ui.widget(&cx, ids!(readouts)).area().rect(&cx);
+    assert!(note.size.y > 30., "the reason wraps onto several lines: {note:?}");
+    assert!(note.pos.y + note.size.y <= readouts.pos.y + readouts.size.y, "{note:?} is cut off by {readouts:?}");
 }
 
 #[cfg(test)]

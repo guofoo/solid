@@ -1,3 +1,5 @@
+#[path = "support/child.rs"]
+mod support;
 use solid_engine::{Engine, MeshEngine};
 use solid_model::{Document, ShapeKind};
 use std::{fs, path::Path};
@@ -198,11 +200,9 @@ fn naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fr
         doc.shell(stock, 1., None).unwrap();
         save(&mut doc, &dir.join(format!("{name}.solid")));
     }
-    let status = std::process::Command::new(std::env::current_exe().unwrap())
-        .args(["--exact","naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process"])
-        .env(CASE,&dir).status().unwrap();
+    support::run_test_in_child("naming_and_saving_every_version_and_item_kind_reopens_the_same_bodies_in_a_fresh_process",
+        std::process::Command::new(std::env::current_exe().unwrap()).env(CASE,&dir));
     fs::remove_dir_all(dir).unwrap();
-    assert!(status.success());
 }
 
 #[test]
