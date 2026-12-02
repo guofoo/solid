@@ -2,6 +2,41 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.30.7: the repairs for review E and the fourth by-hand session (2026-12-02)
+
+- A Mirror or a pattern whose copy only touches the part keeps the part exact. Mirroring
+  the bracket's slots about the face they pass through used to make the whole part
+  approximate ("about 94204 mm3") and leave it out of STEP; it now stays exact at
+  94,200.398 mm3 and says "A copy removes no additional material". The same holds for a
+  picked face, a pattern whose copy lies in air against a face, a boss copy wholly inside
+  the part, and a copy that meets the part along an edge only. This was already so in
+  v0.30.5. A copy that changes the part and cannot be verified, such as a slot copy that
+  meets the first slot along a line, is still shown as approximate and says so.
+- "The repeated feature leaves pieces that do not touch" is said only when a copy makes a
+  new loose piece. A part that was already in two pieces no longer gets it from every
+  repeat; a copy left in the air beside it still does. Combine's "The bodies do not
+  touch" follows the same rule.
+- A Sketch Row spacing, a Linear Pattern spacing or a Circular Pattern step smaller than
+  0.000001 mm (or 0.000001 degrees between copies) is refused like 0, with the reason,
+  instead of stacking the copies on the original. A Sketch Ring always spaces its copies
+  over the full turn and needs no such check. A file that already has such a pattern
+  still opens.
+- While the feature built from a sketch has failed or waits for a failed input, the
+  sketch is shown, so you can see what to fix. It is hidden again when the feature builds.
+- The tests of the recovery copies, the Recent list, the file lock and the Mirror plane
+  list wait for what they need up to `tools/gate/hang-seconds`, and the file-lock test no
+  longer measures time: it checks that the Save finished, with its notice, while another
+  process held the lock.
+
+**Known problems**
+
+- The helpers behind the Save and Open tests in `app/src/main.rs` still stop on a clock
+  of 5 to 20 seconds; they are repaired with the split of that file.
+- A second Quit during a Save that hangs ends at once. Edits made after the last recovery
+  copy are then in neither file.
+- The reason an approximate body is approximate is cut off in the panel.
+- The other known problems of v0.30.6 stand.
+
 ## v0.30.6: the repairs for the third by-hand session (2026-12-02)
 
 - Measure could give the wrong spacing between holes on a pitch circle and
