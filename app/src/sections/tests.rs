@@ -311,7 +311,7 @@ fn section_properties_name_the_live_inputs_show_the_mesh_measure_and_draw_the_ow
                 ids!(sweep)
             },
         );
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         while app.s.pending_sections.is_some() {
             assert!(
                 std::time::Instant::now() < deadline,
@@ -520,7 +520,7 @@ fn a_section_reply_commits_the_focused_name_to_its_rendered_sketch_before_select
         }
         let readout = app.ui.label(&cx, ids!(status)).text();
         assert!(readout.starts_with("Distance 5 mm"));
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+        let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         while app.s.pending_sections.is_some() {
             assert!(std::time::Instant::now() < deadline);
             app.take_built(&mut cx);

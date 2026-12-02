@@ -335,6 +335,14 @@ impl Engine {
             return Err(gone());
         }
         let started = Instant::now();
+        // Standalone kernel clients (including STEP) have no recipe clock to inherit.
+        // Under the gate, account their CPU too, so waiting for admission costs no budget.
+        let standalone = if crate::work_time::account().is_none() && crate::work_time::test_hang_limit().is_some() {
+            Some(crate::work_time::WorkTime::new(Duration::from_secs(5)))
+        } else { None };
+        if let Some(budget) = standalone {
+            return budget.run(|| self.ask(steps, want, cancelled));
+        }
         let cpu = crate::work_time::account();
         let expired = || crate::work_time::host_expired().unwrap_or_else(|| started.elapsed() >= Duration::from_secs(5));
         {

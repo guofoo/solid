@@ -694,7 +694,7 @@ fn a_2000_link_mixed_history_opens_builds_on_the_worker_and_saves() {
     let (done, wait) = std::sync::mpsc::channel();
     let worker = Worker::new(Box::new(MeshEngine::new()), Box::new(move || done.send(()).unwrap())).unwrap();
     worker.submit(Job { revision: opened.revision(), bodies: vec![(root, opened.solid_of(root).unwrap())] });
-    wait.recv_timeout(std::time::Duration::from_secs(20)).unwrap();
+    wait.recv_timeout(crate::GATE_WAIT).unwrap();
     let built = worker.poll().unwrap().bodies.pop().unwrap().1.unwrap();
     near(built.volume, expected.volume, 1e-5);
     near(built.max[0] as f64, expected.max[0] as f64 + 1.997, 0.0001);
@@ -722,3 +722,6 @@ fn committing_a_worker_section_checks_its_revision_and_file_invariants() {
     assert!(d.commit_built_section(d.revision(), &loft).is_err());
     roundtrip(&d);
 }
+
+#[cfg(test)]
+const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));

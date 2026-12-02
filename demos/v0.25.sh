@@ -3,6 +3,7 @@
 set -eu
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/demos/lib/gate.sh"
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.25.XXXXXX")}
 mkdir -p "$out"
 SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX") || exit 1
@@ -12,6 +13,8 @@ from contextlib import contextmanager
 import json, math, os, re, subprocess, sys, time
 from pathlib import Path
 
+HANG_SECONDS = int(os.environ["SOLID_TEST_HANG_SECONDS"])
+
 root, out = (Path(v).resolve() for v in sys.argv[1:])
 app = root/'target/release/solid'
 remote = app.with_name('solid-remote')
@@ -19,11 +22,11 @@ remote = app.with_name('solid-remote')
 class Window:
     def rc(self, *args):
         return subprocess.run([remote, str(self.proc.pid), *args], capture_output=True,
-                              text=True, timeout=15).stdout
+                              text=True, timeout=HANG_SECONDS).stdout
     def ui(self):
         return self.rc('ui')
     def expect(self, text):
-        until = time.monotonic()+32
+        until = time.monotonic() + HANG_SECONDS
         while time.monotonic()<until:
             tree = self.ui()
             if text in tree:
@@ -55,7 +58,7 @@ class Window:
         assert dest.stat().st_size>1000
     def volume(self, volume):
         self.press('Extrude 1')
-        until=time.monotonic()+40
+        until=time.monotonic() + HANG_SECONDS
         while time.monotonic()<until:
             tree=self.ui()
             found=re.search(r'mm, volume ([\d.]+) mm3',tree)
@@ -103,7 +106,7 @@ def opened(path):
             yield w
         finally:
             if w.proc.poll() is None:
-                w.rc('quit'); w.proc.wait(timeout=20)
+                w.rc('quit'); w.proc.wait(timeout=HANG_SECONDS)
             assert w.proc.poll() is not None
 
 def empty(name):

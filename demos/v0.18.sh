@@ -4,6 +4,7 @@
 set -eu
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/demos/lib/gate.sh"
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.18.XXXXXX")}
 mkdir -p "$out"
 SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX") || exit 1
@@ -12,6 +13,8 @@ python3 -B - "$root" "$out" <<'PY'
 import copy
 import json
 import os
+
+HANG_SECONDS = int(os.environ["SOLID_TEST_HANG_SECONDS"])
 from pathlib import Path
 import subprocess
 import sys
@@ -23,12 +26,12 @@ reader=root/'crates/engine/tests/step_readback/check.py'
 def export(doc,name,success=True):
     target=out/(name+'.step')
     run=subprocess.run([app,'--export-step',target,doc],capture_output=True,text=True,
-                       env=dict(os.environ,SOLID_ENGINE_TRACE='1'))
+                       env=dict(os.environ,SOLID_ENGINE_TRACE='1'), timeout=HANG_SECONDS)
     trace=out/(name+'.log')
     trace.write_text(run.stdout+run.stderr)
     assert (run.returncode==0)==success,(run.returncode,trace.read_text())
     if success:
-        subprocess.run([sys.executable,'-B',reader,target,'--trace',trace],check=True)
+        subprocess.run([sys.executable,'-B',reader,target,'--trace',trace],check=True, timeout=HANG_SECONDS)
     return run.stdout if success else run.stderr
 
 for stem,count in [('bracket',1),('flange',1),('plate',2),('handle-and-funnel',1)]:

@@ -4,6 +4,7 @@
 set -eu
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/demos/lib/gate.sh"
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.6.XXXXXX")}
 mkdir -p "$out"
 SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX") || exit 1
@@ -18,6 +19,8 @@ import struct
 import subprocess
 import sys
 import time
+
+HANG_SECONDS = int(os.environ["SOLID_TEST_HANG_SECONDS"])
 
 root, out = map(lambda p: Path(p).resolve(), sys.argv[1:])
 app = root / 'target/release/solid'
@@ -55,9 +58,9 @@ def window(file, label, expected, selection=None, text=None, mesh=False, exact_r
     with log.open('w') as sink:
         proc = subprocess.Popen([app,'--remote',file],env=env,stdout=sink,stderr=sink)
         def rc(*args):
-            return subprocess.run([remote,str(proc.pid),*args],capture_output=True,text=True,timeout=5)
+            return subprocess.run([remote,str(proc.pid),*args],capture_output=True,text=True,timeout=HANG_SECONDS)
         try:
-            end = time.monotonic()+35
+            end = time.monotonic() + HANG_SECONDS
             while time.monotonic()<end:
                 data = log.read_text()
                 if proc.poll() is not None:
@@ -73,7 +76,8 @@ def window(file, label, expected, selection=None, text=None, mesh=False, exact_r
             for name in names:
                 result=rc('ui','act',f'q=role=button name="{name}"','press','wait=1')
                 assert 'handled:' in result.stdout, (name,result)
-                for _ in range(300):
+                end = time.monotonic() + HANG_SECONDS
+                while time.monotonic() < end:
                     ui=rc('ui').stdout
                     if 'mm2, centre (' in ui and 'checking exact geometry' not in ui:
                         break
@@ -87,14 +91,13 @@ def window(file, label, expected, selection=None, text=None, mesh=False, exact_r
                     actual=next((line.strip() for line in ui.splitlines() if 'mm3' in line), 'no volume label')
                     display_failures.append(f'{label} should show {text!r}. Window reported {actual}')
             rc('key','c=KeyF','wait=1')
-            time.sleep(.15)
             assert '(failed)' not in ui,label
             rc('grab','out='+str(out/(label+'.png'))).check_returncode()
             print('ok  ',label,flush=True)
         finally:
             if proc.poll() is None:
                 rc('quit').check_returncode()
-                proc.wait(timeout=10)
+                proc.wait(timeout=HANG_SECONDS)
             assert proc.poll() is not None
 
 cylinder = document('cylinder',[item(1,'Cylinder 1',shape=dict(type='cylinder',radius=3.,height=20.))])
@@ -121,7 +124,7 @@ for sample in sorted((root/'samples').glob('*.solid')):
     window(sample,sample.stem,r'\[solid-engine\] (mesh|exact) volume=',exact_roots=exact_samples[sample.stem])
 
 stl=out/'cylinder.stl'
-subprocess.run([app,'--export-stl',stl,cylinder],check=True)
+subprocess.run([app,'--export-stl',stl,cylinder],check=True, timeout=HANG_SECONDS)
 data=stl.read_bytes()
 count,=struct.unpack_from('<I',data,80)
 assert count>0 and len(data)==84+50*count

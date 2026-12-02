@@ -9,6 +9,13 @@ thread_local! {
     static WORKER: RefCell<Option<(Arc<AtomicU64>, u64)>> = const { RefCell::new(None) };
 }
 
+// Set only by test harnesses and demo drivers. Read once per process, outside checkpoints.
+pub(crate) fn test_hang_limit() -> Option<Duration> {
+    static LIMIT: std::sync::OnceLock<Option<Duration>> = std::sync::OnceLock::new();
+    *LIMIT.get_or_init(|| std::env::var("SOLID_TEST_HANG_SECONDS").ok()?.parse::<u64>().ok()
+        .filter(|seconds| *seconds > 0).map(Duration::from_secs))
+}
+
 #[derive(Clone)]
 pub struct WorkTime {
     coordinator_only: std::marker::PhantomData<std::rc::Rc<()>>,
@@ -16,18 +23,20 @@ pub struct WorkTime {
     host_start: u64,
     start: Instant,
     allowance: Duration,
+    wall_limit: Duration,
 }
 
 impl WorkTime {
     pub fn new(allowance: Duration) -> Self {
-        Self { coordinator_only: std::marker::PhantomData, worker_ns: Arc::default(), host_start: thread_cpu_ns(), start: Instant::now(), allowance }
+        let wall_limit = test_hang_limit().unwrap_or(allowance * 3);
+        Self { coordinator_only: std::marker::PhantomData, worker_ns: Arc::default(), host_start: thread_cpu_ns(), start: Instant::now(), allowance, wall_limit }
     }
 
     /// Read only on the coordinator thread that started this recipe. The wall
     /// watchdog also bounds a kernel that never reaches a CPU checkpoint.
     pub fn expired(&self) -> bool {
         let ns = thread_cpu_ns().saturating_sub(self.host_start) + self.worker_ns.load(Ordering::Relaxed);
-        Duration::from_nanos(ns) >= self.allowance || self.start.elapsed() >= self.allowance * 3
+        Duration::from_nanos(ns) >= self.allowance || self.start.elapsed() >= self.wall_limit
     }
 
     pub fn allowance(&self) -> Duration { self.allowance }
@@ -72,9 +81,15 @@ mod tests {
     #[test]
     fn waiting_for_a_processor_does_not_spend_the_builds_cpu_allowance() {
         let mut budget = WorkTime::new(Duration::from_secs(5));
+        budget.wall_limit = Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
         // Move only the wall clock past the CPU allowance; no scheduling margin in the test.
-        budget.start -= Duration::from_secs(8);
+        budget.start -= Duration::from_secs(20);
         assert!(!budget.expired(), "idle time was charged to the recipe");
+        budget.wall_limit = budget.allowance * 3;
+        assert!(budget.expired(), "the interactive watchdog must still fire");
+        budget.wall_limit = Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
+        budget.worker_ns.store(5_000_000_000, Ordering::Relaxed);
+        assert!(budget.expired(), "gate mode must still charge kernel CPU");
     }
     #[test]
     fn cpu_from_several_kernel_calls_is_charged_to_the_same_recipe() {

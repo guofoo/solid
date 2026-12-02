@@ -3,6 +3,7 @@
 set -eu
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/demos/lib/gate.sh"
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.22.XXXXXX")}
 mkdir -p "$out"
 SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX") || exit 1
@@ -11,11 +12,13 @@ python3 - "$root" "$out" <<'PY'
 import contextlib, json, math, os, re, struct, subprocess, sys, tempfile, time
 from pathlib import Path
 
+HANG_SECONDS = int(os.environ["SOLID_TEST_HANG_SECONDS"])
+
 root, out = (Path(p).resolve() for p in sys.argv[1:])
 app, remote = (root/'target/release'/p for p in ('solid','solid-remote'))
 
 def wait(read, predicate, label):
-    until = time.monotonic() + 32
+    until = time.monotonic() + HANG_SECONDS
     while time.monotonic() < until:
         value = read()
         if predicate(value):
@@ -25,7 +28,7 @@ def wait(read, predicate, label):
 
 class Window:
     def rc(self, *args):
-        return subprocess.run([remote, str(self.proc.pid), *args], text=True, capture_output=True, timeout=8).stdout
+        return subprocess.run([remote, str(self.proc.pid), *args], text=True, capture_output=True, timeout=HANG_SECONDS).stdout
     def ui(self):
         return self.rc('ui')
     def expect(self, text):
@@ -101,7 +104,7 @@ def opened(file, **environment):
         finally:
             if w.proc.poll() is None:
                 w.rc('quit')
-                w.proc.wait(timeout=15)
+                w.proc.wait(timeout=HANG_SECONDS)
             assert w.proc.poll() is not None
 
 def item(i, name, **kind):

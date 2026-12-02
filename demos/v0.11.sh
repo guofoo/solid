@@ -5,6 +5,7 @@ set -u
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+. "$ROOT/demos/lib/gate.sh"
 APP="$ROOT/target/release/solid"
 REMOTE="$ROOT/target/release/solid-remote"
 OUT=${1:-}
@@ -34,10 +35,9 @@ stop_app() {
     [ -n "$PID" ] || return 0
     if ps -p "$PID" >/dev/null; then
         "$REMOTE" "$PID" quit >/dev/null 2>&1
-        i=0
-        while ps -p "$PID" >/dev/null && [ $i -lt 50 ]; do
+        deadline=$(demo_deadline)
+        while ps -p "$PID" >/dev/null && demo_waiting "$deadline"; do
             sleep 0.1
-            i=$((i + 1))
         done
         if ps -p "$PID" >/dev/null; then
             echo "  (the app did not quit: pid $PID is still running; quit it with: $REMOTE $PID quit)"
@@ -66,15 +66,14 @@ start_app() {
     RUN=$((RUN + 1))
     MAKEPAD_HIDE_WINDOWS=1 "$APP" --remote "$1" >"$OUT/app-$RUN.log" 2>&1 &
     APP_PID=$!
-    i=0
-    while [ $i -lt 150 ]; do
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
         PID=$(sed -n 's/.*\[makepad-remote\] pid=\([0-9][0-9]*\).*/\1/p' "$OUT/app-$RUN.log" | head -n 1)
         [ -n "$PID" ] && break
         sleep 0.1
-        i=$((i + 1))
     done
     [ -n "$PID" ] || fail "the app did not announce its remote endpoint"
-    retry 100 window_is_up || fail "the window did not appear"
+    retry window_is_up || fail "the window did not appear"
     find_view
 }
 
@@ -83,11 +82,9 @@ rc() {
 }
 
 retry() {
-    n=$1
-    shift
-    while [ "$n" -gt 0 ]; do
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
         "$@" && return 0
-        n=$((n - 1))
         sleep 0.1
     done
     return 1
@@ -150,11 +147,10 @@ expect() {
     what=$1
     want=$2
     shift 2
-    n=50
-    while [ $n -gt 0 ]; do
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
         got=$("$@")
         [ "$got" = "$want" ] && return 0
-        n=$((n - 1))
         sleep 0.1
     done
     fail "$what is \"$got\", expected \"$want\""
@@ -224,11 +220,10 @@ any_volume() {
 
 # Waits until the measure line reads a volume within $2 mm3 of $1 (it says "building" first).
 expect_volume_near() {
-    n=50
-    while [ $n -gt 0 ]; do
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
         got=$(any_volume)
         [ -n "$got" ] && awk -v v="$got" -v w="$1" -v t="$2" 'BEGIN { d = v - w; if (d < 0) d = -d; exit !(d <= t) }' && return 0
-        n=$((n - 1))
         sleep 0.1
     done
     fail "the measure line is \"$(measure)\", expected a volume within $2 mm3 of $1"
@@ -346,7 +341,7 @@ expect "unchanged hole coordinates" "-30|7" hole_xy
 press "Linear Pattern 1"
 expect_volume_near 23215 2
 press Save
-retry 50 test -s "$OUT/plate.solid" || fail "plate was not saved"
+retry test -s "$OUT/plate.solid" || fail "plate was not saved"
 "$APP" --export-stl "$OUT/row.stl" "$OUT/plate.solid" > "$OUT/export.log" || fail "exporting the row"
 grep -q "Exported 1 bod" "$OUT/export.log" || fail "expected one exported plate"
 # Check the four cardinal rim vertices of every moved bore on the exported plate.
@@ -397,7 +392,7 @@ view_click 70 -35
 press Hole
 expect_status "Created Hole 1"
 expect_field 0 name "Hole 1"
-retry 50 read_initial_hole_xy || fail "Hole 1 face X and Y did not become editable within 5 seconds"
+retry read_initial_hole_xy || fail "Hole 1 face X and Y did not become editable before the hang deadline"
 [ "$before_centre" != "0|0" ] || fail "the drilled hole must begin off centre"
 enter_field 3 15
 expect_status "Centre outside the face. Edit the other coordinate or press Escape to cancel."

@@ -402,3 +402,6 @@ pub trait Engine: Send {
     /// before every job; an engine that is never told keeps everything it has built.
     fn begin_batch(&mut self) {}
 }
+
+#[cfg(test)]
+const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));

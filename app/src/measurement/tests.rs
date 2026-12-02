@@ -291,7 +291,7 @@ fn measure_consumes_viewport_picks_escape_and_tool_changes_and_is_refused_in_a_s
 
 #[test]
 fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
-    use std::time::{Duration, Instant};
+    use std::time::Instant;
     for (command, completion) in [
         (Command::Pattern(patterns::PatternTool::Linear), "Linear Pattern 1: 3 of Box 1 along X, 50 mm apart"),
         (Command::Sketch(SketchCommand::Feature(Feature::Cut)), "Cut 1 is Blind at 10 mm. Change End or Depth on the right"),
@@ -341,7 +341,7 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
         offset.set_key_focus(&mut cx);
         offset.set_text(&mut cx, "-");
         let revision = app.s.doc.revision();
-        let deadline = Instant::now() + Duration::from_secs(10);
+        let deadline = Instant::now() + crate::worker_failures::GATE_WAIT;
         while app.s.doc.revision() == revision || !app.ui.widget(&cx, ids!(mass_note)).visible() {
             assert!(Instant::now() < deadline, "{:?}: {}", command, app.ui.label(&cx, ids!(status)).text());
             app.take_built(&mut cx);
@@ -686,7 +686,7 @@ fn measuring_the_visible_cap_during_an_offset_change_survives_exact_replacement(
     assert!(distance.starts_with("Distance 5 mm"), "{distance}");
     app.queue_replacement(&cx, id, exact.clone(), true);
     drop(release);
-    let limit = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    let limit = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while !Arc::ptr_eq(&app.s.bodies[&id].mesh, &exact) {
         assert!(std::time::Instant::now() < limit);
         app.take_built(&mut cx);

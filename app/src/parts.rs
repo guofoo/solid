@@ -348,7 +348,7 @@ mod tests {
             assert_eq!(first, "Selected flat face of Box 1");
             app.status(&mut cx, if interrupted { "Front view" } else { &first });
             app.queue_replacement(&cx,id,exact,true);
-            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+            let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
             while !app.s.bodies[&id].mesh.exact {
                 assert!(std::time::Instant::now() < deadline);
                 app.take_built(&mut cx);
@@ -522,7 +522,7 @@ mod replacements {
             let start = std::time::Instant::now();
             app.queue_replacement(&cx, id, exact.clone(), true);
             let submit = start.elapsed();
-            let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(std::time::Duration::from_secs(10)).unwrap();
+            let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
             let commit = std::time::Instant::now();
             assert!(app.publish_replacement(&mut cx, ready, &mut Vec::new()));
             app.show_scene(&mut cx);
@@ -542,24 +542,24 @@ mod replacements {
 #[cfg(test)]
 #[test]
 fn a_completed_refinement_waits_for_release_before_changing_the_drag_pivot_or_mesh() {
-    use std::time::{Duration, Instant};
+    use std::time::Instant;
     let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
     let id = app.s.doc.add(ShapeKind::Cylinder);
     let (send, wake) = std::sync::mpsc::channel();
     app.s.worker = Some(DisplayWorker::new(move || { let _ = send.send(()); }));
     app.document_changed(&mut cx);
-    wake.recv_timeout(Duration::from_secs(10)).unwrap();
+    wake.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
     app.take_built(&mut cx);
     let preview = app.s.bodies[&id].mesh.clone();
     assert!(!preview.exact);
-    wake.recv_timeout(Duration::from_secs(10)).unwrap();
+    wake.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
     app.s.selection = vec![id];
     let ui_builds = VIEW_MESH_BUILDS.with(|n| n.get());
     app.s.drag_begin();
     app.take_built(&mut cx);
     assert!(Arc::ptr_eq(&preview, &app.s.bodies[&id].mesh));
     app.drag_end(&mut cx);
-    let deadline = Instant::now() + Duration::from_secs(10);
+    let deadline = Instant::now() + crate::worker_failures::GATE_WAIT;
     while !app.s.bodies[&id].mesh.exact {
         assert!(Instant::now() < deadline);
         app.take_built(&mut cx);
@@ -675,7 +675,7 @@ fn a_click_on_the_displayed_body_survives_the_edit_rebuild_and_hole_explains_the
     assert!(app.s.modifier_job(Finish::Hole).err().unwrap().contains("rebuild"));
     let exact = MeshEngine::new().build(&job.bodies[0].1).unwrap();
     app.queue_replacement(&cx, id, exact.clone(), true);
-    let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+    let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
     assert!(app.publish_replacement(&mut cx, ready, &mut Vec::new()));
     assert_eq!(app.s.picks[0].point, [0., 12., 0.]);
     assert_eq!(app.s.picks[0].part, Part::Face(exact.face_at([0.,12.,0.], normal).unwrap()));

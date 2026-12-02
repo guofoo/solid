@@ -61,6 +61,7 @@ set -u
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+. "$ROOT/demos/lib/gate.sh"
 APP="$ROOT/target/release/solid"
 REMOTE="$ROOT/target/release/solid-remote"
 OUT=${1:-}
@@ -92,10 +93,9 @@ stop_app() {
     [ -n "$PID" ] || return 0
     if kill -0 "$PID" 2>/dev/null; then
         "$REMOTE" "$PID" quit >/dev/null 2>&1
-        i=0
-        while kill -0 "$PID" 2>/dev/null && [ $i -lt 50 ]; do
+        deadline=$(demo_deadline)
+        while kill -0 "$PID" 2>/dev/null && demo_waiting "$deadline"; do
             sleep 0.1
-            i=$((i + 1))
         done
         if kill -0 "$PID" 2>/dev/null; then
             echo "  (the app did not quit: pid $PID is still running; quit it with: $REMOTE $PID quit)"
@@ -122,24 +122,22 @@ start_app() {
     stop_app
     RUN=$((RUN + 1))
     MAKEPAD_HIDE_WINDOWS=1 "$APP" --remote "$1" >"$OUT/app-$RUN.log" 2>&1 &
-    i=0
-    while [ $i -lt 150 ]; do
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
         PID=$(sed -n 's/.*\[makepad-remote\] pid=\([0-9][0-9]*\).*/\1/p' "$OUT/app-$RUN.log" | head -n 1)
         [ -n "$PID" ] && break
         sleep 0.1
-        i=$((i + 1))
     done
     [ -n "$PID" ] || fail "the app did not announce its remote endpoint"
-    retry 100 window_is_up || fail "the window did not appear"
+    retry window_is_up || fail "the window did not appear"
     find_view
 }
 
 # Waits (bounded) for the app to exit by itself; then it is no longer ours to quit.
 expect_exit() {
-    i=0
-    while kill -0 "$PID" 2>/dev/null && [ $i -lt 50 ]; do
+    deadline=$(demo_deadline)
+    while kill -0 "$PID" 2>/dev/null && demo_waiting "$deadline"; do
         sleep 0.1
-        i=$((i + 1))
     done
     kill -0 "$PID" 2>/dev/null && fail "$1"
     PID=""
@@ -152,11 +150,9 @@ rc() {
 }
 
 retry() {
-    n=$1
-    shift
-    while [ "$n" -gt 0 ]; do
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
         "$@" && return 0
-        n=$((n - 1))
         sleep 0.1
     done
     return 1
@@ -235,11 +231,10 @@ expect() {
     what=$1
     want=$2
     shift 2
-    n=50
-    while [ $n -gt 0 ]; do
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
         got=$("$@")
         [ "$got" = "$want" ] && return 0
-        n=$((n - 1))
         sleep 0.1
     done
     fail "$what is \"$got\", expected \"$want\""
@@ -333,11 +328,10 @@ any_volume() {
 
 # Waits until the measure line reads a volume within $2 mm3 of $1 (it says "building" first).
 expect_volume_near() {
-    n=50
-    while [ $n -gt 0 ]; do
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
         got=$(any_volume)
         [ -n "$got" ] && awk -v v="$got" -v w="$1" -v t="$2" 'BEGIN { d = v - w; if (d < 0) d = -d; exit !(d <= t) }' && return 0
-        n=$((n - 1))
         sleep 0.1
     done
     fail "the measure line is \"$(measure)\", expected a volume within $2 mm3 of $1"

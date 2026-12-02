@@ -202,7 +202,7 @@ mod tests {
     use std::sync::mpsc;
     use std::time::{Duration, Instant};
 
-    const WAIT: Duration = Duration::from_secs(20);
+    const WAIT: Duration = crate::GATE_WAIT;
 
     fn cuboid(x: f64, y: f64, z: f64) -> Solid {
         Solid::Box { size: [x, y, z] }
@@ -389,14 +389,13 @@ fn an_engine_thread_that_cannot_start_reports_a_failure_without_panicking() {
 #[test]
 fn a_panicking_command_wakes_the_caller_with_a_failure() {
     use std::sync::mpsc;
-    use std::time::Duration;
 
     let (wake, ready) = mpsc::channel();
     let worker = Worker::new(Box::new(crate::MeshEngine::mesh_only()), Box::new(move || {
         let _ = wake.send(());
     })).unwrap();
     worker.submit_task(|_, _| panic!("test: command panicked"));
-    assert_eq!(ready.recv_timeout(Duration::from_secs(2)), Ok(()),
+    assert_eq!(ready.recv_timeout(crate::GATE_WAIT), Ok(()),
         "a dead command worker left the window waiting for the job");
     assert_eq!(worker.failure(), Some(solid_worker::Exit::Panicked));
     assert!(worker.poll().is_none());

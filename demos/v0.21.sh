@@ -4,6 +4,7 @@
 set -eu
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/demos/lib/gate.sh"
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.21.XXXXXX")}
 mkdir -p "$out"
 SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX") || exit 1
@@ -11,6 +12,8 @@ export SOLID_LOCK_DIR
 python3 -I - "$root" "$out" <<'PY'
 import collections, contextlib, json, math, os, re, struct, subprocess, sys, time
 from pathlib import Path
+
+HANG_SECONDS = int(os.environ["SOLID_TEST_HANG_SECONDS"])
 
 root, out = (Path(p).resolve() for p in sys.argv[1:])
 app, remote = (root/'target/release'/n for n in ('solid', 'solid-remote'))
@@ -32,7 +35,7 @@ def fixture(name):
     return path
 
 def wait(fn, what):
-    end=time.monotonic()+60
+    end=time.monotonic() + HANG_SECONDS
     while time.monotonic()<end:
         value=fn()
         if value: return value
@@ -41,7 +44,7 @@ def wait(fn, what):
 
 class Window:
     def rc(self,*args):
-        r=subprocess.run([remote,str(self.p.pid),*args],text=True,capture_output=True,timeout=10)
+        r=subprocess.run([remote,str(self.p.pid),*args],text=True,capture_output=True,timeout=HANG_SECONDS)
         r.check_returncode()
         return r.stdout
     def ui(self): return self.rc('ui')
@@ -102,14 +105,14 @@ def opened(file):
                 MAKEPAD_WINDOW='1320x820@1',SOLID_ENGINE_TRACE='1'),stdout=log,stderr=log)
         try:
             def ready():
-                return subprocess.run([remote,str(w.p.pid),'ui','find','role=canvas'],capture_output=True).stdout.startswith(b'#')
+                return subprocess.run([remote,str(w.p.pid),'ui','find','role=canvas'],capture_output=True, timeout=HANG_SECONDS).stdout.startswith(b'#')
             wait(ready,'window')
             yield w
         except BaseException:
             if w.p.poll() is None: (out/'failed.ui').write_text(w.ui())
             raise
         finally:
-            if w.p.poll() is None: w.rc('quit'); w.p.wait(timeout=20)
+            if w.p.poll() is None: w.rc('quit'); w.p.wait(timeout=HANG_SECONDS)
             assert w.p.returncode==0
 
 size=(100,40,70)
@@ -202,7 +205,7 @@ with opened(file) as w:
 def verify_exports(doc,expected):
     path=doc.with_suffix('.stl')
     r=subprocess.run([app,'--export-stl',path,doc],env=dict(os.environ,SOLID_ENGINE_TRACE='1'),
-                     capture_output=True,text=True,check=True)
+                     capture_output=True,text=True,check=True, timeout=HANG_SECONDS)
     assert 'mesh fallback' not in r.stderr+r.stdout and '[solid-engine] exact volume=' in r.stderr,r.stderr
     data=path.read_bytes(); count=struct.unpack_from('<I',data,80)[0]
     assert count and len(data)==84+count*50
@@ -214,12 +217,12 @@ def verify_exports(doc,expected):
     print(f'ok   {doc.stem}: {count} exact STL triangles, all edges paired',flush=True)
     step=doc.with_suffix('.step')
     r=subprocess.run([app,'--export-step',step,doc],env=dict(os.environ,SOLID_ENGINE_TRACE='1'),
-                     capture_output=True,text=True,check=True)
+                     capture_output=True,text=True,check=True, timeout=HANG_SECONDS)
     assert 'Exported 1 body to ' in r.stdout and 'mesh fallback' not in r.stderr,r.stdout+r.stderr
     trace=doc.with_suffix('.step.log')
     trace.write_text(r.stdout+r.stderr)
     reader=root/'crates/engine/tests/step_readback/check.py'
-    checked=subprocess.run([sys.executable,'-B',reader,step,'--trace',trace],capture_output=True,text=True,check=True)
+    checked=subprocess.run([sys.executable,'-B',reader,step,'--trace',trace],capture_output=True,text=True,check=True, timeout=HANG_SECONDS)
     bodies=json.loads(checked.stdout)
     assert len(bodies)==1 and abs(bodies[0]['volume']-expected)<.0005,bodies
     print(f"ok   {doc.stem}: one STEP solid, {bodies[0]['faces']} faces, {bodies[0]['volume']:.3f} mm3",flush=True)

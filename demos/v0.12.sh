@@ -5,6 +5,7 @@ set -eu
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+. "$ROOT/demos/lib/gate.sh"
 APP="$ROOT/target/release/solid"
 REMOTE="$ROOT/target/release/solid-remote"
 FIRST_ROW_Y=3
@@ -25,7 +26,8 @@ stop_app() {
     [ -n "$PID" ] || return 0
     if ps -p "$PID" >/dev/null; then
         rc quit >/dev/null || return 1
-        for _ in $(seq 1 50); do
+        deadline=$(demo_deadline)
+        while demo_waiting "$deadline"; do
             ps -p "$PID" >/dev/null || break
             sleep 0.1
         done
@@ -54,7 +56,8 @@ start_app() {
     RUN=$((RUN + 1))
     MAKEPAD_HIDE_WINDOWS=1 "$APP" --remote "$FILE" >"$OUT/app-$RUN.log" 2>&1 &
     PID=$!
-    for _ in $(seq 1 100); do
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
         if rc ui find role=canvas >/dev/null 2>&1; then return; fi
         sleep 0.1
     done
@@ -66,7 +69,8 @@ status_text() {
 }
 
 expect_status() {
-    for _ in $(seq 1 50); do
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
         got=$(status_text)
         case "$got" in *"$1"*) return ;; esac
         sleep 0.1
@@ -284,7 +288,8 @@ start_app
 expect_status "Opened plate.solid"
 press Plate
 . "$ROOT/demos/lib/measure.sh"
-for _ in $(seq 1 50); do
+deadline=$(demo_deadline)
+while demo_waiting "$deadline"; do
     measure | grep -q '80 x 16 x 55' && break
     sleep 0.1
 done

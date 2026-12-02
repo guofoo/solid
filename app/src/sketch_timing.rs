@@ -49,8 +49,10 @@ impl App {
         let before = presented_frames();
         std::thread::spawn(move || {
             let start = Instant::now();
+            let deadline = std::env::var("SOLID_TEST_HANG_SECONDS").ok()
+                .and_then(|s| s.parse().ok()).map(Duration::from_secs).unwrap_or(Duration::from_secs(3));
             while presented_frames() == before {
-                if start.elapsed() > Duration::from_secs(3) {
+                if start.elapsed() > deadline {
                     return;
                 }
                 std::thread::sleep(Duration::from_micros(100));

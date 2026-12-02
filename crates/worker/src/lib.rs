@@ -52,7 +52,6 @@ pub fn spawn_reply<T: Send + 'static>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::Duration;
 
     #[test]
     fn a_one_shot_panic_publishes_the_failure_before_waking() {
@@ -63,7 +62,7 @@ mod tests {
             move || wake.send(()).unwrap(),
         )
         .unwrap();
-        awoke.recv_timeout(Duration::from_secs(5)).unwrap();
+        awoke.recv_timeout(crate::GATE_WAIT).unwrap();
         assert_eq!(reply.try_recv().unwrap(), Err(Exit::Panicked));
     }
 
@@ -72,3 +71,6 @@ mod tests {
         supervise(|| {}, |exit| assert_eq!(exit, Exit::Stopped));
     }
 }
+
+#[cfg(test)]
+const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));

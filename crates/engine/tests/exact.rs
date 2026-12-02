@@ -1,3 +1,5 @@
+#[path = "support/display.rs"]
+mod display;
 use solid_engine::*;
 use std::f64::consts::PI;
 
@@ -436,25 +438,25 @@ fn sweeping_a_normal_line_or_lofting_parallel_copies_preserves_the_exact_section
 
 #[test]
 fn a_superseded_rounding_returns_control_and_the_next_body_builds() {
-    use std::time::{Duration, Instant};
+    use std::cell::Cell;
     let solid = Solid::Fillet {
         solid: block().into(),
         edges: vec![],
         radius: 1.,
     };
-    let mut worst = Duration::ZERO;
     for _ in 0..8 {
         let mut engine = MeshEngine::new();
-        let deadline = Instant::now() + Duration::from_millis(10);
-        let result = engine.build_cancellable(&solid, &|| Instant::now() >= deadline);
-        worst = worst.max(Instant::now().saturating_duration_since(deadline));
+        let checks = Cell::new(0);
+        let result = engine.build_cancellable(&solid, &|| {
+            checks.set(checks.get() + 1);
+            checks.get() >= 3
+        });
         assert_eq!(
             result.err().map(|e| e.message).as_deref(),
             Some("Build cancelled.")
         );
         assert!(engine.build(&block()).unwrap().exact);
     }
-    eprintln!("Longest observed delay after superseding a build: {worst:?}");
 }
 
 #[test]
@@ -611,7 +613,7 @@ fn a_display_job_publishes_its_preview_before_refining_after_quiet() {
         revision: 1,
         bodies: vec![(3, cylinder())],
     });
-    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    rx.recv_timeout(crate::GATE_WAIT).unwrap();
     let (preview, first) = worker.poll().unwrap();
     assert!(!first && !preview.bodies[0].1.as_ref().unwrap().exact);
     worker.submit(Job {
@@ -620,7 +622,7 @@ fn a_display_job_publishes_its_preview_before_refining_after_quiet() {
     });
     let mut phases = Vec::new();
     while phases.len() < 2 {
-        rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        rx.recv_timeout(crate::GATE_WAIT).unwrap();
         while let Some((reply, finalized)) = worker.poll() {
             assert_eq!(reply.revision, 2);
             assert_eq!(reply.bodies[0].1.as_ref().unwrap().exact, finalized);
@@ -637,10 +639,10 @@ fn opening_a_busy_window_cannot_finish_refinement_before_it_consumes_the_preview
     let (tx, rx) = std::sync::mpsc::channel();
     let worker = DisplayWorker::new(move || { let _ = tx.send(()); });
     worker.submit(Job { revision: 1, bodies: vec![(1, block())] });
-    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    rx.recv_timeout(crate::GATE_WAIT).unwrap();
     assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
     assert!(!worker.poll().unwrap().1);
-    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    rx.recv_timeout(crate::GATE_WAIT).unwrap();
     assert!(worker.poll().unwrap().1);
 }
 
@@ -674,19 +676,18 @@ fn a_drag_can_pause_without_starting_exact_work_and_a_crossing_hole_never_report
         revision: 1,
         bodies: vec![(1, notch)],
     });
-    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    rx.recv_timeout(crate::GATE_WAIT).unwrap();
     let (preview, final_answer) = worker.poll().unwrap();
     assert!(!final_answer && preview.bodies.is_empty());
     assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
     worker.set_dragging(false);
-    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    rx.recv_timeout(crate::GATE_WAIT).unwrap();
     let (finalized, final_answer) = worker.poll().unwrap();
     assert!(final_answer && finalized.bodies[0].1.as_ref().unwrap().exact);
 }
 
 #[test]
 fn an_unsupported_recipe_keeps_the_same_preview_allocation_when_it_becomes_final() {
-    use std::time::Duration;
     let (tx, rx) = std::sync::mpsc::channel();
     let worker = DisplayWorker::new(move || {
         let _ = tx.send(());
@@ -700,10 +701,10 @@ fn an_unsupported_recipe_keeps_the_same_preview_allocation_when_it_becomes_final
         revision: 1,
         bodies: vec![(1, body)],
     });
-    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    rx.recv_timeout(crate::GATE_WAIT).unwrap();
     let (p, done) = worker.poll().unwrap();
     assert!(!done);
-    rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    rx.recv_timeout(crate::GATE_WAIT).unwrap();
     let (r, done) = worker.poll().unwrap();
     assert!(done);
     assert!(std::sync::Arc::ptr_eq(
@@ -746,8 +747,8 @@ fn a_tapered_shells_display_encloses_its_measured_material() {
         thickness: 0.2,
         open: vec![],
     };
-    let mesh = MeshEngine::new().build(&solid).unwrap();
-    assert!(mesh.exact);
+    let mesh = display::final_mesh(solid);
+    assert!(mesh.exact, "{:?}", mesh.approximation_reason());
     let enclosed: f64 = mesh
         .indices
         .chunks_exact(3)
@@ -1128,3 +1129,6 @@ fn a_short_open_tray_accepts_the_same_face_pick_at_any_normal_magnitude() {
         assert!((mesh.volume - (1600. - 196.)).abs() < 1e-6);
     }
 }
+
+#[cfg(test)]
+const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));

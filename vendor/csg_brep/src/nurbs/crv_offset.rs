@@ -474,7 +474,7 @@ mod tests {
         let c = Curve::new(pw, 3, u).unwrap();
         // HANG-44 addendum 2026-10-29: still refused under the input-scaled bound (5
         // segments, floor 13 each, so the bound is 16 384), before any sampling.
-        let clock = std::time::Instant::now();
+        let clock = makepad_hal::clock::thread_cpu_ns();
         let r = c.offset_pt_sampling(
             Vec3::new(0.0, 0.0, 1.0),
             0.0,
@@ -483,7 +483,7 @@ mod tests {
             OffsetParam::Inherited,
             0.11799393559359235,
         );
-        let took = clock.elapsed();
+        let took = std::time::Duration::from_nanos(makepad_hal::clock::thread_cpu_ns() - clock);
         eprintln!("fuzz00366 refused in {took:?}");
         assert!(matches!(r, Err(SolidError::InvalidInput { .. })), "{r:?}");
         assert!(took < std::time::Duration::from_secs(2), "{took:?}");
@@ -516,7 +516,7 @@ mod tests {
     /// curve: refused at once by the ceiling.
     #[test]
     fn tiny_tolerance_is_refused_quickly() {
-        let clock = std::time::Instant::now();
+        let clock = makepad_hal::clock::thread_cpu_ns();
         let r = cubic().offset_pt_sampling(
             Vec3::new(0.0, 0.0, 1.0),
             0.1,
@@ -525,7 +525,7 @@ mod tests {
             OffsetParam::Inherited,
             1e-12,
         );
-        let took = clock.elapsed();
+        let took = std::time::Duration::from_nanos(makepad_hal::clock::thread_cpu_ns() - clock);
         assert!(matches!(r, Err(SolidError::InvalidInput { .. })), "{r:?}");
         assert!(took < std::time::Duration::from_secs(2), "{took:?}");
     }

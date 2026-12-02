@@ -4,6 +4,7 @@
 set -eu
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/demos/lib/gate.sh"
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-v027.XXXXXX")}
 mkdir -p "$out"
 SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX") || exit 1
@@ -25,6 +26,8 @@ import sys
 import tempfile
 import time
 
+HANG_SECONDS = int(os.environ["SOLID_TEST_HANG_SECONDS"])
+
 root, parent = (Path(p).resolve() for p in sys.argv[1:])
 out = Path(tempfile.mkdtemp(dir=parent, prefix="exchange-in-"))
 app = root / 'target/release/solid'
@@ -36,7 +39,7 @@ print(f'Frames and files in {out}', flush=True)
 
 def export(src, target, ok=True):
     mode = '--export-stl' if target.suffix == '.stl' else '--export-step'
-    p = subprocess.run([app, mode, target, src], env=env, capture_output=True, text=True)
+    p = subprocess.run([app, mode, target, src], env=env, capture_output=True, text=True, timeout=HANG_SECONDS)
     log = p.stdout + p.stderr
     target.with_suffix(target.suffix + '.log').write_text(log)
     assert (p.returncode == 0) == ok, log
@@ -45,7 +48,7 @@ def export(src, target, ok=True):
     return log
 
 def stats(path):
-    return json.loads(subprocess.check_output([sys.executable, '-B', reader, path], text=True))
+    return json.loads(subprocess.check_output([sys.executable, '-B', reader, path], text=True, timeout=HANG_SECONDS))
 
 def close(actual, expected):
     assert math.isclose(actual, expected, rel_tol=1e-6, abs_tol=.00051), (actual, expected)
@@ -103,7 +106,7 @@ target.write_bytes(b'previous output')
 assert 'STEP line' in export(broken, target, False) and target.read_bytes() == b'previous output'
 
 def wait(read, accept, description):
-    deadline = time.monotonic() + 35
+    deadline = time.monotonic() + HANG_SECONDS
     while time.monotonic() < deadline:
         value = read()
         if accept(value):
@@ -113,7 +116,7 @@ def wait(read, accept, description):
 
 class Window:
     def remote(self, *args):
-        return subprocess.run([remote, str(self.process.pid), *args], text=True, capture_output=True, timeout=8)
+        return subprocess.run([remote, str(self.process.pid), *args], text=True, capture_output=True, timeout=HANG_SECONDS)
 
     def rc(self, *args):
         result = self.remote(*args)
@@ -163,7 +166,7 @@ def opened(path, label):
         finally:
             if window.process.poll() is None:
                 window.rc('quit')
-                window.process.wait(timeout=12)
+                window.process.wait(timeout=HANG_SECONDS)
             assert window.process.poll() == 0
 
 def screen(w, bounds, point, view):
@@ -200,7 +203,7 @@ with opened(bracket, 'import') as w:
 # Stage the native path using the model's normal importer and serializer.
 # The button's accepted filename is tested separately in demos/manual/dialogs.sh.
 native = out / 'edited.solid'
-subprocess.run([app.parent/'examples/save_import', bracket, native], check=True)
+subprocess.run([app.parent/'examples/save_import', bracket, native], check=True, timeout=HANG_SECONDS)
 bracket.unlink()
 with opened(native, 'edit') as w:
     w.expect('Opened edited.solid')

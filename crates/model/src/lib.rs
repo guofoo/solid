@@ -27,3 +27,6 @@ pub use file::{publish_checked, CheckedOutput, FileVersion, PreparedSave, WriteM
 pub use shape::{Shape, ShapeKind};
 
 pub use solid_engine::{FacePick, Plane3};
+
+#[cfg(test)]
+const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));

@@ -66,7 +66,7 @@ fn measuring_offers_a_cap_point_in_the_body_frame_and_keeps_original_face_identi
     let mut cx = Cx::new(Box::new(|_, _| {}));
     let start = std::time::Instant::now();
     while !s.receive_section(&mut cx) {
-        assert!(start.elapsed().as_secs() < 5, "new offset was never published");
+        assert!(start.elapsed() < crate::GATE_WAIT, "new offset was never published");
         std::thread::yield_now();
     }
     assert!(matches!(click(&mut s, at).as_slice(),
@@ -384,7 +384,7 @@ fn dragging_keeps_the_last_complete_section_until_the_worker_publishes_the_new_p
     }
     let start = std::time::Instant::now();
     while s.section_center.unwrap()[2] != 6. {
-        assert!(start.elapsed().as_secs() < 5, "final offset was never published");
+        assert!(start.elapsed() < crate::GATE_WAIT, "final offset was never published");
         s.receive_section(&mut cx);
         std::thread::yield_now();
     }

@@ -2210,7 +2210,7 @@ mod tests {
             " ".repeat(pad + 64)
         );
         let mut db = ascii_reader(&text);
-        let start = std::time::Instant::now();
+        let start = makepad_hal::clock::thread_cpu_ns();
         let r = BrepData::read_from_db(&k, 30, &mut attrs, &mut db, true);
         assert!(
             matches!(
@@ -2220,7 +2220,7 @@ mod tests {
             ),
             "{r:?}"
         );
-        assert!(start.elapsed().as_secs() < 5);
+        assert!(makepad_hal::clock::thread_cpu_ns() - start < 5_000_000_000);
     }
 
     #[test]

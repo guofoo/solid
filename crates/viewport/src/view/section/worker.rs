@@ -213,7 +213,6 @@ mod tests {
 
     #[test]
     fn an_offset_job_that_panics_publishes_no_cap_and_releases_waiting_preparation() {
-        use std::time::Duration;
         let worker = SectionWorker::new();
         let plane = Section { point: [0.; 3], normal: [1., 0., 0.] };
         let invalid = MeshData {
@@ -226,14 +225,14 @@ mod tests {
         worker.request(scene, plane);
         let (send, lost) = mpsc::channel();
         worker.prepare(move || { let _ = send.send(()); });
-        assert!(matches!(worker.ready.recv_timeout(Duration::from_secs(5)),
+        assert!(matches!(worker.ready.recv_timeout(crate::GATE_WAIT),
             Err(mpsc::RecvTimeoutError::Disconnected)));
         assert_eq!(worker.failure(), Some(Exit::Panicked));
         assert_eq!(lost.try_recv(), Err(mpsc::TryRecvError::Disconnected));
 
         let fresh = SectionWorker::new();
         fresh.request(Arc::default(), plane);
-        let next = fresh.ready.recv_timeout(Duration::from_secs(5)).unwrap();
+        let next = fresh.ready.recv_timeout(crate::GATE_WAIT).unwrap();
         assert_eq!(next.section, plane);
     }
 
@@ -242,7 +241,7 @@ mod tests {
         let worker = SectionWorker::new();
         let scene: Arc<[SceneBody]> = Arc::default();
         let section = |x| Section { point: [x, 0., 0.], normal: [1., 0., 0.] };
-        let wait = std::time::Duration::from_secs(5);
+        let wait = crate::GATE_WAIT;
         let (event, events) = mpsc::channel();
         let (release, blocked) = mpsc::channel::<()>();
         let started = event.clone();

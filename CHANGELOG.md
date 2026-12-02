@@ -63,6 +63,9 @@ One entry per version: what a user can now do, and what is known not to work yet
   and a centre point, including the sketch origin. Shift-click the curves and centre
   or direction line, then press Apply Row or Apply Ring. Direction is still a text
   field accepting X, Y or Line.
+- Tests and demo scripts no longer fail because the machine is busy: under them the exact
+  build keeps its CPU allowance but its wall-clock watchdog waits `tools/gate/hang-seconds`,
+  and every wait in a demo driver is for a named condition. A person's window is unchanged.
 
 - A Rib over a filleted or chamfered inside corner, against a round or drafted boss,
   or with its ends on the fillet itself, is exact: the gusset of an L bracket with a

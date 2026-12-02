@@ -50,6 +50,11 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+    if let Some(seconds) = std::env::var("SOLID_TEST_HANG_SECONDS").ok()
+        .and_then(|value| value.parse::<u64>().ok()).filter(|s| *s > 0)
+    {
+        client.set_timeout(Some(std::time::Duration::from_secs(seconds)));
+    }
     let argv = if rest.is_empty() {
         vec!["help".to_string()]
     } else {

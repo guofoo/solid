@@ -1155,7 +1155,7 @@ mod tests {
         let (wake, ready) = std::sync::mpsc::channel();
         let worker = solid_engine::Worker::new(Box::new(solid_engine::MeshEngine::new()), Box::new(move || wake.send(()).unwrap())).unwrap();
         worker.submit(solid_engine::Job { revision: 1, bodies: vec![(root, solid.clone())] });
-        ready.recv_timeout(std::time::Duration::from_secs(20)).unwrap();
+        ready.recv_timeout(crate::GATE_WAIT).unwrap();
         assert!(worker.poll().unwrap().bodies[0].1.is_ok());
         let path = std::env::temp_dir().join(format!("solid-deep-chain-{}", std::process::id()));
         let mut opened = opened;

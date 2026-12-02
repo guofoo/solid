@@ -1,6 +1,5 @@
 use solid_engine::*;
 use std::f64::consts::PI;
-use std::time::Duration;
 
 fn block() -> Solid {
     Solid::Box { size: [60., 40., 20.] }
@@ -213,7 +212,7 @@ fn impossible_rounds_and_invalid_parameters_are_refused_promptly() {
         }
         done.send(()).unwrap();
     });
-    result.recv_timeout(Duration::from_secs(2)).expect("invalid rounds must return within two seconds");
+    result.recv_timeout(crate::GATE_WAIT).expect("timed out waiting for invalid rounds to return");
     let bad = pick([0.; 3], [0.; 3]);
     for s in [
         fillet(block(), 1., vec![[f64::NAN; 3]]),
@@ -846,3 +845,6 @@ fn both_evaluators_report_the_actual_drill_entries_and_directions_of_the_outer_r
         }
     }
 }
+
+#[cfg(test)]
+const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));

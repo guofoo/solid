@@ -3,6 +3,7 @@
 set -eu
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
+. "$root/demos/lib/gate.sh"
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.15.XXXXXX")}
 mkdir -p "$out"
 SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX") || exit 1
@@ -11,6 +12,8 @@ python3 - "$root" "$out" <<'PY'
 from contextlib import contextmanager
 from pathlib import Path
 import json, math, os, re, subprocess, sys, time
+
+HANG_SECONDS = int(os.environ["SOLID_TEST_HANG_SECONDS"])
 
 root, out = map(lambda p: Path(p).resolve(), sys.argv[1:])
 app = root/'target/release/solid'
@@ -27,7 +30,7 @@ def file(label, items, version=3):
     return path
 
 def wait(read, predicate, label):
-    end=time.monotonic()+40
+    end=time.monotonic() + HANG_SECONDS
     while time.monotonic()<end:
         value=read()
         if predicate(value):
@@ -37,7 +40,7 @@ def wait(read, predicate, label):
 
 class Window:
     def rc(self,*args):
-        return subprocess.run([remote,str(self.proc.pid),*args],capture_output=True,text=True,timeout=8).stdout
+        return subprocess.run([remote,str(self.proc.pid),*args],capture_output=True,text=True,timeout=HANG_SECONDS).stdout
     def tree(self): return self.rc('ui')
     def sees(self,text):
         return wait(self.tree,lambda tree:text in tree,text)
@@ -102,7 +105,7 @@ def opened(path):
         finally:
             if w.proc.poll() is None:
                 w.rc('quit')
-                w.proc.wait(timeout=15)
+                w.proc.wait(timeout=HANG_SECONDS)
             assert w.proc.poll() is not None
 
 def plate():

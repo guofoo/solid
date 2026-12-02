@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 
+HANG_SECONDS = int(os.environ["SOLID_TEST_HANG_SECONDS"])
 app, out = map(Path, sys.argv[1:])
 remote = app.with_name("solid-remote")
 if not remote.exists():
@@ -80,22 +81,22 @@ def run(tag, driver):
         proc = subprocess.Popen([app, "--remote", path], stdout=sink, stderr=sink,
                                 env=dict(os.environ, MAKEPAD_HIDE_WINDOWS="1", SOLID_SKETCH_TRACE="1"))
         def rc(*args, check=True):
-            result = subprocess.run([remote,str(proc.pid),*args],capture_output=True,text=True,timeout=150)
+            result = subprocess.run([remote,str(proc.pid),*args],capture_output=True,text=True,timeout=HANG_SECONDS)
             if check: assert result.returncode == 0, (args, result.stdout, result.stderr)
             return result.stdout
-        def wait(fn):
-            until = time.monotonic()+150
+        def wait(description, fn):
+            until = time.monotonic() + HANG_SECONDS
             while time.monotonic() < until:
                 answer = fn()
                 if answer: return answer
                 assert proc.poll() is None, log.read_text()[-2000:]
                 time.sleep(.02)
-            raise AssertionError("window did not reach the expected state: "+rc("ui")[-2000:])
+            raise AssertionError(description+": "+rc("ui")[-2000:])
         def press(name):
             answer = rc("ui","act",f'q=role=button name="{name}"',"press","wait=1")
             assert "handled:" in answer, (name,answer)
         try:
-            wait(lambda: 'button "Sketch 1"' in rc("ui",check=False))
+            wait('sketch row', lambda: 'button "Sketch 1"' in rc("ui",check=False))
             press("Sketch 1")
             press("Edit Sketch")
             press(f"{driver} 1 = 10 mm")
@@ -109,9 +110,9 @@ def run(tag, driver):
                 time.sleep(.15)  # Settle earlier submissions before timing this edit.
                 start = time.monotonic()
                 rc("key","c=ReturnKey","wait=1")
-                wait(lambda: f"{driver} 1 = {value} mm" in rc("ui"))
+                wait(f"dimension {value} mm", lambda: f"{driver} 1 = {value} mm" in rc("ui"))
                 wall.append(1000*(time.monotonic()-start))
-                wait(lambda: len(samples(log)) == index+1)
+                wait("presented frame", lambda: len(samples(log)) == index+1)
             report(tag, samples(log), wall)
             if tag=="61-tools":
                 press("Pick")
@@ -130,13 +131,13 @@ def run(tag, driver):
                 changes = sum(a != b for a,b in zip(targets,targets[1:]))
                 print(f"61-tools drag: {changes} solved target changes in 3.2 s ({changes/3.2:.1f}/s)",flush=True)
                 press("Save")
-                wait(lambda: "Saved "+str(path) in rc("ui"))
+                wait("saved document", lambda: "Saved "+str(path) in rc("ui"))
                 saved = json.loads(path.read_text())["items"][0]["sketch"]["points"]
                 assert math.dist(saved[0]["at"],[20,20]) > 1, saved[0]
         finally:
             if proc.poll() is None:
                 rc("quit")
-                proc.wait(timeout=20)
+                proc.wait(timeout=HANG_SECONDS)
 
 print(f"{os.cpu_count()} logical CPUs, load averages {os.getloadavg()}", flush=True)
 print("sketch                solve    inspect lines/fill     labels      panel     toDraw  toPresent        max  target   remote+UI   (ms; median of six, max of six presents)",flush=True)

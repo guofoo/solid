@@ -54,11 +54,11 @@ mod tests {
     use solid_engine::{Engine, Outline};
     use std::{
         sync::mpsc,
-        time::{Duration, Instant},
+        time::Instant,
     };
 
     fn wait_until(mut condition: impl FnMut() -> bool) {
-        let limit = Instant::now() + Duration::from_secs(10);
+        let limit = Instant::now() + crate::worker_failures::GATE_WAIT;
         while !condition() {
             assert!(Instant::now() < limit, "worker did not respond");
             std::thread::yield_now();
@@ -81,7 +81,7 @@ mod tests {
             let _ = blocked.recv();
             panic!("test: active worker panicked with a command queued");
         });
-        running.recv_timeout(Duration::from_secs(5)).unwrap();
+        running.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
         (worker, release, ready)
     }
 
@@ -150,7 +150,7 @@ mod tests {
             assert!(app.command(&mut cx, command));
             assert!(app.s.pending_feature_name().is_some());
             release.send(()).unwrap();
-            woke.recv_timeout(Duration::from_secs(5)).unwrap();
+            woke.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
             if index == 0 {
                 // The next click can arrive before the signal reporting the old worker.
                 assert!(app.command(&mut cx, command));
@@ -212,7 +212,7 @@ mod tests {
         app.s.request_failed_previews().unwrap();
         assert!(app.s.history.receive.is_some());
         release.send(()).unwrap();
-        woke.recv_timeout(Duration::from_secs(5)).unwrap();
+        woke.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
         app.take_built(&mut cx);
         assert!(app.s.history.receive.is_none());
         assert!(app.s.failed_worker.is_none());
@@ -282,7 +282,7 @@ mod tests {
             .unwrap(),
         );
         request(&mut app.s);
-        wake.recv_timeout(Duration::from_secs(5)).unwrap();
+        wake.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
         app.take_built(&mut cx);
         assert!(app.s.failed_worker.is_none());
         assert!(app.s.history.receive.is_none());
@@ -323,3 +323,9 @@ mod tests {
         );
     }
 }
+
+/// How long an app test waits for a worker's answer before calling it a hang. The one
+/// setting is `tools/gate/hang-seconds`; `app/src/main.rs` is left to its owners, so the
+/// app's copy lives here.
+#[cfg(test)]
+pub(crate) const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../tools/gate/hang-seconds"));

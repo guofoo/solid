@@ -237,7 +237,7 @@ fn editing_a_finish_size_reuses_its_resolved_edge_but_a_changed_input_waits() {
     tag.capture = false;
     let worker = DisplayWorker::new(|| {});
     let poll = || {
-        let deadline = Instant::now() + Duration::from_secs(10);
+        let deadline = Instant::now() + crate::GATE_WAIT;
         loop {
             if let Some(reply) = worker.poll() {
                 return reply;
@@ -814,3 +814,6 @@ fn drill_round_and_bevel_keep_their_piece_through_changes_to_a_corner_finish() {
         }
     }
 }
+
+#[cfg(test)]
+const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));

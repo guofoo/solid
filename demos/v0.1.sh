@@ -17,6 +17,7 @@ set -u
 unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+. "$ROOT/demos/lib/gate.sh"
 APP="$ROOT/target/release/solid"
 REMOTE="$ROOT/target/release/solid-remote"
 OUT=${1:-}
@@ -45,10 +46,9 @@ stop_app() {
     [ -n "$PID" ] || return 0
     if kill -0 "$PID" 2>/dev/null; then
         "$REMOTE" "$PID" quit >/dev/null 2>&1
-        i=0
-        while kill -0 "$PID" 2>/dev/null && [ $i -lt 50 ]; do
+        deadline=$(demo_deadline)
+        while kill -0 "$PID" 2>/dev/null && demo_waiting "$deadline"; do
             sleep 0.1
-            i=$((i + 1))
         done
         if kill -0 "$PID" 2>/dev/null; then
             echo "  (the app did not quit; stopping pid $PID)"
@@ -75,16 +75,15 @@ RUN=0
 start_app() {
     RUN=$((RUN + 1))
     MAKEPAD_HIDE_WINDOWS=1 "$APP" --remote "$FILE" >"$OUT/app-$RUN.log" 2>&1 &
-    i=0
-    while [ $i -lt 150 ]; do
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
         PID=$(sed -n 's/.*\[makepad-remote\] pid=\([0-9][0-9]*\).*/\1/p' "$OUT/app-$RUN.log" | head -n 1)
         [ -n "$PID" ] && break
         sleep 0.1
-        i=$((i + 1))
     done
     [ -n "$PID" ] || fail "the app did not announce its remote endpoint"
     # Ready once the window is in the tree.
-    retry 100 window_title_is_set || fail "the window did not appear"
+    retry window_title_is_set || fail "the window did not appear"
     find_view
 }
 
@@ -94,13 +93,11 @@ rc() {
     "$REMOTE" "$PID" "$@"
 }
 
-# Runs "$2..." until it succeeds, at most $1 times, 0.1 s apart.
+# Poll the condition until it succeeds or the hang deadline expires.
 retry() {
-    n=$1
-    shift
-    while [ "$n" -gt 0 ]; do
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
         "$@" && return 0
-        n=$((n - 1))
         sleep 0.1
     done
     return 1
@@ -151,11 +148,10 @@ expect() {
     what=$1
     want=$2
     shift 2
-    n=50
-    while [ $n -gt 0 ]; do
+    deadline=$(demo_deadline)
+    while demo_waiting "$deadline"; do
         got=$("$@")
         [ "$got" = "$want" ] && return 0
-        n=$((n - 1))
         sleep 0.1
     done
     fail "$what is \"$got\", expected \"$want\""
