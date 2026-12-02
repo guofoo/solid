@@ -50,7 +50,7 @@ impl BodyMeasures {
 
 impl State {
     pub(super) fn mass_note(&self, item: &Item) -> Option<String> {
-        if self.failures.contains_key(&item.id) {
+        if self.rolled_rows().contains(&item.id) || self.failures.contains_key(&item.id) && !self.history.has_body(item.id) {
             return None;
         }
         let measures = match self.bodies.get(&item.id) {

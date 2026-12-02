@@ -188,7 +188,7 @@ impl State {
     }
 
     fn require_built_input(&self, body: ItemId) -> Result<(), String> {
-        if let Some(reason) = self.failure_text(body) {
+        if let Some(reason) = self.failure_text(body).filter(|_| !self.history.has_body(body)) {
             return Err(format!("The selected body could not be built: {reason}"));
         }
         if self.bodies.get(&body).is_some_and(|b| !b.current) {
@@ -300,10 +300,12 @@ impl State {
             raw_hit=raw_hit.map(place);
         }
         let feature = if repair {
-            self.doc.repick_recipe(body,&modifier.pick()).ok_or("Pick a replacement on this feature's input")?
+            let source = self.doc.inputs_of(body).first().and_then(|item| self.displayed_solid(item.id, true))
+                .ok_or("The selected feature has no stock to repair")?;
+            self.doc.repick_on(body,&modifier.pick(),source).ok_or("Pick a replacement on this feature's input")?
         } else {
-            self.doc.check_feature_inputs(&[body])?;
-            modifier.solid(self.doc.tagged_solid_of(body).ok_or("Select a part of its own")?)
+            self.check_insertion(body)?;
+            modifier.solid(self.displayed_solid(body, true).ok_or("Select a part of its own")?)
         };
         let label = match tool {
             Finish::Fillet => "Fillet", Finish::Chamfer => "Chamfer", Finish::Shell => "Shell",
@@ -373,10 +375,10 @@ impl State {
         }
         let hole = matches!(pending.modifier, Modifier::Hole(_));
         self.doc.begin_group();
-        let id = pending.modifier.insert(&mut self.doc, body);
+        let id = self.doc.wrap_body(body, |doc| pending.modifier.insert(doc, body));
         if let Some(id) = id { self.doc.set_pick_names(id, mesh.captured.clone()); }
         self.doc.end_group();
-        let id = id?;
+        let Some(id) = id else { return Some("The feature could not be inserted here".into()) };
         // Wrapping the picked body changes its parent, but its local face geometry is identical.
         if hole && self.root_builds.finalized.contains(&body) {
             if let Some(source) = self.bodies.get(&body).filter(|b| b.current) {
@@ -404,9 +406,9 @@ impl State {
         let frame = features::sketch_plane(features::world_matrix(&self.doc, id), sketch.plane);
         let sample = add(frame.origin, add(scale(frame.u, u + offset), scale(frame.v, v)));
         let normal = cross(frame.u, frame.v);
-        let candidates: Vec<_> = self.doc.roots().into_iter().filter_map(|root| {
+        let candidates: Vec<_> = self.displayed_items().into_iter().filter_map(|root| {
             let body = self.bodies.get(&root.id).filter(|b| b.current)?;
-            let m = placement_matrix(root.position, root.rotation);
+            let m = self.scene_matrix(root);
             let at = FacePick { point: to_local_point(&m, sample), normal: to_local_dir(&m, normal) };
             let scale = body.mesh.min.into_iter().chain(body.mesh.max).map(f32::abs).fold(1., f32::max);
             let tolerance = f64::from(4. * f32::EPSILON * scale);
@@ -421,9 +423,10 @@ impl State {
         let (body, face) = self.picked_face(Finish::SketchOnFace)?;
         let (plane, p, r) = sketch_placement_on_face(face);
         let corners = face_corners(&self.bodies[&body].mesh, features::sketch_plane(placement_matrix(p, r), plane));
-        let item = self.doc.item(body).ok_or("Select a part of its own")?;
-        let (p, r) = compose_placements((item.position, item.rotation), (p, r));
+        let world = features::world_matrix(&self.doc, body);
+        let (p, r) = compose_placements(solid_engine::placement_from_matrix(world), (p, r));
         let id = self.doc.add_sketch_placed(plane, p, r).ok_or("The sketch placement is invalid")?;
+        if self.rollback.is_some() { self.rollback_sketches.push(id); }
         self.selection = vec![id];
         self.picks.clear();
         let message = self.enter_editor(id, SketchTool::Line, corners);

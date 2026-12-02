@@ -9,10 +9,13 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError};
 use std::sync::Arc;
 
+pub(super) const ROLL_FORWARD: &str = "Roll forward before exporting";
+
 struct Export {
     bodies: Vec<(Arc<Mesh>, [[f64; 4]; 3])>,
     preview: bool,
     fallback: Vec<String>,
+    omitted: Vec<String>,
 }
 
 pub(super) struct Stl {
@@ -21,6 +24,7 @@ pub(super) struct Stl {
     triangles: u32,
     preview: bool,
     fallback: Vec<String>,
+    omitted: Vec<String>,
 }
 
 pub(super) struct PendingExport {
@@ -44,7 +48,7 @@ impl Export {
                 solid_engine::placement_matrix(root.position, root.rotation),
             ));
         }
-        Ok(Self { bodies, preview: false, fallback })
+        Ok(Self { bodies, preview: false, fallback, omitted: Vec::new() })
     }
 
     fn encode(self) -> Result<Stl, String> {
@@ -61,6 +65,7 @@ impl Export {
             bytes,
             preview: self.preview,
             fallback: self.fallback,
+            omitted: self.omitted,
             bodies: meshes.len(),
             triangles,
         })
@@ -85,7 +90,8 @@ impl Stl {
     }
 
     pub(super) fn source_description(&self) -> String {
-        let count = self.body_count();
+        let mut count = self.body_count();
+        if !self.omitted.is_empty() { count.push_str(&format!(", without {} (failed)", self.omitted.join(", "))); }
         if self.preview || self.fallback.is_empty() { return count; }
         format!("{count}, mesh fallback for {} (these surfaces may be coarser than 0.05 mm)", self.fallback.join(", "))
     }
@@ -118,7 +124,16 @@ pub(super) fn check_destination(output: &Path, document: Option<&Path>) -> Resul
 }
 
 impl State {
+    fn export_view_refusal(&self) -> Option<&'static str> {
+        if self.rollback.is_some() { return Some(ROLL_FORWARD); }
+        let repair = self.repair_view?;
+        let mut visible = self.doc.roots().into_iter().filter(|r| r.visible && r.is_body());
+        (visible.next().map(|r| r.id) != Some(repair) || visible.next().is_some())
+            .then_some("Select the whole part before exporting from a repair view")
+    }
+
     pub(super) fn prepare_stl(&mut self) -> Result<(), String> {
+        if let Some(reason) = self.export_view_refusal() { return Err(reason.into()); }
         if self.preparing_stl.is_none() {
             let receive = self.export_snapshot()?.encode_in_background()?;
             self.preparing_stl = Some(PendingExport {
@@ -138,6 +153,7 @@ impl State {
         };
         let revision = pending.revision;
         self.preparing_stl = None;
+        if let Some(reason) = self.export_view_refusal() { return Some(Err(reason.into())); }
         if revision != self.doc.revision() {
             // The window stayed interactive while encoding. Present the current model to the picker.
             return self.prepare_stl().err().map(Err);
@@ -147,7 +163,7 @@ impl State {
 
     fn export_snapshot(&self) -> Result<Export, String> {
         let mut snapshot = Export::from_document(&self.doc, |root| {
-            if let Some(error) = self.failure_text(root.id) {
+            if let Some(error) = self.failure_text(root.id).filter(|_| !self.history.has_body(root.id)) {
                 if self.failed_input(root.id).is_some() { return Err(error); }
                 return Err(format!("{} could not be built: {error}", root.name));
             }
@@ -157,6 +173,9 @@ impl State {
                 .map(|body| body.mesh.clone())
                 .ok_or_else(|| format!("{} is still building", root.name))
         })?;
+        snapshot.omitted = self.doc.roots().into_iter().filter(|r| r.visible)
+            .filter_map(|r| self.history.parts.get(&r.id))
+            .flat_map(|h| h.failed_items(&self.doc)).map(|i| i.name.clone()).collect();
         snapshot.preview = self.doc.roots().iter().any(|r| r.visible && self.root_builds.pending.contains(&r.id));
         Ok(snapshot)
     }
@@ -181,12 +200,18 @@ fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String>
     check_destination(&output, Some(&document))?;
     let doc = Document::open(&document)?;
     let mut engine = MeshEngine::new();
-    let snapshot = Export::from_document(&doc, |root| {
-        let solid = doc
-            .solid_of(root.id)
-            .ok_or_else(|| format!("{} has no solid", root.name))?;
-        engine.build(&solid).map_err(|e| format!("{} could not be built: {e}", root.name))
+    let mut omitted = Vec::new();
+    let mut snapshot = Export::from_document(&doc, |root| {
+        let solid = doc.solid_of(root.id).unwrap_or_else(|| solid_engine::Solid::Invalid(format!("{} has no solid", root.name)));
+        engine.build(&solid).or_else(|error| {
+            let result = doc.build_history(root.id, &mut engine, &|| false);
+            let history = result.as_ref().filter(|h| h.rows[&root.id].mesh.is_some())
+                .ok_or_else(|| format!("{} could not be built: {error}", root.name))?;
+            omitted.extend(history.failed_items(&doc).map(|i| i.name.clone()));
+            Ok(history.rows[&root.id].mesh.clone().unwrap())
+        })
     })?;
+    snapshot.omitted = omitted;
     let stl = snapshot.encode()?;
     stl.write(&output, Some(&document), WriteMode::Replace)?;
     Ok(format!(
@@ -493,4 +518,40 @@ fn an_export_worker_error_preserves_a_discard_warning_through_status_hover_and_t
     app.handle_event(&mut cx, &Event::ClearHover);
     app.handle_event(&mut cx, &Event::Timer(TimerEvent { timer_id: 123, time: None }));
     assert!(app.command(&mut cx, quit));
+}
+
+#[cfg(test)]
+#[test]
+fn the_recovered_root_measure_and_stl_use_the_same_mesh_on_undo_redo_and_reopen() {
+    use super::*;
+    use solid_model::ShapeKind;
+    let mut s=State::default();
+    let b=s.doc.add(ShapeKind::Box);
+    let h=s.doc.hole(b,3.,None,solid_engine::FacePick{point:[0.,10.,0.],normal:[0.,1.,0.]}).unwrap();
+    let f=s.doc.fillet(h,1.,vec![]).unwrap();
+    let miss=solid_engine::FacePick{point:[100.,10.,0.],normal:[0.,1.,0.]};
+    s.doc.set_hole_pick(h,miss);
+    let file=s.doc.to_json();
+    for transition in 0..3 {
+        if transition==1 {
+            assert!(s.doc.undo()); s.next_job();
+            assert!(s.history.parts.is_empty());
+            let good=MeshEngine::new().build(&s.doc.tagged_solid_of(f).unwrap()).unwrap();
+            s.accept_body(f,Ok(good));
+            assert!(s.export_snapshot().unwrap().omitted.is_empty());
+            assert!(s.doc.redo());
+        } else if transition==2 { s=State::default(); s.doc=Document::from_json(&file).unwrap(); }
+        s.next_job();
+        let history=s.doc.build_history(f,&mut MeshEngine::new(),&||false).unwrap();
+        let shown=history.rows[&f].mesh.clone().unwrap();
+        let view=Some(Arc::new(view_mesh(&shown)));
+        let note=s.install_history(history::EvaluatedPart{revision:s.root_builds.revision,document:s.doc.revision(),root:f,history,view}).unwrap();
+        assert_eq!(note,"Hole 1 failed. The rest of Fillet 1 is built without it");
+        let snap=s.export_snapshot().unwrap();
+        assert!(Arc::ptr_eq(&shown,&snap.bodies[0].0));
+        let stl=snap.encode().unwrap();
+        assert!(stl.source_description().contains("without Hole 1 (failed)"));
+        assert_eq!(s.measure(s.doc.item(f).unwrap()),mass_properties::BodyMeasures::from_mesh(&shown).size_and_volume());
+        assert_eq!(s.doc.to_json(),file);
+    }
 }

@@ -99,6 +99,14 @@ pub fn world_matrix(doc: &Document, mut id: ItemId) -> M34 {
     }
     world
 }
+// Placement for a newly inserted world-space tool under the stock’s old parent.
+pub(super) fn world_in_parent(doc: &Document, body: ItemId) -> Option<([f64;3], [f64;3])> {
+    let m = world_matrix(doc, doc.parent_of(body)?);
+    let inverse = std::array::from_fn(|i| std::array::from_fn(|j| if j < 3 { m[j][i] }
+        else { -(0..3).map(|k| m[k][i]*m[k][3]).sum::<f64>() }));
+    Some(solid_engine::placement_from_matrix(inverse))
+}
+
 pub fn sketch_plane(m: M34, plane: Plane) -> SketchPlane {
     let (u, v, _) = solid_engine::plane_axes(plane);
     let rotate = |p: [f64; 3]| std::array::from_fn(|i| (0..3).map(|k| m[i][k] * p[k]).sum());
@@ -121,6 +129,7 @@ pub(super) fn cut_tool(doc: &Document, id: ItemId) -> bool {
 impl State {
     pub fn new_sketch(&mut self, plane: Plane) -> String {
         let id = self.doc.add_sketch(plane);
+        if self.rollback.is_some() { self.rollback_sketches.push(id); }
         self.selection = vec![id];
         self.enter_editor(id, SketchTool::Line, Vec::new())
     }
@@ -205,6 +214,7 @@ impl State {
             && matches!(
                 cmd,
                 Command::Add(_)
+                    | Command::RollBack | Command::RollForward
                     | Command::Combine(_)
                     | Command::Finish(_)
                     | Command::Pattern(_)
@@ -231,18 +241,17 @@ impl State {
     }
     fn start_cut(&mut self, profile: ItemId, base: ItemId) -> String {
         use solid_viewport::math::{cross, dot, sub};
-        let body = self.doc.item(base).unwrap();
         let sk = self.doc.item(profile).unwrap();
-        let base_placement = (body.position, body.rotation);
+        let matrix = world_matrix(&self.doc, base);
+        let base_placement = solid_engine::placement_from_matrix(matrix);
         let sketch_placement = (sk.position, sk.rotation);
         let plane = self.root_sketch(profile).unwrap().plane;
         let frame = sketch_plane(world_matrix(&self.doc, profile), plane);
-        let matrix = solid_engine::placement_matrix(body.position, body.rotation);
         let origin = sub(matrix.map(|row| row[3]), frame.origin);
         let to_plane = [frame.u, frame.v, cross(frame.u, frame.v)].map(|axis| {
             std::array::from_fn(|j| if j == 3 { dot(axis, origin) } else { dot(axis, matrix.map(|row| row[j])) })
         });
-        let source = self.doc.solid_of(base).unwrap();
+        let Some(source) = self.displayed_solid(base, false) else { return "The selected body has no solid".into() };
         let cached = self.bodies.get(&base).filter(|b| b.current).map(|b| b.mesh.clone());
         let outline = self.doc.profile_of(profile).unwrap();
         let revision = self.doc.revision();
@@ -304,8 +313,8 @@ impl State {
             !(self.selection == [base, profile] || self.selection == [profile, base]) { return None; }
         let (below, built) = reply.bodies.into_iter().next()?;
         let mesh = match built { Ok(mesh) => mesh, Err(error) => return Some(error.message) };
-        let (result, tool) = self.combine_extrusion(profile, base, CombineMode::Cut, if below == 1 { -10. } else { 10. });
-        self.accept_body(result, Ok(mesh));
+        let Some((result, tool)) = self.combine_extrusion(profile, base, CombineMode::Cut, if below == 1 { -10. } else { 10. }) else { return Some("The cut could not be inserted here".into()) };
+        if self.doc.parent_of(result).is_none() { self.accept_body(result, Ok(mesh)); }
         Some(self.extrusion_height_note(result, tool))
     }
 
@@ -317,13 +326,24 @@ impl State {
         format!("{} made from {name}. {next}", self.doc.item(result).unwrap().name)
     }
 
-    fn combine_extrusion(&mut self, profile: ItemId, base: ItemId, mode: CombineMode, height: f64) -> (ItemId, ItemId) {
+    fn combine_extrusion(&mut self, profile: ItemId, base: ItemId, mode: CombineMode, height: f64) -> Option<(ItemId, ItemId)> {
+        // The sketch is a root drawn in world space. When its tool becomes an input of the
+        // new combination it must keep that placement relative to the upper history.
+        let parent = world_in_parent(&self.doc, base);
         self.doc.begin_group();
-        let tool = self.doc.extrude(profile, height).expect("validated root sketch");
-        let result = self.doc.combine(mode, &[base, tool]).expect("validated root bodies");
+        let result = self.doc.wrap_body(base, |doc| {
+            let tool = doc.extrude(profile, height)?;
+            if let Some((p,r)) = parent {
+                doc.set_position(tool,p);
+                doc.set_rotation(tool,r);
+            }
+            doc.combine(mode, &[base,tool])
+        });
         self.doc.end_group();
+        let result = result?;
+        let tool = self.doc.inputs_of(result)[1].id;
         self.selection = vec![if mode == CombineMode::Union { tool } else { result }];
-        (result, tool)
+        Some((result, tool))
     }
 
     #[cfg(test)]
@@ -360,15 +380,15 @@ impl State {
             };
             let (profile, base) = if self.root_sketch(a).is_some() { (a, b) } else { (b, a) };
             if self.root_sketch(profile).is_none()
-                || self.doc.parent_of(base).is_some()
+                || !self.command_body(base)
                 || !self.doc.item(base).is_some_and(|i| i.is_body())
             {
                 return needs.into();
             }
-            if let Err(reason) = self.doc.check_feature_inputs(&[base]) { return reason; }
+            if let Err(reason) = self.check_insertion(base) { return reason; }
             if self.doc.remaining_item_ids() < 2 { return "There are not enough item ids for this edit".into(); }
             if feature == Feature::Cut { return self.start_cut(profile, base); }
-            let (result, tool) = self.combine_extrusion(profile, base, CombineMode::Union, 10.);
+            let Some((result, tool)) = self.combine_extrusion(profile, base, CombineMode::Union, 10.) else { return "The addition could not be inserted here".into() };
             return self.extrusion_height_note(result, tool);
         }
         let &[id] = self.selection.as_slice() else {

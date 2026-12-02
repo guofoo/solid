@@ -9,6 +9,7 @@
 pub use makepad_widgets;
 
 mod combine;
+mod history;
 mod dimensions;
 mod disk;
 mod export;
@@ -245,6 +246,10 @@ script_mod! {
                                 Heading{text: "Objects"}
                             }
                             object_list := mod.widgets.ObjectList{}
+                            View{width: Fill height: Fit flow: Right spacing: 4 padding: 4
+                                roll_back := Button{text: "Roll Back"}
+                                roll_forward := Button{text: "Roll Forward" visible: false}
+                            }
                         }
                         VLine{}
                         viewport := mod.widgets.SolidViewport{}
@@ -327,6 +332,7 @@ script_mod! {
                         }
                     }
                     Line{}
+                    rollback_status := Label{visible: false draw_text.color: #x754715}
                     Bar{
                         status := Label{text: "Ready" draw_text.color: #x4b5563}
                         sketch_status := Label{visible: false draw_text.color: #x4b5563}
@@ -410,6 +416,8 @@ enum Command {
     Pattern(patterns::PatternTool),
     Suppress(bool),
     RemoveFeature,
+    RollBack,
+    RollForward,
     UsePick,
     Tool(Tool),
     Sketch(SketchCommand),
@@ -475,11 +483,13 @@ struct State {
     nested_builds: combine::BuildList,
     nested_worker: Option<DisplayWorker>,
     failed_worker: Option<Worker>,
-    failed_request: (u64, Vec<ItemId>),
+    history: history::History,
     modifier_worker: Option<Worker>,
     modifier_request: u64,
     pending_modifier: Option<finish::PendingModifier>,
     repair_view: Option<ItemId>,
+    rollback: Option<ItemId>,
+    rollback_sketches: Vec<ItemId>,
     cut_worker: Option<Worker>,
     revolve_worker: Option<Worker>,
     pending_revolve: Option<(u64, ItemId)>,
@@ -512,6 +522,7 @@ struct State {
 
 impl State {
     fn selected_repair(&self) -> Option<ItemId> {
+        if self.rollback.is_some() { return None; }
         let [id] = self.selection[..] else { return None };
         let item = self.doc.item(id)?;
         ((item.suppressed || self.failures.contains_key(&id) && self.failed_input(id).is_none()) && matches!(item.kind,
@@ -520,20 +531,31 @@ impl State {
     }
 
     fn repair_input(&self) -> Option<ItemId> {
+        if let Some(body) = self.rollback_body() { return Some(body); }
         let id = self.repair_view?;
         if self.doc.item(id)?.suppressed { Some(id) }
         else { Some(self.doc.inputs_of(id).first()?.id) }
     }
 
+    fn displayed_items(&self) -> Vec<&solid_model::Item> {
+        let inner = self.repair_input();
+        let mut roots = self.doc.roots();
+        if let Some(item) = inner.and_then(|id| self.doc.item(id)) {
+            if self.rollback.is_none() { return vec![item]; }
+            if let Some(root) = combine::root_of(&self.doc, item.id) {
+                if let Some(slot) = roots.iter_mut().find(|i| i.id == root.id) { *slot = item; }
+            }
+        }
+        roots
+    }
+
     fn scene_bodies(&self) -> Vec<SceneBody> {
-        let shown = match self.repair_input() {
-            Some(id) => self.doc.item(id).into_iter().collect(),
-            None => self.doc.roots(),
-        };
-        shown.into_iter()
-            .filter(|item| item.visible || self.repair_input() == Some(item.id))
+        let inner = self.repair_input();
+        self.displayed_items().into_iter()
+            .filter(|item| item.visible || inner == Some(item.id))
             .filter_map(|item| {
                 let built = self.bodies.get(&item.id)?;
+                if self.rollback.is_some() && inner == Some(item.id) && !built.current { return None; }
                 Some(SceneBody {
                     id: item.id,
                     mesh: built.view.clone(),
@@ -550,7 +572,7 @@ impl State {
 
     fn scene_to_publish(&self) -> Option<Vec<SceneBody>> {
         // Keep the installed GPU buffers until this selection has a pickable input.
-        (!self.waiting_for_repair_input()).then(|| self.scene_bodies())
+        (self.rollback.is_some() || !self.waiting_for_repair_input()).then(|| self.scene_bodies())
     }
 
     fn scene_matrix(&self, item:&solid_model::Item) -> solid_viewport::math::M34 {
@@ -565,6 +587,10 @@ impl State {
 
     fn clear_builds(&mut self) {
         self.repair_view = None;
+        self.rollback = None;
+        self.rollback_sketches.clear();
+        if let Some(worker) = &self.failed_worker { worker.cancel(); }
+        self.history = Default::default();
         self.bodies.clear();
         self.picks.clear();
         self.part_owners.clear();
@@ -620,6 +646,7 @@ impl State {
             .retain(|id| combine::root_of(&self.doc, *id).is_some_and(|root| root.visible || !root.is_body()));
         self.part_owners.retain(|id| self.selection.contains(id));
         self.unmapped_view_rows.retain(|id| self.selection.contains(id));
+        self.check_rollback_selection();
         self.repair_view = self.selected_repair();
         let input = self.repair_input();
         self.picks.retain(|p| input == Some(p.body) || self.selection.contains(&p.body) && self.doc.parent_of(p.body).is_none());
@@ -750,11 +777,13 @@ impl Default for State {
             nested_builds: Default::default(),
             nested_worker: None,
             failed_worker: None,
-            failed_request: Default::default(),
+            history: Default::default(),
             modifier_worker: None,
             modifier_request: 0,
             pending_modifier: None,
             repair_view: None,
+            rollback: None,
+            rollback_sketches: Vec::new(),
             cut_worker: None,
             revolve_worker: None,
             pending_revolve: None,
@@ -1062,6 +1091,13 @@ impl App {
         let s = &mut self.s;
         s.added.retain(|id| s.doc.parent_of(*id).is_none() && s.doc.item(*id).is_some_and(|i| i.visible));
         s.retain_visible_selection();
+        let notice = s.rollback_notice();
+        let banner = self.ui.label(cx, ids!(rollback_status));
+        if let Some(anchor) = s.rollback.and_then(|id| s.doc.item(id)) {
+            banner.set_text(cx, &format!("Rolled back to before {}. {}", anchor.name, export::ROLL_FORWARD));
+        }
+        banner.set_visible(cx, notice.is_some());
+        self.ui.widget(cx, ids!(roll_forward)).set_visible(cx, notice.is_some());
         s.doc.remember_selection(&s.selection);
         if let Some(e) = &mut s.editor {
             if let Some(sk) = features::sketch(&s.doc, e.id).filter(|_| s.selection == [e.id]) {
@@ -1090,6 +1126,7 @@ impl App {
                 worker.submit(job);
             }
         }
+        s.request_failed_previews();
         if s.pending_modifier.as_ref().is_some_and(|pending| !pending.current(s)) {
             s.pending_modifier = None;
         }
@@ -1305,6 +1342,13 @@ impl App {
                 for (root, result) in built.bodies {
                     if let Ok(mesh) = result { self.s.accept_failed_preview(root, mesh); }
                 }
+                scene_changed = true;
+            }
+        }
+        let answers: Vec<_> = self.s.history.receive.iter().flat_map(|rx| rx.try_iter()).collect();
+        for answer in answers {
+            if answer.revision == self.s.root_builds.revision && answer.document == self.s.doc.revision() {
+                failures.extend(self.s.install_history(answer));
                 scene_changed = true;
             }
         }
@@ -1535,8 +1579,10 @@ impl App {
             Some(item) => (self.s.measure(item), self.s.mass_note(item)),
             None => (String::new(), None),
         };
-        let status_only = matches!(text.as_str(), "building" | "updating..." | "checking exact geometry again")
-            || self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
+        let recovered = self.s.props_item.and_then(|id| self.s.history.row(id))
+            .is_some_and(|row| row.mesh.is_some());
+        let status_only = matches!(text.as_str(), "building" | "updating..." | "checking exact geometry again" | history::ROLLED_MEASURE)
+            || !recovered && self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
         let (numbers, state) = if status_only { (text.as_str(), text.as_str()) }
         else if let Some((numbers,reason)) = text.strip_suffix(')').and_then(|s| s.rsplit_once(" ("))
             .filter(|(_,s)| s.starts_with("approximate: ")) {
@@ -1547,14 +1593,15 @@ impl App {
             text.strip_suffix(" (checking exact geometry)")
                 .map_or((text.as_str(), ""), |numbers| (numbers, "(checking exact geometry)"))
         };
-        let failed = self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
+        let failed = !recovered && self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
         for slot in [ids!(size_note_slot),ids!(mass_note_slot)] {
             self.ui.widget(cx,slot).set_visible(cx,!failed);
         }
         let sizes = self.ui.widget(cx, ids!(measure));
         sizes.set_text(cx, numbers);
         sizes.set_visible(cx, !status_only);
-        self.ui.label(cx, ids!(build_state)).set_text(cx, state);
+        self.ui.label(cx, ids!(build_state)).set_text(cx, self.s.props_item.and_then(|id| self.s.history.row(id))
+            .and_then(|row| row.reason.as_deref()).unwrap_or(state));
         let note = self.ui.widget(cx, ids!(mass_note));
         note.set_text(cx, mass.as_deref().unwrap_or_default());
         note.set_visible(cx, mass.is_some());
@@ -2060,6 +2107,11 @@ impl App {
                 self.status(cx,&result);
                 self.document_changed(cx);
             }
+            Command::RollBack | Command::RollForward => {
+                let text = if matches!(command, Command::RollBack) { self.s.roll_back() } else { self.s.roll_forward() };
+                self.status(cx, &text);
+                self.document_changed(cx);
+            }
             Command::RemoveFeature => {
                 let message = self.s.remove_feature();
                 self.status(cx, &message);
@@ -2194,6 +2246,8 @@ impl MatchEvent for App {
             (ids!(linear_pattern), Command::Pattern(patterns::PatternTool::Linear)),
             (ids!(circular_pattern), Command::Pattern(patterns::PatternTool::Circular)),
             (ids!(mirror), Command::Pattern(patterns::PatternTool::Mirror)),
+            (ids!(roll_back), Command::RollBack),
+            (ids!(roll_forward), Command::RollForward),
             (ids!(remove_feature), Command::RemoveFeature),
             (ids!(use_pick), Command::UsePick),
             (ids!(edit_sketch), Command::Sketch(SketchCommand::Edit)),
