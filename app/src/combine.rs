@@ -557,14 +557,7 @@ impl State {
         match result {
             Ok(mesh) => {
                 self.failures.remove(&id);
-                if (mesh.exact || !self.nested_builds.pending.contains(&id)) &&
-                    self.doc.parent_of(id).and_then(|p| self.doc.item(p)).is_some_and(|p| matches!(p.kind, Kind::Hole { .. })) {
-                    let source = self.doc.parent_of(id).and_then(|p| self.bodies.get(&p))
-                        .filter(|parent| parent.current)
-                        .map_or_else(|| mesh.clone(), |parent| self.named_hole_input(id, &mesh, &parent.mesh));
-                    self.hole_inputs.insert(id, source);
-                }
-                self.nested_measures.insert(id, BodyMeasures::from_mesh(&mesh));
+                self.cache_measure(id, &mesh);
                 None
             }
             Err(error) => {
@@ -573,6 +566,17 @@ impl State {
                 self.record_failure(id, error)
             }
         }
+    }
+
+    pub(super) fn cache_measure(&mut self, id: ItemId, mesh: &Arc<Mesh>) {
+        if (mesh.exact || !self.nested_builds.pending.contains(&id)) &&
+            self.doc.parent_of(id).and_then(|p| self.doc.item(p)).is_some_and(|p| matches!(p.kind, Kind::Hole { .. })) {
+            let source = self.doc.parent_of(id).and_then(|p| self.bodies.get(&p))
+                .filter(|parent| parent.current)
+                .map_or_else(|| mesh.clone(), |parent| self.named_hole_input(id, mesh, &parent.mesh));
+            self.hole_inputs.insert(id, source);
+        }
+        self.nested_measures.insert(id, BodyMeasures::from_mesh(mesh));
     }
 }
 

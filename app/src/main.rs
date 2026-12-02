@@ -1371,7 +1371,7 @@ impl App {
                 if let Some(message) = answer { self.ui.label(cx, ids!(status)).set_text(cx, &message); }
             }
         }
-        if scene_changed && self.s.repair_view.is_some() { self.queue_missing_hole_fields(cx); }
+        if scene_changed { self.queue_missing_hole_fields(cx); }
         let hole_fields = self.take_hole_fields();
         if let Some((id, Some(face))) = hole_fields {
             let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };

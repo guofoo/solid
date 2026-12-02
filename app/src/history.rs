@@ -48,13 +48,21 @@ impl State {
             view,
             ..
         } = answer;
+        if let Some(mesh) = &history.rows[&root].mesh {
+            self.install_body(root, mesh.clone(), view?, None, None);
+        }
         for (&id, row) in &history.rows {
+            // A raw nested request may still be in flight. The recovered result is final for this row.
+            if self.nested_builds.pending.contains(&id) {
+                self.nested_builds.finish(id);
+            }
             if let Some(mesh) = &row.mesh {
-                if id == root {
-                    self.install_body(id, mesh.clone(), view.as_ref()?.clone(), None, None);
-                } else {
-                    self.accept_measure(id, Ok(mesh.clone()));
+                if id != root {
+                    self.cache_measure(id, mesh);
                 }
+            } else {
+                self.nested_measures.remove(&id);
+                self.hole_inputs.remove(&id);
             }
             if let Some(reason) = &row.reason {
                 self.failures.insert(id, reason.clone());

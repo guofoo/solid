@@ -270,3 +270,71 @@ fn a_history_reply_from_before_an_edit_or_a_change_of_view_cannot_restore_an_old
     assert!(app.s.history.parts.is_empty());
     assert!(!app.s.bodies.contains_key(&id));
 }
+
+#[test]
+fn a_selected_hole_gets_its_coordinates_when_its_stock_arrives_from_history() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let failed = app
+        .s
+        .doc
+        .hole(
+            stock,
+            2.,
+            None,
+            FacePick {
+                point: [100., 10., 0.],
+                normal: [0., 1., 0.],
+            },
+        )
+        .unwrap();
+    let picked = FacePick {
+        point: [7., 10., 2.],
+        normal: [0., 1., 0.],
+    };
+    let top = app.s.doc.hole(failed, 3., None, picked).unwrap();
+    app.s.selection = vec![top];
+    app.refresh_panels(&mut cx);
+    assert!(app.s.shown_hole_face.is_none());
+    let history = app
+        .s
+        .doc
+        .build_history(top, &mut MeshEngine::new(), &|| false)
+        .unwrap();
+    assert_eq!(history.omitted, [failed].into());
+    let view = Some(Arc::new(view_mesh(
+        history.rows[&top].mesh.as_ref().unwrap(),
+    )));
+    let (send, receive) = std::sync::mpsc::channel();
+    app.s.history.receive = Some(receive);
+    app.s.nested_builds.pending.insert(failed);
+    send.send(history::EvaluatedPart {
+        revision: app.s.root_builds.revision,
+        document: app.s.doc.revision(),
+        root: top,
+        history,
+        view,
+    })
+    .unwrap();
+    app.take_built(&mut cx);
+    assert!(
+        app.pending_hole_fields.is_some() || app.s.shown_hole_face.is_some(),
+        "receiving the recovered stock should wake the selected hole panel"
+    );
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    while app.s.shown_hole_face.is_none() {
+        app.take_built(&mut cx);
+        assert!(std::time::Instant::now() < deadline);
+        std::thread::yield_now();
+    }
+    let uv = app.s.shown_hole_face.as_ref().unwrap().coordinates(picked);
+    assert!((uv[0].abs() + uv[1].abs() - 9.).abs() < 1e-8);
+    assert_eq!(
+        app.ui.text_input(&cx, ids!(param2)).text(),
+        show_number(uv[0])
+    );
+    assert_eq!(
+        app.ui.text_input(&cx, ids!(param3)).text(),
+        show_number(uv[1])
+    );
+}
