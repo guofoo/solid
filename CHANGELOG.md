@@ -2,6 +2,30 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.16: History (2026-12-02)
+
+- When a hole, round, chamfer, shell or feature repeat fails, the next feature uses the
+  body the failed feature would have changed. A Cut or Union with a failed tool also
+  passes its stock on. Select the failed row to read the reason. Later features that
+  still have their faces build. A feature that needs a missing face gives its own
+  reason. Rows wait when their input has no body.
+- To cut a groove before an existing hole, select the Hole row and press **Roll Back**.
+  Pick the displayed plate, start a sketch on its face and make the cut. **Roll Forward**
+  shows the groove, the hole and the later features. The grey rows and the message under
+  the tree show how far back you are. Undo and Redo include the inserted cut.
+- The volume and STL describe the body on screen. An export of a part with a failed
+  feature names what was left out, including on the command line. Roll forward to export
+  the complete history. Saving at any point saves all the features, including failed ones.
+
+**Known problems**
+
+- You can look at the stock immediately before a feature pattern or feature mirror. To
+  insert an operation there, choose the slot before its seed or after the repeat. The
+  current file records the repeat's immediate input as its seed.
+- A part with a failed feature can take longer to settle because the worker checks
+  intermediate bodies to find which later features still build. Other limitations from
+  v0.14.5 still apply.
+
 ## v0.14.5: Delete acts on what was clicked (2026-12-01)
 
 The tester who found that Delete removed the whole part rechecked v0.14.4: all eight of their

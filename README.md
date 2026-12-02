@@ -27,6 +27,9 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   which one is missing if it is gone, and can then be given a new pick (Use Pick). Delete
   removes the selected feature, or the feature that made the face you clicked, and keeps the
   part; Shift+Delete removes the whole part.
+- **History**: select a feature row and press **Roll Back** to see its input. Make a feature on
+  that body, then **Roll Forward** to see it in the whole part. A failed feature passes its
+  stock to the next feature. The tree names the failure and STL export lists omissions.
 - **Looking**: orbit, pan, zoom, the six standard views, a section view with a capped cut
   whose plane can be dragged or put on a face, shaded and wireframe display, a measure tool
   (point to point, point to face, face to face), volume, surface area and centre of mass.

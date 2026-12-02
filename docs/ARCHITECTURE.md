@@ -46,10 +46,17 @@ Units are millimetres and the model is Y up, as in `makepad-csg-graph`.
   v0.4 a modifier of one body (Fillet, Chamfer, Shell, Hole); from v0.7 a pattern or mirror of
   one body, which follows the combination's placement rule, not the modifier's; from v0.10 a
   sweep (a profile sketch and a path sketch) and a loft (two or more section sketches).
-- **Inputs sit under their result.** An item used by another is not a root. The view draws roots;
+- **Inputs sit under their result.** An item used by another is not a root. The whole-part view draws roots;
   the tree shows each root with its inputs under it. An input's position and rotation are read
   within its result's frame. `Document::solid_of(root)` gives the engine the whole tree as one
   solid, so editing any input rebuilds everything above it. That is the history mechanism.
+- When a root build fails, a worker runs `Document::build_history` in dependency order.
+  Each row gets its own result. Failed operations with surviving stock are omitted from the
+  recipes above them. The scene, properties and STL use that evaluation. Results belong to
+  the build revision and never enter the document.
+- Rollback holds the ID of the feature above the insertion point in app state. Repair and
+  rollback display an inner body's mesh with its ancestors' transforms. Commands take that
+  body's ID. `Document::wrap_body` replaces it in its parent's input slot in one undo step.
 - A root's own position and rotation are applied by the view as a matrix and never rebuild.
 - A combination or a feature starts with zero position and rotation and its inputs keep theirs.
   A modifier is the other way round: it takes over its body's position, rotation, colour and
