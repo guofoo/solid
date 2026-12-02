@@ -136,6 +136,7 @@ pub(super) fn read(
         return Err(bad());
     };
     let (count, arity) = match kind {
+        Kind::Plane(plane) => (plane.support.faces().len(), 1),
         Kind::Sketch(sk) if version >= super::sketch::SUPPORT_SINCE && sk.attachment.is_some() => (1 + sk.part_curves.len(),1),
         Kind::Fillet { edges, .. } | Kind::Chamfer { edges, .. } => (edges.len(), 2),
         Kind::Mirror { .. } if item.get("mirror").and_then(|m| m.get("plane")).and_then(Value::as_str) == Some("face") => (1, 1),

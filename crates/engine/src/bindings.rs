@@ -1,5 +1,6 @@
 //! Resolve on the unmodified input, including when the finishing operation itself needs the
 //! mesh evaluator. A preview may reuse a resolution only for exactly the same input recipe.
+mod sketch;
 use crate::display::{dot, sub};
 use crate::{BuildError, FacePick, Mesh, NodeTag, PickName, Solid};
 use std::sync::Arc;
@@ -347,6 +348,58 @@ impl Mesh {
 }
 
 impl Bindings {
+    fn resolve_face(
+        &mut self, on: &crate::OnFace, hints: &[Hint],
+        build: &mut impl FnMut(&Solid, bool) -> Result<Option<Arc<Mesh>>, BuildError>,
+    ) -> Result<sketch::ResolvedFace, BuildError> {
+        let key = Arc::as_ptr(&on.source.recipe) as usize;
+        let source = if let Some((_, prepared)) = self.sources.get(&key) {
+            prepared.clone()
+        } else {
+            let mut input = (*on.source.recipe).clone();
+            self.prepare(&mut input, hints, build)?;
+            let prepared = Arc::new(input);
+            self.sources.insert(key, (on.source.recipe.clone(), prepared.clone()));
+            prepared
+        };
+        let prior = hints.iter().chain(&self.hints).find(|h| {
+            h.item == on.id
+                && h.source == source
+                && h.names.first().and_then(Option::as_ref) == Some(&on.name)
+                && h.plane
+                    .is_some_and(|(grid, frame)| grid == on.grid && frame.plane == on.plane)
+        });
+        let mut input_mesh = None;
+        let frame = if let Some((_, frame)) = prior.and_then(|h| h.plane) {
+            frame
+        } else {
+            let mesh = build(&source, true)?.ok_or_else(|| {
+                BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
+            })?;
+            let normal = if mesh.exact {
+                None
+            } else {
+                Some(source.preview_plane_normal(&on.name).ok_or_else(|| {
+                    BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
+                })?)
+            };
+            input_mesh = Some(mesh.clone());
+            mesh.sketch_plane_with_normal(&on.name, &on.grid, on.plane, normal)
+                .map_err(|e| BuildError::new(format!("{}: {}", on.sketch, e.message)))?
+        };
+        if prior.is_none() || !self.hints.iter().any(|h| h.item == on.id && h.source == source) {
+            self.hints.push(Hint {
+                item: on.id,
+                source: source.clone(),
+                names: vec![Some(on.name.clone())],
+                clicks: vec![],
+                resolved: vec![],
+                plane: Some((on.grid, frame)),
+            });
+        }
+        Ok(sketch::ResolvedFace { local: frame, placed: frame.in_frame(on.source_placement), source, input_mesh })
+    }
+
     pub fn prepare(
         &mut self,
         s: &mut Solid,
@@ -355,150 +408,36 @@ impl Bindings {
     ) -> Result<(), BuildError> {
         match s {
             Solid::OnFace(on) => {
-                let key = Arc::as_ptr(&on.source.recipe) as usize;
-                let source = if let Some((_, prepared)) = self.sources.get(&key) {
-                    prepared.clone()
-                } else {
-                    let mut input = (*on.source.recipe).clone();
-                    self.prepare(&mut input, hints, build)?;
-                    let prepared = Arc::new(input);
-                    self.sources.insert(key, (on.source.recipe.clone(), prepared.clone()));
-                    prepared
-                };
-                let prior = hints.iter().chain(&self.hints).find(|h| {
-                    h.item == on.id
-                        && h.source == source
-                        && h.names.first().and_then(Option::as_ref) == Some(&on.name)
-                        && h.plane
-                            .is_some_and(|(grid, frame)| grid == on.grid && frame.plane == on.plane)
-                });
-                let mut support_mesh = None;
-                let frame = if let Some((_, frame)) = prior.and_then(|h| h.plane) {
-                    frame
-                } else {
-                    let mesh = build(&source, true)?.ok_or_else(|| {
-                        BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
-                    })?;
-                    let normal = if mesh.exact {
-                        None
-                    } else {
-                        Some(source.preview_plane_normal(&on.name).ok_or_else(|| {
-                            BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
-                        })?)
-                    };
-                    support_mesh = Some(mesh.clone());
-                    mesh.sketch_plane_with_normal(&on.name, &on.grid, on.plane, normal)
-                        .map_err(|e| BuildError::new(format!("{}: {}", on.sketch, e.message)))?
-                };
-                if prior.is_none() || !self.hints.iter().any(|h| h.item == on.id && h.source == source) {
-                    self.hints.push(Hint {
-                        item: on.id,
-                        source: source.clone(),
-                        names: vec![Some(on.name.clone())],
-                        clicks: vec![],
-                        resolved: vec![],
-                        plane: Some((on.grid, frame)),
-                    });
+                use crate::SketchPlaneUse;
+                let face = self.resolve_face(on, hints, build)?;
+                let mut frame = face.placed;
+                let mut usage = std::mem::take(&mut on.usage);
+                let reference_plane = matches!(usage, SketchPlaneUse::Reference { .. });
+                if let SketchPlaneUse::Reference { offset, other, local, usage: next } = usage {
+                    let other = other.map(|face| self.resolve_face(&face, hints, build).map(|f| f.placed)).transpose()?;
+                    frame = frame.reference(offset, other)?.in_frame(local);
+                    usage = *next;
                 }
-                // Resolve driving geometry against the same exact input as the sketch plane.
-                let mut profile = None;
-                let mut axis_line = None;
-                let mut rail = None;
-                if on.references.is_some() || matches!(on.usage, crate::SketchPlaneUse::Draw) {
-                    let labels = match support_mesh {
-                        Some(mesh)=>Some(mesh),
-                        None if on.references.is_some()=>build(&source,true)?,
-                        None=>build(&source,true).ok().flatten(),
-                    };
-                    if let Some(mesh) = labels.filter(|m| m.exact) {
-                        let edges = mesh.project_edges(&on.name, frame)?;
-                        let drawing=matches!(on.usage,crate::SketchPlaneUse::Draw);
-                        if drawing {
-                            self.sketch_face_fill=Arc::new(mesh.project_face_fill(frame));
-                        }
-                        if let Some(refs) = &on.references {
-                            let solve = || {
-                                let g = refs.evaluate(&edges)?;
-                                let p = refs.profile(&g)?;
-                                Ok((g,p))
-                            };
-                            let solved = solve().map_err(|e:BuildError| BuildError::new(format!("{}: {}", on.sketch, e.message)));
-                            if drawing {
-                                match solved {
-                                    Ok((g,_)) => self.sketch_geometry = Some(Arc::new(g)),
-                                    Err(error) => self.sketch_error = Some(error),
-                                }
-                            } else {
-                                let (g,p) = solved?;
-                                profile = Some(p);
-                                if matches!(on.usage,crate::SketchPlaneUse::Section{index:1, ref feature} if matches!(feature.as_ref(),Solid::Sweep{..})) {
-                                    rail = Some(refs.path_segments(&g)?);
-                                }
-                                if let Some(id) = refs.axis {
-                                    axis_line = g.curves.iter().find(|r| r.0 == id).and_then(|r| r.1.ends())
-                                        .and_then(|(a,b)| {
-                                            let [a,b] = [a,b].map(|id| g.points.iter().find(|r| r.0 == id).map(|r| r.1));
-                                            Some([a?,b?])
-                                        });
-                                }
-                            }
-                        }
-                        if matches!(on.usage,crate::SketchPlaneUse::Draw) {self.sketch_edges=Arc::new(edges);}
-                    } else if on.references.is_some() {
-                        return Err(BuildError::new(format!("{}: part references need an exact support body.",on.sketch)));
-                    }
-                }
-                let (position, rotation) =
-                    crate::compose_placements(on.source_placement, (frame.position, frame.rotation));
-                let frame = crate::SketchFrame {
-                    plane: on.plane,
-                    position,
-                    rotation,
-                };
                 self.placed_sketch = true;
-                *s = match std::mem::take(&mut on.usage) {
-                    crate::SketchPlaneUse::Place(mut feature) => {
-                        if let Some(profile)=profile {
-                            match feature.as_mut() {
-                                Solid::Extrude{profile:p,..}|Solid::DraftedExtrude{profile:p,..}|Solid::Revolve{profile:p,..}=>*p=profile,
-                                Solid::RevolveAbout{profile:p,axis,..}=>{*p=profile; if let Some(line)=axis_line {*axis=line} }
-                                _=>return Err(BuildError::new("This feature cannot use the referenced sketch."))
-                            }
-                        }
-                        Solid::Placed {
-                        solid: feature,
-                        position,
-                        rotation,
-                    }},
-                    crate::SketchPlaneUse::Draw => {
-                        self.sketch_frame = Some(frame);
-                        source.as_ref().clone()
-                    }
-                    crate::SketchPlaneUse::Section { index, mut feature } => {
-                        self.prepare(&mut feature, hints, build)?;
-                        if let Some(profile)=profile {
-                            match feature.as_mut() {
-                                Solid::Loft{sections}=>if let Some(s)=sections.get_mut(index){s.profile=profile},
-                                Solid::Sweep{profile:p,..} if index==0=>p.profile=profile,
-                                Solid::Sweep{path,..} if index == 1 => {
-                                    let rail = rail.as_deref().filter(|r| !r.is_empty()).ok_or_else(|| BuildError::new("The sweep path is empty."))?;
-                                    path.start = rail[0].0;
-                                    path.segments = rail.iter().map(|r| r.1.clone()).collect();
-                                }
-                                _=>return Err(BuildError::new("This feature has no such sketch section."))
-                            }
-                        }
-                        let slot = match feature.as_mut() {
-                            Solid::Loft { sections } => sections.get_mut(index).map(|s| &mut s.frame),
-                            Solid::Sweep { profile, .. } if index == 0 => Some(&mut profile.frame),
-                            Solid::Sweep { path, .. } if index == 1 => Some(&mut path.frame),
-                            _ => None,
-                        }
-                        .ok_or_else(|| BuildError::new("This feature has no such sketch section."))?;
-                        *slot = frame;
-                        *feature
-                    }
-                };
+                match &mut usage {
+                    SketchPlaneUse::Section { feature, .. } => self.prepare(feature, hints, build)?,
+                    SketchPlaneUse::Mirror { source, .. } => self.prepare(source, hints, build)?,
+                    _ => (),
+                }
+                if !reference_plane && (on.references.is_some() || matches!(usage, SketchPlaneUse::Draw)) {
+                    let mesh = match face.input_mesh {
+                        Some(mesh) => Some(mesh),
+                        None if on.references.is_some() => build(&face.source, true)?,
+                        None => build(&face.source, true).ok().flatten(),
+                    };
+                    self.project_sketch(on, face.local, mesh.as_deref(), &mut usage)?;
+                }
+                if matches!(usage, SketchPlaneUse::Draw) {
+                    self.sketch_frame = Some(frame);
+                    *s = face.source.as_ref().clone();
+                    return Ok(());
+                }
+                *s = frame.place_feature(usage)?;
             }
             Solid::Tagged { tag, solid } => {
                 self.prepare(solid, hints, build)?;

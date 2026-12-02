@@ -20,7 +20,9 @@ impl Document {
                 depth += 1;
                 owner = p;
             }
-            if let Some(reason) = self.repeated_feature_refusal(id) {
+            if let Some(user) = self.plane_dependent(id).filter(|user| !ids.contains(&user.id)) {
+                refusals.push(format!("{} is used by {}. Remove its reference first", item.name, user.name));
+            } else if let Some(reason) = self.repeated_feature_refusal(id) {
                 refusals.push(reason);
             } else if let Some(p) = self.parent_of(id).and_then(|p| self.item(p)) {
                 if !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }) {
@@ -47,7 +49,11 @@ impl Document {
         if !refusals.is_empty() {
             return Err(refusals.join(". "));
         }
-        order.sort_by_key(|&(depth, _)| std::cmp::Reverse(depth));
+        // A selected Plane can be removed once the other selected edits remove its users.
+        order.sort_by_key(|&(depth, id)| (
+            self.item(id).is_some_and(|item| item.reference_plane().is_some()),
+            std::cmp::Reverse(depth),
+        ));
         let mut work = self.build_snapshot();
         work.begin_group();
         let mut survivors = Vec::new();
@@ -57,6 +63,11 @@ impl Document {
             let item = work.item(id).unwrap();
             let name = item.name.clone();
             if !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }) {
+                if item.reference_plane().is_some() {
+                    if let Some(user) = work.plane_dependent(id) {
+                        return Err(format!("{name} is used by {}. Remove its reference first", user.name));
+                    }
+                }
                 work.remove(&[id]);
                 objects.push(name);
                 continue;

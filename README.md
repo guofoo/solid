@@ -13,7 +13,10 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   Linear Pattern to use its direction, a straight edge or cylindrical face before Circular
   Pattern to use its axis, or a flat face before Mirror to use its plane. Length fields take
   units and expressions such as `1in + 2mm`. Angles take `deg` or `rad`.
-- **Sketches**: on the Front, Top or Right plane or on a flat face of a body. Lines, arcs,
+- **Planes**: choose **Plane** for a base-plane offset, select a named flat face for a face
+  offset, or Shift-select two parallel faces for a midway plane. Pick the border or row for
+  Sketch on Face, use it with a body for Mirror, or use Section’s On Face.
+- **Sketches**: on Front, Top, Right, a flat face of a body, or a reference Plane. Lines, arcs,
   rectangles, circles, slots, centrelines and open paths, with snapping. Relations (horizontal,
   vertical, coincident, parallel, perpendicular, tangent, equal, fix) and driving dimensions
   (length, distance, radius, angle) drawn with their lines and arrows; relations appear by

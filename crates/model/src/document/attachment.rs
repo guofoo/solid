@@ -16,10 +16,10 @@ pub(super) struct Sources {
     active: HashSet<ItemId>,
 }
 
-type Pose = ([f64; 3], [f64; 3]);
-const IDENTITY: Pose = ([0.; 3], [0.; 3]);
+pub(super) type Pose = ([f64; 3], [f64; 3]);
+pub(super) const IDENTITY: Pose = ([0.; 3], [0.; 3]);
 
-fn inverse(pose: Pose) -> Pose {
+pub(super) fn inverse(pose: Pose) -> Pose {
     let matrix = placement_matrix(pose.0, pose.1);
     placement_from_matrix(std::array::from_fn(|i| {
         std::array::from_fn(|j| {
@@ -37,7 +37,7 @@ impl Document {
         self.item(id)?.sketch()?.attachment.as_deref()
     }
 
-    fn world_pose(&self, mut id: ItemId) -> Pose {
+    pub(super) fn world_pose(&self, mut id: ItemId) -> Pose {
         let mut pose = IDENTITY;
         while let Some(item) = self.item(id) {
             pose = compose_placements((item.position, item.rotation), pose);
@@ -48,22 +48,22 @@ impl Document {
     }
 
     pub fn check_sketch_support(&self, sketch: ItemId, target: ItemId) -> Result<(), String> {
+        self.check_reference(sketch, target, "A sketch cannot follow a face that depends on that sketch. Pick a face below its feature.")
+    }
+
+    pub(crate) fn check_reference(&self, user: ItemId, target: ItemId, reason: &str) -> Result<(), String> {
         let mut todo = vec![target];
         let mut seen = HashSet::new();
         while let Some(id) = todo.pop() {
-            if id == sketch {
-                return Err(
-                    "A sketch cannot follow a face that depends on that sketch. Pick a face below its feature.".into(),
-                );
-            }
+            if id == user { return Err(reason.into()); }
             if !seen.insert(id) {
                 continue;
             }
             if let Some(item) = self.item(id) {
                 todo.extend(item.input_ids().copied());
-                if let Some(attachment) = self.sketch_attachment(id) {
-                    todo.push(attachment.target);
-                }
+                if let Some(attachment) = self.sketch_attachment(id) { todo.push(attachment.target); }
+                if let Some(link) = item.plane_link { todo.push(link.plane); }
+                if let Some(plane) = item.reference_plane() { todo.extend(plane.support.faces().iter().map(|f| f.target)); }
             }
         }
         Ok(())
@@ -109,6 +109,7 @@ impl Document {
             item.position = pose.0;
             item.rotation = pose.1;
             if item.pick_names.is_empty() {item.pick_names.push(Some(name));} else {item.pick_names[0]=Some(name);}
+            item.plane_link = None;
         });
         Ok(text)
     }
@@ -116,9 +117,8 @@ impl Document {
     pub fn set_separate_body(&mut self, sketch: ItemId, separate: bool) -> bool {
         self.change(sketch, |i| {
             if let Kind::Sketch(sk) = &mut i.kind {
-                if let Some(a) = &mut sk.attachment {
-                    a.separate = separate;
-                }
+                if let Some(a) = &mut sk.attachment { a.separate = separate; }
+                if let Some(link) = &mut i.plane_link { link.separate = separate; }
             }
         })
     }
@@ -129,7 +129,26 @@ impl Document {
     }
 
     pub fn sketch_plane_query(&self, id: ItemId) -> Option<Solid> {
-        self.on_attached_face(id, SketchPlaneUse::Draw, &mut Sources::default())
+        self.on_sketch_support(id, SketchPlaneUse::Draw, &mut Sources::default())
+    }
+
+    pub(super) fn on_sketch_support(&self, id: ItemId, usage: SketchPlaneUse, sources: &mut Sources) -> Option<Solid> {
+        if let Some(link) = self.item(id)?.plane_link {
+            return self.on_reference_plane(link.plane, self.sketch_parent_inverse(id), usage, sources);
+        }
+        self.on_attached_face(id, usage, sources)
+    }
+
+    pub(super) fn attachment_source(&self, id: ItemId, sources: &mut Sources) -> Option<solid_engine::SketchSource> {
+        let recipe = if let Some(r) = sources.recipes.get(&id) { r.clone() } else {
+            if sources.active.len() >= 32 || !sources.active.insert(id) { return None; }
+            let result = self.recipe_using(id, true, sources);
+            sources.active.remove(&id);
+            let recipe = Arc::new(result?);
+            sources.recipes.insert(id, recipe.clone());
+            recipe
+        };
+        Some(solid_engine::SketchSource::new(self.revision(), id, recipe))
     }
 
     pub(super) fn on_attached_face(&self, id: ItemId, usage: SketchPlaneUse, sources: &mut Sources) -> Option<Solid> {
@@ -141,30 +160,14 @@ impl Document {
         if !self.item(a.target).is_some_and(Item::is_body) {
             return Some(Solid::Invalid(format!("{}: {} is gone.", item.name, name.description)));
         }
-        let source = if let Some(r) = sources.recipes.get(&a.target) {
-            r.clone()
-        } else {
-            // The solid history itself is iterative. Bound nested, cross-tree reference expansion too.
-            if sources.active.len() >= 32 || !sources.active.insert(a.target) {
-                return Some(Solid::Invalid(format!(
-                    "{}: sketch face references are circular or more than 32 deep.",
-                    item.name
-                )));
-            }
-            let result = self.recipe_using(a.target, true, sources);
-            sources.active.remove(&a.target);
-            let Some(recipe) = result else {
-                return Some(Solid::Invalid(format!(
-                    "{}: its support body could not be built.",
-                    item.name
-                )));
-            };
-            let r = Arc::new(recipe);
-            sources.recipes.insert(a.target, r.clone());
-            r
+        if sources.active.len() >= 32 || sources.active.contains(&a.target) {
+            return Some(Solid::Invalid(format!("{}: sketch face references are circular or more than 32 deep.", item.name)));
+        }
+        let Some(source) = self.attachment_source(a.target, sources) else {
+            return Some(Solid::Invalid(format!("{}: its support body could not be built.", item.name)));
         };
         Some(Solid::OnFace(Box::new(OnFace {
-            source: solid_engine::SketchSource::new(self.revision(), a.target, source),
+            source,
             name,
             grid: a.grid,
             plane: sketch.plane,
@@ -178,8 +181,8 @@ impl Document {
 
     /// Apply the same sketch placement to command candidates and saved feature recipes.
     pub fn placed_sketch_feature(&self, sketch: ItemId, feature: Solid) -> Option<Solid> {
-        if self.sketch_attachment(sketch).is_some() {
-            self.on_attached_face(
+        if self.sketch_has_support(sketch) {
+            self.on_sketch_support(
                 sketch,
                 SketchPlaneUse::Place(Box::new(feature)),
                 &mut Sources::default(),
@@ -195,13 +198,13 @@ impl Document {
 
     pub(super) fn attach_sections(&self, sketches: &[ItemId], mut feature: Solid, sources: &mut Sources) -> Solid {
         for (index, &id) in sketches.iter().enumerate() {
-            if self.sketch_attachment(id).is_some() {
+            if self.sketch_has_support(id) {
                 let usage = SketchPlaneUse::Section {
                     index,
                     feature: Box::new(feature),
                 };
                 feature = self
-                    .on_attached_face(id, usage, sources)
+                    .on_sketch_support(id, usage, sources)
                     .unwrap_or_else(|| Solid::Invalid("The sketch has lost its support face.".into()));
             }
         }

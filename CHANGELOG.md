@@ -19,7 +19,7 @@ One entry per version: what a user can now do, and what is known not to work yet
   stays in the fields until the second coordinate puts it on the face. Escape cancels it.
 - **Use Pick** on a failed Hole projects its last centre onto the new face, even if the
   original face's owner was removed. The status says whether it kept the centre or used
-  the click. Documents with part references use file version 19.
+  the click. Documents with part references use file version 20.
 
 `demos/v0.22.sh` resizes a flush boss and a bracket with a 7 mm bore, checks the two
 ways of positioning the bore, repairs and releases a missing reference, checks a conflicting
@@ -32,6 +32,36 @@ dimension, and repairs the bore of a flange.
   needs distinguishable incident faces. A sketch on a base plane cannot reference a body.
 - The last successful sketch shape is available during the session. Opening a file whose
   reference is already missing shows its saved sketch coordinates until it can be solved again.
+
+## v0.24 “Planes” (2026-12-02)
+
+- **Plane** creates a reference plane. With no face selected it starts on Top. Use **From**
+  to choose Front, Top or Right and **Distance** to move it. Pick one named flat face for an
+  offset from that face, or Shift-pick a second parallel face to start halfway between them.
+  Negative distance moves inwards from a picked face.
+- Pick the border in the view or the row in the tree. The plane has a name and a visibility
+  checkbox. It follows the faces below its features. If a face goes away, the plane names it.
+  Select the Plane row, pick its replacement and press **Use Pick**. The app refuses a
+  replacement whose body already depends on that plane.
+- **Sketch on Face** also starts a sketch on the selected Plane. Extrude on a face-backed
+  plane joins its support unless **Separate body** is checked. On an offset from a base plane,
+  Extrude makes an independent part. Shift-select a body and a Plane for **Mirror**, or select
+  the Plane and choose **Section**, then **On Face** to cut at its current position.
+- Files with a Plane use version 19. The named face mirrors and picked-axis circular patterns
+  introduced in v0.20 now write version 18. The app also reads those records saved as version 15
+  by the original v0.20 build.
+
+`demos/v0.24.sh` builds an angle bracket with two gussets, then extends it from 80 to 120 mm.
+The gussets stay 10 mm from the ends. The script also covers a sketch at Top plus 20 mm,
+Section on a Plane, a lost face and its repair, Undo, Redo and reopening.
+
+**Known problems**
+
+- A face-backed plane needs a named flat face on exact geometry. A midway plane uses the
+  first face's orientation and joins a new extrusion to the first face's body by default.
+  Repairing a lost midway reference asks for both faces.
+- Section takes the selected plane's current position. Use **On Face** again to take its
+  new position after an edit.
 
 ## v0.20 “Measure and mirror” (2026-12-02)
 
@@ -51,7 +81,7 @@ dimension, and repairs the bore of a flange.
   edge. Point and flat-face measurements keep their usual readouts.
 - **Mass.** Enter **Density (g/cm³)** in the body's properties. It starts at 1. The mass
   appears under the volume in grams, or kilograms above 1,000 g. Density is saved with
-  the item. Only a document containing a density other than 1 uses file version 18.
+  the item. A density other than 1 uses file version 18.
 - A position heading names the selected item and, when it is nested, its parent frame.
 
 `demos/v0.20.sh` checks a moving mirror plane, six bores following a moved boss, 7 mm

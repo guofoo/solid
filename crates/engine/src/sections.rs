@@ -12,7 +12,8 @@ pub struct SketchFrame {
 }
 
 impl SketchFrame {
-    pub(crate) fn axes(self) -> (P3, P3, P3) {
+    /// Horizontal, vertical and normal axes in the placed coordinates.
+    pub fn axes(self) -> (P3, P3, P3) {
         let m = placement_matrix([0.; 3], self.rotation);
         let turn = |p: P3| m.map(|r| dot([r[0], r[1], r[2]], p));
         let (u, v, n) = plane_axes(self.plane);
