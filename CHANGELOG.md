@@ -7,6 +7,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Sketch Row accepts `5 8 X` and `5, 8, X` for five instances spaced 8 mm along X.
   Rectangle sizes and coordinate pairs in the path field also accept spaces or commas.
   An invalid entry leaves the sketch intact and shows how to correct it.
+- Sketch Mirror accepts either sketch axis, a centreline, or a straight drawing line
+  picked last. Its copies follow the originals when you edit them.
 
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
