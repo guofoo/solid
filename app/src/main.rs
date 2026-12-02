@@ -1216,8 +1216,9 @@ impl App {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
                     failures.extend(self.s.accept_measure(id, result));
-                    self.queue_missing_hole_fields(cx, id);
                 }
+                // Geometry for this recipe can arrive again while a coordinate is being typed.
+                if self.s.shown_hole_face.is_none() { self.queue_missing_hole_fields(cx); }
                 changed = true;
             }
         }
@@ -1306,7 +1307,7 @@ impl App {
         self.ui.view(cx, ids!(props)).set_visible(cx, single.is_some());
         self.s.shown_fields.clear();
         self.s.props_item = single.as_ref().map(|item| item.id);
-        self.s.shown_hole_face = single.as_ref().and_then(|item| self.s.hole_face(item.id));
+        self.queue_missing_hole_fields(cx);
         if let Some(item) = &single {
             self.show_field(cx, ids!(name), Field::Name, item.name.clone());
             self.ui

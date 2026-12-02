@@ -14,7 +14,15 @@ pub(super) struct PendingHoleFields {
     source: ItemId,
     revision: u64,
     mesh: Arc<Mesh>,
-    ready: mpsc::Receiver<Option<finish::HoleFace>>,
+    // Keep the input identity after publication, including an unavailable face.
+    ready: Option<mpsc::Receiver<Option<finish::HoleFace>>>,
+}
+
+impl PendingHoleFields {
+    fn current(&self, state: &State) -> bool {
+        state.props_item == Some(self.hole) && state.doc.revision() == self.revision
+            && state.hole_inputs.get(&self.source).is_some_and(|mesh| Arc::ptr_eq(mesh, &self.mesh))
+    }
 }
 
 struct Request {
@@ -75,18 +83,19 @@ impl State {
 }
 
 impl App {
-    pub(super) fn queue_missing_hole_fields(&mut self, cx: &Cx, source: ItemId) {
-        if self.s.shown_hole_face.is_some() { return; }
+    pub(super) fn queue_missing_hole_fields(&mut self, cx: &Cx) {
+        if self.pending_hole_fields.as_ref().is_some_and(|p| p.current(&self.s)) { return; }
+        self.pending_hole_fields = None;
+        self.s.shown_hole_face = None;
         let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) else { return };
-        let solid_model::Kind::Hole { source: input, at, .. } = item.kind else { return };
-        if source != input { return; }
+        let solid_model::Kind::Hole { source, at, .. } = item.kind else { return };
         let Some(mesh) = self.s.hole_inputs.get(&source) else { return };
         if !mesh.exact && !item.pick_names.is_empty() && self.s.nested_builds.pending.contains(&source) { return; }
         let Some(parent) = self.s.doc.item(source) else { return };
         let matrix = solid_engine::placement_matrix(parent.position, parent.rotation);
         let (send, ready) = mpsc::channel();
         self.pending_hole_fields = Some(PendingHoleFields {
-            hole: item.id, revision: self.s.doc.revision(), source, mesh: mesh.clone(), ready,
+            hole: item.id, revision: self.s.doc.revision(), source, mesh: mesh.clone(), ready: Some(ready),
         });
         let name = item.pick_names.first().cloned().flatten();
         let mesh = mesh.clone();
@@ -96,12 +105,10 @@ impl App {
     }
 
     pub(super) fn take_hole_fields(&mut self) -> Option<(ItemId, Option<finish::HoleFace>)> {
-        let pending = self.pending_hole_fields.as_ref()?;
-        let face = pending.ready.try_recv().ok()?;
-        let p = self.pending_hole_fields.take()?;
-        (self.s.props_item == Some(p.hole) && self.s.doc.revision() == p.revision && self.s.shown_hole_face.is_none()
-            && self.s.hole_inputs.get(&p.source).is_some_and(|mesh| Arc::ptr_eq(mesh, &p.mesh)))
-            .then_some((p.hole, face))
+        let p = self.pending_hole_fields.as_mut()?;
+        let face = p.ready.as_ref()?.try_recv().ok()?;
+        p.ready = None;
+        p.current(&self.s).then_some((p.hole, face))
     }
 
     pub(super) fn queue_replacement(&mut self, cx: &Cx, id: ItemId, mesh: Arc<Mesh>, final_answer: bool) {
