@@ -58,7 +58,7 @@ fn cut_tools(graph: &mut Graph, stock: NodeId, tools: &[NodeId]) -> Result<NodeI
 
 // Disjoint parallel cutters of equal length are one extrusion of circles.
 // Non-coplanar, intersecting and differently directed drills keep their own tools.
-fn parallel_drills(graph: &mut Graph, drills: &[crate::hole_shape::RoundCutter], radius: f64) -> Result<Option<NodeId>, BuildError> {
+fn parallel_drills(graph: &mut Graph, drills: &[crate::hole_shape::RoundCutter], radius: f64) -> Result<Option<(NodeId, NodeId)>, BuildError> {
     if drills.len() < 2 { return Ok(None); }
     let (origin, normal, height) = (drills[0].center, drills[0].normal, drills[0].height);
     let rotation = align_y(normal);
@@ -78,7 +78,7 @@ fn parallel_drills(graph: &mut Graph, drills: &[crate::hole_shape::RoundCutter],
         circles.push(crate::Outline::Circle {center,radius}.shape()?);
     }
     let cluster = node(graph, Op::Extrude {sketch:g::Sketch::new(circles), plane:g::Plane::Xz, height, both:true}, &[])?;
-    placed(graph, cluster, origin, rotation, [1.;3]).map(Some)
+    Ok(Some((placed(graph, cluster, origin, rotation, [1.;3])?, cluster)))
 }
 
 fn unsupported() -> BuildError {
@@ -633,8 +633,9 @@ pub(super) fn lower(
         | Solid::Holes { solid: ref body, shape, diameter, depth, .. } if valid(diameter) && diameter / 2. >= CHORD && depth.is_none_or(valid) => {
             let (entries, seed) = match solid {
                 Solid::Hole { at, .. } => (std::slice::from_ref(at), None),
-                Solid::Holes { picks, seed, .. } if (1..=crate::EXACT_GROUP_LIMIT).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
-                Solid::Holes { picks, .. } if picks.len() > crate::EXACT_GROUP_LIMIT => return Err(explain(format!("more than {} hole entries", crate::EXACT_GROUP_LIMIT))),
+                // A row of more than EXACT_GROUP_LIMIT entries is cut in groups, one after another.
+                Solid::Holes { picks, seed, .. } if (1..=4096).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
+                Solid::Holes { .. } => return Err(explain("more than 4096 hole entries")),
                 _ => return Err(unsupported()),
             };
             let source = child(graph, body)?;
@@ -664,19 +665,36 @@ pub(super) fn lower(
             for (i, part) in tools.heads.into_iter().enumerate() {
                 heads.push(make_cutter(graph, origins, i, part, true)?);
             }
-            let source = cut_tools(graph, source, &heads)?;
+            let grouped = entries.len() > crate::EXACT_GROUP_LIMIT;
+            let mut source = source;
+            for group in heads.chunks(crate::EXACT_GROUP_LIMIT) {
+                source = cut_tools(graph, source, group)?;
+            }
             // A grouped through cut names its walls by circle. Blind floors need
             // separate cutter origins so a pick can identify its particular copy.
-            if depth.is_none() || paths.is_empty() {
-                if let Some(tool) = parallel_drills(graph, &tools.shafts, diameter/2.)? {
-                    return node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[source, tool]);
+            // Beyond one group, each group of circles is cut in turn and names its
+            // walls from its first entry on.
+            let mut shafts: Vec<_> = tools.shafts.into_iter().map(Some).collect();
+            for (group, parts) in shafts.chunks_mut(crate::EXACT_GROUP_LIMIT).enumerate() {
+                let first = group * crate::EXACT_GROUP_LIMIT;
+                if depth.is_none() || paths.is_empty() {
+                    let drills: Vec<_> = parts.iter().flatten().cloned().collect();
+                    if let Some((tool, cluster)) = parallel_drills(graph, &drills, diameter/2.)? {
+                        if grouped {
+                            // The facade can name a moved face at its placement step.
+                            for id in [cluster, tool] { origins.drill_offsets.insert(graph.node(id).key, first); }
+                        }
+                        source = node(graph, Op::Boolean { mode: g::BoolMode::Difference }, &[source, tool])?;
+                        continue;
+                    }
                 }
+                let mut cutters = Vec::new();
+                for (i, part) in parts.iter_mut().enumerate() {
+                    cutters.push(make_cutter(graph, origins, first + i, part.take().expect("each drill once"), false)?);
+                }
+                source = cut_tools(graph, source, &cutters)?;
             }
-            let mut cutters = Vec::new();
-            for (i, part) in tools.shafts.into_iter().enumerate() {
-                cutters.push(make_cutter(graph, origins, i, part, false)?);
-            }
-            cut_tools(graph, source, &cutters)
+            Ok(source)
         }
         Solid::Mirror {
             ref solid,

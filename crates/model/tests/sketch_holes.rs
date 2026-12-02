@@ -248,19 +248,57 @@ fn neighbours_none_one_forty_and_two_in_one_place() {
     let body = p.body(hole);
     assert!(close(body.volume, W * H * D - PI * 6.25 * 4.), "{}", body.volume);
 
-    // Forty, on a grid 10 apart, blind 3 deep. More than 32 entries is beyond the exact
-    // kernel's group, so this is the triangle build: its circles are 72-gons.
+}
+
+/// More than one exact group: the holes are cut 32 at a time and the part stays exact.
+fn grid_of_holes(columns: u32, rows: u32, spacing: [f64; 2], depth: Option<f64>) {
     let mut p = plate_with_sketch();
-    for i in 0..8 {
-        for j in 0..5 {
-            p.doc.sketch_add_point(p.sketch, [-35. + 10. * f64::from(i), -20. + 10. * f64::from(j)], &[]).unwrap();
+    for i in 0..columns {
+        for j in 0..rows {
+            let at = [spacing[0] * (f64::from(i) - f64::from(columns - 1) / 2.), spacing[1] * (f64::from(j) - f64::from(rows - 1) / 2.)];
+            p.doc.sketch_add_point(p.sketch, at, &[]).unwrap();
         }
     }
-    let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, HoleSpec::default(), 4., Some(3.)).unwrap();
-    assert_eq!(p.doc.hole_positions_text(hole).unwrap(), "At the 40 points of Sketch 1");
-    let body = p.body(hole);
-    let polygon = 0.5 * 72. * 4. * (2. * PI / 72.).sin();
-    assert!((body.volume - (W * H * D - 40. * polygon * 3.)).abs() < 1., "{} {}", body.volume, W * H * D - 40. * polygon * 3.);
+    let n = f64::from(columns * rows);
+    let hole = p.doc.hole_at_sketch_points(p.plate, p.sketch, HoleSpec::default(), 3., depth).unwrap();
+    assert_eq!(p.doc.hole_positions_text(hole).unwrap(), format!("At the {n} points of Sketch 1"));
+    // The display worker's final answer: it gives an exact build 5, 10 and 15 s of CPU.
+    let body = final_body(&p.doc, hole);
+    let expected = W * H * D - n * PI * 1.5f64.powi(2) * depth.unwrap_or(H);
+    assert!(body.exact, "{:?}", body.approximation_reason());
+    assert!(close(body.volume, expected), "{} {expected}", body.volume);
+    assert_eq!(circles(&body, 3., H / 2. - depth.unwrap_or(H)).len(), (columns * rows) as usize);
+    // Each hole's wall is named by its own point, also in the later groups.
+    let walls: std::collections::BTreeSet<_> = body.face_names.iter().flatten()
+        .filter(|n| n.faces.first().is_some_and(|f| f.role == "wall"))
+        .map(|n| format!("{:?}", n.faces)).collect();
+    assert_eq!(walls.len(), (columns * rows) as usize);
+}
+
+const GATE_WAIT: std::time::Duration = std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
+
+fn final_body(doc: &Document, id: ItemId) -> Arc<Mesh> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let worker = solid_engine::DisplayWorker::new(move || { let _ = tx.send(()); });
+    worker.submit(solid_engine::Job { revision: 1, bodies: vec![(id, doc.tagged_solid_of(id).unwrap())] });
+    loop {
+        rx.recv_timeout(GATE_WAIT).expect("waiting for the display worker's final answer");
+        while let Some((built, finalized)) = worker.poll() {
+            if finalized {
+                return built.bodies[0].1.clone().unwrap_or_else(|e| panic!("{e}"));
+            }
+        }
+    }
+}
+
+#[test]
+fn forty_holes_stay_exact() {
+    grid_of_holes(8, 5, [10., 10.], Some(3.));
+}
+
+#[test]
+fn a_hundred_holes_stay_exact() {
+    grid_of_holes(10, 10, [9., 5.5], None);
 }
 
 #[test]
