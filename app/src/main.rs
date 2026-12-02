@@ -51,6 +51,7 @@ mod state;
 mod fields;
 mod replies;
 mod refresh;
+mod picks;
 use replies::{display_worker, ensure_build_worker, view_mesh};
 #[cfg(test)]
 use replies::VIEW_MESH_BUILDS;
@@ -177,162 +178,6 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
 }
 
 impl App {
-
-    // Commands.
-
-    fn add(&mut self, cx: &mut Cx, kind: ShapeKind) {
-        let bodies = &self.s.bodies;
-        let failures = &self.s.failures;
-        let result = self.s.doc.add_with_meshes(kind, |doc, id| {
-            match bodies.get(&id) {
-                Some(body) if body.current || failures.contains_key(&id) => Ok(Some(body.mesh.clone())),
-                None if failures.contains_key(&id) => Ok(None),
-                _ => Err(format!("Waiting for {} to rebuild before placing a new shape", doc.item(id).unwrap().name)),
-            }
-        });
-        let id = match result {
-            Ok(id) => id,
-            Err(reason) => { self.status(cx, &reason); return; }
-        };
-        self.s.added.push(id);
-        self.s.selection = vec![id];
-        let name = self.s.doc.item(id).map(|i| i.name.clone()).unwrap_or_default();
-        self.status(cx, &format!("Added {name}"));
-        self.document_changed(cx);
-    }
-
-    fn undo(&mut self, cx: &mut Cx) {
-        let note = self.s.doc.undo_description();
-        let done = self.s.doc.undo();
-        if done {
-            self.s.selection = self.s.doc.history_selection().to_vec();
-            self.s.headings.clone_from(self.s.doc.history_headings());
-        }
-        let message = if done { note.map_or_else(|| "Undo".into(), |what| format!("Undo {what}")) } else { "Nothing to undo".into() };
-        self.status(cx, &message);
-        self.document_changed(cx);
-    }
-
-    fn redo(&mut self, cx: &mut Cx) {
-        let note = self.s.doc.redo_description();
-        let done = self.s.doc.redo();
-        if done {
-            self.s.selection = self.s.doc.history_selection().to_vec();
-            self.s.headings.clone_from(self.s.doc.history_headings());
-        }
-        let message = if done { note.map_or_else(|| "Redo".into(), |what| format!("Redo {what}")) } else { "Nothing to redo".into() };
-        self.status(cx, &message);
-        self.document_changed(cx);
-    }
-
-    fn set_tool(&mut self, cx: &mut Cx, tool: Tool) {
-        self.s.choose_tool(tool);
-        let message = match tool {
-            Tool::Select => "Select: click a body to select it".into(),
-            Tool::Move => "Move: drag an arrow, or drag the body over the ground. Alt turns snapping off".into(),
-            Tool::Rotate => "Rotate: drag a ring. Alt turns snapping off".into(),
-            Tool::Measure => self.s.measurement.status(),
-        };
-        self.status(cx, &message);
-        self.document_changed(cx);
-    }
-
-    fn pick_tree_row(&mut self, cx: &mut Cx, id: ItemId, heading: bool, additive: bool, double: bool) {
-        if heading {
-            self.s.sketch_pick_target = None;
-            self.command(cx, Command::PickHeading(id,additive));
-            return;
-        }
-        self.pick_row(cx, id, additive, double);
-        if self.s.selection == [id] && self.s.editor.is_none() {
-            self.s.lit_feature = Some(id);
-            self.refresh_scene_selection(cx);
-            if double { self.inspect_feature(cx, id); }
-        }
-    }
-
-    fn pick_row(&mut self, cx: &mut Cx, id: ItemId, additive: bool, double: bool) {
-        self.s.sketch_pick_target = (!additive && !double && (features::sketch(&self.s.doc,id).is_some()
-            || self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some()))).then_some(id);
-        let edit = double && features::sketch(&self.s.doc, id).is_some();
-        self.command(cx, Command::Pick(Some(id), additive && !edit));
-        if edit && self.s.editor.is_none() && self.s.selection == [id] {
-            self.command(cx, Command::Sketch(SketchCommand::Edit));
-        }
-    }
-
-    fn pick(&mut self, cx: &mut Cx, id: Option<ItemId>, additive: bool) {
-        self.pick_item(cx,id,additive,false);
-    }
-
-    fn pick_item(&mut self, cx: &mut Cx, id: Option<ItemId>, additive: bool, heading: bool) {
-        if id.is_some_and(|id| !combine::root_of(&self.s.doc, id).is_some_and(|root| root.visible || !root.is_body())) {
-            self.status(cx, "Hidden objects cannot be selected");
-            return;
-        }
-        let finished = if let Some(editor) = &self.s.editor {
-            if id == Some(editor.id) {
-                return;
-            }
-            Some(self.s.finish_sketch())
-        } else {
-            None
-        };
-        self.s.pick_intent += 1;
-        self.s.lit_feature = None;
-        let same_row = id.is_some_and(|id| self.s.headings.contains(&id) == heading);
-        if !additive { self.s.headings.clear(); }
-        if !additive { self.s.part_owners.clear(); self.s.unmapped_view_rows.clear(); }
-        else if let Some(id) = id { self.s.part_owners.remove(&id); self.s.unmapped_view_rows.remove(&id); }
-        let selection = &mut self.s.selection;
-        match (id, additive) {
-            (Some(id), true) => {
-                if let Some(at) = selection.iter().position(|s| *s == id) {
-                    if same_row { selection.remove(at); }
-                } else {
-                    selection.push(id);
-                }
-            }
-            // A plain click means this object as a whole: picked faces and edges go, also on it.
-            (Some(id), false) => {
-                *selection = vec![id];
-                self.s.picks.clear();
-            }
-            (None, true) => {}
-            (None, false) => selection.clear(),
-        }
-        if let Some(id) = id {
-            if heading && selection.contains(&id) { self.s.headings.insert(id); } else { self.s.headings.remove(&id); }
-        }
-        let selected = self.s.selection_status();
-        let message = finished.as_ref().map_or_else(|| selected.clone(), |message| format!("{message}. {selected}"));
-        self.status(cx, &message);
-        if let Some(summary) = finished { self.queue_sketch_hint(cx, &summary, &format!(". {selected}")); }
-        self.document_changed(cx);
-    }
-
-    // Handle drags.
-
-    fn drag_move(&mut self, cx: &mut Cx, delta: [f64; 3]) {
-        for start in self.s.drag.iter().flatten() {
-            let p = start.position;
-            self.s.doc.set_position(start.id, [p[0] + delta[0], p[1] + delta[1], p[2] + delta[2]]);
-        }
-        self.status(cx, &format!("Move {}, {}, {} mm", show_number(delta[0]), show_number(delta[1]), show_number(delta[2])));
-        self.document_changed(cx);
-    }
-
-    fn drag_rotate(&mut self, cx: &mut Cx, axis: usize, degrees: f64) {
-        self.s.rotate_drag(axis, degrees);
-        self.status(cx, &format!("Rotate {} degrees about {}", show_number(degrees), ["X", "Y", "Z"][axis]));
-        self.document_changed(cx);
-    }
-
-    fn drag_end(&mut self, cx: &mut Cx) {
-        self.s.doc.end_group();
-        self.s.drag = None;
-        self.document_changed(cx);
-    }
 
     // Files.
 
@@ -1761,15 +1606,6 @@ mod tests {
     }
 
     #[test]
-    fn move_and_rotate_feedback_use_a_single_space_before_the_value() {
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        app.drag_move(&mut cx, [20., 0., 0.]);
-        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Move 20, 0, 0 mm");
-        app.drag_rotate(&mut cx, 1, 15.);
-        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Rotate 15 degrees about Y");
-    }
-
-    #[test]
     fn drawing_and_editing_through_widget_actions_updates_the_tree_fields_and_sketch_mode() {
         use solid_viewport::Snap;
         let (mut cx, mut app) = widget_tree_without_a_window();
@@ -1861,18 +1697,6 @@ mod tests {
         app.command(&mut cx, Command::Pick(Some(f), false));
         assert!(!app.ui.solid_viewport(&cx, ids!(viewport)).in_sketch());
         assert_eq!(app.s.selection, [f]);
-    }
-
-    #[test]
-    fn selecting_another_row_reports_the_removal_of_an_unfinished_empty_sketch() {
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        let body = app.s.doc.add(ShapeKind::Box);
-        app.command(&mut cx, Command::Sketch(SketchCommand::New(Plane::Yz)));
-        let empty = app.s.selection[0];
-        app.pick_row(&mut cx, body, false, false);
-        assert_eq!(app.s.selection, [body]);
-        assert!(app.s.doc.item(empty).is_none());
-        assert!(app.ui.label(&cx, ids!(status)).text().contains("Removed empty Sketch 1"));
     }
 
     #[test]
@@ -2226,29 +2050,6 @@ mod tests {
     }
 
     #[test]
-    fn a_plain_click_on_an_objects_row_drops_its_picked_parts_and_a_shift_click_keeps_them() {
-        use solid_engine::Engine;
-        use solid_viewport::Part;
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        app.set_tool(&mut cx, Tool::Select);
-        let body = app.s.doc.add(ShapeKind::Box);
-        let other = app.s.doc.add(ShapeKind::Box);
-        app.document_changed(&mut cx);
-        for id in [body, other] {
-            app.s.accept_body(id, MeshEngine::new().build(&app.s.doc.solid_of(id).unwrap()));
-        }
-        app.document_changed(&mut cx);
-        let face = PickedPart { body, part: Part::Face(0), point: [0.; 3], normal: [0., 1., 0.] };
-        app.command(&mut cx, Command::Part(Some(face), false));
-        assert_eq!(app.s.picks, [face]);
-        app.command(&mut cx, Command::Pick(Some(other), true));
-        assert_eq!((app.s.picks.as_slice(), app.s.selection.as_slice()), ([face].as_slice(), [body, other].as_slice()));
-        app.command(&mut cx, Command::Pick(Some(body), false));
-        assert!(app.s.picks.is_empty());
-        assert_eq!(app.s.selection, [body]);
-    }
-
-    #[test]
     fn a_viewport_click_reports_the_body_and_part_and_the_buttons_use_that_pick() {
         use solid_engine::Engine;
         use solid_viewport::Part;
@@ -2473,66 +2274,6 @@ mod tests {
         assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Could not save"));
         assert!(!app.command(&mut cx, new));
     }
-
-    #[test]
-    fn undo_and_redo_restore_the_ordered_selection_on_each_side_of_an_edit() {
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        app.command(&mut cx, Command::Add(ShapeKind::Box));
-        let a = app.s.selection[0];
-        app.command(&mut cx, Command::Add(ShapeKind::Cylinder));
-        let b = app.s.selection[0];
-        app.command(&mut cx, Command::Pick(Some(a), true));
-        app.command(&mut cx, Command::Delete);
-        app.undo(&mut cx);
-        assert_eq!(app.s.selection, [b, a]);
-        app.redo(&mut cx);
-        assert!(app.s.selection.is_empty());
-        app.undo(&mut cx);
-        app.command(&mut cx, Command::Combine(CombineMode::Union));
-        let result = app.s.selection.clone();
-        app.command(&mut cx, Command::Pick(None, false));
-        app.undo(&mut cx);
-        assert_eq!(app.s.selection, [b, a]);
-        app.redo(&mut cx);
-        assert_eq!(app.s.selection, result);
-    }
-
-    #[test]
-    fn undoing_deletion_from_a_part_heading_restores_the_heading_even_when_it_shares_a_feature_id() {
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        app.command(&mut cx, Command::Add(ShapeKind::Box));
-        let stock = app.s.selection[0];
-        let top = app.s.doc.fillet(stock, 1., vec![]).unwrap();
-        app.pick_tree_row(&mut cx, top, true, false, false);
-        app.command(&mut cx, Command::Delete);
-        assert!(app.s.doc.items().is_empty());
-        app.undo(&mut cx);
-        assert_eq!(app.s.selection, [top]);
-        assert!(app.s.headings.contains(&top), "Undo must restore the part heading");
-        app.command(&mut cx, Command::Delete);
-        assert!(app.s.doc.items().is_empty(), "Delete again should act on the same part");
-    }
-
-    #[test]
-    fn undoing_a_parameter_edit_keeps_the_parent_selected_for_inspection() {
-        let (mut cx, mut app) = widget_tree_without_a_window();
-        app.add(&mut cx, ShapeKind::Box);
-        let base = app.s.selection[0];
-        app.add(&mut cx, ShapeKind::Cylinder);
-        let cutter = app.s.selection[0];
-        app.command(&mut cx, Command::Pick(Some(base), false));
-        app.command(&mut cx, Command::Pick(Some(cutter), true));
-        app.command(&mut cx, Command::Combine(CombineMode::Cut));
-        let cut = app.s.selection.clone();
-        app.command(&mut cx, Command::Pick(Some(cutter), false));
-        app.s.doc.set_position(cutter, [4.; 3]);
-        app.document_changed(&mut cx);
-        app.command(&mut cx, Command::Pick(Some(cut[0]), false));
-        app.undo(&mut cx);
-        assert_eq!(app.s.selection, cut);
-        app.redo(&mut cx);
-        assert_eq!(app.s.selection, cut);
-    }
 }
 
 #[cfg(test)]
@@ -2736,23 +2477,6 @@ fn the_section_strip_follows_both_sets_of_toolbar_rows() {
         }
     });
     assert_eq!(rows, [id!(feature_bar), id!(operation_bar), id!(sketch_bar), id!(relation_bar), id!(section_bar)]);
-}
-
-#[cfg(test)]
-#[test]
-fn undo_and_redo_name_creation_edit_and_deletion() {
-    let (mut cx, mut app) = tests::widget_tree_without_a_window();
-    app.add(&mut cx, ShapeKind::Box);
-    let id = app.s.selection[0];
-    app.s.doc.set_position(id, [42., 10., 0.]);
-    app.document_changed(&mut cx);
-    app.command(&mut cx, Command::Delete);
-    for (cmd, note) in [(Command::Undo, "Undo deletion of Box 1"), (Command::Undo, "Undo edit to Box 1"),
-        (Command::Undo, "Undo creation of Box 1"), (Command::Redo, "Redo creation of Box 1"),
-        (Command::Redo, "Redo edit to Box 1"), (Command::Redo, "Redo deletion of Box 1")] {
-        app.command(&mut cx, cmd);
-        assert_eq!(app.ui.label(&cx, ids!(status)).text(), note);
-    }
 }
 
 #[cfg(test)]
