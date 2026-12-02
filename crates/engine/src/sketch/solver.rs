@@ -573,7 +573,22 @@ fn solve_using(
     if report.converged {
         if let Some((p, to)) = drag.filter(|(p, _)| !adapter.system.point_determined(&report, *p)) {
             let mut session = adapter.system.start_drag(p, &options);
-            let moved = session.to(&mut adapter.system, to);
+            let start = adapter.system.at(p);
+            let mut moved = session.to(&mut adapter.system, to);
+            // A large pointer jump can exceed the drag solver's trust region
+            // for a straight-angle linkage. Retry from the press through the
+            // midpoint without publishing either intermediate pose.
+            if moved.outcome == cad::DragOutcome::NotReached && sketch.constraints.iter().any(|r|
+                matches!(r.1, Constraint::Angle(_, _, degrees) if degrees == 0. || degrees == 180.))
+            {
+                session.cancel(&mut adapter.system);
+                session = adapter.system.start_drag(p, &options);
+                let midpoint = std::array::from_fn(|k| (start[k] + to[k]) * 0.5);
+                moved = session.to(&mut adapter.system, midpoint);
+                if moved.converged && moved.outcome != cad::DragOutcome::NotReached {
+                    moved = session.to(&mut adapter.system, to);
+                }
+            }
             report = session.report(&adapter.system);
             if moved.converged && moved.outcome == cad::DragOutcome::NotReached {
                 return Err("The drag could not reach a constrained position.".to_owned().into());
