@@ -39,6 +39,9 @@ enum Reply {
 
 pub(super) struct Files {
     send: Sender<Work>,
+    // Recent's own queue. Its thread is never waited for at shutdown.
+    recent_send: Sender<Work>,
+    recent_worker: JoinHandle<()>,
     receive: Receiver<Reply>,
     worker: JoinHandle<()>,
     timer: Timer,
@@ -64,7 +67,6 @@ type Draft = (ItemId, solid_engine::P2, Vec<solid_engine::Segment>);
 fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
     let mut active = None;
     let mut rebase = false;
-    let mut recent_warned = false;
     let reply = |value| {
         let _ = answers.send(value);
         SignalToUI::set_ui_signal();
@@ -133,7 +135,25 @@ fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
                 reply(Reply::Discarded(offer, result));
                 Ok(())
             }
-            other => {
+            Work::RecentList | Work::Remember(_) | Work::Forget(_) => unreachable!("Recent has its own thread"),
+        };
+        if let Err(e) = result {
+            reply(Reply::Error(e.to_string()));
+        }
+    }
+}
+
+/// The Recent list is a convenience. Its updates run on their own thread, so a list
+/// that another live copy of Solid keeps locked never delays a recovery copy or Quit.
+fn run_recent(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
+    let mut recent_warned = false;
+    let reply = |value| {
+        let _ = answers.send(value);
+        SignalToUI::set_ui_signal();
+    };
+    for job in jobs {
+        let result = match job {
+            other @ (Work::RecentList | Work::Remember(_) | Work::Forget(_)) => {
                 let change = match &other {
                     Work::RecentList => recent::Change::List,
                     Work::Remember(path) => recent::Change::Remember(path),
@@ -164,6 +184,7 @@ fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
                     },
                 }
             }
+            _ => unreachable!("only Recent work reaches the Recent thread"),
         };
         if let Err(e) = result {
             reply(Reply::Error(e.to_string()));
@@ -174,12 +195,20 @@ fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
 impl Files {
     fn start(root: PathBuf, timer: Timer) -> std::io::Result<Self> {
         let (send, jobs) = channel();
+        let (recent_send, recent_jobs) = channel();
         let (answers, receive) = channel();
+        let recent_answers = answers.clone();
+        let recent_root = root.clone();
+        let recent_worker = std::thread::Builder::new()
+            .name("solid-recent".into())
+            .spawn(move || run_recent(recent_root, recent_jobs, recent_answers))?;
         let worker = std::thread::Builder::new()
             .name("solid-recovery".into())
             .spawn(move || run(root, jobs, answers))?;
         Ok(Self {
             send,
+            recent_send,
+            recent_worker,
             receive,
             worker,
             timer,
@@ -200,7 +229,10 @@ impl Files {
     }
 
     fn queue(&self, op: Work) {
-        let _ = self.send.send(op);
+        let _ = match op {
+            Work::RecentList | Work::Remember(_) | Work::Forget(_) => self.recent_send.send(op),
+            op => self.send.send(op),
+        };
     }
 
     fn switch(&mut self, adopted: Option<Record>) {
@@ -269,10 +301,16 @@ impl Files {
             self.queue(Work::Switch(None));
         }
         drop(self.send);
-        // Shutdown has already left the event loop. The worker finishes its queue
-        // (the last recovery copy, a retirement, a Recent update) and ends; the wait
-        // ends on that fact, not on a clock (N-078). A panic ends it too. Without
-        // the wait, an unfinished retirement leaves a recoverable copy.
+        // A Recent update still waiting for its turn is given up: the list is a
+        // convenience, and nothing else can be done for it as the process ends.
+        drop(self.recent_send);
+        // Tests join it before removing their folder; Solid lets it go.
+        #[cfg(test)]
+        tests::DETACHED_RECENT.with(|d| d.borrow_mut().push(self.recent_worker));
+        // Shutdown has already left the event loop. The recovery worker finishes its
+        // queue (the last recovery copy, a retirement) and ends; the wait ends on that
+        // fact, not on a clock (N-078). A panic ends it too. Without the wait, an
+        // unfinished retirement leaves a recoverable copy.
         if wait {
             let _ = self.worker.join();
         }

@@ -28,7 +28,20 @@ impl Deref for Temp {
 }
 impl Drop for Temp {
     fn drop(&mut self) {
+        settle_recent();
         fs::remove_dir_all(&self.0).unwrap();
+    }
+}
+
+thread_local! {
+    /// Recent threads that shutdown let go; a test lets them finish before it looks.
+    pub(super) static DETACHED_RECENT: std::cell::RefCell<Vec<JoinHandle<()>>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+fn settle_recent() {
+    // A registry's Temp can drop while the thread's locals are being destroyed.
+    for worker in DETACHED_RECENT.try_with(|d| std::mem::take(&mut *d.borrow_mut())).unwrap_or_default() {
+        let _ = worker.join();
     }
 }
 
@@ -55,6 +68,7 @@ fn tick(cx: &mut Cx, app: &mut App) {
 }
 fn orphan(app: &mut App) {
     app.files.take().unwrap().finish(false, true);
+    settle_recent();
 }
 fn copies(root: &Path) -> Vec<PathBuf> {
     fs::read_dir(root.join("recovery"))
@@ -250,7 +264,7 @@ fn a_recent_list_that_cannot_be_written_is_reported_once_until_it_works_again() 
     let worker = {
         let root = root.to_path_buf();
         let (receive, send) = (jobs.1, answers.0);
-        std::thread::spawn(move || run(root, receive, send))
+        std::thread::spawn(move || run_recent(root, receive, send))
     };
     for name in ["one.solid", "two.solid"] {
         jobs.0.send(Work::Remember(root.join(name))).unwrap();
@@ -548,26 +562,102 @@ fn shutdown_acknowledges_only_the_revision_that_reached_disk() {
 }
 
 #[test]
-fn shutdown_waits_for_the_last_recovery_copy_behind_a_busy_recent_list() {
+fn shutdown_waits_for_the_last_recovery_copy_behind_a_slow_queue() {
     let root = Temp::new();
-    let (mut cx, mut app) = start(&root);
-    // Hold the worker longer than any deadline: another copy of Solid holds the
-    // Recent list, and the worker waits there before the final recovery copy.
-    let other_copy = fs::File::create(root.join("recent.lock")).unwrap();
-    other_copy.lock().unwrap();
-    let opened = root.join("part.solid");
-    app.files.as_ref().unwrap().queue(Work::Remember(opened.clone()));
-    app.s.doc.add(ShapeKind::Box);
+    // An orphaned copy that another window is reading for 4 s: the worker's Discard
+    // of it waits for that window, ahead of the final recovery copy in its queue.
+    let mut orphaned = None;
+    recovery::Record::snapshot(&mut orphaned, &root, None, None, None, Document::new()).unwrap();
+    drop(orphaned);
+    let offer = recovery::offers(&root, None).unwrap().offers.pop().unwrap();
+    let owner = fs::read_dir(root.join("recovery")).unwrap().next().unwrap().unwrap().path().join("owner");
+    let reading = fs::File::open(owner).unwrap();
+    reading.lock_shared().unwrap();
     let holder = std::thread::spawn(move || {
         std::thread::sleep(Duration::from_secs(4));
-        drop(other_copy);
+        drop(reading);
     });
+    let (mut cx, mut app) = start(&root);
+    app.files.as_ref().unwrap().queue(Work::Discard(offer));
+    app.s.doc.add(ShapeKind::Box);
     app.handle_event(&mut cx, &Event::Shutdown);
     let written = copies(&root);
     assert_eq!(written.len(), 1, "shutdown returned before the recovery copy was written");
     assert_eq!(Document::open(&written[0]).unwrap().items(), app.s.doc.items());
-    assert_eq!(recent::update(&root, recent::Change::List).unwrap()[0].path, opened);
     holder.join().unwrap();
+}
+
+/// Another live copy of Solid that keeps `recent.lock` for twenty seconds. In the child
+/// process (started by `test`) this holds the lock and never returns.
+fn recent_held_elsewhere(test: &str, root: &Path) -> std::process::Child {
+    const HOLDER: &str = "SOLID_TEST_RECENT_HOLDER";
+    if let Some(root) = std::env::var_os(HOLDER) {
+        let root = PathBuf::from(root);
+        let lock = fs::File::create(root.join("recent.lock")).unwrap();
+        lock.lock().unwrap();
+        fs::write(root.join("holder-ready"), []).unwrap();
+        std::thread::spawn(|| { let _ = std::io::Read::read(&mut std::io::stdin(), &mut [0]); std::process::exit(0) });
+        std::thread::sleep(Duration::from_secs(20));
+        std::process::exit(0);
+    }
+    let mut child = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", test]).env(HOLDER, root)
+        .stdin(std::process::Stdio::piped()).spawn().unwrap();
+    let end = Instant::now() + Duration::from_secs(30);
+    while !root.join("holder-ready").exists() {
+        assert!(child.try_wait().unwrap().is_none() && Instant::now() < end, "the holder did not start");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    child
+}
+
+/// End the holder, then wait for the Recent update it held up, so nothing writes
+/// into the test's folder after it is removed.
+fn release(mut holder: std::process::Child, root: &Path, remembered: &Path) {
+    std::io::Write::write_all(holder.stdin.as_mut().unwrap(), b"x").unwrap();
+    assert!(holder.wait().unwrap().success());
+    let end = Instant::now() + Duration::from_secs(15);
+    while !recent::update(root, recent::Change::List).unwrap().iter().any(|e| e.path == remembered) {
+        assert!(Instant::now() < end, "the held Recent update was not applied");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+#[test]
+fn a_held_recent_list_does_not_delay_a_recovery_copy() {
+    let root = Temp::new();
+    let holder = recent_held_elsewhere("working_files::tests::a_held_recent_list_does_not_delay_a_recovery_copy", &root);
+    let (mut cx, mut app) = start(&root);
+    let opened = root.join("opened.solid");
+    app.files.as_ref().unwrap().queue(Work::Remember(opened.clone()));
+    app.s.doc.add(ShapeKind::Box);
+    app.files.as_mut().unwrap().snapshot(&app.s);
+    // The copy's usual time is a few milliseconds; the holder keeps the list for twenty seconds.
+    let end = Instant::now() + Duration::from_secs(10);
+    while app.files.as_ref().unwrap().busy.is_some() {
+        app.file_notifications(&mut cx);
+        assert!(Instant::now() < end, "the recovery copy waited for the Recent list");
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    assert_eq!(copies(&root).len(), 1);
+    release(holder, &root, &opened);
+    orphan(&mut app);
+}
+
+#[test]
+fn quit_of_a_saved_document_does_not_wait_for_a_held_recent_list() {
+    let root = Temp::new();
+    let mut holder = recent_held_elsewhere("working_files::tests::quit_of_a_saved_document_does_not_wait_for_a_held_recent_list", &root);
+    let (mut cx, mut app) = start(&root);
+    app.s.doc.add(ShapeKind::Box);
+    let path = root.join("part.solid");
+    app.save_to(&mut cx, path.clone());
+    wait_for_file(&mut cx, &mut app); // queues Remember, which waits for the list
+    assert!(!app.s.doc.is_modified());
+    app.handle_event(&mut cx, &Event::Shutdown);
+    assert!(holder.try_wait().unwrap().is_none(), "Quit waited for the Recent list's holder to end");
+    assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
+    release(holder, &root, &path);
 }
 
 #[test]
