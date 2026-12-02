@@ -126,7 +126,7 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 14;
+const VERSION: u64 = 17;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
 const JSON_DEPTH: u32 = 12;
 const UNITS: &str = "mm";
@@ -147,7 +147,9 @@ impl Document {
             matches!(&i.kind, Kind::Sketch(sk) if sk.constraints.iter().any(|(_, c)| matches!(c, solid_engine::Constraint::FilletCorner(..)))) ||
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
-        let version = if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
+        let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
+        let version = if open_section || self.items().iter().filter_map(Item::sketch).any(|s| !s.open_drawing_curves().is_empty()) { 17 }
+            else if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
             else if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }
             else if needs_twelve { 12 } else if suppressed_combine { 11 } else { 10 };
         let mut out = format!("{{\n  \"format\": {},\n  \"version\": {version},\n  \"units\": {},\n  \"next_id\": {},\n", quoted(FORMAT), quoted(UNITS), self.next_id());
@@ -163,7 +165,7 @@ impl Document {
                 let _ = writeln!(out, "      \"pick_names\": [{}],", names::write(&item.pick_names));
             }
             match &item.kind {
-                Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s)),
+                Kind::Sketch(s) => sketch::write_sketch(&mut out, s, self.sketch_next_ids(item.id, s), version),
                 Kind::Extrude { sketch, height, both, draft } => {
                     let _ = writeln!(out, r#"      "extrude": {{"sketch": {sketch}, "height": {height:?}, "both": {both}, "draft": {draft:?}}},"#);
                 }
@@ -418,6 +420,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
         return Err("This is not a Solid document.".to_string());
     }
     let version = match root.get("version").and_then(Value::as_u64) {
+        Some(version @ (15 | 16)) => return Err(format!("This document was saved by a newer version of Solid (file version {version}). This build supports versions 1 to 14 and {VERSION}.")),
         Some(version) if version > VERSION => return Err(format!("This document was saved by a newer version of Solid (file version {version}; this version of Solid reads up to version {VERSION}). Update Solid to open it.")),
         Some(version) if version >= 1 => version,
         _ => return Err(damaged("it does not say which file version it is")),
@@ -452,11 +455,28 @@ fn read_document(root: &Value) -> Result<Document, String> {
         }
         items.push(item);
     }
+    if version >= 17 {
+        // The file carries cap names and tool metadata. The curves decide what is closed.
+        let mut next = Document::largest_outline_id(&items).saturating_add(1)
+            .max(root.get("next_outline_id").and_then(Value::as_u64).unwrap_or(1));
+        for item in &mut items {
+            if let Kind::Sketch(s) = &mut item.kind {
+                let stored_order = s.outlines.clone();
+                s.find_outlines(&mut next).map_err(|e| damaged(&format!("sketch {}: {e}", item.id)))?;
+                if s.outlines != stored_order {
+                    s.solve_with(true, |g| g.solve_in_place(None)).map_err(|e| damaged(&format!("sketch {}: {e}", item.id)))?;
+                }
+            }
+        }
+    }
     validate_inputs(&items, &indices)?;
     for feature in &items {
         if matches!(feature.kind, Kind::Sweep { .. } | Kind::Loft { .. }) {
             for id in feature.input_ids() {
                 if let Kind::Sketch(s) = &items[indices[id]].kind {
+                    if version >= 17 && s.outlines.is_empty() && !matches!(feature.kind, Kind::Sweep { path, .. } if path == *id) {
+                        continue;
+                    }
                     s.check_section_input(*id, &feature.kind).map_err(|e| damaged(&format!("feature {}: {e}", feature.id)))?;
                 }
             }

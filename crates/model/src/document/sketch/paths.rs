@@ -8,14 +8,9 @@ struct Chain {
 }
 
 impl Sketch {
-    // Connected components of loose, endpoint-bearing curves only. A junction
-    // has no unique continuation, so never split it into arbitrary paths.
-    fn chains(&self) -> (Vec<Chain>, bool) {
-        let owned: BTreeSet<_> = self.outlines.iter().flat_map(|(_, v)| v).copied().collect();
-        let edges: BTreeMap<_, _> = self
-            .curves
-            .iter()
-            .filter(|(id, _)| !owned.contains(id))
+    fn chains_where(&self, include: impl Fn(CurveId) -> bool) -> (Vec<Chain>, bool) {
+        let edges: BTreeMap<_, _> = self.curves.iter()
+            .filter(|(id, _)| include(*id))
             .filter_map(|(id, c)| Some((*id, c.ends()?)))
             .collect();
         let mut incident: BTreeMap<PointId, Vec<CurveId>> = BTreeMap::new();
@@ -65,8 +60,29 @@ impl Sketch {
         }
         (paths, branched)
     }
+    fn loose_chains(&self) -> (Vec<Chain>, bool) {
+        let owned: BTreeSet<_> = self.outlines.iter().flat_map(|(_, edges)| edges).copied().collect();
+        let (mut paths, mut branched) = self.chains_where(|id| !owned.contains(&id));
+        // A spur meeting a filled ring is still a junction for Sweep.
+        let joints: BTreeSet<_> = self.outline_marks().1.into_iter().collect();
+        if !joints.is_empty() {
+            let attached: BTreeSet<_> = self.curves.iter().filter(|(id, c)| !self.is_construction(*id) &&
+                c.ends().is_some_and(|(a, b)| joints.contains(&a) || joints.contains(&b))).map(|(id, _)| *id).collect();
+            paths.retain(|p| {
+                let touches = p.edges.iter().any(|(id, _)| attached.contains(id));
+                branched |= touches;
+                !touches
+            });
+        }
+        (paths, branched)
+    }
+
     fn single_chain(&self, name: Option<&str>) -> Result<Chain, String> {
-        let (mut paths, branched) = self.chains();
+        let (mut paths, mut branched) = self.loose_chains();
+        if paths.is_empty() && !branched {
+            // A closed line/arc chain can also serve as a closed sweep rail.
+            (paths, branched) = self.chains_where(|id| !self.is_construction(id));
+        }
         if branched {
             return Err("A sweep path cannot branch at a shared point.".into());
         }
@@ -117,7 +133,7 @@ impl Document {
     pub fn sketch_paths(&self, sketch: ItemId) -> Vec<Vec<CurveId>> {
         self.sketch(sketch)
             .map(|s| {
-                s.chains()
+                s.loose_chains()
                     .0
                     .into_iter()
                     .map(|p| p.edges.into_iter().map(|(id, _)| id).collect())
