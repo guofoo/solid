@@ -338,3 +338,82 @@ fn a_mirror_cannot_be_inserted_below_the_feature_its_plane_depends_on() {
     assert!(doc.wrap_body(stock, |d| d.mirror_on_plane(stock, plane)).is_none());
     assert_eq!(doc.items(), before);
 }
+
+#[test]
+fn a_reference_plane_on_a_shell_floor_carries_its_boss_after_reopen_and_thickening() {
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box); // 40 x 20 x 30, centred at the origin below
+    doc.set_position(stock, [0.; 3]);
+    let openings = vec![
+        solid_engine::FacePick {
+            point: [0., 10., 0.],
+            normal: [0., 1., 0.],
+        },
+        solid_engine::FacePick {
+            point: [20., 0., 0.],
+            normal: [1., 0., 0.],
+        },
+    ];
+    let shell = doc.shell_faces(stock, 2., openings).unwrap();
+    let (floor, name) = face(
+        &doc,
+        &mut MeshEngine::new(),
+        shell,
+        [0., -8., 0.],
+        [0., 1., 0.],
+    );
+    assert_eq!(name.faces[0].role, "inner face");
+    assert_eq!(name.faces[0].parents[0].role, "bottom");
+    let plane = doc
+        .add_reference_plane(
+            ReferencePlane {
+                support: PlaneSupport::Face(floor),
+                offset: 0.,
+            },
+            vec![name],
+        )
+        .unwrap();
+    let sketch = doc.add_sketch_on_plane(plane).unwrap();
+    doc.sketch_add(
+        sketch,
+        Outline::Circle {
+            center: [0., 0.],
+            radius: 2.,
+        },
+    )
+    .unwrap();
+    let (joined, boss) = doc
+        .extrude_on_body(CombineMode::Union, shell, sketch, 6.)
+        .unwrap();
+
+    for wall in [2., 3.] {
+        if wall == 3. {
+            assert!(doc.set_shell(shell, wall));
+        }
+        let json = doc.to_json();
+        assert!(json.contains(r#""version": 20,"#));
+        doc = Document::from_json(&json).unwrap();
+        assert_eq!(doc.to_json(), json);
+        assert_eq!(doc.item(sketch).unwrap().plane_link.unwrap().plane, plane);
+        let mut engine = MeshEngine::new();
+        let floor_y = -10. + wall;
+        let frame = engine
+            .build(&doc.reference_plane_query(plane).unwrap())
+            .unwrap()
+            .sketch_frame
+            .unwrap();
+        assert!((frame.position[1] - floor_y).abs() < 1e-8);
+        let tool = engine.build(&doc.tagged_solid_of(boss).unwrap()).unwrap();
+        assert!(tool.exact);
+        assert!((f64::from(tool.min[1]) - floor_y).abs() < 1e-6);
+        assert!((f64::from(tool.max[1]) - floor_y - 6.).abs() < 1e-6);
+        let mesh = engine.build(&doc.tagged_solid_of(joined).unwrap()).unwrap();
+        let cavity = (40. - wall) * (20. - wall) * (30. - 2. * wall);
+        let expected = 24000. - cavity + std::f64::consts::PI * 4. * 6.;
+        assert!(
+            mesh.exact && (mesh.volume - expected).abs() < 0.0005,
+            "{}",
+            mesh.volume
+        );
+    }
+}

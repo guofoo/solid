@@ -520,7 +520,7 @@ fn a_section_cap_point_survives_only_while_its_section_still_contains_material()
     s.measurement.pick(s.measurement_point(hit).unwrap());
     assert!(s.accept_body(id, MeshEngine::new().build(&solid)).is_none());
     assert!(s.measurement.first_mark().is_some());
-    let hollow = solid_engine::Solid::Shell { solid: Box::new(solid), thickness: 1., open: None };
+    let hollow = solid_engine::Solid::Shell { solid: Box::new(solid), thickness: 1., open: vec![] };
     assert!(s.accept_body(id, MeshEngine::new().build(&hollow)).unwrap().contains("Measurement cleared"));
     assert!(s.measurement.first_mark().is_none());
 }

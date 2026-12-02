@@ -523,6 +523,25 @@ pub fn chamfer(k: &mut Kernel, b: &mut Body, edges: &[EdgeId], size: f64) -> Res
     check_solid(b, "chamfer")
 }
 
+/// Intersect offset planes at a re-entrant corner of flat stock (an L or
+/// a pocket). Keep the ordinary rolling offset for curved or convex stock.
+fn needs_planar_mitres(k: &Kernel, b: &mut Body) -> Result<bool, BrepError> {
+    use makepad_csg_brep::topology::brep::p1::{edges, faces};
+    for id in faces(b, None)? {
+        let Some(surface) = b.face(id)?.surface.as_ref() else { return Ok(false) };
+        if !surface.is_planar(k, 1e-9)?.is_planar {
+            return Ok(false);
+        }
+    }
+    for id in edges(b, None)? {
+        let (convex, smooth) = crate::tess::edge_is_convex(k, b, id)?;
+        if !convex && !smooth {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 /// Hollows a body, walls `thickness` inward, leaving these faces open (none: a closed cavity).
 /// A wall the part has no room for is refused, with where: the kernel trims inner faces that ran
 /// past each other into a closed solid of the wrong shape ([`crossed`]), and never builds one
@@ -535,7 +554,12 @@ pub fn shell(k: &mut Kernel, b: &Body, thickness: f64, open: &[FaceId]) -> Resul
     if thickness <= 0.0 {
         return Err(input("a shell needs a positive thickness"));
     }
-    let options = ShellOptions { offset: OffsetOptions { distance: -thickness, extend_convex_edges: false, merge_results: true }, ..ShellOptions::default() };
+    let mut source = copy_body(k, b, 1)?;
+    let mitre = needs_planar_mitres(k, &mut source)?;
+    let options = ShellOptions {
+        offset: OffsetOptions { distance: -thickness, extend_convex_edges: mitre, merge_results: true },
+        ..ShellOptions::default()
+    };
     let mut out = match shell_brep_simple(k, b, options, open) {
         Ok(out) => out,
         Err(e) if e.is_unported() => return Err(e.into()),
@@ -552,10 +576,11 @@ pub fn shell(k: &mut Kernel, b: &Body, thickness: f64, open: &[FaceId]) -> Resul
         }
     };
     check_solid(&out, "shell")?;
-    let mut source = copy_body(k, b, 1)?;
     let source_volume = crate::query::volume_centre(k, &mut source)?.0;
     let retained = crate::query::volume_centre(k, &mut out)?.0;
-    if !(retained > 0. && retained < source_volume) {
+    // Measuring two copies of an unchanged solid can differ by a few ulps.
+    // Such a difference is no evidence that the offset removed a cavity.
+    if !(retained > 0. && source_volume - retained > source_volume * 1e-10) {
         return Err(input("the shell must leave a cavity and some material; reduce its thickness"));
     }
     let wrong = match shell_wrong(k, b, open, &mut out, thickness) {

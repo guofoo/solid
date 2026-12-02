@@ -342,18 +342,20 @@ fn the_step_worker_and_cli_write_the_exact_surviving_part_and_name_the_omitted_f
 #[cfg(test)]
 #[test]
 fn step_explains_an_approximate_surviving_shell_the_same_way_in_the_window_and_cli() {
+    use solid_engine::{FacePick, Outline, Plane, Plane3, Segment};
     let mut state = State::default();
-    state.doc =
-        Document::from_json(include_str!("../../../demos/fixtures/history-plate.solid")).unwrap();
-    let union = state
-        .doc
-        .items()
-        .iter()
-        .find(|i| i.name == "Union 1")
-        .unwrap()
-        .id;
-    state.doc.set_position(union, [-8., 0., 0.]);
-    let root = state.doc.roots()[0].id;
+    // The two chambers are connected by a 2 mm neck. A 2 mm wall splits the cavity.
+    let outline = [[20.,0.], [20.,9.], [30.,9.], [30.,0.], [50.,0.], [50.,20.],
+        [30.,20.], [30.,11.], [20.,11.], [20.,20.], [0.,20.]];
+    let sketch = state.doc.add_sketch(Plane::Xy);
+    state.doc.sketch_add(sketch, Outline::Path {
+        start: [0.,0.], segments: outline.into_iter().map(|to| Segment::Line { to }).collect(),
+    }).unwrap();
+    let stock = state.doc.extrude(sketch, 10.).unwrap();
+    let entry = |x,y| FacePick { point: [x,y,10.], normal: [0.,0.,1.] };
+    let seed = state.doc.hole(stock, 2., None, entry(7., 7.)).unwrap();
+    let mirror = state.doc.mirror_with_mode(seed, Plane3::Yz, 0., true, false).unwrap();
+    let root = state.doc.shell(mirror, 2., Some(entry(12., 7.))).unwrap();
     let cli = encode_step(&state.doc, &Default::default()).err().unwrap();
     let history = state
         .doc

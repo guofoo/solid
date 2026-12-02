@@ -9,6 +9,7 @@ fn positive(n: f64) -> bool {
 pub enum FinishPick {
     Edges(Vec<P3>),
     Face(FacePick),
+    Faces(Vec<FacePick>),
 }
 
 impl Kind {
@@ -16,7 +17,8 @@ impl Kind {
         let mut kind = self.clone();
         match (&mut kind, pick) {
             (Self::Fillet { edges, .. } | Self::Chamfer { edges, .. }, FinishPick::Edges(new)) if !new.is_empty() => edges.clone_from(new),
-            (Self::Shell { open, .. }, FinishPick::Face(face)) => *open = Some(*face),
+            (Self::Shell { open, .. }, FinishPick::Face(face)) => *open = vec![*face],
+            (Self::Shell { open, .. }, FinishPick::Faces(faces)) if !faces.is_empty() => open.clone_from(faces),
             (Self::Hole { at, .. }, FinishPick::Face(face)) => *at = *face,
             _ => return None,
         }
@@ -34,7 +36,7 @@ impl Kind {
             Self::Fillet { radius: size, edges, .. } | Self::Chamfer { size, edges, .. } => {
                 positive(*size) && edges.iter().flatten().all(|x| x.is_finite())
             }
-            Self::Shell { thickness, open, .. } => positive(*thickness) && open.is_none_or(|p| p.is_valid()),
+            Self::Shell { thickness, open, .. } => positive(*thickness) && open.iter().all(|p| p.is_valid()),
             Self::Hole { diameter, depth, at, .. } => {
                 positive(*diameter) && depth.is_none_or(positive) && at.is_valid()
             }
@@ -48,7 +50,7 @@ impl Kind {
         Some(match self {
             Self::Fillet { radius, edges, .. } => Solid::Fillet { solid, radius: *radius, edges: edges.clone() },
             Self::Chamfer { size, edges, .. } => Solid::Chamfer { solid, size: *size, edges: edges.clone() },
-            Self::Shell { thickness, open, .. } => Solid::Shell { solid, thickness: *thickness, open: *open },
+            Self::Shell { thickness, open, .. } => Solid::Shell { solid, thickness: *thickness, open: open.clone() },
             Self::Hole { diameter, depth, at, .. } => {
                 Solid::Hole { solid, diameter: *diameter, depth: *depth, at: *at }
             }
@@ -97,6 +99,10 @@ impl Document {
         self.modify(body, "Chamfer", Kind::Chamfer { source: body, size, edges })
     }
     pub fn shell(&mut self, body: ItemId, thickness: f64, open: Option<FacePick>) -> Option<ItemId> {
+        self.shell_faces(body, thickness, open.into_iter().collect())
+    }
+
+    pub fn shell_faces(&mut self, body: ItemId, thickness: f64, open: Vec<FacePick>) -> Option<ItemId> {
         self.modify(body, "Shell", Kind::Shell { source: body, thickness, open })
     }
     pub fn hole(&mut self, body: ItemId, diameter: f64, depth: Option<f64>, at: FacePick) -> Option<ItemId> {
@@ -183,7 +189,7 @@ impl Document {
             _ if previous.is_none() || next.is_none() => {
                 let old = match item.kind {
                     Kind::Hole { at, .. } => Some(at),
-                    Kind::Shell { open, .. } => open,
+                    Kind::Shell { ref open, .. } => open.first().copied(),
                     _ => None,
                 };
                 if let (Some(old), FinishPick::Face(new)) = (old, pick) {

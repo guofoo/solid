@@ -41,6 +41,13 @@ B-rep and writes AP214 shared edges, trimmed faces and material shells in millim
 Only complete roots enter the file. The window and CLI share Save's atomic publisher.
 The independent Part 21 reader and face integration live in `crates/engine/tests/step_readback/`.
 
+An inward Shell offsets the evaluated body. Each opening resolves to a unique outermost flat face
+on that input. Plane intersections give flat stock mitred corners; round stock keeps curved
+offset surfaces. The facade checks closure, offset crossings and mass before publishing.
+An inner face names its generating outer face and Shell. A rolling transition between two
+offset walls names both generators. The rim inherits its original cap.
+Version 20 stores multiple openings as a list; a single pick keeps the older representation.
+
 **Vendored source.** `vendor/csg_brep` and `vendor/csg_brep_model` contain the kernel and modeling facade restored from Makepad revision `2b8b9e267` by the N-035 trial. The kernel carries its LICENSE, NOTICE and ATTRIBUTION.md. The first vendor commit preserves the trial’s facade compatibility repair. Only the engine depends on the facade. Both crates are excluded from workspace membership. Run their suites explicitly from the repository root with `CARGO_BUILD_JOBS=5 cargo test --release --offline -p makepad-csg-brep -p makepad-csg-brep-model -- --test-threads=1`.
 
 Units are millimetres and the model is Y up, as in `makepad-csg-graph`.

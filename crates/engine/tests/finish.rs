@@ -178,7 +178,7 @@ fn a_shell_leaves_walls_and_opens_the_picked_side() {
         (Some(pick([0., -20., 0.], [0., -1., 0.])), 56. * 38. * 16.),
         (Some(pick([30., 0., 0.], [1., 0., 0.])), 58. * 36. * 16.),
     ] {
-        let m = build(&Solid::Shell { solid: Box::new(block()), thickness: 2., open });
+        let m = build(&Solid::Shell { solid: Box::new(block()), thickness: 2., open: open.into_iter().collect() });
         near(m.volume, 48000. - inside, 0.02 * (48000. - inside));
         if let Some(face) = open {
             assert!(surface_distance(&m, face.point) > 2.);
@@ -188,7 +188,7 @@ fn a_shell_leaves_walls_and_opens_the_picked_side() {
 
 #[test]
 fn an_inside_step_cannot_open_the_outer_wall() {
-    let s = Solid::Shell { solid: Box::new(l()), thickness: 2., open: Some(pick([40., 20., 5.], [0., 1., 0.])) };
+    let s = Solid::Shell { solid: Box::new(l()), thickness: 2., open: vec![pick([40., 20., 5.], [0., 1., 0.])] };
     let msg = MeshEngine::new().build(&s).unwrap_err().message;
     assert!(msg.contains("outermost") && msg.contains("20"), "{msg}");
 }
@@ -209,9 +209,9 @@ fn impossible_rounds_and_invalid_parameters_are_refused_promptly() {
     for s in [
         fillet(block(), 1., vec![[f64::NAN; 3]]),
         Solid::Chamfer { solid: Box::new(block()), size: 0., edges: vec![] },
-        Solid::Shell { solid: Box::new(block()), thickness: -1., open: None },
-        Solid::Shell { solid: Box::new(block()), thickness: 20., open: None },
-        Solid::Shell { solid: Box::new(block()), thickness: 1., open: Some(bad) },
+        Solid::Shell { solid: Box::new(block()), thickness: -1., open: vec![] },
+        Solid::Shell { solid: Box::new(block()), thickness: 20., open: vec![] },
+        Solid::Shell { solid: Box::new(block()), thickness: 1., open: vec![bad] },
         Solid::Hole { solid: Box::new(block()), diameter: 0., depth: None, at: bad },
         Solid::Hole { solid: Box::new(block()), diameter: 4., depth: Some(-1.), at: pick([0.; 3], [0., 1., 0.]) },
         Solid::Hole { solid: Box::new(block()), diameter: 4., depth: None, at: bad },
@@ -296,13 +296,13 @@ fn finish_builds_observe_the_workers_stop_check() {
 #[test]
 fn a_shell_requires_material_at_the_pick_and_can_open_a_slanted_face() {
     let at = |point, normal| Some(FacePick { point, normal });
-    let outside = Solid::Shell { solid: Box::new(block()), thickness: 2., open: at([90., 20., 0.], [0., 1., 0.]) };
+    let outside = Solid::Shell { solid: Box::new(block()), thickness: 2., open: at([90., 20., 0.], [0., 1., 0.]).into_iter().collect() };
     assert!(MeshEngine::new().build(&outside).is_err());
     let turned = Solid::Placed { solid: Box::new(block()), position: [10., 3., -1.], rotation: [20., 35., 80.] };
     let source = build(&turned);
     let face = source.face_info.iter().find(|f| (f.area - 1200.).abs() < 1e-5).unwrap();
     let pick = FacePick { point: face.middle, normal: face.normal.unwrap() };
-    let m = build(&Solid::Shell { solid: Box::new(turned), thickness: 2., open: Some(pick) });
+    let m = build(&Solid::Shell { solid: Box::new(turned), thickness: 2., open: vec![pick] });
     near(m.volume, 48000. - 56. * 38. * 16., 280.);
     assert!(surface_distance(&m, pick.point) > 2.);
 }
@@ -412,7 +412,7 @@ fn tessellated_curves_stay_one_face_each() {
 
 #[test]
 fn a_shell_shows_its_outside_and_opening_without_subcell_cavity_creases() {
-    let shell = Solid::Shell { solid: Box::new(block()), thickness: 2., open: Some(pick([0., 20., 0.], [0., 1., 0.])) };
+    let shell = Solid::Shell { solid: Box::new(block()), thickness: 2., open: vec![pick([0., 20., 0.], [0., 1., 0.])] };
     let m = build(&shell);
     assert!(m.edge_info.len() < 100, "{} chains", m.edge_info.len());
     // All twelve original box edges and all four edges along the top opening.
@@ -439,7 +439,7 @@ fn a_shell_shows_its_outside_and_opening_without_subcell_cavity_creases() {
 
 #[test]
 fn drilling_a_moved_shell_keeps_the_small_hole_rim_and_the_cavity_outlines() {
-    let shell = Solid::Shell { solid: Box::new(block()), thickness: 2., open: Some(pick([0., 20., 0.], [0., 1., 0.])) };
+    let shell = Solid::Shell { solid: Box::new(block()), thickness: 2., open: vec![pick([0., 20., 0.], [0., 1., 0.])] };
     let position = [3., 1., 0.];
     let moved = Solid::Placed { solid: Box::new(shell), position, rotation: [0.; 3] };
     let hole =
@@ -458,7 +458,7 @@ fn drilling_a_moved_shell_keeps_the_small_hole_rim_and_the_cavity_outlines() {
 }
 
 fn open_at(source: Solid, point: P3, normal: P3) -> Solid {
-    Solid::Shell { solid: Box::new(source), thickness: 2., open: Some(pick(point, normal)) }
+    Solid::Shell { solid: Box::new(source), thickness: 2., open: vec![pick(point, normal)] }
 }
 
 #[test]
@@ -679,6 +679,8 @@ fn a_neck_narrower_than_two_walls_splits_the_cavity_into_two_flat_bottomed_chamb
         [0., 20.],
     ]);
     let m = build(&open_at(s, [5., 5., 10.], [0., 0., 1.]));
+    assert!(!m.exact);
+    assert_eq!(m.approximation_reason(), Some("the exact kernel could not offset the shell walls inward by 2 mm"));
     near(m.volume, 8200. - 2. * 16. * 16. * 8., 1e-5);
     assert_eq!(
         m.face_info
@@ -720,7 +722,7 @@ fn shell_opens_the_picked_corner_touching_post() {
     };
     for (v, open, covered) in [(5.001, 10., 0.), (4.999, 0., 10.)] {
         let shell = build(&Solid::Shell { solid: Box::new(posts.clone()), thickness: 1.,
-            open: Some(pick([v, height / 2., v], [0., 1., 0.])) });
+            open: vec![pick([v, height / 2., v], [0., 1., 0.])] });
         near(surface_distance(&shell, [covered, height / 2., covered]), 0., 1e-8);
         assert!(surface_distance(&shell, [open, height / 2., open]) > 1.);
     }

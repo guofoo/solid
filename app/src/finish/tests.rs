@@ -85,7 +85,7 @@ fn shell_and_hole_open_the_clicked_face_and_undo_restores_the_source() {
         let id = create(&mut s, tool);
         let at = FacePick { point, normal: [0., 1., 0.] };
         let kind = if tool == Finish::Shell {
-            Kind::Shell { source: b, thickness: 2., open: Some(at) }
+            Kind::Shell { source: b, thickness: 2., open: vec![at] }
         } else {
             Kind::Hole { source: b, diameter: 5., depth: None, at: FacePick { point: [1., 10., -3.], ..at } }
         };
@@ -136,6 +136,10 @@ fn the_finishing_tools_explain_wrong_picks_and_leave_the_document_alone() {
                 _ => {}
             }
             let rev = s.doc.revision();
+            if tool == Finish::Shell && n == 2 {
+                assert!(s.modifier_job(tool).is_ok(), "two flat faces make two shell openings");
+                continue;
+            }
             let err = if tool == Finish::SketchOnFace {
                 s.sketch_on_face().unwrap_err()
             } else {
