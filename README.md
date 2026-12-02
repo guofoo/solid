@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-02): v0.15, v0.17 and v0.19 are the newest releases.** Versions are tagged as they land, so the numbers are not in order: `v0.16`, `v0.18`, `v0.20` to `v0.22` and `v0.25` are in work. Tags: `v0.1` to `v0.15`, `v0.17` and `v0.19`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
+**Status (2026-12-02): v0.24 is the newest release.** Versions are tagged as they land, so the numbers are not in order: `v0.16`, `v0.21`, `v0.22`, `v0.23`, `v0.25` and `v0.27` are in work. Tags: `v0.1` to `v0.15`, `v0.17` to `v0.20` and `v0.24`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
 
 ## What it does today
 
@@ -13,7 +13,10 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   Linear Pattern to use its direction, a straight edge or cylindrical face before Circular
   Pattern to use its axis, or a flat face before Mirror to use its plane. Length fields take
   units and expressions such as `1in + 2mm`. Angles take `deg` or `rad`.
-- **Sketches**: on the Front, Top or Right plane or on a flat face of a body. Lines, arcs,
+- **Planes**: choose **Plane** for a base-plane offset, select a named flat face for a face
+  offset, or Shift-select two parallel faces for a midway plane. Pick the border or row for
+  Sketch on Face, use it with a body for Mirror, or use Section’s On Face.
+- **Sketches**: on Front, Top, Right, a flat face of a body, or a reference Plane. Lines, arcs,
   rectangles, circles, slots, centrelines and open paths, with snapping. Relations (horizontal,
   vertical, coincident, parallel, perpendicular, tangent, equal, fix) and driving dimensions
   (length, distance, radius, angle) drawn with their lines and arrows; relations appear by

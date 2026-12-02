@@ -55,7 +55,7 @@ fn loft(state: &State, selected: &[ItemId]) -> (Kind, Solid) {
         .iter()
         .map(|&id| {
             let mut section = doc.section(id).unwrap();
-            if let Some(f)=state.sketch_frames.get(&id).filter(|_|doc.sketch_attachment(id).is_some()) { section.frame=*f; }
+            if let Some(frame) = doc.base_plane_sketch_frame(id).or_else(|| state.sketch_frames.get(&id).copied().filter(|_|doc.sketch_has_support(id))) { section.frame = frame; }
             (
                 dot(sub(section.frame.position, frame.origin), normal),
                 id,

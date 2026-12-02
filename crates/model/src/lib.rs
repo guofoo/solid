@@ -17,6 +17,7 @@ mod shape;
 mod tests;
 
 pub use document::{Axis, FinishPick, CombineMode, Document, DrawRelation, LooseCurve, SketchPoint, Item, ItemId, Kind, OutlineId, PatternKind, Sketch, SketchAttachment};
+pub use document::{PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 pub use file::{FileVersion, PreparedSave, WriteMode};
 pub use shape::{Shape, ShapeKind};
 

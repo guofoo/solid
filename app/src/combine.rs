@@ -38,7 +38,7 @@ fn open_profile(item: &Item, rail: bool) -> bool {
 }
 
 fn retains_last_body(doc: &Document, item: &Item) -> bool {
-    any_input(doc, item, |i, rail| open_profile(i, rail) || doc.sketch_attachment(i.id).is_some()
+    any_input(doc, item, |i, rail| open_profile(i, rail) || doc.sketch_has_support(i.id)
         || i.kind.is_modifier() || matches!(i.kind, Kind::Extrude { draft, .. } if draft != 0.))
 }
 
@@ -181,7 +181,7 @@ impl State {
                 depth,
                 color: item.color,
                 visible: item.visible,
-                visibility_box: depth == 0 && item.is_body(),
+                visibility_box: depth == 0 && (item.is_body() || item.reference_plane().is_some()),
                 selected: self.selection.contains(&item.id),
             });
             pending.extend(
@@ -253,6 +253,8 @@ impl State {
 
     pub(super) fn size_heading(&self, item: &Item) -> String {
         match &item.kind {
+            Kind::Sketch(_) if item.plane_link.is_some() => item.plane_link.and_then(|link| self.doc.item(link.plane))
+                .map_or_else(|| "Sketch on a plane".into(), |plane| format!("Sketch on {}", plane.name)),
             Kind::Sketch(s) => match s.plane {
                 solid_engine::Plane::Xy => "Front (XY)",
                 solid_engine::Plane::Xz => "Top (XZ)",
@@ -269,6 +271,7 @@ impl State {
             Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. }, .. } => "Linear Pattern".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Circular { .. } | solid_model::PatternKind::CircularPick { .. }, .. } => "Circular Pattern".into(),
             Kind::Mirror { .. } => "Mirror".into(),
+            Kind::Plane(_) => "Reference plane".into(),
             Kind::Combine { mode, inputs } => format!("{mode:?} of {} bodies", inputs.len()),
         }
     }
@@ -278,6 +281,9 @@ impl State {
         let retrying = builds.retrying.contains(&item.id);
         if let Some(error) = self.failure_text(item.id).filter(|_| !retrying) {
             return error;
+        }
+        if item.reference_plane().is_some() {
+            return if self.plane_frame(item.id).is_some() { String::new() } else { "Finding plane".into() };
         }
         if self.bodies.get(&item.id).is_some_and(|body| !body.current) {
             return if retrying { "checking exact geometry again" } else { "updating..." }.into();
@@ -428,8 +434,8 @@ impl State {
     pub(super) fn next_job(&mut self) -> Option<Job> {
         let mut roots = self.doc.roots();
         roots.sort_by_key(|item| !item.visible);
-        if let Some(item) = self.repair_input().and_then(|id|self.doc.item(id)).filter(|i|self.doc.parent_of(i.id).is_some()) {
-            roots.insert(0,item);
+        for id in self.repair_inputs().into_iter().rev() {
+            if let Some(item) = self.doc.item(id).filter(|i| self.doc.parent_of(i.id).is_some()) { roots.insert(0,item); }
         }
         let bodies =
             roots.into_iter().filter_map(|item| Some((item.id, self.doc.tagged_solid_of(item.id)?))).collect();
@@ -510,14 +516,15 @@ impl State {
             .iter()
             .filter(|i| !deep.contains(&i.id) || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || selected_source == Some(i.id))
             // Input faces supply Hole coordinates even when the input is a primitive.
-            .filter(|i| self.doc.sketch_attachment(i.id).is_some() || self.doc.parent_of(i.id).is_some()
+            .filter(|i| self.doc.sketch_has_support(i.id) || i.reference_plane().is_some() || self.doc.parent_of(i.id).is_some()
                 && (i.shape().is_none() || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || hole_sources.contains(&i.id) || selected_source == Some(i.id)))
             .filter_map(|i| {
                 // A hidden measurement needs no new topology names. A named
                 // Hole also uses its input mesh to edit X, Y and Centre.
                 let need_names = self.doc.parent_of(i.id).and_then(|id| self.doc.item(id))
                     .is_some_and(|p| matches!(p.kind, Kind::Hole { .. }) && !p.pick_names.is_empty());
-                if self.doc.sketch_attachment(i.id).is_some() { return Some((i.id,self.doc.sketch_plane_query(i.id)?)); }
+                if i.reference_plane().is_some() { return Some((i.id, self.doc.reference_plane_query(i.id)?)); }
+                if self.doc.sketch_has_support(i.id) { return Some((i.id,self.doc.sketch_plane_query(i.id)?)); }
                 let solid = if need_names { self.doc.tagged_solid_of(i.id) } else { self.doc.solid_of(i.id) };
                 Some((i.id, solid?))
             })
