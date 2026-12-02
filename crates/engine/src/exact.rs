@@ -93,9 +93,12 @@ impl Exact {
         } else { HashMap::new() };
         let properties = worker.display_properties(steps.clone(), stop)?;
         check_cancelled(stop)?;
-        let source = match &round {
-            Some(primitive) => Arc::new(primitive.mesh(&properties.faces)?),
-            None => worker.mesh_diagnostic(steps.clone(), recipe::CHORD, Some(stop))?,
+        let source = if let Some(primitive) = &round {
+            Arc::new(primitive.mesh(&properties.faces)?)
+        } else if let Some(shell) = round::RoundShell::identify(solid) {
+            Arc::new(shell.mesh(&properties.faces)?)
+        } else {
+            worker.mesh_diagnostic(steps.clone(), recipe::CHORD, Some(stop))?
         };
         check_cancelled(stop)?;
         if steps.iter().any(|s| worker.note(s.key).is_some()) {

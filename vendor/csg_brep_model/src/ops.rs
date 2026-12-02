@@ -5,6 +5,7 @@
 //! sketch u the radius and v the height.
 
 mod shell_check;
+pub(crate) mod shell_round;
 use crate::guard::{BrepError, DiagnosticKind};
 use crate::profile::{sketch_curves, Frame};
 use makepad_csg_brep::blend::fillet_executive::session::FilletSession;
@@ -579,8 +580,8 @@ pub fn shell(k: &mut Kernel, b: &Body, thickness: f64, open: &[FaceId]) -> Resul
         }
     };
     check_solid(&out, "shell")?;
-    let source_volume = crate::query::volume_centre(k, &mut source)?.0;
-    let retained = crate::query::volume_centre(k, &mut out)?.0;
+    let source_volume = shell_round::volume(k, &mut source)?;
+    let retained = shell_round::volume(k, &mut out)?;
     // Measuring two copies of an unchanged solid can differ by a few ulps.
     // Such a difference is no evidence that the offset removed a cavity.
     if !(retained > 0. && source_volume - retained > source_volume * 1e-10) {

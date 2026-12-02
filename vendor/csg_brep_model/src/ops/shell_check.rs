@@ -309,9 +309,14 @@ pub(super) fn verify(
         let Some(s) = Carrier::read(k, source, id)? else {
             return Ok(why());
         };
+        if open.contains(&id) && !matches!(s.kind, SurfaceType::Plane) {
+            return Ok(Some("the selected shell opening is not a flat face".into()));
+        }
         parents.push((id, s));
     }
+    let mut outer = HashSet::new();
     let mut inner = HashSet::new();
+    let mut swept = Vec::new();
     let mut rims = Vec::new();
     let mut unverified = false;
     for id in p1::faces(shell, None)? {
@@ -337,6 +342,7 @@ pub(super) fn verify(
             }
         }
         if outside {
+            outer.insert(id);
             continue;
         }
         if parents
@@ -350,7 +356,7 @@ pub(super) fn verify(
             let mut rim = false;
             for &(parent, plane) in &parents {
                 if open.contains(&parent) && swept_rim(k, source, parent, plane, surface, p, t)? {
-                    rims.push((parent, id));
+                    swept.push((parent, plane, id));
                     rim = true;
                 }
             }
@@ -359,19 +365,36 @@ pub(super) fn verify(
     }
     // Each selected face must itself meet the cavity along an edge. A
     // coincident plane elsewhere, or an untouched cap over a void, cannot pass.
-    let mut opened = HashSet::new();
+    let mut at_cavity = HashSet::new();
     if !open.is_empty() {
-        for e in p1::edges(shell, None)? {
-            let neighbours = crate::names::edge_faces(shell, e)?;
+        for edge in p1::edges(shell, None)? {
+            let neighbours = crate::names::edge_faces(shell, edge)?;
             if neighbours.iter().any(|f| inner.contains(f)) {
-                for (parent, rim) in &rims {
-                    if neighbours.contains(rim) {
-                        opened.insert(*parent);
+                at_cavity.extend(neighbours.iter().copied());
+            }
+            // A swept rim must also join original exterior skin at the lip
+            // of this particular cap. A wall wholly inside a void cannot qualify.
+            if neighbours.iter().any(|f| outer.contains(f)) {
+                for &(parent, plane, rim) in &swept {
+                    if !neighbours.contains(&rim) {
+                        continue;
+                    }
+                    if let Some(points) = crate::query::sampled(k, shell, edge, 2)? {
+                        if points.iter().all(|&[x, y, z]| {
+                            (Point3::new(x, y, z) - plane.origin).dot(plane.axis).abs() <= DIST
+                        }) {
+                            rims.push((parent, rim));
+                        }
                     }
                 }
             }
         }
     }
+    let opened: HashSet<_> = rims
+        .into_iter()
+        .filter(|(_, rim)| at_cavity.contains(rim))
+        .map(|(parent, _)| parent)
+        .collect();
     if open.iter().any(|f| !opened.contains(f)) {
         return Ok(Some(
             "the inward offset does not reach the selected shell opening".into(),

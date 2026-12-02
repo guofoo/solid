@@ -8,6 +8,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   A drafted circular wall keeps its cone angle, including where the cavity ends at an apex.
   A picked cap must actually open into the cavity before the part can be called exact.
 
+- Closed shells on a ball or ring torus now build and export as exact solids with a cavity.
+
 **Known problems**
 
 - A cap too narrow for the offset to reach, or a surface whose offset cannot be verified,

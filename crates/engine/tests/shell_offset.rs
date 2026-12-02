@@ -146,8 +146,39 @@ fn a_blind_pocket_floor_closer_than_the_wall_cannot_be_certified() {
         thickness: 3.,
         open: vec![],
     });
-    if let Ok(mesh) = result {
-        assert!(!mesh.exact, "{}", mesh.volume);
-        assert!(mesh.approximation_reason().is_some());
-    }
+    let mesh = result.unwrap();
+    assert!(!mesh.exact, "{}", mesh.volume);
+    assert!(mesh.approximation_reason().unwrap().contains("wall of 3 mm"));
+}
+
+#[test]
+fn a_wall_equal_to_the_vertical_fillet_radius_leaves_a_sharp_inside_corner() {
+    let stock = Solid::Fillet {
+        solid: Box::new(Solid::Box {
+            size: [100., 40., 70.],
+        }),
+        radius: 6.,
+        edges: vec![
+            [-50., 0., -35.],
+            [-50., 0., 35.],
+            [50., 0., 35.],
+            [50., 0., -35.],
+        ],
+    };
+    let shell = Solid::Shell {
+        solid: Box::new(stock),
+        thickness: 6.,
+        open: vec![FacePick {
+            point: [0., 20., 0.],
+            normal: [0., 1., 0.],
+        }],
+    };
+    let mesh = MeshEngine::new().build(&shell).unwrap();
+    let expected = (7000. - (4. - PI) * 36.) * 40. - 88. * 58. * 34.;
+    assert!(
+        mesh.exact && (mesh.volume - expected).abs() < 0.0005,
+        "{} {:?}",
+        mesh.volume,
+        mesh.approximation_reason()
+    );
 }
