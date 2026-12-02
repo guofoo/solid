@@ -475,6 +475,7 @@ fn read_document(root: &Value, allow_previews: bool) -> Result<Document, String>
             }
         }
     }
+    names::restore_cap_outlines(&mut items, &indices, &mut open_notes);
     let mut doc = Document::with_items(items, next_id);
     doc.check_duplicate_copies(&[])?;
     doc.sketch_ids = sketch_ids;

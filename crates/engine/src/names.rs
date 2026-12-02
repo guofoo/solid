@@ -21,6 +21,12 @@ pub struct PickName {
     offset: Option<[u64; 2]>,
 }
 
+impl SurfaceName {
+    pub fn set_cap_outline(&mut self, outline: u64) {
+        self.parents.push(Self { item: self.item, role: format!("outline {outline}"), curve: None, parents: vec![] });
+    }
+}
+
 impl PickName {
     pub fn new(faces: Vec<SurfaceName>, description: String) -> Self {
         Self {
@@ -46,6 +52,7 @@ pub struct NodeTag {
     /// Ordered source curves of a single sketch loop, with their document labels.
     pub curves: Vec<(u32, String)>,
     pub loops: Vec<Vec<(u32, String)>>,
+    pub outline_ids: Vec<u64>,
     pub picks: Vec<Option<PickName>>,
     /// Only an explicit finishing command asks its worker to capture new names.
     pub capture: bool,
@@ -100,6 +107,7 @@ impl NodeTag {
             label: label.into(),
             curves: vec![],
             loops: vec![],
+            outline_ids: vec![],
             picks: vec![],
             capture: false,
             face_hit: None,

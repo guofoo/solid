@@ -105,6 +105,18 @@ pub(super) fn lower(
         _ => true,
     };
     if !resolved { return Err(explain("a sketch detail is smaller than the exact surface tolerance")); }
+    // Geometry-identical generators in different items need distinct provenance
+    // keys before any operation hashes its inputs or caches their face lineage.
+    let owner = origins.current_item;
+    let node = |graph: &mut Graph, op, inputs: &[NodeId]| {
+        let id = self::node(graph, op, inputs)?;
+        if let Some(item) = owner.filter(|_| inputs.is_empty()) {
+            let key = &mut graph.nodes[id.0 as usize].key;
+            key[8] ^= 0x80;
+            for (octet, salt) in key.iter_mut().zip(item.to_le_bytes()) { *octet ^= salt; }
+        }
+        Ok::<_, BuildError>(id)
+    };
     let mut child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1, origins);
     let valid = supported_length;
     match *solid {
@@ -115,7 +127,10 @@ pub(super) fn lower(
                 _ => {}
             }
             let first = graph.len();
-            let result = lower(graph, worker, inner, stop, depth, origins)?;
+            let outer = origins.current_item.replace(tag.item);
+            let result = lower(graph, worker, inner, stop, depth, origins);
+            origins.current_item = outer;
+            let result = result?;
             origins.claim(graph, first, tag);
             Ok(result)
         }

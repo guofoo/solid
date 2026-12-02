@@ -6,6 +6,7 @@ use std::collections::{HashMap, HashSet};
 
 #[derive(Default)]
 pub(super) struct Origins {
+    pub current_item: Option<u64>,
     nodes: HashMap<usize, NodeTag>,
     pub holes: HashSet<u64>,
     pub drafts: HashSet<u64>,
@@ -40,6 +41,11 @@ impl Origins {
                 if self.whole_profiles.contains(&i) {
                     tag.curves = tag.loops.iter().flatten().cloned().collect();
                 }
+                let loop_index = self.contours.get(&i).copied()
+                    .or_else(|| self.whole_profiles.contains(&i).then_some(0));
+                if let Some(index) = loop_index {
+                    tag.outline_ids = tag.outline_ids.get(index).copied().into_iter().collect();
+                }
                 self.nodes.insert(i, tag.clone());
                 let owner = self
                     .owners
@@ -47,7 +53,7 @@ impl Origins {
                     .or_insert_with(|| Some(tag.clone()));
                 if owner
                     .as_ref()
-                    .is_some_and(|old| old.item != tag.item || old.curves != tag.curves)
+                    .is_some_and(|old| old.item != tag.item || old.curves != tag.curves || old.outline_ids != tag.outline_ids)
                 {
                     *owner = None;
                 }
@@ -103,16 +109,16 @@ impl Origins {
         if let Some(label) = side {
             words.push_str(&format!(" along {label}"));
         }
-        Some((
-            SurfaceName {
+        let mut face = SurfaceName {
                 item: tag.item,
                 role: role.into(),
                 curve,
                 parents,
-            },
-            words,
-            side.cloned(),
-        ))
+            };
+        if let [id] = tag.outline_ids.as_slice() {
+            if matches!(role, "top" | "bottom") { face.set_cap_outline(*id); }
+        }
+        Some((face, words, side.cloned()))
     }
 
     pub fn faces(&self, entities: &[BrepEntity]) -> HashMap<u32, PickName> {

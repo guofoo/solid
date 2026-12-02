@@ -208,3 +208,39 @@ pub(super) fn read(
         vec![]
     })
 }
+
+/// Earlier version-13 extrusions named a cap without identifying its island.
+/// The single-outline case has one possible owner; ambiguous old picks retain their point.
+pub(super) fn restore_cap_outlines(items: &mut [super::Item], indices: &std::collections::HashMap<u64, usize>, notes: &mut Vec<String>) {
+    use std::collections::HashMap;
+    let owners: HashMap<_, _> = items.iter().filter_map(|item| {
+        let Kind::Extrude { sketch, .. } = item.kind else { return None };
+        let sketch = items[*indices.get(&sketch)?].sketch()?;
+        let outline = match sketch.outlines.as_slice() { [(id, _)] => Some(*id), _ => None };
+        Some((item.id, outline))
+    }).collect();
+    fn upgrade(f: &mut SurfaceName, owners: &HashMap<u64, Option<u64>>) -> bool {
+        if f.parents.is_empty() && matches!(f.role.as_str(), "top" | "bottom") {
+            if let Some(id) = owners.get(&f.item) {
+                let Some(id) = id else { return false };
+                f.set_cap_outline(*id);
+            }
+        } else if !f.parents.iter_mut().all(|p| upgrade(p, owners)) { return false; }
+        true
+    }
+    for item in items {
+        let mut repaired = false;
+        for pick in &mut item.pick_names {
+            if let Some(n) = pick {
+                if !n.faces.iter_mut().chain(n.ends.iter_mut().flatten()).all(|f| upgrade(f, &owners)) {
+                    *pick = None;
+                    repaired = true;
+                }
+            }
+        }
+        if repaired {
+            notes.push(format!("{} uses its stored point because its saved name does not identify a sketch outline", item.name));
+            if item.pick_names.iter().all(Option::is_none) { item.pick_names.clear(); }
+        }
+    }
+}

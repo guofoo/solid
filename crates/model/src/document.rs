@@ -425,6 +425,9 @@ impl Document {
                     _ => None,
                 };
                 if let Some(s) = section.and_then(|id| self.item(id)?.sketch()) {
+                    if matches!(item.kind, Kind::Extrude { .. }) {
+                        tag.outline_ids = s.outlines.iter().map(|(id, _)| *id).collect();
+                    }
                     tag.loops = s.outlines.iter().map(|(_,curves)| curves.iter().map(|&id|
                         (id, s.curve_name(id).unwrap_or_else(|| format!("Curve {id}")))).collect()).collect();
                     if let [single] = tag.loops.as_slice() { tag.curves.clone_from(single); }
