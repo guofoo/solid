@@ -702,6 +702,14 @@ impl State {
         self.repair_inputs().into_iter().any(|id| !self.bodies.get(&id).is_some_and(|body| body.current))
     }
 
+    fn missing_input_notice(&self, id: ItemId) -> Option<String> {
+        if self.bodies.get(&id).is_some_and(|body|body.current) || self.root_builds.pending.contains(&id) {
+            return None;
+        }
+        self.failure_text(id).or_else(|| self.root_builds.finalized.contains(&id).then(||
+            format!("{} could not supply a body to pick.", self.doc.item(id).map_or("The input", |i|i.name.as_str()))))
+    }
+
     fn scene_to_publish(&self) -> Option<Vec<SceneBody>> {
         // Keep the installed GPU buffers until this selection has a pickable input.
         let history_view = self.rollback.is_some() && self.edge_hole.is_none() && self.repair_view.is_none();
@@ -3163,7 +3171,8 @@ impl MatchEvent for App {
             match action {
                 ViewportAction::Pick { .. } | ViewportAction::PickPart { .. } | ViewportAction::PickSurface { .. }
                     if self.s.waiting_for_repair_input() => {
-                        self.status(cx, "The repair input is still building. Pick it when it appears.");
+                        let reason = self.s.repair_inputs().into_iter().find_map(|id|self.s.missing_input_notice(id));
+                        self.status(cx, reason.as_deref().unwrap_or("The repair input is still building. Pick it when it appears."));
                     }
                 ViewportAction::PickPart {body,part,point,normal,..} if self.s.edge_hole.is_some()=>{
                     self.pick_edge_hole(cx,PickedPart{body,part,point,normal});

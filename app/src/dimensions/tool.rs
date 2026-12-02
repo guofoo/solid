@@ -1,7 +1,7 @@
 //! Command-first dimension gestures use the same constraints as selected operands.
 use super::*;
 
-pub(crate) const TOOL_HINT: &str = "Dimension: click a curve for size or a point or support edge for distance. Shift-click a line to start a pair";
+pub(crate) const TOOL_HINT: &str = "Dimension: click a curve for size or a point for distance. Shift-click a line or support edge to start a pair";
 
 pub(super) fn parallel_distance(g: &SketchGeometry, picks: &[Pick]) -> Option<Vec<Constraint>> {
     let [Pick::Curve(a), Pick::Curve(b)] = *picks else {

@@ -356,7 +356,7 @@ with opened(plate,'row') as w:
     w.enter(0,'10')
     w.expect('Added closed outline')
     w.press('Dimension')
-    w.click(*screen(w,stock,(-60,5,5),'Top',5))
+    shift_click(w,screen(w,stock,(-60,5,5),'Top',5))
     w.expect('Dimension: click a sketch point')
     w.click(*screen(w,stock,(-30,5,0),'Top',5))
     w.expect('Added Distance Point')

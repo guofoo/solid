@@ -67,14 +67,10 @@ impl App {
             return;
         };
         let Some(body) = self.s.bodies.get(&source).filter(|b| b.current) else {
-            if !self.s.root_builds.pending.contains(&source) {
-                let reason = self.s.failure_text(source).or_else(|| self.s.root_builds.finalized.contains(&source)
-                    .then(|| "The hole’s input could not be built.".to_owned()));
-                if let Some(reason) = reason {
-                    self.s.edge_hole = None;
-                    self.status(cx, &reason);
-                    self.document_changed(cx);
-                }
+            if let Some(reason) = self.s.missing_input_notice(source) {
+                self.s.edge_hole = None;
+                self.status(cx, &reason);
+                self.document_changed(cx);
             }
             return;
         };

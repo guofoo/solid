@@ -19,6 +19,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 - From two edges works while rolled back. It shows the input of the Hole and
   reports a failed input when the edges cannot be picked.
 
+- A Centre Rectangle snapped to the part keeps the centre or corner that was
+  snapped on its support through later edits. Alt still places a point freely.
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces

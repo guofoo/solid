@@ -313,3 +313,78 @@ fn command_first_dimension_takes_the_origin_over_a_support_face_and_then_a_named
     assert!(s.doc.undo());
     assert!(features::sketch(&s.doc, sketch).unwrap().points.is_empty());
 }
+
+#[test]
+fn a_centre_rectangle_keeps_each_reported_part_snap_on_the_point_that_was_clicked() {
+    for (centre,corner,snap_centre,snap_corner,freedom) in [
+        ([40.,30.],[32.,24.],true,false,2),
+        ([40.,10.],[32.,4.],true,false,3),
+        ([32.,24.],[40.,30.],false,true,2),
+        ([40.,10.],[32.,30.],true,true,2),
+        ([32.,20.],[36.,24.],false,false,4),
+    ] {
+        let mut doc = Document::new();
+        let stock=doc.add(solid_model::ShapeKind::Box);
+        let plate=|width| solid_model::Shape::Box{width,height:10.,depth:60.};
+        doc.set_shape(stock,plate(80.));
+        let mut engine=MeshEngine::new();
+        let input=engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let face=input.face_at([0.,5.,0.],[0.,1.,0.]).unwrap() as usize;
+        let (name,grid,plane)=input.sketch_support(face).unwrap();
+        let frame=input.resolve_sketch_plane(&name,&grid,plane).unwrap();
+        let support=Support::on_face(&input,&name,frame).unwrap();
+        let sk=doc.add_sketch(plane);
+        doc.attach_sketch(sk,stock,name,grid,plane,(frame.position,frame.rotation)).unwrap();
+        let mut drawing=Drawing::default();
+        drawing.choose(SketchTool::CentreRectangle);
+        let mut click=|p,snap| if snap {
+            drawing.place_on_part(support.snap(p,0.2).unwrap(),0.2,Placement::default())
+        } else { drawing.place(p,0.2,Placement{free:true,point:None}) };
+        click(centre,snap_centre);
+        let result=click(corner,snap_corner);
+        let msg=drawing.commit(&mut doc,sk,result);
+        assert_eq!(msg.contains("Snapped to the part"),snap_centre||snap_corner,"{msg}");
+        assert_eq!(doc.sketch_state(sk).unwrap().freedom,freedom,"{centre:?}, {corner:?}: {msg}");
+        if !snap_centre && !snap_corner { continue; }
+        doc.set_shape(stock,plate(120.));
+        let result=engine.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
+        let g=result.sketch_geometry.as_ref().expect("a changed part still carries the rectangle");
+        let center_id=g.constraints.iter().find_map(|r| if let Constraint::Midpoint(p,_) = r.1 { Some(p) } else { None }).unwrap();
+        let at=g.points.iter().find(|r|r.0==center_id).unwrap().1;
+        if snap_centre { assert!((at[0]-60.).abs()<1e-6,"{at:?}"); }
+        if snap_centre && centre[1]==30. { assert!((at[1]-30.).abs()<1e-6); }
+    }
+}
+
+#[test]
+fn a_rectangle_snapped_to_a_round_centre_follows_the_rim_in_both_coordinates() {
+    let mut doc = Document::new();
+    let base = doc.add_sketch(solid_engine::Plane::Xz);
+    let disk = |center| solid_engine::Outline::Circle {center,radius:15.};
+    let outline = doc.try_sketch_add(base,disk([0.,0.])).unwrap();
+    let stock = doc.extrude(base,8.).unwrap();
+    let mut engine = MeshEngine::new();
+    let input = engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let face = input.face_info.iter().position(|f|f.normal.is_some_and(|n|n[1]>0.99)).unwrap();
+    let (name,grid,plane)=input.sketch_support(face).unwrap();
+    let frame=input.resolve_sketch_plane(&name,&grid,plane).unwrap();
+    let support=Support::on_face(&input,&name,frame).unwrap();
+    let rim = |edges: &[ProjectedEdge]| edges.iter().find_map(|edge| match edge.curve {
+        Some(ProjectedCurve::Circle{center,..}) if edge.boundary => Some(center), _ => None,
+    }).unwrap();
+    let c = rim(&support.edges);
+    let sk = doc.add_sketch(plane);
+    doc.attach_sketch(sk,stock,name,grid,plane,(frame.position,frame.rotation)).unwrap();
+    let mut drawing=Drawing::default();
+    drawing.choose(SketchTool::CentreRectangle);
+    drawing.place_on_part(support.snap(c,0.2).unwrap(),0.2,Placement::default());
+    let add=drawing.place([c[0]+3.,c[1]+4.],0.2,Placement{free:true,point:None});
+    assert!(drawing.commit(&mut doc,sk,add).contains("Snapped to the part"));
+    doc.try_sketch_set(base,outline,disk([9.,-11.])).unwrap();
+    let result=engine.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
+    let g=result.sketch_geometry.as_ref().unwrap();
+    let centre=g.constraints.iter().find_map(|r|if let Constraint::Midpoint(p,_) = r.1 {Some(p)} else {None}).unwrap();
+    let (_,pt)=g.points.iter().find(|r|r.0==centre).unwrap();
+    let expected=rim(&result.sketch_edges);
+    assert!((pt[0]-expected[0]).hypot(pt[1]-expected[1])<1e-6,"{pt:?}, {expected:?}");
+}
