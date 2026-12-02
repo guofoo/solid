@@ -434,7 +434,7 @@ fn only_replacing_a_measured_body_clears_the_preview_rim_and_explains_why() {
     s.accept_body(id, Ok(preview));
     assert!(s.measurement.overlay().is_some());
     assert!(s.accept_body(id, Ok(exact)).is_none());
-    assert!(s.measurement.status().starts_with("Circular edge of Cylinder 1 to "));
+    assert!(s.measurement.status().starts_with("Axis of circular edge of Cylinder 1 to "));
     assert!(s.measurement.status().ends_with(": 0 mm"));
     let smaller = solid_engine::Solid::Cylinder { radius: 1., top_radius: 1., height: 20. };
     let notice = s.accept_body(id, MeshEngine::new().build(&smaller));
@@ -476,7 +476,7 @@ fn the_same_two_rim_picks_are_remeasured_on_the_exact_cylinder() {
     assert!(s.measurement.status().contains("18.844 mm"));
     let notice = s.accept_body(id, MeshEngine::new().build(&solid));
     assert!(notice.is_none(), "{notice:?}");
-    assert!(s.measurement.status().starts_with("Circular edge of Cylinder 1 to "));
+    assert!(s.measurement.status().starts_with("Axis of circular edge of Cylinder 1 to "));
     assert!(s.measurement.status().ends_with(": 0 mm"));
     assert!(s.measurement.overlay().is_some());
 }

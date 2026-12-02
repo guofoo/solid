@@ -24,6 +24,10 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A fitted box at X = 1,000,000,000 mm was pickable but invisible. Drawing
   now subtracts the camera target from each placement before rounding for
   the GPU, including the highlights, sketches and handles.
+- Picking the bore in a flange could call it a face of the last bolt Hole.
+  Face, edge and axis labels now use their generating features. A rim shared
+  by two features names both. A pick without known lineage identifies the
+  body it lies on.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 

@@ -116,6 +116,20 @@ impl Mesh {
         Some(origin.item)
     }
 
+    /// The generators on either side of the picked edge. Different instances
+    /// can share generators even when no unique persistent pick is possible.
+    pub fn edge_owners_at(&self, edge: usize, point: crate::P3) -> Option<[u64; 2]> {
+        let member;
+        let name = if let Some(name) = self.edge_names.get(edge)?.as_ref() {
+            name
+        } else {
+            member = self.edge_name_at(edge, point)?;
+            &member
+        };
+        let [a,b] = name.faces.as_slice() else { return None };
+        Some([a.item,b.item])
+    }
+
     /// A fresh click can bind only an unambiguous origin. The full candidate
     /// tables also retain duplicates so a previously saved name reports a split.
     pub fn face_name(&self, face: usize) -> Option<&PickName> {

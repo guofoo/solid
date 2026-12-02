@@ -256,12 +256,12 @@ impl State {
                     .get(i as usize)
                     .ok_or("Pick the face again")?;
                 point.face = PlaneAt::from_face(&matrix, face);
-                point.name = mesh.face_description(i as usize).map_or_else(|| format!("Face of {}", item.name), str::to_owned);
+                let origin = self.part_origin(item,mesh,Part::Face(i),hit.point);
+                point.name = mesh.face_description(i as usize).map_or_else(|| format!("Face {origin}"), str::to_owned);
                 if let Some(round) = mesh.round_face(i as usize) {
-                    let owner = mesh.face_owner(i as usize).and_then(|id| self.doc.item(id)).unwrap_or(item);
                     let line = axis(round);
                     point.shape = MeasureShape::line(line);
-                    point.geometry = Some(geometry::Geometry::Round(line, round.diameter, format!("Axis of {}", owner.name)));
+                    point.geometry = Some(geometry::Geometry::Round(line, round.diameter, format!("Axis {origin}")));
                 } else {
                     point.shape = MeasureShape::face(mesh,i,|p| apply(&matrix,p)).ok_or("Pick the face again")?;
                 }
@@ -271,22 +271,23 @@ impl State {
                     .edge_info
                     .get(i as usize)
                     .ok_or("Pick the edge again")?;
+                let origin = self.part_origin(item,mesh,Part::Edge(i),hit.point);
                 point.edge = Some(format!(
-                    "Edge of {}, {}{} mm",
-                    item.name, if mesh.exact { "" } else { "about " },
+                    "Edge {origin}, {}{} mm",
+                    if mesh.exact { "" } else { "about " },
                     show_number(edge.length)
                 ));
                 if let Some(round) = mesh.round_edge(i as usize) {
                     let line = axis(round);
                     point.shape = MeasureShape::line(line);
-                    point.geometry = Some(geometry::Geometry::Round(line, round.diameter, format!("Circular edge of {}", item.name)));
+                    point.geometry = Some(geometry::Geometry::Round(line, round.diameter, format!("Axis of circular edge {origin}")));
                 } else if let Some([a, b]) = mesh.straight_edge(i as usize) {
-                    let name = mesh.edge_description(i as usize).map_or_else(|| format!("Edge of {}", item.name), str::to_owned);
+                    let name = mesh.edge_description(i as usize).map_or_else(|| format!("Edge {origin}"), str::to_owned);
                     let line = Line::edge(apply(&matrix,a), apply(&matrix,b));
                     point.shape = MeasureShape::line(line);
                     point.geometry = Some(geometry::Geometry::Line(line, name));
                 } else {
-                    point.name = format!("Edge of {}", item.name);
+                    point.name = format!("Edge {origin}");
                     point.shape = MeasureShape::edge(mesh,i,|p| apply(&matrix,p)).ok_or("Pick the edge again")?;
                 }
             }
