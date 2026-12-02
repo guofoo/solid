@@ -3,7 +3,8 @@ use super::cylinder::Cylinder;
 use super::{BoolMode, BuildError, Mesh, Sweep, P3};
 use crate::display::{cross, dot, sub};
 use crate::footprint::{clip, clip_by, has_area, partition, subtract};
-use crate::sketch::footprint::Footprint;
+use crate::sketch::footprint::{Area, Footprint};
+use std::collections::HashMap;
 
 struct Patch {
     polygon: Vec<P3>,
@@ -36,7 +37,7 @@ impl Patch {
         self.height(p) < subject.height(p) - tol
     }
 
-    fn extent(&self, footprint: &Footprint, poly: &[P3]) -> Option<[f64; 2]> {
+    fn extent(&self, footprint: &Area<'_>, poly: &[P3]) -> Option<[f64; 2]> {
         match self.cylinder {
             Some(surface) => surface.depth_range(footprint, poly),
             None => footprint.range(poly, self.slope, |p| self.z(p)),
@@ -58,6 +59,49 @@ pub(super) fn depth(
 
     let (u, v, _) = sweep.frame.axes();
     let direction = sweep.direction();
+    // A chord on a planar end may either close off a real sliver of stock or
+    // intrude into a bore. Keep its true circular trims, also when that end
+    // casts a shadow on another face.
+    let mut trims = HashMap::new();
+    if mode == BoolMode::Difference {
+        for (face, info) in mesh.face_info.iter().enumerate() {
+            crate::mesh_engine::check_cancelled(stop)?;
+            let Some(normal) = info.normal else { continue };
+            if cross(normal, direction).iter().any(|n| n.abs() > 1e-13) {
+                continue;
+            }
+            let z = project(info.middle)[2];
+            if z <= tol {
+                continue;
+            }
+            let Some((trim, [lower, upper])) =
+                mesh.measure_trims.get(&(face as u32)).and_then(|t| t.sweep_footprint(&project, [lo, hi]))
+            else {
+                continue;
+            };
+            trims.insert(face, trim);
+            let (a, b) = ([0, 1].map(|i| lower[i].max(lo[i])), [0, 1].map(|i| upper[i].min(hi[i])));
+            if a[0] >= b[0] || a[1] >= b[1] {
+                continue;
+            }
+            let polygon = vec![[a[0], a[1], z], [b[0], a[1], z], [b[0], b[1], z], [a[0], b[1], z]];
+            let patch = Patch {
+                face,
+                polygon,
+                bounds: [[a[0], a[1], z], [b[0], b[1], z]],
+                slope: [0., 0.],
+                cylinder: None,
+                range: [z, z],
+            };
+            if footprint.area(&[(&trims[&face], true)]).range(&patch.polygon, [0.; 2], |_| z).is_some() {
+                if dot(normal, direction) > 0. {
+                    exits.push(patch);
+                } else {
+                    entries.push(patch);
+                }
+            }
+        }
+    }
     let cylinders: Vec<_> = (0..mesh.face_info.len())
         .map(|i| {
             mesh.round_face(i).map(|c| Cylinder {
@@ -70,6 +114,9 @@ pub(super) fn depth(
         .collect();
     for (indices, &face) in mesh.indices.chunks_exact(3).zip(&mesh.face_of) {
         crate::mesh_engine::check_cancelled(stop)?;
+        if trims.contains_key(&(face as usize)) {
+            continue;
+        }
         let [a, b, c] = [indices[0], indices[1], indices[2]].map(|i| project(mesh.source_positions[i as usize]));
         // An extrusion-parallel plane or cylinder contributes no entry or exit.
         if normal(mesh, face as usize).is_some_and(|n| dot(n, direction).abs() <= 1e-13)
@@ -103,7 +150,7 @@ pub(super) fn depth(
                 slope: [-n[0] / n[2], -n[1] / n[2]],
                 range: [0.; 2],
             };
-            let Some(range) = patch.extent(&footprint, &patch.polygon) else {
+            let Some(range) = patch.extent(&footprint.area(&[]), &patch.polygon) else {
                 continue;
             };
             patch.range = range;
@@ -117,13 +164,45 @@ pub(super) fn depth(
     if mode == BoolMode::Union {
         return boss_depth(sweep, mesh, &footprint, &entries, &exits, tol, stop);
     }
-    cut_depth(sweep, mesh, &footprint, entries, exits, tol, stop)
+    cut_depth(sweep, mesh, &footprint, &trims, entries, exits, tol, stop)
+}
+
+struct Visible<'a> {
+    polygon: Vec<P3>,
+    masks: Vec<(&'a Footprint, bool)>,
+}
+
+impl<'a> Visible<'a> {
+    fn remove_shadow(
+        self,
+        front: &Patch,
+        subject: &Patch,
+        trim: Option<&'a Footprint>,
+        tol: f64,
+        output: &mut Vec<Self>,
+    ) {
+        let start = output.len();
+        let mid = partition(self.polygon.clone(), &front.polygon, |p| {
+            if has_area(&p, tol) {
+                output.push(Self { polygon: p, masks: self.masks.clone() });
+            }
+        });
+        if !has_area(&mid, tol) || !front.shadows(subject, &mid, tol) {
+            output.truncate(start);
+            output.push(self);
+        } else if let Some(trim) = trim {
+            let mut masks = self.masks;
+            masks.push((trim, false));
+            output.push(Self { polygon: mid, masks });
+        }
+    }
 }
 
 fn cut_depth(
     sweep: &Sweep<'_>,
     mesh: &Mesh,
     footprint: &Footprint,
+    trims: &HashMap<usize, Footprint>,
     entries: Vec<Patch>,
     mut exits: Vec<Patch>,
     tol: f64,
@@ -139,19 +218,26 @@ fn cut_depth(
         if last_exit.is_some_and(|(last, _)| last >= exit.range[1]) {
             continue;
         }
-        let mut visible = vec![exit.polygon.clone()];
+        let mut visible = vec![Visible {
+            polygon: exit.polygon.clone(),
+            masks: trims.get(&exit.face).map(|m| (m, true)).into_iter().collect(),
+        }];
         for front in index.before(exit, tol) {
             crate::mesh_engine::check_cancelled(stop)?;
             if std::ptr::eq(front, exit) {
                 continue;
             }
-            visible = subtract(visible, &front.polygon, tol, |poly| front.shadows(exit, poly, tol));
+            let mut next = Vec::new();
+            for cell in visible {
+                cell.remove_shadow(front, exit, trims.get(&front.face), tol, &mut next);
+            }
+            visible = next;
             if visible.is_empty() {
                 break;
             }
         }
-        for poly in visible {
-            if let Some([_, z]) = exit.extent(footprint, &poly) {
+        for cell in visible {
+            if let Some([_, z]) = exit.extent(&footprint.area(&cell.masks), &cell.polygon) {
                 if last_exit.is_none_or(|(last, _)| z > last) {
                     last_exit = Some((z, exit.face));
                 }
@@ -173,7 +259,9 @@ fn cut_depth(
             if !has_area(&poly, tol) || !exit.shadows(entry, &poly, tol) {
                 continue;
             }
-            if let Some([z, _]) = entry.extent(footprint, &poly) {
+            let masks: Vec<_> =
+                [entry.face, exit.face].into_iter().filter_map(|i| trims.get(&i).map(|m| (m, true))).collect();
+            if let Some([z, _]) = entry.extent(&footprint.area(&masks), &poly) {
                 if reentry.is_none_or(|(first, _)| z < first) {
                     reentry = Some((z, entry.face));
                 }
@@ -190,8 +278,7 @@ fn cut_depth(
         Some((enter, _)) if enter >= leave - tol => Ok(leave + (enter - leave) * 0.5),
         Some((_, face)) => {
             let name = |i: usize| {
-                let label =
-                    mesh.face_description(i).map(str::to_owned).unwrap_or_else(|| format!("face {}", i + 1));
+                let label = mesh.face_description(i).map(str::to_owned).unwrap_or_else(|| format!("face {}", i + 1));
                 if normal(mesh, i).is_none() {
                     format!("the curved face ({label})")
                 } else {
@@ -232,9 +319,7 @@ fn boss_depth(
             .face_description(closest.face)
             .map(str::to_owned)
             .unwrap_or_else(|| format!("face {}", closest.face + 1));
-        return Err(BuildError::new(format!(
-            "Up to Next for a boss needs a flat face. The profile reaches {name}."
-        )));
+        return Err(BuildError::new(format!("Up to Next for a boss needs a flat face. The profile reaches {name}.")));
     };
     if crate::display::dot(n, sweep.direction()) > -1. + 1e-9 {
         return Err(missed());
@@ -329,9 +414,7 @@ mod tests {
             plane: Plane::Xy,
             both: true,
             height: 40.,
-            profile: Profile {
-                outlines: [30., 17.5].map(|radius| Outline::Circle { center: [0.; 2], radius }).into(),
-            },
+            profile: Profile { outlines: [30., 17.5].map(|radius| Outline::Circle { center: [0.; 2], radius }).into() },
         };
         let mesh = MeshEngine::new().build(&stock).unwrap();
         assert!(mesh.exact);
