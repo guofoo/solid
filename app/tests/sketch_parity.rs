@@ -55,11 +55,14 @@ fn demo_sketches_agree_with_the_reference_solver() {
     demos.sort();
     assert!(!demos.is_empty());
     let mut failed = Vec::new();
+    let mut poses = 0;
     for demo in demos {
         let name = demo.file_stem().unwrap();
         let case = dir.join(name);
         fs::create_dir_all(&case).unwrap();
         let log = fs::File::create(case.join("result.log")).unwrap();
+        let comparisons = case.join("poses.log");
+        fs::write(&comparisons, "").unwrap();
         // Older tours use a shell process probe and a forced-exit fallback.
         // Keep every probe read-only and route shutdown to the owned app.
         let status = Command::new("sh")
@@ -77,6 +80,7 @@ fn demo_sketches_agree_with_the_reference_solver() {
             .arg(&demo)
             .arg(&case)
             .current_dir(&root)
+            .env("SOLID_SKETCH_COMPARISON_LOG", &comparisons)
             .env("MAKEPAD_HIDE_WINDOWS", "1")
             .env("SOLID_SKETCH_COMPARE", "1")
             .env_remove("SOLID_SKETCH_REFERENCE")
@@ -84,11 +88,22 @@ fn demo_sketches_agree_with_the_reference_solver() {
             .stdout(log)
             .status()
             .unwrap();
-        println!("{} {}", name.to_string_lossy(), status);
-        if !status.success() {
+        let records = fs::read_to_string(comparisons).unwrap();
+        let count = records.lines().count();
+        poses += count;
+        println!(
+            "{} {} ({count} comparisons)",
+            name.to_string_lossy(),
+            status
+        );
+        if !status.success() || records.lines().any(|r| r == "mismatch") {
             failed.push(name.to_owned());
         }
     }
+    assert!(
+        poses > 0,
+        "release app must run with sketch comparisons enabled"
+    );
     assert!(
         failed.is_empty(),
         "{failed:?} failed. Logs in {}",
