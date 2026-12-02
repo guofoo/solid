@@ -1209,6 +1209,15 @@ impl App {
         while let Some(ready) = self.replacements.as_ref().and_then(|m| m.ready.try_recv().ok()) {
             scene_changed |= self.publish_replacement(cx, ready, &mut failures);
         }
+        for (worker, builds) in [(&self.s.worker, &mut self.s.root_builds),
+            (&self.s.nested_worker, &mut self.s.nested_builds)] {
+            while let Some((revision, id)) = worker.as_ref().and_then(DisplayWorker::poll_retry) {
+                if builds.revision == revision && builds.pending.contains(&id) {
+                    builds.retrying.insert(id);
+                    changed = true;
+                }
+            }
+        }
         while let Some((built, final_answer)) = self.s.worker.as_ref().and_then(DisplayWorker::poll) {
             let Some(built) = self.s.current_result(built) else { continue };
             let mut ready = Vec::new();
@@ -1452,12 +1461,14 @@ impl App {
             Some(item) => (self.s.measure(item), self.s.mass_note(item)),
             None => (String::new(), None),
         };
-        let status_only = matches!(text.as_str(), "building" | "updating...")
+        let status_only = matches!(text.as_str(), "building" | "updating..." | "checking exact geometry again")
             || self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
         let (numbers, state) = if status_only { (text.as_str(), text.as_str()) }
         else if let Some((numbers,reason)) = text.strip_suffix(')').and_then(|s| s.rsplit_once(" ("))
             .filter(|(_,s)| s.starts_with("approximate: ")) {
             (numbers, reason)
+        } else if let Some(numbers) = text.strip_suffix(" (checking exact geometry again)") {
+            (numbers, "(checking exact geometry again)")
         } else {
             text.strip_suffix(" (checking exact geometry)")
                 .map_or((text.as_str(), ""), |numbers| (numbers, "(checking exact geometry)"))

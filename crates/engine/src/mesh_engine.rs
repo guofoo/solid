@@ -57,7 +57,7 @@ enum Refinement {
     TimedOut,
 }
 
-fn timeout_error() -> BuildError {
+pub(crate) fn timeout_error() -> BuildError {
     BuildError::new("Exact geometry timed out. Try the build again.")
 }
 

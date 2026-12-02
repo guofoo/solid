@@ -207,11 +207,13 @@ impl State {
     }
 
     pub(super) fn measure(&self, item: &Item) -> String {
-        if let Some(error) = self.failures.get(&item.id) {
+        let builds = if self.doc.parent_of(item.id).is_some() { &self.nested_builds } else { &self.root_builds };
+        let retrying = builds.retrying.contains(&item.id);
+        if let Some(error) = self.failures.get(&item.id).filter(|_| !retrying) {
             return error.clone();
         }
         if self.bodies.get(&item.id).is_some_and(|body| !body.current) {
-            return "updating...".into();
+            return if retrying { "checking exact geometry again" } else { "updating..." }.into();
         }
         if let Kind::Sketch(s) = &item.kind {
             let revision = self.doc.revision();
@@ -237,7 +239,7 @@ impl State {
         } else {
             (self.bodies.get(&item.id).map(|b| BodyMeasures::from_mesh(&b.mesh)), &self.root_builds)
         };
-        let Some(m) = measures else { return "building".into() };
+        let Some(m) = measures else { return if retrying { "checking exact geometry again" } else { "building" }.into() };
         let mut line = m.size_and_volume();
         if std::env::var_os("SOLID_ENGINE").is_some_and(|s| s == "mesh") {
             if let Some(shape) = item.shape() {
@@ -245,7 +247,9 @@ impl State {
                 line = format!("{x} x {y} x {z} mm, volume {} mm3", show_number(shape.volume().round()));
             }
         }
-        if builds.pending.contains(&item.id) {
+        if retrying {
+            line.push_str(" (checking exact geometry again)");
+        } else if builds.pending.contains(&item.id) {
             line.push_str(" (checking exact geometry)");
         } else if let Some(reason) = m.reason {
             line.push_str(&format!(" (approximate: {reason})"));
@@ -441,6 +445,7 @@ impl State {
 
 #[derive(Default)]
 pub(super) struct BuildList {
+    pub(super) retrying: std::collections::HashSet<ItemId>,
     pub(super) finalized: std::collections::HashSet<ItemId>,
     pub(super) pending: std::collections::HashSet<ItemId>,
     pub(super) revision: u64,
@@ -450,15 +455,18 @@ pub(super) struct BuildList {
 impl BuildList {
     pub(super) fn clear(&mut self) {
         self.submitted = None;
+        self.retrying.clear();
         self.pending.clear();
         self.finalized.clear();
     }
 
     pub(super) fn mark_pending(&mut self, job: &Job, refines: bool) {
+        self.retrying.clear();
         self.pending.clear();
         if refines { self.pending.extend(job.bodies.iter().map(|(id,_)| *id)); }
     }
     pub(super) fn finish(&mut self, id: ItemId) {
+        self.retrying.remove(&id);
         self.pending.remove(&id);
         self.finalized.insert(id);
     }

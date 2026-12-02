@@ -21,6 +21,7 @@ struct State {
     preview: Option<Job>,
     exact: Option<Refinement>,
     replies: VecDeque<(Built, bool)>,
+    retries: VecDeque<(u64, u64)>,
     hints: std::collections::HashMap<u64, Vec<crate::bindings::Hint>>,
     stop: bool,
 }
@@ -72,6 +73,7 @@ impl DisplayWorker {
                 preview: None,
                 exact: None,
                 replies: VecDeque::new(),
+                retries: VecDeque::new(),
                 hints: Default::default(),
                 stop: false,
             }),
@@ -103,6 +105,7 @@ impl DisplayWorker {
         s.quiet_at = Instant::now() + QUIET;
         s.awaiting_preview = true;
         s.replies.clear();
+        s.retries.clear();
         s.exact = None;
         s.preview = Some(job);
         self.shared.changed.notify_all();
@@ -116,6 +119,11 @@ impl DisplayWorker {
             s.quiet_at = Instant::now() + QUIET;
             self.shared.changed.notify_all();
         }
+    }
+
+    /// A still-pending body's revision and ID, when its next exact attempt begins.
+    pub fn poll_retry(&self) -> Option<(u64, u64)> {
+        self.shared.state.lock().unwrap().retries.pop_front()
     }
 
     pub fn refines(&self) -> bool {
@@ -263,7 +271,18 @@ fn exact_loop(shared: Arc<Shared>) {
             if !shared.wait_until_quiet(gen) {
                 break;
             }
-            let result = engine.refine(solid, preview, &|| shared.cancelled(gen));
+            let result = refine_while_quiet(
+                |allowance| engine.refine_for(solid, preview.clone(), allowance, &|| shared.cancelled(gen)),
+                || {
+                    if !shared.wait_until_quiet(gen) { return false; }
+                    let mut state = shared.state.lock().unwrap();
+                    if state.stop || state.generation != gen { return false; }
+                    state.retries.push_back((work.job.revision, *id));
+                    drop(state);
+                    (shared.wake)();
+                    true
+                },
+            );
             let mut s = shared.state.lock().unwrap();
             if s.stop || s.generation != gen {
                 break;
@@ -285,5 +304,45 @@ fn exact_loop(shared: Arc<Shared>) {
             drop(s);
             (shared.wake)();
         }
+    }
+}
+
+type BodyResult = Result<Arc<crate::Mesh>, crate::BuildError>;
+
+fn refine_while_quiet(
+    mut run: impl FnMut(Duration) -> BodyResult,
+    mut retry: impl FnMut() -> bool,
+) -> BodyResult {
+    let first = crate::mesh_engine::FIRST_ALLOWANCE;
+    let mut result = run(first);
+    for multiple in [2, 3] {
+        let timed_out = match &result {
+            Ok(mesh) => mesh.approximation_reason() == Some(crate::approximation::TIMEOUT),
+            Err(e) => *e == crate::mesh_engine::timeout_error(),
+        };
+        if !timed_out || !retry() { break; }
+        result = run(first * multiple);
+    }
+    result
+}
+
+#[cfg(test)]
+mod retry_tests {
+    use super::*;
+    #[test]
+    fn only_timeouts_retry_with_more_cpu_and_a_superseding_edit_stops_them() {
+        let timeout = || Err(crate::BuildError::new("Exact geometry timed out. Try the build again."));
+        let mut limits = Vec::new();
+        let mut notices = 0;
+        let result = refine_while_quiet(|limit| { limits.push(limit.as_secs()); timeout() },
+            || { notices += 1; true });
+        assert!(result.is_err());
+        assert_eq!(limits, [5, 10, 15]);
+        assert_eq!(notices, 2);
+        limits.clear();
+        let _ = refine_while_quiet(|limit| { limits.push(limit.as_secs()); timeout() }, || false);
+        assert_eq!(limits.len(), 1);
+        let err = crate::BuildError::new("Invalid outline.");
+        let _ = refine_while_quiet(|_| Err(err.clone()), || panic!("permanent failure retried"));
     }
 }
