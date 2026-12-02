@@ -268,6 +268,27 @@ fn trims_base_v(k: &Kernel, trims: &[Curve], domain: &Extent2d) -> Result<f64> {
         base
     })
 }
+/// Certify S(u,v) = C(u) + v D from the actual parametrisation. In a two-row,
+/// degree-one V net equal weights leave the rational denominator independent
+/// of V. Identical row displacements then give a single constant vector D.
+fn translated_in_v(k: &Kernel, surface: &Surface) -> bool {
+    use crate::surface::surface::SurfaceKind;
+    let spline = match surface.kind() {
+        SurfaceKind::Plane(_) => return true,
+        SurfaceKind::BSpline(b) => b,
+        SurfaceKind::Cone(_) | SurfaceKind::SurfOfExtrusion(_) | SurfaceKind::SurfOfRevolution(_) =>
+            match surface.analytic_base_with_nurb(k) { Ok(b) => b, Err(_) => return false },
+        _ => return false,
+    };
+    let Some(raw) = spline.gw_nurb() else { return false };
+    if raw.q() != 1 || raw.m() != 1 { return false; }
+    let Ok(net) = spline.control_point_net() else { return false };
+    if !net.weights.chunks_exact(2).all(|w| w[0] == w[1] && w[0] > 0.0) { return false; }
+    let mut shifts = net.points.chunks_exact(2).map(|p| p[1] - p[0]);
+    let Some(first) = shifts.next() else { return false };
+    shifts.all(|d| d == first)
+}
+
 fn valid_flags(flags: u64) -> Result<()> {
     if flags == 0 || flags & !PPF_ALL != 0 {
         Err(SolidError::invalid_input(OP, "invalid property mask"))
@@ -317,6 +338,7 @@ pub fn boundary_properties(
         domain.min().y
     };
     let mut result = PreciseProperties::default();
+    let translated = thickness == 0.0 && translated_in_v(k, surface);
     for trim in trims {
         let area_scale = estimated_area / 10.0;
         if let Some(s) = scale.first_mut() {
@@ -428,7 +450,7 @@ pub fn boundary_properties(
                             for (s, d) in scratch.iter_mut().skip(1).zip(dy.iter()) {
                                 *s = *d;
                             }
-                            eval.evaluate(k, t, &mut scratch)?;
+                            eval.evaluate_boundary(k, t, &mut scratch, translated)?;
                             for (d, v) in dy.iter_mut().zip(scratch.iter().skip(1)) {
                                 *d = *v;
                             }
@@ -809,24 +831,13 @@ fn valid_api_number(value: f64) -> Result<()> {
         Ok(())
     }
 }
-/// `SmApiBrepComputeMassProperties`, with upstream validation: integrated once about the
-/// bounding-box midpoint, the moments then shifted to `origin` (which avoids
-/// cancellation for a distant origin).
-pub fn brep_mass_properties(
-    k: &Kernel,
-    b: &mut Brep,
-    accuracy: f64,
-    density: f64,
-    origin: Point3,
-    attributes: &PropertyAttributes<'_>,
-) -> Result<MassProperties> {
+fn solid_properties_about_mid(
+    k: &Kernel, b: &mut Brep, accuracy: f64, density: f64, attributes: &PropertyAttributes<'_>, flags: u64,
+) -> Result<(Point3, PreciseProperties)> {
     valid_api_number(accuracy)?;
     valid_api_number(density)?;
     if density < EFF_ZERO {
         return Err(SolidError::invalid_input(OP, "density below epsilon"));
-    }
-    for v in [origin.x, origin.y, origin.z] {
-        valid_api_number(v)?;
     }
     if faces(b)?
         .into_iter()
@@ -846,8 +857,9 @@ pub fn brep_mass_properties(
     if !manifold_solid(b)? {
         return Err(SolidError::invalid_input(OP, "not a manifold solid"));
     }
-    let mid = qbrep::calculate_bounding_box(k, &mut *b, BoundingBoxOptions::default())?.mid();
-    let properties = brep_properties(
+    let bounds = qbrep::calculate_bounding_box(k, &mut *b, BoundingBoxOptions::default())?;
+    let mid = bounds.mid();
+    let properties = selected_properties(
         k,
         b,
         accuracy,
@@ -856,13 +868,39 @@ pub fn brep_mass_properties(
             density,
             ..MassPropertyBehavior::default()
         },
-        attributes,
+        attributes, &bounds, flags,
     )?;
     valid_api_number(properties.mass)?;
     valid_api_number(properties.volume)?;
     if properties.mass < EFF_ZERO || properties.volume < EFF_ZERO {
         return Err(SolidError::invalid_input(OP, "nonpositive mass or volume"));
     }
+    Ok((mid, properties))
+}
+
+/// Volume and centre of a uniform solid, with the same manifold, mass and
+/// accuracy checks as the full inertia query.
+pub fn brep_volume_centroid(k: &Kernel, b: &mut Brep, accuracy: f64, attributes: &PropertyAttributes<'_>) -> Result<(f64, Point3)> {
+    use crate::topology::face::p2::{PPF_VOLUME, PPF_VOLUME_FIRST_MOMENTS};
+    let (mid, p) = solid_properties_about_mid(k, b, accuracy, 1.0, attributes, PPF_VOLUME | PPF_VOLUME_FIRST_MOMENTS)?;
+    Ok((p.volume, mid + p.moments[4] / p.mass))
+}
+
+/// `SmApiBrepComputeMassProperties`, with upstream validation: integrated once about the
+/// bounding-box midpoint, the moments then shifted to `origin` (which avoids
+/// cancellation for a distant origin).
+pub fn brep_mass_properties(
+    k: &Kernel,
+    b: &mut Brep,
+    accuracy: f64,
+    density: f64,
+    origin: Point3,
+    attributes: &PropertyAttributes<'_>,
+) -> Result<MassProperties> {
+    for v in [origin.x, origin.y, origin.z] {
+        valid_api_number(v)?;
+    }
+    let (mid, properties) = solid_properties_about_mid(k, b, accuracy, density, attributes, PPF_ALL)?;
     // [4] = static moment S about the midpoint; [7] = moments of inertia
     // (y^2+z^2, ...); [6] = products (yz, zx, xy) as raw positive integrals.
     let moment = |i: usize| {

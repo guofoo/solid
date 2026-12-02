@@ -2107,6 +2107,10 @@ impl OdeArea<'_> {
     ///
     /// Those of the curve evaluation and the inner integration evaluator.
     pub fn evaluate(&self, k: &Kernel, t: f64, dydx: &mut Vec<f64>) -> Result<()> {
+        self.evaluate_boundary(k, t, dydx, false)
+    }
+
+    pub(crate) fn evaluate_boundary(&self, k: &Kernel, t: f64, dydx: &mut Vec<f64>, translated: bool) -> Result<()> {
         let pv = self.uv_curve.evaluate(k, t, 1, true, true)?;
         let p0 = pv
             .first()
@@ -2130,7 +2134,21 @@ impl OdeArea<'_> {
             let num_components = self.y_scale.len();
             let mut dy = Vec::new();
             dy.resize(num_components, 0.0);
-            if k.fixes.precise_properties_split_at_surface_knots {
+            if translated {
+                // Along a translation the Jacobian is constant and position
+                // affine in v. Even the second volume moments are at most
+                // cubic, so the two-point Gauss rule integrates them exactly.
+                let half = (p0.y - self.min_v) * 0.5;
+                let mid = self.min_v + half;
+                let delta = half / 3.0_f64.sqrt();
+                let mut values = vec![0.0; num_components + 1];
+                for v in [mid - delta, mid + delta] {
+                    eval.evaluate(v, &mut values)?;
+                    for (sum, x) in dy.iter_mut().zip(&values[1..]) {
+                        *sum += half * x;
+                    }
+                }
+            } else if k.fixes.precise_properties_split_at_surface_knots {
                 // Along the iso-u line the integrand is smooth only within each knot
                 // span of the surface: integrated span by span, as the trim curve is
                 // (WR-494; the source fork's source fork@08d9a14).
