@@ -845,6 +845,9 @@ fn reopening_a_fillet_with_a_deleted_edge_shows_the_surviving_extrusion() {
         assert!(std::time::Instant::now() < deadline, "failed Fillet has no surviving 24000 mm3 extrusion: {:?}", app.s.failures);
         std::thread::yield_now();
     }
+    let source = app.s.doc.inputs_of(root)[0];
+    let fresh = MeshEngine::new().build(&app.s.doc.solid_of(source.id).unwrap()).unwrap();
+    assert_eq!(app.s.bodies[&root].mesh.exact, fresh.exact, "use the same evaluator as the fresh surviving body");
     assert_eq!(app.s.scene_bodies()[0].id, root);
 }
 

@@ -328,16 +328,19 @@ impl State {
 
     // Start recovery only after a failure. Successful roots need no second evaluation.
     pub(super) fn request_failed_previews(&mut self) {
+        if self.failures.is_empty() && self.failed_request.1.is_empty() { return; }
         let ids: Vec<_> = self.doc.roots().iter().filter(|i| self.failures.contains_key(&i.id)).map(|i| i.id).collect();
         let revision = self.root_builds.revision;
-        if self.failed_request == (revision, ids.clone()) { return; }
+        if self.failed_request.0 == revision && self.failed_request.1 == ids { return; }
         self.failed_request = (revision, ids.clone());
         if ids.is_empty() {
             if let Some(worker) = &self.failed_worker { worker.cancel(); }
             return;
         }
         let doc = self.doc.build_snapshot();
-        self.failed_worker.get_or_insert_with(super::build_worker).submit_task(move |engine, stop| {
+        let worker = self.failed_worker.get_or_insert_with(|| solid_engine::Worker::new(
+            Box::new(solid_engine::MeshEngine::new()), Box::new(super::SignalToUI::set_ui_signal)));
+        worker.submit_task(move |engine, stop| {
             let mut bodies = Vec::new();
             for id in ids {
                 if stop() { break; }
