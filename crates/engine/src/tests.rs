@@ -294,24 +294,117 @@ fn an_identical_solid_is_the_same_mesh() {
 
 #[test]
 fn meshes_nobody_asks_for_are_dropped() {
-    let mut engine = MeshEngine::new();
-    let kept = engine.build(&cuboid(1.0, 2.0, 3.0)).unwrap();
-    // A drag: every batch asks for the same box and for a sphere somewhere new.
-    let mut dragged = Vec::new();
-    for step in 0..12 {
-        engine.begin_batch();
-        assert!(Arc::ptr_eq(&kept, &engine.build(&cuboid(1.0, 2.0, 3.0)).unwrap()));
-        dragged.push(engine.build(&placed(Solid::Sphere { radius: 5.0 }, [f64::from(step), 0.0, 0.0], [0.0; 3])).unwrap());
+    let dragged = |step| placed(cuboid(2., 4., 6.), [f64::from(step), 0., 0.], [0.; 3]);
+    for mut engine in [MeshEngine::new(), MeshEngine::mesh_only()] {
+        let fixed = cuboid(1., 2., 3.);
+        let kept = Arc::downgrade(&engine.build(&fixed).unwrap());
+        let mut visits = Vec::new();
+        for step in 0..12 {
+            engine.begin_batch();
+            let current = engine.build(&fixed).unwrap();
+            assert!(Arc::ptr_eq(&kept.upgrade().unwrap(), &current));
+            visits.push(Arc::downgrade(&engine.build(&dragged(step)).unwrap()));
+        }
+        assert!(visits[11].upgrade().is_some(), "the newest mesh was evicted");
+        assert!(visits[9].upgrade().is_some(), "a recent undo mesh was evicted");
+        assert!(visits[0].upgrade().is_none(), "the old mesh is still owned");
+
+        let rebuilt = engine.build(&dragged(0)).unwrap();
+        assert!(close(rebuilt.volume, 48., 1e-6));
+        assert_eq!((rebuilt.min, rebuilt.max), ([-1., -2., -3.], [1., 2., 3.]));
     }
-    // Only the engine and this test hold a mesh: a count of 1 means the engine let go of it.
-    assert_eq!(Arc::strong_count(&kept), 2);
-    assert_eq!(Arc::strong_count(&dragged[11]), 2, "the newest is kept");
-    assert_eq!(Arc::strong_count(&dragged[9]), 2, "a recent one is kept, for undo");
-    assert_eq!(Arc::strong_count(&dragged[0]), 1, "an old one is dropped");
-    // What was dropped builds again, equal to what it was.
-    let again = engine.build(&placed(Solid::Sphere { radius: 5.0 }, [0.0; 3], [0.0; 3])).unwrap();
-    assert!(!Arc::ptr_eq(&again, &dragged[0]));
-    assert_eq!((&again.positions, &again.indices), (&dragged[0].positions, &dragged[0].indices));
+}
+
+#[test]
+fn an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker() {
+    const NAME: &str =
+        "tests::an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker";
+    if std::env::var_os("SOLID_TEST_TIMEOUT_CHILD").is_none() {
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", NAME, "--nocapture"])
+            .env("SOLID_TEST_TIMEOUT_CHILD", "1")
+            .status()
+            .unwrap();
+        assert!(status.success());
+        return;
+    }
+    use makepad_csg_brep_model::engine::{kernel_threads, KernelThreads};
+    use makepad_cpu_budget as cpu;
+    use std::{
+        sync::mpsc,
+        thread,
+        time::{Duration, Instant},
+    };
+    let none = KernelThreads { live: 0, retired: 0 };
+    let waiting = KernelThreads { live: 1, retired: 1 };
+    let active = KernelThreads { live: 1, retired: 0 };
+    let wait_for_exit = || {
+        let until = Instant::now() + Duration::from_secs(5);
+        while kernel_threads() != none {
+            assert!(Instant::now() < until, "worker still counted: {:?}", kernel_threads());
+            thread::sleep(Duration::from_millis(1));
+        }
+    };
+    assert_eq!(kernel_threads(), none);
+    let (tx, rx) = mpsc::channel();
+    let mut gates = Vec::new();
+    for _ in 0..cpu::background_limit() {
+        let (release, wait) = mpsc::channel();
+        let tx = tx.clone();
+        let h = thread::spawn(move || {
+            let permit = cpu::admit(cpu::BACKGROUND, cpu::APP, "test");
+            tx.send(()).unwrap();
+            let _ = wait.recv_timeout(Duration::from_secs(20));
+            cpu::release(permit);
+        });
+        gates.push((release, h));
+    }
+    for _ in &gates {
+        rx.recv_timeout(Duration::from_secs(5)).unwrap();
+    }
+    cpu::set_thread_class(cpu::BACKGROUND);
+    let mut engine = MeshEngine::new();
+    let block = cuboid(20., 12., 16.);
+    let preview = MeshEngine::mesh_only().build(&block).unwrap();
+    // Exercise the display build's actual deadline with a small CPU allowance.
+    let mesh = engine.refine_for(&block, Ok(preview), Duration::from_millis(100), &|| false).unwrap();
+    assert!(!mesh.exact);
+    assert_eq!(mesh.approximation_reason(), Some(crate::approximation::TIMEOUT));
+    assert_eq!(kernel_threads(), waiting, "retirement discarded the live kernel thread");
+    let start = Instant::now();
+    let notch = Solid::Extrude {
+        profile: Profile {
+            outlines: vec![
+                Outline::Rect {
+                    center: [0.; 2],
+                    size: [10.; 2],
+                },
+                Outline::Circle {
+                    center: [5., 0.],
+                    radius: 2.,
+                },
+            ],
+        },
+        plane: Plane::Xy,
+        height: 3.,
+        both: false,
+    };
+    let reason = engine.build(&notch).unwrap_err();
+    let elapsed = start.elapsed();
+    assert_eq!(kernel_threads(), waiting, "a second deadline counted the worker twice");
+    for (release, h) in gates {
+        release.send(()).unwrap();
+        h.join().unwrap();
+    }
+    assert!(
+        reason.message.contains("timed out") && elapsed < Duration::from_secs(1),
+        "{reason}, {elapsed:?}"
+    );
+    wait_for_exit();
+    assert!(engine.build(&notch).unwrap().exact);
+    assert_eq!(kernel_threads(), active, "the replacement inherited retirement");
+    drop(engine);
+    wait_for_exit();
 }
 
 #[test]
