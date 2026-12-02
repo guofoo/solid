@@ -571,12 +571,12 @@ impl State {
         format!("Recoloured {} to #{r:02X}{g:02X}{b:02X}", item.name)
     }
 
-    fn building_feature(&self) -> Option<String> {
-        if let Some(p) = &self.pending_modifier { return Some(format!("Building {:?}", p.tool())); }
-        if let Some(p) = &self.pending_pattern { return Some(format!("Building {}", p.tool().label())); }
-        if let Some(p) = &self.pending_sections { return Some(format!("Building {:?}", p.command)); }
-        if self.pending_cut.is_some() { return Some("Building Extrude Cut".into()); }
-        self.pending_revolve.map(|_| "Building Revolve".into())
+    fn pending_feature_name(&self) -> Option<String> {
+        if let Some(p) = &self.pending_modifier { return Some(format!("{:?}", p.tool())); }
+        if let Some(p) = &self.pending_pattern { return Some(p.tool().label().into()); }
+        if let Some(p) = &self.pending_sections { return Some(format!("{:?}", p.command)); }
+        if self.pending_cut.is_some() { return Some("Extrude Cut".into()); }
+        self.pending_revolve.map(|_| "Revolve".into())
     }
 
     fn selection_status(&self) -> String {
@@ -1247,7 +1247,7 @@ impl App {
 
     fn refresh_pick_labels(&self, cx: &mut Cx) {
         let s = &self.s;
-        let note = s.building_feature().or_else(|| s.picked_note()).unwrap_or_else(|| match s.selection.len() {
+        let note = s.pending_feature_name().map(|name| format!("Building {name}")).or_else(|| s.picked_note()).unwrap_or_else(|| match s.selection.len() {
             0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
             1 => String::new(),
             n => format!("{n} objects selected"),
@@ -1273,7 +1273,7 @@ impl App {
         self.ui.object_list(cx, ids!(object_list)).set_rows(cx, s.tree_rows());
 
         // The properties of a single selected item.
-        let single = if s.selection.len() == 1 && s.building_feature().is_none() {
+        let single = if s.selection.len() == 1 && s.pending_feature_name().is_none() {
             s.doc.item(s.selection[0]).cloned()
         } else {
             None
@@ -2319,6 +2319,25 @@ impl AppMain for App {
             let chord = key.key_code == KeyCode::KeyA && (key.modifiers.logo || key.modifiers.control || key.modifiers.alt);
             if !chord && !cx.key_focus_takes_text() && self.sketch_key(cx, key.key_code, key.modifiers.alt) {
                 return;
+            }
+            if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() {
+                if let Some(name) = self.s.pending_feature_name() {
+                    let s = &mut self.s;
+                    for worker in [
+                        s.modifier_worker.as_ref().filter(|_| s.pending_modifier.is_some() || s.pending_pattern.is_some()),
+                        s.section_worker.as_ref().filter(|_| s.pending_sections.is_some()),
+                        s.cut_worker.as_ref().filter(|_| s.pending_cut.is_some()),
+                        s.revolve_worker.as_ref().filter(|_| s.pending_revolve.is_some()),
+                    ].into_iter().flatten() { worker.cancel(); }
+                    s.pending_modifier = None;
+                    s.pending_pattern = None;
+                    s.pending_sections = None;
+                    s.pending_cut = None;
+                    s.pending_revolve = None;
+                    self.command(cx, Command::Pick(None, false));
+                    self.status(cx, &format!("{name} cancelled"));
+                    return;
+                }
             }
             if key.key_code == KeyCode::Escape && !cx.key_focus_takes_text() && self.s.measuring() {
                 self.clear_measurement(cx);

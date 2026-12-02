@@ -809,3 +809,24 @@ fn the_created_hole_notice_waits_for_editable_coordinates_and_preserves_newer_fe
                    if other_status { "Edit cancelled" } else { "Created Hole 1" });
     }
 }
+
+#[test]
+fn escape_cancels_a_pending_hole_by_name_and_its_reply_cannot_replace_the_notice() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, b, mesh) = box_scene();
+    pick_face(&mut s, b, top(&mesh), [3., 10., 0.]);
+    app.s = s;
+    let (send, ready) = std::sync::mpsc::channel();
+    app.s.modifier_worker = Some(solid_engine::Worker::new(Box::new(MeshEngine::for_command()),
+        Box::new(move || { let _ = send.send(()); })));
+    assert!(app.command(&mut cx, Command::Finish(Finish::Hole)));
+    ready.recv_timeout(std::time::Duration::from_secs(5)).unwrap();
+    let revision = app.s.doc.revision();
+    app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
+        key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 0.,
+    }));
+    app.take_built(&mut cx);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Hole cancelled");
+    assert!(app.s.pending_modifier.is_none());
+    assert_eq!(app.s.doc.revision(), revision);
+}
