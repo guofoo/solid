@@ -84,7 +84,7 @@ fn a_box_shelled_open_at_the_top_has_its_centre_below_the_middle() {
     let mesh = build(Solid::Shell {
         solid: Box::new(Solid::Box { size: [60., 40., 20.] }),
         thickness: 2.,
-        open: Some(FacePick { point: [0., 20., 0.], normal: [0., 1., 0.] }),
+        open: vec![FacePick { point: [0., 20., 0.], normal: [0., 1., 0.] }],
     });
     // The cavity runs from y = -18 to y = 20, so its centre is 1 mm above the original centre.
     let cavity = 56. * 38. * 16.;

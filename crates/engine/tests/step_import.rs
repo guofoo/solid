@@ -208,10 +208,10 @@ fn a_native_generator_and_the_same_import_take_the_same_modeling_tools() {
         Box::new(|s| Solid::Shell {
             solid: s.into(),
             thickness: 1.,
-            open: Some(FacePick {
+            open: vec![FacePick {
                 point: [0., 9., 0.],
                 normal: [0., 1., 0.],
-            }),
+            }],
         }),
         Box::new(|s| Solid::Hole {
             solid: s.into(),

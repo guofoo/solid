@@ -50,7 +50,7 @@ pub struct MeshEngine {
     asked: HashSet<csg::Key>,
     batch: u64,
     /// Classified shell triangles, shared across downstream edits.
-    shells: HashMap<(csg::Key, Option<PickKey>), (Arc<TriMesh>, u64)>,
+    shells: HashMap<(csg::Key, Vec<PickKey>), (Arc<TriMesh>, u64)>,
 }
 
 enum Refinement {
@@ -429,20 +429,21 @@ fn lower(
         Solid::DeferredRepeat { .. } => return Err(BuildError::new("The pattern needs its named edge on an exact input.")),
         Solid::Tagged { tag, solid } => {
             if tag.capture {
-                let face = match solid.as_ref() {
-                    Solid::Hole { solid, at, .. } | Solid::Shell { solid, open: Some(at), .. } => Some((solid,at)),
+                let faces = match solid.as_ref() {
+                    Solid::Hole { solid, at, .. } => Some((solid, std::slice::from_ref(at))),
+                    Solid::Shell { solid, open, .. } if !open.is_empty() => Some((solid, open.as_slice())),
                     _ => None,
                 };
-                if let Some((source, pick)) = face {
-                    let input = engine.build_preview(source,stop)?;
-                    let face = input.flat_face_at(tag.hit_point(pick.point),pick.normal)
-                        .ok_or_else(||BuildError::new("The face is no longer at the stored point. Pick it again."))?;
-                    if tag.prior_hole().is_some() {
-                        let mut replacement = (**solid).clone();
-                        if let Solid::Hole {at,..} = &mut replacement {
-                            *at = input.replacement_entry(face as usize,tag.prior_hole(),*at);
-                            picks.repaired_hole = Some(*at);
-                            return lower(graph,&replacement,engine,stop,picks);
+                if let Some((source, entries)) = faces {
+                    let input = engine.build_preview(source, stop)?;
+                    for (index, pick) in entries.iter().enumerate() {
+                        let face = input.flat_face_at(tag.edge_hit(index, pick.point), pick.normal)
+                            .ok_or_else(|| BuildError::new("The face is no longer at the stored point. Pick it again."))?;
+                        if let (Some(prior), Solid::Hole { diameter, depth, at, .. }) = (tag.prior_hole(), solid.as_ref()) {
+                            let at = input.replacement_entry(face as usize, Some(prior), *at);
+                            picks.repaired_hole = Some(at);
+                            let hole = Solid::Hole { solid: source.clone(), diameter: *diameter, depth: *depth, at };
+                            return lower(graph, &hole, engine, stop, picks);
                         }
                     }
                 }
@@ -579,30 +580,32 @@ fn lower(
             csg::Op::Boolean { mode: csg::BoolMode::Difference, a: source, b: cutters }
         }
         Solid::Shell { solid, thickness, open } => {
-            crate::shell::check_cavity(solid, *thickness, *open)?;
+            crate::shell::check_cavity(solid, *thickness, open)?;
             positive("wall thickness", *thickness)?;
-            let n = open.map(crate::finish::normal).transpose()?;
             let source = lower(graph, solid, engine, stop, picks)?;
             let input = engine.evaluator.mesh(graph, source, Some(stop)).map_err(|e| build_error(graph, e))?;
-            let opening = open.zip(n).map(|(p, n)| crate::finish::outer_face(&input, p.point, n)).transpose()?;
-            let shell = if let Some((_, p)) = opening {
+            let openings = open.iter().map(|&p| {
+                crate::finish::outer_face(&input, p.point, crate::finish::normal(p)?)
+            }).collect::<Result<Vec<_>, _>>()?;
+            let shell = if let [(_, p)] = openings.as_slice() {
                 crate::finish::open_shell(graph, source, *thickness, p.normal)?
             } else {
                 push(graph, csg::Op::Shell { source, thickness: *thickness, open: csg::Open::Closed, cell: None })?
             };
-            let pick = open.map(|p| (p.point.map(f64::to_bits), p.normal.map(f64::to_bits)));
-            picks.shells.extend(pick);
+            let pick: Vec<_> = open.iter().map(|p| (p.point.map(f64::to_bits), p.normal.map(f64::to_bits))).collect();
+            picks.shells.extend_from_slice(&pick);
             let key = (graph.node(shell).key, pick);
             let mesh = if let Some((mesh, last)) = engine.shells.get_mut(&key) {
                 *last = engine.batch;
                 mesh.clone()
             } else {
                 let exact = crate::shell::exact_shell(
-                    graph, &mut engine.evaluator, source, solid, &input, *thickness, opening, stop,
+                    graph, &mut engine.evaluator, source, solid, &input, *thickness, &openings, stop,
                 )?;
                 let mesh = if let Some(node) = exact {
                     engine.evaluator.mesh(graph, node, Some(stop)).map_err(|e| crate::shell::shell_error(e, *thickness))?
                 } else {
+                    if openings.len() > 1 { return Err(BuildError::new("This curved multi-opening shell needs the exact kernel.")); }
                     let raw = engine.evaluator.mesh(graph, shell, Some(stop)).map_err(|e| build_error(graph, e))?;
                     Arc::new(crate::topology::tag_shell(&input, (*raw).clone(), *thickness, stop)?)
                 };

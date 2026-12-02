@@ -426,7 +426,7 @@ fn a_tagged_plate_still_refuses_a_shell_beyond_the_cavity_limit() {
     let shell = Solid::Shell {
         solid: plate.into(),
         thickness: 8.1,
-        open: None,
+        open: vec![],
     };
     for mut engine in [MeshEngine::new(), MeshEngine::mesh_only()] {
         let refusal = engine.build(&shell).unwrap_err();
@@ -635,7 +635,7 @@ fn each_exact_generator_exposes_only_identifiable_faces_to_a_finishing_command()
             Solid::Shell {
                 solid: block().into(),
                 thickness: 1.,
-                open: None,
+                open: vec![],
             },
             (12, 24),
         ),
@@ -674,10 +674,10 @@ fn the_open_face_of_a_named_shell_turns_with_its_box() {
             }
             .into(),
             thickness: 1.,
-            open: Some(FacePick {
+            open: vec![FacePick {
                 point: [0., 6., 0.],
                 normal: [0., 1., 0.],
-            }),
+            }],
         }
         .tagged(tag)
     };
@@ -754,7 +754,7 @@ fn each_shell_opening_keeps_its_hit_inside_the_named_face_as_the_box_grows() {
                 let mut expected = pick.point;
                 expected[axis] = sign * size[axis]/2.;
                 assert!(hit.point.iter().zip(expected).all(|(a,b)|(a-b).abs()<1e-8), "{hit:?} should open at {expected:?}");
-                let shell = Solid::Shell { solid: block(size).into(), thickness: 1., open: Some(hit) };
+                let shell = Solid::Shell { solid: block(size).into(), thickness: 1., open: vec![hit] };
                 assert!(engine.build(&shell).unwrap().exact);
             }
         }

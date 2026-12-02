@@ -512,37 +512,38 @@ pub(super) fn lower(
             }
             Ok(blend)
         }
-        Solid::Shell {
-            ref solid,
-            thickness,
-            open,
-        } if valid(thickness) => {
-            crate::shell::check_cavity(solid, thickness, open)?;
-            if !matches!(unplaced(solid), Solid::Box { .. } | Solid::Cylinder { .. } | Solid::Imported(_)) {
-                return Err(explain("shelling a composite body uses triangles"));
+        Solid::Shell { ref solid, thickness, ref open } => {
+            if !valid(thickness) {
+                return Err(explain(format!(
+                    "the {thickness} mm shell wall is outside the verified range of {CHORD} to 100000 mm"
+                )));
             }
+            crate::shell::check_cavity(solid, thickness, open)?;
             let source = child(graph, solid)?;
-            let open = if let Some(p) = open {
-                let steps = g::eval::brep_steps(graph, source);
-                let n = crate::finish::normal(p)?;
-                let mesh = worker.mesh(steps.clone(), CHORD, Some(stop))?;
-                let (tri, _) = crate::finish::outer_face(&mesh, p.point, n)?;
-                check_cancelled(stop)?;
-                let (_, faces) = worker.entities_cancellable(steps, Some(stop))?;
-                let f = faces
-                    .iter()
-                    .find(|f| f.id == mesh.tag(tri))
-                    .ok_or_else(unsupported)?;
-                let name = f
-                    .names
-                    .iter()
-                    .find(|name| faces.iter().filter(|f| f.names.contains(name)).count() == 1)
-                    .ok_or_else(unsupported)?;
-                g::Open::Faces(vec![name.clone()])
-            } else {
+            let steps = g::eval::brep_steps(graph, source);
+            let mesh = worker.mesh(steps.clone(), CHORD, Some(stop))?;
+            let normals = open.iter().copied().map(crate::finish::normal).collect::<Result<Vec<_>, _>>()?;
+            crate::shell::check_spans(&mesh, thickness, normals.iter().copied())?;
+            let openings = if open.is_empty() {
                 g::Open::Closed
+            } else {
+                let (_, faces) = worker.entities_cancellable(steps, Some(stop))?;
+                let mut names = Vec::with_capacity(open.len());
+                for (pick, n) in open.iter().zip(normals) {
+                    check_cancelled(stop)?;
+                    let (tri, _) = crate::finish::outer_face(&mesh, pick.point, n)?;
+                    let face = faces.iter().find(|f| f.id == mesh.tag(tri)).ok_or_else(unsupported)?;
+                    let name = face.names.iter().find(|name| {
+                        faces.iter().filter(|f| f.names.contains(name)).count() == 1
+                    }).ok_or_else(|| explain("the shell opening has no unique face on its input"))?;
+                    if names.contains(name) {
+                        return Err(BuildError::new("The same shell opening was picked twice."));
+                    }
+                    names.push(name.clone());
+                }
+                g::Open::Faces(names)
             };
-            node(graph, Op::Shell { thickness, open }, &[source])
+            node(graph, Op::Shell { thickness, open: openings }, &[source])
         }
         Solid::Hole { solid: ref body, diameter, depth, .. }
         | Solid::Holes { solid: ref body, diameter, depth, .. } if valid(diameter) && diameter / 2. >= CHORD && depth.is_none_or(valid) => {
