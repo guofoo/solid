@@ -3,10 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.25 are done and tagged. In work, from the batch a by-hand
-survey ordered (decision N-055): v0.26, v0.27 and v0.28; v0.25.1, which makes a large sketch
-keep up; and repairs from the code audit. Two independent reviews and a by-hand session on
-the day's versions are running.**
+**Status (2026-12-02): v0.1 to v0.25 and v0.27 are done and tagged. In work: v0.26 and v0.28;
+v0.25.1, which makes a large sketch keep up; repairs from the code audit; and the fix round
+for two independent reviews of the day's versions, which confirmed 34 faults.**
 
 ## How this roadmap works
 
@@ -411,6 +410,22 @@ from one by a pattern; four bosses from one by two mirrors, and the first one mo
 groove from a circle by Offset, and the circle resized; a circle and a rectangle trimmed
 into a keyhole and extruded, the volume against its formula.
 
+### v0.27 "Exchange in": STEP import
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.27.sh` plays the demo below and checks it.
+Tested on our own exports and on hand-written files in the forms other systems use; no file
+from another CAD system has been read yet.
+
+- Import STEP from the window and the command line (`solid part.step`): each solid becomes an
+  exact part that can be measured, cut, drilled, rounded, patterned and exported again.
+- The part's geometry is kept inside the document as STEP text (decision N-064).
+- A solid that cannot be read exactly is left out and named with its reason.
+
+Demo script: the five exported files read back, each volume against its number; an imported
+bracket with a hole drilled and an edge rounded, cut by a section, saved, reopened without
+its STEP file and exported again; a file with one solid that cannot be read and one that can;
+a broken file refused with its line; a file in inches.
+
 ## Next
 
 ### In work: the batch ordered by a by-hand survey (decision N-055)
@@ -424,10 +439,6 @@ reached for and did not find, by what it cost them, is the order below. v0.20, v
 ### v0.26 "Holes and ribs"
 
 - Counterbored, countersunk and tapped holes by size. A Rib from one line.
-
-### v0.27 "Exchange in"
-
-- STEP import.
 
 ### v0.28 "The tree"
 
