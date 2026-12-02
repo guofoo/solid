@@ -282,7 +282,7 @@ impl App {
                 |_| "",
                 |cx, _, _| {
                     // Return the remote acknowledgement before ending the event loop.
-                    CRASH.with(|timer| timer.set(cx.start_timeout(0.05)));
+                    CRASH.with(|timer| timer.set(Some(cx.start_timeout(0.05))));
                     vec![r#"{"ending":true}"#.into()]
                 },
             );
@@ -301,7 +301,7 @@ impl App {
         if !matches!(event, Event::Timer(_)) {
             return;
         }
-        if CRASH.with(|t| t.get().is_event(event).is_some()) {
+        if CRASH.with(|t| t.get().is_some_and(|timer| timer.is_event(event).is_some())) {
             std::process::exit(0);
         }
         if self
@@ -691,4 +691,4 @@ impl App {
 #[cfg(test)]
 pub(super) mod tests;
 
-thread_local! { static CRASH: std::cell::Cell<Timer> = const { std::cell::Cell::new(Timer(0)) }; }
+thread_local! { static CRASH: std::cell::Cell<Option<Timer>> = const { std::cell::Cell::new(None) }; }

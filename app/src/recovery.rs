@@ -185,7 +185,7 @@ impl Record {
         let mut doc = Document::open(&self.dir.join(COPY))?;
         let (_, saved) = origin(&self.dir).map_err(|e| e.to_string())?;
         let version = if saved {
-            let file = fs::File::open(self.dir.join("baseline"))
+            let file = open_private(&self.dir.join("baseline"))
                 .map_err(|e| format!("Could not read the original Save baseline. {e}"))?;
             Some(FileVersion::read_baseline(file).map_err(|e| e.to_string())?)
         } else {
@@ -204,8 +204,16 @@ fn copy_time(dir: &Path) -> io::Result<SystemTime> {
     metadata.modified()
 }
 
+// Damaged metadata must fail promptly too (e.g. an entry that became a FIFO).
+fn open_private(path: &Path) -> io::Result<fs::File> {
+    if !fs::symlink_metadata(path)?.is_file() {
+        return Err(io::Error::other("invalid recovery metadata"));
+    }
+    fs::File::open(path)
+}
+
 fn origin(dir: &Path) -> io::Result<(Option<PathBuf>, bool)> {
-    let mut file = fs::File::open(dir.join("original"))?;
+    let mut file = open_private(&dir.join("original"))?;
     let mut kind = [0];
     file.read_exact(&mut kind)?;
     match kind[0] {
@@ -216,10 +224,11 @@ fn origin(dir: &Path) -> io::Result<(Option<PathBuf>, bool)> {
 }
 
 fn open_record(dir: &Path, adopt: bool) -> io::Result<Option<Record>> {
-    let file = fs::File::options()
-        .read(true)
-        .write(true)
-        .open(dir.join("owner"))?;
+    let path = dir.join("owner");
+    if !fs::symlink_metadata(&path)?.is_file() {
+        return Err(io::Error::other("invalid recovery owner file"));
+    }
+    let file = fs::File::options().read(true).write(true).open(path)?;
     let deadline = std::time::Instant::now() + std::time::Duration::from_millis(150);
     loop {
         let lock = if adopt {

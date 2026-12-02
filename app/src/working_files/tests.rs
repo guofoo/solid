@@ -305,3 +305,26 @@ fn a_recovered_planned_path_never_replaces_a_file_that_appeared_during_the_outag
     assert_eq!(fs::read(&path).unwrap(), b"another document");
     orphan(&mut app);
 }
+
+#[test]
+fn new_needs_confirmation_and_retires_only_its_own_copy() {
+    let root = Temp::new();
+    let (mut cx, mut first) = start(&root);
+    first.s.doc.add(ShapeKind::Sphere);
+    tick(&mut cx, &mut first);
+    let other = copies(&root).pop().unwrap();
+    orphan(&mut first);
+    let (mut cx, mut current) = start(&root);
+    current.s.doc.add(ShapeKind::Box);
+    tick(&mut cx, &mut current);
+    let new = Command::Discard(Discard::New);
+    assert!(!current.command(&mut cx, new));
+    current.command(&mut cx, Command::Fit);
+    assert!(!current.command(&mut cx, new));
+    assert_eq!(copies(&root).len(), 2);
+    assert!(current.command(&mut cx, new));
+    assert!(!current.s.is_modified());
+    until(&mut cx, &mut current, |_| copies(&root) == [other.clone()]);
+    orphan(&mut current);
+    assert_eq!(Document::open(&other).unwrap().items()[0].name, "Sphere 1");
+}
