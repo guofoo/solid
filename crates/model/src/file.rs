@@ -160,7 +160,9 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = HOLES_AND_RIBS_SINCE;
+pub(crate) const VERSION: u64 = PART_NAME_SINCE;
+const PART_NAME_SINCE: u64 = 27;
+const HABITS_SINCE: u64 = 26;
 const HOLES_AND_RIBS_SINCE: u64 = 25;
 const IMPORT_SINCE: u64 = 24;
 const EXTRUSION_END_SINCE: u64 = 22;
@@ -199,9 +201,18 @@ impl Document {
             Kind::Hole { .. } => item.pick_names.len() == 3,
             _ => false,
         });
+        let (part_names,part_numbers)=self.stored_headings();
         let special = self.items().iter().any(|i| matches!(i.kind, Kind::Rib { .. })
             || matches!(i.kind, Kind::Hole { spec, .. } if spec.kind() != crate::HoleKind::Simple));
-        let version = if special { HOLES_AND_RIBS_SINCE }
+        let repeats_rib = self.items().iter().any(|i| match i.kind {
+            Kind::Pattern { source, whole_body: false, .. } | Kind::Mirror { source, whole_body: false, .. } =>
+                self.item(source).is_some_and(|seed| matches!(seed.kind, Kind::Rib { .. })),
+            _ => false,
+        });
+        let datums = self.sketches().filter_map(Item::sketch).any(|s| s.datum_ids().iter().any(Option::is_some));
+        let version = if !part_names.is_empty() || !part_numbers.is_empty() { PART_NAME_SINCE }
+            else if datums || repeats_rib { HABITS_SINCE }
+            else if special { HOLES_AND_RIBS_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Imported(_))) { IMPORT_SINCE }
             else if part_references { sketch::PART_REFERENCES_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { end, .. } if end != ExtrusionEnd::Blind)) { EXTRUSION_END_SINCE }
@@ -228,6 +239,12 @@ impl Document {
             out.push_str(if i == 0 { "\n    {\n" } else { ",\n    {\n" });
             let _ = writeln!(out, "      \"id\": {},", item.id);
             let _ = writeln!(out, "      \"name\": {},", quoted(&item.name));
+            if let Some(number) = part_numbers.get(&item.id) {
+                let _ = writeln!(out, "      \"part_number\": {},", number);
+            }
+            if let Some(name) = part_names.get(&item.id) {
+                let _ = writeln!(out, "      \"part_name\": {},", quoted(name));
+            }
             if item.density != 1. {
                 let _ = writeln!(out, "      \"density\": {:?},", item.density);
             }
@@ -519,10 +536,17 @@ fn read_document(root: &Value) -> Result<Document, String> {
     let entries = root.get("items").and_then(Value::as_arr).ok_or_else(|| damaged("its list of items is missing"))?;
     let mut items = Vec::with_capacity(entries.len());
     let mut indices = HashMap::new();
+    let mut part_numbers = HashMap::new();
     let mut sketch_ids = HashMap::new();
     let mut open_notes = Vec::new();
     for (index, entry) in entries.iter().enumerate() {
         let item = read_item(entry, version, &mut open_notes).map_err(|problem| damaged(&format!("item {} {problem}", index + 1)))?;
+        if version>=PART_NAME_SINCE {
+            if let Some(v)=entry.get("part_number") {
+                let number=v.as_u64().filter(|n|*n>0 && *n <= i64::MAX as u64).ok_or_else(||damaged("invalid part number"))?;
+                part_numbers.insert(item.id,number);
+            }
+        }
         if indices.insert(item.id, index).is_some() {
             return Err(damaged(&format!("two items have the id {}", item.id)));
         }
@@ -565,6 +589,8 @@ fn read_document(root: &Value) -> Result<Document, String> {
     }
     names::restore_cap_outlines(&mut items, &indices, &mut open_notes);
     let mut doc = Document::with_items(items, next_id);
+    doc.part_numbers=part_numbers;
+    doc.remember_part_numbers();
     for item in doc.items() {
         if let Some(a)=doc.sketch_attachment(item.id) {
             doc.check_sketch_support(item.id,a.target).map_err(|why| damaged(&why))?;
@@ -847,7 +873,9 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
             return Err("has an invalid plane link".into());
         }
     }
-    Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), density, visible, suppressed, plane_link })
+    let part_name = (version >= PART_NAME_SINCE).then(|| entry.get("part_name")).flatten()
+        .map(|v| v.as_str().filter(|n| !n.trim().is_empty()).map(str::to_owned).ok_or("needs a nonempty part name")).transpose()?;
+    Ok(Item { id, name, part_name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), density, visible, suppressed, plane_link })
 }
 
 fn read_combine(entry: &Value, version: u64) -> Result<Kind, String> {
@@ -1045,6 +1073,20 @@ mod tests {
         assert!(Document::from_json(&too_deep.to_json()).err().unwrap().contains("2048 nested items"));
         too_deep.items.pop();
         assert!(Document::from_json(&too_deep.to_json()).is_ok());
+    }
+
+    #[test]
+    fn recovery_keeps_part_headings_after_a_part_is_removed() {
+        let mut doc = Document::new();
+        let first = doc.add(ShapeKind::Box);
+        let second = doc.add(ShapeKind::Cylinder);
+        let third = doc.add(ShapeKind::Cone);
+        assert!(doc.rename_part(third, "Housing"));
+        doc.remove(&[first]);
+        let recovered = Document::from_json(&doc.file_snapshot().into_document().to_json()).unwrap();
+        assert_eq!(recovered.part_name(second).as_deref(), Some("Part 2"));
+        assert_eq!(recovered.part_name(third).as_deref(), Some("Housing"));
+        assert_eq!(recovered.to_json(), doc.to_json());
     }
 
     #[test]

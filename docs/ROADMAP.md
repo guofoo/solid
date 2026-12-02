@@ -3,10 +3,11 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.25 and v0.27 are done and tagged (v0.27 at the gate). In
-work: v0.26, v0.28, v0.29 and v0.30; v0.25.1, which makes a large sketch keep up; and the fix
-round for two independent reviews of the day's versions, which confirmed 34 faults. The code
-audit's first and second repairs are in (v0.23.1).**
+**Status (2026-12-02): v0.1 to v0.28 and v0.30 are done, with the audit repairs v0.23.1 and
+the sketch speed release v0.25.1 (v0.26, v0.25.1, v0.30 and v0.28 at the gate). In work:
+v0.29, and the fix release for two independent reviews of the day's first eight versions,
+which confirmed 34 faults and is being integrated on one branch (decision N-069). Two more
+reviews, of the second eight, are running.**
 
 ## How this roadmap works
 
@@ -411,6 +412,31 @@ from one by a pattern; four bosses from one by two mirrors, and the first one mo
 groove from a circle by Offset, and the circle resized; a circle and a rectangle trimmed
 into a keyhole and extruded, the volume against its formula.
 
+### v0.25.1 "A sketch that keeps up"
+
+Done on 2026-12-02. From the code audit and the sketch engineer's own measurement: one edit
+of a length took 2.3 s on a sketch of 200 lines and 21 s when the lines were joined by
+coincidence relations. Now 6 and 9 ms; a sketch of 61 curves made with v0.25's tools edits
+in 24 ms and drags at about forty positions a second. Solved positions agree with the old
+path to 1e-9 mm on every sample and demo sketch. Solving still runs on the UI thread
+(N-025): a large sketch of coupled or redundant relations can still pause the editor.
+
+### v0.26 "Holes and ribs"
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.26.sh` plays the demo below and checks it.
+The table of screw sizes was written without access to the standards and must be checked
+against them before anyone machines from it.
+
+- A Hole is Simple, Counterbore, Countersink or Tapped, and takes a metric screw size (M2 to
+  M12) that fills its diameters; edited numbers read "custom" (decision N-070).
+- A Rib from one line: a wall of a typed thickness that fills from the line to the part.
+
+Demo script: a flange with six M8 counterbored holes on a bolt circle, each volume against
+its formula; a countersunk hole, and a chamfer that stays on a counterbore's rim from M8 to
+M10; M3 tapped holes in an enclosure's bosses; the surveyed bracket's gusset as one line and
+a thickness, adding exactly 2700 mm3, and still closed after the bracket is resized; a rib
+that cannot close, refused.
+
 ### v0.27 "Exchange in": STEP import
 
 Timebox: half a day. Done on 2026-12-02. `demos/v0.27.sh` plays the demo below and checks it.
@@ -427,6 +453,42 @@ bracket with a hole drilled and an edge rounded, cut by a section, saved, reopen
 its STEP file and exported again; a file with one solid that cannot be read and one that can;
 a broken file refused with its line; a file in inches.
 
+### v0.28 "The tree"
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.28.sh` plays the demo below and checks it.
+Every tester had remarked on a tree that read from the last feature inward and grew one
+indent per feature.
+
+- A part is a heading with its features under it in the order they were made; a sketch sits
+  under its feature and a cut's tool under the cut (decision N-072).
+- A part has a name of its own, which stays when features are added.
+- Clicking a face lights the row of the feature that made it. Double-click a feature to see
+  its dimensions over the part and change one.
+- The right mouse button opens a menu of what applies to what is under it; a drag still pans.
+- The place a part is rolled back to is drawn as a bar between two rows.
+
+Demo script: the README tour's part made step by step, the tree read after each step; the
+part renamed "Mount" and a feature added; a face clicked and its row lit; a double-click on
+the boss and its height changed from 10 to 12 on its label; a command run from the menu on
+a face, an edge, a row and empty space; a part of twelve features no deeper than two
+levels; rolled back, with the bar.
+
+### v0.30 "Habits"
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.30.sh` plays the demo below and checks it.
+From the second by-hand session, whose verdict was "not without a guide, though it is close":
+what was left were things a SolidWorks user's hands do without thinking.
+
+- Dimension is a tool: press it first, then click what is to be dimensioned.
+- The origin and the two axes are part of every sketch, for dimensions and relations.
+- A boss, a cut or a rib is mirrored and patterned as a feature (decision N-071).
+- A Reverse Direction switch on an extrusion.
+
+Demo script: a sketch dimensioned with the tool, each kind of pick once; an off-centre 100
+by 70 rectangle centred by 50 and 35 from the origin, fully constrained; the surveyed
+bracket's gusset mirrored as a feature, 60120 mm3 at 80 long and 87480 at 120; a row of five
+bosses from one; a boss flipped by the switch and back.
+
 ## Next
 
 ### In work: the batch ordered by a by-hand survey (decision N-055)
@@ -437,34 +499,12 @@ an enclosure. All three were finished, and every volume worked out by hand match
 decimals. Their first sentence: "nothing can be placed relative to the part". What they
 reached for and did not find, by what it cost them, is the order below. v0.20, v0.21 and v0.24 have landed and are under Done.
 
-### v0.26 "Holes and ribs"
-
-- Counterbored, countersunk and tapped holes by size. A Rib from one line.
-
-### v0.28 "The tree"
-
-Every tester has remarked on it and none was stopped by it.
-
-- The features of a part listed in the order they were made. Double-click one to see its
-  dimensions in the view. A menu on the right mouse button.
-
 ### v0.29 "Nothing lost"
 
 Nobody has lost work yet, and nobody has spent an afternoon in it yet.
 
 - A recovery copy of unsaved work, offered back in the window after an unclean end.
 - A list of recent files.
-
-### v0.30 "Habits"
-
-From the second by-hand session (the designer's second visit, on a build with eight of the
-day's versions): all three parts finished, every claim tried held, and the verdict still
-"not without a guide, though it is close". What was left were habits.
-
-- Dimension as a tool: press it first, then click what is to be dimensioned.
-- The origin and the two axes are part of every sketch.
-- A boss mirrored or patterned as a feature.
-- A Reverse Direction switch on an extrusion.
 
 ### The fix round for the reviews of 2026-12-02
 

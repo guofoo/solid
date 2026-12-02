@@ -345,7 +345,7 @@ for spot in "1 -12 -8" "2 12 -8" "3 -12 8" "4 12 8"; do
     expect_field 3 "position X" "$2"
     expect_field 5 "position Z" "$3"
 done
-expect "the object list" "Box 1, Cylinder 1, Cylinder 2, Cylinder 3, Cylinder 4" tree
+expect "the object list" "Part 1, >Box 1, Part 2, >Cylinder 1, Part 3, >Cylinder 2, Part 4, >Cylinder 3, Part 5, >Cylinder 4" tree
 frame placed
 step "2 four cylinders of radius 3 at X +-12, Z +-8, through the plate"
 
@@ -357,16 +357,16 @@ done
 expect "the selection" "5 objects selected" sh -c "\"$REMOTE\" $PID ui find q='role=static_text text~=selected' | sed -n 's/^#[0-9a-f]* static_text \"\\([^\"]*\\)\".*/\\1/p' | grep -v '^Selected' | head -n 1"
 press Cut
 expect_status "Cut 1: Box 1 minus 4 bodies"
-expect "the object list" "Cut 1, >Box 1, >Cylinder 1, >Cylinder 2, >Cylinder 3, >Cylinder 4" tree
+expect "the object list" "Part 1, >Box 1, >Cut 1, >>Cylinder 1, >>Cylinder 2, >>Cylinder 3, >>Cylinder 4" tree
 expect_field 0 name "Cut 1"
 expect_size "40 x 5 x 30 mm"
 expect_volume "$V_ALL3"
 frame cut
-step "3 plate first, then the cylinders, Cut: Cut 1 with its five inputs under it, about $(measured_volume) mm3 (exact $V_ALL3)"
+step "3 plate first, then the cylinders, Cut: Box 1 then Cut 1 with its four cylinders, about $(measured_volume) mm3 (exact $V_ALL3)"
 
 CHECK="4 change a hole's radius"
 press "Cylinder 2"
-expect "the position heading" "Cylinder 2 position in Cut 1 (mm)" heading
+expect "the position heading" "Cylinder 2 position in Part 1 (mm)" heading
 expect_field 1 radius 3
 enter_field 1 4
 expect_status "Radius 4 mm"
@@ -374,7 +374,7 @@ expect_field 1 radius 4
 press "Cut 1"
 expect_volume "$V_ONE4"
 frame radius
-step "4 Cylinder 2 (\"Cylinder 2 position in Cut 1\") to radius 4: Cut 1 now about $(measured_volume) mm3 (exact $V_ONE4)"
+step "4 Cylinder 2 (\"Cylinder 2 position in Part 1\") to radius 4: Cut 1 now about $(measured_volume) mm3 (exact $V_ONE4)"
 
 CHECK="5 undo and redo"
 press Undo
@@ -423,7 +423,7 @@ step "7 export: $2 triangles, $1 bytes, 40 x 5 x 30 mm, $6 mm3 enclosed"
 CHECK="8 reopen"
 start_app "$FILE"
 expect "the title" "plate.solid - Solid" title
-expect "the object list" "Cut 1, >Box 1, >Cylinder 1, >Cylinder 2, >Cylinder 3, >Cylinder 4" tree
+expect "the object list" "Part 1, >Box 1, >Cut 1, >>Cylinder 1, >>Cylinder 2, >>Cylinder 3, >>Cylinder 4" tree
 press "Cut 1"
 expect_size "40 x 5 x 30 mm"
 expect_volume "$V_ONE4"

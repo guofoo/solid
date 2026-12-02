@@ -42,6 +42,7 @@ pub use part_reference::{ProjectedCurve, ProjectedEdge, ProjectedFaceTriangle, R
 pub use face_plane::{FaceGrid, OnFace, SketchPlaneUse, SketchSource};
 mod shell;
 mod sketch;
+pub mod sketch_trace;
 mod stl;
 mod topology;
 mod worker;
@@ -152,7 +153,8 @@ pub enum Solid {
     Extrude { profile: Profile, plane: Plane, height: f64, both: bool },
     /// A signed extrusion whose far end is inset by abs(height) * tan(draft).
     DraftedExtrude { profile: Profile, plane: Plane, height: f64, both: bool, draft: f64 },
-    Rib { solid: Box<Solid>, path: Box<SweepPath>, thickness: f64, flipped: bool },
+    /// Derive a prism from the stock section. Feature repeats copy only the prism.
+    Rib { solid: Box<Solid>, path: Box<SweepPath>, thickness: f64, flipped: bool, include_stock: bool },
     Sweep { profile: Box<ProfileSection>, path: Box<SweepPath> },
     Loft { sections: Vec<ProfileSection> },
     /// Revolves about the plane's v axis by an angle in (0, 360] degrees.

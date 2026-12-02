@@ -118,7 +118,7 @@ impl Document {
             visible: true,
             suppressed: false,
             pick_names: names.into_iter().map(Some).collect(),
-            plane_link: None,
+            part_name: None, plane_link: None,
         }))
     }
 
@@ -302,7 +302,7 @@ impl Document {
         let mut input = self.item(body)?.clone();
         (input.position, input.rotation) = self.world_pose(body);
         let solid = self.recipe_using(body, true, &mut sources)?;
-        let usage = Self::mirror_plane_use(&input, input.kind.default_whole_pattern(), solid, 0., true);
+        let usage = Self::mirror_plane_use(&input, self.default_whole_repeat(body), solid, 0., true);
         self.on_reference_plane(plane, IDENTITY, usage, &mut sources)
     }
 
@@ -314,7 +314,7 @@ impl Document {
     pub fn mirror_on_plane(&mut self, body: ItemId, plane: ItemId) -> Option<ItemId> {
         self.item(plane)?.reference_plane()?;
         self.check_mirror_plane(body, plane).ok()?;
-        let whole = self.item(body)?.kind.default_whole_pattern();
+        let whole = self.default_whole_repeat(body);
         self.begin_group();
         let id = self.mirror_with_mode(body, Plane3::Yz, 0., true, whole);
         if let Some(id) = id {

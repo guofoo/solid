@@ -12,10 +12,11 @@ script_mod! {
 
     let RowBase = SolidView{
         width: Fill height: 30
-        flow: Right spacing: 4
+        flow: Down
+        rollback_bar := SolidView{width: Fill height: 3 draw_bg.color: #x296393 visible: false}
+        content := View{width: Fill height: Fill flow: Right spacing: 4
         align: Align{y: 0.5}
         padding: Inset{left: 6 right: 6 top: 0 bottom: 0}
-        draw_bg.color: #xf8f9fb
         View{
             width: 28 height: Fill align: Align{y: 0.5}
             shown := CheckBox{text: ""}
@@ -34,6 +35,8 @@ script_mod! {
                 draw_text +: {color: #x1f2937 color_hover: #x111827 color_down: #x111827}
             }
         }
+        }
+        draw_bg.color: #xf8f9fb
     }
 
     mod.widgets.ObjectListBase = #(ObjectList::register_widget(vm))
@@ -57,6 +60,8 @@ pub struct ObjectRow {
     pub id: u64,
     pub name: String,
     pub depth: usize,
+    pub heading: bool,
+    pub bar: bool,
     pub rolled_back: bool,
     pub color: [u8; 3],
     pub visible: bool,
@@ -71,9 +76,9 @@ pub struct ObjectList {
     #[rust]
     rows: Vec<ObjectRow>,
     #[rust]
-    row_indices: HashMap<u64, usize>,
+    row_indices: HashMap<(u64, bool), usize>,
     #[rust]
-    selected: Vec<u64>,
+    selected: Vec<(u64, bool)>,
     #[rust]
     deepest: usize,
     #[rust]
@@ -92,8 +97,9 @@ impl Widget for ObjectList {
                     let template = if row.selected { id!(ItemSelected) } else { id!(Item) };
                     let item = list.item(cx, item_id, template);
                     if let Some(mut row_view) = item.borrow_mut::<View>() {
-                        row_view.layout.padding.left = 6.0 + row_indent(row.depth, self.deepest);
+                        row_view.layout.padding.left = row_indent(row.depth, self.deepest);
                     }
+                    item.widget(cx, ids!(rollback_bar)).set_visible(cx, row.bar);
                     item.widget(cx, ids!(shown)).set_visible(cx, row.visibility_box);
                     item.check_box(cx, ids!(shown)).set_active(cx, row.visible, Animate::No);
                     let mut name = item.button(cx, ids!(name));
@@ -140,15 +146,15 @@ impl ObjectListRef {
         if let Some(mut inner) = self.borrow_mut() {
             if inner.rows != rows {
                 inner.deepest = rows.iter().map(|r| r.depth).max().unwrap_or(0);
-                inner.row_indices = rows.iter().enumerate().map(|(i, row)| (row.id, i)).collect();
-                inner.selected = rows.iter().filter(|row| row.selected).map(|row| row.id).collect();
+                inner.row_indices = rows.iter().enumerate().map(|(i, row)| ((row.id, row.heading), i)).collect();
+                inner.selected = rows.iter().filter(|row| row.selected).map(|row| (row.id, row.heading)).collect();
                 inner.rows = rows;
                 inner.view.redraw(cx);
             }
         }
     }
 
-    pub fn set_selection(&self, cx: &mut Cx, ids: &[u64]) {
+    pub fn set_selection(&self, cx: &mut Cx, ids: &[(u64, bool)]) {
         let Some(mut inner) = self.borrow_mut() else { return };
         if inner.selected == ids { return; }
         for id in std::mem::take(&mut inner.selected) {
@@ -166,8 +172,8 @@ impl ObjectListRef {
     }
 
     /// The item shown in row `index`.
-    pub fn row_id(&self, index: usize) -> Option<u64> {
-        self.borrow().and_then(|inner| inner.rows.get(index).map(|row| row.id))
+    pub fn target(&self, index: usize) -> Option<(u64, bool)> {
+        self.borrow().and_then(|inner| inner.rows.get(index).map(|row| (row.id, row.heading)))
     }
 }
 

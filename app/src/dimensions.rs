@@ -1,8 +1,11 @@
 //! Picking and editing the active sketch, in plane-local millimetres.
 use super::*;
 use solid_engine::{Constraint, Curve, SketchGeometry, P2};
+use solid_model::SketchDatum;
 
 pub mod display;
+mod tool;
+pub(super) use tool::TOOL_HINT;
 #[cfg(test)]
 mod tests;
 
@@ -11,6 +14,7 @@ pub enum Pick {
     Point(u32),
     Curve(u32),
     Label(u32),
+    Datum(SketchDatum),
 }
 
 pub fn lookup<T: Copy>(entries: &[(u32, T)], id: u32) -> Option<T> {
@@ -83,6 +87,17 @@ pub fn hit_projected(g: &SketchGeometry, at: P2, project: impl Fn(P2) -> Option<
     })
 }
 
+pub(super) fn hit_datum(at: P2, reach: f64, project: impl Fn(P2) -> Option<P2>) -> Option<Pick> {
+    if project([0.; 2]).is_some_and(|p| length(sub(at, p)) <= reach) {
+        return Some(Pick::Datum(SketchDatum::Origin));
+    }
+    nearest(SketchDatum::ALL.into_iter().filter_map(|datum| {
+        let [a, b] = datum.line()?;
+        let line = [project(a)?, project(b)?];
+        (length(sub(line[1], line[0])) > 1e-8).then(|| (Pick::Datum(datum), length(sub(at, foot(at, line)))))
+    }), reach)
+}
+
 pub fn select(picked: &mut Vec<Pick>, hit: Option<Pick>, additive: bool) {
     if !additive || hit.is_none() {
         picked.clear();
@@ -97,11 +112,18 @@ pub fn select(picked: &mut Vec<Pick>, hit: Option<Pick>, additive: bool) {
 }
 
 impl Pick {
+    pub(super) fn materialize(self, doc: &mut Document, sketch: ItemId) -> Result<Self, String> {
+        let Self::Datum(datum) = self else { return Ok(self) };
+        let key = doc.sketch_datum(sketch, datum)?;
+        Ok(if datum == SketchDatum::Origin { Self::Point(key) } else { Self::Curve(key) })
+    }
+
     pub fn exists(self, s: &solid_model::Sketch) -> bool {
         match self {
             Self::Point(id) => lookup(&s.points, id).is_some(),
             Self::Curve(id) => lookup(&s.curves, id).is_some(),
             Self::Label(id) => lookup(&s.constraints, id).is_some(),
+            Self::Datum(_) => true,
         }
     }
     pub fn outline(self, s: &solid_model::Sketch) -> Option<solid_model::OutlineId> {
@@ -136,6 +158,7 @@ impl State {
             },
             [Pick::Curve(c)] => format!("Selected {}. Press Delete to remove it", self.doc.sketch_curve_name(e.id, *c).unwrap()),
             [Pick::Point(p)] => format!("Selected Point {p}"),
+            [Pick::Datum(datum)] => format!("Selected {}", datum.name()),
             [Pick::Label(k)] => self.doc.sketch_constraint_name(e.id, *k).unwrap(),
             picks => format!("{} sketch items selected", picks.len()),
         }
@@ -158,8 +181,9 @@ impl State {
             .as_ref()
             .and_then(|e| self.pick_geometry(e.id))
             .and_then(|g| hit(&g, p, reach));
-        if pick.is_none() { if let Some(msg)=self.pick_source_at(p,reach,shift) { return msg } }
-        self.select_sketch(pick, shift)
+        let datum = hit_datum(p, reach, Some);
+        if pick.is_none() { if let Some(msg)=self.pick_source_at(p,reach,shift,datum.is_none()) { return msg } }
+        self.select_sketch(pick.or(datum), shift)
     }
 }
 
@@ -322,14 +346,31 @@ impl State {
         };
         let id = e.id;
         let pose = self.display_pose(id);
-        let g = self.display_geometry(id).unwrap();
-        let result = cmd.constraints(&g, &e.picked).and_then(|cs| {
-            if let Some(pose) = pose {
-                self.doc.edit_on_part(id, Some(&pose), |d| d.sketch_constrain_many(id, &cs))
-            } else {
-                self.doc.sketch_constrain_many(id, &cs)
-            }
-        });
+        let pairs = cmd == Command::Dimension && e.drawing.tool == SketchTool::Dimension;
+        let axis = e.picked.iter().position(|pick| matches!((cmd, pick),
+            (Command::Horizontal, Pick::Datum(SketchDatum::HorizontalAxis))
+            | (Command::Vertical, Pick::Datum(SketchDatum::VerticalAxis))));
+        let constraints = |g: &SketchGeometry, picks: &[Pick]| {
+            if let Some(axis) = axis { return tool::axis_relation(cmd, g, picks, axis); }
+            let between = pairs.then(|| tool::parallel_distance(g, picks)).flatten();
+            between.map_or_else(|| cmd.constraints(g, picks), Ok)
+        };
+        let result = if e.picked.iter().any(|p| matches!(p, Pick::Datum(_))) {
+            self.doc.edit_on_part(id, pose.as_deref(), |doc| {
+                let picks = e.picked.iter().map(|&pick| pick.materialize(doc, id)).collect::<Result<Vec<_>, _>>()?;
+                let cs = constraints(&doc.sketch_geometry(id).unwrap(), &picks)?;
+                doc.sketch_constrain_many(id, &cs)
+            })
+        } else {
+            let g = self.display_geometry(id).unwrap();
+            constraints(&g, &e.picked).and_then(|cs| {
+                if let Some(pose) = pose {
+                    self.doc.edit_on_part(id, Some(&pose), |d| d.sketch_constrain_many(id, &cs))
+                } else {
+                    self.doc.sketch_constrain_many(id, &cs)
+                }
+            })
+        };
         let message = match result {
             Ok(ids) => {
                 if cmd == Command::Dimension {
@@ -446,6 +487,7 @@ impl State {
                     Some(format!("{}, {measure}", self.doc.sketch_curve_name(id, k)?))
                 }
                 Pick::Label(k) => self.doc.sketch_constraint_name(id, k),
+                Pick::Datum(datum) => Some(datum.name().into()),
             })
             .collect::<Vec<_>>()
             .join("\n");
@@ -520,9 +562,11 @@ impl State {
             return;
         };
         let g = self.display_geometry(e.id).unwrap();
+        let sk = features::sketch(&self.doc, e.id).unwrap();
+        let grabbed = g.points.iter().filter(|(id, _)| !sk.is_datum_point(*id)).nth(index).copied();
         let e = self.editor.as_mut().unwrap();
         // Real sketch points always form the prefix. Construction and face snaps follow.
-        e.drag = Some(match g.points.get(index).copied() {
+        e.drag = Some(match grabbed {
             Some((point, target)) => Drag::Point(PointDrag {
                 point,
                 target,
@@ -540,6 +584,7 @@ impl State {
         solid_engine::hold_external(&mut geometry, &sk.part_curves.iter().map(|r| r.0).collect::<Vec<_>>());
         let e = self.editor.as_mut()?;
         let Some(Drag::Point(d)) = &mut e.drag else { return None };
+        solid_engine::sketch_trace::mark("drag-move");
         d.target = target;
         let message = match geometry.inspect(Some((d.point, target))) {
             Ok(solved) => {

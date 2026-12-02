@@ -25,7 +25,7 @@ impl Repeat {
         let mut seed = &source;
         while let Solid::Tagged { solid, .. } = seed { seed = solid; }
         if matches!(self.operation, RepeatOperation::AlongEdge { .. } | RepeatOperation::OnFace { .. } | RepeatOperation::AboutPick { .. })
-            || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. }))
+            || (!self.whole_body && matches!(seed, Solid::DeferredRepeat { .. } | Solid::ExtrudeUntil { .. } | Solid::OnFace(_)))
         {
             return Some(Solid::DeferredRepeat { solid: Box::new(source), repeat: Box::new(self) });
         }
@@ -80,6 +80,14 @@ impl Repeat {
                 a: Box::new(self.place(*a)),
                 tools: tools.into_iter().map(|tool| self.copy(self.place(tool))).collect::<Option<_>>()?,
             }),
+            Solid::Rib { solid, path, thickness, flipped, include_stock: true } => {
+                let prism = Solid::Rib { solid: solid.clone(), path, thickness, flipped, include_stock: false };
+                Some(Solid::Boolean {
+                    mode: crate::BoolMode::Union,
+                    a: Box::new(self.place(*solid)),
+                    tools: vec![self.copy(self.place(prism))?],
+                })
+            }
             Solid::Hole { solid, shape, diameter, depth, at } => self.holes(*solid, shape, diameter, depth, at, &[at]),
             Solid::Holes { solid, shape, diameter, depth, seed, picks } => self.holes(*solid, shape, diameter, depth, seed, &picks),
             passthrough @ Solid::Placed { .. } => Some(self.place(passthrough)),

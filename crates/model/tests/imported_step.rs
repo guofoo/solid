@@ -113,6 +113,22 @@ fn identically_named_coincident_solids_keep_distinct_face_owners_after_reopen() 
     assert_eq!(tops, named_tops(&reopened));
 }
 
+#[test]
+fn a_step_product_name_is_the_default_heading_and_a_native_rename_survives_a_new_feature() {
+    let (mut doc, _) = Document::from_step(&stock()).unwrap();
+    let stock = doc.roots()[0].id;
+    assert_eq!(doc.part_name(stock).as_deref(), Some("Stock"));
+    assert!(!doc.to_json().contains("part_name"));
+    doc.rename_part(stock, "Fixture");
+    let round = doc.fillet(stock, 1., vec![]).unwrap();
+    let file = doc.to_json();
+    let opened = Document::from_json(&file).unwrap();
+    assert!(opened.unknown_fields().is_none());
+    assert_eq!(opened.part_name(round).as_deref(), Some("Fixture"));
+    assert!(doc.rename_part(round, "Stock"));
+    assert!(!doc.to_json().contains("part_name"));
+}
+
 fn imported_plate_with_hole(kind: HoleKind, size: &str, depth: Option<f64>) -> (Document, ItemId) {
     let (mut doc, omissions) = Document::from_step(&stock()).unwrap();
     assert!(omissions.is_empty());
@@ -213,11 +229,11 @@ fn imported_stock_and_m3_tapped_hole_round_trip_together_at_version_25() {
         opened.unknown_fields(),
         Some("1 unrecognised field (thread_note). Save will not keep it")
     );
-    let newer = bytes.replace("\"version\": 25,", "\"version\": 26,");
+    let newer = bytes.replace("\"version\": 25,", "\"version\": 28,");
     let refusal = Document::from_json(&newer)
         .err()
-        .expect("version 26 must be refused");
-    assert!(refusal.contains("file version 26") && refusal.contains("reads up to version 25"));
+        .expect("version 28 must be refused");
+    assert!(refusal.contains("file version 28") && refusal.contains("reads up to version 27"));
     let Kind::Hole { spec, diameter, .. } = reopened.item(hole).unwrap().kind else {
         panic!("missing hole")
     };
@@ -281,4 +297,17 @@ fn one_line_rib_closes_against_imported_bracket_faces_and_rebuilds_after_reopen(
         );
         assert!(mesh.face_at([15., 15., 3.], [0., 0., 1.]).is_some());
     }
+}
+
+#[test]
+fn a_named_part_with_a_tapped_hole_keeps_the_seat_and_heading_at_version_27() {
+    let (mut doc, hole) = imported_plate_with_hole(HoleKind::Tapped, "M3", Some(8.));
+    assert!(doc.rename_part(hole, "Mount"));
+    let bytes = doc.to_json();
+    assert!(bytes.contains("\"version\": 27,"));
+    let opened = Document::from_json(&bytes).unwrap();
+    assert_eq!(opened.part_name(hole).as_deref(), Some("Mount"));
+    assert_eq!(opened.item(hole), doc.item(hole));
+    assert_eq!(opened.unknown_fields(), None);
+    assert_eq!(opened.to_json(), bytes);
 }

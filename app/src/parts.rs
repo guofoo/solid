@@ -73,6 +73,8 @@ impl State {
     pub(super) fn pick_part(&mut self, hit: Option<PickedPart>, additive: bool) -> String {
         self.hole_draft = None;
         self.pick_intent += 1;
+        self.lit_feature = None;
+        if !additive { self.headings.clear(); } else if let Some(p)=hit { self.headings.remove(&p.body); }
         let Some(hit) = hit else {
             self.picks.clear();
             if !additive {
@@ -108,20 +110,20 @@ impl State {
 
     // Pick names give the document item that made each incident surface. A
     // Boolean tool contributes its surfaces through the Cut or Union row.
-    fn delete_surface_row(&self, body: ItemId, item: ItemId) -> Option<ItemId> {
-        let kind = &self.doc.item(item)?.kind;
-        let is_stock = !kind.is_modifier() && !matches!(kind, Kind::Combine { .. });
-        let mut row = item;
-        let mut child = item;
-        while child != body {
-            let parent = self.doc.item(self.doc.parent_of(child)?)?;
-            if is_stock && row == item && matches!(&parent.kind,
-                Kind::Combine {mode: CombineMode::Cut | CombineMode::Union, inputs, ..} if inputs[1..].contains(&child)) {
-                row = parent.id;
+    fn surface_rows(&self, body: ItemId) -> HashMap<ItemId,ItemId> {
+        let mut owners = HashMap::new();
+        let Some(root) = self.doc.item(body) else { return owners };
+        let mut pending = vec![(root,None)];
+        while let Some((item, tool_owner)) = pending.pop() {
+            let operation = item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. });
+            owners.insert(item.id,if operation {item.id} else {tool_owner.unwrap_or(item.id)});
+            let boolean = matches!(item.kind, Kind::Combine { mode: CombineMode::Cut | CombineMode::Union, .. });
+            for (index,child) in self.doc.inputs_of(item.id).into_iter().enumerate() {
+                let owner = if boolean && index>0 { Some(item.id) } else { tool_owner };
+                pending.push((child,owner));
             }
-            child = parent.id;
         }
-        Some(row)
+        owners
     }
 
     fn plain_delete_body(&self, id: ItemId) -> bool {
@@ -129,7 +131,7 @@ impl State {
             && !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }))
     }
 
-    fn picked_delete_row(&self, hit: &PickedPart) -> Option<ItemId> {
+    pub(super) fn picked_delete_row(&self, hit: &PickedPart) -> Option<ItemId> {
         if self.plain_delete_body(hit.body) { return Some(hit.body); }
         let built = self.bodies.get(&hit.body)?;
         if !built.current || !built.mesh.exact { return None; }
@@ -138,7 +140,8 @@ impl State {
             Part::Face(i) => built.mesh.face_name(i as usize)?,
             Part::Edge(i) => { edge = built.mesh.edge_name(i as usize)?; &edge }
         };
-        let mut owners = name.faces.iter().map(|face| self.delete_surface_row(hit.body, face.item));
+        let rows = self.surface_rows(hit.body);
+        let mut owners = name.faces.iter().map(|face| rows.get(&face.item).copied());
         let first = owners.next()??;
         let Some(second) = owners.next() else { return Some(first) };
         let second = second?;
@@ -631,6 +634,26 @@ mod delete_picks {
     }
 
     #[test]
+    fn stock_and_added_faces_light_their_rows_in_both_directions_without_becoming_command_picks() {
+        let (mut s,plate,tool,union)=boss();
+        let stock=face(&s,union,plate);
+        let added=face(&s,union,tool);
+        s.pick_part(Some(added),false);
+        s.pick_part(Some(stock),true);
+        let lit: Vec<_>=s.tree_rows().into_iter().filter(|r|r.selected).map(|r|r.id).collect();
+        assert_eq!(lit,[plate,union]);
+        s.picks.clear();
+        for (row,expected,excluded) in [(plate,stock,added),(tool,added,stock),(union,added,stock)] {
+            s.selection=vec![row];
+            s.lit_feature=Some(row);
+            let highlight=s.highlighted_parts();
+            assert!(highlight.contains(&(union,expected.part)));
+            assert!(!highlight.contains(&(union,excluded.part)));
+            assert!(s.picks.is_empty());
+        }
+    }
+
+    #[test]
     fn deleting_a_picked_plate_face_keeps_the_boss_and_deleting_the_boss_face_removes_the_union() {
         let (mut s, plate, tool, union) = boss();
         s.pick_part(Some(face(&s, union, plate)), false);
@@ -693,9 +716,9 @@ mod delete_picks {
         let hole = s.doc.hole(boss, 2., Some(2.), solid_engine::FacePick {
             point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
         let union = s.doc.combine(CombineMode::Union, &[plate,hole]).unwrap();
-        assert_eq!(s.delete_surface_row(union,hole), Some(hole));
-        assert_eq!(s.delete_surface_row(union,boss), Some(union));
-        assert_eq!(s.delete_surface_row(union,plate), Some(plate));
+        assert_eq!(s.surface_rows(union).get(&hole).copied(), Some(hole));
+        assert_eq!(s.surface_rows(union).get(&boss).copied(), Some(union));
+        assert_eq!(s.surface_rows(union).get(&plate).copied(), Some(plate));
     }
 
     #[test]
@@ -712,4 +735,24 @@ mod delete_picks {
         assert_eq!(s.doc.inputs_of(hole)[0].id, stock);
     }
 
+}
+
+impl State {
+    /// Tree highlighting is visual only. It must never supply edges to Fillet or faces to Hole.
+    pub(super) fn highlighted_parts(&self) -> Vec<(ItemId, Part)> {
+        let mut parts: Vec<_> = self.picks.iter().map(|p|(p.body,p.part)).collect();
+        let Some(row) = self.lit_feature.filter(|r|self.selection==[*r]) else { return parts };
+        let Some(root) = combine::root_of(&self.doc,row) else { return parts };
+        let body = self.rollback_body().filter(|&id| combine::root_of(&self.doc,id).is_some_and(|r|r.id==root.id)).unwrap_or(root.id);
+        if let Some(built) = self.bodies.get(&body).filter(|b| b.current && b.mesh.exact) {
+            let owners = self.surface_rows(body);
+            for (i,name) in built.mesh.face_names.iter().enumerate() {
+                if name.as_ref().is_some_and(|n|n.faces.iter().any(|f|f.item==row ||
+                    owners.get(&f.item)==Some(&row))) {
+                    parts.push((body,Part::Face(i as u32)));
+                }
+            }
+        }
+        parts
+    }
 }

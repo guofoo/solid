@@ -394,7 +394,7 @@ step "1 Sketch Top, six Line clicks and a click on the first corner: an L of 160
 CHECK="2 extrude"
 press Extrude
 expect_status "Created Extrude 1"
-expect "the object list" "Extrude 1, >Sketch 1" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1" tree
 expect_field 1 height 10
 expect "the measure line" "60 x 10 x 40 mm, volume 16000 mm3" measure
 frame extruded
@@ -402,7 +402,7 @@ step "2 Extrude: Extrude 1, 10 mm high, 60 x 10 x 40 mm, volume 16000 mm3"
 
 CHECK="3 sketch a circle"
 press "Sketch Top"
-expect "the object list" "Extrude 1, >Sketch 1, Sketch 2" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, Sketch 2" tree
 press Circle
 expect_status "Circle: click the centre"
 view_click -236.4 117.5
@@ -426,7 +426,7 @@ press "Extrude 1"
 shift_click_row "Sketch 2"
 press "Extrude Cut"
 expect_status "Cut 1 is Blind at 10 mm. Change End or Depth on the right"
-expect "the object list" "Cut 1, >Extrude 1, >>Sketch 1, >Extrude 2, >>Sketch 2" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Cut 1, >>Extrude 2, >>>Sketch 2" tree
 expect_size "60 x 10 x 40 mm"
 expect_volume "$V_CUT60"
 CUT60=$(measured_volume)
@@ -499,7 +499,7 @@ step "8 export: $2 triangles, $1 bytes, 80 x 10 x 40 mm, $6 mm3 enclosed"
 CHECK="9 reopen"
 start_app "$FILE"
 expect "the title" "bracket.solid - Solid" title
-expect "the object list" "Cut 1, >Extrude 1, >>Sketch 1, >Extrude 2, >>Sketch 2" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Cut 1, >>Extrude 2, >>>Sketch 2" tree
 press "Cut 1"
 expect_size "80 x 10 x 40 mm"
 expect_volume "$V_CUT80"

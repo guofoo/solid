@@ -45,7 +45,7 @@ fn rolling_back_or_forward_changes_only_the_view_and_keeps_other_parts_visible()
         state
             .tree_rows()
             .iter()
-            .find(|r| r.id == top)
+            .find(|r| !r.heading && r.id == top)
             .unwrap()
             .rolled_back
     );
@@ -614,6 +614,21 @@ fn refreshing_support_frames_keeps_the_lost_sketch_failed_and_its_extrusion_wait
 }
 
 #[test]
+fn the_part_heading_precedes_its_flat_history_and_the_bar_precedes_the_anchor() {
+    let mut s = State::default();
+    let base = s.doc.add(ShapeKind::Box);
+    let tool = s.doc.add(ShapeKind::Cylinder);
+    let cut = s.doc.combine(CombineMode::Cut, &[base, tool]).unwrap();
+    let bore = hole(&mut s, cut);
+    s.selection = vec![bore];
+    s.roll_back();
+    let rows=s.tree_rows();
+    assert_eq!(rows.iter().filter(|r| r.bar).map(|r| r.id).collect::<Vec<_>>(), [bore]);
+    assert_eq!(rows.iter().map(|r|(r.name.as_str(),r.depth)).collect::<Vec<_>>(),
+        [("Part 1",0),("Box 1",1),("Cut 1",1),("Cylinder 1",2),("Hole 1 (rolled back)",1)]);
+}
+
+#[test]
 fn extrude_cut_wraps_the_moved_stock_that_is_shown_while_rolled_back() {
     let mut s = State::default();
     let stock = s.doc.add(ShapeKind::Box);
@@ -649,4 +664,39 @@ fn extrude_cut_wraps_the_moved_stock_that_is_shown_while_rolled_back() {
     assert_eq!(s.doc.items(), before);
     assert!(s.doc.redo());
     assert_eq!(s.doc.parent_of(cut), Some(later));
+}
+
+#[test]
+fn selecting_a_part_heading_and_another_parts_feature_deletes_each_at_its_own_scope() {
+    let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
+    let plate=app.s.doc.add(ShapeKind::Box);
+    let blend=app.s.doc.fillet(plate,1.,vec![]).unwrap();
+    let pin=app.s.doc.add(ShapeKind::Cylinder);
+    let round=app.s.doc.chamfer(pin,1.,vec![]).unwrap();
+    let before=app.s.doc.items().to_vec();
+    app.pick_tree_row(&mut cx,blend,true,false,false);
+    app.pick_tree_row(&mut cx,round,false,true,false);
+    let rows=app.s.tree_rows();
+    assert!(rows.iter().any(|r|r.id==blend && r.selected && r.heading));
+    assert!(rows.iter().any(|r|r.id==round && r.selected && !r.heading));
+    app.s.delete_selection();
+    assert_eq!(app.s.doc.items().iter().map(|i|i.id).collect::<Vec<_>>(),[pin]);
+    assert!(app.s.doc.undo());
+    assert_eq!(app.s.doc.items(),before);
+}
+
+#[test]
+fn imported_stock_is_a_heading_without_a_feature_and_a_later_fillet_is_its_first_row() {
+    let step = include_str!("../../../crates/engine/tests/step_fixtures/inch-tetrahedron.stp");
+    let (doc, _) = solid_model::Document::from_step(step).unwrap();
+    let stock = doc.roots()[0].id;
+    let mut s = State { doc, ..Default::default() };
+    let rows = s.tree_rows();
+    assert_eq!(rows.len(), 1);
+    assert!(rows[0].heading);
+    assert_eq!(rows[0].name, s.doc.item(stock).unwrap().name);
+    let round = s.doc.fillet(stock, 1., vec![]).unwrap();
+    let rows = s.tree_rows();
+    assert_eq!(rows.iter().map(|r| (r.id, r.depth)).collect::<Vec<_>>(), [(round, 0), (round, 1)]);
+    assert_eq!(rows[0].name, s.doc.item(stock).unwrap().name);
 }

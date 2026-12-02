@@ -179,11 +179,11 @@ for axis, opposites in enumerate((('Right', 'Left'), ('Top', 'Bottom'), ('Front'
             view_box = w.canvas()
             def compare(mode):
                 w.toggle_visibility(0)
-                w.expect('"Hidden Block 1"')
+                w.expect('"Hidden Part 1"')
                 back = coloured_pixels(w.frame(f'{view}-{mode}-second'), view_box)
                 w.toggle_visibility(0)
                 w.toggle_visibility(1)
-                w.expect('"Hidden Block 2"')
+                w.expect('"Hidden Part 2"')
                 front = coloured_pixels(w.frame(f'{view}-{mode}-first'), view_box)
                 w.toggle_visibility(1)
                 assert min(len(front), len(back)) > 3000, (view, mode, len(front), len(back))

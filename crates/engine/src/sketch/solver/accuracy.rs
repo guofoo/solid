@@ -16,7 +16,7 @@ fn distance(a: P2, b: P2) -> f64 {
 
 // Makepad multiplies its stopping tolerance by the largest point span or circle diameter.
 // Cap the resulting length tolerance before solving; verify the final stored pose separately.
-pub(super) fn options(system: &cad::System) -> cad::Options {
+pub(super) fn scale(system: &cad::System) -> f64 {
     let mut low = [f64::INFINITY; 2];
     let mut high = [f64::NEG_INFINITY; 2];
     for &i in &system.points {
@@ -29,6 +29,11 @@ pub(super) fn options(system: &cad::System) -> cad::Options {
     for c in &system.circles {
         scale = scale.max(2. * system.x[c.r]);
     }
+    scale
+}
+
+pub(super) fn options(system: &cad::System) -> cad::Options {
+    let scale = scale(system);
     let mut options = cad::Options::default();
     options.tolerance = options.tolerance.min(MM * 0.25 / scale);
     options

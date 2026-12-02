@@ -388,7 +388,7 @@ step() {
 
 # --- The document ---------------------------------------------------------------------------------
 
-TREE="Hole 1, Cut 1, Chamfer 1, Fillet 1, Extrude 1, Sketch 1, Extrude 2, Sketch 2, Shell 1, Box 1"
+TREE="Part 1, Extrude 1, Sketch 1, Fillet 1, Chamfer 1, Cut 1, Extrude 2, Sketch 2, Hole 1, Part 2, Box 1, Shell 1"
 MEASURE_BRACKET="80 x 10 x 40 mm, volume 18857.942 mm3"
 MEASURE_SHELL="40 x 20 x 30 mm, volume 7152 mm3"
 MASS_L="area 6400 mm2, centre (34, 5, -14)"

@@ -524,7 +524,7 @@ expect_status "Sketch 1: 2 closed outlines. Extrude makes a body from it"
 expect "the note beside the status" "Sketch 1 is fully constrained" sketch_note
 press Extrude
 expect_status "Created Extrude 1"
-expect "the object list" "Extrude 1, >Sketch 1" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1" tree
 expect_field 1 height 10
 expect "the measure line" "60 x 10 x 40 mm, volume $V60 mm3" measure
 frame extruded
@@ -651,7 +651,7 @@ step "11 export: $2 triangles, $1 bytes, 80 x 10 x 50 mm, $6 mm3 enclosed"
 CHECK="12 reopen"
 start_app "$FILE"
 expect "the title" "plate.solid - Solid" title
-expect "the object list" "Extrude 1, >Sketch 1" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1" tree
 press "Extrude 1"
 expect "the measure line" "80 x 10 x 50 mm, volume $V80x50 mm3" measure
 press "Sketch 1"

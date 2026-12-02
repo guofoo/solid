@@ -581,7 +581,7 @@ expect_status "Sketch 1: 2 closed outlines. Extrude makes a body from it"
 expect "the note beside the status" "Sketch 1 is fully constrained" sketch_note
 press Extrude
 expect_status "Created Extrude 1"
-expect "the object list" "Extrude 1, >Sketch 1" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1" tree
 expect_field 1 height 10
 expect "the measure line" "60 x 10 x 40 mm, volume $V_PLATE mm3" measure
 press Iso
@@ -611,7 +611,7 @@ step "6 Edit Sketch, the row Distance to line 1, Value 70: the plate follows, 70
 
 CHECK="7 half a profile and a centreline"
 press "Sketch Front"
-expect "the object list" "Extrude 1, >Sketch 1, Sketch 2" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, Sketch 2" tree
 expect_status "Line: click the corners. Return closes the outline"
 expect_state "Empty sketch"
 for p in "40 20" "50 20" "50 30" "40 30" "40 20"; do
@@ -641,7 +641,7 @@ press "Finish Sketch"
 expect_status "Sketch 2: 1 closed outline and 1 path. Extrude makes a body from it"
 press Revolve
 expect_status "Created Revolve 1"
-expect "the object list" "Extrude 1, >Sketch 1, Revolve 1, >Sketch 2" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, Part 2, >Revolve 1, >>Sketch 2" tree
 expect "the revolve's fields (name, angle, axis)" "Revolve 1|360|Line 5" fields 0 2
 expect_volume_near "$V_RING" 30
 expect_size "40 x 10 x 40 mm"
@@ -652,9 +652,9 @@ step "8 Revolve: about Line 5 (the centreline), 360 degrees: a ring 40 x 10 x 40
 
 CHECK="9 undo and redo"
 press Undo
-expect "the object list after Undo" "Extrude 1, >Sketch 1, Sketch 2" tree
+expect "the object list after Undo" "Part 1, >Extrude 1, >>Sketch 1, Sketch 2" tree
 press Redo
-expect "the object list after Redo" "Extrude 1, >Sketch 1, Revolve 1, >Sketch 2" tree
+expect "the object list after Redo" "Part 1, >Extrude 1, >>Sketch 1, Part 2, >Revolve 1, >>Sketch 2" tree
 press "Revolve 1"
 expect "the revolve's fields" "Revolve 1|360|Line 5" fields 0 2
 expect_volume_near "$V_RING" 30
@@ -707,7 +707,7 @@ step "11 export: over the document refused; 2 bodies, $2 triangles, $1 bytes, $3
 CHECK="12 reopen"
 start_app "$FILE"
 expect "the title" "plate.solid - Solid" title
-expect "the object list" "Extrude 1, >Sketch 1, Revolve 1, >Sketch 2" tree
+expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, Part 2, >Revolve 1, >>Sketch 2" tree
 press "Extrude 1"
 expect "the measure line" "70 x 10 x 40 mm, volume $V_PLATE70 mm3" measure
 press "Sketch 1"

@@ -1,5 +1,6 @@
 //! The document: its items, the edits on them, and undo/redo.
 
+mod part_names;
 mod planes;
 pub use planes::{PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 mod sketch;
@@ -15,7 +16,7 @@ pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternKind};
-pub use sketch::{DrawRelation, LooseCurve, OutlineId, Sketch, SketchPoint, SketchRowDirection};
+pub use sketch::{DrawRelation, LooseCurve, OutlineId, Sketch, SketchDatum, SketchPoint, SketchRowDirection};
 pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 
 use crate::shape::{Shape, ShapeKind};
@@ -90,6 +91,8 @@ pub struct Item {
     pub suppressed: bool,
     pub pick_names: Vec<Option<solid_engine::PickName>>,
     pub plane_link: Option<PlaneLink>,
+    /// Optional part heading on the first body in its history.
+    pub part_name: Option<String>,
 }
 
 impl Item {
@@ -170,11 +173,17 @@ fn next_revision() -> u64 {
     NEXT.fetch_add(1, Ordering::Relaxed)
 }
 
+#[derive(Clone, Default, PartialEq)]
+struct RowSelection {
+    ids: Vec<ItemId>,
+    headings: HashSet<ItemId>,
+}
+
 struct HistoryStep {
     name: Option<String>,
     items: Vec<Item>,
-    before: Vec<ItemId>,
-    after: Vec<ItemId>,
+    before: RowSelection,
+    after: RowSelection,
 }
 
 fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
@@ -244,6 +253,7 @@ fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
 /// index; taking a snapshot copies neither the undo history nor the last saved version.
 pub struct FileSnapshot {
     items: Vec<Item>,
+    part_numbers: HashMap<ItemId, u64>,
     next_id: ItemId,
     next_outline_id: OutlineId,
     sketch_ids: HashMap<ItemId, SketchIds>,
@@ -252,6 +262,7 @@ pub struct FileSnapshot {
 impl FileSnapshot {
     pub fn into_document(self) -> Document {
         let mut doc = Document::with_items(self.items, self.next_id);
+        doc.part_numbers = self.part_numbers;
         doc.next_outline_id = self.next_outline_id;
         doc.sketch_ids = self.sketch_ids;
         doc
@@ -291,6 +302,8 @@ impl ItemIndex {
 pub struct Document {
     // Only set on the isolated document used by wrap_body.
     insertion_body: Option<ItemId>,
+    pub(crate) part_numbers: HashMap<ItemId,u64>,
+    part_labels: std::sync::OnceLock<Vec<(ItemId, String)>>,
     pub(crate) items: Vec<Item>,
     index: ItemIndex,
     next_id: ItemId,
@@ -308,7 +321,7 @@ pub struct Document {
     undo: VecDeque<HistoryStep>,
     /// The items before each undone step, most recently undone last.
     redo: Vec<HistoryStep>,
-    selection: Vec<ItemId>,
+    selection: RowSelection,
     awaiting_selection: bool,
     /// How many groups are open.
     groups: usize,
@@ -335,8 +348,9 @@ impl Document {
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
             index: ItemIndex::new(&items),
-            insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
-            selection: Vec::new(), awaiting_selection: false,
+            part_labels: Default::default(),
+            part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
+            selection: RowSelection::default(), awaiting_selection: false,
             open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
     }
@@ -436,19 +450,21 @@ impl Document {
             color: self.item(*base)?.color,
             density: self.item(*base)?.density,
             visible: true,
-            pick_names: vec![], plane_link: None, suppressed: false,
+            pick_names: vec![], part_name: None, plane_link: None, suppressed: false,
         };
         Some(self.insert(item))
     }
 
     /// Read-only modeling inputs for a background build, independent of future edits.
     pub fn build_snapshot(&self) -> Self {
-        Self::with_items(self.items.clone(), self.next_id)
+        let mut doc = Self::with_items(self.items.clone(), self.next_id);
+        doc.part_numbers.clone_from(&self.part_numbers);
+        doc
     }
 
     /// Native file inputs for a background writer. Excludes undo history and build state.
     pub fn file_snapshot(&self) -> FileSnapshot {
-        FileSnapshot { items: self.items.clone(), next_id: self.next_id, next_outline_id: self.next_outline_id,
+        FileSnapshot { items: self.items.clone(), part_numbers: self.part_numbers.clone(), next_id: self.next_id, next_outline_id: self.next_outline_id,
             sketch_ids: self.sketch_ids.clone() }
     }
 
@@ -567,7 +583,7 @@ impl Document {
                     Some(Solid::Invalid(format!("{} has no closed outline", self.empty_section(kind)?.name))),
                 Kind::Rib { source, .. } if pass_stock => placed(source),
                 Kind::Rib {source,sketch,thickness,flipped} => Some(match self.rib_path(*sketch) {
-                    Ok(path) => Solid::Rib {solid:Box::new(placed(source)?), path:Box::new(path), thickness:*thickness, flipped:*flipped},
+                    Ok(path) => Solid::Rib {solid:Box::new(placed(source)?), path:Box::new(path), thickness:*thickness, flipped:*flipped, include_stock:true},
                     Err(reason) => Solid::Invalid(reason),
                 }),
                 Kind::Sweep { profile, path } => Some(Solid::Sweep { profile: Box::new(self.section(*profile)?), path: Box::new(self.rail(*path).ok()?) }),
@@ -720,7 +736,7 @@ impl Document {
             color: self.next_color(),
             density: 1.,
             visible: true,
-            pick_names: vec![], plane_link: None, suppressed: false,
+            pick_names: vec![], part_name: None, plane_link: None, suppressed: false,
         };
         self.insert(item)
     }
@@ -736,10 +752,11 @@ impl Document {
             doc.items.push(Item {
                 id, name, kind: Kind::Imported(body), color,
                 position: [0.; 3], rotation: [0.; 3], density: 1.,
-                visible: true, suppressed: false, pick_names: vec![], plane_link: None,
+                visible: true, suppressed: false, pick_names: vec![], part_name: None, plane_link: None,
             });
         }
         doc.structure_changed();
+        doc.remember_part_numbers();
         Ok((doc, imported.omitted))
     }
 
@@ -749,10 +766,12 @@ impl Document {
 
     fn insert(&mut self, item: Item) -> ItemId {
         let id = item.id;
+        let new_stock = item.is_body() && !item.input_ids().next().and_then(|id|self.item(*id)).is_some_and(Item::is_body);
         self.record();
         self.next_id = id.saturating_add(1);
         self.index.insert(self.items.len(), &item);
         self.items.push(item);
+        if new_stock && self.insertion_body.is_none() { self.remember_part_numbers(); }
         self.changed();
         id
     }
@@ -844,6 +863,7 @@ impl Document {
             }
             self.items.extend(copies);
             self.structure_changed();
+            self.remember_part_numbers();
         }
         new_roots
     }
@@ -879,6 +899,7 @@ impl Document {
         let mut assigned = HashMap::new();
         for item in order.into_iter().rev() {
             let mut copy = item.clone();
+            if let Some(name)=&mut copy.part_name { name.push_str(" copy"); }
             for id in copy.input_ids_mut() {
                 *id = assigned[id];
             }
@@ -1070,17 +1091,27 @@ impl Document {
 
     /// Remember the item selection accompanying an edit without creating a history step.
     pub fn remember_selection(&mut self, ids: &[ItemId]) {
-        if self.selection != ids { self.selection = ids.to_vec(); }
+        self.remember_rows(ids, &HashSet::new());
+    }
+
+    /// A heading and its top feature address the same root but have different Delete targets.
+    pub fn remember_rows(&mut self, ids: &[ItemId], headings: &HashSet<ItemId>) {
+        if self.selection.ids != ids { self.selection.ids = ids.to_vec(); }
+        if &self.selection.headings != headings { self.selection.headings.clone_from(headings); }
         if self.awaiting_selection {
             if let Some(step) = self.group_start.as_mut().or_else(|| self.undo.back_mut()) {
-                step.after = ids.to_vec();
+                step.after.clone_from(&self.selection);
             }
             self.awaiting_selection = false;
         }
     }
 
     pub fn history_selection(&self) -> &[ItemId] {
-        &self.selection
+        &self.selection.ids
+    }
+
+    pub fn history_headings(&self) -> &HashSet<ItemId> {
+        &self.selection.headings
     }
 
     /// Informational warning about fields a subsequent save will discard.
@@ -1145,6 +1176,7 @@ impl Document {
 
     /// Call after changing the items.
     fn changed(&mut self) {
+        self.part_labels.take();
         self.revision = next_revision();
         self.local_edits = None;
     }

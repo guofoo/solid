@@ -28,6 +28,85 @@ pointer gesture or text still being typed in a field needs to be entered again.
 Recovery stores one current document per window. View, selection and undo history
 start fresh when it opens.
 
+## v0.28 “The tree” (2026-12-02)
+
+- Read each part from its first feature down to its latest. Sketches sit below the
+  feature that uses them, and a Cut or Union shows its tool below its own row.
+  Roll Back draws a bar before the first rolled-back feature.
+- Select the **Part 1** heading to name, place, colour or hide the whole part.
+  Its name stays as features are added or removed. An imported STEP product keeps its
+  name as the heading and starts with no features. The file stores a heading only when
+  reopening would otherwise give it a different name. Shift+Delete names the part it removes.
+- A face or edge pick lights the owning feature row. Select a feature row to light its
+  surviving named faces. Double-click the feature or one of its faces to see its driving
+  dimensions. Click a dimension, type its value and press Return. Escape puts them away.
+- Right-click a face, an edge, a tree row or empty space for its commands. Right-drag
+  still pans. Choose **Rename** on a row to type its name in the panel.
+
+`demos/v0.28.sh` builds the README plate, edits its height and sketch length from the
+part, runs commands from all four menus, rolls back and reopens the renamed part.
+An eleven-hole plate shows twelve feature rows at one indent.
+
+**Known problems**
+
+- Identifying the feature under a pick needs a surviving named surface. An unnamed
+  mesh or an edge with different owners can only identify the part. A feature whose
+  surfaces have all been consumed still has its row and dimensions. If geometry changes
+  while its face menu is open, reopen the menu on the new picture.
+- Labels expose numeric feature fields and driving sketch dimensions. A depth set by
+  a face or another automatic end is controlled by **End** in the panel.
+## v0.30 “Habits” (2026-12-02)
+
+- Press **Dimension** first and click a line, circle or arc for its length, diameter or
+  radius. Click a point or support edge and then another item for a distance. Shift-click
+  the first of two lines for their distance or angle. Type the new value and press Return.
+  The tool stays ready for another dimension until Escape or another tool.
+- A sketch's fixed origin and axes are available to dimensions and relations. Give a
+  rectangle its width and height, then dimension from the origin to two sides to centre
+  it. Old sketches gain the references in the editor and keep their geometry.
+- Select an attached Extrude or Rib by its row or a face it made, then **Mirror**,
+  **Linear Pattern** or **Circular Pattern**. Copies repeat the feature's addition or cut on one stock.
+  Named edge and face references and reference planes still follow their inputs.
+- **Reverse Direction** on an Extrude, Cut or joined extrusion switches sides using the
+  existing signed depth. A negative depth in an old document already shows the switch on.
+- File version 26 is used for sketch datum references and feature repeats of a Rib.
+  An ordinary Rib and a screw hole still use the v0.26 format, version 25.
+
+**Known problems**
+
+- A plain click on the first line starts a length dimension. Use Shift-click if the first
+  operand of your distance or angle is a line.
+- Feature picks from generated faces use exact face names. Use the feature's row while
+  the exact face names are still being built.
+
+## v0.25.1 “A sketch that keeps up” (2026-12-02)
+
+Edit a length in a long horizontal/vertical chain, or a diameter on a mirrored group of
+circles, and press Return. On the 61-curve sketch with patterned vents, two mirrors and
+an offset, dragging a boss showed 134 changes of solved position in 3.2 seconds.
+
+| Sketch | Before, ms | After, ms | Slowest of six after, ms | Target, ms |
+| --- | ---: | ---: | ---: | ---: |
+| 20 lines | 5.11 | 3.25 | 4.62 | 10 |
+| 61 curves from sketch tools | 88.48 | 24.49 | 29.72 | 30 |
+| 200 lines sharing endpoints | 2,279.00 | 6.39 | 11.31 | 100 |
+| 200 lines joined by coincidence | 21,424.22 | 9.14 | 19.15 | 300 |
+
+Before and after are medians of six edits on a hidden release window, from the app
+receiving Return to the first updated frame handed to the compositor. The paired runs
+used the same four sketches on an 18-logical-CPU machine with one-minute load averages
+between 16.9 and 28.6 at the start and end of the runs. To repeat,
+run `CARGO_BUILD_JOBS=4 cargo test --release --offline -p solid --test sketch_latency -- --ignored --nocapture`.
+Set `SOLID_SKETCH_REFERENCE=1` for the earlier path.
+
+**Known problems**
+
+- In an earlier run, two of six 20-line edits took 16 ms. Sketch and panel work finished within 1 ms
+  on both. Waiting for the scheduled draw can cost a display frame.
+- Large coupled or redundant sketches can still pause the editor. They use the general
+  solver on the UI thread. A change that invalidates the previous fill needs a fresh
+  triangulation. Only a converged edit enters undo.
+
 ## v0.26 “Holes and ribs” (2026-12-02)
 
 - **Hole** has a Kind and a metric Size. Enter Simple, Counterbore, Countersink or
