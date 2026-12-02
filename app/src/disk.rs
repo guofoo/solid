@@ -236,6 +236,26 @@ mod open_tests {
     }
 
     #[test]
+    fn simultaneous_first_opens_allow_one_copy_and_warn_the_other() {
+        let path = std::env::temp_dir().join(format!("solid-simultaneous-open-{}.solid", std::process::id()));
+        fs::write(&path, []).unwrap();
+        let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
+        let workers = [(); 2].map(|()| {
+            let path = path.clone();
+            let barrier = barrier.clone();
+            std::thread::spawn(move || {
+                barrier.wait();
+                claim(&path, None, false).unwrap()
+            })
+        });
+        let claims = workers.map(|worker| worker.join().unwrap());
+        assert_eq!(claims.iter().filter(|claim| matches!(claim, OpenClaim::Held(_))).count(), 1);
+        drop(claims);
+        held(claim(&path, None, false).unwrap());
+        fs::remove_file(path).unwrap();
+    }
+
+    #[test]
     fn the_os_releases_an_open_document_when_a_process_exits_without_dropping_it() {
         const CHILD_PATH: &str = "SOLID_TEST_OPEN_LEASE";
         if let Some(path) = std::env::var_os(CHILD_PATH) {
