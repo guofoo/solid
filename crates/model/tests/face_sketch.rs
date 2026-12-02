@@ -384,3 +384,18 @@ fn changing_the_generating_sketch_orientation_or_extrusion_sign_never_previews_t
         }
     }
 }
+
+#[test]
+fn a_sketch_with_a_missing_face_name_reopens_on_its_saved_plane_with_a_notice() {
+    let (mut doc, plate) = plate();
+    let sk = circle(&mut doc, plate, &mut MeshEngine::new());
+    let boss = doc.extrude(sk, 8.).unwrap();
+    let file = doc.to_json();
+    let original = file.lines().find(|line| line.contains("\"pick_names\"")).unwrap();
+    let file = file.replace(original, r#"      "pick_names": [null],"#);
+    let opened = Document::from_json(&file).unwrap();
+    assert!(opened.sketch_attachment(sk).is_none());
+    assert!(opened.open_notes().iter().any(|m| m.contains("uses its saved plane")));
+    let result = MeshEngine::new().build(&opened.tagged_solid_of(boss).unwrap()).unwrap();
+    assert!(result.exact && (result.centre[1] - 14.).abs() < 1e-7);
+}
