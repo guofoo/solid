@@ -1,0 +1,14 @@
+{"format": "solid-document", "version": 10, "units": "mm", "next_id": 22, "items": [
+  {"id": 1, "name": "Base", "position": [0, 5, 0], "rotation": [0, 0, 0], "color": [160, 160, 160], "visible": true, "shape": {"type": "box", "width": 100, "height": 10, "depth": 70}},
+  {"id": 2, "name": "Hub", "position": [0, 18, 0], "rotation": [0, 0, 0], "color": [160, 160, 160], "visible": true, "shape": {"type": "cylinder", "radius": 18, "height": 24}},
+  {"id": 3, "name": "Hub and base", "position": [0, 0, 0], "rotation": [0, 0, 0], "color": [160, 160, 160], "visible": true, "combine": {"mode": "union", "inputs": [1, 2]}},
+  {"id": 13, "name": "Hub fillet", "position": [0, 0, 0], "rotation": [0, 0, 0], "color": [160, 160, 160], "visible": true, "fillet": {"source": 3, "radius": 3, "edges": [[0, 10, -18]]}},
+  {"id": 14, "name": "Coupon blank", "position": [0, 0, 0], "rotation": [0, 0, 0], "color": [156, 156, 156], "visible": true, "shape": {"type": "box", "width": 14, "height": 10, "depth": 12}},
+  {"id": 15, "name": "Corner radii", "position": [-35, 9, 0], "rotation": [0, 0, 0], "color": [156, 156, 156], "visible": true, "fillet": {"source": 14, "radius": 2, "edges": []}},
+  {"id": 16, "name": "Taper", "position": [35, 10, 0], "rotation": [0, 0, 0], "color": [156, 156, 156], "visible": true, "shape": {"type": "cone", "radius": 5, "top_radius": 2, "height": 12}},
+  {"id": 17, "name": "Exchange gauge", "position": [0, 0, 0], "rotation": [0, 0, 0], "color": [156, 156, 156], "visible": true, "combine": {"mode": "cut", "inputs": [13, 15, 16]}},
+  {"id": 18, "name": "Round section 0", "position": [0, 8, 0], "rotation": [0, 0, 0], "color": [150, 150, 150], "visible": true, "sketch": {"plane": "xz", "next_ids": [2, 2, 1], "points": [{"id": 1, "at": [-12, 25]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 5}], "constraints": [], "outlines": [{"id": 1, "curves": [1]}]}},
+  {"id": 19, "name": "Round section 1", "position": [0, 21, 0], "rotation": [0, 0, 0], "color": [150, 150, 150], "visible": true, "sketch": {"plane": "xz", "next_ids": [2, 2, 1], "points": [{"id": 1, "at": [-9, 25]}], "curves": [{"id": 1, "number": 1, "type": "circle", "center": 1, "radius": 4}], "constraints": [], "outlines": [{"id": 1, "curves": [1]}]}},
+  {"id": 20, "name": "Leaning boss", "position": [0, 0, 0], "rotation": [0, 0, 0], "color": [150, 150, 150], "visible": true, "loft": {"sections": [18, 19]}},
+  {"id": 21, "name": "Exchange coupon", "position": [0, 0, 0], "rotation": [0, 0, 0], "color": [150, 150, 150], "visible": true, "combine": {"mode": "union", "inputs": [17, 20]}}
+]}

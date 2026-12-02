@@ -71,3 +71,59 @@ fn step_writes_the_link_target_atomically_and_protects_older_files_and_documents
     assert_eq!(fs::read(&model).unwrap(), original);
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn the_owners_coupon_is_one_closed_solid_with_all_six_surface_kinds() {
+    let dir = std::env::temp_dir().join(format!("solid-step-coupon-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let step = dir.join("coupon.step");
+    let log = dir.join("measure.log");
+    let cli = Command::new(env!("CARGO_BIN_EXE_solid"))
+        .arg("--export-step")
+        .arg(&step)
+        .arg(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/data/exchange-coupon.solid"
+        ))
+        .env_remove("SOLID_ENGINE")
+        .env("SOLID_ENGINE_TRACE", "1")
+        .output()
+        .unwrap();
+    assert!(
+        cli.status.success(),
+        "{}",
+        String::from_utf8_lossy(&cli.stderr)
+    );
+    assert!(String::from_utf8_lossy(&cli.stdout).contains("Exported 1 body to"));
+    fs::write(&log, cli.stderr).unwrap();
+    let text = fs::read_to_string(&step).unwrap();
+    for kind in [
+        "PLANE(",
+        "CYLINDRICAL_SURFACE(",
+        "CONICAL_SURFACE(",
+        "SPHERICAL_SURFACE(",
+        "TOROIDAL_SURFACE(",
+        "RATIONAL_B_SPLINE_SURFACE(",
+    ] {
+        assert!(text.contains(kind), "missing {kind}");
+    }
+    let read = Command::new("python3")
+        .args([
+            "-B",
+            concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../crates/engine/tests/step_readback/check.py"
+            ),
+        ])
+        .arg(&step)
+        .arg("--trace")
+        .arg(&log)
+        .output()
+        .unwrap();
+    assert!(
+        read.status.success(),
+        "{}",
+        String::from_utf8_lossy(&read.stderr)
+    );
+    fs::remove_dir_all(dir).unwrap();
+}

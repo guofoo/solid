@@ -9,17 +9,20 @@ impl State {
         let doc = self.doc.build_snapshot();
         let mut omissions = HashMap::new();
         for root in doc.roots().into_iter().filter(|r| r.visible && r.is_body()) {
+            if self.root_builds.pending.contains(&root.id)
+                || self.root_builds.retrying.contains(&root.id)
+            {
+                continue;
+            }
             if let Some(reason) = self.failure_text(root.id) {
                 omissions.insert(root.id, reason);
-            } else if !self.root_builds.pending.contains(&root.id) {
-                if let Some(why) = self
-                    .bodies
-                    .get(&root.id)
-                    .filter(|b| b.current && !b.mesh.exact)
-                    .and_then(|b| b.mesh.approximation_reason())
-                {
-                    omissions.insert(root.id, format!("approximate: {why}"));
-                }
+            } else if let Some(why) = self
+                .bodies
+                .get(&root.id)
+                .filter(|b| b.current && !b.mesh.exact)
+                .and_then(|b| b.mesh.approximation_reason())
+            {
+                omissions.insert(root.id, format!("approximate: {why}"));
             }
         }
         let (send, receive) = std::sync::mpsc::channel();
@@ -107,6 +110,29 @@ mod tests {
         fs,
         time::{Duration, Instant},
     };
+
+    #[test]
+    fn only_settled_build_reasons_exclude_an_otherwise_writable_recipe() {
+        let mut state = State::default();
+        let id = state.doc.add(ShapeKind::Box);
+        state.failures.insert(id, "The face is missing".into());
+        let receive = state.prepare_step().unwrap();
+        assert_eq!(
+            receive.recv().unwrap().err().as_deref(),
+            Some("No exact bodies to export. Left out Box 1: The face is missing")
+        );
+        state.root_builds.retrying.insert(id);
+        assert_eq!(
+            state
+                .prepare_step()
+                .unwrap()
+                .recv()
+                .unwrap()
+                .unwrap()
+                .bodies,
+            1
+        );
+    }
 
     #[test]
     fn step_button_prepares_the_latest_revision_and_handles_substitute_panel_answers() {

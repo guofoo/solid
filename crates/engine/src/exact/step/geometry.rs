@@ -67,9 +67,21 @@ fn pole_count(degree: usize, multiplicities: &[usize], knots: &[f64]) -> Result<
         .filter(|n| *n > degree)
         .ok_or_else(|| invalid("Invalid STEP spline degree"))
 }
-fn valid_weights(weights: &[f64], count: usize) -> bool {
-    weights.is_empty()
-        || (weights.len() == count && weights.iter().all(|w| w.is_finite() && *w > 0.))
+fn check_weights(weights: &mut [f64], count: usize) -> Result<()> {
+    if !weights.is_empty() && weights.len() != count {
+        return Err(invalid("Invalid STEP spline weights"));
+    }
+    for w in weights {
+        // In a mixed net GetCanonical leaves zero in the slots for ordinary
+        // Euclidean poles. STEP requires their explicit homogeneous weight one.
+        if *w == 0. {
+            *w = 1.;
+        }
+        if !w.is_finite() || *w < 0. {
+            return Err(invalid("Invalid STEP spline weight"));
+        }
+    }
+    Ok(())
 }
 
 impl Records {
@@ -222,14 +234,15 @@ impl Records {
     }
 
     fn spline_curve(&mut self, s: &BSplineCurve) -> Result<usize> {
-        let (pts, weights) = s.control_polygon()?;
+        let (pts, mut weights) = s.control_polygon()?;
+        check_weights(&mut weights, pts.len())?;
         let cp = pts
             .into_iter()
             .map(|q| self.xyz(p(q), true))
             .collect::<Result<Vec<_>>>()?;
         let (knots, mults) = s.knots(None)?;
         let degree = s.degree()?;
-        if pole_count(degree, &mults, &knots)? != cp.len() || !valid_weights(&weights, cp.len()) {
+        if pole_count(degree, &mults, &knots)? != cp.len() {
             return Err(invalid("Invalid STEP spline control polygon"));
         }
         let args = format!("{degree},{},.UNSPECIFIED.,.U.,.U.", refs(&cp));
@@ -247,12 +260,11 @@ impl Records {
     }
 
     fn spline_surface(&mut self, s: &BSplineSurface) -> Result<usize> {
-        let c = s.canonical()?;
+        let mut c = s.canonical()?;
+        check_weights(&mut c.weights, c.control_points.len())?;
         let nu = pole_count(c.u_degree, &c.u_multiplicities, &c.u_knots)?;
         let nv = pole_count(c.v_degree, &c.v_multiplicities, &c.v_knots)?;
-        if nu.checked_mul(nv) != Some(c.control_points.len())
-            || !valid_weights(&c.weights, c.control_points.len())
-        {
+        if nu.checked_mul(nv) != Some(c.control_points.len()) {
             return Err(invalid("Invalid STEP spline net"));
         }
         let cp = c

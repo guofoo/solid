@@ -323,6 +323,9 @@ fn world_vertices_and_deliberately_broken_step_files() {
         file.add("Misplaced", &block(), [f64::NAN, 0., 0.], [0.; 3]),
         Err(StepError::Encoding(_))
     ));
+    assert!(
+        matches!(file.add("Too far",&block(),[1e20,0.,0.],[0.;3]),Err(StepError::Encoding(why)) if why.contains("nearer the origin"))
+    );
     assert_eq!(file.body_count(), count);
     fs::write(&path, file.finish().unwrap()).unwrap();
     let result = Command::new("python3")

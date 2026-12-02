@@ -61,9 +61,22 @@ impl Records {
         self.base + self.rows.len()
     }
     fn xyz(&mut self, p: P3, point: bool) -> Result<usize> {
-        let p = self
-            .matrix
-            .map(|r| r[0] * p[0] + r[1] * p[1] + r[2] * p[2] + if point { r[3] } else { 0. });
+        let mut placed = [0.; 3];
+        for (coord, row) in placed.iter_mut().zip(self.matrix) {
+            let local = row[0] * p[0] + row[1] * p[1] + row[2] * p[2];
+            let offset = if point { row[3] } else { 0. };
+            *coord = local + offset;
+            // TwoSum gives the lost low bits even when the translation swallows
+            // an entire local feature. Keep this below the file's uncertainty.
+            let hi = *coord - local;
+            let lost = (local - (*coord - hi)) + (offset - hi);
+            if lost.abs() > TOL / 4. {
+                return Err(invalid(
+                    "This placement loses STEP precision. Move the part nearer the origin",
+                ));
+            }
+        }
+        let p = placed;
         if !p.into_iter().all(f64::is_finite) {
             return Err(invalid("A STEP coordinate is not finite"));
         }
@@ -113,12 +126,24 @@ impl StepFile {
     ) -> std::result::Result<(f64, f64), StepError> {
         let matrix = crate::placement_matrix(position, rotation);
         let mut engine = MeshEngine::new();
-        if let Some(exact) = &mut engine.exact {
-            exact.exchange_steps = Some(Vec::new());
-        }
-        let mesh = engine
-            .build(solid)
-            .map_err(|e| StepError::Omitted(e.to_string()))?;
+        // The interactive builder retries a timed-out exact recipe. Do the same
+        // here so a body that settled on the second attempt can be exchanged.
+        let mut previous = None;
+        let mesh = crate::display_worker::refine_while_quiet(
+            |allowance| {
+                if let Some(exact) = &mut engine.exact {
+                    exact.exchange_steps = Some(Vec::new());
+                }
+                let result = match previous.take() {
+                    None => engine.build(solid),
+                    Some(preview) => engine.refine_for(solid, preview, allowance, &|| false),
+                };
+                previous = Some(result.clone());
+                result
+            },
+            || true,
+        )
+        .map_err(|e| StepError::Omitted(e.to_string()))?;
         if !mesh.exact {
             let reason = mesh
                 .approximation_reason()
