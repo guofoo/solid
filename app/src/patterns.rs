@@ -359,7 +359,7 @@ impl State {
                         })();
                         Built { revision: job.revision, bodies: vec![(id, result)] }
                     });
-                } else if let (PatternTool::Linear, Kind::Hole { source, at, diameter, .. }, false) = (tool,&hole.kind,hole.suppressed) {
+                } else if let (PatternTool::Linear, Kind::Hole { source, at, diameter, sketch: None, .. }, false) = (tool,&hole.kind,hole.suppressed) {
                     let input = self.doc.item(*source).unwrap();
                     let matrix = solid_engine::placement_matrix(input.position,input.rotation);
                     let Some(recipe) = self.displayed_solid(*source,true) else { self.pending_pattern = None; return "The hole input has no solid".into(); };

@@ -80,6 +80,13 @@ impl Bindings {
                 Solid::Extrude { profile: current, .. }
                 | Solid::DraftedExtrude { profile: current, .. }
                 | Solid::Revolve { profile: current, .. } => *current = profile,
+                Solid::SketchHoles(holes) => {
+                    for point in &mut holes.points {
+                        point.at = g.points.iter().find(|r| r.0 == point.id).map(|r| r.1).ok_or_else(|| {
+                            BuildError::new(format!("{}: {} is missing from the solved sketch.", on.sketch, point.label))
+                        })?;
+                    }
+                }
                 _ => return Err(BuildError::new("This feature cannot use the referenced sketch.")),
             },
             SketchPlaneUse::Section { index, feature } => match feature.sketch_section(*index)? {

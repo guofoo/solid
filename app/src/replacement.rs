@@ -136,7 +136,7 @@ impl App {
         self.pending_hole_fields = None;
         self.s.shown_hole_face = None;
         let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) else { return };
-        let solid_model::Kind::Hole { source, at, .. } = item.kind else { return };
+        let solid_model::Kind::Hole { source, at, sketch: None, .. } = item.kind else { return };
         let pick = self.s.hole_repair_face(item.id);
         let (mesh, matrix) = if let Some(p) = pick {
             let Some(body) = self.s.bodies.get(&p.body).filter(|b| b.current) else { return };

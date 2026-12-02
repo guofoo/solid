@@ -87,7 +87,7 @@ fn shell_and_hole_open_the_clicked_face_and_undo_restores_the_source() {
         let kind = if tool == Finish::Shell {
             Kind::Shell { source: b, thickness: 2., open: vec![at] }
         } else {
-            Kind::Hole { source: b, spec: Default::default(), diameter: 5., depth: None, at: FacePick { point: [1., 10., -3.], ..at } }
+            Kind::Hole { source: b, spec: Default::default(), diameter: 5., depth: None, at: FacePick { point: [1., 10., -3.], ..at }, sketch: None }
         };
         assert_eq!(s.doc.item(id).unwrap().kind, kind);
         s.doc.undo();

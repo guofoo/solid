@@ -47,7 +47,15 @@ fn arc(k: &Kernel, f: &Frame, c: P2, r: f64, a0: f64, a1: f64) -> Result<Curve, 
     if r <= 0.0 {
         return Err(input("an arc needs a positive radius"));
     }
-    let (lo, hi, reversed) = if a1 >= a0 { (a0, a1, false) } else { (a1, a0, true) };
+    let (mut lo, mut hi, reversed) = if a1 >= a0 { (a0, a1, false) } else { (a1, a0, true) };
+    // The kernel takes angles within [-360, 360]. An arc whose start lies a hair past
+    // ±180° (a sketch solved to 1e-12 is enough) can end beyond a full turn: the same
+    // arc one turn earlier or later is within it.
+    if hi > 360.0 {
+        (lo, hi) = (lo - 360.0, hi - 360.0);
+    } else if lo < -360.0 {
+        (lo, hi) = (lo + 360.0, hi + 360.0);
+    }
     let frame = Axis2Placement::new(f.at(c), Frame::dir(f.u), Frame::dir(f.v));
     let curve = BSplineCurve::create_circle_segment(3, &frame, r, lo, hi, NurbCircleParam::Quadratic)?;
     let mut curve = Curve::from(curve);
@@ -397,4 +405,40 @@ pub fn sketch_curves(k: &Kernel, sketch: &Sketch, frame: &Frame) -> Result<Vec<V
         out.push(curves);
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The start, middle and end of the curve a piece becomes.
+    fn ends(k: &Kernel, piece: &Piece) -> [P2; 3] {
+        let frame = Frame { origin: [0.0; 3], u: [1.0, 0.0, 0.0], v: [0.0, 1.0, 0.0] };
+        let curve = piece.curve(k, &frame).unwrap();
+        let t = curve.natural_interval();
+        [t.min(), 0.5 * (t.min() + t.max()), t.max()].map(|t| {
+            let p = curve.evaluate_point(k, t).unwrap();
+            [p.x, p.y]
+        })
+    }
+
+    #[test]
+    fn an_arc_that_starts_a_hair_past_its_half_turn_is_still_an_arc() {
+        let k = Kernel::default();
+        // A clockwise half circle over a pillow block's bore, both ends a hair below the
+        // centre's height (as a solved sketch leaves them), and the counter-clockwise one below
+        // it with both ends a hair above; then freshly drawn arcs of 200° that start at ±170°.
+        let at = |deg: f64| [10.0 * deg.to_radians().cos(), 10.0 * deg.to_radians().sin()];
+        for (a, m, b) in [
+            ([-30.0, 45.0 - 1e-12], [0.0, 75.0], [30.0, 45.0 - 1e-12]),
+            ([-30.0, 45.0 + 1e-12], [0.0, 15.0], [30.0, 45.0 + 1e-12]),
+            (at(170.0), at(270.0), at(10.0)),
+            (at(-170.0), at(90.0), at(-10.0)),
+        ] {
+            let piece = arc_through(a, m, b).unwrap();
+            // Each arc is symmetric about its middle point, so it passes there half way.
+            let [s, h, e] = ends(&k, &piece);
+            assert!(len(sub(s, a)) < 1e-9 && len(sub(h, m)) < 1e-9 && len(sub(e, b)) < 1e-9, "{a:?} {m:?} {b:?}: {s:?} {h:?} {e:?}");
+        }
+    }
 }
