@@ -162,7 +162,7 @@ impl Solid {
     }
 
     pub(crate) fn needs_pick_resolution(&self) -> bool {
-        self.any_tag(|tag| tag.capture || tag.picks.iter().any(Option::is_some))
+        self.any_node(|s| matches!(s, Self::OnFace(_)) || matches!(s, Self::Tagged { tag, .. } if tag.capture || tag.picks.iter().any(Option::is_some)))
     }
 
     pub(crate) fn has_origin(&self, face: &SurfaceName) -> bool {
@@ -178,13 +178,15 @@ impl Solid {
     }
 
     fn any_tag(&self, test: impl Fn(&NodeTag) -> bool) -> bool {
+        self.any_node(|s| matches!(s, Self::Tagged {tag,..} if test(tag)))
+    }
+
+    pub(crate) fn any_node(&self, test: impl Fn(&Solid) -> bool) -> bool {
         let mut todo = vec![self];
         while let Some(s) = todo.pop() {
+            if test(s) { return true; }
             match s {
-                Self::Tagged { tag, solid } => {
-                    if test(tag) {
-                        return true;
-                    }
+                Self::Tagged { solid, .. } => {
                     todo.push(solid);
                 }
                 Self::Placed { solid, .. }

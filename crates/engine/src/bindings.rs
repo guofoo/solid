@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 #[derive(Clone, Debug)]
 pub(crate) struct Hint {
+    plane: Option<(crate::FaceGrid,crate::SketchFrame)>,
     item: u64,
     source: Arc<Solid>,
     names: Vec<Option<PickName>>,
@@ -16,6 +17,8 @@ pub(crate) struct Hint {
 #[derive(Default)]
 pub(crate) struct Bindings {
     pub hints: Vec<Hint>,
+    pub sketch_frame: Option<crate::SketchFrame>,
+    pub placed_sketch: bool,
     pub captured: Vec<Option<PickName>>,
     pub repaired_hole_entry: Option<FacePick>,
     pub hole_command_input: Option<Arc<Mesh>>,
@@ -320,14 +323,36 @@ impl Bindings {
         &mut self,
         s: &mut Solid,
         hints: &[Hint],
-        build: &mut impl FnMut(&Solid) -> Result<Option<Arc<Mesh>>, BuildError>,
+        build: &mut impl FnMut(&Solid, bool) -> Result<Option<Arc<Mesh>>, BuildError>,
     ) -> Result<(), BuildError> {
         match s {
+            Solid::OnFace(on) => {
+                let mut source = (*on.source).clone();
+                self.prepare(&mut source, hints, build)?;
+                let prior = hints.iter().chain(&self.hints).find(|h| h.item == on.id &&
+                    h.source.as_ref() == &source && h.names.first().and_then(Option::as_ref) == Some(&on.name) &&
+                    h.plane.is_some_and(|(grid, frame)| grid == on.grid && frame.plane == on.plane));
+                let frame = if let Some((_, frame)) = prior.and_then(|h|h.plane) { frame } else {
+                    let mesh = build(&source,true)?.ok_or_else(|| BuildError::new(format!("{}: could not verify {}.",on.sketch,on.name.description)))?;
+                    mesh.resolve_sketch_plane(&on.name,&on.grid,on.plane)
+                        .map_err(|e| BuildError::new(format!("{}: {}",on.sketch,e.message)))?
+                };
+                self.hints.push(Hint {item:on.id,source:Arc::new(source.clone()),names:vec![Some(on.name.clone())],
+                    clicks:vec![],resolved:vec![],plane:Some((on.grid,frame))});
+                let (position,rotation) = crate::compose_placements(on.source_placement,(frame.position,frame.rotation));
+                self.placed_sketch = true;
+                if let Some(feature) = on.feature.take() {
+                    *s = Solid::Placed {solid:feature,position,rotation};
+                } else {
+                    self.sketch_frame = Some(crate::SketchFrame {plane:on.plane,position,rotation});
+                    *s = source;
+                }
+            }
             Solid::Tagged { tag, solid } => {
                 self.prepare(solid, hints, build)?;
                 if tag.capture || tag.picks.iter().any(Option::is_some) {
                     let before = self.hints.len();
-                    self.finish(solid, tag, hints, build)?;
+                    self.finish(solid, tag, hints, &mut |s| build(s,false))?;
                     // An unsupported input still needs its original click checked by the mesh command.
                     if tag.capture && self.hints.len() == before { return Ok(()); }
                     tag.capture = false;
@@ -468,6 +493,7 @@ impl Bindings {
                 }
             }
             Hint {
+                plane: None,
                 item: tag.item,
                 source: Arc::new((**source).clone()),
                 names,
