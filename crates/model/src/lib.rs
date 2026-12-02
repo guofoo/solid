@@ -21,7 +21,7 @@ mod extrusion_tests;
 pub use document::{HISTORY, Axis, HistoryBuild, HistoryRow, FinishPick, CombineMode, Document, DrawRelation, LooseCurve, SketchPoint, SketchRowDirection, Item, ItemId, Kind, OutlineId, PatternKind, Sketch, SketchAttachment};
 pub use document::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, ExtrusionSettings, PreparedExtrusion};
 pub use document::{PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
-pub use file::{publish_checked, FileVersion, PreparedSave, WriteMode};
+pub use file::{publish_checked, CheckedOutput, FileVersion, PreparedSave, WriteMode};
 pub use shape::{Shape, ShapeKind};
 
 pub use solid_engine::{FacePick, Plane3};

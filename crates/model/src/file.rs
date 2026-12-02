@@ -43,7 +43,7 @@
 //! `makepad-strict-json`. Numbers are written in their shortest form that reads back as the same `f64`.
 
 mod publication;
-pub use publication::publish_checked;
+pub use publication::{publish_checked, CheckedOutput};
 mod sketch;
 mod finish;
 mod patterns;
@@ -77,6 +77,12 @@ impl FileVersion {
         #[cfg(unix)]
         use std::os::unix::fs::MetadataExt;
         Self { bytes: std::sync::Arc::new(bytes), #[cfg(unix)] identity: (_metadata.dev(), _metadata.ino()) }
+    }
+
+    /// Device and inode of the exact stream read or published, where the OS supplies them.
+    pub fn unix_identity(&self) -> Option<(u64, u64)> {
+        #[cfg(unix)] { Some(self.identity) }
+        #[cfg(not(unix))] { None }
     }
 
     pub fn read_existing(path: &Path) -> std::io::Result<Option<Self>> {
@@ -325,7 +331,7 @@ impl PreparedSave {
     pub fn write_recorded(self, mode: WriteMode,
         publish: impl FnOnce(&Path, &Path, &FileVersion) -> Result<(), String>) -> Result<FileVersion, String> {
         let path = &self.path;
-        let target = mode.destination(path).map_err(|e| format!("Could not save \"{}\". {e}", path.display()))?;
+        let target = mode.destination(path).map_err(|e| format!("Could not save \"{}\". {}", path.display(), sentence(&e.to_string())))?;
         self.write_recorded_at(mode, &target, publish)
     }
 
@@ -352,42 +358,22 @@ impl WriteMode {
         })
     }
 
-    /// Atomically publish output bytes, after validating the chosen and resolved destinations.
-    pub fn write_output(self, path: &Path, bytes: &[u8],
-        check: impl Fn(&Path, Option<&FileVersion>) -> Result<(), String>,
-        exchange: impl Fn(&Path, &Path) -> std::io::Result<()>) -> Result<(), String> {
-        let failed = |why| format!("Could not write {}: {why}", path.display());
-        let target = self.destination(path).map_err(|e| failed(e.to_string()))?;
-        let previous = if self == Self::Replace {
-            FileVersion::read_existing(&target).map_err(|e| failed(e.to_string()))?
-        } else { None };
-        check(path, previous.as_ref())?;
-        if target != path { check(&target, previous.as_ref())?; }
-        self.stage_file(&target, bytes, failed, |stage, dest, bytes, meta| {
-            if self == Self::CreateNew { return self.publish_output(stage, dest, failed); }
-            let is_new = |path: &Path| {
-                #[cfg(unix)] use std::os::unix::fs::MetadataExt;
-                FileVersion::matches_bytes(path, bytes, #[cfg(unix)] (meta.dev(), meta.ino()))
-            };
-            publish_checked(stage, dest, previous.as_ref(), is_new, exchange)
-                .map_err(|error| failed(error.to_string()))
-        })
-    }
-
     pub fn destination(self, path: &Path) -> std::io::Result<PathBuf> {
         // Resolve the leaf as well as its parents before choosing the atomic rename target.
         let mut target = path.to_owned();
-        while self == WriteMode::Replace && target.is_symlink() {
+        while self == WriteMode::Replace {
             match target.canonicalize() {
-                Ok(resolved) => { target = resolved; break; }
+                Ok(resolved) => return Ok(resolved),
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-                    let link = target.read_link()?;
-                    target = target.with_file_name(link);
+                    if !target.is_symlink() { break; }
+                    target = target.with_file_name(target.read_link()?);
                 }
                 Err(e) => return Err(e),
             }
         }
-        Ok(target)
+        let parent = target.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
+        let name = target.file_name().ok_or_else(|| std::io::Error::other("That is not the name of a file."))?;
+        Ok(parent.canonicalize()?.join(name))
     }
 
     fn stage_file<B: AsRef<[u8]>, T, E: From<String>>(self, path: &Path, bytes: B,
@@ -914,11 +900,12 @@ mod tests {
             let document = dir.join("arriving.solid");
             Document::new().save(&document).unwrap();
             let original = std::fs::read(&document).unwrap();
-            let result = WriteMode::Replace.write_output(&output, b"new export", |checked, _| {
-                assert!(!checked.exists() || !Document::has_file_signature(checked).unwrap());
-                std::fs::rename(&document, checked).unwrap();
+            let checked = WriteMode::Replace.check_output(&output, |_, observed| {
+                assert!(!observed.is_some_and(FileVersion::has_document_signature));
                 Ok(())
-            }, |_, _| panic!("a known conflict must stop before exchange"));
+            }).unwrap();
+            std::fs::rename(document, &output).unwrap();
+            let result = checked.write(b"new export", |_, _| panic!("a known conflict must stop before exchange"));
             let after = std::fs::read(&output).unwrap();
             std::fs::remove_dir_all(dir).unwrap();
             assert!(result.is_err(), "export replaced the arriving {extension} destination");

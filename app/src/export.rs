@@ -8,7 +8,7 @@ use super::State;
 use step::encode_step;
 use makepad_widgets::makepad_platform::thread::SignalToUI;
 use solid_engine::{Engine, Mesh, MeshEngine};
-use solid_model::{Document, Item, WriteMode};
+use solid_model::{CheckedOutput, Document, Item, WriteMode};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError};
@@ -119,22 +119,40 @@ impl EncodedExport {
         message
     }
 
+    #[cfg(test)]
     pub(super) fn write(&self, path: &Path, document: Option<&Path>, mode: WriteMode) -> Result<(), String> {
-        mode.write_output(path, &self.bytes, |target, existing| {
-            check_output(target, document, self.format)?;
-            if existing.is_some_and(|file| file.has_document_signature()) {
-                return Err(protected_document(self.format));
-            }
-            Ok(())
-        }, crate::disk::exchange)
+        checked_output(path, document, self.format, mode)?.write(&self.bytes, crate::disk::exchange)
+    }
+
+    pub(super) fn publish(&self, destination: &CheckedOutput) -> Result<(), String> {
+        destination.write(&self.bytes, crate::disk::exchange)
     }
 }
 
-pub(super) fn check_destination(output: &Path, document: Option<&Path>) -> Result<(), String> {
-    check_output(output,document,Format::Stl)
+fn checked_output(output: &Path, document: Option<&Path>, format: Format, mode: WriteMode) -> Result<CheckedOutput, String> {
+    mode.check_output(output, |target, existing| {
+        check_name(target, document, format)?;
+        if existing.is_some_and(|file| file.has_document_signature()) { return Err(protected_document(format)); }
+        Ok(())
+    })
 }
 
-pub(super) fn check_output(output:&Path, document: Option<&Path>, format:Format) -> Result<(),String> {
+pub(super) fn chosen_output(path: PathBuf, document: Option<&Path>, format: Format) -> Result<CheckedOutput, String> {
+    if path.extension().is_none() { check_output(&path, document, format)?; }
+    let (output, mode) = crate::dialog_destination(path, format.extension());
+    checked_output(&output, document, format, mode)
+}
+
+fn check_output(output: &Path, document: Option<&Path>, format: Format) -> Result<(), String> {
+    check_name(output, document, format)?;
+    if output.is_file() && Document::has_file_signature(output)
+        .map_err(|e| format!("Could not check {}: {e}", output.display()))? {
+        return Err(protected_document(format));
+    }
+    Ok(())
+}
+
+fn check_name(output: &Path, document: Option<&Path>, format: Format) -> Result<(), String> {
     let label=format.label();
     let solid_name = |p: &Path| p.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("solid"));
     if let Some(source) = document {
@@ -149,9 +167,7 @@ pub(super) fn check_output(output:&Path, document: Option<&Path>, format:Format)
             }
         }
     }
-    if solid_name(output) || output.canonicalize().is_ok_and(|p| solid_name(&p))
-        || (output.is_file() && Document::has_file_signature(output)
-            .map_err(|e| format!("Could not check {}: {e}", output.display()))?) {
+    if solid_name(output) || output.canonicalize().is_ok_and(|p| solid_name(&p)) {
         return Err(protected_document(format));
     }
     Ok(())
@@ -258,7 +274,7 @@ pub(super) fn suggested_name(path: Option<&Path>, format: Format) -> String {
 }
 
 fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String> {
-    check_destination(&output, Some(&document))?;
+    let checked = checked_output(&output, Some(&document), Format::Stl, WriteMode::Replace)?;
     let doc = Document::open(&document)?;
     let mut engine = MeshEngine::new();
     let mut omitted = Vec::new();
@@ -274,7 +290,7 @@ fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String>
     })?;
     snapshot.omitted = omitted;
     let stl = snapshot.encode()?;
-    stl.write(&output, Some(&document), WriteMode::Replace)?;
+    stl.publish(&checked)?;
     Ok(format!(
         "Exported {}, {} triangles to {}",
         stl.source_description(),
@@ -290,9 +306,9 @@ pub(super) fn command_line() -> Option<i32> {
             .spawn(move || match format {
                 Format::Stl => export_file((output,document)),
                 Format::Step => {
-                    check_output(&output,Some(&document),format)?;
+                    let checked = checked_output(&output, Some(&document), format, WriteMode::Replace)?;
                     let encoded = encode_step(&Document::open(&document)?, &Default::default())?;
-                    encoded.write(&output,Some(&document),WriteMode::Replace)?;
+                    encoded.publish(&checked)?;
                     Ok(encoded.success(&output))
                 }
             }).map_err(|e| e.to_string())?

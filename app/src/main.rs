@@ -489,11 +489,12 @@ enum FileResult {
     SaveConflict(String, Result<disk::Observed, String>),
     Saved(u64, Option<String>, solid_model::FileVersion, Option<Arc<disk::OpenDocument>>),
     Exported(String),
+    ExportDestination(solid_model::CheckedOutput, export::Format),
     NewPath(Option<PathBuf>),
 }
 
 enum Elsewhere {
-    Open,
+    Open(PathBuf),
     SaveAs(WriteMode, disk::Observed),
 }
 
@@ -583,7 +584,7 @@ struct State {
     props_item: Option<ItemId>,
     asked: Option<Asked>,
     file: Option<PendingFile>,
-    export_destination: Option<(PathBuf, export::Format)>,
+    export_destination: Option<(solid_model::CheckedOutput, export::Format)>,
     preparing_stl: Option<export::PendingExport>,
     /// A command that would throw away unsaved changes was clicked once; again does it.
     confirm_discard: Option<Discard>,
@@ -2169,8 +2170,11 @@ impl App {
         let destination = self.s.export_destination.take();
         match result {
             Ok(stl) => {
-                if let Some((path, _)) = destination {
-                    self.export_to(cx, path, stl);
+                if let Some((checked, _)) = destination {
+                    self.start_file(cx, checked.path().to_owned(), FileOperation::Save, move |output| {
+                        stl.publish(&checked)?;
+                        Ok(FileResult::Exported(stl.success(output)))
+                    });
                     return;
                 }
                 let format = stl.format;
@@ -2188,11 +2192,10 @@ impl App {
 
     fn export_to(&mut self, cx: &mut Cx, path: PathBuf, stl: export::EncodedExport) {
         let document = self.s.path.clone();
-        let (output, mode) = dialog_destination(path.clone(), stl.format.extension());
-        self.start_file(cx, output, FileOperation::Save, move |output| {
-            if path.extension().is_none() { export::check_output(&path, document.as_deref(), stl.format)?; }
-            stl.write(output, document.as_deref(), mode)?;
-            Ok(FileResult::Exported(stl.success(output)))
+        self.start_file(cx, path, FileOperation::Save, move |path| {
+            let checked = export::chosen_output(path.to_owned(), document.as_deref(), stl.format)?;
+            stl.publish(&checked)?;
+            Ok(FileResult::Exported(stl.success(checked.path())))
         });
     }
 
@@ -2209,23 +2212,40 @@ impl App {
     }
 
     fn open_from(&mut self, cx: &mut Cx, path: PathBuf) {
-        self.read_document(cx, path, false, false);
+        self.read_document(cx, path, false, None);
     }
 
-    fn read_document(&mut self, cx: &mut Cx, path: PathBuf, allow_new: bool, anyway: bool) {
+    fn read_document(&mut self, cx: &mut Cx, path: PathBuf, allow_new: bool, approved: Option<PathBuf>) {
         let current = self.s.open_document.clone();
         self.start_file(cx, path, FileOperation::Open, move |path| {
             if allow_new && path.metadata().is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound) {
-                let target = path.is_symlink().then(|| disk::target(path, WriteMode::Replace)).transpose()
+                let target = path.is_symlink().then(|| WriteMode::Replace.destination(path)).transpose()
                     .map_err(|error| format!("Could not open \"{}\". {error}", path.display()))?;
                 return Ok(FileResult::NewPath(target));
             }
-            let lease = match disk::claim(path, current, anyway) {
-                Ok(disk::OpenClaim::Held(lease)) => Some(lease),
-                Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open)),
-                Err(_) => None,
+            let (read_path, lease) = match WriteMode::Replace.destination(path) {
+                Ok(target) => {
+                    let anyway = approved.as_ref() == Some(&target);
+                    let lease = match disk::claim_target(target.clone(), current, anyway) {
+                        Ok(disk::OpenClaim::Held(lease)) => Some(lease),
+                        Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(target))),
+                        Err(_) => None,
+                    };
+                    (target, lease)
+                }
+                Err(_) => (path.to_owned(), None),
             };
-            let (doc, version) = Document::open_recorded(path)?;
+            let (doc, version) = Document::open_recorded(&read_path)?;
+            let lease = match lease {
+                Some(held) if !held.holds_version(&version) => {
+                    match disk::claim_identity(read_path.clone(), version.unix_identity(), Some(held), false) {
+                        Ok(disk::OpenClaim::Held(lease)) => Some(lease),
+                        Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(read_path))),
+                        Err(_) => None,
+                    }
+                }
+                held => held,
+            };
             Ok(FileResult::Opened(doc, version, lease))
         });
     }
@@ -2236,10 +2256,10 @@ impl App {
         self.ui.label(cx, ids!(status)).set_visible(cx, true);
         self.ui.label(cx, ids!(hint)).set_visible(cx, true);
         match (open, choice) {
-            (true, Elsewhere::Open) => self.read_document(cx, path, false, true),
+            (true, Elsewhere::Open(target)) => self.read_document(cx, path, false, Some(target)),
             (true, Elsewhere::SaveAs(mode, version)) =>
                 self.write_document(cx, path, mode, SaveRequest::Approved(version)),
-            (false, Elsewhere::Open) => self.status(cx, "Open cancelled"),
+            (false, Elsewhere::Open(_)) => self.status(cx, "Open cancelled"),
             (false, Elsewhere::SaveAs(..)) => self.status(cx, "Save cancelled"),
         }
         SignalToUI::set_ui_signal();
@@ -2295,6 +2315,12 @@ impl App {
                 self.refresh_panels(cx);
                 return;
             }
+            Ok(FileResult::ExportDestination(checked, format)) => {
+                self.s.export_destination = Some((checked, format));
+                self.status(cx, &format!("Preparing {}", format.label()));
+                SignalToUI::set_ui_signal();
+                return;
+            }
             Ok(FileResult::Exported(count)) => {
                 self.status(cx, &count);
                 return;
@@ -2320,7 +2346,7 @@ impl App {
                 let name = format!("{shown}{abbreviation}");
                 self.ui.label(cx, ids!(open_conflict_text))
                     .set_text(cx, &format!("{name} is already open in another copy of Solid"));
-                let action = match choice { Elsewhere::Open => "Open Anyway", Elsewhere::SaveAs(..) => "Save Anyway" };
+                let action = match choice { Elsewhere::Open(_) => "Open Anyway", Elsewhere::SaveAs(..) => "Save Anyway" };
                 self.ui.button(cx, ids!(open_anyway)).set_text(cx, action);
                 self.s.open_elsewhere = Some((path, choice));
                 self.ui.label(cx, ids!(status)).set_visible(cx, false);
@@ -2515,8 +2541,9 @@ impl App {
                 _ => self.ask_open(cx),
             },
             Command::Discard(Discard::Reload) => {
-                if let Some((path, _)) = &self.s.save_conflict {
-                    self.read_document(cx, path.clone(), false, true);
+                if let Some((path, observed)) = &self.s.save_conflict {
+                    let approved = observed.as_ref().ok().map(|file| file.target.clone());
+                    self.read_document(cx, path.clone(), false, approved);
                 }
             }
             Command::Discard(Discard::Close | Discard::Quit) => {}
@@ -2651,7 +2678,7 @@ impl MatchEvent for App {
         // A path on the command line: open it, or start a new document that saves there.
         let path = launch_path(std::env::args_os().skip(1));
         match path {
-            Some(path) => self.read_document(cx, path, true, false),
+            Some(path) => self.read_document(cx, path, true, None),
             None => self.document_changed(cx),
         }
     }
@@ -3062,14 +3089,18 @@ impl MatchEvent for App {
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => self.status(cx, "Save cancelled"),
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(_, file))) => self.status(cx, &format!("{} export cancelled",file.format.label())),
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(revision, stl))) => {
+                    if self.commit_reply_field(cx) == Some(false) { continue; }
                     if let Some(reason) = self.s.export_view_refusal() {
                         self.status(cx, reason);
                     } else if revision == self.s.doc.revision() {
                         self.export_to(cx, path.clone(), stl);
                     } else {
-                        self.s.export_destination = Some((path.clone(), stl.format));
-                        self.status(cx, &format!("Preparing {}", stl.format.label()));
-                        self.show_export_dialog_when_ready(cx);
+                        let document = self.s.path.clone();
+                        let format = stl.format;
+                        self.start_file(cx, path.clone(), FileOperation::Save, move |path| {
+                            let checked = export::chosen_output(path.to_owned(), document.as_deref(), format)?;
+                            Ok(FileResult::ExportDestination(checked, format))
+                        });
                     }
                 }
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Save)) => {
@@ -3920,7 +3951,7 @@ mod tests {
             app.s.doc.add(ShapeKind::Box);
             let revision = app.s.doc.revision();
             if launch {
-                app.read_document(&mut cx, path.clone(), true, false);
+                app.read_document(&mut cx, path.clone(), true, None);
             } else {
                 app.s.asked = Some(Asked::Open(revision));
                 app.handle_actions(&mut cx, &[Box::new(FileDialogAction::FileSelected {

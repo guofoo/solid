@@ -1,5 +1,5 @@
 //! Publication decisions belong to the file worker. Only the response to a conflict touches the UI.
-use super::{claim_target, publish, target, OpenClaim};
+use super::{claim_identity, publish, OpenClaim};
 use crate::{dialog_destination, App, Command, Discard, Elsewhere, FileOperation, FileResult};
 use makepad_widgets::*;
 use solid_model::{FileVersion, WriteMode};
@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 #[derive(Clone)]
 pub(crate) struct Observed {
-    target: PathBuf,
+    pub(crate) target: PathBuf,
     version: Option<FileVersion>,
 }
 
@@ -38,6 +38,7 @@ impl SaveFailure {
 
 impl App {
     pub(crate) fn write_document(&mut self, cx: &mut Cx, path: PathBuf, mode: WriteMode, request: SaveRequest) {
+        if self.commit_reply_field(cx) == Some(false) { return; }
         let before = self.s.doc.revision();
         let note = self.s.editor.as_mut().and_then(|e| e.drawing.save_chain(&mut self.s.doc, e.id));
         if self.s.doc.revision() != before { self.document_changed(cx); }
@@ -51,11 +52,12 @@ impl App {
         let initial_link_target = self.s.initial_link_target.clone();
         self.start_file(cx, path, FileOperation::Save, move |path| {
             let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
-            let target = target(path, mode).map_err(|error| format!("Could not save \"{name}\". {error}"))?;
+            let target = mode.destination(path).map_err(|error| format!("Could not save \"{name}\". {error}"))?;
             let recover = matches!(request, SaveRequest::Ordinary | SaveRequest::Overwrite(_));
             let probe = matches!(request, SaveRequest::SaveAs) && mode == WriteMode::Replace;
+            let changed_destination = || format!("{name} changed on disk during Save As. Choose the destination again");
             let conflict = |reason| {
-                let observed = super::target(path, WriteMode::Replace).map_err(|e| e.to_string()).and_then(Observed::read);
+                let observed = WriteMode::Replace.destination(path).map_err(|e| e.to_string()).and_then(Observed::read);
                 Ok(FileResult::SaveConflict(reason, observed))
             };
             let previous = match request {
@@ -69,19 +71,28 @@ impl App {
                 SaveRequest::Approved(observed) | SaveRequest::Overwrite(observed) => {
                     if observed.target != target {
                         if recover { return conflict(super::changed(&name)); }
-                        return Err(super::changed(&name));
+                        return Err(changed_destination());
                     }
                     observed.version
                 }
                 SaveRequest::SaveAs if probe => Observed::read(target.clone())?.version,
                 SaveRequest::SaveAs => None,
             };
-            let lease = match claim_target(target.clone(), current, !probe) {
+            let inode = previous.as_ref().and_then(FileVersion::unix_identity);
+            let lease = match claim_identity(target.clone(), inode, current, !probe) {
                 Ok(OpenClaim::Held(lease)) => Some(lease),
                 Ok(OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::SaveAs(mode, Observed { target, version: previous }))),
                 Err(_) => None,
             };
+            let mut published_lease = None;
             let result = snapshot.write_recorded_at(mode, &target, |stage, dest, new| {
+                // Reserve the staged inode before it becomes visible under the chosen name.
+                if let Some(held) = &lease {
+                    if let Ok(OpenClaim::Held(next)) = claim_identity(
+                        target.clone(), new.unix_identity(), Some(held.clone()), true) {
+                        published_lease = Some(next);
+                    }
+                }
                 if recover || mode == WriteMode::Replace {
                     publish(stage, dest, &name, previous.as_ref(), new, super::exchange)
                 } else {
@@ -90,8 +101,9 @@ impl App {
                 }
             });
             match result {
-                Ok(version) => Ok(FileResult::Saved(revision, note, version, lease)),
+                Ok(version) => Ok(FileResult::Saved(revision, note, version, published_lease)),
                 Err(SaveFailure::Conflict(reason)) if recover => conflict(reason),
+                Err(SaveFailure::Conflict(_)) => Err(changed_destination()),
                 Err(error) => Err(error.message()),
             }
         });

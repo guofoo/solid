@@ -54,7 +54,7 @@ The v0.25 “Sketch more” hidden-window tour is `demos/v0.25.sh`.
   display, distances between points, faces, straight edges and hole axes, and hole diameters.
   The panel shows volume, surface area, centre of mass and mass at the entered density.
 - **Files**: undo and redo, save and open (every older file version still opens), STL export and exact STEP export.
-  When another copy of Solid has a file open, choose Open Anyway or Cancel in the window.
+  When another copy has the file open, Open and Save As both ask before continuing.
 - **Toolbar**: every command has an icon over its name.
 
 Geometry is exact since v0.6: bodies are built by a B-rep kernel, so a cylinder's volume reads

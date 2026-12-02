@@ -1,8 +1,9 @@
 //! Conditional publication for ordinary Save. Save As has an explicit destination.
 mod recovery;
 pub(super) use recovery::{Observed, SaveRequest};
-use solid_model::{FileVersion, WriteMode};
-use std::{fs, io, path::Path};
+use solid_model::FileVersion;
+#[cfg(test)] use solid_model::WriteMode;
+use std::{fs, io, path::{Path, PathBuf}, sync::Arc};
 
 fn appeared(name: &str) -> String {
     format!("{name} appeared on disk after this document was started")
@@ -114,64 +115,114 @@ mod tests {
 /// Each open document holds a shared OS lock. The lock file is stable across
 /// Save's atomic replacement and remains safe to reuse after a crash.
 pub(super) struct OpenDocument {
-    canonical: std::path::PathBuf,
-    lease: fs::File,
+    canonical: PathBuf,
+    lease: Arc<fs::File>,
+    inode: Option<((u64, u64), Arc<fs::File>)>,
+}
+
+impl OpenDocument {
+    pub(super) fn holds_version(&self, version: &FileVersion) -> bool {
+        self.inode.as_ref().map(|(key, _)| *key) == version.unix_identity()
+    }
 }
 
 pub(super) enum OpenClaim {
-    Held(std::sync::Arc<OpenDocument>),
+    Held(Arc<OpenDocument>),
     Elsewhere,
 }
 
-pub(super) fn claim(path: &Path, current: Option<std::sync::Arc<OpenDocument>>, anyway: bool)
+#[cfg(test)]
+pub(super) fn claim(path: &Path, current: Option<Arc<OpenDocument>>, anyway: bool)
     -> io::Result<OpenClaim>
 {
-    claim_target(target(path, WriteMode::Replace)?, current, anyway)
+    claim_target(WriteMode::Replace.destination(path)?, current, anyway)
 }
 
-/// Resolve the leaf once, including a chain ending at a file that does not yet exist.
-/// CreateNew reserves the chosen directory entry itself.
-pub(super) fn target(path: &Path, mode: WriteMode) -> io::Result<std::path::PathBuf> {
-    let resolved = mode.destination(path)?;
-    let name = resolved.file_name().ok_or_else(|| io::Error::other("That is not the name of a file."))?;
-    let parent = resolved.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
-    Ok(parent.canonicalize()?.join(name))
-}
-
-pub(super) fn claim_target(canonical: std::path::PathBuf, current: Option<std::sync::Arc<OpenDocument>>, anyway: bool)
+pub(super) fn claim_target(canonical: PathBuf, current: Option<Arc<OpenDocument>>, anyway: bool)
     -> io::Result<OpenClaim>
 {
-    let current = current.filter(|held| held.canonical == canonical);
-    if let (true, Some(current)) = (anyway, &current) { return Ok(OpenClaim::Held(current.clone())); }
+    #[cfg(unix)]
+    let inode = match canonical.metadata() {
+        Ok(meta) if meta.is_file() => {
+            use std::os::unix::fs::MetadataExt;
+            Some((meta.dev(), meta.ino()))
+        }
+        Ok(_) => None,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+        Err(error) => return Err(error),
+    };
+    #[cfg(not(unix))]
+    let inode = None;
+    claim_identity(canonical, inode, current, anyway)
+}
+
+// The pathname reservation spans atomic replacement. The inode reservation catches hard links.
+pub(super) fn claim_identity(canonical: PathBuf, inode: Option<(u64, u64)>,
+    current: Option<Arc<OpenDocument>>, anyway: bool) -> io::Result<OpenClaim> {
+    let current_path = current.as_ref().filter(|held| held.canonical == canonical);
+    if anyway {
+        if let Some(held) = current_path.filter(|held| held.inode.as_ref().map(|(key, _)| *key) == inode) {
+            return Ok(OpenClaim::Held(held.clone()));
+        }
+    }
 
     let registry = std::env::temp_dir().join("solid-open-documents");
     fs::create_dir_all(&registry)?;
-    let open = |path| fs::OpenOptions::new().read(true).write(true).create(true).truncate(false).open(path);
-    // Serialize probing and acquisition; a second copy cannot slip between the
-    // exclusive probe and the shared lock. All of this runs on the file worker.
-    let gate = open(registry.join("gate"))?;
-    gate.lock()?;
-    // Stable across application versions and across atomic replacement of a file.
+    // Open the registry entries before taking the gate. Directory I/O can be slow under load.
     let key = canonical.as_os_str().as_encoded_bytes().iter().fold(0xcbf29ce484222325_u64, |hash, &b|
         (hash ^ u64::from(b)).wrapping_mul(0x100000001b3));
-    let held = match current {
-        Some(current) => {
-            // A document already open here can still be open in an approved
-            // second copy. Skip our own lease while probing under the gate.
-            current.lease.unlock()?;
-            let result = available(&current.lease);
-            current.lease.lock_shared()?;
-            if !result? { return Ok(OpenClaim::Elsewhere); }
-            current
-        }
-        None => {
-            let lease = open(registry.join(format!("{key:016x}")))?;
-            if !anyway && !available(&lease)? { return Ok(OpenClaim::Elsewhere); }
-            lease.lock_shared()?;
-            std::sync::Arc::new(OpenDocument { canonical, lease })
-        }
+    let path_lease = match current_path {
+        Some(held) => held.lease.clone(),
+        None => Arc::new(open_lock(&registry.join(format!("{key:016x}")))?),
     };
-    Ok(OpenClaim::Held(held))
+    let inode_lock = if let Some((dev, ino)) = inode {
+        let own = current.as_ref().and_then(|d| d.inode.as_ref()).filter(|(id, _)| *id == (dev, ino));
+        let lock = match own {
+            Some((_, held)) => held.clone(),
+            None => Arc::new(open_lock(&registry.join(format!("inode-{dev:x}-{ino:x}")))?),
+        };
+        Some(((dev, ino), lock, own.is_some()))
+    } else { None };
+    // Serialize probing and acquisition; a second copy cannot slip between the
+    // exclusive probe and the shared lock. All of this runs on the file worker.
+    let gate = open_lock(&registry.join("gate"))?;
+    // A wedged process can hold the registry gate even though the document is writable.
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+    loop {
+        match gate.try_lock() {
+            Ok(()) => break,
+            Err(fs::TryLockError::WouldBlock) if std::time::Instant::now() < deadline =>
+                std::thread::sleep(std::time::Duration::from_millis(5)),
+            Err(error) => return Err(error.into()),
+        }
+    }
+    let Some(lease) = reserve(path_lease, current_path.is_some(), anyway)?
+        else { return Ok(OpenClaim::Elsewhere); };
+    let inode = if let Some((key, lock, own)) = inode_lock {
+        let Some(lease) = reserve(lock, own, anyway)? else { return Ok(OpenClaim::Elsewhere); };
+        Some((key, lease))
+    } else { None };
+    Ok(OpenClaim::Held(Arc::new(OpenDocument { canonical, lease, inode })))
+}
+
+fn open_lock(path: &Path) -> io::Result<fs::File> {
+    fs::OpenOptions::new().read(true).write(true).create(true).truncate(false).open(path)
+}
+
+/// Called under the gate. Exclude our own shared lock from an exclusive probe.
+fn reserve(lease: Arc<fs::File>, own: bool, anyway: bool) -> io::Result<Option<Arc<fs::File>>> {
+    if own {
+        if !anyway {
+            lease.unlock()?;
+            let free = available(&lease);
+            lease.try_lock_shared()?;
+            if !free? { return Ok(None); }
+        }
+    } else {
+        if !anyway && !available(&lease)? { return Ok(None); }
+        lease.try_lock_shared()?;
+    }
+    Ok(Some(lease))
 }
 
 fn available(lease: &fs::File) -> io::Result<bool> {
@@ -187,7 +238,7 @@ mod open_tests {
     use super::*;
     use std::{io::{Read, Write}, process::{Command, Stdio}, time::{Duration, Instant}};
 
-    fn held(claim: OpenClaim) -> std::sync::Arc<OpenDocument> {
+    fn held(claim: OpenClaim) -> Arc<OpenDocument> {
         let OpenClaim::Held(lease) = claim else { panic!("another copy still holds the file") };
         lease
     }

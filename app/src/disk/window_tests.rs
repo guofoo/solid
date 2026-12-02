@@ -51,14 +51,16 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
     const CHILD: &str = "SOLID_TEST_BROKEN_REGISTRY";
     const WARNING: &str = "Cannot tell whether the file is open in another copy of Solid";
     if std::env::var_os(CHILD).is_none() {
-        for first in ["open", "save-as"] {
+        for first in ["open", "save-as", "busy-gate"] {
             let dir = std::env::temp_dir().join(format!("solid-broken-registry-{}-{first}", std::process::id()));
             std::fs::create_dir(&dir).unwrap();
-            std::fs::write(dir.join("solid-open-documents"), b"leave this alone").unwrap();
+            let registry = dir.join("solid-open-documents");
+            if first == "busy-gate" { std::fs::create_dir(&registry).unwrap(); }
+            else { std::fs::write(&registry, b"leave this alone").unwrap(); }
             let result = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "disk::window_tests::registry_failure_allows_open_save_as_and_save_and_warns_once"])
                 .env(CHILD, first).env("TMPDIR", &dir).status().unwrap();
-            assert_eq!(std::fs::read(dir.join("solid-open-documents")).unwrap(), b"leave this alone");
+            if first != "busy-gate" { assert_eq!(std::fs::read(&registry).unwrap(), b"leave this alone"); }
             std::fs::remove_dir_all(dir).unwrap();
             assert!(result.success(), "{first}");
         }
@@ -70,6 +72,15 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
     let mut original = Document::new();
     original.add(ShapeKind::Cylinder);
     original.save(&path).unwrap();
+    let (done, wait) = std::sync::mpsc::channel::<()>();
+    let gate = if std::env::var(CHILD).unwrap() == "busy-gate" {
+        let gate = std::fs::File::create(std::env::temp_dir().join("solid-open-documents/gate")).unwrap();
+        gate.lock().unwrap();
+        Some(std::thread::spawn(move || {
+            let _ = wait.recv_timeout(std::time::Duration::from_secs(8));
+            drop(gate);
+        }))
+    } else { None };
     if std::env::var(CHILD).unwrap() == "open" {
         app.open_from(&mut cx, path.clone());
         wait_for_file(&mut cx, &mut app);
@@ -79,6 +90,8 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
         save_reply(&mut cx, &mut app, copy.clone());
         assert_eq!(Document::open(&copy).unwrap().items(), app.s.doc.items());
     }
+    drop(done);
+    if let Some(gate) = gate { gate.join().unwrap(); }
     assert!(app.ui.label(&cx, ids!(status)).text().contains(WARNING));
     app.s.doc.add(ShapeKind::Sphere);
     save_reply(&mut cx, &mut app, copy.clone());
@@ -102,7 +115,7 @@ fn creating_a_dangling_links_target_keeps_its_real_path_leased() {
         std::os::unix::fs::symlink("second.solid", &alias).unwrap();
         std::os::unix::fs::symlink(&path, dir.join("second.solid")).unwrap();
         if !save_as {
-            app.read_document(&mut cx, alias.clone(), true, false);
+            app.read_document(&mut cx, alias.clone(), true, None);
             wait_for_file(&mut cx, &mut app);
         }
         app.s.doc.add(ShapeKind::Sphere);
@@ -189,4 +202,105 @@ fn a_second_disk_change_needs_a_fresh_overwrite_and_failed_reload_keeps_edits() 
     assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
     assert!(!app.s.doc.is_modified());
     std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn open_anyway_does_not_approve_another_held_target_after_a_link_moves() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let dir = std::env::temp_dir().join(format!("solid-open-retarget-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let path = dir.join("shortcut.solid");
+    let targets = [dir.join("one.solid"), dir.join("two.solid")];
+    let _leases = targets.each_ref().map(|p| {
+        Document::new().save(p).unwrap();
+        let disk::OpenClaim::Held(lease) = disk::claim(p, None, false).unwrap() else { panic!() };
+        lease
+    });
+    std::os::unix::fs::symlink(&targets[0], &path).unwrap();
+    app.s.doc.add(ShapeKind::Box);
+    app.open_from(&mut cx, path.clone());
+    wait_for_file(&mut cx, &mut app);
+    assert!(app.ui.view(&cx, ids!(open_conflict)).visible());
+    std::fs::remove_file(&path).unwrap();
+    std::os::unix::fs::symlink(&targets[1], &path).unwrap();
+    press(&mut cx, &mut app, ids!(open_anyway));
+    wait_for_file(&mut cx, &mut app);
+    assert!(app.ui.view(&cx, ids!(open_conflict)).visible(), "the second target had no approval");
+    assert_eq!(app.s.doc.items()[0].name, "Box 1");
+    press(&mut cx, &mut app, ids!(open_anyway));
+    wait_for_file(&mut cx, &mut app);
+    assert!(app.s.doc.items().is_empty());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_hard_link_warns_for_the_current_file_and_releases_the_displaced_inode() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let dir = std::env::temp_dir().join(format!("solid-hardlink-lease-{}", std::process::id()));
+    std::fs::create_dir(&dir).unwrap();
+    let path = dir.join("part.solid");
+    let old = dir.join("before.solid");
+    let new = dir.join("after.solid");
+    Document::new().save(&path).unwrap();
+    std::fs::hard_link(&path, &old).unwrap();
+    app.open_from(&mut cx, path.clone());
+    wait_for_file(&mut cx, &mut app);
+    assert!(matches!(disk::claim(&old, None, false).unwrap(), disk::OpenClaim::Elsewhere));
+    app.s.doc.add(ShapeKind::Box);
+    app.save(&mut cx);
+    wait_for_file(&mut cx, &mut app);
+    std::fs::hard_link(&path, &new).unwrap();
+    assert!(matches!(disk::claim(&new, None, false).unwrap(), disk::OpenClaim::Elsewhere));
+    assert!(matches!(disk::claim(&old, None, false).unwrap(), disk::OpenClaim::Held(_)));
+    let (mut other_cx, mut other) = widget_tree_without_a_window();
+    other.s.doc.add(ShapeKind::Cone);
+    save_reply(&mut other_cx, &mut other, new.clone());
+    assert!(other.ui.view(&other_cx, ids!(open_conflict)).visible());
+    assert_eq!(Document::open(&new).unwrap().items(), app.s.doc.items());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn save_anyway_keeps_a_later_edit_to_the_held_destination() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let path = std::env::temp_dir().join(format!("solid-save-anyway-race-{}.solid", std::process::id()));
+    let mut other = Document::new();
+    other.save(&path).unwrap();
+    let disk::OpenClaim::Held(_held) = disk::claim(&path, None, false).unwrap() else { panic!() };
+    app.s.doc.add(ShapeKind::Box);
+    save_reply(&mut cx, &mut app, path.clone());
+    other.add(ShapeKind::Sphere);
+    other.save(&path).unwrap();
+    press(&mut cx, &mut app, ids!(open_anyway));
+    wait_for_file(&mut cx, &mut app);
+    assert_eq!(Document::open(&path).unwrap().items(), other.items());
+    assert!(app.s.doc.is_modified() && app.s.path.is_none());
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("Choose the destination again"));
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn overwrite_and_save_copy_include_the_property_still_being_edited() {
+    for copy in [false, true] {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let path = std::env::temp_dir().join(format!("solid-recovery-draft-{}-{copy}.solid", std::process::id()));
+        let copy_path = path.with_extension("copy.solid");
+        app.s.path = Some(path.clone());
+        app.command(&mut cx, Command::Add(ShapeKind::Box));
+        std::fs::write(&path, b"another file").unwrap();
+        app.save(&mut cx);
+        wait_for_file(&mut cx, &mut app);
+        if copy {
+            press(&mut cx, &mut app, ids!(conflict_save_as));
+            app.ui.text_input(&cx, ids!(conflict_name)).set_text(&mut cx, &copy_path.to_string_lossy());
+        }
+        app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "71");
+        press(&mut cx, &mut app, if copy { ids!(save_copy) } else { ids!(overwrite_file) });
+        wait_for_file(&mut cx, &mut app);
+        let saved = Document::open(if copy { &copy_path } else { &path }).unwrap();
+        assert!(saved.to_json().contains(r#""width": 71.0"#), "saved the previous Width");
+        if copy { std::fs::remove_file(copy_path).unwrap(); }
+        std::fs::remove_file(path).unwrap();
+    }
 }
