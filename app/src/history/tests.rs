@@ -685,3 +685,19 @@ fn selecting_a_part_heading_and_another_parts_feature_deletes_each_at_its_own_sc
     assert!(app.s.doc.undo());
     assert_eq!(app.s.doc.items(),before);
 }
+
+#[test]
+fn imported_stock_is_a_heading_without_a_feature_and_a_later_fillet_is_its_first_row() {
+    let step = include_str!("../../../crates/engine/tests/step_fixtures/inch-tetrahedron.stp");
+    let (doc, _) = solid_model::Document::from_step(step).unwrap();
+    let stock = doc.roots()[0].id;
+    let mut s = State { doc, ..Default::default() };
+    let rows = s.tree_rows();
+    assert_eq!(rows.len(), 1);
+    assert!(rows[0].heading);
+    assert_eq!(rows[0].name, s.doc.item(stock).unwrap().name);
+    let round = s.doc.fillet(stock, 1., vec![]).unwrap();
+    let rows = s.tree_rows();
+    assert_eq!(rows.iter().map(|r| (r.id, r.depth)).collect::<Vec<_>>(), [(round, 0), (round, 1)]);
+    assert_eq!(rows[0].name, s.doc.item(stock).unwrap().name);
+}

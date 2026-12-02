@@ -27,6 +27,37 @@ An eleven-hole plate shows twelve feature rows at one indent.
 - Labels expose numeric feature fields and driving sketch dimensions. A depth set by
   a face or another automatic end is controlled by **End** in the panel.
 
+## v0.27 “Exchange in” (2026-12-02)
+
+- **Import STEP** beside **Open** starts an untitled document from a `.step` or `.stp`
+  file. Each accepted solid has a named tree row. Pick a cylindrical bore to measure its
+  diameter, drill or round the part, or sketch on a flat face. Save as a `.solid` file to
+  keep the geometry and its named picks even after the exchange file is moved.
+- `solid part.step` opens the part. `solid --export-stl out.stl part.step` and
+  `solid --export-step out.step part.step` convert it without a window. Units and rigid
+  placements are applied during import. A failed solid is listed with the reason and
+  the others still open. If all fail, the current document stays in place.
+- A document containing imported geometry uses file version 24. Opening a native file
+  with unfamiliar fields now reports how many, shows up to three names and explains
+  that Save will drop them. Archived pattern previews stay quiet.
+
+`demos/v0.27.sh` reads back the five exchange samples, measures a bracket bore and
+saves a drilled, filleted bracket. It checks the section, named picks, edited volume,
+inch units, partial imports and refusal of a broken file.
+
+**Known problems**
+
+- Compatibility has been checked with Solid's exchange files and hand-authored AP203,
+  AP214 and AP242 files. Files written by SolidWorks, Fusion, Onshape and FreeCAD still
+  need a by-hand check.
+- Import reads closed advanced B-reps. Offset surfaces, faceted or open surface bodies,
+  assembly occurrences and non-rigid placements require a different export from the
+  originating system. Colour, annotations and design history are outside this exchange.
+- A spline trim that crosses its parameter seam, or a revolution with an unbounded
+  radial generating line, can be refused. For swept surfaces or surfaces with implicit
+  uniform knots, export with the 3D curve as the preferred trim. The refusal identifies
+  the solid and boundary.
+
 ## v0.22 “Sketch on the part” (2026-12-02)
 
 - In **Edit Sketch** on a flat face, click a support edge and press **Convert**. Shift-click

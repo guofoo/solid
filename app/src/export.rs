@@ -239,7 +239,7 @@ pub(super) fn suggested_name(path: Option<&Path>, format: Format) -> String {
 
 fn export_file((output, document): (PathBuf, PathBuf)) -> Result<String, String> {
     check_destination(&output, Some(&document))?;
-    let doc = Document::open(&document)?;
+    let doc = crate::import::cli_document(&document)?;
     let mut engine = MeshEngine::new();
     let mut omitted = Vec::new();
     let mut snapshot = Export::from_document(&doc, |root| {
@@ -271,7 +271,7 @@ pub(super) fn command_line() -> Option<i32> {
                 Format::Stl => export_file((output,document)),
                 Format::Step => {
                     check_output(&output,Some(&document),format)?;
-                    let encoded = encode_step(&Document::open(&document)?, &Default::default())?;
+                    let encoded = encode_step(&crate::import::cli_document(&document)?, &Default::default())?;
                     encoded.write(&output,Some(&document),WriteMode::Replace)?;
                     Ok(encoded.success(&output))
                 }

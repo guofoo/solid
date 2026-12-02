@@ -2,6 +2,14 @@
 //! including across Undo. A new feature therefore needs no name transfer.
 use super::*;
 
+fn stock_name(stock: &Item, number: u64) -> String {
+    if matches!(stock.kind, Kind::Imported(_)) {
+        stock.name.clone()
+    } else {
+        format!("Part {number}")
+    }
+}
+
 impl Document {
     fn part_stocks(&self) -> Vec<(ItemId, &Item)> {
         let by_id: HashMap<_, _> = self.items.iter().enumerate().map(|(index, i)| (i.id, (index, i))).collect();
@@ -71,9 +79,9 @@ impl Document {
         let mut numbers = HashMap::new();
         for (index, (_, stock, number)) in self.numbered_stocks().into_iter().enumerate() {
             let ordinal = index as u64 + 1;
-            if stock.part_name.as_deref() == Some(&format!("Part {ordinal}")) {
+            if stock.part_name.as_deref() == Some(stock_name(stock, ordinal).as_str()) {
                 names.remove(&stock.id);
-            } else if stock.part_name.is_none() && ordinal != number {
+            } else if stock.part_name.is_none() && ordinal != number && !matches!(stock.kind, Kind::Imported(_)) {
                 numbers.insert(stock.id, number);
             }
         }
@@ -83,7 +91,7 @@ impl Document {
     pub fn part_headings(&self) -> Vec<(ItemId, String)> {
         self.numbered_stocks()
             .into_iter()
-            .map(|(root, s, n)| (root, s.part_name.clone().unwrap_or_else(|| format!("Part {n}"))))
+            .map(|(root, s, n)| (root, s.part_name.clone().unwrap_or_else(|| stock_name(s, n))))
             .collect()
     }
 
@@ -106,7 +114,7 @@ impl Document {
         let Some((_, stock, n)) = self.numbered_stocks().into_iter().find(|(id, _, _)| *id == root) else {
             return false;
         };
-        let name = (text != format!("Part {n}")).then(|| text.to_owned());
+        let name = (text != stock_name(stock, n)).then(|| text.to_owned());
         self.change(stock.id, |s| s.part_name = name)
     }
 }

@@ -179,7 +179,12 @@ impl State {
         let mut owners = Vec::new();
         for pick in &self.picks {
             selected.remove(&pick.body);
-            if let Some(row) = self.picked_delete_row(pick) { owners.push(row); }
+            if let Some(row) = self.picked_delete_row(pick) {
+                if let Some(root) = self.doc.item(row).filter(|i| matches!(i.kind, Kind::Imported(_)))
+                    .and_then(|_| root_of(&self.doc, row)) {
+                    unknown.insert(root.id);
+                } else { owners.push(row); }
+            }
             else { unknown.insert(pick.body); }
         }
         selected.extend(owners);
@@ -205,6 +210,8 @@ impl State {
                     if let Some(stock) = stock { pending.push((stock, depth, false)); }
                     continue;
                 }
+                // An imported stock has a STEP product name but no feature history of its own.
+                if depth == 1 && matches!(item.kind, Kind::Imported(_)) { continue; }
                 rows.push(ObjectRow {
                     id: item.id,
                     heading: false,
@@ -305,6 +312,7 @@ impl State {
             Kind::Revolve { .. } => "Revolve (degrees)".into(),
             Kind::Extrude { .. } if super::features::cut_tool(&self.doc, item.id) => "Depth (mm), Draft (degrees)".into(),
             Kind::Extrude { .. } => "Height (mm), Draft (degrees)".into(),
+            Kind::Imported(body) => format!("Imported STEP solid ({} faces)",body.face_count()),
             Kind::Shape(_) | Kind::Fillet { .. } | Kind::Chamfer { .. }
             | Kind::Shell { .. } | Kind::Hole { .. } => "Size (mm)".into(),
             Kind::Pattern { pattern: solid_model::PatternKind::Linear { .. } | solid_model::PatternKind::LinearEdge { .. }, .. } => "Linear Pattern".into(),

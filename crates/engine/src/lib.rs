@@ -13,6 +13,7 @@ mod display;
 mod combination;
 pub use combination::CombinationReport;
 mod exact;
+pub use exact::import::{import_step, ImportedBody, StepImport};
 pub use exact::step::{StepError, StepFile};
 mod names;
 mod approximation;
@@ -127,6 +128,7 @@ pub const EXACT_GROUP_LIMIT: usize = 32;
 /// A solid to build, in its own local frame (mm, Y up).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Solid {
+    Imported(ImportedBody),
     /// Resolve a stocked extrusion end on the worker before evaluating its Boolean.
     ExtrudeUntil { stock: Box<Solid>, tool: Box<Solid>, mode: BoolMode, end: ExtrusionLimit },
     OnFace(Box<OnFace>),
