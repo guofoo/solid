@@ -525,33 +525,70 @@ fn an_export_worker_error_preserves_a_discard_warning_through_status_hover_and_t
 fn the_recovered_root_measure_and_stl_use_the_same_mesh_on_undo_redo_and_reopen() {
     use super::*;
     use solid_model::ShapeKind;
-    let mut s=State::default();
-    let b=s.doc.add(ShapeKind::Box);
-    let h=s.doc.hole(b,3.,None,solid_engine::FacePick{point:[0.,10.,0.],normal:[0.,1.,0.]}).unwrap();
-    let f=s.doc.fillet(h,1.,vec![]).unwrap();
-    let miss=solid_engine::FacePick{point:[100.,10.,0.],normal:[0.,1.,0.]};
-    s.doc.set_hole_pick(h,miss);
-    let file=s.doc.to_json();
+    let mut s = State::default();
+    let b = s.doc.add(ShapeKind::Box);
+    let h = s
+        .doc
+        .hole(
+            b,
+            3.,
+            None,
+            solid_engine::FacePick {
+                point: [0., 10., 0.],
+                normal: [0., 1., 0.],
+            },
+        )
+        .unwrap();
+    let f = s.doc.fillet(h, 1., vec![]).unwrap();
+    let miss = solid_engine::FacePick {
+        point: [100., 10., 0.],
+        normal: [0., 1., 0.],
+    };
+    s.doc.set_hole_pick(h, miss);
+    let file = s.doc.to_json();
     for transition in 0..3 {
-        if transition==1 {
-            assert!(s.doc.undo()); s.next_job();
+        if transition == 1 {
+            assert!(s.doc.undo());
+            s.next_job();
             assert!(s.history.parts.is_empty());
-            let good=MeshEngine::new().build(&s.doc.tagged_solid_of(f).unwrap()).unwrap();
-            s.accept_body(f,Ok(good));
+            let good = MeshEngine::new()
+                .build(&s.doc.tagged_solid_of(f).unwrap())
+                .unwrap();
+            s.accept_body(f, Ok(good));
             assert!(s.export_snapshot().unwrap().omitted.is_empty());
             assert!(s.doc.redo());
-        } else if transition==2 { s=State::default(); s.doc=Document::from_json(&file).unwrap(); }
+        } else if transition == 2 {
+            s = State::default();
+            s.doc = Document::from_json(&file).unwrap();
+        }
         s.next_job();
-        let history=s.doc.build_history(f,&mut MeshEngine::new(),&||false).unwrap();
-        let shown=history.rows[&f].mesh.clone().unwrap();
-        let view=Some(Arc::new(view_mesh(&shown)));
-        let note=s.install_history(history::EvaluatedPart{revision:s.root_builds.revision,document:s.doc.revision(),root:f,history,view}).unwrap();
-        assert_eq!(note,"Hole 1 failed. The rest of Fillet 1 is built without it");
-        let snap=s.export_snapshot().unwrap();
-        assert!(Arc::ptr_eq(&shown,&snap.bodies[0].0));
-        let stl=snap.encode().unwrap();
+        let history = s
+            .doc
+            .build_history(f, &mut MeshEngine::new(), &|| false)
+            .unwrap();
+        let shown = history.rows[&f].mesh.clone().unwrap();
+        let view = Some(Arc::new(view_mesh(&shown)));
+        let note = s
+            .install_history(history::EvaluatedPart {
+                revision: s.root_builds.revision,
+                document: s.doc.revision(),
+                root: f,
+                history,
+                view,
+            })
+            .unwrap();
+        assert_eq!(
+            note,
+            "Hole 1 failed. The rest of Fillet 1 is built without it"
+        );
+        let snap = s.export_snapshot().unwrap();
+        assert!(Arc::ptr_eq(&shown, &snap.bodies[0].0));
+        let stl = snap.encode().unwrap();
         assert!(stl.source_description().contains("without Hole 1 (failed)"));
-        assert_eq!(s.measure(s.doc.item(f).unwrap()),mass_properties::BodyMeasures::from_mesh(&shown).size_and_volume());
-        assert_eq!(s.doc.to_json(),file);
+        assert_eq!(
+            s.measure(s.doc.item(f).unwrap()),
+            mass_properties::BodyMeasures::from_mesh(&shown).size_and_volume()
+        );
+        assert_eq!(s.doc.to_json(), file);
     }
 }

@@ -1477,50 +1477,77 @@ fn choosing_another_named_piece_of_the_same_top_reports_the_piece_and_can_be_und
 fn all_four_finishing_commands_wrap_the_shown_stock_below_the_rollback_anchor() {
     for tool in MODIFIERS {
         let (mut s, base, mesh) = box_scene();
-        let anchor = s.doc.chamfer(base,0.5,vec![]).unwrap();
-        s.selection=vec![anchor];
+        let anchor = s.doc.chamfer(base, 0.5, vec![]).unwrap();
+        s.selection = vec![anchor];
         s.roll_back();
-        if matches!(tool,Finish::Hole|Finish::Shell) {
-            pick_face(&mut s,base,top(&mesh),[4.,10.,0.]);
+        if matches!(tool, Finish::Hole | Finish::Shell) {
+            pick_face(&mut s, base, top(&mesh), [4., 10., 0.]);
         }
-        let before=s.doc.items().to_vec();
-        let id=create(&mut s,tool);
-        assert_eq!(s.rollback_body(),Some(id));
-        assert_eq!(s.doc.inputs_of(id)[0].id,base);
-        assert_eq!(s.doc.roots()[0].id,anchor);
-        assert!(s.doc.undo()); assert_eq!(s.doc.items(),before);
+        let before = s.doc.items().to_vec();
+        let id = create(&mut s, tool);
+        assert_eq!(s.rollback_body(), Some(id));
+        assert_eq!(s.doc.inputs_of(id)[0].id, base);
+        assert_eq!(s.doc.roots()[0].id, anchor);
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.items(), before);
     }
 }
 
 #[test]
 fn a_lost_edge_can_be_repaired_on_a_fillet_that_built_without_an_earlier_hole() {
-    let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
-    let mut engine=MeshEngine::new();
-    let b=app.s.doc.add(ShapeKind::Box);
-    let h=app.s.doc.hole(b,3.,None,FacePick{point:[90.,10.,0.],normal:[0.,1.,0.]}).unwrap();
-    let f=app.s.doc.fillet(h,1.,vec![[20.,0.,15.]]).unwrap();
-    let c=app.s.doc.chamfer(f,1.,vec![[90.,10.,0.]]).unwrap();
-    app.s.worker=Some(crate::display_worker());
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let mut engine = MeshEngine::new();
+    let b = app.s.doc.add(ShapeKind::Box);
+    let h = app
+        .s
+        .doc
+        .hole(
+            b,
+            3.,
+            None,
+            FacePick {
+                point: [90., 10., 0.],
+                normal: [0., 1., 0.],
+            },
+        )
+        .unwrap();
+    let f = app.s.doc.fillet(h, 1., vec![[20., 0., 15.]]).unwrap();
+    let c = app.s.doc.chamfer(f, 1., vec![[90., 10., 0.]]).unwrap();
+    app.s.worker = Some(crate::display_worker());
     app.document_changed(&mut cx);
-    let deadline=std::time::Instant::now()+std::time::Duration::from_secs(12);
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
     while !app.s.history.parts.contains_key(&c) {
-        app.take_built(&mut cx); assert!(std::time::Instant::now()<deadline);
+        app.take_built(&mut cx);
+        assert!(std::time::Instant::now() < deadline);
         std::thread::yield_now();
     }
     assert!(app.s.history.has_body(f) && app.s.failure_text(f).is_none());
     assert!(app.s.failure_text(c).is_some());
-    app.pick(&mut cx,Some(c),false);
+    app.pick(&mut cx, Some(c), false);
     while app.s.waiting_for_repair_input() {
-        app.take_built(&mut cx); assert!(std::time::Instant::now()<deadline);
+        app.take_built(&mut cx);
+        assert!(std::time::Instant::now() < deadline);
         std::thread::yield_now();
     }
-    assert_eq!(app.s.scene_bodies()[0].id,f);
-    let hit=[-20.,0.,15.];
-    let edge=app.s.bodies[&f].mesh.edge_at(hit).unwrap();
-    app.s.pick_part(Some(PickedPart{body:f,part:Part::Edge(edge),point:hit,normal:[0.;3]}),false);
-    let job=app.s.repick_job().unwrap();
-    assert!(app.s.finish_modifier(evaluate(job)).unwrap().contains("Updated Chamfer 1"));
-    let history=app.s.doc.build_history(c,&mut engine,&||false).unwrap();
-    assert_eq!(history.omitted,[h].into());
+    assert_eq!(app.s.scene_bodies()[0].id, f);
+    let hit = [-20., 0., 15.];
+    let edge = app.s.bodies[&f].mesh.edge_at(hit).unwrap();
+    app.s.pick_part(
+        Some(PickedPart {
+            body: f,
+            part: Part::Edge(edge),
+            point: hit,
+            normal: [0.; 3],
+        }),
+        false,
+    );
+    let job = app.s.repick_job().unwrap();
+    assert!(app
+        .s
+        .finish_modifier(evaluate(job))
+        .unwrap()
+        .contains("Updated Chamfer 1"));
+    let history = app.s.doc.build_history(c, &mut engine, &|| false).unwrap();
+    assert_eq!(history.omitted, [h].into());
     assert!(history.rows[&c].mesh.is_some());
 }

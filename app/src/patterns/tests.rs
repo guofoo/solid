@@ -1049,20 +1049,38 @@ fn both_delete_commands_name_the_repeating_mirror_even_after_it_is_renamed() {
 #[test]
 fn all_three_repetitions_insert_below_the_anchor_and_keep_their_world_axes() {
     for tool in TOOLS {
-        let mut s=State::default();
-        let base=s.doc.add(ShapeKind::Box);
-        let hole=s.doc.hole(base,2.,None,solid_engine::FacePick {
-            point:[-5.,10.,0.],normal:[0.,1.,0.]}).unwrap();
-        let upper=s.doc.fillet(hole,1.,vec![]).unwrap();
-        s.doc.set_rotation(upper,[0.,90.,0.]);
-        s.selection=vec![upper]; s.roll_back();
-        let before=s.doc.items().to_vec();
-        let (id,_)=create(&mut s,tool);
-        assert_eq!(s.doc.item(id).unwrap().kind.whole_body(),Some(false));
-        assert_eq!(s.rollback_body(),Some(id));
-        assert_eq!(s.doc.inputs_of(id)[0].id,hole);
-        let m=crate::features::world_matrix(&s.doc,id);
-        for (x,y) in m.iter().flatten().zip(solid_viewport::math::IDENTITY.iter().flatten()) { assert!((x-y).abs()<1e-8); }
-        assert!(s.doc.undo()); assert_eq!(s.doc.items(),before);
+        let mut s = State::default();
+        let base = s.doc.add(ShapeKind::Box);
+        let hole = s
+            .doc
+            .hole(
+                base,
+                2.,
+                None,
+                solid_engine::FacePick {
+                    point: [-5., 10., 0.],
+                    normal: [0., 1., 0.],
+                },
+            )
+            .unwrap();
+        let upper = s.doc.fillet(hole, 1., vec![]).unwrap();
+        s.doc.set_rotation(upper, [0., 90., 0.]);
+        s.selection = vec![upper];
+        s.roll_back();
+        let before = s.doc.items().to_vec();
+        let (id, _) = create(&mut s, tool);
+        assert_eq!(s.doc.item(id).unwrap().kind.whole_body(), Some(false));
+        assert_eq!(s.rollback_body(), Some(id));
+        assert_eq!(s.doc.inputs_of(id)[0].id, hole);
+        let m = crate::features::world_matrix(&s.doc, id);
+        for (x, y) in m
+            .iter()
+            .flatten()
+            .zip(solid_viewport::math::IDENTITY.iter().flatten())
+        {
+            assert!((x - y).abs() < 1e-8);
+        }
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.items(), before);
     }
 }

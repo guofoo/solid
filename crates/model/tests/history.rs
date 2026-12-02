@@ -218,3 +218,47 @@ fn inserting_between_a_pattern_and_its_seed_cannot_silently_retarget_the_pattern
     assert_eq!((d.to_json(), d.revision()), before);
     assert_eq!(d.history_input(row), Ok(h));
 }
+
+#[test]
+fn a_tool_with_no_solid_skips_only_its_combination_and_suppressing_it_skips_the_tool_entirely() {
+    for mode in [CombineMode::Union, CombineMode::Cut] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let a = doc.add(ShapeKind::Box);
+        let b = doc.add(ShapeKind::Cylinder);
+        doc.set_position(b, [1000., 0., 0.]);
+        let tool = doc.combine(CombineMode::Intersect, &[a, b]).unwrap();
+        let join = doc.combine(mode, &[stock, tool]).unwrap();
+        let round = doc.fillet(join, 1., vec![]).unwrap();
+        let mut engine = MeshEngine::new();
+        let result = doc.build_history(round, &mut engine, &|| false).unwrap();
+        assert!(result.rows[&tool].mesh.is_none());
+        assert!(result.rows[&join].waiting_for.is_none());
+        assert!(result.rows[&join]
+            .reason
+            .as_ref()
+            .unwrap()
+            .contains("its tool Intersect 1 failed"));
+        assert_eq!(result.omitted, [join].into());
+        assert!(result.rows[&round].reason.is_none());
+        let volume = result.rows[&round].mesh.as_ref().unwrap().volume;
+        doc.set_suppressed(join, true);
+        let suppressed = doc.build_history(round, &mut engine, &|| false).unwrap();
+        assert!(!suppressed.rows.contains_key(&tool));
+        assert_eq!(suppressed.failed_items(&doc).count(), 0);
+        assert_eq!(
+            suppressed.rows[&round].mesh.as_ref().unwrap().volume,
+            volume
+        );
+
+        let calls = std::cell::Cell::new(0);
+        let saved = doc.to_json();
+        assert!(doc
+            .build_history(round, &mut engine, &|| {
+                calls.set(calls.get() + 1);
+                calls.get() > 12
+            })
+            .is_none());
+        assert_eq!(doc.to_json(), saved);
+    }
+}

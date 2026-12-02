@@ -536,13 +536,27 @@ fn a_point_and_its_face_on_rolled_back_stock_use_the_position_of_the_body_shown(
     s.doc.set_rotation(round, [0., 0., 90.]);
     s.selection = vec![round];
     s.roll_back();
-    let mesh = MeshEngine::new().build(&s.doc.solid_of(stock).unwrap()).unwrap();
-    let face = mesh.face_info.iter().position(|f| f.normal == Some([0., 1., 0.])).unwrap();
+    let mesh = MeshEngine::new()
+        .build(&s.doc.solid_of(stock).unwrap())
+        .unwrap();
+    let face = mesh
+        .face_info
+        .iter()
+        .position(|f| f.normal == Some([0., 1., 0.]))
+        .unwrap();
     s.accept_body(stock, Ok(mesh));
-    let end = s.measurement_point(Hit {
-        body: stock, part: Some(Part::Face(face as u32)), point: [0., 10., 0.],
-    }).unwrap();
-    assert!(length(sub(end.point, [30., 30., 0.])) < 1e-8, "{:?}", end.point);
+    let end = s
+        .measurement_point(Hit {
+            body: stock,
+            part: Some(Part::Face(face as u32)),
+            point: [0., 10., 0.],
+        })
+        .unwrap();
+    assert!(
+        length(sub(end.point, [30., 30., 0.])) < 1e-8,
+        "{:?}",
+        end.point
+    );
     let plane = end.face.unwrap();
     assert!(length(sub(plane.normal, [-1., 0., 0.])) < 1e-8);
     assert!(plane.distance_from([30., 30., 0.]) < 1e-8);
