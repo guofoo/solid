@@ -65,11 +65,12 @@ class Window:
     def finish(self):
         self.press('Finish Sketch')
     def save(self):
+        before = self.file.read_bytes()
         self.press('Save')
         def saved():
-            try: return json.loads(self.file.read_text())
-            except (OSError, ValueError): return {}
-        return wait(saved, lambda d: any('pick_names' in i for i in d.get('items',[])), 'saved picks')
+            data = self.file.read_bytes()
+            return json.loads(data) if data != before else None
+        return wait(saved, lambda d: d is not None, 'new document saved')
 
 def check_ink(frame, positions, color):
     # sips ships with macOS. Read the pixels from the same GPU frame saved by the demo.
@@ -193,8 +194,7 @@ with opened(lines) as w:
         if i<3: w.key('Escape'); w.expect('The outline is open at 2 points')
     w.expect('1 closed outline'); w.finish(); w.press('Extrude'); w.volume('Extrude 1',8000)
     w.press('Undo'); w.expect('button "Sketch 1"'); w.press('Redo'); w.volume('Extrude 1',8000)
-    w.press('Save')
-    wait(lambda:json.loads(lines.read_text()),lambda d:len(d['items'])==2,'saved line rectangle')
+    assert len(w.save()['items'])==2
 with opened(lines) as w: w.volume('Extrude 1',8000)
 print('ok   rectangle from four separately committed Line gestures, extrude, undo/redo and reopen')
 print('PASS')
