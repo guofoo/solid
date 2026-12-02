@@ -3,10 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.14 are done and tagged (the newest is v0.14.5). v0.15 to
-v0.19 are being built at the same time. The owner asked for the order below to be followed
-after a review; the review kept the order and grouped the items by mechanism (decision
-N-048).**
+**Status (2026-12-02): v0.1 to v0.14 and v0.19 are done and tagged. v0.15 to v0.18 are being
+built at the same time. The owner asked for the order below to be followed after a review;
+the review kept the order and grouped the items by mechanism (decision N-048).**
 
 ## How this roadmap works
 
@@ -239,9 +238,25 @@ Demo script: a 60 mm plate with a fillet on a short edge, stretched to 200 mm; t
 tour's part resized; a hole and its chamfered rim following edits; an edge removed by
 deleting its sketch line, and the message; an older file with point picks building as before.
 
+### v0.19 "Everyday"
+
+Timebox: half a day. Done on 2026-12-02, in under an hour, ahead of v0.15 to v0.18, which were
+started with it. `demos/v0.19.sh` plays the demo below and checks it.
+
+- The model view without perspective, with a Perspective button (decision N-051).
+- Fields take units and sums: "12mm", "0.5in", "3+4", "60/2", "90deg".
+- A warning in the window when a file is already open in another copy of Solid, with Open
+  Anyway and Cancel (decision N-053).
+- A linear pattern's direction picked from a straight edge, which it then follows.
+
+Demo script: the six views as true elevations, checked on frames; Perspective on and off; a
+box sized with "1in" and "20+5" and turned by "90deg"; the same file opened twice and both
+answers; a row of holes along a slanted edge and the slant changed.
+
 ## Next
 
-Five versions in work at the same time, each half a day's timebox. Every item comes from a
+Five versions were started at the same time on 2026-12-02, each with half a day's timebox;
+v0.19 landed first and is under Done. Every item comes from a
 by-hand session or from the known problems of v0.14.5. They are grouped so that each version
 has one mechanism and one place in the code.
 
@@ -281,16 +296,6 @@ the hole come back without a pick.
 
 Demo script: the four samples exported; each file read back by a reader written for the test
 and its volume compared with the body's; a body that is only "about" left out and named.
-
-### v0.19 "Everyday"
-
-- The model view without perspective, with a Perspective button (decision N-051).
-- Fields take units and sums: "12mm", "0.5in", "3+4", "60/2".
-- A warning when a file is already open in another copy of Solid.
-- A pattern's direction picked from an edge.
-
-Demo script: the six views as true elevations; a box sized with "1in" and "20+5"; the same
-file opened twice; a row of holes along a slanted edge.
 
 ### After this batch (proposed)
 

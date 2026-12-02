@@ -33,7 +33,8 @@ impl From<graph::BrepFailure> for BuildError {
 }
 
 impl Exact {
-    pub(crate) fn waiting_for_cpu(&self) -> Arc<std::sync::atomic::AtomicBool> {
+    pub(crate) fn retire(&self) -> Arc<std::sync::atomic::AtomicBool> {
+        self.worker.retire();
         self.worker.waiting_for_cpu()
     }
 

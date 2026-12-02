@@ -20,6 +20,9 @@
 //! waits again, first of its class. A caller lends its own token while it waits. The worker
 //! starts at its first body: a document without B-rep parts never pays for one.
 
+mod threads;
+pub use threads::{kernel_threads, KernelThreads};
+
 use crate::guard::{caught, guarded, stack_size, BrepError, CancelToken};
 use crate::names::{self, Names};
 use crate::ops::{self, Body};
@@ -38,7 +41,7 @@ use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
-use std::sync::atomic::{AtomicIsize, Ordering};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{channel, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
@@ -130,6 +133,7 @@ pub struct Engine {
     // A cancelled caller can leave before the worker reaches its next checkpoint.
     abandoned: Mutex<Option<Receiver<Result<Answer, BrepFailure>>>>,
     jobs: OnceLock<Mutex<Sender<Job>>>,
+    thread_id: OnceLock<std::thread::ThreadId>,
     shared: Arc<Shared>,
 }
 
@@ -147,9 +151,8 @@ struct Shared {
     /// still show.
     notes: Mutex<(HashMap<Key, (StepNote, u64)>, u64)>,
     /// Jobs of a class above Background sent and not started: a Background job running gives way
-    /// while there are any. Counted once sent, so a job counted is in the channel or waiting; the
-    /// worker may start one before it is counted (below zero meanwhile).
-    ahead: AtomicIsize,
+    /// while there are any. Reserve before delivery; a failed send releases its reservation.
+    ahead: AtomicUsize,
 }
 
 struct Held {
@@ -158,6 +161,18 @@ struct Held {
 }
 
 impl Shared {
+    fn send_counted<E>(&self, class: u8, send: impl FnOnce() -> Result<(), E>) -> Result<(), E> {
+        if class >= makepad_cpu_budget::BACKGROUND {
+            return send();
+        }
+        self.ahead.fetch_add(1, Ordering::Release);
+        let result = send();
+        if result.is_err() {
+            self.ahead.fetch_sub(1, Ordering::AcqRel);
+        }
+        result
+    }
+
     fn committed(&self) -> MutexGuard<'_, Arc<HashSet<Key>>> {
         self.committed.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
@@ -189,6 +204,13 @@ impl Shared {
 }
 
 impl Engine {
+    /// Record that the host replaced this worker after its deadline.
+    pub fn retire(&self) {
+        if let Some(&id) = self.thread_id.get() {
+            threads::retire(id);
+        }
+    }
+
     /// Admission state outlives a retired worker. A caller can avoid adding
     /// more waiting threads while the same CPU budget is still exhausted.
     pub fn waiting_for_cpu(&self) -> Arc<std::sync::atomic::AtomicBool> {
@@ -239,18 +261,15 @@ impl Engine {
         let jobs = self.jobs.get_or_init(|| {
             let (tx, rx) = channel::<Job>();
             let shared = self.shared.clone();
-            let spawned = std::thread::Builder::new().name("brep".into()).stack_size(stack_size()).spawn(move || serve(rx, shared));
-            if let Err(e) = spawned {
-                eprintln!("[brep] the worker thread did not start: {e}");
+            match threads::spawn(move || serve(rx, shared)) {
+                Ok(id) => { let _ = self.thread_id.set(id); }
+                Err(e) => eprintln!("[brep] the worker thread did not start: {e}"),
             }
             Mutex::new(tx)
         });
-        let ahead = job.class < makepad_cpu_budget::BACKGROUND;
-        jobs.lock().map_err(|_| "the B-rep worker is gone".to_string())?.send(job).map_err(|_| "the B-rep worker is gone".to_string())?;
-        if ahead {
-            self.shared.ahead.fetch_add(1, Ordering::Release);
-        }
-        Ok(())
+        let jobs = jobs.lock().map_err(|_| "the B-rep worker is gone".to_string())?;
+        self.shared.send_counted(job.class, || jobs.send(job))
+            .map_err(|_| "the B-rep worker is gone".to_string())
     }
 
     fn ask(&self, steps: Vec<BrepStep>, want: Want, cancelled: Option<&dyn Fn() -> bool>) -> Result<Answer, BrepFailure> {
@@ -1437,6 +1456,28 @@ pub fn select_edges(k: &Kernel, b: &mut Body, sel: &EdgeSel, names: Option<&[Nam
 #[cfg(test)]
 mod deadline_tests {
     use super::*;
+
+    #[test]
+    fn priority_is_reserved_at_delivery_and_restored_on_send_failure() {
+        use makepad_cpu_budget::{BACKGROUND, VISIBLE};
+        let shared = Shared::default();
+        // Another visible job is already waiting. A failed send must preserve its reservation.
+        shared.ahead.store(1, Ordering::Release);
+        for (class, expected) in [(VISIBLE, 2), (BACKGROUND, 1)] {
+            let result = shared.send_counted(class, || {
+                assert_eq!(shared.ahead.load(Ordering::Acquire), expected);
+                Err("disconnected")
+            });
+            assert_eq!(result, Err("disconnected"));
+            assert_eq!(shared.ahead.load(Ordering::Acquire), 1);
+        }
+        shared.send_counted(VISIBLE, || {
+            // The receiver may take the new job before send returns.
+            assert_eq!(shared.ahead.fetch_sub(1, Ordering::AcqRel), 2);
+            Ok::<_, ()>(())
+        }).unwrap();
+        assert_eq!(shared.ahead.load(Ordering::Acquire), 1);
+    }
 
     #[test]
     fn a_cancelled_kernel_call_cannot_accumulate_jobs_behind_an_endless_loop() {

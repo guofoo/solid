@@ -87,7 +87,7 @@ impl MeshEngine {
         let bounded_stop = || stop() || deadline.expired();
         let result = deadline.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop), &bounded_stop));
         if deadline.expired() {
-            self.retired_wait = Some(exact.waiting_for_cpu());
+            self.retired_wait = Some(exact.retire());
             *exact = crate::exact::Exact::default();
             check_cancelled(stop)?;
             return Ok(Refinement::TimedOut);
