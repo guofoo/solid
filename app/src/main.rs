@@ -14,6 +14,7 @@ mod dimensions;
 mod disk;
 mod export;
 mod features;
+mod part_sketch;
 mod extrusion_ends;
 mod field_number;
 use field_number::{Quantity, read_value};
@@ -219,6 +220,7 @@ script_mod! {
                         sketch_marks := CheckBox{text: "Marks"}
                         sketch_trim := ModeButton{text: "Trim" draw_icon.svg: crate_resource("self:resources/icons/feature.cut.svg")}
                         sketch_centre_rect := ModeButton{text: "Centre Rectangle" draw_icon.svg: crate_resource("self:resources/icons/sketch.rectangle.svg")}
+                        part_ready := Label{visible: false text: ""}
                     }
                     relation_bar := Toolbar{
                         visible: false
@@ -237,6 +239,12 @@ script_mod! {
                         sketch_row := ToolbarButton{text: "Sketch Row" draw_icon.svg: crate_resource("self:resources/icons/feature.linear_pattern.svg")}
                         sketch_offset := ToolbarButton{text: "Offset" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.parallel.svg")}
                         sketch_mirror := ToolbarButton{text: "Sketch Mirror" draw_icon.svg: crate_resource("self:resources/icons/feature.mirror.svg")}
+                        part_sketch_bar := View{
+                            visible: false width: Fit height: Fit flow: Right spacing: 3
+                            convert := ToolbarButton{text: "Convert" draw_icon.svg: crate_resource("self:resources/icons/sketch.convert.svg")}
+                            replace_edge := ToolbarButton{text: "Replace Reference" draw_icon.svg: crate_resource("self:resources/icons/sketch.reference.replace.svg")}
+                            release_edge := ToolbarButton{text: "Release Reference" draw_icon.svg: crate_resource("self:resources/icons/sketch.reference.release.svg")}
+                        }
                     }
                     section_bar := Toolbar{
                         visible: false
@@ -298,7 +306,8 @@ script_mod! {
                                 constraint_rows := View{visible: false width: Fill height: Fit flow: Down}
                                 separate_body := CheckBox{visible: false text: "Separate body"}
                                 both_sides := CheckBox{visible: false text: "Both sides"}
-                                centre_slot := View{visible: false width: Fill height: 28
+                                centre_slot := View{visible: false width: Fill height: 28 flow: Right spacing: 3
+                                    from_edges := ButtonOutline{text:"From two edges"}
                                     centre_hole := ButtonOutline{
                                         visible: false text: "Centre"
                                         draw_bg +: {border_color: #x687b93 border_color_hover: #x425e80 border_color_down: #x334c68}
@@ -530,12 +539,16 @@ struct State {
     section_request: u64,
     pending_sections: Option<sections::Pending>,
     hole_inputs: HashMap<ItemId, Arc<Mesh>>,
+    hole_entries: HashMap<ItemId, (solid_engine::FacePick, solid_engine::FacePick)>,
     shown_hole_face: Option<finish::HoleFace>,
+    hole_draft: Option<(ItemId, u64, [f64; 2])>,
     sketch_face_query: Option<finish::SketchFaceQuery>,
     last_face_sketch: Option<(ItemId, u64)>,
     nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
+    part_sketches: HashMap<ItemId, part_sketch::Support>,
     sketch_frames: HashMap<ItemId, solid_engine::SketchFrame>,
     sketch_pick_target: Option<ItemId>,
+    edge_hole: Option<finish::EdgeHole>,
     sketch_readout: std::cell::RefCell<Option<(u64, ItemId, String)>>,
     failures: HashMap<ItemId, String>,
     bodies: HashMap<ItemId, BuiltBody>,
@@ -566,6 +579,7 @@ impl State {
     }
 
     fn repair_input(&self) -> Option<ItemId> {
+        if let Some(mode)=&self.edge_hole {if self.selection==[mode.id] && mode.revision==self.doc.revision(){return self.doc.inputs_of(mode.id).first().map(|i|i.id)}}
         if let Some(body) = self.rollback_body() { return Some(body); }
         let id = self.repair_view?;
         if self.doc.item(id)?.reference_plane().is_some() {
@@ -649,7 +663,9 @@ impl State {
         if let Some(worker) = &self.failed_worker { worker.cancel(); }
         self.history = Default::default();
         self.sketch_frames.clear();
+        self.part_sketches.clear();
         self.sketch_pick_target = None;
+        self.edge_hole=None;
         self.bodies.clear();
         self.picks.clear();
         self.part_owners.clear();
@@ -659,6 +675,8 @@ impl State {
         self.nested_measures.clear();
         self.last_combination_notices.clear();
         self.hole_inputs.clear();
+        self.hole_entries.clear();
+        self.hole_draft = None;
         self.shown_hole_face = None;
         self.failures.clear();
         self.preparing_stl = None;
@@ -706,6 +724,7 @@ impl State {
         self.part_owners.retain(|id| self.selection.contains(id));
         self.unmapped_view_rows.retain(|id| self.selection.contains(id));
         self.check_rollback_selection();
+        if self.edge_hole.as_ref().is_some_and(|p|self.selection!=[p.id]||p.revision!=self.doc.revision()||self.tool!=Tool::Select){self.edge_hole=None;}
         self.repair_view = self.selected_repair();
         let input = self.repair_input();
         let sketch_pick = self.sketch_pick_target.is_some_and(|id| self.selection == [id]);
@@ -855,12 +874,16 @@ impl Default for State {
             section_request: 0,
             pending_sections: None,
             hole_inputs: HashMap::new(),
+            hole_entries: HashMap::new(),
             shown_hole_face: None,
+            hole_draft: None,
             sketch_face_query: None,
             last_face_sketch: None,
             nested_measures: HashMap::new(),
             sketch_frames: HashMap::new(),
+            part_sketches: HashMap::new(),
             sketch_pick_target: None,
+            edge_hole: None,
             sketch_readout: Default::default(),
             failures: HashMap::new(),
             bodies: HashMap::new(),
@@ -895,6 +918,7 @@ pub struct App {
     builds_waiting_for_release: bool,
     #[rust]
     pending_hole_fields: Option<replacement::PendingHoleFields>,
+    #[rust] edge_reply:Option<finish::EdgeReply>,
     #[rust]
     pending_face_sketch: Option<finish::PendingFaceSketch>,
     #[rust]
@@ -906,6 +930,7 @@ pub struct App {
     edit_status: Option<EditStatus>,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
+    #[rust]
     #[rust]
     waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
 }
@@ -1083,15 +1108,106 @@ impl FieldExit {
         !matches!(self, Self::Blur(_))
     }
 
-    fn finish_on_face(self, doc: &mut Document, id: ItemId, field: Field, shown: &str, face: Option<&finish::HoleFace>, end_face: Option<solid_engine::PickName>) -> Option<String> {
+    fn finish_displayed(self, state: &mut State, id: ItemId, field: Field, shown: &str) -> Option<String> {
+        if matches!(&self, Self::Blur(text) if text == shown) {
+            return None;
+        }
+        if matches!(field, Field::Outline(..) | Field::Point(..) | Field::Dimension(_)) {
+            if let Some(pose) = state.display_pose(id) {
+                return state
+                    .doc
+                    .edit_on_part(id, Some(&pose), |d| Ok(self.finish(d, id, field, shown)))
+                    .unwrap_or_else(Some);
+            }
+        }
         if let (Field::ExtrusionEnd, Self::Return(text) | Self::Blur(text)) = (field, &self) {
-            return (shown != text).then(|| extrusion_ends::edit_end(doc, id, text, end_face));
+            return (shown != text).then(|| {
+                let face = state.extrusion_end_face(id);
+                extrusion_ends::edit_end(&mut state.doc, id, text, face)
+            });
+        }
+        self.finish_on_face(
+            &mut state.doc,
+            id,
+            field,
+            shown,
+            state.shown_hole_face.as_ref(),
+            &mut state.hole_draft,
+        )
+    }
+
+    fn finish_on_face(
+        self,
+        doc: &mut Document,
+        id: ItemId,
+        field: Field,
+        shown: &str,
+        face: Option<&finish::HoleFace>,
+        draft: &mut Option<(ItemId, u64, [f64; 2])>,
+    ) -> Option<String> {
+        if matches!(self, Self::Escape) {
+            *draft = None;
         }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
-            if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
-                return (shown != text).then(|| match face {
-                    Some(face) => face.place(doc, id, Some((i - 2, text))),
-                    None => "Pick a flat face on the input and press Use Pick to place the hole".into(),
+            if let solid_model::Kind::Hole { at, .. } = doc.item(id)?.kind {
+                if shown == text {
+                    return None;
+                }
+                let Some(face) = face else {
+                    return Some("Pick a flat face on the input and press Use Pick to place the hole".into());
+                };
+                let value = match read_value(text.trim(), Quantity::Length) {
+                    Ok(value) => value,
+                    Err(error) => return Some(error.message(text)),
+                };
+                let edge_distances = doc.hole_edge_distances(id);
+                if edge_distances.is_some() && value < 0. {
+                    return Some("An edge distance must be zero or greater.".into());
+                }
+                let mut uv = draft
+                    .filter(|(hole, rev, _)| *hole == id && *rev == doc.revision())
+                    .map_or_else(
+                        || edge_distances.unwrap_or_else(|| face.coordinates(at)),
+                        |(_, _, uv)| uv,
+                    );
+                uv[i - 2] = value;
+                let message = format!(
+                    "{} {} mm",
+                    (if edge_distances.is_some() {
+                        ["Edge 1", "Edge 2"]
+                    } else {
+                        ["X", "Y"]
+                    })[i - 2],
+                    show_number(value)
+                );
+                if edge_distances.is_some() {
+                    return Some(match face.0.at_edge_distances(&doc.item(id)?.pick_names, uv) {
+                        Ok((pick, names)) => {
+                            doc.begin_group();
+                            doc.set_hole_pick(id, pick);
+                            doc.set_pick_names(id, names);
+                            doc.end_group();
+                            *draft = None;
+                            message
+                        }
+                        Err(err) => {
+                            *draft = Some((id, doc.revision(), uv));
+                            format!(
+                                "{}. Edit the distances or press Escape to cancel.",
+                                err.message.trim_end_matches('.')
+                            )
+                        }
+                    });
+                }
+                return Some(match face.commit_offset(doc, id, uv, message) {
+                    Ok(message) => {
+                        *draft = None;
+                        message
+                    }
+                    Err(_) => {
+                        *draft = Some((id, doc.revision(), uv));
+                        "Centre outside the face. Edit the other coordinate or press Escape to cancel.".into()
+                    }
                 });
             }
         }
@@ -1322,10 +1438,9 @@ impl App {
     fn commit_reply_field(&mut self, cx: &mut Cx) -> Option<bool> {
         let id = self.s.props_item?;
         let revision = self.s.doc.revision();
-        for &(key, field, ref shown) in &self.s.shown_fields {
+        for (key, field, ref shown) in self.s.shown_fields.clone() {
             let text = self.ui.text_input(cx, &[key]).text();
-            let end_face = matches!(field, Field::ExtrusionEnd).then(|| self.s.extrusion_end_face(id)).flatten();
-            if let Some(message) = FieldExit::Blur(text).finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref(), end_face) {
+            if let Some(message) = FieldExit::Blur(text).finish_displayed(&mut self.s, id, field, shown) {
                 let changed = revision != self.s.doc.revision();
                 if changed { self.document_changed(cx); } else { self.status(cx, &message); }
                 return Some(changed);
@@ -1393,6 +1508,7 @@ impl App {
         // Leave replies in their generation-checked queues until the release actions have run.
         self.builds_waiting_for_release = cx.fingers.any_areas_captured() || !self.s.accepts_commands();
         if self.builds_waiting_for_release { return; }
+        self.take_edge_hole(cx);
         if let Some(reply) = self.s.modifier_worker.as_ref().and_then(Worker::poll) {
             let command = self.s.pending_pattern.as_ref().filter(|p| p.current(&self.s))
                 .map(|p| Command::Pattern(p.tool())).or_else(|| self.s.pending_modifier.as_ref()
@@ -1510,7 +1626,7 @@ impl App {
             if built.revision == self.s.nested_builds.revision {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
-                    let sketch_frame=result.as_ref().is_ok_and(|m|m.sketch_frame.is_some() && m.sketch_frame.as_ref()!=self.s.sketch_frames.get(&id))
+                    let sketch_frame=result.as_ref().is_ok_and(|m|m.sketch_frame.is_some() && (m.sketch_frame.as_ref()!=self.s.sketch_frames.get(&id) || m.exact))
                         || result.is_err() && self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some());
                     checked.push(id);
                     if let Some(message) = self.s.accept_measure(id, result) { build_errors.push((id, message)); }
@@ -1521,6 +1637,7 @@ impl App {
                 changed = true;
             }
         }
+        self.announce_edge_input(cx);
         self.take_face_sketch(cx);
         self.take_plane(cx);
         if let Some((revision, answer)) = self.pending_sketch_hint.as_ref().and_then(|(rev, rx)| Some((*rev, rx.try_recv().ok()?))) {
@@ -1533,12 +1650,12 @@ impl App {
         let hole_fields = self.take_hole_fields();
         if let Some((id, Some(face))) = hole_fields {
             let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
-            let uv = face.coordinates(at);
+            let uv = self.s.hole_draft.filter(|(hole,rev,_)| *hole == id && *rev == self.s.doc.revision()).map_or_else(||self.s.doc.hole_edge_distances(id).unwrap_or_else(||face.coordinates(at)), |(_,_,uv)| uv);
             for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
                 self.ui.widget(cx, path).set_visible(cx, true);
                 self.show_field(cx, path, Field::Size(i + 2), show_number(uv[i]));
             }
-            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, true);
+            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.doc.hole_edge_distances(id).is_none());
             self.s.shown_hole_face = Some(face);
             self.finish_hole_notice(cx);
         } else if let Some((id, None)) = hole_fields {
@@ -1562,6 +1679,7 @@ impl App {
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
             self.refresh_measure(cx);
             self.refresh_pick_labels(cx);
+            self.refresh_part_ready(cx);
             if self.ui.label(cx, ids!(status)).text() == parts::UPDATING_PICK
                 && self.s.picks.iter().all(|p| self.s.bodies.get(&p.body).is_some_and(|b| b.current)) {
                 self.status(cx, &self.s.selection_status());
@@ -1610,6 +1728,21 @@ impl App {
         );
     }
 
+    fn refresh_part_ready(&self, cx: &mut Cx) {
+        let attached = self.s.editor.as_ref().filter(|e| e.on_picked_face || self.s.doc.sketch_attachment(e.id).is_some());
+        self.ui.widget(cx, ids!(part_ready)).set_visible(cx, attached.is_some());
+        if let Some(editor) = attached {
+            let help = if self.s.part_sketches.get(&editor.id).is_some_and(|p| !p.edges.is_empty()) {
+                "Pick a support edge or face"
+            } else if self.s.nested_builds.pending.contains(&editor.id) {
+                "Checking support edges"
+            } else {
+                "Part references need an exact support body"
+            };
+            self.ui.label(cx, ids!(part_ready)).set_text(cx, help);
+        }
+    }
+
     fn refresh_panels(&mut self, cx: &mut Cx) {
         let s = &self.s;
         let sketching = s.editor.is_some();
@@ -1618,6 +1751,8 @@ impl App {
         self.ui.check_box(cx, ids!(sketch_marks)).set_active(cx, self.s.show_marks, Animate::No);
         self.ui.view(cx, ids!(sketch_bar)).set_visible(cx, sketching);
         self.ui.view(cx, ids!(relation_bar)).set_visible(cx, sketching);
+        self.ui.view(cx,ids!(part_sketch_bar)).set_visible(cx, s.editor.as_ref().is_some_and(|e|e.on_picked_face || s.doc.sketch_attachment(e.id).is_some()));
+        self.refresh_part_ready(cx);
         // The object list.
         self.ui.object_list(cx, ids!(object_list)).set_rows(cx, s.tree_rows());
 
@@ -1636,7 +1771,9 @@ impl App {
         self.refresh_pick_labels(cx);
         self.ui.view(cx, ids!(props)).set_visible(cx, single.is_some());
         self.s.shown_fields.clear();
-        self.s.props_item = single.as_ref().map(|item| item.id);
+        let item_id = single.as_ref().map(|item| item.id);
+        self.s.hole_draft = self.s.hole_draft.filter(|(id,rev,_)| Some(*id) == item_id && *rev == self.s.doc.revision());
+        self.s.props_item = item_id;
         self.queue_missing_hole_fields(cx);
         if let Some(item) = &single {
             self.show_field(cx, ids!(name), Field::Name, item.name.clone());
@@ -1662,8 +1799,10 @@ impl App {
                     if features::cut_tool(&self.s.doc, item.id) { params[0] = ("Depth", show_number(height.abs())); }
                 }
                 if let solid_model::Kind::Hole { at, .. } = item.kind {
-                    let uv = self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at));
-                    for (i, label) in ["X", "Y"].into_iter().enumerate() {
+                    let uv = self.s.hole_draft.map(|(_,_,uv)| uv).or_else(||self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at)));
+                    let edges=self.s.doc.hole_edge_distances(item.id);
+                    let uv=self.s.hole_draft.map(|r|r.2).or(edges).or(uv);
+                    for (i,label) in (if edges.is_some(){["Edge 1","Edge 2"]}else{["X","Y"]}).into_iter().enumerate() {
                         params.push((label, uv.map(|v| show_number(v[i])).unwrap_or_default()));
                     }
                 }
@@ -1693,8 +1832,10 @@ impl App {
             } else if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
+            let edge_values=self.s.doc.hole_edge_distances(item.id);
+            self.ui.button(cx,ids!(from_edges)).set_text(cx,if self.s.edge_hole.is_some(){"Cancel edge picks"}else if edge_values.is_some(){"Use X and Y"}else{"From two edges"});
             self.ui.widget(cx, ids!(centre_slot)).set_visible(cx, matches!(item.kind, solid_model::Kind::Hole { .. }));
-            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id));
+            self.ui.widget(cx, ids!(centre_hole)).set_visible(cx, (self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id)) && edge_values.is_none());
             let whole = item.kind.whole_body().filter(|_| self.s.doc.inputs_of(item.id)[0].kind.repeatable());
             self.ui.widget(cx, ids!(whole_body)).set_visible(cx, whole.is_some());
             if let Some(value) = whole {
@@ -2177,7 +2318,7 @@ impl App {
         };
         let mut message = None;
         let mut ended = false;
-        for &(key, field, ref shown) in &self.s.shown_fields {
+        for (key, field, ref shown) in self.s.shown_fields.clone() {
             let input = self.ui.text_input(cx, &[key]);
             let exit = if let Some(actions) = actions {
                 if input.escaped(actions) {
@@ -2200,8 +2341,7 @@ impl App {
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
-            let end_face = matches!(field, Field::ExtrusionEnd).then(|| self.s.extrusion_end_face(id)).flatten();
-            if let Some(status) = exit.finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref(), end_face) {
+            if let Some(status) = exit.finish_displayed(&mut self.s, id, field, shown) {
                 message = Some(status);
             }
         }
@@ -2522,6 +2662,9 @@ impl MatchEvent for App {
             }
         }
         for (id, command) in [
+            (ids!(convert), Command::Sketch(SketchCommand::Part(part_sketch::Action::Convert))),
+            (ids!(replace_edge), Command::Sketch(SketchCommand::Part(part_sketch::Action::Replace))),
+            (ids!(release_edge), Command::Sketch(SketchCommand::Part(part_sketch::Action::Release))),
             (ids!(sketch_front), Command::Sketch(SketchCommand::New(Plane::Xy))),
             (ids!(sketch_top), Command::Sketch(SketchCommand::New(Plane::Xz))),
             (ids!(sketch_right), Command::Sketch(SketchCommand::New(Plane::Yz))),
@@ -2626,6 +2769,10 @@ impl MatchEvent for App {
                     if self.s.waiting_for_repair_input() => {
                         self.status(cx, "The repair input is still building. Pick it when it appears.");
                     }
+                ViewportAction::PickPart {body,part,point,normal,..} if self.s.edge_hole.is_some()=>{
+                    self.pick_edge_hole(cx,PickedPart{body,part,point,normal});
+                }
+                ViewportAction::Pick{..} if self.s.edge_hole.is_some()=>{}
                 ViewportAction::Pick { id, .. } if self.s.section_face_pending() => {
                     if id.is_some_and(|id| self.s.doc.item(id).is_some_and(|i| i.reference_plane().is_some())) {
                         self.choose_section_reference(cx, id.unwrap());
@@ -2669,11 +2816,13 @@ impl MatchEvent for App {
                 }
                 ViewportAction::SketchPick { at, label, additive } => {
                     let hit = |g: &solid_engine::SketchGeometry| dimensions::hit_projected(g, at, |p| viewport.project_sketch_point(p));
-                    let message = if let Some(label) = label {
+                    let replacement = self.s.editor.as_ref().is_some_and(|e| e.choosing_reference)
+                        .then(|| viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.choose_reference_at(p,r))).flatten();
+                    let message = if let Some(message) = replacement { message } else if let Some(label) = label {
                         self.s.pick_label_with(label as u32, additive, hit).unwrap_or_else(str::to_owned)
                     } else {
-                        let pick = self.s.editor.as_ref().and_then(|e| self.s.doc.sketch_geometry(e.id)).and_then(|g| hit(&g));
-                        self.s.select_sketch(pick, additive)
+                        let pick = self.s.editor.as_ref().and_then(|e| self.s.pick_geometry(e.id)).and_then(|g| hit(&g));
+                        pick.is_none().then(||viewport.sketch_plane_hit(at).and_then(|(p,r)| self.s.pick_source_at(p,r,additive))).flatten().unwrap_or_else(|| self.s.select_sketch(pick, additive))
                     };
                     self.status(cx, &message);
                     self.document_changed(cx);
@@ -2696,11 +2845,26 @@ impl MatchEvent for App {
                             _ => None,
                         };
                         let point = if e.drawing.tool == SketchTool::Trim { viewport.unsnapped_sketch_pointer().unwrap_or(point) } else { point };
-                        let effect = e.drawing.place(point, reach, sketch_tools::Placement { point: existing, free });
+                        if e.drawing.tool != SketchTool::Trim && !free && existing.is_none() && self.s.doc.sketch_attachment(e.id).is_some()
+                            && self.s.part_sketches.get(&e.id).is_none_or(|s|s.edges.is_empty())
+                            && self.s.nested_builds.pending.contains(&e.id) {
+                            self.status(cx, "Finding support edges. Click again when ready, or hold Alt to draw freely.");
+                            continue;
+                        }
+                        let source=if e.drawing.tool == SketchTool::Trim || free || existing.is_some() {None} else {
+                            self.s.part_sketches.get(&e.id).and_then(|s|s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point),reach))
+                        };
+                        let placement=sketch_tools::Placement {point:existing,free};
+                        let effect=if let Some(source)=source {e.drawing.place_on_part(source,reach,placement)} else {e.drawing.place(point,reach,placement)};
                         self.drawing_effect(cx, effect);
                     }
                 }
-                ViewportAction::SketchHover { point, .. } => self.hover_sketch(cx, point),
+                ViewportAction::SketchHover { point,snap,reach } => {
+                    let target=self.s.editor.as_ref().and_then(|e|self.s.part_sketches.get(&e.id))
+                        .filter(|_|snap!=solid_viewport::Snap::Free)
+                        .and_then(|s|s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point),reach));
+                    self.hover_sketch(cx,target.as_ref().map_or(point,|s|s.at));
+                },
                 ViewportAction::LabelClick { id, additive, plane_hit } => self.pick_label(cx, id, additive, plane_hit),
                 ViewportAction::SketchDragBegin { index } => { self.s.begin_point_drag(index); self.s.sync_build_drag(); }
                 ViewportAction::SketchDrag { point, .. } => {
@@ -2777,8 +2941,10 @@ impl MatchEvent for App {
                 }
             }
         }
+        if clicked(&self.ui,cx,ids!(from_edges)){self.toggle_edge_hole(cx);}
         if clicked(&self.ui, cx, ids!(centre_hole)) {
             if let Some(id) = self.s.props_item {
+                self.s.hole_draft = None;
                 let message = self.s.shown_hole_face.as_ref().map_or_else(
                     || "Pick a flat face on the input and press Use Pick to place the hole".into(), |f| f.place(&mut self.s.doc, id, None));
                 self.status(cx, &message);
@@ -2891,6 +3057,14 @@ impl AppMain for App {
                 if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
                     self.command(cx, cmd);
                 }
+                return;
+            }
+            if key.key_code==KeyCode::Escape && self.s.edge_hole.take().is_some(){
+                self.edge_reply=None;self.s.picks.clear();self.status(cx,"Edge picks cancelled");self.document_changed(cx);return
+            }
+            if key.key_code == KeyCode::Escape && self.s.hole_draft.take().is_some() {
+                self.refresh_panels(cx);
+                self.status(cx, "Hole position edit cancelled");
                 return;
             }
             if key.key_code == KeyCode::Escape && self.ui.solid_viewport(cx, ids!(viewport)).cancel_section_drag(cx) {

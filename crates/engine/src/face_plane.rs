@@ -34,6 +34,8 @@ pub struct SketchSource {
 }
 
 impl SketchSource {
+    pub fn revision(&self) -> u64 { self.revision }
+
     pub fn new(revision: u64, body: u64, recipe: Arc<Solid>) -> Self {
         Self { revision, body, recipe, omitted: None }
     }
@@ -60,6 +62,16 @@ pub struct OnFace {
     pub id: u64,
     pub sketch: String,
     pub usage: SketchPlaneUse,
+    pub references: Option<Arc<crate::ReferenceSketch>>,
+}
+
+impl OnFace {
+    /// Compare the grid and placement after the caller has established that the stock is unchanged.
+    pub fn same_support_grid(&self, other: &Self) -> bool {
+        self.name == other.name && self.grid == other.grid && self.plane == other.plane
+            && self.source_placement == other.source_placement && self.source.body == other.source.body
+            && self.source.omitted == other.source.omitted
+    }
 }
 
 /// Which input of a recipe receives the evaluated sketch frame.

@@ -32,19 +32,43 @@ impl HoleFace {
             offset[axis] = value;
             (offset, format!("{} {} mm", ["X", "Y"][axis], show_number(value)))
         } else { ([0.; 2], "Hole centred on its face".into()) };
+        self.commit_offset(doc, id, offset, message).unwrap_or_else(|reason| reason)
+    }
+
+    pub(crate) fn commit_offset(&self, doc: &mut Document, id: ItemId, offset: P2, message: String) -> Result<String,String> {
         let (pick,name) = match self.0.at_offset(offset) {
             Ok(placement) => placement,
-            Err(error) => return error.message,
+            Err(error) => return Err(error.message),
         };
         doc.begin_group();
         doc.set_hole_pick(id, pick);
         doc.set_pick_names(id,vec![name]);
         doc.end_group();
-        message
+        Ok(message)
     }
 }
 
 impl State {
+    pub(crate) fn remember_hole_entries(&mut self, mesh: &Mesh) {
+        for (id, stored, placed) in mesh.resolved_hole_entries() {
+            if matches!(self.doc.item(id).map(|item| &item.kind), Some(solid_model::Kind::Hole { at, .. }) if *at == stored) {
+                self.hole_entries.insert(id, (stored, placed));
+            }
+        }
+    }
+
+    pub(crate) fn last_hole_entry(&self, id: ItemId, stored: FacePick) -> FacePick {
+        self.hole_entries.get(&id).filter(|(at, _)| *at == stored).map_or(stored, |(_, placed)| *placed)
+    }
+
+    /// An ordinary anchor can still move with its owner. When two edges drive the
+    /// centre, its most recent built entry supersedes the anchor from the original edit.
+    pub(crate) fn hole_repair_place(&self, id: ItemId, stored: FacePick) -> (FacePick, Option<solid_engine::PickName>) {
+        let owner = self.doc.item(id).filter(|_| self.doc.hole_edge_distances(id).is_none())
+            .and_then(|item| item.pick_names.first()).cloned().flatten();
+        (self.last_hole_entry(id, stored), owner)
+    }
+
     // Older measurement jobs can return an exact body without provenance. The Hole
     // command already verified this same input; a changed recipe cannot reuse it.
     pub(crate) fn named_hole_input(&self, source: ItemId, mesh: &Arc<Mesh>, hole: &Mesh) -> Arc<Mesh> {

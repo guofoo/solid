@@ -135,23 +135,30 @@ impl Origins {
         Some((face, words, side.cloned()))
     }
 
-    pub fn faces(&self, entities: &[BrepEntity]) -> HashMap<u32, PickName> {
-        entities
-            .iter()
-            .filter_map(|f| {
-                // A merged face can carry several origins. Only an unambiguous lineage is offered.
-                let mut candidates: Vec<_> =
-                    f.names.iter().filter_map(|n| self.translate(n)).collect();
-                candidates.sort_by(|a, b| a.0.cmp(&b.0));
-                candidates.dedup_by(|a, b| a.0 == b.0);
-                let [(face, words, curve)] = candidates.as_slice() else {
-                    return None;
-                };
-                let mut name = PickName::new(vec![face.clone()], words.clone());
-                name.curve_labels.push(curve.clone());
-                Some((f.id, name))
-            })
-            .collect()
+    /// Keep all contributors to a merged face. Only an unambiguous face has a
+    /// pick name of its own. At an edge, its other face can identify the contributor.
+    pub fn face_origins(&self, entities: &[BrepEntity]) -> HashMap<u32, Vec<PickName>> {
+        entities.iter().map(|f| {
+            let mut names: Vec<_> = f.names.iter().filter_map(|n| self.translate(n))
+                .map(|(face, words, curve)| {
+                    let mut name = PickName::new(vec![face], words);
+                    name.curve_labels.push(curve);
+                    name
+                }).collect();
+            names.sort_by(|a, b| a.faces.cmp(&b.faces));
+            names.dedup_by(|a, b| a.faces == b.faces);
+            (f.id, names)
+        }).collect()
+    }
+
+    pub fn adjacent_origins(ids: [u32; 2], origins: &HashMap<u32, Vec<PickName>>) -> Option<[&PickName; 2]> {
+        let [a, b] = [origins.get(&ids[0])?, origins.get(&ids[1])?];
+        let mut pairs = a.iter().flat_map(|p| b.iter()
+            .filter(move |q| p.faces[0].item == q.faces[0].item).map(move |q| [p,q]));
+        match (pairs.next(), pairs.next()) {
+            (Some(pair), None) => Some(pair),
+            _ => None,
+        }
     }
 
     pub fn edge(incident: &[[u32;2]], faces: &HashMap<u32, PickName>) -> Option<PickName> {
@@ -164,14 +171,19 @@ impl Origins {
             }
             pair = Some(incident);
         }
-        let [a, b] = pair?;
+        Some(Self::edge_between(pair?))
+    }
+
+    pub fn edge_between(mut pair: [&PickName; 2]) -> PickName {
+        pair.sort_by(|a, b| a.faces.cmp(&b.faces));
+        let [a,b] = pair;
         let mut name = PickName::new(
             vec![a.faces[0].clone(), b.faces[0].clone()],
             format!("the edge between {} and {}", a.description, b.description),
         );
         name.curve_labels
             .extend(a.curve_labels.iter().chain(&b.curve_labels).cloned());
-        Some(name)
+        name
     }
 }
 
@@ -206,19 +218,20 @@ impl EndFaces {
         Self(vertices)
     }
 
+    pub fn other_surfaces(&self, point: crate::P3, edge: &PickName) -> Vec<SurfaceName> {
+        self.0.get(&Self::vertex(point)).into_iter().flatten()
+            .filter(|f| !edge.faces.contains(f)).cloned().collect()
+    }
+
+    pub fn reverse_endpoints(&self, points: &[crate::P3]) -> bool {
+        self.0.get(&Self::vertex(points[0])) > self.0.get(&Self::vertex(points[points.len()-1]))
+    }
+
     pub fn name(&self, incident: &[[u32;2]], points: &[crate::P3], closed: bool, faces: &HashMap<u32, PickName>) -> Option<PickName> {
         let mut name = Origins::edge(incident, faces)?;
         if !closed {
             for p in [points.first()?, points.last()?] {
-                let other = self
-                    .0
-                    .get(&Self::vertex(*p))
-                    .into_iter()
-                    .flatten()
-                    .filter(|f| !name.faces.contains(f))
-                    .cloned()
-                    .collect();
-                name.ends.push(other);
+                name.ends.push(self.other_surfaces(*p, &name));
             }
             name.ends.sort();
         }
