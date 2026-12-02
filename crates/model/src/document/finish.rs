@@ -142,13 +142,14 @@ impl Document {
     }
     /// Validate the replacement on precisely the input exposed by suppression.
     pub fn repick_recipe(&self, id: ItemId, pick: &FinishPick) -> Option<Solid> {
-        let item = self.item(id).filter(|i| i.suppressed)?;
-        item.kind.repicked(pick)?.modified_solid(Box::new(self.tagged_solid_of(id)?))
+        let item = self.item(id)?;
+        let source = self.inputs_of(id).into_iter().next()?;
+        item.kind.repicked(pick)?.modified_solid(Box::new(source.place(self.tagged_solid_of(source.id)?)))
     }
 
     pub fn apply_repick(&mut self, id: ItemId, pick: &FinishPick, names: Vec<Option<solid_engine::PickName>>) -> bool {
         if self.check_enable_copies(id).is_err() { return false; }
-        let Some(kind) = self.item(id).filter(|i| i.suppressed).and_then(|i| i.kind.repicked(pick)) else { return false };
+        let Some(kind) = self.item(id).and_then(|i| i.kind.repicked(pick)) else { return false };
         self.change(id, |item| {
             item.kind = kind;
             item.suppressed = false;

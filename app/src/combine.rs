@@ -322,7 +322,7 @@ impl State {
     pub(super) fn next_job(&mut self) -> Option<Job> {
         let mut roots = self.doc.roots();
         roots.sort_by_key(|item| !item.visible);
-        if let Some(item) = self.repair_view.and_then(|id|self.doc.item(id)) {
+        if let Some(item) = self.repair_input().and_then(|id|self.doc.item(id)).filter(|i|self.doc.parent_of(i.id).is_some()) {
             roots.insert(0,item);
         }
         let bodies =

@@ -1216,3 +1216,31 @@ fn another_delivery_for_a_ready_hole_does_not_replace_an_offset_being_typed() {
     assert!(app.ui.widget(&cx, ids!(param2)).visible());
     assert_eq!(app.ui.text_input(&cx, ids!(param2)).text(), "7.25");
 }
+
+#[test]
+fn selecting_a_failed_buried_hole_exposes_its_input_and_keeps_the_repair_on_that_row() {
+    let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
+    let (mut s, b, mesh)=box_scene();
+    pick_face(&mut s,b,top(&mesh),[15.,10.,0.]);
+    let h=create(&mut s,Finish::Hole);
+    let parent=s.doc.mirror(h,solid_engine::Plane3::Yz,80.,false).unwrap();
+    s.doc.set_shape(b,Shape::Box {width:12.,height:20.,depth:30.});
+    let mut engine=MeshEngine::new();
+    let err=engine.build(&s.doc.tagged_solid_of(h).unwrap()).unwrap_err();
+    s.accept_measure(h,Err(err));
+    s.selection=vec![parent];
+    app.s=s;
+    app.pick(&mut cx,Some(h),false);
+    let input=app.s.root_builds.submitted.as_ref().unwrap().iter().find(|(id,_)|*id==b)
+        .expect("selecting the failed row must request its input").1.clone();
+    let mesh=engine.build(&input).unwrap();
+    app.s.accept_body(b,Ok(mesh.clone()));
+    assert_eq!(app.s.scene_bodies().iter().map(|b|b.id).collect::<Vec<_>>(),[b]);
+    pick_face(&mut app.s,b,top(&mesh),[1.,10.,0.]);
+    app.s.retain_visible_selection();
+    assert_eq!(app.s.selection,[h]);
+    assert!(app.ui.widget(&cx,ids!(use_pick)).visible());
+    let work=app.s.repick_job().unwrap();
+    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert!(engine.build(&app.s.doc.tagged_solid_of(parent).unwrap()).unwrap().exact);
+}
