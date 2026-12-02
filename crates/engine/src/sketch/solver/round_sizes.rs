@@ -49,18 +49,60 @@ pub(super) fn try_size(
         s.x = trial.x;
         return Some(solved);
     }
-    for (i, x) in trial.x.iter_mut().enumerate() {
-        if !radii[i] {
-            *x = initial[i];
+    // A second component also moved. Retry with the actual point holds so
+    // the general solver makes the same choice of pose as any coupled edit.
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cad::Constraint::*;
+
+    #[test]
+    fn equal_radii_use_full_sketch_damping_and_leave_unrelated_points_still() {
+        let mut s = cad::System::new();
+        let center = s.point([1., 2.]);
+        let other = s.point([10., 20.]);
+        let r = s.circle(center, 5.);
+        let copy = s.circle(other, 5.);
+        s.constrain(EqualRadius(r, copy));
+        s.constrain(Radius(r, 6.));
+        // Angular rows on a distant, short line set the global damping scale.
+        let a = s.point([800., 0.]);
+        let b = s.point([801., 0.]);
+        let c = s.point([800., 3.]);
+        let l = s.line(a, b);
+        let m = s.line(a, c);
+        s.constrain(Perpendicular(l, m));
+        let options = super::super::accuracy::options(&s);
+        let mut held = s.clone();
+        for p in [center, other, a, b, c] {
+            held.constrain(Fix(p, held.at(p)));
         }
+        assert!(held.solve(&options).converged);
+        assert!(try_size(&mut s, r, &options).unwrap().converged);
+        assert_eq!(s.x, held.x);
     }
-    let report = trial.solve(&cad::Options {
-        max_iterations: 0,
-        ..*options
-    });
-    if !report.converged {
-        return None;
+
+    #[test]
+    fn a_contact_on_an_equal_circle_or_another_moving_component_keeps_the_general_solve() {
+        let mut s = cad::System::new();
+        let a = s.point([0., 0.]);
+        let b = s.point([10., 0.]);
+        let r = s.circle(a, 5.);
+        let copy = s.circle(b, 5.);
+        s.constrain(EqualRadius(r, copy));
+        s.constrain(Radius(r, 6.));
+        let p = s.point([15., 0.]);
+        s.constrain(PointOnCircle(p, copy));
+        let seed = s.x.clone();
+        let opts = cad::Options::default();
+        assert!(try_size(&mut s, r, &opts).is_none());
+        assert_eq!(s.x, seed);
+        s.constraints.pop();
+        s.constrain(DistanceX(a, p, 17.));
+        assert!(try_size(&mut s, r, &opts).is_none());
+        assert_eq!(s.x, seed);
     }
-    s.x = trial.x;
-    Some(report)
 }

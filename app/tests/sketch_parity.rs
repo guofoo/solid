@@ -27,6 +27,8 @@ fn sample_sketches_agree_with_the_reference_solver() {
             if let Some(mut g) = doc.sketch_geometry(item.id) {
                 g.solve_in_place(None).unwrap();
                 g.inspect(None).unwrap();
+                doc.sketch_state(item.id)
+                    .expect("inspection of the authored pose and support givens");
                 poses += 1;
             }
         }

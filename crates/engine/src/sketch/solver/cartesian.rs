@@ -83,6 +83,7 @@ struct Row {
     plus: usize,
     minus: usize,
     value: f64,
+    slope: f64,
 }
 
 pub(super) fn solve(s: &mut cad::System, opts: &cad::Options) -> Option<cad::Report> {
@@ -103,9 +104,16 @@ pub(super) fn solve(s: &mut cad::System, opts: &cad::Options) -> Option<cad::Rep
     let mut rows = Vec::new();
     let mut lengths = Vec::new();
     let mut equation = |plus, minus, value| {
-        groups
-            .join(plus, minus)
-            .then(|| rows.push(Row { plus, minus, value }))
+        if !groups.join(plus, minus) {
+            return None;
+        }
+        rows.push(Row {
+            plus,
+            minus,
+            value,
+            slope: 1.,
+        });
+        Some(rows.len() - 1)
     };
     for &c in &s.constraints {
         match c {
@@ -138,8 +146,8 @@ pub(super) fn solve(s: &mut cad::System, opts: &cad::Options) -> Option<cad::Rep
                 } else {
                     (a + k, b + k)
                 };
-                lengths.push((plus, minus, a + 1 - k, b + 1 - k));
-                equation(plus, minus, d)?;
+                let row = equation(plus, minus, d)?;
+                lengths.push((row, a + 1 - k, b + 1 - k));
             }
             _ => return None,
         }
@@ -148,21 +156,33 @@ pub(super) fn solve(s: &mut cad::System, opts: &cad::Options) -> Option<cad::Rep
     let mut x = s.x.clone();
     x.push(0.);
     let mut iterations = 0;
-    let mut lambda = 1e-9;
+    let mut lambda: f64 = 1e-9;
+    let mut previous_cost = f64::INFINITY;
     let residual = loop {
         // If another edit takes an endpoint off this axis, the nonlinear
         // length Jacobian changes. Restart from the untouched seed in CAD.
-        for &(plus, minus, u, v) in &lengths {
-            let delta = x[plus] - x[minus];
+        let mut r: Vec<_> = rows
+            .iter()
+            .map(|e| (x[e.plus] - x[e.minus]) - e.value)
+            .collect();
+        for &(index, u, v) in &lengths {
+            let row = &mut rows[index];
+            let delta = x[row.plus] - x[row.minus];
             let square = delta * delta;
             if x[u] != x[v] || delta <= 0. || !square.is_finite() || square <= 1e-300 {
                 return None;
             }
+            // Match the native square root and its derivative at this pose,
+            // including rounding on long edges far from the origin.
+            let length = square.sqrt();
+            r[index] = length - row.value;
+            row.slope = (delta + delta) * (0.5 / length);
         }
-        let r: Vec<_> = rows
-            .iter()
-            .map(|e| (x[e.plus] - x[e.minus]) - e.value)
-            .collect();
+        let cost: f64 = r.iter().map(|v| v * v).sum();
+        if cost >= previous_cost || !cost.is_finite() {
+            return None;
+        }
+        previous_cost = cost;
         let residual = r.iter().fold(0_f64, |m, v| m.max(v.abs()));
         if residual <= tol {
             break residual;
@@ -173,13 +193,13 @@ pub(super) fn solve(s: &mut cad::System, opts: &cad::Options) -> Option<cad::Rep
         let y = normal_step(&rows, n, &r, lambda)?;
         let mut step = vec![0.; n + 1];
         for (e, y) in rows.iter().zip(y) {
-            step[e.plus] += y;
-            step[e.minus] -= y;
+            step[e.plus] += e.slope * y;
+            step[e.minus] -= e.slope * y;
         }
         for (x, d) in x[..n].iter_mut().zip(step) {
             *x -= d;
         }
-        lambda *= 0.1;
+        lambda = (lambda * 0.1).max(1e-12);
         iterations += 1;
     };
     let fixed = groups.root(n);

@@ -92,3 +92,47 @@ fn inclined_lengths_and_redundant_rows_keep_the_general_solver() {
     assert!(solve(&mut s, &cad::Options::default()).is_none());
     assert!(!s.solve(&cad::Options::default()).redundant.is_empty());
 }
+
+#[test]
+fn editing_at_a_converted_edge_keeps_both_of_its_given_endpoints() {
+    use super::super::{comparison, solve_using, Holds, Purpose};
+    use crate::{hold_external, Constraint as C, Curve, SketchGeometry};
+
+    let mut g = SketchGeometry {
+        points: vec![
+            (1, [0., 0.]),
+            (2, [15., 0.]),
+            (3, [15., 5.]),
+            (4, [20., 4.]),
+        ],
+        curves: vec![
+            (1, Curve::Line { a: 1, b: 2 }),
+            (2, Curve::Line { a: 2, b: 3 }),
+            (3, Curve::Line { a: 3, b: 4 }),
+        ],
+        constraints: vec![(1, C::Vertical(2)), (2, C::Length(2, 8.))],
+    };
+    hold_external(&mut g, &[1]);
+    let solve = |fast| solve_using(&g, None, Purpose::Inspect, Holds::default(), fast);
+    let solved = solve(true);
+    comparison::compare(&solved, &solve(false));
+    let s = solved.unwrap();
+    assert_eq!(&s.points[..2], &g.points[..2]);
+    assert_eq!(s.free_points, [4]);
+    assert!((s.points[2].1[1] - 8.).abs() < 1e-6);
+}
+
+#[test]
+fn a_long_dimension_off_origin_uses_the_same_rounded_length_derivative() {
+    for start in [-28742102.312345, 14371234.8765432] {
+        for travel in [1753811.123456789, -721128.987654321] {
+            let mut s = cad::System::new();
+            let a = s.point([start, -21.]);
+            let b = s.point([start + travel, -21.]);
+            let l = s.line(a, b);
+            s.constrain(Horizontal(l));
+            s.constrain(Length(l, travel.abs() * 1.876123));
+            compare(s);
+        }
+    }
+}

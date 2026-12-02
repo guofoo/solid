@@ -65,10 +65,13 @@ def report(tag, rows, wall):
         return [ms("solve"), ms("inspect"), ms("drawing")-ms("labels")+panel_mesh,
                 ms("labels"), ms("panel")-panel_mesh, (row["frame"][0][0]-row["start"])/1000,
                 (row["present"][0][0]-row["start"])/1000]
-    times = list(map(median, zip(*(durations(r) for r in rows))))
+    stages = [durations(row) for row in rows]
+    times = list(map(median, zip(*stages)))
+    maximum = max(row[-1] for row in stages)
+    target = {"20-shared":10, "61-tools":30, "200-shared":100, "200-coincident":300}[tag]
     counts = [sorted(set(len(r.get(k, [])) for r in rows)) for k in ["solve","inspect","mesh","labels","panel"]]
     print(f"{tag:<16} " + " ".join(f"{v:10.3f}" for v in times) +
-          f" {median(wall):10.3f}   calls {counts}", flush=True)
+          f" {maximum:10.3f} {target:7d} {median(wall):10.3f}   calls {counts}", flush=True)
 
 def run(tag, driver):
     path = out/(tag+'.solid')
@@ -116,12 +119,16 @@ def run(tag, driver):
                 bx, by = map(int, re.search(r"(\d+),(\d+) \d+x\d+",bounds).groups())
                 x,y = map(float,re.findall(r"\[sketch-anchor\] ([\d.]+) ([\d.]+)",log.read_text())[-1])
                 drag = rc("ui","act","q=role=canvas","drag",f"x={round(x-bx)}",f"y={round(y-by)}",
-                          "dx=48","dy=-12","ms=3200","hz=60","legs=3")
+                          "dx=48","dy=-12","ms=3200","hz=60","legs=9")
                 print("61-tools drag",drag.strip(),flush=True)
                 positions = [tuple(map(float, row.split())) for row in
                              re.findall(r"\[sketch-drag-frame\] (.*)",log.read_text())]
                 following = {(x,y) for x,y,u,v in positions if math.hypot(x-u,y-v)<1e-5}
                 assert len(following)>10 and '"frames"' in drag, (len(following),drag)
+                # A redraw at the same snapped coordinate is not visible motion.
+                targets = [(u,v) for x,y,u,v in positions if math.hypot(x-u,y-v)<1e-5]
+                changes = sum(a != b for a,b in zip(targets,targets[1:]))
+                print(f"61-tools drag: {changes} solved target changes in 3.2 s ({changes/3.2:.1f}/s)",flush=True)
                 press("Save")
                 wait(lambda: "Saved "+str(path) in rc("ui"))
                 saved = json.loads(path.read_text())["items"][0]["sketch"]["points"]
@@ -131,9 +138,12 @@ def run(tag, driver):
                 rc("quit")
                 proc.wait(timeout=20)
 
-print("sketch                solve    inspect lines/fill     labels      panel     toDraw  toPresent   remote+UI   (ms; median of six)",flush=True)
+print(f"{os.cpu_count()} logical CPUs, load averages {os.getloadavg()}", flush=True)
+print("sketch                solve    inspect lines/fill     labels      panel     toDraw  toPresent        max  target   remote+UI   (ms; median of six, max of six presents)",flush=True)
+print("Calls per edit in order: solve attempts, inspections, meshes, label passes, panel refreshes.",flush=True)
 for n, separate in [(20,False),(61,False),(200,False),(200,True)]:
     tag = "61-tools" if n==61 else f"{n}-" + ("coincident" if separate else "shared")
     if n!=61:
         (out/(tag+".solid")).write_text(json.dumps(staircase(n,separate)))
     run(tag,"Diameter" if n==61 else "Length")
+print(f"Load averages after probe {os.getloadavg()}", flush=True)

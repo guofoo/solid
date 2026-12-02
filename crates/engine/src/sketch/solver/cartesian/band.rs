@@ -11,7 +11,7 @@ pub(super) fn normal_step(
     let mut incidence = vec![Vec::new(); n];
     let mut bandwidth = 1;
     for (i, row) in rows.iter().enumerate() {
-        for (v, sign) in [(row.plus, 1.), (row.minus, -1.)] {
+        for (v, sign) in [(row.plus, row.slope), (row.minus, -row.slope)] {
             if v == n {
                 continue;
             }
