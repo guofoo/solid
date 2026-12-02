@@ -186,7 +186,7 @@ fn the_sketch_and_cutter_keep_their_world_placement_under_a_rotated_translated_f
         s.selection = vec![sk, b];
         let before = s.doc.items().to_vec();
         let (feature, expected) = if additive {
-            (features::Feature::Extrude, "Union 1 made from Extrude 1. Change Height on the right")
+            (features::Feature::Extrude, "Union 1 made from Extrude 1. Change Depth on the right")
         } else {
             (features::Feature::Cut, "Cut 1 is Blind at 10 mm. Change End or Depth on the right")
         };

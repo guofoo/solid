@@ -285,7 +285,7 @@ impl Document {
             return Err("Depth must be positive. Use Reverse Direction to change sides.".into());
         }
         if !valid_height(depth) {
-            return Err("Depth must be positive.".into());
+            return Err("Depth must be positive".into());
         }
         let result = self.extrusion_settings(id);
         let tool = result.map_or(id, |settings| settings.tool);

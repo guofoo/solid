@@ -427,7 +427,7 @@ fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edi
     s.build_cut_for_test();
     let cut = s.selection[0];
     let extrude = s.doc.inputs_of(cut)[1].id;
-    apply_field(&mut s.doc, extrude, Field::Size(0), "-4");
+    assert_eq!(apply_field(&mut s.doc, extrude, Field::Size(0), "4"), "Depth 4 mm");
     let mesh = rebuild(&mut s, cut);
     close(mesh.volume, rounded(5.) - 20. * 10. * 4.);
     // The pocket floor is also upward-facing. Choose the plane at y = 10.
