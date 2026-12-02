@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-01): v0.6.3 is the newest release.** v0.6 "Exact" was tagged after `v0.13`, because it waited for the kernel decision, and its fix releases continue from there. Tags: `v0.1` to `v0.13`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6` and `v0.12.1`.
+**Status (2026-12-01): v0.14 "Names" is the newest release.** v0.6 "Exact" was tagged after `v0.13`, because it waited for the kernel decision; its fix releases continue from there. Tags: `v0.1` to `v0.14`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6` and `v0.12.1`.
 
 ## What it does today
 
@@ -22,7 +22,9 @@ A SolidWorks-class 3D CAD application, written in Rust on the
   Sweep along a path, Loft between sections. Edit a sketch or a dimension and everything built
   on it follows.
 - **Finishing**: point at an edge or face to pick it, then Fillet, Chamfer, Shell or Hole. A
-  hole lands where you click and can then be moved by numbers or centred on its face.
+  hole lands where you click and can then be moved by numbers or centred on its face. A
+  feature stays on the edge or face it was put on when the part below it is resized, and says
+  which edge is missing if it is gone.
   Suppress a feature or remove it and keep the body.
 - **Looking**: orbit, pan, zoom, the six standard views, a section view with a capped cut
   whose plane can be dragged or put on a face, shaded and wireframe display, a measure tool
@@ -59,9 +61,8 @@ Five minutes, no script:
 3. Click an edge, **Fillet**. Add a **Box**, click its top face, **Shell**.
 4. Select the first sketch in the list, **Edit Sketch**, click a side, **Dimension**, type the
    length in **Value** in the panel on the right and press Return, **Finish Sketch**: the body
-   follows. (The fillet of step 3 may land on a different edge after this: a feature remembers
-   the edge you picked as a point on it, and a large change below can put another edge nearest
-   that point. Lasting edge names are the next step, now that the exact kernel is in.)
+   follows, and the fillet of step 3 stays on the edge you picked (a feature remembers its
+   edge by what made it, since v0.14).
 5. **Section** to look inside, and drag the arrow to move the cut. **Measure**, then click two
    points on the model: the status bar gives the distance, the distance from the first point
    to the second face, and for two parallel faces the gap between them.

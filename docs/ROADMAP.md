@@ -3,9 +3,9 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-01): v0.1 to v0.13 are done and tagged. v0.6 "Exact" was the last version to
-land, on the kernel the owner approved, and its fix releases v0.6.1 to v0.6.3 close every
-confirmed finding of the two latest reviews and the by-hand session. In work: v0.14 "Names".**
+**Status (2026-12-01): v0.1 to v0.14 are done and tagged. v0.6 "Exact" landed after v0.13, on
+the kernel the owner approved, with fix releases v0.6.1 to v0.6.3; v0.14 "Names" followed. What
+comes next should follow what the owner and stakeholders say after using it.**
 
 ## How this roadmap works
 
@@ -223,22 +223,26 @@ Demo script: a cylinder's volume to six digits; a box with every edge rounded; a
 plate with a hole on its edge; the four samples; a closed STL from an exact body; the old
 engine forced by a switch.
 
-## Next
-
 ### v0.14 "Names": faces and edges keep their identity
 
-Timebox: 1 day. Planned as v0.6.1; it gets a number of its own.
+Timebox: 1 day. Done on 2026-12-01. `demos/v0.14.sh` plays the demo below and checks it.
+Cut: a sketch on a face still does not follow its face (it needs a reference from a sketch to
+a body that is not ownership, and a guard against cycles).
 
 - A fillet, chamfer, shell or hole remembers the face or edge it was put on by what made it
-  (which feature, which side), not by a point (decision N-019). After a large edit below, it
-  stays on its edge, or says plainly that the edge is gone.
-- A sketch on a face follows the face.
+  (which feature, which side, which sketch line), not only by a point (decision N-042).
+  After a large edit below, it stays on its edge, or says plainly which edge is gone.
+- A hole follows its face when the plate under it is made thicker, wider or turned.
 
-Demo script: the README tour's part edited with its fillet staying put; a hole that follows
-its face when the plate is resized; an edge that disappears, named in a message.
+Demo script: a 60 mm plate with a fillet on a short edge, stretched to 200 mm; the README
+tour's part resized; a hole and its chamfered rim following edits; an edge removed by
+deleting its sketch line, and the message; an older file with point picks building as before.
 
-### Then
+## Next
 
+### Proposed, in this order
+
+- **A sketch on a face follows its face** (cut from v0.14).
 - **"Exchange"**: STEP export with our own writer, then import. No candidate kernel has it.
 - From the by-hand session on v0.13, in the order people will ask: a boss that merges into
   the body it is sketched on without a Shift-click; the standard views without perspective;
