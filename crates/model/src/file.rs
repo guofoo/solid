@@ -79,6 +79,31 @@ impl FileVersion {
         Self { bytes: std::sync::Arc::new(bytes), #[cfg(unix)] identity: (_metadata.dev(), _metadata.ino()) }
     }
 
+    /// Preserve the original Save comparison across an app restart. The bytes
+    /// may differ from both the recovery document and the file now at its path.
+    pub fn write_baseline(&self, mut out: impl std::io::Write) -> std::io::Result<()> {
+        #[cfg(unix)] {
+            out.write_all(&self.identity.0.to_le_bytes())?;
+            out.write_all(&self.identity.1.to_le_bytes())?;
+        }
+        out.write_all(&self.bytes)
+    }
+
+    /// Restore a baseline written by this platform for use with the ordinary Save guard.
+    pub fn read_baseline(mut input: impl std::io::Read) -> std::io::Result<Self> {
+        #[cfg(unix)]
+        let identity = {
+            let mut field = [0; 8];
+            input.read_exact(&mut field)?;
+            let device = u64::from_le_bytes(field);
+            input.read_exact(&mut field)?;
+            (device, u64::from_le_bytes(field))
+        };
+        let mut bytes = Vec::new();
+        input.read_to_end(&mut bytes)?;
+        Ok(Self { bytes: std::sync::Arc::new(bytes), #[cfg(unix)] identity })
+    }
+
     pub fn matches(&self, path: &Path) -> bool {
         use std::io::Read;
         // Replacements can be directories, pipes or symlinks; only compare regular files.
@@ -1002,6 +1027,20 @@ mod tests {
         assert!(Document::from_json(&too_deep.to_json()).err().unwrap().contains("2048 nested items"));
         too_deep.items.pop();
         assert!(Document::from_json(&too_deep.to_json()).is_ok());
+    }
+
+    #[test]
+    fn recovery_snapshot_keeps_identifiers_of_deleted_geometry_and_no_undo_history() {
+        let mut doc = Document::new();
+        let sketch = doc.add_sketch(solid_engine::Plane::Xy);
+        let id = doc.try_sketch_add(sketch, solid_engine::Outline::Circle {
+            center: [2., 3.], radius: 5.,
+        }).unwrap();
+        assert!(doc.sketch_remove(sketch, id));
+        let copy = doc.file_snapshot().into_document();
+        assert_eq!(copy.item(sketch), doc.item(sketch));
+        assert_eq!(copy.to_json(), doc.to_json());
+        assert!(doc.can_undo() && !copy.can_undo());
     }
 
     #[test]

@@ -236,6 +236,24 @@ fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
     }
 }
 
+/// Immutable inputs to a native-file write. The worker reconstructs the document
+/// index; taking a snapshot copies neither the undo history nor the last saved version.
+pub struct FileSnapshot {
+    items: Vec<Item>,
+    next_id: ItemId,
+    next_outline_id: OutlineId,
+    sketch_ids: HashMap<ItemId, SketchIds>,
+}
+
+impl FileSnapshot {
+    pub fn into_document(self) -> Document {
+        let mut doc = Document::with_items(self.items, self.next_id);
+        doc.next_outline_id = self.next_outline_id;
+        doc.sketch_ids = self.sketch_ids;
+        doc
+    }
+}
+
 /// An ordered list of items with undo and redo. Every change goes through a method.
 pub struct Document {
     // Only set on the isolated document used by wrap_body.
@@ -249,6 +267,7 @@ pub struct Document {
     local_edits: Option<(ItemId, u64)>,
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
+    recovered: bool,
     pub(crate) open_notes: Vec<String>,
     pub(crate) unknown_fields: Option<String>,
     /// The items before each undoable step, oldest first.
@@ -281,7 +300,7 @@ impl Document {
         let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
-            insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
+            insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
             selection: Vec::new(), awaiting_selection: false,
             open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
@@ -385,6 +404,17 @@ impl Document {
     /// Read-only modeling inputs for a background build, independent of future edits.
     pub fn build_snapshot(&self) -> Self {
         Self::with_items(self.items.clone(), self.next_id)
+    }
+
+    /// Native file inputs for a background writer. Excludes undo history and build state.
+    pub fn file_snapshot(&self) -> FileSnapshot {
+        FileSnapshot { items: self.items.clone(), next_id: self.next_id, next_outline_id: self.next_outline_id,
+            sketch_ids: self.sketch_ids.clone() }
+    }
+
+    /// A restored document still needs saving, including a recovered deletion of every item.
+    pub fn mark_recovered(&mut self) {
+        self.recovered = true;
     }
 
     /// The solid in the item's own frame, with any input placements included.
@@ -622,7 +652,7 @@ impl Document {
 
     /// Changed since new, open or save: the items differ from what was saved (or from none).
     pub fn is_modified(&self) -> bool {
-        !self.open_notes.is_empty() || self.items != self.saved
+        self.recovered || !self.open_notes.is_empty() || self.items != self.saved
     }
 
     /// Adds a `kind` at its default size, resting on the ground to the right of everything else.
@@ -1018,6 +1048,7 @@ impl Document {
 
     /// Notes that the items are now what the file holds.
     pub(crate) fn mark_saved(&mut self) {
+        self.recovered = false;
         self.open_notes.clear();
         self.unknown_fields = None;
         self.saved = self.items.clone();

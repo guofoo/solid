@@ -287,7 +287,7 @@ impl State {
                     | Command::Tool(_)
                     | Command::Duplicate
                     | Command::SelectAll
-                    | Command::Discard(Discard::New | Discard::Open)
+                    | Command::Discard(Discard::New | Discard::Open | Discard::Recent(_) | Discard::Recover)
             )
     }
     pub fn sketch_look(&self, id: ItemId) -> Option<SketchLook> {

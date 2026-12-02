@@ -12,6 +12,9 @@ mod combine;
 mod history;
 mod dimensions;
 mod disk;
+mod recent;
+mod recovery;
+mod working_files;
 mod export;
 mod import;
 mod features;
@@ -106,7 +109,8 @@ script_mod! {
             color_down: #xa9c0dd
         }
     }
-    let FileButton = ToolbarButton{padding: Inset{left: 2 right: 2 top: 2 bottom: 2}}
+    let FileButton = ToolbarButton{padding: Inset{left: 1 right: 1 top: 2 bottom: 2}}
+    let TopButton = ToolbarButton{padding: Inset{left: 2 right: 2 top: 2 bottom: 2}}
     let FileSep = Sep{margin: Inset{left: 1 right: 1}}
     let ModeButton = ToolbarButton{
         animator +: {
@@ -131,6 +135,8 @@ script_mod! {
         }
     }
 
+    let TopModeButton = ModeButton{padding: Inset{left: 2 right: 2 top: 2 bottom: 2}}
+
     startup() do #(App::script_component(vm)){
         constraint_row: ButtonFlatter{width: Fill height: Fit align: Align{x: 0.0 y: 0.5}}
         ui: Root{
@@ -145,36 +151,43 @@ script_mod! {
                         padding: Inset{left: 4 right: 4 top: 2 bottom: 2}
                         new_doc := FileButton{text: "New" draw_icon.svg: crate_resource("self:resources/icons/file.new.svg")}
                         open_doc := FileButton{text: "Open" draw_icon.svg: crate_resource("self:resources/icons/file.open.svg")}
+                        recent_doc := FileButton{text: "Recent" draw_icon.svg: crate_resource("self:resources/icons/file.recent.svg")}
                         import_step := FileButton{text: "Import STEP" draw_icon.svg: crate_resource("self:resources/icons/file.import_step.svg")}
                         save_doc := FileButton{text: "Save" draw_icon.svg: crate_resource("self:resources/icons/file.save.svg")}
                         save_as := FileButton{text: "Save As" draw_icon.svg: crate_resource("self:resources/icons/file.save_as.svg")}
                         export_stl := FileButton{text: "Export STL" draw_icon.svg: crate_resource("self:resources/icons/file.export_stl.svg")}
                         export_step := FileButton{text: "Export STEP" draw_icon.svg: crate_resource("self:resources/icons/file.export_step.svg")}
                         FileSep{}
-                        undo := ToolbarButton{text: "Undo" draw_icon.svg: crate_resource("self:resources/icons/edit.undo.svg")}
-                        redo := ToolbarButton{text: "Redo" draw_icon.svg: crate_resource("self:resources/icons/edit.redo.svg")}
+                        undo := TopButton{text: "Undo" draw_icon.svg: crate_resource("self:resources/icons/edit.undo.svg")}
+                        redo := TopButton{text: "Redo" draw_icon.svg: crate_resource("self:resources/icons/edit.redo.svg")}
                         FileSep{}
-                        tool_select := ModeButton{text: "Select" draw_icon.svg: crate_resource("self:resources/icons/tool.select.svg")}
-                        tool_move := ModeButton{text: "Move" draw_icon.svg: crate_resource("self:resources/icons/tool.move.svg")}
-                        tool_rotate := ModeButton{text: "Rotate" draw_icon.svg: crate_resource("self:resources/icons/tool.rotate.svg")}
-                        tool_measure := ModeButton{text: "Measure" draw_icon.svg: crate_resource("self:resources/icons/tool.measure.svg")}
+                        tool_select := TopModeButton{text: "Select" draw_icon.svg: crate_resource("self:resources/icons/tool.select.svg")}
+                        tool_move := TopModeButton{text: "Move" draw_icon.svg: crate_resource("self:resources/icons/tool.move.svg")}
+                        tool_rotate := TopModeButton{text: "Rotate" draw_icon.svg: crate_resource("self:resources/icons/tool.rotate.svg")}
+                        tool_measure := TopModeButton{text: "Measure" draw_icon.svg: crate_resource("self:resources/icons/tool.measure.svg")}
                         FileSep{}
-                        duplicate := ToolbarButton{text: "Duplicate" draw_icon.svg: crate_resource("self:resources/icons/edit.duplicate.svg")}
-                        delete := ToolbarButton{text: "Delete" draw_icon.svg: crate_resource("self:resources/icons/edit.delete.svg")}
+                        duplicate := TopButton{text: "Duplicate" draw_icon.svg: crate_resource("self:resources/icons/edit.duplicate.svg")}
+                        delete := TopButton{text: "Delete" draw_icon.svg: crate_resource("self:resources/icons/edit.delete.svg")}
                         Filler{}
-                        view_fit := ToolbarButton{text: "Fit" draw_icon.svg: crate_resource("self:resources/icons/view.fit.svg")}
-                        view_front := ToolbarButton{text: "Front" draw_icon.svg: crate_resource("self:resources/icons/view.standard.front.svg")}
-                        view_back := ToolbarButton{text: "Back" draw_icon.svg: crate_resource("self:resources/icons/view.standard.back.svg")}
-                        view_top := ToolbarButton{text: "Top" draw_icon.svg: crate_resource("self:resources/icons/view.standard.top.svg")}
-                        view_bottom := ToolbarButton{text: "Bottom" draw_icon.svg: crate_resource("self:resources/icons/view.standard.bottom.svg")}
-                        view_right := ToolbarButton{text: "Right" draw_icon.svg: crate_resource("self:resources/icons/view.standard.right.svg")}
-                        view_left := ToolbarButton{text: "Left" draw_icon.svg: crate_resource("self:resources/icons/view.standard.left.svg")}
-                        view_iso := ToolbarButton{text: "Iso" draw_icon.svg: crate_resource("self:resources/icons/view.standard.isometric.svg")}
-                        perspective := ModeButton{text: "Perspective" draw_icon.svg: crate_resource("self:resources/icons/view.perspective.svg")}
-                        section_toggle := ModeButton{text: "Section" draw_icon.svg: crate_resource("self:resources/icons/view.section.svg")}
-                        display_shaded_edges := ModeButton{text: "Shaded Edges" draw_icon.svg: crate_resource("self:resources/icons/view.mode.shaded_edges.svg")}
-                        display_shaded := ModeButton{text: "Shaded" draw_icon.svg: crate_resource("self:resources/icons/view.mode.shaded.svg")}
-                        display_wireframe := ModeButton{text: "Wireframe" draw_icon.svg: crate_resource("self:resources/icons/view.mode.wireframe.svg")}
+                        view_fit := TopButton{text: "Fit" draw_icon.svg: crate_resource("self:resources/icons/view.fit.svg")}
+                        view_front := TopButton{text: "Front" draw_icon.svg: crate_resource("self:resources/icons/view.standard.front.svg")}
+                        view_back := TopButton{text: "Back" draw_icon.svg: crate_resource("self:resources/icons/view.standard.back.svg")}
+                        view_top := TopButton{text: "Top" draw_icon.svg: crate_resource("self:resources/icons/view.standard.top.svg")}
+                        view_bottom := TopButton{text: "Bottom" draw_icon.svg: crate_resource("self:resources/icons/view.standard.bottom.svg")}
+                        view_right := TopButton{text: "Right" draw_icon.svg: crate_resource("self:resources/icons/view.standard.right.svg")}
+                        view_left := TopButton{text: "Left" draw_icon.svg: crate_resource("self:resources/icons/view.standard.left.svg")}
+                        view_iso := TopButton{text: "Iso" draw_icon.svg: crate_resource("self:resources/icons/view.standard.isometric.svg")}
+                        perspective := TopModeButton{text: "Perspective" draw_icon.svg: crate_resource("self:resources/icons/view.perspective.svg")}
+                        section_toggle := TopModeButton{text: "Section" draw_icon.svg: crate_resource("self:resources/icons/view.section.svg")}
+                        display_shaded_edges := TopModeButton{text: "Shaded Edges" draw_icon.svg: crate_resource("self:resources/icons/view.mode.shaded_edges.svg")}
+                        display_shaded := TopModeButton{text: "Shaded" draw_icon.svg: crate_resource("self:resources/icons/view.mode.shaded.svg")}
+                        display_wireframe := TopModeButton{text: "Wireframe" draw_icon.svg: crate_resource("self:resources/icons/view.mode.wireframe.svg")}
+                    }
+                    recent_files := View{visible: false width: Fill height: Fit flow: Down}
+                    recovery_offer := Bar{visible: false
+                        recovery_text := Label{draw_text.color: #x334763}
+                        recover_open := Button{text: "Open Recovered"}
+                        recover_discard := Button{text: "Discard"}
                     }
                     feature_bar := Toolbar{
                         add_box := ToolbarButton{text: "Box" draw_icon.svg: crate_resource("self:resources/icons/primitive.box.svg")}
@@ -421,7 +434,7 @@ enum Asked {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Discard { New, Open, Import, Close, Quit }
+enum Discard { New, Open, Import, Close, Quit, Recent(usize), Recover, Backup }
 
 /// User intent at the boundary shared by raw input, semantic actions and commands.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -481,6 +494,7 @@ enum Command {
 enum FileResult {
     Imported(Document, Vec<String>),
     Opened(Document, solid_model::FileVersion, Arc<disk::OpenDocument>),
+    Recovered(Document, Option<solid_model::FileVersion>, Option<Arc<disk::OpenDocument>>, recovery::Record, Option<PathBuf>),
     OpenElsewhere,
     Saved(u64, Option<String>, solid_model::FileVersion, Arc<disk::OpenDocument>),
     Exported(String),
@@ -817,7 +831,7 @@ impl State {
             return false;
         }
         if let Command::Discard(kind) = command {
-            let modified = self.is_modified();
+            let modified = kind == Discard::Backup || self.is_modified();
             return may_discard(&mut self.confirm_discard, Some(kind), modified);
         }
         true
@@ -915,6 +929,9 @@ pub struct App {
     constraint_row: ScriptObjectRef,
     #[rust]
     s: State,
+    #[rust]
+    files: Option<working_files::Files>,
+    #[rust] clean_close: bool,
     #[rust]
     committed_sketches: Vec<solid_viewport::SceneSketch>,
     #[rust]
@@ -2076,10 +2093,12 @@ impl App {
         if self.s.file.is_none() && self.s.accepts_commands() && cx.key_focus_takes_text() {
             self.commit_fields(cx, None);
         }
-        self.command(cx, Command::Discard(kind))
+        self.clean_close = self.command(cx, Command::Discard(kind));
+        self.clean_close
     }
 
     fn new_document(&mut self, cx: &mut Cx) {
+        self.switched_working_file(cx, None, false);
         self.s.added.clear();
         self.s.clear_builds();
         self.s.doc = Document::new();
@@ -2222,9 +2241,14 @@ impl App {
         self.ui.view(cx, ids!(open_conflict)).set_visible(cx, false);
         self.ui.label(cx, ids!(status)).set_visible(cx, true);
         self.ui.label(cx, ids!(hint)).set_visible(cx, true);
-        if open {
+        let recovering = self.files.as_ref().is_some_and(|f| f.pending_recovery.is_some());
+        if open && recovering {
+            self.open_recovered(cx, true);
+        } else if open {
             self.read_document(cx, path, false, true);
         } else {
+            if let Some(f) = &mut self.files { f.pending_recovery = None; }
+            self.scan_first_files();
             self.status(cx, "Open cancelled");
             SignalToUI::set_ui_signal();
         }
@@ -2257,6 +2281,7 @@ impl App {
             Err(TryRecvError::Empty) => return,
             Err(TryRecvError::Disconnected) => Err(format!("File operation stopped for {}", file.path.display())),
         };
+        let operation = file.operation;
         let path = self.s.file.take().unwrap().path;
         match result {
             Ok(FileResult::Saved(revision, note, version, lease)) => {
@@ -2266,7 +2291,8 @@ impl App {
                 let mut message = format!("Saved {}", path.display());
                 if let Some(note) = note { message.push_str(". "); message.push_str(&note); }
                 self.status(cx, &message);
-                self.s.path = Some(path);
+                self.s.path = Some(path.clone());
+                self.saved_working_file(&path);
                 self.refresh_panels(cx);
                 return;
             }
@@ -2275,11 +2301,21 @@ impl App {
                 return;
             }
             Ok(FileResult::NewPath) => {
+                self.switched_working_file(cx, Some(&path), false);
                 self.s.disk_version = None;
                 self.s.path = Some(path);
                 self.status(cx, "Ready");
             }
-            Ok(FileResult::Imported(doc, omitted)) => self.finish_import(cx, doc, path, omitted),
+            Ok(FileResult::Imported(doc, omitted)) => {
+                self.switched_working_file(cx, Some(&path), true);
+                self.finish_import(cx, doc, path, omitted);
+            }
+            Ok(FileResult::Recovered(doc, version, lease, record, original)) => {
+                self.s.doc = doc;
+                self.s.disk_version = version;
+                self.s.open_document = lease;
+                self.accept_recovery(cx, record, original);
+            }
             Ok(FileResult::OpenElsewhere) => {
                 if self.s.doc.items().is_empty() { self.refresh_panels(cx); }
                 let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
@@ -2296,6 +2332,7 @@ impl App {
                 return;
             }
             Ok(FileResult::Opened(doc, version, lease)) => {
+                self.switched_working_file(cx, Some(&path), true);
                 self.s.open_document = Some(lease);
                 self.s.disk_version = Some(version);
                 self.s.doc = doc;
@@ -2316,7 +2353,11 @@ impl App {
                 self.s.clear_builds();
             }
             // The model's message already names the file: "Could not open \"...\". Why."
-            Err(e) => self.status(cx, &e),
+            Err(e) => {
+                if operation == FileOperation::Open { self.failed_working_open(cx, &path); }
+                else { self.scan_first_files(); }
+                self.status(cx, &e);
+            }
         }
         self.document_changed(cx);
     }
@@ -2367,7 +2408,11 @@ impl App {
     fn input_interaction(&self, cx: &Cx, event: &Event) -> Option<Interaction> {
         use Interaction::*;
         let target = |activates, hit: &dyn Fn(WidgetRef) -> bool| {
-            [(ids!(viewport), Canvas), (ids!(section_on_face), FaceButton),
+            if activates {
+                if let Some(kind) = self.recent_hit(cx, hit) { return Request(kind); }
+            }
+            [(ids!(recover_open), Request(Discard::Recover)), (ids!(recover_discard), Request(Discard::Backup)),
+             (ids!(viewport), Canvas), (ids!(section_on_face), FaceButton),
              (ids!(new_doc), Request(Discard::New)), (ids!(open_doc), Request(Discard::Open)), (ids!(import_step), Request(Discard::Import))]
                 .into_iter().find_map(|(id, input)| hit(self.ui.widget(cx, id)).then_some(input))
                 .filter(|input| activates || !matches!(input, Request(_))).unwrap_or(Command)
@@ -2419,6 +2464,9 @@ impl App {
             }
             if let (None, Command::Discard(kind)) = (&self.s.drag, command) {
                 let what = match kind {
+                    Discard::Backup => { self.status(cx, "Click Discard again to delete the recovery copy"); return false; }
+                    Discard::Recover => "Click Open Recovered",
+                    Discard::Recent(_) => "Click the recent document",
                     Discard::New => "Click New",
                     Discard::Open => "Click Open",
                     Discard::Import => "Click Import STEP",
@@ -2470,6 +2518,9 @@ impl App {
                 self.document_changed(cx);
             }
             Command::Sketch(action) => self.sketch_command(cx, action),
+            Command::Discard(Discard::Backup) => self.discard_offer(cx),
+            Command::Discard(Discard::Recover) => self.open_recovered(cx, false),
+            Command::Discard(Discard::Recent(index)) => self.open_recent(cx, index),
             Command::Discard(Discard::New) => self.new_document(cx),
             Command::Discard(Discard::Open) => match self.s.asked.take() {
                 Some(Asked::OpenSelected(path)) => self.open_from(cx, path),
@@ -2607,33 +2658,45 @@ impl App {
 
 impl MatchEvent for App {
     fn handle_startup(&mut self, cx: &mut Cx) {
+        self.start_working_files(cx);
         self.s.worker = Some(display_worker());
         // A path on the command line: open it, or start a new document that saves there.
         let path = launch_path(std::env::args_os().skip(1));
         match path {
             Some(path) => self.read_document(cx, path, true, false),
-            None => self.document_changed(cx),
+            None => { self.scan_first_files(); self.document_changed(cx); }
         }
     }
 
     fn handle_signal(&mut self, cx: &mut Cx) {
         self.finish_file(cx);
         // Keep the original document stable until the pending open is answered.
-        if self.s.file.is_some() || self.s.open_elsewhere.is_some() { return; }
-        self.take_built(cx);
-        self.show_export_dialog_when_ready(cx);
+        if self.s.file.is_none() && self.s.open_elsewhere.is_none() {
+            self.take_built(cx);
+            self.show_export_dialog_when_ready(cx);
+        }
+        self.file_notifications(cx);
     }
 
     fn handle_shutdown(&mut self, _cx: &mut Cx) {
         // Shutdown is the final notification, after the event loop has decided to exit.
         // A writer needs no UI callbacks to finish the sync and rename.
+        let mut discard = self.clean_close || !self.s.is_modified();
         if let Some(file) = self.s.file.take().filter(|f| f.operation == FileOperation::Save) {
             match file.receive.recv() {
+                Ok(Ok(FileResult::Saved(revision, _, version, _))) => {
+                    self.s.doc.acknowledge_save(revision);
+                    self.s.path = Some(file.path.clone());
+                    self.s.disk_version = Some(version);
+                    self.saved_working_file(&file.path);
+                    discard |= !self.s.is_modified();
+                }
                 Ok(Ok(_)) => {}
-                Ok(Err(reason)) => eprintln!("{reason}"),
-                Err(_) => eprintln!("File operation stopped for {}", file.path.display()),
+                Ok(Err(reason)) => { eprintln!("{reason}"); discard = false; }
+                Err(_) => { eprintln!("File operation stopped for {}", file.path.display()); discard = false; }
             }
         }
+        self.finish_working_files(discard);
     }
 
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
@@ -2656,6 +2719,7 @@ impl MatchEvent for App {
             }
             self.size_action(cx, actions);
         }
+        if self.working_actions(cx, actions) { return; }
         self.section_actions(cx, actions);
 
         let clicked = |ui: &WidgetRef, cx: &mut Cx, id: &[LiveId]| ui.button(cx, id).clicked(actions);
@@ -3056,6 +3120,7 @@ impl AppMain for App {
     }
 
     fn handle_event(&mut self, cx: &mut Cx, event: &Event) {
+        self.working_timer(event);
         if self.s.confirm_discard.is_some() || self.s.section_face_pending() {
             if let Some(input) = self.input_interaction(cx, event) {
                 if self.s.begin_interaction(input) {
@@ -3139,7 +3204,9 @@ impl AppMain for App {
         match event {
             // Remote quit and AppKit both use App. Only the remote command is dispatched
             // as injected input. Makepad exits on an unhandled request; Shutdown drains Save.
-            Event::QuitRequested(request) if request.reason == QuitReason::App && cx.injected_by().is_some() => return,
+            Event::QuitRequested(request) if request.reason == QuitReason::App && cx.injected_by().is_some() => {
+                self.clean_close = true; return;
+            },
             Event::QuitRequested(request) if !self.allow_close(cx, Discard::Quit) => {
                 request.handle();
                 cx.cancel_quit();
@@ -3798,7 +3865,7 @@ mod tests {
             names
         };
         assert_eq!(names(tree.widget(tree.parent_of(save_as).unwrap())), [
-            "New", "Open", "Import STEP", "Save", "Save As", "Export STL", "Export STEP", "Undo", "Redo",
+            "New", "Open", "Recent", "Import STEP", "Save", "Save As", "Export STL", "Export STEP", "Undo", "Redo",
             "Select", "Move", "Rotate", "Measure", "Duplicate", "Delete", "Fit", "Front", "Back", "Top", "Bottom", "Right", "Left", "Iso", "Perspective", "Section",
             "Shaded Edges", "Shaded", "Wireframe",
         ]);
