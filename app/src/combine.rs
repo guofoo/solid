@@ -84,7 +84,9 @@ impl State {
     }
 
     pub(super) fn combine_selected(&mut self, mode: CombineMode) -> String {
+        let rolled_stock = self.rollback_body();
         for &id in &self.selection {
+            if Some(id) == rolled_stock && self.selection.first() == Some(&id) { continue; }
             if let Some(parent) = self.doc.parent_of(id) {
                 return format!(
                     "Choose separate bodies to combine. {} is part of {}",
@@ -94,9 +96,9 @@ impl State {
             }
         }
         let (roots, _) = self.view_selection();
-        if let Err(reason) = self.doc.check_feature_inputs(&roots) { return reason; }
-        let Some(id) = self.doc.combine(mode, &roots) else {
-            return "Select two or more bodies: the first one selected is the base".into();
+        let id = match self.doc.combine_at(mode, &roots) {
+            Ok(id) => id,
+            Err(reason) => return reason,
         };
         self.selection = vec![id];
         let name = &self.doc.item(id).unwrap().name;

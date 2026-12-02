@@ -310,8 +310,6 @@ impl Document {
 
     /// Insert a combination around the displayed stock, retaining its place in the tree.
     pub fn combine_on_face(&mut self, mode: CombineMode, stock: ItemId, tool: ItemId) -> Option<ItemId> {
-        if !self.item(tool)?.is_body() { return None; }
-        self.check_wrap(stock, tool, false).ok()?;
-        self.wrap_body(stock, |doc| doc.combine(mode, &[stock, tool]))
+        self.combine_at(mode, &[stock, tool]).ok()
     }
 }

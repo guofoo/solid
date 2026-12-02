@@ -674,3 +674,42 @@ fn an_offset_datum_history_request_delivers_the_selected_fillets_result() {
     assert!(s.history.has_body(fillet));
     assert!(s.failure_text(fillet).is_none());
 }
+
+#[test]
+fn rolled_back_booleans_insert_at_the_shown_stock_and_keep_the_tool_in_place() {
+    for (mode, expected) in [(CombineMode::Union, 36000.), (CombineMode::Cut, 12000.), (CombineMode::Intersect, 12000.)] {
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        s.doc.set_position(stock, [0.; 3]);
+        let old_tool = s.doc.add(ShapeKind::Cylinder);
+        let later = s.doc.combine(CombineMode::Cut, &[stock, old_tool]).unwrap();
+        let pose = ([70., 30., 10.], [0., 90., 0.]);
+        s.doc.set_position(later, pose.0);
+        s.doc.set_rotation(later, pose.1);
+        let tool = s.doc.add(ShapeKind::Box);
+        let world = solid_engine::compose_placements(pose, ([20., 0., 0.], [0.; 3]));
+        s.doc.set_position(tool, world.0);
+        s.doc.set_rotation(tool, world.1);
+        let before = s.doc.items().to_vec();
+        s.selection = vec![later];
+        s.roll_back();
+        s.selection.push(tool);
+        s.retain_visible_selection();
+        let message = s.combine_selected(mode);
+        let result = s.selection[0];
+        assert_eq!(s.rollback_body(), Some(result), "{message}");
+        assert_eq!(s.doc.inputs_of(result).iter().map(|i| i.id).collect::<Vec<_>>(), [stock, tool]);
+        assert_eq!(s.doc.inputs_of(later)[1].id, old_tool);
+        let mesh = MeshEngine::new().build(&s.displayed_solid(result, true).unwrap()).unwrap();
+        assert!((mesh.volume - expected).abs() < 1e-5, "{mode:?}: {}", mesh.volume);
+        assert!(s.prepare_stl().is_err());
+        let saved = Document::from_json(&s.doc.to_json()).unwrap();
+        assert_eq!(saved.items(), s.doc.items());
+        s.roll_forward();
+        assert_eq!(s.selection, [later]);
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.items(), before);
+        assert!(s.doc.redo());
+        assert_eq!(s.doc.items(), saved.items());
+    }
+}

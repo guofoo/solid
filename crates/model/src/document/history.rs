@@ -270,6 +270,33 @@ impl Document {
         Some(format!("{} repeats this feature. Insert before its seed or after {}", pattern.name, pattern.name))
     }
 
+    /// Combine the displayed stock with independent tools, keeping each tool
+    /// in its world placement when it moves into a nested stock slot.
+    pub fn combine_at(&mut self, mode: CombineMode, inputs: &[ItemId]) -> Result<ItemId, String> {
+        let message = "Select two or more bodies: the first one selected is the base";
+        let (&stock, tools) = inputs.split_first().ok_or(message)?;
+        if tools.is_empty() { return Err(message.into()); }
+        self.check_feature_inputs(inputs)?;
+        if let Some(reason) = self.seed_insertion_refusal(stock) { return Err(reason); }
+        for &tool in tools {
+            if !self.item(tool).is_some_and(super::Item::is_body) { return Err(message.into()); }
+            self.check_wrap(stock, tool, false)?;
+        }
+        let parent = self.parent_of(stock).map(|id| super::attachment::inverse(self.world_pose(id)));
+        self.wrap_body(stock, |doc| {
+            if let Some(parent) = parent {
+                for &id in tools {
+                    let item = doc.item(id)?;
+                    let (position, rotation) = solid_engine::compose_placements(parent, (item.position, item.rotation));
+                    if !position.iter().chain(&rotation).all(|n| n.is_finite()) { return None; }
+                    doc.set_position(id, position);
+                    doc.set_rotation(id, rotation);
+                }
+            }
+            doc.combine(mode, inputs)
+        }).ok_or_else(|| message.into())
+    }
+
     /// Wrap the supplied body in its original input slot, keeping its successors and recording one edit.
     /// Creation uses the same commands as at a root. A refused nested edit leaves no partial tool.
     pub fn wrap_body(
