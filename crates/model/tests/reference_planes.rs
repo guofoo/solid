@@ -487,3 +487,37 @@ fn duplicating_a_joined_boss_copies_its_face_plane_but_keeps_external_planes_sha
     let copied_sketch = doc.duplicate(&[outside])[0];
     assert_eq!(doc.item(copied_sketch).unwrap().plane_link.unwrap().plane, plane);
 }
+
+#[test]
+fn an_independent_body_moves_with_its_position_on_a_datum_or_an_external_face() {
+    for support in ["base", "face plane", "direct"] {
+        let mut doc = Document::new();
+        let mut engine = MeshEngine::new();
+        let stock = doc.add(ShapeKind::Box);
+        let (top, name) = face(&doc, &mut engine, stock, [0., 10., 0.], [0., 1., 0.]);
+        let sk = if support == "direct" {
+            let sk = doc.add_sketch(top.plane);
+            doc.attach_sketch(sk, stock, name, top.grid, top.plane, ([0.,10.,0.], [0.;3])).unwrap();
+            sk
+        } else {
+            let (support, names) = if support == "base" {
+                (PlaneSupport::Base(Plane::Xz), vec![])
+            } else { (PlaneSupport::Face(top), vec![name]) };
+            let plane = doc.add_reference_plane(ReferencePlane { support, offset: 20. }, names).unwrap();
+            doc.add_sketch_on_plane(plane).unwrap()
+        };
+        doc.set_separate_body(sk, true);
+        doc.sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+        let body = doc.extrude(sk, 4.).unwrap();
+        let centre = engine.build(&doc.tagged_solid_of(body).unwrap()).unwrap().centre;
+        for offset in [[100.,0.,0.], [-70.,3.,15.]] {
+            doc.set_position(body, offset);
+            let reopened = Document::from_json(&doc.to_json()).unwrap();
+            let mesh = engine.build(&reopened.tagged_solid_of(body).unwrap()).unwrap();
+            for axis in 0..3 {
+                let world = mesh.centre[axis] + reopened.item(body).unwrap().position[axis];
+                assert!((world - centre[axis] - offset[axis]).abs() < 1e-7, "{support}: {world}");
+            }
+        }
+    }
+}

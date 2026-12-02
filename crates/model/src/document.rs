@@ -535,8 +535,7 @@ impl Document {
                         });
                         let source = built.remove(source)?;
                         let solid = if let (Some(link), Kind::Mirror { whole_body, offset, keep, .. }) = (item.plane_link, &item.kind) {
-                            let local = attachment::inverse(self.world_pose(item.id));
-                            self.on_reference_plane(link.plane, local,
+                            self.on_reference_plane(link.plane, Some(item.id),
                                 Self::mirror_plane_use(input, *whole_body, source, *offset, *keep), sources)?
                         } else {
                             item.kind.repeated_solid_on_edge(input, source, name)?

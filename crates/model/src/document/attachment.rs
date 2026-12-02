@@ -48,14 +48,18 @@ impl Document {
         self.item(id)?.sketch()?.attachment.as_deref()
     }
 
-    pub(super) fn world_pose(&self, mut id: ItemId) -> Pose {
+    pub(super) fn world_pose(&self, id: ItemId) -> Pose {
+        self.root_and_pose(id).1
+    }
+
+    fn root_and_pose(&self, mut id: ItemId) -> (ItemId, Pose) {
         let mut pose = IDENTITY;
         while let Some(item) = self.item(id) {
             pose = compose_placements((item.position, item.rotation), pose);
             let Some(parent) = self.parent_of(id) else { break };
             id = parent;
         }
-        pose
+        (id, pose)
     }
 
     pub fn check_sketch_support(&self, sketch: ItemId, target: ItemId) -> Result<(), String> {
@@ -135,8 +139,17 @@ impl Document {
     }
 
     fn source_pose_for_sketch(&self, sketch: ItemId, target: ItemId) -> Pose {
-        let parent = self.parent_of(sketch).map_or(IDENTITY, |p| self.world_pose(p));
-        compose_placements(inverse(parent), self.world_pose(target))
+        self.support_pose(self.parent_of(sketch), target)
+    }
+
+    /// Inside one part the support already includes the part placement. An external
+    /// support supplies the starting frame, to which the part adds its own placement.
+    pub(super) fn support_pose(&self, owner: Option<ItemId>, target: ItemId) -> Pose {
+        let (target_root, pose) = self.root_and_pose(target);
+        if let Some((root, parent)) = owner.map(|id| self.root_and_pose(id)) {
+            if root == target_root { return compose_placements(inverse(parent), pose); }
+        }
+        pose
     }
 
     pub fn sketch_plane_query(&self, id: ItemId) -> Option<Solid> {
@@ -145,7 +158,7 @@ impl Document {
 
     pub(super) fn on_sketch_support(&self, id: ItemId, usage: SketchPlaneUse, sources: &mut Sources) -> Option<Solid> {
         if let Some(link) = self.item(id)?.plane_link {
-            return self.on_reference_plane(link.plane, self.sketch_parent_inverse(id), usage, sources);
+            return self.on_reference_plane(link.plane, self.parent_of(id), usage, sources);
         }
         self.on_attached_face(id, usage, sources)
     }
@@ -169,7 +182,7 @@ impl Document {
     pub fn drawing_plane_in_history(&self, id: ItemId, omitted: &HashSet<ItemId>) -> Option<Solid> {
         let mut sources = Sources::with_omissions(omitted);
         if self.item(id)?.reference_plane().is_some() {
-            self.on_reference_plane(id, IDENTITY, SketchPlaneUse::Draw, &mut sources)
+            self.on_reference_plane(id, None, SketchPlaneUse::Draw, &mut sources)
         } else {
             self.on_sketch_support(id, SketchPlaneUse::Draw, &mut sources)
         }
