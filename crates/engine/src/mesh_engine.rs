@@ -9,6 +9,10 @@ use makepad_csg_mesh::TriMesh;
 use std::collections::{HashMap, HashSet};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::Arc;
+use std::time::Duration;
+use makepad_csg_brep_model::work_time::WorkTime;
+
+pub(crate) const FIRST_ALLOWANCE: Duration = Duration::from_secs(5);
 
 /// Facets round a cylinder, a sphere's equator and a torus's ring: 5 degrees each, which shades
 /// smooth and keeps volumes within 1% of exact.
@@ -53,7 +57,7 @@ enum Refinement {
     TimedOut,
 }
 
-fn timeout_error() -> BuildError {
+pub(crate) fn timeout_error() -> BuildError {
     BuildError::new("Exact geometry timed out. Try the build again.")
 }
 
@@ -66,19 +70,21 @@ impl MeshEngine {
 
     /// Reuse the preview on unsupported geometry or a deadline. Never rebuild it here.
     fn exact_mesh(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Refinement,BuildError> {
-        self.exact_until(solid, stop, std::time::Instant::now() + std::time::Duration::from_secs(5))
+        self.exact_until(solid, stop, &WorkTime::new(FIRST_ALLOWANCE))
     }
 
-    fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: std::time::Instant) -> Result<Refinement,BuildError> {
+    fn exact_until(&mut self, solid: &Solid, stop: &dyn Fn() -> bool, deadline: &WorkTime) -> Result<Refinement,BuildError> {
         let Some(exact) = &mut self.exact else { return Ok(Refinement::Unsupported(None)); };
         check_cancelled(stop)?;
-        if self.retired_wait.as_ref().is_some_and(|waiting| waiting.load(std::sync::atomic::Ordering::Acquire)) {
-            return Ok(Refinement::TimedOut);
+        while self.retired_wait.as_ref().is_some_and(|waiting| waiting.load(std::sync::atomic::Ordering::Acquire)) {
+            if deadline.allowance() <= FIRST_ALLOWANCE || deadline.expired() { return Ok(Refinement::TimedOut); }
+            check_cancelled(stop)?;
+            std::thread::sleep(Duration::from_millis(5));
         }
         self.retired_wait = None;
-        let bounded_stop = || stop() || std::time::Instant::now() >= deadline;
-        let result = attempt_exact(|| exact.build(solid, self.batch, &bounded_stop), &bounded_stop);
-        if std::time::Instant::now() >= deadline {
+        let bounded_stop = || stop() || deadline.expired();
+        let result = deadline.run(|| attempt_exact(|| exact.build(solid, self.batch, &bounded_stop), &bounded_stop));
+        if deadline.expired() {
             self.retired_wait = Some(exact.waiting_for_cpu());
             *exact = crate::exact::Exact::default();
             check_cancelled(stop)?;
@@ -132,14 +138,14 @@ impl MeshEngine {
         }
     }
 
-    fn build_named(&mut self, solid: &Solid, verified_preview: Option<Arc<Mesh>>, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+    fn build_named(&mut self, solid: &Solid, verified_preview: Option<Arc<Mesh>>, allowance: Duration, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         let mut prepared = solid.clone();
         let mut bindings = crate::bindings::Bindings::default();
-        let deadline=std::time::Instant::now()+std::time::Duration::from_secs(5);
+        let deadline = WorkTime::new(allowance);
         let mut timed_out = false;
         let mut reason = None;
         let mut exact = |s: &Solid| {
-            match self.exact_until(s, stop, deadline)? {
+            match self.exact_until(s, stop, &deadline)? {
                 Refinement::Ready(mesh) => Ok(Some(mesh)),
                 Refinement::Unsupported(why) => { reason = why; Ok(None) },
                 Refinement::TimedOut => { timed_out = true; Ok(None) }
@@ -164,13 +170,17 @@ impl MeshEngine {
     }
 
     pub(crate) fn refine(&mut self, solid: &Solid, preview: Result<Arc<Mesh>,BuildError>, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
+        self.refine_for(solid, preview, FIRST_ALLOWANCE, stop)
+    }
+
+    pub(crate) fn refine_for(&mut self, solid: &Solid, preview: Result<Arc<Mesh>,BuildError>, allowance: Duration, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>,BuildError> {
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_|std::time::Instant::now());
         if self.exact.is_some() && solid.needs_pick_resolution() {
-            let mesh=self.build_named(solid,preview.ok(),stop)?;
+            let mesh=self.build_named(solid,preview.ok(),allowance,stop)?;
             trace(&mesh,started);
             return Ok(mesh);
         }
-        match self.exact_mesh(solid, stop)? {
+        match self.exact_until(solid, stop, &WorkTime::new(allowance))? {
             Refinement::Ready(mesh) => { trace(&mesh, started); Ok(mesh) }
             Refinement::Unsupported(Some(reason)) => preview.map(|m| settled(m, reason)),
             Refinement::Unsupported(None) => preview,
@@ -213,7 +223,7 @@ impl Engine for MeshEngine {
     fn build_cancellable(&mut self, solid: &Solid, stop: &dyn Fn() -> bool) -> Result<Arc<Mesh>, BuildError> {
         let started = std::env::var_os("SOLID_ENGINE_TRACE").map(|_| std::time::Instant::now());
         if self.exact.is_some() && solid.needs_pick_resolution() {
-            let mesh=self.build_named(solid,None,stop)?;
+            let mesh=self.build_named(solid,None,FIRST_ALLOWANCE,stop)?;
             trace(&mesh,started);
             return Ok(mesh);
         }
@@ -609,6 +619,24 @@ mod tests {
         assert_eq!(reply.approximation_reason(), Some(approximation::TIMEOUT));
         let no_preview = Err(BuildError::new("Checking the named edge."));
         assert_eq!(engine.refine(&recipe, no_preview, &|| false).unwrap_err().message, timeout_error().message);
+    }
+
+    #[test]
+    fn a_retry_waits_for_the_retired_workers_cpu_slot_then_returns_exact() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let mut engine = MeshEngine::new();
+        let solid = Solid::Box { size: [2., 3., 4.] };
+        let preview = MeshEngine::mesh_only().build(&solid);
+        let waiting = Arc::new(AtomicBool::new(true));
+        engine.retired_wait = Some(waiting.clone());
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                std::thread::sleep(Duration::from_millis(30));
+                waiting.store(false, Ordering::Release);
+            });
+            let mesh = engine.refine_for(&solid, preview, FIRST_ALLOWANCE * 2, &|| false).unwrap();
+            assert!(mesh.exact, "the retry exhausted its allowance without trying the available worker");
+        });
     }
 
     #[test]

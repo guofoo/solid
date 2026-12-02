@@ -439,7 +439,8 @@ pub(super) fn lower(
             let mut filters = Vec::new();
             let mut length = 0.;
             if !edges.is_empty() || !matches!(unplaced(body), Solid::Box { .. }) {
-                let (entities, faces) = worker.entities_cancellable(input_steps.clone(), Some(stop))?;
+                let picked = worker.finish_edges(input_steps.clone(), stop)?;
+                let entities = picked.edges;
                 let chains = super::chains::chains(&entities, stop)?;
                 let mut chosen = vec![edges.is_empty(); chains.len()];
                 let tolerance = crate::display::mesh_pick_tolerance(&input);
@@ -462,7 +463,7 @@ pub(super) fn lower(
                     if composite && chain.info.closed && chain.members.iter().any(|p| entities.iter().any(|e| e.at == *p && !e.convex)) {
                         // Keep the existing diameter clearance at a re-entrant circular root.
                         for id in chain.incident.iter().flatten() {
-                            if let Some(normal) = faces.iter().find(|f| f.id == *id).and_then(|f| f.normal) {
+                            if let Some(normal) = picked.planes.get(id).copied() {
                                 crate::finish::root_clearance(&input, chain.info.middle, normal, size)?;
                             }
                         }

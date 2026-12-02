@@ -391,10 +391,29 @@ pub fn loft(k: &mut Kernel, sections: &[(Sketch, Frame)], degree: usize) -> Resu
 
 /// A boolean. Both inputs are taken.
 pub fn boolean(k: &mut Kernel, mode: BoolMode, mut a: Body, mut b: Body) -> Result<Body, BrepError> {
-    let (amin, amax) = crate::query::bounds(k, &mut a)?;
-    let (bmin, bmax) = crate::query::bounds(k, &mut b)?;
-    let va = crate::query::volume(k, &mut a, 1e-9)?;
-    let vb = crate::query::volume(k, &mut b, 1e-9)?;
+    let ca = BodyCheck::read(k, &mut a)?;
+    let cb = BodyCheck::read(k, &mut b)?;
+    checked_boolean(k, mode, a, ca, b, cb).map(|(body, _)| body)
+}
+
+/// Measurements of the actual immutable B-rep that the boolean guard verified.
+#[derive(Clone, Copy)]
+pub(crate) struct BodyCheck {
+    pub bounds: ([f64; 3], [f64; 3]),
+    pub volume: f64,
+}
+
+impl BodyCheck {
+    pub fn read(k: &Kernel, body: &mut Body) -> Result<Self, BrepError> {
+        Ok(Self { bounds: crate::query::bounds(k, body)?, volume: crate::query::volume(k, body, 1e-9)? })
+    }
+}
+
+pub(crate) fn checked_boolean(
+    k: &mut Kernel, mode: BoolMode, a: Body, ca: BodyCheck, b: Body, cb: BodyCheck,
+) -> Result<(Body, BodyCheck), BrepError> {
+    let ((amin, amax), (bmin, bmax)) = (ca.bounds, cb.bounds);
+    let (va, vb) = (ca.volume, cb.volume);
     let mut out = match mode {
         BoolMode::Union => boolean_union(k, a, b)?,
         BoolMode::Difference => boolean_difference(k, a, b)?,
@@ -423,7 +442,7 @@ pub fn boolean(k: &mut Kernel, mode: BoolMode, mut a: Body, mut b: Body) -> Resu
     if !(va > 0. && vb > 0. && v > 0. && v >= lo * (1.-1e-8) && v <= hi * (1.+1e-8)) {
         return Err(input("the boolean volume is inconsistent with its inputs"));
     }
-    Ok(out)
+    Ok((out, BodyCheck { bounds: (min, max), volume: v }))
 }
 
 /// A result must be a closed solid: the kernel can report success on a broken body.

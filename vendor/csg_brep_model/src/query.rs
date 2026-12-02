@@ -4,7 +4,7 @@ use crate::guard::BrepError;
 use crate::ops::Body;
 use makepad_csg_brep::geom::attribute::{AttributeStore, ObjectKey};
 use makepad_csg_brep::kernel::Kernel;
-use makepad_csg_brep::mass::integrator::properties::{brep_area, brep_mass_properties, brep_volume, PropertyAttributes};
+use makepad_csg_brep::mass::integrator::properties::{brep_area, brep_volume_centroid, brep_volume, PropertyAttributes};
 use makepad_csg_brep::math::Point3;
 use makepad_csg_brep::query::api_queries::{brep_bounding_box, brep_is_manifold_solid, edge_parameter_range};
 use makepad_csg_brep::topology::{edge, EdgeId, FaceId};
@@ -38,8 +38,8 @@ pub(crate) fn centroid(k: &Kernel, b: &mut Body) -> Result<[f64; 3], BrepError> 
 pub(crate) fn volume_centre(k: &Kernel, b: &mut Body) -> Result<(f64, [f64; 3]), BrepError> {
     let store = AttributeStore::default();
     let attrs = PropertyAttributes { store: &store, key_of: &|_| ObjectKey(0) };
-    let mass = brep_mass_properties(k, b, DISPLAY_ACCURACY, 1.0, Point3::ZERO, &attrs)?;
-    Ok((mass.properties.volume, arr(mass.centroid)))
+    let (volume, centre) = brep_volume_centroid(k, b, DISPLAY_ACCURACY, &attrs)?;
+    Ok((volume, arr(centre)))
 }
 
 /// Exact volume, area, centroid and bounds (mm³, mm², mm).

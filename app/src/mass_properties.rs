@@ -294,6 +294,25 @@ fn a_settled_approximate_body_names_the_obstacle_on_its_measure_block() {
 
 #[cfg(test)]
 #[test]
+fn the_retry_row_covers_a_missing_preview_and_clears_when_exact_arrives() {
+    use crate::*;
+    use solid_engine::Engine;
+    let mut s = State::default();
+    let id = s.doc.add(ShapeKind::Box);
+    let solid = s.doc.solid_of(id).unwrap();
+    s.root_builds.pending.insert(id);
+    s.root_builds.retrying.insert(id);
+    assert_eq!(s.measure(s.doc.item(id).unwrap()), "checking exact geometry again");
+    let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+    s.accept_body(id, Ok(preview));
+    assert!(s.measure(s.doc.item(id).unwrap()).ends_with("(checking exact geometry again)"));
+    s.accept_body(id, MeshEngine::new().build(&solid));
+    s.root_builds.finish(id);
+    assert!(!s.measure(s.doc.item(id).unwrap()).contains("checking"));
+}
+
+#[cfg(test)]
+#[test]
 fn a_build_status_or_long_mass_readout_cannot_move_the_position_field() {
     use crate::*;
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
