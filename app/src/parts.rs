@@ -105,15 +105,19 @@ impl State {
     // Pick names give the document item that made each incident surface. A
     // Boolean tool contributes its surfaces through the Cut or Union row.
     fn delete_surface_row(&self, body: ItemId, item: ItemId) -> Option<ItemId> {
-        let mut ancestor = item;
-        while ancestor != body { ancestor = self.doc.parent_of(ancestor)?; }
-        if let Some(parent) = self.doc.parent_of(item).and_then(|id| self.doc.item(id)) {
-            if matches!(&parent.kind, Kind::Combine { mode: CombineMode::Cut | CombineMode::Union, inputs }
-                if inputs[1..].contains(&item)) {
-                return Some(parent.id);
+        let kind = &self.doc.item(item)?.kind;
+        let is_stock = !kind.is_modifier() && !matches!(kind, Kind::Combine { .. });
+        let mut row = item;
+        let mut child = item;
+        while child != body {
+            let parent = self.doc.item(self.doc.parent_of(child)?)?;
+            if is_stock && row == item && matches!(&parent.kind,
+                Kind::Combine {mode: CombineMode::Cut | CombineMode::Union, inputs} if inputs[1..].contains(&child)) {
+                row = parent.id;
             }
+            child = parent.id;
         }
-        Some(item)
+        Some(row)
     }
 
     fn picked_delete_row(&self, hit: &PickedPart) -> Option<ItemId> {
@@ -661,6 +665,33 @@ mod delete_picks {
         s.accept_body(stock, MeshEngine::mesh_only().build(&s.doc.solid_of(stock).unwrap()));
         s.pick_part(Some(PickedPart {body: stock, part: Part::Face(0), ..wall}), false);
         assert_eq!(s.delete_selection(), "Deleted Box 1");
+    }
+
+    #[test]
+    fn a_hole_in_a_union_tool_is_removable_without_removing_the_boss() {
+        let mut s = State::default();
+        let plate = s.doc.add(ShapeKind::Box);
+        let boss = s.doc.add(ShapeKind::Cylinder);
+        let hole = s.doc.hole(boss, 2., Some(2.), solid_engine::FacePick {
+            point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
+        let union = s.doc.combine(CombineMode::Union, &[plate,hole]).unwrap();
+        assert_eq!(s.delete_surface_row(union,hole), Some(hole));
+        assert_eq!(s.delete_surface_row(union,boss), Some(union));
+        assert_eq!(s.delete_surface_row(union,plate), Some(plate));
+    }
+
+    #[test]
+    fn deleting_a_blend_under_a_hole_keeps_the_hole_on_the_original_stock() {
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        let blend = s.doc.fillet(stock, 1., vec![]).unwrap();
+        let hole = s.doc.hole(blend, 3., None, solid_engine::FacePick {
+            point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
+        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(hole).unwrap()).unwrap();
+        s.accept_body(hole, Ok(mesh));
+        s.pick_part(Some(face(&s, hole, blend)), false);
+        assert!(s.delete_selection().starts_with("Removed Fillet 1"));
+        assert_eq!(s.doc.inputs_of(hole)[0].id, stock);
     }
 
 }
