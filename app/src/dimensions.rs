@@ -57,33 +57,29 @@ pub(super) fn curve_distance(g: &SketchGeometry, curve: Curve, p: P2) -> Option<
     })
 }
 
+// Projection can give coincident lines slightly different distances. Keep the
+// first curve (the seed before its generated guides) for a sub-pixel tie.
+fn nearest(entries: impl Iterator<Item = (Pick, f64)>, reach: f64) -> Option<Pick> {
+    entries
+        .filter(|(_, distance)| *distance <= reach)
+        .reduce(|best, next| if next.1 + reach * 1e-5 < best.1 { next } else { best })
+        .map(|(pick, _)| pick)
+}
+
 pub fn hit(g: &SketchGeometry, p: P2, reach: f64) -> Option<Pick> {
-    let nearest = |entries: &mut dyn Iterator<Item = (Pick, f64)>| {
-        entries
-            .filter(|(_, d)| *d <= reach)
-            .min_by(|a, b| a.1.total_cmp(&b.1))
-            .map(|(pick, _)| pick)
-    };
-    nearest(&mut g.points.iter().map(|&(id, q)| (Pick::Point(id), length(sub(p, q))))).or_else(|| {
-        nearest(
-            &mut g
-                .curves
-                .iter()
-                .filter_map(|&(id, c)| Some((Pick::Curve(id), curve_distance(g, c, p)?))),
-        )
+    nearest(g.points.iter().map(|&(id, q)| (Pick::Point(id), length(sub(p, q)))), reach).or_else(|| {
+        nearest(g.curves.iter().filter_map(|&(id, c)| Some((Pick::Curve(id), curve_distance(g, c, p)?))), reach)
     })
 }
 
 pub fn hit_projected(g: &SketchGeometry, at: P2, project: impl Fn(P2) -> Option<P2>) -> Option<Pick> {
-    let nearest = |it: &mut dyn Iterator<Item = (Pick, f64)>| it.filter(|(_, d)| *d <= 8.)
-        .min_by(|a, b| a.1.total_cmp(&b.1)).map(|(pick, _)| pick);
-    nearest(&mut g.points.iter().filter_map(|&(id, p)| Some((Pick::Point(id), length(sub(at, project(p)?)))))).or_else(|| {
-        nearest(&mut g.curves.iter().filter_map(|&(id, _)| {
+    nearest(g.points.iter().filter_map(|&(id, p)| Some((Pick::Point(id), length(sub(at, project(p)?))))), 8.).or_else(|| {
+        nearest(g.curves.iter().filter_map(|&(id, _)| {
             let distance = g.curve_segments(id).ok()?.into_iter().filter_map(|[a, b]| {
                 Some(solid_viewport::math::dist_point_segment_2d(at, project(a)?, project(b)?))
             }).min_by(f64::total_cmp)?;
             Some((Pick::Curve(id), distance))
-        }))
+        }), 8.)
     })
 }
 

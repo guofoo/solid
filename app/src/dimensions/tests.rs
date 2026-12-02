@@ -1528,6 +1528,22 @@ fn a_fillet_radius_label_leaves_its_construction_corner_free_to_pick() {
 }
 
 #[test]
+fn a_row_direction_can_be_picked_where_a_ring_guide_doubles_back_over_it() {
+    let mut g = SketchGeometry::default();
+    g.points = vec![(1, [0., 0.]), (2, [30., 40.]), (3, [15., 20.]), (4, [-15., -20.])];
+    g.curves = vec![(1, Curve::Line { a: 1, b: 2 }), (2, Curve::Line { a: 3, b: 4 })];
+    let project = |p: P2| Some(p.map(|x| (x * 3.293_837 + 235.18) as f32 as f64));
+    for (at, expected) in [([6.02, 8.], C(1)), ([-6.02, -8.], C(2))] {
+        assert_eq!(hit(&g, at, 0.2), Some(expected));
+        assert_eq!(hit_projected(&g, project(at).unwrap(), project), Some(expected));
+    }
+    g.points[2].1[0] += 0.5;
+    g.points[3].1[0] += 0.5;
+    assert_eq!(hit(&g, [6.5, 8.], 1.), Some(C(2)));
+    assert_eq!(hit_projected(&g, project([6.5, 8.]).unwrap(), project), Some(C(2)));
+}
+
+#[test]
 fn picking_an_oblique_circle_uses_eight_layout_points_in_each_screen_direction() {
     let mut g = SketchGeometry::default();
     g.points.push((1, [0., 0.]));
