@@ -264,6 +264,11 @@ fn inserting_a_cut_in_the_stock_slot_invalidates_the_downstream_cap_and_undo_res
         .unwrap_err()
         .message
         .contains("gone"));
+    let result = d.build_history(boss, &mut e, &|| false).unwrap();
+    let added = d.inputs_of(boss)[1].id;
+    assert_eq!(result.rows[&added].waiting_for, Some(sk));
+    assert!(result.rows[&sk].reason.as_ref().unwrap().contains("gone"));
+    assert!((result.rows[&boss].mesh.as_ref().unwrap().volume - 16_800.).abs() < 1e-6);
     assert!(d.undo());
     assert_eq!(d.sketch_attachment(sk).unwrap().target, base);
     assert!(e.build(&d.solid_of(boss).unwrap()).unwrap().exact);

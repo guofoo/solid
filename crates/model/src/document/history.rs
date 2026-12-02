@@ -29,7 +29,7 @@ pub struct HistoryRow {
 
 impl Document {
     /// Recover in dependency order so every later operation uses the same surviving geometry.
-    /// Sketch inputs are evaluated by their owning base feature.
+    /// A base feature needs its sketch placement before it can make a body.
     pub fn build_history(
         &self,
         root: ItemId,
@@ -48,11 +48,21 @@ impl Document {
             if item.suppressed {
                 children.truncate(1);
             }
-            pending.extend(children.into_iter().filter(|i| i.is_body()));
+            pending.extend(children.into_iter().filter(|i| i.is_body() || self.sketch_attachment(i.id).is_some()));
         }
         for item in order.into_iter().rev() {
             if stop() {
                 return None;
+            }
+            if !item.is_body() {
+                let plane = self.sketch_plane_in_history(item.id, &result.omitted)?;
+                if let Err(error) = engine.build_cancellable(&plane, stop) {
+                    if stop() { return None; }
+                    result.rows.insert(item.id, HistoryRow {
+                        mesh: None, reason: Some(error.message), waiting_for: None,
+                    });
+                }
+                continue;
             }
             let mut inputs = self.inputs_of(item.id);
             if item.suppressed {
