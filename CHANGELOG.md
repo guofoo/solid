@@ -2,6 +2,17 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.30.6: the repairs for the third by-hand session (2026-12-02)
+
+- Measure could give the wrong spacing between holes on a pitch circle and
+  draw the guide out of sight. Picking two rims, cylindrical walls or
+  counterbore seats now measures between their axes, including on patterned
+  and mirrored holes. The guide joins the centres on a pair of parallel holes.
+  Two lines within 1e-8 rad of each other are parallel again, as in v0.20, so
+  a hair of tilt left by a fit or a placement can no longer read 0.
+- Clicking a face or an edge used to report the last feature in the tree.
+  Select now names the picked face or edge using the same names as Measure.
+
 ## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
 
 ### Opening and exchanging parts
