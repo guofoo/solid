@@ -391,7 +391,7 @@ fn lower(
                     if tag.prior_hole().is_some() {
                         let mut replacement = (**solid).clone();
                         if let Solid::Hole {at,..} = &mut replacement {
-                            *at = input.replacement_entry(face as usize,tag,*at);
+                            *at = input.replacement_entry(face as usize,tag.prior_hole(),*at);
                             picks.repaired_hole = Some(*at);
                             return lower(graph,&replacement,engine,stop,picks);
                         }

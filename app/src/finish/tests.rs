@@ -1312,3 +1312,30 @@ fn finishes_wait_for_the_failed_mirror_and_recover_when_only_its_offset_is_repai
     }
     assert!(!s.measure(s.doc.item(fillet).unwrap()).contains("waits"));
 }
+
+#[test]
+fn centre_and_coordinates_can_use_a_replacement_face_before_the_buried_hole_is_rebuilt() {
+    let (mut cx,mut app)=crate::tests::widget_tree_without_a_window();
+    let (mut s,base,mesh)=box_scene();
+    pick_face(&mut s,base,top(&mesh),[12.,10.,0.]);
+    let hole=create(&mut s,Finish::Hole);
+    let parent=s.doc.mirror(hole,solid_engine::Plane3::Yz,80.,false).unwrap();
+    let mut lost=s.doc.item(hole).unwrap().pick_names[0].clone().unwrap();
+    lost.faces[0].item=997;
+    s.doc.set_pick_names(hole,vec![Some(lost)]);
+    let mut engine=MeshEngine::new();
+    s.accept_measure(hole,Err(engine.build(&s.doc.solid_of(hole).unwrap()).unwrap_err()));
+    s.selection=vec![hole];
+    s.retain_visible_selection();
+    let input=engine.build(&s.doc.tagged_solid_of(base).unwrap()).unwrap();
+    s.accept_body(base,Ok(input.clone()));
+    s.accept_measure(base,Ok(input.clone()));
+    pick_face(&mut s,base,top(&input),[1.,10.,0.]);
+    app.s=s;
+    app.refresh_panels(&mut cx);
+    drain_hole_worker(&cx,&app);
+    let (_,face)=app.take_hole_fields().unwrap();
+    let face=face.expect("a replacement pick supplies the Hole grid");
+    assert_eq!(face.place(&mut app.s.doc,hole,None),"Hole centred on its face");
+    assert!(engine.build(&app.s.doc.solid_of(parent).unwrap()).unwrap().exact);
+}

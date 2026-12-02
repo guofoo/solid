@@ -184,7 +184,8 @@ impl Mesh {
         let base = if let Some(local) = name.anchor() {
             let (axes, origin) = self.item_frames.get(&name.faces.first()?.item)?;
             std::array::from_fn(|i| origin[i] + dot(axes[i], local))
-        } else if let Some(([x,y],(centre,u,v))) = name.offset().zip(self.grid_for_name(i,Some(name))) {
+        } else if let Some([x,y]) = name.offset() {
+            let (centre,u,v) = self.grid_for_name(i,Some(name))?;
             crate::sections::along(centre,u,v,[x,y])
         } else { at.point };
         let height=dot(sub(f.middle,base),normal);
@@ -206,12 +207,12 @@ impl Mesh {
         Some((entry,self.name_at_entry(face,name,entry.point)?))
     }
 
-    pub(crate) fn replacement_entry(&self, i:usize, tag:&NodeTag, click:FacePick) -> FacePick {
-        let Some((stored, name)) = tag.prior_hole() else { return click };
-        let point = name.filter(|n| n.anchor().is_some())
-            .and_then(|n| {
+    pub(crate) fn replacement_entry(&self, i:usize, previous:Option<(crate::P3, Option<&PickName>)>, click:FacePick) -> FacePick {
+        let Some((stored, name)) = previous else { return click };
+        let point = name.and_then(|n| {
+                let local = n.anchor()?;
                 let (axes,origin) = self.item_frames.get(&n.faces.first()?.item)?;
-                Some(std::array::from_fn(|j| origin[j]+dot(axes[j],n.anchor().unwrap())))
+                Some(std::array::from_fn(|j| origin[j]+dot(axes[j],local)))
             }).unwrap_or(stored);
         let normal = self.face_info[i].normal.unwrap_or(click.normal);
         let same_face = name.zip(self.face_names.get(i).and_then(Option::as_ref))
@@ -395,7 +396,7 @@ impl Bindings {
                         None => mesh.flat_face_at(tag.hit_point(click.point),click.normal)
                             .ok_or_else(||BuildError::new("Pick the replacement face again."))? as usize,
                     };
-                    click = mesh.replacement_entry(id,tag,click);
+                    click = mesh.replacement_entry(id,tag.prior_hole(),click);
                     self.repaired_hole_entry = Some(click);
                     resolved[i] = click;
                 }

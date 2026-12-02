@@ -1,7 +1,7 @@
 //! Publish a replacement body, its part identities and its cut in the same UI update.
 use super::*;
 use parts::ReboundPicks;
-use solid_viewport::{math::M34, view::{PartHit, PreparedBody}, Section};
+use solid_viewport::{math::M34, view::{PartHit, PreparedBody}, Part, Section};
 use std::sync::mpsc;
 
 pub(super) struct Mailbox {
@@ -12,6 +12,7 @@ pub(super) struct Mailbox {
 pub(super) struct PendingHoleFields {
     hole: ItemId,
     source: ItemId,
+    pick: Option<PickedPart>,
     revision: u64,
     mesh: Arc<Mesh>,
     // Keep the input identity after publication, including an unavailable face.
@@ -21,7 +22,11 @@ pub(super) struct PendingHoleFields {
 impl PendingHoleFields {
     fn current(&self, state: &State) -> bool {
         state.props_item == Some(self.hole) && state.doc.revision() == self.revision
-            && state.hole_inputs.get(&self.source).is_some_and(|mesh| Arc::ptr_eq(mesh, &self.mesh))
+            && self.pick == state.hole_repair_face(self.hole)
+            && match self.pick {
+                Some(p) => state.bodies.get(&p.body).is_some_and(|b| b.current && Arc::ptr_eq(&b.mesh,&self.mesh)),
+                None => state.hole_inputs.get(&self.source).is_some_and(|m| Arc::ptr_eq(m,&self.mesh)),
+            }
     }
 }
 
@@ -68,6 +73,12 @@ impl Request {
 }
 
 impl State {
+    fn hole_repair_face(&self, hole: ItemId) -> Option<PickedPart> {
+        let [pick] = self.picks.as_slice() else { return None };
+        (self.repair_view == Some(hole) && self.repair_input() == Some(pick.body)
+            && matches!(pick.part,Part::Face(_))).then_some(*pick)
+    }
+
     pub(super) fn install_body(&mut self, id: ItemId, mesh: Arc<Mesh>, view: Arc<MeshData>, rebound: Option<ReboundPicks>, measure: Option<measurement::ReboundMeasure>) -> Option<String> {
         let picks = if let Some(rebound) = rebound { rebound.apply(self, id) } else {
             self.picks.retain(|p| p.body != id);
@@ -89,18 +100,33 @@ impl App {
         self.s.shown_hole_face = None;
         let Some(item) = self.s.props_item.and_then(|id| self.s.doc.item(id)) else { return };
         let solid_model::Kind::Hole { source, at, .. } = item.kind else { return };
-        let Some(mesh) = self.s.hole_inputs.get(&source) else { return };
-        if !mesh.exact && !item.pick_names.is_empty() && self.s.nested_builds.pending.contains(&source) { return; }
-        let Some(parent) = self.s.doc.item(source) else { return };
-        let matrix = solid_engine::placement_matrix(parent.position, parent.rotation);
+        let pick = self.s.hole_repair_face(item.id);
+        let (mesh, matrix) = if let Some(p) = pick {
+            let Some(body) = self.s.bodies.get(&p.body).filter(|b| b.current) else { return };
+            if !body.mesh.exact && self.s.root_builds.pending.contains(&p.body) { return; }
+            let input = self.s.doc.item(source).unwrap();
+            let matrix = if p.body == item.id { solid_engine::placement_matrix([0.;3],[0.;3]) }
+                else { solid_engine::placement_matrix(input.position,input.rotation) };
+            (&body.mesh,matrix)
+        } else {
+            let Some(mesh) = self.s.hole_inputs.get(&source) else { return };
+            if !mesh.exact && !item.pick_names.is_empty() && self.s.nested_builds.pending.contains(&source) { return; }
+            let Some(parent) = self.s.doc.item(source) else { return };
+            (mesh,solid_engine::placement_matrix(parent.position, parent.rotation))
+        };
         let (send, ready) = mpsc::channel();
         self.pending_hole_fields = Some(PendingHoleFields {
-            hole: item.id, revision: self.s.doc.revision(), source, mesh: mesh.clone(), ready: Some(ready),
+            hole: item.id, pick, revision: self.s.doc.revision(), source, mesh: mesh.clone(), ready: Some(ready),
         });
         let name = item.pick_names.first().cloned().flatten();
         let mesh = mesh.clone();
         self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
-            if send.send(finish::HoleFace::from_input(&mesh, matrix, at, name.as_ref())).is_ok() { SignalToUI::set_ui_signal(); }
+            let face = match pick {
+                Some(PickedPart {part:Part::Face(i),point,..}) =>
+                    solid_engine::HolePlacement::on_piece(&mesh,matrix,i as usize,point,at,name.as_ref()).map(finish::HoleFace),
+                _ => finish::HoleFace::from_input(&mesh,matrix,at,name.as_ref()),
+            };
+            if send.send(face).is_ok() { SignalToUI::set_ui_signal(); }
         });
     }
 

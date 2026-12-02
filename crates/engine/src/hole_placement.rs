@@ -78,6 +78,21 @@ impl HolePlacement {
         })
     }
 
+    /// The input is displayed in its own frame while the stored entry belongs
+    /// to the Hole. Reuse the same containment rule as the Use Pick command.
+    pub fn on_piece(mesh: &Arc<Mesh>, matrix: Matrix, face: usize, click: P3,
+        at: FacePick, old_name: Option<&PickName>) -> Option<Self> {
+        let normal = mesh.face_info.get(face)?.normal?;
+        let entry = mesh.replacement_entry(face,Some((local(matrix,at.point),old_name)),
+            FacePick {point:click,normal});
+        let name = mesh.face_name(face).and_then(|n|mesh.name_at_entry(face,n,entry.point));
+        let placed = FacePick {point:apply(matrix,entry.point),normal:turn(matrix,normal)};
+        let mut grid = Self::new(mesh,matrix,placed,name.as_ref())?;
+        if grid.face as usize != face { return None; }
+        grid.named_entry = true;
+        Some(grid)
+    }
+
     pub fn coordinates(&self, at: FacePick) -> P2 {
         let at = if self.named_entry { self.entry } else { at };
         let shift =
