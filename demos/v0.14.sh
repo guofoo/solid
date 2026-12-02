@@ -210,6 +210,9 @@ def check_panel(label, items, target, version):
         print('ok   fixed field positions on '+label,flush=True)
 
 check_panel('box',[box()],'Plate',3)
+for shape in [dict(type='cylinder',radius=8,height=12),dict(type='sphere',radius=8),
+              dict(type='cone',radius=8,top_radius=2,height=12),dict(type='torus',radius=8,tube=2)]:
+    check_panel(shape['type'],[item(1,'Test shape',shape=shape)],'Test shape',3)
 check_panel('shell',[box(),item(2,'Shell panel',shell=dict(source=1,thickness=1,open=None),suppressed=False)],'Shell panel',4)
 for sample,targets in [
     ('bracket', [('sketch','Sketch 1'),('extrude','Extrude 1'),('combine','Union 1'),('hole','Hole 1'),

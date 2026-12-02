@@ -296,6 +296,7 @@ fn a_build_status_or_long_mass_readout_cannot_move_the_position_field() {
         field.area().rect(cx)
     };
     let building = position(&mut cx);
+    assert_eq!(app.ui.label(&cx, ids!(build_state)).text(), "building");
     let recipe = app.s.doc.solid_of(id).unwrap();
     for mesh in [solid_engine::Engine::build(&mut MeshEngine::mesh_only(), &recipe),
                  solid_engine::Engine::build(&mut MeshEngine::new(), &recipe)] {
@@ -307,7 +308,9 @@ fn a_build_status_or_long_mass_readout_cannot_move_the_position_field() {
         app.refresh_measure(&mut cx);
         assert_eq!(position(&mut cx), building);
     }
-    app.s.failures.insert(id, "An input to the requested feature could not be built. ".repeat(4));
+    let reason = "An input to the requested feature could not be built. ".repeat(4);
+    app.s.failures.insert(id, reason.clone());
     app.refresh_measure(&mut cx);
     assert_eq!(position(&mut cx), building);
+    assert_eq!(app.ui.label(&cx, ids!(build_state)).text(), reason);
 }

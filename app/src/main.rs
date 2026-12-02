@@ -284,12 +284,18 @@ script_mod! {
                                 remove_feature := Button{visible: false text: "Remove Feature"}
                                 readouts := View{
                                     width: Fill height: 112 flow: Down
-                                    scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
-                                    measure := PropertyNote{height: Fit{min: FitBound.Abs(42)}}
-                                    View{width: Fill height: Fit{min: FitBound.Abs(42)}
+                                    View{width: Fill height: 42
+                                        scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
+                                        measure := PropertyNote{}
+                                    }
+                                    View{width: Fill height: 42
+                                        scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
                                         mass_note := PropertyNote{visible: false}
                                     }
-                                    build_state := PropertyNote{}
+                                    View{width: Fill height: Fill
+                                        scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
+                                        build_state := PropertyNote{}
+                                    }
                                 }
                                 position_heading := Heading{width: Fill text: "Position (mm)"}
                                 Row{Caption{text: "X"} pos_x := Field{}}
@@ -1410,9 +1416,15 @@ impl App {
             Some(item) => (self.s.measure(item), self.s.mass_note(item)),
             None => (String::new(), None),
         };
-        let (numbers, state) = text.strip_suffix(" (checking exact geometry)")
-            .map_or((text.as_str(), ""), |numbers| (numbers, "(checking exact geometry)"));
-        self.ui.label(cx, ids!(measure)).set_text(cx, numbers);
+        let status_only = matches!(text.as_str(), "building" | "updating...")
+            || self.s.props_item.is_some_and(|id| self.s.failures.contains_key(&id));
+        let (numbers, state) = if status_only { (text.as_str(), text.as_str()) } else {
+            text.strip_suffix(" (checking exact geometry)")
+                .map_or((text.as_str(), ""), |numbers| (numbers, "(checking exact geometry)"))
+        };
+        let sizes = self.ui.widget(cx, ids!(measure));
+        sizes.set_text(cx, numbers);
+        sizes.set_visible(cx, !status_only);
         self.ui.label(cx, ids!(build_state)).set_text(cx, state);
         let note = self.ui.widget(cx, ids!(mass_note));
         note.set_text(cx, mass.as_deref().unwrap_or_default());
