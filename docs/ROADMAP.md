@@ -561,6 +561,26 @@ Demo script:
 6. Delete one point: four holes, and a Measure between two others reads as before. Save,
    quit, reopen: the same part.
 
+### v0.32 "Holes where a designer puts them" (in work; decision N-083)
+
+**A user can** drill into a round face from a point on a plane over it, end a hole in the
+first void it meets, and place a hole from any two straight edges of the part.
+*Timebox: half a day.*
+
+Demo script:
+1. A pillow block: a base, a round boss on a pedestal, a bore through the boss. On a plane
+   above the boss, a sketch with one **Point** over the boss's middle. **Hole**, simple, 6 mm,
+   Depth **Up to Next**: an oil hole from the top of the boss into the bore. The volume
+   matches the formula.
+2. Raise the boss by its dimension, above the plane: the oil hole still starts on the boss
+   and ends in the bore. Make the bore larger: it still ends in the bore.
+3. A cover: a plate with a rim joined round its edge. Click the plate's top inside the rim,
+   **Hole**, countersunk M4, **From two edges**: pick two outer edges of the part, 8 and 8.
+   The hole is drawn while the edges are picked. Make the plate longer: the hole is still 8
+   from both.
+4. Click the round face of the boss and press **Hole**: the status says how a hole is put on
+   a round face.
+
 ### In work
 
 Engineers: two Codex at a time and Claude subagents for the rest (N-084). A change to the
@@ -571,13 +591,13 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 | The third grade, on v0.30.6 and the split: 72 of 100 (66 before). "No, not without a guide"; 17 of 25, 19 of 25, 11 of 20 | In the changelog under v0.30.6 |
 | The repairs for review E (v0.30.7) | Done, on `main` |
 | The table of volumes: every sample, fixture and by-hand part, rebuilt and compared (`tools/gate/volumes.sh`) | Done, on `main` |
-| A part that can be exact stays exact: an edited profile, a Revolve on its axis (N-081) | Running (`exact1`, Claude) |
+| A part that can be exact stays exact: an edited profile, a Revolve on its axis (N-081) | Done, on `main`; its change to the facade reviewed by the architect (N-085) |
 | A pattern of cuts that runs out of time | Running (`exacttime`, Claude) |
-| v0.31: a Hole at the points of a sketch (N-080) | The model and the engine are done; the window is in its checks (`v031`, Claude) |
-| Up to Next along the tool's own profile, and into a bore (N-082) | Running (`upto`, Codex) |
-| Sketch habits: a Line that chains, the origin, a row that can be edited | Running (`sketchhabits`, Codex) |
+| v0.31: a Hole at the points of a sketch (N-080) | Done, on `main`; in its release check |
+| Up to Next along the tool's own profile, and into a bore (N-082) | Built; in its merge round with `main` (`upto`, Codex) |
+| Sketch habits: a Line that chains, the origin, a row that can be edited | Built; in its merge round with `main` (`sketchhabits`, Codex) |
 | Small true-ups: countersinks to ISO 15065, the recovery offer's time, a STEP solid's name, what a failure asks for | Running (`trueups`, Claude) |
-| Holes on a round face and from any edge of the part (N-083) | After v0.31 |
+| v0.32: holes on a round face and from any edge of the part (N-083) | Running (`v032`, Claude) |
 
 ## Later (pulled in by demand, order not fixed)
 
