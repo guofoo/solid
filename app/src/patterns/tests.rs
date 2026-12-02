@@ -895,3 +895,23 @@ fn a_nested_repeat_names_the_root_and_its_source_without_naming_an_internal_body
     assert_eq!(s.doc.roots()[0].id, mirror);
     assert_eq!(msg, "Mirror 1: Linear Pattern 1 repeated once. Tick Whole body to copy the part");
 }
+
+#[test]
+fn mirrored_and_linear_feature_copies_that_miss_the_stock_or_add_nothing_say_so() {
+    for (tool, mode) in [(PatternTool::Mirror, CombineMode::Cut), (PatternTool::Linear, CombineMode::Cut),
+                         (PatternTool::Mirror, CombineMode::Union)] {
+        let mut s = State::default();
+        let plate = s.doc.add(ShapeKind::Box);
+        s.doc.set_position(plate, [14., 10., 0.]);
+        let cutter = s.doc.add(ShapeKind::Cylinder);
+        s.doc.set_shape(cutter, Shape::Cylinder { radius: 2., height: if mode == CombineMode::Cut { 40. } else { 6. } });
+        s.doc.set_position(cutter, [if mode == CombineMode::Cut { 32. } else { 0. }, 10., 0.]);
+        let seed = s.doc.combine(mode, &[plate, cutter]).unwrap();
+        s.selection = vec![seed];
+        let (row, message) = create(&mut s, tool);
+        assert_eq!(s.doc.item(row).unwrap().kind.whole_body(), Some(false));
+        let verb = if mode == CombineMode::Cut { "remove" } else { "add" };
+        assert!(message.contains(&format!("copies {verb} no additional material")), "{message}");
+        assert!(!message.contains("repeated"), "{message}");
+    }
+}

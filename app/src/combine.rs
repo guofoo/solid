@@ -341,11 +341,11 @@ impl State {
             }
         }
         let hole_sources: std::collections::HashSet<_> = self.doc.items().iter().filter_map(|i| match i.kind {
-            Kind::Hole { source, .. } => Some(source), _ => None,
+            Kind::Hole { source, .. } => Some(source), _ => self.repeat_baseline(i),
         }).collect();
         let selected_source = match self.selection.as_slice() {
             [id] => self.doc.item(*id).and_then(|i| match i.kind {
-                Kind::Hole { source, .. } => Some(source), _ => None,
+                Kind::Hole { source, .. } => Some(source), _ => self.repeat_baseline(i),
             }),
             _ => None,
         };
@@ -356,7 +356,7 @@ impl State {
             .filter(|i| !deep.contains(&i.id) || self.selection.contains(&i.id) || selected_source == Some(i.id))
             // Input faces supply Hole coordinates even when the input is a primitive.
             .filter(|i| self.doc.parent_of(i.id).is_some()
-                && (i.shape().is_none() || self.selection.contains(&i.id) || hole_sources.contains(&i.id)))
+                && (i.shape().is_none() || self.selection.contains(&i.id) || hole_sources.contains(&i.id) || selected_source == Some(i.id)))
             .filter_map(|i| {
                 // A hidden measurement needs no new topology names. A named
                 // Hole also uses its input mesh to edit X, Y and Centre.

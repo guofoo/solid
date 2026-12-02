@@ -1247,7 +1247,7 @@ impl App {
 
     fn refresh_pick_labels(&self, cx: &mut Cx) {
         let s = &self.s;
-        let note = s.pending_feature_name().map(|name| format!("Building {name}")).or_else(|| s.picked_note()).unwrap_or_else(|| match s.selection.len() {
+        let note = s.pending_feature_name().map(|name| format!("Building {name}")).or_else(|| s.picked_note()).or_else(|| s.selected_repeat_notice().map(str::to_owned)).unwrap_or_else(|| match s.selection.len() {
             0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
             1 => String::new(),
             n => format!("{n} objects selected"),

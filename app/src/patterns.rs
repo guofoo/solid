@@ -27,6 +27,17 @@ const CIRCULAR_COUNT: u32 = 6;
 const SWEEP: f64 = 360.;
 const MIRROR_PLANE: Plane3 = Plane3::Yz;
 
+// With the original retained, copies of one seed can only add material or only remove it.
+fn material_notice<'a>(doc: &'a Document, mut seed: &'a Item, before: f64, after: f64) -> Option<&'static str> {
+    if (before - after).abs() > 64. * f64::EPSILON * before { return None; }
+    while seed.kind.whole_body() == Some(false) { seed = doc.inputs_of(seed.id)[0]; }
+    match seed.kind {
+        Kind::Combine { mode: solid_model::CombineMode::Union, .. } => Some("The copies add no additional material"),
+        Kind::Hole { .. } | Kind::Combine { mode: solid_model::CombineMode::Cut, .. } => Some("The copies remove no additional material"),
+        _ => None,
+    }
+}
+
 enum Creation {
     Linear { spacing: f64 },
     Circular { on_axis: bool },
@@ -207,6 +218,29 @@ impl State {
         Job { revision: self.modifier_request, bodies: vec![(body, solid)] }
     }
 
+    pub(super) fn repeat_baseline(&self, item: &Item) -> Option<ItemId> {
+        if item.kind.whole_body() != Some(false) { return None; }
+        let mut seed = self.doc.inputs_of(item.id)[0];
+        if matches!(item.kind, Kind::Mirror { keep: false, .. }) {
+            // Only the replacement feature is applied. Compare it with the untouched stock.
+            while seed.kind.whole_body() == Some(false) { seed = self.doc.inputs_of(seed.id)[0]; }
+            seed = *self.doc.inputs_of(seed.id).first()?;
+        }
+        Some(seed.id)
+    }
+
+    pub(super) fn selected_repeat_notice(&self) -> Option<&'static str> {
+        let [id] = self.selection[..] else { return None };
+        let item = self.doc.item(id)?;
+        if item.suppressed || item.kind.whole_body() != Some(false) { return None; }
+        let mesh = &self.bodies.get(&id).filter(|b| b.current)?.mesh;
+        let seed = self.doc.inputs_of(id)[0];
+        let baseline = self.repeat_baseline(item)?;
+        let measured = self.nested_measures.get(&baseline)?;
+        if measured.exact != mesh.exact { return None; }
+        material_notice(&self.doc, seed, measured.volume, mesh.volume)
+    }
+
     fn advance_pattern(&mut self, reply: Built) -> Option<Progress> {
         if reply.revision != self.modifier_request {
             return None;
@@ -238,13 +272,8 @@ impl State {
                 let coincidence = match (&creation, &item.kind) {
                     (Creation::Circular { on_axis: true }, Kind::Hole { .. }) =>
                         Some(format!("All copies coincide with {source} on the pattern axis")),
-                    (Creation::Circular { .. }, Kind::Combine { mode: solid_model::CombineMode::Cut, .. }) =>
-                        fallback.as_ref().zip(result.as_ref().ok()).and_then(|(seed, row)| {
-                            // A repeated Cut retains the seed cut and can only remove more material.
-                            ((seed.volume - row.volume).abs() <= 64. * f64::EPSILON * seed.volume)
-                                .then(|| "The copies remove no additional material".to_owned())
-                        }),
-                    _ => None,
+                    _ => fallback.as_ref().zip(result.as_ref().ok()).and_then(|(seed, row)|
+                        material_notice(&self.doc, item, seed.volume, row.volume)).map(str::to_owned),
                 };
                 let Some(id) = creation.insert(&mut self.doc, body) else {
                     return Some(Progress::Status("The feature could not be created".into()));
@@ -261,7 +290,12 @@ impl State {
                     if feature.kind.whole_body() == Some(true) {
                         message.push_str(&format!(". Copied the whole body. Untick Whole body to repeat {source}"));
                     } else if let Some(notice) = coincidence {
-                        message = format!("{}: {notice}. Move the pattern centre to separate the copies", feature.name);
+                        let hint = match creation {
+                            Creation::Circular { .. } => "Move the pattern centre to separate the copies",
+                            Creation::Linear { .. } => "Change the axis or spacing to move the copies",
+                            Creation::Mirror { .. } => "Change the mirror plane or offset to move the copy",
+                        };
+                        message = format!("{}: {notice}. {hint}", feature.name);
                     } else {
                         let repeats = match creation {
                             Creation::Linear { .. } => format!("{} times", LINEAR_COUNT - 1),
