@@ -94,6 +94,8 @@ fn time_sketch_dimension_and_drag() {
         ))
         .arg(env!("CARGO_BIN_EXE_solid"))
         .arg(&dir)
+        .env("SOLID_LOCK_DIR", dir.join(format!("leases-{}", std::process::id())))
+        .env_remove("SOLID_DATA_DIR")
         .status()
         .unwrap();
     assert!(result.success(), "trace in {}", dir.display());

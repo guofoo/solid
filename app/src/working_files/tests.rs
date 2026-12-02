@@ -268,6 +268,23 @@ fn a_save_acknowledging_an_older_revision_keeps_later_edits_at_the_new_destinati
 }
 
 #[test]
+fn window_tests_leave_inherited_working_files_alone() {
+    const CHILD: &str = "SOLID_TEST_INHERITED_DATA";
+    if std::env::var_os(CHILD).is_some() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.start_working_files(&mut cx);
+        assert!(app.files.is_none(), "test window opened the inherited data directory");
+        return;
+    }
+    let root = Temp::new();
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "working_files::tests::window_tests_leave_inherited_working_files_alone"])
+        .env(CHILD, "1").env("SOLID_DATA_DIR", &*root).status().unwrap();
+    assert!(status.success());
+    assert_eq!(fs::read_dir(&*root).unwrap().count(), 0);
+}
+
+#[test]
 fn remote_defaults_never_enable_personal_storage() {
     assert!(recovery::data_dir(true, None).is_none());
     assert!(recovery::data_dir(true, Some("".into())).is_none());

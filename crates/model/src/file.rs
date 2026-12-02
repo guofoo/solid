@@ -129,12 +129,17 @@ impl FileVersion {
 
     /// Read an input once, including a named pipe, and record the identity of the opened stream.
     pub fn read_stream(path: &Path) -> std::io::Result<Self> {
+        Self::open_stream(path).map(|(version, _)| version)
+    }
+
+    /// Return the open file with its snapshot so a document lease can pin the inode just read.
+    pub fn open_stream(path: &Path) -> std::io::Result<(Self, std::fs::File)> {
         use std::io::Read;
         let mut file = std::fs::File::open(path)?;
         let meta = file.metadata()?;
         let mut bytes = Vec::new();
         file.read_to_end(&mut bytes)?;
-        Ok(Self::new(bytes, &meta))
+        Ok((Self::new(bytes, &meta), file))
     }
 
     /// Text and identity come from the same opened stream for content-directed Open.

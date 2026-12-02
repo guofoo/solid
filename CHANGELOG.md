@@ -20,6 +20,18 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Repeated placements share one geometry definition and keep their individual poses.
   If a nested map expands beyond the limit, the reader names it and keeps the independent parts.
 
+### Files open in another window
+
+- Closing a document releases its lock immediately, even if another process started
+  while it was open. A deleted file’s number stays reserved until its lease ends.
+  If another program replaces the file during Open, a hard link to the original still warns.
+  After Save replaces a file, opening its new contents through a hard link still warns.
+- A recovery copy and the Recent list become available as soon as their writer finishes.
+  Test windows and demos use private registries. Windows in one demo still warn each other,
+  even when they use different recovery folders.
+- If the registry stays busy for two seconds, Open and Save proceed and the window says
+  it cannot tell whether another copy of Solid has the file open.
+
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
 ### Holes on curved faces

@@ -2429,6 +2429,7 @@ impl App {
 
     fn read_document(&mut self, cx: &mut Cx, path: PathBuf, allow_new: bool, approved: Option<PathBuf>) {
         let step_hint = import::step_suffix(&path);
+        let registry = disk::Registry::current();
         let current = self.s.open_document.clone();
         let operation = if step_hint { FileOperation::Import } else { FileOperation::Open };
         self.start_file(cx, path, operation, move |path| {
@@ -2439,31 +2440,21 @@ impl App {
             }
             let resolved = WriteMode::Replace.destination(path).ok();
             let read_path = resolved.as_deref().unwrap_or(path);
-            let version = import::recorded(read_path, path)?;
+            let (version, input) = import::recorded(read_path, path)?;
             let text = version.text()?;
             if import::step_content(path, text) {
                 let (doc, omitted) = import::read(path, text)?;
                 return Ok(FileResult::Imported(doc, omitted));
             }
-            let lease = if let Some(target) = &resolved {
-                let anyway = approved.as_ref() == Some(target);
-                match disk::claim_target(target.clone(), current, anyway) {
+            let lease = if let Some(target) = resolved {
+                let anyway = approved.as_ref() == Some(&target);
+                match disk::claim_opened(&registry, target.clone(), input, current, anyway) {
                     Ok(disk::OpenClaim::Held(lease)) => Some(lease),
-                    Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(target.clone()))),
+                    Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(target))),
                     Err(_) => None,
                 }
             } else { None };
             let doc = Document::from_json(text).map_err(|e| format!("Could not open {}. {e}", path.display()))?;
-            let lease = match lease {
-                Some(held) if !held.holds_version(&version) => {
-                    match disk::claim_identity(read_path.to_owned(), version.unix_identity(), Some(held), false) {
-                        Ok(disk::OpenClaim::Held(lease)) => Some(lease),
-                        Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(read_path.to_owned()))),
-                        Err(_) => None,
-                    }
-                }
-                held => held,
-            };
             Ok(FileResult::Opened(doc, version, lease))
         });
     }

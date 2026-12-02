@@ -5,9 +5,9 @@ pub(super) fn step_suffix(path: &std::path::Path) -> bool {
         .is_some_and(|ext| ext.eq_ignore_ascii_case("step") || ext.eq_ignore_ascii_case("stp"))
 }
 
-pub(super) fn recorded(path: &std::path::Path, hint: &std::path::Path) -> Result<solid_model::FileVersion, String> {
+pub(super) fn recorded(path: &std::path::Path, hint: &std::path::Path) -> Result<(solid_model::FileVersion, std::fs::File), String> {
     let verb = if step_suffix(hint) { "read" } else { "open" };
-    solid_model::FileVersion::read_stream(path)
+    solid_model::FileVersion::open_stream(path)
         .map_err(|e| format!("Could not {verb} {}. {e}", hint.display()))
 }
 
@@ -37,7 +37,7 @@ pub(super) fn read(path: &std::path::Path, text: &str) -> Result<(Document, Vec<
 }
 
 pub(super) fn cli_document(path: &std::path::Path) -> Result<Document, String> {
-    let file = recorded(path, path)?;
+    let (file, _) = recorded(path, path)?;
     let text = file.text()?;
     if !step_content(path, text) {
         return Document::from_json(text).map_err(|e| format!("Could not open {}. {e}",path.display()));
@@ -218,9 +218,37 @@ fn open_and_cli_dispatch_on_the_contents_in_both_directions() {
         std::fs::write(&path, format!("\u{feff}  /* producer */\n{source}")).unwrap();
         assert!(matches!(cli_document(&path).unwrap().items()[0].kind, solid_model::Kind::Imported(_)));
         let (mut cx, mut app) = widget_tree_without_a_window();
+        let _other = disk::claim(&path, None, false).unwrap();
         app.open_from(&mut cx,path);
         wait_for_file(&mut cx,&mut app);
         assert!(app.s.is_modified() && app.s.path.is_none() && app.s.doc.items().len() == 1);
+        assert!(app.s.open_document.is_none() && app.s.open_elsewhere.is_none());
     }
     std::fs::remove_dir_all(root).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn a_renamed_native_file_keeps_the_lease_on_the_bytes_open_read() {
+    use crate::disk::{self, OpenClaim};
+    let root = crate::working_files::tests::Temp::new();
+    let path = root.join("design.step");
+    let alias = root.join("original.solid");
+    Document::new().save(&path).unwrap();
+    std::fs::hard_link(&path, &alias).unwrap();
+    let registry = disk::Registry::current();
+    let (version, input) = recorded(&path, &path).unwrap();
+    assert!(!step_content(&path, version.text().unwrap()));
+
+    // A second program replaces the pathname between format detection and the claim.
+    let replacement = root.join("replacement");
+    std::fs::write(&replacement, "different file").unwrap();
+    std::fs::rename(replacement, &path).unwrap();
+    let target = WriteMode::Replace.destination(&path).unwrap();
+    let lease = disk::claim_opened(&registry, target, input, None, false).unwrap();
+    assert!(matches!(lease, OpenClaim::Held(_)));
+    assert!(matches!(disk::claim(&alias, None, false).unwrap(), OpenClaim::Elsewhere));
+    assert!(matches!(disk::claim(&path, None, false).unwrap(), OpenClaim::Elsewhere));
+    drop(lease);
+    assert!(matches!(disk::claim(&alias, None, false).unwrap(), OpenClaim::Held(_)));
 }
