@@ -183,7 +183,8 @@ fn a_primary_sketch_click_reports_the_hover_point_and_shift_and_other_buttons_do
         s.pointer_up(at, at, false, true, &mut |a| actions.push(a));
     }
     assert!(
-        matches!(actions.as_slice(), [ViewportAction::SketchClick {point: p, snap: Snap::Grid, reach: r, additive: true}] if *p == point && *r == reach)
+        matches!(actions.as_slice(), [ViewportAction::SketchClick {point: p, snap: Snap::Grid, reach: r, additive: true},
+            ViewportAction::Context { at: menu, body: None, hit: None }] if *p == point && *r == reach && *menu == at)
     );
 }
 

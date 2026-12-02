@@ -32,6 +32,14 @@ enum Operation {
 struct Entry(&'static str, Operation);
 
 impl State {
+    fn menu_target_selected(&self, target: Target) -> bool {
+        match target {
+            Target::Space => true,
+            Target::Row(id, heading) => self.selection == [id] && self.headings.contains(&id) == heading,
+            Target::Part(hit) => self.picks.iter().any(|p| (p.body, p.part) == (hit.body, hit.part)),
+        }
+    }
+
     fn context_entries(&self, target: Target) -> Vec<Entry> {
         use Operation::{OnRow, Run};
         let mut entries = Vec::new();
@@ -294,13 +302,18 @@ impl App {
             }
             Target::Space => {}
         }
+        if !self.s.menu_target_selected(target) && !matches!(entry.1, Operation::Run(Command::Visibility(..))) {
+            return true;
+        }
         match entry.1 {
             Operation::Run(cmd) => {
                 self.command(cx, cmd);
             }
             Operation::OnRow(id, cmd) => {
                 self.pick_row(cx, id, false, false);
-                self.command(cx, cmd);
+                if self.s.menu_target_selected(Target::Row(id, false)) {
+                    self.command(cx, cmd);
+                }
             }
             Operation::Rename => {
                 if matches!(target,Target::Row(id,heading) if self.s.props_item==Some(id) && self.s.headings.contains(&id)==heading)
@@ -349,4 +362,19 @@ fn a_face_an_edge_a_feature_and_empty_space_offer_their_own_commands() {
     assert!(labels(Target::Row(f, false)).contains(&"Suppress"));
     assert!(!labels(Target::Row(f, true)).contains(&"Suppress"));
     assert!(labels(Target::Space).contains(&"Perspective"));
+}
+
+#[cfg(test)]
+#[test]
+fn a_refused_menu_selection_cannot_apply_the_command_to_a_different_row() {
+    let mut s = State::default();
+    let a = s.doc.add(solid_model::ShapeKind::Box);
+    let b = s.doc.add(solid_model::ShapeKind::Cylinder);
+    s.selection = vec![a];
+    assert!(!s.menu_target_selected(Target::Row(b, false)));
+    assert!(s.menu_target_selected(Target::Row(a, false)));
+    assert!(!s.menu_target_selected(Target::Row(a, true)));
+    s.headings.insert(a);
+    assert!(!s.menu_target_selected(Target::Row(a, false)));
+    assert!(s.menu_target_selected(Target::Row(a, true)));
 }
