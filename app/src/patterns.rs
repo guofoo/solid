@@ -63,7 +63,13 @@ impl Creation {
                     middle.abs() <= tolerance
                 }),
             },
-            PatternTool::Mirror => Self::Mirror { whole_body: !(min[0] < 0. && max[0] > 0.) },
+            PatternTool::Mirror => {
+                // Scene bounds are f32. Allow four relative rounding units of the
+                // longest part extent when deciding if it crosses the world plane.
+                let span = (0..3).map(|i| max[i] - min[i]).fold(0., f64::max);
+                let tolerance = 4. * f64::from(f32::EPSILON) * span;
+                Self::Mirror { whole_body: !(min[0] < -tolerance && max[0] > tolerance) }
+            }
         }
     }
 

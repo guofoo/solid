@@ -962,3 +962,24 @@ fn a_circular_hole_notice_follows_the_resolved_bores_in_both_directions() {
         assert_eq!(message.contains("repeated 5 times"), bores == 6., "{message}");
     }
 }
+
+#[test]
+fn a_drilled_plate_touching_the_mirror_plane_stays_on_one_side_after_quarter_turns() {
+    let mut doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/mirror-touch.solid")).unwrap();
+    let hole = doc.roots()[0].id;
+    let mut engine = MeshEngine::new();
+    for (axis, degrees) in [1, 0, 2].into_iter().flat_map(|a| [90., 180., 270.].map(move |d| (a, d))) {
+        let mut rotation = [0.; 3];
+        rotation[axis] = degrees;
+        let half = if degrees == 180. || axis == 0 { 30. } else if axis == 1 { 20. } else { 5. };
+        for (side, overlap) in [(1., 0.), (-1., 0.), (1., 0.001), (-1., -0.001)] {
+            let position = [half * side - overlap, 0., 0.];
+            doc.set_rotation(hole, rotation);
+            doc.set_position(hole, position);
+            let mesh = engine.build(&Solid::Placed { solid: Box::new(doc.solid_of(hole).unwrap()), position, rotation }).unwrap();
+            let choice = Creation::from_source(PatternTool::Mirror, doc.item(hole).unwrap(), &mesh);
+            assert_eq!(matches!(choice, Creation::Mirror { whole_body: true }), overlap == 0.,
+                "axis {axis}, angle {degrees}, side {side}, overlap {overlap}, X bounds {}..{}", mesh.min[0], mesh.max[0]);
+        }
+    }
+}
