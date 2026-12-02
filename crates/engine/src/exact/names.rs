@@ -10,6 +10,7 @@ pub(super) struct Origins {
     nodes: HashMap<usize, NodeTag>,
     pub holes: HashSet<u64>,
     pub drafts: HashSet<u64>,
+    pub lofts: HashSet<u64>,
     pub whole_profiles: HashSet<usize>,
     pub contours: HashMap<usize, usize>,
     owners: HashMap<g::Key, Option<NodeTag>>,
@@ -71,6 +72,18 @@ impl Origins {
         let mut parents = Vec::new();
         let mut side = None;
         let role = match &name.role {
+            role if self.lofts.contains(&tag.item) => {
+                use g::edges::Face;
+                let start = match role {
+                    Role::Named(Face::Start | Face::Bottom) => true,
+                    Role::Named(Face::End | Face::Top) => false,
+                    _ => return None,
+                };
+                if let Some(&item) = if start { tag.loft_sections.first() } else { tag.loft_sections.last() } {
+                    parents.push(SurfaceName { item, role: "section".into(), curve: None, parents: vec![] });
+                    "section cap"
+                } else if start { "start cap" } else { "end cap" }
+            }
             Role::Named(g::edges::Face::Bottom) if self.holes.contains(&tag.item) => "floor",
             Role::Named(g::edges::Face::Wall) if self.drafts.contains(&tag.item) => {
                 let [(id, label)] = tag.curves.as_slice() else {

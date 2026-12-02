@@ -421,7 +421,7 @@ impl Document {
                 for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }
                 let section = match &item.kind {
                     Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} | Kind::Sweep {profile:sketch,..} => Some(*sketch),
-                    Kind::Loft {sections} => sections.first().copied(),
+                    Kind::Loft {sections} => { tag.loft_sections.clone_from(sections); sections.first().copied() },
                     _ => None,
                 };
                 if let Some(s) = section.and_then(|id| self.item(id)?.sketch()) {

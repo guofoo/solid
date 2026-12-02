@@ -53,6 +53,7 @@ pub struct NodeTag {
     pub curves: Vec<(u32, String)>,
     pub loops: Vec<Vec<(u32, String)>>,
     pub outline_ids: Vec<u64>,
+    pub loft_sections: Vec<u64>,
     pub picks: Vec<Option<PickName>>,
     /// Only an explicit finishing command asks its worker to capture new names.
     pub capture: bool,
@@ -108,6 +109,7 @@ impl NodeTag {
             curves: vec![],
             loops: vec![],
             outline_ids: vec![],
+            loft_sections: vec![],
             picks: vec![],
             capture: false,
             face_hit: None,
@@ -130,7 +132,7 @@ impl Solid {
 
     pub(crate) fn has_origin(&self, face: &SurfaceName) -> bool {
         self.any_tag(|tag| {
-            tag.item == face.item
+            (tag.item == face.item || (face.role == "section" && tag.loft_sections.contains(&face.item)))
                 && face.curve.is_none_or(|id| {
                     tag.curves
                         .iter()
@@ -195,7 +197,11 @@ impl Solid {
                 Self::Tagged { solid, tag } => todo.push((solid, axes, Some(tag.item))),
                 _ => {
                     if let Some(id) = item {
-                        frames.insert(id, axes);
+                        let frame = match solid {
+                            Self::Loft { sections } => sections.first().map_or(axes, |s| rotated(axes,s.frame.rotation)),
+                            _ => axes,
+                        };
+                        frames.insert(id, frame);
                     }
                     match solid {
                         Self::Mirror {

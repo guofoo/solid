@@ -122,6 +122,7 @@ pub(super) fn lower(
     match *solid {
         Solid::Tagged { solid: ref inner, ref tag } => {
             match unplaced(inner) {
+                Solid::Loft { .. } => { origins.lofts.insert(tag.item); }
                 Solid::Hole {..} | Solid::Holes {..} => {origins.holes.insert(tag.item);}
                 Solid::DraftedExtrude {..} => {origins.drafts.insert(tag.item);}
                 _ => {}
