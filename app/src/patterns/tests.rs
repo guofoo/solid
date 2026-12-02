@@ -1,6 +1,5 @@
 use super::*;
 use crate::{apply_field, sketch_ui, tests::widget_tree_without_a_window, App, Command, Field};
-use makepad_widgets::*;
 use solid_engine::{Engine, MeshEngine};
 use solid_model::{CombineMode, Kind, Shape, ShapeKind};
 
@@ -15,7 +14,7 @@ fn evaluate(engine: &mut MeshEngine, job: Job) -> Built {
 
 fn create(s: &mut State, tool: PatternTool) -> (ItemId, String) {
     let mut engine = MeshEngine::new();
-    let mut job = s.pattern_job(tool).unwrap();
+    let mut job = s.pattern_job(tool, matches!(tool, PatternTool::Mirror).then_some(Plane3::Yz)).unwrap();
     let revision = s.doc.revision();
     loop {
         assert_eq!(s.doc.revision(), revision, "only validation success may mutate the document");
@@ -45,7 +44,7 @@ fn each_command_requires_exactly_one_root_body_and_blocks_sketch_mode() {
     for (tool, name) in TOOLS.into_iter().zip(["Linear Pattern", "Circular Pattern", "Mirror"]) {
         for selection in [vec![], vec![a, b], vec![sketch], vec![input]] {
             s.selection = selection;
-            assert_eq!(s.pattern_job(tool).unwrap_err(), format!("For {name}, select a part of its own"));
+            assert_eq!(s.pattern_job(tool, matches!(tool, PatternTool::Mirror).then_some(Plane3::Yz)).unwrap_err(), format!("For {name}, select a part of its own"));
             assert_eq!(s.doc.revision(), rev);
             assert!(s.pending_pattern.is_none());
         }
@@ -154,7 +153,7 @@ fn failed_creation_returns_the_engine_error_without_changing_history_or_selectio
         let body = s.doc.combine(CombineMode::Intersect, &[first, second]).unwrap();
         s.selection = vec![body];
         let rev = s.doc.revision();
-        let job = s.pattern_job(tool).unwrap();
+        let job = s.pattern_job(tool, matches!(tool, PatternTool::Mirror).then_some(Plane3::Yz)).unwrap();
         let reply = evaluate(&mut MeshEngine::new(), job);
         let error = reply.bodies[0].1.as_ref().unwrap_err();
         let Some(Progress::Status(message)) = s.advance_pattern(reply.clone()) else {
@@ -174,13 +173,13 @@ fn older_jobs_or_jobs_for_a_changed_document_or_selection_cannot_create_a_featur
     let a = s.doc.add(ShapeKind::Box);
     let b = s.doc.add(ShapeKind::Box);
     s.selection = vec![a];
-    let first = s.pattern_job(PatternTool::Linear).unwrap();
-    let second = s.pattern_job(PatternTool::Mirror).unwrap();
+    let first = s.pattern_job(PatternTool::Linear, None).unwrap();
+    let second = s.pattern_job(PatternTool::Mirror, Some(Plane3::Yz)).unwrap();
     let mut engine = MeshEngine::new();
     assert!(s.advance_pattern(evaluate(&mut engine, first)).is_none());
     s.selection = vec![b];
     assert!(s.advance_pattern(evaluate(&mut engine, second)).is_none());
-    let third = s.pattern_job(PatternTool::Circular).unwrap();
+    let third = s.pattern_job(PatternTool::Circular, None).unwrap();
     s.doc.set_position(b, [10., 0., 0.]);
     assert!(s.advance_pattern(evaluate(&mut engine, third)).is_none());
     assert_eq!(s.doc.items().len(), 2);
@@ -192,7 +191,7 @@ fn refusal_at_the_feature_build_stage_leaves_no_pattern_after_a_successful_sourc
     let body = s.doc.add(ShapeKind::Box);
     s.selection = vec![body];
     let rev = s.doc.revision();
-    let job = s.pattern_job(PatternTool::Linear).unwrap();
+    let job = s.pattern_job(PatternTool::Linear, None).unwrap();
     let reply = evaluate(&mut MeshEngine::new(), job);
     let Some(Progress::Build(preview)) = s.advance_pattern(reply) else {
         panic!("expected the feature build")
@@ -551,6 +550,7 @@ fn the_toolbar_and_property_widgets_dispatch_all_three_commands_and_their_new_co
     app.document_changed(&mut cx);
     for (button, label) in buttons {
         press(&mut cx, &mut app, button);
+        if label == "Mirror" { press(&mut cx, &mut app, ids!(mirror_right)); }
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
         while app.s.pending_pattern.is_some() {
             assert!(std::time::Instant::now() < deadline);
@@ -675,7 +675,7 @@ fn a_failed_first_row_keeps_the_placed_seed_and_explains_the_mode_switch() {
     }).unwrap();
     s.selection = vec![hole];
     let mut engine = MeshEngine::new();
-    let source = s.pattern_job(PatternTool::Linear).unwrap();
+    let source = s.pattern_job(PatternTool::Linear, None).unwrap();
     let seed = evaluate(&mut engine, source);
     let mesh = seed.bodies[0].1.as_ref().unwrap().clone();
     let Some(Progress::Build(job)) = s.advance_pattern(seed) else { panic!() };
@@ -878,7 +878,7 @@ fn mirror_repeats_every_hole_of_a_selected_row_even_when_its_plate_sits_to_one_s
         s.selection = vec![row];
         let (mirror, message) = if x != 0. {
             let mut engine = MeshEngine::new();
-            let job = s.pattern_job(PatternTool::Mirror).unwrap();
+            let job = s.pattern_job(PatternTool::Mirror, Some(Plane3::Yz)).unwrap();
             let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job)) else { panic!() };
             let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next)) else { panic!() };
             assert!(message.contains("Tick Whole body"), "{message}");
@@ -966,7 +966,7 @@ fn a_circular_hole_notice_follows_the_resolved_bores_in_both_directions() {
         s.doc.set_hole_pick(hole, at);
         s.selection = vec![hole];
         let mut engine = MeshEngine::new();
-        let job = s.pattern_job(PatternTool::Circular).unwrap();
+        let job = s.pattern_job(PatternTool::Circular, None).unwrap();
         let Some(Progress::Build(next)) = s.advance_pattern(evaluate(&mut engine, job)) else { panic!() };
         let Some(Progress::Status(message)) = s.advance_pattern(evaluate(&mut engine, next)) else { panic!() };
         let row = s.selection[0];
@@ -991,8 +991,8 @@ fn a_hole_starts_as_a_feature_after_quarter_turns_and_on_either_side_of_the_plan
             doc.set_rotation(hole, rotation);
             doc.set_position(hole, position);
             let mesh = engine.build(&Solid::Placed { solid: Box::new(doc.solid_of(hole).unwrap()), position, rotation }).unwrap();
-            let choice = Creation::from_source(PatternTool::Mirror, doc.item(hole).unwrap(), &mesh, doc.default_whole_repeat(hole));
-            assert!(matches!(choice, Creation::Mirror { whole_body: false }),
+            let choice = Creation::from_source(PatternTool::Mirror, doc.item(hole).unwrap(), &mesh, doc.default_whole_repeat(hole), Some(Plane3::Yz));
+            assert!(matches!(choice, Creation::Mirror { plane: Plane3::Yz, whole_body: false }),
                 "axis {axis}, angle {degrees}, side {side}, overlap {overlap}, X bounds {}..{}", mesh.min[0], mesh.max[0]);
         }
     }
@@ -1262,10 +1262,10 @@ fn a_face_waits_for_its_feature_owner_while_the_extrude_row_can_repeat_at_once()
 
     s.selection = vec![root];
     s.picks = vec![pick];
-    assert_eq!(s.pattern_job(PatternTool::Linear).unwrap_err(), "Wait for exact faces, or select the feature’s row");
+    assert_eq!(s.pattern_job(PatternTool::Linear, None).unwrap_err(), "Wait for exact faces, or select the feature’s row");
     s.selection = vec![tool];
     s.picks.clear();
-    assert_eq!(s.pattern_job(PatternTool::Linear).unwrap().bodies[0].0, root);
+    assert_eq!(s.pattern_job(PatternTool::Linear, None).unwrap().bodies[0].0, root);
 
     s.accept_body(root, Ok(mesh));
     s.selection = vec![root];
@@ -1279,7 +1279,7 @@ fn the_first_published_pattern_can_name_a_copy_before_another_build_arrives() {
     let seed=s.doc.add(ShapeKind::Box);
     s.selection=vec![seed];
     let mut engine=MeshEngine::new();
-    let job=s.pattern_job(PatternTool::Linear).unwrap();
+    let job=s.pattern_job(PatternTool::Linear, None).unwrap();
     let Progress::Build(job)=s.advance_pattern(evaluate(&mut engine,job)).unwrap() else {panic!("expected the row")};
     let Progress::Status(_)=s.advance_pattern(evaluate(&mut engine,job)).unwrap() else {panic!("expected a published mesh")};
     let row=s.selection[0];
@@ -1289,4 +1289,128 @@ fn the_first_published_pattern_can_name_a_copy_before_another_build_arrives() {
     let rebuilt=engine.build(&s.doc.tagged_solid_of(row).unwrap()).unwrap();
     assert_eq!(rebuilt.named_edge_index(&name).unwrap(),rebuilt.edge_at(body.edge_info[copy].middle).unwrap() as usize);
     assert!(engine.build(&s.doc.tagged_solid_of(seed).unwrap()).unwrap().named_edge_index(&name).is_err());
+}
+
+#[test]
+fn mirror_without_a_plane_waits_without_changing_the_document() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let box_id = app.s.doc.add(ShapeKind::Box);
+    app.s.selection = vec![box_id];
+    let prior = app.s.doc.to_json();
+    assert!(app.command(&mut cx, Command::Pattern(PatternTool::Mirror)));
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("Pick a flat face or a reference plane"));
+    assert!(app.s.pending_pattern.is_none());
+    assert_eq!(app.s.doc.to_json(), prior);
+    assert!(app.ui.view(&cx, ids!(mirror_choice)).visible());
+    app.command(&mut cx, Command::View(crate::StandardView::Top));
+    assert!(app.s.mirror_waiting());
+    app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
+        key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 0.,
+    }));
+    assert!(!app.s.mirror_waiting());
+    assert!(!app.ui.view(&cx, ids!(mirror_choice)).visible());
+    assert_eq!(app.s.doc.to_json(), prior);
+    app.command(&mut cx, Command::Pattern(PatternTool::Mirror));
+    app.mirror_chosen(&mut cx, Some(Plane3::Xz));
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while app.s.pending_pattern.is_some() {
+        assert!(std::time::Instant::now() < until);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    assert!(matches!(app.s.doc.item(app.s.selection[0]).unwrap().kind,
+        Kind::Mirror { plane: Plane3::Xz, .. }));
+}
+
+#[test]
+fn a_boss_mirror_warns_about_a_redundant_or_loose_copy_and_keeps_the_part_geometry() {
+    use solid_engine::{FaceGrid, Outline, Plane};
+    for x in [0., 80.] {
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        s.doc.set_position(stock, [x, 0., 0.]);
+        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let face = mesh.face_at([0., 10., 0.], [0., 1., 0.]).unwrap() as usize;
+        let grid = FaceGrid { origin: [0., 10., 0.], u: [1., 0., 0.], normal: [0., 1., 0.] };
+        let sketch = s.doc.add_sketch(Plane::Xz);
+        s.doc.attach_sketch(sketch, stock, mesh.face_name(face).unwrap().clone(),
+            grid, Plane::Xz, (grid.origin, [0.; 3])).unwrap();
+        s.doc.try_sketch_add(sketch, Outline::Rect { center: [0., 0.], size: [4., 4.] }).unwrap();
+        let (seed, _) = s.doc.extrude_on_body(CombineMode::Union, stock, sketch, 5.).unwrap();
+        assert!(!s.doc.default_whole_repeat(seed));
+        s.selection = vec![seed];
+        let mut engine = MeshEngine::new();
+        let job = s.pattern_job(PatternTool::Mirror, Some(Plane3::Yz)).unwrap();
+        let Progress::Build(job) = s.advance_pattern(evaluate(&mut engine, job)).unwrap() else { panic!("expected validation") };
+        let Progress::Status(message) = s.advance_pattern(evaluate(&mut engine, job)).unwrap() else { panic!("expected a mirror") };
+        let id = s.selection[0];
+        let expected = if x == 0. { "add no additional material" } else { "pieces that do not touch" };
+        assert!(message.contains(expected), "{message}");
+        assert!(s.combination_notice(id).is_some());
+        let body = &s.bodies[&id].mesh;
+        assert!(body.exact);
+        assert!((body.volume - if x == 0. { 24080. } else { 24160. }).abs() < 1e-5);
+    }
+}
+
+#[test]
+fn a_row_of_cuts_reports_a_copy_that_misses_even_if_another_copy_cuts() {
+    use solid_engine::{Outline, Plane};
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    let sketch = s.doc.add_sketch_placed(Plane::Xz, [0., 10., 0.], [0.; 3]).unwrap();
+    s.doc.try_sketch_add(sketch, Outline::Rect { center: [0., 0.], size: [4., 4.] }).unwrap();
+    let (seed, _) = s.doc.extrude_on_body(CombineMode::Cut, stock, sketch, -5.).unwrap();
+    let row = s.doc.pattern(seed, PatternKind::Linear { axis: Axis::X, spacing: 15., count: 3 }).unwrap();
+    let recipe = s.doc.tagged_solid_of(row).unwrap();
+    for mut engine in [MeshEngine::new(), MeshEngine::mesh_only()] {
+        let built = engine.build(&recipe).unwrap();
+        assert!((built.volume - 23840.).abs() < 1e-5, "original and one copy remove material");
+        s.accept_body(row, Ok(built));
+        assert!(s.combination_notice(row).is_some_and(|s| s.contains("A copy removes no additional material")));
+    }
+}
+
+// The third by-hand session: a rib mirrored across Right by default became a loose
+// triangle inside the part, without a word (decision N-076).
+#[test]
+fn a_mirrored_rib_says_when_its_copy_stands_loose_or_adds_nothing() {
+    use solid_engine::{Plane, Segment};
+    let line = |to| Segment::Line { to };
+    for (plane, z, warning, volume) in [
+        (Plane3::Yz, 30., Some("pieces that do not touch"), 54720. + 5400.),
+        (Plane3::Xy, 0., Some("no additional material"), 54720. + 2700.),
+        (Plane3::Xy, 30., None, 54720. + 5400.),
+    ] {
+        let mut s = State::default();
+        let profile = s.doc.add_sketch(Plane::Xy);
+        let shape = [[60., 0.], [60., 6.], [6., 6.], [6., 60.], [0., 60.], [0., 0.]].map(line);
+        s.doc.sketch_add_path(profile, [0., 0.], &shape, &[]).unwrap();
+        let stock = s.doc.extrude(profile, 80.).unwrap();
+        s.doc.set_extrude(stock, 80., true);
+        let sketch = s.doc.add_sketch_placed(Plane::Xy, [0., 0., z], [0.; 3]).unwrap();
+        s.doc.sketch_add_path(sketch, [6., 36.], &[line([36., 6.])], &[]).unwrap();
+        let rib = s.doc.commit_built_section(s.doc.revision(),
+            &Kind::Rib { source: stock, sketch, thickness: 6., flipped: false }).unwrap();
+        s.selection = vec![rib];
+        let mut engine = MeshEngine::new();
+        let job = s.pattern_job(PatternTool::Mirror, Some(plane)).unwrap();
+        let Progress::Build(job) = s.advance_pattern(evaluate(&mut engine, job)).unwrap() else { panic!("expected validation") };
+        let Progress::Status(message) = s.advance_pattern(evaluate(&mut engine, job)).unwrap() else { panic!("expected a mirror") };
+        let mirror = s.selection[0];
+        assert!(matches!(s.doc.item(mirror).unwrap().kind, Kind::Mirror { plane: p, .. } if p == plane));
+        let body = &s.bodies[&mirror].mesh;
+        assert!(body.exact && (body.volume - volume).abs() < 1e-3, "{plane:?} at {z}: {}", body.volume);
+        match warning {
+            Some(warning) => {
+                assert!(message.contains(warning), "{plane:?} at {z}: {message}");
+                assert!(s.combination_notice(mirror).is_some_and(|n| n.contains(warning)),
+                    "{plane:?} at {z}: {:?} {:?} {:?}", s.combination_notice(mirror), body.combination, s.doc.item(mirror).unwrap().kind.whole_body());
+            }
+            None => {
+                assert!(!message.contains("do not touch") && !message.contains("no additional"), "{message}");
+                assert!(s.combination_notice(mirror).is_none());
+            }
+        }
+    }
 }

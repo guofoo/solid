@@ -18,6 +18,7 @@ pub(crate) struct Hint {
 #[derive(Clone, Copy)]
 pub(crate) enum ResolveInput {
     Exact,
+    ExtrusionNext,
     SketchPlane,
     Bounds,
 }
@@ -536,6 +537,7 @@ impl Bindings {
                 self.prepare(tool, hints, build)?;
                 let target = match end {
                     crate::ExtrusionLimit::ThroughAll => ResolveInput::Bounds,
+                    crate::ExtrusionLimit::Next => ResolveInput::ExtrusionNext,
                     _ => ResolveInput::Exact,
                 };
                 let mesh = build(stock, target)?.ok_or_else(|| {

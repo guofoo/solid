@@ -12,6 +12,16 @@ One entry per version: what a user can now do, and what is known not to work yet
   a hair of tilt left by a fit or a placement can no longer read 0.
 - Clicking a face or an edge used to report the last feature in the tree.
   Select now names the picked face or edge using the same names as Measure.
+- Up to Next cuts vents and open-rim notches through the flat walls of a rounded
+  shell. If a curved face could affect the limit, the refusal identifies that face.
+- Mirror asks for a plane when none is picked. Choose Front, Top or Right, or
+  pick a flat face or a reference plane. Repeating a feature reports copies
+  that change no material or leave a loose piece.
+- A reversed cut that misses the part reports that it removes no material.
+  Extrude also reports a joined tool that adds nothing or does not touch.
+- Closing a window with unsaved changes asks in the window: Save, Do Not Save or
+  Cancel. Save closes once the file is written; a conflict or a cancelled Save As
+  keeps the window open. Quit still asks by a second Quit.
 
 - Dimension on a support edge shows a reference size in parentheses. It follows
   the part when it changes. Existing dimensions on converted edges open as references.

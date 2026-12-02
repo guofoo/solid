@@ -222,6 +222,28 @@ fn complete_enclosure_keeps_its_exact_volume_after_every_feature() {
 }
 
 #[test]
+fn a_reversed_blind_notch_reports_no_cut_on_a_rounded_enclosure() {
+    let enclosure = top_shell(Solid::Extrude {
+        profile: rounded_profile(100., 70., 6.),
+        plane: Plane::Xz,
+        height: 40.,
+        both: false,
+    }, 40., 3.);
+    let tool = |height| placed(Solid::Extrude {
+        profile: Profile { outlines: vec![Outline::Rect { center: [0., 0.], size: [10., 12.] }] },
+        plane: Plane::Yz, height, both: false,
+    }, [50., 35., 0.]);
+    let mut engine = MeshEngine::new();
+    let original = engine.build(&enclosure).unwrap();
+    for (height, unchanged, removed) in [(10., Some(0), 0.), (-10., None, 330.)] {
+        let result = engine.build(&boolean(enclosure.clone(), BoolMode::Difference, vec![tool(height)])).unwrap();
+        assert!(result.exact, "{:?}", result.approximation_reason());
+        assert!((original.volume - result.volume - removed).abs() < 1e-5);
+        assert_eq!(result.combination.unwrap().unchanged_tool, unchanged);
+    }
+}
+
+#[test]
 fn a_drilled_block_a_boss_and_a_revolved_cup_are_exact() {
     let block = cuboid(50., 20., 40.);
     let bore = Solid::Hole {

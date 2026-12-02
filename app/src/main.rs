@@ -8,6 +8,7 @@
 
 pub use makepad_widgets;
 
+mod close_prompt;
 mod combine;
 mod history;
 mod dimensions;
@@ -280,6 +281,13 @@ script_mod! {
                         section_flip := CheckBox{text: "Flip"}
                         section_on_face := ModeButton{text: "On Face" draw_icon.svg: crate_resource("self:resources/icons/view.section_on_face.svg")}
                     }
+                    mirror_choice := Bar{visible: false
+                        Label{text: "Mirror plane"}
+                        mirror_front := Button{text: "Front plane"}
+                        mirror_top := Button{text: "Top plane"}
+                        mirror_right := Button{text: "Right plane"}
+                        cancel_mirror := Button{text: "Cancel Mirror"}
+                    }
                     Line{}
                     View{
                         width: Fill height: Fill
@@ -400,6 +408,12 @@ script_mod! {
                         Label{text: "New filename"}
                         conflict_name := Field{}
                         save_copy := Button{text: "Save Copy"}
+                    }
+                    close_prompt := Bar{visible: false
+                        Label{text: "Save changes before closing?"}
+                        close_save := Button{text: "Save"}
+                        close_discard := Button{text: "Do Not Save"}
+                        close_cancel := Button{text: "Cancel"}
                     }
                     rollback_status := Label{visible: false draw_text.color: #x754715}
                     Bar{
@@ -594,6 +608,7 @@ struct State {
     pending_revolve: Option<(u64, ItemId)>,
     pending_extrusion: Option<features::PendingExtrusion>,
     pending_pattern: Option<patterns::Pending>,
+    mirror_pick: Option<patterns::MirrorPick>,
     section_worker: Option<Worker>,
     section_request: u64,
     pending_sections: Option<sections::Pending>,
@@ -957,6 +972,7 @@ impl Default for State {
             pending_revolve: None,
             pending_extrusion: None,
             pending_pattern: None,
+            mirror_pick: None,
             section_worker: None,
             section_request: 0,
             pending_sections: None,
@@ -1000,6 +1016,7 @@ pub struct App {
     #[rust]
     files: Option<working_files::Files>,
     #[rust] clean_close: bool,
+    #[rust] close_prompt: Option<close_prompt::ClosePrompt>,
     #[rust]
     committed_sketches: Vec<solid_viewport::SceneSketch>,
     #[rust]
@@ -1593,6 +1610,7 @@ impl App {
         let s = &self.s;
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         self.sync_view_settings(cx);
+        self.sync_mirror_pick(cx);
         let (selected, marked) = s.view_selection();
         viewport.set_selection(cx, &selected);
         viewport.set_marked(cx, &marked);
@@ -1923,7 +1941,7 @@ impl App {
     fn refresh_pick_labels(&self, cx: &mut Cx) {
         let s = &self.s;
         let rolled = s.selection.len() == 1 && s.rolled_rows().contains(&s.selection[0]);
-        let note = rolled.then(|| history::ROLLED_MEASURE.to_owned()).or_else(|| s.pending_feature_name().map(|name| format!("Building {name}"))).or_else(|| s.picked_note()).or_else(|| s.selection.first().filter(|_| s.selection.len()==1).and_then(|id| s.combination_notice(*id))).or_else(|| s.selected_repeat_notice().map(str::to_owned)).unwrap_or_else(|| match s.selection.len() {
+        let note = rolled.then(|| history::ROLLED_MEASURE.to_owned()).or_else(|| s.pending_feature_name().map(|name| format!("Building {name}"))).or_else(|| s.picked_note()).or_else(|| s.selection.first().filter(|_| s.selection.len()==1).and_then(|id| s.combination_notice(*id))).unwrap_or_else(|| match s.selection.len() {
             0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
             1 => String::new(),
             n => format!("{n} objects selected"),
@@ -2491,7 +2509,10 @@ impl App {
                 self.scan_first_files();
                 self.status(cx, "Open cancelled");
             }
-            (false, Elsewhere::SaveAs(..)) => self.status(cx, "Save cancelled"),
+            (false, Elsewhere::SaveAs(..)) => {
+                self.close_prompt = None;
+                self.status(cx, "Save cancelled");
+            }
         }
         SignalToUI::set_ui_signal();
     }
@@ -2510,7 +2531,10 @@ impl App {
                 self.s.file = Some(PendingFile { operation, path, receive });
                 self.status(cx, operation.message());
             }
-            Err(e) => self.status(cx, &format!("Could not start file operation for {}: {e}", path.display())),
+            Err(e) => {
+                if operation == FileOperation::Save { self.close_prompt = None; }
+                self.status(cx, &format!("Could not start file operation for {}: {e}", path.display()));
+            }
         }
     }
 
@@ -2551,6 +2575,7 @@ impl App {
                 self.note_missing_lease(&mut message);
                 self.status(cx, &message);
                 self.refresh_panels(cx);
+                self.finish_close_save(cx);
                 return;
             }
             Ok(FileResult::ExportDestination(checked, format)) => {
@@ -2564,6 +2589,7 @@ impl App {
                 return;
             }
             Ok(FileResult::SaveConflict(reason, observed)) => {
+                self.close_prompt = None;
                 self.s.save_conflict = Some((path, observed));
                 self.ui.view(cx, ids!(save_conflict)).set_visible(cx, true);
                 self.ui.view(cx, ids!(copy_destination)).set_visible(cx, false);
@@ -2633,6 +2659,7 @@ impl App {
             }
             // The model's message already names the file: "Could not open \"...\". Why."
             Err(e) => {
+                if operation == FileOperation::Save { self.close_prompt = None; }
                 match operation {
                     FileOperation::Open | FileOperation::Import => self.failed_working_open(cx, &path),
                     FileOperation::Save => self.scan_first_files(),
@@ -2722,6 +2749,9 @@ impl App {
     }
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
+            self.cancel_mirror_pick(cx);
+        }
         // A command may race the signal from a worker that just died.
         let failures = if self.s.file.is_none() && self.s.open_elsewhere.is_none() {
             self.s.take_command_worker_failures()
@@ -3022,6 +3052,7 @@ impl MatchEvent for App {
     }
 
     fn handle_actions(&mut self, cx: &mut Cx, actions: &Actions) {
+        if self.close_prompt_actions(cx, actions) { return; }
         if self.take_menu_command(cx, actions) { return; }
         if self.s.open_elsewhere.is_some() {
             if self.ui.button(cx, ids!(open_anyway)).clicked(actions) {
@@ -3043,6 +3074,7 @@ impl MatchEvent for App {
             }
             self.size_action(cx, actions);
         }
+        if self.mirror_choice_actions(cx, actions) { return; }
         if self.working_actions(cx, actions) { return; }
         self.section_actions(cx, actions);
 
@@ -3190,6 +3222,15 @@ impl MatchEvent for App {
                 }
                 ViewportAction::PickPart { body, part, .. } if self.s.section_face_pending() => {
                     self.choose_section_face(cx, Some((body, part)));
+                }
+                ViewportAction::Pick { id, .. } if self.s.mirror_waiting() => {
+                    if !id.is_some_and(|id| self.mirror_reference(cx, id)) &&
+                        !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
+                        self.mirror_pick_prompt(cx);
+                    }
+                }
+                ViewportAction::PickPart { body, part, point, normal, .. } if self.s.mirror_waiting() => {
+                    self.mirror_face(cx, PickedPart { body, part, point, normal });
                 }
                 ViewportAction::Inspect(hit) => {
                     let hit = PickedPart { body: hit.body, part: hit.part, point: hit.point, normal: hit.normal };
@@ -3348,7 +3389,10 @@ impl MatchEvent for App {
                 continue;
             };
             if let Some(modifiers) = row.button(cx, ids!(name)).clicked_modifiers(actions) {
-                self.pick_tree_row(cx, id, heading, modifiers.shift, object_list.name_double_clicked(id));
+                if !self.mirror_reference(cx, id) {
+                    self.cancel_mirror_pick(cx);
+                    self.pick_tree_row(cx, id, heading, modifiers.shift, object_list.name_double_clicked(id));
+                }
             }
             if let Some(visible) = row.check_box(cx, ids!(shown)).changed(actions) {
                 self.command(cx, Command::Visibility(id, visible));
@@ -3458,7 +3502,10 @@ impl MatchEvent for App {
                 }
                 (FileDialogAction::FileCancelled { .. }, Some(Asked::Import(_))) => self.status(cx, "STEP import cancelled"),
                 (FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) => self.status(cx, "Open cancelled"),
-                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => self.status(cx, "Save cancelled"),
+                (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save)) => {
+                    self.close_prompt = None;
+                    self.status(cx, "Save cancelled");
+                }
                 (FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Export(_, file))) => self.status(cx, &format!("{} export cancelled",file.format.label())),
                 (FileDialogAction::SaveFileSelected { path, .. }, Some(Asked::Export(revision, stl))) => {
                     if self.commit_reply_field(cx) == Some(false) { continue; }
@@ -3482,6 +3529,7 @@ impl MatchEvent for App {
                     } else {
                         self.waiting_for_field = Some((Command::SaveAs, self.s.doc.revision(), self.s.selection.clone()));
                     }
+                    if self.s.file.is_none() { self.close_prompt = None; }
                 }
                 _ => {}
             }
@@ -3540,6 +3588,13 @@ impl AppMain for App {
             }
         }
         if let Event::KeyDown(key) = event {
+            if self.close_prompt == Some(close_prompt::ClosePrompt::Asking) {
+                if key.key_code == KeyCode::Escape {
+                    self.cancel_close_prompt(cx);
+                    self.status(cx, "Close cancelled");
+                } else { self.ui.handle_event(cx, event, &mut Scope::empty()); }
+                return;
+            }
             if self.s.open_elsewhere.is_some() {
                 if key.key_code == KeyCode::Escape { self.answer_open_elsewhere(cx, false); }
                 else { self.ui.handle_event(cx, event, &mut Scope::empty()); }
@@ -3549,6 +3604,11 @@ impl AppMain for App {
                 if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
                     self.command(cx, cmd);
                 }
+                return;
+            }
+            if key.key_code == KeyCode::Escape && self.s.mirror_waiting() {
+                self.cancel_mirror_pick(cx);
+                self.status(cx, "Mirror cancelled");
                 return;
             }
             if key.key_code==KeyCode::Escape && self.s.edge_hole.take().is_some(){
@@ -3625,7 +3685,7 @@ impl AppMain for App {
             }
             Event::WindowCloseRequested(request)
                 if self.ui.window(cx, ids!(main_window)).window_id() == Some(request.window_id)
-                    && !self.allow_close(cx, Discard::Close) => request.accept_close.set(false),
+                    && !self.request_window_close(cx) => request.accept_close.set(false),
             _ => {}
         }
         self.match_event(cx, event);
@@ -4817,6 +4877,7 @@ fn mirror_reply_preserves_the_source_name_being_typed() {
     name.set_key_focus(&mut cx);
     name.set_text(&mut cx, "Base plate");
     app.command(&mut cx, Command::Pattern(patterns::PatternTool::Mirror));
+    app.mirror_chosen(&mut cx, Some(solid_model::Plane3::Yz));
     assert!(app.s.props_item.is_none());
     name.set_text(&mut cx, "Typed after Mirror");
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
@@ -5040,6 +5101,88 @@ fn undo_and_redo_name_creation_edit_and_deletion() {
 
 #[cfg(test)]
 #[test]
+fn a_dirty_window_close_waits_for_one_of_three_answers_and_cancel_keeps_the_edit() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let window = app.ui.window(&cx, ids!(main_window)).window_id().unwrap();
+    let request_close = |app: &mut App, cx: &mut Cx| {
+        let accepted = std::rc::Rc::new(std::cell::Cell::new(true));
+        app.handle_event(cx, &Event::WindowCloseRequested(WindowCloseRequestedEvent {
+            window_id: window, accept_close: accepted.clone(),
+        }));
+        accepted.get()
+    };
+    let choose = |app: &mut App, cx: &mut Cx, path: &[LiveId]| {
+        let button = app.ui.button(cx, path);
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default()))
+        });
+        app.handle_actions(cx, &actions);
+    };
+    assert!(request_close(&mut app, &mut cx));
+    app.command(&mut cx, Command::Add(ShapeKind::Box));
+    let before = app.s.doc.to_json();
+    assert!(!request_close(&mut app, &mut cx));
+    assert!(app.ui.view(&cx, ids!(close_prompt)).visible(), "the first close must present choices");
+    for (path, text) in [(ids!(close_save), "Save"), (ids!(close_discard), "Do Not Save"), (ids!(close_cancel), "Cancel")] {
+        assert_eq!(app.ui.button(&cx, path).text(), text);
+    }
+    assert!(!request_close(&mut app, &mut cx));
+    choose(&mut app, &mut cx, ids!(close_cancel));
+    assert!(!app.ui.view(&cx, ids!(close_prompt)).visible());
+    assert!(app.s.is_modified());
+    assert_eq!(app.s.doc.to_json(), before);
+    assert!(!request_close(&mut app, &mut cx));
+    choose(&mut app, &mut cx, ids!(close_discard));
+    assert!(app.clean_close);
+    // The platform may route the window's own close back as a request: it must pass.
+    assert!(request_close(&mut app, &mut cx));
+    assert!(!app.ui.view(&cx, ids!(close_prompt)).visible());
+}
+
+#[cfg(test)]
+#[test]
+fn close_save_waits_for_publication_and_a_conflict_keeps_the_document_open() {
+    let path = std::env::temp_dir().join(format!("solid-close-save-{}.solid", std::process::id()));
+    Document::new().save(&path).unwrap();
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    app.open_from(&mut cx, path.clone());
+    tests::wait_for_file(&mut cx, &mut app);
+    let save_and_close = |cx: &mut Cx, app: &mut App| {
+        assert!(!app.request_window_close(cx));
+        let button = app.ui.button(cx, ids!(close_save));
+        let actions = cx.capture_actions(|cx| {
+            cx.widget_action(button.widget_uid(), ButtonAction::Clicked(Default::default()))
+        });
+        app.handle_actions(cx, &actions);
+        assert!(app.s.file.is_some());
+        assert!(!app.clean_close);
+    };
+
+    app.command(&mut cx, Command::Add(ShapeKind::Box));
+    let external = format!("{}\n", std::fs::read_to_string(&path).unwrap());
+    std::fs::write(&path, &external).unwrap();
+    save_and_close(&mut cx, &mut app);
+    tests::wait_for_file(&mut cx, &mut app);
+    assert!(app.s.save_conflict.is_some());
+    assert!(app.close_prompt.is_none());
+    assert!(!app.clean_close);
+    assert!(app.s.is_modified());
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), external);
+
+    app.close_save_choices(&mut cx);
+    app.open_from(&mut cx, path.clone());
+    tests::wait_for_file(&mut cx, &mut app);
+    app.command(&mut cx, Command::Add(ShapeKind::Sphere));
+    save_and_close(&mut cx, &mut app);
+    tests::wait_for_file(&mut cx, &mut app);
+    assert!(app.clean_close);
+    assert!(!app.s.is_modified());
+    assert_eq!(Document::open(&path).unwrap().items(), app.s.doc.items());
+    std::fs::remove_file(path).unwrap();
+}
+
+#[cfg(test)]
+#[test]
 fn native_quit_checks_unsaved_changes_and_waits_for_file_work() {
     fn quit_is_held(cx: &mut Cx, app: &mut App) -> bool {
         let event = Event::QuitRequested(QuitRequestedEvent::new(QuitReason::Menu));
@@ -5065,7 +5208,9 @@ fn native_quit_checks_unsaved_changes_and_waits_for_file_work() {
     assert!(app.ui.label(&cx, ids!(status)).text().contains("unsaved changes"));
     assert!(!quit_is_held(&mut cx, &mut app));
     assert!(close_is_held(&mut cx, &mut app));
-    assert!(!close_is_held(&mut cx, &mut app));
+    assert!(close_is_held(&mut cx, &mut app));
+    assert!(app.ui.view(&cx, ids!(close_prompt)).visible());
+    app.cancel_close_prompt(&mut cx);
 
     let path = std::env::temp_dir().join(format!("solid-quit-{}.solid", std::process::id()));
     app.save_to(&mut cx, path.clone());
@@ -5251,7 +5396,7 @@ fn an_unapplied_cut_reports_its_reason_while_a_pattern_is_pending() {
     let (mut cx, mut app) = tests::widget_tree_without_a_window();
     let id = app.s.doc.add(ShapeKind::Box);
     app.s.selection = vec![id];
-    app.s.start_pattern(patterns::PatternTool::Mirror);
+    app.s.start_pattern(patterns::PatternTool::Linear);
     assert!(app.s.pending_pattern.is_some());
     let reply = solid_engine::Built { revision: app.s.doc.revision(), bodies: Vec::new() };
     app.apply_feature_reply(&mut cx, reply, State::finish_extrusion);
