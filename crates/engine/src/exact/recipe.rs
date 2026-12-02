@@ -180,10 +180,13 @@ pub(super) fn lower(
                 BoolMode::Intersection => g::BoolMode::Intersection,
             };
             let mut base = child(graph, a)?;
+            let mut steps = vec![base];
             for tool in tools {
                 let b = child(graph, tool)?;
                 base = node(graph, Op::Boolean { mode }, &[base, b])?;
+                steps.push(base);
             }
+            origins.combination_steps = steps;
             Ok(base)
         }
         Solid::Extrude {

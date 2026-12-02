@@ -7,6 +7,7 @@ use solid_viewport::math::{apply, M34};
 #[derive(Clone)]
 pub(super) struct BodyMeasures {
     pub(super) exact: bool,
+    pub(super) combination: Option<solid_engine::CombinationReport>,
     pub(super) reason: Option<String>,
     size: P3,
     pub(super) volume: f64,
@@ -18,7 +19,7 @@ impl BodyMeasures {
     pub(super) fn from_mesh(mesh: &Mesh) -> Self {
         let [lo, hi] = mesh.exact_bounds.unwrap_or_else(|| [mesh.min, mesh.max].map(|p| p.map(f64::from)));
         Self {
-            exact: mesh.exact,
+            exact: mesh.exact, combination: mesh.combination,
             reason: mesh.approximation_reason().map(str::to_owned),
             size: std::array::from_fn(|i| hi[i] - lo[i]),
             volume: mesh.volume,

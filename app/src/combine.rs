@@ -99,6 +99,25 @@ impl State {
         }
     }
 
+    pub(super) fn combination_notice(&self, id: ItemId) -> Option<String> {
+        let item = self.doc.item(id)?;
+        let Kind::Combine { mode, inputs } = &item.kind else { return None };
+        if item.suppressed || self.failures.contains_key(&id) { return None; }
+        let report = match self.bodies.get(&id) {
+            Some(body) if body.current => body.mesh.combination?,
+            Some(_) => return None,
+            None => self.nested_measures.get(&id)?.combination?,
+        };
+        let mut notes = Vec::new();
+        if let Some(index) = report.unchanged_tool {
+            if *mode == CombineMode::Cut { notes.push("The cut removes no material".into()); }
+            else if inputs.len() == 2 { notes.push("The tool adds no material".into()); }
+            else { notes.push(format!("{} adds no material", self.doc.item(*inputs.get(index+1)?)?.name)); }
+        }
+        if report.separate_pieces { notes.push("The bodies do not touch".into()); }
+        (!notes.is_empty()).then(|| notes.join(". "))
+    }
+
     pub(super) fn tree_rows(&self) -> Vec<ObjectRow> {
         let mut rows = Vec::with_capacity(self.doc.items().len());
         let mut pending: Vec<_> = self.doc.roots().into_iter().rev().map(|root| (root, 0)).collect();
@@ -799,5 +818,32 @@ fn deleting_combinations_keeps_placed_inputs_and_a_mixed_refusal_is_atomic() {
         s.selection = vec![a,b];
         assert_eq!(s.delete_whole_parts(), "Deleted 1 part");
         assert_eq!(s.doc.items().len(), 1);
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn combination_feedback_follows_the_built_result_after_a_tool_moves() {
+    use crate::*;
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let a = app.s.doc.add(ShapeKind::Box);
+    let b = app.s.doc.add(ShapeKind::Box);
+    app.s.doc.set_position(a,[0.;3]);
+    app.s.doc.set_position(b,[60.,0.,0.]);
+    let combination = app.s.doc.combine(CombineMode::Union, &[a,b]).unwrap();
+    app.s.selection = vec![combination];
+    app.s.worker = Some(display_worker());
+    for (x, notice) in [(60., "The bodies do not touch"), (0., "The tool adds no material"), (20., "")] {
+        app.s.doc.set_position(b,[x,0.,0.]);
+        app.document_changed(&mut cx);
+        let end = std::time::Instant::now()+std::time::Duration::from_secs(8);
+        loop {
+            app.take_built(&mut cx);
+            let panel = app.ui.label(&cx,ids!(selection_note)).text();
+            if panel == notice && app.s.bodies.get(&combination).is_some_and(|b| b.current && b.mesh.exact) { break; }
+            assert!(std::time::Instant::now()<end,"at {x} expected {notice}, got {panel}");
+            std::thread::yield_now();
+        }
+        if !notice.is_empty() { assert!(app.ui.label(&cx,ids!(status)).text().contains(notice)); }
     }
 }

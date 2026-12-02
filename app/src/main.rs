@@ -454,6 +454,7 @@ struct State {
     path: Option<PathBuf>,
     disk_version: Option<solid_model::FileVersion>,
     selection: Vec<ItemId>,
+    last_combination_notices: HashMap<ItemId, String>,
     delete_hint_shown: bool,
     picks: Vec<PickedPart>,
     /// Changes on an explicit selection, independently of passive topology rebinding.
@@ -545,6 +546,7 @@ impl State {
         self.clear_measurement();
         self.section = Default::default();
         self.nested_measures.clear();
+        self.last_combination_notices.clear();
         self.hole_inputs.clear();
         self.shown_hole_face = None;
         self.failures.clear();
@@ -700,6 +702,7 @@ impl Default for State {
             path: None,
             disk_version: None,
             selection: Vec::new(),
+            last_combination_notices: HashMap::new(),
             delete_hint_shown: false,
             picks: Vec::new(),
             pick_intent: 0,
@@ -1215,8 +1218,10 @@ impl App {
         let mut failures = Vec::new();
         let mut changed = false;
         let mut scene_changed = false;
+        let mut checked = Vec::new();
         while let Some(ready) = self.replacements.as_ref().and_then(|m| m.ready.try_recv().ok()) {
-            scene_changed |= self.publish_replacement(cx, ready, &mut failures);
+            let id = ready.item_id();
+            if self.publish_replacement(cx, ready, &mut failures) { scene_changed = true; checked.push(id); }
         }
         for (worker, builds) in [(&self.s.worker, &mut self.s.root_builds),
             (&self.s.nested_worker, &mut self.s.nested_builds)] {
@@ -1254,6 +1259,7 @@ impl App {
                     }
                 }
                 if final_answer { self.s.root_builds.finish(id); }
+                checked.push(id);
                 failures.extend(self.s.accept_body(id, result));
                 scene_changed = true;
             }
@@ -1272,6 +1278,7 @@ impl App {
             if built.revision == self.s.nested_builds.revision {
                 for (id, result) in built.bodies {
                     if final_answer { self.s.nested_builds.finish(id); }
+                    checked.push(id);
                     failures.extend(self.s.accept_measure(id, result));
                 }
                 // Geometry for this recipe can arrive again while a coordinate is being typed.
@@ -1317,6 +1324,15 @@ impl App {
                 self.status(cx, &self.s.selection_status());
             }
         }
+        for id in checked {
+            let notice = self.s.combination_notice(id);
+            if let Some(note) = notice {
+                if self.s.last_combination_notices.get(&id) != Some(&note) && self.s.doc.can_undo() {
+                    failures.push(format!("{}: {note}", self.s.doc.item(id).unwrap().name));
+                }
+                self.s.last_combination_notices.insert(id, note);
+            } else { self.s.last_combination_notices.remove(&id); }
+        }
         if !failures.is_empty() {
             self.status(cx, &failures.join(" "));
         }
@@ -1329,7 +1345,7 @@ impl App {
 
     fn refresh_pick_labels(&self, cx: &mut Cx) {
         let s = &self.s;
-        let note = s.pending_feature_name().map(|name| format!("Building {name}")).or_else(|| s.picked_note()).or_else(|| s.selected_repeat_notice().map(str::to_owned)).unwrap_or_else(|| match s.selection.len() {
+        let note = s.pending_feature_name().map(|name| format!("Building {name}")).or_else(|| s.picked_note()).or_else(|| s.selection.first().filter(|_| s.selection.len()==1).and_then(|id| s.combination_notice(*id))).or_else(|| s.selected_repeat_notice().map(str::to_owned)).unwrap_or_else(|| match s.selection.len() {
             0 => "Nothing selected. Add a shape from the toolbar, or click one to select it.".to_string(),
             1 => String::new(),
             n => format!("{n} objects selected"),

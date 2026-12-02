@@ -31,6 +31,7 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
 #[derive(Default)]
 struct BuildPicks {
     shells: Vec<PickKey>,
+    combination: Option<(csg::NodeId, Vec<csg::NodeId>)>,
     hole_row: Option<crate::BuiltHoleRow>,
 }
 
@@ -43,7 +44,7 @@ pub struct MeshEngine {
     retired_wait: Option<Arc<std::sync::atomic::AtomicBool>>,
     evaluator: csg::Evaluator,
     /// Display meshes by the key of the graph node they were made from, with the batch that last asked.
-    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>), (Arc<Mesh>, u64)>,
+    meshes: HashMap<(csg::Key, Vec<PickKey>, Option<crate::BuiltHoleRow>, Option<(BoolMode,usize)>), (Arc<Mesh>, u64)>,
     /// Every graph node this batch asked for: the evaluator keeps their triangles for the next one.
     asked: HashSet<csg::Key>,
     batch: u64,
@@ -100,7 +101,7 @@ impl MeshEngine {
             let root = lower(&mut graph, solid, self, stop, &mut picks)?;
             self.asked.extend(graph.nodes.iter().map(|node| node.key));
             let row = picks.hole_row.filter(|_| solid.is_hole_row());
-            let key = (graph.node(root).key, picks.shells, row);
+            let key = (graph.node(root).key, picks.shells, row, solid.combination());
             if let Some((mesh, asked)) = self.meshes.get_mut(&key) {
                 *asked = self.batch;
                 return Ok(mesh.clone());
@@ -116,6 +117,19 @@ impl MeshEngine {
             if stop() { return Err(BuildError::new("Build cancelled.")); }
             let mut mesh = display_mesh_with_box(&triangles, native_box.as_deref())?;
             mesh.hole_row = row;
+            if let (Some((mode, _)), Some((base, tools))) = (solid.combination(), picks.combination) {
+                let mut volumes = Vec::new();
+                for count in 0..tools.len() {
+                    let id = if count == 0 { base } else {
+                        push(&mut graph,csg::Op::Boolean {mode:csg::BoolMode::Union, a:base,b:tools[..count].to_vec()})?
+                    };
+                    let input = self.evaluator.mesh(&graph,id,Some(stop)).map_err(|e|build_error(&graph,e))?;
+                    volumes.push(makepad_csg_mesh::volume::mesh_volume(&input).abs());
+                    if mode == BoolMode::Difference { break; }
+                }
+                volumes.push(makepad_csg_mesh::volume::mesh_volume(&triangles).abs());
+                mesh.combination = Some(crate::CombinationReport::measured(mode,&volumes,&mesh));
+            }
             let mesh = Arc::new(mesh);
             self.meshes.insert(key, (mesh.clone(), self.batch));
             Ok(mesh)
@@ -576,6 +590,7 @@ fn lower(
             };
             let a = lower(graph, a, engine, stop, picks)?;
             let b = tools.iter().map(|tool| lower(graph, tool, engine, stop, picks)).collect::<Result<Vec<_>, _>>()?;
+            picks.combination = Some((a,b.clone()));
             csg::Op::Boolean { mode, a, b }
         }
     };

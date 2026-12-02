@@ -10,6 +10,8 @@
 #![forbid(unsafe_code)]
 
 mod display;
+mod combination;
+pub use combination::CombinationReport;
 mod exact;
 mod names;
 mod approximation;
@@ -139,7 +141,7 @@ pub enum Solid {
 }
 
 /// How a [`Solid::Boolean`] combines its solids.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum BoolMode {
     /// Everything inside `a` or any tool.
     Union,
@@ -193,6 +195,7 @@ pub struct Mesh {
     /// Validated kernel bounds in model coordinates, before display rounding.
     pub exact_bounds: Option<[P3; 2]>,
     pub hole_row: Option<BuiltHoleRow>,
+    pub combination: Option<CombinationReport>,
     // STL checks rounding against the unrounded tessellation of an exact body.
     pub(crate) tessellated_volume: Option<f64>,
     // Apply STL placement before narrowing tessellation coordinates to f32.
