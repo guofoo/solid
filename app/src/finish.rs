@@ -171,8 +171,8 @@ impl State {
 
     pub(super) fn remove_feature(&mut self) -> String {
         let [id] = self.selection[..] else { return "Select one finishing feature".into() };
-        if let Some(pattern) = self.doc.repeated_by(id) {
-            return format!("{} is repeated by {}. Remove the pattern first", self.doc.item(id).unwrap().name, pattern.name);
+        if let Some(reason) = self.doc.repeated_feature_refusal(id) {
+            return reason;
         }
         let Some(item) = self.doc.item(id).filter(|i| i.kind.is_modifier()) else {
             return "Select one finishing feature".into();

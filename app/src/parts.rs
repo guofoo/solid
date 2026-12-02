@@ -1,6 +1,7 @@
 //! Selected subparts refer to one build of a root body's local mesh.
 use super::*;
 use solid_engine::P3;
+use solid_model::Kind;
 use solid_viewport::Part;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -85,6 +86,7 @@ impl State {
         if !additive {
             self.selection.clear();
             self.part_owners.clear();
+            self.unmapped_view_rows.clear();
             self.picks.clear();
         } else if let Some(i) = self.picks.iter().position(|p| (p.body, p.part) == (hit.body, hit.part)) {
             self.picks.remove(i);
@@ -99,6 +101,82 @@ impl State {
             return UPDATING_PICK.into();
         }
         self.selection_status()
+    }
+
+    // Pick names give the document item that made each incident surface. A
+    // Boolean tool contributes its surfaces through the Cut or Union row.
+    fn delete_surface_row(&self, body: ItemId, item: ItemId) -> Option<ItemId> {
+        let kind = &self.doc.item(item)?.kind;
+        let is_stock = !kind.is_modifier() && !matches!(kind, Kind::Combine { .. });
+        let mut row = item;
+        let mut child = item;
+        while child != body {
+            let parent = self.doc.item(self.doc.parent_of(child)?)?;
+            if is_stock && row == item && matches!(&parent.kind,
+                Kind::Combine {mode: CombineMode::Cut | CombineMode::Union, inputs} if inputs[1..].contains(&child)) {
+                row = parent.id;
+            }
+            child = parent.id;
+        }
+        Some(row)
+    }
+
+    fn plain_delete_body(&self, id: ItemId) -> bool {
+        self.doc.item(id).is_some_and(|item| self.doc.parent_of(id).is_none()
+            && !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }))
+    }
+
+    fn picked_delete_row(&self, hit: &PickedPart) -> Option<ItemId> {
+        if self.plain_delete_body(hit.body) { return Some(hit.body); }
+        let built = self.bodies.get(&hit.body)?;
+        if !built.current || !built.mesh.exact { return None; }
+        let edge;
+        let name = match hit.part {
+            Part::Face(i) => built.mesh.face_name(i as usize)?,
+            Part::Edge(i) => { edge = built.mesh.edge_name(i as usize)?; &edge }
+        };
+        let mut owners = name.faces.iter().map(|face| self.delete_surface_row(hit.body, face.item));
+        let first = owners.next()??;
+        let Some(second) = owners.next() else { return Some(first) };
+        let second = second?;
+        // A rim between the original plate and a later Hole is made by the
+        // Hole. Unrelated incident owners give no single feature to delete.
+        for (mut child, candidate) in [(first, second), (second, first)] {
+            loop {
+                if child == candidate { return Some(candidate); }
+                let Some(parent) = self.doc.parent_of(child) else { break };
+                child = parent;
+            }
+        }
+        None
+    }
+
+    pub(super) fn delete_targets(&self) -> Result<Vec<ItemId>, &'static str> {
+        const AMBIGUOUS: &str = "For this pick, select the feature in the tree, or use Shift+Delete for the whole part";
+        let mut targets = Vec::new();
+        let mut picked = None;
+        for &row in &self.selection {
+            let body = if self.repair_view == Some(row) { self.repair_input().unwrap_or(row) } else { row };
+            if self.unmapped_view_rows.contains(&row) && !self.plain_delete_body(row) { return Err(AMBIGUOUS); }
+            let mut hits = self.picks.iter().filter(|hit| hit.body == body).peekable();
+            if hits.peek().is_none() {
+                if self.part_owners.contains(&row) || self.unmapped_view_rows.contains(&row) {
+                    if !self.plain_delete_body(row) { return Err(AMBIGUOUS); }
+                    if picked.is_some_and(|id| id != row) { return Err(AMBIGUOUS); }
+                    picked = Some(row);
+                    continue;
+                }
+                targets.push(row);
+            } else {
+                for hit in hits {
+                    let owner = self.picked_delete_row(hit).ok_or(AMBIGUOUS)?;
+                    if picked.is_some_and(|id| id != owner) { return Err(AMBIGUOUS); }
+                    picked = Some(owner);
+                }
+            }
+        }
+        if let Some(owner) = picked { targets.push(owner); }
+        Ok(targets)
     }
 
     pub(super) fn picked_hint(&self) -> Option<String> {
@@ -521,4 +599,114 @@ fn a_click_on_the_displayed_body_survives_the_edit_rebuild_and_hole_explains_the
     assert_eq!(app.s.picks[0].point, [0., 12., 0.]);
     assert_eq!(app.s.picks[0].part, Part::Face(exact.face_at([0.,12.,0.], normal).unwrap()));
     assert!(app.s.modifier_job(Finish::Hole).is_ok());
+}
+
+#[cfg(test)]
+mod delete_picks {
+    use super::*;
+    use solid_engine::Engine;
+
+    fn boss() -> (State, ItemId, ItemId, ItemId) {
+        let mut s = State::default();
+        let plate = s.doc.add(ShapeKind::Box);
+        let tool = s.doc.add(ShapeKind::Cylinder);
+        s.doc.set_position(plate, [0.; 3]);
+        s.doc.set_position(tool, [0., 10., 0.]);
+        let union = s.doc.combine(CombineMode::Union, &[plate, tool]).unwrap();
+        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(union).unwrap()).unwrap();
+        assert!(mesh.exact);
+        s.accept_body(union, Ok(mesh));
+        (s, plate, tool, union)
+    }
+
+    fn face(s: &State, body: ItemId, owner: ItemId) -> PickedPart {
+        let mesh = &s.bodies[&body].mesh;
+        let index = (0..mesh.face_info.len()).find(|&i|
+            mesh.face_name(i).is_some_and(|n| n.faces[0].item == owner)).unwrap();
+        PickedPart { body, part: Part::Face(index as u32), point: mesh.face_info[index].middle,
+            normal: mesh.face_info[index].normal.unwrap_or([0.; 3]) }
+    }
+
+    #[test]
+    fn deleting_a_picked_plate_face_keeps_the_boss_and_deleting_the_boss_face_removes_the_union() {
+        let (mut s, plate, tool, union) = boss();
+        s.pick_part(Some(face(&s, union, plate)), false);
+        let revision = s.doc.revision();
+        assert!(s.delete_selection().contains("Box 1 is used by Union 1"));
+        assert_eq!(revision, s.doc.revision());
+        s.pick_part(Some(face(&s, union, tool)), false);
+        assert!(s.delete_selection().contains("Removed Union 1 with its tool Cylinder 1"));
+        assert_eq!(s.doc.roots()[0].id, plate);
+    }
+
+    #[test]
+    fn ambiguous_view_picks_leave_the_document_and_selection_untouched() {
+        let (mut s, plate, tool, union) = boss();
+        s.pick_part(Some(face(&s, union, plate)), false);
+        s.pick_part(Some(face(&s, union, tool)), true);
+        let rev = s.doc.revision();
+        assert!(s.delete_selection().contains("select the feature in the tree"));
+        assert_eq!(s.picks.len(), 2);
+        s.bodies.get_mut(&union).unwrap().current = false;
+        s.picks.pop();
+        assert!(s.delete_selection().contains("select the feature in the tree"));
+        let mesh = MeshEngine::mesh_only().build(&s.doc.solid_of(union).unwrap()).unwrap();
+        s.accept_body(union, Ok(mesh));
+        s.pick_part(Some(PickedPart {body: union, part: Part::Face(0), point: [0.;3], normal: [0.;3]}), false);
+        assert!(s.delete_selection().contains("select the feature in the tree"));
+        let unnamed = MeshEngine::new().build(&s.doc.solid_of(union).unwrap()).unwrap();
+        assert!(unnamed.exact && unnamed.face_name(0).is_none());
+        s.accept_body(union, Ok(unnamed));
+        s.pick_part(Some(PickedPart {body: union, part: Part::Face(0), point: [0.;3], normal: [0.;3]}), false);
+        assert!(s.delete_selection().contains("select the feature in the tree"));
+        assert_eq!(rev, s.doc.revision());
+        assert_eq!(s.selection, [union]);
+    }
+    #[test]
+    fn the_rim_and_wall_of_a_named_hole_delete_one_hole_and_a_plain_mesh_box_still_deletes() {
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        let hole = s.doc.hole(stock, 4., Some(3.), solid_engine::FacePick {
+            point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
+        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(hole).unwrap()).unwrap();
+        let rim = (0..mesh.edge_info.len()).find(|&i| mesh.edge_name(i)
+            .is_some_and(|n| n.faces.iter().any(|f| f.item == stock) && n.faces.iter().any(|f| f.item == hole))).unwrap();
+        s.accept_body(hole, Ok(mesh));
+        let wall = face(&s, hole, hole);
+        s.pick_part(Some(PickedPart {part: Part::Edge(rim as u32), ..wall}), false);
+        s.pick_part(Some(wall), true);
+        assert!(s.delete_selection().contains("Removed Hole 1"));
+        assert_eq!(s.doc.roots()[0].id, stock);
+        s.accept_body(stock, MeshEngine::mesh_only().build(&s.doc.solid_of(stock).unwrap()));
+        s.pick_part(Some(PickedPart {body: stock, part: Part::Face(0), ..wall}), false);
+        assert_eq!(s.delete_selection(), "Deleted Box 1");
+    }
+
+    #[test]
+    fn a_hole_in_a_union_tool_is_removable_without_removing_the_boss() {
+        let mut s = State::default();
+        let plate = s.doc.add(ShapeKind::Box);
+        let boss = s.doc.add(ShapeKind::Cylinder);
+        let hole = s.doc.hole(boss, 2., Some(2.), solid_engine::FacePick {
+            point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
+        let union = s.doc.combine(CombineMode::Union, &[plate,hole]).unwrap();
+        assert_eq!(s.delete_surface_row(union,hole), Some(hole));
+        assert_eq!(s.delete_surface_row(union,boss), Some(union));
+        assert_eq!(s.delete_surface_row(union,plate), Some(plate));
+    }
+
+    #[test]
+    fn deleting_a_blend_under_a_hole_keeps_the_hole_on_the_original_stock() {
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        let blend = s.doc.fillet(stock, 1., vec![]).unwrap();
+        let hole = s.doc.hole(blend, 3., None, solid_engine::FacePick {
+            point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
+        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(hole).unwrap()).unwrap();
+        s.accept_body(hole, Ok(mesh));
+        s.pick_part(Some(face(&s, hole, blend)), false);
+        assert!(s.delete_selection().starts_with("Removed Fillet 1"));
+        assert_eq!(s.doc.inputs_of(hole)[0].id, stock);
+    }
+
 }

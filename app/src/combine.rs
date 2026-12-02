@@ -186,10 +186,14 @@ impl State {
         if self.selection.is_empty() {
             return "Select something to delete".into();
         }
-        match self.doc.delete_features(&self.selection) {
+        let targets = match self.delete_targets() { Ok(ids) => ids, Err(reason) => return reason.into() };
+        match self.doc.delete_features(&targets) {
             Err(reason) => reason,
             Ok((selection, mut message, feature)) => {
                 self.selection = selection;
+                self.picks.clear();
+                self.part_owners.clear();
+                self.unmapped_view_rows.clear();
                 if feature && !self.delete_hint_shown {
                     self.delete_hint_shown = true;
                     message.push_str(". Shift+Delete removes the whole part");
@@ -202,9 +206,12 @@ impl State {
     pub(super) fn delete_whole_parts(&mut self) -> String {
         if self.selection.is_empty() { return "Select something to delete".into(); }
         let roots: Vec<_> = self.selection.iter().filter_map(|&id| root_of(&self.doc, id).map(|r| r.id)).collect();
-        let count = self.doc.remove(&roots).len();
+        let names: std::collections::HashMap<_,_> = roots.iter().filter_map(|id| self.doc.item(*id).map(|i| (*id,i.name.clone()))).collect();
+        let removed = self.doc.remove(&roots);
+        let labels = removed.iter().map(|id| names[id].as_str()).collect::<Vec<_>>().join(", ");
+        let count = removed.len();
         self.selection.clear();
-        format!("Deleted {count} part{}", if count == 1 { "" } else { "s" })
+        format!("Deleted {count} part{}: {labels}", if count == 1 { "" } else { "s" })
     }
 
     pub(super) fn duplicate_selection(&mut self) -> String {
@@ -300,6 +307,40 @@ impl State {
             line.push_str(&format!(" (approximate: {reason})"));
         }
         line
+    }
+
+    /// A worker may deliver a parent and its broken input in different frames.
+    /// Count the current failed rows of the affected parts after accepting the batch.
+    pub(super) fn build_failure_status(&self, updates: Vec<(ItemId, String)>) -> Option<String> {
+        let updates: Vec<_> = updates.into_iter().filter(|(id, _)| self.failures.contains_key(id)).collect();
+        if updates.is_empty() { return None; }
+        if self.failures.len() == 1 { return updates.into_iter().next().map(|(_, message)| message); }
+        let roots: std::collections::HashSet<_> = updates.iter()
+            .filter_map(|(id, _)| root_of(&self.doc, *id).map(|i| i.id)).collect();
+        let mut causes = Vec::new();
+        let mut waiting = 0;
+        for item in self.doc.items() {
+            if item.suppressed || !self.failures.contains_key(&item.id)
+                || !root_of(&self.doc, item.id).is_some_and(|root| roots.contains(&root.id)) { continue; }
+            if self.failed_input(item.id).is_some() { waiting += 1; }
+            else { causes.push(&item.name); }
+        }
+        if causes.len() + waiting < 2 {
+            return updates.into_iter().next().map(|(_, message)| message);
+        }
+        let first = causes.first()?;
+        let mut message = format!("{first} failed");
+        if causes.len() > 1 {
+            let others = causes.len() - 1;
+            let noun = if others == 1 { "feature" } else { "features" };
+            message.push_str(&format!(". {others} other {noun} failed"));
+        }
+        if waiting > 0 {
+            let verb = if waiting == 1 { "feature waits" } else { "features wait" };
+            let object = if causes.len() == 1 { "it" } else { "failed inputs" };
+            message.push_str(&format!(". {waiting} {verb} for {object}"));
+        }
+        Some(message)
     }
 
     fn record_failure(&mut self, id: ItemId, error: solid_engine::BuildError) -> Option<String> {
@@ -675,7 +716,7 @@ mod tests {
         assert!(message.contains("Box 3 is used by Cut 1. Shift+Delete removes the whole part"));
         assert_eq!(s.selection, [a, b, c]);
         s.selection = vec![root, a];
-        assert_eq!(s.delete_whole_parts(), "Deleted 1 part");
+        assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Cut 1");
         assert!(s.selection.is_empty());
     }
 
@@ -853,7 +894,7 @@ fn deleting_combinations_keeps_placed_inputs_and_a_mixed_refusal_is_atomic() {
         assert!(s.doc.undo());
         assert_eq!(s.doc.items(), before);
         s.selection = vec![a,b];
-        assert_eq!(s.delete_whole_parts(), "Deleted 1 part");
+        assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Fillet 1");
         assert_eq!(s.doc.items().len(), 1);
     }
 }
@@ -901,7 +942,7 @@ fn delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_bod
     let mirror=s.doc.mirror_with_mode(row,solid_engine::Plane3::Yz,0.,true,true).unwrap();
     s.selection=vec![h];
     let rev=s.doc.revision();
-    assert_eq!(s.delete_selection(),"Hole 1 is repeated by Linear Pattern 1. Remove the pattern first");
+    assert_eq!(s.delete_selection(),"Hole 1 is repeated by Linear Pattern 1. Remove Linear Pattern 1 first");
     assert_eq!(s.doc.revision(),rev);
     s.selection=vec![row];
     assert!(s.delete_selection().contains("Shift+Delete"));
@@ -913,4 +954,66 @@ fn delete_protects_the_seed_and_splices_a_nested_row_then_releases_the_whole_bod
     assert_eq!(s.doc.roots()[0].id,h);
     s.delete_selection();
     assert_eq!(s.doc.roots()[0].id,b);
+}
+
+#[cfg(test)]
+#[test]
+fn whole_part_history_from_a_nested_row_gives_the_root_and_count_in_both_directions() {
+    let mut s = State::default();
+    let base = s.doc.add(solid_model::ShapeKind::Box);
+    let fillet = s.doc.fillet(base, 1., vec![]).unwrap();
+    let hole = s.doc.hole(fillet, 3., None, solid_engine::FacePick {
+        point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
+    s.doc.rename(hole, "Housing");
+    s.selection = vec![fillet];
+    s.doc.remember_selection(&s.selection);
+    assert_eq!(s.delete_whole_parts(), "Deleted 1 part: Housing");
+    s.doc.remember_selection(&s.selection);
+    let what = Some("deletion of the part Housing (3 items)");
+    assert_eq!(s.doc.undo_description().as_deref(), what);
+    s.doc.undo();
+    assert_eq!(s.doc.history_selection(), [fillet]);
+    assert_eq!(s.doc.redo_description().as_deref(), what);
+}
+
+#[cfg(test)]
+#[test]
+fn failed_builds_report_one_cause_and_the_wait_count_while_the_selected_row_keeps_its_reason() {
+    use crate::*;
+    let (mut cx,mut app) = crate::tests::widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let hole = app.s.doc.hole(stock, 3., None, solid_engine::FacePick {
+        point: [50.,10.,0.], normal: [0.,1.,0.] }).unwrap();
+    let fillet = app.s.doc.fillet(hole, 1., vec![]).unwrap();
+    let chamfer = app.s.doc.chamfer(fillet, 1., vec![]).unwrap();
+    app.s.worker = Some(display_worker());
+    app.document_changed(&mut cx);
+    let end = std::time::Instant::now() + std::time::Duration::from_secs(8);
+    while app.s.failures.len() < 3 {
+        app.take_built(&mut cx);
+        assert!(std::time::Instant::now() < end, "{:?}", app.s.failures);
+        std::thread::yield_now();
+    }
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Hole 1 failed. 2 features wait for it");
+    app.pick(&mut cx, Some(chamfer), false);
+    let detail = app.ui.label(&cx, ids!(status)).text();
+    assert!(detail.starts_with("Chamfer 1 waits for Hole 1, which failed: "), "{detail}");
+}
+
+#[cfg(test)]
+#[test]
+fn the_waiting_count_matches_tree_rows_and_excludes_failures_in_untouched_parts() {
+    let mut s = State::default();
+    let stock = s.doc.add(solid_model::ShapeKind::Box);
+    let hole = s.doc.hole(stock, 3., None, solid_engine::FacePick {
+        point: [0.,10.,0.], normal: [0.,1.,0.] }).unwrap();
+    let shell = s.doc.shell(hole, 1., None).unwrap();
+    let fillet = s.doc.fillet(shell, 1., vec![]).unwrap();
+    let other = s.doc.add(solid_model::ShapeKind::Box);
+    for id in [hole,shell,fillet,other] { s.failures.insert(id, "Missing face".into()); }
+    s.doc.set_suppressed(shell, true);
+    let summary = |s: &State, ids: &[ItemId]| s.build_failure_status(ids.iter().map(|&id| (id,"Missing face".into())).collect()).unwrap();
+    assert_eq!(summary(&s, &[fillet]), "Hole 1 failed. 1 feature waits for it");
+    assert_eq!(summary(&s, &[other,fillet]), "Hole 1 failed. 1 other feature failed. 1 feature waits for failed inputs");
+    assert_eq!(summary(&s, &[other]), "Missing face");
 }

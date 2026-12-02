@@ -160,6 +160,7 @@ struct HistoryStep {
 }
 
 fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
+    let original = before;
     while let (Some((a, rest_a)), Some((b, rest_b))) = (before.split_first(), after.split_first()) {
         if a != b { break; }
         before = rest_a;
@@ -197,6 +198,16 @@ fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
                 [first, rest @ ..] => format!("{first} and {} other items",rest.len()),
                 [] => "the selected items".into(),
             };
+            if verb == "deletion of" && items.len() > roots.len() {
+                // A removed tool and its sketch can also be a complete subtree.
+                // Call it a part only when all its rows were removed at a root.
+                let removed: HashSet<_> = items.iter().map(|i| i.id).collect();
+                if original.iter().all(|i| i.input_ids().all(|id| removed.contains(id) == removed.contains(&i.id))) {
+                    let count = items.len();
+                    return Some(if roots.len() == 1 { format!("deletion of the part {names} ({count} items)") }
+                        else { format!("deletion of {} parts ({count} items): {names}", roots.len()) });
+                }
+            }
             Some(format!("{verb} {names}"))
         }
     }
