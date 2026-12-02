@@ -2,6 +2,17 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- Shell verifies its inner surfaces against the inward normal offsets of the original faces.
+  A drafted circular wall keeps its cone angle, including where the cavity ends at an apex.
+  A picked cap must actually open into the cavity before the part can be called exact.
+
+**Known problems**
+
+- A cap too narrow for the offset to reach, or a surface whose offset cannot be verified,
+  can still require triangles. STEP lists the approximate body as omitted.
+
 ## v0.26 “Holes and ribs” (2026-12-02)
 
 - **Hole** has a Kind and a metric Size. Enter Simple, Counterbore, Countersink or

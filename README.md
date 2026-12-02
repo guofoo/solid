@@ -68,7 +68,7 @@ built from triangles shows first, and the exact body replaces it a moment later 
 state row says so in between). A body the kernel cannot build stays as the triangle engine
 built it, reads "about", and says why. Shell a rounded extrusion or filleted box to make an
 exact enclosure with round inside corners. Shift-click flat faces to leave several open.
-A narrow neck that splits the cavity can still require the triangle engine. Export STEP writes the surviving exact body. It lists failed features and any whole part
+A narrow neck, an opening the inward offset cannot reach, or a wall whose normal offset cannot be verified can still require the triangle engine. Export STEP writes the surviving exact body. It lists failed features and any whole part
 left out because it has no exact body.
 
 ## Try it
