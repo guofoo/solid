@@ -11,6 +11,7 @@ fn point(point: P3) -> Endpoint {
         edge: None,
         name: "test body".into(),
         geometry: None,
+        shape: MeasureShape::point(point),
     }
 }
 
@@ -93,7 +94,7 @@ fn leaving_measure_or_clearing_it_drops_both_picks_and_preserves_document_and_se
 }
 
 #[test]
-fn placed_face_hits_measure_signed_components_and_parallel_planes_independently_of_click_locations()
+fn placed_faces_measure_their_gap_and_angle_independently_of_click_locations()
 {
     let mut state = State::default();
     let a = box_at(&mut state, [10., 10., 0.], [0.; 3]);
@@ -104,20 +105,20 @@ fn placed_face_hits_measure_signed_components_and_parallel_planes_independently_
     measured.pick(state.measurement_point(first).unwrap());
     assert_eq!(
         measured.pick(state.measurement_point(second).unwrap()),
-        "Distance 3.606 mm (dX 2, dY 3, dZ 0). 2 mm from the first point to the face. Face angle 180°. Faces parallel, 2 mm apart"
+        "Face of Box 1 to Face of Box 2: 2 mm. Face angle 180°. Faces parallel, 2 mm apart"
     );
-    assert_eq!(measured.overlay().unwrap().1.text, "2 mm gap");
+    assert_eq!(measured.overlay().unwrap().1.text, "2 mm");
     let third = face(&state, b, [0., 0., 1.], [0., 0., 15.]);
     measured.pick(state.measurement_point(third).unwrap());
     assert_eq!(
         measured.pick(state.measurement_point(first).unwrap()),
-        "Distance 19.209 mm (dX -12, dY 0, dZ -15). 12 mm from the first point to the face. Face angle 90°"
+        "Face of Box 2 to Face of Box 1: 2 mm; 0 mm to the first face's plane. Face angle 90°"
     );
-    assert_eq!(measured.overlay().unwrap().1.text, "12 mm to face");
+    assert_eq!(measured.overlay().unwrap().1.text, "2 mm");
 }
 
 #[test]
-fn picks_on_the_same_plane_label_the_point_distance() {
+fn overlapping_coplanar_faces_touch_regardless_of_where_each_was_clicked() {
     let mut state = State::default();
     let body = box_at(&mut state, [0.; 3], [0.; 3]);
     let nearly_coplanar = box_at(&mut state, [0., 1e-10, 0.], [0.; 3]);
@@ -127,33 +128,20 @@ fn picks_on_the_same_plane_label_the_point_distance() {
         let mut measured = Measurement::default();
         measured.pick(state.measurement_point(first).unwrap());
         let status = measured.pick(state.measurement_point(second).unwrap());
-        assert_eq!(status, "Distance 5 mm (dX 3, dY 0, dZ 4). 0 mm from the first point to the face. Face angle 0°. Faces parallel, 0 mm apart");
-        assert_eq!(measured.overlay().unwrap().1.text, "5 mm");
+        assert!(status.ends_with(": 0 mm. Face angle 0°. Faces parallel, 0 mm apart"), "{status}");
+        assert_eq!(measured.overlay().unwrap().1.text, "0 mm");
     }
 }
 
 #[test]
 fn oblique_faces_report_the_angle_between_their_normals_and_no_parallel_gap() {
-    let a = Endpoint {
-        face: Some(PlaneAt {
-            point: [0.; 3],
-            normal: [1., 0., 0.],
-        }),
-        ..point([0.; 3])
-    };
-    let b = Endpoint {
-        face: Some(PlaneAt {
-            point: [1., 0., 0.],
-            normal: [0.5, 3_f64.sqrt() / 2., 0.],
-        }),
-        ..point([1., 0., 0.])
-    };
-    let mut measured = Measurement::default();
-    measured.pick(a);
-    assert_eq!(
-        measured.pick(b),
-        "Distance 1 mm (dX 1, dY 0, dZ 0). 0.5 mm from the first point to the face. Face angle 60°"
-    );
+    let mut state = State::default();
+    let a = box_at(&mut state, [0.;3], [0.;3]);
+    let b = box_at(&mut state, [1.,0.,0.], [0.,0.,60.]);
+    let a = face(&state,a,[1.,0.,0.],[20.,0.,0.]);
+    let b = face(&state,b,[1.,0.,0.],[20.,0.,0.]);
+    let m = Measurement::pair(state.measurement_point(a).unwrap(), state.measurement_point(b).unwrap());
+    assert!(m.status().ends_with("Face angle 60°"), "{}", m.status());
 }
 
 #[test]
@@ -262,12 +250,12 @@ fn measure_consumes_viewport_picks_escape_and_tool_changes_and_is_refused_in_a_s
     assert!(app.s.selection.is_empty());
     assert_eq!(
         app.ui.widget(&cx, ids!(status)).text(),
-        "Distance 5 mm (dX 3, dY 4, dZ 0)"
+        "Face of Box 1 to Point on Box 1: 0 mm"
     );
     app.command(&mut cx, Command::View(StandardView::Right));
     assert_eq!(
         app.ui.widget(&cx, ids!(status)).text(),
-        "Distance 5 mm (dX 3, dY 4, dZ 0)"
+        "Face of Box 1 to Point on Box 1: 0 mm"
     );
     app.command(
         &mut cx,
@@ -275,7 +263,7 @@ fn measure_consumes_viewport_picks_escape_and_tool_changes_and_is_refused_in_a_s
     );
     assert_eq!(
         app.ui.widget(&cx, ids!(status)).text(),
-        "Distance 5 mm (dX 3, dY 4, dZ 0)"
+        "Face of Box 1 to Point on Box 1: 0 mm"
     );
     let escape = Event::KeyDown(KeyEvent {
         key_code: KeyCode::Escape,
@@ -406,42 +394,26 @@ fn fit_keeps_a_measurement_until_the_document_changes() {
 }
 
 #[test]
-fn a_point_to_a_flat_face_reports_the_perpendicular_distance_and_preserves_point_distance() {
-    let mut measure = Measurement::default();
-    measure.pick(point([0., 12., 0.]));
-    let second = Endpoint {
-        face: Some(PlaneAt { point: [1., 0., 0.], normal: [0., 1., 0.] }),
-        ..point([5., 0., 0.])
-    };
-    assert_eq!(
-        measure.pick(second),
-        "Distance 13 mm (dX 5, dY -12, dZ 0). 12 mm from the first point to the face"
-    );
-    assert_eq!(measure.overlay().unwrap().1.text, "12 mm to face");
-}
-
-#[test]
-fn a_plane_measure_labels_the_normal_segment_even_when_the_first_pick_is_an_edge() {
-    for (normal, text) in [(None, "5 mm to face"), (Some([1., 0., 0.]), "5 mm to face"), (Some([0., -0.6, -0.8]), "5 mm gap")] {
-        let start = [2., 3., 4.];
-        let first = Endpoint {
-            face: normal.map(|normal| PlaneAt { point: start, normal }),
-            edge: normal.is_none().then(|| "Rim".into()),
-            ..point(start)
-        };
-        let second = Endpoint {
-            face: Some(PlaneAt { point: [8., 0., 0.], normal: [0., 0.6, 0.8] }),
-            ..point([8., 0., 0.])
-        };
-        let m = Measurement::Two(first, second);
-        let overlay = m.overlay().unwrap();
-        assert_eq!(overlay.0.lines[0], [[0.; 3], [0., -3., -4.]]);
-        assert_eq!(overlay.1.at, [2., 1.5, 2.]);
-        assert_eq!(overlay.1.clear_of, Some([start, [2., 0., 0.]]));
-        assert_eq!(overlay.1.text, text);
-        let reference = overlay.2.unwrap();
-        assert_eq!(reference.look, SketchLook::OverlayReference);
-        assert_eq!(reference.lines[0], [[0.; 3], [6., -3., -4.]]);
+fn a_point_to_a_flat_face_uses_the_projection_inside_and_clamps_outside() {
+    let mut s = State::default();
+    let slab = box_at(&mut s, [0.;3], [0.;3]);
+    let top = face(&s,slab,[0.,1.,0.],[4.,10.,5.]);
+    for (p, nearest, mm) in [
+        ([0.,22.,0.],[0.,10.,0.],12.),
+        ([25.,22.,0.],[20.,10.,0.],13.),
+    ] {
+        for reverse in [false,true] {
+            let [a,b] = [point(p),s.measurement_point(top).unwrap()];
+            let pair = if reverse { Measurement::pair(b,a) } else { Measurement::pair(a,b) };
+            let (guide,label,reference) = pair.overlay().unwrap();
+            let [u,v] = label.clear_of.unwrap();
+            let expected = if reverse { [nearest,p] } else { [p,nearest] };
+            assert!(length(sub(u,expected[0])) < 1e-9 && length(sub(v,expected[1])) < 1e-9);
+            assert_eq!(label.text,format!("{mm} mm"));
+            assert_eq!(guide.lines.len(),1);
+            assert!(reference.is_none());
+            if mm == 13. { assert!(pair.status().contains("13 mm to the face; 12 mm to its plane")); }
+        }
     }
 }
 
@@ -601,4 +573,36 @@ fn a_bracket_reports_the_bore_axis_spacing_and_the_distance_to_its_top_edge_and_
     assert!(m.pick(s.measurement_point(circular).unwrap()).contains("diameter 7 mm"));
     let point = Hit { body: root, part: None, point: [-30.,20.,5.] };
     assert!(m.pick(s.measurement_point(point).unwrap()).ends_with(": 5 mm"));
+}
+
+#[test]
+fn axis_outside_a_slab_and_edge_on_its_face_use_the_bounded_face_in_both_orders() {
+    let mut s = State::default();
+    let slab = box_at(&mut s, [0.; 3], [0.; 3]);
+    s.doc.set_shape(slab, Shape::Box { width: 10., height: 20., depth: 30. });
+    s.accept_body(slab,MeshEngine::new().build(&s.doc.solid_of(slab).unwrap()));
+    let pin = s.doc.add(ShapeKind::Cylinder);
+    s.doc.set_position(pin, [30., 0., 1.]);
+    let mesh = MeshEngine::new().build(&s.doc.solid_of(pin).unwrap()).unwrap();
+    let wall = (0..mesh.face_info.len()).find(|&i| mesh.round_face(i).is_some()).unwrap();
+    s.accept_body(pin, Ok(mesh));
+    let axis = Hit { body: pin, point: [12., 0., 0.], part: Some(Part::Face(wall as u32)) };
+    let edge = Hit { body: slab, point: [3.,10.,15.],
+        part: s.bodies[&slab].mesh.edge_at([3.,10.,15.]).map(Part::Edge) };
+    for click in [[0.,10.,2.], [-4.,10.,-9.]] {
+        let top = face(&s, slab, [0.,1.,0.], click);
+        for reverse in [false, true] {
+            for (other, mm) in [(axis, 25.), (edge, 0.)] {
+                let [a,b] = if reverse { [top,other] } else { [other,top] };
+                let m = Measurement::pair(s.measurement_point(a).unwrap(), s.measurement_point(b).unwrap());
+                let guide = m.overlay().unwrap().1.clear_of.unwrap();
+                assert!((length(sub(guide[0], guide[1])) - mm).abs() < 1e-8, "{guide:?}");
+                if mm > 0. {
+                    assert!(m.status().contains("25 mm to the face; 0 mm to its plane"), "{}", m.status());
+                    let [a,b] = if reverse { [guide[1],guide[0]] } else { guide };
+                    assert!(length(sub(a,[30.,10.,1.])) < 1e-8 && length(sub(b,[5.,10.,1.])) < 1e-8);
+                }
+            }
+        }
+    }
 }

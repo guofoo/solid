@@ -7,6 +7,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 - A length field used to accept an area, so `2in*3in` could silently make a part
   3,870.96 mm wide. Expressions now carry their units through arithmetic and
   parentheses. A field explains when the result has the wrong kind.
+- Measure now draws the shortest gap to the selected face or edge. An edge on its
+  face reads 0 mm wherever you click. A pin axis outside a plate reports the
+  gap to its edge and, separately, the distance to the plate's plane.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 

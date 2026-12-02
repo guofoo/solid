@@ -10,6 +10,7 @@
 #![forbid(unsafe_code)]
 
 mod display;
+pub mod measurement;
 mod combination;
 pub use combination::CombinationReport;
 mod exact;

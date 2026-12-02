@@ -1,7 +1,7 @@
 //! Two picked surface points and the read-only measurements between them.
 use super::*;
 mod geometry;
-use solid_engine::P3;
+use solid_engine::{P3, measurement::{Line, MeasureShape}};
 use solid_viewport::{
     math::{add, apply, cross, dot, length, normalize, scale, sub, IDENTITY},
     LabelLook, Part, SceneLabel, SceneSketch, SketchLook,
@@ -55,6 +55,7 @@ pub(super) struct Endpoint {
     face: Option<PlaneAt>,
     edge: Option<String>,
     name: String,
+    shape: MeasureShape,
     geometry: Option<geometry::Geometry>,
 }
 
@@ -112,9 +113,10 @@ impl ReboundMeasure {
         let [a, b] = updated;
         match &mut state.measurement {
             Measurement::One(p) => if let Some(a) = a { *p = a; },
-            Measurement::Two(p, q) => {
+            Measurement::Two(p, q, distance) => {
                 if let Some(a) = a { *p = a; }
                 if let Some(b) = b { *q = b; }
+                *distance = geometry::distance(p,q);
             }
             Measurement::Empty => {}
         }
@@ -127,7 +129,7 @@ pub(super) enum Measurement {
     #[default]
     Empty,
     One(Endpoint),
-    Two(Endpoint, Endpoint),
+    Two(Endpoint, Endpoint, geometry::Distance),
 }
 
 impl Measurement {
@@ -136,13 +138,13 @@ impl Measurement {
         match self {
             Self::Empty => [None, None],
             Self::One(p) => [anchor(p), None],
-            Self::Two(p, q) => [anchor(p), anchor(q)],
+            Self::Two(p, q, _) => [anchor(p), anchor(q)],
         }
     }
 
     fn pick(&mut self, point: Endpoint) -> String {
         *self = match std::mem::take(self) {
-            Self::One(first) => Self::Two(first, point),
+            Self::One(first) => Self::pair(first, point),
             Self::Empty | Self::Two(..) => Self::One(point),
         };
         self.status()
@@ -159,29 +161,13 @@ impl Measurement {
                 point.append_edge(&mut text);
                 text
             }
-            Self::Two(a, b) => {
-                if let Some(distance) = geometry::distance(a, b) { return distance.status; }
-                let delta = sub(b.point, a.point);
-                let [dx, dy, dz] = delta.map(show_number);
-                let distance = show_number(length(delta));
-                let mut text = format!("Distance {distance} mm (dX {dx}, dY {dy}, dZ {dz})");
-                if let Some(face) = &b.face {
-                    let square = show_number(face.distance_from(a.point));
-                    text.push_str(&format!(". {square} mm from the first point to the face"));
-                }
-                if let (Some(a), Some(b)) = (&a.face, &b.face) {
-                    let sine = length(cross(a.normal, b.normal));
-                    let degrees = sine.atan2(dot(a.normal, b.normal)).to_degrees();
-                    text.push_str(&format!(". Face angle {}°", show_number(degrees)));
-                    if let Some(gap) = a.parallel_gap(b) {
-                        text.push_str(&format!(". Faces parallel, {} mm apart", show_number(gap)));
-                    }
-                }
-                a.append_edge(&mut text);
-                b.append_edge(&mut text);
-                text
-            }
+            Self::Two(_, _, distance) => distance.status.clone(),
         }
+    }
+
+    fn pair(a: Endpoint, b: Endpoint) -> Self {
+        let distance = geometry::distance(&a,&b);
+        Self::Two(a,b,distance)
     }
 
     /// The mark on the first point while the second is awaited.
@@ -191,43 +177,14 @@ impl Measurement {
     }
 
     pub(super) fn overlay(&self) -> Option<(SceneSketch, SceneLabel, Option<SceneSketch>)> {
-        let Self::Two(a, b) = self else { return None };
-        if let Some(distance) = geometry::distance(a, b) {
-            let [start, end] = distance.points;
-            let delta = sub(end, start);
-            let local = delta.map(|x| x as f32);
-            let guide = guide_sketch(start, vec![[[0.; 3], local]], vec![[0.; 3], local]);
-            let label = SceneLabel { id: 0, at: add(start, scale(delta, 0.5)), look: LabelLook::Dimension,
-                text: format!("{} mm", show_number(length(delta))), clear_of: Some([start, end]) };
-            return Some((guide, label, None));
-        }
-        let picked = sub(b.point, a.point);
-        let gap = a.face.as_ref().zip(b.face.as_ref()).and_then(|(a, b)| a.parallel_gap(b));
-        // On a single plane the useful quantity is the distance between picks.
-        let (delta, quantity) = match &b.face {
-            Some(face) if !gap.is_some_and(|d| d <= 1e-8) => (
-                scale(face.normal, dot(sub(face.point, a.point), face.normal)),
-                if gap.is_some() { " gap" } else { " to face" },
-            ),
-            _ => (picked, ""),
-        };
-        let end = delta.map(|v| v as f32);
-        let guide = guide_sketch(a.point, vec![[[0.; 3], end]], vec![[0.; 3], end]);
-        let reference = (length(sub(delta, picked)) > 1e-8).then(|| {
-            let end = picked.map(|v| v as f32);
-            SceneSketch {
-                look: SketchLook::OverlayReference,
-                ..guide_sketch(a.point, vec![[[0.; 3], end]], vec![end])
-            }
-        });
-        let label = SceneLabel {
-            id: 0,
-            at: add(a.point, scale(delta, 0.5)),
-            look: LabelLook::Dimension,
-            text: format!("{} mm{quantity}", show_number(length(delta))),
-            clear_of: Some([a.point, add(a.point, delta)]),
-        };
-        Some((guide, label, reference))
+        let Self::Two(_, _, distance) = self else { return None };
+        let [start, end] = distance.points;
+        let delta = sub(end, start);
+        let local = delta.map(|x| x as f32);
+        let guide = guide_sketch(start, vec![[[0.; 3], local]], vec![[0.; 3], local]);
+        let label = SceneLabel { id: 0, at: add(start, scale(delta, 0.5)), look: LabelLook::Dimension,
+            text: format!("{} mm", show_number(length(delta))), clear_of: Some([start, end]) };
+        Some((guide, label, None))
     }
 }
 
@@ -284,12 +241,13 @@ impl State {
             edge: None,
             name: item.name.clone(),
             geometry: None,
+            shape: MeasureShape::point(apply(&matrix, hit.point)),
         };
         let picked = point.point;
         let axis = |round: solid_engine::RoundGeometry| {
             let center = apply(&matrix, round.center);
             let along = matrix.map(|row| dot([row[0], row[1], row[2]], round.axis));
-            geometry::Line::axis(center, along).with_anchor_near(picked)
+            Line::axis(center, along).with_anchor_near(picked)
         };
         match hit.part {
             Some(Part::Face(i)) => {
@@ -298,10 +256,14 @@ impl State {
                     .get(i as usize)
                     .ok_or("Pick the face again")?;
                 point.face = PlaneAt::from_face(&matrix, face);
-                if let Some(name) = mesh.face_description(i as usize) { point.name = name.into(); }
+                point.name = mesh.face_description(i as usize).map_or_else(|| format!("Face of {}", item.name), str::to_owned);
                 if let Some(round) = mesh.round_face(i as usize) {
                     let owner = mesh.face_owner(i as usize).and_then(|id| self.doc.item(id)).unwrap_or(item);
-                    point.geometry = Some(geometry::Geometry::Round(axis(round), round.diameter, format!("Axis of {}", owner.name)));
+                    let line = axis(round);
+                    point.shape = MeasureShape::line(line);
+                    point.geometry = Some(geometry::Geometry::Round(line, round.diameter, format!("Axis of {}", owner.name)));
+                } else {
+                    point.shape = MeasureShape::face(mesh,i,|p| apply(&matrix,p)).ok_or("Pick the face again")?;
                 }
             }
             Some(Part::Edge(i)) => {
@@ -315,10 +277,17 @@ impl State {
                     show_number(edge.length)
                 ));
                 if let Some(round) = mesh.round_edge(i as usize) {
-                    point.geometry = Some(geometry::Geometry::Round(axis(round), round.diameter, format!("Circular edge of {}", item.name)));
+                    let line = axis(round);
+                    point.shape = MeasureShape::line(line);
+                    point.geometry = Some(geometry::Geometry::Round(line, round.diameter, format!("Circular edge of {}", item.name)));
                 } else if let Some([a, b]) = mesh.straight_edge(i as usize) {
                     let name = mesh.edge_description(i as usize).map_or_else(|| format!("Edge of {}", item.name), str::to_owned);
-                    point.geometry = Some(geometry::Geometry::Line(geometry::Line::edge(apply(&matrix,a), apply(&matrix,b)), name));
+                    let line = Line::edge(apply(&matrix,a), apply(&matrix,b));
+                    point.shape = MeasureShape::line(line);
+                    point.geometry = Some(geometry::Geometry::Line(line, name));
+                } else {
+                    point.name = format!("Edge of {}", item.name);
+                    point.shape = MeasureShape::edge(mesh,i,|p| apply(&matrix,p)).ok_or("Pick the edge again")?;
                 }
             }
             None => {}
@@ -334,7 +303,7 @@ impl State {
         let affected = match &self.measurement {
             Measurement::Empty => false,
             Measurement::One(a) => a.anchor.hit.body == id,
-            Measurement::Two(a, b) => a.anchor.hit.body == id || b.anchor.hit.body == id,
+            Measurement::Two(a, b, _) => a.anchor.hit.body == id || b.anchor.hit.body == id,
         };
         affected.then(|| {
             self.clear_measurement();
@@ -345,7 +314,7 @@ impl State {
     pub(super) fn take_stale_measurement(&mut self) -> Option<Measurement> {
         let first = match &self.measurement {
             Measurement::Empty => return None,
-            Measurement::One(p) | Measurement::Two(p, _) => p,
+            Measurement::One(p) | Measurement::Two(p, _, _) => p,
         };
         (first.revision != self.doc.revision() || self.editor.is_some())
             .then(|| std::mem::take(&mut self.measurement))
