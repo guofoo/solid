@@ -16,7 +16,7 @@ pub use attachment::SketchAttachment;
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternKind};
-pub use sketch::{DrawRelation, LooseCurve, OutlineId, Sketch, SketchPoint, SketchRowDirection};
+pub use sketch::{DrawRelation, LooseCurve, OutlineId, Sketch, SketchDatum, SketchPoint, SketchRowDirection};
 pub(crate) use sketch::{valid_angle, valid_height, SketchIds};
 
 use crate::shape::{Shape, ShapeKind};
@@ -551,7 +551,7 @@ impl Document {
                     Some(Solid::Invalid(format!("{} has no closed outline", self.empty_section(kind)?.name))),
                 Kind::Rib { source, .. } if pass_stock => placed(source),
                 Kind::Rib {source,sketch,thickness,flipped} => Some(match self.rib_path(*sketch) {
-                    Ok(path) => Solid::Rib {solid:Box::new(placed(source)?), path:Box::new(path), thickness:*thickness, flipped:*flipped},
+                    Ok(path) => Solid::Rib {solid:Box::new(placed(source)?), path:Box::new(path), thickness:*thickness, flipped:*flipped, include_stock:true},
                     Err(reason) => Solid::Invalid(reason),
                 }),
                 Kind::Sweep { profile, path } => Some(Solid::Sweep { profile: Box::new(self.section(*profile)?), path: Box::new(self.rail(*path).ok()?) }),

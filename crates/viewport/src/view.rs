@@ -419,6 +419,7 @@ struct State {
     label_plates: Vec<(u64, Rect)>,
     relation_predecessors: std::collections::HashMap<u64, Option<u64>>,
     point_dragging: bool,
+    projected_sketch_picking: bool,
     free_placement: bool,
     label_picking: bool,
     double_press: bool,
@@ -1103,7 +1104,7 @@ impl State {
         }
         let drag = std::mem::take(&mut self.drag);
         if let Drag::SketchPressed { primary: true, shift, .. } = drag {
-            if is_over && self.label_picking && self.point_dragging {
+            if is_over && (self.projected_sketch_picking || self.label_picking && self.point_dragging) {
                 let label = self.label_at(abs);
                 if label.is_none() {
                     if let Some(mode) = &mut self.sketch { mode.pointer = Some((abs, free)); }
@@ -1775,6 +1776,11 @@ impl SolidViewportRef {
 
     pub fn set_label_picking(&self, on: bool) {
         if let Some(mut inner) = self.borrow_mut() { inner.state.label_picking = on; }
+    }
+
+    /// Report projected sketch picks without enabling point drags.
+    pub fn set_projected_sketch_picking(&self, on: bool) {
+        if let Some(mut inner) = self.borrow_mut() { inner.state.projected_sketch_picking = on; }
     }
 
     pub fn set_point_dragging(&self, cx: &mut Cx, on: bool) {

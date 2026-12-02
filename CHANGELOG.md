@@ -29,6 +29,29 @@ An eleven-hole plate shows twelve feature rows at one indent.
   while its face menu is open, reopen the menu on the new picture.
 - Labels expose numeric feature fields and driving sketch dimensions. A depth set by
   a face or another automatic end is controlled by **End** in the panel.
+## v0.30 “Habits” (2026-12-02)
+
+- Press **Dimension** first and click a line, circle or arc for its length, diameter or
+  radius. Click a point or support edge and then another item for a distance. Shift-click
+  the first of two lines for their distance or angle. Type the new value and press Return.
+  The tool stays ready for another dimension until Escape or another tool.
+- A sketch's fixed origin and axes are available to dimensions and relations. Give a
+  rectangle its width and height, then dimension from the origin to two sides to centre
+  it. Old sketches gain the references in the editor and keep their geometry.
+- Select an attached Extrude or Rib by its row or a face it made, then **Mirror**,
+  **Linear Pattern** or **Circular Pattern**. Copies repeat the feature's addition or cut on one stock.
+  Named edge and face references and reference planes still follow their inputs.
+- **Reverse Direction** on an Extrude, Cut or joined extrusion switches sides using the
+  existing signed depth. A negative depth in an old document already shows the switch on.
+- File version 26 is used for sketch datum references and feature repeats of a Rib.
+  An ordinary Rib and a screw hole still use the v0.26 format, version 25.
+
+**Known problems**
+
+- A plain click on the first line starts a length dimension. Use Shift-click if the first
+  operand of your distance or angle is a line.
+- Feature picks from generated faces use exact face names. Use the feature's row while
+  the exact face names are still being built.
 
 ## v0.25.1 “A sketch that keeps up” (2026-12-02)
 

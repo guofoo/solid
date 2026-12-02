@@ -372,3 +372,45 @@ fn a_new_end_and_a_diameter_dimension_round_trip_together_at_the_newer_version()
     assert_eq!(before.volume, after.volume);
     assert_eq!(format!("{:.3}", after.volume), format!("{:.3}", 24000. - 120. * PI));
 }
+
+#[test]
+fn reversing_an_extrusion_preserves_its_depth_and_undo_restores_its_sign() {
+    let mut doc = Document::new();
+    let sketch = doc.add_sketch(solid_engine::Plane::Xy);
+    doc.sketch_add(sketch, solid_engine::Outline::Rect { center: [0.; 2], size: [8., 10.] }).unwrap();
+    let boss = doc.extrude(sketch, 3.).unwrap();
+    assert!(doc.set_extrusion_reversed(boss, true));
+    let height = |doc: &Document| match doc.item(boss).unwrap().kind {
+        Kind::Extrude { height, .. } => height,
+        _ => unreachable!(),
+    };
+    assert_eq!(height(&doc), -3.);
+    assert!(doc.undo());
+    assert_eq!(height(&doc), 3.);
+    assert!(doc.redo());
+    assert_eq!(height(&Document::from_json(&doc.to_json()).unwrap()), -3.);
+    assert!(doc.set_extrusion_reversed(boss, false));
+    assert_eq!(height(&doc), 3.);
+}
+
+#[test]
+fn reversing_a_blind_cut_flips_the_cavity_and_preserves_its_depth() {
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    doc.set_shape(stock, Shape::Box { width: 20., height: 20., depth: 20. });
+    doc.set_position(stock, [0.; 3]);
+    let sketch = doc.add_sketch(solid_engine::Plane::Xy);
+    doc.try_sketch_add(sketch, Outline::Rect { center: [0.; 2], size: [4., 3.] }).unwrap();
+    let (cut, _) = doc.extrude_on_body(CombineMode::Cut, stock, sketch, -3.).unwrap();
+    let mut engine = MeshEngine::new();
+    let before = engine.build(&doc.solid_of(cut).unwrap()).unwrap();
+    assert!(before.exact && before.centre[2] > 0.);
+    assert!(doc.set_extrusion_reversed(cut, false));
+    let settings = doc.extrusion_settings(cut).unwrap();
+    assert_eq!(settings.height, 3.);
+    assert_eq!(settings.end, ExtrusionEnd::Blind);
+    let after = engine.build(&doc.solid_of(cut).unwrap()).unwrap();
+    assert!(after.exact && after.centre[2] < 0.);
+    assert!((after.volume - 7964.).abs() < 0.0005, "{}", after.volume);
+    assert_eq!(before.volume, after.volume);
+}

@@ -3,10 +3,11 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.27 are done, with the audit repairs v0.23.1 and the sketch
-speed release v0.25.1 (v0.26 and v0.25.1 at the gate). In work: v0.28, v0.29 and v0.30, and
-the fix release for two independent reviews of the day's versions, which confirmed 34 faults
-and is being integrated on one branch (decision N-069).**
+**Status (2026-12-02): v0.1 to v0.27 and v0.30 are done, with the audit repairs v0.23.1 and
+the sketch speed release v0.25.1 (v0.26, v0.25.1 and v0.30 at the gate). In work: v0.28 and
+v0.29, and the fix release for two independent reviews of the day's first eight versions,
+which confirmed 34 faults and is being integrated on one branch (decision N-069). Two more
+reviews, of the second eight, are running.**
 
 ## How this roadmap works
 
@@ -452,6 +453,22 @@ bracket with a hole drilled and an edge rounded, cut by a section, saved, reopen
 its STEP file and exported again; a file with one solid that cannot be read and one that can;
 a broken file refused with its line; a file in inches.
 
+### v0.30 "Habits"
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.30.sh` plays the demo below and checks it.
+From the second by-hand session, whose verdict was "not without a guide, though it is close":
+what was left were things a SolidWorks user's hands do without thinking.
+
+- Dimension is a tool: press it first, then click what is to be dimensioned.
+- The origin and the two axes are part of every sketch, for dimensions and relations.
+- A boss, a cut or a rib is mirrored and patterned as a feature (decision N-071).
+- A Reverse Direction switch on an extrusion.
+
+Demo script: a sketch dimensioned with the tool, each kind of pick once; an off-centre 100
+by 70 rectangle centred by 50 and 35 from the origin, fully constrained; the surveyed
+bracket's gusset mirrored as a feature, 60120 mm3 at 80 long and 87480 at 120; a row of five
+bosses from one; a boss flipped by the switch and back.
+
 ## Next
 
 ### In work: the batch ordered by a by-hand survey (decision N-055)
@@ -475,17 +492,6 @@ Nobody has lost work yet, and nobody has spent an afternoon in it yet.
 
 - A recovery copy of unsaved work, offered back in the window after an unclean end.
 - A list of recent files.
-
-### v0.30 "Habits"
-
-From the second by-hand session (the designer's second visit, on a build with eight of the
-day's versions): all three parts finished, every claim tried held, and the verdict still
-"not without a guide, though it is close". What was left were habits.
-
-- Dimension as a tool: press it first, then click what is to be dimensioned.
-- The origin and the two axes are part of every sketch.
-- A boss mirrored or patterned as a feature.
-- A Reverse Direction switch on an extrusion.
 
 ### The fix round for the reviews of 2026-12-02
 

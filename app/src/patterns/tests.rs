@@ -991,7 +991,7 @@ fn a_hole_starts_as_a_feature_after_quarter_turns_and_on_either_side_of_the_plan
             doc.set_rotation(hole, rotation);
             doc.set_position(hole, position);
             let mesh = engine.build(&Solid::Placed { solid: Box::new(doc.solid_of(hole).unwrap()), position, rotation }).unwrap();
-            let choice = Creation::from_source(PatternTool::Mirror, doc.item(hole).unwrap(), &mesh);
+            let choice = Creation::from_source(PatternTool::Mirror, doc.item(hole).unwrap(), &mesh, doc.default_whole_repeat(hole));
             assert!(matches!(choice, Creation::Mirror { whole_body: false }),
                 "axis {axis}, angle {degrees}, side {side}, overlap {overlap}, X bounds {}..{}", mesh.min[0], mesh.max[0]);
         }
@@ -1222,4 +1222,38 @@ fn mirroring_the_rolled_stock_on_a_construction_plane_uses_its_surviving_body() 
     let rebuilt = s.doc.build_history(upper, &mut engine, &|| false).unwrap();
     assert_eq!(rebuilt.omitted, [finish].into());
     assert!((rebuilt.rows[&mirrored].mesh.as_ref().unwrap().volume - 48000.).abs() < 1e-6);
+}
+
+#[test]
+fn a_face_waits_for_its_feature_owner_while_the_extrude_row_can_repeat_at_once() {
+    use crate::PickedPart;
+    use solid_engine::{FaceGrid, Outline, Plane};
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    s.doc.set_shape(stock, Shape::Box { width: 90., height: 40., depth: 10. });
+    let mut engine = MeshEngine::new();
+    let base = engine.build(&s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let face = base.face_at([0., 0., 5.], [0., 0., 1.]).unwrap() as usize;
+    let sketch = s.doc.add_sketch(Plane::Xy);
+    let grid = FaceGrid { origin: [0., 0., 5.], u: [1., 0., 0.], normal: [0., 0., 1.] };
+    s.doc.attach_sketch(sketch, stock, base.face_name(face).unwrap().clone(), grid, Plane::Xy, (grid.origin, [0.; 3])).unwrap();
+    s.doc.try_sketch_add(sketch, Outline::Circle { center: [-25., 0.], radius: 3. }).unwrap();
+    let (root, tool) = s.doc.extrude_on_body(CombineMode::Union, stock, sketch, 7.).unwrap();
+    let mesh = engine.build(&s.doc.tagged_solid_of(root).unwrap()).unwrap();
+    assert!(mesh.exact);
+    let (face, cap) = mesh.face_info.iter().enumerate()
+        .find(|(i, cap)| mesh.face_owner(*i) == Some(tool) && cap.normal == Some([0., 0., 1.])).unwrap();
+    let pick = PickedPart { body: root, part: Part::Face(face as u32), point: cap.middle, normal: cap.normal.unwrap() };
+
+    s.selection = vec![root];
+    s.picks = vec![pick];
+    assert_eq!(s.pattern_job(PatternTool::Linear).unwrap_err(), "Wait for exact faces, or select the feature’s row");
+    s.selection = vec![tool];
+    s.picks.clear();
+    assert_eq!(s.pattern_job(PatternTool::Linear).unwrap().bodies[0].0, root);
+
+    s.accept_body(root, Ok(mesh));
+    s.selection = vec![root];
+    s.picks = vec![pick];
+    assert_eq!(s.attached_repeat_seed(root).unwrap(), (root, Some(pick)));
 }

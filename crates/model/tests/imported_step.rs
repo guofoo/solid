@@ -229,11 +229,11 @@ fn imported_stock_and_m3_tapped_hole_round_trip_together_at_version_25() {
         opened.unknown_fields(),
         Some("1 unrecognised field (thread_note). Save will not keep it")
     );
-    let newer = bytes.replace("\"version\": 25,", "\"version\": 27,");
+    let newer = bytes.replace("\"version\": 25,", "\"version\": 28,");
     let refusal = Document::from_json(&newer)
         .err()
-        .expect("version 27 must be refused");
-    assert!(refusal.contains("file version 27") && refusal.contains("reads up to version 26"));
+        .expect("version 28 must be refused");
+    assert!(refusal.contains("file version 28") && refusal.contains("reads up to version 27"));
     let Kind::Hole { spec, diameter, .. } = reopened.item(hole).unwrap().kind else {
         panic!("missing hole")
     };
@@ -300,11 +300,11 @@ fn one_line_rib_closes_against_imported_bracket_faces_and_rebuilds_after_reopen(
 }
 
 #[test]
-fn a_named_part_with_a_tapped_hole_keeps_the_seat_and_heading_at_version_26() {
+fn a_named_part_with_a_tapped_hole_keeps_the_seat_and_heading_at_version_27() {
     let (mut doc, hole) = imported_plate_with_hole(HoleKind::Tapped, "M3", Some(8.));
     assert!(doc.rename_part(hole, "Mount"));
     let bytes = doc.to_json();
-    assert!(bytes.contains("\"version\": 26,"));
+    assert!(bytes.contains("\"version\": 27,"));
     let opened = Document::from_json(&bytes).unwrap();
     assert_eq!(opened.part_name(hole).as_deref(), Some("Mount"));
     assert_eq!(opened.item(hole), doc.item(hole));

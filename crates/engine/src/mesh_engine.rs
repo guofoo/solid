@@ -468,11 +468,12 @@ fn lower(
         }
         Solid::ExtrudeUntil { .. } => return Err(BuildError::new("The extrusion end has not been resolved.")),
         Solid::OnFace(_) => return Err(BuildError::new("The sketch plane has not been resolved.")),
-        Solid::Rib { solid, path, thickness, flipped } => {
+        Solid::Rib { solid, path, thickness, flipped, include_stock } => {
             let stock = lower(graph, solid, engine, stop, picks)?;
             let mesh = engine.evaluator.mesh(graph, stock, Some(stop)).map_err(|e|build_error(graph,e))?;
             let tool = crate::rib::tool(&mesh, path, *thickness, *flipped, None)?;
             let prism = lower(graph, &tool, engine, stop, picks)?;
+            if !include_stock { return Ok(prism); }
             csg::Op::Boolean {mode:csg::BoolMode::Union, a:stock, b:vec![prism]}
         }
         Solid::Invalid(reason) => return Err(BuildError::new(reason)),
