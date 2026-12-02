@@ -50,6 +50,7 @@ fn loose_geometry(state: &State, id: ItemId, sk: &solid_model::Sketch, matrix: M
 
 impl App {
     pub(super) fn sync_sketch_tools(&self, cx: &mut Cx) {
+        self.sync_pattern_fields(cx);
         let Some(e) = &self.s.editor else { return };
         let arc = e.drawing.arc_armed();
         let sizing_line = e.drawing.takes_line_size();
@@ -144,7 +145,7 @@ impl App {
         if !matches!(command, SketchCommand::Part(part_sketch::Action::Replace)) {
             if let Some(editor) = &mut self.s.editor { editor.choosing_reference = false; }
         }
-        if let Some(e) = &mut self.s.editor { e.pending_copy = None; }
+        let pending_copy = self.s.editor.as_mut().and_then(|e| e.pending_copy.take());
         if matches!(command, SketchCommand::Constrain(dimensions::Command::Dimension))
             && self.s.editor.as_ref().is_some_and(|e| e.picked.is_empty() && e.source_picks.is_empty()) {
             return self.sketch_command(cx, SketchCommand::Tool(SketchTool::Dimension));
@@ -155,7 +156,8 @@ impl App {
             SketchCommand::Part(action) => self.s.part_command(action),
             SketchCommand::Edit => self.s.edit_sketch(),
             SketchCommand::Finish => self.s.finish_sketch(),
-            SketchCommand::Copy(tool) => self.s.copy_sketch_picks(tool,&self.ui.text_input(cx, ids!(sketch_size)).text()),
+            SketchCommand::Copy(tool) => self.open_sketch_copy(cx, tool, pending_copy),
+            SketchCommand::ApplyPattern(tool) => self.apply_pattern_fields(cx, tool),
             SketchCommand::Fillet => self.s.sketch_fillet(&self.ui.text_input(cx, ids!(sketch_size)).text()),
             SketchCommand::Arc => {
                 let Some(e) = &mut self.s.editor else { return };
@@ -180,8 +182,8 @@ impl App {
             SketchCommand::Sections(command) => self.s.start_sections(command),
             SketchCommand::Feature(feature) => self.s.make_feature(feature),
         };
-        if matches!(command, SketchCommand::Constrain(_) | SketchCommand::Fillet | SketchCommand::Copy(_)) && self.s.doc.revision() == revision {
-            if matches!(command, SketchCommand::Fillet | SketchCommand::Copy(_)) {
+        if matches!(command, SketchCommand::Constrain(_) | SketchCommand::Fillet | SketchCommand::Copy(_) | SketchCommand::ApplyPattern(_)) && self.s.doc.revision() == revision {
+            if matches!(command, SketchCommand::Fillet | SketchCommand::Copy(_) | SketchCommand::ApplyPattern(_)) {
                 self.ui.solid_viewport(cx, ids!(viewport)).end_press(cx);
                 self.refresh_sketches(cx);
                 self.sync_sketch_tools(cx);
@@ -363,6 +365,7 @@ impl App {
         self.document_changed(cx);
     }
     pub(super) fn sketch_key(&mut self, cx: &mut Cx, key: KeyCode, alt: bool) -> bool {
+        if key == KeyCode::Escape && self.cancel_sketch_pattern(cx) { return true; }
         if key == KeyCode::Escape && self.cancel_dimension_tool(cx) { return true; }
         let Some(e) = &mut self.s.editor else { return false };
         if key == KeyCode::KeyA {
@@ -410,6 +413,7 @@ impl App {
     }
 
     pub(super) fn size_action(&mut self, cx: &mut Cx, actions: &Actions) {
+        if self.sketch_pattern_actions(cx, actions) { return; }
         let Some(e) = &mut self.s.editor else { return };
         let input = self.ui.text_input(cx, ids!(sketch_size));
         if let Some((text, modifiers)) = input.returned(actions) {
@@ -427,6 +431,7 @@ impl App {
         } else if input.escaped(actions) {
             e.pending_copy = None;
             input.set_text(cx, "");
+            self.sync_pattern_fields(cx);
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }
     }

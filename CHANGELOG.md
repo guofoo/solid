@@ -12,6 +12,10 @@ One entry per version: what a user can now do, and what is known not to work yet
 - Click the start of a Line, aim the pointer and type its length. You can also enter
   a length and a counterclockwise angle from the positive horizontal axis, such as
   `20 -45`. Return places the endpoint and leaves editable dimensions in one undo step.
+- Sketch Row opens Count, Spacing and Direction fields. Sketch Ring asks for Count
+  and a centre point, including the sketch origin. Shift-click the curves and centre
+  or direction line, then press Apply Row or Apply Ring. Direction is still a text
+  field accepting X, Y or Line.
 
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 

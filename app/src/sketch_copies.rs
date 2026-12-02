@@ -1,9 +1,9 @@
-//! Sketch-local copies use the active picks and the sketch toolbar's Size field.
+//! Sketch-local copies operate on the ordered picks in the active sketch.
 use super::*;
 use dimensions::Pick;
 use solid_model::SketchRowDirection;
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CopyTool {
     Mirror,
     Row,
@@ -16,14 +16,53 @@ impl CopyTool {
         match self {
             Self::Offset => "Pick a chain. Enter a signed distance in Size, positive outside a loop or to the left of a path, then press Return",
             Self::Mirror => "Pick curves and a sketch axis or centreline, or pick a straight mirror line last",
-            Self::Row => "Pick curves. Enter count, spacing, X or Y in Size and press Return. For Line, pick the direction line last",
-            Self::Ring => "Pick curves and a centre point. Enter the count in Size and press Return",
+            Self::Row => "Pick curves to copy, then choose Apply Row. For Line, pick the direction line last",
+            Self::Ring => "Pick curves and a centre point, then choose Apply Ring",
+        }
+    }
+}
+
+mod panel;
+
+#[derive(Clone, Copy)]
+enum CopyInput<'a> {
+    Size(&'a str),
+    RowFields { count: &'a str, spacing: &'a str, direction: &'a str },
+}
+
+impl<'a> CopyInput<'a> {
+    fn row(self) -> Result<(usize, f64, &'a str), String> {
+        match self {
+            Self::RowFields { count, spacing, direction } => {
+                let count = read_value(count, Quantity::Count)
+                    .map_err(|e| e.explain(count, || "Count must be a whole number from 2 to 200".into()))?;
+                let spacing = read_value(spacing, Quantity::Length)
+                    .map_err(|e| e.explain(spacing, || "Enter a length for Spacing".into()))?;
+                Ok((count as usize, spacing, direction.trim()))
+            }
+            Self::Size(text) => {
+                let hint = "Enter a whole count, spacing and direction, for example 5 8 X or 5, 8, X";
+                let text = text.trim();
+                let at = text.rfind(|c: char| c == ',' || c.is_whitespace()).ok_or(hint)?;
+                let (prefix, end) = text.split_at(at);
+                let (values, axis) = if let Some(axis) = end.strip_prefix(',') {
+                    (prefix, axis)
+                } else {
+                    (prefix.trim_end().strip_suffix(',').unwrap_or(prefix), end.trim())
+                };
+                let [count, spacing] = field_number::read_pair(values, Quantity::Count, Quantity::Length, hint)?;
+                Ok((count as usize, spacing, axis))
+            }
         }
     }
 }
 
 impl State {
     pub fn copy_sketch_picks(&mut self, tool: CopyTool, size: &str) -> String {
+        self.apply_copy(tool, CopyInput::Size(size))
+    }
+
+    fn apply_copy(&mut self, tool: CopyTool, input: CopyInput<'_>) -> String {
         let pose = self.editor.as_ref().and_then(|e| self.display_pose(e.id));
         let Some(e) = self.editor.as_mut() else {
             return tool.hint().into();
@@ -35,7 +74,11 @@ impl State {
             let mut curves = Vec::new();
             let mut points = Vec::new();
             for &pick in &e.picked {
-                let pick = if matches!(tool, CopyTool::Mirror) { pick.materialize(doc, e.id)? } else { pick };
+                let pick = match (tool, pick) {
+                    (CopyTool::Mirror, Pick::Datum(_)) | (CopyTool::Ring, Pick::Datum(solid_model::SketchDatum::Origin)) =>
+                        pick.materialize(doc, e.id)?,
+                    _ => pick,
+                };
                 match pick {
                     Pick::Curve(id) => curves.push(id),
                     Pick::Point(id) => points.push(id),
@@ -43,11 +86,11 @@ impl State {
                 }
             }
             if curves.is_empty() { return Err(tool.hint().into()); }
-            match tool {
-                CopyTool::Offset if points.is_empty() => {
+            match (tool, input) {
+                (CopyTool::Offset, CopyInput::Size(size)) if points.is_empty() => {
                     doc.sketch_offset(e.id, &curves, number(size, Quantity::Length)?)
                 }
-                CopyTool::Mirror if points.is_empty() => {
+                (CopyTool::Mirror, _) if points.is_empty() => {
                     let sk = features::sketch(doc, e.id).unwrap();
                     let mut axes = curves.iter().copied().filter(|&id| sk.is_construction(id));
                     let axis = match (axes.next(), axes.next()) {
@@ -57,17 +100,8 @@ impl State {
                     };
                     doc.sketch_mirror(e.id, &curves, axis)
                 }
-                CopyTool::Row if points.is_empty() => {
-                    let hint = "Enter a whole count, spacing and direction, for example 5 8 X or 5, 8, X";
-                    let text = size.trim();
-                    let at = text.rfind(|c: char| c == ',' || c.is_whitespace()).ok_or(hint)?;
-                    let (prefix, end) = text.split_at(at);
-                    let (values, axis) = if let Some(axis) = end.strip_prefix(',') {
-                        (prefix, axis)
-                    } else {
-                        (prefix.trim_end().strip_suffix(',').unwrap_or(prefix), end.trim())
-                    };
-                    let [count, spacing] = field_number::read_pair(values, Quantity::Count, Quantity::Length, hint)?;
+                (CopyTool::Row, _) if points.is_empty() => {
+                    let (count, spacing, axis) = input.row()?;
                     let direction = match axis.to_ascii_lowercase().as_str() {
                         "x" => SketchRowDirection::X,
                         "y" => SketchRowDirection::Y,
@@ -75,17 +109,12 @@ impl State {
                         "line" => return Err("Pick the direction line last, after the curves to copy".into()),
                         _ => return Err("Enter X, Y or Line for the row direction".into()),
                     };
-                    doc.sketch_row(
-                        e.id,
-                        &curves,
-                        count as usize,
-                        spacing,
-                        direction,
-                    )
+                    doc.sketch_row(e.id, &curves, count, spacing, direction)
                 }
-                CopyTool::Ring if points.len() == 1 => {
-                    doc
-                        .sketch_ring(e.id, &curves, number(size, Quantity::Count)? as usize, points[0])
+                (CopyTool::Ring, CopyInput::Size(size)) if points.len() == 1 => {
+                    let count = read_value(size, Quantity::Count)
+                        .map_err(|e| e.explain(size, || "Count must be a whole number from 2 to 200".into()))?;
+                    doc.sketch_ring(e.id, &curves, count as usize, points[0])
                 }
                 _ => Err(tool.hint().into()),
             }
@@ -190,3 +219,6 @@ mod tests {
         assert_eq!(sketch_tools::parse_path(spaced), sketch_tools::parse_path(comma));
     }
 }
+
+#[cfg(test)]
+mod panel_tests;
