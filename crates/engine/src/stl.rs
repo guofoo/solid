@@ -59,6 +59,7 @@ pub fn write_stl<W: Write>(bodies: &[(&Mesh, [[f64; 4]; 3])], out: &mut W) -> io
 
 struct Surface {
     local: Vec<P3>,
+    roundoff: Vec<P3>,
     translation: P3,
     bounds: Bounds,
     volume: f64,
@@ -106,7 +107,14 @@ fn prepare(mesh: &Mesh, matrix: [[f64; 4]; 3]) -> io::Result<Surface> {
 
     let linear = matrix.map(|[a, b, c, _]| [a, b, c]);
     let translation = matrix.map(|row| row[3]);
-    let local: Vec<_> = mesh
+    // Bound the uncertainty separately for each row of the linear transform.
+    // A near-zero sine can carry rotation error from a long input dimension,
+    // but an independent axis (an exact zero coefficient) cannot.
+    let weights = linear.map(|row| {
+        let scale = 4. * f64::EPSILON * row.into_iter().map(f64::abs).fold(0., f64::max);
+        row.map(|a| if a == 0. { 0. } else { scale })
+    });
+    let (local, roundoff): (Vec<_>, Vec<_>) = mesh
         .positions
         .iter()
         .enumerate()
@@ -117,9 +125,12 @@ fn prepare(mesh: &Mesh, matrix: [[f64; 4]; 3]) -> io::Result<Surface> {
                 .copied()
                 .filter(|p| p.map(|v| v as f32) == display)
                 .unwrap_or_else(|| display.map(f64::from));
-            linear.map(|row| dot(row, source))
+            (
+                linear.map(|row| dot(row, source)),
+                weights.map(|row| dot(row, source.map(f64::abs))),
+            )
         })
-        .collect();
+        .unzip();
     let mut bounds = Bounds::empty();
     let mut triangles = Vec::with_capacity(mesh.indices.len() / 3);
     for triangle in mesh.indices.chunks_exact(3) {
@@ -152,6 +163,7 @@ fn prepare(mesh: &Mesh, matrix: [[f64; 4]; 3]) -> io::Result<Surface> {
     }
     Ok(Surface {
         local,
+        roundoff,
         translation,
         bounds,
         volume,
@@ -277,16 +289,42 @@ fn vertex_key(p: [f32; 3]) -> [u32; 3] {
     p.map(|v| (v + 0.).to_bits())
 }
 
-// TwoSum keeps the residual of f64 addition. A large placement must not weld
-// distinct source vertices in the reference used to judge the f32 weld.
-fn source_key(point: P3, translation: P3) -> [(u64, u64); 3] {
-    std::array::from_fn(|i| {
-        let (a, b) = (point[i], translation[i]);
-        let sum = a + b;
-        let b_part = sum - a;
-        let residual = (a - (sum - b_part)) + (b - b_part);
-        ((sum + 0.).to_bits(), (residual + 0.).to_bits())
-    })
+#[derive(Clone, Copy)]
+struct SourcePoint {
+    sum: P3,
+    residual: P3,
+    tolerance: P3,
+}
+
+impl Surface {
+    fn source_point(&self, index: usize) -> SourcePoint {
+        let local = self.local[index];
+        let translation = self.translation;
+        // TwoSum retains the low bits even when a gap is smaller than one
+        // f64 step at the placement. Translation adds no uncertainty here.
+        let sum = add(local, translation);
+        let part = sub(sum, local);
+        let residual = add(sub(local, sub(sum, part)), sub(translation, part));
+        SourcePoint {
+            sum,
+            residual,
+            tolerance: self.roundoff[index],
+        }
+    }
+}
+
+impl SourcePoint {
+    fn relative_to(self, origin: Self) -> P3 {
+        add(
+            sub(self.sum, origin.sum),
+            sub(self.residual, origin.residual),
+        )
+    }
+
+    fn coincides(self, other: Self) -> bool {
+        let delta = self.relative_to(other);
+        (0..3).all(|i| delta[i].abs() <= self.tolerance[i] + other.tolerance[i])
+    }
 }
 
 fn contacts_match_source(
@@ -298,13 +336,24 @@ fn contacts_match_source(
     // edge with at least as many uses. Never pool distinct edges across a gap.
     let mut source_uses = HashMap::new();
     for (surface, points) in surfaces.iter().zip(rounded_points) {
-        let key = |i: usize| source_key(surface.local[i], surface.translation);
         for &[a, b, c] in &surface.triangles {
             for (i, j) in [(a, b), (b, c), (c, a)] {
                 let (i, j) = (i as usize, j as usize);
                 let rounded = (vertex_key(points[i]), vertex_key(points[j]));
                 if let Some(&needed) = contacts.get(&rounded) {
-                    let uses = source_uses.entry((key(i), key(j))).or_insert(0);
+                    let (from, to) = (surface.source_point(i), surface.source_point(j));
+                    let groups = source_uses
+                        .entry(rounded)
+                        .or_insert_with(Vec::<(SourcePoint, SourcePoint, u64)>::new);
+                    // Compare both endpoints to one source edge. Chaining nearby
+                    // points would let individually small offsets span a real gap.
+                    let Some((_, _, uses)) = groups
+                        .iter_mut()
+                        .find(|(p, q, _)| from.coincides(*p) && to.coincides(*q))
+                    else {
+                        groups.push((from, to, 1));
+                        continue;
+                    };
                     *uses += 1;
                     if *uses == needed {
                         contacts.remove(&rounded);

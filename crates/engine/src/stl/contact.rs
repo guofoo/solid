@@ -158,7 +158,11 @@ fn newly_touching(
         corners(&rounded[a.body], a.ids),
         corners(&rounded[b.body], b.ids),
     );
-    if !intersects(pa.map(|p| sub(p, pa[0])), pb.map(|p| sub(p, pa[0])), 0.) {
+    if !intersects(
+        pa.map(|p| sub(p, pa[0])),
+        pb.map(|p| sub(p, pa[0])),
+        [0.; 3],
+    ) {
         return false;
     }
     if !contracted.0.is_empty()
@@ -170,20 +174,20 @@ fn newly_touching(
     {
         return false;
     }
-    // Subtract the common origin before adding placement. Otherwise even f64
-    // translation can hide a local gap in the reference.
-    let offset = sub(surfaces[b.body].translation, surfaces[a.body].translation);
-    let scale = |p: Triangle| p.into_iter().flatten().map(f64::abs).fold(0., f64::max);
-    let tolerance = 4. * f64::EPSILON * (scale(la) + scale(lb));
+    let source = |f: &Facet| f.ids.map(|i| surfaces[f.body].source_point(i as usize));
+    let (sa, sb) = (source(a), source(b));
+    let tolerance = |tri: [SourcePoint; 3]| -> P3 {
+        std::array::from_fn(|i| tri.iter().map(|p| p.tolerance[i]).fold(0., f64::max))
+    };
     !intersects(
-        la.map(|p| sub(p, la[0])),
-        lb.map(|p| add(sub(p, la[0]), offset)),
-        tolerance,
+        sa.map(|p| p.relative_to(sa[0])),
+        sb.map(|p| p.relative_to(sa[0])),
+        add(tolerance(sa), tolerance(sb)),
     )
 }
 
 // Separating axes of two triangles, including in-plane edge normals for coplanar faces.
-fn intersects(a: Triangle, b: Triangle, tolerance: f64) -> bool {
+fn intersects(a: Triangle, b: Triangle, tolerance: P3) -> bool {
     let edges = |p: Triangle| [sub(p[1], p[0]), sub(p[2], p[1]), sub(p[0], p[2])];
     let (ea, eb) = (edges(a), edges(b));
     let (na, nb) = (cross(ea[0], ea[1]), cross(eb[0], eb[1]));
@@ -193,7 +197,7 @@ fn intersects(a: Triangle, b: Triangle, tolerance: f64) -> bool {
             (x[0].min(x[1]).min(x[2]), x[0].max(x[1]).max(x[2]))
         };
         let (x, y) = (interval(a), interval(b));
-        let error = tolerance * axis.into_iter().map(f64::abs).sum::<f64>();
+        let error = dot(tolerance, axis.map(f64::abs));
         y.0 - x.1 > error || x.0 - y.1 > error
     };
     !separated(na)
