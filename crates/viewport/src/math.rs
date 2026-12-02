@@ -107,11 +107,15 @@ pub fn ray_box(o: V3, d: V3, min: V3, max: V3) -> Option<f64> {
 
 /// The distance along a ray to a triangle, seen from the front (Moller-Trumbore).
 pub fn ray_triangle(o: V3, d: V3, a: V3, b: V3, c: V3) -> Option<f64> {
+    ray_triangle_sided(o,d,a,b,c,false)
+}
+
+pub(crate) fn ray_triangle_sided(o: V3, d: V3, a: V3, b: V3, c: V3, both_sides: bool) -> Option<f64> {
     let e1 = sub(b, a);
     let e2 = sub(c, a);
     let p = cross(d, e2);
     let det = dot(e1, p);
-    if det < 1e-14 {
+    if det.abs() < 1e-14 || (!both_sides && det < 0.) {
         return None;
     }
     let inv = 1.0 / det;

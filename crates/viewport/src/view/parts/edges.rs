@@ -262,7 +262,7 @@ impl BodyView<'_> {
 }
 
 impl State {
-    pub(super) fn edge_at(&self, abs: Vec2d) -> Option<PartHit> {
+    fn edge_candidates(&self, abs: Vec2d) -> (Aperture, Vec<BodyView<'_>>, Vec<Candidate>) {
         let aperture = Aperture::new(self, abs);
         let (right, up, forward) = self.camera.basis();
         let eye = self.camera.eye();
@@ -305,13 +305,33 @@ impl State {
             }
             nearby.push(view);
         }
+        (aperture, nearby, edges)
+    }
+
+    /// One screen-nearest point per logical edge, including edges behind a face.
+    pub(super) fn edges_under_pointer(&self, abs: Vec2d) -> Vec<(f64, PartHit)> {
+        let (aperture, _, edges) = self.edge_candidates(abs);
+        let mut nearest = HashMap::new();
+        for edge in edges {
+            let (distance, depth, t) = aperture.nearest(edge.view, edge.range);
+            let key = (edge.body, edge.edge);
+            if nearest.get(&key).is_some_and(|&(d,z,_)| (d,z) <= (distance,depth)) { continue; }
+            nearest.insert(key, (distance,depth,lerp(edge.local[0],edge.local[1],t)));
+        }
+        nearest.into_iter().map(|((body,edge),(_,depth,point))| {
+            (depth,PartHit { body,part:Part::Edge(edge),point,normal:[0.;3] })
+        }).collect()
+    }
+
+    pub(super) fn edge_at(&self, abs: Vec2d) -> Option<PartHit> {
+        let (aperture, nearby, mut edges) = self.edge_candidates(abs);
         if edges.is_empty() {
             return None;
         }
 
         let mut occluders = Vec::new();
-        for view in nearby {
-            view.occluders(&aperture, &mut occluders);
+        if self.display != Display::Wireframe {
+            for view in nearby { view.occluders(&aperture, &mut occluders); }
         }
 
         // Occlusion can only increase screen distance. Once a visible edge

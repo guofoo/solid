@@ -18,6 +18,8 @@ pub(super) enum Target {
     Space,
     Choice(ItemId, LiveId),
     SectionPlane,
+    Alternatives,
+    ViewBody(ItemId),
     Row(ItemId, bool),
     Part(PickedPart),
 }
@@ -28,6 +30,8 @@ enum Operation {
     OnRow(ItemId, Command),
     Rename,
     Choose,
+    Other,
+    PickOther(PickedPart),
     Measure(PickedPart),
 }
 
@@ -38,7 +42,8 @@ impl State {
     fn menu_target_selected(&self, target: Target) -> bool {
         match target {
             Target::Choice(id, _) => self.props_item == Some(id),
-            Target::Space => true,
+            Target::Space | Target::Alternatives => true,
+            Target::ViewBody(id) => self.selection == [id] && !self.headings.contains(&id),
             Target::SectionPlane => self.view_section().is_some(),
             Target::Row(id, heading) => self.selection == [id] && self.headings.contains(&id) == heading,
             Target::Part(hit) => self.picks.iter().any(|p| (p.body, p.part) == (hit.body, hit.part)),
@@ -49,7 +54,8 @@ impl State {
         use Operation::{OnRow, Run};
         let mut entries = Vec::new();
         match target {
-            Target::Choice(..) | Target::SectionPlane => {}
+            Target::ViewBody(id) => entries = self.context_entries(Target::Row(id,false)),
+            Target::Choice(..) | Target::SectionPlane | Target::Alternatives => {}
             Target::Space => {
                 entries.push(Entry("Fit", Run(Command::Fit)));
                 for (name, view) in [
@@ -136,6 +142,9 @@ impl State {
                 }
             }
         }
+        if matches!(target, Target::Part(_) | Target::ViewBody(_)) {
+            entries.push(Entry("Select Other",Operation::Other));
+        }
         entries
     }
 }
@@ -155,7 +164,7 @@ pub struct TreeMenu {
     #[rust]
     revision: u64,
     #[rust]
-    mesh: Option<Arc<Mesh>>,
+    meshes: HashMap<ItemId, Arc<Mesh>>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -251,10 +260,17 @@ impl App {
         if let Some(mut menu) = widget.borrow_mut::<TreeMenu>() {
             menu.popup.init_select_item(LiveId(current.map_or(u64::MAX,|i|i as u64)).into());
             menu.revision = self.s.doc.revision();
-            menu.mesh = match target {
-                Target::Part(hit) => self.s.bodies.get(&hit.body).map(|b| b.mesh.clone()),
+            menu.meshes.clear();
+            let front = match target { Target::Part(hit) => Some(hit.body), Target::ViewBody(id) => Some(id), _ => None };
+            let candidates = entries.iter().filter_map(|(_,op)| match op {
+                Operation::PickOther(hit) => Some(hit.body),
                 _ => None,
-            };
+            });
+            for id in front.into_iter().chain(candidates) {
+                if let Some(body) = self.s.bodies.get(&id) {
+                    menu.meshes.entry(id).or_insert_with(||body.mesh.clone());
+                }
+            }
             menu.entries = entries;
             menu.at = at;
             menu.target = Some(target);
@@ -292,36 +308,56 @@ impl App {
         let Some(MenuAction::Chosen(i)) = actions.find_widget_action(widget.widget_uid()).map(|a| a.cast()) else {
             return false;
         };
-        let Some((target, entry, revision, mesh)) = widget.borrow_mut::<TreeMenu>().and_then(|mut menu| {
+        let Some((target, entry, revision, meshes, at)) = widget.borrow_mut::<TreeMenu>().and_then(|mut menu| {
             Some((
                 menu.target.take()?,
                 menu.entries.get(i)?.clone(),
                 menu.revision,
-                menu.mesh.take(),
+                std::mem::take(&mut menu.meshes),
+                menu.at,
             ))
         }) else {
             return false;
         };
         if self.s.doc.revision() != revision
-            || matches!(target,Target::Part(hit) if !self.s.bodies.get(&hit.body)
-            .zip(mesh.as_ref()).is_some_and(|(b,m)|Arc::ptr_eq(&b.mesh,m)))
+            || meshes.iter().any(|(id,mesh)| !self.s.bodies.get(id).is_some_and(|b| Arc::ptr_eq(&b.mesh,mesh)))
         {
             self.ui.redraw(cx);
             self.status(cx, "The body changed. Open its menu again");
             return true;
         }
         self.ui.redraw(cx);
+        if let Operation::Other = entry.1 {
+            let hits = self.ui.solid_viewport(cx,ids!(viewport)).parts_under_pointer(at);
+            let entries: Vec<_> = hits.into_iter().filter_map(|h| {
+                let hit = PickedPart {body:h.body,part:h.part,point:h.point,normal:h.normal};
+                let (mut label,_) = self.s.part_caption(&hit).ok()?;
+                let mesh = &self.s.bodies.get(&hit.body)?.mesh;
+                let name = match hit.part {
+                    Part::Face(i) => mesh.face_description(i as usize),
+                    Part::Edge(i) => mesh.edge_description(i as usize),
+                };
+                if let Some(name) = name { label.push_str(&format!(" ({name})")); }
+                Some((label, Operation::PickOther(hit)))
+            }).enumerate().map(|(i,(label,op))|(format!("{}. {label}",i+1),op)).collect();
+            if entries.is_empty() { self.status(cx,"No faces or edges under the pointer"); }
+            else { self.show_popup(cx,at,Target::Alternatives,entries,None); }
+            return true;
+        }
         match target {
+            Target::ViewBody(id) => self.pick_tree_row(cx,id,false,false,false),
             Target::Row(id, heading) => self.pick_tree_row(cx, id, heading, false, false),
             Target::Part(hit) => {
                 self.command(cx, Command::Part(Some(hit), false));
             }
-            Target::Space | Target::Choice(..) | Target::SectionPlane => {}
+            Target::Space | Target::Choice(..) | Target::SectionPlane | Target::Alternatives => {}
         }
         if !self.s.menu_target_selected(target) && !matches!(entry.1, Operation::Run(Command::Visibility(..))) {
             return true;
         }
         match entry.1 {
+            Operation::PickOther(hit) => self.accept_pointer_part(cx,hit,false),
+            Operation::Other => unreachable!(),
             Operation::Choose => {
                 match target {
                     Target::Choice(id,key) => self.choose_field_value(cx,id,key,entry.0),
@@ -339,7 +375,8 @@ impl App {
                 }
             }
             Operation::Rename => {
-                if matches!(target,Target::Row(id,heading) if self.s.props_item==Some(id) && self.s.headings.contains(&id)==heading)
+                let row = match target { Target::Row(id,_) | Target::ViewBody(id) => Some(id), _ => None };
+                if row.is_some() && row == self.s.props_item && self.s.menu_target_selected(target)
                 {
                     let field = self.ui.text_input(cx, ids!(name));
                     field.set_key_focus(cx);
@@ -400,4 +437,30 @@ fn a_refused_menu_selection_cannot_apply_the_command_to_a_different_row() {
     s.headings.insert(a);
     assert!(!s.menu_target_selected(Target::Row(a, false)));
     assert!(s.menu_target_selected(Target::Row(a, true)));
+}
+
+#[cfg(test)]
+#[test]
+fn selecting_other_uses_the_chosen_body_and_rejects_a_list_if_its_displayed_mesh_changed() {
+    use solid_engine::Engine;
+    let (mut cx,mut app) = crate::tests::widget_tree_without_a_window();
+    let body = app.s.doc.add(solid_model::ShapeKind::Box);
+    let solid = app.s.doc.solid_of(body).unwrap();
+    app.document_changed(&mut cx);
+    app.s.accept_body(body,MeshEngine::new().build(&solid));
+    app.document_changed(&mut cx);
+    let hit = PickedPart {body,part:Part::Face(0),point:[0.,10.,0.],normal:[0.,1.,0.]};
+    let menu = app.ui.widget(&cx,ids!(tree_menu)).widget_uid();
+    for changed in [true,false] {
+        app.show_popup(&mut cx, dvec2(12.,12.), Target::Alternatives,vec![("Back".into(),Operation::PickOther(hit))], None);
+        if changed { app.s.accept_body(body,MeshEngine::new().build(&solid)); }
+        let actions = cx.capture_actions(|cx| cx.widget_action(menu,MenuAction::Chosen(0)));
+        assert!(app.take_menu_command(&mut cx,&actions));
+        if changed {
+            assert!(app.s.picks.is_empty());
+            assert_eq!(app.ui.label(&cx,ids!(status)).text(),"The body changed. Open its menu again");
+        } else {
+            assert_eq!(app.s.picks,[hit]);
+        }
+    }
 }

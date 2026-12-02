@@ -215,21 +215,26 @@ impl State {
     }
 
     fn describe_part(&self, hit: &PickedPart) -> Result<String, &'static str> {
+        let (caption, hint) = self.part_caption(hit)?;
+        Ok(format!("{caption}. {hint}"))
+    }
+
+    pub(super) fn part_caption(&self, hit: &PickedPart) -> Result<(String, &'static str), &'static str> {
         let (item, mesh) = self.pickable_body(hit.body)?;
         let origin = self.part_origin(item,mesh,hit.part,hit.point);
         let qualifier = if mesh.exact { "" } else { "about " };
         let message = match hit.part {
             Part::Edge(i) => {
                 let Some(edge) = mesh.edge_info.get(i as usize) else { return Err("Pick the edge again") };
-                format!("Edge {origin}, {qualifier}{} mm. Fillet rounds it, Chamfer bevels it", show_number(edge.length))
+                (format!("Edge {origin}, {qualifier}{} mm", show_number(edge.length)), "Fillet rounds it, Chamfer bevels it")
             }
             Part::Face(i) => {
                 let Some(face) = mesh.face_info.get(i as usize) else { return Err("Pick the face again") };
                 let area = show_number(face.area);
                 if face.normal.is_some() {
-                    format!("Flat face {origin}, {qualifier}{area} mm2. Shell, Hole or Sketch on Face")
+                    (format!("Flat face {origin}, {qualifier}{area} mm2"), "Shell, Hole or Sketch on Face")
                 } else {
-                    format!("Curved face {origin}, {qualifier}{area} mm2. Pick a flat face for Shell, Hole or Sketch on Face")
+                    (format!("Curved face {origin}, {qualifier}{area} mm2"), "Pick a flat face for Shell, Hole or Sketch on Face")
                 }
             }
         };
@@ -260,6 +265,23 @@ impl State {
             }
         }
         (!parts.is_empty()).then(|| format!("Picked: {}", parts.join(". ")))
+    }
+}
+
+impl App {
+    /// A pick from Select Other has the same recipient as a pick in the view.
+    pub(super) fn accept_pointer_part(&mut self, cx: &mut Cx, hit: PickedPart, additive: bool) {
+        if self.s.waiting_for_repair_input() {
+            self.status(cx, "The repair input is still building. Pick it when it appears.");
+        } else if self.s.edge_hole.is_some() {
+            self.pick_edge_hole(cx,hit);
+        } else if self.s.section_face_pending() {
+            self.choose_section_face(cx, Some((hit.body,hit.part)));
+        } else if self.s.measuring() {
+            self.measure_click(cx,measurement::Hit {body:hit.body,point:hit.point,part:Some(hit.part)});
+        } else {
+            self.command(cx,Command::Part(Some(hit),additive));
+        }
     }
 }
 

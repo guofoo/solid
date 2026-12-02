@@ -393,3 +393,28 @@ fn dragging_keeps_the_last_complete_section_until_the_worker_publishes_the_new_p
     s.change_section(&mut cx, None);
     assert!(s.sections.is_empty() && s.section_scene.is_empty());
 }
+
+#[test]
+fn select_other_lists_only_retained_geometry_and_never_offers_a_section_cap_as_a_body_face() {
+    let mut s = scene();
+    cut(&mut s, [0.;3], axis(2));
+    let at = window(&s,[0.,0.,0.]);
+    for display in [Display::ShadedEdges,Display::Wireframe] {
+        s.display = display;
+        let hits = s.other_parts(at);
+        assert_eq!(hits.iter().map(|h|h.part).collect::<Vec<_>>(),[Part::Face(1)]);
+        assert_eq!(hits[0].point,[0.,0.,-10.]);
+    }
+}
+
+#[test]
+fn coincident_screen_edges_keep_their_depth_order_and_the_nearer_edge_wins_a_wireframe_click() {
+    let mut s=scene();
+    s.part_picking = true;
+    s.display = Display::Wireframe;
+    let at=window(&s,[10.,1.,10.]);
+    let edges:Vec<_>=s.other_parts(at).into_iter().filter(|h| matches!(h.part,Part::Edge(_))).collect();
+    assert_eq!(edges.iter().map(|h|h.part).collect::<Vec<_>>(),[Part::Edge(1),Part::Edge(5)]);
+    assert_eq!(s.pointer_target(at).1.unwrap().part,edges[0].part);
+    assert!(s.other_parts(window(&s,[70.,70.,0.])).is_empty());
+}

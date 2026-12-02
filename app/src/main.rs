@@ -3165,12 +3165,12 @@ impl MatchEvent for App {
         let mut events = viewport.actions(actions).into_iter().peekable();
         while let Some(action) = events.next() {
             match action {
-                ViewportAction::Pick { .. } | ViewportAction::PickPart { .. } | ViewportAction::PickSurface { .. }
+                ViewportAction::Pick { .. } | ViewportAction::PickSurface { .. }
                     if self.s.waiting_for_repair_input() => {
                         self.status(cx, "The repair input is still building. Pick it when it appears.");
                     }
-                ViewportAction::PickPart {body,part,point,normal,..} if self.s.edge_hole.is_some()=>{
-                    self.pick_edge_hole(cx,PickedPart{body,part,point,normal});
+                ViewportAction::PickPart {body,part,point,normal,additive} => {
+                    self.accept_pointer_part(cx,PickedPart {body,part,point,normal},additive);
                 }
                 ViewportAction::Pick{..} if self.s.edge_hole.is_some()=>{}
                 ViewportAction::Pick { id, .. } if self.s.section_face_pending() => {
@@ -3179,9 +3179,6 @@ impl MatchEvent for App {
                     } else if !matches!(events.peek(), Some(ViewportAction::PickPart { .. })) {
                         self.choose_section_face(cx, None);
                     }
-                }
-                ViewportAction::PickPart { body, part, .. } if self.s.section_face_pending() => {
-                    self.choose_section_face(cx, Some((body, part)));
                 }
                 ViewportAction::Inspect(hit) => {
                     let hit = PickedPart { body: hit.body, part: hit.part, point: hit.point, normal: hit.normal };
@@ -3201,24 +3198,18 @@ impl MatchEvent for App {
                 ViewportAction::Context { at, body, hit } => {
                     let target = match hit {
                         Some(p) => tree_menu::Target::Part(PickedPart { body:p.body, part:p.part, point:p.point, normal:p.normal }),
-                        None => body.map_or(tree_menu::Target::Space, |id| tree_menu::Target::Row(id,false)),
+                        None => body.map_or(tree_menu::Target::Space, tree_menu::Target::ViewBody),
                     };
                     self.open_tree_menu(cx, at, target);
                 }
                 ViewportAction::SectionDragBegin => self.s.section.begin_drag(),
                 ViewportAction::SectionMoved { by } => self.move_section(cx, by),
-                ViewportAction::PickPart { body, part, point, .. } if self.s.measuring() => {
-                    self.measure_click(cx, measurement::Hit { body, point, part: Some(part) });
-                }
                 ViewportAction::PickSurface { body, point, cap } if self.s.measuring() => {
                     self.measure_surface_click(cx, measurement::Hit { body, point, part: None }, cap);
                 }
                 ViewportAction::Pick { .. } if self.s.measuring() => {}
                 // A part hit follows the legacy body hit from the same click, even on a silhouette.
                 ViewportAction::Pick { .. } if matches!(events.peek(), Some(ViewportAction::PickPart { .. })) => {}
-                ViewportAction::PickPart { body, part, point, normal, additive } if self.s.part_picking() => {
-                    self.command(cx, Command::Part(Some(PickedPart { body, part, point, normal }), additive));
-                }
                 ViewportAction::Pick { id: None, additive } if self.s.part_picking() => {
                     self.command(cx, Command::Part(None, additive));
                 }
@@ -3314,7 +3305,7 @@ impl MatchEvent for App {
                         self.document_changed(cx);
                     }
                 }
-                ViewportAction::None | ViewportAction::PickPart { .. } | ViewportAction::PickSurface { .. } => {}
+                ViewportAction::None | ViewportAction::PickSurface { .. } => {}
             }
         }
 
