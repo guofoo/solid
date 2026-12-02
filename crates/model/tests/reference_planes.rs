@@ -86,6 +86,8 @@ fn gussets_stay_ten_from_both_ends_of_a_bracket_when_its_length_changes() {
         .unwrap();
     doc.set_extrude(gusset, 6., true);
     let mirrored = doc.mirror_on_plane(joined, middle).unwrap();
+    assert_eq!(doc.item(mirrored).unwrap().kind.whole_body(), Some(false));
+    assert!(doc.set_whole_body(mirrored, true));
     assert!(doc.set_whole_body(mirrored, false));
     for length in [80., 120.] {
         doc.set_extrude(stock, length, true);

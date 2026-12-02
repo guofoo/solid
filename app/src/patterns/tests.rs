@@ -991,7 +991,7 @@ fn a_hole_starts_as_a_feature_after_quarter_turns_and_on_either_side_of_the_plan
             doc.set_rotation(hole, rotation);
             doc.set_position(hole, position);
             let mesh = engine.build(&Solid::Placed { solid: Box::new(doc.solid_of(hole).unwrap()), position, rotation }).unwrap();
-            let choice = Creation::from_source(PatternTool::Mirror, doc.item(hole).unwrap(), &mesh);
+            let choice = Creation::from_source(PatternTool::Mirror, doc.item(hole).unwrap(), &mesh, doc.default_whole_repeat(hole));
             assert!(matches!(choice, Creation::Mirror { whole_body: false }),
                 "axis {axis}, angle {degrees}, side {side}, overlap {overlap}, X bounds {}..{}", mesh.min[0], mesh.max[0]);
         }

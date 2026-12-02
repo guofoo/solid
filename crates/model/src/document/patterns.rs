@@ -212,6 +212,26 @@ impl Kind {
 }
 
 impl Document {
+    /// The body operation that owns an Extrude made from a sketch attached to its stock.
+    pub fn attached_extrusion_result(&self, tool: ItemId) -> Option<ItemId> {
+        let Kind::Extrude { sketch, .. } = self.item(tool)?.kind else { return None };
+        let result = self.parent_of(tool)?;
+        let settings = self.extrusion_settings(result)?;
+        if settings.tool != tool { return None; }
+        let (mut owner, separate) = self.sketch_stock(sketch)?;
+        if separate { return None; }
+        while owner != settings.stock { owner = self.parent_of(owner)?; }
+        Some(result)
+    }
+
+    pub fn is_attached_repeat(&self, body: ItemId) -> bool {
+        self.extrusion_settings(body).is_some_and(|s| self.attached_extrusion_result(s.tool) == Some(body))
+    }
+
+    pub fn default_whole_repeat(&self, body: ItemId) -> bool {
+        !self.is_attached_repeat(body) && self.item(body).is_none_or(|item| item.kind.default_whole_pattern())
+    }
+
     // Bounds are in the outer row's local frame. Only a Union's tools can extend its base.
     pub(super) fn feature_repeat_bounds(&self, outer: &Item) -> [P3; 2] {
         let mut stages = Vec::new();
@@ -320,7 +340,7 @@ impl Document {
             pattern.name(),
             Kind::Pattern {
                 source: body,
-                whole_body: self.item(body)?.kind.default_whole_pattern(),
+                whole_body: self.default_whole_repeat(body),
                 pattern,
             },
         )
@@ -347,7 +367,7 @@ impl Document {
 
     pub fn mirror_on_face(&mut self, body: ItemId, name: PickName) -> Option<ItemId> {
         if name.faces.len() != 1 { return None; }
-        let whole = self.item(body)?.kind.default_whole_pattern();
+        let whole = self.default_whole_repeat(body);
         self.begin_group();
         let id = self.mirror_with_mode(body, Plane3::Yz, 0., true, whole);
         if let Some(id) = id { self.set_pick_names(id, vec![Some(name)]); }
@@ -431,3 +451,6 @@ impl Document {
             })
     }
 }
+
+#[cfg(test)]
+mod attached_tests;
