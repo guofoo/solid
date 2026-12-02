@@ -3,10 +3,10 @@
 Solid is a SolidWorks-class 3D CAD application. This roadmap replaces the old plan
 (`../solid/docs/design/MILESTONES.md`: 12 milestones, 4,227 requirements, a 95/100 gate each).
 
-**Status (2026-12-02): v0.1 to v0.15, v0.17 to v0.20 and v0.24 are done and tagged. Versions
+**Status (2026-12-02): v0.1 to v0.15, v0.17 to v0.21 and v0.24 are done and tagged. Versions
 are tagged as they land, not in number order. In work: v0.16, the last of the first batch
-(merging), and v0.21 (merging), v0.22, v0.23, v0.25 and v0.27 of the batch a by-hand survey
-ordered (decision N-055).**
+(merging), and v0.22, v0.23, v0.25, v0.26 and v0.27 of the batch a by-hand survey ordered
+(decision N-055).**
 
 ## How this roadmap works
 
@@ -315,6 +315,22 @@ off-centre boss, and the boss moved; on the surveyed angle bracket, each wall ho
 diameter and its 15 and 20 mm from two edges read with two clicks; a density of 7.85 typed
 and the mass read.
 
+### v0.21 "Enclosure": an exact Shell
+
+Timebox: half a day. Done on 2026-12-02. `demos/v0.21.sh` plays the demo below and checks it.
+
+- A Shell of a box with rounded corners, and of a body made of several features, is exact,
+  and so is everything put on it. Before, it was "about", and so was the rest of the part,
+  which kept it out of a STEP file.
+- The Shell's inner faces have names, so what stands on them follows a change of the wall.
+- A Shell can leave several faces open.
+
+Demo script: the surveyed enclosure built step by step, each step against its formula:
+rounded box, shell, four bosses with blind holes, five vents, a notch, a chamfer:
+43626.569 mm³, never "about". The length changed to 140 and the wall to 3, the bosses still
+30 high. A closed STL and a STEP file with one solid of 66 faces. Two chambers joined by a
+thin neck, which still cannot be shelled exactly, and the reason given.
+
 ### v0.24 "Planes"
 
 Timebox: half a day. Done on 2026-12-02. `demos/v0.24.sh` plays the demo below and checks it.
@@ -352,15 +368,7 @@ On 2026-12-02 a tester playing a designer with ten years of SolidWorks built thr
 parts from a description, on v0.14.5 and again on v0.19: a pipe flange, an angle bracket and
 an enclosure. All three were finished, and every volume worked out by hand matched to three
 decimals. Their first sentence: "nothing can be placed relative to the part". What they
-reached for and did not find, by what it cost them, is the order below. v0.20 has landed and is under Done.
-
-### v0.21 "Enclosure": an exact Shell (in work)
-
-- A Shell of a box with rounded corners, and of a body made of several features, is exact,
-  and so is everything put on it. Today it is "about", and so is the rest of the part.
-
-Demo script: the tester's enclosure, step by step against its formulas: rounded box, shell,
-four bosses with holes, a row of vents, a notch, a chamfer; never "about"; a closed STL.
+reached for and did not find, by what it cost them, is the order below. v0.20, v0.21 and v0.24 have landed and are under Done.
 
 ### v0.22 "Sketch on the part"
 
