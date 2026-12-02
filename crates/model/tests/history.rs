@@ -1,0 +1,96 @@
+use solid_engine::{Engine, MeshEngine, PickName, SurfaceName};
+use solid_model::{Axis, CombineMode, Document, FacePick, PatternKind, ShapeKind};
+
+fn missing_face() -> FacePick { FacePick { point: [1000.,10.,0.], normal: [0.,1.,0.] } }
+
+#[test]
+fn the_failed_mirror_passes_its_plate_to_both_rounds_the_bevel_and_the_shell() {
+    let mut doc = Document::from_json(include_str!("../../../demos/fixtures/history-plate.solid")).unwrap();
+    doc.set_position(5, [-8.,0.,0.]);
+    let before = (doc.to_json(), doc.revision(), doc.undo_description());
+    let mut engine = MeshEngine::new();
+    let history = doc.build_history(13, &mut engine, &|| false).unwrap();
+    assert_eq!(history.omitted, [9].into());
+    for id in [7,10,11,12,13] {
+        assert!(history.rows[&id].reason.is_none());
+        assert!(history.rows[&id].mesh.is_some());
+    }
+    assert!(history.rows[&9].reason.as_ref().unwrap().contains("copy"));
+    assert_eq!((doc.to_json(),doc.revision(),doc.undo_description()), before);
+    doc.set_suppressed(9, true);
+    let control = engine.build(&doc.tagged_solid_of(13).unwrap()).unwrap();
+    assert_eq!(history.rows[&13].mesh.as_ref().unwrap().volume, control.volume);
+}
+
+#[test]
+fn a_missing_named_rim_and_a_repeat_of_a_failed_seed_each_give_their_own_reason() {
+    let mut doc = Document::new();
+    let base = doc.add(ShapeKind::Box);
+    let hole = doc.hole(base, 2., None, missing_face()).unwrap();
+    let pattern = doc.pattern(hole, PatternKind::Linear {axis:Axis::X,spacing:5.,count:2}).unwrap();
+    let bevel = doc.chamfer(pattern, 1., vec![[1000.,10.,0.]]).unwrap();
+    let face = SurfaceName { item:hole,role:"side".into(),curve:None,parents:vec![] };
+    doc.set_pick_names(bevel,vec![Some(PickName::new(vec![face],"the rim of Hole 1".into()))]);
+    let result = doc.build_history(bevel,&mut MeshEngine::new(),&||false).unwrap();
+    assert_eq!(result.omitted, [bevel,pattern,hole].into());
+    assert!(result.rows[&pattern].reason.as_ref().unwrap().contains("Hole 1 failed"));
+    assert_eq!(result.rows[&bevel].reason.as_deref(),Some("Chamfer 1: the rim of Hole 1 is not there because Hole 1 failed"));
+    assert_eq!(result.rows[&bevel].mesh.as_ref().unwrap().volume,result.rows[&base].mesh.as_ref().unwrap().volume);
+}
+
+#[test]
+fn a_failed_tool_skips_its_whole_cut_or_union_and_a_missing_base_leaves_its_successors_waiting() {
+    for mode in [CombineMode::Cut, CombineMode::Union] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let cylinder = doc.add(ShapeKind::Cylinder);
+        let failed = doc.hole(cylinder,2.,None,missing_face()).unwrap();
+        let other_tool = doc.add(ShapeKind::Sphere);
+        let join = doc.combine(mode,&[stock,other_tool,failed]).unwrap();
+        let round = doc.fillet(join,1.,vec![]).unwrap();
+        let result = doc.build_history(round,&mut MeshEngine::new(),&||false).unwrap();
+        assert_eq!(result.omitted,[join,failed].into());
+        assert!(result.rows[&join].reason.as_ref().unwrap().contains("tool Hole 1 failed"));
+        assert_eq!(result.rows[&join].mesh.as_ref().unwrap().volume,result.rows[&stock].mesh.as_ref().unwrap().volume);
+        assert!(result.rows[&round].mesh.is_some());
+    }
+    let mut doc = Document::new();
+    let a = doc.add(ShapeKind::Box);
+    let b = doc.add(ShapeKind::Cylinder);
+    doc.set_position(b,[1000.,0.,0.]);
+    let empty = doc.combine(CombineMode::Intersect,&[a,b]).unwrap();
+    let round = doc.fillet(empty,1.,vec![]).unwrap();
+    let shell = doc.shell(round,1.,None).unwrap();
+    let result = doc.build_history(shell,&mut MeshEngine::new(),&||false).unwrap();
+    assert!(result.omitted.is_empty());
+    for id in [round,shell] {
+        assert_eq!(result.rows[&id].waiting_for,Some(empty));
+        assert!(result.rows[&id].mesh.is_none());
+    }
+    assert!(doc.build_history(shell,&mut MeshEngine::new(),&||true).is_none());
+}
+
+#[test]
+fn inserting_one_feature_between_two_others_survives_undo_redo_and_reopening() {
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    let hole = doc.hole(stock,2.,None,missing_face()).unwrap();
+    let fillet = doc.fillet(hole,1.,vec![]).unwrap();
+    let old = doc.items().to_owned();
+    let inner = doc.wrap_body(stock, |d|d.chamfer(stock,0.5,vec![])).unwrap();
+    assert_eq!(doc.history_input(fillet),Ok(hole));
+    assert_eq!(doc.history_input(hole),Ok(inner));
+    assert_eq!(doc.history_input(inner),Ok(stock));
+    assert!(doc.history_input(stock).unwrap_err().contains("no body before"));
+    let after = doc.items().to_owned();
+    assert!(doc.undo()); assert_eq!(doc.items(),old);
+    assert!(doc.redo()); assert_eq!(doc.items(),after);
+    assert_eq!(Document::from_json(&doc.to_json()).unwrap().items(), after);
+    let tool = doc.add(ShapeKind::Cylinder);
+    let cut = doc.combine(CombineMode::Cut,&[fillet,tool]).unwrap();
+    assert_eq!(doc.history_input(cut), Ok(fillet));
+    assert!(doc.history_input(tool).unwrap_err().contains("inside a tool"));
+    let before = doc.revision();
+    assert!(doc.wrap_body(tool,|d|d.fillet(tool,1.,vec![])).is_none());
+    assert_eq!(doc.revision(),before);
+}

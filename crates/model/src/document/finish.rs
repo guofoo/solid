@@ -65,7 +65,7 @@ impl Document {
     pub(super) fn modify(&mut self, body: ItemId, label: &str, kind: Kind) -> Option<ItemId> {
         let idx = self.items.iter().position(|i| i.id == body && i.is_body())?;
         self.check_feature_inputs(&[body]).ok()?;
-        if !kind.valid_modifier() || self.parent_of(body).is_some() {
+        if !kind.valid_modifier() || (self.insertion_body != Some(body) && self.parent_of(body).is_some()) {
             return None;
         }
         let input = &self.items[idx];

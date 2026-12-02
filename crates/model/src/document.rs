@@ -3,6 +3,8 @@
 mod sketch;
 mod finish;
 mod deletion;
+mod history;
+pub use history::{HistoryBuild, HistoryRow};
 pub use finish::FinishPick;
 mod patterns;
 pub use patterns::{Axis, PatternKind};
@@ -215,6 +217,8 @@ fn describe_edit(mut before: &[Item], mut after: &[Item]) -> Option<String> {
 
 /// An ordered list of items with undo and redo. Every change goes through a method.
 pub struct Document {
+    // Only set on the isolated document used by wrap_body.
+    insertion_body: Option<ItemId>,
     pub(crate) items: Vec<Item>,
     next_id: ItemId,
     pub(crate) next_outline_id: OutlineId,
@@ -253,7 +257,7 @@ impl Document {
         let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
-            sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
+            insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
             selection: Vec::new(), awaiting_selection: false,
             open_notes: Vec::new(), revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
@@ -325,6 +329,7 @@ impl Document {
         self.check_feature_inputs(ids).ok()?;
         let [base, _, ..] = ids else { return None };
         let mut roots: HashSet<_> = self.roots().into_iter().filter(|item| item.is_body()).map(|item| item.id).collect();
+        if self.insertion_body == Some(*base) { roots.insert(*base); }
         if !ids.iter().all(|id| roots.remove(id)) {
             return None;
         }
@@ -406,6 +411,11 @@ impl Document {
     }
 
     fn recipe_of(&self, id: ItemId, request_tags: bool) -> Option<Solid> {
+        self.history_recipe(id, request_tags, &HashSet::new())
+    }
+
+    /// Compile the displayed body when failed features have passed their stock on.
+    pub fn history_recipe(&self, id: ItemId, request_tags: bool, omitted: &HashSet<ItemId>) -> Option<Solid> {
         let root = self.item(id)?;
         let mut pending = vec![root];
         let mut order = Vec::new();
@@ -414,7 +424,7 @@ impl Document {
             if item.kind.is_modifier() || matches!(item.kind, Kind::Combine { .. }) {
                 for input in item.input_ids() {
                     pending.push(self.item(*input)?);
-                    if item.suppressed { break; }
+                    if item.suppressed || omitted.contains(&item.id) { break; }
                 }
             }
         }
@@ -443,20 +453,20 @@ impl Document {
                 | Kind::Pattern { source, .. }
                 | Kind::Mirror { source, .. } => {
                     let input = self.item(*source)?;
-                    if !item.suppressed && item.kind.whole_body().is_some() {
+                    if !(item.suppressed || omitted.contains(&item.id)) && item.kind.whole_body().is_some() {
                         let solid = item.kind.repeated_solid(input, built.remove(source)?)?;
                         let solid = if tagged {solid.tagged(solid_engine::NodeTag::new(item.id,&item.name))} else {solid};
                         built.insert(item.id, solid);
                         continue;
                     }
                     let body = placed(source)?;
-                    if item.suppressed {
+                    if item.suppressed || omitted.contains(&item.id) {
                         Some(body)
                     } else {
                         item.kind.modified_solid(Box::new(body))
                     }
                 }
-                Kind::Combine { inputs, .. } if item.suppressed => Some(placed(inputs.first()?)?),
+                Kind::Combine { inputs, .. } if item.suppressed || omitted.contains(&item.id) => Some(placed(inputs.first()?)?),
                 Kind::Combine { mode, inputs } => {
                     let mode = match mode {
                         CombineMode::Union => BoolMode::Union,
@@ -469,7 +479,7 @@ impl Document {
                     Some(Solid::Boolean { mode, a, tools })
                 }
             }?;
-            let solid = if tagged && !item.suppressed {
+            let solid = if tagged && !(item.suppressed || omitted.contains(&item.id)) {
                 let mut tag = solid_engine::NodeTag::new(item.id, &item.name);
                 tag.picks.clone_from(&item.pick_names);
                 for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }
