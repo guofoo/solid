@@ -54,6 +54,8 @@ if [ -z "$OUT" ]; then
 fi
 mkdir -p "$OUT" || exit 1
 OUT=$(cd "$OUT" && pwd)
+SOLID_LOCK_DIR=$(mktemp -d "$OUT/leases.XXXXXX") || exit 1
+export SOLID_LOCK_DIR
 FILE="$OUT/inside.solid"
 STL="$OUT/inside.stl"
 PID=""

@@ -26,6 +26,8 @@ if [ -z "$OUT" ]; then
 fi
 mkdir -p "$OUT" || exit 1
 OUT=$(cd "$OUT" && pwd)
+SOLID_LOCK_DIR=$(mktemp -d "$OUT/leases.XXXXXX") || exit 1
+export SOLID_LOCK_DIR
 PID=""
 RUN=0
 CHECK="start"
@@ -470,7 +472,7 @@ press Right
 key Escape
 expect_status "Nothing selected"
 click 0 -13.6
-expect_status "Selected Box 1"
+expect_status "Selected the right of Box 1"
 key Escape
 # Only perspective zoom can bring the near clip plane inside the box.
 press Perspective
@@ -480,13 +482,13 @@ for i in 1 2 3 4 5 6; do
     rc mouse k=scroll x="$1" y="$2" dy=-240 wait=1 >/dev/null || fail "zooming"
 done
 click 0 -13.6
-expect_status "Selected Cylinder 1"
+expect_status "Selected the wall of Cylinder 1"
 ok "from inside the box (Right view, zoomed in) a click selects the cylinder behind it"
 key Escape
 press Perspective
 expect_status "Parallel view"
 click 0 -13.6
-expect_status "Selected Box 1"
+expect_status "Selected the right of Box 1"
 ok "returning to parallel projection views the box from outside again"
 
 
@@ -503,7 +505,7 @@ press Box
 press Select
 key Escape
 click 0 24.4
-expect_status "Selected Box 1"
+expect_status "Selected Box 1 edge (front / top)"
 ok "after a box at X 600 was fitted, New then Box shows the new box where a new document has it"
 
 # --- A A new body is never added out of sight ------------------------------------------------------
@@ -516,7 +518,7 @@ press Torus
 press Select
 key Escape
 click 149.1 176.2
-expect_status "Selected Torus 1"
+expect_status "Selected the wall of Torus 1"
 ok "the third body (a torus at X 121, partly outside the default view) is framed and can be clicked"
 
 stop_app

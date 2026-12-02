@@ -304,8 +304,9 @@ pub(super) fn face(
                 CurveKind::BSpline(b) => {
                     spans.extend(b.knots(None).msg()?.0.iter().filter(|&&t| t > lo && t < hi))
                 }
-                CurveKind::Ellipse(_) => {
-                    spans.extend((1..4).map(|i| lo + (hi - lo) * i as f64 / 4.))
+                CurveKind::Ellipse(e) => {
+                    // A clipped conic keeps the rational curve's original knot spans.
+                    spans.extend(e.base().knots(None).msg()?.0.iter().filter(|&&t| t > lo && t < hi))
                 }
                 _ => {}
             }

@@ -51,21 +51,22 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
     const CHILD: &str = "SOLID_TEST_BROKEN_REGISTRY";
     const WARNING: &str = "Cannot tell whether the file is open in another copy of Solid";
     if std::env::var_os(CHILD).is_none() {
-        for first in ["open", "save-as", "busy-gate"] {
+        for first in ["open", "save-as", "busy-gate", "busy-open-held"] {
             let dir = std::env::temp_dir().join(format!("solid-broken-registry-{}-{first}", std::process::id()));
             std::fs::create_dir(&dir).unwrap();
             let registry = dir.join("solid-open-documents");
-            if first == "busy-gate" { std::fs::create_dir(&registry).unwrap(); }
+            if first.starts_with("busy-") { std::fs::create_dir(&registry).unwrap(); }
             else { std::fs::write(&registry, b"leave this alone").unwrap(); }
             let result = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "disk::window_tests::registry_failure_allows_open_save_as_and_save_and_warns_once"])
-                .env(CHILD, first).env("TMPDIR", &dir).status().unwrap();
-            if first != "busy-gate" { assert_eq!(std::fs::read(&registry).unwrap(), b"leave this alone"); }
+                .env(CHILD, first).env("TMPDIR", &dir).env("SOLID_LOCK_DIR", &registry).status().unwrap();
+            if !first.starts_with("busy-") { assert_eq!(std::fs::read(&registry).unwrap(), b"leave this alone"); }
             std::fs::remove_dir_all(dir).unwrap();
             assert!(result.success(), "{first}");
         }
         return;
     }
+    disk::Registry::use_parent_directory();
     let (mut cx, mut app) = widget_tree_without_a_window();
     let path = std::env::temp_dir().join("original.solid");
     let copy = path.with_file_name("copy.solid");
@@ -73,15 +74,17 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
     original.add(ShapeKind::Cylinder);
     original.save(&path).unwrap();
     let (done, wait) = std::sync::mpsc::channel::<()>();
-    let gate = if std::env::var(CHILD).unwrap() == "busy-gate" {
-        let gate = std::fs::File::create(std::env::temp_dir().join("solid-open-documents/gate")).unwrap();
+    let scenario = std::env::var(CHILD).unwrap();
+    let _other = (scenario == "busy-open-held").then(|| disk::claim(&path, None, false).unwrap());
+    let gate = if scenario.starts_with("busy-") {
+        let gate = std::fs::File::create(disk::Registry::current().join("gate")).unwrap();
         gate.lock().unwrap();
         Some(std::thread::spawn(move || {
             let _ = wait.recv_timeout(std::time::Duration::from_secs(8));
             drop(gate);
         }))
     } else { None };
-    if std::env::var(CHILD).unwrap() == "open" {
+    if scenario == "open" || scenario == "busy-open-held" {
         app.open_from(&mut cx, path.clone());
         wait_for_file(&mut cx, &mut app);
         assert_eq!(app.s.doc.items(), original.items());
@@ -90,6 +93,7 @@ fn registry_failure_allows_open_save_as_and_save_and_warns_once() {
         save_reply(&mut cx, &mut app, copy.clone());
         assert_eq!(Document::open(&copy).unwrap().items(), app.s.doc.items());
     }
+    assert!(app.s.open_document.is_none());
     drop(done);
     if let Some(gate) = gate { gate.join().unwrap(); }
     assert!(app.ui.label(&cx, ids!(status)).text().contains(WARNING));

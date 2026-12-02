@@ -629,3 +629,145 @@ fn implicit_spline_knots_describe_the_same_analytic_trimmed_body() {
         }
     }
 }
+
+#[test]
+fn sheets_and_free_surfaces_are_named_alongside_the_solid() {
+    let rows = "#500=OPEN_SHELL('Gasket skin',(#59));\n#501=SHELL_BASED_SURFACE_MODEL('Gasket',(#500));\n#502=PLANE('Datum surface',#57);";
+    let text = additional(&mm_tetra().replace("(#91),#303", "(#91,#501,#502),#303"), rows);
+    let got = import_step(&text).unwrap();
+    assert_eq!(got.bodies.len(), 1);
+    for name in ["Gasket", "Datum surface"] {
+        assert!(got.omitted.iter().any(|s| s.contains(name)), "{:?}", got.omitted);
+    }
+    let only_sheet = text.replace("(#91,#501,#502)", "(#501,#502)").replace("MANIFOLD_SOLID_BREP(", "UNUSED(");
+    assert!(error(&only_sheet).contains("Gasket"));
+    let why = solid_engine::EmbeddedStep::read(&text).unwrap_err();
+    assert!(why.contains("Gasket"), "{why}");
+}
+
+#[test]
+fn a_broken_mapped_item_does_not_remove_its_valid_siblings() {
+    for parent in ["#503=SHAPE_REPRESENTATION('Broken group',(#501),#303);", ""] {
+        let mut text = additional(&mm_tetra(), &format!(
+            "#501=MAPPED_ITEM('Bad placement',#502,#57);\n{parent}"
+        ));
+        if parent.is_empty() { text = text.replace("(#91),#303", "(#91,#501),#303"); }
+        let got = import_step(&text).expect("the independent tetrahedron must survive");
+        close(got.bodies[0].1.volume(), 1. / 6.);
+        assert_eq!((got.bodies.len(), got.omitted.len()), (1,1));
+        let reason = &got.omitted[0];
+        assert!(reason.contains("Bad placement") && reason.contains("#502"), "{reason}");
+    }
+}
+
+#[test]
+fn an_excursion_between_samples_cannot_disappear_from_an_edge_description() {
+    for (spatial, preference) in [(false,"PCURVE_S1"), (false,"CURVE_3D"), (true,"PCURVE_S1")] {
+        let dim = if spatial { ",0." } else { "" };
+        let row = |id,x,y| format!("#{id}=CARTESIAN_POINT('',({x},{y}{dim}));");
+        let spline = "B_SPLINE_CURVE_WITH_KNOTS('',1,(#420,#421,#422,#423,#424),.UNSPECIFIED.,.F.,.F.,(2,1,1,1,2),(0.,.410,.414,.418,1.),.UNSPECIFIED.)";
+        let mut rows = format!("{}\n{}\n{}\n{}\n{}\n", row(420,0.,0.),row(421,0.410,0.),row(422,0.414,0.2),row(423,0.418,0.),row(424,1.,0.));
+        rows += "#400=CARTESIAN_POINT('',(0.,0.));\n#401=CARTESIAN_POINT('',(1.,0.));\n";
+        let flat = "B_SPLINE_CURVE_WITH_KNOTS('',1,(#400,#401),.UNSPECIFIED.,.F.,.F.,(2,2),(0.,1.),.UNSPECIFIED.)";
+        rows += &format!("#402={};\n#403=(GEOMETRIC_REPRESENTATION_CONTEXT(2) REPRESENTATION_CONTEXT('','2D'));\n#404=DEFINITIONAL_REPRESENTATION('',(#402),#403);\n#405=PCURVE('',#58,#404);\n#410=SURFACE_CURVE('',#22,(#405),.{preference}.);", if spatial { flat } else { spline });
+        let mut text = additional(&mm_tetra().replace("#11,#12,#22,.T.", "#11,#12,#410,.T."), &rows);
+        if spatial { text = text.replace("LINE('',#1,#21)", spline); }
+        let why = error(&text);
+        assert!(why.contains("edge #23") && why.contains("pcurve"), "{why}");
+        let within = text.replace(",0.2", ",0.0000001");
+        close(sole(&within).volume(), 1./6.);
+    }
+}
+
+#[test]
+fn the_conical_rim_and_apex_are_an_unordered_set() {
+    let pi = std::f64::consts::PI;
+    for ring in ["FACE_BOUND", "FACE_OUTER_BOUND"] {
+        for bounds in ["#21,#19", "#19,#21"] {
+            for faces in ["#22,#23", "#23,#22"] {
+                let text = CONE.replace("#19=FACE_OUTER_BOUND", &format!("#19={ring}"))
+                    .replace("#21,#19", bounds)
+                    .replace("#22,#23", faces);
+                let body = sole(&text);
+                close(body.volume(), 1000. * pi / 3.);
+                close(body.area(), 100. * pi * (1. + 2f64.sqrt()));
+                assert_eq!(body.face_count(), 2);
+            }
+        }
+    }
+}
+
+#[test]
+fn edge_breaking_recesses_round_trip_with_the_clipped_hole_volume() {
+    use solid_engine::HoleShape;
+    use std::f64::consts::PI;
+    // The portion of a circular cross-section lying inside the edge of the plate.
+    let clipped = |r: f64, d: f64| {
+        if d >= r { PI*r*r } else { r*r*(PI - (d/r).acos()) + d*(r*r-d*d).sqrt() }
+    };
+    for d in [1., 3., 6.] {
+        for x in [20. - d, d - 20.] {
+            for shape in [HoleShape::Counterbore { diameter: 8., depth: 3. },
+                          HoleShape::Countersink { diameter: 8., angle: 90. }] {
+                let solid = Solid::Hole {
+                    solid: Box::new(Solid::Box { size: [40.,8.,40.] }),
+                    at: FacePick { point: [x,4.,0.], normal: [0.,1.,0.] },
+                    diameter: 4., depth: None, shape,
+                };
+                let removed = match shape {
+                    HoleShape::Counterbore { .. } => 5.*clipped(2.,d) + 3.*clipped(4.,d),
+                    _ => {
+                        // A 90° countersink increases its radius by 1 mm per mm of depth.
+                        let n = 10_000;
+                        6.*clipped(2.,d) + (0..n).map(|i|
+                            clipped(2. + 2.*(i as f64 + 0.5)/n as f64, d)
+                        ).sum::<f64>() * 2. / n as f64
+                    }
+                };
+                let mut file = StepFile::default();
+                let (volume, area) = file.add("Edge drill", &solid, [0.;3], [0.;3]).unwrap();
+                close(volume, 12800. - removed);
+                let body = sole(&String::from_utf8(file.finish().unwrap()).unwrap());
+                close(body.volume(), 12800. - removed);
+                close(body.area(), area);
+            }
+        }
+    }
+}
+
+#[test]
+fn an_exponential_map_is_named_and_leaves_the_independent_part() {
+    use std::fmt::Write;
+    let mut rows = "#500=AXIS2_PLACEMENT_3D('',#1,$,$);\n#501=CARTESIAN_TRANSFORMATION_OPERATOR_3D('','',$,$,#1,1.,$);\n".to_owned();
+    let mut rep = 304;
+    for level in 0..28 {
+        let map = 600 + 4*level;
+        writeln!(rows, "#{map}=REPRESENTATION_MAP(#500,#{rep});").unwrap();
+        for i in [1,2] { writeln!(rows, "#{}=MAPPED_ITEM('',#{map},#501);",map+i).unwrap(); }
+        rep = map + 3;
+        writeln!(rows, "#{rep}=SHAPE_REPRESENTATION('',(#{} ,#{}),#303);",map+1,map+2).unwrap();
+    }
+    rows += "#900=MANIFOLD_SOLID_BREP('Independent',#90);\n#901=SHAPE_REPRESENTATION('',(#900),#303);";
+    let got = import_step(&additional(&mm_tetra(), &rows)).unwrap();
+    assert_eq!(got.bodies.len(), 1);
+    assert_eq!(got.bodies[0].0, "Independent");
+    assert_eq!(got.omitted.len(), 1, "{:?}",got.omitted);
+    assert!(got.omitted[0].contains("expansion limit"));
+}
+
+#[test]
+fn a_presentation_representation_and_a_layer_cannot_hide_a_named_sheet() {
+    let text = additional(&mm_tetra(), r#"
+#510=OPEN_SHELL('Skin',(#59));
+#511=SHELL_BASED_SURFACE_MODEL('Gasket',(#510));
+#512=STYLED_ITEM('Blue gasket',(),#511);
+#513=MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('Paint',(#512),#303);
+#514=PRESENTATION_LAYER_ASSIGNMENT('Seals','',(#511));"#);
+    let got = import_step(&text).unwrap();
+    assert_eq!(got.bodies.len(), 1);
+    for name in ["Gasket","Blue gasket","Seals"] {
+        assert!(got.omitted.iter().any(|m| m.contains(name)), "{name}: {:?}", got.omitted);
+    }
+    assert!(solid_engine::EmbeddedStep::read(&text).unwrap_err().contains("Gasket"));
+    assert!(ImportedBody::from_step_source(&text).unwrap_err().contains("Gasket"));
+}
