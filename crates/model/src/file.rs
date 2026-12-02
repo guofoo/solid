@@ -34,6 +34,7 @@
 //! Version 11 stores suppressed Cut and Union features. Legacy pattern previews are ignored.
 //! Version 12 stores retained sketch corners and nested feature patterns.
 //! Version 13 stores optional names alongside the body-local finishing picks.
+//! Version 14 anchors holes in the owner frame. Version 15 stores named sketch supports.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with

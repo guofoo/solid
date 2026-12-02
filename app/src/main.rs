@@ -1547,16 +1547,26 @@ impl App {
         self.ui.redraw(cx);
     }
 
-    fn refresh_face_placement(&mut self,cx:&mut Cx,id:ItemId) {
-        if self.s.props_item != Some(id) || self.s.doc.sketch_attachment(id).is_none() { return; }
-        if let Some(frame)=self.s.sketch_frames.get(&id) {
-            for (field, value) in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)]
-                .into_iter().zip(frame.position.into_iter().chain(frame.rotation)) {
-                self.ui.text_input(cx,field).set_text(cx,&show_number(value));
+    fn refresh_face_placement(&mut self, cx: &mut Cx, id: ItemId) {
+        if self.s.props_item != Some(id) || self.s.doc.sketch_attachment(id).is_none() {
+            return;
+        }
+        if let Some(frame) = self.s.sketch_frames.get(&id) {
+            for (field, value) in [
+                ids!(pos_x),
+                ids!(pos_y),
+                ids!(pos_z),
+                ids!(rot_x),
+                ids!(rot_y),
+                ids!(rot_z),
+            ]
+            .into_iter()
+            .zip(frame.position.into_iter().chain(frame.rotation))
+            {
+                self.ui.text_input(cx, field).set_text(cx, &show_number(value));
             }
         }
     }
-
     fn refresh_title(&self, cx: &mut Cx) {
         let title = title_of(&self.s.path, self.s.is_modified());
         self.ui.window(cx, ids!(main_window)).set_title(cx, &title);
@@ -1971,6 +1981,7 @@ impl App {
     }
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
+        self.pending_face_sketch=None;
         if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
         self.execute_command(cx, command)
     }

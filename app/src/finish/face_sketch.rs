@@ -13,11 +13,17 @@ impl Prepared {
     fn new(mesh: &Mesh, face: usize, pick: FacePick) -> Self {
         let (plane, position, rotation) = sketch_placement_on_face(pick);
         let frame = features::sketch_plane(placement_matrix(position, rotation), plane);
-        Self { plane, position, rotation, support: mesh.sketch_support(face), corners: face_corners(mesh, frame) }
+        Self {
+            plane,
+            position,
+            rotation,
+            support: mesh.sketch_support(face),
+            corners: face_corners(mesh, frame),
+        }
     }
 }
 
-pub(in crate) struct PendingFaceSketch {
+pub(crate) struct PendingFaceSketch {
     revision: u64,
     intent: u64,
     body: ItemId,
@@ -26,94 +32,175 @@ pub(in crate) struct PendingFaceSketch {
 }
 
 impl State {
-    fn apply_face_sketch(&mut self, body: ItemId, sketch: Option<ItemId>, at: Prepared) -> Result<String,String> {
+    fn apply_face_sketch(&mut self, body: ItemId, sketch: Option<ItemId>, at: Prepared) -> Result<String, String> {
         let local = (at.position, at.rotation);
         if let Some(id) = sketch {
-            let (name,grid,plane) = at.support.ok_or("This face has no lasting name. Pick a flat face on an exact body.")?;
+            let (name, grid, plane) = at
+                .support
+                .ok_or("This face has no lasting name. Pick a flat face on an exact body.")?;
             let message = self.doc.attach_sketch(id, body, name, grid, plane, local)?;
             self.picks.clear();
             self.sketch_frames.remove(&id);
             return Ok(message);
         }
-        let pose = solid_engine::placement_from_matrix(features::world_matrix(&self.doc,body));
-        let (p,r) = compose_placements(pose, local);
+        let pose = solid_engine::placement_from_matrix(features::world_matrix(&self.doc, body));
+        let (p, r) = compose_placements(pose, local);
+        let fixed = at.support.is_none();
         self.doc.begin_group();
-        let added = self.doc.add_sketch_placed(at.plane,p,r).ok_or_else(|| "The sketch placement is invalid".to_string()).and_then(|id| {
-            if let Some((name,grid,plane)) = at.support {
-                self.doc.attach_sketch(id,body,name,grid,plane,local)?;
-            }
-            Ok(id)
-        });
+        let added = self
+            .doc
+            .add_sketch_placed(at.plane, p, r)
+            .ok_or_else(|| "The sketch placement is invalid".to_string())
+            .and_then(|id| {
+                if let Some((name, grid, plane)) = at.support {
+                    self.doc.attach_sketch(id, body, name, grid, plane, local)?;
+                }
+                Ok(id)
+            });
         self.doc.end_group();
         let id = added?;
         self.selection = vec![id];
         self.picks.clear();
-        let message = self.enter_editor(id,SketchTool::Line,at.corners);
+        let message = self.enter_editor(id, SketchTool::Line, at.corners);
         self.editor.as_mut().unwrap().on_picked_face = true;
-        Ok(message)
+        if fixed {
+            Ok(format!(
+                "{message}. This face has no lasting name. Its sketch plane is fixed."
+            ))
+        } else {
+            Ok(message)
+        }
     }
 
     #[cfg(test)]
-    pub(in crate) fn sketch_on_face(&mut self) -> Result<String,String> {
+    pub(crate) fn sketch_on_face(&mut self) -> Result<String, String> {
         let (body, pick) = self.picked_face(Finish::SketchOnFace)?;
-        let Part::Face(face) = self.picks[0].part else { unreachable!() };
-        let at = Prepared::new(&self.bodies[&body].mesh,face as usize,pick);
-        self.apply_face_sketch(body,None,at)
+        let Part::Face(face) = self.picks[0].part else {
+            unreachable!()
+        };
+        let at = Prepared::new(&self.bodies[&body].mesh, face as usize, pick);
+        self.apply_face_sketch(body, None, at)
     }
 }
 
 impl App {
-    pub(in crate) fn start_face_sketch(&mut self, cx:&mut Cx, sketch:Option<ItemId>) {
-        let result = self.s.picked_face(Finish::SketchOnFace).and_then(|(body,_)| {
-            if let Some(id)=sketch { self.s.doc.check_sketch_support(id,body)?; }
-            self.pending_face_sketch=Some(PendingFaceSketch { revision:self.s.doc.revision(), intent:self.s.pick_intent,
-                body,sketch,ready:None });
+    pub(crate) fn start_face_sketch(&mut self, cx: &mut Cx, sketch: Option<ItemId>) {
+        let result = self.s.picked_face(Finish::SketchOnFace).and_then(|(body, _)| {
+            if let Some(id) = sketch {
+                self.s.doc.check_sketch_support(id, body)?;
+            }
+            self.pending_face_sketch = Some(PendingFaceSketch {
+                revision: self.s.doc.revision(),
+                intent: self.s.pick_intent,
+                body,
+                sketch,
+                ready: None,
+            });
             Ok(())
         });
         match result {
-            Ok(()) => { self.status(cx,"Finding the sketch face"); self.take_face_sketch(cx); }
-            Err(reason) => self.status(cx,&reason),
+            Ok(()) => {
+                self.status(cx, "Finding the sketch face");
+                self.take_face_sketch(cx);
+            }
+            Err(reason) => self.status(cx, &reason),
         }
     }
 
-    pub(in crate) fn take_face_sketch(&mut self,cx:&mut Cx) {
-        let Some(p)=&mut self.pending_face_sketch else { return };
-        if p.revision!=self.s.doc.revision() || p.intent!=self.s.pick_intent || self.s.editor.is_some()
-            || p.sketch.is_some_and(|id|self.s.selection!=[id]) {
-            self.pending_face_sketch=None;
+    pub(crate) fn take_face_sketch(&mut self, cx: &mut Cx) {
+        let Some(p) = &mut self.pending_face_sketch else { return };
+        if p.revision != self.s.doc.revision()
+            || p.intent != self.s.pick_intent
+            || self.s.editor.is_some()
+            || p.sketch.is_some_and(|id| self.s.selection != [id])
+        {
+            self.pending_face_sketch = None;
             return;
         }
-        let Some(current)=self.s.bodies.get(&p.body).filter(|b|b.current) else {
-            self.pending_face_sketch=None;
-            self.status(cx,"The body changed. Pick a flat face again.");
+        let Some(current) = self.s.bodies.get(&p.body).filter(|b| b.current) else {
+            self.pending_face_sketch = None;
+            self.status(cx, "The body changed. Pick a flat face again.");
             return;
         };
-        if !current.mesh.exact && self.s.root_builds.pending.contains(&p.body) { return; }
-        let [PickedPart {body,part:Part::Face(i),point,normal}] = self.s.picks[..] else {
-            self.pending_face_sketch=None;
-            self.status(cx,"Pick a flat face, then try again.");
+        let [PickedPart {
+            body,
+            part: Part::Face(i),
+            point,
+            normal,
+        }] = self.s.picks[..]
+        else {
+            self.pending_face_sketch = None;
+            self.status(cx, "Pick a flat face, then try again.");
             return;
         };
-        if body!=p.body { self.pending_face_sketch=None; return; }
-        if let Some(ready)=&p.ready {
-            let Ok(at)=ready.try_recv() else {return};
-            let sketch=p.sketch;
-            self.pending_face_sketch=None;
-            let answer=self.s.apply_face_sketch(body,sketch,at);
+        if body != p.body {
+            self.pending_face_sketch = None;
+            return;
+        }
+        // A command can publish exact measurements before the display worker supplies names.
+        if self.s.root_builds.pending.contains(&body) && current.mesh.face_name(i as usize).is_none() {
+            return;
+        }
+        if let Some(ready) = &p.ready {
+            let Ok(at) = ready.try_recv() else { return };
+            let sketch = p.sketch;
+            self.pending_face_sketch = None;
+            let answer = self.s.apply_face_sketch(body, sketch, at);
             if answer.is_ok() && sketch.is_none() {
-                self.ui.text_input(cx,ids!(sketch_size)).set_text(cx,"");
-                self.ui.widget(cx,ids!(viewport)).set_key_focus(cx);
+                self.ui.text_input(cx, ids!(sketch_size)).set_text(cx, "");
+                self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
             self.document_changed(cx);
-            self.status(cx,&answer.unwrap_or_else(|e|e));
+            self.status(cx, &answer.unwrap_or_else(|e| e));
         } else {
-            let mesh=current.mesh.clone();
-            let (send,ready)=std::sync::mpsc::channel();
-            p.ready=Some(ready);
-            self.ui.solid_viewport(cx,ids!(viewport)).prepare_replacement(move || {
-                let normal=mesh.face_info[i as usize].normal.unwrap_or(normal);
-                if send.send(Prepared::new(&mesh,i as usize,FacePick {point,normal})).is_ok() { SignalToUI::set_ui_signal(); }
+            let mesh = current.mesh.clone();
+            let (send, ready) = std::sync::mpsc::channel();
+            p.ready = Some(ready);
+            self.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
+                let normal = mesh.face_info[i as usize].normal.unwrap_or(normal);
+                if send
+                    .send(Prepared::new(&mesh, i as usize, FacePick { point, normal }))
+                    .is_ok()
+                {
+                    SignalToUI::set_ui_signal();
+                }
             });
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use solid_engine::Engine;
+
+    #[test]
+    fn an_exact_command_preview_waits_for_its_face_names_and_a_new_selection_cancels_the_request() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let stock = app.s.doc.add(ShapeKind::Box);
+        let mesh = MeshEngine::new().build(&app.s.doc.solid_of(stock).unwrap()).unwrap();
+        let index = mesh
+            .face_info
+            .iter()
+            .position(|f| f.normal == Some([0., 1., 0.]))
+            .unwrap();
+        assert!(mesh.exact && mesh.face_name(index).is_none());
+        let point = mesh.face_info[index].middle;
+        app.s.accept_body(stock, Ok(mesh));
+        app.s.pick_part(
+            Some(PickedPart {
+                body: stock,
+                part: Part::Face(index as u32),
+                point,
+                normal: [0., 1., 0.],
+            }),
+            false,
+        );
+        app.s.root_builds.pending.insert(stock);
+        app.start_face_sketch(&mut cx, None);
+        assert!(app.pending_face_sketch.as_ref().unwrap().ready.is_none());
+        app.s.pick_part(None, false);
+        app.take_face_sketch(&mut cx);
+        assert!(app.pending_face_sketch.is_none() && app.s.doc.items().len() == 1);
     }
 }

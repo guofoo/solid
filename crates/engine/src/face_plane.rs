@@ -1,6 +1,9 @@
 //! A face sketch needs an oriented plane. A point pick for a hole additionally needs a particular piece.
 use crate::display::{cross, dot, sub, unit};
-use crate::{placement_from_matrix, plane_axes, sketch_placement_on_face, BuildError, FacePick, Mesh, PickName, Plane, SketchFrame, Solid, P3};
+use crate::{
+    placement_from_matrix, plane_axes, sketch_placement_on_face, BuildError, FacePick, Mesh, PickName, Plane,
+    SketchFrame, Solid, P3,
+};
 use std::sync::Arc;
 
 /// Sketch origin, horizontal axis and outward normal, in the generating item's coordinates.
@@ -11,17 +14,58 @@ pub struct FaceGrid {
     pub normal: P3,
 }
 
+impl FaceGrid {
+    pub fn is_valid(&self) -> bool {
+        self.origin.iter().all(|n| n.is_finite())
+            && (dot(self.u, self.u) - 1.).abs() <= 1e-7
+            && (dot(self.normal, self.normal) - 1.).abs() <= 1e-7
+            && dot(self.u, self.normal).abs() <= 1e-7
+    }
+}
+
+/// A tagged body in one immutable document revision. The caller supplies a revision
+/// unique to that snapshot. Comparing this reference never walks the shared history.
+#[derive(Clone, Debug)]
+pub struct SketchSource {
+    revision: u64,
+    body: u64,
+    pub(crate) recipe: Arc<Solid>,
+}
+
+impl SketchSource {
+    pub fn new(revision: u64, body: u64, recipe: Arc<Solid>) -> Self {
+        Self { revision, body, recipe }
+    }
+}
+
+impl PartialEq for SketchSource {
+    fn eq(&self, other: &Self) -> bool {
+        self.revision == other.revision && self.body == other.body
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct OnFace {
-    pub source: Arc<Solid>,
+    pub source: SketchSource,
     pub name: PickName,
     pub grid: FaceGrid,
     pub plane: Plane,
     pub source_placement: (P3, P3),
     pub id: u64,
     pub sketch: String,
-    /// None asks only for the plane used to draw/edit the sketch.
-    pub feature: Option<Box<Solid>>,
+    pub usage: SketchPlaneUse,
+}
+
+/// Which input of a recipe receives the evaluated sketch frame.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub enum SketchPlaneUse {
+    #[default]
+    Draw,
+    Place(Box<Solid>),
+    Section {
+        index: usize,
+        feature: Box<Solid>,
+    },
 }
 
 impl Mesh {
@@ -31,44 +75,168 @@ impl Mesh {
         let mut name = self.face_names.get(face)?.clone()?;
         name.ends.clear();
         let (axes, origin) = self.item_frames.get(&self.face_owner(face)?)?;
-        let local = |p:P3| std::array::from_fn(|j| (0..3).map(|i| axes[i][j]*p[i]).sum());
-        let (plane, position, rotation) = sketch_placement_on_face(FacePick {point:surface.middle, normal});
-        let (u,_,_) = SketchFrame {plane, position, rotation}.axes();
-        let grid = FaceGrid { origin:local(sub(position,*origin)), u:local(u), normal:local(normal) };
-        self.resolve_sketch_plane(&name,&grid,plane).ok()?;
-        Some((name,grid,plane))
+        let local = |p: P3| std::array::from_fn(|j| (0..3).map(|i| axes[i][j] * p[i]).sum());
+        let (plane, position, rotation) = sketch_placement_on_face(FacePick {
+            point: surface.middle,
+            normal,
+        });
+        let (u, _, _) = SketchFrame {
+            plane,
+            position,
+            rotation,
+        }
+        .axes();
+        let grid = FaceGrid {
+            origin: local(sub(position, *origin)),
+            u: local(u),
+            normal: local(normal),
+        };
+        self.resolve_sketch_plane(&name, &grid, plane).ok()?;
+        Some((name, grid, plane))
     }
 
-    pub fn resolve_sketch_plane(&self, name:&PickName, grid:&FaceGrid, plane:Plane) -> Result<SketchFrame,BuildError> {
-        let missing = || BuildError::new(format!("{} is gone.",name.description));
+    pub fn resolve_sketch_plane(
+        &self,
+        name: &PickName,
+        grid: &FaceGrid,
+        plane: Plane,
+    ) -> Result<SketchFrame, BuildError> {
+        if !self.exact {
+            return Err(BuildError::new("The sketch face needs exact geometry."));
+        }
+        self.sketch_plane_with_normal(name, grid, plane, None)
+    }
+
+    pub(crate) fn sketch_plane_with_normal(
+        &self,
+        name: &PickName,
+        grid: &FaceGrid,
+        plane: Plane,
+        preview_normal: Option<P3>,
+    ) -> Result<SketchFrame, BuildError> {
+        let missing = || BuildError::new(format!("{} is gone.", name.description));
         let owner = name.faces.first().ok_or_else(missing)?.item;
-        let &(axes,origin) = self.item_frames.get(&owner).ok_or_else(missing)?;
-        let turn = |p| axes.map(|row| dot(row,p));
+        let &(axes, origin) = self.item_frames.get(&owner).ok_or_else(missing)?;
+        let turn = |p| axes.map(|row| dot(row, p));
         let expected = turn(grid.normal);
         let mut support = None;
-        for (i,face) in self.face_info.iter().enumerate() {
-            if self.exact && !self.face_names.get(i).and_then(Option::as_ref).is_some_and(|n| n.faces == name.faces) { continue; }
+        for (i, face) in self.face_info.iter().enumerate() {
+            if self.exact
+                && !self
+                    .face_names
+                    .get(i)
+                    .and_then(Option::as_ref)
+                    .is_some_and(|n| n.faces == name.faces)
+            {
+                continue;
+            }
             let Some(normal) = face.normal else { continue };
-            if !self.exact && dot(normal,expected) < 1.-1e-8 { continue; }
-            let h = dot(normal,face.middle);
-            if let Some((n,height)) = support {
-                if dot(n,normal)<1.-1e-8 || f64::abs(height-h)>1e-7+32.*f64::EPSILON*h.abs() {
-                    return Err(BuildError::new(format!("{} has more than one plane. Pick a flat face.",name.description)));
+            if preview_normal.is_some_and(|n| dot(normal, n) < 1. - 1e-8) {
+                continue;
+            }
+            let h = dot(normal, face.middle);
+            if let Some((n, height)) = support {
+                if dot(n, normal) < 1. - 1e-8 || f64::abs(height - h) > 1e-7 + 32. * f64::EPSILON * h.abs() {
+                    return Err(BuildError::new(format!(
+                        "{} has more than one plane. Pick a flat face.",
+                        name.description
+                    )));
                 }
             }
-            support = Some((normal,h));
+            support = Some((normal, h));
         }
-        let (n,h) = support.ok_or_else(missing)?;
-        let anchor = std::array::from_fn(|i| origin[i]+dot(axes[i],grid.origin));
-        let distance = h-dot(anchor,n);
-        let p:P3 = std::array::from_fn(|i| anchor[i]+distance*n[i]);
+        let (n, h) = support.ok_or_else(missing)?;
+        let anchor = std::array::from_fn(|i| origin[i] + dot(axes[i], grid.origin));
+        let distance = h - dot(anchor, n);
+        let p: P3 = std::array::from_fn(|i| anchor[i] + distance * n[i]);
         let old_u = turn(grid.u);
-        let project = |a:P3| unit(std::array::from_fn(|i| a[i]-dot(a,n)*n[i]));
-        let u = project(old_u).or_else(|| unit(cross(cross(expected,old_u),n))).ok_or_else(missing)?;
-        let v = cross(n,u);
-        let (bu,bv,bn) = plane_axes(plane);
-        let m = std::array::from_fn(|i| [0,1,2,3].map(|j| if j==3 {p[i]} else {u[i]*bu[j]+v[i]*bv[j]+n[i]*bn[j]}));
-        let (position,rotation)=placement_from_matrix(m);
-        Ok(SketchFrame {plane,position,rotation})
+        let project = |a: P3| unit(std::array::from_fn(|i| a[i] - dot(a, n) * n[i]));
+        let u = project(old_u)
+            .or_else(|| unit(cross(cross(expected, old_u), n)))
+            .ok_or_else(missing)?;
+        let v = cross(n, u);
+        let (bu, bv, bn) = plane_axes(plane);
+        let m = std::array::from_fn(|i| {
+            [0, 1, 2, 3].map(|j| {
+                if j == 3 {
+                    p[i]
+                } else {
+                    u[i] * bu[j] + v[i] * bv[j] + n[i] * bn[j]
+                }
+            })
+        });
+        let (position, rotation) = placement_from_matrix(m);
+        Ok(SketchFrame {
+            plane,
+            position,
+            rotation,
+        })
+    }
+}
+
+impl Solid {
+    /// The triangle build can locate a primitive's planes or a single extrusion's
+    /// original cap. A changed line or another island can be parallel to the missing side.
+    pub(crate) fn preview_plane_normal(&self, name: &PickName) -> Option<P3> {
+        let [face] = name.faces.as_slice() else { return None };
+        let mut source = self;
+        let mut owner = None;
+        let mut pose = ([0.; 3], [0.; 3]);
+        let normal = loop {
+            match source {
+                Solid::Tagged { tag, solid } => {
+                    if tag.item == face.item {
+                        owner = Some(tag);
+                    }
+                    source = solid;
+                }
+                Solid::Placed {
+                    solid,
+                    position,
+                    rotation,
+                } => {
+                    pose = crate::compose_placements(pose, (*position, *rotation));
+                    source = solid;
+                }
+                Solid::Box { .. } if owner.is_some() && face.parents.is_empty() => {
+                    break match face.role.as_str() {
+                        "left" => [-1., 0., 0.],
+                        "right" => [1., 0., 0.],
+                        "bottom" => [0., -1., 0.],
+                        "top" => [0., 1., 0.],
+                        "back" => [0., 0., -1.],
+                        "front" => [0., 0., 1.],
+                        _ => return None,
+                    }
+                }
+                Solid::Cylinder { radius, top_radius, .. } if owner.is_some() && face.parents.is_empty() => {
+                    break match face.role.as_str() {
+                        "top" if *top_radius > 0. => [0., 1., 0.],
+                        "bottom" if *radius > 0. => [0., -1., 0.],
+                        _ => return None,
+                    }
+                }
+                Solid::Extrude {
+                    plane, profile, height, ..
+                } if profile.outlines.len() == 1 => {
+                    let tag = owner?;
+                    let ([id], [parent]) = (tag.outline_ids.as_slice(), face.parents.as_slice()) else {
+                        return None;
+                    };
+                    if parent.item != face.item || parent.role != format!("outline {id}") {
+                        return None;
+                    }
+                    let sign = match face.role.as_str() {
+                        "top" => height.signum(),
+                        "bottom" => -height.signum(),
+                        _ => return None,
+                    };
+                    break plane_axes(*plane).2.map(|v| v * sign);
+                }
+                _ => return None,
+            }
+        };
+        let m = crate::placement_matrix([0.; 3], pose.1);
+        Some(m.map(|r| dot([r[0], r[1], r[2]], normal)))
     }
 }

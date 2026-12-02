@@ -24,7 +24,7 @@ pub(super) fn root_of(doc: &Document, mut id: ItemId) -> Option<&Item> {
 fn contains_modifier(doc: &Document, item: &Item) -> bool {
     let mut pending = vec![item];
     while let Some(input) = pending.pop() {
-        if input.kind.is_modifier() || matches!(input.kind, Kind::Extrude { draft, .. } if draft != 0.) {
+        if doc.sketch_attachment(input.id).is_some() || input.kind.is_modifier() || matches!(input.kind, Kind::Extrude { draft, .. } if draft != 0.) {
             return true;
         }
         pending.extend(doc.inputs_of(input.id));
@@ -124,6 +124,9 @@ impl State {
     // through its stock, so a broken tool cannot block that branch.
     fn evaluated_inputs(&self, id: ItemId) -> Vec<&Item> {
         let mut inputs = self.doc.inputs_of(id);
+        if let Some(support)=self.doc.sketch_attachment(id).and_then(|a|self.doc.item(a.target)) {
+            inputs.push(support);
+        }
         if self.doc.item(id).is_some_and(|i| i.suppressed) { inputs.truncate(1); }
         inputs
     }

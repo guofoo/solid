@@ -124,12 +124,20 @@ for cut in [False,True]:
         w.frame(path.stem+'-20mm')
         # Turn the original plate, underneath the Union/Cut. Its sketch follows too.
         w.press('Extrude 1')
-        w.field(8,90)
+        w.field(8,-90)
         final=w.measure(root_name,v,f'{20+max(0,remaining)} x 60 x 40')
         data=w.save(path)
         assert next(i['sketch']['support']['body'] for i in data['items'] if 'support' in i.get('sketch',{}))==2
         w.frame(path.stem+'-turned')
     with opened(path) as w:
+        assert w.measure(root_name,v)==final
+        w.press('Select')
+        w.view('Top')
+        w.press('Sketch 2')
+        w.centre()
+        w.sees('Picked: 1 face')
+        w.press('Use Pick')
+        w.sees('A sketch cannot follow a face that depends on that sketch')
         assert w.measure(root_name,v)==final
     print('ok  '+path.stem+' at 10, 4 and 20 mm, turned, saved and reopened',flush=True)
 
@@ -164,7 +172,7 @@ with opened(file('repair',[stock,tool,trim],11)) as w:
     w.centre()
     w.sees('Picked: 1 face')
     w.press('Use Pick')
-    w.sees('Updated Sketch 1. It is now on')
+    w.sees('Updated Sketch 1. It moved from the top of Plate to')
     w.measure('Union 1',38400+math.pi*90,'60 x 26 x 40')
     w.frame('repaired-on-cut')
 print('ok  cap removed, waiting feature, Use Pick and rebuild',flush=True)
@@ -173,10 +181,20 @@ legacy=plate()
 circle=item(3,'Sketch 2',sketch=dict(plane='xz',outlines=[dict(id=2,type='circle',center=[0,0],radius=8)]))
 circle['position'][1]=10
 legacy.extend([circle,item(4,'Boss',extrude=dict(sketch=3,height=8,both=False))])
-with opened(file('fixed-plane',legacy)) as w:
+old=file('fixed-plane',legacy)
+with opened(old) as w:
     before=w.measure('Boss',math.pi*512)
     w.press('Extrude 1')
     w.field(1,4)
     assert w.measure('Boss',math.pi*512)==before
-print('ok  older fixed face sketch keeps its saved placement',flush=True)
+    w.press('Select')
+    w.view('Bottom')
+    w.press('Sketch 2')
+    w.centre()
+    w.sees('Picked: 1 face')
+    w.press('Use Pick')
+    w.sees('Updated Sketch 2. It is now on the bottom of Extrude 1')
+    assert abs(float(w.measure('Boss',math.pi*512)[1].split(',')[1])+4)<.001
+    w.save(old)
+print('ok  older sketch keeps its saved placement until Use Pick attaches it',flush=True)
 PY

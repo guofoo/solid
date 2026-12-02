@@ -88,7 +88,7 @@ pub fn edit_axis(doc: &mut Document, feature: ItemId, sketch_id: ItemId, text: &
 pub fn world_matrix(doc: &Document, id: ItemId) -> M34 {
     world_matrix_from(doc,id,None)
 }
-pub fn world_matrix_from(doc:&Document, mut id:ItemId, mut frame:Option<&solid_engine::SketchFrame>) -> M34 {
+fn world_matrix_from(doc:&Document, mut id:ItemId, mut frame:Option<&solid_engine::SketchFrame>) -> M34 {
     let mut world = IDENTITY;
     while let Some(item) = doc.item(id) {
         let (p,r)=frame.take().map_or((item.position,item.rotation),|f|(f.position,f.rotation));
@@ -122,19 +122,34 @@ pub(super) fn cut_tool(doc: &Document, id: ItemId) -> bool {
         matches!(&p.kind, Kind::Combine { mode: CombineMode::Cut, inputs } if inputs[1..].contains(&id)))
 }
 
+fn removes_material(before:&solid_engine::Mesh,after:&solid_engine::Mesh,cutter_volume:f64) -> bool {
+    before.exact==after.exact && before.volume-after.volume>(cutter_volume*1e-9).max(8.*f64::EPSILON*before.volume)
+}
+
 impl State {
+    pub(super) fn sketch_matrix(&self,id:ItemId) -> M34 {
+        let frame=self.sketch_frames.get(&id).filter(|_| self.doc.sketch_attachment(id).is_some());
+        world_matrix_from(&self.doc,id,frame)
+    }
+
     pub fn new_sketch(&mut self, plane: Plane) -> String {
         let id = self.doc.add_sketch(plane);
         self.selection = vec![id];
         self.enter_editor(id, SketchTool::Line, Vec::new())
     }
     pub fn edit_sketch(&mut self) -> String {
+        if let [id]=self.selection[..] {
+            if self.doc.sketch_attachment(id).is_some() {
+                if let Some(reason)=self.failure_text(id) { return format!("{reason} Pick a flat face and press Use Pick."); }
+            }
+        }
         match self.selection.as_slice() {
             &[id] if sketch(&self.doc, id).is_some() => self.enter_editor(id, SketchTool::Pick, Vec::new()),
             _ => "Select a sketch in the tree to edit it".into(),
         }
     }
     pub(super) fn enter_editor(&mut self, id: ItemId, tool: SketchTool, face_snaps: Vec<solid_engine::P2>) -> String {
+        self.sketch_pick_target=None;
         let mut drawing = Drawing::default();
         drawing.choose(tool);
         let status = drawing.status();
@@ -225,6 +240,7 @@ impl State {
     }
     pub fn sketch_look(&self, id: ItemId) -> Option<SketchLook> {
         sketch(&self.doc, id)?;
+        if self.failures.contains_key(&id) { return None; }
         if self.editor.as_ref().is_some_and(|e| e.id == id) {
             return Some(SketchLook::Active);
         }
@@ -235,47 +251,72 @@ impl State {
     fn root_sketch(&self, id: ItemId) -> Option<&Sketch> {
         sketch(&self.doc, id).filter(|s| !s.outlines.is_empty() && self.doc.parent_of(id).is_none())
     }
-    pub(super) fn cut_selection(&self, profile:ItemId, base:ItemId) -> bool {
-        self.selection == [profile,base] || self.selection == [base,profile] ||
-            self.selection == [profile] && self.doc.sketch_attachment(profile).is_some_and(|a|a.target==base)
+    pub(super) fn cut_selection(&self, profile: ItemId, base: ItemId) -> bool {
+        self.selection == [profile, base]
+            || self.selection == [base, profile]
+            || self.selection == [profile] && self.doc.sketch_attachment(profile).is_some_and(|a| a.target == base)
     }
 
     // Validate the actual attached cutter after resolving its plane on the worker.
-    fn start_face_cut(&mut self, profile:ItemId, base:ItemId) -> String {
-        let doc=self.doc.build_snapshot();
-        let revision=self.doc.revision();
-        self.pending_cut=Some((revision,profile,base));
-        self.cut_worker.get_or_insert_with(build_worker).submit_task(move |_,stop| {
-            use solid_engine::{BuildError, Engine};
-            let validate=|| {
-                let mut engine=MeshEngine::new();
-                let stock=doc.solid_of(base).ok_or_else(||BuildError {message:"Select a body for Extrude Cut".into()})?;
-                let mut reason=BuildError { message:"Extrude Cut would not remove any material. Move the sketch onto the body.".into() };
-                let inward=doc.sketch_attachment(profile).is_some_and(|a|a.target==base);
-                let directions:&[bool]=if inward { &[true] } else { &[false,true] };
-                for &below in directions {
-                    let mut candidate=doc.build_snapshot();
-                    let Some(tool)=candidate.extrude(profile,if below {-10.} else {10.}) else { break };
-                    let Some(root)=candidate.combine_on_face(CombineMode::Cut,base,tool) else { break };
-                    let cut=candidate.solid_of(root).unwrap();
-                    let after=match engine.build_cancellable(&cut,stop) {
-                        Ok(mesh)=>mesh, Err(err)=>{reason=err;continue}
+    fn start_face_cut(&mut self, profile: ItemId, base: ItemId) -> String {
+        let doc = self.doc.build_snapshot();
+        let revision = self.doc.revision();
+        self.pending_cut = Some((revision, profile, base));
+        self.cut_worker
+            .get_or_insert_with(build_worker)
+            .submit_task(move |_, stop| {
+                use solid_engine::{BuildError, Engine};
+                let validate = || {
+                    let mut engine = MeshEngine::new();
+                    let stock = doc.solid_of(base).ok_or_else(|| BuildError {
+                        message: "Select a body for Extrude Cut".into(),
+                    })?;
+                    let mut reason = BuildError {
+                        message: "Extrude Cut would not remove any material. Move the sketch onto the body.".into(),
                     };
-                    let before=if after.exact { engine.build_cancellable(&stock,stop)? }
-                        else { MeshEngine::mesh_only().build_cancellable(&stock,stop)? };
-                    let cutter=10.*solid_engine::sketch_mesh(&doc.profile_of(profile).unwrap(),features::sketch(&doc,profile).unwrap().plane).map_or(0.,|s|s.area);
-                    if before.exact==after.exact && before.volume-after.volume>(cutter*1e-9).max(8.*f64::EPSILON*before.volume) {
-                        return Ok((u64::from(below),after));
+                    let inward = doc.sketch_attachment(profile).is_some_and(|a| a.target == base);
+                    let directions: &[bool] = if inward { &[true] } else { &[false, true] };
+                    for &below in directions {
+                        let mut candidate = doc.build_snapshot();
+                        let (root, _) = candidate
+                            .extrude_on_body(CombineMode::Cut, base, profile, if below { -10. } else { 10. })
+                            .map_err(|message| BuildError { message })?;
+                        let cut = candidate.solid_of(root).unwrap();
+                        let after = match engine.build_cancellable(&cut, stop) {
+                            Ok(mesh) => mesh,
+                            Err(err) => {
+                                reason = err;
+                                continue;
+                            }
+                        };
+                        let before = if after.exact {
+                            engine.build_cancellable(&stock, stop)?
+                        } else {
+                            MeshEngine::mesh_only().build_cancellable(&stock, stop)?
+                        };
+                        let cutter = 10.
+                            * solid_engine::sketch_mesh(
+                                &doc.profile_of(profile).unwrap(),
+                                features::sketch(&doc, profile).unwrap().plane,
+                            )
+                            .map_or(0., |s| s.area);
+                        if removes_material(&before, &after, cutter) {
+                            return Ok((u64::from(below), after));
+                        }
                     }
+                    Err(reason)
+                };
+                let answer = match validate() {
+                    Ok((below, mesh)) => (below, Ok(mesh)),
+                    Err(e) => (u64::MAX, Err(e)),
+                };
+                solid_engine::Built {
+                    revision,
+                    bodies: vec![answer],
                 }
-                Err(reason)
-            };
-            let answer=match validate() { Ok((below,mesh))=>(below,Ok(mesh)), Err(e)=>(u64::MAX,Err(e)) };
-            solid_engine::Built {revision,bodies:vec![answer]}
-        });
+            });
         "Building Extrude Cut".into()
     }
-
     fn start_cut(&mut self, profile: ItemId, base: ItemId) -> String {
         if self.doc.sketch_attachment(profile).is_some() { return self.start_face_cut(profile,base); }
         use solid_viewport::math::{cross, dot, sub};
@@ -332,7 +373,7 @@ impl State {
                     else if result.exact { solid_engine::Engine::build_cancellable(&mut validator, &base, stop) }
                     else { solid_engine::Engine::build_cancellable(&mut MeshEngine::mesh_only(), &base, stop) };
                 match reference {
-                    Ok(before) if before.exact == result.exact && before.volume-result.volume > (cutter_volume * 1e-9).max(8. * f64::EPSILON * before.volume) => {
+                    Ok(before) if removes_material(&before,&result,cutter_volume) => {
                         return solid_engine::Built { revision, bodies: vec![(u64::from(below), Ok(result))] };
                     }
                     Err(e) => failure = e,
@@ -352,7 +393,7 @@ impl State {
             !self.cut_selection(profile,base) { return None; }
         let (below, built) = reply.bodies.into_iter().next()?;
         let mesh = match built { Ok(mesh) => mesh, Err(error) => return Some(error.message) };
-        let (result, tool) = self.combine_extrusion(profile, base, CombineMode::Cut, if below == 1 { -10. } else { 10. });
+        let (result,tool)=match self.combine_extrusion(profile,base,CombineMode::Cut,if below==1 {-10.} else {10.}) {Ok(ids)=>ids,Err(e)=>return Some(e)};
         self.accept_body(result, Ok(mesh));
         Some(self.extrusion_height_note(result, tool))
     }
@@ -365,13 +406,10 @@ impl State {
         format!("{} made from {name}. {next}", self.doc.item(result).unwrap().name)
     }
 
-    fn combine_extrusion(&mut self, profile: ItemId, base: ItemId, mode: CombineMode, height: f64) -> (ItemId, ItemId) {
-        self.doc.begin_group();
-        let tool = self.doc.extrude(profile, height).expect("validated root sketch");
-        let result = self.doc.combine_on_face(mode, base, tool).expect("validated feature inputs");
-        self.doc.end_group();
+    fn combine_extrusion(&mut self, profile: ItemId, base: ItemId, mode: CombineMode, height: f64) -> Result<(ItemId,ItemId),String> {
+        let (result,tool)=self.doc.extrude_on_body(mode,base,profile,height)?;
         self.selection = vec![if mode == CombineMode::Union { tool } else { result }];
-        (result, tool)
+        Ok((result, tool))
     }
 
     #[cfg(test)]
@@ -422,7 +460,7 @@ impl State {
             if let Err(reason) = self.doc.check_feature_inputs(&[base]) { return reason; }
             if self.doc.remaining_item_ids() < 2 { return "There are not enough item ids for this edit".into(); }
             if feature == Feature::Cut { return self.start_cut(profile, base); }
-            let (result, tool) = self.combine_extrusion(profile, base, CombineMode::Union, 10.);
+            let (result,tool)=match self.combine_extrusion(profile,base,CombineMode::Union,10.) {Ok(ids)=>ids,Err(e)=>return e};
             return self.extrusion_height_note(result, tool);
         }
         let &[id] = self.selection.as_slice() else {
@@ -445,23 +483,17 @@ impl State {
         };
         let s = self.root_sketch(id).ok_or(need)?;
         self.doc.check_feature_inputs(&[id])?;
-        let item = self.doc.item(id).unwrap();
         let profile = self.doc.profile_of(id).unwrap();
         let mut bodies = Vec::new();
-        let mut candidate = |turn| bodies.push((id, Solid::Placed {
-            solid: Box::new(turn), position: item.position, rotation: item.rotation,
-        }));
+        let candidate = |turn| (id,self.doc.placed_sketch_feature(id,turn).expect("selected sketch"));
         for (_, ends) in loose_lines(s) {
-            candidate(Solid::RevolveAbout {
+            bodies.push(candidate(Solid::RevolveAbout {
                 profile: profile.clone(), plane: s.plane, angle: 360.,
                 axis: ends.map(|p| dimensions::lookup(&s.points, p).unwrap()),
-            });
+            }));
         }
         if bodies.is_empty() {
-            bodies.push((id, Solid::Placed {
-                solid: Box::new(Solid::Revolve { profile, plane: s.plane, angle: 360. }),
-                position: item.position, rotation: item.rotation,
-            }));
+            bodies.push(candidate(Solid::Revolve {profile,plane:s.plane,angle:360.}));
         }
         Ok(Job { revision: self.doc.revision(), bodies })
     }
