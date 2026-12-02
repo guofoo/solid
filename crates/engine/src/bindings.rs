@@ -627,7 +627,7 @@ impl Bindings {
                     }
                     if edge {
                         resolved[i].point = mesh.edge_info[id].middle;
-                    } else if let [_,Some(a),Some(b)]=tag.picks.as_slice() {
+                    } else if let (false, [_, Some(a), Some(b)]) = (opening, tag.picks.as_slice()) {
                         resolved[i]=mesh.hole_between_edges(id,[a,b]).map_err(|err|BuildError::new(format!("{}: {}",tag.label,err.message)))?;
                     } else {
                         resolved[i] = mesh.named_face_pick(n, click, opening)?;

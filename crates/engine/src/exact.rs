@@ -197,7 +197,7 @@ impl Exact {
                     if reverse { corners.swap(0, 1); }
                     named_members.insert(member, mesh.part_edges.len());
                     mesh.part_edges.push(crate::part_reference::PartEdge {
-                        display_edge: None,
+                        display_edge: None, unique:true,
                         name, shape: curve, points: edge.points.clone().into(), faces: sides, corner_faces: Arc::new(corners),
                     });
                 } else {
@@ -211,6 +211,22 @@ impl Exact {
         let mut multiplicity = HashMap::new();
         for edge in &mesh.part_edges {
             *multiplicity.entry(edge.name.faces.clone()).or_insert(0) += 1;
+        }
+        // Distinct trimmed members occasionally have the same adjacent and end faces.
+        // Keep them for diagnosing a split, but a fresh pick cannot name either uniquely.
+        let ambiguous = {
+            let mut names = HashMap::new();
+            let mut duplicates = Vec::new();
+            for (i,edge) in mesh.part_edges.iter().enumerate().filter(|(_,e)| multiplicity[&e.name.faces] > 1) {
+                if let Some(first) = names.insert((&edge.name.faces,&edge.name.ends),i) {
+                    duplicates.extend([first,i]);
+                }
+            }
+            duplicates
+        };
+        for i in ambiguous {
+            mesh.part_edges[i].unique=false;
+            mesh.incomplete_reference_faces.extend(mesh.part_edges[i].faces);
         }
         for edge in &mut mesh.part_edges {
             if multiplicity[&edge.name.faces] == 1 && matches!(edge.shape, crate::part_reference::SpatialCurve::Line(..))

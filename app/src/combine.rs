@@ -529,14 +529,13 @@ impl State {
             })
             .collect();
         // Editing a sketch invalidates its solution immediately. Its support edges remain
-        // pickable between clicks if their geometry did not change. Avoid a deep recursive
-        // recipe comparison for the same large histories we already measure on demand.
+        // pickable between clicks when only this sketch has been edited. This check
+        // is independent of history depth, including when the stock has sketches of its own.
         let keep_edges = self.editor.as_ref().and_then(|e| {
-            if self.doc.items().len() > EAGER_DEPTH { return None; }
             let old = self.nested_builds.submitted.as_ref()?.iter().find(|r| r.0 == e.id)?;
             let new = bodies.iter().find(|r| r.0 == e.id)?;
             match (&old.1, &new.1) {
-                (Solid::OnFace(a), Solid::OnFace(b)) if a.same_projection(b) => Some(e.id),
+                (Solid::OnFace(a), Solid::OnFace(b)) if self.doc.only_item_edited_since(e.id, a.source.revision()) && a.same_support_grid(b) => Some(e.id),
                 _ => None,
             }
         });

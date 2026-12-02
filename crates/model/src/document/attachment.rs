@@ -174,7 +174,7 @@ impl Document {
             source_placement: self.source_pose_for_sketch(id, a.target),
             id,
             sketch: item.name.clone(),
-            references: match self.part_recipe(item) { Ok(r)=>r,Err(reason)=>return Some(Solid::Invalid(reason)) },
+            references: self.part_recipe(item),
             usage,
         })))
     }

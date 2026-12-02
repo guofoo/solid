@@ -20,15 +20,8 @@ fn a_wall_bore_holds_two_edge_distances_after_resizing_and_reopening() {
     let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
     let edges = mesh.project_edges(&name, frame).unwrap();
     let sk = doc.add_sketch(plane);
-    doc.attach_sketch(
-        sk,
-        plate,
-        name,
-        grid,
-        plane,
-        (frame.position, frame.rotation),
-    )
-    .unwrap();
+    doc.attach_sketch(sk, plate, name, grid, plane, (frame.position, frame.rotation))
+        .unwrap();
     doc.try_sketch_add(
         sk,
         Outline::Circle {
@@ -37,21 +30,20 @@ fn a_wall_bore_holds_two_edge_distances_after_resizing_and_reopening() {
         },
     )
     .unwrap();
-    let circle = doc.sketch_geometry(sk).unwrap().curves[0]
-        .1
-        .center()
-        .unwrap();
+    let circle = doc.sketch_geometry(sk).unwrap().curves[0].1.center().unwrap();
     for (axis, side, distance) in [(0, 40., 20.), (1, 30., 15.)] {
-        let edge=edges.iter().find(|e|e.boundary && matches!(e.curve, Some(ProjectedCurve::Line{a,b}) if a[axis]==side && b[axis]==side)).unwrap();
-        let line = doc
-            .convert_edges(sk, std::slice::from_ref(edge), true)
-            .unwrap()[0];
+        let edge = edges
+            .iter()
+            .find(|e| {
+                e.boundary
+                    && matches!(e.curve, Some(ProjectedCurve::Line{a,b}) if a[axis]==side && b[axis]==side)
+            })
+            .unwrap();
+        let line = doc.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[0];
         doc.sketch_constrain_many(sk, &[Constraint::DistanceToLine(circle, line, distance)])
             .unwrap();
     }
-    let (cut, _) = doc
-        .extrude_on_body(CombineMode::Cut, plate, sk, -10.)
-        .unwrap();
+    let (cut, _) = doc.extrude_on_body(CombineMode::Cut, plate, sk, -10.).unwrap();
     for (width, depth) in [(80., 60.), (140., 110.), (34., 26.)] {
         doc.set_shape(
             plate,
@@ -68,16 +60,13 @@ fn a_wall_bore_holds_two_edge_distances_after_resizing_and_reopening() {
             let g = q.sketch_geometry.as_ref().unwrap();
             let p = g.points.iter().find(|(id, _)| *id == circle).unwrap().1;
             assert!(
-                (p[0] - (width / 2. - 20.)).abs() < 1e-5
-                    && (p[1] - (depth / 2. - 15.)).abs() < 1e-5,
+                (p[0] - (width / 2. - 20.)).abs() < 1e-5 && (p[1] - (depth / 2. - 15.)).abs() < 1e-5,
                 "{p:?}"
             );
             let body = engine.build(&d.tagged_solid_of(cut).unwrap()).unwrap();
             assert!(
                 body.exact
-                    && (body.volume
-                        - 10. * (width * depth - std::f64::consts::PI * 3.5f64.powi(2)))
-                    .abs()
+                    && (body.volume - 10. * (width * depth - std::f64::consts::PI * 3.5f64.powi(2))).abs()
                         < 1e-5
             );
             let frame = q.sketch_frame.unwrap();
@@ -91,13 +80,7 @@ fn a_wall_bore_holds_two_edge_distances_after_resizing_and_reopening() {
     }
 }
 
-fn attached_box() -> (
-    Document,
-    u64,
-    u64,
-    MeshEngine,
-    Vec<solid_engine::ProjectedEdge>,
-) {
+fn attached_box() -> (Document, u64, u64, MeshEngine, Vec<solid_engine::ProjectedEdge>) {
     let mut doc = Document::new();
     let plate = doc.add(ShapeKind::Box);
     doc.set_shape(
@@ -115,15 +98,8 @@ fn attached_box() -> (
     let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
     let edges = mesh.project_edges(&name, frame).unwrap();
     let sk = doc.add_sketch(plane);
-    doc.attach_sketch(
-        sk,
-        plate,
-        name,
-        grid,
-        plane,
-        (frame.position, frame.rotation),
-    )
-    .unwrap();
+    doc.attach_sketch(sk, plate, name, grid, plane, (frame.position, frame.rotation))
+        .unwrap();
     (doc, plate, sk, engine, edges)
 }
 
@@ -157,9 +133,7 @@ fn two_converted_and_two_drawn_edges_make_a_flush_boss_through_resizing_and_reop
         .unwrap()
         .0;
     doc.sketch_constrain(sk, Constraint::Fix(corner)).unwrap();
-    let (root, _) = doc
-        .extrude_on_body(CombineMode::Union, stock, sk, 8.)
-        .unwrap();
+    let (root, _) = doc.extrude_on_body(CombineMode::Union, stock, sk, 8.).unwrap();
     for (w, d) in [(80., 60.), (120., 60.), (120., 90.), (60., 40.)] {
         doc.set_shape(
             stock,
@@ -186,11 +160,7 @@ fn two_converted_and_two_drawn_edges_make_a_flush_boss_through_resizing_and_reop
 fn one_face_converts_to_one_fully_constrained_outline_and_undo_releases_every_edge() {
     let (mut doc, _, sk, _, edges) = attached_box();
     let before = doc.to_json();
-    let face = edges
-        .iter()
-        .filter(|e| e.boundary)
-        .cloned()
-        .collect::<Vec<_>>();
+    let face = edges.iter().filter(|e| e.boundary).cloned().collect::<Vec<_>>();
     let ids = doc.convert_edges(sk, &face, false).unwrap();
     assert_eq!(ids.len(), 4);
     assert_eq!(doc.profile_of(sk).unwrap().outlines.len(), 1);
@@ -218,14 +188,9 @@ fn a_shortened_plate_rejects_a_conflicting_dimension_and_keeps_the_authored_sket
     let (mut doc, stock, sk, mut eng, edges) = attached_box();
     let edge = edges
         .iter()
-        .find(|e| {
-            e.boundary
-                && matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[0]==40. && b[0]==40.)
-        })
+        .find(|e| e.boundary && matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[0]==40. && b[0]==40.))
         .unwrap();
-    let c = doc
-        .convert_edges(sk, std::slice::from_ref(edge), true)
-        .unwrap()[0];
+    let c = doc.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[0];
     doc.try_sketch_add(
         sk,
         Outline::Circle {
@@ -240,9 +205,7 @@ fn a_shortened_plate_rejects_a_conflicting_dimension_and_keeps_the_authored_sket
         .sketch_constrain(sk, Constraint::DistanceToLine(p, c, 20.))
         .unwrap();
     doc.sketch_constrain(sk, Constraint::Fix(p)).unwrap();
-    let (cut, _) = doc
-        .extrude_on_body(CombineMode::Cut, stock, sk, -10.)
-        .unwrap();
+    let (cut, _) = doc.extrude_on_body(CombineMode::Cut, stock, sk, -10.).unwrap();
     let good = eng.build(&doc.tagged_solid_of(cut).unwrap()).unwrap();
     assert!(good.exact);
     doc.set_shape(
@@ -263,9 +226,7 @@ fn a_shortened_plate_rejects_a_conflicting_dimension_and_keeps_the_authored_sket
     assert!(doc.undo());
     assert_eq!(
         good.volume,
-        eng.build(&doc.tagged_solid_of(cut).unwrap())
-            .unwrap()
-            .volume
+        eng.build(&doc.tagged_solid_of(cut).unwrap()).unwrap().volume
     );
 }
 
@@ -291,8 +252,7 @@ fn a_hole_driven_by_two_edges_follows_them_inward_and_outward_and_roundtrips() {
         edges
             .iter()
             .find(|e| {
-                e.boundary
-                    && matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[axis]==v&&b[axis]==v)
+                e.boundary && matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[axis]==v&&b[axis]==v)
             })
             .unwrap()
             .name
@@ -317,12 +277,8 @@ fn a_hole_driven_by_two_edges_follows_them_inward_and_outward_and_roundtrips() {
         for loaded in [&doc, &Document::from_json(&doc.to_json()).unwrap()] {
             let mesh = engine.build(&loaded.tagged_solid_of(id).unwrap()).unwrap();
             assert!(mesh.exact);
-            assert!(mesh
-                .edge_at([w / 2. - 20. + 3.5, 5., -(d / 2. - 15.)])
-                .is_some());
-            assert!(
-                (mesh.volume - (w * d - std::f64::consts::PI * 3.5f64.powi(2)) * 10.).abs() < 1e-5
-            );
+            assert!(mesh.edge_at([w / 2. - 20. + 3.5, 5., -(d / 2. - 15.)]).is_some());
+            assert!((mesh.volume - (w * d - std::f64::consts::PI * 3.5f64.powi(2)) * 10.).abs() < 1e-5);
         }
     }
 }
@@ -332,153 +288,383 @@ fn a_joined_bracket_wall_exposes_both_the_top_and_the_end_for_dimensions() {
     let mut d = Document::new();
     let foot = d.add(ShapeKind::Box);
     let wall = d.add(ShapeKind::Box);
-    for (id, size, pos) in [(foot,[80.,6.,30.],[0.,-27.,12.]),(wall,[80.,60.,6.],[0.;3])] {
-        d.set_shape(id,Shape::Box{width:size[0],height:size[1],depth:size[2]});
-        d.set_position(id,pos);
+    for (id, size, pos) in [
+        (foot, [80., 6., 30.], [0., -27., 12.]),
+        (wall, [80., 60., 6.], [0.; 3]),
+    ] {
+        d.set_shape(
+            id,
+            Shape::Box {
+                width: size[0],
+                height: size[1],
+                depth: size[2],
+            },
+        );
+        d.set_position(id, pos);
     }
-    let base=d.combine(CombineMode::Union,&[foot,wall]).unwrap();
-    let mut engine=MeshEngine::new();
-    let mesh=engine.build(&d.tagged_solid_of(base).unwrap()).unwrap();
-    let i=mesh.face_at([20.,15.,3.],[0.,0.,1.]).unwrap() as usize;
-    let (name,grid,plane)=mesh.sketch_support(i).unwrap();
-    let frame=mesh.resolve_sketch_plane(&name,&grid,plane).unwrap();
-    let edges=mesh.project_edges(&name,frame).unwrap();
-    for (axis,value) in [(0,40.), (1,30.)] {
-        assert!(edges.iter().any(|e|e.boundary&&matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[axis]==value && b[axis]==value)), "{name:?} {frame:?}: {edges:#?}");
+    let base = d.combine(CombineMode::Union, &[foot, wall]).unwrap();
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&d.tagged_solid_of(base).unwrap()).unwrap();
+    let i = mesh.face_at([20., 15., 3.], [0., 0., 1.]).unwrap() as usize;
+    let (name, grid, plane) = mesh.sketch_support(i).unwrap();
+    let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let edges = mesh.project_edges(&name, frame).unwrap();
+    for (axis, value) in [(0, 40.), (1, 30.)] {
+        assert!(
+            edges.iter().any(|e| e.boundary
+                && matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[axis]==value && b[axis]==value)),
+            "{name:?} {frame:?}: {edges:#?}"
+        );
     }
 }
 
 fn sketch_data(doc: &Document, id: u64) -> &solid_model::Sketch {
-    let solid_model::Kind::Sketch(s) = &doc.item(id).unwrap().kind else { panic!("expected a sketch") };
+    let solid_model::Kind::Sketch(s) = &doc.item(id).unwrap().kind else {
+        panic!("expected a sketch")
+    };
     s
 }
 
 #[test]
 fn releasing_one_of_two_snaps_leaves_the_other_point_on_the_shortened_edge() {
     let (mut doc, stock, sketch, mut engine, edges) = attached_box();
-    let source = edges.iter().find(|e| e.boundary && matches!(e.curve,
-        Some(ProjectedCurve::Line{a,b}) if a[1]==30. && b[1]==30.)).unwrap();
-    let line = doc.convert_edges(sketch,std::slice::from_ref(source),true).unwrap()[0];
+    let source = edges
+        .iter()
+        .find(|e| {
+            e.boundary
+                && matches!(e.curve,
+        Some(ProjectedCurve::Line{a,b}) if a[1]==30. && b[1]==30.)
+        })
+        .unwrap();
+    let line = doc
+        .convert_edges(sketch, std::slice::from_ref(source), true)
+        .unwrap()[0];
     let mut snaps = Vec::new();
-    for x in [-36.,32.] {
-        let k = doc.try_sketch_add(sketch,Outline::Circle{center:[x,30.],radius:2.}).unwrap();
-        let s=sketch_data(&doc, sketch);
-        let circle=s.outlines.iter().find(|r|r.0==k).unwrap().1[0];
-        let p=s.curves.iter().find(|r|r.0==circle).unwrap().1.center().unwrap();
-        let label=doc.sketch_constrain(sketch,Constraint::PointOn(p,line)).unwrap();
-        assert_eq!(sketch_data(&doc, sketch).part_links(Some(p),None),[(line,Some(label))]);
-        snaps.push((p,label));
+    for x in [-36., 32.] {
+        let k = doc
+            .try_sketch_add(
+                sketch,
+                Outline::Circle {
+                    center: [x, 30.],
+                    radius: 2.,
+                },
+            )
+            .unwrap();
+        let s = sketch_data(&doc, sketch);
+        let circle = s.outlines.iter().find(|r| r.0 == k).unwrap().1[0];
+        let p = s
+            .curves
+            .iter()
+            .find(|r| r.0 == circle)
+            .unwrap()
+            .1
+            .center()
+            .unwrap();
+        let label = doc
+            .sketch_constrain(sketch, Constraint::PointOn(p, line))
+            .unwrap();
+        assert_eq!(
+            sketch_data(&doc, sketch).part_links(Some(p), None),
+            [(line, Some(label))]
+        );
+        snaps.push((p, label));
     }
-    doc.release_part_link(sketch,line,snaps[0].1).unwrap();
-    doc.set_shape(stock,Shape::Box{width:40.,height:10.,depth:40.});
-    let mesh=engine.build(&doc.sketch_plane_query(sketch).unwrap()).unwrap();
-    let g=mesh.sketch_geometry.as_ref().unwrap();
-    for (p,at) in [(snaps[0].0,[-36.,30.]),(snaps[1].0,[20.,20.])] {
-        let xy = g.points.iter().find(|r|r.0==p).unwrap().1;
-        assert!((xy[0]-at[0]).hypot(xy[1]-at[1])<1e-5,"{xy:?} {at:?}");
+    doc.release_part_links(sketch, line, &[snaps[0].1]).unwrap();
+    doc.set_shape(
+        stock,
+        Shape::Box {
+            width: 40.,
+            height: 10.,
+            depth: 40.,
+        },
+    );
+    let mesh = engine.build(&doc.sketch_plane_query(sketch).unwrap()).unwrap();
+    let g = mesh.sketch_geometry.as_ref().unwrap();
+    for (p, at) in [(snaps[0].0, [-36., 30.]), (snaps[1].0, [20., 20.])] {
+        let xy = g.points.iter().find(|r| r.0 == p).unwrap().1;
+        assert!((xy[0] - at[0]).hypot(xy[1] - at[1]) < 1e-5, "{xy:?} {at:?}");
     }
-    doc.edit_on_part(sketch,Some(g),|d|d.release_part_link(sketch,line,snaps[1].1)).unwrap();
+    doc.edit_on_part(sketch, Some(g), |d| {
+        d.release_part_links(sketch, line, &[snaps[1].1])
+    })
+    .unwrap();
     assert!(!doc.to_json().contains("part_curves"));
     assert!(doc.undo());
-    assert_eq!(sketch_data(&doc, sketch).part_curves.len(),1);
+    assert_eq!(sketch_data(&doc, sketch).part_curves.len(), 1);
 }
 
 #[test]
 fn a_converted_rectangle_can_be_deleted_but_cannot_be_resized_or_trimmed_in_the_sketch() {
-    let (mut doc, _, sk, _, edges)=attached_box();
-    let all:Vec<_>=edges.into_iter().filter(|e|e.boundary).collect();
-    let ids=doc.convert_edges(sk,&all,false).unwrap();
-    let s=sketch_data(&doc, sk);
-    let outline=s.outlines[0].0;
-    let corner=s.points[0].0;
-    let before=doc.to_json();
-    assert!(doc.try_sketch_set(sk,outline,Outline::Rect{center:[0.,0.],size:[44.,33.]}).is_err());
-    assert!(doc.sketch_fillet_corners(sk,&[corner],1.).is_err());
-    assert_eq!(doc.to_json(),before);
-    doc.sketch_remove_curve(sk,ids[0]).unwrap();
-    assert_eq!(Document::from_json(&doc.to_json()).unwrap().item(sk),doc.item(sk));
+    let (mut doc, _, sk, _, edges) = attached_box();
+    let all: Vec<_> = edges.into_iter().filter(|e| e.boundary).collect();
+    let ids = doc.convert_edges(sk, &all, false).unwrap();
+    let s = sketch_data(&doc, sk);
+    let outline = s.outlines[0].0;
+    let corner = s.points[0].0;
+    let before = doc.to_json();
+    assert!(doc
+        .try_sketch_set(
+            sk,
+            outline,
+            Outline::Rect {
+                center: [0., 0.],
+                size: [44., 33.]
+            }
+        )
+        .is_err());
+    assert!(doc.sketch_fillet_corners(sk, &[corner], 1.).is_err());
+    assert_eq!(doc.to_json(), before);
+    doc.sketch_remove_curve(sk, ids[0]).unwrap();
+    assert_eq!(
+        Document::from_json(&doc.to_json()).unwrap().item(sk),
+        doc.item(sk)
+    );
 }
 
 #[test]
 fn a_missing_edge_can_be_replaced_and_an_impossible_repick_is_atomic() {
-    let (mut doc, stock, sk, mut eng, edges)=attached_box();
-    let near=edges.iter().find(|e|e.boundary&&matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[0]==40. && b[0]==40.)).unwrap();
-    let far=edges.iter().find(|e|e.boundary&&matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[0]==-40. && b[0]==-40.)).unwrap();
-    let line=doc.convert_edges(sk,std::slice::from_ref(near),true).unwrap()[0];
-    let outline=doc.try_sketch_add(sk,Outline::Circle{center:[12.,3.],radius:3.}).unwrap();
-    let s=sketch_data(&doc, sk);
-    let id=s.outlines.iter().find(|r|r.0==outline).unwrap().1[0];
-    let p=s.curves.iter().find(|r|r.0==id).unwrap().1.center().unwrap();
-    doc.sketch_constrain_many(sk,&[Constraint::Fix(p),Constraint::DistanceToLine(p,line,28.)]).unwrap();
-    let before=doc.to_json();
-    assert!(doc.replace_part_edge(sk,line,far,None,&edges).unwrap_err().contains("conflict"));
-    assert_eq!(doc.to_json(),before);
-    let mut names=doc.item(sk).unwrap().pick_names.clone();
-    names[1]=None;
-    doc.set_pick_names(sk,names);
-    let query=eng.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
-    assert!(query.sketch_error.as_ref().unwrap().message.contains("saved support edge"));
+    let (mut doc, stock, sk, mut eng, edges) = attached_box();
+    let near = edges
+        .iter()
+        .find(|e| e.boundary && matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[0]==40. && b[0]==40.))
+        .unwrap();
+    let far = edges
+        .iter()
+        .find(|e| e.boundary && matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[0]==-40. && b[0]==-40.))
+        .unwrap();
+    let line = doc.convert_edges(sk, std::slice::from_ref(near), true).unwrap()[0];
+    let outline = doc
+        .try_sketch_add(
+            sk,
+            Outline::Circle {
+                center: [12., 3.],
+                radius: 3.,
+            },
+        )
+        .unwrap();
+    let s = sketch_data(&doc, sk);
+    let id = s.outlines.iter().find(|r| r.0 == outline).unwrap().1[0];
+    let p = s.curves.iter().find(|r| r.0 == id).unwrap().1.center().unwrap();
+    doc.sketch_constrain_many(
+        sk,
+        &[Constraint::Fix(p), Constraint::DistanceToLine(p, line, 28.)],
+    )
+    .unwrap();
+    let before = doc.to_json();
+    assert!(doc
+        .replace_part_edge(sk, line, &[], far, None, &edges)
+        .unwrap_err()
+        .contains("conflict"));
+    assert_eq!(doc.to_json(), before);
+    let mut names = doc.item(sk).unwrap().pick_names.clone();
+    names[1] = None;
+    doc.set_pick_names(sk, names);
+    let query = eng.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
+    assert!(query
+        .sketch_error
+        .as_ref()
+        .unwrap()
+        .message
+        .contains("saved support edge"));
     assert!(!query.sketch_edges.is_empty());
-    doc.replace_part_edge(sk,line,near,None,&query.sketch_edges).unwrap();
-    assert_eq!(doc.to_json(),before);
+    doc.replace_part_edge(sk, line, &[], near, None, &query.sketch_edges)
+        .unwrap();
+    assert_eq!(doc.to_json(), before);
     assert!(eng.build(&doc.tagged_solid_of(stock).unwrap()).unwrap().exact);
 }
 
 #[test]
 fn duplicate_keeps_a_projected_outline_on_its_own_rotated_stock_and_refuses_a_cycle() {
-    let (mut d,stock,sk,mut engine,edges)=attached_box();
-    d.convert_edges(sk,&edges.into_iter().filter(|e|e.boundary).collect::<Vec<_>>(),false).unwrap();
-    let (joined,_) = d.extrude_on_body(CombineMode::Union,stock,sk,7.).unwrap();
-    assert!(d.check_sketch_support(sk,joined).unwrap_err().contains("depends"));
-    let copy=d.duplicate(&[joined])[0];
-    let copy_stock=d.inputs_of(copy)[0].id;
-    let extrude=d.inputs_of(copy)[1].id;
-    let copy_sk=d.inputs_of(extrude)[0].id;
-    assert_eq!(d.sketch_attachment(copy_sk).unwrap().target,copy_stock);
-    d.set_shape(copy_stock,Shape::Box{width:100.,height:8.,depth:70.});
-    d.set_rotation(copy,[21.,39.,-17.]);
-    let opened=Document::from_json(&d.to_json()).unwrap();
-    for (id,expected) in [(copy,100.*70.*15.),(joined,80.*60.*17.)] {
-        let mesh=engine.build(&opened.tagged_solid_of(id).unwrap()).unwrap();
-        assert!(mesh.exact&&(mesh.volume-expected).abs()<1e-4,"{}",mesh.volume);
+    let (mut d, stock, sk, mut engine, edges) = attached_box();
+    d.convert_edges(
+        sk,
+        &edges.into_iter().filter(|e| e.boundary).collect::<Vec<_>>(),
+        false,
+    )
+    .unwrap();
+    let (joined, _) = d.extrude_on_body(CombineMode::Union, stock, sk, 7.).unwrap();
+    assert!(d
+        .check_sketch_support(sk, joined)
+        .unwrap_err()
+        .contains("depends"));
+    let copy = d.duplicate(&[joined])[0];
+    let copy_stock = d.inputs_of(copy)[0].id;
+    let extrude = d.inputs_of(copy)[1].id;
+    let copy_sk = d.inputs_of(extrude)[0].id;
+    assert_eq!(d.sketch_attachment(copy_sk).unwrap().target, copy_stock);
+    d.set_shape(
+        copy_stock,
+        Shape::Box {
+            width: 100.,
+            height: 8.,
+            depth: 70.,
+        },
+    );
+    d.set_rotation(copy, [21., 39., -17.]);
+    let opened = Document::from_json(&d.to_json()).unwrap();
+    for (id, expected) in [(copy, 100. * 70. * 15.), (joined, 80. * 60. * 17.)] {
+        let mesh = engine.build(&opened.tagged_solid_of(id).unwrap()).unwrap();
+        assert!(
+            mesh.exact && (mesh.volume - expected).abs() < 1e-4,
+            "{}",
+            mesh.volume
+        );
     }
 }
 
 #[test]
 fn a_named_linear_dimension_to_a_support_edge_keeps_both_ends_of_the_other_line_parallel() {
     use solid_model::{LooseCurve, SketchPoint};
-    let (mut d,stock,sk,mut engine,edges)=attached_box();
-    let edge=edges.iter().find(|e|e.boundary&&matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[1]==30.&&b[1]==30.)).unwrap();
-    let source=d.convert_edges(sk,std::slice::from_ref(edge),true).unwrap()[0];
-    let drawn=d.sketch_add_curve(sk,LooseCurve::Line{a:SketchPoint::At([-10.,15.]),b:SketchPoint::At([12.,15.])}).unwrap();
-    let g=d.sketch_geometry(sk).unwrap();
-    let (a,b)=g.curves.iter().find(|r|r.0==drawn).unwrap().1.ends().unwrap();
-    d.sketch_constrain_many(sk,&[Constraint::DistanceToLine(a,source,15.),Constraint::Parallel(drawn,source)]).unwrap();
-    for depth in [80.,26.] {
-        d.set_shape(stock,Shape::Box{width:80.,height:10.,depth});
-        let mesh=engine.build(&d.sketch_plane_query(sk).unwrap()).unwrap();
-        let g=mesh.sketch_geometry.as_ref().unwrap();
-        for point in [a,b] {
-            let xy=g.points.iter().find(|r|r.0==point).unwrap().1;
-            assert!((xy[1]-(depth/2.-15.)).abs()<1e-5,"{xy:?}");
+    let (mut d, stock, sk, mut engine, edges) = attached_box();
+    let edge = edges
+        .iter()
+        .find(|e| e.boundary && matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[1]==30.&&b[1]==30.))
+        .unwrap();
+    let source = d.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[0];
+    let drawn = d
+        .sketch_add_curve(
+            sk,
+            LooseCurve::Line {
+                a: SketchPoint::At([-10., 15.]),
+                b: SketchPoint::At([12., 15.]),
+            },
+        )
+        .unwrap();
+    let g = d.sketch_geometry(sk).unwrap();
+    let (a, b) = g.curves.iter().find(|r| r.0 == drawn).unwrap().1.ends().unwrap();
+    d.sketch_constrain_many(
+        sk,
+        &[
+            Constraint::DistanceToLine(a, source, 15.),
+            Constraint::Parallel(drawn, source),
+        ],
+    )
+    .unwrap();
+    for depth in [80., 26.] {
+        d.set_shape(
+            stock,
+            Shape::Box {
+                width: 80.,
+                height: 10.,
+                depth,
+            },
+        );
+        let mesh = engine.build(&d.sketch_plane_query(sk).unwrap()).unwrap();
+        let g = mesh.sketch_geometry.as_ref().unwrap();
+        for point in [a, b] {
+            let xy = g.points.iter().find(|r| r.0 == point).unwrap().1;
+            assert!((xy[1] - (depth / 2. - 15.)).abs() < 1e-5, "{xy:?}");
         }
     }
+    let sketch = sketch_data(&d, sk);
+    let links = sketch.curve_part_links(drawn);
+    assert_eq!(links.len(), 2);
+    let labels = links.into_iter().map(|(_, id)| id.unwrap()).collect::<Vec<_>>();
+    d.release_part_links(sk, source, &labels).unwrap();
+    assert!(sketch_data(&d, sk).part_curves.is_empty());
+    assert!(d.sketch_geometry(sk).unwrap().constraints.is_empty());
+    assert!(d.undo());
+    assert_eq!(sketch_data(&d, sk).curve_part_links(drawn).len(), 2);
 }
 
 #[test]
 fn converting_a_whole_face_closes_the_outline_when_an_edge_already_drives_a_dimension() {
-    let (mut doc,_,sk,mut engine,edges)=attached_box();
-    let border=edges.into_iter().filter(|e|e.boundary).collect::<Vec<_>>();
-    let auxiliary=doc.convert_edges(sk, &border[2..3],true).unwrap()[0];
-    doc.try_sketch_add(sk,Outline::Circle{center:[10.,10.],radius:2.}).unwrap();
-    let g=doc.sketch_geometry(sk).unwrap();
-    let center=g.curves.iter().find_map(|(_,c)|c.center()).unwrap();
-    let line=border[2].curve.unwrap();
-    let foot=line.nearest([10.,10.]);
-    doc.sketch_constrain_many(sk,&[Constraint::DistanceToLine(center,auxiliary,(foot[0]-10.).hypot(foot[1]-10.))]).unwrap();
-    doc.convert_edges(sk,&border,false).unwrap();
-    let p=doc.profile_of(sk).unwrap();
-    assert_eq!(p.outlines.len(),2,"one rectangle and one circle");
-    let query=engine.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
+    let (mut doc, _, sk, mut engine, edges) = attached_box();
+    let border = edges.into_iter().filter(|e| e.boundary).collect::<Vec<_>>();
+    let auxiliary = doc.convert_edges(sk, &border[2..3], true).unwrap()[0];
+    doc.try_sketch_add(
+        sk,
+        Outline::Circle {
+            center: [10., 10.],
+            radius: 2.,
+        },
+    )
+    .unwrap();
+    let g = doc.sketch_geometry(sk).unwrap();
+    let center = g.curves.iter().find_map(|(_, c)| c.center()).unwrap();
+    let line = border[2].curve.unwrap();
+    let foot = line.nearest([10., 10.]);
+    doc.sketch_constrain_many(
+        sk,
+        &[Constraint::DistanceToLine(
+            center,
+            auxiliary,
+            (foot[0] - 10.).hypot(foot[1] - 10.),
+        )],
+    )
+    .unwrap();
+    doc.convert_edges(sk, &border, false).unwrap();
+    let p = doc.profile_of(sk).unwrap();
+    assert_eq!(p.outlines.len(), 2, "one rectangle and one circle");
+    let query = engine.build(&doc.sketch_plane_query(sk).unwrap()).unwrap();
     assert!(query.sketch_error.is_none());
+}
+
+#[test]
+fn a_plane_keeps_its_own_file_version_and_only_a_part_reference_promotes_the_document() {
+    let (mut doc, _, sk, _, edges) = attached_box();
+    let version = |doc: &Document| -> u64 {
+        doc.to_json()
+            .lines()
+            .find_map(|l| {
+                l.trim()
+                    .strip_prefix("\"version\": ")?
+                    .trim_end_matches(',')
+                    .parse()
+                    .ok()
+            })
+            .unwrap()
+    };
+    assert_eq!(version(&doc), 16);
+    doc.add_reference_plane(
+        solid_model::ReferencePlane {
+            support: solid_model::PlaneSupport::Base(solid_engine::Plane::Xy),
+            offset: 7.,
+        },
+        vec![],
+    )
+    .unwrap();
+    assert_eq!(version(&doc), 19);
+    let edge = edges.iter().find(|e| e.boundary).unwrap();
+    let line = doc.convert_edges(sk, std::slice::from_ref(edge), false).unwrap()[0];
+    assert!(version(&doc) > 20);
+    let saved = doc.to_json();
+    let mut loaded = Document::from_json(&saved).unwrap();
+    assert_eq!(loaded.to_json(), saved);
+    loaded.release_part_edge(sk, line).unwrap();
+    assert_eq!(version(&loaded), 19);
+}
+
+#[test]
+fn editing_only_the_sketch_keeps_its_stock_but_an_edit_to_the_stock_or_undo_invalidates_it() {
+    let (mut doc, plate, sk, _, _) = attached_box();
+    let rev = doc.revision();
+    doc.try_sketch_add(
+        sk,
+        Outline::Circle {
+            center: [0., 0.],
+            radius: 2.,
+        },
+    )
+    .unwrap();
+    doc.try_sketch_add(
+        sk,
+        Outline::Circle {
+            center: [10., 0.],
+            radius: 2.,
+        },
+    )
+    .unwrap();
+    assert!(doc.only_item_edited_since(sk, rev));
+    doc.set_shape(
+        plate,
+        Shape::Box {
+            width: 70.,
+            height: 10.,
+            depth: 50.,
+        },
+    );
+    assert!(!doc.only_item_edited_since(sk, rev));
+    doc.undo();
+    assert!(!doc.only_item_edited_since(sk, rev));
 }

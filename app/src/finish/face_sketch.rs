@@ -7,17 +7,24 @@ struct Prepared {
     rotation: P3,
     support: Option<(solid_engine::PickName, solid_engine::FaceGrid, Plane)>,
     corners: Vec<P2>,
+    projected: Option<crate::part_sketch::Support>,
 }
 
 impl Prepared {
     fn new(mesh: &Mesh, face: usize, pick: FacePick) -> Self {
         let (plane, position, rotation) = sketch_placement_on_face(pick);
         let frame = features::sketch_plane(placement_matrix(position, rotation), plane);
+        let support = mesh.sketch_support(face);
+        let projected = support.as_ref().and_then(|(name, grid, base)| {
+            let frame = mesh.resolve_sketch_plane(name, grid, *base).ok()?;
+            crate::part_sketch::Support::on_face(mesh, name, frame)
+        });
         Self {
+            projected,
             plane,
             position,
             rotation,
-            support: mesh.sketch_support(face),
+            support,
             corners: face_corners(mesh, frame),
         }
     }
@@ -59,6 +66,9 @@ impl State {
             });
         self.doc.end_group();
         let id = added?;
+        if let Some(projected) = at.projected {
+            self.part_sketches.insert(id, projected);
+        }
         self.selection = vec![id];
         self.picks.clear();
         let message = self.enter_editor(id, SketchTool::Line, at.corners);
@@ -203,4 +213,22 @@ mod tests {
         app.take_face_sketch(&mut cx);
         assert!(app.pending_face_sketch.is_none() && app.s.doc.items().len() == 1);
     }
+    #[test]
+    fn a_new_face_sketch_can_snap_to_its_first_corner_before_the_scene_worker_returns() {
+        let mut s=State::default();
+        let body=s.doc.add(ShapeKind::Box);
+        let mesh=MeshEngine::new().build(&s.doc.tagged_solid_of(body).unwrap()).unwrap();
+        let index=mesh.face_info.iter().position(|f| f.normal==Some([0.,1.,0.])).unwrap();
+        let point=mesh.face_info[index].middle;
+        s.accept_body(body,Ok(mesh));
+        s.pick_part(Some(PickedPart {body,part:Part::Face(index as u32),point,normal:[0.,1.,0.]}),false);
+        s.sketch_on_face().unwrap();
+        let Some(sketch)=s.editor.as_ref().map(|e|e.id) else {panic!("sketch editor")};
+        let _job=s.nested_job();
+        let support=s.part_sketches.get(&sketch).expect("The face command already has its accepted exact body");
+        let corner=support.edges.iter().find(|e|e.boundary).unwrap().curve.unwrap().ends().unwrap()[0];
+        assert!(support.snap(corner,0.01).is_some());
+        assert!(!support.fill.is_empty());
+    }
+
 }

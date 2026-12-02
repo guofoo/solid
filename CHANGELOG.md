@@ -8,7 +8,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   for more edges, or click inside a face for its boundary. The teal lines, arcs and circles
   follow the part. Join drawn lines to their ends to close an outline.
 - While drawing, snap to a corner, an edge or the centre of a round rim to keep a relation
-  to it. Hold Alt for a free point. To dimension from a straight edge, pick it, Shift-click
+  to it. Where projected edges overlap, the boundary of the sketch face takes priority,
+  followed by the edge nearest the viewer along the sketch normal. Hold Alt for a free point. To dimension from a straight edge, pick it, Shift-click
   a sketch point, circle or parallel line, then press **Dimension** and edit **Value**.
 - If an edge disappears, the sketch names it and what uses the sketch waits. Select the
   reference and use **Replace Reference** to pick again, or **Release Reference** to

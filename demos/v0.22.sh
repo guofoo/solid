@@ -48,7 +48,7 @@ class Window:
         self.press(item)
         def matches(ui):
             match = re.search(r'mm, volume ([\d.]+) mm3', ui)
-            return match and abs(float(match[1])-target) < .002 and 'checking exact geometry' not in ui
+            return match and abs(float(match[1])-target) < .002 and 'checking exact geometry' not in ui and 'approximate:' not in ui
         wait(self.ui, matches, f'{item} exact volume {target:.3f}')
     def at(self, x, down, size=(60,10,40), height=-5, center=(0,0)):
         # Plane coordinates in a fitted top view. height is relative to the bounds' centre.
@@ -83,11 +83,11 @@ class Window:
         return wait(saved, lambda d: d is not None, 'new document saved')
 
 @contextlib.contextmanager
-def opened(file):
+def opened(file, **environment):
     w=Window()
     w.file=file
     with (out/(file.stem+'.log')).open('a') as log:
-        w.proc=subprocess.Popen([app,'--remote',file],env=dict(os.environ,MAKEPAD_HIDE_WINDOWS='1'),
+        w.proc=subprocess.Popen([app,'--remote',file],env=dict(os.environ,MAKEPAD_HIDE_WINDOWS='1',**environment),
                                 stdout=log,stderr=log)
         try:
             ui = w.expect('button "Select"')
@@ -129,7 +129,7 @@ with opened(plate) as w:
     w.point(0,-30,shift=True,size=size,height=5)
     w.expect('2 support edges selected')
     w.press('Convert'); w.expect('Converted 2 support edges')
-    w.frame('converted-edges')
+    w.key('Escape'); w.frame('converted-edges')
     w.press('Line')
     w.point(-40,-30,size=size,height=5)
     w.point(0,6,size=size,height=5)
@@ -143,7 +143,7 @@ with opened(plate) as w:
     want=120*10*90+(120*90/2+3*120)*10
     w.volume('Union 1',want)
     data=w.save()
-    w.frame('flush-boss')
+    w.press('Iso'); w.press('Fit'); w.frame('flush-boss')
     assert len(next(i['sketch']['part_curves'] for i in data['items'] if 'sketch' in i))==2
 with opened(plate) as w:
     w.volume('Union 1',want)
@@ -316,4 +316,14 @@ with opened(conflict) as w:
     w.expect('Cut 1 (waiting)');w.frame('conflicting-dimension')
     w.press('Undo');w.volume('Cut 1',stock(120,90)-6*math.pi*3.5**2)
 print('ok  changing the support reports the conflicting dimension and Undo restores the cut',flush=True)
+# A triangle-only stock explains why the same command cannot make a part reference.
+with opened(document('mesh-only-stock',[box(1,'Stock',60,10,40)]),SOLID_ENGINE='mesh') as w:
+    w.press('Stock');w.expect('about ')
+    w.press('Select');w.press('Top');w.key('KeyF');w.point(0,0,height=5)
+    w.expect('Picked: 1 face');w.press('Sketch on Face');w.expect('button "Finish Sketch"')
+    w.press('Convert');w.expect('Part references need an exact support body.')
+    w.finish()
+    saved=w.save()
+    assert not any(i.get('sketch',{}).get('part_curves') for i in saved['items'])
+print('ok  a triangle-only body explains the refusal and saves no reference',flush=True)
 PY

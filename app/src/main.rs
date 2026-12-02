@@ -2650,6 +2650,12 @@ impl MatchEvent for App {
                                 .and_then(|sk| sk.points.get(i)).map(|(id, _)| *id),
                             _ => None,
                         };
+                        if !free && existing.is_none() && self.s.doc.sketch_attachment(e.id).is_some()
+                            && self.s.part_sketches.get(&e.id).is_none_or(|s|s.edges.is_empty())
+                            && self.s.nested_builds.pending.contains(&e.id) {
+                            self.status(cx, "Finding support edges. Click again when ready, or hold Alt to draw freely.");
+                            continue;
+                        }
                         let source=if free || existing.is_some() {None} else {
                             self.s.part_sketches.get(&e.id).and_then(|s|s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point),reach))
                         };

@@ -237,6 +237,8 @@ pub struct Document {
     pub(crate) next_outline_id: OutlineId,
     pub(crate) sketch_ids: HashMap<ItemId, SketchIds>,
     revision: u64,
+    // First revision before a consecutive run of edits to the same item.
+    local_edits: Option<(ItemId, u64)>,
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
     pub(crate) open_notes: Vec<String>,
@@ -272,7 +274,7 @@ impl Document {
         Document {
             sketch_ids: HashMap::new(), next_outline_id, saved: items.clone(), items, next_id,
             selection: Vec::new(), awaiting_selection: false,
-            open_notes: Vec::new(), revision: next_revision(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
+            open_notes: Vec::new(), revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
         }
     }
 
@@ -964,7 +966,9 @@ impl Document {
         if item != self.items[index] {
             self.record();
             self.items[index] = item;
+            let since = self.local_edits.filter(|r| r.0 == id).map_or(self.revision, |r| r.1);
             self.changed();
+            self.local_edits = Some((id, since));
             return true;
         }
         false
@@ -982,6 +986,14 @@ impl Document {
     /// Call after changing the items.
     fn changed(&mut self) {
         self.revision = next_revision();
+        self.local_edits = None;
+    }
+
+    /// A sketch edit cannot change the support below it. Any edit elsewhere, including
+    /// Undo or a grouped tree change, invalidates this guarantee.
+    pub fn only_item_edited_since(&self, id: ItemId, revision: u64) -> bool {
+        revision == self.revision || self.local_edits.is_some_and(|(item, since)|
+            item == id && (since..=self.revision).contains(&revision))
     }
 
     /// A new undo step back to `before`. Whatever was undone can no longer be redone.

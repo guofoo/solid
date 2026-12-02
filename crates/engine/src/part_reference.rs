@@ -84,13 +84,31 @@ pub struct ProjectedEdge {
     pub name: PickName,
     pub curve: Option<ProjectedCurve>,
     pub boundary: bool,
+    pub unique: bool,
+    depth: [f64; 2],
     pub faces: [u32; 2],
-    corner_faces: std::sync::Arc<[Vec<crate::SurfaceName>;2]>,
+    corner_faces: std::sync::Arc<[Vec<crate::SurfaceName>; 2]>,
     /// Projected display polyline. A non-analytic projection remains pickable for an explanation.
     pub trace: std::sync::Arc<[P2]>,
 }
 
 impl ProjectedEdge {
+    /// Height towards the viewer at a point in the sketch grid. A round analytic
+    /// projection has constant height. A line interpolates between its endpoints.
+    pub fn depth_at(&self, p: P2) -> f64 {
+        let [start, end] = self.depth;
+        if (start - end).abs() < 1e-12 {
+            return start;
+        }
+        let (a, b) = (self.trace[0], self.trace[self.trace.len() - 1]);
+        let d = [b[0] - a[0], b[1] - a[1]];
+        let length2 = d[0] * d[0] + d[1] * d[1];
+        if length2 < 1e-16 {
+            return start.max(end);
+        }
+        let t = (((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / length2).clamp(0., 1.);
+        start + t * (end - start)
+    }
     /// A corner is identified by the faces meeting at this end alone. Trimming the
     /// other end is harmless. Refuse indistinguishable ends on a periodic surface.
     pub fn has_corner(&self, first: bool) -> bool {
@@ -98,21 +116,28 @@ impl ProjectedEdge {
     }
 
     pub fn corner(&self, first: bool) -> Option<Self> {
-        if !self.has_corner(first) { return None; }
+        if !self.has_corner(first) {
+            return None;
+        }
         let surfaces = &self.corner_faces[usize::from(!first)];
         let mut selected = self.clone();
-        selected.name.set_corner(first,surfaces.clone());
+        selected.name.set_corner(first, surfaces.clone());
         Some(selected)
     }
 
     /// Returns whether the canonical curve runs opposite to this stored corner.
     fn orientation_for(&self, name: &PickName) -> Option<bool> {
-        if self.name.faces != name.faces { return None; }
+        if self.name.faces != name.faces {
+            return None;
+        }
         if let Some(first) = name.corner_first() {
-            let matches = self.corner_faces.each_ref().map(|end| Some(end)==name.ends.first());
+            let matches = self
+                .corner_faces
+                .each_ref()
+                .map(|end| Some(end) == name.ends.first());
             let now_first = match matches {
-                [true,false] => true,
-                [false,true] => false,
+                [true, false] => true,
+                [false, true] => false,
                 _ => return None,
             };
             Some(now_first != first)
@@ -127,7 +152,8 @@ pub(crate) struct PartEdge {
     pub name: PickName,
     pub shape: SpatialCurve,
     pub display_edge: Option<usize>,
-    pub corner_faces: std::sync::Arc<[Vec<crate::SurfaceName>;2]>,
+    pub unique: bool,
+    pub corner_faces: std::sync::Arc<[Vec<crate::SurfaceName>; 2]>,
     pub points: std::sync::Arc<[P3]>,
     pub faces: [u32; 2],
 }
@@ -227,17 +253,17 @@ impl Mesh {
         frame: SketchFrame,
     ) -> Result<Vec<ProjectedEdge>, BuildError> {
         if !self.exact {
-            return Err(BuildError::new(
-                "Part references need an exact support body.",
-            ));
+            return Err(BuildError::new("Part references need an exact support body."));
         }
-        let (u, v, _) = frame.axes();
+        let (u, v, n) = frame.axes();
         Ok(self
             .part_edges
             .iter()
             .map(|e| ProjectedEdge {
                 boundary: face.faces.iter().any(|s| e.name.faces.contains(s)),
                 faces: e.faces,
+                unique: e.unique,
+                depth: [e.points[0], *e.points.last().unwrap()].map(|p| dot(sub(p, frame.position), n)),
                 corner_faces: e.corner_faces.clone(),
                 name: e.name.clone(),
                 trace: e
@@ -263,31 +289,35 @@ pub struct ProjectedFaceTriangle {
 }
 impl ProjectedFaceTriangle {
     pub fn depth_at(&self, p: P2) -> Option<f64> {
-        let [a,b,c] = self.points;
-        let v = [b[0]-a[0], b[1]-a[1]];
-        let w = [c[0]-a[0], c[1]-a[1]];
-        let q = [p[0]-a[0], p[1]-a[1]];
-        let cross = |v:P2,w:P2| v[0]*w[1]-v[1]*w[0];
-        let det = cross(v,w);
-        if det.abs() < 1e-14 { return None }
-        let s = cross(q,w)/det;
-        let t = cross(v,q)/det;
-        (s >= -1e-10 && t >= -1e-10 && s+t <= 1.+1e-10)
-            .then(|| a[2]+s*(b[2]-a[2])+t*(c[2]-a[2]))
+        let [a, b, c] = self.points;
+        let v = [b[0] - a[0], b[1] - a[1]];
+        let w = [c[0] - a[0], c[1] - a[1]];
+        let q = [p[0] - a[0], p[1] - a[1]];
+        let cross = |v: P2, w: P2| v[0] * w[1] - v[1] * w[0];
+        let det = cross(v, w);
+        if det.abs() < 1e-14 {
+            return None;
+        }
+        let s = cross(q, w) / det;
+        let t = cross(v, q) / det;
+        (s >= -1e-10 && t >= -1e-10 && s + t <= 1. + 1e-10)
+            .then(|| a[2] + s * (b[2] - a[2]) + t * (c[2] - a[2]))
     }
 }
 
 impl Mesh {
-    pub(crate) fn project_face_fill(&self, frame: SketchFrame) -> Vec<ProjectedFaceTriangle> {
+    pub fn project_face_fill(&self, frame: SketchFrame) -> Vec<ProjectedFaceTriangle> {
         let (u, v, n) = frame.axes();
-        self.face_triangles().map(|(face, tri)| ProjectedFaceTriangle {
-            face,
-            complete: !self.incomplete_reference_faces.contains(&face),
-            points: tri.map(|p| {
-                let d = sub(p, frame.position);
-                [dot(d,u),dot(d,v),dot(d,n)]
-            }),
-        }).collect()
+        self.face_triangles()
+            .map(|(face, tri)| ProjectedFaceTriangle {
+                face,
+                complete: !self.incomplete_reference_faces.contains(&face),
+                points: tri.map(|p| {
+                    let d = sub(p, frame.position);
+                    [dot(d, u), dot(d, v), dot(d, n)]
+                }),
+            })
+            .collect()
     }
 }
 
@@ -340,14 +370,21 @@ impl Mesh {
     pub(crate) fn hole_edge_at(&self, face: u32, edge: usize, point: P3) -> Option<PickName> {
         let hit = self.point_on_edge(edge, point)?;
         let d = sub(hit, point);
-        if !self.within_rebind_tolerance(dot(d,d)) { return None }
-        self.part_edges.iter().filter(|e| e.display_edge == Some(edge) && e.faces.contains(&face)).flat_map(|e| {
-            e.points.windows(2).map(move |p| {
-                let d = sub(makepad_csg_brep_model::query::on_segment(hit, p[0], p[1]), hit);
-                (dot(d,d), &e.name)
+        if !self.within_rebind_tolerance(dot(d, d)) {
+            return None;
+        }
+        self.part_edges
+            .iter()
+            .filter(|e| e.unique && e.display_edge == Some(edge) && e.faces.contains(&face))
+            .flat_map(|e| {
+                e.points.windows(2).map(move |p| {
+                    let d = sub(makepad_csg_brep_model::query::on_segment(hit, p[0], p[1]), hit);
+                    (dot(d, d), &e.name)
+                })
             })
-        }).min_by(|a,b| a.0.total_cmp(&b.0))
-          .filter(|(d,_)| self.within_rebind_tolerance(*d)).map(|(_,n)| n.clone())
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+            .filter(|(d, _)| self.within_rebind_tolerance(*d))
+            .map(|(_, n)| n.clone())
     }
 
     fn hole_frame(&self, face: usize) -> Result<SketchFrame, BuildError> {
@@ -394,8 +431,7 @@ impl Mesh {
         let Some(ProjectedCurve::Line { a, b }) = e.shape.project(frame) else {
             return Err(BuildError::new("Pick two straight edges of the hole face."));
         };
-        PartLine::through(a, b)
-            .ok_or_else(|| BuildError::new("Pick two straight edges of the hole face."))
+        PartLine::through(a, b).ok_or_else(|| BuildError::new("Pick two straight edges of the hole face."))
     }
     pub(crate) fn hole_between_edges(
         &self,
@@ -403,9 +439,7 @@ impl Mesh {
         names: [&PickName; 2],
     ) -> Result<crate::FacePick, BuildError> {
         if !self.exact {
-            return Err(BuildError::new(
-                "Two edge distances need an exact support body.",
-            ));
+            return Err(BuildError::new("Two edge distances need an exact support body."));
         }
         let frame = self.hole_frame(face)?;
         let [a, b] = names.map(|name| {
@@ -423,13 +457,8 @@ impl Mesh {
             point: crate::sections::along(frame.position, u, v, p),
             normal,
         };
-        if !self
-            .hole_entry(pick)
-            .is_some_and(|(id, _)| id == face as u32)
-        {
-            return Err(BuildError::new(
-                "The hole centre must lie on its picked face",
-            ));
+        if !self.hole_entry(pick).is_some_and(|(id, _)| id == face as u32) {
+            return Err(BuildError::new("The hole centre must lie on its picked face"));
         }
         Ok(pick)
     }
@@ -440,9 +469,7 @@ impl Mesh {
         entry: P3,
     ) -> Result<[PickName; 2], BuildError> {
         if !self.exact {
-            return Err(BuildError::new(
-                "Two edge distances need an exact support body.",
-            ));
+            return Err(BuildError::new("Two edge distances need an exact support body."));
         }
         let frame = self.hole_frame(face)?;
         let (u, v, _) = frame.axes();

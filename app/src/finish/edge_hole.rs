@@ -23,15 +23,17 @@ impl App {
             "Edge picks cancelled".into()
         } else if self.s.doc.hole_edge_distances(id).is_some() {
             let item = self.s.doc.item(id).unwrap();
-            let solid_model::Kind::Hole { at, .. } = item.kind else { return };
-            let last = self.s.last_hole_entry(id,at);
+            let solid_model::Kind::Hole { at, .. } = item.kind else {
+                return;
+            };
+            let last = self.s.last_hole_entry(id, at);
             let picks = &item.pick_names;
             match self
                 .s
                 .shown_hole_face
                 .as_ref()
                 .ok_or("Wait for the hole face to finish building.".into())
-                .and_then(|f| f.0.without_edge_distances(picks,last).map_err(|e| e.message))
+                .and_then(|f| f.0.without_edge_distances(picks, last).map_err(|e| e.message))
             {
                 Ok((at, names)) => {
                     self.s.store_edge_hole(id, at, names);
@@ -55,9 +57,15 @@ impl App {
     }
 
     pub(crate) fn announce_edge_input(&mut self, cx: &mut Cx) {
-        let Some(mode) = self.s.edge_hole.as_mut().filter(|p| !p.ready) else { return };
-        let Some(source) = self.s.doc.inputs_of(mode.id).first().map(|i| i.id) else { return };
-        let Some(body) = self.s.bodies.get(&source).filter(|b| b.current) else { return };
+        let Some(mode) = self.s.edge_hole.as_mut().filter(|p| !p.ready) else {
+            return;
+        };
+        let Some(source) = self.s.doc.inputs_of(mode.id).first().map(|i| i.id) else {
+            return;
+        };
+        let Some(body) = self.s.bodies.get(&source).filter(|b| b.current) else {
+            return;
+        };
         if body.mesh.exact {
             mode.ready = true;
             self.status(cx, "Pick the first straight edge of the hole face");
@@ -118,7 +126,8 @@ impl App {
                     let grid = solid_engine::HolePlacement::new(&mesh, matrix, at, face.as_ref())
                         .ok_or("The hole face is gone. Use Pick to repair it first.")?;
                     let edge = |p: PickedPart| match p.part {
-                        Part::Edge(i) => grid.edge_at(i as usize, p.point)
+                        Part::Edge(i) => grid
+                            .edge_at(i as usize, p.point)
                             .ok_or("Pick a named straight edge of the input face."),
                         _ => Err("Pick a straight edge of the input face."),
                     };

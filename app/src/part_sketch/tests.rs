@@ -1,0 +1,255 @@
+use super::*;
+use crate::sketch_tools::{Drawing, Placement};
+use solid_engine::{Engine, MeshEngine};
+
+#[test]
+fn an_inferred_horizontal_line_keeps_both_part_snaps_and_alt_keeps_the_next_end_free() {
+    let mut doc = Document::new();
+    let stock = doc.add(solid_model::ShapeKind::Box);
+    doc.set_shape(
+        stock,
+        solid_model::Shape::Box {
+            width: 80.,
+            height: 10.,
+            depth: 60.,
+        },
+    );
+    let mut engine = MeshEngine::new();
+    let input = engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let face = input.face_at([0., 5., 0.], [0., 1., 0.]).unwrap() as usize;
+    let (name, grid, plane) = input.sketch_support(face).unwrap();
+    let frame = input.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let support = Support {
+        edges: Arc::new(input.project_edges(&name, frame).unwrap()),
+        ..Default::default()
+    };
+    let sk = doc.add_sketch(plane);
+    doc.attach_sketch(sk, stock, name, grid, plane, (frame.position, frame.rotation))
+        .unwrap();
+    let mut drawing = Drawing::default();
+    drawing.choose(SketchTool::Centreline);
+    for (i, p) in [[-40., 30.], [40., 27.5]].into_iter().enumerate() {
+        let effect = drawing.place_on_part(support.snap(p, 0.5).unwrap(), 0.5, Placement::default());
+        if i == 1 {
+            let msg = drawing.commit(&mut doc, sk, effect);
+            assert!(msg.contains("Snapped"), "{msg}");
+        }
+    }
+    let g = doc.sketch_geometry(sk).unwrap();
+    assert!(g
+        .constraints
+        .iter()
+        .any(|r| matches!(r.1, Constraint::PointOn(..))));
+    assert!(g
+        .constraints
+        .iter()
+        .any(|r| matches!(r.1, Constraint::Coincident(..))));
+    let names = doc.item(sk).unwrap().pick_names.clone();
+    drawing.choose(SketchTool::Centreline);
+    let free = Placement {
+        free: true,
+        point: None,
+    };
+    drawing.place([0., 0.], 0.5, free);
+    let effect = drawing.place([40., 10.], 0.5, free);
+    drawing.commit(&mut doc, sk, effect);
+    assert_eq!(doc.item(sk).unwrap().pick_names, names);
+    assert_eq!(doc.sketch_geometry(sk).unwrap().constraints, g.constraints);
+}
+#[test]
+fn rounding_the_other_end_keeps_a_snapped_corner_and_rounding_its_own_end_reports_it_gone() {
+    use solid_engine::{NodeTag, Solid};
+    let mut doc = Document::new();
+    let stock = doc.add(solid_model::ShapeKind::Box);
+    doc.set_shape(
+        stock,
+        solid_model::Shape::Box {
+            width: 80.,
+            height: 10.,
+            depth: 60.,
+        },
+    );
+    let mut engine = MeshEngine::new();
+    let base = doc.tagged_solid_of(stock).unwrap();
+    let mesh = engine.build(&base).unwrap();
+    let face = mesh.face_at([0., 5., 0.], [0., 1., 0.]).unwrap() as usize;
+    let (name, grid, plane) = mesh.sketch_support(face).unwrap();
+    let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let support = Support {
+        edges: Arc::new(mesh.project_edges(&name, frame).unwrap()),
+        ..Default::default()
+    };
+    let sk = doc.add_sketch(plane);
+    doc.attach_sketch(
+        sk,
+        stock,
+        name.clone(),
+        grid,
+        plane,
+        (frame.position, frame.rotation),
+    )
+    .unwrap();
+    let mut draw = Drawing::default();
+    draw.choose(SketchTool::Centreline);
+    let corner = [40., 30.];
+    let snap = support.snap(corner, 0.5).unwrap();
+    let ends = snap.edge.curve.unwrap().ends().unwrap();
+    let opposite = *ends.iter().find(|p| **p != corner).unwrap();
+    draw.place_on_part(snap, 0.5, Placement::default());
+    let effect = draw.place(
+        [10., 12.],
+        0.5,
+        Placement {
+            free: true,
+            point: None,
+        },
+    );
+    assert!(draw.commit(&mut doc, sk, effect).contains("Snapped"));
+    for open in [&doc, &Document::from_json(&doc.to_json()).unwrap()] {
+        let Solid::OnFace(query) = open.sketch_plane_query(sk).unwrap() else {
+            panic!("face query")
+        };
+        let recipe = query.references.unwrap();
+        for (at, removed) in [(opposite, false), (corner, true)] {
+            let round = Solid::Fillet {
+                solid: base.clone().into(),
+                radius: 3.,
+                edges: vec![[at[0], 0., -at[1]]],
+            }
+            .tagged(NodeTag::new(33, "Fillet 1"));
+            let body = engine.build(&round).unwrap();
+            assert!(body.exact);
+            let eval = recipe.evaluate(&body.project_edges(&name, frame).unwrap());
+            if removed {
+                let err = eval.expect_err("the consumed corner must not move to the tangent of the fillet");
+                assert!(
+                    err.message.contains("corner")
+                        && err.message.contains("Box 1")
+                        && err.message.contains("gone"),
+                    "{}",
+                    err.message
+                );
+            } else {
+                assert!(eval.unwrap().points.iter().any(|(_, p)| *p == corner));
+            }
+        }
+    }
+}
+
+#[test]
+fn replacing_one_snapped_centre_leaves_the_other_on_its_edge_and_undo_restores_both() {
+    let mut state = State::default();
+    let stock = state.doc.add(solid_model::ShapeKind::Box);
+    state.doc.set_shape(
+        stock,
+        solid_model::Shape::Box {
+            width: 80.,
+            height: 10.,
+            depth: 60.,
+        },
+    );
+    let mut engine = MeshEngine::new();
+    let body = engine.build(&state.doc.tagged_solid_of(stock).unwrap()).unwrap();
+    let f = body.face_at([0., 5., 0.], [0., 1., 0.]).unwrap() as usize;
+    let (name, grid, plane) = body.sketch_support(f).unwrap();
+    let frame = body.resolve_sketch_plane(&name, &grid, plane).unwrap();
+    let edges = body.project_edges(&name, frame).unwrap();
+    let sk = state.doc.add_sketch(plane);
+    state
+        .doc
+        .attach_sketch(sk, stock, name, grid, plane, (frame.position, frame.rotation))
+        .unwrap();
+    let sides = [30., -30.].map(|y| {
+        edges
+            .iter()
+            .find(|e| e.boundary && matches!(e.curve,Some(ProjectedCurve::Line{a,b}) if a[1]==y && b[1]==y))
+            .unwrap()
+            .clone()
+    });
+    let line = state.doc.convert_edges(sk, &sides[..1], true).unwrap()[0];
+    let mut centers = Vec::new();
+    for x in [-10., 20.] {
+        let circle = state
+            .doc
+            .try_sketch_add(
+                sk,
+                solid_engine::Outline::Circle {
+                    center: [x, 30.],
+                    radius: 2.,
+                },
+            )
+            .unwrap();
+        let sketch = features::sketch(&state.doc, sk).unwrap();
+        let c = sketch.outlines.iter().find(|r| r.0 == circle).unwrap().1[0];
+        let p = sketch
+            .curves
+            .iter()
+            .find(|r| r.0 == c)
+            .unwrap()
+            .1
+            .center()
+            .unwrap();
+        state
+            .doc
+            .sketch_constrain(sk, Constraint::PointOn(p, line))
+            .unwrap();
+        centers.push(p);
+    }
+    let before = state.doc.items().to_vec();
+    state.enter_editor(sk, SketchTool::Pick, vec![]);
+    state.part_sketches.entry(sk).or_default().edges = Arc::new(edges);
+    let editor = state.editor.as_mut().unwrap();
+    editor.picked = vec![Pick::Point(centers[0])];
+    editor.source_picks = vec![sides[1].clone()];
+    assert!(state.part_command(Action::Replace).contains("Reference updated"));
+    let loaded = Document::from_json(&state.doc.to_json()).unwrap();
+    let reply = engine.build(&loaded.sketch_plane_query(sk).unwrap()).unwrap();
+    let solved = reply.sketch_geometry.as_ref().unwrap();
+    let y = |p| solved.points.iter().find(|r| r.0 == p).unwrap().1[1];
+    assert_eq!([y(centers[0]), y(centers[1])], [-30., 30.]);
+    assert!(state.doc.undo());
+    assert_eq!(state.doc.items(), before);
+}
+
+#[test]
+fn overlapping_rims_of_a_neighbouring_boss_pick_its_visible_top_in_either_enumeration_order() {
+    use solid_engine::{NodeTag, Solid};
+    let mut engine = MeshEngine::new();
+    let mesh = engine
+        .build(
+            &Solid::Cylinder {
+                radius: 8.,
+                top_radius: 8.,
+                height: 10.,
+            }
+            .tagged(NodeTag::new(2, "Boss")),
+        )
+        .unwrap();
+    let f = mesh.face_at([0., 5., 0.], [0., 1., 0.]).unwrap() as usize;
+    let (face, grid, plane) = mesh.sketch_support(f).unwrap();
+    let frame = mesh.resolve_sketch_plane(&face, &grid, plane).unwrap();
+    let mut rims = mesh.project_edges(&face, frame).unwrap();
+    assert_eq!(rims.len(), 2);
+    // Neither rim borders the other boss face on which the sketch is being drawn.
+    for rim in &mut rims {
+        rim.boundary = false;
+    }
+    for _ in 0..2 {
+        let support = Support {
+            edges: Arc::new(rims.clone()),
+            ..Default::default()
+        };
+        assert!(support.at([8., 0.], 0.01).unwrap()[0]
+            .name
+            .faces
+            .contains(&face.faces[0]));
+        assert!(support
+            .snap([0., 0.], 0.01)
+            .unwrap()
+            .edge
+            .name
+            .faces
+            .contains(&face.faces[0]));
+        rims.reverse();
+    }
+}

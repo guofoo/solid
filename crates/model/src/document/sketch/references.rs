@@ -14,26 +14,137 @@ impl Sketch {
     }
     /// The source curve(s) controlling a selected sketch point or relation.
     pub fn part_links(&self, point: Option<PointId>, label: Option<u32>) -> Vec<(CurveId, Option<u32>)> {
-        let owns = |curve: Curve, p| curve.center() == Some(p)
-            || curve.ends().is_some_and(|(a,b)| a == p || b == p);
+        let owns = |curve: Curve, p| {
+            curve.center() == Some(p) || curve.ends().is_some_and(|(a, b)| a == p || b == p)
+        };
         let mut links = Vec::new();
         for &(id, _) in &self.part_curves {
             let Some(curve) = self.curve(id) else { continue };
-            if point.is_some_and(|p| owns(curve,p)) { links.push((id,None)); continue; }
+            if point.is_some_and(|p| owns(curve, p)) {
+                links.push((id, None));
+                continue;
+            }
             for &(k, relation) in &self.constraints {
-                if label.is_some_and(|wanted| wanted != k) { continue; }
+                if label.is_some_and(|wanted| wanted != k) {
+                    continue;
+                }
                 let linked = match relation {
-                    Constraint::PointOn(p, c) | Constraint::DistanceToLine(p,c,_) =>
-                        c == id && point.is_none_or(|hit| hit == p),
-                    Constraint::Coincident(a,b) =>
+                    Constraint::PointOn(p, c) | Constraint::DistanceToLine(p, c, _) => {
+                        c == id && point.is_none_or(|hit| hit == p)
+                    }
+                    Constraint::Coincident(a, b) => {
                         (owns(curve, a) && point.is_none_or(|p| p == b))
-                        || (owns(curve, b) && point.is_none_or(|p| p == a)),
+                            || (owns(curve, b) && point.is_none_or(|p| p == a))
+                    }
+                    _ if label == Some(k) => {
+                        let points = super::loops::curve_points(curve).collect();
+                        super::loops::uses_removed(relation, &points, &[id].into_iter().collect())
+                    }
                     _ => false,
                 };
-                if linked { links.push((id,Some(k))); }
+                if linked {
+                    links.push((id, Some(k)));
+                }
             }
         }
         links
+    }
+
+    /// All constraints between one drawn entity and one or more support curves.
+    pub fn curve_part_links(&self, drawn: CurveId) -> Vec<(CurveId, Option<u32>)> {
+        use super::loops::{curve_points, uses_removed};
+        let Some(curve) = self.curve(drawn) else {
+            return vec![];
+        };
+        let points = curve_points(curve).collect();
+        let curves = [drawn].into_iter().collect();
+        let mut links = Vec::new();
+        for &(label, relation) in &self.constraints {
+            if uses_removed(relation, &points, &curves) {
+                links.extend(self.part_links(None, Some(label)));
+            }
+        }
+        links
+    }
+
+    /// Make the source private to the selected relations before repicking. References
+    /// held by a different point, or by a converted outline, stay on the original edge.
+    fn separate_links(
+        &mut self,
+        curve: CurveId,
+        labels: &[u32],
+        ids: &mut SketchIds,
+    ) -> Result<CurveId, String> {
+        use super::loops::{curve_points, uses_removed};
+        let old = self.curve(curve).ok_or("Select a referenced curve first.")?;
+        let points = curve_points(old).collect();
+        let curves = [curve].into_iter().collect();
+        if self.is_construction(curve)
+            && !self
+                .constraints
+                .iter()
+                .any(|(id, c)| !labels.contains(id) && uses_removed(*c, &points, &curves))
+        {
+            return Ok(curve);
+        }
+        let mut copy = |id| self.add_point(self.point(id)?, ids);
+        let geometry = match old {
+            Curve::Line { a, b } => Curve::Line {
+                a: copy(a)?,
+                b: copy(b)?,
+            },
+            Curve::Circle { center, radius } => Curve::Circle {
+                center: copy(center)?,
+                radius,
+            },
+            Curve::Arc {
+                center,
+                start,
+                end,
+                clockwise,
+            } => Curve::Arc {
+                center: copy(center)?,
+                start: copy(start)?,
+                end: copy(end)?,
+                clockwise,
+            },
+        };
+        let copied = self.add_curve(geometry, ids)?;
+        let point = |p| {
+            curve_points(old)
+                .zip(curve_points(geometry))
+                .find(|r| r.0 == p)
+                .map_or(p, |r| r.1)
+        };
+        let line = |c| if c == curve { copied } else { c };
+        let first = self
+            .part_curves
+            .iter()
+            .find(|r| r.0 == curve)
+            .and_then(|r| r.1)
+            .map(point);
+        self.part_curves.push((copied, first));
+        self.construction.insert(copied);
+        use Constraint::*;
+        for (k, relation) in &mut self.constraints {
+            if !labels.contains(k) {
+                continue;
+            }
+            *relation = match *relation {
+                Coincident(a, b) => Coincident(point(a), point(b)),
+                PointOn(p, c) => PointOn(point(p), line(c)),
+                DistanceToLine(p, c, v) => DistanceToLine(point(p), line(c), v),
+                Distance(a, b, v) => Distance(point(a), point(b), v),
+                Parallel(a, b) => Parallel(line(a), line(b)),
+                Perpendicular(a, b) => Perpendicular(line(a), line(b)),
+                Tangent(a, b) => Tangent(line(a), line(b)),
+                Equal(a, b) => Equal(line(a), line(b)),
+                Angle(a, b, v) => Angle(line(a), line(b), v),
+                _ => return Err("Pick a relation between the sketch and its support.".into()),
+            };
+        }
+        self.assign_names()?;
+        Ok(copied)
     }
 
     pub(super) fn hold_part(&self, g: &mut SketchGeometry) {
@@ -43,9 +154,11 @@ impl Sketch {
         if drawing {
             // Only visible outline geometry shares points. Two independently
             // referenced construction lines may cross or finish at the same coordinates.
-            if let Some(&(id,_)) = self.points.iter().find(|(id,q)| {
-                (p[0]-q[0]).hypot(p[1]-q[1]) < 1e-8 && self.curves.iter().any(|(c,curve)|
-                    !self.is_construction(*c) && curve.ends().is_some_and(|(a,b)| a==*id || b==*id))
+            if let Some(&(id, _)) = self.points.iter().find(|(id, q)| {
+                (p[0] - q[0]).hypot(p[1] - q[1]) < 1e-8
+                    && self.curves.iter().any(|(c, curve)| {
+                        !self.is_construction(*c) && curve.ends().is_some_and(|(a, b)| a == *id || b == *id)
+                    })
             }) {
                 return Ok(id);
             }
@@ -85,24 +198,25 @@ impl Sketch {
     }
 }
 impl Document {
-    pub(crate) fn part_recipe(
-        &self,
-        item: &Item,
-    ) -> Result<Option<std::sync::Arc<ReferenceSketch>>, String> {
-        let sk = item.sketch().unwrap();
+    pub(crate) fn part_recipe(&self, item: &Item) -> Option<std::sync::Arc<ReferenceSketch>> {
+        let sk = item.sketch()?;
         if sk.part_curves.is_empty() {
-            return Ok(None);
+            return None;
         }
         let mut curves = vec![];
         for (i, &(curve, first)) in sk.part_curves.iter().enumerate() {
-            let mut name = item
-                .pick_names
-                .get(i + 1)
-                .cloned()
-                .flatten()
-                .unwrap_or_else(|| solid_engine::PickName::new(vec![], format!("the saved support edge of {}",
-                    sk.curve_name(curve).unwrap_or_else(|| "the curve".into()))));
-            if !name.faces.is_empty() { self.describe_pick(&mut name); }
+            let mut name = item.pick_names.get(i + 1).cloned().flatten().unwrap_or_else(|| {
+                solid_engine::PickName::new(
+                    vec![],
+                    format!(
+                        "the saved support edge of {}",
+                        sk.curve_name(curve).unwrap_or_else(|| "the curve".into())
+                    ),
+                )
+            });
+            if !name.faces.is_empty() {
+                self.describe_pick(&mut name);
+            }
             curves.push((curve, first, name));
         }
         let dimensions = sk
@@ -117,14 +231,14 @@ impl Document {
                 Kind::Revolve { axis, .. } => axis,
                 _ => None,
             });
-        Ok(Some(std::sync::Arc::new(ReferenceSketch {
+        Some(std::sync::Arc::new(ReferenceSketch {
             geometry: sk.geometry(),
             curves,
             dimensions,
             axis,
             path: sk.path_curve_order(),
             outlines: sk.outlines.iter().map(|r| r.1.clone()).collect(),
-        })))
+        }))
     }
 
     /// A selection is validated on a single candidate and adds one undo step.
@@ -140,6 +254,9 @@ impl Document {
         if edges.is_empty() {
             return Err("Pick an edge of the support body or its face.".into());
         }
+        if edges.iter().any(|e| !e.unique) {
+            return Err("This edge has no unique name on the support body. Pick a different edge.".into());
+        }
         let item = self.item(id).unwrap();
         let sk = item.sketch().unwrap();
         let mut names = item.pick_names.clone();
@@ -150,14 +267,16 @@ impl Document {
             .edit_sketch(id, None, |s, ids| {
                 let mut result = vec![];
                 for edge in edges {
-                    let geometry = edge.curve.ok_or(
-                        "This edge does not project to a line, arc or circle in this sketch.",
-                    )?;
+                    let geometry = edge
+                        .curve
+                        .ok_or("This edge does not project to a line, arc or circle in this sketch.")?;
                     if let Some(index) = names.iter().skip(1).enumerate().find_map(|(i, stored)| {
                         let n = stored.as_ref()?;
-                        (n.faces == edge.name.faces && n.ends == edge.name.ends
+                        (n.faces == edge.name.faces
+                            && n.ends == edge.name.ends
                             && n.corner_first() == edge.name.corner_first()
-                            && (construction || !s.is_construction(known[i]))).then_some(i)
+                            && (construction || !s.is_construction(known[i])))
+                        .then_some(i)
                     }) {
                         result.push(known[index]);
                         continue;
@@ -190,34 +309,50 @@ impl Document {
                 unreachable!()
             };
             sk.part_curves.remove(index);
-            if index + 1 < item.pick_names.len() { item.pick_names.remove(index + 1); }
+            if index + 1 < item.pick_names.len() {
+                item.pick_names.remove(index + 1);
+            }
         });
         Ok(())
     }
 
     /// Detach just the picked constraint. Other points using the same external edge still follow it.
-    pub fn release_part_link(&mut self, id: ItemId, curve: CurveId, label: u32) -> Result<(), String> {
+    pub fn release_part_links(&mut self, id: ItemId, curve: CurveId, labels: &[u32]) -> Result<(), String> {
         let sk = self.sketch(id).ok_or("Select a sketch first.")?;
-        if !sk.part_links(None, Some(label)).contains(&(curve,Some(label))) {
+        if labels.is_empty()
+            || labels
+                .iter()
+                .any(|&label| !sk.part_links(None, Some(label)).contains(&(curve, Some(label))))
+        {
             return Err("Pick a relation to a support edge.".into());
         }
-        let source = sk.curve(curve).unwrap();
-        let mut points: std::collections::HashSet<_> = source.center().into_iter().collect();
-        if let Some((a,b)) = source.ends() { points.extend([a,b]); }
+        let points = super::loops::curve_points(sk.curve(curve).unwrap()).collect();
         let curves = [curve].into_iter().collect();
-        let unused = sk.is_construction(curve) && !sk.constraints.iter().any(|&(k,r)|
-            k != label && super::loops::uses_removed(r,&points,&curves));
-        self.sketch_remove_entities(id, &[], if unused { std::slice::from_ref(&curve) } else { &[] }, &[label])
+        let unused = sk.is_construction(curve)
+            && !sk
+                .constraints
+                .iter()
+                .any(|&(k, r)| !labels.contains(&k) && super::loops::uses_removed(r, &points, &curves));
+        self.sketch_remove_entities(
+            id,
+            &[],
+            if unused { std::slice::from_ref(&curve) } else { &[] },
+            labels,
+        )
     }
 
     pub fn replace_part_edge(
         &mut self,
         id: ItemId,
         curve: CurveId,
+        links: &[u32],
         edge: &ProjectedEdge,
         hit: Option<(P2, f64)>,
         catalogue: &[ProjectedEdge],
-    ) -> Result<(), String> {
+    ) -> Result<String, String> {
+        if !edge.unique {
+            return Err("Pick a replacement edge with a unique name.".into());
+        }
         let item = self.item(id).ok_or("Select a sketch first.")?;
         let sk = item.sketch().ok_or("Select a sketch first.")?;
         let i = sk
@@ -229,42 +364,68 @@ impl Document {
             (sk.curve(curve), edge.curve),
             (Some(Curve::Line { .. }), Some(ProjectedCurve::Line { .. }))
                 | (Some(Curve::Arc { .. }), Some(ProjectedCurve::Arc { .. }))
-                | (
-                    Some(Curve::Circle { .. }),
-                    Some(ProjectedCurve::Circle { .. })
-                )
+                | (Some(Curve::Circle { .. }), Some(ProjectedCurve::Circle { .. }))
         ) {
             return Err("Pick a replacement edge of the same curve type.".into());
         }
-        let mut names = item.pick_names.clone();
-        names.resize(sk.part_curves.len() + 1, None);
+        if links
+            .iter()
+            .any(|&k| !sk.part_links(None, Some(k)).contains(&(curve, Some(k))))
+        {
+            return Err("Pick a relation to a support edge.".into());
+        }
+        let mut ids = self.sketch_next_ids(id, sk);
         let mut candidate = item.clone();
-        if let Some(first) = names[i + 1].as_ref().and_then(solid_engine::PickName::corner_first) {
-            let corner = hit.and_then(|(p,reach)| {
-                let [a,b] = edge.curve?.ends()?;
-                let distance = |q: P2| (p[0]-q[0]).hypot(p[1]-q[1]);
-                let (da,db) = (distance(a),distance(b));
-                (da.min(db) <= reach).then(|| edge.corner(da <= db)).flatten()
-            }).ok_or("Pick a named corner of the support body.")?;
+        let Kind::Sketch(fixed) = &mut candidate.kind else {
+            unreachable!()
+        };
+        let chosen = if links.is_empty() {
+            curve
+        } else {
+            fixed.separate_links(curve, links, &mut ids)?
+        };
+        let slot = if chosen == curve {
+            i
+        } else {
+            fixed.part_curves.len() - 1
+        };
+        let names = &mut candidate.pick_names;
+        names.resize(fixed.part_curves.len() + 1, None);
+        if let Some(first) = names[i + 1]
+            .as_ref()
+            .and_then(solid_engine::PickName::corner_first)
+        {
+            let corner = hit
+                .and_then(|(p, reach)| {
+                    let [a, b] = edge.curve?.ends()?;
+                    let distance = |q: P2| (p[0] - q[0]).hypot(p[1] - q[1]);
+                    let (da, db) = (distance(a), distance(b));
+                    (da.min(db) <= reach).then(|| edge.corner(da <= db)).flatten()
+                })
+                .ok_or("Pick a named corner of the support body.")?;
             if corner.name.corner_first() != Some(first) {
-                let (a,b) = sk.curve(curve).and_then(Curve::ends).ok_or("Pick a support edge with two ends.")?;
-                let Kind::Sketch(fixed) = &mut candidate.kind else { unreachable!() };
-                let end = &mut fixed.part_curves[i].1;
+                let (a, b) = fixed
+                    .curve(chosen)
+                    .and_then(Curve::ends)
+                    .ok_or("Pick a support edge with two ends.")?;
+                let end = &mut fixed.part_curves[slot].1;
                 *end = Some(if *end == Some(a) { b } else { a });
             }
-            names[i + 1] = Some(corner.name);
+            names[slot + 1] = Some(corner.name);
         } else {
-            names[i + 1] = Some(edge.name.clone());
+            names[slot + 1] = Some(edge.name.clone());
         }
-        candidate.pick_names = names;
-        let recipe = self.part_recipe(&candidate)?.ok_or("Select a referenced curve.")?;
-        let solved = recipe.evaluate_repick(catalogue,curve).map_err(|e| e.message)?;
+        let recipe = self.part_recipe(&candidate).ok_or("Select a referenced curve.")?;
+        let solved = recipe.evaluate_repick(catalogue, chosen).map_err(|e| e.message)?;
         recipe.profile(&solved).map_err(|e| e.message)?;
-        let Kind::Sketch(sketch) = &mut candidate.kind else { unreachable!() };
+        let Kind::Sketch(sketch) = &mut candidate.kind else {
+            unreachable!()
+        };
         sketch.points = solved.points;
         sketch.curves = solved.curves;
         self.change(id, |item| *item = candidate);
-        Ok(())
+        self.sketch_ids.insert(id, ids);
+        Ok(recipe.curves[slot].2.description.clone())
     }
 }
 
@@ -289,16 +450,8 @@ impl Document {
             return Err("Select a sketch first.".into());
         };
         if let Some(g) = pose {
-            if !s
-                .points
-                .iter()
-                .map(|r| r.0)
-                .eq(g.points.iter().map(|r| r.0))
-                || !s
-                    .curves
-                    .iter()
-                    .map(|r| r.0)
-                    .eq(g.curves.iter().map(|r| r.0))
+            if !s.points.iter().map(|r| r.0).eq(g.points.iter().map(|r| r.0))
+                || !s.curves.iter().map(|r| r.0).eq(g.curves.iter().map(|r| r.0))
                 || s.constraints != g.constraints
             {
                 return Err("The sketch has changed. Pick the geometry again.".into());
