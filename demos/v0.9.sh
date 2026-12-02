@@ -43,6 +43,7 @@
 #   A 180 degree orbit is a drag of pi / 0.008 = 393 points (the camera turns 0.008 rad a point).
 
 set -u
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 APP="$ROOT/target/release/solid"

@@ -51,6 +51,7 @@
 #     enclosed 26242.566 + 9424.778 = 35667.344, checked to within 1%.
 
 set -u
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 APP="$ROOT/target/release/solid"

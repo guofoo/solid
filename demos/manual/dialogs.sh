@@ -4,6 +4,7 @@
 # reply format. This does not exercise the panel service's Open, Save or Replace.
 # Usage: demos/manual/dialogs.sh [parent directory for a fresh scratch directory]
 set -eu
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 cd "$(dirname "$0")/../.."
 [ "$(uname)" = Darwin ] || { echo "macOS required" >&2; exit 1; }
 out=$(mktemp -d "${1:-${TMPDIR:-/tmp}}/solid-dialogs.XXXXXX")

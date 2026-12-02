@@ -2,6 +2,7 @@
 # Open the Exact fixtures on the hidden GPU window. Check the engine reading and
 # the visible reading independently, and finish the other cases if a label is wrong.
 set -eu
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.6.XXXXXX")}
 mkdir -p "$out"

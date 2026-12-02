@@ -1,6 +1,7 @@
 #!/bin/sh
 # Check stocked extrusion ends on the release GPU window, after exact refinement.
 set -eu
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.23.XXXXXX")}
 mkdir -p "$out"

@@ -35,6 +35,7 @@
 # 1% (its inside is sampled from a distance field).
 
 set -u
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 APP="$ROOT/target/release/solid"

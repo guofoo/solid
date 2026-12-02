@@ -1,6 +1,7 @@
 #!/bin/sh
 # Everyday, checked on the hidden GPU window. Usage: demos/v0.19.sh [output-folder]
 set -eu
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.19.XXXXXX")}
 mkdir -p "$out"

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Edit a finished plate on the hidden GPU window. All geometry changes go through the UI.
 set -eu
+unset SOLID_DATA_DIR  # A demo never inherits the user's application data directory.
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.17.XXXXXX")}
 mkdir -p "$out"
