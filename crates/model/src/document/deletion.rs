@@ -55,13 +55,13 @@ impl Document {
         work.begin_group();
         let mut survivors = Vec::new();
         let mut messages = Vec::new();
-        let mut objects = 0;
+        let mut objects = Vec::new();
         for (_, id) in order {
             let item = work.item(id).unwrap();
             let name = item.name.clone();
             if !item.kind.is_modifier() && !matches!(item.kind, Kind::Combine { .. }) {
                 work.remove(&[id]);
-                objects += 1;
+                objects.push(name);
                 continue;
             }
             let erase_tools = matches!(
@@ -125,11 +125,8 @@ impl Document {
             }
         }
         let feature = !messages.is_empty();
-        if objects > 0 {
-            messages.push(format!(
-                "Deleted {objects} object{}",
-                if objects == 1 { "" } else { "s" }
-            ));
+        if !objects.is_empty() {
+            messages.push(format!("Deleted {}", objects.join(", ")));
         }
         if self.items != work.items {
             self.record();

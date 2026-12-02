@@ -186,10 +186,13 @@ impl State {
         if self.selection.is_empty() {
             return "Select something to delete".into();
         }
-        match self.doc.delete_features(&self.selection) {
+        let targets = match self.delete_targets() { Ok(ids) => ids, Err(reason) => return reason.into() };
+        match self.doc.delete_features(&targets) {
             Err(reason) => reason,
             Ok((selection, mut message, feature)) => {
                 self.selection = selection;
+                self.picks.clear();
+                self.part_owners.clear();
                 if feature && !self.delete_hint_shown {
                     self.delete_hint_shown = true;
                     message.push_str(". Shift+Delete removes the whole part");
