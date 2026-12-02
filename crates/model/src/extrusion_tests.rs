@@ -610,7 +610,8 @@ fn up_to_next_uses_only_the_wall_met_by_vents_and_an_open_rim_notch() {
     for x in [-16., -8., 0., 8., 16.] {
         doc.try_sketch_add(vent, Outline::Rect { center: [x, 0.], size: [2., 15.] }).unwrap();
     }
-    let (vents, _) = doc.extrude_on_body(CombineMode::Cut, shell, vent, -10.).unwrap();
+    let base = doc.hole(shell, 5., None, FacePick { point: [0., -20., -4.], normal: [0., -1., 0.] }).unwrap();
+    let (vents, _) = doc.extrude_on_body(CombineMode::Cut, base, vent, -10.).unwrap();
     doc.set_extrusion_end(vents, ExtrusionEnd::UpToNext, None).unwrap();
 
     let notching = doc.add_sketch_placed(Plane::Yz, [50., 0., 0.], [0.; 3]).unwrap();
@@ -625,7 +626,8 @@ fn up_to_next_uses_only_the_wall_met_by_vents_and_an_open_rim_notch() {
     for wall in [2_f64, 3.] {
         doc.set_shell(shell, wall);
         let shell_volume = (7000. - (4. - PI) * 36.) * 40.
-            - ((100. - 2.*wall) * (70. - 2.*wall) - (4. - PI) * (6. - wall).powi(2)) * (40. - wall);
+            - ((100. - 2.*wall) * (70. - 2.*wall) - (4. - PI) * (6. - wall).powi(2)) * (40. - wall)
+            - PI * 2.5_f64.powi(2) * wall;
         check_volume(&mut engine, &doc, vents, shell_volume - 150. * wall);
         check_volume(&mut engine, &doc, notch, shell_volume - (150. + 82.5) * wall);
         check_volume(&mut engine, &Document::from_json(&doc.to_json()).unwrap(), notch,

@@ -192,13 +192,22 @@ fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode) -> Result<f64, Bui
             Some(FaceShape::Curved(bounds)) => Some(*bounds),
             _ => mesh.exact_bounds,
         };
-        let bounds = bounds.map(|[min, max]| {
-            let limit = |axis: P3| {
-                let low = std::array::from_fn(|i| if axis[i] < 0. { max[i] } else { min[i] });
-                let high = std::array::from_fn(|i| if axis[i] < 0. { min[i] } else { max[i] });
-                [dot(sub(low, origin), axis), dot(sub(high, origin), axis)]
-            };
-            axes.map(limit)
+        let bounds = bounds.map(|bounds| {
+            let mut frame = axes.map(|axis| projected_range(bounds, origin, axis));
+            if let Some(circle) = mesh.round_face(index) {
+                // Some trimmed cylindrical faces have no kernel face box.
+                // Every point is on the cylinder and inside the body's bounds.
+                let [near, far] = projected_range(bounds, circle.center, circle.axis);
+                for (range, axis) in frame.iter_mut().zip(axes) {
+                    let along = dot(circle.axis, axis);
+                    let radius = circle.diameter * 0.5 * (1. - along * along).max(0.).sqrt();
+                    let center = dot(sub(circle.center, origin), axis);
+                    let axial = [along * near, along * far];
+                    range[0] = range[0].max(center + axial[0].min(axial[1]) - radius);
+                    range[1] = range[1].min(center + axial[0].max(axial[1]) + radius);
+                }
+            }
+            frame
         });
         Some((index, bounds))
     }).collect();
@@ -224,6 +233,12 @@ fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode) -> Result<f64, Bui
         result = Some(depth);
     }
     result.ok_or_else(ambiguous_next)
+}
+
+fn projected_range([min, max]: [P3; 2], origin: P3, axis: P3) -> [f64; 2] {
+    let low = std::array::from_fn(|i| if axis[i] < 0. { max[i] } else { min[i] });
+    let high = std::array::from_fn(|i| if axis[i] < 0. { min[i] } else { max[i] });
+    [dot(sub(low, origin), axis), dot(sub(high, origin), axis)]
 }
 
 fn planar_layer(triangles: &[([P3; 3], f64)], lo: [f64; 2], hi: [f64; 2],
