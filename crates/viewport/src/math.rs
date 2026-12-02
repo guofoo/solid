@@ -117,12 +117,13 @@ pub fn ray_triangle(o: V3, d: V3, a: V3, b: V3, c: V3) -> Option<f64> {
     let inv = 1.0 / det;
     let s = sub(o, a);
     let u = dot(s, p) * inv;
-    if !(0.0..=1.0).contains(&u) {
+    let eps = 1e-12;
+    if !(-eps..=1.0 + eps).contains(&u) {
         return None;
     }
     let q = cross(s, e1);
     let v = dot(d, q) * inv;
-    if v < 0.0 || u + v > 1.0 {
+    if v < -eps || u + v > 1.0 + eps {
         return None;
     }
     let t = dot(e2, q) * inv;

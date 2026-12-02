@@ -265,7 +265,7 @@ fn explicit_legacy_loops_with_a_shared_side_survive_other_edits_and_a_modern_rou
 
 #[test]
 fn a_native_file_finds_a_ring_without_a_tool_outline_and_honors_the_id_high_water_mark() {
-    let text = r#"{"format":"solid-document","version":17,"next_outline_id":81,"items":[
+    let text = r#"{"format":"solid-document","version":16,"next_outline_id":81,"items":[
         {"id":1,"name":"Triangle","position":[0,0,0],"rotation":[0,0,0],"color":[1,2,3],"visible":true,
          "sketch":{"plane":"xy","constraints":[],"outlines":[],
            "points":[{"id":1,"at":[0,0]},{"id":2,"at":[8,0]},{"id":3,"at":[0,8]}],

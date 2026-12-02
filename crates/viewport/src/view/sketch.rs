@@ -201,6 +201,14 @@ impl SolidViewportRef {
 }
 
 impl State {
+    pub(super) fn model_camera(&self) -> &OrbitCamera {
+        self.sketch.as_ref().map_or(&self.camera, |mode| &mode.saved_camera)
+    }
+
+    pub(super) fn model_camera_mut(&mut self) -> &mut OrbitCamera {
+        self.sketch.as_mut().map_or(&mut self.camera, |mode| &mut mode.saved_camera)
+    }
+
     pub(super) fn enter_sketch(&mut self, plane: SketchPlane) {
         let saved_camera = self
             .sketch

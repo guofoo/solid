@@ -455,7 +455,11 @@ impl Document {
                 | Kind::Mirror { source, .. } => {
                     let input = self.item(*source)?;
                     if !item.suppressed && item.kind.whole_body().is_some() {
-                        let solid = item.kind.repeated_solid(input, built.remove(source)?)?;
+                        let name = item.pick_names.first().cloned().flatten().map(|mut name| {
+                            self.describe_pick(&mut name);
+                            name
+                        });
+                        let solid = item.kind.repeated_solid_on_edge(input, built.remove(source)?, name)?;
                         let solid = if tagged {solid.tagged(solid_engine::NodeTag::new(item.id,&item.name))} else {solid};
                         built.insert(item.id, solid);
                         continue;

@@ -31,7 +31,8 @@ impl From<graph::BrepFailure> for BuildError {
 }
 
 impl Exact {
-    pub(crate) fn waiting_for_cpu(&self) -> Arc<std::sync::atomic::AtomicBool> {
+    pub(crate) fn retire(&self) -> Arc<std::sync::atomic::AtomicBool> {
+        self.worker.retire();
         self.worker.waiting_for_cpu()
     }
 
@@ -171,6 +172,11 @@ impl Exact {
                     }
                 }
             }
+            let straight = !chain.info.closed && chain.edge_ids.iter().all(|&id|
+                properties.edges[id].kind == "line");
+            mesh.straight_edges.push(if straight {
+                crate::repeat::straight_direction(&chain.points)
+            } else { None });
             mesh.edge_names.push(name);
             mesh.edge_info.push(chain.info);
         }

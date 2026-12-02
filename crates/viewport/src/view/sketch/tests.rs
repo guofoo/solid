@@ -740,8 +740,9 @@ fn entering_a_sketch_keeps_its_plane_in_place_and_aligns_points_above_and_below_
 }
 
 #[test]
-fn orbit_keeps_parallel_rays_and_finishing_restores_perspective() {
+fn orbit_keeps_parallel_rays_and_finishing_restores_the_model_projection() {
     let mut s = viewport();
+    s.model_camera_mut().toggle_perspective();
     let at = s.rect.pos + s.rect.size * 0.5;
     s.enter_sketch(planes()[1]);
     s.camera.orbit(25., -37.);
@@ -754,6 +755,11 @@ fn orbit_keeps_parallel_rays_and_finishing_restores_perspective() {
     let (second_origin, second_direction) = s.ray_at(at + dvec2(48., 18.));
     assert_eq!(first_origin, second_origin);
     assert_ne!(first_direction, second_direction);
+    s.enter_sketch(planes()[1]);
+    assert!(!s.model_camera_mut().toggle_perspective());
+    assert!(!s.camera.perspective());
+    s.leave_sketch();
+    assert!(!s.camera.perspective());
 }
 
 #[test]

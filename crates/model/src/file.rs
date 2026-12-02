@@ -34,6 +34,8 @@
 //! Version 11 stores suppressed Cut and Union features. Legacy pattern previews are ignored.
 //! Version 12 stores retained sketch corners and nested feature patterns.
 //! Version 13 stores optional names alongside the body-local finishing picks.
+//! Version 14 anchors a hole to its face. Version 15 names the edge directing a pattern.
+//! Version 16 preserves outline identity across an opening and distinguishes loose drawing curves.
 //!
 //! `next_id` is the id the next new item gets, so that the id of an item deleted before a save is
 //! not handed out again after opening. Written by hand (so it is laid out for reading), read with
@@ -126,7 +128,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-const VERSION: u64 = 17;
+const VERSION: u64 = 16;
+const OUTLINES_SINCE: u64 = 16;
 // An ancestor record at an edge endpoint in a retained pattern takes twelve levels.
 const JSON_DEPTH: u32 = 12;
 const UNITS: &str = "mm";
@@ -148,7 +151,8 @@ impl Document {
             i.kind.whole_body() == Some(false) && self.inputs_of(i.id)[0].kind.whole_body().is_some()
         });
         let open_section = self.items().iter().any(|i| self.empty_section(&i.kind).is_some());
-        let version = if open_section || self.items().iter().filter_map(Item::sketch).any(|s| s.needs_drawing_flags()) { 17 }
+        let version = if open_section || self.items().iter().filter_map(Item::sketch).any(|s| s.needs_drawing_flags()) { OUTLINES_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })) { 15 }
             else if self.items().iter().flat_map(|i|i.pick_names.iter().flatten()).any(|n|n.anchor().is_some()) { 14 }
             else if self.items().iter().any(|i| !i.pick_names.is_empty()) { names::SINCE }
             else if needs_twelve { 12 } else if suppressed_combine { 11 } else { 10 };
@@ -420,7 +424,6 @@ fn read_document(root: &Value) -> Result<Document, String> {
         return Err("This is not a Solid document.".to_string());
     }
     let version = match root.get("version").and_then(Value::as_u64) {
-        Some(version @ (15 | 16)) => return Err(format!("This document was saved by a newer version of Solid (file version {version}). This build supports versions 1 to 14 and {VERSION}.")),
         Some(version) if version > VERSION => return Err(format!("This document was saved by a newer version of Solid (file version {version}; this version of Solid reads up to version {VERSION}). Update Solid to open it.")),
         Some(version) if version >= 1 => version,
         _ => return Err(damaged("it does not say which file version it is")),
@@ -455,7 +458,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
         }
         items.push(item);
     }
-    if version >= 17 {
+    if version >= OUTLINES_SINCE {
         // The file carries cap names and tool metadata. The curves decide what is closed.
         let mut next = Document::largest_outline_id(&items).saturating_add(1)
             .max(root.get("next_outline_id").and_then(Value::as_u64).unwrap_or(1));
@@ -474,7 +477,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
         if matches!(feature.kind, Kind::Sweep { .. } | Kind::Loft { .. }) {
             for id in feature.input_ids() {
                 if let Kind::Sketch(s) = &items[indices[id]].kind {
-                    if version >= 17 && s.outlines.is_empty() && !matches!(feature.kind, Kind::Sweep { path, .. } if path == *id) {
+                    if version >= OUTLINES_SINCE && s.outlines.is_empty() && !matches!(feature.kind, Kind::Sweep { path, .. } if path == *id) {
                         continue;
                     }
                     s.check_section_input(*id, &feature.kind).map_err(|e| damaged(&format!("feature {}: {e}", feature.id)))?;
@@ -667,7 +670,10 @@ fn read_item(entry: &Value, version: u64, open_notes: &mut Vec<String>) -> Resul
         repaired = true;
         Vec::new()
     });
-    if repaired {
+    if matches!(kind, Kind::Pattern { pattern: crate::PatternKind::LinearEdge { .. }, .. })
+        && pick_names.first().and_then(Option::as_ref).is_none() {
+        open_notes.push(format!("{name} is missing its picked edge"));
+    } else if repaired {
         open_notes.push(format!("{name} uses its stored point for a pick whose name could not be read"));
     }
     Ok(Item { id, name, pick_names, kind, position, rotation, color: color.map(|v| v as u8), visible, suppressed })

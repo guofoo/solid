@@ -601,7 +601,7 @@ fn legacy_sweep_and_loft_files_require_the_sections_their_writer_guaranteed() {
     d.sketch_add_path(q, [0.; 2], &[line([10., 0.])], &[]).unwrap();
     d.sweep(p, q).unwrap();
     // Version 10 wrote its loose rail without a drawing flag and refused edits that opened its profile.
-    let file = d.to_json().replace(r#""version": 17"#, r#""version": 10"#).replace(r#", "drawing": true"#, "");
+    let file = d.to_json().replace(r#""version": 16"#, r#""version": 10"#).replace(r#", "drawing": true"#, "");
     for (field, id, reason) in [("profile", p, "closed outline"), ("path", q, "connected path")] {
         let bad = file.replace(&format!(r#""{field}": {id}"#), &format!(r#""{field}": {empty}"#));
         assert!(Document::from_json(&bad).err().unwrap().contains(reason));

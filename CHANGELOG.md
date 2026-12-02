@@ -31,6 +31,34 @@ A finished plate can have a different end without picking its fillet and hole ag
 - A file reopened with an already-open profile can show the sketch and its failure. The
   previous body was held in memory during editing. Saving stores the drawing and picks.
 
+## v0.19 "Everyday" (2026-12-02)
+
+- **True elevations.** Front, Back, Top, Bottom, Right and Left start as parallel views, and
+  orbit stays parallel. Use **Perspective** next to **Iso** to switch the model projection.
+  Wheel zoom stays centred on the pointer. Sketch editing keeps its usual view.
+- **Units and expressions in fields.** Enter `1in + 2mm`, `1.2cm`, `2ft` or `2*(3+4)`.
+  Angles accept `deg` and `rad`. Lengths and angles return to millimetres and degrees after
+  Return. Counts accept whole results such as `2+2`. A refusal names an unknown suffix.
+- **Open a file that another copy already has open.** The window offers **Open Anyway** and
+  **Cancel**, including from a command-line path. Save still checks for changes on disk.
+- **Pattern along an edge.** Pick one straight edge of the seed and press **Linear Pattern**.
+  It works on a body, a hole or a cut. The pattern follows the named edge when you edit the
+  seed. Edit **Direction** to X, Y or Z to switch back to an axis. Negative spacing reverses a
+  row. The new file version is used when a document contains an edge-directed pattern.
+
+`demos/v0.19.sh` checks the elevations on frames, the Perspective button, typed units and
+expressions, both answers to the open warning, and four bores following a slanted edge.
+
+**Known problems**
+
+- Edge directions need an exact input and a unique name. The worker can keep the previous
+  picture while it resolves a changed edge. If the edge is gone or split, choose an axis or
+  recreate the pattern with another edge.
+- The open warning covers canonical paths in the same temporary directory, including symlinks.
+  Hard links with different names and copies using different temporary directories can bypass it.
+  OS locks are released when a process exits. Save's disk-version check still applies.
+- The known problems under v0.14.5 still apply.
+
 ## v0.14.5: Delete acts on what was clicked (2026-12-01)
 
 The tester who found that Delete removed the whole part rechecked v0.14.4: all eight of their
@@ -59,6 +87,22 @@ Delete. 990 tests; all fourteen demo scripts pass on a release build.
 - This build was checked by its engineers, the demo scripts and the tests. The last look by
   someone who did not write the code was at v0.14.4.
 - The known problems listed under v0.14.4 still apply.
+
+**Architect's grade, given on 2026-12-02: 75 of 100** (90 passes; decision N-046). It is the
+first grade, and it rests on the three reviews, the by-hand sessions and an audit of the code
+at this tag by an engineer who wrote none of it.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 22 of 25 | Nobody has pressed Open, Save or Replace inside the system's file panel. Nobody but its authors has tried v0.14.5. The README said parts are resized with handles; they are resized with numbers. |
+| It tells the truth | 21 of 25 | A boss is left in the air when its plate is made thinner (the Union says so, and that is all). Save drops fields it does not know without a word. Opening an older file can build geometry to move a hole's anchor. |
+| A SolidWorks user needs no guide | 12 of 20 | The last tester's verdict: close, but not without a guide. The known problems above are why. |
+| The code can be kept | 13 of 20 | The audit's mark. A sketch of 200 lines takes 46 to 480 ms a solve on the UI thread; selecting a row prepares every part's recipe again; rules of modelling live in the window's code; work that is already obsolete can keep a worker busy; two files are every engineer's meeting point. |
+| The record is honest | 7 of 10 | Seven statements in `docs/ARCHITECTURE.md` and two in the README were no longer true. They are corrected with this grade. |
+
+v0.15 to v0.19 are aimed at the third row and the first fault of the second. The audit's
+repairs are aimed at the fourth: the small ones are in work now, the large ones follow when
+the five versions have landed.
 
 ## v0.14.4: Delete removes the feature, and repairs that work (2026-12-01)
 

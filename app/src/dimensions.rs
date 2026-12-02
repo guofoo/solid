@@ -566,8 +566,10 @@ impl State {
         let Some(&corner) = corners.first() else { return need.into() };
         e.remember_fillet_value(features::sketch(&self.doc, e.id).unwrap());
         let radius = if !size.trim().is_empty() {
-            let Some(radius) = read_number(size) else { return "Enter a positive fillet radius in Size".into() };
-            radius
+            match read_value(size, Quantity::Length) {
+                Ok(radius) => radius,
+                Err(error) => return error.explain(size, || "Enter a positive fillet radius in Size".into()),
+            }
         } else if let Some((_, last)) = e.last_fillet {
             last
         } else {

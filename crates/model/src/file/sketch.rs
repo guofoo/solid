@@ -1,5 +1,5 @@
 //! Solved geometry in v5, plus the v3/v4 outline reader.
-use super::number;
+use super::{number, OUTLINES_SINCE};
 use crate::{
     document::{valid_angle, valid_height, SketchIds},
     Kind, Sketch,
@@ -41,7 +41,7 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, versio
         };
         if s.is_construction(*id) {
             out.push_str(r#", "construction": true"#);
-        } else if version >= 17 && drawing.contains(id) {
+        } else if version >= OUTLINES_SINCE && drawing.contains(id) {
             out.push_str(r#", "drawing": true"#);
             if let Some(cap) = s.open_caps.get(id) {
                 let _ = write!(out, r#", "cap": {cap}"#);
@@ -74,7 +74,7 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, versio
             out.push_str(", ");
         }
         let _ = write!(out, r#"{{"id": {id}, "curves": {curves:?}"#);
-        if version >= 17 && s.legacy_outlines.contains(id) {
+        if version >= OUTLINES_SINCE && s.legacy_outlines.contains(id) {
             out.push_str(r#", "legacy": true"#);
         }
         if s.explicit_closures.contains(id) {
@@ -179,7 +179,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
             if v.get("construction").and_then(Value::as_bool) == Some(true) {
                 explicit_construction.insert(curve_id);
             }
-            if version < 17 || !v.get("drawing").map(|v| v.as_bool().ok_or("needs a boolean drawing flag")).transpose()?.unwrap_or(false) {
+            if version < OUTLINES_SINCE || !v.get("drawing").map(|v| v.as_bool().ok_or("needs a boolean drawing flag")).transpose()?.unwrap_or(false) {
                 s.construction.insert(curve_id);
             } else if let Some(cap) = v.get("cap") {
                 s.open_caps.insert(curve_id, cap.as_u64().ok_or("needs an outline id for the cap")?);
@@ -212,7 +212,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
                 .map_err(|e| format!("has an invalid outline {id}: {e}"))?;
         } else {
             let curves = list(v, "curves")?.iter().map(ids).collect::<Result<Vec<_>, _>>()?;
-            if version >= 17 && v.get("legacy").and_then(Value::as_bool) == Some(true) {
+            if version >= OUTLINES_SINCE && v.get("legacy").and_then(Value::as_bool) == Some(true) {
                 s.legacy_outlines.insert(id);
             }
             if let Some(rect) = v.get("rectangle") {
@@ -263,7 +263,7 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, bool), S
             return Err(format!("rectangle outline {id} needs four lines"));
         }
     }
-    if version < 17 {
+    if version < OUTLINES_SINCE {
         let loose = s.construction.difference(&explicit_construction).copied().collect();
         for curve in s.identifiable_legacy_paths(&loose) { s.construction.remove(&curve); }
         s.keep_legacy_outlines();
