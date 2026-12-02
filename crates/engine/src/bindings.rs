@@ -76,7 +76,7 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
     }
     let reason = if hits.1.is_some() || name.faces.len() == 1 && candidates().take(2).count() > 1 {
         format!("has split. {split_help}")
-    } else { "is gone.".into() };
+    } else { name.gone(split_help) };
     Err(BuildError::new(format!("{label}: {} {reason}",name.description)))
 }
 
@@ -484,7 +484,7 @@ impl Bindings {
                     &mesh,
                 )?;
             }
-            Solid::DeferredRepeat { solid, repeat } => {
+            Solid::DeferredRepeat { solid, repeat, owner } => {
                 self.prepare(solid, hints, build)?;
                 use crate::RepeatOperation::*;
                 let matrix = crate::placement_matrix(repeat.position, repeat.rotation);
@@ -537,7 +537,7 @@ impl Bindings {
                     operation => operation.clone(),
                 };
                 let seed = std::mem::replace(&mut **solid, Solid::Invalid("Missing repeat input.".into()));
-                *s = repeat.clone().solid(seed).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
+                *s = repeat.clone().solid_for(seed, *owner).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))?;
             }
             Solid::Boolean { a, tools, .. } => {
                 self.prepare(a, hints, build)?;

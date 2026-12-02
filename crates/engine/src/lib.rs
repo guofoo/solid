@@ -157,7 +157,7 @@ pub enum Solid {
     /// `solid` rotated about X, then Y, then Z (degrees), then moved by `position`.
     Placed { solid: Box<Solid>, position: P3, rotation: P3 },
     Pattern { solid: Box<Solid>, step: PatternStep, count: u32 },
-    DeferredRepeat { solid: Box<Solid>, repeat: Box<Repeat> },
+    DeferredRepeat { solid: Box<Solid>, repeat: Box<Repeat>, owner: Option<u64> },
     /// Round the sharp chain nearest each point. An empty list selects every chain.
     Fillet { solid: Box<Solid>, radius: f64, edges: Vec<P3> },
     /// Bevel the selected chains by this distance along their faces.

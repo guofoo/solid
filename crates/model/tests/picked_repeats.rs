@@ -277,3 +277,28 @@ fn attachments_outlines_and_named_repeats_keep_their_records_with_density() {
         assert_eq!(opened.to_json(), file);
     }
 }
+
+#[test]
+fn a_named_copy_survives_reopening_and_duplicate_remaps_the_repeat_as_well_as_the_box() {
+    use solid_model::{Axis,PatternKind};
+    let mut doc=Document::new();
+    let cube=doc.add(ShapeKind::Box);
+    let row=doc.pattern(cube, PatternKind::Linear {axis:Axis::X,spacing:80.,count:2}).unwrap();
+    let mut engine=MeshEngine::new();
+    let body=mesh(&doc,&mut engine,row);
+    let edge=body.edge_info.iter().find(|e| e.middle[0] > 60.).unwrap().middle;
+    let picked=body.edge_name_at(body.edge_at(edge).unwrap() as usize,edge).unwrap();
+    let finish=doc.chamfer(row,1.,vec![edge]).unwrap();
+    doc.set_pick_names(finish, vec![Some(picked.clone())]);
+    let original=mesh(&doc,&mut engine,finish);
+    let mut opened=Document::from_json(&doc.to_json()).unwrap();
+    assert_eq!(opened.item(finish).unwrap().pick_names[0],Some(picked));
+    let copy=opened.duplicate(&[finish])[0];
+    let copied=mesh(&opened,&mut engine,copy);
+    assert!((original.volume-copied.volume).abs()<1e-5);
+    let copy_row=opened.inputs_of(copy)[0].id;
+    let copied_input=mesh(&opened,&mut engine,copy_row);
+    let name=opened.item(copy).unwrap().pick_names[0].as_ref().unwrap();
+    assert!(copied_input.named_edge_index(name).is_ok());
+    assert!(body.named_edge_index(name).is_err());
+}

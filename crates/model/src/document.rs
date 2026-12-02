@@ -518,9 +518,9 @@ impl Document {
                         let solid = if let (Some(link), Kind::Mirror { whole_body, offset, keep, .. }) = (item.plane_link, &item.kind) {
                             let local = attachment::inverse(self.world_pose(item.id));
                             self.on_reference_plane(link.plane, local,
-                                Self::mirror_plane_use(input, *whole_body, source, *offset, *keep), sources)?
+                                Self::mirror_plane_use(input, *whole_body, source, *offset, *keep, tagged.then_some(item.id)), sources)?
                         } else {
-                            item.kind.repeated_solid_on_edge(input, source, name)?
+                            item.kind.repeated_by(input, source, name, tagged.then_some(item.id))?
                         };
                         let solid = if tagged {solid.tagged(solid_engine::NodeTag::new(item.id,&item.name))} else {solid};
                         built.insert(item.id, solid);

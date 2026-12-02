@@ -302,7 +302,7 @@ impl Document {
         let mut input = self.item(body)?.clone();
         (input.position, input.rotation) = self.world_pose(body);
         let solid = self.recipe_using(body, true, &mut sources)?;
-        let usage = Self::mirror_plane_use(&input, input.kind.default_whole_pattern(), solid, 0., true);
+        let usage = Self::mirror_plane_use(&input, input.kind.default_whole_pattern(), solid, 0., true, None);
         self.on_reference_plane(plane, IDENTITY, usage, &mut sources)
     }
 
@@ -335,6 +335,7 @@ impl Document {
         source: Solid,
         offset: f64,
         keep: bool,
+        owner: Option<u64>,
     ) -> SketchPlaneUse {
         let repeat = Repeat {
             operation: RepeatOperation::Mirror {
@@ -349,6 +350,7 @@ impl Document {
         SketchPlaneUse::Mirror {
             source: Box::new(source),
             repeat: Box::new(repeat),
+            owner,
             offset,
             keep,
         }

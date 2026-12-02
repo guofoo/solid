@@ -85,7 +85,7 @@ pub enum SketchPlaneUse {
         local: (P3, P3),
         usage: Box<SketchPlaneUse>,
     },
-    Mirror { source: Box<Solid>, repeat: Box<crate::Repeat>, offset: f64, keep: bool },
+    Mirror { source: Box<Solid>, repeat: Box<crate::Repeat>, owner: Option<u64>, offset: f64, keep: bool },
     Place(Box<Solid>),
     Section {
         index: usize,
@@ -129,11 +129,11 @@ impl SketchFrame {
                 *slot = self;
                 Ok(*feature)
             }
-            SketchPlaneUse::Mirror { source, mut repeat, offset, keep } => {
+            SketchPlaneUse::Mirror { source, mut repeat, offset, keep, owner } => {
                 let (_, _, normal) = self.axes();
                 let point = std::array::from_fn(|i| self.position[i] + normal[i] * offset);
                 repeat.operation = crate::RepeatOperation::Across { face: FacePick { point, normal }, keep };
-                repeat.solid(*source).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))
+                repeat.solid_for(*source, owner).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))
             }
             _ => Err(BuildError::new("This plane has no feature to place.")),
         }
@@ -186,7 +186,7 @@ impl Mesh {
         plane: Plane,
         preview_normal: Option<P3>,
     ) -> Result<SketchFrame, BuildError> {
-        let missing = || BuildError::new(format!("{} is gone.", name.description));
+        let missing = || BuildError::new(format!("{} {}", name.description, name.gone("Pick a flat face.")));
         let owner = name.faces.first().ok_or_else(missing)?.item;
         let &(axes, origin) = self.item_frames.get(&owner).ok_or_else(missing)?;
         let turn = |p| axes.map(|row| dot(row, p));

@@ -36,8 +36,18 @@ impl SurfaceName {
     pub fn recognizes_role(role: &str) -> bool {
         makepad_csg_graph::edges::Face::from_name(role).is_some()
             || matches!(role, "side" | "inner face" | "blend" | "corner" | "section" | "section cap" | "start cap" | "end cap")
-            || role.strip_prefix("imported face ").is_some_and(|id| id.parse::<u32>().is_ok_and(|n|n>0))
+            || role.strip_prefix("instance ").is_some_and(|id| id.parse::<u32>().is_ok())
+            || role.strip_prefix("imported face ").is_some_and(|id| id.parse::<u32>().is_ok())
             || role.strip_prefix("outline ").is_some_and(|id| id.parse::<u64>().is_ok())
+    }
+
+    fn is_instance(&self) -> bool {
+        self.role.starts_with("instance ") || self.parents.iter().any(Self::is_instance)
+    }
+
+    pub(crate) fn add_instance(&mut self, item: u64, slot: u32) {
+        self.parents.push(Self { item,role:format!("instance {slot}"),curve:None,parents:vec![] });
+        self.parents.sort();
     }
 
     pub fn set_cap_outline(&mut self, outline: u64) {
@@ -56,6 +66,12 @@ impl PickName {
             location: PickLocation::None,
         }
     }
+    pub(crate) fn gone(&self, help: &str) -> String {
+        if self.faces.iter().any(SurfaceName::is_instance) {
+            format!("is gone. {help}")
+        } else { "is gone.".into() }
+    }
+
     /// Which authored endpoint carries a corner relation. Its other incident surfaces are in ends[0].
     pub fn corner_first(&self) -> Option<bool> {
         match self.location {
@@ -115,6 +131,7 @@ pub struct NodeTag {
     prior_hole: Option<std::sync::Arc<([u64; 3], Option<PickName>)>>,
     // Linear parts of the rigid transforms that made a hole pattern's entries.
     copy_axes: Vec<[[u64; 3]; 3]>,
+    pub(crate) hole_instances: Vec<Vec<(u64,u32)>>,
 }
 
 impl NodeTag {
@@ -185,6 +202,7 @@ impl NodeTag {
             hits: None,
             prior_hole: None,
             copy_axes: vec![],
+            hole_instances: vec![],
         }
     }
 }
