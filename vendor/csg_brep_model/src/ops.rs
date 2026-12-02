@@ -391,6 +391,8 @@ pub fn loft(k: &mut Kernel, sections: &[(Sketch, Frame)], degree: usize) -> Resu
 
 /// A boolean. Both inputs are taken.
 pub fn boolean(k: &mut Kernel, mode: BoolMode, mut a: Body, mut b: Body) -> Result<Body, BrepError> {
+    let (amin, amax) = crate::query::bounds(k, &mut a)?;
+    let (bmin, bmax) = crate::query::bounds(k, &mut b)?;
     let va = crate::query::volume(k, &mut a, 1e-9)?;
     let vb = crate::query::volume(k, &mut b, 1e-9)?;
     let mut out = match mode {
@@ -399,6 +401,18 @@ pub fn boolean(k: &mut Kernel, mode: BoolMode, mut a: Body, mut b: Body) -> Resu
         BoolMode::Intersection => boolean_intersection(k, a, b)?,
     };
     check_solid(&out, "boolean")?;
+    let (min, max) = crate::query::bounds(k, &mut out)?;
+    let tolerance = k.tolerances.xsect_tol_3d;
+    for i in 0..3 {
+        let (lo, hi) = match mode {
+            BoolMode::Union => (amin[i].min(bmin[i]), amax[i].max(bmax[i])),
+            BoolMode::Difference => (amin[i], amax[i]),
+            BoolMode::Intersection => (amin[i].max(bmin[i]), amax[i].min(bmax[i])),
+        };
+        if !(lo - tolerance <= min[i] && max[i] <= hi + tolerance) {
+            return Err(input("the boolean bounds are inconsistent with its inputs"));
+        }
+    }
     let v = crate::query::volume(k, &mut out, 1e-9)?;
     let (lo, hi) = match mode {
         BoolMode::Union => (va.max(vb), va + vb),
