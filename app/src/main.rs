@@ -1172,7 +1172,7 @@ impl App {
                 self.apply_feature_reply(cx, reply, State::finish_revolve);
             }
         }
-        let had_measure = !matches!(self.s.measurement, measurement::Measurement::Empty);
+        let prior_measure = (!matches!(self.s.measurement, measurement::Measurement::Empty)).then(|| self.s.measurement.status());
         let mut failures = Vec::new();
         let mut changed = false;
         let mut scene_changed = false;
@@ -1235,8 +1235,11 @@ impl App {
             }
         }
         if changed {
-            if had_measure && matches!(self.s.measurement, measurement::Measurement::Empty) {
+            if let Some(prior) = prior_measure.filter(|_| scene_changed) {
                 self.refresh_measure_overlay(cx);
+                if self.ui.label(cx, ids!(status)).text() == prior && !matches!(self.s.measurement, measurement::Measurement::Empty) {
+                    self.status(cx, &self.s.measurement.status());
+                }
             }
             // A worker can finish while someone is typing. Update only its read-only outputs.
             self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());

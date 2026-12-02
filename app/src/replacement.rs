@@ -26,6 +26,7 @@ struct Request {
     color: [u8; 3],
     section: Option<Section>,
     picks: Vec<PickedPart>,
+    anchors: measurement::Anchors,
     hover: Option<PartHit>,
 }
 
@@ -36,6 +37,7 @@ pub(super) struct Replacement {
     body: SceneBody,
     section: Option<Section>,
     rebound: ReboundPicks,
+    measure: measurement::ReboundMeasure,
     buffers: PreparedBody,
     hover: Option<PartHit>,
 }
@@ -46,23 +48,24 @@ impl Request {
         let body = SceneBody {
             id: self.id, matrix: self.matrix, color: self.color, mesh: Arc::new(view_mesh(&self.mesh)),
         };
+        let measure = measurement::ReboundMeasure::new(self.anchors, &self.previous, &self.mesh, &body.mesh, &self.matrix);
         let hover = self.hover.and_then(|h| parts::rebind(
             PickedPart { body: self.id, part: h.part, point: h.point, normal: h.normal }, &self.previous, &self.mesh)
             .map(|hit| PartHit { part: hit.part, point: hit.point, normal: hit.normal, ..h }));
         let buffers = PreparedBody::new(&body, rebound.after.iter().flatten().map(|p| p.part), hover, self.section);
-        Replacement { revision: self.revision, previous: self.previous, mesh: self.mesh, body, section: self.section, rebound, buffers, hover: self.hover }
+        Replacement { revision: self.revision, previous: self.previous, mesh: self.mesh, body, section: self.section, rebound, measure, buffers, hover: self.hover }
     }
 }
 
 impl State {
-    pub(super) fn install_body(&mut self, id: ItemId, mesh: Arc<Mesh>, view: Arc<MeshData>, rebound: Option<ReboundPicks>) -> Option<String> {
+    pub(super) fn install_body(&mut self, id: ItemId, mesh: Arc<Mesh>, view: Arc<MeshData>, rebound: Option<ReboundPicks>, measure: Option<measurement::ReboundMeasure>) -> Option<String> {
         let picks = if let Some(rebound) = rebound { rebound.apply(self, id) } else {
             self.picks.retain(|p| p.body != id);
             None
         };
         self.bodies.insert(id, BuiltBody { current: true, mesh, view });
         self.failures.remove(&id);
-        match (picks, self.clear_body_measurement(id)) {
+        match (picks, measure.and_then(|m| m.apply(self, id))) {
             (Some(a), Some(b)) => Some(format!("{a}. {b}")),
             (a, b) => a.or(b),
         }
@@ -106,7 +109,7 @@ impl App {
             revision: self.s.root_builds.revision, id,
             previous: self.s.bodies[&id].mesh.clone(), mesh,
             matrix: solid_engine::placement_matrix(item.position, item.rotation), color: item.color,
-            hover: viewport.hovered_part(id),
+            hover: viewport.hovered_part(id), anchors: self.s.measurement.anchors(id),
             section: self.s.view_section(), picks: self.s.picks.iter().copied().filter(|p| p.body == id).collect(),
         };
         let mailbox = self.replacements.get_or_insert_with(|| {
@@ -129,6 +132,7 @@ impl App {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         if viewport.hovered_part(id) != ready.hover
             || solid_engine::placement_matrix(item.position, item.rotation) != ready.body.matrix
+            || self.s.measurement.anchors(id) != ready.measure.before
             || self.s.view_section() != ready.section
             || !self.s.picks.iter().filter(|p| p.body == id).eq(&ready.rebound.before) {
             self.queue_replacement(cx, id, ready.mesh);
@@ -136,7 +140,7 @@ impl App {
         }
         let mut body = ready.body;
         body.color = item.color;
-        notices.extend(self.s.install_body(id, ready.mesh, body.mesh.clone(), Some(ready.rebound)));
+        notices.extend(self.s.install_body(id, ready.mesh, body.mesh.clone(), Some(ready.rebound), Some(ready.measure)));
         viewport.install_replacement(cx, body, ready.buffers);
         self.s.root_builds.finish(id);
         true
