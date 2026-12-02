@@ -23,6 +23,13 @@ pub struct PickName {
 }
 
 impl SurfaceName {
+    /// Roles supported in persisted face lineage, including the auxiliary outline and section IDs.
+    pub fn recognizes_role(role: &str) -> bool {
+        makepad_csg_graph::edges::Face::from_name(role).is_some()
+            || matches!(role, "side" | "inner face" | "blend" | "corner" | "section" | "section cap" | "start cap" | "end cap")
+            || role.strip_prefix("outline ").is_some_and(|id| id.parse::<u64>().is_ok())
+    }
+
     pub fn set_cap_outline(&mut self, outline: u64) {
         self.parents.push(Self { item: self.item, role: format!("outline {outline}"), curve: None, parents: vec![] });
     }

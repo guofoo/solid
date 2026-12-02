@@ -84,6 +84,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
 fn read_fields(v: &Value) -> Option<SurfaceName> {
     let item = v.get("item")?.as_u64()?;
     let role = v.get("role")?.as_str()?.to_owned();
+    if !SurfaceName::recognizes_role(&role) { return None; }
     let curve = match v.get("curve") {
         None => None,
         Some(v) => Some(u32::try_from(v.as_u64()?).ok()?),
