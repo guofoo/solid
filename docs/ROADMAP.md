@@ -566,9 +566,10 @@ Demo script:
 | What | State |
 | --- | --- |
 | The fourth by-hand session, on v0.30.6: this morning's findings again, three new parts, and the third grade | Running |
-| Review E: the repairs of v0.30.6 read and run by someone who did not write them | First pass: tests of the app that still stop on a clock; second pass running |
+| Review E: the repairs of v0.30.6 read and run by someone who did not write them | Done: seven confirmed faults, none that loses a file; the exact Rib held in a dozen probes |
 | `app/src/main.rs` split into modules (N-079) | Running (`splitmain`) |
-| The repairs for both, on top of the split | Next |
+| The repairs for review E (v0.30.7): what does not touch `main.rs` first | Running (`fixe`) |
+| The repairs for the fourth by-hand session, on top of the split | Next |
 | v0.31: the model and the engine first; the window after the split | Running (`v031`) |
 
 ## Later (pulled in by demand, order not fixed)

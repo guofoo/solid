@@ -1,8 +1,10 @@
 # Review E: the repairs of v0.30.6
 
 Reviewer: independent, read-only. Worktree `.worktrees/reviewB`, branch `reviewE` at 43c16b6.
-Time spent: about sixty minutes. I built the release app and remote client (`CARGO_BUILD_JOBS=6`, offline: OK).
-I did not start the app, I wrote no throw-away tests, and `git status` is clean.
+First pass: a reading only, much shorter than the brief asked for (I have no clock and should not have stated a
+duration). I built the release app and remote client (`CARGO_BUILD_JOBS=6`, offline: OK). The first pass ran nothing;
+the second pass (at the end) ran probes and the hidden window. `git status` is clean after both.
+Statuses after the second pass: F1 CONFIRMED, F2 WITHDRAWN, F3 CONFIRMED, F4 CONFIRMED (see "Second pass").
 
 What I read, in this order: close prompt and shutdown (`close_prompt.rs`, `main.rs` allow_close / finish_file /
 apply_file_result / handle_shutdown / file-dialog answers), fixwaits (`working_files.rs`, `recent.rs`, `recovery.rs`),
@@ -129,3 +131,117 @@ say "the last recovery copy".
    picks, or an honest skew reading. Neither may read 0 or put a guide kilometres away.
 8. A typed Line whose start is on the sketch's horizontal datum axis, at `20 -45` and `20 200`. Assert the end
    point (the corner-angle branch of `Angle` requires 0 to 180°).
+
+## Second pass
+
+Run in the same worktree, with throw-away tests (copies in `probes/` next to this file; `probes/app-probes.diff` holds
+the app-side ones exactly as they were run) and on the hidden window (`MAKEPAD_HIDE_WINDOWS=1`, private
+`SOLID_DATA_DIR`/`SOLID_LOCK_DIR`, a copy of `bracket-slots.solid`, ended with the remote `quit`, pgrep confirmed).
+Nothing was saved; no Open, Save As, Import or Export was pressed. Every probe file was removed afterwards; `git status`
+is clean. Two leftover temp folders from my F4 probe under the system temp directory were removed.
+
+### Findings, worst first
+
+**S1 = F3. A repeat on a part that is already in two pieces says "The repeated feature leaves pieces that do not touch".
+CONFIRMED (test). Wrong behaviour. bh3ends.** `app/src/patterns.rs` `copy_notice` (and `repeat_notice`), fed by
+`crates/engine/src/combination.rs` `measured` (`separate_pieces` is the shell count of the whole result).
+Probe `probe_e_f3_a_repeat_on_a_part_already_in_two_pieces`: Combine Union of two Boxes 100 mm apart (exact, 48000 mm3,
+already `separate_pieces: true`), a 4x4x5 boss on the first box, then a feature Linear Pattern (2 at 6 mm) and a feature
+Mirror about Right. Both show "The repeated feature leaves pieces that do not touch" although every copy is attached.
+A person with such a part gets this warning on every repeat of every feature, which teaches them to ignore the warning
+that N-076 exists for. The check should compare with the stock's own piece count.
+
+**S2 = F4. A second Quit during a slow Save leaves the newest edits in neither file. CONFIRMED (test). Data loss, low
+(the person chose to stop waiting). fixwaits.** `app/src/working_files.rs` `finish(discard, wait=false)` queues the
+last recovery copy and does not wait for it; `handle_shutdown` (`app/src/main.rs`) returns and the process ends.
+Probe `probe_e_f4_a_second_quit_leaves_the_newest_edit_in_neither_file`: edit A, recovery copy written; edit B; a Save
+that does not answer; Quit, Quit, Shutdown. At the moment Shutdown returns (the process would exit): the document has
+2 items, the file does not exist, the recovery copies hold 0 and 1 items. Edit B is in neither. The probe slowed the
+recovery worker with another window's read of an orphaned copy, as a slow disk would; without that it is a race the
+exiting process loses whenever the last copy is not already on disk (the timer writes one every 3 s). The changelog's
+"keeps the recovery copy" holds only for the previous copy. A short, bounded wait for the queued copy (it is a local
+small file, not the person's Save) or saying "changes since HH:MM:SS are lost" would make it true.
+
+**S3. Mirroring a cut about the face it passes through makes the whole part approximate. CONFIRMED (test and window).
+Wrong behaviour, medium; not shown to be new in v0.30.6.** On the bracket (Cut 1 = the two slots, exact,
+94,200.398 mm3), Mirror with Cut 1 selected and the bottom face picked through Select Other (or `Plane3::Xz` offset 0 in
+the probe): the copy lies in air touching the bottom face, the notice "A copy removes no additional material" is right,
+but the part becomes approximate ("the exact kernel could not verify this shape"), the panel shows "about 94204 mm3"
+(+3.65), and STEP export would leave the part out. With the plane 1 mm lower, or about Front or a far plane, it stays
+exact at 94,200.398. Mirror about a picked face is the common case. Probe `probes/probe_mirror_e.rs`.
+
+**S4. A sketch stays hidden while the feature built from it has failed. CONFIRMED (test). Wrong behaviour, low. bh3ui.**
+`app/src/features.rs` `sketch_look`: visible only when the sketch has no parent or is itself selected; a failure of the
+parent is not considered. With an extrusion failed (and its body therefore not drawn) and nothing selected, the view
+shows neither the body nor the profile that needs fixing; the person must find the sketch row. Probe
+`probe_e_a_failed_or_deleted_feature_and_its_sketch`. (Deleting the feature deletes its sketch with it, so the
+"shown again on delete" case does not arise; Undo shows it again, as its own test says.)
+
+**S5. A Sketch Row spacing of 1e-300 mm is accepted and stacks the copies on the original. CONFIRMED (test). Wrong
+behaviour, low. bh3sketch.** `crates/model/src/document/sketch/copies/pattern.rs` refuses only `spacing == 0`. Both the
+named fields and the compact entry (`3 1e-300 X`) report "Created 2 linked sketch curves", leaving coincident circles,
+while `0` and `-0` are refused. Any spacing below the modelling tolerance should be refused like 0.
+
+**S6. The approximation reason is cut off in the panel. CONFIRMED (window). Cosmetic.** After S3 the panel shows
+"approximate: the exact kernel could" and the next section starts; the rest of the sentence cannot be read
+(`f12.png`/`f13.png` in `run/`).
+
+### F2 withdrawn
+
+The product's own wall limit is exercised: `crates/engine/src/tests.rs`
+`an_exhausted_cpu_budget_reports_one_deadline_and_recovers_with_a_fresh_worker` re-runs itself with
+`SOLID_TEST_HANG_SECONDS` removed, holds every background CPU permit so the build waits on the wall clock, and asserts
+the TIMEOUT approximation and the recovery with a fresh worker. What remains is only that the demo scripts run with the
+test limit, which is the design.
+
+### Probes run and their results
+
+Exact Rib (`probes/probe_rib_e.rs`, engine integration test; L bracket 60 x 60, 6 thick, 80 deep, fillet R at the inside
+corner, filled area r^2(1-pi/4)). Every exact result matched its formula to better than 1e-6 mm3:
+- line not at 45 degrees, (6,46)-(26,6), sharp and R5: exact, 57,120.000 and 57,517.013 = formula. Pass.
+- rib thicker than the fillet is wide, t = 12, 20, 40 over R5: exact, 60,484.823 / 64,041.903 / 72,934.602 = formula. Pass.
+- rib plane through the end face (z 35..41, part ends at 40): sharp corner exact at 57,420 = the full 6 mm slab, i.e.
+  1 mm of rib stands out past the end face in air; over R5 it falls back to approximate ("a curved Rib contact requires
+  a tessellated section"), 57,818.668. Honest, but the sharp case builds a tab that sticks out of the part; worth a
+  decision (SolidWorks would not normally produce it). Not counted as a finding.
+- U channel with fillets R5 and R10: rib in the R5 corner, rib in the R10 corner, and a rib across the channel from wall
+  to wall at height 20 over both fillets: exact, 104,653.828 / 104,557.257 / 109,217.067 = formula. Pass.
+- Hole through the rib (4 mm, through) over R5: exact, 57,741.615 = 57,817.013 - 24 pi. Pass.
+- Fillet R1 on the rib's long top edge: exact, 57,808.005; the formula with the oblique ends (spandrel 0.2146 x centroid
+  length 41.98) gives 9.009 removed, matching to 1e-3. Pass.
+- line overshooting into and past both walls, sharp and R5: exact, 57,420 and 57,817.013, same as the line ending on
+  the walls. Pass.
+
+Names under an approximate Rib (`probes/probe_rib_names_e.rs`; bent rib over a bracket with a groove across the base, so
+the underside is two coplanar faces and the front bottom edge two collinear pieces):
+- 7 faces compared with the exact body below: groove floor, base top (touched by the rib), base top beside it, wall
+  outside and inside: same name. The two coplanar underside pieces get no name (no reference offered); none took
+  another face's name. Pass.
+- 4 edges: the collinear pieces and two others resolve to the same name as on the exact body or are not offered. Pass.
+- A hole placed by offset under the rib on the inherited base-top face is refused; on the open part it is accepted. Pass.
+
+Select Other and Wireframe (hidden window, bracket):
+- right-click on the base top, Select Other: list front to back (top face 5,392.765 mm2, then bottom 6,712.766 mm2);
+  choosing entry 2 picks the bottom face (panel "Picked: 1 face, 6712.766 mm2"). Pass.
+- over the end face while Mirror waits: three entries (edge, end face 720 mm2, bottom face); entry 3 set the Mirror plane
+  to the bottom face. Pass (but see S3).
+- while rolled back before Cut 1: list shows the rolled-back faces (5,880 and 7,200 mm2); entry 2 picks 7,200. Pass.
+- Wireframe: a click on the slot's hidden lower rim picks that 20 mm edge ("Edge between Extrude 1 and Extrude 2"). Pass.
+- during Edit Sketch a right-click gives the view menu only, no Select Other. Pass.
+- over empty space: the view menu only, by code (`Target::Space`). Hole edges waiting: Select Other routes to the edge
+  pick (`accept_pointer_part`), by code; not run on the window.
+
+Sketch Row and Ring (`probe_e_row_and_ring_values`): counts 1, 0, 1.5, -3, 1e30, 201 refused with a message and no
+change; spacing 0 and -0 refused; `8 mm`, `5 8mm X`, `5 0.8cm, X`, `3,8,x` accepted; `5,,8` refused; Ring counts 1, 0,
+1.5, -2 refused, 3 accepted; Apply twice adds one copy only, Cancel after Apply changes nothing, one Undo removes the
+copy. Pass, except spacing 1e-300 (S5).
+
+Lists (`probe_e_lists_left_open`): Mirror's plane list open, Undo removes the reference plane, then its entry chosen:
+refused with "The body changed. Open its menu again" and no Mirror made. A second list opened over the first: the
+choice applies to the second list's field. Escape, then a stale choice: nothing applied. Pass.
+
+Hidden sketches: by test, failure keeps it hidden (S4); delete removes the sketch; Undo shows it (existing test). On
+the window, the bracket's sketches are hidden until their row is selected, and Edit Sketch shows Sketch 3. Pass.
+
+Also seen on the window, not counted: after Undo of the Mirror and after Roll Back, the view is empty while the part
+rebuilds ("building") instead of keeping the last body.

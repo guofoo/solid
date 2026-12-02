@@ -85,7 +85,7 @@ change `app/src/main.rs` until the split is merged.
 | Review C: sketches and the document, second eight versions | 4 confirmed faults, 1 suspected | `review-c-sketches-second-eight.md` |
 | Review D: geometry, files and workers, second eight versions | 14 confirmed faults, 2 suspected | `review-d-geometry-second-eight.md` |
 | By-hand 3, on main with v0.30.4 | "No, not without a guide"; the tester's marks 15 of 25 and 10 of 20 | `by-hand-3-on-v0.30.4.md` |
-| Review E: the repairs of v0.30.6 | First pass (a reading of seven minutes): 1 confirmed (tests of the app that still stop on a clock), 3 suspected. Sent back to run things | `review-e-repairs-of-v0.30.6.md` |
+| Review E: the repairs of v0.30.6 | Two passes (the first a reading of seven minutes, sent back to run things): 7 confirmed faults, 1 withdrawn; the exact Rib, the names under an approximate Rib, Select Other and the lists held | `review-e-repairs-of-v0.30.6.md`, probes in `review-e-probes/` |
 
 All 52 confirmed review faults have a repair, each reproduced by a failing test first. They
 were merged by one engineer on one branch per pass (N-069), who found six more faults that no

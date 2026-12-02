@@ -113,6 +113,12 @@ One entry per version: what a user can now do, and what is known not to work yet
   another place in the tree. The label of a right angle is drawn some way from its line.
 - A Hole cannot be placed by a sketch point. The recovery offer gives its time in UTC. A
   STEP file's solid is named after the last feature, not the part.
+- Found by the review of this release after its tag, and in repair: a Mirror of a cut
+  about the face it starts on makes the whole part approximate (the bracket reads "about
+  94204 mm3" for 94,200.398), although the copy removes nothing; a repeat on a part that
+  was already in two pieces says "leaves pieces that do not touch"; a sketch stays hidden
+  while the feature built from it has failed; a Sketch Row takes a spacing too small to
+  tell its copies apart; the reason for an approximate body is cut off in the panel.
 - The fourth by-hand session and the third grade are on this build and will be recorded
   with the next release.
 
