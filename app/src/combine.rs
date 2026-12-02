@@ -151,7 +151,15 @@ impl State {
     }
 
     fn checking_input_history(&self, id: ItemId) -> bool {
-        self.worker.is_some() && self.history.row(id).is_none() && self.failed_input(id).is_some()
+        let Some((revision, document, roots)) = &self.history.request else { return false };
+        if *revision != self.root_builds.revision || *document != self.doc.revision()
+            || self.history.row(id).is_some() || self.failed_input(id).is_none() { return false; }
+        let mut next = Some(id);
+        while let Some(item) = next {
+            if roots.contains(&item) && !self.history.parts.contains_key(&item) { return true; }
+            next = self.doc.parent_of(item);
+        }
+        false
     }
 
     pub(super) fn failure_text(&self, id: ItemId) -> Option<String> {

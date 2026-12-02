@@ -30,12 +30,18 @@ pub struct HistoryRow {
     pub waiting_for: Option<ItemId>,
 }
 
+impl HistoryRow {
+    fn failed(reason: String) -> Self {
+        Self { mesh: None, reason: Some(reason), waiting_for: None }
+    }
+}
+
 impl Document {
-    fn waiting_reason(&self, item: &super::Item, id: ItemId, result: &HistoryBuild) -> Option<String> {
-        let cause = self.item(id)?;
+    fn waiting_reason(&self, item: &super::Item, id: ItemId, result: &HistoryBuild) -> String {
+        let cause = self.item(id).map_or("its input", |i| i.name.as_str());
         let reason = result.rows[&id].reason.as_deref().unwrap_or("there is no body");
-        let detail = reason.strip_prefix(&cause.name).and_then(|s| s.strip_prefix(": ")).unwrap_or(reason);
-        Some(format!("{} waits for {}, which failed: {detail}", item.name, cause.name))
+        let detail = reason.strip_prefix(cause).and_then(|s| s.strip_prefix(": ")).unwrap_or(reason);
+        format!("{} waits for {cause}, which failed: {detail}", item.name)
     }
 
     /// Recover in dependency order so every later operation uses the same surviving geometry.
@@ -47,7 +53,12 @@ impl Document {
         stop: &dyn Fn() -> bool,
     ) -> Option<HistoryBuild> {
         let mut result = HistoryBuild::default();
-        let mut pending = vec![self.item(root)?];
+        if stop() { return None; }
+        let Some(body) = self.item(root).filter(|i| i.is_body()) else {
+            result.rows.insert(root, HistoryRow::failed(format!("No body to build at item {root}")));
+            return Some(result);
+        };
+        let mut pending = vec![body];
         let mut order = Vec::new();
         while let Some(item) = pending.pop() {
             if stop() {
@@ -65,7 +76,13 @@ impl Document {
                 return None;
             }
             if !item.is_body() {
-                let plane = self.drawing_plane_in_history(item.id, &result.omitted)?;
+                // A sketch on a base datum already has its frame. Only a
+                // face-backed sketch needs a drawing recipe evaluated here.
+                if self.base_plane_sketch_frame(item.id).is_some() { continue; }
+                let Some(plane) = self.drawing_plane_in_history(item.id, &result.omitted) else {
+                    result.rows.insert(item.id, HistoryRow::failed(format!("{} has no support plane", item.name)));
+                    continue;
+                };
                 let failure = match engine.build_cancellable(&plane, stop) {
                     Ok(mesh) => mesh.sketch_error.clone().inspect(|_| {
                         result.sketch_supports.insert(item.id, mesh);
@@ -74,9 +91,7 @@ impl Document {
                 };
                 if let Some(error) = failure {
                     if stop() { return None; }
-                    result.rows.insert(item.id, HistoryRow {
-                        mesh: None, reason: Some(error.message), waiting_for: None,
-                    });
+                    result.rows.insert(item.id, HistoryRow::failed(error.message));
                 }
                 continue;
             }
@@ -109,7 +124,7 @@ impl Document {
                 })
                 .flatten();
             let repeat = item.kind.whole_body() == Some(false);
-            let missing_seed = repeat && stock.is_some_and(|i| result.omitted.contains(&i.id));
+            let missing_seed = stock.filter(|i| repeat && result.omitted.contains(&i.id));
             let build = |omitted: &HashSet<_>, engine: &mut dyn Engine| {
                 let recipe = self
                     .history_recipe(item.id, true, omitted)
@@ -127,17 +142,17 @@ impl Document {
                 waiting_for = result.rows[&tool.id].waiting_for.filter(|id|
                     self.item(*id).and_then(super::Item::sketch).is_some_and(|s| !s.part_curves.is_empty()));
                 if let Some(id) = waiting_for {
-                    Err(self.waiting_reason(item, id, &result)?)
+                    Err(self.waiting_reason(item, id, &result))
                 } else {
                     Err(format!("{}: its tool {} failed", item.name, tool.name))
                 }
             } else if let Some(id) = unavailable {
                 waiting_for = Some(id);
-                Err(self.waiting_reason(item, id, &result)?)
-            } else if missing_seed {
+                Err(self.waiting_reason(item, id, &result))
+            } else if let Some(seed) = missing_seed {
                 Err(format!(
                     "{}: {} failed, so there is no feature to repeat",
-                    item.name, stock?.name
+                    item.name, seed.name
                 ))
             } else {
                 build(&result.omitted, engine)
@@ -181,7 +196,7 @@ impl Document {
                                     "{}: {} is not there because {} failed",
                                     item.name,
                                     pick.description,
-                                    self.item(face.item)?.name
+                                    self.item(face.item).map_or("its input", |i| i.name.as_str())
                                 );
                                 break;
                             }

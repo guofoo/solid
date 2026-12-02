@@ -652,3 +652,25 @@ fn extrude_cut_wraps_the_moved_stock_that_is_shown_while_rolled_back() {
     assert!(s.doc.redo());
     assert_eq!(s.doc.parent_of(cut), Some(later));
 }
+
+#[test]
+fn an_offset_datum_history_request_delivers_the_selected_fillets_result() {
+    let mut s = State::default();
+    let datum = s.doc.add_reference_plane(solid_model::ReferencePlane {
+        support: solid_model::PlaneSupport::Base(Plane::Xz), offset: 20.,
+    }, vec![]).unwrap();
+    let sk = s.doc.add_sketch_on_plane(datum).unwrap();
+    s.doc.sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 5. }).unwrap();
+    let body = s.doc.extrude(sk, 10.).unwrap();
+    let hole = hole(&mut s, body);
+    s.doc.set_hole_pick(hole, FacePick { point: [1000., 30., 0.], normal: [0., 1., 0.] });
+    let fillet = s.doc.fillet(hole, 1., vec![]).unwrap();
+    s.selection = vec![fillet];
+    let job = s.next_job().unwrap();
+    s.accept_body(fillet, MeshEngine::new().build(&job.bodies[0].1));
+    s.request_failed_previews();
+    let answer = s.history.receive.as_ref().unwrap().recv_timeout(std::time::Duration::from_secs(15)).unwrap();
+    s.install_history(answer);
+    assert!(s.history.has_body(fillet));
+    assert!(s.failure_text(fillet).is_none());
+}

@@ -302,3 +302,26 @@ fn the_slots_before_a_seed_after_a_repeat_and_inside_a_whole_body_repeat_accept_
         assert_eq!(doc.history_input(repeat), Ok(inner));
     }
 }
+
+#[test]
+fn history_answers_for_extrusions_on_offset_base_planes() {
+    use solid_engine::{Outline, Plane};
+    use solid_model::{PlaneSupport, ReferencePlane};
+    for plane in [Plane::Xz, Plane::Yz] {
+        let mut doc = Document::new();
+        let datum = doc.add_reference_plane(ReferencePlane {
+            support: PlaneSupport::Base(plane), offset: 20.,
+        }, vec![]).unwrap();
+        let sketch = doc.add_sketch_on_plane(datum).unwrap();
+        doc.sketch_add(sketch, Outline::Circle { center: [0., 0.], radius: 5. }).unwrap();
+        let stock = doc.extrude(sketch, 10.).unwrap();
+        let hole = doc.hole(stock, 2., None, missing_face()).unwrap();
+        let fillet = doc.fillet(hole, 1., vec![]).unwrap();
+        let history = doc.build_history(fillet, &mut MeshEngine::new(), &|| false)
+            .expect("a current history request needs a terminal reply");
+        assert_eq!(history.omitted, [hole].into());
+        assert!(history.rows[&fillet].reason.is_none());
+        assert!((history.rows[&hole].mesh.as_ref().unwrap().volume - 250. * std::f64::consts::PI).abs() < 0.001);
+        assert!(history.rows[&fillet].mesh.is_some());
+    }
+}

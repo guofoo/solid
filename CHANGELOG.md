@@ -5,6 +5,7 @@ One entry per version: what a user can now do, and what is known not to work yet
 ## Fix release (number given at the merge)
 
 - Opening a side of an extruded plate could turn its hole into a solid plug. The feature now reports “no closed outline” and keeps the last good picture until the contour is closed.
+- A Fillet above a failed Hole could stay at “Checking feature history” when its sketch was on an offset base plane. History now resolves the sketch and returns the rebuilt body or the reason it failed.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 
