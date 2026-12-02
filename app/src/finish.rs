@@ -330,7 +330,7 @@ impl State {
             tag.set_face_hit(raw_hit);
             if let Some(item) = self.doc.item(body).filter(|_| repair) {
                 if let solid_model::Kind::Hole {at,..} = item.kind {
-                    tag.prefer_hole_entry(at.point,item.pick_names.first().cloned().flatten());
+                    tag.prefer_hole_entry(self.last_hole_entry(body, at).point,item.pick_names.first().cloned().flatten());
                 }
             }
         }
@@ -366,8 +366,12 @@ impl State {
             Err(err) => return Some(err.message),
         };
         if pending.repair {
-            let pick = mesh.repaired_hole_entry.map(solid_model::FinishPick::Face).unwrap_or_else(||pending.modifier.pick());
-            let notice = self.doc.repick_notice(body, &pick, &mesh.captured)?;
+            let pick = mesh.repaired_hole_entry.map(|(at, _)| solid_model::FinishPick::Face(at)).unwrap_or_else(||pending.modifier.pick());
+            let mut notice = self.doc.repick_notice(body, &pick, &mesh.captured)?;
+            if let Some((_, kept)) = mesh.repaired_hole_entry {
+                if !notice.ends_with('.') { notice.push('.'); }
+                notice.push_str(if kept { " Kept the hole centre on the new face." } else { " Placed the hole centre at your click." });
+            }
             if !self.doc.apply_repick(body, &pick,mesh.captured.clone()) { return Some("The feature could not use that pick".into()); }
             self.picks.clear();
             self.repair_view = None;

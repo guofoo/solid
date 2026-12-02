@@ -23,7 +23,7 @@ pub(crate) struct Bindings {
     pub sketch_frame: Option<crate::SketchFrame>,
     pub placed_sketch: bool,
     pub captured: Vec<Option<PickName>>,
-    pub repaired_hole_entry: Option<FacePick>,
+    pub repaired_hole_entry: Option<(FacePick, bool)>,
     pub hole_command_input: Option<Arc<Mesh>>,
 }
 
@@ -74,6 +74,15 @@ fn distance_squared(a: crate::P3, b: crate::P3) -> f64 {
 }
 
 impl Mesh {
+    /// Last successfully resolved entry in the finishing feature's own frame.
+    pub fn resolved_hole_entries(&self) -> impl Iterator<Item = (u64, FacePick, FacePick)> + '_ {
+        self.resolved.iter().filter_map(|hint| {
+            let [Some(name)] = hint.names.as_slice() else { return None };
+            name.anchor()?;
+            Some((hint.item, *hint.clicks.first()?, *hint.resolved.first()?))
+        })
+    }
+
     /// A Hole command validates its input at identity before wrapping the old root.
     /// Reuse that named surface for the fields only while its source recipe matches.
     pub fn captured_hole_input(&self, input: impl FnOnce() -> Option<Solid>) -> Option<&Arc<Mesh>> {
@@ -260,21 +269,19 @@ impl Mesh {
         Some((entry,self.name_at_entry(face,name,entry.point)?))
     }
 
-    pub(crate) fn replacement_entry(&self, i:usize, previous:Option<(crate::P3, Option<&PickName>)>, click:FacePick) -> FacePick {
-        let Some((stored, name)) = previous else { return click };
+    pub(crate) fn replacement_entry(&self, i:usize, previous:Option<(crate::P3, Option<&PickName>)>, click:FacePick) -> (FacePick, bool) {
+        let Some((stored, name)) = previous else { return (click, false) };
         let point = name.and_then(|n| {
                 let local = n.anchor()?;
                 let (axes,origin) = self.item_frames.get(&n.faces.first()?.item)?;
                 Some(std::array::from_fn(|j| origin[j]+dot(axes[j],local)))
             }).unwrap_or(stored);
         let normal = self.face_info[i].normal.unwrap_or(click.normal);
-        let same_face = name.zip(self.face_names.get(i).and_then(Option::as_ref))
-            .is_some_and(|(old,new)| old.faces == new.faces);
-        let height = dot(sub(self.face_info[i].middle,point),normal);
-        let candidate = if same_face { std::array::from_fn(|j| point[j]+height*normal[j]) } else { point };
+        let height = dot(sub(self.face_info[i].middle, point), normal);
+        let candidate = std::array::from_fn(|j| point[j] + height * normal[j]);
         if self.point_on_face(i,candidate).is_some_and(|p| distance_squared(p,candidate) <= 1e-10) {
-            FacePick { point:candidate, normal }
-        } else { click }
+            (FacePick { point:candidate, normal }, true)
+        } else { (click, false) }
     }
 
     pub fn named_face_pick(
@@ -545,8 +552,9 @@ impl Bindings {
                         None => mesh.flat_face_at(tag.hit_point(click.point),click.normal)
                             .ok_or_else(||BuildError::new("Pick the replacement face again."))? as usize,
                     };
-                    click = mesh.replacement_entry(id,tag.prior_hole(),click);
-                    self.repaired_hole_entry = Some(click);
+                    let repair = mesh.replacement_entry(id, tag.prior_hole(), click);
+                    click = repair.0;
+                    self.repaired_hole_entry = Some(repair);
                     resolved[i] = click;
                 }
                 if let Some(n) = &mut name {
@@ -602,5 +610,26 @@ impl Bindings {
         }
         self.hints.push(hint);
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod replacement_tests {
+    use super::*;
+    use crate::{Engine, MeshEngine};
+
+    #[test]
+    fn a_removed_hub_projects_its_axis_onto_the_disc_and_an_outside_entry_uses_the_click() {
+        let mut engine = MeshEngine::new();
+        let disc = Solid::Cylinder { radius: 40., top_radius: 40., height: 10. };
+        let mesh = engine.build(&disc.tagged(NodeTag::new(1, "Disc"))).unwrap();
+        let face = mesh.face_info.iter().position(|f| f.normal == Some([0.,1.,0.])).unwrap();
+        let top = mesh.face_info[face].middle[1];
+        let click = FacePick { point:[12.,top,1.], normal:[0.,1.,0.] };
+        for (x, wanted) in [(0., [0.,top,0.]), (50.,click.point)] {
+            let entry = mesh.replacement_entry(face,Some(([x,top+20.,0.],None)),click);
+            assert_eq!(entry.0.point, wanted);
+            assert_eq!(entry.1, x == 0.);
+        }
     }
 }

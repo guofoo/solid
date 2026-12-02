@@ -502,6 +502,7 @@ struct State {
     section_request: u64,
     pending_sections: Option<sections::Pending>,
     hole_inputs: HashMap<ItemId, Arc<Mesh>>,
+    hole_entries: HashMap<ItemId, (solid_engine::FacePick, solid_engine::FacePick)>,
     shown_hole_face: Option<finish::HoleFace>,
     sketch_face_query: Option<finish::SketchFaceQuery>,
     last_face_sketch: Option<(ItemId, u64)>,
@@ -593,6 +594,7 @@ impl State {
         self.nested_measures.clear();
         self.last_combination_notices.clear();
         self.hole_inputs.clear();
+        self.hole_entries.clear();
         self.shown_hole_face = None;
         self.failures.clear();
         self.preparing_stl = None;
@@ -786,6 +788,7 @@ impl Default for State {
             section_request: 0,
             pending_sections: None,
             hole_inputs: HashMap::new(),
+            hole_entries: HashMap::new(),
             shown_hole_face: None,
             sketch_face_query: None,
             last_face_sketch: None,
@@ -831,6 +834,8 @@ pub struct App {
     #[rust] pending_sketch_hint: Option<(u64, std::sync::mpsc::Receiver<Option<String>>)>,
     #[rust]
     hole_creation_notice: Option<(ItemId, u64)>,
+    #[rust]
+    command_notice: Option<(u64, String)>,
     #[rust]
     waiting_for_field: Option<(Command, u64, Vec<ItemId>)>,
 }
@@ -1075,6 +1080,7 @@ fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused: bool) -> 
 impl App {
     fn status(&mut self, cx: &mut Cx, text: &str) {
         self.hole_creation_notice = None;
+        self.command_notice = None;
         self.pending_sketch_hint = None;
         let text = self.s.file.as_ref().map_or(text, |file| file.operation.message());
         self.ui.label(cx, ids!(status)).set_text(cx, text);
@@ -1216,6 +1222,7 @@ impl App {
             self.hole_creation_notice = Some((id, self.s.doc.revision()));
         } else {
             self.status(cx, &message);
+            self.command_notice = Some((self.s.doc.revision(), message));
         }
         self.document_changed(cx);
     }
@@ -1410,8 +1417,15 @@ impl App {
             } else { self.s.last_combination_notices.remove(&id); }
         }
         if !failures.is_empty() {
-            self.status(cx, &failures.join(" "));
+            self.report_build_notices(cx, failures);
         }
+    }
+
+    fn report_build_notices(&mut self, cx: &mut Cx, mut failures: Vec<String>) {
+        let command = self.command_notice.take().filter(|(rev, _)| *rev == self.s.doc.revision());
+        if let Some((_, text)) = &command { failures.insert(0, text.clone()); }
+        self.status(cx, &failures.join(" "));
+        self.command_notice = command;
     }
 
     fn show_field(&mut self, cx: &mut Cx, path: &[LiveId], field: Field, text: String) {
@@ -2078,6 +2092,7 @@ impl App {
             }
             return false;
         }
+        let before = self.s.doc.revision();
         let allocations = match command {
             Command::Sketch(SketchCommand::Feature(Feature::Cut)) => 2,
             Command::Sketch(SketchCommand::Feature(Feature::Extrude)) if self.s.selection.len() == 2 => 2,
@@ -2235,6 +2250,9 @@ impl App {
                 self.ui.solid_viewport(cx, ids!(viewport)).standard_view(cx, view);
                 self.view_status(cx, &format!("{view:?} view"));
             }
+        }
+        if before != self.s.doc.revision() {
+            self.command_notice = Some((self.s.doc.revision(), self.ui.label(cx, ids!(status)).text()));
         }
         true
     }

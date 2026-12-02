@@ -202,7 +202,7 @@ pub struct Mesh {
     pub(crate) edge_members: Vec<(usize, PickName, Vec<P3>)>,
     pub captured: Vec<Option<PickName>>,
     /// Actual drill point validated by an explicit repair command.
-    pub repaired_hole_entry: Option<FacePick>,
+    pub repaired_hole_entry: Option<(FacePick, bool)>,
     pub(crate) resolved: Vec<bindings::Hint>,
     pub(crate) hole_command_input: Option<std::sync::Arc<Mesh>>,
     /// Validated kernel bounds in model coordinates, before display rounding.

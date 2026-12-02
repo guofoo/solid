@@ -45,6 +45,18 @@ impl HoleFace {
 }
 
 impl State {
+    pub(crate) fn remember_hole_entries(&mut self, mesh: &Mesh) {
+        for (id, stored, placed) in mesh.resolved_hole_entries() {
+            if matches!(self.doc.item(id).map(|item| &item.kind), Some(solid_model::Kind::Hole { at, .. }) if *at == stored) {
+                self.hole_entries.insert(id, (stored, placed));
+            }
+        }
+    }
+
+    pub(crate) fn last_hole_entry(&self, id: ItemId, stored: FacePick) -> FacePick {
+        self.hole_entries.get(&id).filter(|(at, _)| *at == stored).map_or(stored, |(_, placed)| *placed)
+    }
+
     // Older measurement jobs can return an exact body without provenance. The Hole
     // command already verified this same input; a changed recipe cannot reuse it.
     pub(crate) fn named_hole_input(&self, source: ItemId, mesh: &Arc<Mesh>, hole: &Mesh) -> Arc<Mesh> {

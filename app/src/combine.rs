@@ -517,6 +517,7 @@ impl State {
         match result {
             Ok(mesh) => {
                 self.failures.remove(&id);
+                self.remember_hole_entries(&mesh);
                 if let Some(frame)=mesh.sketch_frame {
                     self.sketch_frames.insert(id,frame);
                     return None;

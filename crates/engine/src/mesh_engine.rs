@@ -30,7 +30,7 @@ pub fn placement_matrix(position: P3, rotation: P3) -> [[f64; 4]; 3] {
 
 #[derive(Default)]
 struct BuildPicks {
-    repaired_hole: Option<crate::FacePick>,
+    repaired_hole: Option<(crate::FacePick, bool)>,
     shells: Vec<PickKey>,
     combination: Option<(csg::NodeId, Vec<csg::NodeId>)>,
     hole_row: Option<crate::BuiltHoleRow>,
@@ -439,8 +439,9 @@ fn lower(
                     if tag.prior_hole().is_some() {
                         let mut replacement = (**solid).clone();
                         if let Solid::Hole {at,..} = &mut replacement {
-                            *at = input.replacement_entry(face as usize,tag.prior_hole(),*at);
-                            picks.repaired_hole = Some(*at);
+                            let repair = input.replacement_entry(face as usize, tag.prior_hole(), *at);
+                            *at = repair.0;
+                            picks.repaired_hole = Some(repair);
                             return lower(graph,&replacement,engine,stop,picks);
                         }
                     }

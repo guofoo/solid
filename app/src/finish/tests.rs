@@ -901,7 +901,7 @@ fn choosing_a_split_cap_repairs_the_same_blind_hole_and_reopens_on_that_half() {
     pick_face(&mut s,h,face as usize,p);
     let before=s.doc.items().to_vec();
     let work=s.repick_job().unwrap();
-    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1. Placed the hole centre at your click."));
     assert_eq!(s.doc.items().len(),before.len());
     let restored=Document::from_json(&s.doc.to_json()).unwrap();
     assert!(restored.open_notes().is_empty());
@@ -938,7 +938,7 @@ fn choosing_the_piece_that_contains_a_hole_keeps_its_place_after_reopening() {
     pick_face(&mut s,h,face as usize,p);
     let before=s.doc.items().to_vec();
     let work=s.repick_job().unwrap();
-    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1. Kept the hole centre on the new face."));
     assert_eq!(s.doc.items().len(),before.len());
     let restored=Document::from_json(&s.doc.to_json()).unwrap();
     assert!(restored.open_notes().is_empty());
@@ -968,7 +968,7 @@ fn a_nested_suppressed_finish_can_expose_its_own_input_even_when_the_parent_hide
     pick_face(&mut app.s,hole,top(&input),[-4.,10.,2.]);
     app.s.retain_visible_selection();
     let work=app.s.repick_job().unwrap();
-    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1. Kept the hole centre on the new face."));
     assert_eq!(app.s.doc.parent_of(hole),Some(mirror));
     assert!(MeshEngine::new().build(&app.s.doc.tagged_solid_of(mirror).unwrap()).unwrap().exact);
 }
@@ -1290,7 +1290,7 @@ fn selecting_a_failed_buried_hole_exposes_its_input_and_keeps_the_repair_on_that
     assert_eq!(app.s.selection,[h]);
     assert!(app.ui.widget(&cx,ids!(use_pick)).visible());
     let work=app.s.repick_job().unwrap();
-    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1"));
+    assert_eq!(app.s.finish_modifier(evaluate(work)).as_deref(),Some("Updated Hole 1. Placed the hole centre at your click."));
     assert!(engine.build(&app.s.doc.tagged_solid_of(parent).unwrap()).unwrap().exact);
 }
 
@@ -1375,7 +1375,9 @@ fn use_pick_after_hole_coordinates_arrive_reports_the_chosen_face_in_one_undo() 
     let job = app.s.repick_job().unwrap();
     app.apply_feature_reply(&mut cx, evaluate(job), State::modifier_reply);
     let notice = app.ui.label(&cx, ids!(status)).text();
-    assert_eq!(notice, "Updated Hole 1. It moved from the top of Box 1 to the front of Box 1.");
+    assert_eq!(notice, "Updated Hole 1. It moved from the top of Box 1 to the front of Box 1. Kept the hole centre on the new face.");
+    app.report_build_notices(&mut cx, vec!["Chamfer 1 failed. 2 features wait for it".into()]);
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), format!("{notice} Chamfer 1 failed. 2 features wait for it"));
     assert!(app.s.doc.undo());
     assert_eq!(app.s.doc.items(), before);
 }
@@ -1464,7 +1466,7 @@ fn choosing_another_named_piece_of_the_same_top_reports_the_piece_and_can_be_und
     pick_face(&mut s, hole, face(right), right.point);
     let job = s.repick_job().unwrap();
     assert_eq!(s.finish_modifier(evaluate(job)).unwrap(),
-        "Updated Hole 1. It now uses the selected piece of the top of Box 1.");
+        "Updated Hole 1. It now uses the selected piece of the top of Box 1. Placed the hole centre at your click.");
     assert!(matches!(s.doc.item(hole).unwrap().kind, Kind::Hole { at, .. } if at == right));
     assert!(s.doc.undo());
     assert_eq!(s.doc.items(), before);
