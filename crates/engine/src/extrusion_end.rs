@@ -144,71 +144,152 @@ fn to_face(sweep: &mut Sweep<'_>, mesh: &Mesh, name: &PickName) -> Result<Option
     Ok(Some(Solid::Placed { solid: Box::new(Solid::Box { size: [2. * reach, 2. * reach, reach] }), position, rotation }))
 }
 
-/// A boundary of an exact planar body, clipped to the conservative profile footprint.
+/// A planar boundary clipped to one outline's rectangular footprint.
 struct Crossing {
     low: f64,
     high: f64,
     area: f64,
     facing: f64,
+    polygon: Vec<P3>,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) enum FaceShape {
+    Plane(P3),
+    Curved([P3; 2]),
+}
+
+fn ambiguous_next() -> BuildError {
+    BuildError::new("Up to Next could not verify one flat boundary across the whole profile.")
 }
 
 fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode) -> Result<f64, BuildError> {
-    let ambiguous = || BuildError::new("Up to Next could not verify one flat boundary across the whole profile.");
-    // The tessellation describes planar faces exactly. Curved faces can reach
-    // somewhere between their triangles, so there is no proof from this mesh.
-    if !mesh.exact || mesh.face_info.iter().any(|f| f.normal.is_none()) {
-        return Err(BuildError::new("Up to Next needs an exact body with flat faces."));
+    if !mesh.exact {
+        return Err(BuildError::new("Up to Next needs an exact body."));
     }
-    let [lo, hi] = sweep.profile_bounds();
-    let footprint = (hi[0] - lo[0]) * (hi[1] - lo[1]);
-    if !footprint.is_finite() || footprint <= 0. { return Err(ambiguous()); }
     let (u, v, _) = sweep.frame.axes();
     let axes = [u, v, sweep.direction()];
     let origin = sweep.frame.position;
     let scale = mesh.exact_bounds.into_iter().flatten().flatten().chain(origin)
         .map(f64::abs).fold(1., f64::max);
     let tolerance = (128. * f64::EPSILON * scale).max(1e-8);
-    let mut hits = Vec::new();
-    for (triangle, &f) in mesh.indices.chunks_exact(3).zip(&mesh.face_of) {
-        let mut poly: Vec<_> = triangle.iter().map(|&i| {
-            let delta = sub(mesh.source_positions[i as usize], origin);
-            axes.map(|axis| dot(delta, axis))
-        }).collect();
-        poly = crate::footprint::clip(poly, lo, hi);
-        let Some(&first) = poly.first() else { continue };
-        let mut low = first[2];
-        let mut high = first[2];
-        for p in &poly {
-            low = low.min(p[2]);
-            high = high.max(p[2]);
+    let project = |p| axes.map(|axis| dot(sub(p, origin), axis));
+    let shape = |index| mesh.extrusion_next_faces.get().and_then(|faces| faces.get(index))
+        .and_then(Option::as_ref);
+    let normal = |index: usize| mesh.face_info[index].normal.or_else(|| match shape(index) {
+        Some(FaceShape::Plane(normal)) => Some(*normal),
+        _ => None,
+    });
+    let triangles: Vec<_> = mesh.indices.chunks_exact(3).zip(&mesh.face_of).filter_map(|(tri, &face)| {
+        let normal = normal(face as usize)?;
+        let facing = dot(normal, axes[2]);
+        let corners = [tri[0], tri[1], tri[2]].map(|i| project(mesh.source_positions[i as usize]));
+        Some((corners, facing))
+    }).collect();
+    let curve_boxes: Vec<_> = (0..mesh.face_info.len()).filter_map(|index| {
+        if normal(index).is_some() { return None; }
+        let bounds = match shape(index) {
+            Some(FaceShape::Curved(bounds)) => Some(*bounds),
+            _ => mesh.exact_bounds,
+        };
+        let bounds = bounds.map(|bounds| {
+            let mut frame = axes.map(|axis| projected_range(bounds, origin, axis));
+            if let Some(circle) = mesh.round_face(index) {
+                // Some trimmed cylindrical faces have no kernel face box.
+                // Every point is on the cylinder and inside the body's bounds.
+                let [near, far] = projected_range(bounds, circle.center, circle.axis);
+                for (range, axis) in frame.iter_mut().zip(axes) {
+                    let along = dot(circle.axis, axis);
+                    let radius = circle.diameter * 0.5 * (1. - along * along).max(0.).sqrt();
+                    let center = dot(sub(circle.center, origin), axis);
+                    let axial = [along * near, along * far];
+                    range[0] = range[0].max(center + axial[0].min(axial[1]) - radius);
+                    range[1] = range[1].min(center + axial[0].max(axial[1]) + radius);
+                }
+            }
+            frame
+        });
+        Some((index, bounds))
+    }).collect();
+
+    let mut result: Option<f64> = None;
+    for outline in &sweep.profile.outlines {
+        let [lo, hi] = outline.bounds();
+        let next = planar_layer(&triangles, lo, hi, mode, tolerance);
+        // Use the analytic surface bounds. Curves outside this outline or after
+        // its verified boundary cannot change where the extrusion stops.
+        let reach = next.as_ref().copied().unwrap_or(f64::INFINITY);
+        if let Some((index, _)) = curve_boxes.iter().find(|(_, bounds)| bounds.is_none_or(|[x, y, z]| {
+            x[1] > lo[0] - tolerance && x[0] < hi[0] + tolerance
+                && y[1] > lo[1] - tolerance && y[0] < hi[1] + tolerance
+                && z[1] > -tolerance && z[0] <= reach + tolerance
+        })) {
+            let name = mesh.face_description(*index).map(str::to_owned)
+                .unwrap_or_else(|| format!("face {}", index + 1));
+            return Err(BuildError::new(format!("Up to Next could not clear the curved face ({name}) along the profile.")));
         }
-        if high <= tolerance { continue; }
-        let area = crate::footprint::area(&poly);
-        if area > footprint * 1e-14 {
-            let facing = dot(mesh.face_info[f as usize].normal.unwrap(), axes[2]);
-            hits.push(Crossing { low, high, area, facing });
+        let depth = next?;
+        if result.is_some_and(|other| (other - depth).abs() > tolerance) { return Err(ambiguous_next()); }
+        result = Some(depth);
+    }
+    result.ok_or_else(ambiguous_next)
+}
+
+fn projected_range([min, max]: [P3; 2], origin: P3, axis: P3) -> [f64; 2] {
+    let low = std::array::from_fn(|i| if axis[i] < 0. { max[i] } else { min[i] });
+    let high = std::array::from_fn(|i| if axis[i] < 0. { min[i] } else { max[i] });
+    [dot(sub(low, origin), axis), dot(sub(high, origin), axis)]
+}
+
+fn planar_layer(triangles: &[([P3; 3], f64)], lo: [f64; 2], hi: [f64; 2],
+    mode: BoolMode, tolerance: f64) -> Result<f64, BuildError> {
+    let footprint = (hi[0] - lo[0]) * (hi[1] - lo[1]);
+    if !footprint.is_finite() || footprint <= 0. { return Err(ambiguous_next()); }
+    let mut hits = Vec::new();
+    let mut entry = Vec::new();
+    for &(corners, facing) in triangles {
+        let polygon = crate::footprint::clip(corners.to_vec(), lo, hi);
+        let area = crate::footprint::area(&polygon);
+        if area <= footprint * 1e-14 { continue; }
+        let [low, high] = polygon.iter().fold([f64::INFINITY, f64::NEG_INFINITY],
+            |[low, high], p| [low.min(p[2]), high.max(p[2])]);
+        let hit = Crossing { low, high, area, facing, polygon };
+        if high > tolerance {
+            hits.push(hit);
+        } else if low >= -tolerance && facing <= -(1. - 1e-9) {
+            entry.push(hit);
         }
     }
     hits.sort_by(|a, b| a.low.total_cmp(&b.low));
-    let mut hits = hits.iter().peekable();
-    while let Some(first) = hits.next() {
-        let depth = first.low;
-        let facing = first.facing.signum();
-        let coplanar = |hit: &Crossing| {
-            hit.high - depth <= tolerance && facing * hit.facing >= 1. - 1e-9
-        };
-        if depth <= tolerance || !coplanar(first) { return Err(ambiguous()); }
-        let mut area = first.area;
-        while let Some(hit) = hits.next_if(|hit| hit.low - depth <= tolerance) {
-            if !coplanar(hit) { return Err(ambiguous()); }
-            area += hit.area;
+    let mut first = 0;
+    while let Some(hit) = hits.get(first) {
+        let depth = hit.low;
+        let facing = hit.facing.signum();
+        let end = first + hits[first..].partition_point(|hit| hit.low - depth <= tolerance);
+        let layer = &hits[first..end];
+        if depth <= tolerance || layer.iter().any(|hit| hit.high - depth > tolerance
+            || facing * hit.facing < 1. - 1e-9) {
+            return Err(ambiguous_next());
         }
-        if (area - footprint).abs() > footprint * 1e-8 { return Err(ambiguous()); }
+        let area: f64 = layer.iter().map(|hit| hit.area).sum();
+        let same = |a: f64, b: f64| (a - b).abs() <= footprint * 1e-8;
+        if !same(area, footprint) {
+            // A notch can hang over a flat, open rim. Only the portion that
+            // entered the wall is allowed to exit here, without picking a
+            // second depth for the part of the profile in air.
+            if mode != BoolMode::Difference || facing < 0. || first != 0
+                || !same(area, entry.iter().map(|hit| hit.area).sum()) {
+                return Err(ambiguous_next());
+            }
+            let overlap: f64 = entry.iter().flat_map(|start| layer.iter().map(move |end|
+                crate::footprint::overlap(start.polygon.clone(), &end.polygon))).sum();
+            if !same(area, overlap) { return Err(ambiguous_next()); }
+        }
         match mode {
             BoolMode::Union if facing < 0. => return Ok(depth),
             BoolMode::Difference if facing > 0. => return Ok(depth),
-            BoolMode::Difference => continue,
-            _ => return Err(ambiguous()),
+            BoolMode::Difference => first = end,
+            _ => return Err(ambiguous_next()),
         }
     }
     Err(BuildError::new("Up to Next found no material boundary in the extrusion direction."))

@@ -2,8 +2,10 @@ use solid_engine::{DisplayWorker, Job, Mesh, Solid};
 use std::sync::{mpsc, Arc};
 use std::time::{Duration, Instant};
 
-/// Some shells spend the first exact attempt's CPU allowance. Check the body
-/// the window settles on after all allowed attempts for this one revision.
+/// The body a window settles on for one revision, after every CPU allowance the
+/// display worker grants (5, then 10, then 15 s). These Shells take 3.3 to 4.2 s of
+/// CPU on a performance core and more than 5 s on an efficiency core, where a busy
+/// machine schedules them, so the first allowance alone is not a fact about the code.
 pub fn final_mesh(solid: Solid) -> Arc<Mesh> {
     let (wake, events) = mpsc::channel();
     let worker = DisplayWorker::new(move || { let _ = wake.send(()); });

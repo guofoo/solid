@@ -6,6 +6,8 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 . "$root/demos/lib/gate.sh"
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.29.XXXXXX")}
 mkdir -p "$out"
+SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX") || exit 1
+export SOLID_LOCK_DIR
 cd "$root"
 python3 -I - "$out" <<'PY'
 from contextlib import contextmanager
@@ -138,8 +140,11 @@ with window('recover-untitled') as w:
     w.press('Sphere 1'); assert w.volume()==sphere
     w.frame('recovered-untitled')
     # Remote close exercises the normal unsaved-close guard.
-    w.rc('close'); w.expect('Close again to discard'); assert copies()
-    w.rc('close'); assert w.process.wait(timeout=HANG_SECONDS)==0
+    w.rc('close'); w.expect('Save changes before closing?'); assert copies()
+    # The window closes on this press, so its reply may never come: the exit is the answer.
+    w.expect('button "Do Not Save"')
+    subprocess.run([remote, str(w.process.pid), 'ui', 'act', 'q=role=button name="Do Not Save"', 'press'], capture_output=True, timeout=HANG_SECONDS)
+    assert w.process.wait(timeout=HANG_SECONDS)==0
 no_copies()
 print('ok   two untitled documents, live owner excluded, two-press Discard and clean close', flush=True)
 

@@ -117,18 +117,34 @@ impl FileVersion {
     }
 
     pub fn read_existing(path: &Path) -> std::io::Result<Option<Self>> {
-        use std::io::{ErrorKind, Read};
+        use std::io::ErrorKind;
         match path.metadata() {
             Ok(meta) if !meta.is_file() => return Err(std::io::Error::other("That is not a regular file.")),
             Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
             Err(error) => return Err(error),
             _ => {}
         }
+        Self::read_stream(path).map(Some)
+    }
+
+    /// Read an input once, including a named pipe, and record the identity of the opened stream.
+    pub fn read_stream(path: &Path) -> std::io::Result<Self> {
+        Self::open_stream(path).map(|(version, _)| version)
+    }
+
+    /// Return the open file with its snapshot so a document lease can pin the inode just read.
+    pub fn open_stream(path: &Path) -> std::io::Result<(Self, std::fs::File)> {
+        use std::io::Read;
         let mut file = std::fs::File::open(path)?;
         let meta = file.metadata()?;
         let mut bytes = Vec::new();
         file.read_to_end(&mut bytes)?;
-        Ok(Some(Self::new(bytes, &meta)))
+        Ok((Self::new(bytes, &meta), file))
+    }
+
+    /// Text and identity come from the same opened stream for content-directed Open.
+    pub fn text(&self) -> Result<&str, String> {
+        std::str::from_utf8(&self.bytes).map_err(|e| format!("Invalid UTF-8 file text: {e}"))
     }
 
     pub fn has_document_signature(&self) -> bool {
@@ -195,7 +211,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = CUT_DIRECTION_SINCE;
+pub(crate) const VERSION: u64 = CENTRED_HOLE_SINCE;
+const CENTRED_HOLE_SINCE: u64 = 29;
 const CUT_DIRECTION_SINCE: u64 = 28;
 const PART_NAME_SINCE: u64 = 27;
 const HABITS_SINCE: u64 = 26;
@@ -246,7 +263,8 @@ impl Document {
             _ => false,
         });
         let datums = self.sketches().filter_map(Item::sketch).any(|s| s.datum_ids().iter().any(Option::is_some));
-        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { negative_default: true, .. })) { CUT_DIRECTION_SINCE }
+        let version = if self.items().iter().any(|i| i.pick_names.iter().flatten().any(|n| n.is_centred())) { CENTRED_HOLE_SINCE }
+            else if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { negative_default: true, .. })) { CUT_DIRECTION_SINCE }
             else if !part_names.is_empty() || !part_numbers.is_empty() { PART_NAME_SINCE }
             else if datums || repeats_rib { HABITS_SINCE }
             else if special { HOLES_AND_RIBS_SINCE }
@@ -533,14 +551,10 @@ impl Document {
     }
 
     pub fn open_recorded(path: &Path) -> Result<(Document, FileVersion), String> {
-        use std::io::Read;
         let failed = |why: String| format!("Could not open \"{}\". {why}", path.display());
-        let mut file = std::fs::File::open(path).map_err(|e| failed(sentence(&e.to_string())))?;
-        let meta = file.metadata().map_err(|e| failed(sentence(&e.to_string())))?;
-        let mut bytes = Vec::new();
-        file.read_to_end(&mut bytes).map_err(|e| failed(sentence(&e.to_string())))?;
-        let doc = read(&bytes).map_err(failed)?;
-        Ok((doc, FileVersion::new(bytes, &meta)))
+        let version = FileVersion::read_stream(path).map_err(|e| failed(sentence(&e.to_string())))?;
+        let doc = read(&version.bytes).map_err(failed)?;
+        Ok((doc, version))
     }
 }
 

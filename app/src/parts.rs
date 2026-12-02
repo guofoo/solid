@@ -82,9 +82,10 @@ impl State {
             }
             return self.selection_status();
         };
-        if let Err(reason) = self.describe_part(&hit) {
-            return reason.into();
-        }
+        let status = match self.part_status(&hit) {
+            Ok(status) => status,
+            Err(reason) => return reason.into(),
+        };
         let sketch = self.sketch_pick_target.filter(|&id| self.selection == [id] && matches!(hit.part,Part::Face(_))
             && (!additive || self.doc.item(id).is_some_and(|i| i.reference_plane().is_some())));
         let owner = sketch.or(self.repair_view.filter(|_| self.repair_input() == Some(hit.body))).unwrap_or(hit.body);
@@ -95,7 +96,7 @@ impl State {
             self.picks.clear();
         } else if let Some(i) = self.picks.iter().position(|p| (p.body, p.part) == (hit.body, hit.part)) {
             self.picks.remove(i);
-            return self.selection_status();
+            return self.picked_status();
         }
         if !self.selection.contains(&owner) {
             self.part_owners.insert(owner);
@@ -105,7 +106,37 @@ impl State {
         if !self.bodies[&hit.body].current && !self.failures.contains_key(&hit.body) {
             return UPDATING_PICK.into();
         }
-        self.selection_status()
+        status
+    }
+
+    pub(super) fn picked_status(&self) -> String {
+        self.picks.last().map_or_else(|| self.selection_status(), |hit| {
+            self.part_status(hit).unwrap_or_else(str::to_owned)
+        })
+    }
+
+    fn part_status(&self, hit: &PickedPart) -> Result<String, &'static str> {
+        let (item, mesh) = self.pickable_body(hit.body)?;
+        let (name, kind) = match hit.part {
+            Part::Face(i) => {
+                let face = mesh.face_info.get(i as usize).ok_or("Pick the face again")?;
+                let kind = if face.normal.is_some() { "flat face" } else { "curved face" };
+                (mesh.face_description(i as usize), kind)
+            }
+            Part::Edge(i) => {
+                mesh.edge_info.get(i as usize).ok_or("Pick the edge again")?;
+                (mesh.edge_description(i as usize), "edge")
+            }
+        };
+        let mut status = match name {
+            Some(name) => format!("Selected {name}"),
+            None => format!("Selected {kind} {}", self.part_origin(item, mesh, hit.part, hit.point)),
+        };
+        if let Some(note) = self.failure_text(hit.body).or_else(|| self.combination_notice(hit.body)) {
+            status.push_str(". ");
+            status.push_str(&note);
+        }
+        Ok(status)
     }
 
     // Pick names give the document item that made each incident surface. A
@@ -302,6 +333,33 @@ mod tests {
     }
 
     #[test]
+    fn selection_status_gains_the_exact_face_name_only_while_that_pick_is_still_shown() {
+        for interrupted in [false, true] {
+            let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+            let id = app.s.doc.add(ShapeKind::Box);
+            let solid = app.s.doc.tagged_solid_of(id).unwrap();
+            let preview = MeshEngine::mesh_only().build(&solid).unwrap();
+            let exact = MeshEngine::new().build(&solid).unwrap();
+            let point = [0.,10.,0.];
+            let normal = [0.,1.,0.];
+            let part = Part::Face(preview.face_at(point,normal).unwrap());
+            app.s.accept_body(id, Ok(preview));
+            let first = app.s.pick_part(Some(PickedPart { body:id, part, point, normal }), false);
+            assert_eq!(first, "Selected flat face of Box 1");
+            app.status(&mut cx, if interrupted { "Front view" } else { &first });
+            app.queue_replacement(&cx,id,exact,true);
+            let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+            while !app.s.bodies[&id].mesh.exact {
+                assert!(std::time::Instant::now() < deadline);
+                app.take_built(&mut cx);
+                std::thread::yield_now();
+            }
+            let expected = if interrupted { "Front view" } else { "Selected the top of Box 1" };
+            assert_eq!(app.ui.label(&cx,ids!(status)).text(), expected);
+        }
+    }
+
+    #[test]
     fn select_enables_part_picking_only_outside_the_editor_and_passes_the_engine_maps() {
         let mut s = State::default();
         let b = box_with_parts(&mut s);
@@ -464,7 +522,7 @@ mod replacements {
             let start = std::time::Instant::now();
             app.queue_replacement(&cx, id, exact.clone(), true);
             let submit = start.elapsed();
-            let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(crate::GATE_WAIT).unwrap();
+            let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
             let commit = std::time::Instant::now();
             assert!(app.publish_replacement(&mut cx, ready, &mut Vec::new()));
             app.show_scene(&mut cx);
@@ -490,18 +548,18 @@ fn a_completed_refinement_waits_for_release_before_changing_the_drag_pivot_or_me
     let (send, wake) = std::sync::mpsc::channel();
     app.s.worker = Some(DisplayWorker::new(move || { let _ = send.send(()); }));
     app.document_changed(&mut cx);
-    wake.recv_timeout(crate::GATE_WAIT).unwrap();
+    wake.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
     app.take_built(&mut cx);
     let preview = app.s.bodies[&id].mesh.clone();
     assert!(!preview.exact);
-    wake.recv_timeout(crate::GATE_WAIT).unwrap();
+    wake.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
     app.s.selection = vec![id];
     let ui_builds = VIEW_MESH_BUILDS.with(|n| n.get());
     app.s.drag_begin();
     app.take_built(&mut cx);
     assert!(Arc::ptr_eq(&preview, &app.s.bodies[&id].mesh));
     app.drag_end(&mut cx);
-    let deadline = Instant::now() + crate::GATE_WAIT;
+    let deadline = Instant::now() + crate::worker_failures::GATE_WAIT;
     while !app.s.bodies[&id].mesh.exact {
         assert!(Instant::now() < deadline);
         app.take_built(&mut cx);
@@ -617,7 +675,7 @@ fn a_click_on_the_displayed_body_survives_the_edit_rebuild_and_hole_explains_the
     assert!(app.s.modifier_job(Finish::Hole).err().unwrap().contains("rebuild"));
     let exact = MeshEngine::new().build(&job.bodies[0].1).unwrap();
     app.queue_replacement(&cx, id, exact.clone(), true);
-    let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(crate::GATE_WAIT).unwrap();
+    let ready = app.replacements.as_ref().unwrap().ready.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
     assert!(app.publish_replacement(&mut cx, ready, &mut Vec::new()));
     assert_eq!(app.s.picks[0].point, [0., 12., 0.]);
     assert_eq!(app.s.picks[0].part, Part::Face(exact.face_at([0.,12.,0.], normal).unwrap()));
@@ -786,13 +844,29 @@ fn a_flange_names_the_bore_bolt_walls_rims_and_top_by_what_made_them() {
             ([20.,35.,0.],[0.,1.,0.],"Flat face of Cylinder 2")
         ] {
             let part = Part::Face(mesh.face_at(p,normal).unwrap());
-            let text = s.describe_part(&PickedPart { body:id,part,point:p,normal }).unwrap();
+            let hit = PickedPart { body:id,part,point:p,normal };
+            let text = s.describe_part(&hit).unwrap();
             assert!(text.starts_with(want), "patterned={patterned}: {text}");
+            let Part::Face(index) = part else { unreachable!() };
+            let name = mesh.face_description(index as usize).unwrap();
+            let expected = format!("Selected {name}");
+            assert_eq!(s.pick_part(Some(hit), false), expected, "patterned={patterned}");
+            assert_eq!(s.selection, [id], "the command still operates on the displayed body");
         }
         let p = [6.,35.,0.];
         let part = Part::Edge(mesh.edge_at(p).unwrap());
-        let text = s.describe_part(&PickedPart { body:id,part,point:p,normal:[0.;3] }).unwrap();
+        let hit = PickedPart { body:id,part,point:p,normal:[0.;3] };
+        let text = s.describe_part(&hit).unwrap();
         assert!(text.contains("Cylinder 2") && text.contains("Hole 1"),"{text}");
+        let Part::Edge(index) = part else { unreachable!() };
+        let name = mesh.edge_description(index as usize).unwrap();
+        assert!(name.contains("Cylinder 2") && name.contains("Hole 1"), "{name}");
+        assert_eq!(s.pick_part(Some(hit), true), format!("Selected {name}"));
+        let remaining = s.picks[0];
+        let Part::Face(index) = remaining.part else { unreachable!() };
+        assert_eq!(s.pick_part(Some(hit), true),
+            format!("Selected {}", mesh.face_description(index as usize).unwrap()));
+        assert_eq!(s.pick_part(None, false), "Nothing selected");
         s.picks.clear();
         s.clear_measurement();
         s.choose_tool(measurement::Tool::Measure);

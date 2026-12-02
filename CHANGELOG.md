@@ -2,10 +2,126 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
-## Fix release (number given at the merge)
+## v0.30.6: the repairs for the third by-hand session (2026-12-02)
 
-- Tests and demos keep the exact build’s CPU allowance and allow extra wall time when the machine is busy.
-- Demo drivers wait for the expected window state and identify the condition if it never arrives.
+- Measure could give the wrong spacing between holes on a pitch circle and
+  draw the guide out of sight. Picking two rims, cylindrical walls or
+  counterbore seats now measures between their axes, including on patterned
+  and mirrored holes. The guide joins the centres on a pair of parallel holes.
+  Two lines within 1e-8 rad of each other are parallel again, as in v0.20, so
+  a hair of tilt left by a fit or a placement can no longer read 0.
+- Clicking a face or an edge used to report the last feature in the tree.
+  Select now names the picked face or edge using the same names as Measure.
+- Up to Next cuts vents and open-rim notches through the flat walls of a rounded
+  shell. If a curved face could affect the limit, the refusal identifies that face.
+- Mirror asks for a plane when none is picked. Choose Front, Top or Right, or
+  pick a flat face or a reference plane. Repeating a feature reports copies
+  that change no material or leave a loose piece.
+- A reversed cut that misses the part reports that it removes no material.
+  Extrude also reports a joined tool that adds nothing or does not touch.
+- Closing a window with unsaved changes asks in the window: Save, Do Not Save or
+  Cancel. Save closes once the file is written; a conflict or a cancelled Save As
+  keeps the window open. Quit still asks by a second Quit.
+
+- Dimension on a support edge shows a reference size in parentheses. It follows
+  the part when it changes. Existing dimensions on converted edges open as references.
+  Shift-click an edge to start a distance between two things. The same holds for a
+  distance or an angle between two part edges or two part corners: a sketch never
+  drives its part (N-075).
+
+- Slots and their sketch mirrors keep their distances from a resized support.
+  A conflict names the dimensions involved.
+
+- Centre keeps a Hole at the middle of its named face, or on the axis of a round
+  face. Its mirrors and patterns follow. Enter X or Y or choose From two edges
+  to change how it is placed. The Hole panel shows the current placement.
+  A document with a centred Hole uses file version 29.
+
+- From two edges works while rolled back. It shows the input of the Hole and
+  reports a failed input when the edges cannot be picked.
+
+- A Centre Rectangle snapped to the part keeps the centre or corner that was
+  snapped on its support through later edits. Alt still places a point freely.
+
+- Sketch Row accepts `5 8 X` and `5, 8, X` for five instances spaced 8 mm along X.
+  Rectangle sizes and coordinate pairs in the path field also accept spaces or commas.
+  An invalid entry leaves the sketch intact and shows how to correct it.
+- Sketch Mirror accepts either sketch axis, a centreline, or a straight drawing line
+  picked last. Its copies follow the originals when you edit them.
+- Click the start of a Line, aim the pointer and type its length. You can also enter
+  a length and a counterclockwise angle from the positive horizontal axis, such as
+  `20 -45`. Return places the endpoint and leaves editable dimensions in one undo step.
+- Sketch Row opens Count, Spacing and Direction fields. Sketch Ring asks for Count
+  and a centre point, including the sketch origin. Shift-click the curves and centre
+  or direction line, then press Apply Row or Apply Ring. Direction is still a text
+  field accepting X, Y or Line.
+- Tests and demo scripts no longer fail because the machine is busy: under them the exact
+  build keeps its CPU allowance but its wall-clock watchdog waits `tools/gate/hang-seconds`,
+  and every wait in a demo driver is for a named condition. A person's window is unchanged.
+
+## v0.30.5: the repairs for the second reviews, third part (2026-12-02)
+
+### Opening and exchanging parts
+
+- STEP import names omitted sheets, surfaces and broken placements. Independent solids
+  still open. Opening a native file that embeds unsupported geometry identifies the item
+  and refuses to drop it. Accepted STEP source survives an edit and Save byte for byte.
+- Open and both command-line exporters recognize native and STEP files by their contents,
+  including when a file has been renamed. If a native document named `.step` is missing
+  or damaged, Open still offers its newer recovery copy.
+- A STEP solid whose edge and surface trim disagree between sample points is left out,
+  with the edge identified. If an auxiliary trim lacks a parameter scale, the reader
+  names that unchecked trim and uses the file’s preferred 3D edge.
+- A counterbore or countersink that breaks a plate edge reads back at the same area
+  and volume. A cone with a vertex at its tip imports with either order of face bounds.
+- Repeated placements share one geometry definition and keep their individual poses.
+  If a nested map expands beyond the limit, the reader names it and keeps the independent parts.
+
+### Files open in another window
+
+- Closing a document releases its lock immediately, even if another process started
+  while it was open. A deleted file’s number stays reserved until its lease ends.
+  If another program replaces the file during Open, a hard link to the original still warns.
+  After Save replaces a file, opening its new contents through a hard link still warns.
+- A recovery copy and the Recent list become available as soon as their writer finishes.
+  Test windows and demos use private registries. Windows in one demo still warn each other,
+  even when they use different recovery folders.
+- If the registry stays busy for two seconds, Open and Save proceed and the window says
+  it cannot tell whether another copy of Solid has the file open.
+
+**Known problems**
+
+- **Quit can cut off a Save.** Shutdown waits three seconds for a file that is being written
+  and then goes on; on a slow disk or a busy machine the file is not there yet. The same
+  three-second rule was found to drop an update of the Recent list after one second at its
+  lock. Both were found by a stress run of this release and are being repaired (decision
+  N-078: a wait ends on a fact, not on a clock).
+- **Measure between the axes of two holes can be wrong** on patterned and counterbored
+  holes: 18.868 mm was read where 47.5 is true. It was right in v0.20. In repair.
+- From the third by-hand session, all in repair: a Rib over a filleted corner is
+  approximate, and the part then cannot be exported to STEP or take a sketch that refers to
+  it; with Dimension as the tool, a click on an edge of the part adds a driving length on
+  that edge, and the sketch then fails when the part is resized; a Hole placed with Centre
+  does not stay centred; Hole From two edges never finishes while the part is rolled back;
+  Up to Next refuses a shelled box with rounded corners; Mirror takes the Right plane
+  without asking; an end condition, a kind and a plane are typed words, not lists.
+- Two Shell tests can time out when the machine is very busy. In repair.
+- v0.30.3 and v0.30.4 have no tags of their own: the release check on v0.30.3's commit
+  failed on a test of the file lock, whose cause this release repairs. They are in this
+  tag.
+
+**Architect's grade, given on 2026-12-02 at 10:50 on this code before its last merge: 66 of
+100** (90 passes; decision N-046). The grade of 75 under v0.14.5 was too generous in its
+first and third rows: its testers had followed the tour, and this one built three parts
+with design intent.
+
+| For | Points | What it lost them |
+| --- | --- | --- |
+| It does what it says | 15 of 25 (the tester's mark) | Hole From two edges while rolled back; Up to Next on a rounded shell; a Rib over a fillet that blocks export and later features |
+| It tells the truth | 17 of 25 | Measure between hole axes; a hidden driving dimension on a part's edge; Mirror's silent default plane. All 52 faults of four independent reviews are repaired |
+| A SolidWorks user needs no guide | 10 of 20 (the tester's mark) | Two of three parts lost design intent on a plain resize; typed end conditions |
+| The code can be kept | 15 of 20 (an estimate, not re-audited) | Four of the audit's five first repairs are in; the largest file is unsplit; deadlines where facts are needed |
+| The record is honest | 9 of 10 | |
 
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 

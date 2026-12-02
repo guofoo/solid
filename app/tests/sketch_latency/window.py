@@ -107,6 +107,7 @@ def run(tag, driver):
                 assert node and int(node[2])==21-value, found
                 rc("ui","type",f"node={node[1]}",f"t={value}","from=0","to=2")
                 rc("ui","present","q=role=canvas")
+                time.sleep(.15)  # Settle earlier submissions before timing this edit.
                 start = time.monotonic()
                 rc("key","c=ReturnKey","wait=1")
                 wait(f"dimension {value} mm", lambda: f"{driver} 1 = {value} mm" in rc("ui"))
@@ -124,8 +125,7 @@ def run(tag, driver):
                 positions = [tuple(map(float, row.split())) for row in
                              re.findall(r"\[sketch-drag-frame\] (.*)",log.read_text())]
                 following = {(x,y) for x,y,u,v in positions if math.hypot(x-u,y-v)<1e-5}
-                # Report drag throughput below; assert that the point visibly followed the cursor.
-                assert len(following)>=2 and '"frames"' in drag, (len(following),drag)
+                assert len(following)>10 and '"frames"' in drag, (len(following),drag)
                 # A redraw at the same snapped coordinate is not visible motion.
                 targets = [(u,v) for x,y,u,v in positions if math.hypot(x-u,y-v)<1e-5]
                 changes = sum(a != b for a,b in zip(targets,targets[1:]))

@@ -341,7 +341,7 @@ fn feature_replies_preserve_a_newer_measure_readout_and_section_edit() {
         offset.set_key_focus(&mut cx);
         offset.set_text(&mut cx, "-");
         let revision = app.s.doc.revision();
-        let deadline = Instant::now() + crate::GATE_WAIT;
+        let deadline = Instant::now() + crate::worker_failures::GATE_WAIT;
         while app.s.doc.revision() == revision || !app.ui.widget(&cx, ids!(mass_note)).visible() {
             assert!(Instant::now() < deadline, "{:?}: {}", command, app.ui.label(&cx, ids!(status)).text());
             app.take_built(&mut cx);
@@ -686,7 +686,7 @@ fn measuring_the_visible_cap_during_an_offset_change_survives_exact_replacement(
     assert!(distance.starts_with("Distance 5 mm"), "{distance}");
     app.queue_replacement(&cx, id, exact.clone(), true);
     drop(release);
-    let limit = std::time::Instant::now() + crate::GATE_WAIT;
+    let limit = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while !Arc::ptr_eq(&app.s.bodies[&id].mesh, &exact) {
         assert!(std::time::Instant::now() < limit);
         app.take_built(&mut cx);
@@ -698,3 +698,5 @@ fn measuring_the_visible_cap_during_an_offset_change_survives_exact_replacement(
     assert_eq!(anchors.map(|a| a.hit.point), [[3., 4., 0.], [6., 8., 0.]]);
     assert!(app.s.measurement.overlay().is_some());
 }
+
+mod machined_part;

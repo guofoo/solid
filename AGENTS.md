@@ -93,14 +93,12 @@ batch: there are still no stage gates, no requirements trace and no gate nights 
 11. **Honest reporting.** A failure is reported as a failure, a skipped check as skipped.
 12. **Few documents.** The living documents are the README, the three files above and the
     changelog. Do not add plans, reports, briefs or trackers. The one exception is
-    `docs/notes/`: session notes that the owner asked to have saved. Only the architect adds
-    to it, and only when the owner asks.
+    `docs/notes/<date>/`: every review, audit, by-hand report, engineer's report and brief
+    is kept there, on this machine (owner, 2026-12-02: "all notes should be kept locally").
+    The architect saves them at every pause without being asked, because they are written
+    in a session folder that a reboot clears. Engineers do not add to it.
 
 ## Checking the running app
-
-- Tests and demos wait for an observable result and name it if the shared hang deadline expires.
-- Exact geometry keeps its CPU allowance under load. Only test and demo processes receive the longer wall watchdog.
-- Measure performance with CPU time or counts of work. Report elapsed timings separately from correctness.
 
 - Verify behaviour on a release build of the real app, not from a successful compile alone.
 - Drive the app through Makepad's remote control (`--remote`) to script a demo and grab a frame.

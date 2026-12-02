@@ -7,6 +7,8 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 . "$root/demos/lib/gate.sh"
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.18.XXXXXX")}
 mkdir -p "$out"
+SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX") || exit 1
+export SOLID_LOCK_DIR
 python3 -B - "$root" "$out" <<'PY'
 import copy
 import json

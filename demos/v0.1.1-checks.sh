@@ -27,6 +27,8 @@ if [ -z "$OUT" ]; then
 fi
 mkdir -p "$OUT" || exit 1
 OUT=$(cd "$OUT" && pwd)
+SOLID_LOCK_DIR=$(mktemp -d "$OUT/leases.XXXXXX") || exit 1
+export SOLID_LOCK_DIR
 PID=""
 RUN=0
 CHECK="start"
@@ -258,21 +260,26 @@ ok() {
 
 echo "Solid v0.1.1 checks; output in $OUT"
 
+close_prompt_is_up() {
+    rc ui | grep -q 'static_text "Save changes before closing?"'
+}
+
 # --- 1 Closing the window with unsaved changes ----------------------------------------------------
 
 check "1 close"
 start_app "$OUT/close.solid"
 press Box
 rc close >/dev/null || fail "asking to close"
-expect_status "This document has unsaved changes. Close again to discard them"
+retry close_prompt_is_up || fail "the close prompt did not appear"
 kill -0 "$PID" 2>/dev/null || fail "the first close of a changed document closed the window"
-rc close >/dev/null || fail "asking to close again"
-expect_exit "the second close did not close the window"
+# The window closes on this press, so its reply may never come: the exit is the answer.
+rc ui act q='role=button name="Do Not Save"' press >/dev/null 2>&1
+expect_exit "Do Not Save did not close the window"
 [ -e "$OUT/close.solid" ] && fail "closing wrote the file"
 start_app "$OUT/close-clean.solid"
 rc close >/dev/null || fail "asking to close"
 expect_exit "an unchanged document did not close at once"
-ok "a changed document refuses the first close and takes the second; an unchanged one closes at once"
+ok "a changed document asks before closing; an unchanged one closes at once"
 
 # --- 3 One discard confirmation --------------------------------------------------------------------
 
@@ -282,14 +289,15 @@ press Box
 press New
 expect_status "This document has unsaved changes. Click New again to discard them"
 rc close >/dev/null || fail "asking to close"
-expect_status "This document has unsaved changes. Close again to discard them"
+retry close_prompt_is_up || fail "the close prompt did not appear"
+press Cancel
 press New
 expect_status "This document has unsaved changes. Click New again to discard them"
 expect "the object list" "Part 1, Box 1" list_names
 press New
 expect "the object list" "" list_names
 expect "the title" "Untitled - Solid" title
-ok "New, Close, New asks again each time; only New straight after New discards"
+ok "opening and cancelling the close prompt disarms New; only New straight after New discards"
 
 # --- 2 Save keeps the path it was given ------------------------------------------------------------
 
@@ -460,7 +468,7 @@ press Right
 key Escape
 expect_status "Nothing selected"
 click 0 -13.6
-expect_status "Selected Box 1"
+expect_status "Selected the right of Box 1"
 key Escape
 # Only perspective zoom can bring the near clip plane inside the box.
 press Perspective
@@ -470,13 +478,13 @@ for i in 1 2 3 4 5 6; do
     rc mouse k=scroll x="$1" y="$2" dy=-240 wait=1 >/dev/null || fail "zooming"
 done
 click 0 -13.6
-expect_status "Selected Cylinder 1"
+expect_status "Selected the wall of Cylinder 1"
 ok "from inside the box (Right view, zoomed in) a click selects the cylinder behind it"
 key Escape
 press Perspective
 expect_status "Parallel view"
 click 0 -13.6
-expect_status "Selected Box 1"
+expect_status "Selected the right of Box 1"
 ok "returning to parallel projection views the box from outside again"
 
 
@@ -493,7 +501,7 @@ press Box
 press Select
 key Escape
 click 0 24.4
-expect_status "Selected Box 1"
+expect_status "Selected Box 1 edge (front / top)"
 ok "after a box at X 600 was fitted, New then Box shows the new box where a new document has it"
 
 # --- A A new body is never added out of sight ------------------------------------------------------
@@ -506,7 +514,7 @@ press Torus
 press Select
 key Escape
 click 149.1 176.2
-expect_status "Selected Torus 1"
+expect_status "Selected the wall of Torus 1"
 ok "the third body (a torus at X 121, partly outside the default view) is framed and can be clicked"
 
 stop_app

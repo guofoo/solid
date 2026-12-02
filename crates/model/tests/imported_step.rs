@@ -287,11 +287,11 @@ fn imported_stock_and_m3_tapped_hole_round_trip_together_at_version_25() {
         opened.unknown_fields(),
         Some("1 unrecognised field (thread_note). Save will not keep it")
     );
-    let newer = bytes.replace("\"version\": 25,", "\"version\": 29,");
+    let newer = bytes.replace("\"version\": 25,", "\"version\": 30,");
     let refusal = Document::from_json(&newer)
         .err()
-        .expect("version 29 must be refused");
-    assert!(refusal.contains("file version 29") && refusal.contains("reads up to version 28"));
+        .expect("version 30 must be refused");
+    assert!(refusal.contains("file version 30") && refusal.contains("reads up to version 29"));
     let Kind::Hole { spec, diameter, .. } = reopened.item(hole).unwrap().kind else {
         panic!("missing hole")
     };
@@ -382,4 +382,116 @@ fn reopening_a_native_import_leaves_geometry_for_the_build_worker() {
     let mesh = MeshEngine::new().build(&read.tagged_solid_of(id).unwrap()).unwrap();
     assert!(mesh.exact && (mesh.volume - 48000.).abs() < 1e-6);
     assert_eq!(read.to_json(), saved);
+}
+
+#[test]
+fn a_native_edit_keeps_the_embedded_step_source_verbatim() {
+    let (doc, _) = Document::from_step(&stock()).unwrap();
+    let saved = doc.to_json().replace("DATA;", "DATA; /* authored spacing and note */ ");
+    let mixed = saved.replace("ENDSEC;\\nEND-ISO", "#90000=OPEN_SHELL('Gasket',());\\nENDSEC;\\nEND-ISO");
+    let reason = Document::from_json(&mixed).err().expect("sheet was silently accepted");
+    assert!(reason.contains("Gasket"), "{reason}");
+    let mut opened = Document::from_json(&saved).unwrap();
+    opened.add(ShapeKind::Box);
+    let Kind::Imported(source) = &opened.items()[0].kind else { panic!() };
+    let original = source.step().to_owned();
+    let reopened = Document::from_json(&opened.to_json()).unwrap();
+    let Kind::Imported(source) = &reopened.items()[0].kind else { panic!() };
+    assert!(original.contains("authored spacing"));
+    assert_eq!(source.step(), original);
+}
+
+fn mapped_gauges(count: usize) -> String {
+    use std::fmt::Write;
+    let base = include_str!("../../engine/tests/step_fixtures/inch-tetrahedron.stp")
+        .replace("(#321,#301,#302)", "(#300,#301,#302)");
+    let mut rows = String::from("#330=AXIS2_PLACEMENT_3D('',#1,$,$);\n#331=REPRESENTATION_MAP(#330,#304);\n");
+    let mut items = Vec::new();
+    for i in 0..count {
+        let p = 1000 + 3 * i;
+        writeln!(rows, "#{p}=CARTESIAN_POINT('',({}.,0.,0.));", 2*i).unwrap();
+        writeln!(rows, "#{}=CARTESIAN_TRANSFORMATION_OPERATOR_3D('','',$,$,#{p},1.,$);", p+1).unwrap();
+        writeln!(rows, "#{}=MAPPED_ITEM('',#331,#{});", p+2, p+1).unwrap();
+        items.push(format!("#{}", p+2));
+    }
+    writeln!(rows, "#332=SHAPE_REPRESENTATION('',({}),#303);",items.join(",")).unwrap();
+    base.replace("ENDSEC;\nEND-ISO", &format!("{rows}ENDSEC;\nEND-ISO"))
+}
+
+#[test]
+fn mapped_occurrences_share_their_source_and_keep_their_individual_placements() {
+    let count = 16;
+    check_mapped_gauges(count);
+}
+
+#[test]
+#[ignore = "5,000-placement process memory and timing measurement"]
+fn five_thousand_mapped_gauges() {
+    check_mapped_gauges(5000);
+}
+
+fn check_mapped_gauges(count: usize) {
+    let text = mapped_gauges(count);
+    let start = std::time::Instant::now();
+    let (doc, omitted) = Document::from_step(&text).unwrap();
+    eprintln!("{} input bytes, {} bodies in {:.3} seconds", text.len(), doc.items().len(), start.elapsed().as_secs_f64());
+    assert!(omitted.is_empty(), "{omitted:?}");
+    assert_eq!(doc.items().len(), count);
+    let mut definitions = std::collections::HashSet::new();
+    for item in doc.items() {
+        let Kind::Imported(body) = &item.kind else { panic!("lost imported body") };
+        definitions.insert(body.step().as_ptr());
+        assert!((body.known_volume().unwrap() - 1./6.).abs() < 1e-7);
+    }
+    assert_eq!(definitions.len(), 1, "one STEP definition is resident once per placement");
+    for (i, item) in doc.items().iter().enumerate() {
+        assert_eq!(item.position, [2.*i as f64,0.,0.]);
+    }
+}
+
+#[test]
+fn coincident_and_rotated_maps_share_geometry_and_keep_their_pose_after_save() {
+    let text = mapped_gauges(3)
+        .replace("(2.,0.,0.)", "(0.,0.,0.)")
+        .replace("3D('','',$,$,#1006,1.,$)", "3D('','',#24,$,#1006,1.,#28)");
+    let (doc, notes) = Document::from_step(&text).unwrap();
+    assert!(notes.is_empty());
+    let pointers: std::collections::HashSet<_> = doc.items().iter().filter_map(|item| {
+        if let Kind::Imported(body) = &item.kind { Some(body.step().as_ptr()) } else { None }
+    }).collect();
+    assert_eq!(pointers.len(), 1, "a rotated occurrence duplicated the definition");
+    let restored = Document::from_json(&doc.to_json()).unwrap();
+    for (i,item) in restored.items().iter().enumerate() {
+        let mut output = StepFile::default();
+        output.add("Gauge", &restored.solid_of(item.id).unwrap(), item.position, item.rotation).unwrap();
+        let text = String::from_utf8(output.finish().unwrap()).unwrap();
+        let b = solid_engine::ImportedBody::from_step_source(&text).unwrap();
+        let expected = if i == 2 { [[3.,0.,0.],[4.,1.,1.]] } else { [[0.;3],[1.;3]] };
+        for (v, target) in b.bounds().into_iter().flatten().zip(expected.into_iter().flatten()) {
+            assert!((v-target).abs() < 1e-7, "{i}: {v} != {target}");
+        }
+    }
+}
+
+#[test]
+fn an_auxiliary_trim_without_an_authored_chart_is_named_on_import() {
+    let base = include_str!("../../engine/tests/step_fixtures/inch-tetrahedron.stp");
+    let text = base.replace("(#321,#301,#302)", "(#300,#301,#302)")
+        .replace("#11,#12,#22,.T.", "#11,#12,#410,.T.")
+        .replace("PLANE('',#57)", "QUASI_UNIFORM_SURFACE('',1,1,((#1,#2),(#3,#411)),.UNSPECIFIED.,.F.,.F.,.F.)")
+        .replace("ENDSEC;\nEND-ISO", r#"
+#400=CARTESIAN_POINT('',(0.,0.));
+#401=CARTESIAN_POINT('',(1.,0.));
+#402=B_SPLINE_CURVE_WITH_KNOTS('',1,(#400,#401),.UNSPECIFIED.,.F.,.F.,(2,2),(0.,1.),.UNSPECIFIED.);
+#403=(GEOMETRIC_REPRESENTATION_CONTEXT(2) REPRESENTATION_CONTEXT('','2D'));
+#404=DEFINITIONAL_REPRESENTATION('',(#402),#403);
+#405=PCURVE('',#58,#404);
+#410=SURFACE_CURVE('',#22,(#405),.CURVE_3D.);
+#411=CARTESIAN_POINT('',(1.,1.,0.));
+ENDSEC;
+END-ISO"#);
+    let (doc, notes) = Document::from_step(&text).unwrap();
+    assert_eq!(doc.items().len(), 1);
+    assert!(notes.iter().any(|s| s.contains("edge #23") && s.contains("pcurve #405")
+        && s.contains("explicit knots")), "{notes:?}");
 }

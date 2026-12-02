@@ -61,9 +61,17 @@ impl App {
             return;
         };
         let Some(source) = self.s.doc.inputs_of(mode.id).first().map(|i| i.id) else {
+            self.s.edge_hole = None;
+            self.status(cx, "The hole’s input no longer exists.");
+            self.document_changed(cx);
             return;
         };
         let Some(body) = self.s.bodies.get(&source).filter(|b| b.current) else {
+            if let Some(reason) = self.s.missing_input_notice(source) {
+                self.s.edge_hole = None;
+                self.status(cx, &reason);
+                self.document_changed(cx);
+            }
             return;
         };
         if body.mesh.exact {
@@ -188,4 +196,54 @@ impl State {
         self.doc.end_group();
         self.hole_draft = None;
     }
+}
+
+#[cfg(test)]
+mod rollback_tests {
+    use solid_engine::Engine;
+    use super::*;
+
+    #[test]
+    fn edge_placement_while_rolled_back_displays_and_requests_the_input_of_the_hole() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let stock = app.s.doc.add(ShapeKind::Box);
+        let at = FacePick {point:[0.,10.,0.],normal:[0.,1.,0.]};
+        let hole = app.s.doc.hole(stock,4.,Some(3.),at).unwrap();
+        let above = app.s.doc.shell(hole,1.,None).unwrap();
+        let other = app.s.doc.add(ShapeKind::Sphere);
+        app.s.selection=vec![above];
+        app.s.roll_back();
+        assert_eq!(app.s.rollback_body(),Some(hole));
+        app.s.selection=vec![hole];
+        app.s.props_item=Some(hole);
+        app.s.edge_hole=Some(EdgeHole { id:hole,revision:app.s.doc.revision(), first:None, ready:false });
+        let visible: Vec<_> = app.s.displayed_items().iter().map(|i|i.id).collect();
+        assert!(visible.contains(&stock) && visible.contains(&other) && !visible.contains(&hole),"{visible:?}");
+        let job = app.s.next_job().unwrap();
+        assert!(job.bodies.iter().any(|(i,_)|*i==stock));
+        assert!(app.s.scene_to_publish().is_none());
+        let input = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+        app.s.accept_body(stock,Ok(input));
+        app.announce_edge_input(&mut cx);
+        assert_eq!(app.ui.label(&cx,ids!(status)).text(),"Pick the first straight edge of the hole face");
+        assert!(app.s.scene_to_publish().unwrap().iter().any(|i|i.id==stock));
+        app.s.edge_hole=None;
+        assert!(app.s.displayed_items().iter().any(|i|i.id==hole));
+    }
+
+    #[test]
+    fn a_failed_input_ends_two_edge_placement_with_its_build_reason() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let stock = app.s.doc.add(ShapeKind::Box);
+        let at = FacePick {point:[0.,10.,0.],normal:[0.,1.,0.]};
+        let hole = app.s.doc.hole(stock,4.,None,at).unwrap();
+        app.s.selection=vec![hole];
+        app.s.edge_hole=Some(EdgeHole {id:hole,revision:app.s.doc.revision(),first:None,ready:false});
+        app.s.failures.insert(stock,solid_engine::BuildError::new("The supporting face is gone."));
+        app.s.root_builds.finish(stock);
+        app.announce_edge_input(&mut cx);
+        assert!(app.s.edge_hole.is_none());
+        assert!(app.ui.label(&cx,ids!(status)).text().contains("supporting face is gone"));
+    }
+
 }

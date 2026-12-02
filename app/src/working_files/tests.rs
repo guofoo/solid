@@ -38,7 +38,7 @@ fn start(root: &Path) -> (Cx, App) {
     (cx, app)
 }
 fn until(cx: &mut Cx, app: &mut App, done: impl Fn(&App) -> bool) {
-    let end = Instant::now() + crate::GATE_WAIT;
+    let end = Instant::now() + Duration::from_secs(15);
     while !done(app) {
         app.file_notifications(cx);
         assert!(
@@ -64,6 +64,48 @@ fn copies(root: &Path) -> Vec<PathBuf> {
         .map(|e| e.path().join("document.solid"))
         .filter(|p| p.is_file())
         .collect()
+}
+
+#[test]
+fn an_unreadable_native_file_still_offers_its_recovery_under_a_step_suffix() {
+    for suffix in ["solid", "step", "STP"] {
+        let root = Temp::new();
+        let other = root.join("other.solid");
+        Document::new().save(&other).unwrap();
+        let (mut cx, mut reader) = start(&root);
+        reader.open_from(&mut cx, other.clone());
+        wait_for_file(&mut cx, &mut reader);
+
+        let original = root.join(format!("part.{suffix}"));
+        Document::new().save(&original).unwrap();
+        let (mut writer_cx, mut writer) = start(&root);
+        writer.open_from(&mut writer_cx, original.clone());
+        wait_for_file(&mut writer_cx, &mut writer);
+        writer.s.doc.add(ShapeKind::Cone);
+        let latest = writer.s.doc.to_json();
+        tick(&mut writer_cx, &mut writer);
+        orphan(&mut writer);
+        drop(writer);
+        if suffix == "STP" {
+            fs::write(&original, "{ damaged native file").unwrap();
+            // Only a newer recovery copy is offered when the original still exists.
+            fs::File::open(&original).unwrap().set_modified(std::time::UNIX_EPOCH).unwrap();
+        } else {
+            fs::remove_file(&original).unwrap();
+        }
+
+        let scan = reader.files.as_ref().unwrap().scan;
+        reader.open_from(&mut cx, original.clone());
+        wait_for_file(&mut cx, &mut reader);
+        assert_eq!(reader.s.path.as_ref(), Some(&other));
+        assert!(reader.files.as_ref().unwrap().scan > scan, "No recovery scan for {suffix}");
+        until(&mut cx, &mut reader, |a| !a.files.as_ref().unwrap().offers.is_empty());
+        reader.command(&mut cx, Command::Discard(Discard::Recover));
+        wait_for_file(&mut cx, &mut reader);
+        assert_eq!(reader.s.path.as_ref(), Some(&original));
+        assert_eq!(reader.s.doc.to_json(), latest);
+        orphan(&mut reader);
+    }
 }
 
 #[test]
@@ -223,6 +265,23 @@ fn a_save_acknowledging_an_older_revision_keeps_later_edits_at_the_new_destinati
     let (doc, baseline) = offers[0].claim().unwrap().read().unwrap();
     assert_eq!(doc.items().len(), 2);
     assert!(baseline.unwrap().matches(&path));
+}
+
+#[test]
+fn window_tests_leave_inherited_working_files_alone() {
+    const CHILD: &str = "SOLID_TEST_INHERITED_DATA";
+    if std::env::var_os(CHILD).is_some() {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        app.start_working_files(&mut cx);
+        assert!(app.files.is_none(), "test window opened the inherited data directory");
+        return;
+    }
+    let root = Temp::new();
+    let status = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "working_files::tests::window_tests_leave_inherited_working_files_alone"])
+        .env(CHILD, "1").env("SOLID_DATA_DIR", &*root).status().unwrap();
+    assert!(status.success());
+    assert_eq!(fs::read_dir(&*root).unwrap().count(), 0);
 }
 
 #[test]

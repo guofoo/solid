@@ -518,9 +518,12 @@ fn centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane() {
         inputs.push(boss);
     }
     let pair = s.doc.combine(CombineMode::Union, &inputs).unwrap();
-    let mesh = rebuild(&mut s, pair);
     let hole = s.doc.hole(pair, 3., None, FacePick { point: [22., 16., 3.], normal: [0., 1., 0.] }).unwrap();
-    s.accept_measure(pair, Ok(mesh));
+    // Use the ordinary nested request. A point-only legacy Hole acquires its first
+    // durable name when Centre is pressed on this input.
+    let job = s.nested_job().unwrap();
+    let recipe = &job.bodies.iter().find(|(id,_)|*id==pair).unwrap().1;
+    s.accept_measure(pair,MeshEngine::new().build(recipe));
     let face = s.hole_face(hole).unwrap();
     let before = s.doc.items().to_vec();
     // Also outside the circle but inside its rectangular extent.
@@ -528,7 +531,9 @@ fn centre_uses_just_the_picked_boss_even_with_another_top_in_the_same_plane() {
     assert_eq!(s.doc.items(), before);
     face.place(&mut s.doc, hole, None);
     let Kind::Hole { at, .. } = s.doc.item(hole).unwrap().kind else { panic!() };
-    assert_eq!(at.point, [20., 16., 0.]);
+    // The centre now comes from the boss's own axis, which its turned frame rounds by 1e-16.
+    assert!((0..3).all(|i| (at.point[i] - [20., 16., 0.][i]).abs() < 1e-12), "{:?}", at.point);
+    assert!(s.doc.item(hole).unwrap().pick_names[0].as_ref().unwrap().is_centred());
     s.doc.undo();
     assert_eq!(s.doc.items(), before);
 }
@@ -634,7 +639,7 @@ fn a_hole_command_retires_the_previous_panel_before_another_keystroke() {
     app.commit_fields(&mut cx, None);
     assert_eq!(app.s.doc.revision(), revision, "the previous Diameter accepted typing");
     assert!(app.ui.label(&cx, ids!(selection_note)).text().contains("Building Hole"));
-    let until = std::time::Instant::now() + crate::GATE_WAIT;
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.selection == [first] {
         assert!(std::time::Instant::now() < until);
         app.take_built(&mut cx);
@@ -715,7 +720,7 @@ fn a_delivered_hole_input_prepares_its_missing_face_fields_off_the_ui_thread() {
     app.s.selection = vec![hole];
     app.document_changed(&mut cx);
     let before = hole_position::FACE_BUILDS.with(|n| n.get());
-    let deadline = std::time::Instant::now() + crate::GATE_WAIT;
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.shown_hole_face.is_none() {
         assert!(std::time::Instant::now() < deadline);
         app.take_built(&mut cx);
@@ -760,7 +765,7 @@ fn the_first_radius_edit_can_preview_with_the_commands_verified_edge() {
     s.worker = Some(DisplayWorker::new(move || { let _ = wake.send(()); }));
     app.s = s;
     app.document_changed(&mut cx);
-    ready.recv_timeout(crate::GATE_WAIT).unwrap();
+    ready.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
     let (preview, final_answer) = app.s.worker.as_ref().unwrap().poll().unwrap();
     assert!(!final_answer);
     assert!(preview.bodies.iter().any(|(id,result)| *id == finish && result.as_ref().is_ok_and(|m| !m.exact)));
@@ -805,7 +810,7 @@ fn the_created_hole_notice_waits_for_editable_coordinates_and_preserves_newer_fe
         assert!(!app.ui.widget(&cx, ids!(param2)).visible());
         assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Preparing Hole 1 coordinates");
         if other_status { app.status(&mut cx, "Edit cancelled"); }
-        let deadline = std::time::Instant::now() + crate::GATE_WAIT;
+        let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         while app.s.shown_hole_face.is_none() {
             assert!(std::time::Instant::now() < deadline);
             app.take_built(&mut cx);
@@ -987,7 +992,7 @@ fn escape_cancels_a_pending_hole_by_name_and_its_reply_cannot_replace_the_notice
     app.s.modifier_worker = Some(solid_engine::Worker::new(Box::new(MeshEngine::for_command()),
         Box::new(move || { let _ = send.send(()); })).unwrap());
     assert!(app.command(&mut cx, Command::Finish(Finish::Hole)));
-    ready.recv_timeout(crate::GATE_WAIT).unwrap();
+    ready.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
     let revision = app.s.doc.revision();
     app.handle_event(&mut cx, &Event::KeyDown(KeyEvent {
         key_code: KeyCode::Escape, modifiers: Default::default(), is_repeat: false, time: 0.,
@@ -1005,7 +1010,7 @@ fn reopening_a_fillet_with_a_deleted_edge_shows_the_surviving_extrusion() {
     let root = app.s.doc.roots()[0].id;
     app.s.worker = Some(crate::display_worker());
     app.document_changed(&mut cx);
-    let deadline = std::time::Instant::now() + crate::GATE_WAIT;
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     loop {
         app.take_built(&mut cx);
         if app.s.failures.contains_key(&root) && app.s.bodies.get(&root).is_some_and(|b| b.current && (b.mesh.volume-24000.).abs()<1e-6) { break; }
@@ -1073,7 +1078,7 @@ fn the_face_hint_worker_distinguishes_a_surface_from_an_interior_plane_and_prese
         app.sketch_command(&mut cx, SketchCommand::Finish);
         assert!(app.pending_sketch_hint.is_some());
         if interrupted { app.status(&mut cx, "Selected Box 1"); }
-        let until = std::time::Instant::now() + crate::GATE_WAIT;
+        let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         while app.pending_sketch_hint.is_some() {
             assert!(std::time::Instant::now() < until);
             app.take_built(&mut cx);
@@ -1099,7 +1104,7 @@ fn a_failed_named_hole_rebuild_between_two_new_commands_does_not_disarm_discard(
     app.document_changed(&mut cx);
     let new = Command::Discard(Discard::New);
     assert!(!app.command(&mut cx, new));
-    let until = std::time::Instant::now() + crate::GATE_WAIT;
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while !app.s.failures.contains_key(&hole) {
         assert!(std::time::Instant::now() < until);
         app.take_built(&mut cx);
@@ -1122,7 +1127,7 @@ fn a_feature_reply_and_its_field_retry_preserve_a_newer_discard_request() {
     assert!(!app.command(&mut cx, close));
     // The already-rendered field is committed by the reply, which retries the original command.
     app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "48");
-    let until = std::time::Instant::now() + crate::GATE_WAIT;
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.selection == [plate] {
         assert!(std::time::Instant::now() < until);
         app.take_built(&mut cx);
@@ -1137,7 +1142,7 @@ fn drain_hole_worker(cx: &Cx, app: &App) -> usize {
     app.ui.solid_viewport(cx, ids!(viewport)).prepare_replacement(move || {
         done.send(hole_position::FACE_BUILDS.with(|n| n.get())).unwrap();
     });
-    ready.recv_timeout(crate::GATE_WAIT).unwrap()
+    ready.recv_timeout(crate::worker_failures::GATE_WAIT).unwrap()
 }
 
 #[test]
@@ -1249,7 +1254,7 @@ fn another_delivery_for_a_ready_hole_does_not_replace_an_offset_being_typed() {
     app.s.nested_worker.as_ref().unwrap().submit(Job {
         revision: app.s.nested_builds.revision, bodies: vec![(body, app.s.doc.tagged_solid_of(body).unwrap())],
     });
-    let until = std::time::Instant::now() + crate::GATE_WAIT;
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while Arc::ptr_eq(&app.s.hole_inputs[&body], &previous) {
         assert!(std::time::Instant::now() < until);
         app.take_built(&mut cx);
@@ -1521,7 +1526,7 @@ fn a_lost_edge_can_be_repaired_on_a_fillet_that_built_without_an_earlier_hole() 
     let c = app.s.doc.chamfer(f, 1., vec![[90., 10., 0.]]).unwrap();
     app.s.worker = Some(crate::display_worker());
     app.document_changed(&mut cx);
-    let deadline = std::time::Instant::now() + crate::GATE_WAIT;
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while !app.s.history.parts.contains_key(&c) {
         app.take_built(&mut cx);
         assert!(std::time::Instant::now() < deadline);
@@ -1840,7 +1845,7 @@ fn the_two_edge_hole_can_start_over_after_losing_its_worker() {
     let (send, fence) = std::sync::mpsc::channel::<()>();
     viewport.prepare_replacement(move || { let _ = send.send(()); });
     release.send(()).unwrap();
-    assert_eq!(fence.recv_timeout(crate::GATE_WAIT),
+    assert_eq!(fence.recv_timeout(crate::worker_failures::GATE_WAIT),
         Err(std::sync::mpsc::RecvTimeoutError::Disconnected));
     app.take_built(&mut cx);
     assert!(app.ui.label(&cx, ids!(status)).text().contains("worker stopped"));
@@ -1852,7 +1857,7 @@ fn the_two_edge_hole_can_start_over_after_losing_its_worker() {
     // A normal solver error also returns to the first pick.
     for (last, succeeds) in [(first, false), (second, true)] {
         app.pick_edge_hole(&mut cx, last);
-        let limit = std::time::Instant::now() + crate::GATE_WAIT;
+        let limit = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
         while app.ui.label(&cx, ids!(status)).text() == "Checking the two hole edges" {
             assert!(std::time::Instant::now() < limit);
             app.take_built(&mut cx);
@@ -1865,4 +1870,71 @@ fn the_two_edge_hole_can_start_over_after_losing_its_worker() {
     }
     assert!(app.s.edge_hole.is_none());
     assert_eq!(app.s.doc.hole_edge_distances(hole), Some([20., 15.]));
+}
+
+#[test]
+fn centre_on_a_boss_tracks_its_axis_after_reopening_and_xy_releases_it() {
+    use solid_engine::{Outline, Plane};
+    let mut s = State::default();
+    let sk = s.doc.add_sketch(Plane::Xz);
+    let boss = |x| Outline::Circle {center:[x,23.],radius:10.};
+    let outline = s.doc.try_sketch_add(sk,boss(38.)).unwrap();
+    let source = s.doc.extrude(sk,12.).unwrap();
+    let mut engine = MeshEngine::new();
+    let stock = engine.build(&s.doc.tagged_solid_of(source).unwrap()).unwrap();
+    let face = top(&stock);
+    let at = FacePick {point:stock.face_info[face].middle,normal:[0.,1.,0.]};
+    let hole = s.doc.hole(source,3.,Some(6.),at).unwrap();
+    s.doc.set_pick_names(hole,vec![stock.face_name(face).cloned()]);
+    s.hole_inputs.insert(source,stock);
+    assert_eq!(s.hole_face(hole).unwrap().place(&mut s.doc,hole,None),"Hole centred on its face");
+    let saved = s.doc.to_json();
+    assert!(saved.contains(r#""version": 29"#));
+    s.doc = Document::from_json(&saved).unwrap();
+    assert!(s.doc.unknown_fields().is_none());
+    s.doc.try_sketch_set(sk,outline,boss(58.)).unwrap();
+    let moved = engine.build(&s.doc.tagged_solid_of(hole).unwrap()).unwrap();
+    let (_,_,entry) = moved.resolved_hole_entries().find(|r|r.0==hole).unwrap();
+    assert!((entry.point[0]-58.).abs()<1e-6,"{entry:?}");
+    s.hole_inputs.insert(source,engine.build(&s.doc.tagged_solid_of(source).unwrap()).unwrap());
+    assert_eq!(s.hole_face(hole).unwrap().place(&mut s.doc,hole,Some((0,"59"))),"X 59 mm");
+    s.doc.try_sketch_set(sk,outline,boss(61.)).unwrap();
+    let anchored = engine.build(&s.doc.tagged_solid_of(hole).unwrap()).unwrap();
+    assert!((anchored.resolved_hole_entries().find(|r|r.0==hole).unwrap().2.point[0]-59.).abs()<1e-6);
+}
+
+#[test]
+fn a_centred_hole_and_its_two_kinds_of_repeat_follow_the_middle_of_a_widened_face() {
+    use solid_engine::{Outline, Plane, Plane3};
+    let mut s = State::default();
+    let sk = s.doc.add_sketch(Plane::Xz);
+    let plate = |width| Outline::Rect {center:[width/2.,0.],size:[width,40.]};
+    let outline = s.doc.try_sketch_add(sk,plate(80.)).unwrap();
+    let source = s.doc.extrude(sk,10.).unwrap();
+    let mut engine = MeshEngine::new();
+    let stock = engine.build(&s.doc.tagged_solid_of(source).unwrap()).unwrap();
+    let face = top(&stock);
+    let at = FacePick {point:stock.face_info[face].middle,normal:[0.,1.,0.]};
+    let hole = s.doc.hole(source,4.,Some(5.),at).unwrap();
+    s.doc.set_pick_names(hole,vec![stock.face_name(face).cloned()]);
+    s.hole_inputs.insert(source,stock);
+    s.hole_face(hole).unwrap().place(&mut s.doc,hole,None);
+    let mirror = s.doc.mirror_with_mode(hole,Plane3::Yz,32.,true,false).unwrap();
+    let row = s.doc.pattern(mirror,solid_model::PatternKind::Linear {axis:solid_model::Axis::Z,count:2,spacing:10.}).unwrap();
+    s.doc.set_whole_body(row,false);
+    for width in [80.,100.,88.] {
+        s.doc.try_sketch_set(sk,outline,plate(width)).unwrap();
+        let mesh = engine.build(&s.doc.tagged_solid_of(row).unwrap()).unwrap();
+        let mut locations = vec![];
+        for i in 0..mesh.face_info.len() {
+            if let Some(axis) = mesh.round_face(i) {
+                locations.push([axis.center[0],axis.center[2]]);
+            }
+        }
+        for x in [width/2.,64.-width/2.] {
+            for z in [0.,10.] {
+                assert!(locations.iter().any(|p|(p[0]-x).hypot(p[1]-z)<1e-5),"{width}: {locations:?}");
+            }
+        }
+    }
 }

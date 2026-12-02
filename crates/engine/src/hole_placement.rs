@@ -66,6 +66,7 @@ impl HolePlacement {
             let centre=apply(matrix,mesh.grid_centre(index,unturn(matrix,u),unturn(matrix,v))?);
             ([0.;3],centre,u,v)
         };
+        let centre = mesh.outer_rim_centre(index).map_or(centre, |p| apply(matrix,p));
         let height = dot(sub(entry.point,origin), normal);
         let origin = std::array::from_fn(|i| origin[i]+height*normal[i]);
         Some(Self {
@@ -162,6 +163,14 @@ impl HolePlacement {
             }
         }
         None
+    }
+
+    pub fn centred(&self) -> Result<(FacePick, PickName), BuildError> {
+        let (pick, _) = self.at_offset(self.centre_coordinates())?;
+        let mut name = self.mesh.exact.then(|| self.name.as_ref().or_else(|| self.mesh.face_name(self.face as usize)))
+            .flatten().cloned().ok_or_else(||BuildError::new("Keeping a hole centred requires an exact, named face."))?;
+        name.set_centred();
+        Ok((pick,name))
     }
 
     pub fn at_offset(&self, offset: P2) -> Result<(FacePick, Option<PickName>), BuildError> {

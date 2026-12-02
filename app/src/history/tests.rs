@@ -120,7 +120,7 @@ fn a_rolled_back_export_refuses_before_preparation_and_when_an_older_export_is_r
     app.s.selection = vec![h];
     app.s.prepare_stl().unwrap();
     app.s.roll_back();
-    let deadline = std::time::Instant::now() + crate::GATE_WAIT;
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     loop {
         if let Some(result) = app.s.prepared_stl() {
             assert_eq!(
@@ -320,7 +320,7 @@ fn a_selected_hole_gets_its_coordinates_when_its_stock_arrives_from_history() {
         app.pending_hole_fields.is_some() || app.s.shown_hole_face.is_some(),
         "receiving the recovered stock should wake the selected hole panel"
     );
-    let deadline = std::time::Instant::now() + crate::GATE_WAIT;
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while app.s.shown_hole_face.is_none() {
         app.take_built(&mut cx);
         assert!(std::time::Instant::now() < deadline);
@@ -535,7 +535,7 @@ fn check_command_before_failed_hole(command: Command, click_face: bool) {
         "Union 1 suppressed"
     };
     assert!(app.ui.label(&cx, ids!(status)).text().starts_with(receipt));
-    let deadline = std::time::Instant::now() + crate::GATE_WAIT;
+    let deadline = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
     while !app.s.history.parts.contains_key(&last) {
         app.take_built(&mut cx);
         assert!(std::time::Instant::now() < deadline, "{:?}", app.s.failures);
@@ -683,7 +683,7 @@ fn an_offset_datum_history_request_delivers_the_selected_fillets_result() {
     let job = s.next_job().unwrap();
     s.accept_body(fillet, MeshEngine::new().build(&job.bodies[0].1));
     s.request_failed_previews().unwrap();
-    let answer = s.history.receive.as_ref().unwrap().recv_timeout(crate::GATE_WAIT).unwrap();
+    let answer = s.history.receive.as_ref().unwrap().recv_timeout(crate::worker_failures::GATE_WAIT).unwrap();
     s.install_history(answer);
     assert!(s.history.has_body(fillet));
     assert!(s.failure_text(fillet).is_none());

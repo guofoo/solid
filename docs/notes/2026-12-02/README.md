@@ -1,0 +1,133 @@
+# Notes of 2026-12-02
+
+From the architect's session. The reports, reviews and briefs here were written in a temporary
+session folder that a reboot clears; these are copies as written at the time, and paths inside
+them that point into that folder (frames, logs, probes) may no longer exist. Three files are
+the architect's own records of reports that were delivered as messages and never existed as
+files: `by-hand-1-survey.md`, `review-c-sketches-second-eight.md`, and the digests
+`by-hand-2-on-v0.16.md` and `by-hand-3-on-v0.30.4.md`.
+
+Last brought up to date at about 12:00 PST, in the middle of the day's work. Check `git tag`,
+`git branch -v`, `git worktree list` and the top of `CHANGELOG.md` before acting on it.
+
+## What the owner said today
+
+| When | What | Recorded as |
+| --- | --- | --- |
+| 01:10 | Follow the roadmap after reviewing it. Use the computer-use tools to check the file panels. Remove the two leftovers | N-047, N-048 |
+| 01:10 | Do not stop and wait for input except on critical decisions; decide and record; pause a few times a day; use the machine fully; more machines later through Makepad's devhub | N-045 |
+| 01:10 | Review all work periodically and hold it to 90 points, without chasing points that are not worth their cost | N-046, and the points in `AGENTS.md` |
+| 11:00 | "why not save on disk?" and "all notes should be kept locally, but they can be .gitignored if needed" | `AGENTS.md` rule 12 |
+
+## What was tagged today
+
+Each tag followed a release build, every demo script and the whole test suite on the commit
+that was merged, in a worktree kept for that.
+
+| Tag | What it adds |
+| --- | --- |
+| `v0.19` | The view without perspective; units and sums in fields; a notice for a file open elsewhere; a pattern along an edge |
+| `v0.15` | A sketch on a face follows its face; Extrude on it joins its part |
+| `v0.17` | A sketch's outlines found from its curves; a side deleted and redrawn |
+| `v0.18` | STEP export |
+| `v0.20` | Mirror across a picked face; a pattern about a picked axis; Measure between edges and axes; mass |
+| `v0.24` | Reference planes |
+| `v0.21` | An exact Shell of rounded and composite bodies |
+| `v0.16` | A failed feature passes its body on; Roll Back and Roll Forward |
+| `v0.25` | Diameters, centre rectangle, Mirror, Pattern, Offset and Trim in a sketch |
+| `v0.23` | Through All, Up to Face, Up to Next; the cut's recipe owned by the model |
+| `v0.22` | Converted edges, points and dimensions to the part; a Hole from two edges |
+| `v0.27` | STEP import |
+| `v0.23.1` | The code audit's second repairs |
+| `v0.26` | Hole kinds by screw size; a Rib from one line |
+| `v0.25.1` | A large sketch edits in milliseconds |
+| `v0.30` | Dimension as a tool; the sketch origin and axes; features repeated; Reverse Direction |
+| `v0.28` | The tree as a history; a part's name; dimensions on double-click; a menu on the right button |
+| `v0.30.1` | Thirty repairs for the first two reviews |
+| `v0.30.2` | The rest of them: names on copies, hole positions, words, Depth and Reverse Direction |
+| `v0.29` | Recovery copies after an unclean end; a Recent list |
+
+`v0.30.5` was tagged at 11:54 (thirty demo scripts, 1,490 tests, the sketch solver comparison),
+on a quiet machine. It contains `v0.30.3` and `v0.30.4`, which have no tags of their own:
+the release check on v0.30.3's commit had failed on one test of the file lock, whose cause
+(a lock inherited through a file descriptor by a child process) v0.30.5 repairs.
+
+**At 11:34 the Codex account reached its usage limit** ("try again at Dec 8th, 2026 8:45 PM")
+and every Codex engineer stopped. Their unfinished work was committed on their own branches
+as commits whose message begins "WIP": `bh3refs`, `bh3ends`, `bh3rib`, `bh3ui`; `bh3measure`,
+`bh3sketch` and `fixload` were clean. Three Claude engineers (Opus) took over the most
+important repairs: Measure between hole axes (finished and merged at 11:52, see
+`reports/bh3measure-handback.md`), `bh3refs`, `fixwaits` and then `bh3ends`. Whether to buy
+Codex credits, go on with Claude engineers or wait is with the owner.
+
+## The checks, and where their findings went
+
+| Check | Result | File |
+| --- | --- | --- |
+| Code audit of v0.14.5 | 13 of 20 for "the code can be kept", with measurements | `audit-v0.14.5.md` |
+| By-hand 1: a survey of what a SolidWorks user reaches for | All three parts built; the ranked list became the second batch (N-055) | `by-hand-1-survey.md` |
+| Review A: the document, first eight versions | 18 confirmed faults | `review-a-document-first-eight.md` |
+| Review B: geometry and window, first eight versions | 16 confirmed faults | `review-b-geometry-first-eight.md` |
+| By-hand 2, on the v0.16 build | "Not without a guide, though it is close" | `by-hand-2-on-v0.16.md` |
+| Review C: sketches and the document, second eight versions | 4 confirmed faults, 1 suspected | `review-c-sketches-second-eight.md` |
+| Review D: geometry, files and workers, second eight versions | 14 confirmed faults, 2 suspected | `review-d-geometry-second-eight.md` |
+| By-hand 3, on main with v0.30.4 | "No, not without a guide"; the tester's marks 15 of 25 and 10 of 20 | `by-hand-3-on-v0.30.4.md` |
+
+All 52 confirmed review faults have a repair, each reproduced by a failing test first. They
+were merged by one engineer on one branch per pass (N-069), who found six more faults that no
+single branch had. The findings of by-hand 3 went to six engineers at about 10:45 and are in
+work.
+
+## The grades
+
+| When | On | Grade | Note |
+| --- | --- | --- | --- |
+| 01:55 | v0.14.5 | 75 of 100 | The first grade; in the changelog under v0.14.5. Too generous in its first and third rows: its testers had followed the tour, not built parts |
+| 10:50 | main with v0.30.4 | 66 of 100 | It does what it says 15, tells the truth 17, needs no guide 10, the code can be kept 15 (an estimate, not re-audited), the record is honest 9 |
+
+## Things on the way worth remembering
+
+- Versions built at the same time meet in the same files and each take "the next file version".
+  Numbers are given in landing order (N-056), and a branch that lands second merges.
+- With twelve branches open, each landing cost the others a merge round and a 25 minute gate.
+  One integrator and one gate per pass (N-069) ended that.
+- The architect's mistakes of the day: a gate that built in the main checkout and replaced the
+  binary under a tester; a launcher script edited while six runs started from it were alive;
+  a "passed on rerun" from an engineer that was noted and not assigned, which later failed the
+  gate; and asking whether to save these notes.
+- One Codex review was stopped by its provider's content filter while reading source. The
+  architect's attempt to reword and relaunch it was refused by the permission system; the same
+  brief went, unchanged, to a Claude reviewer.
+
+## The engineers' Codex sessions
+
+Each is resumed from inside a worktree made for it.
+
+| Session | Did |
+| --- | --- |
+| `01a232d7-a60e-7431-a5c3-856732af2d20` | Kernel and names: v0.15, v0.22, opening a file builds nothing, the names repairs |
+| `01a232d8-b0db-7f22-a6c1-61c3cccfe6cd` | The tree and history: v0.16, v0.28 |
+| `01a232d8-b29d-72f0-9919-f6ab05b24a21` | View and panel (gpt-6.2-sol): v0.19, v0.20, v0.24, v0.23, v0.30, the audit's second repairs, workers |
+| `01a232d6-f50f-7790-bffd-83518737d9d9` | Files and exchange: v0.18, v0.27, v0.29, the STEP import repairs |
+| `01a23612-dcd4-74d1-9bee-4368af25346a` | Sketches: v0.17, v0.25, v0.25.1, the sketch repairs |
+| `01a23611-832d-7423-9b75-f89536fed2aa` | The auditor, then the Shell and holes and ribs: v0.21, v0.26, the Shell repairs |
+| `01a23705-c3c1-7a32-b56a-236d86099b9f` | Files and export repairs; the file lock |
+| `01a23705-c41b-7670-be49-3717228ba91a` | View, fields, Measure repairs; holes and ribs repairs |
+| `01a23706-f2be-7ba1-9bb1-0fd333215dc7` | Planes and attached-sketch repairs; then the integrator of every fix release |
+| `01a23708-e8b3-77c0-bd39-9bcd33170e71` | History and outline repairs; tests independent of machine load |
+
+## Open with the owner
+
+- Accessibility and Screen Recording for "cmux Computer Use", so that the file panels can be
+  clicked through (approved, N-047; blocked on the permissions).
+- The STEP files in `target/for-solidworks/` to be opened in SolidWorks.
+- A few STEP files exported from SolidWorks, to test import against.
+- The metric screw-size table of v0.26 to be checked against the standards.
+
+## What is in this folder
+
+- `audit-v0.14.5.md`, `review-*.md`, `by-hand-*.md`: the audit, the four reviews and the three
+  by-hand sessions.
+- `reports/`: each engineer's reports as they stood, and its last hand-back.
+- `rulings/`: what the architect asked for: every brief and follow-up, the reviewers' prompts,
+  and the shared parts of the briefs (`part-*.md`).

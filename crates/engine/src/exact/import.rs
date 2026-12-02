@@ -3,6 +3,7 @@ mod embedded;
 pub use embedded::EmbeddedStep;
 mod flux;
 mod geometry;
+mod occurrence;
 mod part21;
 mod pcurve;
 mod placements;
@@ -28,7 +29,9 @@ use std::sync::Arc;
 pub struct ImportedBody {
     text: Arc<str>,
     digest: [u8; 32],
-    pub(crate) preview: Arc<makepad_csg_graph::TriMesh>,
+    placement: Option<Arc<occurrence::Occurrence>>,
+    unverified_trims: Arc<[(Id, Id, Id)]>,
+    preview: Arc<makepad_csg_graph::TriMesh>,
     bounds: [crate::P3; 2],
     volume: f64,
     area: f64,
@@ -36,7 +39,10 @@ pub struct ImportedBody {
 }
 impl PartialEq for ImportedBody {
     fn eq(&self, other: &Self) -> bool {
-        self.digest == other.digest && self.text == other.text
+        if self.placement.as_ref().map(|p| p.matrix) == other.placement.as_ref().map(|p| p.matrix) {
+            return self.digest == other.digest && self.text == other.text;
+        }
+        self.step() == other.step()
     }
 }
 impl std::fmt::Debug for ImportedBody {
@@ -58,21 +64,27 @@ impl ImportedBody {
         self.faces
     }
     pub fn bounds(&self) -> [crate::P3; 2] {
-        self.bounds
+        self.placement.as_ref().map_or(self.bounds, |p| p.bounds)
+    }
+    fn source_text(&self) -> &Arc<str> {
+        self.placement.as_ref().map_or(&self.text, |p| p.text())
     }
 
     pub(super) fn records(&self, base: usize, name: &str) -> R<(Vec<String>, usize)> {
-        let file = part21::parse(&self.text)?;
+        let file = part21::parse(self.step())?;
         let id = solids(&file).next().ok_or("Missing embedded solid")?;
         source::records(&file, id, base, name)?.ok_or_else(|| "Invalid embedded STEP source".into())
     }
     /// Only this single-solid source is persisted. The display preview and measurements are rebuilt.
     pub fn step(&self) -> &str {
-        &self.text
+        self.source_text()
     }
     pub fn from_step_source(text: &str) -> R<Self> {
         let mut imported = import_step(text)?;
-        if imported.bodies.len() != 1 || !imported.omitted.is_empty() {
+        if !imported.omitted.is_empty() {
+            return Err(imported.omitted.join(". "));
+        }
+        if imported.bodies.len() != 1 {
             return Err("An imported item must contain exactly one valid STEP solid".into());
         }
         Ok(imported.bodies.remove(0).1)
@@ -85,6 +97,11 @@ impl ImportedBody {
         let mut hash = makepad_core_util::sha256::Sha256::new();
         hash.update(b"Solid/STEP/source/1");
         hash.update(&self.digest);
+        let placement = self.placement.as_ref().map(|p| p.matrix);
+        if let Some(matrix) = placement {
+            hash.update(b"rigid placement");
+            for v in matrix.into_iter().flatten() { hash.update(&v.to_le_bytes()); }
+        }
         if let Some(id) = owner {
             hash.update(&id.to_le_bytes())
         }
@@ -97,12 +114,16 @@ impl ImportedBody {
                     let file = part21::parse(&text)?;
                     let mut roots = solids(&file);
                     let id = roots.next().ok_or("Embedded STEP contains no solid")?;
-                    let root = placements::instances(&file)?
+                    let root = placements::instances(&file)?.bodies
                         .into_iter()
                         .next()
                         .ok_or("Missing embedded representation")?;
                     let g = placements::geometry(&file, root.context)?;
-                    topology::build(k, &g, id, false).map(|(b, _)| b)
+                    let (mut body, _) = topology::build(k, &g, id, false)?;
+                    if let Some(matrix) = placement {
+                        makepad_csg_brep_model::ops::place_frame(k, &mut body, matrix.map(|a| a[3]), matrix.map(|a| a[0]), matrix.map(|a| a[1])).msg()?;
+                    }
+                    Ok(body)
                 };
                 build().map_err(BrepError::Input)
             }),
@@ -114,6 +135,8 @@ impl ImportedBody {
 pub struct StepImport {
     pub bodies: Vec<(String, ImportedBody)>,
     pub omitted: Vec<String>,
+    /// Diagnostics for accepted solids whose file omitted information.
+    pub notes: Vec<String>,
 }
 fn solids(file: &File) -> impl Iterator<Item = Id> + '_ {
     file.rows
@@ -188,7 +211,7 @@ fn prepare(
             // Exercise precisely the source that a subsequent native Open will rebuild.
             let text = super::step::StepFile::source(k, &mut body, name)?;
             let canonical = part21::parse(&text)?;
-            let root = placements::instances(&canonical)?
+            let root = placements::instances(&canonical)?.bodies
                 .into_iter()
                 .next()
                 .ok_or("Missing normalized solid")?;
@@ -240,6 +263,8 @@ fn prepare(
     Ok(ImportedBody {
         text,
         digest: hash.finish(),
+        placement: None,
+        unverified_trims: g.unverified_trims.into_inner().into(),
         volume: built_volume,
         area: built_area,
         faces: face_count,
@@ -255,34 +280,36 @@ pub fn import_step(text: &str) -> R<StepImport> {
             .stack_size(stack_size())
             .spawn_scoped(scope, || {
                 let file = part21::parse(text)?;
-                let instances = placements::instances(&file)?;
-                let mut out = StepImport {
-                    bodies: vec![],
-                    omitted: vec![],
-                };
-                for (i, instance) in instances.iter().enumerate() {
+                let mut out = StepImport { bodies: vec![], omitted: vec![], notes: vec![] };
+                let mut reported = std::collections::HashSet::new();
+                let mut definitions = occurrence::Cache::default();
+                let mut ordinal = 0;
+                let omitted = placements::for_each_instance(&file, |instance| {
+                    ordinal += 1;
                     let id = instance.id;
-                    let row = file.row(id)?;
-                    let name = file
-                        .fields(id, "REPRESENTATION_ITEM")
-                        .ok()
+                    let label = file.fields(id, "REPRESENTATION_ITEM").ok()
                         .and_then(|args| args.first()?.text().ok())
-                        .or_else(|| row.iter().find_map(|(_, args)| args.first()?.text().ok()))
+                        .or_else(|| file.row(id).ok()?.iter().find_map(|(_, args)| args.first()?.text().ok()))
                         .filter(|s| !s.is_empty())
-                        .map(str::to_owned)
-                        .or_else(|| instance.label.clone())
-                        .unwrap_or_else(|| format!("Solid {}", i + 1));
+                        .or(instance.label.as_deref());
+                    let name = label.map(str::to_owned).unwrap_or_else(|| format!("Solid {ordinal}"));
                     let result = guarded(stack_size(), &CancelToken::new(), None, || {
-                        prepare(&mut new_kernel(), &file, id, &name, instance)
+                        definitions.body(&file, &instance, label.unwrap_or("Solid"), &name)
                             .map_err(BrepError::Input)
                     });
                     match result {
-                        Ok(body) => out.bodies.push((name, body)),
-                        Err(e) => out
-                            .omitted
-                            .push(format!("Solid {} '{name}' was left out: {e}", i + 1)),
+                        Ok(body) => {
+                            for &(edge, trim, surface) in body.unverified_trims.iter() {
+                                if reported.insert((id, edge, trim, surface)) {
+                                    out.notes.push(format!("Solid {ordinal} '{name}', edge #{edge}: used the 3D edge. Auxiliary pcurve #{trim} could not be compared because surface #{surface} has implicit knots. Export explicit knots to check the trim."));
+                                }
+                            }
+                            out.bodies.push((name, body));
+                        }
+                        Err(e) => out.omitted.push(format!("Solid {ordinal} '{name}' was left out: {e}")),
                     }
-                }
+                })?;
+                out.omitted.extend(omitted);
                 if out.bodies.is_empty() {
                     if out.omitted.is_empty() {
                         Err("The STEP file contains no solid bodies. Export a closed solid.".into())

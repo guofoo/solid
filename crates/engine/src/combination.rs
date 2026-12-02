@@ -7,6 +7,8 @@ use std::collections::HashMap;
 pub struct CombinationReport {
     pub unchanged_tool: Option<usize>,
     pub separate_pieces: bool,
+    /// At least one individually checked feature copy changes no material.
+    pub ineffective_copy: bool,
 }
 
 impl Solid {
@@ -25,8 +27,8 @@ impl Solid {
 }
 
 impl CombinationReport {
-    pub(crate) fn measured(mode: BoolMode, volumes: &[f64], mesh: &Mesh) -> Self {
-        let same = |a: f64, b: f64| (a - b).abs() <= 128. * f64::EPSILON * a.abs().max(b.abs());
+    pub(crate) fn measured(mode: BoolMode, volumes: &[f64], mesh: &Mesh, exact: bool) -> Self {
+        let same = |a, b| same_volume(a, b, exact);
         let unchanged_tool = if mode == BoolMode::Union {
             volumes.windows(2).position(|v| same(v[0], v[1]))
         } else {
@@ -35,8 +37,32 @@ impl CombinationReport {
         Self {
             unchanged_tool,
             separate_pieces: mode == BoolMode::Union && separate(mesh),
+            ineffective_copy: false,
         }
     }
+}
+
+fn same_volume(a: f64, b: f64, exact: bool) -> bool {
+    let scale = a.abs().max(b.abs());
+    let rounding = 128. * f64::EPSILON * scale;
+    // The B-rep volume integral may be asked for a relative accuracy of 1e-9, so
+    // splitting the same surfaces can move it by that much. Accept that noise only
+    // below half the 0.001 mm3 the window shows: a real 10 mm3 pocket in a large
+    // block is still a change, while a cut in air beside a rounded shell is not.
+    let integral = if exact { (1e-9 * scale).min(5e-4) } else { 0. };
+    (a - b).abs() <= rounding.max(integral)
+}
+
+pub(crate) fn ineffective_copy<T>(
+    solid: &Solid, mut stock: T, mut volume: f64, exact: bool, mut apply: impl FnMut(T, &Solid) -> Option<(T, f64)>,
+) -> bool {
+    for (tool, is_copy) in solid.feature_copy_tools() {
+        let Some((result, next)) = apply(stock, &tool) else { return false; };
+        if is_copy && same_volume(volume, next, exact) { return true; }
+        stock = result;
+        volume = next;
+    }
+    false
 }
 
 // Count outward shells only. Inner cavity shells have negative oriented volume.
@@ -91,4 +117,23 @@ fn separate(mesh: &Mesh) -> bool {
         );
     }
     volumes.values().filter(|(_, v)| *v > 0.).take(2).count() == 2
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exact_combination_uses_the_accuracy_of_the_volume_integral() {
+        let stock = 79025.07665188947;
+        let unchanged = 79025.07665166676;
+        assert!(same_volume(stock, unchanged, true));
+        assert!(!same_volume(stock, unchanged, false));
+        assert!(!same_volume(stock, stock - 0.001, true));
+        assert!(!same_volume(stock, stock + 0.001, true));
+        // A 1 mm square pocket 10 deep in a 4 m cube is within 1e-9 of the
+        // stock's volume, and it still removes material.
+        let cube = 4000_f64.powi(3);
+        assert!(!same_volume(cube, cube - 10., true));
+    }
 }

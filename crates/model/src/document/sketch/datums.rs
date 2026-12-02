@@ -147,34 +147,37 @@ impl Sketch {
     }
 }
 
+impl Sketch {
+    pub(super) fn ensure_datum(&mut self, datum: SketchDatum, ids: &mut SketchIds) -> Result<u32, String> {
+        let index = datum as usize;
+        if let Some(id) = self.datum_ids()[index] {
+            return Ok(id);
+        }
+        let mut fixed = |at| {
+            let p = self.add_point(at, ids)?;
+            self.add_constraint(Constraint::Fix(p), ids)?;
+            Ok::<_, String>(p)
+        };
+        if let Some([a, b]) = datum.line() {
+            let [a, b] = [fixed(a)?, fixed(b)?];
+            let curve = self.add_curve(Curve::Line { a, b }, ids)?;
+            self.construction.insert(curve);
+            self.guides.insert(curve);
+            self.datums.axes[index - 1] = Some((curve, [a, b]));
+            Ok(curve)
+        } else {
+            let p = fixed([0.; 2])?;
+            self.datums.origin = Some(p);
+            Ok(p)
+        }
+    }
+}
+
 impl Document {
     /// Materialize a fixed reference within a staged sketch edit. The ID is a point for
     /// Origin and a curve for either axis. One edit may use several of these references.
     pub fn sketch_datum(&mut self, sketch: ItemId, datum: SketchDatum) -> Result<u32, String> {
-        let (id, _) = self.edit_sketch(sketch, None, |s, ids| {
-            let index = datum as usize;
-            if let Some(id) = s.datum_ids()[index] {
-                return Ok(id);
-            }
-            let mut fixed = |at| {
-                let p = s.add_point(at, ids)?;
-                s.add_constraint(Constraint::Fix(p), ids)?;
-                Ok::<_, String>(p)
-            };
-            if let Some([a, b]) = datum.line() {
-                let [a, b] = [fixed(a)?, fixed(b)?];
-                let curve = s.add_curve(Curve::Line { a, b }, ids)?;
-                s.construction.insert(curve);
-                s.guides.insert(curve);
-                s.datums.axes[index - 1] = Some((curve, [a, b]));
-                Ok(curve)
-            } else {
-                let p = fixed([0.; 2])?;
-                s.datums.origin = Some(p);
-                Ok(p)
-            }
-        })?;
-        Ok(id)
+        self.edit_sketch(sketch, None, |s, ids| s.ensure_datum(datum, ids)).map(|(id, _)| id)
     }
 }
 
