@@ -14,6 +14,7 @@ impl Document {
     }
 
     fn sketch_frame(&self, id: ItemId) -> Option<SketchFrame> {
+        if let Some(frame) = self.base_plane_sketch_frame(id) { return Some(frame); }
         let item = self.item(id)?;
         Some(SketchFrame {
             plane: item.sketch()?.plane,

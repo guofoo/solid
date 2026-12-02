@@ -622,3 +622,47 @@ fn deleting_an_intersect_keeps_a_plane_on_the_input_that_generated_its_face() {
     let mesh = engine.build(&doc.reference_plane_query(plane).unwrap()).unwrap();
     assert!((mesh.sketch_frame.unwrap().position[0] + 5.).abs() < 1e-8);
 }
+
+#[test]
+fn mixed_datum_and_face_sections_build_in_both_loft_orders_and_sweep_roles() {
+    use solid_engine::Solid;
+    use solid_model::Kind;
+    for sweep in [false, true] {
+        for face_first in [true, false] {
+            let mut doc = Document::new();
+            let stock = doc.add(ShapeKind::Box);
+            let mut engine = MeshEngine::new();
+            let (top, name) = face(&doc, &mut engine, stock, [0.,10.,0.], [0.,1.,0.]);
+            let attached = doc.add_sketch(top.plane);
+            doc.attach_sketch(attached, stock, name, top.grid, top.plane, ([0.,10.,0.], [0.;3])).unwrap();
+            let plane = doc.add_reference_plane(ReferencePlane {
+                support: PlaneSupport::Base(if sweep { Plane::Yz } else { Plane::Xz }),
+                offset: if sweep { 0. } else { 40. },
+            }, vec![]).unwrap();
+            let datum = doc.add_sketch_on_plane(plane).unwrap();
+            let ids = if face_first { [attached, datum] } else { [datum, attached] };
+            let circle = Outline::Circle { center: [0.;2], radius: 2. };
+            doc.sketch_add(ids[0], circle.clone()).unwrap();
+            let (kind, solid, volume) = if sweep {
+                doc.sketch_add_path(ids[1], [0.;2], &[line([12.,0.])], &[]).unwrap();
+                (Kind::Sweep { profile: ids[0], path: ids[1] }, Solid::Sweep {
+                    profile: Box::new(doc.section(ids[0]).unwrap()), path: Box::new(doc.rail(ids[1]).unwrap()),
+                }, 48. * std::f64::consts::PI)
+            } else {
+                doc.sketch_add(ids[1], circle).unwrap();
+                (Kind::Loft { sections: ids.to_vec() }, Solid::Loft {
+                    sections: ids.iter().map(|&id| doc.section(id).unwrap()).collect(),
+                }, 80. * std::f64::consts::PI)
+            };
+            let preview = engine.build(&doc.section_candidate(&ids, solid)).unwrap();
+            assert!((preview.volume - volume).abs() < 1., "{sweep}/{face_first}: {}", preview.volume);
+            let part = doc.commit_built_section(doc.revision(), &kind).unwrap();
+            let reopened = Document::from_json(&doc.to_json()).unwrap();
+            let built = engine.build(&reopened.tagged_solid_of(part).unwrap()).unwrap();
+            assert!((built.volume - preview.volume).abs() < 1.);
+            assert!(doc.undo());
+            let entered = if sweep { doc.sweep(ids[0], ids[1]) } else { doc.loft(&ids) }.unwrap();
+            assert!(engine.build(&doc.tagged_solid_of(entered).unwrap()).is_ok());
+        }
+    }
+}

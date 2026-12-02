@@ -235,16 +235,23 @@ impl Document {
     }
 
     pub(super) fn attach_sections(&self, sketches: &[ItemId], mut feature: Solid, sources: &mut Sources) -> Solid {
+        // Known datum frames go directly into the Loft/Sweep slots. Face frames are
+        // resolved by the worker, so their recipes must wrap the populated feature.
+        let mut deferred = Vec::new();
         for (index, &id) in sketches.iter().enumerate() {
-            if self.sketch_has_support(id) {
-                let usage = SketchPlaneUse::Section {
-                    index,
-                    feature: Box::new(feature),
+            if let Some(frame) = self.base_plane_sketch_frame(id) {
+                feature = match frame.place_feature(SketchPlaneUse::Section { index, feature: Box::new(feature) }) {
+                    Ok(placed) => placed,
+                    Err(error) => return Solid::Invalid(error.message),
                 };
-                feature = self
-                    .on_sketch_support(id, usage, sources)
-                    .unwrap_or_else(|| Solid::Invalid("The sketch has lost its support face.".into()));
+            } else if self.sketch_has_support(id) {
+                deferred.push((index, id));
             }
+        }
+        for (index, id) in deferred {
+            let usage = SketchPlaneUse::Section { index, feature: Box::new(feature) };
+            feature = self.on_sketch_support(id, usage, sources)
+                .unwrap_or_else(|| Solid::Invalid("The sketch has lost its support face.".into()));
         }
         feature
     }

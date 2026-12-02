@@ -5,20 +5,14 @@ One entry per version: what a user can now do, and what is known not to work yet
 ## Fix release (number given at the merge)
 
 - Loft and Sweep ask for unused sketches when a reference plane is selected. The selection and unsaved edits are kept.
-
 - New items leave missing sketch supports and named edges and faces available for repair. Save checks that Open can read the file before replacing the previous copy.
-
 - A plane whose old face name could mean either of two extrusion caps survives Save and Open. It keeps its reference for Use Pick.
-
 - Duplicating a part with a boss on its own face plane brings that plane along. The copied boss follows its own stock when moved. Planes on other parts stay linked to those parts.
-
 - Position now moves a separate part made from a sketch on a datum or another part’s face. Its sketch still follows changes to the support.
-
 - Adding a primitive beside a part made on a plane or face uses the rebuilt part’s bounds, including the plane distance and changes to its support.
-
 - Use Pick keeps a plane sketch’s Separate body setting when attaching it directly to a face.
-
 - Removing a Hole keeps planes and sketches attached to faces that survive. When deleting an Intersect exposes two bodies, each plane follows the body that supplied its face.
+- Loft finds sections on a face and a datum in either order. Sweep also resolves either type of support for the profile and the path.
 
 ## v0.22 “Sketch on the part” (2026-12-02)
 
