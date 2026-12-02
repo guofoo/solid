@@ -13,30 +13,66 @@ pub struct ReferenceSketch {
 }
 
 impl Constraint {
-    /// A single-curve size is a measurement when the curve belongs to the support.
-    pub fn sized_curve(self) -> Option<CurveId> {
+    /// The points and curves this relation reads.
+    pub fn operands(self) -> (Vec<u32>, Vec<CurveId>) {
+        use Constraint::*;
         match self {
-            Self::Length(id, _) | Self::Radius(id, _) | Self::Diameter(id, _) => Some(id),
+            Fix(p) => (vec![p], vec![]),
+            Coincident(a, b) | Distance(a, b, _) | TranslationX(a, b, _) | TranslationY(a, b, _) => (vec![a, b], vec![]),
+            PointOn(p, c) | DistanceToLine(p, c, _) | Midpoint(p, c) | ArcContact(p, c) => (vec![p], vec![c]),
+            FilletCorner(p, c, q) => (vec![p, q], vec![c]),
+            Symmetric(p, q, c) => (vec![p, q], vec![c]),
+            Horizontal(c) | Vertical(c) | Length(c, _) | Radius(c, _) | Diameter(c, _) => (vec![], vec![c]),
+            Parallel(a, b) | Perpendicular(a, b) | Tangent(a, b) | Equal(a, b) | Angle(a, b, _)
+            | OffsetRadius(a, b, _) => (vec![], vec![a, b]),
+        }
+    }
+    /// The number a dimension holds. Relations without a number return None.
+    pub fn dimension_value(self) -> Option<f64> {
+        use Constraint::*;
+        match self {
+            Length(_, v) | Radius(_, v) | Diameter(_, v) | Angle(_, _, v) | Distance(_, _, v)
+            | DistanceToLine(_, _, v) => Some(v),
             _ => None,
         }
     }
 }
 
-fn measured_size(g: &SketchGeometry, c: Constraint) -> Option<Constraint> {
-    let id = c.sized_curve()?;
-    let curve = g.curves.iter().find(|r| r.0 == id)?.1;
+/// True when every point and curve the relation reads belongs to the part (N-075):
+/// the part already fixes them, so the relation constrains nothing.
+pub fn reads_only_part(g: &SketchGeometry, curves: &[CurveId], c: Constraint) -> bool {
+    let (points, lines) = c.operands();
+    let part_point = |p| g.curves.iter().any(|&(id, curve)| curves.contains(&id)
+        && (curve.center() == Some(p) || curve.ends().is_some_and(|(a, b)| a == p || b == p)));
+    (!points.is_empty() || !lines.is_empty())
+        && lines.iter().all(|l| curves.contains(l)) && points.into_iter().all(part_point)
+}
+
+/// The same relation with the value the part gives it now. None keeps the stored row.
+fn measured(g: &SketchGeometry, c: Constraint) -> Option<Constraint> {
+    let point = |id| g.points.iter().find(|r| r.0 == id).map(|r| r.1);
+    let curve = |id| g.curves.iter().find(|r| r.0 == id).map(|r| r.1);
     let distance = |a, b| {
-        let point = |id| g.points.iter().find(|r| r.0 == id).map(|r| r.1);
-        let (a,b) = (point(a)?,point(b)?);
-        Some((a[0]-b[0]).hypot(a[1]-b[1]))
+        let (a, b): (P2, P2) = (point(a)?, point(b)?);
+        Some((a[0] - b[0]).hypot(a[1] - b[1]))
     };
-    match (c, curve) {
-        (Constraint::Length(..), Curve::Line {a,b}) => Some(Constraint::Length(id, distance(a,b)?)),
-        (Constraint::Radius(..), Curve::Arc {center,start,..}) => Some(Constraint::Radius(id, distance(center,start)?)),
-        (Constraint::Radius(..), Curve::Circle {radius,..}) => Some(Constraint::Radius(id,radius)),
-        (Constraint::Diameter(..), Curve::Circle {radius,..}) => Some(Constraint::Diameter(id,2.*radius)),
-        _ => None,
-    }
+    use Constraint::*;
+    Some(match c {
+        Length(id, _) => match curve(id)? { Curve::Line { a, b } => Length(id, distance(a, b)?), _ => return None },
+        Radius(id, _) => match curve(id)? {
+            Curve::Arc { center, start, .. } => Radius(id, distance(center, start)?),
+            Curve::Circle { radius, .. } => Radius(id, radius),
+            _ => return None,
+        },
+        Diameter(id, _) => match curve(id)? { Curve::Circle { radius, .. } => Diameter(id, 2. * radius), _ => return None },
+        Distance(a, b, _) => Distance(a, b, distance(a, b)?),
+        DistanceToLine(p, l, _) => {
+            let Curve::Line { a, b } = curve(l)? else { return None };
+            DistanceToLine(p, l, PartLine::through(point(a)?, point(b)?)?.distance(point(p)?).abs())
+        }
+        Angle(a, b, _) => Angle(a, b, g.line_angle(a, b).ok()?),
+        _ => return None,
+    })
 }
 
 pub struct HeldExternal {
@@ -58,11 +94,11 @@ pub fn hold_external(g: &mut SketchGeometry, curves: &[CurveId]) -> HeldExternal
     if curves.is_empty() {
         return held;
     }
+    // A relation among part geometry alone is a reference: it is left out of the
+    // solve and comes back afterwards, a dimension with the size the part gives it.
     for (i, &(id, c)) in g.constraints.iter().enumerate() {
-        if c.sized_curve().is_some_and(|k| curves.contains(&k)) {
-            if let Some(measured) = measured_size(g,c) {
-                held.measures.push((i, (id,measured)));
-            }
+        if reads_only_part(g, curves, c) {
+            held.measures.push((i, (id, measured(g, c).unwrap_or(c))));
         }
     }
     for &(i, _) in held.measures.iter().rev() { g.constraints.remove(i); }
@@ -125,7 +161,8 @@ impl ReferenceSketch {
         let mut drivers = Vec::new();
         for &(id, c) in &self.geometry.constraints {
             if let Constraint::DistanceToLine(p, l, length) = c {
-                if !self.curves.iter().any(|r| r.0 == l) {
+                let part: Vec<_> = self.curves.iter().map(|r| r.0).collect();
+                if !part.contains(&l) || reads_only_part(&self.geometry, &part, c) {
                     continue;
                 }
                 let line = |geom: &SketchGeometry| {

@@ -6,7 +6,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 - Dimension on a support edge shows a reference size in parentheses. It follows
   the part when it changes. Existing dimensions on converted edges open as references.
-  Shift-click an edge to start a distance between two things.
+  Shift-click an edge to start a distance between two things. The same holds for a
+  distance or an angle between two part edges or two part corners: a sketch never
+  drives its part (N-075).
 
 - Slots and their sketch mirrors keep their distances from a resized support.
   A conflict names the dimensions involved.

@@ -4,7 +4,10 @@ use solid_engine::{ProjectedCurve, ProjectedEdge, ReferenceSketch};
 
 impl Sketch {
     pub fn is_reference_dimension(&self, c: Constraint) -> bool {
-        c.sized_curve().is_some_and(|id| self.is_part_curve(id))
+        let (points, curves) = c.operands();
+        c.dimension_value().is_some()
+            && curves.into_iter().all(|k| self.is_part_curve(k))
+            && points.into_iter().all(|p| self.is_part_point(p))
     }
     pub fn is_part_curve(&self, id: CurveId) -> bool {
         self.part_curves.iter().any(|r| r.0 == id)
@@ -458,7 +461,7 @@ impl Document {
                 || !s.curves.iter().map(|r| r.0).eq(g.curves.iter().map(|r| r.0))
                 || s.constraints.len() != g.constraints.len()
                 || !s.constraints.iter().zip(&g.constraints).all(|(&(a, c), &(b, d))|
-                    a == b && (c == d || (s.is_reference_dimension(c) && c.sized_curve() == d.sized_curve()
+                    a == b && (c == d || (s.is_reference_dimension(c) && c.operands() == d.operands()
                         && std::mem::discriminant(&c) == std::mem::discriminant(&d))))
             {
                 return Err("The sketch has changed. Pick the geometry again.".into());
