@@ -407,3 +407,16 @@ fn angle_guides_start_at_the_retained_corner_in_both_pick_orders() {
         g.constraints.pop();
     }
 }
+
+/// Driving dimensions in the same sketch frame as their labels in Edit Sketch.
+pub(crate) fn feature_labels(sk: &Sketch, g: &SketchGeometry, matrix: M34) -> Vec<(u32, [f64; 3], String, f64)> {
+    if !g.constraints.iter().any(|(_, c)| value(*c).is_some()) { return Vec::new(); }
+    let corners = g.angle_guide_reversals();
+    let curves = Curves::new(sk, g, &corners);
+    let (u,v,_) = solid_engine::plane_axes(sk.plane);
+    g.constraints.iter().filter_map(|&(key,c)| {
+        let number = value(c)?;
+        let (at,text,_) = curves.annotation(c);
+        Some((key, apply(&matrix, std::array::from_fn(|i| u[i]*at[0]+v[i]*at[1])), text, number))
+    }).collect()
+}

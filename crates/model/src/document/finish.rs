@@ -81,7 +81,7 @@ impl Document {
             color: input.color,
             density: input.density,
             visible: input.visible,
-            plane_link: None,
+            part_name: None, plane_link: None,
             pick_names: vec![], suppressed: false,
         };
         let id = self.insert(modifier);

@@ -54,6 +54,10 @@ The v0.27 “Exchange in” tour imports, drills and re-exports a STEP bracket w
   which one is missing if it is gone, and can then be given a new pick (Use Pick). Delete
   removes the selected feature, or the feature that made the face you clicked, and keeps the
   part; Shift+Delete removes the whole part.
+- **The tree** lists each part’s features oldest first. Select its **Part 1** heading to rename,
+  hide, colour or place the part. Click a named face to find its feature. Double-click the
+  face or its feature row to show driving dimensions, then click a dimension and enter its
+  value. Right-click a face, edge, row or empty space for commands there. Right-drag pans.
 - **History**: select a feature row and press **Roll Back** to see its input. Make a feature on
   that body, then **Roll Forward** to see it in the whole part. A failed feature passes its
   stock to the next feature. The tree names the failure and exports list omissions.
@@ -101,7 +105,7 @@ Five minutes, no script:
    plate. **Extrude** makes a joined boss. For a separate solid, check **Separate body** on
    the finished sketch before pressing **Extrude**.
 3. Click an edge, **Fillet**. Add a **Box**, click its top face, **Shell**.
-4. Select the first sketch in the list, **Edit Sketch**, then **Dimension** and click a side.
+4. Under **Part 1**, select **Sketch 1** beneath **Extrude 1**, **Edit Sketch**, then **Dimension** and click a side.
    Type the new length and press Return. Click a point and a side for a distance, or
    Shift-click the first line and click the second for a distance or angle between lines.
    Press Escape to leave the tool, then **Finish Sketch**. The body follows, and the fillet

@@ -26,7 +26,11 @@ impl State {
     }
 
     pub(super) fn pointer_target(&self, abs: Vec2d) -> (Option<u64>, Option<PartHit>) {
-        let (surface, part) = self.pointer_hits(abs);
+        self.target_at(abs, self.parts_active())
+    }
+
+    pub(super) fn target_at(&self, abs: Vec2d, parts: bool) -> (Option<u64>, Option<PartHit>) {
+        let (surface, part) = self.hits_at(abs,parts);
         if !self.surface_picking {
             if let Some(plane) = self.plane_border_at(abs, surface.as_ref().map(|hit| hit.distance)) {
                 return (Some(plane), None);
@@ -62,9 +66,13 @@ impl State {
     }
 
     fn pointer_hits(&self, abs: Vec2d) -> (Option<SurfaceHit<'_>>, Option<PartHit>) {
+        self.hits_at(abs,self.parts_active())
+    }
+
+    fn hits_at(&self, abs:Vec2d, parts:bool) -> (Option<SurfaceHit<'_>>, Option<PartHit>) {
         let (o, d) = self.ray_at(abs);
         let surface = self.surface(o, d);
-        if !self.parts_active() || surface.is_some_and(|h| h.triangle.is_none()) {
+        if !parts || surface.is_some_and(|h| h.triangle.is_none()) {
             return (surface, None);
         }
         let edge = if self.face_only_picking { None } else { self.edge_at(abs) };

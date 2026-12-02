@@ -340,7 +340,7 @@ fn modifier_parameters_suppression_and_removal_edit_the_selected_feature_in_sing
         s.doc.undo();
         assert_eq!(s.doc.items(), old);
         s.suppress_selected(true);
-        assert_eq!(s.tree_rows()[0].name, format!("{tool:?} 1 (suppressed)"));
+        assert_eq!(s.tree_rows().into_iter().find(|r| !r.heading && r.id == f).unwrap().name, format!("{tool:?} 1 (suppressed)"));
         assert!((rebuild(&mut s, f).volume - 24000.).abs() < 1e-6);
         s.suppress_selected(false);
         assert!(!s.doc.item(f).unwrap().suppressed);
@@ -1266,11 +1266,11 @@ fn suppressing_a_failed_shell_names_it_suppressed_even_while_its_input_fails() {
     let (mut s,b,_)=box_scene();
     let shell=s.doc.shell(b,1.,None).unwrap();
     s.accept_body(shell,Err(solid_engine::BuildError::new("Input failed")));
-    assert!(s.tree_rows()[0].name.contains("(failed)"));
+    assert!(s.tree_rows().into_iter().find(|r| !r.heading && r.id == shell).unwrap().name.contains("(failed)"));
     s.doc.set_suppressed(shell,true);
-    assert_eq!(s.tree_rows()[0].name,"Shell 1 (suppressed)");
+    assert_eq!(s.tree_rows().into_iter().find(|r| !r.heading && r.id == shell).unwrap().name,"Shell 1 (suppressed)");
     s.doc.undo();
-    assert!(s.tree_rows()[0].name.contains("(failed)"));
+    assert!(s.tree_rows().into_iter().find(|r| !r.heading && r.id == shell).unwrap().name.contains("(failed)"));
 }
 
 #[test]
@@ -1321,9 +1321,9 @@ fn finishes_wait_for_the_failed_mirror_and_recover_when_only_its_offset_is_repai
     for id in [shell,fillet] {
         let item=s.doc.item(id).unwrap();
         assert!(s.measure(item).contains("waits for Mirror 1, which failed"),"{}",s.measure(item));
-        assert!(s.tree_rows().iter().find(|r|r.id==id).unwrap().name.contains("waiting"));
+        assert!(s.tree_rows().iter().find(|r|!r.heading && r.id==id).unwrap().name.contains("waiting"));
     }
-    assert!(s.tree_rows().iter().find(|r|r.id==mirror).unwrap().name.ends_with("(failed)"));
+    assert!(s.tree_rows().iter().find(|r|!r.heading && r.id==mirror).unwrap().name.ends_with("(failed)"));
     s.doc.set_mirror(mirror,solid_engine::Plane3::Yz,0.,true);
     for id in [mirror,fillet] {
         let mesh=engine.build(&s.doc.tagged_solid_of(id).unwrap()).unwrap();

@@ -85,6 +85,7 @@ impl App {
         cx.widget_tree_mark_dirty(view.widget_uid());
     }
     pub(super) fn pick_label(&mut self, cx: &mut Cx, id: u64, additive: bool, plane_hit: Option<([f64; 2], f64)>) {
+        if self.pick_driving_dimension(cx, id) { return; }
         let Ok(k) = u32::try_from(id) else { return };
         let message = match self.s.pick_sketch_label(k, plane_hit, additive) {
             Ok(message) => message,
@@ -272,7 +273,7 @@ impl App {
         }
         let picking = self.s.editor.as_ref().is_some_and(|e| e.drawing.tool == SketchTool::Pick);
         viewport.set_free_placement(cx, self.s.editor.is_some());
-        viewport.set_label_picking(picking);
+        viewport.set_label_picking(picking || self.inspector.is_some());
         viewport.set_projected_sketch_picking(self.s.editor.as_ref()
             .is_some_and(|e| e.drawing.tool == SketchTool::Dimension));
         viewport.set_point_dragging(cx, picking);
@@ -410,6 +411,17 @@ impl App {
             self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
         }
     }
+}
+
+pub(super) fn body_params(doc: &Document, item: &solid_model::Item) -> Vec<(&'static str, String)> {
+    let mut fields = params(item,None);
+    if let solid_model::Kind::Extrude { height,.. } = item.kind {
+        if features::cut_tool(doc,item.id) { fields[0] = ("Depth",show_number(height.abs())); }
+    }
+    if matches!(item.kind,solid_model::Kind::Mirror {..}) {
+        if let Some(plane)=item.plane_link.and_then(|link| doc.item(link.plane)) { fields[0].1=plane.name.clone(); }
+    }
+    fields
 }
 
 pub(super) fn params(item: &solid_model::Item, picked: Option<&Outline>) -> Vec<(&'static str, String)> {
