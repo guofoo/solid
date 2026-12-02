@@ -41,7 +41,7 @@ pub(super) enum Change<'a> {
     Remove(&'a Path),
 }
 
-fn writer_lock(root: &Path) -> io::Result<fs::File> {
+fn writer_lock(root: &Path) -> io::Result<crate::disk::FileLock> {
     create_data_dir(root)?;
     let lock_path = root.join("recent.lock");
     if lock_path.symlink_metadata().is_ok_and(|m| !m.is_file()) {
@@ -63,7 +63,7 @@ fn writer_lock(root: &Path) -> io::Result<fs::File> {
             Err(e) => return Err(e.into()),
         }
     }
-    Ok(gate)
+    Ok(crate::disk::FileLock(gate))
 }
 
 pub(super) fn update(root: &Path, change: Change<'_>) -> io::Result<Vec<Entry>> {
@@ -245,6 +245,15 @@ mod tests {
         let list = update(&root, Change::List).unwrap();
         assert_eq!(list.len(), 2);
         assert!(list.iter().any(|e| e.path == a) && list.iter().any(|e| e.path == b));
+    }
+
+    #[test]
+    fn an_inherited_descriptor_cannot_block_the_next_recent_writer() {
+        let root = Temp::new();
+        let gate = writer_lock(&root).unwrap();
+        let _inherited = gate.try_clone().unwrap();
+        drop(gate);
+        writer_lock(&root).unwrap();
     }
 
     #[test]

@@ -5,7 +5,7 @@ mod topology;
 use crate::{Engine, MeshEngine, Solid, P3};
 use makepad_csg_brep_model::BrepError;
 
-const TOL: f64 = 1e-5;
+pub(super) const TOL: f64 = 1e-5;
 type Result<T> = std::result::Result<T, BrepError>;
 fn invalid(message: &str) -> BrepError {
     BrepError::Input(message.to_owned())

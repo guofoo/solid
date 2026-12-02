@@ -5,6 +5,8 @@ unset SOLID_DATA_DIR  # A demo never inherits the user's application data direct
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$(mktemp -d "${TMPDIR:-/tmp}/solid-demo-v0.22.XXXXXX")}
 mkdir -p "$out"
+SOLID_LOCK_DIR=$(mktemp -d "$(cd "$out" && pwd)/leases.XXXXXX") || exit 1
+export SOLID_LOCK_DIR
 python3 - "$root" "$out" <<'PY'
 import contextlib, json, math, os, re, struct, subprocess, sys, tempfile, time
 from pathlib import Path

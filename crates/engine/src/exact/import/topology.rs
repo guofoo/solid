@@ -48,6 +48,7 @@ impl ShellReader<'_, '_> {
             .g
             .edge_curve(
                 k,
+                id,
                 a.at(3)?.id()?,
                 self.d.vertices[start as usize].point,
                 self.d.vertices[end as usize].point,
@@ -137,7 +138,7 @@ impl ShellReader<'_, '_> {
         let a = self.g.file.fields(id, "ADVANCED_FACE")?;
         let surface_id = a.at(2)?.id()?;
         let sense = a.at(3)?.flag()?;
-        let mut bounds = a.at(1)?.ids()?;
+        let bounds = a.at(1)?.ids()?;
         if bounds.is_empty() {
             return Err("face has no bounds".into());
         }
@@ -149,9 +150,7 @@ impl ShellReader<'_, '_> {
         {
             return Err("a face has more than one outer bound".into());
         }
-        bounds.sort_by_key(|i| !self.g.file.has(*i, "FACE_OUTER_BOUND"));
-        let start_loop = self.d.loops.len();
-        let mut points = Vec::<Vec3>::new();
+        let mut loops = Vec::with_capacity(bounds.len());
         for bound in bounds {
             let kind = self.g.file.kind(bound)?;
             if !matches!(kind, "FACE_OUTER_BOUND" | "FACE_BOUND") {
@@ -159,7 +158,13 @@ impl ShellReader<'_, '_> {
             }
             let b = self.g.file.fields(bound, kind)?;
             let l = b.at(1)?.id()?;
-            let flag = b.at(2)?.flag()?;
+            loops.push((self.g.file.has(l, "VERTEX_LOOP"), kind != "FACE_OUTER_BOUND", l, b.at(2)?.flag()?));
+        }
+        // STEP bounds form a SET. The kernel needs the rim before a singular pole.
+        loops.sort_unstable();
+        let start_loop = self.d.loops.len();
+        let mut points = Vec::<Vec3>::new();
+        for (_, _, l, flag) in loops {
             if self.g.file.has(l, "VERTEX_LOOP") {
                 let v = self.vertex(self.g.file.fields(l, "VERTEX_LOOP")?.at(1)?.id()?)?;
                 let pt = self.d.vertices[v as usize].point;

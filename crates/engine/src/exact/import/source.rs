@@ -5,7 +5,7 @@ use super::part21::*;
 use crate::exact::step::{number, string};
 use std::collections::{BTreeSet, HashMap};
 
-fn visit(v: &Value, f: &mut impl FnMut(Id)) {
+pub(super) fn visit(v: &Value, f: &mut impl FnMut(Id)) {
     match v {
         Value::Ref(i) => f(*i),
         Value::Typed(_, values) | Value::List(values) => {
