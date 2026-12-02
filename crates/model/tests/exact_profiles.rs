@@ -1,13 +1,13 @@
 //! A part that can be exact stays exact (decision N-081): a dimensioned profile resized
 //! through its dimensions, and a Revolve whose profile touches its axis. The fixtures are
-//! the fourth by-hand session's own saved parts.
+//! the fourth by-hand session's own saved parts, kept under tools/gate/parts.
 use solid_engine::{Constraint::*, Engine, Mesh, MeshEngine, Outline, Plane, Segment};
 use solid_model::{Document, ItemId};
 use std::f64::consts::PI;
 use std::sync::Arc;
 
 fn open(name: &str) -> Document {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/by-hand-4").join(name);
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/gate/parts").join(name);
     Document::from_json(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 fn named(d: &Document, name: &str) -> ItemId {
