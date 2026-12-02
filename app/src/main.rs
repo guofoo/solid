@@ -1307,7 +1307,7 @@ impl App {
             }
         }
         if changed && (self.s.repair_view != self.s.selected_repair() ||
-            (!failures.is_empty() && self.s.doc.items().len() > 128)) {
+            (!failures.is_empty() && self.s.doc.items().len() > combine::EAGER_DEPTH)) {
             self.document_changed(cx);
         }
         if changed {

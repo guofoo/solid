@@ -8,6 +8,8 @@ use solid_engine::{Job, Mesh, Solid};
 use solid_model::{CombineMode, Document, Item, ItemId, Kind};
 use std::sync::Arc;
 
+pub(super) const EAGER_DEPTH: usize = 128;
+
 #[cfg(test)]
 thread_local! { static SKETCH_AREA_BUILDS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
 
@@ -371,7 +373,8 @@ impl State {
             } else {
                 self.bodies.remove(&id);
             }
-            self.failures.remove(&id);
+            // Removing a repair input from the scene does not invalidate its evaluation in the tree.
+            if self.doc.parent_of(id).is_none() { self.failures.remove(&id); }
         })
     }
 
@@ -404,7 +407,6 @@ impl State {
     pub(super) fn nested_job(&mut self) -> Option<Job> {
         // Materializing a separate Solid for every level of a long history costs
         // quadratic memory. Measure those intermediates when their row is selected.
-        const EAGER_DEPTH: usize = 128;
         let mut deep = std::collections::HashSet::new();
         if self.doc.items().len() > EAGER_DEPTH {
             let mut path = Vec::new();
