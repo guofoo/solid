@@ -14,6 +14,7 @@ enum Work {
         solid_model::FileSnapshot,
         Option<PathBuf>,
         Option<solid_model::FileVersion>,
+        Option<PathBuf>,
         Option<(ItemId, Drawing)>,
     ),
     Suspend(u64),
@@ -69,7 +70,7 @@ fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
     };
     for job in jobs {
         let result = match job {
-            Work::Snapshot(revision, snapshot, path, baseline, draft) => {
+            Work::Snapshot(revision, snapshot, path, baseline, link_target, draft) => {
                 let mut doc = snapshot.into_document();
                 if let Some((id, mut drawing)) = draft {
                     drawing.finish_chain(&mut doc, id);
@@ -77,7 +78,7 @@ fn run(root: PathBuf, jobs: Receiver<Work>, answers: Sender<Reply>) {
                 let mut next = None;
                 let target = if rebase { &mut next } else { &mut active };
                 let result =
-                    Record::snapshot(target, &root, path.as_deref(), baseline.as_ref(), doc);
+                    Record::snapshot(target, &root, path.as_deref(), baseline.as_ref(), link_target.as_deref(), doc);
                 if rebase && result.is_ok() {
                     rebase = false;
                     if let Some(old) = std::mem::replace(&mut active, next) {
@@ -225,6 +226,7 @@ impl Files {
                 state.doc.file_snapshot(),
                 state.path.clone(),
                 state.disk_version.clone(),
+                state.initial_link_target.clone(),
                 drawing,
             ));
             self.busy = Some(self.ticket);
@@ -624,12 +626,12 @@ impl App {
         }
     }
 
-    pub(super) fn open_recovered(&mut self, cx: &mut Cx, anyway: bool) {
+    pub(super) fn open_recovered(&mut self, cx: &mut Cx, approved: Option<PathBuf>) {
         let Some(files) = &mut self.files else { return };
         if files.discarding {
             return;
         }
-        let Some(offer) = (if anyway {
+        let Some(offer) = (if approved.is_some() {
             files.pending_recovery.take()
         } else {
             files.offers.first().cloned()
@@ -646,13 +648,12 @@ impl App {
             let record = offer
                 .claim()
                 .map_err(|e| format!("Could not open the recovery copy. {e}"))?;
-            let lease = if let Some(original) = offer.original.as_ref().filter(|p| {
-                !p.parent()
-                    .is_some_and(|dir| matches!(dir.try_exists(), Ok(false)))
-            }) {
-                match disk::claim(original, current, anyway).map_err(|e| e.to_string())? {
-                    disk::OpenClaim::Elsewhere => return Ok(FileResult::OpenElsewhere),
-                    disk::OpenClaim::Held(lease) => Some(lease),
+            let lease = if let Some(target) = offer.original.as_ref().and_then(|p| WriteMode::Replace.destination(p).ok()) {
+                let anyway = approved.as_ref() == Some(&target);
+                match disk::claim_target(target.clone(), current, anyway) {
+                    Ok(disk::OpenClaim::Elsewhere) => return Ok(FileResult::Elsewhere(Elsewhere::Open(target))),
+                    Ok(disk::OpenClaim::Held(lease)) => Some(lease),
+                    Err(_) => None,
                 }
             } else {
                 None
@@ -672,6 +673,7 @@ impl App {
         let files = self.files.as_mut().unwrap();
         files.switch(Some(record));
         if let Some(offer) = files.pending_recovery.take() {
+            self.s.initial_link_target = offer.link_target.clone();
             files.offers.retain(|o| *o != offer);
         }
         files.observed = Some((self.s.doc.revision(), None));
@@ -684,7 +686,9 @@ impl App {
             .solid_viewport(cx, ids!(viewport))
             .reset_camera(cx, true, true);
         self.refresh_working_files(cx);
-        self.status(cx, "Opened recovered document with unsaved changes");
+        let mut message = "Opened recovered document with unsaved changes".to_owned();
+        if self.s.path.is_some() { self.note_missing_lease(&mut message); }
+        self.status(cx, &message);
     }
 }
 

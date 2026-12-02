@@ -277,3 +277,79 @@ fn attachments_outlines_and_named_repeats_keep_their_records_with_density() {
         assert_eq!(opened.to_json(), file);
     }
 }
+
+#[test]
+fn a_duplicated_picked_pattern_or_mirror_keeps_only_its_own_generators() {
+    for mirror in [false, true] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let mut engine = MeshEngine::new();
+        let seed = mesh(&doc, &mut engine, stock);
+        let root = if mirror {
+            let face = seed.face_at([20., 0., 0.], [1., 0., 0.]).unwrap() as usize;
+            doc.mirror_on_face(stock, seed.face_name(face).unwrap().clone()).unwrap()
+        } else {
+            let point = [0., 10., 15.];
+            let edge = seed.edge_at(point).unwrap() as usize;
+            doc.pattern_on_edge(stock, 50., 2, seed.edge_name_at(edge, point).unwrap()).unwrap()
+        };
+        let copy = doc.duplicate(&[root])[0];
+        let copy_stock = doc.inputs_of(copy)[0].id;
+        doc.remove(&[root]);
+        let reopened = Document::from_json(&doc.to_json()).unwrap();
+        let name = reopened.item(copy).unwrap().pick_names[0].as_ref().unwrap();
+        assert!(name.faces.iter().chain(name.ends.iter().flatten()).all(|f| f.item == copy_stock));
+        let built = mesh(&reopened, &mut engine, copy);
+        assert!((built.volume - 48_000.).abs() < 1e-6);
+        let right = reopened.item(copy).unwrap().position[0] + built.exact_bounds.unwrap()[1][0];
+        let next = doc.add(ShapeKind::Box);
+        assert!(doc.item(next).unwrap().position[0] - 20. >= right + 19.999, "mirror={mirror}");
+    }
+}
+
+#[test]
+fn a_picked_mirrors_signed_offset_follows_the_normal_across_vertical() {
+    for offset in [-3., 3.] {
+        let mut doc = Document::new();
+        let seed = doc.add(ShapeKind::Box);
+        doc.set_position(seed,[0.;3]);
+        let mut engine = MeshEngine::new();
+        let source = mesh(&doc,&mut engine,seed);
+        let right = source.face_at([20.,0.,0.],[1.,0.,0.]).unwrap();
+        let image = doc.mirror_on_face(seed,source.face_name(right as usize).unwrap().clone()).unwrap();
+        assert!(doc.set_mirror(image,Plane3::Yz,offset,false));
+        for degrees in [89.99_f64,90.,90.01] {
+            doc.set_rotation(seed,[0.,0.,degrees]);
+            let result = mesh(&doc,&mut engine,image);
+            let (sin,cos) = degrees.to_radians().sin_cos();
+            let expected = [cos,sin,0.].map(|n| 2.*(20.+offset)*n);
+            for (actual,want) in result.centre.into_iter().zip(expected) {
+                assert!((actual-want).abs() < 1e-7,"{degrees}, {offset}, {:?}",result.centre);
+            }
+        }
+    }
+}
+
+#[test]
+fn a_partial_turn_about_a_cylinder_follows_its_directed_axis_as_it_tilts() {
+    let mut doc = Document::new();
+    let pin = doc.add(ShapeKind::Cylinder);
+    doc.set_position(pin,[0.;3]);
+    let seed = doc.hole(pin,2.,None,FacePick { point:[7.,20.,0.], normal:[0.,1.,0.] }).unwrap();
+    let mut engine = MeshEngine::new();
+    let source = mesh(&doc,&mut engine,seed);
+    let wall = source.face_info.iter().enumerate().find_map(|(i,_)| {
+        (source.round_face(i)?.diameter > 25.).then_some(i)
+    }).unwrap();
+    let row = doc.pattern_about_pick(seed,90.,2,source.face_name(wall).unwrap().clone()).unwrap();
+    let mut previous: Option<f64> = None;
+    for degrees in [-0.01,0.,0.01] {
+        doc.set_rotation(seed,[0.,0.,degrees]);
+        let result = mesh(&doc,&mut engine,row);
+        let centers: Vec<_> = (0..result.face_info.len()).filter_map(|i| result.round_face(i))
+            .filter(|f| (f.diameter-2.).abs() < 1e-7).map(|f| f.center).collect();
+        let new_z = centers.iter().map(|c| c[2]).find(|z| z.abs() > 6.).expect("the second bore is a quarter turn away");
+        if let Some(z) = previous { assert!((new_z-z).abs() < 0.01); }
+        previous = Some(new_z);
+    }
+}

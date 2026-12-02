@@ -342,7 +342,11 @@ impl State {
         if self.doc.parent_of(result).is_none() || self.rollback_body() == Some(result) {
             self.accept_body(result, Ok(mesh));
         }
-        Some(self.extrusion_height_note(result, tool))
+        let mut note = self.extrusion_height_note(result, tool);
+        if let Some(density) = self.combination_density_notice(result) {
+            note.push_str(&format!(". {density}"));
+        }
+        Some(note)
     }
 
     fn extrusion_height_note(&self, result: ItemId, tool: ItemId) -> String {
@@ -413,15 +417,16 @@ impl State {
         self.doc.check_feature_inputs(&[id])?;
         let profile = self.doc.profile_of(id).unwrap();
         let mut bodies = Vec::new();
-        let candidate = |turn| (id,self.doc.placed_sketch_feature(id,turn).expect("selected sketch"));
+        let candidate = |turn| self.doc.placed_sketch_feature(id, turn)
+            .map(|solid| (id, solid)).ok_or("The sketch has lost its support face.");
         for (_, ends) in loose_lines(s) {
             bodies.push(candidate(Solid::RevolveAbout {
                 profile: profile.clone(), plane: s.plane, angle: 360.,
                 axis: ends.map(|p| dimensions::lookup(&s.points, p).unwrap()),
-            }));
+            })?);
         }
         if bodies.is_empty() {
-            bodies.push(candidate(Solid::Revolve {profile,plane:s.plane,angle:360.}));
+            bodies.push(candidate(Solid::Revolve {profile,plane:s.plane,angle:360.})?);
         }
         Ok(Job { revision: self.doc.revision(), bodies })
     }

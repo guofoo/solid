@@ -41,6 +41,7 @@ pub(super) struct Record {
 pub(super) struct Offer {
     dir: PathBuf,
     pub original: Option<PathBuf>,
+    pub link_target: Option<PathBuf>,
     version: CopyVersion,
 }
 
@@ -49,6 +50,7 @@ impl Record {
         root: &Path,
         original: Option<&Path>,
         baseline: Option<&FileVersion>,
+        link_target: Option<&Path>,
     ) -> io::Result<Self> {
         static SERIAL: AtomicU64 = AtomicU64::new(0);
         let parent = root.join("recovery");
@@ -82,12 +84,15 @@ impl Record {
             let mut meta = fs::File::create_new(dir.join("original"))?;
             meta.write_all(&[if baseline.is_some() {
                 2
+            } else if link_target.is_some() {
+                3
             } else {
                 u8::from(original.is_some())
             }])?;
             if let Some(path) = original {
                 write_path(&mut meta, &std::path::absolute(path)?)?;
             }
+            if let Some(target) = link_target { write_path(&mut meta, target)?; }
             meta.sync_all()?;
             if let Some(version) = baseline {
                 let mut file = fs::File::create_new(dir.join("baseline"))?;
@@ -110,10 +115,11 @@ impl Record {
         root: &Path,
         original: Option<&Path>,
         baseline: Option<&FileVersion>,
+        link_target: Option<&Path>,
         doc: Document,
     ) -> Result<(), String> {
         if active.is_none() {
-            *active = Some(Self::create(root, original, baseline).map_err(|e| e.to_string())?);
+            *active = Some(Self::create(root, original, baseline, link_target).map_err(|e| e.to_string())?);
         }
         let dir = &active.as_ref().unwrap().dir;
         let path = dir.join(COPY);
@@ -183,7 +189,7 @@ impl Record {
 
     pub fn read(&self) -> Result<(Document, Option<FileVersion>), String> {
         let mut doc = Document::open(&self.dir.join(COPY))?;
-        let (_, saved) = origin(&self.dir).map_err(|e| e.to_string())?;
+        let (_, saved, _) = origin(&self.dir).map_err(|e| e.to_string())?;
         let version = if saved {
             let file = open_private(&self.dir.join("baseline"))
                 .map_err(|e| format!("Could not read the original Save baseline. {e}"))?;
@@ -227,13 +233,14 @@ fn open_private(path: &Path) -> io::Result<fs::File> {
     fs::File::open(path)
 }
 
-fn origin(dir: &Path) -> io::Result<(Option<PathBuf>, bool)> {
+fn origin(dir: &Path) -> io::Result<(Option<PathBuf>, bool, Option<PathBuf>)> {
     let mut file = open_private(&dir.join("original"))?;
     let mut kind = [0];
     file.read_exact(&mut kind)?;
     match kind[0] {
-        0 => Ok((None, false)),
-        1 | 2 => Ok((Some(read_path(file)?), kind[0] == 2)),
+        0 => Ok((None, false, None)),
+        1 | 2 => Ok((Some(read_path(file)?), kind[0] == 2, None)),
+        3 => Ok((Some(read_path(&mut file)?), false, Some(read_path(file)?))),
         _ => Err(io::Error::other("invalid recovery origin")),
     }
 }
@@ -366,7 +373,7 @@ pub(super) fn offers(root: &Path, opened: Option<&Path>) -> io::Result<Scan> {
                 return Ok(None);
             }
             let version = copy_version(&dir)?;
-            let (original, _) = origin(&dir)?;
+            let (original, _, link_target) = origin(&dir)?;
             if let Some(opened) = &opened {
                 let Some(path) = &original else {
                     return Ok(None);
@@ -388,6 +395,7 @@ pub(super) fn offers(root: &Path, opened: Option<&Path>) -> io::Result<Scan> {
             Ok(Some(Offer {
                 dir: dir.clone(),
                 original,
+                link_target,
                 version,
             }))
         };
@@ -425,7 +433,7 @@ mod tests {
     fn a_live_record_cannot_be_claimed_or_discarded_even_from_an_earlier_offer() {
         let root = Temp::new();
         let mut active = None;
-        Record::snapshot(&mut active, &root, None, None, Document::new()).unwrap();
+        Record::snapshot(&mut active, &root, None, None, None, Document::new()).unwrap();
         assert!(offers(&root, None).unwrap().offers.is_empty());
         drop(active);
         let offer = offers(&root, None).unwrap().offers.pop().unwrap();
@@ -443,7 +451,7 @@ mod tests {
         let path = root.join("original.solid");
         Document::new().save(&path).unwrap();
         let mut active = None;
-        Record::snapshot(&mut active, &root, Some(&path), None, Document::new()).unwrap();
+        Record::snapshot(&mut active, &root, Some(&path), None, None, Document::new()).unwrap();
         drop(active);
         let time = offers(&root, None).unwrap().offers[0].version.time;
         let file = fs::File::options().write(true).open(&path).unwrap();
@@ -469,7 +477,7 @@ mod tests {
     fn an_old_offer_cannot_discard_a_replacement_with_identical_length_and_timestamp() {
         let root = Temp::new();
         let mut active = None;
-        Record::snapshot(&mut active, &root, None, None, Document::new()).unwrap();
+        Record::snapshot(&mut active, &root, None, None, None, Document::new()).unwrap();
         drop(active);
         let offer = offers(&root, None).unwrap().offers.pop().unwrap();
         let path = offer.dir.join(COPY);
@@ -490,12 +498,12 @@ mod tests {
     fn unreadable_metadata_does_not_hide_a_second_good_document_or_delete_either() {
         let root = Temp::new();
         let mut first = None;
-        Record::snapshot(&mut first, &root, None, None, Document::new()).unwrap();
+        Record::snapshot(&mut first, &root, None, None, None, Document::new()).unwrap();
         let bad = first.as_ref().unwrap().dir.clone();
         drop(first);
         fs::write(bad.join("original"), [255; 4]).unwrap();
         let mut second = None;
-        Record::snapshot(&mut second, &root, None, None, Document::new()).unwrap();
+        Record::snapshot(&mut second, &root, None, None, None, Document::new()).unwrap();
         drop(second);
         let scan = offers(&root, None).unwrap();
         assert_eq!(scan.offers.len(), 1);
@@ -510,11 +518,11 @@ mod tests {
         let path = root.join("person.solid");
         fs::write(&path, b"original work").unwrap();
         let mut active = None;
-        Record::snapshot(&mut active, &root, Some(&path), None, Document::new()).unwrap();
+        Record::snapshot(&mut active, &root, Some(&path), None, None, Document::new()).unwrap();
         let dir = active.as_ref().unwrap().dir.clone();
         fs::remove_file(dir.join(COPY)).unwrap();
         std::os::unix::fs::symlink(&path, dir.join(COPY)).unwrap();
-        assert!(Record::snapshot(&mut active, &root, Some(&path), None, Document::new()).is_err());
+        assert!(Record::snapshot(&mut active, &root, Some(&path), None, None, Document::new()).is_err());
         std::os::unix::fs::symlink(&path, dir.join("clean")).unwrap();
         assert!(active.as_ref().unwrap().suspend().is_err());
         assert_eq!(fs::read(&path).unwrap(), b"original work");
@@ -531,6 +539,7 @@ mod tests {
             &root,
             None,
             None,
+            None,
             doc.file_snapshot().into_document(),
         )
         .unwrap();
@@ -541,7 +550,7 @@ mod tests {
         mode.set_readonly(true);
         fs::set_permissions(&path, mode).unwrap();
         doc.add(solid_model::ShapeKind::Torus);
-        assert!(Record::snapshot(&mut active, &root, None, None, doc).is_err());
+        assert!(Record::snapshot(&mut active, &root, None, None, None, doc).is_err());
         assert_eq!(fs::read(&path).unwrap(), first);
         assert_eq!(Document::open(&path).unwrap().items().len(), 1);
     }
@@ -558,6 +567,7 @@ mod tests {
             &root,
             Some(&path),
             Some(&baseline),
+            None,
             Document::new(),
         )
         .unwrap();

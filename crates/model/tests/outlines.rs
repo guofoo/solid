@@ -372,3 +372,41 @@ fn identifiable_v10_open_paths_can_be_completed_but_an_isolated_old_centreline_s
     let body = d.extrude(s, 2.).unwrap();
     assert_eq!(d.volume_of(body), Some(72.));
 }
+
+#[test]
+fn opening_one_contour_never_turns_the_other_contours_into_a_solid() {
+    for neighbour in 0..4 {
+        let mut doc = Document::new();
+        let sk = doc.add_sketch(Plane::Xz);
+        doc.sketch_add(sk, Outline::Rect { center: [0., 0.], size: [40., 20.] }).unwrap();
+        let center = if neighbour == 2 { [50., 0.] } else { [0., 0.] };
+        doc.sketch_add(sk, Outline::Circle { center, radius: 2. }).unwrap();
+        if neighbour == 1 {
+            doc.sketch_add(sk, Outline::Circle { center, radius: 1. }).unwrap();
+        }
+        if neighbour == 3 {
+            doc.sketch_add_path(sk, [50., -2.], &[
+                line([60., -2.]), Segment::Arc { through: [62., 0.], to: [60., 2.] },
+                line([50., 2.]), Segment::Arc { through: [48., 0.], to: [50., -2.] }
+            ], &[]).unwrap();
+        }
+        let body = doc.extrude(sk, 10.).unwrap();
+        let mut engine = MeshEngine::new();
+        let volume = |doc: &Document, e: &mut MeshEngine| e.build(&doc.tagged_solid_of(body).unwrap()).map(|m| m.volume);
+        let good = volume(&doc, &mut engine).unwrap();
+        if neighbour == 0 { assert!((good - 7874.336).abs() < 0.001); }
+        let edge = if neighbour == 3 { 6 } else { 1 };
+        let g = doc.sketch_geometry(sk).unwrap();
+        let (a, b) = g.curves.iter().find(|(id, _)| *id == edge).unwrap().1.ends().unwrap();
+        let at = |p| g.points.iter().find(|(id, _)| *id == p).unwrap().1;
+        doc.sketch_remove_curve(sk, edge).unwrap();
+        let mut doc = Document::from_json(&doc.to_json()).unwrap();
+        assert!(volume(&doc, &mut engine).unwrap_err().message.contains("no closed outline"));
+        doc.sketch_add_path(sk, at(a), &[line(at(b))], &[Shared(0, a), Shared(1, b)]).unwrap();
+        assert!((volume(&doc, &mut engine).unwrap() - good).abs() < 0.001);
+        assert!(doc.undo());
+        assert!(volume(&doc, &mut engine).is_err());
+        assert!(doc.redo());
+        assert!((volume(&doc, &mut engine).unwrap() - good).abs() < 0.001);
+    }
+}

@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-02): v0.29 adds crash recovery and Recent.** Versions are tagged as they land, so the numbers are not in order: work continues on a fix release for 34 faults that two independent reviews found in the day's first eight versions. Tags: `v0.1` to `v0.28` and `v0.30`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1`, `v0.14.1` to `v0.14.5`, `v0.23.1` and `v0.25.1`.
+**Status (2026-12-02): v0.29 adds crash recovery and Recent.** Versions are tagged as they land, so the numbers are not in order: v0.30.1 contains the first two reviews’ repairs. Tags: `v0.1` to `v0.28` and `v0.30`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1`, `v0.14.1` to `v0.14.5`, `v0.23.1`, `v0.25.1` and `v0.30.1`.
 
 The v0.30 “Habits” hidden-window tour centres a sketch with Dimension, mirrors a gusset,
 and patterns a boss with `demos/v0.30.sh`.
@@ -70,7 +70,8 @@ The v0.29 “Nothing lost” tour recovers named and untitled documents after a 
   **Import STEP** on the file toolbar to start a document from a `.step` or `.stp` part.
   Save the document as `.solid` to keep the imported solids and your edits together.
   **Recent** reopens one of the last ten files. After an unexpected stop, use **Open Recovered** to resume an unsaved document, then **Save**.
-  Open also reports unfamiliar file fields that Save will drop. When another copy of Solid has a file open, choose Open Anyway or Cancel in the window.
+  Open also reports unfamiliar file fields that Save will drop.
+  When another copy has the file open, Open and Save As both ask before continuing.
 - **Toolbar**: every command has an icon over its name.
 
 Geometry is exact since v0.6: bodies are built by a B-rep kernel, so a cylinder's volume reads
@@ -113,8 +114,10 @@ Five minutes, no script:
    Press Escape to leave the tool, then **Finish Sketch**. The body follows, and the fillet
    of step 3 stays on the edge you picked.
 5. **Section** to look inside, and drag the arrow to move the cut. **Measure**, then click two
-   points on the model: the status bar gives the distance, the distance from the first point
-   to the second face, and for two parallel faces the gap between them.
+   entities on the model. The guide joins their nearest points. A flat face ends at its
+   boundary, and a cylindrical wall or circular rim selects its axis. If the gap to a flat
+   face differs from the distance to its plane, the status bar gives both. A distance
+   measured on display facets is labelled **about** in the guide and status.
 
 [CHANGELOG.md](CHANGELOG.md) has a how-to for each version's features and the known problems.
 

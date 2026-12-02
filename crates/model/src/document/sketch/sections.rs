@@ -1,5 +1,5 @@
 use super::*;
-use solid_engine::{validate_loft_sections, ProfileSection, SketchFrame, SweepPath};
+use solid_engine::{validate_loft_sections, Engine, ProfileSection, SketchFrame, SweepPath};
 use std::collections::HashSet;
 
 impl Document {
@@ -10,10 +10,11 @@ impl Document {
             Kind::Loft { sections } => sections,
             _ => return None,
         };
-        ids.iter().filter_map(|id| self.item(*id)).find(|i| i.sketch().is_some_and(|s| s.outlines.is_empty()))
+        ids.iter().filter_map(|id| self.item(*id)).find(|i| i.sketch().is_some_and(|s| !s.has_closed_profile()))
     }
 
     fn sketch_frame(&self, id: ItemId) -> Option<SketchFrame> {
+        if let Some(frame) = self.base_plane_sketch_frame(id) { return Some(frame); }
         let item = self.item(id)?;
         Some(SketchFrame {
             plane: item.sketch()?.plane,
@@ -33,7 +34,8 @@ impl Document {
         let frame = self.sketch_frame(id).ok_or("Choose a path sketch.")?;
         self.sketch(id).unwrap().single_path(&self.item(id).unwrap().name, frame)
     }
-    fn check_sketch_inputs(&self, ids: &[ItemId]) -> Result<(), String> {
+    /// Validate distinct, unused sketch inputs before a command prepares its geometry.
+    pub fn check_sketch_inputs(&self, ids: &[ItemId]) -> Result<(), String> {
         self.check_feature_inputs(ids)?;
         let mut roots: HashSet<_> = self
             .roots()
@@ -47,20 +49,32 @@ impl Document {
             Err("Choose different sketches that are not yet used by a feature.".into())
         }
     }
+    fn validate_sections(&self, ids: &[ItemId], feature: Solid) -> Result<(), String> {
+        match self.section_candidate(ids, feature) {
+            Solid::Sweep { profile, path } => solid_engine::validate_sweep(&profile, &path),
+            Solid::Loft { sections } => validate_loft_sections(&sections),
+            // Face references and projected curves are resolved by the geometry engine.
+            // The window already validated this same candidate on its section worker.
+            placed => solid_engine::MeshEngine::new().build(&placed).map(|_| ()),
+        }.map_err(|error| error.message)
+    }
+
     /// Carry the profile along the single unbranched path of the other sketch.
     pub fn sweep(&mut self, profile: ItemId, path: ItemId) -> Result<ItemId, String> {
         self.check_sketch_inputs(&[profile, path])?;
         self.root_profile(profile)
             .ok_or("Sweep needs a profile with a closed outline.")?;
-        let section = self.section(profile).unwrap();
-        solid_engine::validate_sweep(&section, &self.rail(path)?).map_err(|e| e.message)?;
+        self.validate_sections(&[profile, path], Solid::Sweep {
+            profile: Box::new(self.section(profile).unwrap()),
+            path: Box::new(self.rail(path)?),
+        })?;
         Ok(self.insert_feature("Sweep", Kind::Sweep { profile, path }))
     }
     /// Join parallel, separated section sketches in selection order.
     pub fn loft(&mut self, sections: &[ItemId]) -> Result<ItemId, String> {
         self.check_sketch_inputs(sections)?;
         let profiles = sections.iter().map(|&id| self.section(id).unwrap()).collect::<Vec<_>>();
-        validate_loft_sections(&profiles).map_err(|e| e.message)?;
+        self.validate_sections(sections, Solid::Loft { sections: profiles })?;
         Ok(self.insert_feature(
             "Loft",
             Kind::Loft {

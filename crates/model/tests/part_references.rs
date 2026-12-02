@@ -757,3 +757,146 @@ fn a_through_cut_on_a_referenced_sketch_preserves_both_file_features_and_release
     assert!(released.contains(r#""version": 22"#));
     assert_eq!(Document::from_json(&released).unwrap().to_json(), released);
 }
+
+#[test]
+fn a_missing_support_keeps_its_id_when_its_sketch_is_extruded_and_saved() {
+    for converted in [false, true] {
+        let (mut doc, stock, sketch, _, edges) = attached_box();
+        if converted {
+            let edge = edges.iter().find(|edge| edge.boundary).unwrap();
+            doc.convert_edges(sketch, std::slice::from_ref(edge), true).unwrap();
+        }
+        doc.sketch_add(sketch, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+        doc.set_separate_body(sketch, true);
+        let text = doc.to_json().replace(&format!(r#""body":{stock},"#), r#""body":3,"#);
+        let path = std::env::temp_dir().join(format!("solid-missing-support-{}-{converted}.solid", std::process::id()));
+        std::fs::write(&path, text).unwrap();
+        let mut opened = Document::open(&path).unwrap();
+        assert_eq!(opened.sketch_stock(sketch), Some((3, true)));
+        let body = opened.extrude(sketch, 4.).unwrap();
+        opened.save(&path).unwrap();
+        let reopened = Document::open(&path).unwrap();
+        assert_ne!(body, 3);
+        assert_eq!(reopened.to_json(), opened.to_json());
+        assert!(reopened.item(3).is_none());
+        std::fs::remove_file(path).unwrap();
+    }
+}
+
+#[test]
+fn a_converted_edge_reserves_its_missing_generator_even_when_its_stock_exists() {
+    let (mut doc, _, sketch, _, edges) = attached_box();
+    let edge = edges.iter().find(|edge| edge.boundary).unwrap();
+    doc.convert_edges(sketch, std::slice::from_ref(edge), true).unwrap();
+    let mut names = doc.item(sketch).unwrap().pick_names.clone();
+    names[1].as_mut().unwrap().faces[0].item = 3;
+    doc.set_pick_names(sketch, names);
+    let text = doc.to_json();
+    let mut opened = Document::from_json(&text).unwrap();
+    assert!(opened.item(sketch).unwrap().pick_names[1].as_ref().unwrap().faces.iter().any(|f| f.item == 3));
+    assert_ne!(opened.add(ShapeKind::Box), 3);
+}
+
+#[test]
+fn use_pick_preserves_separate_body_edges_points_and_dimensions() {
+    use solid_model::{PlaneSupport, ReferencePlane};
+    for from_plane in [true, false] {
+        for separate in [true, false] {
+            let (mut doc, stock, direct, mut engine, edges) = attached_box();
+            let name = doc.item(direct).unwrap().pick_names[0].clone().unwrap();
+            let grid = doc.sketch_attachment(direct).unwrap().grid;
+            let plane = doc.sketch_plane_query(direct).unwrap();
+            let frame = engine.build(&plane).unwrap().sketch_frame.unwrap();
+            let sk = if from_plane {
+                let support = solid_model::PlaneFace { target: stock, grid, plane: frame.plane };
+                let datum = doc.add_reference_plane(ReferencePlane {
+                    support: PlaneSupport::Face(support), offset: 3.,
+                }, vec![name.clone()]).unwrap();
+                doc.add_sketch_on_plane(datum).unwrap()
+            } else { direct };
+            doc.sketch_add(sk, Outline::Circle { center: [20., 10.], radius: 2. }).unwrap();
+            if !from_plane {
+                let edge = edges.iter().find(|e| e.boundary && matches!(e.curve,
+                    Some(ProjectedCurve::Line { a, b }) if a[0] == 40. && b[0] == 40.)).unwrap();
+                let reference = doc.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[0];
+                let point = doc.sketch_geometry(sk).unwrap().curves[0].1.center().unwrap();
+                doc.sketch_constrain(sk, Constraint::DistanceToLine(point, reference, 20.)).unwrap();
+            }
+            doc.set_separate_body(sk, separate);
+            let geometry = doc.sketch_geometry(sk).unwrap();
+            let refs = doc.item(sk).unwrap().pick_names.iter().skip(1).cloned().collect::<Vec<_>>();
+            doc.attach_sketch(sk, stock, name, grid, frame.plane, (frame.position, frame.rotation)).unwrap();
+            assert_eq!(doc.sketch_stock(sk), Some((stock, separate)));
+            assert!(doc.item(sk).unwrap().plane_link.is_none());
+            assert_eq!(doc.sketch_geometry(sk).unwrap(), geometry);
+            assert_eq!(&doc.item(sk).unwrap().pick_names[1..], refs);
+            assert_eq!(doc.extrusion_inputs(CombineMode::Union, &[sk], None).unwrap(), (!separate).then_some((sk, stock)));
+        }
+    }
+}
+
+#[test]
+fn a_corner_snap_and_edge_dimension_follow_their_own_support_across_copy_and_removal() {
+    let (mut doc, stock, sk, mut engine, edges) = attached_box();
+    let edge = edges.iter().find(|e| e.boundary && matches!(e.curve,
+        Some(ProjectedCurve::Line { a, b }) if a[0] == 40. && b[0] == 40.)).unwrap();
+    let corner = edge.corner(true).unwrap();
+    let corner_curve = doc.convert_edges(sk, &[corner], true).unwrap()[0];
+    let endpoint = sketch_data(&doc, sk).part_curves.iter().find(|r| r.0 == corner_curve).unwrap().1.unwrap();
+    let at = sketch_data(&doc, sk).points.iter().find(|p| p.0 == endpoint).unwrap().1;
+    let line = doc.convert_edges(sk, std::slice::from_ref(edge), true).unwrap()[0];
+    for (center, on_corner) in [(at, true), ([20., 0.], false)] {
+        let outline = doc.try_sketch_add(sk, Outline::Circle { center, radius: 2. }).unwrap();
+        let s = sketch_data(&doc, sk);
+        let curve = s.outlines.iter().find(|r| r.0 == outline).unwrap().1[0];
+        let point = s.curves.iter().find(|r| r.0 == curve).unwrap().1.center().unwrap();
+        doc.sketch_constrain(sk, if on_corner { Constraint::Coincident(point, endpoint) }
+            else { Constraint::DistanceToLine(point, line, 20.) }).unwrap();
+    }
+    // A hand-edited file has both a missing stock and a missing generator
+    // named only at the snapped endpoint. Neither id is free for the extrusion.
+    let mut broken = Document::from_json(&doc.to_json()).unwrap();
+    let mut names = broken.item(sk).unwrap().pick_names.clone();
+    names[1].as_mut().unwrap().ends[0][0].item = 4;
+    broken.set_pick_names(sk, names);
+    let text = broken.to_json()
+        .replace(r#""next_id": 5"#, r#""next_id": 3"#)
+        .replace(&format!(r#""body":{stock},"#), r#""body":3,"#);
+    let mut opened = Document::from_json(&text).unwrap();
+    assert_eq!(opened.sketch_stock(sk).unwrap().0, 3);
+    opened.set_separate_body(sk, true);
+    let extrusion = opened.extrude(sk, 4.).unwrap();
+    assert!(extrusion > 4);
+    let saved = opened.to_json();
+    let reopened = Document::from_json(&saved).unwrap();
+    assert_eq!(reopened.to_json(), saved);
+    assert_eq!(reopened.sketch_geometry(sk), doc.sketch_geometry(sk));
+    assert_eq!(reopened.item(sk).unwrap().pick_names[1].as_ref().unwrap().ends[0][0].item, 4);
+
+    let hole = doc.hole(stock, 3., Some(2.), solid_engine::FacePick {
+        point: [0.,5.,0.], normal: [0.,1.,0.],
+    }).unwrap();
+    let name = doc.item(sk).unwrap().pick_names[0].clone().unwrap();
+    let grid = doc.sketch_attachment(sk).unwrap().grid;
+    let plane = sketch_data(&doc,sk).plane;
+    doc.set_separate_body(sk, true);
+    doc.attach_sketch(sk, hole, name, grid, plane, ([0.,5.,0.], [0.;3])).unwrap();
+    let boss = doc.extrude(sk, 4.).unwrap();
+    let world_center = |doc: &Document, engine: &mut MeshEngine, id| {
+        let mesh = engine.build(&doc.tagged_solid_of(id).unwrap()).unwrap();
+        let position = doc.item(id).unwrap().position;
+        std::array::from_fn::<_,3,_>(|i| mesh.centre[i] + position[i])
+    };
+    let original = world_center(&doc, &mut engine, boss);
+    let copies = doc.duplicate(&[boss, hole]);
+    let copied_sketch = doc.inputs_of(copies[0])[0].id;
+    let copied_stock = doc.inputs_of(copies[1])[0].id;
+    assert_eq!(doc.sketch_stock(copied_sketch), Some((copies[1], true)));
+    assert!(doc.release(copies[1]));
+    assert_eq!(doc.sketch_stock(copied_sketch), Some((copied_stock, true)));
+    let opened = Document::from_json(&doc.to_json()).unwrap();
+    let copy = world_center(&opened, &mut engine, copies[0]);
+    for i in 0..3 {
+        assert!((copy[i] - original[i] - [20.,0.,20.][i]).abs() < 1e-6, "{original:?} -> {copy:?}");
+    }
+}

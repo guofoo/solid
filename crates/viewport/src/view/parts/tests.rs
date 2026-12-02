@@ -366,7 +366,7 @@ fn picked_faces_are_more_opaque_and_picked_edges_are_wider_and_nearer_than_hover
     assert!(0. < hover.w && hover.w < picked.w && picked.w < 1.);
     assert!(picked.x > picked.y && picked.y > picked.z);
     assert!(2. < hover_width && hover_width < picked_width);
-    assert!(0. < picked_scale && picked_scale < hover_scale && hover_scale < 0.998);
+    assert!(0. < picked_scale && picked_scale < hover_scale && hover_scale < OUTLINE_DEPTH);
 }
 
 #[test]

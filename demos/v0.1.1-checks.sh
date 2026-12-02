@@ -317,7 +317,7 @@ check "4 field"
 start_app "$OUT/field.solid"
 press Cylinder
 enter_field 1 12.34567
-expect_status "Radius 12.34567 mm"
+expect_status "Radius 12.346 mm"
 expect_field 1 radius 12.346
 press Save
 expect "the title" "field.solid - Solid" title

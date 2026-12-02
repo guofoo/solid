@@ -6,7 +6,8 @@ pub(super) enum Quantity { Length, Angle, Count, Scalar }
 pub(super) enum NumberError<'a> {
     Syntax,
     Unit(&'a str),
-    WrongUnit(&'a str),
+    Dimension(Dimension, Dimension),
+    UnlikeTerms,
     DivisionByZero,
     NotFinite,
     FractionalCount,
@@ -16,7 +17,8 @@ impl NumberError<'_> {
     pub(super) fn explain(&self, input: &str, fallback: impl FnOnce() -> String) -> String {
         let detail = match self {
             Self::Unit(unit) => format!("{unit} is not a unit"),
-            Self::WrongUnit(unit) => format!("{unit} is not a unit for this field"),
+            Self::Dimension(actual, expected) => return format!("{} is {}, not {}", input.trim(), actual.name(), expected.name()),
+            Self::UnlikeTerms => "cannot add or subtract quantities of different kinds".into(),
             Self::DivisionByZero => "cannot divide by zero".into(),
             Self::NotFinite => "the result is not finite".into(),
             Self::FractionalCount => return fallback(),
@@ -30,10 +32,44 @@ impl NumberError<'_> {
     }
 }
 
+// Exponents of millimetres and degrees. A suffix participates in arithmetic
+// just like multiplication by one unit, including after parentheses.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Dimension(i32, i32);
+
+impl Dimension {
+    fn name(self) -> &'static str {
+        match self {
+            Self(0, 0) => "a pure number",
+            Self(1, 0) => "a length",
+            Self(2, 0) => "an area",
+            Self(3, 0) => "a volume",
+            Self(0, 1) => "an angle",
+            _ => "a compound quantity",
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Value {
+    number: f64,
+    // Bare terms use field units when added to a dimensioned term or committed.
+    dimension: Option<Dimension>,
+}
+
 pub(super) fn read_value(text: &str, quantity: Quantity) -> Result<f64, NumberError<'_>> {
-    let mut reader = Reader { rest: text, quantity };
+    let expected = match quantity {
+        Quantity::Length => Dimension(1, 0),
+        Quantity::Angle => Dimension(0, 1),
+        Quantity::Count | Quantity::Scalar => Dimension(0, 0),
+    };
+    let mut reader = Reader { rest: text, expected };
     let value = reader.sum(0)?;
     if !reader.rest.trim().is_empty() { return Err(NumberError::Syntax); }
+    if let Some(actual) = value.dimension {
+        if actual != expected { return Err(NumberError::Dimension(actual, expected)); }
+    }
+    let value = value.number;
     if matches!(quantity, Quantity::Count) && value.fract() != 0. {
         return Err(NumberError::FractionalCount);
     }
@@ -42,7 +78,7 @@ pub(super) fn read_value(text: &str, quantity: Quantity) -> Result<f64, NumberEr
 
 struct Reader<'a> {
     rest: &'a str,
-    quantity: Quantity,
+    expected: Dimension,
 }
 
 impl<'a> Reader<'a> {
@@ -57,66 +93,70 @@ impl<'a> Reader<'a> {
         true
     }
 
-    fn sum(&mut self, nesting: usize) -> Result<f64, NumberError<'a>> {
+    fn sum(&mut self, nesting: usize) -> Result<Value, NumberError<'a>> {
         let mut value = self.product(nesting)?;
         loop {
-            value = if self.take(b'+') {
-                value + self.product(nesting)?
-            } else if self.take(b'-') {
-                value - self.product(nesting)?
-            } else {
-                return finite(value);
-            };
+            let sign = if self.take(b'+') { 1. } else if self.take(b'-') { -1. } else { return Ok(value); };
+            let rhs = self.product(nesting)?;
+            if value.dimension != rhs.dimension
+                && value.dimension.unwrap_or(self.expected) != rhs.dimension.unwrap_or(self.expected) {
+                return Err(NumberError::UnlikeTerms);
+            }
+            value.dimension = value.dimension.or(rhs.dimension);
+            value.number = finite(value.number + sign * rhs.number)?;
         }
     }
 
-    fn product(&mut self, nesting: usize) -> Result<f64, NumberError<'a>> {
+    fn product(&mut self, nesting: usize) -> Result<Value, NumberError<'a>> {
         let mut value = self.factor(nesting)?;
         loop {
-            value = if self.take(b'*') {
-                value * self.factor(nesting)?
-            } else if self.take(b'/') {
-                let divisor = self.factor(nesting)?;
-                if divisor == 0. { return Err(NumberError::DivisionByZero); }
-                value / divisor
-            } else {
-                return finite(value);
-            };
+            let divide = if self.take(b'*') { false } else if self.take(b'/') { true } else { return Ok(value); };
+            let rhs = self.factor(nesting)?;
+            if value.dimension.is_some() || rhs.dimension.is_some() {
+                let Dimension(l, a) = value.dimension.unwrap_or(Dimension(0, 0));
+                let Dimension(r, b) = rhs.dimension.unwrap_or(Dimension(0, 0));
+                value.dimension = Some(if divide { Dimension(l-r, a-b) } else { Dimension(l+r, a+b) });
+            }
+            value.number = finite(if divide {
+                if rhs.number == 0. { return Err(NumberError::DivisionByZero); }
+                value.number / rhs.number
+            } else { value.number * rhs.number })?;
         }
     }
 
-    fn factor(&mut self, nesting: usize) -> Result<f64, NumberError<'a>> {
+    fn factor(&mut self, nesting: usize) -> Result<Value, NumberError<'a>> {
         let mut sign = 1.;
         loop {
             if self.take(b'-') { sign = -sign; }
             else if !self.take(b'+') { break; }
         }
-        let value = if self.take(b'(') {
+        let mut value = if self.take(b'(') {
             if nesting == 64 { return Err(NumberError::Syntax); }
             let value = self.sum(nesting + 1)?;
             if !self.take(b')') { return Err(NumberError::Syntax); }
             value
         } else {
-            self.number()?
+            Value { number: self.number()?, dimension: None }
         };
         let unit = self.rest.trim_start();
         let end = unit.bytes().take_while(u8::is_ascii_alphabetic).count();
-        if end == 0 { return finite(sign * value); }
+        value.number *= sign;
+        if end == 0 { return Ok(value); }
         self.rest = &unit[end..];
         let unit = &unit[..end];
         let (factor, kind) = match unit.to_ascii_lowercase().as_str() {
-            "mm" => (1., Quantity::Length),
-            "cm" => (10., Quantity::Length),
-            "in" => (25.4, Quantity::Length),
-            "ft" => (304.8, Quantity::Length),
-            "deg" => (1., Quantity::Angle),
-            "rad" => (1_f64.to_degrees(), Quantity::Angle),
+            "mm" => (1., Dimension(1, 0)),
+            "cm" => (10., Dimension(1, 0)),
+            "in" => (25.4, Dimension(1, 0)),
+            "ft" => (304.8, Dimension(1, 0)),
+            "deg" => (1., Dimension(0, 1)),
+            "rad" => (1_f64.to_degrees(), Dimension(0, 1)),
             _ => return Err(NumberError::Unit(unit)),
         };
-        match (self.quantity, kind) {
-            (Quantity::Length, Quantity::Length) | (Quantity::Angle, Quantity::Angle) => finite(sign * value * factor),
-            _ => Err(NumberError::WrongUnit(unit)),
-        }
+        let Dimension(l, a) = value.dimension.unwrap_or(Dimension(0, 0));
+        value.dimension = Some(Dimension(l + kind.0, a + kind.1));
+        value.number = finite(value.number * factor)?;
+        Ok(value)
     }
 
     fn number(&mut self) -> Result<f64, NumberError<'a>> {
@@ -164,9 +204,22 @@ mod tests {
         assert_eq!(read_value("-90", Angle), Ok(-90.));
         assert_eq!(read_value("2*(2+1)", Count), Ok(6.));
         assert_eq!(read_value("2/3", Count), Err(NumberError::FractionalCount));
-        assert_eq!(read_value("2mm", Count), Err(NumberError::WrongUnit("mm")));
-        assert_eq!(read_value("1in", Angle), Err(NumberError::WrongUnit("in")));
-        assert_eq!(read_value("90deg", Length), Err(NumberError::WrongUnit("deg")));
+        assert_eq!(read_value("2mm", Count), Err(NumberError::Dimension(Dimension(1, 0), Dimension(0, 0))));
+        assert_eq!(read_value("1in", Angle), Err(NumberError::Dimension(Dimension(1, 0), Dimension(0, 1))));
+        assert_eq!(read_value("90deg", Length), Err(NumberError::Dimension(Dimension(0, 1), Dimension(1, 0))));
+    }
+
+    #[test]
+    fn dimensions_follow_products_quotients_and_suffixes() {
+        for input in ["(1in)in", "2in*3in", "(-2cm)*3ft"] {
+            assert!(read_value(input, Quantity::Length).unwrap_err().message(input).contains("is an area, not a length"));
+        }
+        for (input, expected) in [("2*3in", 152.4), ("3in/2", 38.1), ("(1in+2mm)*2", 54.8)] {
+            assert!((read_value(input, Quantity::Length).unwrap() - expected).abs() < 1e-10);
+        }
+        assert_eq!(read_value("2cm/5mm", Quantity::Count), Ok(4.));
+        assert!(read_value("(1rad)deg", Quantity::Angle).is_err());
+        assert!(read_value("1in+2deg", Quantity::Length).is_err());
     }
 
     #[test]

@@ -17,7 +17,7 @@ impl HistoryBuild {
     /// Failed operations in tree document order, including a failed base of an omitted tool.
     pub fn failed_items<'a>(&'a self, doc: &'a Document) -> impl Iterator<Item = &'a super::Item> {
         doc.items().iter().filter(|i| {
-            self.rows
+            !i.suppressed && self.rows
                 .get(&i.id)
                 .is_some_and(|r| r.failure.is_some() && r.waiting_for.is_none())
         })
@@ -31,15 +31,26 @@ pub struct HistoryRow {
 }
 
 impl HistoryRow {
+    fn failed(error: BuildError) -> Self {
+        Self { mesh: None, failure: Some(error), waiting_for: None }
+    }
+
     pub fn reason(&self) -> Option<&str> {
         self.failure.as_ref().map(|why| why.message.as_str())
     }
 }
 
 impl Document {
-    fn waiting_reason(&self, item: &super::Item, id: ItemId, result: &HistoryBuild) -> Option<BuildError> {
-        let cause = self.item(id)?;
-        Some(BuildError::waiting_for(&item.name, &cause.name, result.rows[&id].failure.as_ref()))
+    fn waiting_reason(&self, item: &super::Item, id: ItemId, result: &HistoryBuild) -> BuildError {
+        let cause = self.item(id).map_or("its input", |i| i.name.as_str());
+        BuildError::waiting_for(&item.name, cause, result.rows[&id].failure.as_ref())
+    }
+
+    fn history_inputs(&self, item: &super::Item) -> Vec<&super::Item> {
+        let mut children = self.inputs_of(item.id);
+        if item.suppressed { children.truncate(1); }
+        children.retain(|i| i.is_body() || self.sketch_has_support(i.id));
+        children
     }
 
     /// Recover in dependency order so every later operation uses the same surviving geometry.
@@ -51,25 +62,46 @@ impl Document {
         stop: &dyn Fn() -> bool,
     ) -> Option<HistoryBuild> {
         let mut result = HistoryBuild::default();
-        let mut pending = vec![self.item(root)?];
-        let mut order = Vec::new();
-        while let Some(item) = pending.pop() {
-            if stop() {
-                return None;
-            }
-            order.push(item);
-            let mut children = self.inputs_of(item.id);
-            if item.suppressed {
-                children.truncate(1);
-            }
-            pending.extend(children.into_iter().filter(|i| i.is_body() || self.sketch_has_support(i.id)));
+        if stop() { return None; }
+        let Some(body) = self.item(root).filter(|i| i.is_body()) else {
+            result.rows.insert(root, HistoryRow::failed(BuildError::new(format!("No body to build at item {root}"))));
+            return Some(result);
+        };
+        // Ownership determines which rows this result publishes. Face and
+        // plane references also determine which bodies must build first.
+        let mut owned = HashSet::new();
+        let mut tree = vec![body];
+        while let Some(item) = tree.pop() {
+            if stop() { return None; }
+            owned.insert(item.id);
+            tree.extend(self.history_inputs(item));
         }
-        for item in order.into_iter().rev() {
+        let mut seen = HashSet::new();
+        let mut pending = vec![(body, false)];
+        while let Some((item, ready)) = pending.pop() {
+            if !ready {
+                if stop() { return None; }
+                if !seen.insert(item.id) { continue; }
+                pending.push((item, true));
+                pending.extend(self.history_inputs(item).into_iter().rev().map(|i| (i, false)));
+                if !item.suppressed {
+                    pending.extend(item.reference_ids().filter_map(|id| self.item(id)).map(|i| (i, false)));
+                }
+                continue;
+            }
+            // A plane's consumer evaluates it in the consumer's frame.
+            if item.reference_plane().is_some() { continue; }
             if stop() {
                 return None;
             }
             if !item.is_body() {
-                let plane = self.drawing_plane_in_history(item.id, &result.omitted)?;
+                // A sketch on a base datum already has its frame. Only a
+                // face-backed sketch needs a drawing recipe evaluated here.
+                if self.base_plane_sketch_frame(item.id).is_some() { continue; }
+                let Some(plane) = self.drawing_plane_in_history(item.id, &result.omitted) else {
+                    result.rows.insert(item.id, HistoryRow::failed(BuildError::new(format!("{} has no support plane", item.name))));
+                    continue;
+                };
                 let failure = match engine.build_cancellable(&plane, stop) {
                     Ok(mesh) => mesh.sketch_error.clone().inspect(|_| {
                         result.sketch_supports.insert(item.id, mesh);
@@ -78,16 +110,11 @@ impl Document {
                 };
                 if let Some(error) = failure {
                     if stop() { return None; }
-                    result.rows.insert(item.id, HistoryRow {
-                        mesh: None, failure: Some(error), waiting_for: None,
-                    });
+                    result.rows.insert(item.id, HistoryRow::failed(error));
                 }
                 continue;
             }
-            let mut inputs = self.inputs_of(item.id);
-            if item.suppressed {
-                inputs.truncate(1);
-            }
+            let inputs = self.history_inputs(item);
             let stock = inputs.first().filter(|i| i.is_body());
             let unavailable = inputs.iter().find_map(|i| {
                 let row = result.rows.get(&i.id)?;
@@ -113,7 +140,7 @@ impl Document {
                 })
                 .flatten();
             let repeat = item.kind.whole_body() == Some(false);
-            let missing_seed = repeat && stock.is_some_and(|i| result.omitted.contains(&i.id));
+            let missing_seed = stock.filter(|i| !item.suppressed && repeat && result.omitted.contains(&i.id));
             let build = |omitted: &HashSet<_>, engine: &mut dyn Engine| {
                 let recipe = self
                     .history_recipe(item.id, true, omitted)
@@ -129,16 +156,16 @@ impl Document {
                 waiting_for = result.rows[&tool.id].waiting_for.filter(|id|
                     self.item(*id).and_then(super::Item::sketch).is_some_and(|s| !s.part_curves.is_empty()));
                 if let Some(id) = waiting_for {
-                    Err(self.waiting_reason(item, id, &result)?)
+                    Err(self.waiting_reason(item, id, &result))
                 } else {
                     Err(BuildError::about_feature(&item.name, format_args!("its tool {} failed", tool.name)))
                 }
             } else if let Some(id) = unavailable {
                 waiting_for = Some(id);
-                Err(self.waiting_reason(item, id, &result)?)
-            } else if missing_seed {
+                Err(self.waiting_reason(item, id, &result))
+            } else if let Some(seed) = missing_seed {
                 Err(BuildError::about_feature(&item.name, format_args!(
-                    "{} failed, so there is no feature to repeat", stock?.name
+                    "{} failed, so there is no feature to repeat", seed.name
                 )))
             } else {
                 build(&result.omitted, engine)
@@ -155,6 +182,8 @@ impl Document {
                             | Kind::Chamfer { .. }
                             | Kind::Shell { .. }
                             | Kind::Hole { .. }
+                            | Kind::Pattern { .. }
+                            | Kind::Mirror { keep: true, .. }
                             | Kind::Rib { .. }
                     ) || repeat
                         || bad_tool.is_some()
@@ -180,7 +209,7 @@ impl Document {
                         while let Some(face) = names.pop() {
                             if result.omitted.contains(&face.item) {
                                 reason = BuildError::about_feature(&item.name, format_args!(
-                                    "{} is not there because {} failed", pick.description, self.item(face.item)?.name
+                                    "{} is not there because {} failed", pick.description, self.item(face.item).map_or("its input", |i| i.name.as_str())
                                 ));
                                 break;
                             }
@@ -199,11 +228,31 @@ impl Document {
                 },
             );
         }
+        result.rows.retain(|id, _| owned.contains(id));
+        result.sketch_supports.retain(|id, _| owned.contains(id));
         (!stop()).then_some(result)
     }
 }
 
 impl Document {
+    /// Rows removed from view by a rollback: the suffix of the main history
+    /// and every tool owned by that suffix. The stock keeps all its inputs.
+    pub fn rolled_back_rows(&self, anchor: ItemId) -> HashSet<ItemId> {
+        let mut excluded = HashSet::new();
+        let mut tools = Vec::new();
+        let mut next = Some(anchor);
+        while let Some(id) = next {
+            excluded.insert(id);
+            tools.extend(self.inputs_of(id).into_iter().skip(1));
+            next = self.parent_of(id);
+        }
+        while let Some(tool) = tools.pop() {
+            excluded.insert(tool.id);
+            tools.extend(self.inputs_of(tool.id));
+        }
+        excluded
+    }
+
     /// Stock immediately before a main-line feature. The other inputs of a Boolean are tools.
     pub fn history_input(&self, id: ItemId) -> Result<ItemId, String> {
         let item = self
@@ -234,6 +283,33 @@ impl Document {
     pub fn seed_insertion_refusal(&self, stock: ItemId) -> Option<String> {
         let pattern = self.repeated_by(stock)?;
         Some(format!("{} repeats this feature. Insert before its seed or after {}", pattern.name, pattern.name))
+    }
+
+    /// Combine the displayed stock with independent tools, keeping each tool
+    /// in its world placement when it moves into a nested stock slot.
+    pub fn combine_at(&mut self, mode: CombineMode, inputs: &[ItemId]) -> Result<ItemId, String> {
+        let message = "Select two or more bodies: the first one selected is the base";
+        let (&stock, tools) = inputs.split_first().ok_or(message)?;
+        if tools.is_empty() { return Err(message.into()); }
+        self.check_feature_inputs(inputs)?;
+        if let Some(reason) = self.seed_insertion_refusal(stock) { return Err(reason); }
+        for &tool in tools {
+            if !self.item(tool).is_some_and(super::Item::is_body) { return Err(message.into()); }
+            self.check_wrap(stock, tool, false)?;
+        }
+        let parent = self.parent_of(stock).map(|id| super::attachment::inverse(self.world_pose(id)));
+        self.wrap_body(stock, |doc| {
+            if let Some(parent) = parent {
+                for &id in tools {
+                    let item = doc.item(id)?;
+                    let (position, rotation) = solid_engine::compose_placements(parent, (item.position, item.rotation));
+                    if !position.iter().chain(&rotation).all(|n| n.is_finite()) { return None; }
+                    doc.set_position(id, position);
+                    doc.set_rotation(id, rotation);
+                }
+            }
+            doc.combine(mode, inputs)
+        }).ok_or_else(|| message.into())
     }
 
     /// Wrap the supplied body in its original input slot, keeping its successors and recording one edit.

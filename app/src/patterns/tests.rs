@@ -1225,6 +1225,21 @@ fn mirroring_the_rolled_stock_on_a_construction_plane_uses_its_surviving_body() 
 }
 
 #[test]
+fn converted_angles_and_fractional_lengths_use_the_field_precision_in_status() {
+    let mut doc = Document::new();
+    let box_id = doc.add(ShapeKind::Box);
+    let row = doc.pattern(box_id,PatternKind::Circular { axis:Axis::Y,center:[0.;3],angle:180.,count:3 }).unwrap();
+    assert_eq!(apply_field(&mut doc,row,Field::Size(4),"1rad"),"Angle 57.296 degrees");
+    assert_eq!(params(doc.item(row).unwrap())[4].1,"57.296");
+    assert!(matches!(doc.item(row).unwrap().kind, Kind::Pattern {pattern: PatternKind::Circular {angle,..},..}
+        if (angle-1f64.to_degrees()).abs()<1e-12));
+    assert_eq!(apply_field(&mut doc,box_id,Field::Rotation(1),"-1rad"),"Rotation Y -57.296 degrees");
+    assert_eq!(apply_field(&mut doc,box_id,Field::Position(0),"-1in/3"),"Position X -8.467 mm");
+    assert_eq!(apply_field(&mut doc,box_id,Field::Size(0),"1in/3"),"Width 8.467 mm");
+    assert_eq!(apply_field(&mut doc,row,Field::Size(2),"1in/3"),"Centre Y 8.467 mm");
+}
+
+#[test]
 fn a_face_waits_for_its_feature_owner_while_the_extrude_row_can_repeat_at_once() {
     use crate::PickedPart;
     use solid_engine::{FaceGrid, Outline, Plane};

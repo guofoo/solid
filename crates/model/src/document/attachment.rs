@@ -43,19 +43,31 @@ pub(super) fn inverse(pose: Pose) -> Pose {
     }))
 }
 
+impl Item {
+    pub(super) fn reference_ids(&self) -> impl Iterator<Item = ItemId> + '_ {
+        self.sketch().and_then(|s| s.attachment.as_ref()).map(|a| a.target).into_iter()
+            .chain(self.plane_link.map(|link| link.plane))
+            .chain(self.reference_plane().into_iter().flat_map(|p| p.support.faces()).map(|f| f.target))
+    }
+}
+
 impl Document {
     pub fn sketch_attachment(&self, id: ItemId) -> Option<&SketchAttachment> {
         self.item(id)?.sketch()?.attachment.as_deref()
     }
 
-    pub(super) fn world_pose(&self, mut id: ItemId) -> Pose {
+    pub(super) fn world_pose(&self, id: ItemId) -> Pose {
+        self.root_and_pose(id).1
+    }
+
+    fn root_and_pose(&self, mut id: ItemId) -> (ItemId, Pose) {
         let mut pose = IDENTITY;
         while let Some(item) = self.item(id) {
             pose = compose_placements((item.position, item.rotation), pose);
             let Some(parent) = self.parent_of(id) else { break };
             id = parent;
         }
-        pose
+        (id, pose)
     }
 
     pub fn check_sketch_support(&self, sketch: ItemId, target: ItemId) -> Result<(), String> {
@@ -72,9 +84,7 @@ impl Document {
             }
             if let Some(item) = self.item(id) {
                 todo.extend(item.input_ids().copied());
-                if let Some(attachment) = self.sketch_attachment(id) { todo.push(attachment.target); }
-                if let Some(link) = item.plane_link { todo.push(link.plane); }
-                if let Some(plane) = item.reference_plane() { todo.extend(plane.support.faces().iter().map(|f| f.target)); }
+                todo.extend(item.reference_ids());
             }
         }
         Ok(())
@@ -114,7 +124,8 @@ impl Document {
             let Kind::Sketch(sk) = &mut item.kind else {
                 unreachable!()
             };
-            let separate = sk.attachment.as_ref().is_some_and(|a| a.separate);
+            let separate = sk.attachment.as_ref().map(|a| a.separate)
+                .or_else(|| item.plane_link.map(|link| link.separate)).unwrap_or(false);
             sk.attachment = Some(Box::new(SketchAttachment { target, grid, separate }));
             sk.plane = plane;
             item.position = pose.0;
@@ -135,8 +146,17 @@ impl Document {
     }
 
     fn source_pose_for_sketch(&self, sketch: ItemId, target: ItemId) -> Pose {
-        let parent = self.parent_of(sketch).map_or(IDENTITY, |p| self.world_pose(p));
-        compose_placements(inverse(parent), self.world_pose(target))
+        self.support_pose(self.parent_of(sketch), target)
+    }
+
+    /// Inside one part the support already includes the part placement. An external
+    /// support supplies the starting frame, to which the part adds its own placement.
+    pub(super) fn support_pose(&self, owner: Option<ItemId>, target: ItemId) -> Pose {
+        let (target_root, pose) = self.root_and_pose(target);
+        if let Some((root, parent)) = owner.map(|id| self.root_and_pose(id)) {
+            if root == target_root { return compose_placements(inverse(parent), pose); }
+        }
+        pose
     }
 
     pub fn sketch_plane_query(&self, id: ItemId) -> Option<Solid> {
@@ -145,7 +165,7 @@ impl Document {
 
     pub(super) fn on_sketch_support(&self, id: ItemId, usage: SketchPlaneUse, sources: &mut Sources) -> Option<Solid> {
         if let Some(link) = self.item(id)?.plane_link {
-            return self.on_reference_plane(link.plane, self.sketch_parent_inverse(id), usage, sources);
+            return self.on_reference_plane(link.plane, self.parent_of(id), usage, sources);
         }
         self.on_attached_face(id, usage, sources)
     }
@@ -169,7 +189,7 @@ impl Document {
     pub fn drawing_plane_in_history(&self, id: ItemId, omitted: &HashSet<ItemId>) -> Option<Solid> {
         let mut sources = Sources::with_omissions(omitted);
         if self.item(id)?.reference_plane().is_some() {
-            self.on_reference_plane(id, IDENTITY, SketchPlaneUse::Draw, &mut sources)
+            self.on_reference_plane(id, None, SketchPlaneUse::Draw, &mut sources)
         } else {
             self.on_sketch_support(id, SketchPlaneUse::Draw, &mut sources)
         }
@@ -221,16 +241,23 @@ impl Document {
     }
 
     pub(super) fn attach_sections(&self, sketches: &[ItemId], mut feature: Solid, sources: &mut Sources) -> Solid {
+        // Known datum frames go directly into the Loft/Sweep slots. Face frames are
+        // resolved by the worker, so their recipes must wrap the populated feature.
+        let mut deferred = Vec::new();
         for (index, &id) in sketches.iter().enumerate() {
-            if self.sketch_has_support(id) {
-                let usage = SketchPlaneUse::Section {
-                    index,
-                    feature: Box::new(feature),
+            if let Some(frame) = self.base_plane_sketch_frame(id) {
+                feature = match frame.place_feature(SketchPlaneUse::Section { index, feature: Box::new(feature) }) {
+                    Ok(placed) => placed,
+                    Err(error) => return Solid::Invalid(error.message),
                 };
-                feature = self
-                    .on_sketch_support(id, usage, sources)
-                    .unwrap_or_else(|| Solid::Invalid("The sketch has lost its support face.".into()));
+            } else if self.sketch_has_support(id) {
+                deferred.push((index, id));
             }
+        }
+        for (index, id) in deferred {
+            let usage = SketchPlaneUse::Section { index, feature: Box::new(feature) };
+            feature = self.on_sketch_support(id, usage, sources)
+                .unwrap_or_else(|| Solid::Invalid("The sketch has lost its support face.".into()));
         }
         feature
     }
@@ -304,8 +331,6 @@ impl Document {
 
     /// Insert a combination around the displayed stock, retaining its place in the tree.
     pub fn combine_on_face(&mut self, mode: CombineMode, stock: ItemId, tool: ItemId) -> Option<ItemId> {
-        if !self.item(tool)?.is_body() { return None; }
-        self.check_wrap(stock, tool, false).ok()?;
-        self.wrap_body(stock, |doc| doc.combine(mode, &[stock, tool]))
+        self.combine_at(mode, &[stock, tool]).ok()
     }
 }

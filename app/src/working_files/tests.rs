@@ -208,7 +208,7 @@ fn a_save_acknowledging_an_older_revision_keeps_later_edits_at_the_new_destinati
     tick(&mut cx, &mut app);
     let old = copies(&root).pop().unwrap();
     let path = root.join("part.solid");
-    app.write_document(&mut cx, path.clone(), WriteMode::CreateNew, false);
+    app.write_document(&mut cx, path.clone(), WriteMode::CreateNew, SaveRequest::SaveAs);
     app.s.doc.add(ShapeKind::Box);
     wait_for_file(&mut cx, &mut app);
     assert!(app.s.doc.is_modified());
@@ -281,7 +281,7 @@ fn a_recovered_planned_path_never_replaces_a_file_that_appeared_during_the_outag
     let root = Temp::new();
     let path = root.join("planned.solid");
     let (mut cx, mut app) = start(&root);
-    app.read_document(&mut cx, path.clone(), true, false);
+    app.read_document(&mut cx, path.clone(), true, None);
     wait_for_file(&mut cx, &mut app);
     app.s.doc.add(ShapeKind::Box);
     tick(&mut cx, &mut app);
@@ -327,4 +327,43 @@ fn new_needs_confirmation_and_retires_only_its_own_copy() {
     until(&mut cx, &mut current, |_| copies(&root) == [other.clone()]);
     orphan(&mut current);
     assert_eq!(Document::open(&other).unwrap().items()[0].name, "Sphere 1");
+}
+
+#[cfg(unix)]
+#[test]
+fn recovery_remembers_the_planned_target_of_a_dangling_link() {
+    for retarget in [false, true] {
+        let root = Temp::new();
+        let link = root.join("planned.solid");
+        let target = root.join("target.solid");
+        let other = root.join("other.solid");
+        std::os::unix::fs::symlink(&target, &link).unwrap();
+        let (mut cx, mut app) = start(&root);
+        app.read_document(&mut cx, link.clone(), true, None);
+        wait_for_file(&mut cx, &mut app);
+        app.s.doc.add(ShapeKind::Box);
+        tick(&mut cx, &mut app);
+        orphan(&mut app);
+        drop(app);
+        if retarget {
+            fs::remove_file(&link).unwrap();
+            std::os::unix::fs::symlink(&other, &link).unwrap();
+        }
+        let (mut cx, mut app) = start(&root);
+        app.scan_first_files();
+        until(&mut cx, &mut app, |a| !a.files.as_ref().unwrap().offers.is_empty());
+        app.command(&mut cx, Command::Discard(Discard::Recover));
+        wait_for_file(&mut cx, &mut app);
+        app.command(&mut cx, Command::Save);
+        wait_for_file(&mut cx, &mut app);
+        assert!(link.is_symlink());
+        assert!(!other.exists());
+        assert_eq!(app.s.doc.is_modified(), retarget);
+        if retarget {
+            assert!(!target.exists() && app.s.save_conflict.is_some());
+        } else {
+            assert_eq!(Document::open(&target).unwrap().items()[0].name, "Box 1");
+        }
+        orphan(&mut app);
+    }
 }

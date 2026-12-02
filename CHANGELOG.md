@@ -28,6 +28,91 @@ pointer gesture or text still being typed in a field needs to be entered again.
 Recovery stores one current document per window. View, selection and undo history
 start fresh when it opens.
 
+## v0.30.1: the repairs for the first two reviews (2026-12-02)
+
+Two engineers who wrote none of the day's code reviewed its first eight versions (v0.15 to
+v0.21 and v0.24) and confirmed 34 faults that the engineers' own tests, the demo scripts and
+the release checks had all passed. The 30 below were repaired by four engineers who had not
+written the code either, each fault reproduced by a failing test first, and were merged on
+one branch by one of them with every side's tests kept (decision N-069). The other four
+(names on copies, a Shell with the wrong wall) follow in v0.30.2.
+
+### Files and export
+
+- New items leave missing sketch supports and named edges and faces available for repair. Save checks that Open can read the file before replacing the previous copy.
+- STL and STEP used to replace files that arrived at the destination during export.
+  If another file arrives or its contents change while geometry builds or bytes are
+  staged, the window and command line report the collision and preserve the other file.
+- A plane whose old face name could mean either of two extrusion caps survives Save and Open. It keeps its reference for Use Pick.
+- When Save finds a change on disk, choose **Overwrite**, **Save Under Another Name**,
+  or **Reload** in the window. Reload asks for a second press before discarding edits.
+- **Save As** warns when another copy has the destination open. Choose **Cancel** to
+  keep both documents or **Save Anyway** to replace the file. A later edit to that
+  destination asks you to choose it again.
+- Saving through a link to a new file now reserves the target. A second copy opening
+  either name gets the open-file warning.
+- Open and Save As recognise hard links to a held file. Redirecting a link while an
+  open warning is on screen checks the new target before opening it.
+- If a feature finishes while the STL or STEP chooser is open, export rebuilds the file
+  for the current document and reports the body count it wrote. A property edit still
+  in its field is included when saving or exporting.
+- A broken open-document lock directory used to prevent Open and Save As anywhere.
+  Both go ahead, with one notice that Solid cannot check for another open copy.
+
+### Planes and sketches on faces
+
+- Loft and Sweep ask for unused sketches when a reference plane is selected. The selection and unsaved edits are kept.
+- Duplicating a part with a boss on its own face plane brings that plane along. The copied boss follows its own stock when moved. Planes on other parts stay linked to those parts.
+- Position now moves a separate part made from a sketch on a datum or another part’s face. Its sketch still follows changes to the support. Copying the boss and its support together moves each by the same 20 mm.
+- Adding a primitive beside a part made on a plane or face uses the rebuilt part’s bounds, including the plane distance and changes to its support. A mirror built on a picked face also gets its full clearance.
+- Removing a Hole keeps planes and sketches attached to faces that survive. When deleting an Intersect exposes two bodies, each plane follows the body that supplied its face.
+- Use Pick keeps a plane sketch’s Separate body setting when attaching it directly to a face.
+- Loft finds sections on a face and a datum in either order. Sweep also resolves either type of support for the profile and the path.
+
+### History and outlines
+
+- Opening a side of an extruded plate could turn its hole into a solid plug. The feature now reports “no closed outline” and keeps the last good picture until the contour is closed.
+- Closing two pieces of an old outline into separate loops used to give the first loop the old face name. Both now receive new names, in either drawing order. A feature on the old face reports that it is gone.
+- Removing a Hole used to reset the box beneath it to the default density. A density edit now applies through the part’s stock history, including rollback, feature removal and Undo. Separate Boolean tools keep their own density.
+- A separate boss on a holed part could wait for its sketch after the Hole failed. Face and plane references now rebuild on the surviving stock, including across parts.
+- Losing a mirror plane could hide the original box and leave later features waiting. A failed whole-body Mirror with **Keep Original**, or a failed pattern, now passes the original body on. A whole-body Mirror with Keep Original off has no surviving body.
+- A Fillet above a failed Hole could stay at “Checking feature history” when its sketch was on an offset base plane. History now resolves the sketch and returns the rebuilt body or the reason it failed.
+- While rolled back, Shift-selecting a tool used to end rollback and refuse Union. Union, Cut and Intersect now insert at the displayed stock in one undo step. The tool keeps its position in the part.
+- Selecting the cylinder from a rolled-back Cut could show its volume while the view showed the uncut stock. The tree now marks the Cut’s tools and their inputs as rolled back, and the panel asks for Roll Forward before showing their properties.
+- Export used to list a suppressed feature Mirror as failed when its Hole had failed. Suppressed mirrors and patterns now pass through the surviving body. The omission list names the failed Hole alone.
+
+### The view, fields and Measure
+
+- A length field used to accept an area, so `2in*3in` could silently make a part
+  3,870.96 mm wide. Expressions now carry their units through arithmetic and
+  parentheses. A field explains when the result has the wrong kind.
+- A row along a picked edge and a partial turn around it follow the edge's
+  named direction as it turns through vertical. An older row that relied on
+  the former coordinate-based direction may need its spacing reversed.
+- Measure now draws the shortest gap to the selected face or edge. An edge on its
+  face reads 0 mm wherever you click. A pin axis outside a plate reports the
+  gap to its edge and, separately, the distance to the plate's plane. Measuring
+  down a bore to its cap uses the circular rim. Distances that use display
+  facets for a curved boundary or surface say “about” in the status and guide.
+- A combination uses one material density for its whole volume. When its inputs
+  differ, the status names the first body's density and each density it discards.
+  The result's panel names the first body and lets you edit the result's density.
+- A fitted box at X = 1,000,000,000 mm was pickable but invisible. Drawing
+  now subtracts the camera target from each placement before rounding for
+  the GPU, including the highlights, sketches and handles.
+- A hidden box's outline could show through its cover after zooming out and
+  back. Parallel zoom keeps its original eye distance, and edges use a small
+  depth-buffer adjustment in both views.
+- After fitting parts a kilometre apart, the first wheel step out once zoomed
+  sharply in. Fit, sketch framing and the wheel now share the same scale range.
+- Picking the bore in a flange could call it a face of the last bolt Hole.
+  Face, edge and axis labels now use their generating features. A rim shared
+  by two features names both. A pick without known lineage identifies the
+  body it lies on.
+- Entering `1rad` now gives 57.296 degrees in both the field and the status.
+  Typed lengths and rotations use the same display precision. The document
+  keeps the full value.
+
 ## v0.28 “The tree” (2026-12-02)
 
 - Read each part from its first feature down to its latest. Sketches sit below the

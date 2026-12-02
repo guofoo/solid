@@ -438,6 +438,7 @@ fn an_open_base_keeps_the_last_picture_and_leaves_successors_waiting_in_either_h
                 },
             )
             .unwrap();
+        s.doc.sketch_add(sketch, Outline::Circle { center: [-12., 0.], radius: 2. }).unwrap();
         let base = s.doc.extrude(sketch, 10.).unwrap();
         let hole = hole(&mut s, base);
         let fillet = s.doc.fillet(hole, 1., vec![[30., 5., 20.]]).unwrap();
@@ -664,6 +665,147 @@ fn extrude_cut_wraps_the_moved_stock_that_is_shown_while_rolled_back() {
     assert_eq!(s.doc.items(), before);
     assert!(s.doc.redo());
     assert_eq!(s.doc.parent_of(cut), Some(later));
+}
+
+#[test]
+fn an_offset_datum_history_request_delivers_the_selected_fillets_result() {
+    let mut s = State::default();
+    let datum = s.doc.add_reference_plane(solid_model::ReferencePlane {
+        support: solid_model::PlaneSupport::Base(Plane::Xz), offset: 20.,
+    }, vec![]).unwrap();
+    let sk = s.doc.add_sketch_on_plane(datum).unwrap();
+    s.doc.sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 5. }).unwrap();
+    let body = s.doc.extrude(sk, 10.).unwrap();
+    let hole = hole(&mut s, body);
+    s.doc.set_hole_pick(hole, FacePick { point: [1000., 30., 0.], normal: [0., 1., 0.] });
+    let fillet = s.doc.fillet(hole, 1., vec![]).unwrap();
+    s.selection = vec![fillet];
+    let job = s.next_job().unwrap();
+    s.accept_body(fillet, MeshEngine::new().build(&job.bodies[0].1));
+    s.request_failed_previews().unwrap();
+    let answer = s.history.receive.as_ref().unwrap().recv_timeout(std::time::Duration::from_secs(15)).unwrap();
+    s.install_history(answer);
+    assert!(s.history.has_body(fillet));
+    assert!(s.failure_text(fillet).is_none());
+}
+
+#[test]
+fn rolled_back_booleans_insert_at_the_shown_stock_and_keep_the_tool_in_place() {
+    for (mode, expected) in [(CombineMode::Union, 36000.), (CombineMode::Cut, 12000.), (CombineMode::Intersect, 12000.)] {
+        let mut s = State::default();
+        let stock = s.doc.add(ShapeKind::Box);
+        s.doc.set_position(stock, [0.; 3]);
+        let old_tool = s.doc.add(ShapeKind::Cylinder);
+        let later = s.doc.combine(CombineMode::Cut, &[stock, old_tool]).unwrap();
+        let pose = ([70., 30., 10.], [0., 90., 0.]);
+        s.doc.set_position(later, pose.0);
+        s.doc.set_rotation(later, pose.1);
+        let tool = s.doc.add(ShapeKind::Box);
+        let world = solid_engine::compose_placements(pose, ([20., 0., 0.], [0.; 3]));
+        s.doc.set_position(tool, world.0);
+        s.doc.set_rotation(tool, world.1);
+        let before = s.doc.items().to_vec();
+        s.selection = vec![later];
+        s.roll_back();
+        s.selection.push(tool);
+        s.retain_visible_selection();
+        let message = s.combine_selected(mode);
+        let result = s.selection[0];
+        assert_eq!(s.rollback_body(), Some(result), "{message}");
+        assert_eq!(s.doc.inputs_of(result).iter().map(|i| i.id).collect::<Vec<_>>(), [stock, tool]);
+        assert_eq!(s.doc.inputs_of(later)[1].id, old_tool);
+        let mesh = MeshEngine::new().build(&s.displayed_solid(result, true).unwrap()).unwrap();
+        assert!((mesh.volume - expected).abs() < 1e-5, "{mode:?}: {}", mesh.volume);
+        assert!(s.prepare_stl().is_err());
+        let saved = Document::from_json(&s.doc.to_json()).unwrap();
+        assert_eq!(saved.items(), s.doc.items());
+        s.roll_forward();
+        assert_eq!(s.selection, [later]);
+        assert!(s.doc.undo());
+        assert_eq!(s.doc.items(), before);
+        assert!(s.doc.redo());
+        assert_eq!(s.doc.items(), saved.items());
+    }
+}
+
+#[test]
+fn rollback_excludes_a_cuts_tool_and_the_tools_of_its_successors_from_measurement() {
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    let tool = s.doc.add(ShapeKind::Cylinder);
+    let cut = s.doc.combine(CombineMode::Cut, &[stock, tool]).unwrap();
+    let next_tool = s.doc.add(ShapeKind::Box);
+    let round = s.doc.fillet(next_tool, 1., vec![]).unwrap();
+    let later = s.doc.combine(CombineMode::Union, &[cut, round]).unwrap();
+    let separate = s.doc.add(ShapeKind::Sphere);
+    let mut engine = MeshEngine::new();
+    for id in [tool, round, next_tool] {
+        let mesh = engine.build(&s.doc.solid_of(id).unwrap()).unwrap();
+        s.cache_measure(id, &mesh);
+    }
+    s.selection = vec![cut];
+    s.roll_back();
+    for excluded in [tool, cut, later, round, next_tool] {
+        s.selection = vec![excluded];
+        s.retain_visible_selection();
+        let item = s.doc.item(excluded).unwrap();
+        assert_eq!(s.measure(item), super::ROLLED_MEASURE, "{}", item.name);
+        assert!(s.body_mass(item).is_none() && s.mass_note(item).is_none());
+        assert!(s.tree_rows().iter().find(|r| !r.heading && r.id == excluded).unwrap().rolled_back);
+    }
+    // The live part heading and its excluded last feature share an item id.
+    assert!(!s.tree_rows().iter().find(|r| r.heading && r.id == later).unwrap().rolled_back);
+    assert_eq!(s.rolled_rows(), [tool, cut, later, round, next_tool].into());
+    assert!(!s.rolled_rows().contains(&separate));
+    assert!(!s.rolled_rows().contains(&stock));
+    s.roll_forward();
+    assert!(s.rolled_rows().is_empty());
+    assert_ne!(s.measure(s.doc.item(tool).unwrap()), super::ROLLED_MEASURE);
+}
+
+#[test]
+fn the_panel_has_no_fields_for_a_rolled_back_tool() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let tool = app.s.doc.add(ShapeKind::Cylinder);
+    let cut = app.s.doc.combine(CombineMode::Cut, &[stock, tool]).unwrap();
+    app.s.selection = vec![cut];
+    app.s.roll_back();
+    app.pick_row(&mut cx, tool, false, false);
+    assert_eq!(app.s.props_item, None);
+    assert!(app.s.shown_fields.is_empty());
+    assert_eq!(app.ui.label(&cx, ids!(selection_note)).text(), super::ROLLED_MEASURE);
+    app.s.roll_forward();
+    app.pick_row(&mut cx, tool, false, false);
+    assert_eq!(app.s.props_item, Some(tool));
+}
+
+#[test]
+fn selecting_an_excluded_tool_requests_no_geometry() {
+    let (mut cx, mut app) = tests::widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let tool = app.s.doc.add(ShapeKind::Cylinder);
+    let cut = app.s.doc.combine(CombineMode::Cut, &[stock, tool]).unwrap();
+    app.s.selection = vec![cut];
+    app.s.roll_back();
+    app.document_changed(&mut cx);
+    assert!(!app.s.nested_builds.requested.contains(&tool));
+    // A cold submission cache makes a replan observable even for identical geometry.
+    app.s.root_builds.clear();
+    app.s.nested_builds.clear();
+    let revisions = (app.s.root_builds.revision, app.s.nested_builds.revision);
+    app.pick_row(&mut cx, tool, false, false);
+    assert_eq!(app.s.selection, [tool]);
+    assert_eq!(app.s.rollback, Some(cut));
+    assert_eq!(app.ui.label(&cx, ids!(selection_note)).text(), super::ROLLED_MEASURE);
+    assert!(!app.s.nested_builds.requested.contains(&tool));
+    assert!(app.s.root_builds.submitted.is_none() && app.s.nested_builds.submitted.is_none());
+    assert_eq!((app.s.root_builds.revision, app.s.nested_builds.revision), revisions);
+
+    app.s.roll_forward();
+    app.document_changed(&mut cx);
+    app.pick_row(&mut cx, tool, false, false);
+    assert!(app.s.nested_builds.requested.contains(&tool));
 }
 
 #[test]

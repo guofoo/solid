@@ -103,6 +103,30 @@ impl Item {
         if let Kind::Sketch(s) = &self.kind { Some(s) } else { None }
     }
 
+    /// A missing support or generator still owns its id, including in a corner's lineage.
+    fn highest_item_id(&self) -> ItemId {
+        fn highest_surface(face: &solid_engine::SurfaceName) -> ItemId {
+            face.parents.iter().map(highest_surface).fold(face.item, ItemId::max)
+        }
+        let mut highest = self.id;
+        if let Some(attachment) = self.sketch().and_then(|s| s.attachment.as_ref()) {
+            highest = highest.max(attachment.target);
+        }
+        if let Some(link) = self.plane_link {
+            highest = highest.max(link.plane);
+        }
+        if let Some(plane) = self.reference_plane() {
+            for face in plane.support.faces() {
+                highest = highest.max(face.target);
+            }
+        }
+        for name in self.pick_names.iter().flatten() {
+            highest = name.faces.iter().chain(name.ends.iter().flatten()).map(highest_surface)
+                .chain(name.removed_owners.keys().copied()).fold(highest, ItemId::max);
+        }
+        highest
+    }
+
     fn place(&self, solid: Solid) -> Solid {
         Solid::Placed { solid: Box::new(solid), position: self.position, rotation: self.rotation }
     }
@@ -112,6 +136,16 @@ impl Item {
         match &self.kind {
             Kind::Shape(shape) => Some(shape),
             _ => None,
+        }
+    }
+
+    /// The body whose material continues through this feature. A Boolean tool
+    /// keeps its own material if it later becomes a separate part again.
+    pub(crate) fn stock_input(&self) -> Option<ItemId> {
+        if self.kind.is_modifier() || matches!(self.kind, Kind::Combine { .. }) {
+            self.input_ids().next().copied()
+        } else {
+            None
         }
     }
 
@@ -344,7 +378,7 @@ impl Document {
     /// A document that holds `items`, as if just opened: no history, not modified. New items get
     /// ids from `next_id` on, or from above the largest id in `items` if that is higher.
     pub(crate) fn with_items(items: Vec<Item>, next_id: ItemId) -> Document {
-        let next_id = items.iter().map(|item| item.id.saturating_add(1)).fold(next_id, ItemId::max);
+        let next_id = items.iter().map(|item| item.highest_item_id().saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
             index: ItemIndex::new(&items),
@@ -607,8 +641,7 @@ impl Document {
                         });
                         let source = built.remove(source)?;
                         let solid = if let (Some(link), Kind::Mirror { whole_body, offset, keep, .. }) = (item.plane_link, &item.kind) {
-                            let local = attachment::inverse(self.world_pose(item.id));
-                            self.on_reference_plane(link.plane, local,
+                            self.on_reference_plane(link.plane, Some(item.id),
                                 Self::mirror_plane_use(input, *whole_body, source, *offset, *keep), sources)?
                         } else {
                             item.kind.repeated_solid_on_edge(input, source, name)?
@@ -722,9 +755,46 @@ impl Document {
     /// Adds a `kind` at its default size, resting on the ground to the right of everything else.
     /// One undo step.
     pub fn add(&mut self, kind: ShapeKind) -> ItemId {
+        use solid_engine::Engine;
+        let mut engine = None;
+        self.add_with_meshes(kind, |doc, id| {
+            let mesh = doc.tagged_solid_of(id).and_then(|solid|
+                engine.get_or_insert_with(solid_engine::MeshEngine::new).build(&solid).ok());
+            Ok::<_, std::convert::Infallible>(mesh)
+        }).unwrap()
+    }
+
+    /// A face-dependent sketch can move and change its outline without an edit to
+    /// the sketch record. The window supplies the body built by its geometry worker.
+    pub fn add_with_meshes<E>(&mut self, kind: ShapeKind,
+        mut mesh_for: impl FnMut(&Self, ItemId) -> Result<Option<std::sync::Arc<solid_engine::Mesh>>, E>,
+    ) -> Result<ItemId, E> {
+        let mut measured: HashSet<_> = self.items.iter().filter(|item|
+            item.plane_link.is_some() || item.sketch().is_some_and(|s| s.attachment.is_some())
+                || matches!(item.kind, Kind::Mirror { .. }) && !item.pick_names.is_empty()
+        ).map(|item| item.id).collect();
+        if !measured.is_empty() {
+            let mut pending: Vec<_> = measured.iter().copied().collect();
+            while let Some(id) = pending.pop() {
+                if let Some(parent) = self.parent_of(id) {
+                    if measured.insert(parent) { pending.push(parent); }
+                }
+            }
+        }
+        let mut right = None::<f64>;
+        for item in self.roots().into_iter().filter(|item| item.is_body()) {
+            let mesh = if measured.contains(&item.id) { mesh_for(self, item.id)? } else { None };
+            let bounds = match mesh {
+                Some(mesh) => {
+                    let bounds = mesh.exact_bounds.unwrap_or_else(|| [mesh.min, mesh.max].map(|p| p.map(f64::from)));
+                    transform_bounds(item.position, item.rotation, bounds)
+                }
+                None => self.placed_bounds(item),
+            };
+            right = Some(right.map_or(bounds[1][0], |x| x.max(bounds[1][0])));
+        }
         let shape = Shape::default_of(kind);
         let half = shape.half_extents();
-        let right = self.roots().into_iter().filter(|item| item.is_body()).map(|item| self.placed_bounds(item)[1][0]).reduce(f64::max);
         let x = right.map_or(0.0, |right| right + GAP + half[0]);
         let id = self.next_id;
         let item = Item {
@@ -738,7 +808,7 @@ impl Document {
             visible: true,
             pick_names: vec![], part_name: None, plane_link: None, suppressed: false,
         };
-        self.insert(item)
+        Ok(self.insert(item))
     }
 
     /// A new, unsaved native document. The STEP source is in each item, with placement already applied.
@@ -768,7 +838,7 @@ impl Document {
         let id = item.id;
         let new_stock = item.is_body() && !item.input_ids().next().and_then(|id|self.item(*id)).is_some_and(Item::is_body);
         self.record();
-        self.next_id = id.saturating_add(1);
+        self.next_id = item.highest_item_id().saturating_add(1);
         self.index.insert(self.items.len(), &item);
         self.items.push(item);
         if new_stock && self.insertion_body.is_none() { self.remember_part_numbers(); }
@@ -834,31 +904,42 @@ impl Document {
         let mut next_id = self.next_id;
         for id in ids.iter().copied().filter(|id| self.parent_of(*id).is_none()) {
             let Some(root) = self.item(id) else { continue };
-            new_roots.push(self.copy_subtree(root, &mut next_id, &mut copies, &mut sketch_ids, &mut copied_ids));
+            new_roots.push(self.copy_subtree(root, ids, &mut next_id, &mut copies, &mut sketch_ids, &mut copied_ids));
+        }
+        // A datum is a separate tree row. Bring it along once if a copied feature
+        // uses it and at least one of its support faces belongs to the copied parts.
+        let linked: Vec<_> = copies.iter().filter_map(|item| item.plane_link).collect();
+        for link in linked {
+            if copied_ids.contains_key(&link.plane) { continue; }
+            let Some(item) = self.item(link.plane) else { continue };
+            let Some(plane) = item.reference_plane() else { continue };
+            if plane.support.faces().iter().any(|face| copied_ids.contains_key(&face.target)) {
+                let mut copy = item.clone();
+                copy.id = next_id;
+                next_id = next_id.saturating_add(1);
+                copy.name = format!("Plane {}", Self::free_number("Plane", self.items.iter().chain(copies.iter())));
+                copied_ids.insert(link.plane, copy.id);
+                copies.push(copy);
+            }
         }
         if copies.len() as u64 > self.remaining_item_ids() { return Vec::new(); }
         if !copies.is_empty() {
             self.record();
             self.next_id = next_id;
             self.sketch_ids.extend(sketch_ids);
-            // A separate boss may have been copied before its stock in another subtree.
+            let copied = |id| copied_ids.get(&id).copied().unwrap_or(id);
             for copy in &mut copies {
                 if let Some(link) = &mut copy.plane_link {
-                    if let Some(&id) = copied_ids.get(&link.plane) { link.plane = id; }
+                    link.plane = copied(link.plane);
                 }
                 if let Kind::Plane(plane) = &mut copy.kind {
-                    plane.support.remap(|id| copied_ids.get(&id).copied().unwrap_or(id));
-                    for name in copy.pick_names.iter_mut().flatten() {
-                        for face in &mut name.faces { Self::remap_surface(face, &copied_ids); }
-                    }
+                    for face in plane.support.faces_mut() { face.target = copied(face.target); }
                 }
-                let Kind::Sketch(sketch)=&mut copy.kind else { continue };
-                let Some(a)=&mut sketch.attachment else { continue };
-                if let Some(&id)=copied_ids.get(&a.target) {
-                    a.target=id;
-                    for name in copy.pick_names.iter_mut().flatten() {
-                        Self::remap_pick(name, &copied_ids);
-                    }
+                if let Kind::Sketch(sketch) = &mut copy.kind {
+                    if let Some(a) = &mut sketch.attachment { a.target = copied(a.target); }
+                }
+                for name in copy.pick_names.iter_mut().flatten() {
+                    Self::remap_pick(name, &copied_ids);
                 }
             }
             self.items.extend(copies);
@@ -887,7 +968,26 @@ impl Document {
         }
     }
 
-    fn copy_subtree(&self, root: &Item, next_id: &mut ItemId, copies: &mut Vec<Item>, sketch_ids: &mut Vec<(ItemId, SketchIds)>, copied_ids: &mut HashMap<ItemId,ItemId>) -> ItemId {
+    fn sections_follow_other_copies(&self, item: &Item, root: ItemId, selection: &[ItemId]) -> bool {
+        if !matches!(item.kind, Kind::Extrude { .. } | Kind::Revolve { .. } | Kind::Sweep { .. } | Kind::Loft { .. }) {
+            return false;
+        }
+        let also_moved = |mut id| {
+            while let Some(parent) = self.parent_of(id) { id = parent; }
+            id != root && selection.contains(&id)
+        };
+        item.input_ids().all(|&sketch| {
+            if let Some(a) = self.sketch_attachment(sketch) { return also_moved(a.target); }
+            let plane = self.item(sketch).and_then(|i| i.plane_link)
+                .and_then(|link| self.item(link.plane)?.reference_plane());
+            plane.is_some_and(|p| {
+                let faces = p.support.faces();
+                !faces.is_empty() && faces.iter().all(|f| also_moved(f.target))
+            })
+        })
+    }
+
+    fn copy_subtree(&self, root: &Item, selection: &[ItemId], next_id: &mut ItemId, copies: &mut Vec<Item>, sketch_ids: &mut Vec<(ItemId, SketchIds)>, copied_ids: &mut HashMap<ItemId,ItemId>) -> ItemId {
         // Children receive IDs and names in their original traversal order,
         // including in a file at the full history depth.
         let mut pending = vec![root];
@@ -929,13 +1029,14 @@ impl Document {
                 let number = Self::free_number(label, self.items.iter().chain(copies.iter()));
                 copy.name = format!("{label} {number}");
             }
-            if let Kind::Sketch(sk)=&mut copy.kind {
-                if let Some(a)=&mut sk.attachment {
-                    if let Some(&id)=assigned.get(&a.target) { a.target=id; }
+            // A separate section's copied stock already moves its frame by GAP.
+            // Cancel that movement in feature coordinates before the copied root's
+            // own translation is applied. This also works under a rotated modifier.
+            if selection.len() > 1 && self.sections_follow_other_copies(item, root.id, selection) {
+                let rotation = placement_matrix([0.; 3], copy.rotation);
+                for (p, row) in copy.position.iter_mut().zip(rotation) {
+                    *p -= GAP * (row[0] + row[2]);
                 }
-            }
-            for n in copy.pick_names.iter_mut().flatten() {
-                Self::remap_pick(n, &assigned);
             }
             copy.id = *next_id;
             *next_id = copy.id.saturating_add(1);
@@ -1008,10 +1109,25 @@ impl Document {
         }
     }
 
-    /// Recolours an item. One undo step.
+    /// Sets the density along the part's stock history. One undo step.
     pub fn set_density(&mut self, id: ItemId, density: f64) -> bool {
-        density.is_finite() && density > 0. && self.item(id).is_some_and(Item::is_body)
-            && self.change(id, |item| item.density = density)
+        if !density.is_finite() || density <= 0.
+            || !self.item(id).is_some_and(|i| i.is_body() && i.density != density) {
+            return false;
+        }
+        let mut head = id;
+        while let Some(parent) = self.parent_of(head).and_then(|id| self.item(id)).filter(|i| i.stock_input() == Some(head)) {
+            head = parent.id;
+        }
+        self.record();
+        let mut next = Some(head);
+        while let Some(id) = next {
+            let item = &mut self.items[self.index.locations[&id]];
+            item.density = density;
+            next = item.stock_input();
+        }
+        self.changed();
+        true
     }
 
     pub fn set_color(&mut self, id: ItemId, color: [u8; 3]) {
@@ -1145,6 +1261,7 @@ impl Document {
             let old = &self.items[index];
             let structural = std::mem::discriminant(&old.kind) != std::mem::discriminant(&item.kind)
                 || !old.input_ids().eq(item.input_ids());
+            self.next_id = self.next_id.max(item.highest_item_id().saturating_add(1));
             self.items[index] = item;
             if structural {
                 self.structure_changed();

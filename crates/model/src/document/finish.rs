@@ -251,6 +251,18 @@ impl Document {
         child.rotation = r;
         child.visible = m.visible;
         child.color = m.color;
+        // Delete exposes every Intersect input as a body. A plane on a tool's
+        // face needs that tool, including when a nested feature generated the face.
+        let mut released_tools = std::collections::HashMap::new();
+        if let Kind::Combine { mode: super::CombineMode::Intersect, inputs, .. } = &m.kind {
+            for &tool in &inputs[1..] {
+                let mut pending = vec![tool];
+                while let Some(child) = pending.pop() {
+                    released_tools.insert(child, tool);
+                    pending.extend(self.inputs_of(child).into_iter().map(|item| item.id));
+                }
+            }
+        }
         self.record();
         self.remember_removed_names(&[id].into_iter().collect());
         self.items.retain(|item| item.id != source);
@@ -260,8 +272,21 @@ impl Document {
             sketch.visible = true;
         }
         for item in &mut self.items {
-            if let Kind::Sketch(sk)=&mut item.kind {
-                if let Some(a)=sk.attachment.as_mut().filter(|a|a.target==id) { a.target=source; }
+            let survivor = |slot: usize| item.pick_names.get(slot).and_then(Option::as_ref)
+                .and_then(|name| name.faces.first())
+                .and_then(|face| released_tools.get(&face.item)).copied().unwrap_or(source);
+            match &mut item.kind {
+                Kind::Sketch(sk) => {
+                    if let Some(a) = sk.attachment.as_mut().filter(|a| a.target == id) {
+                        a.target = survivor(0);
+                    }
+                }
+                Kind::Plane(plane) => {
+                    for (slot, face) in plane.support.faces_mut().iter_mut().enumerate() {
+                        if face.target == id { face.target = survivor(slot); }
+                    }
+                }
+                _ => (),
             }
             for input in item.input_ids_mut() {
                 if *input == id {

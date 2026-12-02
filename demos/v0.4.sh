@@ -496,8 +496,8 @@ frame filleted
 step "2 pick the outer vertical edge (10 mm), Fillet, Radius 5: about $FILLET5 mm3 (exact $V_R5)"
 
 CHECK="3 chamfer"
-pick -133.18 -188.4 "Edge of Fillet 1"
-expect "the hint" "Edge of Fillet 1, 20 mm. Fillet rounds it, Chamfer bevels it" hint
+pick -133.18 -188.4 "Edge of Extrude 1"
+expect "the hint" "Edge of Extrude 1, 20 mm. Fillet rounds it, Chamfer bevels it" hint
 press Chamfer
 expect_status "Created Chamfer 1"
 expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Fillet 1, >Chamfer 1" tree
@@ -511,7 +511,7 @@ frame chamfered
 step "3 pick the top edge at the end of the short leg (20 mm), Chamfer, Size 2: about $CHAMFERED mm3 (exact $V_CHAMFER)"
 
 CHECK="4 sketch on the top face"
-pick 68.57 27.43 "Flat face of Chamfer 1"
+pick 68.57 27.43 "Flat face of Extrude 1"
 press "Sketch on Face"
 expect_status "Line: click the corners. Return closes the outline"
 expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Fillet 1, >Chamfer 1, Sketch 2" tree
@@ -556,7 +556,7 @@ frame pocket
 step "5 Extrude Cut goes into the body (10 deep: $V_THROUGH mm3); Depth 4: a pocket, about $POCKET mm3 (exact $V_POCKET)"
 
 CHECK="6 hole"
-pick -203.4 -136.7 "Flat face of Cut 1"
+pick -203.4 -136.7 "Flat face of Extrude 1"
 press Hole
 expect_status "Created Hole 1"
 expect "the object list" "$TREE_BRACKET" tree

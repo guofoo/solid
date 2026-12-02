@@ -109,13 +109,14 @@ pub(super) fn update(root: &Path, change: Change<'_>) -> io::Result<Vec<Entry>> 
         }
         let entry = root.canonicalize()?.join("recent");
         solid_model::WriteMode::Replace
-            .write_output(&entry, &bytes, |target| {
+            .check_output(&entry, |target, _| {
                 if target != entry || target.is_symlink() {
                     Err("Recent list is a symbolic link".into())
                 } else {
                     Ok(())
                 }
             })
+            .and_then(|output| output.write(&bytes, crate::disk::exchange))
             .map_err(io::Error::other)?;
         sync_dir(root)?;
     }

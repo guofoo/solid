@@ -148,7 +148,16 @@ impl Sketch {
             .collect::<Result<_, _>>()?;
         Ok(Profile { outlines })
     }
+    /// A broken contour still carries its cap on the surviving sides. Until it
+    /// closes, other contours cannot determine the material of this sketch.
+    pub fn has_closed_profile(&self) -> bool {
+        !self.outlines.is_empty() && self.open_caps.is_empty()
+    }
+
     pub(crate) fn profile(&self) -> Profile {
+        if !self.has_closed_profile() {
+            return Profile { outlines: vec![] };
+        }
         self.try_profile(&self.geometry()).expect("committed loops are valid")
     }
     fn solve(&mut self, edit: Option<SketchEdit<'_>>, first: SketchIds) -> Result<Profile, String> {
@@ -522,7 +531,7 @@ impl Document {
             sketch.check_axis(&profile, *axis)?;
         }
         if let Some(parent) = parent {
-            if !sketch.outlines.is_empty() || matches!(parent.kind, Kind::Sweep { path, .. } if path == id) {
+            if sketch.has_closed_profile() || matches!(parent.kind, Kind::Sweep { path, .. } if path == id) {
                 sketch.check_section_input(id, &parent.kind)?;
             }
         }
@@ -640,7 +649,7 @@ impl Document {
 
     fn root_profile(&self, id: ItemId) -> Option<&Sketch> {
         let s = self.sketch(id)?;
-        (!s.outlines.is_empty() && self.parent_of(id).is_none()).then_some(s)
+        (s.has_closed_profile() && self.parent_of(id).is_none()).then_some(s)
     }
 
     /// Make a one-sided extrusion from a nonempty root sketch.
@@ -713,7 +722,7 @@ impl Document {
     pub(super) fn sketch_solid(&self, id: ItemId, feature: impl FnOnce(Profile, Plane) -> Solid) -> Option<Solid> {
         let item = self.item(id)?;
         let sketch = item.sketch()?;
-        if sketch.outlines.is_empty() {
+        if !sketch.has_closed_profile() {
             return Some(Solid::Invalid(format!("{} has no closed outline", item.name)));
         }
         Some(item.place(feature(sketch.profile(), sketch.plane)))
@@ -729,6 +738,9 @@ impl Document {
     ) -> [[f64; 3]; 2] {
         let item = self.item(id).expect("a feature owns its sketch");
         let sketch = item.sketch().expect("a feature input is a sketch");
+        if !sketch.has_closed_profile() {
+            return [item.position; 2];
+        }
         let profile = sketch.profile();
         let (profile, plane, position, rotation) = if let Some(axis) = axis {
             let line = sketch.axis_points(axis).expect("committed revolve axis");
@@ -759,9 +771,6 @@ impl Document {
                     max[axis] = max[axis].max(p);
                 }
             }
-        }
-        if sketch.outlines.is_empty() {
-            return [item.position; 2];
         }
         transform_bounds(position, rotation, [min, max])
     }

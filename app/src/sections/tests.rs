@@ -564,3 +564,28 @@ fn the_v010_boss_built_from_its_sketch_has_the_exact_frustum_volume() {
     let volume = std::f64::consts::PI * 20. * (100. + 10. * top + top * top) / 3.;
     assert!(mesh.exact && (mesh.volume - volume).abs() < 1e-4);
 }
+
+#[test]
+fn section_commands_refuse_planes_in_either_slot_without_changing_selection() {
+    let mut s = State::default();
+    let mut plane = || s.doc.add_reference_plane(solid_model::ReferencePlane {
+        support: solid_model::PlaneSupport::Base(Plane::Xz),
+        offset: 20.,
+    }, vec![]).unwrap();
+    let a = plane();
+    let b = plane();
+    let sketch = circle(&mut s, Plane::Xz, 2.);
+    for command in [Sections::Loft, Sections::Sweep] {
+        for pair in [[a,b], [a,sketch], [sketch,a]] {
+            s.selection = pair.to_vec();
+            refused(&mut s, command, "sketch");
+        }
+    }
+    s.selection = vec![a];
+    for feature in [Feature::Extrude, Feature::Revolve, Feature::Cut] {
+        let before = s.doc.to_json();
+        assert!(s.make_feature(feature).to_lowercase().contains("sketch"));
+        assert_eq!(s.doc.to_json(), before);
+        assert_eq!(s.selection, [a]);
+    }
+}

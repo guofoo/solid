@@ -485,7 +485,7 @@ expect_status "Pick the first point to measure"
 click $(top_xy 20 -8 8)
 expect_status "Pick the second point to measure"
 click $(top_xy 31 10 8)
-expect_status "12 mm from the first point to the face. Face angle 0°. Faces parallel, 12 mm apart"
+expect_status "12 mm. Face angle 0°. Faces parallel, 12 mm apart"
 park
 frame boss-height
 echo "ok   boss height 12 mm square to the plate despite a slanted pick-to-pick distance"
@@ -500,12 +500,11 @@ expect_status "Isometric view"
 click $(iso_xy $boss_face)
 expect_status "Face angle 90°"
 measurement=$(status_text)
-square=$(printf '%s\n' "$measurement" | sed -n 's/.*)\. \([0-9.]*\) mm from the first point to the face.*/\1/p')
-awk -v mm="$square" 'BEGIN { exit !(mm > 6.9 && mm < 7.1) }' || fail "unexpected point-to-side distance: $measurement"
+case "$measurement" in *": 0 mm. Face angle 90°") ;; *) fail "the top and its adjoining side should touch: $measurement" ;; esac
 park
 frame nonparallel-distance
 press Select
-echo "ok   nonparallel top-to-side picks gave $square mm square to the second face"
+echo "ok   the boss top meets its side at zero distance and 90 degrees"
 
 CHECK="document bytes and undo"
 title=$(rc ui find role=window)
