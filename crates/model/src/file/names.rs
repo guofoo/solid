@@ -132,6 +132,7 @@ pub(super) fn read(
         return Err(bad());
     };
     let (count, arity) = match kind {
+        Kind::Sketch(sk) if version >= super::sketch::SUPPORT_SINCE && sk.attachment.is_some() => (1,1),
         Kind::Fillet { edges, .. } | Kind::Chamfer { edges, .. } => (edges.len(), 2),
         Kind::Mirror { .. } if item.get("mirror").and_then(|m| m.get("plane")).and_then(Value::as_str) == Some("face") => (1, 1),
         Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. }, .. } => {

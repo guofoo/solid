@@ -207,7 +207,10 @@ impl State {
             Finish::SketchOnFace => "To sketch on a face, pick a flat face of a part of its own",
             Finish::Fillet | Finish::Chamfer => unreachable!("edge tools use edge_modifier"),
         };
-        if let [id] = self.selection.as_slice() { self.require_built_input(self.repair_input().unwrap_or(*id))?; }
+        if let [id] = self.selection.as_slice() {
+            let target = if tool == Finish::SketchOnFace { self.picks.first().map(|p|p.body) } else {None};
+            self.require_built_input(target.or_else(||self.repair_input()).unwrap_or(*id))?;
+        }
         let [PickedPart { body, part: Part::Face(i), point, .. }] = self.picks.as_slice() else {
             if tool == Finish::Hole && self.picks.is_empty() && self.selection.len() == 1
                 && self.bodies.contains_key(&self.selection[0]) {
@@ -420,19 +423,7 @@ impl State {
         (!candidates.is_empty()).then_some(SketchFaceQuery(candidates))
     }
 
-    pub(super) fn sketch_on_face(&mut self) -> Result<String, String> {
-        let (body, face) = self.picked_face(Finish::SketchOnFace)?;
-        let (plane, p, r) = sketch_placement_on_face(face);
-        let corners = face_corners(&self.bodies[&body].mesh, features::sketch_plane(placement_matrix(p, r), plane));
-        let item = self.doc.item(body).ok_or("Select a part of its own")?;
-        let (p, r) = compose_placements((item.position, item.rotation), (p, r));
-        let id = self.doc.add_sketch_placed(plane, p, r).ok_or("The sketch placement is invalid")?;
-        self.selection = vec![id];
-        self.picks.clear();
-        let message = self.enter_editor(id, SketchTool::Line, corners);
-        self.editor.as_mut().unwrap().on_picked_face = true;
-        Ok(message)
-    }
+
 }
 
 pub(super) struct SketchFaceQuery(Vec<(Arc<Mesh>, FacePick, f64)>);
@@ -457,3 +448,6 @@ pub(super) use hole_position::HoleFace;
 
 #[cfg(test)]
 mod tests;
+
+mod face_sketch;
+pub(super) use face_sketch::PendingFaceSketch;

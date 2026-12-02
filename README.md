@@ -3,7 +3,7 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-02): v0.19 is the newest release.** Versions are tagged as they land, so the numbers are not in order: `v0.19` was built at the same time as `v0.15` to `v0.18`, which are still in work. Tags: `v0.1` to `v0.14` and `v0.19`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
+**Status (2026-12-02): v0.15 and v0.19 are the newest releases.** Versions are tagged as they land, so the numbers are not in order: `v0.16` to `v0.18` and `v0.20` to `v0.22` are in work. Tags: `v0.1` to `v0.15` and `v0.19`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1` and `v0.14.1` to `v0.14.5`.
 
 ## What it does today
 
@@ -60,8 +60,9 @@ Five minutes, no script:
 
 1. **Sketch Top**, **Rectangle**, two clicks, **Finish Sketch**, **Extrude**. Type a new Height.
 2. With **Select**, click the top face of the body, then **Sketch on Face**, **Circle**, two
-   clicks, **Finish Sketch**. The sketch is selected: Shift-click the body, **Extrude Cut**.
-   (With **Extrude** instead, the circle becomes a boss on the body.)
+   clicks, **Finish Sketch**, **Extrude Cut**. The pocket follows the face when you resize the
+   plate. **Extrude** makes a joined boss. For a separate solid, check **Separate body** on
+   the finished sketch before pressing **Extrude**.
 3. Click an edge, **Fillet**. Add a **Box**, click its top face, **Shell**.
 4. Select the first sketch in the list, **Edit Sketch**, click a side, **Dimension**, type the
    length in **Value** in the panel on the right and press Return, **Finish Sketch**: the body
