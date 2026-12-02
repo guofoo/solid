@@ -34,21 +34,21 @@ impl DraftExtrusion {
     pub fn build(self, engine: &mut dyn Engine, stop: &dyn Fn() -> bool) -> Result<PreparedExtrusion, BuildError> {
         let Self { revision, document, stock, sketch, mode } = self;
         let depth = DEFAULT_EXTRUSION_DEPTH;
-        let mut directions = vec![depth];
-        if mode == CombineMode::Cut {
-            if document.sketch_stock(sketch).is_some_and(|(id, _)| id == stock) {
-                directions[0] = -depth;
-            } else {
-                directions.push(-depth);
-                if document.cut_material_sides(stock, sketch, engine, stop) == Some([true, false]) {
-                    directions.swap(0, 1);
-                }
+        let directions: &[f64] = if mode == CombineMode::Union {
+            &[depth]
+        } else if document.sketch_stock(sketch).is_some_and(|(id, _)| id == stock) {
+            &[-depth]
+        } else {
+            match document.cut_material_sides(stock, sketch, engine, stop) {
+                Some([true, false]) => &[-depth],
+                Some([false, true]) => &[depth],
+                _ => &[depth, -depth],
             }
-        }
+        };
         let mut approximate = None;
         let mut failure = None;
         let mut built = false;
-        for height in directions {
+        for &height in directions {
             if stop() { return Err(error("Build cancelled.")); }
             let mut candidate = document.build_snapshot();
             let result = candidate.extrude_on_body(mode, stock, sketch, height).map_err(error)?;
@@ -68,6 +68,7 @@ impl DraftExtrusion {
                 if approximate.is_none() { approximate = Some(cut); }
             }
         }
+        if stop() { return Err(error("Build cancelled.")); }
         if let Some(cut) = approximate { return Ok(cut); }
         if !built {
             if let Some(failure) = failure { return Err(failure); }

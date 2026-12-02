@@ -120,6 +120,7 @@ fn five_vents_cut_through_a_wall_at_every_thickness_and_blind_depth_stays_two() 
     }
     let through = doc.to_json();
     assert!(through.contains("\"version\": 21"));
+    assert!(Document::from_json(&through.replace(r#""version": 21"#, r#""version": 20"#)).is_err());
     let mut opened = Document::from_json(&through).unwrap();
     assert_eq!(opened.to_json(), through);
     assert!((volume(&opened, &mut engine) - 31200.).abs() < 1e-6);
@@ -150,6 +151,7 @@ fn through_all_uses_the_cut_direction_unless_both_sides_is_set_and_reports_misse
         m
     };
     assert!((build(&doc, &mut engine).volume - (8000. - 40. * PI)).abs() < 1e-4);
+    assert!(doc.set_extrude_draft(tool, 5.).unwrap_err().contains("without draft"));
     assert!(doc.set_extrude(tool, 2., true));
     assert!((build(&doc, &mut engine).volume - (8000. - 80. * PI)).abs() < 1e-4);
     assert!(doc.sketch_set(sk, outline, Outline::Circle { center: [50., 0.], radius: 2. }));
@@ -195,15 +197,25 @@ fn a_boss_reaches_the_named_rim_as_the_enclosure_grows_and_reports_a_removed_rim
     doc.try_sketch_add(sk, Outline::Circle { center: [0., 0.], radius: 4. }).unwrap();
     let mut engine = MeshEngine::new();
     let rim = face_with_normal(&mut engine, &doc, stock, [0., 0., 1.]);
-    let (boss, _) = doc.extrude_on_body(CombineMode::Union, stock, sk, 10.).unwrap();
+    let (boss, tool) = doc.extrude_on_body(CombineMode::Union, stock, sk, 10.).unwrap();
+    assert!(doc.set_extrusion_end(boss, ExtrusionEnd::UpToFace, None).is_err());
+    assert!(doc.set_extrude(tool, 10., true));
+    assert!(doc.set_extrusion_end(boss, ExtrusionEnd::UpToFace, Some(rim.clone())).is_err());
+    assert!(doc.set_extrude(tool, 10., false));
     doc.set_extrusion_end(boss, ExtrusionEnd::UpToFace, Some(rim.clone())).unwrap();
+    assert!(!doc.set_extrude(tool, 10., true));
 
     for height in [30., 40.] {
         doc.set_shape(box_id, Shape::Box { width: 50., height: 40., depth: height });
         doc.set_position(shell, [0., 0., height / 2.]);
         let total = 2000. * height - (46. * 36. - 16. * PI) * (height - 2.);
+        let saved = doc.to_json();
         check_volume(&mut engine, &doc, boss, total);
-        check_volume(&mut engine, &Document::from_json(&doc.to_json()).unwrap(), boss, total);
+        assert_eq!(doc.to_json(), saved);
+        let invalid: Vec<_> = saved.lines().filter(|line| !line.contains(r#""pick_names""#)).collect();
+        let invalid = invalid.join("\n");
+        assert!(Document::from_json(&invalid).err().unwrap().contains("Up to Face target"));
+        check_volume(&mut engine, &Document::from_json(&saved).unwrap(), boss, total);
     }
     assert!(doc.set_suppressed(stock, false));
     let err = engine.build(&doc.solid_of(boss).unwrap()).unwrap_err();

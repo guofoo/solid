@@ -584,8 +584,11 @@ fn validate_inputs(items: &[Item], indices: &HashMap<ItemId, usize>) -> Result<(
             if *end != ExtrusionEnd::Blind {
                 let [_, tool] = inputs.as_slice() else { return Err(damaged("an extrusion End needs one stock and one extrusion")); };
                 let tool = indices.get(tool).and_then(|&index| items.get(index));
-                if !tool.is_some_and(|item| matches!(item.kind, Kind::Extrude { .. })) {
+                let Some(Kind::Extrude { both, draft, .. }) = tool.map(|item| &item.kind) else {
                     return Err(damaged("an extrusion End needs an extrusion tool"));
+                };
+                if *draft != 0. || (*both && *end != ExtrusionEnd::ThroughAll) {
+                    return Err(damaged("the extrusion tool's draft or Both sides conflicts with its End"));
                 }
             }
         }

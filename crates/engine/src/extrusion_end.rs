@@ -180,8 +180,9 @@ fn next_layer(sweep: &Sweep<'_>, mesh: &Mesh, mode: BoolMode) -> Result<f64, Bui
     let (u, v, _) = sweep.frame.axes();
     let axes = [u, v, sweep.direction()];
     let origin = sweep.frame.position;
-    let scale = (0..3).map(|i| f64::from(mesh.max[i]) - f64::from(mesh.min[i])).fold(1., f64::max);
-    let tolerance = 1e-8 * scale;
+    let scale = mesh.exact_bounds.into_iter().flatten().flatten().chain(origin)
+        .map(f64::abs).fold(1., f64::max);
+    let tolerance = (128. * f64::EPSILON * scale).max(1e-8);
     let mut hits = Vec::new();
     for (triangle, &f) in mesh.indices.chunks_exact(3).zip(&mesh.face_of) {
         let mut poly: Vec<_> = triangle.iter().map(|&i| {
