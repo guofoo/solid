@@ -696,3 +696,41 @@ fn the_conical_rim_and_apex_are_an_unordered_set() {
         }
     }
 }
+
+#[test]
+fn edge_breaking_recesses_round_trip_with_the_clipped_hole_volume() {
+    use solid_engine::HoleShape;
+    use std::f64::consts::PI;
+    // The portion of a circular cross-section lying inside the edge of the plate.
+    let clipped = |r: f64, d: f64| {
+        if d >= r { PI*r*r } else { r*r*(PI - (d/r).acos()) + d*(r*r-d*d).sqrt() }
+    };
+    for d in [1., 3., 6.] {
+        for x in [20. - d, d - 20.] {
+            for shape in [HoleShape::Counterbore { diameter: 8., depth: 3. },
+                          HoleShape::Countersink { diameter: 8., angle: 90. }] {
+                let solid = Solid::Hole {
+                    solid: Box::new(Solid::Box { size: [40.,8.,40.] }),
+                    at: FacePick { point: [x,4.,0.], normal: [0.,1.,0.] },
+                    diameter: 4., depth: None, shape,
+                };
+                let removed = match shape {
+                    HoleShape::Counterbore { .. } => 5.*clipped(2.,d) + 3.*clipped(4.,d),
+                    _ => {
+                        // A 90° countersink increases its radius by 1 mm per mm of depth.
+                        let n = 10_000;
+                        6.*clipped(2.,d) + (0..n).map(|i|
+                            clipped(2. + 2.*(i as f64 + 0.5)/n as f64, d)
+                        ).sum::<f64>() * 2. / n as f64
+                    }
+                };
+                let mut file = StepFile::default();
+                let (volume, area) = file.add("Edge drill", &solid, [0.;3], [0.;3]).unwrap();
+                close(volume, 12800. - removed);
+                let body = sole(&String::from_utf8(file.finish().unwrap()).unwrap());
+                close(body.volume(), 12800. - removed);
+                close(body.area(), area);
+            }
+        }
+    }
+}

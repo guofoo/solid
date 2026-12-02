@@ -4,6 +4,10 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 ## Fix release (number given at the merge)
 
+- Edge-breaking counterbores and countersinks round-trip through STEP. The reader
+  integrates clipped circular edges at their rational knot spans and keeps the same
+  one-part-in-a-million volume and area checks.
+
 - A cone with a vertex at its tip imports with either ordering of its face bounds.
 
 - STEP compares spatial edges with surface trims over every knot span. A local
