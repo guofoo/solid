@@ -247,6 +247,24 @@ mod tests {
     }
 
     #[test]
+    fn each_finish_dimension_edits_its_own_row_even_below_another_finish() {
+        let mut s = State::default();
+        let plate = s.doc.add(ShapeKind::Box);
+        let fillet = s.doc.fillet(plate, 1., vec![]).unwrap();
+        let chamfer = s.doc.chamfer(fillet, 1., vec![]).unwrap();
+        let shell = s.doc.shell(chamfer, 1., None).unwrap();
+        for (row, caption) in [(fillet, "Radius"), (chamfer, "Size"), (shell, "Thickness")] {
+            let inspector = Inspector::new(&s, row);
+            let [dimension] = inspector.dimensions.as_slice() else { panic!("one driving finish size") };
+            assert_eq!(dimension.label.text, format!("{caption} 1 mm"));
+            apply_field(&mut s.doc, shell, Field::Driving(dimension.owner, dimension.driver), "2");
+            assert_eq!(Inspector::new(&s, row).dimensions[0].label.text, format!("{caption} 2 mm"));
+            assert!(s.doc.undo());
+            assert_eq!(Inspector::new(&s, row).dimensions[0].value, "1");
+        }
+    }
+
+    #[test]
     fn blind_and_through_holes_offer_only_their_numeric_drivers() {
         let mut s = State::default();
         let stock = s.doc.add(ShapeKind::Box);
