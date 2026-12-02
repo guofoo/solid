@@ -1,0 +1,30 @@
+Can this be merged: Yes
+
+Branch `v018` at `decc9f7` exports exact STEP solids from the window and CLI. The four samples and a 30-face test part passed independent read-back. Across those five files, the largest relative difference in volume or area was **1.46 × 10⁻⁹**. Opening them in SolidWorks remains the interoperability check. [Owner files and expected measurements](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/v018/for-solidworks/README.md)
+
+| Ruling | Result and evidence |
+|---|---|
+| 1–2. Export and geometry | **Export STEP** sits beside **Export STL**. `solid --export-step out.step part.solid` exports the same visible roots. I chose AP214 advanced B-rep for its established mechanical CAD support. Solids retain millimetres, tree names and world placements. The owner’s coupon contains planes, cylinders, spheres, one cone, one torus and one rational B-spline surface in a single closed solid. |
+| 3. Partial export | The window and CLI name each omitted root and give its build reason. The demo covers a hidden root, a 33-copy pattern, a failed intersection and an all-omitted document. For `handle-and-funnel`, it writes the drafted extrusion and explains why the sweep and loft were left out. |
+| 4. Verification | A separate Python reader resolves references, checks vertices on curves, samples trim bounds against their surfaces within the stated **0.00001 mm** tolerance, and requires each shell edge twice in opposite directions. It integrates area and volume from the file alone. Every requested feature family passed the **10⁻⁶ relative** comparison, including rotated parts, oblique bores, cavities and disconnected solids. Deliberately corrupted files were rejected. No installed FreeCAD, Gmsh or Open CASCADE reader was found. [Geometry tests](/Users/edwardtan/git/solid-new/.worktrees/v018/crates/engine/tests/step.rs) |
+| 5–6. Window and safe writes | The app passes recipes and placements to the engine’s `StepFile` API. Workers prepare the geometry and publish through Save’s atomic writer. The app test covers edits during preparation, cancel, filename completion, `Saving ...` and the final body count. CLI tests cover symlinks, permissions, read-only files, document aliases and a late encoding failure with both new and existing destinations. [File tests](/Users/edwardtan/git/solid-new/.worktrees/v018/app/tests/step_exchange.rs) |
+| 7–8. Prior work and scope | The old project at `0473f1b` held research and plans. No code was copied. A production importer needs broader schema and unit handling, placements, additional trim and seam representations, and kernel topology construction and repair. Import, colours and assemblies remain outside this version. Unsupported exact geometry is refused before publication. |
+| 9–10. Demo and handoff | The Exchange demo passed **five consecutive runs**. The manual dialog driver now covers STEP. Its native-panel run was skipped as requested. The app test delivered the substitute reply, and I inspected the button on the hidden Metal window. All app instances exited. [Release frame](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/v018/exchange-coupon-frame.png) |
+
+**Release verification.** The release build passed. `CARGO_BUILD_JOBS=4 cargo test --release --offline --no-fail-fast` passed **1,043 distinct tests, 0 failed**. The one ignored timing test passed separately, as did all 17 vendored facade tests. All **17 other release demos** passed. On an earlier integration run, v0.1.1 timed out waiting for the radius field after Save and Undo. It passed unchanged on a quiet retry and on the final build. STEP also reproduced the calculated volumes for v0.15’s rotated boss and pocket and v0.17’s repaired two-island part. [Suite](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/v018/outlines/tests.log) · [Demos](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/v018/outlines/demos.tsv) · [Retry](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/v018/delivery/v0.1.1-retry.log)
+
+**Exact-build timings in milliseconds.** The paired columns are medians of seven alternating fresh-process runs. STEP uses five runs. The rebuilt v0.14.5 tag also exceeded the owner’s idle figures on this shared machine. STEP builds the tagged recipe used by the window, including face and edge identities. Serialization follows the timed build. [Paired measurements](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/v018/outlines/paired.tsv) · [STEP timings](/private/tmp/claude-501/-Users-edwardtan-git-solid-new/e653c8ab-5a1e-4355-9e31-e349e226bf59/scratchpad/codex/v018/outlines/timings.txt)
+
+| Sample | v0.14.5 idle | v0.14.5 paired | v0.18 paired | v0.18 STEP |
+|---|---:|---:|---:|---:|
+| Flange | 926 | 1,126 | 1,073 | 1,570 |
+| Bracket | 954 | 1,115 | 1,097 | 1,426 |
+| Plate | 201 | 232 | 236 | 314 |
+
+**Integration.** The existing v0.12 demo now expects 27 toolbar buttons. The manual dialogs driver adds STEP selection, cancellation and filename-collision checks. Shared edits touched `app/src/main.rs`, the exact engine and worker interfaces, and the vendored kernel facade. Exchange preserves the document format. The architect can mark v0.18 delivered and record AP214 and the verification tolerance alongside N-052. No AGENTS change is needed.
+
+**First three things to try by hand**
+
+1. Open the coupon in SolidWorks. Check for one solid, measure the 3 mm hub fillet, inspect the spline wall and compare the volume with **89,970.100 mm³**.
+2. Open `plate.step`. Look for two bodies named **Union 1** with a combined volume of **39,001.150 mm³**.
+3. Export a box alongside a 33-copy pattern. Check the omission message, hide the box, retry the same destination and verify that the original file survives.
