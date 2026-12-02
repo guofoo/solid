@@ -29,8 +29,9 @@ inch units, partial imports and refusal of a broken file.
   assembly occurrences and non-rigid placements require a different export from the
   originating system. Colour, annotations and design history are outside this exchange.
 - A spline trim that crosses its parameter seam, or a revolution with an unbounded
-  radial generating line, can be refused. For swept surfaces, export with the 3D curve
-  as the preferred trim. The refusal identifies the solid and boundary.
+  radial generating line, can be refused. For swept surfaces or surfaces with implicit
+  uniform knots, export with the 3D curve as the preferred trim. The refusal identifies
+  the solid and boundary.
 
 ## v0.25 “Sketch more” (2026-12-02)
 

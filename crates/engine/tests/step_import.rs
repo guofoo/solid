@@ -461,6 +461,16 @@ fn preferred_planar_spline_and_circle_pcurves_match_their_three_dimensional_edge
     close(sole(&tetra).volume(), 1. / 6.);
     assert!(error(&tetra.replace("(#400,#401)", "(#401,#400)")).contains("direction"));
 
+    let implicit = additional(&tetra, "#411=CARTESIAN_POINT('',(1.,1.,0.));").replace(
+        "PLANE('',#57)",
+        "QUASI_UNIFORM_SURFACE('',1,1,((#1,#2),(#3,#411)),.UNSPECIFIED.,.F.,.F.,.F.)",
+    );
+    assert!(error(&implicit).contains("Export explicit knots"));
+    close(
+        sole(&implicit.replace(".PCURVE_S1.", ".CURVE_3D.")).volume(),
+        1. / 6.,
+    );
+
     let cylinder = include_str!("step_fixtures/cylinder-seam.step");
     let disk = additional(
         &cylinder.replace("#13,#13,#9,.T.", "#13,#13,#410,.T."),
@@ -576,4 +586,45 @@ fn omitted_placement_axes_use_the_step_projected_defaults() {
     check(&tilted_y, [0., 0., 0., 1., 1., 1.]);
     assert!(error(&tilted_y.replace("(1.,2.,1.)", "(1.,0.,1.)")).contains("second axis"));
     assert!(error(&tilted_y.replace("(1.,2.,1.)", "(1.,-2.,1.)")).contains("reflects"));
+}
+
+#[test]
+fn implicit_spline_knots_describe_the_same_analytic_trimmed_body() {
+    let base = additional(
+        &mm_tetra(),
+        r#"
+#401=CARTESIAN_POINT('',(0.5,0.,0.));
+#402=CARTESIAN_POINT('',(1.,1.,0.));
+#403=CARTESIAN_POINT('',(-0.5,0.,0.));
+#404=CARTESIAN_POINT('',(1.5,0.,0.));"#,
+    );
+    for form in ["BEZIER", "QUASI_UNIFORM", "UNIFORM"] {
+        let pts = if form == "UNIFORM" {
+            "(#403,#401,#404)"
+        } else {
+            "(#1,#401,#2)"
+        };
+        for rational in [false, true] {
+            let curve = if rational {
+                format!("({form}_CURVE() BOUNDED_CURVE() B_SPLINE_CURVE(2,{pts},.UNSPECIFIED.,.F.,.F.) CURVE() GEOMETRIC_REPRESENTATION_ITEM() RATIONAL_B_SPLINE_CURVE((1.,1.,1.)) REPRESENTATION_ITEM(''))")
+            } else {
+                format!("{form}_CURVE('',2,{pts},.UNSPECIFIED.,.F.,.F.)")
+            };
+            let net = "((#1,#2),(#3,#402))";
+            let surface = if rational {
+                format!("({form}_SURFACE() BOUNDED_SURFACE() B_SPLINE_SURFACE(1,1,{net},.UNSPECIFIED.,.F.,.F.,.F.) GEOMETRIC_REPRESENTATION_ITEM() RATIONAL_B_SPLINE_SURFACE(((1.,1.),(2.,2.))) REPRESENTATION_ITEM('') SURFACE())")
+            } else {
+                format!("{form}_SURFACE('',1,1,{net},.UNSPECIFIED.,.F.,.F.,.F.)")
+            };
+            let source = base
+                .replace("LINE('',#1,#21)", &curve)
+                .replace("PLANE('',#57)", &surface);
+            let body = sole(&source);
+            assert_eq!(body.face_count(), 4);
+            close(body.volume(), 1. / 6.);
+            close(body.area(), (3. + 3f64.sqrt()) / 2.);
+            let reopened = ImportedBody::from_step_source(body.step()).unwrap();
+            close(reopened.volume(), body.volume());
+        }
+    }
 }

@@ -153,6 +153,9 @@ pub(super) fn check(
 ) -> R<()> {
     let a = g.file.fields(id, "PCURVE")?;
     let sid = a.at(1)?.id()?;
+    if g.file.normalized_uv.contains(&sid) {
+        return Err(format!("surface #{sid} has implicit uniform knots. Export explicit knots or use its 3D edge curves as the preferred trims."));
+    }
     let rep = g
         .file
         .fields(a.at(2)?.id()?, "DEFINITIONAL_REPRESENTATION")?;

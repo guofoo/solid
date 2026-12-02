@@ -1,5 +1,5 @@
 //! ISO 10303-21 exchange structure. Keep reference identity and complex components.
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 pub type Id = u64;
 pub type R<T> = Result<T, String>;
 #[derive(Debug, Clone)]
@@ -59,6 +59,7 @@ impl Value {
 pub type Record = Vec<(String, Vec<Value>)>;
 pub struct File {
     pub rows: BTreeMap<Id, Record>,
+    pub normalized_uv: BTreeSet<Id>,
 }
 impl File {
     pub fn row(&self, id: Id) -> R<&Record> {
@@ -377,13 +378,15 @@ pub fn parse(src: &str) -> R<File> {
     p.kw("DATA")?;
     p.need(b';')?;
     let mut rows = BTreeMap::new();
+    let mut normalized_uv = BTreeSet::new();
     while {
         p.skip()?;
         p.peek() == b'#'
     } {
         let id = p.id()?;
         p.need(b'=')?;
-        let row = p.record()?;
+        let mut row = p.record()?;
+        super::spline_form::expand(&mut row, id, &mut normalized_uv);
         if rows.insert(id, row).is_some() {
             return Err(p.err(&format!("entity #{id} occurs twice")));
         }
@@ -396,5 +399,8 @@ pub fn parse(src: &str) -> R<File> {
     if p.i != p.src.len() {
         return Err(p.err("unexpected text after the exchange structure"));
     }
-    Ok(File { rows })
+    Ok(File {
+        rows,
+        normalized_uv,
+    })
 }

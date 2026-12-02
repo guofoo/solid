@@ -5,6 +5,7 @@ mod part21;
 mod pcurve;
 mod placements;
 mod source;
+mod spline_form;
 mod swept;
 mod topology;
 mod units;
