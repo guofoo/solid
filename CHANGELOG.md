@@ -35,7 +35,9 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 - Click an End, hole Kind or screw Size, Plane, Axis or Direction to choose its
   value from a list. Revolve lists the loose lines of its own sketch. The Section
-  Plane field uses the same list as Mirror. Existing typed field edits still work.
+  Plane field and a construction plane's From use the same list as Mirror.
+  Existing typed field edits still work. Still typed: a Hole's Depth "through"
+  and a Sketch Row's direction (N-077).
 - Right-click and choose **Select Other** to pick a face or edge behind the
   first one. The list reads front to back. In Wireframe you can click a rear
   edge directly. Where two edges overlap on screen, Select Other offers both.

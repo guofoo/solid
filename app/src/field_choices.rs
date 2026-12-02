@@ -312,4 +312,30 @@ mod tests {
             ]
         );
     }
+
+    #[test]
+    fn choosing_a_word_from_the_list_edits_the_field_as_typing_it_would() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let plate = app.s.doc.add(ShapeKind::Box);
+        let pick = FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] };
+        let hole = app.s.doc.hole(plate, 2., None, pick).unwrap();
+        let mirror = app.s.doc.mirror(hole, Plane3::Xy, 0., true).unwrap();
+        app.document_changed(&mut cx);
+        app.pick_row(&mut cx, mirror, false, false);
+        let menu = app.ui.widget(&cx, ids!(tree_menu)).widget_uid();
+        app.open_field_choice(&mut cx, live_id!(param0));
+        let actions = cx.capture_actions(|cx| cx.widget_action(menu, tree_menu::MenuAction::Chosen(1)));
+        assert!(app.take_menu_command(&mut cx, &actions));
+        assert!(matches!(app.s.doc.item(mirror).unwrap().kind, Kind::Mirror { plane: Plane3::Xz, .. }));
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Plane Top");
+        // A numeric field opens no list, and a list for another row is not applied.
+        app.open_field_choice(&mut cx, live_id!(param1));
+        let actions = cx.capture_actions(|cx| cx.widget_action(menu, tree_menu::MenuAction::Chosen(0)));
+        assert!(!app.take_menu_command(&mut cx, &actions));
+        app.open_field_choice(&mut cx, live_id!(param0));
+        app.pick_row(&mut cx, hole, false, false);
+        let actions = cx.capture_actions(|cx| cx.widget_action(menu, tree_menu::MenuAction::Chosen(0)));
+        app.take_menu_command(&mut cx, &actions);
+        assert!(matches!(app.s.doc.item(mirror).unwrap().kind, Kind::Mirror { plane: Plane3::Xz, .. }));
+    }
 }
