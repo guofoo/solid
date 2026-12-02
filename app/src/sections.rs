@@ -165,7 +165,11 @@ impl State {
     pub(super) fn start_sections(&mut self, command: Sections) -> String {
         match self.section_job(command) {
             Ok(job) => {
-                self.section_worker.get_or_insert_with(build_worker).submit_first(job);
+                if let Err(reason) = ensure_build_worker(&mut self.section_worker) {
+                    self.pending_sections = None;
+                    return reason;
+                }
+                self.section_worker.as_ref().unwrap().submit_first(job);
                 format!("Building {command:?}")
             }
             Err(reason) => reason,

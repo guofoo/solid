@@ -1,4 +1,5 @@
 //! Close an open sketch against the section of the stock in its own plane.
+use crate::FeatureRefusal;
 use crate::{BuildError, Outline, Profile, Segment, Solid, SweepPath, P2};
 use makepad_csg_cad::{
     measure::{section_plane, PlaneFrame},
@@ -85,21 +86,15 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
         .iter()
         .flat_map(|r| r.loops().map(|l| l.as_slice()))
         .collect();
-    let end = |p: P2, q: P2, label: &str| {
+    let end = |p: P2, q: P2, missing: FeatureRefusal| {
         let mid = [(p[0] + q[0]) * 0.5, (p[1] + q[1]) * 0.5];
-        hits(mid, p, &rings).first().copied().ok_or_else(|| {
-            BuildError::new(format!(
-                "Rib is open at its {label} end: the line does not reach the part."
-            ))
-        })
+        hits(mid, p, &rings).first().copied().ok_or(missing)
     };
     let len = chain.len();
-    let first = end(chain[0], chain[1], "first")?;
-    let last = end(chain[len - 1], chain[len - 2], "last")?;
+    let first = end(chain[0], chain[1], FeatureRefusal::RibFirstEndOpen)?;
+    let last = end(chain[len - 1], chain[len - 2], FeatureRefusal::RibLastEndOpen)?;
     if first.ring != last.ring || first.edge == last.edge || distance(first.point, last.point) < EPS {
-        return Err(BuildError::new(
-            "Rib is open: the two ends do not bound a space against the same section of the part.",
-        ));
+        return Err(FeatureRefusal::RibEndsDoNotEnclose.into());
     }
     let ring = rings[first.ring];
     let mut border = chain.to_vec();
@@ -112,7 +107,7 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
                 .iter()
                 .any(|h| h.t > EPS && h.t < 1. - EPS)
         {
-            return Err(BuildError::new("The Rib line crosses material between its ends."));
+            return Err(FeatureRefusal::RibCrossesMaterial.into());
         }
     }
     // Region boundaries have material on the left. Only keep walks whose
@@ -166,9 +161,7 @@ fn close(regions: &[Region], chain: &[P2], flipped: bool) -> Result<Pocket, Buil
         .into_iter()
         .nth(usize::from(flipped))
         .map(|(_, p)| p)
-        .ok_or_else(|| {
-            BuildError::new("Rib is open on this side: the line and the part do not enclose a space.")
-        })
+        .ok_or_else(|| FeatureRefusal::RibOpenSide.into())
 }
 
 pub(crate) fn tool(
@@ -179,20 +172,18 @@ pub(crate) fn tool(
     planar: Option<&std::collections::HashSet<u32>>,
 ) -> Result<Solid, BuildError> {
     if !thickness.is_finite() || thickness <= 0. {
-        return Err(BuildError::new("Rib thickness must be positive."));
+        return Err(FeatureRefusal::RibThickness.into());
     }
     if path.closed || path.segments.is_empty() {
-        return Err(BuildError::new(
-            "Rib needs one open line or one connected chain of lines.",
-        ));
+        return Err(FeatureRefusal::RibOpenChain.into());
     }
     let mut chain = vec![path.start];
     for segment in &path.segments {
         let Segment::Line { to } = segment else {
-            return Err(BuildError::new("Rib needs straight sketch lines."));
+            return Err(FeatureRefusal::RibStraightLines.into());
         };
         if distance(*chain.last().unwrap(), *to) < EPS {
-            return Err(BuildError::new("A Rib line has zero length."));
+            return Err(FeatureRefusal::RibZeroLength.into());
         }
         chain.push(*to);
     }
@@ -213,9 +204,7 @@ pub(crate) fn tool(
             (lo.min(z), hi.max(z))
         });
     if hi < -EPS || lo > EPS {
-        return Err(BuildError::new(
-            "The Rib sketch plane does not pass through the part.",
-        ));
+        return Err(FeatureRefusal::RibPlaneMissesStock.into());
     }
     // At an end face, slice just inside the stock. The centred prism can
     // extend beyond that face while remaining joined on the material side.
@@ -230,9 +219,7 @@ pub(crate) fn tool(
                 .closest(frame.point(p))
                 .is_some_and(|(gap, _, tri)| gap < EPS * 4. && planar.contains(&mesh.tag(tri as usize)));
             if !supported {
-                return Err(crate::approximation::unsupported(
-                    "a curved Rib contact requires a tessellated section",
-                ));
+                return Err(crate::approximation::Approximation::CurvedRibContact.into());
             }
         }
     }
@@ -242,9 +229,7 @@ pub(crate) fn tool(
         let other = close(&section_plane(mesh, &frame), &chain, flipped)?.outline;
         if contour.len() != other.len() || contour.iter().zip(other).any(|(&a, b)| distance(a, b) > EPS * 4.)
         {
-            return Err(BuildError::new(
-                "The supporting walls change across the Rib thickness.",
-            ));
+            return Err(FeatureRefusal::RibWallsChange.into());
         }
     }
     let outline = Outline::Path {

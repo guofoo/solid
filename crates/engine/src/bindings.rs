@@ -75,9 +75,11 @@ fn index<'a>(names: impl Iterator<Item=(usize,&'a PickName)> + Clone, name: &Pic
         _ => {}
     }
     let reason = if hits.1.is_some() || name.faces.len() == 1 && candidates().take(2).count() > 1 {
-        format!("has split. {split_help}")
-    } else { "is gone.".into() };
-    Err(BuildError::new(format!("{label}: {} {reason}",name.description)))
+        BuildError::new(format!("{} has split. {split_help}", name.description))
+    } else {
+        BuildError::missing_pick(format!("{} is gone.", name.description))
+    };
+    Err(reason.with_feature(label))
 }
 
 fn distance_squared(a: crate::P3, b: crate::P3) -> f64 {
@@ -381,18 +383,18 @@ impl Bindings {
             frame
         } else {
             let mesh = build(&source, ResolveInput::SketchPlane)?.ok_or_else(|| {
-                BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
+                BuildError::about_feature(&on.sketch, format_args!("could not verify {}.", on.name.description))
             })?;
             let normal = if mesh.exact {
                 None
             } else {
                 Some(source.preview_plane_normal(&on.name).ok_or_else(|| {
-                    BuildError::new(format!("{}: could not verify {}.", on.sketch, on.name.description))
+                    BuildError::about_feature(&on.sketch, format_args!("could not verify {}.", on.name.description))
                 })?)
             };
             input_mesh = Some(mesh.clone());
             mesh.sketch_plane_with_normal(&on.name, &on.grid, on.plane, normal)
-                .map_err(|e| BuildError::new(format!("{}: {}", on.sketch, e.message)))?
+                .map_err(|e| e.with_feature(&on.sketch))?
         };
         if prior.is_none() || !self.hints.iter().any(|h| h.item == on.id && h.source == source) {
             self.hints.push(Hint {
@@ -466,14 +468,13 @@ impl Bindings {
                     _ => ResolveInput::Exact,
                 };
                 let mesh = build(stock, target)?.ok_or_else(|| {
-                    let reason = match end {
+                    match end {
                         crate::ExtrusionLimit::Face(name) if name.faces.iter().any(|face| !stock.has_origin(face)) =>
-                            format!("{} is gone.", name.description),
-                        crate::ExtrusionLimit::Face(name) => format!("Could not verify {} on the input.", name.description),
-                        crate::ExtrusionLimit::Next => "Up to Next needs an exact input.".into(),
-                        _ => "Could not find the stock's bounds for Through All.".into(),
-                    };
-                    BuildError::new(reason)
+                            BuildError::missing_pick(format!("{} is gone.", name.description)),
+                        crate::ExtrusionLimit::Face(name) => BuildError::new(format!("Could not verify {} on the input.", name.description)),
+                        crate::ExtrusionLimit::Next => BuildError::new("Up to Next needs an exact input."),
+                        _ => BuildError::new("Could not find the stock's bounds for Through All."),
+                    }
                 })?;
                 let empty = || Box::new(Solid::Invalid("Missing extrusion input.".into()));
                 *s = crate::extrusion_end::resolve(
@@ -492,10 +493,9 @@ impl Bindings {
                 let place = |v| std::array::from_fn(|i| turn(v)[i] + repeat.position[i]);
                 let mut lookup = |name: &PickName, feature: &str| -> Result<_, BuildError> {
                     build(solid, ResolveInput::Exact)?.ok_or_else(|| {
-                        let reason = if name.faces.iter().any(|face| !solid.has_origin(face)) {
-                            format!("{} is gone.", name.description)
-                        } else { format!("Could not verify {} on the {feature} input.", name.description) };
-                        BuildError::new(reason)
+                        if name.faces.iter().any(|face| !solid.has_origin(face)) {
+                            BuildError::missing_pick(format!("{} is gone.", name.description))
+                        } else { BuildError::new(format!("Could not verify {} on the {feature} input.", name.description)) }
                     })
                 };
                 let axis_help = "Choose X, Y or Z in Axis, or recreate the pattern with another pick.";
@@ -602,15 +602,9 @@ impl Bindings {
             let Some(mesh) = build(source)? else {
                 if let Some(name) = tag.picks.iter().flatten().next() {
                     if name.faces.iter().any(|f| !source.has_origin(f)) {
-                        return Err(BuildError::new(format!(
-                            "{}: {} is gone.",
-                            tag.label, name.description
-                        )));
+                        return Err(BuildError::missing_pick(format!("{} is gone.", name.description)).with_feature(&tag.label));
                     }
-                    return Err(BuildError::new(format!(
-                        "{}: could not verify {} on its input.",
-                        tag.label, name.description
-                    )));
+                    return Err(BuildError::about_feature(&tag.label, format_args!("could not verify {} on its input.", name.description)));
                 }
                 return Ok(());
             };

@@ -1,4 +1,5 @@
 //! Geometry of the recess at the entry to a drilled hole, in millimetres.
+use crate::FeatureRefusal;
 use crate::BuildError;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -30,9 +31,7 @@ impl HoleShape {
             Self::Counterbore { diameter, depth } => (diameter, diameter / 2., depth),
             Self::Countersink { diameter, angle } => {
                 if !(angle > 0. && angle < 180.) {
-                    return Err(BuildError::new(
-                        "The countersink included angle must be between 0 and 180 degrees.",
-                    ));
+                    return Err(FeatureRefusal::CountersinkAngle.into());
                 }
                 (
                     diameter,
@@ -42,14 +41,10 @@ impl HoleShape {
             }
         };
         if !diameter.is_finite() || diameter <= drill {
-            return Err(BuildError::new(
-                "The recess diameter must be larger than the drill diameter.",
-            ));
+            return Err(FeatureRefusal::RecessDiameter.into());
         }
         if !depth.is_finite() || depth <= 0. || blind.is_some_and(|d| d < depth) {
-            return Err(BuildError::new(
-                "The recess needs a positive depth within the drilled hole.",
-            ));
+            return Err(FeatureRefusal::RecessDepth.into());
         }
         Ok(Some(Recess {
             bottom,
@@ -125,9 +120,7 @@ impl HoleShape {
                 let slope = clearance / radius;
                 let fraction = 1. - slope * (r.mouth - r.bottom) / r.depth;
                 if fraction <= 0. {
-                    return Err(BuildError::new(
-                        "The countersink opens into the supporting face at this angle.",
-                    ));
+                    return Err(FeatureRefusal::CountersinkOpensIntoFace.into());
                 }
                 let extension = r.mouth * slope / fraction;
                 heads.push(cutter(r.bottom, r.outer_radius(extension), r.depth, extension));

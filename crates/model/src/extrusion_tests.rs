@@ -225,7 +225,7 @@ fn a_boss_reaches_the_named_rim_as_the_enclosure_grows_and_reports_a_removed_rim
     assert!(recovery.omitted.contains(&boss));
     assert!((recovery.rows[&boss].mesh.as_ref().unwrap().volume
         - recovery.rows[&stock].mesh.as_ref().unwrap().volume).abs() < 1e-8);
-    assert!(recovery.rows[&boss].reason.as_deref().unwrap().contains(&rim.description));
+    assert!(recovery.rows[&boss].reason().unwrap().contains(&rim.description));
 }
 
 #[test]

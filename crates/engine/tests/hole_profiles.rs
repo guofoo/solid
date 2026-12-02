@@ -167,24 +167,22 @@ fn mirrors_and_bolt_circles_copy_the_whole_drill_profile() {
 #[test]
 fn a_recess_cannot_invert_its_radii_or_extend_past_the_pilot() {
     let mut engine = MeshEngine::new();
-    for shape in [
-        HoleShape::Counterbore {
-            diameter: 4.,
-            depth: 1.,
-        },
-        HoleShape::Counterbore {
-            diameter: 6.,
-            depth: 8.,
-        },
-        HoleShape::Countersink {
-            diameter: 6.,
-            angle: 180.,
-        },
-        HoleShape::Countersink {
-            diameter: 12.,
-            angle: 20.,
-        },
+    for (shape, refusal) in [
+        (HoleShape::Counterbore { diameter: 4., depth: 1. }, FeatureRefusal::RecessDiameter),
+        (HoleShape::Counterbore { diameter: 6., depth: 8. }, FeatureRefusal::RecessDepth),
+        (HoleShape::Countersink { diameter: 6., angle: 180. }, FeatureRefusal::CountersinkAngle),
+        (HoleShape::Countersink { diameter: 12., angle: 20. }, FeatureRefusal::RecessDepth),
     ] {
-        assert!(engine.build(&hole(shape, 4., Some(5.))).is_err(), "{shape:?}");
+        let solid = hole(shape, 4., Some(5.));
+        for error in [
+            engine.build(&solid).unwrap_err(),
+            MeshEngine::mesh_only().build(&solid).unwrap_err(),
+        ] {
+            assert_eq!(error.feature_refusal(), Some(refusal));
+            assert_eq!(error.message, refusal.message());
+        }
+        let result = StepFile::default().add("Hole", &solid, [0.; 3], [0.; 3]);
+        assert!(matches!(result, Err(StepError::Omitted(StepOmission::Failed(error)))
+            if error.feature_refusal() == Some(refusal)));
     }
 }

@@ -1,7 +1,7 @@
 use crate::mesh_engine::check_cancelled;
 use crate::approximation::unsupported as explain;
 use crate::{BoolMode, BuildError, Plane3, Solid, P3};
-use makepad_csg_graph::{self as g, BrepEngine, BrepOp as Op, Graph, NodeId};
+use makepad_csg_graph::{self as g, BrepOp as Op, Graph, NodeId};
 
 pub(super) const CHORD: f64 = 0.05;
 
@@ -448,7 +448,7 @@ pub(super) fn lower(
             let source = child(graph, body)?;
             let input_steps = g::eval::brep_steps(graph, source);
             let composite = input_steps.iter().any(|step| matches!(step.op, Op::Boolean { .. }));
-            let input = worker.mesh(input_steps.clone(), CHORD, Some(stop))?;
+            let input = worker.mesh_diagnostic(input_steps.clone(), CHORD, Some(stop))?;
             let mut filters = Vec::new();
             let mut length = 0.;
             if !edges.is_empty() || !matches!(unplaced(body), Solid::Box { .. }) {
@@ -502,7 +502,7 @@ pub(super) fn lower(
                 Op::Chamfer { size, edges }
             };
             let blend = node(graph, op, &[source])?;
-            let result = worker.mesh(g::eval::brep_steps(graph, blend), CHORD, Some(stop))?;
+            let result = worker.mesh_diagnostic(g::eval::brep_steps(graph, blend), CHORD, Some(stop))?;
             crate::finish::check_blend_bounds(
                 &input,
                 &result,
@@ -525,7 +525,7 @@ pub(super) fn lower(
             crate::shell::check_cavity(solid, thickness, open)?;
             let source = child(graph, solid)?;
             let steps = g::eval::brep_steps(graph, source);
-            let mesh = worker.mesh(steps.clone(), CHORD, Some(stop))?;
+            let mesh = worker.mesh_diagnostic(steps.clone(), CHORD, Some(stop))?;
             let normals = open.iter().copied().map(crate::finish::normal).collect::<Result<Vec<_>, _>>()?;
             crate::shell::check_spans(&mesh, thickness, normals.iter().copied())?;
             let openings = if open.is_empty() {
@@ -552,7 +552,7 @@ pub(super) fn lower(
         Solid::Rib { solid: ref body, ref path, thickness, flipped } => {
             let stock = child(graph, body)?;
             let steps = g::eval::brep_steps(graph, stock);
-            let mesh = worker.mesh(steps.clone(), CHORD, Some(stop))?;
+            let mesh = worker.mesh_diagnostic(steps.clone(), CHORD, Some(stop))?;
             let (_, faces) = worker.entities_cancellable(steps, Some(stop))?;
             let planar = faces.iter().any(|f| f.normal.is_none()).then(||
                 faces.iter().filter(|f| f.normal.is_some()).map(|f| f.id).collect());
@@ -569,7 +569,7 @@ pub(super) fn lower(
                 _ => return Err(unsupported()),
             };
             let source = child(graph, body)?;
-            let mesh = worker.mesh(g::eval::brep_steps(graph, source), CHORD, Some(stop))?;
+            let mesh = worker.mesh_diagnostic(g::eval::brep_steps(graph, source), CHORD, Some(stop))?;
             let tools = shape.cutters(&mesh, diameter, depth, entries, seed, stop)?;
             origins.hole_row = Some(tools.row);
             let mut heads = Vec::new();

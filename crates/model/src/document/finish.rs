@@ -270,7 +270,7 @@ impl Document {
             }
         }
         *self.items.iter_mut().find(|i| i.id == id).expect("the modifier remains in its original slot") = child;
-        self.changed();
+        self.structure_changed();
         true
     }
 }

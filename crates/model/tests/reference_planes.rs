@@ -455,7 +455,8 @@ fn a_failed_rib_passes_its_stock_to_history_and_delete_restores_its_sketch() {
     let history = doc.build_history(rib,&mut engine,&|| false).unwrap();
     assert!(history.omitted.contains(&rib));
     let row = &history.rows[&rib];
-    assert!(row.reason.as_ref().is_some_and(|r|r.contains("open on this side")));
+    assert_eq!(row.failure.as_ref().unwrap().feature_refusal(), Some(solid_engine::FeatureRefusal::RibOpenSide));
+    assert!(row.reason().unwrap().contains("open on this side"));
     assert!((row.mesh.as_ref().unwrap().volume - 54720.).abs()<0.0005);
     doc.set_suppressed(rib,true);
     let reopened = Document::from_json(&doc.to_json()).unwrap();

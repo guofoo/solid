@@ -229,7 +229,7 @@ fn a_shortened_plate_rejects_a_conflicting_dimension_and_keeps_the_authored_sket
         history
             .rows
             .get(&sk)
-            .and_then(|r| r.reason.as_ref())
+            .and_then(|r| r.reason())
             .is_some_and(|r| r.contains(&label)),
         "the failing sketch must own the history diagnostic"
     );
@@ -249,7 +249,7 @@ fn a_shortened_plate_rejects_a_conflicting_dimension_and_keeps_the_authored_sket
         )
         .unwrap();
     let later = with_later_hole.build_history(hole, &mut eng, &|| false).unwrap();
-    assert!(later.rows[&hole].reason.is_none());
+    assert!(later.rows[&hole].reason().is_none());
     assert!(
         (later.rows[&hole].mesh.as_ref().unwrap().volume - (36000. - 10. * std::f64::consts::PI)).abs()
             < 1e-6

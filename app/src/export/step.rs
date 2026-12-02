@@ -1,11 +1,12 @@
 use super::{EncodedExport, Format, State};
 use makepad_widgets::makepad_platform::thread::SignalToUI;
+use solid_engine::{BuildError, StepError, StepOmission};
 use solid_model::{Document, HistoryBuild, Item, ItemId};
 use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::Receiver;
 
 pub(super) enum StepRoot {
-    Unavailable(String),
+    Unavailable(StepOmission),
     Partial {
         omitted: HashSet<ItemId>,
         features: Vec<String>,
@@ -23,10 +24,9 @@ impl StepRoot {
             let reason = mesh
                 .approximation_reason()
                 .unwrap_or("only approximate geometry is available");
-            return Some(Self::Unavailable(format!(
-                "approximate: {reason}, without {} (failed)",
-                features.join(", ")
-            )));
+            return Some(Self::Unavailable(StepOmission::Approximate(format!(
+                "{reason}, without {} (failed)", features.join(", ")
+            ))));
         }
         Some(Self::Partial {
             omitted: history.omitted.clone(),
@@ -47,15 +47,15 @@ impl State {
             }
             if let Some(partial) = self.history.parts.get(&root.id).and_then(|h| StepRoot::surviving(&doc, root.id, h)) {
                 settled.insert(root.id, partial);
-            } else if let Some(reason) = self.failure_text(root.id) {
-                settled.insert(root.id, StepRoot::Unavailable(reason));
+            } else if let Some(error) = self.build_failure(root.id) {
+                settled.insert(root.id, StepRoot::Unavailable(StepOmission::Failed(error)));
             } else if let Some(why) = self
                 .bodies
                 .get(&root.id)
                 .filter(|b| b.current && !b.mesh.exact)
                 .and_then(|b| b.mesh.approximation_reason())
             {
-                settled.insert(root.id, StepRoot::Unavailable(format!("approximate: {why}")));
+                settled.insert(root.id, StepRoot::Unavailable(StepOmission::Approximate(why.into())));
             }
         }
         let (send, receive) = std::sync::mpsc::channel();
@@ -93,15 +93,9 @@ pub(super) fn encode_step(
                     );
                 }
             }
-            Err(solid_engine::StepError::Omitted(why)) => {
-                let named = why
-                    .strip_prefix(&root.name)
-                    .is_some_and(|rest| rest.starts_with(": ") || rest.starts_with(" waits for "));
-                fallback.push(if named {
-                    why
-                } else {
-                    format!("{}: {why}", root.name)
-                });
+            Err(StepError::Omitted(why)) => {
+                let named = matches!(&why, StepOmission::Failed(error) if error.names_feature(&root.name));
+                fallback.push(if named { why.to_string() } else { format!("{}: {why}", root.name) });
             }
             Err(solid_engine::StepError::Encoding(why)) => {
                 return Err(format!("Could not export {}: {why}", root.name))
@@ -133,9 +127,8 @@ fn add_root(
     settled: Option<&StepRoot>,
     absent: &mut Vec<String>,
 ) -> Result<(f64, f64), solid_engine::StepError> {
-    use solid_engine::StepError;
     let mut add = |recipe: Option<solid_engine::Solid>| {
-        let solid = recipe.ok_or_else(|| StepError::Omitted("no solid recipe".into()))?;
+        let solid = recipe.ok_or_else(|| StepError::Omitted(StepOmission::Failed(BuildError::new("no solid recipe"))))?;
         file.add(&root.name, &solid, root.position, root.rotation)
     };
     let recovered;
@@ -144,7 +137,7 @@ fn add_root(
         None => {
             let full = add(doc.tagged_solid_of(root.id));
             match &full {
-                Err(StepError::Omitted(why)) if !why.starts_with("approximate:") => {}
+                Err(StepError::Omitted(StepOmission::Failed(_))) => {}
                 _ => return full,
             }
             let mut engine = solid_engine::MeshEngine::new();
@@ -186,7 +179,7 @@ mod tests {
     fn only_settled_build_reasons_exclude_an_otherwise_writable_recipe() {
         let mut state = State::default();
         let id = state.doc.add(ShapeKind::Box);
-        state.failures.insert(id, "The face is missing".into());
+        state.failures.insert(id, solid_engine::BuildError::new("The face is missing"));
         let receive = state.prepare_step().unwrap();
         assert_eq!(
             receive.recv().unwrap().err().as_deref(),

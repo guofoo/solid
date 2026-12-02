@@ -64,12 +64,14 @@ fn bent_chain_adds_its_polygon_and_an_open_end_names_the_problem() {
         "{}",
         m.volume
     );
-    for (line, flip, words) in [
-        ([[6., 36.], [36., 38.]], false, "end"),
-        ([[6., 36.], [36., 6.]], true, "open on this side"),
+    for (line, flip, cause) in [
+        ([[6., 36.], [36., 38.]], false, FeatureRefusal::RibLastEndOpen),
+        ([[36., 38.], [6., 36.]], false, FeatureRefusal::RibFirstEndOpen),
+        ([[6., 36.], [36., 6.]], true, FeatureRefusal::RibOpenSide),
     ] {
         let error = engine.build(&rib(stock(6., 60.), &line, flip)).unwrap_err();
-        assert!(error.message.contains(words), "{}", error.message);
+        assert_eq!(error.feature_refusal(), Some(cause));
+        assert_eq!(error.message, cause.message());
     }
 }
 
@@ -140,4 +142,26 @@ fn a_centred_rib_on_an_end_face_joins_across_the_inside_half_its_thickness() {
     let m = MeshEngine::new().build(&recipe).unwrap();
     assert!(m.exact && (m.volume - (80. * 684. + 2700.)).abs() < 0.0005);
     assert!((m.max[2] - 43.).abs() < 1e-5);
+}
+
+#[test]
+fn a_curved_contact_keeps_its_fallback_reason_through_step_omission() {
+    let stock = Solid::Extrude {
+        profile: Profile {
+            outlines: vec![
+                Outline::Rect { center: [0.; 2], size: [60.; 2] },
+                Outline::Circle { center: [0.; 2], radius: 20. },
+            ],
+        },
+        plane: Plane::Xy,
+        height: 80.,
+        both: true,
+    };
+    let rib = rib(stock, &[[-10., 3.], [10., 3.]], false);
+    let mesh = MeshEngine::new().build(&rib).unwrap();
+    let reason = "a curved Rib contact requires a tessellated section";
+    assert!(!mesh.exact);
+    assert_eq!(mesh.approximation_reason(), Some(reason));
+    let result = StepFile::default().add("Rib", &rib, [0.; 3], [0.; 3]);
+    assert!(matches!(result, Err(StepError::Omitted(StepOmission::Approximate(why))) if why == reason));
 }

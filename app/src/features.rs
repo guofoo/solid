@@ -308,6 +308,7 @@ impl State {
             Ok(draft) => draft,
             Err(reason) => return reason,
         };
+        if let Err(reason) = ensure_build_worker(&mut self.extrusion_worker) { return reason; }
         let revision = self.doc.revision();
         let (send, prepared) = mpsc::sync_channel(1);
         let omitted = self.history.omitted_items();
@@ -315,7 +316,7 @@ impl State {
         let pending = PendingExtrusion { revision, profile, stock, mode, rollback: self.rollback, omitted, prepared };
         let status = format!("Building {}", pending.name());
         self.pending_extrusion = Some(pending);
-        self.extrusion_worker.get_or_insert_with(build_worker).submit_task(move |_, stop| {
+        self.extrusion_worker.as_ref().unwrap().submit_task(move |_, stop| {
             let answer = draft.build(&mut MeshEngine::new(), stop).map(|cut| {
                 let mesh = cut.mesh().clone();
                 let _ = send.send(cut);
@@ -376,8 +377,9 @@ impl State {
         if feature == Feature::Revolve {
             return match self.revolve_job() {
                 Ok(job) => {
+                    if let Err(reason) = ensure_build_worker(&mut self.revolve_worker) { return reason; }
                     self.pending_revolve = Some((job.revision, job.bodies[0].0));
-                    self.revolve_worker.get_or_insert_with(build_worker).submit_first(job);
+                    self.revolve_worker.as_ref().unwrap().submit_first(job);
                     "Building revolve".into()
                 }
                 Err(reason) => reason,

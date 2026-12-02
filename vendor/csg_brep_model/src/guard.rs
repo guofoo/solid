@@ -9,11 +9,27 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
+/// Categories known at the point a kernel operation fails.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum DiagnosticKind {
+    General,
+    Cancelled,
+    TimedOut,
+    TriangleBudget,
+    Triangles,
+    Volume,
+    Finish,
+    Shell,
+    ShellOffset(String),
+    ShellDetail(String),
+}
+
 /// Why a body could not be built.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum BrepError {
     /// The kernel refused or failed; the message says what it was doing.
     Kernel(String),
+    Classified { kind: DiagnosticKind, message: String },
     /// Bad input from the model.
     Input(String),
     /// A newer edit replaced this build.
@@ -25,10 +41,28 @@ pub enum BrepError {
     Lost { index: usize, message: String },
 }
 
+impl BrepError {
+    pub(crate) fn classify(self, kind: DiagnosticKind) -> Self {
+        match self {
+            Self::Kernel(message) | Self::Input(message) => Self::Classified { kind, message },
+            other => other,
+        }
+    }
+
+    pub(crate) fn diagnostic_kind(&self) -> DiagnosticKind {
+        match self {
+            Self::Cancelled => DiagnosticKind::Cancelled,
+            Self::Classified { kind, .. } => kind.clone(),
+            _ => DiagnosticKind::General,
+        }
+    }
+}
+
 impl std::fmt::Display for BrepError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            BrepError::Kernel(m) | BrepError::Input(m) | BrepError::Lost { message: m, .. } => f.write_str(m),
+            BrepError::Kernel(m) | BrepError::Input(m) | BrepError::Lost { message: m, .. }
+                | BrepError::Classified { message: m, .. } => f.write_str(m),
             BrepError::Cancelled => f.write_str("cancelled by a newer edit"),
             BrepError::Internal(m) => write!(f, "the kernel gave up: {m}"),
         }

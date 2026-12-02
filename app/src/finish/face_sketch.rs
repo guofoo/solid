@@ -153,7 +153,15 @@ impl App {
             return;
         }
         if let Some(ready) = &p.ready {
-            let Ok(at) = ready.try_recv() else { return };
+            let at = match ready.try_recv() {
+                Ok(at) => at,
+                Err(std::sync::mpsc::TryRecvError::Empty) => return,
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.pending_face_sketch = None;
+                    self.status(cx, "The geometry worker stopped before finding the sketch face");
+                    return;
+                }
+            };
             let sketch = p.sketch;
             self.pending_face_sketch = None;
             let answer = self.s.apply_face_sketch(body, sketch, at);

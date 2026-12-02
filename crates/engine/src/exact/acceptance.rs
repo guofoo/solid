@@ -1,7 +1,7 @@
 //! Check the surface the caller actually receives, after conversion to f32.
 use crate::{
     display::{cross, dot, sub},
-    BuildError, Mesh,
+    approximation::Approximation, BuildError, Mesh,
 };
 use std::collections::{hash_map::Entry, HashMap};
 
@@ -18,7 +18,7 @@ pub(super) fn surface(mesh: &Mesh, volume: f64, area: f64, chord: f64) -> Result
     let origin = mesh.min.map(f64::from);
     let mut edges = HashMap::new();
     let mut six_volume = 0.;
-    let invalid = || BuildError::new("The exact triangles do not form a closed, oriented surface.");
+    let invalid = || BuildError::refused("The exact triangles do not form a closed, oriented surface.", Approximation::Triangles);
     for t in mesh.indices.chunks_exact(3) {
         let [a, b, c] =
             [t[0], t[1], t[2]].map(|i| sub(mesh.positions[i as usize].map(f64::from), origin));
@@ -48,8 +48,8 @@ pub(super) fn surface(mesh: &Mesh, volume: f64, area: f64, chord: f64) -> Result
     // approximately A*d. Budget that full layer over the entire exact boundary.
     let enclosed = six_volume / 6.;
     if !(enclosed > 0. && (enclosed - volume).abs() <= area * chord) {
-        return Err(BuildError::new(
-            "The exact triangles disagree with the body's volume.",
+        return Err(BuildError::refused(
+            "The exact triangles disagree with the body's volume.", Approximation::Triangles,
         ));
     }
     Ok(())
@@ -62,7 +62,7 @@ pub(super) fn finish_volume(before: f64, after: f64, size: f64, length: f64) -> 
     let delta = (after - before).abs();
     let slack = before.abs().max(after.abs()) * 1e-9;
     if !(delta > 0. && delta <= size * size * length + slack) {
-        return Err(BuildError::new("The finish changed more material than its edges allow, or changed none."));
+        return Err(BuildError::refused("The finish changed more material than its edges allow, or changed none.", Approximation::Finish));
     }
     Ok(())
 }

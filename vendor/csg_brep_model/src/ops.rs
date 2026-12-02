@@ -4,7 +4,7 @@
 //! extrusions leave their sketch plane along its normal; a revolve turns about Y with
 //! sketch u the radius and v the height.
 
-use crate::guard::BrepError;
+use crate::guard::{BrepError, DiagnosticKind};
 use crate::profile::{sketch_curves, Frame};
 use makepad_csg_brep::blend::fillet_executive::session::FilletSession;
 use makepad_csg_brep::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
@@ -660,22 +660,25 @@ fn shell_refused(k: &Kernel, b: &Body, open: &[FaceId], t: f64, wrong: ShellWron
             }
         }
     }
-    let words = match wrong {
+    let detail = |words: String| (DiagnosticKind::ShellDetail(words.clone()), words);
+    let (kind, message) = match wrong {
         ShellWrong::Crossed(at, face) => match face.map(|f| crate::tess::convex_radius(k, b, f)).transpose()?.flatten() {
-            Some((r, _)) if just_over(r) => just_over_words(r, at),
-            _ => format!("a wall of {} is thicker than the part allows at {}: its inside faces would cross there", mm(t), point(at)),
+            Some((r, _)) if just_over(r) => detail(just_over_words(r, at)),
+            _ => detail(format!("a wall of {} is thicker than the part allows at {}: its inside faces would cross there", mm(t), point(at))),
         },
         wrong => match (over, tightest) {
-            (Some((r, at)), _) => just_over_words(r, at),
-            (None, Some((r, at))) if r <= t + 1e-6 => format!("a wall of {} is thicker than the {} round at {} allows: its inside would turn inside out there", mm(t), mm(r), point(at)),
+            (Some((r, at)), _) => detail(just_over_words(r, at)),
+            (None, Some((r, at))) if r <= t + 1e-6 => detail(format!("a wall of {} is thicker than the {} round at {} allows: its inside would turn inside out there", mm(t), mm(r), point(at))),
             _ => match wrong {
-                ShellWrong::Failed(e) => format!("a wall of {} could not be made in this part (the kernel's inward offset failed: {e})", mm(t)),
-                ShellWrong::Unreadable(e) => format!("a wall of {} could not be made in this part (the kernel's shell could not be measured: {e})", mm(t)),
-                _ => format!("a wall of {} could not be made in this part: the kernel's shell stayed solid inside", mm(t)),
+                ShellWrong::Failed(e) => (DiagnosticKind::ShellOffset(mm(t)),
+                    format!("a wall of {} could not be made in this part (the kernel's inward offset failed: {e})", mm(t))),
+                ShellWrong::Unreadable(e) => (DiagnosticKind::Shell,
+                    format!("a wall of {} could not be made in this part (the kernel's shell could not be measured: {e})", mm(t))),
+                _ => detail(format!("a wall of {} could not be made in this part: the kernel's shell stayed solid inside", mm(t))),
             },
         },
     };
-    Ok(input(words))
+    Ok(BrepError::Classified { kind, message })
 }
 
 /// The body offset by `distance` (negative shrinks). An offset whose faces would run past each
