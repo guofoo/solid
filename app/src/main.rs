@@ -492,7 +492,6 @@ struct State {
     preparing_stl: Option<export::PendingExport>,
     /// A command that would throw away unsaved changes was clicked once; again does it.
     confirm_discard: Option<Discard>,
-    discard_revision: u64,
 }
 
 impl State {
@@ -534,7 +533,7 @@ impl State {
     }
 
     fn drag_begin(&mut self) {
-        self.confirm_discard = None;
+        self.begin_interaction(Interaction::Canvas);
         self.drag_pivot = self.selection_pivot().unwrap_or_default();
         self.drag = Some(self.doc.roots().into_iter()
             .filter(|item| item.visible && self.selection.contains(&item.id) && self.bodies.contains_key(&item.id))
@@ -647,20 +646,11 @@ impl State {
         if !self.accepts_commands() && !ends_press {
             return false;
         }
-        let discard = match command {
-            Command::Discard(kind) => Some(kind),
-            _ => None,
-        };
-        if matches!(self.asked, Some(Asked::OpenSelected(_)))
-            && !(discard == Some(Discard::Open) && self.confirm_discard == discard) {
-            self.asked = None;
+        if let Command::Discard(kind) = command {
+            let modified = self.is_modified();
+            return may_discard(&mut self.confirm_discard, Some(kind), modified);
         }
-        if self.discard_revision != self.doc.revision() {
-            self.confirm_discard = None;
-        }
-        self.discard_revision = self.doc.revision();
-        let modified = self.is_modified();
-        may_discard(&mut self.confirm_discard, discard, modified)
+        true
     }
 
     fn current_result(&self, built: solid_engine::Built) -> Option<solid_engine::Built> {
@@ -725,7 +715,6 @@ impl Default for State {
             file: None,
             preparing_stl: None,
             confirm_discard: None,
-            discard_revision: 0,
         }
     }
 }
@@ -1091,7 +1080,7 @@ impl App {
         match self.commit_reply_field(cx) {
             None => true,
             Some(true) => {
-                self.command(cx, command);
+                self.execute_command(cx, command);
                 false
             }
             Some(false) => {
@@ -1265,7 +1254,6 @@ impl App {
             }
         }
         if !failures.is_empty() {
-            self.s.confirm_discard = None;
             self.status(cx, &failures.join(" "));
         }
     }
@@ -1601,7 +1589,6 @@ impl App {
 
     fn show_export_dialog_when_ready(&mut self, cx: &mut Cx) {
         let Some(result) = self.s.prepared_stl() else { return };
-        self.s.confirm_discard = None;
         match result {
             Ok(stl) => {
                 self.s.asked = Some(Asked::Export(stl));
@@ -1810,6 +1797,11 @@ impl App {
 
     fn command(&mut self, cx: &mut Cx, command: Command) -> bool {
         if self.s.begin_interaction(command.into()) { self.sync_section(cx); }
+        self.execute_command(cx, command)
+    }
+
+    // A reply may resume the command that initiated it without starting a new interaction.
+    fn execute_command(&mut self, cx: &mut Cx, command: Command) -> bool {
         let command = match command {
             Command::Tool(Tool::Select) if self.s.editor.is_some() => Command::Sketch(SketchCommand::Tool(SketchTool::Pick)),
             other => other,
@@ -2000,7 +1992,7 @@ impl MatchEvent for App {
             let revision = self.s.doc.revision();
             if self.commit_fields(cx, Some(actions)) {
                 if let Some((command, original, selection)) = self.waiting_for_field.take() {
-                    if original == revision && selection == self.s.selection { self.command(cx, command); }
+                    if original == revision && selection == self.s.selection { self.execute_command(cx, command); }
                 }
             }
             self.size_action(cx, actions);
@@ -2276,7 +2268,12 @@ impl MatchEvent for App {
             let Some(answer) = action.downcast_ref::<FileDialogAction>() else {
                 continue;
             };
-            self.s.confirm_discard = None;
+            if !matches!((answer, &self.s.asked),
+                (FileDialogAction::FileSelected { .. } | FileDialogAction::FileCancelled { .. }, Some(Asked::Open(_))) |
+                (FileDialogAction::SaveFileSelected { .. } | FileDialogAction::SaveFileCancelled { .. }, Some(Asked::Save | Asked::Export(_)))) {
+                continue;
+            }
+            if self.s.begin_interaction(Interaction::Command) { self.sync_section(cx); }
             let asked = self.s.asked.take();
             match (answer, asked) {
                 (FileDialogAction::FileSelected { paths, .. }, Some(Asked::Open(approved_revision))) => {
@@ -2287,10 +2284,9 @@ impl MatchEvent for App {
                         } else {
                             // The chooser was opened for this revision. A newer edit needs
                             // its own confirmation, with the selected file kept for that click.
-                            self.s.confirm_discard = Some(Discard::Open);
-                            self.s.discard_revision = approved_revision;
+                            self.s.confirm_discard = (self.s.doc.revision() == approved_revision).then_some(Discard::Open);
                             self.s.asked = Some(Asked::OpenSelected(path.clone()));
-                            self.command(cx, open);
+                            self.execute_command(cx, open);
                         }
                     }
                 }
@@ -3273,17 +3269,18 @@ mod tests {
 
     #[test]
     fn a_failed_save_disarms_new_and_preserves_the_active_document() {
-        let mut s = State::default();
-        let id = s.doc.add(ShapeKind::Box);
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let id = app.s.doc.add(ShapeKind::Box);
         let new = Command::Discard(Discard::New);
-        assert!(!s.command_allowed(new));
-        assert!(s.command_allowed(Command::Save));
+        assert!(!app.command(&mut cx, new));
         // An empty path has no file name, so this failure is independent of filesystem permissions.
-        s.path = Some(PathBuf::new());
-        assert!(s.doc.save(s.path.as_ref().unwrap()).is_err());
-        assert!(s.doc.is_modified());
-        assert!(s.doc.item(id).is_some());
-        assert!(!s.command_allowed(new));
+        app.s.path = Some(PathBuf::new());
+        assert!(app.command(&mut cx, Command::Save));
+        wait_for_file(&mut cx, &mut app);
+        assert!(app.s.doc.is_modified());
+        assert!(app.s.doc.item(id).is_some());
+        assert!(app.ui.label(&cx, ids!(status)).text().starts_with("Could not save"));
+        assert!(!app.command(&mut cx, new));
     }
 
     #[test]

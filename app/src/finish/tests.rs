@@ -809,3 +809,48 @@ fn the_created_hole_notice_waits_for_editable_coordinates_and_preserves_newer_fe
                    if other_status { "Edit cancelled" } else { "Created Hole 1" });
     }
 }
+
+#[test]
+fn a_failed_named_hole_rebuild_between_two_new_commands_does_not_disarm_discard() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, plate, mesh) = box_scene();
+    pick_face(&mut s, plate, top(&mesh), [16., 10., 0.]);
+    let hole = create(&mut s, Finish::Hole);
+    let mut s = State { doc: Document::from_json(&s.doc.to_json()).unwrap(), ..State::default() };
+    s.doc.set_shape(plate, Shape::Box { width: 20., height: 20., depth: 30. });
+    s.worker = Some(display_worker());
+    app.s = s;
+    app.document_changed(&mut cx);
+    let new = Command::Discard(Discard::New);
+    assert!(!app.command(&mut cx, new));
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while !app.s.failures.contains_key(&hole) {
+        assert!(std::time::Instant::now() < until);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    assert!(app.ui.label(&cx, ids!(status)).text().contains("outside its named face"));
+    assert!(app.command(&mut cx, new), "the worker disarmed the first New");
+    assert!(app.s.doc.items().is_empty());
+}
+
+#[test]
+fn a_feature_reply_and_its_field_retry_preserve_a_newer_discard_request() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (s, plate, _) = box_scene();
+    app.s = s;
+    app.document_changed(&mut cx);
+    let command = Command::Finish(Finish::Fillet);
+    assert!(app.command(&mut cx, command));
+    let close = Command::Discard(Discard::Close);
+    assert!(!app.command(&mut cx, close));
+    // The already-rendered field is committed by the reply, which retries the original command.
+    app.ui.text_input(&cx, ids!(param0)).set_text(&mut cx, "48");
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while app.s.selection == [plate] {
+        assert!(std::time::Instant::now() < until);
+        app.take_built(&mut cx);
+        std::thread::yield_now();
+    }
+    assert!(app.command(&mut cx, close), "a background retry or revision change disarmed Close");
+}
