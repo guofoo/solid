@@ -983,3 +983,30 @@ fn a_drilled_plate_touching_the_mirror_plane_stays_on_one_side_after_quarter_tur
         }
     }
 }
+
+#[test]
+fn a_hole_near_either_end_starts_a_row_inward_even_on_a_side_face() {
+    for (at,normal,expected_axis,sign) in [
+        ([18.,10.,0.],[0.,1.,0.],Axis::X,-1.),
+        ([-18.,10.,0.],[0.,1.,0.],Axis::X,1.),
+        ([20.,0.,13.],[1.,0.,0.],Axis::Z,-1.),
+    ] {
+        let mut s=State::default();
+        let b=s.doc.add(ShapeKind::Box);
+        let h=s.doc.hole(b,2.,None,solid_engine::FacePick {point:at,normal}).unwrap();
+        s.selection=vec![h];
+        s.start_pattern(PatternTool::Linear);
+        let end=std::time::Instant::now()+std::time::Duration::from_secs(10);
+        let message=loop {
+            assert!(std::time::Instant::now()<end);
+            if let Some(reply)=s.modifier_worker.as_ref().unwrap().poll() {
+                if let Some(message)=s.modifier_reply(reply) { break message; }
+            }
+            std::thread::yield_now();
+        };
+        assert!(message.contains("repeated 2 times"),"{message}");
+        let Kind::Pattern {pattern:PatternKind::Linear{axis,spacing,..},..}=s.doc.item(s.selection[0]).unwrap().kind else { panic!() };
+        assert_eq!(axis,expected_axis);
+        assert_eq!(spacing.signum(),sign);
+    }
+}
