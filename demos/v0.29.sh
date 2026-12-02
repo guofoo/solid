@@ -40,6 +40,14 @@ class Window:
         self.expect(f'button "{name}"')
         assert 'handled:' in self.rc('ui','act',f'q=role=button name="{name}"','press','wait=1'), name
 
+    def title(self, name, dirty=False):
+        title = name + (' *' if dirty else '') + ' - Solid'
+        wait(lambda: self.rc('ui','find','role=window'), lambda ui: f'window "{title}"' in ui, title)
+
+    def save(self, path):
+        self.title(path.name, True)
+        self.press('Save'); self.expect('Saved '); self.title(path.name)
+
     def volume(self):
         ui = wait(self.ui, lambda s: 'mm, volume ' in s and 'checking exact geometry' not in s, 'exact volume')
         return float(re.search(r'mm, volume ([0-9.]+) mm3',ui)[1])
@@ -66,6 +74,7 @@ def window(label, path=None, store=data):
                 assert w.process.poll() is None, label
                 return subprocess.run([remote,str(w.process.pid),'ui'],text=True,capture_output=True,timeout=12)
             wait(ready,lambda r:r.returncode==0 and '3D view' in r.stdout,label)
+            w.title(path.name if path else 'Untitled')
             yield w
         finally:
             if w.process.poll() is None: w.rc('quit')
@@ -84,7 +93,7 @@ def no_copies():
     wait(copies, lambda p: not p, 'retire recovery copy')
 
 with window('named', part) as w:
-    w.press('Box'); w.press('Save'); w.expect('Saved ')
+    w.press('Box'); w.save(part)
     original = part.read_bytes()
     w.press('Cylinder')
     volume = w.volume()
@@ -97,7 +106,7 @@ with window('offered', part) as w:
     w.press('Open Recovered'); w.expect('Opened recovered document with unsaved changes')
     w.press('Cylinder 1')
     assert w.volume()==volume and part.read_bytes()==original
-    w.press('Save'); w.expect('Saved '); no_copies()
+    w.save(part); no_copies()
     assert 'Cylinder 1' in part.read_text()
 print(f'ok   named recovery restored {volume} mm3 and saved to the original path', flush=True)
 
@@ -122,6 +131,7 @@ with window('untitled') as first:
     first.crash()
 with window('recover-untitled') as w:
     w.press('Open Recovered'); w.expect('Opened recovered document with unsaved changes')
+    w.title('Untitled', True)
     w.press('Sphere 1'); assert w.volume()==sphere
     w.frame('recovered-untitled')
     # Remote close exercises the normal unsaved-close guard.
@@ -131,7 +141,7 @@ no_copies()
 print('ok   two untitled documents, live owner excluded, two-press Discard and clean close', flush=True)
 
 with window('second-file',other) as w:
-    w.press('Box'); w.press('Save'); w.expect('Saved ')
+    w.press('Box'); w.save(other)
     w.press('Recent'); ui=w.expect(f'button "{part.name}"')
     assert ui.index(f'button "{other.name}"') < ui.index(f'button "{part.name}"')
     w.frame('recent')
@@ -186,7 +196,7 @@ try:
         store.write_text('Unavailable test storage')
     with window('recovery-unavailable',part,store) as w:
         w.press('Box'); w.expect('Could not write the recovery copy')
-        w.press('Save'); w.expect('Saved ')
+        w.save(part)
         assert 'Box 2' in part.read_text()
 finally:
     blocked.chmod(0o700)
