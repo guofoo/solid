@@ -362,9 +362,11 @@ impl App {
         };
         match result {
             Ok(id) => {
-                self.s.sketch_frames.remove(&id);
+                if self.s.doc.revision() != revision {
+                    self.s.sketch_frames.remove(&id);
+                    self.s.failures.remove(&id);
+                }
                 self.s.repair_view = None;
-                self.s.failures.remove(&id);
                 self.s.picks.clear();
                 self.s.part_owners.clear();
                 self.s.selection = vec![id];
@@ -492,5 +494,24 @@ mod tests {
                 && !shown.contains(&combined),
             "{shown:?}"
         );
+    }
+    #[test]
+    fn accepting_the_same_plane_pick_keeps_the_evaluated_frame() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let definition = ReferencePlane {
+            support: PlaneSupport::Base(Plane::Xz),
+            offset: 20.,
+        };
+        let id = app
+            .s
+            .doc
+            .add_reference_plane(definition.clone(), vec![])
+            .unwrap();
+        let frame = app.s.doc.base_plane_frame(id).unwrap();
+        app.s.sketch_frames.insert(id, frame);
+        let revision = app.s.doc.revision();
+        app.finish_plane(&mut cx, Some(id), definition, vec![]);
+        assert_eq!(app.s.doc.revision(), revision);
+        assert_eq!(app.s.sketch_frames.get(&id), Some(&frame));
     }
 }
