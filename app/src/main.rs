@@ -1725,7 +1725,15 @@ impl App {
         let mut checked = Vec::new();
         while let Some(ready) = self.replacements.as_ref().and_then(|m| m.ready.try_recv().ok()) {
             let id = ready.item_id();
-            if self.publish_replacement(cx, ready, &mut failures) { scene_changed = true; checked.push(id); }
+            let showing_pick = self.s.picks.last().is_some_and(|p| p.body == id)
+                && self.ui.label(cx, ids!(status)).text() == self.s.picked_status();
+            if self.publish_replacement(cx, ready, &mut failures) {
+                scene_changed = true;
+                checked.push(id);
+                if showing_pick && !self.s.picks.is_empty() {
+                    self.status(cx, &self.s.picked_status());
+                }
+            }
         }
         for (worker, builds) in [(&self.s.worker, &mut self.s.root_builds),
             (&self.s.nested_worker, &mut self.s.nested_builds)] {
@@ -1873,7 +1881,7 @@ impl App {
             self.refresh_part_ready(cx);
             if self.ui.label(cx, ids!(status)).text() == parts::UPDATING_PICK
                 && self.s.picks.iter().all(|p| self.s.bodies.get(&p.body).is_some_and(|b| b.current)) {
-                self.status(cx, &self.s.selection_status());
+                self.status(cx, &self.s.picked_status());
             }
         }
         let has_failure = !failures.is_empty();
@@ -4217,7 +4225,7 @@ mod tests {
         hit(&mut cx, &mut app, 0, false);
         hit(&mut cx, &mut app, 1, true);
         assert_eq!(app.s.picks.len(), 2);
-        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Selected Box 1");
+        assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Selected edge of Box 1");
         assert!(app.ui.label(&cx, ids!(hint)).text().starts_with("Edge of Box 1"));
         assert!(app.ui.label(&cx, ids!(selection_note)).text().starts_with("Picked: 2 edges"));
         let press = |cx: &mut Cx, app: &mut App, path: &[LiveId]| {

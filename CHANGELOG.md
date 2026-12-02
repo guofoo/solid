@@ -8,6 +8,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   draw the guide out of sight. Picking two rims, cylindrical walls or
   counterbore seats now measures between their axes, including on patterned
   and mirrored holes. The guide joins the centres on a pair of parallel holes.
+- Clicking a face or an edge used to report the last feature in the tree.
+  Select now names the picked face or edge using the same names as Measure.
 
 ## v0.30.4: the repairs for the second reviews, second part (2026-12-02)
 
