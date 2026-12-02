@@ -476,6 +476,13 @@ done
 click 0 -13.6
 expect_status "Selected Cylinder 1"
 ok "from inside the box (Right view, zoomed in) a click selects the cylinder behind it"
+key Escape
+press Perspective
+expect_status "Parallel view"
+click 0 -13.6
+expect_status "Selected Box 1"
+ok "returning to parallel projection views the box from outside again"
+
 
 # --- 14 New resets the camera ----------------------------------------------------------------------
 

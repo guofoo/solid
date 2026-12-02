@@ -774,6 +774,20 @@ impl State {
         self.fit_pending = frame_bodies;
     }
 
+    fn toggle_perspective(&mut self) -> bool {
+        let on = self.model_camera_mut().toggle_perspective();
+        if !on {
+            let target = self.model_camera().target;
+            let radius = self.shown.iter().flat_map(|shown| shown.body.corners())
+                .map(|point| length(sub(point, target))).fold(0., f64::max);
+            let camera = self.model_camera_mut();
+            // Perspective zoom can put the eye inside a solid. Parallel scale is
+            // independent of distance, so recover a view from outside the scene.
+            camera.distance = camera.distance.max(radius * 1.08);
+        }
+        on
+    }
+
     fn aspect(&self) -> f64 {
         (self.rect.size.x / self.rect.size.y.max(1.0)).max(0.01)
     }
@@ -1783,7 +1797,7 @@ impl SolidViewportRef {
     pub fn toggle_perspective(&self, cx: &mut Cx) -> bool {
         let Some(mut inner) = self.borrow_mut() else { return false };
         inner.end_press(cx);
-        let on = inner.state.model_camera_mut().toggle_perspective();
+        let on = inner.state.toggle_perspective();
         inner.state.refresh_hover |= inner.state.parts_active();
         inner.area.redraw(cx);
         on
@@ -1889,6 +1903,28 @@ mod tests {
         s.camera.distance = 100.0;
         let pivot = add(s.camera.eye(), scale(s.camera.basis().2, 50.0));
         assert!(!s.handle_visible(Handle::Arrow(0), pivot, 3.0));
+    }
+
+    #[test]
+    fn returning_to_parallel_pulls_the_eye_out_of_the_body_without_changing_scale() {
+        let mut s = State::default();
+        let mut cx = Cx::new(Box::new(|_, _| {}));
+        s.shown.push(Shown {
+            body: SceneBody {
+                id: 1, color: [0; 3], matrix: IDENTITY,
+                mesh: Arc::new(MeshData { min: [-10.; 3], max: [10.; 3], ..Default::default() }),
+            },
+            faces: Geometry::new(&mut cx),
+            edges: Geometry::new(&mut cx),
+        });
+        s.camera.target = [0.; 3];
+        assert!(s.toggle_perspective());
+        s.camera.zoom(0.01);
+        let height = s.camera.units_per_point(s.camera.distance, 660.);
+        assert!(!s.toggle_perspective());
+        assert_eq!(s.camera.units_per_point(s.camera.distance, 660.), height);
+        let depth = s.camera.project([0., 0., 10.], 1.4).unwrap().1;
+        assert!(s.camera.draws_depth(depth));
     }
 
     #[test]
