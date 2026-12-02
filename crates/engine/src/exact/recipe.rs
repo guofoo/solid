@@ -1,4 +1,5 @@
 use crate::mesh_engine::check_cancelled;
+use crate::approximation::unsupported as explain;
 use crate::{BoolMode, BuildError, Plane3, Solid, P3};
 use makepad_csg_graph::{self as g, BrepEngine, BrepOp as Op, Graph, NodeId};
 
@@ -95,7 +96,7 @@ pub(super) fn lower(
     // Bound our own traversal on callers' stacks. The original history limit
     // and its deep-graph path still apply to a recipe beyond this fast path.
     if depth > super::MAX_DEPTH {
-        return Err(unsupported());
+        return Err(explain(format!("more than {} modelling steps", super::MAX_DEPTH)));
     }
     let resolved = match solid {
         Solid::Extrude { profile, .. } | Solid::DraftedExtrude { profile, .. }
@@ -103,7 +104,7 @@ pub(super) fn lower(
         Solid::Loft { sections } => sections.iter().all(|s| s.profile.resolved_at(CHORD)),
         _ => true,
     };
-    if !resolved { return Err(unsupported()); }
+    if !resolved { return Err(explain("a sketch detail is smaller than the exact surface tolerance")); }
     let mut child = |g: &mut Graph, s: &Solid| lower(g, worker, s, stop, depth + 1, origins);
     let valid = supported_length;
     match *solid {
@@ -146,7 +147,16 @@ pub(super) fn lower(
             ref tools,
         } => {
             if tools.len() > crate::EXACT_GROUP_LIMIT {
-                return Err(unsupported());
+                return Err(explain(format!("more than {} tools", crate::EXACT_GROUP_LIMIT)));
+            }
+            for input in std::iter::once(a.as_ref()).chain(tools) {
+                let primitive = match unplaced(input) {
+                    Solid::Sphere { .. } => "a ball",
+                    Solid::Torus { .. } => "a torus",
+                    Solid::Cylinder { top_radius: 0., .. } => "a pointed cone",
+                    _ => continue,
+                };
+                return Err(explain(format!("{primitive} inside a combination is built from triangles")));
             }
             let mode = match mode {
                 BoolMode::Union => g::BoolMode::Union,
@@ -190,11 +200,13 @@ pub(super) fn lower(
                 if simple.outlines.len() == 1 {
                     node(graph, op(profile.sketch_cancellable(stop)?), &[])?
                 } else {
-                    if simple.outlines.len() != profile.outlines.len() || simple.outlines.len() > 1 + crate::EXACT_GROUP_LIMIT
-                    {
-                        return Err(unsupported());
+                    if simple.outlines.len() > 1 + crate::EXACT_GROUP_LIMIT {
+                        return Err(explain(format!("more than {} tools in the sketch", crate::EXACT_GROUP_LIMIT)));
                     }
-                    let order = simple.separate_contours(stop)?.ok_or_else(unsupported)?;
+                    if simple.outlines.len() != profile.outlines.len() {
+                        return Err(explain("an outline crosses itself"));
+                    }
+                    let order = simple.separate_contours(stop)?.ok_or_else(|| explain("the sketch outlines touch or cross"))?;
                     if order.first() == Some(&(0, 0)) && rectangle_bounds(&simple.outlines[0]).is_some() && order[1..].iter().all(|&(depth, i)|
                         depth == 1 && matches!(simple.outlines[i], crate::Outline::Circle { .. })) {
                         let id = node(graph, op(profile.sketch_cancellable(stop)?), &[])?;
@@ -238,13 +250,13 @@ pub(super) fn lower(
             draft,
         } if valid(height.abs()) => {
             let [crate::Outline::Circle { center, radius }] = profile.outlines.as_slice() else {
-                return Err(unsupported());
+                return Err(explain("this draft needs a circular sketch for an exact build"));
             };
             let sketch = profile.sketch_cancellable(stop)?;
             crate::draft::validate(&sketch, height, draft, stop)?;
             let top_radius = radius - height.abs() * draft.to_radians().tan();
             if !valid(*radius) || !valid(top_radius) {
-                return Err(unsupported());
+                return Err(explain("a dimension is outside the exact size range"));
             }
             let source = node(
                 graph,
@@ -269,10 +281,10 @@ pub(super) fn lower(
             ref path,
         } => {
             let [crate::Segment::Line { to }] = path.segments.as_slice() else {
-                return Err(unsupported());
+                return Err(explain("this sweep needs a straight path for an exact build"));
             };
             if path.closed || !path.frame.valid() || !profile.frame.valid() {
-                return Err(unsupported());
+                return Err(explain("the exact sweep needs an open path and valid sketch planes"));
             }
             let (u, v, _) = path.frame.axes();
             let start = crate::sections::along(path.frame.position, u, v, path.start);
@@ -294,13 +306,13 @@ pub(super) fn lower(
         }
         Solid::Loft { ref sections } => {
             let [a, b] = sections.as_slice() else {
-                return Err(unsupported());
+                return Err(explain("an exact loft needs two sections"));
             };
             if a.frame.plane != b.frame.plane
                 || a.frame.rotation != b.frame.rotation
                 || a.profile.outlines.len() != 1
             {
-                return Err(unsupported());
+                return Err(explain("the exact loft needs aligned sections with one outline"));
             }
             crate::validate_loft_sections(sections)?;
             let height = normal_span(
@@ -312,7 +324,7 @@ pub(super) fn lower(
                     match profile.outlines.as_slice() {
                         [crate::Outline::Circle { .. }] => profile.sketch_cancellable(stop),
                         [outline] => {
-                            let [lo, hi] = rectangle_bounds(outline).ok_or_else(unsupported)?;
+                            let [lo, hi] = rectangle_bounds(outline).ok_or_else(|| explain("these loft sections need triangles"))?;
                             let rect = crate::Outline::Rect {
                                 center: std::array::from_fn(|i| (lo[i]+hi[i])/2.),
                                 size: std::array::from_fn(|i| hi[i]-lo[i]),
@@ -324,7 +336,7 @@ pub(super) fn lower(
                 };
                 if matches!(a.profile.outlines[0], crate::Outline::Circle {..})
                     != matches!(b.profile.outlines.first(), Some(crate::Outline::Circle {..})) {
-                    return Err(unsupported());
+                    return Err(explain("a loft between a round and a straight-sided section uses triangles"));
                 }
                 if !valid(height.abs()) { return Err(unsupported()); }
                 let plane = a.frame.plane;
@@ -377,14 +389,14 @@ pub(super) fn lower(
             ..
         } if angle > 0. && angle <= 360. => {
             if profile.simple_outlines(stop)?.outlines.len() != 1 {
-                return Err(unsupported());
+                return Err(explain("an exact revolve needs one outline"));
             }
             if profile
                 .outlines
                 .iter()
                 .any(|o| matches!(o, crate::Outline::Circle { .. }))
             {
-                return Err(unsupported());
+                return Err(explain("revolving a circle uses triangles"));
             }
             let axis = match solid {
                 Solid::RevolveAbout { axis, .. } => *axis,
@@ -421,11 +433,11 @@ pub(super) fn lower(
                     chosen[i] = true;
                 }
                 if chosen.iter().filter(|&&x| x).count() > makepad_csg_cad::edges::MAX_EDGES {
-                    return Err(unsupported());
+                    return Err(explain("too many edges to finish at once. Pick fewer edges"));
                 }
                 for (chain, _) in chains.iter().zip(chosen).filter(|(_, take)| *take) {
                     if chain.info.closed && size * std::f64::consts::TAU >= chain.info.length * (1. - 1e-9) {
-                        return Err(unsupported());
+                        return Err(explain("the finish is too large for this rim. Try a smaller size"));
                     }
                     if composite && chain.info.closed && chain.members.iter().any(|p| entities.iter().any(|e| e.at == *p && !e.convex)) {
                         // Keep the existing diameter clearance at a re-entrant circular root.
@@ -477,7 +489,7 @@ pub(super) fn lower(
         } if valid(thickness) => {
             crate::shell::check_cavity(solid, thickness, open)?;
             if !matches!(unplaced(solid), Solid::Box { .. } | Solid::Cylinder { .. }) {
-                return Err(unsupported());
+                return Err(explain("shelling a composite body uses triangles"));
             }
             let source = child(graph, solid)?;
             let open = if let Some(p) = open {
@@ -507,6 +519,7 @@ pub(super) fn lower(
             let (entries, seed) = match solid {
                 Solid::Hole { at, .. } => (std::slice::from_ref(at), None),
                 Solid::Holes { picks, seed, .. } if (1..=crate::EXACT_GROUP_LIMIT).contains(&picks.len()) => (picks.as_slice(), Some(*seed)),
+                Solid::Holes { picks, .. } if picks.len() > crate::EXACT_GROUP_LIMIT => return Err(explain(format!("more than {} hole entries", crate::EXACT_GROUP_LIMIT))),
                 _ => return Err(unsupported()),
             };
             let source = child(graph, body)?;
@@ -575,6 +588,14 @@ pub(super) fn lower(
             }
             Ok(base)
         }
+        Solid::Pattern { count, .. } if count as usize > crate::EXACT_GROUP_LIMIT =>
+            Err(explain(format!("more than {} copies", crate::EXACT_GROUP_LIMIT))),
+        Solid::Sphere { radius } if valid(radius) => Err(explain("this feature on a ball uses triangles")),
+        Solid::Torus { radius, tube } if valid(radius) && valid(tube) => Err(explain("this feature on a torus uses triangles")),
+        Solid::Cylinder { top_radius: 0., radius, height } if valid(radius) && valid(height) =>
+            Err(explain("this feature on a pointed cone uses triangles")),
+        Solid::Box { .. } | Solid::Cylinder { .. } | Solid::Sphere { .. } | Solid::Torus { .. } =>
+            Err(explain("a dimension is outside the exact size range")),
         _ => Err(unsupported()),
     }
 }
@@ -616,7 +637,7 @@ fn unplaced(mut solid: &Solid) -> &Solid {
 fn normal_span(delta: P3, normal: P3) -> Result<f64, BuildError> {
     let span = crate::display::dot(delta, normal);
     if span.abs() < 1e-8 || (0..3).any(|i| (delta[i] - span * normal[i]).abs() > 1e-10) {
-        return Err(unsupported());
+        return Err(explain("the path between sections is not perpendicular to the sketch"));
     }
     Ok(span)
 }

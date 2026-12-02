@@ -86,6 +86,14 @@ fn ordinary_rows_bolt_circles_and_perforated_plates_finish_exactly() {
                     "{kind} {n}: {}",
                     mesh.volume
                 );
+            } else {
+                let limited = match kind {
+                    "sketch holes" => "tools in the sketch",
+                    "bolt holes" => "hole entries",
+                    label => label,
+                };
+                let reason = format!("more than {EXACT_GROUP_LIMIT} {limited}");
+                assert_eq!(mesh.approximation_reason(), Some(reason.as_str()));
             }
         }
     }

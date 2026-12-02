@@ -12,6 +12,7 @@
 mod display;
 mod exact;
 mod names;
+mod approximation;
 mod bindings;
 pub use names::{NodeTag, PickName, SurfaceName};
 mod finish;
@@ -171,6 +172,7 @@ pub struct FaceInfo {
 pub struct Mesh {
     /// True when this entire recipe was evaluated by the exact kernel.
     pub exact: bool,
+    pub(crate) approximation: std::sync::OnceLock<std::sync::Arc<str>>,
     /// Origin tag of a fully attributed root, for reusing a command result in the scene.
     pub named_root: Option<u64>,
     pub(crate) item_axes: std::collections::HashMap<u64, names::Axes>,

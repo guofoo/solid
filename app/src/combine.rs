@@ -198,19 +198,23 @@ impl State {
             return text;
         }
         let (measures, builds) = if self.doc.parent_of(item.id).is_some() {
-            (self.nested_measures.get(&item.id).copied(), &self.nested_builds)
+            (self.nested_measures.get(&item.id).cloned(), &self.nested_builds)
         } else {
             (self.bodies.get(&item.id).map(|b| BodyMeasures::from_mesh(&b.mesh)), &self.root_builds)
         };
         let Some(m) = measures else { return "building".into() };
+        let mut line = m.size_and_volume();
         if std::env::var_os("SOLID_ENGINE").is_some_and(|s| s == "mesh") {
             if let Some(shape) = item.shape() {
                 let [x,y,z] = shape.size().map(show_number);
-                return format!("{x} x {y} x {z} mm, volume {} mm3", show_number(shape.volume().round()));
+                line = format!("{x} x {y} x {z} mm, volume {} mm3", show_number(shape.volume().round()));
             }
         }
-        let mut line = m.size_and_volume();
-        if builds.pending.contains(&item.id) { line.push_str(" (checking exact geometry)"); }
+        if builds.pending.contains(&item.id) {
+            line.push_str(" (checking exact geometry)");
+        } else if let Some(reason) = m.reason {
+            line.push_str(&format!(" (approximate: {reason})"));
+        }
         line
     }
 
