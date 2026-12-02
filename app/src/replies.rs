@@ -325,7 +325,7 @@ impl App {
         let hole_fields = self.take_hole_fields();
         let hole_worker_stopped = matches!(&hole_fields, Some((_, Err(_))));
         if let Some((id, Ok(Some(face)))) = hole_fields {
-            let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
+            let solid_model::Kind::Hole { at, sketch: None, .. } = self.s.doc.item(id).unwrap().kind else { return hole_worker_stopped };
             let uv = self.s.hole_draft.filter(|(hole,rev,_)| *hole == id && *rev == self.s.doc.revision()).map_or_else(||self.s.doc.hole_edge_distances(id).unwrap_or_else(||face.coordinates(at)), |(_,_,uv)| uv);
             for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
                 self.ui.widget(cx, path).set_visible(cx, true);

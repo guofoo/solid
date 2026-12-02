@@ -230,6 +230,14 @@ impl State {
         let name = self.doc.item(e.id).unwrap().name.clone();
         let n = s.outlines.len();
         if n == 0 {
+            let points = s.free_points().len();
+            if points > 0 && s.curves.iter().all(|(id, _)| s.is_construction(*id)) {
+                let noun = if points == 1 { "point" } else { "points" };
+                return match self.doc.parent_of(e.id).filter(|&p| self.doc.hole_sketch(p) == Some(e.id)) {
+                    Some(hole) => format!("{name}: {points} {noun}. {} drills at each", self.doc.item(hole).map_or("The Hole", |i| i.name.as_str())),
+                    None => format!("{name}: {points} {noun}. Press Hole to drill at each"),
+                };
+            }
             if !s.points.is_empty() {
                 let paths = self.doc.sketch_paths(e.id);
                 if !paths.is_empty() && (e.drawing.tool == SketchTool::Path || paths.iter().any(|p| p.len() > 1)) {

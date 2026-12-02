@@ -19,7 +19,7 @@ impl Kind {
             (Self::Fillet { edges, .. } | Self::Chamfer { edges, .. }, FinishPick::Edges(new)) if !new.is_empty() => edges.clone_from(new),
             (Self::Shell { open, .. }, FinishPick::Face(face)) => *open = vec![*face],
             (Self::Shell { open, .. }, FinishPick::Faces(faces)) if !faces.is_empty() => open.clone_from(faces),
-            (Self::Hole { at, .. }, FinishPick::Face(face)) => *at = *face,
+            (Self::Hole { at, sketch: None, .. }, FinishPick::Face(face)) => *at = *face,
             _ => return None,
         }
         kind.valid_modifier().then_some(kind)
@@ -106,7 +106,7 @@ impl Document {
         self.modify(body, "Shell", Kind::Shell { source: body, thickness, open })
     }
     pub fn hole(&mut self, body: ItemId, diameter: f64, depth: Option<f64>, at: FacePick) -> Option<ItemId> {
-        self.modify(body, "Hole", Kind::Hole { source: body, spec: Default::default(), diameter, depth, at })
+        self.modify(body, "Hole", Kind::Hole { source: body, spec: Default::default(), diameter, depth, at, sketch: None })
     }
     pub fn set_fillet(&mut self, id: ItemId, radius: f64) -> bool {
         positive(radius)
@@ -134,7 +134,7 @@ impl Document {
     }
     pub fn set_hole_pick(&mut self, id: ItemId, pick: FacePick) -> bool {
         pick.is_valid() && self.change(id, |item| {
-            if let Kind::Hole { at, .. } = &mut item.kind { *at = pick; }
+            if let Kind::Hole { at, sketch: None, .. } = &mut item.kind { *at = pick; }
         })
     }
 
@@ -255,7 +255,7 @@ impl Document {
 
     pub(super) fn splice_source(&mut self, id: ItemId) -> bool {
         let Some(m) = self.item(id) else { return false };
-        let released_sketch = if let Kind::Rib { sketch, .. } = m.kind {
+        let released_sketch = if let Kind::Rib { sketch, .. } | Kind::Hole { sketch: Some(sketch), .. } = m.kind {
             Some((sketch, self.world_pose(sketch)))
         } else { None };
         let source = *m.input_ids().next().expect("a modifier has a source");
@@ -284,7 +284,7 @@ impl Document {
         self.remember_removed_names(&[id].into_iter().collect());
         self.items.retain(|item| item.id != source);
         if let Some((id, pose)) = released_sketch {
-            let sketch = self.items.iter_mut().find(|i| i.id == id).expect("a rib owns its sketch");
+            let sketch = self.items.iter_mut().find(|i| i.id == id).expect("a rib or a sketch hole owns its sketch");
             (sketch.position, sketch.rotation) = pose;
             sketch.visible = true;
         }

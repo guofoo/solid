@@ -80,7 +80,9 @@ fn ordinary_rows_bolt_circles_and_perforated_plates_finish_exactly() {
             let start = Instant::now();
             let mesh = MeshEngine::new().build(&solid).unwrap();
             eprintln!("{kind} {n}: {:?}, exact {}", start.elapsed(), mesh.exact);
-            assert_eq!(mesh.exact, n as usize <= EXACT_GROUP_LIMIT, "{kind} {n}");
+            // Since v0.31 a row of drilled holes is cut in groups of at most
+            // EXACT_GROUP_LIMIT, one after another, and stays exact.
+            assert_eq!(mesh.exact, n as usize <= EXACT_GROUP_LIMIT || kind == "bolt holes", "{kind} {n}");
             if mesh.exact {
                 assert!(
                     (mesh.volume - volume).abs() < 1e-4,

@@ -191,6 +191,7 @@ script_mod! {
                         sketch_marks := CheckBox{text: "Marks"}
                         sketch_trim := ModeButton{text: "Trim" draw_icon.svg: crate_resource("self:resources/icons/feature.cut.svg")}
                         sketch_centre_rect := ModeButton{text: "Centre Rectangle" draw_icon.svg: crate_resource("self:resources/icons/sketch.rectangle.svg")}
+                        sketch_point := ModeButton{text: "Point" draw_icon.svg: crate_resource("self:resources/icons/sketch.constraint.coincident.svg")}
                         part_ready := Label{visible: false text: ""}
                     }
                     relation_bar := Toolbar{
@@ -303,6 +304,7 @@ script_mod! {
                                 reverse_direction := CheckBox{visible: false text: "Reverse Direction"}
                                 centre_slot := View{visible: false width: Fill height: 28 flow: Right spacing: 3
                                     from_edges := ButtonOutline{text:"From two edges"}
+                                    hole_points := ButtonOutline{text:"Sketch points"}
                                     centre_hole := ButtonOutline{
                                         visible: false text: "Centre"
                                         draw_bg +: {border_color: #x687b93 border_color_hover: #x425e80 border_color_down: #x334c68}

@@ -2,6 +2,55 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.31 "Hole positions": holes at the points of a sketch (2026-12-02)
+
+- A Hole can drill at the points of a sketch, as the Hole Wizard's Positions do. In a
+  sketch, **Point** places free-standing points; each takes dimensions and relations like
+  any other point, including to the edges of the part and a snap to the centre of a round
+  edge. Select the sketch and press **Hole**: one Hole drills at every point ("At the 4
+  points of Sketch 2" in the panel), with the kinds and sizes a Hole has (Simple,
+  Counterbore, Countersink, Tapped, metric sizes, Depth or through), one row in the tree.
+- From a Hole made on a face: **Sketch points** in its panel turns it into a Hole at the
+  points of a new sketch on that face, with the hole that is there as its first point, and
+  opens the sketch with the Point tool. **Edit points** opens the sketch of a Hole at sketch
+  points.
+- The holes are where the points are when the part is built: edit a dimension and one
+  hole moves, add or delete a point (Pick, then Delete) and there is one more or one fewer,
+  make the part longer and each hole keeps its distances to its own edges, move a boss and
+  a hole snapped to the centre of its rim stays on its axis. Ends and centres of lines,
+  circles and arcs, rectangle corners and centres and construction geometry are not
+  positions.
+- A point that is not on the part, or a sketch on a plane that does not touch the part
+  there, fails the Hole and names the point ("Hole 1: Point 2 of Sketch 2 is not on the
+  part"); no hole is left out silently, and the body is passed on. A sketch with no points
+  says so. Two points in one place make one hole.
+- Each hole's faces are named by its point: a Measure, a dimension or a Fillet on one hole
+  stays on it when another point is added or deleted, and says the face is gone when its
+  own point is deleted.
+- A row of drilled holes, from a sketch or from a pattern of a Hole, stays exact beyond 32
+  holes: the holes are cut 32 at a time. Forty blind holes built exactly in 3.7 s of CPU
+  on a quiet machine (8.8 s, on the 10-second retry, on a busy one); a hundred through
+  holes in 8.2 s (12.4 s, on the 15-second retry, when busy).
+- Files with such a Hole are version 30. Older files open as before.
+
+**Known problems**
+
+- A hundred blind holes do not finish exactly within 15 s of CPU: the body stays
+  approximate (and out of STEP) and says "the exact build timed out". Through holes and
+  counterbores through the part are cut 32 to an extrusion and are much faster.
+- A hundred through holes need most of the last (15 s) exact allowance on a busy machine
+  and may then stay approximate.
+- The kernel can lose every face name of a part drilled by one extrusion of several
+  circles (seen on a 140 mm plate with five holes). A Hole at sketch points now gives each
+  hole its own cutter up to 32 holes; beyond 32 through holes the groups are still
+  extrusions, and a Hole made from a pattern without names (an unsaved preview) too.
+- More than 4096 positions in one Hole are refused.
+- The rows Points and Sketch in a sketch Hole's panel are read-only; the points are moved
+  in the sketch.
+- Hole with a sketch on a base plane (not on the part) drills the only part in the
+  document, or the part selected with the sketch.
+- The other known problems of v0.30.7 stand.
+
 ## v0.30.7: the repairs for review E and the fourth by-hand session (2026-12-02)
 
 - A Mirror or a pattern whose copy only touches the part keeps the part exact. Mirroring

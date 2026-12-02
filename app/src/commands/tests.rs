@@ -52,7 +52,7 @@ fn toolbar_buttons_dispatch_each_operation_and_report_why_a_command_cannot_run()
         "Linear Pattern", "Circular Pattern", "Mirror", "Union", "Cut", "Intersect", "Plane",
     ]);
     assert_eq!(names(app.ui.widget(&cx, ids!(sketch_bar))), [
-        "Line", "Rectangle", "Circle", "Arc", "Centreline", "Slot", "Path", "Pick", "Finish Sketch", "Trim", "Centre Rectangle",
+        "Line", "Rectangle", "Circle", "Arc", "Centreline", "Slot", "Path", "Pick", "Finish Sketch", "Trim", "Centre Rectangle", "Point",
     ]);
     assert_eq!(names(app.ui.widget(&cx, ids!(relation_bar))), [
         "Horizontal", "Vertical", "Coincident", "Parallel", "Perpendicular", "Tangent", "Equal", "Fix",

@@ -18,6 +18,10 @@ pub(crate) struct EdgeReply {
 impl App {
     pub(crate) fn toggle_edge_hole(&mut self, cx: &mut Cx) {
         let Some(id) = self.s.props_item else { return };
+        if self.s.doc.hole_sketch(id).is_some() {
+            self.status(cx, "This Hole drills at the points of its sketch. Press Edit points to dimension them");
+            return;
+        }
         let message = if self.s.edge_hole.take().is_some() {
             self.edge_reply = None;
             "Edge picks cancelled".into()
