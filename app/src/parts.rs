@@ -112,18 +112,19 @@ impl State {
     fn describe_part(&self, hit: &PickedPart) -> Result<String, &'static str> {
         let (item, mesh) = self.pickable_body(hit.body)?;
         let name = &item.name;
+        let qualifier = if mesh.exact { "" } else { "about " };
         let message = match hit.part {
             Part::Edge(i) => {
                 let Some(edge) = mesh.edge_info.get(i as usize) else { return Err("Pick the edge again") };
-                format!("Edge of {name}, {} mm. Fillet rounds it, Chamfer bevels it", show_number(edge.length))
+                format!("Edge of {name}, {qualifier}{} mm. Fillet rounds it, Chamfer bevels it", show_number(edge.length))
             }
             Part::Face(i) => {
                 let Some(face) = mesh.face_info.get(i as usize) else { return Err("Pick the face again") };
                 let area = show_number(face.area);
                 if face.normal.is_some() {
-                    format!("Flat face of {name}, {area} mm2. Shell, Hole or Sketch on Face")
+                    format!("Flat face of {name}, {qualifier}{area} mm2. Shell, Hole or Sketch on Face")
                 } else {
-                    format!("Curved face of {name}, {area} mm2. Pick a flat face for Shell, Hole or Sketch on Face")
+                    format!("Curved face of {name}, {qualifier}{area} mm2. Pick a flat face for Shell, Hole or Sketch on Face")
                 }
             }
         };
@@ -132,21 +133,25 @@ impl State {
 
     pub(super) fn picked_note(&self) -> Option<String> {
         let (mut count, mut area, mut length) = (0, 0., 0.);
+        let mut approximate_edges = false;
+        let mut approximate_faces = false;
         for hit in &self.picks {
             let mesh = &self.bodies.get(&hit.body)?.mesh;
             match hit.part {
-                Part::Face(i) => area += mesh.face_info.get(i as usize)?.area,
+                Part::Face(i) => { area += mesh.face_info.get(i as usize)?.area; approximate_faces |= !mesh.exact; }
                 Part::Edge(i) => {
                     length += mesh.edge_info.get(i as usize)?.length;
                     count += 1;
+                    approximate_edges |= !mesh.exact;
                 }
             }
         }
         let mut parts = Vec::new();
-        for (n, noun, total, unit) in [(count, "edge", length, "mm"), (self.picks.len() - count, "face", area, "mm2")] {
+        for (n, noun, total, unit, approximate) in [(count, "edge", length, "mm", approximate_edges), (self.picks.len() - count, "face", area, "mm2", approximate_faces)] {
             if n > 0 {
                 let suffix = if n == 1 { "" } else { "s" };
-                parts.push(format!("{n} {noun}{suffix}, {} {unit} in all", show_number(total)));
+                let qualifier = if approximate { "about " } else { "" };
+                parts.push(format!("{n} {noun}{suffix}, {qualifier}{} {unit} in all", show_number(total)));
             }
         }
         (!parts.is_empty()).then(|| format!("Picked: {}", parts.join(". ")))
@@ -462,4 +467,25 @@ fn trimming_one_end_of_a_unique_edge_preserves_the_pick_on_what_is_left() {
     let hit = rebind(pick, &before, &after).expect("the original faces still share exactly one edge");
     assert_eq!(hit.part, Part::Edge(after.edge_at([30.,5.,0.]).unwrap()));
     assert!((hit.point[2] - 10.).abs() < 1e-5);
+}
+
+#[cfg(test)]
+#[test]
+fn triangle_picks_label_each_approximate_length_area_and_mixed_total() {
+    use solid_engine::Engine;
+    let mut s = State::default();
+    for exact in [true,false] {
+        let id=s.doc.add(ShapeKind::Cylinder);
+        let mut engine=if exact {MeshEngine::new()} else {MeshEngine::mesh_only()};
+        let mesh=engine.build(&s.doc.solid_of(id).unwrap()).unwrap();
+        let face=mesh.face_info.iter().position(|f| f.normal.is_some()).unwrap();
+        s.accept_body(id,Ok(mesh));
+        for part in [Part::Face(face as u32),Part::Edge(0)] {
+            let hit=PickedPart{body:id,part,point:[0.;3],normal:[0.,1.,0.]};
+            assert_eq!(s.describe_part(&hit).unwrap().contains("about "),!exact);
+            s.picks.push(hit);
+        }
+    }
+    let note=s.picked_note().unwrap();
+    assert!(note.contains("2 edges, about ") && note.contains("2 faces, about "),"{note}");
 }
