@@ -116,8 +116,8 @@ mod tests {
 /// Save's atomic replacement and remains safe to reuse after a crash.
 pub(super) struct OpenDocument {
     canonical: PathBuf,
-    lease: Arc<fs::File>,
-    inode: Option<((u64, u64), Arc<fs::File>)>,
+    lease: Arc<RegistryLock>,
+    inode: Option<((u64, u64), Arc<RegistryLock>)>,
 }
 
 impl OpenDocument {
@@ -205,12 +205,24 @@ pub(super) fn claim_identity(canonical: PathBuf, inode: Option<(u64, u64)>,
     Ok(OpenClaim::Held(Arc::new(OpenDocument { canonical, lease, inode })))
 }
 
-fn open_lock(path: &Path) -> io::Result<fs::File> {
-    fs::OpenOptions::new().read(true).write(true).create(true).truncate(false).open(path)
+// close alone releases flock only after every inherited descriptor has closed.
+struct RegistryLock(fs::File);
+
+impl std::ops::Deref for RegistryLock {
+    type Target = fs::File;
+    fn deref(&self) -> &Self::Target { &self.0 }
+}
+
+impl Drop for RegistryLock {
+    fn drop(&mut self) { let _ = self.0.unlock(); }
+}
+
+fn open_lock(path: &Path) -> io::Result<RegistryLock> {
+    fs::OpenOptions::new().read(true).write(true).create(true).truncate(false).open(path).map(RegistryLock)
 }
 
 /// Called under the gate. Exclude our own shared lock from an exclusive probe.
-fn reserve(lease: Arc<fs::File>, own: bool, anyway: bool) -> io::Result<Option<Arc<fs::File>>> {
+fn reserve(lease: Arc<RegistryLock>, own: bool, anyway: bool) -> io::Result<Option<Arc<RegistryLock>>> {
     if own {
         if !anyway {
             lease.unlock()?;
@@ -265,6 +277,43 @@ mod open_tests {
         drop(second);
         held(claim(&file, None, false).unwrap());
         fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn releasing_a_document_during_another_threads_fork_releases_both_leases() {
+        use std::os::unix::{net::UnixStream, process::CommandExt};
+        let dir = crate::working_files::tests::Temp::new();
+        let path = dir.join("part.solid");
+        let alias = dir.join("hard-link.solid");
+        fs::write(&path, []).unwrap();
+        fs::hard_link(&path, &alias).unwrap();
+        let first = held(claim(&path, None, false).unwrap());
+
+        // Hold a child between fork and exec, when even close-on-exec file
+        // descriptors still refer to the parent's open file descriptions.
+        let (mut parent, mut child) = UnixStream::pair().unwrap();
+        parent.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
+        child.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
+        let worker = std::thread::spawn(move || {
+            let mut command = Command::new("true");
+            // The child only uses read and write before exec.
+            unsafe { command.pre_exec(move || {
+                child.write_all(b"r")?;
+                child.read_exact(&mut [0])
+            }) };
+            command.status().unwrap()
+        });
+        parent.read_exact(&mut [0]).unwrap();
+        drop(first);
+        let by_path = claim(&path, None, false).unwrap();
+        let by_path_held = matches!(by_path, OpenClaim::Held(_));
+        drop(by_path);
+        let by_alias = claim(&alias, None, false).unwrap();
+        parent.write_all(b"x").unwrap();
+        assert!(worker.join().unwrap().success());
+        assert!(by_path_held && matches!(by_alias, OpenClaim::Held(_)),
+            "another copy still holds the file after the last document was dropped");
     }
 
     #[test]
