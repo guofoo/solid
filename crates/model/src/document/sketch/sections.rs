@@ -96,6 +96,11 @@ impl Document {
         if !matches!(self.item(id).map(|i| &i.kind), Some(Kind::Extrude { .. })) {
             return Err("Select an extrusion to change its draft.".into());
         }
+        if degrees != 0. && self.parent_of(id).and_then(|parent| self.extrusion_settings(parent))
+            .is_some_and(|s| s.tool == id && s.end != crate::ExtrusionEnd::Blind)
+        {
+            return Err("This End needs a straight extrusion without draft.".into());
+        }
         if !degrees.is_finite() || degrees.abs() >= 80. {
             return Err("The draft angle must be between -80 and 80 degrees, excluding both limits.".into());
         }

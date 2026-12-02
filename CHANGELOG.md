@@ -2,6 +2,36 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.23 "Up to" (2026-12-02)
+
+- **End and Depth on the result.** After **Extrude Cut**, the status gives its Blind
+  depth and the Cut panel shows **End** and **Depth**. The Union made by **Extrude**
+  has the same fields. Enter a depth to choose Blind. **Both sides** keeps its total
+  depth centred on the sketch.
+- **Through All** cuts in the chosen direction as the part grows. With **Both sides**,
+  it cuts through in both directions.
+- **Up to Face** ends a cut or boss at the picked named flat face's plane. Pick the
+  face on the stock and enter **Up to Face** in **End**. The end follows the face as
+  it moves and names it if it goes away.
+- **Up to Next** cuts to the first exit from material or joins up to the first
+  contact with material. It gives a reason when the boundary cannot be verified.
+- Files with a non-Blind End use version 22. Blind extrusions keep the previous
+  file representation.
+
+`demos/v0.23.sh` checks five vents after thickening the wall, a 2 mm blind groove,
+a boss that stays level with the rim of a growing enclosure, and a bore that stops
+after its first wall. It checks exact volumes, a missing face, undo, redo and reopen.
+
+**Known problems**
+
+- Up to Next needs an exact body with flat faces and one perpendicular boundary
+  across the profile's full bounding rectangle. It refuses stepped or partial
+  boundaries and bodies with curved faces.
+- Up to Face and Up to Next take one direction. Use Blind or Through All for
+  Both sides. Non-Blind ends need a straight extrusion without draft.
+- A new Cut starts Blind and must reach material at that depth before its End can
+  be edited. The nested extrusion row retains its original Blind parameters.
+
 ## v0.25 “Sketch more” (2026-12-02)
 
 - **Circle** takes a diameter in the toolbar. Pick a circle and press **Dimension** for a

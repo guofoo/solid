@@ -540,7 +540,7 @@ CHECK="5 pocket"
 press "Chamfer 1"
 shift_click_row "Sketch 2"
 press "Extrude Cut"
-expect_status "Cut 1 made from Extrude 2. Select Extrude 2 in the tree to change Depth"
+expect_status "Cut 1 is Blind at 10 mm. Change End or Depth on the right"
 expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Fillet 1, >Chamfer 1, >Cut 1, >>Extrude 2, >>>Sketch 2" tree
 expect_volume_near "$V_THROUGH" 3
 press "Extrude 2"

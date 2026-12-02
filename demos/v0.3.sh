@@ -424,7 +424,7 @@ CHECK="4 extrude cut"
 press "Extrude 1"
 shift_click_row "Sketch 2"
 press "Extrude Cut"
-expect_status "Cut 1 made from Extrude 2. Select Extrude 2 in the tree to change Depth"
+expect_status "Cut 1 is Blind at 10 mm. Change End or Depth on the right"
 expect "the object list" "Part 1, >Extrude 1, >>Sketch 1, >Cut 1, >>Extrude 2, >>>Sketch 2" tree
 expect_size "60 x 10 x 40 mm"
 expect_volume "$V_CUT60"

@@ -255,7 +255,7 @@ impl Document {
         sketches
     }
 
-    fn check_wrap(&self, stock: ItemId, input: ItemId, new_extrusion: bool) -> Result<(), String> {
+    pub(super) fn check_wrap(&self, stock: ItemId, input: ItemId, new_extrusion: bool) -> Result<(), String> {
         if !self.item(stock).is_some_and(Item::is_body) || self.parent_of(input).is_some() || stock == input {
             return Err("Choose an unused tool and its support body.".into());
         }

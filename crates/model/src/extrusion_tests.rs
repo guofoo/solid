@@ -1,0 +1,374 @@
+use crate::*;
+use solid_engine::{Engine, MeshEngine, Outline};
+use std::f64::consts::PI;
+
+#[test]
+fn the_cut_preview_is_the_committed_recipe_on_all_six_faces_of_moved_and_turned_stock() {
+    for (normal, turn) in [
+        ([0., 0., 1.], [0., 0., 0.]),
+        ([0., 0., -1.], [0., 180., 0.]),
+        ([0., 1., 0.], [-90., 0., 0.]),
+        ([0., -1., 0.], [90., 0., 0.]),
+        ([1., 0., 0.], [0., 90., 0.]),
+        ([-1., 0., 0.], [0., -90., 0.]),
+    ] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        doc.set_shape(stock, Shape::Box { width: 32., height: 22., depth: 24. });
+        let pose = ([63., -27., 12.], [20., 35., -19.]);
+        doc.set_position(stock, pose.0);
+        doc.set_rotation(stock, pose.1);
+        let half = [16., 11., 12.];
+        let face = std::array::from_fn(|i| half[i] * normal[i]);
+        let (at, rotate) = solid_engine::compose_placements(pose, (face, turn));
+        let sketch = doc.add_sketch_placed(solid_engine::Plane::Xy, at, rotate).unwrap();
+        doc.try_sketch_add(sketch, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
+
+        let initial = doc.to_json();
+        let mut engine = MeshEngine::new();
+        let validated = doc.draft_extrusion(CombineMode::Cut, stock, sketch).unwrap().build(&mut engine, &|| false).unwrap();
+        assert!(validated.mesh().exact, "{normal:?}");
+        assert!((validated.mesh().volume - (32. * 22. * 24. - 40. * PI)).abs() < 1e-4, "{normal:?}: {}", validated.mesh().volume);
+        assert_eq!(doc.to_json(), initial);
+        let preview = validated.mesh().clone();
+        let (cut, _) = doc.commit_extrusion(validated).unwrap();
+        let rebuilt = engine.build(&doc.solid_of(cut).unwrap()).unwrap();
+        assert!(rebuilt.exact);
+        assert_eq!(preview.volume, rebuilt.volume);
+        assert_eq!(preview.exact_bounds, rebuilt.exact_bounds);
+        assert!(doc.undo());
+        // Allocated ids are never reused, including after Undo.
+        assert_eq!(doc.items(), Document::from_json(&initial).unwrap().items());
+    }
+}
+
+#[test]
+fn a_cut_that_misses_or_has_been_superseded_never_changes_the_document() {
+    let mut doc = Document::new();
+    let body = doc.add(ShapeKind::Box);
+    let sk = doc.add_sketch_placed(solid_engine::Plane::Xy, [1000., 0., 0.], [0.; 3]).unwrap();
+    doc.try_sketch_add(sk, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
+    let before = doc.to_json();
+    let mut engine = MeshEngine::new();
+    let err = doc.draft_extrusion(CombineMode::Cut, body, sk).unwrap().build(&mut engine, &|| false).err().unwrap();
+    assert!(err.message.contains("The cut removes no material"));
+    assert_eq!(doc.to_json(), before);
+
+    doc.set_position(sk, [0.; 3]);
+    let validated = doc.draft_extrusion(CombineMode::Cut, body, sk).unwrap().build(&mut engine, &|| false).unwrap();
+    doc.set_position(sk, [2., 0., 0.]);
+    let after = doc.to_json();
+    assert!(doc.commit_extrusion(validated).is_err());
+    assert_eq!(doc.to_json(), after);
+}
+
+#[test]
+fn a_face_sketch_cuts_inward_and_joins_outward_on_its_support() {
+    use solid_engine::{FaceGrid, Plane};
+    for mode in [CombineMode::Cut, CombineMode::Union] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        doc.set_shape(stock, Shape::Box { width: 40., height: 30., depth: 28. });
+        doc.set_rotation(stock, [10., -30., 25.]);
+        doc.set_position(stock, [20., 9., -13.]);
+        let mut engine = MeshEngine::new();
+        let mesh = engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let face = mesh.face_info.iter().position(|f| f.normal == Some([0., 0., 1.])).unwrap();
+        let name = mesh.face_name(face).unwrap().clone();
+        let sketch = doc.add_sketch(Plane::Xy);
+        let grid = FaceGrid { origin: [0., 0., 14.], u: [1., 0., 0.], normal: [0., 0., 1.] };
+        doc.attach_sketch(sketch, stock, name, grid, Plane::Xy, (grid.origin, [0.; 3])).unwrap();
+        doc.try_sketch_add(sketch, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
+
+        assert_eq!(doc.extrusion_inputs(mode, &[sketch], None), Ok(Some((sketch, stock))));
+        let preview = doc.draft_extrusion(mode, stock, sketch).unwrap().build(&mut engine, &|| false).unwrap();
+        let (root, _) = doc.commit_extrusion(preview).unwrap();
+        let result = engine.build(&doc.solid_of(root).unwrap()).unwrap();
+        let sign = if mode == CombineMode::Cut { -1. } else { 1. };
+        assert!(result.exact);
+        assert!((result.volume - (mesh.volume + sign * 40. * PI)).abs() < 1e-4, "{}", result.volume);
+    }
+}
+
+#[test]
+fn five_vents_cut_through_a_wall_at_every_thickness_and_blind_depth_stays_two() {
+    use solid_engine::Plane;
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    let put_wall = |doc: &mut Document, t: f64| {
+        doc.set_shape(stock, Shape::Box { width: 80., height: 40., depth: t });
+        doc.set_position(stock, [0., 0., -t/2.]);
+    };
+    put_wall(&mut doc, 2.);
+    let sk = doc.add_sketch(Plane::Xy);
+    for x in [-28., -14., 0., 14., 28.] {
+        doc.try_sketch_add(sk, Outline::Rect { center: [x, 0.], size: [8., 2.] }).unwrap();
+    }
+    let (id, _) = doc.extrude_on_body(CombineMode::Cut, stock, sk, -2.).unwrap();
+    let mut engine = MeshEngine::new();
+    let volume = |doc: &Document, e: &mut MeshEngine| {
+        let m = e.build(&doc.solid_of(id).unwrap()).unwrap();
+        assert!(m.exact);
+        m.volume
+    };
+    let blind = doc.to_json();
+    assert!(!blind.contains("\"end\""));
+    assert!(doc.set_extrusion_end(id, ExtrusionEnd::ThroughAll, None).is_ok());
+    for t in [2., 3., 10.] {
+        put_wall(&mut doc, t);
+        assert!((volume(&doc, &mut engine) - (3200. - 80.) * t).abs() < 1e-6);
+    }
+    let through = doc.to_json();
+    assert!(through.contains("\"version\": 22"));
+    assert!(Document::from_json(&through.replace(r#""version": 22"#, r#""version": 21"#)).is_err());
+    let mut opened = Document::from_json(&through).unwrap();
+    assert_eq!(opened.to_json(), through);
+    assert!((volume(&opened, &mut engine) - 31200.).abs() < 1e-6);
+    opened.set_extrusion_depth(id, 2.).unwrap();
+    assert!((volume(&opened, &mut engine) - (32000. - 80. * 2.)).abs() < 1e-6);
+    assert!(opened.undo());
+    assert!((volume(&opened, &mut engine) - 31200.).abs() < 1e-6);
+    assert!(opened.redo());
+    assert!(!opened.to_json().contains("\"end\""));
+    assert!((volume(&Document::from_json(&blind).unwrap(), &mut engine) - 6240.).abs() < 1e-6);
+}
+
+#[test]
+fn through_all_uses_the_cut_direction_unless_both_sides_is_set_and_reports_misses() {
+    use solid_engine::Plane;
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    doc.set_shape(stock, Shape::Box { width: 20., height: 20., depth: 20. });
+    doc.set_position(stock, [0.; 3]);
+    let sk = doc.add_sketch(Plane::Xy);
+    let outline = doc.try_sketch_add(sk, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
+    let (id, tool) = doc.extrude_on_body(CombineMode::Cut, stock, sk, 2.).unwrap();
+    doc.set_extrusion_end(id, ExtrusionEnd::ThroughAll, None).unwrap();
+    let mut engine = MeshEngine::new();
+    let build = |doc: &Document, e: &mut MeshEngine| {
+        let m = e.build(&doc.solid_of(id).unwrap()).unwrap();
+        assert!(m.exact, "{:?}", m.approximation_reason());
+        m
+    };
+    assert!((build(&doc, &mut engine).volume - (8000. - 40. * PI)).abs() < 1e-4);
+    assert!(doc.set_extrude_draft(tool, 5.).unwrap_err().contains("without draft"));
+    assert!(doc.set_extrude(tool, 2., true));
+    assert!((build(&doc, &mut engine).volume - (8000. - 80. * PI)).abs() < 1e-4);
+    assert!(doc.sketch_set(sk, outline, Outline::Circle { center: [50., 0.], radius: 2. }));
+    let missed = build(&doc, &mut engine);
+    assert!((missed.volume - 8000.).abs() < 1e-7);
+    assert_eq!(missed.combination.unwrap().unchanged_tool, Some(0));
+}
+
+fn enclosure(doc: &mut Document, height: f64, wall: f64) -> (ItemId, ItemId) {
+    let box_id = doc.add(ShapeKind::Box);
+    doc.set_shape(box_id, Shape::Box { width: 50., height: 40., depth: height });
+    doc.set_position(box_id, [0., 0., height / 2.]);
+    let top = solid_engine::FacePick { point: [0., 0., height / 2.], normal: [0., 0., 1.] };
+    let face = face_with_normal(&mut MeshEngine::new(), doc, box_id, top.normal);
+    let shell = doc.shell(box_id, wall, Some(top)).unwrap();
+    doc.set_pick_names(shell, vec![Some(face)]);
+    (box_id, shell)
+}
+
+fn check_volume(engine: &mut MeshEngine, doc: &Document, id: ItemId, volume: f64) {
+    let mesh = engine.build(&doc.solid_of(id).unwrap()).unwrap();
+    assert!(mesh.exact, "{:?}", mesh.approximation_reason());
+    assert!((mesh.volume - volume).abs() < 1e-4, "expected {volume}, got {}", mesh.volume);
+}
+
+fn face_with_normal(engine: &mut MeshEngine, doc: &Document, id: ItemId, normal: [f64; 3]) -> solid_engine::PickName {
+    let mesh = engine.build(&doc.tagged_solid_of(id).unwrap()).unwrap();
+    let i = mesh.face_info.iter().position(|f| f.normal == Some(normal)).unwrap();
+    mesh.face_name(i).unwrap().clone()
+}
+
+#[test]
+fn a_boss_reaches_the_named_rim_as_the_enclosure_grows_and_reports_a_removed_rim() {
+    use solid_engine::Plane;
+    let mut doc = Document::new();
+    let (box_id, shell) = enclosure(&mut doc, 30., 2.);
+    let clip = doc.add(ShapeKind::Box);
+    doc.set_shape(clip, Shape::Box { width: 52., height: 42., depth: 10. });
+    doc.set_position(clip, [0., 0., 41.]);
+    let stock = doc.combine(CombineMode::Cut, &[shell, clip]).unwrap();
+    assert!(doc.set_suppressed(stock, true));
+    let sk = doc.add_sketch_placed(Plane::Xy, [0., 0., 2.], [0.; 3]).unwrap();
+    doc.try_sketch_add(sk, Outline::Circle { center: [0., 0.], radius: 4. }).unwrap();
+    let mut engine = MeshEngine::new();
+    let rim = face_with_normal(&mut engine, &doc, stock, [0., 0., 1.]);
+    let (boss, tool) = doc.extrude_on_body(CombineMode::Union, stock, sk, 10.).unwrap();
+    assert!(doc.set_extrusion_end(boss, ExtrusionEnd::UpToFace, None).is_err());
+    assert!(doc.set_extrude(tool, 10., true));
+    assert!(doc.set_extrusion_end(boss, ExtrusionEnd::UpToFace, Some(rim.clone())).is_err());
+    assert!(doc.set_extrude(tool, 10., false));
+    doc.set_extrusion_end(boss, ExtrusionEnd::UpToFace, Some(rim.clone())).unwrap();
+    assert!(!doc.set_extrude(tool, 10., true));
+
+    for height in [30., 40.] {
+        doc.set_shape(box_id, Shape::Box { width: 50., height: 40., depth: height });
+        doc.set_position(shell, [0., 0., height / 2.]);
+        let total = 2000. * height - (46. * 36. - 16. * PI) * (height - 2.);
+        let saved = doc.to_json();
+        check_volume(&mut engine, &doc, boss, total);
+        assert_eq!(doc.to_json(), saved);
+        let invalid: Vec<_> = saved.lines().filter(|line| !line.contains(r#""pick_names""#)).collect();
+        let invalid = invalid.join("\n");
+        assert!(Document::from_json(&invalid).err().unwrap().contains("Up to Face target"));
+        check_volume(&mut engine, &Document::from_json(&saved).unwrap(), boss, total);
+    }
+    assert!(doc.set_suppressed(stock, false));
+    let err = engine.build(&doc.solid_of(boss).unwrap()).unwrap_err();
+    assert!(err.message.contains("is gone"), "{}", err.message);
+    assert!(err.message.contains(&rim.description), "{}", err.message);
+    let recovery = doc.build_history(boss, &mut engine, &|| false).unwrap();
+    assert!(recovery.omitted.contains(&boss));
+    assert!((recovery.rows[&boss].mesh.as_ref().unwrap().volume
+        - recovery.rows[&stock].mesh.as_ref().unwrap().volume).abs() < 1e-8);
+    assert!(recovery.rows[&boss].reason.as_deref().unwrap().contains(&rim.description));
+}
+
+#[test]
+fn a_cut_to_a_slanted_flat_face_finishes_every_ray_on_the_named_plane() {
+    use solid_engine::Plane;
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    doc.set_shape(stock, Shape::Box { width: 40., height: 40., depth: 20. });
+    doc.set_position(stock, [0.; 3]);
+    doc.set_rotation(stock, [20., 0., 0.]);
+    let sk = doc.add_sketch(Plane::Xy);
+    doc.try_sketch_add(sk, Outline::Rect { center: [0., 0.], size: [8., 6.] }).unwrap();
+    let mut engine = MeshEngine::new();
+    let face = face_with_normal(&mut engine, &doc, stock, [0., 0., 1.]);
+    let (cut, _) = doc.extrude_on_body(CombineMode::Cut, stock, sk, 2.).unwrap();
+    doc.set_extrusion_end(cut, ExtrusionEnd::UpToFace, Some(face)).unwrap();
+    check_volume(&mut engine, &doc, cut, 32000. - 48. * 10. / 20_f64.to_radians().cos());
+}
+
+#[test]
+fn up_to_next_opens_just_the_first_wall_of_an_exact_shell_at_two_and_five() {
+    use solid_engine::Plane;
+    let mut doc = Document::new();
+    let (_, shell) = enclosure(&mut doc, 30., 2.);
+    let sk = doc.add_sketch(Plane::Xy);
+    doc.try_sketch_add(sk, Outline::Circle { center: [5., 2.], radius: 3. }).unwrap();
+    let (cut, _) = doc.extrude_on_body(CombineMode::Cut, shell, sk, 10.).unwrap();
+    doc.set_extrusion_end(cut, ExtrusionEnd::UpToNext, None).unwrap();
+    let mut engine = MeshEngine::new();
+    for t in [2., 5.] {
+        doc.set_shell(shell, t);
+        let total = 50. * 40. * 30. - (50. - 2. * t) * (40. - 2. * t) * (30. - t) - 9. * PI * t;
+        check_volume(&mut engine, &doc, cut, total);
+        check_volume(&mut engine, &Document::from_json(&doc.to_json()).unwrap(), cut, total);
+    }
+}
+
+#[test]
+fn up_to_next_joins_at_first_contact_but_declines_an_incomplete_or_stepped_boundary() {
+    use solid_engine::Plane;
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    doc.set_shape(stock, Shape::Box { width: 20., height: 20., depth: 20. });
+    doc.set_position(stock, [0.; 3]);
+    let sk = doc.add_sketch_placed(Plane::Xy, [0., 0., -15.], [0.; 3]).unwrap();
+    let outline = doc.try_sketch_add(sk, Outline::Rect { center: [0., 0.], size: [4., 4.] }).unwrap();
+    let (boss, _) = doc.extrude_on_body(CombineMode::Union, stock, sk, 10.).unwrap();
+    assert!(doc.set_extrusion_end(boss, ExtrusionEnd::ThroughAll, None).is_err());
+    doc.set_extrusion_end(boss, ExtrusionEnd::UpToNext, None).unwrap();
+    let mut engine = MeshEngine::new();
+    check_volume(&mut engine, &doc, boss, 8000. + 16. * 5.);
+    assert!(doc.sketch_set(sk, outline, Outline::Rect { center: [8.5, 0.], size: [4., 4.] }));
+    let failed = engine.build(&doc.solid_of(boss).unwrap()).unwrap_err();
+    assert!(failed.message.contains("whole profile"), "{}", failed.message);
+
+    let mut stepped = Document::new();
+    let (_, shell) = enclosure(&mut stepped, 30., 2.);
+    let sk = stepped.add_sketch(Plane::Xy);
+    stepped.try_sketch_add(sk, Outline::Rect { center: [23., 0.], size: [3., 4.] }).unwrap();
+    let (cut, _) = stepped.extrude_on_body(CombineMode::Cut, shell, sk, 10.).unwrap();
+    stepped.set_extrusion_end(cut, ExtrusionEnd::UpToNext, None).unwrap();
+    let failed = engine.build(&stepped.solid_of(cut).unwrap()).unwrap_err();
+    assert!(failed.message.contains("whole profile"), "{}", failed.message);
+}
+
+#[test]
+fn an_unattached_sketch_cuts_the_surface_beneath_it_instead_of_a_distant_wall_above() {
+    use solid_engine::Plane;
+    let mut doc = Document::new();
+    let mut parts = Vec::new();
+    for (width, depth, x, z) in [(20., 5., 0., -2.5), (20., 4., 0., 6.), (2., 13., 11., 1.5)] {
+        let part = doc.add(ShapeKind::Box);
+        doc.set_shape(part, Shape::Box { width, height: 20., depth });
+        doc.set_position(part, [x, 0., z]);
+        parts.push(part);
+    }
+    let stock = doc.combine(CombineMode::Union, &parts).unwrap();
+    let sk = doc.add_sketch(Plane::Xy);
+    doc.try_sketch_add(sk, Outline::Rect { center: [0., 0.], size: [2., 2.] }).unwrap();
+    let mut engine = MeshEngine::new();
+    let preview = doc.draft_extrusion(CombineMode::Cut, stock, sk).unwrap().build(&mut engine, &|| false).unwrap();
+    let (result, tool) = doc.commit_extrusion(preview).unwrap();
+    assert!(matches!(doc.item(tool).unwrap().kind, Kind::Extrude { height: -10., .. }));
+    check_volume(&mut engine, &doc, result, 20. * 20. * 9. + 2. * 20. * 13. - 4. * 5.);
+}
+
+#[test]
+fn a_rolled_back_cut_is_validated_against_the_body_after_a_failed_predecessor_is_omitted() {
+    use solid_engine::Plane;
+    let mut doc = Document::new();
+    let box_id = doc.add(ShapeKind::Box);
+    let failed = doc.hole(box_id, 3., None, solid_engine::FacePick {
+        point: [0., 500., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    let later = doc.hole(failed, 2., None, solid_engine::FacePick {
+        point: [0., 10., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    let sk = doc.add_sketch_placed(Plane::Xy, [0., 10., 15.], [0.; 3]).unwrap();
+    doc.try_sketch_add(sk, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
+    let mut engine = MeshEngine::new();
+    let stock = doc.history_input(later).unwrap();
+    assert_eq!(stock, failed);
+    assert!(doc.extrusion_inputs(CombineMode::Cut, &[sk, stock], None).is_err());
+    assert_eq!(doc.extrusion_inputs(CombineMode::Cut, &[sk, stock], Some(stock)), Ok(Some((sk, stock))));
+    let displayed = doc.build_history(stock, &mut engine, &|| false).unwrap();
+    assert_eq!(displayed.omitted, [failed].into());
+    assert!(doc.draft_extrusion(CombineMode::Cut, failed, sk).unwrap().build(&mut engine, &|| false).is_err());
+    let draft = doc.draft_extrusion(CombineMode::Cut, failed, sk).unwrap().with_history(displayed.omitted);
+    let valid = draft.build(&mut engine, &|| false).unwrap();
+    let volume = valid.mesh().volume;
+    assert!(valid.mesh().exact);
+    assert!((volume - (24000. - 40. * PI)).abs() < 1e-4);
+    let (id, _) = doc.commit_extrusion(valid).unwrap();
+    assert_eq!(doc.history_input(later), Ok(id));
+    let after = doc.build_history(later, &mut engine, &|| false).unwrap();
+    assert_eq!(after.omitted, [failed].into());
+    assert_eq!(after.rows[&id].mesh.as_ref().unwrap().volume, volume);
+    assert!((after.rows[&later].mesh.as_ref().unwrap().volume - (volume - 20. * PI)).abs() < 1e-4);
+}
+
+#[test]
+fn a_new_end_and_a_diameter_dimension_round_trip_together_at_the_newer_version() {
+    use solid_engine::{Constraint::Diameter, Plane};
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    let sk = doc.add_sketch_placed(Plane::Xy, [0., 10., 15.], [0.; 3]).unwrap();
+    doc.try_sketch_add(sk, Outline::Circle { center: [0., 0.], radius: 2. }).unwrap();
+    let curve = doc.item(sk).unwrap().sketch().unwrap().curves[0].0;
+    doc.sketch_constrain(sk, Diameter(curve, 4.)).unwrap();
+    let (cut, _) = doc.extrude_on_body(CombineMode::Cut, stock, sk, -10.).unwrap();
+
+    let blind = doc.to_json();
+    assert!(blind.contains(r#""version": 21"#));
+    assert_eq!(Document::from_json(&blind).unwrap().to_json(), blind);
+    doc.set_extrusion_end(cut, ExtrusionEnd::ThroughAll, None).unwrap();
+    let both = doc.to_json();
+    assert!(both.contains(r#""version": 22"#));
+    let opened = Document::from_json(&both).unwrap();
+    assert_eq!(opened.to_json(), both);
+    let mut engine = MeshEngine::new();
+    let before = engine.build(&doc.solid_of(cut).unwrap()).unwrap();
+    let after = engine.build(&opened.solid_of(cut).unwrap()).unwrap();
+    assert!(before.exact && after.exact);
+    assert_eq!(before.volume, after.volume);
+    assert_eq!(format!("{:.3}", after.volume), format!("{:.3}", 24000. - 120. * PI));
+}
