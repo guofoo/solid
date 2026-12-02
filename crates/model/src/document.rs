@@ -65,7 +65,7 @@ pub enum Kind {
     Pattern { source: ItemId, whole_body: bool, pattern: PatternKind },
     Mirror { source: ItemId, whole_body: bool, plane: Plane3, offset: f64, keep: bool },
     /// The first input is the base. The others are applied to it in order.
-    Combine { mode: CombineMode, inputs: Vec<ItemId>, end: ExtrusionEnd },
+    Combine { mode: CombineMode, inputs: Vec<ItemId>, end: ExtrusionEnd, negative_default: bool },
 }
 
 /// A root or an input to a modeling feature.
@@ -423,7 +423,7 @@ impl Document {
         let item = Item {
             id,
             name: format!("{label} {}", self.next_number(label)),
-            kind: Kind::Combine { mode, inputs: ids.to_vec(), end: ExtrusionEnd::Blind },
+            kind: Kind::Combine { mode, inputs: ids.to_vec(), end: ExtrusionEnd::Blind, negative_default: false },
             position: [0.0; 3],
             rotation: [0.0; 3],
             color: self.item(*base)?.color,
@@ -593,7 +593,7 @@ impl Document {
                     }
                 }
                 Kind::Combine { inputs, .. } if item.suppressed || omitted.is_some_and(|ids| ids.contains(&item.id)) => Some(placed(inputs.first()?)?),
-                Kind::Combine { mode, inputs, end } => {
+                Kind::Combine { mode, inputs, end, .. } => {
                     let mode = match mode {
                         CombineMode::Union => BoolMode::Union,
                         CombineMode::Cut => BoolMode::Difference,

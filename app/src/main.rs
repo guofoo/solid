@@ -1950,13 +1950,10 @@ impl App {
             } else if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
-            let signed_height = extrusion.map(|s| s.height).or_else(|| match item.kind {
-                solid_model::Kind::Extrude { height, .. } => Some(height),
-                _ => None,
-            });
-            self.ui.widget(cx, ids!(reverse_direction)).set_visible(cx, signed_height.is_some());
-            if let Some(height) = signed_height {
-                self.ui.check_box(cx, ids!(reverse_direction)).set_active(cx, height < 0., Animate::No);
+            let reversed = self.s.doc.extrusion_reversed(item.id);
+            self.ui.widget(cx, ids!(reverse_direction)).set_visible(cx, !heading && reversed.is_some());
+            if let Some(reversed) = reversed {
+                self.ui.check_box(cx, ids!(reverse_direction)).set_active(cx, reversed, Animate::No);
             }
             let edge_values=self.s.doc.hole_edge_distances(item.id);
             self.ui.button(cx,ids!(from_edges)).set_text(cx,if self.s.edge_hole.is_some(){"Cancel edge picks"}else if edge_values.is_some(){"Use X and Y"}else{"From two edges"});

@@ -135,7 +135,8 @@ impl WriteMode {
 
 const FORMAT: &str = "solid-document";
 /// The newest file version this code writes and reads.
-pub(crate) const VERSION: u64 = PART_NAME_SINCE;
+pub(crate) const VERSION: u64 = CUT_DIRECTION_SINCE;
+const CUT_DIRECTION_SINCE: u64 = 28;
 const PART_NAME_SINCE: u64 = 27;
 const HABITS_SINCE: u64 = 26;
 const HOLES_AND_RIBS_SINCE: u64 = 25;
@@ -185,7 +186,8 @@ impl Document {
             _ => false,
         });
         let datums = self.sketches().filter_map(Item::sketch).any(|s| s.datum_ids().iter().any(Option::is_some));
-        let version = if !part_names.is_empty() || !part_numbers.is_empty() { PART_NAME_SINCE }
+        let version = if self.items().iter().any(|i| matches!(i.kind, Kind::Combine { negative_default: true, .. })) { CUT_DIRECTION_SINCE }
+            else if !part_names.is_empty() || !part_numbers.is_empty() { PART_NAME_SINCE }
             else if datums || repeats_rib { HABITS_SINCE }
             else if special { HOLES_AND_RIBS_SINCE }
             else if self.items().iter().any(|i| matches!(i.kind, Kind::Imported(_))) { IMPORT_SINCE }
@@ -261,7 +263,7 @@ impl Document {
                     }
                     out.push_str("},\n");
                 }
-                Kind::Combine { mode, inputs, end } => {
+                Kind::Combine { mode, inputs, end, negative_default } => {
                     let _ = write!(out, "      \"combine\": {{\"mode\": {}, \"inputs\": {inputs:?}", quoted(mode.describe().1));
                     let tag = match end {
                         ExtrusionEnd::Blind => None,
@@ -270,6 +272,7 @@ impl Document {
                         ExtrusionEnd::UpToNext => Some("up_to_next"),
                     };
                     if let Some(tag) = tag { let _ = write!(out, ", \"end\": {}", quoted(tag)); }
+                    if *negative_default { out.push_str(", \"negative_default\": true"); }
                     out.push_str("},\n");
                 }
             }
@@ -877,7 +880,14 @@ fn read_combine(entry: &Value, version: u64) -> Result<Kind, String> {
             _ => return Err("has an invalid extrusion End".into()),
         },
     };
-    Ok(Kind::Combine { mode, inputs, end })
+    let negative_default = match entry.get("negative_default") {
+        None => false,
+        Some(_) if version < CUT_DIRECTION_SINCE => return Err("uses a cut direction from a newer file version".into()),
+        Some(value) if mode == CombineMode::Cut && inputs.len() == 2 =>
+            value.as_bool().ok_or("needs true or false for the default cut direction")?,
+        Some(_) => return Err("has a default cut direction without one stock and one tool".into()),
+    };
+    Ok(Kind::Combine { mode, inputs, end, negative_default })
 }
 
 fn read_shape(entry: &Value) -> Result<Shape, String> {

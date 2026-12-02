@@ -344,6 +344,15 @@ fn a_rolled_back_cut_is_validated_against_the_body_after_a_failed_predecessor_is
     assert_eq!(after.omitted, [failed].into());
     assert_eq!(after.rows[&id].mesh.as_ref().unwrap().volume, volume);
     assert!((after.rows[&later].mesh.as_ref().unwrap().volume - (volume - 20. * PI)).abs() < 1e-4);
+    assert_eq!(doc.extrusion_reversed(id), Some(false));
+    assert!(doc.set_extrusion_reversed(id, true));
+    let reversed = doc.build_history(id, &mut engine, &|| false).unwrap();
+    assert_eq!(reversed.omitted, [failed].into());
+    assert_eq!(reversed.rows[&id].mesh.as_ref().unwrap().volume, 24000.);
+    assert_eq!(reversed.rows[&id].mesh.as_ref().unwrap().combination.unwrap().unchanged_tool, Some(0));
+    assert!(doc.undo());
+    assert_eq!(doc.history_input(later), Ok(id));
+    assert_eq!(doc.extrusion_reversed(id), Some(false));
 }
 
 #[test]
@@ -441,5 +450,141 @@ fn editing_depth_keeps_the_side_for_a_joined_boss_cut_and_separate_extrusion() {
             assert!(doc.set_extrusion_depth(row, 0.).is_err());
             assert_eq!(doc.to_json(), before);
         }
+    }
+}
+
+#[test]
+fn a_new_cut_reverses_relative_to_the_side_chosen_by_the_command() {
+    use solid_engine::{FaceGrid, Plane};
+
+    // A face sketch supplies the inward direction. An unattached profile can
+    // instead find immediate material in the positive direction.
+    for attached in [true, false] {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        doc.set_shape(stock, Shape::Box { width: 20., height: 20., depth: 20. });
+        doc.set_position(stock, [0., 0., if attached { -10. } else { 10. }]);
+        let sketch = doc.add_sketch(Plane::Xy);
+        let mut engine = MeshEngine::new();
+        if attached {
+            let mesh = engine.build(&doc.tagged_solid_of(stock).unwrap()).unwrap();
+            let top = mesh.face_at([0., 0., 10.], [0., 0., 1.]).unwrap();
+            let grid = FaceGrid { origin: [0., 0., 10.], u: [1., 0., 0.], normal: [0., 0., 1.] };
+            doc.attach_sketch(sketch, stock, mesh.face_name(top as usize).unwrap().clone(), grid, Plane::Xy,
+                (grid.origin, [0.; 3])).unwrap();
+        }
+        doc.try_sketch_add(sketch, Outline::Rect { center: [0.; 2], size: [4., 3.] }).unwrap();
+        let cut = doc.draft_extrusion(CombineMode::Cut, stock, sketch).unwrap().build(&mut engine, &|| false).unwrap();
+        let (result, tool) = doc.commit_extrusion(cut).unwrap();
+        let signed = doc.extrusion_settings(result).unwrap().height;
+        assert_eq!(signed, if attached { -10. } else { 10. });
+        assert_eq!(doc.extrusion_reversed(result), Some(false));
+        assert_eq!(doc.extrusion_reversed(tool), Some(false));
+        let saved = doc.to_json();
+        assert_eq!(saved.contains(r#""negative_default": true"#), attached);
+        if attached {
+            let wrong_version = saved.replace(r#""version": 28"#, r#""version": 27"#);
+            assert!(Document::from_json(&wrong_version).is_err());
+        }
+        let mut doc = Document::from_json(&saved).unwrap();
+        assert_eq!(doc.extrusion_reversed(result), Some(false));
+        assert!(doc.set_extrusion_reversed(result, true), "reversing must change the cut's signed height");
+        assert_eq!(doc.extrusion_settings(result).unwrap().height, -signed);
+        assert_eq!(doc.extrusion_reversed(tool), Some(true));
+        let reopened = Document::from_json(&doc.to_json()).unwrap();
+        assert_eq!(reopened.extrusion_reversed(result), Some(true));
+        assert!(doc.undo());
+        assert_eq!(doc.extrusion_reversed(result), Some(false));
+        assert!(doc.redo());
+        assert_eq!(doc.extrusion_reversed(result), Some(true));
+        assert!(doc.set_extrusion_reversed(tool, false));
+        assert_eq!(doc.extrusion_settings(result).unwrap().height, signed);
+    }
+}
+
+fn cut_with_stock_on_both_sides() -> (Document, ItemId, ItemId, ItemId) {
+    let mut doc = Document::new();
+    let stock = doc.add(ShapeKind::Box);
+    doc.set_shape(stock, Shape::Box { width: 20., height: 20., depth: 20. });
+    doc.set_position(stock, [0., 0., 3.]);
+    let sketch = doc.add_sketch(solid_engine::Plane::Xy);
+    doc.try_sketch_add(sketch, Outline::Rect { center: [-4., 0.], size: [4., 3.] }).unwrap();
+    let (cut, tool) = doc.extrude_on_body(CombineMode::Cut, stock, sketch, 2.).unwrap();
+    (doc, stock, cut, tool)
+}
+
+#[test]
+fn reverse_applies_to_each_automatic_end_and_keeps_both_sides_symmetric() {
+    let mut engine = MeshEngine::new();
+    let (mut doc, stock, cut, tool) = cut_with_stock_on_both_sides();
+    for end in [ExtrusionEnd::ThroughAll, ExtrusionEnd::UpToNext] {
+        doc.set_extrusion_end(cut, end, None).unwrap();
+        assert_eq!(doc.extrusion_reversed(cut), Some(false));
+        check_volume(&mut engine, &doc, cut, 8000. - 12. * 13.);
+        assert!(doc.set_extrusion_reversed(cut, true));
+        assert_eq!(doc.extrusion_settings(cut).unwrap().end, end);
+        check_volume(&mut engine, &doc, cut, 8000. - 12. * 7.);
+        assert!(doc.set_extrusion_reversed(cut, false));
+    }
+
+    let front = face_with_normal(&mut engine, &doc, stock, [0., 0., 1.]);
+    doc.set_extrusion_end(cut, ExtrusionEnd::UpToFace, Some(front)).unwrap();
+    check_volume(&mut engine, &doc, cut, 8000. - 12. * 13.);
+    assert!(doc.set_extrusion_reversed(cut, true));
+    let failed = doc.build_history(cut, &mut engine, &|| false).unwrap();
+    assert!(failed.rows[&cut].reason().unwrap().contains("ahead of the whole profile"));
+    assert!(failed.omitted.contains(&cut));
+    assert!(doc.undo());
+    check_volume(&mut engine, &doc, cut, 8000. - 12. * 13.);
+
+    for (end, volume) in [(ExtrusionEnd::Blind, 8000. - 12. * 2.), (ExtrusionEnd::ThroughAll, 8000. - 12. * 20.)] {
+        doc.set_extrusion_end(cut, end, None).unwrap();
+        assert!(doc.set_extrude(tool, 2., true));
+        check_volume(&mut engine, &doc, cut, volume);
+        assert!(doc.set_extrusion_reversed(cut, true));
+        assert!(doc.extrusion_settings(cut).unwrap().both);
+        check_volume(&mut engine, &doc, cut, volume);
+        assert!(doc.set_extrusion_reversed(cut, false));
+        assert!(doc.set_extrude(tool, 2., false));
+    }
+}
+
+#[test]
+fn reversing_a_seed_rebuilds_the_cut_in_its_mirror_and_pattern() {
+    for mirror in [true, false] {
+        let (mut doc, _, cut, _) = cut_with_stock_on_both_sides();
+        doc.set_extrusion_end(cut, ExtrusionEnd::ThroughAll, None).unwrap();
+        let repeated = if mirror {
+            doc.mirror_with_mode(cut, Plane3::Yz, 0., true, false).unwrap()
+        } else {
+            doc.pattern(cut, PatternKind::Linear { axis: Axis::X, spacing: 8., count: 2 }).unwrap()
+        };
+        let mut engine = MeshEngine::new();
+        check_volume(&mut engine, &doc, repeated, 8000. - 24. * 13.);
+        assert!(doc.set_extrusion_reversed(cut, true));
+        check_volume(&mut engine, &doc, repeated, 8000. - 24. * 7.);
+        assert!(doc.undo());
+        check_volume(&mut engine, &doc, repeated, 8000. - 24. * 13.);
+        assert!(doc.redo());
+        let reopened = Document::from_json(&doc.to_json()).unwrap();
+        check_volume(&mut engine, &reopened, repeated, 8000. - 24. * 7.);
+        assert_eq!(reopened.extrusion_reversed(cut), Some(true));
+    }
+}
+
+#[test]
+fn legacy_files_from_22_through_27_keep_their_signed_geometry_and_switch_state() {
+    let (mut doc, _, cut, _) = cut_with_stock_on_both_sides();
+    doc.set_extrusion_end(cut, ExtrusionEnd::ThroughAll, None).unwrap();
+    assert!(doc.set_extrusion_reversed(cut, true));
+    let old = doc.to_json();
+    assert!(old.contains(r#""version": 22"#));
+    let mut engine = MeshEngine::new();
+    for version in 22..=27 {
+        let json = old.replace(r#""version": 22"#, &format!(r#""version": {version}"#));
+        let parsed = Document::from_json(&json).unwrap();
+        assert_eq!(parsed.extrusion_reversed(cut), Some(true));
+        assert_eq!(parsed.extrusion_settings(cut).unwrap().height, -2.);
+        check_volume(&mut engine, &parsed, cut, 8000. - 12. * 7.);
     }
 }

@@ -230,6 +230,7 @@ with opened(rect,'centre') as w:
     w.expect('check_box "Reverse Direction" on')
     equal_volume(w,84000)
     w.expect('centre (0, 0, -6)')
+    w.frame('reverse-depth')
     w.enter(1,'10')
     equal_volume(w,70000)
     toggle(w,'Reverse Direction')

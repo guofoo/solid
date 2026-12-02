@@ -59,6 +59,13 @@ impl DraftExtrusion {
             if stop() { return Err(error("Build cancelled.")); }
             let mut candidate = document.build_snapshot();
             let result = candidate.extrude_on_body(mode, stock, sketch, height).map_err(error)?;
+            if mode == CombineMode::Cut && height < 0. {
+                candidate.change(result.0, |item| {
+                    if let Kind::Combine { negative_default, .. } = &mut item.kind {
+                        *negative_default = true;
+                    }
+                });
+            }
             let recipe = candidate.history_recipe(result.0, true, &omitted).ok_or_else(|| error("Invalid extrusion recipe"))?;
             let mesh = match engine.build_cancellable(&recipe, stop) {
                 Ok(mesh) => mesh,
@@ -197,16 +204,17 @@ pub struct ExtrusionSettings {
     pub height: f64,
     pub both: bool,
     pub draft: f64,
+    negative_default: bool,
 }
 
 impl Document {
     pub fn extrusion_settings(&self, id: ItemId) -> Option<ExtrusionSettings> {
-        let Kind::Combine { mode: mode @ (CombineMode::Cut | CombineMode::Union), inputs, end } = &self.item(id)?.kind else {
+        let Kind::Combine { mode: mode @ (CombineMode::Cut | CombineMode::Union), inputs, end, negative_default } = &self.item(id)?.kind else {
             return None;
         };
         let &[stock, tool] = inputs.as_slice() else { return None };
         let Kind::Extrude { height, both, draft, .. } = self.item(tool)?.kind else { return None };
-        Some(ExtrusionSettings { mode: *mode, stock, tool, end: *end, height, both, draft })
+        Some(ExtrusionSettings { mode: *mode, stock, tool, end: *end, height, both, draft, negative_default: *negative_default })
     }
 
     pub fn set_extrusion_end(&mut self, id: ItemId, end: ExtrusionEnd, face: Option<solid_engine::PickName>) -> Result<(), String> {
@@ -243,15 +251,32 @@ impl Document {
         Ok(())
     }
 
-    /// Set the sign of the existing depth. The selected Boolean keeps its End.
+    /// The result row and its tool share the direction chosen when the command built them.
+    fn extrusion_direction(&self, id: ItemId) -> Option<(ItemId, f64, bool, bool)> {
+        let result = self.extrusion_settings(id).or_else(|| {
+            let settings = self.extrusion_settings(self.parent_of(id)?)?;
+            (settings.tool == id).then_some(settings)
+        });
+        if let Some(settings) = result {
+            return Some((settings.tool, settings.height, settings.both, settings.negative_default));
+        }
+        let Kind::Extrude { height, both, .. } = self.item(id)?.kind else { return None };
+        Some((id, height, both, false))
+    }
+
+    /// Whether this extrusion goes the opposite way to its command's default.
+    pub fn extrusion_reversed(&self, id: ItemId) -> Option<bool> {
+        let (_, height, _, negative_default) = self.extrusion_direction(id)?;
+        Some(height.is_sign_negative() != negative_default)
+    }
+
+    /// Change sides while retaining the depth, Both sides, and the result's End.
     pub fn set_extrusion_reversed(&mut self, id: ItemId, reversed: bool) -> bool {
-        let settings = self.extrusion_settings(id);
-        let tool = settings.map_or(id, |s| s.tool);
-        let Some(Kind::Extrude { height, both, .. }) = self.item(tool).map(|i| &i.kind) else {
+        let Some((tool, height, both, negative_default)) = self.extrusion_direction(id) else {
             return false;
         };
-        let sign = if reversed { -1. } else { 1. };
-        self.set_extrude(tool, height.abs().copysign(sign), *both)
+        let sign = if reversed != negative_default { -1. } else { 1. };
+        self.set_extrude(tool, height.abs().copysign(sign), both)
     }
 
     /// Edit the magnitude without changing sides. A numeric depth on a result sets Blind.

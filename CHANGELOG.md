@@ -2,6 +2,16 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## Fix release (number given at the merge)
+
+- **Depth** is a positive size on an Extrude, Cut or Union. Editing it keeps the
+  current side. Use **Reverse Direction** to change sides. The feature's driving
+  label shows the same positive size.
+- A new cut starts with **Reverse Direction** off. The switch compares the current
+  direction with the side chosen by the cut command, even after save and reopen.
+  Older files keep their signed geometry and switch state. File version 28 records
+  the command's default when a new cut starts on the negative side.
+
 ## v0.28 “The tree” (2026-12-02)
 
 - Read each part from its first feature down to its latest. Sketches sit below the
