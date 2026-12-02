@@ -647,9 +647,42 @@ impl Document {
     /// Adds a `kind` at its default size, resting on the ground to the right of everything else.
     /// One undo step.
     pub fn add(&mut self, kind: ShapeKind) -> ItemId {
+        use solid_engine::Engine;
+        let mut engine = None;
+        self.add_with_meshes(kind, |doc, id| {
+            let mesh = doc.tagged_solid_of(id).and_then(|solid|
+                engine.get_or_insert_with(solid_engine::MeshEngine::new).build(&solid).ok());
+            Ok::<_, std::convert::Infallible>(mesh)
+        }).unwrap()
+    }
+
+    /// A face-dependent sketch can move and change its outline without an edit to
+    /// the sketch record. The window supplies the body built by its geometry worker.
+    pub fn add_with_meshes<E>(&mut self, kind: ShapeKind,
+        mut mesh_for: impl FnMut(&Self, ItemId) -> Result<Option<std::sync::Arc<solid_engine::Mesh>>, E>,
+    ) -> Result<ItemId, E> {
+        let mut measured = HashSet::new();
+        for item in &self.items {
+            if item.plane_link.is_some() || item.sketch().is_some_and(|s| s.attachment.is_some()) {
+                let mut id = item.id;
+                while let Some(parent) = self.parent_of(id) { id = parent; }
+                measured.insert(id);
+            }
+        }
+        let mut right = None::<f64>;
+        for item in self.roots().into_iter().filter(|item| item.is_body()) {
+            let mesh = if measured.contains(&item.id) { mesh_for(self, item.id)? } else { None };
+            let bounds = match mesh {
+                Some(mesh) => {
+                    let bounds = mesh.exact_bounds.unwrap_or_else(|| [mesh.min, mesh.max].map(|p| p.map(f64::from)));
+                    transform_bounds(item.position, item.rotation, bounds)
+                }
+                None => self.placed_bounds(item),
+            };
+            right = Some(right.map_or(bounds[1][0], |x| x.max(bounds[1][0])));
+        }
         let shape = Shape::default_of(kind);
         let half = shape.half_extents();
-        let right = self.roots().into_iter().filter(|item| item.is_body()).map(|item| self.placed_bounds(item)[1][0]).reduce(f64::max);
         let x = right.map_or(0.0, |right| right + GAP + half[0]);
         let id = self.next_id;
         let item = Item {
@@ -663,7 +696,7 @@ impl Document {
             visible: true,
             pick_names: vec![], plane_link: None, suppressed: false,
         };
-        self.insert(item)
+        Ok(self.insert(item))
     }
 
     fn next_color(&self) -> [u8; 3] {

@@ -14,6 +14,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 
 - Position now moves a separate part made from a sketch on a datum or another part’s face. Its sketch still follows changes to the support.
 
+- Adding a primitive beside a part made on a plane or face uses the rebuilt part’s bounds, including the plane distance and changes to its support.
+
 ## v0.22 “Sketch on the part” (2026-12-02)
 
 - In **Edit Sketch** on a flat face, click a support edge and press **Convert**. Shift-click

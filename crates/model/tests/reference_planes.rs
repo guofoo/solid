@@ -521,3 +521,44 @@ fn an_independent_body_moves_with_its_position_on_a_datum_or_an_external_face() 
         }
     }
 }
+
+#[test]
+fn new_primitives_clear_extrusions_on_offset_planes_after_edits_in_both_directions() {
+    for (offset, height) in [(40., 4.), (-40., -4.)] {
+        let mut doc = Document::new();
+        let plane = doc.add_reference_plane(ReferencePlane {
+            support: PlaneSupport::Base(Plane::Yz), offset: 0.,
+        }, vec![]).unwrap();
+        let sk = doc.add_sketch_on_plane(plane).unwrap();
+        doc.sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+        let body = doc.extrude(sk, height).unwrap();
+        doc.set_plane_offset(plane, offset);
+        doc.set_position(body, [30., 0., 0.]);
+        let mut engine = MeshEngine::new();
+        let mesh = engine.build(&doc.tagged_solid_of(body).unwrap()).unwrap();
+        let right = mesh.exact_bounds.unwrap()[1][0] + 30.;
+        let next = doc.add(ShapeKind::Box);
+        let left = doc.item(next).unwrap().position[0] - 20.;
+        assert!((left - right - 20.).abs() < 1e-6, "{offset}, {height}: {left} vs {right}");
+    }
+}
+
+#[test]
+fn new_primitives_clear_a_boss_after_its_support_face_moves() {
+    let mut doc = Document::new();
+    let mut engine = MeshEngine::new();
+    let stock = doc.add(ShapeKind::Box);
+    let (end, name) = face(&doc, &mut engine, stock, [20., 0., 0.], [1., 0., 0.]);
+    let plane = doc.add_reference_plane(ReferencePlane {
+        support: PlaneSupport::Face(end), offset: 35.,
+    }, vec![name]).unwrap();
+    let sk = doc.add_sketch_on_plane(plane).unwrap();
+    doc.set_separate_body(sk, true);
+    doc.sketch_add(sk, Outline::Circle { center: [0.; 2], radius: 2. }).unwrap();
+    let body = doc.extrude(sk, 14.).unwrap();
+    doc.set_position(stock, [60., 10., 0.]);
+    let right = engine.build(&doc.tagged_solid_of(body).unwrap()).unwrap().exact_bounds.unwrap()[1][0];
+    let next = doc.add(ShapeKind::Cylinder);
+    let item = doc.item(next).unwrap();
+    assert!(item.position[0] - item.shape().unwrap().half_extents()[0] >= right + 19.999);
+}
