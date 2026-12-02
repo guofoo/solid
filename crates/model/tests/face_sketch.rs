@@ -518,7 +518,7 @@ fn an_attached_boss_uses_the_surviving_top_when_its_support_fillet_fails() {
     assert_eq!(result.omitted, [finish].into());
     assert!(result.rows[&tool].reason.is_none());
     let plane = doc
-        .sketch_plane_in_history(sketch, &result.omitted)
+        .drawing_plane_in_history(sketch, &result.omitted)
         .unwrap();
     let frame = engine.build(&plane).unwrap().sketch_frame.unwrap();
     assert!((frame.position[1] - 10.).abs() < 1e-8);

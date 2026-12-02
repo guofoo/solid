@@ -379,7 +379,8 @@ impl App {
 
     pub(super) fn refresh_measure_overlay(&self, cx: &mut Cx) {
         let mut sketches = self.committed_sketches.clone();
-        let mut labels = Vec::new();
+        let (planes, mut labels) = self.s.reference_scene();
+        sketches.extend(planes);
         if self.s.measuring() {
             if let Some((guide, label, reference)) = self.s.measurement.overlay() {
                 sketches.extend(reference);

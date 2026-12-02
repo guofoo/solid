@@ -474,3 +474,23 @@ fn consuming_a_picked_face_or_edge_clears_its_highlight_until_the_pointer_moves(
         assert_eq!(view.state.hover_part,Some(hit));
     }
 }
+
+#[test]
+fn a_reference_plane_is_picked_by_its_visible_border_with_layout_point_reach() {
+    let mut s = scene();
+    let mark = SceneSketch {
+        id: 2, matrix: IDENTITY, look: SketchLook::ReferencePlane,
+        lines: Arc::new(vec![[[-20., 0., -5.], [20., 0., -5.]]]),
+        points: Arc::default(), fill_positions: Arc::default(), fill_indices: Arc::default(),
+    };
+    s.sketches.push(sketch::ShownSketch { sketch: mark, lines: None, fill: None });
+    let outside = window(&s, [16., 0., -5.]);
+    assert_eq!(s.pointer_target(outside + dvec2(0., 4.)).0, Some(2));
+    assert_eq!(s.pointer_target(outside + dvec2(0., 6.)).0, None);
+    let covered = window(&s, [0., 0., -5.]);
+    assert_eq!(s.pointer_target(covered).0, Some(1));
+    s.sketches[0].sketch.matrix[2][3] = 20.;
+    assert_eq!(s.pointer_target(covered).0, Some(2));
+    s.surface_picking = true;
+    assert_eq!(s.pointer_target(covered).0, Some(1));
+}

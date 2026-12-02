@@ -82,7 +82,8 @@ impl State {
         if let Err(reason) = self.describe_part(&hit) {
             return reason.into();
         }
-        let sketch = self.sketch_pick_target.filter(|&id| self.selection == [id] && !additive && matches!(hit.part,Part::Face(_)));
+        let sketch = self.sketch_pick_target.filter(|&id| self.selection == [id] && matches!(hit.part,Part::Face(_))
+            && (!additive || self.doc.item(id).is_some_and(|i| i.reference_plane().is_some())));
         let owner = sketch.or(self.repair_view.filter(|_| self.repair_input() == Some(hit.body))).unwrap_or(hit.body);
         if !additive {
             self.selection.clear();
@@ -188,7 +189,7 @@ impl State {
         let Some(body) = self.bodies.get(&id) else {
             return Err("Wait for the body to rebuild before picking a part");
         };
-        let Some(item) = self.displayed_items().into_iter().find(|i| i.id == id && (i.visible || self.repair_input() == Some(id))) else {
+        let Some(item) = self.displayed_items().into_iter().find(|i| i.id == id && (i.visible || self.repair_inputs().contains(&id))) else {
             return Err("Pick a visible part of its own");
         };
         Ok((item, &body.mesh))

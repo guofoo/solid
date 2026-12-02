@@ -1,5 +1,7 @@
 //! The document: its items, the edits on them, and undo/redo.
 
+mod planes;
+pub use planes::{PlaneFace, PlaneLink, PlaneSupport, ReferencePlane};
 mod sketch;
 mod finish;
 mod deletion;
@@ -45,6 +47,7 @@ impl CombineMode {
 pub enum Kind {
     Shape(Shape),
     Sketch(Sketch),
+    Plane(ReferencePlane),
     Extrude { sketch: ItemId, height: f64, both: bool, draft: f64 },
     Sweep { profile: ItemId, path: ItemId },
     Loft { sections: Vec<ItemId> },
@@ -81,11 +84,12 @@ pub struct Item {
     /// A suppressed modifier passes through its placed input.
     pub suppressed: bool,
     pub pick_names: Vec<Option<solid_engine::PickName>>,
+    pub plane_link: Option<PlaneLink>,
 }
 
 impl Item {
     /// Sketches draw as planar outlines. All other items build as solids.
-    pub fn is_body(&self) -> bool { !matches!(self.kind, Kind::Sketch(_)) }
+    pub fn is_body(&self) -> bool { !matches!(self.kind, Kind::Sketch(_) | Kind::Plane(_)) }
 
     pub(crate) fn sketch(&self) -> Option<&Sketch> {
         if let Kind::Sketch(s) = &self.kind { Some(s) } else { None }
@@ -114,14 +118,14 @@ impl Item {
             | Kind::Hole { source, .. }
             | Kind::Pattern { source, .. }
             | Kind::Mirror { source, .. } => (std::slice::from_mut(source), None),
-            Kind::Shape(_) | Kind::Sketch(_) => (&mut [], None),
+            Kind::Shape(_) | Kind::Sketch(_) | Kind::Plane(_) => (&mut [], None),
         };
         ids.iter_mut().chain(last)
     }
 
     pub(crate) fn input_ids(&self) -> impl Iterator<Item = &ItemId> {
         let (ids, last): (&[ItemId], Option<&ItemId>) = match &self.kind {
-            Kind::Shape(_) | Kind::Sketch(_) => (&[], None),
+            Kind::Shape(_) | Kind::Sketch(_) | Kind::Plane(_) => (&[], None),
             Kind::Extrude { sketch, .. } | Kind::Revolve { sketch, .. } => (std::slice::from_ref(sketch), None),
             Kind::Combine { inputs, .. } | Kind::Loft { sections: inputs } => (inputs, None),
             Kind::Sweep { profile, path } => (std::slice::from_ref(profile), Some(path)),
@@ -366,7 +370,7 @@ impl Document {
             color: self.item(*base)?.color,
             density: self.item(*base)?.density,
             visible: true,
-            pick_names: vec![], suppressed: false,
+            pick_names: vec![], plane_link: None, suppressed: false,
         };
         Some(self.insert(item))
     }
@@ -462,7 +466,7 @@ impl Document {
             let mut placed = |id: &ItemId| Some(self.item(*id)?.place(built.remove(id)?));
             let solid = match &item.kind {
                 Kind::Shape(shape) => Some(shape.to_solid()),
-                Kind::Sketch(_) => None,
+                Kind::Sketch(_) | Kind::Plane(_) => None,
                 Kind::Extrude { sketch, height, both, draft } => self.sketch_solid(*sketch, |profile, plane| {
                     if *draft == 0. { Solid::Extrude { profile, plane, height: *height, both: *both } }
                     else { Solid::DraftedExtrude { profile, plane, height: *height, both: *both, draft: *draft } }
@@ -488,7 +492,14 @@ impl Document {
                             self.describe_pick(&mut name);
                             name
                         });
-                        let solid = item.kind.repeated_solid_on_edge(input, built.remove(source)?, name)?;
+                        let source = built.remove(source)?;
+                        let solid = if let (Some(link), Kind::Mirror { whole_body, offset, keep, .. }) = (item.plane_link, &item.kind) {
+                            let local = attachment::inverse(self.world_pose(item.id));
+                            self.on_reference_plane(link.plane, local,
+                                Self::mirror_plane_use(input, *whole_body, source, *offset, *keep), sources)?
+                        } else {
+                            item.kind.repeated_solid_on_edge(input, source, name)?
+                        };
                         let solid = if tagged {solid.tagged(solid_engine::NodeTag::new(item.id,&item.name))} else {solid};
                         built.insert(item.id, solid);
                         continue;
@@ -515,9 +526,9 @@ impl Document {
             }?;
             let solid = match &item.kind {
                 _ if matches!(solid, Solid::Invalid(_)) => solid,
-                Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} if self.sketch_attachment(*sketch).is_some() => {
+                Kind::Extrude {sketch,..} | Kind::Revolve {sketch,..} if self.sketch_has_support(*sketch) => {
                     let Solid::Placed {solid,..}=solid else { unreachable!("sketch feature placement") };
-                    self.on_attached_face(*sketch,solid_engine::SketchPlaneUse::Place(solid),sources)?
+                    self.on_sketch_support(*sketch,solid_engine::SketchPlaneUse::Place(solid),sources)?
                 }
                 Kind::Sweep {profile,path} => self.attach_sections(&[*profile,*path],solid,sources),
                 Kind::Loft {sections} => self.attach_sections(sections,solid,sources),
@@ -593,7 +604,7 @@ impl Document {
             color: self.next_color(),
             density: 1.,
             visible: true,
-            pick_names: vec![], suppressed: false,
+            pick_names: vec![], plane_link: None, suppressed: false,
         };
         self.insert(item)
     }
@@ -632,6 +643,11 @@ impl Document {
                 if removed.insert(item.id) {
                     pending.extend(self.inputs_of(item.id));
                 }
+            }
+        }
+        for item in &self.items {
+            if !removed.contains(&item.id) {
+                if let Some(link) = item.plane_link { removed.remove(&link.plane); }
             }
         }
         if removed.is_empty() {
@@ -673,6 +689,15 @@ impl Document {
             self.sketch_ids.extend(sketch_ids);
             // A separate boss may have been copied before its stock in another subtree.
             for copy in &mut copies {
+                if let Some(link) = &mut copy.plane_link {
+                    if let Some(&id) = copied_ids.get(&link.plane) { link.plane = id; }
+                }
+                if let Kind::Plane(plane) = &mut copy.kind {
+                    plane.support.remap(|id| copied_ids.get(&id).copied().unwrap_or(id));
+                    for name in copy.pick_names.iter_mut().flatten() {
+                        for face in &mut name.faces { Self::remap_surface(face, &copied_ids); }
+                    }
+                }
                 let Kind::Sketch(sketch)=&mut copy.kind else { continue };
                 let Some(a)=&mut sketch.attachment else { continue };
                 if let Some(&id)=copied_ids.get(&a.target) {
@@ -723,6 +748,7 @@ impl Document {
                     Kind::Mirror { .. } => "Mirror",
                     Kind::Shape(shape) => shape.kind_name(),
                     Kind::Sketch(_) => "Sketch",
+                    Kind::Plane(_) => "Plane",
                     Kind::Extrude { .. } => "Extrude",
                     Kind::Sweep { .. } => "Sweep",
                     Kind::Loft { .. } => "Loft",
@@ -998,7 +1024,7 @@ impl Document {
     /// A rough bounding box in the parent's frame, for placing new shapes beside existing roots.
     fn placed_bounds(&self, item: &Item) -> [[f64; 3]; 2] {
         let bounds = match &item.kind {
-            Kind::Sketch(_) => [[0.; 3]; 2],
+            Kind::Sketch(_) | Kind::Plane(_) => [[0.; 3]; 2],
             Kind::Extrude { sketch, height, both, draft } => {
                 let [lo, hi] = self.feature_bounds(*sketch, Some((*height, *both)), None);
                 // Kernel offset miters are clamped to four times the wall inset.

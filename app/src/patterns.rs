@@ -46,6 +46,7 @@ enum Creation {
     Circular { on_axis: bool },
     Mirror { whole_body: bool },
     OnFace(PickName),
+    OnPlane(ItemId),
     AboutPick(PickName),
 }
 
@@ -75,6 +76,7 @@ impl Creation {
     fn preview(&self, source: Solid, item: &Item) -> Solid {
         let whole_body = item.kind.default_whole_pattern();
         let kind = match *self {
+            Self::OnPlane(_) => unreachable!("the document applies the reference plane"),
             Self::OnFace(ref name) => {
                 return Kind::Mirror { source: item.id, whole_body, plane: MIRROR_PLANE, offset: 0., keep: true }
                     .repeated_solid_on_edge(item, source, Some(name.clone())).unwrap();
@@ -101,6 +103,7 @@ impl Creation {
     fn insert(&self, doc: &mut Document, body: ItemId) -> Option<ItemId> {
         match *self {
             Self::OnFace(ref name) => doc.mirror_on_face(body, name.clone()),
+            Self::OnPlane(plane) => doc.mirror_on_plane(body, plane),
             Self::AboutPick(ref name) => doc.pattern_about_pick(body, SWEEP, CIRCULAR_COUNT, name.clone()),
             Self::LinearEdge { ref name, spacing } => doc.pattern_on_edge(body, spacing, LINEAR_COUNT, name.clone()),
             Self::Linear { axis, spacing } => {
@@ -116,6 +119,7 @@ impl Creation {
 
     fn status(&self, name: &str, source: &str) -> String {
         match *self {
+            Self::OnPlane(_) => format!("{name}: {source} across the picked plane, keeping the original"),
             Self::OnFace(_) => format!("{name}: {source} across the picked face, keeping the original"),
             Self::AboutPick(_) => format!("{name}: {CIRCULAR_COUNT} of {source} about the picked axis"),
             Self::LinearEdge { spacing, .. } => format!(
@@ -170,13 +174,15 @@ impl Pending {
             Stage::Source(tool) => tool,
             Stage::Feature(Creation::Linear { .. } | Creation::LinearEdge { .. }, _) => PatternTool::Linear,
             Stage::Feature(Creation::Circular { .. } | Creation::AboutPick(_), _) => PatternTool::Circular,
-            Stage::Feature(Creation::Mirror { .. } | Creation::OnFace(_), _) => PatternTool::Mirror,
+            Stage::Feature(Creation::Mirror { .. } | Creation::OnFace(_) | Creation::OnPlane(_), _) => PatternTool::Mirror,
         }
     }
     pub(super) fn current(&self, s: &State) -> bool {
         self.revision == s.doc.revision()
             && (!matches!(self.stage, Stage::Reference(_)) || self.pick_intent == s.pick_intent)
-            && s.selection == [self.body]
+            && if let Stage::Feature(Creation::OnPlane(plane), _) = self.stage {
+                s.selection.len() == 2 && s.selection.contains(&self.body) && s.selection.contains(&plane)
+            } else { s.selection == [self.body] }
             && s.editor.is_none()
             && s.drag.is_none()
     }
@@ -302,6 +308,22 @@ impl State {
         self.pending_pattern = None;
         self.pending_modifier = None;
         let need = || format!("For {}, select a part of its own", tool.label());
+        if matches!(tool, PatternTool::Mirror) {
+            if let [a,b] = self.selection[..] {
+                let is_plane = |id| self.doc.item(id).and_then(Item::reference_plane).is_some();
+                let (body, plane) = if is_plane(a) { (b,a) } else { (a,b) };
+                if is_plane(plane) {
+                    if !self.doc.item(body).is_some_and(Item::is_body) || !self.command_body(body) {
+                        return Err("Select a body of its own and one plane for Mirror".into());
+                    }
+                    self.check_insertion(body)?;
+                    self.doc.check_mirror_plane(body, plane)?;
+                    self.doc.check_copy_count(body, 2, true)?;
+                    let solid = self.doc.mirror_plane_in_history(body, plane, &self.history.omitted_items()).ok_or("This plane could not be resolved")?;
+                    return Ok(self.stage_pattern(body, Stage::Feature(Creation::OnPlane(plane), None), solid));
+                }
+            }
+        }
         let [body] = self.selection[..] else { return Err(need()) };
         let item = self.pattern_item(body)
             .filter(|item| item.is_body() && self.command_body(body))
@@ -450,7 +472,7 @@ impl State {
                         let hint = match creation {
                             Creation::Circular { .. } | Creation::AboutPick(_) => "Move the pattern centre to separate the copies",
                             Creation::Linear { .. } | Creation::LinearEdge { .. } => "Change the axis or spacing to move the copies",
-                            Creation::Mirror { .. } | Creation::OnFace(_) => "Change the mirror plane or offset to move the copy",
+                            Creation::Mirror { .. } | Creation::OnFace(_) | Creation::OnPlane(_) => "Change the mirror plane or offset to move the copy",
                         };
                         message = format!("{}: {notice}. {hint}", feature.name);
                     } else {

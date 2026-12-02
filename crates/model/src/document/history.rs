@@ -48,14 +48,14 @@ impl Document {
             if item.suppressed {
                 children.truncate(1);
             }
-            pending.extend(children.into_iter().filter(|i| i.is_body() || self.sketch_attachment(i.id).is_some()));
+            pending.extend(children.into_iter().filter(|i| i.is_body() || self.sketch_has_support(i.id)));
         }
         for item in order.into_iter().rev() {
             if stop() {
                 return None;
             }
             if !item.is_body() {
-                let plane = self.sketch_plane_in_history(item.id, &result.omitted)?;
+                let plane = self.drawing_plane_in_history(item.id, &result.omitted)?;
                 if let Err(error) = engine.build_cancellable(&plane, stop) {
                     if stop() { return None; }
                     result.rows.insert(item.id, HistoryRow {

@@ -24,23 +24,29 @@ impl FaceGrid {
 }
 
 /// A tagged body in one immutable document revision. The caller supplies a revision
-/// unique to that snapshot. Comparing this reference never walks the shared history.
+/// unique to that snapshot and identifies any failed operations left out. Comparing this reference never walks the shared history.
 #[derive(Clone, Debug)]
 pub struct SketchSource {
     revision: u64,
     body: u64,
+    omitted: Option<Arc<[u64]>>,
     pub(crate) recipe: Arc<Solid>,
 }
 
 impl SketchSource {
     pub fn new(revision: u64, body: u64, recipe: Arc<Solid>) -> Self {
-        Self { revision, body, recipe }
+        Self { revision, body, recipe, omitted: None }
+    }
+
+    pub fn omitting(mut self, ids: Arc<[u64]>) -> Self {
+        self.omitted = Some(ids);
+        self
     }
 }
 
 impl PartialEq for SketchSource {
     fn eq(&self, other: &Self) -> bool {
-        self.revision == other.revision && self.body == other.body
+        self.revision == other.revision && self.body == other.body && self.omitted == other.omitted
     }
 }
 
@@ -61,11 +67,65 @@ pub struct OnFace {
 pub enum SketchPlaneUse {
     #[default]
     Draw,
+    Reference {
+        offset: f64,
+        other: Option<Box<OnFace>>,
+        local: (P3, P3),
+        usage: Box<SketchPlaneUse>,
+    },
+    Mirror { source: Box<Solid>, repeat: Box<crate::Repeat>, offset: f64, keep: bool },
     Place(Box<Solid>),
     Section {
         index: usize,
         feature: Box<Solid>,
     },
+}
+
+impl SketchFrame {
+    /// Keep the first face's grid. The other face contributes only its signed height.
+    pub fn reference(self, offset: f64, other: Option<Self>) -> Result<Self, BuildError> {
+        let (u, v, n) = self.axes();
+        let distance = if let Some(other) = other {
+            let (_, _, nn) = other.axes();
+            if dot(n, nn).abs() < 1. - 1e-8 {
+                return Err(BuildError::new("The two plane faces are no longer parallel."));
+            }
+            dot(n, sub(other.position, self.position)) * 0.5
+        } else { offset };
+        let matrix = std::array::from_fn(|i| [u[i], v[i], n[i], self.position[i] + n[i] * distance]);
+        let (position, rotation) = placement_from_matrix(matrix);
+        Ok(Self { plane: Plane::Xy, position, rotation })
+    }
+
+    pub fn in_frame(self, local: (P3, P3)) -> Self {
+        let (position, rotation) = crate::compose_placements(local, (self.position, self.rotation));
+        Self { position, rotation, ..self }
+    }
+
+    /// Apply an evaluated frame to a feature in the same parent coordinates.
+    pub fn place_feature(self, usage: SketchPlaneUse) -> Result<Solid, BuildError> {
+        let Self {position, rotation, ..} = self;
+        match usage {
+            SketchPlaneUse::Place(feature) => Ok(Solid::Placed { solid: feature, position, rotation }),
+            SketchPlaneUse::Section { index, mut feature } => {
+                let slot = match feature.as_mut() {
+                    Solid::Loft { sections } => sections.get_mut(index).map(|s| &mut s.frame),
+                    Solid::Sweep { profile, .. } if index == 0 => Some(&mut profile.frame),
+                    Solid::Sweep { path, .. } if index == 1 => Some(&mut path.frame),
+                    _ => None,
+                }.ok_or_else(|| BuildError::new("This feature has no such sketch section."))?;
+                *slot = self;
+                Ok(*feature)
+            }
+            SketchPlaneUse::Mirror { source, mut repeat, offset, keep } => {
+                let (_, _, normal) = self.axes();
+                let point = std::array::from_fn(|i| self.position[i] + normal[i] * offset);
+                repeat.operation = crate::RepeatOperation::Across { face: FacePick { point, normal }, keep };
+                repeat.solid(*source).ok_or_else(|| BuildError::new("The input cannot be repeated as a feature."))
+            }
+            _ => Err(BuildError::new("This plane has no feature to place.")),
+        }
+    }
 }
 
 impl Mesh {

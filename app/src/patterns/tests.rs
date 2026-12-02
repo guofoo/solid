@@ -1180,3 +1180,46 @@ fn picked_mirrors_and_circular_axes_use_the_recovered_body_visible_at_rollback()
         );
     }
 }
+
+#[test]
+fn mirroring_the_rolled_stock_on_a_construction_plane_uses_its_surviving_body() {
+    let mut s = State::default();
+    let stock = s.doc.add(ShapeKind::Box);
+    s.doc.set_position(stock, [0.; 3]);
+    let finish = s.doc.fillet(stock, 1., vec![[20., 0., 15.]]).unwrap();
+    let upper = s.doc.hole(finish, 3., None, solid_engine::FacePick {
+        point: [0., 10., 0.], normal: [0., 1., 0.],
+    }).unwrap();
+    let plane = s.doc.add_reference_plane(solid_model::ReferencePlane {
+        support: solid_model::PlaneSupport::Base(solid_engine::Plane::Yz), offset: 20.,
+    }, Vec::new()).unwrap();
+    s.doc.set_fillet(finish, 800.);
+    s.selection = vec![upper];
+    s.roll_back();
+    s.selection = vec![finish, plane];
+    s.check_rollback_selection();
+    assert_eq!(s.rollback_body(), Some(finish));
+    let mut engine = MeshEngine::new();
+    let history = s.doc.build_history(finish, &mut engine, &|| false).unwrap();
+    let view = Some(Arc::new(crate::view_mesh(history.rows[&finish].mesh.as_ref().unwrap())));
+    s.install_history(crate::history::EvaluatedPart {
+        root: finish, revision: 0, document: s.doc.revision(), history, view,
+    });
+    let started = s.start_pattern(PatternTool::Mirror);
+    assert!(started.starts_with("Building"), "{started}");
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(12);
+    let message = loop {
+        assert!(std::time::Instant::now() < deadline);
+        if let Some(reply) = s.modifier_worker.as_ref().unwrap().poll() {
+            if let Some(text) = s.modifier_reply(reply) { break text; }
+        }
+        std::thread::yield_now();
+    };
+    let mirrored = s.rollback_body().unwrap();
+    assert_ne!(mirrored, finish, "{message}");
+    assert_eq!(s.doc.item(mirrored).unwrap().plane_link.unwrap().plane, plane);
+    s.roll_forward();
+    let rebuilt = s.doc.build_history(upper, &mut engine, &|| false).unwrap();
+    assert_eq!(rebuilt.omitted, [finish].into());
+    assert!((rebuilt.rows[&mirrored].mesh.as_ref().unwrap().volume - 48000.).abs() < 1e-6);
+}

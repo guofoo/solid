@@ -273,7 +273,7 @@ with opened(row,'axis-row') as w:
     prove_bores(w,16,'row-after')
     w.press('Save')
     w.expect('Saved ')
-    assert json.loads(row.read_bytes())['version']==15
+    assert json.loads(row.read_bytes())['version']==18
 with opened(row,'row-reopen') as w:
     w.expect('"Opened axis-row.solid"')
     w.press('Circular Pattern 1')

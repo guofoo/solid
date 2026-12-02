@@ -14,6 +14,7 @@ pub struct SceneLabel {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LabelLook {
+    ReferencePlane,
     Dimension,
     Relation,
     Picked,
@@ -23,6 +24,7 @@ impl LabelLook {
     /// Opaque ink and scale relative to the regular UI font.
     pub(super) fn style(self) -> (Vec4f, f32) {
         match self {
+            Self::ReferencePlane => (vec4(0.22, 0.43, 0.56, 1.), 0.9),
             Self::Dimension => (vec4(0.13, 0.16, 0.19, 1.), 1.),
             Self::Relation => (vec4(0.38, 0.41, 0.45, 1.), 0.8),
             Self::Picked => (vec4(1., 0.30, 0.025, 1.), 1.),

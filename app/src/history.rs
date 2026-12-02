@@ -26,6 +26,10 @@ impl History {
         self.parts.values().find_map(|part| part.rows.get(&id))
     }
 
+    pub(super) fn omitted_items(&self) -> std::collections::HashSet<ItemId> {
+        self.parts.values().flat_map(|part| part.omitted.iter().copied()).collect()
+    }
+
     pub(super) fn part_containing(&self, id: ItemId) -> Option<&HistoryBuild> {
         self.parts.values().find(|part| part.rows.contains_key(&id))
     }
@@ -211,7 +215,7 @@ impl State {
         if part.is_none()
             || self.rollback_body().is_none()
             || self.selection.iter().any(|&id| {
-                !self.rollback_sketches.contains(&id)
+                !self.rollback_sketches.contains(&id) && !self.doc.item(id).is_some_and(|i| i.reference_plane().is_some())
                     && super::combine::root_of(&self.doc, id).map(|i| i.id) != part
             })
         {
