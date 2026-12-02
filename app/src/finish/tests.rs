@@ -1407,3 +1407,35 @@ fn empty_property_and_section_fields_show_no_sample_text() {
     }
     assert_eq!(app.ui.text_input(&cx, ids!(sketch_size)).empty_text(), "40 20 or 12.5");
 }
+
+#[test]
+fn selecting_a_buried_repair_keeps_the_picture_until_its_own_input_can_be_picked() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let (mut s, base, mesh) = box_scene();
+    pick_face(&mut s, base, top(&mesh), [15., 10., 0.]);
+    let hole = create(&mut s, Finish::Hole);
+    let root = s.doc.shell(hole, 1., None).unwrap();
+    let mut shown = vec![root];
+    s.doc.set_shape(base, Shape::Box { width: 12., height: 20., depth: 30. });
+    let mut engine = MeshEngine::new();
+    s.accept_measure(hole, Err(engine.build(&s.doc.solid_of(hole).unwrap()).unwrap_err()));
+    s.bodies.remove(&base);
+    app.s = s;
+    app.pick(&mut cx, Some(hole), false);
+    let publish = |s: &State, shown: &mut Vec<ItemId>| {
+        if let Some(scene) = s.scene_to_publish() { *shown = scene.iter().map(|b| b.id).collect(); }
+    };
+    publish(&app.s, &mut shown);
+    assert_eq!(shown, [root], "an absent input must not publish an empty scene");
+    let viewport = app.ui.solid_viewport(&cx, ids!(viewport)).widget_uid();
+    let click = cx.capture_actions(|cx| cx.widget_action(viewport, ViewportAction::Pick { id: Some(root), additive: false }));
+    app.handle_actions(&mut cx, &click);
+    assert_eq!(app.s.selection, [hole], "the previous picture cannot supply the repair pick");
+    app.s.accept_body(base, Ok(engine.build(&app.s.doc.tagged_solid_of(base).unwrap()).unwrap()));
+    publish(&app.s, &mut shown);
+    assert_eq!(shown, [base]);
+    app.s.clear_builds();
+    app.s.doc = Document::new();
+    publish(&app.s, &mut shown);
+    assert!(shown.is_empty(), "an intentionally empty document must clear the viewport");
+}
