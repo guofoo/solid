@@ -6,9 +6,14 @@ pub(super) fn is_step(path: &std::path::Path) -> bool {
 }
 
 fn read(path: &std::path::Path) -> Result<(Document, Vec<String>), String> {
+    let started = std::time::Instant::now();
     let text = std::fs::read_to_string(path)
         .map_err(|e| format!("Could not read {}: {e}", path.display()))?;
-    Document::from_step(&text).map_err(|e| format!("Could not import {}. {e}", path.display()))
+    let result = Document::from_step(&text).map_err(|e| format!("Could not import {}. {e}", path.display()))?;
+    if std::env::var_os("SOLID_ENGINE_TRACE").is_some() {
+        eprintln!("[solid-import] bytes={} bodies={} time_ms={:.3}", text.len(), result.0.items().len(), started.elapsed().as_secs_f64()*1000.);
+    }
+    Ok(result)
 }
 
 pub(super) fn cli_document(path: &std::path::Path) -> Result<Document, String> {
