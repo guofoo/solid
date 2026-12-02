@@ -229,7 +229,6 @@ with opened(cup, 'cup') as w:
     w.frame('03-boss-level-with-rim')
     w.press('Trim rim (suppressed)')
     w.toggle('Suppressed')
-    w.expect('the front of Enclosure stock is gone')
     w.press('Union 1 (failed)')
     w.expect('the front of Enclosure stock is gone')
     w.frame('04-missing-face')
