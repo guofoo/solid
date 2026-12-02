@@ -16,7 +16,9 @@ pub(crate) fn checked_error(error: &BuildError) -> Arc<str> {
         return plain.into();
     }
     let text = message.to_ascii_lowercase();
-    if text.contains("finish") || text.contains("fillet") || text.contains("chamfer") {
+    if text.contains("triangle budget") {
+        "the exact surface needs too many triangles"
+    } else if text.contains("finish") || text.contains("fillet") || text.contains("chamfer") {
         "the exact finish could not be verified. Try a smaller size"
     } else if text.contains("tessell") || text.contains("triangles") || text.contains("facet") {
         "the exact surface failed its triangle check"
@@ -52,6 +54,18 @@ pub(crate) fn settled(mesh: Arc<Mesh>, reason: Arc<str>) -> Arc<Mesh> {
 mod tests {
     use super::*;
     use crate::{Engine, MeshEngine, Solid};
+
+    #[test]
+    fn a_ball_that_exceeds_the_triangle_budget_explains_its_approximation() {
+        let mesh = MeshEngine::new()
+            .build(&Solid::Sphere { radius: 10000. })
+            .unwrap();
+        assert!(!mesh.exact);
+        assert_eq!(
+            mesh.approximation_reason(),
+            Some("the exact surface needs too many triangles")
+        );
+    }
 
     #[test]
     fn a_shared_preview_keeps_its_own_reason_when_another_attempt_times_out() {
