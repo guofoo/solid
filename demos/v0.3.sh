@@ -394,7 +394,7 @@ CHECK="2 extrude"
 press Extrude
 expect_status "Created Extrude 1"
 expect "the object list" "Part 1, >Extrude 1, >>Sketch 1" tree
-expect_field 1 height 10
+expect_field 1 depth 10
 expect "the measure line" "60 x 10 x 40 mm, volume 16000 mm3" measure
 frame extruded
 step "2 Extrude: Extrude 1, 10 mm high, 60 x 10 x 40 mm, volume 16000 mm3"
@@ -508,7 +508,7 @@ expect "Sketch 1" "1 closed outline, area 2000 mm2" outlines
 press "Sketch 2"
 expect "Sketch 2" "1 closed outline, area 50.265 mm2" outlines
 press "Extrude 1"
-expect_field 1 height 10
+expect_field 1 depth 10
 frame reopened
 press Save
 cmp -s "$FILE" "$OUT/bracket-saved.solid" || fail "the reopened document saves differently from the first save"

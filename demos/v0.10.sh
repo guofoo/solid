@@ -636,7 +636,7 @@ expect_status "Created Extrude 1"
 expect "the object list" "$TREE_ALL" tree
 enter_field 1 20
 expect "the measure line" "20 x 20 x 20 mm, volume 6283.185 mm3" measure
-expect "the extrusion's fields (name, height, draft)" "Extrude 1|20|0" fields 0 2
+expect "the extrusion's fields (name, depth, draft)" "Extrude 1|20|0" fields 0 2
 enter_field 2 5
 expect_status "Draft 5 degrees"
 expect_volume_near "$V_BOSS" 2
@@ -647,7 +647,7 @@ park
 frame boss
 press "Extrude 1"
 BOSS=$(any_volume)
-step "6 Sketch Top, Circle Size 20 at X 60, Extrude, Height 20, Draft 5: 20 x 20 x 20 mm, about $BOSS mm3 (engine $V_BOSS, a true frustum 5247.895)"
+step "6 Sketch Top, Circle Size 20 at X 60, Extrude, Depth 20, Draft 5: 20 x 20 x 20 mm, about $BOSS mm3 (engine $V_BOSS, a true frustum 5247.895)"
 
 CHECK="7 a draft that closes the outline"
 enter_field 2 45

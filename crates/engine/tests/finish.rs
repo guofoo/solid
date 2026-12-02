@@ -98,6 +98,15 @@ fn each_edge_midpoint_selects_just_its_own_chain() {
             assert!(surface_distance(&rounded, e.middle) > 0.03, "{source:?}, {e:?}");
             for other in &before.edge_info {
                 if other.middle != e.middle {
+                    // On each rounded end the two trimmed lines (38, 18) and
+                    // the quarter circle (radius 2) are one finish selection.
+                    let end_chain = |member: &EdgeInfo| matches!(source, Solid::Fillet { .. })
+                        && (member.middle[0].abs()-30.).abs()<1e-8
+                        && [38.,18.,PI].iter().any(|len|(member.length-len).abs()<1e-6);
+                    if end_chain(e) && end_chain(other) && (e.middle[0]-other.middle[0]).abs()<1e-8 {
+                        assert!(surface_distance(&rounded,other.middle)>0.03);
+                        continue;
+                    }
                     assert!(
                         surface_distance(&rounded, other.middle) < 0.003,
                         "also changed {other:?} when picking {e:?}"

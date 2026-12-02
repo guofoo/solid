@@ -1,4 +1,6 @@
 //! Import a Part 21 advanced B-rep on the kernel stack, then keep one self-contained source per solid.
+mod embedded;
+pub use embedded::EmbeddedStep;
 mod flux;
 mod geometry;
 mod part21;

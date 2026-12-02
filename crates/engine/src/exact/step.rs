@@ -147,7 +147,12 @@ impl StepFile {
             source = solid;
         }
         if position == [0.; 3] && rotation == [0.; 3] {
-            if let Solid::Imported(body) = source {
+            let body = match source {
+                Solid::Imported(body) => Some(body),
+                Solid::Embedded(source) => Some(source.body().map_err(StepError::Encoding)?),
+                _ => None,
+            };
+            if let Some(body) = body {
                 let (rows, root) = body.records(self.rows.len(), name).map_err(StepError::Encoding)?;
                 self.rows.extend(rows);
                 self.solids.push(root);

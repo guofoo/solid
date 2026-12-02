@@ -139,19 +139,36 @@ impl Document {
     }
 
     pub fn set_hole(&mut self, id: ItemId, diameter: f64, depth: Option<f64>) -> bool {
+        self.set_hole_on_face(id, diameter, depth, None)
+    }
+
+    pub fn set_hole_on_face(&mut self, id: ItemId, diameter: f64, depth: Option<f64>,
+        face: Option<&solid_engine::HolePlacement>) -> bool {
         let Some(Kind::Hole { spec, .. }) = self.item(id).map(|i| &i.kind) else { return false };
-        self.set_hole_spec(id, *spec, diameter, depth)
+        self.set_hole_spec_on_face(id, *spec, diameter, depth, face)
     }
 
     pub fn set_hole_spec(&mut self, id: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>) -> bool {
+        self.set_hole_spec_on_face(id, spec, diameter, depth, None)
+    }
+
+    pub fn set_hole_spec_on_face(&mut self, id: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>,
+        face: Option<&solid_engine::HolePlacement>) -> bool {
         if !positive(diameter) || !depth.is_none_or(positive) || spec.shape.validate(diameter, depth).is_err()
             || spec.tapped && (spec.size.is_none() || spec.shape != crate::HoleShape::Straight) {
             return false;
         }
         self.change(id, |item| {
-            if let Kind::Hole { spec: s, diameter: d, depth: h, .. } = &mut item.kind {
-                (*s, *d, *h) = (spec, diameter, depth);
+            let Kind::Hole { spec: old_spec, diameter: old, depth: old_depth, at, .. } = &mut item.kind else { return };
+            if (*old_spec, *old, *old_depth) == (spec, diameter, depth) { return; }
+            if let Some((entry, anchor)) = item.pick_names.first().and_then(Option::as_ref)
+                .and_then(|saved| face?.anchored_offset(saved)) {
+                *at = entry;
+                item.pick_names[0] = Some(anchor);
             }
+            *old_spec = spec;
+            *old = diameter;
+            *old_depth = depth;
         })
     }
     /// Validate the replacement on precisely the input exposed by suppression.

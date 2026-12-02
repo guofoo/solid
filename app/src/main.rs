@@ -1084,7 +1084,7 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
             return patterns::edit_size(doc, id, index, text);
         }
         if item.kind.is_modifier() {
-            return finish::edit_size(doc, id, index, text);
+            return finish::edit_size(doc, id, index, text, None);
         }
     }
     let quantity = match (field, &item.kind) {
@@ -1132,23 +1132,17 @@ fn apply_field(doc: &mut Document, id: ItemId, field: Field, text: &str) -> Stri
                     Err(reason) => reason,
                 };
             }
-            if let solid_model::Kind::Extrude { both, height, .. } = item.kind {
+            if matches!(item.kind, solid_model::Kind::Extrude { .. }) {
                 if i == 1 {
                     return match doc.set_extrude_draft(id, value) {
                         Ok(()) => format!("Draft {shown} degrees"),
                         Err(reason) => reason,
                     };
                 }
-                if features::cut_tool(doc, id) {
-                    if value == 0. { return "Depth must be positive".into(); }
-                    doc.set_extrude(id, value.copysign(height), both);
-                    return format!("Depth {} mm", show_number(value.abs()));
-                }
-                if value == 0. {
-                    return "Height must be nonzero".into();
-                }
-                doc.set_extrude(id, value, both);
-                return format!("Height {shown} mm");
+                return match doc.set_extrusion_depth(id, value) {
+                    Ok(()) => format!("Depth {shown} mm"),
+                    Err(reason) => reason,
+                };
             }
             if matches!(item.kind, solid_model::Kind::Revolve { .. }) {
                 if value <= 0. || value > 360. {
@@ -1236,6 +1230,11 @@ impl FieldExit {
     ) -> Option<String> {
         if matches!(self, Self::Escape) {
             *draft = None;
+        }
+        if let (Some(face), Field::Size(i @ (0..=1 | 4..=7)), Self::Return(text) | Self::Blur(text)) = (face, field, &self) {
+            if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
+                return (shown != text).then(|| finish::edit_size(doc, id, i, text.trim(), Some(&face.0)));
+            }
         }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
             if let solid_model::Kind::Hole { at, .. } = doc.item(id)?.kind {
@@ -1992,13 +1991,10 @@ impl App {
             } else if let solid_model::Kind::Extrude { both: value, .. } = item.kind {
                 both.set_active(cx, value, Animate::No);
             }
-            let signed_height = extrusion.map(|s| s.height).or_else(|| match item.kind {
-                solid_model::Kind::Extrude { height, .. } => Some(height),
-                _ => None,
-            });
-            self.ui.widget(cx, ids!(reverse_direction)).set_visible(cx, signed_height.is_some());
-            if let Some(height) = signed_height {
-                self.ui.check_box(cx, ids!(reverse_direction)).set_active(cx, height < 0., Animate::No);
+            let reversed = self.s.doc.extrusion_reversed(item.id);
+            self.ui.widget(cx, ids!(reverse_direction)).set_visible(cx, !heading && reversed.is_some());
+            if let Some(reversed) = reversed {
+                self.ui.check_box(cx, ids!(reverse_direction)).set_active(cx, reversed, Animate::No);
             }
             let edge_values=self.s.doc.hole_edge_distances(item.id);
             self.ui.button(cx,ids!(from_edges)).set_text(cx,if self.s.edge_hole.is_some(){"Cancel edge picks"}else if edge_values.is_some(){"Use X and Y"}else{"From two edges"});
@@ -3647,6 +3643,13 @@ mod tests {
         app.refresh_measure(&mut cx);
         assert!(app.ui.label(&cx, ids!(measure)).text().contains("480 mm3"));
         field(&mut cx, &mut app, ids!(param0), "-12");
+        assert!(app.ui.label(&cx, ids!(status)).text().contains("Use Reverse Direction"));
+        assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "10");
+        let reverse = app.ui.check_box(&cx, ids!(reverse_direction));
+        let actions = cx.capture_actions(|cx| cx.widget_action(reverse.widget_uid(), CheckBoxAction::Change(true)));
+        app.handle_actions(&mut cx, &actions);
+        field(&mut cx, &mut app, ids!(param0), "12");
+        assert_eq!(app.ui.text_input(&cx, ids!(param0)).text(), "12");
         let both = app.ui.check_box(&cx, ids!(both_sides));
         let actions = cx.capture_actions(|cx| cx.widget_action(both.widget_uid(), CheckBoxAction::Change(true)));
         app.handle_actions(&mut cx, &actions);

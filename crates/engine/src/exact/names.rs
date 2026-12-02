@@ -10,7 +10,9 @@ pub(super) struct Origins {
     pub combination_steps: Vec<g::NodeId>,
     pub holes: HashSet<u64>,
     pub recesses: HashMap<g::Key, crate::HoleShape>,
+    pub copy_counts: HashMap<u64,u32>,
     pub imported: HashSet<u64>,
+    pub hole_instances: HashMap<u64, Vec<Vec<(u64,u32)>>>,
     pub hole_row: Option<crate::BuiltHoleRow>,
     pub drafts: HashSet<u64>,
     pub lofts: HashSet<u64>,
@@ -18,9 +20,23 @@ pub(super) struct Origins {
     pub contours: HashMap<usize, usize>,
     owners: HashMap<g::Key, Option<NodeTag>>,
     pub tags: Vec<NodeTag>,
+    instances: HashMap<g::Key,(u64,u32)>,
 }
 
 impl Origins {
+    pub fn instance(&mut self, graph: &mut Graph, id: g::NodeId, item: u64, slot: u32,
+        worker: &makepad_csg_brep_model::engine::Engine) {
+        let key = &mut graph.nodes[id.0 as usize].key;
+        let mut hash = makepad_core_util::sha256::Sha256::new();
+        hash.update(b"Solid/instance/1");
+        hash.update(key);
+        hash.update(&item.to_le_bytes());
+        hash.update(&slot.to_le_bytes());
+        *key = hash.finish();
+        self.instances.insert(*key,(item,slot));
+        worker.register_instance(*key);
+    }
+
     pub fn claim(&mut self, graph: &Graph, first: usize, tag: &NodeTag) {
         self.tags.push(tag.clone());
         for i in first..graph.len() {
@@ -68,8 +84,18 @@ impl Origins {
     fn translate(
         &self,
         name: &g::edges::FaceName,
-    ) -> Option<(SurfaceName, String, Option<String>)> {
+    ) -> Option<(SurfaceName, Option<String>)> {
         use g::edges::Role;
+        if let Some(&(item,slot)) = self.instances.get(&name.origin) {
+            let (parent,slot) = match &name.role {
+                Role::Inner(Some(parent)) => (&**parent, slot),
+                Role::Corner(seed) if seed.len() == 1 => (&seed[0], 0),
+                _ => return None,
+            };
+            let (mut face,label) = self.translate(parent)?;
+            face.add_instance(item,slot);
+            return Some((face,label));
+        }
         let tag = self.owners.get(&name.origin)?.as_ref()?;
         let mut curve = None;
         let mut parents = Vec::new();
@@ -131,10 +157,6 @@ impl Origins {
             }
         };
         parents.sort();
-        let mut words = format!("the {role} of {}", tag.label);
-        if let Some(label) = side {
-            words.push_str(&format!(" along {label}"));
-        }
         let mut face = SurfaceName {
                 item: tag.item,
                 role: role.into(),
@@ -144,7 +166,46 @@ impl Origins {
         if let [id] = tag.outline_ids.as_slice() {
             if matches!(role, "top" | "bottom") { face.set_cap_outline(*id); }
         }
-        Some((face, words, side.cloned()))
+        if let Role::Side(i) = name.role {
+            if let Some(path) = tag.hole_instances.get(i as usize) {
+                for &(item,slot) in path { face.add_instance(item,slot); }
+            }
+        }
+        Some((face, side.cloned()))
+    }
+
+    // Where *every* instance contributes the same source surface to a single
+    // physical face, that face still carries its original reference. A cut
+    // leaving one survivor, or only a subset, cannot take this path.
+    fn common_surface(&self, names: &mut Vec<PickName>) {
+        while let Some(first) = names.first().filter(|_| names.len() > 1) {
+            let common = first.faces[0].parents.iter().find_map(|marker| {
+                let count = *self.copy_counts.get(&marker.item)?;
+                marker.role.strip_prefix("instance ")?;
+                let source = |face: &SurfaceName| {
+                    let mut source = face.clone();
+                    let at = source.parents.iter().position(|p| p.item == marker.item && p.role.starts_with("instance "))?;
+                    let slot = source.parents.remove(at).role.strip_prefix("instance ")?.parse::<u32>().ok()?;
+                    Some((source,slot))
+                };
+                let (base,_) = source(&first.faces[0])?;
+                let slots: HashSet<_> = names.iter().filter_map(|n| source(&n.faces[0]))
+                    .filter(|(s,_)| s == &base).map(|(_,slot)| slot).collect();
+                (slots.len() == count as usize && (0..count).all(|slot| slots.contains(&slot)))
+                    .then_some((base,marker.item))
+            });
+            let Some((base,owner)) = common else { break };
+            for name in names.iter_mut() {
+                let f = &mut name.faces[0];
+                if f.parents.iter().any(|p| p.item == owner && p.role.starts_with("instance ")) {
+                    let mut unmarked = f.clone();
+                    unmarked.parents.retain(|p| p.item != owner || !p.role.starts_with("instance "));
+                    if unmarked == base { *f = unmarked; }
+                }
+            }
+            names.sort_by(|a,b| a.faces.cmp(&b.faces));
+            names.dedup_by(|a,b| a.faces == b.faces);
+        }
     }
 
     /// Keep all contributors to a merged face. Only an unambiguous face has a
@@ -152,13 +213,14 @@ impl Origins {
     pub fn face_origins(&self, entities: &[BrepEntity]) -> HashMap<u32, Vec<PickName>> {
         entities.iter().map(|f| {
             let mut names: Vec<_> = f.names.iter().filter_map(|n| self.translate(n))
-                .map(|(face, words, curve)| {
-                    let mut name = PickName::new(vec![face], words);
+                .map(|(face, curve)| {
+                    let mut name = PickName::new(vec![face], String::new());
                     name.curve_labels.push(curve);
                     name
                 }).collect();
             names.sort_by(|a, b| a.faces.cmp(&b.faces));
             names.dedup_by(|a, b| a.faces == b.faces);
+            self.common_surface(&mut names);
             (f.id, names)
         }).collect()
     }
@@ -191,7 +253,7 @@ impl Origins {
         let [a,b] = pair;
         let mut name = PickName::new(
             vec![a.faces[0].clone(), b.faces[0].clone()],
-            format!("the edge between {} and {}", a.description, b.description),
+            String::new(),
         );
         name.curve_labels
             .extend(a.curve_labels.iter().chain(&b.curve_labels).cloned());

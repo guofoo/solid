@@ -287,11 +287,11 @@ fn imported_stock_and_m3_tapped_hole_round_trip_together_at_version_25() {
         opened.unknown_fields(),
         Some("1 unrecognised field (thread_note). Save will not keep it")
     );
-    let newer = bytes.replace("\"version\": 25,", "\"version\": 28,");
+    let newer = bytes.replace("\"version\": 25,", "\"version\": 29,");
     let refusal = Document::from_json(&newer)
         .err()
-        .expect("version 28 must be refused");
-    assert!(refusal.contains("file version 28") && refusal.contains("reads up to version 27"));
+        .expect("version 29 must be refused");
+    assert!(refusal.contains("file version 29") && refusal.contains("reads up to version 28"));
     let Kind::Hole { spec, diameter, .. } = reopened.item(hole).unwrap().kind else {
         panic!("missing hole")
     };
@@ -368,4 +368,18 @@ fn a_named_part_with_a_tapped_hole_keeps_the_seat_and_heading_at_version_27() {
     assert_eq!(opened.item(hole), doc.item(hole));
     assert_eq!(opened.unknown_fields(), None);
     assert_eq!(opened.to_json(), bytes);
+}
+
+#[test]
+fn reopening_a_native_import_leaves_geometry_for_the_build_worker() {
+    let (original, _) = Document::from_step(&stock()).unwrap();
+    let saved = original.to_json();
+    let read = Document::from_json(&saved).unwrap();
+    let id = read.items()[0].id;
+    assert_eq!(read.items(), original.items());
+    assert_eq!(read.to_json(), saved);
+    assert_eq!(read.volume_of(id), None, "Open already measured the STEP body");
+    let mesh = MeshEngine::new().build(&read.tagged_solid_of(id).unwrap()).unwrap();
+    assert!(mesh.exact && (mesh.volume - 48000.).abs() < 1e-6);
+    assert_eq!(read.to_json(), saved);
 }

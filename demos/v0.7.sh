@@ -458,7 +458,7 @@ press "Finish Sketch"
 press Extrude
 expect_status "Created Extrude 1"
 enter_field 1 20
-expect_field 1 height 20
+expect_field 1 depth 20
 expect "the measure line" "30 x 30 x 20 mm, volume $V_HALF mm3" measure
 frame half-bracket
 step "1 Sketch Front, an L of 324 mm2 (a base and an upright at its end), Extrude 20: 30 x 30 x 20 mm, $V_HALF mm3"

@@ -186,3 +186,40 @@ fn a_recess_cannot_invert_its_radii_or_extend_past_the_pilot() {
             if error.feature_refusal() == Some(refusal)));
     }
 }
+
+#[test]
+fn repeated_recesses_keep_their_surface_role_and_their_copy() {
+    let mut engine = MeshEngine::new();
+    let repeat = Repeat {
+        operation: RepeatOperation::Pattern {
+            step: PatternStep::Linear([-24., 0., 0.]),
+            count: 2,
+        },
+        position: [0.; 3],
+        rotation: [0.; 3],
+        whole_body: false,
+    };
+    for (shape, roles) in [
+        (HoleShape::Counterbore { diameter: 10., depth: 3. }, &["counterbore wall", "counterbore floor"][..]),
+        (HoleShape::Countersink { diameter: 10., angle: 90. }, &["countersink cone"][..]),
+    ] {
+        for depth in [None, Some(8.)] {
+            let row = repeat.clone().solid_for(hole(shape, 4., depth), Some(3)).unwrap();
+            let mesh = engine.build(&row.tagged(NodeTag::new(3, "Row"))).unwrap();
+            assert!(mesh.exact);
+            for &role in roles {
+                let mut slots = Vec::new();
+                for (index, name) in mesh.face_names.iter().enumerate() {
+                    let Some(name) = name else { continue };
+                    for surface in name.faces.iter().filter(|s| s.item == 2 && s.role == role) {
+                        let instance = surface.parents.iter().find(|p| p.item == 3).expect(role);
+                        slots.push(instance.role.as_str());
+                        assert_eq!(mesh.named_face_index(name).unwrap(), index);
+                    }
+                }
+                slots.sort_unstable();
+                assert_eq!(slots, ["instance 0", "instance 1"], "{role}, depth {depth:?}");
+            }
+        }
+    }
+}
