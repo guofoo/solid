@@ -641,8 +641,7 @@ impl State {
 
     fn repair_input(&self) -> Option<ItemId> {
         if let Some(mode)=&self.edge_hole {if self.selection==[mode.id] && mode.revision==self.doc.revision(){return self.doc.inputs_of(mode.id).first().map(|i|i.id)}}
-        if let Some(body) = self.rollback_body() { return Some(body); }
-        let id = self.repair_view?;
+        let Some(id) = self.repair_view else { return self.rollback_body(); };
         if self.doc.item(id)?.reference_plane().is_some() {
             return self.nested_plane_supports(id).into_iter().next();
         }
@@ -662,13 +661,14 @@ impl State {
 
     fn displayed_items(&self) -> Vec<&solid_model::Item> {
         let mut roots = self.doc.roots();
-        if let Some(stock) = self.rollback_body().and_then(|id| self.doc.item(id)) {
+        let repair = self.repair_inputs();
+        if self.rollback.is_some() && repair.len()==1 {
+            let Some(stock) = self.doc.item(repair[0]) else { return roots };
             if let Some(root) = combine::root_of(&self.doc, stock.id) {
                 if let Some(slot) = roots.iter_mut().find(|i| i.id == root.id) { *slot = stock; }
             }
             return roots;
         }
-        let repair = self.repair_inputs();
         if !repair.is_empty() {
             if self.repair_view.and_then(|id| self.doc.item(id)).is_some_and(|i| i.reference_plane().is_some()) {
                 let owners: std::collections::HashSet<_> = repair.iter().filter_map(|&id| combine::root_of(&self.doc, id).map(|r| r.id)).collect();
@@ -702,9 +702,18 @@ impl State {
         self.repair_inputs().into_iter().any(|id| !self.bodies.get(&id).is_some_and(|body| body.current))
     }
 
+    fn missing_input_notice(&self, id: ItemId) -> Option<String> {
+        if self.bodies.get(&id).is_some_and(|body|body.current) || self.root_builds.pending.contains(&id) {
+            return None;
+        }
+        self.failure_text(id).or_else(|| self.root_builds.finalized.contains(&id).then(||
+            format!("{} could not supply a body to pick.", self.doc.item(id).map_or("The input", |i|i.name.as_str()))))
+    }
+
     fn scene_to_publish(&self) -> Option<Vec<SceneBody>> {
         // Keep the installed GPU buffers until this selection has a pickable input.
-        (self.rollback.is_some() || !self.waiting_for_repair_input()).then(|| self.scene_bodies())
+        let history_view = self.rollback.is_some() && self.edge_hole.is_none() && self.repair_view.is_none();
+        (history_view || !self.waiting_for_repair_input()).then(|| self.scene_bodies())
     }
 
     fn scene_matrix(&self, item:&solid_model::Item) -> solid_viewport::math::M34 {
@@ -3165,7 +3174,8 @@ impl MatchEvent for App {
             match action {
                 ViewportAction::Pick { .. } | ViewportAction::PickPart { .. } | ViewportAction::PickSurface { .. }
                     if self.s.waiting_for_repair_input() => {
-                        self.status(cx, "The repair input is still building. Pick it when it appears.");
+                        let reason = self.s.repair_inputs().into_iter().find_map(|id|self.s.missing_input_notice(id));
+                        self.status(cx, reason.as_deref().unwrap_or("The repair input is still building. Pick it when it appears."));
                     }
                 ViewportAction::PickPart {body,part,point,normal,..} if self.s.edge_hole.is_some()=>{
                     self.pick_edge_hole(cx,PickedPart{body,part,point,normal});
