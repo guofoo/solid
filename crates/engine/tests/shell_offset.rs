@@ -148,7 +148,10 @@ fn a_blind_pocket_floor_closer_than_the_wall_cannot_be_certified() {
     });
     let mesh = result.unwrap();
     assert!(!mesh.exact, "{}", mesh.volume);
-    assert!(mesh.approximation_reason().unwrap().contains("wall of 3 mm"));
+    assert_eq!(
+        mesh.approximation_reason(),
+        Some("the exact kernel could not offset the shell walls inward by 3 mm")
+    );
 }
 
 #[test]
