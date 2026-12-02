@@ -32,15 +32,19 @@ impl HoleFace {
             offset[axis] = value;
             (offset, format!("{} {} mm", ["X", "Y"][axis], show_number(value)))
         } else { ([0.; 2], "Hole centred on its face".into()) };
+        self.commit_offset(doc, id, offset, message).unwrap_or_else(|reason| reason)
+    }
+
+    pub(crate) fn commit_offset(&self, doc: &mut Document, id: ItemId, offset: P2, message: String) -> Result<String,String> {
         let (pick,name) = match self.0.at_offset(offset) {
             Ok(placement) => placement,
-            Err(error) => return error.message,
+            Err(error) => return Err(error.message),
         };
         doc.begin_group();
         doc.set_hole_pick(id, pick);
         doc.set_pick_names(id,vec![name]);
         doc.end_group();
-        message
+        Ok(message)
     }
 }
 

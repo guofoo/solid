@@ -504,6 +504,7 @@ struct State {
     hole_inputs: HashMap<ItemId, Arc<Mesh>>,
     hole_entries: HashMap<ItemId, (solid_engine::FacePick, solid_engine::FacePick)>,
     shown_hole_face: Option<finish::HoleFace>,
+    hole_draft: Option<(ItemId, u64, [f64; 2])>,
     sketch_face_query: Option<finish::SketchFaceQuery>,
     last_face_sketch: Option<(ItemId, u64)>,
     nested_measures: HashMap<ItemId, mass_properties::BodyMeasures>,
@@ -595,6 +596,7 @@ impl State {
         self.last_combination_notices.clear();
         self.hole_inputs.clear();
         self.hole_entries.clear();
+        self.hole_draft = None;
         self.shown_hole_face = None;
         self.failures.clear();
         self.preparing_stl = None;
@@ -790,6 +792,7 @@ impl Default for State {
             hole_inputs: HashMap::new(),
             hole_entries: HashMap::new(),
             shown_hole_face: None,
+            hole_draft: None,
             sketch_face_query: None,
             last_face_sketch: None,
             nested_measures: HashMap::new(),
@@ -994,12 +997,26 @@ impl FieldExit {
         !matches!(self, Self::Blur(_))
     }
 
-    fn finish_on_face(self, doc: &mut Document, id: ItemId, field: Field, shown: &str, face: Option<&finish::HoleFace>) -> Option<String> {
+    fn finish_on_face(self, doc: &mut Document, id: ItemId, field: Field, shown: &str, face: Option<&finish::HoleFace>, draft: &mut Option<(ItemId, u64, [f64; 2])>) -> Option<String> {
+        if matches!(self, Self::Escape) { *draft = None; }
         if let (Field::Size(i @ 2..=3), Self::Return(text) | Self::Blur(text)) = (field, &self) {
-            if matches!(doc.item(id)?.kind, solid_model::Kind::Hole { .. }) {
-                return (shown != text).then(|| match face {
-                    Some(face) => face.place(doc, id, Some((i - 2, text))),
-                    None => "Pick a flat face on the input and press Use Pick to place the hole".into(),
+            if let solid_model::Kind::Hole { at, .. } = doc.item(id)?.kind {
+                if shown == text { return None; }
+                let Some(face) = face else { return Some("Pick a flat face on the input and press Use Pick to place the hole".into()) };
+                let value = match read_value(text.trim(), Quantity::Length) {
+                    Ok(value) => value,
+                    Err(error) => return Some(error.message(text)),
+                };
+                let mut uv = draft.filter(|(hole, rev, _)| *hole == id && *rev == doc.revision())
+                    .map_or_else(|| face.coordinates(at), |(_, _, uv)| uv);
+                uv[i-2] = value;
+                let message = format!("{} {} mm", ["X","Y"][i-2], show_number(value));
+                return Some(match face.commit_offset(doc, id, uv, message) {
+                    Ok(message) => { *draft = None; message }
+                    Err(_) => {
+                        *draft = Some((id, doc.revision(), uv));
+                        "Centre outside the face. Edit the other coordinate or press Escape to cancel.".into()
+                    }
                 });
             }
         }
@@ -1176,7 +1193,7 @@ impl App {
         let revision = self.s.doc.revision();
         for &(key, field, ref shown) in &self.s.shown_fields {
             let text = self.ui.text_input(cx, &[key]).text();
-            if let Some(message) = FieldExit::Blur(text).finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
+            if let Some(message) = FieldExit::Blur(text).finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref(), &mut self.s.hole_draft) {
                 let changed = revision != self.s.doc.revision();
                 if changed { self.document_changed(cx); } else { self.status(cx, &message); }
                 return Some(changed);
@@ -1371,7 +1388,7 @@ impl App {
         let hole_fields = self.take_hole_fields();
         if let Some((id, Some(face))) = hole_fields {
             let solid_model::Kind::Hole { at, .. } = self.s.doc.item(id).unwrap().kind else { unreachable!() };
-            let uv = face.coordinates(at);
+            let uv = self.s.hole_draft.filter(|(hole,rev,_)| *hole == id && *rev == self.s.doc.revision()).map_or_else(||face.coordinates(at), |(_,_,uv)| uv);
             for (i, path) in [ids!(param2), ids!(param3)].into_iter().enumerate() {
                 self.ui.widget(cx, path).set_visible(cx, true);
                 self.show_field(cx, path, Field::Size(i + 2), show_number(uv[i]));
@@ -1478,7 +1495,9 @@ impl App {
         self.refresh_pick_labels(cx);
         self.ui.view(cx, ids!(props)).set_visible(cx, single.is_some());
         self.s.shown_fields.clear();
-        self.s.props_item = single.as_ref().map(|item| item.id);
+        let item_id = single.as_ref().map(|item| item.id);
+        self.s.hole_draft = self.s.hole_draft.filter(|(id,rev,_)| Some(*id) == item_id && *rev == self.s.doc.revision());
+        self.s.props_item = item_id;
         self.queue_missing_hole_fields(cx);
         if let Some(item) = &single {
             self.show_field(cx, ids!(name), Field::Name, item.name.clone());
@@ -1496,7 +1515,7 @@ impl App {
                     if features::cut_tool(&self.s.doc, item.id) { params[0] = ("Depth", show_number(height.abs())); }
                 }
                 if let solid_model::Kind::Hole { at, .. } = item.kind {
-                    let uv = self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at));
+                    let uv = self.s.hole_draft.map(|(_,_,uv)| uv).or_else(||self.s.shown_hole_face.as_ref().map(|f| f.coordinates(at)));
                     for (i, label) in ["X", "Y"].into_iter().enumerate() {
                         params.push((label, uv.map(|v| show_number(v[i])).unwrap_or_default()));
                     }
@@ -2019,7 +2038,7 @@ impl App {
             if exit.focuses_view() {
                 self.ui.widget(cx, ids!(viewport)).set_key_focus(cx);
             }
-            if let Some(status) = exit.finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref()) {
+            if let Some(status) = exit.finish_on_face(&mut self.s.doc, id, field, shown, self.s.shown_hole_face.as_ref(), &mut self.s.hole_draft) {
                 message = Some(status);
             }
         }
@@ -2567,6 +2586,7 @@ impl MatchEvent for App {
         }
         if clicked(&self.ui, cx, ids!(centre_hole)) {
             if let Some(id) = self.s.props_item {
+                self.s.hole_draft = None;
                 let message = self.s.shown_hole_face.as_ref().map_or_else(
                     || "Pick a flat face on the input and press Use Pick to place the hole".into(), |f| f.place(&mut self.s.doc, id, None));
                 self.status(cx, &message);
@@ -2679,6 +2699,11 @@ impl AppMain for App {
                 if let Some(cmd) = shortcut(key.key_code, key.modifiers, cx.key_focus_takes_text()) {
                     self.command(cx, cmd);
                 }
+                return;
+            }
+            if key.key_code == KeyCode::Escape && self.s.hole_draft.take().is_some() {
+                self.refresh_panels(cx);
+                self.status(cx, "Hole position edit cancelled");
                 return;
             }
             if key.key_code == KeyCode::Escape && self.ui.solid_viewport(cx, ids!(viewport)).cancel_section_drag(cx) {

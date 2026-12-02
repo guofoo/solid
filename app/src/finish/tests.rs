@@ -1517,3 +1517,42 @@ fn reading_a_moved_sketch_plane_and_flushing_fields_never_commits_the_workers_pl
     assert_eq!(app.s.doc.to_json(),before);
     assert!(!app.s.doc.is_modified());
 }
+
+#[test]
+fn typing_both_hole_coordinates_can_cross_a_void_in_either_order_with_one_undo() {
+    for first in [0, 1] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let mut s = State::default();
+        let outer = s.doc.add(ShapeKind::Cylinder);
+        let bore = s.doc.add(ShapeKind::Cylinder);
+        for (id, radius, height) in [(outer, 10., 10.), (bore, 3., 20.)] {
+            s.doc.set_shape(id, Shape::Cylinder { radius, height });
+            s.doc.set_position(id, [0.;3]);
+        }
+        let ring = s.doc.combine(CombineMode::Cut, &[outer, bore]).unwrap();
+        let input = rebuild(&mut s, ring);
+        let at = FacePick {point: [-8.,5.,0.], normal:[0.,1.,0.]};
+        let hole = s.doc.hole(ring, 1., None, at).unwrap();
+        s.selection = vec![hole];
+        s.accept_measure(ring,Ok(input));
+        app.s = s;
+        app.refresh_panels(&mut cx);
+        drain_hole_worker(&cx,&app);
+        app.take_built(&mut cx);
+        let before = app.s.doc.items().to_vec();
+        let fields = [ids!(param2),ids!(param3)];
+        let values = ["0","8"];
+        for axis in [first,1-first] {
+            app.ui.text_input(&cx,fields[axis]).set_text(&mut cx,values[axis]);
+            app.commit_fields(&mut cx,None);
+            if axis == first {
+                assert_eq!(app.s.doc.items(), before);
+                assert_eq!(app.ui.text_input(&cx,fields[axis]).text(),values[axis]);
+                assert!(app.ui.label(&cx,ids!(status)).text().contains("other coordinate"));
+            }
+        }
+        assert!(matches!(app.s.doc.item(hole).unwrap().kind, Kind::Hole{at,..} if at.point == [0.,5.,-8.]));
+        assert!(app.s.doc.undo());
+        assert_eq!(app.s.doc.items(),before);
+    }
+}

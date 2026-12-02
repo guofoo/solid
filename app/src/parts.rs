@@ -71,6 +71,7 @@ impl State {
     }
 
     pub(super) fn pick_part(&mut self, hit: Option<PickedPart>, additive: bool) -> String {
+        self.hole_draft = None;
         self.pick_intent += 1;
         let Some(hit) = hit else {
             self.picks.clear();
