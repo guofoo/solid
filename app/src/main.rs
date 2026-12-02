@@ -537,11 +537,7 @@ impl State {
     fn selected_repair(&self) -> Option<ItemId> {
         let [id] = self.selection[..] else { return None };
         let item = self.doc.item(id)?;
-        if item.reference_plane().is_some() && self.repair_view == Some(id) {
-            if self.doc.plane_stock(id).is_some_and(|stock| self.doc.item(stock).is_some() && self.doc.parent_of(stock).is_some()) {
-                return Some(id);
-            }
-        }
+        if self.repair_view == Some(id) && !self.nested_plane_supports(id).is_empty() { return Some(id); }
         if self.doc.sketch_attachment(id).is_some_and(|a|self.doc.item(a.target).is_some()) && self.failures.contains_key(&id) { return Some(id); }
         ((item.suppressed || self.failures.contains_key(&id) && self.failed_input(id).is_none()) && matches!(item.kind,
             solid_model::Kind::Hole {..} | solid_model::Kind::Shell {..} |
@@ -550,19 +546,40 @@ impl State {
 
     fn repair_input(&self) -> Option<ItemId> {
         let id = self.repair_view?;
-        if let Some(stock) = self.doc.plane_stock(id) { return self.doc.item(stock).map(|i| i.id); }
+        if self.doc.item(id)?.reference_plane().is_some() {
+            return self.nested_plane_supports(id).into_iter().next();
+        }
         if let Some(a)=self.doc.sketch_attachment(id) { return Some(a.target); }
         if self.doc.item(id)?.suppressed { Some(id) }
         else { Some(self.doc.inputs_of(id).first()?.id) }
     }
 
+    fn repair_inputs(&self) -> Vec<ItemId> {
+        if let Some(id) = self.repair_view {
+            if self.doc.item(id).is_some_and(|i| i.reference_plane().is_some()) {
+                return self.nested_plane_supports(id);
+            }
+        }
+        self.repair_input().into_iter().collect()
+    }
+
     fn scene_bodies(&self) -> Vec<SceneBody> {
-        let shown = match self.repair_input() {
-            Some(id) => self.doc.item(id).into_iter().collect(),
-            None => self.doc.roots(),
-        };
+        let repair = self.repair_inputs();
+        let mut shown = self.doc.roots();
+        if !repair.is_empty() {
+            let is_plane = self.repair_view.and_then(|id| self.doc.item(id)).is_some_and(|i| i.reference_plane().is_some());
+            if is_plane {
+                // Show the earlier inputs in place of their results. Unrelated roots
+                // are still available when choosing a replacement face.
+                let owners: std::collections::HashSet<_> = repair.iter().filter_map(|&id| combine::root_of(&self.doc, id).map(|root| root.id)).collect();
+                shown.retain(|item| !owners.contains(&item.id));
+            } else {
+                shown.clear();
+            }
+            shown.extend(repair.iter().filter_map(|&id| self.doc.item(id)));
+        }
         shown.into_iter()
-            .filter(|item| item.visible || self.repair_input() == Some(item.id))
+            .filter(|item| item.visible || repair.contains(&item.id))
             .filter_map(|item| {
                 let built = self.bodies.get(&item.id)?;
                 Some(SceneBody {
@@ -576,7 +593,7 @@ impl State {
     }
 
     fn waiting_for_repair_input(&self) -> bool {
-        self.repair_input().is_some_and(|id| !self.bodies.get(&id).is_some_and(|body| body.current))
+        self.repair_inputs().into_iter().any(|id| !self.bodies.get(&id).is_some_and(|body| body.current))
     }
 
     fn scene_to_publish(&self) -> Option<Vec<SceneBody>> {
@@ -585,7 +602,7 @@ impl State {
     }
 
     fn scene_matrix(&self, item:&solid_model::Item) -> solid_viewport::math::M34 {
-        if self.repair_input() == Some(item.id) { features::world_matrix(&self.doc,item.id) }
+        if self.repair_inputs().contains(&item.id) { features::world_matrix(&self.doc,item.id) }
         else { solid_engine::placement_matrix(item.position,item.rotation) }
     }
 

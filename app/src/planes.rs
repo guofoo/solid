@@ -80,6 +80,22 @@ pub(super) fn edit(doc: &mut Document, id: ItemId, index: usize, text: &str) -> 
 }
 
 impl State {
+    pub(super) fn nested_plane_supports(&self, id: ItemId) -> Vec<ItemId> {
+        let mut targets = Vec::new();
+        if let Some(plane) = self
+            .doc
+            .item(id)
+            .and_then(solid_model::Item::reference_plane)
+        {
+            for face in plane.support.faces() {
+                if self.doc.parent_of(face.target).is_some() && !targets.contains(&face.target) {
+                    targets.push(face.target);
+                }
+            }
+        }
+        targets
+    }
+
     pub(super) fn selected_plane(&self) -> Option<ItemId> {
         let [id] = self.selection[..] else {
             return None;
@@ -175,12 +191,7 @@ impl App {
         if self.s.picks.is_empty() {
             if let Some(id) = replace {
                 self.s.sketch_pick_target = Some(id);
-                if self
-                    .s
-                    .doc
-                    .plane_stock(id)
-                    .is_some_and(|stock| self.s.doc.parent_of(stock).is_some())
-                {
+                if !self.s.nested_plane_supports(id).is_empty() {
                     self.s.repair_view = Some(id);
                     self.document_changed(cx);
                 }
@@ -415,5 +426,71 @@ mod tests {
         );
         assert_eq!(edit(&mut app.s.doc, id, 1, "2cm"), "Plane distance 20 mm");
         assert_eq!(app.s.plane_frame(id).unwrap().position, [0., 20., 0.]);
+    }
+    #[test]
+    fn repairing_a_midway_plane_requests_both_earlier_supports() {
+        use solid_engine::Engine;
+        let mut state = State::default();
+        let a = state.doc.add(ShapeKind::Box);
+        let b = state.doc.add(ShapeKind::Box);
+        let spare = state.doc.add(ShapeKind::Box);
+        let mut engine = MeshEngine::new();
+        let mut face = |id, normal| {
+            let mesh = engine
+                .build(&state.doc.tagged_solid_of(id).unwrap())
+                .unwrap();
+            let idx = mesh
+                .face_info
+                .iter()
+                .position(|f| f.normal == Some(normal))
+                .unwrap();
+            let (name, grid, plane) = mesh.sketch_support(idx).unwrap();
+            (
+                PlaneFace {
+                    target: id,
+                    grid,
+                    plane,
+                },
+                name,
+            )
+        };
+        let (fa, na) = face(a, [1., 0., 0.]);
+        let (fb, nb) = face(b, [-1., 0., 0.]);
+        let plane = state
+            .doc
+            .add_reference_plane(
+                ReferencePlane {
+                    support: PlaneSupport::Midway([fa, fb]),
+                    offset: 0.,
+                },
+                vec![na, nb],
+            )
+            .unwrap();
+        let combined = state.doc.combine(CombineMode::Union, &[a, b]).unwrap();
+        state.selection = vec![plane];
+        state.repair_view = Some(plane);
+        let jobs = state.next_job().unwrap().bodies;
+        let ids: Vec<_> = jobs.iter().map(|(id, _)| *id).collect();
+        assert!(
+            ids.contains(&a) && ids.contains(&b) && ids.contains(&spare),
+            "{ids:?}"
+        );
+        for (id, recipe) in jobs {
+            state.accept_body(id, engine.build(&recipe));
+        }
+        assert!(state.pickable_body(a).is_ok());
+        assert!(state.pickable_body(b).is_ok());
+        let shown: Vec<_> = state
+            .scene_bodies()
+            .into_iter()
+            .map(|body| body.id)
+            .collect();
+        assert!(
+            shown.contains(&a)
+                && shown.contains(&b)
+                && shown.contains(&spare)
+                && !shown.contains(&combined),
+            "{shown:?}"
+        );
     }
 }

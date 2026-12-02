@@ -433,8 +433,8 @@ impl State {
     pub(super) fn next_job(&mut self) -> Option<Job> {
         let mut roots = self.doc.roots();
         roots.sort_by_key(|item| !item.visible);
-        if let Some(item) = self.repair_input().and_then(|id|self.doc.item(id)).filter(|i|self.doc.parent_of(i.id).is_some()) {
-            roots.insert(0,item);
+        for id in self.repair_inputs().into_iter().rev() {
+            if let Some(item) = self.doc.item(id).filter(|i| self.doc.parent_of(i.id).is_some()) { roots.insert(0,item); }
         }
         let bodies =
             roots.into_iter().filter_map(|item| Some((item.id, self.doc.tagged_solid_of(item.id)?))).collect();
