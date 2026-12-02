@@ -49,6 +49,24 @@ fn hole_start(mesh: &TriMesh, p: P3, n: P3) -> Result<FacePick, BuildError> {
         .ok_or_else(|| BuildError::new("The hole axis no longer meets the body."))
 }
 
+pub(super) fn root_clearance(mesh: &TriMesh, point: P3, outward: P3, size: f64) -> Result<(), BuildError> {
+    let back = outward.map(|v| -v);
+    let faces = mesh.triangles.iter().enumerate().filter(|(i, _)| {
+        let n = mesh.triangle_normal(*i);
+        let a = mesh.triangle_vertices(*i).0;
+        let normal = [n.x, n.y, n.z];
+        dot(normal, back) > 1e-7 && dot(normal, sub([a.x, a.y, a.z], point)) > 1e-8
+    }).map(|(_, t)| ((), t.map(|i| {
+        let p = mesh.vertices[i as usize]; [p.x,p.y,p.z]
+    })));
+    let (_, exit) = entry_on_faces(faces, point, back)
+        .ok_or_else(|| BuildError::new("The support thickness could not be verified."))?;
+    if dot(sub(exit.point, point), back) < 2. * size - 1e-8 {
+        return Err(BuildError::new("The finish reaches through its support."));
+    }
+    Ok(())
+}
+
 /// A resize can move the seed plane. Carry its shift through the rigid copies.
 pub(super) fn seed_shift(input: &TriMesh, seed: FacePick) -> Result<f64, BuildError> {
     let n = normal(seed)?;

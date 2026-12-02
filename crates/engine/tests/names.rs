@@ -104,7 +104,8 @@ fn a_mesh_finish_on_a_union_still_remembers_an_exact_input_edge() {
         Solid::Fillet {
             solid: Box::new(union.clone()),
             edges: vec![[30., 5., 0.]],
-            radius: 1.,
+            // Below one exact display chord the finish still needs the mesh path.
+            radius: 0.04,
         }
         .tagged(tag)
     };

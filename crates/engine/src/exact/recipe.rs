@@ -358,47 +358,44 @@ pub(super) fn lower(
             size,
             ref edges,
         } if valid(size) && edges.iter().flatten().all(|x| x.is_finite()) => {
-            // On a re-entrant boss root the kernel can accept a setback through
-            // the plate floor. Keep the existing material-clearance check there.
-            if matches!(
-                unplaced(body),
-                Solid::Boolean {
-                    mode: BoolMode::Union,
-                    ..
-                }
-            ) {
-                return Err(unsupported());
-            }
             let source = child(graph, body)?;
+            let input_steps = g::eval::brep_steps(graph, source);
+            let composite = input_steps.iter().any(|step| matches!(step.op, Op::Boolean { .. }));
+            let input = worker.mesh(input_steps.clone(), CHORD, Some(stop))?;
             let mut filters = Vec::new();
+            let mut length = 0.;
             if !edges.is_empty() || !matches!(unplaced(body), Solid::Box { .. }) {
-                let (entities, _) =
-                    worker.entities_cancellable(g::eval::brep_steps(graph, source), Some(stop))?;
+                let (entities, faces) = worker.entities_cancellable(input_steps.clone(), Some(stop))?;
                 let chains = super::chains::chains(&entities, stop)?;
-                if edges.is_empty() && chains.len() > makepad_csg_cad::edges::MAX_EDGES {
+                let mut chosen = vec![edges.is_empty(); chains.len()];
+                for &point in edges {
+                    let (i, _) = chains.iter().enumerate().min_by(|(_,a),(_,b)| {
+                        a.distance_squared(point).total_cmp(&b.distance_squared(point))
+                    }).ok_or_else(unsupported)?;
+                    chosen[i] = true;
+                }
+                if chosen.iter().filter(|&&x| x).count() > makepad_csg_cad::edges::MAX_EDGES {
                     return Err(unsupported());
                 }
-                // At the radius limit the kernel can consume a blind bore floor.
-                // Let the material-side fit check decide which adjacent face is crossed.
-                let needs_fit = |chain: &super::chains::Chain| chain.info.closed
-                    && size * std::f64::consts::TAU >= chain.info.length * (1. - 1e-9);
-                if edges.is_empty() && chains.iter().any(needs_fit) { return Err(unsupported()); }
-                for &point in edges {
-                    let chain = chains
-                        .iter()
-                        .min_by(|a, b| {
-                            a.distance_squared(point)
-                                .total_cmp(&b.distance_squared(point))
-                        })
-                        .ok_or_else(unsupported)?;
-                    if needs_fit(chain) { return Err(unsupported()); }
-                    for &representative in &chain.members {
-                        filters.push(g::edges::EdgeFilter {
-                            near: Some(representative),
-                            ..Default::default()
-                        });
+                for (chain, _) in chains.iter().zip(chosen).filter(|(_, take)| *take) {
+                    if chain.info.closed && size * std::f64::consts::TAU >= chain.info.length * (1. - 1e-9) {
+                        return Err(unsupported());
+                    }
+                    if composite && chain.info.closed && chain.members.iter().any(|p| entities.iter().any(|e| e.at == *p && !e.convex)) {
+                        // Keep the existing diameter clearance at a re-entrant circular root.
+                        for id in chain.incident.iter().flatten() {
+                            if let Some(normal) = faces.iter().find(|f| f.id == *id).and_then(|f| f.normal) {
+                                crate::finish::root_clearance(&input, chain.info.middle, normal, size)?;
+                            }
+                        }
+                    }
+                    length += chain.info.length;
+                    if !edges.is_empty() {
+                        filters.extend(chain.members.iter().map(|&p| g::edges::EdgeFilter { near: Some(p), ..Default::default() }));
                     }
                 }
+            } else if let Solid::Box { size: sides } = unplaced(body) {
+                length = 4. * sides.iter().sum::<f64>();
             }
             let edges = g::edges::EdgeSel {
                 named: vec![],
@@ -413,7 +410,6 @@ pub(super) fn lower(
                 Op::Chamfer { size, edges }
             };
             let blend = node(graph, op, &[source])?;
-            let input = worker.mesh(g::eval::brep_steps(graph, source), CHORD, Some(stop))?;
             let result = worker.mesh(g::eval::brep_steps(graph, blend), CHORD, Some(stop))?;
             crate::finish::check_blend_bounds(
                 &input,
@@ -421,6 +417,11 @@ pub(super) fn lower(
                 size,
                 matches!(solid, Solid::Fillet { .. }),
             )?;
+            if composite {
+                let before = worker.display_properties(input_steps, stop)?.volume;
+                let after = worker.display_properties(g::eval::brep_steps(graph, blend), stop)?.volume;
+                super::acceptance::finish_volume(before, after, size, length)?;
+            }
             Ok(blend)
         }
         Solid::Shell {

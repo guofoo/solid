@@ -55,10 +55,31 @@ pub(super) fn surface(mesh: &Mesh, volume: f64, area: f64, chord: f64) -> Result
     Ok(())
 }
 
+/// Allow one square of side s per unit of selected edge. A right-angle round
+/// changes (1-pi/4)*s², a bevel s²/2. Larger changes (including acute corners
+/// that cannot be verified by this envelope) stay on the mesh path.
+pub(super) fn finish_volume(before: f64, after: f64, size: f64, length: f64) -> Result<(), BuildError> {
+    let delta = (after - before).abs();
+    let slack = before.abs().max(after.abs()) * 1e-9;
+    if !(delta > 0. && delta <= size * size * length + slack) {
+        return Err(BuildError::new("The finish changed more material than its edges allow, or changed none."));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::{Engine, MeshEngine, Solid};
+
+    #[test]
+    fn a_finish_cannot_consume_or_add_more_volume_than_its_selected_length_allows() {
+        for sign in [-1., 1.] {
+            assert!(finish_volume(1000., 1000. + sign * 20., 1., 20.).is_ok());
+            assert!(finish_volume(1000., 1000. + sign * 21., 1., 20.).is_err());
+        }
+        assert!(finish_volume(1000., 1000., 1., 20.).is_err());
+    }
 
     #[test]
     fn a_missing_reversed_or_repeated_facet_cannot_pass_as_an_exact_body() {
