@@ -406,7 +406,7 @@ impl App {
     /// A combination's notice for each checked body, once per revision and text.
     fn report_combination_notices(&mut self, checked: Vec<ItemId>, failures: &mut Vec<String>) {
         for id in checked {
-            let notice = self.s.combination_notice(id);
+            let notice = self.s.change_notice(id);
             if let Some(note) = notice {
                 let revision = self.s.doc.revision();
                 if self.s.last_combination_notices.get(&id).is_none_or(|(rev,text)| *rev != revision || *text != note)

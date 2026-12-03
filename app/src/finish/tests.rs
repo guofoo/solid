@@ -471,6 +471,12 @@ fn the_finished_bracket_rebuilds_its_pocket_and_through_holes_after_a_radius_edi
     assert!(hint.contains("Extrude adds to the support body") && hint.contains("Separate body"), "{hint}");
     s.edit_sketch();
     assert_eq!(s.finish_sketch(), hint, "an edited face sketch has the same extrusion choices");
+    // With Separate body ticked the status no longer says that Extrude adds to the support.
+    assert!(s.doc.set_separate_body(pocket, true));
+    s.edit_sketch();
+    let separate = s.finish_sketch();
+    assert!(separate.ends_with(crate::features::separate_body_note(true)) && !separate.contains("adds to the support"), "{separate}");
+    assert!(s.doc.set_separate_body(pocket, false));
     s.selection = vec![pocket, fillet];
     s.build_cut_for_test();
     let cut = s.selection[0];

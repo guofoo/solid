@@ -132,7 +132,7 @@ impl State {
             Some(name) => format!("Selected {name}"),
             None => format!("Selected {kind} {}", self.part_origin(item, mesh, hit.part, hit.point)),
         };
-        if let Some(note) = self.failure_text(hit.body).or_else(|| self.combination_notice(hit.body)) {
+        if let Some(note) = self.failure_text(hit.body).or_else(|| self.change_notice(hit.body)) {
             status.push_str(". ");
             status.push_str(&note);
         }

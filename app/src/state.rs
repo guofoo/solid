@@ -448,7 +448,7 @@ impl State {
                 }
                 if let Some(reason) = self.failure_text(*id) { return reason; }
                 let name = &self.doc.item(*id).unwrap().name;
-                self.combination_notice(*id).map_or_else(|| format!("Selected {name}"), |note| format!("Selected {name}. {note}"))
+                self.change_notice(*id).map_or_else(|| format!("Selected {name}"), |note| format!("Selected {name}. {note}"))
             }
             ids => format!("Selected {} objects", ids.len()),
         }

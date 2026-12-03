@@ -222,7 +222,7 @@ with opened('vent-grid', (plate, layout)) as w:
     w.press('Extrude Cut')
     w.expect('button "Cut 1"')
     w.select('Cut 1')
-    w.choice('Choose value', 'Through All')
+    w.choice('Choose end', 'Through All')
     w.expect('End set to Through All')
     w.volume(60000. - 24 * math.pi * 2.5**2 * 10)
     saved = w.save()

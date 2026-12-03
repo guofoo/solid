@@ -582,3 +582,44 @@ fn every_number_of_a_body_of_triangles_says_about_and_none_has_three_decimals() 
     }
     assert!(note.ends_with("(approximate)"), "{note}");
 }
+
+#[cfg(test)]
+#[test]
+fn a_parts_density_stays_in_the_panel_and_the_status_answers_the_last_thing_done() {
+    // The README's reader: once a density was set on a part, "Union 2 takes Fillet 1's density,
+    // 7.85 g/cm³; Extrude 4's 1 g/cm³ is not used" and its like came before or in place of every
+    // status, and "Created Linear Pattern 1" and "Depth 25 mm" were never shown.
+    use crate::*;
+    use solid_engine::Engine;
+    let mut s = State::default();
+    let plate = s.doc.add(ShapeKind::Box);
+    let pin = s.doc.add(ShapeKind::Cylinder);
+    let cut = s.doc.combine(CombineMode::Cut, &[plate, pin]).unwrap();
+    let cap = s.doc.add(ShapeKind::Box);
+    s.doc.set_position(cap, [0., 25., 0.]);
+    let root = s.doc.combine(CombineMode::Union, &[cut, cap]).unwrap();
+    apply_field(&mut s.doc, root, Field::Density, "7.85");
+    let mesh = MeshEngine::new().build(&s.doc.solid_of(root).unwrap());
+    s.accept_body(root, mesh);
+    s.cache_measure(cut, &MeshEngine::new().build(&s.doc.solid_of(cut).unwrap()).unwrap());
+    let union = s.doc.item(root).unwrap().name.clone();
+    // The panel keeps it.
+    assert!(s.combination_notice(root).is_some_and(|n| n.contains("7.85 g/cm³")), "{:?}", s.combination_notice(root));
+    // The status does not: not after a build, nor on selecting the row.
+    assert_eq!(s.change_notice(root), None);
+    s.selection = vec![root];
+    assert_eq!(s.selection_status(), format!("Selected {union}"));
+    // What a build found about the geometry is still the answer to the edit.
+    s.doc.set_position(pin, [0., 0., 200.]);
+    s.accept_body(root, MeshEngine::new().build(&s.doc.solid_of(root).unwrap()));
+    s.cache_measure(cut, &MeshEngine::new().build(&s.doc.solid_of(cut).unwrap()).unwrap());
+    assert_eq!(s.change_notice(cut).as_deref(), Some("The cut removes no material"));
+    // Joining two bodies of different densities says first what it made.
+    let a = s.doc.add(ShapeKind::Box);
+    let b = s.doc.add(ShapeKind::Box);
+    s.doc.set_density(b, 2.);
+    s.doc.set_position(b, [10., 0., 0.]);
+    s.selection = vec![a, b];
+    let made = s.combine_selected(CombineMode::Union);
+    assert!(made.starts_with("Union 2 of 2 bodies. Union 2 takes Box 3's density"), "{made}");
+}

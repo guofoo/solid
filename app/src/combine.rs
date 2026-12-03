@@ -168,26 +168,44 @@ impl State {
             Err(reason) => return reason,
         };
         self.selection = vec![id];
-        if let Some(notice) = self.combination_density_notice(id) { return notice; }
         let name = &self.doc.item(id).unwrap().name;
-        if mode == CombineMode::Cut {
+        let made = if mode == CombineMode::Cut {
             let base = &self.doc.item(roots[0]).unwrap().name;
             let tools = roots.len() - 1;
             let noun = if tools == 1 { "body" } else { "bodies" };
             format!("{name}: {base} minus {tools} {noun}")
         } else {
             format!("{name} of {} bodies", roots.len())
+        };
+        // Bodies of different densities were just joined: which one the result takes is part
+        // of the answer, after what was made.
+        match self.combination_density_notice(id) {
+            Some(notice) => format!("{made}. {notice}"),
+            None => made,
         }
     }
 
+    /// What the panel says about a combination: the density its mass uses, and what the last
+    /// build of it found. Lasting, so not repeated in the status after every edit.
     pub(super) fn combination_notice(&self, id: ItemId) -> Option<String> {
+        self.notices(id, true)
+    }
+
+    /// What the status says of a combination after it is built or selected: only what the
+    /// build found (a cut that removes nothing, bodies that do not touch, a copy that misses).
+    /// A density is a lasting property of the part and stays in the panel (README tour, 2026-12-03).
+    pub(super) fn change_notice(&self, id: ItemId) -> Option<String> {
+        self.notices(id, false)
+    }
+
+    fn notices(&self, id: ItemId, density: bool) -> Option<String> {
         let item = self.doc.item(id)?;
         let Kind::Combine { mode, inputs, .. } = &item.kind else {
             return self.repeat_notice(id).map(str::to_owned);
         };
         if item.suppressed || self.failures.contains_key(&id) { return None; }
         let report = self.shown_measures(item)?.combination?;
-        let mut notes: Vec<_> = self.combination_density_notice(id).into_iter().collect();
+        let mut notes: Vec<_> = self.combination_density_notice(id).filter(|_| density).into_iter().collect();
         if let Some(index) = report.unchanged_tool {
             if *mode == CombineMode::Cut { notes.push("The cut removes no material".into()); }
             else if inputs.len() == 2 { notes.push("The tool adds no material".into()); }

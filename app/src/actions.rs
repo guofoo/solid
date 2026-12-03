@@ -483,6 +483,7 @@ impl App {
         }
         if let (Some(id),Some(separate))=(self.s.props_item,self.ui.check_box(cx,ids!(separate_body)).changed(actions)) {
             self.s.doc.set_separate_body(id,separate);
+            self.status(cx, crate::features::separate_body_note(separate));
             self.document_changed(cx);
         }
         if let (Some(id), Some(enabled)) = (self.s.props_item, self.ui.check_box(cx, ids!(pattern_second)).changed(actions)) {
