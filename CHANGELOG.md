@@ -70,7 +70,9 @@ The repairs of review I's findings in the ties of v0.33.6 (decision N-095).
 - **A point placed on an arc or a circle stays on it**, as the status promised: the file
   holds the relation, and a drag or a radius change takes the point round with the curve.
   A relation that the tool promised and the sketch cannot make is said in the status,
-  never left out in silence.
+  never left out in silence. Coincident between a point and an arc, refused until now,
+  works the same way. Like a point on a line, which may lie on the line extended, a point
+  on an arc lies on the arc's whole circle and can be dragged round past its ends.
 - **A click where two curves cross is tied to both**, on the grid or off it: two lines, a
   line and an arc, an arc's end on a line, and three lines through one point (all three).
   Two parallel lines are never taken for a crossing, however close and however far from
