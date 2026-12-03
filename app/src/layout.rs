@@ -338,9 +338,12 @@ script_mod! {
                                         scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
                                         mass_note := PropertyNote{visible: false}
                                     }
-                                    View{width: Fill height: Fill
-                                        scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
-                                        build_state := PropertyNote{}
+                                    View{width: Fill height: Fill flow: Right spacing: 4
+                                        View{width: Fill height: Fill
+                                            scroll_bars: ScrollBars{show_scroll_x: false show_scroll_y: true}
+                                            build_state := PropertyNote{}
+                                        }
+                                        rebuild := Button{visible: false text: "Rebuild"}
                                     }
                                 }
                                 placement_fields := View{width: Fill height: Fit flow: Down spacing: 4

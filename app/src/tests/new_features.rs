@@ -48,6 +48,69 @@ fn named(app: &App, name: &str) -> Option<ItemId> {
     app.s.doc.items().iter().find(|i| i.name == name).map(|i| i.id)
 }
 
+#[test]
+fn new_hole_cut_and_mirror_rows_report_the_exact_build_before_the_first_reply() {
+    for kind in ["Hole", "Cut", "Mirror"] {
+        let (mut cx, mut app) = widget_tree_without_a_window();
+        let stock = app.s.doc.add(ShapeKind::Box);
+        app.s.worker = Some(display_worker());
+        app.document_changed(&mut cx);
+        let id = match kind {
+            "Hole" => app.s.doc.hole(stock, 2., None, solid_engine::FacePick {
+                point: [0., 10., 0.], normal: [0., 1., 0.],
+            }).unwrap(),
+            "Cut" => {
+                let cutter = app.s.doc.add(ShapeKind::Cylinder);
+                app.s.doc.combine(CombineMode::Cut, &[stock, cutter]).unwrap()
+            }
+            _ => app.s.doc.mirror(stock, solid_engine::Plane3::Yz, -25., true).unwrap(),
+        };
+        app.s.selection = vec![id];
+        app.document_changed(&mut cx);
+        let note = "checking exact geometry: the exact body is still being built";
+        let row = |app: &App| app.s.tree_rows().into_iter().find(|r| r.id == id && !r.heading).unwrap();
+        assert!(app.s.root_builds.pending.contains(&id), "{kind}");
+        assert_eq!(row(&app).build_note, Some(note));
+        assert_eq!(app.ui.label(&cx, ids!(build_state)).text(), note);
+        assert!(app.s.tree_rows().iter().all(|r| r.id == id || r.build_note.is_none()));
+        app.s.root_builds.finish(id);
+        assert!(row(&app).build_note.is_none());
+        app.s.failures.insert(id, solid_engine::BuildError::out_of_time());
+        assert_eq!(row(&app).name, format!("{kind} 1 (failed: out of CPU time)"));
+        assert!(row(&app).build_note.is_none());
+    }
+}
+
+#[test]
+fn the_panel_rebuild_button_restarts_the_build_without_editing_the_document() {
+    let (mut cx, mut app) = widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    let id = app.s.doc.fillet(stock, 1., vec![]).unwrap();
+    app.s.worker = Some(display_worker());
+    app.s.selection = vec![id];
+    app.document_changed(&mut cx);
+    let button = app.ui.widget(&cx, ids!(rebuild));
+    assert!(!button.visible());
+    app.s.root_builds.finish(id);
+    app.s.failures.insert(id, solid_engine::BuildError::new("The fillet is too large"));
+    app.refresh_measure(&mut cx);
+    assert!(!button.visible());
+    app.s.failures.insert(id, solid_engine::BuildError::out_of_time());
+    app.refresh_measure(&mut cx);
+    assert!(button.visible());
+    let before = app.s.doc.revision();
+    let build = app.s.root_builds.revision;
+    let mut target = makepad_widgets::widget::WidgetActionData::default();
+    target.set(Some(id));
+    let actions = cx.capture_actions(|cx| cx.widget_action_with_data(&target, button.widget_uid(), ButtonAction::Clicked(Default::default())));
+    app.apply_actions(&mut cx, &actions);
+    assert_eq!(app.s.doc.revision(), before);
+    assert!(app.s.root_builds.revision > build);
+    assert!(app.s.root_builds.pending.contains(&id));
+    assert!(!button.visible());
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(), "Rebuilding Part 1");
+}
+
 /// The command's CPU from the press to its row: the press and the worker's answer.
 fn command_to_row(cx: &mut Cx, app: &mut App, row: &str, press: impl FnOnce(&mut Cx, &mut App)) -> std::time::Duration {
     let ((), cost) = solid_engine::exact_cost(|| {

@@ -126,31 +126,8 @@ impl App {
         if self.hold_input(deferred_input::After::Replies) { return; }
         let prior_measure = (!matches!(self.s.measurement, measurement::Measurement::Empty)).then(|| self.s.measurement.status());
         let mut build_errors = Vec::new();
-        let mut changed = false;
-        let mut scene_changed = false;
         let mut checked = Vec::new();
-        while let Some(ready) = self.replacements.as_ref().and_then(|m| m.ready.try_recv().ok()) {
-            let id = ready.item_id();
-            let showing_pick = self.s.picks.last().is_some_and(|p| p.body == id)
-                && self.ui.label(cx, ids!(status)).text() == self.s.picked_status();
-            if self.publish_replacement(cx, ready, &mut failures) {
-                scene_changed = true;
-                checked.push(id);
-                if showing_pick && !self.s.picks.is_empty() {
-                    self.status(cx, &self.s.picked_status());
-                }
-            }
-        }
-        for (worker, builds) in [(&self.s.worker, &mut self.s.root_builds),
-            (&self.s.nested_worker, &mut self.s.nested_builds)] {
-            while let Some((revision, id)) = worker.as_ref().and_then(DisplayWorker::poll_retry) {
-                if builds.revision == revision && builds.pending.contains(&id) {
-                    builds.retrying.insert(id);
-                    changed = true;
-                }
-            }
-        }
-        scene_changed |= self.take_display_bodies(cx, &mut failures, &mut build_errors, &mut checked);
+        let (mut scene_changed, mut changed) = self.take_root_display(cx, &mut failures, &mut build_errors, &mut checked);
         let update_history = scene_changed;
         if let Some(built) = self.s.failed_worker.as_ref().and_then(Worker::poll) {
             if built.revision == self.s.root_builds.revision {
@@ -234,6 +211,65 @@ impl App {
         } else if !failures.is_empty() && self.edit_status.as_ref().is_none_or(|edit| edit.consequence.is_none()) {
             self.show_status(cx, &failures.join(" "));
         }
+    }
+
+    /// Display results change the view's cached meshes, without editing the document.
+    /// Keep the displayed generation if a queued part pick still refers to it.
+    pub(super) fn take_independent_display(&mut self, cx: &mut Cx) {
+        if self.s.file.as_ref().is_some_and(|file| file.operation != FileOperation::Save) || self.s.open_elsewhere.is_some()
+            || self.held_part_picks() || cx.fingers.any_areas_captured() || !self.s.accepts_commands()
+        {
+            return;
+        }
+        let mut failures = Vec::new();
+        let mut errors = Vec::new();
+        let mut checked = Vec::new();
+        let (scene, changed) = self.take_root_display(cx, &mut failures, &mut errors, &mut checked);
+        if scene {
+            self.show_scene(cx);
+            failures.extend(self.s.request_failed_previews().err());
+        }
+        if changed {
+            self.ui.object_list(cx, ids!(object_list)).set_rows(cx, self.s.tree_rows());
+            // The sketch's readout belongs to its current edit or inspection.
+            if self.s.editor.is_none() && self.dimension_edit.is_none() {
+                self.refresh_measure(cx);
+            }
+            self.refresh_part_ready(cx);
+        }
+        failures.extend(self.s.build_failure_status(errors));
+        self.report_combination_notices(checked, &mut failures);
+        if !failures.is_empty() { self.build_status(cx, failures.join(" ")); }
+    }
+
+    fn take_root_display(&mut self, cx: &mut Cx, failures: &mut Vec<String>,
+        build_errors: &mut Vec<(ItemId, String)>, checked: &mut Vec<ItemId>) -> (bool, bool)
+    {
+        let mut scene_changed = false;
+        let mut changed = false;
+        while let Some(ready) = self.replacements.as_ref().and_then(|m| m.ready.try_recv().ok()) {
+            let id = ready.item_id();
+            let showing_pick = self.s.picks.last().is_some_and(|p| p.body == id)
+                && self.ui.label(cx, ids!(status)).text() == self.s.picked_status();
+            if self.publish_replacement(cx, ready, failures) {
+                scene_changed = true;
+                checked.push(id);
+                if showing_pick && !self.s.picks.is_empty() {
+                    self.status(cx, &self.s.picked_status());
+                }
+            }
+        }
+        for (worker, builds) in [(&self.s.worker, &mut self.s.root_builds),
+            (&self.s.nested_worker, &mut self.s.nested_builds)] {
+            while let Some((revision, id)) = worker.as_ref().and_then(DisplayWorker::poll_retry) {
+                if builds.revision == revision && builds.pending.contains(&id) {
+                    builds.retrying.insert(id);
+                    changed = true;
+                }
+            }
+        }
+        scene_changed |= self.take_display_bodies(cx, failures, build_errors, checked);
+        (scene_changed, changed || scene_changed)
     }
 
     /// The replies of the feature workers: modifiers and patterns, sections, extrusions, revolves.

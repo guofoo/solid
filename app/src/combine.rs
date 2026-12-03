@@ -94,6 +94,8 @@ pub(super) enum MeasureState {
     Failed(String),
 }
 
+const EXACT_BUILDING: &str = "checking exact geometry: the exact body is still being built";
+
 impl MeasureReadout {
     fn with_state(state: MeasureState) -> Self { Self { numbers: None, state } }
 
@@ -105,8 +107,8 @@ impl MeasureReadout {
             Building => "building".into(),
             Updating => "updating...".into(),
             Checking => "(checking exact geometry)".into(),
-            Rechecking if self.numbers.is_some() => "(checking exact geometry: the exact body is still being built)".into(),
-            Rechecking => "checking exact geometry: the exact body is still being built".into(),
+            Rechecking if self.numbers.is_some() => format!("({EXACT_BUILDING})").into(),
+            Rechecking => EXACT_BUILDING.into(),
             About(reason) => format!("approximate: {reason}").into(),
             Failed(reason) => reason.as_str().into(),
         }
@@ -286,6 +288,7 @@ impl State {
                 let root = self.doc.item(*id).unwrap();
                 rows.push(ObjectRow {
                     id: root.id, name: name.clone(), depth: 0, heading: true, bar: false,
+                    build_note: None,
                     color: root.color, visible: root.visible, visibility_box: true, rolled_back: false,
                     selected: selected.contains(&(root.id, true)),
                 });
@@ -308,6 +311,8 @@ impl State {
                     heading: false,
                     bar: self.rollback == Some(item.id),
                     rolled_back: rolled.contains(&item.id),
+                    build_note: (!rolled.contains(&item.id) && self.feature_building(item))
+                        .then_some(EXACT_BUILDING),
                     name: if rolled.contains(&item.id) { format!("{} (rolled back)", item.name) }
                     else if item.suppressed {
                         format!("{} (suppressed)", item.name)
@@ -334,10 +339,24 @@ impl State {
         rows
     }
 
+    fn feature_building(&self, item: &Item) -> bool {
+        item.is_body() && !item.suppressed && item.shape().is_none()
+            && !matches!(item.kind, Kind::Imported(_))
+            && self.root_builds.pending.contains(&item.id)
+    }
+
     /// Why the exact build of this row's body was given up for time, if it was (N-088).
     pub(super) fn exact_given_up(&self, id: ItemId) -> Option<&'static str> {
         self.bodies.get(&id).filter(|b| b.current).and_then(|b| b.mesh.exact_given_up())
             .or_else(|| self.failures.get(&id).and_then(solid_engine::BuildError::given_up))
+    }
+
+    pub(super) fn panel_rebuild_target(&self) -> Option<ItemId> {
+        let id = self.props_item?;
+        self.exact_given_up(id)?;
+        let root = root_of(&self.doc, id)?;
+        (!self.root_builds.pending.contains(&root.id) && !self.rolled_rows().contains(&id))
+            .then_some(root.id)
     }
 
     /// Rebuild: the part of this row is built again afresh, with a new allowance (N-088).
@@ -477,7 +496,7 @@ impl State {
         if self.rolled_rows().contains(&item.id) { return MeasureReadout::with_state(RolledBack); }
         let inner = self.doc.parent_of(item.id).is_some() && self.repair_input() != Some(item.id);
         let builds = if inner { &self.nested_builds } else { &self.root_builds };
-        let retrying = builds.retrying.contains(&item.id);
+        let retrying = builds.retrying.contains(&item.id) || self.feature_building(item);
         if let Some(error) = self.failure_text(item.id).filter(|_| !retrying && !self.history.has_body(item.id)) {
             return MeasureReadout::with_state(Failed(error));
         }

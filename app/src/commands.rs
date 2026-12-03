@@ -206,6 +206,7 @@ impl App {
         match command {
             Command::Plane | Command::Finish(_) | Command::Pattern(_) | Command::Sketch(_) => self.feature_command(cx, command),
             Command::Discard(_) | Command::Save | Command::SaveAs | Command::ExportStl | Command::ExportStep => self.file_command(cx, command),
+            Command::Rebuild(id) => { self.rebuild_part(cx, id); true }
             Command::Undo | Command::Redo | Command::Add(_) | Command::Tool(_) | Command::Combine(_) | Command::Suppress(_)
             | Command::UsePick | Command::RollBack | Command::RollForward | Command::RemoveFeature | Command::Duplicate
             | Command::Delete | Command::DeletePart => self.edit_command(cx, command),
