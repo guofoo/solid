@@ -498,4 +498,4 @@ press Fit
 frame shipped-flange
 step "the shipped version 9 flange retains its eight cutters and both mirrored ears"
 stop_app
-echo PASS
+demo_passed

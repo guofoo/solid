@@ -512,4 +512,4 @@ cmp -s "$FILE" "$OUT/bracket-saved.solid" || fail "the reopened document saves d
 step "9 reopen: the same tree, Cut 1 about $REOPENED mm3, the sketches' areas as saved; saved again byte for byte"
 
 stop_app
-echo "PASS"
+demo_passed

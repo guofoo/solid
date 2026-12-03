@@ -193,3 +193,4 @@ with opened(keyhole) as w: w.volume(volume)
 print(f'ok   circle and rectangle trimmed at shared crossings, extruded and reopened at {volume:.3f} mm3',flush=True)
 print('PASS')
 PY
+demo_passed

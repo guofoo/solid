@@ -343,3 +343,4 @@ with opened(bracket,'measured-bracket') as w:
 print('ok   bracket bores read 7 mm, 15 mm to the top and 20 mm to each end',flush=True)
 print('PASS')
 PY
+demo_passed

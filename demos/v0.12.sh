@@ -554,4 +554,4 @@ for dpi in 1 2; do
     stop_app
 done
 echo "ok   the plate axis has even weight at 1x and 2x"
-echo PASS
+demo_passed
