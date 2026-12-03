@@ -740,6 +740,7 @@ fn read_document(root: &Value) -> Result<Document, String> {
     doc.check_file_ids()?;
     doc.open_notes = open_notes;
     doc.unknown_fields = root.unknown_fields();
+    doc.observe_file_picks();
     Ok(doc)
 }
 

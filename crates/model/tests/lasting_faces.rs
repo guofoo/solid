@@ -322,3 +322,55 @@ fn sketches_on_either_piece_of_a_cut_round_trip_with_their_separate_borders() {
         );
     }
 }
+
+#[test]
+fn the_designers_fin_sketch_follows_the_rejoined_top_through_save_undo_and_suppression() {
+    let source = include_str!("../../../docs/notes/2026-12-03/by-hand-7/fins-v1.solid");
+    let mut doc = Document::from_json(source).unwrap();
+    let mut engine = MeshEngine::new();
+    assert!(doc.set_extrude(2, 8., false));
+    let cut = engine.build(&doc.tagged_solid_of(8).unwrap()).unwrap();
+    let at = [28.,8.,18.];
+    let face = cut.face_at(at, [0.,1.,0.]).unwrap() as usize;
+    let (name, grid, plane) = cut.sketch_support(face).unwrap();
+    assert!(!name.ends.is_empty());
+    let frame = cut.resolve_sketch_plane(&name,&grid,plane).unwrap();
+    let sk = doc.add_sketch(plane);
+    doc.attach_sketch(sk, 8, name.clone(), grid, plane, (frame.position,frame.rotation)).unwrap();
+    let mut check = |doc:&Document, y:f64| {
+        let saved = doc.to_json();
+        let reopened = Document::from_json(&saved).unwrap();
+        assert_eq!(reopened.to_json(), saved);
+        let mesh = engine.build(&reopened.sketch_plane_query(sk).unwrap()).unwrap();
+        assert!((mesh.sketch_frame.unwrap().position[1] - y).abs()<1e-7);
+        assert_eq!(reopened.item(sk).unwrap().pick_names[0].as_ref().unwrap().ends, name.ends);
+    };
+    for y in [6.,5.] { assert!(doc.set_extrude(2,y,false)); check(&doc,y); }
+    assert!(doc.undo()); check(&doc,6.);
+    assert!(doc.redo()); check(&doc,5.);
+    assert!(doc.set_extrude(2,8.,false));
+    assert!(doc.set_suppressed(8,true)); check(&doc,8.);
+    assert!(doc.set_suppressed(8,false)); check(&doc,8.);
+}
+
+#[test]
+fn the_old_clevis_rim_acquires_its_unique_name_on_the_next_edit_only() {
+    let mut doc = Document::from_json(CLEVIS).unwrap();
+    let saved = doc.to_json();
+    assert!(doc.item(14).unwrap().pick_names[1].is_none());
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&doc.build_snapshot().tagged_solid_of(14).unwrap()).unwrap();
+    assert!(mesh.exact);
+    assert_eq!(doc.to_json(), saved);
+    assert!(!doc.is_modified() && !doc.can_undo());
+    doc.sketch_set_dimension(1, 5, 46.).unwrap();
+    assert!(doc.item(14).unwrap().pick_names.iter().all(Option::is_some));
+    let edited = doc.to_json();
+    let opened = Document::from_json(&edited).unwrap();
+    let changed = engine.build(&opened.tagged_solid_of(14).unwrap()).unwrap();
+    assert!(changed.exact);
+    assert!(doc.undo());
+    assert_eq!(doc.to_json(), saved);
+    assert!(doc.redo());
+    assert_eq!(doc.to_json(), edited);
+}

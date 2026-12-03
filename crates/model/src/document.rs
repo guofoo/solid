@@ -14,6 +14,7 @@ mod deletion;
 mod history;
 pub use history::{HistoryBuild, HistoryRow};
 mod attachment;
+mod legacy_picks;
 mod extrusions;
 pub use extrusions::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, ExtrusionSettings, PreparedExtrusion};
 pub use attachment::SketchAttachment;
@@ -379,6 +380,7 @@ impl ItemIndex {
 
 /// An ordered list of items with undo and redo. Every change goes through a method.
 pub struct Document {
+    legacy_picks: HashMap<ItemId, solid_engine::LegacyPicks>,
     // Only set on the isolated document used by wrap_body.
     insertion_body: Option<ItemId>,
     pub(crate) part_numbers: HashMap<ItemId,u64>,
@@ -428,6 +430,7 @@ impl Document {
         let next_id = items.iter().map(|item| item.highest_item_id().saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
+            legacy_picks: HashMap::new(),
             original_hole_rows: HashMap::new(),
             index: ItemIndex::new(&items),
             part_labels: Default::default(),
@@ -540,6 +543,7 @@ impl Document {
     /// Read-only modeling inputs for a background build, independent of future edits.
     pub fn build_snapshot(&self) -> Self {
         let mut doc = Self::with_items(self.items.clone(), self.next_id);
+        doc.legacy_picks.clone_from(&self.legacy_picks);
         doc.part_numbers.clone_from(&self.part_numbers);
         doc
     }
@@ -802,6 +806,7 @@ impl Document {
             };
             let solid = if tagged && !pass_stock {
                 let mut tag = tag_for();
+                if omitted.is_none_or(HashSet::is_empty) { tag.legacy = self.legacy_picks.get(&item.id).cloned(); }
                 if !matches!(item.kind, Kind::Combine { .. }) {
                     tag.picks.clone_from(&item.pick_names);
                     for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }
@@ -1444,6 +1449,7 @@ impl Document {
 
     /// Call after changing the items.
     fn changed(&mut self) {
+        self.adopt_observed_picks();
         self.part_labels.take();
         self.revision = next_revision();
         self.local_edits = None;

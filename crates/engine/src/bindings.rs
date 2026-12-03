@@ -577,6 +577,9 @@ impl Bindings {
                         tag.hole_instances = ids.into_iter().map(|id| vec![(tag.item, id)]).collect();
                     }
                 }
+                if let Some(legacy) = tag.legacy.take() {
+                    legacy.observe(solid, |source| build(source, ResolveInput::Exact).ok().flatten());
+                }
                 if tag.capture || tag.picks.iter().any(Option::is_some) {
                     let before = self.hints.len();
                     let input = if matches!(**solid, Solid::Hole {..} | Solid::Holes {..}) {
