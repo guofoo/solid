@@ -252,7 +252,8 @@ pub(super) fn depth_and_faces(
         if trims.contains_key(&(face as usize)) {
             continue;
         }
-        let [a, b, c] = [indices[0], indices[1], indices[2]].map(|i| project(mesh.source_positions[i as usize]));
+        let world = [indices[0], indices[1], indices[2]].map(|i| mesh.source_positions[i as usize]);
+        let [a, b, c] = world.map(&project);
         // An extrusion-parallel plane or cylinder contributes no entry or exit.
         if mode == BoolMode::Difference && [a, b, c].iter().all(|p| p[2].abs() <= tol) {
             if footprint.range(&[a, b, c], [0.; 2], |_| 0.).is_some() {
@@ -294,8 +295,15 @@ pub(super) fn depth_and_faces(
                         bands.push(band);
                     }
                 }
-            } else if mesh.face_boundaries.get(face as usize).is_some_and(|f| f.curved_trim) {
-                rims.record(tri, face as usize, [lo, hi], senses);
+            } else if let Some(boundary) = mesh.face_boundaries.get(face as usize).filter(|f| !f.curved_trims.is_empty()) {
+                rims.record(tri, face as usize, [lo, hi], senses, |i, j| {
+                    // An axial generator between a D bore and its flat is
+                    // straight. A curved end trim elsewhere on the same face
+                    // cannot bow that generator out into the tool.
+                    boundary.curved_trims.iter().any(|plane| plane.is_none_or(|(at, n)|
+                        [world[i], world[j]].iter().all(|&p|
+                            dot(sub(p, at), n).abs() <= crate::exact::DISPLAY_CHORD + tol)))
+                });
             }
         }
         let pieces = cylinders[face as usize].and_then(|cylinder| cylinder.split_silhouette(tri));

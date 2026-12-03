@@ -343,7 +343,7 @@ impl Exact {
             read_next_faces(&mesh, worker, steps.clone(), &properties.faces, &properties.edges, stop)?;
         }
         for face in properties.faces {
-            mesh.face_boundaries.push(crate::FaceBoundary { centroid: face.at, edges: 0, curved_trim: false });
+            mesh.face_boundaries.push(crate::FaceBoundary { centroid: face.at, edges: 0, curved_trims: Vec::new() });
             mesh.round_faces.push(properties.cylinders.get(&face.id).map(|&(center, axis, radius)| crate::RoundGeometry {
                 center, axis, diameter: 2. * radius,
             }));
@@ -477,7 +477,14 @@ impl Exact {
                 if let Some(&i) = ids.get(id) {
                     let boundary = &mut mesh.face_boundaries[i as usize];
                     boundary.edges += 1;
-                    boundary.curved_trim |= edge.kind != "line" && (edge.faces.len() != 2 || edge.faces[0] != edge.faces[1]);
+                    if edge.kind != "line" && (edge.faces.len() != 2 || edge.faces[0] != edge.faces[1]) {
+                        let plane = edge.faces.iter().filter(|other| *other != id)
+                            .filter_map(|other| ids.get(other)).find_map(|&j| {
+                                let f = &mesh.face_info[j as usize];
+                                f.normal.map(|n| (f.middle, n))
+                            });
+                        boundary.curved_trims.push(plane);
+                    }
                 }
             }
             if edge.smooth || edge.points.len() < 2 || edge.faces.len() != 2 || edge.faces[0] == edge.faces[1] {
@@ -611,17 +618,21 @@ fn read_next_faces(
         e.faces.len() > 1 && e.faces.iter().any(|f| f != &e.faces[0]))
         .flat_map(|e| e.faces.iter().copied()).collect();
     let shapes = worker.read_body_cancellable(steps, Some(stop), move |kernel, body| {
-        let by_id: HashMap<_, _> = brep::p1::faces(body, None)?.into_iter().map(|f| (f.index(), f)).collect();
-        Ok(curved.iter().map(|id| {
-            let (id, area) = id.as_ref()?;
-            let face = *by_id.get(id)?;
+        // Display uses the kept body's ids; read_body gives us an isolated
+        // copy. Its faces are listed in the same order but numbered afresh.
+        let listed = brep::p1::faces(body, None)?;
+        if listed.len() != curved.len() {
+            return Err(makepad_csg_brep_model::BrepError::Kernel("The exact copy lists different stock faces.".into()));
+        }
+        Ok(curved.iter().zip(listed).map(|(original, face)| {
+            let (id, area) = original.as_ref()?;
             makepad_csg_brep::limits::probe();
             let data = body.face(face).ok()?;
             let mut surface = data.surface.as_ref()?;
             use crate::extrusion_end::NextSurface;
             if let SurfaceKind::Sphere(s) = surface.kind() {
                 let full_area = 4. * std::f64::consts::PI * s.radius().powi(2);
-                if !bordered.contains(&face.index()) && (*area - full_area).abs() <= full_area * 1e-8 {
+                if !bordered.contains(id) && (*area - full_area).abs() <= full_area * 1e-8 {
                     let uv = data.uv_domain.mid();
                     let (point, _, _) = surface.evaluate_1st_derivatives(kernel, uv, false, false).ok()?;
                     let center = s.base().position().origin();
