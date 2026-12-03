@@ -520,7 +520,7 @@ impl State {
     /// Revolve Cut: the part Extrude Cut would cut for the same selection, the turn about the
     /// axis Revolve would take, the same checks on the worker (decision N-093).
     fn revolve_cut(&mut self) -> String {
-        let named = |reason: String| reason.replace("Extrude Cut", "Revolve Cut");
+        let named = |reason: String| reason.replace("an Extrude Cut", "a Revolve Cut").replace("Extrude Cut", "Revolve Cut");
         let Some(profile) = self.selection.iter().copied().find(|&id| self.root_sketch(id).is_some()) else {
             return "For Revolve Cut, select an unused sketch with a closed outline".into();
         };
@@ -1263,3 +1263,7 @@ fn a_cut_tool_reads_as_positive_depth_and_preserves_either_drilling_direction() 
         assert_eq!(apply_field(&mut app.s.doc, tool, Field::Size(0), "0"), "Depth must be positive");
     }
 }
+
+#[cfg(test)]
+#[path = "features/revolve_cut_tests.rs"]
+mod revolve_cut_tests;
