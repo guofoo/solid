@@ -54,6 +54,31 @@ fn answered(app: &mut App, cx: &mut Cx) {
     }
 }
 
+/// Finish, with the display worker on: the edit's round of builds runs as in the window.
+/// These tests draw the bodies they click on themselves, so the worker starts only here.
+fn finish_with_round(app: &mut App, cx: &mut Cx) {
+    app.s.worker = Some(display_worker());
+    app.command(cx, Command::FinishEdges);
+}
+
+/// The part's round of builds after the edit has ended, and whether the row failed in it. A
+/// row's failure is known only then; a status line is not a fact to wait on, as the round's
+/// own messages may follow the answer's.
+fn failed_in_round(app: &mut App, cx: &mut Cx, id: ItemId) -> bool {
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.s.part_round_running(id) || app.input_is_held() {
+        assert!(std::time::Instant::now() < until, "waiting for the round of builds of the part of row {id}");
+        app.handle_signal(cx);
+        std::thread::yield_now();
+    }
+    let root = combine::root_of(&app.s.doc, id).unwrap().id;
+    assert!(app.s.root_builds.submitted.iter().flatten().any(|(r, _)| *r == root), "a round of row {id}'s part ran");
+    let failed = app.s.failure_text(id).is_some();
+    // The rest of a test draws its bodies itself again.
+    app.s.worker = None;
+    failed
+}
+
 fn volume(doc: &solid_model::Document, id: ItemId) -> f64 {
     let mesh = MeshEngine::new().build_within(&doc.tagged_solid_of(id).unwrap(), crate::worker_failures::GATE_WAIT).unwrap();
     assert!(mesh.exact, "an exact body");
@@ -160,10 +185,10 @@ fn finish_applies_the_new_set_as_one_edit_that_one_undo_takes_back() {
     let (b, f) = filleted(&mut app);
     app.command(&mut cx, Command::EditEdges);
     click(&mut app, &mut cx, b, TOP_RIGHT);
-    app.command(&mut cx, Command::FinishEdges);
+    finish_with_round(&mut app, &mut cx);
     assert!(status(&app, &cx).starts_with("Building Fillet 1 with 2 edges"), "{}", status(&app, &cx));
     answered(&mut app, &mut cx);
-    assert_eq!(status(&app, &cx), "Fillet 1 now has 2 edges");
+    assert!(!failed_in_round(&mut app, &mut cx, f), "the Fillet builds with its two edges");
     assert_eq!(app.s.doc.finish_edges(f).unwrap().points.len(), 2);
     assert_eq!(app.s.selection, [f]);
     app.command(&mut cx, Command::Undo);
@@ -204,9 +229,10 @@ fn finish_applies_what_was_chosen_when_the_exact_body_replaces_the_preview() {
         app.s.accept_body(b, Ok(exact.clone()));
         assert!(click(&mut app, &mut cx, b, new).starts_with("Added "));
         assert!(click(&mut app, &mut cx, b, old).starts_with("Took away "));
-        app.command(&mut cx, Command::FinishEdges);
+        finish_with_round(&mut app, &mut cx);
         assert!(status(&app, &cx).contains("with 1 edge"), "{}", status(&app, &cx));
         answered(&mut app, &mut cx);
+        assert!(!failed_in_round(&mut app, &mut cx, f), "the Fillet builds");
         let stored = app.s.doc.finish_edges(f).unwrap();
         assert_eq!(stored.points.len(), 1);
         assert_eq!(exact.edge_at(stored.points[0]), exact.edge_at(new), "the chosen edge is stored, not the old one");
@@ -273,8 +299,9 @@ fn a_finish_on_every_edge_shows_every_edge_and_taking_one_away_keeps_the_others(
         let second = click(&mut app, &mut cx, b, TOP_BACK);
         assert!(!second.contains("by name"), "said once: {second}");
         assert!(click(&mut app, &mut cx, b, TOP_BACK).starts_with("Added "));
-        app.command(&mut cx, Command::FinishEdges);
+        finish_with_round(&mut app, &mut cx);
         answered(&mut app, &mut cx);
+        assert!(!failed_in_round(&mut app, &mut cx, f), "{kind} builds on the 11 edges");
         let stored = app.s.doc.finish_edges(f).unwrap();
         assert_eq!(stored.points.len(), 11);
         assert!(stored.names.iter().all(Option::is_some), "every edge kept by its lasting name");
@@ -330,13 +357,13 @@ fn a_lost_edge_is_shown_as_lost_kept_as_stored_and_taken_out_only_by_name() {
         assert!(click(&mut app, &mut cx, c, at).starts_with("Took away "));
         assert!(click(&mut app, &mut cx, c, [0., 10., -10.]).starts_with("Added "));
         assert_eq!(count(&app, &cx), "2 edges, 1 lost");
-        app.command(&mut cx, Command::FinishEdges);
+        finish_with_round(&mut app, &mut cx);
         answered(&mut app, &mut cx);
         let stored = app.s.doc.finish_edges(f).unwrap();
         assert_eq!(stored.points.len(), 2);
         assert_eq!(stored.points[0], at, "the lost edge keeps its place in the set");
         assert_eq!(stored.names[0].as_ref().map(|n| &n.faces), Some(&name.faces), "and its own name, not the copy's");
-        assert!(app.s.failures.contains_key(&f) || status(&app, &cx).contains("failed"), "{}", status(&app, &cx));
+        assert!(failed_in_round(&mut app, &mut cx, f), "the Fillet fails: its lost edge is not bound to the copy's");
         assert_eq!(reopened(&app.s.doc).finish_edges(f).unwrap(), stored);
         // Taken out by name.
         exact_input(&mut app, c);
@@ -347,8 +374,9 @@ fn a_lost_edge_is_shown_as_lost_kept_as_stored_and_taken_out_only_by_name() {
         assert!(status(&app, &cx).starts_with(&format!("Took away the lost edge, {words}")), "{}", status(&app, &cx));
         assert_eq!(count(&app, &cx), "1 edge");
         assert!(!app.ui.widget(&cx, ids!(take_away_lost)).visible());
-        app.command(&mut cx, Command::FinishEdges);
+        finish_with_round(&mut app, &mut cx);
         answered(&mut app, &mut cx);
+        assert!(!failed_in_round(&mut app, &mut cx, f), "the Fillet builds");
         let stored = app.s.doc.finish_edges(f).unwrap();
         assert_eq!(stored.points.len(), 1);
         assert_ne!(stored.names[0].as_ref().map(|n| &n.faces), Some(&name.faces));
@@ -377,8 +405,9 @@ fn a_rim_whose_hole_is_gone_stays_in_the_set_when_an_edge_is_added() {
     assert_eq!(count(&app, &cx), "2 edges, 1 lost");
     assert_eq!(app.s.picks.len(), 1);
     assert!(click(&mut app, &mut cx, b, TOP_FRONT).starts_with("Added "));
-    app.command(&mut cx, Command::FinishEdges);
+    finish_with_round(&mut app, &mut cx);
     answered(&mut app, &mut cx);
+    assert!(failed_in_round(&mut app, &mut cx, f), "the Fillet fails while its rim is lost");
     let stored = app.s.doc.finish_edges(f).unwrap();
     assert_eq!(stored.points.len(), 3, "the rim stays in the set");
     assert_eq!(stored.points[0], points[0]);
@@ -448,9 +477,10 @@ fn changed_edges_follow_repeats_rims_and_a_resized_part() {
         app.command(&mut cx, Command::EditEdges);
         assert!(click(&mut app, &mut cx, stock, second).starts_with("Added "), "{which}: {}", status(&app, &cx));
         let before = app.s.doc.to_json();
-        app.command(&mut cx, Command::FinishEdges);
+        finish_with_round(&mut app, &mut cx);
         answered(&mut app, &mut cx);
-        assert!(status(&app, &cx).ends_with("now has 2 edges"), "{which}: {}", status(&app, &cx));
+        assert!(!failed_in_round(&mut app, &mut cx, f), "{which}: the feature builds with two edges");
+        assert_eq!(app.s.doc.finish_edges(f).unwrap().points.len(), 2, "{which}");
         let edited = app.s.doc.to_json();
         assert!(close(volume(&app.s.doc, root), hand(40., 2.)), "{which} edited {}", volume(&app.s.doc, root));
         assert!(app.s.doc.item(f).unwrap().pick_names.iter().all(Option::is_some), "{which}: names kept");
@@ -480,9 +510,10 @@ fn edges_chosen_then_the_part_resized_before_finish_follow_the_part() {
     assert!(click(&mut app, &mut cx, b, TOP_BACK).starts_with("Added "));
     app.s.doc.set_shape(b, Shape::Box { width: 44., height: 20., depth: 30. });
     exact_input(&mut app, b);
-    app.command(&mut cx, Command::FinishEdges);
+    finish_with_round(&mut app, &mut cx);
     answered(&mut app, &mut cx);
-    assert!(status(&app, &cx).ends_with("now has 2 edges"), "{}", status(&app, &cx));
+    assert!(!failed_in_round(&mut app, &mut cx, f), "the Fillet builds on the resized part");
+    assert_eq!(app.s.doc.finish_edges(f).unwrap().points.len(), 2);
     let hand = 44. * 600. - 2. * 44. * (1. - PI / 4.);
     assert!(close(volume(&app.s.doc, f), hand), "{} against {hand}", volume(&app.s.doc, f));
 }
