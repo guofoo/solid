@@ -7,6 +7,7 @@ crates/model/tests/fixtures/cover-6x4.solid | - | opened with a note: Sketch 3 w
 crates/model/tests/fixtures/cover-6x4.solid | Mirror 2 #14 | exact | 90936.681205 mm3 | 38887.5382 mm2 | 59 faces | 108 edges
 crates/model/tests/fixtures/cover-v1.solid | Mirror 2 #14 | exact | 50774.977578 mm3 | 30627.9807 mm2 | 55 faces | 100 edges
 crates/model/tests/fixtures/knob2.solid | Circular Pattern 1 #13 | exact | 22036.265483 mm3 | 5639.1908 mm2 | 32 faces | 69 edges
+crates/model/tests/fixtures/m4-countersink-v0.30.6.solid | Hole 1 #2 | exact | 23649.213429 mm3 | 5439.8978 mm2 | 8 faces | 15 edges
 crates/model/tests/fixtures/mirror-touch.solid | Hole 1 #2 | exact | 23803.650459 mm3 | 6917.8097 mm2 | 7 faces | 14 edges
 crates/model/tests/fixtures/nested-save-window.solid | Union 1 #6 | exact | 47987.433629 mm3 | 10425.1327 mm2 | 16 faces | 28 edges
 crates/model/tests/fixtures/pattern-checkpoint.solid | Linear Pattern 1 #3 | exact | 23981.150444 mm3 | 5237.6991 mm2 | 12 faces | 18 edges
