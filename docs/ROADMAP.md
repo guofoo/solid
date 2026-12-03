@@ -561,7 +561,7 @@ Demo script:
 6. Delete one point: four holes, and a Measure between two others reads as before. Save,
    quit, reopen: the same part.
 
-### v0.32 "Holes where a designer puts them" (in work; decision N-083)
+### v0.32 "Holes where a designer puts them" (on `main`; decision N-083)
 
 **A user can** drill into a round face from a point on a plane over it, end a hole in the
 first void it meets, and place a hole from any two straight edges of the part.
@@ -589,14 +589,13 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 | What | State |
 | --- | --- |
 | The third grade, on v0.30.6 and the split: 72 of 100 (66 before) | In the changelog under v0.30.6 |
-| v0.30.7, the repairs for review E; v0.31, a Hole at the points of a sketch (N-080); v0.31.1: an edited profile and a Revolve on its axis stay exact, Up to Next along the tool's own profile (N-082), a pattern of cuts that does not run out of time (N-081) | On `main`. v0.31's first release check failed on one of its own tests under load; the check of v0.31.1 is running |
-| v0.31.2: sketch habits (Codex) | On `main` |
-| Review F (Codex): the afternoon's work read and run by someone who did not write it | Done: eleven confirmed faults, one of them a loss of work, four of wrong geometry or numbers |
-| The repairs for review F | Running: `upto2` and `fixf` (Codex), `fixfc` (Claude); the Hole's four with v0.32 |
-| Small true-ups: countersinks to ISO 15065, the recovery offer's time, a STEP solid's name | Finishing (`trueups`, Claude) |
-| A wrong "about" volume; a dimension stores what it shows (N-086) | Running (`truth2`, Claude) |
-| v0.32: holes on a round face and from any edge of the part (N-083) | Running (`v032`, Claude) |
-| The fifth by-hand session and the fourth grade | After these land |
+| v0.31.1: v0.31 (a Hole at the points of a sketch), exact profiles and Revolves, Up to Next (N-082), patterns of cuts in time (N-081) | Tagged |
+| v0.31.2: sketch habits (Codex), small true-ups, eight of review F's eleven findings | On `main`; its release check is running |
+| v0.31.3: a wrong "about" volume, a trust check on mesh results, stored dimensions (N-086) | On `main` |
+| v0.32: holes on a round face and from any edge of the part (N-083), with the last three of review F's findings | On `main` |
+| Sketch commands that work command first; patterns in two directions; Mid Plane | Running (`habits2`, Codex) |
+| The UI thread's heavy paths: picking, section caps, Save | Running (`uithread`, Codex) |
+| The fifth by-hand session and the fourth grade | When v0.32 has passed its release check |
 
 ## Later (pulled in by demand, order not fixed)
 
