@@ -140,7 +140,7 @@ pub(super) fn read(
     let (count, arity) = match kind {
         Kind::Combine { end: crate::ExtrusionEnd::UpToFace, .. } => (1, 1),
         Kind::Plane(plane) => (plane.support.faces().len(), 1),
-        Kind::Sketch(sk) if version >= super::sketch::SUPPORT_SINCE && sk.attachment.is_some() => (1 + sk.part_curves.len(),1),
+        Kind::Sketch(sk) if version >= super::sketch::SUPPORT_SINCE && (sk.attachment.is_some() || !sk.part_curves.is_empty()) => (1 + sk.part_curves.len(),1),
         Kind::Fillet { edges, .. } | Kind::Chamfer { edges, .. } => (edges.len(), 2),
         Kind::Mirror { .. } if item.get("mirror").and_then(|m| m.get("plane")).and_then(Value::as_str) == Some("face") => (1, 1),
         Kind::Pattern { pattern: crate::PatternKind::CircularPick { .. }, .. } => {
@@ -161,13 +161,17 @@ pub(super) fn read(
     let names: Vec<_> = list
         .iter()
         .enumerate().map(|(i,v)| {
-            let arity=if i>0 && matches!(kind,Kind::Sketch(_)|Kind::Hole{..}){2}else{arity};
             if v.is_null() {
                 return Ok(None);
             }
             let Some(Value::Arr(faces)) = v.get("faces") else {
                 return Err(bad());
             };
+            let arity = if i > 0 && matches!(kind, Kind::Sketch(_) | Kind::Hole { .. }) {
+                if version >= super::PLANE_PROJECTIONS_SINCE && faces.len() == 1
+                    && matches!(kind, Kind::Sketch(sk) if sk.projected_sources.contains_key(&sk.part_curves[i - 1].0))
+                { 1 } else { 2 }
+            } else { arity };
             if faces.len() != arity {
                 return Err(bad());
             }

@@ -148,6 +148,9 @@ impl Sketch {
             .and_then(|r| r.1)
             .map(point);
         self.part_curves.push((copied, first));
+        if let Some(source) = self.projected_sources.get(&curve).copied() {
+            self.projected_sources.insert(copied, source);
+        }
         self.construction.insert(copied);
         use Constraint::*;
         for (k, relation) in &mut self.constraints {
@@ -275,6 +278,7 @@ impl Document {
             geometry: sk.geometry(),
             origin: sk.datum_ids()[0],
             curves,
+            sources: sk.projected_sources.iter().filter_map(|(&curve, &source)| Some((curve, source?))).collect(),
             dimensions,
             axis,
             path: if rib_path { sk.rib_curve_order() } else { sk.path_curve_order() },
@@ -309,6 +313,17 @@ impl Document {
     pub fn sketch_constraint_label(&self, id: ItemId, key: ConstraintId, c: Constraint) -> Option<String> {
         let item = self.item(id)?;
         let sk = item.sketch()?;
+        if let Constraint::DistanceToLine(point, edge, value) = c {
+            if sk.projected_sources.contains_key(&edge) {
+                let reference = sk.part_curves.iter().position(|r| r.0 == edge)
+                    .and_then(|i| item.pick_names.get(i + 1)).and_then(Option::as_ref);
+                if let Some(reference) = reference {
+                    let note = if sk.is_reference_dimension(c) { " (reference)" } else { "" };
+                    return Some(format!("Distance {} to {} = {} mm{note}", sk.point_name(point),
+                        self.pick_description(reference), shown(value)));
+                }
+            }
+        }
         if let Constraint::DistanceToRound(spec, value) = c {
             let rim = sk.part_curves.iter().position(|r| r.0 == spec.rim)
                 .and_then(|i| item.pick_names.get(i + 1)).and_then(Option::as_ref);
@@ -352,17 +367,15 @@ impl Document {
         edges: &[ProjectedEdge],
         construction: bool,
     ) -> Result<Vec<CurveId>, String> {
-        if self.sketch_attachment(id).is_none() {
-            return Err("Sketch on a named flat face of an exact body first.".into());
-        }
         if edges.is_empty() {
             return Err("Pick an edge of the support body or its face.".into());
         }
         if edges.iter().any(|e| !e.unique) {
             return Err("This edge has no unique name on the support body. Pick a different edge.".into());
         }
-        let item = self.item(id).unwrap();
-        let sk = item.sketch().unwrap();
+        let item = self.item(id).ok_or("Select a sketch first.")?;
+        let sk = item.sketch().ok_or("Select a sketch first.")?;
+        for edge in edges { self.check_projection_source(id, edge)?; }
         let mut names = item.pick_names.clone();
         names.resize(sk.part_curves.len() + 1, None);
         let mut known = sk.part_curves.iter().map(|r| r.0).collect::<Vec<_>>();
@@ -379,6 +392,7 @@ impl Document {
                         (n.faces == edge.name.faces
                             && n.ends == edge.name.ends
                             && n.corner_first() == edge.name.corner_first()
+                            && s.projected_sources.get(&known[i]).copied().flatten() == edge.source
                             && (construction || !s.is_construction(known[i])))
                         .then_some(i)
                     }) {
@@ -386,6 +400,9 @@ impl Document {
                         continue;
                     }
                     let curve = s.part_curve(geometry, !construction, ids)?;
+                    if edge.source.is_some() || edge.seen_edge_on {
+                        s.projected_sources.insert(curve, edge.source);
+                    }
                     if construction {
                         s.construction.insert(curve);
                     }
@@ -403,6 +420,17 @@ impl Document {
         result
     }
 
+    fn check_projection_source(&self, sketch: ItemId, edge: &ProjectedEdge) -> Result<(), String> {
+        match (self.sketch_attachment(sketch), edge.source) {
+            (Some(_), None) => Ok(()),
+            (None, Some(source)) if self.item(source).is_some_and(Item::is_body)
+                && !self.item(sketch).is_some_and(Item::is_fixed_face_sketch) => {
+                self.check_reference(sketch, source, "That part depends on this sketch. Pick an edge from an earlier feature.")
+            }
+            _ => Err("Pick an edge projected from an exact part into this sketch.".into()),
+        }
+    }
+
     pub fn release_part_edge(&mut self, id: ItemId, curve: CurveId) -> Result<(), String> {
         let index = self
             .sketch(id)
@@ -417,6 +445,7 @@ impl Document {
                 unreachable!()
             };
             sk.part_curves.remove(index);
+            sk.projected_sources.remove(&curve);
             if index + 1 < item.pick_names.len() {
                 item.pick_names.remove(index + 1);
             }
@@ -461,6 +490,7 @@ impl Document {
         if !edge.unique {
             return Err("Pick a replacement edge with a unique name.".into());
         }
+        self.check_projection_source(id, edge)?;
         let item = self.item(id).ok_or("Select a sketch first.")?;
         let sk = item.sketch().ok_or("Select a sketch first.")?;
         let i = sk
@@ -522,6 +552,11 @@ impl Document {
             names[slot + 1] = Some(corner.name);
         } else {
             names[slot + 1] = Some(edge.name.clone());
+        }
+        if edge.source.is_some() || edge.seen_edge_on {
+            fixed.projected_sources.insert(chosen, edge.source);
+        } else {
+            fixed.projected_sources.remove(&chosen);
         }
         let recipe = self.part_recipe(&candidate, false).ok_or("Select a referenced curve.")?;
         let solved = recipe.evaluate_repick(catalogue, chosen).map_err(|e| e.message)?;

@@ -32,6 +32,13 @@ impl Profile {
         self.radial_geometry(plane, [a, b], None, &|| false)
     }
 
+    /// Use the same projected profile and axis tolerance as the turn itself.
+    pub fn touches_revolve_axis(&self, plane: Plane, axis: [P2; 2]) -> Option<bool> {
+        if self.outlines.is_empty() { return None; }
+        let (radial, _, _) = self.revolve_frame(plane, axis).ok()?;
+        Some(radial.outlines.iter().any(|o| o.bounds()[0][0] <= crate::SMALLEST_LENGTH))
+    }
+
     pub(crate) fn revolve_sketch(&self, plane: Plane, axis: [P2; 2], stop: &dyn Fn() -> bool)
         -> Result<(cad::Sketch, P3, P3, Profile), BuildError>
     {

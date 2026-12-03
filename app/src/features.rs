@@ -523,7 +523,8 @@ impl State {
         if mode == CombineMode::Cut {
             if let [profile] = self.selection[..] {
                 if self.root_sketch(profile).is_some() && self.doc.sketch_stock(profile).is_none()
-                    && (self.doc.base_plane_sketch_frame(profile).is_some() || !self.doc.sketch_has_support(profile))
+                    && (self.doc.base_plane_sketch_frame(profile).is_some() || self.doc.has_projected_part_references(profile)
+                        || !self.doc.sketch_has_support(profile))
                 {
                     let draft = self.doc.draft_automatic_cut(profile, self.rollback_body()).and_then(|draft| draft.with_depth(depth));
                     return self.start_extrusion(mode, draft);

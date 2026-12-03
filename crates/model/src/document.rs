@@ -15,6 +15,7 @@ mod deletion;
 mod history;
 pub use history::{HistoryBuild, HistoryRow};
 mod attachment;
+mod projection;
 mod legacy_picks;
 mod extrusions;
 pub use extrusions::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, ExtrusionSettings, PreparedExtrusion};
@@ -129,6 +130,9 @@ impl Item {
         if let Some((stock, _)) = self.sketch().and_then(|s| s.fixed_stock) { highest = highest.max(stock); }
         if let Some(attachment) = self.sketch().and_then(|s| s.attachment.as_ref()) {
             highest = highest.max(attachment.target);
+        }
+        if let Some(sketch) = self.sketch() {
+            highest = sketch.projected_sources.values().copied().flatten().fold(highest, ItemId::max);
         }
         if let Some(link) = self.plane_link {
             highest = highest.max(link.plane);
@@ -408,6 +412,8 @@ pub struct Document {
     revision: u64,
     // First revision before a consecutive run of edits to the same item.
     local_edits: Option<(ItemId, u64)>,
+    revolve_notices: Vec<(ItemId, &'static str)>,
+    referenced_revolves: HashMap<ItemId, bool>,
     /// The items as last saved or opened (or none, when new).
     saved: Vec<Item>,
     /// Byte-preserving output for an untouched file with version 13 Hole offsets.
@@ -455,7 +461,7 @@ impl Document {
             part_labels: Default::default(),
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
             selection: RowSelection::default(), awaiting_selection: false,
-            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0,
+            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, revolve_notices: Vec::new(), referenced_revolves: HashMap::new(), undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0,
         }
     }
 
@@ -1097,6 +1103,7 @@ impl Document {
                 }
                 if let Kind::Sketch(sketch) = &mut copy.kind {
                     if let Some(a) = &mut sketch.attachment { a.target = copied(a.target); }
+                    for source in sketch.projected_sources.values_mut().flatten() { *source = copied(*source); }
                     if let Some((stock, _)) = &mut sketch.fixed_stock { *stock = copied(*stock); }
                 }
                 for name in copy.pick_names.iter_mut().flatten() {
@@ -1395,9 +1402,10 @@ impl Document {
         let observed = std::mem::replace(&mut step.legacy_picks, std::mem::take(&mut self.legacy_picks));
         if step.before != step.after { self.selection.clone_from(&step.before); }
         self.awaiting_selection = false;
-        self.redo.push(step);
         self.structure_changed();
         self.legacy_picks = observed;
+        self.note_revolved_history(&step.items);
+        self.redo.push(step);
         true
     }
 
@@ -1409,9 +1417,10 @@ impl Document {
         let observed = std::mem::replace(&mut step.legacy_picks, std::mem::take(&mut self.legacy_picks));
         if step.before != step.after { self.selection.clone_from(&step.after); }
         self.awaiting_selection = false;
-        self.undo.push_back(step);
         self.structure_changed();
         self.legacy_picks = observed;
+        self.note_revolved_history(&step.items);
+        self.undo.push_back(step);
         true
     }
 
@@ -1448,6 +1457,50 @@ impl Document {
         &self.open_notes
     }
 
+    /// A report for this revision, independent of whether the feature has rebuilt yet.
+    pub fn revolve_notices(&self) -> &[(ItemId, &'static str)] {
+        &self.revolve_notices
+    }
+
+    fn note_revolve(&mut self, id: ItemId, before: bool) {
+        if let Some(after) = self.revolve_touching(id) { self.note_revolve_change(id, before, after); }
+    }
+
+    fn note_revolve_change(&mut self, id: ItemId, before: bool, after: bool) {
+        let message = match (before, after) {
+            (true, false) => "The profile moved off the axis. This revolve now has a bore",
+            (false, true) => "The profile reaches the axis. This revolve no longer has a bore",
+            _ => return,
+        };
+        self.revolve_notices.push((id, message));
+    }
+
+    /// Observe the evaluated sketch for Revolves driven by part references.
+    /// The first evaluated build establishes a baseline. Repeated replies do not repeat a notice.
+    pub fn observe_referenced_revolves(&mut self, mesh: &solid_engine::Mesh, rolled: &HashSet<ItemId>) {
+        for &(id, touching) in mesh.referenced_revolves() {
+            if rolled.contains(&id) || !self.item(id).is_some_and(|item|
+                !item.suppressed && matches!(item.kind, Kind::Revolve { .. })) { continue; }
+            if let Some(previous) = self.referenced_revolves.insert(id, touching) {
+                self.note_revolve_change(id, previous, touching);
+            }
+        }
+    }
+
+    fn note_revolved_history(&mut self, previous: &[Item]) {
+        if !self.items.iter().any(|i| matches!(i.kind, Kind::Revolve { .. })) { return; }
+        let prior: HashMap<_, _> = previous.iter().map(|i| (i.id, i)).collect();
+        let changed: Vec<_> = self.items.iter().filter_map(|feature| {
+            let Kind::Revolve { sketch, axis, .. } = feature.kind else { return None };
+            let before = prior.get(&feature.id).filter(|item| !item.suppressed)?;
+            let Kind::Revolve { sketch: old_sketch, axis: old_axis, .. } = before.kind else { return None };
+            let old = prior.get(&old_sketch)?.sketch()?;
+            if old_axis == axis && self.item(sketch).and_then(Item::sketch) == Some(old) { return None; }
+            Some((feature.id, Self::profile_touches_axis(old, old_axis)?))
+        }).collect();
+        for (id, before) in changed { self.note_revolve(id, before); }
+    }
+
     /// Apply a successful background save only to the revision that supplied its bytes.
     pub fn acknowledge_save(&mut self, revision: u64) {
         if self.revision == revision { self.mark_saved(); }
@@ -1475,6 +1528,12 @@ impl Document {
             let old = &self.items[index];
             let structural = std::mem::discriminant(&old.kind) != std::mem::discriminant(&item.kind)
                 || !old.input_ids().eq(item.input_ids());
+            let revolve = match (&old.kind, &item.kind) {
+                (Kind::Sketch(a), Kind::Sketch(b)) if a != b => self.parent_of(id),
+                (Kind::Revolve { axis: a, .. }, Kind::Revolve { axis: b, .. }) if a != b => Some(id),
+                _ => None,
+            };
+            let touching = revolve.and_then(|feature| self.revolve_touching(feature).map(|before| (feature, before)));
             self.next_id = self.next_id.max(item.highest_item_id().saturating_add(1));
             self.items[index] = item;
             if structural {
@@ -1483,6 +1542,7 @@ impl Document {
                 let since = self.local_edits.filter(|r| r.0 == id).map_or(self.revision, |r| r.1);
                 if !self.changed() { self.local_edits = Some((id, since)); }
             }
+            if let Some((feature, before)) = touching { self.note_revolve(feature, before); }
             return true;
         }
         false
@@ -1510,6 +1570,7 @@ impl Document {
         self.part_labels.take();
         self.revision = next_revision();
         self.local_edits = None;
+        self.revolve_notices.clear();
         adopted
     }
 

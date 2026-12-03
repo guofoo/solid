@@ -354,7 +354,8 @@ impl State {
                     bar: self.rollback == Some(item.id),
                     rolled_back: rolled.contains(&item.id),
                     build_note: (!rolled.contains(&item.id) && self.feature_building(item))
-                        .then_some(EXACT_BUILDING),
+                        .then_some(EXACT_BUILDING).or_else(|| self.doc.revolve_notices().iter()
+                            .find(|&&(id, _)| id == item.id && !rolled.contains(&id)).map(|&(_, note)| note)),
                     name: (if rolled.contains(&item.id) { format!("{} (rolled back)", item.name) }
                     else if item.suppressed {
                         format!("{} (suppressed)", item.name)
@@ -832,6 +833,8 @@ impl State {
             .flat_map(|id| self.evaluated_inputs(*id)).map(|i| i.id).collect();
         let rolled = self.rolled_rows();
         let omitted = self.history.omitted_items();
+        let projected = self.editor.as_ref().map(|e| e.id)
+            .filter(|&id| !self.doc.projection_bodies(id, &rolled).is_empty());
         let bodies: Vec<_> = self
             .doc
             .items()
@@ -839,7 +842,7 @@ impl State {
             .filter(|i| !rolled.contains(&i.id) && self.history.row(i.id).is_none())
             .filter(|i| !deep.contains(&i.id) || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || selected_source == Some(i.id))
             // Input faces supply Hole coordinates even when the input is a primitive.
-            .filter(|i| self.doc.sketch_has_support(i.id) || i.reference_plane().is_some() || self.doc.parent_of(i.id).is_some()
+            .filter(|i| Some(i.id) == projected || self.doc.sketch_has_support(i.id) || i.reference_plane().is_some() || self.doc.parent_of(i.id).is_some()
                 && (i.shape().is_none() || failed_inputs.contains(&i.id) || self.selection.contains(&i.id) || hole_sources.contains(&i.id) || selected_source == Some(i.id)))
             .filter_map(|item| self.nested_recipe(item, &omitted).map(|recipe| (item.id, recipe)))
             .collect();
@@ -878,6 +881,13 @@ impl State {
     }
 
     fn nested_recipe(&self, item: &Item, omitted: &std::collections::HashSet<ItemId>) -> Option<Solid> {
+        if self.editor.as_ref().is_some_and(|e| e.id == item.id) {
+            let rolled = self.rolled_rows();
+            let bodies = self.doc.projection_bodies(item.id, &rolled);
+            if !bodies.is_empty() || self.doc.has_projected_part_references(item.id) {
+                return self.doc.sketch_projection_query(item.id, &bodies, &rolled, omitted);
+            }
+        }
         // Centre can attach a persistent face name even to a point-only Hole from an older file.
         let need_names = self.doc.parent_of(item.id).and_then(|id| self.doc.item(id))
             .is_some_and(|parent| matches!(parent.kind, Kind::Hole { .. }));
@@ -899,6 +909,7 @@ impl State {
             let new = bodies.iter().find(|r| r.0 == e.id)?;
             match (&old.1, &new.1) {
                 (Solid::OnFace(a), Solid::OnFace(b)) if self.doc.only_item_edited_since(e.id, a.source.revision()) && a.same_support_grid(b) => Some(e.id),
+                (Solid::OnPlane(a), Solid::OnPlane(b)) if self.doc.only_item_edited_since(e.id, a.revision) && a.same_projection(b) => Some(e.id),
                 _ => None,
             }
         });
@@ -913,6 +924,11 @@ impl State {
             self.hole_inputs.remove(&id);
             self.failures.remove(&id);
         })
+    }
+
+    pub(super) fn plane_projection_requested(&self, id: ItemId) -> bool {
+        self.nested_builds.submitted.iter().flatten()
+            .any(|(sketch, recipe)| *sketch == id && matches!(recipe, Solid::OnPlane(_)))
     }
 
     pub(super) fn accept_measure(

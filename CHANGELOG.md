@@ -40,6 +40,23 @@ One entry per version: what a user can now do, and what is known not to work yet
   turns one way from the sketch), and a notice when a Revolve Cut or an Extrude Cut leaves
   the part in two pieces (it is made and nothing is said, as before).
 
+## v0.33.10: a sketch refers to the part, and a centreline stays put (2026-12-03)
+
+- Changing a dimension keeps its reference and the centrelines still whenever the sketch
+  can accommodate the change. A Revolve warns about an untied edge lying on its axis.
+  An edit that gives the Revolve a bore or removes one puts a notice on the feature.
+- In a sketch on a reference plane or a base plane, snap to a part's projected corner
+  or edge, press **Convert** to bring over an edge, or press **Dimension** to hold a
+  distance to it. One sketch can refer to several parts. If an edge disappears, Solid
+  names the lost reference and keeps the sketch where it was.
+- A rim or flat face seen edge on is a straight reference. A distance to the sketch's
+  Horizontal or Vertical axis offers **Radius** and **Diameter** under **Measure as**.
+  Files with the new projected references use version 41.
+
+**Known problems**
+
+- A tilted rim projects to an ellipse and cannot drive these dimensions.
+
 ## v0.33.9: the status while a part is checked (2026-12-03)
 
 - A feature after the one that failed is no longer called failed while the part is still

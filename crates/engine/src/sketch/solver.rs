@@ -479,6 +479,45 @@ impl SketchGeometry {
         Ok(adapter.system.solve(&options).dof < before)
     }
 
+    /// The first straight outline edge on an axis that can still leave it.
+    pub fn untied_axis_edge(
+        &self, outline: impl Iterator<Item = CurveId>, axis: [P2; 2], axis_id: Option<CurveId>,
+    ) -> Result<Option<CurveId>, SolveError> {
+        let line = crate::part_reference::PartLine::through(axis[0], axis[1])
+            .ok_or_else(|| SolveError::from("The revolve axis needs two different points.".to_owned()))?;
+        let candidates: Vec<_> = outline.filter_map(|id| {
+            let Curve::Line { a, b } = self.curves.iter().find(|r| r.0 == id)?.1 else { return None };
+            [a, b].into_iter().all(|p| self.points.iter().find(|r| r.0 == p)
+                .is_some_and(|r| line.distance(r.1).abs() <= crate::SMALLEST_LENGTH))
+                .then_some((id, a, b))
+        }).collect();
+        if candidates.is_empty() { return Ok(None); }
+        let (mut adapter, _) = build_system(self, false)?;
+        let axis = match axis_id {
+            Some(id) => adapter.line(id)?,
+            None => {
+                let [a, b] = axis.map(|at| {
+                    let p = adapter.system.point(at);
+                    adapter.system.constrain(cad::Constraint::Fix(p, at));
+                    p
+                });
+                adapter.system.line(a, b)
+            }
+        };
+        let options = cad::Options { max_iterations: 0, ..accuracy::options(&adapter.system) };
+        let before = adapter.system.solve(&options).dof;
+        let rows = adapter.system.constraints.len();
+        for (id, a, b) in candidates {
+            for end in [a, b] {
+                let end = adapter.point(end)?;
+                adapter.system.constrain(cad::Constraint::PointOnLine(end, axis));
+            }
+            if adapter.system.solve(&options).dof < before { return Ok(Some(id)); }
+            adapter.system.constraints.truncate(rows);
+        }
+        Ok(None)
+    }
+
     /// Inspect committed geometry, including coordinates stored by older versions.
     pub fn inspect(&self, drag: Option<(PointId, P2)>) -> Result<Solved, SolveError> {
         solve(self, drag, Purpose::Inspect, Holds::default())

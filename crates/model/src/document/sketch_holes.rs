@@ -155,7 +155,7 @@ impl Document {
             feature: hole.name.clone(), sketch: item.name.clone(), points, frame: None, reversed, side,
         };
         let feature = Solid::SketchHoles(Box::new(holes));
-        if let Some(frame) = self.base_plane_sketch_frame(sketch) {
+        if let Some(frame) = self.base_plane_sketch_frame(sketch).filter(|_| !self.has_projected_part_references(sketch)) {
             // A plane made from a base plane is read in the world; the stock is in the Hole's frame.
             return frame.in_frame(inverse(self.world_pose(hole.id)))
                 .place_feature(SketchPlaneUse::Place(Box::new(feature)))

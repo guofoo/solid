@@ -392,6 +392,7 @@ impl App {
                         }
                         let source=if e.drawing.tool == SketchTool::Trim || free || at_origin || existing.is_some() {None} else {
                             self.s.part_sketches.get(&e.id).and_then(|s|s.snap(raw,reach))
+                                .map(|source| source.keep_grid((snap == solid_viewport::Snap::Grid).then_some(point)))
                         };
                         // A point placed on a curve is tied to it (N-093).
                         let on = if source.is_some() || existing.is_some() { None } else { self.s.on_curve_at(raw, point, reach, snap) };
@@ -454,7 +455,8 @@ impl App {
         let viewport = self.ui.solid_viewport(cx, ids!(viewport));
         let target = self.s.editor.as_ref().and_then(|e| self.s.part_sketches.get(&e.id))
             .filter(|_| snap != solid_viewport::Snap::Free && !(matches!(snap, solid_viewport::Snap::Point(_)) && point == [0.; 2]))
-            .and_then(|s| s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point), reach));
+            .and_then(|s| s.snap(viewport.unsnapped_sketch_pointer().unwrap_or(point), reach))
+            .map(|source| source.keep_grid((snap == solid_viewport::Snap::Grid).then_some(point)));
         // A curve under the pointer is lit and named before the click that ties to it (N-093).
         let on = if target.is_some() { None } else {
             self.s.on_curve_at(viewport.unsnapped_sketch_pointer().unwrap_or(point), point, reach, snap)

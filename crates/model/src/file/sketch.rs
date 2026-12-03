@@ -44,7 +44,15 @@ pub(super) fn write_sketch(out: &mut String, s: &Sketch, next: SketchIds, versio
         write_patterns(out, &s.patterns);
     }
     if !s.part_curves.is_empty(){
-        let refs=s.part_curves.iter().map(|(id,first)|format!("[{id},{}]",first.map_or_else(||"null".into(),|p|p.to_string()))).collect::<Vec<_>>();
+        let refs = s.part_curves.iter().map(|(id, first)| {
+            let first = first.map_or_else(|| "null".into(), |p| p.to_string());
+            if let Some(source) = s.projected_sources.get(id) {
+                let source = source.map_or_else(|| "null".into(), |p| p.to_string());
+                format!("[{id},{first},{source}]")
+            } else {
+                format!("[{id},{first}]")
+            }
+        }).collect::<Vec<_>>();
         let _=write!(out,r#""part_curves":[{}], "#,refs.join(","));
     }
     if let Some(a)=&s.attachment {
@@ -398,11 +406,24 @@ pub(super) fn read_sketch(entry: &Value, version: u64) -> Result<(Kind, f64), St
     }
     if let Some(refs)=entry.get("part_curves").filter(|_|version>=PART_REFERENCES_SINCE) {
         for r in refs.as_arr().ok_or("needs a list of part curves")? {
-            let [curve,first]=r.as_arr().ok_or("needs a referenced curve")? else{return Err("needs a referenced curve and endpoint".into())};
-            let id=|v:&Value|v.as_u64().and_then(|n|u32::try_from(n).ok()).ok_or("has an invalid part curve id");
-            s.part_curves.push((id(curve)?,if first.is_null(){None}else{Some(id(first)?)}));
+            let (curve, first, source) = match r.as_arr().ok_or("needs a referenced curve")? {
+                [curve, first] => (curve, first, None),
+                [curve, first, source] if version >= super::PLANE_PROJECTIONS_SINCE => (curve, first, Some(source)),
+                _ => return Err("needs a referenced curve and endpoint".into()),
+            };
+            let id = |v: &Value| v.as_u64().and_then(|n| u32::try_from(n).ok()).ok_or("has an invalid part curve id");
+            let curve = id(curve)?;
+            s.part_curves.push((curve, if first.is_null() { None } else { Some(id(first)?) }));
+            if let Some(source) = source {
+                let body = if source.is_null() { None } else { Some(source.as_u64().filter(|&id| id != 0).ok_or("needs a part id")?) };
+                if body.is_some() == s.attachment.is_some() {
+                    return Err("has a projected edge in the wrong sketch frame".into());
+                }
+                s.projected_sources.insert(curve, body);
+            } else if s.attachment.is_none() {
+                return Err("part curves need a support face or a projected part id".into());
+            }
         }
-        if s.attachment.is_none(){return Err("part curves need a support face".into())}
     }
     let mut explicit_construction = std::collections::BTreeSet::new();
     if version >= 5 {

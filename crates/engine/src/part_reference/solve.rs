@@ -7,6 +7,7 @@ pub struct ReferenceSketch {
     pub geometry: SketchGeometry,
     pub origin: Option<u32>,
     pub curves: Vec<(CurveId, Option<u32>, PickName)>,
+    pub sources: Vec<(CurveId, u64)>,
     pub outlines: Vec<Vec<CurveId>>,
     pub dimensions: Vec<(u32, String)>,
     pub axis: Option<CurveId>,
@@ -317,7 +318,9 @@ impl ReferenceSketch {
         let mut pinned: HashMap<u32, P2> = HashMap::new();
         let mut projections = HashMap::new();
         for (curve, first, name) in &self.curves {
-            let mut matches = edges.iter().filter_map(|e| Some((e, e.orientation_for(name)?)));
+            let source = self.sources.iter().find(|r| r.0 == *curve).map(|r| r.1);
+            let mut matches = edges.iter().filter(|e| e.source == source)
+                .filter_map(|e| Some((e, e.orientation_for(name)?)));
             let (edge, changed_direction) = match (matches.next(), matches.next()) {
                 (Some(edge), None) => edge,
                 _ if replacing.is_some_and(|current| current != *curve) => continue,
@@ -467,11 +470,11 @@ mod measurements {
             item: 1, role: "side".into(), curve: None, parents: vec![],
         }], "support".into());
         let recipe = ReferenceSketch { geometry: g.clone(), origin: None, curves: vec![(1, Some(1), name.clone())],
-            outlines: vec![vec![2, 3, 6, 5]], dimensions: vec![], axis: None, path: None };
+            sources: vec![], outlines: vec![vec![2, 3, 6, 5]], dimensions: vec![], axis: None, path: None };
         let edge = |height| {
             let [a, b] = [[-15., 0.], [-15., height]];
             ProjectedEdge { name: name.clone(), curve: Some(ProjectedCurve::Line { a, b }),
-                boundary: true, unique: true, depth: [0.; 2], faces: [0; 2],
+                source: None, seen_edge_on: false, boundary: true, unique: true, depth: [0.; 2], faces: [0; 2],
                 corner_faces: Default::default(), trace: std::sync::Arc::new([a, b]) }
         };
         assert_eq!(recipe.evaluate(&[edge(12.)]).unwrap(), g);

@@ -265,7 +265,7 @@ impl Solid {
     }
 
     pub(crate) fn needs_pick_resolution(&self) -> bool {
-        self.any_node(|s| matches!(s, Self::OnFace(_) | Self::SketchHoles(_) | Self::RadialHole(_) | Self::HoleToNext(_) | Self::DeferredRepeat { .. } | Self::ExtrudeUntil { .. }) || matches!(s, Self::Tagged { tag, .. } if tag.legacy.is_some() || tag.capture || tag.picks.iter().any(Option::is_some)))
+        self.any_node(|s| matches!(s, Self::OnPlane(_) | Self::OnFace(_) | Self::SketchHoles(_) | Self::RadialHole(_) | Self::HoleToNext(_) | Self::DeferredRepeat { .. } | Self::ExtrudeUntil { .. }) || matches!(s, Self::Tagged { tag, .. } if tag.legacy.is_some() || tag.capture || tag.picks.iter().any(Option::is_some)))
     }
 
     /// Sub-builds used by commands can have rigid placement outside the document
