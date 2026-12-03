@@ -6,7 +6,7 @@ time and Claude for the rest, N-084), the architect's own review of every change
 `vendor/` (N-085) and the Codex sessions' ids are there. Paths in these notes that point
 into the session's scratch folder may no longer exist after a reboot.
 
-Last brought up to date at 07:56 PST. Check `git tag`, `git branch -v`,
+Last brought up to date at 11:30 PST. Check `git tag`, `git branch -v`,
 `git worktree list` and the top of `CHANGELOG.md` before acting on it.
 
 ## State at 00:25
@@ -191,6 +191,39 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
   its last checks). No Codex engineer is running; both slots are free.
 - Next: merge those three; the release check and the tag of v0.34; a review of tonight's
   work by engineers of the other kind; the eighth by-hand session and the seventh grade.
+
+## State at 11:30
+
+- **Two reviews of the night's merges, by engineers of the other kind**: review J (Claude,
+  on the Codex-written work; `review-j-solver-names-hole.md`, probes in
+  `review-j-probes/`): nine confirmed faults; review I (Codex, session
+  `01a23ca1-9714-7630-a5a8-9e2af96abc5c`, on the Claude-written work;
+  `review-i-claude-written-work.md`, probes in `review-i-probes/`): sixteen, with the
+  verdict "a release should be withdrawn". Decision N-095 holds the tag of v0.34 and the
+  eighth by-hand session until a named list is repaired; `rulings/review-i-assignments.md`
+  says who has what.
+- **The owner capped the engineers at five at once** (about 11:20, decision N-096; in
+  `AGENTS.md` and in memory). Six were running; nothing new starts until fewer than five
+  are.
+- On `main` since 07:56, each merged by the architect with every target compiled:
+  v0.33.11 (`fixh`), the second part of v0.34 (`v034edit`, after two merge rounds; the
+  app's suite run on the merged tree), v0.33.12 (`replaceref`), v0.33.13 (`sketch7`, the
+  solver comparison run on the merged tree: 648 passed), v0.33.14 (`draft1`, the app's
+  suite run on the merged tree: 807 passed), `tmpnames2` (a demo passes only by its last
+  line; `tools/gate/demos.sh`). The architect's release check is now `run/gate4.sh` in the
+  session's scratch folder.
+- N-095's list: the typed size, the centreline and Replace Reference are repaired on
+  `main`. Still out: the sketch's ties (`snaprel2`, Claude, `.worktrees/v015`).
+- Also running: `revcut` (Claude, `.worktrees/v019`, the third part of v0.34, in its last
+  checks since about 08:30); `words5` (Claude, `.worktrees/v018`); `digits2` (Claude,
+  `.worktrees/fixhist`, sent back with a ruling: `reports/digits2-handback.md`); `hole2`
+  (Codex `gpt-6.2-astra`, session `01a232d8-b29d-72f0-9919-f6ab05b24a21`, now in
+  `.worktrees/v017`; `rulings/v019-followup-hole2.md`). Five in all: at the cap.
+- **For the owner**: the vendored kernel's boundary for a cylinder cut by a cylinder is
+  off by up to 2.9e-4 mm3, by the world axis of the drill (`reports/digits2-handback.md`).
+- Next: merge `snaprel2` and `revcut`; the release check and the tag of v0.34; the eighth
+  by-hand session and the seventh grade; a second pass of review I on `fixh`, `v034edit`
+  and `revcut`.
 
 ## What is in this folder
 

@@ -306,3 +306,5 @@ with opened(bad,'unclosed') as w:
     assert 'button "Rib 1"' not in w.ui()
     selected(w,'Angle');volume(w,54720,'open rib refused, stock preserved')
 print('PASS',flush=True)
+PY
+demo_passed

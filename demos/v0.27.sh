@@ -255,3 +255,4 @@ assert count > 0 and len(mesh) == 84 + count*50
 print('PASS hole and fillet on named imported geometry, section, save and reopen without the source, STEP and STL.')
 print('PASS v0.27: inch conversion, partial success, error location, previous output preserved.')
 PY
+demo_passed

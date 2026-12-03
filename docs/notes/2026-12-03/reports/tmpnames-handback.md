@@ -40,3 +40,32 @@ is `../rulings/tmpnames-brief.md`.
 Architect's note: that one failure is the 300 s hang limit against a machine three times
 oversubscribed, not this branch. Decision N-092 raises the limit to 900 s and records the
 helper as the rule; the sentence the engineer proposed is in `AGENTS.md`.
+
+## Second round, `tmpnames2`, for review I's findings 8, 14, 15 and 16 (hand-back at 11:25, merged at 11:30)
+
+**Can this be merged: Yes.** Three commits and two merges of `main`; the architect's
+merge was clean and every target compiled.
+
+- **The line.** Each demo's last act is `demo_passed`, which prints `PASS <name>`. It is
+  read by the wrapper for a bare run in `demos/lib/gate.sh`, by the new release check
+  `tools/gate/demos.sh`, and by the tests that run v0.18 and every demo. `v0.12.sh` given
+  a folder, with `measure.sh` missing, still exits 0 and reads FAIL.
+- **Broken helpers.** With `gate.sh` missing all 34 failed and 34 folders were kept. With
+  `measure.sh` (eleven scripts) or v0.34's helper missing, run bare: twelve failed,
+  twelve kept.
+- **Ownership.** A `TempPlace` keeps its folder open and removes it only if the path
+  still has that folder's device and inode; the counter never goes back; the reviewer's
+  test 7 stays.
+- **The guard** reads every `.rs` file but those under `vendor/`, `docs/`, `target/` and
+  hidden folders, and each workspace member must be among what it read. The engineer
+  wrote its sentences into `docs/ARCHITECTURE.md` (the architect's paragraph on the three
+  guards; accepted as written).
+- Checks: 34 of 34 demo scripts, 1,982 tests with none failed, the table of volumes as
+  recorded, no `solid-*` entry left behind.
+- Not done: older `print('PASS')` lines remain in the middle of some scripts' output;
+  paths in a script's error output are not hidden; the platform leaves
+  `makepad-remote-*.json.new` files.
+
+The architect's release check (`run/gate4.sh` in the session's scratch folder) now calls
+`tools/gate/demos.sh` and reads its last line, and runs the solver comparison and the
+table of volumes in the same script. The rule is in `AGENTS.md`.

@@ -722,4 +722,4 @@ cmp -s "$FILE" "$OUT/plate-saved.solid" || fail "the reopened document saves dif
 step "12 reopen: the same tree, volumes, fully constrained sketch with the same dimensions, the revolve about Line 5; saved again byte for byte"
 
 stop_app
-echo "PASS"
+demo_passed
