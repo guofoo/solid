@@ -198,12 +198,21 @@ impl App {
 
     /// Plane, finishes, patterns and the sketch commands.
     fn feature_command(&mut self, cx: &mut Cx, command: Command) -> bool {
-        // A second press while a feature is being built would cancel it: say so and wait.
-        if matches!(command, Command::Pattern(_)) || matches!(command, Command::Finish(tool) if tool != Finish::SketchOnFace) {
-            if let Some(feature) = self.s.feature_in_flight() {
-                self.status(cx, &format!("{feature} is still being built. Wait for it to finish, then press the next feature"));
-                return true;
-            }
+        // A second press must not restart the worker or replace the size just entered.
+        let building = match command {
+            Command::Pattern(_) => self.s.feature_in_flight(),
+            Command::Finish(tool) if tool != Finish::SketchOnFace => self.s.feature_in_flight(),
+            Command::Sketch(SketchCommand::Sections(sections::Sections::Rib)) =>
+                self.s.pending_sections.as_ref().filter(|p| p.command == sections::Sections::Rib && p.current(&self.s))
+                    .map(|_| "Rib".into()),
+            Command::Sketch(SketchCommand::Feature(Feature::Cut)) =>
+                self.s.pending_extrusion.as_ref().filter(|p| p.feature() == Feature::Cut && p.current(&self.s))
+                    .map(|p| p.name().into()),
+            _ => None,
+        };
+        if let Some(feature) = building {
+            self.status(cx, &format!("{feature} is still being built. Wait for it to finish, then press the next feature"));
+            return true;
         }
         match command {
             Command::Plane => self.start_plane(cx, None),

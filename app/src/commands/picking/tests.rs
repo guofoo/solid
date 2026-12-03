@@ -66,6 +66,9 @@ fn command_first_cut_preserves_both_row_picks_and_commits_the_typed_depth() {
     app.ui.text_input(&cx, ids!(feature_pick_value)).set_text(&mut cx, "6");
     assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
     assert!(app.s.feature_pick.is_none());
+    app.command(&mut cx, Command::Sketch(SketchCommand::Feature(Feature::Cut)));
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(),
+        "Extrude Cut is still being built. Wait for it to finish, then press the next feature");
     let reply = next_reply(app.s.extrusion_worker.as_ref().unwrap(), "the command-first Extrude Cut");
     let message = app.s.finish_extrusion(reply).unwrap();
     assert!(message.contains("Blind at 6 mm"), "{message}");
@@ -142,6 +145,9 @@ fn command_first_rib_takes_the_open_sketch_and_uses_the_entered_thickness() {
     app.command(&mut cx, Command::Pick(Some(stock), false));
     app.ui.text_input(&cx, ids!(feature_pick_value)).set_text(&mut cx, "7");
     assert!(app.feature_pick_key(&mut cx, KeyCode::ReturnKey));
+    app.command(&mut cx, Command::Sketch(SketchCommand::Sections(sections::Sections::Rib)));
+    assert_eq!(app.ui.label(&cx, ids!(status)).text(),
+        "Rib is still being built. Wait for it to finish, then press the next feature");
     let reply = next_reply(app.s.section_worker.as_ref().unwrap(), "the command-first Rib");
     let result = app.s.finish_section(reply).unwrap();
     assert!(result.contains("Rib 1"), "{result}");
