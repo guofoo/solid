@@ -55,7 +55,7 @@ impl Document {
         self.root_and_pose(id).1
     }
 
-    fn ancestor_ids(&self, id: ItemId) -> impl Iterator<Item = ItemId> + '_ {
+    pub(super) fn ancestor_ids(&self, id: ItemId) -> impl Iterator<Item = ItemId> + '_ {
         std::iter::successors(Some(id), |&id| self.item(id).and_then(|_| self.parent_of(id)))
     }
 

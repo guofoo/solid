@@ -558,6 +558,24 @@ fn a_fixed_sketch_on_one_of_two_parts_drills_or_cuts_only_its_own_stock() {
 }
 
 #[test]
+fn a_rib_uses_its_fixed_sketch_stock_among_several_parts() {
+    use solid_model::{FixedFace, Kind, ShapeKind};
+    let (mut doc, stock) = plate();
+    let other = doc.add(ShapeKind::Box);
+    let sketch = doc.add_face_sketch_placed(Plane::Xz, [0.,10.,0.], [0.;3],
+        Some((FixedFace::Triangles, stock))).unwrap();
+    doc.sketch_add_path(sketch, [-10.,0.], &[solid_engine::Segment::Line {to:[10.,0.]}], &[]).unwrap();
+    let (kind, _) = doc.rib_candidate_for_selection(&[sketch], 2.).unwrap();
+    assert!(matches!(kind, Kind::Rib {source,..} if source == stock));
+    let combined = doc.combine(CombineMode::Union, &[stock, other]).unwrap();
+    assert_eq!(doc.parent_of(stock), Some(combined));
+    let unrelated = doc.add(ShapeKind::Cylinder);
+    let (kind, _) = doc.rib_candidate_for_selection(&[sketch], 2.).unwrap();
+    assert!(matches!(kind, Kind::Rib {source,..} if source == combined));
+    assert!(doc.parent_of(unrelated).is_none());
+}
+
+#[test]
 fn a_revolve_joins_its_fixed_stock_unless_separate_body_is_checked() {
     use solid_model::{FixedFace, RevolveAxis};
     for separate in [false, true] {
@@ -573,4 +591,30 @@ fn a_revolve_joins_its_fixed_stock_unless_separate_body_is_checked() {
         assert!(d.undo());
         assert_eq!(d.items(), Document::from_json(&saved).unwrap().items());
     }
+}
+
+#[test]
+fn replacing_a_version_37_fixed_plane_attaches_its_existing_boss_and_undo_restores_both_parts() {
+    let (mut d, stock) = plate();
+    let sk = d.add_face_sketch_placed(Plane::Xz, [0.,10.,0.], [0.;3], Some((solid_model::FixedFace::Triangles,stock))).unwrap();
+    d.sketch_add(sk, Outline::Circle {center:[8.,0.], radius:3.}).unwrap();
+    let boss = d.extrude(sk,3.).unwrap();
+    let old = d.to_json().replace("\"version\": 39", "\"version\": 37")
+        .replace(&format!("\"fixed_stock\": {{\"body\": {stock}, \"separate\": false}}, "), "");
+    let mut d = Document::from_json(&old).unwrap();
+    assert!(d.sketch_stock(sk).is_none());
+    let mut engine = MeshEngine::new();
+    let mesh = engine.build(&d.tagged_solid_of(stock).unwrap()).unwrap();
+    let i = mesh.face_at([10.,10.,0.],[0.,1.,0.]).unwrap() as usize;
+    let (name, grid, plane) = mesh.sketch_support(i).unwrap();
+    let frame = mesh.resolve_sketch_plane(&name,&grid,plane).unwrap();
+    let text = d.attach_sketch(sk,stock,name,grid,plane,(frame.position,frame.rotation)).unwrap();
+    assert!(text.contains("Joined"));
+    let joined = d.parent_of(boss).unwrap();
+    assert_eq!(d.parent_of(stock),Some(joined));
+    assert_eq!(d.sketch_stock(sk),Some((stock,false)));
+    assert!((engine.build(&d.tagged_solid_of(joined).unwrap()).unwrap().volume - (24000.+27.*std::f64::consts::PI)).abs()<1e-4);
+    assert!(d.undo());
+    assert_eq!(Document::from_json(&old).unwrap().items(), d.items());
+    assert!(!d.is_modified());
 }
