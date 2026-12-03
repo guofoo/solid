@@ -17,6 +17,10 @@ Set by the owner on 2026-11-30.
   does not do routine development or routine testing. It keeps the work going without waiting
   for the owner, records its decisions in `docs/DECISIONS.md` and reports a few times a day.
   Only a critical decision waits for the owner (decision N-045).
+- **At most five engineers at once** (owner, 2026-12-03, decision N-096): engineers,
+  reviewers and by-hand testers together, with a release check counting as one. Seven to
+  nine at once on this machine's 18 cores made every job two to three times slower. What
+  is waiting waits for a place; nothing running is stopped to make one.
 - **Two Codex agents at a time, and Claude subagents for the rest** (owner, 2026-12-02,
   decision N-084). Codex agents are started with the `codex` CLI, each in its own git
   worktree, at high reasoning effort or above, with the sandbox off (owner's approval,

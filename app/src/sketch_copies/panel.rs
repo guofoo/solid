@@ -45,9 +45,12 @@ impl App {
         self.ui.widget(cx, ids!(sketch_size)).set_visible(cx, show_size);
         if let Some(e) = &mut self.s.editor {
             if e.shown_pattern != editing {
+                if e.shown_pattern.map(|(id, _)| id) != editing.map(|(id, _)| id) {
+                    self.s.panel_text.forget_pattern();
+                }
                 e.shown_pattern = editing;
-                if let Some((_, layout)) = editing {
-                    self.fill_pattern_fields(cx, layout);
+                if let Some((member, layout)) = editing {
+                    self.fill_pattern_fields(cx, Some(member), layout);
                 }
             }
         }
@@ -71,7 +74,9 @@ impl App {
         self.ui.button(cx, ids!(copy_apply)).set_text(cx, apply);
     }
 
-    fn fill_pattern_fields(&self, cx: &mut Cx, layout: SketchPatternLayout) {
+    fn fill_pattern_fields(&mut self, cx: &mut Cx, member: Option<SketchPatternMember>, layout: SketchPatternLayout) {
+        let binding = member.and_then(|m| self.s.editor.as_ref().map(|e|
+            panel_text::Binding::SketchPattern(e.id, m)));
         match layout {
             SketchPatternLayout::Row { count, spacing, direction } => {
                 let direction = match direction {
@@ -79,15 +84,15 @@ impl App {
                     SketchRowDirection::Y => "Y",
                     SketchRowDirection::Line(_) => "Line",
                 };
-                self.ui.text_input(cx, ids!(copy_count)).set_text(cx, &count[0].to_string());
-                self.ui.text_input(cx, ids!(copy_spacing)).set_text(cx, &spacing[0].to_string());
-                self.ui.text_input(cx, ids!(copy_direction)).set_text(cx, direction);
-                self.ui.text_input(cx, ids!(copy_second_count)).set_text(cx, &count[1].max(2).to_string());
-                self.ui.text_input(cx, ids!(copy_second_spacing)).set_text(cx, &spacing[1].to_string());
+                self.publish_panel_text(cx, ids!(copy_count), binding, &count[0].to_string());
+                self.publish_panel_text(cx, ids!(copy_spacing), binding, &spacing[0].to_string());
+                self.publish_panel_text(cx, ids!(copy_direction), binding, direction);
+                self.publish_panel_text(cx, ids!(copy_second_count), binding, &count[1].max(2).to_string());
+                self.publish_panel_text(cx, ids!(copy_second_spacing), binding, &spacing[1].to_string());
                 self.ui.check_box(cx, ids!(copy_grid)).set_active(cx, count[1] > 1, Animate::No);
             }
             SketchPatternLayout::Ring { count, .. } => {
-                self.ui.text_input(cx, ids!(copy_count)).set_text(cx, &count.to_string());
+                self.publish_panel_text(cx, ids!(copy_count), binding, &count.to_string());
             }
         }
     }
@@ -100,7 +105,7 @@ impl App {
                     CopyTool::Row => SketchPatternLayout::Row { direction: SketchRowDirection::X, count: [2, 1], spacing: [10., 10.] },
                     _ => SketchPatternLayout::Ring { count: 4, pivot: 0 },
                 };
-                self.fill_pattern_fields(cx, layout);
+                self.fill_pattern_fields(cx, None, layout);
             }
             if size.trim().is_empty() {
                 if let Some(e) = &mut self.s.editor {
@@ -174,6 +179,7 @@ impl App {
             } else { edit(&mut self.s.doc) };
             return match result {
                 Ok(_) => {
+                    self.s.panel_text.forget_pattern();
                     let e = self.s.editor.as_mut().unwrap();
                     let sk = features::sketch(&self.s.doc, sketch).unwrap();
                     if !e.picked.iter().all(|pick| pick.exists(sk)) {

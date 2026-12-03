@@ -1,6 +1,6 @@
 //! Review H's tests that stay (its list, number 8): a ring of points with one Hole, its count
 //! edited, with hand figures; a chamfer on a hole the edit removes fails with its reason.
-use solid_engine::{Engine, Mesh, MeshEngine};
+use solid_engine::{DisplayWorker, Engine, Job, Mesh, MeshEngine};
 use solid_model::{Document, HoleSpec, ItemId, Shape, ShapeKind, SketchDatum, SketchPatternLayout, SketchPatternMember};
 use std::f64::consts::{PI, TAU};
 use std::sync::Arc;
@@ -53,9 +53,20 @@ fn review_h_ring_counts() {
     assert!(!m.exact && (m.volume - 54090.).abs() < 10., "{}", m.volume);
     // 24 holes: neighbours overlap by 0.04 mm; exact, against the figure worked with lens areas.
     doc.edit_sketch_pattern_members(sketch, copies[0], ring(24)).unwrap();
-    let m = volume(&doc);
+    let (wake, woken) = std::sync::mpsc::channel();
+    let worker = DisplayWorker::new(move || { let _ = wake.send(()); });
+    worker.submit(Job { revision: 1, bodies: vec![(hole, doc.tagged_solid_of(hole).unwrap())] });
+    let m = loop {
+        woken.recv_timeout(GATE_WAIT).expect("waiting for the exact 24-hole ring");
+        if let Some((built, true)) = worker.poll() {
+            break built.bodies.into_iter().next().unwrap().1.unwrap();
+        }
+    };
     assert!(m.exact && (m.volume - 55291.6546).abs() < 1e-3, "{}", m.volume);
 }
+
+const GATE_WAIT: std::time::Duration =
+    std::time::Duration::from_secs(include!("../../../tools/gate/hang-seconds"));
 
 #[test]
 fn review_h_ring_chamfer_on_a_removed_hole_fails_with_its_reason() {

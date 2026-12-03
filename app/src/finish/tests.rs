@@ -1322,7 +1322,10 @@ fn another_delivery_for_a_ready_hole_does_not_replace_an_offset_being_typed() {
 
     // The root's exact body can arrive after the nested measurement. That scene update
     // requests the coordinates again using the new input, without an intervening edit.
+    app.ui.text_input(&cx, ids!(param2)).set_key_focus(&mut cx);
     app.queue_missing_hole_fields(&cx);
+    app.refresh_panels(&mut cx);
+    assert!(app.ui.widget(&cx, ids!(param2)).visible(), "keep the field while its coordinates are refreshed");
     drain_hole_worker(&cx, &app);
     app.take_built(&mut cx);
     assert!(app.s.shown_hole_face.is_some());
@@ -2089,6 +2092,7 @@ fn the_exact_from_end_readout_updates_an_old_value_without_replacing_typed_text(
     for text in ["9.999", "12+3"] {
         app.show_field(&mut cx, ids!(param2), crate::fields::Field::Size(2), "9.999".into());
         let field = app.ui.text_input(&cx, ids!(param2));
+        field.set_key_focus(&mut cx);
         field.set_text(&mut cx, text);
         app.refresh_measure(&mut cx);
         assert_eq!(field.text(), if text == "9.999" { "10" } else { text });
@@ -2136,5 +2140,55 @@ fn other_end_pressed_before_the_resized_input_arrives_uses_the_new_span() {
         assert_eq!(location.from_end, if times == 1 { 50. } else { 10. });
         let y = app.s.cylinder_hole_guide(h).unwrap().rays[1][1][1];
         assert!((y + 20.).abs() < 1e-6, "the Hole moved to {y}");
+    }
+}
+
+#[test]
+fn a_planar_hole_offset_return_and_save_wait_for_the_refined_coordinates() {
+    for replay_save in [false, true] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let (mut s, body, mesh) = box_scene();
+        pick_face(&mut s, body, top(&mesh), [3., 10., 0.]);
+        create(&mut s, Finish::Hole);
+        s.accept_measure(body, Ok(mesh));
+        app.s = s;
+        let folder = crate::tests::temp_place::TempPlace::new("hole-offset-return");
+        let path = folder.join("hole.solid");
+        app.s.path = Some(path.clone());
+        app.refresh_panels(&mut cx);
+        drain_hole_worker(&cx, &app);
+        app.take_built(&mut cx);
+        let hole = app.s.props_item.unwrap();
+        let field = app.ui.text_input(&cx, ids!(param2));
+        assert_eq!(field.text(), "3");
+        field.set_key_focus(&mut cx);
+        field.set_text(&mut cx, "7.25");
+        app.pending_hole_fields = None;
+        app.refresh_panels(&mut cx);
+        assert!(app.hole_coordinate_pending(hole, Field::Size(2)));
+        if replay_save {
+            // Save itself commits a focused field. While replaying it must put its
+            // write behind the coordinate edit that needs the worker's answer.
+            app.deferred_input = deferred_input::DeferredInput::with_item(deferred_input::After::Command(Command::Save));
+            assert_eq!(app.replay_deferred_input(&mut cx), 1);
+        } else {
+            let actions = cx.capture_actions(|cx| cx.widget_action(field.widget_uid(),
+                TextInputAction::Returned(field.text(), Default::default())));
+            app.handle_actions(&mut cx, &actions);
+            app.command(&mut cx, Command::Save);
+        }
+        assert!(app.input_is_held());
+        assert!(app.s.file.is_none());
+        drain_hole_worker(&cx, &app);
+        let limit = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        while app.input_is_held() || app.s.file.is_some() {
+            assert!(std::time::Instant::now() < limit, "waiting for the offset followed by Save");
+            app.handle_signal(&mut cx);
+            std::thread::yield_now();
+        }
+        let disk = Document::open(&path).unwrap();
+        assert_eq!(app.s.doc.item(hole).unwrap(), disk.item(hole).unwrap());
+        let solid_model::Kind::Hole { at, .. } = disk.item(hole).unwrap().kind else { panic!() };
+        assert_eq!(at.point[0], 7.25);
     }
 }

@@ -220,7 +220,8 @@ pub(crate) struct State {
     pub(crate) added: Vec<ItemId>,
     pub(crate) drag: Option<Vec<DragStart>>,
     pub(crate) drag_pivot: [f64; 3],
-    /// The last text written to each field of the displayed item.
+    pub(crate) panel_text: panel_text::PanelText,
+    /// The newest committed text for each editable field of the displayed item.
     pub(crate) shown_fields: Vec<(LiveId, Field, String)>,
     pub(crate) props_item: Option<ItemId>,
     pub(crate) asked: Option<Asked>,
@@ -345,6 +346,7 @@ impl State {
     }
 
     pub(crate) fn clear_builds(&mut self) {
+        self.panel_text = Default::default();
         self.fit_when_shown = false;
         self.lit_feature = None;
         self.headings.clear();
@@ -613,6 +615,7 @@ impl Default for State {
             added: Vec::new(),
             drag: None,
             drag_pivot: [0.; 3],
+            panel_text: Default::default(),
             shown_fields: Vec::new(),
             props_item: None,
             asked: None,
