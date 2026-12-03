@@ -798,7 +798,7 @@ fn the_worker_checks_for_supersession_at_each_drill_entry() {
         engine.build(&stock).unwrap();
         let mut picks = vec![seed; good];
         picks.push(miss);
-        let recipe = Solid::Holes { shape: Default::default(), solid: Box::new(stock), seed, picks, diameter: 1., depth: None };
+        let recipe = Solid::Holes { shape: Default::default(), solid: Box::new(stock), seed: Some(seed), picks, ends: vec![], diameter: 1., depth: None };
         let polls = std::cell::Cell::new(0);
         let err = engine.build_cancellable(&recipe, &|| { polls.set(polls.get() + 1); false }).unwrap_err();
         assert!(err.message.contains(&format!("Hole copy {}", good + 1)));
@@ -819,7 +819,7 @@ fn oblique_seed_and_copied_bores_open_uphill_and_keep_their_blind_floor() {
     let copy = pick([10., 10., 0.], seed.normal);
     for recipe in [
         Solid::Hole { shape: Default::default(), solid: Box::new(stock.clone()), at: copy, diameter: 4., depth: Some(3.) },
-        Solid::Holes { shape: Default::default(), solid: Box::new(stock), seed, picks: vec![seed, copy], diameter: 4., depth: Some(3.) },
+        Solid::Holes { shape: Default::default(), solid: Box::new(stock), seed: Some(seed), picks: vec![seed, copy], ends: vec![], diameter: 4., depth: Some(3.) },
     ] {
         for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
             let body = engine.build(&recipe).unwrap();
@@ -835,7 +835,7 @@ fn both_evaluators_report_the_actual_drill_entries_and_directions_of_the_outer_r
     let seed = pick([0., 5., 0.], [0., 1., 0.]);
     for mut engine in [MeshEngine::mesh_only(), MeshEngine::new()] {
         for next in [seed, pick([4., 5., 0.], seed.normal), pick(seed.point, [0.6, 0.8, 0.])] {
-            let recipe = Solid::Holes { shape: Default::default(), solid: Box::new(stock.clone()), seed, picks: vec![seed, next], diameter: 2., depth: Some(2.) };
+            let recipe = Solid::Holes { shape: Default::default(), solid: Box::new(stock.clone()), seed: Some(seed), picks: vec![seed, next], ends: vec![], diameter: 2., depth: Some(2.) };
             let mesh = engine.build(&recipe).unwrap();
             let row = mesh.hole_row.unwrap();
             assert_eq!(row.entries, 2);
@@ -857,8 +857,9 @@ fn a_hole_copy_that_misses_the_part_says_so_and_never_asks_for_a_pick() {
     let recipe = |copy| Solid::Holes {
         shape: Default::default(),
         solid: Box::new(Solid::Box { size: [10.; 3] }),
-        seed: top(0., 5.),
+        seed: Some(top(0., 5.)),
         picks: vec![top(0., 5.), copy],
+        ends: vec![],
         diameter: 1.,
         depth: None,
     };

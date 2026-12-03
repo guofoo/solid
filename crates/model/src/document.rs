@@ -65,7 +65,11 @@ pub enum Kind {
     Shell { source: ItemId, thickness: f64, open: Vec<FacePick> },
     /// With `sketch`, one hole at every free-standing point of that sketch (N-080), and `at`
     /// is unused; otherwise one hole at `at`.
-    Hole { source: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>, at: FacePick, sketch: Option<ItemId> },
+    /// `reversed` drills a Hole at the points of a sketch from the other side of the part
+    /// (N-083); a Hole on a face always drills into its face.
+    /// `to_next`: Up to Next, through the wall each drill first enters and no further (N-082);
+    /// `depth` is then kept for Blind.
+    Hole { source: ItemId, spec: crate::HoleSpec, diameter: f64, depth: Option<f64>, at: FacePick, sketch: Option<ItemId>, reversed: bool, to_next: bool },
     Pattern { source: ItemId, whole_body: bool, pattern: PatternKind },
     Mirror { source: ItemId, whole_body: bool, plane: Plane3, offset: f64, keep: bool },
     /// The first input is the base. The others are applied to it in order.
@@ -816,6 +820,11 @@ impl Document {
                 }
                 solid.tagged(tag)
             } else { solid };
+            // A Hole Up to Next finds each drill's depth on the worker, after its picks.
+            let solid = match item.kind {
+                Kind::Hole { to_next: true, .. } if !pass_stock && !matches!(solid, Solid::Invalid(_)) => Solid::HoleToNext(Box::new(solid)),
+                _ => solid,
+            };
             built.insert(item.id, solid);
         }
         built.remove(&id)

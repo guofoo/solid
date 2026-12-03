@@ -87,7 +87,7 @@ fn shell_and_hole_open_the_clicked_face_and_undo_restores_the_source() {
         let kind = if tool == Finish::Shell {
             Kind::Shell { source: b, thickness: 2., open: vec![at] }
         } else {
-            Kind::Hole { source: b, spec: Default::default(), diameter: 5., depth: None, at: FacePick { point: [1., 10., -3.], ..at }, sketch: None }
+            Kind::Hole { source: b, spec: Default::default(), diameter: 5., depth: None, at: FacePick { point: [1., 10., -3.], ..at }, sketch: None, reversed: false, to_next: false }
         };
         assert_eq!(s.doc.item(id).unwrap().kind, kind);
         s.doc.undo();
@@ -145,7 +145,12 @@ fn the_finishing_tools_explain_wrong_picks_and_leave_the_document_alone() {
             } else {
                 s.modifier_job(tool).unwrap_err()
             };
-            assert!(err.contains("flat face"), "{err}");
+            if tool == Finish::Hole && n == 3 {
+                // A round face: Hole tells the way to drill one there (v0.32, N-083).
+                assert_eq!(err, super::ROUND_FACE_HOLE);
+            } else {
+                assert!(err.contains("flat face"), "{err}");
+            }
             assert_eq!(s.doc.revision(), rev);
         }
     }
@@ -307,11 +312,12 @@ fn the_hole_depth_accepts_numbers_empty_and_through_and_keeps_invalid_edits_out_
     let (mut s, b, mesh) = box_scene();
     pick_face(&mut s, b, top(&mesh), [0., 10., 0.]);
     let id = create(&mut s, Finish::Hole);
-    for (text, expected) in [("4.5", Some(4.5)), ("", None), (" 6,25 ", Some(6.25)), (" Through ", None)] {
+    for (text, expected) in [("4.5", Some(4.5)), ("", None), (" 6,25 ", Some(6.25)), (" Through ", None), ("Blind", Some(10.)),
+        ("Blind", Some(10.)), ("Through All", None), ("3", Some(3.)), ("blind", Some(3.))] {
         apply_field(&mut s.doc, id, Field::Size(1), text);
         let item = s.doc.item(id).unwrap();
         assert!(matches!(item.kind,Kind::Hole {depth,..} if depth==expected));
-        let shown = expected.map(show_number).unwrap_or("through".into());
+        let shown = expected.map(show_number).unwrap_or("Through All".into());
         assert_eq!(sketch_ui::params(item, None), [("Diameter", "5".into()), ("Depth", shown)]);
     }
     let rev = s.doc.revision();
@@ -1738,12 +1744,12 @@ fn editing_a_legacy_bores_size_anchors_its_resolved_centre_in_the_same_undo_step
     s.hole_inputs.insert(1, mesh);
     s.shown_hole_face = s.hole_face(2);
     assert!(s.shown_hole_face.is_some());
-    for (index, shown, text) in [(0, "5", "5.0"), (0, "5", "-1"), (1, "through", "through")] {
+    for (index, shown, text) in [(0, "5", "5.0"), (0, "5", "-1"), (1, "Through All", "through")] {
         FieldExit::Return(text.into()).finish_displayed(&mut s, 2, Field::Size(index), shown);
         assert_eq!(s.doc.to_json(), before);
         assert!(!s.doc.can_undo());
     }
-    for (index, shown, text) in [(0, "5", "7"), (1, "through", "3"), (4, "Simple", "Counterbore"), (5, "Custom", "M4")] {
+    for (index, shown, text) in [(0, "5", "7"), (1, "Through All", "3"), (4, "Simple", "Counterbore"), (5, "Custom", "M4")] {
         FieldExit::Return(text.into()).finish_displayed(&mut s, 2, Field::Size(index), shown);
         let hole = s.doc.item(2).unwrap();
         let Some(anchor) = hole.pick_names[0].as_ref().unwrap().anchor() else { panic!("edited bore still has a face offset") };
@@ -1851,7 +1857,7 @@ fn the_two_edge_hole_can_start_over_after_losing_its_worker() {
     assert!(app.s.picks.is_empty());
 
     app.pick_edge_hole(&mut cx, first);
-    assert_eq!(app.s.edge_hole.as_ref().unwrap().first, Some(first));
+    assert_eq!(app.s.edge_hole.as_ref().unwrap().first.as_ref().map(|f| f.0), Some(first));
     // A normal solver error also returns to the first pick.
     for (last, succeeds) in [(first, false), (second, true)] {
         app.pick_edge_hole(&mut cx, last);
@@ -1935,4 +1941,64 @@ fn a_centred_hole_and_its_two_kinds_of_repeat_follow_the_middle_of_a_widened_fac
             }
         }
     }
+}
+
+#[test]
+fn hole_on_a_round_face_says_how_a_hole_is_drilled_there() {
+    // v0.32 (N-083): a person who clicks a round face and presses Hole is told the way.
+    let mut s = State::default();
+    s.tool = Tool::Select;
+    let c = s.doc.add(ShapeKind::Cylinder);
+    s.selection = vec![c];
+    let mesh = rebuild(&mut s, c);
+    let round = mesh.face_info.iter().position(|f| f.normal.is_none()).unwrap();
+    pick_face(&mut s, c, round, mesh.face_info[round].middle);
+    let err = s.modifier_job(Finish::Hole).err().unwrap();
+    assert_eq!(err, super::ROUND_FACE_HOLE);
+    for button in ["Plane", "Sketch on Face", "Point", "Hole"] {
+        assert!(err.contains(button), "{button}: {err}");
+    }
+    // A flat face of the same part still makes a Hole.
+    let flat = mesh.face_info.iter().position(|f| f.normal.is_some_and(|n| n[1] > 0.99999)).unwrap();
+    s.picks.clear();
+    pick_face(&mut s, c, flat, mesh.face_info[flat].middle);
+    assert!(s.modifier_job(Finish::Hole).is_ok());
+}
+
+#[test]
+fn a_hole_depth_is_chosen_from_blind_and_through_all() {
+    use solid_model::Kind;
+    let (mut s, b, mesh) = box_scene();
+    pick_face(&mut s, b, top(&mesh), [0., 10., 0.]);
+    let id = create(&mut s, Finish::Hole);
+    let kind = &s.doc.item(id).unwrap().kind;
+    assert!(matches!(crate::field_choices::Choices::for_field(kind, Field::Size(1)), Some(crate::field_choices::Choices::HoleDepth)));
+    assert_eq!(apply_field(&mut s.doc, id, Field::Size(1), "Blind"), "Depth Blind 10 mm. Type a number to change it");
+    assert_eq!(apply_field(&mut s.doc, id, Field::Size(1), "Through All"), "Depth Through All");
+    assert!(matches!(s.doc.item(id).unwrap().kind, Kind::Hole { depth: None, .. }));
+}
+
+#[test]
+fn sketch_points_takes_the_face_its_placement_resolved_on_the_worker() {
+    // Review F (UI thread): Sketch points used to search every display triangle in the
+    // command handler. It now takes the face the hole's placement resolved.
+    let mut s = State::default();
+    s.doc = Document::from_json(include_str!("../../../crates/model/tests/fixtures/mirror-touch.solid")).unwrap();
+    let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(1).unwrap()).unwrap();
+    s.hole_inputs.insert(1, mesh);
+    s.shown_hole_face = s.hole_face(2);
+    let face = s.shown_hole_face.as_ref().unwrap().0.face();
+    s.selection = vec![2];
+    s.props_item = Some(2);
+    let message = s.hole_points();
+    assert!(message.contains("now drills at the points of"), "{message}");
+    let sketch = s.doc.hole_sketch(2).unwrap();
+    assert_eq!(s.doc.sketch_hole_points(sketch).len(), 1);
+    // Without a resolved placement and without a saved name it waits, and searches nothing.
+    let _ = face;
+    assert!(s.doc.undo());
+    s.shown_hole_face = None;
+    s.selection = vec![2];
+    s.doc.set_pick_names(2, vec![None]);
+    assert_eq!(s.hole_points(), "Wait until the hole's face is measured, then press Sketch points again");
 }

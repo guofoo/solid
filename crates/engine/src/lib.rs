@@ -40,6 +40,7 @@ pub use names::{NodeTag, PickName, SurfaceName};
 mod finish;
 mod footprint;
 mod mesh_engine;
+mod mesh_boolean;
 mod sections;
 mod sweep;
 mod draft;
@@ -188,9 +189,19 @@ pub enum Solid {
     /// Drill inward from the picked point. No depth means through the whole body.
     Hole { solid: Box<Solid>, shape: HoleShape, diameter: f64, depth: Option<f64>, at: FacePick },
     /// Drill these entries against the same uncut body, reporting the failing instance.
-    Holes { solid: Box<Solid>, shape: HoleShape, diameter: f64, depth: Option<f64>, seed: FacePick, picks: Vec<FacePick> },
+    /// With a seed, every entry is a copy that must land where the seed's displacement
+    /// along its axis puts it; without one, each entry was found on this body by itself
+    /// (a Hole at the points of a sketch drilled from a plane, N-083) and starts on the
+    /// surface its axis meets.
+    /// `ends`, when not empty, gives each entry its own depth from where it starts in place
+    /// of `depth`: a Hole Up to Next (N-082, N-083).
+    Holes { solid: Box<Solid>, shape: HoleShape, diameter: f64, depth: Option<f64>, seed: Option<FacePick>, picks: Vec<FacePick>, ends: Vec<f64> },
     /// Drill at the free-standing points of a sketch; the worker resolves it into `Holes`.
     SketchHoles(Box<SketchHoles>),
+    /// A Hole, or a Hole at the points of a sketch, Up to Next: through the wall each drill
+    /// first enters and no further (N-082, N-083). The worker resolves the depths on the
+    /// exact stock.
+    HoleToNext(Box<Solid>),
     /// Reflect across the plane at `offset` along its normal. With `keep`, union the two halves.
     Mirror { solid: Box<Solid>, plane: Plane3, offset: f64, keep: bool },
     /// `a` combined with every tool in order.

@@ -715,7 +715,7 @@ fn a_hole_pattern_projects_its_seed_and_drills_each_copy_into_the_original_face(
     let top = |x| FacePick { point: [x, 5., 0.], normal: [0., 1., 0.] };
     let recipe = |picks| Solid::Holes {
         shape: Default::default(),
-        solid: Box::new(block()), diameter: 2., depth: None, seed: top(-3.), picks,
+        solid: Box::new(block()), diameter: 2., depth: None, seed: Some(top(-3.)), picks, ends: vec![],
     };
     let mut engine = MeshEngine::new();
     let mesh = engine.build(&recipe(vec![top(-3.), top(3.)])).unwrap();

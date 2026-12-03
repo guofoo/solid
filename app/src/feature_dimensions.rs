@@ -106,7 +106,7 @@ impl Inspector {
                     for (k, at, text, number) in
                         dimensions::display::feature_labels(sk, &g, s.sketch_matrix(sketch.id))
                     {
-                        push(sketch.id, Driver::Constraint(k), "Value", show_number(number), text, at);
+                        push(sketch.id, Driver::Constraint(k), "Value", crate::fields::full_number(number), text, at);
                     }
                 }
             }

@@ -2,6 +2,102 @@
 
 One entry per version: what a user can now do, and what is known not to work yet.
 
+## v0.32 "Holes where a designer puts them" (2026-12-02)
+
+- A Hole drills into a round face from a point on a plane over it (N-083). Make a Plane over
+  the part, **Sketch on Face** with the plane selected, place a **Point**, Finish Sketch,
+  select the sketch and press **Hole**. The hole's axis is the line through the point square
+  to the plane; it starts where that line first meets the part, on a flat face or a round
+  one, wherever the plane lies (over the part, touching it, or inside it after the part has
+  grown), and its depth is measured from there. **Reverse Direction** in the Hole's panel
+  drills from the other side. A point whose axis misses the part fails the Hole and is named
+  ("Hole 1: Point 2 of Sketch 1 is not over the part: its axis misses it.").
+- A Hole's **Depth** is a list: **Blind** (a length from where the hole starts), **Through
+  All**, and **Up to Next**: through the wall the hole first enters and no further, worked
+  out by the same calculation as a cut's Up to Next (N-082). An oil hole from a plane over a
+  boss ends in the bore, and still does when the boss is raised through its plane or the bore
+  is made larger. It is checked as a cut's Up to Next is: a drill that would nick a wall
+  behind the first (a ball 0.01 mm into its circle) is refused, naming that face. Each point of a sketch Hole stops at its own wall. Where the drill would
+  leave the part (a solid block) it is refused: "Up to Next finds no void: the drill would go
+  through the part. Choose Through All, or Blind with a depth." A typed "through" still means
+  Through All.
+- On a round entry a Simple and a Tapped hole are made, exactly. A Counterbore or a
+  Countersink there is refused in words that name the face ("a countersink needs a flat face
+  to seat on, and Point 1 of Sketch 1 meets the part on [the face], which is round. Make it
+  a Simple or Tapped hole, or move the point over a flat face.").
+- **From two edges** takes any straight edge of the part that is parallel to the hole's face,
+  not only the edges of that face: the outer edges of a plate under a joined rim, an edge on
+  the far side of a step. The distance is measured in the plane of the face, to the edge's
+  projection, and the hole follows both edges when the part is resized. An edge that is not
+  parallel to the face, or two edges parallel to each other, are refused in words that say
+  what would work.
+- While the two edges are picked, the view shows the part with the hole in it where it is
+  now (it showed the Hole's input, so the hole seemed not to have been made).
+- Clicking a round face and pressing Hole says how a hole on a round face is made: "A hole on
+  a round face is drilled from a point on a plane over it: press Plane for a plane over the
+  face, Sketch on Face with the plane selected, Point where the hole goes, Finish Sketch,
+  then Hole".
+- Repairs from review F of v0.31, in the Hole at sketch points: whether a point is on the
+  part, and where its axis meets it, is decided by the faces' exact boundaries, the same at
+  every azimuth (a point 0.001 mm inside the opening of a bore no longer nicks its rim; one
+  0.02 mm inside a round cap drills at every angle); where only the display triangles can
+  answer and the axis passes within their chord of an edge, the point is refused in words.
+  Two points are one hole only when they are within 0.000001 mm in the sketch's plane,
+  wherever the part is (two holes 0.08 mm apart on a face 100 km from the origin stay two).
+  Deleting a picked point together with a line deletes both in one step. A newer edit no
+  longer waits for the points of a superseded build to be scanned. Sketch points takes the
+  hole's face from what its placement already resolved, not from a search of the display
+  triangles on the window's thread.
+- Files with a sketch Hole drilled from the other side, or a Hole Up to Next, are version 32
+  (31 is v0.31.2's editable sketch patterns). Older files open as before.
+- `demos/v0.4.sh` reads a through Hole's Depth as "Through All" where it read "through".
+
+**Known problems**
+
+- Hole does not make the plane over a round face itself; the plane, the sketch and the point
+  are made by hand (the status says how).
+- A Counterbore or Countersink cannot seat on a round face; a spot face is not offered.
+- Up to Next needs the exact kernel; on a part that stays approximate it is refused.
+- A vertical edge where two pieces of the part meet flush (the outside corner of a plate and
+  a rim joined on it) is refused as "Pick a named straight edge of the part" rather than as
+  not parallel.
+- The other known problems of v0.31.2 stand.
+## v0.31.3: what the window shows is true (2026-12-02)
+
+This release has no tag of its own: it is inside the tag that follows it.
+
+- An approximate volume is right when the holes of one sketch touch. A 60 x 6 x 40 plate
+  with two touching 10 mm holes read "about 8,972 mm3", a third too little; it now reads
+  about 13,458.7 (13,457.5 exactly; the difference is the 72 facets a turn). Makepad's
+  triangle boolean, given the two touching holes as one tool, dropped the plate's whole top
+  and bottom faces and left an open shell; every cut or boss of such a sketch was wrong
+  this way, most likely since v0.10.6 let touching outlines extrude (not rebuilt to
+  confirm). The outlines that touch now go in one after another, as two cuts would:
+  three holes in a row, holes touching at the edge of the
+  plate, a hole touching a slot, two squares sharing a corner, a Sketch Row spaced at its
+  diameter, a boss, and a cut trimmed Up to Face all hold their volumes. Two outlines
+  sharing a side are still refused in the same words.
+- A cut or a join built from triangles is checked against what its stock and tools allow
+  (a cut leaves no more than the stock and no less than the stock less the tools; a join
+  holds no less than the largest and no more than their sum). A result outside that is not
+  shown as "about": the feature fails with "The approximate result of this cut could not
+  be trusted: it holds ... mm3, where this stock and tool allow ... to ... mm3". The same
+  check covers the holes of a Hole feature and the copies of a pattern.
+- A dimension made from the geometry no longer stores the solver's noise. Clicking a line
+  with Dimension took its length as the solver had left it (the knob's 20 was stored as
+  19.999999998, which then made its Revolve approximate). A clicked length, distance,
+  diameter, radius or angle, and a distance to a part's edge, now store the measure rounded
+  to 0.000001 mm (or 0.000001 degree), and the sketch is solved to it. The label still shows
+  three decimals; the Value field shows the stored value in full. A size the sketch already
+  fixes is refused as redundant, or keeps its measure where the part fixes it, as before. A
+  typed value keeps every digit typed, a reference dimension still only measures the part,
+  and files are not changed when they are opened.
+
+**Known problems**
+
+- Two holes of one sketch that touch each other still make the part approximate: the
+  exact kernel does not build a body whose material pinches to a line between them.
+
 ## v0.31.2: sketch habits and small true-ups from the fourth by-hand session (2026-12-02)
 
 - Face and edge picking stays responsive on large parts, including in Wireframe
@@ -188,9 +284,7 @@ One entry per version: what a user can now do, and what is known not to work yet
   flutes 17 s, a hundred holes in a plate 12 to 17 s), longer than the first 5 s: the part
   shows "the exact body is still being built" for that time. Most of it is the kernel
   measuring the filleted head's curved faces, and joining and naming many holes.
-- Two holes of one sketch that touch each other make the part approximate, as before, and
-  its approximate volume is wrong (a 60 x 6 x 40 plate with two touching 10 mm holes
-  reads about 8,972 mm3, where it is 13,457.5).
+
 
 ## v0.31 "Hole positions": holes at the points of a sketch (2026-12-02)
 

@@ -30,7 +30,8 @@ fn cases(n: u32) -> Vec<(&'static str, Solid, f64)> {
         solid: plate.clone().into(),
         diameter: 2.,
         depth: None,
-        seed: picks[0],
+        seed: Some(picks[0]),
+        ends: vec![],
         picks,
     };
     let mut outlines = vec![Outline::Rect {

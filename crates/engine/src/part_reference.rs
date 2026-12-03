@@ -372,25 +372,48 @@ impl PartLine {
 }
 
 impl Mesh {
-    /// Resolve the selected display edge to its bounded analytic member on the given hole face.
-    pub(crate) fn hole_edge_at(&self, face: u32, edge: usize, point: P3) -> Option<PickName> {
-        let hit = self.point_on_edge(edge, point)?;
-        let d = sub(hit, point);
-        if !self.within_rebind_tolerance(dot(d, d)) {
-            return None;
-        }
-        self.part_edges
+    /// Resolve the selected display edge to its bounded analytic member: any straight edge
+    /// of the part that runs parallel to the hole's face, on the face or not (N-083).
+    pub(crate) fn hole_edge_at(&self, face: u32, edge: usize, point: P3) -> Result<PickName, BuildError> {
+        let hit = self.point_on_edge(edge, point).filter(|hit| {
+            let d = sub(*hit, point);
+            self.within_rebind_tolerance(dot(d, d))
+        }).ok_or_else(|| BuildError::new("Pick a straight edge of the part."))?;
+        let member = self
+            .part_edges
             .iter()
-            .filter(|e| e.unique && e.display_edge == Some(edge) && e.faces.contains(&face))
+            .filter(|e| e.unique && e.display_edge == Some(edge))
             .flat_map(|e| {
                 e.points.windows(2).map(move |p| {
                     let d = sub(makepad_csg_brep_model::query::on_segment(hit, p[0], p[1]), hit);
-                    (dot(d, d), &e.name)
+                    (dot(d, d), e)
                 })
             })
             .min_by(|a, b| a.0.total_cmp(&b.0))
             .filter(|(d, _)| self.within_rebind_tolerance(*d))
-            .map(|(_, n)| n.clone())
+            .map(|(_, e)| e)
+            .ok_or_else(|| BuildError::new("Pick a named straight edge of the part."))?;
+        let frame = self.hole_frame(face as usize)?;
+        self.parallel_line(member, frame)?;
+        Ok(member.name.clone())
+    }
+
+    /// The edge as a line in the plane of the hole's face, if it is straight and parallel to it.
+    fn parallel_line(&self, e: &PartEdge, frame: SketchFrame) -> Result<PartLine, BuildError> {
+        let what = if e.name.description.is_empty() { "That edge".to_owned() } else { e.name.description.clone() };
+        let SpatialCurve::Line(a, b) = e.shape else {
+            return Err(BuildError::new(format!("{what} is not straight. Pick a straight edge of the part.")));
+        };
+        let (_, _, n) = frame.axes();
+        let along = unit(sub(b, a)).ok_or_else(|| BuildError::new("Pick a straight edge of the part."))?;
+        if dot(along, n).abs() > 1e-9 {
+            return Err(BuildError::new(format!(
+                "{what} is not parallel to the hole's face. Pick a straight edge that runs along the face, on it or anywhere on the part.")));
+        }
+        let Some(ProjectedCurve::Line { a, b }) = e.shape.project(frame) else {
+            return Err(BuildError::new("Pick a straight edge of the part."));
+        };
+        PartLine::through(a, b).ok_or_else(|| BuildError::new("Pick a straight edge of the part."))
     }
 
     fn hole_frame(&self, face: usize) -> Result<SketchFrame, BuildError> {
@@ -413,18 +436,15 @@ impl Mesh {
     }
     fn boundary_line(
         &self,
-        face: usize,
         name: &PickName,
         frame: SketchFrame,
     ) -> Result<PartLine, BuildError> {
         let mut lines = self.part_edges.iter().filter(|e| {
-            e.faces.contains(&(face as u32))
-                && e.name.faces == name.faces
-                && (name.ends.is_empty() || name.ends == e.name.ends)
+            e.name.faces == name.faces && (name.ends.is_empty() || name.ends == e.name.ends)
         });
         let Some(e) = lines.next() else {
             return Err(BuildError::new(format!(
-                "{} is missing from the hole face. Pick two edges again.",
+                "{} is missing from the part. Pick two edges again.",
                 name.description
             )));
         };
@@ -434,10 +454,7 @@ impl Mesh {
                 name.description
             )));
         }
-        let Some(ProjectedCurve::Line { a, b }) = e.shape.project(frame) else {
-            return Err(BuildError::new("Pick two straight edges of the hole face."));
-        };
-        PartLine::through(a, b).ok_or_else(|| BuildError::new("Pick two straight edges of the hole face."))
+        self.parallel_line(e, frame)
     }
     pub(crate) fn hole_between_edges(
         &self,
@@ -449,15 +466,15 @@ impl Mesh {
         }
         let frame = self.hole_frame(face)?;
         let [a, b] = names.map(|name| {
-            self.boundary_line(face, name, frame).and_then(|l| {
+            self.boundary_line(name, frame).and_then(|l| {
                 name.edge_distance()
                     .map(|d| l.offset(d))
                     .ok_or_else(|| BuildError::new("Pick two edges for the hole again."))
             })
         });
-        let p = a?
-            .meet(b?)
-            .ok_or_else(|| BuildError::new("Pick two straight edges that are not parallel."))?;
+        let p = a?.meet(b?).ok_or_else(|| BuildError::new(format!(
+            "{} and {} are parallel to each other. Pick two edges that cross, such as the two edges at a corner.",
+            names[0].description, names[1].description)))?;
         let (u, v, normal) = frame.axes();
         let pick = crate::FacePick {
             point: crate::sections::along(frame.position, u, v, p),
@@ -483,7 +500,7 @@ impl Mesh {
         let point = [dot(delta, u), dot(delta, v)];
         let mut result = names.clone();
         for name in &mut result {
-            let d = self.boundary_line(face, name, frame)?.distance(point);
+            let d = self.boundary_line(name, frame)?.distance(point);
             name.set_edge_distance(d);
         }
         self.hole_between_edges(face, [&result[0], &result[1]])?;

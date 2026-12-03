@@ -3,11 +3,12 @@
 A SolidWorks-class 3D CAD application, written in Rust on the
 [Makepad](https://github.com/makepad/makepad) framework.
 
-**Status (2026-12-02): v0.31.1 is the newest release.** It adds a Hole at the points of a sketch (`v0.31`), keeps a resized profile and a Revolve on its axis exact, takes Up to Next along the tool's own profile and into a bore, and lets a pattern of cuts finish its exact build in the background. Four by-hand sessions and six reviews have been run on the day's work; the third grade, on `v0.30.6`, was 72 of 100 (90 passes), and the latest review's eleven findings are in repair. Tags: `v0.1` to `v0.30`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1`, `v0.14.1` to `v0.14.5`, `v0.23.1`, `v0.25.1`, `v0.30.1`, `v0.30.2`, `v0.30.5`, `v0.30.6` and `v0.31.1` (`v0.30.3`, `v0.30.4`, `v0.30.7` and `v0.31` are inside the tag that follows each and have none of their own).
+**Status (2026-12-02): v0.31.2 is the newest release.** Since `v0.30.6` it adds a Hole at the points of a sketch (`v0.31`), keeps a resized profile and a Revolve on its axis exact, takes Up to Next along the tool's own profile and into a bore, lets a pattern of cuts finish its exact build in the background (`v0.31.1`), and brings sketch habits a SolidWorks user expects: a Line that chains through typed lengths, an origin that can be picked, rows that can be edited (`v0.31.2`). On `main` and in their release check: a wrong "about" volume and stored dimensions (`v0.31.3`), and holes on round faces and from any edge of the part (`v0.32`). Four by-hand sessions and six reviews have been run on the day's work; the third grade, on `v0.30.6`, was 72 of 100 (90 passes), and a fifth by-hand session is running. Tags: `v0.1` to `v0.30`, with fix releases `v0.1.1`, `v0.4.1`, `v0.6.1` to `v0.6.3`, `v0.7.1`, `v0.10.1` to `v0.10.6`, `v0.12.1`, `v0.14.1` to `v0.14.5`, `v0.23.1`, `v0.25.1`, `v0.30.1`, `v0.30.2`, `v0.30.5`, `v0.30.6`, `v0.31.1` and `v0.31.2` (`v0.30.3`, `v0.30.4`, `v0.30.7` and `v0.31` are inside the tag that follows each and have none of their own).
 
 The v0.30 “Habits” hidden-window tour centres a sketch with Dimension, mirrors a gusset,
 and patterns a boss with `demos/v0.30.sh`.
 The v0.31 “Hole positions” tour drills counterbores and a tapped hole at the points of sketches with `demos/v0.31.sh`.
+The v0.32 “Holes where a designer puts them” tour drills an oil hole Up to Next into a bore from a plane and places a countersink from two outer edges with `demos/v0.32.sh`.
 The v0.25 “Sketch more” hidden-window tour is `demos/v0.25.sh`.
 The v0.27 “Exchange in” tour imports, drills and re-exports a STEP bracket with `demos/v0.27.sh`.
 The v0.29 “Nothing lost” tour recovers named and untitled documents after a simulated crash with `demos/v0.29.sh`.
@@ -53,7 +54,10 @@ The v0.29 “Nothing lost” tour recovers named and untitled documents after a 
   numbers or centred on its face. Choose **From two edges** to locate it by distances
   that follow the part. For several holes, draw **Point**s in a sketch, dimension them,
   select the sketch and press Hole: one Hole drills at every point and follows them
-  (**Sketch points** in a Hole's panel does the same from a hole on a face). Enter a Hole kind and metric size (for example, Counterbore and M8,
+  (**Sketch points** in a Hole's panel does the same from a hole on a face). A point on a
+  plane over the part drills to the part, into a round face too, and a Hole's Depth is
+  Blind, Through All or Up to Next; From two edges takes any straight edge of the part
+  parallel to the hole's face. Enter a Hole kind and metric size (for example, Counterbore and M8,
   or Tapped and M3) to fill in the drill and seat sizes. A feature stays on its edge or face, says
   which one is missing if it is gone, and can then be given a new pick (Use Pick). Delete
   removes the selected feature, or the feature that made the face you clicked, and keeps the

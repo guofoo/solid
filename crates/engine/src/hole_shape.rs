@@ -91,34 +91,54 @@ impl HoleShape {
         mesh: &TriMesh,
         diameter: f64,
         depth: Option<f64>,
+        ends: &[f64],
         entries: &[FacePick],
         seed: Option<FacePick>,
+        along: bool,
         stop: &dyn Fn() -> bool,
     ) -> Result<Cutters, BuildError> {
         let bounds = mesh.bounding_box();
-        self.cutters_at(diameter, depth, entries, seed, (bounds.max - bounds.min).length(),
-            |point, normal| crate::finish::hole_start(mesh, point, normal), stop)
+        self.cutters_at(diameter, depth, ends, entries, seed, along, (bounds.max - bounds.min).length(),
+            |point, normal, along| if along { crate::finish::axis_start(mesh, point, normal) } else { crate::finish::hole_start(mesh, point, normal) }, stop)
     }
 
     pub(crate) fn cutters_at(
-        self, diameter: f64, depth: Option<f64>, entries: &[FacePick], seed: Option<FacePick>,
-        span: f64, mut surface_at: impl FnMut(P3, P3) -> Result<FacePick, BuildError>, stop: &dyn Fn() -> bool,
+        self, diameter: f64, depth: Option<f64>, ends: &[f64], entries: &[FacePick], seed: Option<FacePick>, along: bool,
+        span: f64, mut surface_at: impl FnMut(P3, P3, bool) -> Result<FacePick, BuildError>, stop: &dyn Fn() -> bool,
     ) -> Result<Cutters, BuildError> {
+        // `along`: each entry is an axis (N-083), found on this body by itself, and the hole
+        // starts where the line first enters the part from outside, wherever the stored point
+        // is along it. Mirrored and patterned copies of such entries are axes too.
+        let mut surface_at = |p, n| surface_at(p, n, along);
         use crate::display::{dot, sub};
         let shift = seed.map(|s| {
             let n = crate::finish::normal(s)?;
             Ok::<_, BuildError>(dot(sub(surface_at(s.point, n)?.point, s.point), n))
         }).transpose()?;
-        let length = depth.unwrap_or(span + 2.);
         let radius = diameter / 2.;
-        let recess = self.recess(diameter, depth)?;
+        // Up to Next gives each entry its own depth; a seat must fit within the shortest.
+        let shortest = ends.iter().copied().reduce(f64::min);
+        let recess = self.recess(diameter, shortest.or(depth))?;
         let mut locations = crate::finish::DrillLocations::default();
         let mut shafts = Vec::with_capacity(entries.len());
         let mut heads = Vec::new();
         for (index, &at) in entries.iter().enumerate() {
             crate::mesh_engine::check_cancelled(stop)?;
-            let (start, normal, clearance) = crate::finish::drill_entry(&mut surface_at, at, shift, index, radius)?;
+            let (start, normal, mut clearance) = crate::finish::drill_entry(&mut surface_at, at, shift, index, radius).map_err(|e| {
+                if along && matches!(e.kind, crate::BuildErrorKind::General) { BuildError::new(format!(
+                    // The same words as a face Hole's copy that misses (the true-ups' wording).
+                    "Hole copy {} does not land on the part. Move the seed hole, change the mirror plane or the pattern, or delete the repeat.",
+                    index + 1)) } else { e }
+            })?;
+            if along {
+                // An entry found along its axis (N-083) may be round and steep there: the
+                // drill reaches back to where it was put, outside the surface, and no further
+                // than across the part.
+                let lift = dot(sub(at.point, start), normal);
+                if lift > 0. { clearance = clearance.min(span) + lift; }
+            }
             locations.record(start, normal);
+            let length = ends.get(index).copied().or(depth).unwrap_or(span + 2.);
             let cutter = |bottom, top, length, extension| RoundCutter {
                 bottom,
                 top,
