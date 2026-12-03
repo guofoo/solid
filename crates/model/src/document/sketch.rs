@@ -47,6 +47,8 @@ pub enum FixedFace { Triangles, Ambiguous }
 #[derive(Clone, Debug, PartialEq)]
 pub struct Sketch {
     pub fixed_face: Option<FixedFace>,
+    /// Stock for feature commands. It supplies no geometry to this fixed plane.
+    pub(crate) fixed_stock: Option<(ItemId, bool)>,
     datums: datums::Datums,
     inputs: Arc<inspection::Inspected>,
     pub attachment: Option<Box<super::SketchAttachment>>,
@@ -87,6 +89,7 @@ impl Sketch {
             inputs: Default::default(),
             attachment:None,
             fixed_face: None,
+            fixed_stock: None,
             plane,
             outlines: vec![],
             construction: Default::default(),
@@ -277,6 +280,10 @@ impl Sketch {
                 curve(l);
                 points.insert(p);
             }
+            DistanceToRound(spec, _) => match spec.from {
+                solid_engine::RoundDistanceFrom::Point(p) => { points.insert(p); }
+                solid_engine::RoundDistanceFrom::Line(line) => curve(line),
+            },
             Symmetric(a,b,l) => { curve(l); points.extend([a,b]); }
             Horizontal(l) | Vertical(l) | Length(l, _) | Diameter(l,_) | Radius(l, _) => curve(l),
             OffsetRadius(a,b,_) | Parallel(a, b) | Perpendicular(a, b) | Equal(a, b) | Tangent(a, b) => {
@@ -416,6 +423,7 @@ impl Sketch {
             Length(_, v) => format!("Length {} = {} mm", number(), shown(v)),
             Distance(_, _, v) => format!("Distance {} = {} mm", number(), shown(v)),
             DistanceToLine(p, c, v) => format!("Distance {} to {} = {} mm", point(p), curve(c), shown(v)),
+            DistanceToRound(spec, value) => self.round_distance_label(spec, value, &curve(spec.rim)),
             Midpoint(p,l) => format!("Midpoint: {}, {}", point(p), curve(l)),
             Symmetric(a,b,l) if [a,b].iter().any(|&p| self.datum_ids()[0] == Some(p)) => {
                 format!("Symmetric: {} and {} about {}", point(a), point(b), curve(l))
@@ -465,9 +473,13 @@ impl Document {
         self.add_face_sketch_placed(plane, position, rotation, None)
     }
 
-    pub fn add_face_sketch_placed(&mut self, plane: Plane, position: [f64; 3], rotation: [f64; 3], fixed: Option<FixedFace>) -> Option<ItemId> {
+    pub fn add_face_sketch_placed(&mut self, plane: Plane, position: [f64; 3], rotation: [f64; 3], fixed: Option<(FixedFace, ItemId)>) -> Option<ItemId> {
         let mut sketch = Sketch::new(plane);
-        sketch.fixed_face = fixed;
+        if let Some((reason, stock)) = fixed {
+            if !self.item(stock).is_some_and(Item::is_body) { return None; }
+            sketch.fixed_face = Some(reason);
+            sketch.fixed_stock = Some((stock, false));
+        }
         position
             .iter()
             .chain(&rotation)
@@ -525,7 +537,9 @@ impl Document {
         self.sketch(sketch)?.curve_name(id)
     }
     pub fn sketch_constraint_name(&self, sketch: ItemId, id: ConstraintId) -> Option<String> {
-        self.sketch(sketch)?.constraint_name(id)
+        let s = self.sketch(sketch)?;
+        let c = s.constraints.iter().find(|row| row.0 == id)?.1;
+        self.sketch_constraint_label(sketch, id, c)
     }
 
     /// The legacy typed-size editor can present rectangle fields while the four edges are axis-aligned.
@@ -678,6 +692,9 @@ impl Document {
         constraints: &[Constraint],
     ) -> Result<Vec<ConstraintId>, String> {
         let source = self.sketch(sketch).ok_or("The selected item is not a sketch.")?;
+        if constraints.iter().any(|&c| matches!(c, Constraint::DistanceToRound(spec, _) if !source.is_part_curve(spec.rim))) {
+            return Err("Pick a round edge of the part for this dimension.".into());
+        }
         if constraints.iter().any(|&c| c.dimension_value().is_none() && source.operands_are_external(c)) {
             return Err("The relation is redundant. The part already holds the picked geometry.".into());
         }
@@ -711,7 +728,7 @@ impl Document {
         let (diameter, changed) = self.edit_sketch(sketch, Some(SketchEdit::Dimension(id)), |s, _| {
             let (_, c) = s.constraints.iter_mut().find(|(k, _)| *k == id).ok_or("Missing dimension.")?;
             match c {
-                Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | DiameterToLine(_, _, v) | Radius(_, v) | Diameter(_,v) | Angle(_, _, v) => {
+                Length(_, v) | Distance(_, _, v) | DistanceToLine(_, _, v) | DiameterToLine(_, _, v) | DistanceToRound(_, v) | Radius(_, v) | Diameter(_,v) | Angle(_, _, v) => {
                     *v = value
                 }
                 _ => return Err(format!("Constraint {id} is not a driving dimension.")),

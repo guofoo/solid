@@ -446,6 +446,10 @@ pub(super) fn uses_removed(c: Constraint, points: &HashSet<PointId>, curves: &Ha
         | HorizontalPoints(a, b) | VerticalPoints(a, b) => points.contains(&a) || points.contains(&b),
         Symmetric(p,end,c) | FilletCorner(p, c, end) => points.contains(&p) || points.contains(&end) || curves.contains(&c),
         ArcContact(p,c) | Midpoint(p,c) | PointOn(p, c) | DistanceToLine(p, c, _) | DiameterToLine(p, c, _) => points.contains(&p) || curves.contains(&c),
+        DistanceToRound(spec, _) => curves.contains(&spec.rim) || match spec.from {
+            solid_engine::RoundDistanceFrom::Point(p) => points.contains(&p),
+            solid_engine::RoundDistanceFrom::Line(line) => curves.contains(&line),
+        },
         Horizontal(c) | Vertical(c) | Length(c, _) | Diameter(c,_) | Radius(c, _) => curves.contains(&c),
         OffsetRadius(a,b,_) | Parallel(a, b) | Perpendicular(a, b) | Tangent(a, b) | Equal(a, b) | Angle(a, b, _) => {
             curves.contains(&a) || curves.contains(&b)

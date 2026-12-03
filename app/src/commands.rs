@@ -176,6 +176,15 @@ impl App {
             return false;
         }
         self.waiting_for_field = None;
+        // Hole pressed in an open sketch finishes it and drills at its points (N-093), as
+        // Extrude and Revolve pressed in a sketch do; a sketch without a point stays open.
+        if matches!(command, Command::Finish(Finish::Hole)) && self.s.editor.is_some() {
+            if let Err(reason) = self.s.finish_sketch_for_hole() {
+                self.status(cx, &reason);
+                return false;
+            }
+            self.document_changed(cx);
+        }
         if self.s.blocks_in_sketch(command) {
             self.status(cx, "Finish the sketch first");
             return false;
@@ -367,6 +376,11 @@ impl App {
                     if features::sketch(&self.s.doc,id).is_some() {
                         self.s.sketch_pick_target=Some(id);
                         if self.s.picks.is_empty() {
+                            self.s.choose_tool(Tool::Select);
+                            if self.s.doc.item(id).is_some_and(|item| item.is_fixed_face_sketch()) {
+                                self.s.repair_view = Some(id);
+                            }
+                            self.document_changed(cx);
                             let prompt = if self.s.doc.item(id).is_some_and(|item| item.is_fixed_face_sketch()) {
                                 "Pick a named flat face, then press Replace Reference"
                             } else { "Pick a flat face, then press Use Pick" };

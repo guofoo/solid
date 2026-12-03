@@ -49,6 +49,8 @@ impl State {
                 .ok_or("This face has no lasting name. Pick a flat face on an exact body.")?;
             let message = self.doc.attach_sketch(id, body, name, grid, plane, local)?;
             self.picks.clear();
+            self.repair_view = None;
+            self.sketch_pick_target = None;
             self.sketch_frames.remove(&id);
             return Ok(message);
         }
@@ -58,7 +60,7 @@ impl State {
         self.doc.begin_group();
         let added = self
             .doc
-            .add_face_sketch_placed(at.plane, p, r, fixed)
+            .add_face_sketch_placed(at.plane, p, r, fixed.map(|why| (why, body)))
             .ok_or_else(|| "The sketch placement is invalid".to_string())
             .and_then(|id| {
                 if let Some((name, grid, plane)) = at.support {
@@ -246,6 +248,7 @@ mod tests {
         assert!((item.position[1] - point[1]).abs() < 1e-8);
         assert!(state.size_heading(item).contains("Parallel to Top"));
         assert!(state.tree_rows().iter().any(|r| r.id == id && r.name.ends_with("(fixed)")));
+        assert_eq!(state.doc.sketch_stock(id), Some((body, false)));
         let saved = state.doc.to_json();
         assert!(state.doc.undo());
         assert_eq!(before, state.doc.items());
@@ -283,6 +286,19 @@ mod tests {
                 let normal = solid_engine::placed_plane_axes(state.doc.world_matrix(id), features::sketch(&state.doc,id).unwrap().plane).2;
                 let distance: f64 = (0..3).map(|k| (click[k]-frame.origin[k])*normal[k]).sum();
                 assert!(distance.abs()<1e-5, "{body} {distance}");
+                assert_eq!(state.doc.sketch_stock(id), Some((body, false)));
+                if body == 6 && n[1] > 0.999 {
+                    state.doc.sketch_add(id, solid_engine::Outline::Circle { center: [f.middle[0], -f.middle[2]], radius: 2. }).unwrap();
+                    let (root, _) = state.doc.extrude_on_body(solid_model::CombineMode::Union, body, id, 3.).unwrap();
+                    let original = state.doc.item(id).unwrap().position;
+                    let mut engine = MeshEngine::new();
+                    let built = engine.build(&state.doc.tagged_solid_of(root).unwrap()).unwrap();
+                    assert!(built.volume > mesh.volume);
+                    state.doc.set_position(5, [-50., 42., 0.]);
+                    engine.build(&state.doc.tagged_solid_of(root).unwrap()).unwrap();
+                    assert_eq!(state.doc.sketch_stock(id), Some((body, false)));
+                    assert_eq!(state.doc.item(id).unwrap().position, original);
+                }
                 ends += 1;
             }
             assert_eq!(ends, 2, "body {body}");
@@ -344,6 +360,34 @@ mod tests {
     }
 
     #[test]
+    fn replace_reference_switches_to_face_picking_and_keeps_the_joined_boss_on_its_input() {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let stock = app.s.doc.add(ShapeKind::Box);
+        let sk = app.s.doc.add_face_sketch_placed(Plane::Xz,[0.,10.,0.],[0.;3],Some((solid_model::FixedFace::Triangles,stock))).unwrap();
+        app.s.doc.sketch_add(sk,solid_engine::Outline::Circle {center:[3.,3.],radius:2.}).unwrap();
+        let (joined, _) = app.s.doc.extrude_on_body(solid_model::CombineMode::Union,stock,sk,3.).unwrap();
+        let before = app.s.doc.items().to_vec();
+        let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(stock).unwrap()).unwrap();
+        let i = mesh.face_info.iter().position(|f| f.normal == Some([0.,1.,0.])).unwrap();
+        let pick = FacePick { point:mesh.face_info[i].middle, normal:[0.,1.,0.] };
+        app.s.selection = vec![sk];
+        app.s.choose_tool(Tool::Move);
+        app.command(&mut cx,Command::UsePick);
+        assert!(app.s.part_picking());
+        assert_eq!(app.s.repair_input(),Some(stock));
+        app.s.accept_body(stock,Ok(mesh.clone()));
+        app.s.pick_part(None,false);
+        assert_eq!(app.s.selection,[sk]);
+        app.s.pick_part(Some(PickedPart {body:stock, part:Part::Face(i as u32),point:pick.point,normal:pick.normal}),false);
+        assert_eq!(app.s.selection,[sk]);
+        app.s.apply_face_sketch(stock,Some(sk),Prepared::new(&mesh,i,pick)).unwrap();
+        assert_eq!(app.s.doc.parent_of(stock),Some(joined));
+        assert_eq!(app.s.doc.roots().len(),1);
+        assert!(app.s.doc.undo());
+        assert_eq!(app.s.doc.items(),before);
+    }
+
+    #[test]
     fn a_new_face_sketch_can_snap_to_its_first_corner_before_the_scene_worker_returns() {
         let mut s=State::default();
         let body=s.doc.add(ShapeKind::Box);
@@ -385,4 +429,26 @@ fn the_fins_top_has_the_same_name_on_both_sides_of_the_history_marker() {
     assert_eq!(s.selection, [12]);
     assert_eq!(name.faces, above.faces);
     assert_eq!(before,s.doc.to_json());
+}
+
+#[cfg(test)]
+#[test]
+fn a_fin_piece_finds_the_whole_plane_behind_the_rollback_marker_and_its_border_ahead_of_it() {
+    use solid_engine::Engine;
+    let mut s = State::default();
+    s.doc = Document::from_json(include_str!("../../../docs/notes/2026-12-03/by-hand-7/fins-v1.solid")).unwrap();
+    s.doc.set_extrude(2,8.,false);
+    let mut engine = MeshEngine::new();
+    let split = engine.build(&s.doc.tagged_solid_of(8).unwrap()).unwrap();
+    let top = split.face_at([28.,8.,18.],[0.,1.,0.]).unwrap() as usize;
+    let (name,grid,plane) = split.sketch_support(top).unwrap();
+    s.selection = vec![8];
+    s.roll_back();
+    let whole = engine.build(&s.doc.tagged_solid_of(s.rollback_body().unwrap()).unwrap()).unwrap();
+    assert!(whole.named_face_index(&name).is_err());
+    assert!((whole.resolve_sketch_plane(&name,&grid,plane).unwrap().position[1]-8.).abs()<1e-8);
+    s.roll_forward();
+    assert!(s.rollback_body().is_none());
+    let split = engine.build(&s.doc.tagged_solid_of(8).unwrap()).unwrap();
+    assert_eq!(split.named_face_index(&name).unwrap(),top);
 }

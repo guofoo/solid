@@ -232,6 +232,11 @@ impl Sketch {
                     }
                 }
                 ArcContact(p, _) | PointOn(p, _) | DistanceToLine(p, _, _) | DiameterToLine(p, _, _) | Midpoint(p, _) => replace(p),
+                DistanceToRound(spec, _) => {
+                    if let solid_engine::RoundDistanceFrom::Point(point) = &mut spec.from {
+                        replace(point);
+                    }
+                }
                 FilletCorner(p, _, q)
                 | Symmetric(p, q, _)
                 | Coincident(p, q)

@@ -12,6 +12,7 @@ pub(super) enum Choices {
     Plane,
     Revolve(ItemId),
     AxisMeasure,
+    RoundMeasure,
 }
 
 impl Choices {
@@ -35,6 +36,7 @@ impl Choices {
             ) => Self::Plane,
             (Kind::Revolve { sketch, .. }, Field::Size(1)) => Self::Revolve(*sketch),
             (Kind::Sketch(_), Field::AxisMeasure(_)) => Self::AxisMeasure,
+            (Kind::Sketch(_), Field::RoundMeasure(_)) => Self::RoundMeasure,
             _ => return None,
         })
     }
@@ -53,6 +55,7 @@ impl Choices {
             (Self::Plane, _) => "Choose base plane",
             (Self::Revolve(_), _) => "Choose revolve axis",
             (Self::AxisMeasure, _) => "Choose radius or diameter",
+            (Self::RoundMeasure, _) => "Choose what to measure to",
         }
     }
 
@@ -73,6 +76,7 @@ impl Choices {
             Self::Axis => vec!["X", "Y", "Z"],
             Self::Plane => vec!["Front", "Top", "Right"],
             Self::AxisMeasure => vec!["Radius", "Diameter"],
+            Self::RoundMeasure => solid_engine::RoundMeasure::ALL.iter().map(|mode| mode.label()).collect(),
             Self::Revolve(sketch) => {
                 return features::axis_choices(doc, sketch).into_iter().map(|(name, _)| name).collect();
             }
@@ -152,9 +156,9 @@ impl App {
             return;
         }
         let shown = shown.to_owned();
-        if let Some(message) =
-            FieldExit::Return(value).finish_displayed(&mut self.s, id, field, &shown)
-        {
+        let exit = FieldExit::Return(value);
+        if self.start_dimension_edit(cx, id, field, &shown, &exit) { return; }
+        if let Some(message) = exit.finish_displayed(&mut self.s, id, field, &shown) {
             self.status(cx, &message);
             self.document_changed(cx);
         }

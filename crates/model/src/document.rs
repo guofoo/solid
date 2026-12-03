@@ -15,6 +15,7 @@ mod deletion;
 mod history;
 pub use history::{HistoryBuild, HistoryRow};
 mod attachment;
+mod legacy_picks;
 mod extrusions;
 pub use extrusions::{DEFAULT_EXTRUSION_DEPTH, DraftExtrusion, ExtrusionEnd, ExtrusionSettings, PreparedExtrusion};
 pub use attachment::SketchAttachment;
@@ -125,6 +126,7 @@ impl Item {
             face.parents.iter().map(highest_surface).fold(face.item, ItemId::max)
         }
         let mut highest = self.id;
+        if let Some((stock, _)) = self.sketch().and_then(|s| s.fixed_stock) { highest = highest.max(stock); }
         if let Some(attachment) = self.sketch().and_then(|s| s.attachment.as_ref()) {
             highest = highest.max(attachment.target);
         }
@@ -239,6 +241,9 @@ struct RowSelection {
 }
 
 struct HistoryStep {
+    legacy_picks: HashMap<ItemId, solid_engine::LegacyPicks>,
+    /// Which step this is, counted from the document's start; kept through Undo and Redo.
+    serial: u64,
     name: Option<String>,
     items: Vec<Item>,
     before: RowSelection,
@@ -318,6 +323,7 @@ pub struct FileSnapshot {
     sketch_ids: HashMap<ItemId, SketchIds>,
     revision: u64,
     original_hole_rows: HashMap<ItemId, String>,
+    original_file: Option<crate::file::OriginalFile>,
 }
 
 impl FileSnapshot {
@@ -327,6 +333,7 @@ impl FileSnapshot {
         doc.next_outline_id = self.next_outline_id;
         doc.sketch_ids = self.sketch_ids;
         doc.original_hole_rows = self.original_hole_rows;
+        doc.original_file = self.original_file;
         doc
     }
 
@@ -388,6 +395,7 @@ impl ItemIndex {
 
 /// An ordered list of items with undo and redo. Every change goes through a method.
 pub struct Document {
+    legacy_picks: HashMap<ItemId, solid_engine::LegacyPicks>,
     // Only set on the isolated document used by wrap_body.
     insertion_body: Option<ItemId>,
     pub(crate) part_numbers: HashMap<ItemId,u64>,
@@ -404,6 +412,7 @@ pub struct Document {
     saved: Vec<Item>,
     /// Byte-preserving output for an untouched file with version 13 Hole offsets.
     pub(crate) original_hole_rows: HashMap<ItemId, String>,
+    pub(crate) original_file: Option<crate::file::OriginalFile>,
     recovered: bool,
     pub(crate) open_notes: Vec<String>,
     pub(crate) unknown_fields: Option<String>,
@@ -417,6 +426,8 @@ pub struct Document {
     groups: usize,
     /// The items before the first change in the open group.
     group_start: Option<HistoryStep>,
+    /// How many undo steps have been made: the serial of the latest.
+    steps_made: u64,
 }
 
 impl Default for Document {
@@ -437,12 +448,14 @@ impl Document {
         let next_id = items.iter().map(|item| item.highest_item_id().saturating_add(1)).fold(next_id, ItemId::max);
         let next_outline_id = Self::largest_outline_id(&items).saturating_add(1);
         Document {
+            legacy_picks: HashMap::new(),
             original_hole_rows: HashMap::new(),
+            original_file: None,
             index: ItemIndex::new(&items),
             part_labels: Default::default(),
             part_numbers: HashMap::new(), insertion_body: None, sketch_ids: HashMap::new(), next_outline_id, recovered: false, saved: items.clone(), items, next_id,
             selection: RowSelection::default(), awaiting_selection: false,
-            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None,
+            open_notes: Vec::new(), unknown_fields: None, revision: next_revision(), local_edits: None, undo: VecDeque::new(), redo: Vec::new(), groups: 0, group_start: None, steps_made: 0,
         }
     }
 
@@ -549,6 +562,7 @@ impl Document {
     /// Read-only modeling inputs for a background build, independent of future edits.
     pub fn build_snapshot(&self) -> Self {
         let mut doc = Self::with_items(self.items.clone(), self.next_id);
+        doc.legacy_picks.clone_from(&self.legacy_picks);
         doc.part_numbers.clone_from(&self.part_numbers);
         doc
     }
@@ -556,15 +570,16 @@ impl Document {
     /// Native file inputs for a background writer. Excludes undo history and build state.
     pub fn file_snapshot(&self) -> FileSnapshot {
         FileSnapshot { items: self.items.clone(), part_numbers: self.part_numbers.clone(), next_id: self.next_id, next_outline_id: self.next_outline_id,
-            sketch_ids: self.sketch_ids.clone(), revision: self.revision, original_hole_rows: HashMap::new() }
+            sketch_ids: self.sketch_ids.clone(), revision: self.revision, original_hole_rows: HashMap::new(), original_file: None }
     }
 
-    /// Native Save can preserve the authored offsets of an untouched v13
-    /// document. Recovery snapshots always carry the current representation.
+    /// Native Save can preserve the original file of an unchanged document.
+    /// Recovery snapshots always carry the current representation.
     pub fn save_snapshot(&self) -> FileSnapshot {
         let mut snapshot = self.file_snapshot();
-        if !self.original_hole_rows.is_empty() && !self.is_modified() {
+        if !self.is_modified() {
             snapshot.original_hole_rows = self.original_hole_rows.clone();
+            snapshot.original_file = self.original_file.clone();
         }
         snapshot
     }
@@ -628,7 +643,7 @@ impl Document {
                 sketch.and_then(|s|s.curve_name(id)).or_else(||saved_curve.map(str::to_owned))
                     .unwrap_or_else(||format!("Curve {id}"))
             });
-            let up = face_up.or_else(|| {
+            let up = face_up.filter(|_| pick.faces.contains(face)).or_else(|| {
                 let item = owner?;
                 let sign = face.cap_outward_sign()?;
                 let (id,axis) = match &item.kind {
@@ -824,6 +839,7 @@ impl Document {
             };
             let solid = if tagged && !pass_stock {
                 let mut tag = tag_for();
+                if omitted.is_none_or(HashSet::is_empty) { tag.legacy = self.legacy_picks.get(&item.id).cloned(); }
                 if !matches!(item.kind, Kind::Combine { .. } | Kind::Hole { radial: Some(_), .. }) {
                     tag.picks.clone_from(&item.pick_names);
                     for n in tag.picks.iter_mut().flatten() { self.describe_pick(n); }
@@ -1081,6 +1097,7 @@ impl Document {
                 }
                 if let Kind::Sketch(sketch) = &mut copy.kind {
                     if let Some(a) = &mut sketch.attachment { a.target = copied(a.target); }
+                    if let Some((stock, _)) = &mut sketch.fixed_stock { *stock = copied(*stock); }
                 }
                 for name in copy.pick_names.iter_mut().flatten() {
                     Self::remap_pick(name, &copied_ids);
@@ -1103,7 +1120,9 @@ impl Document {
         for f in &mut n.faces { Self::remap_surface(f, ids); }
         for end in &mut n.ends {
             for f in end.iter_mut() { Self::remap_surface(f,ids); }
+            let beside = n.piece_beside.and_then(|index| end.get(index)).cloned();
             end.sort();
+            n.piece_beside = beside.and_then(|side| end.binary_search(&side).ok());
         }
         n.ends.sort();
         if n.faces.len()==2 && n.faces[1]<n.faces[0] {
@@ -1335,6 +1354,22 @@ impl Document {
         !self.redo.is_empty() && !self.group_changed()
     }
 
+    /// A mark in the history: Undo and Redo can be kept to the steps made after it (an open
+    /// sketch keeps them to its own edits, N-093).
+    pub fn history_mark(&self) -> u64 {
+        self.steps_made
+    }
+
+    /// Whether the next Undo takes back a step made after `mark`.
+    pub fn can_undo_after(&self, mark: u64) -> bool {
+        self.group_changed() || self.undo.back().is_some_and(|step| step.serial > mark)
+    }
+
+    /// Whether the next Redo does again a step made after `mark`.
+    pub fn can_redo_after(&self, mark: u64) -> bool {
+        !self.group_changed() && self.redo.last().is_some_and(|step| step.serial > mark)
+    }
+
     /// What the next Undo or Redo changes, including grouped edits and feature trees.
     pub fn undo_description(&self) -> Option<String> {
         let step = self.group_start.as_ref().filter(|_| self.group_changed()).or_else(|| self.undo.back())?;
@@ -1357,10 +1392,12 @@ impl Document {
         self.close_groups();
         let Some(mut step) = self.undo.pop_back() else { return false };
         std::mem::swap(&mut self.items, &mut step.items);
+        let observed = std::mem::replace(&mut step.legacy_picks, std::mem::take(&mut self.legacy_picks));
         if step.before != step.after { self.selection.clone_from(&step.before); }
         self.awaiting_selection = false;
         self.redo.push(step);
         self.structure_changed();
+        self.legacy_picks = observed;
         true
     }
 
@@ -1369,10 +1406,12 @@ impl Document {
         self.close_groups();
         let Some(mut step) = self.redo.pop() else { return false };
         std::mem::swap(&mut self.items, &mut step.items);
+        let observed = std::mem::replace(&mut step.legacy_picks, std::mem::take(&mut self.legacy_picks));
         if step.before != step.after { self.selection.clone_from(&step.after); }
         self.awaiting_selection = false;
         self.undo.push_back(step);
         self.structure_changed();
+        self.legacy_picks = observed;
         true
     }
 
@@ -1416,7 +1455,10 @@ impl Document {
 
     /// Notes that the items are now what the file holds.
     pub(crate) fn mark_saved(&mut self) {
-        if !self.original_hole_rows.is_empty() && self.is_modified() { self.original_hole_rows.clear(); }
+        if self.is_modified() {
+            self.original_hole_rows.clear();
+            self.original_file = None;
+        }
         self.recovered = false;
         self.open_notes.clear();
         self.unknown_fields = None;
@@ -1439,8 +1481,7 @@ impl Document {
                 self.structure_changed();
             } else {
                 let since = self.local_edits.filter(|r| r.0 == id).map_or(self.revision, |r| r.1);
-                self.changed();
-                self.local_edits = Some((id, since));
+                if !self.changed() { self.local_edits = Some((id, since)); }
             }
             return true;
         }
@@ -1451,7 +1492,7 @@ impl Document {
     fn record(&mut self) {
         self.awaiting_selection = true;
         if self.group_start.is_none() {
-            let step = HistoryStep { name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
+            let step = HistoryStep { serial: 0, legacy_picks: self.legacy_picks.clone(), name: None, items: self.items.clone(), before: self.selection.clone(), after: self.selection.clone() };
             if self.groups == 0 { self.step(step); } else { self.group_start = Some(step); }
         }
     }
@@ -1464,10 +1505,12 @@ impl Document {
     }
 
     /// Call after changing the items.
-    fn changed(&mut self) {
+    fn changed(&mut self) -> bool {
+        let adopted = self.adopt_observed_picks();
         self.part_labels.take();
         self.revision = next_revision();
         self.local_edits = None;
+        adopted
     }
 
     /// A sketch edit cannot change the support below it. Any edit elsewhere, including
@@ -1478,7 +1521,9 @@ impl Document {
     }
 
     /// A new undo step back to `before`. Whatever was undone can no longer be redone.
-    fn step(&mut self, before: HistoryStep) {
+    fn step(&mut self, mut before: HistoryStep) {
+        self.steps_made += 1;
+        before.serial = self.steps_made;
         self.undo.push_back(before);
         if self.undo.len() > HISTORY {
             self.undo.pop_front();

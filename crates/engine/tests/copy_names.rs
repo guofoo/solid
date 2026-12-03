@@ -306,6 +306,7 @@ fn each_feature_refuses_a_reference_when_only_the_other_instance_survives() {
         id: 10,
         sketch: "Plane 1".into(),
         references: None,
+        outline_bounds: None,
         usage: SketchPlaneUse::Reference {
             offset: 3.,
             other: None,

@@ -6,7 +6,7 @@ time and Claude for the rest, N-084), the architect's own review of every change
 `vendor/` (N-085) and the Codex sessions' ids are there. Paths in these notes that point
 into the session's scratch folder may no longer exist after a reboot.
 
-Last brought up to date at 05:00 PST. Check `git tag`, `git branch -v`,
+Last brought up to date at 06:27 PST. Check `git tag`, `git branch -v`,
 `git worktree list` and the top of `CHANGELOG.md` before acting on it.
 
 ## State at 00:25
@@ -156,6 +156,25 @@ volumes failed once for an engineer at a load of 45; and `tmpnames` merged
     (`.worktrees/v019`; `rulings/revcut-brief.md`).
 - Next: merge those as they hand back; the release check of v0.34 when its three parts
   are on `main`; then the eighth by-hand session and the seventh grade.
+
+## State at 06:27
+
+- On `main` since 05:00: v0.33.6 (`snaprel`, merged as `8f613bf9`:
+  `reports/snaprel-handback.md`) and v0.33.7 (`sketch5`, merged as `a2fdd0e7`, file
+  version 39, the table commit `dbc4733c` read line by line:
+  `reports/sketch5-merge-report.md`). Their changelog entries sit below v0.34's heading;
+  they will have no tags of their own if v0.34 is tagged next.
+- `v034edit` handed back "Yes" (`reports/v034edit-handback.md`); the merge conflicted
+  with substance in `demos/v0.34.sh` (both added), `app/src/refresh.rs` and the
+  changelog, was taken back, and the engineer is in a merge round (message sent
+  06:27).
+- `demos/v0.11.sh` stalled once for two engineers; the sketch engineer found the cause, a
+  race in the Hole's panel (a late refresh of the face's coordinates erased a typed
+  offset), and repaired it in `sketch5` (`eac6c04e`). The same engineer saw
+  `demos/v0.14.sh` miss a "checking" state once; asked about it in the next follow-up.
+- Running: Codex `names3` and `sketch6` (the sketch engineer;
+  `rulings/sketchhabits-followup-sketch6.md`, sent 06:27); Claude `fixh`, `words4`,
+  `revcut` in their last checks, `v034edit` in its merge round.
 
 ## What is in this folder
 

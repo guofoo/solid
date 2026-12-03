@@ -1,6 +1,8 @@
 //! Exact support edges in an attached sketch's local coordinates.
 mod solve;
 mod seed;
+mod round_distance;
+pub use round_distance::{RoundDistance, RoundDistanceFrom, RoundMeasure};
 use crate::display::{cross, dot, sub, unit};
 use crate::{BuildError, Mesh, PickName, SketchFrame, P2, P3};
 pub use solve::{HeldExternal, hold_external, hold_external_with_origin, ReferenceSketch};
@@ -94,6 +96,31 @@ pub struct ProjectedEdge {
 }
 
 impl ProjectedEdge {
+    pub fn round_dimension_refusal() -> &'static str {
+        "Pick a straight edge, or a circular rim or arc in a plane parallel to this sketch."
+    }
+
+    /// The gap between parallel straight members or between the centres of two rims.
+    pub fn dimension_gap(&self, other: &Self) -> Result<f64, &'static str> {
+        match (self.curve, other.curve) {
+            (Some(ProjectedCurve::Line { a, b }), Some(ProjectedCurve::Line { a: c, b: d })) => {
+                let line = PartLine::through(c, d).ok_or("Pick a straight support edge with distinct ends.")?;
+                let (p, q) = (line.distance(a), line.distance(b));
+                if (p - q).abs() > 1e-8 * (a[0] - b[0]).hypot(a[1] - b[1]) {
+                    return Err("Those edges are not parallel. Pick a parallel support edge or empty space for the first edge’s length.");
+                }
+                Ok(p.abs())
+            }
+            (Some(a), Some(b)) => {
+                let (Some(p), Some(q)) = (a.center(), b.center()) else {
+                    return Err("Pick two parallel straight edges or two round edges, or click empty space to measure the first edge.");
+                };
+                Ok((p[0] - q[0]).hypot(p[1] - q[1]))
+            }
+            _ => Err(Self::round_dimension_refusal()),
+        }
+    }
+
     /// Height towards the viewer at a point in the sketch grid. A round analytic
     /// projection has constant height. A line interpolates between its endpoints.
     pub fn depth_at(&self, p: P2) -> f64 {
@@ -258,7 +285,7 @@ impl Mesh {
         face: &PickName,
         frame: SketchFrame,
     ) -> Result<Vec<ProjectedEdge>, BuildError> {
-        let selected = self.named_face_index(face).ok().map(|i| i as u32);
+        let selected = self.sketch_face_index(face).ok().map(|i| i as u32);
         if !self.exact && selected.is_none() {
             return Err(BuildError::new("Part references need an exact support body."));
         }
@@ -509,5 +536,51 @@ impl Mesh {
         }
         self.hole_between_edges(face, [&result[0], &result[1]])?;
         Ok(result)
+    }
+}
+
+impl Mesh {
+    /// The drawing can return to a different piece of the same plane if a
+    /// slot reopens on the other side of its outline. Only the edge catalogue
+    /// changes. The stored support and all explicit edge references keep their identities.
+    pub(crate) fn mark_sketch_piece(&self, name: &PickName, fill: &[ProjectedFaceTriangle],
+        bounds: [P2;2], edges: &mut [ProjectedEdge]) {
+        if name.ends.is_empty() { return; }
+        let pieces = self.outline_pieces(name, fill, bounds);
+        if !pieces.is_empty() {
+            for edge in edges { edge.boundary = edge.faces.iter().any(|i| pieces.contains(i)); }
+        }
+    }
+
+    pub(crate) fn outline_pieces(&self, name: &PickName, fill: &[ProjectedFaceTriangle],
+        bounds: [P2;2]) -> std::collections::HashSet<u32> {
+        let mut pieces = std::collections::HashSet::new();
+        for tri in fill {
+            let Some(n) = self.face_names.get(tri.face as usize).and_then(Option::as_ref) else { continue };
+            if n.faces != name.faces || n.ends.is_empty() || pieces.contains(&tri.face) { continue; }
+            if tri.points.iter().all(|p| p[2].abs() <= 1e-7) && tri.overlaps_box(bounds) {
+                pieces.insert(tri.face);
+            }
+        }
+        pieces
+    }
+}
+
+impl ProjectedFaceTriangle {
+    // Separating axes of an axis-aligned rectangle and a triangle. Checking the
+    // entire outline's box conservatively includes both pieces for a straddling profile.
+    fn overlaps_box(&self, [lo,hi]: [P2;2]) -> bool {
+        let p = &self.points;
+        let axes = (0..3).map(|i| {
+            let q = p[(i+1)%3];
+            [p[i][1]-q[1], q[0]-p[i][0]]
+        });
+        [[1.,0.],[0.,1.]].into_iter().chain(axes).all(|[x,y]| {
+            let a = p.map(|v| x*v[0]+y*v[1]);
+            let bx = [lo[0]*x, hi[0]*x];
+            let by = [lo[1]*y, hi[1]*y];
+            a.iter().any(|v| *v >= bx[0].min(bx[1])+by[0].min(by[1]))
+                && a.iter().any(|v| *v <= bx[0].max(bx[1])+by[0].max(by[1]))
+        })
     }
 }

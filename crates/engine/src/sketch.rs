@@ -471,6 +471,13 @@ impl Boundary {
 }
 
 impl Profile {
+    /// Extent of every closed outline in the sketch plane, including arc extrema.
+    pub fn outline_bounds(&self) -> Option<[P2; 2]> {
+        self.outlines.iter().map(Outline::bounds).reduce(|[lo, hi], [a, b]| {
+            [std::array::from_fn(|i| lo[i].min(a[i])), std::array::from_fn(|i| hi[i].max(b[i]))]
+        })
+    }
+
     pub(crate) fn resolved_at(&self, minimum: f64) -> bool {
         self.outlines.iter().all(|outline| boundary(outline).iter().all(|edge| match edge {
             Boundary::Line(a, b) => (b[0]-a[0]).hypot(b[1]-a[1]) >= minimum,

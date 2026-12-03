@@ -200,6 +200,7 @@ script_mod! {
                         sketch_rib := ToolbarButton{text: "Rib" draw_icon.svg: crate_resource("self:resources/icons/feature.extrude.svg")}
                         sketch_sweep := ToolbarButton{text: "Sweep" draw_icon.svg: crate_resource("self:resources/icons/feature.sweep.svg")}
                         sketch_loft := ToolbarButton{text: "Loft" draw_icon.svg: crate_resource("self:resources/icons/feature.loft.svg")}
+                        sketch_hole := ToolbarButton{text: "Hole" draw_icon.svg: crate_resource("self:resources/icons/feature.hole.svg")}
                     }
                     relation_bar := Toolbar{
                         visible: false

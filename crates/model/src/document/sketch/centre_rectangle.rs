@@ -23,6 +23,7 @@ impl Document {
                 match relation {
                     DrawRelation::Coincident(4,p) => center_links.push(DrawRelation::Coincident(0,p)),
                     DrawRelation::PointOn(4,c) => center_links.push(DrawRelation::PointOn(0,c)),
+                    DrawRelation::OnAxis(4, axis) => center_links.push(DrawRelation::OnAxis(0, axis)),
                     other => perimeter.push(other),
                 }
             }

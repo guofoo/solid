@@ -70,6 +70,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                         .join(",");
                     if n.faces.len() == 1 { format!(r#","piece":{a}"#) } else { format!(r#","ends":[{a}]"#) }
                 };
+                let beside = n.piece_beside.map(|side| format!(r#","beside":{side}"#)).unwrap_or_default();
                 let labels = n
                     .curve_labels
                     .iter()
@@ -77,7 +78,7 @@ pub(super) fn write(names: &[Option<PickName>]) -> String {
                     .collect::<Vec<_>>()
                     .join(",");
                 format!(
-                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{offset}{anchor}{removed}{distance}{centre}}}"#,
+                    r#"{{"faces":[{}],"description":{},"curve_labels":[{labels}]{ends}{beside}{offset}{anchor}{removed}{distance}{centre}}}"#,
                     n.faces.iter().map(surface).collect::<Vec<_>>().join(","),
                     quoted(&n.description)
                 )
@@ -216,6 +217,13 @@ pub(super) fn read(
                 if arity != 1 { return Err(bad()); }
                 name.ends.push(piece.as_arr().ok_or_else(bad)?.iter().map(read_surface)
                     .collect::<Option<_>>().ok_or_else(bad)?);
+            }
+            if version >= super::FIXED_STOCK_SINCE {
+                if let Some(side) = v.get("beside") {
+                    let i = side.as_u64().and_then(|n| usize::try_from(n).ok()).ok_or_else(bad)?;
+                    if arity != 1 || name.ends.first().and_then(|border| border.get(i)).is_none() { return Err(bad()); }
+                    name.piece_beside = Some(i);
+                }
             }
             if let Some(labels) = v.get("curve_labels") {
                 let a = labels.as_arr().ok_or_else(bad)?;
