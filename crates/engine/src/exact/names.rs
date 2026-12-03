@@ -290,6 +290,31 @@ impl Origins {
         }).collect()
     }
 
+    /// Boolean lowering visits the stock before the tools, and a feature's input before
+    /// the feature. An absorbed coplanar tool changes the boundary of the stock face.
+    /// Never choose between two different faces (including copies) of that same stock.
+    pub fn lasting_faces(&self, faces: &[BrepEntity], origins: &HashMap<u32, Vec<PickName>>) -> HashMap<u32, PickName> {
+        let mut order = HashMap::new();
+        for (i, tag) in self.tags.iter().enumerate() {
+            order.entry(tag.item).or_insert(i);
+        }
+        faces.iter().filter_map(|f| {
+            let candidates = origins.get(&f.id)?;
+            let name = match candidates.as_slice() {
+                [name] => name,
+                _ if f.normal.is_some() => {
+                    let oldest = candidates.iter().map(|n| order[&n.faces[0].item]).min()?;
+                    let mut stock = candidates.iter().filter(|n| order[&n.faces[0].item] == oldest);
+                    let name = stock.next()?;
+                    if stock.next().is_some() { return None; }
+                    name
+                }
+                _ => return None,
+            };
+            Some((f.id, name.clone()))
+        }).collect()
+    }
+
     pub fn adjacent_origins(ids: [u32; 2], origins: &HashMap<u32, Vec<PickName>>) -> Option<[&PickName; 2]> {
         let [a, b] = [origins.get(&ids[0])?, origins.get(&ids[1])?];
         let mut pairs = a.iter().flat_map(|p| b.iter()
@@ -323,6 +348,46 @@ impl Origins {
         name.curve_labels
             .extend(a.curve_labels.iter().chain(&b.curve_labels).cloned());
         name
+    }
+}
+
+/// The old edge rule could identify a trim where the adjacent merged plane itself
+/// had no single name. Prefer that existing identity (including its end orientation)
+/// and use the inherited plane for edges that previously had no identity.
+pub(super) struct EdgeOrigins<'a> {
+    faces: &'a HashMap<u32, PickName>,
+    ends: EndFaces,
+    contributors: &'a HashMap<u32, Vec<PickName>>,
+    unmerged: Option<(HashMap<u32, PickName>, EndFaces)>,
+}
+
+impl<'a> EdgeOrigins<'a> {
+    pub fn new(edges: &[BrepEntity], faces: &'a HashMap<u32, PickName>, contributors: &'a HashMap<u32, Vec<PickName>>) -> Self {
+        let merged = |id: &u32| contributors.get(id).is_some_and(|n| n.len() > 1);
+        let unmerged = faces.keys().any(merged).then(|| {
+            let single = faces.iter().filter(|(id, _)| !merged(id)).map(|(&id, n)| (id, n.clone())).collect();
+            let ends = EndFaces::new(edges, &single);
+            (single, ends)
+        });
+        Self { faces, ends: EndFaces::new(edges, faces), contributors, unmerged }
+    }
+
+    pub fn edge(&self, sides: [u32; 2], points: &[crate::P3], closed: bool) -> Option<(PickName, &EndFaces, bool)> {
+        let shared = Origins::adjacent_origins(sides, self.contributors);
+        let identify = |faces: &HashMap<u32, PickName>, ends: &EndFaces| {
+            let name = ends.name(&[sides], points, closed, faces)
+                .or_else(|| shared.map(Origins::edge_between))?;
+            let first = faces.get(&sides[0]).or_else(|| shared.map(|p| p[0]))?;
+            let forward = first.faces.first() == name.faces.first();
+            Some((name, forward))
+        };
+        if let Some((faces, ends)) = &self.unmerged {
+            if let Some((name, forward)) = identify(faces, ends) {
+                return Some((name, ends, forward));
+            }
+        }
+        let (name, forward) = identify(self.faces, &self.ends)?;
+        Some((name, &self.ends, forward))
     }
 }
 

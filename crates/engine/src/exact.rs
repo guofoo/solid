@@ -316,9 +316,7 @@ impl Exact {
         mesh.min = lo.map(|v| v as f32);
         mesh.max = hi.map(|v| v as f32);
         let named_faces = if let Some(round) = &round { round.names(&properties.faces) } else {
-            face_origins.iter().filter_map(|(&id, names)| match names.as_slice() {
-                [name] => Some((id, name.clone())), _ => None,
-            }).collect()
+            origins.lasting_faces(&properties.faces, &face_origins)
         };
         if !named_faces.is_empty() { mesh.item_frames = solid.item_frames(); }
         mesh.named_root = match solid { Solid::Tagged {tag,..}=>Some(tag.item), _=>None };
@@ -379,33 +377,27 @@ impl Exact {
             return Err(BuildError::refused("An exact face has no triangles.", Approximation::Triangles));
         }
         mesh.measure_trims = crate::measurement::trim::collect(&mesh, &ids, &properties.edges);
-        let ends=names::EndFaces::new(&properties.edges,&named_faces);
+        let edge_origins = names::EdgeOrigins::new(&properties.edges, &named_faces, &face_origins);
         let mut named_members = HashMap::new();
         if !named_faces.is_empty() {
             for (member, edge) in properties.edges.iter().enumerate() {
                 if edge.smooth || edge.faces.len() != 2 || edge.points.len() < 2 {
                     continue;
                 }
-                let pair = [[edge.faces[0], edge.faces[1]]];
+                let pair = [edge.faces[0], edge.faces[1]];
                 let closed = edge.points.first() == edge.points.last() || {
                     let d = crate::display::sub(edge.points[0], edge.points[edge.points.len() - 1]);
                     crate::display::dot(d, d) < 1e-18
                 };
-                let sides = pair[0].map(|id| ids[&id]);
-                let name = ends.name(&pair, &edge.points, closed, &named_faces).or_else(|| {
-                    names::Origins::adjacent_origins(pair[0], &face_origins).map(names::Origins::edge_between)
-                });
-                if let Some(name) = name {
+                let sides = pair.map(|id| ids[&id]);
+                if let Some((name, ends, first_is_primary)) = edge_origins.edge(pair, &edge.points, closed) {
                     // The intersection of two planes has a direction fixed by the two
                     // outward normals. Trimming, growth and a rotated placement preserve it.
                     let direction = sides.map(|i| mesh.face_info[i as usize].normal);
                     let reverse = if let ("line", [Some(a), Some(b)]) = (edge.kind.as_ref(), direction) {
                         let tangent = crate::display::cross(a, b);
                         let d = crate::display::sub(*edge.points.last().unwrap(), edge.points[0]);
-                        let first = named_faces.get(&pair[0][0]).map(|n| &n.faces[0]).or_else(|| {
-                            names::Origins::adjacent_origins(pair[0], &face_origins).map(|p| &p[0].faces[0])
-                        });
-                        (crate::display::dot(tangent, d) < 0.) == (first == name.faces.first())
+                        (crate::display::dot(tangent, d) < 0.) == first_is_primary
                     } else {
                         ends.reverse_endpoints(&edge.points)
                     };
