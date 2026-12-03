@@ -633,12 +633,14 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 | The fifth grade, on v0.33.1: 85 of 100 (78, 72, 66 before). "No, a SolidWorks user still needs a guide"; 21 of 25, 21 of 25, 15 of 20; all three parts finished, every volume equal to the hand figure | In the changelog under v0.33.1 |
 | v0.33.1: the sketch habits of the fifth by-hand session | Tagged `v0.33.1` (2026-12-03 01:21) |
 | v0.33.2: the seam between the window and the geometry (N-089); what the README's reader found (a Hole repeated with features after it, "about" on every number of an approximate body, the status) | Tagged `v0.33.2` (2026-12-03 02:20) |
-| A face keeps a lasting name through a cut and a mirror (N-090). Handed back once; back for one change: a face that cannot be named gets a sketch fixed at its place that says so, not a refusal | In work (Codex) |
-| v0.33.4, the sketch: a true count of degrees of freedom with the free thing named, nothing redundant accepted, a diameter across a centreline (file version 36), Sketch Mirror of points, feature commands in an open sketch | On `main`; release check after v0.33.3's |
-| Up to Next from every side of a hub; the status, Plane as a command, Rebuild in every row's menu, what a click will pick named before the click (`words3`, Claude) | On `main` as v0.33.3; in its release check |
-| Review H: v0.33 to v0.33.2 read and run by a reviewer who wrote none of it | Running (Claude) |
+| v0.33.5: a face keeps a lasting name through a cut and a mirror (N-090); a face that cannot be named gets a sketch fixed at its place that says so (file version 37) | On `main`; in its release check |
+| v0.33.4, the sketch: a true count of degrees of freedom with the free thing named, nothing redundant accepted, a diameter across a centreline (file version 36), Sketch Mirror of points, feature commands in an open sketch | On `main`; checked with v0.33.5, no tag of its own |
+| Up to Next from every side of a hub; the status, Plane as a command, Rebuild in every row's menu, what a click will pick named before the click (`words3`, Claude) | Tagged `v0.33.3` (2026-12-03 03:18) |
+| Review H: v0.33 to v0.33.2 read and run by a reviewer who wrote none of it | Done: seven confirmed faults, none that loses work |
+| The repairs for review H: a command that builds on another command's picks; a Hole repeated along a picked edge; a round rim as a direction; the two guard tests (`fixh`, Claude). A file that is opened and saved is the same file; a dimension to a round edge of the part (`sketch5`, Codex) | In work |
+| Every test's folder in the temporary directory its own (`tmpnames`, Claude) | In work |
 | v0.34 "Straight on the part" (N-091): a Hole on a round face; Delete with what is built on it; a Fillet's edges changed | Starting (one Codex, one Claude) |
-| The seventh by-hand session and the sixth grade | After these |
+| The seventh by-hand session, on v0.33.5, and the sixth grade | Running |
 
 ## Later (pulled in by demand, order not fixed)
 
