@@ -655,7 +655,7 @@ pub(super) fn lower(
                 }
                 Err(e) => return Err(e),
             };
-            if edges.iter().any(|edge| edge.kind != "line") {
+            if edges.iter().any(|edge| !crate::repeat::straight_edge(edge)) {
                 super::rib_contact::verify(worker, steps, tool.contacts, stop)?;
             }
             let first = graph.len();

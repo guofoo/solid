@@ -128,6 +128,8 @@ pub struct App {
     #[rust]
     pending_hole_points: Option<finish::PendingHolePoints>,
     #[rust]
+    pending_other_end: Option<(ItemId, u64)>,
+    #[rust]
     dimension_edit: Option<dimension_edit::Pending>,
     #[rust]
     deferred_input: deferred_input::DeferredInput,

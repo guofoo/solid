@@ -182,6 +182,7 @@ impl App {
                 changed = true;
             }
         }
+        self.take_other_cylinder_end(cx);
         self.announce_edge_input(cx);
         self.take_face_sketch(cx);
         self.take_hole_points(cx);

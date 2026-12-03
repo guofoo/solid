@@ -542,6 +542,37 @@ fn triangulate_face(
             round += 1;
             continue;
         }
+        // Two independently refined interior samples can have different parameters
+        // yet land on the same display point. Retriangulate without the redundant
+        // sample. Never remove a boundary vertex or merge different sheets.
+        if !extra.is_empty() {
+            let first_extra = uv.len() - extra.len();
+            let mut remove = std::collections::HashSet::new();
+            let display = |p: Point3| [p.x as f32, p.y as f32, p.z as f32];
+            let tolerance = chord * 1e-4;
+            for t in &keep {
+                for (i, j) in [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])] {
+                    let (i, j) = (i as usize, j as usize);
+                    if i < first_extra || j < first_extra { continue; }
+                    let (a, b) = (on_surface[i], on_surface[j]);
+                    if display(a) == display(b) && dist3(a, b) <= tolerance
+                        && (0..2).all(|k| (uv[i][k] - uv[j][k]).abs() * scale[k] <= tolerance)
+                    {
+                        remove.insert(i.max(j) - first_extra);
+                    }
+                }
+            }
+            if !remove.is_empty() {
+                let mut index = 0;
+                extra.retain(|_| {
+                    let keep = !remove.contains(&index);
+                    index += 1;
+                    keep
+                });
+                passed.clear(); // CDT vertex indices change after a sample is removed.
+                continue;
+            }
+        }
         // Every boundary edge must have survived, or the neighbour's side stays open.
         let mut present: std::collections::HashSet<(u32, u32)> = std::collections::HashSet::with_capacity(keep.len() * 3);
         for t in &keep {

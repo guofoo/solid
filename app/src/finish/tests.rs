@@ -2073,6 +2073,114 @@ fn sketch_points_takes_the_face_its_placement_resolved_on_the_worker() {
 }
 
 #[test]
+fn the_exact_from_end_readout_updates_an_old_value_without_replacing_typed_text() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let cylinder = app.s.doc.add(ShapeKind::Cylinder);
+    app.s.doc.set_shape(cylinder, Shape::Cylinder { radius: 10., height: 40. });
+    app.s.doc.set_position(cylinder, [0.;3]);
+    let stock = MeshEngine::new().build(&app.s.doc.tagged_solid_of(cylinder).unwrap()).unwrap();
+    let point = [10., -10., 0.];
+    let normal = [1., 0., 0.];
+    let face = stock.face_at(point, normal).unwrap();
+    let pick = stock.cylinder_hole_pick(solid_engine::MeshHit {
+        part: solid_engine::MeshPart::Face(face), point, normal,
+    }).unwrap().unwrap();
+    let hole = app.s.doc.hole_on_cylinder(cylinder, pick, 2.).unwrap();
+    app.s.selection = vec![hole];
+    app.document_changed(&mut cx);
+    app.s.accept_measure(cylinder, Ok(stock));
+    for text in ["9.999", "12+3"] {
+        app.show_field(&mut cx, ids!(param2), crate::fields::Field::Size(2), "9.999".into());
+        let field = app.ui.text_input(&cx, ids!(param2));
+        field.set_key_focus(&mut cx);
+        field.set_text(&mut cx, text);
+        app.refresh_measure(&mut cx);
+        assert_eq!(field.text(), if text == "9.999" { "10" } else { text });
+    }
+}
+
+#[test]
+fn other_end_pressed_before_the_resized_input_arrives_uses_the_new_span() {
+    for times in [1, 2] {
+        let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+        let id = app.s.doc.add(ShapeKind::Cylinder);
+        let size = |height| Shape::Cylinder { radius: 10., height };
+        app.s.doc.set_shape(id, size(40.));
+        app.s.doc.set_position(id, [0.;3]);
+        let stock = MeshEngine::new().build(&app.s.doc.tagged_solid_of(id).unwrap()).unwrap();
+        let point = [10., -10., 0.];
+        let normal = [1., 0., 0.];
+        let face = stock.face_at(point, normal).unwrap();
+        let pick = stock.cylinder_hole_pick(solid_engine::MeshHit {
+            part: solid_engine::MeshPart::Face(face), point, normal
+        }).unwrap().unwrap();
+        let h = app.s.doc.hole_on_cylinder(id, pick, 2.).unwrap();
+        app.s.selection = vec![h];
+        app.document_changed(&mut cx);
+        app.s.accept_measure(id, Ok(stock));
+        app.s.doc.set_shape(id, size(60.));
+        app.document_changed(&mut cx);
+        // The answer exists only in the worker's queue until we give that queue back.
+        let held = app.s.nested_worker.take().unwrap();
+        assert!(app.ui.widget(&cx, ids!(cylinder_other_end)).visible());
+        let button = app.ui.widget(&cx, ids!(cylinder_other_end)).widget_uid();
+        for _ in 0..times {
+            let click = cx.capture_actions(|cx| cx.widget_action(button, ButtonAction::Clicked(Default::default())));
+            app.apply_actions(&mut cx, &click);
+        }
+        app.s.nested_worker = Some(held);
+        let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+        while app.s.nested_builds.pending.contains(&id) || app.input_is_held() {
+            assert!(std::time::Instant::now() < until, "waiting for the resized cylinder");
+            app.handle_signal(&mut cx);
+            std::thread::yield_now();
+        }
+        let location = app.s.doc.cylinder_hole(h).unwrap();
+        assert_eq!(location.upper, times == 1, "the queued Other end presses must apply");
+        assert_eq!(location.from_end, if times == 1 { 50. } else { 10. });
+        let y = app.s.cylinder_hole_guide(h).unwrap().rays[1][1][1];
+        assert!((y + 20.).abs() < 1e-6, "the Hole moved to {y}");
+    }
+}
+
+#[test]
+fn typed_radial_coordinates_survive_an_input_rebuild_and_the_next_return() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let cylinder = app.s.doc.add(ShapeKind::Cylinder);
+    app.s.doc.set_shape(cylinder, Shape::Cylinder {radius: 10., height: 40.});
+    app.s.doc.set_position(cylinder, [0.; 3]);
+    let stock = MeshEngine::new().build(&app.s.doc.tagged_solid_of(cylinder).unwrap()).unwrap();
+    let point = [10.,-10.,0.];
+    let normal = [1.,0.,0.];
+    let face = stock.face_at(point,normal).unwrap();
+    let pick = stock.cylinder_hole_pick(solid_engine::MeshHit {
+        part: solid_engine::MeshPart::Face(face), point, normal,
+    }).unwrap().unwrap();
+    let hole = app.s.doc.hole_on_cylinder(cylinder,pick,2.).unwrap();
+    app.s.selection = vec![hole];
+    app.document_changed(&mut cx);
+    let held = app.s.nested_worker.take().unwrap();
+    for (key, text) in [(live_id!(param2),"15"),(live_id!(param3),"90")] {
+        let input = app.ui.text_input(&cx, &[key]);
+        input.set_key_focus(&mut cx);
+        input.set_text(&mut cx, text);
+        let actions = cx.capture_actions(|cx| cx.widget_action(input.widget_uid(),
+            TextInputAction::Returned(text.into(), Default::default())));
+        app.handle_actions(&mut cx, &actions);
+    }
+    assert!(app.input_is_held(), "typed coordinates must wait for their cylindrical input");
+    app.s.nested_worker = Some(held);
+    let until = std::time::Instant::now() + crate::worker_failures::GATE_WAIT;
+    while app.input_is_held() {
+        assert!(std::time::Instant::now() < until, "waiting for both radial coordinates");
+        app.handle_signal(&mut cx);
+        std::thread::yield_now();
+    }
+    let position = app.s.doc.cylinder_hole(hole).unwrap();
+    assert_eq!([position.from_end, position.angle], [15.,90.]);
+}
+
+#[test]
 fn a_planar_hole_offset_return_and_save_wait_for_the_refined_coordinates() {
     for replay_save in [false, true] {
         let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();

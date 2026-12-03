@@ -356,7 +356,8 @@ impl App {
                     params.push(("Sketch", self.s.doc.item(sketch).map_or_else(String::new, |i| i.name.clone())));
                     params.extend(finish::hole_spec::fields(spec, diameter));
                 } else if let (Some(place), solid_model::Kind::Hole { spec, diameter, .. }) = (radial, &item.kind) {
-                    params.push(("From end", finish::cylinder_coordinate(place.from_end)));
+                    let from_end = self.s.cylinder_hole_guide(item.id).map_or(place.from_end, |g| g.measured.from_end);
+                    params.push(("From end", finish::cylinder_coordinate(from_end)));
                     params.push(("Angle", finish::cylinder_coordinate(place.angle)));
                     params.extend(finish::hole_spec::fields(*spec, *diameter));
                 } else if let solid_model::Kind::Hole { at, spec, diameter, .. } = item.kind {
@@ -550,10 +551,19 @@ impl App {
     pub(crate) fn refresh_measure(&mut self, cx: &mut Cx) {
         let guide = self.s.props_item.filter(|id| !self.s.headings.contains(id) && self.s.editor.is_none())
             .and_then(|id| self.s.cylinder_hole_guide(id));
-        for path in [ids!(cylinder_end_words), ids!(cylinder_zero_words), ids!(cylinder_other_end)] {
+        for path in [ids!(cylinder_end_words), ids!(cylinder_zero_words)] {
             self.ui.widget(cx, path).set_visible(cx, guide.is_some());
         }
+        let radial = self.s.props_item.is_some_and(|id| !self.s.headings.contains(&id)
+            && self.s.editor.is_none() && self.s.doc.cylinder_hole(id).is_some());
+        self.ui.widget(cx, ids!(cylinder_other_end)).set_visible(cx, radial);
         if let Some(guide) = guide {
+            // A version-38 distance is displayed in the exact datum once the input
+            // arrives. Preserve any text the person has started typing meanwhile.
+            let value = finish::cylinder_coordinate(guide.measured.from_end);
+            if self.s.shown_fields.iter().any(|(key, _, shown)| *key == live_id!(param2) && *shown != value) {
+                self.show_field(cx, ids!(param2), Field::Size(2), value);
+            }
             self.ui.label(cx, ids!(cylinder_end_words)).set_text(cx, &format!("From {}", guide.end));
             self.ui.label(cx, ids!(cylinder_zero_words)).set_text(cx, &format!("Angle 0° along {} of the face's maker", guide.zero_direction));
         }

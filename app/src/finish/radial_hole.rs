@@ -110,13 +110,41 @@ impl State {
     }
 }
 
+impl App {
+    pub(crate) fn take_other_cylinder_end(&mut self, cx: &mut Cx) {
+        let Some((id, revision)) = self.pending_other_end else { return };
+        let source = self.s.doc.inputs_of(id).first().map(|input| input.id);
+        if revision != self.s.doc.revision() || self.s.props_item != Some(id) {
+            self.pending_other_end = None;
+            self.status(cx, "Other end cancelled because the Hole changed");
+            return;
+        }
+        if source.is_some_and(|s| self.s.nested_builds.pending.contains(&s)) {
+            if self.s.nested_worker.as_ref().is_some_and(DisplayWorker::stopped) {
+                self.pending_other_end = None;
+                self.status(cx, "Other end could not measure the cylinder because its build worker stopped");
+            }
+            return;
+        }
+        self.pending_other_end = None;
+        if let Some(guide) = self.s.cylinder_hole_guide(id) {
+            if self.s.doc.use_other_cylinder_end(id, &guide) {
+                self.status(cx, "Measuring From end from the other end of the cylinder");
+                self.document_changed(cx);
+                return;
+            }
+        }
+        self.status(cx, "Other end needs the exact cylindrical input of the Hole");
+    }
+}
+
 pub(crate) fn edit_position(
     doc: &mut Document,
     id: ItemId,
     index: usize,
     text: &str,
+    mut anchor: solid_engine::CylinderLocation,
 ) -> Option<String> {
-    let mut anchor = doc.cylinder_hole(id)?;
     let length = index == 2;
     let quantity = if length {
         Quantity::Length

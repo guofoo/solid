@@ -68,14 +68,6 @@ One entry per version: what a user can now do, and what is known not to work yet
   of a row whose edge a sketch in another part converted.
 - The demo's steps 5 and 6 run on a block with a keyway, not on the hub of steps 1 to 4.
 - Found by a review of the Hole's part of this version (review J, 2026-12-03), in repair:
-  - A second Hole with Up to Next, opposite a first one on the same hub (175 to 180 degrees
-    from it), is refused with "Up to Next finds no void". A Circular Pattern of two makes
-    the pair.
-  - On a cylinder whose end is not flat, **From end** is read from the drawn facets, not
-    from the end itself: 247.408 was written for 247.410 on a radius of 100. The hole is
-    where the number puts it and stays there.
-  - A deep Hole into the round end of an extruded slot makes the part approximate ("about"),
-    where the same hole into a cylinder is exact.
   - The error the window allows for an exact volume is too small for a part with two or
     more holes drilled across each other's axes, or one drilled into a cylinder that was
     turned: the true error was up to 0.0005 mm3 where 0.000008 was claimed. No digit that
@@ -102,7 +94,22 @@ releases below found faults that must be repaired first. Until they are, on this
   part's name.
 - After 200 steps of Undo in an open sketch the status says the sketch is "as it was
   opened" when it is at the limit of the history.
-- Up to Next is refused, safely, into a clear conical bore.
+
+## v0.33.15: a Hole opposite a hole (2026-12-03)
+
+- Drill a second **Up to Next** Hole opposite the first on a hub. It stops in the bore
+  even when the other hole or a keyway opens the far wall. A drill that reaches the
+  outside without finding a void still asks for Through All or Blind.
+- **From end** measures from the named flat shoulder, including the shoulder beyond a
+  fillet. For a slanted or rounded end it measures from the outermost point of the
+  actual rim along the cylinder axis. The panel names the end. An older Hole keeps its
+  seat. A Hole stored from the exact rim uses file version 42. **Other end** waits for
+  the current length if the cylinder is rebuilding.
+- A deep blind or through Hole in either round end of an extruded slot stays exact.
+  A radial Up to Next cut into a clear conical bore now stops in the bore, including
+  on a half-revolved sleeve. Oblique cuts still use the conservative curved-face check.
+- The straight-trim check uses an absolute tolerance of 0.00000001 mm. A bowed edge
+  goes through the curved-trim check even on a very long part.
 
 ## v0.33.14: what you typed is what is saved (2026-12-03)
 
