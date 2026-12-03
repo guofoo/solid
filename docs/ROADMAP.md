@@ -601,6 +601,28 @@ Demo script:
 6. Press **Hole** with nothing selected, click the top face: a hole where the click was.
 7. Press **Mirror** with nothing selected: the status asks for the feature, then the plane.
 
+### v0.34 "Straight on the part" (in work; decision N-091)
+
+**A user can** drill a Hole straight on a round face; delete a feature together with what
+is built on it, after being told what that is; add an edge to a Fillet or a Chamfer that
+is already made, or take one away. *Timebox: half a day.*
+
+Demo script:
+1. Open a flanged hub: a Revolve with a bore, a Fillet at the foot of the hub, a keyway
+   cut in the bore and a Chamfer on the keyway's edges.
+2. Click the hub's round outside, press **Hole**: Tapped M5, Depth: Up to Next. The panel
+   shows **From end** and **Angle**; type 15 and 90. The hole goes through the wall into
+   the bore, 15 mm above the flange; the volume is the hand figure.
+3. Make the hub 10 mm higher by its sketch's dimension: the hole is still 15 mm above the
+   flange and still ends in the bore.
+4. Change **Angle** to 0: the hole now enters over the keyway and ends in its slot.
+5. Select **Fillet 1**, press **Edges**: the view shows the hub before the fillet with the
+   fillet's edge lit. Click the rim of the flange: two edges lit. Finish: both are
+   rounded, and the volume is the hand figure. Again, click the first edge: one edge.
+6. Select **Cut 1** (the keyway) and press Delete: the status names what is built on it
+   (its Chamfer) and asks. Answer **Delete 2**: both rows go. One Undo brings both back.
+7. Press **Hole** and click the round face of a ball: refused in words that name the way.
+
 ### In work
 
 Engineers: two Codex at a time and Claude subagents for the rest (N-084). A change to the
@@ -611,10 +633,11 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 | The fifth grade, on v0.33.1: 85 of 100 (78, 72, 66 before). "No, a SolidWorks user still needs a guide"; 21 of 25, 21 of 25, 15 of 20; all three parts finished, every volume equal to the hand figure | In the changelog under v0.33.1 |
 | v0.33.1: the sketch habits of the fifth by-hand session | Tagged `v0.33.1` (2026-12-03 01:21) |
 | v0.33.2: the seam between the window and the geometry (N-089); what the README's reader found (a Hole repeated with features after it, "about" on every number of an approximate body, the status) | Tagged `v0.33.2` (2026-12-03 02:20) |
-| A face keeps a lasting name through a cut and a mirror; Sketch on Face never lands on another plane (N-090) | Starting (Codex) |
-| The sketch: a true count of degrees of freedom, no redundant relation or dimension accepted, a diameter across a centreline, Sketch Mirror of points (N-090) | Starting (Codex) |
-| Up to Next from every side of a hub; the status, Plane as a command, Rebuild in every row's menu, what a click will pick named before the click (`words3`, Claude) | Handed back, being merged as v0.33.3 |
+| A face keeps a lasting name through a cut and a mirror (N-090). Handed back once; back for one change: a face that cannot be named gets a sketch fixed at its place that says so, not a refusal | In work (Codex) |
+| v0.33.4, the sketch: a true count of degrees of freedom with the free thing named, nothing redundant accepted, a diameter across a centreline (file version 36), Sketch Mirror of points, feature commands in an open sketch | On `main`; release check after v0.33.3's |
+| Up to Next from every side of a hub; the status, Plane as a command, Rebuild in every row's menu, what a click will pick named before the click (`words3`, Claude) | On `main` as v0.33.3; in its release check |
 | Review H: v0.33 to v0.33.2 read and run by a reviewer who wrote none of it | Running (Claude) |
+| v0.34 "Straight on the part" (N-091): a Hole on a round face; Delete with what is built on it; a Fillet's edges changed | Starting (one Codex, one Claude) |
 | The seventh by-hand session and the sixth grade | After these |
 
 ## Later (pulled in by demand, order not fixed)
