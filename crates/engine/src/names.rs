@@ -58,12 +58,17 @@ impl SurfaceName {
     }
 
     /// `owner` followed by the copy it is in: "Hole 1, copy 3 of Circular Pattern 1".
-    pub fn copy_label(&self, owner: &str, mut name: impl FnMut(u64) -> Option<String>) -> String {
-        let mut text = owner.to_owned();
-        for (repeat, copy) in self.copies() {
-            if let Some(repeat) = name(repeat) { text.push_str(&format!(", copy {copy} of {repeat}")); }
+    pub fn copy_label(&self, owner: &str, name: impl FnMut(u64) -> Option<String>) -> String {
+        crate::pick_words::copy_label(owner, self.copies(), name)
+    }
+
+    /// Which authored cap points along the positive axis of its generating shape.
+    pub fn cap_outward_sign(&self) -> Option<f64> {
+        match self.role.as_str() {
+            "top" => Some(1.),
+            "bottom" => Some(-1.),
+            _ => None,
         }
-        text
     }
 
     pub(crate) fn has_instance(&self) -> bool {

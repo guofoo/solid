@@ -78,11 +78,8 @@ impl Document {
     }
 
     fn surface_origin(&self, item: &Item, details: &PartDetails<'_>) -> String {
-        if let Some([Some(a),Some(b)]) = details.makers.map(|pair| pair.map(|id| self.item(id))) {
-            let copy = details.copies.iter().filter_map(|&(repeat, n)| Some(format!(", copy {n} of {}", self.item(repeat)?.name)))
-                .collect::<String>();
-            return if a.id == b.id { format!("of {}{copy}", a.name) }
-                else { format!("between {} and {}", a.name, b.name) };
+        if let Some(origin) = details.origin_words(|id| self.item(id).map(|item| item.name.as_str())) {
+            return origin;
         }
         // Without lineage a composite's name identifies where the pick is,
         // not which operation created that surface.
