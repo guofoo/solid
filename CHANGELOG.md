@@ -63,13 +63,15 @@ One entry per version: what a user can now do, and what is known not to work yet
   shown as "about": the feature fails with "The approximate result of this cut could not
   be trusted: it holds ... mm3, where this stock and tool allow ... to ... mm3". The same
   check covers the holes of a Hole feature and the copies of a pattern.
-- A dimension stores the number it shows. Clicking a line with Dimension took its length as
-  the solver had left it (the knob's 20 was stored as 19.999999998, which then made its
-  Revolve approximate); a clicked length, distance, diameter, radius or angle, and a
-  distance to a part's edge, now take the value as the window writes it (three decimals),
-  and the sketch is solved to it. A size that the sketch's other relations already fix
-  keeps the measured value, as before. A typed value keeps every digit typed, a reference
-  dimension still only measures the part, and files are not changed when they are opened.
+- A dimension made from the geometry no longer stores the solver's noise. Clicking a line
+  with Dimension took its length as the solver had left it (the knob's 20 was stored as
+  19.999999998, which then made its Revolve approximate). A clicked length, distance,
+  diameter, radius or angle, and a distance to a part's edge, now store the measure rounded
+  to 0.000001 mm (or 0.000001 degree), and the sketch is solved to it. The label still shows
+  three decimals; the Value field shows the stored value in full. A size the sketch already
+  fixes is refused as redundant, or keeps its measure where the part fixes it, as before. A
+  typed value keeps every digit typed, a reference dimension still only measures the part,
+  and files are not changed when they are opened.
 
 **Known problems**
 

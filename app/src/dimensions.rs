@@ -350,8 +350,8 @@ impl State {
         let axis = e.picked.iter().position(|pick| matches!((cmd, pick),
             (Command::Horizontal, Pick::Datum(SketchDatum::HorizontalAxis))
             | (Command::Vertical, Pick::Datum(SketchDatum::VerticalAxis))));
-        // truth2: a dimension takes the value the window writes (fields::as_shown); only one
-        // that the other relations already fix at another value keeps the measured one.
+        // truth2: a dimension takes its measure without the solver's noise
+        // (fields::without_noise); one that the other relations fix a hair away keeps the measure.
         let rounded = std::cell::Cell::new(false);
         let mut result = Err(String::new());
         for shown in [true, false] {
@@ -360,7 +360,7 @@ impl State {
                     let between = pairs.then(|| tool::parallel_distance(g, picks)).flatten();
                     between.map_or_else(|| cmd.constraints(g, picks), Ok)
                 }?;
-                let written: Vec<_> = measured.iter().map(|&c| crate::fields::dimension_as_shown(c)).collect();
+                let written: Vec<_> = measured.iter().map(|&c| crate::fields::dimension_from_geometry(c)).collect();
                 rounded.set(written != measured);
                 Ok(if shown { written } else { measured })
             };
@@ -521,7 +521,7 @@ impl State {
             [Pick::Label(k)] => lookup(&g.constraints, *k)
                 .filter(|c| !sk.is_reference_dimension(*c))
                 .and_then(value)
-                .map(|v| vec![("Value", show_number(v))])
+                .map(|v| vec![("Value", crate::fields::full_number(v))]) // truth2: the stored value in full
                 .unwrap_or_default(),
             _ => {
                 let o = e

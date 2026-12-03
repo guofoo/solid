@@ -382,9 +382,9 @@ impl State {
             };
             let value = side(a, b, point_at(point)).abs() / distance(a, b);
             let c = doc.convert_edges(id, std::slice::from_ref(edge), true)?[0];
-            // truth2: the distance the window writes; the measured one only where the sketch
-            // already fixes it at another value.
-            let shown = crate::fields::as_shown(value);
+            // truth2: the measure without the solver's noise; the exact measure only where the
+            // sketch already fixes it a hair away.
+            let shown = crate::fields::without_noise(value);
             let mut relations = vec![Constraint::DistanceToLine(point, c, shown)];
             if let Some(line) = parallel {
                 relations.push(Constraint::Parallel(line, c));
