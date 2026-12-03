@@ -97,7 +97,8 @@ fn identically_named_coincident_solids_keep_distinct_face_owners_after_reopen() 
         d.items()
             .iter()
             .map(|item| {
-                assert_eq!(item.name, "Stock");
+                // Two solids of one product name are two rows of their own (review I, finding 12).
+                assert!(item.name == "Stock" || item.name == "Stock 2", "{}", item.name);
                 let mesh = engine.build(&d.tagged_solid_of(item.id).unwrap()).unwrap();
                 let face = mesh.face_at([3., 10., 0.], [0., 1., 0.]).unwrap();
                 let (name, _, _) = mesh.sketch_support(face as usize).unwrap();

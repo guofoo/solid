@@ -95,6 +95,8 @@ pub(super) enum MeasureState {
 }
 
 const EXACT_BUILDING: &str = "checking exact geometry: the exact body is still being built";
+/// The note of a row inside a part whose own build is out in this round.
+pub(super) const NESTED_CHECKING: &str = "checking: its build is not in yet";
 
 impl MeasureReadout {
     fn with_state(state: MeasureState) -> Self { Self { numbers: None, state } }
@@ -356,7 +358,12 @@ impl State {
                     bar: self.rollback == Some(item.id),
                     rolled_back: rolled.contains(&item.id),
                     build_note: (!rolled.contains(&item.id) && self.feature_building(item))
-                        .then_some(EXACT_BUILDING).or_else(|| self.doc.revolve_notices().iter()
+                        .then_some(EXACT_BUILDING)
+                        // From the round's first moment until its own answer is in, a row says
+                        // so in its note; its name stays what a click or a script finds
+                        // (review I, finding 11).
+                        .or_else(|| (!rolled.contains(&item.id) && !self.failures.contains_key(&item.id)
+                            && self.own_build_out(item)).then_some(NESTED_CHECKING)).or_else(|| self.doc.revolve_notices().iter()
                             .find(|&&(id, _)| id == item.id && !rolled.contains(&id)).map(|&(_, note)| note)),
                     name: (if rolled.contains(&item.id) { format!("{} (rolled back)", item.name) }
                     else if item.suppressed {
@@ -370,9 +377,6 @@ impl State {
                         }
                         else if let Some(why) = self.failures[&item.id].given_up() { format!("{} (failed: {why})", item.name) }
                         else { format!("{} (failed)", item.name) }
-                    } else if self.own_build_out(item) {
-                        // From the round's first moment until its own answer is in (review I, finding 11).
-                        format!("{} (checking)", item.name)
                     } else if let Some(why) = self.exact_given_up(item.id) {
                         format!("{} (not exact: {why})", item.name)
                     } else if let Kind::Hole { spec, diameter, .. } = item.kind {

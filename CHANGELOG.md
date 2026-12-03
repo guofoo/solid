@@ -75,8 +75,14 @@ releases below found faults that must be repaired first. Until they are, on this
   builds as before. A row that waits names what it waits for: "(waiting)" became
   "(waiting for Extrude 1)"; `demos/v0.14.sh`, `v0.15.sh`, `v0.16.sh` and `v0.22.sh` match
   "(waiting for " where they matched "(waiting)", the same check.
-- From the first moment of a round every row whose own build is out reads "(checking)", a
-  reference plane too, until its own answer is in; the part's last row keeps its note.
+- From the first moment of a round every row whose own build is out says so, a reference
+  plane too, until its own answer is in: a note under it, "checking: its build is not in
+  yet", as the part's last row has its own. Its name stays as it is, so a click or a script
+  finds it ("Pattern 1" while it builds, not "Pattern 1 (checking)", which `demos/v0.11.sh`
+  could not press); a row that failed while its input is still out reads "(checking)" as
+  before.
+- `crates/model/tests/imported_step.rs` held two solids of one product name both called
+  "Stock"; they are "Stock" and "Stock 2" now, and the test checks their faces as before.
 - No two rows read the same. Every name goes through one check, `Document::name_in_use`,
   over every row of the tree, features and parts' headings: a rename, a part's heading
   (refused in words, as a feature's rename is), a Duplicate ("Box 1 copy", then "Box 1 copy
