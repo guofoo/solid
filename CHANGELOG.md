@@ -7,7 +7,8 @@ One entry per version: what a user can now do, and what is known not to work yet
 - **A point placed on a curve stays on it.** Click a corner onto a line, a centreline, an
   arc, a circle or the sketch's own Horizontal or Vertical axis, and the point is tied to
   that curve (a Coincident relation, point on curve), in the same step: one Undo takes the
-  point and its relation together. This works for every click that places a point: each
+  point and its relation together. A click near a sketch curve puts the point on it; an
+  axis takes a point only where the grid puts it on the axis (X or Y zero). This works for every click that places a point: each
   corner of a Line chain, Point, the corners of a Rectangle and the centre of a Centre
   Rectangle, the centre of a Circle, the ends of a Centreline and of an arc, the centres
   of a Slot, and a point dragged onto a curve and let go. The shaft of the seventh by-hand
