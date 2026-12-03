@@ -79,6 +79,8 @@ pub(crate) enum Command {
     Suppress(bool),
     RemoveFeature,
     Rebuild(ItemId),
+    /// Ctrl+B: the selected row's part built again afresh, or every part when nothing is selected.
+    RebuildSelected,
     RollBack,
     RollForward,
     UsePick,

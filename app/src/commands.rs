@@ -16,6 +16,7 @@ pub(crate) fn shortcut(key_code: KeyCode, modifiers: KeyModifiers, field_focused
         KeyCode::KeyN if modifier => Command::Discard(Discard::New),
         KeyCode::KeyD if modifier => Command::Duplicate,
         KeyCode::KeyA if modifier => Command::SelectAll,
+        KeyCode::KeyB if modifier => Command::RebuildSelected,
         KeyCode::Delete if modifiers.shift => Command::DeletePart,
         KeyCode::Delete | KeyCode::Backspace => Command::Delete,
         KeyCode::Escape => Command::Pick(None, false),
@@ -212,6 +213,20 @@ impl App {
             Command::Plane | Command::Finish(_) | Command::Pattern(_) | Command::Sketch(_) => self.feature_command(cx, command),
             Command::Discard(_) | Command::Save | Command::SaveAs | Command::ExportStl | Command::ExportStep => self.file_command(cx, command),
             Command::Rebuild(id) => { self.rebuild_part(cx, id); true }
+            Command::RebuildSelected => {
+                let parts: Vec<_> = match self.s.selection.first() {
+                    Some(&id) => vec![id],
+                    None => self.s.doc.roots().into_iter().filter(|r| r.is_body()).map(|r| r.id).collect(),
+                };
+                if parts.is_empty() {
+                    self.status(cx, "There is no part to rebuild");
+                } else {
+                    let message = parts.into_iter().map(|id| self.s.rebuild_part(id)).collect::<Vec<_>>().join(". ");
+                    self.refresh_document(cx, true);
+                    self.status(cx, &message);
+                }
+                true
+            }
             Command::Undo | Command::Redo | Command::Add(_) | Command::Tool(_) | Command::Combine(_) | Command::Suppress(_)
             | Command::UsePick | Command::RollBack | Command::RollForward | Command::RemoveFeature | Command::Duplicate
             | Command::Delete | Command::DeletePart => self.edit_command(cx, command),
