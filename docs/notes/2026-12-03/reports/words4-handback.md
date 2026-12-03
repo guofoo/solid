@@ -43,3 +43,33 @@ the swept handle with a failing Chamfer after it never reads failed. `demos/v0.1
 no missed state; 1,915 tests passed, 0 failed, 8 ignored; the table of volumes all as
 recorded. The architect's merge had one conflict, the changelog's heading, and ran the
 status and build-state tests of both sides on the merged tree: 110 passed.
+
+## Third round, `words5`, for review I's findings 7, 11 and 12 (hand-back at 13:28, merged at 13:46 as v0.33.18)
+
+**Can this be merged: Yes, with ruling 2 not done.** Head `e69bafc1`, `main` merged at
+`34cfa5c3` (12:57). 42 of 42 demo runs, 2,039 tests passed and none failed, the table of
+volumes all as recorded.
+
+- **One failure** (finding 7). On the bracket with Sketch 1's profile a point: in the
+  middle of the round only Extrude 1 reads "(failed)" and the others "(checking)"; at the
+  end "Extrude 1 failed. 11 features wait for it" (or, by the order of the answers,
+  Plane 1's own line "Plane 1 waits for Extrude 1, which failed: ..."), Extrude 1 the
+  only "(failed)", the other twelve rows "(waiting for Extrude 1)". Undo, or a closed
+  profile, restores all. "Waits for" is recorded in
+  `crates/model/src/document/history.rs` (`failed_support` sets `waiting_for`); the
+  window counts `Document::support_ids` as a row's inputs. "(waiting)" became "(waiting
+  for X)": `demos/v0.14.sh`, `v0.15.sh`, `v0.16.sh` and `v0.22.sh` match "(waiting for ".
+- **Names** (finding 12). Every name goes through `Document::name_in_use`; ends trimmed,
+  case kept. Naming a second solid of one product name on STEP import was undone: it
+  changed what `demos/v0.27.sh`'s round trip writes; the Imported status says so once.
+- **Not done, ruling 2** (finding 11, rows with no "(checking)" at the start of a
+  round): "(checking)" in a row's name broke `demos/v0.11.sh` (a script's press no
+  longer finds the row) and a note under each row pushed rows out of the tree's view
+  (`v0.6.sh`, `v0.27.sh`). Undone and kept as a known problem.
+- The engineer reports that "waits for" and Delete's "built on" disagree for a sketch on
+  a face. Passed to the Delete engineer with the ruling that they are one relation read
+  in two directions.
+
+Architect's note: the merge had two conflicts without a question in them (an export list
+in `crates/model/src/lib.rs`: both names kept; the changelog). On the merged tree the
+app's and the model's suites: 1,500 passed, 0 failed.
