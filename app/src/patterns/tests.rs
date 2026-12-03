@@ -1735,3 +1735,45 @@ fn every_row_that_repeats_in_place_is_taken_with_its_part_and_a_picked_reference
     s.selection = vec![hole, last];
     assert_eq!(s.repeat_selection(), None);
 }
+
+/// Review I2, finding 10: the status counts copies of the row in the terms the person set, not
+/// the holes drilled. A Hole at two sketch points with a Fillet after it, repeated with count 2,
+/// makes one copy (four holes in all) and says "repeated once"; count 3 says "2 times"; a mirror
+/// and a repeat of a repeat say the same of their own rows.
+#[test]
+fn the_status_counts_copies_of_the_row_not_holes() {
+    use std::f64::consts::PI;
+    let bore = PI * 4. * 10.;
+    for (tool, count, words, copies) in [
+        (PatternTool::Linear, 2, "repeated once", 1.),
+        (PatternTool::Linear, 3, "repeated 2 times", 2.),
+        (PatternTool::Circular, 2, "repeated once", 1.),
+        (PatternTool::Mirror, 2, "repeated once", 1.),
+    ] {
+        let mut s = State::default();
+        let plate = s.doc.add(ShapeKind::Box);
+        s.doc.set_shape(plate, Shape::Box { width: 100., height: 10., depth: 60. });
+        s.doc.set_position(plate, [0.; 3]);
+        let mesh = MeshEngine::new().build(&s.doc.tagged_solid_of(plate).unwrap()).unwrap();
+        let top = mesh.face_at([0., 5., 0.], [0., 1., 0.]).unwrap();
+        let (name, grid, plane) = mesh.sketch_support(top as usize).unwrap();
+        let frame = mesh.resolve_sketch_plane(&name, &grid, plane).unwrap();
+        let sketch = s.doc.add_sketch(plane);
+        s.doc.attach_sketch(sketch, plate, name, grid, plane, (frame.position, frame.rotation)).unwrap();
+        s.doc.sketch_add_point(sketch, [-40., 10.], &[]).unwrap();
+        s.doc.sketch_add_point(sketch, [-40., -10.], &[]).unwrap();
+        let hole = s.doc.hole_at_sketch_points(plate, sketch, solid_model::HoleSpec::default(), 4., None).unwrap();
+        let last = s.doc.fillet(hole, 2., vec![[0., 5., 30.]]).unwrap();
+        let before = MeshEngine::new().build(&s.doc.tagged_solid_of(last).unwrap()).unwrap().volume;
+        s.selection = vec![hole];
+        let started = match tool {
+            PatternTool::Mirror => s.start_pattern_on(PatternTool::Mirror, Some(Plane3::Yz)),
+            PatternTool::Linear => s.start_configured_pattern(tool, PatternStart { count, step: Some(30.) }),
+            PatternTool::Circular => s.start_configured_pattern(tool, PatternStart { count, step: Some(360.) }),
+        };
+        let message = finish_pattern(&mut s, started);
+        assert!(message.contains(words), "{tool:?} {count}: {message}");
+        let after = MeshEngine::new().build(&s.doc.tagged_solid_of(last).unwrap()).unwrap().volume;
+        assert!((before - after - copies * 2. * bore).abs() < 1e-3, "{tool:?} {count}: {before} to {after}");
+    }
+}
