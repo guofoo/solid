@@ -6,7 +6,7 @@ time and Claude for the rest, N-084), the architect's own review of every change
 `vendor/` (N-085) and the Codex sessions' ids are there. Paths in these notes that point
 into the session's scratch folder may no longer exist after a reboot.
 
-Last brought up to date at about 03:05 PST. Check `git tag`, `git branch -v`,
+Last brought up to date at 02:49 PST. Check `git tag`, `git branch -v`,
 `git worktree list` and the top of `CHANGELOG.md` before acting on it.
 
 ## State at 00:25
@@ -71,7 +71,7 @@ grades before it were 78, 72 and 66. Decision N-090 orders the next batch.
 - Next: the release check of v0.33.3 and its tag; merge `names2` and `sketch4`; review H's
   findings assigned; then the seventh by-hand session for the sixth grade.
 
-## State at 03:05
+## State at 02:49
 
 - `sketch4` (Codex) handed back at 02:42 and is merged as v0.33.4 (`917d8453`): the count
   of degrees of freedom with the free thing named, nothing redundant accepted, a diameter
