@@ -38,6 +38,20 @@ impl Document {
         self.delete_rows(ids,&Default::default())
     }
 
+    /// Delete without a question, where nothing else is built on the rows: as before v0.34, and
+    /// where that refuses (a row selected with its own sketch) every row the plan names goes.
+    pub fn delete_unasked(&mut self, ids: &[ItemId], headings: &std::collections::HashSet<ItemId>)
+        -> Result<(Vec<ItemId>, String, bool), String> {
+        match self.delete_rows(ids, headings) {
+            Ok(done) => Ok(done),
+            Err(refusal) => {
+                let plan = self.delete_plan(ids, headings)?;
+                if plan.asks() { return Err(refusal); }
+                self.delete_planned(&plan).map(|(selection, message)| (selection, message, true))
+            }
+        }
+    }
+
     /// Heading targets remove their entire tree. Feature rows retain ordinary Delete semantics.
     pub fn delete_rows(&mut self, ids:&[ItemId], headings:&std::collections::HashSet<ItemId>)
         -> Result<(Vec<ItemId>,String,bool),String> {
@@ -148,12 +162,15 @@ impl Document {
             }
             survivors.push(base);
             if erase_tools {
+                // Every row under a tool goes with it, and the receipt names each (N-097).
+                let mut under = Vec::new();
+                let mut tree: Vec<_> = tools.iter().map(|t| t.0).collect();
+                while let Some(row) = tree.pop() {
+                    if let Some(i) = work.item(row) { under.push(i.name.clone()); }
+                    tree.extend(work.inputs_of(row).into_iter().map(|i| i.id));
+                }
                 work.remove(&tools.iter().map(|t| t.0).collect::<Vec<_>>());
-                let names = tools
-                    .iter()
-                    .map(|t| t.1.as_str())
-                    .collect::<Vec<_>>()
-                    .join(", ");
+                let names = under.join(", ");
                 messages.push(format!(
                     "Removed {name} with its tool{} {names}. {base_name} stays",
                     if tools.len() == 1 { "" } else { "s" }

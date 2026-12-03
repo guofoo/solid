@@ -1,0 +1,253 @@
+//! Delete removes exactly what it names, moves nothing that stays, and reads every way one row
+//! stands on another (decision N-097; review I, second pass, findings 2, 9, 11, 14 and 15).
+//! Each case saves the file, deletes, undoes and saves again: the bytes are the same.
+#[path = "support/temp_place.rs"]
+mod temp_place;
+
+use solid_engine::{Engine, MeshEngine, MeshHit, MeshPart, PickName, Plane, SurfaceName};
+use solid_model::{CombineMode, DeletePlan, Document, ItemId, Shape, ShapeKind};
+use std::collections::HashSet;
+
+fn face(item: u64) -> SurfaceName {
+    SurfaceName { item, role: "side".into(), curve: None, parents: vec![] }
+}
+
+fn edge(a: u64, b: u64) -> Option<PickName> {
+    Some(PickName::new(vec![face(a), face(b)], "an edge".into()))
+}
+
+fn plan(doc: &Document, ids: &[ItemId]) -> DeletePlan {
+    doc.delete_plan(ids, &HashSet::new()).unwrap()
+}
+
+/// Delete as the window does (the question answered yes, or no question), check, and then Undo
+/// to the same saved bytes.
+fn deleted(doc: &mut Document, ids: &[ItemId], label: &str, check: impl FnOnce(&Document, &DeletePlan)) {
+    let place = temp_place::TempPlace::new(label);
+    let path = place.join("part.solid");
+    doc.save(&path).unwrap();
+    let before = std::fs::read(&path).unwrap();
+    let plan = plan(doc, ids);
+    let ids_before: HashSet<_> = doc.items().iter().map(|i| i.id).collect();
+    if plan.asks() { doc.delete_planned(&plan).unwrap(); } else { doc.delete_unasked(ids, &HashSet::new()).unwrap(); }
+    let after: HashSet<_> = doc.items().iter().map(|i| i.id).collect();
+    if plan.asks() {
+        // Whatever goes was named; whatever was named goes.
+        let removed: HashSet<_> = ids_before.difference(&after).copied().collect();
+        assert_eq!(removed, plan.rows.iter().copied().collect::<HashSet<_>>(), "{label}: {}", plan.question());
+    }
+    doc.save(&path).unwrap();
+    let reopened = Document::open(&path).unwrap();
+    let rows = |d: &Document| d.items().iter().map(|i| (i.id, i.name.clone(), i.position, i.rotation)).collect::<Vec<_>>();
+    assert_eq!(rows(&reopened), rows(doc), "{label}: the reopened file is what was left, where it was");
+    check(doc, &plan);
+    assert!(doc.undo());
+    doc.save(&path).unwrap();
+    assert_eq!(std::fs::read(&path).unwrap(), before, "{label}: one Undo gives the same bytes");
+}
+
+/// A block cut by a filleted Box 2, with a Chamfer named on the wall Box 2 made.
+fn filleted_cutter() -> (Document, [ItemId; 5]) {
+    let mut d = Document::new();
+    let block = d.add(ShapeKind::Box);
+    let cutter = d.add(ShapeKind::Box);
+    d.set_shape(cutter, Shape::Box { width: 10., height: 10., depth: 40. });
+    d.set_position(cutter, [0., 10., 0.]);
+    let round = d.fillet(cutter, 1., vec![[5., 0., 20.]]).unwrap();
+    let cut = d.combine(CombineMode::Cut, &[block, round]).unwrap();
+    let chamfer = d.chamfer(cut, 0.5, vec![[5., 10., 0.]]).unwrap();
+    d.set_pick_names(chamfer, vec![edge(cutter, block)]);
+    (d, [block, cutter, round, cut, chamfer])
+}
+
+#[test]
+fn a_filleted_cutter_goes_with_its_cut_and_is_named() {
+    let (mut d, [block, cutter, round, cut, chamfer]) = filleted_cutter();
+    deleted(&mut d, &[cut], "nested-cutter", |d, plan| {
+        assert_eq!(plan.built_on, [chamfer]);
+        assert_eq!(plan.with, [cutter, round], "{}", plan.question());
+        assert_eq!(plan.question(), "Delete Cut 1 and what is built on it: Chamfer 1? Box 2 and Fillet 1 go with them");
+        assert_eq!(d.items().iter().map(|i| i.id).collect::<Vec<_>>(), [block]);
+    });
+    // From the first feature: the whole part goes, Box 2 too, and the bar says so.
+    deleted(&mut d, &[block], "nested-cutter-first", |d, plan| {
+        assert_eq!(plan.confirm_label(), "Delete 5");
+        assert!(plan.question().ends_with("That is all of Part 1, as Shift+Delete"), "{}", plan.question());
+        assert!(d.items().is_empty());
+    });
+    // Without the Chamfer there is no question, and the receipt names every row under the tool.
+    let (mut d, [block, cutter, _, cut, chamfer]) = filleted_cutter();
+    d.delete_unasked(&[chamfer], &HashSet::new()).unwrap();
+    let (_, message, _) = d.delete_unasked(&[cut], &HashSet::new()).unwrap();
+    assert!(message.contains("Fillet 1") && message.contains("Box 2"), "{message}");
+    assert!(d.item(cutter).is_none() && d.item(block).is_some());
+}
+
+#[test]
+fn a_cutter_that_is_itself_a_union_goes_whole() {
+    let mut d = Document::new();
+    let block = d.add(ShapeKind::Box);
+    let a = d.add(ShapeKind::Box);
+    let b = d.add(ShapeKind::Cylinder);
+    let cutter = d.combine(CombineMode::Union, &[a, b]).unwrap();
+    let cut = d.combine(CombineMode::Cut, &[block, cutter]).unwrap();
+    let chamfer = d.chamfer(cut, 0.5, vec![[0.; 3]]).unwrap();
+    d.set_pick_names(chamfer, vec![edge(b, block)]);
+    deleted(&mut d, &[cut], "union-cutter", |d, plan| {
+        assert_eq!(plan.built_on, [chamfer]);
+        assert_eq!(plan.rows.len(), 5);
+        assert_eq!(d.items().iter().map(|i| i.id).collect::<Vec<_>>(), [block]);
+    });
+}
+
+#[test]
+fn what_stays_keeps_its_place_in_the_world() {
+    // Finding 9: an Intersect at X = 50 of a block and a cylinder at local X = 2. The block goes;
+    // the cylinder stays at world X = 52.
+    let mut d = Document::new();
+    let block = d.add(ShapeKind::Box);
+    let cylinder = d.add(ShapeKind::Cylinder);
+    d.set_position(block, [0.; 3]);
+    d.set_position(cylinder, [2., 0., 0.]);
+    let both = d.combine(CombineMode::Intersect, &[block, cylinder]).unwrap();
+    d.set_position(both, [50., 0., 0.]);
+    d.set_rotation(both, [0., 30., 0.]);
+    let world = d.world_matrix(cylinder);
+    deleted(&mut d, &[block], "intersect-stock", |d, plan| {
+        assert_eq!(plan.rows, [block, both]);
+        assert_eq!(d.parent_of(cylinder), None);
+        let now = d.world_matrix(cylinder);
+        for (a, b) in now.iter().flatten().zip(world.iter().flatten()) { assert!((a - b).abs() < 1e-9, "{now:?} {world:?}"); }
+    });
+    // The surviving body of a Union and of a Cut, moved and turned, when its tool goes.
+    for mode in [CombineMode::Union, CombineMode::Cut] {
+        let mut d = Document::new();
+        let block = d.add(ShapeKind::Box);
+        let tool = d.add(ShapeKind::Cylinder);
+        let combined = d.combine(mode, &[block, tool]).unwrap();
+        d.set_position(combined, [50., 5., 0.]);
+        d.set_rotation(combined, [10., 20., 30.]);
+        let world = d.world_matrix(block);
+        deleted(&mut d, &[tool], "tool-goes", |d, _| {
+            assert!(d.item(combined).is_none());
+            let now = d.world_matrix(block);
+            for (a, b) in now.iter().flatten().zip(world.iter().flatten()) { assert!((a - b).abs() < 1e-9); }
+        });
+    }
+}
+
+#[test]
+fn the_end_faces_of_a_named_edge_count_and_a_face_pieces_borders_do_not() {
+    // Finding 14: a Chamfer on the remainder of an edge that a notch shortened names the
+    // cutter's face as one end.
+    let mut d = Document::new();
+    let block = d.add(ShapeKind::Box);
+    let notch = d.add(ShapeKind::Box);
+    let cut = d.combine(CombineMode::Cut, &[block, notch]).unwrap();
+    let chamfer = d.chamfer(cut, 1., vec![[30., 5., 12.]]).unwrap();
+    let mut name = PickName::new(vec![face(block), face(block)], "the remainder".into());
+    name.ends = vec![vec![face(notch)], vec![]];
+    d.set_pick_names(chamfer, vec![Some(name)]);
+    // A sketch on a piece of a divided face names the notch as a border: when the notch goes
+    // the face is whole again, and the sketch stays.
+    let sketch = d.add_sketch(Plane::Xz);
+    let mut piece = PickName::new(vec![face(block)], "a piece of the top".into());
+    piece.ends = vec![vec![face(notch)]];
+    d.set_pick_names(sketch, vec![Some(piece)]);
+    deleted(&mut d, &[cut], "edge-end", |d, plan| {
+        assert_eq!(plan.built_on, [chamfer], "{}", plan.question());
+        assert!(d.item(sketch).is_some());
+    });
+}
+
+#[test]
+fn a_row_selected_with_its_own_sketch_goes_with_it_in_either_order() {
+    // Finding 15.
+    for order in [true, false] {
+        let mut d = Document::new();
+        let sketch = d.add_sketch(Plane::Xy);
+        d.sketch_add(sketch, solid_engine::Outline::Rect { center: [0.; 2], size: [10.; 2] }).unwrap();
+        let extrude = d.extrude(sketch, 5.).unwrap();
+        let other = d.add(ShapeKind::Sphere);
+        let ids = if order { [extrude, sketch] } else { [sketch, extrude] };
+        assert!(!plan(&d, &ids).asks());
+        deleted(&mut d, &ids, "own-sketch", |d, _| {
+            assert_eq!(d.items().iter().map(|i| i.id).collect::<Vec<_>>(), [other]);
+        });
+    }
+    // Several rows, some built on others, ask once for the union.
+    let (d, [block, _, _, cut, chamfer]) = filleted_cutter();
+    let both = plan(&d, &[chamfer, block]);
+    assert_eq!(both.built_on, [cut]);
+    assert_eq!(both.rows.len(), 5);
+}
+
+/// A cylinder shortened by a Cut, with a Hole on its round face measured from an end.
+fn hole_on_shortened_cylinder(upper: bool) -> (Document, ItemId, ItemId, ItemId) {
+    let mut d = Document::new();
+    let cylinder = d.add(ShapeKind::Cylinder);
+    d.set_shape(cylinder, Shape::Cylinder { radius: 12., height: 40. });
+    d.set_position(cylinder, [0.; 3]);
+    let trim = d.add(ShapeKind::Box);
+    d.set_shape(trim, Shape::Box { width: 40., height: 10., depth: 40. });
+    d.set_position(trim, [0., -19., 0.]);
+    let cut = d.combine(CombineMode::Cut, &[cylinder, trim]).unwrap();
+    let stock = MeshEngine::new().build(&d.tagged_solid_of(cut).unwrap()).unwrap();
+    let (point, normal) = ([12., -5., 0.], [1., 0., 0.]);
+    let found = stock.face_at(point, normal).unwrap();
+    let picked = stock.cylinder_hole_pick(MeshHit { part: MeshPart::Face(found), point, normal }).unwrap().unwrap();
+    let guide = picked.guide.clone();
+    let hole = d.hole_on_cylinder(cut, picked, 2.).unwrap();
+    if upper { d.use_other_cylinder_end(hole, &guide); }
+    (d, cylinder, cut, hole)
+}
+
+#[test]
+fn a_hole_measured_from_an_end_that_may_go_is_named_and_not_left_to_move() {
+    // Finding 11 (version 38): the Cut that made the cylinder's near end goes.
+    let (mut d, cylinder, cut, hole) = hole_on_shortened_cylinder(false);
+    deleted(&mut d, &[cut], "radial-end", |d, plan| {
+        assert_eq!(plan.built_on, [hole], "{}", plan.question());
+        assert!(plan.question().contains("Hole 1 is measured from an end of a round face that what goes may make"), "{}", plan.question());
+        assert_eq!(plan.alone_label(), None, "a Hole left behind would be measured from another end");
+        assert_eq!(d.items().iter().map(|i| i.id).collect::<Vec<_>>(), [cylinder]);
+    });
+    // Its maker goes: the Hole goes with the face.
+    let (mut d, cylinder, _, hole) = hole_on_shortened_cylinder(true);
+    deleted(&mut d, &[cylinder], "radial-maker", |d, plan| {
+        assert!(plan.built_on.contains(&hole));
+        assert!(d.items().is_empty());
+    });
+}
+
+#[test]
+fn a_hole_measured_from_an_end_a_fillet_made_is_named_when_the_fillet_goes() {
+    let mut d = Document::new();
+    let cylinder = d.add(ShapeKind::Cylinder);
+    d.set_shape(cylinder, Shape::Cylinder { radius: 12., height: 40. });
+    let round = d.fillet(cylinder, 2., vec![[12., 20., 0.]]).unwrap();
+    let stock = MeshEngine::new().build(&d.tagged_solid_of(round).unwrap()).unwrap();
+    let (point, normal) = ([12., 0., 0.], [1., 0., 0.]);
+    let found = stock.face_at(point, normal).unwrap();
+    let picked = stock.cylinder_hole_pick(MeshHit { part: MeshPart::Face(found), point, normal }).unwrap().unwrap();
+    let hole = d.hole_on_cylinder(round, picked, 2.).unwrap();
+    deleted(&mut d, &[round], "radial-fillet-end", |d, plan| {
+        assert_eq!(plan.built_on, [hole]);
+        assert_eq!(d.items().iter().map(|i| i.id).collect::<Vec<_>>(), [cylinder]);
+    });
+}
+
+#[test]
+fn a_sketch_in_another_part_on_a_patterns_face_is_named_with_its_part() {
+    let mut d = Document::new();
+    let block = d.add(ShapeKind::Box);
+    let row = d.pattern(block, solid_model::PatternKind::Linear { axis: solid_model::Axis::X, spacing: 50., count: 2 }).unwrap();
+    let other = d.add(ShapeKind::Cylinder);
+    let round = d.fillet(other, 1., vec![[0.; 3]]).unwrap();
+    d.set_pick_names(round, vec![edge(row, other)]);
+    deleted(&mut d, &[row], "pattern-other-part", |d, plan| {
+        assert_eq!(plan.built_on, [round]);
+        assert!(plan.question().contains("Fillet 1 in Part 2"), "{}", plan.question());
+        assert!(d.item(other).is_some() && d.item(block).is_some());
+    });
+}

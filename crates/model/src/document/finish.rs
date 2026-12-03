@@ -315,6 +315,11 @@ impl Document {
                     if let Some((stock, _)) = &mut sk.fixed_stock {
                         if *stock == id { *stock = source; }
                     }
+                    // A projection of an edge through the finish that goes now comes from the body
+                    // it passes on (v0.34, N-097).
+                    for target in sk.projected_sources.values_mut().flatten() {
+                        if *target == id { *target = source; }
+                    }
                     if let Some(a) = sk.attachment.as_mut().filter(|a| a.target == id) {
                         a.target = survivor(0);
                     }

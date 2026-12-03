@@ -15,7 +15,7 @@ mod deletion;
 mod delete_plan;
 mod finish_edges;
 pub use finish_edges::FinishEdges;
-pub use delete_plan::DeletePlan;
+pub use delete_plan::{DeleteChoice, DeletePlan, Reference, AMBIGUOUS_DELETE};
 mod history;
 pub use history::{HistoryBuild, HistoryRow};
 mod attachment;
