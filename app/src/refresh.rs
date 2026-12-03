@@ -229,7 +229,8 @@ impl App {
     }
 
     pub(crate) fn show_field(&mut self, cx: &mut Cx, path: &[LiveId], field: Field, text: String) {
-        self.ui.text_input(cx, path).set_text(cx, &text);
+        let binding = self.s.props_item.map(|id| panel_text::Binding::Property(id, field));
+        self.publish_panel_text(cx, path, binding, &text);
         // Hole coordinates can arrive after their empty fields were shown.
         // Blur and command replies must compare against the latest published value.
         self.s.shown_fields.retain(|(key, _, _)| *key != path[0]);
@@ -319,7 +320,7 @@ impl App {
         self.refresh_pick_labels(cx);
         self.ui.view(cx, ids!(props)).set_visible(cx, single.is_some());
         self.ui.view(cx, ids!(placement_fields)).set_visible(cx, !sketching);
-        self.s.shown_fields.clear();
+        let previous_fields = std::mem::take(&mut self.s.shown_fields);
         let item_id = single.as_ref().map(|item| item.id);
         self.s.hole_draft = self.s.hole_draft.filter(|(id,rev,_)| Some(*id) == item_id && *rev == self.s.doc.revision());
         self.s.props_item = item_id;
@@ -453,9 +454,18 @@ impl App {
                 if let Some((caption, value)) = params.get(i) {
                     let ready = !matches!(item.kind, solid_model::Kind::Hole { .. }) || !(2..=3).contains(&i) || self.s.shown_hole_face.is_some() || self.s.selected_repair() == Some(item.id)
                         || self.s.doc.hole_sketch(item.id).is_some() || radial.is_some();
-                    self.ui.widget(cx, field).set_visible(cx, ready);
+                    // A planar Hole's coordinates can be temporarily unavailable
+                    // between two meshes. Keep its active edit bound during that gap.
+                    let binding = panel_text::Binding::Property(item.id, Field::Size(i));
+                    let held = if !ready && self.s.panel_text.is_draft(cx, field[0], binding, &self.ui.text_input(cx, field)) {
+                        previous_fields.iter().find(|(key, f, _)| *key == field[0] && *f == Field::Size(i))
+                    } else { None };
+                    self.ui.widget(cx, field).set_visible(cx, ready || held.is_some());
                     self.ui.label(cx, label).set_text(cx, caption);
-                    if !ready { continue; }
+                    if !ready {
+                        if let Some((_, target, committed)) = held { self.show_field(cx, field, *target, committed.clone()); }
+                        continue;
+                    }
                     let default = if extrusion.is_some() && i == 0 || standalone_end.is_some() && i == 2 { Field::ExtrusionEnd } else { Field::Size(i) };
                     let target = self.s.editor.as_ref().map_or(default, |e| match e.picked.as_slice() {
                         [dimensions::Pick::Point(p)] => Field::Point(*p, i),
@@ -511,6 +521,7 @@ impl App {
             }
         }
         self.show_driving_field(cx);
+        self.forget_hidden_properties();
         self.finish_hole_notice(cx);
         self.refresh_measure(cx);
         self.ui.redraw(cx);
@@ -525,7 +536,8 @@ impl App {
         let (p,r) = frame.map_or((item.position,item.rotation), |f| (f.position,f.rotation));
         for (field,value) in [ids!(pos_x),ids!(pos_y),ids!(pos_z),ids!(rot_x),ids!(rot_y),ids!(rot_z)]
             .into_iter().zip(p.into_iter().chain(r)) {
-            self.ui.text_input(cx,field).set_text(cx,&show_number(value));
+            // Attached placement fields are read-only.
+            self.publish_panel_text(cx, field, None, &show_number(value));
         }
     }
 

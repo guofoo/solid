@@ -86,11 +86,6 @@ One entry per version: what a user can now do, and what is known not to work yet
 **Not tagged yet, by decision N-095.** A second review (review I, 2026-12-03) of the fix
 releases below found faults that must be repaired first. Until they are, on this build:
 
-- **A size typed while a part is still being rebuilt can be lost.** Change a chamfer from
-  1 to 15, and while the part is being checked change it back to 1 and press Return: in
-  one try of twelve the window took the 1, a late answer for the 15 then put 15 back in
-  the field, and Save wrote 15. This is older than this version; it is in every release
-  that builds in the background.
 - **A drag that is refused can still move something else** (v0.33.6). Drag a fixed point
   over a free centreline and let go: the point stays, the status says it is fully
   constrained, and the centreline jumps to the point and is tied to it.
@@ -108,6 +103,17 @@ releases below found faults that must be repaired first. Until they are, on this
 - After 200 steps of Undo in an open sketch the status says the sketch is "as it was
   opened" when it is at the limit of the history.
 - Up to Next is refused, safely, into a clear conical bore.
+
+## v0.33.14: what you typed is what is saved (2026-12-03)
+
+- You can correct a size while the part is rebuilding. The field keeps your text and
+  cursor when the build answers. Press Return to apply the correction, then Save.
+- The cause: when the answer for a build that had failed came in, the window filled the
+  panel again from the document, over a field that had the focus and held a newer value;
+  Return then committed the older one, and Save wrote it. A field that a person is typing
+  in is now left alone by every refresh, its selection and caret too; Escape puts back the
+  newest committed value. An answer for an older revision of the document does not change
+  the document.
 
 ## v0.33.13: the centreline stays for every value (2026-12-03)
 

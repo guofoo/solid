@@ -54,6 +54,7 @@ mod worker_failures;
 mod layout;
 mod state;
 mod fields;
+mod panel_text;
 mod dimension_edit;
 mod deferred_input;
 mod refresh;
