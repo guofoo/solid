@@ -16,7 +16,8 @@ One entry per version: what a user can now do, and what is known not to work yet
   All**, and **Up to Next**: through the wall the hole first enters and no further, worked
   out by the same calculation as a cut's Up to Next (N-082). An oil hole from a plane over a
   boss ends in the bore, and still does when the boss is raised through its plane or the bore
-  is made larger. Each point of a sketch Hole stops at its own wall. Where the drill would
+  is made larger. It is checked as a cut's Up to Next is: a drill that would nick a wall
+  behind the first (a ball 0.01 mm into its circle) is refused, naming that face. Each point of a sketch Hole stops at its own wall. Where the drill would
   leave the part (a solid block) it is refused: "Up to Next finds no void: the drill would go
   through the part. Choose Through All, or Blind with a depth." A typed "through" still means
   Through All.
