@@ -318,3 +318,168 @@ fn fillet_or_chamfer_pressed_after_a_face_pick_shows_only_the_tools_panel() {
         assert!(app.ui.view(&cx, ids!(props)).visible());
     }
 }
+
+/// Every command-first tool that can be open, with one pick held where it takes one.
+const PRESSED_FIRST: [Command; 12] = [
+    Command::Finish(Finish::Fillet), Command::Finish(Finish::Chamfer), Command::Finish(Finish::Shell),
+    Command::Pattern(PatternTool::Mirror), Command::Pattern(PatternTool::Linear), Command::Pattern(PatternTool::Circular),
+    Command::Sketch(SketchCommand::Sections(sections::Sections::Rib)), Command::Sketch(SketchCommand::Feature(Feature::Cut)),
+    Command::Finish(Finish::Hole), Command::Sketch(SketchCommand::Feature(Feature::Revolve)), Command::Plane,
+    Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)),
+];
+
+struct Fixture { body: ItemId, sketch: ItemId, mesh: std::sync::Arc<solid_engine::Mesh> }
+
+fn two_parts_and_a_point_sketch(app: &mut App) -> Fixture {
+    let body = app.s.doc.add(ShapeKind::Box);
+    let other = app.s.doc.add(ShapeKind::Box);
+    let sketch = app.s.doc.add_sketch(Plane::Xz);
+    app.s.doc.sketch_add_point(sketch, [0.; 2], &[]).unwrap();
+    let mesh = MeshEngine::new().build(&app.s.doc.tagged_solid_of(body).unwrap()).unwrap();
+    app.s.accept_body(body, Ok(mesh.clone()));
+    app.s.accept_body(other, MeshEngine::new().build(&app.s.doc.tagged_solid_of(other).unwrap()));
+    Fixture { body, sketch, mesh }
+}
+
+/// Open `command`'s tool and make one pick in it, as a person would.
+fn open_with_one_pick(cx: &mut Cx, app: &mut App, f: &Fixture, command: Command) {
+    let edge = PickedPart { body: f.body, part: Part::Edge(0), point: f.mesh.edge_info[0].middle, normal: [0.; 3] };
+    let top = f.mesh.face_info.iter().position(|face| face.normal == Some([0., 1., 0.])).unwrap();
+    let face = PickedPart { body: f.body, part: Part::Face(top as u32), point: f.mesh.face_info[top].middle, normal: [0., 1., 0.] };
+    if let Command::Sketch(SketchCommand::Sections(tool @ sections::Sections::Sweep)) = command {
+        app.begin_feature_pick(cx, FeaturePicker::Sections(tool));
+    } else {
+        app.command(cx, command);
+    }
+    match command {
+        Command::Finish(Finish::Fillet | Finish::Chamfer) => { app.command(cx, Command::Part(Some(edge), false)); }
+        Command::Finish(Finish::Shell) => { app.command(cx, Command::Part(Some(face), false)); }
+        Command::Finish(Finish::Hole) => app.pick_row(cx, f.sketch, false, false),
+        Command::Plane => app.accept_pointer_part(cx, face, true),
+        Command::Sketch(SketchCommand::Feature(Feature::Revolve)) => {}
+        Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)) => { app.command(cx, Command::Pick(Some(f.sketch), false)); }
+        _ => { app.command(cx, Command::Pick(Some(f.body), false)); }
+    }
+    let held = !app.s.selection.is_empty() || !app.s.picks.is_empty();
+    let revolve = matches!(command, Command::Sketch(SketchCommand::Feature(Feature::Revolve)));
+    assert!(held != revolve, "{command:?} should hold one pick: {:?} {:?}", app.s.selection, app.s.picks.len());
+    assert!(app.s.feature_pick.is_some() || app.s.plane_waiting(), "{command:?} left its tool on the pick");
+}
+
+fn nothing_staged(app: &App) -> bool {
+    app.s.pending_modifier.is_none() && app.s.pending_pattern.is_none()
+        && app.s.pending_extrusion.is_none() && app.s.pending_sections.is_none()
+}
+
+/// Review H, finding 1: a command pressed while another tool holds picks starts with nothing
+/// picked. It opens its own tool and asks; nothing is built and the document is unchanged.
+#[test]
+fn a_command_pressed_in_another_tool_starts_with_nothing_picked_for_every_pair() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let f = two_parts_and_a_point_sketch(&mut app);
+    let before = app.s.doc.to_json();
+    for first in PRESSED_FIRST {
+        for next in PRESSED_FIRST {
+            if format!("{first:?}") == format!("{next:?}") { continue; }
+            open_with_one_pick(&mut cx, &mut app, &f, first);
+            let handled = app.command(&mut cx, next);
+            assert!(handled || matches!(next, Command::Sketch(SketchCommand::Sections(_))));
+            let pair = format!("{first:?} then {next:?}");
+            assert_eq!(app.s.doc.to_json(), before, "{pair} built something");
+            assert!(nothing_staged(&app), "{pair} started a build");
+            assert!(app.s.picks.is_empty() && app.s.selection.is_empty(), "{pair} kept {:?}", app.s.selection);
+            let status = app.ui.label(&cx, ids!(status)).text();
+            match next {
+                Command::Plane => {
+                    assert!(app.s.plane_waiting(), "{pair}");
+                    assert_eq!(status, crate::planes::CHOOSE_PLANE, "{pair}");
+                    assert!(app.plane_pick_key(&mut cx, KeyCode::Escape));
+                }
+                // Sweep and Loft take sections that a sketch's Finish hands them; pressed on
+                // their own with nothing picked they answer what they need.
+                Command::Sketch(SketchCommand::Sections(sections::Sections::Sweep)) => {
+                    assert!(app.s.feature_pick.is_none(), "{pair}");
+                }
+                _ => {
+                    let tool = FeaturePicker::from_command(next).unwrap();
+                    assert!(app.s.feature_pick.is_some_and(|pick| pick.tool == tool), "{pair}: its tool is not open");
+                    assert_eq!(status, tool.next_pick(&app.s), "{pair}");
+                    assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
+                }
+            }
+            assert!(app.s.feature_pick.is_none() && !app.s.plane_waiting());
+            assert_eq!(app.s.doc.to_json(), before);
+        }
+    }
+}
+
+/// The review's four cases on the window, by name, with what each did before.
+#[test]
+fn review_h_switching_with_a_pick_held_builds_nothing() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let f = two_parts_and_a_point_sketch(&mut app);
+    let before = app.s.doc.to_json();
+    for (first, next) in [
+        // Was a chamfer at once on the edge picked to be rounded.
+        (Command::Finish(Finish::Fillet), Command::Finish(Finish::Chamfer)),
+        // Was the whole part copied three times.
+        (Command::Finish(Finish::Fillet), Command::Pattern(PatternTool::Linear)),
+        (Command::Finish(Finish::Fillet), Command::Pattern(PatternTool::Circular)),
+        // Was the part doubled across the opening picked for the Shell.
+        (Command::Finish(Finish::Shell), Command::Pattern(PatternTool::Mirror)),
+        // Was refused, with no Fillet tool.
+        (Command::Pattern(PatternTool::Linear), Command::Finish(Finish::Fillet)),
+    ] {
+        open_with_one_pick(&mut cx, &mut app, &f, first);
+        assert!(app.command(&mut cx, next));
+        assert_eq!(app.s.doc.to_json(), before, "{first:?} then {next:?}");
+        assert!(nothing_staged(&app));
+        assert!(app.s.feature_pick.map(|p| p.tool) == FeaturePicker::from_command(next));
+        assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
+    }
+}
+
+/// Select first is unchanged: a body selected with no tool open is the next command's input,
+/// and the command applies at once.
+#[test]
+fn select_first_still_applies_at_once_after_a_tool_was_left() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let f = two_parts_and_a_point_sketch(&mut app);
+    open_with_one_pick(&mut cx, &mut app, &f, Command::Finish(Finish::Fillet));
+    assert!(app.feature_pick_key(&mut cx, KeyCode::Escape));
+    app.command(&mut cx, Command::Pick(Some(f.body), false));
+    assert!(app.command(&mut cx, Command::Pattern(PatternTool::Linear)));
+    assert!(app.s.feature_pick.is_none());
+    assert!(app.s.pending_pattern.is_some(), "{}", app.ui.label(&cx, ids!(status)).text());
+}
+
+/// The Hole tool's result is not a pick: a Hole it built stays selected when another command
+/// is pressed, as it does on Escape, and that command takes it select first.
+#[test]
+fn a_hole_the_hole_tool_built_stays_the_selection_when_the_tool_is_left() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let stock = app.s.doc.add(ShapeKind::Box);
+    app.command(&mut cx, Command::Finish(Finish::Hole));
+    let hole = app.s.doc.hole(stock, 3., None, solid_engine::FacePick { point: [0., 10., 0.], normal: [0., 1., 0.] }).unwrap();
+    app.s.selection = vec![hole];
+    app.s.feature_pick = Some(FeaturePick { tool: FeaturePicker::Hole, revision: app.s.doc.revision() });
+    assert!(!app.s.drops_tool_picks(FeaturePicker::Hole));
+    app.s.selection = vec![stock];
+    assert!(app.s.drops_tool_picks(FeaturePicker::Hole));
+}
+
+/// A feature tool left for a sketch command: the sketch starts on the plane it was given, not
+/// on the face picked for the feature.
+#[test]
+fn a_feature_tool_left_for_a_sketch_drops_its_picks() {
+    let (mut cx, mut app) = crate::tests::widget_tree_without_a_window();
+    let f = two_parts_and_a_point_sketch(&mut app);
+    open_with_one_pick(&mut cx, &mut app, &f, Command::Finish(Finish::Shell));
+    let items = app.s.doc.items().len();
+    assert!(app.command(&mut cx, Command::Sketch(SketchCommand::New(Plane::Xy))));
+    assert!(app.s.feature_pick.is_none() && app.s.picks.is_empty());
+    let editor = app.s.editor.as_ref().expect("the sketch opens").id;
+    assert_eq!(app.s.doc.items().len(), items + 1);
+    assert!(features::sketch(&app.s.doc, editor).is_some());
+    assert!(nothing_staged(&app));
+}

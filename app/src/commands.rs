@@ -124,8 +124,15 @@ impl App {
         if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective) {
             self.cancel_mirror_pick(cx);
         }
-        if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective | Command::Plane) {
-            self.cancel_plane_pick(cx);
+        if !matches!(command, Command::Fit | Command::View(_) | Command::Display(_) | Command::Perspective | Command::Plane)
+            && self.cancel_plane_pick(cx)
+            && !matches!(command, Command::Pick(..) | Command::PickHeading(..) | Command::Part(..))
+            && !self.s.picks.is_empty()
+        {
+            // Plane waits with nothing picked, so its picks were made for it: another command
+            // leaves the wait without them (N-087).
+            self.s.picks.clear();
+            self.pick_item(cx, None, false, false);
         }
         // A command may race the signal from a worker that just died.
         let failures = if self.s.file.is_none() && self.s.open_elsewhere.is_none() {
