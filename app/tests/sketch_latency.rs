@@ -1,4 +1,6 @@
 //! Run on a release build with the Makepad remote client beside the app.
+#[path = "../../crates/model/tests/support/temp_place.rs"]
+mod temp_place;
 use solid_engine::{Constraint, Outline, Plane};
 use solid_model::{Document, Kind, LooseCurve, SketchPoint::At, SketchRowDirection};
 use std::{fs, process::Command};
@@ -79,11 +81,12 @@ fn tool_sketch() -> Document {
 #[ignore = "manual hidden-window release latency"]
 fn time_sketch_dimension_and_drag() {
     let output = std::env::var_os("SOLID_SKETCH_BENCH_DIR");
+    let place = crate::temp_place::TempPlace::new("sketch-latency");
     let dir = output
         .as_ref()
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| {
-            std::env::temp_dir().join(format!("solid-sketch-latency-{}", std::process::id()))
+            place.to_path_buf()
         });
     fs::create_dir_all(&dir).unwrap();
     tool_sketch().save(&dir.join("61-tools.solid")).unwrap();

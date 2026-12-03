@@ -630,7 +630,6 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 
 | What | State |
 | --- | --- |
-| The fifth grade, on v0.33.1: 85 of 100 (78, 72, 66 before). "No, a SolidWorks user still needs a guide"; 21 of 25, 21 of 25, 15 of 20; all three parts finished, every volume equal to the hand figure | In the changelog under v0.33.1 |
 | v0.33.1: the sketch habits of the fifth by-hand session | Tagged `v0.33.1` (2026-12-03 01:21) |
 | v0.33.2: the seam between the window and the geometry (N-089); what the README's reader found (a Hole repeated with features after it, "about" on every number of an approximate body, the status) | Tagged `v0.33.2` (2026-12-03 02:20) |
 | v0.33.5: a face keeps a lasting name through a cut and a mirror (N-090); a face that cannot be named gets a sketch fixed at its place that says so (file version 37) | On `main`; in its release check |
@@ -640,7 +639,12 @@ kernel is reviewed by the architect, against the table of volumes (N-085).
 | The repairs for review H: a command that builds on another command's picks; a Hole repeated along a picked edge; a round rim as a direction; the two guard tests (`fixh`, Claude). A file that is opened and saved is the same file; a dimension to a round edge of the part (`sketch5`, Codex) | In work |
 | Every test's folder in the temporary directory its own (`tmpnames`, Claude) | In work |
 | v0.34 "Straight on the part" (N-091): a Hole on a round face; Delete with what is built on it; a Fillet's edges changed | Starting (one Codex, one Claude) |
-| The seventh by-hand session, on v0.33.5, and the sixth grade | Running |
+| The sixth grade, on v0.33.5: 83 of 100 (85, 78, 72, 66 before). "No, a SolidWorks user still needs a guide"; 22 of 25, 19 of 25, 16 of 20; all three parts finished and every exact volume right, but one diameter edit silently made a tube of a shaft | In the changelog under v0.33.5 |
+| A point clicked onto a centreline or a line is tied to it; Fix and Hole pressed first in a sketch; Undo stays inside an open sketch (N-093) | Starting (Claude) |
+| The status while a part is checked names only what failed (N-093) | Starting (Claude) |
+| A boss from a fixed sketch joins its part; a sketch follows its face when the pieces join again (N-093) | Next free Codex engineer (the names engineer) |
+| A dimension edit leaves the centreline where it is; a sketch on a plane refers to the part's edges; a round edge seen edge on; a diameter to the sketch's own axis (N-093) | After `sketch5` (the sketch engineer) |
+| Revolved Cut (N-093, into v0.34) | When an engineer is free |
 
 ## Later (pulled in by demand, order not fixed)
 

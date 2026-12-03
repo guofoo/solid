@@ -248,7 +248,7 @@ fn save_in_a_sketch_keeps_complete_paths_and_guards_an_unfinished_outline() {
             app.drawing_effect(cx, effect);
         };
         for p in [[0., 0.], [20., 0.], [20., 30.]] { click(&mut app, &mut cx, p); }
-        let path = std::env::temp_dir().join(format!("solid-active-{tool:?}-{}.solid", std::process::id()));
+        let place = crate::tests::temp_place::TempPlace::new(&format!("active-{tool:?}")); let path = place.join(format!("active-{tool:?}.solid"));
         app.s.path = Some(path.clone());
         assert!(app.command(&mut cx, Command::Save));
         crate::tests::wait_for_file(&mut cx, &mut app);

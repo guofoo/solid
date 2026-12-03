@@ -1,4 +1,6 @@
 //! The oracle parses the STEP text in a separate process. It has no engine or writer dependency.
+#[path = "../../model/tests/support/temp_place.rs"]
+mod temp_place;
 use solid_engine::*;
 use std::{fs, process::Command};
 
@@ -23,7 +25,7 @@ fn check(name: &str, cases: Vec<(&str, Solid)>) {
     let mut file = StepFile::default();
     let mut trace = String::new();
     let mut expected=Vec::new();
-    let dir = std::env::temp_dir().join(format!("solid-step-{name}-{}", std::process::id()));
+    let dir = crate::temp_place::TempPlace::new(&format!("step-{name}"));
     fs::create_dir_all(&dir).unwrap();
     for (i, (label, solid)) in cases.into_iter().enumerate() {
         // A different rotation and translation for each root detects transforming just points or just axes.
@@ -344,7 +346,7 @@ fn curved_extrusions_partial_revolutions_sweeps_and_lofts() {
 
 #[test]
 fn world_vertices_and_deliberately_broken_step_files() {
-    let dir = std::env::temp_dir().join(format!("solid-step-corrupt-{}", std::process::id()));
+    let dir = crate::temp_place::TempPlace::new("step-corrupt");
     fs::create_dir_all(&dir).unwrap();
     let path = dir.join("box.step");
     let mut file = StepFile::default();
@@ -399,7 +401,7 @@ fn a_gusset_over_an_inside_fillet_reads_back_at_the_volume_of_the_formula() {
         height: 80.,
         both: true,
     };
-    let dir = std::env::temp_dir().join(format!("solid-step-gusset-{}", std::process::id()));
+    let dir = crate::temp_place::TempPlace::new("step-gusset");
     fs::create_dir_all(&dir).unwrap();
     let step = dir.join("gussets.step");
     let mut file = StepFile::default();
@@ -444,7 +446,7 @@ fn a_gusset_over_an_inside_fillet_reads_back_at_the_volume_of_the_formula() {
 /// The product carries the name it is given, and two solids of one name stay two solids.
 #[test]
 fn a_named_product_and_two_solids_of_one_name_read_back_by_name() {
-    let dir = std::env::temp_dir().join(format!("solid-step-names-{}", std::process::id()));
+    let dir = crate::temp_place::TempPlace::new("step-names");
     fs::create_dir_all(&dir).unwrap();
     let read = |path: &std::path::Path, extra: &[&str]| {
         let result = Command::new("python3")

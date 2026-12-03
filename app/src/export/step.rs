@@ -216,7 +216,7 @@ mod tests {
     #[test]
     fn step_button_prepares_the_latest_revision_and_handles_substitute_panel_answers() {
         let (mut cx, mut app) = widget_tree_without_a_window();
-        let folder = std::env::temp_dir().join(format!("solid-step-dialog-{}", std::process::id()));
+        let folder = crate::tests::temp_place::TempPlace::new("step-dialog");
         fs::create_dir_all(&folder).unwrap();
         let path = folder.join("reply.step");
         app.s.doc.add(ShapeKind::Box);

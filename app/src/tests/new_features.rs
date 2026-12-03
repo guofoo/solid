@@ -5,13 +5,13 @@ use solid_viewport::Part;
 
 const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../crates/model/tests/fixtures/by-hand-5/");
 
-pub(super) fn open(name: &str) -> (Cx, App, std::path::PathBuf) {
+pub(super) fn open(name: &str) -> (Cx, App, crate::tests::temp_place::TempPlace) {
     open_edited(name, "", |text| text)
 }
 
 /// The fixture `name` as `edit` leaves its text, in a folder of this test's own.
-pub(super) fn open_edited(name: &str, variant: &str, edit: impl FnOnce(String) -> String) -> (Cx, App, std::path::PathBuf) {
-    let dir = std::env::temp_dir().join(format!("solid-new-features-{}-{name}{variant}", std::process::id()));
+pub(super) fn open_edited(name: &str, variant: &str, edit: impl FnOnce(String) -> String) -> (Cx, App, crate::tests::temp_place::TempPlace) {
+    let dir = crate::tests::temp_place::TempPlace::new(&format!("new-features-{name}{variant}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(format!("{name}.solid"));
     std::fs::write(&path, edit(std::fs::read_to_string(format!("{FIXTURES}{name}.solid")).unwrap())).unwrap();

@@ -1,8 +1,10 @@
+#[path = "../../crates/model/tests/support/temp_place.rs"]
+mod temp_place;
 use std::{fs, process::Command};
 
 #[test]
 fn release_samples_and_partial_exports_are_read_back_from_the_cli() {
-    let out = std::env::temp_dir().join(format!("solid-step-cli-{}", std::process::id()));
+    let place = crate::temp_place::TempPlace::new("step-cli"); let out = place.join("out");
     let run = Command::new("sh")
         .arg(concat!(env!("CARGO_MANIFEST_DIR"), "/../demos/v0.18.sh"))
         .arg(&out)
@@ -23,7 +25,7 @@ fn release_samples_and_partial_exports_are_read_back_from_the_cli() {
 fn a_late_encoding_error_never_publishes_an_earlier_solid() {
     use solid_model::{Document, ShapeKind};
 
-    let dir = std::env::temp_dir().join(format!("solid-step-late-error-{}", std::process::id()));
+    let dir = crate::temp_place::TempPlace::new("step-late-error");
     fs::create_dir_all(&dir).unwrap();
     let model = dir.join("two-boxes.solid");
     let mut doc = Document::new();
@@ -64,7 +66,7 @@ fn a_late_encoding_error_never_publishes_an_earlier_solid() {
 #[test]
 fn step_writes_the_link_target_atomically_and_protects_older_files_and_documents() {
     use std::os::unix::fs::{symlink, PermissionsExt};
-    let dir = std::env::temp_dir().join(format!("solid-step-output-{}", std::process::id()));
+    let dir = crate::temp_place::TempPlace::new("step-output");
     fs::create_dir_all(&dir).unwrap();
     let model = dir.join("source.solid");
     fs::copy(
@@ -115,7 +117,7 @@ fn step_writes_the_link_target_atomically_and_protects_older_files_and_documents
 
 #[test]
 fn the_owners_coupon_is_one_closed_solid_with_all_six_surface_kinds() {
-    let dir = std::env::temp_dir().join(format!("solid-step-coupon-{}", std::process::id()));
+    let dir = crate::temp_place::TempPlace::new("step-coupon");
     fs::create_dir_all(&dir).unwrap();
     let step = dir.join("coupon.step");
     let log = dir.join("measure.log");
@@ -175,8 +177,7 @@ fn the_owners_coupon_is_one_closed_solid_with_all_six_surface_kinds() {
 #[test]
 fn both_cli_formats_preserve_a_new_destination_during_encoding() {
     use std::{io::Write, process::Stdio};
-    let dir = std::env::temp_dir().join(format!("solid-cli-destination-{}", std::process::id()));
-    fs::create_dir(&dir).unwrap();
+    let dir = crate::temp_place::TempPlace::new("cli-destination");
     let input = dir.join("input.solid");
     assert!(Command::new("mkfifo").arg(&input).status().unwrap().success());
     let mut doc = solid_model::Document::new();
