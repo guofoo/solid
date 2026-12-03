@@ -375,11 +375,13 @@ impl App {
                 self.note_missing_lease(&mut message);
                 self.status(cx, &message);
                 self.s.path = Some(path);
-                let frame_bodies = self.s.doc.roots().into_iter().any(|item| item.visible && item.is_body());
-                let frame_sketches = !frame_bodies && self.s.doc.roots().iter().any(|item| !item.is_body());
-                self.ui.solid_viewport(cx, ids!(viewport)).reset_camera(cx, frame_bodies, frame_sketches);
-                // The bodies of the document before are gone, so the view is empty until the
-                // new ones are built, and frames them when they arrive.
+                let roots = self.s.doc.roots();
+                let bodies: Vec<_> = roots.iter().filter(|i| i.visible && i.is_body()).map(|i| i.id).collect();
+                let frame_sketches = bodies.is_empty() && roots.iter().any(|item| !item.is_body());
+                let viewport = self.ui.solid_viewport(cx, ids!(viewport));
+                viewport.reset_camera(cx, !bodies.is_empty(), frame_sketches);
+                // Open can publish the roots separately. Include each in the fit once it is drawn.
+                viewport.frame_additions(bodies);
                 self.s.added.clear();
                 self.s.clear_builds();
             }

@@ -40,6 +40,7 @@ pub(super) fn inverse(pose: Pose) -> Pose {
 impl Item {
     pub(super) fn reference_ids(&self) -> impl Iterator<Item = ItemId> + '_ {
         self.sketch().and_then(|s| s.attachment.as_ref()).map(|a| a.target).into_iter()
+            .chain(self.sketch().and_then(|s| s.fixed_stock).map(|(stock, _)| stock))
             .chain(self.plane_link.map(|link| link.plane))
             .chain(self.reference_plane().into_iter().flat_map(|p| p.support.faces()).map(|f| f.target))
     }
@@ -54,7 +55,7 @@ impl Document {
         self.root_and_pose(id).1
     }
 
-    fn ancestor_ids(&self, id: ItemId) -> impl Iterator<Item = ItemId> + '_ {
+    pub(super) fn ancestor_ids(&self, id: ItemId) -> impl Iterator<Item = ItemId> + '_ {
         std::iter::successors(Some(id), |&id| self.item(id).and_then(|_| self.parent_of(id)))
     }
 
@@ -126,6 +127,33 @@ impl Document {
         if self.item(id).and_then(Item::sketch).is_none() || !self.item(target).is_some_and(Item::is_body) {
             return Err("Select a sketch and pick a flat face.".into());
         }
+        // Version 37 recorded a fixed plane but no part. Its standalone boss
+        // can join the explicitly picked stock now, in the same undo step.
+        let legacy_boss = self.item(id).and_then(Item::sketch)
+            .filter(|s| s.fixed_face.is_some() && s.fixed_stock.is_none())
+            .and_then(|_| self.parent_of(id)).filter(|&tool| self.parent_of(tool).is_none()
+                && matches!(self.item(tool).map(|i| &i.kind), Some(Kind::Extrude {..} | Kind::Revolve {..})));
+        if let Some(tool) = legacy_boss {
+            self.check_wrap(target, tool, false)?;
+            if let Some(reason) = self.seed_insertion_refusal(target) { return Err(reason); }
+            let mut reply = Err("The feature could not join the selected part.".to_owned());
+            let parent = self.world_in_parent(target);
+            let wrapper = self.wrap_body(target, |staged| {
+                if let Some(parent) = parent {
+                    let item = staged.item(tool)?;
+                    let (p,r) = compose_placements(parent, (item.position,item.rotation));
+                    staged.set_position(tool,p);
+                    staged.set_rotation(tool,r);
+                }
+                let result = staged.combine(CombineMode::Union, &[target, tool])?;
+                reply = staged.attach_sketch(id, target, name, grid, plane, local);
+                reply.as_ref().ok()?;
+                Some(result)
+            });
+            let message = reply?;
+            let joined = wrapper.and_then(|id| self.item(id)).ok_or("The feature could not join the selected part.")?;
+            return Ok(format!("{message} Joined the feature to the part as {}.", joined.name));
+        }
         let pose = compose_placements(self.source_pose_for_sketch(id, target), local);
         if !grid.is_valid() || name.faces.len() != 1 || !pose.0.iter().chain(&pose.1).all(|n| n.is_finite()) {
             return Err("The sketch placement is invalid".into());
@@ -150,9 +178,11 @@ impl Document {
                 unreachable!()
             };
             let separate = sk.attachment.as_ref().map(|a| a.separate)
+                .or_else(|| sk.fixed_stock.map(|(_, separate)| separate))
                 .or_else(|| item.plane_link.map(|link| link.separate)).unwrap_or(false);
             sk.attachment = Some(Box::new(SketchAttachment { target, grid, separate }));
             sk.fixed_face = None;
+            sk.fixed_stock = None;
             sk.plane = plane;
             item.position = pose.0;
             item.rotation = pose.1;
@@ -166,6 +196,7 @@ impl Document {
         self.change(sketch, |i| {
             if let Kind::Sketch(sk) = &mut i.kind {
                 if let Some(a) = &mut sk.attachment { a.separate = separate; }
+                if let Some((_, value)) = &mut sk.fixed_stock { *value = separate; }
                 if let Some(link) = &mut i.plane_link { link.separate = separate; }
             }
         })
@@ -238,6 +269,12 @@ impl Document {
         };
         Some(Solid::OnFace(Box::new(OnFace {
             source,
+            outline_bounds: if name.ends.is_empty() || !sketch.part_curves.is_empty() {
+                None
+            } else {
+                sketch.free_points().into_iter().map(|(_,p)| [p,p]).chain(sketch.profile().outline_bounds())
+                    .reduce(|[lo, hi], [a, b]| [std::array::from_fn(|i| lo[i].min(a[i])), std::array::from_fn(|i| hi[i].max(b[i]))])
+            },
             name,
             grid: a.grid,
             plane: sketch.plane,
@@ -299,7 +336,8 @@ impl Document {
         let mut pending = inputs[1..].to_vec();
         let mut sketches = Vec::new();
         while let Some(id) = pending.pop() {
-            if self.sketch_attachment(id).is_some_and(|a| a.target == stock) {
+            if self.sketch_attachment(id).is_some_and(|a| a.target == stock)
+                || self.item(id).and_then(Item::sketch).and_then(|s| s.fixed_stock).is_some_and(|(id, _)| id == stock) {
                 sketches.push(id);
             }
             if let Some(item) = self.item(id) {
@@ -353,6 +391,24 @@ impl Document {
             doc.combine(mode, &[stock, tool])
         }).ok_or("Select an unused sketch with a closed outline")?;
         Ok((id, self.inputs_of(id)[1].id))
+    }
+
+    pub fn revolve_from_sketch(&mut self, sketch: ItemId, axis: crate::RevolveAxis, angle: f64) -> Result<ItemId, String> {
+        let Some((stock, false)) = self.sketch_stock(sketch) else {
+            return self.revolve_on(sketch, axis, angle);
+        };
+        self.check_wrap(stock, sketch, true)?;
+        if let Some(reason) = self.seed_insertion_refusal(stock) { return Err(reason); }
+        let parent = self.world_in_parent(stock);
+        let mut refusal = None;
+        self.wrap_body(stock, |doc| {
+            let tool = doc.revolve_on(sketch, axis, angle).map_err(|why| refusal = Some(why)).ok()?;
+            if let Some((pos, rot)) = parent {
+                doc.set_position(tool, pos);
+                doc.set_rotation(tool, rot);
+            }
+            doc.combine(CombineMode::Union, &[stock, tool])
+        }).ok_or_else(|| refusal.unwrap_or_else(|| "The revolve could not be joined to its support body.".into()))
     }
 
     /// Insert a combination around the displayed stock, retaining its place in the tree.

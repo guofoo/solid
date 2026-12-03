@@ -348,7 +348,8 @@ impl Document {
             staged.check_sketch_support(follower, wrapper).ok()?;
             staged.change(follower, |item| {
                 if let Kind::Sketch(sk) = &mut item.kind {
-                    sk.attachment.as_mut().unwrap().target = wrapper;
+                    if let Some(a) = &mut sk.attachment { a.target = wrapper; }
+                    if let Some((stock, _)) = &mut sk.fixed_stock { *stock = wrapper; }
                 }
             });
         }
