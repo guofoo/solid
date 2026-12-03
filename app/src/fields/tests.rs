@@ -256,3 +256,29 @@ mod dimensions_from_geometry {
         assert_eq!((moved, added), (0., 0));
     }
 }
+
+#[test]
+fn a_depth_typed_for_a_cut_names_the_end_that_is_set() {
+    use solid_model::{CombineMode, ExtrusionEnd};
+    let cut = |end: ExtrusionEnd, both: bool| {
+        let mut doc = Document::new();
+        let stock = doc.add(ShapeKind::Box);
+        let sketch = doc.add_sketch_placed(solid_engine::Plane::Xy, [0., 0., 0.], [0.; 3]).unwrap();
+        doc.try_sketch_add(sketch, solid_engine::Outline::Circle { center: [0., 0.], radius: 3. }).unwrap();
+        let (cut, _) = doc.extrude_on_body(CombineMode::Cut, stock, sketch, -5.).unwrap();
+        doc.set_extrusion_end_and_sides(cut, end, both, None).unwrap();
+        (doc, cut)
+    };
+    // Mid Plane stays Mid Plane, and the words say so.
+    let (mut doc, id) = cut(ExtrusionEnd::Blind, true);
+    assert_eq!(apply_field(&mut doc, id, Field::Size(1), "4"), "Mid Plane depth 4 mm");
+    let settings = doc.extrusion_settings(id).unwrap();
+    assert!(settings.both && settings.end == ExtrusionEnd::Blind && settings.height.abs() == 4.);
+    // One side: Blind.
+    let (mut doc, id) = cut(ExtrusionEnd::Blind, false);
+    assert_eq!(apply_field(&mut doc, id, Field::Size(1), "4"), "Blind depth 4 mm");
+    // A depth typed for Through All makes it Blind, as the words say.
+    let (mut doc, id) = cut(ExtrusionEnd::ThroughAll, false);
+    assert_eq!(apply_field(&mut doc, id, Field::Size(1), "4"), "Blind depth 4 mm");
+    assert_eq!(doc.extrusion_settings(id).unwrap().end, ExtrusionEnd::Blind);
+}

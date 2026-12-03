@@ -678,7 +678,7 @@ fn the_recovered_root_measure_and_stl_use_the_same_mesh_on_undo_redo_and_reopen(
             .unwrap();
         assert_eq!(
             note,
-            "Hole 1 failed. The rest of Fillet 1 is built without it"
+            "Hole 1 failed and is left out. Every other feature of Part 1 is built"
         );
         let snap = s.export_snapshot().unwrap();
         assert!(Arc::ptr_eq(&shown, &snap.bodies[0].0));
